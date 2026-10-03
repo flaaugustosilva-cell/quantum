@@ -1,9 +1,58 @@
 import os
+
+import httpx
 import ollama
 
-# Nova classe de Exceção personalizada
+
+# ============================================================
+# CONFIGURAÇÕES
+# ============================================================
+
+# --- Ollama (modelo local) ---
+
+# Tempo máximo (segundos) esperando o modelo local responder.
+# A primeira resposta demora mais porque o modelo é carregado.
+OLLAMA_TIMEOUT = 180
+
+# Tempo máximo (segundos) para o comando 'status' perguntar ao Ollama.
+OLLAMA_STATUS_TIMEOUT = 5
+
+# Quanto menor, mais previsível é a resposta.
+OLLAMA_TEMPERATURE = 0.3
+
+# Janela de contexto em tokens: quanto texto o modelo enxerga de
+# uma vez (prompt + histórico + resposta). Se for pequena demais,
+# o Ollama corta o começo do prompt.
+OLLAMA_NUM_CTX = 4096
+
+# --- Gemini (nuvem) ---
+
+# Nome do modelo. Para ver os nomes que a SUA chave enxerga,
+# rode: python testar_gemini.py
+GEMINI_MODELO = "gemini-3.8-flash"
+
+# Tempo máximo (segundos) por tentativa. O SDK faz 1 nova tentativa
+# em caso de falha, então o pior caso é cerca do dobro disso.
+GEMINI_TIMEOUT = 60
+
+# True = pede ao Gemini para NÃO guardar a interação no servidor
+# (nós já guardamos o histórico localmente). Se o testar_gemini.py
+# indicar que o Gemini recusou esse parâmetro, mude para False.
+GEMINI_NAO_GUARDAR = True
+
+
+# ============================================================
+# ERRO PADRÃO DOS PROVEDORES
+# ============================================================
+
 class ErroProvedor(Exception):
-    pass
+    """
+    Falha ao gerar uma resposta em algum provedor de IA.
+
+    O main.py captura este erro, mostra o aviso e NÃO grava
+    nada no histórico.
+    """
+
 
 class AIProvider:
     nome = "Provedor"
@@ -21,13 +70,21 @@ class AIProvider:
         raise NotImplementedError("Este provedor ainda não possui geração.")
 
 
+# ============================================================
+# OLLAMA (LOCAL)
+# ============================================================
+
 class OllamaProvider(AIProvider):
     nome = "Ollama"
     modelo = "qwen3:0.6b"
 
+    def __init__(self):
+        self.cliente = ollama.Client(timeout=OLLAMA_TIMEOUT)
+        self.cliente_status = ollama.Client(timeout=OLLAMA_STATUS_TIMEOUT)
+
     def status(self):
         try:
-            modelos = ollama.list()
+            modelos = self.cliente_status.list()
             nomes = [getattr(m, "model", None) for m in modelos.models if getattr(m, "model", None)]
 
             if self.modelo in nomes:
@@ -38,58 +95,198 @@ class OllamaProvider(AIProvider):
 
     def gerar_resposta(self, contexto):
         try:
-            resposta = ollama.chat(
+            resposta = self.cliente.chat(
                 model=self.modelo,
                 messages=[{"role": "user", "content": contexto}],
-                options={"temperature": 0.3, "num_ctx": 2048}
+                options={
+                    "temperature": OLLAMA_TEMPERATURE,
+                    "num_ctx": OLLAMA_NUM_CTX
+                }
             )
-            return resposta["message"]["content"].strip()
-        except Exception as erro:
-            # Agora levantamos um erro real em vez de retornar texto
-            raise ErroProvedor(f"Falha no provedor local (Ollama): {erro}")
+            texto = resposta["message"]["content"]
 
+        except httpx.TimeoutException as erro:
+            raise ErroProvedor(
+                f"O modelo local demorou mais de {OLLAMA_TIMEOUT} segundos para responder."
+            ) from erro
+
+        except ConnectionError as erro:
+            raise ErroProvedor("Não consegui conectar ao Ollama. Ele está aberto?") from erro
+
+        except ollama.ResponseError as erro:
+            raise ErroProvedor(
+                f"O Ollama retornou um erro (código {erro.status_code}): {erro.error}"
+            ) from erro
+
+        except Exception as erro:
+            raise ErroProvedor(f"Erro inesperado no modelo local: {erro}") from erro
+
+        if not texto or not texto.strip():
+            raise ErroProvedor("O modelo local não retornou texto.")
+
+        return texto.strip()
+
+
+# ============================================================
+# GEMINI (NUVEM)
+# ============================================================
 
 class GeminiProvider(AIProvider):
     nome = "Gemini"
-    modelo = "gemini-1.5-flash"
+    modelo = GEMINI_MODELO
 
     def __init__(self):
         self.api_key = os.getenv("GEMINI_API_KEY")
         self.client = None
+        self.motivo_inativo = None
+
         if not self.api_key:
             return
+
         try:
             from google import genai
-            self.client = genai.Client(api_key=self.api_key)
+            from google.genai import types
+
+            self.client = genai.Client(
+                api_key=self.api_key,
+                http_options=types.HttpOptions(
+                    # Este campo é em MILISSEGUNDOS.
+                    timeout=GEMINI_TIMEOUT * 1000,
+                    # Sem isso o SDK tenta até 4 vezes e parece travado.
+                    retry_options=types.HttpRetryOptions(attempts=1)
+                )
+            )
+
         except Exception as erro:
-            print(f"⚠️️ Gemini não pôde ser inicializado: {erro}")
+            self.motivo_inativo = f"Gemini não pôde ser inicializado: {erro}"
+            print(f"⚠️ {self.motivo_inativo}")
+            return
+
+        # A chamada usada abaixo (interactions) só existe em versões
+        # recentes da biblioteca google-genai.
+        if not hasattr(self.client, "interactions"):
+            self.client = None
+            self.motivo_inativo = (
+                "A biblioteca google-genai está antiga. "
+                "Rode: pip install -U google-genai"
+            )
 
     def status(self):
         if not self.api_key:
             return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "GEMINI_API_KEY não encontrada."}
         if not self.client:
-            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "Cliente Gemini não disponível."}
+            motivo = self.motivo_inativo or "Cliente Gemini não disponível."
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": motivo}
         return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Cliente Gemini configurado."}
 
     def gerar_resposta(self, contexto):
         if not self.client:
-            raise ErroProvedor("Gemini não está disponível (sem chave ou cliente).")
-        try:
-            response = self.client.models.generate_content(
-                model=self.modelo,
-                contents=contexto
-            )
-            if response.text:
-                return response.text.strip()
-            raise ErroProvedor("O Gemini não retornou texto.")
-        except Exception as erro:
-            mensagem = str(erro)
-            if "429" in mensagem or "Too Many Requests" in mensagem:
-                raise ErroProvedor("Gemini retornou HTTP 429 (Limite de requisições).")
-            if any(codigo in mensagem for codigo in ["500", "502", "503", "504"]):
-                raise ErroProvedor("O servidor Gemini está temporariamente indisponível.")
-            raise ErroProvedor(f"Erro no Gemini: {mensagem}")
+            raise ErroProvedor(self.status()["motivo"])
 
+        extras = {}
+
+        if GEMINI_NAO_GUARDAR:
+            extras["store"] = False
+
+        try:
+            interacao = self.client.interactions.create(
+                model=self.modelo,
+                input=contexto,
+                **extras
+            )
+        except Exception as erro:
+            raise self._traduzir_erro(erro) from erro
+
+        texto = getattr(interacao, "output_text", None)
+
+        if not texto or not texto.strip():
+            raise ErroProvedor(
+                "O Gemini não retornou texto (resposta vazia ou bloqueada)."
+            )
+
+        return texto.strip()
+
+    def _limpar(self, texto):
+        """Garante que a chave de API nunca apareça numa mensagem."""
+        texto = str(texto)
+
+        if self.api_key:
+            texto = texto.replace(self.api_key, "***")
+
+        return texto
+
+    def _traduzir_erro(self, erro):
+        """
+        Converte qualquer falha do SDK em um ErroProvedor com uma
+        mensagem clara. Olhamos o número do erro HTTP (404, 429...)
+        e o nome da classe do erro, em vez de procurar texto solto.
+        """
+        nome_classe = type(erro).__name__
+
+        codigo = getattr(erro, "status_code", None)
+
+        if codigo is None:
+            codigo = getattr(erro, "code", None)
+
+        if not isinstance(codigo, int):
+            codigo = None
+
+        if "Timeout" in nome_classe:
+            return ErroProvedor(
+                f"O Gemini demorou mais de {GEMINI_TIMEOUT} segundos para responder."
+            )
+
+        if "Connection" in nome_classe:
+            # O SDK usa este mesmo erro para "sem internet" e para
+            # "o servidor derrubou a conexão". A causa real fica no
+            # erro original (__cause__).
+            causa = erro.__cause__ or erro
+
+            detalhe = self._limpar(
+                f"{type(causa).__name__}: {causa}"
+            )[:150]
+
+            return ErroProvedor(
+                "Falha de conexão com o Gemini. Pode ser a sua internet "
+                "ou instabilidade do servidor; tente de novo em instantes. "
+                f"(detalhe técnico: {detalhe})"
+            )
+
+        if codigo in (401, 403):
+            return ErroProvedor(
+                f"A chave GEMINI_API_KEY foi recusada (HTTP {codigo}). "
+                "Confira se ela está correta e ativa."
+            )
+
+        if codigo == 404:
+            return ErroProvedor(
+                f"Modelo '{self.modelo}' não encontrado (HTTP 404). "
+                "Rode 'python testar_gemini.py' para ver os modelos "
+                "que a sua chave enxerga."
+            )
+
+        if codigo == 429:
+            return ErroProvedor(
+                "Limite de requisições do Gemini atingido (HTTP 429). "
+                "Aguarde um pouco e tente de novo."
+            )
+
+        if codigo is not None and codigo >= 500:
+            return ErroProvedor(
+                f"O servidor do Gemini está temporariamente indisponível (HTTP {codigo})."
+            )
+
+        if codigo == 400:
+            return ErroProvedor(
+                f"O Gemini recusou a requisição (HTTP 400): {self._limpar(erro)}"
+            )
+
+        return ErroProvedor(f"Erro no Gemini: {self._limpar(erro)}")
+
+
+# ============================================================
+# MOTOR DE IA
+# ============================================================
 
 class AIEngine:
     def __init__(self):

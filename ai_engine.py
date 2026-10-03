@@ -206,6 +206,33 @@ class GeminiProvider(AIProvider):
 
         return texto.strip()
 
+    def gerar_verificacao(self, prompt):
+        if not self.client:
+            raise ErroProvedor(self.status()["motivo"])
+
+        extras = {}
+
+        if GEMINI_NAO_GUARDAR:
+            extras["store"] = False
+
+        try:
+            interacao = self.client.interactions.create(
+                model=self.modelo,
+                input=prompt,
+                **extras
+            )
+        except Exception as erro:
+            raise self._traduzir_erro(erro) from erro
+
+        texto = getattr(interacao, "output_text", None)
+
+        if not texto or not texto.strip():
+            raise ErroProvedor(
+                "O Gemini não retornou texto para a verificação (resposta vazia ou bloqueada)."
+            )
+
+        return texto.strip()
+
     def _limpar(self, texto):
         """Garante que a chave de API nunca apareça numa mensagem."""
         texto = str(texto)
@@ -314,3 +341,6 @@ class AIEngine:
 
     def gerar_resposta(self, contexto):
         return self.obter_provedor().gerar_resposta(contexto)
+
+    def verificar_com_gemini(self, prompt):
+        return self.provedores["gemini"].gerar_verificacao(prompt)

@@ -5,11 +5,9 @@ import re
 import shutil
 
 from ai_engine import AIEngine, ErroProvedor
+from memory import Memory
 
-# Mudamos para .jsonl
-MEMORY_FILE = "quantum_memory.jsonl"
 FACTS_FILE = "quantum_facts.json"
-MAX_MENSAGENS_RECENTES = 8
 
 SYSTEM_PROMPT = """
 Você é o QUANTUM, um assistente científico pessoal.
@@ -26,39 +24,6 @@ Regras importantes:
 9. Não invente informações sobre o usuário.
 10. Quando informações da memória forem fornecidas pelo sistema, use-as como fatos conhecidos.
 """
-
-# ============================================================
-# MEMÓRIA DE TEXTO (Agora em formato JSONL)
-# ============================================================
-
-def carregar_memoria():
-    if not os.path.exists(MEMORY_FILE):
-        return []
-    
-    memoria = []
-    try:
-        with open(MEMORY_FILE, "r", encoding="utf-8") as arquivo:
-            for linha in arquivo:
-                if linha.strip():
-                    # Converte a linha de texto de volta para um Dicionário Python
-                    memoria.append(json.loads(linha))
-        return memoria
-    except Exception as erro:
-        print(f"⚠️ Erro ao carregar histórico: {erro}")
-        return []
-
-def salvar_memoria(role, content):
-    try:
-        with open(MEMORY_FILE, "a", encoding="utf-8") as arquivo:
-            # Salva como {"role": "...", "content": "..."} na mesma linha
-            registro = {"role": role, "content": content}
-            json.dump(registro, arquivo, ensure_ascii=False)
-            arquivo.write("\n")
-    except Exception as erro:
-        print(f"⚠️ Erro ao salvar histórico: {erro}")
-
-def obter_mensagens_recentes(memoria):
-    return memoria[-MAX_MENSAGENS_RECENTES:]
 
 # ============================================================
 # MEMÓRIA ESTRUTURADA
@@ -156,7 +121,7 @@ def preparar_contexto(texto_usuario, fatos, memoria):
     contexto += f"- Nome do assistente: {nome_quantum}\n\n"
 
     contexto += "HISTÓRICO RECENTE:\n"
-    mensagens_recentes = obter_mensagens_recentes(memoria)
+    mensagens_recentes = memoria.recentes()
     
     if mensagens_recentes:
         for msg in mensagens_recentes:
@@ -214,7 +179,8 @@ def main():
     print("QUANTUM v1.1.6 - Stable Memory")
     print("=" * 50)
 
-    memoria = carregar_memoria()
+    memoria = Memory()
+    memoria.carregar()
     fatos = carregar_fatos()
 
     print(f"✓ Histórico JSONL carregado: {len(memoria)} registros")
@@ -255,8 +221,7 @@ def main():
             msg = f"Entendido. Vou lembrar que seu nome é {nome}."
             print(f"QUANTUM: {msg}")
             # Salva ação de sistema na memória
-            salvar_memoria("system", f"Usuário definiu o nome como {nome}.")
-            memoria.append({"role": "system", "content": f"Usuário definiu o nome como {nome}."})
+            memoria.adicionar("system", f"Usuário definiu o nome como {nome}.")
             continue
 
         # Intenção Determinística (Sem chamar o modelo)
@@ -264,10 +229,8 @@ def main():
         if intencao:
             resposta = responder_com_memoria(intencao, fatos)
             print(f"QUANTUM: {resposta}")
-            salvar_memoria("user", entrada)
-            salvar_memoria("quantum", resposta)
-            memoria.append({"role": "user", "content": entrada})
-            memoria.append({"role": "quantum", "content": resposta})
+            memoria.adicionar("user", entrada)
+            memoria.adicionar("quantum", resposta)
             continue
 
         # Geração com Modelo de IA
@@ -284,10 +247,8 @@ def main():
         print(f"\nQUANTUM: {resposta}\n")
 
         # Salva histórico apenas se houve sucesso
-        salvar_memoria("user", entrada)
-        salvar_memoria("quantum", resposta)
-        memoria.append({"role": "user", "content": entrada})
-        memoria.append({"role": "quantum", "content": resposta})
+        memoria.adicionar("user", entrada)
+        memoria.adicionar("quantum", resposta)
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+
+quantum_memory.jsonl
+quantum_facts.json
+quantum_facts.json.bak
+
+.env
+.env.*
+!.env.example

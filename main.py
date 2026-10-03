@@ -6,6 +6,7 @@ import shutil
 
 from ai_engine import AIEngine, ErroProvedor
 from memory import Memory
+from calculator import avaliar_expressao
 
 FACTS_FILE = "quantum_facts.json"
 
@@ -174,6 +175,42 @@ def trocar_provedor(engine, nome):
 # INÍCIO
 # ============================================================
 
+
+# ============================================================
+# CALCULADORA LOCAL
+# ============================================================
+
+def processar_calculadora(entrada, memoria):
+    """
+    Processa uma expressao matematica usando somente o
+    calculator.py.
+
+    Retorna True quando a calculadora reconhece a entrada.
+    Retorna False quando a entrada deve continuar para a IA.
+    """
+
+    status, resultado = avaliar_expressao(entrada)
+
+    if not status:
+        return False
+
+    print(
+        f"\nQUANTUM: {resultado}\n"
+    )
+
+    memoria.adicionar(
+        "user",
+        entrada
+    )
+
+    memoria.adicionar(
+        "quantum",
+        str(resultado)
+    )
+
+    return True
+
+
 def main():
     print("=" * 50)
     print("QUANTUM v1.1.6 - Stable Memory")
@@ -234,6 +271,18 @@ def main():
             continue
 
         # Geração com Modelo de IA
+
+        # ----------------------------------------------------
+        # CALCULADORA LOCAL
+        # ----------------------------------------------------
+
+        if processar_calculadora(
+            entrada,
+            memoria
+        ):
+
+            continue
+
         contexto = preparar_contexto(entrada, fatos, memoria)
         
         try:

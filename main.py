@@ -125,9 +125,32 @@ def preparar_contexto(texto_usuario, fatos, memoria):
     contexto += f"- Nome do assistente: {nome_quantum}\n\n"
 
     contexto += "HISTÓRICO RECENTE:\n"
+    mensagens_recentes = memoria.recentes()
+    respostas_problematicas = set()
+    for indice, mensagem in enumerate(mensagens_recentes):
+        if mensagem.get("role") != "verification":
+            continue
+        try:
+            diagnostico = json.loads(mensagem.get("content", ""))
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if (
+            not isinstance(diagnostico, dict)
+            or diagnostico.get("status") != "problemas"
+        ):
+            continue
+        for anterior in range(indice - 1, -1, -1):
+            if mensagens_recentes[anterior].get("role") == "user":
+                break
+            if mensagens_recentes[anterior].get("role") == "quantum":
+                respostas_problematicas.add(anterior)
+                break
+
     mensagens_recentes = [
-        msg for msg in memoria.recentes()
-        if msg["role"] != "verification"
+        mensagem
+        for indice, mensagem in enumerate(mensagens_recentes)
+        if mensagem.get("role") != "verification"
+        and indice not in respostas_problematicas
     ]
     
     if mensagens_recentes:
@@ -218,6 +241,9 @@ def processar_calculadora(entrada, memoria):
 
 
 def verificar_resposta(engine, entrada, resposta):
+    if engine.provedor_atual != "gemini":
+        return "ignorada", None
+
     prompt_verificacao = montar_prompt_verificacao(entrada, resposta)
 
     try:
@@ -234,7 +260,7 @@ def verificar_resposta(engine, entrada, resposta):
 
 def main():
     print("=" * 50)
-    print("QUANTUM v1.5.0 - Orquestração controlada")
+    print("QUANTUM v1.5.1 - Hardening")
     print("=" * 50)
 
     memoria = Memory()
@@ -363,7 +389,8 @@ def main():
 
         # Salva histórico apenas se houve sucesso
         memoria.adicionar("user", entrada)
-        memoria.adicionar("quantum", resposta)
+        if estado_verificacao != "problemas":
+            memoria.adicionar("quantum", resposta)
         if isinstance(diagnostico, dict):
             memoria.adicionar(
                 "verification",

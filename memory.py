@@ -20,18 +20,44 @@ class Memory:
             return self.mensagens
 
         memoria = []
-        try:
-            with open(self.arquivo, "r", encoding="utf-8") as arquivo:
-                for linha in arquivo:
-                    if linha.strip():
-                        # Converte a linha de texto de volta para um Dicionário Python
-                        memoria.append(json.loads(linha))
-            self.mensagens = memoria
-            return self.mensagens
-        except Exception as erro:
-            print(f"⚠️ Erro ao carregar histórico: {erro}")
-            self.mensagens = []
-            return self.mensagens
+        with open(self.arquivo, "rb") as arquivo:
+            for numero_linha, linha_bytes in enumerate(arquivo, start=1):
+                if not linha_bytes.strip():
+                    continue
+                try:
+                    linha = linha_bytes.decode("utf-8")
+                except UnicodeDecodeError:
+                    print(
+                        f"⚠️ Linha {numero_linha} do histórico inválida; "
+                        "ignorada."
+                    )
+                    continue
+
+                if numero_linha == 1:
+                    linha = linha.removeprefix("\ufeff")
+                try:
+                    registro = json.loads(linha)
+                except json.JSONDecodeError:
+                    print(
+                        f"⚠️ Linha {numero_linha} do histórico inválida; "
+                        "ignorada."
+                    )
+                    continue
+
+                if (
+                    not isinstance(registro, dict)
+                    or "role" not in registro
+                    or "content" not in registro
+                ):
+                    print(
+                        f"⚠️ Linha {numero_linha} do histórico inválida; "
+                        "ignorada."
+                    )
+                    continue
+                memoria.append(registro)
+
+        self.mensagens = memoria
+        return self.mensagens
 
     def adicionar(self, role, content):
         try:

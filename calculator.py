@@ -39,6 +39,11 @@ OPERADORES_PERMITIDOS = {
     ast.UAdd: operator.pos   # Ex: +5
 }
 
+
+class _LimiteExponenciacaoError(OverflowError):
+    pass
+
+
 def _avaliar_no_ast(no):
     """
     Função recursiva que avalia APENAS os nós da Árvore Sintática Abstrata (AST) permitidos.
@@ -64,7 +69,7 @@ def _avaliar_no_ast(no):
         # Proteção contra exaustão de CPU/Memória (nega potências absurdamente grandes)
         if operacao == ast.Pow:
             if abs(esquerdo) > 10000 or abs(direito) > 100:
-                raise OverflowError("Erro: Limite de exponenciação excedido.")
+                raise _LimiteExponenciacaoError
                 
         return OPERADORES_PERMITIDOS[operacao](esquerdo, direito)
         
@@ -130,8 +135,11 @@ def avaliar_expressao(texto: str) -> tuple:
     except ZeroDivisionError:
         return True, "Erro: Divisão por zero."
         
-    except OverflowError as e:
-        return True, str(e)
+    except _LimiteExponenciacaoError:
+        return True, "Erro: Limite de exponenciação excedido."
+
+    except OverflowError:
+        return True, "Erro: resultado numérico fora dos limites suportados."
         
     except Exception:
         # Qualquer outro erro imprevisível

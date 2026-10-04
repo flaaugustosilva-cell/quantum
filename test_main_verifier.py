@@ -25,7 +25,7 @@ class MemoriaFake:
 
 
 class TestIntegracaoVerificadorMain(unittest.TestCase):
-    def executar_main(self, resultado_verificacao):
+    def executar_main(self, resultado_verificacao, provedor="gemini"):
         memoria = MemoriaFake()
         engine = Mock()
         engine.status.return_value = {
@@ -38,6 +38,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             "local": {"ativo": True, "modelo": "qwen3:0.6b", "motivo": "Ok"},
             "gemini": {"ativo": True, "modelo": "Gemini", "motivo": "Ok"},
         }
+        engine.provedor_atual = provedor
         engine.gerar_resposta.return_value = "Resposta principal intacta."
         if isinstance(resultado_verificacao, BaseException):
             engine.verificar_com_gemini.side_effect = resultado_verificacao
@@ -113,7 +114,49 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             "Correção: O núcleo é positivamente carregado.",
             saida,
         )
-        self.assertEqual(memoria.mensagens[1]["content"], "Resposta principal intacta.")
+        self.assertEqual(
+            [registro["role"] for registro in memoria.mensagens],
+            ["user", "verification"],
+        )
+        self.assertEqual(memoria.mensagens[0]["content"], "Explique a pergunta.")
+
+    def test_resposta_local_nao_e_enviada_ao_verificador_gemini(self):
+        memoria, engine, saida = self.executar_main(
+            '{"status":"ok","resumo":"Tudo certo.","problemas":[]}',
+            provedor="local",
+        )
+
+        engine.gerar_resposta.assert_called_once()
+        engine.verificar_com_gemini.assert_not_called()
+        self.assertIn("QUANTUM: Resposta principal intacta.", saida)
+        self.assertEqual(
+            [registro["role"] for registro in memoria.mensagens],
+            ["user", "quantum"],
+        )
+
+    def test_resposta_problematicamente_verificada_nao_entra_no_contexto(self):
+        memoria = MemoriaFake([
+            {"role": "user", "content": "Pergunta anterior."},
+            {"role": "quantum", "content": "Resposta comprovadamente errada."},
+            {
+                "role": "verification",
+                "content": (
+                    '{"status":"problemas","resumo":"Erro factual.",'
+                    '"problemas":[{"trecho":"x","gravidade":"alta",'
+                    '"explicacao":"x","correcao":"y"}]}'
+                ),
+            },
+        ])
+
+        contexto = main.preparar_contexto(
+            "Pergunta atual.",
+            {"usuario": {}, "quantum": {}},
+            memoria,
+        )
+
+        self.assertIn("Pergunta anterior.", contexto)
+        self.assertNotIn("Resposta comprovadamente errada.", contexto)
+        self.assertNotIn('"status":"problemas"', contexto)
 
     def test_inconclusivo_nao_e_tratado_como_falha_do_modelo(self):
         texto = '{"status":"inconclusivo","resumo":"Sem confiança.","problemas":[]}'
@@ -172,7 +215,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         )
 
         self.assertIn("Pergunta anterior.", contexto)
-        self.assertIn("Resposta anterior.", contexto)
+        self.assertNotIn("Resposta anterior.", contexto)
         self.assertNotIn("segredo do diagnóstico", contexto)
         self.assertNotIn('"status":"problemas"', contexto)
 

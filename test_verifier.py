@@ -232,6 +232,84 @@ class TestAnalisarResultadoVerificacao(unittest.TestCase):
             with self.subTest(caso=caso):
                 self.assertIsNone(self.analisar(caso))
 
+    def test_campos_normais_sao_preservados(self):
+        resultado = {
+            "status": "problemas",
+            "resumo": "Resumo objetivo.",
+            "problemas": [
+                {
+                    "trecho": "Trecho original.",
+                    "gravidade": "media",
+                    "explicacao": "Explicação normal.",
+                    "correcao": "Correção normal.",
+                }
+            ],
+        }
+
+        self.assertEqual(self.analisar(resultado), resultado)
+
+    def test_caracteres_ansi_e_de_controle_sao_removidos(self):
+        resultado = {
+            "status": "problemas",
+            "resumo": "Aviso\x1b[31m vermelho\n\u202efim",
+            "problemas": [
+                {
+                    "trecho": "x\x07y",
+                    "gravidade": "baixa",
+                    "explicacao": "e\x1b[2Jf",
+                    "correcao": "c\r\nf",
+                }
+            ],
+        }
+
+        normalizado = self.analisar(resultado)
+
+        self.assertEqual(normalizado["resumo"], "Aviso vermelhofim")
+        self.assertEqual(normalizado["problemas"][0]["trecho"], "xy")
+        self.assertEqual(normalizado["problemas"][0]["explicacao"], "ef")
+        self.assertEqual(normalizado["problemas"][0]["correcao"], "cf")
+
+    def test_campos_extremamente_grandes_sao_limitados(self):
+        resultado = {
+            "status": "problemas",
+            "resumo": "r" * 100_000,
+            "problemas": [
+                {
+                    "trecho": "t" * 100_000,
+                    "gravidade": "alta",
+                    "explicacao": "e" * 100_000,
+                    "correcao": "c" * 100_000,
+                }
+            ],
+        }
+
+        normalizado = self.analisar(resultado)
+
+        campos = [
+            normalizado["resumo"],
+            normalizado["problemas"][0]["trecho"],
+            normalizado["problemas"][0]["explicacao"],
+            normalizado["problemas"][0]["correcao"],
+        ]
+        self.assertTrue(all(len(campo) <= 1000 for campo in campos))
+        self.assertEqual(len(normalizado["resumo"]), 1000)
+
+    def test_unicode_normal_e_preservado(self):
+        resultado = {
+            "status": "problemas",
+            "resumo": "Física 🧪 — núcleo 👩‍🔬",
+            "problemas": [
+                {
+                    "trecho": "A carga é positiva 🔬.",
+                    "gravidade": "alta",
+                    "explicacao": "Prótons ficam no núcleo.",
+                    "correcao": "No núcleo atômico.",
+                }
+            ],
+        }
+
+        self.assertEqual(self.analisar(resultado), resultado)
+
 
 if __name__ == "__main__":
     unittest.main()

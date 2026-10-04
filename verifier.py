@@ -1,12 +1,28 @@
 """Prompt construction and response parsing for scientific verification."""
 
 import json
+import re
+import unicodedata
 
 
 _STATUS_VALIDOS = {"ok", "problemas", "inconclusivo"}
 _GRAVIDADES_VALIDAS = {"alta", "media", "baixa"}
 _CAMPOS_RESULTADO = {"status", "resumo", "problemas"}
 _CAMPOS_PROBLEMA = {"trecho", "gravidade", "explicacao", "correcao"}
+# A 1,000-character cap keeps each displayed field readable.
+_LIMITE_CAMPO_TEXTO = 1000
+
+
+def _sanitizar_campo(texto):
+    """Limit verifier output and remove Unicode control characters."""
+    texto = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", texto)
+    sem_controles = "".join(
+        caractere
+        for caractere in texto
+        if unicodedata.category(caractere) not in {"Cc", "Cf"}
+        or caractere in {"\u200c", "\u200d"}
+    )
+    return sem_controles[:_LIMITE_CAMPO_TEXTO]
 
 
 def _serializar_dado(texto):
@@ -76,10 +92,10 @@ def _validar_resultado(objeto):
             return None
         problemas_normalizados.append(
             {
-                "trecho": problema["trecho"],
+                "trecho": _sanitizar_campo(problema["trecho"]),
                 "gravidade": problema["gravidade"],
-                "explicacao": problema["explicacao"],
-                "correcao": problema["correcao"],
+                "explicacao": _sanitizar_campo(problema["explicacao"]),
+                "correcao": _sanitizar_campo(problema["correcao"]),
             }
         )
 
@@ -90,7 +106,7 @@ def _validar_resultado(objeto):
 
     return {
         "status": status,
-        "resumo": resumo,
+        "resumo": _sanitizar_campo(resumo),
         "problemas": problemas_normalizados,
     }
 

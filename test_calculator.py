@@ -124,6 +124,15 @@ class TestErrosMatematicos(unittest.TestCase):
         self.assertTrue(status)
         self.assertEqual(resultado, "Erro: A operação resultou em um número complexo, o que não é suportado.")
 
+    def test_overflow_retorna_erro_controlado(self):
+        status, resultado = avaliar_expressao("10000.0**100")
+
+        self.assertTrue(status)
+        self.assertEqual(
+            resultado,
+            "Erro: resultado numérico fora dos limites suportados.",
+        )
+
 class TestLimiteDeTamanho(unittest.TestCase):
     def test_expressao_maior_que_100_caracteres(self):
         expressao_longa = "1 + " * 30 + "1"

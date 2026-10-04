@@ -1,8 +1,16 @@
 """Deterministic, controlled routing between QUANTUM capabilities."""
 
+import ast
+import re
+
 from ai_engine import ErroProvedor
 from calculator import avaliar_expressao
 from web_search import pesquisar_web
+
+
+_PADRAO_DATA_NUMERICA = re.compile(
+    r"^\s*\d{1,4}\s*[-/]\s*\d{1,2}\s*[-/]\s*\d{1,4}\s*$"
+)
 
 
 class Orchestrator:
@@ -41,7 +49,10 @@ class Orchestrator:
 
             return {**resultado, "tool": "web_search"}
 
-        reconhecida, resultado = self.calculator(entrada)
+        if not self._parece_expressao_matematica(entrada):
+            reconhecida, resultado = False, None
+        else:
+            reconhecida, resultado = self.calculator(entrada)
         if reconhecida:
             return {
                 "success": True,
@@ -70,6 +81,18 @@ class Orchestrator:
             "answer": resposta,
             "error": None,
         }
+
+    @staticmethod
+    def _parece_expressao_matematica(entrada):
+        if _PADRAO_DATA_NUMERICA.fullmatch(entrada):
+            return False
+
+        try:
+            expressao = ast.parse(entrada, mode="eval").body
+        except SyntaxError:
+            return False
+
+        return isinstance(expressao, ast.BinOp)
 
     @staticmethod
     def _erro(tool, erro):

@@ -58,6 +58,33 @@ class TestOrchestrator(unittest.TestCase):
         self.calculator.assert_not_called()
         self.assertEqual(resultado["tool"], "web_search")
 
+    def test_expressoes_matematicas_claras_sao_calculadas(self):
+        orquestrador = Orchestrator(
+            self.engine,
+            web_searcher=self.web_searcher,
+        )
+        casos = [
+            ("2 + 2", "4"),
+            ("10 * 5", "50"),
+            ("(10 + 5) / 3", "5.0"),
+            ("2**10", "1024"),
+        ]
+
+        for entrada, resposta in casos:
+            with self.subTest(entrada=entrada):
+                resultado = orquestrador.executar(entrada)
+                self.assertEqual(resultado["tool"], "calculator")
+                self.assertEqual(resultado["answer"], resposta)
+                self.assertTrue(resultado["success"])
+
+    def test_datas_e_numeros_de_telefone_nao_sao_calculados(self):
+        self.engine.gerar_resposta.return_value = "Tratado como texto."
+        for entrada in ("2026-10-4", "11999998888"):
+            with self.subTest(entrada=entrada):
+                resultado = self.orchestrator.executar(entrada, "contexto")
+                self.assertEqual(resultado["tool"], "model")
+                self.calculator.assert_not_called()
+
     def test_entrada_comum_vai_para_modelo(self):
         self.engine.gerar_resposta.return_value = "Resposta do modelo."
         preparar_contexto = Mock(return_value="contexto completo")
@@ -113,7 +140,7 @@ class TestOrchestrator(unittest.TestCase):
         resultado = self.orchestrator.executar(entrada, "contexto")
 
         self.assertEqual(resultado["tool"], "model")
-        self.calculator.assert_called_once_with(entrada)
+        self.calculator.assert_not_called()
         self.web_searcher.assert_not_called()
         self.engine.gerar_resposta.assert_called_once_with("contexto")
 

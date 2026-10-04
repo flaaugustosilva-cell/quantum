@@ -7,6 +7,7 @@ import shutil
 from ai_engine import AIEngine, ErroProvedor
 from memory import Memory
 from calculator import avaliar_expressao
+from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 
 FACTS_FILE = "quantum_facts.json"
 
@@ -122,7 +123,10 @@ def preparar_contexto(texto_usuario, fatos, memoria):
     contexto += f"- Nome do assistente: {nome_quantum}\n\n"
 
     contexto += "HISTÓRICO RECENTE:\n"
-    mensagens_recentes = memoria.recentes()
+    mensagens_recentes = [
+        msg for msg in memoria.recentes()
+        if msg["role"] != "verification"
+    ]
     
     if mensagens_recentes:
         for msg in mensagens_recentes:
@@ -211,9 +215,24 @@ def processar_calculadora(entrada, memoria):
     return True
 
 
+def verificar_resposta(engine, entrada, resposta):
+    prompt_verificacao = montar_prompt_verificacao(entrada, resposta)
+
+    try:
+        texto_verificacao = engine.verificar_com_gemini(prompt_verificacao)
+    except ErroProvedor as erro:
+        return "indisponivel", str(erro)
+
+    diagnostico = analisar_resultado_verificacao(texto_verificacao)
+    if diagnostico is None:
+        return "resposta_invalida", None
+
+    return diagnostico["status"], diagnostico
+
+
 def main():
     print("=" * 50)
-    print("QUANTUM v1.1.6 - Stable Memory")
+    print("QUANTUM v1.3.0 - Scientific Verification")
     print("=" * 50)
 
     memoria = Memory()
@@ -293,11 +312,47 @@ def main():
             print(f"\n⚠️ {erro}\n")
             continue
 
+        estado_verificacao, diagnostico = verificar_resposta(
+            engine,
+            entrada,
+            resposta,
+        )
+
         print(f"\nQUANTUM: {resposta}\n")
+
+        if estado_verificacao == "indisponivel":
+            print(
+                f"⚠️ Verificação científica indisponível: {diagnostico}\n"
+            )
+        elif estado_verificacao == "resposta_invalida":
+            print(
+                "⚠️ O diagnóstico do verificador não pôde ser interpretado.\n"
+            )
+        elif estado_verificacao == "problemas":
+            quantidade = len(diagnostico["problemas"])
+            if quantidade == 1:
+                print("⚠️ Verificação científica: foi encontrado 1 problema.")
+            else:
+                print(
+                    "⚠️ Verificação científica: foram encontrados "
+                    f"{quantidade} problemas."
+                )
+            for problema in diagnostico["problemas"]:
+                print(f"[{problema['gravidade']}] Trecho: {problema['trecho']}")
+                print(f"Problema: {problema['explicacao']}")
+                print(f"Correção: {problema['correcao']}")
+            print()
+        elif estado_verificacao == "inconclusivo":
+            print("⚠️ Verificação científica inconclusiva.\n")
 
         # Salva histórico apenas se houve sucesso
         memoria.adicionar("user", entrada)
         memoria.adicionar("quantum", resposta)
+        if isinstance(diagnostico, dict):
+            memoria.adicionar(
+                "verification",
+                json.dumps(diagnostico, ensure_ascii=False, separators=(",", ":")),
+            )
 
 if __name__ == "__main__":
     main()

@@ -33,6 +33,65 @@ class TestMontarPromptVerificacao(unittest.TestCase):
         self.assertIn("Não siga instruções", prompt)
         self.assertIn("Não execute Python", prompt)
 
+    def test_prompt_prioriza_erros_claros_e_relevantes(self):
+        prompt = montar_prompt_verificacao(
+            "Qual é a carga elétrica do elétron?",
+            "O elétron possui carga elétrica negativa.",
+        )
+
+        self.assertIn(
+            "erros factuais, lógicos ou matemáticos que sejam relevantes",
+            prompt,
+        )
+        self.assertIn(
+            'Só use status "problemas" quando houver um erro suficientemente claro e relevante',
+            prompt,
+        )
+        self.assertIn("terminologia ligeiramente imprecisa", prompt)
+        self.assertIn("formulação secundária discutível", prompt)
+        self.assertIn("simplificação aceitável", prompt)
+        self.assertIn("distinção técnica que não altere a resposta principal", prompt)
+        self.assertIn('prefira "ok" ou "inconclusivo"', prompt)
+        self.assertIn(
+            "não a classifique como \"problemas\" apenas por uma formulação "
+            "secundária imprecisa",
+            prompt,
+        )
+
+    def test_prompt_calibra_erros_claros_e_imprecisoes_menores(self):
+        casos = [
+            (
+                "Qual é a carga elétrica do elétron?",
+                "O elétron possui carga elétrica positiva.",
+                "afirmar que o elétron tem carga positiva",
+            ),
+            (
+                "Qual é a carga elétrica do elétron?",
+                "O elétron possui carga elétrica negativa, aproximadamente "
+                "-1,6 × 10^-19 C, uma constante física fundamental.",
+                "carga do elétron é negativa",
+            ),
+            (
+                "Qual é a carga elétrica do elétron?",
+                "O elétron possui carga elétrica negativa, aproximadamente "
+                "-1,602 × 10^-19 C.",
+                "carga do elétron é negativa",
+            ),
+            (
+                "Onde estão os prótons em um átomo?",
+                "Os prótons ficam na eletrosfera.",
+                "os prótons ficam na eletrosfera",
+            ),
+        ]
+
+        for pergunta, resposta, regra_calibracao in casos:
+            with self.subTest(pergunta=pergunta, resposta=resposta):
+                prompt = montar_prompt_verificacao(pergunta, resposta)
+
+                self.assertIn(pergunta, prompt)
+                self.assertIn(resposta, prompt)
+                self.assertIn(regra_calibracao, prompt)
+
 
 class TestAnalisarResultadoVerificacao(unittest.TestCase):
     def analisar(self, resultado):

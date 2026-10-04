@@ -192,6 +192,7 @@ class GeminiProvider(AIProvider):
             interacao = self.client.interactions.create(
                 model=self.modelo,
                 input=contexto,
+                timeout=GEMINI_TIMEOUT,
                 **extras
             )
         except Exception as erro:
@@ -219,6 +220,7 @@ class GeminiProvider(AIProvider):
             interacao = self.client.interactions.create(
                 model=self.modelo,
                 input=prompt,
+                timeout=GEMINI_TIMEOUT,
                 **extras
             )
         except Exception as erro:

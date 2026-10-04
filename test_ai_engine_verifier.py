@@ -28,6 +28,19 @@ class TestGeminiProviderVerificacao(unittest.TestCase):
         self.provider.client.interactions.create.assert_called_once_with(
             model="modelo-de-teste",
             input=self.prompt,
+            timeout=ai_engine.GEMINI_TIMEOUT,
+            store=False,
+        )
+
+    @patch("ai_engine.GEMINI_NAO_GUARDAR", True)
+    def test_gerar_resposta_envia_timeout_por_requisicao(self):
+        resultado = self.provider.gerar_resposta("Contexto de geração")
+
+        self.assertEqual(resultado, self.texto_resposta)
+        self.provider.client.interactions.create.assert_called_once_with(
+            model="modelo-de-teste",
+            input="Contexto de geração",
+            timeout=ai_engine.GEMINI_TIMEOUT,
             store=False,
         )
 

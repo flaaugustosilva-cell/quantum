@@ -9,6 +9,7 @@ from memory import Memory
 from calculator import avaliar_expressao
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import pesquisar_web
+from orchestrator import Orchestrator
 
 FACTS_FILE = "quantum_facts.json"
 
@@ -233,7 +234,7 @@ def verificar_resposta(engine, entrada, resposta):
 
 def main():
     print("=" * 50)
-    print("QUANTUM v1.4.0 - Web Search")
+    print("QUANTUM v1.5.0 - Orquestração controlada")
     print("=" * 50)
 
     memoria = Memory()
@@ -245,6 +246,7 @@ def main():
     print(f"✓ Memória estruturada carregada: {total_fatos} fatos")
 
     engine = AIEngine()
+    orquestrador = Orchestrator(engine, web_searcher=pesquisar_web)
     status = engine.status()
     print(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
     print("✓ AI Engine carregado.\n")
@@ -271,9 +273,8 @@ def main():
         if cmd == "fatos": mostrar_fatos(fatos); continue
         if cmd == "usar local": trocar_provedor(engine, "local"); continue
         if cmd == "usar gemini": trocar_provedor(engine, "gemini"); continue
-        if cmd == "pesquisar" or cmd.startswith("pesquisar "):
-            consulta = entrada[len("pesquisar"):].strip()
-            resultado_pesquisa = pesquisar_web(engine, consulta)
+        if orquestrador.is_web_search_request(entrada):
+            resultado_pesquisa = orquestrador.executar(entrada)
             if not resultado_pesquisa["success"]:
                 print(
                     f"\n⚠️ Pesquisa web indisponível: "
@@ -311,29 +312,22 @@ def main():
             memoria.adicionar("quantum", resposta)
             continue
 
-        # Geração com Modelo de IA
-
-        # ----------------------------------------------------
-        # CALCULADORA LOCAL
-        # ----------------------------------------------------
-
-        if processar_calculadora(
+        resultado_orquestracao = orquestrador.executar(
             entrada,
-            memoria
-        ):
-
+            lambda: preparar_contexto(entrada, fatos, memoria),
+        )
+        if not resultado_orquestracao["success"]:
+            print(f"\n⚠️ {resultado_orquestracao['error']}\n")
             continue
 
-        contexto = preparar_contexto(entrada, fatos, memoria)
-        
-        try:
-            resposta = engine.gerar_resposta(contexto)
-        except ErroProvedor as erro:
-            # Captura a exceção personalizada, mostra e reinicia o loop
-            # NÃO salva a mensagem no histórico.
-            print(f"\n⚠️ {erro}\n")
+        if resultado_orquestracao["tool"] == "calculator":
+            resposta_calculadora = resultado_orquestracao["answer"]
+            print(f"\nQUANTUM: {resposta_calculadora}\n")
+            memoria.adicionar("user", entrada)
+            memoria.adicionar("quantum", resposta_calculadora)
             continue
 
+        resposta = resultado_orquestracao["answer"]
         estado_verificacao, diagnostico = verificar_resposta(
             engine,
             entrada,

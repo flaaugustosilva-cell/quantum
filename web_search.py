@@ -1,8 +1,80 @@
 """Isolated web search capability backed by Gemini Google Search."""
 
 import json
+import re
+import unicodedata
+from urllib.parse import urlsplit
 
 from ai_engine import ErroProvedor
+
+MAX_WEB_ANSWER_LENGTH = 4000
+MAX_SOURCE_COUNT = 20
+MAX_SOURCE_TITLE_LENGTH = 200
+MAX_SOURCE_URL_LENGTH = 2048
+
+
+def _limpar_texto(texto, limite):
+    texto = texto[:limite * 2]
+    texto = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", texto)
+    caracteres = []
+    for caractere in texto:
+        categoria = unicodedata.category(caractere)
+        if categoria in {"Cc", "Cf"} and caractere not in {"\u200c", "\u200d"}:
+            caracteres.append(" ")
+        else:
+            caracteres.append(caractere)
+    return " ".join("".join(caracteres).split())[:limite]
+
+
+_PADRAO_ESCAPE_TERMINAL = re.compile(
+    r"\x1b\[[0-?]*[ -/]*[@-~]"  # CSI (cores, limpar tela...)
+    r"|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?"  # OSC (título, hyperlink...)
+)
+
+
+def _limpar_resposta(texto, limite):
+    """Sanitiza a resposta web preservando parágrafos e listas."""
+    texto = texto[:limite * 2]
+    texto = texto.replace("\r\n", "\n").replace("\r", "\n")
+    texto = texto.replace(" ", "\n").replace(" ", "\n")
+    texto = _PADRAO_ESCAPE_TERMINAL.sub("", texto)
+
+    caracteres = []
+    for caractere in texto:
+        categoria = unicodedata.category(caractere)
+        if caractere == "\n" or caractere in {"‌", "‍"}:
+            caracteres.append(caractere)
+        elif categoria == "Cc":
+            caracteres.append(" ")
+        elif categoria == "Cf":
+            continue
+        else:
+            caracteres.append(caractere)
+
+    linhas = []
+    for linha in "".join(caracteres).split("\n"):
+        linha = " ".join(linha.split())
+        if linha or (linhas and linhas[-1]):
+            linhas.append(linha)
+    return "\n".join(linhas).strip()[:limite]
+
+
+def _url_http_segura(url):
+    if not isinstance(url, str) or len(url) > MAX_SOURCE_URL_LENGTH:
+        return None
+    limpa = _limpar_texto(url, MAX_SOURCE_URL_LENGTH)
+    try:
+        partes = urlsplit(limpa)
+        if (
+            partes.scheme.lower() not in {"http", "https"}
+            or not partes.netloc
+            or not partes.hostname
+            or any(caractere.isspace() for caractere in partes.netloc)
+        ):
+            return None
+    except ValueError:
+        return None
+    return limpa
 
 
 def _obter(valor, campo, padrao=None):
@@ -29,20 +101,39 @@ def _montar_prompt_pesquisa(pergunta):
 def _extrair_fontes(interacao):
     fontes = []
     identificadores = set()
+    total_anotacoes = 0
 
-    for etapa in _obter(interacao, "steps", []) or []:
+    for indice_etapa, etapa in enumerate(_obter(interacao, "steps", []) or []):
+        if indice_etapa >= 100 or len(fontes) >= MAX_SOURCE_COUNT:
+            break
         if _obter(etapa, "type") != "model_output":
             continue
-        for conteudo in _obter(etapa, "content", []) or []:
+        for indice_conteudo, conteudo in enumerate(
+            _obter(etapa, "content", []) or []
+        ):
+            if indice_conteudo >= 100:
+                break
             if _obter(conteudo, "type") != "text":
                 continue
             for citacao in _obter(conteudo, "annotations", []) or []:
+                total_anotacoes += 1
+                if total_anotacoes > 200 or len(fontes) >= MAX_SOURCE_COUNT:
+                    break
                 if _obter(citacao, "type") != "url_citation":
                     continue
                 titulo = _obter(citacao, "title")
                 url = _obter(citacao, "url")
-                titulo = titulo.strip() if isinstance(titulo, str) else ""
-                url = url.strip() if isinstance(url, str) else ""
+                titulo = (
+                    _limpar_texto(titulo, MAX_SOURCE_TITLE_LENGTH)
+                    if isinstance(titulo, str)
+                    else ""
+                )
+                if isinstance(url, str) and url.strip():
+                    url = _url_http_segura(url)
+                    if url is None:
+                        continue
+                else:
+                    url = ""
                 if not titulo and not url:
                     continue
 
@@ -90,6 +181,9 @@ def pesquisar_web(engine, pergunta):
         return resultado
 
     resultado["success"] = True
-    resultado["answer"] = resposta.strip()
+    resultado["answer"] = _limpar_resposta(
+        resposta.strip(),
+        MAX_WEB_ANSWER_LENGTH,
+    )
     resultado["sources"] = _extrair_fontes(interacao)
     return resultado

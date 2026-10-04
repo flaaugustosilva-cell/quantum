@@ -17,8 +17,25 @@ class MemoriaFake:
     def recentes(self):
         return self.mensagens
 
-    def adicionar(self, role, content):
-        self.mensagens.append({"role": role, "content": content})
+    def adicionar(
+        self,
+        role,
+        content,
+        source=None,
+        verificacao=None,
+        provider=None,
+        producer=None,
+    ):
+        registro = {"role": role, "content": content}
+        if source is not None:
+            registro["source"] = source
+        if verificacao is not None:
+            registro["verificacao"] = verificacao
+        if provider is not None:
+            registro["provider"] = provider
+        if producer is not None:
+            registro["producer"] = producer
+        self.mensagens.append(registro)
 
     def __len__(self):
         return len(self.mensagens)
@@ -83,6 +100,9 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             memoria.mensagens[1]["content"],
             "Resposta principal intacta.",
         )
+        self.assertEqual(memoria.mensagens[1]["verificacao"], "ok")
+        self.assertEqual(memoria.mensagens[1]["provider"], "gemini")
+        self.assertEqual(memoria.mensagens[1]["producer"], "quantum")
         registro_verificacao = memoria.mensagens[2]
         self.assertEqual(registro_verificacao["role"], "verification")
         self.assertEqual(
@@ -116,9 +136,10 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         )
         self.assertEqual(
             [registro["role"] for registro in memoria.mensagens],
-            ["user", "verification"],
+            ["user", "quantum", "verification"],
         )
         self.assertEqual(memoria.mensagens[0]["content"], "Explique a pergunta.")
+        self.assertEqual(memoria.mensagens[1]["verificacao"], "problemas")
 
     def test_resposta_local_nao_e_enviada_ao_verificador_gemini(self):
         memoria, engine, saida = self.executar_main(
@@ -133,11 +154,19 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             [registro["role"] for registro in memoria.mensagens],
             ["user", "quantum"],
         )
+        self.assertEqual(memoria.mensagens[1]["provider"], "local")
+        self.assertEqual(memoria.mensagens[1]["producer"], "quantum")
+        self.assertEqual(memoria.mensagens[1]["verificacao"], "nao_verificada")
 
-    def test_resposta_problematicamente_verificada_nao_entra_no_contexto(self):
+    def test_resposta_contestada_fica_no_historico_rotulada_como_nao_confiavel(self):
         memoria = MemoriaFake([
             {"role": "user", "content": "Pergunta anterior."},
-            {"role": "quantum", "content": "Resposta comprovadamente errada."},
+            {
+                "role": "quantum",
+                "content": "Resposta comprovadamente errada.",
+                "source": "gemini",
+                "verificacao": "problemas",
+            },
             {
                 "role": "verification",
                 "content": (
@@ -155,8 +184,14 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         )
 
         self.assertIn("Pergunta anterior.", contexto)
-        self.assertNotIn("Resposta comprovadamente errada.", contexto)
+        self.assertIn(
+            "- QUANTUM (contestada pelo verificador; não confiável): "
+            "Resposta comprovadamente errada.",
+            contexto,
+        )
+        self.assertNotIn("QUANTUM (verificada)", contexto)
         self.assertNotIn('"status":"problemas"', contexto)
+        self.assertNotIn("Erro factual.", contexto)
 
     def test_inconclusivo_nao_e_tratado_como_falha_do_modelo(self):
         texto = '{"status":"inconclusivo","resumo":"Sem confiança.","problemas":[]}'
@@ -167,6 +202,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         self.assertIn("Verificação científica inconclusiva.", saida)
         engine.gerar_resposta.assert_called_once()
         self.assertEqual(memoria.mensagens[1]["content"], "Resposta principal intacta.")
+        self.assertEqual(memoria.mensagens[1]["verificacao"], "inconclusivo")
 
     def test_falha_do_verificador_preserva_resposta_e_fluxo(self):
         memoria, engine, saida = self.executar_main(
@@ -183,6 +219,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             [registro["role"] for registro in memoria.mensagens],
             ["user", "quantum"],
         )
+        self.assertEqual(memoria.mensagens[1]["verificacao"], "indisponivel")
 
     def test_json_invalido_preserva_resposta_e_marca_diagnostico(self):
         memoria, engine, saida = self.executar_main("texto que não é JSON")
@@ -197,14 +234,20 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             [registro["role"] for registro in memoria.mensagens],
             ["user", "quantum"],
         )
+        self.assertEqual(memoria.mensagens[1]["verificacao"], "resposta_invalida")
 
     def test_diagnostico_de_verificacao_nao_entra_no_contexto(self):
         memoria = MemoriaFake([
             {"role": "user", "content": "Pergunta anterior."},
-            {"role": "quantum", "content": "Resposta anterior."},
+            {
+                "role": "quantum",
+                "content": "Resposta anterior.",
+                "source": "gemini",
+                "verificacao": "ok",
+            },
             {
                 "role": "verification",
-                "content": '{"status":"problemas","resumo":"segredo do diagnóstico"}',
+                "content": '{"status":"ok","resumo":"segredo do diagnóstico"}',
             },
         ])
 
@@ -215,9 +258,62 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         )
 
         self.assertIn("Pergunta anterior.", contexto)
-        self.assertNotIn("Resposta anterior.", contexto)
+        self.assertIn("- QUANTUM (verificada): Resposta anterior.", contexto)
         self.assertNotIn("segredo do diagnóstico", contexto)
-        self.assertNotIn('"status":"problemas"', contexto)
+        self.assertNotIn("verification", contexto)
+
+    def test_memoria_legacy_sem_metadado_permanece_como_nao_verificada(self):
+        legado = {"role": "quantum", "content": "Resposta legada."}
+        memoria = MemoriaFake([
+            {"role": "user", "content": "Pergunta legada."},
+            legado,
+        ])
+
+        contexto = main.preparar_contexto(
+            "Pergunta atual.",
+            {"usuario": {}, "quantum": {}},
+            memoria,
+        )
+
+        self.assertIn("- Usuário: Pergunta legada.", contexto)
+        self.assertIn("- QUANTUM (não verificada): Resposta legada.", contexto)
+        self.assertFalse(main.eh_conhecimento_verificado(legado))
+
+    def test_respostas_nao_verificadas_permanecem_rotuladas_no_contexto(self):
+        for status, raw in (
+            ("inconclusivo", '{"status":"inconclusivo","resumo":"x","problemas":[]}'),
+            ("resposta_invalida", "isso não é JSON"),
+            ("indisponivel", ErroProvedor("Gemini indisponível.")),
+        ):
+            with self.subTest(status=status):
+                memoria, _, _ = self.executar_main(raw)
+                self.assertEqual(memoria.mensagens[1]["verificacao"], status)
+                self.assertFalse(
+                    main.eh_conhecimento_verificado(memoria.mensagens[1])
+                )
+                contexto = main.preparar_contexto(
+                    "Próxima pergunta.",
+                    {"usuario": {}, "quantum": {}},
+                    memoria,
+                )
+                self.assertIn(
+                    "- QUANTUM (não verificada): Resposta principal intacta.",
+                    contexto,
+                )
+                self.assertNotIn("QUANTUM (verificada)", contexto)
+
+    def test_resposta_mostra_estado_de_verificacao(self):
+        _, _, saida_ok = self.executar_main(
+            '{"status":"ok","resumo":"Tudo certo.","problemas":[]}'
+        )
+        _, _, saida_local = self.executar_main(
+            '{"status":"ok","resumo":"Tudo certo.","problemas":[]}',
+            provedor="local",
+        )
+
+        self.assertIn("Resposta verificada", saida_ok)
+        self.assertIn("Resposta não verificada", saida_local)
+        self.assertNotIn("Resposta verificada", saida_local)
 
     def test_comandos_intencao_e_calculadora_nao_chamam_verificador(self):
         memoria = MemoriaFake()

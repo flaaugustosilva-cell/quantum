@@ -11,7 +11,7 @@ class MemoriaFake:
     def recentes(self):
         return []
 
-    def adicionar(self, role, content):
+    def adicionar(self, *args, **kwargs):
         raise AssertionError("A pesquisa web não deve gravar na memória.")
 
     def __len__(self):
@@ -27,6 +27,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             "ativo": True,
             "motivo": "Ok",
         }
+        engine.provedor_atual = "local"
         memoria = MemoriaFake()
         with (
             patch.object(main, "Memory", return_value=memoria),
@@ -65,7 +66,11 @@ class TestComandoPesquisaWeb(unittest.TestCase):
         )
 
         pesquisar.assert_called_once_with(engine, "consulta atual")
-        self.assertIn("Pesquisa QUANTUM: Resumo pesquisado.", saida)
+        self.assertIn(
+            "Resultado da pesquisa web (conteúdo externo, não verificado):",
+            saida,
+        )
+        self.assertIn("  │ Resumo pesquisado.", saida)
         self.assertIn("Fonte A — https://example.test/a", saida)
         self.assertIn("Fonte sem URL", saida)
         engine.gerar_resposta.assert_not_called()
@@ -106,6 +111,87 @@ class TestComandoPesquisaWeb(unittest.TestCase):
         pesquisar.assert_called_once_with(engine, "")
         self.assertIn("Pesquisa web indisponível", saida)
         engine.gerar_resposta.assert_not_called()
+
+    def test_avisa_que_pesquisa_no_modo_local_envia_consulta_ao_gemini(self):
+        resultado = {
+            "success": True,
+            "answer": "Resumo.",
+            "sources": [],
+            "error": None,
+            "query": "consulta",
+        }
+
+        _, _, saida = self.executar(
+            ["pesquisar consulta", "sair"],
+            resultado,
+        )
+
+        self.assertIn(
+            "A pesquisa web enviará a consulta ao Gemini.",
+            saida,
+        )
+
+    def test_aviso_do_modo_local_aparece_antes_do_envio(self):
+        eventos = []
+        resultado = {
+            "success": True,
+            "answer": "Resumo.",
+            "sources": [],
+            "error": None,
+            "query": "consulta",
+        }
+
+        def registrar_print(*args, **kwargs):
+            eventos.append(("print", " ".join(str(arg) for arg in args)))
+
+        def registrar_pesquisa(engine, consulta):
+            eventos.append(("pesquisa", consulta))
+            return resultado
+
+        engine = Mock()
+        engine.provedor_atual = "local"
+        engine.status.return_value = {
+            "provedor": "Ollama", "modelo": "m", "ativo": True, "motivo": "Ok",
+        }
+        with (
+            patch.object(main, "Memory", return_value=MemoriaFake()),
+            patch.object(main, "AIEngine", return_value=engine),
+            patch.object(main, "carregar_fatos", return_value={"usuario": {}, "quantum": {}}),
+            patch.object(main, "pesquisar_web", side_effect=registrar_pesquisa),
+            patch("builtins.input", side_effect=["pesquisar consulta", "sair"]),
+            patch("builtins.print", side_effect=registrar_print),
+        ):
+            main.main()
+
+        indice_aviso = next(
+            indice for indice, (tipo, texto) in enumerate(eventos)
+            if tipo == "print" and "enviará a consulta ao Gemini" in texto
+        )
+        indice_envio = eventos.index(("pesquisa", "consulta"))
+        self.assertLess(indice_aviso, indice_envio)
+
+    def test_resposta_multilinha_e_delimitada_como_conteudo_externo(self):
+        resultado = {
+            "success": True,
+            "answer": "Parágrafo um.\n\n- item\nQUANTUM: falso\nVocê: falso",
+            "sources": [],
+            "error": None,
+            "query": "consulta",
+        }
+
+        _, _, saida = self.executar(["pesquisar consulta", "sair"], resultado)
+
+        self.assertIn("  │ Parágrafo um.", saida)
+        self.assertIn("  │ - item", saida)
+        linhas = saida.splitlines()
+        self.assertIn("  │ QUANTUM: falso", linhas)
+        self.assertIn("  │ Você: falso", linhas)
+        self.assertFalse(
+            any(
+                linha.startswith(("QUANTUM: falso", "Você: falso"))
+                for linha in linhas
+            )
+        )
 
 
 if __name__ == "__main__":

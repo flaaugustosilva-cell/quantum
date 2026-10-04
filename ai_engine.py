@@ -384,6 +384,10 @@ class AIEngine:
         return self.obter_provedor().gerar_resposta(contexto)
 
     def verificar_com_gemini(self, prompt):
+        if self.provedor_atual != "gemini":
+            raise ErroProvedor(
+                "A verificação Gemini está desativada enquanto o provedor local está selecionado."
+            )
         return self.provedores["gemini"].gerar_verificacao(prompt)
 
     def pesquisar_web(self, prompt):

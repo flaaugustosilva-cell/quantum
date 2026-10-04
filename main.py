@@ -5,13 +5,18 @@ import re
 import shutil
 
 from ai_engine import AIEngine, ErroProvedor
-from memory import Memory
-from calculator import avaliar_expressao
+from memory import (
+    Memory,
+    eh_conhecimento_verificado,
+    estado_verificacao as estado_verificacao_registro,
+    selecionar_historico,
+)
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import pesquisar_web
 from orchestrator import Orchestrator
 
 FACTS_FILE = "quantum_facts.json"
+FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
 
 SYSTEM_PROMPT = """
 Você é o QUANTUM, um assistente científico pessoal.
@@ -27,6 +32,7 @@ Regras importantes:
 8. Use boa gramática e ortografia.
 9. Não invente informações sobre o usuário.
 10. Quando informações da memória forem fornecidas pelo sistema, use-as como fatos conhecidos.
+11. No histórico, respostas marcadas como "não verificada" ou "contestada" servem para manter a conversa, mas não são fatos estabelecidos.
 """
 
 # ============================================================
@@ -62,24 +68,79 @@ def salvar_fatos(fatos):
 # EXTRAÇÃO DE FATOS
 # ============================================================
 
-def atualizar_fatos(texto, fatos):
-    texto_limpo = texto.strip()
-    texto_normalizado = normalizar_texto(texto_limpo)
+# Removido "sou ", pois quebrava a lógica de nomes.
+_PADRAO_ATRIBUICAO_NOME = re.compile(
+    r"^\s*(?:meu\s+nome\s+(?:é|e)|(?:eu\s+)?me\s+chamo)\s*[:,]?\s+(?P<resto>.+)$",
+    re.IGNORECASE | re.DOTALL,
+)
+_CONECTIVOS_NOME = {"de", "da", "do", "das", "dos", "e", "d'", "del", "di", "van", "von"}
+MAX_PALAVRAS_NOME = 8
+MAX_TAMANHO_NOME = 80
 
-    # Removido "sou ", pois quebrava a lógica de nomes.
-    prefixos = ["meu nome e ", "me chamo ", "eu me chamo "]
 
-    for prefixo in prefixos:
-        if texto_normalizado.startswith(prefixo):
-            inicio = len(prefixo)
-            nome = texto_limpo[inicio:].strip()
-            if nome:
-                nome = nome.rstrip(".!?").strip()
-                if nome:
-                    fatos["usuario"]["nome"] = nome
-                    salvar_fatos(fatos)
-                    return True
-    return False
+def _palavra_de_nome_valida(palavra):
+    return any(
+        unicodedata.category(caractere)[0] == "L" for caractere in palavra
+    ) and all(
+        unicodedata.category(caractere)[0] in {"L", "M"}
+        or caractere in {"-", "'", "’"}
+        for caractere in palavra
+    )
+
+
+def extrair_nome_atribuido(texto):
+    """
+    Retorna (eh_atribuicao, nome).
+
+    eh_atribuicao indica que a frase tenta definir o nome do usuário;
+    nome é None quando essa tentativa está malformada.
+    """
+    if not isinstance(texto, str):
+        return False, None
+    correspondencia = _PADRAO_ATRIBUICAO_NOME.match(
+        unicodedata.normalize("NFC", texto)
+    )
+    if not correspondencia:
+        return False, None
+
+    # O nome termina no primeiro separador de frase.
+    candidato = re.split(r"[,;.!?\n]", correspondencia["resto"], maxsplit=1)[0]
+    palavras = candidato.split()
+
+    # "Ana e gosto de café": um nome capitalizado termina na primeira
+    # palavra minúscula que não seja conectivo.
+    if palavras and palavras[0][:1].isupper():
+        for indice, palavra in enumerate(palavras[1:], start=1):
+            if palavra.lower() not in _CONECTIVOS_NOME and palavra[:1].islower():
+                palavras = palavras[:indice]
+                break
+    while palavras and palavras[-1].lower() in _CONECTIVOS_NOME:
+        palavras.pop()
+
+    nome = " ".join(palavras)
+    if (
+        1 <= len(palavras) <= MAX_PALAVRAS_NOME
+        and len(nome) <= MAX_TAMANHO_NOME
+        and all(_palavra_de_nome_valida(palavra) for palavra in palavras)
+    ):
+        return True, nome
+    return True, None
+
+
+def atualizar_fatos(texto, fatos, provider=None):
+    eh_atribuicao, nome = extrair_nome_atribuido(texto)
+    if not eh_atribuicao or nome is None:
+        return False
+    fatos["usuario"]["nome"] = nome
+    origens = fatos.setdefault(FACTS_PRIVACY_ORIGIN_KEY, {})
+    if not isinstance(origens, dict):
+        origens = {}
+        fatos[FACTS_PRIVACY_ORIGIN_KEY] = origens
+    origens["usuario.nome"] = (
+        provider if provider == "local" or provider == "gemini" else "unknown"
+    )
+    salvar_fatos(fatos)
+    return True
 
 # ============================================================
 # NORMALIZAÇÃO E REGEX
@@ -92,14 +153,21 @@ def normalizar_texto(texto):
     for c in "?!.,;:": texto = texto.replace(c, "")
     return " ".join(texto.split())
 
+# Só perguntas diretas sobre o nome; frases como "qual a origem do meu nome?"
+# seguem para o modelo.
+_PADRAO_PERGUNTA_NOME = re.compile(
+    r"(?:qual e |qual )?(?:o )?meu nome"
+    r"|quem (?:sou eu|eu sou)"
+    r"|(?:voce )?(?:sabe|lembra)(?: qual e)?(?: o)? meu nome"
+    r"|(?:diz|diga|fala|fale)(?: o)? meu nome"
+    r"|como (?:eu )?me chamo"
+)
+
+
 def identificar_intencao(texto):
     texto_normalizado = normalizar_texto(texto)
-    
-    # Uso de REGEX: \b garante que é a palavra inteira. 
-    # O operador | significa "OU". Isso captura centenas de variações de forma limpa.
-    padrao_nome = r'\b(meu nome|me chamo|quem sou eu|quem eu sou|sabe meu nome|fala meu nome|diz meu nome|me chama)\b'
-    
-    if re.search(padrao_nome, texto_normalizado):
+
+    if _PADRAO_PERGUNTA_NOME.fullmatch(texto_normalizado):
         return "perguntar_nome"
 
     return None
@@ -115,54 +183,79 @@ def responder_com_memoria(intencao, fatos):
 # CONTEXTO PARA O MODELO
 # ============================================================
 
-def preparar_contexto(texto_usuario, fatos, memoria):
-    nome_usuario = fatos.get("usuario", {}).get("nome", "desconhecido")
+def _papel_no_contexto(msg):
+    """Identifica quem falou e, para o QUANTUM, quanto confiar na resposta."""
+    if msg["role"] == "user":
+        return "Usuário"
+    if msg["role"] != "quantum":
+        return "Sistema"
+
+    produtor = msg.get("producer", msg.get("source"))
+    if produtor == "calculadora":
+        return "QUANTUM (calculadora)"
+    if produtor == "memoria":
+        return "QUANTUM (memória)"
+    if eh_conhecimento_verificado(msg):
+        return "QUANTUM (verificada)"
+    if estado_verificacao_registro(msg) == "problemas":
+        return "QUANTUM (contestada pelo verificador; não confiável)"
+    # Inclui registros antigos sem metadados de verificação.
+    return "QUANTUM (não verificada)"
+
+
+def _formatar_mensagem_contexto(papel, conteudo):
+    linhas = conteudo.splitlines() or [""]
+    mensagem = f"- {papel}: {linhas[0]}\n"
+    return mensagem + "".join(f"  │ {linha}\n" for linha in linhas[1:])
+
+
+def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
+    nome_usuario = fatos.get("usuario", {}).get("nome")
     nome_quantum = fatos.get("quantum", {}).get("nome", "QUANTUM")
+    origens_fatos = fatos.get(FACTS_PRIVACY_ORIGIN_KEY, {})
+    if not isinstance(origens_fatos, dict):
+        origens_fatos = {}
+    fato_usuario_permitido = (
+        bool(nome_usuario)
+        and (
+            provedor == "local"
+            or (
+                provedor == "gemini"
+                and origens_fatos.get("usuario.nome") == "gemini"
+            )
+        )
+    )
 
     contexto = SYSTEM_PROMPT + "\n\n"
     contexto += "MEMÓRIA ESTRUTURADA:\n"
+    if fato_usuario_permitido:
+        # O nome é dado fornecido pelo usuário, delimitado como string JSON.
+        nome_usuario = json.dumps(nome_usuario, ensure_ascii=False)
+    else:
+        nome_usuario = "desconhecido"
     contexto += f"- Nome do usuário: {nome_usuario}\n"
     contexto += f"- Nome do assistente: {nome_quantum}\n\n"
 
     contexto += "HISTÓRICO RECENTE:\n"
-    mensagens_recentes = memoria.recentes()
-    respostas_problematicas = set()
-    for indice, mensagem in enumerate(mensagens_recentes):
-        if mensagem.get("role") != "verification":
-            continue
-        try:
-            diagnostico = json.loads(mensagem.get("content", ""))
-        except (json.JSONDecodeError, TypeError):
-            continue
-        if (
-            not isinstance(diagnostico, dict)
-            or diagnostico.get("status") != "problemas"
-        ):
-            continue
-        for anterior in range(indice - 1, -1, -1):
-            if mensagens_recentes[anterior].get("role") == "user":
-                break
-            if mensagens_recentes[anterior].get("role") == "quantum":
-                respostas_problematicas.add(anterior)
-                break
+    historico = memoria.mensagens
+    if provedor == "gemini":
+        historico = [
+            mensagem for mensagem in historico
+            if mensagem.get("provider") == "gemini"
+        ]
+    mensagens_recentes = selecionar_historico(historico)
 
-    mensagens_recentes = [
-        mensagem
-        for indice, mensagem in enumerate(mensagens_recentes)
-        if mensagem.get("role") != "verification"
-        and indice not in respostas_problematicas
-    ]
-    
     if mensagens_recentes:
         for msg in mensagens_recentes:
-            # Transformamos role "user" em "Usuário" para o Qwen entender melhor
-            papel = "Usuário" if msg["role"] == "user" else "QUANTUM" if msg["role"] == "quantum" else "Sistema"
-            contexto += f"- {papel}: {msg['content']}\n"
+            contexto += _formatar_mensagem_contexto(
+                _papel_no_contexto(msg),
+                msg["content"],
+            )
     else:
         contexto += "- Nenhuma mensagem anterior.\n"
 
     contexto += "\nAGORA RESPONDA A MENSAGEM ATUAL DO USUÁRIO:\n"
-    contexto += f"Usuário: {texto_usuario}\n"
+    contexto += _formatar_mensagem_contexto("Usuário", texto_usuario)
     contexto += "QUANTUM: "
 
     return contexto
@@ -205,44 +298,9 @@ def trocar_provedor(engine, nome):
 # ============================================================
 
 
-# ============================================================
-# CALCULADORA LOCAL
-# ============================================================
-
-def processar_calculadora(entrada, memoria):
-    """
-    Processa uma expressao matematica usando somente o
-    calculator.py.
-
-    Retorna True quando a calculadora reconhece a entrada.
-    Retorna False quando a entrada deve continuar para a IA.
-    """
-
-    status, resultado = avaliar_expressao(entrada)
-
-    if not status:
-        return False
-
-    print(
-        f"\nQUANTUM: {resultado}\n"
-    )
-
-    memoria.adicionar(
-        "user",
-        entrada
-    )
-
-    memoria.adicionar(
-        "quantum",
-        str(resultado)
-    )
-
-    return True
-
-
 def verificar_resposta(engine, entrada, resposta):
     if engine.provedor_atual != "gemini":
-        return "ignorada", None
+        return "nao_verificada", None
 
     prompt_verificacao = montar_prompt_verificacao(entrada, resposta)
 
@@ -260,7 +318,7 @@ def verificar_resposta(engine, entrada, resposta):
 
 def main():
     print("=" * 50)
-    print("QUANTUM v1.5.1 - Hardening")
+    print("QUANTUM v1.5.3 - Memória conversacional")
     print("=" * 50)
 
     memoria = Memory()
@@ -268,7 +326,11 @@ def main():
     fatos = carregar_fatos()
 
     print(f"✓ Histórico JSONL carregado: {len(memoria)} registros")
-    total_fatos = sum(len(valor) for valor in fatos.values() if isinstance(valor, dict))
+    total_fatos = sum(
+        len(fatos.get(categoria, {}))
+        for categoria in ("usuario", "quantum")
+        if isinstance(fatos.get(categoria), dict)
+    )
     print(f"✓ Memória estruturada carregada: {total_fatos} fatos")
 
     engine = AIEngine()
@@ -300,6 +362,10 @@ def main():
         if cmd == "usar local": trocar_provedor(engine, "local"); continue
         if cmd == "usar gemini": trocar_provedor(engine, "gemini"); continue
         if orquestrador.is_web_search_request(entrada):
+            if engine.provedor_atual == "local":
+                print(
+                    "⚠️ A pesquisa web enviará a consulta ao Gemini."
+                )
             resultado_pesquisa = orquestrador.executar(entrada)
             if not resultado_pesquisa["success"]:
                 print(
@@ -308,7 +374,13 @@ def main():
                 )
                 continue
 
-            print(f"\nPesquisa QUANTUM: {resultado_pesquisa['answer']}")
+            # Conteúdo externo fica delimitado para não parecer fala do QUANTUM.
+            print(
+                "\nResultado da pesquisa web "
+                "(conteúdo externo, não verificado):"
+            )
+            for linha in resultado_pesquisa["answer"].split("\n"):
+                print(f"  │ {linha}".rstrip())
             if resultado_pesquisa["sources"]:
                 print("Fontes:")
                 for fonte in resultado_pesquisa["sources"]:
@@ -321,12 +393,25 @@ def main():
             continue
 
         # Atualizar memória estruturada
-        if atualizar_fatos(entrada, fatos):
-            nome = fatos["usuario"]["nome"]
-            msg = f"Entendido. Vou lembrar que seu nome é {nome}."
-            print(f"QUANTUM: {msg}")
-            # Salva ação de sistema na memória
-            memoria.adicionar("system", f"Usuário definiu o nome como {nome}.")
+        eh_atribuicao_nome, _ = extrair_nome_atribuido(entrada)
+        if eh_atribuicao_nome:
+            if atualizar_fatos(entrada, fatos, provider=engine.provedor_atual):
+                nome = fatos["usuario"]["nome"]
+                msg = f"Entendido. Vou lembrar que seu nome é {nome}."
+                print(f"QUANTUM: {msg}")
+                # Salva ação de sistema na memória
+                memoria.adicionar(
+                    "system",
+                    "Usuário definiu o nome como "
+                    f"{json.dumps(nome, ensure_ascii=False)}.",
+                    provider=engine.provedor_atual,
+                    producer="sistema",
+                )
+            else:
+                print(
+                    "QUANTUM: Não consegui registrar esse nome. Diga apenas "
+                    "o nome, por exemplo: Meu nome é Ana Souza."
+                )
             continue
 
         # Intenção Determinística (Sem chamar o modelo)
@@ -334,13 +419,28 @@ def main():
         if intencao:
             resposta = responder_com_memoria(intencao, fatos)
             print(f"QUANTUM: {resposta}")
-            memoria.adicionar("user", entrada)
-            memoria.adicionar("quantum", resposta)
+            memoria.adicionar(
+                "user",
+                entrada,
+                provider=engine.provedor_atual,
+                producer="usuario",
+            )
+            memoria.adicionar(
+                "quantum",
+                resposta,
+                provider=engine.provedor_atual,
+                producer="memoria",
+            )
             continue
 
         resultado_orquestracao = orquestrador.executar(
             entrada,
-            lambda: preparar_contexto(entrada, fatos, memoria),
+            lambda: preparar_contexto(
+                entrada,
+                fatos,
+                memoria,
+                provedor=engine.provedor_atual,
+            ),
         )
         if not resultado_orquestracao["success"]:
             print(f"\n⚠️ {resultado_orquestracao['error']}\n")
@@ -349,8 +449,18 @@ def main():
         if resultado_orquestracao["tool"] == "calculator":
             resposta_calculadora = resultado_orquestracao["answer"]
             print(f"\nQUANTUM: {resposta_calculadora}\n")
-            memoria.adicionar("user", entrada)
-            memoria.adicionar("quantum", resposta_calculadora)
+            memoria.adicionar(
+                "user",
+                entrada,
+                provider=engine.provedor_atual,
+                producer="usuario",
+            )
+            memoria.adicionar(
+                "quantum",
+                resposta_calculadora,
+                provider=engine.provedor_atual,
+                producer="calculadora",
+            )
             continue
 
         resposta = resultado_orquestracao["answer"]
@@ -361,6 +471,10 @@ def main():
         )
 
         print(f"\nQUANTUM: {resposta}\n")
+        if estado_verificacao == "ok":
+            print("✓ Resposta verificada.\n")
+        else:
+            print("⚠ Resposta não verificada.\n")
 
         if estado_verificacao == "indisponivel":
             print(
@@ -387,10 +501,21 @@ def main():
         elif estado_verificacao == "inconclusivo":
             print("⚠️ Verificação científica inconclusiva.\n")
 
-        # Salva histórico apenas se houve sucesso
-        memoria.adicionar("user", entrada)
-        if estado_verificacao != "problemas":
-            memoria.adicionar("quantum", resposta)
+        # Salva histórico apenas se houve sucesso. A resposta permanece
+        # na conversa qualquer que seja o estado da verificação.
+        memoria.adicionar(
+            "user",
+            entrada,
+            provider=engine.provedor_atual,
+            producer="usuario",
+        )
+        memoria.adicionar(
+            "quantum",
+            resposta,
+            provider=engine.provedor_atual,
+            producer="quantum",
+            verificacao=estado_verificacao,
+        )
         if isinstance(diagnostico, dict):
             memoria.adicionar(
                 "verification",

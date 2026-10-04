@@ -109,7 +109,7 @@ def main():
     memoria.carregar()
     fatos = carregar_fatos()
 
-    contexto = preparar_contexto(PERGUNTA, fatos, memoria)
+    contexto = preparar_contexto(PERGUNTA, fatos, memoria, provedor="local")
 
     cliente = ollama.Client(timeout=TIMEOUT)
 

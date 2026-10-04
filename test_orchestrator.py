@@ -1,7 +1,8 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from ai_engine import ErroProvedor
+from calculator import avaliar_expressao
 from orchestrator import Orchestrator
 
 
@@ -59,31 +60,132 @@ class TestOrchestrator(unittest.TestCase):
         self.assertEqual(resultado["tool"], "web_search")
 
     def test_expressoes_matematicas_claras_sao_calculadas(self):
-        orquestrador = Orchestrator(
-            self.engine,
-            web_searcher=self.web_searcher,
-        )
         casos = [
-            ("2 + 2", "4"),
-            ("10 * 5", "50"),
-            ("(10 + 5) / 3", "5.0"),
-            ("2**10", "1024"),
+            ("2+2", 4),
+            ("10*5", 50),
+            ("100/4", 25.0),
+            ("2**8", 256),
+            ("(10+5)*2", 30),
+            ("3 - 2 - 1", 0),
+            ("5-3-1", 1),
+            ("100-50-25", 25),
+            ("10/2/5", 1.0),
+            ("-5", -5),
+            ("+5", 5),
+            ("(5)", 5),
+            ("-(2+3)", -5),
+            ("-2**2", -4),
+            ("8/2", 4.0),
+            ("10-2", 8),
+            ("1/2", 0.5),
+            ("3 / 2", 1.5),
+            ("12345 - 1", 12344),
+            ("1000 - 100 - 10", 890),
+            ("31/2", 15.5),
+            ("32/2", 16.0),
+            ("4/10", 0.4),
+            ("(8/2)", 4.0),
+            ("10 - 2", 8),
         ]
 
-        for entrada, resposta in casos:
+        for entrada, valor_esperado in casos:
             with self.subTest(entrada=entrada):
+                calculadora = Mock(wraps=avaliar_expressao)
+                orquestrador = Orchestrator(
+                    self.engine,
+                    calculator=calculadora,
+                    web_searcher=self.web_searcher,
+                )
                 resultado = orquestrador.executar(entrada)
+
+                calculadora.assert_called_once_with(entrada)
                 self.assertEqual(resultado["tool"], "calculator")
-                self.assertEqual(resultado["answer"], resposta)
+                self.assertEqual(resultado["answer"], str(valor_esperado))
                 self.assertTrue(resultado["success"])
 
-    def test_datas_e_numeros_de_telefone_nao_sao_calculados(self):
+    def test_entradas_numericas_ambiguas_nao_sao_calculadas(self):
         self.engine.gerar_resposta.return_value = "Tratado como texto."
-        for entrada in ("2026-10-4", "11999998888"):
+        entradas = (
+            # Datas
+            "25/12/2024",
+            "10-12-2024",
+            "5/3/24",
+            "5-3-24",
+            "15/01/2024",
+            "2024-01-15",
+            "2024/01/15",
+            "12/25/2024",
+            "2026-10-4",
+            "10/10/00",
+            "2026-10",
+            "10-2026",
+            # Telefones e códigos
+            "99999-8888",
+            "9999-8888",
+            "13010-100",
+            "11-99999-8888",
+            "978-3-16-148410-0",
+            "11999998888",
+        )
+        for entrada in entradas:
             with self.subTest(entrada=entrada):
                 resultado = self.orchestrator.executar(entrada, "contexto")
                 self.assertEqual(resultado["tool"], "model")
-                self.calculator.assert_not_called()
+        self.calculator.assert_not_called()
+
+    def test_entradas_maiores_que_limite_nao_sao_parseadas_ou_calculadas(self):
+        self.engine.gerar_resposta.return_value = "Tratado como texto."
+        entradas = (
+            "-" * 100_000 + "1",
+            "1+" * 10_000 + "1",
+        )
+        with patch("orchestrator.ast.parse") as parse:
+            for entrada in entradas:
+                with self.subTest(tamanho=len(entrada)):
+                    resultado = self.orchestrator.executar(entrada, "contexto")
+                    self.assertTrue(resultado["success"])
+                    self.assertEqual(resultado["tool"], "model")
+        parse.assert_not_called()
+        self.calculator.assert_not_called()
+
+    def test_resultado_inteiro_gigante_vira_erro_controlado(self):
+        orquestrador = Orchestrator(
+            self.engine,
+            calculator=avaliar_expressao,
+            web_searcher=self.web_searcher,
+        )
+        entrada = "*".join(["9999**99"] * 11)
+
+        resultado = orquestrador.executar(entrada, "contexto")
+
+        self.assertEqual(resultado["tool"], "calculator")
+        self.assertEqual(
+            resultado["answer"],
+            "Erro: resultado numérico fora dos limites suportados.",
+        )
+
+    def test_conversao_de_resultado_protegida_no_orquestrador(self):
+        calculadora = Mock(return_value=(True, 10 ** 5000))
+        orquestrador = Orchestrator(
+            self.engine,
+            calculator=calculadora,
+            web_searcher=self.web_searcher,
+        )
+
+        resultado = orquestrador.executar("2+2", "contexto")
+
+        self.assertEqual(
+            resultado["answer"],
+            "Erro: resultado numérico fora dos limites suportados.",
+        )
+
+    def test_falha_inesperada_do_parser_encaminha_para_modelo(self):
+        self.engine.gerar_resposta.return_value = "Tratado como texto."
+        with patch("orchestrator.ast.parse", side_effect=RuntimeError("parser")):
+            resultado = self.orchestrator.executar("2+2", "contexto")
+
+        self.assertEqual(resultado["tool"], "model")
+        self.calculator.assert_not_called()
 
     def test_entrada_comum_vai_para_modelo(self):
         self.engine.gerar_resposta.return_value = "Resposta do modelo."

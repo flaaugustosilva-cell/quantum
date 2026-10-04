@@ -11,6 +11,11 @@ _CAMPOS_RESULTADO = {"status", "resumo", "problemas"}
 _CAMPOS_PROBLEMA = {"trecho", "gravidade", "explicacao", "correcao"}
 # A 1,000-character cap keeps each displayed field readable.
 _LIMITE_CAMPO_TEXTO = 1000
+MAX_PROBLEMAS = 20
+_LIMITE_JSON = 1_000_000
+# Cada tentativa de decodificação percorre o texto; limitar as tentativas
+# evita custo quadrático em saídas cheias de "{".
+_MAX_CANDIDATOS = 20
 
 
 def _sanitizar_campo(texto):
@@ -75,6 +80,8 @@ def _validar_resultado(objeto):
         return None
     if not isinstance(problemas, list):
         return None
+    if len(problemas) > MAX_PROBLEMAS:
+        return None
 
     problemas_normalizados = []
     for problema in problemas:
@@ -117,24 +124,42 @@ def _rejeitar_constante_json(valor):
 
 def analisar_resultado_verificacao(texto):
     """Find and validate one JSON result object in the supplied text."""
-    if not isinstance(texto, str):
+    if not isinstance(texto, str) or len(texto) > _LIMITE_JSON:
         return None
 
     decoder = json.JSONDecoder(
         object_pairs_hook=_objeto_sem_chaves_duplicadas,
         parse_constant=_rejeitar_constante_json,
     )
+
+    # Caso comum: a resposta inteira é o objeto JSON.
+    try:
+        objeto = decoder.decode(texto.strip())
+    except Exception:
+        pass
+    else:
+        return _validar_com_seguranca(objeto)
+
+    # Caso alternativo: JSON cercado por texto ou markdown.
     posicao = 0
-    while True:
+    for _ in range(_MAX_CANDIDATOS):
         inicio = texto.find("{", posicao)
         if inicio == -1:
             return None
         posicao = inicio + 1
         try:
             objeto, _ = decoder.raw_decode(texto, inicio)
-        except (json.JSONDecodeError, ValueError):
+        except Exception:
             continue
+        return _validar_com_seguranca(objeto)
+    return None
+
+
+def _validar_com_seguranca(objeto):
+    try:
         return _validar_resultado(objeto)
+    except Exception:
+        return None
 
 
 def _objeto_sem_chaves_duplicadas(pares):

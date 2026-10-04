@@ -73,13 +73,13 @@ class TestAIEngineVerificacao(unittest.TestCase):
             "gemini": self.gemini,
         }
 
-    def test_verifica_com_gemini_com_provedor_principal_local(self):
+    def test_provedor_local_impede_verificacao_remota(self):
         self.engine.provedor_atual = "local"
 
-        resultado = self.engine.verificar_com_gemini(self.prompt)
+        with self.assertRaisesRegex(ErroProvedor, "provedor local"):
+            self.engine.verificar_com_gemini(self.prompt)
 
-        self.assertEqual(resultado, '{"status":"ok"}')
-        self.gemini.gerar_verificacao.assert_called_once_with(self.prompt)
+        self.gemini.gerar_verificacao.assert_not_called()
         self.assertEqual(self.engine.provedor_atual, "local")
 
     def test_verifica_explicitamente_com_gemini_quando_selecionado(self):
@@ -98,13 +98,21 @@ class TestAIEngineVerificacao(unittest.TestCase):
     def test_propaga_erro_do_gemini(self):
         erro = ErroProvedor("Gemini indisponível.")
         self.gemini.gerar_verificacao.side_effect = erro
-        self.engine.provedor_atual = "local"
+        self.engine.provedor_atual = "gemini"
 
         with self.assertRaises(ErroProvedor) as contexto:
             self.engine.verificar_com_gemini(self.prompt)
 
         self.assertIs(contexto.exception, erro)
-        self.assertEqual(self.engine.provedor_atual, "local")
+        self.assertEqual(self.engine.provedor_atual, "gemini")
+
+    def test_provedor_gemini_permite_verificacao(self):
+        self.engine.provedor_atual = "gemini"
+
+        resultado = self.engine.verificar_com_gemini(self.prompt)
+
+        self.assertEqual(resultado, '{"status":"ok"}')
+        self.gemini.gerar_verificacao.assert_called_once_with(self.prompt)
 
     def test_geracao_normal_continua_usando_provedor_selecionado(self):
         self.engine.provedor_atual = "local"

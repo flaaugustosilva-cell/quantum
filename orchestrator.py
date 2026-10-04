@@ -8,9 +8,69 @@ from calculator import avaliar_expressao
 from web_search import pesquisar_web
 
 
-_PADRAO_DATA_NUMERICA = re.compile(
-    r"^\s*\d{1,4}\s*[-/]\s*\d{1,2}\s*[-/]\s*\d{1,4}\s*$"
-)
+# Sequência compacta: só dígitos separados por "-" ou "/", sem espaços.
+# Somente ela pode ser um código (data, telefone, CEP); com espaços,
+# parênteses ou outros operadores a entrada é tratada como aritmética.
+_PADRAO_SEQUENCIA_COMPACTA = re.compile(r"\d+(?:[-/]\d+)+")
+_LIMITE_EXPRESSAO = 100
+_MAX_DIGITOS_COMPONENTE = 4
+_ERRO_RESULTADO_GRANDE = "Erro: resultado numérico fora dos limites suportados."
+
+
+def _forma_de_data(componentes):
+    """DD/MM/AAAA, MM/DD/AAAA (ano com 2 ou 4 dígitos) ou AAAA-MM-DD."""
+    valores = [int(componente) for componente in componentes]
+    tamanhos = [len(componente) for componente in componentes]
+
+    def dia(i):
+        return tamanhos[i] <= 2 and 1 <= valores[i] <= 31
+
+    def mes(i):
+        return tamanhos[i] <= 2 and 1 <= valores[i] <= 12
+
+    def ano(i):
+        return tamanhos[i] in (2, 4)
+
+    return (
+        (dia(0) and mes(1) and ano(2))
+        or (mes(0) and dia(1) and ano(2))
+        or (tamanhos[0] == 4 and mes(1) and dia(2))
+    )
+
+
+def _forma_de_ano_mes(componentes):
+    """AAAA-MM ou MM-AAAA."""
+    def ano(componente):
+        return len(componente) == 4 and 1900 <= int(componente) <= 2100
+
+    def mes(componente):
+        return len(componente) <= 2 and 1 <= int(componente) <= 12
+
+    primeiro, segundo = componentes
+    return (ano(primeiro) and mes(segundo)) or (mes(primeiro) and ano(segundo))
+
+
+def _eh_codigo_numerico(texto):
+    """Reconhece datas, telefones e códigos escritos como sequência compacta."""
+    if not _PADRAO_SEQUENCIA_COMPACTA.fullmatch(texto):
+        return False
+
+    componentes = re.split(r"[-/]", texto)
+    separadores = set(re.findall(r"[-/]", texto))
+
+    if len(componentes) == 3 and len(separadores) == 1:
+        if _forma_de_data(componentes):
+            return True
+    if len(componentes) == 2 and separadores == {"-"}:
+        if _forma_de_ano_mes(componentes):
+            return True
+        # Telefone no formato 9999-8888.
+        if all(len(componente) >= 4 for componente in componentes):
+            return True
+    # CEP, telefone com DDD, ISBN etc.
+    return any(
+        len(componente) > _MAX_DIGITOS_COMPONENTE for componente in componentes
+    )
 
 
 class Orchestrator:
@@ -54,10 +114,15 @@ class Orchestrator:
         else:
             reconhecida, resultado = self.calculator(entrada)
         if reconhecida:
+            try:
+                resposta = str(resultado)
+            except ValueError:
+                # Inteiros enormes excedem o limite de conversão para texto.
+                resposta = _ERRO_RESULTADO_GRANDE
             return {
                 "success": True,
                 "tool": "calculator",
-                "answer": str(resultado),
+                "answer": resposta,
                 "error": None,
             }
 
@@ -84,15 +149,21 @@ class Orchestrator:
 
     @staticmethod
     def _parece_expressao_matematica(entrada):
-        if _PADRAO_DATA_NUMERICA.fullmatch(entrada):
+        if len(entrada) > _LIMITE_EXPRESSAO:
+            return False
+
+        texto = entrada.strip()
+        if not texto or _eh_codigo_numerico(texto):
             return False
 
         try:
-            expressao = ast.parse(entrada, mode="eval").body
-        except SyntaxError:
+            expressao = ast.parse(texto, mode="eval").body
+        except Exception:
             return False
 
-        return isinstance(expressao, ast.BinOp)
+        if isinstance(expressao, ast.Constant):
+            return texto.startswith("(") and texto.endswith(")")
+        return isinstance(expressao, (ast.BinOp, ast.UnaryOp))
 
     @staticmethod
     def _erro(tool, erro):

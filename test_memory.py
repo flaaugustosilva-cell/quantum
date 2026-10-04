@@ -40,7 +40,7 @@ class TestCarregamentoMemoria(unittest.TestCase):
 
         self.assertEqual(mensagens, [primeiro, segundo])
         aviso.assert_called_once()
-        self.assertIn("Linha 2", aviso.call_args.args[0])
+        self.assertNotIn("json inválido", aviso.call_args.args[0])
 
     def test_multiplas_linhas_invalidas_sao_ignoradas(self):
         primeiro = {"role": "user", "content": "Mantida."}
@@ -56,7 +56,7 @@ class TestCarregamentoMemoria(unittest.TestCase):
             mensagens = Memory(self.caminho).carregar()
 
         self.assertEqual(mensagens, [primeiro])
-        self.assertEqual(aviso.call_count, 2)
+        self.assertEqual(aviso.call_count, 1)
 
     def test_bytes_utf8_invalidos_nao_interrompem_outras_linhas(self):
         primeiro = {"role": "user", "content": "Antes."}
@@ -74,6 +74,89 @@ class TestCarregamentoMemoria(unittest.TestCase):
 
         self.assertEqual(mensagens, [primeiro, segundo])
         aviso.assert_called_once()
+
+    def test_json_profundo_e_ignorado_com_registros_validos_preservados(self):
+        valido = {"role": "user", "content": "não perder este registro"}
+        # Profundidade suficiente para levantar RecursionError no decoder.
+        profundo = '{"extra":' + ("[" * 100_000) + "0" + ("]" * 100_000) + "}"
+        self._escrever(json.dumps(valido) + "\n" + profundo + "\n")
+
+        with patch("builtins.print") as aviso:
+            mensagens = Memory(self.caminho).carregar()
+
+        self.assertEqual(mensagens, [valido])
+        aviso.assert_called_once()
+        self.assertNotIn("não perder este registro", aviso.call_args.args[0])
+
+    def test_caminho_diretorio_nao_derruba_carregamento(self):
+        os.mkdir(self.caminho)
+        memoria = Memory(self.caminho)
+
+        with patch("builtins.print") as aviso:
+            self.assertEqual(memoria.carregar(), [])
+
+        aviso.assert_called_once()
+
+    def test_falha_de_leitura_preserva_registros_ja_carregados(self):
+        registro = {"role": "user", "content": "segredo que nao deve aparecer"}
+
+        class LeituraComFalha:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def __iter__(self):
+                yield (json.dumps(registro) + "\n").encode("utf-8")
+                raise OSError("falha contendo detalhes privados")
+
+        with patch("builtins.open", return_value=LeituraComFalha()):
+            with patch("builtins.print") as aviso:
+                mensagens = Memory(self.caminho).carregar()
+
+        self.assertEqual(mensagens, [registro])
+        self.assertEqual(aviso.call_count, 1)
+        self.assertNotIn("segredo", aviso.call_args.args[0])
+        self.assertNotIn("privados", aviso.call_args.args[0])
+
+    def test_adicionar_separa_registro_de_arquivo_sem_newline_final(self):
+        primeiro = {"role": "user", "content": "primeiro"}
+        segundo = {"role": "quantum", "content": "segundo"}
+        self._escrever(json.dumps(primeiro))
+
+        memoria = Memory(self.caminho)
+        memoria.adicionar(
+            "quantum",
+            "segundo",
+            source="local",
+            verificacao="nao_verificada",
+        )
+
+        with open(self.caminho, "r", encoding="utf-8") as arquivo:
+            linhas = arquivo.read().splitlines()
+        self.assertEqual(len(linhas), 2)
+        self.assertEqual(json.loads(linhas[0]), primeiro)
+        self.assertEqual(
+            json.loads(linhas[1]),
+            {**segundo, "source": "local", "verificacao": "nao_verificada"},
+        )
+        self.assertEqual(
+            Memory(self.caminho).carregar(),
+            [
+                primeiro,
+                {**segundo, "source": "local", "verificacao": "nao_verificada"},
+            ],
+        )
+
+    def test_adicionar_sem_metadados_nao_grava_chaves_extras(self):
+        memoria = Memory(self.caminho)
+        memoria.adicionar("user", "pergunta")
+
+        with open(self.caminho, "r", encoding="utf-8") as arquivo:
+            registro = json.loads(arquivo.read())
+        self.assertEqual(registro, {"role": "user", "content": "pergunta"})
+        self.assertNotIn("verified", registro)
 
     def test_arquivo_vazio_retorna_lista_vazia(self):
         self._escrever("")

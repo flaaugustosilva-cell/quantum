@@ -40,6 +40,10 @@ OPERADORES_PERMITIDOS = {
 }
 
 
+# Cerca de 3.000 dígitos decimais: abaixo do limite de conversão int -> str.
+MAX_BITS_RESULTADO = 10_000
+
+
 class _LimiteExponenciacaoError(OverflowError):
     pass
 
@@ -121,7 +125,11 @@ def avaliar_expressao(texto: str) -> tuple:
         # 2. Bloqueia resultados não finitos (inf e nan)
         if isinstance(resultado, float) and not math.isfinite(resultado):
             return True, "Erro: A operação resultou em um valor não finito (infinito ou Not-a-Number)."
-            
+
+        # 3. Bloqueia inteiros gigantes, que não podem ser exibidos com segurança
+        if isinstance(resultado, int) and resultado.bit_length() > MAX_BITS_RESULTADO:
+            return True, "Erro: resultado numérico fora dos limites suportados."
+
         return True, resultado
         
     except SyntaxError:

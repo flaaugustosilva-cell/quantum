@@ -133,6 +133,22 @@ class TestErrosMatematicos(unittest.TestCase):
             "Erro: resultado numérico fora dos limites suportados.",
         )
 
+    def test_inteiro_gigante_retorna_erro_controlado(self):
+        # Cerca de 4.400 dígitos: excederia o limite de conversão para texto.
+        status, resultado = avaliar_expressao("*".join(["9999**99"] * 11))
+
+        self.assertTrue(status)
+        self.assertEqual(
+            resultado,
+            "Erro: resultado numérico fora dos limites suportados.",
+        )
+
+    def test_inteiro_grande_dentro_do_limite_continua_calculado(self):
+        status, resultado = avaliar_expressao("10000**100")
+
+        self.assertTrue(status)
+        self.assertEqual(resultado, 10000 ** 100)
+
 class TestLimiteDeTamanho(unittest.TestCase):
     def test_expressao_maior_que_100_caracteres(self):
         expressao_longa = "1 + " * 30 + "1"

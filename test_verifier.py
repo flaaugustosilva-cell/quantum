@@ -1,6 +1,9 @@
 import json
+import time
 import unittest
+from unittest.mock import patch
 
+import verifier
 from verifier import analisar_resultado_verificacao, montar_prompt_verificacao
 
 
@@ -309,6 +312,82 @@ class TestAnalisarResultadoVerificacao(unittest.TestCase):
         }
 
         self.assertEqual(self.analisar(resultado), resultado)
+
+    def test_lista_de_problemas_ate_o_limite_e_aceita(self):
+        problema = {
+            "trecho": "x",
+            "gravidade": "baixa",
+            "explicacao": "e",
+            "correcao": "c",
+        }
+        resultado = {
+            "status": "problemas",
+            "resumo": "Muitos itens.",
+            "problemas": [problema.copy() for _ in range(20)],
+        }
+
+        self.assertEqual(len(self.analisar(resultado)["problemas"]), 20)
+
+    def test_lista_de_problemas_acima_do_limite_e_rejeitada(self):
+        problema = {
+            "trecho": "x",
+            "gravidade": "baixa",
+            "explicacao": "e",
+            "correcao": "c",
+        }
+        resultado = {
+            "status": "problemas",
+            "resumo": "Excesso.",
+            "problemas": [problema.copy() for _ in range(21)],
+        }
+
+        self.assertIsNone(self.analisar(resultado))
+
+    def test_json_profundo_nao_derruba_parser(self):
+        # Profundidade suficiente para levantar RecursionError no decoder.
+        texto = '{"extra":' + ("[" * 100_000) + "0" + ("]" * 100_000) + "}"
+
+        self.assertIsNone(analisar_resultado_verificacao(texto))
+
+    def test_json_apos_prosa_curta_continua_aceito(self):
+        texto = (
+            "Análise concluída. Resultado abaixo:\n"
+            '{"status":"ok","resumo":"Correto.","problemas":[]}'
+        )
+
+        self.assertEqual(
+            analisar_resultado_verificacao(texto),
+            {"status": "ok", "resumo": "Correto.", "problemas": []},
+        )
+
+
+class TestDesempenhoVerificador(unittest.TestCase):
+    def test_numero_de_tentativas_de_decodificacao_e_limitado(self):
+        tentativas = []
+
+        class DecoderContador(json.JSONDecoder):
+            def raw_decode(self, s, idx=0):
+                tentativas.append(idx)
+                return super().raw_decode(s, idx)
+
+        with patch("verifier.json.JSONDecoder", DecoderContador):
+            resultado = analisar_resultado_verificacao("{" * 200_000)
+
+        self.assertIsNone(resultado)
+        # Uma tentativa no texto inteiro mais os candidatos limitados.
+        self.assertLessEqual(len(tentativas), verifier._MAX_CANDIDATOS + 1)
+
+    def test_entradas_patologicas_terminam_rapidamente(self):
+        # Na v1.5.2 estas entradas levavam de dezenas a centenas de segundos.
+        for rotulo, texto in (
+            ("chaves", "{" * 200_000),
+            ("objetos_aninhados", '{"a":' * 100_000),
+            ("prosa_com_chaves", ("texto { " * 100_000)),
+        ):
+            with self.subTest(entrada=rotulo):
+                inicio = time.perf_counter()
+                self.assertIsNone(analisar_resultado_verificacao(texto))
+                self.assertLess(time.perf_counter() - inicio, 2.0)
 
 
 if __name__ == "__main__":

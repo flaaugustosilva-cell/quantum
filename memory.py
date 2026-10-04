@@ -5,6 +5,53 @@ import json
 MEMORY_FILE = "quantum_memory.jsonl"
 MAX_MENSAGENS_RECENTES = 8
 
+# Estados possíveis da verificação de uma resposta do QUANTUM.
+# A verificação indica o grau de confiança, não se a mensagem
+# continua pertencendo à conversa.
+ESTADOS_VERIFICACAO = {
+    "ok",
+    "problemas",
+    "inconclusivo",
+    "indisponivel",
+    "resposta_invalida",
+    "nao_verificada",
+}
+ROLES_CONVERSACIONAIS = {"user", "quantum", "system"}
+
+
+def estado_verificacao(registro):
+    """Retorna o estado de verificação do registro, ou None se não houver."""
+    estado = registro.get("verificacao")
+    if isinstance(estado, str) and estado in ESTADOS_VERIFICACAO:
+        return estado
+    return None
+
+
+def eh_conhecimento_verificado(registro):
+    """Só respostas com verificação positiva contam como conhecimento confiável."""
+    return (
+        registro.get("role") == "quantum"
+        and estado_verificacao(registro) == "ok"
+    )
+
+
+def eh_mensagem_conversacional(registro):
+    """Registros internos (ex.: diagnósticos de verificação) não são conversa."""
+    return (
+        isinstance(registro, dict)
+        and registro.get("role") in ROLES_CONVERSACIONAIS
+        and isinstance(registro.get("content"), str)
+    )
+
+
+def selecionar_historico(mensagens, limite=MAX_MENSAGENS_RECENTES):
+    """Filtra primeiro e só depois aplica a janela das mensagens recentes."""
+    conversa = [
+        mensagem for mensagem in mensagens
+        if eh_mensagem_conversacional(mensagem)
+    ]
+    return conversa[-limite:]
+
 
 class Memory:
     def __init__(self, arquivo=MEMORY_FILE):
@@ -15,61 +62,80 @@ class Memory:
         return len(self.mensagens)
 
     def carregar(self):
-        if not os.path.exists(self.arquivo):
-            self.mensagens = []
-            return self.mensagens
-
         memoria = []
-        with open(self.arquivo, "rb") as arquivo:
-            for numero_linha, linha_bytes in enumerate(arquivo, start=1):
-                if not linha_bytes.strip():
-                    continue
-                try:
-                    linha = linha_bytes.decode("utf-8")
-                except UnicodeDecodeError:
-                    print(
-                        f"⚠️ Linha {numero_linha} do histórico inválida; "
-                        "ignorada."
-                    )
-                    continue
+        aviso_emitido = False
 
-                if numero_linha == 1:
-                    linha = linha.removeprefix("\ufeff")
-                try:
-                    registro = json.loads(linha)
-                except json.JSONDecodeError:
-                    print(
-                        f"⚠️ Linha {numero_linha} do histórico inválida; "
-                        "ignorada."
-                    )
-                    continue
+        def avisar():
+            nonlocal aviso_emitido
+            if not aviso_emitido:
+                print(
+                    "Aviso: nao foi possivel carregar completamente a memoria; "
+                    "alguns registros foram ignorados."
+                )
+                aviso_emitido = True
 
-                if (
-                    not isinstance(registro, dict)
-                    or "role" not in registro
-                    or "content" not in registro
-                ):
-                    print(
-                        f"⚠️ Linha {numero_linha} do histórico inválida; "
-                        "ignorada."
-                    )
-                    continue
-                memoria.append(registro)
-
+        try:
+            with open(self.arquivo, "rb") as arquivo:
+                for numero_linha, linha_bytes in enumerate(arquivo, start=1):
+                    if not linha_bytes.strip():
+                        continue
+                    try:
+                        linha = linha_bytes.decode("utf-8")
+                        if numero_linha == 1:
+                            linha = linha.removeprefix("\ufeff")
+                        registro = json.loads(linha)
+                        if (
+                            not isinstance(registro, dict)
+                            or "role" not in registro
+                            or "content" not in registro
+                        ):
+                            raise ValueError("invalid record shape")
+                    except Exception:
+                        avisar()
+                        continue
+                    memoria.append(registro)
+        except FileNotFoundError:
+            pass
+        except Exception:
+            avisar()
         self.mensagens = memoria
         return self.mensagens
 
-    def adicionar(self, role, content):
-        try:
-            with open(self.arquivo, "a", encoding="utf-8") as arquivo:
-                # Salva como {"role": "...", "content": "..."} na mesma linha
-                registro = {"role": role, "content": content}
-                json.dump(registro, arquivo, ensure_ascii=False)
-                arquivo.write("\n")
-        except Exception as erro:
-            print(f"⚠️ Erro ao salvar histórico: {erro}")
+    def adicionar(
+        self,
+        role,
+        content,
+        source=None,
+        verificacao=None,
+        provider=None,
+        producer=None,
+    ):
+        registro = {"role": role, "content": content}
+        if source is not None:
+            registro["source"] = source
+        if verificacao is not None:
+            registro["verificacao"] = verificacao
+        if provider is not None:
+            registro["provider"] = provider
+        if producer is not None:
+            registro["producer"] = producer
 
-        self.mensagens.append({"role": role, "content": content})
+        try:
+            with open(self.arquivo, "a+b") as arquivo:
+                arquivo.seek(0, os.SEEK_END)
+                tamanho = arquivo.tell()
+                if tamanho:
+                    arquivo.seek(-1, os.SEEK_END)
+                    if arquivo.read(1) not in (b"\n", b"\r"):
+                        arquivo.seek(0, os.SEEK_END)
+                        arquivo.write(b"\n")
+                arquivo.seek(0, os.SEEK_END)
+                linha = json.dumps(registro, ensure_ascii=False).encode("utf-8")
+                arquivo.write(linha + b"\n")
+        except Exception:
+            print("Aviso: nao foi possivel salvar o registro de memoria.")
+
+        self.mensagens.append(registro)
 
     def recentes(self):
-        return self.mensagens[-MAX_MENSAGENS_RECENTES:]
+        return selecionar_historico(self.mensagens)

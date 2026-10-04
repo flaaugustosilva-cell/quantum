@@ -150,6 +150,101 @@ class TestPesquisaWeb(unittest.TestCase):
         self.assertTrue(resultado["error"])
         self.engine.pesquisar_web.assert_not_called()
 
+    def test_sanitiza_resposta_e_fontes_web_sem_executar_conteudo(self):
+        resposta = "A" * 2000 + "\x1b[2J" + "B" * 5000
+        citacoes = [
+            citacao("JavaScript", "javascript:alert(1)"),
+            citacao("Arquivo", "file:///etc/passwd"),
+            citacao("HTTP", "http://example.test/a"),
+            citacao("HTTPS", "https://example.test/b"),
+            citacao("URL longa", "https://example.test/" + ("x" * 100_000)),
+            citacao("Título\x1b[31m vermelho", "https://example.test/c"),
+            citacao("T" * 1000, "https://example.test/long-title"),
+        ]
+        self.engine.pesquisar_web.return_value = interacao(resposta, citacoes)
+
+        resultado = pesquisar_web(self.engine, self.pergunta)
+
+        self.assertEqual(len(resultado["answer"]), 4000)
+        self.assertNotIn("\x1b", resultado["answer"])
+        self.assertEqual(
+            resultado["sources"],
+            [
+                {"title": "HTTP", "url": "http://example.test/a"},
+                {"title": "HTTPS", "url": "https://example.test/b"},
+                {
+                    "title": "Título vermelho",
+                    "url": "https://example.test/c",
+                },
+                {
+                    "title": "T" * 200,
+                    "url": "https://example.test/long-title",
+                },
+            ],
+        )
+        self.assertTrue(
+            all(len(fonte.get("title", "")) <= 200 for fonte in resultado["sources"])
+        )
+        self.engine.pesquisar_web.assert_called_once()
+
+    def test_preserva_paragrafos_e_listas_da_resposta(self):
+        resposta = (
+            "## Resumo\r\n\r\n"
+            "Parágrafo   um.\n\n\n\n"
+            "* item 1\n"
+            "* item 2\n\n"
+            "1. passo\n"
+            "2. passo"
+        )
+        self.engine.pesquisar_web.return_value = interacao(resposta)
+
+        resultado = pesquisar_web(self.engine, self.pergunta)
+
+        self.assertEqual(
+            resultado["answer"],
+            "## Resumo\n\nParágrafo um.\n\n* item 1\n* item 2\n\n1. passo\n2. passo",
+        )
+
+    def test_remove_sequencias_de_terminal_sem_perder_quebras_de_linha(self):
+        resposta = (
+            "Linha 1\x1b[31m vermelha\x1b[0m\n"
+            "Linha 2 \x1b]0;titulo forjado\x07fim\n"
+            "Linha 3\tcom\x00controle‮ e bidi"
+        )
+        self.engine.pesquisar_web.return_value = interacao(resposta)
+
+        resultado = pesquisar_web(self.engine, self.pergunta)
+
+        self.assertEqual(
+            resultado["answer"],
+            "Linha 1 vermelha\nLinha 2 fim\nLinha 3 com controle e bidi",
+        )
+        for caractere in ("\x1b", "\x07", "\x00", "\t", "‮"):
+            self.assertNotIn(caractere, resultado["answer"])
+
+    def test_resposta_multilinha_respeita_limite(self):
+        resposta = "\n".join(["linha " + "x" * 90] * 200)
+        self.engine.pesquisar_web.return_value = interacao(resposta)
+
+        resultado = pesquisar_web(self.engine, self.pergunta)
+
+        self.assertLessEqual(len(resultado["answer"]), 4000)
+        self.assertIn("\n", resultado["answer"])
+
+    def test_limita_quantidade_de_fontes(self):
+        citacoes = [
+            citacao(f"Fonte {indice}", f"https://example.test/{indice}")
+            for indice in range(30)
+        ]
+        self.engine.pesquisar_web.return_value = interacao(
+            "Resposta.",
+            citacoes,
+        )
+
+        resultado = pesquisar_web(self.engine, self.pergunta)
+
+        self.assertEqual(len(resultado["sources"]), 20)
+
 
 class TestGeminiProviderPesquisa(unittest.TestCase):
     @patch("ai_engine.GEMINI_NAO_GUARDAR", True)

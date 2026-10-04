@@ -8,6 +8,7 @@ from ai_engine import AIEngine, ErroProvedor
 from memory import Memory
 from calculator import avaliar_expressao
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
+from web_search import pesquisar_web
 
 FACTS_FILE = "quantum_facts.json"
 
@@ -232,7 +233,7 @@ def verificar_resposta(engine, entrada, resposta):
 
 def main():
     print("=" * 50)
-    print("QUANTUM v1.3.0 - Scientific Verification")
+    print("QUANTUM v1.4.0 - Web Search")
     print("=" * 50)
 
     memoria = Memory()
@@ -249,7 +250,7 @@ def main():
     print("✓ AI Engine carregado.\n")
 
     print("Digite 'sair' para encerrar.")
-    print("Comandos: status, provedores, fatos, usar local, usar gemini\n")
+    print("Comandos: status, provedores, fatos, pesquisar <consulta>, usar local, usar gemini\n")
 
     while True:
         try:
@@ -270,6 +271,27 @@ def main():
         if cmd == "fatos": mostrar_fatos(fatos); continue
         if cmd == "usar local": trocar_provedor(engine, "local"); continue
         if cmd == "usar gemini": trocar_provedor(engine, "gemini"); continue
+        if cmd == "pesquisar" or cmd.startswith("pesquisar "):
+            consulta = entrada[len("pesquisar"):].strip()
+            resultado_pesquisa = pesquisar_web(engine, consulta)
+            if not resultado_pesquisa["success"]:
+                print(
+                    f"\n⚠️ Pesquisa web indisponível: "
+                    f"{resultado_pesquisa['error']}\n"
+                )
+                continue
+
+            print(f"\nPesquisa QUANTUM: {resultado_pesquisa['answer']}")
+            if resultado_pesquisa["sources"]:
+                print("Fontes:")
+                for fonte in resultado_pesquisa["sources"]:
+                    titulo = fonte.get("title", "Fonte")
+                    url = fonte.get("url")
+                    print(f"- {titulo}" + (f" — {url}" if url else ""))
+            else:
+                print("Fontes: nenhuma citação disponível.")
+            print()
+            continue
 
         # Atualizar memória estruturada
         if atualizar_fatos(entrada, fatos):

@@ -16,6 +16,29 @@ _LIMITE_EXPRESSAO = 100
 _MAX_DIGITOS_COMPONENTE = 4
 _ERRO_RESULTADO_GRANDE = "Erro: resultado numérico fora dos limites suportados."
 
+# "Calcule 137 * 48 + 925.", "quanto é 2+2?": só a expressão vai para a
+# calculadora. O comando precisa estar no início da frase.
+_PADRAO_PEDIDO_CALCULO = re.compile(
+    r"(?:calcule|calcula|quanto\s+[ée])\s+(?P<expressao>.+)",
+    re.IGNORECASE | re.DOTALL,
+)
+# Ponto final e "?" no fim do pedido não fazem parte da conta.
+_PONTUACAO_FINAL = " \t\r\n.?"
+
+# "pesquisar …", "pesquise …" e "procure na internet …" no início da
+# frase sempre são pedidos de pesquisa.
+_PADRAO_COMANDO_PESQUISA = re.compile(
+    r"(?:pesquisar|pesquise|procure\s+na\s+internet)(?:\s+(?P<consulta>.*))?",
+    re.IGNORECASE | re.DOTALL,
+)
+# "pesquisa" também é substantivo ("Pesquisa científica exige método?"),
+# então só vale como pedido antes de uma destas palavras.
+_PADRAO_PESQUISA_COM_PERGUNTA = re.compile(
+    r"pesquisa\s+(?P<consulta>"
+    r"(?:quem|qual|quais|quando|onde|como|os|as|o|a|sobre|se|na|no)\b.*)",
+    re.IGNORECASE | re.DOTALL,
+)
+
 
 def _forma_de_data(componentes):
     """DD/MM/AAAA, MM/DD/AAAA (ano com 2 ou 4 dígitos) ou AAAA-MM-DD."""
@@ -85,11 +108,31 @@ class Orchestrator:
         self.web_searcher = web_searcher
 
     @staticmethod
-    def is_web_search_request(entrada):
+    def extrair_consulta_pesquisa(entrada):
+        """Devolve o que vem depois do comando de pesquisa, ou None."""
         if not isinstance(entrada, str):
-            return False
-        comando = entrada.strip().casefold()
-        return comando == "pesquisar" or comando.startswith("pesquisar ")
+            return None
+        texto = entrada.strip()
+        for padrao in (_PADRAO_COMANDO_PESQUISA, _PADRAO_PESQUISA_COM_PERGUNTA):
+            correspondencia = padrao.fullmatch(texto)
+            if correspondencia:
+                return (correspondencia["consulta"] or "").strip()
+        return None
+
+    @staticmethod
+    def is_web_search_request(entrada):
+        return Orchestrator.extrair_consulta_pesquisa(entrada) is not None
+
+    @staticmethod
+    def extrair_expressao(entrada):
+        """
+        "Calcule 2 + 2." vira "2 + 2". Sem "calcule", "calcula" ou
+        "quanto é" no início, a entrada volta sem mudanças.
+        """
+        correspondencia = _PADRAO_PEDIDO_CALCULO.fullmatch(entrada.strip())
+        if not correspondencia:
+            return entrada
+        return correspondencia["expressao"].rstrip(_PONTUACAO_FINAL)
 
     def executar(self, entrada, contexto_modelo=None):
         if not isinstance(entrada, str) or not entrada.strip():
@@ -100,8 +143,8 @@ class Orchestrator:
                 "error": "A entrada deve ser um texto não vazio.",
             }
 
-        if self.is_web_search_request(entrada):
-            consulta = entrada.strip()[len("pesquisar"):].strip()
+        consulta = self.extrair_consulta_pesquisa(entrada)
+        if consulta is not None:
             try:
                 resultado = self.web_searcher(self.engine, consulta)
             except ErroProvedor as erro:
@@ -109,10 +152,11 @@ class Orchestrator:
 
             return {**resultado, "tool": "web_search"}
 
-        if not self._parece_expressao_matematica(entrada):
+        expressao = self.extrair_expressao(entrada)
+        if not self._parece_expressao_matematica(expressao):
             reconhecida, resultado = False, None
         else:
-            reconhecida, resultado = self.calculator(entrada)
+            reconhecida, resultado = self.calculator(expressao)
         if reconhecida:
             try:
                 resposta = str(resultado)

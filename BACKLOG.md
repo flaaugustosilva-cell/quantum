@@ -80,29 +80,6 @@ ponto de interrogação.
 **Pronto quando:** `casos_t4.md` está no repositório e o Flavio conferiu as
 respostas esperadas.
 
-### T4 — "Calcule …" e "Pesquise …" em frases normais (depende de G1)
-
-**Responsável:** Claude Code.
-
-**Por quê:** no teste de 04/10, `Calcule 137 * 48 + 925.` foi para o modelo
-e `Pesquise quem é o presidente…` não pesquisou.
-
-**O que fazer:**
-- No `orchestrator.py`, reconhecer frases que começam com "calcule",
-  "calcula", "quanto é" seguidas de uma expressão, e mandar só a expressão
-  para a calculadora (ignorando ponto final e "?").
-- Reconhecer como pedido de pesquisa web, **só no início da frase**:
-  "pesquise …" e "procure na internet …"; e "pesquisa …" **apenas** quando a
-  palavra seguinte for `quem`, `qual`, `quais`, `quando`, `onde`, `como`,
-  `o`, `a`, `os`, `as`, `sobre`, `se`, `na` ou `no` (para que "Pesquisa
-  científica exige método?" não vire pesquisa). Mandar ao Gemini só o que vem
-  depois do comando, mantendo o aviso em modo local.
-- Datas, telefones e códigos continuam **não** sendo calculados.
-- Transformar as quatro listas do `casos_t4.md` em testes.
-
-**Pronto quando:** casos B1, B3 e B4 do roteiro passam; todas as frases do
-`casos_t4.md` viram testes e passam.
-
 ### C2 — Telefone com +55 não é conta
 
 **Responsável:** Copilot. Mexe só em `orchestrator.py` e `test_orchestrator.py`.
@@ -115,7 +92,9 @@ conta) um `+` seguido só de 8 ou mais dígitos.
 
 **Pronto quando:** testes confirmam que `+5511999998888` e `+551199999888`
 vão para o modelo, e que `+5`, `-5`, `2+2` e `+5 * 2` continuam indo para a
-calculadora.
+calculadora. Apagar o `@unittest.expectedFailure` de
+`test_secao_2_telefone_com_mais_depende_da_c2` em `test_casos_t4.py` (ele
+passa a dar "unexpected success" quando a C2 funciona).
 
 ## Depois
 
@@ -155,3 +134,8 @@ Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
 - **C1 — teste da proteção de várias linhas** — testes com `\r`, U+2028 e
   `\x0b` falham se `splitlines()` for trocado por `split("\n")` ou por uma
   divisão só em `\r`/`\n` (Copilot; completado na revisão).
+- **T4 — frases normais** — "calcule/calcula/quanto é …" mandam só a
+  expressão à calculadora; "pesquise …", "procure na internet …" e
+  "pesquisa quem/qual/sobre …" pesquisam (só no início da frase). Todas as
+  frases do `casos_t4.md` viraram testes; B1, B3 e B4 do roteiro testados.
+  197 testes (1 falha esperada até a C2).

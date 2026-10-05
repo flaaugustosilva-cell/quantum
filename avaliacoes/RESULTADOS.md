@@ -76,9 +76,15 @@ velocidade da luz. Problema de contexto, não só de modelo.
 **Nome não registrado (B5).** "Olá, QUANTUM. Meu nome é Flavio." não é
 reconhecido porque a frase não começa com "meu nome é".
 
+## Decisão sobre o E4 (Flavio, 05/10)
+
+**Opção 1: o E4 continua sendo falha crítica.** O qwen3:1.7b fica bloqueado
+como modelo padrão até passar no E4. Para isso: T9 (regra no prompt) e nova
+rodada do roteiro.
+
 ## Recomendação provisória
 
-**qwen3:1.7b como modelo local padrão** (39/52 contra 27/52), com dois
-cuidados: respostas em torno de 1 minuto e a decisão sobre o E4. Avaliar de
-novo com o modo *thinking* desligado antes de decidir, e rodar o Gemini
-quando o limite de uso liberar.
+Pela decisão do E4, **o qwen3:0.6b continua como padrão por enquanto** (27/52,
+sem falha crítica). O qwen3:1.7b tem a melhor nota (39/52) e vira candidato a
+padrão se passar no E4 depois da T9 e da T5 (sem "pensamento"). Rodar o
+Gemini quando o limite de uso liberar.

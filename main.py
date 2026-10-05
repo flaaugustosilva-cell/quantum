@@ -293,6 +293,30 @@ def trocar_provedor(engine, nome):
     else:
         print(f"\n⚠️ Provedor '{nome}' não encontrado.\n")
 
+# "usar modelo qwen3:4b". O nome é validado no AIEngine.
+_PADRAO_USAR_MODELO = re.compile(
+    r"usar\s+modelo(?:\s+(?P<nome>.*))?",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def trocar_modelo_local(engine, nome):
+    if not nome:
+        print("\n⚠️ Diga o nome do modelo. Exemplo: usar modelo qwen3:4b\n")
+        return
+    if engine.selecionar_modelo_local(nome):
+        status = engine.status()
+        print(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
+        if not status["ativo"]:
+            print(f"⚠️ {status['motivo']}\n")
+    else:
+        # !r mostra o nome entre aspas e escapa caracteres invisíveis.
+        print(
+            f"\n⚠️ Nome de modelo inválido: {nome!r}. Use só letras "
+            "minúsculas, números, '.', '-', '_' e ':' (ex.: qwen3:4b). "
+            "Nada foi alterado.\n"
+        )
+
 # ============================================================
 # INÍCIO
 # ============================================================
@@ -340,7 +364,10 @@ def main():
     print("✓ AI Engine carregado.\n")
 
     print("Digite 'sair' para encerrar.")
-    print("Comandos: status, provedores, fatos, pesquisar <consulta>, usar local, usar gemini\n")
+    print(
+        "Comandos: status, provedores, fatos, pesquisar <consulta>, "
+        "usar local, usar gemini, usar modelo <nome>\n"
+    )
 
     while True:
         try:
@@ -361,6 +388,10 @@ def main():
         if cmd == "fatos": mostrar_fatos(fatos); continue
         if cmd == "usar local": trocar_provedor(engine, "local"); continue
         if cmd == "usar gemini": trocar_provedor(engine, "gemini"); continue
+        pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
+        if pedido_modelo:
+            trocar_modelo_local(engine, pedido_modelo["nome"])
+            continue
         if orquestrador.is_web_search_request(entrada):
             if engine.provedor_atual == "local":
                 print(

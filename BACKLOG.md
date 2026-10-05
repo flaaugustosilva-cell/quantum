@@ -6,27 +6,6 @@ critério de pronto. Problemas novos que não sejam falha crítica entram em
 
 ## Agora
 
-### T1 — Escolher o modelo local sem editar o código
-
-**Por quê:** para comparar `qwen3:0.6b`, `qwen3:1.7b` e `qwen3:4b` com o
-roteiro, hoje é preciso editar `OllamaProvider.modelo` em `ai_engine.py`.
-
-**O que fazer:**
-- Novo comando no terminal: `usar modelo <nome>` (ex.: `usar modelo qwen3:4b`).
-- Troca o modelo do provedor local e mostra a confirmação, igual a `usar local`.
-- Aceita só nomes no formato do Ollama: letras minúsculas, números, `.`, `-`,
-  `_` e `:` (ex.: `qwen3:4b`). Qualquer outra coisa é recusada com mensagem
-  clara.
-- `status` e `provedores` mostram o modelo escolhido.
-- Não muda nada no Gemini nem nas regras de privacidade.
-- Adicionar o comando à linha "Comandos:" do `main.py`.
-
-**Pronto quando:**
-- Testes cobrem: nome válido troca o modelo; nome inválido é recusado e o
-  modelo anterior continua; o Gemini não é afetado; a próxima pergunta usa o
-  modelo novo.
-- `python -m unittest discover -v` passa.
-
 ### T2 — Arquivar o histórico antigo (tarefa manual do Flavio)
 
 **Por quê:** respostas antigas e erradas do `quantum_memory.jsonl` estão sendo
@@ -105,3 +84,6 @@ Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
   bundle. 161 testes.
 - **Roteiro de avaliação** — `roteiro_avaliacao.md` com a linha de base do
   `qwen3:0.6b` (18/48).
+- **T1 — `usar modelo <nome>`** — troca o modelo do Ollama sem editar o
+  código; aceita só nomes no formato do Ollama; `status` e `provedores`
+  mostram o modelo escolhido; o Gemini não muda. 177 testes.

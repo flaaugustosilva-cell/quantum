@@ -1,4 +1,5 @@
 import os
+import re
 
 import httpx
 import ollama
@@ -24,6 +25,21 @@ OLLAMA_TEMPERATURE = 0.3
 # uma vez (prompt + histórico + resposta). Se for pequena demais,
 # o Ollama corta o começo do prompt.
 OLLAMA_NUM_CTX = 4096
+
+# Nomes aceitos pelo comando 'usar modelo' (ex.: qwen3:4b): letras
+# minúsculas, números, '.', '-', '_' e ':', começando por letra ou
+# número. Qualquer outra coisa é recusada.
+OLLAMA_MAX_TAMANHO_NOME_MODELO = 100
+_PADRAO_NOME_MODELO_OLLAMA = re.compile(r"[a-z0-9][a-z0-9._:-]*")
+
+
+def nome_modelo_ollama_valido(nome):
+    """Diz se 'nome' tem o formato de um modelo do Ollama."""
+    return (
+        isinstance(nome, str)
+        and len(nome) <= OLLAMA_MAX_TAMANHO_NOME_MODELO
+        and _PADRAO_NOME_MODELO_OLLAMA.fullmatch(nome) is not None
+    )
 
 # --- Gemini (nuvem) ---
 
@@ -369,6 +385,19 @@ class AIEngine:
         if nome not in self.provedores:
             return False
         self.provedor_atual = nome
+        return True
+
+    def selecionar_modelo_local(self, nome):
+        """
+        Troca o modelo do Ollama e passa a usar o provedor local.
+        Nome inválido: nada muda. O Gemini nunca é alterado aqui.
+        """
+        if not nome_modelo_ollama_valido(nome):
+            return False
+        # Atributo da instância: o padrão da classe OllamaProvider
+        # continua o mesmo para a próxima vez que o QUANTUM abrir.
+        self.provedores["local"].modelo = nome
+        self.provedor_atual = "local"
         return True
 
     def obter_provedor(self):

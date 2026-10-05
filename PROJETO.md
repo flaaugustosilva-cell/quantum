@@ -56,7 +56,8 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 ### Comandos do terminal
 
 `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `usar local`,
-`usar gemini`, `sair`.
+`usar gemini`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
+`usar modelo qwen3:4b`), `sair`.
 
 ### Regras que não podem quebrar
 

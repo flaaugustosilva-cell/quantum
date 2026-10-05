@@ -59,6 +59,10 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 `usar gemini`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
 `usar modelo qwen3:4b`), `sair`.
 
+Frases normais também funcionam, sempre no início da mensagem:
+`Calcule 2 + 2.`, `quanto é 15 * 7?` (calculadora) e `Pesquise …`,
+`Procure na internet …`, `Pesquisa quem/qual/sobre …` (pesquisa web).
+
 ### Regras que não podem quebrar
 
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é

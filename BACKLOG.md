@@ -130,7 +130,7 @@ precisa tratar o 429 com calma.
 
 **O que fazer:**
 - `MistralProvider` em `ai_engine.py`, usando a API compatível com OpenAI da
-  Cerebras via `httpx` (conferir a URL base e os nomes de modelo na
+  Mistral via `httpx` (conferir a URL base e os nomes de modelo na
   documentação atual em docs.mistral.ai), chave em
   `MISTRAL_API_KEY`, modelo em `MISTRAL_MODELO`.
 - Mesmo tratamento de erros do Gemini: 429, 5xx, timeout e chave inválida

@@ -112,6 +112,38 @@ comando `usar mistral`.
 **Para o Flavio:** guardar a chave na variável de ambiente `MISTRAL_API_KEY`
 (passo a passo dado no chat).
 
+### T11 — QUANTUM escolhe o modelo sozinho (depende da T7 e da T8)
+
+**Responsável:** Claude Code (**Opus, esforço alto** — mexe em privacidade).
+Fazer **uma etapa por vez**, cada uma num ramo, medindo com o roteiro.
+
+**Regra decidida pelo Flavio (05/10):** o QUANTUM **nunca** manda nada do
+modo local para a nuvem sozinho. Só sobe para a nuvem se o Flavio tiver
+ligado o modo automático (`usar automatico`).
+
+**Quem decide é uma regra simples no código** (como a calculadora), não um
+modelo: perguntar a um modelo "para onde mando isto?" custaria dezenas de
+segundos neste computador.
+
+**Etapa 1 — reserva entre nuvens.** Em modo de nuvem, se o provedor atual
+der 429, 503 ou timeout, tentar o outro serviço de nuvem (Gemini ↔ Mistral)
+e avisar qual respondeu. A reserva recebe só a pergunta atual e o que já
+nasceu nela (domínios de privacidade da T6), nunca o histórico do outro.
+
+**Etapa 2 — escolha entre modelos locais (só se valer a pena).** Antes,
+medir quanto tempo o Ollama leva para trocar entre 0.6b e 1.7b com 8 GB de
+RAM. Se a troca for lenta, a etapa é cancelada. Se valer: mensagens simples
+(saudação, agradecimento) no 0.6b; o resto no 1.7b.
+
+**Etapa 3 — modo `usar automatico`.** Ligado pelo Flavio. O QUANTUM escolhe
+entre local e nuvem, mostra sempre qual modelo respondeu e, ao usar a nuvem,
+envia só a pergunta atual, nunca o histórico nem os fatos criados em modo
+local. `usar local` desliga o modo automático.
+
+**Pronto quando (cada etapa):** testes simulados cobrem a escolha e a
+privacidade (nada de `local` vai para a nuvem sem o modo automático), e o
+roteiro não piora.
+
 ## Depois
 
 Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é

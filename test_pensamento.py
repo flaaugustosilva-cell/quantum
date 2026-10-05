@@ -61,9 +61,9 @@ class TestPensamentoDoOllama(unittest.TestCase):
     def test_status_informa_pensamento(self):
         prov = provedor_simulado()
         prov.cliente_status.list.side_effect = ConnectionError("sem Ollama")
-        self.assertIs(prov.status()["pensamento"], False)
-        with patch.object(ai_engine, "OLLAMA_PENSAR", True):
-            self.assertIs(prov.status()["pensamento"], True)
+        self.assertIs(prov.status()["pensamento"], True)
+        with patch.object(ai_engine, "OLLAMA_PENSAR", False):
+            self.assertIs(prov.status()["pensamento"], False)
 
 
 class TestStatusMostraPensamento(unittest.TestCase):

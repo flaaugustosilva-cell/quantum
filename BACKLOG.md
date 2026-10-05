@@ -115,31 +115,40 @@ histórico não sai do computador.
 tavily.com e guardar a chave na variável de ambiente `TAVILY_API_KEY`, como
 a do Gemini. O Claude (chat) passa o passo a passo.
 
-### T8 — Groq como segundo provedor de nuvem (depende da T6)
+### T8 — Cerebras como segundo provedor de nuvem (depende da T6)
 
 **Responsável:** Claude Code (Sonnet, esforço médio).
 
 **Por quê:** reserva para quando o Gemini estiver no limite ou fora do ar, e
-mais um modelo grande para avaliar com o roteiro.
+mais um modelo grande para avaliar com o roteiro. (Trocamos o Groq pelo
+Cerebras em 05/10: o cadastro do Groq não funcionou para o Flavio.)
+
+**Limites do plano gratuito (conferidos em 05/10, mudam com o tempo):** cerca
+de 5 pedidos por minuto e 1 milhão de tokens por dia por modelo, mais US$ 5 de
+crédito que vence em 30 dias. O código precisa tratar o 429 com calma.
 
 **O que fazer:**
-- `GroqProvider` em `ai_engine.py`, usando a API compatível com OpenAI do
-  Groq via `httpx`, chave em `GROQ_API_KEY`, modelo em `GROQ_MODELO`
-  (escolher na documentação do Groq um modelo gratuito atual).
+- `CerebrasProvider` em `ai_engine.py`, usando a API compatível com OpenAI da
+  Cerebras via `httpx` (conferir a URL base e os nomes de modelo na
+  documentação atual em inference-docs.cerebras.ai), chave em
+  `CEREBRAS_API_KEY`, modelo em `CEREBRAS_MODELO`.
 - Mesmo tratamento de erros do Gemini: 429, 5xx, timeout e chave inválida
   viram `ErroProvedor` com mensagem clara; a chave nunca aparece em mensagem.
-- Comando `usar groq`; `status` e `provedores` mostram o Groq.
+- Comando `usar cerebras`; `status` e `provedores` mostram a Cerebras.
 - Entra em `PROVEDORES_NUVEM` (T6), com domínio de privacidade próprio.
-- A verificação científica continua só no modo Gemini; no modo Groq a
+- A verificação científica continua só no modo Gemini; no modo Cerebras a
   resposta fica `nao_verificada`.
-- `avaliar_roteiro.py` aceita `groq`.
+- `avaliar_roteiro.py` aceita `cerebras` (com pausa entre mensagens por causa
+  do limite por minuto).
+- Escreva o código de forma que trocar a URL base e o nome da variável baste
+  para outro serviço compatível com OpenAI (como o Groq) no futuro.
 
-**Pronto quando:** testes (Groq simulado, sem rede) cobrem resposta, erros,
-chave ausente, privacidade (nada de `local` nem de `gemini` vai ao Groq) e o
-comando `usar groq`.
+**Pronto quando:** testes (Cerebras simulada, sem rede) cobrem resposta, erros,
+chave ausente, privacidade (nada de `local` nem de `gemini` vai à Cerebras) e o
+comando `usar cerebras`.
 
-**Para o Flavio:** criar conta grátis no Groq e guardar a chave em
-`GROQ_API_KEY`.
+**Para o Flavio:** guardar a chave na variável de ambiente `CEREBRAS_API_KEY`
+(feito o passo a passo no chat).
 
 ## Depois
 

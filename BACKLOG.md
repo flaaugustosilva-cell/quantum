@@ -34,10 +34,16 @@ no E4**, 4b = 9/50. **Decisão do Flavio (05/10): E4 continua sendo falha
 crítica** (regra do roteiro mantida). Enquanto isso, o 1.7b não pode virar
 padrão.
 
+**Rodada 2 (05/10, depois de T5, T9 e T6):** incompleta. O 1.7b ficou
+**~5x mais rápido** (11 s por resposta, antes 53 s), mas a rodada parou na
+mensagem 10 porque o 429 da pesquisa web encerrava qualquer rodada
+(corrigido: agora só encerra rodada do Gemini). O 4b continuou estourando
+180 s logo na primeira mensagem: **descartado neste computador**. Gemini em
+HTTP 503.
+
 **Falta:**
-- Rodar de novo `qwen3:1.7b` e `qwen3:4b` (agora sem "pensamento", T5) e
-  depois da T9.
-- Rodar `gemini` quando o limite de uso liberar.
+- Rodar de novo o `qwen3:1.7b` inteiro (principal: o caso E4).
+- Rodar `gemini` quando o servidor e o limite de uso liberarem.
 - Escolher o modelo padrão: maior nota **sem falha crítica**.
 
 ### T7 — Pesquisa web pela Tavily (depende da T6)

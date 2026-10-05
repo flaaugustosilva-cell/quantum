@@ -297,6 +297,41 @@ class TestLimiteDoGemini(unittest.TestCase):
         self.assertIn("Foram 2 de 4 mensagens", saida)
         self.assertNotIn("Você: tres", saida)
 
+    def test_429_da_pesquisa_nao_para_rodada_de_modelo_local(self):
+        falha = dict(
+            PESQUISA_FALSA,
+            success=False,
+            answer=None,
+            error="Limite de requisições do Gemini atingido (HTTP 429).",
+        )
+        pasta = os.path.join(self.pasta.name, "avaliacoes")
+        with patch.object(main, "pesquisar_web", Mock(return_value=falha)):
+            caminho, _ = avaliar_roteiro.executar_roteiro(
+                "qwen3:1.7b",
+                ["Calcule 1 + 1.", "Pesquise algo.", "Calcule 2 + 2."],
+                pasta_saida=pasta,
+                criar_engine=lambda: self.engine,
+                data=datetime.date(2026, 10, 5),
+                eco=lambda *a, **k: None,
+            )
+        with open(caminho, encoding="utf-8") as arquivo:
+            saida = arquivo.read()
+        self.assertIn("HTTP 429", saida)
+        self.assertIn("Você: Calcule 2 + 2.", saida)
+        self.assertIn("QUANTUM: 4", saida)
+        self.assertNotIn("RODADA INCOMPLETA", saida)
+
+    def test_rodada_do_mesmo_dia_nao_apaga_a_anterior(self):
+        primeira = self.executar("qwen3:1.7b", ["Calcule 1 + 1."])
+        segunda = self.executar("qwen3:1.7b", ["Calcule 2 + 2."])
+        pasta = os.path.join(self.pasta.name, "avaliacoes")
+        self.assertEqual(
+            sorted(os.listdir(pasta)),
+            ["2026-10-05_qwen3-1.7b.txt", "2026-10-05_qwen3-1.7b_2.txt"],
+        )
+        self.assertIn("QUANTUM: 2", primeira)
+        self.assertIn("QUANTUM: 4", segunda)
+
     def test_ctrl_c_salva_o_que_ja_foi_feito(self):
         self.local.cliente.chat.side_effect = [
             {"message": {"content": "Resposta local."}},

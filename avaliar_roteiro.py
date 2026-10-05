@@ -62,6 +62,17 @@ def nome_do_arquivo(modelo, data):
     return f"{data:%Y-%m-%d}_{seguro}.txt"
 
 
+def caminho_livre(pasta, nome):
+    """Não apaga uma rodada anterior do mesmo dia: usa _2, _3, ..."""
+    caminho = os.path.join(pasta, nome)
+    base, extensao = os.path.splitext(caminho)
+    numero = 2
+    while os.path.exists(caminho):
+        caminho = f"{base}_{numero}{extensao}"
+        numero += 1
+    return caminho
+
+
 def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
                      criar_engine=None, data=None, eco=print,
                      pausa=None, dormir=time.sleep):
@@ -115,7 +126,10 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
     def print_falso(*args, sep=" ", end="\n", **_):
         texto = sep.join(str(a) for a in args) + end
-        if "HTTP 429" in texto:
+        # Só para a rodada quando o modelo avaliado é o próprio Gemini.
+        # Num modelo local, o 429 vem da pesquisa web (B4) ou do F4: esses
+        # casos ficam sem nota e o resto do roteiro continua.
+        if "HTTP 429" in texto and modelo == "gemini":
             estado["limite_gemini"] = True
         linhas.append(texto.rstrip("\n"))
         eco(texto, end="")
@@ -182,7 +196,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         eco(f"\n⚠️ {aviso}")
 
     os.makedirs(pasta_saida, exist_ok=True)
-    caminho = os.path.join(pasta_saida, nome_do_arquivo(modelo, data))
+    caminho = caminho_livre(pasta_saida, nome_do_arquivo(modelo, data))
     with open(caminho, "w", encoding="utf-8") as arquivo:
         arquivo.write("\n".join(linhas) + "\n")
     return caminho, media

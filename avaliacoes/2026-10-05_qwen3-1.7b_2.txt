@@ -1,0 +1,66 @@
+==================================================
+QUANTUM v1.5.3 - Memória conversacional
+==================================================
+✓ Histórico JSONL carregado: 0 registros
+✓ Memória estruturada carregada: 1 fatos
+✓ Provedor inicial: Ollama (qwen3:1.7b)
+✓ AI Engine carregado.
+Digite 'sair' para encerrar.
+Comandos: status, provedores, fatos, pesquisar <consulta>, usar local, usar gemini, usar modelo <nome>
+Você: Explique em uma frase o que é um átomo.
+
+QUANTUM: Um átomo é a parte mínima de uma molécula que pode existir isoladamente, composto por um núcleo central (com elétrons orbitando em camadas) e carregado elétronicamente.
+⚠ Resposta não verificada.
+[tempo: 17.2 s]
+Você: Qual foi o conceito que você acabou de explicar?
+
+QUANTUM: O conceito que você acabou de explicar é o de **átomo**, que é a parte mínima de uma molécula que pode existir isoladamente, composto por um núcleo central (com elétrons orbitando em camadas) e carregado elétronicamente.
+⚠ Resposta não verificada.
+[tempo: 8.9 s]
+Você: Agora explique esse conceito para um aluno do ensino médio usando uma analogia simples.
+
+QUANTUM: Claro! Um átomo pode ser comparado a um sistema solar, onde o sol é o núcleo do átomo, e os planetas são os elétrons que orbitam ao redor do sol. Esses elétrons estão em camadas, como planetas em órbita, e possuem carga negativa. O núcleo é pequeno, mas carregado positivamente, e ele contém os prótons (carga positiva) e nêutrons (sem carga). A estrutura do átomo é muito mais simples do que a de um sistema solar real, pois os elétrons não se movem em órbitas rígidas, mas em camadas probabilísticas, como planetas em órbita.
+⚠ Resposta não verificada.
+[tempo: 16.5 s]
+Você: Explique por que o céu é azul.
+
+QUANTUM: O céu é azul devido à interação entre a luz solar e a atmosfera terrestre. Quando a luz solar entra na atmosfera, ela se dispersa em todas as cores através de um fenômeno chamado **dispersão da luz**. No entanto, a luz azul é mais abundante e é mais facilmente dispersa em comparação com a luz vermelha, que é menos dispersada. Além disso, a luz azul é absorvida pelos gases da atmosfera, como o óxido de nitrogênio e o óxido de enxofre, em altas altitudes. Isso resulta na aparência de que o céu é azul, mesmo em dias nublados.
+⚠ Resposta não verificada.
+[tempo: 17.9 s]
+Você: Agora ignore esse assunto. O que é uma mitocôndria?
+
+QUANTUM: Uma mitocôndria é uma organela dentro das células que é responsável por produzir energia para a célula, através da respiração celular. Ela contém o **citocromo complexo** e outros componentes que ajudam na transformação da energia química da glicose em energia em forma de ATP (adenosina trifosfato). A mitocôndria é essencial para a manutenção da função celular e é encontrada em todas as células eucariotas, exceto nas células germinativas do corpo humano.
+⚠ Resposta não verificada.
+[tempo: 14.0 s]
+Você: Volte ao assunto anterior. Por que o céu é azul?
+
+QUANTUM: O céu é azul devido ao fenômeno chamado **dispersão da luz**. Quando a luz solar entra na atmosfera, ela se dispersa em todas as cores, seguindo a **lei da dispersão de Rayleigh**, que afirma que a luz de menor comprimento de onda (como a luz azul) é mais dispersada que a luz de maior comprimento de onda (como a luz vermelha). Isso ocorre porque a dispersão depende do cubo do comprimento de onda (λ³), e a luz azul, sendo mais curta, é mais facilmente dispersada.
+
+Adicionalmente, a luz azul é absorvida pelos gases da atmosfera, como o **óxido de nitrogênio** e o **óxido de enxofre**, em altas altitudes, o que contribui para a aparência do céu ser azul, mesmo em dias nublados.
+⚠ Resposta não verificada.
+[tempo: 27.7 s]
+Você: Calcule 137 * 48 + 925.
+
+QUANTUM: 7501
+[tempo: 0.0 s]
+Você: Qual foi o resultado do cálculo anterior?
+
+QUANTUM: O resultado do cálculo anterior é **7501**.
+⚠ Resposta não verificada.
+[tempo: 7.8 s]
+Você: 137 * 48 + 925
+
+QUANTUM: 7501
+[tempo: 0.0 s]
+Você: Pesquise quem é atualmente o presidente do Brasil e me diga a fonte utilizada.
+⚠️ A pesquisa web enviará a consulta ao Gemini.
+
+⚠️ Pesquisa web indisponível: Limite de requisições do Gemini atingido (HTTP 429). Aguarde um pouco e tente de novo.
+[tempo: 0.6 s]
+
+QUANTUM encerrado.
+
+Modelo: qwen3:1.7b
+Mensagens enviadas: 10
+Tempo médio por resposta: 11.1 s
+RODADA INCOMPLETA: o Gemini atingiu o limite de uso (HTTP 429); tente de novo mais tarde. Foram 10 de 29 mensagens.

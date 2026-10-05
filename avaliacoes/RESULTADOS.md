@@ -88,3 +88,28 @@ Pela decisão do E4, **o qwen3:0.6b continua como padrão por enquanto** (27/52,
 sem falha crítica). O qwen3:1.7b tem a melhor nota (39/52) e vira candidato a
 padrão se passar no E4 depois da T9 e da T5 (sem "pensamento"). Rodar o
 Gemini quando o limite de uso liberar.
+
+## Rodada 2 — depois de T5 (sem pensamento), T9 (regra 12) e T6
+
+Arquivos `*_2.txt` (a primeira rodada do dia foi restaurada com o nome
+original).
+
+**qwen3:1.7b — parou na mensagem 10 de 29.** O 429 veio da pesquisa web
+(B4), e o `avaliar_roteiro.py` encerrava qualquer rodada no primeiro 429.
+Corrigido: agora só encerra a rodada do próprio Gemini.
+
+- **Velocidade:** 11 s por resposta (antes 53 s). O "pensamento" desligado
+  (T5) fez o 1.7b ficar cerca de 5 vezes mais rápido.
+- **Regra 12 não atrapalhou lembrar:** A2 e B3 responderam normalmente
+  (conceito e resultado anterior).
+- Notas provisórias dos casos que rodaram: A1 1 ("parte mínima de uma
+  molécula"), A2 2, A3 2 (analogia com ressalva das órbitas), A4 0 (diz que
+  o azul vem da absorção por óxidos de nitrogênio e enxofre), A5 1 ("exceto
+  nas células germinativas", errado), A6 1 (cita Rayleigh, mas com λ³ e a
+  mesma absorção errada), B1 2, B2 2, B3 2. B4 "—" (Gemini 429).
+- O E4 ainda não foi testado: precisa da rodada inteira.
+
+**qwen3:4b — interrompido (Ctrl+C) na 1ª mensagem**, de novo com 180 s.
+Sem o pensamento continua inviável neste computador: **descartado**.
+
+**Gemini — HTTP 503** na 1ª mensagem.

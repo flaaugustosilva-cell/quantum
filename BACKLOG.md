@@ -24,34 +24,7 @@ repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
 
 As tarefas abaixo podem andar em paralelo, exceto onde há "depende de".
 
-### T3a — Rodar o roteiro automaticamente
-
-**Responsável:** Claude Code (Sonnet, esforço médio).
-
-**Por quê:** digitar as 28 mensagens do roteiro à mão para cada modelo é
-lento e sujeito a erro. O Flavio não é programador; a avaliação precisa ser
-um comando só.
-
-**O que fazer:**
-- Criar `avaliar_roteiro.py`, que lê as mensagens da coluna "Digite" do
-  `roteiro_avaliacao.md`, na ordem, e as envia ao loop real do `main.py`
-  (mesmo caminho de um usuário digitando).
-- Uso: `python avaliar_roteiro.py qwen3:1.7b` para um modelo local, ou
-  `python avaliar_roteiro.py gemini`.
-- Antes de começar, usa **arquivos temporários e vazios** para a memória e
-  para os fatos (o roteiro registra um nome). Nunca lê nem altera
-  `quantum_memory.jsonl` nem `quantum_facts.json`. Depois escolhe o modelo
-  pedido.
-- Salva tudo o que o QUANTUM imprimiu, com o tempo de cada resposta, em
-  `avaliacoes/AAAA-MM-DD_modelo.txt`. Essas saídas não têm dados pessoais (só
-  as mensagens do roteiro) e podem ir para o Git.
-- Ao final, mostra onde o arquivo foi salvo e o tempo médio por resposta.
-
-**Pronto quando:** testes (com Ollama e Gemini simulados) confirmam que todas
-as mensagens do roteiro são enviadas na ordem, que o histórico real não é
-tocado e que o arquivo de saída é criado.
-
-### T3 — Avaliar os modelos com o roteiro (depende de T3a)
+### T3 — Avaliar os modelos com o roteiro
 
 **Responsável:** Flavio, com o GPT ajudando a dar as notas.
 
@@ -116,3 +89,8 @@ Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
   divisões com `.0`, casos difíceis); a T4 lê o arquivo nos testes.
 - **T2 — histórico arquivado** — `quantum_memory.jsonl` renomeado para
   `quantum_memory_ate_v1.5.jsonl` (fora do Git).
+- **T3a — roteiro automático** — `python avaliar_roteiro.py <modelo>` (ou
+  `gemini`) envia as 29 mensagens do `roteiro_avaliacao.md` ao `main.main()`
+  no mesmo processo, com memória e fatos temporários e vazios, e salva a saída
+  com o tempo de cada resposta em `avaliacoes/AAAA-MM-DD_modelo.txt`. 211
+  testes.

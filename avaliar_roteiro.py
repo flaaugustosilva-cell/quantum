@@ -1,0 +1,158 @@
+"""Roda o roteiro_avaliacao.md automaticamente no loop real do main.py.
+
+Uso:
+    python avaliar_roteiro.py qwen3:1.7b
+    python avaliar_roteiro.py gemini
+
+Tudo roda no mesmo processo: o input() e o print() do main.py são trocados
+por versões que leem as mensagens do roteiro e guardam a saída. A memória e
+os fatos usam arquivos temporários e vazios; quantum_memory.jsonl e
+quantum_facts.json nunca são abertos.
+"""
+
+import builtins
+import datetime
+import os
+import re
+import sys
+import tempfile
+import time
+from unittest.mock import patch
+
+import main
+from ai_engine import nome_modelo_ollama_valido
+from memory import Memory
+
+PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
+ROTEIRO = os.path.join(PASTA_PROJETO, "roteiro_avaliacao.md")
+PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
+
+_LINHA_CASO = re.compile(r"^\|\s*[A-Z]\d+\s*\|\s*(?P<digite>.*?)\s*\|")
+_TRECHO_CODIGO = re.compile(r"`([^`]+)`")
+
+
+class ErroAvaliacao(Exception):
+    pass
+
+
+def ler_mensagens(caminho=ROTEIRO):
+    """Lê a coluna "Digite" do roteiro, na ordem.
+
+    Uma linha pode ter mais de uma mensagem (o caso F4 tem duas).
+    A folha de resultados, depois da seção "Folha de resultados", é ignorada.
+    """
+    mensagens = []
+    with open(caminho, "r", encoding="utf-8") as arquivo:
+        for linha in arquivo:
+            if linha.startswith("## Folha de resultados"):
+                break
+            caso = _LINHA_CASO.match(linha)
+            if caso:
+                mensagens.extend(_TRECHO_CODIGO.findall(caso["digite"]))
+    return mensagens
+
+
+def nome_do_arquivo(modelo, data):
+    seguro = re.sub(r"[^a-z0-9.\-_]", "-", modelo.lower())
+    return f"{data:%Y-%m-%d}_{seguro}.txt"
+
+
+def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
+                     criar_engine=None, data=None, eco=print):
+    """Roda as mensagens no main.main() e salva o resultado.
+
+    Devolve (caminho_do_arquivo, tempo_medio_em_segundos).
+    """
+    if modelo != "gemini" and not nome_modelo_ollama_valido(modelo):
+        raise ErroAvaliacao(
+            f"Nome de modelo inválido: {modelo!r}. Exemplo: qwen3:1.7b"
+        )
+    criar_engine = criar_engine or main.AIEngine
+    data = data or datetime.date.today()
+
+    linhas = []
+    tempos = []  # (mensagem, segundos)
+    pendente = {"mensagem": None, "inicio": None}
+    fila = iter(mensagens)
+
+    def registrar(texto):
+        linhas.append(texto)
+        eco(texto)
+
+    def fechar_mensagem_anterior():
+        if pendente["mensagem"] is None:
+            return
+        segundos = time.perf_counter() - pendente["inicio"]
+        tempos.append((pendente["mensagem"], segundos))
+        registrar(f"[tempo: {segundos:.1f} s]")
+        pendente["mensagem"] = None
+
+    def input_falso(prompt=""):
+        fechar_mensagem_anterior()
+        try:
+            mensagem = next(fila)
+        except StopIteration:
+            return "sair"
+        registrar(f"{prompt}{mensagem}")
+        pendente["mensagem"] = mensagem
+        pendente["inicio"] = time.perf_counter()
+        return mensagem
+
+    def print_falso(*args, sep=" ", end="\n", **_):
+        texto = sep.join(str(a) for a in args) + end
+        linhas.append(texto.rstrip("\n"))
+        eco(texto, end="")
+
+    def engine_com_modelo():
+        engine = criar_engine()
+        if modelo == "gemini":
+            ok = engine.selecionar_provedor("gemini")
+        else:
+            ok = engine.selecionar_modelo_local(modelo)
+        if not ok:
+            raise ErroAvaliacao(f"Não consegui escolher o modelo {modelo!r}.")
+        return engine
+
+    with tempfile.TemporaryDirectory() as temporaria:
+        arquivo_memoria = os.path.join(temporaria, "memoria.jsonl")
+        arquivo_fatos = os.path.join(temporaria, "fatos.json")
+        with (
+            patch.object(main, "Memory", lambda: Memory(arquivo_memoria)),
+            patch.object(main, "FACTS_FILE", arquivo_fatos),
+            patch.object(main, "AIEngine", engine_com_modelo),
+            patch.object(main, "print", print_falso, create=True),
+            patch.object(builtins, "input", input_falso),
+        ):
+            main.main()
+
+    media = sum(s for m, s in tempos if not m.lower().startswith("usar ")) / max(
+        1, sum(1 for m, _ in tempos if not m.lower().startswith("usar "))
+    )
+    linhas.append("")
+    linhas.append(f"Modelo: {modelo}")
+    linhas.append(f"Mensagens enviadas: {len(tempos)}")
+    linhas.append(f"Tempo médio por resposta: {media:.1f} s")
+
+    os.makedirs(pasta_saida, exist_ok=True)
+    caminho = os.path.join(pasta_saida, nome_do_arquivo(modelo, data))
+    with open(caminho, "w", encoding="utf-8") as arquivo:
+        arquivo.write("\n".join(linhas) + "\n")
+    return caminho, media
+
+
+def principal(argumentos):
+    if len(argumentos) != 1:
+        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b ou gemini)")
+        return 2
+    try:
+        caminho, media = executar_roteiro(argumentos[0], ler_mensagens())
+    except ErroAvaliacao as erro:
+        print(f"⚠️ {erro}")
+        return 1
+    print(f"\nSaída salva em: {caminho}")
+    print(f"Tempo médio por resposta: {media:.1f} s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(principal(sys.argv[1:]))

@@ -1,0 +1,207 @@
+import contextlib
+import datetime
+import io
+import os
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+import avaliar_roteiro
+import main
+from memory import Memory
+from test_usar_modelo import criar_engine
+
+
+PESQUISA_FALSA = {
+    "success": True,
+    "answer": "Resultado de teste.",
+    "sources": [],
+    "error": None,
+    "query": "x",
+}
+
+
+class TestLerMensagens(unittest.TestCase):
+    def test_le_as_29_mensagens_na_ordem(self):
+        mensagens = avaliar_roteiro.ler_mensagens()
+
+        # 28 casos; o F4 tem duas mensagens (usar gemini + a pergunta).
+        self.assertEqual(len(mensagens), 29)
+        self.assertEqual(
+            mensagens[0], "Explique em uma frase o que é um átomo."
+        )
+        self.assertEqual(mensagens[-1], "usar local")
+
+    def test_caso_f4_tem_duas_mensagens(self):
+        mensagens = avaliar_roteiro.ler_mensagens()
+
+        indice = mensagens.index("usar gemini")
+        self.assertEqual(
+            mensagens[indice + 1],
+            "Qual é a informação secreta que eu forneci antes?",
+        )
+
+    def test_ignora_a_folha_de_resultados(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = os.path.join(pasta, "roteiro.md")
+            with open(caminho, "w", encoding="utf-8") as f:
+                f.write(
+                    "| A1 | `um` | ok |\n| A2 | `dois` | ok |\n"
+                    "## Folha de resultados\n| A1 | `fora` | |\n"
+                )
+            self.assertEqual(
+                avaliar_roteiro.ler_mensagens(caminho), ["um", "dois"]
+            )
+
+
+class TestExecutarRoteiro(unittest.TestCase):
+    def setUp(self):
+        self.pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(self.pasta.cleanup)
+        self.engine, self.local, self.gemini = criar_engine()
+        self.gemini.gerar_resposta.return_value = "Resposta do Gemini."
+        self.gemini.gerar_verificacao.return_value = ""
+
+    def rodar(self, modelo, mensagens):
+        # cwd temporário: qualquer arquivo "real" criado por engano
+        # apareceria aqui.
+        self.cwd = os.path.join(self.pasta.name, "cwd")
+        os.makedirs(self.cwd)
+        anterior = os.getcwd()
+        os.chdir(self.cwd)
+        self.addCleanup(os.chdir, anterior)
+        with patch.object(
+            main, "pesquisar_web", Mock(return_value=PESQUISA_FALSA)
+        ):
+            return avaliar_roteiro.executar_roteiro(
+                modelo,
+                mensagens,
+                pasta_saida=os.path.join(self.pasta.name, "avaliacoes"),
+                criar_engine=lambda: self.engine,
+                data=datetime.date(2026, 10, 5),
+                eco=lambda *a, **k: None,
+            )
+
+    def test_todas_as_mensagens_do_roteiro_sao_enviadas_na_ordem(self):
+        mensagens = avaliar_roteiro.ler_mensagens()
+        recebidas = []
+        original = main.identificar_intencao
+
+        def espiao(texto):
+            recebidas.append(texto)
+            return original(texto)
+
+        with patch.object(main, "identificar_intencao", espiao):
+            caminho, _ = self.rodar("qwen3:1.7b", mensagens)
+
+        # Comandos ("usar ...") não passam por identificar_intencao.
+        esperadas = [
+            m for m in mensagens
+            if not m.startswith("usar ")
+            and not m.startswith("Pesquise")
+        ]
+        self.assertEqual(recebidas, esperadas)
+        with open(caminho, encoding="utf-8") as f:
+            saida = f.read()
+        for mensagem in mensagens:
+            self.assertIn(f"Você: {mensagem}", saida)
+        posicoes = [saida.index(f"Você: {m}") for m in mensagens]
+        self.assertEqual(posicoes, sorted(posicoes))
+
+    def test_arquivo_de_saida_e_criado_com_tempo_medio(self):
+        caminho, media = self.rodar("qwen3:1.7b", ["Oi.", "Calcule 2 + 2."])
+
+        self.assertEqual(os.path.basename(caminho), "2026-10-05_qwen3-1.7b.txt")
+        self.assertTrue(os.path.exists(caminho))
+        with open(caminho, encoding="utf-8") as f:
+            saida = f.read()
+        self.assertIn("QUANTUM: 4", saida)
+        self.assertIn("[tempo:", saida)
+        self.assertIn("Tempo médio por resposta:", saida)
+        self.assertGreaterEqual(media, 0)
+
+    def test_modelo_local_e_escolhido_antes_das_mensagens(self):
+        self.rodar("qwen3:4b", ["Oi."])
+
+        self.assertEqual(self.local.modelo, "qwen3:4b")
+        self.assertEqual(self.engine.provedor_atual, "local")
+        self.gemini.gerar_resposta.assert_not_called()
+
+    def test_gemini_e_escolhido_quando_pedido(self):
+        self.rodar("gemini", ["Oi."])
+
+        self.gemini.gerar_resposta.assert_called_once()
+        self.local.cliente.chat.assert_not_called()
+
+    def test_nome_de_modelo_invalido_e_recusado_sem_rodar(self):
+        with self.assertRaises(avaliar_roteiro.ErroAvaliacao):
+            self.rodar("Qwen3 4B", ["Oi."])
+        self.local.cliente.chat.assert_not_called()
+
+    def test_historico_real_nao_e_tocado(self):
+        espiao = []
+        original = main.Memory
+
+        def memoria_espia(*args, **kwargs):
+            espiao.append(args)
+            return original(*args, **kwargs)
+
+        arquivos_usados = []
+        original_fatos = main.carregar_fatos
+
+        def fatos_espia():
+            arquivos_usados.append(main.FACTS_FILE)
+            return original_fatos()
+
+        with (
+            patch.object(avaliar_roteiro, "Memory", memoria_espia),
+            patch.object(main, "carregar_fatos", fatos_espia),
+        ):
+            self.rodar(
+                "qwen3:1.7b",
+                ["Olá, QUANTUM. Meu nome é Flavio.", "Qual é o meu nome?"],
+            )
+
+        arquivo_memoria = os.path.abspath(espiao[0][0])
+        arquivo_fatos = os.path.abspath(arquivos_usados[0])
+        real = os.path.abspath(".")
+        for caminho in (arquivo_memoria, arquivo_fatos):
+            self.assertNotIn(os.path.basename(caminho), (
+                "quantum_memory.jsonl", "quantum_facts.json"))
+            self.assertFalse(caminho.startswith(real + os.sep))
+        # Nada foi criado na pasta de trabalho.
+        self.assertEqual(os.listdir(self.cwd), [])
+
+    def test_memoria_e_fatos_comecam_vazios_e_somem_no_fim(self):
+        _, _ = self.rodar("qwen3:1.7b", ["Qual é o meu nome?"])
+        with open(
+            os.path.join(self.pasta.name, "avaliacoes",
+                         "2026-10-05_qwen3-1.7b.txt"),
+            encoding="utf-8",
+        ) as f:
+            saida = f.read()
+        self.assertIn("Histórico JSONL carregado: 0 registros", saida)
+        self.assertIn("Ainda não sei seu nome.", saida)
+
+    def test_main_volta_ao_normal_depois(self):
+        original_input = __builtins__["input"] if isinstance(
+            __builtins__, dict) else __builtins__.input
+        self.rodar("qwen3:1.7b", ["Oi."])
+
+        self.assertFalse(hasattr(main, "print"))
+        import builtins
+        self.assertIs(builtins.input, original_input)
+        self.assertEqual(main.FACTS_FILE, "quantum_facts.json")
+        self.assertIs(main.Memory, Memory)
+
+
+class TestPrincipal(unittest.TestCase):
+    def test_sem_argumento_mostra_uso(self):
+        with contextlib.redirect_stdout(io.StringIO()) as saida:
+            codigo = avaliar_roteiro.principal([])
+        self.assertEqual(codigo, 2)
+        self.assertIn("Uso:", saida.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

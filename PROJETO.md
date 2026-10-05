@@ -52,6 +52,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 | `web_search.py` | Pesquisa web pelo Gemini com Google Search; limpa texto e URLs |
 | `gerar_audit_bundle.py` | Gera `QUANTUM_AUDIT_BUNDLE.md`, um arquivo único com o código para auditoria (o arquivo gerado fica fora do Git) |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
+| `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
 
 ### Comandos do terminal
 

@@ -116,6 +116,11 @@ Gemini (tudo é simulado). Para avaliar a qualidade das respostas, use o
 
 ### Para não voltar ao loop de correções
 
+- **Um ajudante por vez na pasta do projeto.** Claude Code e Copilot
+  trabalham nos mesmos arquivos e no mesmo ramo atual. Termine e faça o commit
+  de uma tarefa antes de pedir outra ao outro ajudante, e rode `git pull` no
+  `main` antes de começar uma tarefa nova.
+
 - **No máximo uma rodada de revisão por tarefa.** O que não for falha crítica
   vai para o `BACKLOG.md`, não para uma nova rodada.
 - Auditoria completa só em marcos (por exemplo, antes de o QUANTUM ganhar

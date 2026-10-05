@@ -92,12 +92,13 @@ Gemini (tudo é simulado). Para avaliar a qualidade das respostas, use o
 | **Flavio** | Escolhe a tarefa, roda o QUANTUM e o roteiro, decide o merge |
 | **Claude Code (VS Code)** | Implementa a tarefa num ramo, com testes |
 | **Claude (com acesso ao GitHub)** | Planeja tarefas, revisa o ramo antes do merge, mantém o backlog |
-| **GitHub Copilot** | Ajustes pequenos, autocompletar, testes extras |
-| **GPT** | Ideias e estudo; não decide versões nem arquiteta sozinho |
+| **GitHub Copilot** | Tarefas pequenas de um arquivo (mais o teste), autocompletar, explicar código |
+| **GPT** | Conteúdo e casos de teste em português, ajuda a dar notas no roteiro; não escreve código nem decide versões |
 
 ### Ciclo de uma tarefa
 
-1. Pegar **uma** tarefa da seção "Agora" do `BACKLOG.md`.
+1. Pegar **uma** tarefa da seção "Agora" do `BACKLOG.md`; o campo
+   **Responsável** diz quem implementa.
 2. Criar um ramo: `git checkout -b nome-da-tarefa`.
 3. Implementar com testes; rodar `python -m unittest discover -v`.
 4. Commit e `git push -u origin nome-da-tarefa`.

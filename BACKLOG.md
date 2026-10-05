@@ -58,28 +58,6 @@ registros".
 **Pronto quando:** existe uma tabela com nota, falhas críticas e tempo médio de
 cada modelo, e o modelo padrão foi escolhido.
 
-### G1 — Casos de frases para a T4
-
-**Responsável:** GPT (conteúdo); Flavio salva o arquivo no repositório.
-
-**O que fazer:** escrever `casos_t4.md` com frases reais em português,
-separadas em quatro listas, com a resposta esperada em cada linha:
-1. **Devem ir para a calculadora** (ex.: `Calcule 137 * 48 + 925.` → 7501;
-   `quanto é 2+2?` → 4).
-2. **Não devem ir para a calculadora**, mesmo com números (ex.:
-   `Calcule a data da prova 25/12/2024`, `quanto é a gravidade na Lua?`,
-   telefones, CEP, datas).
-3. **Devem acionar a pesquisa web** (ex.: `Pesquise quem é o presidente do
-   Brasil.`).
-4. **Não devem acionar a pesquisa** (ex.: `Você pesquisou isso?`,
-   `Minha pesquisa de TCC é sobre átomos.`).
-
-Pelo menos 10 frases por lista, variando maiúsculas, acentos, ponto final e
-ponto de interrogação.
-
-**Pronto quando:** `casos_t4.md` está no repositório e o Flavio conferiu as
-respostas esperadas.
-
 ## Depois
 
 Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
@@ -126,3 +104,5 @@ Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
 - **C2 — telefone com +55** — `+` seguido só de 8 ou mais dígitos vai para o
   modelo; `+5`, `-5`, `2+2` e `+5 * 2` continuam na calculadora (feita pelo
   Claude no chat).
+- **G1 — casos da T4** — `casos_t4.md` escrito pelo GPT e revisado (contas,
+  divisões com `.0`, casos difíceis); a T4 lê o arquivo nos testes.

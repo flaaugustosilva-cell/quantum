@@ -41,26 +41,6 @@ respostas passaram de 180 s).
 - Depois da T5, rodar de novo `qwen3:1.7b` e `qwen3:4b` e escolher o modelo
   padrão.
 
-### T5 — Opção para desligar o "pensamento" do Qwen3
-
-**Responsável:** Claude Code (Sonnet, esforço médio).
-
-**Por quê:** o Qwen3 "pensa" antes de responder (modo *thinking*). No
-notebook sem placa de vídeo, o 4b passou de 180 s em 19 de 25 respostas e o
-1.7b levou em média 53 s. Desligar esse modo pode deixar as respostas muito
-mais rápidas.
-
-**O que fazer:**
-- Em `ai_engine.py`, nova configuração `OLLAMA_PENSAR = False` e passar
-  `think=OLLAMA_PENSAR` em `self.cliente.chat(...)` do `OllamaProvider`.
-- Se o Ollama instalado não aceitar o parâmetro `think`, o erro vira
-  `ErroProvedor` com mensagem clara pedindo para atualizar o Ollama.
-- `status` mostra se o pensamento está ligado ou desligado.
-
-**Pronto quando:** testes (Ollama simulado) confirmam que `think=False` é
-enviado por padrão e que o valor da configuração é respeitado; os testes
-antigos continuam passando.
-
 ## Depois
 
 Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é
@@ -126,3 +106,7 @@ falha crítica.
   travado esperando o servidor); `avaliar_roteiro.py` faz pausa de 15 s entre
   mensagens no modo Gemini, para a rodada no primeiro 429 e salva rodadas
   incompletas (inclusive com Ctrl+C), marcadas como "RODADA INCOMPLETA".
+- **T5 — desligar o pensamento do Qwen3** — `OLLAMA_PENSAR = False` em
+  `ai_engine.py` é enviado como `think` ao Ollama; Ollama/biblioteca antigos
+  viram `ErroProvedor` pedindo atualização; `status` e `provedores` mostram
+  "Pensamento: ligado/desligado". 228 testes.

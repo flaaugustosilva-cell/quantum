@@ -26,6 +26,16 @@ OLLAMA_TEMPERATURE = 0.3
 # o Ollama corta o começo do prompt.
 OLLAMA_NUM_CTX = 4096
 
+# False = desliga o "pensamento" do Qwen3 (ele escreve um raciocínio
+# longo antes de responder). Sem ele as respostas saem bem mais
+# rápidas. Mude para True para ligar de novo.
+OLLAMA_PENSAR = False
+
+_AVISO_ATUALIZAR_OLLAMA = (
+    "O Ollama instalado não aceita desligar o pensamento (parâmetro "
+    "'think'). Atualize o Ollama e a biblioteca (pip install -U ollama)."
+)
+
 # Nomes aceitos pelo comando 'usar modelo' (ex.: qwen3:4b): letras
 # minúsculas, números, '.', '-', '_' e ':', começando por letra ou
 # número. Qualquer outra coisa é recusada.
@@ -108,16 +118,17 @@ class OllamaProvider(AIProvider):
             nomes = [getattr(m, "model", None) for m in modelos.models if getattr(m, "model", None)]
 
             if self.modelo in nomes:
-                return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo local disponível."}
-            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo não encontrado no Ollama."}
+                return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo local disponível.", "pensamento": OLLAMA_PENSAR}
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo não encontrado no Ollama.", "pensamento": OLLAMA_PENSAR}
         except Exception as erro:
-            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": f"Ollama não respondeu: {erro}"}
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": f"Ollama não respondeu: {erro}", "pensamento": OLLAMA_PENSAR}
 
     def gerar_resposta(self, contexto):
         try:
             resposta = self.cliente.chat(
                 model=self.modelo,
                 messages=[{"role": "user", "content": contexto}],
+                think=OLLAMA_PENSAR,
                 options={
                     "temperature": OLLAMA_TEMPERATURE,
                     "num_ctx": OLLAMA_NUM_CTX
@@ -133,7 +144,16 @@ class OllamaProvider(AIProvider):
         except ConnectionError as erro:
             raise ErroProvedor("Não consegui conectar ao Ollama. Ele está aberto?") from erro
 
+        except TypeError as erro:
+            # Biblioteca ollama antiga: não conhece o argumento 'think'.
+            if "think" in str(erro):
+                raise ErroProvedor(_AVISO_ATUALIZAR_OLLAMA) from erro
+            raise ErroProvedor(f"Erro inesperado no modelo local: {erro}") from erro
+
         except ollama.ResponseError as erro:
+            # Servidor Ollama antigo: recusa o campo 'think'.
+            if erro.status_code == 400 and "think" in str(erro.error).lower():
+                raise ErroProvedor(_AVISO_ATUALIZAR_OLLAMA) from erro
             raise ErroProvedor(
                 f"O Ollama retornou um erro (código {erro.status_code}): {erro.error}"
             ) from erro

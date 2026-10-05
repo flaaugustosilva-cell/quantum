@@ -264,10 +264,15 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
 # STATUS E COMANDOS (Mantidos iguais)
 # ============================================================
 
+def texto_pensamento(ligado):
+    return "ligado" if ligado else "desligado"
+
 def mostrar_status(engine):
     status = engine.status()
     print("\n--- STATUS ---")
     print(f"Provedor: {status['provedor']}\nModelo: {status['modelo']}\nAtivo: {status['ativo']}\nMotivo: {status['motivo']}")
+    if "pensamento" in status:
+        print(f"Pensamento: {texto_pensamento(status['pensamento'])}")
     print("--------------\n")
 
 def mostrar_provedores(engine):
@@ -275,6 +280,8 @@ def mostrar_provedores(engine):
     for nome, status in engine.status_todos().items():
         estado = "ATIVO" if status["ativo"] else "INATIVO"
         print(f"{nome}: {estado}\n  Modelo: {status['modelo']}\n  Motivo: {status['motivo']}")
+        if "pensamento" in status:
+            print(f"  Pensamento: {texto_pensamento(status['pensamento'])}")
     print("------------------\n")
 
 def mostrar_fatos(fatos):

@@ -40,35 +40,6 @@ padrão.
 - Rodar `gemini` quando o limite de uso liberar.
 - Escolher o modelo padrão: maior nota **sem falha crítica**.
 
-### T6 — Privacidade para qualquer serviço de nuvem
-
-**Responsável:** Claude Code (**Opus, esforço alto** — mexe em privacidade).
-
-**Por quê:** as regras de privacidade comparam com o texto `"gemini"` em
-vários lugares (`main.py`: `atualizar_fatos`, `preparar_contexto`,
-`verificar_resposta`, aviso da pesquisa; `ai_engine.py`:
-`verificar_com_gemini`). Um serviço novo (Groq, Tavily) ficaria sem
-proteção ou com proteção errada.
-
-**O que fazer:**
-- Em `ai_engine.py`, uma lista única `PROVEDORES_NUVEM` (hoje só
-  `{"gemini"}`) e um jeito de perguntar ao `AIEngine` se o provedor atual é
-  local ou de nuvem.
-- **Cada serviço de nuvem é um domínio de privacidade separado:** o contexto
-  enviado ao provedor X só usa registros com `provider == X`; o nome do
-  usuário só vai a X se `_origem_privacidade` for X. Nada criado em modo
-  local, nem em outro serviço de nuvem, vai para X.
-- `preparar_contexto` sem `provedor` passa a ser **seguro por padrão**: sem
-  histórico e sem nome (hoje ele não filtra nada).
-- O aviso antes da pesquisa web aparece sempre que a consulta for para um
-  serviço diferente do provedor atual, dizendo qual.
-- O comportamento atual com `local` e `gemini` não muda.
-
-**Pronto quando:** os testes de privacidade existentes continuam passando;
-testes novos com um provedor de nuvem falso ("nuvem2") confirmam que ele não
-recebe nada de `local` nem de `gemini`, e que `preparar_contexto` sem
-provedor não envia histórico nem nome.
-
 ### T7 — Pesquisa web pela Tavily (depende da T6)
 
 **Responsável:** Claude Code (Sonnet, esforço médio).
@@ -151,8 +122,6 @@ falha crítica.
   `comum no Brasil` como nome.
 - **Verificador sem contexto:** perguntas de acompanhamento ("E se a massa
   dobrar?") são verificadas sem a pergunta anterior.
-- **`preparar_contexto(provedor=None)`** não filtra o histórico; hoje nenhum
-  caminho chama assim, mas o padrão deveria ser seguro.
 - **Verificador:** se o modelo repetir o exemplo `ok` antes do veredito, o
   primeiro objeto JSON vence.
 - **Terminal:** URLs com `@` ou letras de outros alfabetos são exibidas; a
@@ -207,3 +176,11 @@ falha crítica.
   `ai_engine.py` é enviado como `think` ao Ollama; Ollama/biblioteca antigos
   viram `ErroProvedor` pedindo atualização; `status` e `provedores` mostram
   "Pensamento: ligado/desligado". 228 testes.
+- **T6 — privacidade para qualquer serviço de nuvem** — lista única
+  `PROVEDORES_NUVEM` em `ai_engine.py` (hoje só `gemini`), com
+  `eh_provedor_nuvem()` e `AIEngine.provedor_atual_eh_nuvem()`. Cada serviço
+  de nuvem só recebe o histórico e o nome que nasceram nele;
+  `preparar_contexto` sem provedor (ou com um desconhecido) não envia
+  histórico nem nome; o aviso da pesquisa web aparece sempre que a consulta
+  vai para outro serviço e diz qual. Testes com o provedor falso "nuvem2".
+  248 testes.

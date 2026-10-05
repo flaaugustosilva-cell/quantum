@@ -4,7 +4,15 @@ import unicodedata
 import re
 import shutil
 
-from ai_engine import AIEngine, ErroProvedor
+from ai_engine import (
+    AIEngine,
+    ErroProvedor,
+    PROVEDOR_LOCAL,
+    PROVEDOR_PESQUISA_WEB,
+    PROVEDOR_VERIFICACAO,
+    eh_provedor_nuvem,
+    nome_do_provedor,
+)
 from memory import (
     Memory,
     eh_conhecimento_verificado,
@@ -138,7 +146,9 @@ def atualizar_fatos(texto, fatos, provider=None):
         origens = {}
         fatos[FACTS_PRIVACY_ORIGIN_KEY] = origens
     origens["usuario.nome"] = (
-        provider if provider == "local" or provider == "gemini" else "unknown"
+        provider
+        if provider == PROVEDOR_LOCAL or eh_provedor_nuvem(provider)
+        else "unknown"
     )
     salvar_fatos(fatos)
     return True
@@ -216,16 +226,29 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
     origens_fatos = fatos.get(FACTS_PRIVACY_ORIGIN_KEY, {})
     if not isinstance(origens_fatos, dict):
         origens_fatos = {}
-    fato_usuario_permitido = (
-        bool(nome_usuario)
-        and (
-            provedor == "local"
-            or (
-                provedor == "gemini"
-                and origens_fatos.get("usuario.nome") == "gemini"
-            )
+
+    # Privacidade: o que cada provedor pode ver.
+    if provedor == PROVEDOR_LOCAL:
+        # Nada sai do computador: pode usar tudo.
+        historico = memoria.mensagens
+        fato_usuario_permitido = bool(nome_usuario)
+    elif eh_provedor_nuvem(provedor):
+        # Cada serviço de nuvem só vê o que nasceu nele mesmo. O filtro
+        # vem ANTES da janela de mensagens recentes.
+        historico = [
+            mensagem for mensagem in memoria.mensagens
+            if isinstance(mensagem, dict)
+            and mensagem.get("provider") == provedor
+        ]
+        fato_usuario_permitido = (
+            bool(nome_usuario)
+            and origens_fatos.get("usuario.nome") == provedor
         )
-    )
+    else:
+        # Provedor não informado ou desconhecido: seguro por padrão,
+        # sem histórico e sem nome.
+        historico = []
+        fato_usuario_permitido = False
 
     contexto = SYSTEM_PROMPT + "\n\n"
     contexto += "MEMÓRIA ESTRUTURADA:\n"
@@ -238,12 +261,6 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
     contexto += f"- Nome do assistente: {nome_quantum}\n\n"
 
     contexto += "HISTÓRICO RECENTE:\n"
-    historico = memoria.mensagens
-    if provedor == "gemini":
-        historico = [
-            mensagem for mensagem in historico
-            if mensagem.get("provider") == "gemini"
-        ]
     mensagens_recentes = selecionar_historico(historico)
 
     if mensagens_recentes:
@@ -331,7 +348,8 @@ def trocar_modelo_local(engine, nome):
 
 
 def verificar_resposta(engine, entrada, resposta):
-    if engine.provedor_atual != "gemini":
+    # A pergunta e a resposta só vão ao verificador se nasceram nele.
+    if engine.provedor_atual != PROVEDOR_VERIFICACAO:
         return "nao_verificada", None
 
     prompt_verificacao = montar_prompt_verificacao(entrada, resposta)
@@ -401,9 +419,11 @@ def main():
             trocar_modelo_local(engine, pedido_modelo["nome"])
             continue
         if orquestrador.is_web_search_request(entrada):
-            if engine.provedor_atual == "local":
+            # A consulta sai do provedor atual para outro serviço.
+            if engine.provedor_atual != PROVEDOR_PESQUISA_WEB:
                 print(
-                    "⚠️ A pesquisa web enviará a consulta ao Gemini."
+                    "⚠️ A pesquisa web enviará a consulta ao "
+                    f"{nome_do_provedor(PROVEDOR_PESQUISA_WEB)}."
                 )
             resultado_pesquisa = orquestrador.executar(entrada)
             if not resultado_pesquisa["success"]:

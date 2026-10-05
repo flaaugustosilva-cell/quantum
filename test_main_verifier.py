@@ -181,6 +181,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             "Pergunta atual.",
             {"usuario": {}, "quantum": {}},
             memoria,
+            provedor="local",
         )
 
         self.assertIn("Pergunta anterior.", contexto)
@@ -255,6 +256,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             "Pergunta atual.",
             {"usuario": {}, "quantum": {}},
             memoria,
+            provedor="local",
         )
 
         self.assertIn("Pergunta anterior.", contexto)
@@ -273,6 +275,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             "Pergunta atual.",
             {"usuario": {}, "quantum": {}},
             memoria,
+            provedor="local",
         )
 
         self.assertIn("- Usuário: Pergunta legada.", contexto)
@@ -295,6 +298,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
                     "Próxima pergunta.",
                     {"usuario": {}, "quantum": {}},
                     memoria,
+                    provedor="local",
                 )
                 self.assertIn(
                     "- QUANTUM (não verificada): Resposta principal intacta.",

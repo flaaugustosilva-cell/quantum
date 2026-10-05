@@ -67,18 +67,24 @@ Frases normais também funcionam, sempre no início da mensagem:
 ### Regras que não podem quebrar
 
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
-  enviado ao Gemini. Cada registro de memória guarda `provider` (modo em que
-  nasceu: `local` ou `gemini`) e `producer` (quem produziu: `usuario`,
-  `quantum`, `calculadora`, `memoria`, `sistema`). O contexto do Gemini só usa
-  registros com `provider == "gemini"`, filtrados **antes** da janela de 8
-  mensagens. Registros antigos sem `provider` nunca vão ao Gemini.
+  enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
+  `PROVEDORES_NUVEM` (`ai_engine.py`) e cada um é um domínio separado: o
+  serviço X só recebe registros com `provider == X` (filtrados **antes** da
+  janela de 8 mensagens) e o nome do usuário só se ele foi dito no modo X.
+  Cada registro de memória guarda `provider` (modo em que nasceu: `local`,
+  `gemini`…) e `producer` (quem produziu: `usuario`, `quantum`,
+  `calculadora`, `memoria`, `sistema`). Registros antigos sem `provider`
+  nunca vão à nuvem. `preparar_contexto` sem provedor, ou com um provedor
+  fora da lista, não envia histórico nem nome. Todo serviço de nuvem novo
+  precisa entrar em `PROVEDORES_NUVEM`.
 - **Verificação:** só roda em modo Gemini. Em modo local a resposta fica
   `nao_verificada`.
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo
   `verified` é ignorado.
 - **Contexto:** conteúdo com várias linhas é delimitado com `  │` para não
   forjar rótulos como "Sistema:" ou "QUANTUM (verificada):".
-- **Pesquisa em modo local:** avisa antes de enviar a consulta ao Gemini.
+- **Pesquisa web:** avisa antes de enviar a consulta sempre que ela vai para
+  um serviço diferente do provedor atual, dizendo qual.
 
 ## Como testar
 

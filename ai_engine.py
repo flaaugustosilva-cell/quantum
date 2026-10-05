@@ -72,6 +72,40 @@ GEMINI_NAO_GUARDAR = True
 
 
 # ============================================================
+# PRIVACIDADE: LOCAL x NUVEM
+# ============================================================
+
+# O único provedor que roda no computador do usuário. Ele pode ver
+# todo o histórico, porque nada sai do computador.
+PROVEDOR_LOCAL = "local"
+
+# Provedores que mandam dados pela internet. Cada um é um domínio de
+# privacidade separado: só recebe o que nasceu nele mesmo (nada do
+# modo local nem de outro serviço de nuvem).
+# Todo serviço de nuvem novo PRECISA entrar nesta lista. Um provedor
+# que não seja 'local' nem esteja aqui não recebe histórico nem nome.
+PROVEDORES_NUVEM = frozenset({"gemini"})
+
+# Serviço que faz a pesquisa web e serviço que faz a verificação
+# científica. A verificação só roda quando este é o provedor atual.
+PROVEDOR_PESQUISA_WEB = "gemini"
+PROVEDOR_VERIFICACAO = "gemini"
+
+# Nomes mostrados ao usuário nos avisos.
+NOMES_PROVEDORES = {"local": "modelo local", "gemini": "Gemini"}
+
+
+def eh_provedor_nuvem(nome):
+    """Diz se 'nome' é um provedor de nuvem conhecido."""
+    return isinstance(nome, str) and nome in PROVEDORES_NUVEM
+
+
+def nome_do_provedor(nome):
+    """Nome do provedor para mostrar ao usuário (ex.: 'gemini' -> 'Gemini')."""
+    return NOMES_PROVEDORES.get(nome, nome)
+
+
+# ============================================================
 # ERRO PADRÃO DOS PROVEDORES
 # ============================================================
 
@@ -434,6 +468,12 @@ class AIEngine:
     def obter_provedor(self):
         return self.provedores[self.provedor_atual]
 
+    def provedor_atual_eh_local(self):
+        return self.provedor_atual == PROVEDOR_LOCAL
+
+    def provedor_atual_eh_nuvem(self):
+        return eh_provedor_nuvem(self.provedor_atual)
+
     def status(self):
         return self.obter_provedor().status()
 
@@ -444,11 +484,14 @@ class AIEngine:
         return self.obter_provedor().gerar_resposta(contexto)
 
     def verificar_com_gemini(self, prompt):
-        if self.provedor_atual != "gemini":
+        # A resposta só pode ir ao verificador se ela nasceu nele mesmo.
+        if self.provedor_atual != PROVEDOR_VERIFICACAO:
             raise ErroProvedor(
-                "A verificação Gemini está desativada enquanto o provedor local está selecionado."
+                f"A verificação {nome_do_provedor(PROVEDOR_VERIFICACAO)} "
+                f"está desativada enquanto o provedor {self.provedor_atual} "
+                "está selecionado."
             )
-        return self.provedores["gemini"].gerar_verificacao(prompt)
+        return self.provedores[PROVEDOR_VERIFICACAO].gerar_verificacao(prompt)
 
     def pesquisar_web(self, prompt):
-        return self.provedores["gemini"].pesquisar_web(prompt)
+        return self.provedores[PROVEDOR_PESQUISA_WEB].pesquisar_web(prompt)

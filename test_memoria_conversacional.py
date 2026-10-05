@@ -46,6 +46,7 @@ class BaseMemoriaReal(unittest.TestCase):
             texto,
             {"usuario": {}, "quantum": {"nome": "QUANTUM"}},
             memoria,
+            provedor="local",
         )
 
 

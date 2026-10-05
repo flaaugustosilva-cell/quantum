@@ -40,8 +40,8 @@ padrão.
 mesmo com a regra 12. Gemini em HTTP 503/429.
 
 **Falta:**
-- **Decisão do Flavio:** pensamento ligado (mais lento, melhor) ou desligado
-  (mais rápido, pior) no 1.7b.
+- ~~Decisão do Flavio sobre o pensamento~~ **(05/10): ligado**
+  (`OLLAMA_PENSAR = True`): qualidade antes de velocidade.
 - Depois da T10, rodar o 1.7b de novo com o pensamento escolhido.
 - Rodar `gemini` quando o servidor e o limite de uso liberarem.
 - Escolher o modelo padrão: maior nota **sem falha crítica**.

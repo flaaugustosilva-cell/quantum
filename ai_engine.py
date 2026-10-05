@@ -26,10 +26,11 @@ OLLAMA_TEMPERATURE = 0.3
 # o Ollama corta o começo do prompt.
 OLLAMA_NUM_CTX = 4096
 
-# False = desliga o "pensamento" do Qwen3 (ele escreve um raciocínio
-# longo antes de responder). Sem ele as respostas saem bem mais
-# rápidas. Mude para True para ligar de novo.
-OLLAMA_PENSAR = False
+# True = liga o "pensamento" do Qwen3 (ele raciocina antes de
+# responder). Na avaliação de 05/10, o qwen3:1.7b fez 39/52 com
+# pensamento (53 s por resposta) e 22/52 sem (24 s). O Flavio escolheu
+# qualidade: ligado. Mude para False se precisar de mais velocidade.
+OLLAMA_PENSAR = True
 
 _AVISO_ATUALIZAR_OLLAMA = (
     "O Ollama instalado não aceita desligar o pensamento (parâmetro "

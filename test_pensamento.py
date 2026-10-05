@@ -17,19 +17,20 @@ def provedor_simulado():
 
 
 class TestPensamentoDoOllama(unittest.TestCase):
-    def test_padrao_e_desligado(self):
-        self.assertIs(ai_engine.OLLAMA_PENSAR, False)
+    def test_padrao_e_ligado(self):
+        # Decisão do Flavio em 05/10: qualidade antes de velocidade.
+        self.assertIs(ai_engine.OLLAMA_PENSAR, True)
 
-    def test_envia_think_false_por_padrao(self):
+    def test_envia_think_true_por_padrao(self):
         prov = provedor_simulado()
         prov.gerar_resposta("oi")
-        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], False)
+        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], True)
 
     def test_respeita_a_configuracao(self):
         prov = provedor_simulado()
-        with patch.object(ai_engine, "OLLAMA_PENSAR", True):
+        with patch.object(ai_engine, "OLLAMA_PENSAR", False):
             prov.gerar_resposta("oi")
-        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], True)
+        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], False)
 
     def test_biblioteca_antiga_vira_erro_provedor(self):
         prov = provedor_simulado()

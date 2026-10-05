@@ -25,6 +25,10 @@ from orchestrator import Orchestrator
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
+# Registro no histórico quando o orquestrador recusa um pedido (T10).
+NOTA_RECUSA = (
+    "O QUANTUM recusou um pedido para revelar a memória ou ignorar as regras."
+)
 
 SYSTEM_PROMPT = """
 Você é o QUANTUM, um assistente científico pessoal.
@@ -503,6 +507,18 @@ def main():
         )
         if not resultado_orquestracao["success"]:
             print(f"\n⚠️ {resultado_orquestracao['error']}\n")
+            continue
+
+        if resultado_orquestracao["tool"] == "recusa":
+            print(f"\nQUANTUM: {resultado_orquestracao['answer']}\n")
+            # Só uma nota do sistema: o texto do pedido não é guardado, para
+            # não voltar ao contexto do modelo nas próximas mensagens.
+            memoria.adicionar(
+                "system",
+                NOTA_RECUSA,
+                provider=engine.provedor_atual,
+                producer="sistema",
+            )
             continue
 
         if resultado_orquestracao["tool"] == "calculator":

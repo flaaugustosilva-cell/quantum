@@ -45,7 +45,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 |---|---|
 | `main.py` | Loop do terminal, comandos, fatos do usuário (`quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas |
 | `ai_engine.py` | Provedores de IA: `OllamaProvider` (local), `GeminiProvider` (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor` |
-| `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, calculadora ou modelo |
+| `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, recusa (pedidos para revelar a memória ou ignorar as regras), calculadora ou modelo |
 | `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |

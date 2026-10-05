@@ -18,3 +18,6 @@ completas estão em `PROJETO.md` e as tarefas em `BACKLOG.md`.
   pessoais e ficam fora do Git.
 - Respeite a privacidade: nada criado em modo local pode ir para o Gemini
   (veja "Regras que não podem quebrar" no `PROJETO.md`).
+- Ao fazer uma tarefa do `BACKLOG.md`: rode `git checkout main` e `git pull`
+  antes, crie o ramo a partir do `main`, e no final faça o commit e o
+  `git push -u origin <nome-do-ramo>` pelo autor, que não é programador.

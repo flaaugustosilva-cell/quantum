@@ -18,5 +18,10 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   quebrar" no `PROJETO.md`.
 - Explique em português simples o que mudou e por quê. O Flavio está
   aprendendo a programar.
-- Ao terminar, marque a tarefa como feita no `BACKLOG.md` e diga quais
-  comandos o Flavio deve rodar para testar.
+- Antes de começar, rode `git checkout main` e `git pull`, e crie o ramo da
+  tarefa a partir do `main` atualizado.
+- Ao terminar, marque a tarefa como feita no `BACKLOG.md`, faça o commit e
+  envie o ramo com `git push -u origin <nome-do-ramo>`. O Flavio não é
+  programador: faça esses passos de Git por ele.
+- No final, diga em português simples o que mudou e quais comandos o Flavio
+  deve rodar para testar.

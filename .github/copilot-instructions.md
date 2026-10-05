@@ -1,0 +1,20 @@
+# Instruções para o GitHub Copilot
+
+Projeto QUANTUM: assistente científico em Python 3.14.8, no Windows. As regras
+completas estão em `PROJETO.md` e as tarefas em `BACKLOG.md`.
+
+- Responda e comente em português do Brasil, com explicações simples: o autor
+  está aprendendo a programar.
+- Prefira mudanças pequenas. Mudanças em vários arquivos são feitas pelo
+  Claude Code, uma tarefa do `BACKLOG.md` por vez.
+- Nunca sugira `eval`, `exec`, `subprocess`, `os.system` ou execução dinâmica
+  de código.
+- Nunca coloque chaves, tokens ou senhas no código. A chave do Gemini vem de
+  `os.getenv("GEMINI_API_KEY")`.
+- Use `encoding="utf-8"` ao abrir arquivos de texto.
+- Testes usam `unittest` e não acessam rede, Ollama nem Gemini (use
+  `unittest.mock`). Rode com `python -m unittest discover -v`.
+- Não altere `quantum_memory.jsonl` nem `quantum_facts.json`: são dados
+  pessoais e ficam fora do Git.
+- Respeite a privacidade: nada criado em modo local pode ir para o Gemini
+  (veja "Regras que não podem quebrar" no `PROJETO.md`).

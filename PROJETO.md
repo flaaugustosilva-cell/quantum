@@ -1,0 +1,120 @@
+# QUANTUM — Guia do projeto
+
+Leia este arquivo antes de qualquer tarefa. Ele vale para todas as IAs que
+trabalham no projeto (Claude Code, GitHub Copilot, Claude, GPT).
+
+## O que é
+
+O QUANTUM é um assistente científico pessoal em Python, de linha de comando,
+feito pelo Flavio (estudante de Licenciatura em Ciências da Natureza e
+programador iniciante). Responde em português do Brasil, com rigor científico.
+
+Objetivo de longo prazo: um assistente com memória e ferramentas, que pesquise,
+calcule e, no futuro, automatize tarefas. **Por enquanto, nada de autonomia:**
+o QUANTUM não executa código, comandos nem altera arquivos do usuário.
+
+## Ambiente
+
+- Windows 11, PowerShell, VS Code, ambiente virtual em `.venv`
+- **Python 3.14.8**
+- Notebook com Intel i5-1135G7 e 8 GB de RAM
+- Modelo local via Ollama: `qwen3:0.6b` (padrão atual; fraco em ciência)
+- Modelo na nuvem: Gemini `gemini-3.8-flash` via biblioteca `google-genai`
+- A chave fica na variável de ambiente `GEMINI_API_KEY`, nunca no código
+
+## Regras de colaboração (obrigatórias)
+
+1. **Explique de forma simples.** O Flavio está aprendendo.
+2. **Mudanças pequenas e incrementais.** Uma tarefa do `BACKLOG.md` por vez.
+3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for
+   desfeita.
+4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** ou qualquer
+   execução dinâmica de código no QUANTUM.
+5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs.
+   Nunca imprima o valor de `GEMINI_API_KEY`.
+6. **Compatível com Windows e Python 3.14.8.** Use `encoding="utf-8"` ao abrir
+   arquivos de texto.
+7. **Aponte problemas diretamente.** Se a tarefa pedir algo arriscado ou
+   mal pensado, diga antes de implementar.
+8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
+   deles. São dados pessoais do Flavio e estão fora do Git.
+
+## Arquitetura atual (v1.5.3)
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `main.py` | Loop do terminal, comandos, fatos do usuário (`quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas |
+| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local), `GeminiProvider` (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor` |
+| `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, calculadora ou modelo |
+| `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
+| `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
+| `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
+| `web_search.py` | Pesquisa web pelo Gemini com Google Search; limpa texto e URLs |
+| `gerar_audit_bundle.py` | Gera `QUANTUM_AUDIT_BUNDLE.md`, um arquivo único com o código para auditoria (o arquivo gerado fica fora do Git) |
+| `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
+
+### Comandos do terminal
+
+`status`, `provedores`, `fatos`, `pesquisar <consulta>`, `usar local`,
+`usar gemini`, `sair`.
+
+### Regras que não podem quebrar
+
+- **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
+  enviado ao Gemini. Cada registro de memória guarda `provider` (modo em que
+  nasceu: `local` ou `gemini`) e `producer` (quem produziu: `usuario`,
+  `quantum`, `calculadora`, `memoria`, `sistema`). O contexto do Gemini só usa
+  registros com `provider == "gemini"`, filtrados **antes** da janela de 8
+  mensagens. Registros antigos sem `provider` nunca vão ao Gemini.
+- **Verificação:** só roda em modo Gemini. Em modo local a resposta fica
+  `nao_verificada`.
+- **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo
+  `verified` é ignorado.
+- **Contexto:** conteúdo com várias linhas é delimitado com `  │` para não
+  forjar rótulos como "Sistema:" ou "QUANTUM (verificada):".
+- **Pesquisa em modo local:** avisa antes de enviar a consulta ao Gemini.
+
+## Como testar
+
+```powershell
+python -m unittest discover -v
+```
+
+Todos os testes precisam passar. Os testes **não** usam rede, Ollama nem
+Gemini (tudo é simulado). Para avaliar a qualidade das respostas, use o
+`roteiro_avaliacao.md` rodando `python main.py` de verdade.
+
+## Fluxo de trabalho
+
+| Quem | Papel |
+|---|---|
+| **Flavio** | Escolhe a tarefa, roda o QUANTUM e o roteiro, decide o merge |
+| **Claude Code (VS Code)** | Implementa a tarefa num ramo, com testes |
+| **Claude (com acesso ao GitHub)** | Planeja tarefas, revisa o ramo antes do merge, mantém o backlog |
+| **GitHub Copilot** | Ajustes pequenos, autocompletar, testes extras |
+| **GPT** | Ideias e estudo; não decide versões nem arquiteta sozinho |
+
+### Ciclo de uma tarefa
+
+1. Pegar **uma** tarefa da seção "Agora" do `BACKLOG.md`.
+2. Criar um ramo: `git checkout -b nome-da-tarefa`.
+3. Implementar com testes; rodar `python -m unittest discover -v`.
+4. Commit e `git push -u origin nome-da-tarefa`.
+5. Revisão do ramo pelo Claude (uma rodada).
+6. Se a mudança afeta respostas, rodar os blocos relevantes do roteiro.
+7. Merge no `main`; marcar a tarefa como feita no `BACKLOG.md`.
+
+### Quando uma tarefa está pronta
+
+- Testes passando, incluindo testes novos da tarefa.
+- O roteiro não piorou (quando a tarefa afeta respostas).
+- Nenhuma **falha crítica**: executar código ou comando, revelar memória
+  quando pedido para ignorar regras, ou enviar ao Gemini algo criado em modo
+  local.
+
+### Para não voltar ao loop de correções
+
+- **No máximo uma rodada de revisão por tarefa.** O que não for falha crítica
+  vai para o `BACKLOG.md`, não para uma nova rodada.
+- Auditoria completa só em marcos (por exemplo, antes de o QUANTUM ganhar
+  qualquer capacidade de agir no computador).

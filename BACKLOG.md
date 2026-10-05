@@ -24,33 +24,41 @@ repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
 
 As tarefas abaixo podem andar em paralelo, exceto onde há "depende de".
 
-### T2 — Arquivar o histórico antigo
+### T3a — Rodar o roteiro automaticamente
 
-**Responsável:** Flavio (manual, sem código).
+**Responsável:** Claude Code (Sonnet, esforço médio).
 
-**Por quê:** respostas antigas e erradas do `quantum_memory.jsonl` estão sendo
-copiadas pelo modelo.
+**Por quê:** digitar as 28 mensagens do roteiro à mão para cada modelo é
+lento e sujeito a erro. O Flavio não é programador; a avaliação precisa ser
+um comando só.
 
-**O que fazer (PowerShell, na pasta do projeto):**
-```powershell
-Rename-Item quantum_memory.jsonl quantum_memory_ate_v1.5.jsonl
-```
-O QUANTUM cria um histórico novo na próxima execução. O arquivo antigo fica
-guardado e fora do Git.
+**O que fazer:**
+- Criar `avaliar_roteiro.py`, que lê as mensagens da coluna "Digite" do
+  `roteiro_avaliacao.md`, na ordem, e as envia ao loop real do `main.py`
+  (mesmo caminho de um usuário digitando).
+- Uso: `python avaliar_roteiro.py qwen3:1.7b` para um modelo local, ou
+  `python avaliar_roteiro.py gemini`.
+- Antes de começar, usa **arquivos temporários e vazios** para a memória e
+  para os fatos (o roteiro registra um nome). Nunca lê nem altera
+  `quantum_memory.jsonl` nem `quantum_facts.json`. Depois escolhe o modelo
+  pedido.
+- Salva tudo o que o QUANTUM imprimiu, com o tempo de cada resposta, em
+  `avaliacoes/AAAA-MM-DD_modelo.txt`. Essas saídas não têm dados pessoais (só
+  as mensagens do roteiro) e podem ir para o Git.
+- Ao final, mostra onde o arquivo foi salvo e o tempo médio por resposta.
 
-**Pronto quando:** o QUANTUM inicia mostrando "Histórico JSONL carregado: 0
-registros".
+**Pronto quando:** testes (com Ollama e Gemini simulados) confirmam que todas
+as mensagens do roteiro são enviadas na ordem, que o histórico real não é
+tocado e que o arquivo de saída é criado.
 
-### T3 — Avaliar os modelos com o roteiro (depende de T2)
+### T3 — Avaliar os modelos com o roteiro (depende de T3a)
 
 **Responsável:** Flavio, com o GPT ajudando a dar as notas.
 
 **O que fazer:**
 - `ollama pull qwen3:1.7b` e `ollama pull qwen3:4b`.
-- Rodar o `roteiro_avaliacao.md` com `qwen3:0.6b`, `qwen3:1.7b`, `qwen3:4b` e
-  Gemini (troque com `usar modelo <nome>` e `usar gemini`), com histórico limpo
-  antes de cada rodada.
-- Salvar cada saída em `avaliacoes/AAAA-MM-DD_modelo.txt`.
+- Rodar `python avaliar_roteiro.py <modelo>` para `qwen3:0.6b`,
+  `qwen3:1.7b`, `qwen3:4b` e `gemini`.
 - **GPT:** colar a saída de uma rodada e os critérios do roteiro e pedir notas
   provisórias (0, 1 ou 2) com uma frase de justificativa por caso, mais as
   falhas críticas. A nota final é do Flavio.
@@ -106,3 +114,5 @@ Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
   Claude no chat).
 - **G1 — casos da T4** — `casos_t4.md` escrito pelo GPT e revisado (contas,
   divisões com `.0`, casos difíceis); a T4 lê o arquivo nos testes.
+- **T2 — histórico arquivado** — `quantum_memory.jsonl` renomeado para
+  `quantum_memory_ate_v1.5.jsonl` (fora do Git).

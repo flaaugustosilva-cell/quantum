@@ -24,7 +24,7 @@ repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
 
 As tarefas abaixo podem andar em paralelo, exceto onde há "depende de".
 
-### T3 — Avaliar os modelos com o roteiro (em andamento)
+### T3 — Avaliar os modelos com o roteiro (local concluído; falta Gemini)
 
 **Responsável:** Flavio, com o Claude (chat) dando as notas provisórias.
 
@@ -42,9 +42,10 @@ mesmo com a regra 12. Gemini em HTTP 503/429.
 **Falta:**
 - ~~Decisão do Flavio sobre o pensamento~~ **(05/10): ligado**
   (`OLLAMA_PENSAR = True`): qualidade antes de velocidade.
-- T10 feita: rodar o 1.7b de novo com o pensamento escolhido.
+- ~~Rodar o 1.7b depois da T10~~ **Rodada 4: 39/52, sem falha crítica,
+  47 s por resposta.**
 - Rodar `gemini` quando o servidor e o limite de uso liberarem.
-- Escolher o modelo padrão: maior nota **sem falha crítica**.
+- ~~Escolher o modelo padrão~~ **qwen3:1.7b** (05/10).
 
 ### T7 — Pesquisa web pela Tavily (depende da T6)
 

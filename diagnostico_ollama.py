@@ -26,7 +26,7 @@ from main import carregar_fatos, preparar_contexto
 from memory import Memory
 
 
-MODELO = "qwen3:0.6b"
+MODELO = "qwen3:1.7b"
 PERGUNTA = "O que são elétrons?"
 
 # Corta gerações descontroladas (laços de repetição) para o teste

@@ -214,3 +214,9 @@ class TestComandoUsarModelo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestModeloPadrao(unittest.TestCase):
+    def test_padrao_e_o_qwen3_1_7b(self):
+        # Decisão de 05/10: maior nota no roteiro sem falha crítica.
+        self.assertEqual(OllamaProvider.modelo, "qwen3:1.7b")

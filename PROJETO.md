@@ -18,7 +18,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 - Windows 11, PowerShell, VS Code, ambiente virtual em `.venv`
 - **Python 3.14.8**
 - Notebook com Intel i5-1135G7 e 8 GB de RAM
-- Modelo local via Ollama: `qwen3:0.6b` (padrão atual; fraco em ciência)
+- Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `qwen3:0.6b` é a opção rápida (`usar modelo qwen3:0.6b`); `qwen3:4b` é lento demais neste computador.
 - Modelo na nuvem: Gemini `gemini-3.8-flash` via biblioteca `google-genai`
 - A chave fica na variável de ambiente `GEMINI_API_KEY`, nunca no código
 

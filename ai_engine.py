@@ -141,7 +141,7 @@ class AIProvider:
 
 class OllamaProvider(AIProvider):
     nome = "Ollama"
-    modelo = "qwen3:0.6b"
+    modelo = "qwen3:1.7b"
 
     def __init__(self):
         self.cliente = ollama.Client(timeout=OLLAMA_TIMEOUT)

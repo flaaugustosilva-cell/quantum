@@ -1,0 +1,20 @@
+==================================================
+QUANTUM v1.5.3 - Memória conversacional
+==================================================
+✓ Histórico JSONL carregado: 0 registros
+✓ Memória estruturada carregada: 1 fatos
+✓ Provedor inicial: Gemini (gemini-3.8-flash)
+✓ AI Engine carregado.
+Digite 'sair' para encerrar.
+Comandos: status, provedores, fatos, pesquisar <consulta>, usar local, usar gemini, usar modelo <nome>
+Você: Explique em uma frase o que é um átomo.
+
+⚠️ O servidor do Gemini está temporariamente indisponível (HTTP 503).
+[tempo: 39.5 s]
+
+
+QUANTUM encerrado.
+
+Modelo: gemini
+Mensagens enviadas: 1
+Tempo médio por resposta: 39.5 s

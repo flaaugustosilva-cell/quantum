@@ -111,6 +111,20 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             ok = engine.selecionar_modelo_local(modelo)
         if not ok:
             raise ErroAvaliacao(f"Não consegui escolher o modelo {modelo!r}.")
+        # Sem isso, com o Ollama fechado ou o modelo não baixado, o roteiro
+        # "terminaria" com 29 erros e tempo médio 0.0 s, parecendo que deu
+        # certo.
+        status = engine.status()
+        if not status["ativo"]:
+            dica = (
+                "Confira a GEMINI_API_KEY."
+                if modelo == "gemini"
+                else f"Abra o Ollama e rode: ollama pull {modelo}"
+            )
+            raise ErroAvaliacao(
+                f"{status['provedor']} não está pronto ({status['motivo']}). "
+                f"{dica}. Nada foi avaliado."
+            )
         return engine
 
     with tempfile.TemporaryDirectory() as temporaria:

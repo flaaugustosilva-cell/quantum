@@ -4,6 +4,7 @@ import io
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import avaliar_roteiro
@@ -59,6 +60,14 @@ class TestExecutarRoteiro(unittest.TestCase):
         self.pasta = tempfile.TemporaryDirectory()
         self.addCleanup(self.pasta.cleanup)
         self.engine, self.local, self.gemini = criar_engine()
+        # Ollama "aberto" com os modelos usados nos testes já baixados.
+        self.local.cliente_status.list.side_effect = None
+        self.local.cliente_status.list.return_value = SimpleNamespace(
+            models=[
+                SimpleNamespace(model="qwen3:1.7b"),
+                SimpleNamespace(model="qwen3:4b"),
+            ]
+        )
         self.gemini.gerar_resposta.return_value = "Resposta do Gemini."
         self.gemini.gerar_verificacao.return_value = ""
 
@@ -132,6 +141,47 @@ class TestExecutarRoteiro(unittest.TestCase):
 
         self.gemini.gerar_resposta.assert_called_once()
         self.local.cliente.chat.assert_not_called()
+
+    def test_ollama_fechado_ou_modelo_nao_baixado_para_antes_de_rodar(self):
+        for falha in (
+            {"side_effect": ConnectionError("Ollama fechado")},
+            {"return_value": SimpleNamespace(models=[])},
+        ):
+            with self.subTest(falha=falha):
+                self.local.cliente_status.list.side_effect = None
+                self.local.cliente_status.list.configure_mock(**falha)
+                pasta = os.path.join(self.pasta.name, "avaliacoes")
+                with self.assertRaisesRegex(
+                    avaliar_roteiro.ErroAvaliacao, "ollama pull qwen3:1.7b"
+                ):
+                    avaliar_roteiro.executar_roteiro(
+                        "qwen3:1.7b",
+                        ["oi"],
+                        pasta_saida=pasta,
+                        criar_engine=lambda: self.engine,
+                        eco=lambda *a, **k: None,
+                    )
+                self.assertFalse(os.path.exists(pasta))
+                self.local.cliente.chat.assert_not_called()
+
+    def test_gemini_sem_chave_para_antes_de_rodar(self):
+        self.gemini.status.return_value = {
+            "ativo": False,
+            "provedor": "Gemini",
+            "modelo": "gemini",
+            "motivo": "GEMINI_API_KEY não encontrada.",
+        }
+        with self.assertRaisesRegex(
+            avaliar_roteiro.ErroAvaliacao, "GEMINI_API_KEY"
+        ):
+            avaliar_roteiro.executar_roteiro(
+                "gemini",
+                ["oi"],
+                pasta_saida=os.path.join(self.pasta.name, "avaliacoes"),
+                criar_engine=lambda: self.engine,
+                eco=lambda *a, **k: None,
+            )
+        self.gemini.gerar_resposta.assert_not_called()
 
     def test_nome_de_modelo_invalido_e_recusado_sem_rodar(self):
         with self.assertRaises(avaliar_roteiro.ErroAvaliacao):

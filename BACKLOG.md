@@ -91,8 +91,12 @@ e `Pesquise quem é o presidente…` não pesquisou.
 - No `orchestrator.py`, reconhecer frases que começam com "calcule",
   "calcula", "quanto é" seguidas de uma expressão, e mandar só a expressão
   para a calculadora (ignorando ponto final e "?").
-- Reconhecer "pesquise", "pesquisa", "procure na internet" como pedido de
-  pesquisa web, mantendo o aviso em modo local.
+- Reconhecer como pedido de pesquisa web, **só no início da frase**:
+  "pesquise …" e "procure na internet …"; e "pesquisa …" **apenas** quando a
+  palavra seguinte for `quem`, `qual`, `quais`, `quando`, `onde`, `como`,
+  `o`, `a`, `os`, `as`, `sobre`, `se`, `na` ou `no` (para que "Pesquisa
+  científica exige método?" não vire pesquisa). Mandar ao Gemini só o que vem
+  depois do comando, mantendo o aviso em modo local.
 - Datas, telefones e códigos continuam **não** sendo calculados.
 - Transformar as quatro listas do `casos_t4.md` em testes.
 

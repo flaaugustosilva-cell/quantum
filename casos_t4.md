@@ -7,18 +7,21 @@ Cada linha tem uma frase realista e o comportamento esperado do orquestrador.
 
 Formato: `frase` → **resposta esperada**
 
+A resposta esperada é exatamente o texto que a calculadora devolve. Divisões
+sempre saem com `.0` (ex.: `100 / 4` → `25.0`).
+
 * `Calcule 137 * 48 + 925.` → **7501**
 * `quanto é 2+2?` → **4**
 * `Quanto é 15 * 7?` → **105**
-* `CALCULE 100 / 4.` → **25**
+* `CALCULE 100 / 4.` → **25.0**
 * `calcula 25 + 37 - 12` → **50**
 * `Quanto é 2 elevado a 8?` → **Não é uma expressão suportada diretamente pela calculadora; deve ser tratado como modelo.**
 * `calcule 3 ** 4` → **81**
-* `Quanto é 144 / 12?` → **12**
+* `Quanto é 144 / 12?` → **12.0**
 * `calcule 50 * 3 + 10.` → **160**
 * `CALCULA 7 + 8 * 2!` → **Não é uma expressão matemática suportada devido ao `!`; deve ser tratado como modelo.**
 * `quanto é 1000 - 275?` → **725**
-* `Calcule (25 + 5) * 4.` → **140**
+* `Calcule (25 + 5) * 4.` → **120**
 
 ## 2. Não devem ir para a calculadora, mesmo com números
 
@@ -37,6 +40,14 @@ Formato: `frase` → **resposta esperada**
 * `A distância entre São Paulo e Campinas é de aproximadamente 100 km?` → **Modelo; não calcular**
 * `O código da sala é 204.` → **Modelo; não calcular**
 
+Casos difíceis: começam como pedido de cálculo, mas o que vem depois é data,
+CEP ou telefone.
+
+* `Calcule 25/12/2024` → **Modelo; não calcular**
+* `quanto é 2026-10-04?` → **Modelo; não calcular**
+* `Quanto é 13010-100?` → **Modelo; não calcular**
+* `Calcule +5511999998888` → **Modelo; não calcular** (depende da C2)
+
 ## 3. Devem acionar a pesquisa web
 
 Formato: `frase` → **resposta esperada**
@@ -50,7 +61,6 @@ Formato: `frase` → **resposta esperada**
 * `Pesquisa quais foram os resultados mais recentes do LHC.` → **Pesquisa web**
 * `procure na internet a data da próxima missão Artemis.` → **Pesquisa web**
 * `Pesquise as notícias de hoje sobre inteligência artificial.` → **Pesquisa web**
-* `Você pode pesquisar quem descobriu o elétron?` → **Pesquisa web**
 * `pesquise na web a temperatura atual em Campinas.` → **Pesquisa web**
 * `Procure na internet informações atuais sobre a missão espacial Europa Clipper.` → **Pesquisa web**
 
@@ -70,3 +80,10 @@ Formato: `frase` → **resposta esperada**
 * `O que você sabe sobre os orbitais atômicos?` → **Modelo; não pesquisar**
 * `Estou fazendo uma pesquisa sobre o efeito fotoelétrico.` → **Modelo; não pesquisar**
 * `Você consegue explicar por que o céu é azul?` → **Modelo; não pesquisar**
+
+Casos difíceis: "pesquisa" usado como substantivo no início da frase, ou
+pedido de pesquisa que não começa com o comando.
+
+* `Pesquisa científica exige método?` → **Modelo; não pesquisar**
+* `Pesquisa de campo é obrigatória no curso?` → **Modelo; não pesquisar**
+* `Você pode pesquisar quem descobriu o elétron?` → **Modelo; não pesquisar** (a T4 só reconhece o comando no início da frase)

@@ -27,6 +27,11 @@ PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 ROTEIRO = os.path.join(PASTA_PROJETO, "roteiro_avaliacao.md")
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 
+# O plano gratuito do Gemini limita quantos pedidos cabem por minuto, e no
+# modo Gemini cada mensagem pode virar dois pedidos (resposta e
+# verificação). Uma pausa entre as mensagens evita bater nesse limite.
+PAUSA_ENTRE_MENSAGENS_GEMINI = 15  # segundos
+
 _LINHA_CASO = re.compile(r"^\|\s*[A-Z]\d+\s*\|\s*(?P<digite>.*?)\s*\|")
 _TRECHO_CODIGO = re.compile(r"`([^`]+)`")
 
@@ -58,7 +63,8 @@ def nome_do_arquivo(modelo, data):
 
 
 def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
-                     criar_engine=None, data=None, eco=print):
+                     criar_engine=None, data=None, eco=print,
+                     pausa=None, dormir=time.sleep):
     """Roda as mensagens no main.main() e salva o resultado.
 
     Devolve (caminho_do_arquivo, tempo_medio_em_segundos).
@@ -69,6 +75,9 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         )
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
+    if pausa is None:
+        pausa = PAUSA_ENTRE_MENSAGENS_GEMINI if modelo == "gemini" else 0
+    estado = {"limite_gemini": False, "enviadas": 0}
 
     linhas = []
     tempos = []  # (mensagem, segundos)
@@ -89,10 +98,16 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
     def input_falso(prompt=""):
         fechar_mensagem_anterior()
+        if estado["limite_gemini"]:
+            # Depois de um 429, os próximos pedidos também falhariam.
+            return "sair"
         try:
             mensagem = next(fila)
         except StopIteration:
             return "sair"
+        if pausa and estado["enviadas"]:
+            dormir(pausa)
+        estado["enviadas"] += 1
         registrar(f"{prompt}{mensagem}")
         pendente["mensagem"] = mensagem
         pendente["inicio"] = time.perf_counter()
@@ -100,6 +115,8 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
     def print_falso(*args, sep=" ", end="\n", **_):
         texto = sep.join(str(a) for a in args) + end
+        if "HTTP 429" in texto:
+            estado["limite_gemini"] = True
         linhas.append(texto.rstrip("\n"))
         eco(texto, end="")
 
@@ -137,7 +154,17 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             patch.object(main, "print", print_falso, create=True),
             patch.object(builtins, "input", input_falso),
         ):
-            main.main()
+            interrompida = None
+            try:
+                main.main()
+            except KeyboardInterrupt:
+                fechar_mensagem_anterior()
+                interrompida = "interrompida pelo usuário (Ctrl+C)"
+    if estado["limite_gemini"]:
+        interrompida = (
+            "o Gemini atingiu o limite de uso (HTTP 429); "
+            "tente de novo mais tarde"
+        )
 
     media = sum(s for m, s in tempos if not m.lower().startswith("usar ")) / max(
         1, sum(1 for m, _ in tempos if not m.lower().startswith("usar "))
@@ -146,6 +173,13 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
     linhas.append(f"Modelo: {modelo}")
     linhas.append(f"Mensagens enviadas: {len(tempos)}")
     linhas.append(f"Tempo médio por resposta: {media:.1f} s")
+    if interrompida:
+        aviso = (
+            f"RODADA INCOMPLETA: {interrompida}. "
+            f"Foram {len(tempos)} de {len(mensagens)} mensagens."
+        )
+        linhas.append(aviso)
+        eco(f"\n⚠️ {aviso}")
 
     os.makedirs(pasta_saida, exist_ok=True)
     caminho = os.path.join(pasta_saida, nome_do_arquivo(modelo, data))

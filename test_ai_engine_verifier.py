@@ -1,3 +1,4 @@
+import os
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -123,6 +124,26 @@ class TestAIEngineVerificacao(unittest.TestCase):
         self.assertEqual(resultado, "Resposta local.")
         self.local.gerar_resposta.assert_called_once_with("contexto")
         self.gemini.gerar_verificacao.assert_not_called()
+
+
+class TestRepeticaoDoGemini(unittest.TestCase):
+    def test_limite_de_uso_429_nao_e_repetido(self):
+        # O SDK repetia o 429 esperando o tempo pedido pelo servidor, e o
+        # QUANTUM parecia travado. Só falhas do servidor (5xx) repetem.
+        from google.genai import types
+
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "chave-de-teste"}),
+            patch("google.genai.Client") as cliente,
+        ):
+            GeminiProvider()
+
+        opcoes = cliente.call_args.kwargs["http_options"]
+        self.assertIsInstance(opcoes, types.HttpOptions)
+        repeticao = opcoes.retry_options
+        self.assertEqual(repeticao.attempts, 1)
+        self.assertNotIn(429, repeticao.http_status_codes)
+        self.assertIn(503, repeticao.http_status_codes)
 
 
 if __name__ == "__main__":

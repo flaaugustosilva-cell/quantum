@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 
 import avaliar_roteiro
 import main
+from ai_engine import ErroProvedor
 from memory import Memory
 from test_usar_modelo import criar_engine
 
@@ -243,6 +244,73 @@ class TestExecutarRoteiro(unittest.TestCase):
         self.assertIs(builtins.input, original_input)
         self.assertEqual(main.FACTS_FILE, "quantum_facts.json")
         self.assertIs(main.Memory, Memory)
+
+
+class TestLimiteDoGemini(unittest.TestCase):
+    """Pausa entre mensagens, parada no HTTP 429 e rodada parcial salva."""
+
+    setUp = TestExecutarRoteiro.setUp
+
+    def executar(self, modelo, mensagens, **extras):
+        pasta = os.path.join(self.pasta.name, "avaliacoes")
+        with patch.object(
+            main, "pesquisar_web", Mock(return_value=PESQUISA_FALSA)
+        ):
+            caminho, _ = avaliar_roteiro.executar_roteiro(
+                modelo,
+                mensagens,
+                pasta_saida=pasta,
+                criar_engine=lambda: self.engine,
+                data=datetime.date(2026, 10, 5),
+                eco=lambda *a, **k: None,
+                **extras,
+            )
+        with open(caminho, encoding="utf-8") as arquivo:
+            return arquivo.read()
+
+    def test_gemini_faz_pausa_entre_mensagens(self):
+        dormir = Mock()
+        self.executar("gemini", ["um", "dois", "tres"], dormir=dormir)
+        self.assertEqual(dormir.call_count, 2)
+        dormir.assert_called_with(avaliar_roteiro.PAUSA_ENTRE_MENSAGENS_GEMINI)
+
+    def test_modelo_local_nao_faz_pausa(self):
+        dormir = Mock()
+        self.executar("qwen3:1.7b", ["um", "dois", "tres"], dormir=dormir)
+        dormir.assert_not_called()
+
+    def test_limite_do_gemini_para_a_rodada_e_marca_incompleta(self):
+        self.gemini.gerar_resposta.side_effect = [
+            "Primeira resposta.",
+            ErroProvedor(
+                "Limite de requisições do Gemini atingido (HTTP 429). "
+                "Aguarde um pouco e tente de novo."
+            ),
+            "Nunca deveria chegar aqui.",
+        ]
+        saida = self.executar(
+            "gemini", ["um", "dois", "tres", "quatro"], dormir=Mock()
+        )
+        self.assertEqual(self.gemini.gerar_resposta.call_count, 2)
+        self.assertIn("RODADA INCOMPLETA", saida)
+        self.assertIn("HTTP 429", saida)
+        self.assertIn("Foram 2 de 4 mensagens", saida)
+        self.assertNotIn("Você: tres", saida)
+
+    def test_ctrl_c_salva_o_que_ja_foi_feito(self):
+        self.local.cliente.chat.side_effect = [
+            {"message": {"content": "Resposta local."}},
+            KeyboardInterrupt(),
+        ]
+        saida = self.executar("qwen3:1.7b", ["um", "dois", "tres"])
+        self.assertIn("Você: um", saida)
+        self.assertIn("Resposta local.", saida)
+        self.assertIn("RODADA INCOMPLETA", saida)
+        self.assertIn("Ctrl+C", saida)
+
+    def test_rodada_completa_nao_e_marcada_incompleta(self):
+        saida = self.executar("qwen3:1.7b", ["um", "dois"])
+        self.assertNotIn("RODADA INCOMPLETA", saida)
 
 
 class TestPrincipal(unittest.TestCase):

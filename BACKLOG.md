@@ -94,3 +94,7 @@ Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
   no mesmo processo, com memória e fatos temporários e vazios, e salva a saída
   com o tempo de cada resposta em `avaliacoes/AAAA-MM-DD_modelo.txt`. 211
   testes.
+- **Limite do Gemini (HTTP 429)** — o SDK não repete mais o 429 (parecia
+  travado esperando o servidor); `avaliar_roteiro.py` faz pausa de 15 s entre
+  mensagens no modo Gemini, para a rodada no primeiro 429 e salva rodadas
+  incompletas (inclusive com Ctrl+C), marcadas como "RODADA INCOMPLETA".

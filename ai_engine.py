@@ -43,6 +43,10 @@ def nome_modelo_ollama_valido(nome):
 
 # --- Gemini (nuvem) ---
 
+# Erros HTTP que o SDK pode tentar de novo uma vez (falhas do servidor).
+# O 429 (limite de uso) fica de fora de propósito.
+GEMINI_STATUS_PARA_REPETIR = [500, 502, 503, 504]
+
 # Nome do modelo. Para ver os nomes que a SUA chave enxerga,
 # rode: python testar_gemini.py
 GEMINI_MODELO = "gemini-3.8-flash"
@@ -169,7 +173,14 @@ class GeminiProvider(AIProvider):
                     # Este campo é em MILISSEGUNDOS.
                     timeout=GEMINI_TIMEOUT * 1000,
                     # Sem isso o SDK tenta até 4 vezes e parece travado.
-                    retry_options=types.HttpRetryOptions(attempts=1)
+                    # Só erros do servidor (5xx) são repetidos. O limite
+                    # de uso (HTTP 429) NÃO é repetido: o servidor pode
+                    # pedir para esperar vários minutos, e o QUANTUM
+                    # parecia travado. Melhor avisar na hora.
+                    retry_options=types.HttpRetryOptions(
+                        attempts=1,
+                        http_status_codes=GEMINI_STATUS_PARA_REPETIR,
+                    )
                 )
             )
 

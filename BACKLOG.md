@@ -130,7 +130,9 @@ der 429, 503 ou timeout, tentar o outro serviço de nuvem (Gemini ↔ Mistral)
 e avisar qual respondeu. A reserva recebe só a pergunta atual e o que já
 nasceu nela (domínios de privacidade da T6), nunca o histórico do outro.
 
-**Etapa 2 — escolha entre modelos locais (só se valer a pena).** Antes,
+**Etapa 2 — escolha entre modelos locais (só se valer a pena).** A medição
+pode ser feita à mão, sem esperar a T13: no PowerShell, `ollama ps` mostra
+os modelos carregados e a memória de cada um. Antes,
 medir quanto tempo o Ollama leva para trocar entre 0.6b e 1.7b com 8 GB de
 RAM. Se a troca for lenta, a etapa é cancelada. Se valer: mensagens simples
 (saudação, agradecimento) no 0.6b; o resto no 1.7b.
@@ -143,6 +145,122 @@ local. `usar local` desliga o modo automático.
 **Pronto quando (cada etapa):** testes simulados cobrem a escolha e a
 privacidade (nada de `local` vai para a nuvem sem o modo automático), e o
 roteiro não piora.
+
+## Próximas — preparar a autonomia (depois da T11)
+
+Desenho proposto em 05/10 (enviado pelo Flavio, revisado pelo Claude).
+Ordem: T12 → T13 → T14. **Nenhuma delas executa código, comando nem altera
+arquivos do usuário**: a regra "por enquanto, nada de autonomia" do
+`PROJETO.md` continua valendo. Elas só preparam a estrutura. Antes da
+primeira ferramenta que **altere** alguma coisa, fazer a auditoria completa
+de marco prevista no `PROJETO.md`.
+
+### T12 — Portão de autorização
+
+**Responsável:** Claude Code (**Opus, esforço alto** — é a peça de segurança).
+
+**Por quê:** a regra "o QUANTUM só decide e age com autorização do Flavio" tem
+de ser garantida pelo código, não pedida ao modelo (a T9 mostrou que regra no
+prompt não basta). Tudo o que vier depois (percepção, ferramentas,
+auto-aprimoramento) passa por este módulo.
+
+**O que fazer:**
+- Novo `autorizacao.py`. O modelo (ou qualquer parte do código) só **propõe**
+  uma ação estruturada: ferramenta, argumentos, risco e motivo.
+- Registro fixo de ferramentas, cada uma com um nível de risco: `leitura`,
+  `alteracao_reversivel`, `irreversivel_ou_rede`. Ferramenta fora do registro
+  é recusada.
+- `leitura` executa sem pedir, mas é registrada. `alteracao_reversivel` só
+  executa depois de um "sim" do Flavio. `irreversivel_ou_rede` exige *dry-run*
+  antes e uma confirmação reforçada (digitar uma frase fixa).
+- A aprovação fica **vinculada à ação exata**: guardar um hash (SHA-256) da
+  ferramenta + argumentos. Se qualquer argumento mudar, a aprovação não vale.
+  Cada aprovação vale uma única vez.
+- A aprovação só pode vir da **entrada do Flavio no terminal**, nunca de texto
+  do modelo, de página, de log ou de resultado de ferramenta.
+- Registro de auditoria `quantum_auditoria.jsonl` (fora do Git: incluir no
+  `.gitignore`), só de acréscimo: hora, proposta, hash, decisão e resultado.
+  Valores de argumentos com nome parecido com chave, token ou senha são
+  mascarados antes de gravar.
+- Freio de emergência: uma função (e o comando `parar`) que, uma vez acionada,
+  faz o portão recusar tudo até reiniciar o programa.
+- **Nesta tarefa não existe ferramenta real de alteração.** Os testes usam
+  ferramentas falsas.
+- No `PROJETO.md`, criar a seção **"Arquivos que governam o sistema"** com
+  `autorizacao.py`, seus testes e o registro de ferramentas, e a regra:
+  nenhuma tarefa de auto-aprimoramento pode alterá-los (só tarefas pedidas
+  pelo Flavio e revisadas pelo Claude).
+
+**Pronto quando:** testes cobrem: ferramenta desconhecida recusada; leitura
+executa e fica registrada; alteração sem "sim" não executa; "sim" para a ação A
+não vale para a ação A com argumento diferente; aprovação não é reutilizável;
+irreversível exige dry-run e a frase reforçada; aprovação vinda do texto do
+modelo é ignorada; freio bloqueia tudo; o arquivo de auditoria só recebe
+linhas novas (nunca é truncado); segredos mascarados no registro.
+
+### T13 — Percepção do computador, somente leitura (depende da T12)
+
+**Responsável:** Claude Code (Sonnet, esforço médio).
+
+**Por quê:** é o primeiro passo de "ler o notebook" e a primeira ferramenta
+real a passar pelo portão da T12, com o menor risco possível (`leitura`).
+
+**O que fazer:**
+- Novo `percepcao.py` com `estado_sistema()`: uso de CPU, RAM (total, usada,
+  livre), disco da unidade do projeto e os N processos que mais usam RAM
+  (nome, PID, memória). **Sem linha de comando dos processos**, que pode conter
+  segredos.
+- Usar a biblioteca `psutil` (sem `subprocess`). Conferir se há versão para o
+  Python 3.14; se não houver, parar e avisar o Flavio antes de seguir.
+  Instalar no `.venv` e criar `requirements.txt` (o projeto ainda não tem um)
+  listando as dependências atuais (`ollama`, `google-genai`, `httpx`, `psutil`)
+  com as versões instaladas.
+- Registrar a ferramenta no portão da T12 com risco `leitura`.
+- A saída é **dado, não comando**: serializada como JSON, com limite de
+  tamanho e `origem="sistema"`. Nada dela entra no prompt como instrução.
+  Fica só no computador: nunca vai a um provedor de nuvem.
+- Comando `sistema` no `main.py` mostra o estado. Destaque para o processo
+  `ollama` (RAM usada).
+
+**Pronto quando:** testes com `psutil` simulado (sem ler o computador real)
+cobrem: formato da saída, limite de processos, ausência de linha de comando,
+processo `ollama` ausente, erro do `psutil` virando mensagem clara, ferramenta
+registrada como `leitura` e passando pelo portão, nada enviado à nuvem.
+
+### T14 — Registro de experiências (depende da T12)
+
+**Responsável:** Claude Code (Sonnet, esforço médio).
+
+**Antes:** resolver o item do "Depois" **"Verificada" com o mesmo modelo**
+(com a T8 feita, a Mistral pode verificar o Gemini e vice-versa). Sem isso,
+"verificada" não significa nada.
+
+**Por quê:** transformar problemas resolvidos em experiência reaproveitável,
+sem abrir uma porta para instruções maliciosas entrarem pela memória.
+
+**O que fazer:**
+- Novo `experiencias.py` e arquivo `quantum_experiencias.jsonl` (fora do Git,
+  como o histórico). Campos: problema, sintomas, hipóteses, testes, resultado,
+  solução, eficácia (`resolveu`, `parcial`, `nao_resolveu`, `nao_verificado`),
+  efeitos colaterais, **origem** (`flavio`, `sistema`, `modelo_local`,
+  `modelo_nuvem`, `externo`) e **verificada**.
+- `origem` é obrigatória e só aceita os valores da lista. `verificada` só pode
+  ser verdadeira se quem verificou foi o Flavio, um teste automático ou um
+  verificador **diferente** do que gerou o conteúdo. Nunca o mesmo modelo.
+- Nada é gravado automaticamente: só quando o Flavio mandar, pelo comando
+  `registrar experiencia`, com perguntas passo a passo.
+- Busca simples por palavras. O resultado volta sempre com a origem; registros
+  de `externo` ou de modelo, não verificados, vêm com aviso e **nunca como
+  regra**. A busca **não muda** o prompt nem nenhuma decisão (usar
+  experiências para decidir fica para depois).
+- Segredos mascarados antes de gravar. Mesmo domínio de privacidade da T6:
+  experiências nunca vão a um provedor de nuvem.
+- Arquivo só de acréscimo; linhas corrompidas são ignoradas sem quebrar.
+
+**Pronto quando:** testes cobrem: gravar e ler; origem ausente ou inválida
+vira erro; `verificada` rejeitada quando o verificador é o mesmo modelo;
+segredo mascarado; busca com aviso para registros não verificados; nada
+enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 

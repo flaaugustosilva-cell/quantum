@@ -13,6 +13,9 @@ from web_search import pesquisar_web
 # parênteses ou outros operadores a entrada é tratada como aritmética.
 _PADRAO_SEQUENCIA_COMPACTA = re.compile(r"\d+(?:[-/]\d+)+")
 _LIMITE_EXPRESSAO = 100
+# Telefone internacional ("+5511999998888"): "+" seguido só de 8 ou mais
+# dígitos é código, não conta.
+_PADRAO_TELEFONE_INTERNACIONAL = re.compile(r"\+\d{8,}")
 _MAX_DIGITOS_COMPONENTE = 4
 _ERRO_RESULTADO_GRANDE = "Erro: resultado numérico fora dos limites suportados."
 
@@ -197,7 +200,11 @@ class Orchestrator:
             return False
 
         texto = entrada.strip()
-        if not texto or _eh_codigo_numerico(texto):
+        if (
+            not texto
+            or _eh_codigo_numerico(texto)
+            or _PADRAO_TELEFONE_INTERNACIONAL.fullmatch(texto)
+        ):
             return False
 
         try:

@@ -133,6 +133,36 @@ class TestOrchestrator(unittest.TestCase):
                 self.assertEqual(resultado["tool"], "model")
         self.calculator.assert_not_called()
 
+    def test_telefone_internacional_com_mais_nao_e_calculado(self):
+        # C2: "+" seguido só de 8 ou mais dígitos é telefone, não conta.
+        self.engine.gerar_resposta.return_value = "Tratado como texto."
+        for entrada in ("+5511999998888", "+551199999888", "+12345678"):
+            with self.subTest(entrada=entrada):
+                resultado = self.orchestrator.executar(entrada, "contexto")
+                self.assertEqual(resultado["tool"], "model")
+        self.calculator.assert_not_called()
+
+    def test_sinal_de_mais_em_contas_continua_calculado(self):
+        # C2 não pode atrapalhar contas de verdade com "+".
+        casos = [
+            ("+5", "5"),
+            ("-5", "-5"),
+            ("2+2", "4"),
+            ("+5 * 2", "10"),
+            ("+1234567", "1234567"),
+            ("+12345678 + 1", "12345679"),
+        ]
+        for entrada, resposta in casos:
+            with self.subTest(entrada=entrada):
+                orquestrador = Orchestrator(
+                    self.engine,
+                    calculator=avaliar_expressao,
+                    web_searcher=self.web_searcher,
+                )
+                resultado = orquestrador.executar(entrada, "contexto")
+                self.assertEqual(resultado["tool"], "calculator")
+                self.assertEqual(resultado["answer"], resposta)
+
     def test_entradas_maiores_que_limite_nao_sao_parseadas_ou_calculadas(self):
         self.engine.gerar_resposta.return_value = "Tratado como texto."
         entradas = (

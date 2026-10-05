@@ -177,8 +177,6 @@ class TestCasosT4NoOrquestrador(unittest.TestCase):
                 engine.gerar_resposta.assert_called_once_with("contexto")
                 pesquisador.assert_not_called()
 
-    # Remova este decorador quando a C2 (telefone com +55) entrar no main.
-    @unittest.expectedFailure
     def test_secao_2_telefone_com_mais_depende_da_c2(self):
         resultado, _, calculadora, _ = self.rotear(DEPENDE_DA_C2)
 

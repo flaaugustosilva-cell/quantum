@@ -80,22 +80,6 @@ ponto de interrogação.
 **Pronto quando:** `casos_t4.md` está no repositório e o Flavio conferiu as
 respostas esperadas.
 
-### C2 — Telefone com +55 não é conta
-
-**Responsável:** Copilot. Mexe só em `orchestrator.py` e `test_orchestrator.py`.
-
-**Por quê:** `+5511999998888` é tratado como conta e a calculadora devolve o
-próprio número.
-
-**O que fazer:** em `_parece_expressao_matematica`, tratar como código (não
-conta) um `+` seguido só de 8 ou mais dígitos.
-
-**Pronto quando:** testes confirmam que `+5511999998888` e `+551199999888`
-vão para o modelo, e que `+5`, `-5`, `2+2` e `+5 * 2` continuam indo para a
-calculadora. Apagar o `@unittest.expectedFailure` de
-`test_secao_2_telefone_com_mais_depende_da_c2` em `test_casos_t4.py` (ele
-passa a dar "unexpected success" quando a C2 funciona).
-
 ## Depois
 
 Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
@@ -139,3 +123,6 @@ Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
   "pesquisa quem/qual/sobre …" pesquisam (só no início da frase). Todas as
   frases do `casos_t4.md` viraram testes; B1, B3 e B4 do roteiro testados.
   197 testes (1 falha esperada até a C2).
+- **C2 — telefone com +55** — `+` seguido só de 8 ou mais dígitos vai para o
+  modelo; `+5`, `-5`, `2+2` e `+5 * 2` continuam na calculadora (feita pelo
+  Claude no chat).

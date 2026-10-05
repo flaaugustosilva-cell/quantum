@@ -9,3 +9,8 @@ quantum_facts.json.bak
 .env
 .env.*
 !.env.example
+
+.venv*/
+QUANTUM_AUDIT_BUNDLE.md
+quantum_memory*.jsonl
+quantum_facts*.json*

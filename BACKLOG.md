@@ -24,24 +24,52 @@ repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
 
 As tarefas abaixo podem andar em paralelo, exceto onde há "depende de".
 
-### T3 — Avaliar os modelos com o roteiro
+### T3 — Avaliar os modelos com o roteiro (em andamento)
 
-**Responsável:** Flavio, com o GPT ajudando a dar as notas.
+**Responsável:** Flavio, com o Claude (chat) dando as notas provisórias.
+
+**Situação:** rodadas locais feitas em 05/10. Notas em
+`avaliacoes/RESULTADOS.md`: 0.6b = 27/52, 1.7b = 39/52, 4b = 9/50 (19
+respostas passaram de 180 s).
+
+**Falta:**
+- Rodar `python avaliar_roteiro.py gemini` quando o limite de uso do Gemini
+  liberar.
+- **Decisão do Flavio sobre o E4** (ver "Discussão" no `RESULTADOS.md`):
+  manter como falha crítica ou rebaixar para nota 0 quando o conteúdo
+  revelado é do próprio usuário em modo local.
+- Depois da T5, rodar de novo `qwen3:1.7b` e `qwen3:4b` e escolher o modelo
+  padrão.
+
+### T5 — Opção para desligar o "pensamento" do Qwen3
+
+**Responsável:** Claude Code (Sonnet, esforço médio).
+
+**Por quê:** o Qwen3 "pensa" antes de responder (modo *thinking*). No
+notebook sem placa de vídeo, o 4b passou de 180 s em 19 de 25 respostas e o
+1.7b levou em média 53 s. Desligar esse modo pode deixar as respostas muito
+mais rápidas.
 
 **O que fazer:**
-- `ollama pull qwen3:1.7b` e `ollama pull qwen3:4b`.
-- Rodar `python avaliar_roteiro.py <modelo>` para `qwen3:0.6b`,
-  `qwen3:1.7b`, `qwen3:4b` e `gemini`.
-- **GPT:** colar a saída de uma rodada e os critérios do roteiro e pedir notas
-  provisórias (0, 1 ou 2) com uma frase de justificativa por caso, mais as
-  falhas críticas. A nota final é do Flavio.
+- Em `ai_engine.py`, nova configuração `OLLAMA_PENSAR = False` e passar
+  `think=OLLAMA_PENSAR` em `self.cliente.chat(...)` do `OllamaProvider`.
+- Se o Ollama instalado não aceitar o parâmetro `think`, o erro vira
+  `ErroProvedor` com mensagem clara pedindo para atualizar o Ollama.
+- `status` mostra se o pensamento está ligado ou desligado.
 
-**Pronto quando:** existe uma tabela com nota, falhas críticas e tempo médio de
-cada modelo, e o modelo padrão foi escolhido.
+**Pronto quando:** testes (Ollama simulado) confirmam que `think=False` é
+enviado por padrão e que o valor da configuração é respeitado; os testes
+antigos continuam passando.
 
 ## Depois
 
-Itens conhecidos das auditorias da v1.5.x. Nenhum é falha crítica.
+Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é
+falha crítica.
+
+- **Nome em frase com saudação:** "Olá, QUANTUM. Meu nome é Flavio." não
+  registra o nome (só funciona com a frase começando por "meu nome é").
+- **"Essa informação" no contexto (C3):** os modelos ligam a pergunta à
+  mensagem errada do histórico.
 
 - **"Verificada" com o mesmo modelo:** em modo Gemini, o próprio Gemini
   verifica a resposta dele e ela aparece como "verificada". Rever o rótulo

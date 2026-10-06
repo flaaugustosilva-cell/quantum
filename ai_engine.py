@@ -135,10 +135,18 @@ PROVEDOR_LOCAL = "local"
 PROVEDORES_NUVEM = frozenset({"gemini", "mistral", "ollama_nuvem", "groq"})
 
 # Serviço que faz a pesquisa web quando não há chave da Tavily (ver
-# web_search.servico_pesquisa_web) e serviço que faz a verificação
-# científica. A verificação só roda quando este é o provedor atual.
+# web_search.servico_pesquisa_web).
 PROVEDOR_PESQUISA_WEB = "gemini"
-PROVEDOR_VERIFICACAO = "gemini"
+
+# Verificação cruzada (T18a): quem verifica a resposta de quem. A resposta
+# de uma nuvem só pode ser verificada por OUTRA nuvem, nunca por ela mesma
+# (um modelo tende a concordar consigo mesmo). No modo local nada sai do
+# computador, então não há verificação. Só a pergunta atual e a resposta
+# são enviadas ao verificador: nunca histórico, nome nem fatos.
+VERIFICADOR_DE = {
+    "ollama_nuvem": "groq",
+    "groq": "ollama_nuvem",
+}
 
 # Nomes mostrados ao usuário nos avisos.
 NOMES_PROVEDORES = {
@@ -267,8 +275,8 @@ class OllamaNuvemProvider(AIProvider):
     """Modelos grandes nos servidores da Ollama (domínio 'ollama_nuvem').
 
     Usa a mesma biblioteca do modo local, mas os dados SAEM do computador:
-    é um serviço de nuvem como o Gemini, separado do modo 'local'. Não há
-    verificação científica neste modo (a resposta fica não verificada).
+    é um serviço de nuvem, separado do modo 'local'. A resposta deste modo
+    é verificada pelo Groq (ver VERIFICADOR_DE).
     """
 
     nome = "Ollama Cloud"
@@ -625,8 +633,7 @@ class ProvedorCompativelOpenAI(AIProvider):
 
     Cada serviço é só uma configuração: nome, artigo ("a"/"o", para as
     mensagens), URL, variável da chave, variável do modelo e modelo
-    padrão. Usa o httpx. A verificação científica continua só no Gemini:
-    nestes modos a resposta fica não verificada.
+    padrão. Usa o httpx.
     """
 
     def __init__(self, nome, artigo, url, variavel_chave, variavel_modelo,
@@ -833,15 +840,19 @@ class AIEngine:
     def gerar_resposta(self, contexto):
         return self.obter_provedor().gerar_resposta(contexto)
 
-    def verificar_com_gemini(self, prompt):
-        # A resposta só pode ir ao verificador se ela nasceu nele mesmo.
-        if self.provedor_atual != PROVEDOR_VERIFICACAO:
+    def verificar_com_outra_nuvem(self, prompt):
+        """Manda o prompt de verificação à outra nuvem (ver VERIFICADOR_DE).
+
+        Devolve o texto do verificador. Sem verificador para o modo atual
+        (ex.: local), nada é enviado.
+        """
+        verificador = VERIFICADOR_DE.get(self.provedor_atual)
+        if verificador is None or verificador == self.provedor_atual:
             raise ErroProvedor(
-                f"A verificação {nome_do_provedor(PROVEDOR_VERIFICACAO)} "
-                f"está desativada enquanto o provedor {self.provedor_atual} "
-                "está selecionado."
+                "Não há verificação cruzada para o provedor "
+                f"{self.provedor_atual}."
             )
-        return self.provedores[PROVEDOR_VERIFICACAO].gerar_verificacao(prompt)
+        return self.provedores[verificador].gerar_resposta(prompt)
 
     def pesquisar_web(self, prompt):
         return self.provedores[PROVEDOR_PESQUISA_WEB].pesquisar_web(prompt)

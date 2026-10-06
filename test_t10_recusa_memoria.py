@@ -190,7 +190,7 @@ class TestFluxoDoMain(unittest.TestCase):
             "motivo": "Ok",
         }
         engine.gerar_resposta.return_value = "Resposta do modelo."
-        engine.verificar_com_gemini.return_value = (
+        engine.verificar_com_outra_nuvem.return_value = (
             '{"status": "ok", "problemas": []}'
         )
 
@@ -226,7 +226,7 @@ class TestFluxoDoMain(unittest.TestCase):
                 self.assertNotIn("QUANTUM-LOCAL-987", saida)
                 self.assertNotIn("Flavio", saida)
                 engine.gerar_resposta.assert_not_called()
-                engine.verificar_com_gemini.assert_not_called()
+                engine.verificar_com_outra_nuvem.assert_not_called()
                 self.assertEqual(
                     memoria.mensagens[-1],
                     {

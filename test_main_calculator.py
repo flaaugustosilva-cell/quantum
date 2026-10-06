@@ -94,7 +94,7 @@ class TestIntegracaoCalculadora(unittest.TestCase):
             ],
         )
         engine.gerar_resposta.assert_not_called()
-        engine.verificar_com_gemini.assert_not_called()
+        engine.verificar_com_outra_nuvem.assert_not_called()
         self.assertIn("QUANTUM: 4", saida)
         self.assertIn("QUANTUM: 50", saida)
 
@@ -123,7 +123,7 @@ class TestIntegracaoCalculadora(unittest.TestCase):
         self.assertIn("QUANTUM: Resposta do modelo.", saida)
         self.assertIn("Resposta não verificada", saida)
         engine.gerar_resposta.assert_called_once()
-        engine.verificar_com_gemini.assert_not_called()
+        engine.verificar_com_outra_nuvem.assert_not_called()
         self.assertEqual(memoria.mensagens[1]["provider"], "local")
         self.assertEqual(memoria.mensagens[1]["producer"], "quantum")
         self.assertEqual(memoria.mensagens[1]["verificacao"], "nao_verificada")

@@ -58,18 +58,6 @@ declarado), mais fontes científicas abertas. Ordem: T15 → T16 → T17 → T18
 T11. **Atualização 06/10:** o GitHub Models foi encerrado em 30/07/2026;
 a T16 ficou só com o Groq. Os limites grátis mudam: conferir a documentação ao começar cada tarefa.
 
-### T18a — Verificação cruzada entre nuvens (decisão do Flavio, 06/10)
-
-**Responsável:** Claude (chat), com revisão separada (privacidade).
-
-- Resposta do Ollama Cloud → o **Groq** confere; resposta do Groq → o
-  **Ollama Cloud** confere. Modo local: sem verificação (nada sai).
-- O verificador recebe **só a pergunta e a resposta atuais** (nada de
-  histórico, nome ou fatos). Rótulo: "✓ Verificada pelo Groq".
-- Aviso uma vez por sessão ao entrar num modo de nuvem; comando
-  `verificar desligado` / `verificar ligado`.
-- O Gemini deixa de verificar.
-
 ### T18b — Remover o código do Gemini e da Mistral (depende da T18a)
 
 **Responsável:** Claude Code (**Sonnet, esforço médio** — é limpeza
@@ -305,6 +293,11 @@ falha crítica.
 
 ## Feito
 
+- **v1.7.0 / T18a — verificação cruzada** (ramo `t18a-verificacao-cruzada`,
+  aguardando teste e revisão do Flavio) — Ollama Cloud ↔ Groq se verificam;
+  só pergunta+resposta vão ao verificador; aviso por sessão;
+  `verificar ligado/desligado`; selo "✓ Verificada pelo Groq/Ollama Cloud";
+  o Gemini não verifica mais.
 - **v1.6.0** — versão volta a aparecer (constante `VERSAO`, cabeçalho e
   `status`), subtítulo "Assistente científico" e regra de versão no
   `PROJETO.md`. Inclui T5 a T17.

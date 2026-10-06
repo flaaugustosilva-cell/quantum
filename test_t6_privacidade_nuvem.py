@@ -225,7 +225,7 @@ class EngineNuvem:
     def __init__(self, provedor):
         self.provedor_atual = provedor
         self.contextos = []
-        self.verificar_com_gemini = Mock(
+        self.verificar_com_outra_nuvem = Mock(
             return_value='{"status":"ok","resumo":"Correto.","problemas":[]}'
         )
 
@@ -290,7 +290,7 @@ class TestFluxoMainComNuvem2(unittest.TestCase):
         self.assertIn("Pergunta da nuvem2.", texto)
 
         # A resposta da nuvem2 não é verificada pelo Gemini.
-        engine.verificar_com_gemini.assert_not_called()
+        engine.verificar_com_outra_nuvem.assert_not_called()
         registros = Memory(self.caminho).carregar()
         resposta = registros[-1]
         self.assertEqual(resposta["provider"], "nuvem2")
@@ -392,7 +392,7 @@ class TestVerificacaoSoNoGemini(unittest.TestCase):
             resultado = main.verificar_resposta(engine, "Pergunta.", "Resposta.")
 
         self.assertEqual(resultado, ("nao_verificada", None))
-        engine.verificar_com_gemini.assert_not_called()
+        engine.verificar_com_outra_nuvem.assert_not_called()
 
     def test_engine_recusa_verificar_na_nuvem2(self):
         engine = AIEngine.__new__(AIEngine)
@@ -402,7 +402,7 @@ class TestVerificacaoSoNoGemini(unittest.TestCase):
 
         with com_nuvem2():
             with self.assertRaisesRegex(ErroProvedor, "provedor nuvem2"):
-                engine.verificar_com_gemini("prompt")
+                engine.verificar_com_outra_nuvem("prompt")
 
         gemini.gerar_verificacao.assert_not_called()
 

@@ -42,7 +42,7 @@ class MemoriaFake:
 
 
 class TestIntegracaoVerificadorMain(unittest.TestCase):
-    def executar_main(self, resultado_verificacao, provedor="gemini"):
+    def executar_main(self, resultado_verificacao, provedor="groq"):
         memoria = MemoriaFake()
         engine = Mock()
         engine.status.return_value = {
@@ -58,9 +58,9 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         engine.provedor_atual = provedor
         engine.gerar_resposta.return_value = "Resposta principal intacta."
         if isinstance(resultado_verificacao, BaseException):
-            engine.verificar_com_gemini.side_effect = resultado_verificacao
+            engine.verificar_com_outra_nuvem.side_effect = resultado_verificacao
         else:
-            engine.verificar_com_gemini.return_value = resultado_verificacao
+            engine.verificar_com_outra_nuvem.return_value = resultado_verificacao
 
         with (
             patch.object(main, "Memory", return_value=memoria),
@@ -86,7 +86,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         memoria, engine, saida = self.executar_main(texto)
 
         self.assertIn("QUANTUM: Resposta principal intacta.", saida)
-        engine.verificar_com_gemini.assert_called_once_with(
+        engine.verificar_com_outra_nuvem.assert_called_once_with(
             montar_prompt_verificacao(
                 "Explique a pergunta.",
                 "Resposta principal intacta.",
@@ -101,7 +101,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             "Resposta principal intacta.",
         )
         self.assertEqual(memoria.mensagens[1]["verificacao"], "ok")
-        self.assertEqual(memoria.mensagens[1]["provider"], "gemini")
+        self.assertEqual(memoria.mensagens[1]["provider"], "groq")
         self.assertEqual(memoria.mensagens[1]["producer"], "quantum")
         registro_verificacao = memoria.mensagens[2]
         self.assertEqual(registro_verificacao["role"], "verification")
@@ -148,7 +148,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         )
 
         engine.gerar_resposta.assert_called_once()
-        engine.verificar_com_gemini.assert_not_called()
+        engine.verificar_com_outra_nuvem.assert_not_called()
         self.assertIn("QUANTUM: Resposta principal intacta.", saida)
         self.assertEqual(
             [registro["role"] for registro in memoria.mensagens],
@@ -315,7 +315,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             provedor="local",
         )
 
-        self.assertIn("Resposta verificada", saida_ok)
+        self.assertIn("Verificada pelo Ollama Cloud", saida_ok)
         self.assertIn("Resposta não verificada", saida_local)
         self.assertNotIn("Resposta verificada", saida_local)
 
@@ -355,7 +355,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         ):
             main.main()
 
-        engine.verificar_com_gemini.assert_not_called()
+        engine.verificar_com_outra_nuvem.assert_not_called()
         engine.gerar_resposta.assert_not_called()
 
 

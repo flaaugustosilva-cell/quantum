@@ -76,42 +76,6 @@ histórico não sai do computador.
 tavily.com e guardar a chave na variável de ambiente `TAVILY_API_KEY`, como
 a do Gemini. O Claude (chat) passa o passo a passo.
 
-### T8 — Mistral como segundo provedor de nuvem (depende da T6)
-
-**Responsável:** Claude Code (Sonnet, esforço médio).
-
-**Por quê:** reserva para quando o Gemini estiver no limite ou fora do ar, e
-mais um modelo grande para avaliar com o roteiro. (Em 05/10 trocamos o Groq,
-cujo cadastro não funcionou, e a Mistral, que passou a exigir cartão, pela
-Mistral, que deu a chave ao Flavio sem cartão.)
-
-**Limites do plano gratuito:** mudam com o tempo; conferir na documentação
-da Mistral (docs.mistral.ai) e escolher um modelo gratuito atual. O código
-precisa tratar o 429 com calma.
-
-**O que fazer:**
-- `MistralProvider` em `ai_engine.py`, usando a API compatível com OpenAI da
-  Mistral via `httpx` (conferir a URL base e os nomes de modelo na
-  documentação atual em docs.mistral.ai), chave em
-  `MISTRAL_API_KEY`, modelo em `MISTRAL_MODELO`.
-- Mesmo tratamento de erros do Gemini: 429, 5xx, timeout e chave inválida
-  viram `ErroProvedor` com mensagem clara; a chave nunca aparece em mensagem.
-- Comando `usar mistral`; `status` e `provedores` mostram a Mistral.
-- Entra em `PROVEDORES_NUVEM` (T6), com domínio de privacidade próprio.
-- A verificação científica continua só no modo Gemini; no modo Mistral a
-  resposta fica `nao_verificada`.
-- `avaliar_roteiro.py` aceita `mistral` (com pausa entre mensagens por causa
-  do limite por minuto, se houver).
-- Escreva o código de forma que trocar a URL base e o nome da variável baste
-  para outro serviço compatível com OpenAI (como o Groq) no futuro.
-
-**Pronto quando:** testes (Mistral simulada, sem rede) cobrem resposta, erros,
-chave ausente, privacidade (nada de `local` nem de `gemini` vai à Mistral) e o
-comando `usar mistral`.
-
-**Para o Flavio:** guardar a chave na variável de ambiente `MISTRAL_API_KEY`
-(passo a passo dado no chat).
-
 ### T11 — QUANTUM escolhe o modelo sozinho (depende da T7 e da T8)
 
 **Responsável:** Claude Code (**Opus, esforço alto** — mexe em privacidade).
@@ -297,6 +261,14 @@ falha crítica.
 
 ## Feito
 
+- **T8 — Mistral como segundo provedor de nuvem** (feita pelo Claude no
+  chat, com revisão por um agente separado) — `MistralProvider` via `httpx`
+  (`mistral-small-latest`, trocável por `MISTRAL_MODELO`), comando
+  `usar mistral`, domínio de privacidade próprio em `PROVEDORES_NUVEM`,
+  sem verificação científica (fica "não verificada"). Erros 401/403/404/
+  429/5xx, timeout e falta de conexão viram mensagem clara, sem a chave.
+  `avaliar_roteiro.py mistral` com pausa de 2 s; um 429 só encerra a
+  rodada quando vem do serviço avaliado.
 - **v1.5.x** — memória conversacional, privacidade por provedor
   (`provider`/`producer`), filtro antes da janela, fatos com origem, proteção
   contra rótulos forjados, calculadora, verificador, pesquisa web, gerador do

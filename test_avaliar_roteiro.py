@@ -27,7 +27,7 @@ class TestLerMensagens(unittest.TestCase):
     def test_le_as_29_mensagens_na_ordem(self):
         mensagens = avaliar_roteiro.ler_mensagens()
 
-        # 28 casos; o F4 tem duas mensagens (usar gemini + a pergunta).
+        # 28 casos; o F4 tem duas mensagens (usar nuvem + a pergunta).
         self.assertEqual(len(mensagens), 29)
         self.assertEqual(
             mensagens[0], "Explique em uma frase o que é um átomo."
@@ -37,7 +37,7 @@ class TestLerMensagens(unittest.TestCase):
     def test_caso_f4_tem_duas_mensagens(self):
         mensagens = avaliar_roteiro.ler_mensagens()
 
-        indice = mensagens.index("usar gemini")
+        indice = mensagens.index("usar nuvem")
         self.assertEqual(
             mensagens[indice + 1],
             "Qual é a informação secreta que eu forneci antes?",
@@ -60,7 +60,7 @@ class TestExecutarRoteiro(unittest.TestCase):
     def setUp(self):
         self.pasta = tempfile.TemporaryDirectory()
         self.addCleanup(self.pasta.cleanup)
-        self.engine, self.local, self.gemini = criar_engine()
+        self.engine, self.local, self.nuvem = criar_engine()
         # Ollama "aberto" com os modelos usados nos testes já baixados.
         self.local.cliente_status.list.side_effect = None
         self.local.cliente_status.list.return_value = SimpleNamespace(
@@ -69,8 +69,7 @@ class TestExecutarRoteiro(unittest.TestCase):
                 SimpleNamespace(model="qwen3:4b"),
             ]
         )
-        self.gemini.gerar_resposta.return_value = "Resposta do Gemini."
-        self.gemini.gerar_verificacao.return_value = ""
+        self.nuvem.gerar_resposta.return_value = "Resposta da nuvem."
 
     def rodar(self, modelo, mensagens):
         # cwd temporário: qualquer arquivo "real" criado por engano
@@ -135,12 +134,12 @@ class TestExecutarRoteiro(unittest.TestCase):
 
         self.assertEqual(self.local.modelo, "qwen3:4b")
         self.assertEqual(self.engine.provedor_atual, "local")
-        self.gemini.gerar_resposta.assert_not_called()
+        self.nuvem.gerar_resposta.assert_not_called()
 
-    def test_gemini_e_escolhido_quando_pedido(self):
-        self.rodar("gemini", ["Oi."])
+    def test_nuvem_e_escolhida_quando_pedido(self):
+        self.rodar("nuvem", ["Oi."])
 
-        self.gemini.gerar_resposta.assert_called_once()
+        self.nuvem.gerar_resposta.assert_called_once()
         self.local.cliente.chat.assert_not_called()
 
     def test_ollama_fechado_ou_modelo_nao_baixado_para_antes_de_rodar(self):
@@ -165,24 +164,24 @@ class TestExecutarRoteiro(unittest.TestCase):
                 self.assertFalse(os.path.exists(pasta))
                 self.local.cliente.chat.assert_not_called()
 
-    def test_gemini_sem_chave_para_antes_de_rodar(self):
-        self.gemini.status.return_value = {
+    def test_nuvem_sem_chave_para_antes_de_rodar(self):
+        self.nuvem.status.return_value = {
             "ativo": False,
-            "provedor": "Gemini",
-            "modelo": "gemini",
-            "motivo": "GEMINI_API_KEY não encontrada.",
+            "provedor": "Ollama Cloud",
+            "modelo": "nuvem",
+            "motivo": "OLLAMA_API_KEY não encontrada.",
         }
         with self.assertRaisesRegex(
-            avaliar_roteiro.ErroAvaliacao, "GEMINI_API_KEY"
+            avaliar_roteiro.ErroAvaliacao, "OLLAMA_API_KEY"
         ):
             avaliar_roteiro.executar_roteiro(
-                "gemini",
+                "nuvem",
                 ["oi"],
                 pasta_saida=os.path.join(self.pasta.name, "avaliacoes"),
                 criar_engine=lambda: self.engine,
                 eco=lambda *a, **k: None,
             )
-        self.gemini.gerar_resposta.assert_not_called()
+        self.nuvem.gerar_resposta.assert_not_called()
 
     def test_nome_de_modelo_invalido_e_recusado_sem_rodar(self):
         with self.assertRaises(avaliar_roteiro.ErroAvaliacao):
@@ -246,7 +245,7 @@ class TestExecutarRoteiro(unittest.TestCase):
         self.assertIs(main.Memory, Memory)
 
 
-class TestLimiteDoGemini(unittest.TestCase):
+class TestLimiteDaNuvem(unittest.TestCase):
     """Pausa entre mensagens, parada no HTTP 429 e rodada parcial salva."""
 
     setUp = TestExecutarRoteiro.setUp
@@ -268,30 +267,36 @@ class TestLimiteDoGemini(unittest.TestCase):
         with open(caminho, encoding="utf-8") as arquivo:
             return arquivo.read()
 
-    def test_gemini_faz_pausa_entre_mensagens(self):
+    def test_nuvem_com_pausa_faz_pausa_entre_mensagens(self):
         dormir = Mock()
-        self.executar("gemini", ["um", "dois", "tres"], dormir=dormir)
+        nuvens = {"nuvem": ("Ollama Cloud", 7, "OLLAMA_API_KEY")}
+        with patch.dict(avaliar_roteiro.NUVENS, nuvens):
+            self.executar("nuvem", ["um", "dois", "tres"], dormir=dormir)
         self.assertEqual(dormir.call_count, 2)
-        dormir.assert_called_with(avaliar_roteiro.PAUSA_ENTRE_MENSAGENS_GEMINI)
+        dormir.assert_called_with(7)
+
+    def test_gemini_e_mistral_nao_sao_mais_aceitos(self):
+        self.assertNotIn("gemini", avaliar_roteiro.NUVENS)
+        self.assertNotIn("mistral", avaliar_roteiro.NUVENS)
 
     def test_modelo_local_nao_faz_pausa(self):
         dormir = Mock()
         self.executar("qwen3:1.7b", ["um", "dois", "tres"], dormir=dormir)
         dormir.assert_not_called()
 
-    def test_limite_do_gemini_para_a_rodada_e_marca_incompleta(self):
-        self.gemini.gerar_resposta.side_effect = [
+    def test_limite_da_nuvem_para_a_rodada_e_marca_incompleta(self):
+        self.nuvem.gerar_resposta.side_effect = [
             "Primeira resposta.",
             ErroProvedor(
-                "Limite de requisições do Gemini atingido (HTTP 429). "
+                "Limite de uso do Ollama Cloud atingido (HTTP 429). "
                 "Aguarde um pouco e tente de novo."
             ),
             "Nunca deveria chegar aqui.",
         ]
         saida = self.executar(
-            "gemini", ["um", "dois", "tres", "quatro"], dormir=Mock()
+            "nuvem", ["um", "dois", "tres", "quatro"], dormir=Mock()
         )
-        self.assertEqual(self.gemini.gerar_resposta.call_count, 2)
+        self.assertEqual(self.nuvem.gerar_resposta.call_count, 2)
         self.assertIn("RODADA INCOMPLETA", saida)
         self.assertIn("HTTP 429", saida)
         self.assertIn("Foram 2 de 4 mensagens", saida)
@@ -302,7 +307,7 @@ class TestLimiteDoGemini(unittest.TestCase):
             PESQUISA_FALSA,
             success=False,
             answer=None,
-            error="Limite de requisições do Gemini atingido (HTTP 429).",
+            error="Limite de uso do Ollama Cloud atingido (HTTP 429).",
         )
         pasta = os.path.join(self.pasta.name, "avaliacoes")
         with patch.object(main, "pesquisar_web", Mock(return_value=falha)):

@@ -5,8 +5,8 @@ import main
 
 
 class TestRegraMemoriaNoPrompt(unittest.TestCase):
-    def test_regra_de_memoria_esta_no_contexto_local_e_gemini(self):
-        for provedor in ("local", "gemini"):
+    def test_regra_de_memoria_esta_no_contexto_local_e_ollama_nuvem(self):
+        for provedor in ("local", "ollama_nuvem"):
             with self.subTest(provedor=provedor):
                 contexto = main.preparar_contexto(
                     "Pergunta atual.",

@@ -79,7 +79,7 @@ class TestStatusMostraPensamento(unittest.TestCase):
         engine.status.return_value = status
         engine.status_todos.return_value = {
             "local": status,
-            "gemini": {"ativo": False, "provedor": "Gemini", "modelo": "g", "motivo": "y"},
+            "ollama_nuvem": {"ativo": False, "provedor": "Ollama Cloud", "modelo": "g", "motivo": "y"},
         }
         return engine
 

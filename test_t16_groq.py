@@ -14,14 +14,13 @@ from ai_engine import (
     AIEngine,
     ErroProvedor,
     GroqProvider,
-    MistralProvider,
     ProvedorCompativelOpenAI,
     nome_modelo_api_valido,
 )
 from memory import Memory
 
 CHAVE_FALSA = "gsk_CHAVE.GROQ-FALSA/123"
-VARIAVEIS = ("GROQ_API_KEY", "GROQ_MODELO", "MISTRAL_API_KEY", "MISTRAL_MODELO")
+VARIAVEIS = ("GROQ_API_KEY", "GROQ_MODELO")
 
 
 def resposta_http(status=200, dados=None, json_invalido=False):
@@ -54,12 +53,18 @@ class ComAmbiente(unittest.TestCase):
 
 
 class TestPecaUnica(ComAmbiente):
-    def test_mistral_e_groq_usam_a_mesma_peca(self):
+    def test_groq_usa_a_peca_unica(self):
         self.assertIsInstance(GroqProvider(), ProvedorCompativelOpenAI)
-        self.assertIsInstance(MistralProvider(), ProvedorCompativelOpenAI)
+
+    def test_mistral_foi_removida(self):
+        self.assertFalse(hasattr(ai_engine, "MistralProvider"))
+        self.assertFalse(hasattr(ai_engine, "GeminiProvider"))
+        self.assertEqual(
+            set(AIEngine().provedores), {"local", "ollama_nuvem", "groq"}
+        )
 
     def test_nomes_de_modelo_com_barra(self):
-        for nome in ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "mistral-small-latest"):
+        for nome in ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "llama-3.3-70b"):
             with self.subTest(nome=nome):
                 self.assertTrue(nome_modelo_api_valido(nome))
         for nome in ("", "/abc", "a b", "../x?y", "a" * 101, None):
@@ -183,10 +188,6 @@ class TestPrivacidadeGroqNoMain(ComAmbiente):
         self.caminho = os.path.join(diretorio.name, "memoria.jsonl")
         self.fatos = {"usuario": {}, "quantum": {"nome": "QUANTUM"}}
         self.post_groq = Mock(return_value=resposta_http(dados=dados_chat()))
-        self.post_mistral = Mock(
-            return_value=resposta_http(dados=dados_chat("Resposta da Mistral."))
-        )
-        os.environ["MISTRAL_API_KEY"] = "CHAVE-MISTRAL-FALSA"
 
     def sessao(self, provedor_inicial, entradas):
         engine = AIEngine()
@@ -197,10 +198,8 @@ class TestPrivacidadeGroqNoMain(ComAmbiente):
             "motivo": "Ok",
         }
         engine.provedores["local"] = local
-        engine.provedores["gemini"] = Mock()
         engine.provedores["ollama_nuvem"] = Mock()
         engine.provedores["groq"] = GroqProvider(post=self.post_groq)
-        engine.provedores["mistral"] = MistralProvider(post=self.post_mistral)
         engine.provedor_atual = provedor_inicial
         saidas = []
         with (
@@ -237,24 +236,8 @@ class TestPrivacidadeGroqNoMain(ComAmbiente):
         self.assertNotIn("Joana Prado", enviado)
         self.assertNotIn("Resposta local.", enviado)
 
-    def test_groq_e_mistral_nao_se_misturam(self):
-        self.sessao("groq", ["Pergunta GROQ-A."])
-        self.sessao("mistral", ["Pergunta MISTRAL-A."])
-        self.post_groq.reset_mock()
-        self.post_mistral.reset_mock()
-        self.sessao("groq", ["Outra para o Groq."])
-        self.sessao("mistral", ["Outra para a Mistral."])
-
-        para_groq = self.enviados(self.post_groq)
-        para_mistral = self.enviados(self.post_mistral)
-        self.assertIn("GROQ-A", para_groq)
-        self.assertNotIn("MISTRAL-A", para_groq)
-        self.assertIn("MISTRAL-A", para_mistral)
-        self.assertNotIn("GROQ-A", para_mistral)
-
     def test_modo_groq_nao_verifica(self):
         engine, saida = self.sessao("groq", ["O que é um próton?"])
-        engine.provedores["gemini"].gerar_verificacao.assert_not_called()
         self.assertIn("Resposta do Groq.", saida)
         self.assertIn("não verificada", saida)
 

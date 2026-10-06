@@ -53,7 +53,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         }
         engine.status_todos.return_value = {
             "local": {"ativo": True, "modelo": "qwen3:0.6b", "motivo": "Ok"},
-            "gemini": {"ativo": True, "modelo": "Gemini", "motivo": "Ok"},
+            "ollama_nuvem": {"ativo": True, "modelo": "Ollama Cloud", "motivo": "Ok"},
         }
         engine.provedor_atual = provedor
         engine.gerar_resposta.return_value = "Resposta principal intacta."
@@ -141,7 +141,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         self.assertEqual(memoria.mensagens[0]["content"], "Explique a pergunta.")
         self.assertEqual(memoria.mensagens[1]["verificacao"], "problemas")
 
-    def test_resposta_local_nao_e_enviada_ao_verificador_gemini(self):
+    def test_resposta_local_nao_e_enviada_ao_verificador_ollama_nuvem(self):
         memoria, engine, saida = self.executar_main(
             '{"status":"ok","resumo":"Tudo certo.","problemas":[]}',
             provedor="local",
@@ -164,7 +164,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             {
                 "role": "quantum",
                 "content": "Resposta comprovadamente errada.",
-                "source": "gemini",
+                "source": "ollama_nuvem",
                 "verificacao": "problemas",
             },
             {
@@ -207,12 +207,12 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
 
     def test_falha_do_verificador_preserva_resposta_e_fluxo(self):
         memoria, engine, saida = self.executar_main(
-            ErroProvedor("Gemini indisponível.")
+            ErroProvedor("Ollama Cloud indisponível.")
         )
 
         self.assertIn("QUANTUM: Resposta principal intacta.", saida)
         self.assertIn(
-            "Verificação científica indisponível: Gemini indisponível.",
+            "Verificação científica indisponível: Ollama Cloud indisponível.",
             saida,
         )
         engine.gerar_resposta.assert_called_once()
@@ -243,7 +243,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
             {
                 "role": "quantum",
                 "content": "Resposta anterior.",
-                "source": "gemini",
+                "source": "ollama_nuvem",
                 "verificacao": "ok",
             },
             {
@@ -286,7 +286,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         for status, raw in (
             ("inconclusivo", '{"status":"inconclusivo","resumo":"x","problemas":[]}'),
             ("resposta_invalida", "isso não é JSON"),
-            ("indisponivel", ErroProvedor("Gemini indisponível.")),
+            ("indisponivel", ErroProvedor("Ollama Cloud indisponível.")),
         ):
             with self.subTest(status=status):
                 memoria, _, _ = self.executar_main(raw)
@@ -331,14 +331,14 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
         }
         engine.status_todos.return_value = {
             "local": {"ativo": True, "modelo": "qwen3:0.6b", "motivo": "Ok"},
-            "gemini": {"ativo": True, "modelo": "Gemini", "motivo": "Ok"},
+            "ollama_nuvem": {"ativo": True, "modelo": "Ollama Cloud", "motivo": "Ok"},
         }
         entradas = [
             "status",
             "provedores",
             "fatos",
             "usar local",
-            "usar gemini",
+            "usar nuvem",
             "meu nome é Ada",
             "quem sou eu",
             "2 + 2",

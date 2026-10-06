@@ -332,6 +332,8 @@ def trocar_provedor(engine, nome):
     if engine.selecionar_provedor(nome):
         status = engine.status()
         print(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
+        if not status["ativo"]:
+            print(f"⚠️ {status['motivo']}\n")
     else:
         print(f"\n⚠️ Provedor '{nome}' não encontrado.\n")
 
@@ -409,7 +411,7 @@ def main():
     print("Digite 'sair' para encerrar.")
     print(
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
-        "usar local, usar gemini, usar modelo <nome>\n"
+        "usar local, usar gemini, usar mistral, usar modelo <nome>\n"
     )
 
     while True:
@@ -431,6 +433,7 @@ def main():
         if cmd == "fatos": mostrar_fatos(fatos); continue
         if cmd == "usar local": trocar_provedor(engine, "local"); continue
         if cmd == "usar gemini": trocar_provedor(engine, "gemini"); continue
+        if cmd == "usar mistral": trocar_provedor(engine, "mistral"); continue
         pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
         if pedido_modelo:
             trocar_modelo_local(engine, pedido_modelo["nome"])

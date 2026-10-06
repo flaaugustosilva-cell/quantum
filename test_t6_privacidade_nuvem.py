@@ -68,8 +68,10 @@ def sem_chave_tavily(caso):
     os.environ.pop("TAVILY_API_KEY", None)
 
 class TestListaProvedoresNuvem(unittest.TestCase):
-    def test_hoje_so_o_gemini_e_nuvem(self):
-        self.assertEqual(ai_engine.PROVEDORES_NUVEM, frozenset({"gemini"}))
+    def test_hoje_gemini_e_mistral_sao_nuvem(self):
+        self.assertEqual(
+            ai_engine.PROVEDORES_NUVEM, frozenset({"gemini", "mistral"})
+        )
         self.assertNotIn(ai_engine.PROVEDOR_LOCAL, ai_engine.PROVEDORES_NUVEM)
 
     def test_eh_provedor_nuvem(self):

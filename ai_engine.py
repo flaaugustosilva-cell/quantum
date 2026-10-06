@@ -72,6 +72,18 @@ GEMINI_TIMEOUT = 60
 GEMINI_NAO_GUARDAR = True
 
 
+# --- Mistral (nuvem, reserva do Gemini) ---
+
+# API compatível com o formato da OpenAI. A chave fica só na variável
+# de ambiente MISTRAL_API_KEY. Para trocar de modelo sem mexer no código,
+# crie a variável MISTRAL_MODELO (ex.: mistral-medium-latest).
+MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
+MISTRAL_MODELO_PADRAO = "mistral-small-latest"
+MISTRAL_TIMEOUT = 60  # segundos
+MISTRAL_TEMPERATURE = 0.3
+_PADRAO_CHAVE_API = re.compile(r"[A-Za-z0-9_\-]+")
+
+
 # ============================================================
 # PRIVACIDADE: LOCAL x NUVEM
 # ============================================================
@@ -87,7 +99,7 @@ PROVEDOR_LOCAL = "local"
 # entrar nesta lista. Serviços que só recebem a consulta de pesquisa (como a
 # Tavily) ficam fora: eles nunca recebem contexto. Um provedor
 # que não seja 'local' nem esteja aqui não recebe histórico nem nome.
-PROVEDORES_NUVEM = frozenset({"gemini"})
+PROVEDORES_NUVEM = frozenset({"gemini", "mistral"})
 
 # Serviço que faz a pesquisa web quando não há chave da Tavily (ver
 # web_search.servico_pesquisa_web) e serviço que faz a verificação
@@ -99,6 +111,7 @@ PROVEDOR_VERIFICACAO = "gemini"
 NOMES_PROVEDORES = {
     "local": "modelo local",
     "gemini": "Gemini",
+    "mistral": "Mistral",
     "tavily": "Tavily",
 }
 
@@ -442,12 +455,131 @@ class GeminiProvider(AIProvider):
 
 
 # ============================================================
+# MISTRAL (NUVEM)
+# ============================================================
+
+class MistralProvider(AIProvider):
+    """Segundo serviço de nuvem, para quando o Gemini estiver fora do ar.
+
+    Usa a API de chat da Mistral pelo httpx. A verificação científica
+    continua só no Gemini: no modo Mistral a resposta fica não verificada.
+    """
+
+    nome = "Mistral"
+
+    def __init__(self, post=None):
+        self.api_key = (os.getenv("MISTRAL_API_KEY") or "").strip()
+        modelo = (os.getenv("MISTRAL_MODELO") or "").strip()
+        self.modelo = modelo or MISTRAL_MODELO_PADRAO
+        # 'post' existe para os testes simularem a internet.
+        self._post = post or httpx.post
+
+    def _motivo_inativo(self):
+        if not self.api_key:
+            return "MISTRAL_API_KEY não encontrada."
+        if not _PADRAO_CHAVE_API.fullmatch(self.api_key):
+            return (
+                "A MISTRAL_API_KEY tem caracteres inválidos (aspas, acento "
+                "ou espaço no meio). Cole a chave de novo."
+            )
+        if not nome_modelo_ollama_valido(self.modelo):
+            return "O nome em MISTRAL_MODELO é inválido."
+        return None
+
+    def status(self):
+        motivo = self._motivo_inativo()
+        if motivo:
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": motivo}
+        return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Chave da Mistral configurada."}
+
+    def gerar_resposta(self, contexto):
+        motivo = self._motivo_inativo()
+        if motivo:
+            raise ErroProvedor(motivo)
+
+        try:
+            resposta = self._post(
+                MISTRAL_URL,
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={
+                    "model": self.modelo,
+                    "messages": [{"role": "user", "content": contexto}],
+                    "temperature": MISTRAL_TEMPERATURE,
+                },
+                timeout=MISTRAL_TIMEOUT,
+            )
+        except httpx.TimeoutException:
+            raise ErroProvedor(
+                f"A Mistral demorou mais de {MISTRAL_TIMEOUT} segundos para responder."
+            ) from None
+        except httpx.HTTPError:
+            # A mensagem original não é mostrada: só a nossa.
+            raise ErroProvedor(
+                "Falha de conexão com a Mistral. Confira a internet e tente de novo."
+            ) from None
+
+        codigo = resposta.status_code
+        if codigo != 200:
+            raise ErroProvedor(self._mensagem_erro_http(codigo))
+
+        try:
+            dados = resposta.json()
+        except ValueError:
+            dados = None
+        texto = self._extrair_texto(dados)
+        if not texto:
+            raise ErroProvedor("A Mistral não retornou texto.")
+        return texto
+
+    def _mensagem_erro_http(self, codigo):
+        if codigo in (401, 403):
+            return (
+                f"A chave MISTRAL_API_KEY foi recusada (HTTP {codigo}). "
+                "Confira se ela está correta e ativa."
+            )
+        if codigo == 404:
+            return (
+                f"Modelo '{self.modelo}' não encontrado na Mistral (HTTP 404). "
+                "Confira a variável MISTRAL_MODELO."
+            )
+        if codigo == 429:
+            return (
+                "Limite de requisições da Mistral atingido (HTTP 429). "
+                "Aguarde um pouco e tente de novo."
+            )
+        if codigo >= 500:
+            return f"O servidor da Mistral está temporariamente indisponível (HTTP {codigo})."
+        return f"A Mistral recusou a requisição (HTTP {codigo})."
+
+    @staticmethod
+    def _extrair_texto(dados):
+        """choices[0].message.content: texto, ou lista de pedaços de texto."""
+        try:
+            conteudo = dados["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            return None
+        if isinstance(conteudo, list):
+            conteudo = "".join(
+                pedaco.get("text", "")
+                for pedaco in conteudo
+                if isinstance(pedaco, dict) and pedaco.get("type") == "text"
+            )
+        if not isinstance(conteudo, str) or not conteudo.strip():
+            return None
+        return conteudo.strip()
+
+
+# ============================================================
 # MOTOR DE IA
 # ============================================================
 
 class AIEngine:
     def __init__(self):
-        self.provedores = {"local": OllamaProvider(), "gemini": GeminiProvider()}
+        self.provedores = {
+            "local": OllamaProvider(),
+            "gemini": GeminiProvider(),
+            "mistral": MistralProvider(),
+        }
         self.provedor_atual = "local"
 
     def listar_provedores(self):

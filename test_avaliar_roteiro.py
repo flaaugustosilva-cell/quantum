@@ -302,6 +302,23 @@ class TestLimiteDaNuvem(unittest.TestCase):
         self.assertIn("Foram 2 de 4 mensagens", saida)
         self.assertNotIn("Você: tres", saida)
 
+    def test_rodada_nunca_usa_o_plano_b(self):
+        # T11: com o Groq pronto e um 429 temporário do Ollama Cloud, a
+        # rodada para; a nota do Ollama Cloud não pode vir do Groq.
+        groq = self.engine.provedores["groq"]
+        groq.status.return_value = {
+            "ativo": True, "provedor": "Groq", "modelo": "g", "motivo": "Ok",
+        }
+        self.nuvem.gerar_resposta.side_effect = ErroProvedor(
+            "Limite de uso do Ollama Cloud atingido (HTTP 429).",
+            temporario=True,
+        )
+        saida = self.executar("nuvem", ["um", "dois"], dormir=Mock())
+        groq.gerar_resposta.assert_not_called()
+        self.assertNotIn("Plano B", saida)
+        self.assertIn("RODADA INCOMPLETA", saida)
+        self.assertTrue(main.PLANO_B_LIGADO)  # volta ao normal depois
+
     def test_429_da_pesquisa_nao_para_rodada_de_modelo_local(self):
         falha = dict(
             PESQUISA_FALSA,

@@ -375,4 +375,7 @@ class Orchestrator:
             "tool": tool,
             "answer": None,
             "error": str(erro),
+            # Falha passageira do serviço (T11): o main.py decide se usa o
+            # plano B. O orquestrador só repassa a informação.
+            "temporario": bool(getattr(erro, "temporario", False)),
         }

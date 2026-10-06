@@ -184,6 +184,9 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             patch.object(main, "Memory", lambda: Memory(arquivo_memoria)),
             patch.object(main, "FACTS_FILE", arquivo_fatos),
             patch.object(main, "AIEngine", engine_com_modelo),
+            # Sem plano B (T11): a nota de um serviço nunca pode vir de
+            # respostas dadas por outro.
+            patch.object(main, "PLANO_B_LIGADO", False),
             patch.object(main, "print", print_falso, create=True),
             patch.object(builtins, "input", input_falso),
         ):

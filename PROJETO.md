@@ -92,6 +92,19 @@ Frases normais também funcionam, sempre no início da mensagem:
   Modo local: `nao_verificada`, nada é enviado. Registros antigos com
   `provider` `gemini` ou `mistral` (serviços removidos) continuam no arquivo,
   mas nunca vão a nenhum serviço.
+- **Plano B entre nuvens (T11, etapa 1):** em modo de nuvem, se o serviço
+  atual falhar por motivo temporário (HTTP 402, 429, 5xx ou demora), só a
+  pergunta atual vai ao outro serviço de nuvem (`RESERVA_DE` em
+  `ai_engine.py`), com o contexto montado para ele (`preparar_contexto` com
+  `provedor=` a reserva): nunca o histórico nem o nome de outro domínio.
+  A troca vale só para aquela resposta; o modo não muda. Nunca há plano B
+  no modo local, com `verificar desligado` ou se a pergunta tiver o nome ou
+  um fato do usuário. Um aviso aparece uma vez por sessão, antes da
+  primeira troca, e a linha "↪ Plano B" a cada envio. Pergunta e resposta
+  são gravadas com o `provider` de quem respondeu e ficam `nao_verificada`
+  (o verificador seria o serviço que acabou de falhar). Se a reserva também
+  falhar, nada é gravado e não há nova tentativa. O `avaliar_roteiro.py`
+  desliga o plano B (`PLANO_B_LIGADO`).
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo
   `verified` é ignorado.
 - **Contexto:** conteúdo com várias linhas é delimitado com `  │` para não

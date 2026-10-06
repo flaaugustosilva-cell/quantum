@@ -8,7 +8,6 @@ from ai_engine import (
     AIEngine,
     ErroProvedor,
     PROVEDOR_LOCAL,
-    PROVEDOR_PESQUISA_WEB,
     PROVEDOR_VERIFICACAO,
     eh_provedor_nuvem,
     nome_do_provedor,
@@ -20,7 +19,7 @@ from memory import (
     selecionar_historico,
 )
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
-from web_search import pesquisar_web
+from web_search import pesquisar_web, servico_pesquisa_web
 from orchestrator import Orchestrator
 
 FACTS_FILE = "quantum_facts.json"
@@ -333,6 +332,8 @@ def trocar_provedor(engine, nome):
     if engine.selecionar_provedor(nome):
         status = engine.status()
         print(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
+        if not status["ativo"]:
+            print(f"⚠️ {status['motivo']}\n")
     else:
         print(f"\n⚠️ Provedor '{nome}' não encontrado.\n")
 
@@ -410,7 +411,7 @@ def main():
     print("Digite 'sair' para encerrar.")
     print(
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
-        "usar local, usar gemini, usar modelo <nome>\n"
+        "usar local, usar gemini, usar mistral, usar modelo <nome>\n"
     )
 
     while True:
@@ -432,18 +433,25 @@ def main():
         if cmd == "fatos": mostrar_fatos(fatos); continue
         if cmd == "usar local": trocar_provedor(engine, "local"); continue
         if cmd == "usar gemini": trocar_provedor(engine, "gemini"); continue
+        if cmd == "usar mistral": trocar_provedor(engine, "mistral"); continue
         pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
         if pedido_modelo:
             trocar_modelo_local(engine, pedido_modelo["nome"])
             continue
         if orquestrador.is_web_search_request(entrada):
-            # A consulta sai do provedor atual para outro serviço.
-            if engine.provedor_atual != PROVEDOR_PESQUISA_WEB:
+            # A consulta sai do provedor atual para outro serviço: avisa
+            # antes de enviar, dizendo qual (Tavily se houver chave, senão
+            # Gemini).
+            servico = servico_pesquisa_web()
+            if engine.provedor_atual != servico:
+                artigo = "à" if servico == "tavily" else "ao"
                 print(
-                    "⚠️ A pesquisa web enviará a consulta ao "
-                    f"{nome_do_provedor(PROVEDOR_PESQUISA_WEB)}."
+                    f"⚠️ A pesquisa web enviará a consulta {artigo} "
+                    f"{nome_do_provedor(servico)}."
                 )
-            resultado_pesquisa = orquestrador.executar(entrada)
+            resultado_pesquisa = orquestrador.executar(
+                entrada, servico_pesquisa=servico
+            )
             if not resultado_pesquisa["success"]:
                 print(
                     f"\n⚠️ Pesquisa web indisponível: "
@@ -452,9 +460,12 @@ def main():
                 continue
 
             # Conteúdo externo fica delimitado para não parecer fala do QUANTUM.
+            nome_servico = nome_do_provedor(
+                resultado_pesquisa.get("service") or servico
+            )
             print(
-                "\nResultado da pesquisa web "
-                "(conteúdo externo, não verificado):"
+                f"\nResultado da pesquisa web ({nome_servico}; "
+                "conteúdo externo, não verificado):"
             )
             for linha in resultado_pesquisa["answer"].split("\n"):
                 print(f"  │ {linha}".rstrip())

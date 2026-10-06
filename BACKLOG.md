@@ -47,70 +47,6 @@ mesmo com a regra 12. Gemini em HTTP 503/429.
 - Rodar `gemini` quando o servidor e o limite de uso liberarem.
 - ~~Escolher o modelo padrão~~ **qwen3:1.7b** (05/10).
 
-### T7 — Pesquisa web pela Tavily (depende da T6)
-
-**Responsável:** Claude Code (Sonnet, esforço médio).
-
-**Por quê:** hoje a pesquisa depende do Gemini (limite de uso, servidor
-fora do ar). A Tavily é feita para assistentes de IA, devolve resultados com
-links e tem plano gratuito sem cartão.
-
-**O que fazer:**
-- Em `web_search.py`, buscar pela API da Tavily (conferir o formato atual em
-  docs.tavily.com) com a chave da variável `TAVILY_API_KEY`, usando `httpx`
-  (já instalado) e timeout.
-- Os resultados (título, link, trecho) são **dados não confiáveis**: entram
-  no prompt serializados como JSON, como já é feito com a consulta.
-- O resumo é escrito pelo **provedor atual** (local ou nuvem). Em modo local,
-  só a consulta sai do computador, e vai para a Tavily.
-- Sem `TAVILY_API_KEY`, ou se a Tavily falhar, usa a pesquisa atual pelo
-  Gemini, com aviso.
-- Fontes passam pela mesma limpeza de URL e de texto que já existe.
-
-**Pronto quando:** testes (Tavily simulada, sem rede) cobrem: resultado com
-fontes, erro e timeout viram mensagem clara, sem chave cai no Gemini,
-conteúdo malicioso nos resultados é tratado como dado, e em modo local o
-histórico não sai do computador.
-
-**Para o Flavio (antes de testar de verdade):** criar conta grátis em
-tavily.com e guardar a chave na variável de ambiente `TAVILY_API_KEY`, como
-a do Gemini. O Claude (chat) passa o passo a passo.
-
-### T8 — Mistral como segundo provedor de nuvem (depende da T6)
-
-**Responsável:** Claude Code (Sonnet, esforço médio).
-
-**Por quê:** reserva para quando o Gemini estiver no limite ou fora do ar, e
-mais um modelo grande para avaliar com o roteiro. (Em 05/10 trocamos o Groq,
-cujo cadastro não funcionou, e a Mistral, que passou a exigir cartão, pela
-Mistral, que deu a chave ao Flavio sem cartão.)
-
-**Limites do plano gratuito:** mudam com o tempo; conferir na documentação
-da Mistral (docs.mistral.ai) e escolher um modelo gratuito atual. O código
-precisa tratar o 429 com calma.
-
-**O que fazer:**
-- `MistralProvider` em `ai_engine.py`, usando a API compatível com OpenAI da
-  Mistral via `httpx` (conferir a URL base e os nomes de modelo na
-  documentação atual em docs.mistral.ai), chave em
-  `MISTRAL_API_KEY`, modelo em `MISTRAL_MODELO`.
-- Mesmo tratamento de erros do Gemini: 429, 5xx, timeout e chave inválida
-  viram `ErroProvedor` com mensagem clara; a chave nunca aparece em mensagem.
-- Comando `usar mistral`; `status` e `provedores` mostram a Mistral.
-- Entra em `PROVEDORES_NUVEM` (T6), com domínio de privacidade próprio.
-- A verificação científica continua só no modo Gemini; no modo Mistral a
-  resposta fica `nao_verificada`.
-- `avaliar_roteiro.py` aceita `mistral` (com pausa entre mensagens por causa
-  do limite por minuto, se houver).
-- Escreva o código de forma que trocar a URL base e o nome da variável baste
-  para outro serviço compatível com OpenAI (como o Groq) no futuro.
-
-**Pronto quando:** testes (Mistral simulada, sem rede) cobrem resposta, erros,
-chave ausente, privacidade (nada de `local` nem de `gemini` vai à Mistral) e o
-comando `usar mistral`.
-
-**Para o Flavio:** guardar a chave na variável de ambiente `MISTRAL_API_KEY`
-(passo a passo dado no chat).
 
 ### T11 — QUANTUM escolhe o modelo sozinho (depende da T7 e da T8)
 
@@ -297,6 +233,25 @@ falha crítica.
 
 ## Feito
 
+- **T8 — Mistral como segundo provedor de nuvem** (feita pelo Claude no
+  chat, com revisão por um agente separado) — `MistralProvider` via `httpx`
+  (`mistral-small-latest`, trocável por `MISTRAL_MODELO`), comando
+  `usar mistral`, domínio de privacidade próprio em `PROVEDORES_NUVEM`,
+  sem verificação científica (fica "não verificada"). Erros 401/403/404/
+  429/5xx, timeout e falta de conexão viram mensagem clara, sem a chave.
+  `avaliar_roteiro.py mistral` com pausa de 2 s; um 429 só encerra a
+  rodada quando vem do serviço avaliado.
+- **T7 — pesquisa web pela Tavily** (feita pelo Claude no chat, a pedido do
+  Flavio, com revisão por um agente separado) — com `TAVILY_API_KEY`, a
+  pesquisa vai à Tavily via `httpx` (timeout de 20 s, até 5 fontes); sem a
+  chave, continua no Gemini. Só a consulta sai do computador; o aviso diz o
+  serviço antes de enviar. Erros 401/429/432/433/5xx, timeout e falta de
+  conexão viram mensagem clara, sem a chave. **Duas mudanças em relação ao
+  plano:** (1) o resumo é o da própria Tavily, não do modelo atual: mais
+  rápido neste computador e o conteúdo da web nunca entra no prompt de um
+  modelo; (2) se a Tavily falhar, a consulta **não** vai ao Gemini sozinha,
+  porque o aviso já tinha dito "Tavily" (a reserva automática fica para a
+  T11). Testes antigos do Gemini ignoram a chave do computador.
 - **v1.5.x** — memória conversacional, privacidade por provedor
   (`provider`/`producer`), filtro antes da janela, fatos com origem, proteção
   contra rótulos forjados, calculadora, verificador, pesquisa web, gerador do

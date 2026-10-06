@@ -1,8 +1,17 @@
+import os
 import unittest
 from unittest.mock import Mock, patch
 
 import main
 
+
+
+def sem_chave_tavily(caso):
+    """Testes da pesquisa pelo Gemini: ignora a TAVILY_API_KEY do computador."""
+    ambiente = patch.dict(os.environ)
+    ambiente.start()
+    caso.addCleanup(ambiente.stop)
+    os.environ.pop("TAVILY_API_KEY", None)
 
 class MemoriaFake:
     def carregar(self):
@@ -19,6 +28,9 @@ class MemoriaFake:
 
 
 class TestComandoPesquisaWeb(unittest.TestCase):
+    def setUp(self):
+        sem_chave_tavily(self)
+
     def executar(self, entradas, resultado):
         engine = Mock()
         engine.status.return_value = {
@@ -65,9 +77,9 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "consulta atual")
+        pesquisar.assert_called_once_with(engine, "consulta atual", servico="gemini")
         self.assertIn(
-            "Resultado da pesquisa web (conteúdo externo, não verificado):",
+            "Resultado da pesquisa web (Gemini; conteúdo externo, não verificado):",
             saida,
         )
         self.assertIn("  │ Resumo pesquisado.", saida)
@@ -90,7 +102,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "consulta")
+        pesquisar.assert_called_once_with(engine, "consulta", servico="gemini")
         self.assertIn("Pesquisa web indisponível: Gemini indisponível.", saida)
         engine.gerar_resposta.assert_not_called()
 
@@ -108,7 +120,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "")
+        pesquisar.assert_called_once_with(engine, "", servico="gemini")
         self.assertIn("Pesquisa web indisponível", saida)
         engine.gerar_resposta.assert_not_called()
 
@@ -144,7 +156,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
         def registrar_print(*args, **kwargs):
             eventos.append(("print", " ".join(str(arg) for arg in args)))
 
-        def registrar_pesquisa(engine, consulta):
+        def registrar_pesquisa(engine, consulta, **_):
             eventos.append(("pesquisa", consulta))
             return resultado
 

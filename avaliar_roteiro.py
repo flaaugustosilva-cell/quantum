@@ -3,6 +3,7 @@
 Uso:
     python avaliar_roteiro.py qwen3:1.7b
     python avaliar_roteiro.py gemini
+    python avaliar_roteiro.py mistral
 
 Tudo roda no mesmo processo: o input() e o print() do main.py são trocados
 por versões que leem as mensagens do roteiro e guardam a saída. A memória e
@@ -31,6 +32,15 @@ PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 # modo Gemini cada mensagem pode virar dois pedidos (resposta e
 # verificação). Uma pausa entre as mensagens evita bater nesse limite.
 PAUSA_ENTRE_MENSAGENS_GEMINI = 15  # segundos
+# O plano gratuito da Mistral aceita cerca de 1 pedido por segundo.
+PAUSA_ENTRE_MENSAGENS_MISTRAL = 2  # segundos
+
+# Serviços de nuvem que o roteiro sabe avaliar:
+# nome no comando -> (nome nas mensagens, pausa, variável da chave).
+NUVENS = {
+    "gemini": ("Gemini", PAUSA_ENTRE_MENSAGENS_GEMINI, "GEMINI_API_KEY"),
+    "mistral": ("Mistral", PAUSA_ENTRE_MENSAGENS_MISTRAL, "MISTRAL_API_KEY"),
+}
 
 _LINHA_CASO = re.compile(r"^\|\s*[A-Z]\d+\s*\|\s*(?P<digite>.*?)\s*\|")
 _TRECHO_CODIGO = re.compile(r"`([^`]+)`")
@@ -80,15 +90,16 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
     Devolve (caminho_do_arquivo, tempo_medio_em_segundos).
     """
-    if modelo != "gemini" and not nome_modelo_ollama_valido(modelo):
+    nuvem = NUVENS.get(modelo)
+    if nuvem is None and not nome_modelo_ollama_valido(modelo):
         raise ErroAvaliacao(
             f"Nome de modelo inválido: {modelo!r}. Exemplo: qwen3:1.7b"
         )
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
     if pausa is None:
-        pausa = PAUSA_ENTRE_MENSAGENS_GEMINI if modelo == "gemini" else 0
-    estado = {"limite_gemini": False, "enviadas": 0}
+        pausa = nuvem[1] if nuvem else 0
+    estado = {"limite_nuvem": False, "enviadas": 0}
 
     linhas = []
     tempos = []  # (mensagem, segundos)
@@ -109,7 +120,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
     def input_falso(prompt=""):
         fechar_mensagem_anterior()
-        if estado["limite_gemini"]:
+        if estado["limite_nuvem"]:
             # Depois de um 429, os próximos pedidos também falhariam.
             return "sair"
         try:
@@ -126,18 +137,18 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
     def print_falso(*args, sep=" ", end="\n", **_):
         texto = sep.join(str(a) for a in args) + end
-        # Só para a rodada quando o modelo avaliado é o próprio Gemini.
-        # Num modelo local, o 429 vem da pesquisa web (B4) ou do F4: esses
-        # casos ficam sem nota e o resto do roteiro continua.
-        if "HTTP 429" in texto and modelo == "gemini":
-            estado["limite_gemini"] = True
+        # Só para a rodada quando o 429 vem do próprio serviço avaliado.
+        # O 429 de outro serviço (pesquisa web no B4, Gemini no F4) deixa
+        # aquele caso sem nota e o resto do roteiro continua.
+        if nuvem and "HTTP 429" in texto and nuvem[0] in texto:
+            estado["limite_nuvem"] = True
         linhas.append(texto.rstrip("\n"))
         eco(texto, end="")
 
     def engine_com_modelo():
         engine = criar_engine()
-        if modelo == "gemini":
-            ok = engine.selecionar_provedor("gemini")
+        if nuvem:
+            ok = engine.selecionar_provedor(modelo)
         else:
             ok = engine.selecionar_modelo_local(modelo)
         if not ok:
@@ -148,8 +159,8 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         status = engine.status()
         if not status["ativo"]:
             dica = (
-                "Confira a GEMINI_API_KEY."
-                if modelo == "gemini"
+                f"Confira a {nuvem[2]}"
+                if nuvem
                 else f"Abra o Ollama e rode: ollama pull {modelo}"
             )
             raise ErroAvaliacao(
@@ -174,9 +185,9 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             except KeyboardInterrupt:
                 fechar_mensagem_anterior()
                 interrompida = "interrompida pelo usuário (Ctrl+C)"
-    if estado["limite_gemini"]:
+    if estado["limite_nuvem"]:
         interrompida = (
-            "o Gemini atingiu o limite de uso (HTTP 429); "
+            f"{nuvem[0]} atingiu o limite de uso (HTTP 429); "
             "tente de novo mais tarde"
         )
 
@@ -204,7 +215,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
 def principal(argumentos):
     if len(argumentos) != 1:
-        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b ou gemini)")
+        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b, gemini ou mistral)")
         return 2
     try:
         caminho, media = executar_roteiro(argumentos[0], ler_mensagens())

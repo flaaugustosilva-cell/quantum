@@ -1,3 +1,4 @@
+import os
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -29,10 +30,19 @@ def interacao(texto, citacoes=None):
     )
 
 
+
+def sem_chave_tavily(caso):
+    """Testes da pesquisa pelo Gemini: ignora a TAVILY_API_KEY do computador."""
+    ambiente = patch.dict(os.environ)
+    ambiente.start()
+    caso.addCleanup(ambiente.stop)
+    os.environ.pop("TAVILY_API_KEY", None)
+
 class TestPesquisaWeb(unittest.TestCase):
     def setUp(self):
         self.engine = Mock()
         self.pergunta = "pergunta qualquer"
+        sem_chave_tavily(self)
 
     def test_resposta_com_fonte(self):
         self.engine.pesquisar_web.return_value = interacao(

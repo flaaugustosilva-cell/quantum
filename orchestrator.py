@@ -273,7 +273,7 @@ class Orchestrator:
             return entrada
         return correspondencia["expressao"].rstrip(_PONTUACAO_FINAL)
 
-    def executar(self, entrada, contexto_modelo=None):
+    def executar(self, entrada, contexto_modelo=None, servico_pesquisa=None):
         if not isinstance(entrada, str) or not entrada.strip():
             return {
                 "success": False,
@@ -285,7 +285,13 @@ class Orchestrator:
         consulta = self.extrair_consulta_pesquisa(entrada)
         if consulta is not None:
             try:
-                resultado = self.web_searcher(self.engine, consulta)
+                if servico_pesquisa is None:
+                    resultado = self.web_searcher(self.engine, consulta)
+                else:
+                    # O mesmo serviço que foi anunciado no aviso ao usuário.
+                    resultado = self.web_searcher(
+                        self.engine, consulta, servico=servico_pesquisa
+                    )
             except ErroProvedor as erro:
                 return self._erro("web_search", erro)
 

@@ -383,7 +383,8 @@ def mostrar_resultado_externo(cabecalho, resultado):
     print()
 
 
-# "wikipedia efeito fotoelétrico", "artigos fotossíntese".
+# "wikipedia efeito fotoelétrico", "artigos fotossíntese". Uma pergunta
+# ("Wikipédia é confiável?") não é comando: vai ao modelo como sempre.
 _PADRAO_FONTE_CIENTIFICA = re.compile(
     r"(?P<fonte>wikip[eé]dia|artigos)(?:\s+(?P<termo>.*))?",
     re.IGNORECASE | re.DOTALL,
@@ -406,7 +407,10 @@ def consultar_fonte_cientifica(fonte, termo):
     print(f"⚠️ A consulta será enviada {destino}.")
     resultado = buscar(termo)
     if not resultado["success"]:
-        print(f"\n⚠️ {nome} indisponível: {resultado['error']}\n")
+        if resultado.get("vazio"):
+            print(f"\n⚠️ {resultado['error']}\n")
+        else:
+            print(f"\n⚠️ {nome} indisponível: {resultado['error']}\n")
         return
     mostrar_resultado_externo(
         f"Resultado da {nome} (conteúdo externo, não verificado):"
@@ -494,7 +498,7 @@ def main():
             trocar_modelo_local(engine, pedido_modelo["nome"])
             continue
         fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
-        if fonte_cientifica:
+        if fonte_cientifica and not entrada.strip().endswith("?"):
             consultar_fonte_cientifica(
                 fonte_cientifica["fonte"].lower(),
                 (fonte_cientifica["termo"] or "").strip(),

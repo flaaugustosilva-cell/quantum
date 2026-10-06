@@ -239,9 +239,10 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
-- **Comandos `wikipedia` e `artigos` pegam qualquer frase que comece com
-  essas palavras** (ex.: "Artigos científicos são confiáveis?" vira busca).
-  Se incomodar, exigir dois-pontos (`wikipedia: átomo`) ou outro marcador.
+- **Comandos `wikipedia` e `artigos`:** frases que começam com essas
+  palavras e **não** terminam em "?" viram busca (ex.: "Artigos 5 e 6 da
+  constituição"). Perguntas com "?" vão ao modelo. Se incomodar, exigir
+  dois-pontos (`wikipedia: átomo`).
 - **Pesquisa web: trechos crus confundem** (rodada do Ollama Cloud, B4):
   vieram uma notícia de 2022 e resultados do 1º turno de 2026 sem dizer
   quem é o presidente hoje. Ideia: em modo de nuvem, pedir ao modelo um

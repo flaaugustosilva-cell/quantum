@@ -45,6 +45,8 @@ def _resultado(servico, termo):
         "error": None,
         "query": termo if isinstance(termo, str) else "",
         "service": servico,
+        # True quando o serviço respondeu, mas não achou nada.
+        "vazio": False,
     }
 
 
@@ -119,6 +121,7 @@ def buscar_wikipedia(termo, get=None):
     paginas = consulta.get("pages") if isinstance(consulta, dict) else None
     if not isinstance(paginas, list) or not paginas or not isinstance(paginas[0], dict):
         resultado["error"] = "A Wikipédia não encontrou nenhum artigo para esse termo."
+        resultado["vazio"] = True
         return resultado
 
     pagina = paginas[0]
@@ -129,6 +132,7 @@ def buscar_wikipedia(termo, get=None):
     url = _url_http_segura(pagina.get("fullurl"))
     if not resumo:
         resultado["error"] = "O artigo encontrado na Wikipédia não tem resumo."
+        resultado["vazio"] = True
         return resultado
 
     resultado["success"] = True
@@ -153,7 +157,11 @@ def _descrever_artigo(item):
         return None, None
 
     ano = item.get("publication_year")
-    ano = str(ano) if isinstance(ano, int) and 1000 <= ano <= 2100 else "s/ano"
+    ano = (
+        str(ano)
+        if isinstance(ano, int) and not isinstance(ano, bool) and 1000 <= ano <= 2100
+        else "s/ano"
+    )
 
     nomes = []
     autorias = item.get("authorships")
@@ -166,7 +174,9 @@ def _descrever_artigo(item):
     autores = ", ".join(nomes[:MAX_AUTORES]) + (" et al." if len(nomes) > MAX_AUTORES else "")
 
     citacoes = item.get("cited_by_count")
-    citado = f"; citado {citacoes} vezes" if isinstance(citacoes, int) and citacoes >= 0 else ""
+    citado = ""
+    if isinstance(citacoes, int) and not isinstance(citacoes, bool) and citacoes >= 0:
+        citado = f"; citado {citacoes} {'vez' if citacoes == 1 else 'vezes'}"
 
     linha = f"- {titulo} ({ano})" + (f" — {autores}" if autores else "") + citado
 
@@ -223,6 +233,7 @@ def buscar_artigos(termo, get=None):
 
     if not linhas:
         resultado["error"] = "O OpenAlex não encontrou artigos para esse termo."
+        resultado["vazio"] = True
         return resultado
 
     resultado["success"] = True

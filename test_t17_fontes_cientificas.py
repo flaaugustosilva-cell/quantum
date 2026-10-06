@@ -67,6 +67,7 @@ class TestWikipedia(unittest.TestCase):
                 resultado = fc.buscar_wikipedia("xyzxyz", get=get)
                 self.assertFalse(resultado["success"])
                 self.assertIn("não encontrou", resultado["error"])
+                self.assertTrue(resultado["vazio"])
 
     def test_conteudo_malicioso_e_limpo(self):
         dados = dados_wikipedia(
@@ -130,6 +131,9 @@ class TestOpenAlex(unittest.TestCase):
             "- Fotossíntese em C4 (2020) — Ana Lima, Bruno Reis; citado 42 vezes",
         )
         self.assertIn("A, B, C et al.", linhas[1])
+        self.assertIn("citado 1 vez", fc._descrever_artigo(artigo(citacoes=1))[0])
+        self.assertNotIn("vezes", fc._descrever_artigo(artigo(citacoes=1))[0])
+        self.assertNotIn("citado", fc._descrever_artigo(artigo(citacoes=True))[0])
         self.assertEqual(resultado["sources"][0]["url"], "https://doi.org/10.1000/xyz")
         # Sem DOI: usa a página do artigo.
         self.assertEqual(resultado["sources"][1]["url"], "https://exemplo.test/artigo")
@@ -273,10 +277,24 @@ class TestComandosNoMain(unittest.TestCase):
         _, _, saida = self.executar(["wikipedia átomo"], wikipedia=falha)
         self.assertIn("Wikipédia indisponível: A Wikipédia demorou demais.", saida)
 
-    def test_frase_que_so_contem_a_palavra_vai_ao_modelo(self):
-        engine, eventos, _ = self.executar(["O que é a Wikipédia?"])
-        self.assertFalse([e for e in eventos if e[0] == "envio"])
-        engine.gerar_resposta.assert_called_once()
+    def test_perguntas_com_a_palavra_vao_ao_modelo(self):
+        for frase in (
+            "O que é a Wikipédia?",
+            "Wikipedia é confiável?",
+            "Artigos científicos são revisados por pares?",
+        ):
+            with self.subTest(frase=frase):
+                engine, eventos, _ = self.executar([frase])
+                self.assertFalse([e for e in eventos if e[0] == "envio"])
+                engine.gerar_resposta.assert_called_once()
+
+    def test_nada_encontrado_nao_parece_servico_fora_do_ar(self):
+        vazio = Mock(return_value={"success": False, "vazio": True,
+                                   "error": "O OpenAlex não encontrou artigos para esse termo.",
+                                   "answer": "", "sources": [], "query": "x", "service": "openalex"})
+        _, _, saida = self.executar(["artigos xyzxyz"], artigos=vazio)
+        self.assertIn("O OpenAlex não encontrou artigos", saida)
+        self.assertNotIn("indisponível", saida)
 
 
 if __name__ == "__main__":

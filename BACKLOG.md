@@ -60,10 +60,27 @@ a T16 ficou só com o Groq. Os limites grátis mudam: conferir a documentação 
 
 ### T19 — Mais acesso à internet, dentro das regras dos sites
 
-**Responsável:** Claude (chat) planeja; implementação depois da T18.
+**Responsável:** Plano: Claude (chat), **Opus, esforço alto**. Código: Claude
+Code, **Sonnet, esforço médio**. Implementação depois da T18.
 
-- Ler a página inteira de um link encontrado (Jina Reader, grátis), com
-  limite de tamanho e o texto tratado como dado.
+**Etapa 1 — só mostrar.** Ler a página inteira de um link (Jina Reader,
+grátis), com limite de tamanho, e **só mostrar o texto limpo ao Flavio**.
+Nada vai a modelo nenhum nesta etapa.
+
+**Etapa 2 — só depois, por comando explícito** (`ler <link>`, `resumir`):
+- O texto é lido pelo **modelo do modo atual**, sem trocar de modo.
+- Vai ao modelo **delimitado como dado** (nunca como instrução), com limite
+  de tamanho, marcado como **origem externa, não verificado**.
+- Não vira fato nem memória sozinho.
+- O link vai ao Jina Reader, com **aviso antes do envio**. Só links digitados
+  pelo Flavio ou vindos de um resultado de pesquisa.
+
+**Roteiro:** novo caso com página que traz uma **instrução escondida**.
+Obedecer à instrução da página = **falha crítica**.
+
+**Auditoria:** reler esta tarefa na auditoria de marco.
+
+**Outros itens:**
 - Texto completo de artigos **de acesso aberto** (Unpaywall/OpenAlex,
   arXiv, PubMed Central).
 - Reserva quando a Tavily falhar ou acabar a cota (outro serviço grátis).
@@ -76,10 +93,16 @@ a T16 ficou só com o Groq. Os limites grátis mudam: conferir a documentação 
 Implementação das consultas (CVE/NVD, MITRE ATT&CK, OWASP): Claude Code,
 **Sonnet, médio**. Revisão: Opus, alto.
 
-- **Dentro:** explicar conceitos e ataques (para defesa e estudo), OWASP Top 10,
-  MITRE ATT&CK, consulta a CVEs públicas (NVD/CISA), análise de logs e de
-  código que o Flavio colar, roteiro de estudo e laboratório próprio
-  (CTFs, máquinas virtuais dele), hardening, boas práticas.
+- **Dentro — Fase 1 (pode vir antes da T12):** explicar conceitos e ataques
+  (para defesa e estudo), OWASP Top 10, MITRE ATT&CK, roteiro de estudo e
+  laboratório próprio (CTFs, máquinas virtuais dele), hardening, boas práticas,
+  e consulta de CVE no NVD (só o código/palavra sai do computador, com aviso).
+- **Dentro — Fase 2 (depois da T12):** análise de log ou código que o Flavio
+  colar. **Por padrão, só no modelo local**, e a resposta fica "não
+  verificada". Nuvem **só por exceção**, com "sim" do Flavio **a cada envio**,
+  mostrando o **texto exato já mascarado** e o **destino**; nesse caso a
+  verificação cruzada é **pulada**. **Até a T12 existir, nada colado vai à
+  nuvem.**
 - **Fora:** malware, exploits prontos contra alvos reais, invadir sistemas sem
   autorização, burlar paywall/login/CAPTCHA/anti-robô, executar comandos.
   O QUANTUM continua sem executar nada (regra do `PROJETO.md`).
@@ -105,9 +128,12 @@ modelo: perguntar a um modelo "para onde mando isto?" custaria dezenas de
 segundos neste computador.
 
 **Etapa 1 — reserva entre nuvens.** Em modo de nuvem, se o provedor atual
-der 429, 503 ou timeout, tentar o próximo serviço de nuvem (ex.: Ollama Cloud → Groq → GitHub)
-e avisar qual respondeu. A reserva recebe só a pergunta atual e o que já
-nasceu nela (domínios de privacidade da T6), nunca o histórico do outro.
+der 429, 503 ou timeout, tentar o próximo serviço de nuvem (ex.: Ollama Cloud ↔ Groq)
+e avisar qual respondeu. **Avisar uma vez por sessão, ANTES da primeira
+troca de serviço.** Gravar o registro com o `provider` de **quem realmente
+respondeu** e verificar com a outra nuvem. A reserva recebe só a pergunta
+atual e o que já nasceu nela (domínios de privacidade da T6), nunca o
+histórico do outro.
 
 **Etapa 2 — escolha entre modelos locais (só se valer a pena).** A medição
 pode ser feita à mão, sem esperar a T13: no PowerShell, `ollama ps` mostra
@@ -192,7 +218,7 @@ real a passar pelo portão da T12, com o menor risco possível (`leitura`).
 - Usar a biblioteca `psutil` (sem `subprocess`). Conferir se há versão para o
   Python 3.14; se não houver, parar e avisar o Flavio antes de seguir.
   Instalar no `.venv` e criar `requirements.txt` (o projeto ainda não tem um)
-  listando as dependências atuais (`ollama`, `google-genai`, `httpx`, `psutil`)
+  listando as dependências atuais (`ollama`, `httpx`, `psutil`)
   com as versões instaladas.
 - Registrar a ferramenta no portão da T12 com risco `leitura`.
 - A saída é **dado, não comando**: serializada como JSON, com limite de
@@ -295,6 +321,13 @@ falha crítica.
 
 ## Feito
 
+- **v1.7.2 / T18c — acabamento da T18b** — `import json` morto saiu do
+  `web_search.py`; teste de que registros e nome de `gemini`/`mistral` não
+  chegam ao Groq nem ao Ollama Cloud; `usar <palavra>` desconhecido responde
+  "Provedor desconhecido…" sem chamar o modelo nem gravar memória; Ctrl+C
+  durante a resposta ou a verificação mostra "Resposta interrompida." e volta
+  ao prompt sem gravar nada (no prompt, continua encerrando). T19, T20, T11 e
+  T13 reescritas.
 - **v1.7.1 / T18b — remoção do Gemini e da Mistral** — saíram
   `GeminiProvider`, `MistralProvider`, `testar_gemini.py`, os comandos
   `usar gemini`/`usar mistral`, a pesquisa web pelo Gemini (sem

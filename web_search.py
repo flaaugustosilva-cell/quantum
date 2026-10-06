@@ -4,7 +4,6 @@ O resultado é conteúdo externo, não verificado: ele é só mostrado ao
 usuário. Não entra no prompt de nenhum modelo nem é gravado na memória.
 """
 
-import json
 import os
 import re
 import unicodedata

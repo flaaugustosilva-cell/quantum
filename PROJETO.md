@@ -43,7 +43,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.7.1)
+## Arquitetura atual (v1.7.2)
 
 | Arquivo | Responsabilidade |
 |---|---|

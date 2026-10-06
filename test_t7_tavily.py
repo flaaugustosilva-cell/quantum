@@ -88,7 +88,8 @@ class TestPesquisaTavily(ComChave):
 
         self.assertTrue(resultado["success"])
         self.assertEqual(resultado["service"], "tavily")
-        self.assertEqual(resultado["answer"], "Resumo da Tavily.")
+        # O resumo pronto (em inglês) é ignorado: valem os trechos.
+        self.assertEqual(resultado["answer"], "- Fonte A: Trecho A.")
         self.assertEqual(
             resultado["sources"],
             [{"url": "https://exemplo.test/a", "title": "Fonte A"}],
@@ -113,6 +114,22 @@ class TestPesquisaTavily(ComChave):
         )
         self.assertEqual(kwargs["json"]["query"], "quem descobriu o elétron")
         self.assertEqual(kwargs["timeout"], web_search.TAVILY_TIMEOUT)
+
+    def test_nao_pede_o_resumo_em_ingles(self):
+        post = Mock(return_value=resposta_http(dados=dados_tavily()))
+        self.pesquisar(post)
+        self.assertIs(post.call_args.kwargs["json"]["include_answer"], False)
+
+    def test_mostra_tres_trechos_curtos(self):
+        resultados = [
+            {"title": f"F{i}", "url": f"https://exemplo.test/{i}", "content": "palavra " * 200}
+            for i in range(5)
+        ]
+        post = Mock(return_value=resposta_http(dados=dados_tavily(None, resultados)))
+        resposta = self.pesquisar(post)["answer"]
+        self.assertEqual(resposta.count("\n- F"), 2)
+        for linha in resposta.split("\n"):
+            self.assertLessEqual(len(linha), web_search.TAVILY_MAX_TRECHO + 10)
 
     def test_sem_resumo_mostra_trechos_das_fontes(self):
         dados = dados_tavily(answer=None)
@@ -307,7 +324,8 @@ class TestTavilyNoMain(ComChave):
             "Resultado da pesquisa web (Tavily; conteúdo externo, não verificado):",
             saida,
         )
-        self.assertIn("  │ Resumo da Tavily.", saida)
+        self.assertIn("  │ - Fonte A: Trecho A.", saida)
+        self.assertNotIn("Resumo da Tavily.", saida)
         self.assertIn("- Fonte A — https://exemplo.test/a", saida)
         engine.gerar_resposta.assert_not_called()
         engine.pesquisar_web.assert_not_called()

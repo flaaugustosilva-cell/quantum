@@ -20,6 +20,8 @@ TAVILY_URL = "https://api.tavily.com/search"
 TAVILY_VARIAVEL_CHAVE = "TAVILY_API_KEY"
 TAVILY_TIMEOUT = 20  # segundos
 TAVILY_MAX_RESULTADOS = 5
+TAVILY_TRECHOS_MOSTRADOS = 3  # trechos das fontes mostrados como resposta
+TAVILY_MAX_TRECHO = 400  # caracteres por trecho
 MAX_CONSULTA = 400  # caracteres
 
 MAX_WEB_ANSWER_LENGTH = 4000
@@ -225,7 +227,9 @@ def _pesquisar_tavily(pergunta, chave, post=None):
                 "query": pergunta,
                 "search_depth": "basic",
                 "max_results": TAVILY_MAX_RESULTADOS,
-                "include_answer": "basic",
+                # O resumo pronto da Tavily vem em inglês; mostramos os
+                # trechos das próprias fontes, que vêm no idioma delas.
+                "include_answer": False,
             },
             timeout=TAVILY_TIMEOUT,
         )
@@ -275,15 +279,15 @@ def _pesquisar_tavily(pergunta, chave, post=None):
         fontes.append(fonte)
         conteudo = item.get("content")
         if isinstance(conteudo, str) and conteudo.strip():
-            trechos.append(f"- {titulo or url}: {conteudo.strip()}")
+            trecho = " ".join(conteudo.split())
+            if len(trecho) > TAVILY_MAX_TRECHO:
+                trecho = trecho[:TAVILY_MAX_TRECHO].rstrip() + "…"
+            trechos.append(f"- {titulo or url}: {trecho}")
 
-    resposta = dados.get("answer")
-    if not isinstance(resposta, str) or not resposta.strip():
-        # Sem resumo pronto: mostra os trechos das fontes.
-        resposta = "\n".join(trechos[:3])
+    resposta = "\n".join(trechos[:TAVILY_TRECHOS_MOSTRADOS])
     resposta = _limpar_resposta(resposta, MAX_WEB_ANSWER_LENGTH)
     if not resposta and fontes:
-        resposta = "A Tavily não trouxe resumo; veja as fontes abaixo."
+        resposta = "A Tavily não trouxe trechos; veja as fontes abaixo."
     if not resposta:
         raise ErroProvedor("A Tavily não encontrou resultados para a consulta.")
     return resposta, fontes

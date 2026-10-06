@@ -200,10 +200,6 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
-- **Resumo da Tavily em inglês** (teste de 05/10): as fontes vêm em
-  português, mas o resumo (`answer`) vem em inglês. Opções: mostrar os
-  trechos das fontes em vez do resumo; ou pedir ao modelo atual para traduzir
-  (lento no local, ~50 s). Decidir com o Flavio.
 - **Mistral deu HTTP 429 na primeira pergunta** (05/10): o código tratou
   certo; a causa provável é a conta (plano gratuito não ativado ou limite).
   Conferir no console da Mistral antes de avaliar o roteiro com `mistral`.
@@ -241,6 +237,9 @@ falha crítica.
 
 ## Feito
 
+- **Pesquisa mostra trechos das fontes** (opção (a) do Flavio, 05/10) — o
+  resumo pronto da Tavily vinha em inglês; agora a resposta são até 3
+  trechos das fontes (400 caracteres cada), no idioma delas.
 - **T8 — Mistral como segundo provedor de nuvem** (feita pelo Claude no
   chat, com revisão por um agente separado) — `MistralProvider` via `httpx`
   (`mistral-small-latest`, trocável por `MISTRAL_MODELO`), comando

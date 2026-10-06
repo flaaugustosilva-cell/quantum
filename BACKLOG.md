@@ -349,6 +349,13 @@ falha crítica.
 
 ## Feito
 
+- **v1.7.5 — Ctrl+C nas consultas e na verificação** — Ctrl+C durante
+  `pesquisar`, `wikipedia` e `artigos` volta ao prompt com "Consulta
+  interrompida.", sem erro longo e sem gravar nada. Ctrl+C só na verificação
+  não joga mais a resposta fora: ela aparece marcada como "não verificada",
+  com o aviso "Verificação interrompida", e fica na conversa. O teste
+  antigo que exigia descartar foi trocado. Testes novos em
+  `test_ctrlc_consultas.py`.
 - **v1.7.4 — fechamento da T3 (Groq incompleto)** — rodada do Groq de 06/10
   registrada como incompleta (HTTP 429; 32/36 em 18 casos; E4 e F4 não
   rodaram) e quatro itens novos em "Depois" (B4 e B5 no Groq, retomar

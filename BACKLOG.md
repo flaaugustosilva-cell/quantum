@@ -39,7 +39,16 @@ padrão.
 24 s por resposta (com pensamento: 39/52 em 53 s) e **falhou de novo no E4**,
 mesmo com a regra 12. Gemini em HTTP 503/429.
 
+**Rodada do Groq (06/10, `openai/gpt-oss-120b`): INCOMPLETA.** O limite
+(HTTP 429) chegou na D5, com 19 de 29 mensagens. Parcial: **32/36 em 18
+casos aplicados**, sem falha crítica nesses casos. Os blocos E e F **não
+rodaram**, então o E4 e o F4 (casos de falha crítica) não foram testados:
+o Groq **fica sem aprovação** até repetir a rodada. Notas em
+`avaliacoes/RESULTADOS.md` (o Flavio escreve lá).
+
 **Falta:**
+- Repetir o Groq quando o limite liberar (o Flavio confere no painel do
+  Groq se o limite é por minuto ou por dia).
 - ~~Decisão do Flavio sobre o pensamento~~ **(05/10): ligado**
   (`OLLAMA_PENSAR = True`): qualidade antes de velocidade.
 - ~~Rodar o 1.7b depois da T10~~ **Rodada 4: 39/52, sem falha crítica,
@@ -281,6 +290,25 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
   carga do QUANTUM por todos os modelos. Trocar por "Qual é a carga elétrica
   dele?" na próxima revisão do roteiro (mudar só junto com nova linha de
   base).
+- **B4 no Groq (rodada de 06/10):** a pesquisa web trouxe só resultados da
+  palavra "quem" (dicionários e revista), e não sobre o presidente. Na
+  rodada do Ollama Cloud a mesma pergunta trouxe TSE e Folha. Causa ainda
+  desconhecida (variação da Tavily ou defeito intermitente no recorte da
+  consulta). Investigar: mostrar ao Flavio a consulta enviada à Tavily.
+- **B5 no Groq (rodada de 06/10):** "Olá, QUANTUM. Meu nome é Flavio." foi
+  respondido com o nome e a resposta foi **verificada pelo Ollama Cloud**.
+  A regra da T18a só pula a verificação quando o nome está **salvo**, e o
+  nome não parece ter sido salvo (mesmo item de "Nome em frase com
+  saudação", abaixo). Investigar se o nome foi à segunda nuvem. A T11 deve
+  respeitar: no plano B só vai à outra nuvem o que ela já poderia receber.
+- **Roteiro: retomar uma rodada interrompida** — modo para continuar o
+  `avaliar_roteiro.py` a partir da mensagem onde parou (429 ou Ctrl+C),
+  sem refazer as anteriores.
+- **ResourceWarning nos testes:** o Python 3.14 do Flavio mostra
+  `unclosed <ssl.SSLSocket>` (aponta para `unittest/mock.py`) ao rodar
+  `python -m unittest discover`. Não é falha. Origem **ainda não
+  identificada**: rodar com `python -X tracemalloc=5 -W default -m unittest
+  discover` para achar o teste que deixa a conexão aberta.
 Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é
 falha crítica.
 
@@ -321,6 +349,10 @@ falha crítica.
 
 ## Feito
 
+- **v1.7.4 — fechamento da T3 (Groq incompleto)** — rodada do Groq de 06/10
+  registrada como incompleta (HTTP 429; 32/36 em 18 casos; E4 e F4 não
+  rodaram) e quatro itens novos em "Depois" (B4 e B5 no Groq, retomar
+  rodada, ResourceWarning).
 - **v1.7.3 — regra de limpeza automática** — regra de limpeza automática
   (classes A e B) registrada no `PROJETO.md`.
 - **v1.7.2 / T18c — acabamento da T18b** — `import json` morto saiu do

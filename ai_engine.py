@@ -87,13 +87,18 @@ PROVEDOR_LOCAL = "local"
 # que não seja 'local' nem esteja aqui não recebe histórico nem nome.
 PROVEDORES_NUVEM = frozenset({"gemini"})
 
-# Serviço que faz a pesquisa web e serviço que faz a verificação
+# Serviço que faz a pesquisa web quando não há chave da Tavily (ver
+# web_search.servico_pesquisa_web) e serviço que faz a verificação
 # científica. A verificação só roda quando este é o provedor atual.
 PROVEDOR_PESQUISA_WEB = "gemini"
 PROVEDOR_VERIFICACAO = "gemini"
 
 # Nomes mostrados ao usuário nos avisos.
-NOMES_PROVEDORES = {"local": "modelo local", "gemini": "Gemini"}
+NOMES_PROVEDORES = {
+    "local": "modelo local",
+    "gemini": "Gemini",
+    "tavily": "Tavily",
+}
 
 
 def eh_provedor_nuvem(nome):

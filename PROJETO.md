@@ -21,6 +21,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 - Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `qwen3:0.6b` é a opção rápida (`usar modelo qwen3:0.6b`); `qwen3:4b` é lento demais neste computador.
 - Modelo na nuvem: Gemini `gemini-3.8-flash` via biblioteca `google-genai`
 - A chave fica na variável de ambiente `GEMINI_API_KEY`, nunca no código
+- Pesquisa web: Tavily, com a chave em `TAVILY_API_KEY` (sem ela, usa o Gemini)
 
 ## Regras de colaboração (obrigatórias)
 
@@ -31,7 +32,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** ou qualquer
    execução dinâmica de código no QUANTUM.
 5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs.
-   Nunca imprima o valor de `GEMINI_API_KEY`.
+   Nunca imprima o valor de `GEMINI_API_KEY` nem de `TAVILY_API_KEY`.
 6. **Compatível com Windows e Python 3.14.8.** Use `encoding="utf-8"` ao abrir
    arquivos de texto.
 7. **Aponte problemas diretamente.** Se a tarefa pedir algo arriscado ou
@@ -49,7 +50,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 | `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
-| `web_search.py` | Pesquisa web pelo Gemini com Google Search; limpa texto e URLs |
+| `web_search.py` | Pesquisa web pela Tavily (se houver `TAVILY_API_KEY`) ou pelo Gemini com Google Search; limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
 | `gerar_audit_bundle.py` | Gera `QUANTUM_AUDIT_BUNDLE.md`, um arquivo único com o código para auditoria (o arquivo gerado fica fora do Git) |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |

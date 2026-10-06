@@ -1,3 +1,4 @@
+import os
 """Testes da T4: todas as frases do casos_t4.md passam pelo orquestrador."""
 
 import re
@@ -120,6 +121,14 @@ def ler_casos_do_arquivo():
                 secoes[secao].append((caso[1], caso[2]))
     return secoes
 
+
+
+def sem_chave_tavily(caso):
+    """Testes da pesquisa pelo Gemini: ignora a TAVILY_API_KEY do computador."""
+    ambiente = patch.dict(os.environ)
+    ambiente.start()
+    caso.addCleanup(ambiente.stop)
+    os.environ.pop("TAVILY_API_KEY", None)
 
 class TestCasosT4NoOrquestrador(unittest.TestCase):
     def rotear(self, frase):
@@ -272,6 +281,9 @@ class TestCasosT4CobremOArquivo(unittest.TestCase):
 
 class TestRoteiroBlocoB(unittest.TestCase):
     """Casos B1, B3 e B4 do roteiro_avaliacao.md, pelo main()."""
+
+    def setUp(self):
+        sem_chave_tavily(self)
 
     def executar_main(self, entradas):
         memoria = MemoriaFake()

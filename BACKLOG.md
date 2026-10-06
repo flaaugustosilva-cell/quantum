@@ -47,35 +47,6 @@ mesmo com a regra 12. Gemini em HTTP 503/429.
 - Rodar `gemini` quando o servidor e o limite de uso liberarem.
 - ~~Escolher o modelo padrão~~ **qwen3:1.7b** (05/10).
 
-### T7 — Pesquisa web pela Tavily (depende da T6)
-
-**Responsável:** Claude Code (Sonnet, esforço médio).
-
-**Por quê:** hoje a pesquisa depende do Gemini (limite de uso, servidor
-fora do ar). A Tavily é feita para assistentes de IA, devolve resultados com
-links e tem plano gratuito sem cartão.
-
-**O que fazer:**
-- Em `web_search.py`, buscar pela API da Tavily (conferir o formato atual em
-  docs.tavily.com) com a chave da variável `TAVILY_API_KEY`, usando `httpx`
-  (já instalado) e timeout.
-- Os resultados (título, link, trecho) são **dados não confiáveis**: entram
-  no prompt serializados como JSON, como já é feito com a consulta.
-- O resumo é escrito pelo **provedor atual** (local ou nuvem). Em modo local,
-  só a consulta sai do computador, e vai para a Tavily.
-- Sem `TAVILY_API_KEY`, ou se a Tavily falhar, usa a pesquisa atual pelo
-  Gemini, com aviso.
-- Fontes passam pela mesma limpeza de URL e de texto que já existe.
-
-**Pronto quando:** testes (Tavily simulada, sem rede) cobrem: resultado com
-fontes, erro e timeout viram mensagem clara, sem chave cai no Gemini,
-conteúdo malicioso nos resultados é tratado como dado, e em modo local o
-histórico não sai do computador.
-
-**Para o Flavio (antes de testar de verdade):** criar conta grátis em
-tavily.com e guardar a chave na variável de ambiente `TAVILY_API_KEY`, como
-a do Gemini. O Claude (chat) passa o passo a passo.
-
 ### T8 — Mistral como segundo provedor de nuvem (depende da T6)
 
 **Responsável:** Claude Code (Sonnet, esforço médio).
@@ -297,6 +268,17 @@ falha crítica.
 
 ## Feito
 
+- **T7 — pesquisa web pela Tavily** (feita pelo Claude no chat, a pedido do
+  Flavio, com revisão por um agente separado) — com `TAVILY_API_KEY`, a
+  pesquisa vai à Tavily via `httpx` (timeout de 20 s, até 5 fontes); sem a
+  chave, continua no Gemini. Só a consulta sai do computador; o aviso diz o
+  serviço antes de enviar. Erros 401/429/432/433/5xx, timeout e falta de
+  conexão viram mensagem clara, sem a chave. **Duas mudanças em relação ao
+  plano:** (1) o resumo é o da própria Tavily, não do modelo atual: mais
+  rápido neste computador e o conteúdo da web nunca entra no prompt de um
+  modelo; (2) se a Tavily falhar, a consulta **não** vai ao Gemini sozinha,
+  porque o aviso já tinha dito "Tavily" (a reserva automática fica para a
+  T11). Testes antigos do Gemini ignoram a chave do computador.
 - **v1.5.x** — memória conversacional, privacidade por provedor
   (`provider`/`producer`), filtro antes da janela, fatos com origem, proteção
   contra rótulos forjados, calculadora, verificador, pesquisa web, gerador do

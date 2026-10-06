@@ -1,8 +1,17 @@
+import os
 import unittest
 from unittest.mock import Mock, patch
 
 import main
 
+
+
+def sem_chave_tavily(caso):
+    """Testes da pesquisa pelo Gemini: ignora a TAVILY_API_KEY do computador."""
+    ambiente = patch.dict(os.environ)
+    ambiente.start()
+    caso.addCleanup(ambiente.stop)
+    os.environ.pop("TAVILY_API_KEY", None)
 
 class MemoriaFake:
     def carregar(self):
@@ -19,6 +28,9 @@ class MemoriaFake:
 
 
 class TestComandoPesquisaWeb(unittest.TestCase):
+    def setUp(self):
+        sem_chave_tavily(self)
+
     def executar(self, entradas, resultado):
         engine = Mock()
         engine.status.return_value = {
@@ -67,7 +79,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
 
         pesquisar.assert_called_once_with(engine, "consulta atual")
         self.assertIn(
-            "Resultado da pesquisa web (conteúdo externo, não verificado):",
+            "Resultado da pesquisa web (Gemini; conteúdo externo, não verificado):",
             saida,
         )
         self.assertIn("  │ Resumo pesquisado.", saida)

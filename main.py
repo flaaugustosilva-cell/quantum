@@ -24,7 +24,7 @@ from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.7.4"
+VERSAO = "1.7.5"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -357,6 +357,10 @@ MSG_PROVEDOR_DESCONHECIDO = (
     "Provedor desconhecido. Use: usar local, usar nuvem ou usar groq"
 )
 MSG_INTERROMPIDA = "Resposta interrompida."
+MSG_CONSULTA_INTERROMPIDA = "Consulta interrompida."
+MSG_VERIFICACAO_INTERROMPIDA = (
+    "Verificação interrompida: a resposta foi mantida, sem verificação."
+)
 
 
 def trocar_modelo_local(engine, nome):
@@ -593,10 +597,14 @@ def main():
             continue
         fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
         if fonte_cientifica and not entrada.strip().endswith("?"):
-            consultar_fonte_cientifica(
-                fonte_cientifica["fonte"].lower(),
-                (fonte_cientifica["termo"] or "").strip(),
-            )
+            try:
+                consultar_fonte_cientifica(
+                    fonte_cientifica["fonte"].lower(),
+                    (fonte_cientifica["termo"] or "").strip(),
+                )
+            except KeyboardInterrupt:
+                # Ctrl+C durante a consulta: volta ao prompt, sem erro longo.
+                print(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
             continue
         if orquestrador.is_web_search_request(entrada):
             # A consulta sai do provedor atual para outro serviço: avisa
@@ -608,9 +616,13 @@ def main():
                     f"⚠️ A pesquisa web enviará a consulta à "
                     f"{nome_do_provedor(servico)}."
                 )
-            resultado_pesquisa = orquestrador.executar(
-                entrada, servico_pesquisa=servico
-            )
+            try:
+                resultado_pesquisa = orquestrador.executar(
+                    entrada, servico_pesquisa=servico
+                )
+            except KeyboardInterrupt:
+                print(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+                continue
             if not resultado_pesquisa["success"]:
                 print(
                     f"\n⚠️ Pesquisa web indisponível: "
@@ -726,6 +738,7 @@ def main():
         # Normalmente o aviso já saiu ao entrar no modo; isto garante que
         # ele sempre venha antes do primeiro envio ao verificador.
         avisar_verificacao(engine, estado_verificacao_sessao)
+        verificacao_interrompida = False
         try:
             estado_verificacao, diagnostico = verificar_resposta(
                 engine,
@@ -735,8 +748,10 @@ def main():
                 fatos,
             )
         except KeyboardInterrupt:
-            print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
-            continue
+            # Ctrl+C só na verificação: a resposta já foi gerada, então ela
+            # é mantida, marcada como não verificada.
+            verificacao_interrompida = True
+            estado_verificacao, diagnostico = "nao_verificada", None
 
         print(f"\nQUANTUM: {resposta}\n")
         if estado_verificacao == "ok":
@@ -745,7 +760,9 @@ def main():
         else:
             print("⚠ Resposta não verificada.\n")
 
-        if estado_verificacao == "indisponivel":
+        if verificacao_interrompida:
+            print(f"⚠️ {MSG_VERIFICACAO_INTERROMPIDA}\n")
+        elif estado_verificacao == "indisponivel":
             print(
                 f"⚠️ Verificação científica indisponível: {diagnostico}\n"
             )

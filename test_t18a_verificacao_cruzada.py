@@ -108,7 +108,9 @@ class TestCtrlC(unittest.TestCase):
         self.assertIn("Resposta interrompida.", saida)
         self.assertEqual(memoria.mensagens, [])
 
-    def test_ctrl_c_na_verificacao_nao_grava(self):
+    def test_ctrl_c_na_verificacao_mantem_a_resposta_como_nao_verificada(self):
+        # A resposta já foi gerada: interromper só a verificação não a joga
+        # fora. Ela aparece, marcada como não verificada, e fica na conversa.
         engine = Mock()
         engine.provedor_atual = "ollama_nuvem"
         engine.status.return_value = {
@@ -117,8 +119,15 @@ class TestCtrlC(unittest.TestCase):
         engine.gerar_resposta.return_value = "Resposta."
         engine.verificar_com_outra_nuvem.side_effect = KeyboardInterrupt
         memoria, _, saida = rodar(["Pergunta?"], engine=engine)
-        self.assertIn("Resposta interrompida.", saida)
-        self.assertEqual(memoria.mensagens, [])
+        self.assertIn("QUANTUM: Resposta.", saida)
+        self.assertIn("Resposta não verificada", saida)
+        self.assertIn("Verificação interrompida", saida)
+        self.assertNotIn("Verificada pelo", saida)
+        self.assertNotIn("Resposta interrompida.", saida)
+        respostas = [m for m in memoria.mensagens if m["role"] == "quantum"]
+        self.assertEqual(len(respostas), 1)
+        self.assertEqual(respostas[0]["content"], "Resposta.")
+        self.assertEqual(respostas[0]["verificacao"], "nao_verificada")
 
     def test_ctrl_c_no_prompt_continua_encerrando(self):
         with (

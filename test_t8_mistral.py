@@ -235,6 +235,21 @@ class TestPrivacidadeNoMain(ComAmbiente):
         self.assertNotIn("Joana Prado", enviado)
         self.assertNotIn("Resposta local.", enviado)
 
+    def test_nome_local_lembrado_em_modo_mistral_nao_vai_para_a_mistral(self):
+        # Caso achado na revisão: "qual é o meu nome?" em modo Mistral.
+        self.sessao(
+            "local",
+            [
+                "Meu nome é Joana Prado",
+                "usar mistral",
+                "qual é o meu nome?",
+                "Explique o átomo.",
+            ],
+        )
+        enviado = self.enviados_a_mistral()
+        self.assertIn("Explique o átomo.", enviado)
+        self.assertNotIn("Joana Prado", enviado)
+
     def test_conversa_da_mistral_continua_na_mistral(self):
         self.sessao("mistral", ["Primeira pergunta MISTRAL-A."])
         self.post.reset_mock()

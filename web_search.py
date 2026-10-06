@@ -178,11 +178,12 @@ def _chave_tavily():
 
 
 def _chave_valida(chave):
-    """Chaves da Tavily só têm letras, números, '-' e '_' (sem acento).
+    """Só caracteres ASCII visíveis, sem aspas (mesma regra do ai_engine).
 
-    Uma chave colada com aspas curvas ou acento quebraria o cabeçalho HTTP.
+    Uma chave colada com aspas curvas, acento ou espaço quebraria o
+    cabeçalho HTTP.
     """
-    return bool(re.fullmatch(r"[A-Za-z0-9_\-]+", chave))
+    return bool(re.fullmatch(r"[!#-&(-~]+", chave))
 
 
 def servico_pesquisa_web():

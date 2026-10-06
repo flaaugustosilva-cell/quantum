@@ -100,7 +100,10 @@ MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
 MISTRAL_MODELO_PADRAO = "mistral-small-latest"
 MISTRAL_TIMEOUT = 60  # segundos
 MISTRAL_TEMPERATURE = 0.3
-_PADRAO_CHAVE_API = re.compile(r"[A-Za-z0-9_\-]+")
+# Chaves de API: só caracteres ASCII visíveis, sem aspas. Pontos, '/', '+'
+# e '=' são aceitos (a chave do Ollama Cloud tem ponto). Espaço, aspas
+# (inclusive as curvas do Word) e acentos quebrariam o cabeçalho HTTP.
+_PADRAO_CHAVE_API = re.compile(r"[!#-&(-~]+")
 
 
 # ============================================================

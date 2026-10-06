@@ -63,13 +63,20 @@ class TestConfiguracao(ComAmbiente):
         classe.assert_not_called()
 
     def test_chave_com_caractere_invalido_fica_inativa(self):
-        for chave in ("abc”", "chave com espaço", "ação"):
+        for chave in ("abc”", "chave com espaço", "ação", 'abc"def', "abc'def"):
             with self.subTest(chave=chave):
                 os.environ["OLLAMA_API_KEY"] = chave
                 status = OllamaNuvemProvider().status()
                 self.assertFalse(status["ativo"])
                 self.assertIn("caracteres inválidos", status["motivo"])
                 self.assertNotIn(chave, status["motivo"])
+
+    def test_chave_com_ponto_e_simbolos_e_aceita(self):
+        # As chaves do Ollama Cloud têm ponto no meio.
+        for chave in ("a1b2c3.D4e5F6", "abc.def/ghi+jk=", "ab_cd-ef.gh"):
+            with self.subTest(chave=chave):
+                os.environ["OLLAMA_API_KEY"] = chave
+                self.assertTrue(OllamaNuvemProvider().status()["ativo"])
 
     def test_modelo_padrao_e_variavel_de_ambiente(self):
         self.assertEqual(

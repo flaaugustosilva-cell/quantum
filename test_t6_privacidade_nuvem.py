@@ -296,6 +296,33 @@ class TestFluxoMainComNuvem2(unittest.TestCase):
         self.assertNotIn("Joana Prado", texto)
         self.assertNotIn("Pergunta da nuvem2.", texto)
 
+    def test_resposta_de_memoria_com_nome_local_nao_vai_a_nuvem(self):
+        # "Qual é o meu nome?" é respondido pela memória, sem modelo. O
+        # registro dessa resposta tem o nome e não pode entrar no contexto
+        # de uma nuvem se o nome foi dito no modo local.
+        self.sessao("local", ["Meu nome é Joana Prado"])
+        self.sessao("gemini", ["Qual é o meu nome?"])
+        engine = self.sessao("gemini", ["Explique o átomo."])
+
+        texto = engine.contextos[0][1]
+        self.assertNotIn("Joana Prado", texto)
+
+    def test_resposta_de_memoria_nao_cruza_nuvens(self):
+        self.sessao("nuvem2", ["Meu nome é Joana Prado"])
+        self.sessao("gemini", ["Qual é o meu nome?"])
+        engine = self.sessao("gemini", ["Explique o átomo."])
+        self.assertNotIn("Joana Prado", engine.contextos[0][1])
+
+    def test_resposta_de_memoria_continua_no_proprio_dominio(self):
+        self.sessao("gemini", ["Meu nome é Joana Prado"])
+        self.sessao("gemini", ["Qual é o meu nome?"])
+        engine = self.sessao("gemini", ["Explique o átomo."])
+        self.assertIn("Seu nome é Joana Prado.", engine.contextos[0][1])
+
+        self.sessao("local", ["Qual é o meu nome?"])
+        engine = self.sessao("local", ["Explique o átomo."])
+        self.assertIn("Seu nome é Joana Prado.", engine.contextos[0][1])
+
 
 class TestAvisoPesquisaWeb(unittest.TestCase):
     def setUp(self):

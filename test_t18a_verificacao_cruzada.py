@@ -109,7 +109,51 @@ class TestLigarDesligar(unittest.TestCase):
         self.assertNotIn("serão enviadas também", saida)
 
 
+class TestComandoMalDigitado(unittest.TestCase):
+    def test_variacoes_de_desligar_nao_viram_pergunta(self):
+        for texto in ("verificar  desligado", "verificar desligado.",
+                      "VERIFICAR Desligado!", "verificar desligada"):
+            _, engine, saida = rodar(["usar groq", texto, "Pergunta?"])
+            engine.verificar_com_outra_nuvem.assert_not_called()
+            self.assertEqual(engine.gerar_resposta.call_count, 1, texto)
+            self.assertIn("nada será enviado a outra nuvem", saida)
+
+    def test_pergunta_que_comeca_com_verificar_continua_sendo_pergunta(self):
+        _, engine, _ = rodar(["usar groq", "verificar se a água ferve a 100 graus"])
+        self.assertEqual(engine.gerar_resposta.call_count, 1)
+
+
+class TestDadosPessoais(unittest.TestCase):
+    def test_resposta_com_o_nome_nao_vai_ao_verificador(self):
+        fatos = {"usuario": {"nome": "Ana Souza"}, "quantum": {"nome": "QUANTUM"}}
+        memoria, engine, saida = rodar(
+            ["usar groq", "Explique o próton."],
+            fatos=fatos, resposta="Claro, Ana Souza! O próton tem carga +1.",
+        )
+        engine.verificar_com_outra_nuvem.assert_not_called()
+        self.assertIn("Resposta não verificada", saida)
+        self.assertEqual(memoria.mensagens[-1]["verificacao"], "nao_verificada")
+
+    def test_pergunta_com_o_nome_nao_vai_ao_verificador(self):
+        fatos = {"usuario": {"nome": "Ana Souza"}, "quantum": {}}
+        _, engine, _ = rodar(
+            ["usar groq", "Sou ana souza, explique o próton."], fatos=fatos,
+        )
+        engine.verificar_com_outra_nuvem.assert_not_called()
+
+    def test_sem_dado_pessoal_verifica_normalmente(self):
+        fatos = {"usuario": {"nome": "Ana Souza"}, "quantum": {}}
+        _, engine, _ = rodar(["usar groq", "Explique o próton."], fatos=fatos)
+        engine.verificar_com_outra_nuvem.assert_called_once()
+
+
 class TestFalhaFechada(unittest.TestCase):
+    def test_sem_estado_nada_e_enviado(self):
+        engine = Mock()
+        engine.provedor_atual = "groq"
+        self.assertEqual(main.verificar_resposta(engine, "p", "r"), ("nao_verificada", None))
+        engine.verificar_com_outra_nuvem.assert_not_called()
+
     def test_sem_aviso_dado_nada_e_enviado(self):
         engine = Mock()
         engine.provedor_atual = "groq"

@@ -86,6 +86,21 @@ ficam inativos e nada vai para eles, mesmo antes da T18b.
 - **Fora de escopo, sempre:** contornar paywall, login, CAPTCHA,
   bloqueio anti-robô ou `robots.txt`.
 
+### T20 — QUANTUM especialista em segurança cibernética (proposta, aguarda decisão do Flavio)
+
+**Modelo/esforço:** desenho do que pode e não pode: Claude (chat), **Opus, alto**.
+Implementação das consultas (CVE/NVD, MITRE ATT&CK, OWASP): Claude Code,
+**Sonnet, médio**. Revisão: Opus, alto.
+
+- **Dentro:** explicar conceitos e ataques (para defesa e estudo), OWASP Top 10,
+  MITRE ATT&CK, consulta a CVEs públicas (NVD/CISA), análise de logs e de
+  código que o Flavio colar, roteiro de estudo e laboratório próprio
+  (CTFs, máquinas virtuais dele), hardening, boas práticas.
+- **Fora:** malware, exploits prontos contra alvos reais, invadir sistemas sem
+  autorização, burlar paywall/login/CAPTCHA/anti-robô, executar comandos.
+  O QUANTUM continua sem executar nada (regra do `PROJETO.md`).
+- Depende de T12 (portão de autorização) para qualquer ação além de explicar.
+
 ### T11 — QUANTUM escolhe o modelo sozinho (depende da T18a)
 
 **Responsável:** Claude Code (**Opus, esforço alto** — mexe em privacidade).

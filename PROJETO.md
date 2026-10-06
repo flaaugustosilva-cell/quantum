@@ -87,7 +87,8 @@ Frases normais também funcionam, sempre no início da mensagem:
 - **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:
-  nada de histórico, nome ou fatos. Um aviso aparece uma vez por sessão (por
+  nada de histórico; se o nome ou um fato do usuário aparecer na pergunta ou
+  na resposta, a verificação é pulada. Um aviso aparece uma vez por sessão (por
   modo) antes do primeiro envio; `verificar desligado` / `verificar ligado`.
   Modo local, Gemini e Mistral: `nao_verificada`, nada é enviado.
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo

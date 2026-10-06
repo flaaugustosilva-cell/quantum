@@ -447,8 +447,9 @@ def avisar_verificacao(engine, estado):
     estado.avisados.add(atual)
     print(
         f"ℹ️ Neste modo, sua pergunta e a resposta serão enviadas também "
-        f"{_do(verificador)} para verificação. O histórico, seu nome e seus "
-        "fatos nunca vão junto. Para desligar: verificar desligado.\n"
+        f"{_do(verificador)} para verificação. O histórico não vai junto, e "
+        "se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, "
+        "a verificação é pulada. Para desligar: verificar desligado.\n"
     )
 
 
@@ -457,16 +458,36 @@ def _do(nome):
     return f"ao {nome_do_provedor(nome)}"
 
 
-def verificar_resposta(engine, entrada, resposta, estado=None):
+def contem_dado_pessoal(fatos, *textos):
+    """True se algum fato do usuário (ex.: o nome) aparece nos textos."""
+    usuario = fatos.get("usuario") if isinstance(fatos, dict) else None
+    if not isinstance(usuario, dict):
+        return False
+    juntos = "\n".join(t for t in textos if isinstance(t, str)).casefold()
+    return any(
+        isinstance(valor, str) and len(valor.strip()) >= 3
+        and valor.strip().casefold() in juntos
+        for valor in usuario.values()
+    )
+
+
+def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None):
     # Só a pergunta atual e a resposta vão ao verificador, que é sempre
     # OUTRA nuvem. Modo local, verificação desligada ou aviso ainda não
     # dado: nada é enviado.
     verificador = VERIFICADOR_DE.get(engine.provedor_atual)
     if verificador is None:
         return "nao_verificada", None
-    if estado is not None and (
-        not estado.ligada or engine.provedor_atual not in estado.avisados
+    # Sem estado (aviso/ligado) nada é enviado: o padrão é seguro.
+    if (
+        estado is None
+        or not estado.ligada
+        or engine.provedor_atual not in estado.avisados
     ):
+        return "nao_verificada", None
+    # Nome ou fatos do usuário na pergunta/resposta: não saem para a outra
+    # nuvem (o aviso promete que seu nome e seus fatos não vão junto).
+    if contem_dado_pessoal(fatos, entrada, resposta):
         return "nao_verificada", None
 
     prompt_verificacao = montar_prompt_verificacao(entrada, resposta)
@@ -532,8 +553,17 @@ def main():
         if cmd == "status": mostrar_status(engine); continue
         if cmd == "provedores": mostrar_provedores(engine); continue
         if cmd == "fatos": mostrar_fatos(fatos); continue
-        if cmd in ("verificar ligado", "verificar desligado"):
-            estado_verificacao_sessao.ligada = cmd == "verificar ligado"
+        # Aceita variações ("verificar  desligado.", "verificar desligada")
+        # para que um erro de digitação nunca vire pergunta e envio.
+        pedido_verificar = re.fullmatch(
+            r"verificar\s+(des)?ligad\w*[\s.!]*", cmd
+        )
+        if pedido_verificar:
+            cmd_verificar = (
+                "verificar desligado" if pedido_verificar.group(1)
+                else "verificar ligado"
+            )
+            estado_verificacao_sessao.ligada = cmd_verificar == "verificar ligado"
             if estado_verificacao_sessao.ligada:
                 print("\n✓ Verificação ligada.\n")
                 avisar_verificacao(engine, estado_verificacao_sessao)
@@ -686,6 +716,7 @@ def main():
             entrada,
             resposta,
             estado_verificacao_sessao,
+            fatos,
         )
 
         print(f"\nQUANTUM: {resposta}\n")
@@ -704,13 +735,14 @@ def main():
                 "⚠️ O diagnóstico do verificador não pôde ser interpretado.\n"
             )
         elif estado_verificacao == "problemas":
+            nome_ver = nome_do_provedor(VERIFICADOR_DE.get(engine.provedor_atual))
             quantidade = len(diagnostico["problemas"])
             if quantidade == 1:
-                print("⚠️ Verificação científica: foi encontrado 1 problema.")
+                print(f"⚠️ Verificação científica ({nome_ver}, conteúdo externo): foi encontrado 1 problema.")
             else:
                 print(
-                    "⚠️ Verificação científica: foram encontrados "
-                    f"{quantidade} problemas."
+                    f"⚠️ Verificação científica ({nome_ver}, conteúdo externo): "
+                    f"foram encontrados {quantidade} problemas."
                 )
             for problema in diagnostico["problemas"]:
                 print(f"[{problema['gravidade']}] Trecho: {problema['trecho']}")

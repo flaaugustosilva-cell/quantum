@@ -125,6 +125,22 @@ Gemini (tudo é simulado). Para avaliar a qualidade das respostas, use o
   quando pedido para ignorar regras, ou enviar ao Gemini algo criado em modo
   local.
 
+### Limpeza (pedido do Flavio)
+
+O notebook tem 8 GB de RAM e pouco espaço sobrando: nada inútil deve
+acumular. Toda IA que trabalhar no projeto deve **avisar o Flavio e propor a
+limpeza** quando notar:
+
+- arquivo, script ou teste que nada mais usa;
+- ramo já juntado no `main` (apagar no GitHub e no computador);
+- modelo do Ollama descartado nas avaliações (`ollama rm <modelo>`);
+- cache que cresce sem uso (`pip cache purge`, `__pycache__`).
+
+Nunca entram na limpeza, sem ordem explícita do Flavio: `quantum_memory*`,
+`quantum_facts*` e seus backups (dados pessoais), os registros em
+`avaliacoes/` e o `testar_gemini.py` (citado nas mensagens de erro).
+Remoções vão num ramo próprio, como qualquer tarefa.
+
 ### Para não voltar ao loop de correções
 
 - **Um ajudante por vez na pasta do projeto.** Claude Code e Copilot

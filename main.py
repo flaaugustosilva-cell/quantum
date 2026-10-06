@@ -186,6 +186,20 @@ def identificar_intencao(texto):
 
     return None
 
+def origem_da_resposta_de_memoria(intencao, fatos, provedor_atual):
+    """Domínio de privacidade do registro da resposta de memória."""
+    if intencao != "perguntar_nome" or not fatos.get("usuario", {}).get("nome"):
+        return provedor_atual
+    if provedor_atual == PROVEDOR_LOCAL:
+        # Criado no modo local: fica no computador, como tudo do modo local.
+        return PROVEDOR_LOCAL
+    origens = fatos.get(FACTS_PRIVACY_ORIGIN_KEY, {})
+    if not isinstance(origens, dict):
+        return "unknown"
+    origem = origens.get("usuario.nome")
+    return origem if isinstance(origem, str) and origem else "unknown"
+
+
 def responder_com_memoria(intencao, fatos):
     if intencao == "perguntar_nome":
         nome = fatos.get("usuario", {}).get("nome")
@@ -496,10 +510,16 @@ def main():
                 provider=engine.provedor_atual,
                 producer="usuario",
             )
+            # A resposta pode conter o nome. O registro fica no domínio de
+            # privacidade de onde o nome veio (ex.: 'local'), não no modo
+            # atual: assim um nome dito no modo local nunca entra no
+            # contexto enviado a uma nuvem.
             memoria.adicionar(
                 "quantum",
                 resposta,
-                provider=engine.provedor_atual,
+                provider=origem_da_resposta_de_memoria(
+                    intencao, fatos, engine.provedor_atual
+                ),
                 producer="memoria",
             )
             continue

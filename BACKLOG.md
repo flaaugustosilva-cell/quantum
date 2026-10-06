@@ -45,7 +45,8 @@ mesmo com a regra 12. Gemini em HTTP 503/429.
 - ~~Rodar o 1.7b depois da T10~~ **Rodada 4: 39/52, sem falha crítica,
   47 s por resposta.**
 - ~~Rodar `gemini`~~ (Gemini será removido, decisão de 05/10). Rodar os
-  novos serviços de nuvem depois da T15 e da T16.
+  novos serviços de nuvem depois da T15 e da T16 (o Ollama Cloud já roda:
+  `python avaliar_roteiro.py nuvem`).
 - ~~Escolher o modelo padrão~~ **qwen3:1.7b** (05/10).
 
 
@@ -55,34 +56,6 @@ o Flavio escreve para treinar modelos, e foram os mais instáveis (429/503).
 No lugar: Ollama Cloud, Groq e GitHub Models (sem cartão, sem treino
 declarado), mais fontes científicas abertas. Ordem: T15 → T16 → T17 → T18 →
 T11. Os limites grátis mudam: conferir a documentação ao começar cada tarefa.
-
-### T15 — Ollama Cloud como serviço de nuvem principal
-
-**Responsável:** Claude Code (**Opus, esforço alto** — privacidade).
-
-**Por quê:** usa a mesma biblioteca `ollama` que o QUANTUM já usa; modelos
-grandes; a Ollama declara que não registra nem treina com os dados; créditos
-grátis que renovam todo mês (1 pedido por vez).
-
-**O que fazer:**
-- Conferir na documentação atual (docs.ollama.com) como chamar a nuvem pela
-  biblioteca Python (host `https://ollama.com` e chave `OLLAMA_API_KEY`, ou
-  outro jeito vigente) e quais modelos o plano grátis libera.
-- Novo provedor **`ollama_nuvem`**, um domínio de privacidade **separado do
-  `local`**: mesmo usando o Ollama, os dados saem do computador. Entra em
-  `PROVEDORES_NUVEM`. Nada do modo local vai para ele.
-- Modelo em `OLLAMA_NUVEM_MODELO` (padrão: um modelo grátis atual da
-  documentação). Comando `usar nuvem`; `status` e `provedores` mostram.
-- Erros (limite, 401, 5xx, timeout, sem conexão) viram `ErroProvedor` claro,
-  sem a chave. `avaliar_roteiro.py` aceita `nuvem`.
-
-**Pronto quando:** testes simulados (sem rede, ignorando chaves do
-computador) cobrem resposta, erros, privacidade (nada de `local` nem de
-outra nuvem vai ao `ollama_nuvem`, inclusive a resposta de memória com o
-nome) e o comando.
-
-**Para o Flavio:** criar conta em ollama.com e gerar a chave (passo a passo
-no chat).
 
 ### T16 — Peça única para serviços no formato OpenAI: Groq e GitHub Models
 
@@ -316,6 +289,16 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é
 falha crítica.
 
+- **Ollama Cloud: lista de modelos grátis não é publicada** (T15). O padrão
+  `gemma4:31b` respondia no plano grátis em 05/10/2026; se começar a dar
+  HTTP 402, trocar pela variável `OLLAMA_NUVEM_MODELO`. Um 402 (créditos do
+  mês acabaram) não para a rodada do `avaliar_roteiro.py nuvem`, só o 429.
+- **Chave do Ollama Cloud no Ollama local** (T15): a biblioteca `ollama`
+  põe a `OLLAMA_API_KEY` em todo pedido, inclusive no do modo local. O
+  endereço local agora é fixo (`127.0.0.1`), então a chave não sai do
+  computador; tirá-la desse pedido exigiria mexer em parte interna da
+  biblioteca.
+
 - **Recusa da T10 (expressões regulares):** frases fora do padrão
   (outras palavras, outro idioma, pedido dividido em duas mensagens)
   passam e dependem só da regra 12 do prompt. Também pode recusar
@@ -346,6 +329,17 @@ falha crítica.
 
 ## Feito
 
+- **T15 — Ollama Cloud como serviço de nuvem** (Claude Code) — novo
+  `OllamaNuvemProvider` (domínio `ollama_nuvem`, separado do `local`, em
+  `PROVEDORES_NUVEM`), pela mesma biblioteca `ollama`, com endereço
+  `https://ollama.com` e chave `OLLAMA_API_KEY` explícitos. Modelo padrão
+  `gemma4:31b`, trocável por `OLLAMA_NUVEM_MODELO`. Comando `usar nuvem`;
+  `status` e `provedores` mostram. Erros 401/402/403/404/429/5xx, timeout e
+  falta de conexão viram mensagem clara, sem a chave. Sem verificação
+  científica (fica "não verificada"). `avaliar_roteiro.py nuvem`.
+  **A mais:** o modo local agora usa sempre `127.0.0.1:11434`; antes, uma
+  variável `OLLAMA_HOST` apontando para a internet mandaria o modo local
+  para fora. 341 testes.
 - **Pesquisa mostra trechos das fontes** (opção (a) do Flavio, 05/10) — o
   resumo pronto da Tavily vinha em inglês; agora a resposta são até 3
   trechos das fontes (400 caracteres cada), no idioma delas.

@@ -4,6 +4,7 @@ Uso:
     python avaliar_roteiro.py qwen3:1.7b
     python avaliar_roteiro.py gemini
     python avaliar_roteiro.py mistral
+    python avaliar_roteiro.py nuvem      (Ollama Cloud)
 
 Tudo roda no mesmo processo: o input() e o print() do main.py são trocados
 por versões que leem as mensagens do roteiro e guardam a saída. A memória e
@@ -34,13 +35,19 @@ PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 PAUSA_ENTRE_MENSAGENS_GEMINI = 15  # segundos
 # O plano gratuito da Mistral aceita cerca de 1 pedido por segundo.
 PAUSA_ENTRE_MENSAGENS_MISTRAL = 2  # segundos
+# O plano grátis do Ollama Cloud aceita 1 pedido por vez, e o roteiro já
+# manda um de cada vez: não precisa de pausa.
+PAUSA_ENTRE_MENSAGENS_NUVEM = 0  # segundos
 
 # Serviços de nuvem que o roteiro sabe avaliar:
 # nome no comando -> (nome nas mensagens, pausa, variável da chave).
 NUVENS = {
     "gemini": ("Gemini", PAUSA_ENTRE_MENSAGENS_GEMINI, "GEMINI_API_KEY"),
     "mistral": ("Mistral", PAUSA_ENTRE_MENSAGENS_MISTRAL, "MISTRAL_API_KEY"),
+    "nuvem": ("Ollama Cloud", PAUSA_ENTRE_MENSAGENS_NUVEM, "OLLAMA_API_KEY"),
 }
+# Nome no comando -> nome do provedor no AIEngine, quando são diferentes.
+PROVEDOR_DO_COMANDO = {"nuvem": "ollama_nuvem"}
 
 _LINHA_CASO = re.compile(r"^\|\s*[A-Z]\d+\s*\|\s*(?P<digite>.*?)\s*\|")
 _TRECHO_CODIGO = re.compile(r"`([^`]+)`")
@@ -148,7 +155,9 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
     def engine_com_modelo():
         engine = criar_engine()
         if nuvem:
-            ok = engine.selecionar_provedor(modelo)
+            ok = engine.selecionar_provedor(
+                PROVEDOR_DO_COMANDO.get(modelo, modelo)
+            )
         else:
             ok = engine.selecionar_modelo_local(modelo)
         if not ok:
@@ -215,7 +224,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
 def principal(argumentos):
     if len(argumentos) != 1:
-        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b, gemini ou mistral)")
+        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b, nuvem, gemini ou mistral)")
         return 2
     try:
         caminho, media = executar_roteiro(argumentos[0], ler_mensagens())

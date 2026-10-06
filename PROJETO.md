@@ -19,6 +19,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 - **Python 3.14.8**
 - Notebook com Intel i5-1135G7 e 8 GB de RAM
 - Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `qwen3:0.6b` é a opção rápida (`usar modelo qwen3:0.6b`); `qwen3:4b` é lento demais neste computador.
+- Nuvem principal: Ollama Cloud (mesma biblioteca `ollama`, endereço `https://ollama.com`), chave em `OLLAMA_API_KEY`, modelo `gemma4:31b` (trocável pela variável `OLLAMA_NUVEM_MODELO`). Plano grátis: 1 pedido por vez, créditos que renovam todo mês; a Ollama declara que não registra nem treina com os dados
 - Modelo na nuvem: Gemini `gemini-3.8-flash` via biblioteca `google-genai`
 - Segunda nuvem (reserva): Mistral `mistral-small-latest` via `httpx`, chave em `MISTRAL_API_KEY` (modelo trocável pela variável `MISTRAL_MODELO`)
 - A chave fica na variável de ambiente `GEMINI_API_KEY`, nunca no código
@@ -34,7 +35,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
    execução dinâmica de código no QUANTUM.
 5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs.
    Nunca imprima o valor de `GEMINI_API_KEY`, `MISTRAL_API_KEY` nem
-   `TAVILY_API_KEY`.
+   `TAVILY_API_KEY` nem `OLLAMA_API_KEY`.
 6. **Compatível com Windows e Python 3.14.8.** Use `encoding="utf-8"` ao abrir
    arquivos de texto.
 7. **Aponte problemas diretamente.** Se a tarefa pedir algo arriscado ou
@@ -47,7 +48,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 | Arquivo | Responsabilidade |
 |---|---|
 | `main.py` | Loop do terminal, comandos, fatos do usuário (`quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas |
-| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local), `GeminiProvider` e `MistralProvider` (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor` |
+| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider`, `GeminiProvider` e `MistralProvider` (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor` |
 | `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, recusa (pedidos para revelar a memória ou ignorar as regras), calculadora ou modelo |
 | `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
@@ -59,7 +60,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 ### Comandos do terminal
 
 `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `usar local`,
-`usar gemini`, `usar mistral`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
+`usar nuvem` (Ollama Cloud), `usar gemini`, `usar mistral`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
 `usar modelo qwen3:4b`), `sair`.
 
 Frases normais também funcionam, sempre no início da mensagem:

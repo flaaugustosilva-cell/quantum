@@ -411,7 +411,8 @@ def main():
     print("Digite 'sair' para encerrar.")
     print(
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
-        "usar local, usar gemini, usar mistral, usar modelo <nome>\n"
+        "usar local, usar nuvem, usar gemini, usar mistral, "
+        "usar modelo <nome>\n"
     )
 
     while True:
@@ -434,6 +435,8 @@ def main():
         if cmd == "usar local": trocar_provedor(engine, "local"); continue
         if cmd == "usar gemini": trocar_provedor(engine, "gemini"); continue
         if cmd == "usar mistral": trocar_provedor(engine, "mistral"); continue
+        # Ollama Cloud: mesmo programa do modo local, mas na internet.
+        if cmd == "usar nuvem": trocar_provedor(engine, "ollama_nuvem"); continue
         pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
         if pedido_modelo:
             trocar_modelo_local(engine, pedido_modelo["nome"])

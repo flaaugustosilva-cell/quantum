@@ -21,6 +21,11 @@ OLLAMA_STATUS_TIMEOUT = 5
 # Quanto menor, mais previsível é a resposta.
 OLLAMA_TEMPERATURE = 0.3
 
+# Endereço do Ollama no próprio computador. Fica fixo de propósito: a
+# biblioteca ollama usaria a variável OLLAMA_HOST se ela existisse, e um
+# OLLAMA_HOST apontando para a internet mandaria o modo local para fora.
+OLLAMA_HOST_LOCAL = "http://127.0.0.1:11434"
+
 # Janela de contexto em tokens: quanto texto o modelo enxerga de
 # uma vez (prompt + histórico + resposta). Se for pequena demais,
 # o Ollama corta o começo do prompt.
@@ -51,6 +56,20 @@ def nome_modelo_ollama_valido(nome):
         and len(nome) <= OLLAMA_MAX_TAMANHO_NOME_MODELO
         and _PADRAO_NOME_MODELO_OLLAMA.fullmatch(nome) is not None
     )
+
+# --- Ollama Cloud (nuvem) ---
+
+# Mesma biblioteca ollama, mas falando com os servidores da Ollama pela
+# internet. A chave fica só na variável de ambiente OLLAMA_API_KEY (criada
+# em ollama.com/settings/keys). Para trocar de modelo sem mexer no código,
+# crie a variável OLLAMA_NUVEM_MODELO (ex.: gpt-oss:120b).
+# O plano grátis libera só alguns modelos ("starter") e a lista não é
+# publicada; em 05/10/2026 o gemma4:31b (exemplo da documentação) e o
+# gpt-oss:120b respondiam no plano grátis. Modelo fora do plano: HTTP 402.
+OLLAMA_NUVEM_HOST = "https://ollama.com"
+OLLAMA_NUVEM_MODELO_PADRAO = "gemma4:31b"
+OLLAMA_NUVEM_TIMEOUT = 120  # segundos
+OLLAMA_NUVEM_TEMPERATURE = 0.3
 
 # --- Gemini (nuvem) ---
 
@@ -99,7 +118,7 @@ PROVEDOR_LOCAL = "local"
 # entrar nesta lista. Serviços que só recebem a consulta de pesquisa (como a
 # Tavily) ficam fora: eles nunca recebem contexto. Um provedor
 # que não seja 'local' nem esteja aqui não recebe histórico nem nome.
-PROVEDORES_NUVEM = frozenset({"gemini", "mistral"})
+PROVEDORES_NUVEM = frozenset({"gemini", "mistral", "ollama_nuvem"})
 
 # Serviço que faz a pesquisa web quando não há chave da Tavily (ver
 # web_search.servico_pesquisa_web) e serviço que faz a verificação
@@ -112,6 +131,7 @@ NOMES_PROVEDORES = {
     "local": "modelo local",
     "gemini": "Gemini",
     "mistral": "Mistral",
+    "ollama_nuvem": "Ollama Cloud",
     "tavily": "Tavily",
 }
 
@@ -164,8 +184,10 @@ class OllamaProvider(AIProvider):
     modelo = "qwen3:1.7b"
 
     def __init__(self):
-        self.cliente = ollama.Client(timeout=OLLAMA_TIMEOUT)
-        self.cliente_status = ollama.Client(timeout=OLLAMA_STATUS_TIMEOUT)
+        self.cliente = ollama.Client(host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_TIMEOUT)
+        self.cliente_status = ollama.Client(
+            host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_STATUS_TIMEOUT
+        )
 
     def status(self):
         try:
@@ -220,6 +242,122 @@ class OllamaProvider(AIProvider):
             raise ErroProvedor("O modelo local não retornou texto.")
 
         return texto.strip()
+
+
+# ============================================================
+# OLLAMA CLOUD (NUVEM)
+# ============================================================
+
+class OllamaNuvemProvider(AIProvider):
+    """Modelos grandes nos servidores da Ollama (domínio 'ollama_nuvem').
+
+    Usa a mesma biblioteca do modo local, mas os dados SAEM do computador:
+    é um serviço de nuvem como o Gemini, separado do modo 'local'. Não há
+    verificação científica neste modo (a resposta fica não verificada).
+    """
+
+    nome = "Ollama Cloud"
+
+    def __init__(self, cliente=None):
+        self.api_key = (os.getenv("OLLAMA_API_KEY") or "").strip()
+        modelo = (os.getenv("OLLAMA_NUVEM_MODELO") or "").strip()
+        self.modelo = modelo or OLLAMA_NUVEM_MODELO_PADRAO
+        # 'cliente' existe para os testes simularem a internet. Sem ele,
+        # o cliente só é criado no primeiro pedido.
+        self._cliente = cliente
+
+    def _motivo_inativo(self):
+        if not self.api_key:
+            return "OLLAMA_API_KEY não encontrada."
+        if not _PADRAO_CHAVE_API.fullmatch(self.api_key):
+            return (
+                "A OLLAMA_API_KEY tem caracteres inválidos (aspas, acento "
+                "ou espaço no meio). Cole a chave de novo."
+            )
+        if not nome_modelo_ollama_valido(self.modelo):
+            return "O nome em OLLAMA_NUVEM_MODELO é inválido."
+        return None
+
+    def _obter_cliente(self):
+        if self._cliente is None:
+            # Endereço e chave explícitos: não dependem do OLLAMA_HOST.
+            self._cliente = ollama.Client(
+                host=OLLAMA_NUVEM_HOST,
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                timeout=OLLAMA_NUVEM_TIMEOUT,
+            )
+        return self._cliente
+
+    def status(self):
+        # Não faz pedido à internet: só confere a configuração.
+        motivo = self._motivo_inativo()
+        if motivo:
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": motivo}
+        return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Chave do Ollama Cloud configurada."}
+
+    def gerar_resposta(self, contexto):
+        motivo = self._motivo_inativo()
+        if motivo:
+            raise ErroProvedor(motivo)
+
+        try:
+            resposta = self._obter_cliente().chat(
+                model=self.modelo,
+                messages=[{"role": "user", "content": contexto}],
+                options={"temperature": OLLAMA_NUVEM_TEMPERATURE},
+            )
+        except httpx.TimeoutException:
+            raise ErroProvedor(
+                f"O Ollama Cloud demorou mais de {OLLAMA_NUVEM_TIMEOUT} "
+                "segundos para responder."
+            ) from None
+        except (ConnectionError, httpx.HTTPError):
+            # A mensagem original não é mostrada: só a nossa.
+            raise ErroProvedor(
+                "Falha de conexão com o Ollama Cloud. Confira a internet e "
+                "tente de novo."
+            ) from None
+        except ollama.ResponseError as erro:
+            raise ErroProvedor(self._mensagem_erro_http(erro.status_code)) from None
+        except Exception as erro:
+            # Só o tipo do erro: o texto poderia conter a chave.
+            raise ErroProvedor(
+                f"Erro inesperado no Ollama Cloud ({type(erro).__name__})."
+            ) from None
+
+        try:
+            texto = resposta["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            texto = None
+        if not isinstance(texto, str) or not texto.strip():
+            raise ErroProvedor("O Ollama Cloud não retornou texto.")
+        return texto.strip()
+
+    def _mensagem_erro_http(self, codigo):
+        if codigo in (401, 403):
+            return (
+                f"A chave OLLAMA_API_KEY foi recusada pelo Ollama Cloud (HTTP {codigo}). "
+                "Confira se ela está correta e ativa."
+            )
+        if codigo == 402:
+            return (
+                f"O Ollama Cloud pediu pagamento (HTTP 402): o modelo "
+                f"'{self.modelo}' não está no plano grátis ou os créditos do "
+                "mês acabaram. Confira a variável OLLAMA_NUVEM_MODELO."
+            )
+        if codigo == 404:
+            return (
+                f"Modelo '{self.modelo}' não encontrado no Ollama Cloud "
+                "(HTTP 404). Confira a variável OLLAMA_NUVEM_MODELO."
+            )
+        if codigo == 429:
+            return (
+                "Limite de uso do Ollama Cloud atingido (HTTP 429). "
+                "Aguarde um pouco e tente de novo."
+            )
+        if isinstance(codigo, int) and codigo >= 500:
+            return f"O servidor do Ollama Cloud está temporariamente indisponível (HTTP {codigo})."
+        return f"O Ollama Cloud recusou a requisição (HTTP {codigo})."
 
 
 # ============================================================
@@ -579,6 +717,7 @@ class AIEngine:
             "local": OllamaProvider(),
             "gemini": GeminiProvider(),
             "mistral": MistralProvider(),
+            "ollama_nuvem": OllamaNuvemProvider(),
         }
         self.provedor_atual = "local"
 

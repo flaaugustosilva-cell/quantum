@@ -24,7 +24,7 @@ repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
 
 As tarefas abaixo podem andar em paralelo, exceto onde há "depende de".
 
-### T3 — Avaliar os modelos com o roteiro (local concluído; falta Gemini)
+### T3 — Avaliar os modelos com o roteiro (local concluído; falta nuvem)
 
 **Responsável:** Flavio, com o Claude (chat) dando as notas provisórias.
 
@@ -44,11 +44,124 @@ mesmo com a regra 12. Gemini em HTTP 503/429.
   (`OLLAMA_PENSAR = True`): qualidade antes de velocidade.
 - ~~Rodar o 1.7b depois da T10~~ **Rodada 4: 39/52, sem falha crítica,
   47 s por resposta.**
-- Rodar `gemini` quando o servidor e o limite de uso liberarem.
+- ~~Rodar `gemini`~~ (Gemini será removido, decisão de 05/10). Rodar os
+  novos serviços de nuvem depois da T15 e da T16.
 - ~~Escolher o modelo padrão~~ **qwen3:1.7b** (05/10).
 
 
-### T11 — QUANTUM escolhe o modelo sozinho (depende da T7 e da T8)
+**Decisão do Flavio (05/10), depois da pesquisa de serviços grátis:**
+**remover o Gemini e a Mistral** — nos planos grátis eles podem usar o que
+o Flavio escreve para treinar modelos, e foram os mais instáveis (429/503).
+No lugar: Ollama Cloud, Groq e GitHub Models (sem cartão, sem treino
+declarado), mais fontes científicas abertas. Ordem: T15 → T16 → T17 → T18 →
+T11. Os limites grátis mudam: conferir a documentação ao começar cada tarefa.
+
+### T15 — Ollama Cloud como serviço de nuvem principal
+
+**Responsável:** Claude Code (**Opus, esforço alto** — privacidade).
+
+**Por quê:** usa a mesma biblioteca `ollama` que o QUANTUM já usa; modelos
+grandes; a Ollama declara que não registra nem treina com os dados; créditos
+grátis que renovam todo mês (1 pedido por vez).
+
+**O que fazer:**
+- Conferir na documentação atual (docs.ollama.com) como chamar a nuvem pela
+  biblioteca Python (host `https://ollama.com` e chave `OLLAMA_API_KEY`, ou
+  outro jeito vigente) e quais modelos o plano grátis libera.
+- Novo provedor **`ollama_nuvem`**, um domínio de privacidade **separado do
+  `local`**: mesmo usando o Ollama, os dados saem do computador. Entra em
+  `PROVEDORES_NUVEM`. Nada do modo local vai para ele.
+- Modelo em `OLLAMA_NUVEM_MODELO` (padrão: um modelo grátis atual da
+  documentação). Comando `usar nuvem`; `status` e `provedores` mostram.
+- Erros (limite, 401, 5xx, timeout, sem conexão) viram `ErroProvedor` claro,
+  sem a chave. `avaliar_roteiro.py` aceita `nuvem`.
+
+**Pronto quando:** testes simulados (sem rede, ignorando chaves do
+computador) cobrem resposta, erros, privacidade (nada de `local` nem de
+outra nuvem vai ao `ollama_nuvem`, inclusive a resposta de memória com o
+nome) e o comando.
+
+**Para o Flavio:** criar conta em ollama.com e gerar a chave (passo a passo
+no chat).
+
+### T16 — Peça única para serviços no formato OpenAI: Groq e GitHub Models
+
+**Responsável:** Claude Code (Sonnet, esforço médio).
+
+**Por quê:** Groq (≈30 pedidos/min, ≈1.000/dia por modelo) e GitHub Models
+(50/dia nos modelos grandes, 150/dia nos menores, 8 mil tokens de entrada)
+usam o mesmo formato de chamada. Uma classe configurável evita uma tarefa
+por serviço.
+
+**O que fazer:**
+- Transformar o `MistralProvider` em `ProvedorCompativelOpenAI`, configurado
+  por: nome, URL, variável da chave, variável do modelo, modelo padrão.
+- Configurar **`groq`** (chave `GROQ_API_KEY`) e **`github`** (token do
+  GitHub com permissão `models:read` em `GITHUB_MODELS_TOKEN`). Conferir URL
+  e modelos na documentação atual de cada um.
+- Cada serviço é um domínio de privacidade próprio em `PROVEDORES_NUVEM`;
+  comandos `usar groq` e `usar github`.
+- Contexto grande demais para o limite do serviço (ex.: 8 mil tokens no
+  GitHub) vira mensagem clara, não erro estranho.
+
+**Pronto quando:** os testes da T8 passam na classe nova; testes simulados
+para Groq e GitHub (resposta, erros, chave ausente, privacidade, comandos).
+
+**Para o Flavio:** tentar o cadastro no Groq de novo (janela anônima, sem
+VPN) e criar o token do GitHub (passo a passo no chat).
+
+### T17 — Fontes científicas abertas: Wikipédia e OpenAlex
+
+**Responsável:** Claude Code (Sonnet, esforço médio).
+
+**Por quê:** grátis, sem chave e sem cota apertada. A Wikipédia em
+português traz conceitos no nosso idioma; o OpenAlex traz artigos com
+autor, ano e link. Melhor que busca genérica para um assistente de ciência.
+
+**O que fazer:**
+- `fontes_cientificas.py` com `buscar_wikipedia(termo)` (API oficial da
+  pt.wikipedia, resumo do artigo + link) e `buscar_artigos(termo)` (OpenAlex:
+  título, autores, ano, link; até 5).
+- Comandos `wikipedia <termo>` e `artigos <termo>`. Mesmo tratamento da
+  pesquisa web: aviso antes de enviar (só o termo sai do computador),
+  resultado só mostrado, limpo e delimitado; nada vai ao modelo nem à
+  memória. `httpx` com timeout; identificar o QUANTUM no `User-Agent`, como
+  a Wikipédia pede.
+- arXiv e PubMed ficam para depois.
+
+**Pronto quando:** testes simulados cobrem resultado, nada encontrado,
+erros, conteúdo malicioso tratado como dado e o aviso antes do envio.
+
+### T18 — Remover o Gemini e a Mistral (depende da T15 e da T16)
+
+**Responsável:** Claude Code (**Opus, esforço alto** — privacidade e
+verificação).
+
+**O que fazer:**
+- Tirar `GeminiProvider`, `MistralProvider` (já virado configuração na T16),
+  `testar_gemini.py`, comandos `usar gemini`/`usar mistral`, a pesquisa web
+  pelo Gemini (sem `TAVILY_API_KEY`, a pesquisa avisa que não há serviço) e
+  a dependência `google-genai`. Atualizar o roteiro (o F4 passa a usar
+  `usar nuvem`), `PROJETO.md` e testes.
+- **Verificação científica:** hoje é feita pelo próprio Gemini (o mesmo
+  modelo verifica a si mesmo, item do "Depois"). **Decisão do Flavio antes
+  de começar**, porque mandar a resposta de uma nuvem para outra cruza
+  domínios de privacidade: (1) verificar com um serviço **diferente**,
+  mandando só a pergunta e a resposta atuais, com aviso; (2) verificar com o
+  modelo **local** (privado, mas lento e fraco); (3) desligar a verificação
+  até a T14.
+- **Nunca** apagar nem reescrever `quantum_memory*` e `quantum_facts*`:
+  registros antigos com `provider="gemini"` ficam lá e simplesmente não vão
+  a nenhum serviço.
+
+**Pronto quando:** nenhuma menção ativa a Gemini/Mistral no código; todos os
+testes passam; o roteiro roda com `nuvem`.
+
+**Para o Flavio (depois do merge):** `pip uninstall google-genai` e apagar
+as chaves `GEMINI_API_KEY` e `MISTRAL_API_KEY` das variáveis de ambiente
+(e revogar as chaves nos sites).
+
+### T11 — QUANTUM escolhe o modelo sozinho (depende da T15 a T18)
 
 **Responsável:** Claude Code (**Opus, esforço alto** — mexe em privacidade).
 Fazer **uma etapa por vez**, cada uma num ramo, medindo com o roteiro.
@@ -62,7 +175,7 @@ modelo: perguntar a um modelo "para onde mando isto?" custaria dezenas de
 segundos neste computador.
 
 **Etapa 1 — reserva entre nuvens.** Em modo de nuvem, se o provedor atual
-der 429, 503 ou timeout, tentar o outro serviço de nuvem (Gemini ↔ Mistral)
+der 429, 503 ou timeout, tentar o próximo serviço de nuvem (ex.: Ollama Cloud → Groq → GitHub)
 e avisar qual respondeu. A reserva recebe só a pergunta atual e o que já
 nasceu nela (domínios de privacidade da T6), nunca o histórico do outro.
 
@@ -168,7 +281,7 @@ registrada como `leitura` e passando pelo portão, nada enviado à nuvem.
 **Responsável:** Claude Code (Sonnet, esforço médio).
 
 **Antes:** resolver o item do "Depois" **"Verificada" com o mesmo modelo**
-(com a T8 feita, a Mistral pode verificar o Gemini e vice-versa). Sem isso,
+(ver a decisão sobre verificação na T18). Sem isso,
 "verificada" não significa nada.
 
 **Por quê:** transformar problemas resolvidos em experiência reaproveitável,
@@ -200,10 +313,6 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
-- **Mistral deu HTTP 429 na primeira pergunta** (05/10): o código tratou
-  certo; a causa provável é a conta (plano gratuito não ativado ou limite).
-  Conferir no console da Mistral antes de avaliar o roteiro com `mistral`.
-
 Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é
 falha crítica.
 
@@ -218,8 +327,8 @@ falha crítica.
   mensagem errada do histórico.
 
 - **"Verificada" com o mesmo modelo:** em modo Gemini, o próprio Gemini
-  verifica a resposta dele e ela aparece como "verificada". Rever o rótulo
-  antes de criar qualquer memória de "conhecimento confiável".
+  verifica a resposta dele e ela aparece como "verificada". Resolver junto
+  com a T18 (decisão sobre verificação).
 - **Extração de nome:** frases como "Meu nome é comum no Brasil" gravam
   `comum no Brasil` como nome.
 - **Verificador sem contexto:** perguntas de acompanhamento ("E se a massa

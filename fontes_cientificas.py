@@ -1,0 +1,231 @@
+"""Fontes científicas abertas: Wikipédia em português e OpenAlex.
+
+Grátis e sem chave. Só o termo pesquisado sai do computador. O resultado é
+conteúdo externo, não verificado: ele é só mostrado ao usuário, não entra no
+prompt de nenhum modelo nem é gravado na memória.
+"""
+
+import os
+import re
+
+import httpx
+
+from web_search import (
+    MAX_SOURCE_TITLE_LENGTH,
+    _limpar_resposta,
+    _limpar_texto,
+    _url_http_segura,
+)
+
+# A Wikipédia pede um User-Agent que identifique o programa.
+USER_AGENT = "QUANTUM/1.0 (assistente cientifico pessoal; python-httpx)"
+TIMEOUT = 15  # segundos
+MAX_TERMO = 200  # caracteres
+MAX_RESUMO_WIKIPEDIA = 1500  # caracteres
+MAX_ARTIGOS = 5
+MAX_AUTORES = 3
+
+WIKIPEDIA_API = "https://pt.wikipedia.org/w/api.php"
+OPENALEX_API = "https://api.openalex.org/works"
+# Chave opcional do OpenAlex (aumenta o limite diário). Sem ela funciona.
+OPENALEX_VARIAVEL_CHAVE = "OPENALEX_API_KEY"
+
+_PADRAO_CHAVE = re.compile(r"[!#-&(-~]+")
+
+
+class ErroFonte(Exception):
+    pass
+
+
+def _resultado(servico, termo):
+    return {
+        "success": False,
+        "answer": "",
+        "sources": [],
+        "error": None,
+        "query": termo if isinstance(termo, str) else "",
+        "service": servico,
+    }
+
+
+def _validar_termo(termo):
+    if not isinstance(termo, str) or not termo.strip():
+        return "Diga o que pesquisar. Exemplo: wikipedia efeito fotoelétrico"
+    if len(termo) > MAX_TERMO:
+        return f"O termo é longo demais (máximo de {MAX_TERMO} caracteres)."
+    return None
+
+
+def _baixar_json(get, url, params, nome, headers=None):
+    """GET com timeout; erros viram ErroFonte com mensagem nossa."""
+    cabecalhos = {"User-Agent": USER_AGENT}
+    cabecalhos.update(headers or {})
+    try:
+        resposta = get(url, params=params, headers=cabecalhos, timeout=TIMEOUT)
+    except httpx.TimeoutException:
+        raise ErroFonte(
+            f"{nome} demorou mais de {TIMEOUT} segundos para responder."
+        ) from None
+    except httpx.HTTPError:
+        raise ErroFonte(
+            f"Não consegui falar com {nome}. Confira a internet."
+        ) from None
+
+    codigo = resposta.status_code
+    if codigo == 429:
+        raise ErroFonte(
+            f"Limite de pedidos de {nome} atingido (HTTP 429). "
+            "Aguarde um pouco e tente de novo."
+        )
+    if codigo != 200:
+        raise ErroFonte(f"{nome} recusou o pedido (HTTP {codigo}).")
+    try:
+        dados = resposta.json()
+    except ValueError:
+        dados = None
+    if not isinstance(dados, dict):
+        raise ErroFonte(f"{nome} devolveu uma resposta inválida.")
+    return dados
+
+
+def buscar_wikipedia(termo, get=None):
+    """Resumo do artigo da Wikipédia em português mais próximo do termo."""
+    resultado = _resultado("wikipedia", termo)
+    erro = _validar_termo(termo)
+    if erro:
+        resultado["error"] = erro
+        return resultado
+
+    params = {
+        "action": "query",
+        "format": "json",
+        "formatversion": "2",
+        "generator": "search",
+        "gsrsearch": termo.strip(),
+        "gsrlimit": "1",
+        "prop": "extracts|info",
+        "exintro": "1",
+        "explaintext": "1",
+        "inprop": "url",
+        "redirects": "1",
+    }
+    try:
+        dados = _baixar_json(get or httpx.get, WIKIPEDIA_API, params, "a Wikipédia")
+    except ErroFonte as falha:
+        resultado["error"] = str(falha)
+        return resultado
+
+    consulta = dados.get("query")
+    paginas = consulta.get("pages") if isinstance(consulta, dict) else None
+    if not isinstance(paginas, list) or not paginas or not isinstance(paginas[0], dict):
+        resultado["error"] = "A Wikipédia não encontrou nenhum artigo para esse termo."
+        return resultado
+
+    pagina = paginas[0]
+    titulo = pagina.get("title")
+    titulo = _limpar_texto(titulo, MAX_SOURCE_TITLE_LENGTH) if isinstance(titulo, str) else ""
+    resumo = pagina.get("extract")
+    resumo = _limpar_resposta(resumo, MAX_RESUMO_WIKIPEDIA) if isinstance(resumo, str) else ""
+    url = _url_http_segura(pagina.get("fullurl"))
+    if not resumo:
+        resultado["error"] = "O artigo encontrado na Wikipédia não tem resumo."
+        return resultado
+
+    resultado["success"] = True
+    resultado["answer"] = resumo
+    if url or titulo:
+        fonte = {"title": f"{titulo} — Wikipédia" if titulo else "Wikipédia"}
+        if url:
+            fonte["url"] = url
+        resultado["sources"] = [fonte]
+    return resultado
+
+
+def _chave_openalex():
+    chave = (os.environ.get(OPENALEX_VARIAVEL_CHAVE) or "").strip()
+    return chave if chave and _PADRAO_CHAVE.fullmatch(chave) else None
+
+
+def _descrever_artigo(item):
+    titulo = item.get("display_name") or item.get("title")
+    titulo = _limpar_texto(titulo, MAX_SOURCE_TITLE_LENGTH) if isinstance(titulo, str) else ""
+    if not titulo:
+        return None, None
+
+    ano = item.get("publication_year")
+    ano = str(ano) if isinstance(ano, int) and 1000 <= ano <= 2100 else "s/ano"
+
+    nomes = []
+    autorias = item.get("authorships")
+    if isinstance(autorias, list):
+        for autoria in autorias:
+            autor = autoria.get("author") if isinstance(autoria, dict) else None
+            nome = autor.get("display_name") if isinstance(autor, dict) else None
+            if isinstance(nome, str) and nome.strip():
+                nomes.append(_limpar_texto(nome, 80))
+    autores = ", ".join(nomes[:MAX_AUTORES]) + (" et al." if len(nomes) > MAX_AUTORES else "")
+
+    citacoes = item.get("cited_by_count")
+    citado = f"; citado {citacoes} vezes" if isinstance(citacoes, int) and citacoes >= 0 else ""
+
+    linha = f"- {titulo} ({ano})" + (f" — {autores}" if autores else "") + citado
+
+    url = None
+    for candidato in (
+        item.get("doi"),
+        (item.get("primary_location") or {}).get("landing_page_url")
+        if isinstance(item.get("primary_location"), dict) else None,
+        item.get("id"),
+    ):
+        url = _url_http_segura(candidato)
+        if url:
+            break
+    fonte = {"title": f"{titulo} ({ano})"}
+    if url:
+        fonte["url"] = url
+    return linha, fonte
+
+
+def buscar_artigos(termo, get=None):
+    """Até 5 artigos científicos do OpenAlex sobre o termo."""
+    resultado = _resultado("openalex", termo)
+    erro = _validar_termo(termo)
+    if erro:
+        resultado["error"] = erro
+        return resultado
+
+    params = {
+        "search": termo.strip(),
+        "per_page": str(MAX_ARTIGOS),
+        "select": "id,display_name,publication_year,authorships,doi,"
+                  "primary_location,cited_by_count",
+    }
+    cabecalhos = {}
+    chave = _chave_openalex()
+    if chave:
+        cabecalhos["Authorization"] = f"Bearer {chave}"
+    try:
+        dados = _baixar_json(get or httpx.get, OPENALEX_API, params, "o OpenAlex", cabecalhos)
+    except ErroFonte as falha:
+        resultado["error"] = str(falha)
+        return resultado
+
+    itens = dados.get("results")
+    linhas, fontes = [], []
+    if isinstance(itens, list):
+        for item in itens[:MAX_ARTIGOS]:
+            if not isinstance(item, dict):
+                continue
+            linha, fonte = _descrever_artigo(item)
+            if linha:
+                linhas.append(linha)
+                fontes.append(fonte)
+
+    if not linhas:
+        resultado["error"] = "O OpenAlex não encontrou artigos para esse termo."
+        return resultado
+
+    resultado["success"] = True
+    resultado["answer"] = _limpar_resposta("\n".join(linhas), 4000)
+    resultado["sources"] = fontes
+    return resultado

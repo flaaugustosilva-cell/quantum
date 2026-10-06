@@ -20,6 +20,7 @@ from memory import (
 )
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import pesquisar_web, servico_pesquisa_web
+from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 
 FACTS_FILE = "quantum_facts.json"
@@ -366,6 +367,55 @@ def trocar_modelo_local(engine, nome):
 # ============================================================
 
 
+def mostrar_resultado_externo(cabecalho, resultado):
+    """Conteúdo externo delimitado com '│' para não parecer fala do QUANTUM."""
+    print(f"\n{cabecalho}")
+    for linha in resultado["answer"].split("\n"):
+        print(f"  │ {linha}".rstrip())
+    if resultado["sources"]:
+        print("Fontes:")
+        for fonte in resultado["sources"]:
+            titulo = fonte.get("title", "Fonte")
+            url = fonte.get("url")
+            print(f"- {titulo}" + (f" — {url}" if url else ""))
+    else:
+        print("Fontes: nenhuma citação disponível.")
+    print()
+
+
+# "wikipedia efeito fotoelétrico", "artigos fotossíntese".
+_PADRAO_FONTE_CIENTIFICA = re.compile(
+    r"(?P<fonte>wikip[eé]dia|artigos)(?:\s+(?P<termo>.*))?",
+    re.IGNORECASE | re.DOTALL,
+)
+
+_FONTES_CIENTIFICAS = {
+    # nome no comando -> (função, destino no aviso, nome no resultado)
+    "wikipedia": (buscar_wikipedia, "à Wikipédia", "Wikipédia"),
+    "wikipédia": (buscar_wikipedia, "à Wikipédia", "Wikipédia"),
+    "artigos": (buscar_artigos, "ao OpenAlex", "OpenAlex"),
+}
+
+
+def consultar_fonte_cientifica(fonte, termo):
+    """Wikipédia ou OpenAlex: só o termo sai do computador; nada é gravado."""
+    buscar, destino, nome = _FONTES_CIENTIFICAS[fonte]
+    if not termo:
+        print(f"\n⚠️ Diga o que pesquisar. Exemplo: {fonte} efeito fotoelétrico\n")
+        return
+    print(f"⚠️ A consulta será enviada {destino}.")
+    resultado = buscar(termo)
+    if not resultado["success"]:
+        print(f"\n⚠️ {nome} indisponível: {resultado['error']}\n")
+        return
+    mostrar_resultado_externo(
+        f"Resultado da {nome} (conteúdo externo, não verificado):"
+        if nome == "Wikipédia"
+        else f"Resultado do {nome} (conteúdo externo, não verificado):",
+        resultado,
+    )
+
+
 def verificar_resposta(engine, entrada, resposta):
     # A pergunta e a resposta só vão ao verificador se nasceram nele.
     if engine.provedor_atual != PROVEDOR_VERIFICACAO:
@@ -411,6 +461,7 @@ def main():
     print("Digite 'sair' para encerrar.")
     print(
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
+        "wikipedia <termo>, artigos <termo>, "
         "usar local, usar nuvem, usar groq, usar gemini, usar mistral, "
         "usar modelo <nome>\n"
     )
@@ -442,6 +493,13 @@ def main():
         if pedido_modelo:
             trocar_modelo_local(engine, pedido_modelo["nome"])
             continue
+        fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
+        if fonte_cientifica:
+            consultar_fonte_cientifica(
+                fonte_cientifica["fonte"].lower(),
+                (fonte_cientifica["termo"] or "").strip(),
+            )
+            continue
         if orquestrador.is_web_search_request(entrada):
             # A consulta sai do provedor atual para outro serviço: avisa
             # antes de enviar, dizendo qual (Tavily se houver chave, senão
@@ -463,25 +521,14 @@ def main():
                 )
                 continue
 
-            # Conteúdo externo fica delimitado para não parecer fala do QUANTUM.
             nome_servico = nome_do_provedor(
                 resultado_pesquisa.get("service") or servico
             )
-            print(
-                f"\nResultado da pesquisa web ({nome_servico}; "
-                "conteúdo externo, não verificado):"
+            mostrar_resultado_externo(
+                f"Resultado da pesquisa web ({nome_servico}; "
+                "conteúdo externo, não verificado):",
+                resultado_pesquisa,
             )
-            for linha in resultado_pesquisa["answer"].split("\n"):
-                print(f"  │ {linha}".rstrip())
-            if resultado_pesquisa["sources"]:
-                print("Fontes:")
-                for fonte in resultado_pesquisa["sources"]:
-                    titulo = fonte.get("title", "Fonte")
-                    url = fonte.get("url")
-                    print(f"- {titulo}" + (f" — {url}" if url else ""))
-            else:
-                print("Fontes: nenhuma citação disponível.")
-            print()
             continue
 
         # Atualizar memória estruturada

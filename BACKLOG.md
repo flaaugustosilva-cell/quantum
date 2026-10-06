@@ -58,28 +58,6 @@ declarado), mais fontes científicas abertas. Ordem: T15 → T16 → T17 → T18
 T11. **Atualização 06/10:** o GitHub Models foi encerrado em 30/07/2026;
 a T16 ficou só com o Groq. Os limites grátis mudam: conferir a documentação ao começar cada tarefa.
 
-### T17 — Fontes científicas abertas: Wikipédia e OpenAlex
-
-**Responsável:** Claude Code (Sonnet, esforço médio).
-
-**Por quê:** grátis, sem chave e sem cota apertada. A Wikipédia em
-português traz conceitos no nosso idioma; o OpenAlex traz artigos com
-autor, ano e link. Melhor que busca genérica para um assistente de ciência.
-
-**O que fazer:**
-- `fontes_cientificas.py` com `buscar_wikipedia(termo)` (API oficial da
-  pt.wikipedia, resumo do artigo + link) e `buscar_artigos(termo)` (OpenAlex:
-  título, autores, ano, link; até 5).
-- Comandos `wikipedia <termo>` e `artigos <termo>`. Mesmo tratamento da
-  pesquisa web: aviso antes de enviar (só o termo sai do computador),
-  resultado só mostrado, limpo e delimitado; nada vai ao modelo nem à
-  memória. `httpx` com timeout; identificar o QUANTUM no `User-Agent`, como
-  a Wikipédia pede.
-- arXiv e PubMed ficam para depois.
-
-**Pronto quando:** testes simulados cobrem resultado, nada encontrado,
-erros, conteúdo malicioso tratado como dado e o aviso antes do envio.
-
 ### T18 — Remover o Gemini e a Mistral (depende da T15 e da T16, feitas)
 
 **Responsável:** Claude Code (**Opus, esforço alto** — privacidade e
@@ -261,6 +239,9 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
+- **Comandos `wikipedia` e `artigos` pegam qualquer frase que comece com
+  essas palavras** (ex.: "Artigos científicos são confiáveis?" vira busca).
+  Se incomodar, exigir dois-pontos (`wikipedia: átomo`) ou outro marcador.
 - **Pesquisa web: trechos crus confundem** (rodada do Ollama Cloud, B4):
   vieram uma notícia de 2022 e resultados do 1º turno de 2026 sem dizer
   quem é o presidente hoje. Ideia: em modo de nuvem, pedir ao modelo um
@@ -312,6 +293,12 @@ falha crítica.
 
 ## Feito
 
+- **T17 — fontes científicas abertas** (feita pelo Claude no chat) —
+  `fontes_cientificas.py`: `wikipedia <termo>` (resumo do artigo da
+  pt.wikipedia + link) e `artigos <termo>` (até 5 artigos do OpenAlex com
+  ano, autores, citações e DOI). Aviso antes do envio, só o termo sai do
+  computador, resultado limpo e delimitado, nada vai ao modelo nem à
+  memória. Chave `OPENALEX_API_KEY` opcional (aumenta o limite diário).
 - **T16 — peça única no formato da OpenAI + Groq** (feita pelo Claude no
   chat) — `ProvedorCompativelOpenAI` configurável (nome, URL, variáveis de
   chave e modelo); `MistralProvider` virou configuração; `GroqProvider`

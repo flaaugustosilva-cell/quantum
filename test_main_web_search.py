@@ -77,7 +77,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "consulta atual")
+        pesquisar.assert_called_once_with(engine, "consulta atual", servico="gemini")
         self.assertIn(
             "Resultado da pesquisa web (Gemini; conteúdo externo, não verificado):",
             saida,
@@ -102,7 +102,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "consulta")
+        pesquisar.assert_called_once_with(engine, "consulta", servico="gemini")
         self.assertIn("Pesquisa web indisponível: Gemini indisponível.", saida)
         engine.gerar_resposta.assert_not_called()
 
@@ -120,7 +120,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "")
+        pesquisar.assert_called_once_with(engine, "", servico="gemini")
         self.assertIn("Pesquisa web indisponível", saida)
         engine.gerar_resposta.assert_not_called()
 
@@ -156,7 +156,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
         def registrar_print(*args, **kwargs):
             eventos.append(("print", " ".join(str(arg) for arg in args)))
 
-        def registrar_pesquisa(engine, consulta):
+        def registrar_pesquisa(engine, consulta, **_):
             eventos.append(("pesquisa", consulta))
             return resultado
 

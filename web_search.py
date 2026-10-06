@@ -175,6 +175,14 @@ def _chave_tavily():
     return chave.strip() or None
 
 
+def _chave_valida(chave):
+    """Chaves da Tavily só têm letras, números, '-' e '_' (sem acento).
+
+    Uma chave colada com aspas curvas ou acento quebraria o cabeçalho HTTP.
+    """
+    return bool(re.fullmatch(r"[A-Za-z0-9_\-]+", chave))
+
+
 def servico_pesquisa_web():
     """Para onde a próxima pesquisa vai: 'tavily' (com chave) ou 'gemini'.
 
@@ -274,6 +282,8 @@ def _pesquisar_tavily(pergunta, chave, post=None):
         # Sem resumo pronto: mostra os trechos das fontes.
         resposta = "\n".join(trechos[:3])
     resposta = _limpar_resposta(resposta, MAX_WEB_ANSWER_LENGTH)
+    if not resposta and fontes:
+        resposta = "A Tavily não trouxe resumo; veja as fontes abaixo."
     if not resposta:
         raise ErroProvedor("A Tavily não encontrou resultados para a consulta.")
     return resposta, fontes
@@ -311,6 +321,12 @@ def pesquisar_web(engine, pergunta, servico=None, post=None):
         if chave is None:
             resultado["error"] = (
                 f"A variável {TAVILY_VARIAVEL_CHAVE} não está configurada."
+            )
+            return resultado
+        if not _chave_valida(chave):
+            resultado["error"] = (
+                f"A variável {TAVILY_VARIAVEL_CHAVE} tem caracteres inválidos "
+                "(aspas, acento ou espaço no meio). Cole a chave de novo."
             )
             return resultado
         try:

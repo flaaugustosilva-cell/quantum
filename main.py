@@ -432,7 +432,9 @@ def main():
                     f"⚠️ A pesquisa web enviará a consulta {artigo} "
                     f"{nome_do_provedor(servico)}."
                 )
-            resultado_pesquisa = orquestrador.executar(entrada)
+            resultado_pesquisa = orquestrador.executar(
+                entrada, servico_pesquisa=servico
+            )
             if not resultado_pesquisa["success"]:
                 print(
                     f"\n⚠️ Pesquisa web indisponível: "

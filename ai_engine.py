@@ -83,7 +83,9 @@ PROVEDOR_LOCAL = "local"
 # Provedores que mandam dados pela internet. Cada um é um domínio de
 # privacidade separado: só recebe o que nasceu nele mesmo (nada do
 # modo local nem de outro serviço de nuvem).
-# Todo serviço de nuvem novo PRECISA entrar nesta lista. Um provedor
+# Todo serviço de nuvem novo que recebe CONVERSA (histórico, nome) PRECISA
+# entrar nesta lista. Serviços que só recebem a consulta de pesquisa (como a
+# Tavily) ficam fora: eles nunca recebem contexto. Um provedor
 # que não seja 'local' nem esteja aqui não recebe histórico nem nome.
 PROVEDORES_NUVEM = frozenset({"gemini"})
 

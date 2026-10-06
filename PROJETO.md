@@ -77,7 +77,8 @@ Frases normais também funcionam, sempre no início da mensagem:
   `calculadora`, `memoria`, `sistema`). Registros antigos sem `provider`
   nunca vão à nuvem. `preparar_contexto` sem provedor, ou com um provedor
   fora da lista, não envia histórico nem nome. Todo serviço de nuvem novo
-  precisa entrar em `PROVEDORES_NUVEM`.
+  que recebe conversa precisa entrar em `PROVEDORES_NUVEM`; serviços que só
+  recebem a consulta de pesquisa (Tavily) ficam fora e nunca recebem contexto.
 - **Verificação:** só roda em modo Gemini. Em modo local a resposta fica
   `nao_verificada`.
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo

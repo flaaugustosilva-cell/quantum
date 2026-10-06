@@ -1,6 +1,6 @@
-import os
 """Testes da T4: todas as frases do casos_t4.md passam pelo orquestrador."""
 
+import os
 import re
 import unittest
 from pathlib import Path
@@ -301,7 +301,7 @@ class TestRoteiroBlocoB(unittest.TestCase):
         def registrar_print(*args, **kwargs):
             eventos.append(("print", " ".join(str(arg) for arg in args)))
 
-        def registrar_pesquisa(engine_recebido, consulta):
+        def registrar_pesquisa(engine_recebido, consulta, **_):
             eventos.append(("pesquisa", consulta))
             return {
                 "success": True,

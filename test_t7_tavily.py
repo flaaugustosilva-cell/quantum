@@ -68,6 +68,19 @@ class TestEscolhaDoServico(unittest.TestCase):
         post.assert_not_called()
 
 
+class TestChaveComCaractereInvalido(unittest.TestCase):
+    def test_aspas_curvas_ou_acento_viram_mensagem_sem_enviar(self):
+        for chave in ("tvly-abc\u201d", "tvly-ação", "tvly abc"):
+            with self.subTest(chave=chave):
+                post = Mock()
+                with patch.dict(os.environ, {"TAVILY_API_KEY": chave}):
+                    resultado = pesquisar_web(Mock(), "x", post=post)
+                self.assertFalse(resultado["success"])
+                self.assertIn("caracteres inválidos", resultado["error"])
+                self.assertNotIn(chave, resultado["error"])
+                post.assert_not_called()
+
+
 class TestPesquisaTavily(ComChave):
     def test_resposta_com_fontes(self):
         post = Mock(return_value=resposta_http(dados=dados_tavily()))
@@ -115,6 +128,15 @@ class TestPesquisaTavily(ComChave):
         resultado = self.pesquisar(post)
         self.assertFalse(resultado["success"])
         self.assertIn("não encontrou", resultado["error"])
+
+    def test_fontes_sem_resumo_nem_trecho_ainda_e_sucesso(self):
+        resultados = [{"title": "Só link", "url": "https://exemplo.test/c"}]
+        post = Mock(
+            return_value=resposta_http(dados=dados_tavily(None, resultados))
+        )
+        resultado = self.pesquisar(post)
+        self.assertTrue(resultado["success"])
+        self.assertEqual(len(resultado["sources"]), 1)
 
     def test_conteudo_malicioso_e_limpo_e_tratado_como_dado(self):
         resultados = [
@@ -304,6 +326,18 @@ class TestTavilyNoMain(ComChave):
         post = Mock(return_value=resposta_http(dados=dados_tavily()))
         _, saida, _ = self.executar("gemini", post)
         self.assertIn("enviará a consulta à Tavily.", saida)
+
+    def test_servico_anunciado_e_o_mesmo_usado(self):
+        # Se a chave sumisse entre o aviso e o envio, a pesquisa não pode
+        # trocar de serviço sozinha: ela segue o que foi anunciado.
+        post = Mock(return_value=resposta_http(dados=dados_tavily()))
+        with patch.object(
+            web_search, "servico_pesquisa_web", side_effect=["tavily", "gemini"]
+        ), patch.object(main, "servico_pesquisa_web", web_search.servico_pesquisa_web):
+            engine, saida, _ = self.executar("local", post)
+        self.assertIn("enviará a consulta à Tavily.", saida)
+        post.assert_called_once()
+        engine.pesquisar_web.assert_not_called()
 
     def test_erro_da_tavily_aparece_sem_a_chave(self):
         post = Mock(return_value=resposta_http(401))

@@ -320,7 +320,7 @@ class TestAvisoPesquisaWeb(unittest.TestCase):
             "provedor": provedor, "modelo": "m", "ativo": True, "motivo": "Ok",
         }
 
-        def registrar_pesquisa(engine, consulta):
+        def registrar_pesquisa(engine, consulta, **_):
             eventos.append(("pesquisa", consulta))
             return {"success": True, "answer": "Resumo.", "sources": [], "error": None, "query": consulta}
 

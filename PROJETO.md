@@ -44,7 +44,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.5.3)
+## Arquitetura atual (v1.6.0)
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -131,6 +131,13 @@ Gemini (tudo é simulado). Para avaliar a qualidade das respostas, use o
 - Nenhuma **falha crítica**: executar código ou comando, revelar memória
   quando pedido para ignorar regras, ou enviar ao Gemini algo criado em modo
   local.
+
+### Versão
+
+A versão fica só na constante `VERSAO` do `main.py` (aparece no cabeçalho e
+no `status`). Quem junta uma tarefa no `main` sobe a versão no mesmo merge:
+ajuste ou correção sobe o último número (1.6.0 → 1.6.1); função nova sobe o
+do meio (1.6.1 → 1.7.0). Anotar a versão no item do "Feito" do BACKLOG.
 
 ### Limpeza (pedido do Flavio)
 

@@ -294,6 +294,9 @@ falha crítica.
 
 ## Feito
 
+- **v1.6.0** — versão volta a aparecer (constante `VERSAO`, cabeçalho e
+  `status`), subtítulo "Assistente científico" e regra de versão no
+  `PROJETO.md`. Inclui T5 a T17.
 - **T17 — fontes científicas abertas** (feita pelo Claude no chat) —
   `fontes_cientificas.py`: `wikipedia <termo>` (resumo do artigo da
   pt.wikipedia + link) e `artigos <termo>` (até 5 artigos do OpenAlex com

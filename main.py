@@ -23,6 +23,9 @@ from web_search import pesquisar_web, servico_pesquisa_web
 from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 
+# Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
+VERSAO = "1.6.0"
+
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
 # Registro no histórico quando o orquestrador recusa um pedido (T10).
@@ -306,6 +309,7 @@ def texto_pensamento(ligado):
 def mostrar_status(engine):
     status = engine.status()
     print("\n--- STATUS ---")
+    print(f"QUANTUM v{VERSAO}")
     print(f"Provedor: {status['provedor']}\nModelo: {status['modelo']}\nAtivo: {status['ativo']}\nMotivo: {status['motivo']}")
     if "pensamento" in status:
         print(f"Pensamento: {texto_pensamento(status['pensamento'])}")
@@ -441,7 +445,7 @@ def verificar_resposta(engine, entrada, resposta):
 
 def main():
     print("=" * 50)
-    print("QUANTUM v1.5.3 - Memória conversacional")
+    print(f"QUANTUM v{VERSAO} - Assistente científico")
     print("=" * 50)
 
     memoria = Memory()

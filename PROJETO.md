@@ -53,7 +53,6 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
 | `web_search.py` | Pesquisa web pela Tavily (se houver `TAVILY_API_KEY`) ou pelo Gemini com Google Search; limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
-| `gerar_audit_bundle.py` | Gera `QUANTUM_AUDIT_BUNDLE.md`, um arquivo único com o código para auditoria (o arquivo gerado fica fora do Git) |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
 

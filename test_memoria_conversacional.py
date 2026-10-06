@@ -85,7 +85,7 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
         ):
             main.main()
 
-        engine.verificar_com_gemini.assert_not_called()
+        engine.verificar_com_outra_nuvem.assert_not_called()
         contextos = [chamada.args[0] for chamada in engine.gerar_resposta.call_args_list]
         self.assertEqual(len(contextos), 4)
 
@@ -169,14 +169,14 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
                     else "Resposta Gemini."
                 )
 
-            def verificar_com_gemini(self, prompt):
+            def verificar_com_outra_nuvem(self, prompt):
                 self.chamadas_verificacao.append(prompt)
                 return '{"status":"ok","resumo":"Correto.","problemas":[]}'
 
         engine = EngineFalso()
         entradas = [
             "Minha senha temporária é 123456.",
-            "usar gemini",
+            "usar groq",
             "Qual é a capital da França?",
             "sair",
         ]
@@ -195,7 +195,7 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
 
         self.assertEqual(len(engine.contextos), 2)
         provedor, prompt_gemini = engine.contextos[1]
-        self.assertEqual(provedor, "gemini")
+        self.assertEqual(provedor, "groq")
         for privado in (
             "123456",
             "Segredo de sessão anterior.",
@@ -231,7 +231,7 @@ class EngineControlado:
         self.contextos.append((self.provedor_atual, contexto))
         return f"Resposta {self.provedor_atual} {len(self.contextos)}."
 
-    def verificar_com_gemini(self, prompt):
+    def verificar_com_outra_nuvem(self, prompt):
         self.prompts_verificacao.append(prompt)
         return '{"status":"ok","resumo":"Correto.","problemas":[]}'
 

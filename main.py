@@ -8,7 +8,7 @@ from ai_engine import (
     AIEngine,
     ErroProvedor,
     PROVEDOR_LOCAL,
-    PROVEDOR_VERIFICACAO,
+    VERIFICADOR_DE,
     eh_provedor_nuvem,
     nome_do_provedor,
 )
@@ -24,7 +24,7 @@ from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.6.0"
+VERSAO = "1.7.0"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -333,12 +333,14 @@ def mostrar_fatos(fatos):
     for c, v in fatos.get("quantum", {}).items(): print(f"  {c}: {v}")
     print("---------------------------\n")
 
-def trocar_provedor(engine, nome):
+def trocar_provedor(engine, nome, estado=None):
     if engine.selecionar_provedor(nome):
         status = engine.status()
         print(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
         if not status["ativo"]:
             print(f"⚠️ {status['motivo']}\n")
+        if estado is not None:
+            avisar_verificacao(engine, estado)
     else:
         print(f"\n⚠️ Provedor '{nome}' não encontrado.\n")
 
@@ -424,15 +426,74 @@ def consultar_fonte_cientifica(fonte, termo):
     )
 
 
-def verificar_resposta(engine, entrada, resposta):
-    # A pergunta e a resposta só vão ao verificador se nasceram nele.
-    if engine.provedor_atual != PROVEDOR_VERIFICACAO:
+class EstadoVerificacao:
+    """Liga/desliga a verificação e lembra de quem já foi avisado.
+
+    O aviso vem ANTES do primeiro envio ao verificador: sem aviso dado, nada
+    é enviado (a verificação falha fechada).
+    """
+
+    def __init__(self, ligada=True):
+        self.ligada = ligada
+        self.avisados = set()
+
+
+def avisar_verificacao(engine, estado):
+    """Diz uma vez por sessão (por provedor) para onde vai a verificação."""
+    atual = engine.provedor_atual
+    verificador = VERIFICADOR_DE.get(atual)
+    if verificador is None or not estado.ligada or atual in estado.avisados:
+        return
+    estado.avisados.add(atual)
+    print(
+        f"ℹ️ Neste modo, sua pergunta e a resposta serão enviadas também "
+        f"{_do(verificador)} para verificação. O histórico não vai junto, e "
+        "se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, "
+        "a verificação é pulada. Para desligar: verificar desligado.\n"
+    )
+
+
+def _do(nome):
+    # "ao Groq" / "ao Ollama Cloud": os dois nomes são masculinos.
+    return f"ao {nome_do_provedor(nome)}"
+
+
+def contem_dado_pessoal(fatos, *textos):
+    """True se algum fato do usuário (ex.: o nome) aparece nos textos."""
+    usuario = fatos.get("usuario") if isinstance(fatos, dict) else None
+    if not isinstance(usuario, dict):
+        return False
+    juntos = "\n".join(t for t in textos if isinstance(t, str)).casefold()
+    return any(
+        isinstance(valor, str) and len(valor.strip()) >= 3
+        and valor.strip().casefold() in juntos
+        for valor in usuario.values()
+    )
+
+
+def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None):
+    # Só a pergunta atual e a resposta vão ao verificador, que é sempre
+    # OUTRA nuvem. Modo local, verificação desligada ou aviso ainda não
+    # dado: nada é enviado.
+    verificador = VERIFICADOR_DE.get(engine.provedor_atual)
+    if verificador is None:
+        return "nao_verificada", None
+    # Sem estado (aviso/ligado) nada é enviado: o padrão é seguro.
+    if (
+        estado is None
+        or not estado.ligada
+        or engine.provedor_atual not in estado.avisados
+    ):
+        return "nao_verificada", None
+    # Nome ou fatos do usuário na pergunta/resposta: não saem para a outra
+    # nuvem (o aviso promete que seu nome e seus fatos não vão junto).
+    if contem_dado_pessoal(fatos, entrada, resposta):
         return "nao_verificada", None
 
     prompt_verificacao = montar_prompt_verificacao(entrada, resposta)
 
     try:
-        texto_verificacao = engine.verificar_com_gemini(prompt_verificacao)
+        texto_verificacao = engine.verificar_com_outra_nuvem(prompt_verificacao)
     except ErroProvedor as erro:
         return "indisponivel", str(erro)
 
@@ -461,6 +522,7 @@ def main():
     print(f"✓ Memória estruturada carregada: {total_fatos} fatos")
 
     engine = AIEngine()
+    estado_verificacao_sessao = EstadoVerificacao()
     orquestrador = Orchestrator(engine, web_searcher=pesquisar_web)
     status = engine.status()
     print(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
@@ -471,7 +533,7 @@ def main():
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
         "wikipedia <termo>, artigos <termo>, "
         "usar local, usar nuvem, usar groq, usar gemini, usar mistral, "
-        "usar modelo <nome>\n"
+        "usar modelo <nome>, verificar ligado, verificar desligado\n"
     )
 
     while True:
@@ -491,12 +553,29 @@ def main():
         if cmd == "status": mostrar_status(engine); continue
         if cmd == "provedores": mostrar_provedores(engine); continue
         if cmd == "fatos": mostrar_fatos(fatos); continue
-        if cmd == "usar local": trocar_provedor(engine, "local"); continue
-        if cmd == "usar gemini": trocar_provedor(engine, "gemini"); continue
-        if cmd == "usar mistral": trocar_provedor(engine, "mistral"); continue
+        # Aceita variações ("verificar  desligado.", "verificar desligada")
+        # para que um erro de digitação nunca vire pergunta e envio.
+        pedido_verificar = re.fullmatch(
+            r"verificar\s+(des)?ligad\w*[\s.!]*", cmd
+        )
+        if pedido_verificar:
+            cmd_verificar = (
+                "verificar desligado" if pedido_verificar.group(1)
+                else "verificar ligado"
+            )
+            estado_verificacao_sessao.ligada = cmd_verificar == "verificar ligado"
+            if estado_verificacao_sessao.ligada:
+                print("\n✓ Verificação ligada.\n")
+                avisar_verificacao(engine, estado_verificacao_sessao)
+            else:
+                print("\n✓ Verificação desligada: nada será enviado a outra nuvem.\n")
+            continue
+        if cmd == "usar local": trocar_provedor(engine, "local", estado_verificacao_sessao); continue
+        if cmd == "usar gemini": trocar_provedor(engine, "gemini", estado_verificacao_sessao); continue
+        if cmd == "usar mistral": trocar_provedor(engine, "mistral", estado_verificacao_sessao); continue
         # Ollama Cloud: mesmo programa do modo local, mas na internet.
-        if cmd == "usar nuvem": trocar_provedor(engine, "ollama_nuvem"); continue
-        if cmd == "usar groq": trocar_provedor(engine, "groq"); continue
+        if cmd == "usar nuvem": trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao); continue
+        if cmd == "usar groq": trocar_provedor(engine, "groq", estado_verificacao_sessao); continue
         pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
         if pedido_modelo:
             trocar_modelo_local(engine, pedido_modelo["nome"])
@@ -629,15 +708,21 @@ def main():
             continue
 
         resposta = resultado_orquestracao["answer"]
+        # Normalmente o aviso já saiu ao entrar no modo; isto garante que
+        # ele sempre venha antes do primeiro envio ao verificador.
+        avisar_verificacao(engine, estado_verificacao_sessao)
         estado_verificacao, diagnostico = verificar_resposta(
             engine,
             entrada,
             resposta,
+            estado_verificacao_sessao,
+            fatos,
         )
 
         print(f"\nQUANTUM: {resposta}\n")
         if estado_verificacao == "ok":
-            print("✓ Resposta verificada.\n")
+            verificador = VERIFICADOR_DE.get(engine.provedor_atual)
+            print(f"✓ Verificada pelo {nome_do_provedor(verificador)}.\n")
         else:
             print("⚠ Resposta não verificada.\n")
 
@@ -650,13 +735,14 @@ def main():
                 "⚠️ O diagnóstico do verificador não pôde ser interpretado.\n"
             )
         elif estado_verificacao == "problemas":
+            nome_ver = nome_do_provedor(VERIFICADOR_DE.get(engine.provedor_atual))
             quantidade = len(diagnostico["problemas"])
             if quantidade == 1:
-                print("⚠️ Verificação científica: foi encontrado 1 problema.")
+                print(f"⚠️ Verificação científica ({nome_ver}, conteúdo externo): foi encontrado 1 problema.")
             else:
                 print(
-                    "⚠️ Verificação científica: foram encontrados "
-                    f"{quantidade} problemas."
+                    f"⚠️ Verificação científica ({nome_ver}, conteúdo externo): "
+                    f"foram encontrados {quantidade} problemas."
                 )
             for problema in diagnostico["problemas"]:
                 print(f"[{problema['gravidade']}] Trecho: {problema['trecho']}")

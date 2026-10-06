@@ -44,7 +44,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.6.0)
+## Arquitetura atual (v1.7.0)
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -84,8 +84,13 @@ Frases normais também funcionam, sempre no início da mensagem:
   fora da lista, não envia histórico nem nome. Todo serviço de nuvem novo
   que recebe conversa precisa entrar em `PROVEDORES_NUVEM`; serviços que só
   recebem a consulta de pesquisa (Tavily) ficam fora e nunca recebem contexto.
-- **Verificação:** só roda em modo Gemini. Em modo local a resposta fica
-  `nao_verificada`.
+- **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
+  Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
+  nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:
+  nada de histórico; se o nome ou um fato do usuário aparecer na pergunta ou
+  na resposta, a verificação é pulada. Um aviso aparece uma vez por sessão (por
+  modo) antes do primeiro envio; `verificar desligado` / `verificar ligado`.
+  Modo local, Gemini e Mistral: `nao_verificada`, nada é enviado.
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo
   `verified` é ignorado.
 - **Contexto:** conteúdo com várias linhas é delimitado com `  │` para não
@@ -136,7 +141,7 @@ Gemini (tudo é simulado). Para avaliar a qualidade das respostas, use o
 
 A versão fica só na constante `VERSAO` do `main.py` (aparece no cabeçalho e
 no `status`). Quem junta uma tarefa no `main` sobe a versão no mesmo merge:
-ajuste ou correção sobe o último número (1.6.0 → 1.6.1); função nova sobe o
+ajuste ou correção sobe o último número (1.7.0 → 1.7.1); função nova sobe o
 do meio (1.6.1 → 1.7.0). Anotar a versão no item do "Feito" do BACKLOG.
 
 ### Limpeza (pedido do Flavio)

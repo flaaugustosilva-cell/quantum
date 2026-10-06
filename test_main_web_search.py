@@ -86,7 +86,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
         self.assertIn("Fonte A — https://example.test/a", saida)
         self.assertIn("Fonte sem URL", saida)
         engine.gerar_resposta.assert_not_called()
-        engine.verificar_com_gemini.assert_not_called()
+        engine.verificar_com_outra_nuvem.assert_not_called()
 
     def test_erro_e_exibido_sem_quebrar_o_loop(self):
         resultado = {

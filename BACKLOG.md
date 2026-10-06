@@ -100,6 +100,12 @@ Implementação das consultas (CVE/NVD, MITRE ATT&CK, OWASP): Claude Code,
   autorização, burlar paywall/login/CAPTCHA/anti-robô, executar comandos.
   O QUANTUM continua sem executar nada (regra do `PROJETO.md`).
 - Depende de T12 (portão de autorização) para qualquer ação além de explicar.
+- **Em aberto (decisão do Flavio, 06/10):** paywall/login/CAPTCHA/anti-robô,
+  malware, exploits prontos e invasão sem autorização ficam para reavaliar
+  mais adiante, com o QUANTUM mais maduro. Ao reavaliar, só entra o que for
+  legal e autorizado (laboratório próprio, alvo com permissão, texto de acesso
+  aberto). Burlar paywall/login/CAPTCHA e atacar alvos sem autorização
+  continuam fora.
 
 ### T11 — QUANTUM escolhe o modelo sozinho (depende da T18a)
 
@@ -308,8 +314,7 @@ falha crítica.
 
 ## Feito
 
-- **v1.7.0 / T18a — verificação cruzada** (ramo `t18a-verificacao-cruzada`,
-  aguardando teste e revisão do Flavio) — Ollama Cloud ↔ Groq se verificam;
+- **v1.7.0 / T18a — verificação cruzada** (juntada ao `main` em 06/10) — Ollama Cloud ↔ Groq se verificam;
   só pergunta+resposta vão ao verificador; aviso por sessão;
   `verificar ligado/desligado`; selo "✓ Verificada pelo Groq/Ollama Cloud";
   o Gemini não verifica mais.

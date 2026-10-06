@@ -200,6 +200,14 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
+- **Resumo da Tavily em inglês** (teste de 05/10): as fontes vêm em
+  português, mas o resumo (`answer`) vem em inglês. Opções: mostrar os
+  trechos das fontes em vez do resumo; ou pedir ao modelo atual para traduzir
+  (lento no local, ~50 s). Decidir com o Flavio.
+- **Mistral deu HTTP 429 na primeira pergunta** (05/10): o código tratou
+  certo; a causa provável é a conta (plano gratuito não ativado ou limite).
+  Conferir no console da Mistral antes de avaliar o roteiro com `mistral`.
+
 Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é
 falha crítica.
 

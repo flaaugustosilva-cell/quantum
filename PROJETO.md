@@ -148,18 +148,52 @@ do meio (1.6.1 → 1.7.0). Anotar a versão no item do "Feito" do BACKLOG.
 ### Limpeza (pedido do Flavio)
 
 O notebook tem 8 GB de RAM e pouco espaço sobrando: nada inútil deve
-acumular. Toda IA que trabalhar no projeto deve **avisar o Flavio e propor a
-limpeza** quando notar:
+acumular. A limpeza tem duas classes.
 
-- arquivo, script ou teste que nada mais usa;
-- ramo já juntado no `main` (apagar no GitHub e no computador);
-- modelo do Ollama descartado nas avaliações (`ollama rm <modelo>`);
-- cache que cresce sem uso (`pip cache purge`, `__pycache__`).
+**Nota:** a autorização da classe A vem do Flavio. Ele decidiu que essas
+tarefas rodam sozinhas, sem perguntar. Tudo o que não está na classe A
+precisa do "sim" dele.
 
-Nunca entram na limpeza, sem ordem explícita do Flavio: `quantum_memory*`,
-`quantum_facts*` e seus backups (dados pessoais) e os registros em
-`avaliacoes/`.
-Remoções vão num ramo próprio, como qualquer tarefa.
+#### Classe A — automática, sem perguntar
+
+Roda depois de cada "pode juntar" e ao começar cada chat:
+
+- **A1.** `git fetch --prune`
+- **A2.** Apagar os ramos locais já juntados no `main`
+  (`git branch --merged main`, ignorando o `main` e o ramo atual), sempre com
+  `git branch -d`, nunca com `-D`.
+- **A3.** Apagar no GitHub os ramos que a A2 confirmou como juntados
+  (`git push origin --delete <ramo>`).
+- **A4.** Apagar as pastas `__pycache__` do projeto (sem tocar no `.venv`) e
+  rodar `pip cache purge`.
+- **A5.** Apagar os modelos do Ollama que estejam na lista "Modelos
+  descartados" (`ollama rm <modelo>`), e só eles. Nunca apagar `qwen3:1.7b`
+  (padrão) nem `qwen3:0.6b` (rápido): se aparecerem na lista por engano,
+  parar e avisar o Flavio.
+
+Se qualquer comando da classe A falhar ou apagar algo inesperado, **parar e
+explicar ao Flavio antes de continuar.**
+
+#### Classe B — detectar, mostrar e esperar o "sim" do Flavio
+
+- **B1.** Modelos do Ollama que não estão na lista "Modelos descartados" e
+  não são o padrão nem o rápido. Se o Flavio disser sim, acrescentar o modelo
+  à lista "Modelos descartados", num ramo próprio.
+- **B2.** Arquivo, script ou teste que nada mais usa: propor a remoção num
+  ramo próprio, como qualquer tarefa.
+- **B3.** Restos da T18b (`GEMINI_API_KEY`, `MISTRAL_API_KEY` e o pacote
+  `google-genai`): verificar sem imprimir valor e perguntar antes de
+  desinstalar.
+
+#### Nunca, em nenhuma classe
+
+`quantum_memory*`, `quantum_facts*`, seus backups e `avaliacoes/`.
+
+#### Modelos descartados
+
+**Só esta lista** autoriza o `ollama rm` automático (A5):
+
+- `qwen3:4b` (lento demais neste computador)
 
 ### Para não voltar ao loop de correções
 

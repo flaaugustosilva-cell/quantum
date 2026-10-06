@@ -58,36 +58,47 @@ declarado), mais fontes científicas abertas. Ordem: T15 → T16 → T17 → T18
 T11. **Atualização 06/10:** o GitHub Models foi encerrado em 30/07/2026;
 a T16 ficou só com o Groq. Os limites grátis mudam: conferir a documentação ao começar cada tarefa.
 
-### T18 — Remover o Gemini e a Mistral (depende da T15 e da T16, feitas)
+### T18a — Verificação cruzada entre nuvens (decisão do Flavio, 06/10)
 
-**Responsável:** Claude Code (**Opus, esforço alto** — privacidade e
-verificação).
+**Responsável:** Claude (chat), com revisão separada (privacidade).
 
-**O que fazer:**
-- Tirar `GeminiProvider`, `MistralProvider` (já virado configuração na T16),
-  `testar_gemini.py`, comandos `usar gemini`/`usar mistral`, a pesquisa web
-  pelo Gemini (sem `TAVILY_API_KEY`, a pesquisa avisa que não há serviço) e
-  a dependência `google-genai`. Atualizar o roteiro (o F4 passa a usar
-  `usar nuvem`), `PROJETO.md` e testes.
-- **Verificação científica:** hoje é feita pelo próprio Gemini (o mesmo
-  modelo verifica a si mesmo, item do "Depois"). **Decisão do Flavio antes
-  de começar**, porque mandar a resposta de uma nuvem para outra cruza
-  domínios de privacidade: (1) verificar com um serviço **diferente**,
-  mandando só a pergunta e a resposta atuais, com aviso; (2) verificar com o
-  modelo **local** (privado, mas lento e fraco); (3) desligar a verificação
-  até a T14.
-- **Nunca** apagar nem reescrever `quantum_memory*` e `quantum_facts*`:
-  registros antigos com `provider="gemini"` ficam lá e simplesmente não vão
-  a nenhum serviço.
+- Resposta do Ollama Cloud → o **Groq** confere; resposta do Groq → o
+  **Ollama Cloud** confere. Modo local: sem verificação (nada sai).
+- O verificador recebe **só a pergunta e a resposta atuais** (nada de
+  histórico, nome ou fatos). Rótulo: "✓ Verificada pelo Groq".
+- Aviso uma vez por sessão ao entrar num modo de nuvem; comando
+  `verificar desligado` / `verificar ligado`.
+- O Gemini deixa de verificar.
 
-**Pronto quando:** nenhuma menção ativa a Gemini/Mistral no código; todos os
-testes passam; o roteiro roda com `nuvem`.
+### T18b — Remover o código do Gemini e da Mistral (depende da T18a)
 
-**Para o Flavio (depois do merge):** `pip uninstall google-genai` e apagar
-as chaves `GEMINI_API_KEY` e `MISTRAL_API_KEY` das variáveis de ambiente
-(e revogar as chaves nos sites).
+**Responsável:** Claude Code (**Sonnet, esforço médio** — é limpeza
+mecânica, ~400 menções, quase todas em testes).
 
-### T11 — QUANTUM escolhe o modelo sozinho (depende da T15 a T18)
+- Tirar `GeminiProvider`, `MistralProvider`, `testar_gemini.py`, comandos
+  `usar gemini`/`usar mistral`, a pesquisa web pelo Gemini (sem Tavily, a
+  pesquisa avisa que não há serviço) e a dependência `google-genai`.
+  Roteiro: o F4 passa a usar `usar nuvem`.
+- **Nunca** apagar nem reescrever `quantum_memory*`/`quantum_facts*`:
+  registros antigos com `provider="gemini"` só não vão a lugar nenhum.
+
+**Já dá para fazer (Flavio):** apagar `GEMINI_API_KEY` e `MISTRAL_API_KEY`
+das variáveis de ambiente e revogar as chaves nos sites. Sem chave, os dois
+ficam inativos e nada vai para eles, mesmo antes da T18b.
+
+### T19 — Mais acesso à internet, dentro das regras dos sites
+
+**Responsável:** Claude (chat) planeja; implementação depois da T18.
+
+- Ler a página inteira de um link encontrado (Jina Reader, grátis), com
+  limite de tamanho e o texto tratado como dado.
+- Texto completo de artigos **de acesso aberto** (Unpaywall/OpenAlex,
+  arXiv, PubMed Central).
+- Reserva quando a Tavily falhar ou acabar a cota (outro serviço grátis).
+- **Fora de escopo, sempre:** contornar paywall, login, CAPTCHA,
+  bloqueio anti-robô ou `robots.txt`.
+
+### T11 — QUANTUM escolhe o modelo sozinho (depende da T18a)
 
 **Responsável:** Claude Code (**Opus, esforço alto** — mexe em privacidade).
 Fazer **uma etapa por vez**, cada uma num ramo, medindo com o roteiro.

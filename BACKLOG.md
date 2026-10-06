@@ -55,33 +55,8 @@ mesmo com a regra 12. Gemini em HTTP 503/429.
 o Flavio escreve para treinar modelos, e foram os mais instáveis (429/503).
 No lugar: Ollama Cloud, Groq e GitHub Models (sem cartão, sem treino
 declarado), mais fontes científicas abertas. Ordem: T15 → T16 → T17 → T18 →
-T11. Os limites grátis mudam: conferir a documentação ao começar cada tarefa.
-
-### T16 — Peça única para serviços no formato OpenAI: Groq e GitHub Models
-
-**Responsável:** Claude Code (Sonnet, esforço médio).
-
-**Por quê:** Groq (≈30 pedidos/min, ≈1.000/dia por modelo) e GitHub Models
-(50/dia nos modelos grandes, 150/dia nos menores, 8 mil tokens de entrada)
-usam o mesmo formato de chamada. Uma classe configurável evita uma tarefa
-por serviço.
-
-**O que fazer:**
-- Transformar o `MistralProvider` em `ProvedorCompativelOpenAI`, configurado
-  por: nome, URL, variável da chave, variável do modelo, modelo padrão.
-- Configurar **`groq`** (chave `GROQ_API_KEY`) e **`github`** (token do
-  GitHub com permissão `models:read` em `GITHUB_MODELS_TOKEN`). Conferir URL
-  e modelos na documentação atual de cada um.
-- Cada serviço é um domínio de privacidade próprio em `PROVEDORES_NUVEM`;
-  comandos `usar groq` e `usar github`.
-- Contexto grande demais para o limite do serviço (ex.: 8 mil tokens no
-  GitHub) vira mensagem clara, não erro estranho.
-
-**Pronto quando:** os testes da T8 passam na classe nova; testes simulados
-para Groq e GitHub (resposta, erros, chave ausente, privacidade, comandos).
-
-**Para o Flavio:** tentar o cadastro no Groq de novo (janela anônima, sem
-VPN) e criar o token do GitHub (passo a passo no chat).
+T11. **Atualização 06/10:** o GitHub Models foi encerrado em 30/07/2026;
+a T16 ficou só com o Groq. Os limites grátis mudam: conferir a documentação ao começar cada tarefa.
 
 ### T17 — Fontes científicas abertas: Wikipédia e OpenAlex
 
@@ -105,7 +80,7 @@ autor, ano e link. Melhor que busca genérica para um assistente de ciência.
 **Pronto quando:** testes simulados cobrem resultado, nada encontrado,
 erros, conteúdo malicioso tratado como dado e o aviso antes do envio.
 
-### T18 — Remover o Gemini e a Mistral (depende da T15 e da T16)
+### T18 — Remover o Gemini e a Mistral (depende da T15 e da T16, feitas)
 
 **Responsável:** Claude Code (**Opus, esforço alto** — privacidade e
 verificação).
@@ -337,6 +312,14 @@ falha crítica.
 
 ## Feito
 
+- **T16 — peça única no formato da OpenAI + Groq** (feita pelo Claude no
+  chat) — `ProvedorCompativelOpenAI` configurável (nome, URL, variáveis de
+  chave e modelo); `MistralProvider` virou configuração; `GroqProvider`
+  (`openai/gpt-oss-120b`, `GROQ_API_KEY`, `GROQ_MODELO`), comando
+  `usar groq`, domínio de privacidade próprio, `avaliar_roteiro.py groq`
+  com pausa de 20 s (limite de 8 mil tokens/min). Erro 413 (conversa grande
+  demais) com mensagem própria. **GitHub Models ficou de fora: o serviço
+  foi encerrado em 30/07/2026.**
 - **T15 — Ollama Cloud como serviço de nuvem** (Claude Code) — novo
   `OllamaNuvemProvider` (domínio `ollama_nuvem`, separado do `local`, em
   `PROVEDORES_NUVEM`), pela mesma biblioteca `ollama`, com endereço

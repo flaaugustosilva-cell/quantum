@@ -100,6 +100,17 @@ MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
 MISTRAL_MODELO_PADRAO = "mistral-small-latest"
 MISTRAL_TIMEOUT = 60  # segundos
 MISTRAL_TEMPERATURE = 0.3
+
+# --- Groq (nuvem) ---
+
+# Mesmo formato da OpenAI. Chave em GROQ_API_KEY (console.groq.com/keys);
+# modelo trocável pela variável GROQ_MODELO. Plano grátis em 06/10/2026:
+# 30 pedidos/min, 1.000/dia e 8 mil tokens/min por modelo. O Groq declara
+# não treinar com os dados.
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODELO_PADRAO = "openai/gpt-oss-120b"
+GROQ_TIMEOUT = 60  # segundos
+GROQ_TEMPERATURE = 0.3
 # Chaves de API: só caracteres ASCII visíveis, sem aspas. Pontos, '/', '+'
 # e '=' são aceitos (a chave do Ollama Cloud tem ponto). Espaço, aspas
 # (inclusive as curvas do Word) e acentos quebrariam o cabeçalho HTTP.
@@ -121,7 +132,7 @@ PROVEDOR_LOCAL = "local"
 # entrar nesta lista. Serviços que só recebem a consulta de pesquisa (como a
 # Tavily) ficam fora: eles nunca recebem contexto. Um provedor
 # que não seja 'local' nem esteja aqui não recebe histórico nem nome.
-PROVEDORES_NUVEM = frozenset({"gemini", "mistral", "ollama_nuvem"})
+PROVEDORES_NUVEM = frozenset({"gemini", "mistral", "ollama_nuvem", "groq"})
 
 # Serviço que faz a pesquisa web quando não há chave da Tavily (ver
 # web_search.servico_pesquisa_web) e serviço que faz a verificação
@@ -135,6 +146,7 @@ NOMES_PROVEDORES = {
     "gemini": "Gemini",
     "mistral": "Mistral",
     "ollama_nuvem": "Ollama Cloud",
+    "groq": "Groq",
     "tavily": "Tavily",
 }
 
@@ -596,42 +608,68 @@ class GeminiProvider(AIProvider):
 
 
 # ============================================================
-# MISTRAL (NUVEM)
+# SERVIÇOS NO FORMATO DA OPENAI (MISTRAL, GROQ...)
 # ============================================================
 
-class MistralProvider(AIProvider):
-    """Segundo serviço de nuvem, para quando o Gemini estiver fora do ar.
+# Nomes de modelo desses serviços podem ter '/', ex.: openai/gpt-oss-120b.
+_PADRAO_NOME_MODELO_API = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}")
 
-    Usa a API de chat da Mistral pelo httpx. A verificação científica
-    continua só no Gemini: no modo Mistral a resposta fica não verificada.
+
+def nome_modelo_api_valido(nome):
+    """Formato de nome de modelo aceito para os serviços de nuvem."""
+    return isinstance(nome, str) and _PADRAO_NOME_MODELO_API.fullmatch(nome) is not None
+
+
+class ProvedorCompativelOpenAI(AIProvider):
+    """Peça única para serviços de chat no formato da OpenAI.
+
+    Cada serviço é só uma configuração: nome, artigo ("a"/"o", para as
+    mensagens), URL, variável da chave, variável do modelo e modelo
+    padrão. Usa o httpx. A verificação científica continua só no Gemini:
+    nestes modos a resposta fica não verificada.
     """
 
-    nome = "Mistral"
-
-    def __init__(self, post=None):
-        self.api_key = (os.getenv("MISTRAL_API_KEY") or "").strip()
-        modelo = (os.getenv("MISTRAL_MODELO") or "").strip()
-        self.modelo = modelo or MISTRAL_MODELO_PADRAO
+    def __init__(self, nome, artigo, url, variavel_chave, variavel_modelo,
+                 modelo_padrao, timeout=60, temperatura=0.3, post=None):
+        self.nome = nome
+        self._artigo = artigo
+        self._url = url
+        self._variavel_chave = variavel_chave
+        self._variavel_modelo = variavel_modelo
+        self._timeout = timeout
+        self._temperatura = temperatura
+        self.api_key = (os.getenv(variavel_chave) or "").strip()
+        modelo = (os.getenv(variavel_modelo) or "").strip()
+        self.modelo = modelo or modelo_padrao
         # 'post' existe para os testes simularem a internet.
         self._post = post or httpx.post
 
+    # "a Mistral" / "o Groq"; "da Mistral" / "do Groq".
+    def _o(self, maiuscula=False):
+        texto = f"{self._artigo} {self.nome}"
+        return texto[0].upper() + texto[1:] if maiuscula else texto
+
+    def _do(self):
+        return f"d{self._artigo} {self.nome}"
+
     def _motivo_inativo(self):
+        chave = self._variavel_chave
         if not self.api_key:
-            return "MISTRAL_API_KEY não encontrada."
+            return f"{chave} não encontrada."
         if not _PADRAO_CHAVE_API.fullmatch(self.api_key):
             return (
-                "A MISTRAL_API_KEY tem caracteres inválidos (aspas, acento "
+                f"A {chave} tem caracteres inválidos (aspas, acento "
                 "ou espaço no meio). Cole a chave de novo."
             )
-        if not nome_modelo_ollama_valido(self.modelo):
-            return "O nome em MISTRAL_MODELO é inválido."
+        if not nome_modelo_api_valido(self.modelo):
+            return f"O nome em {self._variavel_modelo} é inválido."
         return None
 
     def status(self):
         motivo = self._motivo_inativo()
         if motivo:
             return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": motivo}
-        return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Chave da Mistral configurada."}
+        return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": f"Chave {self._do()} configurada."}
 
     def gerar_resposta(self, contexto):
         motivo = self._motivo_inativo()
@@ -640,23 +678,23 @@ class MistralProvider(AIProvider):
 
         try:
             resposta = self._post(
-                MISTRAL_URL,
+                self._url,
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json={
                     "model": self.modelo,
                     "messages": [{"role": "user", "content": contexto}],
-                    "temperature": MISTRAL_TEMPERATURE,
+                    "temperature": self._temperatura,
                 },
-                timeout=MISTRAL_TIMEOUT,
+                timeout=self._timeout,
             )
         except httpx.TimeoutException:
             raise ErroProvedor(
-                f"A Mistral demorou mais de {MISTRAL_TIMEOUT} segundos para responder."
+                f"{self._o(True)} demorou mais de {self._timeout} segundos para responder."
             ) from None
         except httpx.HTTPError:
             # A mensagem original não é mostrada: só a nossa.
             raise ErroProvedor(
-                "Falha de conexão com a Mistral. Confira a internet e tente de novo."
+                f"Falha de conexão com {self._o()}. Confira a internet e tente de novo."
             ) from None
 
         codigo = resposta.status_code
@@ -669,32 +707,41 @@ class MistralProvider(AIProvider):
             dados = None
         texto = self._extrair_texto(dados)
         if not texto:
-            raise ErroProvedor("A Mistral não retornou texto.")
+            raise ErroProvedor(f"{self._o(True)} não retornou texto.")
         return texto
 
     def _mensagem_erro_http(self, codigo):
         if codigo in (401, 403):
             return (
-                f"A chave MISTRAL_API_KEY foi recusada (HTTP {codigo}). "
+                f"A chave {self._variavel_chave} foi recusada (HTTP {codigo}). "
                 "Confira se ela está correta e ativa."
             )
         if codigo == 404:
             return (
-                f"Modelo '{self.modelo}' não encontrado na Mistral (HTTP 404). "
-                "Confira a variável MISTRAL_MODELO."
+                f"Modelo '{self.modelo}' não encontrado n{self._artigo} {self.nome} (HTTP 404). "
+                f"Confira a variável {self._variavel_modelo}."
+            )
+        if codigo == 413:
+            return (
+                f"A conversa ficou grande demais para o limite {self._do()} "
+                "(HTTP 413). Tente uma pergunta mais curta ou espere um minuto."
             )
         if codigo == 429:
             return (
-                "Limite de requisições da Mistral atingido (HTTP 429). "
+                f"Limite de requisições {self._do()} atingido (HTTP 429). "
                 "Aguarde um pouco e tente de novo."
             )
         if codigo >= 500:
-            return f"O servidor da Mistral está temporariamente indisponível (HTTP {codigo})."
-        return f"A Mistral recusou a requisição (HTTP {codigo})."
+            return f"O servidor {self._do()} está temporariamente indisponível (HTTP {codigo})."
+        return f"{self._o(True)} recusou a requisição (HTTP {codigo})."
 
     @staticmethod
     def _extrair_texto(dados):
-        """choices[0].message.content: texto, ou lista de pedaços de texto."""
+        """choices[0].message.content: texto, ou lista de pedaços de texto.
+
+        O raciocínio de modelos como o gpt-oss vem num campo separado
+        ('reasoning') e não é mostrado.
+        """
         try:
             conteudo = dados["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError):
@@ -710,6 +757,26 @@ class MistralProvider(AIProvider):
         return conteudo.strip()
 
 
+class MistralProvider(ProvedorCompativelOpenAI):
+    """Mistral (será removida na T18: o plano grátis pode treinar com os dados)."""
+
+    def __init__(self, post=None):
+        super().__init__(
+            "Mistral", "a", MISTRAL_URL, "MISTRAL_API_KEY", "MISTRAL_MODELO",
+            MISTRAL_MODELO_PADRAO, MISTRAL_TIMEOUT, MISTRAL_TEMPERATURE, post,
+        )
+
+
+class GroqProvider(ProvedorCompativelOpenAI):
+    """Groq: modelos abertos grandes e muito rápidos, plano grátis sem cartão."""
+
+    def __init__(self, post=None):
+        super().__init__(
+            "Groq", "o", GROQ_URL, "GROQ_API_KEY", "GROQ_MODELO",
+            GROQ_MODELO_PADRAO, GROQ_TIMEOUT, GROQ_TEMPERATURE, post,
+        )
+
+
 # ============================================================
 # MOTOR DE IA
 # ============================================================
@@ -721,6 +788,7 @@ class AIEngine:
             "gemini": GeminiProvider(),
             "mistral": MistralProvider(),
             "ollama_nuvem": OllamaNuvemProvider(),
+            "groq": GroqProvider(),
         }
         self.provedor_atual = "local"
 

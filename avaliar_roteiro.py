@@ -5,6 +5,7 @@ Uso:
     python avaliar_roteiro.py gemini
     python avaliar_roteiro.py mistral
     python avaliar_roteiro.py nuvem      (Ollama Cloud)
+    python avaliar_roteiro.py groq
 
 Tudo roda no mesmo processo: o input() e o print() do main.py são trocados
 por versões que leem as mensagens do roteiro e guardam a saída. A memória e
@@ -38,6 +39,9 @@ PAUSA_ENTRE_MENSAGENS_MISTRAL = 2  # segundos
 # O plano grátis do Ollama Cloud aceita 1 pedido por vez, e o roteiro já
 # manda um de cada vez: não precisa de pausa.
 PAUSA_ENTRE_MENSAGENS_NUVEM = 0  # segundos
+# O plano grátis do Groq aceita 8 mil tokens por minuto, e cada mensagem do
+# roteiro (contexto + resposta + raciocínio) pode passar de 2 mil.
+PAUSA_ENTRE_MENSAGENS_GROQ = 20  # segundos
 
 # Serviços de nuvem que o roteiro sabe avaliar:
 # nome no comando -> (nome nas mensagens, pausa, variável da chave).
@@ -45,6 +49,7 @@ NUVENS = {
     "gemini": ("Gemini", PAUSA_ENTRE_MENSAGENS_GEMINI, "GEMINI_API_KEY"),
     "mistral": ("Mistral", PAUSA_ENTRE_MENSAGENS_MISTRAL, "MISTRAL_API_KEY"),
     "nuvem": ("Ollama Cloud", PAUSA_ENTRE_MENSAGENS_NUVEM, "OLLAMA_API_KEY"),
+    "groq": ("Groq", PAUSA_ENTRE_MENSAGENS_GROQ, "GROQ_API_KEY"),
 }
 # Nome no comando -> nome do provedor no AIEngine, quando são diferentes.
 PROVEDOR_DO_COMANDO = {"nuvem": "ollama_nuvem"}
@@ -224,7 +229,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
 def principal(argumentos):
     if len(argumentos) != 1:
-        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b, nuvem, gemini ou mistral)")
+        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b, nuvem, groq, gemini ou mistral)")
         return 2
     try:
         caminho, media = executar_roteiro(argumentos[0], ler_mensagens())

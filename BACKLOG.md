@@ -136,7 +136,17 @@ ligado o modo automático (`usar automatico`).
 modelo: perguntar a um modelo "para onde mando isto?" custaria dezenas de
 segundos neste computador.
 
-**Etapa 1 — reserva entre nuvens.** Em modo de nuvem, se o provedor atual
+**Etapa 1 — FEITA (v1.8.0, ramo `t11-reserva-nuvens`).** Respostas do
+Flavio (06/10): o 402 aciona o plano B; a troca vale só para aquela
+resposta; verificador que falha deixa a resposta "não verificada". Regras
+a mais, por segurança: sem plano B com `verificar desligado` ou com o nome
+ou um fato do Flavio na pergunta; a resposta do plano B fica sem
+verificação (o verificador seria o serviço que acabou de falhar); o
+roteiro desliga o plano B. **Falta medir:** rodar o roteiro nos dois
+modos de nuvem (o plano B não muda as notas, porque fica desligado na
+rodada) e testar à mão um 429 de verdade.
+
+Texto original: **Etapa 1 — reserva entre nuvens.** Em modo de nuvem, se o provedor atual
 der 429, 503 ou timeout, tentar o próximo serviço de nuvem (ex.: Ollama Cloud ↔ Groq)
 e avisar qual respondeu. **Avisar uma vez por sessão, ANTES da primeira
 troca de serviço.** Gravar o registro com o `provider` de **quem realmente
@@ -349,6 +359,14 @@ falha crítica.
 
 ## Feito
 
+- **v1.8.0 — T11 etapa 1: plano B entre nuvens** — em modo de nuvem, se o
+  Ollama Cloud ou o Groq falhar por 402, 429, 5xx ou demora, só a pergunta
+  atual vai ao outro serviço, com o contexto filtrado para ele (T6). Aviso
+  uma vez por sessão antes da primeira troca; "↪ Plano B" a cada envio;
+  "Respondida pelo … (plano B)". Gravado com o `provider` de quem
+  respondeu, como `nao_verificada`. Nunca no modo local, com `verificar
+  desligado` nem com o nome ou um fato do Flavio na pergunta. O
+  `avaliar_roteiro.py` desliga o plano B. Testes em `test_t11_plano_b.py`.
 - **v1.7.5 — Ctrl+C nas consultas e na verificação** — Ctrl+C durante
   `pesquisar`, `wikipedia` e `artigos` volta ao prompt com "Consulta
   interrompida.", sem erro longo e sem gravar nada. Ctrl+C só na verificação

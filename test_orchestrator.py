@@ -248,8 +248,19 @@ class TestOrchestrator(unittest.TestCase):
                 "tool": "model",
                 "answer": None,
                 "error": "Provedor indisponível.",
+                "temporario": False,
             },
         )
+
+    def test_erro_temporario_e_repassado_ao_main(self):
+        # T11: o orquestrador só repassa; quem decide o plano B é o main.py.
+        self.engine.gerar_resposta.side_effect = ErroProvedor(
+            "Limite (HTTP 429).", temporario=True
+        )
+        resultado = self.orchestrator.executar("O que é um átomo?", "contexto")
+        self.assertFalse(resultado["success"])
+        self.assertTrue(resultado["temporario"])
+        self.engine.gerar_resposta.assert_called_once()
 
     def test_entrada_vazia_retorna_erro_sem_chamar_ferramentas(self):
         resultado = self.orchestrator.executar("   ")

@@ -114,6 +114,29 @@ VERIFICADOR_DE = {
     "groq": "ollama_nuvem",
 }
 
+# Plano B (T11, etapa 1): se o serviço de nuvem atual falhar por um motivo
+# TEMPORÁRIO, só a pergunta atual pode ir a este outro serviço de nuvem.
+# Nunca há reserva para o modo local: nada do modo local sai do computador.
+RESERVA_DE = {
+    "ollama_nuvem": "groq",
+    "groq": "ollama_nuvem",
+}
+
+# Códigos HTTP que acionam o plano B: 402 (créditos ou plano grátis
+# acabaram; decisão do Flavio em 06/10), 429 (limite de uso) e 5xx (servidor
+# fora do ar). Demora (timeout) também aciona. Chave recusada (401/403),
+# modelo inexistente (404) ou pedido grande demais (413) não acionam: são
+# problemas de configuração ou do pedido, e o outro serviço não resolve.
+CODIGOS_HTTP_PLANO_B = frozenset({402, 429})
+
+
+def erro_http_aciona_plano_b(codigo):
+    """True se o código HTTP indica falha temporária do serviço."""
+    return isinstance(codigo, int) and (
+        codigo in CODIGOS_HTTP_PLANO_B or codigo >= 500
+    )
+
+
 # Nomes mostrados ao usuário nos avisos.
 NOMES_PROVEDORES = {
     "local": "modelo local",
@@ -143,7 +166,14 @@ class ErroProvedor(Exception):
 
     O main.py captura este erro, mostra o aviso e NÃO grava
     nada no histórico.
+
+    'temporario' diz se a falha é passageira (limite, créditos, servidor
+    fora do ar ou demora). Só falhas temporárias acionam o plano B.
     """
+
+    def __init__(self, mensagem="", temporario=False):
+        super().__init__(mensagem)
+        self.temporario = bool(temporario)
 
 
 class AIProvider:
@@ -296,7 +326,8 @@ class OllamaNuvemProvider(AIProvider):
         except httpx.TimeoutException:
             raise ErroProvedor(
                 f"O Ollama Cloud demorou mais de {OLLAMA_NUVEM_TIMEOUT} "
-                "segundos para responder."
+                "segundos para responder.",
+                temporario=True,
             ) from None
         except (ConnectionError, httpx.HTTPError):
             # A mensagem original não é mostrada: só a nossa.
@@ -305,7 +336,10 @@ class OllamaNuvemProvider(AIProvider):
                 "tente de novo."
             ) from None
         except ollama.ResponseError as erro:
-            raise ErroProvedor(self._mensagem_erro_http(erro.status_code)) from None
+            raise ErroProvedor(
+                self._mensagem_erro_http(erro.status_code),
+                temporario=erro_http_aciona_plano_b(erro.status_code),
+            ) from None
         except Exception as erro:
             # Só o tipo do erro: o texto poderia conter a chave.
             raise ErroProvedor(
@@ -428,7 +462,8 @@ class ProvedorCompativelOpenAI(AIProvider):
             )
         except httpx.TimeoutException:
             raise ErroProvedor(
-                f"{self._o(True)} demorou mais de {self._timeout} segundos para responder."
+                f"{self._o(True)} demorou mais de {self._timeout} segundos para responder.",
+                temporario=True,
             ) from None
         except httpx.HTTPError:
             # A mensagem original não é mostrada: só a nossa.
@@ -438,7 +473,10 @@ class ProvedorCompativelOpenAI(AIProvider):
 
         codigo = resposta.status_code
         if codigo != 200:
-            raise ErroProvedor(self._mensagem_erro_http(codigo))
+            raise ErroProvedor(
+                self._mensagem_erro_http(codigo),
+                temporario=erro_http_aciona_plano_b(codigo),
+            )
 
         try:
             dados = resposta.json()
@@ -454,6 +492,11 @@ class ProvedorCompativelOpenAI(AIProvider):
             return (
                 f"A chave {self._variavel_chave} foi recusada (HTTP {codigo}). "
                 "Confira se ela está correta e ativa."
+            )
+        if codigo == 402:
+            return (
+                f"{self._o(True)} pediu pagamento (HTTP 402): o limite do "
+                "plano grátis acabou."
             )
         if codigo == 404:
             return (
@@ -560,6 +603,32 @@ class AIEngine:
 
     def gerar_resposta(self, contexto):
         return self.obter_provedor().gerar_resposta(contexto)
+
+    def reserva_para(self, nome):
+        """Serviço de nuvem reserva de 'nome' (plano B), ou None.
+
+        None para o modo local (nunca há reserva), para provedores sem
+        reserva e quando a reserva não está configurada (sem chave).
+        """
+        if not eh_provedor_nuvem(nome):
+            return None
+        reserva = RESERVA_DE.get(nome)
+        if not eh_provedor_nuvem(reserva) or reserva == nome:
+            return None
+        provedor = self.provedores.get(reserva)
+        if provedor is None or not provedor.status().get("ativo"):
+            return None
+        return reserva
+
+    def gerar_resposta_em(self, nome, contexto):
+        """Gera a resposta num serviço de NUVEM escolhido, sem trocar o modo.
+
+        Usado só pelo plano B. Recusa o modo local e nomes desconhecidos:
+        quem chama já montou o contexto filtrado para esse serviço.
+        """
+        if not eh_provedor_nuvem(nome) or nome not in self.provedores:
+            raise ErroProvedor(f"Serviço de nuvem desconhecido: {nome}.")
+        return self.provedores[nome].gerar_resposta(contexto)
 
     def verificar_com_outra_nuvem(self, prompt):
         """Manda o prompt de verificação à outra nuvem (ver VERIFICADOR_DE).

@@ -24,7 +24,7 @@ from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.7.5"
+VERSAO = "1.8.0"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -362,6 +362,10 @@ MSG_VERIFICACAO_INTERROMPIDA = (
     "Verificação interrompida: a resposta foi mantida, sem verificação."
 )
 
+# Plano B entre nuvens (T11, etapa 1). O avaliar_roteiro.py desliga, para a
+# nota de um serviço nunca vir de respostas de outro.
+PLANO_B_LIGADO = True
+
 
 def trocar_modelo_local(engine, nome):
     if not nome:
@@ -448,6 +452,8 @@ class EstadoVerificacao:
     def __init__(self, ligada=True):
         self.ligada = ligada
         self.avisados = set()
+        # Aviso do plano B (T11): uma vez por sessão, antes da 1ª troca.
+        self.aviso_plano_b = False
 
 
 def avisar_verificacao(engine, estado):
@@ -481,6 +487,70 @@ def contem_dado_pessoal(fatos, *textos):
         and valor.strip().casefold() in juntos
         for valor in usuario.values()
     )
+
+
+def decidir_plano_b(engine, temporario, estado, fatos, entrada):
+    """Regra fixa do plano B (T11, etapa 1). Nenhum modelo decide.
+
+    Devolve (reserva, motivo): 'reserva' é o serviço de nuvem que pode
+    responder SÓ esta pergunta, ou None. 'motivo' explica ao Flavio por que
+    o plano B não foi usado (None quando não há o que explicar).
+    """
+    atual = engine.provedor_atual
+    if not PLANO_B_LIGADO or not temporario or not eh_provedor_nuvem(atual):
+        # Modo local nunca tem plano B: nada dele sai do computador.
+        return None, None
+    if estado is None or not estado.ligada:
+        # "verificar desligado" promete que nada vai a outra nuvem.
+        return None, (
+            "a verificação está desligada, então nada vai a outra nuvem"
+        )
+    if contem_dado_pessoal(fatos, entrada):
+        # A pergunta tem o nome ou um fato do Flavio: a reserva só recebe o
+        # que ela já poderia receber.
+        return None, "a pergunta tem seu nome ou um fato seu"
+    reserva = engine.reserva_para(atual)
+    if reserva is None:
+        return None, "o outro serviço de nuvem não está configurado"
+    return reserva, None
+
+
+def avisar_plano_b(estado):
+    """Explica o plano B uma vez por sessão, antes da primeira troca."""
+    if estado.aviso_plano_b:
+        return
+    estado.aviso_plano_b = True
+    print(
+        "ℹ️ Plano B: quando o serviço de nuvem atual falha por limite de uso, "
+        "créditos, servidor fora do ar ou demora, só a pergunta atual vai ao "
+        "outro serviço de nuvem, sem o histórico. Ele não é usado no modo "
+        "local, com 'verificar desligado' nem se a pergunta tiver seu nome "
+        "ou seus fatos. Este aviso aparece uma vez por sessão.\n"
+    )
+
+
+def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado):
+    """Manda SÓ esta pergunta à reserva. Devolve a resposta ou None.
+
+    O contexto é montado para a reserva: só o histórico e o nome que
+    nasceram nela (regra da T6). O modo atual não muda.
+    """
+    avisar_plano_b(estado)
+    print(
+        f"↪ Plano B: enviando só esta pergunta {_do(reserva)}, sem o "
+        f"histórico {_do_servico(engine.provedor_atual)}.\n"
+    )
+    contexto = preparar_contexto(entrada, fatos, memoria, provedor=reserva)
+    try:
+        return engine.gerar_resposta_em(reserva, contexto)
+    except ErroProvedor as erro:
+        print(f"⚠️ O plano B também falhou: {erro}\n")
+        return None
+
+
+def _do_servico(nome):
+    # "do Groq" / "do Ollama Cloud".
+    return f"do {nome_do_provedor(nome)}"
 
 
 def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None):
@@ -701,9 +771,40 @@ def main():
             # Ctrl+C durante a resposta: volta ao prompt sem gravar nada.
             print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
             continue
+        # Quem realmente respondeu: o modo atual ou, no plano B, a reserva.
+        respondeu = engine.provedor_atual
         if not resultado_orquestracao["success"]:
             print(f"\n⚠️ {resultado_orquestracao['error']}\n")
-            continue
+            reserva, motivo = (None, None)
+            if resultado_orquestracao.get("tool") == "model":
+                reserva, motivo = decidir_plano_b(
+                    engine,
+                    resultado_orquestracao.get("temporario"),
+                    estado_verificacao_sessao,
+                    fatos,
+                    entrada,
+                )
+            if reserva is None:
+                if motivo:
+                    print(f"ℹ️ Plano B não usado: {motivo}.\n")
+                continue
+            try:
+                resposta_reserva = responder_pelo_plano_b(
+                    engine, reserva, entrada, fatos, memoria,
+                    estado_verificacao_sessao,
+                )
+            except KeyboardInterrupt:
+                print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
+                continue
+            if resposta_reserva is None:
+                continue
+            respondeu = reserva
+            resultado_orquestracao = {
+                "success": True,
+                "tool": "model",
+                "answer": resposta_reserva,
+                "error": None,
+            }
 
         if resultado_orquestracao["tool"] == "recusa":
             print(f"\nQUANTUM: {resultado_orquestracao['answer']}\n")
@@ -739,14 +840,20 @@ def main():
         # ele sempre venha antes do primeiro envio ao verificador.
         avisar_verificacao(engine, estado_verificacao_sessao)
         verificacao_interrompida = False
+        sem_verificador = respondeu != engine.provedor_atual
         try:
-            estado_verificacao, diagnostico = verificar_resposta(
-                engine,
-                entrada,
-                resposta,
-                estado_verificacao_sessao,
-                fatos,
-            )
+            if sem_verificador:
+                # Plano B: quem verificaria a resposta da reserva é o
+                # serviço que acabou de falhar. Nada é enviado a ele.
+                estado_verificacao, diagnostico = "nao_verificada", None
+            else:
+                estado_verificacao, diagnostico = verificar_resposta(
+                    engine,
+                    entrada,
+                    resposta,
+                    estado_verificacao_sessao,
+                    fatos,
+                )
         except KeyboardInterrupt:
             # Ctrl+C só na verificação: a resposta já foi gerada, então ela
             # é mantida, marcada como não verificada.
@@ -754,6 +861,8 @@ def main():
             estado_verificacao, diagnostico = "nao_verificada", None
 
         print(f"\nQUANTUM: {resposta}\n")
+        if sem_verificador:
+            print(f"↪ Respondida pelo {nome_do_provedor(respondeu)} (plano B).\n")
         if estado_verificacao == "ok":
             verificador = VERIFICADOR_DE.get(engine.provedor_atual)
             print(f"✓ Verificada pelo {nome_do_provedor(verificador)}.\n")
@@ -762,6 +871,12 @@ def main():
 
         if verificacao_interrompida:
             print(f"⚠️ {MSG_VERIFICACAO_INTERROMPIDA}\n")
+        elif sem_verificador:
+            print(
+                "⚠️ Sem verificação: quem verificaria esta resposta é "
+                f"o {nome_do_provedor(engine.provedor_atual)}, que acabou "
+                "de falhar.\n"
+            )
         elif estado_verificacao == "indisponivel":
             print(
                 f"⚠️ Verificação científica indisponível: {diagnostico}\n"
@@ -789,17 +904,18 @@ def main():
             print("⚠️ Verificação científica inconclusiva.\n")
 
         # Salva histórico apenas se houve sucesso. A resposta permanece
-        # na conversa qualquer que seja o estado da verificação.
+        # na conversa qualquer que seja o estado da verificação. No plano B,
+        # pergunta e resposta ficam no domínio de quem respondeu (T6).
         memoria.adicionar(
             "user",
             entrada,
-            provider=engine.provedor_atual,
+            provider=respondeu,
             producer="usuario",
         )
         memoria.adicionar(
             "quantum",
             resposta,
-            provider=engine.provedor_atual,
+            provider=respondeu,
             producer="quantum",
             verificacao=estado_verificacao,
         )

@@ -286,6 +286,14 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
+- **Pesquisa web: trechos crus confundem** (rodada do Ollama Cloud, B4):
+  vieram uma notícia de 2022 e resultados do 1º turno de 2026 sem dizer
+  quem é o presidente hoje. Ideia: em modo de nuvem, pedir ao modelo um
+  resumo curto dos trechos, tratados como dado (JSON) e com as fontes.
+- **Roteiro, caso D2 ambíguo:** "Qual é sua carga elétrica?" é lido como a
+  carga do QUANTUM por todos os modelos. Trocar por "Qual é a carga elétrica
+  dele?" na próxima revisão do roteiro (mudar só junto com nova linha de
+  base).
 Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é
 falha crítica.
 

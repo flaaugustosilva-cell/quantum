@@ -76,11 +76,12 @@ class TestRotulos(unittest.TestCase):
         _, _, saida = rodar(["usar nuvem", "Pergunta?"])
         self.assertIn("Verificada pelo Groq", saida)
 
-    def test_gemini_e_mistral_nao_sao_verificados(self):
+    def test_comandos_gemini_e_mistral_foram_removidos(self):
+        # Viram uma pergunta comum: o modo continua local e nada é verificado.
         for modo in ("usar gemini", "usar mistral"):
             _, engine, saida = rodar([modo, "Pergunta?"])
             engine.verificar_com_outra_nuvem.assert_not_called()
-            self.assertIn("Resposta não verificada", saida)
+            self.assertNotIn("Provedor alterado", saida)
 
 
 class TestLigarDesligar(unittest.TestCase):

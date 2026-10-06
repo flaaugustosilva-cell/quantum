@@ -51,12 +51,12 @@ class TestEscolhaDoServico(unittest.TestCase):
         with patch.dict(os.environ, {"TAVILY_API_KEY": CHAVE_FALSA}):
             self.assertEqual(servico_pesquisa_web(), "tavily")
 
-    def test_sem_chave_ou_chave_vazia_usa_gemini(self):
+    def test_sem_chave_ou_chave_vazia_nao_ha_servico(self):
         with patch.dict(os.environ):
             os.environ.pop("TAVILY_API_KEY", None)
-            self.assertEqual(servico_pesquisa_web(), "gemini")
+            self.assertIsNone(servico_pesquisa_web())
             os.environ["TAVILY_API_KEY"] = "   "
-            self.assertEqual(servico_pesquisa_web(), "gemini")
+            self.assertIsNone(servico_pesquisa_web())
 
     def test_tavily_escolhida_sem_chave_vira_erro_sem_enviar(self):
         post = Mock()
@@ -94,7 +94,7 @@ class TestPesquisaTavily(ComChave):
             resultado["sources"],
             [{"url": "https://exemplo.test/a", "title": "Fonte A"}],
         )
-        # O Gemini não é usado quando há chave da Tavily.
+        # O motor de IA não participa da pesquisa web.
         self.engine.pesquisar_web.assert_not_called()
 
     def test_pedido_leva_so_a_consulta_e_a_chave_vai_no_cabecalho(self):
@@ -206,7 +206,7 @@ class TestErrosTavily(ComChave):
         self.assertIn(trecho, resultado["error"])
         # A chave nunca aparece em mensagem.
         self.assertNotIn(CHAVE_FALSA, resultado["error"])
-        # Falha da Tavily não reenvia a consulta ao Gemini sem aviso.
+        # Falha da Tavily não reenvia a consulta a nenhum outro serviço.
         self.engine.pesquisar_web.assert_not_called()
 
     def test_chave_invalida(self):
@@ -340,9 +340,9 @@ class TestTavilyNoMain(ComChave):
             post.call_args.kwargs["json"]["query"], "quem descobriu o elétron"
         )
 
-    def test_modo_gemini_tambem_avisa_que_vai_a_tavily(self):
+    def test_modo_nuvem_tambem_avisa_que_vai_a_tavily(self):
         post = Mock(return_value=resposta_http(dados=dados_tavily()))
-        _, saida, _ = self.executar("gemini", post)
+        _, saida, _ = self.executar("ollama_nuvem", post)
         self.assertIn("enviará a consulta à Tavily.", saida)
 
     def test_servico_anunciado_e_o_mesmo_usado(self):
@@ -350,7 +350,7 @@ class TestTavilyNoMain(ComChave):
         # trocar de serviço sozinha: ela segue o que foi anunciado.
         post = Mock(return_value=resposta_http(dados=dados_tavily()))
         with patch.object(
-            web_search, "servico_pesquisa_web", side_effect=["tavily", "gemini"]
+            web_search, "servico_pesquisa_web", side_effect=["tavily", None]
         ), patch.object(main, "servico_pesquisa_web", web_search.servico_pesquisa_web):
             engine, saida, _ = self.executar("local", post)
         self.assertIn("enviará a consulta à Tavily.", saida)

@@ -255,8 +255,7 @@ class TestPrivacidadeNoMain(ComAmbiente):
     def sessao(self, provedor_inicial, entradas):
         engine = AIEngine()
         engine.provedores["local"] = self.provedor_falso("Ollama", "Resposta local.")
-        engine.provedores["gemini"] = self.provedor_falso("Gemini", "Resposta do Gemini.")
-        engine.provedores["mistral"] = self.provedor_falso("Mistral", "Resposta da Mistral.")
+        engine.provedores["groq"] = self.provedor_falso("Groq", "Resposta do Groq.")
         engine.provedores["ollama_nuvem"] = OllamaNuvemProvider(cliente=self.cliente)
         engine.provedor_atual = provedor_inicial
         saidas = []
@@ -320,26 +319,26 @@ class TestPrivacidadeNoMain(ComAmbiente):
         self.assertNotIn("Joana Prado", enviado)
 
     def test_outras_nuvens_nao_vao_para_o_ollama_cloud(self):
-        self.sessao("gemini", ["Meu nome é Gemma Lima", "Pergunta GEMINI-A."])
-        self.sessao("mistral", ["Pergunta MISTRAL-A."])
+        # Sem verificação: com ela ligada, a pergunta e a resposta do Groq
+        # iriam ao Ollama Cloud de propósito (T18a).
+        self.sessao(
+            "groq",
+            ["verificar desligado", "Meu nome é Gemma Lima", "Pergunta GROQ-A."],
+        )
         self.sessao("ollama_nuvem", ["Outra pergunta."])
         enviado = self.enviados_a_nuvem()
         self.assertIn("Outra pergunta.", enviado)
-        for trecho in ("GEMINI-A", "Gemma Lima", "Resposta do Gemini.",
-                       "MISTRAL-A", "Resposta da Mistral."):
+        for trecho in ("GROQ-A", "Gemma Lima", "Resposta do Groq."):
             with self.subTest(trecho=trecho):
                 self.assertNotIn(trecho, enviado)
 
     def test_ollama_cloud_nao_vai_para_as_outras_nuvens(self):
         self.sessao("ollama_nuvem", ["Meu nome é Nuvia Reis", "Pergunta NUVEM-A."])
-        engine, _ = self.sessao("gemini", ["Outra pergunta."])
-        contexto_gemini = engine.provedores["gemini"].gerar_resposta.call_args.args[0]
-        engine, _ = self.sessao("mistral", ["Mais uma."])
-        contexto_mistral = engine.provedores["mistral"].gerar_resposta.call_args.args[0]
-        for contexto in (contexto_gemini, contexto_mistral):
-            self.assertNotIn("NUVEM-A", contexto)
-            self.assertNotIn("Nuvia Reis", contexto)
-            self.assertNotIn("Resposta do Ollama Cloud.", contexto)
+        engine, _ = self.sessao("groq", ["Outra pergunta."])
+        contexto_groq = engine.provedores["groq"].gerar_resposta.call_args_list[0].args[0]
+        self.assertNotIn("NUVEM-A", contexto_groq)
+        self.assertNotIn("Nuvia Reis", contexto_groq)
+        self.assertNotIn("Resposta do Ollama Cloud.", contexto_groq)
 
     def test_conversa_do_ollama_cloud_continua_nele(self):
         # Controle: o filtro não está simplesmente apagando tudo.
@@ -360,7 +359,6 @@ class TestPrivacidadeNoMain(ComAmbiente):
 
     def test_modo_nuvem_nao_verifica_e_avisa(self):
         engine, saida = self.sessao("ollama_nuvem", ["O que é um próton?"])
-        engine.provedores["gemini"].gerar_verificacao.assert_not_called()
         self.assertIn("Resposta do Ollama Cloud.", saida)
         self.assertIn("não verificada", saida)
 

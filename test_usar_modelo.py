@@ -7,11 +7,11 @@ from test_main_calculator import MemoriaFake
 
 
 MODELO_PADRAO = OllamaProvider.modelo
-MODELO_GEMINI = "gemini-de-teste"
+MODELO_NUVEM = "nuvem-de-teste"
 
 
 def criar_engine(provedor_atual="local"):
-    """AIEngine real com Ollama simulado (sem rede) e Gemini falso."""
+    """AIEngine real com Ollama simulado (sem rede) e nuvem falsa."""
     local = OllamaProvider.__new__(OllamaProvider)
     local.cliente = Mock()
     local.cliente.chat.return_value = {
@@ -20,19 +20,28 @@ def criar_engine(provedor_atual="local"):
     local.cliente_status = Mock()
     local.cliente_status.list.side_effect = ConnectionError("sem Ollama no teste")
 
-    gemini = Mock()
-    gemini.modelo = MODELO_GEMINI
-    gemini.status.return_value = {
+    nuvem = Mock()
+    nuvem.modelo = MODELO_NUVEM
+    nuvem.status.return_value = {
         "ativo": True,
-        "provedor": "Gemini",
-        "modelo": MODELO_GEMINI,
+        "provedor": "Ollama Cloud",
+        "modelo": MODELO_NUVEM,
         "motivo": "Ok",
     }
 
     engine = AIEngine.__new__(AIEngine)
-    engine.provedores = {"local": local, "gemini": gemini}
+    # A verificação cruzada da nuvem vai ao Groq: aqui, um Groq falso.
+    groq = Mock()
+    groq.gerar_resposta.return_value = ""
+    groq.status.return_value = {
+        "ativo": False,
+        "provedor": "Groq",
+        "modelo": "groq-de-teste",
+        "motivo": "Falso",
+    }
+    engine.provedores = {"local": local, "ollama_nuvem": nuvem, "groq": groq}
     engine.provedor_atual = provedor_atual
-    return engine, local, gemini
+    return engine, local, nuvem
 
 
 class TestNomeModeloOllama(unittest.TestCase):
@@ -80,21 +89,21 @@ class TestAIEngineSelecionarModeloLocal(unittest.TestCase):
         self.assertEqual(local.modelo, "qwen3:1.7b")
 
     def test_nome_invalido_nao_troca_provedor(self):
-        engine, local, _ = criar_engine(provedor_atual="gemini")
+        engine, local, _ = criar_engine(provedor_atual="ollama_nuvem")
 
         self.assertFalse(engine.selecionar_modelo_local("qwen3 4b"))
 
-        self.assertEqual(engine.provedor_atual, "gemini")
+        self.assertEqual(engine.provedor_atual, "ollama_nuvem")
         self.assertEqual(local.modelo, MODELO_PADRAO)
 
-    def test_gemini_nao_e_afetado(self):
-        engine, _, gemini = criar_engine(provedor_atual="gemini")
+    def test_nuvem_nao_e_afetada(self):
+        engine, _, nuvem = criar_engine(provedor_atual="ollama_nuvem")
 
         engine.selecionar_modelo_local("qwen3:4b")
 
-        self.assertEqual(gemini.modelo, MODELO_GEMINI)
-        gemini.gerar_resposta.assert_not_called()
-        gemini.pesquisar_web.assert_not_called()
+        self.assertEqual(nuvem.modelo, MODELO_NUVEM)
+        nuvem.gerar_resposta.assert_not_called()
+        nuvem.pesquisar_web.assert_not_called()
 
     def test_proxima_resposta_usa_modelo_novo(self):
         engine, local, _ = criar_engine()
@@ -108,7 +117,7 @@ class TestAIEngineSelecionarModeloLocal(unittest.TestCase):
 class TestComandoUsarModelo(unittest.TestCase):
     def executar_main(self, entradas, provedor_atual="local"):
         memoria = MemoriaFake()
-        engine, local, gemini = criar_engine(provedor_atual)
+        engine, local, nuvem = criar_engine(provedor_atual)
 
         with (
             patch.object(main, "Memory", return_value=memoria),
@@ -127,7 +136,7 @@ class TestComandoUsarModelo(unittest.TestCase):
             " ".join(str(arg) for arg in chamada.args)
             for chamada in imprimir.call_args_list
         )
-        return memoria, engine, local, gemini, saida
+        return memoria, engine, local, nuvem, saida
 
     def test_comando_aparece_na_lista_de_comandos(self):
         *_, saida = self.executar_main(["sair"])
@@ -146,14 +155,14 @@ class TestComandoUsarModelo(unittest.TestCase):
         self.assertEqual(memoria.mensagens, [])
 
     def test_proxima_pergunta_usa_modelo_novo(self):
-        memoria, _, local, gemini, _ = self.executar_main(
+        memoria, _, local, nuvem, _ = self.executar_main(
             ["usar modelo qwen3:4b", "O que é um átomo?", "sair"],
         )
 
         local.cliente.chat.assert_called_once()
         self.assertEqual(local.cliente.chat.call_args.kwargs["model"], "qwen3:4b")
-        gemini.gerar_resposta.assert_not_called()
-        gemini.gerar_verificacao.assert_not_called()
+        nuvem.gerar_resposta.assert_not_called()
+        nuvem.gerar_verificacao.assert_not_called()
         self.assertEqual(memoria.mensagens[1]["provider"], "local")
         self.assertEqual(memoria.mensagens[1]["verificacao"], "nao_verificada")
 
@@ -176,23 +185,23 @@ class TestComandoUsarModelo(unittest.TestCase):
         self.assertIn("Exemplo: usar modelo qwen3:4b", saida)
         local.cliente.chat.assert_not_called()
 
-    def test_em_modo_gemini_passa_para_local_sem_mudar_gemini(self):
-        _, engine, local, gemini, _ = self.executar_main(
+    def test_em_modo_nuvem_passa_para_local_sem_mudar_a_nuvem(self):
+        _, engine, local, nuvem, _ = self.executar_main(
             ["usar modelo qwen3:4b", "sair"],
-            provedor_atual="gemini",
+            provedor_atual="ollama_nuvem",
         )
 
         self.assertEqual(engine.provedor_atual, "local")
         self.assertEqual(local.modelo, "qwen3:4b")
-        self.assertEqual(gemini.modelo, MODELO_GEMINI)
+        self.assertEqual(nuvem.modelo, MODELO_NUVEM)
 
-    def test_nome_invalido_em_modo_gemini_continua_no_gemini(self):
+    def test_nome_invalido_em_modo_nuvem_continua_na_nuvem(self):
         _, engine, local, _, _ = self.executar_main(
             ["usar modelo qwen3 4b", "sair"],
-            provedor_atual="gemini",
+            provedor_atual="ollama_nuvem",
         )
 
-        self.assertEqual(engine.provedor_atual, "gemini")
+        self.assertEqual(engine.provedor_atual, "ollama_nuvem")
         self.assertEqual(local.modelo, MODELO_PADRAO)
 
     def test_status_e_provedores_mostram_modelo_escolhido(self):
@@ -202,7 +211,7 @@ class TestComandoUsarModelo(unittest.TestCase):
 
         # Confirmação + status + provedores.
         self.assertEqual(saida.count("Modelo: qwen3:4b"), 3)
-        self.assertIn(f"Modelo: {MODELO_GEMINI}", saida)
+        self.assertIn(f"Modelo: {MODELO_NUVEM}", saida)
 
     def test_avisa_quando_ollama_nao_tem_o_modelo(self):
         _, _, _, _, saida = self.executar_main(

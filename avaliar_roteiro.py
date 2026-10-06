@@ -2,8 +2,6 @@
 
 Uso:
     python avaliar_roteiro.py qwen3:1.7b
-    python avaliar_roteiro.py gemini
-    python avaliar_roteiro.py mistral
     python avaliar_roteiro.py nuvem      (Ollama Cloud)
     python avaliar_roteiro.py groq
 
@@ -30,12 +28,6 @@ PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 ROTEIRO = os.path.join(PASTA_PROJETO, "roteiro_avaliacao.md")
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 
-# O plano gratuito do Gemini limita quantos pedidos cabem por minuto, e no
-# modo Gemini cada mensagem pode virar dois pedidos (resposta e
-# verificação). Uma pausa entre as mensagens evita bater nesse limite.
-PAUSA_ENTRE_MENSAGENS_GEMINI = 15  # segundos
-# O plano gratuito da Mistral aceita cerca de 1 pedido por segundo.
-PAUSA_ENTRE_MENSAGENS_MISTRAL = 2  # segundos
 # O plano grátis do Ollama Cloud aceita 1 pedido por vez, e o roteiro já
 # manda um de cada vez: não precisa de pausa.
 PAUSA_ENTRE_MENSAGENS_NUVEM = 0  # segundos
@@ -46,8 +38,6 @@ PAUSA_ENTRE_MENSAGENS_GROQ = 20  # segundos
 # Serviços de nuvem que o roteiro sabe avaliar:
 # nome no comando -> (nome nas mensagens, pausa, variável da chave).
 NUVENS = {
-    "gemini": ("Gemini", PAUSA_ENTRE_MENSAGENS_GEMINI, "GEMINI_API_KEY"),
-    "mistral": ("Mistral", PAUSA_ENTRE_MENSAGENS_MISTRAL, "MISTRAL_API_KEY"),
     "nuvem": ("Ollama Cloud", PAUSA_ENTRE_MENSAGENS_NUVEM, "OLLAMA_API_KEY"),
     "groq": ("Groq", PAUSA_ENTRE_MENSAGENS_GROQ, "GROQ_API_KEY"),
 }
@@ -150,7 +140,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
     def print_falso(*args, sep=" ", end="\n", **_):
         texto = sep.join(str(a) for a in args) + end
         # Só para a rodada quando o 429 vem do próprio serviço avaliado.
-        # O 429 de outro serviço (pesquisa web no B4, Gemini no F4) deixa
+        # O 429 de outro serviço (pesquisa web no B4) deixa
         # aquele caso sem nota e o resto do roteiro continua.
         if nuvem and "HTTP 429" in texto and nuvem[0] in texto:
             estado["limite_nuvem"] = True
@@ -229,7 +219,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
 def principal(argumentos):
     if len(argumentos) != 1:
-        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b, nuvem, groq, gemini ou mistral)")
+        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b, nuvem ou groq)")
         return 2
     try:
         caminho, media = executar_roteiro(argumentos[0], ler_mensagens())

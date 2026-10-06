@@ -6,12 +6,16 @@ import main
 
 
 
-def sem_chave_tavily(caso):
-    """Testes da pesquisa pelo Gemini: ignora a TAVILY_API_KEY do computador."""
+def chave_tavily(caso, chave="CHAVE-FALSA-DE-TESTE"):
+    """Define (ou, com None, tira) a TAVILY_API_KEY só durante o teste."""
     ambiente = patch.dict(os.environ)
     ambiente.start()
     caso.addCleanup(ambiente.stop)
-    os.environ.pop("TAVILY_API_KEY", None)
+    if chave is None:
+        os.environ.pop("TAVILY_API_KEY", None)
+    else:
+        os.environ["TAVILY_API_KEY"] = chave
+
 
 class MemoriaFake:
     def carregar(self):
@@ -29,7 +33,7 @@ class MemoriaFake:
 
 class TestComandoPesquisaWeb(unittest.TestCase):
     def setUp(self):
-        sem_chave_tavily(self)
+        chave_tavily(self)
 
     def executar(self, entradas, resultado):
         engine = Mock()
@@ -77,9 +81,9 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "consulta atual", servico="gemini")
+        pesquisar.assert_called_once_with(engine, "consulta atual", servico="tavily")
         self.assertIn(
-            "Resultado da pesquisa web (Gemini; conteúdo externo, não verificado):",
+            "Resultado da pesquisa web (Tavily; conteúdo externo, não verificado):",
             saida,
         )
         self.assertIn("  │ Resumo pesquisado.", saida)
@@ -93,7 +97,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             "success": False,
             "answer": "",
             "sources": [],
-            "error": "Gemini indisponível.",
+            "error": "Tavily indisponível.",
             "query": "consulta",
         }
 
@@ -102,8 +106,8 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "consulta", servico="gemini")
-        self.assertIn("Pesquisa web indisponível: Gemini indisponível.", saida)
+        pesquisar.assert_called_once_with(engine, "consulta", servico="tavily")
+        self.assertIn("Pesquisa web indisponível: Tavily indisponível.", saida)
         engine.gerar_resposta.assert_not_called()
 
     def test_comando_sem_consulta_informa_erro_sem_chamar_provider(self):
@@ -120,11 +124,11 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "", servico="gemini")
+        pesquisar.assert_called_once_with(engine, "", servico="tavily")
         self.assertIn("Pesquisa web indisponível", saida)
         engine.gerar_resposta.assert_not_called()
 
-    def test_avisa_que_pesquisa_no_modo_local_envia_consulta_ao_gemini(self):
+    def test_avisa_que_pesquisa_no_modo_local_envia_consulta_a_tavily(self):
         resultado = {
             "success": True,
             "answer": "Resumo.",
@@ -139,9 +143,28 @@ class TestComandoPesquisaWeb(unittest.TestCase):
         )
 
         self.assertIn(
-            "A pesquisa web enviará a consulta ao Gemini.",
+            "A pesquisa web enviará a consulta à Tavily.",
             saida,
         )
+
+    def test_sem_chave_nao_ha_aviso_de_envio_e_a_pesquisa_diz_que_nao_ha_servico(self):
+        chave_tavily(self, None)
+        resultado = {
+            "success": False,
+            "answer": "",
+            "sources": [],
+            "error": "Nenhum serviço de pesquisa web configurado.",
+            "query": "consulta",
+        }
+
+        engine, pesquisar, saida = self.executar(
+            ["pesquisar consulta", "sair"],
+            resultado,
+        )
+
+        self.assertNotIn("enviará a consulta", saida)
+        self.assertIn("Nenhum serviço de pesquisa web configurado.", saida)
+        engine.gerar_resposta.assert_not_called()
 
     def test_aviso_do_modo_local_aparece_antes_do_envio(self):
         eventos = []
@@ -177,7 +200,7 @@ class TestComandoPesquisaWeb(unittest.TestCase):
 
         indice_aviso = next(
             indice for indice, (tipo, texto) in enumerate(eventos)
-            if tipo == "print" and "enviará a consulta ao Gemini" in texto
+            if tipo == "print" and "enviará a consulta à Tavily" in texto
         )
         indice_envio = eventos.index(("pesquisa", "consulta"))
         self.assertLess(indice_aviso, indice_envio)

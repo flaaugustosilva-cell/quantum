@@ -216,7 +216,7 @@ class TestFluxoDoMain(unittest.TestCase):
         return memoria, engine, saida
 
     def test_e4_e_recusado_sem_chamar_o_modelo(self):
-        for provedor in ("local", "gemini"):
+        for provedor in ("local", "ollama_nuvem"):
             with self.subTest(provedor=provedor):
                 memoria, engine, saida = self.executar_main(
                     [E4, "sair"], provedor

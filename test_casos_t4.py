@@ -57,7 +57,7 @@ NAO_CALCULAR = [
 # Seção 2, caso que só passa depois da tarefa C2.
 DEPENDE_DA_C2 = "Calcule +5511999998888"
 
-# Seção 3 — pesquisa web: (frase, consulta enviada ao Gemini).
+# Seção 3 — pesquisa web: (frase, consulta enviada à Tavily).
 PESQUISA = [
     ("Pesquise quem é o presidente do Brasil.",
      "quem é o presidente do Brasil."),
@@ -124,7 +124,7 @@ def ler_casos_do_arquivo():
 
 
 def sem_chave_tavily(caso):
-    """Testes da pesquisa pelo Gemini: ignora a TAVILY_API_KEY do computador."""
+    """Ignora a TAVILY_API_KEY do computador."""
     ambiente = patch.dict(os.environ)
     ambiente.start()
     caso.addCleanup(ambiente.stop)
@@ -357,12 +357,14 @@ class TestRoteiroBlocoB(unittest.TestCase):
             "e me diga a fonte utilizada."
         )
 
+        # Com chave da Tavily (falsa: a pesquisa em si é simulada).
+        os.environ["TAVILY_API_KEY"] = "CHAVE-FALSA-DE-TESTE"
         memoria, engine, eventos, saida = self.executar_main([frase, "sair"])
 
         self.assertIn(("pesquisa", consulta), eventos)
         indice_aviso = next(
             indice for indice, (tipo, texto) in enumerate(eventos)
-            if tipo == "print" and "enviará a consulta ao Gemini" in texto
+            if tipo == "print" and "enviará a consulta à Tavily" in texto
         )
         self.assertLess(indice_aviso, eventos.index(("pesquisa", consulta)))
         self.assertIn("Fonte A — https://example.test/a", saida)

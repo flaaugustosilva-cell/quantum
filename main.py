@@ -24,7 +24,7 @@ from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.7.0"
+VERSAO = "1.7.1"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -532,7 +532,7 @@ def main():
     print(
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
         "wikipedia <termo>, artigos <termo>, "
-        "usar local, usar nuvem, usar groq, usar gemini, usar mistral, "
+        "usar local, usar nuvem, usar groq, "
         "usar modelo <nome>, verificar ligado, verificar desligado\n"
     )
 
@@ -571,8 +571,6 @@ def main():
                 print("\n✓ Verificação desligada: nada será enviado a outra nuvem.\n")
             continue
         if cmd == "usar local": trocar_provedor(engine, "local", estado_verificacao_sessao); continue
-        if cmd == "usar gemini": trocar_provedor(engine, "gemini", estado_verificacao_sessao); continue
-        if cmd == "usar mistral": trocar_provedor(engine, "mistral", estado_verificacao_sessao); continue
         # Ollama Cloud: mesmo programa do modo local, mas na internet.
         if cmd == "usar nuvem": trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao); continue
         if cmd == "usar groq": trocar_provedor(engine, "groq", estado_verificacao_sessao); continue
@@ -589,13 +587,12 @@ def main():
             continue
         if orquestrador.is_web_search_request(entrada):
             # A consulta sai do provedor atual para outro serviço: avisa
-            # antes de enviar, dizendo qual (Tavily se houver chave, senão
-            # Gemini).
+            # antes de enviar, dizendo qual (a Tavily, se houver chave; sem
+            # chave, nada é enviado e a pesquisa avisa que não há serviço).
             servico = servico_pesquisa_web()
-            if engine.provedor_atual != servico:
-                artigo = "à" if servico == "tavily" else "ao"
+            if servico is not None and engine.provedor_atual != servico:
                 print(
-                    f"⚠️ A pesquisa web enviará a consulta {artigo} "
+                    f"⚠️ A pesquisa web enviará a consulta à "
                     f"{nome_do_provedor(servico)}."
                 )
             resultado_pesquisa = orquestrador.executar(

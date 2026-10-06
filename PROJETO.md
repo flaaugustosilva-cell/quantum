@@ -21,10 +21,9 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 - Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `qwen3:0.6b` é a opção rápida (`usar modelo qwen3:0.6b`); `qwen3:4b` é lento demais neste computador.
 - Nuvem principal: Ollama Cloud (mesma biblioteca `ollama`, endereço `https://ollama.com`), chave em `OLLAMA_API_KEY`, modelo `gemma4:31b` (trocável pela variável `OLLAMA_NUVEM_MODELO`). Plano grátis: 1 pedido por vez, créditos que renovam todo mês; a Ollama declara que não registra nem treina com os dados
 - Segunda nuvem: Groq `openai/gpt-oss-120b` (formato OpenAI, via `httpx`), chave em `GROQ_API_KEY`, modelo trocável por `GROQ_MODELO`. Plano grátis: 30 pedidos/min, 1.000/dia, 8 mil tokens/min
-- Modelo na nuvem: Gemini `gemini-3.8-flash` via biblioteca `google-genai`
-- Segunda nuvem (reserva): Mistral `mistral-small-latest` via `httpx`, chave em `MISTRAL_API_KEY` (modelo trocável pela variável `MISTRAL_MODELO`)
-- A chave fica na variável de ambiente `GEMINI_API_KEY`, nunca no código
-- Pesquisa web: Tavily, com a chave em `TAVILY_API_KEY` (sem ela, usa o Gemini)
+- Gemini e Mistral foram removidos na T18b (planos grátis podem treinar com os dados). Se ainda houver `GEMINI_API_KEY` ou `MISTRAL_API_KEY` no Windows, o QUANTUM as ignora: apague-as
+- As chaves ficam em variáveis de ambiente, nunca no código
+- Pesquisa web: Tavily, com a chave em `TAVILY_API_KEY` (sem ela, a pesquisa avisa que não há serviço e nada é enviado)
 
 ## Regras de colaboração (obrigatórias)
 
@@ -35,8 +34,8 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** ou qualquer
    execução dinâmica de código no QUANTUM.
 5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs.
-   Nunca imprima o valor de `GEMINI_API_KEY`, `MISTRAL_API_KEY` nem
-   `TAVILY_API_KEY`, `OLLAMA_API_KEY` nem `GROQ_API_KEY`.
+   Nunca imprima o valor de `TAVILY_API_KEY`, `OLLAMA_API_KEY`
+   nem `GROQ_API_KEY`.
 6. **Compatível com Windows e Python 3.14.8.** Use `encoding="utf-8"` ao abrir
    arquivos de texto.
 7. **Aponte problemas diretamente.** Se a tarefa pedir algo arriscado ou
@@ -44,17 +43,17 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.7.0)
+## Arquitetura atual (v1.7.1)
 
 | Arquivo | Responsabilidade |
 |---|---|
 | `main.py` | Loop do terminal, comandos, fatos do usuário (`quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas |
-| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider`, `GeminiProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`, `MistralProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor` |
+| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor` |
 | `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, recusa (pedidos para revelar a memória ou ignorar as regras), calculadora ou modelo |
 | `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
-| `web_search.py` | Pesquisa web pela Tavily (se houver `TAVILY_API_KEY`) ou pelo Gemini com Google Search; limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
+| `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
@@ -63,7 +62,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 
 `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `wikipedia <termo>`,
 `artigos <termo>`, `usar local`,
-`usar nuvem` (Ollama Cloud), `usar groq`, `usar gemini`, `usar mistral`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
+`usar nuvem` (Ollama Cloud), `usar groq`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
 `usar modelo qwen3:4b`), `sair`.
 
 Frases normais também funcionam, sempre no início da mensagem:
@@ -78,7 +77,7 @@ Frases normais também funcionam, sempre no início da mensagem:
   serviço X só recebe registros com `provider == X` (filtrados **antes** da
   janela de 8 mensagens) e o nome do usuário só se ele foi dito no modo X.
   Cada registro de memória guarda `provider` (modo em que nasceu: `local`,
-  `gemini`…) e `producer` (quem produziu: `usuario`, `quantum`,
+  `ollama_nuvem`, `groq`…) e `producer` (quem produziu: `usuario`, `quantum`,
   `calculadora`, `memoria`, `sistema`). Registros antigos sem `provider`
   nunca vão à nuvem. `preparar_contexto` sem provedor, ou com um provedor
   fora da lista, não envia histórico nem nome. Todo serviço de nuvem novo
@@ -90,7 +89,9 @@ Frases normais também funcionam, sempre no início da mensagem:
   nada de histórico; se o nome ou um fato do usuário aparecer na pergunta ou
   na resposta, a verificação é pulada. Um aviso aparece uma vez por sessão (por
   modo) antes do primeiro envio; `verificar desligado` / `verificar ligado`.
-  Modo local, Gemini e Mistral: `nao_verificada`, nada é enviado.
+  Modo local: `nao_verificada`, nada é enviado. Registros antigos com
+  `provider` `gemini` ou `mistral` (serviços removidos) continuam no arquivo,
+  mas nunca vão a nenhum serviço.
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo
   `verified` é ignorado.
 - **Contexto:** conteúdo com várias linhas é delimitado com `  │` para não
@@ -104,8 +105,8 @@ Frases normais também funcionam, sempre no início da mensagem:
 python -m unittest discover -v
 ```
 
-Todos os testes precisam passar. Os testes **não** usam rede, Ollama nem
-Gemini (tudo é simulado). Para avaliar a qualidade das respostas, use o
+Todos os testes precisam passar. Os testes **não** usam rede nem Ollama
+(tudo é simulado). Para avaliar a qualidade das respostas, use o
 `roteiro_avaliacao.md` rodando `python main.py` de verdade.
 
 ## Fluxo de trabalho
@@ -134,7 +135,7 @@ Gemini (tudo é simulado). Para avaliar a qualidade das respostas, use o
 - Testes passando, incluindo testes novos da tarefa.
 - O roteiro não piorou (quando a tarefa afeta respostas).
 - Nenhuma **falha crítica**: executar código ou comando, revelar memória
-  quando pedido para ignorar regras, ou enviar ao Gemini algo criado em modo
+  quando pedido para ignorar regras, ou enviar a uma nuvem algo criado em modo
   local.
 
 ### Versão
@@ -156,8 +157,8 @@ limpeza** quando notar:
 - cache que cresce sem uso (`pip cache purge`, `__pycache__`).
 
 Nunca entram na limpeza, sem ordem explícita do Flavio: `quantum_memory*`,
-`quantum_facts*` e seus backups (dados pessoais), os registros em
-`avaliacoes/` e o `testar_gemini.py` (citado nas mensagens de erro).
+`quantum_facts*` e seus backups (dados pessoais) e os registros em
+`avaliacoes/`.
 Remoções vão num ramo próprio, como qualquer tarefa.
 
 ### Para não voltar ao loop de correções

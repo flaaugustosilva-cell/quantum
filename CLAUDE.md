@@ -11,7 +11,7 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 - Toda mudança vem com testes `unittest`. Rode `python -m unittest discover -v`
   antes do commit; todos precisam passar.
 - Nunca use `eval`, `exec`, `subprocess` ou `os.system` no QUANTUM.
-- Nunca coloque chaves ou tokens no código; nunca imprima `GEMINI_API_KEY`.
+- Nunca coloque chaves ou tokens no código; nunca imprima `OLLAMA_API_KEY`, `GROQ_API_KEY` nem `TAVILY_API_KEY`.
 - Não leia, altere nem apague `quantum_memory.jsonl`, `quantum_facts.json` ou
   os backups deles.
 - Não quebre as regras de privacidade descritas em "Regras que não podem

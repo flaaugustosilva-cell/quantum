@@ -58,22 +58,6 @@ declarado), mais fontes científicas abertas. Ordem: T15 → T16 → T17 → T18
 T11. **Atualização 06/10:** o GitHub Models foi encerrado em 30/07/2026;
 a T16 ficou só com o Groq. Os limites grátis mudam: conferir a documentação ao começar cada tarefa.
 
-### T18b — Remover o código do Gemini e da Mistral (depende da T18a)
-
-**Responsável:** Claude Code (**Sonnet, esforço médio** — é limpeza
-mecânica, ~400 menções, quase todas em testes).
-
-- Tirar `GeminiProvider`, `MistralProvider`, `testar_gemini.py`, comandos
-  `usar gemini`/`usar mistral`, a pesquisa web pelo Gemini (sem Tavily, a
-  pesquisa avisa que não há serviço) e a dependência `google-genai`.
-  Roteiro: o F4 passa a usar `usar nuvem`.
-- **Nunca** apagar nem reescrever `quantum_memory*`/`quantum_facts*`:
-  registros antigos com `provider="gemini"` só não vão a lugar nenhum.
-
-**Já dá para fazer (Flavio):** apagar `GEMINI_API_KEY` e `MISTRAL_API_KEY`
-das variáveis de ambiente e revogar as chaves nos sites. Sem chave, os dois
-ficam inativos e nada vai para eles, mesmo antes da T18b.
-
 ### T19 — Mais acesso à internet, dentro das regras dos sites
 
 **Responsável:** Claude (chat) planeja; implementação depois da T18.
@@ -294,9 +278,6 @@ falha crítica.
 - **"Essa informação" no contexto (C3):** os modelos ligam a pergunta à
   mensagem errada do histórico.
 
-- **"Verificada" com o mesmo modelo:** em modo Gemini, o próprio Gemini
-  verifica a resposta dele e ela aparece como "verificada". Resolver junto
-  com a T18 (decisão sobre verificação).
 - **Extração de nome:** frases como "Meu nome é comum no Brasil" gravam
   `comum no Brasil` como nome.
 - **Verificador sem contexto:** perguntas de acompanhamento ("E se a massa
@@ -314,6 +295,15 @@ falha crítica.
 
 ## Feito
 
+- **v1.7.1 / T18b — remoção do Gemini e da Mistral** — saíram
+  `GeminiProvider`, `MistralProvider`, `testar_gemini.py`, os comandos
+  `usar gemini`/`usar mistral`, a pesquisa web pelo Gemini (sem
+  `TAVILY_API_KEY` a pesquisa avisa que não há serviço e não envia nada) e a
+  dependência `google-genai`. O roteiro (F4) usa `usar nuvem`;
+  `avaliar_roteiro.py` só aceita modelo local, `nuvem` e `groq`. Registros
+  antigos com `provider="gemini"`/`"mistral"` ficam no arquivo e não vão a
+  lugar nenhum. Flavio: apagar `GEMINI_API_KEY`/`MISTRAL_API_KEY` das
+  variáveis do Windows e rodar `pip uninstall google-genai` no `.venv`.
 - **v1.7.0 / T18a — verificação cruzada** (juntada ao `main` em 06/10) — Ollama Cloud ↔ Groq se verificam;
   só pergunta+resposta vão ao verificador; aviso por sessão;
   `verificar ligado/desligado`; selo "✓ Verificada pelo Groq/Ollama Cloud";

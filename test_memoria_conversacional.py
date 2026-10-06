@@ -121,7 +121,7 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
             self.assertNotIn("verified", registro)
             self.assertFalse(eh_conhecimento_verificado(registro))
 
-    def test_historico_local_e_de_sessoes_anteriores_nao_chega_ao_gemini(self):
+    def test_historico_local_e_de_sessoes_anteriores_nao_chega_ao_ollama_nuvem(self):
         self.escrever_registros([
             {
                 "role": "user",
@@ -166,7 +166,7 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
                 return (
                     "Resposta local."
                     if self.provedor_atual == "local"
-                    else "Resposta Gemini."
+                    else "Resposta Ollama Cloud."
                 )
 
             def verificar_com_outra_nuvem(self, prompt):
@@ -194,7 +194,7 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
             main.main()
 
         self.assertEqual(len(engine.contextos), 2)
-        provedor, prompt_gemini = engine.contextos[1]
+        provedor, prompt_ollama_nuvem = engine.contextos[1]
         self.assertEqual(provedor, "groq")
         for privado in (
             "123456",
@@ -202,12 +202,12 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
             "Outra informação privada antiga.",
             "Registro legado privado sem origem.",
         ):
-            self.assertNotIn(privado, prompt_gemini)
+            self.assertNotIn(privado, prompt_ollama_nuvem)
         self.assertEqual(len(engine.chamadas_verificacao), 1)
 
 
 class EngineControlado:
-    def __init__(self, provedor="gemini"):
+    def __init__(self, provedor="ollama_nuvem"):
         self.provedor_atual = provedor
         self.contextos = []
         self.prompts_verificacao = []
@@ -237,7 +237,7 @@ class EngineControlado:
 
 
 class TestPrivacidadePorProvider(BaseMemoriaReal):
-    def executar_main(self, entradas, fatos=None, provedor="gemini"):
+    def executar_main(self, entradas, fatos=None, provedor="ollama_nuvem"):
         engine = EngineControlado(provedor)
         fatos = fatos or {"usuario": {}, "quantum": {"nome": "QUANTUM"}}
         with (
@@ -255,28 +255,28 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
             main.main()
         return engine, fatos
 
-    def test_gemini_local_gemini_filtra_antes_de_aplicar_janela(self):
+    def test_ollama_nuvem_local_ollama_nuvem_filtra_antes_de_aplicar_janela(self):
         entradas = [
-            "Pergunta inicial exclusiva Gemini.",
+            "Pergunta inicial exclusiva Ollama Cloud.",
             "usar local",
             "Pergunta local um.",
             "Pergunta local dois.",
             "Pergunta local três.",
             "Pergunta local quatro.",
-            "usar gemini",
-            "Pergunta final Gemini.",
+            "usar nuvem",
+            "Pergunta final Ollama Cloud.",
         ]
         engine, _ = self.executar_main(entradas)
 
-        contextos_gemini = [
+        contextos_ollama_nuvem = [
             contexto
             for provedor, contexto in engine.contextos
-            if provedor == "gemini"
+            if provedor == "ollama_nuvem"
         ]
-        self.assertEqual(len(contextos_gemini), 2)
-        contexto_final = contextos_gemini[-1]
-        self.assertIn("Pergunta inicial exclusiva Gemini.", contexto_final)
-        self.assertIn("Resposta gemini 1.", contexto_final)
+        self.assertEqual(len(contextos_ollama_nuvem), 2)
+        contexto_final = contextos_ollama_nuvem[-1]
+        self.assertIn("Pergunta inicial exclusiva Ollama Cloud.", contexto_final)
+        self.assertIn("Resposta ollama_nuvem 1.", contexto_final)
         for texto_local in (
             "Pergunta local um.",
             "Pergunta local dois.",
@@ -286,27 +286,27 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
             "Resposta local 5.",
         ):
             self.assertNotIn(texto_local, contexto_final)
-        self.assertIn("Pergunta final Gemini.", contexto_final)
+        self.assertIn("Pergunta final Ollama Cloud.", contexto_final)
 
         registros = Memory(self.caminho).carregar()
-        mensagens_gemini = [
+        mensagens_ollama_nuvem = [
             registro for registro in registros
-            if registro.get("provider") == "gemini"
+            if registro.get("provider") == "ollama_nuvem"
         ]
-        self.assertTrue(mensagens_gemini)
+        self.assertTrue(mensagens_ollama_nuvem)
         self.assertTrue(all(
             registro.get("producer") in {"usuario", "quantum"}
-            for registro in mensagens_gemini
+            for registro in mensagens_ollama_nuvem
         ))
 
-    def test_gemini_inclui_mensagens_da_calculadora_na_conversa(self):
+    def test_ollama_nuvem_inclui_mensagens_da_calculadora_na_conversa(self):
         engine, _ = self.executar_main(
             ["2 + 2", "O que representa esse resultado?"],
         )
 
         self.assertEqual(len(engine.contextos), 1)
         provedor, contexto = engine.contextos[0]
-        self.assertEqual(provedor, "gemini")
+        self.assertEqual(provedor, "ollama_nuvem")
         self.assertIn("- Usuário: 2 + 2\n", contexto)
         self.assertIn("- QUANTUM (calculadora): 4\n", contexto)
 
@@ -314,14 +314,14 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
         pergunta, resposta = registros[:2]
         self.assertEqual(
             (pergunta["provider"], pergunta["producer"]),
-            ("gemini", "usuario"),
+            ("ollama_nuvem", "usuario"),
         )
         self.assertEqual(
             (resposta["provider"], resposta["producer"]),
-            ("gemini", "calculadora"),
+            ("ollama_nuvem", "calculadora"),
         )
 
-    def test_gemini_inclui_respostas_da_memoria_da_conversa(self):
+    def test_ollama_nuvem_inclui_respostas_da_memoria_da_conversa(self):
         engine, fatos = self.executar_main(
             [
                 "Meu nome é Ana",
@@ -332,12 +332,12 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
 
         self.assertEqual(len(engine.contextos), 1)
         provedor, contexto = engine.contextos[0]
-        self.assertEqual(provedor, "gemini")
+        self.assertEqual(provedor, "ollama_nuvem")
         self.assertIn('"Ana"', contexto)
         self.assertIn("- QUANTUM (memória): Seu nome é Ana.\n", contexto)
         self.assertEqual(
             fatos[main.FACTS_PRIVACY_ORIGIN_KEY]["usuario.nome"],
-            "gemini",
+            "ollama_nuvem",
         )
 
         registros = Memory(self.caminho).carregar()
@@ -345,29 +345,29 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
             registro for registro in registros
             if registro.get("producer") == "memoria"
         )
-        self.assertEqual(registro_memoria["provider"], "gemini")
+        self.assertEqual(registro_memoria["provider"], "ollama_nuvem")
 
-    def test_fato_local_nao_chega_ao_prompt_gemini(self):
+    def test_fato_local_nao_chega_ao_prompt_ollama_nuvem(self):
         engine, fatos = self.executar_main(
             [
                 "Meu nome é Joana Prado",
-                "usar gemini",
+                "usar nuvem",
                 "O que você sabe sobre mim?",
             ],
             provedor="local",
         )
 
-        contexto_gemini = next(
+        contexto_ollama_nuvem = next(
             contexto for provedor, contexto in engine.contextos
-            if provedor == "gemini"
+            if provedor == "ollama_nuvem"
         )
-        self.assertNotIn("Joana Prado", contexto_gemini)
+        self.assertNotIn("Joana Prado", contexto_ollama_nuvem)
         self.assertEqual(
             fatos[main.FACTS_PRIVACY_ORIGIN_KEY]["usuario.nome"],
             "local",
         )
 
-    def test_fato_gemini_pode_ser_usado_no_contexto_gemini(self):
+    def test_fato_ollama_nuvem_pode_ser_usado_no_contexto_ollama_nuvem(self):
         engine, _ = self.executar_main(
             ["Meu nome é Joana Prado", "O que você sabe sobre mim?"],
         )
@@ -375,7 +375,7 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
         contexto = engine.contextos[-1][1]
         self.assertIn('"Joana Prado"', contexto)
 
-    def test_fato_legado_sem_origem_nao_chega_ao_gemini(self):
+    def test_fato_legado_sem_origem_nao_chega_ao_ollama_nuvem(self):
         engine, _ = self.executar_main(
             ["O que você sabe sobre mim?"],
             fatos={
@@ -386,11 +386,11 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
 
         self.assertNotIn("Nome legado privado", engine.contextos[0][1])
 
-    def test_registro_legado_sem_provider_nao_chega_ao_gemini(self):
+    def test_registro_legado_sem_provider_nao_chega_ao_ollama_nuvem(self):
         self.escrever_registros([{
             "role": "user",
             "content": "Registro antigo sem proveniência.",
-            "source": "gemini",
+            "source": "ollama_nuvem",
         }])
         memoria = Memory(self.caminho)
         memoria.carregar()
@@ -399,7 +399,7 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
             "Pergunta atual.",
             {"usuario": {}, "quantum": {}},
             memoria,
-            provedor="gemini",
+            provedor="ollama_nuvem",
         )
 
         self.assertNotIn("Registro antigo sem proveniência.", contexto)
@@ -465,7 +465,7 @@ class TestEstadosDeVerificacao(BaseMemoriaReal):
                 memoria.adicionar(
                     "quantum",
                     f"Resposta {estado}.",
-                    source="gemini",
+                    source="ollama_nuvem",
                     verificacao=estado,
                 )
                 recarregada = Memory(self.caminho)
@@ -483,7 +483,7 @@ class TestEstadosDeVerificacao(BaseMemoriaReal):
         legado = {
             "role": "quantum",
             "content": "Resposta antiga com flag insegura.",
-            "source": "gemini",
+            "source": "ollama_nuvem",
             "verified": True,
         }
         self.escrever_registros([legado])
@@ -504,7 +504,7 @@ class TestEstadosDeVerificacao(BaseMemoriaReal):
         memoria.adicionar(
             "quantum",
             "Resposta explicitamente verificada.",
-            source="gemini",
+            source="ollama_nuvem",
             verificacao="ok",
         )
 
@@ -537,7 +537,7 @@ class TestJanelaDepoisDoFiltro(BaseMemoriaReal):
             registros.append({
                 "role": "quantum",
                 "content": f"Resposta {indice}.",
-                "source": "gemini",
+                "source": "ollama_nuvem",
                 "verificacao": "ok",
             })
             registros.append({
@@ -581,7 +581,7 @@ class TestConteudoMultilineNoContexto(BaseMemoriaReal):
         memoria.adicionar(
             "quantum",
             conteudo,
-            source="gemini",
+            source="ollama_nuvem",
             verificacao="nao_verificada",
         )
 

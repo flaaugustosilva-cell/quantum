@@ -321,6 +321,8 @@ falha crítica.
 
 ## Feito
 
+- **v1.7.3 — regra de limpeza automática** — regra de limpeza automática
+  (classes A e B) registrada no `PROJETO.md`.
 - **v1.7.2 / T18c — acabamento da T18b** — `import json` morto saiu do
   `web_search.py`; teste de que registros e nome de `gemini`/`mistral` não
   chegam ao Groq nem ao Ollama Cloud; `usar <palavra>` desconhecido responde

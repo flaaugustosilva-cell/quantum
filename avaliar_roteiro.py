@@ -122,7 +122,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
     def input_falso(prompt=""):
         fechar_mensagem_anterior()
-        if estado["limite_nuvem"]:
+        if estado["limite_nuvem"] or estado.get("ctrl_c"):
             # Depois de um 429, os próximos pedidos também falhariam.
             return "sair"
         try:
@@ -144,6 +144,10 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         # aquele caso sem nota e o resto do roteiro continua.
         if nuvem and "HTTP 429" in texto and nuvem[0] in texto:
             estado["limite_nuvem"] = True
+        # O main.py agora captura o Ctrl+C durante a resposta e volta ao
+        # prompt; na rodada, isso ainda significa "parar".
+        if main.MSG_INTERROMPIDA in texto:
+            estado["ctrl_c"] = True
         linhas.append(texto.rstrip("\n"))
         eco(texto, end="")
 
@@ -189,6 +193,8 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             except KeyboardInterrupt:
                 fechar_mensagem_anterior()
                 interrompida = "interrompida pelo usuário (Ctrl+C)"
+    if estado.get("ctrl_c"):
+        interrompida = "interrompida pelo usuário (Ctrl+C)"
     if estado["limite_nuvem"]:
         interrompida = (
             f"{nuvem[0]} atingiu o limite de uso (HTTP 429); "

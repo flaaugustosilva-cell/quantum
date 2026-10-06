@@ -77,11 +77,73 @@ class TestRotulos(unittest.TestCase):
         self.assertIn("Verificada pelo Groq", saida)
 
     def test_comandos_gemini_e_mistral_foram_removidos(self):
-        # Viram uma pergunta comum: o modo continua local e nada é verificado.
+        # "usar <palavra>" desconhecido: aviso, sem modelo e sem memória.
         for modo in ("usar gemini", "usar mistral"):
-            _, engine, saida = rodar([modo, "Pergunta?"])
+            memoria, engine, saida = rodar([modo])
+            engine.gerar_resposta.assert_not_called()
             engine.verificar_com_outra_nuvem.assert_not_called()
+            self.assertIn(
+                "Provedor desconhecido. Use: usar local, usar nuvem ou usar groq",
+                saida,
+            )
             self.assertNotIn("Provedor alterado", saida)
+            self.assertEqual(memoria.mensagens, [])
+
+    def test_frases_normais_com_usar_continuam_indo_ao_modelo(self):
+        for frase in ("usar o microscópio", "usar?", "Usar gemini?"):
+            _, engine, saida = rodar([frase])
+            engine.gerar_resposta.assert_called_once()
+            self.assertNotIn("Provedor desconhecido", saida)
+
+
+class TestCtrlC(unittest.TestCase):
+    def test_ctrl_c_na_resposta_volta_ao_prompt_sem_gravar(self):
+        engine = Mock()
+        engine.provedor_atual = "local"
+        engine.status.return_value = {
+            "provedor": "X", "modelo": "m", "ativo": True, "motivo": "Ok",
+        }
+        engine.gerar_resposta.side_effect = KeyboardInterrupt
+        memoria, _, saida = rodar(["Pergunta?"], engine=engine)
+        self.assertIn("Resposta interrompida.", saida)
+        self.assertEqual(memoria.mensagens, [])
+
+    def test_ctrl_c_na_verificacao_nao_grava(self):
+        engine = Mock()
+        engine.provedor_atual = "ollama_nuvem"
+        engine.status.return_value = {
+            "provedor": "X", "modelo": "m", "ativo": True, "motivo": "Ok",
+        }
+        engine.gerar_resposta.return_value = "Resposta."
+        engine.verificar_com_outra_nuvem.side_effect = KeyboardInterrupt
+        memoria, _, saida = rodar(["Pergunta?"], engine=engine)
+        self.assertIn("Resposta interrompida.", saida)
+        self.assertEqual(memoria.mensagens, [])
+
+    def test_ctrl_c_no_prompt_continua_encerrando(self):
+        with (
+            patch.object(main, "Memory"),
+            patch.object(main, "AIEngine"),
+            patch.object(main, "carregar_fatos", return_value={"usuario": {}, "quantum": {}}),
+            patch("builtins.input", side_effect=KeyboardInterrupt),
+            patch("builtins.print") as impressao,
+        ):
+            main.main()
+        saida = " ".join(str(a) for c in impressao.call_args_list for a in c.args)
+        self.assertIn("QUANTUM encerrado.", saida)
+
+
+class TestPrivacidadeProvedoresRemovidos(unittest.TestCase):
+    def test_registros_gemini_e_mistral_nao_vao_a_groq_nem_ollama_nuvem(self):
+        memoria = MemoriaFake([])
+        for prov in ("gemini", "mistral"):
+            memoria.adicionar("user", f"SEGREDO-{prov}", provider=prov, producer="usuario")
+        fatos = {"usuario": {"nome": "NOME-ANTIGO"}, "quantum": {"nome": "QUANTUM"},
+                 main.FACTS_PRIVACY_ORIGIN_KEY: {"usuario.nome": "gemini"}}
+        for destino in ("groq", "ollama_nuvem"):
+            ctx = main.preparar_contexto("Oi", fatos, memoria, provedor=destino)
+            self.assertNotIn("SEGREDO", ctx)
+            self.assertNotIn("NOME-ANTIGO", ctx)
 
 
 class TestLigarDesligar(unittest.TestCase):

@@ -24,7 +24,7 @@ from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.7.1"
+VERSAO = "1.7.2"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -351,6 +351,14 @@ _PADRAO_USAR_MODELO = re.compile(
 )
 
 
+# Mensagem inteira "usar <uma palavra>" (sem "?"): comando mal digitado.
+_PADRAO_USAR_PALAVRA = re.compile(r"usar\s+[^\s?]+")
+MSG_PROVEDOR_DESCONHECIDO = (
+    "Provedor desconhecido. Use: usar local, usar nuvem ou usar groq"
+)
+MSG_INTERROMPIDA = "Resposta interrompida."
+
+
 def trocar_modelo_local(engine, nome):
     if not nome:
         print("\n⚠️ Diga o nome do modelo. Exemplo: usar modelo qwen3:4b\n")
@@ -578,6 +586,11 @@ def main():
         if pedido_modelo:
             trocar_modelo_local(engine, pedido_modelo["nome"])
             continue
+        if _PADRAO_USAR_PALAVRA.fullmatch(cmd):
+            # "usar xyz" com uma palavra só é comando mal digitado: nunca
+            # vai ao modelo nem à memória.
+            print(f"\n⚠️ {MSG_PROVEDOR_DESCONHECIDO}\n")
+            continue
         fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
         if fonte_cientifica and not entrada.strip().endswith("?"):
             consultar_fonte_cientifica(
@@ -662,15 +675,20 @@ def main():
             )
             continue
 
-        resultado_orquestracao = orquestrador.executar(
-            entrada,
-            lambda: preparar_contexto(
+        try:
+            resultado_orquestracao = orquestrador.executar(
                 entrada,
-                fatos,
-                memoria,
-                provedor=engine.provedor_atual,
-            ),
-        )
+                lambda: preparar_contexto(
+                    entrada,
+                    fatos,
+                    memoria,
+                    provedor=engine.provedor_atual,
+                ),
+            )
+        except KeyboardInterrupt:
+            # Ctrl+C durante a resposta: volta ao prompt sem gravar nada.
+            print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
+            continue
         if not resultado_orquestracao["success"]:
             print(f"\n⚠️ {resultado_orquestracao['error']}\n")
             continue
@@ -708,13 +726,17 @@ def main():
         # Normalmente o aviso já saiu ao entrar no modo; isto garante que
         # ele sempre venha antes do primeiro envio ao verificador.
         avisar_verificacao(engine, estado_verificacao_sessao)
-        estado_verificacao, diagnostico = verificar_resposta(
-            engine,
-            entrada,
-            resposta,
-            estado_verificacao_sessao,
-            fatos,
-        )
+        try:
+            estado_verificacao, diagnostico = verificar_resposta(
+                engine,
+                entrada,
+                resposta,
+                estado_verificacao_sessao,
+                fatos,
+            )
+        except KeyboardInterrupt:
+            print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
+            continue
 
         print(f"\nQUANTUM: {resposta}\n")
         if estado_verificacao == "ok":

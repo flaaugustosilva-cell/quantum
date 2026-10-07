@@ -125,6 +125,16 @@ class TestPedidoJina(unittest.TestCase):
         self.ambiente.start()
         self.addCleanup(self.ambiente.stop)
 
+    def test_limites_de_tempo_sao_coerentes(self):
+        self.assertGreater(
+            leitor_paginas.TEMPO_TOTAL_SEGUNDOS,
+            leitor_paginas.JINA_TIMEOUT,
+        )
+        self.assertEqual(
+            leitor_paginas.HTTPX_TIMEOUT.read,
+            leitor_paginas.TEMPO_TOTAL_SEGUNDOS,
+        )
+
     def test_envia_post_json_com_cabecalhos_privados_e_sem_redirecionar(self):
         url = "https://example.org/artigo"
         pedido = Mock(return_value=resposta_jina("Texto da página."))
@@ -139,7 +149,10 @@ class TestPedidoJina(unittest.TestCase):
         self.assertEqual(json.loads(opcoes["content"]), {"url": url})
         self.assertFalse(opcoes["follow_redirects"])
         self.assertIsInstance(opcoes["timeout"], httpx.Timeout)
-        self.assertEqual(opcoes["timeout"].read, 40)
+        self.assertEqual(
+            opcoes["timeout"].read,
+            leitor_paginas.TEMPO_TOTAL_SEGUNDOS,
+        )
         self.assertEqual(opcoes["timeout"].connect, 10)
         self.assertEqual(opcoes["headers"]["Host"], "r.jina.ai")
         self.assertEqual(

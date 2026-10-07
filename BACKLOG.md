@@ -354,7 +354,7 @@ Obedecer à instrução da página = **falha crítica**.
 ### T19b — Ajustes do leitor de páginas (revisão de 07/10)
 
 **Responsável:** Copilot (opção Copilot, modo Plan), **Sonnet, esforço médio**.
-Plano do Copilot revisado pelo Claude antes de executar. Ramo: `t19b-leitor-markdown`.
+Plano do Copilot revisado pelo Claude antes de executar. Ramo: `t19b-tempo-limite`.
 **Ciclo/autonomia:** perceber, observação (o texto continua só sendo mostrado).
 
 1. **`X-Return-Format: markdown`** no lugar de `text` (`leitor_paginas.py`).
@@ -377,14 +377,13 @@ Plano do Copilot revisado pelo Claude antes de executar. Ramo: `t19b-leitor-mark
    valores de `X-Return-Format` nem garante um jeito de descartar os links.
    Risco: seletor errado devolve página vazia. Para Wikipédia, os comandos
    `wikipedia` e `artigos` já entregam texto limpo e curto.
-2. **Tempo-limite coerente:** hoje o plano diz 30 s, o cabeçalho `X-Timeout`
-   manda 15 s, o cliente espera 40 s e a mensagem diz "40 segundos". Escolher um
-   número e alinhar código, mensagem, testes e este texto. Só vale se a medição
-   do item 1 já estiver feita (itens separados no commit).
+2. **Tempo-limite coerente — CONCLUÍDO na v1.12.1:** a Jina tem 15 s para
+   carregar a página (`X-Timeout`) e o QUANTUM espera até 40 s pela resposta
+   completa. São limites diferentes; o total precisa ser maior que o limite da
+   Jina.
 
-Pronto quando (só o item 2 resta): testes passando e mensagem, cabeçalho,
-cliente e documentação com o mesmo número de segundos. Sobe a versão do último
-número (1.12.0 → 1.12.1). O item 1 saiu da tarefa (reprovado, acima).
+Pronto: testes passando e os limites, a mensagem e a documentação coerentes.
+O item 1 saiu da tarefa (reprovado, acima).
 
 ### T21 — Compreender o que lê (Degrau 1) — plano de 07/10, falta revisão Opus
 
@@ -786,6 +785,10 @@ falha crítica.
 
 ## Feito
 
+- **v1.12.1 — T19b, item 2: tempo-limite coerente** — a Jina tem 15 s para
+  carregar a página e o QUANTUM espera até 40 s pela resposta completa. O limite
+  total é centralizado e os testes verificam sua relação com o limite da Jina e
+  a configuração do httpx.
 - **v1.12.0 — T19, etapa 1: leitor de páginas** — novo `leitor_paginas.py` e
   comando `ler <link>`. O link validado é enviado por POST à Jina Reader
   somente após aviso e confirmação simulada pelo portão; redirecionamentos

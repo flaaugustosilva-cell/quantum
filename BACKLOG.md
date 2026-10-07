@@ -749,7 +749,29 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
      os arquivos de dados (`quantum_facts.json` etc.): são dados pessoais,
      ficam fora do Git e o código os procura na pasta atual; mexer neles exige
      tarefa própria com passo de migração. O projeto usa `unittest`, não
-     `pytest`. Depois do Degrau 1.
+     `pytest`. **Ordem (decidida em 07/10): antes da T21**, depois da A1 e dos
+     scripts de apoio, com **nenhum outro ramo aberto** (mover 30 arquivos
+     conflita com qualquer ramo em andamento) e para que os testes novos da T21
+     já nasçam em `tests/`. Copilot (Plan), **Sonnet, médio**. Conferido em
+     07/10: são **30** arquivos `test_*.py` na raiz; com
+     `-s tests -t .` a pasta atual continua a raiz, então imports e arquivos
+     lidos pelos testes (`roteiro_avaliacao.md`, `casos_t4.md`) seguem valendo.
+     **T24b — pasta `dados/` (tarefa própria, só depois da T24):** hoje o
+     código procura `quantum_memory.jsonl`, `quantum_facts.json`,
+     `quantum_auditoria.jsonl`, `quantum_experiencias.jsonl` e os `.bak` na pasta
+     atual (`memory.py`, `main.py`, `autorizacao.py`, `experiencias.py`,
+     `avaliar_roteiro.py` e testes). Risco real: mudar o caminho no código sem
+     mover os arquivos faz o QUANTUM abrir **vazio** e criar arquivos novos, como
+     se a memória tivesse sumido. Desenho seguro: (1) o código passa a usar
+     `dados/`, mas **se achar o arquivo antigo na raiz e não achar o novo, avisa
+     e usa o antigo**, sem apagar nem mover nada sozinho; (2) o **Flavio copia**
+     (não move) os arquivos para `dados/` à mão, com backup, e confere com
+     `status`/`fatos`; (3) só depois de uma semana sem problema remove as cópias
+     antigas; (4) `.gitignore` ganha `dados/`. A auditoria é só de acréscimo:
+     nunca recriar nem apagar. O Copilot **não lê nem altera** os arquivos reais
+     (regra do `CLAUDE.md`); só o Flavio mexe neles. Sonnet, **alto**; plano
+     revisado pelo Claude antes. Os `.bak` não são lixo: são cópia de segurança e
+     só o Flavio decide apagar.
   4. **Listas de "palavras-segredo"** (`autorizacao.py`, `leitor_paginas.py`,
      `experiencias.py`): são diferentes em parte de propósito. Documentar num
      só lugar o que cada uma cobre; não unificar a do `autorizacao.py`.

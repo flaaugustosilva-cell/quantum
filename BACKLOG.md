@@ -257,6 +257,12 @@ de marco prevista no `PROJETO.md`.
 
 ### T12 — Portão de autorização
 
+**FEITA (v1.9.0, ramo `t12-portao-autorizacao`).** Regras a mais, por
+segurança: risco declarado diferente do registro é recusado; sem conseguir
+gravar a auditoria, nada executa; o resultado da ferramenta não vai para a
+auditoria (só "ok" ou o tipo do erro); Ctrl+C na pergunta conta como "não";
+a frase da confirmação reforçada é `CONFIRMO A ACAO IRREVERSIVEL`.
+
 **Responsável:** Claude Code (**Opus, esforço alto** — é a peça de segurança).
 
 **Por quê:** a regra "o QUANTUM só decide e age com autorização do Flavio" tem
@@ -430,6 +436,15 @@ falha crítica.
 
 ## Feito
 
+- **v1.9.0 — T12: portão de autorização** — novo `autorizacao.py`:
+  registro fixo de ferramentas (vazio: nenhuma ferramenta real ainda),
+  riscos `leitura` / `alteracao_reversivel` / `irreversivel_ou_rede`,
+  aprovação só pelo terminal, ligada ao SHA-256 da ação e de uso único,
+  dry-run e frase fixa para o irreversível, auditoria só de acréscimo em
+  `quantum_auditoria.jsonl` (no `.gitignore`) com segredos mascarados, e o
+  comando `parar` (freio). Seção "Arquivos que governam o sistema" no
+  `PROJETO.md`. Testes em `test_t12_autorizacao.py` (39), conferidos
+  estragando o portão de 9 jeitos: os testes pegaram todos.
 - **v1.8.2 — plano da T19, etapa 1** — comando `ler <link>` pela Jina
   Reader, só mostrando o texto (nada vai a modelo nem à memória), com
   aviso, `robots.txt`, `DNT` e limites. Decisão do Flavio (06/10): Jina

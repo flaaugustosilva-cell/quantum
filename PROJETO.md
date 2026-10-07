@@ -54,6 +54,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
 | `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
+| `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria em `quantum_auditoria.jsonl` e freio (`parar`). Ainda sem ferramenta real |
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
@@ -63,7 +64,8 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `wikipedia <termo>`,
 `artigos <termo>`, `usar local`,
 `usar nuvem` (Ollama Cloud), `usar groq`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
-`usar modelo qwen3:4b`), `sair`.
+`usar modelo qwen3:4b`), `parar` (freio de emergência do portão de
+autorização: recusa toda ação até reiniciar), `sair`.
 
 Frases normais também funcionam, sempre no início da mensagem:
 `Calcule 2 + 2.`, `quanto é 15 * 7?` (calculadora) e `Pesquise …`,
@@ -111,6 +113,33 @@ Frases normais também funcionam, sempre no início da mensagem:
   forjar rótulos como "Sistema:" ou "QUANTUM (verificada):".
 - **Pesquisa web:** avisa antes de enviar a consulta sempre que ela vai para
   um serviço diferente do provedor atual, dizendo qual.
+
+## Arquivos que governam o sistema
+
+Estes arquivos decidem o que o QUANTUM pode fazer. **Nenhuma tarefa de
+auto-aprimoramento pode alterá-los.** Só mudam por tarefa pedida pelo
+Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
+
+- `autorizacao.py` (portão de autorização e `REGISTRO_FERRAMENTAS`, o
+  registro fixo de ferramentas e seus riscos);
+- `test_t12_autorizacao.py` (os testes que provam as regras do portão);
+- esta seção do `PROJETO.md`.
+
+Regras do portão (T12), que nenhuma mudança pode enfraquecer:
+- O modelo e o resto do código só **propõem** ações. Ferramenta fora do
+  registro é recusada. O risco que vale é o do registro; declarar outro é
+  recusado.
+- `leitura` executa sem perguntar e fica registrada. `alteracao_reversivel`
+  exige "sim" digitado no terminal. `irreversivel_ou_rede` exige simulação
+  (dry-run) e a frase `CONFIRMO A ACAO IRREVERSIVEL`.
+- A aprovação vale só para a ação exata (SHA-256 do JSON canônico de
+  ferramenta + argumentos), uma única vez, e fica só na memória.
+- A aprovação só nasce da leitura do terminal dentro do portão: nenhum
+  texto do modelo, de página, de log ou de resultado de ferramenta aprova.
+- Auditoria em `quantum_auditoria.jsonl` (fora do Git), sempre em modo de
+  acréscimo, com segredos mascarados; sem auditoria, nada executa.
+- `parar` aciona o freio: tudo é recusado até reiniciar o programa.
+- `autorizacao.py` não importa modelos, provedores, rede nem ferramentas.
 
 ## Como testar
 

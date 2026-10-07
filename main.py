@@ -22,9 +22,10 @@ from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import pesquisar_web, servico_pesquisa_web
 from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
+from autorizacao import PortaoAutorizacao
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.8.2"
+VERSAO = "1.9.0"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -362,6 +363,13 @@ MSG_VERIFICACAO_INTERROMPIDA = (
     "Verificação interrompida: a resposta foi mantida, sem verificação."
 )
 
+# Freio de emergência (T12): "parar", com ou sem ponto ou exclamação.
+_PADRAO_PARAR = re.compile(r"parar[\s.!]*")
+MSG_FREIO = (
+    "Freio acionado: o portão de autorização recusa toda ação até você "
+    "reiniciar o QUANTUM. As conversas continuam funcionando."
+)
+
 # Plano B entre nuvens (T11, etapa 1). O avaliar_roteiro.py desliga, para a
 # nota de um serviço nunca vir de respostas de outro.
 PLANO_B_LIGADO = True
@@ -606,6 +614,9 @@ def main():
     engine = AIEngine()
     estado_verificacao_sessao = EstadoVerificacao()
     orquestrador = Orchestrator(engine, web_searcher=pesquisar_web)
+    # Portão de autorização (T12): toda ação futura passa por ele. Ainda
+    # não há ferramenta real registrada; o comando 'parar' aciona o freio.
+    portao = PortaoAutorizacao()
     status = engine.status()
     print(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
     print("✓ AI Engine carregado.\n")
@@ -615,7 +626,7 @@ def main():
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
         "wikipedia <termo>, artigos <termo>, "
         "usar local, usar nuvem, usar groq, "
-        "usar modelo <nome>, verificar ligado, verificar desligado\n"
+        "usar modelo <nome>, verificar ligado, verificar desligado, parar\n"
     )
 
     while True:
@@ -632,6 +643,10 @@ def main():
 
         # Comandos do sistema
         cmd = entrada.lower()
+        if _PADRAO_PARAR.fullmatch(cmd):
+            portao.acionar_freio()
+            print(f"\n🛑 {MSG_FREIO}\n")
+            continue
         if cmd == "status": mostrar_status(engine); continue
         if cmd == "provedores": mostrar_provedores(engine); continue
         if cmd == "fatos": mostrar_fatos(fatos); continue

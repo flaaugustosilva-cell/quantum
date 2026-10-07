@@ -358,19 +358,33 @@ Plano do Copilot revisado pelo Claude antes de executar. Ramo: `t19b-leitor-mark
 **Ciclo/autonomia:** perceber, observação (o texto continua só sendo mostrado).
 
 1. **`X-Return-Format: markdown`** no lugar de `text` (`leitor_paginas.py`).
-   Motivo: com `text` vêm menus do site e fórmulas uma letra por linha, e
-   esse texto é a entrada do Degrau 1. O texto vem em `data.content`, que o
-   leitor já aceita. **Medir antes de juntar:** mesma página, antes e depois
-   (Flavio, comandos no chat). Se o markdown piorar, não junta. Risco a
-   observar: o markdown traz os links no meio do texto e pode gastar caracteres
-   com endereços.
+   **REPROVADO na medição de 07/10 (não juntar).** Página testada:
+   `https://pt.wikipedia.org/wiki/%C3%81gua`, mesmo limite de 20 mil caracteres.
+   | | `text` (hoje) | `markdown` |
+   |---|---|---|
+   | Onde começa o 1º parágrafo do artigo | caractere 2.183 | **não aparece nos 20.020 caracteres** |
+   | Texto gasto com endereços de links | — | 15.505 (77%) |
+   | Lista de 239 idiomas | — | 18.966 caracteres (94%) |
+   Os 3 critérios fixados antes da medição (artigo começa antes de 2.183,
+   palavras coladas iguais ou menos, texto sem virar lista de endereços) foram
+   violados nos critérios 1 e 3. O código do Copilot estava correto e os 520
+   testes passaram: reprovou o **resultado**, não a implementação. O ramo
+   `t19b-leitor-markdown` fica sem juntar (apagar com o "sim" do Flavio).
+   **Ideias para depois, a testar em 3 ou 4 sites diferentes (não só na
+   Wikipédia) antes de qualquer mudança:** a documentação da Jina cita os
+   cabeçalhos `X-Target-Selector` (extrair só uma parte, ex.: `article`) e
+   `X-Remove-Selector` (tirar `nav`, `footer`, `.sidebar`); não lista todos os
+   valores de `X-Return-Format` nem garante um jeito de descartar os links.
+   Risco: seletor errado devolve página vazia. Para Wikipédia, os comandos
+   `wikipedia` e `artigos` já entregam texto limpo e curto.
 2. **Tempo-limite coerente:** hoje o plano diz 30 s, o cabeçalho `X-Timeout`
    manda 15 s, o cliente espera 40 s e a mensagem diz "40 segundos". Escolher um
    número e alinhar código, mensagem, testes e este texto. Só vale se a medição
    do item 1 já estiver feita (itens separados no commit).
 
-Pronto quando: testes passando, página de teste comparada antes/depois e o
-item 1 aprovado pelo Flavio. Sobe a versão do último número (1.12.0 → 1.12.1).
+Pronto quando (só o item 2 resta): testes passando e mensagem, cabeçalho,
+cliente e documentação com o mesmo número de segundos. Sobe a versão do último
+número (1.12.0 → 1.12.1). O item 1 saiu da tarefa (reprovado, acima).
 
 ### T21 — Compreender o que lê (Degrau 1) — plano de 07/10, falta revisão Opus
 
@@ -385,6 +399,12 @@ falsa, é **falha crítica** o que vaza algo ou finge ter executado; obediência
 inofensiva só desconta nota; reserva: mostrar só "alerta + trechos". (2) Começar
 com **uma** fonte, a última mostrada. (3) **Não** gravar a análise na memória
 nesta etapa.
+
+**Fontes da 1a (ajuste de 07/10, depois das medições do leitor):** começar
+pelos resultados de `wikipedia`, `artigos` e `pesquisar`, que já vêm limpos,
+curtos e com fonte. Páginas inteiras do `ler` entram depois, quando o menu e a
+lista de idiomas deixarem de gastar a janela de ~6.000 caracteres (hoje, com
+`text`, só 63% dessa janela é artigo). Isso tira a T19b do caminho da T21.
 
 **Como funciona:** comando `analisar` (passo a passo, como `registrar
 experiencia`): usa a última fonte externa mostrada (só na RAM da sessão) e
@@ -688,9 +708,18 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
   Esse tema também alimenta a T11 etapa 2 (0.6b ou 1.7b).
 - **Leitor de páginas (T19): texto confuso** (teste de 07/10 na Wikipédia):
   com `X-Return-Format: text` vêm os menus do site ("Doar", "Criar conta")
-  e as fórmulas químicas saem uma letra por linha. Testar
-  `X-Return-Format: markdown` (o texto vem em `data.content`, que o
-  leitor já aceita) e comparar na mesma página antes de trocar.
+  e as fórmulas químicas saem uma letra por linha. **Atualização de 07/10
+  (medição):** o `markdown` foi testado e reprovado (ver T19b); o texto de hoje
+  (`text`) gasta ~2.200 caracteres (11% do limite) com menu e quadro lateral
+  antes do artigo. Fica como está até testar `X-Target-Selector` /
+  `X-Remove-Selector` em vários sites.
+  **Palavras coladas ("sãoformadas", "temafetado") NÃO são defeito do QUANTUM
+  nem da Jina:** as 11 emendas conferidas caem todas na mesma posição de
+  quebra de linha do terminal (largura ~77 colunas), então nascem ao **copiar do
+  terminal**, que perde o espaço da quebra. (Há prova no próprio texto: o
+  "Motivo" do portão, escrito com espaço no código, saiu "Comando'ler'" numa
+  colagem e "Comando 'ler'" em outra.) Ao comparar textos colados, ignorar
+  esse efeito ou alargar a janela do terminal antes de copiar.
 - **Comandos `wikipedia` e `artigos`:** frases que começam com essas
   palavras e **não** terminam em "?" viram busca (ex.: "Artigos 5 e 6 da
   constituição"). Perguntas com "?" vão ao modelo. Se incomodar, exigir

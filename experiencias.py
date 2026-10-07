@@ -61,6 +61,16 @@ def _normalizar(texto):
     )
 
 
+def _normalizar_opcao(texto):
+    texto = _normalizar(texto).strip()
+    return re.sub(r"[\s-]+", "_", texto)
+
+
+def _normalizar_verificador(texto):
+    texto = texto.strip()
+    return texto if "/" in texto else _normalizar_opcao(texto)
+
+
 def _texto_seguro(texto, limite=MAX_TAMANHO_CAMPO):
     texto = str(texto)[: limite * 2]
     limpo = "".join(
@@ -222,6 +232,9 @@ def formatar_experiencia(registro):
         f"Data: {valor(registro.get('data', ''))}",
         f"Origem: {valor(registro.get('origem', ''))}",
     ]
+    gerador = registro.get("gerador", "")
+    if gerador:
+        linhas.append(f"Gerador: {valor(gerador)}")
     for campo in (
         "problema", "sintomas", "hipoteses", "testes", "resultado",
         "solucao", "eficacia", "efeitos_colaterais",
@@ -230,6 +243,13 @@ def formatar_experiencia(registro):
             f"{campo.replace('_', ' ').capitalize()}: "
             f"{valor(registro.get(campo, ''))}"
         )
+    if registro.get("verificada"):
+        linhas.append(
+            "Verificada: sim (por "
+            f"{valor(registro.get('verificador', ''))})"
+        )
+    else:
+        linhas.append("Verificada: não")
     if registro.get("aviso"):
         linhas.append(f"⚠️ {valor(registro['aviso'])}")
     return "\n".join(linhas)
@@ -268,6 +288,22 @@ def registrar_experiencia(ler_terminal=None, escrever=None,
                         f"{MAX_TAMANHO_CAMPO} caracteres."
                     )
                     continue
+                if campo == "origem":
+                    valor = _normalizar_opcao(valor)
+                    if valor not in ORIGENS:
+                        escrever(
+                            "Opções válidas: "
+                            + ", ".join(sorted(ORIGENS)) + "."
+                        )
+                        continue
+                elif campo == "eficacia":
+                    valor = _normalizar_opcao(valor)
+                    if valor not in EFICACIAS:
+                        escrever(
+                            "Opções válidas: "
+                            + ", ".join(sorted(EFICACIAS)) + "."
+                        )
+                        continue
                 valor = mascarar_texto(valor)
                 registro[campo] = valor
                 break
@@ -286,7 +322,11 @@ def registrar_experiencia(ler_terminal=None, escrever=None,
                         f"{MAX_TAMANHO_CAMPO} caracteres."
                     )
                     continue
-                registro["gerador"] = mascarar_texto(gerador)
+                gerador = mascarar_texto(gerador)
+                if _partes_identidade(gerador) is None:
+                    escrever("Formato válido: provedor/modelo.")
+                    continue
+                registro["gerador"] = gerador
                 break
         else:
             registro["gerador"] = ""
@@ -296,8 +336,10 @@ def registrar_experiencia(ler_terminal=None, escrever=None,
             if _normalizar(verificada) == "cancelar":
                 escrever("Registro cancelado; nada foi gravado.")
                 return None
-            if _normalizar(verificada) in {"sim", "nao"}:
-                registro["verificada"] = _normalizar(verificada) == "sim"
+            if _normalizar_opcao(verificada) in {"sim", "nao"}:
+                registro["verificada"] = (
+                    _normalizar_opcao(verificada) == "sim"
+                )
                 break
             escrever("Responda sim ou não, ou digite cancelar.")
         registro["verificador"] = ""
@@ -315,7 +357,19 @@ def registrar_experiencia(ler_terminal=None, escrever=None,
                         f"{MAX_TAMANHO_CAMPO} caracteres."
                     )
                     continue
-                registro["verificador"] = mascarar_texto(verificador)
+                verificador = _normalizar_verificador(
+                    mascarar_texto(verificador)
+                )
+                if (
+                    verificador not in {"flavio", "teste_automatico"}
+                    and _partes_identidade(verificador) is None
+                ):
+                    escrever(
+                        "Opções válidas: flavio, teste_automatico ou "
+                        "provedor/modelo."
+                    )
+                    continue
+                registro["verificador"] = verificador
                 break
 
         try:
@@ -339,6 +393,6 @@ def registrar_experiencia(ler_terminal=None, escrever=None,
         salvo = gravar_experiencia(registro, arquivo=arquivo)
         escrever("Experiência registrada localmente.")
         return salvo
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         escrever("\nRegistro cancelado; nada foi gravado.")
         return None

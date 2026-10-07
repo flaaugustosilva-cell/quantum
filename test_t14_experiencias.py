@@ -85,6 +85,26 @@ class TestMascararTexto(unittest.TestCase):
 
 
 class TestValidacao(unittest.TestCase):
+    def test_normaliza_respostas_naturais(self):
+        exemplos = {
+            "não verificado": "nao_verificado",
+            "Não resolveu": "nao_resolveu",
+            "Flávio": "flavio",
+            "modelo local": "modelo_local",
+            "teste automático": "teste_automatico",
+        }
+        for entrada, esperado in exemplos.items():
+            with self.subTest(entrada=entrada):
+                self.assertEqual(
+                    experiencias._normalizar_opcao(entrada), esperado
+                )
+
+    def test_verificador_com_barra_preserva_a_identidade(self):
+        self.assertEqual(
+            experiencias._normalizar_verificador("Ollama / Qwen 3"),
+            "Ollama / Qwen 3",
+        )
+
     def test_origem_e_obrigatoria_e_deve_ser_permitida(self):
         for registro in (
             registro_base(origem=""),
@@ -228,6 +248,21 @@ class TestPersistenciaEBusca(unittest.TestCase):
         )
         self.assertLessEqual(len(linha_problema.split(": ", 1)[1]), 2000)
 
+    def test_exibicao_mostra_estado_de_verificacao_e_gerador(self):
+        texto = experiencias.formatar_experiencia({
+            "origem": "modelo_nuvem",
+            "gerador": "groq/openai/gpt",
+            "verificada": True,
+            "verificador": "teste_automatico",
+        })
+        self.assertIn("Gerador: groq/openai/gpt", texto)
+        self.assertIn("Verificada: sim (por teste_automatico)", texto)
+        texto_nao_verificado = experiencias.formatar_experiencia({
+            "origem": "flavio",
+            "verificada": False,
+        })
+        self.assertIn("Verificada: não", texto_nao_verificado)
+
     def test_cancelar_ou_nao_confirmar_nao_grava(self):
         saidas = []
         self.assertIsNone(experiencias.registrar_experiencia(
@@ -258,6 +293,47 @@ class TestPersistenciaEBusca(unittest.TestCase):
             arquivo=self.arquivo,
         ))
         self.assertFalse(os.path.exists(self.arquivo))
+
+    def test_eof_na_pergunta_cancela_sem_gravar(self):
+        def fim_entrada(_):
+            raise EOFError
+
+        self.assertIsNone(experiencias.registrar_experiencia(
+            ler_terminal=fim_entrada,
+            escrever=lambda *_: None,
+            arquivo=self.arquivo,
+        ))
+        self.assertFalse(os.path.exists(self.arquivo))
+
+    def test_respostas_invalidas_repetem_pergunta_sem_perder_as_anteriores(self):
+        respostas = iter([
+            "problema preservado", "sintoma preservado", "hipotese",
+            "teste", "resultado", "solucao", "opcao invalida",
+            "Não resolveu", "", "origem invalida", "Flávio", "não", "sim",
+        ])
+        perguntas = []
+        telas = []
+        resultado = experiencias.registrar_experiencia(
+            ler_terminal=lambda pergunta: (
+                perguntas.append(pergunta), next(respostas)
+            )[1],
+            escrever=telas.append,
+            arquivo=self.arquivo,
+        )
+        self.assertEqual(resultado["problema"], "problema preservado")
+        self.assertEqual(resultado["sintomas"], "sintoma preservado")
+        self.assertEqual(resultado["eficacia"], "nao_resolveu")
+        self.assertEqual(resultado["origem"], "flavio")
+        self.assertEqual(perguntas.count(
+            "Eficácia (resolveu/parcial/nao_resolveu/nao_verificado): "
+        ), 2)
+        self.assertEqual(perguntas.count(
+            "Origem (flavio/sistema/modelo_local/modelo_nuvem/externo): "
+        ), 2)
+        self.assertTrue(any("Opções válidas:" in tela for tela in telas))
+        with open(self.arquivo, "r", encoding="utf-8") as arquivo:
+            salvo = json.loads(arquivo.readline())
+        self.assertEqual(salvo["problema"], "problema preservado")
 
     def test_confirmacao_grava_so_depois_do_resumo_mascarado(self):
         with patch.dict(os.environ, {"GROQ_API_KEY": "secret-value"}):

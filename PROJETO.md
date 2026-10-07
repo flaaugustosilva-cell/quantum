@@ -57,6 +57,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 | `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
 | `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria em `quantum_auditoria.jsonl` e freio (`parar`). Ainda sem ferramenta real |
 | `percepcao.py` | Percepção do computador (T13), só leitura: CPU, RAM, disco do projeto e os processos que mais usam RAM (sem linha de comando), pelo `psutil`. É a primeira ferramenta real do portão (risco `leitura`). A saída é dado local (JSON, com limite, `origem="sistema"`): só é mostrada no comando `sistema`, nunca vai a modelo, à memória nem à nuvem |
+| `experiencias.py` | Registro explícito local de experiências (T14), com mascaramento de segredos, arquivo JSONL somente de acréscimo e busca que apenas mostra resultados: não altera prompt, memória de conversa ou decisões |
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
@@ -64,7 +65,9 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 ### Comandos do terminal
 
 `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `wikipedia <termo>`,
-`artigos <termo>`, `sistema` (estado do computador), `usar local`,
+`artigos <termo>`, `sistema` (estado do computador), `registrar experiencia`
+(perguntas locais, grava somente após confirmação), `buscar experiencia <palavras>`
+(exibe até 10 registros, sem usá-los como regra), `usar local`,
 `usar nuvem` (Ollama Cloud), `usar groq`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
 `usar modelo qwen3:4b`), `parar` (freio de emergência do portão de
 autorização: recusa toda ação até reiniciar), `sair`.
@@ -115,6 +118,13 @@ Frases normais também funcionam, sempre no início da mensagem:
   forjar rótulos como "Sistema:" ou "QUANTUM (verificada):".
 - **Pesquisa web:** avisa antes de enviar a consulta sempre que ela vai para
   um serviço diferente do provedor atual, dizendo qual.
+- **Experiências (T14):** `quantum_experiencias.jsonl` fica fora do Git e só
+  recebe linhas pelo comando explícito `registrar experiencia`, após
+  confirmação do Flavio. As respostas do registro não vão à memória de
+  conversa nem a modelos. Segredos são mascarados antes de gravar; busca só
+  exibe resultados, sempre com origem e com aviso para registros externos/de
+  modelo não verificados. Experiências nunca vão a provedores de nuvem nem
+  afetam prompt ou decisões.
 
 ## Arquivos que governam o sistema
 

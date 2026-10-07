@@ -133,7 +133,9 @@ class TestPedidoJina(unittest.TestCase):
         self.assertEqual(args, ("POST", "https://r.jina.ai/"))
         self.assertEqual(json.loads(opcoes["content"]), {"url": url})
         self.assertFalse(opcoes["follow_redirects"])
-        self.assertEqual(opcoes["timeout"], 30)
+        self.assertIsInstance(opcoes["timeout"], httpx.Timeout)
+        self.assertEqual(opcoes["timeout"].read, 40)
+        self.assertEqual(opcoes["timeout"].connect, 10)
         self.assertEqual(opcoes["headers"]["Host"], "r.jina.ai")
         self.assertEqual(
             opcoes["headers"]["Content-Length"],
@@ -144,7 +146,11 @@ class TestPedidoJina(unittest.TestCase):
         self.assertEqual(opcoes["headers"]["X-Robots-Txt"], "QUANTUM")
         self.assertEqual(opcoes["headers"]["DNT"], "1")
         self.assertEqual(opcoes["headers"]["X-Retain-Images"], "none")
-        self.assertEqual(opcoes["headers"]["X-Timeout"], "30")
+        self.assertEqual(opcoes["headers"]["X-Timeout"], "15")
+        self.assertLess(
+            int(opcoes["headers"]["X-Timeout"]),
+            opcoes["timeout"].read,
+        )
         self.assertEqual(opcoes["headers"]["X-Return-Format"], "text")
         self.assertEqual(opcoes["headers"]["Accept"], "application/json")
         self.assertNotIn("Authorization", opcoes["headers"])
@@ -162,7 +168,7 @@ class TestPedidoJina(unittest.TestCase):
         self.assertIn("X-Robots-Txt: QUANTUM", simulacao)
         self.assertIn("DNT: 1", simulacao)
         self.assertIn("X-Retain-Images: none", simulacao)
-        self.assertIn("X-Timeout: 30", simulacao)
+        self.assertIn("X-Timeout: 15", simulacao)
         self.assertIn("Host: r.jina.ai", simulacao)
         self.assertIn("Accept-Encoding: identity", simulacao)
         self.assertIn("User-Agent: QUANTUM", simulacao)
@@ -266,7 +272,10 @@ class TestPedidoJina(unittest.TestCase):
             side_effect=httpx.TimeoutException("detalhe privado"),
         ):
             timeout = leitor_paginas.ler_pagina("https://example.org/")
-        self.assertIn("30 segundos", timeout["error"])
+        self.assertEqual(
+            timeout["error"],
+            "A leitura da página demorou demais (limite de 40 segundos).",
+        )
         self.assertNotIn("detalhe privado", timeout["error"])
 
         with patch(

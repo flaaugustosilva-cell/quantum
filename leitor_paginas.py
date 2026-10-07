@@ -11,7 +11,8 @@ from autorizacao import Ferramenta, RISCO_IRREVERSIVEL
 from web_search import _limpar_resposta, _url_http_segura
 
 JINA_URL = "https://r.jina.ai/"
-JINA_TIMEOUT = 30
+JINA_TIMEOUT = 15
+HTTPX_TIMEOUT = httpx.Timeout(40, connect=10)
 MAX_URL_LENGTH = 2048
 MAX_RESPOSTA_BYTES = 2 * 1024 * 1024
 MAX_TEXTO = 20_000
@@ -163,7 +164,7 @@ def ler_pagina(url):
             JINA_URL,
             content=corpo,
             headers=cabecalhos,
-            timeout=JINA_TIMEOUT,
+            timeout=HTTPX_TIMEOUT,
             follow_redirects=False,
         ) as resposta:
             status = resposta.status_code
@@ -205,7 +206,7 @@ def ler_pagina(url):
             "success": False,
             "answer": "",
             "url": link,
-            "error": "A leitura da página demorou demais (limite de 30 segundos).",
+            "error": "A leitura da página demorou demais (limite de 40 segundos).",
         }
     except httpx.RequestError:
         return {

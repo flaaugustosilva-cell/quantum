@@ -70,6 +70,34 @@ avaliador (`roteiro_avaliacao.md`, `avaliar_roteiro.py`).
   escreve malware nem exploits e **não executa** ferramentas ofensivas (regra
   do `PROJETO.md`, sem `subprocess`).
 
+### T20 — material para o Módulo 1 do programa de estudo (07/10)
+
+Conversa do Flavio com o GPT (guardada na base do projeto:
+`claude/ciberseguranca-gpt-2026-10-07.md`) trouxe o mesmo prompt do programa e
+três scripts de exercício, **só em `127.0.0.1`**: varredura de portas 1–1024,
+`HEAD /` em portas HTTP comuns e lista fixa de portas. Avaliados em 07/10:
+conteúdo legítimo e de baixo risco, é **exercício do Flavio** (o QUANTUM só
+tutora e corrige). **Não** vira ferramenta do QUANTUM por enquanto; se virar,
+passa pelo portão (risco de rede), com **lista fechada de alvos** (começando só
+por `127.0.0.1`) e auditoria.
+
+Ajustes a incluir no exercício:
+1. `HEAD` em texto puro na porta 443 não funciona (a porta espera TLS): usar
+   `ssl` ou só registrar que está aberta.
+2. Trocar `except Exception` por `socket.timeout` e `ConnectionError`.
+3. Distinguir porta fechada, filtrada e timeout (`connect_ex` sozinho não
+   diferencia).
+4. `127.0.0.1` só mostra o que escuta localmente; o exercício seguinte é
+   testar de **outra máquina da rede de casa**.
+
+Cuidados do laboratório (8 GB de RAM): fechar o Ollama durante os labs e usar
+uma VM por vez no começo; alvos vulneráveis só em rede **host-only/interna**
+(nunca "bridge") e com **snapshot** antes de cada exercício; análise de
+malware só em VM **sem pasta compartilhada, sem área de transferência e sem
+rede**. Servidor exposto na internet: definir por escrito IP/domínio,
+serviços e limites, e ler a política de testes do provedor (VPS e hospedagem
+compartilhada podem exigir aviso prévio ou atingir terceiros).
+
 ## Princípios de conhecimento amplo (visão, registrado em 07/10)
 
 Orientam *como* o QUANTUM trata o conhecimento; **não são tarefa imediata**

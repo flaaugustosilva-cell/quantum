@@ -237,8 +237,10 @@ ambígua → o QUANTUM pergunta, não adivinha.
   nova = decisão do Flavio; avaliar só depois da A1.
 
 **Segunda frente — o trabalho manual do próprio Flavio no PowerShell** (git,
-testes), que **não** é o QUANTUM. Interpretação do Claude; o Flavio confirma se
-era isso também. Um script de apoio **fora do código do QUANTUM**, ex.
+testes), que **não** é o QUANTUM. **Confirmada pelo Flavio em 07/10 ("sim").**
+Entra como tarefa pequena **depois da A1**, ramo próprio (`scripts-apoio`),
+Copilot (Plan), **Sonnet, esforço baixo**; o Claude revisa o plano e o conteúdo
+dos scripts antes de o Flavio rodar. Um script de apoio **fora do código do QUANTUM**, ex.
 `ferramentas/testar-ramo.ps1 <ramo>`: `git fetch --prune`, `git checkout <ramo>`,
 `python -m unittest discover`, mostra a versão. Não faz `push`, não apaga, não
 mexe em `main` nem em arquivos de memória. Um segundo script para limpar ramos já

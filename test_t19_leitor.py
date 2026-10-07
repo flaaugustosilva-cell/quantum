@@ -17,6 +17,11 @@ def resposta_jina(conteudo, status=200):
     return RespostaFalsa(status, [corpo])
 
 
+def resposta_jina_dados(dados):
+    corpo = json.dumps({"data": dados}).encode("utf-8")
+    return RespostaFalsa(200, [corpo])
+
+
 class RespostaFalsa:
     def __init__(self, status, trechos, headers=None):
         self.status_code = status
@@ -154,6 +159,49 @@ class TestPedidoJina(unittest.TestCase):
         self.assertEqual(opcoes["headers"]["X-Return-Format"], "text")
         self.assertEqual(opcoes["headers"]["Accept"], "application/json")
         self.assertNotIn("Authorization", opcoes["headers"])
+
+    def test_usa_data_text_quando_for_texto_nao_vazio(self):
+        resposta = resposta_jina_dados(
+            {"text": "Texto principal.", "content": "Conteúdo alternativo."}
+        )
+        with patch("leitor_paginas.httpx.stream", return_value=resposta):
+            resultado = leitor_paginas.ler_pagina("https://example.org/")
+        self.assertTrue(resultado["success"])
+        self.assertEqual(resultado["answer"], "Texto principal.")
+
+    def test_usa_data_content_quando_data_text_nao_tem_texto(self):
+        resposta = resposta_jina_dados(
+            {"text": "   ", "content": "Conteúdo alternativo."}
+        )
+        with patch("leitor_paginas.httpx.stream", return_value=resposta):
+            resultado = leitor_paginas.ler_pagina("https://example.org/")
+        self.assertTrue(resultado["success"])
+        self.assertEqual(resultado["answer"], "Conteúdo alternativo.")
+
+    def test_sem_texto_lista_so_nomes_dos_campos_limitados_a_dez(self):
+        campos = {
+            nome: f"VALOR-SECRETO-{indice}"
+            for indice, nome in enumerate(
+                ("title", "url", "html", "field4", "field5", "field6",
+                 "field7", "field8", "field9", "field10", "field11", "field12")
+            )
+        }
+        resposta = resposta_jina_dados(campos)
+        with patch("leitor_paginas.httpx.stream", return_value=resposta):
+            resultado = leitor_paginas.ler_pagina("https://example.org/")
+
+        mensagem = resultado["error"]
+        self.assertFalse(resultado["success"])
+        self.assertIn(
+            "A Jina Reader não devolveu texto (campos recebidos: "
+            "title, url, html, field4, field5, field6, field7, field8, "
+            "field9, field10).",
+            mensagem,
+        )
+        for valor in campos.values():
+            self.assertNotIn(valor, mensagem)
+        self.assertNotIn("field11", mensagem)
+        self.assertNotIn("field12", mensagem)
 
     def test_simulacao_mostra_pedido_e_mascara_chave_opcional(self):
         chave_falsa = "CHAVE-FALSA-NAO-REAL"

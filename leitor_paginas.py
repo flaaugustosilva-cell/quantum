@@ -227,17 +227,30 @@ def ler_pagina(url):
         }
 
     dados_pagina = dados.get("data") if isinstance(dados, dict) else None
-    conteudo = (
-        dados_pagina.get("content")
-        if isinstance(dados_pagina, dict)
-        else None
-    )
-    if not isinstance(conteudo, str):
+    conteudo = None
+    if isinstance(dados_pagina, dict):
+        for campo in ("text", "content"):
+            valor = dados_pagina.get(campo)
+            if isinstance(valor, str) and valor.strip():
+                conteudo = valor
+                break
+
+    if conteudo is None:
+        campos = []
+        if isinstance(dados_pagina, dict):
+            campos = [
+                _limpar_resposta(str(nome), 100)
+                for nome in list(dados_pagina)[:10]
+            ]
+        lista_campos = ", ".join(campo for campo in campos if campo)
+        detalhe = (
+            f" (campos recebidos: {lista_campos})" if lista_campos else ""
+        )
         return {
             "success": False,
             "answer": "",
             "url": link,
-            "error": "A Jina Reader não encontrou texto legível nessa página.",
+            "error": f"A Jina Reader não devolveu texto{detalhe}.",
         }
 
     limpo = _limpar_resposta(conteudo, MAX_TEXTO + 1)
@@ -249,7 +262,7 @@ def ler_pagina(url):
             "success": False,
             "answer": "",
             "url": link,
-            "error": "A Jina Reader não encontrou texto legível nessa página.",
+            "error": "A Jina Reader não devolveu texto (conteúdo vazio após limpeza).",
         }
     return {
         "success": True,

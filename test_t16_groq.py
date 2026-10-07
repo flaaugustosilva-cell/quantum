@@ -259,9 +259,18 @@ class TestRoteiroComGroq(ComAmbiente):
         self.addCleanup(os.chdir, anterior)
 
     def executar(self, post, mensagens, dormir):
+        # O verificador do Groq é o Ollama Cloud. Sem este falso, o teste
+        # usaria o Ollama Cloud de verdade (com a OLLAMA_API_KEY real do
+        # computador) e sairia para a internet.
+        self.verificador = Mock()
+        self.verificador.gerar_resposta.return_value = (
+            '{"status":"ok","resumo":"Correto.","problemas":[]}'
+        )
+
         def criar_engine():
             engine = AIEngine()
             engine.provedores["groq"] = GroqProvider(post=post)
+            engine.provedores["ollama_nuvem"] = self.verificador
             return engine
 
         caminho, _ = avaliar_roteiro.executar_roteiro(
@@ -282,6 +291,8 @@ class TestRoteiroComGroq(ComAmbiente):
         )
         self.assertIn("Resposta do Groq.", saida)
         dormir.assert_called_once_with(avaliar_roteiro.PAUSA_ENTRE_MENSAGENS_GROQ)
+        # A verificação foi ao Ollama Cloud FALSO (nada saiu para a internet).
+        self.assertEqual(self.verificador.gerar_resposta.call_count, 2)
 
     def test_429_do_groq_para_a_rodada(self):
         post = Mock(side_effect=[resposta_http(dados=dados_chat()), resposta_http(429)])

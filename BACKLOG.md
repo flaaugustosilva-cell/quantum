@@ -337,6 +337,12 @@ registrada como `leitura` e passando pelo portão, nada enviado à nuvem.
 
 ### T14 — Registro de experiências (depende da T12)
 
+**FEITA (v1.11.0, ramo `t14-registro-experiencias`).** Registro local
+confirmado pelo Flavio, dados append-only, segredos mascarados e busca
+somente para exibição. Verificação cruzada bloqueia o mesmo provedor ou
+modelo; os testes simulam a entrada e confirmam que ela não vai ao engine nem
+à memória.
+
 **Responsável:** Claude Code (Sonnet, esforço médio).
 
 **Antes:** resolver o item do "Depois" **"Verificada" com o mesmo modelo**
@@ -438,6 +444,12 @@ falha crítica.
 
 ## Feito
 
+- **v1.11.0 — T14: registro de experiências** — novo `experiencias.py` e
+  comando de registro passo a passo, confirmado antes de gravar, e busca local
+  limitada a 10 resultados. O JSONL é append-only e fica fora do Git; segredos
+  são mascarados, resultados externos/de modelo não verificados recebem aviso,
+  e a busca não muda prompt nem decisões. Os testes cobrem validação de origem
+  e verificador, mascaramento, cancelamento, privacidade e linhas corrompidas.
 - **v1.10.0 — T13: percepção do computador** — novo `percepcao.py` e comando `sistema`: CPU, RAM, disco do projeto e os 5 processos que mais usam RAM (sem linha de comando), com destaque para o Ollama. Passa pelo portão da T12 como `leitura` (auditada), a saída é só mostrada e nunca vai a modelo, à memória nem à nuvem. `requirements.txt` criado (`ollama`, `httpx`, `psutil`). Testes em `test_t13_percepcao.py` (23).
 - **v1.9.0 — T12: portão de autorização** — novo `autorizacao.py`:
   registro fixo de ferramentas (vazio: nenhuma ferramenta real ainda),

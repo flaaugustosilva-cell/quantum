@@ -24,9 +24,10 @@ from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 from autorizacao import PortaoAutorizacao, REGISTRO_FERRAMENTAS
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
+import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.10.0"
+VERSAO = "1.11.0"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -464,6 +465,23 @@ _PADRAO_FONTE_CIENTIFICA = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+
+def _comando_de_experiencia(entrada):
+    """Reconhece os comandos locais sem depender de acentos ou pontuação final."""
+    texto = unicodedata.normalize("NFD", entrada.casefold())
+    texto = "".join(
+        caractere for caractere in texto
+        if unicodedata.category(caractere) != "Mn"
+    )
+    texto = re.sub(r"[.!?,;:]+\s*$", "", texto).strip()
+    if re.fullmatch(r"registrar\s+experiencia", texto):
+        return "registrar", ""
+    busca = re.fullmatch(r"buscar\s+experiencia\s+(.+)", texto)
+    if busca:
+        return "buscar", busca.group(1).strip()
+    return None, None
+
+
 _FONTES_CIENTIFICAS = {
     # nome no comando -> (função, destino no aviso, nome no resultado)
     "wikipedia": (buscar_wikipedia, "à Wikipédia", "Wikipédia"),
@@ -672,6 +690,7 @@ def main():
     print(
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
         "wikipedia <termo>, artigos <termo>, sistema, "
+        "registrar experiencia, buscar experiencia <palavras>, "
         "usar local, usar nuvem, usar groq, "
         "usar modelo <nome>, verificar ligado, verificar desligado, parar\n"
     )
@@ -690,6 +709,20 @@ def main():
 
         # Comandos do sistema
         cmd = entrada.lower()
+        acao_experiencia, termo_experiencia = _comando_de_experiencia(entrada)
+        if acao_experiencia == "registrar":
+            experiencias.registrar_experiencia()
+            continue
+        if acao_experiencia == "buscar":
+            encontrados = experiencias.buscar_experiencias(termo_experiencia)
+            if not encontrados:
+                print("\nNenhuma experiência encontrada.\n")
+                continue
+            print("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
+            for registro in encontrados:
+                print(experiencias.formatar_experiencia(registro))
+                print()
+            continue
         if _PADRAO_PARAR.fullmatch(cmd):
             portao.acionar_freio()
             print(f"\n🛑 {MSG_FREIO}\n")

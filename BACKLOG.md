@@ -181,6 +181,71 @@ numeração T21–T25 daquela conversa: T21 é a compreensão (Degrau 1).
 - **Prioridade de upgrades:** primeiro software (roteamento, leitura, medição),
   depois RAM/armazenamento, só depois GPU ou VPS.
 
+## Trilha de automação — menos comandos manuais (registrada em 07/10, sem número de tarefa)
+
+Pedido do Flavio (07/10): "os comandos do QUANTUM estão muito manuais; quero
+automatizar o máximo possível". Hoje ele precisa decorar `pesquisar`, `wikipedia`,
+`artigos`, `ler`, `usar local/nuvem/groq`, `verificar ligado/desligado`,
+`registrar experiencia`, `buscar experiencia`, `status`, `sistema`… e uma palavra
+fora da lista (ex.: `versao`, em 07/10) vai ao modelo, gasta tempo e pode falhar
+("Resposta interrompida").
+
+**Princípio: automatizar o esforço, não o consentimento.** O Flavio deixa de
+digitar o comando exato; o QUANTUM continua sem agir sozinho no que sai da máquina,
+muda configuração ou é irreversível. Isso é a escada de autonomia
+(observação → proposta → execução autorizada) aplicada aos comandos.
+
+**Escada por risco (o nível decide o quanto pode ser automático):**
+1. **Leitura local, sem rede e sem custo** (`status`, `provedores`, `fatos`,
+   `sistema`, `buscar experiencia`, calculadora): pode rodar **sozinho** a partir
+   de uma frase normal ("como está o sistema?"). Autonomia: observação.
+2. **Sai da máquina** (`pesquisar`, `wikipedia`, `artigos`, `ler`): o QUANTUM
+   **propõe o comando pronto**, diz para onde a consulta vai e o Flavio confirma
+   com uma tecla (s/n). `ler` continua passando pelo portão. A pesquisa por frase
+   normal já existe (`is_web_search_request`); falta o mesmo para wikipedia e
+   artigos. Autonomia: proposta → execução autorizada.
+3. **Muda configuração ou manda dados a terceiros** (`usar nuvem/groq`,
+   `verificar ligado/desligado`, `registrar experiencia`): só automático pela
+   **T11 etapa 3** (`usar automatico`), com as regras já decididas (nada do modo
+   local vai à nuvem sozinho). `registrar experiencia`: o QUANTUM monta o texto,
+   o Flavio confirma.
+4. **Irreversível ou que mexe em dinheiro/contas:** nunca automático; sempre
+   pelo portão, com confirmação digitada.
+
+**Trava de segurança desta trilha:** um comando só nasce do que o **Flavio
+digita**. Texto de página, resultado de pesquisa ou resposta do modelo **nunca**
+disparam comando (liga com a T21; entra nos testes com páginas falsas). Frase
+ambígua → o QUANTUM pergunta, não adivinha.
+
+**Etapas sugeridas (cada uma num ramo, medindo antes e depois):**
+- **A1 — Comandos tolerantes (pequena, segura).** Comando `ajuda` (lista os
+  comandos quando quiser, não só na abertura); `versao`; "Você quis dizer…?" para
+  palavra solta parecida com comando (sem acento, maiúscula, `wikipédia`),
+  nunca indo ao modelo; sem executar nada pelo palpite. Copilot (Plan),
+  **Sonnet, médio**.
+- **A2 — Frase normal vira proposta de comando (níveis 1 e 2).** Mexe no
+  roteamento (`orchestrator.py`/`main.py`) e na fronteira de segurança.
+  Desenho: **Opus, médio**; código: Copilot, **Sonnet, médio**. Regra simples no
+  código (como a calculadora), não pergunta a um modelo: custaria dezenas de
+  segundos neste computador.
+- **A3 — Nível 3 pela T11 etapa 3** (`usar automatico`), sem trabalho extra aqui.
+- **Medir (liga com a T22):** hoje, quantos comandos exatos o Flavio digita por
+  sessão e quantos pedidos em frase normal viram a ação certa (casos novos no
+  roteiro de capacidades). A2 só vale se o número subir sem nenhuma falha crítica.
+- **Teclado do prompt (setas para repetir comando, completar com Tab):** depende
+  de biblioteca extra (`prompt_toolkit`) ou de recurso do terminal. Dependência
+  nova = decisão do Flavio; avaliar só depois da A1.
+
+**Segunda frente — o trabalho manual do próprio Flavio no PowerShell** (git,
+testes), que **não** é o QUANTUM. Interpretação do Claude; o Flavio confirma se
+era isso também. Um script de apoio **fora do código do QUANTUM**, ex.
+`ferramentas/testar-ramo.ps1 <ramo>`: `git fetch --prune`, `git checkout <ramo>`,
+`python -m unittest discover`, mostra a versão. Não faz `push`, não apaga, não
+mexe em `main` nem em arquivos de memória. Um segundo script para limpar ramos já
+juntados (`git branch -d`, nunca `-D`). Cuidado: o Windows pode bloquear scripts
+`.ps1`; o Flavio lê o conteúdo e decide como liberar. O QUANTUM não chama esses
+scripts (regra de não usar `subprocess` continua).
+
 ## Agora
 
 As tarefas abaixo podem andar em paralelo, exceto onde há "depende de".

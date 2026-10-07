@@ -13,3 +13,5 @@ quantum_facts.json.bak
 .venv*/
 quantum_memory*.jsonl
 quantum_facts*.json*
+# Auditoria do portão de autorização (T12): fora do Git
+quantum_auditoria*.jsonl

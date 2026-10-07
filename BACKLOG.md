@@ -304,7 +304,9 @@ irreversível exige dry-run e a frase reforçada; aprovação vinda do texto do
 modelo é ignorada; freio bloqueia tudo; o arquivo de auditoria só recebe
 linhas novas (nunca é truncado); segredos mascarados no registro.
 
-### T13 — Percepção do computador, somente leitura (depende da T12)
+### T13 — Percepção do computador, somente leitura
+
+**FEITA (v1.10.0, ramo `t13-percepcao-sistema`).** O `psutil 7.2.2` tem versão para o Python 3.14 (instalado no `.venv`). A ferramenta `estado_sistema` fica em `percepcao.py` e é registrada no portão pelo `main.py` (`REGISTRO_PERCEPCAO` somado ao `REGISTRO_FERRAMENTAS`), sem mexer no `autorizacao.py`, que não pode importar ferramentas. O processo `ollama` soma todos os processos com nome começando por "ollama".
 
 **Responsável:** Claude Code (Sonnet, esforço médio).
 
@@ -436,6 +438,7 @@ falha crítica.
 
 ## Feito
 
+- **v1.10.0 — T13: percepção do computador** — novo `percepcao.py` e comando `sistema`: CPU, RAM, disco do projeto e os 5 processos que mais usam RAM (sem linha de comando), com destaque para o Ollama. Passa pelo portão da T12 como `leitura` (auditada), a saída é só mostrada e nunca vai a modelo, à memória nem à nuvem. `requirements.txt` criado (`ollama`, `httpx`, `psutil`). Testes em `test_t13_percepcao.py` (23).
 - **v1.9.0 — T12: portão de autorização** — novo `autorizacao.py`:
   registro fixo de ferramentas (vazio: nenhuma ferramenta real ainda),
   riscos `leitura` / `alteracao_reversivel` / `irreversivel_ou_rede`,

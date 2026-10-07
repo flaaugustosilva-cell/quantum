@@ -23,6 +23,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 - Segunda nuvem: Groq `openai/gpt-oss-120b` (formato OpenAI, via `httpx`), chave em `GROQ_API_KEY`, modelo trocável por `GROQ_MODELO`. Plano grátis: 30 pedidos/min, 1.000/dia, 8 mil tokens/min
 - Gemini e Mistral foram removidos na T18b (planos grátis podem treinar com os dados). Se ainda houver `GEMINI_API_KEY` ou `MISTRAL_API_KEY` no Windows, o QUANTUM as ignora: apague-as
 - As chaves ficam em variáveis de ambiente, nunca no código
+- Dependências em `requirements.txt` (`ollama`, `httpx`, `psutil`); instalar com `pip install -r requirements.txt`
 - Pesquisa web: Tavily, com a chave em `TAVILY_API_KEY` (sem ela, a pesquisa avisa que não há serviço e nada é enviado)
 
 ## Regras de colaboração (obrigatórias)
@@ -43,7 +44,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.7.2)
+## Arquitetura atual (v1.10.0)
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -55,6 +56,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
 | `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
 | `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria em `quantum_auditoria.jsonl` e freio (`parar`). Ainda sem ferramenta real |
+| `percepcao.py` | Percepção do computador (T13), só leitura: CPU, RAM, disco do projeto e os processos que mais usam RAM (sem linha de comando), pelo `psutil`. É a primeira ferramenta real do portão (risco `leitura`). A saída é dado local (JSON, com limite, `origem="sistema"`): só é mostrada no comando `sistema`, nunca vai a modelo, à memória nem à nuvem |
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
@@ -62,7 +64,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 ### Comandos do terminal
 
 `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `wikipedia <termo>`,
-`artigos <termo>`, `usar local`,
+`artigos <termo>`, `sistema` (estado do computador), `usar local`,
 `usar nuvem` (Ollama Cloud), `usar groq`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
 `usar modelo qwen3:4b`), `parar` (freio de emergência do portão de
 autorização: recusa toda ação até reiniciar), `sair`.

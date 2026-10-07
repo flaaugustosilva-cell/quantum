@@ -388,11 +388,6 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 - **Roteiro: retomar uma rodada interrompida** — modo para continuar o
   `avaliar_roteiro.py` a partir da mensagem onde parou (429 ou Ctrl+C),
   sem refazer as anteriores.
-- **ResourceWarning nos testes:** o Python 3.14 do Flavio mostra
-  `unclosed <ssl.SSLSocket>` (aponta para `unittest/mock.py`) ao rodar
-  `python -m unittest discover`. Não é falha. Origem **ainda não
-  identificada**: rodar com `python -X tracemalloc=5 -W default -m unittest
-  discover` para achar o teste que deixa a conexão aberta.
 Itens conhecidos das auditorias da v1.5.x e da avaliação de 05/10. Nenhum é
 falha crítica.
 
@@ -433,6 +428,15 @@ falha crítica.
 
 ## Feito
 
+- **v1.8.1 — testes sem rede** — o `ResourceWarning` (`unclosed
+  SSLSocket`) era rede de verdade: os testes do roteiro em
+  `test_t15_ollama_nuvem.py` e `test_t16_groq.py` simulavam só o serviço
+  avaliado, e o verificador cruzado era o **real**. No computador do
+  Flavio, com as chaves configuradas, cada `python -m unittest discover`
+  mandava as mensagens de teste ("um", "dois") ao Groq e ao Ollama Cloud,
+  gastando cota. Agora o verificador também é falso, e um teste confere que
+  a verificação foi a ele. Conferido rodando a suíte com chaves falsas e a
+  internet bloqueada: zero conexões.
 - **v1.8.0 — T11 etapa 1: plano B entre nuvens** — em modo de nuvem, se o
   Ollama Cloud ou o Groq falhar por 402, 429, 5xx ou demora, só a pergunta
   atual vai ao outro serviço, com o contexto filtrado para ele (T6). Aviso

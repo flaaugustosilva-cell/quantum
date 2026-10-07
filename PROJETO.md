@@ -13,6 +13,11 @@ Objetivo de longo prazo: um assistente com memória e ferramentas, que pesquise,
 calcule e, no futuro, automatize tarefas. **Por enquanto, nada de autonomia:**
 o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 
+A visão de longo prazo (degraus de evolução, travas de segurança e princípios
+de conhecimento amplo, como decolonialidade dos saberes, ética e diversidade
+de fontes) está no `BACKLOG.md`, seções "Roteiro de longo prazo" e "Princípios
+de conhecimento amplo". Ela orienta, mas não antecipa etapas.
+
 ## Ambiente
 
 - Windows 11, PowerShell, VS Code, ambiente virtual em `.venv`

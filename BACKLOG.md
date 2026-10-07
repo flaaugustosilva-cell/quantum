@@ -393,6 +393,11 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
+- **Leitor de páginas (T19): texto confuso** (teste de 07/10 na Wikipédia):
+  com `X-Return-Format: text` vêm os menus do site ("Doar", "Criar conta")
+  e as fórmulas químicas saem uma letra por linha. Testar
+  `X-Return-Format: markdown` (o texto vem em `data.content`, que o
+  leitor já aceita) e comparar na mesma página antes de trocar.
 - **Comandos `wikipedia` e `artigos`:** frases que começam com essas
   palavras e **não** terminam em "?" viram busca (ex.: "Artigos 5 e 6 da
   constituição"). Perguntas com "?" vão ao modelo. Se incomodar, exigir

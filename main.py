@@ -24,7 +24,7 @@ from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.8.1"
+VERSAO = "1.8.2"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"

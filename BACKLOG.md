@@ -93,14 +93,16 @@ QUANTUM só lê e mostra; não decide nem age. Não precisa da T12.
   (Berlim) pertence à Elastic, e os dados seguem as regras da Elastic.
   **A Jina fica sabendo quais links o Flavio lê.** Por isso o aviso antes.
 
-**Por que Jina e não baixar a página direto do notebook:** baixar direto
+**Por que Jina e não baixar a página direto do notebook (decidido pelo Flavio em 06/10: Jina):** baixar direto
 deixa o link só entre o notebook e o site (mais privado), mas abre uma
 brecha séria: um link para `http://127.0.0.1:11434` ou `192.168.…` faria o
 QUANTUM falar com o próprio Ollama ou com aparelhos da casa (SSRF). Fechar
 isso direito (IPs privados, redirecionamentos, DNS que muda de endereço) é
 difícil para esta fase. Com a Jina, quem busca a página é o servidor dela,
-que não enxerga a rede da casa. **Decisão do Flavio:** Jina agora; baixar
-direto só depois, se valer, com a proteção de SSRF como tarefa própria.
+que não enxerga a rede da casa. **Decidido:** Jina agora; baixar direto só
+depois, com a proteção de SSRF como tarefa própria (revisão Opus), ou de
+uma **lista fixa** de sites de acesso aberto (Wikipédia, arXiv, PubMed
+Central), que não tem risco de SSRF.
 
 **Comando:** `ler <link>`, a mensagem inteira (regex `ler\s+(\S+)`, sem
 "?" no fim). "Ler é bom para o cérebro?" continua indo ao modelo.
@@ -428,6 +430,12 @@ falha crítica.
 
 ## Feito
 
+- **v1.8.2 — plano da T19, etapa 1** — comando `ler <link>` pela Jina
+  Reader, só mostrando o texto (nada vai a modelo nem à memória), com
+  aviso, `robots.txt`, `DNT` e limites. Decisão do Flavio (06/10): Jina
+  agora; baixar direto só depois, com proteção de SSRF própria, ou de uma
+  lista fixa de sites de acesso aberto. Só o plano: o código é a próxima
+  tarefa (Sonnet, médio).
 - **v1.8.1 — testes sem rede** — o `ResourceWarning` (`unclosed
   SSLSocket`) era rede de verdade: os testes do roteiro em
   `test_t15_ollama_nuvem.py` e `test_t16_groq.py` simulavam só o serviço

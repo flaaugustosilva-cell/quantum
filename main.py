@@ -24,10 +24,17 @@ from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 from autorizacao import PortaoAutorizacao, REGISTRO_FERRAMENTAS
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
+from leitor_paginas import (
+    AVISO_ENVIO as AVISO_LEITURA_PAGINA,
+    NOME_FERRAMENTA as NOME_FERRAMENTA_LEITURA_PAGINA,
+    REGISTRO_LEITOR_PAGINAS,
+    erro_simulacao_leitura,
+    validar_link,
+)
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.11.0"
+VERSAO = "1.12.0"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -464,6 +471,7 @@ _PADRAO_FONTE_CIENTIFICA = re.compile(
     r"(?P<fonte>wikip[eé]dia|artigos)(?:\s+(?P<termo>.*))?",
     re.IGNORECASE | re.DOTALL,
 )
+_PADRAO_LEITOR_PAGINAS = re.compile(r"ler\s+(\S+)", re.IGNORECASE)
 
 
 def _comando_de_experiencia(entrada):
@@ -510,6 +518,45 @@ def consultar_fonte_cientifica(fonte, termo):
         else f"Resultado do {nome} (conteúdo externo, não verificado):",
         resultado,
     )
+
+
+def mostrar_pagina(resultado):
+    print(
+        "\nConteúdo da página (Jina Reader; conteúdo externo, não verificado):"
+    )
+    for linha in resultado["answer"].split("\n"):
+        print(f"  │ {linha}".rstrip())
+    if resultado.get("truncated"):
+        print("  │ … (texto cortado em 20 mil caracteres)")
+    print(f"Link: {resultado['url']}\n")
+
+
+def consultar_pagina(link, portao):
+    link_seguro, erro = validar_link(link)
+    if erro:
+        print(f"\n⚠️ {erro}\n")
+        return
+
+    erro = erro_simulacao_leitura(link_seguro)
+    if erro:
+        print(f"\n⚠️ {erro}\n")
+        return
+
+    print(AVISO_LEITURA_PAGINA)
+    proposta = portao.propor(
+        NOME_FERRAMENTA_LEITURA_PAGINA,
+        {"url": link_seguro},
+        motivo="Comando 'ler' digitado pelo Flavio; leitura externa solicitada.",
+    )
+    if not proposta["executada"]:
+        print(f"\n⚠️ {proposta['erro'] or 'Leitura não autorizada; nada foi enviado.'}\n")
+        return
+
+    resultado = proposta["resultado"]
+    if not resultado["success"]:
+        print(f"\n⚠️ Leitura da página indisponível: {resultado['error']}\n")
+        return
+    mostrar_pagina(resultado)
 
 
 class EstadoVerificacao:
@@ -676,11 +723,24 @@ def main():
     engine = AIEngine()
     estado_verificacao_sessao = EstadoVerificacao()
     orquestrador = Orchestrator(engine, web_searcher=pesquisar_web)
-    # Portão de autorização (T12): toda ação futura passa por ele. Ainda
-    # a única ferramenta real é a leitura do estado do computador (T13);
-    # o comando 'parar' aciona o freio.
+    # O comando 'parar' aciona o freio do portão; leituras externas exigem
+    # simulação e confirmação explícita antes de usar a rede.
+    interrupcao_confirmacao = {"ocorreu": False}
+
+    def ler_confirmacao_portao(pergunta):
+        try:
+            return input(pergunta)
+        except KeyboardInterrupt:
+            interrupcao_confirmacao["ocorreu"] = True
+            raise
+
     portao = PortaoAutorizacao(
-        registro={**REGISTRO_FERRAMENTAS, **REGISTRO_PERCEPCAO}
+        registro={
+            **REGISTRO_FERRAMENTAS,
+            **REGISTRO_PERCEPCAO,
+            **REGISTRO_LEITOR_PAGINAS,
+        },
+        ler_terminal=ler_confirmacao_portao,
     )
     status = engine.status()
     print(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
@@ -689,7 +749,7 @@ def main():
     print("Digite 'sair' para encerrar.")
     print(
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
-        "wikipedia <termo>, artigos <termo>, sistema, "
+        "wikipedia <termo>, artigos <termo>, ler <link>, sistema, "
         "registrar experiencia, buscar experiencia <palavras>, "
         "usar local, usar nuvem, usar groq, "
         "usar modelo <nome>, verificar ligado, verificar desligado, parar\n"
@@ -726,6 +786,18 @@ def main():
         if _PADRAO_PARAR.fullmatch(cmd):
             portao.acionar_freio()
             print(f"\n🛑 {MSG_FREIO}\n")
+            continue
+        pedido_leitura_pagina = _PADRAO_LEITOR_PAGINAS.fullmatch(entrada)
+        if pedido_leitura_pagina and not entrada.rstrip().endswith("?"):
+            interrupcao_confirmacao["ocorreu"] = False
+            try:
+                consultar_pagina(pedido_leitura_pagina.group(1), portao)
+                if interrupcao_confirmacao["ocorreu"]:
+                    raise KeyboardInterrupt
+            except KeyboardInterrupt:
+                print(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+            finally:
+                interrupcao_confirmacao["ocorreu"] = False
             continue
         if cmd == "status": mostrar_status(engine); continue
         if cmd == "provedores": mostrar_provedores(engine); continue

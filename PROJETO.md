@@ -44,7 +44,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.10.0)
+## Arquitetura atual (v1.12.0)
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -55,7 +55,8 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
 | `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
-| `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria em `quantum_auditoria.jsonl` e freio (`parar`). Ainda sem ferramenta real |
+| `leitor_paginas.py` | Leitura de páginas pela Jina Reader (chave opcional `JINA_API_KEY`); link validado, resposta limitada e limpa. A leitura exige confirmação no portão; se a simulação não couber inteira, nada é enviado. O texto só aparece na tela: nunca vai a modelo, memória ou fatos |
+| `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria em `quantum_auditoria.jsonl` e freio (`parar`). Ferramentas reais: leitura local do sistema (T13) e leitura de página via rede (T19) |
 | `percepcao.py` | Percepção do computador (T13), só leitura: CPU, RAM, disco do projeto e os processos que mais usam RAM (sem linha de comando), pelo `psutil`. É a primeira ferramenta real do portão (risco `leitura`). A saída é dado local (JSON, com limite, `origem="sistema"`): só é mostrada no comando `sistema`, nunca vai a modelo, à memória nem à nuvem |
 | `experiencias.py` | Registro explícito local de experiências (T14), com mascaramento de segredos, arquivo JSONL somente de acréscimo e busca que apenas mostra resultados: não altera prompt, memória de conversa ou decisões |
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado |
@@ -65,7 +66,8 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 ### Comandos do terminal
 
 `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `wikipedia <termo>`,
-`artigos <termo>`, `sistema` (estado do computador), `registrar experiencia`
+`artigos <termo>`, `ler <link>` (envia o link à Jina Reader somente após
+aviso e confirmação), `sistema` (estado do computador), `registrar experiencia`
 (perguntas locais, grava somente após confirmação), `buscar experiencia <palavras>`
 (exibe até 10 registros, sem usá-los como regra), `usar local`,
 `usar nuvem` (Ollama Cloud), `usar groq`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
@@ -88,8 +90,15 @@ Frases normais também funcionam, sempre no início da mensagem:
   `calculadora`, `memoria`, `sistema`). Registros antigos sem `provider`
   nunca vão à nuvem. `preparar_contexto` sem provedor, ou com um provedor
   fora da lista, não envia histórico nem nome. Todo serviço de nuvem novo
-  que recebe conversa precisa entrar em `PROVEDORES_NUVEM`; serviços que só
-  recebem a consulta de pesquisa (Tavily) ficam fora e nunca recebem contexto.
+  que recebe conversa precisa entrar em `PROVEDORES_NUVEM`; serviços que
+  recebem apenas uma consulta ou um link explicitamente enviado pelo usuário
+  (Tavily e Jina Reader) ficam fora e nunca recebem contexto.
+- **Leitura de páginas (T19, etapa 1):** só o link digitado é enviado por POST
+  HTTPS à Jina Reader, após aviso e confirmação do portão. Não envia histórico,
+  nome, fatos nem chaves de outros serviços. `JINA_API_KEY` é opcional e nunca
+  aparece na tela (a simulação do portão a mascara). A resposta externa,
+  limitada e limpa, só é exibida; não vai ao modelo, à memória nem aos fatos.
+  Redirecionamentos não são seguidos.
 - **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:

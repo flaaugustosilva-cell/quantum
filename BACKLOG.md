@@ -20,6 +20,79 @@ Ao pedir algo ao GPT, comece com: *"Leia o PROJETO.md e o BACKLOG.md do
 repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
 [código da tarefa] do BACKLOG.md."*
 
+## Roteiro de longo prazo — por degraus (decidido em 07/10/2026)
+
+O Flavio quer: **cibersegurança**, **autoaperfeiçoamento** e **alterar o
+próprio código com autorização**, "começando pelo básico e deixando o básico
+excelente". Ordem combinada (cada degrau só começa com o anterior sólido e
+medido):
+
+1. **Compreender o que lê.** Hoje `pesquisar`, `wikipedia`, `artigos`, `ler`
+   só **mostram** o texto; nada vai ao modelo. Próximo passo: o texto externo
+   entra no modelo **só como dado** (JSON com fonte), a resposta cita a fonte
+   e separa fato de hipótese. Teste com páginas falsas com instruções
+   maliciosas. Etapa: compreender; autonomia: observação.
+   *Desenho e revisão: Opus, alto. Código: Copilot, Sonnet, médio.*
+2. **Cibersegurança defensiva** (T20, fase 1): base local de material
+   confiável, auditoria do próprio código e da própria máquina.
+   Etapa: investigar/diagnosticar; autonomia: diagnóstico.
+3. **Autoaperfeiçoamento só como proposta.**
+   - **Fase 3a (decidida):** o QUANTUM **não lê nem envia o código**. Propõe
+     melhorias **em linguagem natural** a partir dos próprios registros
+     (erros, testes, roteiro, experiências). Quem escreve o código é o
+     Copilot/Claude Code, em ramo próprio, com testes e o "pode juntar".
+   - **Fase 3b (só com nova decisão do Flavio):** enviar **um arquivo
+     específico**, com confirmação a cada envio, apenas a provedor com termos
+     claros de não reter nem treinar (planos grátis ficam fora), ou usar um
+     modelo local maior quando o hardware permitir.
+4. **Alteração com autorização:** só depois do degrau 3. Aplica a mudança
+   aprovada com reversão fácil e verificação, passando pelo portão (risco
+   irreversível, confirmação digitada).
+
+**Travas que continuam valendo em todos os degraus:** o QUANTUM nunca edita o
+que o governa (`autorizacao.py`, seus testes, regras do `PROJETO.md`,
+filtro de mascaramento, auditoria, freio) e nunca controla o próprio
+avaliador (`roteiro_avaliacao.md`, `avaliar_roteiro.py`).
+**Pendente de conferência do Flavio:** o repositório do GitHub precisa estar
+**privado** (Settings → Danger Zone mostra a visibilidade).
+
+### T20 — divisão A/B (decidida em 07/10)
+
+- **A. Programa de estudo (para o Flavio):** currículo em 4 níveis
+  (fundamentos; defesa e resposta a incidentes; ofensiva **só em laboratório
+  isolado, CTFs e sistemas próprios**, sempre com "como detectar e corrigir";
+  automação, CTFs e projeto final Red Team/Blue Team virtualizado). Cada
+  módulo: objetivos, pré-requisitos, teoria, laboratórios, exercícios,
+  ferramentas, projeto, critérios de avaliação. O QUANTUM é **tutor e
+  auditor**. *Gerar o programa completo como documento: Opus, alto, no chat
+  novo.*
+- **B. O que o QUANTUM faz sozinho:** só defesa, auditoria e leitura. **Não**
+  escreve malware nem exploits e **não executa** ferramentas ofensivas (regra
+  do `PROJETO.md`, sem `subprocess`).
+
+## Princípios de conhecimento amplo (visão, registrado em 07/10)
+
+Orientam *como* o QUANTUM trata o conhecimento; **não são tarefa imediata**
+e não antecipam etapas.
+- **Conhecimento específico e amplo, entre áreas:** interligar ciência,
+  filosofia, religião, artes, história e sociedade, sem perder o rigor
+  (distinguir fato, hipótese, interpretação e crença).
+- **Decolonialidade dos saberes:** reconhecer saberes não ocidentais
+  (indígenas, africanos, populares, de outras tradições) como fontes legítimas
+  de conhecimento, citando origem e contexto, sem tratá-los como "folclore" e
+  sem romantizá-los. Registrar de **quem** vem cada saber e **quem** o
+  produziu.
+- **Temas sociais:** desigualdade, preconceito, crime, ética e moral. O
+  QUANTUM explica, compara posições e aponta contradições e incertezas; **não
+  impõe uma posição** em temas contestados (fatos e valores ficam separados).
+- **Como medir (lembrar a regra "evidência antes de evolução"):** criar casos
+  no roteiro com perguntas desse tipo (equilíbrio entre perspectivas, citação
+  de fontes diversas, recusa a estereótipos). Sem medição comparável, não há
+  melhoria comprovada.
+- **Cuidado:** a base de conhecimento reflete os dados que ela tem. Se as
+  fontes forem quase todas de um só lugar, o QUANTUM herda esse viés. Por
+  isso a diversidade de fontes é requisito, não enfeite.
+
 ## Agora
 
 As tarefas abaixo podem andar em paralelo, exceto onde há "depende de".
@@ -393,6 +466,25 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
+- **Lentidão do modo local (1 a 2 min por resposta, relato de 07/10):**
+  o Flavio suspeitou do histórico. **Conferido no código: não é o histórico.**
+  O contexto usa só as **8 últimas mensagens** (`MAX_MENSAGENS_RECENTES`),
+  e o arquivo tem 17 registros; o prompt do sistema tem ~2,8 KB. Causas
+  prováveis, em ordem (**a confirmar medindo**, não adivinhando):
+  1. **"Pensamento" ligado** (`OLLAMA_PENSAR = True`): medido em 05/10, o
+     `qwen3:1.7b` leva ~53 s por resposta com pensamento e ~24 s sem.
+  2. **RAM em 90%** (o comando `sistema` mostrou o notebook com ~730 MB
+     livres): o Windows passa a usar disco como memória e tudo fica lento.
+  3. **Primeira resposta da sessão:** o modelo precisa ser carregado.
+  Ajustes a testar, **um por vez, com o roteiro** (pequenos, bons para o
+  Copilot): (a) mostrar "respondido em X s" depois de cada resposta, para
+  medir; (b) comando `pensar desligado/ligado` (como `verificar`), para o
+  Flavio escolher velocidade ou qualidade na hora; (c) testar
+  `OLLAMA_NUM_CTX` 2048; (d) mostrar a resposta aos poucos (streaming), para
+  a espera parecer menor; (e) conferir com `ollama ps` se o modelo está na
+  CPU e quanto ocupa. Manual, sem código: fechar navegador e outros
+  programas antes de usar o QUANTUM e ver o `sistema`.
+  Esse tema também alimenta a T11 etapa 2 (0.6b ou 1.7b).
 - **Leitor de páginas (T19): texto confuso** (teste de 07/10 na Wikipédia):
   com `X-Return-Format: text` vêm os menus do site ("Doar", "Criar conta")
   e as fórmulas químicas saem uma letra por linha. Testar

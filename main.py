@@ -22,10 +22,11 @@ from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import pesquisar_web, servico_pesquisa_web
 from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
-from autorizacao import PortaoAutorizacao
+from autorizacao import PortaoAutorizacao, REGISTRO_FERRAMENTAS
+from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.9.0"
+VERSAO = "1.10.0"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -325,6 +326,49 @@ def mostrar_provedores(engine):
             print(f"  Pensamento: {texto_pensamento(status['pensamento'])}")
     print("------------------\n")
 
+def mostrar_estado_sistema(portao):
+    """Comando 'sistema' (T13): passa pelo portão, só mostra, nada vai a modelo."""
+    resposta = portao.propor(
+        NOME_FERRAMENTA, {}, motivo="Comando 'sistema' digitado pelo Flavio."
+    )
+    if not resposta["executada"]:
+        if resposta["decisao"] == "erro_execucao":
+            print("\n⚠️ Não consegui ler o estado do computador.\n")
+        else:
+            print(f"\n⚠️ {resposta['erro']}\n")
+        return
+    try:
+        estado = json.loads(resposta["resultado"])
+        ram, disco, ollama = estado["ram"], estado["disco"], estado["ollama"]
+        linhas = [
+            f"CPU: {estado['cpu_percent']}%",
+            f"RAM: {ram['usada_mb']} MB usados de {ram['total_mb']} MB "
+            f"({ram['percent']}%), {ram['livre_mb']} MB livres",
+            f"Disco do projeto: {disco['usado_gb']} GB usados de "
+            f"{disco['total_gb']} GB ({disco['percent']}%), "
+            f"{disco['livre_gb']} GB livres",
+        ]
+        if ollama["presente"]:
+            linhas.append(
+                f"Ollama: {ollama['ram_mb']} MB de RAM "
+                f"({ollama['processos']} processo(s))"
+            )
+        else:
+            linhas.append("Ollama: não está rodando")
+        linhas.append("Processos que mais usam RAM:")
+        for p in estado["processos"]:
+            linhas.append(f"  {p['nome']} (PID {p['pid']}): {p['ram_mb']} MB")
+        if estado.get("cortado"):
+            linhas.append("(lista cortada pelo limite de tamanho)")
+    except (ValueError, KeyError, TypeError):
+        print("\n⚠️ Não consegui ler o estado do computador.\n")
+        return
+    print("\nEstado do computador (dado local; não vai a nenhum modelo):")
+    for linha in linhas:
+        print(f"  │ {linha}")
+    print()
+
+
 def mostrar_fatos(fatos):
     print("\n--- MEMÓRIA ESTRUTURADA ---")
     print("Usuário:")
@@ -615,8 +659,11 @@ def main():
     estado_verificacao_sessao = EstadoVerificacao()
     orquestrador = Orchestrator(engine, web_searcher=pesquisar_web)
     # Portão de autorização (T12): toda ação futura passa por ele. Ainda
-    # não há ferramenta real registrada; o comando 'parar' aciona o freio.
-    portao = PortaoAutorizacao()
+    # a única ferramenta real é a leitura do estado do computador (T13);
+    # o comando 'parar' aciona o freio.
+    portao = PortaoAutorizacao(
+        registro={**REGISTRO_FERRAMENTAS, **REGISTRO_PERCEPCAO}
+    )
     status = engine.status()
     print(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
     print("✓ AI Engine carregado.\n")
@@ -624,7 +671,7 @@ def main():
     print("Digite 'sair' para encerrar.")
     print(
         "Comandos: status, provedores, fatos, pesquisar <consulta>, "
-        "wikipedia <termo>, artigos <termo>, "
+        "wikipedia <termo>, artigos <termo>, sistema, "
         "usar local, usar nuvem, usar groq, "
         "usar modelo <nome>, verificar ligado, verificar desligado, parar\n"
     )
@@ -650,6 +697,7 @@ def main():
         if cmd == "status": mostrar_status(engine); continue
         if cmd == "provedores": mostrar_provedores(engine); continue
         if cmd == "fatos": mostrar_fatos(fatos); continue
+        if cmd == "sistema": mostrar_estado_sistema(portao); continue
         # Aceita variações ("verificar  desligado.", "verificar desligada")
         # para que um erro de digitação nunca vire pergunta e envio.
         pedido_verificar = re.fullmatch(

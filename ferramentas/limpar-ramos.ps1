@@ -1,0 +1,143 @@
+﻿try {
+    Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot) -ErrorAction Stop
+    $raiz = (Get-Location).Path
+    $ErrorActionPreference = 'Stop'
+
+    # Executa as ações de limpeza na ordem definida para a classe A.
+    if (-not (Test-Path -LiteralPath (Join-Path $raiz 'main.py') -PathType Leaf)) {
+        throw 'main.py não existe na raiz do projeto.'
+    }
+
+    Write-Host 'A1: git fetch --prune'
+    git fetch --prune
+    if ($LASTEXITCODE -ne 0) {
+        throw 'git fetch --prune falhou.'
+    }
+
+    Write-Host 'A2: git branch --show-current'
+    $ramoAtual = git branch --show-current
+    if ($LASTEXITCODE -ne 0) {
+        throw 'git branch --show-current falhou.'
+    }
+
+    Write-Host 'A2: git branch --merged main'
+    $ramosUnidos = git branch --merged main
+    if ($LASTEXITCODE -ne 0) {
+        throw 'git branch --merged main falhou.'
+    }
+
+    $ramosApagados = New-Object System.Collections.Generic.List[string]
+    foreach ($linha in $ramosUnidos) {
+        $ramo = $linha.Trim()
+        if ($ramo.StartsWith('* ')) {
+            $ramo = $ramo.Substring(2)
+        }
+        elseif ($ramo.StartsWith('+ ')) {
+            $ramo = $ramo.Substring(2)
+        }
+
+        $ramo = $ramo.Trim()
+        if (-not $ramo -or $ramo -eq 'main' -or $ramo -eq $ramoAtual) {
+            continue
+        }
+
+        Write-Host "A2: git branch -d $ramo"
+        git branch -d $ramo
+        if ($LASTEXITCODE -ne 0) {
+            throw "git branch -d falhou para o ramo $ramo."
+        }
+
+        $ramosApagados.Add($ramo)
+    }
+
+    foreach ($ramo in $ramosApagados) {
+        Write-Host "A3: git ls-remote --heads origin $ramo"
+        $referenciasRemotas = git ls-remote --heads origin $ramo
+        if ($LASTEXITCODE -ne 0) {
+            throw "git ls-remote falhou ao verificar o ramo $ramo."
+        }
+
+        $referenciaEsperada = "refs/heads/$ramo"
+        $existeNoRemoto = $false
+        foreach ($referencia in $referenciasRemotas) {
+            $colunas = $referencia -split '\s+'
+            if ($colunas.Count -gt 1 -and $colunas[1] -eq $referenciaEsperada) {
+                $existeNoRemoto = $true
+                break
+            }
+        }
+
+        if ($existeNoRemoto) {
+            Write-Host "A3: git push origin --delete $ramo"
+            git push origin --delete $ramo
+            if ($LASTEXITCODE -ne 0) {
+                throw "git push origin --delete falhou para o ramo $ramo."
+            }
+        }
+        else {
+            Write-Host "A3: o ramo $ramo não existe no remoto; nada a apagar."
+        }
+    }
+
+    $caminhoCache = Join-Path $raiz '__pycache__'
+    if (Test-Path -LiteralPath $caminhoCache -PathType Container) {
+        Write-Host "A4: removendo $caminhoCache"
+        Remove-Item -LiteralPath (Join-Path $raiz '__pycache__') -Recurse
+    }
+    else {
+        Write-Host "A4: $caminhoCache não existe; nada a apagar."
+    }
+
+    Write-Host 'A4: pip cache purge'
+    pip cache purge
+    if ($LASTEXITCODE -ne 0) {
+        throw 'pip cache purge falhou.'
+    }
+
+    $modelosParaRemover = @('qwen3:4b')
+    $modelosProtegidos = @('qwen3:1.7b', 'qwen3:0.6b')
+    foreach ($modeloProtegido in $modelosProtegidos) {
+        if ($modelosParaRemover -contains $modeloProtegido) {
+            throw "A lista fixa de remoção contém o modelo protegido $modeloProtegido."
+        }
+    }
+
+    if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
+        Write-Warning 'A5 ignorada: o comando ollama não está disponível.'
+    }
+    else {
+        Write-Host 'A5: ollama list'
+        $listaModelos = ollama list
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'A5 ignorada: ollama list falhou.'
+        }
+        else {
+            foreach ($modelo in $modelosParaRemover) {
+                $modeloInstalado = $false
+                foreach ($linhaModelo in $listaModelos) {
+                    $nomeModelo = ($linhaModelo.Trim() -split '\s+')[0]
+                    if ($nomeModelo -eq $modelo) {
+                        $modeloInstalado = $true
+                        break
+                    }
+                }
+
+                if (-not $modeloInstalado) {
+                    Write-Host "$modelo não está instalado: nada a fazer"
+                    continue
+                }
+
+                Write-Host "A5: ollama rm $modelo"
+                ollama rm $modelo
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Warning "A5 interrompida: ollama rm $modelo falhou."
+                    break
+                }
+            }
+        }
+    }
+}
+catch {
+    Write-Host "ERRO: $($_.Exception.Message)"
+    exit 1
+}

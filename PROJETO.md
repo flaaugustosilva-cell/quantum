@@ -152,6 +152,8 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `autorizacao.py` (portão de autorização e `REGISTRO_FERRAMENTAS`, o
   registro fixo de ferramentas e seus riscos);
 - `tests/test_t12_autorizacao.py` (os testes que provam as regras do portão);
+- `compreensao.py` (filtros de entrada e saída do texto externo enviado ao modelo,
+  T21) e `tests/test_t21_compreensao.py` (os testes que provam esses filtros);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

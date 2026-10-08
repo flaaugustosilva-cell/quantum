@@ -186,6 +186,26 @@ pela auditoria.
   Não muda o código agora.
 - **VPS ou hardware maior:** o `qwen3:1.7b` tende a ser o gargalo no degrau 3
   (escrever código confiável). Decidir só com medição (T3/T11) e custo.
+- **Servidor próprio por rede privada (Tailscale + Ollama), ou GPU alugada
+  (avaliado em 08/10).** Só serve se o Flavio tiver (ou alguém de confiança
+  tiver) um PC com GPU. Exige um servidor Ollama **remoto**: o modo local fica
+  fixo em `127.0.0.1` de propósito, então isso seria um **provedor novo, com
+  domínio de privacidade próprio** (entra em `PROVEDORES_NUVEM`), nunca
+  "local". Se o servidor for de terceiros, nada criado em modo local vai para
+  lá. Antes: medir a lentidão do modo local e testar `phi4-mini`, `llama3.2:3b`
+  e `gemma3:1b`; modelos de 7B/8B não cabem em 8 GB sem GPU. Os preços e as
+  plataformas citados na conversa de 08/10 não foram verificados.
+- **Modelos pequenos de diagnóstico (previsão de RAM, anomalias, classificar "o
+  PC está lento"), depois da T22.** Hoje não há dados rotulados, e a previsão
+  de RAM é uma regressão simples, não "treinar IA". O PROJETO diz que as
+  experiências (T14) nunca afetam decisões: usá-las como dados de treino exige
+  decisão nova do Flavio. Pertence ao degrau de autoaperfeiçoamento, com
+  teste e reversão.
+- **Treinar do zero ou fine-tuning de LLM em CPU (avaliado em 08/10): não
+  recomendado agora.** Um Transformer de dezenas de milhões de parâmetros
+  levaria horas ou dias na CPU para um resultado fraco; QLoRA depende, pelo
+  que se sabe, de bibliotecas pensadas para GPU NVIDIA (conferir antes de
+  qualquer plano). O modelo local padrão hoje é o `qwen3:1.7b`.
 
 ## Trilha econômica — visão (registrada em 07/10, sem número de tarefa)
 

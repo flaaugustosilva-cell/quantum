@@ -177,6 +177,7 @@ def _pesquisar_tavily(pergunta, chave, post=None):
         raise ErroProvedor("A Tavily devolveu uma resposta inválida.")
 
     fontes = []
+    linhas_resposta = []
     trechos = []
     vistos = set()
     resultados = dados.get("results")
@@ -204,15 +205,16 @@ def _pesquisar_tavily(pergunta, chave, post=None):
             trecho = " ".join(conteudo.split())
             if len(trecho) > TAVILY_MAX_TRECHO:
                 trecho = trecho[:TAVILY_MAX_TRECHO].rstrip() + "…"
-            trechos.append(f"- {titulo or url}: {trecho}")
+            trechos.append({"titulo": titulo, "url": url, "texto": trecho})
+            linhas_resposta.append(f"- {titulo or url}: {trecho}")
 
-    resposta = "\n".join(trechos[:TAVILY_TRECHOS_MOSTRADOS])
+    resposta = "\n".join(linhas_resposta[:TAVILY_TRECHOS_MOSTRADOS])
     resposta = _limpar_resposta(resposta, MAX_WEB_ANSWER_LENGTH)
     if not resposta and fontes:
         resposta = "A Tavily não trouxe trechos; veja as fontes abaixo."
     if not resposta:
         raise ErroProvedor("A Tavily não encontrou resultados para a consulta.")
-    return resposta, fontes
+    return resposta, fontes, trechos
 
 
 def pesquisar_web(engine, pergunta, servico=None, post=None):
@@ -225,6 +227,7 @@ def pesquisar_web(engine, pergunta, servico=None, post=None):
         "success": False,
         "answer": "",
         "sources": [],
+        "trechos": [],
         "error": None,
         "query": pergunta if isinstance(pergunta, str) else "",
         "service": None,
@@ -256,13 +259,16 @@ def pesquisar_web(engine, pergunta, servico=None, post=None):
             )
             return resultado
         try:
-            resposta, fontes = _pesquisar_tavily(pergunta.strip(), chave, post)
+            resposta, fontes, trechos = _pesquisar_tavily(
+                pergunta.strip(), chave, post
+            )
         except ErroProvedor as erro:
             resultado["error"] = str(erro)
             return resultado
         resultado["success"] = True
         resultado["answer"] = resposta
         resultado["sources"] = fontes
+        resultado["trechos"] = trechos
         return resultado
 
     resultado["error"] = (

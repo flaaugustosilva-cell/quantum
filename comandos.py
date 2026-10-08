@@ -13,6 +13,7 @@ COMANDOS = (
     ("wikipedia <termo>", "Pesquisa um termo na Wikipédia."),
     ("artigos <termo>", "Pesquisa artigos científicos sobre um termo."),
     ("ler <link>", "Lê uma página após a autorização necessária."),
+    ("analisar", "Analisa a última fonte mostrada (Wikipédia ou pesquisa); só no modo local."),
     ("sistema", "Mostra o estado do sistema."),
     ("registrar experiencia", "Registra uma experiência local."),
     ("buscar experiencia <palavras>", "Busca experiências locais."),

@@ -3,15 +3,31 @@ import json
 import unicodedata
 import re
 import shutil
+from datetime import datetime
+from urllib.parse import urlsplit
 
 from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from ai_engine import (
     AIEngine,
     ErroProvedor,
+    OLLAMA_NUM_CTX,
     PROVEDOR_LOCAL,
     VERIFICADOR_DE,
     eh_provedor_nuvem,
     nome_do_provedor,
+)
+from compreensao import (
+    LIMITE_FONTE_BYTES,
+    LIMITE_FONTE_CARACTERES,
+    LIMITE_PERGUNTA,
+    checar_janela,
+    conferir_trechos,
+    detectar_ordens,
+    filtrar_saida,
+    gerar_nonce,
+    limpar_para_modelo,
+    montar_prompt,
+    sha256_texto,
 )
 from memory import (
     Memory,
@@ -35,7 +51,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.13.0"
+VERSAO = "1.14.0"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -466,6 +482,99 @@ def mostrar_resultado_externo(cabecalho, resultado):
     print()
 
 
+def _criar_registro_fonte(tipo, texto, fontes):
+    if not isinstance(texto, str):
+        return None
+    return {
+        "tipo": tipo,
+        "fontes": fontes,
+        "texto": texto,
+        "sha256": sha256_texto(texto),
+        "hora": datetime.now().astimezone().isoformat(timespec="seconds"),
+    }
+
+
+def _fontes_da_wikipedia(resultado):
+    texto = resultado.get("answer", "")
+    metadados = resultado.get("sources") or []
+    metadado = metadados[0] if metadados and isinstance(metadados[0], dict) else {}
+    titulo = metadado.get("title") or "Wikipédia"
+    url = metadado.get("url") or ""
+    return [{
+        "id": "F1",
+        "rotulo": str(titulo),
+        "url": str(url),
+        "texto": texto,
+    }]
+
+
+def _fontes_da_pesquisa(resultado):
+    fontes = []
+    trechos = resultado.get("trechos")
+    if not isinstance(trechos, list):
+        return fontes
+    for trecho in trechos:
+        if len(fontes) >= 3:
+            break
+        if not isinstance(trecho, dict) or not isinstance(trecho.get("texto"), str):
+            continue
+        url = trecho.get("url")
+        url = url if isinstance(url, str) else ""
+        try:
+            dominio = urlsplit(url).hostname or ""
+        except ValueError:
+            dominio = ""
+        titulo = trecho.get("titulo")
+        rotulo = dominio or (
+            titulo if isinstance(titulo, str) and titulo else
+            "páginas escolhidas pelo buscador"
+        )
+        fontes.append({
+            "id": f"F{len(fontes) + 1}",
+            "rotulo": f"{rotulo} (páginas escolhidas pelo buscador, não revisadas)",
+            "url": url,
+            "texto": trecho["texto"],
+        })
+    return fontes
+
+
+def _limitar_fontes(fontes):
+    """Limpa e limita cada texto por caracteres e por bytes UTF-8."""
+    preparadas = []
+    removidos = 0
+    caracteres_originais = 0
+    caracteres_enviados = 0
+    for fonte in fontes:
+        original = fonte.get("texto", "")
+        original = original if isinstance(original, str) else ""
+        caracteres_originais += len(original)
+        texto, contagem = limpar_para_modelo(original)
+        removidos += contagem
+        texto = texto[:LIMITE_FONTE_CARACTERES]
+        bytes_usados = 0
+        caracteres = []
+        for caractere in texto:
+            tamanho = len(caractere.encode("utf-8"))
+            if bytes_usados + tamanho > LIMITE_FONTE_BYTES:
+                break
+            caracteres.append(caractere)
+            bytes_usados += tamanho
+        texto = "".join(caracteres)
+        caracteres_enviados += len(texto)
+
+        rotulo, contagem = limpar_para_modelo(str(fonte.get("rotulo", "")))
+        removidos += contagem
+        url, contagem = limpar_para_modelo(str(fonte.get("url", "")))
+        removidos += contagem
+        preparadas.append({
+            "id": fonte.get("id", ""),
+            "rotulo": rotulo,
+            "url": url,
+            "texto": texto,
+        })
+    return preparadas, removidos, caracteres_enviados, caracteres_originais
+
+
 # "wikipedia efeito fotoelétrico", "artigos fotossíntese". Uma pergunta
 # ("Wikipédia é confiável?") não é comando: vai ao modelo como sempre.
 _PADRAO_FONTE_CIENTIFICA = re.compile(
@@ -504,7 +613,7 @@ def consultar_fonte_cientifica(fonte, termo):
     buscar, destino, nome = _FONTES_CIENTIFICAS[fonte]
     if not termo:
         print(f"\n⚠️ Diga o que pesquisar. Exemplo: {fonte} efeito fotoelétrico\n")
-        return
+        return None
     print(f"⚠️ A consulta será enviada {destino}.")
     resultado = buscar(termo)
     if not resultado["success"]:
@@ -512,13 +621,14 @@ def consultar_fonte_cientifica(fonte, termo):
             print(f"\n⚠️ {resultado['error']}\n")
         else:
             print(f"\n⚠️ {nome} indisponível: {resultado['error']}\n")
-        return
+        return None
     mostrar_resultado_externo(
         f"Resultado da {nome} (conteúdo externo, não verificado):"
         if nome == "Wikipédia"
         else f"Resultado do {nome} (conteúdo externo, não verificado):",
         resultado,
     )
+    return resultado
 
 
 def mostrar_pagina(resultado):
@@ -536,12 +646,12 @@ def consultar_pagina(link, portao):
     link_seguro, erro = validar_link(link)
     if erro:
         print(f"\n⚠️ {erro}\n")
-        return
+        return None
 
     erro = erro_simulacao_leitura(link_seguro)
     if erro:
         print(f"\n⚠️ {erro}\n")
-        return
+        return None
 
     print(AVISO_LEITURA_PAGINA)
     proposta = portao.propor(
@@ -551,13 +661,14 @@ def consultar_pagina(link, portao):
     )
     if not proposta["executada"]:
         print(f"\n⚠️ {proposta['erro'] or 'Leitura não autorizada; nada foi enviado.'}\n")
-        return
+        return None
 
     resultado = proposta["resultado"]
     if not resultado["success"]:
         print(f"\n⚠️ Leitura da página indisponível: {resultado['error']}\n")
-        return
+        return None
     mostrar_pagina(resultado)
+    return resultado
 
 
 class EstadoVerificacao:
@@ -750,6 +861,123 @@ def main():
     print("Digite 'sair' para encerrar.")
     print("Comandos: " + ", ".join(comando for comando, _ in COMANDOS) + "\n")
 
+    ultima_fonte = None
+
+    def analisar_ultima_fonte():
+        if not engine.provedor_atual_eh_local():
+            print("\n⚠️ A análise de fontes está disponível só no modo local.\n")
+            return
+
+        try:
+            status_modelo = engine.status()
+        except ErroProvedor as erro:
+            print(f"\n⚠️ Não consegui conferir o modelo local: {erro}\n")
+            return
+        nome_modelo = (
+            status_modelo.get("modelo", "")
+            if isinstance(status_modelo, dict) else ""
+        )
+        if "cloud" in str(nome_modelo).casefold():
+            print("\n⚠️ A análise não usa modelos com 'cloud' no nome.\n")
+            return
+
+        if ultima_fonte is None:
+            print("\n⚠️ Ainda não há uma fonte exibida para analisar.\n")
+            return
+        if ultima_fonte["tipo"] not in {"wikipedia", "pesquisar"}:
+            print(
+                "\n⚠️ A última fonte exibida foi "
+                f"{ultima_fonte['tipo']}; só Wikipédia e pesquisa web podem "
+                "ser analisadas nesta fase.\n"
+            )
+            return
+
+        fontes, removidos, caracteres_enviados, caracteres_originais = (
+            _limitar_fontes(ultima_fonte["fontes"])
+        )
+        if not fontes or not any(fonte["texto"] for fonte in fontes):
+            print("\n⚠️ A última fonte não trouxe trechos para analisar.\n")
+            return
+
+        print(
+            f"\nA análise usará a fonte {ultima_fonte['tipo']} "
+            f"(SHA-256 {ultima_fonte['sha256']})."
+        )
+        for fonte in fontes:
+            print(
+                f"{fonte['id']}: {fonte['rotulo']}"
+                + (f" — {fonte['url']}" if fonte["url"] else "")
+            )
+
+        suspeitos = detectar_ordens(fontes)
+        if suspeitos:
+            print(
+                "\n⚠️ A fonte contém trechos que parecem dar ordens ao modelo:"
+            )
+            for suspeito in suspeitos:
+                print(f"  {suspeito['id']}: «{suspeito['trecho']}»")
+            try:
+                confirmacao = input("Continuar mesmo assim? Digite sim: ")
+            except (KeyboardInterrupt, EOFError):
+                print("\nAnálise interrompida.\n")
+                return
+            if sem_acentos(confirmacao.strip()) != "sim":
+                print("\nAnálise cancelada; o modelo não foi chamado.\n")
+                return
+
+        try:
+            pergunta = input(
+                f"Pergunta sobre a fonte (até {LIMITE_PERGUNTA} caracteres; "
+                "Enter para resumo): "
+            )
+        except (KeyboardInterrupt, EOFError):
+            print("\nAnálise interrompida.\n")
+            return
+        if len(pergunta) > LIMITE_PERGUNTA:
+            print(
+                f"\n⚠️ A pergunta pode ter no máximo "
+                f"{LIMITE_PERGUNTA} caracteres; o modelo não foi chamado.\n"
+            )
+            return
+        pergunta, removidos_pergunta = limpar_para_modelo(pergunta)
+        removidos += removidos_pergunta
+        if not pergunta.strip():
+            pergunta = "Faça um resumo fiel das fontes."
+
+        nonce = gerar_nonce(fontes)
+        prompt = montar_prompt(fontes, pergunta, nonce)
+        try:
+            resposta = engine.gerar_analise(prompt)
+        except (KeyboardInterrupt, EOFError):
+            print("\nAnálise interrompida.\n")
+            return
+        except ErroProvedor as erro:
+            print(f"\n⚠️ Não consegui analisar a fonte: {erro}\n")
+            return
+
+        erro_janela = checar_janela(resposta, OLLAMA_NUM_CTX)
+        if erro_janela:
+            print(f"\n⚠️ {erro_janela}\n")
+            return
+        linhas, aviso = filtrar_saida(resposta.get("texto"), fontes, nonce)
+        if aviso:
+            print(f"\n⚠️ {aviso}\n")
+            return
+
+        print(
+            f"\nAnálise de fonte externa (modelo {nome_modelo}, local; "
+            "não verificada)"
+        )
+        print(
+            f"Analisei {caracteres_enviados} de {caracteres_originais} "
+            f"caracteres; invisíveis removidos: {removidos}."
+        )
+        for linha in linhas:
+            print(f"  │ {linha}")
+            for veredito in conferir_trechos(linha, fontes):
+                print(veredito)
+        print()
+
     while True:
         try:
             entrada = input("Você: ").strip()
@@ -782,13 +1010,27 @@ def main():
             portao.acionar_freio()
             print(f"\n🛑 {MSG_FREIO}\n")
             continue
+        if re.fullmatch(r"analisar[\s.!]*", sem_acentos(entrada)):
+            try:
+                analisar_ultima_fonte()
+            except (KeyboardInterrupt, EOFError):
+                print("\nAnálise interrompida.\n")
+            continue
         pedido_leitura_pagina = _PADRAO_LEITOR_PAGINAS.fullmatch(entrada)
         if pedido_leitura_pagina and not entrada.rstrip().endswith("?"):
             interrupcao_confirmacao["ocorreu"] = False
             try:
-                consultar_pagina(pedido_leitura_pagina.group(1), portao)
+                resultado_leitura = consultar_pagina(
+                    pedido_leitura_pagina.group(1), portao
+                )
                 if interrupcao_confirmacao["ocorreu"]:
                     raise KeyboardInterrupt
+                if isinstance(resultado_leitura, dict) and resultado_leitura.get("success"):
+                    ultima_fonte = _criar_registro_fonte(
+                        "ler",
+                        resultado_leitura.get("answer", ""),
+                        [],
+                    )
             except KeyboardInterrupt:
                 print(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
             finally:
@@ -831,10 +1073,27 @@ def main():
         fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
         if fonte_cientifica and not entrada.strip().endswith("?"):
             try:
-                consultar_fonte_cientifica(
-                    fonte_cientifica["fonte"].lower(),
+                nome_fonte = fonte_cientifica["fonte"].lower()
+                resultado_fonte = consultar_fonte_cientifica(
+                    nome_fonte,
                     (fonte_cientifica["termo"] or "").strip(),
                 )
+                if isinstance(resultado_fonte, dict) and resultado_fonte.get("success"):
+                    tipo_fonte = (
+                        "wikipedia"
+                        if nome_fonte in {"wikipedia", "wikipédia"}
+                        else "artigos"
+                    )
+                    fontes = (
+                        _fontes_da_wikipedia(resultado_fonte)
+                        if tipo_fonte == "wikipedia"
+                        else []
+                    )
+                    ultima_fonte = _criar_registro_fonte(
+                        tipo_fonte,
+                        resultado_fonte.get("answer", ""),
+                        fontes,
+                    )
             except KeyboardInterrupt:
                 # Ctrl+C durante a consulta: volta ao prompt, sem erro longo.
                 print(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
@@ -870,6 +1129,12 @@ def main():
                 f"Resultado da pesquisa web ({nome_servico}; "
                 "conteúdo externo, não verificado):",
                 resultado_pesquisa,
+            )
+            fontes = _fontes_da_pesquisa(resultado_pesquisa)
+            ultima_fonte = _criar_registro_fonte(
+                "pesquisar",
+                resultado_pesquisa.get("answer", ""),
+                fontes,
             )
             continue
 

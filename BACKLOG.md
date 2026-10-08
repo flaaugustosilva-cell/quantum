@@ -913,6 +913,7 @@ falha crítica.
 
 ## Feito
 
+- **Scripts de apoio do PowerShell (sem mudança de versão, só ferramentas)** — pasta `ferramentas/` com `testar-ramo.ps1` e `limpar-ramos.ps1` (classe A do PROJETO.md: fetch, `branch -d`, apagar no GitHub só se o SHA bater, `__pycache__`, cache do pip, `ollama rm qwen3:4b` só se instalado). UTF-8 com BOM; nunca `-D`, `--force` nem `reset --hard`. Testes de texto em `test_scripts_apoio.py` (os scripts não são executados nos testes). Melhoria futura: `testar-ramo.ps1` poderia fazer `git pull --ff-only` do ramo.
 - **v1.13.0 — A1: comandos tolerantes** — novo `comandos.py` (lista única de comandos), comandos `ajuda` e `versao` (aceitam maiúsculas, acento e ponto final) e "Você quis dizer…?" para palavra solta parecida com um comando (corte 0.85, até 2 palavras, só depois da pesquisa web). O palpite só imprime: nunca executa, nunca vai a modelo, memória ou rede. Testes em `test_a1_comandos.py`. Ficaram para depois: `status.`, `fatos.` e `sistema.` (com ponto) ainda vão ao modelo, como antes; frases curtas como `fato curioso` ou `usa` viram palpite (subir o corte se incomodar).
 - **v1.12.1 — T19b, item 2: tempo-limite coerente** — a Jina tem 15 s para
   carregar a página e o QUANTUM espera até 40 s pela resposta completa. O limite

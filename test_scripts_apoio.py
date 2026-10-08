@@ -1,0 +1,69 @@
+import re
+import unittest
+from pathlib import Path
+
+
+RAIZ = Path(__file__).resolve().parent
+PASTA_FERRAMENTAS = RAIZ / "ferramentas"
+
+
+class TestScriptsApoio(unittest.TestCase):
+    def ler_script(self, nome):
+        caminho = PASTA_FERRAMENTAS / nome
+        self.assertTrue(caminho.is_file(), f"Script ausente: {caminho}")
+        return caminho.read_text(encoding="utf-8-sig")
+
+    def test_scripts_existentes_e_sem_comandos_proibidos(self):
+        proibidos = ("branch -D", "--force", "reset --hard", "clean -", "rm -rf")
+        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1"):
+            with self.subTest(script=nome):
+                texto = self.ler_script(nome)
+                for comando in proibidos:
+                    self.assertNotIn(comando, texto)
+
+    def test_scripts_powershell_tem_bom_utf8(self):
+        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1"):
+            with self.subTest(script=nome):
+                conteudo = (PASTA_FERRAMENTAS / nome).read_bytes()
+                self.assertTrue(conteudo.startswith(b"\xef\xbb\xbf"))
+
+    def test_script_de_teste_nao_publica_ramos(self):
+        texto = self.ler_script("testar-ramo.ps1")
+        self.assertNotIn("push", texto.lower())
+
+    def test_script_de_limpeza_exclui_com_seguranca_e_limita_modelos(self):
+        texto = self.ler_script("limpar-ramos.ps1")
+        self.assertIn("branch -d", texto)
+        self.assertIn("--merged main", texto)
+        self.assertIn("rev-parse", texto)
+        self.assertIn("ls-remote", texto)
+
+        lista = re.search(
+            r"\$modelosParaRemover\s*=\s*@\(([^)]*)\)",
+            texto,
+        )
+        self.assertIsNotNone(lista)
+        modelos = lista.group(1)
+        self.assertIn("qwen3:4b", modelos)
+        self.assertNotIn("qwen3:1.7b", modelos)
+        self.assertNotIn("qwen3:0.6b", modelos)
+
+    def test_remocao_com_remove_item_e_apenas_para_pycache(self):
+        texto = self.ler_script("limpar-ramos.ps1")
+        linhas_remocao = [
+            linha for linha in texto.splitlines() if "Remove-Item" in linha
+        ]
+        self.assertTrue(linhas_remocao)
+        self.assertTrue(
+            all("__pycache__" in linha for linha in linhas_remocao),
+            linhas_remocao,
+        )
+
+    def test_ambos_checam_codigo_de_saida_dos_comandos(self):
+        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1"):
+            with self.subTest(script=nome):
+                self.assertIn("$LASTEXITCODE", self.ler_script(nome))
+
+
+if __name__ == "__main__":
+    unittest.main()

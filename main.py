@@ -4,7 +4,7 @@ import unicodedata
 import re
 import shutil
 
-from comandos import COMANDOS, sugerir_comando, texto_ajuda
+from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from ai_engine import (
     AIEngine,
     ErroProvedor,
@@ -873,19 +873,16 @@ def main():
             )
             continue
 
-        entrada_normalizada = unicodedata.normalize("NFD", entrada.casefold())
-        entrada_normalizada = "".join(
-            caractere for caractere in entrada_normalizada
-            if unicodedata.category(caractere) != "Mn"
-        ).strip()
-        if entrada_normalizada == "ajuda":
-            print(texto_ajuda())
-            continue
-        if entrada_normalizada == "versao.":
-            print(f"QUANTUM v{VERSAO}")
-            continue
-        if entrada_normalizada == "versao":
-            print(f"QUANTUM v{VERSAO}")
+        entrada_normalizada = sem_acentos(entrada)
+        comando_ajuda_versao = re.fullmatch(
+            r"(ajuda|versao)[\s.!]*",
+            entrada_normalizada,
+        )
+        if comando_ajuda_versao:
+            if comando_ajuda_versao.group(1) == "ajuda":
+                print(texto_ajuda())
+            else:
+                print(f"QUANTUM v{VERSAO}")
             continue
 
         comando_sugerido = sugerir_comando(entrada)

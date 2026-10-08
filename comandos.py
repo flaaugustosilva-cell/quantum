@@ -26,7 +26,7 @@ COMANDOS = (
 )
 
 
-def _sem_acentos(texto: str) -> str:
+def sem_acentos(texto: str) -> str:
     decomposto = unicodedata.normalize("NFD", texto.casefold())
     return "".join(
         caractere
@@ -44,11 +44,11 @@ def sugerir_comando(entrada: str) -> str | None:
     if len(palavras) > 2:
         return None
 
-    primeira = _sem_acentos(palavras[0]).strip(".,!;:")
+    primeira = sem_acentos(palavras[0]).strip(".,!;:")
     opcoes: dict[str, str] = {}
     for comando, _ in COMANDOS:
         primeira_do_comando = comando.split()[0]
-        opcoes.setdefault(_sem_acentos(primeira_do_comando), primeira_do_comando)
+        opcoes.setdefault(sem_acentos(primeira_do_comando), primeira_do_comando)
 
     if primeira in opcoes:
         return None

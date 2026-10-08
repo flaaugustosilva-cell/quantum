@@ -116,14 +116,19 @@ class TestIntegracaoComandosA1(unittest.TestCase):
     def test_ajuda_e_versao_nao_chamam_modelo_nem_gravam_memoria(self):
         (
             memoria, engine, orquestrador, _, imprimir, _, _, _, _
-        ) = self.executar_main(["versao", "versão", "ajuda", "sair"])
+        ) = self.executar_main(
+            [
+                "versao", "versão", "ajuda", "ajuda.", "Ajuda!",
+                "versao!", "Versão.", "versao ", "sair",
+            ]
+        )
 
         versao = f"QUANTUM v{main.VERSAO}"
         chamadas_versao = [
             chamada for chamada in imprimir.call_args_list
             if chamada.args == (versao,)
         ]
-        self.assertEqual(len(chamadas_versao), 2)
+        self.assertEqual(len(chamadas_versao), 5)
         self.assertIn(
             comandos.texto_ajuda(),
             "\n".join(" ".join(map(str, chamada.args)) for chamada in imprimir.call_args_list),

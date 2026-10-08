@@ -13,7 +13,7 @@ completas estão em `PROJETO.md` e as tarefas em `BACKLOG.md`.
   variáveis de ambiente (`os.getenv("GROQ_API_KEY")`, etc.).
 - Use `encoding="utf-8"` ao abrir arquivos de texto.
 - Testes usam `unittest` e não acessam rede, nem Ollama (use
-  `unittest.mock`). Rode com `python -m unittest discover -v`.
+  `unittest.mock`). Rode com `python -m unittest discover -s tests -t . -v`.
 - Não altere `quantum_memory.jsonl` nem `quantum_facts.json`: são dados
   pessoais e ficam fora do Git.
 - Respeite a privacidade: nada criado em modo local pode ir para uma nuvem

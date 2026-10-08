@@ -9,10 +9,10 @@ from unittest.mock import Mock, patch
 import main
 from calculator import avaliar_expressao
 from orchestrator import Orchestrator
-from test_main_calculator import MemoriaFake
+from tests.test_main_calculator import MemoriaFake
 
 
-ARQUIVO_CASOS = Path(__file__).with_name("casos_t4.md")
+ARQUIVO_CASOS = Path(__file__).resolve().parent.parent / "casos_t4.md"
 
 # Seção 1 — vão para a calculadora: (frase, resposta da calculadora).
 CALCULADORA = [

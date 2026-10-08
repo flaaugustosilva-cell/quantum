@@ -11,7 +11,7 @@ import avaliar_roteiro
 import main
 from ai_engine import ErroProvedor
 from memory import Memory
-from test_usar_modelo import criar_engine
+from tests.test_usar_modelo import criar_engine
 
 
 PESQUISA_FALSA = {

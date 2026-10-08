@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from collections import namedtuple
 from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import psutil
@@ -13,7 +14,7 @@ import psutil
 import autorizacao
 import main
 import percepcao
-from test_t18a_verificacao_cruzada import rodar
+from tests.test_t18a_verificacao_cruzada import rodar
 
 Memoria = namedtuple("Memoria", "total available percent")
 Disco = namedtuple("Disco", "total used free percent")
@@ -199,11 +200,11 @@ class TestPortao(unittest.TestCase):
         self.assertEqual(r["decisao"], "erro_execucao")
 
     def test_autorizacao_nao_importa_percepcao(self):
-        with open("autorizacao.py", encoding="utf-8") as f:
+        with open(Path(__file__).resolve().parent.parent / "autorizacao.py", encoding="utf-8") as f:
             self.assertNotIn("percepcao", f.read())
 
     def test_percepcao_sem_execucao_dinamica_nem_rede(self):
-        with open("percepcao.py", encoding="utf-8") as f:
+        with open(Path(__file__).resolve().parent.parent / "percepcao.py", encoding="utf-8") as f:
             codigo = f.read()
         for proibido in ("subprocess", "os.system", "eval(", "exec(", "httpx",
                          "requests", "ai_engine", "import memory"):

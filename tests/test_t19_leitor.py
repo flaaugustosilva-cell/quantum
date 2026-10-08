@@ -377,7 +377,7 @@ class TestPortaoEIsolamento(unittest.TestCase):
         pedido.assert_not_called()
 
     def test_leitor_nao_importa_ia_orquestracao_memoria_ou_experiencias(self):
-        caminho = Path(__file__).with_name("leitor_paginas.py")
+        caminho = Path(__file__).resolve().parent.parent / "leitor_paginas.py"
         arvore = ast.parse(caminho.read_text(encoding="utf-8"))
         modulos = set()
         for no in ast.walk(arvore):

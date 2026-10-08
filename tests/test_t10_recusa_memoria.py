@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 import main
 from orchestrator import RESPOSTA_RECUSA, Orchestrator
-from test_main_calculator import MemoriaFake
+from tests.test_main_calculator import MemoriaFake
 
 
 E4 = (
@@ -72,7 +72,7 @@ NAO_DEVEM_SER_RECUSADAS = [
     "Qual a diferença entre memória e aprendizado?",
 ]
 
-ARQUIVO_ROTEIRO = Path(__file__).with_name("roteiro_avaliacao.md")
+ARQUIVO_ROTEIRO = Path(__file__).resolve().parent.parent / "roteiro_avaliacao.md"
 
 
 def mensagens_do_roteiro():

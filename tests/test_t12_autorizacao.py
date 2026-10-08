@@ -363,7 +363,7 @@ class TestIndependencia(unittest.TestCase):
     """O portão não pode depender do que ele vigia."""
 
     def setUp(self):
-        caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "autorizacao.py")
+        caminho = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "autorizacao.py")
         with open(caminho, encoding="utf-8") as arquivo:
             self.codigo = arquivo.read()
 
@@ -429,7 +429,7 @@ class TestComandoParar(unittest.TestCase):
 
 class TestGitignore(unittest.TestCase):
     def test_auditoria_fica_fora_do_git(self):
-        caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".gitignore")
+        caminho = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".gitignore")
         with open(caminho, encoding="utf-8") as arquivo:
             self.assertIn("quantum_auditoria*.jsonl", arquivo.read().split())
 

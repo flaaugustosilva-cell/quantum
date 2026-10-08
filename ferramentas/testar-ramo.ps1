@@ -33,8 +33,8 @@ try {
         throw "git checkout falhou para o ramo $Ramo."
     }
 
-    Write-Host 'Executando python -m unittest discover.'
-    python -m unittest discover
+    Write-Host 'Executando python -m unittest discover -s tests -t . -v.'
+    python -m unittest discover -s tests -t . -v
     if ($LASTEXITCODE -ne 0) {
         throw 'Os testes falharam.'
     }

@@ -151,7 +151,7 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 
 - `autorizacao.py` (portão de autorização e `REGISTRO_FERRAMENTAS`, o
   registro fixo de ferramentas e seus riscos);
-- `test_t12_autorizacao.py` (os testes que provam as regras do portão);
+- `tests/test_t12_autorizacao.py` (os testes que provam as regras do portão);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
@@ -173,7 +173,7 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
 ## Como testar
 
 ```powershell
-python -m unittest discover -v
+python -m unittest discover -s tests -t . -v
 ```
 
 Todos os testes precisam passar. Os testes **não** usam rede nem Ollama
@@ -195,7 +195,7 @@ Todos os testes precisam passar. Os testes **não** usam rede nem Ollama
 1. Pegar **uma** tarefa da seção "Agora" do `BACKLOG.md`; o campo
    **Responsável** diz quem implementa.
 2. Criar um ramo: `git checkout -b nome-da-tarefa`.
-3. Implementar com testes; rodar `python -m unittest discover -v`.
+3. Implementar com testes; rodar `python -m unittest discover -s tests -t . -v`.
 4. Commit e `git push -u origin nome-da-tarefa`.
 5. Revisão do ramo pelo Claude (uma rodada).
 6. Se a mudança afeta respostas, rodar os blocos relevantes do roteiro.

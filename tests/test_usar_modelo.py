@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 
 import main
 from ai_engine import AIEngine, OllamaProvider, nome_modelo_ollama_valido
-from test_main_calculator import MemoriaFake
+from tests.test_main_calculator import MemoriaFake
 
 
 MODELO_PADRAO = OllamaProvider.modelo

@@ -101,6 +101,14 @@
         Write-Host "A4: $caminhoCache não existe; nada a apagar."
     }
 
+    if (Test-Path -LiteralPath (Join-Path $raiz 'tests\__pycache__') -PathType Container) {
+        Write-Host "A4: removendo $(Join-Path $raiz 'tests\__pycache__')"
+        Remove-Item -LiteralPath (Join-Path $raiz 'tests\__pycache__') -Recurse
+    }
+    else {
+        Write-Host "A4: tests\__pycache__ não existe; nada a apagar."
+    }
+
     Write-Host 'A4: pip cache purge'
     pip cache purge
     if ($LASTEXITCODE -ne 0) {

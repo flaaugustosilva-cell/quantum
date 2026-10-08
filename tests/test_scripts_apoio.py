@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 
-RAIZ = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parent.parent
 PASTA_FERRAMENTAS = RAIZ / "ferramentas"
 
 

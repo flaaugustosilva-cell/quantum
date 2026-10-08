@@ -9,7 +9,8 @@ Antes de qualquer tarefa, leia:
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
 - Trabalhe numa tarefa por vez, num ramo próprio, nunca direto no `main`.
-- Toda mudança vem com testes `unittest`. Rode `python -m unittest discover -v`
+- Toda mudança vem com testes `unittest`. Rode
+  `python -m unittest discover -s tests -t . -v`
   antes do commit; todos precisam passar.
 - Nunca use `eval`, `exec`, `subprocess` ou `os.system` no QUANTUM.
 - Nunca coloque chaves ou tokens no código; nunca imprima `OLLAMA_API_KEY`, `GROQ_API_KEY` nem `TAVILY_API_KEY`.

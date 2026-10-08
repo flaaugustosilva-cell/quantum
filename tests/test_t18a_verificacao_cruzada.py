@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 import main
 from ai_engine import AIEngine, GroqProvider
-from test_main_verifier import MemoriaFake
+from tests.test_main_verifier import MemoriaFake
 from verifier import montar_prompt_verificacao
 
 OK = '{"status":"ok","resumo":"Tudo certo.","problemas":[]}'

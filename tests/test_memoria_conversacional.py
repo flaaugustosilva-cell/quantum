@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import main
@@ -15,7 +16,7 @@ from memory import (
     selecionar_historico,
 )
 
-ARQUIVO_REAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "quantum_memory.jsonl")
+ARQUIVO_REAL = Path(__file__).resolve().parent.parent / "quantum_memory.jsonl"
 
 
 def _impressao_digital(caminho):
@@ -23,6 +24,11 @@ def _impressao_digital(caminho):
         return None
     with open(caminho, "rb") as arquivo:
         return hashlib.sha256(arquivo.read()).hexdigest(), os.path.getmtime(caminho)
+
+
+class TestCaminhoMemoriaReal(unittest.TestCase):
+    def test_raiz_usada_pela_memoria_contem_main(self):
+        self.assertTrue((ARQUIVO_REAL.parent / "main.py").is_file())
 
 
 class BaseMemoriaReal(unittest.TestCase):

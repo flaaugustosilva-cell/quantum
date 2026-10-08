@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 import main
-from test_t18a_verificacao_cruzada import rodar
+from tests.test_t18a_verificacao_cruzada import rodar
 
 
 def _interrompe(termo):

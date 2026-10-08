@@ -913,6 +913,7 @@ falha crítica.
 
 ## Feito
 
+- **v1.13.0 — A1: comandos tolerantes** — novo `comandos.py` (lista única de comandos), comandos `ajuda` e `versao` (aceitam maiúsculas, acento e ponto final) e "Você quis dizer…?" para palavra solta parecida com um comando (corte 0.85, até 2 palavras, só depois da pesquisa web). O palpite só imprime: nunca executa, nunca vai a modelo, memória ou rede. Testes em `test_a1_comandos.py`. Ficaram para depois: `status.`, `fatos.` e `sistema.` (com ponto) ainda vão ao modelo, como antes; frases curtas como `fato curioso` ou `usa` viram palpite (subir o corte se incomodar).
 - **v1.12.1 — T19b, item 2: tempo-limite coerente** — a Jina tem 15 s para
   carregar a página e o QUANTUM espera até 40 s pela resposta completa. O limite
   total é centralizado e os testes verificam sua relação com o limite da Jina e

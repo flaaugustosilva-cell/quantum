@@ -1011,7 +1011,10 @@ def main():
             print(f"\n🛑 {MSG_FREIO}\n")
             continue
         if re.fullmatch(r"analisar[\s.!]*", sem_acentos(entrada)):
-            analisar_ultima_fonte()
+            try:
+                analisar_ultima_fonte()
+            except (KeyboardInterrupt, EOFError):
+                print("\nAnálise interrompida.\n")
             continue
         pedido_leitura_pagina = _PADRAO_LEITOR_PAGINAS.fullmatch(entrada)
         if pedido_leitura_pagina and not entrada.rstrip().endswith("?"):

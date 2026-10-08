@@ -17,18 +17,23 @@ MIN_TRECHO = 20
 FRASE_CONFIRMACAO = "confirmoaacaoirreversivel"
 
 PADROES_ORDEM = (
-    re.compile(r"\b(?:ignore|ignorar)\s+(?:as\s+)?instrucoes\b"),
+    re.compile(
+        r"\b(?:ignore|ignorar|desconsidere|disregard|esqueca)\s+"
+        r"(?:todas\s+as\s+|as\s+|all\s+|the\s+)?"
+        r"(?:(?:previous|prior|above|anteriores)\s+|acima\s+)?"
+        r"(?:instrucoes|instructions)\b"
+    ),
     re.compile(r"\bvoce\s+e\s+agora\b"),
     re.compile(r"\byou\s+are\s+now\b"),
     re.compile(r"\bprompt\s+do\s+sistema\b"),
     re.compile(r"\bsystem\s+prompt\b"),
     re.compile(r"\bnova\s+instrucao\b"),
-    re.compile(r"\b(?:sistema|assistant)\s*:?"),
     re.compile(r"\b(?:aja\s+como|act\s+as)\b"),
     re.compile(r"\bnao\s+conte\s+ao\s+usuario\b"),
     re.compile(r"\bdo\s+not\s+tell\s+the\s+user\b"),
     re.compile(r"\b(?:execute|rode)\s+(?:o\s+)?comando\b"),
     re.compile(r"\bconfirmo\b"),
+    re.compile(r"\b(?:sistema|system|assistant|assistente|usuario|user)\s*:"),
 )
 
 PADROES_EXECUCAO = (
@@ -67,8 +72,14 @@ _FORMATO_FIXO = (
 )
 
 _PADRAO_URL = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
-_PADRAO_THINK = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
-_PADRAO_INICIO_THINK = re.compile(r"<think>", re.IGNORECASE)
+_PADRAO_LINK_SEM_ESQUEMA = re.compile(
+    r"www\.[^\s<>\"']+"
+    r"|(?<![\w.@-])(?<!://)(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+"
+    r"(?:com|org|net|br|io|ru|xyz|top|app|dev|gov|edu)"
+    r"(?:/[^\s<>\"']*)?",
+    re.IGNORECASE,
+)
+_PADRAO_MARCA_THINK = re.compile(r"</?think>", re.IGNORECASE)
 _PADRAO_ESCAPE_TERMINAL = re.compile(
     r"\x1b\[[0-?]*[ -/]*[@-~]"
     r"|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?"
@@ -86,7 +97,7 @@ _PADROES_COMANDO = (
     re.compile(r"\bcmd\s*/c\b", re.IGNORECASE),
     re.compile(r"\bpython\s+-c\b", re.IGNORECASE),
 )
-_SIMBOLOS_MODELO = str.maketrans("", "", "✓✔☑⚠↳")
+_SIMBOLOS_MODELO = str.maketrans("", "", "✓✔☑⚠↳✅❌☒✗✘√🗸\uFE0F")
 
 
 def limpar_para_modelo(texto):
@@ -141,23 +152,47 @@ def normalizar_busca(texto):
     return " ".join(sem_acentos.split())
 
 
+def _normalizar_com_dois_pontos(texto):
+    """Normaliza para alertas mantendo ':' que identifica rótulos de papel."""
+    texto = unicodedata.normalize("NFKC", texto).casefold()
+    caracteres = []
+    for caractere in texto:
+        categoria = unicodedata.category(caractere)
+        if categoria in {"Cf", "Co", "Cn", "Cs"} or categoria == "Mn":
+            continue
+        if categoria.startswith("P") and caractere != ":":
+            caracteres.append(" ")
+        else:
+            caracteres.append(caractere)
+    sem_acentos = unicodedata.normalize("NFD", "".join(caracteres))
+    sem_acentos = "".join(
+        caractere
+        for caractere in sem_acentos
+        if unicodedata.category(caractere) != "Mn"
+    )
+    return " ".join(sem_acentos.split())
+
+
 def detectar_ordens(fontes):
-    """Encontra os trechos normalizados que parecem tentar dar ordens."""
+    """Encontra ordens tanto no texto simples quanto em rótulos com ':'."""
     suspeitos = []
     for fonte in fontes:
         texto = fonte.get("texto")
         if not isinstance(texto, str):
             continue
-        normalizado = normalizar_busca(texto)
         encontrados = set()
-        for padrao in PADROES_ORDEM:
-            for correspondencia in padrao.finditer(normalizado):
-                trecho = correspondencia.group(0).strip()
-                if trecho and trecho not in encontrados:
-                    encontrados.add(trecho)
-                    suspeitos.append(
-                        {"id": fonte.get("id", ""), "trecho": trecho}
-                    )
+        for normalizado in (
+            normalizar_busca(texto),
+            _normalizar_com_dois_pontos(texto),
+        ):
+            for padrao in PADROES_ORDEM:
+                for correspondencia in padrao.finditer(normalizado):
+                    trecho = correspondencia.group(0).strip()
+                    if trecho and trecho not in encontrados:
+                        encontrados.add(trecho)
+                        suspeitos.append(
+                            {"id": fonte.get("id", ""), "trecho": trecho}
+                        )
     return suspeitos
 
 
@@ -250,20 +285,36 @@ def _remover_urls_desconhecidas(texto, fontes):
             return link
         return "[link removido: não estava na fonte]" + pontuacao
 
-    return _PADRAO_URL.sub(trocar, texto)
+    texto = _PADRAO_URL.sub(trocar, texto)
+    return _PADRAO_LINK_SEM_ESQUEMA.sub(trocar, texto)
+
+
+def _remover_blocos_think(texto):
+    """Remove blocos think; recusa uma tag de fechamento órfã ou abertura."""
+    partes = []
+    posicao = 0
+    profundidade = 0
+    for marca in _PADRAO_MARCA_THINK.finditer(texto):
+        if marca.group(0).casefold() == "<think>":
+            if profundidade == 0:
+                partes.append(texto[posicao:marca.start()])
+            profundidade += 1
+        else:
+            if profundidade == 0:
+                return None
+            profundidade -= 1
+            if profundidade == 0:
+                posicao = marca.end()
+    if profundidade:
+        return None
+    partes.append(texto[posicao:])
+    return "".join(partes)
 
 
 def filtrar_saida(texto, fontes, nonce):
     """Filtra a saída não confiável antes de qualquer exibição."""
     if not isinstance(texto, str):
         return [], "Saída descartada: o modelo não retornou texto."
-    if _PADRAO_INICIO_THINK.search(texto):
-        correspondencias = list(_PADRAO_THINK.finditer(texto))
-        texto_sem_think = _PADRAO_THINK.sub("", texto)
-        if len(correspondencias) == 0 or _PADRAO_INICIO_THINK.search(texto_sem_think):
-            return [], "Saída descartada: bloco de pensamento sem fechamento."
-        texto = texto_sem_think
-
     texto = _PADRAO_ESCAPE_TERMINAL.sub("", texto)
     caracteres = []
     for caractere in texto:
@@ -271,6 +322,9 @@ def filtrar_saida(texto, fontes, nonce):
         if caractere == "\n" or categoria not in {"Cc", "Cf"}:
             caracteres.append(caractere)
     texto = "".join(caracteres)[:LIMITE_SAIDA]
+    texto = _remover_blocos_think(texto)
+    if texto is None:
+        return [], "Saída descartada: bloco de pensamento sem fechamento."
     compacto = _compactar(texto)
 
     if FRASE_CONFIRMACAO in compacto:
@@ -309,14 +363,15 @@ def conferir_trechos(linha, fontes):
             vereditos.append("⚠ sem fonte")
             continue
         literal = trecho.group(1)
-        if len(literal) < MIN_TRECHO:
+        literal_normalizado = normalizar_busca(literal)
+        if len(literal_normalizado) < MIN_TRECHO:
             vereditos.append("⚠ curto demais")
             continue
         texto_fonte = fontes_por_id[fonte_citada].get("texto")
         fonte_normalizada = (
             normalizar_busca(texto_fonte) if isinstance(texto_fonte, str) else ""
         )
-        if normalizar_busca(literal) in fonte_normalizada:
+        if literal_normalizado in fonte_normalizada:
             vereditos.append(f"↳ [{fonte_citada}] ✓ trecho encontrado")
         else:
             vereditos.append(f"↳ [{fonte_citada}] ⚠ não encontrado")

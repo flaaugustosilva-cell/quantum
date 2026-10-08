@@ -773,7 +773,7 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
      própria cópia de propósito, para não depender de código que o QUANTUM poderia
      alterar. Mexe na fronteira da governança: desenho com Opus, alto. Copilot,
      Sonnet, médio. Roda a suíte inteira.
-  3. **T24b — pasta `dados/` (T24 já concluída; depende só do Flavio mover os dados):** hoje o
+  3. **T24b — pasta `dados/` (tarefa própria; a T24 já foi concluída):** hoje o
      código procura `quantum_memory.jsonl`, `quantum_facts.json`,
      `quantum_auditoria.jsonl`, `quantum_experiencias.jsonl` e os `.bak` na pasta
      atual (`memory.py`, `main.py`, `autorizacao.py`, `experiencias.py`,

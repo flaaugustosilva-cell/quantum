@@ -4,6 +4,7 @@ import unicodedata
 import re
 import shutil
 
+from comandos import COMANDOS, sugerir_comando, texto_ajuda
 from ai_engine import (
     AIEngine,
     ErroProvedor,
@@ -747,13 +748,7 @@ def main():
     print("✓ AI Engine carregado.\n")
 
     print("Digite 'sair' para encerrar.")
-    print(
-        "Comandos: status, provedores, fatos, pesquisar <consulta>, "
-        "wikipedia <termo>, artigos <termo>, ler <link>, sistema, "
-        "registrar experiencia, buscar experiencia <palavras>, "
-        "usar local, usar nuvem, usar groq, "
-        "usar modelo <nome>, verificar ligado, verificar desligado, parar\n"
-    )
+    print("Comandos: " + ", ".join(comando for comando, _ in COMANDOS) + "\n")
 
     while True:
         try:
@@ -875,6 +870,29 @@ def main():
                 f"Resultado da pesquisa web ({nome_servico}; "
                 "conteúdo externo, não verificado):",
                 resultado_pesquisa,
+            )
+            continue
+
+        entrada_normalizada = unicodedata.normalize("NFD", entrada.casefold())
+        entrada_normalizada = "".join(
+            caractere for caractere in entrada_normalizada
+            if unicodedata.category(caractere) != "Mn"
+        ).strip()
+        if entrada_normalizada == "ajuda":
+            print(texto_ajuda())
+            continue
+        if entrada_normalizada == "versao.":
+            print(f"QUANTUM v{VERSAO}")
+            continue
+        if entrada_normalizada == "versao":
+            print(f"QUANTUM v{VERSAO}")
+            continue
+
+        comando_sugerido = sugerir_comando(entrada)
+        if comando_sugerido is not None:
+            print(
+                f'Você quis dizer "{comando_sugerido}"? '
+                "Digite o comando completo."
             )
             continue
 

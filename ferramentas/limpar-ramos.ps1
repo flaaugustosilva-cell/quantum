@@ -27,6 +27,7 @@
     }
 
     $ramosApagados = New-Object System.Collections.Generic.List[string]
+    $shasRamos = @{}
     foreach ($linha in $ramosUnidos) {
         $ramo = $linha.Trim()
         if ($ramo.StartsWith('* ')) {
@@ -40,6 +41,13 @@
         if (-not $ramo -or $ramo -eq 'main' -or $ramo -eq $ramoAtual) {
             continue
         }
+
+        Write-Host "A2: git rev-parse --verify refs/heads/$ramo"
+        $shaLocal = git rev-parse --verify "refs/heads/$ramo"
+        if ($LASTEXITCODE -ne 0) {
+            throw "git rev-parse --verify falhou para o ramo $ramo."
+        }
+        $shasRamos[$ramo] = $shaLocal.Trim()
 
         Write-Host "A2: git branch -d $ramo"
         git branch -d $ramo
@@ -58,20 +66,25 @@
         }
 
         $referenciaEsperada = "refs/heads/$ramo"
-        $existeNoRemoto = $false
+        $shaRemoto = $null
         foreach ($referencia in $referenciasRemotas) {
             $colunas = $referencia -split '\s+'
             if ($colunas.Count -gt 1 -and $colunas[1] -eq $referenciaEsperada) {
-                $existeNoRemoto = $true
+                $shaRemoto = $colunas[0]
                 break
             }
         }
 
-        if ($existeNoRemoto) {
-            Write-Host "A3: git push origin --delete $ramo"
-            git push origin --delete $ramo
-            if ($LASTEXITCODE -ne 0) {
-                throw "git push origin --delete falhou para o ramo $ramo."
+        if ($shaRemoto) {
+            if ($shaRemoto -eq $shasRamos[$ramo]) {
+                Write-Host "A3: git push origin --delete $ramo"
+                git push origin --delete $ramo
+                if ($LASTEXITCODE -ne 0) {
+                    throw "git push origin --delete falhou para o ramo $ramo."
+                }
+            }
+            else {
+                Write-Warning "o ramo $ramo no GitHub tem commits que o main não tem: NÃO foi apagado"
             }
         }
         else {

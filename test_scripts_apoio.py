@@ -35,6 +35,8 @@ class TestScriptsApoio(unittest.TestCase):
         texto = self.ler_script("limpar-ramos.ps1")
         self.assertIn("branch -d", texto)
         self.assertIn("--merged main", texto)
+        self.assertIn("rev-parse", texto)
+        self.assertIn("ls-remote", texto)
 
         lista = re.search(
             r"\$modelosParaRemover\s*=\s*@\(([^)]*)\)",

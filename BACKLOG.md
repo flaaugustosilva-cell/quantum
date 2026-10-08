@@ -627,6 +627,20 @@ local. `usar local` desliga o modo automático.
 privacidade (nada de `local` vai para a nuvem sem o modo automático), e o
 roteiro não piora.
 
+**Provedor NVIDIA (build.nvidia.com) — ideia de 08/10, junto da etapa 2.** O
+Flavio tem uma chave de API (guardar só em variável de ambiente, por exemplo
+`NVIDIA_API_KEY`; nunca no código nem impressa). O endereço é
+`https://integrate.api.nvidia.com/v1`, no mesmo formato da OpenAI/Groq, então
+`ProvedorCompativelOpenAI` deve atender com poucas mudanças (função nova:
+sobe o número do meio). Plano gratuito de cerca de 40 pedidos por minuto
+(valor observado por terceiros, não garantido) e só para protótipo/avaliação.
+Modelos grandes disponíveis (Llama 3.3 70B, Qwen3, gpt-oss-120b etc.). Pode
+servir de reserva enquanto o Groq estiver no 429 e de segundo verificador
+(T18a). **Antes de codar:** conferir na documentação oficial o limite e o uso
+dos dados enviados (os artigos não dizem), e aplicar as mesmas regras de
+privacidade da T6 (nada de memória nem fatos pela nuvem). Modelo e esforço:
+Sonnet médio, via Copilot.
+
 ## Próximas — preparar a autonomia (depois da T11)
 
 Desenho proposto em 05/10 (enviado pelo Flavio, revisado pelo Claude).
@@ -811,6 +825,17 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
   CPU e quanto ocupa. Manual, sem código: fechar navegador e outros
   programas antes de usar o QUANTUM e ver o `sistema`.
   Esse tema também alimenta a T11 etapa 2 (0.6b ou 1.7b).
+  **Outros modelos locais a testar (pesquisa de 08/10, valores de artigos de
+  terceiros, a confirmar neste computador):** com 8 GB de RAM e sem placa de
+  vídeo, nada maior que o `qwen3:1.7b` fica mais rápido (o `qwen3:4b` já foi
+  descartado por lentidão). Candidatos para UMA rodada de teste com o roteiro,
+  só depois de medir os ajustes (a) a (e) acima e com RAM livre: `phi4-mini`
+  (3,8 B, ~2,3 GB, não tem "pensamento", então pode responder mais rápido que
+  o `qwen3` pensando), `llama3.2:3b` (~2 GB) e `gemma3:1b` (leve). Baixar um
+  modelo fora da lista "Modelos descartados" é decisão do Flavio (classe B).
+  Modelos de 7 B ou mais (`qwen3:8b`, `deepseek-r1:8b`) ficam em 3 a 4 tokens
+  por segundo: não servem para conversa. Para perguntas difíceis, o caminho é
+  a nuvem, não um local maior.
 - **Leitor de páginas (T19): texto confuso** (teste de 07/10 na Wikipédia):
   com `X-Return-Format: text` vêm os menus do site ("Doar", "Criar conta")
   e as fórmulas químicas saem uma letra por linha. **Atualização de 07/10

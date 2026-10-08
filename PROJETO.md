@@ -199,7 +199,8 @@ Todos os testes precisam passar. Os testes **não** usam rede nem Ollama
 4. Commit e `git push -u origin nome-da-tarefa`.
 5. Revisão do ramo pelo Claude (uma rodada).
 6. Se a mudança afeta respostas, rodar os blocos relevantes do roteiro.
-7. Merge no `main`; marcar a tarefa como feita no `BACKLOG.md`.
+7. Merge no `main`; registrar a tarefa como feita no topo do `HISTORICO.md` e
+   tirá-la do `BACKLOG.md`.
 
 ### Quando uma tarefa está pronta
 
@@ -214,7 +215,7 @@ Todos os testes precisam passar. Os testes **não** usam rede nem Ollama
 A versão fica só na constante `VERSAO` do `main.py` (aparece no cabeçalho e
 no `status`). Quem junta uma tarefa no `main` sobe a versão no mesmo merge:
 ajuste ou correção sobe o último número (1.7.0 → 1.7.1); função nova sobe o
-do meio (1.6.1 → 1.7.0). Anotar a versão no item do "Feito" do BACKLOG.
+do meio (1.6.1 → 1.7.0). Anotar a versão no item do `HISTORICO.md`.
 
 ### Limpeza (pedido do Flavio)
 

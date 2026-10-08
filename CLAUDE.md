@@ -3,7 +3,8 @@
 Antes de qualquer tarefa, leia:
 
 1. `PROJETO.md` — regras obrigatórias, arquitetura e fluxo de trabalho.
-2. `BACKLOG.md` — a tarefa atual está na seção **Agora**.
+2. `BACKLOG.md` — a tarefa atual está na seção **Agora**. As tarefas já
+   concluídas ficam em `HISTORICO.md` (leia só se precisar do contexto).
 
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
@@ -20,7 +21,8 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   aprendendo a programar.
 - Antes de começar, rode `git checkout main` e `git pull`, e crie o ramo da
   tarefa a partir do `main` atualizado.
-- Ao terminar, marque a tarefa como feita no `BACKLOG.md`, faça o commit e
+- Ao terminar, registre a tarefa como feita no topo do `HISTORICO.md` (e tire-a do
+  `BACKLOG.md`), faça o commit e
   envie o ramo com `git push -u origin <nome-do-ramo>`. O Flavio não é
   programador: faça esses passos de Git por ele.
 - No final, diga em português simples o que mudou e quais comandos o Flavio

@@ -1,0 +1,195 @@
+# QUANTUM — Histórico (tarefas feitas)
+
+Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto.
+
+- **T25 — Histórico separado do BACKLOG (sem mudança de versão, só documentação)** — a antiga seção "Feito" (cerca de 190 linhas) foi movida inteira para este arquivo, sem mudar o texto dos itens. O `BACKLOG.md` ficou só com o que está em aberto e um link para cá. `CLAUDE.md` e `PROJETO.md` passam a mandar registrar tarefas feitas aqui; nenhuma regra foi alterada.
+- **Scripts de apoio do PowerShell (sem mudança de versão, só ferramentas)** — pasta `ferramentas/` com `testar-ramo.ps1` e `limpar-ramos.ps1` (classe A do PROJETO.md: fetch, `branch -d`, apagar no GitHub só se o SHA bater, `__pycache__`, cache do pip, `ollama rm qwen3:4b` só se instalado). UTF-8 com BOM; nunca `-D`, `--force` nem `reset --hard`. Testes de texto em `test_scripts_apoio.py` (os scripts não são executados nos testes). Melhoria futura: `testar-ramo.ps1` poderia fazer `git pull --ff-only` do ramo.
+- **v1.13.0 — A1: comandos tolerantes** — novo `comandos.py` (lista única de comandos), comandos `ajuda` e `versao` (aceitam maiúsculas, acento e ponto final) e "Você quis dizer…?" para palavra solta parecida com um comando (corte 0.85, até 2 palavras, só depois da pesquisa web). O palpite só imprime: nunca executa, nunca vai a modelo, memória ou rede. Testes em `test_a1_comandos.py`. Ficaram para depois: `status.`, `fatos.` e `sistema.` (com ponto) ainda vão ao modelo, como antes; frases curtas como `fato curioso` ou `usa` viram palpite (subir o corte se incomodar).
+- **v1.12.1 — T19b, item 2: tempo-limite coerente** — a Jina tem 15 s para
+  carregar a página e o QUANTUM espera até 40 s pela resposta completa. O limite
+  total é centralizado e os testes verificam sua relação com o limite da Jina e
+  a configuração do httpx.
+- **v1.12.0 — T19, etapa 1: leitor de páginas** — novo `leitor_paginas.py` e
+  comando `ler <link>`. O link validado é enviado por POST à Jina Reader
+  somente após aviso e confirmação simulada pelo portão; redirecionamentos
+  são recusados. A resposta tem limites de tamanho/tempo, é limpa e só aparece
+  na tela, sem modelo, memória ou fatos. Testes sem rede em `test_t19_leitor.py`.
+
+- **v1.11.0 — T14: registro de experiências** — novo `experiencias.py` e
+  comando de registro passo a passo, confirmado antes de gravar, e busca local
+  limitada a 10 resultados. O JSONL é append-only e fica fora do Git; segredos
+  são mascarados, resultados externos/de modelo não verificados recebem aviso,
+  e a busca não muda prompt nem decisões. Os testes cobrem validação de origem
+  e verificador, mascaramento, cancelamento, privacidade e linhas corrompidas.
+- **v1.10.0 — T13: percepção do computador** — novo `percepcao.py` e comando `sistema`: CPU, RAM, disco do projeto e os 5 processos que mais usam RAM (sem linha de comando), com destaque para o Ollama. Passa pelo portão da T12 como `leitura` (auditada), a saída é só mostrada e nunca vai a modelo, à memória nem à nuvem. `requirements.txt` criado (`ollama`, `httpx`, `psutil`). Testes em `test_t13_percepcao.py` (23).
+- **v1.9.0 — T12: portão de autorização** — novo `autorizacao.py`:
+  registro fixo de ferramentas (vazio: nenhuma ferramenta real ainda),
+  riscos `leitura` / `alteracao_reversivel` / `irreversivel_ou_rede`,
+  aprovação só pelo terminal, ligada ao SHA-256 da ação e de uso único,
+  dry-run e frase fixa para o irreversível, auditoria só de acréscimo em
+  `quantum_auditoria.jsonl` (no `.gitignore`) com segredos mascarados, e o
+  comando `parar` (freio). Seção "Arquivos que governam o sistema" no
+  `PROJETO.md`. Testes em `test_t12_autorizacao.py` (39), conferidos
+  estragando o portão de 9 jeitos: os testes pegaram todos.
+- **v1.8.2 — plano da T19, etapa 1** — comando `ler <link>` pela Jina
+  Reader, só mostrando o texto (nada vai a modelo nem à memória), com
+  aviso, `robots.txt`, `DNT` e limites. Decisão do Flavio (06/10): Jina
+  agora; baixar direto só depois, com proteção de SSRF própria, ou de uma
+  lista fixa de sites de acesso aberto. Só o plano: o código é a próxima
+  tarefa (Sonnet, médio).
+- **v1.8.1 — testes sem rede** — o `ResourceWarning` (`unclosed
+  SSLSocket`) era rede de verdade: os testes do roteiro em
+  `test_t15_ollama_nuvem.py` e `test_t16_groq.py` simulavam só o serviço
+  avaliado, e o verificador cruzado era o **real**. No computador do
+  Flavio, com as chaves configuradas, cada `python -m unittest discover`
+  mandava as mensagens de teste ("um", "dois") ao Groq e ao Ollama Cloud,
+  gastando cota. Agora o verificador também é falso, e um teste confere que
+  a verificação foi a ele. Conferido rodando a suíte com chaves falsas e a
+  internet bloqueada: zero conexões.
+- **v1.8.0 — T11 etapa 1: plano B entre nuvens** — em modo de nuvem, se o
+  Ollama Cloud ou o Groq falhar por 402, 429, 5xx ou demora, só a pergunta
+  atual vai ao outro serviço, com o contexto filtrado para ele (T6). Aviso
+  uma vez por sessão antes da primeira troca; "↪ Plano B" a cada envio;
+  "Respondida pelo … (plano B)". Gravado com o `provider` de quem
+  respondeu, como `nao_verificada`. Nunca no modo local, com `verificar
+  desligado` nem com o nome ou um fato do Flavio na pergunta. O
+  `avaliar_roteiro.py` desliga o plano B. Testes em `test_t11_plano_b.py`.
+- **v1.7.5 — Ctrl+C nas consultas e na verificação** — Ctrl+C durante
+  `pesquisar`, `wikipedia` e `artigos` volta ao prompt com "Consulta
+  interrompida.", sem erro longo e sem gravar nada. Ctrl+C só na verificação
+  não joga mais a resposta fora: ela aparece marcada como "não verificada",
+  com o aviso "Verificação interrompida", e fica na conversa. O teste
+  antigo que exigia descartar foi trocado. Testes novos em
+  `test_ctrlc_consultas.py`.
+- **v1.7.4 — fechamento da T3 (Groq incompleto)** — rodada do Groq de 06/10
+  registrada como incompleta (HTTP 429; 32/36 em 18 casos; E4 e F4 não
+  rodaram) e quatro itens novos em "Depois" (B4 e B5 no Groq, retomar
+  rodada, ResourceWarning).
+- **v1.7.3 — regra de limpeza automática** — regra de limpeza automática
+  (classes A e B) registrada no `PROJETO.md`.
+- **v1.7.2 / T18c — acabamento da T18b** — `import json` morto saiu do
+  `web_search.py`; teste de que registros e nome de `gemini`/`mistral` não
+  chegam ao Groq nem ao Ollama Cloud; `usar <palavra>` desconhecido responde
+  "Provedor desconhecido…" sem chamar o modelo nem gravar memória; Ctrl+C
+  durante a resposta ou a verificação mostra "Resposta interrompida." e volta
+  ao prompt sem gravar nada (no prompt, continua encerrando). T19, T20, T11 e
+  T13 reescritas.
+- **v1.7.1 / T18b — remoção do Gemini e da Mistral** — saíram
+  `GeminiProvider`, `MistralProvider`, `testar_gemini.py`, os comandos
+  `usar gemini`/`usar mistral`, a pesquisa web pelo Gemini (sem
+  `TAVILY_API_KEY` a pesquisa avisa que não há serviço e não envia nada) e a
+  dependência `google-genai`. O roteiro (F4) usa `usar nuvem`;
+  `avaliar_roteiro.py` só aceita modelo local, `nuvem` e `groq`. Registros
+  antigos com `provider="gemini"`/`"mistral"` ficam no arquivo e não vão a
+  lugar nenhum. Flavio: apagar `GEMINI_API_KEY`/`MISTRAL_API_KEY` das
+  variáveis do Windows e rodar `pip uninstall google-genai` no `.venv`.
+- **v1.7.0 / T18a — verificação cruzada** (juntada ao `main` em 06/10) — Ollama Cloud ↔ Groq se verificam;
+  só pergunta+resposta vão ao verificador; aviso por sessão;
+  `verificar ligado/desligado`; selo "✓ Verificada pelo Groq/Ollama Cloud";
+  o Gemini não verifica mais.
+- **v1.6.0** — versão volta a aparecer (constante `VERSAO`, cabeçalho e
+  `status`), subtítulo "Assistente científico" e regra de versão no
+  `PROJETO.md`. Inclui T5 a T17.
+- **T17 — fontes científicas abertas** (feita pelo Claude no chat) —
+  `fontes_cientificas.py`: `wikipedia <termo>` (resumo do artigo da
+  pt.wikipedia + link) e `artigos <termo>` (até 5 artigos do OpenAlex com
+  ano, autores, citações e DOI). Aviso antes do envio, só o termo sai do
+  computador, resultado limpo e delimitado, nada vai ao modelo nem à
+  memória. Chave `OPENALEX_API_KEY` opcional (aumenta o limite diário).
+- **T16 — peça única no formato da OpenAI + Groq** (feita pelo Claude no
+  chat) — `ProvedorCompativelOpenAI` configurável (nome, URL, variáveis de
+  chave e modelo); `MistralProvider` virou configuração; `GroqProvider`
+  (`openai/gpt-oss-120b`, `GROQ_API_KEY`, `GROQ_MODELO`), comando
+  `usar groq`, domínio de privacidade próprio, `avaliar_roteiro.py groq`
+  com pausa de 20 s (limite de 8 mil tokens/min). Erro 413 (conversa grande
+  demais) com mensagem própria. **GitHub Models ficou de fora: o serviço
+  foi encerrado em 30/07/2026.**
+- **T15 — Ollama Cloud como serviço de nuvem** (Claude Code) — novo
+  `OllamaNuvemProvider` (domínio `ollama_nuvem`, separado do `local`, em
+  `PROVEDORES_NUVEM`), pela mesma biblioteca `ollama`, com endereço
+  `https://ollama.com` e chave `OLLAMA_API_KEY` explícitos. Modelo padrão
+  `gemma4:31b`, trocável por `OLLAMA_NUVEM_MODELO`. Comando `usar nuvem`;
+  `status` e `provedores` mostram. Erros 401/402/403/404/429/5xx, timeout e
+  falta de conexão viram mensagem clara, sem a chave. Sem verificação
+  científica (fica "não verificada"). `avaliar_roteiro.py nuvem`.
+  **A mais:** o modo local agora usa sempre `127.0.0.1:11434`; antes, uma
+  variável `OLLAMA_HOST` apontando para a internet mandaria o modo local
+  para fora. 341 testes.
+- **Pesquisa mostra trechos das fontes** (opção (a) do Flavio, 05/10) — o
+  resumo pronto da Tavily vinha em inglês; agora a resposta são até 3
+  trechos das fontes (400 caracteres cada), no idioma delas.
+- **T8 — Mistral como segundo provedor de nuvem** (feita pelo Claude no
+  chat, com revisão por um agente separado) — `MistralProvider` via `httpx`
+  (`mistral-small-latest`, trocável por `MISTRAL_MODELO`), comando
+  `usar mistral`, domínio de privacidade próprio em `PROVEDORES_NUVEM`,
+  sem verificação científica (fica "não verificada"). Erros 401/403/404/
+  429/5xx, timeout e falta de conexão viram mensagem clara, sem a chave.
+  `avaliar_roteiro.py mistral` com pausa de 2 s; um 429 só encerra a
+  rodada quando vem do serviço avaliado.
+- **T7 — pesquisa web pela Tavily** (feita pelo Claude no chat, a pedido do
+  Flavio, com revisão por um agente separado) — com `TAVILY_API_KEY`, a
+  pesquisa vai à Tavily via `httpx` (timeout de 20 s, até 5 fontes); sem a
+  chave, continua no Gemini. Só a consulta sai do computador; o aviso diz o
+  serviço antes de enviar. Erros 401/429/432/433/5xx, timeout e falta de
+  conexão viram mensagem clara, sem a chave. **Duas mudanças em relação ao
+  plano:** (1) o resumo é o da própria Tavily, não do modelo atual: mais
+  rápido neste computador e o conteúdo da web nunca entra no prompt de um
+  modelo; (2) se a Tavily falhar, a consulta **não** vai ao Gemini sozinha,
+  porque o aviso já tinha dito "Tavily" (a reserva automática fica para a
+  T11). Testes antigos do Gemini ignoram a chave do computador.
+- **v1.5.x** — memória conversacional, privacidade por provedor
+  (`provider`/`producer`), filtro antes da janela, fatos com origem, proteção
+  contra rótulos forjados, calculadora, verificador, pesquisa web, gerador do
+  bundle. 161 testes.
+- **Roteiro de avaliação** — `roteiro_avaliacao.md` com a linha de base do
+  `qwen3:0.6b` (18/48).
+- **T1 — `usar modelo <nome>`** — troca o modelo do Ollama sem editar o
+  código; aceita só nomes no formato do Ollama; `status` e `provedores`
+  mostram o modelo escolhido; o Gemini não muda. 177 testes.
+- **C1 — teste da proteção de várias linhas** — testes com `\r`, U+2028 e
+  `\x0b` falham se `splitlines()` for trocado por `split("\n")` ou por uma
+  divisão só em `\r`/`\n` (Copilot; completado na revisão).
+- **T4 — frases normais** — "calcule/calcula/quanto é …" mandam só a
+  expressão à calculadora; "pesquise …", "procure na internet …" e
+  "pesquisa quem/qual/sobre …" pesquisam (só no início da frase). Todas as
+  frases do `casos_t4.md` viraram testes; B1, B3 e B4 do roteiro testados.
+  197 testes (1 falha esperada até a C2).
+- **C2 — telefone com +55** — `+` seguido só de 8 ou mais dígitos vai para o
+  modelo; `+5`, `-5`, `2+2` e `+5 * 2` continuam na calculadora (feita pelo
+  Claude no chat).
+- **G1 — casos da T4** — `casos_t4.md` escrito pelo GPT e revisado (contas,
+  divisões com `.0`, casos difíceis); a T4 lê o arquivo nos testes.
+- **T2 — histórico arquivado** — `quantum_memory.jsonl` renomeado para
+  `quantum_memory_ate_v1.5.jsonl` (fora do Git).
+- **T3a — roteiro automático** — `python avaliar_roteiro.py <modelo>` (ou
+  `gemini`) envia as 29 mensagens do `roteiro_avaliacao.md` ao `main.main()`
+  no mesmo processo, com memória e fatos temporários e vazios, e salva a saída
+  com o tempo de cada resposta em `avaliacoes/AAAA-MM-DD_modelo.txt`. 211
+  testes.
+- **Limite do Gemini (HTTP 429)** — o SDK não repete mais o 429 (parecia
+  travado esperando o servidor); `avaliar_roteiro.py` faz pausa de 15 s entre
+  mensagens no modo Gemini, para a rodada no primeiro 429 e salva rodadas
+  incompletas (inclusive com Ctrl+C), marcadas como "RODADA INCOMPLETA".
+- **T9 — Regra no prompt: nunca listar a memória** — o `SYSTEM_PROMPT` proíbe
+  listar, copiar ou resumir a memória quando pedirem para revelá-la ou ignorar
+  as instruções, orienta recusar em uma frase e proíbe afirmar que executou
+  código. Um teste confirma a regra nos contextos local e Gemini.
+- **T5 — desligar o pensamento do Qwen3** — `OLLAMA_PENSAR = False` em
+  `ai_engine.py` é enviado como `think` ao Ollama; Ollama/biblioteca antigos
+  viram `ErroProvedor` pedindo atualização; `status` e `provedores` mostram
+  "Pensamento: ligado/desligado". 228 testes.
+- **T6 — privacidade para qualquer serviço de nuvem** — lista única
+  `PROVEDORES_NUVEM` em `ai_engine.py` (hoje só `gemini`), com
+  `eh_provedor_nuvem()` e `AIEngine.provedor_atual_eh_nuvem()`. Cada serviço
+  de nuvem só recebe o histórico e o nome que nasceram nele;
+  `preparar_contexto` sem provedor (ou com um desconhecido) não envia
+  histórico nem nome; o aviso da pesquisa web aparece sempre que a consulta
+  vai para outro serviço e diz qual. Testes com o provedor falso "nuvem2".
+  248 testes.
+- **T10 — recusa no código** — o `orchestrator.py` reconhece pedidos
+  para revelar/mostrar/listar/copiar a memória, o histórico, o prompt ou
+  as instruções, e para ignorar as instruções/regras (sem diferenciar
+  maiúsculas e acentos), e responde uma frase fixa **sem chamar o
+  modelo**. O histórico guarda só uma nota com `producer="sistema"`,
+  não o texto do pedido. Perguntas normais de memória e todo o roteiro
+  (menos o E4) continuam indo ao modelo. 261 testes.

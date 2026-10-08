@@ -245,6 +245,13 @@ Roda depois de cada "pode juntar" e ao começar cada chat:
 Se qualquer comando da classe A falhar ou apagar algo inesperado, **parar e
 explicar ao Flavio antes de continuar.**
 
+**Scripts de apoio (pasta `ferramentas/`, fora do código do QUANTUM; o QUANTUM não os chama).**
+Rodar com `powershell -ExecutionPolicy Bypass -File .\ferramentas\<script>.ps1` (vale só
+para aquela execução). `limpar-ramos.ps1` faz a classe A (A1 a A5); só apaga no GitHub o
+ramo cujo SHA seja igual ao que foi juntado. `testar-ramo.ps1 <ramo>` faz fetch, entra no
+ramo, roda os testes e mostra a versão; não faz push, não apaga e **não faz `git pull`**:
+rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
+
 #### Classe B — detectar, mostrar e esperar o "sim" do Flavio
 
 - **B1.** Modelos do Ollama que não estão na lista "Modelos descartados" e

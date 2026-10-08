@@ -285,3 +285,28 @@ rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
   vai para o `BACKLOG.md`, não para uma nova rodada.
 - Auditoria completa só em marcos (por exemplo, antes de o QUANTUM ganhar
   qualquer capacidade de agir no computador).
+
+### Regras de agilidade (acordadas em 08/10/2026)
+
+Valem para todos os ajudantes (Claude, Copilot, GPT). Objetivo: menos voltas,
+mesma segurança.
+
+1. **Comandos de PowerShell em bloco quando são mecânicos.** Passos que não
+   apagam nada e não dependem de decisão no meio (ex.: `git fetch --prune; git checkout main; git pull`)
+   vão juntos numa linha, separados por `;`. Continuam **um de cada vez** os
+   passos destrutivos ou que pedem uma decisão do Flavio no meio (`git merge`,
+   `git push`, qualquer apagamento).
+2. **Pedido ao Copilot completo na primeira vez.** Todo pedido já traz a lista
+   de erros recorrentes, para reduzir rodadas de revisão do plano: posição do
+   código no fluxo (ex.: depois do bloco de pesquisa web), lista única de
+   comandos (sem duplicar), testes com acento e pontuação, raiz do projeto via
+   `$PSScriptRoot` nos scripts, `$LASTEXITCODE` após comandos nativos, `.ps1` em
+   UTF-8 com BOM.
+3. **Tarefa só de documentação vai direto no `main`.** Se a tarefa mexe apenas
+   em `BACKLOG.md`, `HISTORICO.md` ou `PROJETO.md` (nenhum `.py` nem `.ps1`), faz-se um
+   commit no `main`, sem ramo, mostrando o diff ao Flavio **antes** do
+   `git push`. Ramo próprio e revisão completa continuam para qualquer tarefa
+   que toque em código. A seção "Arquivos que governam o sistema" continua só
+   mudando por tarefa pedida e revisada pelo Claude Opus alto.
+4. **O Claude enxuga as próprias conferências de Git.** Faz uma vez no início da
+   sessão (estado do `main`, ramos abertos) e não interrompe o fluxo para repeti-las.

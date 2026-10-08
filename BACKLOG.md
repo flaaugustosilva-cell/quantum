@@ -16,6 +16,38 @@ acesso ao GitHub) revisa todo ramo antes do merge, em uma rodada.
 | **Copilot** | Tarefas pequenas, de um arquivo (mais o teste) |
 | **GPT** | Conteúdo e casos de teste em português; não escreve código |
 
+**Divisão por custo (decidida em 07/10).** O Opus está em 66% da semana; o
+Copilot usa a cota dele, não a do plano Claude. Regra: **código bem especificado
+vai ao Copilot; o Claude fica com decisão, revisão e documentação.**
+
+| Onde | Para quê | Modelo e esforço |
+|---|---|---|
+| **Claude no chat** | Revisar plano e diff do Copilot, atualizar o BACKLOG, juntar ramos, analisar medições, explicar ao Flavio | Sonnet, médio (documentação: baixo) |
+| **Claude no chat, só quando preciso** | Desenho que toca segurança ou privacidade (portão, limpeza de texto, texto externo no modelo) e documentos longos | **Opus, alto, uma rodada** |
+| **Copilot (Plan)** | Código bem especificado em poucos arquivos, com teste; o Claude escreve o pedido, o Flavio cola, o Claude aprova o plano | Sonnet, médio (script simples: baixo) |
+| **Claude Code (PC do Flavio)** | Mudança grande e arriscada em vários módulos, que precisa rodar a suíte inteira; ou quando o Copilot falha depois de uma rodada de correção | Sonnet, alto |
+| **Flavio** | Testes reais no PC, medições, "pode juntar" | — |
+
+| Tarefa | Quem | Modelo e esforço |
+|---|---|---|
+| A1 (comandos tolerantes) | Copilot | Sonnet, médio |
+| Scripts de apoio do PowerShell | Copilot (Claude lê o conteúdo antes do Flavio rodar) | Sonnet, baixo |
+| T24 (`tests/`) | Copilot, com `git mv`; Claude confere o diff e a suíte | Sonnet, médio |
+| T21, desenho de segurança | Claude no chat | **Opus, alto** (uma rodada) |
+| T21, código | Copilot; passa ao Claude Code se o plano não servir na 2a tentativa | Sonnet, médio |
+| Lentidão do modo local | Flavio mede, Claude analisa | Sonnet, médio |
+| Programa de estudo de cibersegurança | Claude no chat | **Opus, alto** |
+| T22 (métricas por versão) | Claude no chat | Sonnet, médio |
+| T23 (limpeza compartilhada) | Desenho no chat, código no Claude Code | Opus, alto (desenho); Sonnet, alto (código) |
+| T24b (pasta `dados/`) | Claude Code; Claude revisa o plano | Sonnet, alto |
+| T11 etapa 2 e roteiro do Groq | Flavio mede, Claude analisa | Sonnet, médio |
+| T25 (`HISTORICO.md`, abaixo) | Claude no chat | Sonnet, baixo |
+
+**Onde economizar:** Opus só em T21 (desenho), T23 (desenho) e no programa de
+cibersegurança; nenhum Opus para revisar diff. Cada tarefa de Copilot tem pedido
+pronto e curto, para ele não gastar a cota explorando o projeto. Um ramo por
+tarefa, com a suíte rodando no PC do Flavio; o Claude roda uma vez, na revisão.
+
 Ao pedir algo ao GPT, comece com: *"Leia o PROJETO.md e o BACKLOG.md do
 repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
 [código da tarefa] do BACKLOG.md."*
@@ -728,6 +760,13 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
+- **T25 — Separar o histórico do BACKLOG (economia de leitura).** O
+  `BACKLOG.md` tem mais de 1.000 linhas e o `CLAUDE.md` manda ler tudo a cada
+  chat. A seção "Feito" (cerca de 280 linhas) é histórico: mover para
+  `HISTORICO.md`, deixar no `BACKLOG.md` só o que está em aberto e um link para
+  o histórico. Ajustar a frase do `CLAUDE.md` e do `PROJETO.md` que mandam ler o
+  BACKLOG, sem mudar nenhuma regra. Só documentação. Claude no chat, **Sonnet,
+  baixo**. Fazer antes do próximo chat longo, depois da A1.
 - **Itens da revisão do código v1.12.0 (07/10), em ordem de prioridade:**
   (T19b, acima, cobre os itens 1.1 e 2.2 da revisão.)
   1. **T22 — Métricas por versão** (documento, sem código): registrar a cada

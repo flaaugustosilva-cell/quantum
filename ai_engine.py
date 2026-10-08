@@ -4,6 +4,8 @@ import re
 import httpx
 import ollama
 
+from compreensao import ANALISE_NUM_PREDICT
+
 
 # ============================================================
 # CONFIGURAÇÕES
@@ -259,6 +261,67 @@ class OllamaProvider(AIProvider):
             raise ErroProvedor("O modelo local não retornou texto.")
 
         return texto.strip()
+
+    def gerar_analise(self, prompt):
+        """Gera análise local e devolve somente texto e métricas da janela."""
+        try:
+            resposta = self.cliente.chat(
+                model=self.modelo,
+                messages=[{"role": "user", "content": prompt}],
+                think=OLLAMA_PENSAR,
+                options={
+                    "temperature": OLLAMA_TEMPERATURE,
+                    "num_ctx": OLLAMA_NUM_CTX,
+                    "num_predict": ANALISE_NUM_PREDICT,
+                },
+            )
+
+            def campo(objeto, nome):
+                if isinstance(objeto, dict):
+                    return objeto.get(nome)
+                try:
+                    return objeto[nome]
+                except (KeyError, TypeError, AttributeError):
+                    return getattr(objeto, nome, None)
+
+            mensagem = campo(resposta, "message")
+            texto = campo(mensagem, "content")
+
+        except httpx.TimeoutException as erro:
+            raise ErroProvedor(
+                f"O modelo local demorou mais de {OLLAMA_TIMEOUT} segundos para responder."
+            ) from erro
+
+        except ConnectionError as erro:
+            raise ErroProvedor("Não consegui conectar ao Ollama. Ele está aberto?") from erro
+
+        except TypeError as erro:
+            if "think" in str(erro):
+                raise ErroProvedor(_AVISO_ATUALIZAR_OLLAMA) from erro
+            raise ErroProvedor(f"Erro inesperado no modelo local: {erro}") from erro
+
+        except ollama.ResponseError as erro:
+            if erro.status_code == 400 and "think" in str(erro.error).lower():
+                raise ErroProvedor(_AVISO_ATUALIZAR_OLLAMA) from erro
+            raise ErroProvedor(
+                f"O Ollama retornou um erro (código {erro.status_code}): {erro.error}"
+            ) from erro
+
+        except Exception as erro:
+            raise ErroProvedor(f"Erro inesperado no modelo local: {erro}") from erro
+
+        if not isinstance(texto, str) or not texto.strip():
+            raise ErroProvedor("O modelo local não retornou texto.")
+
+        return {
+            "texto": texto.strip(),
+            "done_reason": campo(resposta, "done_reason"),
+            "prompt_eval_count": campo(resposta, "prompt_eval_count"),
+            "prompt_eval_cached_count": campo(
+                resposta, "prompt_eval_cached_count"
+            ),
+            "eval_count": campo(resposta, "eval_count"),
+        }
 
 
 # ============================================================
@@ -603,6 +666,12 @@ class AIEngine:
 
     def gerar_resposta(self, contexto):
         return self.obter_provedor().gerar_resposta(contexto)
+
+    def gerar_analise(self, prompt):
+        """Usa a capacidade de análise específica do provedor local."""
+        if not self.provedor_atual_eh_local():
+            raise ErroProvedor("A análise de fontes está disponível só no modo local.")
+        return self.obter_provedor().gerar_analise(prompt)
 
     def reserva_para(self, nome):
         """Serviço de nuvem reserva de 'nome' (plano B), ou None.

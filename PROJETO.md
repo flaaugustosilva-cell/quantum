@@ -49,10 +49,11 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.12.0)
+## Arquitetura atual (v1.13.0)
 
 | Arquivo | Responsabilidade |
 |---|---|
+| `comandos.py` | Lista única de comandos (`COMANDOS`, usada na abertura e no `ajuda`), `sugerir_comando` ("Você quis dizer…?": só imprime, nunca executa nem envia a modelo) e `sem_acentos` |
 | `main.py` | Loop do terminal, comandos, fatos do usuário (`quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas |
 | `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor` |
 | `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, recusa (pedidos para revelar a memória ou ignorar as regras), calculadora ou modelo |
@@ -70,7 +71,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 
 ### Comandos do terminal
 
-`status`, `provedores`, `fatos`, `pesquisar <consulta>`, `wikipedia <termo>`,
+`ajuda` (lista os comandos), `versao`, `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `wikipedia <termo>`,
 `artigos <termo>`, `ler <link>` (envia o link à Jina Reader somente após
 aviso e confirmação), `sistema` (estado do computador), `registrar experiencia`
 (perguntas locais, grava somente após confirmação), `buscar experiencia <palavras>`
@@ -78,6 +79,8 @@ aviso e confirmação), `sistema` (estado do computador), `registrar experiencia
 `usar nuvem` (Ollama Cloud), `usar groq`, `usar modelo <nome>` (troca o modelo do Ollama, ex.:
 `usar modelo qwen3:4b`), `parar` (freio de emergência do portão de
 autorização: recusa toda ação até reiniciar), `sair`.
+
+Palavra solta ou com um argumento, parecida com um comando (ex.: `wikipedea`, `statu`), mostra "Você quis dizer…?" e volta ao prompt: o palpite nunca é executado.
 
 Frases normais também funcionam, sempre no início da mensagem:
 `Calcule 2 + 2.`, `quanto é 15 * 7?` (calculadora) e `Pesquise …`,

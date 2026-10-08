@@ -4,6 +4,7 @@ import unicodedata
 import re
 import shutil
 
+from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from ai_engine import (
     AIEngine,
     ErroProvedor,
@@ -34,7 +35,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.12.1"
+VERSAO = "1.13.0"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -747,13 +748,7 @@ def main():
     print("✓ AI Engine carregado.\n")
 
     print("Digite 'sair' para encerrar.")
-    print(
-        "Comandos: status, provedores, fatos, pesquisar <consulta>, "
-        "wikipedia <termo>, artigos <termo>, ler <link>, sistema, "
-        "registrar experiencia, buscar experiencia <palavras>, "
-        "usar local, usar nuvem, usar groq, "
-        "usar modelo <nome>, verificar ligado, verificar desligado, parar\n"
-    )
+    print("Comandos: " + ", ".join(comando for comando, _ in COMANDOS) + "\n")
 
     while True:
         try:
@@ -875,6 +870,26 @@ def main():
                 f"Resultado da pesquisa web ({nome_servico}; "
                 "conteúdo externo, não verificado):",
                 resultado_pesquisa,
+            )
+            continue
+
+        entrada_normalizada = sem_acentos(entrada)
+        comando_ajuda_versao = re.fullmatch(
+            r"(ajuda|versao)[\s.!]*",
+            entrada_normalizada,
+        )
+        if comando_ajuda_versao:
+            if comando_ajuda_versao.group(1) == "ajuda":
+                print(texto_ajuda())
+            else:
+                print(f"QUANTUM v{VERSAO}")
+            continue
+
+        comando_sugerido = sugerir_comando(entrada)
+        if comando_sugerido is not None:
+            print(
+                f'Você quis dizer "{comando_sugerido}"? '
+                "Digite o comando completo."
             )
             continue
 

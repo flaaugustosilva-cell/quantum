@@ -1,0 +1,71 @@
+import difflib
+import unicodedata
+
+
+COMANDOS = (
+    ("sair", "Encerra o QUANTUM."),
+    ("ajuda", "Mostra esta lista de comandos."),
+    ("versao", "Mostra a versão do QUANTUM."),
+    ("status", "Mostra o status do provedor atual."),
+    ("provedores", "Lista os provedores disponíveis."),
+    ("fatos", "Mostra os fatos estruturados salvos."),
+    ("pesquisar <consulta>", "Pesquisa na web pela consulta informada."),
+    ("wikipedia <termo>", "Pesquisa um termo na Wikipédia."),
+    ("artigos <termo>", "Pesquisa artigos científicos sobre um termo."),
+    ("ler <link>", "Lê uma página após a autorização necessária."),
+    ("sistema", "Mostra o estado do sistema."),
+    ("registrar experiencia", "Registra uma experiência local."),
+    ("buscar experiencia <palavras>", "Busca experiências locais."),
+    ("parar", "Interrompe operações protegidas."),
+    ("verificar ligado", "Liga a verificação das respostas."),
+    ("verificar desligado", "Desliga a verificação das respostas."),
+    ("usar local", "Muda para o provedor local."),
+    ("usar nuvem", "Muda para o provedor Ollama Cloud."),
+    ("usar groq", "Muda para o provedor Groq."),
+    ("usar modelo <nome>", "Seleciona um modelo local."),
+)
+
+
+def sem_acentos(texto: str) -> str:
+    decomposto = unicodedata.normalize("NFD", texto.casefold())
+    return "".join(
+        caractere
+        for caractere in decomposto
+        if unicodedata.category(caractere) != "Mn"
+    )
+
+
+def sugerir_comando(entrada: str) -> str | None:
+    texto = entrada.strip()
+    if not texto or texto.endswith("?"):
+        return None
+
+    palavras = texto.split()
+    if len(palavras) > 2:
+        return None
+
+    primeira = sem_acentos(palavras[0]).strip(".,!;:")
+    opcoes: dict[str, str] = {}
+    for comando, _ in COMANDOS:
+        primeira_do_comando = comando.split()[0]
+        opcoes.setdefault(sem_acentos(primeira_do_comando), primeira_do_comando)
+
+    if primeira in opcoes:
+        return None
+
+    correspondencias = difflib.get_close_matches(
+        primeira,
+        tuple(opcoes),
+        n=1,
+        cutoff=0.85,
+    )
+    if not correspondencias:
+        return None
+    return opcoes[correspondencias[0]]
+
+
+def texto_ajuda() -> str:
+    return "\n".join(
+        f"  {comando}: {descricao}"
+        for comando, descricao in COMANDOS
+    )

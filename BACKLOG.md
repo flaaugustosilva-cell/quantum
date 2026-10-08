@@ -273,7 +273,7 @@ Entra como tarefa pequena **depois da A1**, ramo próprio (`scripts-apoio`),
 Copilot (Plan), **Sonnet, esforço baixo**; o Claude revisa o plano e o conteúdo
 dos scripts antes de o Flavio rodar. Um script de apoio **fora do código do QUANTUM**, ex.
 `ferramentas/testar-ramo.ps1 <ramo>`: `git fetch --prune`, `git checkout <ramo>`,
-`python -m unittest discover`, mostra a versão. Não faz `push`, não apaga, não
+`python -m unittest discover -s tests -t . -v`, mostra a versão. Não faz `push`, não apaga, não
 mexe em `main` nem em arquivos de memória. Um segundo script para limpar ramos já
 juntados (`git branch -d`, nunca `-D`). Cuidado: o Windows pode bloquear scripts
 `.ps1`; o Flavio lê o conteúdo e decide como liberar. O QUANTUM não chama esses
@@ -773,21 +773,7 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
      própria cópia de propósito, para não depender de código que o QUANTUM poderia
      alterar. Mexe na fronteira da governança: desenho com Opus, alto. Copilot,
      Sonnet, médio. Roda a suíte inteira.
-  3. **T24 — Pasta `tests/`:** mover os `test_*.py`, corrigir o comando para
-     `python -m unittest discover -s tests -t . -v` em `CLAUDE.md` e
-     `PROJETO.md` (a tarefa **também edita a documentação do fluxo**), conferir
-     imports e caminhos de arquivo. Código na raiz (sem `src/`). **Não** mover
-     os arquivos de dados (`quantum_facts.json` etc.): são dados pessoais,
-     ficam fora do Git e o código os procura na pasta atual; mexer neles exige
-     tarefa própria com passo de migração. O projeto usa `unittest`, não
-     `pytest`. **Ordem (decidida em 07/10): antes da T21**, depois da A1 e dos
-     scripts de apoio, com **nenhum outro ramo aberto** (mover 30 arquivos
-     conflita com qualquer ramo em andamento) e para que os testes novos da T21
-     já nasçam em `tests/`. Copilot (Plan), **Sonnet, médio**. Conferido em
-     07/10: são **30** arquivos `test_*.py` na raiz; com
-     `-s tests -t .` a pasta atual continua a raiz, então imports e arquivos
-     lidos pelos testes (`roteiro_avaliacao.md`, `casos_t4.md`) seguem valendo.
-     **T24b — pasta `dados/` (tarefa própria, só depois da T24):** hoje o
+  3. **T24b — pasta `dados/` (T24 já concluída; depende só do Flavio mover os dados):** hoje o
      código procura `quantum_memory.jsonl`, `quantum_facts.json`,
      `quantum_auditoria.jsonl`, `quantum_experiencias.jsonl` e os `.bak` na pasta
      atual (`memory.py`, `main.py`, `autorizacao.py`, `experiencias.py`,

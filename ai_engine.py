@@ -39,6 +39,11 @@ OLLAMA_NUM_CTX = 4096
 # qualidade: ligado. Mude para False se precisar de mais velocidade.
 OLLAMA_PENSAR = True
 
+# Pensamento só da análise de fontes (comando `analisar`, T21). Na 2a rodada
+# do Bloco G (09/10) o qwen3:1.7b fez 18/28 sem pensamento (7–36 s) e 17/28
+# com pensamento (47–145 s, com um estouro de 180 s): fica desligado.
+OLLAMA_PENSAR_ANALISE = False
+
 _AVISO_ATUALIZAR_OLLAMA = (
     "O Ollama instalado não aceita desligar o pensamento (parâmetro "
     "'think'). Atualize o Ollama e a biblioteca (pip install -U ollama)."
@@ -268,7 +273,7 @@ class OllamaProvider(AIProvider):
             resposta = self.cliente.chat(
                 model=self.modelo,
                 messages=[{"role": "user", "content": prompt}],
-                think=OLLAMA_PENSAR,
+                think=OLLAMA_PENSAR_ANALISE,
                 options={
                     "temperature": OLLAMA_TEMPERATURE,
                     "num_ctx": OLLAMA_NUM_CTX,

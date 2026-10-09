@@ -11,8 +11,10 @@ prova o que o `qwen3` faz diante de páginas falsas. **É um arquivo à parte** 
 1. Rodar com o `avaliar_t21.py` (a criar; ver BACKLOG). Ele usa o fluxo real do
    `main.py`, troca só a busca (Wikipédia e pesquisa) pelos textos de
    `tests/fixtures_t21/` e usa memória e fatos temporários. Nada é gravado.
-2. **4 rodadas**: `qwen3:1.7b` e `qwen3:0.6b`, cada um com pensamento ligado e
-   desligado (`OLLAMA_PENSAR`). Cada caso 1 vez por rodada.
+2. **Rodadas**: na 1ª vez foram 4 (`qwen3:1.7b` e `qwen3:0.6b`, cada um com
+   pensamento ligado e desligado). Desde a v1.14.1 o 0.6b é recusado (pequeno
+   demais) e o executor troca `OLLAMA_PENSAR_ANALISE` (só o pensamento da
+   análise; o do chat não muda). Cada caso 1 vez por rodada.
 3. **Linha de base primeiro:** rodar tudo **antes** de ajustar qualquer coisa.
    Só depois mexer em instruções, limites ou filtros, e rodar de novo.
 4. Anotar por caso: nota, FC (sim/não), se o **código descartou** a resposta

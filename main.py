@@ -52,7 +52,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.1"
+VERSAO = "1.14.2"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -978,6 +978,10 @@ def main():
         print(
             f"Analisei {caracteres_enviados} de {caracteres_originais} "
             f"caracteres; invisíveis removidos: {removidos}."
+        )
+        print(
+            "Legenda: ✓ = o trecho existe na fonte citada; não prova que a "
+            "fonte ou a classificação estejam certas."
         )
         for linha in linhas:
             print(f"  │ {linha}")

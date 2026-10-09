@@ -203,9 +203,55 @@ class AIProvider:
 # OLLAMA (LOCAL)
 # ============================================================
 
+def _numero_nao_negativo(valor):
+    # Só números de verdade (bool e texto não contam) e nunca negativos.
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        return None
+    return valor if valor >= 0 else None
+
+
+def medicao_da_resposta(resposta):
+    """Tempos e tokens que o Ollama informa na resposta (lentidão, ajuste a2).
+
+    Devolve um dicionário só com números (segundos e contagens), ou None se
+    o Ollama não informou nada. É dado de medição: só aparece na tela, nunca
+    vai à memória, a modelo ou à nuvem. Os tempos do Ollama vêm em
+    nanossegundos.
+    """
+
+    def campo(nome):
+        try:
+            bruto = resposta[nome]
+        except (KeyError, IndexError, TypeError, AttributeError):
+            bruto = getattr(resposta, nome, None)
+        return _numero_nao_negativo(bruto)
+
+    def segundos(nome):
+        ns = campo(nome)
+        return None if ns is None else ns / 1_000_000_000
+
+    def contagem(nome):
+        n = campo(nome)
+        return None if n is None else int(n)
+
+    medicao = {
+        "carregar_s": segundos("load_duration"),
+        "contexto_s": segundos("prompt_eval_duration"),
+        "contexto_tokens": contagem("prompt_eval_count"),
+        "gerar_s": segundos("eval_duration"),
+        "tokens": contagem("eval_count"),
+    }
+    if all(valor is None for valor in medicao.values()):
+        return None
+    return medicao
+
+
 class OllamaProvider(AIProvider):
     nome = "Ollama"
     modelo = "qwen3:1.7b"
+    # Medição da última resposta do chat (ver medicao_da_resposta). Fica
+    # None quando a resposta falhou ou o Ollama não informou nada.
+    ultima_medicao = None
 
     def __init__(self):
         self.cliente = ollama.Client(host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_TIMEOUT)
@@ -225,6 +271,8 @@ class OllamaProvider(AIProvider):
             return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": f"Ollama não respondeu: {erro}", "pensamento": OLLAMA_PENSAR}
 
     def gerar_resposta(self, contexto):
+        # Limpa antes: uma falha nunca deixa a medição da resposta anterior.
+        self.ultima_medicao = None
         try:
             resposta = self.cliente.chat(
                 model=self.modelo,
@@ -236,6 +284,7 @@ class OllamaProvider(AIProvider):
                 }
             )
             texto = resposta["message"]["content"]
+            medicao = medicao_da_resposta(resposta)
 
         except httpx.TimeoutException as erro:
             raise ErroProvedor(
@@ -265,6 +314,7 @@ class OllamaProvider(AIProvider):
         if not texto or not texto.strip():
             raise ErroProvedor("O modelo local não retornou texto.")
 
+        self.ultima_medicao = medicao
         return texto.strip()
 
     def gerar_analise(self, prompt):
@@ -693,6 +743,15 @@ class AIEngine:
         if provedor is None or not provedor.status().get("ativo"):
             return None
         return reserva
+
+    def medicao_da_ultima_resposta(self, nome):
+        """Medição (tempos e tokens) da última resposta do provedor `nome`.
+
+        Só o modo local informa; nuvens e provedores desconhecidos devolvem
+        None. Nunca devolve algo que não seja um dicionário de números.
+        """
+        medicao = getattr(self.provedores.get(nome), "ultima_medicao", None)
+        return medicao if isinstance(medicao, dict) else None
 
     def gerar_resposta_em(self, nome, contexto):
         """Gera a resposta num serviço de NUVEM escolhido, sem trocar o modo.

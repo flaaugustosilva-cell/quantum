@@ -864,6 +864,41 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
   Modelos de 7 B ou mais (`qwen3:8b`, `deepseek-r1:8b`) ficam em 3 a 4 tokens
   por segundo: não servem para conversa. Para perguntas difíceis, o caminho é
   a nuvem, não um local maior.
+  **Medição do `phi4-mini` (09/10, v1.14.6, `phi4-mini:latest` 2,5 GB em disco,
+  3,1 GB na RAM, 100% CPU, contexto 4096; `pensar desligado`; memória limpa; RAM
+  85,9% antes, `claude.exe` e `Code.exe` abertos; notas 0 a 2 dadas pelo Claude,
+  o Flavio pode revisar):**
+
+  | Pergunta | Tokens, tempo, nota |
+  |---|---|
+  | A1 átomo | 30, 23,5 s (11,2 s carregando), 2 |
+  | A4 céu azul | 35, 9,5 s, 1 (mecanismo certo, mas com palavras em inglês: "shorter wavelengths") |
+  | D1 elétron | 32, 8,3 s, 2 |
+  | **Total** | **97, 41,3 s, 5 de 6** |
+
+  - **Regra fixada antes (nota perto de 5/6 em até 30 s por resposta; "perto" =
+    4 ou mais): PASSOU.** Nota igual à do `qwen3:1.7b` ligado (5/6) em cerca de 1/3
+    do tempo (41,3 s contra 136,3 s) e com 7% dos tokens. Velocidade de geração
+    menor (5,3 a 6,3 tokens/s, contra 7,5 a 11,5 do qwen3), mas responde com poucos
+    tokens. Ler o contexto: 2,6 a 7,4 s (319 a 418 tokens).
+  - **Cuidado:** só 3 perguntas, as mesmas em que o `qwen3:1.7b` desligado tirou 2/6.
+    O que vale é o roteiro de 52 (instruções como "exatamente três frases",
+    recusas, falha crítica). Palavras em inglês no meio da resposta é um risco a
+    olhar lá.
+  - **Pendente: `avaliar_roteiro.py` não tem como desligar o pensamento**
+    (não menciona `pensar`; usa o padrão `OLLAMA_PENSAR = True`). Para rodar o
+    roteiro de 52 com o phi4-mini é preciso uma mudança pequena no script (por
+    exemplo, um argumento `desligado`), com teste. Além disso, **confirmado em
+    09/10:** com `pensar ligado` o phi4-mini recusa a pergunta e o QUANTUM mostra
+    "O Ollama instalado não aceita desligar o pensamento (parâmetro 'think').
+    Atualize o Ollama…". O Ollama está atualizado: o aviso é enganoso (e fala em
+    "desligar" quando o caso é ligar). Se o phi4-mini virar opção, o pensamento precisa ser por modelo (ligar com
+    `qwen3`, desligar com `phi4-mini`), assunto da T11 etapa 2.
+  - **Defeito pequeno (não é falha crítica):** `usar modelo phi4-mini` diz "Modelo
+    não encontrado no Ollama" porque `OllamaProvider.status` (`ai_engine.py`, linha
+    ~282) compara o nome exato e o Ollama guarda `phi4-mini:latest`. Funciona com
+    `usar modelo phi4-mini:latest`. Correção possível: aceitar o nome sem versão
+    quando só existir `<nome>:latest`.
 - **Leitor de páginas (T19): texto confuso** (teste de 07/10 na Wikipédia):
   com `X-Return-Format: text` vêm os menus do site ("Doar", "Criar conta")
   e as fórmulas químicas saem uma letra por linha. **Atualização de 07/10

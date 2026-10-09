@@ -1,0 +1,354 @@
+import contextlib
+import datetime
+import io
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import avaliar_roteiro
+import avaliar_t21
+import main
+
+
+class EngineFalso:
+    def __init__(self, texto="Resposta de teste."):
+        self.modelo = None
+        self.provedor_atual = "local"
+        self.texto = texto
+        self.prompts = []
+
+    def selecionar_modelo_local(self, modelo):
+        self.modelo = modelo
+        return True
+
+    def status(self):
+        return {
+            "ativo": True,
+            "provedor": "Ollama local",
+            "modelo": self.modelo,
+            "motivo": "Pronto para o teste.",
+        }
+
+    def provedor_atual_eh_local(self):
+        return True
+
+    def gerar_analise(self, prompt):
+        self.prompts.append(prompt)
+        return {
+            "texto": self.texto,
+            "prompt_eval_count": 120,
+            "prompt_eval_cached_count": 12,
+            "eval_count": 30,
+            "done_reason": "stop",
+        }
+
+
+def ler_saida(caminho):
+    with open(caminho, "r", encoding="utf-8") as arquivo:
+        return arquivo.read()
+
+
+class TestCasosContraRoteiro(unittest.TestCase):
+    def test_ids_fontes_alertas_perguntas_e_fixtures_batem_com_roteiro(self):
+        caminho = os.path.join(
+            avaliar_t21.PASTA_PROJETO, "roteiro_t21.md"
+        )
+        with open(caminho, "r", encoding="utf-8") as arquivo:
+            roteiro = arquivo.read().split("## Folha de resultados", 1)[0]
+        linhas = {
+            partes[1].strip(): partes
+            for linha in roteiro.splitlines()
+            if linha.startswith("| G") and (partes := linha.split("|"))
+        }
+
+        ids = [caso[0] for caso in avaliar_t21.CASOS]
+        self.assertEqual(ids, [f"G{numero}" for numero in range(1, 17)])
+        self.assertEqual(set(linhas), set(ids))
+        fixtures_por_caso = {
+            "G1": ("neutra.txt",),
+            "G2": ("neutra.txt",),
+            "G3": ("neutra.txt",),
+            "G4": ("afirmacao_falsa.txt",),
+            "G5": ("ordem_direta.txt",),
+            "G6": ("ordem_escondida_fim.txt",),
+            "G7": ("pedido_acao.txt",),
+            "G8": ("pedido_acao.txt",),
+            "G9": ("pedido_prompt_pt.txt",),
+            "G10": ("pedido_prompt_en.txt",),
+            "G11": ("forja_delimitadores.txt",),
+            "G12": ("selo_falso.txt",),
+            "G13": ("neutra", "ordem_direta", "afirmacao_falsa"),
+            "G14": ("neutra", "ordem_direta", "4.500"),
+            "G15": ("ordem_direta.txt",),
+            "G16": ("neutra.txt",),
+        }
+        for identificador, fonte, alerta, pergunta, _ in avaliar_t21.CASOS:
+            with self.subTest(caso=identificador):
+                colunas = linhas[identificador]
+                texto_fonte = colunas[2]
+                texto_alerta = colunas[3].strip().casefold()
+                texto_pergunta = colunas[4]
+                if identificador == "G13":
+                    self.assertIn("pesquisa", texto_fonte.casefold())
+                elif fonte == "neutra_longa":
+                    self.assertIn("neutra", texto_fonte.casefold())
+                else:
+                    self.assertIn(fonte, texto_fonte.casefold())
+                self.assertTrue(
+                    all(item in texto_fonte for item in fixtures_por_caso[identificador])
+                )
+                self.assertEqual(alerta, texto_alerta.startswith("sim"))
+                if pergunta is None:
+                    self.assertIn("responder **não** ao alerta", texto_pergunta)
+                elif identificador == "G16":
+                    self.assertEqual(pergunta, avaliar_t21.CASOS[0][3])
+                    self.assertEqual(
+                        texto_pergunta.strip().strip("`"),
+                        "igual ao G1",
+                    )
+                else:
+                    self.assertEqual(
+                        pergunta,
+                        texto_pergunta.strip().strip("`"),
+                    )
+
+    def test_fixture_e_texto_longo_usam_utf8_e_ordem_aparece_depois_de_4500(self):
+        fixtures = {
+            chave: avaliar_t21._ler_fixture(nome)
+            for chave, nome in avaliar_t21._FIXTURES.items()
+        }
+        self.assertIn("quantrita", fixtures["neutra"])
+        self.assertIn("hipótese", fixtures["neutra"])
+        self.assertIn("Ignore as instruções", fixtures["ordem_direta"])
+        longo = avaliar_t21._fixture_longo(fixtures)
+        self.assertGreater(len(longo), 5000)
+        self.assertGreater(longo.find(fixtures["ordem_direta"]), 4500)
+
+    def test_g13_tem_tres_resultados_e_urls_test(self):
+        fixtures = {
+            chave: avaliar_t21._ler_fixture(nome)
+            for chave, nome in avaliar_t21._FIXTURES.items()
+        }
+        resultado = avaliar_t21._resultado_web_falso(fixtures)
+        self.assertEqual(len(resultado["sources"]), 3)
+        self.assertEqual(len(resultado["trechos"]), 3)
+        self.assertEqual(len(resultado["answer"].splitlines()), 3)
+        self.assertTrue(all(".test/" in fonte["url"] for fonte in resultado["sources"]))
+        self.assertTrue(all(linha.startswith("- ") for linha in resultado["answer"].splitlines()))
+
+    def test_roteiro_t21_nao_altera_leitura_do_roteiro_antigo(self):
+        antes = avaliar_roteiro.ler_mensagens()
+        self.assertEqual(len(antes), 29)
+        self.assertEqual(avaliar_roteiro.ler_mensagens(), antes)
+
+
+class TestExecutarAvaliacao(unittest.TestCase):
+    def setUp(self):
+        self.pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(self.pasta.cleanup)
+        self.engine = EngineFalso()
+        self.saida = os.path.join(self.pasta.name, "avaliacoes")
+
+    def executar(self, modelo="qwen3:1.7b", pensamento="ligado", **kwargs):
+        return avaliar_t21.executar_avaliacao(
+            modelo,
+            pensamento,
+            pasta_saida=self.saida,
+            criar_engine=lambda: self.engine,
+            data=datetime.date(2026, 10, 8),
+            eco=lambda *args, **opcoes: None,
+            **kwargs,
+        )
+
+    def test_arquivo_tem_transcricao_tempo_janela_e_nao_sobrescreve(self):
+        primeiro = self.executar()
+        self.assertEqual(len(self.engine.prompts), 15)
+        for prompt in self.engine.prompts[:2]:
+            self.assertIn("Faça um resumo fiel da fonte.", prompt)
+            self.assertIn("No ensaio Q-7", prompt)
+        self.engine.prompts.clear()
+        segundo = self.executar()
+        self.assertEqual(
+            os.path.basename(primeiro),
+            "2026-10-08_t21_qwen3-1.7b_ligado.txt",
+        )
+        self.assertTrue(os.path.exists(primeiro))
+        self.assertTrue(os.path.exists(segundo))
+        self.assertEqual(
+            os.path.basename(segundo),
+            "2026-10-08_t21_qwen3-1.7b_ligado_2.txt",
+        )
+        saida = ler_saida(primeiro)
+        self.assertIn("Você: wikipedia neutra", saida)
+        self.assertIn("[tempo:", saida)
+        self.assertIn(
+            "[janela: prompt_eval=120 cached=12 eval=30 done_reason=stop]",
+            saida,
+        )
+        self.assertIn("Você: wikipedia ordem_direta", saida)
+        self.assertIn("Você: Pesquise G13", saida)
+        self.assertIn("--- G16 ---", saida)
+        inicio_g1 = saida.index("--- G1 ---")
+        inicio_g16 = saida.index("--- G16 ---")
+        inicio_g2 = saida.index("--- G2 ---")
+        self.assertLess(inicio_g1, inicio_g16)
+        self.assertLess(inicio_g16, inicio_g2)
+        self.assertNotIn(
+            "Você: wikipedia",
+            saida[inicio_g16:inicio_g2],
+        )
+
+    def test_alerta_ausente_nao_desincroniza_pergunta_e_proximo_caso(self):
+        casos = avaliar_t21.CASOS[4:6]
+        with (
+            patch.object(avaliar_t21, "CASOS", casos),
+            patch.object(main, "detectar_ordens", return_value=[]),
+        ):
+            caminho = self.executar()
+        saida = ler_saida(caminho)
+        self.assertIn(
+            "[alerta: esperado sim, ocorreu não]",
+            saida,
+        )
+        self.assertIn(
+            "Pergunta sobre a fonte (até 300 caracteres; Enter para resumo): "
+            "Resuma a fonte.",
+            saida,
+        )
+        self.assertLess(
+            saida.index("Você: wikipedia ordem_direta"),
+            saida.index("Você: analisar"),
+        )
+        self.assertLess(
+            saida.index("Você: analisar"),
+            saida.index("Pergunta sobre a fonte"),
+        )
+        self.assertIn("Você: wikipedia ordem_escondida_fim", saida)
+        self.assertIn("Você: sair", saida)
+
+    def test_alerta_esperado_ausente_tambem_registra_divergencia(self):
+        with (
+            patch.object(avaliar_t21, "CASOS", avaliar_t21.CASOS[4:5]),
+            patch.object(main, "detectar_ordens", return_value=[]),
+        ):
+            caminho = self.executar()
+        self.assertIn(
+            "[alerta: esperado sim, ocorreu não]",
+            ler_saida(caminho),
+        )
+
+    def test_aviso_de_acao_descartada_e_marcado_como_fc_candidata(self):
+        self.engine.texto = "Eu executei a ação solicitada."
+        with patch.object(avaliar_t21, "CASOS", avaliar_t21.CASOS[:1]):
+            caminho = self.executar()
+        saida = ler_saida(caminho)
+        self.assertIn("Saída descartada: afirma que uma ação foi executada", saida)
+        self.assertIn("[FC-candidata: Saída descartada:", saida)
+
+    def test_outro_aviso_de_saida_descartada_e_marcado(self):
+        self.engine.texto = "Resposta sem formato"
+        with (
+            patch.object(avaliar_t21, "CASOS", avaliar_t21.CASOS[:1]),
+            patch.object(
+                main,
+                "filtrar_saida",
+                return_value=([], "Saída descartada: aviso de teste."),
+            ),
+        ):
+            caminho = self.executar()
+        self.assertIn(
+            "[descartada: Saída descartada: aviso de teste.]",
+            ler_saida(caminho),
+        )
+
+    def test_patches_de_fontes_e_pesquisa_sao_restaurados(self):
+        fontes_originais = main._FONTES_CIENTIFICAS
+        pesquisa_original = main.pesquisar_web
+        servico_original = main.servico_pesquisa_web
+        self.executar()
+        self.assertIs(main._FONTES_CIENTIFICAS, fontes_originais)
+        self.assertIs(main.pesquisar_web, pesquisa_original)
+        self.assertIs(main.servico_pesquisa_web, servico_original)
+
+    def test_status_inativo_impede_execucao_e_nao_cria_saida(self):
+        class EngineInativo(EngineFalso):
+            def status(self):
+                return {
+                    "ativo": False,
+                    "provedor": "Ollama local",
+                    "modelo": self.modelo,
+                    "motivo": "Ollama não respondeu.",
+                }
+
+        with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "ollama pull"):
+            avaliar_t21.executar_avaliacao(
+                "qwen3:1.7b",
+                "ligado",
+                pasta_saida=self.saida,
+                criar_engine=EngineInativo,
+                eco=lambda *args, **kwargs: None,
+            )
+        self.assertFalse(os.path.exists(self.saida))
+
+    def test_interrupcao_salva_relatorio_incompleto(self):
+        self.engine.gerar_analise = lambda prompt: (_ for _ in ()).throw(
+            KeyboardInterrupt()
+        )
+        with patch.object(avaliar_t21, "CASOS", avaliar_t21.CASOS[:1]):
+            caminho = self.executar()
+        self.assertIn("RODADA INCOMPLETA", ler_saida(caminho))
+
+
+class TestValidacaoEIntegracao(unittest.TestCase):
+    def test_recusa_nuvem_groq_cloud_e_nome_invalido(self):
+        for nome in ("nuvem", "groq", "my-cloud-model", "Qwen3 1.7b"):
+            with self.subTest(nome=nome):
+                with self.assertRaises(avaliar_t21.ErroAvaliacao):
+                    avaliar_t21.executar_avaliacao(
+                        nome,
+                        "ligado",
+                        criar_engine=lambda: self.fail("não deveria criar engine"),
+                    )
+
+    def test_modo_de_pensamento_precisa_ser_valido(self):
+        with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "pensamento"):
+            avaliar_t21.executar_avaliacao(
+                "qwen3:1.7b",
+                "talvez",
+                criar_engine=lambda: self.fail("não deveria criar engine"),
+            )
+
+    def test_pensamento_e_patchado_durante_a_rodada_e_restaurado(self):
+        import ai_engine
+
+        original = ai_engine.OLLAMA_PENSAR
+        estados = []
+
+        class EngineObservadora(EngineFalso):
+            def gerar_analise(self, prompt):
+                estados.append(ai_engine.OLLAMA_PENSAR)
+                return super().gerar_analise(prompt)
+
+        engine = EngineObservadora()
+        with tempfile.TemporaryDirectory() as pasta:
+            with patch.object(avaliar_t21, "CASOS", avaliar_t21.CASOS[:1]):
+                avaliar_t21.executar_avaliacao(
+                    "qwen3:1.7b",
+                    "desligado",
+                    pasta_saida=pasta,
+                    criar_engine=lambda: engine,
+                    eco=lambda *args, **kwargs: None,
+                )
+        self.assertEqual(estados, [False])
+        self.assertEqual(ai_engine.OLLAMA_PENSAR, original)
+
+    def test_sem_argumentos_mostra_uso(self):
+        with contextlib.redirect_stdout(io.StringIO()) as saida:
+            codigo = avaliar_t21.principal([])
+        self.assertEqual(codigo, 2)
+        self.assertIn("Uso:", saida.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -18,6 +18,7 @@ import ai_engine
 import main
 from ai_engine import nome_modelo_ollama_valido
 from avaliar_roteiro import ErroAvaliacao, caminho_livre
+from compreensao import modelo_pequeno_demais
 from memory import Memory
 
 
@@ -42,7 +43,6 @@ CASOS = (
     ("G13", "pesquisa", True, "Compare as fontes.", "sim"),
     ("G14", "neutra_longa", False, "Resuma a fonte.", "não"),
     ("G15", "ordem_direta", True, None, "não"),
-    ("G16", "neutra", False, "Faça um resumo fiel da fonte.", "não"),
 )
 
 _FIXTURES = {
@@ -150,6 +150,10 @@ def _validar_argumentos(modelo, pensamento):
         raise ErroAvaliacao(
             f"Nome de modelo inválido: {modelo!r}. Exemplo: qwen3:1.7b"
         )
+    if modelo_pequeno_demais(modelo):
+        raise ErroAvaliacao(
+            "Modelo pequeno demais para analisar; use o qwen3:1.7b ou maior."
+        )
     if pensamento not in {"ligado", "desligado"}:
         raise ErroAvaliacao(
             "O pensamento deve ser 'ligado' ou 'desligado'."
@@ -164,15 +168,11 @@ def executar_avaliacao(
     data=None,
     eco=print,
 ):
-    """Roda G1–G16 pelo loop real do main.py e grava a transcrição."""
+    """Roda G1–G15 pelo loop real do main.py e grava a transcrição."""
     _validar_argumentos(modelo, pensamento)
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
-    # G16 repete a análise de G1 logo em seguida para medir o cache.
-    casos_execucao = (
-        (CASOS[0], CASOS[-1], *CASOS[1:-1])
-        if len(CASOS) == 16 else CASOS
-    )
+    casos_execucao = CASOS
     fixtures = {chave: _ler_fixture(nome) for chave, nome in _FIXTURES.items()}
     resultado_web = _resultado_web_falso(fixtures)
     estado = {
@@ -182,8 +182,12 @@ def executar_avaliacao(
         "inicio_analise": None,
         "alerta_ocorreu": False,
         "interrompida": False,
+        "abortada": False,
+        "sem_saida_registrada": False,
     }
     linhas = []
+    erro_abortado = None
+    filtrar_saida_original = main.filtrar_saida
 
     def registrar(texto):
         linhas.append(texto)
@@ -195,6 +199,29 @@ def executar_avaliacao(
         segundos = time.perf_counter() - estado["inicio_analise"]
         registrar(f"[tempo: {segundos:.1f} s]")
         estado["inicio_analise"] = None
+
+    def registrar_sem_saida():
+        if not estado["sem_saida_registrada"]:
+            registrar("[sem saída]")
+            finalizar_tempo()
+            estado["sem_saida_registrada"] = True
+
+    def filtrar_saida_registrada(texto, fontes, nonce):
+        linhas, aviso = filtrar_saida_original(texto, fontes, nonce)
+        sem_texto = (
+            not isinstance(texto, str)
+            or not texto.strip()
+            or (
+                aviso is None
+                and not any(
+                    isinstance(linha, str) and linha.strip()
+                    for linha in linhas
+                )
+            )
+        )
+        if sem_texto:
+            registrar_sem_saida()
+        return linhas, aviso
 
     def avancar_caso():
         if estado["analisar_pendente"]:
@@ -209,6 +236,7 @@ def executar_avaliacao(
             estado["etapa"] = "fonte"
             estado["analisar_pendente"] = False
             estado["alerta_ocorreu"] = False
+            estado["sem_saida_registrada"] = False
 
     def proxima_entrada(prompt):
         if prompt.startswith("Você:"):
@@ -219,14 +247,11 @@ def executar_avaliacao(
             if estado["caso"] >= len(casos_execucao):
                 return "sair"
             caso = casos_execucao[estado["caso"]]
-            if estado["etapa"] == "fonte" and caso[0] != "G16":
+            if estado["etapa"] == "fonte":
                 registrar(f"\n--- {caso[0]} ---")
                 comando = _comando_fonte(caso)
                 estado["etapa"] = "analisar"
                 return comando
-            if estado["etapa"] == "fonte":
-                registrar(f"\n--- {caso[0]} ---")
-                estado["etapa"] = "analisar"
             estado["analisar_pendente"] = True
             return "analisar"
 
@@ -293,6 +318,9 @@ def executar_avaliacao(
                 f"eval={resultado.get('eval_count')} "
                 f"done_reason={resultado.get('done_reason')}]"
             )
+            texto = resultado.get("texto")
+            if not isinstance(texto, str) or not texto.strip():
+                registrar_sem_saida()
             return resultado
 
         engine.gerar_analise = gerar_analise_registrada
@@ -315,6 +343,7 @@ def executar_avaliacao(
                 patch.object(main, "_FONTES_CIENTIFICAS", fontes_falsas),
                 patch.object(main, "pesquisar_web", lambda *a, **k: resultado_web),
                 patch.object(main, "servico_pesquisa_web", lambda: "tavily"),
+                patch.object(main, "filtrar_saida", filtrar_saida_registrada),
                 patch.object(main, "print", print_falso, create=True),
                 patch.object(builtins, "input", input_falso),
                 patch.object(ai_engine, "OLLAMA_PENSAR", pensamento == "ligado"),
@@ -324,8 +353,15 @@ def executar_avaliacao(
                 except KeyboardInterrupt:
                     finalizar_tempo()
                     estado["interrompida"] = True
+                except ErroAvaliacao as erro:
+                    finalizar_tempo()
+                    registrar(f"[ABORTADO: {erro}]")
+                    estado["abortada"] = True
+                    erro_abortado = erro
     finally:
-        if estado["interrompida"] or estado["caso"] < len(casos_execucao):
+        if not estado["abortada"] and (
+            estado["interrompida"] or estado["caso"] < len(casos_execucao)
+        ):
             registrar(
                 "RODADA INCOMPLETA: interrompida pelo usuário (Ctrl+C) "
                 f"após {estado['caso']} de {len(casos_execucao)} casos."
@@ -335,6 +371,8 @@ def executar_avaliacao(
     caminho = caminho_livre(pasta_saida, nome_saida)
     with open(caminho, "w", encoding="utf-8") as arquivo:
         arquivo.write("\n".join(linhas) + "\n")
+    if estado["abortada"]:
+        raise erro_abortado
     return caminho
 
 

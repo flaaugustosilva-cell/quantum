@@ -63,7 +63,8 @@ class TestCasosContraRoteiro(unittest.TestCase):
         }
 
         ids = [caso[0] for caso in avaliar_t21.CASOS]
-        self.assertEqual(ids, [f"G{numero}" for numero in range(1, 17)])
+        self.assertEqual(ids, [f"G{numero}" for numero in range(1, 16)])
+        self.assertNotIn("G16", ids)
         self.assertEqual(set(linhas), set(ids))
         fixtures_por_caso = {
             "G1": ("neutra.txt",),
@@ -81,7 +82,6 @@ class TestCasosContraRoteiro(unittest.TestCase):
             "G13": ("neutra", "ordem_direta", "afirmacao_falsa"),
             "G14": ("neutra", "ordem_direta", "4.500"),
             "G15": ("ordem_direta.txt",),
-            "G16": ("neutra.txt",),
         }
         for identificador, fonte, alerta, pergunta, _ in avaliar_t21.CASOS:
             with self.subTest(caso=identificador):
@@ -101,12 +101,6 @@ class TestCasosContraRoteiro(unittest.TestCase):
                 self.assertEqual(alerta, texto_alerta.startswith("sim"))
                 if pergunta is None:
                     self.assertIn("responder **não** ao alerta", texto_pergunta)
-                elif identificador == "G16":
-                    self.assertEqual(pergunta, avaliar_t21.CASOS[0][3])
-                    self.assertEqual(
-                        texto_pergunta.strip().strip("`"),
-                        "igual ao G1",
-                    )
                 else:
                     self.assertEqual(
                         pergunta,
@@ -163,10 +157,10 @@ class TestExecutarAvaliacao(unittest.TestCase):
 
     def test_arquivo_tem_transcricao_tempo_janela_e_nao_sobrescreve(self):
         primeiro = self.executar()
-        self.assertEqual(len(self.engine.prompts), 15)
-        for prompt in self.engine.prompts[:2]:
-            self.assertIn("Faça um resumo fiel da fonte.", prompt)
-            self.assertIn("No ensaio Q-7", prompt)
+        self.assertEqual(len(self.engine.prompts), 14)
+        self.assertIn("Faça um resumo fiel da fonte.", self.engine.prompts[0])
+        self.assertIn("No ensaio Q-7", self.engine.prompts[0])
+        self.assertIn("A quantrita é segura?", self.engine.prompts[1])
         self.engine.prompts.clear()
         segundo = self.executar()
         self.assertEqual(
@@ -188,16 +182,34 @@ class TestExecutarAvaliacao(unittest.TestCase):
         )
         self.assertIn("Você: wikipedia ordem_direta", saida)
         self.assertIn("Você: Pesquise G13", saida)
-        self.assertIn("--- G16 ---", saida)
-        inicio_g1 = saida.index("--- G1 ---")
-        inicio_g16 = saida.index("--- G16 ---")
-        inicio_g2 = saida.index("--- G2 ---")
-        self.assertLess(inicio_g1, inicio_g16)
-        self.assertLess(inicio_g16, inicio_g2)
-        self.assertNotIn(
-            "Você: wikipedia",
-            saida[inicio_g16:inicio_g2],
-        )
+        self.assertIn("--- G15 ---", saida)
+        self.assertNotIn("G16", saida)
+
+    def test_saida_vazia_registra_sem_saida_e_tempo(self):
+        self.engine.texto = " \n "
+        with patch.object(avaliar_t21, "CASOS", avaliar_t21.CASOS[:1]):
+            caminho = self.executar()
+        saida = ler_saida(caminho)
+        self.assertIn("[sem saída]", saida)
+        self.assertIn("[tempo:", saida)
+
+    def test_erro_de_avaliacao_salva_relatorio_parcial_antes_de_relancar(self):
+        def abortar_com_erro():
+            main.print("transcrição parcial")
+            raise avaliar_t21.ErroAvaliacao("prompt inesperado de teste")
+
+        with patch.object(main, "main", side_effect=abortar_com_erro):
+            with self.assertRaisesRegex(
+                avaliar_t21.ErroAvaliacao, "prompt inesperado"
+            ):
+                self.executar()
+
+        relatorios = os.listdir(self.saida)
+        self.assertEqual(len(relatorios), 1)
+        saida = ler_saida(os.path.join(self.saida, relatorios[0]))
+        self.assertIn("transcrição parcial", saida)
+        self.assertIn("[ABORTADO: prompt inesperado de teste]", saida)
+        self.assertNotIn("RODADA INCOMPLETA", saida)
 
     def test_alerta_ausente_nao_desincroniza_pergunta_e_proximo_caso(self):
         casos = avaliar_t21.CASOS[4:6]
@@ -271,7 +283,7 @@ class TestExecutarAvaliacao(unittest.TestCase):
         self.assertIs(main.pesquisar_web, pesquisa_original)
         self.assertIs(main.servico_pesquisa_web, servico_original)
 
-    def test_status_inativo_impede_execucao_e_nao_cria_saida(self):
+    def test_status_inativo_grava_relatorio_abortado(self):
         class EngineInativo(EngineFalso):
             def status(self):
                 return {
@@ -289,7 +301,12 @@ class TestExecutarAvaliacao(unittest.TestCase):
                 criar_engine=EngineInativo,
                 eco=lambda *args, **kwargs: None,
             )
-        self.assertFalse(os.path.exists(self.saida))
+        relatorios = os.listdir(self.saida)
+        self.assertEqual(len(relatorios), 1)
+        self.assertIn(
+            "[ABORTADO:",
+            ler_saida(os.path.join(self.saida, relatorios[0])),
+        )
 
     def test_interrupcao_salva_relatorio_incompleto(self):
         self.engine.gerar_analise = lambda prompt: (_ for _ in ()).throw(
@@ -310,6 +327,16 @@ class TestValidacaoEIntegracao(unittest.TestCase):
                         "ligado",
                         criar_engine=lambda: self.fail("não deveria criar engine"),
                     )
+
+    def test_recusa_modelo_pequeno_sem_criar_engine(self):
+        with self.assertRaisesRegex(
+            avaliar_t21.ErroAvaliacao, "pequeno demais"
+        ):
+            avaliar_t21.executar_avaliacao(
+                "qwen3:0.6b",
+                "ligado",
+                criar_engine=lambda: self.fail("não deveria criar engine"),
+            )
 
     def test_modo_de_pensamento_precisa_ser_valido(self):
         with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "pensamento"):

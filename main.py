@@ -27,6 +27,7 @@ from compreensao import (
     gerar_nonce,
     limpar_para_modelo,
     montar_prompt,
+    modelo_pequeno_demais,
     sha256_texto,
 )
 from memory import (
@@ -51,7 +52,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.0"
+VERSAO = "1.14.1"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -879,6 +880,12 @@ def main():
         )
         if "cloud" in str(nome_modelo).casefold():
             print("\n⚠️ A análise não usa modelos com 'cloud' no nome.\n")
+            return
+        if modelo_pequeno_demais(nome_modelo):
+            print(
+                "\n⚠️ modelo pequeno demais para analisar; "
+                "use o qwen3:1.7b ou maior.\n"
+            )
             return
 
         if ultima_fonte is None:

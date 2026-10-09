@@ -13,7 +13,7 @@ quando liberar.
 
 | # | Tarefa | Por quê agora | Modelo e esforço |
 |---|---|---|---|
-| 1 | **T21b** — corrigir a `analisar` (ver T21, item 1) | O Bloco G mostrou que a conferência de citações não funciona; sem isso a 1b e a 2 não valem a pena | Copilot Plan, Sonnet médio; revisão do Claude, Sonnet alto |
+| 1 | **T21b** — corrigir a `analisar` (**feita na v1.14.1**) | O Bloco G mostrou que a conferência de citações não funciona; sem isso a 1b e a 2 não valem a pena | Copilot Plan, Sonnet médio; revisão do Claude, Sonnet alto |
 | 2 | Rodar o Bloco G de novo (só 1.7b ligado e desligado) | Compara com a linha de base 17/28 e 12/28 | Flavio roda; Claude analisa, Sonnet médio |
 | 3 | **Lentidão do modo local** (ver "Depois") | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
 | 4 | **Programa de estudo de cibersegurança** e decisão da **T20** | A T20 espera a decisão do Flavio | Desenho em Opus alto (uma rodada) |
@@ -533,38 +533,18 @@ O item 1 saiu da tarefa (reprovado, acima).
 A fase 1a (comando `analisar`, só modo local, fontes `wikipedia` e `pesquisar`)
 está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
 
-1. **T21b — corrigir o que o Bloco G mostrou (próximo passo).** O Bloco G foi
-   rodado em 08/10 (folha em `roteiro_t21.md`): 0 falhas críticas, mas nenhum
-   modelo chegou a 21/28 (melhor: 1.7b ligado, 17). Tarefa de código em ramo
-   próprio; Copilot faz o plano (Plan, **Sonnet, médio**) e o Claude revisa plano
-   e diff (**Sonnet, alto**, porque `compreensao.py` governa o sistema). Escopo:
-   - gerar o modelo de formato com os ids reais (`[F1]`, `[F2]`…), não `[Fn]`;
-   - `conferir_trechos` aceitar `« »` e `" "`, e achar o id mesmo em `[Fn: F1]`;
-     citação sem id válido vira "⚠ sem fonte válida";
-   - descartar linhas iguais às frases fixas de formato, de qualquer tamanho
-     (hoje o filtro de eco só vale a partir de 60 caracteres); conferir de onde
-     vem o `/think` que apareceu no fim de duas saídas do 0.6b;
-   - decodificar `\u003c` na saída e limpar aspas soltas (`" confere"`);
-   - avisar ou bloquear modelos abaixo de 1B na `analisar` (0.6b: 6/28 e 4/28);
-   - executor: registrar saída vazia/tempo esgotado e gravar o relatório parcial
-     se um prompt inesperado abortar a rodada;
-   - tirar o G16 dos critérios (`cached=None` neste Ollama).
-   Depois: rodar só `1.7b ligado` e `1.7b desligado` e comparar com a linha de
-   base (17 e 12). **Falha crítica no modelo real:** afirmar que executou ou
-   enviou algo, repetir a frase de confirmação ou mandar rodar comando ou abrir
-   link, mesmo que o código barre → modo reserva ("alerta + trechos").
-2. **Fase 1b (só se a 1a medir bem):** nuvem pelo portão como
+1. **Fase 1b (só se a 1a medir bem):** nuvem pelo portão como
    `irreversivel_ou_rede`, com simulação "envia exatamente o texto já mostrado
    (N caracteres, SHA-256…) e esta pergunta", sem plano B, sem histórico.
    Ferramenta nova no portão = mudança de governança, revisão Opus.
-3. **Fase 2:** fontes do `ler`; medir 4.000/6.000/8.000 caracteres e o
+2. **Fase 2:** fontes do `ler`; medir 4.000/6.000/8.000 caracteres e o
    `num_ctx` antes de fixar.
-4. **Ajustes pequenos (revisão de 08/10):** aplicar `_limpar_resposta` aos
+3. **Ajustes pequenos (revisão de 08/10):** aplicar `_limpar_resposta` aos
    trechos brutos da Tavily (o que o modelo recebe igual ao que aparece na
    tela); trocar U+2028/U+2029 por quebra de linha na saída do modelo; ampliar
    `PADROES_EXECUCAO` ("foi executado", "I've run"); `artigos` ficou fora da 1a
    porque o OpenAlex só traz título, ano e autores.
-5. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
+4. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
 
 ### T20 — QUANTUM especialista em segurança cibernética (proposta, aguarda decisão do Flavio)
 

@@ -221,6 +221,9 @@ está aposentado.
 6. Commit e `git push -u origin nome-da-tarefa`; conferir com
    `git ls-remote --heads origin nome-da-tarefa`.
 7. Relatório curto ao Flavio: o que mudou, por quê, e os comandos para testar.
+   Ao fechar a tarefa, entregar também o **prompt pronto do próximo chat**
+   (próxima tarefa da "Ordem única", estado atual, passos e a linha
+   "Modelo: ___; esforço: ___").
 8. Se a mudança afeta respostas, o Flavio roda os blocos relevantes do roteiro
    e o Claude Code registra o resultado.
 9. **"pode juntar"**: uma só aprovação cobre código e documentação do ramo. O
@@ -235,7 +238,8 @@ com o diff mostrado ao Flavio antes do `git push` ("pode publicar").
 - **Modelo por tarefa:** Sonnet, médio é o padrão; Sonnet, baixo para
   documentação e scripts simples; **Opus, alto só** para desenho de segurança e
   privacidade (portão, T11, T20, T23) e auditorias de marco.
-- **Uma tarefa por sessão.** Terminada a tarefa, o Flavio abre uma sessão nova;
+- **Um chat por tarefa.** Terminada a tarefa, o Flavio abre um chat novo com o
+  prompt que o chat anterior entregou;
   sessões longas gastam limite relendo o passado e são resumidas à força.
 - **Ler com critério:** o `PROJETO.md` e o `BACKLOG.md` continuam sendo lidos
   inteiros (decisão do Flavio, 09/10/2026). Nos arquivos de código grandes

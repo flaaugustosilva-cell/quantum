@@ -8,7 +8,7 @@ Antes de qualquer tarefa, leia:
 3. Arquivos de código grandes (`compreensao.py`, `main.py`): use `grep` e leia só o trecho.
 
 Só o Claude Code programa (Copilot aposentado em 09/10/2026). No início de cada
-tarefa, diga ao Flavio qual modelo e esforço usar. Uma tarefa por sessão.
+tarefa, diga ao Flavio qual modelo e esforço usar. Um chat por tarefa.
 
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
@@ -39,3 +39,9 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   Tarefa só de documentação vai direto no `main`, com o diff mostrado antes do push.
 - No final, diga em português simples (curto) o que mudou e quais comandos o
   Flavio deve rodar para testar.
+- **Fim de cada tarefa:** o chat entrega ao Flavio o **prompt pronto do próximo
+  chat**, em bloco de código: manda ler o `CLAUDE.md`, diz a próxima tarefa da
+  "Ordem única de trabalho", o estado atual (ramo, commit do `main`, testes,
+  versão), o que o Flavio ainda roda no terminal e a linha
+  **"Modelo: ___; esforço: ___"**. O Flavio usa um chat por tarefa e o VS Code
+  só como terminal; ele só copia e cola num chat novo.

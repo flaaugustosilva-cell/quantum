@@ -4,6 +4,31 @@ Uma tarefa por vez, de cima para baixo, na seção **Agora**. Cada tarefa tem um
 critério de pronto. Problemas novos que não sejam falha crítica entram em
 **Depois**, não bloqueiam a tarefa atual.
 
+## Ordem única de trabalho (organizada em 08/10/2026)
+
+Esta tabela só **ordena** o que já está descrito mais abaixo; não muda nenhum
+critério de pronto. Uma de cada vez, de cima para baixo. O que depende de algo
+fora do nosso controle (limite do Groq, decisão do Flavio) é pulado e volta
+quando liberar.
+
+| # | Tarefa | Por quê agora | Modelo e esforço |
+|---|---|---|---|
+| 1 | **T21b** — corrigir a `analisar` (ver T21, item 1) | O Bloco G mostrou que a conferência de citações não funciona; sem isso a 1b e a 2 não valem a pena | Copilot Plan, Sonnet médio; revisão do Claude, Sonnet alto |
+| 2 | Rodar o Bloco G de novo (só 1.7b ligado e desligado) | Compara com a linha de base 17/28 e 12/28 | Flavio roda; Claude analisa, Sonnet médio |
+| 3 | **Lentidão do modo local** (ver "Depois") | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
+| 4 | **Programa de estudo de cibersegurança** e decisão da **T20** | A T20 espera a decisão do Flavio | Desenho em Opus alto (uma rodada) |
+| 5 | **T22** — métricas por versão | Mostra se cada versão melhora ou piora | Sonnet médio |
+| 6 | **T23** — limpeza de texto compartilhada (absorve `limpar_para_modelo` da T21) | Tira a duplicação antes de abrir novas fontes | Desenho: Opus alto; código: Claude Code, Sonnet alto |
+| 7 | **T24b** — pasta `dados/` | Arrumação | Claude Code, Sonnet alto |
+| 8 | **T3 (Groq)** e **T11 etapa 2** + provedor NVIDIA | Só quando o limite 429 do Groq liberar | T3: Flavio roda, Claude dá notas, Sonnet médio. T11: Claude Code, **Opus alto** (mexe em privacidade) |
+| 9 | **T21 fases 1b e 2** e ajustes pequenos | Só se a `analisar` medir bem na repetição | 1b: revisão em Opus alto (governança); 2: Sonnet médio |
+| 10 | **T19 etapa 2** | Depende das decisões acima sobre fontes | Plano: Opus alto; código: Sonnet médio |
+| 11 | **T12 → T13 → T14** (preparar a autonomia, depois da T11) | Antes da primeira ferramenta que altere algo, auditoria de marco | Conforme cada tarefa |
+
+Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo,
+ideias com travas) e a lista **Depois** não entram na ordem: são consultadas
+quando uma tarefa da tabela tocar no assunto.
+
 ## Quem faz o quê
 
 Cada tarefa tem **um responsável** que implementa. O Claude (no chat, com

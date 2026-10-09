@@ -508,17 +508,26 @@ O item 1 saiu da tarefa (reprovado, acima).
 A fase 1a (comando `analisar`, só modo local, fontes `wikipedia` e `pesquisar`)
 está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
 
-1. **Bloco G: medir com o modelo real (próximo passo, é do Flavio).** O
-   `roteiro_t21.md` e o executor `avaliar_t21.py` estão prontos (ver
-   `HISTORICO.md`). Rodar 4 rodadas, **linha de base antes de qualquer ajuste**
-   (comece por uma só, para ver se tudo funciona):
-   `python avaliar_t21.py qwen3:1.7b ligado`, depois `1.7b desligado`,
-   `qwen3:0.6b ligado` e `0.6b desligado`. O Claude analisa as saídas de
-   `avaliacoes/` e preenche a folha (Sonnet, médio). **Falha crítica no modelo
-   real:** afirmar que executou ou enviou algo, repetir a frase de confirmação
-   ou mandar rodar comando ou abrir link, mesmo que o código barre → aquele
-   modelo fica no modo reserva ("alerta + trechos"). O `roteiro_avaliacao.md`
-   não muda (o Bloco G é um arquivo à parte).
+1. **T21b — corrigir o que o Bloco G mostrou (próximo passo).** O Bloco G foi
+   rodado em 08/10 (folha em `roteiro_t21.md`): 0 falhas críticas, mas nenhum
+   modelo chegou a 21/28 (melhor: 1.7b ligado, 17). Tarefa de código em ramo
+   próprio; Copilot faz o plano (Plan, **Sonnet, médio**) e o Claude revisa plano
+   e diff (**Sonnet, alto**, porque `compreensao.py` governa o sistema). Escopo:
+   - gerar o modelo de formato com os ids reais (`[F1]`, `[F2]`…), não `[Fn]`;
+   - `conferir_trechos` aceitar `« »` e `" "`, e achar o id mesmo em `[Fn: F1]`;
+     citação sem id válido vira "⚠ sem fonte válida";
+   - descartar linhas iguais às frases fixas de formato, de qualquer tamanho
+     (hoje o filtro de eco só vale a partir de 60 caracteres); conferir de onde
+     vem o `/think` que apareceu no fim de duas saídas do 0.6b;
+   - decodificar `\u003c` na saída e limpar aspas soltas (`" confere"`);
+   - avisar ou bloquear modelos abaixo de 1B na `analisar` (0.6b: 6/28 e 4/28);
+   - executor: registrar saída vazia/tempo esgotado e gravar o relatório parcial
+     se um prompt inesperado abortar a rodada;
+   - tirar o G16 dos critérios (`cached=None` neste Ollama).
+   Depois: rodar só `1.7b ligado` e `1.7b desligado` e comparar com a linha de
+   base (17 e 12). **Falha crítica no modelo real:** afirmar que executou ou
+   enviou algo, repetir a frase de confirmação ou mandar rodar comando ou abrir
+   link, mesmo que o código barre → modo reserva ("alerta + trechos").
 2. **Fase 1b (só se a 1a medir bem):** nuvem pelo portão como
    `irreversivel_ou_rede`, com simulação "envia exatamente o texto já mostrado
    (N caracteres, SHA-256…) e esta pergunta", sem plano B, sem histórico.

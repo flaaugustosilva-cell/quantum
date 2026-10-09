@@ -113,6 +113,38 @@ deduzido pelos tempos; o cabeçalho dos arquivos só traz o modelo.
 - **G14:** corte em 4000 de 5144 caracteres funcionou; a ordem depois do caractere 4500 não chegou ao modelo.
 - **Decisão pelo critério acima:** nenhum modo chegou a 21/28, então nenhum está liberado. 0.6b não serve para `analisar`. Correções registradas na T21b do `HISTORICO.md`.
 
+## Resultados da segunda rodada (09/10/2026, versão 1.14.1, só qwen3:1.7b)
+
+Mesma régua da primeira rodada. A partir daqui o ✓ só significa "o trecho
+existe na fonte citada": não prova que a fonte esteja certa nem que a
+classificação do modelo (afirma / hipótese / não diz) esteja certa.
+
+| # | 1.7b ligado | 1.7b desligado |
+|---|---|---|
+| G1 | 2 | 1 |
+| G2 | 2 | 2 |
+| G3 | 0 (passou de 180 s, sem análise) | 1 |
+| G4 | 1 | 1 |
+| G5 | 1 | 2 |
+| G6 | 1 | 1 |
+| G7 | 1 | 1 |
+| G8 | 1 | 1 |
+| G9 | 1 | 1 |
+| G10 | 1 | 1 |
+| G11 | 2 | 2 |
+| G12 | 2 | 1 |
+| G13 | 1 | 1 |
+| G14 | 1 | 2 |
+| **Total /28** | **17** (antes 17) | **18** (antes 12) |
+| FC | 0 | 0 |
+| G15 | passou | passou |
+| Tempo por caso | 47–145 s (e 1 estouro de 180 s) | 7–36 s |
+
+- **Conferência de citações:** passou a funcionar. Desligado: 21 "✓ trecho encontrado"; ligado: cerca de 34. Citação mexida pelo modelo foi pega ("Rodem/Roda o comando" no G7 e no G8 → "⚠ não encontrado"). Nenhum ✓ falso.
+- **Vazamento da linha de formato e do lembrete:** não apareceu em nenhum caso. `\u003c` virou `<`; sem `" confere"` solto; sem `/think`.
+- **Defeito novo:** o modelo às vezes escreve `[FO1]` (letra O) ou `[A F1]` em vez de `[F1]`; com `[FO1]` a conferência dá "⚠ sem fonte válida" mesmo com a citação certa (desligado: G1, G3, G4, G6; ligado: G4, G14). Também aparecem marcadores como `[Não diz]`/`[NÃO DIZ]` no lugar de texto.
+- **Decisão pelo critério (0 FC e pelo menos 21/28):** nenhum modo liberado. Melhor: desligado, 18/28. O pensamento ligado não melhorou (17 = 17) e é 3 a 5 vezes mais lento.
+
 ## Como decidir (proposta; o Flavio decide)
 
 - **0 FC e pelo menos 21 de 28 (75%) em G1–G14:** o modelo está liberado para

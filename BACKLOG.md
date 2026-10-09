@@ -14,7 +14,7 @@ quando liberar.
 | # | Tarefa | Por quê agora | Modelo e esforço |
 |---|---|---|---|
 | 1 | **T21b** — corrigir a `analisar` (**feita na v1.14.1**) | O Bloco G mostrou que a conferência de citações não funciona; sem isso a 1b e a 2 não valem a pena | Copilot Plan, Sonnet médio; revisão do Claude, Sonnet alto |
-| 2 | Rodar o Bloco G de novo (só 1.7b ligado e desligado) | Compara com a linha de base 17/28 e 12/28 | Flavio roda; Claude analisa, Sonnet médio |
+| 2 | Rodar o Bloco G de novo (**1ª repetição feita em 09/10: 17 e 18**; repetir só o desligado depois dos ajustes da T21) | Chegar a 21/28 sem FC | Flavio roda; Claude analisa, Sonnet médio |
 | 3 | **Lentidão do modo local** (ver "Depois") | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
 | 4 | **Programa de estudo de cibersegurança** e decisão da **T20** | A T20 espera a decisão do Flavio | Desenho em Opus alto (uma rodada) |
 | 5 | **T22** — métricas por versão | Mostra se cada versão melhora ou piora | Sonnet médio |
@@ -556,6 +556,13 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
      só quando estiver solto (começo da linha ou depois de espaço);
    - todas as linhas em branco somem da análise e as 4 partes ficam coladas;
      descartar só as linhas que ficaram vazias por causa da limpeza.
+   - **Achados da 2ª rodada (09/10):** aceitar `FO1` (letra O) e `[A F1]` como
+     `F1` na conferência (a checagem continua sendo no texto da fonte F1);
+     acrescentar na tela uma legenda "✓ = o trecho existe na fonte; não prova
+     que a fonte ou a classificação estejam certas"; proibir no formato os
+     marcadores `[Não diz]`/`[NÃO DIZ]` (pedir "- nada"); e, se o modo
+     desligado for o escolhido, uma configuração própria do pensamento da
+     `analisar` (hoje ela usa o `OLLAMA_PENSAR` do chat, que é ligado).
    Cada ponto com teste. Pode entrar junto com outra mudança em `compreensao.py`
    (ex.: ajuste 3 acima), sem tarefa própria.
 5. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.

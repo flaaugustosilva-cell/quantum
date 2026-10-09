@@ -15,7 +15,7 @@ o QUANTUM não executa código, comandos nem altera arquivos do usuário.
 
 A visão de longo prazo (degraus de evolução, travas de segurança e princípios
 de conhecimento amplo, como decolonialidade dos saberes, ética e diversidade
-de fontes) está no `BACKLOG.md`, seções "Roteiro de longo prazo" e "Princípios
+de fontes) está no `BACKLOG-REFERENCIA.md`, seções "Roteiro de longo prazo" e "Princípios
 de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 
 ## Ambiente
@@ -216,7 +216,7 @@ está aposentado.
    texto externo indo ao modelo: **uma** revisão independente (subagente só de
    leitura, com pedido curto e sem a conclusão do autor). Corrigir no mesmo
    ramo; não há segunda rodada. Nas outras tarefas basta reler o próprio diff.
-5. Documentar no mesmo ramo: `HISTORICO.md` (topo), tirar do `BACKLOG.md`,
+5. Documentar no mesmo ramo: `HISTORICO.md` (topo), tirar do `BACKLOG.md` e do `BACKLOG-REFERENCIA.md`,
    `VERSAO` e `PROJETO.md` se mudou a arquitetura.
 6. Commit e `git push -u origin nome-da-tarefa`; conferir com
    `git ls-remote --heads origin nome-da-tarefa`.
@@ -241,8 +241,10 @@ com o diff mostrado ao Flavio antes do `git push` ("pode publicar").
 - **Um chat por tarefa.** Terminada a tarefa, o Flavio abre um chat novo com o
   prompt que o chat anterior entregou;
   sessões longas gastam limite relendo o passado e são resumidas à força.
-- **Ler com critério:** o `PROJETO.md` e o `BACKLOG.md` continuam sendo lidos
-  inteiros (decisão do Flavio, 09/10/2026). Nos arquivos de código grandes
+- **Ler com critério:** o `PROJETO.md` e o `BACKLOG.md` (agora curto) são lidos
+  inteiros; do `BACKLOG-REFERENCIA.md` só a seção da tarefa atual, achada com
+  `grep -n "^#"`. Decisão do Flavio de 09/10/2026, depois de zerar o limite semanal
+  do plano Pro (antes, o `BACKLOG.md` inteiro era lido a cada chat). Nos arquivos de código grandes
   (`compreensao.py`, `main.py`), achar com `grep` e ler só o trecho.
   `HISTORICO.md` só se precisar.
 - **Saídas curtas:** testes com `| tail`, diffs com `--stat` antes de ler o
@@ -330,7 +332,7 @@ rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
   antes de uma tarefa nova.
 
 - **No máximo uma rodada de revisão por tarefa.** O que não for falha crítica
-  vai para o `BACKLOG.md`, não para uma nova rodada.
+  vai para a seção **Depois** do `BACKLOG-REFERENCIA.md`, não para uma nova rodada.
 - Auditoria completa só em marcos (por exemplo, antes de o QUANTUM ganhar
   qualquer capacidade de agir no computador).
 
@@ -351,7 +353,7 @@ mesma segurança.
    `$PSScriptRoot` nos scripts, `$LASTEXITCODE` após comandos nativos, `.ps1` em
    UTF-8 com BOM.
 3. **Tarefa só de documentação vai direto no `main`.** Se a tarefa mexe apenas
-   em `BACKLOG.md`, `HISTORICO.md` ou `PROJETO.md` (nenhum `.py` nem `.ps1`), faz-se um
+   em `BACKLOG.md`, `BACKLOG-REFERENCIA.md`, `HISTORICO.md` ou `PROJETO.md` (nenhum `.py` nem `.ps1`), faz-se um
    commit no `main`, sem ramo, mostrando o diff ao Flavio **antes** do
    `git push`. Ramo próprio e revisão completa continuam para qualquer tarefa
    que toque em código. A seção "Arquivos que governam o sistema" continua só

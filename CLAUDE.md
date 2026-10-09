@@ -3,7 +3,10 @@
 Antes de qualquer tarefa, leia:
 
 1. `PROJETO.md` — regras obrigatórias, arquitetura e fluxo de trabalho (inteiro).
-2. `BACKLOG.md` — a tabela "Ordem única de trabalho" e a tarefa atual (inteiro).
+2. `BACKLOG.md` — a tabela "Ordem única de trabalho" e quem faz o quê (inteiro; é curto).
+   Os detalhes das tarefas, as ideias e as trilhas ficam em `BACKLOG-REFERENCIA.md`:
+   **não leia inteiro**. Rode `grep -n "^#" BACKLOG-REFERENCIA.md` e leia só a seção
+   da tarefa atual.
    As tarefas já concluídas ficam em `HISTORICO.md` (leia só se precisar do contexto).
 3. Arquivos de código grandes (`compreensao.py`, `main.py`): use `grep` e leia só o trecho.
 
@@ -27,7 +30,7 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 - Antes de começar, rode `git checkout main` e `git pull`, e crie o ramo da
   tarefa a partir do `main` atualizado.
 - Ao terminar, registre a tarefa como feita no topo do `HISTORICO.md` (e tire-a do
-  `BACKLOG.md`), faça o commit e
+  `BACKLOG.md` e do `BACKLOG-REFERENCIA.md`), faça o commit e
   envie o ramo com `git push -u origin <nome-do-ramo>`. O Flavio não é
   programador: faça esses passos de Git por ele.
 - Documentação da tarefa (HISTORICO, BACKLOG, versão) vai no mesmo ramo. Rode a

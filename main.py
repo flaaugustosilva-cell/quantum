@@ -3,6 +3,7 @@ import json
 import unicodedata
 import re
 import shutil
+import time
 from datetime import datetime
 from urllib.parse import urlsplit
 
@@ -52,7 +53,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.3"
+VERSAO = "1.14.4"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -759,6 +760,25 @@ def avisar_plano_b(estado):
     )
 
 
+def _agora():
+    # Relógio só para medir quanto o modelo demora (usado em 'Respondido em
+    # X s'). Fica numa função própria para os testes poderem trocá-lo.
+    return time.perf_counter()
+
+
+def formatar_tempo_resposta(segundos):
+    """Linha 'Respondido em 47,3 s.' (uma casa decimal, vírgula).
+
+    Só mede o tempo do modelo: não inclui a verificação cruzada. O valor é
+    mostrado na tela e nunca vai à memória, a modelo ou à nuvem.
+    """
+    try:
+        valor = max(0.0, float(segundos))
+    except (TypeError, ValueError):
+        valor = 0.0
+    return f"⏱ Respondido em {valor:.1f}".replace(".", ",") + " s."
+
+
 def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado):
     """Manda SÓ esta pergunta à reserva. Devolve a resposta ou None.
 
@@ -1216,6 +1236,7 @@ def main():
             )
             continue
 
+        inicio_resposta = _agora()
         try:
             resultado_orquestracao = orquestrador.executar(
                 entrada,
@@ -1230,6 +1251,7 @@ def main():
             # Ctrl+C durante a resposta: volta ao prompt sem gravar nada.
             print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
             continue
+        tempo_resposta = _agora() - inicio_resposta
         # Quem realmente respondeu: o modo atual ou, no plano B, a reserva.
         respondeu = engine.provedor_atual
         if not resultado_orquestracao["success"]:
@@ -1247,6 +1269,8 @@ def main():
                 if motivo:
                     print(f"ℹ️ Plano B não usado: {motivo}.\n")
                 continue
+            # No plano B o tempo mostrado é o de quem realmente respondeu.
+            inicio_resposta = _agora()
             try:
                 resposta_reserva = responder_pelo_plano_b(
                     engine, reserva, entrada, fatos, memoria,
@@ -1255,6 +1279,7 @@ def main():
             except KeyboardInterrupt:
                 print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
                 continue
+            tempo_resposta = _agora() - inicio_resposta
             if resposta_reserva is None:
                 continue
             respondeu = reserva
@@ -1320,6 +1345,7 @@ def main():
             estado_verificacao, diagnostico = "nao_verificada", None
 
         print(f"\nQUANTUM: {resposta}\n")
+        print(f"{formatar_tempo_resposta(tempo_resposta)}\n")
         if sem_verificador:
             print(f"↪ Respondida pelo {nome_do_provedor(respondeu)} (plano B).\n")
         if estado_verificacao == "ok":

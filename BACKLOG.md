@@ -808,8 +808,9 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
      livres): o Windows passa a usar disco como memória e tudo fica lento.
   3. **Primeira resposta da sessão:** o modelo precisa ser carregado.
   Ajustes a testar, **um por vez, com o roteiro** (pequenos, bons para o
-  Copilot): (a) mostrar "respondido em X s" depois de cada resposta, para
-  medir; (b) comando `pensar desligado/ligado` (como `verificar`), para o
+  Copilot): (a) **FEITO na v1.14.4** (ramo `lentidao-a-tempo-resposta`):
+  "⏱ Respondido em X s." depois de cada resposta do modelo, para medir (só o
+  tempo do modelo, sem a verificação; no plano B, o de quem respondeu); (b) comando `pensar desligado/ligado` (como `verificar`), para o
   Flavio escolher velocidade ou qualidade na hora; (c) testar
   `OLLAMA_NUM_CTX` 2048; (d) mostrar a resposta aos poucos (streaming), para
   a espera parecer menor; (e) conferir com `ollama ps` se o modelo está na

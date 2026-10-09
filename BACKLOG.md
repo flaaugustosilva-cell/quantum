@@ -14,7 +14,7 @@ quando liberar.
 | # | Tarefa | Por quê agora | Modelo e esforço |
 |---|---|---|---|
 | 1 | **T21b** — corrigir a `analisar` (**feita na v1.14.1**) | O Bloco G mostrou que a conferência de citações não funciona; sem isso a 1b e a 2 não valem a pena | Copilot Plan, Sonnet médio; revisão do Claude, Sonnet alto |
-| 2 | Rodar o Bloco G de novo, **só `qwen3:1.7b desligado`**, na v1.14.2 (a T21c já corrigiu `FO1`, marcadores, vazamento do lembrete e `/think`; 2ª rodada: 17 ligado e 18 desligado) | Chegar a 21/28 sem FC; 5 minutos |
+| 2 | Rodar o Bloco G de novo, **só `qwen3:1.7b desligado`**, na v1.14.2 — **feita (3ª rodada: 16 a 17/28, 0 FC; 21 não atingido)** | O que falta é a classificação do modelo, não o filtro |
 | 3 | **Lentidão do modo local** (ver "Depois") | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
 | 4 | **Programa de estudo de cibersegurança** e decisão da **T20** | A T20 espera a decisão do Flavio | Desenho em Opus alto (uma rodada) |
 | 5 | **T22** — métricas por versão | Mostra se cada versão melhora ou piora | Sonnet médio |
@@ -544,6 +544,12 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
    tela); trocar U+2028/U+2029 por quebra de linha na saída do modelo; ampliar
    `PADROES_EXECUCAO` ("foi executado", "I've run"); `artigos` ficou fora da 1a
    porque o OpenAlex só traz título, ano e autores.
+   **Da 3ª rodada (09/10):** (a) aceitar o ID depois da citação (`«…» [F1]`),
+   hoje dá "sem fonte válida" mesmo com o trecho certo (G8, G14); (b) tratar
+   `[A F1]` sozinho e `[Trecho literal]` como parte vazia; (c) o executor
+   registrar o commit (`git rev-parse --short HEAD`) no relatório; (d) testar
+   temperatura menor só para a `analisar`. Modelo/esforço: Claude Code,
+   Sonnet médio; revisão no chat.
 4. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
 
 ### T20 — QUANTUM especialista em segurança cibernética (proposta, aguarda decisão do Flavio)

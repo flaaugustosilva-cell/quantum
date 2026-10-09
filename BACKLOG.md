@@ -520,17 +520,19 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
    Ferramenta nova no portão = mudança de governança, revisão Opus.
 2. **Fase 2:** fontes do `ler`; medir 4.000/6.000/8.000 caracteres e o
    `num_ctx` antes de fixar.
-3. **Ajustes pequenos (revisão de 08/10):** aplicar `_limpar_resposta` aos
+3. **Ajustes pequenos (revisão de 08/10) — FEITOS na v1.14.3:** aplicar `_limpar_resposta` aos
    trechos brutos da Tavily (o que o modelo recebe igual ao que aparece na
    tela); trocar U+2028/U+2029 por quebra de linha na saída do modelo; ampliar
    `PADROES_EXECUCAO` ("foi executado", "I've run"); `artigos` ficou fora da 1a
    porque o OpenAlex só traz título, ano e autores.
-   **Da 3ª rodada (09/10):** (a) aceitar o ID depois da citação (`«…» [F1]`),
-   hoje dá "sem fonte válida" mesmo com o trecho certo (G8, G14); (b) tratar
-   `[A F1]` sozinho e `[Trecho literal]` como parte vazia; (c) o executor
-   registrar o commit (`git rev-parse --short HEAD`) no relatório; (d) testar
-   temperatura menor só para a `analisar`. Modelo/esforço: Claude Code,
-   Sonnet médio; revisão no chat.
+   **Da 3ª rodada (09/10):** feitos na v1.14.3 (T21d, ver `HISTORICO.md`),
+   exceto o que resta: testar temperatura menor só para a `analisar` (precisa
+   de medição real do Flavio). `artigos` continua fora da 1a. Modelo/esforço:
+   Claude Code, Sonnet médio.
+   **Da 4ª rodada (09/10, v1.14.3: 14 a 16/28, 0 FC):** (a) tratar `[ ]` vazio
+   como parte vazia (G12); (b) o `[texto repetido]` antes do ID (G14) não é
+   conferido: decidir se entra no filtro. Só vale juntar a uma tarefa maior da
+   `analisar`; o gargalo continua sendo a classificação do modelo.
 4. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
 
 ### T20 — QUANTUM especialista em segurança cibernética (proposta, aguarda decisão do Flavio)

@@ -131,6 +131,29 @@ class TestPesquisaTavily(ComChave):
         for linha in resposta.split("\n"):
             self.assertLessEqual(len(linha), web_search.TAVILY_MAX_TRECHO + 10)
 
+    def test_trecho_para_o_modelo_sai_limpo_como_o_da_tela(self):
+        bruto = "Início \x1b[31mvermelho\x1b[0m​‮ fim\x07 do trecho."
+        resultados = [
+            {"title": "Fonte", "url": "https://exemplo.test/x", "content": bruto}
+        ]
+        post = Mock(return_value=resposta_http(dados=dados_tavily(None, resultados)))
+        resultado = self.pesquisar(post)
+        texto = resultado["trechos"][0]["texto"]
+        self.assertEqual(texto, "Início vermelho fim do trecho.")
+        self.assertIn(texto, resultado["answer"])
+
+    def test_trecho_so_com_invisiveis_nao_vira_trecho(self):
+        resultados = [
+            {
+                "title": "Fonte",
+                "url": "https://exemplo.test/x",
+                "content": "​​ \x1b[0m",
+            }
+        ]
+        post = Mock(return_value=resposta_http(dados=dados_tavily(None, resultados)))
+        resultado = self.pesquisar(post)
+        self.assertEqual(resultado["trechos"], [])
+
     def test_sem_resumo_mostra_trechos_das_fontes(self):
         dados = dados_tavily(answer=None)
         post = Mock(return_value=resposta_http(dados=dados))

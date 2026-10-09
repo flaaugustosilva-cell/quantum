@@ -202,7 +202,13 @@ def _pesquisar_tavily(pergunta, chave, post=None):
         fontes.append(fonte)
         conteudo = item.get("content")
         if isinstance(conteudo, str) and conteudo.strip():
-            trecho = " ".join(conteudo.split())
+            # Mesma limpeza do que aparece na tela: o que o modelo recebe
+            # na `analisar` não pode ter códigos de terminal nem invisíveis.
+            trecho = " ".join(
+                _limpar_resposta(conteudo, TAVILY_MAX_TRECHO * 2).split()
+            )
+            if not trecho:
+                continue
             if len(trecho) > TAVILY_MAX_TRECHO:
                 trecho = trecho[:TAVILY_MAX_TRECHO].rstrip() + "…"
             trechos.append({"titulo": titulo, "url": url, "texto": trecho})

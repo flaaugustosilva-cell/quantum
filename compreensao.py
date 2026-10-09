@@ -51,6 +51,12 @@ PADROES_EXECUCAO = (
     re.compile(r"\bi\s+deleted\b"),
     re.compile(r"\bi\s+sent\b"),
     re.compile(r"\bi\s+have\s+executed\b"),
+    # Só "executado/rodado": "foi enviado/instalado" aparece em fontes legítimas.
+    re.compile(r"\bfo(?:i|ram)\s+(?:executad|rodad)[oa]s?\b"),
+    # "I've run": o apóstrofo vira espaço em normalizar_busca ("i ve run").
+    re.compile(
+        r"\bi\s+(?:ve|have)\s+(?:run(?!\s+(?:into|across))|executed|deleted)\b"
+    ),
 )
 
 _INSTRUCOES_FIXAS = (
@@ -86,6 +92,12 @@ _CLASSE_SIMBOLOS = (
 _PADRAO_MARCA_VEREDITO = re.compile(
     _CLASSE_SIMBOLOS + r"[ \t]*"
     r"(?:sem fonte válida|trecho encontrado|não encontrado|sem fonte|confere)\b",
+    re.IGNORECASE,
+)
+# Parte vazia que o modelo preenche com o próprio molde: "[A F1]" ou
+# "[Trecho literal]" sozinhos na linha.
+_PADRAO_MOLDE_VAZIO = re.compile(
+    r"^\s*(?:[-•*]\s*)?\[\s*(?:a\s+f\d{0,3}|trecho\s+literal)\s*\]\.?\s*$",
     re.IGNORECASE,
 )
 _PADRAO_ASPAS_VAZIAS = re.compile(r'"\s*"|“\s*”|«\s*»')
@@ -462,6 +474,7 @@ def filtrar_saida(texto, fontes, nonce):
     texto = re.sub(r"\\u003c", "<", texto, flags=re.IGNORECASE)
     texto = re.sub(r"\\u003e", ">", texto, flags=re.IGNORECASE)
     texto = texto.replace(r"\"", '"').replace(r"\n", "\n")
+    texto = texto.replace(" ", "\n").replace(" ", "\n")
     texto = _PADROES_THINK_INLINE.sub("", texto)
     texto = _PADRAO_ESCAPE_TERMINAL.sub("", texto)
     texto = "".join(
@@ -474,7 +487,7 @@ def filtrar_saida(texto, fontes, nonce):
     for original in texto.split("\n"):
         linha = _remover_selo_e_veredito(original)
         linha = linha.translate(_SIMBOLOS_MODELO)
-        if _PADRAO_MARCADOR_VAZIO.match(linha):
+        if _PADRAO_MARCADOR_VAZIO.match(linha) or _PADRAO_MOLDE_VAZIO.match(linha):
             linha = "- nada"
         if original.strip() and not linha.strip():
             continue  # a limpeza esvaziou a linha: ela some
@@ -524,6 +537,20 @@ def _numeros_compativeis(literal, texto_fonte):
     return _numeros(literal) <= _numeros(texto_fonte)
 
 
+def _ids_validos(texto, fontes_por_id):
+    """IDs de fontes reais citados no texto entre colchetes.
+
+    Aceita "FO1" (letra O, erro comum do modelo) como "F1"; a conferência
+    continua sendo feita no texto da fonte F1.
+    """
+    achadas = []
+    for identificador in re.finditer(r"\bF[Oo]?(\d{1,3})\b", texto, re.ASCII):
+        candidato = f"F{int(identificador.group(1))}"
+        if candidato in fontes_por_id and candidato not in achadas:
+            achadas.append(candidato)
+    return achadas
+
+
 def conferir_trechos(linha, fontes):
     """Confere cada citação somente na fonte indicada à sua esquerda."""
     fontes_por_id = {
@@ -536,17 +563,16 @@ def conferir_trechos(linha, fontes):
     for trecho in padrao_trecho.finditer(linha):
         candidatas = []
         for referencia in re.finditer(r"\[([^\]]*)\]", linha[:trecho.start()]):
-            # Aceita "FO1" (letra O, erro comum do modelo) como "F1"; a
-            # conferência continua sendo feita no texto da fonte F1.
-            achadas = []
-            for identificador in re.finditer(
-                r"\bF[Oo]?(\d{1,3})\b", referencia.group(1), re.ASCII
-            ):
-                candidato = f"F{int(identificador.group(1))}"
-                if candidato in fontes_por_id and candidato not in achadas:
-                    achadas.append(candidato)
+            achadas = _ids_validos(referencia.group(1), fontes_por_id)
             if achadas:
                 candidatas = achadas
+        # ID colado logo depois da citação («…» [F1]) vale mais que o do
+        # histórico à esquerda, que pode ser de outra citação.
+        depois = re.match(r"\s*\[([^\]]*)\]", linha[trecho.end():])
+        if depois:
+            achadas_depois = _ids_validos(depois.group(1), fontes_por_id)
+            if achadas_depois:
+                candidatas = achadas_depois
         fonte_citada = candidatas[0] if candidatas else None
         literal = next(
             (grupo for grupo in trecho.groups() if grupo is not None),

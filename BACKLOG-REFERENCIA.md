@@ -485,7 +485,47 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
    `analisar`; o gargalo continua sendo a classificação do modelo.
 4. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
 
-### T20 — QUANTUM especialista em segurança cibernética (proposta, aguarda decisão do Flavio)
+### T20 — QUANTUM especialista em segurança cibernética (Fase 1 aprovada em 09/10)
+
+**Decisões de 09/10/2026** (Flavio: "faça o que achar melhor"; desenho Opus alto).
+Programa de estudo (parte A) em `docs/ciberseguranca.md`.
+
+1. **Fase 1 aprovada.** Fase 2 e itens "em aberto" continuam como abaixo.
+2. **Contradição resolvida:** "auditoria do próprio código" (degrau 2) não pode
+   pôr o modelo para ler `.py`, porque a Fase 3a proíbe. A auditoria é por
+   **regras fixas, sem modelo**.
+3. **Fase 2 (log/código colado): só modelo local**, sem exceção de nuvem, até a
+   auditoria de marco (item 11 da Ordem única).
+4. **Base local de OWASP/ATT&CK: adiada** (espaço em disco; precisa da T23). O
+   QUANTUM explica e indica a página oficial.
+5. **Exercícios de portas** continuam sendo do Flavio, não ferramenta do QUANTUM.
+6. **Laboratório:** notebook + celular (segunda máquina da rede de casa, só
+   observação e configuração). Sem servidor exposto: testes contra alvo na
+   internet ficam fora.
+
+**Tarefas que nascem daqui** (cada uma com testes, em ramo próprio):
+
+- **T20a — consulta de CVE no NVD.** Comando `cve CVE-AAAA-NNNN`. Só sai o código
+  validado por regex fechada (`^CVE-\d{4}-\d{4,7}$`, nunca texto livre), com aviso
+  antes, igual à `wikipedia`. Resposta limitada e limpa (pela limpeza da T23),
+  só mostrada: não vai a modelo, memória nem fatos. Fica fora de
+  `PROVEDORES_NUVEM` (como Tavily e Jina). Etapa: investigar; autonomia:
+  observação. *Depois da T23.* Código: Sonnet médio; revisão: Opus alto (rede nova).
+- **T20b — auditoria do próprio código por regras fixas.** Ferramenta `leitura`
+  no portão (`REGISTRO_FERRAMENTAS`: mexe em arquivo que governa o sistema).
+  Lê os `.py` do projeto como texto, sem importar nem executar, e procura:
+  `eval`/`exec`/`subprocess`/`os.system`, formato de chave de API, arquivos de
+  dados pessoais rastreados pelo Git (lendo `.gitignore`, sem `subprocess`).
+  Saída: lista arquivo:linha, só na tela e na auditoria; **nunca** vai a modelo
+  ou nuvem; nunca lê `quantum_memory*`/`quantum_facts*`. Etapa: investigar;
+  autonomia: diagnóstico. Desenho do registro: Opus alto; código: Sonnet médio.
+- **T20c — portas em escuta no `sistema`.** `psutil.net_connections` só com
+  estado LISTEN: endereço, porta e nome do processo (sem linha de comando).
+  Dado local (`origem="sistema"`), nunca a modelo, memória ou nuvem. Se o
+  Windows negar acesso, mostra "sem permissão" e segue. Etapa: perceber;
+  autonomia: observação. Sonnet médio.
+
+**Texto anterior (06/10), ainda válido:**
 
 **Modelo/esforço:** desenho do que pode e não pode: Claude (chat), **Opus, alto**.
 Implementação das consultas (CVE/NVD, MITRE ATT&CK, OWASP): Claude Code,

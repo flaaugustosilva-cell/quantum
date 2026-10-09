@@ -885,7 +885,7 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
     O que vale é o roteiro de 52 (instruções como "exatamente três frases",
     recusas, falha crítica). Palavras em inglês no meio da resposta é um risco a
     olhar lá.
-  - **Pendente: `avaliar_roteiro.py` não tem como desligar o pensamento**
+  - **FEITO na v1.14.7: `avaliar_roteiro.py` aceita `desligado`** (`python avaliar_roteiro.py phi4-mini:latest desligado`). Texto original do pendente: `avaliar_roteiro.py` não tinha como desligar o pensamento
     (não menciona `pensar`; usa o padrão `OLLAMA_PENSAR = True`). Para rodar o
     roteiro de 52 com o phi4-mini é preciso uma mudança pequena no script (por
     exemplo, um argumento `desligado`), com teste. Além disso, **confirmado em

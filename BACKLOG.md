@@ -26,7 +26,7 @@ quando liberar.
 | 8 | **T3 (Groq)** e **T11 etapa 2** + provedor NVIDIA | Só quando o limite 429 do Groq liberar | T3: Flavio roda, Claude dá notas, Sonnet médio. T11: Claude Code, **Opus alto** (mexe em privacidade) |
 | 9 | **T21 fases 1b e 2** e ajustes pequenos | Só se a `analisar` medir bem na repetição | 1b: revisão em Opus alto (governança); 2: Sonnet médio |
 | 10 | **T19 etapa 2** | Depende das decisões acima sobre fontes | Plano: Opus alto; código: Sonnet médio |
-| 11 | **T12 → T13 → T14** (preparar a autonomia, depois da T11) | Antes da primeira ferramenta que altere algo, auditoria de marco | Conforme cada tarefa |
+| 11 | **Auditoria de marco antes da primeira ferramenta que altere algo** (a T12, a T13 e a T14 já estão **feitas**: v1.9.0, v1.10.0 e v1.11.0) | O portão, a percepção e as experiências existem, mas nenhuma ferramenta real altera nada ainda | Opus, alto, uma rodada |
 
 Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo,
 ideias com travas) e a lista **Depois** não entram na ordem: são consultadas

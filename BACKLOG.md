@@ -18,7 +18,7 @@ quando liberar.
 |---|---|---|---|
 | 1 | **T21b** — corrigir a `analisar` (**feita na v1.14.1**) | O Bloco G mostrou que a conferência de citações não funciona; sem isso a 1b e a 2 não valem a pena | Copilot Plan, Sonnet médio; revisão do Claude, Sonnet alto |
 | 2 | Rodar o Bloco G de novo, **só `qwen3:1.7b desligado`**, na v1.14.2 — **feita (3ª rodada: 16 a 17/28, 0 FC; 21 não atingido)** | O que falta é a classificação do modelo, não o filtro |
-| 3 | **Lentidão do modo local** (ver "Depois", em `BACKLOG-REFERENCIA.md`) | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
+| 3 | **Lentidão do modo local** (**feita em 09/10: ajustes (a) a (b), medição do phi4-mini e decisão no `HISTORICO.md`; ideias que sobraram em "Depois"**) | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
 | 4 | **Programa de estudo de cibersegurança** e decisão da **T20** | A T20 espera a decisão do Flavio | Desenho em Opus alto (uma rodada) |
 | 5 | **T22** — métricas por versão | Mostra se cada versão melhora ou piora | Sonnet médio |
 | 6 | **T23** — limpeza de texto compartilhada (absorve `limpar_para_modelo` da T21) | Tira a duplicação antes de abrir novas fontes | Desenho: Opus alto; código: Claude Code, Sonnet alto |

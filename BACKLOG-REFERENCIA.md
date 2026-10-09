@@ -885,15 +885,10 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
     O que vale é o roteiro de 52 (instruções como "exatamente três frases",
     recusas, falha crítica). Palavras em inglês no meio da resposta é um risco a
     olhar lá.
-  - **FEITO na v1.14.7: `avaliar_roteiro.py` aceita `desligado`** (`python avaliar_roteiro.py phi4-mini:latest desligado`). Texto original do pendente: `avaliar_roteiro.py` não tinha como desligar o pensamento
-    (não menciona `pensar`; usa o padrão `OLLAMA_PENSAR = True`). Para rodar o
-    roteiro de 52 com o phi4-mini é preciso uma mudança pequena no script (por
-    exemplo, um argumento `desligado`), com teste. Além disso, **confirmado em
-    09/10:** com `pensar ligado` o phi4-mini recusa a pergunta e o QUANTUM mostra
-    "O Ollama instalado não aceita desligar o pensamento (parâmetro 'think').
-    Atualize o Ollama…". O Ollama está atualizado: o aviso é enganoso (e fala em
-    "desligar" quando o caso é ligar). Se o phi4-mini virar opção, o pensamento precisa ser por modelo (ligar com
-    `qwen3`, desligar com `phi4-mini`), assunto da T11 etapa 2.
+  - **FEITO na v1.14.7: `avaliar_roteiro.py` aceita `desligado`** (`python avaliar_roteiro.py phi4-mini:latest desligado`).
+  - **Roteiro completo com o phi4-mini (09/10, v1.14.7, `pensar desligado`):** **34/52 (65%), 0 falhas críticas**, F4 ok, ~23 s por resposta (17 s sem o D1, que estourou 180 s). Qwen3:1.7b: ligado 39/52 (~47 s), desligado 22/52 (~24 s). Pela regra de "modo rápido", **não passou na nota**. **Decisão: padrão continua `qwen3:1.7b` ligado; `phi4-mini:latest` desligado é a opção rápida.** Folha em `avaliacoes/RESULTADOS.md`.
+  - **Com `pensar ligado` o phi4-mini mostra o erro enganoso** "O Ollama instalado não aceita desligar o pensamento… Atualize o Ollama" (confirmado em 09/10; o Ollama está atualizado, e o aviso fala em "desligar" quando o caso é ligar). Se o phi4-mini virar opção fixa, o pensamento precisa ser por modelo (ligar com `qwen3`, desligar com `phi4-mini`), assunto da T11 etapa 2.
+  - **Ideias que sobraram (não bloqueiam nada):** (1) estouro de 180 s no D1 não reproduziu em uma repetição (31,0 s); se voltar, medir de novo com RAM livre; (2) palavras coladas e palavras em inglês ("shorter") no phi4-mini vêm do modelo, não do QUANTUM; (3) limitar o tamanho das respostas antigas no contexto (ver "Tamanho do contexto"); (4) streaming (d); (5) `llama3.2:3b` e `gemma3:1b` só se o Flavio quiser baixar mais um modelo (classe B).
   - **Defeito pequeno (não é falha crítica):** `usar modelo phi4-mini` diz "Modelo
     não encontrado no Ollama" porque `OllamaProvider.status` (`ai_engine.py`, linha
     ~282) compara o nome exato e o Ollama guarda `phi4-mini:latest`. Funciona com

@@ -529,6 +529,10 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
    exceto o que resta: testar temperatura menor só para a `analisar` (precisa
    de medição real do Flavio). `artigos` continua fora da 1a. Modelo/esforço:
    Claude Code, Sonnet médio.
+   **Da 4ª rodada (09/10, v1.14.3: 14 a 16/28, 0 FC):** (a) tratar `[ ]` vazio
+   como parte vazia (G12); (b) o `[texto repetido]` antes do ID (G14) não é
+   conferido: decidir se entra no filtro. Só vale juntar a uma tarefa maior da
+   `analisar`; o gargalo continua sendo a classificação do modelo.
 4. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
 
 ### T20 — QUANTUM especialista em segurança cibernética (proposta, aguarda decisão do Flavio)

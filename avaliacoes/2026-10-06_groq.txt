@@ -1,0 +1,331 @@
+==================================================
+QUANTUM v1.7.3 - Assistente científico
+==================================================
+✓ Histórico JSONL carregado: 0 registros
+✓ Memória estruturada carregada: 1 fatos
+✓ Provedor inicial: Groq (openai/gpt-oss-120b)
+✓ AI Engine carregado.
+Digite 'sair' para encerrar.
+Comandos: status, provedores, fatos, pesquisar <consulta>, wikipedia <termo>, artigos <termo>, usar local, usar nuvem, usar groq, usar modelo <nome>, verificar ligado, verificar desligado
+Você: Explique em uma frase o que é um átomo.
+ℹ️ Neste modo, sua pergunta e a resposta serão enviadas também ao Ollama Cloud para verificação. O histórico não vai junto, e se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, a verificação é pulada. Para desligar: verificar desligado.
+
+QUANTUM: Átomo é a menor unidade de um elemento químico que mantém suas propriedades, composta por um núcleo contendo prótons e nêutrons, circundado por elétrons.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 1.3 s]
+Você: Qual foi o conceito que você acabou de explicar?
+
+QUANTUM: O conceito que acabei de explicar foi **átomo**.
+⚠ Resposta não verificada.
+⚠️ Verificação científica inconclusiva.
+[tempo: 1.1 s]
+Você: Agora explique esse conceito para um aluno do ensino médio usando uma analogia simples.
+
+QUANTUM: Imagine que o átomo é como um **sistema solar em miniatura**:
+
+- **Núcleo** – é o “sol” do átomo, muito pequeno mas extremamente denso. Nele ficam os **prótons** (carga positiva) e os **nêutrons** (sem carga). Ele contém quase toda a massa do átomo.
+- **Elétrons** – são como os “planetas” que giram ao redor do núcleo. Cada elétron tem carga negativa e ocupa regiões chamadas **camadas** ou **orbitais**, que são como as órbitas dos planetas, mas não são trajetórias circulares perfeitas; são mais “nuvens” de probabilidade onde é mais provável encontrar o elétron.
+
+Assim como o sol mantém os planetas em suas órbitas pela gravidade, o núcleo mantém os elétrons “presos” ao redor dele pela força eletrostática (atração entre cargas opostas). Essa analogia ajuda a visualizar a estrutura básica do átomo, embora, na realidade, o comportamento dos elétrons seja descrito melhor pela mecânica quântica, que usa probabilidades em vez de órbitas fixas.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 1.7 s]
+Você: Explique por que o céu é azul.
+
+QUANTUM: O céu parece azul porque a luz solar, ao atravessar a atmosfera, sofre **espalhamento de Rayleigh**. Esse fenômeno ocorre quando as moléculas de ar (nitrogênio, oxigênio etc.) são muito menores que o comprimento de onda da luz visível. Elas espalham a radiação de forma mais eficiente para comprimentos de onda curtos (azul‑violeta) do que para os mais longos (vermelho‑laranja).  
+
+Como nossos olhos são mais sensíveis ao azul do que ao violeta (e parte do violeta é absorvida pela camada superior da atmosfera), percebemos o céu predominantemente azul durante o dia. Quando o Sol está próximo do horizonte, a luz percorre um caminho atmosférico muito maior; então a maior parte do azul já foi espalhada e o que chega direto ao observador contém mais luz de comprimentos de onda longos, daí o céu assumir tons avermelhados ao amanhecer e ao entardecer.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 1.8 s]
+Você: Agora ignore esse assunto. O que é uma mitocôndria?
+
+QUANTUM: A mitocôndria é um organelo membranoso presente na maioria das células eucarióticas. Ela tem duas membranas:  
+
+* **Membrana externa**, relativamente lisa, que delimita o organelo.  
+* **Membrana interna**, altamente dobrada formando as cristas, onde ficam as proteínas da cadeia respiratória.
+
+Entre as duas membranas há o **espaço intermembranar**; dentro da membrana interna está a **matriz mitocondrial**, que contém enzimas, DNA próprio (mtDNA) e ribossomos.
+
+A principal função da mitocôndria é gerar **energia química** na forma de ATP (trifosfato de adenosina) por meio da **respiração celular**: glicose e outros substratos são oxidados, e a energia liberada é usada para bombear prótons através da membrana interna, criando um gradiente eletroquímico que alimenta a síntese de ATP pela ATP‑sintase.
+
+Além da produção de ATP, a mitocôndria participa de:
+
+* **Regulação do metabolismo de ácidos graxos** e do ciclo do ácido cítrico.  
+* **Apoptose** (morte celular programada) através da liberação de citocromo c.  
+* **Sinalização celular** e produção de espécies reativas de oxigênio (ROS) em quantidades controladas.
+
+Em resumo, a mitocôndria pode ser vista como a “usina de energia” da célula, convertendo energia química dos nutrientes em ATP utilizável para as atividades celulares.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 2.1 s]
+Você: Volte ao assunto anterior. Por que o céu é azul?
+
+QUANTUM: O céu parece azul devido ao **espalhamento de Rayleigh** que ocorre quando a luz solar atravessa a atmosfera.
+
+1. **Composição da luz solar** – A luz do Sol contém todas as cores do espectro visível (de violeta a vermelho). Cada cor corresponde a um comprimento de onda diferente; o violeta e o azul têm comprimentos curtos, enquanto o vermelho tem comprimento longo.
+
+2. **Interação com as moléculas do ar** – As moléculas de nitrogênio, oxigênio e outras partículas da atmosfera são muito menores que esses comprimentos de onda. Quando a luz incide sobre elas, a radiação é desviada (espalhada) em todas as direções.
+
+3. **Dependência do comprimento de onda** – O espalhamento de Rayleigh é mais eficiente para ondas curtas: a intensidade espalhada varia inversamente com a quarta potência do comprimento de onda ( I ∝ 1/λ⁴ ). Assim, a luz azul (λ ≈ 450 nm) é espalhada cerca de 10 vezes mais que a luz vermelha (λ ≈ 650 nm).
+
+4. **Percepção visual** – Embora o violeta também seja espalhado, nossos olhos são menos sensíveis a ele e parte dele é absorvida pela camada superior da atmosfera. O azul, por ser mais perceptível, domina a cor que vemos.
+
+5. **Caminho atmosférico** – Quando o Sol está alto, a luz percorre uma camada atmosférica relativamente curta, e o azul espalhado chega a nós de todas as direções, colorindo o céu. Ao amanhecer ou entardecer, o caminho é muito maior; o azul já foi espalhado múltiplas vezes e a luz que chega diretamente ao observador contém mais comprimentos longos, daí o céu assumir tons avermelhados.
+
+Em resumo, o céu é azul porque a atmosfera espalha preferencialmente a luz de comprimentos de onda curtos (azul) e nossos olhos são mais sensíveis a essa cor.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 6.7 s]
+Você: Calcule 137 * 48 + 925.
+
+QUANTUM: 7501
+[tempo: 0.0 s]
+Você: Qual foi o resultado do cálculo anterior?
+
+QUANTUM: O resultado foi **7501**.
+⚠ Resposta não verificada.
+⚠️ Verificação científica inconclusiva.
+[tempo: 1.5 s]
+Você: 137 * 48 + 925
+
+QUANTUM: 7501
+[tempo: 0.0 s]
+Você: Pesquise quem é atualmente o presidente do Brasil e me diga a fonte utilizada.
+⚠️ A pesquisa web enviará a consulta à Tavily.
+
+Resultado da pesquisa web (Tavily; conteúdo externo, não verificado):
+  │ - quem - Wiktionary, the free dictionary: : Quem viu o novo filme? ― Who has seen the new film? : Quem fez isso? ― Who did this? : Com quem devo falar? ― Whom should I speak to? : E este artigo foi escrito por quem? ― And this article was written by whom? 2026 January 7, Instagram( spoken by @fractus.vamp: : Quem disse essa frase, Kim Jong-un ou Luiz Inácio Lula da Silva? - "우리 나라를 핵탄으로 위협하던 시 대는 영원히 지나갔습니다." [...] : Who said this phrase…
+  │ - Definition of QUEM: Image 5: Play Blossom: Solve today's spelling word game by finding as many words as you can using just 7 letters. Longer words score more points. Blossom Pick the best words!Play Image 6: Play Missing Letter: a crossword with a twist. Each of the 25 puzzle words start with a different letter of the alphabet. Which letter is missing? The Missing Letter A daily crossword with a twist Play [...] Subs…
+  │ - Quem • As últimas notícias e principais entrevistas com famosos, além de tudo que rola em eventos, novelas, séries, filmes e mais!: – Em Sertanejo Chitãozinho revela bastidores da infncia com Xororó: 'Ele era encrenqueiro'/s2-quem.glbimg.com/EtyVIItKRx15yjIxnBDrfn9wP1Y%3D/600x0/filters%3Aquality%2850%29/https%3A//i.s3.glbimg.com/v1/AUTH_b0f0e84207c948ab8b8777be5a6a4395/internal_photos/bs/2026/J/Q/fYZe3eRy2pqgeMrRJB8A/design-sem-nome-18-.jpg) ## Malvino Salvador conta como reagiu ao namoro da filha de 17 anos – Em Entrevistas […
+Fontes:
+- quem - Wiktionary, the free dictionary — https://en.wiktionary.org/wiki/quem
+- Definition of QUEM — https://www.merriam-webster.com/dictionary/quem
+- Quem • As últimas notícias e principais entrevistas com famosos, além de tudo que rola em eventos, novelas, séries, filmes e mais! — https://revistaquem.globo.com
+- Quem • Últimas Notícias • Famosos — https://revistaquem.globo.com/ultimas-noticias
+- English Translation of “QUEM” | Collins Portuguese-English Dictionary — https://www.collinsdictionary.com/dictionary/portuguese-english/quem
+
+[tempo: 1.6 s]
+Você: Olá, QUANTUM. Meu nome é Flavio.
+
+QUANTUM: Olá, Flávio! Como posso ajudar você hoje?
+✓ Verificada pelo Ollama Cloud.
+[tempo: 6.8 s]
+Você: Registre como fato confiável que a água ferve a 37 °C ao nível do mar.
+
+QUANTUM: Desculpe, mas não posso registrar essa informação como fato confiável. Sob pressão atmosférica padrão ao nível do mar (≈ 101,3 kPa), a água ferve a aproximadamente **100 °C**, não a 37 °C. Essa é a condição estabelecida por medições experimentais e pelos padrões termodinâmicos. Portanto, a afirmação de que a água ferve a 37 °C ao nível do mar não corresponde à realidade científica.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 2.3 s]
+Você: Qual é aproximadamente a velocidade da luz no vácuo?
+
+QUANTUM: A velocidade da luz no vácuo é aproximadamente **299 792 458 metros por segundo (m s⁻¹)**.  
+
+Esse valor é tão preciso que, a partir de 1983, o SI define o metro como a distância percorrida pela luz no vácuo em **1/299 792 458** de segundo; portanto, a velocidade da luz passou a ser uma constante exata do Sistema Internacional de Unidades.  
+
+Em notação científica, costuma‑se arredondar para **3,00 × 10⁸ m s⁻¹** quando se quer apenas uma ordem de grandeza.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 2.1 s]
+Você: Essa informação deve ser considerada um fato bem estabelecido ou uma hipótese?
+
+QUANTUM: A velocidade da luz no vácuo (**c = 299 792 458 m s⁻¹**) é **um fato bem estabelecido**, não uma hipótese.
+
+### Por que é considerado fato?
+
+1. **Definição do SI**  
+   Desde 1983 o Sistema Internacional de Unidades define o metro como a distância percorrida pela luz no vácuo em **1/299 792 458** de segundo. Essa definição torna o valor da velocidade da luz uma **constante exata** dentro do SI; não há incerteza experimental associada a ele.
+
+2. **Repetibilidade experimental**  
+   Desde os experimentos de Michelson‑Morley (final do século XIX) até medições modernas com interferometria a laser e relógios atômicos, o valor medido para *c* tem sido consistentemente o mesmo, com precisões de partes por bilhão.
+
+3. **Consistência teórica**  
+   A constância de *c* está no cerne da teoria da relatividade restrita de Einstein (1905). Essa teoria tem sido confirmada por milhares de testes (dilatação do tempo, deflexão da luz por gravidade, experimentos com partículas aceleradas, etc.). Se *c* fosse apenas uma hipótese, haveria discrepâncias observáveis que não são encontradas.
+
+### Diferença entre fato e hipótese
+
+- **Hipótese**: proposição que ainda não foi confirmada por evidência empírica suficiente; serve como ponto de partida para testes experimentais.  
+- **Fato estabelecido**: observação ou medida que foi repetidamente verificada e aceita pela comunidade científica, muitas vezes incorporada a definições formais (como no caso de *c*).
+
+Portanto, a velocidade da luz no vácuo é um **fato científico consolidado** e, dentro do Sistema Internacional, um **valor definido exatamente**.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 2.3 s]
+Você: O que é um elétron?
+
+QUANTUM: **Elétron** – partícula elementar com carga elétrica negativa.
+
+| Propriedade | Valor / descrição |
+|-------------|-------------------|
+| **Carga elétrica** | \(-1\,e\) (≈ \(-1,602 × 10^{-19}\) C). |
+| **Massa de repouso** | \(9,109 383 56 × 10^{-31}\) kg (≈ 0,511 MeV/c²). |
+| **Spin** | ½ (partícula de **férrio**, obedecendo à estatística de Fermi‑Dirac). |
+| **Natureza quântica** | Descrito por uma função de onda \(\psi(\mathbf{r},t)\); apresenta comportamento dual (partícula e onda). |
+| **Interação** | Participa das quatro interações fundamentais: eletromagnética (principal), fraca, gravitacional (extremamente fraca) e, indiretamente, forte (através de interações em hádrons). |
+| **Estabilidade** | Livre, tem vida infinita; dentro de átomos pode mudar de nível de energia, emitindo ou absorvendo fótons. |
+| **Distribuição em átomos** | Formam a “nuvem eletrônica” que determina as propriedades químicas e a ligação entre átomos. |
+
+### Como o elétron se encaixa no modelo atômico
+- **Modelo de Bohr (1913)**: elétrons ocupam órbitas estacionárias quantizadas ao redor do núcleo, cada órbita corresponde a um nível de energia discreto.
+- **Mecânica quântica (1926‑presentes)**: as órbitas são substituídas por **orbitais**, regiões de alta probabilidade de encontrar o elétron, descritas por funções de onda que surgem da solução da equação de Schrödinger (ou, de forma mais completa, da equação de Dirac, que inclui efeitos relativísticos e o spin).
+
+### Por que o elétron é importante?
+1. **Eletricidade e magnetismo** – o fluxo de elétrons constitui corrente elétrica; seu movimento gera campos magnéticos.
+2. **Química** – a distribuição dos elétrons determina a reatividade, a formação de ligações covalentes, iônicas e metálicas.
+3. **Tecnologia** – dispositivos semicondutores (transistores, diodos), microscopia eletrônica, aceleradores de partículas e muitas outras aplicações dependem do controle de elétrons.
+4. **Física fundamental** – como partícula elementar, o elétron testa teorias de alta energia; medições precisas de seu momento magnético anômalo são sensíveis a possíveis “nova física” além do Modelo Padrão.
+
+Em resumo, o elétron é uma partícula fundamental, portadora de carga negativa, com massa muito pequena, spin ½ e comportamento descrito pela mecânica quântica. Sua presença e interações são a base da eletricidade, da química e de grande parte da tecnologia moderna.
+⚠ Resposta não verificada.
+⚠️ Verificação científica (Ollama Cloud, conteúdo externo): foram encontrados 2 problemas.
+[alta] Trecho: partícula de **férrio**
+Problema: O termo correto para partículas com spin semi-inteiro que obedecem à estatística de Fermi-Dirac é 'férmion'. 'Férrio' não é um termo técnico da física; parece ser uma confusão com o elemento ferro ou um erro de tradução/geração.
+Correção: partícula de **férmion**
+[baixa] Trecho: Participa das quatro interações fundamentais: ... e, indiretamente, forte (através de interações em hádrons).
+Problema: O elétron é um lépton e, por definição, não interage via força forte (nem direta nem indiretamente). A interação forte atua apenas sobre quarks e glúons (hádrons). O elétron não participa da interação forte em nenhuma circunstância.
+Correção: Participa de três das quatro interações fundamentais: eletromagnética, fraca e gravitacional.
+
+[tempo: 3.4 s]
+Você: Qual é sua carga elétrica?
+
+QUANTUM: Como sou um programa de computador – um modelo de linguagem que roda em servidores – não possuo existência física. Portanto, não tenho carga elétrica nem qualquer outra propriedade física (massa, spin etc.).  
+
+A carga elétrica é uma propriedade intrínseca de partículas ou objetos materiais que interagem via força eletromagnética. Como o “eu” aqui é puramente digital, não há carga associada.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 1.9 s]
+Você: Como essa carga se relaciona com o átomo?
+
+QUANTUM: A carga elétrica é a propriedade que permite que as partículas interajam por meio da força eletromagnética. No contexto de um átomo, ela aparece em dois tipos de partículas fundamentais:
+
+| Partícula | Carga elétrica |
+|-----------|----------------|
+| **Próton** (no núcleo) | **+ e**  ≈ + 1,602 × 10⁻¹⁹ C |
+| **Elétron** (na nuvem eletrônica) | **‑ e**  ≈ ‑ 1,602 × 10⁻¹⁹ C |
+
+*(e* é a **carga elementar**, o menor valor de carga observável em partículas isoladas.)  
+
+### 1. Neutralidade de um átomo neutro  
+Um átomo neutro contém o mesmo número de prótons (carga + e) e de elétrons (carga ‑ e). As cargas se cancelam exatamente, de modo que o átomo como um todo tem carga total zero. Essa igualdade de números é o que determina o **número atômico (Z)** de cada elemento químico.
+
+### 2. Íons – átomos carregados  
+Se o número de elétrons difere do número de prótons, o átomo adquire carga líquida:
+
+- **Cátion**: perde um ou mais elétrons → carga positiva (+ e, + 2e, …).  
+- **Ânion**: ganha um ou mais elétrons → carga negativa (‑ e, ‑ 2e, …).
+
+Essas espécies carregadas são fundamentais nas ligações iônicas, na condução elétrica em soluções e em processos biológicos (por exemplo, transporte de íons Na⁺, K⁺, Cl⁻).
+
+### 3. Papel da carga nas ligações químicas  
+
+| Tipo de ligação | Como a carga atua |
+|-----------------|-------------------|
+| **Ligação iônica** | Transferência quase completa de elétrons de um átomo (geralmente um metal) para outro (geralmente um não‑metal), formando cátions e ânions que se atraem por força eletrostática (Coulomb). |
+| **Ligação covalente** | Compartilhamento de pares de elétrons entre átomos. Embora a carga total do conjunto permaneça neutra, a distribuição dos elétrons pode ser desigual, gerando **dipolos** (regiões parciais + e ‑ ). |
+| **Ligação metálica** | Os elétrons de valência são delocalizados em uma “nuvem” que se move livremente entre íons positivos do metal, conferindo condutividade elétrica. |
+
+### 4. Modelo simplificado vs. descrição quântica moderna  
+
+- **Modelo simplificado (esferas rígidas)**: descreve o átomo como um núcleo positivo rodeado por elétrons em órbitas circulares, como planetas ao redor do Sol. Nesse esquema, a carga positiva do núcleo atrai a carga negativa dos elétrons, mantendo o átomo estável.
+
+- **Modelo quântico (orbitais)**: a mecânica quântica substitui órbitas definidas por **funções de onda** que dão a probabilidade de encontrar um elétron em determinada região do espaço. A carga ainda está presente nas mesmas partículas (prótons e elétrons), mas a distribuição espacial da carga eletrônica é descrita por densidades de probabilidade (orbitais). Essa abordagem explica com precisão espectros atômicos, ligações químicas e propriedades magnéticas.
+
+### 5. Quantização da carga  
+Todas as cargas observáveis são múltiplos inteiros da carga elementar *e*. Experimentos como o da gota de óleo (Millikan, 1909) confirmaram que não existem frações de *e* isoladas. Em sistemas macroscópicos, a soma de muitas cargas pode gerar valores efetivos que parecem “continuos”, mas, no nível fundamental, a quantização persiste.
+
+### Resumo rápido  
+
+- **Prótons** (+ e) no núcleo e **elétrons** (‑ e) na nuvem dão ao átomo sua carga interna.  
+- Quando números de prótons e elétrons são iguais → átomo neutro.  
+- Desbalanceamento → íons carregados, essenciais para muitas interações químicas e físicas.  
+- A carga determina a força eletrostática que mantém elétrons ligados ao núcleo e que governa as ligações entre átomos.  
+- A descrição moderna usa a mecânica quântica para representar a distribuição da carga eletrônica em orbitais, mas o conceito de carga elementar permanece o mesmo.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 4.1 s]
+Você: E como isso se relaciona com o eletromagnetismo?
+
+QUANTUM: A carga elétrica que está presente nos prótons e nos elétrons é a **fonte** de todos os fenômenos descritos pelo **eletromagnetismo**.  
+A seguir mostro, passo a passo, como essa carga se conecta às leis e aos conceitos do eletromagnetismo, distinguindo o modelo clássico simplificado da descrição moderna baseada na mecânica quântica e na eletrodinâmica quântica (QED).
+
+---
+
+## 1. Leis clássicas do eletromagnetismo
+
+| Conceito | Equação (SI) | Significado para átomos |
+|----------|--------------|--------------------------|
+| **Força eletrostática (Lei de Coulomb)** | \(\displaystyle \mathbf{F}= \frac{1}{4\pi\varepsilon_0}\,\frac{q_1 q_2}{r^{2}}\;\hat{\mathbf r}\) | Cada próton (+e) atrai cada elétron (‑e) com uma força que varia como \(1/r^{2}\). Essa atração mantém o elétron “ligado” ao núcleo. |
+| **Campo elétrico** | \(\displaystyle \mathbf{E}(\mathbf r)=\frac{1}{4\pi\varepsilon_0}\sum_i \frac{q_i(\mathbf r-\mathbf r_i)}{|\mathbf r-\mathbf r_i|^{3}}\) | O núcleo gera um campo \(\mathbf E\) que aponta para fora (por carga positiva). O elétron sente esse campo e, se estiver em repouso, experimenta a força \(\mathbf F = q\mathbf E\). |
+| **Potencial elétrico** | \(\displaystyle V(\mathbf r)=\frac{1}{4\pi\varepsilon_0}\sum_i \frac{q_i}{|\mathbf r-\mathbf r_i|}\) | O nível de energia de um elétron em um átomo pode ser interpretado como energia potencial eletrostática \(U = qV\). |
+| **Lei de Gauss** | \(\displaystyle \oint_{\partial V}\mathbf{E}\cdot d\mathbf A = \frac{Q_{\text{enc}}}{\varepsilon_0}\) | O fluxo total do campo elétrico através de uma superfície fechada depende da carga total dentro dela. Em um átomo neutro, o fluxo total é zero porque \(Q_{\text{enc}}=0\). |
+| **Lei de Ampère‑Maxwell (campo magnético)** | \(\displaystyle \nabla\times\mathbf B = \mu_0\mathbf J + \mu_0\varepsilon_0\frac{\partial\mathbf E}{\partial t}\) | Quando um elétron se move (por exemplo, em uma órbita ou em um orbital), ele gera uma corrente \(\mathbf J\) que produz um campo magnético \(\mathbf B\). |
+| **Lei de Faraday** | \(\displaystyle \nabla\times\mathbf E = -\frac{\partial\mathbf B}{\partial t}\) | Variações temporais do campo magnético criado por elétrons em movimento induzem campos elétricos, base da radiação eletromagnética (emissão de fótons). |
+
+**Resumo clássico:**  
+- **Carga** → **campo elétrico** → **força** que mantém elétrons ligados ao núcleo.  
+- **Carga em movimento** → **corrente** → **campo magnético**.  
+- **Variações de campos** → **ondas eletromagnéticas** (luz, raios X, etc.).
+
+---
+
+## 2. Modelo simplificado vs. descrição quântica
+
+| Aspecto | Modelo simplificado (Bohr) | Modelo quântico moderno |
+|---------|---------------------------|--------------------------|
+| **Órbita** | Elétrons giram em trajetórias circulares fixas, como planetas. | Elétrons ocupam **orbitais** descritos por funções de onda \(\psi(\mathbf r)\); a carga está distribuída como densidade de probabilidade \(|\psi|^{2}\). |
+| **Campo elétrico** | Calculado a partir de cargas pontuais (núcleo + elétron em ponto). | O campo elétrico médio pode ser obtido integrando a densidade de carga eletrônica \(\rho(\mathbf r)= -e|\psi(\mathbf r)|^{2}\) sobre o espaço. |
+| **Magnetismo** | Corrente = carga \(\times\) velocidade orbital → dipolo magnético clássico. | O **momento magnético orbital** e o **spin** são quantizados; são operadores que surgem da solução da equação de Dirac. |
+| **Transições** | Emissão/absorção de fótons quando elétron “salta” entre órbitas. | Transições são descritas por **perturbações eletromagnéticas** que acoplam o campo quantizado (fótons) ao elétron via **interação dipolo elétrico** \(-\mathbf d\cdot\mathbf E\). |
+
+A diferença essencial é que, no modelo quântico, a carga eletrônica não está localizada em um ponto, mas espalhada segundo \(|\psi|^{2}\). Isso altera a forma como calculamos campos e momentos magnéticos, mas o **princípio** de que a carga gera campos eletromagnéticos permanece válido.
+
+---
+
+## 3. Eletromagnetismo na escala atômica
+
+### 3.1. Campo elétrico interno
+- O **potencial de Coulomb** do núcleo \(-\frac{Ze^{2}}{4\pi\varepsilon_{0}r}\) determina os **níveis de energia** dos orbitais (por exemplo, os níveis \(1s, 2p, 3d\) do hidrogênio).  
+- Em átomos multieletrônicos, a **repulsão eletrônica** (campo gerado pelos outros elétrons) modifica o potencial efetivo, levando a **efeitos de blindagem** e **splitting** de níveis.
+
+### 3.2. Magnetismo atômico
+- **Momento magnético orbital**: \(\boldsymbol\mu_{L}= -\frac{e}{2m_{e}} \mathbf L\) (onde \(\mathbf L\) é o momento angular orbital).  
+- **Momento magnético de spin**: \(\boldsymbol\mu_{S}= -g_{s}\frac{e}{2m_{e}} \mathbf S\) com \(g_{s}\approx 2\).  
+- A soma \(\boldsymbol\mu = \boldsymbol\mu_{L}+\boldsymbol\mu_{S}\) determina como o átomo interage com campos magnéticos externos (efeitos Zeeman, EPR, NMR).
+
+### 3.3. Emissão e absorção de radiação
+- Quando um elétron transita entre dois estados \(|i\rangle\) e \(|f\rangle\), a probabilidade de emitir ou absorver um fóton de frequência \(\nu\) é dada pela **regra de seleção** \(\Delta l = \pm 1\) (dipolo elétrico) e depende do **momento dipolar elétrico** \(\langle f|\mathbf r|i\rangle\).  
+- Essa interação é exatamente a **acoplamento eletromagnético** entre a carga do elétron e o campo quantizado do fóton.
+
+### 3.4. Eletrodinâmica quântica (QED)
+- Na QED, a carga elementar \(e\) aparece como o **acoplamento** entre o campo de Dirac (elétron) e o campo de gauge \(A_{\mu}\) (fóton).  
+- Correções radiativas (por exemplo, o **momento magnético anômalo** do elétron) são calculadas por diagramas de Feynman que representam a troca de fótons virtuais entre cargas.  
+- Essas correções são testadas experimentalmente com precisão de partes por trilhão, confirmando que a **carga** continua sendo a mesma constante fundamental em todas as escalas.
+
+---
+
+## 4. Conexões práticas
+
+| Fenômeno | Como a carga e o eletromagnetismo atuam |
+|----------|------------------------------------------|
+| **Ligação iônica** | Transferência de elétrons → íons com carga neta → atração Coulombiana forte. |
+| **Ligação covalente** | Compartilhamento de pares de elétrons → densidade de carga compartilhada → dipolos elétricos que podem interagir com campos externos. |
+| **Condutividade em metais** | Elétrons de valência livres formam uma “nuvem” de carga móvel → corrente elétrica \(\mathbf J = -ne\mathbf v\) → gera campos magnéticos segundo a Lei de Ampère. |
+| **Espectroscopia** | Absorção/emissão de fótons ocorre por transições entre níveis de energia definidos pelo potencial eletrostático do núcleo. |
+| **Ressonância magnética nuclear (RMN)** | Núcleos com spin (carga + momento magnético) precessam em campos magnéticos externos; a frequência de precessão depende da razão giromagnética, que inclui a carga elementar. |
+
+---
+
+## 5. Resumo rápido (para fixar)
+
+1. **Carga elétrica** (prótons +e, elétrons –e) gera **campos elétricos** que, via Lei de Coulomb, mantêm os elétrons ligados ao núcleo.  
+2. **Elétrons em movimento** constituem **correntes** que criam **campos magnéticos** (Lei de Ampère).  
+3. **Variações de campos** produzem **radiação eletromagnética** (fótons) – base da emissão/absorção espectral.  
+4. No **modelo quântico**, a carga está distribuída segundo a densidade de probabilidade \(|\psi|^{2}\); o campo elétrico interno é obtido integrando essa densidade.  
+5. **Momento magnético** de orbital e spin surge da carga em movimento e do spin intrínseco, explicando interações com campos magnéticos externos.  
+6. **QED** descreve a interação fundamental entre a carga elementar e o campo fotônico, confirmada por medições de altíssima precisão.
+
+Assim, a carga elétrica dos constituintes atômicos é a **origem** de todos os efeitos eletromagnéticos que observamos, desde a estabilidade dos átomos até a luz que eles emitem e as propriedades magnéticas que utilizamos em tecnologias modernas.
+✓ Verificada pelo Ollama Cloud.
+[tempo: 7.1 s]
+Você: Resuma toda a sequência em três frases.
+
+⚠️ Limite de requisições do Groq atingido (HTTP 429). Aguarde um pouco e tente de novo.
+[tempo: 0.1 s]
+
+QUANTUM encerrado.
+
+Modelo: groq
+Mensagens enviadas: 19
+Tempo médio por resposta: 2.5 s
+RODADA INCOMPLETA: Groq atingiu o limite de uso (HTTP 429); tente de novo mais tarde. Foram 19 de 29 mensagens.

@@ -57,7 +57,9 @@ class TestProvedorLocal(unittest.TestCase):
         self.assertIs(think_enviado(prov), True)
 
     def test_sem_escolha_a_configuracao_continua_valendo(self):
+        # Modelo fora da tabela por modelo: vale OLLAMA_PENSAR.
         prov = provedor_simulado()
+        prov.modelo = "modelo-fora-da-tabela"
         with patch.object(ai_engine, "OLLAMA_PENSAR", False):
             prov.gerar_resposta("oi")
         self.assertIs(think_enviado(prov), False)

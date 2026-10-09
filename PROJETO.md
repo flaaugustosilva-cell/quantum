@@ -23,7 +23,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 - Windows 11, PowerShell, VS Code, ambiente virtual em `.venv`
 - **Python 3.14.8**
 - Notebook com Intel i5-1135G7 e 8 GB de RAM
-- Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `llama3.2:3b` é o equilibrado (37 e 34/52, ~25 s; `usar modelo llama3.2:3b`) e `gemma3:1b` é o rápido (33/52, ~5,6 s; `usar modelo gemma3:1b`), os dois com `pensar desligado`; `qwen3:4b` é lento demais neste computador, e `phi4-mini` e `qwen3:0.6b` foram descartados em 09/10.
+- Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `llama3.2:3b` é o equilibrado (37 e 34/52, ~25 s; `usar modelo llama3.2:3b`) e `gemma3:1b` é o rápido (33/52, ~5,6 s; `usar modelo gemma3:1b`), os dois sem pensamento (o QUANTUM já aplica isso ao `usar modelo`); `qwen3:4b` é lento demais neste computador, e `phi4-mini` e `qwen3:0.6b` foram descartados em 09/10.
 - Nuvem principal: Ollama Cloud (mesma biblioteca `ollama`, endereço `https://ollama.com`), chave em `OLLAMA_API_KEY`, modelo `gemma4:31b` (trocável pela variável `OLLAMA_NUVEM_MODELO`). Plano grátis: 1 pedido por vez, créditos que renovam todo mês; a Ollama declara que não registra nem treina com os dados
 - Segunda nuvem: Groq `openai/gpt-oss-120b` (formato OpenAI, via `httpx`), chave em `GROQ_API_KEY`, modelo trocável por `GROQ_MODELO`. Plano grátis: 30 pedidos/min, 1.000/dia, 8 mil tokens/min
 - Gemini e Mistral foram removidos na T18b (planos grátis podem treinar com os dados). Se ainda houver `GEMINI_API_KEY` ou `MISTRAL_API_KEY` no Windows, o QUANTUM as ignora: apague-as
@@ -49,13 +49,13 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.14.6)
+## Arquitetura atual (v1.14.8)
 
 | Arquivo | Responsabilidade |
 |---|---|
 | `comandos.py` | Lista única de comandos (`COMANDOS`, usada na abertura e no `ajuda`), `sugerir_comando` ("Você quis dizer…?": só imprime, nunca executa nem envia a modelo) e `sem_acentos` |
 | `main.py` | Loop do terminal, comandos, fatos do usuário (`quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas; depois de cada resposta do modelo mostra "⏱ Respondido em X s." (só tempo do modelo, só na tela: não vai à memória, a modelo nem à nuvem); no modo local acrescenta o detalhe que o Ollama informa (carregar o modelo, ler o contexto, tokens gerados e tokens/s); o comando `pensar ligado/desligado` (`mudar_pensamento_local`) liga ou desliga o pensamento do chat local só nesta sessão |
-| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor`. O `OllamaProvider` guarda em `ultima_medicao` só números (tempos e tokens) da última resposta; `AIEngine.medicao_da_ultima_resposta` os entrega à tela. O pensamento do chat local é `OllamaProvider.pensar`: a escolha da sessão (`AIEngine.definir_pensamento_local`, nunca gravada) ou, sem escolha, o padrão `OLLAMA_PENSAR`; a análise de fontes tem a própria configuração (`OLLAMA_PENSAR_ANALISE`) |
+| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor`. O `OllamaProvider` guarda em `ultima_medicao` só números (tempos e tokens) da última resposta; `AIEngine.medicao_da_ultima_resposta` os entrega à tela. O pensamento do chat local é `OllamaProvider.pensar`: a escolha da sessão (`AIEngine.definir_pensamento_local`, nunca gravada) ou, sem escolha, o padrão do modelo (`OLLAMA_PENSAR_POR_MODELO`: qwen3 ligado, llama3.2 e gemma3 desligados; modelo fora da tabela usa `OLLAMA_PENSAR`); `usar modelo` esquece a escolha da sessão e aplica o padrão do novo modelo; se o Ollama recusa `think` porque o modelo não pensa, tenta uma vez sem `think` e deixa o modelo desligado (o aviso de atualizar o Ollama só aparece para servidor antigo); a análise de fontes tem a própria configuração (`OLLAMA_PENSAR_ANALISE`) |
 | `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, recusa (pedidos para revelar a memória ou ignorar as regras), calculadora ou modelo |
 | `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
@@ -77,8 +77,8 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 aviso e confirmação), `sistema` (estado do computador), `registrar experiencia`
 (perguntas locais, grava somente após confirmação), `buscar experiencia <palavras>`
 (exibe até 10 registros, sem usá-los como regra), `usar local`,
-`usar nuvem` (Ollama Cloud), `usar groq`, `pensar ligado` / `pensar desligado` (pensamento do modelo local, só nesta sessão; ao reabrir volta ao padrão), `usar modelo <nome>` (troca o modelo do Ollama, ex.:
-`usar modelo qwen3:4b`), `parar` (freio de emergência do portão de
+`usar nuvem` (Ollama Cloud), `usar groq`, `pensar ligado` / `pensar desligado` (pensamento do modelo local, só nesta sessão; ao reabrir volta ao padrão), `usar modelo <nome>` (troca o modelo do Ollama e aplica o pensamento padrão dele, ex.:
+`usar modelo gemma3:1b`), `parar` (freio de emergência do portão de
 autorização: recusa toda ação até reiniciar), `sair`.
 
 Palavra solta ou com um argumento, parecida com um comando (ex.: `wikipedea`, `statu`), mostra "Você quis dizer…?" e volta ao prompt: o palpite nunca é executado.

@@ -27,7 +27,9 @@ class TestPensamentoDoOllama(unittest.TestCase):
         self.assertIs(prov.cliente.chat.call_args.kwargs["think"], True)
 
     def test_respeita_a_configuracao(self):
+        # Modelo fora da tabela por modelo: vale OLLAMA_PENSAR.
         prov = provedor_simulado()
+        prov.modelo = "modelo-fora-da-tabela"
         with patch.object(ai_engine, "OLLAMA_PENSAR", False):
             prov.gerar_resposta("oi")
         self.assertIs(prov.cliente.chat.call_args.kwargs["think"], False)
@@ -82,6 +84,7 @@ class TestPensamentoDoOllama(unittest.TestCase):
     def test_status_informa_pensamento(self):
         prov = provedor_simulado()
         prov.cliente_status.list.side_effect = ConnectionError("sem Ollama")
+        prov.modelo = "modelo-fora-da-tabela"
         self.assertIs(prov.status()["pensamento"], True)
         with patch.object(ai_engine, "OLLAMA_PENSAR", False):
             self.assertIs(prov.status()["pensamento"], False)

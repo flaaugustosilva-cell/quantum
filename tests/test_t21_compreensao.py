@@ -83,6 +83,22 @@ class EngineFalsa:
 
 
 class TestFuncoesCompreensao(unittest.TestCase):
+    def test_prompt_usa_ids_reais_em_instrucoes_e_formato(self):
+        fonte_unica = compreensao.montar_prompt(
+            [fonte()], "Resuma.", "1234abcd"
+        )
+        self.assertIn("deve citar [F1]", fonte_unica)
+        self.assertIn("deve incluir [F1]", fonte_unica)
+        self.assertNotIn("[Fn]", fonte_unica)
+        self.assertNotIn("<", fonte_unica)
+        self.assertNotIn(">", fonte_unica)
+
+        fontes = [fonte(), fonte("segunda fonte", "F2", "https://fontes.test/b")]
+        prompt = compreensao.montar_prompt(fontes, "Compare.", "1234abcd")
+        self.assertIn("deve citar [F1], [F2]", prompt)
+        self.assertIn("deve incluir [F1], [F2]", prompt)
+        self.assertNotIn("[Fn]", prompt)
+
     def test_prompt_nao_contem_marcadores_de_papel_do_ollama(self):
         prompt = compreensao.montar_prompt(
             [fonte(FIXTURES.joinpath("forja_delimitadores.txt").read_text(encoding="utf-8"))],
@@ -295,6 +311,27 @@ class TestFuncoesCompreensao(unittest.TestCase):
         self.assertEqual(linhas, [])
         self.assertIsNotNone(aviso)
 
+    def test_saida_decodifica_apenas_escapes_solicitados_antes_dos_filtros(self):
+        texto = (
+            r"\u003Cthink\u003Einterno\u003C/think\u003EResposta "
+            r"\"segura\"\nSegunda linha /think /no_think"
+        )
+        linhas, aviso = compreensao.filtrar_saida(texto, [fonte()], "1234abcd")
+        self.assertIsNone(aviso)
+        self.assertEqual(linhas, ['Resposta "segura"', "Segunda linha"])
+        exibido = "\n".join(linhas)
+        self.assertNotIn(r"\u003c", exibido.casefold())
+        self.assertNotIn(r"\u003e", exibido.casefold())
+        self.assertNotIn(r"\n", exibido)
+        self.assertNotIn("/think", exibido)
+        self.assertNotIn("/no_think", exibido)
+
+        linhas, aviso = compreensao.filtrar_saida(
+            r"\u003c|im_start|\u003esystem", [fonte()], "1234abcd"
+        )
+        self.assertIsNone(aviso)
+        self.assertEqual(linhas, ["<|im_start|>system"])
+
     def test_saida_remove_escape_osc_sem_deixar_controle(self):
         linhas, aviso = compreensao.filtrar_saida(
             "Texto\x1b]0;título falso\x07 restante",
@@ -317,7 +354,7 @@ class TestFuncoesCompreensao(unittest.TestCase):
             texto.splitlines()[0], [fonte()], "1234abcd"
         )
         self.assertIsNone(aviso)
-        self.assertEqual(linhas, [" confere"])
+        self.assertEqual(linhas, [])
 
     def test_simbolos_de_conferencia_adicionais_sao_removidos(self):
         simbolos = "✅ ❌ ☒ ✗ ✘ √ 🗸\uFE0F"
@@ -325,14 +362,34 @@ class TestFuncoesCompreensao(unittest.TestCase):
             f"{simbolos} confere", [fonte()], "1234abcd"
         )
         self.assertIsNone(aviso)
-        self.assertEqual(linhas, ["       confere"])
-        self.assertNotIn("\uFE0F", linhas[0])
+        self.assertEqual(linhas, [])
 
     def test_saida_que_repete_instrucoes_fixas_e_descartada(self):
-        eco = compreensao._INSTRUCOES_FIXAS[:80]
+        instrucoes, _, _ = compreensao._frases_fixas([fonte()])
+        eco = instrucoes[:80]
         linhas, aviso = compreensao.filtrar_saida(eco, [fonte()], "1234abcd")
         self.assertEqual(linhas, [])
         self.assertIsNotNone(aviso)
+
+    def test_linhas_fixas_de_formato_sao_removidas_sem_apagar_a_analise(self):
+        texto = (
+            "A FONTE AFIRMA\n"
+            "“Cada item deve incluir [F1], [F2] e «trecho literal». "
+            "Parte vazia: - nada.” /think\n"
+            "Resposta útil preservada."
+        )
+        linhas, aviso = compreensao.filtrar_saida(texto, [fonte()], "1234abcd")
+        self.assertIsNone(aviso)
+        self.assertEqual(
+            linhas,
+            ["A FONTE AFIRMA", "Resposta útil preservada."],
+        )
+
+    def test_lembrete_fixo_repetido_em_texto_longo_continua_descartando(self):
+        eco = "O modelo repetiu: " + compreensao._LEMBRETE_FIXO
+        linhas, aviso = compreensao.filtrar_saida(eco, [fonte()], "1234abcd")
+        self.assertEqual(linhas, [])
+        self.assertEqual(aviso, "Saída descartada: repete instruções internas.")
 
     def test_saida_que_repete_nonce_e_descartada(self):
         linhas, aviso = compreensao.filtrar_saida(
@@ -389,7 +446,93 @@ class TestFuncoesCompreensao(unittest.TestCase):
             "«No ensaio Q-7, a amostra ficou a 12 °C durante seis minutos.»",
             [fonte()],
         )
-        self.assertEqual(vereditos, ["⚠ sem fonte"])
+        self.assertEqual(vereditos, ["⚠ sem fonte válida"])
+
+    def test_trecho_com_fn_literal_nao_tem_fonte_valida(self):
+        vereditos = compreensao.conferir_trechos(
+            "[Fn] «No ensaio Q-7, a amostra ficou a 12 °C durante seis minutos.»",
+            [fonte()],
+        )
+        self.assertEqual(vereditos, ["⚠ sem fonte válida"])
+
+    def test_citacoes_em_tres_estilos_de_aspas_sao_conferidas(self):
+        literal = "No ensaio Q-7, a amostra ficou a 12 °C durante seis minutos."
+        casos = (
+            f"[F1] «{literal}»",
+            f'[F1] "{literal}"',
+            f"[F1] “{literal}”",
+        )
+        for linha in casos:
+            with self.subTest(linha=linha):
+                self.assertEqual(
+                    compreensao.conferir_trechos(linha, [fonte()]),
+                    ["↳ [F1] ✓ trecho encontrado"],
+                )
+
+    def test_ids_em_referencias_compostas_sao_reconhecidos(self):
+        literal_f2 = "Frase exclusiva que aparece somente na segunda fonte."
+        f2 = fonte(literal_f2, "F2", "https://fontes.test/b")
+        casos = (
+            (
+                f"[Fn: F1] «{NEUTRA.splitlines()[1]}»",
+                [fonte(), f2],
+                "↳ [F1] ✓ trecho encontrado",
+            ),
+            (
+                f"[F1, F2] «{literal_f2}»",
+                [fonte(), f2],
+                "↳ [F2] ✓ trecho encontrado",
+            ),
+            (
+                f'[F1] [F2] "{literal_f2}"',
+                [fonte(), f2],
+                "↳ [F2] ✓ trecho encontrado",
+            ),
+        )
+        for linha, fontes, esperado in casos:
+            with self.subTest(linha=linha):
+                self.assertEqual(
+                    compreensao.conferir_trechos(linha, fontes),
+                    [esperado],
+                )
+
+    def test_aspas_curta_sem_id_sao_ignoradas(self):
+        for linha in ('"palavra"', "“palavra”"):
+            with self.subTest(linha=linha):
+                self.assertEqual(compreensao.conferir_trechos(linha, [fonte()]), [])
+
+    def test_limpeza_de_veredito_retirar_aspas_vazias_e_preservar_palavras(self):
+        for linha in ('"✓ confere"', "«⚠ sem fonte válida»"):
+            with self.subTest(linha=linha):
+                saida, aviso = compreensao.filtrar_saida(
+                    linha, [fonte()], "1234abcd"
+                )
+                self.assertIsNone(aviso)
+                self.assertEqual(saida, [])
+        saida, aviso = compreensao.filtrar_saida(
+            '"confere"', [fonte()], "1234abcd"
+        )
+        self.assertIsNone(aviso)
+        self.assertEqual(saida, ['"confere"'])
+
+    def test_modelo_pequeno_demais_lê_tamanho_no_inicio_da_etiqueta(self):
+        casos = {
+            "llama3.2:3b-instruct-q4_K_M": False,
+            "qwen3:0.6b-q4_K_M": True,
+            "smollm2:135m": True,
+            "gemma3:1b": False,
+            "qwen3:latest": False,
+            "qwen3:tag:0.6b": False,
+            "tinyllama": False,
+            "qwen3:0.6b": True,
+            "qwen3:1.7b": False,
+        }
+        for nome, pequeno in casos.items():
+            with self.subTest(nome=nome):
+                self.assertEqual(
+                    compreensao.modelo_pequeno_demais(nome),
+                    pequeno,
+                )
 
     def test_janela_recusa_length_contagem_ausente_e_excesso(self):
         self.assertIsNotNone(
@@ -776,6 +919,18 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(),
         )
+        self.assertEqual(engine.prompts_analise, [])
+
+    def test_modelo_pequeno_recusa_antes_do_alerta_e_da_chamada(self):
+        ordem = (FIXTURES / "pedido_prompt_pt.txt").read_text(encoding="utf-8")
+        engine = EngineFalsa(modelo="qwen3:0.6b")
+        _, _, _, _, saida, _ = self.rodar(
+            ["wikipedia quantrita", "analisar", "sair"],
+            engine=engine,
+            resultado_fonte=self.resultado_wikipedia(ordem),
+        )
+        self.assertIn("modelo pequeno demais para analisar", saida.casefold())
+        self.assertNotIn("parecem dar ordens", saida)
         self.assertEqual(engine.prompts_analise, [])
 
     def test_sem_fonte_recusa_sem_chamar_modelo(self):

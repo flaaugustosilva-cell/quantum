@@ -2,13 +2,17 @@
 
 Antes de qualquer tarefa, leia:
 
-1. `PROJETO.md` — regras obrigatórias, arquitetura e fluxo de trabalho.
-2. `BACKLOG.md` — a tarefa atual está na seção **Agora**. As tarefas já
-   concluídas ficam em `HISTORICO.md` (leia só se precisar do contexto).
+1. `PROJETO.md` — regras obrigatórias, arquitetura e fluxo de trabalho (inteiro).
+2. `BACKLOG.md` — a tabela "Ordem única de trabalho" e a tarefa atual (inteiro).
+   As tarefas já concluídas ficam em `HISTORICO.md` (leia só se precisar do contexto).
+3. Arquivos de código grandes (`compreensao.py`, `main.py`): use `grep` e leia só o trecho.
+
+Só o Claude Code programa (Copilot aposentado em 09/10/2026). No início de cada
+tarefa, diga ao Flavio qual modelo e esforço usar. Uma tarefa por sessão.
 
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
-- Trabalhe numa tarefa por vez, num ramo próprio, nunca direto no `main`.
+- Trabalhe numa tarefa por vez, num ramo próprio, nunca direto no `main` (exceto tarefa só de documentação, abaixo).
 - Toda mudança vem com testes `unittest`. Rode
   `python -m unittest discover -s tests -t . -v`
   antes do commit; todos precisam passar.
@@ -26,5 +30,12 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   `BACKLOG.md`), faça o commit e
   envie o ramo com `git push -u origin <nome-do-ramo>`. O Flavio não é
   programador: faça esses passos de Git por ele.
-- No final, diga em português simples o que mudou e quais comandos o Flavio
-  deve rodar para testar.
+- Documentação da tarefa (HISTORICO, BACKLOG, versão) vai no mesmo ramo. Rode a
+  suíte completa uma vez antes do commit. Em tarefa que mexe em arquivo que
+  governa o sistema ou em privacidade, faça uma revisão independente (subagente
+  só de leitura), sem segunda rodada.
+- O "pode juntar" do Flavio cobre código e documentação: depois dele, faça
+  `git checkout main; git pull`, o merge `--no-ff`, a suíte e o push do `main`.
+  Tarefa só de documentação vai direto no `main`, com o diff mostrado antes do push.
+- No final, diga em português simples (curto) o que mudou e quais comandos o
+  Flavio deve rodar para testar.

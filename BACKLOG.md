@@ -31,46 +31,27 @@ quando uma tarefa da tabela tocar no assunto.
 
 ## Quem faz o quê
 
-Cada tarefa tem **um responsável** que implementa. O Claude (no chat, com
-acesso ao GitHub) revisa todo ramo antes do merge, em uma rodada.
+Desde 09/10/2026: **só o Claude Code programa**; o Copilot está aposentado e o
+Flavio decide o merge (ver "Fluxo de trabalho" e "Economia do limite do plano"
+no `PROJETO.md`). Onde o texto antigo de uma tarefa diz "Copilot", leia
+"Claude Code"; os campos de modelo e esforço continuam valendo.
 
 | Responsável | Tipo de tarefa |
 |---|---|
-| **Flavio** | Tarefas manuais, testes reais no PC, decisão de merge |
-| **Claude Code** | Tarefas grandes, em vários arquivos |
-| **Copilot** | Tarefas pequenas, de um arquivo (mais o teste) |
-| **GPT** | Conteúdo e casos de teste em português; não escreve código |
+| **Flavio** | Medições reais no PC, "pode juntar" |
+| **Claude Code** | Planejar, implementar, testar, revisar, documentar e fazer o Git |
+| **GPT** | Opcional: conteúdo e casos de teste em português; não escreve código |
 
-**Divisão por custo (decidida em 07/10).** O Opus está em 66% da semana; o
-Copilot usa a cota dele, não a do plano Claude. Regra: **código bem especificado
-vai ao Copilot; o Claude fica com decisão, revisão e documentação.**
+| Modelo e esforço | Para quê |
+|---|---|
+| **Sonnet, médio** (padrão) | Implementar e testar a maioria das tarefas; analisar medições |
+| **Sonnet, baixo** | Documentação, scripts simples, ajustes mecânicos |
+| **Sonnet, alto** | Mudança grande em vários módulos (T23 código, T24b) |
+| **Opus, alto, uma rodada** | Só desenho de segurança e privacidade (portão, T11, T20, T23) e auditoria de marco |
 
-| Onde | Para quê | Modelo e esforço |
-|---|---|---|
-| **Claude no chat** | Revisar plano e diff do Copilot, atualizar o BACKLOG, juntar ramos, analisar medições, explicar ao Flavio | Sonnet, médio (documentação: baixo) |
-| **Claude no chat, só quando preciso** | Desenho que toca segurança ou privacidade (portão, limpeza de texto, texto externo no modelo) e documentos longos | **Opus, alto, uma rodada** |
-| **Copilot (Plan)** | Código bem especificado em poucos arquivos, com teste; o Claude escreve o pedido, o Flavio cola, o Claude aprova o plano | Sonnet, médio (script simples: baixo) |
-| **Claude Code (PC do Flavio)** | Mudança grande e arriscada em vários módulos, que precisa rodar a suíte inteira; ou quando o Copilot falha depois de uma rodada de correção | Sonnet, alto |
-| **Flavio** | Testes reais no PC, medições, "pode juntar" | — |
-
-| Tarefa | Quem | Modelo e esforço |
-|---|---|---|
-| A1 (comandos tolerantes) | Copilot | Sonnet, médio |
-| Scripts de apoio do PowerShell | Copilot (Claude lê o conteúdo antes do Flavio rodar) | Sonnet, baixo |
-| T24 (`tests/`) | Copilot, com `git mv`; Claude confere o diff e a suíte | Sonnet, médio |
-| T21, desenho de segurança | Claude no chat | **Opus, alto** (uma rodada) |
-| T21, código | Copilot; passa ao Claude Code se o plano não servir na 2a tentativa | Sonnet, médio |
-| Lentidão do modo local | Flavio mede, Claude analisa | Sonnet, médio |
-| Programa de estudo de cibersegurança | Claude no chat | **Opus, alto** |
-| T22 (métricas por versão) | Claude no chat | Sonnet, médio |
-| T23 (limpeza compartilhada) | Desenho no chat, código no Claude Code | Opus, alto (desenho); Sonnet, alto (código) |
-| T24b (pasta `dados/`) | Claude Code; Claude revisa o plano | Sonnet, alto |
-| T11 etapa 2 e roteiro do Groq | Flavio mede, Claude analisa | Sonnet, médio |
-
-**Onde economizar:** Opus só em T21 (desenho), T23 (desenho) e no programa de
-cibersegurança; nenhum Opus para revisar diff. Cada tarefa de Copilot tem pedido
-pronto e curto, para ele não gastar a cota explorando o projeto. Um ramo por
-tarefa, com a suíte rodando no PC do Flavio; o Claude roda uma vez, na revisão.
+**Onde economizar:** ver "Economia do limite do plano" no `PROJETO.md` (uma
+tarefa por sessão, leitura parcial dos arquivos, suíte completa uma vez,
+uma revisão independente só em tarefa de risco, respostas curtas).
 
 Ao pedir algo ao GPT, comece com: *"Leia o PROJETO.md e o BACKLOG.md do
 repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a

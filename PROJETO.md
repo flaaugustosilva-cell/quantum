@@ -1,7 +1,7 @@
 # QUANTUM — Guia do projeto
 
 Leia este arquivo antes de qualquer tarefa. Ele vale para todas as IAs que
-trabalham no projeto (Claude Code, GitHub Copilot, Claude, GPT).
+trabalham no projeto (Claude Code; GPT opcional).
 
 ## O que é
 
@@ -194,25 +194,58 @@ Todos os testes precisam passar. Os testes **não** usam rede nem Ollama
 
 ## Fluxo de trabalho
 
+Desde 09/10/2026 o código é feito **só pelo Claude Code** (decisão do Flavio:
+processo mais rápido, mais autônomo e econômico no limite do plano). O Copilot
+está aposentado.
+
 | Quem | Papel |
 |---|---|
-| **Flavio** | Escolhe a tarefa, roda o QUANTUM e o roteiro, decide o merge |
-| **Claude Code (VS Code)** | Implementa a tarefa num ramo, com testes |
-| **Claude (com acesso ao GitHub)** | Planeja tarefas, revisa o ramo antes do merge, mantém o backlog |
-| **GitHub Copilot** | Tarefas pequenas de um arquivo (mais o teste), autocompletar, explicar código |
-| **GPT** | Conteúdo e casos de teste em português, ajuda a dar notas no roteiro; não escreve código nem decide versões |
+| **Flavio** | Escolhe a tarefa, roda as medições reais no PC (roteiros, Ollama) e decide o merge dizendo "pode juntar" |
+| **Claude Code** | Planeja, implementa, testa, revisa, documenta e faz o Git por ele (ramo, commit, push, merge depois do "pode juntar") |
+| **GPT** | Opcional: conteúdo e casos de teste em português; não escreve código nem decide versões |
 
 ### Ciclo de uma tarefa
 
-1. Pegar **uma** tarefa da seção "Agora" do `BACKLOG.md`; o campo
-   **Responsável** diz quem implementa.
-2. Criar um ramo: `git checkout -b nome-da-tarefa`.
-3. Implementar com testes; rodar `python -m unittest discover -s tests -t . -v`.
-4. Commit e `git push -u origin nome-da-tarefa`.
-5. Revisão do ramo pelo Claude (uma rodada).
-6. Se a mudança afeta respostas, rodar os blocos relevantes do roteiro.
-7. Merge no `main`; registrar a tarefa como feita no topo do `HISTORICO.md` e
-   tirá-la do `BACKLOG.md`.
+1. Pegar **a primeira tarefa não feita** da tabela "Ordem única de trabalho"
+   do `BACKLOG.md` e dizer ao Flavio, no começo, qual modelo e esforço usar.
+2. `git checkout main; git pull` e criar o ramo: `git checkout -b nome-da-tarefa`.
+3. Implementar com testes. Durante o trabalho, rodar só o módulo de teste
+   afetado; **a suíte completa roda uma vez, antes do commit**
+   (`python -m unittest discover -s tests -t . -v`).
+4. Se a tarefa mexe em arquivo que governa o sistema, em privacidade ou em
+   texto externo indo ao modelo: **uma** revisão independente (subagente só de
+   leitura, com pedido curto e sem a conclusão do autor). Corrigir no mesmo
+   ramo; não há segunda rodada. Nas outras tarefas basta reler o próprio diff.
+5. Documentar no mesmo ramo: `HISTORICO.md` (topo), tirar do `BACKLOG.md`,
+   `VERSAO` e `PROJETO.md` se mudou a arquitetura.
+6. Commit e `git push -u origin nome-da-tarefa`; conferir com
+   `git ls-remote --heads origin nome-da-tarefa`.
+7. Relatório curto ao Flavio: o que mudou, por quê, e os comandos para testar.
+8. Se a mudança afeta respostas, o Flavio roda os blocos relevantes do roteiro
+   e o Claude Code registra o resultado.
+9. **"pode juntar"**: uma só aprovação cobre código e documentação do ramo. O
+   Claude Code faz `git checkout main; git pull`, o merge `--no-ff`, roda a
+   suíte e envia o `main`.
+
+Tarefa **só de documentação** (nenhum `.py` nem `.ps1`) vai direto no `main`,
+com o diff mostrado ao Flavio antes do `git push` ("pode publicar").
+
+### Economia do limite do plano
+
+- **Modelo por tarefa:** Sonnet, médio é o padrão; Sonnet, baixo para
+  documentação e scripts simples; **Opus, alto só** para desenho de segurança e
+  privacidade (portão, T11, T20, T23) e auditorias de marco.
+- **Uma tarefa por sessão.** Terminada a tarefa, o Flavio abre uma sessão nova;
+  sessões longas gastam limite relendo o passado e são resumidas à força.
+- **Ler com critério:** o `PROJETO.md` e o `BACKLOG.md` continuam sendo lidos
+  inteiros (decisão do Flavio, 09/10/2026). Nos arquivos de código grandes
+  (`compreensao.py`, `main.py`), achar com `grep` e ler só o trecho.
+  `HISTORICO.md` só se precisar.
+- **Saídas curtas:** testes com `| tail`, diffs com `--stat` antes de ler o
+  diff inteiro, nada de colar arquivo inteiro na resposta.
+- **Sem repetir trabalho:** uma revisão independente por tarefa de risco, no
+  máximo; conferências de Git uma vez no começo.
+- **Respostas ao Flavio curtas:** o que mudou, os comandos e o próximo passo.
 
 ### Quando uma tarefa está pronta
 
@@ -288,10 +321,9 @@ rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
 
 ### Para não voltar ao loop de correções
 
-- **Um ajudante por vez na pasta do projeto.** Claude Code e Copilot
-  trabalham nos mesmos arquivos e no mesmo ramo atual. Termine e faça o commit
-  de uma tarefa antes de pedir outra ao outro ajudante, e rode `git pull` no
-  `main` antes de começar uma tarefa nova.
+- **Uma sessão do Claude Code por vez na pasta do projeto.** Termine e faça o
+  commit de uma tarefa antes de começar outra, e rode `git pull` no `main`
+  antes de uma tarefa nova.
 
 - **No máximo uma rodada de revisão por tarefa.** O que não for falha crítica
   vai para o `BACKLOG.md`, não para uma nova rodada.
@@ -300,7 +332,7 @@ rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
 
 ### Regras de agilidade (acordadas em 08/10/2026)
 
-Valem para todos os ajudantes (Claude, Copilot, GPT). Objetivo: menos voltas,
+Valem para o Claude Code (e para o GPT, quando usado). Objetivo: menos voltas,
 mesma segurança.
 
 1. **Comandos de PowerShell em bloco quando são mecânicos.** Passos que não
@@ -308,8 +340,8 @@ mesma segurança.
    vão juntos numa linha, separados por `;`. Continuam **um de cada vez** os
    passos destrutivos ou que pedem uma decisão do Flavio no meio (`git merge`,
    `git push`, qualquer apagamento).
-2. **Pedido ao Copilot completo na primeira vez.** Todo pedido já traz a lista
-   de erros recorrentes, para reduzir rodadas de revisão do plano: posição do
+2. **Erros recorrentes a evitar desde a primeira vez** (eram a lista do pedido ao
+   Copilot, hoje valem para o Claude Code): posição do
    código no fluxo (ex.: depois do bloco de pesquisa web), lista única de
    comandos (sem duplicar), testes com acento e pontuação, raiz do projeto via
    `$PSScriptRoot` nos scripts, `$LASTEXITCODE` após comandos nativos, `.ps1` em

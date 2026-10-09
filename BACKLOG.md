@@ -755,6 +755,25 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
 ## Depois
 
+- **Núcleo sem modelo (ideia de 09/10, a partir de um texto do GPT sobre "independência
+  de modelos"; conferido na v1.14.6):** a propriedade que vale verificar não é
+  "funcionar sem nenhum LLM" (o modelo é uma peça, não meta), e sim **o núcleo que não
+  precisa de modelo continua funcionando quando nenhum modelo responde**. Conferência
+  à mão em 09/10, sem Ollama e sem chaves: abre; `versao`, `status` (mostra
+  "Ativo: False" e o motivo), `fatos`, `sistema` e a calculadora funcionam; pergunta
+  que precisa de modelo dá "Não consegui conectar ao Ollama. Ele está aberto?" e o
+  programa segue. **Tarefa proposta:** teste automático `unittest` (sem rede, todos
+  os provedores falhando) que roda os comandos sem modelo e confere que nada quebra e
+  nada é enviado. Ciclo/autonomia: nenhuma mudança (só prova uma propriedade).
+  Claude Code, Sonnet, esforço baixo ou médio. **Achado:** "Qual foi o resultado do
+  cálculo anterior?" (caso B2 do roteiro) vai ao modelo e falha sem ele, mesmo com o
+  resultado na memória. Responder isso por regra do código mexe no roteamento
+  (`orchestrator.py`) e na memória: tarefa separada, depois do teste, medindo o B2
+  antes e depois. **Itens do checklist do texto que não existem no projeto (não
+  tratar como lacuna):** pesquisar arquivos locais (só depois da T21, na trilha
+  econômica) e ler logs (a percepção lê CPU, RAM, disco e processos); a verificação
+  das respostas é feita por outro modelo, então sem modelo a resposta fica "não
+  verificada" por desenho.
 - **`usar modelo` aceita modelos `-cloud` do Ollama** (achado de 08/10), que,
   pelo que se sabe, rodam em ollama.com: o "modo local" iria à nuvem. Recusar
   nomes com `cloud` no modo local (a T21 já recusa no `analisar`). Confirmar

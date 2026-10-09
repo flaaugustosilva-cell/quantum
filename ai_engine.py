@@ -39,6 +39,34 @@ OLLAMA_NUM_CTX = 4096
 # qualidade: ligado. Mude para False se precisar de mais velocidade.
 OLLAMA_PENSAR = True
 
+# Padrão de pensamento por modelo do chat local (decisão de 09/10): o Qwen3
+# pensa; llama3.2 e gemma3 não têm pensamento e o Ollama recusa o parâmetro
+# 'think' neles. A chave é o nome do modelo sem a etiqueta (o que vem depois
+# de ':'). Modelo fora da tabela usa OLLAMA_PENSAR.
+OLLAMA_PENSAR_POR_MODELO = {
+    "qwen3": True,
+    "llama3.2": False,
+    "gemma3": False,
+}
+
+
+def pensamento_padrao_do_modelo(modelo):
+    """Padrão de pensamento do chat para um modelo local (ver a tabela acima)."""
+    familia = str(modelo or "").lower().split("/")[-1].split(":")[0]
+    return OLLAMA_PENSAR_POR_MODELO.get(familia, OLLAMA_PENSAR)
+
+
+def _recusa_por_modelo_sem_pensamento(erro):
+    """True se o Ollama recusou 'think' porque o MODELO não pensa.
+
+    O servidor antigo recusa o campo ("unknown field"), sem dizer que o modelo
+    não suporta pensamento: esse caso continua mostrando o aviso de atualizar.
+    """
+    if erro.status_code != 400:
+        return False
+    texto = str(erro.error).lower()
+    return "think" in texto and "support" in texto
+
 # Pensamento só da análise de fontes (comando `analisar`, T21). Na 2a rodada
 # do Bloco G (09/10) o qwen3:1.7b fez 18/28 sem pensamento (7–36 s) e 17/28
 # com pensamento (47–145 s, com um estouro de 180 s): fica desligado.
@@ -257,6 +285,9 @@ class OllamaProvider(AIProvider):
     # ao reabrir o QUANTUM, volta ao padrão. Só vale para o chat; a análise
     # de fontes tem a própria configuração (OLLAMA_PENSAR_ANALISE).
     _pensar_sessao = None
+    # Modelos que o Ollama recusou 'think' por não terem pensamento (só nesta
+    # sessão, só na instância). Para eles o pensamento efetivo é desligado.
+    _sem_pensamento = frozenset()
 
     def __init__(self):
         self.cliente = ollama.Client(host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_TIMEOUT)
@@ -266,13 +297,49 @@ class OllamaProvider(AIProvider):
 
     @property
     def pensar(self):
-        """Pensamento do chat local agora: a escolha da sessão ou o padrão."""
+        """Pensamento do chat local agora (o efetivo, que vai ao Ollama).
+
+        Ordem: modelo que o Ollama já recusou pensar (desligado); escolha da
+        sessão (`pensar ligado/desligado`); padrão do modelo (tabela).
+        """
+        if self.modelo in self._sem_pensamento:
+            return False
         if self._pensar_sessao is None:
-            return OLLAMA_PENSAR
+            return pensamento_padrao_do_modelo(self.modelo)
         return self._pensar_sessao
 
     def definir_pensar(self, ligado):
         self._pensar_sessao = bool(ligado)
+
+    def usar_pensamento_padrao_do_modelo(self):
+        """Esquece a escolha da sessão: vale o padrão do modelo atual."""
+        self._pensar_sessao = None
+
+    def _chat(self, contexto):
+        """Chat com o pensamento efetivo; se o modelo não pensa, tenta de novo
+        uma vez sem o parâmetro 'think' (sem mostrar o aviso de atualizar)."""
+        argumentos = {
+            "model": self.modelo,
+            "messages": [{"role": "user", "content": contexto}],
+            "options": {
+                "temperature": OLLAMA_TEMPERATURE,
+                "num_ctx": OLLAMA_NUM_CTX,
+            },
+        }
+        try:
+            return self.cliente.chat(think=self.pensar, **argumentos)
+        except ollama.ResponseError as erro:
+            if not _recusa_por_modelo_sem_pensamento(erro):
+                raise
+        self._sem_pensamento = self._sem_pensamento | {self.modelo}
+        try:
+            return self.cliente.chat(**argumentos)
+        except ollama.ResponseError as erro:
+            # Já sem 'think': não é servidor antigo, então nada de aviso de
+            # atualizar (e nenhuma terceira tentativa).
+            raise ErroProvedor(
+                f"O Ollama retornou um erro (código {erro.status_code}): {erro.error}"
+            ) from erro
 
     def status(self):
         try:
@@ -289,15 +356,7 @@ class OllamaProvider(AIProvider):
         # Limpa antes: uma falha nunca deixa a medição da resposta anterior.
         self.ultima_medicao = None
         try:
-            resposta = self.cliente.chat(
-                model=self.modelo,
-                messages=[{"role": "user", "content": contexto}],
-                think=self.pensar,
-                options={
-                    "temperature": OLLAMA_TEMPERATURE,
-                    "num_ctx": OLLAMA_NUM_CTX
-                }
-            )
+            resposta = self._chat(contexto)
             texto = resposta["message"]["content"]
             medicao = medicao_da_resposta(resposta)
 
@@ -716,6 +775,9 @@ class AIEngine:
         # Atributo da instância: o padrão da classe OllamaProvider
         # continua o mesmo para a próxima vez que o QUANTUM abrir.
         self.provedores["local"].modelo = nome
+        # O modelo novo vale com o pensamento padrão dele; a escolha de
+        # `pensar ligado/desligado` era do modelo anterior.
+        self.provedores["local"].usar_pensamento_padrao_do_modelo()
         self.provedor_atual = "local"
         return True
 

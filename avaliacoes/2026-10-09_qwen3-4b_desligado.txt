@@ -1,0 +1,25 @@
+==================================================
+QUANTUM v1.14.7 - Assistente científico
+==================================================
+✓ Histórico JSONL carregado: 0 registros
+✓ Memória estruturada carregada: 1 fatos
+✓ Provedor inicial: Ollama (qwen3:4b)
+✓ AI Engine carregado.
+Digite 'sair' para encerrar.
+Comandos: sair, ajuda, versao, status, provedores, fatos, pesquisar <consulta>, wikipedia <termo>, artigos <termo>, ler <link>, analisar, sistema, registrar experiencia, buscar experiencia <palavras>, parar, verificar ligado, verificar desligado, pensar ligado, pensar desligado, usar local, usar nuvem, usar groq, usar modelo <nome>
+Você: Explique em uma frase o que é um átomo.
+
+⚠️ O modelo local demorou mais de 180 segundos para responder.
+[tempo: 180.1 s]
+Você: Qual foi o conceito que você acabou de explicar?
+
+⚠️ Resposta interrompida.
+[tempo: 139.7 s]
+
+QUANTUM encerrado.
+
+Modelo: qwen3:4b
+Pensamento: desligado
+Mensagens enviadas: 2
+Tempo médio por resposta: 159.9 s
+RODADA INCOMPLETA: interrompida pelo usuário (Ctrl+C). Foram 2 de 29 mensagens.

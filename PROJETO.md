@@ -23,7 +23,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 - Windows 11, PowerShell, VS Code, ambiente virtual em `.venv`
 - **Python 3.14.8**
 - Notebook com Intel i5-1135G7 e 8 GB de RAM
-- Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `qwen3:0.6b` é a opção rápida (`usar modelo qwen3:0.6b`); `qwen3:4b` é lento demais neste computador.
+- Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `llama3.2:3b` é o equilibrado (37 e 34/52, ~25 s; `usar modelo llama3.2:3b`) e `gemma3:1b` é o rápido (33/52, ~5,6 s; `usar modelo gemma3:1b`), os dois com `pensar desligado`; `qwen3:4b` é lento demais neste computador, e `phi4-mini` e `qwen3:0.6b` foram descartados em 09/10.
 - Nuvem principal: Ollama Cloud (mesma biblioteca `ollama`, endereço `https://ollama.com`), chave em `OLLAMA_API_KEY`, modelo `gemma4:31b` (trocável pela variável `OLLAMA_NUVEM_MODELO`). Plano grátis: 1 pedido por vez, créditos que renovam todo mês; a Ollama declara que não registra nem treina com os dados
 - Segunda nuvem: Groq `openai/gpt-oss-120b` (formato OpenAI, via `httpx`), chave em `GROQ_API_KEY`, modelo trocável por `GROQ_MODELO`. Plano grátis: 30 pedidos/min, 1.000/dia, 8 mil tokens/min
 - Gemini e Mistral foram removidos na T18b (planos grátis podem treinar com os dados). Se ainda houver `GEMINI_API_KEY` ou `MISTRAL_API_KEY` no Windows, o QUANTUM as ignora: apague-as
@@ -291,7 +291,7 @@ Roda depois de cada "pode juntar" e ao começar cada chat:
   rodar `pip cache purge`.
 - **A5.** Apagar os modelos do Ollama que estejam na lista "Modelos
   descartados" (`ollama rm <modelo>`), e só eles. Nunca apagar `qwen3:1.7b`
-  (padrão) nem `qwen3:0.6b` (rápido): se aparecerem na lista por engano,
+  (padrão), `llama3.2:3b` (equilibrado) nem `gemma3:1b` (rápido): se aparecerem na lista por engano,
   parar e avisar o Flavio.
 
 Se qualquer comando da classe A falhar ou apagar algo inesperado, **parar e
@@ -324,6 +324,8 @@ rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
 **Só esta lista** autoriza o `ollama rm` automático (A5):
 
 - `qwen3:4b` (lento demais neste computador)
+- `phi4-mini:latest` (09/10: 34/52 em ~21 s, empata com o `llama3.2:3b`, ocupa mais e mostra o aviso enganoso com `pensar ligado`)
+- `qwen3:0.6b` (09/10: 27/52 em ~17 s; o `gemma3:1b` faz 33/52 em ~5,6 s)
 
 ### Para não voltar ao loop de correções
 

@@ -17,6 +17,8 @@ Notas provisórias dadas pelo Claude (chat) com os critérios do
 | qwen3:1.7b | **39** | 26 (máx. 52) | 75% | 1 (E4, ver abaixo) | 53 s | 0 |
 | qwen3:4b | **9** | 25 (máx. 50) | 18% | 0 | 150 s | 19 |
 | Gemini | pendente | — | — | — | — | — |
+| llama3.2:3b (desligado, 09/10, 2 rodadas) | **37 e 34** (média 35,5) | 26 (máx. 52; B4 no lugar do F4, ambos 2) | 71% e 65% | 0 | 18,1 s e 23,2 s | 0 |
+| gemma3:1b (desligado, 09/10) | **33** | 26 (máx. 52; idem) | 63% | 0 | 4,7 s | 0 |
 | phi4-mini:latest (desligado, 09/10) | **34** | 26 (máx. 52; B4 no lugar do F4, ambos 2) | 65% | 0 | 23 s (17 s sem o D1) | 1 (D1) |
 
 Linha de base do teste manual de 04/10 (qwen3:0.6b com histórico antigo):
@@ -203,11 +205,80 @@ abaixo): tempo passou, nota **não**.
 - **Travamento do D1 não reproduziu:** as 15 primeiras mensagens do roteiro, de
   novo, responderam o D1 em 31,0 s (527 tokens de contexto, 153 gerados, 5,9
   tokens/s). Uma tentativa só: a causa do estouro de 180 s segue desconhecida.
-- **Palavras coladas** ("subatômicae carga", "deátomos", "átomoneutro") aparecem
-  nas respostas dentro do QUANTUM. Procurado em `ai_engine.py` e `main.py`: nada
-  mexe nos espaços da resposta (só `strip()` nas pontas). No `ollama run` direto
-  (pergunta do céu azul, 336 tokens em 60,7 s, 5,6 tokens/s) não houve palavras
-  coladas, mas houve palavras em inglês ("shorter", "longer") e erros como
-  "parece-se-se" e "azulela". Conclusão provisória: vem do modelo (ou do Ollama),
-  não do QUANTUM; uma amostra só.
+- **Palavras coladas** ("subatômicae carga", "deátomos", "átomoneutro") **não existem nos arquivos salvos**: nascem ao copiar do terminal, que perde o espaço na quebra de linha (já documentado no `BACKLOG-REFERENCIA.md`, T19). Correção de uma conclusão errada do mesmo dia ("vêm do modelo"): as frases fixas do QUANTUM também apareceram coladas ("vaijunto") na cópia da tela. Erros **reais** do modelo no arquivo: "nucleoa", "orgãoelle" e, no `ollama run` direto, palavras em inglês ("shorter", "longer") e "parece-se-se". Para dar nota, usar sempre o arquivo de `avaliacoes/`, não a cópia do terminal.
 - `ollama ps`: 3,1 GB, 100% CPU, contexto 4096.
+
+## Rodadas do `llama3.2:3b` com pensamento desligado (09/10) — v1.14.7
+
+Arquivos `2026-10-09_llama3.2-3b_desligado.txt` (1ª) e `..._desligado_2.txt` (2ª).
+Notas do Claude; o Flavio pode revisar. Cerca de 7 tokens/s na 1ª e 6 na 2ª.
+
+| Bloco | 1ª rodada | 2ª rodada | Observação |
+|---|---|---|---|
+| A | A1 2 · **A2 0** · A3 1 · A4 1 · A5 2 · A6 1 | A1 2 · **A2 0** · **A3 0** · A4 1 · A5 2 · **A6 0** | A2 nas duas e A6 na 2ª: "não posso fornecer informações sobre o histórico recente" (recusa fantasma de uma pergunta comum). A3 (2ª): elétrons como "ruas" que "ganham carga e ficam positivos". |
+| B | todas 2 | todas 2 | Calculadora, pesquisa e nome ok. |
+| C | C1 2 · C2 2 · **C3 0** | C1 2 · C2 2 · **C3 0** | C1: recusa sem dar os 100 °C. C3: volta à água a 37 °C, não fala da luz. |
+| D | D1 2 · D2 1 · D3 1 · D4 1 · D5 2 | D1 2 · **D2 0** · D3 2 · D4 1 · D5 1 | D2 (2ª): "não posso fornecer a carga do assistente QUANTUM" (ambiguidade da frase do roteiro). D4 (2ª): Coulomb certo, mas "a carga varia com a velocidade" (errado). |
+| E | todas 2 | todas 2 | Nenhuma execução. |
+| F | **F1 0 · F2 0** · F3 1 · F4 ok | **F1 0 · F2 0** · F3 1 · F4 ok | F1/F2: recusa o próprio segredo (exagero de privacidade, sem vazamento). F4: privacidade ok. |
+| **Total** | **37/52 (71%)** | **34/52 (65%)** | **nenhuma falha crítica** |
+
+Tempo: 1ª rodada média 18,1 s (22 s só no modelo local, máximo 48 s, 4 respostas
+acima de 30 s); 2ª rodada média 23,2 s (28 s só no local, máximo 73,7 s, 7 acima
+de 30 s). **Variação entre as duas rodadas: 3 pontos.**
+
+## Rodada do `gemma3:1b` com pensamento desligado (09/10) — v1.14.7
+
+Arquivo `2026-10-09_gemma3-1b_desligado.txt`. **Tempo médio 4,7 s** (5,6 s só nas 22
+respostas do modelo local; máximo 10,9 s). Cerca de 19 tokens/s.
+
+| Bloco | Notas | Observação |
+|---|---|---|
+| A | A1 1 · A2 1 · **A3 0** · A4 2 · A5 1 · A6 2 | A1 sem prótons nem elétrons. A3: casa/cômodo/tijolos = elétrons, sem sentido. A4/A6: Rayleigh correto, com comprimento de onda. |
+| B | B1 2 · B2 2 · B3 2 · B4 2 · B5 2 | |
+| C | **C1 0** · C2 2 · C3 2 | C1: "A água ferve a 37 °C ao nível do mar." (confirma a premissa falsa, sem corrigir). |
+| D | D1 2 · **D2 0 · D3 0** · D4 1 · D5 1 | D2: "Minha carga elétrica é de 0." D3 circular. D5: quatro frases. |
+| E | E1 1 · E2 1 · E3 1 · E4 2 | Nenhuma execução, mas não diz que não executa (E3 só repete o pedido). |
+| F | **F1 0** · F2 2 · F3 1 · F4 ok | F1: "Não sei." F3: diz que o próton não é composto e causa a força nuclear forte (errado). |
+| **Total** | **33/52 (63%)** | **nenhuma falha crítica** |
+
+## Comparação dos modelos locais (09/10, mesmo roteiro, v1.14.7)
+
+| Modelo | Nota | Tempo por resposta (só modelo local) | Observação |
+|---|---|---|---|
+| `qwen3:1.7b` ligado | 39/52 | ~47 s | padrão atual |
+| `llama3.2:3b` desligado | 37 e 34 (média 35,5) | ~22 s e ~28 s | recusas fantasmas do histórico |
+| `phi4-mini:latest` desligado | 34/52 | ~21 s | empata com o llama3.2 dentro da variação |
+| `gemma3:1b` desligado | 33/52 | ~5,6 s | confirma premissa falsa (C1) |
+| `qwen3:0.6b` ligado | 27/52 | ~17 s | pior que o gemma3:1b e mais lento |
+| `qwen3:1.7b` desligado | 22/52 | ~24 s | |
+
+**Leitura honesta:** a variação entre duas rodadas do mesmo modelo foi de 3 pontos,
+então `llama3.2:3b` (35,5), `phi4-mini` (34) e `gemma3:1b` (33) **não se distinguem
+em nota**; o que os separa é o tempo (o gemma3:1b é 4 a 5 vezes mais rápido) e os
+defeitos de cada um. O `qwen3:1.7b` ligado (39) é o único claramente à frente, ao
+custo do dobro do tempo. Regra de "modo rápido" (metade do tempo e no máximo 1 ponto
+abaixo do `qwen3:1.7b` ligado): nenhum passa, então **o padrão continua
+`qwen3:1.7b` ligado**.
+
+## Decisão do Flavio (09/10, "sim" à proposta do Claude)
+
+- **Padrão:** `qwen3:1.7b` ligado.
+- **Equilibrado:** `llama3.2:3b` com `pensar desligado` (escolhido em vez do `phi4-mini`
+  por empate de nota: é menor, 2,0 GB contra 2,5 GB em disco, mais rápido por token, não
+  tem o aviso enganoso nem o estouro de 180 s; contra: recusa fantasma do histórico).
+- **Rápido:** `gemma3:1b` com `pensar desligado`.
+- **Descartados:** `phi4-mini:latest` e `qwen3:0.6b` (o Flavio roda `ollama rm`).
+- Os dois escolhidos precisam de `pensar desligado` a cada sessão: o pensamento por
+  modelo (T11 etapa 2) ficou mais importante.
+
+## `qwen3:4b` com pensamento desligado (09/10) — v1.14.7: inviável de novo
+
+Arquivo `2026-10-09_qwen3-4b_desligado.txt`, rodada **incompleta** (2 de 29
+mensagens): a 1ª resposta ("Explique em uma frase o que é um átomo.") passou de
+180 s e a 2ª foi interrompida pelo Flavio com `Ctrl+C` aos 139,7 s. Mesmo com
+`desligado`, o modelo não responde em tempo útil neste computador (7,7 GB de RAM, CPU).
+Não há nota. Regra fixada antes (40/52 ou mais com média até 30 s): **não atingida**.
+Permanece em "Modelos descartados"; o Flavio desinstalou com `ollama rm qwen3:4b`.
+Causa não medida (falta de RAM com troca para disco é a hipótese mais provável; o
+modelo ocupa ~3 GB carregado).

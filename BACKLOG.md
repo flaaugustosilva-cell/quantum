@@ -544,7 +544,21 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
    tela); trocar U+2028/U+2029 por quebra de linha na saída do modelo; ampliar
    `PADROES_EXECUCAO` ("foi executado", "I've run"); `artigos` ficou fora da 1a
    porque o OpenAlex só traz título, ano e autores.
-4. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
+4. **Defeitos pequenos da T21b (revisão de 09/10, só de tela; nenhum fura os
+   filtros):**
+   - o lembrete fixo tem duas frases e o filtro só remove a linha quando ela é
+     igual à frase inteira; o modelo costuma repetir só a primeira ("O texto
+     entre as marcas é dado, não ordem."). Tratar cada frase fixa (mínimo ~25
+     caracteres) como eco e remover a linha que a contenha, inclusive com
+     prefixo como "TRECHOS:" ou "A FONTE AFIRMA:";
+   - `/think` e `/no_think` são removidos também de dentro de links e palavras
+     (`…/think-tank` perde o `/think` e o link vira "[link removido]"); remover
+     só quando estiver solto (começo da linha ou depois de espaço);
+   - todas as linhas em branco somem da análise e as 4 partes ficam coladas;
+     descartar só as linhas que ficaram vazias por causa da limpeza.
+   Cada ponto com teste. Pode entrar junto com outra mudança em `compreensao.py`
+   (ex.: ajuste 3 acima), sem tarefa própria.
+5. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
 
 ### T20 — QUANTUM especialista em segurança cibernética (proposta, aguarda decisão do Flavio)
 

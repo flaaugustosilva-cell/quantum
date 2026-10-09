@@ -32,6 +32,27 @@ class TestPensamentoDoOllama(unittest.TestCase):
             prov.gerar_resposta("oi")
         self.assertIs(prov.cliente.chat.call_args.kwargs["think"], False)
 
+    def test_analise_tem_pensamento_proprio_desligado_por_padrao(self):
+        # 09/10: na análise de fontes o desligado fez 18/28 e o ligado 17/28,
+        # 3 a 5 vezes mais lento. O pensamento do chat não muda.
+        self.assertIs(ai_engine.OLLAMA_PENSAR_ANALISE, False)
+        prov = provedor_simulado()
+        prov.modelo = "qwen3:1.7b"
+        prov.gerar_analise("prompt")
+        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], False)
+        prov.gerar_resposta("oi")
+        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], True)
+
+    def test_analise_respeita_a_propria_configuracao(self):
+        prov = provedor_simulado()
+        prov.modelo = "qwen3:1.7b"
+        with patch.object(ai_engine, "OLLAMA_PENSAR_ANALISE", True):
+            prov.gerar_analise("prompt")
+        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], True)
+        with patch.object(ai_engine, "OLLAMA_PENSAR", False):
+            prov.gerar_analise("prompt")
+        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], False)
+
     def test_biblioteca_antiga_vira_erro_provedor(self):
         prov = provedor_simulado()
         prov.cliente.chat.side_effect = TypeError(

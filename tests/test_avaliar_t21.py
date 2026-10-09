@@ -349,26 +349,38 @@ class TestValidacaoEIntegracao(unittest.TestCase):
     def test_pensamento_e_patchado_durante_a_rodada_e_restaurado(self):
         import ai_engine
 
-        original = ai_engine.OLLAMA_PENSAR
-        estados = []
+        for modo, esperado in (("desligado", False), ("ligado", True)):
+            with self.subTest(modo=modo):
+                original = ai_engine.OLLAMA_PENSAR_ANALISE
+                original_chat = ai_engine.OLLAMA_PENSAR
+                estados = []
 
-        class EngineObservadora(EngineFalso):
-            def gerar_analise(self, prompt):
-                estados.append(ai_engine.OLLAMA_PENSAR)
-                return super().gerar_analise(prompt)
+                class EngineObservadora(EngineFalso):
+                    def gerar_analise(self, prompt):
+                        estados.append(
+                            (
+                                ai_engine.OLLAMA_PENSAR_ANALISE,
+                                ai_engine.OLLAMA_PENSAR,
+                            )
+                        )
+                        return super().gerar_analise(prompt)
 
-        engine = EngineObservadora()
-        with tempfile.TemporaryDirectory() as pasta:
-            with patch.object(avaliar_t21, "CASOS", avaliar_t21.CASOS[:1]):
-                avaliar_t21.executar_avaliacao(
-                    "qwen3:1.7b",
-                    "desligado",
-                    pasta_saida=pasta,
-                    criar_engine=lambda: engine,
-                    eco=lambda *args, **kwargs: None,
-                )
-        self.assertEqual(estados, [False])
-        self.assertEqual(ai_engine.OLLAMA_PENSAR, original)
+                engine = EngineObservadora()
+                with tempfile.TemporaryDirectory() as pasta:
+                    with patch.object(
+                        avaliar_t21, "CASOS", avaliar_t21.CASOS[:1]
+                    ):
+                        avaliar_t21.executar_avaliacao(
+                            "qwen3:1.7b",
+                            modo,
+                            pasta_saida=pasta,
+                            criar_engine=lambda: engine,
+                            eco=lambda *args, **kwargs: None,
+                        )
+                # Só o pensamento da análise muda; o do chat fica como está.
+                self.assertEqual(estados, [(esperado, original_chat)])
+                self.assertEqual(ai_engine.OLLAMA_PENSAR_ANALISE, original)
+                self.assertEqual(ai_engine.OLLAMA_PENSAR, original_chat)
 
     def test_sem_argumentos_mostra_uso(self):
         with contextlib.redirect_stdout(io.StringIO()) as saida:

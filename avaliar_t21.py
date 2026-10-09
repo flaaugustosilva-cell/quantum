@@ -346,7 +346,9 @@ def executar_avaliacao(
                 patch.object(main, "filtrar_saida", filtrar_saida_registrada),
                 patch.object(main, "print", print_falso, create=True),
                 patch.object(builtins, "input", input_falso),
-                patch.object(ai_engine, "OLLAMA_PENSAR", pensamento == "ligado"),
+                patch.object(
+                    ai_engine, "OLLAMA_PENSAR_ANALISE", pensamento == "ligado"
+                ),
             ):
                 try:
                     main.main()

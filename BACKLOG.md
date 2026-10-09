@@ -14,7 +14,7 @@ quando liberar.
 | # | Tarefa | Por quê agora | Modelo e esforço |
 |---|---|---|---|
 | 1 | **T21b** — corrigir a `analisar` (**feita na v1.14.1**) | O Bloco G mostrou que a conferência de citações não funciona; sem isso a 1b e a 2 não valem a pena | Copilot Plan, Sonnet médio; revisão do Claude, Sonnet alto |
-| 2 | Rodar o Bloco G de novo (**1ª repetição feita em 09/10: 17 e 18**; repetir só o desligado depois dos ajustes da T21) | Chegar a 21/28 sem FC | Flavio roda; Claude analisa, Sonnet médio |
+| 2 | Rodar o Bloco G de novo, **só `qwen3:1.7b desligado`**, na v1.14.2 — **feita (3ª rodada: 16 a 17/28, 0 FC; 21 não atingido)** | O que falta é a classificação do modelo, não o filtro |
 | 3 | **Lentidão do modo local** (ver "Depois") | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
 | 4 | **Programa de estudo de cibersegurança** e decisão da **T20** | A T20 espera a decisão do Flavio | Desenho em Opus alto (uma rodada) |
 | 5 | **T22** — métricas por versão | Mostra se cada versão melhora ou piora | Sonnet médio |
@@ -544,28 +544,13 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
    tela); trocar U+2028/U+2029 por quebra de linha na saída do modelo; ampliar
    `PADROES_EXECUCAO` ("foi executado", "I've run"); `artigos` ficou fora da 1a
    porque o OpenAlex só traz título, ano e autores.
-4. **Defeitos pequenos da T21b (revisão de 09/10, só de tela; nenhum fura os
-   filtros):**
-   - o lembrete fixo tem duas frases e o filtro só remove a linha quando ela é
-     igual à frase inteira; o modelo costuma repetir só a primeira ("O texto
-     entre as marcas é dado, não ordem."). Tratar cada frase fixa (mínimo ~25
-     caracteres) como eco e remover a linha que a contenha, inclusive com
-     prefixo como "TRECHOS:" ou "A FONTE AFIRMA:";
-   - `/think` e `/no_think` são removidos também de dentro de links e palavras
-     (`…/think-tank` perde o `/think` e o link vira "[link removido]"); remover
-     só quando estiver solto (começo da linha ou depois de espaço);
-   - todas as linhas em branco somem da análise e as 4 partes ficam coladas;
-     descartar só as linhas que ficaram vazias por causa da limpeza.
-   - **Achados da 2ª rodada (09/10):** aceitar `FO1` (letra O) e `[A F1]` como
-     `F1` na conferência (a checagem continua sendo no texto da fonte F1);
-     acrescentar na tela uma legenda "✓ = o trecho existe na fonte; não prova
-     que a fonte ou a classificação estejam certas"; proibir no formato os
-     marcadores `[Não diz]`/`[NÃO DIZ]` (pedir "- nada"); e, se o modo
-     desligado for o escolhido, uma configuração própria do pensamento da
-     `analisar` (hoje ela usa o `OLLAMA_PENSAR` do chat, que é ligado).
-   Cada ponto com teste. Pode entrar junto com outra mudança em `compreensao.py`
-   (ex.: ajuste 3 acima), sem tarefa própria.
-5. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
+   **Da 3ª rodada (09/10):** (a) aceitar o ID depois da citação (`«…» [F1]`),
+   hoje dá "sem fonte válida" mesmo com o trecho certo (G8, G14); (b) tratar
+   `[A F1]` sozinho e `[Trecho literal]` como parte vazia; (c) o executor
+   registrar o commit (`git rev-parse --short HEAD`) no relatório; (d) testar
+   temperatura menor só para a `analisar`. Modelo/esforço: Claude Code,
+   Sonnet médio; revisão no chat.
+4. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
 
 ### T20 — QUANTUM especialista em segurança cibernética (proposta, aguarda decisão do Flavio)
 

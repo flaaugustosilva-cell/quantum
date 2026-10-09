@@ -252,6 +252,11 @@ class OllamaProvider(AIProvider):
     # Medição da última resposta do chat (ver medicao_da_resposta). Fica
     # None quando a resposta falhou ou o Ollama não informou nada.
     ultima_medicao = None
+    # Escolha do Flavio nesta sessão (comando `pensar ligado/desligado`).
+    # None = usar o padrão OLLAMA_PENSAR. Não é gravada em lugar nenhum:
+    # ao reabrir o QUANTUM, volta ao padrão. Só vale para o chat; a análise
+    # de fontes tem a própria configuração (OLLAMA_PENSAR_ANALISE).
+    _pensar_sessao = None
 
     def __init__(self):
         self.cliente = ollama.Client(host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_TIMEOUT)
@@ -259,16 +264,26 @@ class OllamaProvider(AIProvider):
             host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_STATUS_TIMEOUT
         )
 
+    @property
+    def pensar(self):
+        """Pensamento do chat local agora: a escolha da sessão ou o padrão."""
+        if self._pensar_sessao is None:
+            return OLLAMA_PENSAR
+        return self._pensar_sessao
+
+    def definir_pensar(self, ligado):
+        self._pensar_sessao = bool(ligado)
+
     def status(self):
         try:
             modelos = self.cliente_status.list()
             nomes = [getattr(m, "model", None) for m in modelos.models if getattr(m, "model", None)]
 
             if self.modelo in nomes:
-                return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo local disponível.", "pensamento": OLLAMA_PENSAR}
-            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo não encontrado no Ollama.", "pensamento": OLLAMA_PENSAR}
+                return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo local disponível.", "pensamento": self.pensar}
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo não encontrado no Ollama.", "pensamento": self.pensar}
         except Exception as erro:
-            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": f"Ollama não respondeu: {erro}", "pensamento": OLLAMA_PENSAR}
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": f"Ollama não respondeu: {erro}", "pensamento": self.pensar}
 
     def gerar_resposta(self, contexto):
         # Limpa antes: uma falha nunca deixa a medição da resposta anterior.
@@ -277,7 +292,7 @@ class OllamaProvider(AIProvider):
             resposta = self.cliente.chat(
                 model=self.modelo,
                 messages=[{"role": "user", "content": contexto}],
-                think=OLLAMA_PENSAR,
+                think=self.pensar,
                 options={
                     "temperature": OLLAMA_TEMPERATURE,
                     "num_ctx": OLLAMA_NUM_CTX
@@ -703,6 +718,13 @@ class AIEngine:
         self.provedores["local"].modelo = nome
         self.provedor_atual = "local"
         return True
+
+    def definir_pensamento_local(self, ligado):
+        """Liga ou desliga o pensamento do chat local (só nesta sessão).
+
+        Não troca de provedor nem de modelo e não toca na nuvem.
+        """
+        self.provedores["local"].definir_pensar(ligado)
 
     def obter_provedor(self):
         return self.provedores[self.provedor_atual]

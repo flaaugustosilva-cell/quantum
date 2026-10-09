@@ -53,7 +53,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.5"
+VERSAO = "1.14.6"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -343,6 +343,24 @@ def mostrar_status(engine):
     if "pensamento" in status:
         print(f"Pensamento: {texto_pensamento(status['pensamento'])}")
     print("--------------\n")
+
+def mudar_pensamento_local(engine, ligado):
+    """Comando `pensar ligado/desligado`: só o chat do modelo local, só nesta sessão."""
+    engine.definir_pensamento_local(ligado)
+    if ligado:
+        print(
+            "\n✓ Pensamento ligado no modelo local: respostas melhores e mais lentas.\n"
+        )
+    else:
+        print(
+            "\n✓ Pensamento desligado no modelo local: respostas mais rápidas, "
+            "porém de menor qualidade no roteiro.\n"
+        )
+    if not engine.provedor_atual_eh_local():
+        print(
+            "ℹ️ O modo atual não é o local, então nada muda agora; a escolha "
+            "vale quando você usar o modelo local (usar local).\n"
+        )
 
 def mostrar_provedores(engine):
     print("\n--- PROVEDORES ---")
@@ -1150,6 +1168,13 @@ def main():
                 avisar_verificacao(engine, estado_verificacao_sessao)
             else:
                 print("\n✓ Verificação desligada: nada será enviado a outra nuvem.\n")
+            continue
+        # Pensamento do modelo local (lentidão, ajuste b). Mesmo molde do
+        # `verificar`: variações de digitação nunca viram pergunta, e uma
+        # frase maior ("pensar sobre física é útil?") continua sendo pergunta.
+        pedido_pensar = re.fullmatch(r"pensar\s+(des)?ligad\w*[\s.!]*", cmd)
+        if pedido_pensar:
+            mudar_pensamento_local(engine, ligado=not pedido_pensar.group(1))
             continue
         if cmd == "usar local": trocar_provedor(engine, "local", estado_verificacao_sessao); continue
         # Ollama Cloud: mesmo programa do modo local, mas na internet.

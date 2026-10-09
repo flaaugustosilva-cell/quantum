@@ -20,6 +20,8 @@ COMANDOS = (
     ("parar", "Interrompe operações protegidas."),
     ("verificar ligado", "Liga a verificação das respostas."),
     ("verificar desligado", "Desliga a verificação das respostas."),
+    ("pensar ligado", "Liga o pensamento do modelo local (respostas melhores e mais lentas)."),
+    ("pensar desligado", "Desliga o pensamento do modelo local (respostas mais rápidas)."),
     ("usar local", "Muda para o provedor local."),
     ("usar nuvem", "Muda para o provedor Ollama Cloud."),
     ("usar groq", "Muda para o provedor Groq."),

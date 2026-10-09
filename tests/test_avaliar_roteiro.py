@@ -71,11 +71,11 @@ class TestExecutarRoteiro(unittest.TestCase):
         )
         self.nuvem.gerar_resposta.return_value = "Resposta da nuvem."
 
-    def rodar(self, modelo, mensagens):
+    def rodar(self, modelo, mensagens, **extras):
         # cwd temporário: qualquer arquivo "real" criado por engano
         # apareceria aqui.
         self.cwd = os.path.join(self.pasta.name, "cwd")
-        os.makedirs(self.cwd)
+        os.makedirs(self.cwd, exist_ok=True)
         anterior = os.getcwd()
         os.chdir(self.cwd)
         self.addCleanup(os.chdir, anterior)
@@ -89,6 +89,7 @@ class TestExecutarRoteiro(unittest.TestCase):
                 criar_engine=lambda: self.engine,
                 data=datetime.date(2026, 10, 5),
                 eco=lambda *a, **k: None,
+                **extras,
             )
 
     def test_todas_as_mensagens_do_roteiro_sao_enviadas_na_ordem(self):
@@ -245,6 +246,69 @@ class TestExecutarRoteiro(unittest.TestCase):
         self.assertIs(main.Memory, Memory)
 
 
+    def ler_saida(self, caminho):
+        with open(caminho, encoding="utf-8") as f:
+            return f.read()
+
+    def test_padrao_continua_ligado_e_o_nome_do_arquivo_nao_muda(self):
+        caminho, _ = self.rodar("qwen3:1.7b", ["Oi."])
+
+        self.assertTrue(self.local.pensar)
+        self.assertEqual(os.path.basename(caminho), "2026-10-05_qwen3-1.7b.txt")
+        self.assertIn("Pensamento: ligado", self.ler_saida(caminho))
+
+    def test_desligado_manda_think_false_ao_ollama(self):
+        caminho, _ = self.rodar("qwen3:1.7b", ["Oi."], pensamento="desligado")
+
+        self.assertFalse(self.local.pensar)
+        self.assertIs(self.local.cliente.chat.call_args.kwargs["think"], False)
+        self.assertEqual(
+            os.path.basename(caminho), "2026-10-05_qwen3-1.7b_desligado.txt"
+        )
+        saida = self.ler_saida(caminho)
+        self.assertIn("Pensamento: desligado", saida)
+
+    def test_ligado_manda_think_true_ao_ollama(self):
+        self.rodar("qwen3:1.7b", ["Oi."], pensamento="ligado")
+
+        self.assertIs(self.local.cliente.chat.call_args.kwargs["think"], True)
+
+    def test_desligado_vale_so_para_a_rodada_e_nao_muda_o_padrao(self):
+        from ai_engine import OllamaProvider
+
+        self.rodar("qwen3:1.7b", ["Oi."], pensamento="desligado")
+
+        # A escolha fica só na instância; a classe (próxima abertura) não muda.
+        self.assertIsNone(OllamaProvider._pensar_sessao)
+
+    def test_modelo_com_latest_no_nome_e_aceito(self):
+        self.local.cliente_status.list.return_value = SimpleNamespace(
+            models=[SimpleNamespace(model="phi4-mini:latest")]
+        )
+
+        self.rodar("phi4-mini:latest", ["Oi."], pensamento="desligado")
+
+        self.assertEqual(self.local.modelo, "phi4-mini:latest")
+        self.assertFalse(self.local.pensar)
+
+    def test_valor_invalido_e_recusado_sem_rodar(self):
+        with self.assertRaises(avaliar_roteiro.ErroAvaliacao):
+            self.rodar("qwen3:1.7b", ["Oi."], pensamento="talvez")
+        self.local.cliente.chat.assert_not_called()
+
+    def test_desligado_na_nuvem_e_recusado_sem_enviar_nada(self):
+        for nuvem in ("nuvem", "groq"):
+            with self.assertRaises(avaliar_roteiro.ErroAvaliacao):
+                self.rodar(nuvem, ["Oi."], pensamento="desligado")
+        self.nuvem.gerar_resposta.assert_not_called()
+        self.local.cliente.chat.assert_not_called()
+
+    def test_saida_da_nuvem_nao_tem_linha_de_pensamento(self):
+        caminho, _ = self.rodar("nuvem", ["Oi."])
+
+        self.assertNotIn("Pensamento:", self.ler_saida(caminho))
+
+
 class TestLimiteDaNuvem(unittest.TestCase):
     """Pausa entre mensagens, parada no HTTP 429 e rodada parcial salva."""
 
@@ -368,6 +432,40 @@ class TestLimiteDaNuvem(unittest.TestCase):
     def test_rodada_completa_nao_e_marcada_incompleta(self):
         saida = self.executar("qwen3:1.7b", ["um", "dois"])
         self.assertNotIn("RODADA INCOMPLETA", saida)
+
+
+class TestPrincipalPensamento(unittest.TestCase):
+    def chamar(self, argumentos):
+        with patch.object(
+            avaliar_roteiro, "executar_roteiro",
+            Mock(return_value=("x.txt", 1.0)),
+        ) as executar, patch.object(
+            avaliar_roteiro, "ler_mensagens", Mock(return_value=["Oi."])
+        ), contextlib.redirect_stdout(io.StringIO()):
+            codigo = avaliar_roteiro.principal(argumentos)
+        return codigo, executar
+
+    def test_um_argumento_usa_pensamento_ligado(self):
+        codigo, executar = self.chamar(["qwen3:1.7b"])
+
+        self.assertEqual(codigo, 0)
+        executar.assert_called_once_with(
+            "qwen3:1.7b", ["Oi."], pensamento="ligado"
+        )
+
+    def test_dois_argumentos_passam_o_pensamento(self):
+        codigo, executar = self.chamar(["phi4-mini:latest", "desligado"])
+
+        self.assertEqual(codigo, 0)
+        executar.assert_called_once_with(
+            "phi4-mini:latest", ["Oi."], pensamento="desligado"
+        )
+
+    def test_tres_argumentos_mostram_o_uso(self):
+        codigo, executar = self.chamar(["a", "desligado", "b"])
+
+        self.assertEqual(codigo, 2)
+        executar.assert_not_called()
 
 
 class TestPrincipal(unittest.TestCase):

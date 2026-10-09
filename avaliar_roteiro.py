@@ -2,8 +2,13 @@
 
 Uso:
     python avaliar_roteiro.py qwen3:1.7b
+    python avaliar_roteiro.py qwen3:1.7b desligado   (sem "pensamento")
+    python avaliar_roteiro.py phi4-mini:latest desligado
     python avaliar_roteiro.py nuvem      (Ollama Cloud)
     python avaliar_roteiro.py groq
+
+O segundo argumento é opcional e só vale para modelo local: "ligado" (padrão
+do QUANTUM) ou "desligado". Vale só para esta rodada e nunca é gravado.
 
 Tudo roda no mesmo processo: o input() e o print() do main.py são trocados
 por versões que leem as mensagens do roteiro e guardam a saída. A memória e
@@ -48,6 +53,9 @@ _LINHA_CASO = re.compile(r"^\|\s*[A-Z]\d+\s*\|\s*(?P<digite>.*?)\s*\|")
 _TRECHO_CODIGO = re.compile(r"`([^`]+)`")
 
 
+PENSAMENTOS = ("ligado", "desligado")
+
+
 class ErroAvaliacao(Exception):
     pass
 
@@ -69,9 +77,11 @@ def ler_mensagens(caminho=ROTEIRO):
     return mensagens
 
 
-def nome_do_arquivo(modelo, data):
+def nome_do_arquivo(modelo, data, pensamento="ligado"):
     seguro = re.sub(r"[^a-z0-9.\-_]", "-", modelo.lower())
-    return f"{data:%Y-%m-%d}_{seguro}.txt"
+    # Pensamento ligado é o padrão: o nome continua o de sempre.
+    sufixo = "_desligado" if pensamento == "desligado" else ""
+    return f"{data:%Y-%m-%d}_{seguro}{sufixo}.txt"
 
 
 def caminho_livre(pasta, nome):
@@ -87,12 +97,20 @@ def caminho_livre(pasta, nome):
 
 def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
                      criar_engine=None, data=None, eco=print,
-                     pausa=None, dormir=time.sleep):
+                     pausa=None, dormir=time.sleep, pensamento="ligado"):
     """Roda as mensagens no main.main() e salva o resultado.
 
+    `pensamento` ("ligado" ou "desligado") vale só para modelo local e só
+    nesta rodada; "ligado" não muda nada (é o padrão do QUANTUM).
     Devolve (caminho_do_arquivo, tempo_medio_em_segundos).
     """
+    if pensamento not in PENSAMENTOS:
+        raise ErroAvaliacao("O pensamento deve ser 'ligado' ou 'desligado'.")
     nuvem = NUVENS.get(modelo)
+    if nuvem is not None and pensamento == "desligado":
+        raise ErroAvaliacao(
+            "O pensamento só pode ser desligado em modelo local (Ollama)."
+        )
     if nuvem is None and not nome_modelo_ollama_valido(modelo):
         raise ErroAvaliacao(
             f"Nome de modelo inválido: {modelo!r}. Exemplo: qwen3:1.7b"
@@ -161,6 +179,9 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             ok = engine.selecionar_modelo_local(modelo)
         if not ok:
             raise ErroAvaliacao(f"Não consegui escolher o modelo {modelo!r}.")
+        if not nuvem and pensamento == "desligado":
+            # Mesmo caminho do comando `pensar desligado`: só esta sessão.
+            engine.definir_pensamento_local(False)
         # Sem isso, com o Ollama fechado ou o modelo não baixado, o roteiro
         # "terminaria" com 29 erros e tempo médio 0.0 s, parecendo que deu
         # certo.
@@ -209,6 +230,8 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
     )
     linhas.append("")
     linhas.append(f"Modelo: {modelo}")
+    if not nuvem:
+        linhas.append(f"Pensamento: {pensamento}")
     linhas.append(f"Mensagens enviadas: {len(tempos)}")
     linhas.append(f"Tempo médio por resposta: {media:.1f} s")
     if interrompida:
@@ -220,18 +243,24 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         eco(f"\n⚠️ {aviso}")
 
     os.makedirs(pasta_saida, exist_ok=True)
-    caminho = caminho_livre(pasta_saida, nome_do_arquivo(modelo, data))
+    caminho = caminho_livre(pasta_saida, nome_do_arquivo(modelo, data, pensamento))
     with open(caminho, "w", encoding="utf-8") as arquivo:
         arquivo.write("\n".join(linhas) + "\n")
     return caminho, media
 
 
 def principal(argumentos):
-    if len(argumentos) != 1:
-        print("Uso: python avaliar_roteiro.py <modelo>   (ex.: qwen3:1.7b, nuvem ou groq)")
+    if len(argumentos) not in (1, 2):
+        print(
+            "Uso: python avaliar_roteiro.py <modelo> [ligado|desligado]   "
+            "(ex.: qwen3:1.7b, phi4-mini:latest desligado, nuvem ou groq)"
+        )
         return 2
+    pensamento = argumentos[1] if len(argumentos) == 2 else "ligado"
     try:
-        caminho, media = executar_roteiro(argumentos[0], ler_mensagens())
+        caminho, media = executar_roteiro(
+            argumentos[0], ler_mensagens(), pensamento=pensamento
+        )
     except ErroAvaliacao as erro:
         print(f"⚠️ {erro}")
         return 1

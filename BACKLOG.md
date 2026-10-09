@@ -844,8 +844,39 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
   **(b) FEITO na v1.14.6** (ramo `lentidao-b-pensar`): comando `pensar ligado` /
   `pensar desligado`, só no modelo local e só na sessão (ao reabrir volta ao padrão
-  ligado). **Falta medir:** as mesmas 3 perguntas (A1, A4 e D1 do roteiro) com
-  pensamento ligado e desligado, comparando tokens, tempo e nota (0 a 2).
+  ligado).
+  **Medição do (b), 09/10, v1.14.6** (`qwen3:1.7b`, memória limpa nas duas rodadas,
+  mesmas 3 perguntas A1, A4 e D1 do roteiro; notas 0 a 2 dadas pelo Claude a partir
+  da "resposta aprovada" do roteiro, o Flavio pode revisar):
+
+  | Pergunta | Ligado: tokens, tempo, nota | Desligado: tokens, tempo, nota |
+  |---|---|---|
+  | A1 átomo | 495, 56,4 s (7,0 s carregando), 2 | 66, 6,6 s, 1 |
+  | A4 céu azul | 325, 30,6 s, 1 | 153, 15,2 s, 0 |
+  | D1 elétron | 492, 49,3 s, 2 | 90, 10,8 s, 1 |
+  | **Total** | **1.312, 136,3 s, 5 de 6** | **309, 32,6 s, 2 de 6** |
+
+  - **Velocidade:** desligado gerou 76% menos tokens e levou cerca de 1/4 do tempo
+    (4 vezes mais rápido, também sem contar os 7,0 s de carregar). Quase tudo o que
+    o pensamento custa é gerar tokens de pensamento; isso confirma que o `think`
+    chega ao Ollama.
+  - **Qualidade:** desligado errou em todas. "Elétrons no núcleo" (A1 e D1) e, no
+    céu azul, explicou por absorção e disse que o azul tem "menor energia" (A4).
+    Ligado também errou no A4 ("ragaile escattering", "ondas de rádio", vermelho
+    "absorvido"), mas acertou o mecanismo (comprimento de onda mais curto, mais
+    espalhado). Isto é coerente com 22/52 contra 39/52 de 05/10.
+  - **Regra fixada antes da medição:** desligado só viraria "modo rápido" se gastasse
+    metade do tempo ou menos **e** tirasse nota no máximo 1 ponto abaixo do ligado.
+    Tempo: passou (1/4). Nota: **não passou** (−3). **Decisão: o padrão continua
+    ligado; `pensar desligado` fica como opção** (ex.: saudações). Três perguntas não
+    substituem o roteiro de 52; servem de conferência e de custo.
+  - **Velocidade da máquina varia entre sessões:** 10,5 a 11,5 tokens/s agora (RAM
+    ~85% antes da rodada A, ~91% antes da B, modelo de 1,2 GB carregado) contra 7,5 a
+    8,6 antes. A RAM em % sozinha não explica a diferença: a hipótese da RAM **segue
+    em aberto**, mas esta medição não a confirma. Comparar sempre na mesma sessão.
+  - **Ler o contexto:** 0,3 a 3,8 s com 378 a 644 tokens (memória limpa), contra 9,6 a
+    13,5 s com 1.264 a 1.443 (memória real). Indício a favor de limitar o tamanho das
+    respostas antigas no contexto, mas sessão e cache diferentes: confirmar antes.
   **(c) `OLLAMA_NUM_CTX` 2048: DESCARTADO em 09/10.** O contexto (~1.500 tokens) mais
   a resposta (600 a 800) passa de 2.048 e o Ollama cortaria o início sem avisar
   (ver "Corte silencioso do Ollama"). (d) mostrar a resposta aos poucos

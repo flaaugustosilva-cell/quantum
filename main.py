@@ -52,7 +52,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.2"
+VERSAO = "1.14.3"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"

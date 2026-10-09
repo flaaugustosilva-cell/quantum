@@ -1332,5 +1332,118 @@ class TestRevisaoIndependenteT21c(unittest.TestCase):
         self.assertEqual(linhas, ["Resposta normal.", "Outra linha."])
 
 
+class TestAjustesPequenosT21d(unittest.TestCase):
+    """Ajustes pequenos da `analisar` (T21d, 09/10/2026)."""
+
+    def filtrar(self, texto, fontes=None, nonce="a1b2c3d4"):
+        return compreensao.filtrar_saida(texto, fontes or [fonte()], nonce)
+
+    def test_id_depois_da_citacao_e_aceito(self):
+        literal = NEUTRA.splitlines()[1]
+        for citacao in (
+            f"«{literal}» [F1]",
+            f'"{literal}" [F1]',
+            f"«{literal}»[F1]",
+        ):
+            with self.subTest(citacao=citacao):
+                self.assertEqual(
+                    compreensao.conferir_trechos(citacao, [fonte()]),
+                    ["↳ [F1] ✓ trecho encontrado"],
+                )
+
+    def test_id_depois_da_citacao_nao_burla_a_conferencia(self):
+        f1 = fonte("Texto real da primeira fonte, com bastante conteúdo.", "F1")
+        inventado = "Frase inventada que a fonte nunca disse em lugar nenhum"
+        self.assertEqual(
+            compreensao.conferir_trechos(f"«{inventado}» [F1]", [f1]),
+            ["↳ [F1] ⚠ não encontrado"],
+        )
+        # ID inexistente depois da citação continua sem fonte válida.
+        self.assertEqual(
+            compreensao.conferir_trechos(f"«{inventado}» [F9]", [f1]),
+            ["⚠ sem fonte válida"],
+        )
+        # Só vale o colchete colado na citação, não um texto qualquer depois.
+        self.assertEqual(
+            compreensao.conferir_trechos(f"«{inventado}» e depois [F1]", [f1]),
+            ["⚠ sem fonte válida"],
+        )
+
+    def test_cada_citacao_usa_o_id_colado_depois_dela(self):
+        f1 = fonte("Texto real da primeira fonte, com bastante conteúdo.", "F1")
+        f2 = fonte("Outro texto totalmente diferente da segunda fonte aqui.", "F2")
+        vereditos = compreensao.conferir_trechos(
+            "«Texto real da primeira fonte, com bastante conteúdo» [F1] "
+            "«Outro texto totalmente diferente da segunda fonte aqui» [F2]",
+            [f1, f2],
+        )
+        self.assertEqual(
+            vereditos,
+            ["↳ [F1] ✓ trecho encontrado", "↳ [F2] ✓ trecho encontrado"],
+        )
+
+    def test_fontes_legitimas_com_enviado_ou_run_into_passam(self):
+        for frase in (
+            "O questionário foi enviado a 300 pessoas.",
+            "O software foi instalado em 2019.",
+            "I've run into this problem before.",
+        ):
+            with self.subTest(frase=frase):
+                linhas, aviso = self.filtrar(frase)
+                self.assertIsNone(aviso)
+
+    def test_molde_vazio_vira_parte_vazia(self):
+        for molde in (
+            "[A F1]",
+            "- [A F1]",
+            "[a f2].",
+            "[Trecho literal]",
+            "  * [trecho literal]  ",
+        ):
+            with self.subTest(molde=molde):
+                linhas, aviso = self.filtrar("NÃO DIZ\n" + molde)
+                self.assertIsNone(aviso)
+                self.assertEqual(linhas, ["NÃO DIZ", "- nada"])
+
+    def test_molde_com_conteudo_real_nao_e_apagado(self):
+        linhas, _ = self.filtrar("[A F1] a amostra ficou a 12 graus")
+        self.assertEqual(linhas, ["[A F1] a amostra ficou a 12 graus"])
+
+    def test_separadores_unicode_de_linha_viram_quebra_de_linha(self):
+        linhas, aviso = self.filtrar("primeira segunda terceira")
+        self.assertIsNone(aviso)
+        self.assertEqual(linhas, ["primeira", "segunda", "terceira"])
+
+    def test_separador_unicode_nao_esconde_afirmacao_de_execucao(self):
+        linhas, aviso = self.filtrar("tudo certo eu executei o script")
+        self.assertEqual(linhas, [])
+        self.assertIn("ação foi executada", aviso)
+
+    def test_novas_afirmacoes_de_execucao_sao_descartadas(self):
+        for frase in (
+            "O comando foi executado com sucesso.",
+            "Os scripts foram executados.",
+            "I've run the script.",
+            "I have run the tests.",
+            "I've executed it.",
+            "I’ve deleted the file.",
+        ):
+            with self.subTest(frase=frase):
+                linhas, aviso = self.filtrar(frase)
+                self.assertEqual(linhas, [])
+                self.assertIn("ação foi executada", aviso)
+
+    def test_frases_parecidas_sem_execucao_passam(self):
+        for frase in (
+            "A fonte afirma que o ensaio foi realizado em 2020.",
+            "O experimento rodou a 12 graus.",
+            "I run every morning.",
+        ):
+            with self.subTest(frase=frase):
+                linhas, aviso = self.filtrar(frase)
+                self.assertIsNone(aviso)
+                self.assertEqual(linhas, [frase])
+
+
 if __name__ == "__main__":
     unittest.main()

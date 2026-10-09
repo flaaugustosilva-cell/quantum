@@ -160,6 +160,32 @@ def _validar_argumentos(modelo, pensamento):
         )
 
 
+def commit_atual(raiz=None):
+    """Commit curto (7 caracteres) lido de .git, sem rodar o git."""
+    raiz = raiz or os.path.dirname(os.path.abspath(__file__))
+    git = os.path.join(raiz, ".git")
+    try:
+        with open(os.path.join(git, "HEAD"), encoding="utf-8") as arquivo:
+            cabeca = arquivo.read().strip()
+        if not cabeca.startswith("ref:"):
+            return cabeca[:7] or "desconhecido"
+        ref = cabeca[4:].strip()
+        if not ref.startswith("refs/") or ".." in ref:
+            return "desconhecido"
+        try:
+            with open(os.path.join(git, *ref.split("/")), encoding="utf-8") as a:
+                return a.read().strip()[:7] or "desconhecido"
+        except FileNotFoundError:
+            with open(os.path.join(git, "packed-refs"), encoding="utf-8") as a:
+                for linha in a:
+                    partes = linha.split()
+                    if len(partes) == 2 and partes[1] == ref:
+                        return partes[0][:7]
+    except OSError:
+        pass
+    return "desconhecido"
+
+
 def executar_avaliacao(
     modelo,
     pensamento,
@@ -192,6 +218,8 @@ def executar_avaliacao(
     def registrar(texto):
         linhas.append(texto)
         eco(texto)
+
+    registrar(f"[commit: {commit_atual()}]")
 
     def finalizar_tempo():
         if estado["inicio_analise"] is None:

@@ -389,5 +389,36 @@ class TestValidacaoEIntegracao(unittest.TestCase):
         self.assertIn("Uso:", saida.getvalue())
 
 
+class TestCommitNoRelatorio(TestExecutarAvaliacao):
+    def test_commit_lido_de_ref_solta_packed_refs_e_cabeca_solta(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            git = os.path.join(raiz, ".git")
+            os.makedirs(os.path.join(git, "refs", "heads"))
+
+            def escrever(nome, texto):
+                with open(
+                    os.path.join(git, *nome.split("/")), "w", encoding="utf-8"
+                ) as arquivo:
+                    arquivo.write(texto)
+
+            escrever("HEAD", "ref: refs/heads/ramo\n")
+            self.assertEqual(avaliar_t21.commit_atual(raiz), "desconhecido")
+            escrever("packed-refs", "# pack\n" + "a" * 40 + " refs/heads/ramo\n")
+            self.assertEqual(avaliar_t21.commit_atual(raiz), "aaaaaaa")
+            escrever("refs/heads/ramo", "b" * 40 + "\n")
+            self.assertEqual(avaliar_t21.commit_atual(raiz), "bbbbbbb")
+            escrever("HEAD", "c" * 40 + "\n")
+            self.assertEqual(avaliar_t21.commit_atual(raiz), "ccccccc")
+
+    def test_sem_git_devolve_desconhecido(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            self.assertEqual(avaliar_t21.commit_atual(raiz), "desconhecido")
+
+    def test_relatorio_comeca_com_o_commit(self):
+        with patch.object(avaliar_t21, "commit_atual", return_value="abc1234"):
+            caminho = self.executar()
+        self.assertTrue(ler_saida(caminho).startswith("[commit: abc1234]"))
+
+
 if __name__ == "__main__":
     unittest.main()

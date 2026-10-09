@@ -49,7 +49,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.14.2)
+## Arquitetura atual (v1.14.3)
 
 | Arquivo | Responsabilidade |
 |---|---|

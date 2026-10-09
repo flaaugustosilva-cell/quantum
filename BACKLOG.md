@@ -810,7 +810,13 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
   Ajustes a testar, **um por vez, com o roteiro** (pequenos, bons para o
   Copilot): (a) **FEITO na v1.14.4** (ramo `lentidao-a-tempo-resposta`):
   "⏱ Respondido em X s." depois de cada resposta do modelo, para medir (só o
-  tempo do modelo, sem a verificação; no plano B, o de quem respondeu); (b) comando `pensar desligado/ligado` (como `verificar`), para o
+  tempo do modelo, sem a verificação; no plano B, o de quem respondeu).
+  **(a2) FEITO na v1.14.5** (ramo `lentidao-a2-tokens`): a mesma linha mostra, no
+  modo local, o que o Ollama informa: carregar o modelo, ler o contexto e tokens
+  gerados (com tokens/s), para separar "pensa demais" de "máquina lenta". Medição
+  de 09/10 antes do (a2), v1.14.4, `qwen3:1.7b` com pensamento, RAM 82,7% usada:
+  58,0 s (1ª, modelo frio), 100,8 s e 78,0 s (modelo carregado); `ollama ps`: 100%
+  CPU, 1,9 GB, contexto 4096, sai da memória ~5 min depois do último uso. (b) comando `pensar desligado/ligado` (como `verificar`), para o
   Flavio escolher velocidade ou qualidade na hora; (c) testar
   `OLLAMA_NUM_CTX` 2048; (d) mostrar a resposta aos poucos (streaming), para
   a espera parecer menor; (e) conferir com `ollama ps` se o modelo está na

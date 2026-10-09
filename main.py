@@ -53,7 +53,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.4"
+VERSAO = "1.14.5"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -766,8 +766,67 @@ def _agora():
     return time.perf_counter()
 
 
-def formatar_tempo_resposta(segundos):
+# Carregar o modelo abaixo disto é ruído (modelo já estava na memória).
+LIMITE_CARREGAR_S = 0.5
+
+
+def _decimal_br(valor):
+    return f"{valor:.1f}".replace(".", ",")
+
+
+def _numero_valido(valor):
+    return (
+        not isinstance(valor, bool)
+        and isinstance(valor, (int, float))
+        and valor >= 0
+    )
+
+
+def _detalhes_da_medicao(medicao):
+    """Partes do detalhe 'carregar; ler o contexto; gerar' (lista de textos)."""
+    if not isinstance(medicao, dict):
+        return []
+    partes = []
+    carregar = medicao.get("carregar_s")
+    if _numero_valido(carregar) and carregar >= LIMITE_CARREGAR_S:
+        partes.append(f"carregar o modelo: {_decimal_br(carregar)} s")
+    contexto_s = medicao.get("contexto_s")
+    contexto_tokens = medicao.get("contexto_tokens")
+    if _numero_valido(contexto_s) and _numero_valido(contexto_tokens):
+        partes.append(
+            f"ler o contexto: {_decimal_br(contexto_s)} s, "
+            f"{int(contexto_tokens)} tokens"
+        )
+    tokens = medicao.get("tokens")
+    if _numero_valido(tokens):
+        tokens = int(tokens)
+        texto = f"gerar: {tokens} {'token' if tokens == 1 else 'tokens'}"
+        gerar_s = medicao.get("gerar_s")
+        if _numero_valido(gerar_s) and gerar_s > 0:
+            texto += f" a {_decimal_br(tokens / gerar_s)} tokens/s"
+        partes.append(texto)
+    return partes
+
+
+def _medicao_da_resposta(engine, nome):
+    """Medição da última resposta de `nome`, ou None.
+
+    Medir é opcional: qualquer problema aqui (engine sem o método, erro
+    inesperado) vira "sem detalhe" e nunca atrapalha uma resposta já pronta.
+    """
+    try:
+        medicao = engine.medicao_da_ultima_resposta(nome)
+    except Exception:
+        return None
+    return medicao if isinstance(medicao, dict) else None
+
+
+def formatar_tempo_resposta(segundos, medicao=None):
     """Linha 'Respondido em 47,3 s.' (uma casa decimal, vírgula).
+
+    Com `medicao` (modo local), acrescenta o detalhe que o Ollama informa:
+    '⏱ Respondido em 58,0 s (carregar o modelo: 21,3 s; ler o contexto:
+    3,2 s, 680 tokens; gerar: 410 tokens a 11,4 tokens/s).'
 
     Só mede o tempo do modelo: não inclui a verificação cruzada. O valor é
     mostrado na tela e nunca vai à memória, a modelo ou à nuvem.
@@ -776,7 +835,11 @@ def formatar_tempo_resposta(segundos):
         valor = max(0.0, float(segundos))
     except (TypeError, ValueError):
         valor = 0.0
-    return f"⏱ Respondido em {valor:.1f}".replace(".", ",") + " s."
+    linha = f"⏱ Respondido em {_decimal_br(valor)} s"
+    partes = _detalhes_da_medicao(medicao)
+    if partes:
+        linha += f" ({'; '.join(partes)})"
+    return linha + "."
 
 
 def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado):
@@ -1345,7 +1408,8 @@ def main():
             estado_verificacao, diagnostico = "nao_verificada", None
 
         print(f"\nQUANTUM: {resposta}\n")
-        print(f"{formatar_tempo_resposta(tempo_resposta)}\n")
+        medicao_resposta = _medicao_da_resposta(engine, respondeu)
+        print(f"{formatar_tempo_resposta(tempo_resposta, medicao_resposta)}\n")
         if sem_verificador:
             print(f"↪ Respondida pelo {nome_do_provedor(respondeu)} (plano B).\n")
         if estado_verificacao == "ok":

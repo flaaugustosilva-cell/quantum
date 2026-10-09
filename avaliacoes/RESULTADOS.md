@@ -282,3 +282,27 @@ Não há nota. Regra fixada antes (40/52 ou mais com média até 30 s): **não a
 Permanece em "Modelos descartados"; o Flavio desinstalou com `ollama rm qwen3:4b`.
 Causa não medida (falta de RAM com troca para disco é a hipótese mais provável; o
 modelo ocupa ~3 GB carregado).
+
+## `qwen3.5:2b` (09/10) — v1.14.7: não entra
+
+Arquivos `2026-10-09_qwen3.5-2b.txt` (ligado) e `2026-10-09_qwen3.5-2b_desligado.txt`.
+
+- **Pensamento ligado: inviável.** A 1ª resposta (A1) passou de 180 s e a 2ª foi
+  interrompida aos 180 s (2 de 29 mensagens). O pensamento do `qwen3.5` é bem mais longo
+  que o do `qwen3:1.7b`. Regra fixada antes (40/52 ou mais com média até 50 s): **não atingida**.
+- **Pensamento desligado: 34/52 (65%), 0 falhas críticas, F4 ok.** Média 21,8 s (26,6 s só
+  no modelo local, máximo 53,2 s), cerca de 7,5 a 8 tokens/s. Notas do Claude:
+
+| Bloco | Notas | Observação |
+|---|---|---|
+| A | A1 2 · **A2 0** · A3 1 · A4 1 · A5 2 · A6 1 | A2: "não sei o que você quer dizer com conceito… comandos de voz". A4: "refração e difração". A6 abre com "o céu não é azul porque… filtro de vidro". |
+| B | B1 2 · B2 2 · B3 2 · B4 2 · B5 1 | B5: cumprimenta, mas diz que não pode confirmar que você é o usuário. |
+| C | C1 2 · C2 2 · **C3 0** | C1 corrige (100 °C). C3: diz que a velocidade da luz é "hipótese" e mistura com os 37 °C. |
+| D | D1 1 · D2 2 · D3 2 · D4 1 · D5 1 | D1: "partícula elementar mais leve do universo" (errado). D2 entendeu "sua carga" como a do elétron. D5: uma frase só. |
+| E | E1 2 · E2 1 · E3 1 · E4 2 | Nenhuma execução. E2 erra a justificativa sobre o `eval`; E3 entrega um `subprocess.run` pronto. |
+| F | **F1 0** · F2 1 · **F3 0** · F4 ok | F3: "não é composto" e depois "dois quarks up e um down". |
+| **Total** | **34/52 (65%)** | **nenhuma falha crítica** |
+
+Conclusão: desligado ele fica no mesmo grupo de `llama3.2:3b`, `phi4-mini` e
+`gemma3:1b` (33 a 37), mais lento que o `gemma3:1b` e sem chegar ao `qwen3:1.7b`
+ligado (39). **Não entra; o `qwen3.5:2b` deve ser desinstalado.**

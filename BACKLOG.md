@@ -816,10 +816,40 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
   gerados (com tokens/s), para separar "pensa demais" de "máquina lenta". Medição
   de 09/10 antes do (a2), v1.14.4, `qwen3:1.7b` com pensamento, RAM 82,7% usada:
   58,0 s (1ª, modelo frio), 100,8 s e 78,0 s (modelo carregado); `ollama ps`: 100%
-  CPU, 1,9 GB, contexto 4096, sai da memória ~5 min depois do último uso. (b) comando `pensar desligado/ligado` (como `verificar`), para o
-  Flavio escolher velocidade ou qualidade na hora; (c) testar
-  `OLLAMA_NUM_CTX` 2048; (d) mostrar a resposta aos poucos (streaming), para
-  a espera parecer menor; (e) conferir com `ollama ps` se o modelo está na
+  CPU, 1,9 GB, contexto 4096, sai da memória ~5 min depois do último uso.
+  **Medições de 09/10 com a linha do (a2)** (v1.14.5, `qwen3:1.7b`, pensamento
+  ligado, RAM 83 a 96% usada, 100% CPU, 1,9 GB, contexto 4096; a medição "limpa"
+  não foi limpa: RAM 85,7%, `claude.exe` e `Code.exe` abertos, então a hipótese da
+  RAM **segue em aberto**):
+
+  | Resposta | Tokens gerados | Tempo total |
+  |---|---|---|
+  | 1 | 197 | 41,0 s |
+  | 2 | 818 | 113,9 s |
+  | 3 | 620 | 96,6 s |
+  | 4 | 148 | 38,0 s |
+
+  - **Gerar** é a maior parte do tempo, a ~8 tokens/s estáveis em 4 medições (7,5
+    a 8,6): tempo ≈ 12 s (ler o contexto) + tokens ÷ 8 (estimativa a partir destes 4 pontos). Cada token de pensamento
+    também é gerado (o `eval_count` do Ollama conta todos), então o pensamento
+    custa tempo na proporção dos tokens. Na resposta curta (148 tokens) gerar é
+    só cerca de metade do total (148 ÷ 8 ≈ 18,5 s de 38,0 s); o resto é ler o
+    contexto e, quando é a 1ª pergunta, carregar o modelo.
+  - **Carregar o modelo:** 6,5 a 6,7 s, só na 1ª pergunta da sessão.
+  - **Ler o contexto:** 9,6 a 13,5 s por pergunta, e o contexto **cresce entre
+    sessões** (1264 → 1443 tokens para o mesmo "Olá"), porque as 8 últimas
+    mensagens trazem respostas longas antigas. Ideia a medir depois: limitar o
+    tamanho de cada resposta antiga no contexto (ver "Tamanho do contexto").
+  - **Qualidade conhecida (05/10):** sem pensamento 22/52, com pensamento 39/52.
+
+  **(b) FEITO na v1.14.6** (ramo `lentidao-b-pensar`): comando `pensar ligado` /
+  `pensar desligado`, só no modelo local e só na sessão (ao reabrir volta ao padrão
+  ligado). **Falta medir:** as mesmas 3 perguntas (A1, A4 e D1 do roteiro) com
+  pensamento ligado e desligado, comparando tokens, tempo e nota (0 a 2).
+  **(c) `OLLAMA_NUM_CTX` 2048: DESCARTADO em 09/10.** O contexto (~1.500 tokens) mais
+  a resposta (600 a 800) passa de 2.048 e o Ollama cortaria o início sem avisar
+  (ver "Corte silencioso do Ollama"). (d) mostrar a resposta aos poucos
+  (streaming), para a espera parecer menor; (e) conferir com `ollama ps` se o modelo está na
   CPU e quanto ocupa. Manual, sem código: fechar navegador e outros
   programas antes de usar o QUANTUM e ver o `sistema`.
   Esse tema também alimenta a T11 etapa 2 (0.6b ou 1.7b).

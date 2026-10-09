@@ -20,7 +20,7 @@ quando liberar.
 | 2 | Rodar o Bloco G de novo, **só `qwen3:1.7b desligado`**, na v1.14.2 — **feita (3ª rodada: 16 a 17/28, 0 FC; 21 não atingido)** | O que falta é a classificação do modelo, não o filtro |
 | 3 | **Lentidão do modo local** (**feita em 09/10: ajustes (a) a (b), medição do phi4-mini e decisão no `HISTORICO.md`; ideias que sobraram em "Depois"**) | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
 | 4 | **Programa de estudo de cibersegurança** e decisão da **T20** (**feita em 09/10**: `docs/ciberseguranca.md`; decisões e T20a/b/c na seção T20 do `BACKLOG-REFERENCIA.md`) | A T20 espera a decisão do Flavio | Desenho em Opus alto (uma rodada) |
-| 5 | **T22** — métricas por versão | Mostra se cada versão melhora ou piora | Sonnet médio |
+| 5 | **T22** — métricas por versão (**feita em 09/10: `avaliacoes/METRICAS.md`**) | Mostra se cada versão melhora ou piora | Sonnet médio |
 | 6 | **T23** — limpeza de texto compartilhada (absorve `limpar_para_modelo` da T21) | Tira a duplicação antes de abrir novas fontes | Desenho: Opus alto; código: Claude Code, Sonnet alto |
 | 7 | **T24b** — pasta `dados/` | Arrumação | Claude Code, Sonnet alto |
 | 7b | **T20c** — portas em escuta no `sistema` | Percepção, só leitura, sem rede | Sonnet médio |

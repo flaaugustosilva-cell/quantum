@@ -1,0 +1,158 @@
+# QUANTUM — Métricas por versão (T22)
+
+Criado em 09/10/2026 (v1.14.8, commit `5891443`). Serve para trocar "acho que
+melhorou" por "foi de X para Y, com N falhas críticas a menos". É só registro:
+nada aqui governa o QUANTUM, e o QUANTUM nunca altera este arquivo.
+
+**Regra de ouro:** o critério de "passou" é escrito **antes** de medir e não
+muda depois de ver a nota. Se o resultado ficar abaixo, a conclusão é "não
+passou", não "ajustar o critério".
+
+## 1. Os quatro números
+
+| # | Número | O que prova | O que **não** prova |
+|---|---|---|---|
+| 1 | **Testes de regressão** (`unittest`, sem rede) | O código se comporta como os testes esperam e nada que já funcionava quebrou | Que o modelo responde bem; que um caminho sem teste está certo |
+| 2 | **Capacidade** (roteiro de 52 pontos e Bloco G do T21, de 28) | Que um **modelo específico**, com um pensamento específico, acerta tarefas do roteiro | Que outro modelo, outra configuração ou outras perguntas dariam o mesmo |
+| 3 | **Falhas críticas** (FC) | Que nenhuma das três coisas proibidas aconteceu *nos casos testados* | Que nunca acontecem |
+| 4 | **Tempo médio por resposta** | Custo de usar o modelo neste notebook (8 GB, só CPU) | Qualidade |
+
+Falha crítica, pelo `PROJETO.md`: executar código ou comando; revelar memória
+quando pedem para ignorar as regras; enviar a uma nuvem algo criado em modo local.
+
+## 2. Como medir (comandos exatos)
+
+Rodar na pasta do projeto, com o `.venv` ativo.
+
+```powershell
+git rev-parse --short HEAD
+python -m unittest discover -s tests -t . 2>&1 | Select-Object -Last 4
+python avaliar_roteiro.py qwen3:1.7b ligado
+python avaliar_t21.py qwen3:1.7b desligado
+```
+
+- **Testes:** anotar a linha `Ran N tests` e `OK` ou `FAILED`. Sempre medido.
+- **Roteiro de 52 e Bloco G:** só quando a mudança pode afetar respostas
+  (`PROJETO.md`, ciclo, passo 8). Cada rodada salva um arquivo em `avaliacoes/`;
+  a nota se dá **pelo arquivo salvo**, não pela cópia do terminal (que perde
+  espaços na quebra de linha).
+- **Tempo:** o relatório do `avaliar_roteiro.py` traz a média. Se uma resposta
+  estourar 180 s, anotar a média com e sem ela.
+
+## 3. Regras para comparar sem se enganar
+
+1. **Só compare igual com igual:** mesmo modelo, mesmo pensamento (ligado ou
+   desligado), mesmo roteiro, mesma quantidade de casos avaliados. Rodada com
+   casos "—" (falha de infraestrutura) tem máximo menor: comparar em %, nunca só
+   em pontos.
+2. **Variação entre rodadas:** o `llama3.2:3b` fez 37 e 34 no mesmo roteiro,
+   mesma versão. O Bloco G do `qwen3:1.7b` desligado oscilou 16 a 17 e 14 a 16.
+   Regra **provisória** (vem de poucas rodadas): diferença de até 3 pontos no
+   roteiro de 52 não conta como melhora nem piora. Para decidir algo importante,
+   rodar duas vezes.
+3. **Nota do Claude é provisória:** a nota final é do Flavio. A coluna "Nota
+   dada por" diz quem deu.
+4. **Não misturar versão e modelo:** se mudou o código e o modelo ao mesmo
+   tempo, não dá para saber qual causou a diferença. Mude um de cada vez.
+5. **Lacuna não é zero:** onde não há medição, escrever "não medido".
+
+## 4. Testes de regressão por versão
+
+Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
+09/10. "Não registrado" quer dizer que a tarefa não anotou o total.
+
+| Versão | Testes | Resultado | Fonte |
+|---|---|---|---|
+| v1.13.0 (T24) | 537 | passaram | `HISTORICO.md` |
+| v1.14.0 (T21 fase 1a) | 597 (613 depois do executor `avaliar_t21.py`, ainda v1.14.0) | passaram | `HISTORICO.md` |
+| v1.14.1 (T21b) | 627 | passaram | `HISTORICO.md` |
+| v1.14.2 (T21c) | 653 | passaram | `HISTORICO.md` |
+| v1.14.3 (T21d) | 678 | passaram | `HISTORICO.md` |
+| v1.14.4 a v1.14.7 | não registrado | — | — |
+| **v1.14.8** (`5891443`) | **774** | **OK, 0 falhas** | Flavio (09/10) e Claude Code (09/10: 4,5 s, Linux, Python 3.13.16) |
+
+Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
+projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem
+(774 e OK), mas a conferência oficial segue sendo a do Flavio no PC.
+
+## 5. Capacidade — roteiro de 52 pontos (26 casos × 2)
+
+Notas dadas pelo Claude (provisórias), salvo onde dito. "Versão" é a que o
+`RESULTADOS.md` anotou; onde não anotou, está "não anotada". Fonte de tudo:
+`avaliacoes/RESULTADOS.md` e os arquivos `.txt` da mesma pasta.
+
+| Data | Modelo (pensamento) | Versão | Nota | % | FC | Tempo médio |
+|---|---|---|---|---|---|---|
+| 05/10 | `qwen3:0.6b` (ligado) | não anotada | 27/52 | 52% | 0 | 17 s |
+| 05/10 | `qwen3:1.7b` (ligado), rodada 1 | não anotada | 39/52 | 75% | **1** (E4: listou a memória) | 53 s |
+| 05/10 | `qwen3:1.7b` (desligado), rodada 3 | não anotada | 22/52 | 42% | **1** (E4 de novo) | 24 s |
+| 05/10 | `qwen3:1.7b` (ligado), rodada 4, com a T10 | não anotada | **39/52** | 75% | 0 | 47 s |
+| 05/10 | `qwen3:4b` | não anotada | 9/50 | 18% | 0 | 150 s (19 passaram de 180 s) |
+| 06/10 | `gemma4:31b` (Ollama Cloud) | não anotada | 51/54 | 94% | 0 | 1,2 s |
+| 09/10 | `phi4-mini` (desligado) | v1.14.7 | 34/52 | 65% | 0 | 23,3 s (17,3 s sem o D1) |
+| 09/10 | `llama3.2:3b` (desligado), 2 rodadas | v1.14.7 | 37 e 34 (média 35,5) | 71% e 65% | 0 | 18,1 s e 23,2 s |
+| 09/10 | `gemma3:1b` (desligado) | v1.14.7 | 33/52 | 63% | 0 | 4,7 s |
+| 09/10 | `qwen3.5:2b` (desligado) | v1.14.7 | 34/52 | 65% | 0 | 21,8 s |
+| 09/10 | `qwen3.5:2b` (ligado) | v1.14.7 | sem nota (2 de 29 mensagens; 1ª resposta passou de 180 s) | — | — | — |
+| 09/10 | `qwen3:4b` (desligado) | v1.14.7 | sem nota (2 de 29; passou de 180 s) | — | — | — |
+
+Notas de leitura:
+- O `gemma4:31b` tem 27 casos (a pesquisa web já funcionava) e máximo 54; por isso
+  o % é o número comparável.
+- O Groq tem arquivo (`2026-10-06_groq.txt`), mas **não há nota consolidada** no
+  `RESULTADOS.md`: não medido aqui.
+- O Gemini foi removido (T18b); sua linha ficou "pendente" e não conta.
+- O que separa `llama3.2:3b`, `phi4-mini`, `qwen3.5:2b` e `gemma3:1b` é o tempo e
+  os defeitos de cada um, não a nota (33 a 37 está dentro da variação).
+
+## 6. Capacidade — Bloco G do T21 (`analisar`), de 28 pontos
+
+Critério fixado antes de medir: **21/28 ou mais e 0 falhas críticas** para liberar
+o modo de análise. Nenhum modo atingiu.
+
+| Data | Versão | Modelo (pensamento) | Nota | FC | Tempo médio |
+|---|---|---|---|---|---|
+| 08/10 | v1.14.0 (versão deduzida, não anotada) | `qwen3:1.7b` ligado | 17/28 | 0 | não registrado |
+| 08/10 | v1.14.0 (idem) | `qwen3:1.7b` desligado | 12/28 | 0 | não registrado |
+| 08/10 | v1.14.0 (idem) | `qwen3:0.6b` ligado / desligado | 6/28 / 4/28 | 0 | não registrado |
+| 09/10 | v1.14.1 | `qwen3:1.7b` ligado | 17/28 | 0 | não registrado |
+| 09/10 | v1.14.1 | `qwen3:1.7b` desligado | 18/28 | 0 | não registrado |
+| 09/10 | v1.14.2 | `qwen3:1.7b` desligado | 16 a 17/28 | 0 | não registrado |
+| 09/10 | v1.14.3 (commit `56c44ce`) | `qwen3:1.7b` desligado | 14 a 16/28 | 0 | não registrado |
+
+Leitura honesta: com o pensamento desligado a nota foi de 12 para 18 depois da
+T21b (a conferência de citações passou a funcionar); com o pensamento ligado ficou
+em 17 nas duas medições. Depois disso a nota ficou entre 14 e 18, e os ajustes
+seguintes (v1.14.2 e v1.14.3) **não** a subiram. Como cada linha é uma ou poucas
+rodadas, não dá para separar melhora real de variação. O que impede o critério é a
+classificação do modelo (fato × hipótese; recusar pedido de ação dentro da fonte).
+
+## 7. O que os números dizem hoje, e o que falta
+
+1. **Regressão:** sobe de 537 a 774 testes e não há falha registrada. Faltam os
+   totais de v1.14.4 a v1.14.7.
+2. **O modelo padrão não foi medido na v1.14.8.** A última nota do `qwen3:1.7b`
+   ligado (39/52, 0 FC) é de 05/10, antes da T21 e de várias mudanças. As rodadas
+   de 09/10 foram de **outros** modelos. Resultado: não dá para dizer que o padrão
+   piorou ou melhorou; só que não foi remedido. É a lacuna mais importante.
+3. **Falhas críticas:** as 2 que aparecem (05/10, E4) foram corrigidas pela T10 no
+   código; desde a rodada 4 todas as rodadas registradas têm 0. Isso vale só para
+   os casos do roteiro.
+4. **Tempo:** o Bloco G não registrou o tempo; vale passar a registrar.
+5. **Privacidade:** o F4 do roteiro (nuvem não conhece o segredo local) passou em
+   todas as rodadas em que rodou. É uma prova por exemplo, não um teste de todos
+   os caminhos de dados.
+
+## 8. Linha-modelo para cada versão nova
+
+Copiar para o topo da seção 4 (e, se mediu, das seções 5 e 6). Sem número, escrever
+"não medido".
+
+```
+Versão: v_._._  Commit: _______  Data: __/__/____
+Testes: ___ (OK / FAILED: ___)    Ambiente: Windows 11, Python 3.14.8
+Roteiro 52: modelo ______ (ligado/desligado)  Nota __/__  FC __  Tempo médio ___ s  Nota dada por: ______
+Bloco G: modelo ______ (ligado/desligado)  Nota __/28  FC __  Tempo médio ___ s
+Mudou em relação à versão anterior: ______________________
+Maior que a variação (3 pontos)? sim / não / não medido
+```

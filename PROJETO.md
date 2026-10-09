@@ -217,7 +217,9 @@ está aposentado.
    leitura, com pedido curto e sem a conclusão do autor). Corrigir no mesmo
    ramo; não há segunda rodada. Nas outras tarefas basta reler o próprio diff.
 5. Documentar no mesmo ramo: `HISTORICO.md` (topo), tirar do `BACKLOG.md` e do `BACKLOG-REFERENCIA.md`,
-   `VERSAO` e `PROJETO.md` se mudou a arquitetura.
+   `VERSAO` e `PROJETO.md` se mudou a arquitetura. Se a versão subiu, acrescentar a
+   linha da versão em `avaliacoes/METRICAS.md` (seção 4: total de testes e commit;
+   as notas do roteiro só se foram medidas, senão "não medido").
 6. Commit e `git push -u origin nome-da-tarefa`; conferir com
    `git ls-remote --heads origin nome-da-tarefa`.
 7. Relatório curto ao Flavio: o que mudou, por quê, e os comandos para testar.

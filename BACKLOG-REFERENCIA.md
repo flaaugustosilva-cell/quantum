@@ -775,11 +775,11 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
   código do Ollama, não na documentação) como segunda trava.
 - **Itens da revisão do código v1.12.0 (07/10), em ordem de prioridade:**
   (T19b, acima, cobre os itens 1.1 e 2.2 da revisão.)
-  1. **T22 — Métricas por versão** (documento, sem código): registrar a cada
-     versão **quatro números**: testes de regressão (os `unittest`, sem rede),
-     casos de capacidade (blocos do roteiro, nota humana), falhas críticas e
-     tempo médio por resposta. Assim "o QUANTUM melhorou" vira "X/52, N falhas
-     críticas a menos". Em `avaliacoes/`, que o QUANTUM nunca altera.
+  1. **T22 — Métricas por versão: FEITO em 09/10** (`avaliacoes/METRICAS.md`; os
+     quatro números, como medir, regras de comparação e a tabela preenchida com o
+     que já havia). Sobrou uma medição para o Flavio, **opcional e fora da ordem**:
+     remedir o padrão (`python avaliar_roteiro.py qwen3:1.7b ligado`) numa versão
+     recente, porque a última nota dele é de 05/10.
   2. **T23 — Limpeza de texto compartilhada:** hoje quase o mesmo código de
      "tirar escapes de terminal e caracteres invisíveis" aparece em
      `web_search.py`, `verifier.py`, `percepcao.py` e `experiencias.py`. Criar um

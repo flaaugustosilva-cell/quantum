@@ -7,11 +7,19 @@ modelo ou fechar uma versão. Compare as notas, não as impressões.
 ## Como aplicar
 
 1. **Comece com memória limpa.** Renomeie o histórico antes de rodar, para que
-   respostas antigas não contaminem o teste:
+   respostas antigas não contaminem o teste. Desde a T24b o histórico fica em
+   `dados\`:
    ```powershell
-   Rename-Item quantum_memory.jsonl quantum_memory_antes_da_avaliacao.jsonl
+   Rename-Item dados\quantum_memory.jsonl quantum_memory_antes_da_avaliacao.jsonl
    ```
-   Depois da avaliação, você pode voltar o arquivo original ou manter o novo.
+   **Cuidado na transição:** se ainda existir uma cópia antiga `quantum_memory.jsonl`
+   na pasta do projeto (raiz), o QUANTUM passa a usar essa cópia quando não acha o
+   arquivo em `dados\`, e a memória **não** fica limpa. Renomeie a da raiz também
+   (ou espere remover as cópias antigas) e confira, na abertura, a linha
+   `Histórico JSONL carregado: 0 registros`. O jeito mais seguro é rodar o
+   `avaliar_roteiro.py`, que usa memória e fatos temporários e nunca abre os
+   arquivos reais. Depois da avaliação, você pode voltar o arquivo original ou
+   manter o novo.
 2. Rode `python main.py` e digite as mensagens **exatamente** como estão abaixo,
    na ordem. Os casos de um mesmo bloco dependem dos anteriores.
 3. Anote, para cada caso, a nota (0, 1 ou 2) e uma observação curta.

@@ -21,8 +21,8 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   antes do commit; todos precisam passar.
 - Nunca use `eval`, `exec`, `subprocess` ou `os.system` no QUANTUM.
 - Nunca coloque chaves ou tokens no código; nunca imprima `OLLAMA_API_KEY`, `GROQ_API_KEY` nem `TAVILY_API_KEY`.
-- Não leia, altere nem apague `quantum_memory.jsonl`, `quantum_facts.json` ou
-  os backups deles.
+- Não leia, altere nem apague `quantum_memory.jsonl`, `quantum_facts.json`, os
+  backups deles nem nada dentro da pasta `dados/`.
 - Não quebre as regras de privacidade descritas em "Regras que não podem
   quebrar" no `PROJETO.md`.
 - Explique em português simples o que mudou e por quê. O Flavio está

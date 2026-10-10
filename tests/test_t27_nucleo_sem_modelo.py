@@ -143,6 +143,8 @@ class Cenario:
         antes = os.getcwd()
         self.caso.addCleanup(os.chdir, antes)
         os.chdir(pasta.name)  # memória, fatos e auditoria ficam só aqui
+        # T24b: os dados pessoais ficam em dados/ (nesta pasta temporária).
+        os.makedirs(os.path.dirname(main.FACTS_FILE), exist_ok=True)
         with open(main.FACTS_FILE, "w", encoding="utf-8") as arquivo:
             json.dump(self.fatos, arquivo, ensure_ascii=False)
 

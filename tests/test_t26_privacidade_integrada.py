@@ -264,6 +264,8 @@ class Sessao:
 
     def _semear(self):
         marcas = self.marcas
+        # T24b: os dados pessoais ficam em dados/ (nesta pasta temporária).
+        os.makedirs(os.path.dirname(MEMORY_FILE), exist_ok=True)
         with open(main.FACTS_FILE, "w", encoding="utf-8") as arquivo:
             json.dump({
                 "usuario": {"cor": marcas["FATO"]},

@@ -17,6 +17,11 @@ from memory import (
 )
 
 ARQUIVO_REAL = Path(__file__).resolve().parent.parent / "quantum_memory.jsonl"
+# T24b: depois da migração o histórico real fica em dados/; os dois lugares
+# são protegidos (a cópia antiga da raiz continua valendo até ser removida).
+ARQUIVO_REAL_DADOS = (
+    Path(__file__).resolve().parent.parent / "dados" / "quantum_memory.jsonl"
+)
 
 
 def _impressao_digital(caminho):
@@ -34,6 +39,7 @@ class TestCaminhoMemoriaReal(unittest.TestCase):
 class BaseMemoriaReal(unittest.TestCase):
     def setUp(self):
         self.impressao_real = _impressao_digital(ARQUIVO_REAL)
+        self.impressao_real_dados = _impressao_digital(ARQUIVO_REAL_DADOS)
         self.diretorio = tempfile.TemporaryDirectory()
         self.addCleanup(self.diretorio.cleanup)
         self.caminho = os.path.join(self.diretorio.name, "memoria.jsonl")
@@ -41,6 +47,9 @@ class BaseMemoriaReal(unittest.TestCase):
     def tearDown(self):
         # Os testes nunca podem tocar o histórico real do usuário.
         self.assertEqual(_impressao_digital(ARQUIVO_REAL), self.impressao_real)
+        self.assertEqual(
+            _impressao_digital(ARQUIVO_REAL_DADOS), self.impressao_real_dados
+        )
 
     def escrever_registros(self, registros):
         with open(self.caminho, "w", encoding="utf-8") as arquivo:

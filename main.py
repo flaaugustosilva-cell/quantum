@@ -32,7 +32,15 @@ from compreensao import (
     sha256_texto,
 )
 from limpeza_texto import limpar_para_modelo
+from caminhos_dados import (
+    aviso_arquivos_antigos,
+    caminho_dados,
+    garantir_pasta,
+    linhas_de_localizacao,
+    resolver_caminho,
+)
 from memory import (
+    MEMORY_FILE,
     Memory,
     eh_conhecimento_verificado,
     estado_verificacao as estado_verificacao_registro,
@@ -54,9 +62,13 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.10"
+VERSAO = "1.14.11"
 
-FACTS_FILE = "quantum_facts.json"
+# T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
+# existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
+FACTS_FILE = caminho_dados("quantum_facts.json")
+# O portão (autorizacao.py) não muda: quem o cria passa este caminho.
+ARQUIVO_AUDITORIA_DADOS = caminho_dados("quantum_auditoria.jsonl")
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
 # Registro no histórico quando o orquestrador recusa um pedido (T10).
 NOTA_RECUSA = (
@@ -85,11 +97,26 @@ Regras importantes:
 # MEMÓRIA ESTRUTURADA
 # ============================================================
 
+def _arquivos_de_dados():
+    """Os quatro arquivos de dados pessoais (rótulo, caminho padrão).
+
+    Lido na hora de usar, não na importação, para acompanhar quem troca os
+    caminhos (testes e scripts de avaliação). Só caminhos, nunca conteúdo.
+    """
+    return [
+        ("memória", MEMORY_FILE),
+        ("fatos", FACTS_FILE),
+        ("auditoria", ARQUIVO_AUDITORIA_DADOS),
+        ("experiências", experiencias.ARQUIVO_EXPERIENCIAS),
+    ]
+
+
 def carregar_fatos():
-    if not os.path.exists(FACTS_FILE):
+    caminho = resolver_caminho(FACTS_FILE)
+    if not os.path.exists(caminho):
         return {"usuario": {}, "quantum": {"nome": "QUANTUM"}}
     try:
-        with open(FACTS_FILE, "r", encoding="utf-8") as arquivo:
+        with open(caminho, "r", encoding="utf-8") as arquivo:
             fatos = json.load(arquivo)
             
         if "usuario" not in fatos: fatos["usuario"] = {}
@@ -101,11 +128,14 @@ def carregar_fatos():
 
 def salvar_fatos(fatos):
     try:
-        # Cria um backup seguro antes de sobrescrever
-        if os.path.exists(FACTS_FILE):
-            shutil.copy(FACTS_FILE, FACTS_FILE + ".bak")
+        # Grava onde os fatos estão (dados/, ou o antigo da raiz se for só ele)
+        caminho = resolver_caminho(FACTS_FILE)
+        garantir_pasta(caminho)  # só cria dados/ para o caminho padrão
+        # Cria um backup seguro, ao lado do arquivo, antes de sobrescrever
+        if os.path.exists(caminho):
+            shutil.copy(caminho, caminho + ".bak")
             
-        with open(FACTS_FILE, "w", encoding="utf-8") as arquivo:
+        with open(caminho, "w", encoding="utf-8") as arquivo:
             json.dump(fatos, arquivo, ensure_ascii=False, indent=4)
     except Exception as erro:
         print(f"⚠️ Erro ao salvar fatos: {erro}")
@@ -343,6 +373,9 @@ def mostrar_status(engine):
     print(f"Provedor: {status['provedor']}\nModelo: {status['modelo']}\nAtivo: {status['ativo']}\nMotivo: {status['motivo']}")
     if "pensamento" in status:
         print(f"Pensamento: {texto_pensamento(status['pensamento'])}")
+    print("Dados:")
+    for linha in linhas_de_localizacao(_arquivos_de_dados()):
+        print(f"  {linha}")
     print("--------------\n")
 
 def mudar_pensamento_local(engine, ligado):
@@ -932,6 +965,10 @@ def main():
     print(f"QUANTUM v{VERSAO} - Assistente científico")
     print("=" * 50)
 
+    # T24b: arquivo antigo na raiz é usado de lá, mas o Flavio é avisado.
+    for linha in aviso_arquivos_antigos(_arquivos_de_dados()):
+        print(linha)
+
     memoria = Memory()
     memoria.carregar()
     fatos = carregar_fatos()
@@ -958,6 +995,17 @@ def main():
             interrupcao_confirmacao["ocorreu"] = True
             raise
 
+    # A auditoria só de acréscimo fica em dados/ (ou no arquivo antigo da raiz,
+    # se for só ele). O portão grava antes de executar, então a pasta precisa
+    # existir já: criar uma pasta vazia não mexe em nenhum dado.
+    arquivo_auditoria = resolver_caminho(ARQUIVO_AUDITORIA_DADOS)
+    try:
+        garantir_pasta(arquivo_auditoria)
+    except OSError:
+        print(
+            "⚠️ Não consegui criar a pasta dados/: sem ela a auditoria falha "
+            "e o portão recusa as ações."
+        )
     portao = PortaoAutorizacao(
         registro={
             **REGISTRO_FERRAMENTAS,
@@ -965,6 +1013,7 @@ def main():
             **REGISTRO_LEITOR_PAGINAS,
         },
         ler_terminal=ler_confirmacao_portao,
+        arquivo_auditoria=arquivo_auditoria,
     )
     status = engine.status()
     print(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")

@@ -419,7 +419,9 @@ class TestComandoLerNoMain(unittest.TestCase):
             orquestrador.executar.return_value = resultado_modelo
 
         with tempfile.TemporaryDirectory() as pasta:
-            def criar_portao(registro, ler_terminal):
+            def criar_portao(registro, ler_terminal, arquivo_auditoria=None):
+                # T24b: o main passa o caminho de dados/; aqui a auditoria
+                # fica sempre na pasta temporária.
                 return PortaoAutorizacao(
                     registro=registro,
                     ler_terminal=ler_terminal,

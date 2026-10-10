@@ -19,14 +19,13 @@ aprender; "autonomia" é observação → diagnóstico → proposta → execuç�
 **Já feitas** (detalhes no `HISTORICO.md`): T21b, 2ª e 3ª rodadas do Bloco G, lentidão do
 modo local, programa de estudo de cibersegurança e decisão da T20, **T22**
 (`avaliacoes/METRICAS.md`), **T27** (teste do núcleo sem modelo), **T26** (teste integrado de privacidade; os números da tabela abaixo não
-foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9), **T23** (limpeza de texto compartilhada, v1.14.10; era o item 4).
+foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9), **T23** (limpeza de texto compartilhada, v1.14.10; era o item 4), **T24b** (pasta `dados/`, v1.14.11; era o item 5; o código está feito, **faltam só os passos manuais do Flavio**: ver `BACKLOG-REFERENCIA.md`, "Depois").
 
 ### Degrau 0 — Base medida
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 1 | **M1** — remedir o padrão (`qwen3:1.7b` ligado) no roteiro, na versão atual (**feita em 10/10: 38/52, 0 FC, 50,1 s; sem mudança detectável contra os 39/52 de 05/10**) | verificar / observação | Flavio roda; Sonnet baixo anota |
-| 5 | **T24b** — pasta `dados/` | arrumação | Claude Code, Sonnet alto |
 
 ### Degrau 1 — Compreender o que lê
 

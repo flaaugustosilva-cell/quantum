@@ -17,3 +17,5 @@ quantum_facts*.json*
 quantum_auditoria*.jsonl
 # Registro local de experiências (T14): fora do Git
 quantum_experiencias*.jsonl
+# Dados pessoais (T24b): memória, fatos, auditoria e experiências ficam em dados/
+dados/

@@ -34,8 +34,10 @@ def _url_http_segura(url):
 
     O link nunca é "limpo" para ser aceito: limpar mudaria o endereço (o
     ZWSP some e "exa<ZWSP>mple.com" viraria "example.com"). Por isso só as
-    pontas são aparadas e qualquer controle, invisível ou espaço dentro do
-    link o recusa. O texto devolvido é exatamente o que foi validado.
+    pontas são aparadas e qualquer controle (Cc), formatação invisível (Cf)
+    ou espaço dentro do link o recusa. O texto devolvido é exatamente o que
+    foi validado. Limite conhecido: invisíveis fora de Cc/Cf, homóglifos e
+    "usuario@" no endereço passam (ver "Depois" no BACKLOG-REFERENCIA.md).
     """
     if not isinstance(url, str) or len(url) > MAX_SOURCE_URL_LENGTH:
         return None

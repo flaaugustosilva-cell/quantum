@@ -122,7 +122,9 @@ def caractere_perigoso(caractere):
 def tem_invisiveis(texto):
     """True se o texto tem controle (Cc), formatação invisível (Cf) ou espaço.
 
-    Serve para RECUSAR (links), nunca para limpar: limpar um link e aceitá-lo
+    Não pega todo invisível: seletores de variação, U+034F, U+3164, U+2800 e
+    caracteres de uso privado não são Cc nem Cf. Serve para RECUSAR (links),
+    nunca para limpar: limpar um link e aceitá-lo
     mudaria o endereço (o ZWSP some e "exa<ZWSP>mple.com" viraria
     "example.com").
     """

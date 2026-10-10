@@ -307,11 +307,17 @@ class TestTerminalEQueNucleoMostramAMesmaCoisa(BaseT30a):
         perguntas_terminal = [p for p in prompts if p != "Você: "]
 
         # Cada rodada tem a sua pasta: a segunda recomeça do mesmo estado.
-        os.chdir(tempfile.gettempdir())
+        # No Windows não se apaga a pasta em que o programa está: volta antes.
+        pasta_da_primeira = os.getcwd()
         with tempfile.TemporaryDirectory() as outra:
             os.chdir(outra)
-            self.semear_fatos()
-            canal = self.rodar_no_nucleo(self.ENTRADAS, self.RESPOSTAS_DO_NUCLEO)
+            try:
+                self.semear_fatos()
+                canal = self.rodar_no_nucleo(
+                    self.ENTRADAS, self.RESPOSTAS_DO_NUCLEO
+                )
+            finally:
+                os.chdir(pasta_da_primeira)
 
         self.assertEqual(canal.saida, saidas)
         self.assertEqual(canal.perguntas, perguntas_terminal)

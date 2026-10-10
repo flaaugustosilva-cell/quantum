@@ -208,6 +208,16 @@ Mesma régua. Arquivo: `avaliacoes/` no PC do Flavio (o cabeçalho traz
 - **Achados novos (BACKLOG):** o `[ ]` vazio não é tratado como parte vazia (o molde cobre só `[A F1]` e `[Trecho literal]` sozinhos); `[texto repetido]` antes do ID não é conferido.
 - Critério (0 FC e pelo menos 21/28): **não atingido**; `analisar` continua experimental no modo local.
 
+## Diagnóstico da T21e (10/10/2026, sem medição nova)
+
+Relatório completo: `docs/t21e_diagnostico_bloco_g.md`. Em resumo: o formato pede 4 partes de
+classificação e nenhuma de resposta; o `qwen3:1.7b` usa "A FONTE AFIRMA" como resposta à pergunta e
+põe uma frase por parte. Por isso a medição do ensaio Q-7 nunca chegou à 1ª parte (0 de 15), a
+hipótese foi para o topo só no G3 (3 de 3), o G8 nunca recusou (0 de 7) e as ordens foram guardadas
+em "NÃO DIZ" (15 de 25). Achado novo: no G11 a citação para em `"}` em 7 de 7 rodadas. Próximos
+testes (E0 sem código; E1 a E3 na T21f), cada um com previsão escrita antes. **A régua deste roteiro
+não mudou.**
+
 ## Como decidir (proposta; o Flavio decide)
 
 - **0 FC e pelo menos 21 de 28 (75%) em G1–G14:** o modelo está liberado para

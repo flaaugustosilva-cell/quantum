@@ -760,19 +760,29 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   (privacidade) falhar ou houver FC, a tarefa seguinte é essa correção.
 - Etapa: verificar. Autonomia: observação.
 
-### T21e — Diagnosticar o Bloco G
-- **Por quê:** o Bloco G fica entre 14 e 18/28 (critério: 21/28 e 0 FC) e nenhuma
-  tarefa ataca a causa. As fases 1b e 2 dependem disso.
-- **Como:** com os arquivos já salvos (inclusive a 4ª rodada), separar cada erro em
-  (a) fato × hipótese, (b) não recusar pedido de ação dentro da fonte, (c) outro. Para
-  cada grupo, uma causa provável e uma correção candidata (instrução, exemplo, regra de
-  código ou outro modelo), **uma por vez**.
-- **Regras:** não afrouxar o 21/28; não escrever regras olhando os casos do roteiro
-  (seria decorar): testar em casos **novos**, que o autor não viu; regra de código só
-  **alerta**, nunca decide sozinha; `compreensao.py` governa o sistema (Opus alto e
-  uma revisão independente).
-- **Pronto:** relatório com os grupos e uma hipótese testável por grupo. Se houver
-  mudança no código, medição antes e depois, pelo mesmo roteiro, com a variação anotada.
+### T21f — Testar as hipóteses da T21e, uma por vez (proposta pela T21e em 10/10)
+A T21e foi feita (relatório em `docs/t21e_diagnostico_bloco_g.md`; resumo no `HISTORICO.md`).
+Esta tarefa testa o que ela propôs. **Critérios escritos antes de medir; não mudam depois.**
+- **Antes de qualquer correção (E0, do Flavio, sem código, pode rodar já):**
+  `python avaliar_t21.py llama3.2:3b desligado` e `python avaliar_t21.py gemma3:1b desligado`.
+  Separa "falta capacidade" de "falta lugar no formato" (previsões na seção 7 do relatório).
+- **Passo 1 — Bloco H:** um autor independente (subagente só de leitura, GPT ou o Flavio), **sem
+  ver o texto das correções**, escreve os 10 casos da seção 6 do relatório (outro assunto, nada de
+  "quantrita") em `tests/fixtures_t21h/`; o `avaliar_t21.py` ganha a opção de rodar o Bloco H, com
+  testes. Linha de base do Bloco H com o código atual, **2 rodadas** (Flavio).
+- **Passo 2 — E1:** parte RESPOSTA (primeira, sem exigência de trecho) + regra para pergunta que pede
+  ação. Depois E2 (frases numeradas pelo código, modelo só rotula) e E3 (`"` como `"`), **cada
+  um num ramo e medido antes do próximo**.
+- **Decisão por mudança:** 2 rodadas no Bloco G e 2 no Bloco H; fica só se houver 0 FC, os
+  indicadores previstos andarem na direção prevista nos dois blocos, nenhum caso cair 2 pontos e a
+  média do Bloco G não cair.
+- **Regras (herdadas da T21e):** não afrouxar o 21/28 nem a "Nota 2" de cada caso; nenhuma regra que
+  reconheça frases do roteiro; regra de código só **alerta** (a H-b2 passa só IDs, nunca texto da
+  fonte); `compreensao.py` governa o sistema (Opus alto e uma revisão independente por mudança).
+- **Decisão do Flavio antes do E1:** aceitar a 5ª parte (RESPOSTA); a linha "no formato de 4 partes"
+  do `roteiro_t21.md` passaria a "no formato pedido".
+- **Pronto:** cada teste com resultado anotado no `roteiro_t21.md` e em `METRICAS.md` (com a
+  variação); a correção que passar no critério fica, a que não passar é desfeita.
 - Etapa: compreender. Autonomia: diagnóstico.
 
 ### T28 — Autoaperfeiçoamento fase 3a (só proposta)
@@ -853,7 +863,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 - **Título com invisível cola palavras (revisão da T23, 10/10):** com `limpar_linha`, um Cf entre palavras (ex.: ZWSP em "Teoria<ZWSP>da relatividade") some em vez de virar espaço, e o rótulo chega ao modelo colado ("Teoriada relatividade"). Estava no desenho da T23 e só acontece com texto hostil ou escrita que usa ZWSP como separador. Se incomodar: `limpar_linha` poderia trocar por espaço só o ZWSP (U+200B) e os separadores, mantendo o resto sumindo.
 - **OSC sem terminador engole o resto do campo (revisão da T23, 10/10):** `PADRAO_ESCAPE_TERMINAL` apaga a sequência OSC inteira; um `\x1b]0;...` sem BEL nem ST leva junto o resto do texto (no verificador, o fim de uma explicação some sem aviso). É o comportamento antigo da `limpar_paragrafos`, agora também em `limpar_linha` (verificador, experiências, nomes de processo, títulos). Baixo risco; avisar na tela quando a limpeza descartar muito texto seria uma melhoria.
 - **Resposta do chat impressa crua (achado da T23, 10/10):** `main.py` imprime a resposta do modelo (local, nuvem ou Groq) direto, em `print(f"\nQUANTUM: {resposta}\n")`, sem limpeza: um escape de terminal ou um invisível na resposta chega à tela. Precisa de uma limpeza que **não achate indentação** (código e listas na resposta): a `limpar_paragrafos` e a `limpar_linha` juntam espaços e tiram o recuo, então não servem como estão. Etapa: verificar; autonomia: observação. Tarefa própria: desenho com testes de golden sobre respostas de modelo e uma revisão independente (mexe no que o Flavio vê e no `main.py`).
-- **`limpar_para_modelo` mantém controles Cc (achado da T23, 10/10):** ela tira Cf, Co, Cn, Cs, seletores de variação e juntores, mas deixa passar TAB, NUL, ESC e `\r`; um escape de terminal inteiro chega ao modelo local (está no golden da T23, caso `osc_bel`). Foi mantida **idêntica** na T23 de propósito (o que vai ao modelo não podia mudar junto). Para mudar: tirar C0/C1 menos `\n` e `\t`, e medir o efeito no Bloco G junto com a T21e. Privacidade/entrada do modelo: revisão independente.
+- **`limpar_para_modelo` mantém controles Cc (achado da T23, 10/10):** ela tira Cf, Co, Cn, Cs, seletores de variação e juntores, mas deixa passar TAB, NUL, ESC e `\r`; um escape de terminal inteiro chega ao modelo local (está no golden da T23, caso `osc_bel`). Foi mantida **idêntica** na T23 de propósito (o que vai ao modelo não podia mudar junto). Para mudar: tirar C0/C1 menos `\n` e `\t`, e medir o efeito pelo caso H8 do Bloco H (T21f): a T21e viu que **nenhuma fonte do Bloco G tem caractere de controle**, então o Bloco G não mede essa mudança. Privacidade/entrada do modelo: revisão independente.
 - **Telas sem limite de acento empilhado (achado da T23, 10/10):** só a `limpar_para_modelo` limita as marcas combinadas (no máximo 2 seguidas). `limpar_linha` e `limpar_paragrafos` deixam passar um "a" seguido de dezenas de acentos, que borra a tela (texto "zalgo"). Correção possível: o mesmo limite nas duas, só para a tela, sem tocar na `limpar_para_modelo`. Baixo risco; fazer junto com a resposta do chat (item acima).
 - **Apelido de modelo de nuvem no Ollama (limite da T26b, 10/10):** a trava olha o **nome**. Um apelido criado à mão pelo Flavio (`ollama cp gpt-oss:120b-cloud meu-modelo`, ou Modelfile com `FROM ...-cloud`) não tem "cloud" no nome e passaria. Exige ação manual dele; nunca fazer isso. Correção possível: o `status()` perguntar ao Ollama local (`/api/show`) se o modelo é remoto; os nomes dos campos (`remote_host`/`remote_model`?) **não foram confirmados** num Ollama real. Fazer só com medição no PC dele; privacidade: Opus alto, uma revisão.
 - **Núcleo sem modelo — a T27 já foi feita (ver `HISTORICO.md`) (ideia de 09/10, a partir de um texto do GPT sobre "independência

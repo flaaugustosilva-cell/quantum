@@ -61,6 +61,9 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 concorrente e `contratos.py`; a "QUANTUM Linguagem" completa (só regras pontuais dentro da
 T21e); voz; redes sociais; fine-tuning; servidor remoto.
 
+**Pedida, sem posição na ordem:** **T30** — interface fora do terminal (só local, sem novos poderes;
+o Flavio decide onde entra). Desenho e critérios em `BACKLOG-REFERENCIA.md`.
+
 Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo,
 ideias com travas) e a lista **Depois** não entram na ordem: são consultadas
 quando uma tarefa da tabela tocar no assunto. Todos esses textos e os detalhes de

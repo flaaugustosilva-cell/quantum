@@ -794,6 +794,57 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   incluem tentar sair da pasta (`..`, links), sobrescrever, aprovar sem terminal e o
   freio (`parar`). Etapa: agir. Autonomia: execução autorizada.
 
+### T30 — Interface fora do terminal (pedida pelo Flavio em 10/10/2026; sem posição na ordem)
+- **Por quê:** hoje o QUANTUM só funciona no terminal. A interface é uma **nova
+  entrada e saída**, não um novo poder: nesta tarefa ela faz só o que o terminal já
+  faz, com as mesmas regras. Etapa do ciclo: nenhuma nova (é a conversa como interface).
+  Autonomia: a mesma de hoje (observação, diagnóstico e proposta); **nenhuma ação
+  que altere algo**. **A posição na "Ordem única" é decisão do Flavio**; sugestão:
+  a fase 1 depois do item 12 (a defesa e o diagnóstico já medidos) e a fase 2 só
+  depois da auditoria de marco (item 13).
+- **Desenho a decidir primeiro (Opus, alto, uma rodada):** duas opções e a escolha
+  fica registrada no desenho. **(A) página local** servida só em `127.0.0.1`, aberta no
+  navegador: mais agradável e a mais usada, mas abre uma porta no computador.
+  **(B) janela de desktop (tkinter)**: nenhuma porta aberta nem rede, mais simples e
+  mais segura, porém mais feia e só no próprio PC. A sugestão é (A) com as travas
+  abaixo; (B) vale se o Flavio preferir zero superfície de rede.
+- **Etapa 0 — T30a, preparação, sem mudar comportamento (Sonnet, alto):** tirar o
+  núcleo do `main()` (hoje um laço de `input()` e `print()`) para uma função que
+  recebe um texto e devolve a saída, para o terminal e a interface usarem o mesmo
+  código. Os testes T26 e T27 (privacidade e núcleo sem modelo) precisam continuar
+  verdes sem alteração; nenhuma regra muda.
+- **Fase 1 — só espelhar o terminal (Sonnet, alto; revisão independente Opus, alto,
+  porque cria entrada nova de texto e mexe em privacidade):**
+  - Servidor **só** em `127.0.0.1` (nunca `0.0.0.0`), porta fixa, biblioteca padrão
+    do Python (sem dependência nova), sem `eval`, `exec`, `subprocess` nem `os.system`.
+  - **Token aleatório por sessão**, mostrado só no terminal e exigido em toda
+    chamada; conferência de `Host` e `Origin` (contra páginas de outros sites
+    mandando pedidos ao servidor local); sem CORS.
+  - Tudo que vem de fora (Wikipédia, Tavily, leitura de páginas, respostas de
+    modelo) aparece como **texto puro, escapado**: nunca como HTML. Sem fontes,
+    imagens nem scripts de fora (nada sai do computador só por abrir a página).
+  - **Aprovação do portão continua só no terminal.** Qualquer ação que exija "sim" ou
+    `CONFIRMO A ACAO IRREVERSIVEL` aparece na interface como "confirme no terminal".
+    O botão da página nunca aprova nada. `autorizacao.py` não muda.
+  - Não serve nem lista nada de `dados/`; não grava conteúdo em log; as regras de
+    privacidade por provedor (`PROVEDORES_NUVEM`, `provider` de cada registro) valem
+    iguais.
+  - O comando `parar` (freio) funciona também pela interface.
+- **Pronto (fase 1):** testes novos provando: só `127.0.0.1`; chamada sem token, com
+  `Host` ou `Origin` errados é recusada; texto malicioso de fonte externa (marcas de
+  teste, tags HTML, `<script>`) chega escapado; os mesmos comandos dão a mesma saída
+  que o terminal; um teste integrado de privacidade no molde do T26 passando pela
+  interface (nada criado em modo local vai a uma nuvem); ação de risco acima de
+  `leitura` é recusada na interface; a suíte inteira passa e `autorizacao.py` está
+  idêntico. O Flavio confere à mão: abrir, conversar, `status`, `fatos`, `parar`.
+- **Fase 2 (só depois da auditoria de marco, desenho Opus alto):** aprovar ações
+  pela interface. Exige um canal de aprovação autenticado, ligado ao hash da ação e
+  de uso único, e a prova de que texto de modelo, de página ou de log não consegue
+  aprová-la. Sem isso, a aprovação fica só no terminal.
+- **Fora do escopo:** acesso de outros computadores ou da internet, contas de
+  usuário, voz, aplicativo de celular. Isso é "servidor remoto", que está em
+  "Adiado de propósito".
+
 ## Depois
 
 - **Links: o que a recusa da T23 ainda não pega (revisão independente da T23, 10/10):** `_url_http_segura` recusa Cc, Cf e espaço, mas passam invisíveis que não são Cc nem Cf (seletores de variação FE0F e E0100, U+034F, Hangul filler U+3164/U+115F, braille U+2800, U+180B, uso privado, não atribuídos, surrogate solto), homóglifos (cirílico "а"), ponto de largura total e `usuario@` no endereço (o `validar_link` do `ler` já recusa credenciais; os links da Tavily, Wikipédia e OpenAlex só são mostrados, nunca abertos). Correção possível: usar `caractere_perigoso` e checar o host em ASCII/punycode. Não é regressão (o código antigo também deixava passar). Privacidade de links: revisão independente.

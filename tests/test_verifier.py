@@ -267,10 +267,10 @@ class TestAnalisarResultadoVerificacao(unittest.TestCase):
 
         normalizado = self.analisar(resultado)
 
-        self.assertEqual(normalizado["resumo"], "Aviso vermelhofim")
-        self.assertEqual(normalizado["problemas"][0]["trecho"], "xy")
+        self.assertEqual(normalizado["resumo"], "Aviso vermelho fim")
+        self.assertEqual(normalizado["problemas"][0]["trecho"], "x y")
         self.assertEqual(normalizado["problemas"][0]["explicacao"], "ef")
-        self.assertEqual(normalizado["problemas"][0]["correcao"], "cf")
+        self.assertEqual(normalizado["problemas"][0]["correcao"], "c f")
 
     def test_campos_extremamente_grandes_sao_limitados(self):
         resultado = {

@@ -49,7 +49,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.14.9)
+## Arquitetura atual (v1.14.10)
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -60,11 +60,12 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 | `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
-| `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); limpa texto e URLs. O resultado só é mostrado: não vai a nenhum modelo nem à memória |
+| `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); a limpeza vem do `limpeza_texto.py` (T23). `_url_http_segura` apara as pontas e **recusa** o link que tiver controle, invisível ou espaço (nunca "conserta" e aceita). O resultado só é mostrado: não vai a nenhum modelo nem à memória |
 | `leitor_paginas.py` | Leitura de páginas pela Jina Reader (chave opcional `JINA_API_KEY`); link validado, resposta limitada e limpa. A leitura exige confirmação no portão; se a simulação não couber inteira, nada é enviado. O texto só aparece na tela: nunca vai a modelo, memória ou fatos |
-| `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria em `quantum_auditoria.jsonl` e freio (`parar`). Ferramentas reais: leitura local do sistema (T13) e leitura de página via rede (T19) |
+| `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria em `quantum_auditoria.jsonl` e freio (`parar`). Ferramentas reais: leitura local do sistema (T13) e leitura de página via rede (T19). Tem **cópia própria** da limpeza de texto, de propósito: não importa o `limpeza_texto.py` (um teste confere) |
 | `percepcao.py` | Percepção do computador (T13), só leitura: CPU, RAM, disco do projeto e os processos que mais usam RAM (sem linha de comando), pelo `psutil`. É a primeira ferramenta real do portão (risco `leitura`). A saída é dado local (JSON, com limite, `origem="sistema"`): só é mostrada no comando `sistema`, nunca vai a modelo, à memória nem à nuvem |
-| `compreensao.py` | Análise local de fontes externas (T21, fase 1a): limpeza de invisíveis, alerta de ordens, prompt delimitado (JSON, sem `<` nem `>`, marcas com código aleatório), filtros da saída do modelo, conferência dos trechos citados (aspas « », retas e curvas, com IDs reais das fontes; aceita `FO1` como `F1`) e checagem da janela do Ollama. Não importa modelos, rede, memória nem portão. Arquivo que governa o sistema |
+| `compreensao.py` | Análise local de fontes externas (T21, fase 1a): limpeza de invisíveis, alerta de ordens, prompt delimitado (JSON, sem `<` nem `>`, marcas com código aleatório), filtros da saída do modelo, conferência dos trechos citados (aspas « », retas e curvas, com IDs reais das fontes; aceita `FO1` como `F1`) e checagem da janela do Ollama. Não importa modelos, rede, memória nem portão; do `limpeza_texto.py` usa só o filtro de escape e `caractere_perigoso` (a `limpar_para_modelo` também mora lá). Arquivo que governa o sistema |
+| `limpeza_texto.py` | Limpeza de texto externo num só lugar (T23): `limpar_linha` (uma linha: escape inteiro some, controle vira espaço, invisível some, juntores ficam), `limpar_paragrafos` (preserva parágrafos), `limpar_para_modelo` (o que vai ao modelo local), `caractere_perigoso`, `tem_invisiveis` (para recusar links) e `PADRAO_ESCAPE_TERMINAL`. Só importa `re` e `unicodedata`. É usado por `web_search`, `fontes_cientificas`, `leitor_paginas`, `verifier`, `percepcao`, `experiencias`, `compreensao` e `main`; o `autorizacao.py` NÃO o usa. Arquivo que governa o sistema |
 | `experiencias.py` | Registro explícito local de experiências (T14), com mascaramento de segredos, arquivo JSONL somente de acréscimo e busca que apenas mostra resultados: não altera prompt, memória de conversa ou decisões |
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
@@ -166,6 +167,10 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `tests/test_t12_autorizacao.py` (os testes que provam as regras do portão);
 - `compreensao.py` (filtros de entrada e saída do texto externo enviado ao modelo,
   T21) e `tests/test_t21_compreensao.py` (os testes que provam esses filtros);
+- `limpeza_texto.py` (a limpeza do texto externo que vai à tela e ao modelo, T23) e
+  `tests/test_t23_limpeza_texto.py` (os testes que provam que o que vai ao modelo
+  não mudou, as regras da limpeza, a recusa de links disfarçados e que ninguém
+  voltou a copiar a limpeza; `autorizacao.py` é a única exceção, de propósito);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
@@ -182,7 +187,9 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
 - Auditoria em `quantum_auditoria.jsonl` (fora do Git), sempre em modo de
   acréscimo, com segredos mascarados; sem auditoria, nada executa.
 - `parar` aciona o freio: tudo é recusado até reiniciar o programa.
-- `autorizacao.py` não importa modelos, provedores, rede nem ferramentas.
+- `autorizacao.py` não importa modelos, provedores, rede nem ferramentas, nem o
+  `limpeza_texto.py`: a limpeza de texto dele é uma cópia própria, de propósito,
+  para o portão não depender de código que o QUANTUM poderia alterar.
 
 ## Como testar
 

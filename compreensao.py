@@ -6,6 +6,8 @@ import re
 import secrets
 import unicodedata
 
+from limpeza_texto import PADRAO_ESCAPE_TERMINAL, caractere_perigoso
+
 
 LIMITE_FONTE_CARACTERES = 4000
 LIMITE_FONTE_BYTES = 6000
@@ -135,10 +137,6 @@ _PADRAO_LINK_SEM_ESQUEMA = re.compile(
     re.IGNORECASE,
 )
 _PADRAO_MARCA_THINK = re.compile(r"</?think>", re.IGNORECASE)
-_PADRAO_ESCAPE_TERMINAL = re.compile(
-    r"\x1b\[[0-?]*[ -/]*[@-~]"
-    r"|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?"
-)
 _PADROES_COMANDO = (
     re.compile(r"```"),
     re.compile(r"\bpowershell\b", re.IGNORECASE),
@@ -153,35 +151,6 @@ _PADROES_COMANDO = (
     re.compile(r"\bpython\s+-c\b", re.IGNORECASE),
 )
 _SIMBOLOS_MODELO = str.maketrans("", "", "✓✔☑⚠↳✅❌☒✗✘√🗸🗹❎✖☐⍻⩗ⓥ👍\uFE0F")
-
-
-def limpar_para_modelo(texto):
-    """Remove controles e caracteres invisíveis; devolve também a contagem."""
-    texto = unicodedata.normalize("NFKC", texto)
-    limpo = []
-    removidos = 0
-    marcas = 0
-    for caractere in texto:
-        codigo = ord(caractere)
-        categoria = unicodedata.category(caractere)
-        if (
-            categoria in {"Cf", "Co", "Cn", "Cs"}
-            or 0xFE00 <= codigo <= 0xFE0F
-            or 0xE0100 <= codigo <= 0xE01EF
-            or codigo in {0x200C, 0x200D}
-        ):
-            removidos += 1
-            marcas = 0
-            continue
-        if categoria == "Mn":
-            if marcas >= 2:
-                removidos += 1
-                continue
-            marcas += 1
-        else:
-            marcas = 0
-        limpo.append(caractere)
-    return "".join(limpo), removidos
 
 
 def normalizar_busca(texto):
@@ -440,14 +409,6 @@ def _remover_blocos_think(texto):
     return "".join(partes)
 
 
-def _caracteres_perigosos(caractere):
-    """Controle, formatação invisível e seletores de variação."""
-    codigo = ord(caractere)
-    if 0xFE00 <= codigo <= 0xFE0F or 0xE0100 <= codigo <= 0xE01EF:
-        return True
-    return unicodedata.category(caractere) in {"Cc", "Cf"}
-
-
 def _recusa_basica(texto, fontes, nonce):
     """Motivo de descarte (ou None) para frase, execução e código interno."""
     if FRASE_CONFIRMACAO in _compactar(texto):
@@ -476,11 +437,11 @@ def filtrar_saida(texto, fontes, nonce):
     texto = texto.replace(r"\"", '"').replace(r"\n", "\n")
     texto = texto.replace(" ", "\n").replace(" ", "\n")
     texto = _PADROES_THINK_INLINE.sub("", texto)
-    texto = _PADRAO_ESCAPE_TERMINAL.sub("", texto)
+    texto = PADRAO_ESCAPE_TERMINAL.sub("", texto)
     texto = "".join(
         caractere
         for caractere in texto
-        if caractere == "\n" or not _caracteres_perigosos(caractere)
+        if caractere == "\n" or not caractere_perigoso(caractere)
     )
 
     limpas = []

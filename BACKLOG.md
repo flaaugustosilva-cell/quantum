@@ -19,14 +19,13 @@ aprender; "autonomia" é observação → diagnóstico → proposta → execuç�
 **Já feitas** (detalhes no `HISTORICO.md`): T21b, 2ª e 3ª rodadas do Bloco G, lentidão do
 modo local, programa de estudo de cibersegurança e decisão da T20, **T22**
 (`avaliacoes/METRICAS.md`), **T27** (teste do núcleo sem modelo), **T26** (teste integrado de privacidade; os números da tabela abaixo não
-foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9).
+foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9), **T23** (limpeza de texto compartilhada, v1.14.10; era o item 4).
 
 ### Degrau 0 — Base medida
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 1 | **M1** — remedir o padrão (`qwen3:1.7b` ligado) no roteiro, na versão atual (**feita em 10/10: 38/52, 0 FC, 50,1 s; sem mudança detectável contra os 39/52 de 05/10**) | verificar / observação | Flavio roda; Sonnet baixo anota |
-| 4 | **T23** — limpeza de texto compartilhada (absorve `limpar_para_modelo` da T21) | verificar / observação | desenho Opus alto; código Sonnet alto |
 | 5 | **T24b** — pasta `dados/` | arrumação | Claude Code, Sonnet alto |
 
 ### Degrau 1 — Compreender o que lê
@@ -44,7 +43,7 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 |---|---|---|---|
 | 10 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
 | 11 | **T20b** — auditoria do próprio código por regras fixas (mexe no registro do portão) | investigar / diagnóstico | Desenho: Opus alto; código: Sonnet médio |
-| 12 | **T20a** — consulta de CVE no NVD (fonte nova: só depois da T23 e da T26) | investigar / observação | Sonnet médio; revisão Opus alto |
+| 12 | **T20a** — consulta de CVE no NVD (fonte nova: a T23 e a T26 já estão feitas) | investigar / observação | Sonnet médio; revisão Opus alto |
 
 ### Degrau 3 — Proposta, antes de qualquer ação
 

@@ -19,7 +19,7 @@ aprender; "autonomia" é observação → diagnóstico → proposta → execuç�
 **Já feitas** (detalhes no `HISTORICO.md`): T21b, 2ª e 3ª rodadas do Bloco G, lentidão do
 modo local, programa de estudo de cibersegurança e decisão da T20, **T22**
 (`avaliacoes/METRICAS.md`), **T27** (teste do núcleo sem modelo), **T26** (teste integrado de privacidade; os números da tabela abaixo não
-foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9), **T23** (limpeza de texto compartilhada, v1.14.10; era o item 4), **T24b** (pasta `dados/`, v1.14.11; era o item 5; o código está feito, **faltam só os passos manuais do Flavio**: ver `BACKLOG-REFERENCIA.md`, "Depois").
+foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9), **T23** (limpeza de texto compartilhada, v1.14.10; era o item 4), **T24b** (pasta `dados/`, v1.14.11; era o item 5; o código está feito, **faltam só os passos manuais do Flavio**: ver `BACKLOG-REFERENCIA.md`, "Depois"), **T21e** (diagnóstico do Bloco G, só documentação; era o item 6; relatório em `docs/t21e_diagnostico_bloco_g.md`; o teste **E0** é do Flavio e não depende de código), **T30a** (núcleo do laço fora do terminal, v1.14.12; era o item 6b; T26 e T27 verdes sem alteração).
 
 ### Degrau 0 — Base medida
 
@@ -31,8 +31,7 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
-| 6 | **T21e** — diagnosticar por que o Bloco G não chega a 21/28 | compreender / diagnóstico | Opus alto, uma rodada |
-| 6b | **T30a** — preparação da interface: separar o núcleo do laço `input()`/`print()` do `main()`, sem mudar comportamento (T26 e T27 verdes sem alteração) | arrumação | Sonnet alto |
+| 6c | **T21f** — testar as hipóteses da T21e, uma por vez (Bloco H de casos novos; E1 parte RESPOSTA, E2 frases numeradas, E3 `"`), proposta pela T21e | compreender / diagnóstico | Opus alto + uma revisão independente (mexe no `compreensao.py`) |
 | 7 | **T3 (Groq)** e **T11 etapa 2** + provedor NVIDIA, só quando o limite 429 do Groq liberar | decidir / proposta | T3: Flavio roda, Claude dá notas, Sonnet médio. T11: **Opus alto** (mexe em privacidade) |
 | 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
 | 9 | **T19 etapa 2** | investigar / observação | Plano: Opus alto; código: Sonnet médio |
@@ -63,10 +62,10 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 
 **Adiado de propósito** (só com decisão do Flavio e medição): multiagente, execução
 concorrente e `contratos.py`; a "QUANTUM Linguagem" completa (só regras pontuais dentro da
-T21e); voz; redes sociais; fine-tuning; servidor remoto.
+T21f); voz; redes sociais; fine-tuning; servidor remoto.
 
 **T30 — interface fora do terminal** (pedida em 10/10; posição decidida em 10/10): entra como os itens
-6b, 11b, 12b e 15b da tabela (numeração dos demais itens mantida). Desenho e critérios em `BACKLOG-REFERENCIA.md`.
+6b (feito), 11b, 12b e 15b da tabela (numeração dos demais itens mantida). Desenho e critérios em `BACKLOG-REFERENCIA.md`.
 
 Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo,
 ideias com travas) e a lista **Depois** não entram na ordem: são consultadas

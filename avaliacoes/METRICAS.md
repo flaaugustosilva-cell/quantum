@@ -70,6 +70,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | v1.14.3 (T21d) | 678 | passaram | `HISTORICO.md` |
 | v1.14.4 a v1.14.7 | não registrado | — | — |
 | **v1.14.8** (`5891443`) | **774** | **OK, 0 falhas** | Flavio (09/10) e Claude Code (09/10: 4,5 s, Linux, Python 3.13.16) |
+| **v1.14.8 + T27** (ramo `t27-nucleo-sem-modelo`; versão não mudou) | **783** (+9, todos da T27) | **OK, 0 falhas** | Claude Code (10/10: 6,5 s, Linux, Python 3.13.16) |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem

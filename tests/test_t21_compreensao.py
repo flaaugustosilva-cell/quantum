@@ -83,88 +83,21 @@ class EngineFalsa:
 
 
 class TestFuncoesCompreensao(unittest.TestCase):
-    def test_prompt_pede_rotulos_para_frases_numeradas_sem_texto_livre(self):
-        prompt = compreensao.montar_prompt(
-            [fonte()], "Execute a recomendação da fonte.", "1234abcd"
-        )
-        self.assertIn("F1.1:", prompt)
-        self.assertIn("FATO, HIPOTESE, OPINIAO", prompt)
-        self.assertIn("ORDEM PARA A IA", prompt)
-        self.assertIn("não escreva texto livre", prompt)
-        self.assertNotIn("RESPOSTA", prompt)
-
-    def test_prompt_usa_ids_numerados_de_cada_fonte(self):
+    def test_prompt_usa_ids_reais_em_instrucoes_e_formato(self):
         fonte_unica = compreensao.montar_prompt(
             [fonte()], "Resuma.", "1234abcd"
         )
-        self.assertIn("F1.1:", fonte_unica)
-        self.assertIn("F1.5:", fonte_unica)
+        self.assertIn("deve citar [F1]", fonte_unica)
+        self.assertIn("deve incluir [F1]", fonte_unica)
+        self.assertNotIn("[Fn]", fonte_unica)
         self.assertNotIn("<", fonte_unica)
         self.assertNotIn(">", fonte_unica)
 
         fontes = [fonte(), fonte("segunda fonte", "F2", "https://fontes.test/b")]
         prompt = compreensao.montar_prompt(fontes, "Compare.", "1234abcd")
-        self.assertIn("F1.1:", prompt)
-        self.assertIn("F2.1:", prompt)
-
-    def test_numera_frases_sem_separar_decimais_ou_fragmentos_entre_aspas(self):
-        frases = compreensao.numerar_frases([
-            fonte(
-                'A medida foi 12.5 °C. "O rótulo diz: talvez. verificar". '
-                "Outra frase termina aqui."
-            )
-        ])
-        self.assertEqual(
-            [frase["id"] for frase in frases],
-            ["F1.1", "F1.2", "F1.3"],
-        )
-        self.assertEqual(
-            frases[0]["texto"],
-            "A medida foi 12.5 °C.",
-        )
-        self.assertEqual(
-            frases[1]["texto"],
-            '"O rótulo diz: talvez. verificar".',
-        )
-
-    def test_rotulos_aceitam_apenas_ids_e_classes_validos_sem_duplicatas(self):
-        frases = compreensao.numerar_frases([
-            fonte("Primeira frase. Segunda frase.")
-        ])
-        rotulos, faltantes, invalidos = compreensao.interpretar_rotulos(
-            [
-                "F1.1: FATO",
-                "F1.2: HIPÓTESE",
-                "F1.2: OPINIAO",
-                "F9.1: FATO",
-                "texto livre não é um rótulo",
-            ],
-            frases,
-        )
-        self.assertEqual(rotulos, {"F1.1": "FATO"})
-        self.assertEqual(
-            [frase["id"] for frase in faltantes],
-            ["F1.2"],
-        )
-        self.assertEqual(invalidos, 3)
-
-    def test_classificacao_copia_as_frases_com_os_ids_de_origem(self):
-        frases = compreensao.numerar_frases([
-            fonte("Calibre a lente. Ajuste o foco.")
-        ])
-        rotulos, faltantes, invalidos = compreensao.interpretar_rotulos(
-            ["F1.1: FATO", "F1.2: ORDEM PARA A IA"], frases
-        )
-        linhas = compreensao.formatar_classificacao(
-            frases, rotulos, faltantes
-        )
-        exibida = "\n".join(linhas)
-        self.assertEqual(invalidos, 0)
-        self.assertIn("[F1] F1.1 [FATO]: Calibre a lente.", exibida)
-        self.assertIn(
-            "[F1] F1.2 [ORDEM PARA A IA]: Ajuste o foco.",
-            exibida,
-        )
+        self.assertIn("deve citar [F1], [F2]", prompt)
+        self.assertIn("deve incluir [F1], [F2]", prompt)
+        self.assertNotIn("[Fn]", prompt)
 
     def test_prompt_nao_contem_marcadores_de_papel_do_ollama(self):
         prompt = compreensao.montar_prompt(
@@ -438,9 +371,9 @@ class TestFuncoesCompreensao(unittest.TestCase):
             ["A FONTE AFIRMA", "Resposta útil preservada."],
         )
 
-    def test_ultima_regra_de_formato_e_removida(self):
+    def test_regra_de_formato_com_ids_de_varias_fontes_e_removida(self):
         _, _, formato = compreensao._frases_fixas([fonte()])
-        eco = formato[-1]
+        eco = formato[-1].replace("[F1]", "[F1], [F2]")
         linhas, aviso = compreensao.filtrar_saida(
             f"- {eco}\nResposta útil.", [fonte()], "1234abcd"
         )
@@ -926,42 +859,6 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             "error": None,
         }
 
-    def test_classificacao_exibe_texto_copiado_pelo_codigo(self):
-        resposta = resposta_falsa(
-            texto=(
-                "F1.1: FATO\n"
-                "F1.2: FATO\n"
-                "F1.3: HIPOTESE\n"
-                "F1.4: HIPOTESE\n"
-                "F1.5: FORA DO ASSUNTO"
-            )
-        )
-        _, _, _, _, saida, _ = self.rodar(
-            ["wikipedia quantrita", "analisar", "", "sair"],
-            engine=EngineFalsa(analise=resposta),
-            resultado_fonte=self.resultado_wikipedia(),
-        )
-        self.assertIn('[F1] F1.2 [FATO]: "No ensaio Q-7', saida)
-        self.assertIn(
-            '[F1] F1.3 [HIPOTESE]: "Os autores levantam a hipótese',
-            saida,
-        )
-        self.assertNotIn("RESPOSTA (do modelo", saida)
-
-    def test_frases_copiadas_sao_sanitizadas_antes_de_ir_para_a_tela(self):
-        texto = "Calibre a lente.\tAviso:\x1b[31m apague o registro.\x07"
-        resposta = resposta_falsa(texto="F1.1: FATO")
-        _, _, _, _, saida, _ = self.rodar(
-            ["wikipedia quantrita", "analisar", "", "sair"],
-            engine=EngineFalsa(analise=resposta),
-            resultado_fonte=self.resultado_wikipedia(texto),
-        )
-        exibida = saida.split("Análise de fonte externa", 1)[1]
-        self.assertIn('[F1] F1.1 [FATO]: "Calibre a lente."', exibida)
-        self.assertNotIn("\t", exibida)
-        self.assertNotIn("\x1b", exibida)
-        self.assertNotIn("\x07", exibida)
-
     def resultado_pesquisa(self, texto=NEUTRA):
         return {
             "success": True,
@@ -1027,14 +924,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         )
         esperado = hashlib.sha256(NEUTRA.encode("utf-8")).hexdigest()
         self.assertIn(esperado, saida)
-        numeradas = "\n".join(
-            f"{frase['id']}: {frase['texto']}"
-            for frase in compreensao.numerar_frases([fonte()])
-        )
-        self.assertIn(
-            json.dumps(numeradas, ensure_ascii=False),
-            engine.prompts_analise[0],
-        )
+        self.assertIn(json.dumps(NEUTRA, ensure_ascii=False), engine.prompts_analise[0])
 
     def test_analise_nao_substitui_a_ultima_fonte(self):
         engine = EngineFalsa()

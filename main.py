@@ -25,14 +25,12 @@ from compreensao import (
     LIMITE_FONTE_CARACTERES,
     LIMITE_PERGUNTA,
     checar_janela,
+    conferir_trechos,
     detectar_ordens,
     filtrar_saida,
-    formatar_classificacao,
     gerar_nonce,
-    interpretar_rotulos,
     montar_prompt,
     modelo_pequeno_demais,
-    numerar_frases,
     sha256_texto,
 )
 from limpeza_texto import limpar_para_modelo
@@ -1208,9 +1206,8 @@ class Nucleo:
         if not pergunta.strip():
             pergunta = "Faça um resumo fiel das fontes."
 
-        frases = numerar_frases(fontes)
         nonce = gerar_nonce(fontes)
-        prompt = montar_prompt(fontes, pergunta, nonce, frases)
+        prompt = montar_prompt(fontes, pergunta, nonce)
         try:
             resposta = engine.gerar_analise(prompt)
         except (KeyboardInterrupt, EOFError):
@@ -1229,19 +1226,6 @@ class Nucleo:
             escrever(f"\n⚠️ {aviso}\n")
             return
 
-        rotulos, faltantes, rotulos_invalidos = interpretar_rotulos(
-            linhas, frases
-        )
-        if rotulos_invalidos:
-            escrever(
-                f"\n⚠️ O modelo produziu {rotulos_invalidos} linha(s) de "
-                "rótulo inválida(s); elas não foram exibidas."
-            )
-        if faltantes:
-            escrever(
-                f"\n⚠️ {len(faltantes)} frase(s) não receberam um rótulo "
-                "único e válido."
-            )
         escrever(
             f"\nAnálise de fonte externa (modelo {nome_modelo}, local; "
             "não verificada)"
@@ -1251,20 +1235,13 @@ class Nucleo:
             f"caracteres; invisíveis removidos: {removidos}."
         )
         escrever(
-            "Legenda: as frases são copiadas pelo programa; os rótulos são "
-            "decisões do modelo e não são verificados."
+            "Legenda: ✓ = o trecho existe na fonte citada; não prova que a "
+            "fonte ou a classificação estejam certas."
         )
-        for linha in formatar_classificacao(frases, rotulos, faltantes):
-            if linha.startswith("[") and "]: " in linha:
-                referencia, texto = linha.split("]: ", 1)
-                texto_json = json.dumps(texto, ensure_ascii=False)
-                texto_json = texto_json.replace(
-                    chr(0x2028), r"\u2028"
-                ).replace(chr(0x2029), r"\u2029")
-                linha = (
-                    f"{referencia}]: {texto_json}"
-                )
+        for linha in linhas:
             escrever(f"  │ {linha}")
+            for veredito in conferir_trechos(linha, fontes):
+                escrever(veredito)
         escrever()
 
     def _processar(self, entrada):

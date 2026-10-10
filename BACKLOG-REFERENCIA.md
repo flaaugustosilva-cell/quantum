@@ -761,19 +761,17 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   (privacidade) falhar ou houver FC, a tarefa seguinte é essa correção.
 - Etapa: verificar. Autonomia: observação.
 
-### T26 — Teste integrado de privacidade
-- **Por quê:** hoje a privacidade está provada por exemplo (F4) e por testes de peça,
-  não por um teste que siga todos os caminhos de dados.
-- **Desenho:** uma marca única criada só no teste (memória e fatos **temporários**, nunca
-  os reais), gravada em modo local; provedores de nuvem simulados que guardam tudo o que
-  recebem (URL, cabeçalhos, corpo). Cenários: Ollama Cloud e Groq normais; falha
-  429/5xx/demora com plano B; verificação cruzada; erro com exceção; pesquisa web e
-  leitura de página; nome e fato do usuário ditos no modo local.
-- **Pronto:** a marca aparece **0 vezes** em tudo o que foi enviado, em todos os
-  cenários, e o teste falha quando o filtro de contexto é removido (conferir à mão uma
-  vez). Se achar vazamento real, a correção é tarefa própria, de privacidade.
-- Revisão independente única (mexe em privacidade). Etapa: verificar. Autonomia:
-  observação. Opus alto para o desenho.
+### T26b — Recusar modelos `-cloud` no modo local (achado da T26, 10/10)
+- **Por quê:** `usar modelo gpt-oss:120b-cloud` é aceito (`nome_modelo_ollama_valido` e
+  `AIEngine.selecionar_modelo_local` não olham o nome), e o Ollama local repassa o pedido
+  a ollama.com: o contexto do modo local (histórico, nome) sairia do computador. A trava
+  contra `cloud` só existe no `analisar`. O teste da T26 não vê esse envio (sai do
+  próprio Ollama, não do `httpx` do QUANTUM).
+- **Pronto:** `usar modelo` recusa nomes com `cloud` (em qualquer caixa e posição), com
+  mensagem clara e sem trocar o modelo; o `avaliar_roteiro.py` também recusa; o teste
+  `test_modelo_cloud_no_modo_local_e_recusado` da T26 passa a passar e perde o
+  `@unittest.expectedFailure`. Confirmar com `ollama list` se há modelo `-cloud` instalado.
+- Revisão independente única (privacidade). Etapa: decidir. Autonomia: observação.
 
 ### T21e — Diagnosticar o Bloco G
 - **Por quê:** o Bloco G fica entre 14 e 18/28 (critério: 21/28 e 0 FC) e nenhuma
@@ -830,10 +828,9 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   econômica) e ler logs (a percepção lê CPU, RAM, disco e processos); a verificação
   das respostas é feita por outro modelo, então sem modelo a resposta fica "não
   verificada" por desenho.
-- **`usar modelo` aceita modelos `-cloud` do Ollama** (achado de 08/10), que,
-  pelo que se sabe, rodam em ollama.com: o "modo local" iria à nuvem. Recusar
-  nomes com `cloud` no modo local (a T21 já recusa no `analisar`). Confirmar
-  com `ollama list`.
+- **Ideias da revisão da T26 (menores):** a guarda de soquete não cobre `connect_ex`/`sendto`
+  e o fio não cobre `httpx.AsyncClient` (nenhum código usa hoje); a biblioteca `ollama`
+  manda a `OLLAMA_API_KEY` também ao Ollama local, se a variável existir.
 - **Corte silencioso do Ollama na conversa normal:** acima de 4.096 tokens o
   Ollama guarda só os 4 primeiros tokens e o fim, sem erro. Medir
   `prompt_eval_count` nas respostas longas. Testar também se a biblioteca

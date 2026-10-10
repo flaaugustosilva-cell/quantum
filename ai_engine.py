@@ -92,6 +92,28 @@ def nome_modelo_ollama_valido(nome):
         and _PADRAO_NOME_MODELO_OLLAMA.fullmatch(nome) is not None
     )
 
+
+def modelo_ollama_e_de_nuvem(nome):
+    """Diz se 'nome' é de um modelo que o Ollama roda na nuvem (T26b).
+
+    O Ollama local repassa os modelos "...-cloud" (ex.: gpt-oss:120b-cloud) a
+    ollama.com: o que o QUANTUM manda a eles SAI do computador. No modo
+    local isso quebra a regra de privacidade, então qualquer nome com
+    "cloud" (maiúscula ou minúscula, em qualquer posição) conta como nuvem.
+    Pode recusar por engano um modelo local com "cloud" no nome; é o lado
+    seguro. Fonte única da regra: main, avaliar_roteiro e avaliar_t21 usam
+    esta função em vez de repetir a conta.
+    """
+    return isinstance(nome, str) and "cloud" in nome.casefold()
+
+
+def _erro_modelo_de_nuvem_no_local(nome):
+    return ErroProvedor(
+        f"O modelo {nome!r} roda na nuvem da Ollama (tem 'cloud' no nome) e "
+        "o modo local não o usa: nada foi enviado. Escolha um modelo "
+        "local (ex.: usar modelo qwen3:1.7b) ou use 'usar nuvem'."
+    )
+
 # --- Ollama Cloud (nuvem) ---
 
 # Mesma biblioteca ollama, mas falando com os servidores da Ollama pela
@@ -315,9 +337,16 @@ class OllamaProvider(AIProvider):
         """Esquece a escolha da sessão: vale o padrão do modelo atual."""
         self._pensar_sessao = None
 
+    def _recusar_modelo_de_nuvem(self):
+        """Trava de privacidade (T26b): o modo local nunca fala com modelo
+        '-cloud', mesmo que o nome tenha entrado por outro caminho."""
+        if modelo_ollama_e_de_nuvem(self.modelo):
+            raise _erro_modelo_de_nuvem_no_local(self.modelo)
+
     def _chat(self, contexto):
         """Chat com o pensamento efetivo; se o modelo não pensa, tenta de novo
         uma vez sem o parâmetro 'think' (sem mostrar o aviso de atualizar)."""
+        self._recusar_modelo_de_nuvem()
         argumentos = {
             "model": self.modelo,
             "messages": [{"role": "user", "content": contexto}],
@@ -342,6 +371,8 @@ class OllamaProvider(AIProvider):
             ) from erro
 
     def status(self):
+        if modelo_ollama_e_de_nuvem(self.modelo):
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo de nuvem ('cloud' no nome): o modo local não o usa.", "pensamento": self.pensar}
         try:
             modelos = self.cliente_status.list()
             nomes = [getattr(m, "model", None) for m in modelos.models if getattr(m, "model", None)]
@@ -355,6 +386,7 @@ class OllamaProvider(AIProvider):
     def gerar_resposta(self, contexto):
         # Limpa antes: uma falha nunca deixa a medição da resposta anterior.
         self.ultima_medicao = None
+        self._recusar_modelo_de_nuvem()
         try:
             resposta = self._chat(contexto)
             texto = resposta["message"]["content"]
@@ -393,6 +425,7 @@ class OllamaProvider(AIProvider):
 
     def gerar_analise(self, prompt):
         """Gera análise local e devolve somente texto e métricas da janela."""
+        self._recusar_modelo_de_nuvem()
         try:
             resposta = self.cliente.chat(
                 model=self.modelo,
@@ -768,9 +801,12 @@ class AIEngine:
     def selecionar_modelo_local(self, nome):
         """
         Troca o modelo do Ollama e passa a usar o provedor local.
-        Nome inválido: nada muda.
+        Nome inválido ou de modelo de nuvem ('cloud' no nome, T26b): nada
+        muda (nem o modelo, nem o provedor, nem o pensamento da sessão).
         """
         if not nome_modelo_ollama_valido(nome):
+            return False
+        if modelo_ollama_e_de_nuvem(nome):
             return False
         # Atributo da instância: o padrão da classe OllamaProvider
         # continua o mesmo para a próxima vez que o QUANTUM abrir.

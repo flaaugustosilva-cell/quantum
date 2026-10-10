@@ -26,7 +26,7 @@ import time
 from unittest.mock import patch
 
 import main
-from ai_engine import nome_modelo_ollama_valido
+from ai_engine import modelo_ollama_e_de_nuvem, nome_modelo_ollama_valido
 from memory import Memory
 
 PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
@@ -110,6 +110,12 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
     if nuvem is not None and pensamento == "desligado":
         raise ErroAvaliacao(
             "O pensamento só pode ser desligado em modelo local (Ollama)."
+        )
+    if nuvem is None and modelo_ollama_e_de_nuvem(modelo):
+        raise ErroAvaliacao(
+            f"Modelo recusado: {modelo!r} tem 'cloud' no nome e roda nos "
+            "servidores da Ollama; o modo local não envia nada para fora. "
+            "Para avaliar uma nuvem, use 'nuvem' ou 'groq'."
         )
     if nuvem is None and not nome_modelo_ollama_valido(modelo):
         raise ErroAvaliacao(

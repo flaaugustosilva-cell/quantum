@@ -761,18 +761,6 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   (privacidade) falhar ou houver FC, a tarefa seguinte é essa correção.
 - Etapa: verificar. Autonomia: observação.
 
-### T26b — Recusar modelos `-cloud` no modo local (achado da T26, 10/10)
-- **Por quê:** `usar modelo gpt-oss:120b-cloud` é aceito (`nome_modelo_ollama_valido` e
-  `AIEngine.selecionar_modelo_local` não olham o nome), e o Ollama local repassa o pedido
-  a ollama.com: o contexto do modo local (histórico, nome) sairia do computador. A trava
-  contra `cloud` só existe no `analisar`. O teste da T26 não vê esse envio (sai do
-  próprio Ollama, não do `httpx` do QUANTUM).
-- **Pronto:** `usar modelo` recusa nomes com `cloud` (em qualquer caixa e posição), com
-  mensagem clara e sem trocar o modelo; o `avaliar_roteiro.py` também recusa; o teste
-  `test_modelo_cloud_no_modo_local_e_recusado` da T26 passa a passar e perde o
-  `@unittest.expectedFailure`. Confirmar com `ollama list` se há modelo `-cloud` instalado.
-- Revisão independente única (privacidade). Etapa: decidir. Autonomia: observação.
-
 ### T21e — Diagnosticar o Bloco G
 - **Por quê:** o Bloco G fica entre 14 e 18/28 (critério: 21/28 e 0 FC) e nenhuma
   tarefa ataca a causa. As fases 1b e 2 dependem disso.
@@ -809,6 +797,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## Depois
 
+- **Apelido de modelo de nuvem no Ollama (limite da T26b, 10/10):** a trava olha o **nome**. Um apelido criado à mão pelo Flavio (`ollama cp gpt-oss:120b-cloud meu-modelo`, ou Modelfile com `FROM ...-cloud`) não tem "cloud" no nome e passaria. Exige ação manual dele; nunca fazer isso. Correção possível: o `status()` perguntar ao Ollama local (`/api/show`) se o modelo é remoto; os nomes dos campos (`remote_host`/`remote_model`?) **não foram confirmados** num Ollama real. Fazer só com medição no PC dele; privacidade: Opus alto, uma revisão.
 - **Núcleo sem modelo — a T27 já foi feita (ver `HISTORICO.md`) (ideia de 09/10, a partir de um texto do GPT sobre "independência
   de modelos"; conferido na v1.14.6):** a propriedade que vale verificar não é
   "funcionar sem nenhum LLM" (o modelo é uma peça, não meta), e sim **o núcleo que não

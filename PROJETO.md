@@ -188,19 +188,6 @@ Desde 09/10/2026 o código é feito **só pelo Claude Code** (decisão do Flavio
 processo mais rápido, mais autônomo e econômico no limite do plano). O Copilot
 está aposentado.
 
-**Modo temporário com o Copilot (decisão do Flavio de 10/10/2026, para poupar o
-limite do Claude):** do item 6c até a interface da T30 fase 1 (item 12b) ficar
-**usável**, o **Copilot** (VS Code) faz o plano, o código, os testes, a
-documentação e o Git das tarefas da "Ordem única" (6c, 9, 10, 11, 11b, 12 e 12b;
-7 e 8 se voltarem à vez), seguindo este guia e o "Ciclo de uma tarefa" abaixo, e
-usa o modelo mais forte que tiver nos itens marcados "Opus alto". O **Claude só
-entra para uma revisão independente, só de leitura, em uma rodada**, nos itens 6c,
-11, 11b, 12 e 12b (a tabela do `BACKLOG.md` já pede revisão neles) e em qualquer
-tarefa que mexa em arquivo que governa o sistema, em privacidade ou em texto
-externo indo ao modelo; nesse período ele não programa. O Flavio roda os testes no
-PC e diz "pode juntar". Quando o Flavio disser que a interface está usável, volta
-a valer "só o Claude Code programa" e este parágrafo é removido.
-
 | Quem | Papel |
 |---|---|
 | **Flavio** | Escolhe a tarefa, roda as medições reais no PC (roteiros, Ollama) e decide o merge dizendo "pode juntar" |

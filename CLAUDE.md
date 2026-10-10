@@ -15,12 +15,6 @@ Antes de qualquer tarefa, leia:
 Só o Claude Code programa (Copilot aposentado em 09/10/2026). No início de cada
 tarefa, diga ao Flavio qual modelo e esforço usar. Um chat por tarefa.
 
-**Exceção temporária (decisão do Flavio de 10/10/2026):** do item 6c até a
-interface da T30 fase 1 (item 12b) ficar usável, o **Copilot** programa e o Claude
-só faz **revisão independente**: leia o diff do ramo indicado, **não edite
-arquivos**, uma rodada, achados curtos em português simples com a gravidade
-(crítica, média ou baixa). Detalhes em `PROJETO.md`, "Fluxo de trabalho".
-
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
 - Trabalhe numa tarefa por vez, num ramo próprio, nunca direto no `main` (exceto tarefa só de documentação, abaixo).

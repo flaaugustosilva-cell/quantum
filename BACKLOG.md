@@ -75,10 +75,6 @@ dela, por exemplo T20, ou o nome, por exemplo "Lentidão do modo local").
 
 ## Quem faz o quê
 
-**Exceção temporária (10/10/2026):** do item 6c até a interface da T30 fase 1 (item 12b)
-ficar usável, o **Copilot programa** e o Claude só faz a revisão independente (ver
-`PROJETO.md`, "Fluxo de trabalho"). Fora disso:
-
 Desde 09/10/2026: **só o Claude Code programa**; o Copilot está aposentado e o
 Flavio decide o merge (ver "Fluxo de trabalho" e "Economia do limite do plano"
 no `PROJETO.md`). Onde o texto antigo de uma tarefa diz "Copilot", leia

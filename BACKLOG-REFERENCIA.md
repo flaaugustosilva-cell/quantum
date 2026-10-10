@@ -483,7 +483,6 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
    como parte vazia (G12); (b) o `[texto repetido]` antes do ID (G14) não é
    conferido: decidir se entra no filtro. Só vale juntar a uma tarefa maior da
    `analisar`; o gargalo continua sendo a classificação do modelo.
-4. A T23 deve absorver `limpar_para_modelo()` e herdar os testes da T21.
 
 ### T20 — QUANTUM especialista em segurança cibernética (Fase 1 aprovada em 09/10)
 
@@ -797,6 +796,12 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## Depois
 
+- **Links: o que a recusa da T23 ainda não pega (revisão independente da T23, 10/10):** `_url_http_segura` recusa Cc, Cf e espaço, mas passam invisíveis que não são Cc nem Cf (seletores de variação FE0F e E0100, U+034F, Hangul filler U+3164/U+115F, braille U+2800, U+180B, uso privado, não atribuídos, surrogate solto), homóglifos (cirílico "а"), ponto de largura total e `usuario@` no endereço (o `validar_link` do `ler` já recusa credenciais; os links da Tavily, Wikipédia e OpenAlex só são mostrados, nunca abertos). Correção possível: usar `caractere_perigoso` e checar o host em ASCII/punycode. Não é regressão (o código antigo também deixava passar). Privacidade de links: revisão independente.
+- **Título com invisível cola palavras (revisão da T23, 10/10):** com `limpar_linha`, um Cf entre palavras (ex.: ZWSP em "Teoria<ZWSP>da relatividade") some em vez de virar espaço, e o rótulo chega ao modelo colado ("Teoriada relatividade"). Estava no desenho da T23 e só acontece com texto hostil ou escrita que usa ZWSP como separador. Se incomodar: `limpar_linha` poderia trocar por espaço só o ZWSP (U+200B) e os separadores, mantendo o resto sumindo.
+- **OSC sem terminador engole o resto do campo (revisão da T23, 10/10):** `PADRAO_ESCAPE_TERMINAL` apaga a sequência OSC inteira; um `\x1b]0;...` sem BEL nem ST leva junto o resto do texto (no verificador, o fim de uma explicação some sem aviso). É o comportamento antigo da `limpar_paragrafos`, agora também em `limpar_linha` (verificador, experiências, nomes de processo, títulos). Baixo risco; avisar na tela quando a limpeza descartar muito texto seria uma melhoria.
+- **Resposta do chat impressa crua (achado da T23, 10/10):** `main.py` imprime a resposta do modelo (local, nuvem ou Groq) direto, em `print(f"\nQUANTUM: {resposta}\n")`, sem limpeza: um escape de terminal ou um invisível na resposta chega à tela. Precisa de uma limpeza que **não achate indentação** (código e listas na resposta): a `limpar_paragrafos` e a `limpar_linha` juntam espaços e tiram o recuo, então não servem como estão. Etapa: verificar; autonomia: observação. Tarefa própria: desenho com testes de golden sobre respostas de modelo e uma revisão independente (mexe no que o Flavio vê e no `main.py`).
+- **`limpar_para_modelo` mantém controles Cc (achado da T23, 10/10):** ela tira Cf, Co, Cn, Cs, seletores de variação e juntores, mas deixa passar TAB, NUL, ESC e `\r`; um escape de terminal inteiro chega ao modelo local (está no golden da T23, caso `osc_bel`). Foi mantida **idêntica** na T23 de propósito (o que vai ao modelo não podia mudar junto). Para mudar: tirar C0/C1 menos `\n` e `\t`, e medir o efeito no Bloco G junto com a T21e. Privacidade/entrada do modelo: revisão independente.
+- **Telas sem limite de acento empilhado (achado da T23, 10/10):** só a `limpar_para_modelo` limita as marcas combinadas (no máximo 2 seguidas). `limpar_linha` e `limpar_paragrafos` deixam passar um "a" seguido de dezenas de acentos, que borra a tela (texto "zalgo"). Correção possível: o mesmo limite nas duas, só para a tela, sem tocar na `limpar_para_modelo`. Baixo risco; fazer junto com a resposta do chat (item acima).
 - **Apelido de modelo de nuvem no Ollama (limite da T26b, 10/10):** a trava olha o **nome**. Um apelido criado à mão pelo Flavio (`ollama cp gpt-oss:120b-cloud meu-modelo`, ou Modelfile com `FROM ...-cloud`) não tem "cloud" no nome e passaria. Exige ação manual dele; nunca fazer isso. Correção possível: o `status()` perguntar ao Ollama local (`/api/show`) se o modelo é remoto; os nomes dos campos (`remote_host`/`remote_model`?) **não foram confirmados** num Ollama real. Fazer só com medição no PC dele; privacidade: Opus alto, uma revisão.
 - **Núcleo sem modelo — a T27 já foi feita (ver `HISTORICO.md`) (ideia de 09/10, a partir de um texto do GPT sobre "independência
   de modelos"; conferido na v1.14.6):** a propriedade que vale verificar não é
@@ -832,14 +837,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
      que já havia). Sobrou uma medição para o Flavio, **opcional e fora da ordem**:
      remedir o padrão (`python avaliar_roteiro.py qwen3:1.7b ligado`) numa versão
      recente, porque a última nota dele é de 05/10.
-  2. **T23 — Limpeza de texto compartilhada:** hoje quase o mesmo código de
-     "tirar escapes de terminal e caracteres invisíveis" aparece em
-     `web_search.py`, `verifier.py`, `percepcao.py` e `experiencias.py`. Criar um
-     módulo único usado por eles. **Não** usar no `autorizacao.py`: ele tem a
-     própria cópia de propósito, para não depender de código que o QUANTUM poderia
-     alterar. Mexe na fronteira da governança: desenho com Opus, alto. Copilot,
-     Sonnet, médio. Roda a suíte inteira.
-  3. **T24b — pasta `dados/` (tarefa própria; a T24 já foi concluída):** hoje o
+  2. **T24b — pasta `dados/` (tarefa própria; a T24 já foi concluída):** hoje o
      código procura `quantum_memory.jsonl`, `quantum_facts.json`,
      `quantum_auditoria.jsonl`, `quantum_experiencias.jsonl` e os `.bak` na pasta
      atual (`memory.py`, `main.py`, `autorizacao.py`, `experiencias.py`,
@@ -855,7 +853,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
      (regra do `CLAUDE.md`); só o Flavio mexe neles. Sonnet, **alto**; plano
      revisado pelo Claude antes. Os `.bak` não são lixo: são cópia de segurança e
      só o Flavio decide apagar.
-  4. **Listas de "palavras-segredo"** (`autorizacao.py`, `leitor_paginas.py`,
+  3. **Listas de "palavras-segredo"** (`autorizacao.py`, `leitor_paginas.py`,
      `experiencias.py`): são diferentes em parte de propósito. Documentar num
      só lugar o que cada uma cobre; não unificar a do `autorizacao.py`.
 - **Lentidão do modo local (1 a 2 min por resposta, relato de 07/10):**

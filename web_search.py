@@ -6,12 +6,12 @@ usuário. Não entra no prompt de nenhum modelo nem é gravado na memória.
 
 import os
 import re
-import unicodedata
 from urllib.parse import urlsplit
 
 import httpx
 
 from ai_engine import ErroProvedor
+from limpeza_texto import limpar_linha, limpar_paragrafos, tem_invisiveis
 
 # Tavily: serviço de busca feito para assistentes de IA.
 # A chave fica só na variável de ambiente, nunca no código.
@@ -29,56 +29,21 @@ MAX_SOURCE_TITLE_LENGTH = 200
 MAX_SOURCE_URL_LENGTH = 2048
 
 
-def _limpar_texto(texto, limite):
-    texto = texto[:limite * 2]
-    texto = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", texto)
-    caracteres = []
-    for caractere in texto:
-        categoria = unicodedata.category(caractere)
-        if categoria in {"Cc", "Cf"} and caractere not in {"\u200c", "\u200d"}:
-            caracteres.append(" ")
-        else:
-            caracteres.append(caractere)
-    return " ".join("".join(caracteres).split())[:limite]
-
-
-_PADRAO_ESCAPE_TERMINAL = re.compile(
-    r"\x1b\[[0-?]*[ -/]*[@-~]"  # CSI (cores, limpar tela...)
-    r"|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?"  # OSC (título, hyperlink...)
-)
-
-
-def _limpar_resposta(texto, limite):
-    """Sanitiza a resposta web preservando parágrafos e listas."""
-    texto = texto[:limite * 2]
-    texto = texto.replace("\r\n", "\n").replace("\r", "\n")
-    texto = texto.replace(" ", "\n").replace(" ", "\n")
-    texto = _PADRAO_ESCAPE_TERMINAL.sub("", texto)
-
-    caracteres = []
-    for caractere in texto:
-        categoria = unicodedata.category(caractere)
-        if caractere == "\n" or caractere in {"‌", "‍"}:
-            caracteres.append(caractere)
-        elif categoria == "Cc":
-            caracteres.append(" ")
-        elif categoria == "Cf":
-            continue
-        else:
-            caracteres.append(caractere)
-
-    linhas = []
-    for linha in "".join(caracteres).split("\n"):
-        linha = " ".join(linha.split())
-        if linha or (linhas and linhas[-1]):
-            linhas.append(linha)
-    return "\n".join(linhas).strip()[:limite]
-
-
 def _url_http_segura(url):
+    """Devolve o link se for HTTP(S) válido e sem invisíveis; senão, None.
+
+    O link nunca é "limpo" para ser aceito: limpar mudaria o endereço (o
+    ZWSP some e "exa<ZWSP>mple.com" viraria "example.com"). Por isso só as
+    pontas são aparadas e qualquer controle (Cc), formatação invisível (Cf)
+    ou espaço dentro do link o recusa. O texto devolvido é exatamente o que
+    foi validado. Limite conhecido: invisíveis fora de Cc/Cf, homóglifos e
+    "usuario@" no endereço passam (ver "Depois" no BACKLOG-REFERENCIA.md).
+    """
     if not isinstance(url, str) or len(url) > MAX_SOURCE_URL_LENGTH:
         return None
-    limpa = _limpar_texto(url, MAX_SOURCE_URL_LENGTH)
+    limpa = url.strip()
+    if tem_invisiveis(limpa):
+        return None
     try:
         partes = urlsplit(limpa)
         if (
@@ -188,7 +153,7 @@ def _pesquisar_tavily(pergunta, chave, post=None):
             continue
         titulo = item.get("title")
         titulo = (
-            _limpar_texto(titulo, MAX_SOURCE_TITLE_LENGTH)
+            limpar_linha(titulo, MAX_SOURCE_TITLE_LENGTH)
             if isinstance(titulo, str)
             else ""
         )
@@ -205,7 +170,7 @@ def _pesquisar_tavily(pergunta, chave, post=None):
             # Mesma limpeza do que aparece na tela: o que o modelo recebe
             # na `analisar` não pode ter códigos de terminal nem invisíveis.
             trecho = " ".join(
-                _limpar_resposta(conteudo, TAVILY_MAX_TRECHO * 2).split()
+                limpar_paragrafos(conteudo, TAVILY_MAX_TRECHO * 2).split()
             )
             if not trecho:
                 continue
@@ -215,7 +180,7 @@ def _pesquisar_tavily(pergunta, chave, post=None):
             linhas_resposta.append(f"- {titulo or url}: {trecho}")
 
     resposta = "\n".join(linhas_resposta[:TAVILY_TRECHOS_MOSTRADOS])
-    resposta = _limpar_resposta(resposta, MAX_WEB_ANSWER_LENGTH)
+    resposta = limpar_paragrafos(resposta, MAX_WEB_ANSWER_LENGTH)
     if not resposta and fontes:
         resposta = "A Tavily não trouxe trechos; veja as fontes abaixo."
     if not resposta:

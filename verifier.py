@@ -1,8 +1,8 @@
 """Prompt construction and response parsing for scientific verification."""
 
 import json
-import re
-import unicodedata
+
+from limpeza_texto import limpar_linha
 
 
 _STATUS_VALIDOS = {"ok", "problemas", "inconclusivo"}
@@ -19,15 +19,8 @@ _MAX_CANDIDATOS = 20
 
 
 def _sanitizar_campo(texto):
-    """Limit verifier output and remove Unicode control characters."""
-    texto = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", texto)
-    sem_controles = "".join(
-        caractere
-        for caractere in texto
-        if unicodedata.category(caractere) not in {"Cc", "Cf"}
-        or caractere in {"\u200c", "\u200d"}
-    )
-    return sem_controles[:_LIMITE_CAMPO_TEXTO]
+    """Limit verifier output and remove terminal escapes and invisible characters."""
+    return limpar_linha(texto, _LIMITE_CAMPO_TEXTO)
 
 
 def _serializar_dado(texto):

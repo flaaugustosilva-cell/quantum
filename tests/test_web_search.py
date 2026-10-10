@@ -2,7 +2,8 @@ import os
 import unittest
 from unittest.mock import Mock, patch
 
-from web_search import MAX_WEB_ANSWER_LENGTH, _limpar_resposta, pesquisar_web
+from limpeza_texto import limpar_paragrafos
+from web_search import MAX_WEB_ANSWER_LENGTH, pesquisar_web
 
 
 class TestSemServicoDePesquisa(unittest.TestCase):
@@ -42,7 +43,7 @@ class TestLimpezaDaResposta(unittest.TestCase):
     def test_limita_tamanho_e_remove_escape_de_terminal(self):
         resposta = "A" * 2000 + "\x1b[2J" + "B" * 5000
 
-        limpa = _limpar_resposta(resposta, MAX_WEB_ANSWER_LENGTH)
+        limpa = limpar_paragrafos(resposta, MAX_WEB_ANSWER_LENGTH)
 
         self.assertEqual(len(limpa), 4000)
         self.assertNotIn("\x1b", limpa)
@@ -58,7 +59,7 @@ class TestLimpezaDaResposta(unittest.TestCase):
         )
 
         self.assertEqual(
-            _limpar_resposta(resposta, MAX_WEB_ANSWER_LENGTH),
+            limpar_paragrafos(resposta, MAX_WEB_ANSWER_LENGTH),
             "## Resumo\n\nParágrafo um.\n\n* item 1\n* item 2\n\n1. passo\n2. passo",
         )
 
@@ -69,7 +70,7 @@ class TestLimpezaDaResposta(unittest.TestCase):
             "Linha 3\tcom\x00controle‮ e bidi"
         )
 
-        limpa = _limpar_resposta(resposta, MAX_WEB_ANSWER_LENGTH)
+        limpa = limpar_paragrafos(resposta, MAX_WEB_ANSWER_LENGTH)
 
         self.assertEqual(
             limpa, "Linha 1 vermelha\nLinha 2 fim\nLinha 3 com controle e bidi"

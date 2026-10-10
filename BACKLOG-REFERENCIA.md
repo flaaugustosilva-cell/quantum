@@ -820,11 +820,18 @@ Esta tarefa testa o que ela propôs. **Critérios escritos antes de medir; não 
   **(B) janela de desktop (tkinter)**: nenhuma porta aberta nem rede, mais simples e
   mais segura, porém mais feia e só no próprio PC. A sugestão é (A) com as travas
   abaixo; (B) vale se o Flavio preferir zero superfície de rede.
-- **Etapa 0 — T30a, preparação, sem mudar comportamento (Sonnet, alto):** tirar o
-  núcleo do `main()` (hoje um laço de `input()` e `print()`) para uma função que
-  recebe um texto e devolve a saída, para o terminal e a interface usarem o mesmo
-  código. Os testes T26 e T27 (privacidade e núcleo sem modelo) precisam continuar
-  verdes sem alteração; nenhuma regra muda.
+- **Etapa 0 — T30a: FEITA em 10/10 (v1.14.12, ver `HISTORICO.md`).** O núcleo do laço é
+  `Nucleo.processar(texto)` no `main.py`, e tudo o que ele mostra ou pergunta passa por
+  um canal (`CanalTerminal`, `CanalColetor`). **O que ficou para o desenho e para a
+  fase 1:** (1) a simulação e a pergunta do portão saem direto no terminal do processo
+  (`autorizacao.py` guarda `print`; não mudou); sem terminal, o `CanalColetor` faz o
+  portão **recusar**. O desenho precisa dizer como a interface mostra "confirme no
+  terminal" e se a pergunta do portão ganha um canal próprio (a aprovação continua só
+  no terminal). (2) `memory.py` ainda tem 2 `print` de aviso (falha ao gravar o
+  registro) que não passam pelo canal. (3) O `Nucleo` atende **uma conversa por vez**:
+  um servidor com vários fios precisa serializar as chamadas (o canal em si é por fio).
+  (4) O `Nucleo` mora no `main.py` porque os testes trocam `main.print`, `main.AIEngine`
+  etc.; mover para outro módulo exige ajustar esses testes.
 - **Fase 1 — só espelhar o terminal (Sonnet, alto; revisão independente Opus, alto,
   porque cria entrada nova de texto e mexe em privacidade):**
   - Servidor **só** em `127.0.0.1` (nunca `0.0.0.0`), porta fixa, biblioteca padrão

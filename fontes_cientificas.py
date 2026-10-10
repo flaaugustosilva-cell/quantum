@@ -10,6 +10,7 @@ import re
 
 import httpx
 
+from leitor_paginas import validar_link
 from limpeza_texto import limpar_linha, limpar_paragrafos
 from web_search import MAX_SOURCE_TITLE_LENGTH, _url_http_segura
 
@@ -20,6 +21,9 @@ MAX_TERMO = 200  # caracteres
 MAX_RESUMO_WIKIPEDIA = 1500  # caracteres
 MAX_ARTIGOS = 5
 MAX_AUTORES = 3
+# Link de texto aberto maior que isso não é mostrado: a lista toda é cortada em
+# 4.000 caracteres e um link cortado no meio pareceria válido.
+MAX_LINK_ABERTO = 300
 
 WIKIPEDIA_API = "https://pt.wikipedia.org/w/api.php"
 OPENALEX_API = "https://api.openalex.org/works"
@@ -27,6 +31,10 @@ OPENALEX_API = "https://api.openalex.org/works"
 OPENALEX_VARIAVEL_CHAVE = "OPENALEX_API_KEY"
 
 _PADRAO_CHAVE = re.compile(r"[!#-&(-~]+")
+
+# Únicos status de acesso aberto que o QUANTUM mostra (documentação do
+# OpenAlex). Qualquer outro texto vindo do serviço é ignorado.
+_STATUS_ACESSO_ABERTO = frozenset({"diamond", "gold", "green", "hybrid", "bronze"})
 
 
 class ErroFonte(Exception):
@@ -43,6 +51,8 @@ def _resultado(servico, termo):
         "service": servico,
         # True quando o serviço respondeu, mas não achou nada.
         "vazio": False,
+        # Links de texto aberto (só o OpenAlex preenche); nunca são lidos sozinhos.
+        "links_abertos": [],
     }
 
 
@@ -146,11 +156,33 @@ def _chave_openalex():
     return chave if chave and _PADRAO_CHAVE.fullmatch(chave) else None
 
 
+def _acesso_aberto(item, url_principal):
+    """(texto do acesso, link aberto) a partir do campo `open_access`.
+
+    O link só é aceito se o `ler` também o aceitaria (`validar_link`: sem
+    credenciais, sem parâmetro de segredo, sem invisíveis) e só quando o
+    artigo está marcado como aberto. Nada é lido aqui: é só informação.
+    """
+    aberto = item.get("open_access")
+    if not isinstance(aberto, dict) or not isinstance(aberto.get("is_oa"), bool):
+        return "", None
+    if not aberto["is_oa"]:
+        return "acesso fechado", None
+    status = aberto.get("oa_status")
+    texto = "acesso aberto"
+    if isinstance(status, str) and status in _STATUS_ACESSO_ABERTO:
+        texto += f" ({status})"
+    link, erro = validar_link(aberto.get("oa_url"))
+    if erro or link == url_principal or len(link) > MAX_LINK_ABERTO:
+        link = None
+    return texto, link
+
+
 def _descrever_artigo(item):
     titulo = item.get("display_name") or item.get("title")
     titulo = limpar_linha(titulo, MAX_SOURCE_TITLE_LENGTH) if isinstance(titulo, str) else ""
     if not titulo:
-        return None, None
+        return None, None, None
 
     ano = item.get("publication_year")
     ano = (
@@ -174,8 +206,6 @@ def _descrever_artigo(item):
     if isinstance(citacoes, int) and not isinstance(citacoes, bool) and citacoes >= 0:
         citado = f"; citado {citacoes} {'vez' if citacoes == 1 else 'vezes'}"
 
-    linha = f"- {titulo} ({ano})" + (f" — {autores}" if autores else "") + citado
-
     url = None
     for candidato in (
         item.get("doi"),
@@ -186,10 +216,19 @@ def _descrever_artigo(item):
         url = _url_http_segura(candidato)
         if url:
             break
+    acesso, link_aberto = _acesso_aberto(item, url)
+    linha = (
+        f"- {titulo} ({ano})"
+        + (f" — {autores}" if autores else "")
+        + citado
+        + (f"; {acesso}" if acesso else "")
+    )
+    if link_aberto:
+        linha += f"\n→ texto aberto: {link_aberto}"
     fonte = {"title": f"{titulo} ({ano})"}
     if url:
         fonte["url"] = url
-    return linha, fonte
+    return linha, fonte, link_aberto
 
 
 def buscar_artigos(termo, get=None):
@@ -203,8 +242,9 @@ def buscar_artigos(termo, get=None):
     params = {
         "search": termo.strip(),
         "per_page": str(MAX_ARTIGOS),
+        # Só campos de primeiro nível: o OpenAlex recusa "open_access.oa_url".
         "select": "id,display_name,publication_year,authorships,doi,"
-                  "primary_location,cited_by_count",
+                  "primary_location,cited_by_count,open_access",
     }
     cabecalhos = {}
     chave = _chave_openalex()
@@ -217,15 +257,17 @@ def buscar_artigos(termo, get=None):
         return resultado
 
     itens = dados.get("results")
-    linhas, fontes = [], []
+    linhas, fontes, links_abertos = [], [], []
     if isinstance(itens, list):
         for item in itens[:MAX_ARTIGOS]:
             if not isinstance(item, dict):
                 continue
-            linha, fonte = _descrever_artigo(item)
+            linha, fonte, link_aberto = _descrever_artigo(item)
             if linha:
                 linhas.append(linha)
                 fontes.append(fonte)
+                if link_aberto:
+                    links_abertos.append(link_aberto)
 
     if not linhas:
         resultado["error"] = "O OpenAlex não encontrou artigos para esse termo."
@@ -235,4 +277,5 @@ def buscar_artigos(termo, get=None):
     resultado["success"] = True
     resultado["answer"] = limpar_paragrafos("\n".join(linhas), 4000)
     resultado["sources"] = fontes
+    resultado["links_abertos"] = links_abertos
     return resultado

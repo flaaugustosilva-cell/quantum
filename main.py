@@ -132,7 +132,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.13"
+VERSAO = "1.15.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -761,6 +761,12 @@ def consultar_fonte_cientifica(fonte, termo):
         else f"Resultado do {nome} (conteúdo externo, não verificado):",
         resultado,
     )
+    if resultado.get("links_abertos"):
+        escrever(
+            "Para ler um texto aberto, digite: ler <link>. O link só vai à "
+            "Jina Reader se você digitar isso, com aviso e confirmação."
+        )
+        escrever()
     return resultado
 
 

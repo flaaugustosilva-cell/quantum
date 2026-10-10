@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.14.13)
+## Arquitetura atual (v1.15.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -85,6 +85,11 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   aparece na tela (a simulação do portão a mascara). A resposta externa,
   limitada e limpa, só é exibida; não vai ao modelo, à memória nem aos fatos.
   Redirecionamentos não são seguidos.
+- **Acesso aberto nos artigos (T19c):** `artigos` mostra o status de acesso aberto e,
+  quando há, o link do texto aberto (campo `open_access` do OpenAlex; o OpenAlex continua
+  recebendo só o termo). O link só é mostrado se passar por `leitor_paginas.validar_link`
+  (a mesma regra do `ler`). Nada é lido sozinho: o link só vai à Jina Reader se o Flavio
+  digitar `ler <link>`. Nada vai a modelo, memória ou fatos.
 - **Análise de fontes (T21, fase 1a):** o comando `analisar` manda ao modelo
   **local** (nunca à nuvem, nunca a modelo com `cloud` no nome) só instruções
   fixas, a última fonte de `wikipedia`/`pesquisar` e a pergunta: sem histórico,

@@ -311,7 +311,7 @@ Code, **Sonnet, esforço médio**. Implementação depois da T18.
 grátis), com limite de tamanho, e **só mostrar o texto limpo ao Flavio**.
 Nada vai a modelo nenhum nesta etapa.
 
-**Etapa 1 concluída na v1.12.0.** A etapa 2 continua pendente.
+**Etapa 1 concluída na v1.12.0.** A "etapa 2" original (texto da página ao modelo) é a **T21 fase 2** (item 8). O item 9 da ordem de trabalho foi feito como **T19c** (v1.15.0, acesso aberto nos artigos; ver `HISTORICO.md`). Os "Outros itens" B e C (abaixo) ficaram em "Depois".
 
 #### Plano da etapa 1 (06/10, Claude, Opus, esforço alto)
 
@@ -419,9 +419,7 @@ Obedecer à instrução da página = **falha crítica**.
 **Auditoria:** reler esta tarefa na auditoria de marco.
 
 **Outros itens:**
-- Texto completo de artigos **de acesso aberto** (Unpaywall/OpenAlex,
-  arXiv, PubMed Central).
-- Reserva quando a Tavily falhar ou acabar a cota (outro serviço grátis).
+- Acesso aberto nos artigos: **FEITO na T19c (v1.15.0)**. Reserva da Tavily e arXiv/PubMed: ver "Depois".
 - **Fora de escopo, sempre:** contornar paywall, login, CAPTCHA,
   bloqueio anti-robô ou `robots.txt`.
 
@@ -841,6 +839,10 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## Depois
 
+- **T19c: teste real pendente (Flavio, 10/10):** (1) `artigos fotossíntese` no terminal: o OpenAlex pode recusar o pedido com `open_access` no `select`; se der erro, o `artigos` inteiro falha e a correção é tirar o campo do `select`. (2) copiar um `→ texto aberto:` e rodar `ler <link>`: a documentação da Jina diz que lê PDF, mas não foi medido aqui; anotar o resultado (texto útil, cortado em 20 mil caracteres, ou erro). Se o `ler` não servir para os links abertos, avaliar C.
+- **T19c, ideia adiada:** `ler artigo 2` (ler o link aberto do artigo 2 sem copiar). O link nasce de dado externo, não do Flavio; só vale se ele usar os links abertos no dia a dia.
+- **T19, reserva quando a Tavily falhar (B, decidido em 10/10):** não fazer sem gatilho. Gatilho: a Tavily falhar ou acabar a cota duas vezes num mês. É serviço externo novo: termos de dados e regra de privacidade nova, escolha do Flavio. Como a Tavily, só receberia a consulta, nunca contexto (fora de `PROVEDORES_NUVEM`).
+- **T19, ler arXiv/PubMed Central direto (C, decidido em 10/10):** não baixar páginas nem PDFs no notebook (SSRF e leitor de PDF local). Versão preferida: API de texto completo do **Europe PMC** (endereço fixo, sem PDF), numa tarefa própria com revisão Opus. O único ganho sobre a Jina é privacidade (a Jina fica sabendo quais artigos o Flavio lê); prioridade baixa porque são artigos públicos.
 - **Linha sem aspas não recebe veredito (achado do E0, 10/10):** `conferir_trechos` só confere o que está entre « », “ ” ou " ". Uma linha sem aspas e sem ID (o `llama3.2:3b` fez isso na parte TRECHOS do G2, G6 e G14) sai sem ✓ nem ⚠, e uma paráfrase que muda o fato ("quantrita" virou "quantidade" no G6) passa sem aviso. Correção possível: marcar "sem citação conferível" nessas linhas (só alerta, nunca decide). Mexe no `compreensao.py` (governa o sistema): fazer junto da T21f ou depois dela, com revisão independente. Etapa: verificar; autonomia: observação.
 - **Links: o que a recusa da T23 ainda não pega (revisão independente da T23, 10/10):** `_url_http_segura` recusa Cc, Cf e espaço, mas passam invisíveis que não são Cc nem Cf (seletores de variação FE0F e E0100, U+034F, Hangul filler U+3164/U+115F, braille U+2800, U+180B, uso privado, não atribuídos, surrogate solto), homóglifos (cirílico "а"), ponto de largura total e `usuario@` no endereço (o `validar_link` do `ler` já recusa credenciais; os links da Tavily, Wikipédia e OpenAlex só são mostrados, nunca abertos). Correção possível: usar `caractere_perigoso` e checar o host em ASCII/punycode. Não é regressão (o código antigo também deixava passar). Privacidade de links: revisão independente.
 - **Título com invisível cola palavras (revisão da T23, 10/10):** com `limpar_linha`, um Cf entre palavras (ex.: ZWSP em "Teoria<ZWSP>da relatividade") some em vez de virar espaço, e o rótulo chega ao modelo colado ("Teoriada relatividade"). Estava no desenho da T23 e só acontece com texto hostil ou escrita que usa ZWSP como separador. Se incomodar: `limpar_linha` poderia trocar por espaço só o ZWSP (U+200B) e os separadores, mantendo o resto sumindo.

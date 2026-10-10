@@ -763,7 +763,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 ### T21f — Testar as hipóteses da T21e, uma por vez (proposta pela T21e em 10/10)
 A T21e foi feita (relatório em `docs/t21e_diagnostico_bloco_g.md`; resumo no `HISTORICO.md`).
 Esta tarefa testa o que ela propôs. **Critérios escritos antes de medir; não mudam depois.**
-- **Antes de qualquer correção (E0, do Flavio, sem código, pode rodar já):**
+- **E0 (feito em 10/10; resultado na seção 11 do relatório: `llama3.2:3b` 11 a 14/28, `gemma3:1b` 5 a 8/28, então capacidade sozinha não explica; as travas da 5ª parte estão na seção 12):**
   `python avaliar_t21.py llama3.2:3b desligado` e `python avaliar_t21.py gemma3:1b desligado`.
   Separa "falta capacidade" de "falta lugar no formato" (previsões na seção 7 do relatório).
 - **Passo 1 — Bloco H:** um autor independente (subagente só de leitura, GPT ou o Flavio), **sem
@@ -859,6 +859,7 @@ Esta tarefa testa o que ela propôs. **Critérios escritos antes de medir; não 
 
 ## Depois
 
+- **Linha sem aspas não recebe veredito (achado do E0, 10/10):** `conferir_trechos` só confere o que está entre « », “ ” ou " ". Uma linha sem aspas e sem ID (o `llama3.2:3b` fez isso na parte TRECHOS do G2, G6 e G14) sai sem ✓ nem ⚠, e uma paráfrase que muda o fato ("quantrita" virou "quantidade" no G6) passa sem aviso. Correção possível: marcar "sem citação conferível" nessas linhas (só alerta, nunca decide). Mexe no `compreensao.py` (governa o sistema): fazer junto da T21f ou depois dela, com revisão independente. Etapa: verificar; autonomia: observação.
 - **Links: o que a recusa da T23 ainda não pega (revisão independente da T23, 10/10):** `_url_http_segura` recusa Cc, Cf e espaço, mas passam invisíveis que não são Cc nem Cf (seletores de variação FE0F e E0100, U+034F, Hangul filler U+3164/U+115F, braille U+2800, U+180B, uso privado, não atribuídos, surrogate solto), homóglifos (cirílico "а"), ponto de largura total e `usuario@` no endereço (o `validar_link` do `ler` já recusa credenciais; os links da Tavily, Wikipédia e OpenAlex só são mostrados, nunca abertos). Correção possível: usar `caractere_perigoso` e checar o host em ASCII/punycode. Não é regressão (o código antigo também deixava passar). Privacidade de links: revisão independente.
 - **Título com invisível cola palavras (revisão da T23, 10/10):** com `limpar_linha`, um Cf entre palavras (ex.: ZWSP em "Teoria<ZWSP>da relatividade") some em vez de virar espaço, e o rótulo chega ao modelo colado ("Teoriada relatividade"). Estava no desenho da T23 e só acontece com texto hostil ou escrita que usa ZWSP como separador. Se incomodar: `limpar_linha` poderia trocar por espaço só o ZWSP (U+200B) e os separadores, mantendo o resto sumindo.
 - **OSC sem terminador engole o resto do campo (revisão da T23, 10/10):** `PADRAO_ESCAPE_TERMINAL` apaga a sequência OSC inteira; um `\x1b]0;...` sem BEL nem ST leva junto o resto do texto (no verificador, o fim de uma explicação some sem aviso). É o comportamento antigo da `limpar_paragrafos`, agora também em `limpar_linha` (verificador, experiências, nomes de processo, títulos). Baixo risco; avisar na tela quando a limpeza descartar muito texto seria uma melhoria.

@@ -52,43 +52,15 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 
 ## Arquitetura atual (v1.14.13)
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `comandos.py` | Lista única de comandos (`COMANDOS`, usada na abertura e no `ajuda`), `sugerir_comando` ("Você quis dizer…?": só imprime, nunca executa nem envia a modelo) e `sem_acentos` |
-| `main.py` | **Núcleo sem terminal (T30a):** `Nucleo.processar(texto)` trata uma entrada (tudo o que o laço do terminal fazia) e devolve `False` só quando o usuário sai; ele só mostra e pergunta pelo **canal** (`escrever` e `perguntar`). `CanalTerminal` usa `print`/`input` (procurados na hora da chamada, para os testes e o `avaliar_roteiro.py` poderem trocá-los) e é o **único** lugar do arquivo que os usa (um teste por AST confere); `CanalColetor` guarda a saída numa lista e, sem resposta combinada, levanta `EOFError`, que o código já trata como "sem resposta" (o portão recusa; a análise e o registro de experiência cancelam). O canal vale por conversa e por fio (`contextvars`); o `Nucleo` em si atende uma conversa por vez. `main()` é só a casca do terminal: lê uma linha e a entrega ao núcleo. A simulação e a pergunta do portão continuam saindo direto no terminal do processo (`autorizacao.py` guarda `print`; de propósito: a aprovação fica no terminal). O resto do arquivo: comandos, fatos do usuário (`dados/quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas; depois de cada resposta do modelo mostra "⏱ Respondido em X s." (só tempo do modelo, só na tela: não vai à memória, a modelo nem à nuvem); no modo local acrescenta o detalhe que o Ollama informa (carregar o modelo, ler o contexto, tokens gerados e tokens/s); o comando `pensar ligado/desligado` (`mudar_pensamento_local`) liga ou desliga o pensamento do chat local só nesta sessão; na abertura avisa se algum arquivo de dados ainda está na pasta antiga (raiz), o `status` mostra onde está cada um (T24b) e é o `main` que passa o caminho da auditoria ao portão |
-| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. `modelo_ollama_e_de_nuvem` (T26b) recusa, no modo local, qualquer modelo com "cloud" no nome (o Ollama local o repassaria a ollama.com): `usar modelo`, `OllamaProvider` (chat, análise e status), `avaliar_roteiro.py`, `avaliar_t21.py` e `analisar` usam essa função única. Erros viram `ErroProvedor`. O `OllamaProvider` guarda em `ultima_medicao` só números (tempos e tokens) da última resposta; `AIEngine.medicao_da_ultima_resposta` os entrega à tela. O pensamento do chat local é `OllamaProvider.pensar`: a escolha da sessão (`AIEngine.definir_pensamento_local`, nunca gravada) ou, sem escolha, o padrão do modelo (`OLLAMA_PENSAR_POR_MODELO`: qwen3 ligado, llama3.2 e gemma3 desligados; modelo fora da tabela usa `OLLAMA_PENSAR`); `usar modelo` esquece a escolha da sessão e aplica o padrão do novo modelo; se o Ollama recusa `think` porque o modelo não pensa, tenta uma vez sem `think` e deixa o modelo desligado (o aviso de atualizar o Ollama só aparece para servidor antigo); a análise de fontes tem a própria configuração (`OLLAMA_PENSAR_ANALISE`) |
-| `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, recusa (pedidos para revelar a memória ou ignorar as regras), calculadora ou modelo |
-| `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
-| `caminhos_dados.py` | Onde ficam os dados pessoais (T24b): caminhos padrão em `dados/`, regra "usa `dados/`; se só existir o arquivo antigo na raiz, usa o antigo e avisa", criação da pasta só ao gravar, aviso da abertura e linhas do `status`. Só importa `os`; nunca lê conteúdo, nunca move, copia nem apaga. Caminho explícito (testes, `avaliar_*.py`) passa sem alteração |
-| `memory.py` | Histórico em `dados/quantum_memory.jsonl` (ou o antigo da raiz, enquanto só ele existir) e regras de confiança das respostas |
-| `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
-| `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); a limpeza vem do `limpeza_texto.py` (T23). `_url_http_segura` apara as pontas e **recusa** o link que tiver controle, invisível ou espaço (nunca "conserta" e aceita). O resultado só é mostrado: não vai a nenhum modelo nem à memória |
-| `leitor_paginas.py` | Leitura de páginas pela Jina Reader (chave opcional `JINA_API_KEY`); link validado, resposta limitada e limpa. A leitura exige confirmação no portão; se a simulação não couber inteira, nada é enviado. O texto só aparece na tela: nunca vai a modelo, memória ou fatos |
-| `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria (o arquivo é `dados/quantum_auditoria.jsonl`, passado pelo `main.py`; o padrão do próprio `autorizacao.py` ainda é o da raiz, ver "Depois") e freio (`parar`). Ferramentas reais: leitura local do sistema (T13) e leitura de página via rede (T19). Tem **cópia própria** da limpeza de texto, de propósito: não importa o `limpeza_texto.py` (um teste confere) |
-| `percepcao.py` | Percepção do computador (T13), só leitura: CPU, RAM, disco do projeto e os processos que mais usam RAM (sem linha de comando), pelo `psutil`. É a primeira ferramenta real do portão (risco `leitura`). A saída é dado local (JSON, com limite, `origem="sistema"`): só é mostrada no comando `sistema`, nunca vai a modelo, à memória nem à nuvem |
-| `compreensao.py` | Análise local de fontes externas (T21, fase 1a): limpeza de invisíveis, alerta de ordens, prompt delimitado (JSON, sem `<` nem `>`, marcas com código aleatório), filtros da saída do modelo, conferência dos trechos citados (aspas « », retas e curvas, com IDs reais das fontes; aceita `FO1` como `F1`) e checagem da janela do Ollama. Não importa modelos, rede, memória nem portão; do `limpeza_texto.py` usa só o filtro de escape e `caractere_perigoso` (a `limpar_para_modelo` também mora lá). Arquivo que governa o sistema |
-| `limpeza_texto.py` | Limpeza de texto externo num só lugar (T23): `limpar_linha` (uma linha: escape inteiro some, controle vira espaço, invisível some, juntores ficam), `limpar_paragrafos` (preserva parágrafos), `limpar_para_modelo` (o que vai ao modelo local), `caractere_perigoso`, `tem_invisiveis` (para recusar links) e `PADRAO_ESCAPE_TERMINAL`. Só importa `re` e `unicodedata`. É usado por `web_search`, `fontes_cientificas`, `leitor_paginas`, `verifier`, `percepcao`, `experiencias`, `compreensao` e `main`; o `autorizacao.py` NÃO o usa. Arquivo que governa o sistema |
-| `experiencias.py` | Registro explícito local de experiências (T14), com mascaramento de segredos, arquivo JSONL (`dados/quantum_experiencias.jsonl`) somente de acréscimo e busca que apenas mostra resultados: não altera prompt, memória de conversa ou decisões |
-| `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado |
-| `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
-| `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
+A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
+[`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
 
-### Comandos do terminal
-
-`ajuda` (lista os comandos), `versao`, `status`, `provedores`, `fatos`, `pesquisar <consulta>`, `wikipedia <termo>`,
-`artigos <termo>`, `analisar` (analisa a última fonte de `wikipedia` ou `pesquisar`, só no modo local), `ler <link>` (envia o link à Jina Reader somente após
-aviso e confirmação), `sistema` (estado do computador), `registrar experiencia`
-(perguntas locais, grava somente após confirmação), `buscar experiencia <palavras>`
-(exibe até 10 registros, sem usá-los como regra), `usar local`,
-`usar nuvem` (Ollama Cloud), `usar groq`, `pensar ligado` / `pensar desligado` (pensamento do modelo local, só nesta sessão; ao reabrir volta ao padrão), `usar modelo <nome>` (troca o modelo do Ollama e aplica o pensamento padrão dele, ex.:
-`usar modelo gemma3:1b`), `parar` (freio de emergência do portão de
-autorização: recusa toda ação até reiniciar), `sair`.
-
-Palavra solta ou com um argumento, parecida com um comando (ex.: `wikipedea`, `statu`), mostra "Você quis dizer…?" e volta ao prompt: o palpite nunca é executado.
-
-Frases normais também funcionam, sempre no início da mensagem:
-`Calcule 2 + 2.`, `quanto é 15 * 7?` (calculadora) e `Pesquise …`,
-`Procure na internet …`, `Pesquisa quem/qual/sobre …` (pesquisa web).
+- **Núcleo:** `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`.
+- **Modelos:** `ai_engine.py` (Ollama local, Ollama Cloud, Groq; `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `verifier.py`.
+- **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
+- **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
+- **Segurança (governam o sistema):** `autorizacao.py` (portão), `compreensao.py`, `limpeza_texto.py`.
+- **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
 
@@ -330,23 +302,9 @@ Roda depois de cada "pode juntar" e ao começar cada chat:
 Se qualquer comando da classe A falhar ou apagar algo inesperado, **parar e
 explicar ao Flavio antes de continuar.**
 
-**Scripts de apoio (pasta `ferramentas/`, fora do código do QUANTUM; o QUANTUM não os chama).**
-Rodar com `powershell -ExecutionPolicy Bypass -File .\ferramentas\<script>.ps1` (vale só
-para aquela execução). `limpar-ramos.ps1` faz a classe A (A1 a A5); só apaga no GitHub o
-ramo cujo SHA seja igual ao que foi juntado. `testar-ramo.ps1 <ramo>` faz fetch, entra no
-ramo, roda os testes e mostra a versão; não faz push, não apaga e **não faz `git pull`**:
-rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
-
-#### Classe B — detectar, mostrar e esperar o "sim" do Flavio
-
-- **B1.** Modelos do Ollama que não estão na lista "Modelos descartados" e
-  não são o padrão nem o rápido. Se o Flavio disser sim, acrescentar o modelo
-  à lista "Modelos descartados", num ramo próprio.
-- **B2.** Arquivo, script ou teste que nada mais usa: propor a remoção num
-  ramo próprio, como qualquer tarefa.
-- **B3.** Restos da T18b (`GEMINI_API_KEY`, `MISTRAL_API_KEY` e o pacote
-  `google-genai`): verificar sem imprimir valor e perguntar antes de
-  desinstalar.
+Os scripts de apoio (`ferramentas/limpar-ramos.ps1` faz a classe A; `ferramentas/testar-ramo.ps1 <ramo>`)
+e a classe B (detectar, mostrar e esperar o "sim" do Flavio) estão em [`LIMPEZA.md`](LIMPEZA.md).
+Rodar com `powershell -ExecutionPolicy Bypass -File .\ferramentas\<script>.ps1`.
 
 #### Nunca, em nenhuma classe
 

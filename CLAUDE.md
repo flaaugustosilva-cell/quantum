@@ -9,6 +9,8 @@ Antes de qualquer tarefa, leia:
    da tarefa atual.
    As tarefas já concluídas ficam em `HISTORICO.md` (leia só se precisar do contexto).
 3. Arquivos de código grandes (`compreensao.py`, `main.py`): use `grep` e leia só o trecho.
+4. `ARQUITETURA.md` (tabela de arquivos e comandos) e `LIMPEZA.md` (scripts e classe B):
+   **não leia inteiros**; use `grep -n "<arquivo>"` e leia só a linha que a tarefa toca.
 
 Só o Claude Code programa (Copilot aposentado em 09/10/2026). No início de cada
 tarefa, diga ao Flavio qual modelo e esforço usar. Um chat por tarefa.

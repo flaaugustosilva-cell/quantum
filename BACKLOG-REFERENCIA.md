@@ -794,14 +794,16 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   incluem tentar sair da pasta (`..`, links), sobrescrever, aprovar sem terminal e o
   freio (`parar`). Etapa: agir. Autonomia: execução autorizada.
 
-### T30 — Interface fora do terminal (pedida pelo Flavio em 10/10/2026; sem posição na ordem)
+### T30 — Interface fora do terminal (pedida pelo Flavio em 10/10/2026; posição decidida no mesmo dia)
 - **Por quê:** hoje o QUANTUM só funciona no terminal. A interface é uma **nova
   entrada e saída**, não um novo poder: nesta tarefa ela faz só o que o terminal já
   faz, com as mesmas regras. Etapa do ciclo: nenhuma nova (é a conversa como interface).
   Autonomia: a mesma de hoje (observação, diagnóstico e proposta); **nenhuma ação
-  que altere algo**. **A posição na "Ordem única" é decisão do Flavio**; sugestão:
-  a fase 1 depois do item 12 (a defesa e o diagnóstico já medidos) e a fase 2 só
-  depois da auditoria de marco (item 13).
+  que altere algo**. **Posição decidida pelo Flavio em 10/10** (itens 6b, 11b, 12b
+  e 15b da "Ordem única"): T30a logo depois da T21e; desenho entre os itens 11 e 12;
+  **fase 1 depois do item 12 e antes da auditoria de marco (13)**, para a interface
+  entrar no escopo da auditoria como entrada nova; **fase 2 só depois da T29 (15)**,
+  quando existir ação que peça aprovação e o fluxo do terminal já estiver provado.
 - **Desenho a decidir primeiro (Opus, alto, uma rodada):** duas opções e a escolha
   fica registrada no desenho. **(A) página local** servida só em `127.0.0.1`, aberta no
   navegador: mais agradável e a mais usada, mas abre uma porta no computador.

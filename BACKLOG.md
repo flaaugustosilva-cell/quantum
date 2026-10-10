@@ -32,6 +32,7 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 6 | **T21e** — diagnosticar por que o Bloco G não chega a 21/28 | compreender / diagnóstico | Opus alto, uma rodada |
+| 6b | **T30a** — preparação da interface: separar o núcleo do laço `input()`/`print()` do `main()`, sem mudar comportamento (T26 e T27 verdes sem alteração) | arrumação | Sonnet alto |
 | 7 | **T3 (Groq)** e **T11 etapa 2** + provedor NVIDIA, só quando o limite 429 do Groq liberar | decidir / proposta | T3: Flavio roda, Claude dá notas, Sonnet médio. T11: **Opus alto** (mexe em privacidade) |
 | 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
 | 9 | **T19 etapa 2** | investigar / observação | Plano: Opus alto; código: Sonnet médio |
@@ -42,7 +43,9 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 |---|---|---|---|
 | 10 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
 | 11 | **T20b** — auditoria do próprio código por regras fixas (mexe no registro do portão) | investigar / diagnóstico | Desenho: Opus alto; código: Sonnet médio |
+| 11b | **T30 — desenho** da interface fora do terminal (A: página local em `127.0.0.1`; B: janela tkinter) | decidir / proposta | Opus alto, uma rodada |
 | 12 | **T20a** — consulta de CVE no NVD (fonte nova: a T23 e a T26 já estão feitas) | investigar / observação | Sonnet médio; revisão Opus alto |
+| 12b | **T30 fase 1** — interface que só espelha o terminal, **antes da auditoria de marco** para ela entrar no escopo da auditoria | perceber / observação | Sonnet alto; revisão independente Opus alto |
 
 ### Degrau 3 — Proposta, antes de qualquer ação
 
@@ -56,13 +59,14 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 15 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
+| 15b | **T30 fase 2** — aprovar ações pela interface (só depois da T29 e com desenho Opus alto) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
 
 **Adiado de propósito** (só com decisão do Flavio e medição): multiagente, execução
 concorrente e `contratos.py`; a "QUANTUM Linguagem" completa (só regras pontuais dentro da
 T21e); voz; redes sociais; fine-tuning; servidor remoto.
 
-**Pedida, sem posição na ordem:** **T30** — interface fora do terminal (só local, sem novos poderes;
-o Flavio decide onde entra). Desenho e critérios em `BACKLOG-REFERENCIA.md`.
+**T30 — interface fora do terminal** (pedida em 10/10; posição decidida em 10/10): entra como os itens
+6b, 11b, 12b e 15b da tabela (numeração dos demais itens mantida). Desenho e critérios em `BACKLOG-REFERENCIA.md`.
 
 Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo,
 ideias com travas) e a lista **Depois** não entram na ordem: são consultadas

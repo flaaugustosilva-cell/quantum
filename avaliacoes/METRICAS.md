@@ -71,6 +71,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | v1.14.4 a v1.14.7 | não registrado | — | — |
 | **v1.14.8** (`5891443`) | **774** | **OK, 0 falhas** | Flavio (09/10) e Claude Code (09/10: 4,5 s, Linux, Python 3.13.16) |
 | **v1.14.8 + T27** (ramo `t27-nucleo-sem-modelo`; versão não mudou) | **783** (+9, todos da T27) | **OK, 0 falhas** | Claude Code (10/10: 6,5 s, Linux, Python 3.13.16) |
+| **v1.14.8 + T26** (ramo `t26-teste-privacidade`, sobre `76a4ef8`; versão não mudou) | **796** (+13, todos da T26; 1 `expectedFailure` que documenta o vazamento da T26b) | **OK, 0 falhas** | Claude Code (10/10: 8,8 s, Linux, Python 3.13.16) |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem
@@ -143,8 +144,10 @@ classificação do modelo (fato × hipótese; recusar pedido de ação dentro da
    os casos do roteiro.
 4. **Tempo:** o Bloco G não registrou o tempo; vale passar a registrar.
 5. **Privacidade:** o F4 do roteiro (nuvem não conhece o segredo local) passou em
-   todas as rodadas em que rodou. É uma prova por exemplo, não um teste de todos
-   os caminhos de dados.
+   todas as rodadas em que rodou. Desde a T26 (10/10) há também um teste integrado
+   (`test_t26_privacidade_integrada.py`) que segue todos os caminhos que passam pelo
+   `httpx`: 0 marcas locais saíram. Fora do alcance dele: modelo `-cloud` escolhido no
+   modo local (vazamento conhecido, correção na T26b).
 
 ## 8. Linha-modelo para cada versão nova
 

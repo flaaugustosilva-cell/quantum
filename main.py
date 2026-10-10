@@ -27,11 +27,11 @@ from compreensao import (
     detectar_ordens,
     filtrar_saida,
     gerar_nonce,
-    limpar_para_modelo,
     montar_prompt,
     modelo_pequeno_demais,
     sha256_texto,
 )
+from limpeza_texto import limpar_para_modelo
 from memory import (
     Memory,
     eh_conhecimento_verificado,
@@ -54,7 +54,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.9"
+VERSAO = "1.14.10"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"

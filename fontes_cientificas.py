@@ -10,12 +10,8 @@ import re
 
 import httpx
 
-from web_search import (
-    MAX_SOURCE_TITLE_LENGTH,
-    _limpar_resposta,
-    _limpar_texto,
-    _url_http_segura,
-)
+from limpeza_texto import limpar_linha, limpar_paragrafos
+from web_search import MAX_SOURCE_TITLE_LENGTH, _url_http_segura
 
 # A Wikipédia pede um User-Agent que identifique o programa.
 USER_AGENT = "QUANTUM/1.0 (assistente cientifico pessoal; python-httpx)"
@@ -126,9 +122,9 @@ def buscar_wikipedia(termo, get=None):
 
     pagina = paginas[0]
     titulo = pagina.get("title")
-    titulo = _limpar_texto(titulo, MAX_SOURCE_TITLE_LENGTH) if isinstance(titulo, str) else ""
+    titulo = limpar_linha(titulo, MAX_SOURCE_TITLE_LENGTH) if isinstance(titulo, str) else ""
     resumo = pagina.get("extract")
-    resumo = _limpar_resposta(resumo, MAX_RESUMO_WIKIPEDIA) if isinstance(resumo, str) else ""
+    resumo = limpar_paragrafos(resumo, MAX_RESUMO_WIKIPEDIA) if isinstance(resumo, str) else ""
     url = _url_http_segura(pagina.get("fullurl"))
     if not resumo:
         resultado["error"] = "O artigo encontrado na Wikipédia não tem resumo."
@@ -152,7 +148,7 @@ def _chave_openalex():
 
 def _descrever_artigo(item):
     titulo = item.get("display_name") or item.get("title")
-    titulo = _limpar_texto(titulo, MAX_SOURCE_TITLE_LENGTH) if isinstance(titulo, str) else ""
+    titulo = limpar_linha(titulo, MAX_SOURCE_TITLE_LENGTH) if isinstance(titulo, str) else ""
     if not titulo:
         return None, None
 
@@ -170,7 +166,7 @@ def _descrever_artigo(item):
             autor = autoria.get("author") if isinstance(autoria, dict) else None
             nome = autor.get("display_name") if isinstance(autor, dict) else None
             if isinstance(nome, str) and nome.strip():
-                nomes.append(_limpar_texto(nome, 80))
+                nomes.append(limpar_linha(nome, 80))
     autores = ", ".join(nomes[:MAX_AUTORES]) + (" et al." if len(nomes) > MAX_AUTORES else "")
 
     citacoes = item.get("cited_by_count")
@@ -237,6 +233,6 @@ def buscar_artigos(termo, get=None):
         return resultado
 
     resultado["success"] = True
-    resultado["answer"] = _limpar_resposta("\n".join(linhas), 4000)
+    resultado["answer"] = limpar_paragrafos("\n".join(linhas), 4000)
     resultado["sources"] = fontes
     return resultado

@@ -6,6 +6,8 @@ import os
 import re
 import unicodedata
 
+from limpeza_texto import limpar_linha
+
 
 ARQUIVO_EXPERIENCIAS = "quantum_experiencias.jsonl"
 MAX_TAMANHO_CAMPO = 2000
@@ -72,14 +74,7 @@ def _normalizar_verificador(texto):
 
 
 def _texto_seguro(texto, limite=MAX_TAMANHO_CAMPO):
-    texto = str(texto)[: limite * 2]
-    limpo = "".join(
-        " " if unicodedata.category(caractere) in {"Cc", "Cf"}
-        else caractere
-        for caractere in texto
-    )
-    limpo = " ".join(limpo.split())
-    return limpo[:limite - 1] + "…" if len(limpo) > limite else limpo
+    return limpar_linha(texto, limite, reticencias=True)
 
 
 def _validar_texto(nome, valor):

@@ -8,7 +8,8 @@ from urllib.parse import parse_qsl, urlsplit
 import httpx
 
 from autorizacao import Ferramenta, RISCO_IRREVERSIVEL
-from web_search import _limpar_resposta, _url_http_segura
+from limpeza_texto import limpar_paragrafos
+from web_search import _url_http_segura
 
 JINA_URL = "https://r.jina.ai/"
 # Tempo que a Jina tem para carregar a página.
@@ -245,7 +246,7 @@ def ler_pagina(url):
         campos = []
         if isinstance(dados_pagina, dict):
             campos = [
-                _limpar_resposta(str(nome), 100)
+                limpar_paragrafos(str(nome), 100)
                 for nome in list(dados_pagina)[:10]
             ]
         lista_campos = ", ".join(campo for campo in campos if campo)
@@ -259,7 +260,7 @@ def ler_pagina(url):
             "error": f"A Jina Reader não devolveu texto{detalhe}.",
         }
 
-    limpo = _limpar_resposta(conteudo, MAX_TEXTO + 1)
+    limpo = limpar_paragrafos(conteudo, MAX_TEXTO + 1)
     cortado = len(limpo) > MAX_TEXTO
     if cortado:
         limpo = limpo[:MAX_TEXTO]

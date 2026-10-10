@@ -12,11 +12,11 @@ Regras:
 
 import json
 import os
-import unicodedata
 
 import psutil
 
 from autorizacao import RISCO_LEITURA, Ferramenta
+from limpeza_texto import limpar_linha
 
 NOME_FERRAMENTA = "estado_sistema"
 ORIGEM = "sistema"
@@ -34,12 +34,7 @@ class ErroPercepcao(Exception):
 
 def _nome_limpo(nome):
     """Nome de processo sem códigos de controle (escapes do terminal)."""
-    texto = "".join(
-        " " if unicodedata.category(c) in {"Cc", "Cf"} else c
-        for c in str(nome or "?")[: MAX_TAMANHO_NOME * 2]
-    )
-    texto = " ".join(texto.split()) or "?"
-    return texto[:MAX_TAMANHO_NOME]
+    return limpar_linha(str(nome or "?"), MAX_TAMANHO_NOME) or "?"
 
 
 def _mb(valor):

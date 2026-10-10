@@ -132,7 +132,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.12"
+VERSAO = "1.14.13"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.

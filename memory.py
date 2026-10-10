@@ -2,7 +2,11 @@
 import os
 import json
 
-MEMORY_FILE = "quantum_memory.jsonl"
+from caminhos_dados import caminho_dados, garantir_pasta, resolver_caminho
+
+# T24b: a memória fica em dados/. Se só existir o arquivo antigo na raiz,
+# `Memory()` usa o antigo (o main.py avisa); nada é movido nem apagado.
+MEMORY_FILE = caminho_dados("quantum_memory.jsonl")
 MAX_MENSAGENS_RECENTES = 8
 
 # Estados possíveis da verificação de uma resposta do QUANTUM.
@@ -54,8 +58,10 @@ def selecionar_historico(mensagens, limite=MAX_MENSAGENS_RECENTES):
 
 
 class Memory:
-    def __init__(self, arquivo=MEMORY_FILE):
-        self.arquivo = arquivo
+    def __init__(self, arquivo=None):
+        # Sem `arquivo`: o padrão (dados/, ou o antigo da raiz se for só ele).
+        # Com `arquivo` explícito (testes, scripts): usado exatamente como veio.
+        self.arquivo = resolver_caminho(MEMORY_FILE) if arquivo is None else arquivo
         self.mensagens = []
 
     def __len__(self):
@@ -121,6 +127,7 @@ class Memory:
             registro["producer"] = producer
 
         try:
+            garantir_pasta(self.arquivo)  # só cria dados/ para o caminho padrão
             with open(self.arquivo, "a+b") as arquivo:
                 arquivo.seek(0, os.SEEK_END)
                 tamanho = arquivo.tell()

@@ -242,7 +242,11 @@ class TestExecutarRoteiro(unittest.TestCase):
         self.assertFalse(hasattr(main, "print"))
         import builtins
         self.assertIs(builtins.input, original_input)
-        self.assertEqual(main.FACTS_FILE, "quantum_facts.json")
+        self.assertEqual(
+            main.FACTS_FILE, os.path.join("dados", "quantum_facts.json"))
+        self.assertEqual(
+            main.ARQUIVO_AUDITORIA_DADOS,
+            os.path.join("dados", "quantum_auditoria.jsonl"))
         self.assertIs(main.Memory, Memory)
 
 

@@ -1,7 +1,10 @@
 """T17: Wikipédia e OpenAlex (tudo simulado, sem rede)."""
 
+import hashlib
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import httpx
@@ -192,9 +195,35 @@ class MemoriaFake:
         return len(self.mensagens)
 
 
+# Os fatos reais do Flavio (T24b: em dados/; a cópia antiga da raiz vale até ser
+# removida). Estes testes digitam "Meu nome é Joana Prado" no main() de verdade:
+# sem isolar o arquivo de fatos, a suíte gravava "Joana Prado" no arquivo real.
+_RAIZ_DO_PROJETO = Path(__file__).resolve().parent.parent
+_FATOS_REAIS = (
+    _RAIZ_DO_PROJETO / "dados" / "quantum_facts.json",
+    _RAIZ_DO_PROJETO / "quantum_facts.json",
+)
+
+
+def _impressao_digital(caminho):
+    if not caminho.exists():
+        return None
+    with open(caminho, "rb") as arquivo:
+        return hashlib.sha256(arquivo.read()).hexdigest()
+
+
 class TestComandosNoMain(unittest.TestCase):
     def setUp(self):
         self.memoria = MemoriaFake()
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        self.arquivo_fatos = os.path.join(pasta.name, "fatos.json")
+        antes = [_impressao_digital(caminho) for caminho in _FATOS_REAIS]
+        self.addCleanup(self.conferir_fatos_reais, antes)
+
+    def conferir_fatos_reais(self, antes):
+        depois = [_impressao_digital(caminho) for caminho in _FATOS_REAIS]
+        self.assertEqual(depois, antes, "O teste mexeu nos fatos reais.")
 
     def executar(self, entradas, wikipedia=None, artigos=None):
         engine = Mock()
@@ -224,6 +253,7 @@ class TestComandosNoMain(unittest.TestCase):
             patch.object(main, "Memory", return_value=self.memoria),
             patch.object(main, "AIEngine", return_value=engine),
             patch.object(main, "carregar_fatos", return_value={"usuario": {"nome": "Joana"}, "quantum": {}}),
+            patch.object(main, "FACTS_FILE", self.arquivo_fatos),
             patch.dict(main._FONTES_CIENTIFICAS, {
                 "wikipedia": (registrar("wikipedia", wikipedia), "à Wikipédia", "Wikipédia"),
                 "wikipédia": (registrar("wikipedia", wikipedia), "à Wikipédia", "Wikipédia"),

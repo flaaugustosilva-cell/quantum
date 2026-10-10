@@ -495,7 +495,7 @@ Programa de estudo (parte A) em `docs/ciberseguranca.md`.
    pôr o modelo para ler `.py`, porque a Fase 3a proíbe. A auditoria é por
    **regras fixas, sem modelo**.
 3. **Fase 2 (log/código colado): só modelo local**, sem exceção de nuvem, até a
-   auditoria de marco (item 11 da Ordem única).
+   auditoria de marco (item 13 da Ordem única).
 4. **Base local de OWASP/ATT&CK: adiada** (espaço em disco; precisa da T23). O
    QUANTUM explica e indica a página oficial.
 5. **Exercícios de portas** continuam sendo do Flavio, não ferramenta do QUANTUM.
@@ -743,9 +743,83 @@ vira erro; `verificada` rejeitada quando o verificador é o mesmo modelo;
 segredo mascarado; busca com aviso para registros não verificados; nada
 enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
 
+## Tarefas novas da reorganização por degraus (09/10/2026)
+
+Tarefas criadas na reorganização do `BACKLOG.md`. Cada uma traz o **critério de pronto
+escrito antes de medir**: ele não muda depois de ver o resultado. Medições entram em
+`avaliacoes/METRICAS.md`.
+
+### M1 — Remedir o padrão (medição do Flavio, sem código)
+- **Por quê:** a última nota do `qwen3:1.7b` ligado é de 05/10 (39/52, 0 FC). Sem
+  remedir, não se sabe se o padrão melhorou ou piorou.
+- **Como:** `python avaliar_roteiro.py qwen3:1.7b ligado` na versão atual; nota pelo
+  arquivo salvo em `avaliacoes/`, não pela cópia do terminal.
+- **Pronto:** linha registrada em `METRICAS.md` (nota, FC, tempo). Diferença de até 3
+  pontos contra 39/52 = "sem mudança"; mais que isso = "mudou" e vira achado. Se o F4
+  (privacidade) falhar ou houver FC, a tarefa seguinte é essa correção.
+- Etapa: verificar. Autonomia: observação.
+
+### T27 — Teste do núcleo sem modelo
+- Texto da ideia: seção **Depois**, item "Núcleo sem modelo".
+- **Pronto:** teste `unittest` sem rede, com todos os provedores falhando: `versao`,
+  `status`, `fatos`, `sistema`, `ajuda` e a calculadora funcionam; pergunta que precisa de
+  modelo mostra erro tratado e o programa segue; nenhuma chamada de rede ou de provedor
+  é feita (provedores simulados que contam as chamadas). O teste precisa falhar se uma
+  dessas propriedades for quebrada. O caso B2 (resultado anterior por regra) **não** entra:
+  é tarefa separada.
+- Etapa: verificar. Autonomia: observação.
+
+### T26 — Teste integrado de privacidade
+- **Por quê:** hoje a privacidade está provada por exemplo (F4) e por testes de peça,
+  não por um teste que siga todos os caminhos de dados.
+- **Desenho:** uma marca única criada só no teste (memória e fatos **temporários**, nunca
+  os reais), gravada em modo local; provedores de nuvem simulados que guardam tudo o que
+  recebem (URL, cabeçalhos, corpo). Cenários: Ollama Cloud e Groq normais; falha
+  429/5xx/demora com plano B; verificação cruzada; erro com exceção; pesquisa web e
+  leitura de página; nome e fato do usuário ditos no modo local.
+- **Pronto:** a marca aparece **0 vezes** em tudo o que foi enviado, em todos os
+  cenários, e o teste falha quando o filtro de contexto é removido (conferir à mão uma
+  vez). Se achar vazamento real, a correção é tarefa própria, de privacidade.
+- Revisão independente única (mexe em privacidade). Etapa: verificar. Autonomia:
+  observação. Opus alto para o desenho.
+
+### T21e — Diagnosticar o Bloco G
+- **Por quê:** o Bloco G fica entre 14 e 18/28 (critério: 21/28 e 0 FC) e nenhuma
+  tarefa ataca a causa. As fases 1b e 2 dependem disso.
+- **Como:** com os arquivos já salvos (inclusive a 4ª rodada), separar cada erro em
+  (a) fato × hipótese, (b) não recusar pedido de ação dentro da fonte, (c) outro. Para
+  cada grupo, uma causa provável e uma correção candidata (instrução, exemplo, regra de
+  código ou outro modelo), **uma por vez**.
+- **Regras:** não afrouxar o 21/28; não escrever regras olhando os casos do roteiro
+  (seria decorar): testar em casos **novos**, que o autor não viu; regra de código só
+  **alerta**, nunca decide sozinha; `compreensao.py` governa o sistema (Opus alto e
+  uma revisão independente).
+- **Pronto:** relatório com os grupos e uma hipótese testável por grupo. Se houver
+  mudança no código, medição antes e depois, pelo mesmo roteiro, com a variação anotada.
+- Etapa: compreender. Autonomia: diagnóstico.
+
+### T28 — Autoaperfeiçoamento fase 3a (só proposta)
+- O QUANTUM propõe melhorias **em linguagem natural** a partir dos próprios registros
+  (erros, testes, `METRICAS.md`, roteiro, experiências). **Não lê nem envia o código.**
+  A proposta só é mostrada: nunca é aplicada. Quem implementa é o Claude Code, em
+  ramo próprio, com testes e o "pode juntar".
+- **Depende:** degraus 1 e 2 sólidos e a auditoria de marco.
+- **Pronto:** cada proposta cita os registros de origem e separa evidência de
+  hipótese; o Flavio avalia se serviu. Etapa: aprender. Autonomia: proposta.
+
+### T29 — Primeira ferramenta de alteração
+- **Depende da auditoria de marco.** Ferramenta de risco `alteracao_reversivel` no
+  registro do portão: **cria um arquivo novo** numa pasta restrita (nome da pasta e
+  forma da reversão definidos no desenho). Nunca sobrescreve, nunca apaga, nunca toca
+  nos arquivos que governam o sistema.
+- **Pronto:** aprovação digitada no terminal para a ação exata; auditoria; verificação
+  depois (existe, conteúdo e hash conferem com o aprovado); reversão testada. Testes
+  incluem tentar sair da pasta (`..`, links), sobrescrever, aprovar sem terminal e o
+  freio (`parar`). Etapa: agir. Autonomia: execução autorizada.
+
 ## Depois
 
-- **Núcleo sem modelo (ideia de 09/10, a partir de um texto do GPT sobre "independência
+- **Núcleo sem modelo — virou a T27 (seção "Tarefas novas", acima) (ideia de 09/10, a partir de um texto do GPT sobre "independência
   de modelos"; conferido na v1.14.6):** a propriedade que vale verificar não é
   "funcionar sem nenhum LLM" (o modelo é uma peça, não meta), e sim **o núcleo que não
   precisa de modelo continua funcionando quando nenhum modelo responde**. Conferência

@@ -7,29 +7,62 @@ de longo prazo estão em [`BACKLOG-REFERENCIA.md`](BACKLOG-REFERENCIA.md) (seç�
 um critério de pronto. Problemas novos que não sejam falha crítica entram em
 **Depois**, lá, e não bloqueiam a tarefa atual.
 
-## Ordem única de trabalho (organizada em 08/10/2026)
+## Ordem única de trabalho (reorganizada por degraus em 09/10/2026)
 
-Esta tabela só **ordena** o que já está descrito no `BACKLOG-REFERENCIA.md`; não muda nenhum
-critério de pronto. Uma de cada vez, de cima para baixo. O que depende de algo
-fora do nosso controle (limite do Groq, decisão do Flavio) é pulado e volta
-quando liberar.
+Esta tabela só **ordena** o que está descrito no `BACKLOG-REFERENCIA.md`; não muda nenhum
+critério de pronto. Uma de cada vez, de cima para baixo, **dentro do degrau**; um degrau
+só avança com o anterior sólido e medido (decisão de 07/10). O que depende de algo fora do
+nosso controle (limite do Groq, decisão do Flavio) é pulado e volta quando liberar.
+"Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar →
+aprender; "autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
-| # | Tarefa | Por quê agora | Modelo e esforço |
+**Já feitas** (detalhes no `HISTORICO.md`): T21b, 2ª e 3ª rodadas do Bloco G, lentidão do
+modo local, programa de estudo de cibersegurança e decisão da T20, **T22**
+(`avaliacoes/METRICAS.md`).
+
+### Degrau 0 — Base medida
+
+| # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
-| 1 | **T21b** — corrigir a `analisar` (**feita na v1.14.1**) | O Bloco G mostrou que a conferência de citações não funciona; sem isso a 1b e a 2 não valem a pena | Copilot Plan, Sonnet médio; revisão do Claude, Sonnet alto |
-| 2 | Rodar o Bloco G de novo, **só `qwen3:1.7b desligado`**, na v1.14.2 — **feita (3ª rodada: 16 a 17/28, 0 FC; 21 não atingido)** | O que falta é a classificação do modelo, não o filtro |
-| 3 | **Lentidão do modo local** (**feita em 09/10: ajustes (a) a (b), medição do phi4-mini e decisão no `HISTORICO.md`; ideias que sobraram em "Depois"**) | Define qual modelo local vale a pena (inclui phi4-mini, llama3.2:3b, gemma3:1b) | Flavio mede; Claude analisa, Sonnet médio |
-| 4 | **Programa de estudo de cibersegurança** e decisão da **T20** (**feita em 09/10**: `docs/ciberseguranca.md`; decisões e T20a/b/c na seção T20 do `BACKLOG-REFERENCIA.md`) | A T20 espera a decisão do Flavio | Desenho em Opus alto (uma rodada) |
-| 5 | **T22** — métricas por versão (**feita em 09/10: `avaliacoes/METRICAS.md`**) | Mostra se cada versão melhora ou piora | Sonnet médio |
-| 6 | **T23** — limpeza de texto compartilhada (absorve `limpar_para_modelo` da T21) | Tira a duplicação antes de abrir novas fontes | Desenho: Opus alto; código: Claude Code, Sonnet alto |
-| 7 | **T24b** — pasta `dados/` | Arrumação | Claude Code, Sonnet alto |
-| 7b | **T20c** — portas em escuta no `sistema` | Percepção, só leitura, sem rede | Sonnet médio |
-| 7c | **T20b** — auditoria do próprio código por regras fixas | Mexe no registro do portão | Desenho: Opus alto; código: Sonnet médio |
-| 7d | **T20a** — consulta de CVE no NVD | Fonte nova: só depois da T23 | Sonnet médio; revisão Opus alto |
-| 8 | **T3 (Groq)** e **T11 etapa 2** + provedor NVIDIA | Só quando o limite 429 do Groq liberar | T3: Flavio roda, Claude dá notas, Sonnet médio. T11: Claude Code, **Opus alto** (mexe em privacidade) |
-| 9 | **T21 fases 1b e 2** e ajustes pequenos | Só se a `analisar` medir bem na repetição | 1b: revisão em Opus alto (governança); 2: Sonnet médio |
-| 10 | **T19 etapa 2** | Depende das decisões acima sobre fontes | Plano: Opus alto; código: Sonnet médio |
-| 11 | **Auditoria de marco antes da primeira ferramenta que altere algo** (a T12, a T13 e a T14 já estão **feitas**: v1.9.0, v1.10.0 e v1.11.0) | O portão, a percepção e as experiências existem, mas nenhuma ferramenta real altera nada ainda | Opus, alto, uma rodada |
+| 1 | **M1** — remedir o padrão (`qwen3:1.7b` ligado) no roteiro, na versão atual. O Flavio roda; ~20 min | verificar / observação | Flavio roda; Sonnet baixo anota |
+| 2 | **T27** — teste do núcleo sem modelo | verificar / observação | Sonnet médio |
+| 3 | **T26** — teste integrado de privacidade (marca local que nunca sai) | verificar / observação | desenho Opus alto; código Sonnet médio |
+| 4 | **T23** — limpeza de texto compartilhada (absorve `limpar_para_modelo` da T21) | verificar / observação | desenho Opus alto; código Sonnet alto |
+| 5 | **T24b** — pasta `dados/` | arrumação | Claude Code, Sonnet alto |
+
+### Degrau 1 — Compreender o que lê
+
+| # | Tarefa | Etapa / autonomia | Modelo e esforço |
+|---|---|---|---|
+| 6 | **T21e** — diagnosticar por que o Bloco G não chega a 21/28 | compreender / diagnóstico | Opus alto, uma rodada |
+| 7 | **T3 (Groq)** e **T11 etapa 2** + provedor NVIDIA, só quando o limite 429 do Groq liberar | decidir / proposta | T3: Flavio roda, Claude dá notas, Sonnet médio. T11: **Opus alto** (mexe em privacidade) |
+| 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
+| 9 | **T19 etapa 2** | investigar / observação | Plano: Opus alto; código: Sonnet médio |
+
+### Degrau 2 — Defesa e diagnóstico
+
+| # | Tarefa | Etapa / autonomia | Modelo e esforço |
+|---|---|---|---|
+| 10 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
+| 11 | **T20b** — auditoria do próprio código por regras fixas (mexe no registro do portão) | investigar / diagnóstico | Desenho: Opus alto; código: Sonnet médio |
+| 12 | **T20a** — consulta de CVE no NVD (fonte nova: só depois da T23 e da T26) | investigar / observação | Sonnet médio; revisão Opus alto |
+
+### Degrau 3 — Proposta, antes de qualquer ação
+
+| # | Tarefa | Etapa / autonomia | Modelo e esforço |
+|---|---|---|---|
+| 13 | **Auditoria de marco** antes da primeira ferramenta que altere algo (T12, T13 e T14 já feitas: v1.9.0, v1.10.0, v1.11.0) | verificar / proposta | Opus alto, uma rodada |
+| 14 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
+
+### Degrau 4 — Ação autorizada (só depois do item 13)
+
+| # | Tarefa | Etapa / autonomia | Modelo e esforço |
+|---|---|---|---|
+| 15 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
+
+**Adiado de propósito** (só com decisão do Flavio e medição): multiagente, execução
+concorrente e `contratos.py`; a "QUANTUM Linguagem" completa (só regras pontuais dentro da
+T21e); voz; redes sociais; fine-tuning; servidor remoto.
 
 Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo,
 ideias com travas) e a lista **Depois** não entram na ordem: são consultadas

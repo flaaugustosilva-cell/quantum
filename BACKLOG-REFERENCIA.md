@@ -749,7 +749,9 @@ Tarefas criadas na reorganização do `BACKLOG.md`. Cada uma traz o **critério 
 escrito antes de medir**: ele não muda depois de ver o resultado. Medições entram em
 `avaliacoes/METRICAS.md`.
 
-### M1 — Remedir o padrão (medição do Flavio, sem código)
+### M1 — Remedir o padrão (medição do Flavio, sem código) — **FEITA em 10/10**
+**Resultado:** 38/52, 0 FC, F4 ok, 50,1 s na v1.14.8; sem mudança detectável contra
+05/10 (ver `avaliacoes/RESULTADOS.md` e `METRICAS.md`). Texto original abaixo.
 - **Por quê:** a última nota do `qwen3:1.7b` ligado é de 05/10 (39/52, 0 FC). Sem
   remedir, não se sabe se o padrão melhorou ou piorou.
 - **Como:** `python avaliar_roteiro.py qwen3:1.7b ligado` na versão atual; nota pelo

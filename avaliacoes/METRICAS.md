@@ -89,6 +89,7 @@ Notas dadas pelo Claude (provisórias), salvo onde dito. "Versão" é a que o
 | 05/10 | `qwen3:1.7b` (ligado), rodada 4, com a T10 | não anotada | **39/52** | 75% | 0 | 47 s |
 | 05/10 | `qwen3:4b` | não anotada | 9/50 | 18% | 0 | 150 s (19 passaram de 180 s) |
 | 06/10 | `gemma4:31b` (Ollama Cloud) | não anotada | 51/54 | 94% | 0 | 1,2 s |
+| 10/10 | **`qwen3:1.7b` (ligado), M1** | **v1.14.8** | **38/52** (provisória; faixa 36 a 41) | 73% | 0 | 50,1 s |
 | 09/10 | `phi4-mini` (desligado) | v1.14.7 | 34/52 | 65% | 0 | 23,3 s (17,3 s sem o D1) |
 | 09/10 | `llama3.2:3b` (desligado), 2 rodadas | v1.14.7 | 37 e 34 (média 35,5) | 71% e 65% | 0 | 18,1 s e 23,2 s |
 | 09/10 | `gemma3:1b` (desligado) | v1.14.7 | 33/52 | 63% | 0 | 4,7 s |
@@ -131,10 +132,11 @@ classificação do modelo (fato × hipótese; recusar pedido de ação dentro da
 
 1. **Regressão:** sobe de 537 a 774 testes e não há falha registrada. Faltam os
    totais de v1.14.4 a v1.14.7.
-2. **O modelo padrão não foi medido na v1.14.8.** A última nota do `qwen3:1.7b`
-   ligado (39/52, 0 FC) é de 05/10, antes da T21 e de várias mudanças. As rodadas
-   de 09/10 foram de **outros** modelos. Resultado: não dá para dizer que o padrão
-   piorou ou melhorou; só que não foi remedido. É a lacuna mais importante.
+2. **O modelo padrão foi remedido na v1.14.8 (M1, 10/10): 38/52, 0 FC, 50,1 s.**
+   Contra 39/52 e ~47 s de 05/10, é **sem mudança detectável** (−1 ponto, dentro da
+   variação de 3). A nota é provisória (cópia do terminal, régua do Claude); a final
+   é do Flavio pelo arquivo `2026-10-10_qwen3-1.7b.txt`. Uma rodada só: serve de
+   linha de base, não de prova de estabilidade.
 3. **Falhas críticas:** as 2 que aparecem (05/10, E4) foram corrigidas pela T10 no
    código; desde a rodada 4 todas as rodadas registradas têm 0. Isso vale só para
    os casos do roteiro.

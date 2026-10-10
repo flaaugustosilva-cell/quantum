@@ -24,7 +24,7 @@ modo local, programa de estudo de cibersegurança e decisão da T20, **T22**
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
-| 1 | **M1** — remedir o padrão (`qwen3:1.7b` ligado) no roteiro, na versão atual. O Flavio roda; ~20 min | verificar / observação | Flavio roda; Sonnet baixo anota |
+| 1 | **M1** — remedir o padrão (`qwen3:1.7b` ligado) no roteiro, na versão atual (**feita em 10/10: 38/52, 0 FC, 50,1 s; sem mudança detectável contra os 39/52 de 05/10**) | verificar / observação | Flavio roda; Sonnet baixo anota |
 | 2 | **T27** — teste do núcleo sem modelo | verificar / observação | Sonnet médio |
 | 3 | **T26** — teste integrado de privacidade (marca local que nunca sai) | verificar / observação | desenho Opus alto; código Sonnet médio |
 | 4 | **T23** — limpeza de texto compartilhada (absorve `limpar_para_modelo` da T21) | verificar / observação | desenho Opus alto; código Sonnet alto |

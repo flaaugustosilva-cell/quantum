@@ -225,7 +225,6 @@ def _serializar(valor):
     serializado = json.dumps(valor, ensure_ascii=False)
     return (
         serializado
-        .replace(r"\"", '"')
         .replace("<", r"\u003c")
         .replace(">", r"\u003e")
         .replace("/think", "∕think")

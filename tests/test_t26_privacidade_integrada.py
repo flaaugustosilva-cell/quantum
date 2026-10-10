@@ -39,6 +39,8 @@ Etapa do ciclo: verificar. Autonomia: observação (só teste, nenhum código
 de produção muda).
 """
 
+import contextlib
+import io
 import json
 import os
 import socket
@@ -322,6 +324,10 @@ class Sessao:
             patch.object(socket, "getaddrinfo", resolucao_proibida),
             patch("builtins.input", side_effect=list(entradas) + ["sair"]),
             patch("builtins.print") as imprimir,
+            # O portão de autorização guarda o `print` original e escreve
+            # direto na tela: sem isto, o aviso com emoji quebra no Windows
+            # quando a saída é redirecionada (codificação não-UTF-8).
+            contextlib.redirect_stdout(io.StringIO()),
         ):
             main.main()
         self.saida = "\n".join(

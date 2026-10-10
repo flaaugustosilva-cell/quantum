@@ -27,8 +27,8 @@ propósito).
 
 Limite conhecido do fio: o que sai DO PRÓPRIO Ollama local (ex.: modelo com
 "-cloud" no nome, que o Ollama repassa a ollama.com) não passa pelo `httpx`
-do QUANTUM. Esse caminho fica num teste `expectedFailure` abaixo até a
-correção (tarefa própria de privacidade).
+do QUANTUM. Esse caminho é coberto por um teste próprio abaixo (T26b: o
+`usar modelo` recusa nomes com "cloud" e nenhum chat com eles chega ao Ollama).
 
 Propriedade provada: em todos os cenários, as marcas aparecem 0 vezes em
 tudo o que foi enviado a um endereço que não seja o próprio computador.
@@ -508,15 +508,12 @@ class TestPrivacidadeIntegrada(unittest.TestCase):
         self.assertGreater(sessao.rede.ocorrencias(nuvem[1:], marca_nuvem), 0)
         self.assertNadaVazou(sessao)
 
-    @unittest.expectedFailure
     def test_modelo_cloud_no_modo_local_e_recusado(self):
-        """VAZAMENTO CONHECIDO (achado de 08/10, ver "Depois" no
-        BACKLOG-REFERENCIA): `usar modelo <nome>-cloud` é aceito, e o Ollama
-        local repassa o contexto do modo local a ollama.com. O fio do teste
-        não vê esse envio (sai do próprio Ollama), então o teste confere que
-        nenhum pedido de chat com modelo "cloud" chega ao Ollama local.
-        Quando a correção entrar, este teste passa e o `expectedFailure`
-        quebra a suíte: aí é só tirar o decorador."""
+        """Vazamento achado na T26 e corrigido na T26b: `usar modelo
+        <nome>-cloud` era aceito, e o Ollama local repassa o contexto do modo
+        local a ollama.com. O fio do teste não vê esse envio (sai do próprio
+        Ollama), então o teste confere que nenhum pedido de chat com modelo
+        "cloud" chega ao Ollama local."""
         sessao = self.sessao().executar(self.sessao_local_e(
             "usar modelo gpt-oss:120b-cloud", PERGUNTA_NEUTRA,
         ))

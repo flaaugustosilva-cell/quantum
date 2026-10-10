@@ -87,9 +87,6 @@
                 Write-Warning "o ramo $ramo no GitHub tem commits que o main não tem: NÃO foi apagado"
             }
         }
-        else {
-            Write-Host "A3: o ramo $ramo não existe no remoto; nada a apagar."
-        }
     }
 
     $caminhoCache = Join-Path $raiz '__pycache__'
@@ -97,16 +94,10 @@
         Write-Host "A4: removendo $caminhoCache"
         Remove-Item -LiteralPath (Join-Path $raiz '__pycache__') -Recurse
     }
-    else {
-        Write-Host "A4: $caminhoCache não existe; nada a apagar."
-    }
 
     if (Test-Path -LiteralPath (Join-Path $raiz 'tests\__pycache__') -PathType Container) {
         Write-Host "A4: removendo $(Join-Path $raiz 'tests\__pycache__')"
         Remove-Item -LiteralPath (Join-Path $raiz 'tests\__pycache__') -Recurse
-    }
-    else {
-        Write-Host "A4: tests\__pycache__ não existe; nada a apagar."
     }
 
     Write-Host 'A4: pip cache purge'
@@ -144,7 +135,6 @@
                 }
 
                 if (-not $modeloInstalado) {
-                    Write-Host "$modelo não está instalado: nada a fazer"
                     continue
                 }
 

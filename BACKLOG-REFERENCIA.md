@@ -761,16 +761,6 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   (privacidade) falhar ou houver FC, a tarefa seguinte é essa correção.
 - Etapa: verificar. Autonomia: observação.
 
-### T27 — Teste do núcleo sem modelo
-- Texto da ideia: seção **Depois**, item "Núcleo sem modelo".
-- **Pronto:** teste `unittest` sem rede, com todos os provedores falhando: `versao`,
-  `status`, `fatos`, `sistema`, `ajuda` e a calculadora funcionam; pergunta que precisa de
-  modelo mostra erro tratado e o programa segue; nenhuma chamada de rede ou de provedor
-  é feita (provedores simulados que contam as chamadas). O teste precisa falhar se uma
-  dessas propriedades for quebrada. O caso B2 (resultado anterior por regra) **não** entra:
-  é tarefa separada.
-- Etapa: verificar. Autonomia: observação.
-
 ### T26 — Teste integrado de privacidade
 - **Por quê:** hoje a privacidade está provada por exemplo (F4) e por testes de peça,
   não por um teste que siga todos os caminhos de dados.
@@ -821,7 +811,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## Depois
 
-- **Núcleo sem modelo — virou a T27 (seção "Tarefas novas", acima) (ideia de 09/10, a partir de um texto do GPT sobre "independência
+- **Núcleo sem modelo — a T27 já foi feita (ver `HISTORICO.md`) (ideia de 09/10, a partir de um texto do GPT sobre "independência
   de modelos"; conferido na v1.14.6):** a propriedade que vale verificar não é
   "funcionar sem nenhum LLM" (o modelo é uma peça, não meta), e sim **o núcleo que não
   precisa de modelo continua funcionando quando nenhum modelo responde**. Conferência

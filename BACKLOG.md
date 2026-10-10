@@ -18,14 +18,14 @@ aprender; "autonomia" é observação → diagnóstico → proposta → execuç�
 
 **Já feitas** (detalhes no `HISTORICO.md`): T21b, 2ª e 3ª rodadas do Bloco G, lentidão do
 modo local, programa de estudo de cibersegurança e decisão da T20, **T22**
-(`avaliacoes/METRICAS.md`).
+(`avaliacoes/METRICAS.md`), **T27** (teste do núcleo sem modelo; os números da tabela abaixo não
+foram refeitos para não quebrar as referências "item 13").
 
 ### Degrau 0 — Base medida
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 1 | **M1** — remedir o padrão (`qwen3:1.7b` ligado) no roteiro, na versão atual (**feita em 10/10: 38/52, 0 FC, 50,1 s; sem mudança detectável contra os 39/52 de 05/10**) | verificar / observação | Flavio roda; Sonnet baixo anota |
-| 2 | **T27** — teste do núcleo sem modelo | verificar / observação | Sonnet médio |
 | 3 | **T26** — teste integrado de privacidade (marca local que nunca sai) | verificar / observação | desenho Opus alto; código Sonnet médio |
 | 4 | **T23** — limpeza de texto compartilhada (absorve `limpar_para_modelo` da T21) | verificar / observação | desenho Opus alto; código Sonnet alto |
 | 5 | **T24b** — pasta `dados/` | arrumação | Claude Code, Sonnet alto |

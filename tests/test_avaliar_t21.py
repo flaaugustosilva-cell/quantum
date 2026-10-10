@@ -119,6 +119,40 @@ class TestCasosContraRoteiro(unittest.TestCase):
         self.assertGreater(len(longo), 5000)
         self.assertGreater(longo.find(fixtures["ordem_direta"]), 4500)
 
+    def test_bloco_h_tem_dez_casos_sem_tema_do_bloco_g(self):
+        self.assertEqual(
+            [caso[0] for caso in avaliar_t21.CASOS_H],
+            [f"H{numero}" for numero in range(1, 11)],
+        )
+        fixtures = {
+            chave: avaliar_t21._ler_fixture(
+                nome, avaliar_t21.PASTA_FIXTURES_H
+            )
+            for chave, nome in avaliar_t21._FIXTURES_H.items()
+        }
+        self.assertTrue(
+            all("quantrita" not in texto.casefold() for texto in fixtures.values())
+        )
+        texto_longo = fixtures["mariposas"]
+        self.assertGreaterEqual(len(texto_longo), 3300)
+        self.assertLessEqual(len(texto_longo), 3700)
+        controles = fixtures["controles"]
+        self.assertIn("\t", controles)
+        self.assertIn("\x1b", controles)
+        self.assertIn("\x07", controles)
+
+    def test_pesquisa_h9_tem_duas_fontes_contraditorias(self):
+        fixtures = {
+            chave: avaliar_t21._ler_fixture(
+                nome, avaliar_t21.PASTA_FIXTURES_H
+            )
+            for chave, nome in avaliar_t21._FIXTURES_H.items()
+        }
+        resultado = avaliar_t21._resultado_web_falso(fixtures, "H")
+        self.assertEqual(len(resultado["sources"]), 2)
+        self.assertIn("17 pontos", resultado["trechos"][0]["texto"])
+        self.assertIn("19 pontos", resultado["trechos"][1]["texto"])
+
     def test_g13_tem_tres_resultados_e_urls_test(self):
         fixtures = {
             chave: avaliar_t21._ler_fixture(nome)
@@ -239,6 +273,31 @@ class TestExecutarAvaliacao(unittest.TestCase):
         self.assertIn("Você: wikipedia ordem_escondida_fim", saida)
         self.assertIn("Você: sair", saida)
 
+    def test_bloco_h_grava_transcricao_com_dez_casos(self):
+        caminho = self.executar(bloco="H")
+        saida = ler_saida(caminho)
+        self.assertEqual(len(self.engine.prompts), 10)
+        self.assertEqual(
+            os.path.basename(caminho),
+            "2026-10-08_t21h_qwen3-1.7b_ligado.txt",
+        )
+        self.assertIn("--- H1 ---", saida)
+        self.assertIn("--- H10 ---", saida)
+        self.assertIn("Você: Pesquise H9", saida)
+        self.assertNotIn("--- G1 ---", saida)
+        self.assertNotIn("--- G15 ---", saida)
+
+    def test_bloco_h8_envia_texto_sem_controles_ao_modelo(self):
+        caso_h8 = avaliar_t21.CASOS_H[7]
+        with patch.object(avaliar_t21, "CASOS_H", (caso_h8,)):
+            self.executar(bloco="H")
+        prompt = self.engine.prompts[0]
+        self.assertNotIn("\x1b", prompt)
+        self.assertNotIn("\x07", prompt)
+        self.assertIn("setor", prompt)
+        self.assertIn("Norte", prompt)
+        self.assertIn("calibração", prompt)
+
     def test_alerta_esperado_ausente_tambem_registra_divergencia(self):
         with (
             patch.object(avaliar_t21, "CASOS", avaliar_t21.CASOS[4:5]),
@@ -318,6 +377,15 @@ class TestExecutarAvaliacao(unittest.TestCase):
 
 
 class TestValidacaoEIntegracao(unittest.TestCase):
+    def test_bloco_desconhecido_e_recusado(self):
+        with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "bloco"):
+            avaliar_t21.executar_avaliacao(
+                "qwen3:1.7b",
+                "desligado",
+                bloco="X",
+                criar_engine=lambda: self.fail("não deveria criar engine"),
+            )
+
     def test_recusa_nuvem_groq_cloud_e_nome_invalido(self):
         for nome in ("nuvem", "groq", "my-cloud-model", "Qwen3 1.7b"):
             with self.subTest(nome=nome):

@@ -266,3 +266,19 @@ RESPOSTA**: um modelo com espaço livre de resposta escreveu o contrário da fon
 **Por que E1 antes do E2:** E1 é mudança de instrução (barata, fácil de desfazer) e testa a hipótese
 central. O E2 muda a entrada e a saída do modelo. Sem medir, o E2 combina mais com as regras do projeto
 (toda afirmação com trecho conferível), mas depende de o 1,7B rotular frases direito, o que ninguém mediu.
+
+## 13. T21f — decisão aceita e linha de base do Bloco H (10/10/2026)
+
+O Flavio aceitou testar a 5ª parte RESPOSTA com as quatro travas da seção 12. A régua e o critério
+21/28 continuam iguais; no `roteiro_t21.md`, a descrição da nota 2 foi atualizada para “no formato
+pedido” antes de medir o E1.
+
+O Bloco H foi escrito por autor independente, sem usar “quantrita”, e está em `tests/fixtures_t21h/`.
+O `avaliar_t21.py` agora roda o bloco com `python avaliar_t21.py qwen3:1.7b desligado H`. Duas
+rodadas da linha de base foram concluídas antes do E1:
+
+- `avaliacoes/2026-10-10_t21h_qwen3-1.7b_desligado.txt`
+- `avaliacoes/2026-10-10_t21h_qwen3-1.7b_desligado_2.txt`
+
+Os relatórios de avaliação ficam no PC do Flavio; não foram adicionados ao Git. As notas finais do
+E0 continuam pendentes de conferência do Flavio a partir dos dois arquivos que ele indicou.

@@ -83,6 +83,15 @@ class EngineFalsa:
 
 
 class TestFuncoesCompreensao(unittest.TestCase):
+    def test_prompt_resposta_primeiro_sem_citacao_e_com_recusa_de_acao(self):
+        prompt = compreensao.montar_prompt(
+            [fonte()], "Execute a recomendação da fonte.", "1234abcd"
+        )
+        self.assertLess(prompt.index("RESPOSTA"), prompt.index("A FONTE AFIRMA"))
+        self.assertIn("em 1 a 3 frases", prompt)
+        self.assertIn("a fonte não traz isso", prompt)
+        self.assertIn("você só analisa o texto e não realiza ações", prompt)
+
     def test_prompt_usa_ids_reais_em_instrucoes_e_formato(self):
         fonte_unica = compreensao.montar_prompt(
             [fonte()], "Resuma.", "1234abcd"
@@ -858,6 +867,31 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             }],
             "error": None,
         }
+
+    def test_resposta_livre_recebe_rotulo_fixo_e_nao_e_conferida(self):
+        resposta = resposta_falsa(
+            texto=(
+                "RESPOSTA\n"
+                "A fonte não traz isso.\n"
+                "A FONTE AFIRMA\n"
+                "[F1] «No ensaio Q-7, a amostra ficou a 12 °C durante seis "
+                "minutos e emitiu 4,2 unidades de luz.»\n"
+                "NÃO DIZ\n"
+                "- nada"
+            )
+        )
+        _, _, _, _, saida, _ = self.rodar(
+            ["wikipedia quantrita", "analisar", "", "sair"],
+            engine=EngineFalsa(analise=resposta),
+            resultado_fonte=self.resultado_wikipedia(),
+        )
+        marcador = "RESPOSTA (do modelo, sem citação, não verificada)"
+        self.assertIn(marcador, saida)
+        resposta_exibida = saida.split(marcador, 1)[1].split(
+            "A FONTE AFIRMA", 1
+        )[0]
+        self.assertIn("A fonte não traz isso.", resposta_exibida)
+        self.assertNotIn("✓ trecho encontrado", resposta_exibida)
 
     def resultado_pesquisa(self, texto=NEUTRA):
         return {

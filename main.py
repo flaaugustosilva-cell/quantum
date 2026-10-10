@@ -1238,10 +1238,50 @@ class Nucleo:
             "Legenda: ✓ = o trecho existe na fonte citada; não prova que a "
             "fonte ou a classificação estejam certas."
         )
+        titulos_classificacao = tuple(
+            sem_acentos(titulo).casefold()
+            for titulo in (
+                "A FONTE AFIRMA",
+                "APRESENTA COMO HIPÓTESE",
+                "NÃO DIZ",
+                "TRECHOS",
+            )
+        )
+        resposta_rotulada = False
+        parte_resposta = True
+
+        def marcar_resposta():
+            nonlocal resposta_rotulada
+            if not resposta_rotulada:
+                escrever(
+                    "  │ RESPOSTA (do modelo, sem citação, não verificada)"
+                )
+                resposta_rotulada = True
+
         for linha in linhas:
+            normalizada = " ".join(
+                sem_acentos(linha.strip()).casefold().split()
+            )
+            if normalizada == "resposta":
+                marcar_resposta()
+                continue
+            if normalizada.startswith("resposta:"):
+                marcar_resposta()
+                conteudo = linha.split(":", 1)[1].strip()
+                if conteudo:
+                    escrever(f"  │ {conteudo}")
+                continue
+            if any(
+                normalizada.startswith(titulo.casefold())
+                for titulo in titulos_classificacao
+            ):
+                marcar_resposta()
+                parte_resposta = False
             escrever(f"  │ {linha}")
-            for veredito in conferir_trechos(linha, fontes):
-                escrever(veredito)
+            if not parte_resposta:
+                for veredito in conferir_trechos(linha, fontes):
+                    escrever(veredito)
+        marcar_resposta()
         escrever()
 
     def _processar(self, entrada):

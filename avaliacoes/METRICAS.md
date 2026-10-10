@@ -75,6 +75,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | **v1.14.9** (ramo `t26b-recusar-modelo-cloud`, código testado em `3a52014`) | **821** (+25, todos da T26b; o `expectedFailure` da T26 virou teste normal) | **OK, 0 falhas** | Claude Code (10/10: 9,5 s, Linux, Python 3.13.16); roteiro e Bloco G: não medido |
 | **v1.14.10** (ramo `t23-limpeza-texto`, código testado em `154162b`) | **869** (+48: 50 testes novos da T23, −2 que se mudaram do `test_t21`) | **OK, 0 falhas** | Claude Code (10/10: 11,4 s, Linux, Python 3.13.16); roteiro e Bloco G: não medido |
 | **v1.14.11** (ramo `t24b-pasta-dados`, código testado em `825e718`) | **907** (+38: testes novos da T24b; os 869 anteriores seguem, alguns ajustados ao caminho `dados/`) | **OK, 0 falhas** | Claude Code (10/10: 10,2 s, Linux, Python 3.13.16); roteiro e Bloco G: não medido |
+| **v1.14.12** (ramo `t30a-nucleo-do-laco`, código testado em `32ccf57`) | **921** (+14: testes novos da T30a; os 907 anteriores seguem **sem alteração**, T26 e T27 inclusive) | **OK, 0 falhas** | Claude Code (10/10: 11,3 s, Linux, Python 3.13.16); roteiro e Bloco G: não medido (refatoração sem mudar comportamento; o roteiro só precisa ser remedido se o Flavio notar diferença) |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem

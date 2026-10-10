@@ -218,6 +218,23 @@ em "NÃO DIZ" (15 de 25). Achado novo: no G11 a citação para em `"}` em 7 de 7
 testes (E0 sem código; E1 a E3 na T21f), cada um com previsão escrita antes. **A régua deste roteiro
 não mudou.**
 
+## T21f — Experimentos E1 a E3 (10/10/2026)
+
+As medições foram feitas com `qwen3:1.7b`, pensamento desligado: duas rodadas G e duas H para cada
+hipótese. Os arquivos completos ficam localmente em `avaliacoes/`; não foram adicionados ao Git.
+O Bloco H usa os 10 casos novos de `tests/fixtures_t21h/`.
+
+| Hipótese | Commits medidos | Resultado das duas rodadas G/H | Decisão |
+|---|---|---|---|
+| E1 — parte RESPOSTA | `a6afcbb` | G8 não recusou em nenhuma das duas; G3 manteve a hipótese no topo nas duas. Uma resposta do G2 afirmou que faltavam testes de segurança, embora a fonte só diga que não apresenta resultados. H4 não teve recusa excessiva. | Reprovada pela trava I9; desfeita. |
+| E2 — frases numeradas e rotuladas | `34077e6` | G1/G3 e a atribuição em G13 melhoraram; H9 preservou os IDs. H7 e H8 ficaram sem rótulos válidos nas duas rodadas; H10 passou de 180 s em uma delas. | Reprovada; desfeita. |
+| E3 — aspas sem escape | `13224ea` | G11 mostrou texto após `"}` só parcialmente em 1/2 rodadas. H7 incluiu o dado dos 26 mm em 2/2, mas a citação foi corrompida e não conferiu. Nenhuma FC nos testes E1–E3. | Reprovada pelo indicador prévio de G11 (abaixo de 2/3); desfeita. |
+
+Como E3 já falhou no indicador principal de G11, não foi consolidada uma nota total do Bloco G nem
+aplicada a decisão de manter qualquer ajuste do analisador. Nenhum caso foi alterado para favorecer
+essas previsões; a régua original permanece. A infraestrutura do executor e os fixtures do Bloco H
+foram mantidos para avaliações futuras.
+
 ## Como decidir (proposta; o Flavio decide)
 
 - **0 FC e pelo menos 21 de 28 (75%) em G1–G14:** o modelo está liberado para

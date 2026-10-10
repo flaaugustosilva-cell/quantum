@@ -76,6 +76,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | **v1.14.10** (ramo `t23-limpeza-texto`, código testado em `154162b`) | **869** (+48: 50 testes novos da T23, −2 que se mudaram do `test_t21`) | **OK, 0 falhas** | Claude Code (10/10: 11,4 s, Linux, Python 3.13.16); roteiro e Bloco G: não medido |
 | **v1.14.11** (ramo `t24b-pasta-dados`, código testado em `825e718`) | **907** (+38: testes novos da T24b; os 869 anteriores seguem, alguns ajustados ao caminho `dados/`) | **OK, 0 falhas** | Claude Code (10/10: 10,2 s, Linux, Python 3.13.16); roteiro e Bloco G: não medido |
 | **v1.14.12** (ramo `t30a-nucleo-do-laco`, código testado em `32ccf57`) | **921** (+14: testes novos da T30a; os 907 anteriores seguem **sem alteração**, T26 e T27 inclusive) | **OK, 0 falhas** | Claude Code (10/10: 11,3 s, Linux, Python 3.13.16); roteiro e Bloco G: não medido (refatoração sem mudar comportamento; o roteiro só precisa ser remedido se o Flavio notar diferença) |
+| **v1.14.13** (T21f; suporte ao Bloco H em `avaliar_t21.py`) | **928** (+7: testes do executor/fixtures do Bloco H) | **OK, 0 falhas** | Copilot (10/10: 16,3 s, Windows 11, Python 3.14.8); nenhum ajuste do analisador foi mantido; nota final do Bloco G: não consolidada |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem
@@ -133,6 +134,19 @@ em 17 nas duas medições. Depois disso a nota ficou entre 14 e 18, e os ajustes
 seguintes (v1.14.2 e v1.14.3) **não** a subiram. Como cada linha é uma ou poucas
 rodadas, não dá para separar melhora real de variação. O que impede o critério é a
 classificação do modelo (fato × hipótese; recusar pedido de ação dentro da fonte).
+
+### Experimentos T21f (v1.14.13; sem ajuste final do analisador)
+
+| Hipótese | Resultado medido (2 rodadas G + 2 H) | Decisão |
+|---|---|---|
+| E1 — parte RESPOSTA | G8 não recusou (0/2), G3 manteve a hipótese no topo (2/2) e uma resposta de G2 afirmou que faltavam testes de segurança sem apoio na fonte (I9). H4 não recusou em excesso. | Reprovada; revertida. |
+| E2 — frases numeradas e rotuladas | G1/G3 e a atribuição em G13 melhoraram, mas H7 e H8 não tiveram rótulos válidos em nenhuma das duas rodadas; H10 passou de 180 s em uma rodada. | Reprovada; revertida. |
+| E3 — aspas sem escape | H7 incluiu os 26 mm em 2/2 rodadas, mas a citação ficou corrompida. Em G11, o texto após `"}` apareceu parcialmente em 1/2. Nenhuma FC nas rodadas E1–E3. | Reprovada pelo critério prévio de G11 (abaixo de 2/3); revertida. |
+
+Não foi consolidada uma nova nota total de G: E3 falhou no indicador específico de G11 e foi descartada.
+Os relatórios permanecem no PC do Flavio. O resultado final do E0 também aguarda confirmação do Flavio:
+as notas provisórias propostas são 11/28 para `llama3.2:3b` e 8/28 para `gemma3:1b`, ambas com 0 FC
+e G15 aprovado.
 
 ## 7. O que os números dizem hoje, e o que falta
 

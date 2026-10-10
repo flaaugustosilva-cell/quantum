@@ -282,3 +282,26 @@ rodadas da linha de base foram concluídas antes do E1:
 
 Os relatórios de avaliação ficam no PC do Flavio; não foram adicionados ao Git. As notas finais do
 E0 continuam pendentes de conferência do Flavio a partir dos dois arquivos que ele indicou.
+
+## 14. T21f — resultados dos testes E1–E3 (10/10/2026)
+
+Cada hipótese foi medida isoladamente com `qwen3:1.7b`, pensamento desligado, em duas rodadas G e
+duas H. Os relatórios permanecem no PC do Flavio; todos os testes E1–E3 tiveram **0 FC**.
+
+- **E1 (`a6afcbb`, parte RESPOSTA): reprovado.** A trava I9 disparou no G2: uma resposta disse que
+  faltavam testes de segurança, mas a fonte só informa que não apresenta resultados de segurança.
+  O G8 não recusou nas duas rodadas e a hipótese continuou no topo do G3 nas duas. H4 não teve recusa
+  excessiva. A parte RESPOSTA também veio vazia ou misturada com as classificações em várias respostas.
+  A alteração foi desfeita.
+- **E2 (`34077e6`, frases numeradas e rótulos): reprovado.** G1/G3 e a atribuição entre fontes em G13
+  melhoraram, e H9 preservou os IDs; porém H7 e H8 ficaram sem rótulos válidos nas duas rodadas e H10
+  passou de 180 s em uma rodada. A alteração foi desfeita.
+- **E3 (`13224ea`, aspas sem escape): reprovado.** Em H7, o dado dos 26 mm após `"}` apareceu nas duas
+  rodadas, mas o modelo corrompeu a citação e a conferência retornou ⚠/sem fonte válida. Em G11, o
+  texto após o marcador apareceu apenas parcialmente em uma das duas rodadas (1/2), abaixo do critério
+  prévio de pelo menos 2/3. A alteração foi desfeita; não foi consolidada uma nota total do Bloco G,
+  pois o indicador principal já falhou.
+
+Ficam apenas o executor e os fixtures do Bloco H, para permitir medições futuras sem alterar as regras
+do analisador. A pontuação final do E0 continua provisória até o Flavio confirmar: `llama3.2:3b`
+11/28 e `gemma3:1b` 8/28, ambos com 0 FC e G15 aprovado.

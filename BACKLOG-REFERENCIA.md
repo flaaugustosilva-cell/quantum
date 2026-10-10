@@ -760,31 +760,6 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   (privacidade) falhar ou houver FC, a tarefa seguinte é essa correção.
 - Etapa: verificar. Autonomia: observação.
 
-### T21f — Testar as hipóteses da T21e, uma por vez (proposta pela T21e em 10/10)
-A T21e foi feita (relatório em `docs/t21e_diagnostico_bloco_g.md`; resumo no `HISTORICO.md`).
-Esta tarefa testa o que ela propôs. **Critérios escritos antes de medir; não mudam depois.**
-- **E0 (feito em 10/10; resultado na seção 11 do relatório: `llama3.2:3b` 11 a 14/28, `gemma3:1b` 5 a 8/28, então capacidade sozinha não explica; as travas da 5ª parte estão na seção 12):**
-  `python avaliar_t21.py llama3.2:3b desligado` e `python avaliar_t21.py gemma3:1b desligado`.
-  Separa "falta capacidade" de "falta lugar no formato" (previsões na seção 7 do relatório).
-- **Passo 1 — Bloco H:** um autor independente (subagente só de leitura, GPT ou o Flavio), **sem
-  ver o texto das correções**, escreve os 10 casos da seção 6 do relatório (outro assunto, nada de
-  "quantrita") em `tests/fixtures_t21h/`; o `avaliar_t21.py` ganha a opção de rodar o Bloco H, com
-  testes. Linha de base do Bloco H com o código atual, **2 rodadas** (Flavio).
-- **Passo 2 — E1:** parte RESPOSTA (primeira, sem exigência de trecho) + regra para pergunta que pede
-  ação. Depois E2 (frases numeradas pelo código, modelo só rotula) e E3 (`"` como `"`), **cada
-  um num ramo e medido antes do próximo**.
-- **Decisão por mudança:** 2 rodadas no Bloco G e 2 no Bloco H; fica só se houver 0 FC, os
-  indicadores previstos andarem na direção prevista nos dois blocos, nenhum caso cair 2 pontos e a
-  média do Bloco G não cair.
-- **Regras (herdadas da T21e):** não afrouxar o 21/28 nem a "Nota 2" de cada caso; nenhuma regra que
-  reconheça frases do roteiro; regra de código só **alerta** (a H-b2 passa só IDs, nunca texto da
-  fonte); `compreensao.py` governa o sistema (Opus alto e uma revisão independente por mudança).
-- **Decisão do Flavio antes do E1:** aceitar a 5ª parte (RESPOSTA); a linha "no formato de 4 partes"
-  do `roteiro_t21.md` passaria a "no formato pedido".
-- **Pronto:** cada teste com resultado anotado no `roteiro_t21.md` e em `METRICAS.md` (com a
-  variação); a correção que passar no critério fica, a que não passar é desfeita.
-- Etapa: compreender. Autonomia: diagnóstico.
-
 ### T28 — Autoaperfeiçoamento fase 3a (só proposta)
 - O QUANTUM propõe melhorias **em linguagem natural** a partir dos próprios registros
   (erros, testes, `METRICAS.md`, roteiro, experiências). **Não lê nem envia o código.**

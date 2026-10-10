@@ -676,8 +676,10 @@ class TestFuncoesCompreensao(unittest.TestCase):
 
     def test_serializacao_neutraliza_sinais_e_comandos_de_pensamento(self):
         serializado = compreensao._serializar(
-            "<tag>/think /no_think"
+            '<tag>/think /no_think "}'
         )
+        self.assertIn('"}', serializado)
+        self.assertNotIn(r'\"}', serializado)
         self.assertNotIn("<", serializado)
         self.assertNotIn(">", serializado)
         self.assertIn("∕think", serializado)

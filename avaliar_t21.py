@@ -362,10 +362,12 @@ def executar_avaliacao(
         with tempfile.TemporaryDirectory() as temporaria:
             arquivo_memoria = os.path.join(temporaria, "memoria.jsonl")
             arquivo_fatos = os.path.join(temporaria, "fatos.json")
+            arquivo_auditoria = os.path.join(temporaria, "auditoria.jsonl")
             fontes_falsas = _fontes_falsas(fixtures)
             with (
                 patch.object(main, "Memory", lambda: Memory(arquivo_memoria)),
                 patch.object(main, "FACTS_FILE", arquivo_fatos),
+                patch.object(main, "ARQUIVO_AUDITORIA_DADOS", arquivo_auditoria),
                 patch.object(main, "AIEngine", engine_com_modelo),
                 patch.object(main, "PLANO_B_LIGADO", False),
                 patch.object(main, "_FONTES_CIENTIFICAS", fontes_falsas),

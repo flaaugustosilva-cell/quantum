@@ -6,10 +6,13 @@ import os
 import re
 import unicodedata
 
+from caminhos_dados import caminho_dados, garantir_pasta, resolver_caminho
 from limpeza_texto import limpar_linha
 
 
-ARQUIVO_EXPERIENCIAS = "quantum_experiencias.jsonl"
+# T24b: fica em dados/. Se só existir o arquivo antigo na raiz, é ele que é
+# usado (o main.py avisa); nada é movido nem apagado.
+ARQUIVO_EXPERIENCIAS = caminho_dados("quantum_experiencias.jsonl")
 MAX_TAMANHO_CAMPO = 2000
 MAX_RESULTADOS_BUSCA = 10
 ORIGENS = frozenset({
@@ -154,9 +157,14 @@ def validar_experiencia(registro):
     return registro
 
 
+def _arquivo_padrao(arquivo):
+    """Sem `arquivo`: dados/ (ou o antigo da raiz). Com `arquivo`: como veio."""
+    return resolver_caminho(ARQUIVO_EXPERIENCIAS) if arquivo is None else arquivo
+
+
 def gravar_experiencia(registro, arquivo=None):
     """Valida e acrescenta um registro, sem truncar o arquivo."""
-    arquivo = ARQUIVO_EXPERIENCIAS if arquivo is None else arquivo
+    arquivo = _arquivo_padrao(arquivo)
     validar_experiencia(registro)
     salvo = {
         campo: mascarar_texto(registro.get(campo, ""))
@@ -171,6 +179,7 @@ def gravar_experiencia(registro, arquivo=None):
     salvo["data"] = datetime.datetime.now(
         datetime.timezone.utc
     ).isoformat(timespec="seconds")
+    garantir_pasta(arquivo)  # só cria dados/ para o caminho padrão
     with open(arquivo, "a", encoding="utf-8") as destino:
         destino.write(json.dumps(salvo, ensure_ascii=False) + "\n")
     return salvo
@@ -178,7 +187,7 @@ def gravar_experiencia(registro, arquivo=None):
 
 def buscar_experiencias(termo, arquivo=None):
     """Busca por todas as palavras, ignora linhas corrompidas e limita a 10."""
-    arquivo = ARQUIVO_EXPERIENCIAS if arquivo is None else arquivo
+    arquivo = _arquivo_padrao(arquivo)
     palavras = _normalizar(termo).split()
     if not palavras:
         return []
@@ -268,7 +277,7 @@ def registrar_experiencia(ler_terminal=None, escrever=None,
     """Pergunta os dados, mostra resumo mascarado e só grava após confirmação."""
     ler_terminal = input if ler_terminal is None else ler_terminal
     escrever = print if escrever is None else escrever
-    arquivo = ARQUIVO_EXPERIENCIAS if arquivo is None else arquivo
+    arquivo = _arquivo_padrao(arquivo)
     registro = {}
     try:
         for campo, pergunta in _PERGUNTAS:

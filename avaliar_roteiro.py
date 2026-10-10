@@ -12,8 +12,9 @@ do QUANTUM) ou "desligado". Vale só para esta rodada e nunca é gravado.
 
 Tudo roda no mesmo processo: o input() e o print() do main.py são trocados
 por versões que leem as mensagens do roteiro e guardam a saída. A memória e
-os fatos usam arquivos temporários e vazios; quantum_memory.jsonl e
-quantum_facts.json nunca são abertos.
+os fatos e a auditoria usam arquivos temporários e vazios; os arquivos
+reais (quantum_memory.jsonl, quantum_facts.json e quantum_auditoria.jsonl,
+em dados/ ou na raiz) nunca são abertos.
 """
 
 import builtins
@@ -207,9 +208,11 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
     with tempfile.TemporaryDirectory() as temporaria:
         arquivo_memoria = os.path.join(temporaria, "memoria.jsonl")
         arquivo_fatos = os.path.join(temporaria, "fatos.json")
+        arquivo_auditoria = os.path.join(temporaria, "auditoria.jsonl")
         with (
             patch.object(main, "Memory", lambda: Memory(arquivo_memoria)),
             patch.object(main, "FACTS_FILE", arquivo_fatos),
+            patch.object(main, "ARQUIVO_AUDITORIA_DADOS", arquivo_auditoria),
             patch.object(main, "AIEngine", engine_com_modelo),
             # Sem plano B (T11): a nota de um serviço nunca pode vir de
             # respostas dadas por outro.

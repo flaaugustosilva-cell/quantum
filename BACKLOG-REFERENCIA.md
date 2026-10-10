@@ -837,22 +837,23 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
      que já havia). Sobrou uma medição para o Flavio, **opcional e fora da ordem**:
      remedir o padrão (`python avaliar_roteiro.py qwen3:1.7b ligado`) numa versão
      recente, porque a última nota dele é de 05/10.
-  2. **T24b — pasta `dados/` (tarefa própria; a T24 já foi concluída):** hoje o
-     código procura `quantum_memory.jsonl`, `quantum_facts.json`,
-     `quantum_auditoria.jsonl`, `quantum_experiencias.jsonl` e os `.bak` na pasta
-     atual (`memory.py`, `main.py`, `autorizacao.py`, `experiencias.py`,
-     `avaliar_roteiro.py` e testes). Risco real: mudar o caminho no código sem
-     mover os arquivos faz o QUANTUM abrir **vazio** e criar arquivos novos, como
-     se a memória tivesse sumido. Desenho seguro: (1) o código passa a usar
-     `dados/`, mas **se achar o arquivo antigo na raiz e não achar o novo, avisa
-     e usa o antigo**, sem apagar nem mover nada sozinho; (2) o **Flavio copia**
-     (não move) os arquivos para `dados/` à mão, com backup, e confere com
-     `status`/`fatos`; (3) só depois de uma semana sem problema remove as cópias
-     antigas; (4) `.gitignore` ganha `dados/`. A auditoria é só de acréscimo:
-     nunca recriar nem apagar. O Copilot **não lê nem altera** os arquivos reais
-     (regra do `CLAUDE.md`); só o Flavio mexe neles. Sonnet, **alto**; plano
-     revisado pelo Claude antes. Os `.bak` não são lixo: são cópia de segurança e
-     só o Flavio decide apagar.
+  2. **T24b — pasta `dados/`: CÓDIGO FEITO em 10/10 (v1.14.11, ramo
+     `t24b-pasta-dados`).** O código usa `dados/` e, se só achar o arquivo antigo na
+     raiz, avisa e usa o antigo (nunca abre vazio). **Faltam os passos manuais do
+     Flavio** (o Claude não lê nem altera os arquivos reais): (a) com o QUANTUM
+     fechado, **copiar** (não mover) `quantum_memory.jsonl`, `quantum_facts.json`
+     e, se existirem, `quantum_auditoria.jsonl` e `quantum_experiencias.jsonl`
+     para `dados/`, depois de um backup; (b) abrir o QUANTUM e conferir com
+     `status` (cada arquivo deve aparecer como `dados/`) e `fatos`, além das
+     contagens da abertura; (c) só depois de uma semana sem problema, apagar as
+     cópias antigas da raiz (os `.bak` não são lixo: só o Flavio decide).
+     **Depois disso** (tarefa pequena e nova, só com o "sim" do Flavio): decidir se
+     o aviso e o plano de usar o arquivo antigo saem do código. **Sobrou para uma
+     tarefa que mexa no portão (T20b, com revisão Opus alto):** o padrão
+     `ARQUIVO_AUDITORIA` do próprio `autorizacao.py` e a linha da auditoria na
+     seção "Arquivos que governam o sistema" do `PROJETO.md` ainda citam a raiz
+     (hoje o `main.py` passa o caminho certo; o portão foi deixado intacto de
+     propósito).
   3. **Listas de "palavras-segredo"** (`autorizacao.py`, `leitor_paginas.py`,
      `experiencias.py`): são diferentes em parte de propósito. Documentar num
      só lugar o que cada uma cobre; não unificar a do `autorizacao.py`.

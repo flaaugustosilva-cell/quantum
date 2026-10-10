@@ -47,26 +47,28 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 7. **Aponte problemas diretamente.** Se a tarefa pedir algo arriscado ou
    mal pensado, diga antes de implementar.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
-   deles. São dados pessoais do Flavio e estão fora do Git.
+   deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
+   dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.14.10)
+## Arquitetura atual (v1.14.11)
 
 | Arquivo | Responsabilidade |
 |---|---|
 | `comandos.py` | Lista única de comandos (`COMANDOS`, usada na abertura e no `ajuda`), `sugerir_comando` ("Você quis dizer…?": só imprime, nunca executa nem envia a modelo) e `sem_acentos` |
-| `main.py` | Loop do terminal, comandos, fatos do usuário (`quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas; depois de cada resposta do modelo mostra "⏱ Respondido em X s." (só tempo do modelo, só na tela: não vai à memória, a modelo nem à nuvem); no modo local acrescenta o detalhe que o Ollama informa (carregar o modelo, ler o contexto, tokens gerados e tokens/s); o comando `pensar ligado/desligado` (`mudar_pensamento_local`) liga ou desliga o pensamento do chat local só nesta sessão |
+| `main.py` | Loop do terminal, comandos, fatos do usuário (`dados/quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas; depois de cada resposta do modelo mostra "⏱ Respondido em X s." (só tempo do modelo, só na tela: não vai à memória, a modelo nem à nuvem); no modo local acrescenta o detalhe que o Ollama informa (carregar o modelo, ler o contexto, tokens gerados e tokens/s); o comando `pensar ligado/desligado` (`mudar_pensamento_local`) liga ou desliga o pensamento do chat local só nesta sessão; na abertura avisa se algum arquivo de dados ainda está na pasta antiga (raiz), o `status` mostra onde está cada um (T24b) e é o `main` que passa o caminho da auditoria ao portão |
 | `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. `modelo_ollama_e_de_nuvem` (T26b) recusa, no modo local, qualquer modelo com "cloud" no nome (o Ollama local o repassaria a ollama.com): `usar modelo`, `OllamaProvider` (chat, análise e status), `avaliar_roteiro.py`, `avaliar_t21.py` e `analisar` usam essa função única. Erros viram `ErroProvedor`. O `OllamaProvider` guarda em `ultima_medicao` só números (tempos e tokens) da última resposta; `AIEngine.medicao_da_ultima_resposta` os entrega à tela. O pensamento do chat local é `OllamaProvider.pensar`: a escolha da sessão (`AIEngine.definir_pensamento_local`, nunca gravada) ou, sem escolha, o padrão do modelo (`OLLAMA_PENSAR_POR_MODELO`: qwen3 ligado, llama3.2 e gemma3 desligados; modelo fora da tabela usa `OLLAMA_PENSAR`); `usar modelo` esquece a escolha da sessão e aplica o padrão do novo modelo; se o Ollama recusa `think` porque o modelo não pensa, tenta uma vez sem `think` e deixa o modelo desligado (o aviso de atualizar o Ollama só aparece para servidor antigo); a análise de fontes tem a própria configuração (`OLLAMA_PENSAR_ANALISE`) |
 | `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, recusa (pedidos para revelar a memória ou ignorar as regras), calculadora ou modelo |
 | `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
-| `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
+| `caminhos_dados.py` | Onde ficam os dados pessoais (T24b): caminhos padrão em `dados/`, regra "usa `dados/`; se só existir o arquivo antigo na raiz, usa o antigo e avisa", criação da pasta só ao gravar, aviso da abertura e linhas do `status`. Só importa `os`; nunca lê conteúdo, nunca move, copia nem apaga. Caminho explícito (testes, `avaliar_*.py`) passa sem alteração |
+| `memory.py` | Histórico em `dados/quantum_memory.jsonl` (ou o antigo da raiz, enquanto só ele existir) e regras de confiança das respostas |
 | `verifier.py` | Monta o pedido de verificação científica e valida a resposta JSON do verificador |
 | `web_search.py` | Pesquisa web pela Tavily (precisa de `TAVILY_API_KEY`; sem ela não há pesquisa); a limpeza vem do `limpeza_texto.py` (T23). `_url_http_segura` apara as pontas e **recusa** o link que tiver controle, invisível ou espaço (nunca "conserta" e aceita). O resultado só é mostrado: não vai a nenhum modelo nem à memória |
 | `leitor_paginas.py` | Leitura de páginas pela Jina Reader (chave opcional `JINA_API_KEY`); link validado, resposta limitada e limpa. A leitura exige confirmação no portão; se a simulação não couber inteira, nada é enviado. O texto só aparece na tela: nunca vai a modelo, memória ou fatos |
-| `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria em `quantum_auditoria.jsonl` e freio (`parar`). Ferramentas reais: leitura local do sistema (T13) e leitura de página via rede (T19). Tem **cópia própria** da limpeza de texto, de propósito: não importa o `limpeza_texto.py` (um teste confere) |
+| `autorizacao.py` | Portão de autorização (T12): toda ação proposta passa por ele. Registro fixo de ferramentas com risco (`leitura`, `alteracao_reversivel`, `irreversivel_ou_rede`), aprovação só pelo terminal, ligada ao hash da ação e de uso único, auditoria (o arquivo é `dados/quantum_auditoria.jsonl`, passado pelo `main.py`; o padrão do próprio `autorizacao.py` ainda é o da raiz, ver "Depois") e freio (`parar`). Ferramentas reais: leitura local do sistema (T13) e leitura de página via rede (T19). Tem **cópia própria** da limpeza de texto, de propósito: não importa o `limpeza_texto.py` (um teste confere) |
 | `percepcao.py` | Percepção do computador (T13), só leitura: CPU, RAM, disco do projeto e os processos que mais usam RAM (sem linha de comando), pelo `psutil`. É a primeira ferramenta real do portão (risco `leitura`). A saída é dado local (JSON, com limite, `origem="sistema"`): só é mostrada no comando `sistema`, nunca vai a modelo, à memória nem à nuvem |
 | `compreensao.py` | Análise local de fontes externas (T21, fase 1a): limpeza de invisíveis, alerta de ordens, prompt delimitado (JSON, sem `<` nem `>`, marcas com código aleatório), filtros da saída do modelo, conferência dos trechos citados (aspas « », retas e curvas, com IDs reais das fontes; aceita `FO1` como `F1`) e checagem da janela do Ollama. Não importa modelos, rede, memória nem portão; do `limpeza_texto.py` usa só o filtro de escape e `caractere_perigoso` (a `limpar_para_modelo` também mora lá). Arquivo que governa o sistema |
 | `limpeza_texto.py` | Limpeza de texto externo num só lugar (T23): `limpar_linha` (uma linha: escape inteiro some, controle vira espaço, invisível some, juntores ficam), `limpar_paragrafos` (preserva parágrafos), `limpar_para_modelo` (o que vai ao modelo local), `caractere_perigoso`, `tem_invisiveis` (para recusar links) e `PADRAO_ESCAPE_TERMINAL`. Só importa `re` e `unicodedata`. É usado por `web_search`, `fontes_cientificas`, `leitor_paginas`, `verifier`, `percepcao`, `experiencias`, `compreensao` e `main`; o `autorizacao.py` NÃO o usa. Arquivo que governa o sistema |
-| `experiencias.py` | Registro explícito local de experiências (T14), com mascaramento de segredos, arquivo JSONL somente de acréscimo e busca que apenas mostra resultados: não altera prompt, memória de conversa ou decisões |
+| `experiencias.py` | Registro explícito local de experiências (T14), com mascaramento de segredos, arquivo JSONL (`dados/quantum_experiencias.jsonl`) somente de acréscimo e busca que apenas mostra resultados: não altera prompt, memória de conversa ou decisões |
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
@@ -148,13 +150,20 @@ Frases normais também funcionam, sempre no início da mensagem:
   forjar rótulos como "Sistema:" ou "QUANTUM (verificada):".
 - **Pesquisa web:** avisa antes de enviar a consulta sempre que ela vai para
   um serviço diferente do provedor atual, dizendo qual.
-- **Experiências (T14):** `quantum_experiencias.jsonl` fica fora do Git e só
+- **Experiências (T14):** `dados/quantum_experiencias.jsonl` fica fora do Git e só
   recebe linhas pelo comando explícito `registrar experiencia`, após
   confirmação do Flavio. As respostas do registro não vão à memória de
   conversa nem a modelos. Segredos são mascarados antes de gravar; busca só
   exibe resultados, sempre com origem e com aviso para registros externos/de
   modelo não verificados. Experiências nunca vão a provedores de nuvem nem
   afetam prompt ou decisões.
+- **Pasta de dados (T24b):** memória, fatos, auditoria e experiências ficam em
+  `dados/` (fora do Git). Se só existir o arquivo antigo na raiz, o QUANTUM o
+  usa e avisa na abertura: nunca abre "vazio". O código **nunca move, copia nem
+  apaga** esses arquivos; só o Flavio copia (com backup), confere com `status` e
+  `fatos`, e decide quando remover as cópias antigas. A pasta é criada vazia e só
+  recebe arquivos quando algo é gravado. Os testes e os scripts de avaliação usam
+  sempre arquivos temporários: nenhum teste pode gravar nos arquivos reais.
 
 ## Arquivos que governam o sistema
 
@@ -328,7 +337,7 @@ rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
 
 #### Nunca, em nenhuma classe
 
-`quantum_memory*`, `quantum_facts*`, seus backups e `avaliacoes/`.
+`quantum_memory*`, `quantum_facts*`, seus backups, tudo dentro de `dados/` e `avaliacoes/`.
 
 #### Modelos descartados
 

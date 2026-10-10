@@ -49,13 +49,13 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles. São dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.14.8)
+## Arquitetura atual (v1.14.9)
 
 | Arquivo | Responsabilidade |
 |---|---|
 | `comandos.py` | Lista única de comandos (`COMANDOS`, usada na abertura e no `ajuda`), `sugerir_comando` ("Você quis dizer…?": só imprime, nunca executa nem envia a modelo) e `sem_acentos` |
 | `main.py` | Loop do terminal, comandos, fatos do usuário (`quantum_facts.json`), montagem do contexto (`preparar_contexto`), verificação das respostas; depois de cada resposta do modelo mostra "⏱ Respondido em X s." (só tempo do modelo, só na tela: não vai à memória, a modelo nem à nuvem); no modo local acrescenta o detalhe que o Ollama informa (carregar o modelo, ler o contexto, tokens gerados e tokens/s); o comando `pensar ligado/desligado` (`mudar_pensamento_local`) liga ou desliga o pensamento do chat local só nesta sessão |
-| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. Erros viram `ErroProvedor`. O `OllamaProvider` guarda em `ultima_medicao` só números (tempos e tokens) da última resposta; `AIEngine.medicao_da_ultima_resposta` os entrega à tela. O pensamento do chat local é `OllamaProvider.pensar`: a escolha da sessão (`AIEngine.definir_pensamento_local`, nunca gravada) ou, sem escolha, o padrão do modelo (`OLLAMA_PENSAR_POR_MODELO`: qwen3 ligado, llama3.2 e gemma3 desligados; modelo fora da tabela usa `OLLAMA_PENSAR`); `usar modelo` esquece a escolha da sessão e aplica o padrão do novo modelo; se o Ollama recusa `think` porque o modelo não pensa, tenta uma vez sem `think` e deixa o modelo desligado (o aviso de atualizar o Ollama só aparece para servidor antigo); a análise de fontes tem a própria configuração (`OLLAMA_PENSAR_ANALISE`) |
+| `ai_engine.py` | Provedores de IA: `OllamaProvider` (local, sempre em `127.0.0.1`), `OllamaNuvemProvider` e `ProvedorCompativelOpenAI` (peça única para serviços no formato da OpenAI: `GroqProvider`) (nuvem) e `AIEngine`, que escolhe o provedor ativo. `modelo_ollama_e_de_nuvem` (T26b) recusa, no modo local, qualquer modelo com "cloud" no nome (o Ollama local o repassaria a ollama.com): `usar modelo`, `OllamaProvider` (chat, análise e status), `avaliar_roteiro.py`, `avaliar_t21.py` e `analisar` usam essa função única. Erros viram `ErroProvedor`. O `OllamaProvider` guarda em `ultima_medicao` só números (tempos e tokens) da última resposta; `AIEngine.medicao_da_ultima_resposta` os entrega à tela. O pensamento do chat local é `OllamaProvider.pensar`: a escolha da sessão (`AIEngine.definir_pensamento_local`, nunca gravada) ou, sem escolha, o padrão do modelo (`OLLAMA_PENSAR_POR_MODELO`: qwen3 ligado, llama3.2 e gemma3 desligados; modelo fora da tabela usa `OLLAMA_PENSAR`); `usar modelo` esquece a escolha da sessão e aplica o padrão do novo modelo; se o Ollama recusa `think` porque o modelo não pensa, tenta uma vez sem `think` e deixa o modelo desligado (o aviso de atualizar o Ollama só aparece para servidor antigo); a análise de fontes tem a própria configuração (`OLLAMA_PENSAR_ANALISE`) |
 | `orchestrator.py` | Decide para onde vai cada mensagem: pesquisa web, recusa (pedidos para revelar a memória ou ignorar as regras), calculadora ou modelo |
 | `calculator.py` | Calculadora segura baseada em AST (só números e `+ - * / **`) |
 | `memory.py` | Histórico em `quantum_memory.jsonl` e regras de confiança das respostas |
@@ -98,7 +98,9 @@ Frases normais também funcionam, sempre no início da mensagem:
   `ollama_nuvem`, `groq`…) e `producer` (quem produziu: `usuario`, `quantum`,
   `calculadora`, `memoria`, `sistema`). Registros antigos sem `provider`
   nunca vão à nuvem. `preparar_contexto` sem provedor, ou com um provedor
-  fora da lista, não envia histórico nem nome. Todo serviço de nuvem novo
+  fora da lista, não envia histórico nem nome. O modo local também recusa modelos com
+  `cloud` no nome (T26b); limite: um apelido criado à mão no Ollama para um modelo de
+  nuvem não é detectado pelo nome (ver "Depois"). Todo serviço de nuvem novo
   que recebe conversa precisa entrar em `PROVEDORES_NUVEM`; serviços que
   recebem apenas uma consulta ou um link explicitamente enviado pelo usuário
   (Tavily e Jina Reader) ficam fora e nunca recebem contexto.

@@ -15,6 +15,7 @@ from ai_engine import (
     PROVEDOR_LOCAL,
     VERIFICADOR_DE,
     eh_provedor_nuvem,
+    modelo_ollama_e_de_nuvem,
     nome_do_provedor,
 )
 from compreensao import (
@@ -53,7 +54,7 @@ from leitor_paginas import (
 import experiencias
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.8"
+VERSAO = "1.14.9"
 
 FACTS_FILE = "quantum_facts.json"
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
@@ -467,6 +468,15 @@ PLANO_B_LIGADO = True
 def trocar_modelo_local(engine, nome):
     if not nome:
         print("\n⚠️ Diga o nome do modelo. Exemplo: usar modelo qwen3:4b\n")
+        return
+    if modelo_ollama_e_de_nuvem(nome):
+        # T26b: o Ollama local repassaria o modelo "-cloud" a ollama.com.
+        print(
+            f"\n⚠️ Modelo recusado: {nome!r} tem 'cloud' no nome; esse tipo de "
+            "modelo roda nos servidores da Ollama, e o modo local nunca envia "
+            "nada para fora. Nada foi alterado. Use um modelo local (ex.: "
+            "usar modelo qwen3:1.7b) ou 'usar nuvem'.\n"
+        )
         return
     if engine.selecionar_modelo_local(nome):
         status = engine.status()
@@ -979,7 +989,7 @@ def main():
             status_modelo.get("modelo", "")
             if isinstance(status_modelo, dict) else ""
         )
-        if "cloud" in str(nome_modelo).casefold():
+        if modelo_ollama_e_de_nuvem(str(nome_modelo)):
             print("\n⚠️ A análise não usa modelos com 'cloud' no nome.\n")
             return
         if modelo_pequeno_demais(nome_modelo):

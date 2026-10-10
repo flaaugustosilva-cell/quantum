@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 import ai_engine
 import main
-from ai_engine import nome_modelo_ollama_valido
+from ai_engine import modelo_ollama_e_de_nuvem, nome_modelo_ollama_valido
 from avaliar_roteiro import ErroAvaliacao, caminho_livre
 from compreensao import modelo_pequeno_demais
 from memory import Memory
@@ -141,7 +141,7 @@ def _comando_fonte(caso):
 def _validar_argumentos(modelo, pensamento):
     if not isinstance(modelo, str):
         raise ErroAvaliacao("O nome do modelo precisa ser texto.")
-    if modelo.casefold() in {"nuvem", "groq"} or "cloud" in modelo.casefold():
+    if modelo.casefold() in {"nuvem", "groq"} or modelo_ollama_e_de_nuvem(modelo):
         raise ErroAvaliacao(
             "Esta avaliação aceita somente modelos Ollama locais; "
             "'nuvem', 'groq' e modelos com 'cloud' no nome são recusados."

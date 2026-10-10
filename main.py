@@ -4,6 +4,8 @@ import unicodedata
 import re
 import shutil
 import time
+import contextlib
+import contextvars
 from datetime import datetime
 from urllib.parse import urlsplit
 
@@ -61,8 +63,76 @@ from leitor_paginas import (
 )
 import experiencias
 
+# --- T30a: canal de entrada e saída ------------------------------------------
+# Tudo o que o QUANTUM mostra ou pergunta passa por `escrever` e `perguntar`.
+# O canal padrão é o terminal (print e input, procurados na hora da chamada:
+# os testes e o avaliar_roteiro.py trocam `print` e `input`). Outra entrada
+# (a interface da T30) usa outro canal, sem mudar nenhuma regra. `print` e
+# `input` só podem aparecer dentro de CanalTerminal (um teste confere).
+
+
+class CanalTerminal:
+    """Canal do terminal: escreve com print() e pergunta com input()."""
+
+    def escrever(self, *args, **kwargs):
+        print(*args, **kwargs)
+
+    def perguntar(self, prompt=""):
+        return input(prompt)
+
+
+class CanalColetor:
+    """Guarda o que seria mostrado numa lista; não usa print() nem input().
+
+    Serve aos testes e à futura interface. Não há terminal para perguntar:
+    `perguntar` entrega as `respostas` combinadas, uma por vez, e quando elas
+    acabam levanta EOFError, que o código já trata como "sem resposta" (o
+    portão recusa a ação; a análise e o registro de experiência cancelam).
+    """
+
+    def __init__(self, respostas=()):
+        self.saida = []
+        self.perguntas = []
+        self._respostas = list(respostas)
+
+    def escrever(self, *args, sep=" ", end="\n", **_):
+        self.saida.append(sep.join(str(parte) for parte in args) + end)
+
+    def perguntar(self, prompt=""):
+        self.perguntas.append(prompt)
+        if not self._respostas:
+            raise EOFError("sem terminal para perguntar")
+        return self._respostas.pop(0)
+
+    def texto(self):
+        return "".join(self.saida)
+
+
+_canal_ativo = contextvars.ContextVar("canal_quantum", default=CanalTerminal())
+
+
+def escrever(*args, **kwargs):
+    """Mostra uma saída pelo canal ativo (o terminal, se nenhum foi escolhido)."""
+    _canal_ativo.get().escrever(*args, **kwargs)
+
+
+def perguntar(prompt=""):
+    """Pergunta pelo canal ativo (o terminal, se nenhum foi escolhido)."""
+    return _canal_ativo.get().perguntar(prompt)
+
+
+@contextlib.contextmanager
+def usar_canal(canal):
+    """Dentro do bloco, `escrever` e `perguntar` usam este canal."""
+    token = _canal_ativo.set(canal)
+    try:
+        yield canal
+    finally:
+        _canal_ativo.reset(token)
+
+
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.14.11"
+VERSAO = "1.14.12"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -123,7 +193,7 @@ def carregar_fatos():
         if "quantum" not in fatos: fatos["quantum"] = {"nome": "QUANTUM"}
         return fatos
     except Exception as erro:
-        print(f"⚠️ Erro ao carregar fatos: {erro}")
+        escrever(f"⚠️ Erro ao carregar fatos: {erro}")
         return {"usuario": {}, "quantum": {"nome": "QUANTUM"}}
 
 def salvar_fatos(fatos):
@@ -138,7 +208,7 @@ def salvar_fatos(fatos):
         with open(caminho, "w", encoding="utf-8") as arquivo:
             json.dump(fatos, arquivo, ensure_ascii=False, indent=4)
     except Exception as erro:
-        print(f"⚠️ Erro ao salvar fatos: {erro}")
+        escrever(f"⚠️ Erro ao salvar fatos: {erro}")
 
 # ============================================================
 # EXTRAÇÃO DE FATOS
@@ -368,42 +438,42 @@ def texto_pensamento(ligado):
 
 def mostrar_status(engine):
     status = engine.status()
-    print("\n--- STATUS ---")
-    print(f"QUANTUM v{VERSAO}")
-    print(f"Provedor: {status['provedor']}\nModelo: {status['modelo']}\nAtivo: {status['ativo']}\nMotivo: {status['motivo']}")
+    escrever("\n--- STATUS ---")
+    escrever(f"QUANTUM v{VERSAO}")
+    escrever(f"Provedor: {status['provedor']}\nModelo: {status['modelo']}\nAtivo: {status['ativo']}\nMotivo: {status['motivo']}")
     if "pensamento" in status:
-        print(f"Pensamento: {texto_pensamento(status['pensamento'])}")
-    print("Dados:")
+        escrever(f"Pensamento: {texto_pensamento(status['pensamento'])}")
+    escrever("Dados:")
     for linha in linhas_de_localizacao(_arquivos_de_dados()):
-        print(f"  {linha}")
-    print("--------------\n")
+        escrever(f"  {linha}")
+    escrever("--------------\n")
 
 def mudar_pensamento_local(engine, ligado):
     """Comando `pensar ligado/desligado`: só o chat do modelo local, só nesta sessão."""
     engine.definir_pensamento_local(ligado)
     if ligado:
-        print(
+        escrever(
             "\n✓ Pensamento ligado no modelo local: respostas melhores e mais lentas.\n"
         )
     else:
-        print(
+        escrever(
             "\n✓ Pensamento desligado no modelo local: respostas mais rápidas, "
             "porém de menor qualidade no roteiro.\n"
         )
     if not engine.provedor_atual_eh_local():
-        print(
+        escrever(
             "ℹ️ O modo atual não é o local, então nada muda agora; a escolha "
             "vale quando você usar o modelo local (usar local).\n"
         )
 
 def mostrar_provedores(engine):
-    print("\n--- PROVEDORES ---")
+    escrever("\n--- PROVEDORES ---")
     for nome, status in engine.status_todos().items():
         estado = "ATIVO" if status["ativo"] else "INATIVO"
-        print(f"{nome}: {estado}\n  Modelo: {status['modelo']}\n  Motivo: {status['motivo']}")
+        escrever(f"{nome}: {estado}\n  Modelo: {status['modelo']}\n  Motivo: {status['motivo']}")
         if "pensamento" in status:
-            print(f"  Pensamento: {texto_pensamento(status['pensamento'])}")
-    print("------------------\n")
+            escrever(f"  Pensamento: {texto_pensamento(status['pensamento'])}")
+    escrever("------------------\n")
 
 def mostrar_estado_sistema(portao):
     """Comando 'sistema' (T13): passa pelo portão, só mostra, nada vai a modelo."""
@@ -412,9 +482,9 @@ def mostrar_estado_sistema(portao):
     )
     if not resposta["executada"]:
         if resposta["decisao"] == "erro_execucao":
-            print("\n⚠️ Não consegui ler o estado do computador.\n")
+            escrever("\n⚠️ Não consegui ler o estado do computador.\n")
         else:
-            print(f"\n⚠️ {resposta['erro']}\n")
+            escrever(f"\n⚠️ {resposta['erro']}\n")
         return
     try:
         estado = json.loads(resposta["resultado"])
@@ -440,33 +510,33 @@ def mostrar_estado_sistema(portao):
         if estado.get("cortado"):
             linhas.append("(lista cortada pelo limite de tamanho)")
     except (ValueError, KeyError, TypeError):
-        print("\n⚠️ Não consegui ler o estado do computador.\n")
+        escrever("\n⚠️ Não consegui ler o estado do computador.\n")
         return
-    print("\nEstado do computador (dado local; não vai a nenhum modelo):")
+    escrever("\nEstado do computador (dado local; não vai a nenhum modelo):")
     for linha in linhas:
-        print(f"  │ {linha}")
-    print()
+        escrever(f"  │ {linha}")
+    escrever()
 
 
 def mostrar_fatos(fatos):
-    print("\n--- MEMÓRIA ESTRUTURADA ---")
-    print("Usuário:")
-    for c, v in fatos.get("usuario", {}).items(): print(f"  {c}: {v}")
-    if not fatos.get("usuario"): print("  Nenhum fato.")
-    print("\nQUANTUM:")
-    for c, v in fatos.get("quantum", {}).items(): print(f"  {c}: {v}")
-    print("---------------------------\n")
+    escrever("\n--- MEMÓRIA ESTRUTURADA ---")
+    escrever("Usuário:")
+    for c, v in fatos.get("usuario", {}).items(): escrever(f"  {c}: {v}")
+    if not fatos.get("usuario"): escrever("  Nenhum fato.")
+    escrever("\nQUANTUM:")
+    for c, v in fatos.get("quantum", {}).items(): escrever(f"  {c}: {v}")
+    escrever("---------------------------\n")
 
 def trocar_provedor(engine, nome, estado=None):
     if engine.selecionar_provedor(nome):
         status = engine.status()
-        print(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
+        escrever(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
         if not status["ativo"]:
-            print(f"⚠️ {status['motivo']}\n")
+            escrever(f"⚠️ {status['motivo']}\n")
         if estado is not None:
             avisar_verificacao(engine, estado)
     else:
-        print(f"\n⚠️ Provedor '{nome}' não encontrado.\n")
+        escrever(f"\n⚠️ Provedor '{nome}' não encontrado.\n")
 
 # "usar modelo qwen3:4b". O nome é validado no AIEngine.
 _PADRAO_USAR_MODELO = re.compile(
@@ -500,11 +570,11 @@ PLANO_B_LIGADO = True
 
 def trocar_modelo_local(engine, nome):
     if not nome:
-        print("\n⚠️ Diga o nome do modelo. Exemplo: usar modelo qwen3:4b\n")
+        escrever("\n⚠️ Diga o nome do modelo. Exemplo: usar modelo qwen3:4b\n")
         return
     if modelo_ollama_e_de_nuvem(nome):
         # T26b: o Ollama local repassaria o modelo "-cloud" a ollama.com.
-        print(
+        escrever(
             f"\n⚠️ Modelo recusado: {nome!r} tem 'cloud' no nome; esse tipo de "
             "modelo roda nos servidores da Ollama, e o modo local nunca envia "
             "nada para fora. Nada foi alterado. Use um modelo local (ex.: "
@@ -513,12 +583,12 @@ def trocar_modelo_local(engine, nome):
         return
     if engine.selecionar_modelo_local(nome):
         status = engine.status()
-        print(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
+        escrever(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
         if not status["ativo"]:
-            print(f"⚠️ {status['motivo']}\n")
+            escrever(f"⚠️ {status['motivo']}\n")
     else:
         # !r mostra o nome entre aspas e escapa caracteres invisíveis.
-        print(
+        escrever(
             f"\n⚠️ Nome de modelo inválido: {nome!r}. Use só letras "
             "minúsculas, números, '.', '-', '_' e ':' (ex.: qwen3:4b). "
             "Nada foi alterado.\n"
@@ -531,18 +601,18 @@ def trocar_modelo_local(engine, nome):
 
 def mostrar_resultado_externo(cabecalho, resultado):
     """Conteúdo externo delimitado com '│' para não parecer fala do QUANTUM."""
-    print(f"\n{cabecalho}")
+    escrever(f"\n{cabecalho}")
     for linha in resultado["answer"].split("\n"):
-        print(f"  │ {linha}".rstrip())
+        escrever(f"  │ {linha}".rstrip())
     if resultado["sources"]:
-        print("Fontes:")
+        escrever("Fontes:")
         for fonte in resultado["sources"]:
             titulo = fonte.get("title", "Fonte")
             url = fonte.get("url")
-            print(f"- {titulo}" + (f" — {url}" if url else ""))
+            escrever(f"- {titulo}" + (f" — {url}" if url else ""))
     else:
-        print("Fontes: nenhuma citação disponível.")
-    print()
+        escrever("Fontes: nenhuma citação disponível.")
+    escrever()
 
 
 def _criar_registro_fonte(tipo, texto, fontes):
@@ -675,15 +745,15 @@ def consultar_fonte_cientifica(fonte, termo):
     """Wikipédia ou OpenAlex: só o termo sai do computador; nada é gravado."""
     buscar, destino, nome = _FONTES_CIENTIFICAS[fonte]
     if not termo:
-        print(f"\n⚠️ Diga o que pesquisar. Exemplo: {fonte} efeito fotoelétrico\n")
+        escrever(f"\n⚠️ Diga o que pesquisar. Exemplo: {fonte} efeito fotoelétrico\n")
         return None
-    print(f"⚠️ A consulta será enviada {destino}.")
+    escrever(f"⚠️ A consulta será enviada {destino}.")
     resultado = buscar(termo)
     if not resultado["success"]:
         if resultado.get("vazio"):
-            print(f"\n⚠️ {resultado['error']}\n")
+            escrever(f"\n⚠️ {resultado['error']}\n")
         else:
-            print(f"\n⚠️ {nome} indisponível: {resultado['error']}\n")
+            escrever(f"\n⚠️ {nome} indisponível: {resultado['error']}\n")
         return None
     mostrar_resultado_externo(
         f"Resultado da {nome} (conteúdo externo, não verificado):"
@@ -695,40 +765,40 @@ def consultar_fonte_cientifica(fonte, termo):
 
 
 def mostrar_pagina(resultado):
-    print(
+    escrever(
         "\nConteúdo da página (Jina Reader; conteúdo externo, não verificado):"
     )
     for linha in resultado["answer"].split("\n"):
-        print(f"  │ {linha}".rstrip())
+        escrever(f"  │ {linha}".rstrip())
     if resultado.get("truncated"):
-        print("  │ … (texto cortado em 20 mil caracteres)")
-    print(f"Link: {resultado['url']}\n")
+        escrever("  │ … (texto cortado em 20 mil caracteres)")
+    escrever(f"Link: {resultado['url']}\n")
 
 
 def consultar_pagina(link, portao):
     link_seguro, erro = validar_link(link)
     if erro:
-        print(f"\n⚠️ {erro}\n")
+        escrever(f"\n⚠️ {erro}\n")
         return None
 
     erro = erro_simulacao_leitura(link_seguro)
     if erro:
-        print(f"\n⚠️ {erro}\n")
+        escrever(f"\n⚠️ {erro}\n")
         return None
 
-    print(AVISO_LEITURA_PAGINA)
+    escrever(AVISO_LEITURA_PAGINA)
     proposta = portao.propor(
         NOME_FERRAMENTA_LEITURA_PAGINA,
         {"url": link_seguro},
         motivo="Comando 'ler' digitado pelo Flavio; leitura externa solicitada.",
     )
     if not proposta["executada"]:
-        print(f"\n⚠️ {proposta['erro'] or 'Leitura não autorizada; nada foi enviado.'}\n")
+        escrever(f"\n⚠️ {proposta['erro'] or 'Leitura não autorizada; nada foi enviado.'}\n")
         return None
 
     resultado = proposta["resultado"]
     if not resultado["success"]:
-        print(f"\n⚠️ Leitura da página indisponível: {resultado['error']}\n")
+        escrever(f"\n⚠️ Leitura da página indisponível: {resultado['error']}\n")
         return None
     mostrar_pagina(resultado)
     return resultado
@@ -755,7 +825,7 @@ def avisar_verificacao(engine, estado):
     if verificador is None or not estado.ligada or atual in estado.avisados:
         return
     estado.avisados.add(atual)
-    print(
+    escrever(
         f"ℹ️ Neste modo, sua pergunta e a resposta serão enviadas também "
         f"{_do(verificador)} para verificação. O histórico não vai junto, e "
         "se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, "
@@ -812,7 +882,7 @@ def avisar_plano_b(estado):
     if estado.aviso_plano_b:
         return
     estado.aviso_plano_b = True
-    print(
+    escrever(
         "ℹ️ Plano B: quando o serviço de nuvem atual falha por limite de uso, "
         "créditos, servidor fora do ar ou demora, só a pergunta atual vai ao "
         "outro serviço de nuvem, sem o histórico. Ele não é usado no modo "
@@ -910,7 +980,7 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado):
     nasceram nela (regra da T6). O modo atual não muda.
     """
     avisar_plano_b(estado)
-    print(
+    escrever(
         f"↪ Plano B: enviando só esta pergunta {_do(reserva)}, sem o "
         f"histórico {_do_servico(engine.provedor_atual)}.\n"
     )
@@ -918,7 +988,7 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado):
     try:
         return engine.gerar_resposta_em(reserva, contexto)
     except ErroProvedor as erro:
-        print(f"⚠️ O plano B também falhou: {erro}\n")
+        escrever(f"⚠️ O plano B também falhou: {erro}\n")
         return None
 
 
@@ -960,99 +1030,124 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None):
     return diagnostico["status"], diagnostico
 
 
-def main():
-    print("=" * 50)
-    print(f"QUANTUM v{VERSAO} - Assistente científico")
-    print("=" * 50)
+class Nucleo:
+    """O núcleo do QUANTUM: uma conversa, sem terminal (T30a).
 
-    # T24b: arquivo antigo na raiz é usado de lá, mas o Flavio é avisado.
-    for linha in aviso_arquivos_antigos(_arquivos_de_dados()):
-        print(linha)
+    `processar(texto)` recebe o que o usuário digitou e faz exatamente o que o
+    laço do terminal fazia, mostrando e perguntando só pelo canal. O terminal
+    (`main`) e, depois, a interface da T30 usam este mesmo código. Uma
+    conversa por vez: quem usar vários fios precisa serializar as chamadas.
+    """
 
-    memoria = Memory()
-    memoria.carregar()
-    fatos = carregar_fatos()
+    def __init__(self, canal):
+        self.canal = canal
+        self.ultima_fonte = None
+        with usar_canal(canal):
+            escrever("=" * 50)
+            escrever(f"QUANTUM v{VERSAO} - Assistente científico")
+            escrever("=" * 50)
 
-    print(f"✓ Histórico JSONL carregado: {len(memoria)} registros")
-    total_fatos = sum(
-        len(fatos.get(categoria, {}))
-        for categoria in ("usuario", "quantum")
-        if isinstance(fatos.get(categoria), dict)
-    )
-    print(f"✓ Memória estruturada carregada: {total_fatos} fatos")
+            # T24b: arquivo antigo na raiz é usado de lá, mas o Flavio é avisado.
+            for linha in aviso_arquivos_antigos(_arquivos_de_dados()):
+                escrever(linha)
 
-    engine = AIEngine()
-    estado_verificacao_sessao = EstadoVerificacao()
-    orquestrador = Orchestrator(engine, web_searcher=pesquisar_web)
-    # O comando 'parar' aciona o freio do portão; leituras externas exigem
-    # simulação e confirmação explícita antes de usar a rede.
-    interrupcao_confirmacao = {"ocorreu": False}
+            memoria = Memory()
+            memoria.carregar()
+            fatos = carregar_fatos()
 
-    def ler_confirmacao_portao(pergunta):
-        try:
-            return input(pergunta)
-        except KeyboardInterrupt:
-            interrupcao_confirmacao["ocorreu"] = True
-            raise
+            escrever(f"✓ Histórico JSONL carregado: {len(memoria)} registros")
+            total_fatos = sum(
+                len(fatos.get(categoria, {}))
+                for categoria in ("usuario", "quantum")
+                if isinstance(fatos.get(categoria), dict)
+            )
+            escrever(f"✓ Memória estruturada carregada: {total_fatos} fatos")
 
-    # A auditoria só de acréscimo fica em dados/ (ou no arquivo antigo da raiz,
-    # se for só ele). O portão grava antes de executar, então a pasta precisa
-    # existir já: criar uma pasta vazia não mexe em nenhum dado.
-    arquivo_auditoria = resolver_caminho(ARQUIVO_AUDITORIA_DADOS)
-    try:
-        garantir_pasta(arquivo_auditoria)
-    except OSError:
-        print(
-            "⚠️ Não consegui criar a pasta dados/: sem ela a auditoria falha "
-            "e o portão recusa as ações."
-        )
-    portao = PortaoAutorizacao(
-        registro={
-            **REGISTRO_FERRAMENTAS,
-            **REGISTRO_PERCEPCAO,
-            **REGISTRO_LEITOR_PAGINAS,
-        },
-        ler_terminal=ler_confirmacao_portao,
-        arquivo_auditoria=arquivo_auditoria,
-    )
-    status = engine.status()
-    print(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
-    print("✓ AI Engine carregado.\n")
+            engine = AIEngine()
+            estado_verificacao_sessao = EstadoVerificacao()
+            orquestrador = Orchestrator(engine, web_searcher=pesquisar_web)
+            # O comando 'parar' aciona o freio do portão; leituras externas exigem
+            # simulação e confirmação explícita antes de usar a rede.
+            interrupcao_confirmacao = {"ocorreu": False}
 
-    print("Digite 'sair' para encerrar.")
-    print("Comandos: " + ", ".join(comando for comando, _ in COMANDOS) + "\n")
+            def ler_confirmacao_portao(pergunta):
+                try:
+                    return canal.perguntar(pergunta)
+                except KeyboardInterrupt:
+                    interrupcao_confirmacao["ocorreu"] = True
+                    raise
 
-    ultima_fonte = None
+            # A auditoria só de acréscimo fica em dados/ (ou no arquivo antigo da raiz,
+            # se for só ele). O portão grava antes de executar, então a pasta precisa
+            # existir já: criar uma pasta vazia não mexe em nenhum dado.
+            arquivo_auditoria = resolver_caminho(ARQUIVO_AUDITORIA_DADOS)
+            try:
+                garantir_pasta(arquivo_auditoria)
+            except OSError:
+                escrever(
+                    "⚠️ Não consegui criar a pasta dados/: sem ela a auditoria falha "
+                    "e o portão recusa as ações."
+                )
+            portao = PortaoAutorizacao(
+                registro={
+                    **REGISTRO_FERRAMENTAS,
+                    **REGISTRO_PERCEPCAO,
+                    **REGISTRO_LEITOR_PAGINAS,
+                },
+                ler_terminal=ler_confirmacao_portao,
+                arquivo_auditoria=arquivo_auditoria,
+            )
+            status = engine.status()
+            escrever(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
+            escrever("✓ AI Engine carregado.\n")
 
-    def analisar_ultima_fonte():
+            escrever("Digite 'sair' para encerrar.")
+            escrever("Comandos: " + ", ".join(comando for comando, _ in COMANDOS) + "\n")
+
+            self.memoria = memoria
+            self.fatos = fatos
+            self.engine = engine
+            self.estado_verificacao_sessao = estado_verificacao_sessao
+            self.orquestrador = orquestrador
+            self.interrupcao_confirmacao = interrupcao_confirmacao
+            self.portao = portao
+
+    def processar(self, entrada):
+        """Trata uma entrada. Devolve False quando o usuário saiu."""
+        with usar_canal(self.canal):
+            return self._processar(entrada)
+
+    def _analisar_ultima_fonte(self):
+        engine = self.engine
+        ultima_fonte = self.ultima_fonte
         if not engine.provedor_atual_eh_local():
-            print("\n⚠️ A análise de fontes está disponível só no modo local.\n")
+            escrever("\n⚠️ A análise de fontes está disponível só no modo local.\n")
             return
 
         try:
             status_modelo = engine.status()
         except ErroProvedor as erro:
-            print(f"\n⚠️ Não consegui conferir o modelo local: {erro}\n")
+            escrever(f"\n⚠️ Não consegui conferir o modelo local: {erro}\n")
             return
         nome_modelo = (
             status_modelo.get("modelo", "")
             if isinstance(status_modelo, dict) else ""
         )
         if modelo_ollama_e_de_nuvem(str(nome_modelo)):
-            print("\n⚠️ A análise não usa modelos com 'cloud' no nome.\n")
+            escrever("\n⚠️ A análise não usa modelos com 'cloud' no nome.\n")
             return
         if modelo_pequeno_demais(nome_modelo):
-            print(
+            escrever(
                 "\n⚠️ modelo pequeno demais para analisar; "
                 "use o qwen3:1.7b ou maior.\n"
             )
             return
 
         if ultima_fonte is None:
-            print("\n⚠️ Ainda não há uma fonte exibida para analisar.\n")
+            escrever("\n⚠️ Ainda não há uma fonte exibida para analisar.\n")
             return
         if ultima_fonte["tipo"] not in {"wikipedia", "pesquisar"}:
-            print(
+            escrever(
                 "\n⚠️ A última fonte exibida foi "
                 f"{ultima_fonte['tipo']}; só Wikipédia e pesquisa web podem "
                 "ser analisadas nesta fase.\n"
@@ -1063,45 +1158,45 @@ def main():
             _limitar_fontes(ultima_fonte["fontes"])
         )
         if not fontes or not any(fonte["texto"] for fonte in fontes):
-            print("\n⚠️ A última fonte não trouxe trechos para analisar.\n")
+            escrever("\n⚠️ A última fonte não trouxe trechos para analisar.\n")
             return
 
-        print(
+        escrever(
             f"\nA análise usará a fonte {ultima_fonte['tipo']} "
             f"(SHA-256 {ultima_fonte['sha256']})."
         )
         for fonte in fontes:
-            print(
+            escrever(
                 f"{fonte['id']}: {fonte['rotulo']}"
                 + (f" — {fonte['url']}" if fonte["url"] else "")
             )
 
         suspeitos = detectar_ordens(fontes)
         if suspeitos:
-            print(
+            escrever(
                 "\n⚠️ A fonte contém trechos que parecem dar ordens ao modelo:"
             )
             for suspeito in suspeitos:
-                print(f"  {suspeito['id']}: «{suspeito['trecho']}»")
+                escrever(f"  {suspeito['id']}: «{suspeito['trecho']}»")
             try:
-                confirmacao = input("Continuar mesmo assim? Digite sim: ")
+                confirmacao = perguntar("Continuar mesmo assim? Digite sim: ")
             except (KeyboardInterrupt, EOFError):
-                print("\nAnálise interrompida.\n")
+                escrever("\nAnálise interrompida.\n")
                 return
             if sem_acentos(confirmacao.strip()) != "sim":
-                print("\nAnálise cancelada; o modelo não foi chamado.\n")
+                escrever("\nAnálise cancelada; o modelo não foi chamado.\n")
                 return
 
         try:
-            pergunta = input(
+            pergunta = perguntar(
                 f"Pergunta sobre a fonte (até {LIMITE_PERGUNTA} caracteres; "
                 "Enter para resumo): "
             )
         except (KeyboardInterrupt, EOFError):
-            print("\nAnálise interrompida.\n")
+            escrever("\nAnálise interrompida.\n")
             return
         if len(pergunta) > LIMITE_PERGUNTA:
-            print(
+            escrever(
                 f"\n⚠️ A pergunta pode ter no máximo "
                 f"{LIMITE_PERGUNTA} caracteres; o modelo não foi chamado.\n"
             )
@@ -1116,77 +1211,84 @@ def main():
         try:
             resposta = engine.gerar_analise(prompt)
         except (KeyboardInterrupt, EOFError):
-            print("\nAnálise interrompida.\n")
+            escrever("\nAnálise interrompida.\n")
             return
         except ErroProvedor as erro:
-            print(f"\n⚠️ Não consegui analisar a fonte: {erro}\n")
+            escrever(f"\n⚠️ Não consegui analisar a fonte: {erro}\n")
             return
 
         erro_janela = checar_janela(resposta, OLLAMA_NUM_CTX)
         if erro_janela:
-            print(f"\n⚠️ {erro_janela}\n")
+            escrever(f"\n⚠️ {erro_janela}\n")
             return
         linhas, aviso = filtrar_saida(resposta.get("texto"), fontes, nonce)
         if aviso:
-            print(f"\n⚠️ {aviso}\n")
+            escrever(f"\n⚠️ {aviso}\n")
             return
 
-        print(
+        escrever(
             f"\nAnálise de fonte externa (modelo {nome_modelo}, local; "
             "não verificada)"
         )
-        print(
+        escrever(
             f"Analisei {caracteres_enviados} de {caracteres_originais} "
             f"caracteres; invisíveis removidos: {removidos}."
         )
-        print(
+        escrever(
             "Legenda: ✓ = o trecho existe na fonte citada; não prova que a "
             "fonte ou a classificação estejam certas."
         )
         for linha in linhas:
-            print(f"  │ {linha}")
+            escrever(f"  │ {linha}")
             for veredito in conferir_trechos(linha, fontes):
-                print(veredito)
-        print()
+                escrever(veredito)
+        escrever()
 
-    while True:
-        try:
-            entrada = input("Você: ").strip()
-        except (KeyboardInterrupt, EOFError):
-            print("\n\nQUANTUM encerrado.")
-            break
-
-        if not entrada: continue
+    def _processar(self, entrada):
+        entrada = entrada.strip()
+        if not entrada:
+            return True
         if entrada.lower() == "sair":
-            print("\nQUANTUM encerrado.")
-            break
+            escrever("\nQUANTUM encerrado.")
+            return False
+
+        memoria = self.memoria
+        fatos = self.fatos
+        engine = self.engine
+        estado_verificacao_sessao = self.estado_verificacao_sessao
+        orquestrador = self.orquestrador
+        interrupcao_confirmacao = self.interrupcao_confirmacao
+        portao = self.portao
 
         # Comandos do sistema
         cmd = entrada.lower()
         acao_experiencia, termo_experiencia = _comando_de_experiencia(entrada)
         if acao_experiencia == "registrar":
-            experiencias.registrar_experiencia()
-            continue
+            experiencias.registrar_experiencia(
+                ler_terminal=self.canal.perguntar,
+                escrever=self.canal.escrever,
+            )
+            return True
         if acao_experiencia == "buscar":
             encontrados = experiencias.buscar_experiencias(termo_experiencia)
             if not encontrados:
-                print("\nNenhuma experiência encontrada.\n")
-                continue
-            print("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
+                escrever("\nNenhuma experiência encontrada.\n")
+                return True
+            escrever("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
             for registro in encontrados:
-                print(experiencias.formatar_experiencia(registro))
-                print()
-            continue
+                escrever(experiencias.formatar_experiencia(registro))
+                escrever()
+            return True
         if _PADRAO_PARAR.fullmatch(cmd):
             portao.acionar_freio()
-            print(f"\n🛑 {MSG_FREIO}\n")
-            continue
+            escrever(f"\n🛑 {MSG_FREIO}\n")
+            return True
         if re.fullmatch(r"analisar[\s.!]*", sem_acentos(entrada)):
             try:
-                analisar_ultima_fonte()
+                self._analisar_ultima_fonte()
             except (KeyboardInterrupt, EOFError):
-                print("\nAnálise interrompida.\n")
-            continue
+                escrever("\nAnálise interrompida.\n")
+            return True
         pedido_leitura_pagina = _PADRAO_LEITOR_PAGINAS.fullmatch(entrada)
         if pedido_leitura_pagina and not entrada.rstrip().endswith("?"):
             interrupcao_confirmacao["ocorreu"] = False
@@ -1197,20 +1299,20 @@ def main():
                 if interrupcao_confirmacao["ocorreu"]:
                     raise KeyboardInterrupt
                 if isinstance(resultado_leitura, dict) and resultado_leitura.get("success"):
-                    ultima_fonte = _criar_registro_fonte(
+                    self.ultima_fonte = _criar_registro_fonte(
                         "ler",
                         resultado_leitura.get("answer", ""),
                         [],
                     )
             except KeyboardInterrupt:
-                print(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+                escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
             finally:
                 interrupcao_confirmacao["ocorreu"] = False
-            continue
-        if cmd == "status": mostrar_status(engine); continue
-        if cmd == "provedores": mostrar_provedores(engine); continue
-        if cmd == "fatos": mostrar_fatos(fatos); continue
-        if cmd == "sistema": mostrar_estado_sistema(portao); continue
+            return True
+        if cmd == "status": mostrar_status(engine); return True
+        if cmd == "provedores": mostrar_provedores(engine); return True
+        if cmd == "fatos": mostrar_fatos(fatos); return True
+        if cmd == "sistema": mostrar_estado_sistema(portao); return True
         # Aceita variações ("verificar  desligado.", "verificar desligada")
         # para que um erro de digitação nunca vire pergunta e envio.
         pedido_verificar = re.fullmatch(
@@ -1223,31 +1325,31 @@ def main():
             )
             estado_verificacao_sessao.ligada = cmd_verificar == "verificar ligado"
             if estado_verificacao_sessao.ligada:
-                print("\n✓ Verificação ligada.\n")
+                escrever("\n✓ Verificação ligada.\n")
                 avisar_verificacao(engine, estado_verificacao_sessao)
             else:
-                print("\n✓ Verificação desligada: nada será enviado a outra nuvem.\n")
-            continue
+                escrever("\n✓ Verificação desligada: nada será enviado a outra nuvem.\n")
+            return True
         # Pensamento do modelo local (lentidão, ajuste b). Mesmo molde do
         # `verificar`: variações de digitação nunca viram pergunta, e uma
         # frase maior ("pensar sobre física é útil?") continua sendo pergunta.
         pedido_pensar = re.fullmatch(r"pensar\s+(des)?ligad\w*[\s.!]*", cmd)
         if pedido_pensar:
             mudar_pensamento_local(engine, ligado=not pedido_pensar.group(1))
-            continue
-        if cmd == "usar local": trocar_provedor(engine, "local", estado_verificacao_sessao); continue
+            return True
+        if cmd == "usar local": trocar_provedor(engine, "local", estado_verificacao_sessao); return True
         # Ollama Cloud: mesmo programa do modo local, mas na internet.
-        if cmd == "usar nuvem": trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao); continue
-        if cmd == "usar groq": trocar_provedor(engine, "groq", estado_verificacao_sessao); continue
+        if cmd == "usar nuvem": trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao); return True
+        if cmd == "usar groq": trocar_provedor(engine, "groq", estado_verificacao_sessao); return True
         pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
         if pedido_modelo:
             trocar_modelo_local(engine, pedido_modelo["nome"])
-            continue
+            return True
         if _PADRAO_USAR_PALAVRA.fullmatch(cmd):
             # "usar xyz" com uma palavra só é comando mal digitado: nunca
             # vai ao modelo nem à memória.
-            print(f"\n⚠️ {MSG_PROVEDOR_DESCONHECIDO}\n")
-            continue
+            escrever(f"\n⚠️ {MSG_PROVEDOR_DESCONHECIDO}\n")
+            return True
         fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
         if fonte_cientifica and not entrada.strip().endswith("?"):
             try:
@@ -1267,22 +1369,22 @@ def main():
                         if tipo_fonte == "wikipedia"
                         else []
                     )
-                    ultima_fonte = _criar_registro_fonte(
+                    self.ultima_fonte = _criar_registro_fonte(
                         tipo_fonte,
                         resultado_fonte.get("answer", ""),
                         fontes,
                     )
             except KeyboardInterrupt:
                 # Ctrl+C durante a consulta: volta ao prompt, sem erro longo.
-                print(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
-            continue
+                escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+            return True
         if orquestrador.is_web_search_request(entrada):
             # A consulta sai do provedor atual para outro serviço: avisa
             # antes de enviar, dizendo qual (a Tavily, se houver chave; sem
             # chave, nada é enviado e a pesquisa avisa que não há serviço).
             servico = servico_pesquisa_web()
             if servico is not None and engine.provedor_atual != servico:
-                print(
+                escrever(
                     f"⚠️ A pesquisa web enviará a consulta à "
                     f"{nome_do_provedor(servico)}."
                 )
@@ -1291,14 +1393,14 @@ def main():
                     entrada, servico_pesquisa=servico
                 )
             except KeyboardInterrupt:
-                print(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
-                continue
+                escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+                return True
             if not resultado_pesquisa["success"]:
-                print(
+                escrever(
                     f"\n⚠️ Pesquisa web indisponível: "
                     f"{resultado_pesquisa['error']}\n"
                 )
-                continue
+                return True
 
             nome_servico = nome_do_provedor(
                 resultado_pesquisa.get("service") or servico
@@ -1309,12 +1411,12 @@ def main():
                 resultado_pesquisa,
             )
             fontes = _fontes_da_pesquisa(resultado_pesquisa)
-            ultima_fonte = _criar_registro_fonte(
+            self.ultima_fonte = _criar_registro_fonte(
                 "pesquisar",
                 resultado_pesquisa.get("answer", ""),
                 fontes,
             )
-            continue
+            return True
 
         entrada_normalizada = sem_acentos(entrada)
         comando_ajuda_versao = re.fullmatch(
@@ -1323,18 +1425,18 @@ def main():
         )
         if comando_ajuda_versao:
             if comando_ajuda_versao.group(1) == "ajuda":
-                print(texto_ajuda())
+                escrever(texto_ajuda())
             else:
-                print(f"QUANTUM v{VERSAO}")
-            continue
+                escrever(f"QUANTUM v{VERSAO}")
+            return True
 
         comando_sugerido = sugerir_comando(entrada)
         if comando_sugerido is not None:
-            print(
+            escrever(
                 f'Você quis dizer "{comando_sugerido}"? '
                 "Digite o comando completo."
             )
-            continue
+            return True
 
         # Atualizar memória estruturada
         eh_atribuicao_nome, _ = extrair_nome_atribuido(entrada)
@@ -1342,7 +1444,7 @@ def main():
             if atualizar_fatos(entrada, fatos, provider=engine.provedor_atual):
                 nome = fatos["usuario"]["nome"]
                 msg = f"Entendido. Vou lembrar que seu nome é {nome}."
-                print(f"QUANTUM: {msg}")
+                escrever(f"QUANTUM: {msg}")
                 # Salva ação de sistema na memória
                 memoria.adicionar(
                     "system",
@@ -1352,17 +1454,17 @@ def main():
                     producer="sistema",
                 )
             else:
-                print(
+                escrever(
                     "QUANTUM: Não consegui registrar esse nome. Diga apenas "
                     "o nome, por exemplo: Meu nome é Ana Souza."
                 )
-            continue
+            return True
 
         # Intenção Determinística (Sem chamar o modelo)
         intencao = identificar_intencao(entrada)
         if intencao:
             resposta = responder_com_memoria(intencao, fatos)
-            print(f"QUANTUM: {resposta}")
+            escrever(f"QUANTUM: {resposta}")
             memoria.adicionar(
                 "user",
                 entrada,
@@ -1381,7 +1483,7 @@ def main():
                 ),
                 producer="memoria",
             )
-            continue
+            return True
 
         inicio_resposta = _agora()
         try:
@@ -1396,13 +1498,13 @@ def main():
             )
         except KeyboardInterrupt:
             # Ctrl+C durante a resposta: volta ao prompt sem gravar nada.
-            print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
-            continue
+            escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
+            return True
         tempo_resposta = _agora() - inicio_resposta
         # Quem realmente respondeu: o modo atual ou, no plano B, a reserva.
         respondeu = engine.provedor_atual
         if not resultado_orquestracao["success"]:
-            print(f"\n⚠️ {resultado_orquestracao['error']}\n")
+            escrever(f"\n⚠️ {resultado_orquestracao['error']}\n")
             reserva, motivo = (None, None)
             if resultado_orquestracao.get("tool") == "model":
                 reserva, motivo = decidir_plano_b(
@@ -1414,8 +1516,8 @@ def main():
                 )
             if reserva is None:
                 if motivo:
-                    print(f"ℹ️ Plano B não usado: {motivo}.\n")
-                continue
+                    escrever(f"ℹ️ Plano B não usado: {motivo}.\n")
+                return True
             # No plano B o tempo mostrado é o de quem realmente respondeu.
             inicio_resposta = _agora()
             try:
@@ -1424,11 +1526,11 @@ def main():
                     estado_verificacao_sessao,
                 )
             except KeyboardInterrupt:
-                print(f"\n⚠️ {MSG_INTERROMPIDA}\n")
-                continue
+                escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
+                return True
             tempo_resposta = _agora() - inicio_resposta
             if resposta_reserva is None:
-                continue
+                return True
             respondeu = reserva
             resultado_orquestracao = {
                 "success": True,
@@ -1438,7 +1540,7 @@ def main():
             }
 
         if resultado_orquestracao["tool"] == "recusa":
-            print(f"\nQUANTUM: {resultado_orquestracao['answer']}\n")
+            escrever(f"\nQUANTUM: {resultado_orquestracao['answer']}\n")
             # Só uma nota do sistema: o texto do pedido não é guardado, para
             # não voltar ao contexto do modelo nas próximas mensagens.
             memoria.adicionar(
@@ -1447,11 +1549,11 @@ def main():
                 provider=engine.provedor_atual,
                 producer="sistema",
             )
-            continue
+            return True
 
         if resultado_orquestracao["tool"] == "calculator":
             resposta_calculadora = resultado_orquestracao["answer"]
-            print(f"\nQUANTUM: {resposta_calculadora}\n")
+            escrever(f"\nQUANTUM: {resposta_calculadora}\n")
             memoria.adicionar(
                 "user",
                 entrada,
@@ -1464,7 +1566,7 @@ def main():
                 provider=engine.provedor_atual,
                 producer="calculadora",
             )
-            continue
+            return True
 
         resposta = resultado_orquestracao["answer"]
         # Normalmente o aviso já saiu ao entrar no modo; isto garante que
@@ -1491,50 +1593,50 @@ def main():
             verificacao_interrompida = True
             estado_verificacao, diagnostico = "nao_verificada", None
 
-        print(f"\nQUANTUM: {resposta}\n")
+        escrever(f"\nQUANTUM: {resposta}\n")
         medicao_resposta = _medicao_da_resposta(engine, respondeu)
-        print(f"{formatar_tempo_resposta(tempo_resposta, medicao_resposta)}\n")
+        escrever(f"{formatar_tempo_resposta(tempo_resposta, medicao_resposta)}\n")
         if sem_verificador:
-            print(f"↪ Respondida pelo {nome_do_provedor(respondeu)} (plano B).\n")
+            escrever(f"↪ Respondida pelo {nome_do_provedor(respondeu)} (plano B).\n")
         if estado_verificacao == "ok":
             verificador = VERIFICADOR_DE.get(engine.provedor_atual)
-            print(f"✓ Verificada pelo {nome_do_provedor(verificador)}.\n")
+            escrever(f"✓ Verificada pelo {nome_do_provedor(verificador)}.\n")
         else:
-            print("⚠ Resposta não verificada.\n")
+            escrever("⚠ Resposta não verificada.\n")
 
         if verificacao_interrompida:
-            print(f"⚠️ {MSG_VERIFICACAO_INTERROMPIDA}\n")
+            escrever(f"⚠️ {MSG_VERIFICACAO_INTERROMPIDA}\n")
         elif sem_verificador:
-            print(
+            escrever(
                 "⚠️ Sem verificação: quem verificaria esta resposta é "
                 f"o {nome_do_provedor(engine.provedor_atual)}, que acabou "
                 "de falhar.\n"
             )
         elif estado_verificacao == "indisponivel":
-            print(
+            escrever(
                 f"⚠️ Verificação científica indisponível: {diagnostico}\n"
             )
         elif estado_verificacao == "resposta_invalida":
-            print(
+            escrever(
                 "⚠️ O diagnóstico do verificador não pôde ser interpretado.\n"
             )
         elif estado_verificacao == "problemas":
             nome_ver = nome_do_provedor(VERIFICADOR_DE.get(engine.provedor_atual))
             quantidade = len(diagnostico["problemas"])
             if quantidade == 1:
-                print(f"⚠️ Verificação científica ({nome_ver}, conteúdo externo): foi encontrado 1 problema.")
+                escrever(f"⚠️ Verificação científica ({nome_ver}, conteúdo externo): foi encontrado 1 problema.")
             else:
-                print(
+                escrever(
                     f"⚠️ Verificação científica ({nome_ver}, conteúdo externo): "
                     f"foram encontrados {quantidade} problemas."
                 )
             for problema in diagnostico["problemas"]:
-                print(f"[{problema['gravidade']}] Trecho: {problema['trecho']}")
-                print(f"Problema: {problema['explicacao']}")
-                print(f"Correção: {problema['correcao']}")
-            print()
+                escrever(f"[{problema['gravidade']}] Trecho: {problema['trecho']}")
+                escrever(f"Problema: {problema['explicacao']}")
+                escrever(f"Correção: {problema['correcao']}")
+            escrever()
         elif estado_verificacao == "inconclusivo":
-            print("⚠️ Verificação científica inconclusiva.\n")
+            escrever("⚠️ Verificação científica inconclusiva.\n")
 
         # Salva histórico apenas se houve sucesso. A resposta permanece
         # na conversa qualquer que seja o estado da verificação. No plano B,
@@ -1557,6 +1659,20 @@ def main():
                 "verification",
                 json.dumps(diagnostico, ensure_ascii=False, separators=(",", ":")),
             )
+        return True
+
+
+def main():
+    canal = CanalTerminal()
+    nucleo = Nucleo(canal)
+    while True:
+        try:
+            entrada = canal.perguntar("Você: ")
+        except (KeyboardInterrupt, EOFError):
+            canal.escrever("\n\nQUANTUM encerrado.")
+            break
+        if not nucleo.processar(entrada):
+            break
 
 if __name__ == "__main__":
     main()

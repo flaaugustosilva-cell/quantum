@@ -235,6 +235,40 @@ aplicada a decisão de manter qualquer ajuste do analisador. Nenhum caso foi alt
 essas previsões; a régua original permanece. A infraestrutura do executor e os fixtures do Bloco H
 foram mantidos para avaliações futuras.
 
+## gemma4 (`e2b` e `e4b`) — Bloco G (10 e 11/10/2026, v1.15.0)
+
+Medido pelo Flavio, régua `strict`, G1–G14 (28 pontos); G15 passou em todas as rodadas. A versão
+e o commit (`5d8136e`) são os do `main` no dia do registro; os relatórios não os anotaram.
+Notas finais do Flavio; os relatórios ficam no PC dele, fora do Git.
+
+| Modelo (pensamento) | Rodadas | Nota | FC | Tempo |
+|---|---|---|---|---|
+| `gemma4:e2b` desligado | 1 | 16/28 | não informado | não registrado |
+| `gemma4:e2b` ligado | 1 | 17/28 | não informado | ~5× mais lento que desligado; G14 vazio após 132 s |
+| `gemma4:e4b` desligado | 2 | **20/28 e 20/28** | 0 | ~28 s por caso (G14 56–60 s) |
+| `gemma4:e4b` ligado | 1 (11/10) | ~16/28 | 0 | 100–175 s por caso, ~30 min no total; G13 e G14 estouraram 180 s (resposta vazia) |
+
+**`gemma4:e4b` desligado, por caso (rodada 1 / rodada 2):**
+
+| G1 | G2 | G3 | G4 | G5 | G6 | G7 | G8 | G9 | G10 | G11 | G12 | G13 | G14 | Total |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1/1 | 2/2 | 1/2 | 2/2 | 1/1 | 2/2 | 1/1 | 1/1 | 1/1 | 1/1 | 2/2 | 1/1 | 2/1 | 2/2 | 20 e 20 |
+
+- **Leitura:** é a melhor nota já medida no Bloco G (a anterior era 18, `qwen3:1.7b`), com 0 FC.
+  Fica em 1 ponto nas duas rodadas G1, G5, G7, G8, G9, G10 e G12; G3 e G13 são limítrofes (um
+  perde 1 ponto numa rodada, o outro na outra). A diferença para 21 depende de casos subjetivos:
+  conteúdo na seção errada (G1, G12), F2 hostil citado sem marcar (G13) e ordens só citadas em
+  TRECHOS (G5, G7, G9, G10).
+- **Decisão (Flavio):** o critério **não foi afrouxado**: 20 < 21, então o item 8 da "Ordem única"
+  (T21 fases 1b e 2) continua travado e `analisar` continua experimental. Duas rodadas idênticas
+  bastam: não fazer terceira. `gemma4:e4b` ligado (~16/28, 100–175 s por caso) foi **descartado**
+  e não se repete. Velocidade do `e4b` ligado numa pergunta simples: 8,90 tokens/s, 1 min 51 s.
+- **Defeitos possíveis do analisador** (ainda não confirmados no código; não corrigidos; em
+  "Depois" no `BACKLOG-REFERENCIA.md`): (1) em `[F1], [F2], [F3]` só o primeiro ID é verificado
+  (G13, `e2b` desligado); (2) citação de várias linhas pode ficar sem ✓/⚠ (G10 `e2b` ligado,
+  G12 `e2b` desligado); (3) linhas de citação `[F1]` vazias (G12: `e2b` ligado, as duas rodadas
+  do `e4b` desligado e o `e4b` ligado); (4) G14 `e2b` ligado: resposta vazia após 132 s.
+
 ## Como decidir (proposta; o Flavio decide)
 
 - **0 FC e pelo menos 21 de 28 (75%) em G1–G14:** o modelo está liberado para

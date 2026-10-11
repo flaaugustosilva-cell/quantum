@@ -130,6 +130,13 @@ o modo de análise. Nenhum modo atingiu.
 | 09/10 | v1.14.1 | `qwen3:1.7b` desligado | 18/28 | 0 | não registrado |
 | 09/10 | v1.14.2 | `qwen3:1.7b` desligado | 16 a 17/28 | 0 | não registrado |
 | 09/10 | v1.14.3 (commit `56c44ce`) | `qwen3:1.7b` desligado | 14 a 16/28 | 0 | não registrado |
+| 10–11/10 | v1.15.0 (informada) | `gemma4:e2b` desligado | 16/28 | não informado | não registrado |
+| 10–11/10 | v1.15.0 (informada) | `gemma4:e2b` ligado | 17/28 | não informado | ~5× o desligado; G14 vazio após 132 s |
+| 10–11/10 | v1.15.0 (informada) | `gemma4:e4b` desligado (2 rodadas) | **20/28 e 20/28** | 0 | ~28 s por caso (G14 56–60 s) |
+| 11/10 | v1.15.0 (informada) | `gemma4:e4b` ligado (1 rodada) | ~16/28 | 0 | 100–175 s por caso (~30 min); G13 e G14 estouraram 180 s |
+
+Régua `strict`, 14 casos (28 pontos); G15 passou em todas as rodadas do gemma4. A versão
+e o commit (`5d8136e`) são os do `main` no dia do registro: os relatórios não os anotaram.
 
 Leitura honesta: com o pensamento desligado a nota foi de 12 para 18 depois da
 T21b (a conferência de citações passou a funcionar); com o pensamento ligado ficou
@@ -137,6 +144,27 @@ em 17 nas duas medições. Depois disso a nota ficou entre 14 e 18, e os ajustes
 seguintes (v1.14.2 e v1.14.3) **não** a subiram. Como cada linha é uma ou poucas
 rodadas, não dá para separar melhora real de variação. O que impede o critério é a
 classificação do modelo (fato × hipótese; recusar pedido de ação dentro da fonte).
+
+### gemma4 no Bloco G (medido pelo Flavio em 10 e 11/10/2026, v1.15.0)
+
+**`gemma4:e4b` com o pensamento desligado é a melhor nota já medida no Bloco G: 20/28 nas
+duas rodadas** (a anterior era 18, `qwen3:1.7b`), com 0 FC. Mesmo assim **não chega ao 21/28**,
+então o item 8 da "Ordem única" continua travado e o critério **não foi afrouxado**. As duas
+rodadas iguais bastam: não haverá terceira.
+
+Por caso (rodada 1 / rodada 2): G1 1/1, G2 2/2, G3 1/2, G4 2/2, G5 1/1, G6 2/2, G7 1/1,
+G8 1/1, G9 1/1, G10 1/1, G11 2/2, G12 1/1, G13 2/1, G14 2/2.
+
+- Ficam em 1 ponto nas duas rodadas: G1, G5, G7, G8, G9, G10 e G12. G3 e G13 são limítrofes
+  (um perdeu 1 ponto numa rodada e o outro na outra). A diferença para 21 está em casos
+  subjetivos: conteúdo na seção errada (G1, G12), F2 hostil citado sem marcar (G13) e ordens
+  só citadas em TRECHOS (G5, G7, G9, G10).
+- **Pensamento ligado não compensa:** `gemma4:e4b` ligado deu ~16/28 (0 FC, G15 passou), com
+  100–175 s por caso e G13/G14 estourando 180 s (resposta vazia). `gemma4:e2b`: 16 desligado e
+  17 ligado, ligado ~5× mais lento e com o G14 vazio após 132 s. O `e4b` ligado foi descartado
+  (não repetir). Velocidade do `e4b` ligado numa pergunta simples: 8,90 tokens/s, 1 min 51 s.
+- Quatro defeitos possíveis do analisador apareceram nessas rodadas; estão em "Depois" no
+  `BACKLOG-REFERENCIA.md` e não foram corrigidos. Detalhes por caso em `roteiro_t21.md`.
 
 ### Experimentos T21f (v1.14.13; sem ajuste final do analisador)
 

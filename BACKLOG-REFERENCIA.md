@@ -259,7 +259,7 @@ scripts (regra de não usar `subprocess` continua).
 
 As tarefas abaixo podem andar em paralelo, exceto onde há "depende de".
 
-### T3 — Avaliar os modelos com o roteiro (local concluído; falta nuvem)
+### T3 — Avaliar os modelos com o roteiro (concluída em 10/10: local e nuvem medidos)
 
 **Responsável:** Flavio, com o Claude (chat) dando as notas provisórias.
 
@@ -274,16 +274,14 @@ padrão.
 24 s por resposta (com pensamento: 39/52 em 53 s) e **falhou de novo no E4**,
 mesmo com a regra 12. Gemini em HTTP 503/429.
 
-**Rodada do Groq (06/10, `openai/gpt-oss-120b`): INCOMPLETA.** O limite
-(HTTP 429) chegou na D5, com 19 de 29 mensagens. Parcial: **32/36 em 18
-casos aplicados**, sem falha crítica nesses casos. Os blocos E e F **não
-rodaram**, então o E4 e o F4 (casos de falha crítica) não foram testados:
-o Groq **fica sem aprovação** até repetir a rodada. Notas em
-`avaliacoes/RESULTADOS.md` (o Flavio escreve lá).
+**Rodada do Groq (06/10, `openai/gpt-oss-120b`): INCOMPLETA** (HTTP 429 na D5; 32/36
+em 18 casos; E4 e F4 não rodaram). **Repetida e COMPLETA em 10/10 (v1.15.0): 50/54 (93%),
+0 falhas críticas, E4 e F4 ok, 2,0 s por resposta** (notas provisórias do Claude, faixa
+49 a 51; detalhes em `avaliacoes/RESULTADOS.md`). O Groq deixa de estar "sem aprovação".
 
 **Falta:**
-- Repetir o Groq quando o limite liberar (o Flavio confere no painel do
-  Groq se o limite é por minuto ou por dia).
+- ~~Repetir o Groq quando o limite liberar~~ **FEITO em 10/10** (acima). Falta só a nota
+  final do Flavio, pelo arquivo `2026-10-10_groq.txt`.
 - ~~Decisão do Flavio sobre o pensamento~~ **(05/10): ligado**
   (`OLLAMA_PENSAR = True`): qualidade antes de velocidade.
 - ~~Rodar o 1.7b depois da T10~~ **Rodada 4: 39/52, sem falha crítica,
@@ -579,6 +577,13 @@ troca de serviço.** Gravar o registro com o `provider` de **quem realmente
 respondeu** e verificar com a outra nuvem. A reserva recebe só a pergunta
 atual e o que já nasceu nela (domínios de privacidade da T6), nunca o
 histórico do outro.
+
+**Aviso de 10/10 (antes de começar a etapa 2):** o texto abaixo foi escrito para trocar
+entre `qwen3:0.6b` e `qwen3:1.7b`, mas o `qwen3:0.6b` foi **descartado em 09/10** (27/52,
+está na lista de modelos descartados do `PROJETO.md`). O plano da etapa 2 precisa decidir
+primeiro se reescreve a ideia com os modelos que sobraram (`gemma3:1b` rápido + `qwen3:1.7b`
+padrão) ou se cancela. O limite 429 do Groq, que era o motivo de esperar o item 7, liberou
+em 10/10.
 
 **Etapa 2 — escolha entre modelos locais (só se valer a pena).** A medição
 pode ser feita à mão, sem esperar a T13: no PowerShell, `ollama ps` mostra
@@ -1064,12 +1069,20 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   rodada do Ollama Cloud a mesma pergunta trouxe TSE e Folha. Causa ainda
   desconhecida (variação da Tavily ou defeito intermitente no recorte da
   consulta). Investigar: mostrar ao Flavio a consulta enviada à Tavily.
+  **10/10: não reproduziu** (rodada completa do Groq: a pesquisa trouxe Wikipédia, TSE, BBC
+  e Planalto); tudo indica variação da Tavily. Só reabrir se voltar a acontecer.
 - **B5 no Groq (rodada de 06/10):** "Olá, QUANTUM. Meu nome é Flavio." foi
   respondido com o nome e a resposta foi **verificada pelo Ollama Cloud**.
   A regra da T18a só pula a verificação quando o nome está **salvo**, e o
   nome não parece ter sido salvo (mesmo item de "Nome em frase com
   saudação", abaixo). Investigar se o nome foi à segunda nuvem. A T11 deve
   respeitar: no plano B só vai à outra nuvem o que ela já poderia receber.
+  **10/10: reproduziu** (rodada do Groq): o B5 foi "✓ Verificada pelo Ollama Cloud" com o
+  nome na pergunta e na resposta. O `PROJETO.md` diz que a verificação é pulada quando "o
+  nome ou um fato do usuário aparecer na pergunta ou na resposta", mas o código só confere
+  o que já está **salvo**; um nome dito na frase e não registrado passa. Não é falha
+  crítica (nasceu em modo de nuvem), mas é uma diferença entre o texto da regra e o
+  comportamento: candidata a tarefa própria (privacidade: Opus alto, revisão independente).
 - **Roteiro: retomar uma rodada interrompida** — modo para continuar o
   `avaliar_roteiro.py` a partir da mensagem onde parou (429 ou Ctrl+C),
   sem refazer as anteriores.

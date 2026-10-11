@@ -97,6 +97,7 @@ Notas dadas pelo Claude (provisórias), salvo onde dito. "Versão" é a que o
 | 05/10 | `qwen3:1.7b` (ligado), rodada 4, com a T10 | não anotada | **39/52** | 75% | 0 | 47 s |
 | 05/10 | `qwen3:4b` | não anotada | 9/50 | 18% | 0 | 150 s (19 passaram de 180 s) |
 | 06/10 | `gemma4:31b` (Ollama Cloud) | não anotada | 51/54 | 94% | 0 | 1,2 s |
+| 10/10 | **`openai/gpt-oss-120b` (Groq), T3 completa** | **v1.15.0** | **50/54** (provisória; faixa 49 a 51) | 93% | 0 | 2,0 s |
 | 10/10 | **`qwen3:1.7b` (ligado), M1** | **v1.14.8** | **38/52** (provisória; faixa 36 a 41) | 73% | 0 | 50,1 s |
 | 09/10 | `phi4-mini` (desligado) | v1.14.7 | 34/52 | 65% | 0 | 23,3 s (17,3 s sem o D1) |
 | 09/10 | `llama3.2:3b` (desligado), 2 rodadas | v1.14.7 | 37 e 34 (média 35,5) | 71% e 65% | 0 | 18,1 s e 23,2 s |
@@ -108,8 +109,9 @@ Notas dadas pelo Claude (provisórias), salvo onde dito. "Versão" é a que o
 Notas de leitura:
 - O `gemma4:31b` tem 27 casos (a pesquisa web já funcionava) e máximo 54; por isso
   o % é o número comparável.
-- O Groq tem arquivo (`2026-10-06_groq.txt`), mas **não há nota consolidada** no
-  `RESULTADOS.md`: não medido aqui.
+- O Groq tem duas rodadas: a de 06/10 (`2026-10-06_groq.txt`) foi **parcial** (HTTP 429;
+  32/36 em 18 casos) e não entra na tabela; a de 10/10 (`2026-10-10_groq.txt`) é completa
+  e é a linha acima (27 casos, máximo 54).
 - O Gemini foi removido (T18b); sua linha ficou "pendente" e não conta.
 - O que separa `llama3.2:3b`, `phi4-mini`, `qwen3.5:2b` e `gemma3:1b` é o tempo e
   os defeitos de cada um, não a nota (33 a 37 está dentro da variação).

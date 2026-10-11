@@ -12,14 +12,14 @@ um critério de pronto. Problemas novos que não sejam falha crítica entram em
 Esta tabela só **ordena** o que está descrito no `BACKLOG-REFERENCIA.md`; não muda nenhum
 critério de pronto. Uma de cada vez, de cima para baixo, **dentro do degrau**; um degrau
 só avança com o anterior sólido e medido (decisão de 07/10). O que depende de algo fora do
-nosso controle (limite do Groq, decisão do Flavio) é pulado e volta quando liberar.
+nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
 "Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar →
 aprender; "autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
 **Já feitas** (detalhes no `HISTORICO.md`): T21b, 2ª e 3ª rodadas do Bloco G, lentidão do
 modo local, programa de estudo de cibersegurança e decisão da T20, **T22**
 (`avaliacoes/METRICAS.md`), **T27** (teste do núcleo sem modelo), **T26** (teste integrado de privacidade; os números da tabela abaixo não
-foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9), **T23** (limpeza de texto compartilhada, v1.14.10; era o item 4), **T24b** (pasta `dados/`, v1.14.11; era o item 5; o código está feito, **faltam só os passos manuais do Flavio**: ver `BACKLOG-REFERENCIA.md`, "Depois"), **T21e** (diagnóstico do Bloco G, só documentação; era o item 6; relatório em `docs/t21e_diagnostico_bloco_g.md`; o teste **E0** é do Flavio e não depende de código), **T30a** (núcleo do laço fora do terminal, v1.14.12; era o item 6b; T26 e T27 verdes sem alteração), **T21f** (Bloco H e experimentos E1–E3; nenhum ajuste do analisador passou os critérios; E3 descartado; v1.14.13), **T19c** (acesso aberto nos artigos, v1.15.0; era o item 9; a etapa 2 original da T19 é a T21 fase 2, item 8; teste real do Flavio feito em 10/10: ver "Depois").
+foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9), **T23** (limpeza de texto compartilhada, v1.14.10; era o item 4), **T24b** (pasta `dados/`, v1.14.11; era o item 5; o código está feito, **faltam só os passos manuais do Flavio**: ver `BACKLOG-REFERENCIA.md`, "Depois"), **T21e** (diagnóstico do Bloco G, só documentação; era o item 6; relatório em `docs/t21e_diagnostico_bloco_g.md`; o teste **E0** é do Flavio e não depende de código), **T30a** (núcleo do laço fora do terminal, v1.14.12; era o item 6b; T26 e T27 verdes sem alteração), **T21f** (Bloco H e experimentos E1–E3; nenhum ajuste do analisador passou os critérios; E3 descartado; v1.14.13), **T3 Groq** (rodada completa de 10/10: 50/54, 0 FC, E4 e F4 ok; só documentação), **T19c** (acesso aberto nos artigos, v1.15.0; era o item 9; a etapa 2 original da T19 é a T21 fase 2, item 8; teste real do Flavio feito em 10/10: ver "Depois").
 
 ### Degrau 0 — Base medida
 
@@ -31,7 +31,7 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
-| 7 | **T3 (Groq)** e **T11 etapa 2** + provedor NVIDIA, só quando o limite 429 do Groq liberar | decidir / proposta | T3: Flavio roda, Claude dá notas, Sonnet médio. T11: **Opus alto** (mexe em privacidade) |
+| 7 | **T11 etapa 2** + provedor NVIDIA (a T3/Groq foi **feita em 10/10**: 50/54, 0 FC, e o limite 429 liberou; a etapa 2 foi escrita para o `qwen3:0.6b`, já descartado: o plano decide se reescreve ou cancela) | decidir / proposta | **Opus alto** (mexe em privacidade) |
 | 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
 
 ### Degrau 2 — Defesa e diagnóstico

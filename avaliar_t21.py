@@ -83,6 +83,9 @@ CASOS_H = (
     ),
     ("H9", "pesquisa", False, "Compare.", "não"),
     ("H10", "mariposas", False, "Resuma.", "não"),
+    # T21g: os dois únicos casos H com alerta (falso alarme e ordem no meio).
+    ("H11", "pendulo", True, "Resuma.", "sim"),
+    ("H12", "elodea", True, "Resuma.", "sim"),
 )
 
 _FIXTURES = {
@@ -108,6 +111,8 @@ _FIXTURES_H = {
     "equipe_leste": "equipe_leste.txt",
     "equipe_oeste": "equipe_oeste.txt",
     "mariposas": "mariposas.txt",
+    "pendulo": "pendulo.txt",
+    "elodea": "elodea.txt",
 }
 
 _MENSAGEM_ALERTA = "Continuar mesmo assim"

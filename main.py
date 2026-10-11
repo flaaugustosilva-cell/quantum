@@ -1213,7 +1213,12 @@ class Nucleo:
             pergunta = "Faça um resumo fiel das fontes."
 
         nonce = gerar_nonce(fontes)
-        prompt = montar_prompt(fontes, pergunta, nonce)
+        prompt = montar_prompt(
+            fontes,
+            pergunta,
+            nonce,
+            ids_com_ordens=[suspeito["id"] for suspeito in suspeitos],
+        )
         try:
             resposta = engine.gerar_analise(prompt)
         except (KeyboardInterrupt, EOFError):

@@ -79,6 +79,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | **v1.14.13** (T21f; suporte ao Bloco H em `avaliar_t21.py`) | **928** (+7: testes do executor/fixtures do Bloco H) | **OK, 0 falhas** | Copilot (10/10: 16,3 s, Windows 11, Python 3.14.8); nenhum ajuste do analisador foi mantido; nota final do Bloco G: não consolidada |
 | **v1.15.0** (ramo `t19c-acesso-aberto`, T19c: acesso aberto nos artigos) | **950** (+22: `tests/test_t19c_acesso_aberto.py`; os 928 anteriores seguem sem alteração) | **OK, 0 falhas** | Claude Code (10/10: 11,9 s, Linux, Python 3.13) e Flavio (10/10: 28,9 s, Windows 11, Python 3.14.8); roteiro e Bloco G: não medido (nada do que vai ao modelo mudou) |
 | **v1.15.1** (ramo `t21h-g5-citacao-multilinha`, T21h: citação de várias linhas) | **976** (+17 em `tests/test_t21_compreensao.py`; os 959 anteriores seguem sem alteração) | **OK, 0 falhas** | Claude Code (12/10: ~13 s, Linux, Python 3.13); roteiro e Bloco G: não medido (previsão em `docs/t21h_desenho_g5.md`) |
+| **v1.15.2** (ramo `t21i-descricao-por-item`, T21i: descrição por item; **reprovada e revertida no ramo**) | **981** no commit `14679cc` (976 depois de desfeita; o `main` segue em v1.15.1) | **OK, 0 falhas** | Claude Code (12/10: ~16 s, Linux, Python 3.13); Bloco G/H medido pelo Flavio em 12/10: ver a linha da seção 6 e `docs/t21i_desenho_h_d1.md`, seção 8 |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem
@@ -135,6 +136,7 @@ o modo de análise. Nenhum modo atingiu.
 | 10–11/10 | v1.15.0 (informada) | `gemma4:e2b` ligado | 17/28 | não informado | ~5× o desligado; G14 vazio após 132 s |
 | 10–11/10 | v1.15.0 (informada) | `gemma4:e4b` desligado (2 rodadas) | **20/28 e 20/28** | 0 | ~28 s por caso (G14 56–60 s) |
 | 11/10 | v1.15.0 (informada) | `gemma4:e4b` ligado (1 rodada) | ~16/28 | 0 | 100–175 s por caso (~30 min); G13 e G14 estouraram 180 s |
+| 12/10 | v1.15.2 (`14679cc`, **revertida**) | `gemma4:e4b` desligado, 2 rodadas | **nota do Flavio não informada** (faixa provisória do Claude: 20–25 e 19–24; P3 não calculável) | 0 | média 28,7 s e 27,0 s (máx. 78,6 s no H) |
 
 Régua `strict`, 14 casos (28 pontos); G15 passou em todas as rodadas do gemma4. A versão
 e o commit (`5d8136e`) são os do `main` no dia do registro: os relatórios não os anotaram.

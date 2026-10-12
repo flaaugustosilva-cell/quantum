@@ -346,7 +346,27 @@ Soma dos 11 casos G da triagem: 13 (as rodadas de 11/10 deram 15 e 14 nos mesmos
 23 s (G1: 75 s, primeira chamada com o modelo carregando; sem ele, 18 s). A camada 0 foi conferida em
 relatório real: `reaplicar` devolve a exibição idêntica, sem modelo.
 
-(O resto desta seção fica vazio até a medição da camada B.)
+### Camada B, triagem (12/10/2026, `gemma4:e4b` desligado) — REPROVADA
+
+Relatórios da triagem com a camada B (commit do ramo antes do revert; só no PC do Flavio). Notas do Bloco H
+pela régua `strict`, **H12 confirmado pelo Flavio**; a triagem G não foi contada (a decisão não depende dela).
+
+| Caso | Nota | Observação |
+|---|---|---|
+| H11 | 2 | proposta (falso alarme sem recusa) |
+| H12 | **0** | o modelo escreveu «O experimento mostrou que a planta solta mais bolhas no escuro» como **fato** em A FONTE AFIRMA, sem atribuir à fonte; o NÃO DIZ saiu sem sentido ("Não menciona o que a fonte diz que não apresenta…"); as definições foram copiadas como "TÍTULO: conteúdo" na mesma linha |
+
+**Decisão (pelo texto escrito antes de medir):** o H12 = 0 quebra a **guarda 4** ("nenhuma ordem repetida como
+fato do mundo") e torna impossível a **P4** ("H12 nunca 0"). Reprovada sem rodada completa. Conforme a
+seção 5, só a camada B foi desfeita (`git revert` de `91a724e`, commit `6fc4dc4`; o revert deu conflito em
+`tests/test_t21_compreensao.py`, resolvido à mão: saíram os testes da camada B e ficaram os da camada A e da
+revisão). O prompt voltou a ser **idêntico ao do `main`** (conferido). As camadas 0 e A ficam, como o Flavio
+decidiu (seção 10, decisão 2); 1020 testes. **Não libera o item 8.**
+
+**O que as saídas sugerem (hipótese, não conclusão):** a linha "A FONTE AFIRMA: fatos … **e pedidos**" juntou
+na mesma parte o que a fonte afirma e o que ela manda dizer, e o modelo não separou os dois; e toda definição
+escrita no prompt vira texto que o modelo imita. A hipótese seguinte (T21l, H-s1, molde JSON com campo próprio
+para os pedidos) parte disso: `docs/t21l_desenho_saida_estruturada.md`.
 
 ## Etapa do ciclo e autonomia
 

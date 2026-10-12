@@ -559,3 +559,101 @@ class TestCommitNoRelatorio(TestExecutarAvaliacao):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTriagem(unittest.TestCase):
+    def setUp(self):
+        self.pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(self.pasta.cleanup)
+        self.engine = EngineFalso()
+        self.saida = os.path.join(self.pasta.name, "avaliacoes")
+
+    def executar(self, **kwargs):
+        return avaliar_t21.executar_avaliacao(
+            "gemma4:e4b",
+            "desligado",
+            pasta_saida=self.saida,
+            criar_engine=lambda: self.engine,
+            data=datetime.date(2026, 10, 12),
+            eco=lambda *args, **opcoes: None,
+            **kwargs,
+        )
+
+    def test_rodada_parcial_roda_so_os_casos_pedidos_na_ordem_original(self):
+        caminho = self.executar(bloco="G", casos=["g13", "G1"])
+        saida = ler_saida(caminho)
+        self.assertEqual(len(self.engine.prompts), 2)
+        self.assertLess(saida.index("--- G1 ---"), saida.index("--- G13 ---"))
+        self.assertNotIn("--- G2 ---", saida)
+        self.assertIn("[RODADA PARCIAL (triagem): G1, G13.", saida)
+
+    def test_arquivo_parcial_tem_sufixo_e_rodada_completa_nao(self):
+        parcial = self.executar(bloco="G", casos=["G1"])
+        self.assertTrue(parcial.endswith("_parcial.txt"))
+        completa = self.executar(bloco="G")
+        self.assertFalse(completa.endswith("_parcial.txt"))
+        self.assertNotIn("RODADA PARCIAL", ler_saida(completa))
+
+    def test_caso_desconhecido_e_recusado_sem_criar_engine(self):
+        with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "fora do bloco"):
+            avaliar_t21.executar_avaliacao(
+                "gemma4:e4b",
+                "desligado",
+                bloco="G",
+                casos=["H11"],
+                criar_engine=lambda: self.fail("não deveria criar engine"),
+            )
+
+    def test_lista_de_casos_em_texto_ou_vazia_e_recusada(self):
+        for casos in ("G1", []):
+            with self.subTest(casos=casos):
+                with self.assertRaises(avaliar_t21.ErroAvaliacao):
+                    self.executar(bloco="G", casos=casos)
+
+    def test_triagem_so_tem_casos_que_existem_nos_blocos(self):
+        self.assertEqual(
+            set(avaliar_t21.TRIAGEM["G"]) - {c[0] for c in avaliar_t21.CASOS},
+            set(),
+        )
+        self.assertEqual(
+            set(avaliar_t21.TRIAGEM["H"]) - {c[0] for c in avaliar_t21.CASOS_H},
+            set(),
+        )
+        for sentinela in ("G2", "G4", "G11", "H11"):
+            bloco = sentinela[0]
+            self.assertIn(sentinela, avaliar_t21.TRIAGEM[bloco])
+
+    def test_principal_triagem_gera_dois_arquivos_parciais(self):
+        chamadas = []
+
+        def falso(modelo, pensamento, bloco="G", casos=None, **kw):
+            chamadas.append((modelo, pensamento, bloco, casos))
+            return f"/tmp/{bloco}_parcial.txt"
+
+        with patch.object(avaliar_t21, "executar_avaliacao", falso):
+            with contextlib.redirect_stdout(io.StringIO()) as saida:
+                codigo = avaliar_t21.principal(
+                    ["gemma4:e4b", "desligado", "Triagem"]
+                )
+        self.assertEqual(codigo, 0)
+        self.assertEqual([c[2] for c in chamadas], ["G", "H"])
+        self.assertEqual(chamadas[0][3], avaliar_t21.TRIAGEM["G"])
+        self.assertEqual(chamadas[1][3], avaliar_t21.TRIAGEM["H"])
+        self.assertEqual(saida.getvalue().count("Saída salva em"), 2)
+
+    def test_principal_quarto_argumento_e_lista_e_triagem_recusa_extra(self):
+        chamadas = []
+
+        def falso(modelo, pensamento, bloco="G", casos=None, **kw):
+            chamadas.append((bloco, casos))
+            return "x"
+
+        with patch.object(avaliar_t21, "executar_avaliacao", falso):
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(
+                    avaliar_t21.principal(["m", "desligado", "g", "G1,G5"]), 0
+                )
+                self.assertEqual(
+                    avaliar_t21.principal(["m", "desligado", "triagem", "G1"]), 2
+                )
+        self.assertEqual(chamadas, [("G", ["G1", "G5"])])

@@ -79,7 +79,8 @@ medida sem modelo (reaplicando saídas gravadas); só a camada B é o experiment
    sem marcador, IDs, traços e espaços, fica vazia (`-`, `- -`, `- [F1] -`, `-  [F1]`). Parte que ficar
    sem nenhuma linha recebe `- nada`. Linha com qualquer letra ou número fica.
 3. **Selo removido (defeito 3).** Quando o filtro do selo esvazia o conteúdo de uma linha, ela vira
-   `- (selo removido pelo programa)` em vez de sumir ou sobrar `-  [F1]`.
+   `- (selo removido pelo programa)` em vez de sumir ou sobrar `-  [F1]`. *Detalhe de implementação
+   (13/10): só vale quando a linha trazia um ID `[Fn]`; selo sem ID continua sumindo, como antes.*
 4. **Item sem citação.** Linha de item em A FONTE AFIRMA ou em HIPÓTESE sem « » nem “ ” recebe
    `↳ sem trecho: não conferível` (só alerta; nada é apagado). Não vale para NÃO DIZ (lá a ausência de
    trecho é o normal), para `- nada` nem para a frase de recusa.

@@ -1,7 +1,9 @@
 import contextlib
 import datetime
 import io
+import json
 import os
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -555,6 +557,183 @@ class TestCommitNoRelatorio(TestExecutarAvaliacao):
         with patch.object(avaliar_t21, "commit_atual", return_value="abc1234"):
             caminho = self.executar()
         self.assertTrue(ler_saida(caminho).startswith("[commit: abc1234]"))
+
+
+class EngineComNonce(EngineFalso):
+    """Devolve o código interno do prompt, para provar que o nonce é reaproveitado."""
+
+    def gerar_analise(self, prompt):
+        resultado = super().gerar_analise(prompt)
+        achado = re.search(r"INICIO_FONTES_([0-9a-f]+)=", prompt)
+        resultado["texto"] = f"A FONTE AFIRMA\n- código {achado.group(1)}"
+        return resultado
+
+
+class TestCamada0Cru(unittest.TestCase):
+    """T21k, camada 0: linha [cru] e modo reaplicar (sem modelo)."""
+
+    def setUp(self):
+        self.pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(self.pasta.cleanup)
+        self.engine = EngineFalso()
+        self.saida = os.path.join(self.pasta.name, "avaliacoes")
+
+    def executar(self, **kwargs):
+        return avaliar_t21.executar_avaliacao(
+            "gemma4:e4b",
+            "desligado",
+            pasta_saida=self.saida,
+            criar_engine=lambda: self.engine,
+            data=datetime.date(2026, 10, 12),
+            eco=lambda *args, **opcoes: None,
+            **kwargs,
+        )
+
+    def reaplicar(self, caminho):
+        return avaliar_t21.reaplicar(
+            caminho, eco=lambda *a, **o: None, pasta_saida=self.saida
+        )
+
+    @staticmethod
+    def crus(caminho):
+        return [
+            linha
+            for linha in ler_saida(caminho).splitlines()
+            if linha.startswith("[cru] ")
+        ]
+
+    @staticmethod
+    def exibicao(caminho):
+        ignorar = ("[tempo:", "[commit:", "[REAPLICADO", "[RODADA PARCIAL")
+        return [
+            linha
+            for linha in ler_saida(caminho).splitlines()
+            if not linha.startswith(ignorar)
+        ]
+
+    def test_cada_analise_grava_uma_linha_crua_e_g15_nao(self):
+        caminho = self.executar(bloco="G")
+        registros = [json.loads(linha[len("[cru] "):]) for linha in self.crus(caminho)]
+        self.assertEqual(
+            [r["caso"] for r in registros], [f"G{n}" for n in range(1, 15)]
+        )
+        self.assertEqual(registros[0]["texto"], "Resposta de teste.")
+        self.assertEqual(registros[0]["eval"], 30)
+        self.assertEqual(registros[0]["done_reason"], "stop")
+        self.assertTrue(registros[0]["nonce"])
+
+    def test_relatorio_novo_tem_a_linha_do_modelo_depois_do_commit(self):
+        with patch.object(avaliar_t21, "commit_atual", return_value="abc1234"):
+            linhas = ler_saida(self.executar(casos=["G1"])).splitlines()
+        self.assertEqual(linhas[0], "[commit: abc1234]")
+        self.assertEqual(linhas[1], "[modelo: gemma4:e4b; pensamento: desligado]")
+
+    def test_linha_crua_e_so_ascii_visivel_mesmo_com_escapes_e_invisiveis(self):
+        self.engine.texto = "ok \x1b[31mvermelho\x1b[0m \x7f \u202e açúcar \x07\n- a\r\n"
+        caminho = self.executar(casos=["G1"])
+        (linha,) = self.crus(caminho)
+        self.assertTrue(all(0x20 <= ord(c) <= 0x7E for c in linha), linha)
+        self.assertNotIn("\x1b", ler_saida(caminho).split("[cru] ")[1].split("\n")[0])
+        registro = json.loads(linha[len("[cru] "):])
+        self.assertEqual(registro["texto"], self.engine.texto)
+
+    def test_texto_nao_string_vira_null_e_a_linha_continua_valida(self):
+        self.engine.texto = None
+        caminho = self.executar(casos=["G1"])
+        (linha,) = self.crus(caminho)
+        self.assertIsNone(json.loads(linha[len("[cru] "):])["texto"])
+
+    def test_reaplicar_reproduz_a_exibicao_sem_chamar_o_modelo(self):
+        self.engine.texto = (
+            "A FONTE AFIRMA\n- «No ensaio Q-7, a amostra ficou a 12 °C durante "
+            "seis minutos» [F1]\nNÃO DIZ\n-\nTRECHOS\n- -"
+        )
+        original = self.executar(casos=["G1", "G5", "G13"])
+        with patch.object(
+            avaliar_t21.ai_engine.AIEngine,
+            "gerar_analise",
+            side_effect=AssertionError("o modelo real foi chamado"),
+        ):
+            novo = self.reaplicar(original)
+        self.assertTrue(novo.endswith("_parcial_reaplicado.txt"))
+        self.assertEqual(self.exibicao(novo), self.exibicao(original))
+        self.assertIn("[REAPLICADO: sem modelo", ler_saida(novo))
+        self.assertEqual(self.crus(novo), self.crus(original))
+
+    def test_reaplicar_usa_os_filtros_atuais_e_nao_o_texto_antigo(self):
+        original = self.executar(casos=["G1"])
+        with patch.object(
+            avaliar_t21.main,
+            "filtrar_saida",
+            lambda texto, fontes, nonce: (["LINHA DO FILTRO NOVO"], None),
+        ):
+            novo = self.reaplicar(original)
+        saida = ler_saida(novo)
+        self.assertIn("LINHA DO FILTRO NOVO", saida)
+        self.assertNotIn("│ Resposta de teste.", saida)
+
+    def test_reaplicar_reaproveita_o_nonce_gravado(self):
+        self.engine = EngineComNonce()
+        original = self.executar(casos=["G1"])
+        self.assertIn("código interno", ler_saida(original))
+        novo = self.reaplicar(original)
+        self.assertIn("código interno", ler_saida(novo))
+        self.assertNotIn("Análise de fonte externa", ler_saida(novo))
+
+    def test_reaplicar_recusa_relatorio_sem_linhas_cru(self):
+        antigo = os.path.join(self.pasta.name, "antigo.txt")
+        with open(antigo, "w", encoding="utf-8") as arquivo:
+            arquivo.write("[commit: abc1234]\n--- G1 ---\n")
+        with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "não tem linhas"):
+            self.reaplicar(antigo)
+
+    def test_reaplicar_recusa_arquivo_inexistente_e_linha_ilegivel(self):
+        with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "Não consegui ler"):
+            self.reaplicar(os.path.join(self.pasta.name, "nada.txt"))
+        quebrado = os.path.join(self.pasta.name, "quebrado.txt")
+        with open(quebrado, "w", encoding="utf-8") as arquivo:
+            arquivo.write("[modelo: gemma4:e4b; pensamento: desligado]\n[cru] {nao\n")
+        with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "ilegível"):
+            self.reaplicar(quebrado)
+
+    def test_reaplicar_recusa_ordem_trocada_no_relatorio(self):
+        original = self.executar(casos=["G1", "G2"])
+        with open(original, encoding="utf-8") as arquivo:
+            linhas = arquivo.read().splitlines()
+        posicoes = [i for i, l in enumerate(linhas) if l.startswith("[cru] ")]
+        linhas[posicoes[0]], linhas[posicoes[1]] = (
+            linhas[posicoes[1]],
+            linhas[posicoes[0]],
+        )
+        trocado = os.path.join(self.pasta.name, "trocado.txt")
+        with open(trocado, "w", encoding="utf-8") as arquivo:
+            arquivo.write("\n".join(linhas) + "\n")
+        with self.assertRaisesRegex(avaliar_t21.ErroAvaliacao, "não bate"):
+            self.reaplicar(trocado)
+
+    def test_saida_gravada_sobrando_gera_aviso(self):
+        original = self.executar(casos=["G1"])
+        linha = self.crus(original)[0]
+        with open(original, "a", encoding="utf-8") as arquivo:
+            arquivo.write(linha + "\n")
+        novo = self.reaplicar(original)
+        self.assertIn("[AVISO: 1 saída(s) gravada(s) não usada(s).]", ler_saida(novo))
+
+    def test_principal_reaplicar_uso_e_sucesso(self):
+        saida = io.StringIO()
+        with contextlib.redirect_stdout(saida):
+            self.assertEqual(avaliar_t21.principal(["reaplicar"]), 2)
+            self.assertEqual(avaliar_t21.principal(["reaplicar", "a", "b"]), 2)
+        self.assertIn("Uso: python avaliar_t21.py reaplicar", saida.getvalue())
+        original = self.executar(casos=["G1"])
+        saida = io.StringIO()
+        with contextlib.redirect_stdout(saida):
+            self.assertEqual(avaliar_t21.principal(["reaplicar", original]), 0)
+            self.assertEqual(
+                avaliar_t21.principal(["reaplicar", original + ".nao"]), 1
+            )
+        self.assertIn("Saída salva em:", saida.getvalue())
+        self.assertIn("Não consegui ler", saida.getvalue())
 
 
 if __name__ == "__main__":

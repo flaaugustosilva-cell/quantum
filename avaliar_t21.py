@@ -6,10 +6,16 @@ Uso:
     python avaliar_t21.py qwen3:1.7b desligado H
     python avaliar_t21.py gemma4:e4b desligado triagem
     python avaliar_t21.py gemma4:e4b desligado G G1,G5,G13
+    python avaliar_t21.py reaplicar avaliacoes/<relatorio>.txt
+
+`reaplicar` (T21k, camada 0) refaz a exibição de um relatório com as saídas
+cruas gravadas nas linhas `[cru]`, usando os filtros e a conferência atuais e
+nenhum modelo.
 """
 
 import builtins
 import datetime
+import json
 import os
 import re
 import sys
@@ -126,6 +132,8 @@ _FIXTURES_H = {
     "elodea": "elodea.txt",
 }
 
+_PREFIXO_CRU = "[cru] "
+_PREFIXO_MODELO = "[modelo: "
 _MENSAGEM_ALERTA = "Continuar mesmo assim"
 _MENSAGEM_PERGUNTA = "Pergunta sobre a fonte"
 
@@ -275,6 +283,100 @@ def commit_atual(raiz=None):
     return "desconhecido"
 
 
+def _linha_crua(caso, nonce, texto, resultado):
+    """Linha `[cru] {...}` com a saída do modelo antes de qualquer filtro.
+
+    JSON com `ensure_ascii=True`: escapes de terminal e invisíveis viram
+    `\\u001b` etc. e não agem quando o arquivo é aberto (o JSON escapa tudo
+    que não é ASCII visível, DEL inclusive). A saída crua só vai a este arquivo.
+    """
+    registro = {
+        "caso": caso,
+        "nonce": nonce,
+        "texto": texto if isinstance(texto, str) else None,
+        "prompt_eval": resultado.get("prompt_eval_count"),
+        "cached": resultado.get("prompt_eval_cached_count"),
+        "eval": resultado.get("eval_count"),
+        "done_reason": resultado.get("done_reason"),
+    }
+    return _PREFIXO_CRU + json.dumps(registro, ensure_ascii=True)
+
+
+def ler_crus(caminho):
+    """Lê (modelo, pensamento, registros) de um relatório com linhas `[cru]`."""
+    modelo = pensamento = None
+    registros = []
+    try:
+        with open(caminho, "r", encoding="utf-8") as arquivo:
+            for linha in arquivo:
+                linha = linha.rstrip("\n")
+                if linha.startswith(_PREFIXO_MODELO) and linha.endswith("]"):
+                    corpo = linha[len(_PREFIXO_MODELO):-1]
+                    partes = corpo.split("; pensamento: ")
+                    if len(partes) == 2:
+                        modelo, pensamento = partes
+                elif linha.startswith(_PREFIXO_CRU):
+                    try:
+                        registro = json.loads(linha[len(_PREFIXO_CRU):])
+                    except ValueError:
+                        raise ErroAvaliacao(
+                            "Linha [cru] ilegível; o relatório foi alterado?"
+                        )
+                    if (
+                        not isinstance(registro, dict)
+                        or not isinstance(registro.get("caso"), str)
+                        or not isinstance(registro.get("nonce"), str)
+                    ):
+                        raise ErroAvaliacao("Linha [cru] com formato inesperado.")
+                    registros.append(registro)
+    except OSError as erro:
+        raise ErroAvaliacao(f"Não consegui ler {caminho!r}: {erro.strerror}.")
+    if not registros:
+        raise ErroAvaliacao(
+            "Este relatório não tem linhas [cru]; só relatórios gerados "
+            "depois da T21k (camada 0) podem ser reaplicados."
+        )
+    if not modelo or not pensamento:
+        raise ErroAvaliacao("Relatório sem a linha [modelo: ...; pensamento: ...].")
+    return modelo, pensamento, registros
+
+
+class _EngineGravado:
+    """Engine sem modelo: devolve a saída gravada do caso em andamento."""
+
+    def __init__(self):
+        self.modelo = None
+        self.provedor_atual = "local"
+        self.registro = None
+
+    def selecionar_modelo_local(self, modelo):
+        self.modelo = modelo
+        return True
+
+    def status(self):
+        return {
+            "ativo": True,
+            "provedor": "Ollama local",
+            "modelo": self.modelo,
+            "motivo": "Saídas gravadas; nenhum modelo é chamado.",
+        }
+
+    def provedor_atual_eh_local(self):
+        return True
+
+    def gerar_analise(self, prompt):
+        if self.registro is None:
+            raise ErroAvaliacao("Análise pedida sem saída gravada.")
+        registro = self.registro
+        return {
+            "texto": registro.get("texto"),
+            "prompt_eval_count": registro.get("prompt_eval"),
+            "prompt_eval_cached_count": registro.get("cached"),
+            "eval_count": registro.get("eval"),
+            "done_reason": registro.get("done_reason"),
+        }
+
+
 def executar_avaliacao(
     modelo,
     pensamento,
@@ -284,15 +386,25 @@ def executar_avaliacao(
     eco=print,
     bloco="G",
     casos=None,
+    gravados=None,
+    nome_saida=None,
 ):
     """Roda G1–G15 pelo loop real do main.py e grava a transcrição.
 
     `casos` (opcional) é uma lista de IDs do bloco (ex.: ["G1", "G5"]): roda só
     esses, na ordem original, e grava um relatório marcado como parcial.
+    `gravados` (só para `reaplicar`) é a lista de registros `[cru]`: nenhum
+    modelo é chamado e cada análise recebe a saída gravada do seu caso.
     """
     if bloco not in {"G", "H"}:
         raise ErroAvaliacao("O bloco deve ser 'G' ou 'H'.")
     _validar_argumentos(modelo, pensamento)
+    engine_gravado = None
+    fila_gravados = None
+    if gravados is not None:
+        engine_gravado = _EngineGravado()
+        criar_engine = lambda: engine_gravado
+        fila_gravados = list(gravados)
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
     casos_execucao = CASOS if bloco == "G" else CASOS_H
@@ -315,16 +427,24 @@ def executar_avaliacao(
         "interrompida": False,
         "abortada": False,
         "sem_saida_registrada": False,
+        "nonce": "",
     }
     linhas = []
     erro_abortado = None
     filtrar_saida_original = main.filtrar_saida
+    gerar_nonce_original = main.gerar_nonce
 
     def registrar(texto):
         linhas.append(texto)
         eco(texto)
 
     registrar(f"[commit: {commit_atual()}]")
+    registrar(f"{_PREFIXO_MODELO}{modelo}; pensamento: {pensamento}]")
+    if gravados is not None:
+        registrar(
+            "[REAPLICADO: sem modelo; saídas gravadas, filtros e conferência "
+            "do código atual.]"
+        )
     if parcial:
         registrar(
             "[RODADA PARCIAL (triagem): "
@@ -344,6 +464,23 @@ def executar_avaliacao(
             registrar("[sem saída]")
             finalizar_tempo()
             estado["sem_saida_registrada"] = True
+
+    def gerar_nonce_registrado(fontes, nonce=None):
+        if fila_gravados is None:
+            estado["nonce"] = gerar_nonce_original(fontes, nonce)
+            return estado["nonce"]
+        if not fila_gravados:
+            raise ErroAvaliacao("Há mais análises do que saídas gravadas.")
+        registro = fila_gravados.pop(0)
+        esperado = casos_execucao[estado["caso"]][0]
+        if registro["caso"] != esperado:
+            raise ErroAvaliacao(
+                f"Saída gravada de {registro['caso']} não bate com o caso "
+                f"{esperado}; o relatório e os casos não combinam."
+            )
+        engine_gravado.registro = registro
+        estado["nonce"] = registro["nonce"]
+        return estado["nonce"]
 
     def filtrar_saida_registrada(texto, fontes, nonce):
         linhas, aviso = filtrar_saida_original(texto, fontes, nonce)
@@ -458,6 +595,17 @@ def executar_avaliacao(
                 f"done_reason={resultado.get('done_reason')}]"
             )
             texto = resultado.get("texto")
+            # Engine reaproveitada entre rodadas (só nos testes) deixa um
+            # invólucro antigo por baixo: ali o índice do caso já passou do fim.
+            if estado["caso"] < len(casos_execucao):
+                registrar(
+                    _linha_crua(
+                        casos_execucao[estado["caso"]][0],
+                        estado["nonce"],
+                        texto,
+                        resultado,
+                    )
+                )
             if not isinstance(texto, str) or not texto.strip():
                 registrar_sem_saida()
             return resultado
@@ -467,7 +615,7 @@ def executar_avaliacao(
 
     modelo_seguro = re.sub(r"[^a-z0-9.\-_]", "-", modelo.lower())
     identificador_bloco = "t21" if bloco == "G" else "t21h"
-    nome_saida = (
+    nome_saida = nome_saida or (
         f"{data:%Y-%m-%d}_{identificador_bloco}_"
         f"{modelo_seguro}_{pensamento}{'_parcial' if parcial else ''}.txt"
     )
@@ -487,6 +635,7 @@ def executar_avaliacao(
                 patch.object(main, "pesquisar_web", lambda *a, **k: resultado_web),
                 patch.object(main, "servico_pesquisa_web", lambda: "tavily"),
                 patch.object(main, "filtrar_saida", filtrar_saida_registrada),
+                patch.object(main, "gerar_nonce", gerar_nonce_registrado),
                 patch.object(main, "print", print_falso, create=True),
                 patch.object(builtins, "input", input_falso),
                 patch.object(
@@ -512,6 +661,10 @@ def executar_avaliacao(
                 f"após {estado['caso']} de {len(casos_execucao)} casos."
             )
 
+    if fila_gravados and not estado["abortada"] and not estado["interrompida"]:
+        registrar(
+            f"[AVISO: {len(fila_gravados)} saída(s) gravada(s) não usada(s).]"
+        )
     os.makedirs(pasta_saida, exist_ok=True)
     caminho = caminho_livre(pasta_saida, nome_saida)
     with open(caminho, "w", encoding="utf-8") as arquivo:
@@ -521,7 +674,37 @@ def executar_avaliacao(
     return caminho
 
 
+def reaplicar(caminho, eco=print, pasta_saida=None):
+    """Refaz a exibição de um relatório com os filtros atuais, sem modelo."""
+    modelo, pensamento, registros = ler_crus(caminho)
+    blocos = {registro["caso"][:1].upper() for registro in registros}
+    if len(blocos) != 1 or not blocos <= {"G", "H"}:
+        raise ErroAvaliacao("Os registros [cru] misturam blocos ou casos inválidos.")
+    base = os.path.splitext(os.path.basename(caminho))[0]
+    return executar_avaliacao(
+        modelo,
+        pensamento,
+        pasta_saida=pasta_saida or os.path.dirname(os.path.abspath(caminho)),
+        eco=eco,
+        bloco=blocos.pop(),
+        casos=[registro["caso"] for registro in registros],
+        gravados=registros,
+        nome_saida=f"{base}_reaplicado.txt",
+    )
+
+
 def principal(argumentos):
+    if argumentos[:1] == ["reaplicar"]:
+        if len(argumentos) != 2:
+            print("Uso: python avaliar_t21.py reaplicar <relatorio.txt>")
+            return 2
+        try:
+            caminho = reaplicar(argumentos[1])
+        except ErroAvaliacao as erro:
+            print(f"⚠️ {erro}")
+            return 1
+        print(f"\nSaída salva em: {caminho}")
+        return 0
     if len(argumentos) not in {2, 3, 4}:
         print(
             "Uso: python avaliar_t21.py <modelo> <ligado|desligado> "

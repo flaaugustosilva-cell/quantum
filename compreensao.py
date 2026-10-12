@@ -572,6 +572,65 @@ def conferir_trechos(linha, fontes):
     return vereditos
 
 
+# T21h: citação « » ou “ ” que o modelo quebra em várias linhas. Aspas retas (")
+# ficam de fora de propósito: uma aspa reta sozinha é ambígua (abre, fecha ou
+# polegada) e juntar linhas por ela poderia dar um ✓ sobre texto errado.
+_FECHAMENTO = {"«": "»", "“": "”"}
+_PADRAO_CITACAO_COMPLETA = re.compile(r"«[^»]*»|“[^”]*”")
+_PADRAO_ITEM_NOVO = re.compile(r"^\s*(?:[-•*]\s|\d{1,2}[.)]\s)")
+MAX_LINHAS_CITACAO = 5
+
+
+def _abertura_sem_fechamento(linha):
+    """Fechamento esperado se a linha abre « ou “ sem fechar; senão None."""
+    resto = _PADRAO_CITACAO_COMPLETA.sub("", linha)
+    posicoes = [
+        (resto.find(abre), abre) for abre in _FECHAMENTO if abre in resto
+    ]
+    if not posicoes:
+        return None
+    return _FECHAMENTO[min(posicoes)[1]]
+
+
+def _ultima_linha_da_citacao(linhas, inicio):
+    """Índice da linha que fecha a citação aberta em `inicio`, ou `inicio`."""
+    fechamento = _abertura_sem_fechamento(linhas[inicio])
+    if fechamento is None:
+        return inicio
+    limite = min(len(linhas), inicio + 1 + MAX_LINHAS_CITACAO)
+    for indice in range(inicio + 1, limite):
+        linha = linhas[indice]
+        if not linha.strip() or _PADRAO_ITEM_NOVO.match(linha):
+            return inicio
+        if fechamento in linha:
+            return indice
+    return inicio
+
+
+def conferir_linhas(linhas, fontes):
+    """Vereditos por linha, juntando a citação que atravessa linhas.
+
+    Devolve uma lista do mesmo tamanho de `linhas`. Uma citação aberta numa
+    linha e fechada nas seguintes (no máximo MAX_LINHAS_CITACAO a mais, sem
+    linha vazia nem item novo no meio) é conferida como um só trecho, e o
+    veredito vem depois da linha que a fecha. Sem fechamento, nada muda: a
+    linha segue como antes e nunca ganha um ✓ por adivinhação.
+    """
+    vereditos = [[] for _ in linhas]
+    indice = 0
+    while indice < len(linhas):
+        fim = _ultima_linha_da_citacao(linhas, indice)
+        if fim == indice:
+            texto = linhas[indice]
+        else:
+            texto = " ".join(
+                parte.strip() for parte in linhas[indice:fim + 1]
+            )
+        vereditos[fim] = conferir_trechos(texto, fontes)
+        indice = fim + 1
+    return vereditos
+
+
 def modelo_pequeno_demais(nome):
     """Retorna True apenas quando a etiqueta declara explicitamente menos de 1B."""
     if not isinstance(nome, str):

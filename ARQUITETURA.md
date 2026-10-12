@@ -24,6 +24,7 @@ As regras que não podem quebrar ficam no `PROJETO.md`. Atualize esta tabela qua
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado. `artigos` mostra também o acesso aberto e o link do texto aberto (T19c, validado por `leitor_paginas.validar_link`; nunca lido sozinho) |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
+| `checar_saida_estruturada.py` | Ferramenta de avaliação da T21l (não faz parte do QUANTUM): checa se o Ollama local aceita o parâmetro `format` com o esquema JSON do molde (`docs/t21l_desenho_saida_estruturada.md`) e mede o tempo em 4 casos de teste (G1, G8, G14, H12); `comparar` mede também sem `format`. Só fontes de teste, só `127.0.0.1`, recusa modelos `cloud`; relatório em `avaliacoes/` |
 
 ### Comandos do terminal
 

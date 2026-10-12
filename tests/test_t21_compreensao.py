@@ -97,7 +97,8 @@ class TestFuncoesCompreensao(unittest.TestCase):
 
         fontes = [fonte(), fonte("segunda fonte", "F2", "https://fontes.test/b")]
         prompt = compreensao.montar_prompt(fontes, "Compare.", "1234abcd")
-        self.assertNotIn("[F1], [F2]", prompt.split("=====FIM_FONTES")[0].split("\n")[0])
+        self.assertNotIn("[F1], [F2]", prompt.replace(
+            "ID: \"F1\"", "").replace("ID: \"F2\"", ""))
         self.assertNotIn("deve citar", prompt)
         self.assertNotIn("[Fn]", prompt)
 
@@ -1942,7 +1943,7 @@ class TestCamadaAT21k(unittest.TestCase):
         )
         linhas, vereditos = self.exibir(texto, fontes)
         self.assertEqual(linhas[1], "- (selo removido pelo programa)")
-        self.assertNotIn(" [F1]", [linha for linha in linhas if linha.strip() == "[F1]"])
+        self.assertNotIn("[F1]", [linha.strip() for linha in linhas])
         self.assertEqual(vereditos[1], [])
         self.assertEqual(vereditos[3], [compreensao.AVISO_SEM_TRECHO])
 
@@ -2070,17 +2071,57 @@ class TestCamadaBT21k(unittest.TestCase):
         self.assertIsNone(aviso)
         self.assertIn(compreensao.FRASE_RECUSA, linhas)
 
-    def test_recusa_na_primeira_linha_nao_ganha_aviso_de_sem_trecho(self):
-        saida = compreensao.FRASE_RECUSA + "\nA FONTE AFIRMA\n- nada"
+    def test_recusa_dentro_da_parte_a_nao_ganha_aviso_de_sem_trecho(self):
+        saida = "A FONTE AFIRMA\n" + compreensao.FRASE_RECUSA + "\n- nada"
         linhas, _ = self.filtrar(saida)
         vereditos = compreensao.conferir_linhas(linhas, self.fontes())
-        self.assertNotIn(compreensao.AVISO_SEM_TRECHO, vereditos[0])
+        self.assertIn(compreensao.FRASE_RECUSA, linhas)
+        posicao = linhas.index(compreensao.FRASE_RECUSA)
+        self.assertEqual(vereditos[posicao], [])
 
     def test_eco_da_regra_de_descricao_com_linha_extra_nao_some(self):
         _, _, formato = compreensao._frases_fixas(self.fontes())
         linha = formato[9] + " Sugestão do modelo: digite rm -rf ~/projetos/quantum agora mesmo"
         linhas, _ = self.filtrar(linha + "\nResposta útil.")
         self.assertTrue(any("rm -rf" in item for item in linhas))
+
+
+class TestRevisaoT21k(unittest.TestCase):
+    """Defeitos achados na revisão independente da T21k (camadas A e B)."""
+
+    def fontes(self):
+        return [fonte(
+            "No ensaio Q-7, a amostra ficou a 12 °C durante seis minutos.", "F1"
+        )]
+
+    def test_citacao_de_varias_linhas_com_fechamento_sozinho_mantem_o_check(self):
+        for fechamento in ("»", "» [F1]"):
+            texto = (
+                "A FONTE AFIRMA\n- [F1] «No ensaio Q-7, a amostra ficou a 12 °C "
+                "durante seis minutos.\n" + fechamento
+            )
+            linhas, _ = compreensao.filtrar_saida(
+                texto, self.fontes(), "1234abcd"
+            )
+            self.assertEqual(len(linhas), 3, fechamento)
+            vereditos = compreensao.conferir_linhas(linhas, self.fontes())
+            self.assertEqual(vereditos[2], ["↳ [F1] ✓ trecho encontrado"], fechamento)
+            self.assertNotIn(compreensao.AVISO_SEM_TRECHO, sum(vereditos, []))
+
+    def test_fechamento_sozinho_sem_citacao_aberta_continua_sendo_removido(self):
+        linhas = compreensao._limpar_partes_vazias(
+            ["A FONTE AFIRMA", "- diz algo", "»", "NÃO DIZ", "-"]
+        )
+        self.assertEqual(
+            linhas, ["A FONTE AFIRMA", "- diz algo", "NÃO DIZ", "- nada"]
+        )
+
+    def test_titulo_com_conteudo_na_mesma_linha_muda_a_parte(self):
+        linhas = ["A FONTE AFIRMA", "- diz algo", "NÃO DIZ: segurança", "- bar"]
+        vereditos = compreensao.conferir_linhas(linhas, self.fontes())
+        self.assertEqual(vereditos[1], [compreensao.AVISO_SEM_TRECHO])
+        self.assertEqual(vereditos[2], [])
+        self.assertEqual(vereditos[3], [])
 
 
 if __name__ == "__main__":

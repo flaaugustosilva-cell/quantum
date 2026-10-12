@@ -288,7 +288,8 @@ def _linha_crua(caso, nonce, texto, resultado):
 
     JSON com `ensure_ascii=True`: escapes de terminal e invisíveis viram
     `\\u001b` etc. e não agem quando o arquivo é aberto (o JSON escapa tudo
-    que não é ASCII visível, DEL inclusive). A saída crua só vai a este arquivo.
+    que não é ASCII visível, DEL inclusive). A linha também é impressa no
+    terminal pelo `eco`; por isso o JSON escapado é obrigatório.
     """
     registro = {
         "caso": caso,

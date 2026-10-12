@@ -398,6 +398,22 @@ def _indice_do_titulo(linha):
     return None
 
 
+_PADRAO_TITULO_COM_CONTEUDO = tuple(
+    re.compile(
+        r"^\s*(?:[-•*]\s*)?" + re.escape(titulo) + r"\s*[:：]", re.IGNORECASE
+    )
+    for titulo in _FORMATO_FIXO[1:5]
+)
+
+
+def _indice_do_titulo_com_conteudo(linha):
+    """0 a 3 se a linha abre uma parte com conteúdo ("NÃO DIZ: segurança")."""
+    for indice, padrao in enumerate(_PADRAO_TITULO_COM_CONTEUDO):
+        if padrao.search(linha):
+            return indice
+    return None
+
+
 def _limpar_partes_vazias(linhas):
     """Tira linhas vazias (``-``, ``- -``, ``- [F1] -``) de dentro das partes.
 
@@ -414,17 +430,24 @@ def _limpar_partes_vazias(linhas):
         if posicao_titulo is not None and itens == 0:
             saida.insert(posicao_titulo + 1, MARCA_PARTE_VAZIA)
 
+    aberto = 0  # « ainda sem » nas linhas mantidas da parte (citação em várias linhas)
     for linha in linhas:
         if _indice_do_titulo(linha) is not None:
             fechar()
             saida.append(linha)
             posicao_titulo = len(saida) - 1
             itens = 0
+            aberto = 0
             continue
         if posicao_titulo is not None and linha.strip():
-            if _item_vazio(linha):
+            # Linha que só fecha uma citação aberta antes (« ... / ») fica:
+            # a conferência de várias linhas (T21h) precisa dela.
+            fecha_citacao = aberto > 0 and "»" in linha
+            if _item_vazio(linha) and not fecha_citacao:
                 continue
-            itens += 1
+            if not fecha_citacao:
+                itens += 1
+            aberto = max(0, aberto + linha.count("«") - linha.count("»"))
         saida.append(linha)
     fechar()
     return saida
@@ -749,6 +772,8 @@ def conferir_linhas(linhas, fontes):
                 parte_da_linha.strip() for parte_da_linha in linhas[indice:fim + 1]
             )
         titulo = _indice_do_titulo(texto)
+        if titulo is None:
+            titulo = _indice_do_titulo_com_conteudo(texto)
         if titulo is not None:
             parte = titulo
         vereditos[fim] = conferir_trechos(texto, fontes)

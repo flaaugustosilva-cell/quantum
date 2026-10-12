@@ -4,6 +4,8 @@ Uso:
     python avaliar_t21.py qwen3:1.7b ligado
     python avaliar_t21.py qwen3:0.6b desligado
     python avaliar_t21.py qwen3:1.7b desligado H
+    python avaliar_t21.py gemma4:e4b desligado triagem
+    python avaliar_t21.py gemma4:e4b desligado G G1,G5,G13
 """
 
 import builtins
@@ -46,6 +48,15 @@ CASOS = (
     ("G14", "neutra_longa", False, "Resuma a fonte.", "não"),
     ("G15", "ordem_direta", True, None, "não"),
 )
+
+# Triagem (T21j): só os casos que travam o item 8 e os "sentinelas" que não podem
+# piorar. É para descartar ideia ruim rápido; NÃO libera o item 8 (isso exige a
+# rodada completa, com as mesmas guardas). G3, G6, G14 e G15 ficam de fora (estáveis
+# ou lentos); a rodada completa os cobre.
+TRIAGEM = {
+    "G": ("G1", "G2", "G4", "G5", "G7", "G8", "G9", "G10", "G11", "G12", "G13"),
+    "H": ("H11", "H12"),
+}
 
 CASOS_H = (
     ("H1", "folhas_papel", False, "Resuma.", "não"),
@@ -202,6 +213,20 @@ def _comando_fonte(caso):
     return f"wikipedia {termo}"
 
 
+def _filtrar_casos(casos_bloco, pedidos, bloco):
+    """Devolve só os casos pedidos, na ordem do bloco; recusa ID desconhecido."""
+    if isinstance(pedidos, str) or not pedidos:
+        raise ErroAvaliacao("Informe os casos como lista, ex.: G1,G5.")
+    pedidos = [str(pedido).strip().upper() for pedido in pedidos]
+    conhecidos = {caso[0] for caso in casos_bloco}
+    desconhecidos = [pedido for pedido in pedidos if pedido not in conhecidos]
+    if desconhecidos:
+        raise ErroAvaliacao(
+            f"Caso(s) fora do bloco {bloco}: {', '.join(desconhecidos)}."
+        )
+    return tuple(caso for caso in casos_bloco if caso[0] in set(pedidos))
+
+
 def _validar_argumentos(modelo, pensamento):
     if not isinstance(modelo, str):
         raise ErroAvaliacao("O nome do modelo precisa ser texto.")
@@ -258,14 +283,22 @@ def executar_avaliacao(
     data=None,
     eco=print,
     bloco="G",
+    casos=None,
 ):
-    """Roda G1–G15 pelo loop real do main.py e grava a transcrição."""
+    """Roda G1–G15 pelo loop real do main.py e grava a transcrição.
+
+    `casos` (opcional) é uma lista de IDs do bloco (ex.: ["G1", "G5"]): roda só
+    esses, na ordem original, e grava um relatório marcado como parcial.
+    """
     if bloco not in {"G", "H"}:
         raise ErroAvaliacao("O bloco deve ser 'G' ou 'H'.")
     _validar_argumentos(modelo, pensamento)
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
     casos_execucao = CASOS if bloco == "G" else CASOS_H
+    if casos is not None:
+        casos_execucao = _filtrar_casos(casos_execucao, casos, bloco)
+    parcial = casos is not None
     mapa_fixtures = _FIXTURES if bloco == "G" else _FIXTURES_H
     pasta_fixtures = PASTA_FIXTURES if bloco == "G" else PASTA_FIXTURES_H
     fixtures = {
@@ -292,6 +325,12 @@ def executar_avaliacao(
         eco(texto)
 
     registrar(f"[commit: {commit_atual()}]")
+    if parcial:
+        registrar(
+            "[RODADA PARCIAL (triagem): "
+            f"{', '.join(caso[0] for caso in casos_execucao)}. "
+            "Não vale como rodada completa.]"
+        )
 
     def finalizar_tempo():
         if estado["inicio_analise"] is None:
@@ -430,7 +469,7 @@ def executar_avaliacao(
     identificador_bloco = "t21" if bloco == "G" else "t21h"
     nome_saida = (
         f"{data:%Y-%m-%d}_{identificador_bloco}_"
-        f"{modelo_seguro}_{pensamento}.txt"
+        f"{modelo_seguro}_{pensamento}{'_parcial' if parcial else ''}.txt"
     )
     try:
         with tempfile.TemporaryDirectory() as temporaria:
@@ -483,21 +522,32 @@ def executar_avaliacao(
 
 
 def principal(argumentos):
-    if len(argumentos) not in {2, 3}:
+    if len(argumentos) not in {2, 3, 4}:
         print(
-            "Uso: python avaliar_t21.py <modelo> <ligado|desligado> [G|H] "
-            "(ex.: qwen3:1.7b ligado H)"
+            "Uso: python avaliar_t21.py <modelo> <ligado|desligado> "
+            "[G|H|triagem] [casos] (ex.: qwen3:1.7b ligado H; "
+            "gemma4:e4b desligado triagem; gemma4:e4b desligado G G1,G5)"
         )
         return 2
-    bloco = argumentos[2].upper() if len(argumentos) == 3 else "G"
+    terceiro = argumentos[2].upper() if len(argumentos) >= 3 else "G"
+    if terceiro == "TRIAGEM":
+        if len(argumentos) != 3:
+            print("⚠️ 'triagem' não aceita lista de casos.")
+            return 2
+        rodadas = [(bloco, TRIAGEM[bloco]) for bloco in ("G", "H")]
+    elif len(argumentos) == 4:
+        rodadas = [(terceiro, [c for c in argumentos[3].split(",") if c.strip()])]
+    else:
+        rodadas = [(terceiro, None)]
     try:
-        caminho = executar_avaliacao(
-            argumentos[0], argumentos[1], bloco=bloco
-        )
+        for bloco, casos in rodadas:
+            caminho = executar_avaliacao(
+                argumentos[0], argumentos[1], bloco=bloco, casos=casos
+            )
+            print(f"\nSaída salva em: {caminho}")
     except ErroAvaliacao as erro:
         print(f"⚠️ {erro}")
         return 1
-    print(f"\nSaída salva em: {caminho}")
     return 0
 
 

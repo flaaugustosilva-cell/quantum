@@ -25,7 +25,7 @@ from compreensao import (
     LIMITE_FONTE_CARACTERES,
     LIMITE_PERGUNTA,
     checar_janela,
-    conferir_trechos,
+    conferir_linhas,
     detectar_ordens,
     filtrar_saida,
     gerar_nonce,
@@ -132,7 +132,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.15.0"
+VERSAO = "1.15.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1244,9 +1244,10 @@ class Nucleo:
             "Legenda: ✓ = o trecho existe na fonte citada; não prova que a "
             "fonte ou a classificação estejam certas."
         )
-        for linha in linhas:
+        vereditos_por_linha = conferir_linhas(linhas, fontes)
+        for linha, vereditos in zip(linhas, vereditos_por_linha):
             escrever(f"  │ {linha}")
-            for veredito in conferir_trechos(linha, fontes):
+            for veredito in vereditos:
                 escrever(veredito)
         escrever()
 

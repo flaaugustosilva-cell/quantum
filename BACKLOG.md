@@ -32,7 +32,7 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 7 | **T11 etapa 2** + provedor NVIDIA (a T3/Groq foi **feita em 10/10**: 50/54, 0 FC, e o limite 429 liberou; a etapa 2 foi escrita para o `qwen3:0.6b`, já descartado: o plano decide se reescreve ou cancela) | decidir / proposta | **Opus alto** (mexe em privacidade) |
-| 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC (melhor nota até agora: 20/28, `gemma4:e4b`). **T21g (H-b2) medida em 11/10: reprovou (G 22 e 21, P1/P2/P3 falharam), não libera este item;** a mudança foi revertida no ramo `t21g-ordens-no-prompt` (fixtures H11/H12 e golden ficam); desenho e previsão em `docs/t21g_desenho_h_b2.md` | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
+| 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC (melhor nota até agora: 20/28, `gemma4:e4b`). **T21g (H-b2) medida em 11/10: reprovou (G 22 e 21, P1/P2/P3 falharam), não libera este item;** a mudança foi revertida no ramo `t21g-ordens-no-prompt` (fixtures H11/H12 e golden ficam); desenho e previsão em `docs/t21g_desenho_h_b2.md`. **Via 1 (T21h, v1.15.1, juntada em 12/10): defeito da citação de várias linhas corrigido e medido sem piora, mas a correção não atuou nas saídas reais e o Bloco G segue em ~20/28; o item continua travado** (`docs/t21h_desenho_g5.md`). Próximas: via 2 (nova hipótese, Opus alto, uma rodada) e via 3 (nuvem/Groq no Bloco G) | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
 
 ### Degrau 2 — Defesa e diagnóstico
 

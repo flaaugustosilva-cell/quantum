@@ -27,7 +27,7 @@ class EngineFalso:
     def status(self):
         return {
             "ativo": True,
-            "provedor": "Ollama local",
+            "provedor": "Ollama",
             "modelo": self.modelo,
             "motivo": "Pronto para o teste.",
         }

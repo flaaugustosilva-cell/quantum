@@ -356,7 +356,7 @@ class _EngineGravado:
     def status(self):
         return {
             "ativo": True,
-            "provedor": "Ollama local",
+            "provedor": "Ollama",
             "modelo": self.modelo,
             "motivo": "Saídas gravadas; nenhum modelo é chamado.",
         }

@@ -602,6 +602,11 @@ def _ultima_linha_da_citacao(linhas, inicio):
         linha = linhas[indice]
         if not linha.strip() or _PADRAO_ITEM_NOVO.match(linha):
             return inicio
+        # Nova abertura antes do fechamento: a citação seguinte seria lida
+        # errada. Na dúvida, volta ao comportamento antigo (sem veredito).
+        antes = linha.split(fechamento, 1)[0]
+        if any(abre in antes for abre in _FECHAMENTO):
+            return inicio
         if fechamento in linha:
             return indice
     return inicio

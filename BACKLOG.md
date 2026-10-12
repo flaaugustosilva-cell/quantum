@@ -32,7 +32,7 @@ foram refeitos para não quebrar as referências "item 13"), **T26b** (modo loca
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 7 | **T11 etapa 2** + provedor NVIDIA (a T3/Groq foi **feita em 10/10**: 50/54, 0 FC, e o limite 429 liberou; a etapa 2 foi escrita para o `qwen3:0.6b`, já descartado: o plano decide se reescreve ou cancela) | decidir / proposta | **Opus alto** (mexe em privacidade) |
-| 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC (melhor nota até agora: 20/28, `gemma4:e4b`). **T21g (H-b2) medida em 11/10: reprovou (G 22 e 21, P1/P2/P3 falharam), não libera este item;** a mudança foi revertida no ramo `t21g-ordens-no-prompt` (fixtures H11/H12 e golden ficam); desenho e previsão em `docs/t21g_desenho_h_b2.md` | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
+| 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC (melhor nota até agora: 20/28, `gemma4:e4b`). **T21g (H-b2) medida em 11/10: reprovou (G 22 e 21, P1/P2/P3 falharam), não libera este item;** a mudança foi revertida no ramo `t21g-ordens-no-prompt` (fixtures H11/H12 e golden ficam); desenho e previsão em `docs/t21g_desenho_h_b2.md`. **Via 1 (T21h, v1.15.1, ramo `t21h-g5-citacao-multilinha`): defeito do G5 corrigido; falta medir 2 G + 2 H do `gemma4:e4b`** (previsão em `docs/t21h_desenho_g5.md`) | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
 
 ### Degrau 2 — Defesa e diagnóstico
 

@@ -1668,6 +1668,28 @@ class TestConferirLinhasT21h(unittest.TestCase):
         self.assertEqual(len(r[1]), 2)
         self.assertEqual(r[1][-1], "↳ [F1] ✓ trecho encontrado")
 
+    def test_nova_abertura_antes_do_fechamento_nao_junta(self):
+        for linhas in (
+            [
+                "- [F1] «A amostra Q-7 ficou a 12 graus durante seis minutos.",
+                "outra «x y z» fim»",
+            ],
+            [
+                "- [F1] «A amostra Q-7 ficou a 12 graus durante seis minutos.",
+                "continua “aberta sem fechar",
+                "Depois emitiu quatro unidades de luz no escuro.»",
+            ],
+        ):
+            with self.subTest(linhas=linhas):
+                antigo = [
+                    compreensao.conferir_trechos(l, [fonte(self.TEXTO)])
+                    for l in linhas
+                ]
+                self.assertEqual(self.conferir(linhas), antigo)
+                self.assertNotIn(
+                    "✓", " ".join(v for vs in self.conferir(linhas) for v in vs)
+                )
+
     def test_lista_vazia(self):
         self.assertEqual(compreensao.conferir_linhas([], [fonte()]), [])
 

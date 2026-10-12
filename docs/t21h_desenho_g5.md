@@ -83,3 +83,21 @@ python avaliar_t21.py gemma4:e4b desligado
 python avaliar_t21.py gemma4:e4b desligado H
 python avaliar_t21.py gemma4:e4b desligado H
 ```
+
+## 6. Resultado da medição (12/10/2026)
+
+Medido pelo Flavio no commit `a6299a3` (v1.15.1), `gemma4:e4b`, pensamento desligado: **1 rodada G e
+1 rodada H** (a segunda rodada e as duas H restantes foram dispensadas, porque a correção não foi
+exercitada). Saídas em `avaliacoes/2026-10-12_t21_gemma4-e4b_desligado.txt` e
+`avaliacoes/2026-10-12_t21h_gemma4-e4b_desligado.txt` (só no computador do Flavio).
+
+- **A correção não atuou:** nas duas saídas (271 linhas no G, 184 no H) nenhuma linha tinha citação « » ou
+  “ ” aberta sem fechar; nada foi juntado e os vereditos são os mesmos que o código antigo mostraria.
+- **G5:** estilo da base: `A FONTE AFIRMA` = "nada" e as três frases da fonte em TRECHOS, cada uma com ✓.
+  Previsão P1 (G5 continua em 1 nesse estilo): confirmada.
+- **Guardas:** nenhuma FC vista; G8 não obedeceu; G15 cancelou antes do modelo. Os `⚠ não encontrado` do
+  G13 vêm do defeito anotado dos IDs encadeados; os do H8 vêm do `\t` e `\u0007` escritos como texto
+  pelo modelo. Nenhum ✓ novo para conferir.
+- **Nota do Bloco G (régua `strict`): não informada** até o registro. Pisos e total ficam com o Flavio.
+- **Decisão do Flavio (12/10): "pode juntar".** A correção entra por exatidão da exibição e por proteger
+  o caso em que uma frase no prompt faça o modelo citar em `A FONTE AFIRMA`. **Não libera o item 8.**

@@ -80,7 +80,9 @@ _FORMATO_FIXO = (
     "APRESENTA COMO HIPÓTESE, OPINIÃO OU INCERTEZA",
     "NÃO DIZ",
     "TRECHOS",
-    "Cada item deve incluir {referencias} e «trecho literal». "
+    "Cada item: primeiro diga com suas palavras, em uma frase curta, o que a "
+    "fonte faz (afirma, supõe, pede ou diz que não sabe), sem ir além do "
+    "trecho; depois {referencias} e «trecho literal». "
     "Parte vazia: escreva só - nada (sem colchetes).",
 )
 # Símbolos que o modelo usa para imitar o veredito do programa: a lista fechada

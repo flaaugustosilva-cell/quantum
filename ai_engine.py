@@ -4,6 +4,7 @@ import re
 import httpx
 import ollama
 
+from analise_nuvem import MODELO_ANALISE_NUVEM, TETO_SAIDA_NUVEM
 from compreensao import ANALISE_NUM_PREDICT
 
 
@@ -490,6 +491,16 @@ class OllamaProvider(AIProvider):
 # OLLAMA CLOUD (NUVEM)
 # ============================================================
 
+def _campo_resposta(objeto, nome):
+    """Lê um campo de uma resposta do ollama (dict ou objeto), ou None."""
+    if isinstance(objeto, dict):
+        return objeto.get(nome)
+    try:
+        return objeto[nome]
+    except (KeyError, TypeError, AttributeError):
+        return getattr(objeto, nome, None)
+
+
 class OllamaNuvemProvider(AIProvider):
     """Modelos grandes nos servidores da Ollama (domínio 'ollama_nuvem').
 
@@ -508,7 +519,7 @@ class OllamaNuvemProvider(AIProvider):
         # o cliente só é criado no primeiro pedido.
         self._cliente = cliente
 
-    def _motivo_inativo(self):
+    def _motivo_chave_invalida(self):
         if not self.api_key:
             return "OLLAMA_API_KEY não encontrada."
         if not _PADRAO_CHAVE_API.fullmatch(self.api_key):
@@ -516,6 +527,12 @@ class OllamaNuvemProvider(AIProvider):
                 "A OLLAMA_API_KEY tem caracteres inválidos (aspas, acento "
                 "ou espaço no meio). Cole a chave de novo."
             )
+        return None
+
+    def _motivo_inativo(self):
+        motivo = self._motivo_chave_invalida()
+        if motivo:
+            return motivo
         if not nome_modelo_ollama_valido(self.modelo):
             return "O nome em OLLAMA_NUVEM_MODELO é inválido."
         return None
@@ -542,12 +559,78 @@ class OllamaNuvemProvider(AIProvider):
         if motivo:
             raise ErroProvedor(motivo)
 
+        resposta = self._chat(
+            model=self.modelo,
+            messages=[{"role": "user", "content": contexto}],
+            options={"temperature": OLLAMA_NUVEM_TEMPERATURE},
+        )
+
         try:
-            resposta = self._obter_cliente().chat(
-                model=self.modelo,
-                messages=[{"role": "user", "content": contexto}],
-                options={"temperature": OLLAMA_NUVEM_TEMPERATURE},
+            texto = resposta["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            texto = None
+        if not isinstance(texto, str) or not texto.strip():
+            raise ErroProvedor("O Ollama Cloud não retornou texto.")
+        return texto.strip()
+
+    def status_analise(self):
+        """Estado da análise de fontes na nuvem (T21, fase 1b). Sem pedido à internet.
+
+        A análise usa SEMPRE o modelo medido (`MODELO_ANALISE_NUVEM`), nunca o de
+        `OLLAMA_NUVEM_MODELO`; por isso só a chave precisa estar certa.
+        """
+        motivo = self._motivo_chave_invalida()
+        return {
+            "ativo": motivo is None,
+            "modelo": MODELO_ANALISE_NUVEM,
+            "motivo": motivo or "Chave do Ollama Cloud configurada.",
+        }
+
+    def gerar_analise(self, prompt):
+        """Manda o prompt do `analisar` à nuvem e devolve texto e contagens da janela.
+
+        Mesmas condições da medição T21m: modelo fixo, UMA mensagem de usuário,
+        temperatura 0,3, teto de saída de 4096 tokens e nenhum parâmetro de
+        pensamento. Só é chamado pela ferramenta `analisar_nuvem` do portão.
+        """
+        motivo = self._motivo_chave_invalida()
+        if motivo:
+            raise ErroProvedor(motivo)
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ErroProvedor("Prompt vazio; nada foi enviado.")
+        if self.api_key in prompt:
+            raise ErroProvedor(
+                "A chave de API apareceu no texto a enviar; nada foi enviado."
             )
+        resposta = self._chat(
+            model=MODELO_ANALISE_NUVEM,
+            messages=[{"role": "user", "content": prompt}],
+            options={
+                "temperature": OLLAMA_NUVEM_TEMPERATURE,
+                "num_predict": TETO_SAIDA_NUVEM,
+            },
+        )
+        done_reason = _campo_resposta(resposta, "done_reason")
+        texto = _campo_resposta(_campo_resposta(resposta, "message"), "content")
+        if not isinstance(texto, str) or not texto.strip():
+            if done_reason == "length":
+                texto = None  # o checar_janela explica que foi cortada
+            else:
+                raise ErroProvedor("O Ollama Cloud não retornou texto.")
+        return {
+            "texto": texto.strip() if isinstance(texto, str) else None,
+            "done_reason": done_reason,
+            "prompt_eval_count": _campo_resposta(resposta, "prompt_eval_count"),
+            "prompt_eval_cached_count": _campo_resposta(
+                resposta, "prompt_eval_cached_count"
+            ),
+            "eval_count": _campo_resposta(resposta, "eval_count"),
+        }
+
+    def _chat(self, **argumentos):
+        """Um pedido de chat à nuvem; todo erro vira ErroProvedor sem a chave."""
+        try:
+            return self._obter_cliente().chat(**argumentos)
         except httpx.TimeoutException:
             raise ErroProvedor(
                 f"O Ollama Cloud demorou mais de {OLLAMA_NUVEM_TIMEOUT} "
@@ -562,7 +645,9 @@ class OllamaNuvemProvider(AIProvider):
             ) from None
         except ollama.ResponseError as erro:
             raise ErroProvedor(
-                self._mensagem_erro_http(erro.status_code),
+                self._mensagem_erro_http(
+                    erro.status_code, argumentos.get("model")
+                ),
                 temporario=erro_http_aciona_plano_b(erro.status_code),
             ) from None
         except Exception as erro:
@@ -571,15 +656,8 @@ class OllamaNuvemProvider(AIProvider):
                 f"Erro inesperado no Ollama Cloud ({type(erro).__name__})."
             ) from None
 
-        try:
-            texto = resposta["message"]["content"]
-        except (KeyError, IndexError, TypeError):
-            texto = None
-        if not isinstance(texto, str) or not texto.strip():
-            raise ErroProvedor("O Ollama Cloud não retornou texto.")
-        return texto.strip()
-
-    def _mensagem_erro_http(self, codigo):
+    def _mensagem_erro_http(self, codigo, modelo=None):
+        modelo = modelo or self.modelo
         if codigo in (401, 403):
             return (
                 f"A chave OLLAMA_API_KEY foi recusada pelo Ollama Cloud (HTTP {codigo}). "
@@ -588,12 +666,12 @@ class OllamaNuvemProvider(AIProvider):
         if codigo == 402:
             return (
                 f"O Ollama Cloud pediu pagamento (HTTP 402): o modelo "
-                f"'{self.modelo}' não está no plano grátis ou os créditos do "
+                f"'{modelo}' não está no plano grátis ou os créditos do "
                 "mês acabaram. Confira a variável OLLAMA_NUVEM_MODELO."
             )
         if codigo == 404:
             return (
-                f"Modelo '{self.modelo}' não encontrado no Ollama Cloud "
+                f"Modelo '{modelo}' não encontrado no Ollama Cloud "
                 "(HTTP 404). Confira a variável OLLAMA_NUVEM_MODELO."
             )
         if codigo == 429:
@@ -847,6 +925,23 @@ class AIEngine:
         if not self.provedor_atual_eh_local():
             raise ErroProvedor("A análise de fontes está disponível só no modo local.")
         return self.obter_provedor().gerar_analise(prompt)
+
+    def status_analise_nuvem(self):
+        """Estado da análise de fontes na nuvem (só a chave; sem pedido à internet)."""
+        return self.provedores["ollama_nuvem"].status_analise()
+
+    def gerar_analise_nuvem(self, prompt):
+        """Análise de fonte pública no Ollama Cloud (T21, fase 1b).
+
+        Só a ferramenta `analisar_nuvem` do portão chama isto, depois da frase
+        de confirmação. Nunca usa plano B nem verificação cruzada e nunca vai ao
+        Groq. Devolve um dicionário: `erro` (texto, sem a chave) se falhou; senão
+        `texto` e as contagens da janela.
+        """
+        try:
+            return self.provedores["ollama_nuvem"].gerar_analise(prompt)
+        except ErroProvedor as erro:
+            return {"erro": str(erro)}
 
     def reserva_para(self, nome):
         """Serviço de nuvem reserva de 'nome' (plano B), ou None.

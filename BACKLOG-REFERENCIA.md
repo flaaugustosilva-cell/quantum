@@ -277,10 +277,7 @@ público pode ir à nuvem**, nunca memória, fatos, nome nem código). Se falhar
 A fase 1a (comando `analisar`, só modo local, fontes `wikipedia` e `pesquisar`)
 está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
 
-1. **Fase 1b (só se a 1a medir bem):** nuvem pelo portão como
-   `irreversivel_ou_rede`, com simulação "envia exatamente o texto já mostrado
-   (N caracteres, SHA-256…) e esta pergunta", sem plano B, sem histórico.
-   Ferramenta nova no portão = mudança de governança, revisão Opus.
+1. **Fase 1b — FEITA no ramo `t21-fase1b-nuvem` (v1.16.0), falta juntar:** `analisar nuvem` (Ollama Cloud `gemma4:31b`, texto público + pergunta, portão `irreversivel_ou_rede`, sem histórico, nome, fatos, plano B nem Groq). Desenho e critério em `docs/t21_fase1b_desenho.md`. O Groq só entra depois de reler o DPA (treino) e de fechar a 2ª rodada da T21m.
 2. **Fase 2:** fontes do `ler`; medir 4.000/6.000/8.000 caracteres e o
    `num_ctx` antes de fixar.
 3. **Ajustes pequenos (revisão de 08/10) — FEITOS na v1.14.3:** aplicar `_limpar_resposta` aos
@@ -819,3 +816,7 @@ falha crítica.
 - **Pesquisa em modo local:** avisa, mas não pede confirmação.
 - **Preferências** ditas na conversa ("prefiro respostas curtas") se perdem
   depois de 8 mensagens.
+- **`analisar nuvem` (T21 fase 1b), pontos que não bloqueiam:** (a) a auditoria guarda até cerca de 13 mil
+  caracteres de texto público por envio (D4); se pesar, gravar só SHA-256 e tamanhos. (b) a trava de nome não
+  pega um nome dito numa frase sem "sou…"/"meu nome é…" e sem estar salvo (mesma lacuna da B5). (c) fontes do
+  `ler` (fase 2) e o Groq (reler o DPA) continuam fora.

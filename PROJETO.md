@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.15.2)
+## Arquitetura atual (v1.16.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -59,7 +59,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `ai_engine.py` (Ollama local, Ollama Cloud, Groq; `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão), `compreensao.py`, `limpeza_texto.py`.
+- **Segurança (governam o sistema):** `autorizacao.py` (portão), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`.
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
@@ -78,7 +78,8 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   nuvem não é detectado pelo nome (ver "Depois"). Todo serviço de nuvem novo
   que recebe conversa precisa entrar em `PROVEDORES_NUVEM`; serviços que
   recebem apenas uma consulta ou um link explicitamente enviado pelo usuário
-  (Tavily e Jina Reader) ficam fora e nunca recebem contexto.
+  (Tavily e Jina Reader) ficam fora e nunca recebem contexto. O mesmo vale para o texto
+  público de uma fonte mais a pergunta digitada no `analisar nuvem` (T21, fase 1b, abaixo).
 - **Leitura de páginas (T19, etapa 1):** só o link digitado é enviado por POST
   HTTPS à Jina Reader, após aviso e confirmação do portão. Não envia histórico,
   nome, fatos nem chaves de outros serviços. `JINA_API_KEY` é opcional e nunca
@@ -98,9 +99,28 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   de aparecer (frase do portão, afirmação de execução, links novos, comandos,
   pensamento do modelo). Fonte com ordens para a IA pede `sim` antes de ir ao
   modelo. Fonte acima de 4.000 caracteres ou 6.000 bytes é cortada; resposta
-  cortada ou com a janela cheia não é mostrada. **Única exceção (T21m, só medição):** o
+  cortada ou com a janela cheia não é mostrada. **Exceção de medição (T21m):** o
   `avaliar_t21.py nuvem|groq` manda à nuvem, depois do aviso e do `sim`, apenas o prompt
   montado com as fixtures de `tests/fixtures_t21*`; o comando `analisar` não muda.
+- **Análise de fontes na nuvem (T21, fase 1b):** o comando separado `analisar nuvem` (o
+  `analisar` continua só local) manda ao **Ollama Cloud, modelo fixo `gemma4:31b`** (o medido na
+  T21m; `OLLAMA_NUVEM_MODELO` não vale aqui) UMA mensagem: as instruções fixas, o texto
+  público da última fonte de `wikipedia`/`pesquisar` (que o programa já mostrou na tela e é
+  conferido contra ela) e a pergunta que o Flavio digitou para este comando. **Nunca**
+  histórico, nome, fatos, memória, experiências nem código. É a ferramenta `analisar_nuvem`
+  (`analise_nuvem.py`, `irreversivel_ou_rede`): simulação e a frase `CONFIRMO A ACAO IRREVERSIVEL`
+  a cada envio; a ferramenta monta o prompt sozinha a partir de `fontes`, `pergunta` e `nonce`,
+  com as mesmas condições da medição (temperatura 0,3, teto de saída 4096, sem pensamento,
+  janela 32768). **Trava de dado pessoal:** o envio é recusado, dentro da própria ferramenta, se
+  o nome ou um fato do usuário aparecer na pergunta ou nas fontes (texto, rótulo, link), ou se a
+  pergunta tentar dizer o nome ("meu nome é…", "sou…"). A comparação ignora acentos e maiúsculas e
+  vale também para cada palavra do nome (3 letras ou mais): "Flávio Augusto Silva" bloqueia
+  "Flavio" sozinho (`contem_dado_pessoal_nuvem`, mais rígida que a do plano B e do verificador). Sem plano B, sem verificação cruzada e sem
+  Groq (até reler o DPA sobre treino): erro do serviço só avisa, sem nova tentativa. A saída
+  passa pelos mesmos filtros do `analisar` local, só é mostrada e nunca é gravada; a auditoria
+  guarda o texto enviado (os argumentos), nunca a resposta. Esta é a exceção nomeada à regra
+  "nada criado em modo local vai à nuvem": vale só para a pergunta digitada para este comando,
+  que aparece inteira na simulação.
 - **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:
@@ -155,6 +175,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `tests/test_t12_autorizacao.py` (os testes que provam as regras do portão);
 - `compreensao.py` (filtros de entrada e saída do texto externo enviado ao modelo,
   T21) e `tests/test_t21_compreensao.py` (os testes que provam esses filtros);
+- `analise_nuvem.py` (a ferramenta `analisar_nuvem`: o que pode ir ao Ollama Cloud na análise de
+  fontes, T21 fase 1b) e `tests/test_t21n_analise_nuvem.py` (os testes que provam que só vai o
+  prompt medido, só com a frase de confirmação, e que dado pessoal, Groq e plano B ficam de fora);
 - `limpeza_texto.py` (a limpeza do texto externo que vai à tela e ao modelo, T23) e
   `tests/test_t23_limpeza_texto.py` (os testes que provam que o que vai ao modelo
   não mudou, as regras da limpeza, a recusa de links disfarçados e que ninguém

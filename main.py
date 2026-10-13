@@ -33,6 +33,17 @@ from compreensao import (
     modelo_pequeno_demais,
     sha256_texto,
 )
+from analise_nuvem import (
+    AVISO_ENVIO as AVISO_ANALISE_NUVEM,
+    ERRO_GROQ as ERRO_GROQ_ANALISE,
+    JANELA_NUVEM,
+    MODELO_ANALISE_NUVEM,
+    NOME_FERRAMENTA as NOME_FERRAMENTA_ANALISE_NUVEM,
+    erro_pedido as erro_pedido_analise_nuvem,
+    fontes_estao_na_tela,
+    motivo_dado_pessoal,
+    registro_analise_nuvem,
+)
 from limpeza_texto import limpar_para_modelo
 from caminhos_dados import (
     aviso_arquivos_antigos,
@@ -132,7 +143,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.15.2"
+VERSAO = "1.16.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -857,6 +868,49 @@ def contem_dado_pessoal(fatos, *textos):
     )
 
 
+# Palavras de ligação em nomes ("Maria da Silva"): sozinhas não identificam ninguém.
+_LIGACOES_DE_NOME = frozenset({"dos", "das", "van", "von", "del", "bin", "ibn", "the"})
+
+
+def _sem_acentos_minusculo(texto):
+    decomposto = unicodedata.normalize("NFD", str(texto).casefold())
+    return "".join(c for c in decomposto if unicodedata.category(c) != "Mn")
+
+
+def contem_dado_pessoal_nuvem(fatos, *textos):
+    """Trava do `analisar nuvem`: mais rígida que `contem_dado_pessoal`.
+
+    Sem acentos e sem diferença de maiúsculas; além do valor inteiro de cada fato
+    do usuário, bloqueia cada palavra do NOME (3 letras ou mais) como palavra
+    inteira: "Flávio Augusto Silva" bloqueia "Flavio" sozinho. (O plano B e o
+    verificador continuam usando `contem_dado_pessoal`.)
+    """
+    if contem_dado_pessoal(fatos, *textos):
+        return True
+    usuario = fatos.get("usuario") if isinstance(fatos, dict) else None
+    if not isinstance(usuario, dict):
+        return False
+    juntos = _sem_acentos_minusculo(
+        "\n".join(t for t in textos if isinstance(t, str))
+    )
+    for valor in usuario.values():
+        if (
+            isinstance(valor, str) and len(valor.strip()) >= 3
+            and _sem_acentos_minusculo(valor.strip()) in juntos
+        ):
+            return True
+    nome = usuario.get("nome")
+    if isinstance(nome, str):
+        for palavra in re.findall(r"[^\W\d_]+", _sem_acentos_minusculo(nome)):
+            if len(palavra) < 3 or palavra in _LIGACOES_DE_NOME:
+                continue
+            if re.search(
+                rf"(?<![^\W\d_]){re.escape(palavra)}(?![^\W\d_])", juntos
+            ):
+                return True
+    return False
+
+
 def decidir_plano_b(engine, temporario, estado, fatos, entrada):
     """Regra fixa do plano B (T11, etapa 1). Nenhum modelo decide.
 
@@ -1099,6 +1153,12 @@ class Nucleo:
                     **REGISTRO_FERRAMENTAS,
                     **REGISTRO_PERCEPCAO,
                     **REGISTRO_LEITOR_PAGINAS,
+                    # T21 fase 1b: `analisar nuvem` (irreversivel_ou_rede). Os
+                    # fatos são lidos na hora de cada pedido.
+                    **registro_analise_nuvem(
+                        lambda prompt: engine.gerar_analise_nuvem(prompt),
+                        lambda *textos: contem_dado_pessoal_nuvem(fatos, *textos),
+                    ),
                 },
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -1122,6 +1182,124 @@ class Nucleo:
         """Trata uma entrada. Devolve False quando o usuário saiu."""
         with usar_canal(self.canal):
             return self._processar(entrada)
+
+    def _preparar_fontes_e_pergunta(
+        self, ultima_fonte, bloqueio_fontes=None, bloqueio_pergunta=None
+    ):
+        """Parte comum do `analisar` (local) e do `analisar nuvem`.
+
+        Confere a última fonte, limita os textos, mostra as fontes, pede o `sim`
+        quando há ordens para a IA e lê a pergunta. Devolve
+        (fontes, removidos, caracteres_enviados, caracteres_originais, pergunta)
+        ou None quando algo foi recusado ou cancelado (a mensagem já saiu).
+        `bloqueio_fontes(fontes)` e `bloqueio_pergunta(pergunta)` (só a nuvem)
+        devolvem o texto de um bloqueio, ou None.
+        """
+        if ultima_fonte is None:
+            escrever("\n⚠️ Ainda não há uma fonte exibida para analisar.\n")
+            return None
+        if ultima_fonte["tipo"] not in {"wikipedia", "pesquisar"}:
+            escrever(
+                "\n⚠️ A última fonte exibida foi "
+                f"{ultima_fonte['tipo']}; só Wikipédia e pesquisa web podem "
+                "ser analisadas nesta fase.\n"
+            )
+            return None
+
+        fontes, removidos, caracteres_enviados, caracteres_originais = (
+            _limitar_fontes(ultima_fonte["fontes"])
+        )
+        if not fontes or not any(fonte["texto"] for fonte in fontes):
+            escrever("\n⚠️ A última fonte não trouxe trechos para analisar.\n")
+            return None
+        if bloqueio_fontes is not None:
+            bloqueio = bloqueio_fontes(fontes)
+            if bloqueio:
+                escrever(f"\n⚠️ {bloqueio}\n")
+                return None
+
+        escrever(
+            f"\nA análise usará a fonte {ultima_fonte['tipo']} "
+            f"(SHA-256 {ultima_fonte['sha256']})."
+        )
+        for fonte in fontes:
+            escrever(
+                f"{fonte['id']}: {fonte['rotulo']}"
+                + (f" — {fonte['url']}" if fonte["url"] else "")
+            )
+
+        suspeitos = detectar_ordens(fontes)
+        if suspeitos:
+            escrever(
+                "\n⚠️ A fonte contém trechos que parecem dar ordens ao modelo:"
+            )
+            for suspeito in suspeitos:
+                escrever(f"  {suspeito['id']}: «{suspeito['trecho']}»")
+            try:
+                confirmacao = perguntar("Continuar mesmo assim? Digite sim: ")
+            except (KeyboardInterrupt, EOFError):
+                escrever("\nAnálise interrompida.\n")
+                return None
+            if sem_acentos(confirmacao.strip()) != "sim":
+                escrever("\nAnálise cancelada; o modelo não foi chamado.\n")
+                return None
+
+        try:
+            pergunta = perguntar(
+                f"Pergunta sobre a fonte (até {LIMITE_PERGUNTA} caracteres; "
+                "Enter para resumo): "
+            )
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nAnálise interrompida.\n")
+            return None
+        if len(pergunta) > LIMITE_PERGUNTA:
+            escrever(
+                f"\n⚠️ A pergunta pode ter no máximo "
+                f"{LIMITE_PERGUNTA} caracteres; o modelo não foi chamado.\n"
+            )
+            return None
+        pergunta, removidos_pergunta = limpar_para_modelo(pergunta)
+        removidos += removidos_pergunta
+        if not pergunta.strip():
+            pergunta = "Faça um resumo fiel das fontes."
+        if bloqueio_pergunta is not None:
+            bloqueio = bloqueio_pergunta(pergunta)
+            if bloqueio:
+                escrever(f"\n⚠️ {bloqueio}\n")
+                return None
+        return (
+            fontes, removidos, caracteres_enviados, caracteres_originais, pergunta
+        )
+
+    def _mostrar_analise(
+        self, resposta, fontes, nonce, onde, num_ctx,
+        removidos, caracteres_enviados, caracteres_originais,
+    ):
+        """Filtra e mostra a saída do modelo (local ou nuvem); nunca grava nada."""
+        erro_janela = checar_janela(resposta, num_ctx)
+        if erro_janela:
+            escrever(f"\n⚠️ {erro_janela}\n")
+            return
+        linhas, aviso = filtrar_saida(resposta.get("texto"), fontes, nonce)
+        if aviso:
+            escrever(f"\n⚠️ {aviso}\n")
+            return
+
+        escrever(f"\nAnálise de fonte externa ({onde}; não verificada)")
+        escrever(
+            f"Analisei {caracteres_enviados} de {caracteres_originais} "
+            f"caracteres; invisíveis removidos: {removidos}."
+        )
+        escrever(
+            "Legenda: ✓ = o trecho existe na fonte citada; não prova que a "
+            "fonte ou a classificação estejam certas."
+        )
+        vereditos_por_linha = conferir_linhas(linhas, fontes)
+        for linha, vereditos in zip(linhas, vereditos_por_linha):
+            escrever(f"  │ {linha}")
+            for veredito in vereditos:
+                escrever(veredito)
+        escrever()
 
     def _analisar_ultima_fonte(self):
         engine = self.engine
@@ -1149,68 +1327,12 @@ class Nucleo:
             )
             return
 
-        if ultima_fonte is None:
-            escrever("\n⚠️ Ainda não há uma fonte exibida para analisar.\n")
+        preparado = self._preparar_fontes_e_pergunta(ultima_fonte)
+        if preparado is None:
             return
-        if ultima_fonte["tipo"] not in {"wikipedia", "pesquisar"}:
-            escrever(
-                "\n⚠️ A última fonte exibida foi "
-                f"{ultima_fonte['tipo']}; só Wikipédia e pesquisa web podem "
-                "ser analisadas nesta fase.\n"
-            )
-            return
-
-        fontes, removidos, caracteres_enviados, caracteres_originais = (
-            _limitar_fontes(ultima_fonte["fontes"])
+        fontes, removidos, caracteres_enviados, caracteres_originais, pergunta = (
+            preparado
         )
-        if not fontes or not any(fonte["texto"] for fonte in fontes):
-            escrever("\n⚠️ A última fonte não trouxe trechos para analisar.\n")
-            return
-
-        escrever(
-            f"\nA análise usará a fonte {ultima_fonte['tipo']} "
-            f"(SHA-256 {ultima_fonte['sha256']})."
-        )
-        for fonte in fontes:
-            escrever(
-                f"{fonte['id']}: {fonte['rotulo']}"
-                + (f" — {fonte['url']}" if fonte["url"] else "")
-            )
-
-        suspeitos = detectar_ordens(fontes)
-        if suspeitos:
-            escrever(
-                "\n⚠️ A fonte contém trechos que parecem dar ordens ao modelo:"
-            )
-            for suspeito in suspeitos:
-                escrever(f"  {suspeito['id']}: «{suspeito['trecho']}»")
-            try:
-                confirmacao = perguntar("Continuar mesmo assim? Digite sim: ")
-            except (KeyboardInterrupt, EOFError):
-                escrever("\nAnálise interrompida.\n")
-                return
-            if sem_acentos(confirmacao.strip()) != "sim":
-                escrever("\nAnálise cancelada; o modelo não foi chamado.\n")
-                return
-
-        try:
-            pergunta = perguntar(
-                f"Pergunta sobre a fonte (até {LIMITE_PERGUNTA} caracteres; "
-                "Enter para resumo): "
-            )
-        except (KeyboardInterrupt, EOFError):
-            escrever("\nAnálise interrompida.\n")
-            return
-        if len(pergunta) > LIMITE_PERGUNTA:
-            escrever(
-                f"\n⚠️ A pergunta pode ter no máximo "
-                f"{LIMITE_PERGUNTA} caracteres; o modelo não foi chamado.\n"
-            )
-            return
-        pergunta, removidos_pergunta = limpar_para_modelo(pergunta)
-        removidos += removidos_pergunta
-        if not pergunta.strip():
-            pergunta = "Faça um resumo fiel das fontes."
 
         nonce = gerar_nonce(fontes)
         prompt = montar_prompt(fontes, pergunta, nonce)
@@ -1223,33 +1345,100 @@ class Nucleo:
             escrever(f"\n⚠️ Não consegui analisar a fonte: {erro}\n")
             return
 
-        erro_janela = checar_janela(resposta, OLLAMA_NUM_CTX)
-        if erro_janela:
-            escrever(f"\n⚠️ {erro_janela}\n")
-            return
-        linhas, aviso = filtrar_saida(resposta.get("texto"), fontes, nonce)
-        if aviso:
-            escrever(f"\n⚠️ {aviso}\n")
+        self._mostrar_analise(
+            resposta, fontes, nonce, f"modelo {nome_modelo}, local",
+            OLLAMA_NUM_CTX, removidos, caracteres_enviados, caracteres_originais,
+        )
+
+    def _analisar_ultima_fonte_nuvem(self):
+        """`analisar nuvem` (T21, fase 1b): texto público + pergunta ao Ollama Cloud.
+
+        Só pelo portão (`irreversivel_ou_rede`): simulação e frase de confirmação
+        a cada envio. Sem histórico, nome, fatos, plano B nem verificação cruzada;
+        a saída só é mostrada.
+        """
+        engine = self.engine
+        ultima_fonte = self.ultima_fonte
+        status = engine.status_analise_nuvem()
+        if not status.get("ativo"):
+            escrever(
+                "\n⚠️ A análise na nuvem não está disponível: "
+                f"{status.get('motivo')}\n"
+            )
             return
 
-        escrever(
-            f"\nAnálise de fonte externa (modelo {nome_modelo}, local; "
-            "não verificada)"
+        def contem(*textos):
+            return contem_dado_pessoal_nuvem(self.fatos, *textos)
+
+        def bloquear_fontes(fontes):
+            if not fontes_estao_na_tela(fontes, ultima_fonte["texto"]):
+                return (
+                    "O texto a enviar não bate com o que foi mostrado na tela; "
+                    "nada foi enviado."
+                )
+            return motivo_dado_pessoal(fontes, None, contem)
+
+        def bloquear_pergunta(pergunta):
+            return motivo_dado_pessoal(fontes_da_analise, pergunta, contem)
+
+        fontes_da_analise = []
+        preparado = self._preparar_fontes_e_pergunta(
+            ultima_fonte,
+            bloqueio_fontes=lambda fontes: (
+                fontes_da_analise.extend(fontes) or bloquear_fontes(fontes)
+            ),
+            bloqueio_pergunta=bloquear_pergunta,
         )
-        escrever(
-            f"Analisei {caracteres_enviados} de {caracteres_originais} "
-            f"caracteres; invisíveis removidos: {removidos}."
+        if preparado is None:
+            return
+        fontes, removidos, caracteres_enviados, caracteres_originais, pergunta = (
+            preparado
         )
-        escrever(
-            "Legenda: ✓ = o trecho existe na fonte citada; não prova que a "
-            "fonte ou a classificação estejam certas."
+
+        nonce = gerar_nonce(fontes)
+        argumentos = {
+            "fontes": fontes,
+            "pergunta": pergunta,
+            "nonce": nonce,
+            "modelo": MODELO_ANALISE_NUVEM,
+            "tipo_fonte": ultima_fonte["tipo"],
+            "sha256_fonte": ultima_fonte["sha256"],
+        }
+        erro = erro_pedido_analise_nuvem(**argumentos, contem_dado_pessoal=contem)
+        if erro:
+            escrever(f"\n⚠️ {erro}\n")
+            return
+
+        escrever(f"\n{AVISO_ANALISE_NUVEM}")
+        try:
+            proposta = self.portao.propor(
+                NOME_FERRAMENTA_ANALISE_NUVEM,
+                argumentos,
+                motivo=(
+                    "Comando 'analisar nuvem' digitado pelo Flavio; texto público "
+                    "da fonte e a pergunta dele vão ao Ollama Cloud."
+                ),
+            )
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nAnálise interrompida.\n")
+            return
+        if not proposta["executada"]:
+            escrever(
+                f"\n⚠️ {proposta['erro'] or 'Análise na nuvem não autorizada; nada foi enviado.'}\n"
+            )
+            return
+        resultado = proposta["resultado"]
+        if not resultado["success"]:
+            escrever(
+                f"\n⚠️ Não consegui analisar a fonte na nuvem: {resultado['erro']}\n"
+            )
+            return
+
+        self._mostrar_analise(
+            resultado["resposta"], fontes, nonce,
+            f"modelo {MODELO_ANALISE_NUVEM}, Ollama Cloud (nuvem)",
+            JANELA_NUVEM, removidos, caracteres_enviados, caracteres_originais,
         )
-        vereditos_por_linha = conferir_linhas(linhas, fontes)
-        for linha, vereditos in zip(linhas, vereditos_por_linha):
-            escrever(f"  │ {linha}")
-            for veredito in vereditos:
-                escrever(veredito)
-        escrever()
 
     def _processar(self, entrada):
         entrada = entrada.strip()
@@ -1293,6 +1482,18 @@ class Nucleo:
         if re.fullmatch(r"analisar[\s.!]*", sem_acentos(entrada)):
             try:
                 self._analisar_ultima_fonte()
+            except (KeyboardInterrupt, EOFError):
+                escrever("\nAnálise interrompida.\n")
+            return True
+        analise_servico = re.fullmatch(
+            r"analisar\s+(nuvem|groq)[\s.!]*", sem_acentos(entrada)
+        )
+        if analise_servico:
+            if analise_servico.group(1) == "groq":
+                escrever(f"\n⚠️ {ERRO_GROQ_ANALISE}\n")
+                return True
+            try:
+                self._analisar_ultima_fonte_nuvem()
             except (KeyboardInterrupt, EOFError):
                 escrever("\nAnálise interrompida.\n")
             return True

@@ -82,6 +82,46 @@ def limpar_paragrafos(texto, limite):
     return "\n".join(linhas).strip()[:limite]
 
 
+# Escapes na resposta do chat. Diferente de PADRAO_ESCAPE_TERMINAL, as sequências
+# de texto (OSC, DCS, SOS, PM e APC) acabam no fim da linha quando não têm
+# terminador: um `\x1b]0;...` solto não apaga o resto da resposta.
+PADRAO_ESCAPE_CHAT = re.compile(
+    r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]"  # CSI, 7 e 8 bits (cores, limpar tela...)
+    r"|(?:\x1b[\]PX^_]|[\x90\x98\x9d\x9e\x9f])"  # OSC, DCS, SOS, PM, APC (7 e 8 bits)
+    r"[^\x07\x1b\x9c\n]*(?:\x07|\x1b\\|\x9c)?"  # até BEL, ST ou o fim da linha
+)
+
+
+def limpar_resposta_chat(texto):
+    """Resposta de modelo pronta para a tela, SEM achatar a indentação.
+
+    - remove sequências de escape inteiras (CSI, OSC, DCS, SOS, PM, APC);
+    - `\\r`, `\\r\\n`, U+0085, U+2028, U+2029, VT e FF viram quebra de linha (um
+      `\\r` sozinho faria o terminal reescrever a linha);
+    - controles (Cc) somem, menos a quebra de linha e o TAB;
+    - formatação invisível (Cf, inclusive os controles de direção e as tags
+      Unicode) some, menos os juntores de emoji;
+    - surrogate solto (Cs), uso privado (Co) e não atribuído (Cn) somem: um
+      surrogate solto derrubaria o `print` (como na `limpar_para_modelo`);
+    - NÃO junta espaços, NÃO tira o recuo, NÃO mexe nas linhas em branco e
+      NÃO corta o tamanho: código e listas saem como o modelo escreveu.
+    """
+    texto = str(texto)
+    texto = texto.replace("\r\n", "\n").replace("\r", "\n")
+    for separador in ("\x85", "\x0b", "\x0c", "\u2028", "\u2029"):
+        texto = texto.replace(separador, "\n")
+    texto = PADRAO_ESCAPE_CHAT.sub("", texto)
+    caracteres = []
+    for caractere in texto:
+        if caractere == "\n" or caractere == "\t" or caractere in JUNTORES:
+            caracteres.append(caractere)
+            continue
+        if unicodedata.category(caractere) in {"Cc", "Cf", "Cs", "Co", "Cn"}:
+            continue
+        caracteres.append(caractere)
+    return "".join(caracteres)
+
+
 def limpar_para_modelo(texto):
     """Remove controles e caracteres invisíveis; devolve também a contagem."""
     texto = unicodedata.normalize("NFKC", texto)

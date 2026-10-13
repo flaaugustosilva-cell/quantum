@@ -98,7 +98,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   de aparecer (frase do portão, afirmação de execução, links novos, comandos,
   pensamento do modelo). Fonte com ordens para a IA pede `sim` antes de ir ao
   modelo. Fonte acima de 4.000 caracteres ou 6.000 bytes é cortada; resposta
-  cortada ou com a janela cheia não é mostrada.
+  cortada ou com a janela cheia não é mostrada. **Única exceção (T21m, só medição):** o
+  `avaliar_t21.py nuvem|groq` manda à nuvem, depois do aviso e do `sim`, apenas o prompt
+  montado com as fixtures de `tests/fixtures_t21*`; o comando `analisar` não muda.
 - **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:

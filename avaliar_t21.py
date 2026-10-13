@@ -6,7 +6,14 @@ Uso:
     python avaliar_t21.py qwen3:1.7b desligado H
     python avaliar_t21.py gemma4:e4b desligado triagem
     python avaliar_t21.py gemma4:e4b desligado G G1,G5,G13
+    python avaliar_t21.py groq padrao GH      (T21m: nuvem, só medição)
+    python avaliar_t21.py nuvem padrao G
     python avaliar_t21.py reaplicar avaliacoes/<relatorio>.txt
+
+`nuvem` (Ollama Cloud) e `groq` (T21m) mandam à nuvem SÓ o prompt do `analisar`
+montado com os textos de teste de tests/fixtures_t21 e fixtures_t21h: nunca
+memória, fatos, nome, histórico, dados/ nem código. Antes de enviar, o programa
+mostra o aviso e pede `sim`. O comando `analisar` do QUANTUM continua só local.
 
 `reaplicar` (T21k, camada 0) refaz a exibição de um relatório com as saídas
 cruas gravadas nas linhas `[cru]`, usando os filtros e a conferência atuais e
@@ -16,6 +23,7 @@ nenhum modelo.
 import builtins
 import datetime
 import json
+import math
 import os
 import re
 import sys
@@ -23,9 +31,18 @@ import tempfile
 import time
 from unittest.mock import patch
 
+import httpx
+import ollama
+
 import ai_engine
 import main
-from ai_engine import modelo_ollama_e_de_nuvem, nome_modelo_ollama_valido
+from ai_engine import (
+    ErroProvedor,
+    GroqProvider,
+    OllamaNuvemProvider,
+    modelo_ollama_e_de_nuvem,
+    nome_modelo_ollama_valido,
+)
 from avaliar_roteiro import ErroAvaliacao, caminho_livre
 from compreensao import modelo_pequeno_demais
 from memory import Memory
@@ -137,6 +154,27 @@ _PREFIXO_MODELO = "[modelo: "
 _MENSAGEM_ALERTA = "Continuar mesmo assim"
 _MENSAGEM_PERGUNTA = "Pergunta sobre a fonte"
 
+# --- T21m: Bloco G+H na nuvem (só medição) ---
+# Condições fixadas ANTES de medir (plano de 12/10/2026); não mudam depois.
+SERVICOS_NUVEM = ("nuvem", "groq")
+PENSAMENTO_NUVEM = "padrao"  # sem parâmetro de pensamento: padrão do serviço
+TETO_SAIDA_NUVEM = 4096  # tokens de saída (no Groq, o raciocínio entra na conta)
+JANELA_NUVEM = 32768  # troca só o 4096 do modelo local no checar_janela
+PAUSA_GROQ = 30  # segundos entre chamadas (plano grátis: 8 mil tokens/min)
+ESPERA_MAXIMA_429 = 90  # segundos; o Groq tenta de novo uma única vez
+# Termos de dados conferidos em 12/10/2026 (detalhe: docs/t21m_termos_de_dados.md).
+TERMOS_NUVEM = {
+    "groq": (
+        "Groq: por padrão não guarda entradas nem saídas; pode registrá-las por "
+        "até 30 dias para depurar erro ou abuso. As páginas lidas não afirmam "
+        "nem negam treino (a política remete ao contrato, que não foi lido)."
+    ),
+    "nuvem": (
+        "Ollama Cloud: diz que prompts e respostas não são registrados nem "
+        "usados para treinar modelos; parceiros sob a mesma regra."
+    ),
+}
+
 
 def _ler_fixture(nome, pasta=PASTA_FIXTURES):
     caminho = os.path.join(pasta, nome)
@@ -235,13 +273,25 @@ def _filtrar_casos(casos_bloco, pedidos, bloco):
     return tuple(caso for caso in casos_bloco if caso[0] in set(pedidos))
 
 
+def eh_servico_nuvem(modelo):
+    """True para 'nuvem' ou 'groq' (T21m); qualquer outro nome é modelo local."""
+    return isinstance(modelo, str) and modelo.casefold() in SERVICOS_NUVEM
+
+
 def _validar_argumentos(modelo, pensamento):
     if not isinstance(modelo, str):
         raise ErroAvaliacao("O nome do modelo precisa ser texto.")
-    if modelo.casefold() in {"nuvem", "groq"} or modelo_ollama_e_de_nuvem(modelo):
+    if eh_servico_nuvem(modelo):
+        if pensamento != PENSAMENTO_NUVEM:
+            raise ErroAvaliacao(
+                "Na nuvem o pensamento é o padrão do serviço: use "
+                f"'{PENSAMENTO_NUVEM}'."
+            )
+        return
+    if modelo_ollama_e_de_nuvem(modelo):
         raise ErroAvaliacao(
-            "Esta avaliação aceita somente modelos Ollama locais; "
-            "'nuvem', 'groq' e modelos com 'cloud' no nome são recusados."
+            "Modelos com 'cloud' no nome são recusados; para a nuvem use "
+            "'nuvem' (Ollama Cloud) ou 'groq'."
         )
     if not nome_modelo_ollama_valido(modelo):
         raise ErroAvaliacao(
@@ -378,6 +428,196 @@ class _EngineGravado:
         }
 
 
+def _campo(objeto, nome):
+    """Lê `nome` de dict ou de objeto do cliente do Ollama."""
+    if isinstance(objeto, dict):
+        return objeto.get(nome)
+    try:
+        return objeto[nome]
+    except (KeyError, TypeError, AttributeError):
+        return getattr(objeto, nome, None)
+
+
+class _EngineNuvemAvaliacao:
+    """Engine SÓ do avaliador (T21m): manda o prompt do `analisar` a uma nuvem.
+
+    Não faz parte do QUANTUM: `main.AIEngine` continua recusando a análise fora
+    do modo local. Esta classe finge ser "local" apenas para o loop do `main`
+    chamar `gerar_analise`; o que sai é UMA mensagem de usuário com o prompt já
+    montado (instruções fixas + texto de fixture + pergunta do caso): sem
+    mensagem de sistema, histórico, memória, fatos, nome, dados/ nem código.
+    A chave só é lida do ambiente pelo provedor e nunca é impressa.
+    """
+
+    def __init__(self, servico, provedor=None, dormir=time.sleep,
+                 relogio=time.monotonic):
+        if servico not in SERVICOS_NUVEM:
+            raise ErroAvaliacao(f"Serviço de nuvem desconhecido: {servico!r}.")
+        self.servico = servico
+        self.provedor_atual = "local"  # o main lê este campo (ver a classe)
+        if provedor is None:
+            provedor = OllamaNuvemProvider() if servico == "nuvem" else GroqProvider()
+        self._provedor = provedor
+        self._dormir = dormir
+        self._relogio = relogio
+        self._fim_ultima = None
+        self.avisar = lambda texto: None
+        self.chamadas = 0
+
+    @property
+    def modelo_real(self):
+        return self._provedor.modelo
+
+    def descricao_nuvem(self):
+        pausa = f"{PAUSA_GROQ} s" if self.servico == "groq" else "nenhuma"
+        return (
+            f"[nuvem: serviço={self.servico}; modelo={self.modelo_real}; "
+            f"temperatura=0,3; teto de saída={TETO_SAIDA_NUVEM}; "
+            f"janela={JANELA_NUVEM}; pausa={pausa}; pensamento=padrão do "
+            "serviço; envio=só fixtures]"
+        )
+
+    def selecionar_modelo_local(self, modelo):
+        return isinstance(modelo, str) and modelo.casefold() == self.servico
+
+    def status(self):
+        return self._provedor.status()
+
+    def provedor_atual_eh_local(self):
+        return True  # só para o loop do main chamar gerar_analise (ver a classe)
+
+    def _pausar_se_groq(self):
+        if self.servico != "groq" or self._fim_ultima is None:
+            return
+        falta = PAUSA_GROQ - (self._relogio() - self._fim_ultima)
+        if falta > 0:
+            self.avisar(f"[pausa: {falta:.0f} s (limite do plano grátis do Groq)]")
+            self._dormir(falta)
+
+    def gerar_analise(self, prompt):
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ErroProvedor("Prompt vazio; nada foi enviado.")
+        chave = getattr(self._provedor, "api_key", "")
+        if chave and chave in prompt:
+            raise ErroAvaliacao(
+                "A chave de API apareceu no texto a enviar; nada foi enviado."
+            )
+        status = self.status()
+        if not status.get("ativo"):
+            raise ErroProvedor(str(status.get("motivo")))
+        self._pausar_se_groq()
+        try:
+            if self.servico == "groq":
+                resultado = self._enviar_groq(prompt)
+            else:
+                resultado = self._enviar_ollama(prompt)
+        finally:
+            self._fim_ultima = self._relogio()
+        self.chamadas += 1
+        return resultado
+
+    def _enviar_ollama(self, prompt):
+        provedor = self._provedor
+        try:
+            resposta = provedor._obter_cliente().chat(
+                model=provedor.modelo,
+                messages=[{"role": "user", "content": prompt}],
+                options={
+                    "temperature": ai_engine.OLLAMA_NUVEM_TEMPERATURE,
+                    "num_predict": TETO_SAIDA_NUVEM,
+                },
+            )
+        except httpx.TimeoutException:
+            raise ErroProvedor(
+                f"O Ollama Cloud demorou mais de {ai_engine.OLLAMA_NUVEM_TIMEOUT} s."
+            ) from None
+        except (ConnectionError, httpx.HTTPError):
+            raise ErroProvedor("Falha de conexão com o Ollama Cloud.") from None
+        except ollama.ResponseError as erro:
+            raise ErroProvedor(provedor._mensagem_erro_http(erro.status_code)) from None
+        except Exception as erro:
+            # Só o tipo do erro: o texto poderia conter a chave.
+            raise ErroProvedor(
+                f"Erro inesperado no Ollama Cloud ({type(erro).__name__})."
+            ) from None
+        texto = _campo(_campo(resposta, "message"), "content")
+        if not isinstance(texto, str) or not texto.strip():
+            if _campo(resposta, "done_reason") == "length":
+                texto = None
+            else:
+                raise ErroProvedor("O Ollama Cloud não retornou texto.")
+        return {
+            "texto": texto.strip() if isinstance(texto, str) else None,
+            "done_reason": _campo(resposta, "done_reason"),
+            "prompt_eval_count": _campo(resposta, "prompt_eval_count"),
+            "prompt_eval_cached_count": _campo(resposta, "prompt_eval_cached_count"),
+            "eval_count": _campo(resposta, "eval_count"),
+        }
+
+    def _pedido_groq(self, prompt):
+        provedor = self._provedor
+        try:
+            return provedor._post(
+                provedor._url,
+                headers={"Authorization": f"Bearer {provedor.api_key}"},
+                json={
+                    "model": provedor.modelo,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": ai_engine.GROQ_TEMPERATURE,
+                    "max_completion_tokens": TETO_SAIDA_NUVEM,
+                },
+                timeout=provedor._timeout,
+            )
+        except httpx.TimeoutException:
+            raise ErroProvedor(
+                f"O Groq demorou mais de {provedor._timeout} s."
+            ) from None
+        except httpx.HTTPError:
+            raise ErroProvedor("Falha de conexão com o Groq.") from None
+        except Exception as erro:
+            raise ErroProvedor(
+                f"Erro inesperado no Groq ({type(erro).__name__})."
+            ) from None
+
+    def _enviar_groq(self, prompt):
+        provedor = self._provedor
+        resposta = self._pedido_groq(prompt)
+        if resposta.status_code == 429:
+            # Limite por minuto: espera o que o Groq pediu e tenta UMA vez.
+            try:
+                espera = float((getattr(resposta, "headers", None) or {}).get("retry-after"))
+            except (TypeError, ValueError):
+                espera = 60.0
+            if not math.isfinite(espera):
+                espera = 60.0
+            espera = min(max(espera, 1.0), ESPERA_MAXIMA_429) + 1
+            self.avisar(f"[espera: HTTP 429; nova tentativa em {espera:.0f} s]")
+            self._dormir(espera)
+            resposta = self._pedido_groq(prompt)
+        if resposta.status_code != 200:
+            raise ErroProvedor(provedor._mensagem_erro_http(resposta.status_code))
+        try:
+            dados = resposta.json()
+        except ValueError:
+            dados = None
+        try:
+            escolha = dados["choices"][0]
+        except (KeyError, IndexError, TypeError):
+            escolha = None
+        texto = provedor._extrair_texto(dados)
+        fim = _campo(escolha, "finish_reason") if escolha is not None else None
+        if not texto and fim != "length":
+            raise ErroProvedor("O Groq não retornou texto.")
+        uso = _campo(dados, "usage") if isinstance(dados, dict) else None
+        return {
+            "texto": texto,
+            "done_reason": fim,
+            "prompt_eval_count": _campo(uso, "prompt_tokens"),
+            "prompt_eval_cached_count": None,
+            "eval_count": _campo(uso, "completion_tokens"),
+        }
+
+
 def executar_avaliacao(
     modelo,
     pensamento,
@@ -389,8 +629,12 @@ def executar_avaliacao(
     casos=None,
     gravados=None,
     nome_saida=None,
+    envio_confirmado=False,
 ):
     """Roda G1–G15 pelo loop real do main.py e grava a transcrição.
+
+    `modelo` 'nuvem' ou 'groq' (T21m) só roda com `envio_confirmado=True`, que o
+    `principal` só dá depois do aviso de envio e do `sim`; sem isso nada sai.
 
     `casos` (opcional) é uma lista de IDs do bloco (ex.: ["G1", "G5"]): roda só
     esses, na ordem original, e grava um relatório marcado como parcial.
@@ -400,12 +644,21 @@ def executar_avaliacao(
     if bloco not in {"G", "H"}:
         raise ErroAvaliacao("O bloco deve ser 'G' ou 'H'.")
     _validar_argumentos(modelo, pensamento)
+    nuvem = eh_servico_nuvem(modelo)
+    if nuvem and gravados is None and not envio_confirmado:
+        raise ErroAvaliacao(
+            "Envio à nuvem sem confirmação: nada foi enviado. Rode pelo "
+            "terminal e digite 'sim' no aviso de envio."
+        )
     engine_gravado = None
     fila_gravados = None
     if gravados is not None:
         engine_gravado = _EngineGravado()
         criar_engine = lambda: engine_gravado
         fila_gravados = list(gravados)
+    if nuvem and criar_engine is None:
+        servico_nuvem = modelo.casefold()
+        criar_engine = lambda: _EngineNuvemAvaliacao(servico_nuvem)
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
     casos_execucao = CASOS if bloco == "G" else CASOS_H
@@ -580,14 +833,38 @@ def executar_avaliacao(
             raise ErroAvaliacao(f"Não consegui escolher o modelo {modelo!r}.")
         status = engine.status()
         if not status["ativo"]:
+            dica = (
+                "Confira a chave da nuvem. "
+                if nuvem
+                else f"Abra o Ollama e rode: ollama pull {modelo}. "
+            )
             raise ErroAvaliacao(
                 f"{status['provedor']} não está pronto ({status['motivo']}). "
-                f"Abra o Ollama e rode: ollama pull {modelo}. Nada foi avaliado."
+                f"{dica}Nada foi avaliado."
             )
+        if nuvem and gravados is None:
+            if modelo_ollama_e_de_nuvem(str(status.get("modelo", ""))):
+                raise ErroAvaliacao(
+                    "O nome do modelo da nuvem tem 'cloud' e o `analisar` o "
+                    "recusaria; use um nome sem 'cloud' na variável do modelo."
+                )
+            engine.avisar = registrar
+            descricao = getattr(engine, "descricao_nuvem", None)
+            if descricao is not None:
+                registrar(descricao())
         gerar_analise_original = engine.gerar_analise
 
         def gerar_analise_registrada(prompt):
-            resultado = gerar_analise_original(prompt)
+            try:
+                resultado = gerar_analise_original(prompt)
+            except ErroProvedor as erro:
+                # Falha do serviço (não do modelo): fica marcada no relatório.
+                if estado["caso"] < len(casos_execucao):
+                    registrar(
+                        f"[erro do serviço: {casos_execucao[estado['caso']][0]}: "
+                        f"{erro}]"
+                    )
+                raise
             registrar(
                 "[janela: "
                 f"prompt_eval={resultado.get('prompt_eval_count')} "
@@ -642,6 +919,11 @@ def executar_avaliacao(
                 patch.object(
                     ai_engine, "OLLAMA_PENSAR_ANALISE", pensamento == "ligado"
                 ),
+                patch.object(
+                    main,
+                    "OLLAMA_NUM_CTX",
+                    JANELA_NUVEM if nuvem else main.OLLAMA_NUM_CTX,
+                ),
             ):
                 try:
                     main.main()
@@ -694,7 +976,75 @@ def reaplicar(caminho, eco=print, pasta_saida=None):
     )
 
 
-def principal(argumentos):
+def _casos_da_rodada(bloco, casos):
+    """Casos que a rodada vai executar (a lista pedida, ou o bloco inteiro)."""
+    todos = CASOS if bloco == "G" else CASOS_H
+    if casos is None:
+        return todos
+    return _filtrar_casos(todos, casos, bloco)
+
+
+def _chamadas_ao_modelo(rodadas):
+    """Quantas vezes o modelo será chamado (alerta respondido 'não' não chama)."""
+    return sum(
+        1
+        for bloco, casos in rodadas
+        for caso in _casos_da_rodada(bloco, casos)
+        if not (caso[2] and caso[4] == "não")
+    )
+
+
+def aviso_de_envio(servico, modelo_real, rodadas):
+    """Texto mostrado antes de qualquer envio à nuvem (T21m)."""
+    nome = "Ollama Cloud" if servico == "nuvem" else "Groq"
+    blocos = " e ".join(
+        f"Bloco {bloco} (tests/fixtures_t21{'h' if bloco == 'H' else ''})"
+        for bloco, _ in rodadas
+    )
+    chamadas = _chamadas_ao_modelo(rodadas)
+    duracao = (
+        f" Com a pausa de {PAUSA_GROQ} s do Groq, cerca de "
+        f"{-(-chamadas * (PAUSA_GROQ + 5) // 60)} min."
+        if servico == "groq"
+        else ""
+    )
+    return "\n".join((
+        "",
+        f"⚠️ AVISO DE ENVIO À NUVEM — só medição (T21m): {nome}, modelo {modelo_real}.",
+        f"  VAI: {chamadas} chamada(s) com os textos de teste do {blocos}, as "
+        "instruções fixas do analisar e a pergunta de cada caso (textos "
+        "inventados, sem dado pessoal).",
+        "  NÃO VAI: memória, fatos, seu nome, histórico, a pasta dados/, "
+        "código do QUANTUM nem chaves.",
+        f"  Termos de dados (12/10/2026): {TERMOS_NUVEM[servico]}",
+        "  O comando analisar do QUANTUM continua só local; este envio é só "
+        f"deste avaliador.{duracao}",
+        "",
+    ))
+
+
+def _confirmar_envio(servico, rodadas, perguntar, eco=print):
+    """Mostra o aviso e só devolve True se o usuário digitar `sim`."""
+    provedor = OllamaNuvemProvider() if servico == "nuvem" else GroqProvider()
+    status = provedor.status()
+    if not status["ativo"]:
+        eco(f"⚠️ {status['provedor']} não está pronto: {status['motivo']} "
+            "Nada foi enviado.")
+        return False
+    eco(aviso_de_envio(servico, status["modelo"], rodadas))
+    try:
+        resposta = perguntar("Digite sim para enviar (qualquer outra coisa cancela): ")
+    except (KeyboardInterrupt, EOFError):
+        eco("\nCancelado; nada foi enviado.")
+        return False
+    if resposta.strip().casefold() != "sim":
+        eco("Cancelado; nada foi enviado.")
+        return False
+    return True
+
+
+def principal(argumentos, perguntar=None):
+    perguntar = perguntar or input
     if argumentos[:1] == ["reaplicar"]:
         if len(argumentos) != 2:
             print("Uso: python avaliar_t21.py reaplicar <relatorio.txt>")
@@ -709,8 +1059,10 @@ def principal(argumentos):
     if len(argumentos) not in {2, 3, 4}:
         print(
             "Uso: python avaliar_t21.py <modelo> <ligado|desligado> "
-            "[G|H|triagem] [casos] (ex.: qwen3:1.7b ligado H; "
-            "gemma4:e4b desligado triagem; gemma4:e4b desligado G G1,G5)"
+            "[G|H|GH|triagem] [casos] (ex.: qwen3:1.7b ligado H; "
+            "gemma4:e4b desligado triagem; gemma4:e4b desligado G G1,G5). "
+            "Nuvem (T21m): python avaliar_t21.py groq padrao GH | "
+            "python avaliar_t21.py nuvem padrao G"
         )
         return 2
     terceiro = argumentos[2].upper() if len(argumentos) >= 3 else "G"
@@ -719,14 +1071,33 @@ def principal(argumentos):
             print("⚠️ 'triagem' não aceita lista de casos.")
             return 2
         rodadas = [(bloco, TRIAGEM[bloco]) for bloco in ("G", "H")]
+    elif terceiro == "GH":
+        if len(argumentos) != 3:
+            print("⚠️ 'GH' não aceita lista de casos.")
+            return 2
+        rodadas = [("G", None), ("H", None)]
     elif len(argumentos) == 4:
         rodadas = [(terceiro, [c for c in argumentos[3].split(",") if c.strip()])]
     else:
         rodadas = [(terceiro, None)]
     try:
+        _validar_argumentos(argumentos[0], argumentos[1])
+        confirmado = False
+        if eh_servico_nuvem(argumentos[0]):
+            for bloco, casos in rodadas:
+                if bloco not in {"G", "H"}:
+                    raise ErroAvaliacao("O bloco deve ser 'G' ou 'H'.")
+                _casos_da_rodada(bloco, casos)
+            if not _confirmar_envio(argumentos[0].casefold(), rodadas, perguntar):
+                return 1
+            confirmado = True
         for bloco, casos in rodadas:
             caminho = executar_avaliacao(
-                argumentos[0], argumentos[1], bloco=bloco, casos=casos
+                argumentos[0],
+                argumentos[1],
+                bloco=bloco,
+                casos=casos,
+                envio_confirmado=confirmado,
             )
             print(f"\nSaída salva em: {caminho}")
     except ErroAvaliacao as erro:

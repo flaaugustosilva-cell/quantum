@@ -1,76 +1,57 @@
 # QUANTUM — Backlog
 
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a
-cada chat, por isso fica curto. Os detalhes de cada tarefa, as ideias e as trilhas
-de longo prazo estão em [`BACKLOG-REFERENCIA.md`](BACKLOG-REFERENCIA.md) (seções
-**Agora** e **Depois** incluídas): leia só a seção da tarefa atual. Cada tarefa tem
-um critério de pronto. Problemas novos que não sejam falha crítica entram em
-**Depois**, lá, e não bloqueiam a tarefa atual.
+cada chat, por isso fica curto (**cada célula da tabela: no máximo 2 linhas**). Os detalhes de
+cada tarefa, as ideias e as trilhas de longo prazo estão em
+[`BACKLOG-REFERENCIA.md`](BACKLOG-REFERENCIA.md) (seções **Agora** e **Depois** incluídas): leia só a
+seção da tarefa atual (`grep -n "^#" BACKLOG-REFERENCIA.md`). Tarefas já concluídas e seus textos
+longos: [`docs/arquivo/backlog-concluido.md`](docs/arquivo/backlog-concluido.md). Problemas novos que
+não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa atual.
 
-## Ordem única de trabalho (reorganizada por degraus em 09/10/2026)
+## Ordem única de trabalho (reorganizada em 12/10/2026)
 
-Esta tabela só **ordena** o que está descrito no `BACKLOG-REFERENCIA.md`; não muda nenhum
-critério de pronto. Uma de cada vez, de cima para baixo, **dentro do degrau**; um degrau
-só avança com o anterior sólido e medido (decisão de 07/10). O que depende de algo fora do
-nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
-"Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar →
-aprender; "autonomia" é observação → diagnóstico → proposta → execução autorizada.
+**Regras da ordem (decisão D3, 12/10):**
+- **Dependência real, não degrau rígido.** Uma tarefa só espera outra quando depende dela de fato (código,
+  medição ou decisão). A única trava global: **nada que altere o sistema antes da auditoria de marco** (item 11).
+- **Orçamento de 3 tentativas.** Três reprovações seguidas na mesma meta obrigam a parar e mudar de via
+  (modelo, fonte ou meta). O critério de pronto nunca muda depois de medir.
+- O que depende de algo fora do nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
 
-**Já feitas** (detalhes no `HISTORICO.md`): T21b, 2ª e 3ª rodadas do Bloco G, lentidão do
-modo local, programa de estudo de cibersegurança e decisão da T20, **T22**
-(`avaliacoes/METRICAS.md`), **T27** (teste do núcleo sem modelo), **T26** (teste integrado de privacidade; os números da tabela abaixo não
-foram refeitos para não quebrar as referências "item 13"), **T26b** (modo local recusa modelos `-cloud`, v1.14.9), **T23** (limpeza de texto compartilhada, v1.14.10; era o item 4), **T24b** (pasta `dados/`, v1.14.11; era o item 5; o código está feito, **faltam só os passos manuais do Flavio**: ver `BACKLOG-REFERENCIA.md`, "Depois"), **T21e** (diagnóstico do Bloco G, só documentação; era o item 6; relatório em `docs/t21e_diagnostico_bloco_g.md`; o teste **E0** é do Flavio e não depende de código), **T30a** (núcleo do laço fora do terminal, v1.14.12; era o item 6b; T26 e T27 verdes sem alteração), **T21f** (Bloco H e experimentos E1–E3; nenhum ajuste do analisador passou os critérios; E3 descartado; v1.14.13), **T3 Groq** (rodada completa de 10/10: 50/54, 0 FC, E4 e F4 ok; só documentação), **T19c** (acesso aberto nos artigos, v1.15.0; era o item 9; a etapa 2 original da T19 é a T21 fase 2, item 8; teste real do Flavio feito em 10/10: ver "Depois").
+"Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar → aprender;
+"autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
-### Degrau 0 — Base medida
-
-| # | Tarefa | Etapa / autonomia | Modelo e esforço |
-|---|---|---|---|
-| 1 | **M1** — remedir o padrão (`qwen3:1.7b` ligado) no roteiro, na versão atual (**feita em 10/10: 38/52, 0 FC, 50,1 s; sem mudança detectável contra os 39/52 de 05/10**) | verificar / observação | Flavio roda; Sonnet baixo anota |
-
-### Degrau 1 — Compreender o que lê
+**Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54),
+T19c, M1. **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
+da raiz (com backup). **Pendência de Git:** apagar no GitHub os ramos `t19c-acesso-aberto`, `t21g-ordens-no-prompt`,
+`t21h-g5-citacao-multilinha` e `t21j-triagem-casos` (já juntados; o ambiente do Claude não consegue apagar).
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
-| 7 | **T11 etapa 2** + provedor NVIDIA (a T3/Groq foi **feita em 10/10**: 50/54, 0 FC, e o limite 429 liberou; a etapa 2 foi escrita para o `qwen3:0.6b`, já descartado: o plano decide se reescreve ou cancela) | decidir / proposta | **Opus alto** (mexe em privacidade) |
-| 8 | **T21 fases 1b e 2**, só se o Bloco G chegar a 21/28 com 0 FC (melhor nota até agora: 20/28, `gemma4:e4b`). **T21g (H-b2) medida em 11/10: reprovou (G 22 e 21, P1/P2/P3 falharam), não libera este item;** a mudança foi revertida no ramo `t21g-ordens-no-prompt` (fixtures H11/H12 e golden ficam); desenho e previsão em `docs/t21g_desenho_h_b2.md`. **Via 1 (T21h, v1.15.1, juntada em 12/10): defeito da citação de várias linhas corrigido e medido sem piora, mas a correção não atuou nas saídas reais e o Bloco G segue em ~20/28; o item continua travado** (`docs/t21h_desenho_g5.md`). **Via 2 (T21i, H-d1, medida em 12/10): reprovou** (P4: H12 1/1; guarda 6: H11 perdeu uma medição; G13 regrediu com `[F1], [F2], [F3]` copiado em todo item), apesar de o mecanismo ter funcionado (P1 e P2); código desfeito no ramo, resultados em `docs/t21i_desenho_h_d1.md` (seção 8). **T21k (redesenho do formato, H-f1): desenho em `docs/t21k_desenho_formato.md` (12/10), em três camadas (0: texto cru no `avaliar_t21.py`; A: conferência em todas as fontes e partes vazias, só exibição; B: definição das partes, descrição por item, IDs pelo programa e frase de recusa); código no ramo `t21k-formato` (v1.15.2); **camada B reprovada na triagem (H12 = 0: ordem escrita como fato) e desfeita em 12/10**; ficam as camadas 0 e A (1020 testes), à espera do "pode juntar". **T21l (saída estruturada, H-s1): desenho em `docs/t21l_desenho_saida_estruturada.md`; próxima: checagem de viabilidade (ramo `t21l-viabilidade`) e, se viável, código.** A via 3 (nuvem/Groq no Bloco G) continua pendente** | compreender / diagnóstico | 1b: revisão Opus alto (governança); 2: Sonnet médio |
+| 0 | **Pendências:** limpar ramos juntados; "pode juntar" da `t21k` (**feito em 12/10**); arrumar documentos (**feito em 12/10**) | verificar / observação | Sonnet médio |
+| 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures; precisa liberar nuvem no `avaliar_t21.py` | verificar / observação | Sonnet médio |
+| 2 | **T21 fase 1b** — `analisar` na nuvem pelo portão (texto público, sem histórico, nome, fatos nem plano B), **só se a T21m der ≥21/28 e 0 FC** | compreender / execução autorizada | Desenho: Opus alto; código: Sonnet alto + revisão |
+| 3 | **Limpar a resposta do chat** antes de imprimir (escapes de terminal chegam crus à tela; não achatar indentação) | verificar / observação | Sonnet médio + revisão independente |
+| 4 | **B5** — nome dito na frase (mesmo sem estar salvo) pula a verificação cruzada, como o `PROJETO.md` já diz | verificar / observação | Sonnet alto + revisão independente |
+| 5 | **T30** — desenho da interface fora do terminal (A: página local; B: tkinter) e **fase 1** (só espelha o terminal) | perceber / observação | Desenho: Opus alto; código: Sonnet alto + revisão Opus |
+| 6 | **A2** — frase normal vira proposta de comando ("como está o PC?" → `sistema`; leitura local roda, o resto pede s/n) | decidir / proposta | Sonnet alto |
+| 7 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
+| 8 | **T20a** — consulta de CVE no NVD (`cve CVE-AAAA-NNNN`, código validado por regex) | investigar / observação | Sonnet médio; revisão Opus alto |
+| 9 | **T20b** — auditoria do próprio código por regras fixas (mexe no registro do portão) | investigar / diagnóstico | Desenho: Opus alto; código: Sonnet médio |
+| 10 | **Ler arquivos de uma pasta permitida** (`biblioteca/`, `.txt` e `.md` primeiro; PDF só com decisão sobre dependência); arquivo local = só local | perceber / observação | Desenho: Opus alto; código: Sonnet médio |
+| 11 | **Auditoria de marco** antes da primeira ferramenta que altere algo (T12, T13 e T14 já feitas) | verificar / proposta | Opus alto, uma rodada |
+| 12 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
+| 13 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível (só depois do 11) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
+| 14 | **T30 fase 2** — aprovar ações pela interface (só depois da T29, com desenho Opus alto) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
 
-### Degrau 2 — Defesa e diagnóstico
-
-| # | Tarefa | Etapa / autonomia | Modelo e esforço |
-|---|---|---|---|
-| 10 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
-| 11 | **T20b** — auditoria do próprio código por regras fixas (mexe no registro do portão) | investigar / diagnóstico | Desenho: Opus alto; código: Sonnet médio |
-| 11b | **T30 — desenho** da interface fora do terminal (A: página local em `127.0.0.1`; B: janela tkinter) | decidir / proposta | Opus alto, uma rodada |
-| 12 | **T20a** — consulta de CVE no NVD (fonte nova: a T23 e a T26 já estão feitas) | investigar / observação | Sonnet médio; revisão Opus alto |
-| 12b | **T30 fase 1** — interface que só espelha o terminal, **antes da auditoria de marco** para ela entrar no escopo da auditoria | perceber / observação | Sonnet alto; revisão independente Opus alto |
-
-### Degrau 3 — Proposta, antes de qualquer ação
-
-| # | Tarefa | Etapa / autonomia | Modelo e esforço |
-|---|---|---|---|
-| 13 | **Auditoria de marco** antes da primeira ferramenta que altere algo (T12, T13 e T14 já feitas: v1.9.0, v1.10.0, v1.11.0) | verificar / proposta | Opus alto, uma rodada |
-| 14 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
-
-### Degrau 4 — Ação autorizada (só depois do item 13)
-
-| # | Tarefa | Etapa / autonomia | Modelo e esforço |
-|---|---|---|---|
-| 15 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
-| 15b | **T30 fase 2** — aprovar ações pela interface (só depois da T29 e com desenho Opus alto) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
+**Cancelado em 12/10:** T11 etapa 2 (escrita para o `qwen3:0.6b`, já descartado). O provedor NVIDIA foi para "Depois".
+**Congelado em 12/10 (D1):** a trilha local do Bloco G (T21l guardada no ramo `t21l-viabilidade`, sem juntar). Volta só se a T21m falhar.
 
 **Adiado de propósito** (só com decisão do Flavio e medição): multiagente, execução
-concorrente e `contratos.py`; a "QUANTUM Linguagem" completa (só regras pontuais dentro da
-T21f); voz; redes sociais; fine-tuning; servidor remoto.
+concorrente e `contratos.py`; a "QUANTUM Linguagem" completa; voz; redes sociais;
+fine-tuning; servidor remoto.
 
-**T30 — interface fora do terminal** (pedida em 10/10; posição decidida em 10/10): entra como os itens
-6b (feito), 11b, 12b e 15b da tabela (numeração dos demais itens mantida). Desenho e critérios em `BACKLOG-REFERENCIA.md`.
-
-Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo,
-ideias com travas) e a lista **Depois** não entram na ordem: são consultadas
-quando uma tarefa da tabela tocar no assunto. Todos esses textos e os detalhes de
-cada tarefa estão em `BACKLOG-REFERENCIA.md`: para ver a lista de seções, rode
-`grep -n "^#" BACKLOG-REFERENCIA.md` e leia só a da tarefa atual (procure o código
-dela, por exemplo T20, ou o nome, por exemplo "Lentidão do modo local").
+Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo, ideias com travas) e a lista
+**Depois** não entram na ordem: são consultadas quando uma tarefa da tabela tocar no assunto.
 
 ## Quem faz o quê
 
@@ -89,12 +70,10 @@ no `PROJETO.md`). Onde o texto antigo de uma tarefa diz "Copilot", leia
 |---|---|
 | **Sonnet, médio** (padrão) | Implementar e testar a maioria das tarefas; analisar medições |
 | **Sonnet, baixo** | Documentação, scripts simples, ajustes mecânicos |
-| **Sonnet, alto** | Mudança grande em vários módulos (T23 código, T24b) |
+| **Sonnet, alto** | Mudança grande em vários módulos |
 | **Opus, alto, uma rodada** | Só desenho de segurança e privacidade (portão, T11, T20, T23) e auditoria de marco |
 
-**Onde economizar:** ver "Economia do limite do plano" no `PROJETO.md` (uma
-tarefa por sessão, leitura parcial dos arquivos, suíte completa uma vez,
-uma revisão independente só em tarefa de risco, respostas curtas).
+**Onde economizar:** ver "Economia do limite do plano" no `PROJETO.md`.
 
 Ao pedir algo ao GPT, comece com: *"Leia o PROJETO.md e o BACKLOG.md do
 repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
@@ -102,4 +81,4 @@ repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
 
 ## Feito
 
-O histórico das tarefas concluídas fica em [`HISTORICO.md`](HISTORICO.md). Ao concluir uma tarefa, acrescente o item no topo de lá (com a versão) e tire a tarefa do `BACKLOG.md` e do `BACKLOG-REFERENCIA.md`.
+O histórico das tarefas concluídas fica em [`HISTORICO.md`](HISTORICO.md). Ao concluir uma tarefa, acrescente o item no topo de lá (com a versão, **no máximo 3 linhas**) e tire a tarefa do `BACKLOG.md` e do `BACKLOG-REFERENCIA.md`.

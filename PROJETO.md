@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.15.0)
+## Arquitetura atual (v1.15.2)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -318,6 +318,19 @@ Rodar com `powershell -ExecutionPolicy Bypass -File .\ferramentas\<script>.ps1`.
 
 - **No máximo uma rodada de revisão por tarefa.** O que não for falha crítica
   vai para a seção **Depois** do `BACKLOG-REFERENCIA.md`, não para uma nova rodada.
+- **Dependências reais, não degraus rígidos (decisão do Flavio, 12/10/2026).** Uma tarefa só espera
+  outra quando depende dela de fato (código, medição ou decisão). A única trava global é: nada que
+  altere o sistema antes da auditoria de marco.
+- **Orçamento de 3 tentativas (12/10/2026).** Três reprovações seguidas na mesma meta (mesma hipótese
+  geral, mesma régua) obrigam a parar e mudar de via: outro modelo, outra fonte ou outra meta. O
+  critério de pronto continua sendo escrito antes de medir e nunca muda depois. Quem percebe a terceira
+  reprovação avisa o Flavio no relatório, em vez de abrir uma quarta tentativa.
+- **Desenho formal só onde há risco (12/10/2026).** Desenho com previsões, guardas e revisão Opus alto é
+  só para o portão, a privacidade e os arquivos que governam o sistema. Ajuste de avaliador, de exibição
+  ou experimento de prompt: um plano de cerca de 10 linhas no próprio chat, com Sonnet.
+- **Documentos curtos (12/10/2026).** Cada item novo do `HISTORICO.md` tem no máximo 3 linhas; cada célula
+  da tabela do `BACKLOG.md`, no máximo 2. O detalhe vai para `docs/` ou para o `BACKLOG-REFERENCIA.md`.
+  Seções concluídas do `BACKLOG-REFERENCIA.md` vão, sem reescrever, para `docs/arquivo/backlog-concluido.md`.
 - Auditoria completa só em marcos (por exemplo, antes de o QUANTUM ganhar
   qualquer capacidade de agir no computador).
 

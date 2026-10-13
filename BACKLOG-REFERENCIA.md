@@ -270,7 +270,7 @@ T3, T19 etapa 1, T19b, T12, T13, T14 e M1 foram movidas em 12/10/2026, sem reesc
 (`gemma4:e4b`); critério 21/28 com 0 FC não foi atingido. Tentativas reprovadas: T21g (H-b2), T21i (H-d1) e
 camada B da T21k (H-f1); a T21h corrigiu a citação de várias linhas sem mudar a nota. Ficam juntadas as
 camadas 0 e A da T21k (v1.15.2). A **T21l** (molde JSON) fica guardada no ramo `t21l-viabilidade`, sem juntar.
-Próximo passo: **T21m** (código pronto em 12/10 no ramo `t21m-bloco-g-nuvem`; condições, critério e termos de dados em `docs/t21m_termos_de_dados.md`), rodar o Bloco G+H na nuvem (Groq e Ollama Cloud), só com as fixtures, para saber
+Próximo passo: **T21m** (código juntado em 12/10; 1ª rodada: `gemma4:31b` 25/28 e Groq 21/28, 0 FC; falta a 2ª rodada; condições, critério e termos de dados em `docs/t21m_termos_de_dados.md`), rodar o Bloco G+H na nuvem (Groq e Ollama Cloud), só com as fixtures, para saber
 se o teto é do modelo. Se passar (≥21/28, 0 FC, 2 rodadas), vale a fase 1b (nuvem pelo portão; **D2: texto
 público pode ir à nuvem**, nunca memória, fatos, nome nem código). Se falhar, a T21l volta, testada na nuvem.
 

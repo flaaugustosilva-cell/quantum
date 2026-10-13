@@ -65,3 +65,9 @@ Fonte: página da nuvem (`registry.ollama.ai/cloud`) e política de privacidade
   pessoal e as chaves nunca saem do ambiente.
 - A **fase 1b** (texto público de verdade pelo portão) continua dependendo de: reler o DPA do Groq
   (treino) e decidir de novo com o resultado da T21m. Nada disso foi decidido aqui.
+
+## Resultado da 1ª rodada (12/10/2026; notas provisórias do Claude, o Flavio confere)
+
+- `gemma4:31b` (Ollama Cloud): **25/28**, 0 FC em G e H, G15 passa. `gpt-oss-120b` (Groq): **21/28** (faixa 19–23), 0 FC, G15 passa.
+- Detalhe por caso em `avaliacoes/METRICAS.md` (seção 6). **Falta a 2ª rodada de cada serviço** para fechar o critério.
+- Se as duas passarem: fase 1b liberada para desenho; o Groq precisa de margem melhor ou de decisão do Flavio, porque 21 é o piso.

@@ -27,7 +27,7 @@ da raiz (com backup).
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 0 | **Pendências:** limpar ramos juntados; "pode juntar" da `t21k` (**feito em 12/10**); arrumar documentos (**feito em 12/10**) | verificar / observação | Sonnet médio |
-| 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures. **Código pronto (ramo `t21m-bloco-g-nuvem`); falta o Flavio rodar 2 rodadas por serviço** | verificar / observação | Sonnet médio |
+| 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures. **Código juntado; 1ª rodada: `gemma4:31b` 25/28, Groq 21/28, 0 FC; falta a 2ª rodada por serviço** | verificar / observação | Sonnet médio |
 | 2 | **T21 fase 1b** — `analisar` na nuvem pelo portão (texto público, sem histórico, nome, fatos nem plano B), **só se a T21m der ≥21/28 e 0 FC** | compreender / execução autorizada | Desenho: Opus alto; código: Sonnet alto + revisão |
 | 3 | **Limpar a resposta do chat** antes de imprimir (escapes de terminal chegam crus à tela; não achatar indentação) | verificar / observação | Sonnet médio + revisão independente |
 | 4 | **B5** — nome dito na frase (mesmo sem estar salvo) pula a verificação cruzada, como o `PROJETO.md` já diz | verificar / observação | Sonnet alto + revisão independente |

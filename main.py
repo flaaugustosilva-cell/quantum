@@ -42,6 +42,8 @@ from analise_nuvem import (
     erro_pedido as erro_pedido_analise_nuvem,
     fontes_estao_na_tela,
     motivo_dado_pessoal,
+    pergunta_se_apresenta,
+    trechos_da_apresentacao,
     registro_analise_nuvem,
 )
 from limpeza_texto import limpar_para_modelo, limpar_resposta_chat
@@ -143,7 +145,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.16.1"
+VERSAO = "1.16.2"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -846,6 +848,7 @@ def avisar_verificacao(engine, estado):
         f"ℹ️ Neste modo, sua pergunta e a resposta serão enviadas também "
         f"{_do(verificador)} para verificação. O histórico não vai junto, e "
         "se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, "
+        "ou se você disser seu nome na pergunta, "
         "a verificação é pulada. Para desligar: verificar desligado.\n"
     )
 
@@ -878,12 +881,13 @@ def _sem_acentos_minusculo(texto):
 
 
 def contem_dado_pessoal_nuvem(fatos, *textos):
-    """Trava do `analisar nuvem`: mais rígida que `contem_dado_pessoal`.
+    """Comparação rígida de dado pessoal, mais rígida que `contem_dado_pessoal`.
 
     Sem acentos e sem diferença de maiúsculas; além do valor inteiro de cada fato
     do usuário, bloqueia cada palavra do NOME (3 letras ou mais) como palavra
-    inteira: "Flávio Augusto Silva" bloqueia "Flavio" sozinho. (O plano B e o
-    verificador continuam usando `contem_dado_pessoal`.)
+    inteira: "Flávio Augusto Silva" bloqueia "Flavio" sozinho. Vale no `analisar
+    nuvem` e, desde a B5, no verificador e no plano B (via
+    `bloqueia_envio_a_outra_nuvem`).
     """
     if contem_dado_pessoal(fatos, *textos):
         return True
@@ -911,6 +915,151 @@ def contem_dado_pessoal_nuvem(fatos, *textos):
     return False
 
 
+# Motivos pelos quais algo NÃO pode ir a outra nuvem (B5).
+BLOQUEIO_DADO = "dado"                  # nome ou fato salvo aparece no texto
+BLOQUEIO_APRESENTACAO = "apresentacao"  # a pergunta diz o nome, mesmo sem estar salvo
+BLOQUEIO_HISTORICO = "historico"        # nome dito numa mensagem recente enviada a este serviço
+
+_PADRAO_REGISTRO_NOME = re.compile(r'^Usuário definiu o nome como (".*")\.$', re.DOTALL)
+# Palavras de uma frase de apresentação que não são o nome ("meu nome é", "de", "a"...).
+_PALAVRAS_QUE_NAO_SAO_NOME = frozenset({
+    "meu", "nome", "sobrenome", "primeiro", "apelido", "me", "chamo", "chama", "chamam",
+    "chame", "chamem", "chamar", "pode", "sou", "de", "da", "do", "das", "dos", "um",
+    "uma", "eu", "aqui", "que", "ok", "por", "favor", "ou", "em", "na", "no", "com",
+    "sem", "my", "name", "surname", "call", "is", "am", "an", "and", "llamo", "je",
+    "appelle", "ich", "heisse", "the",
+})
+MAX_PALAVRAS_DE_NOME_DITO = 3
+
+
+def _variantes_comparaveis(texto):
+    """O texto como veio e sem invisíveis/largura dupla (NFKC), de duas formas.
+
+    Um caractere invisível pode estar no meio do nome (tirar o caractere junta as
+    letras) ou no lugar do espaço de "Meu nome" (trocar por espaço separa as palavras).
+    """
+    if not isinstance(texto, str):
+        return []
+    sem_invisiveis = limpar_para_modelo(texto)[0]
+    com_espaco = limpar_para_modelo(
+        "".join(" " if unicodedata.category(c) == "Cf" else c for c in texto)
+    )[0]
+    return list(dict.fromkeys([texto, sem_invisiveis, com_espaco]))
+
+
+def _palavras_do_texto(variantes):
+    palavras = set()
+    for variante in variantes:
+        palavras.update(re.findall(r"[^\W\d_]+", _sem_acentos_minusculo(variante)))
+    return palavras
+
+
+def _palavras_de_nome(nome):
+    """Palavras de um nome que o identificam: 3 letras ou mais e fora das ligações.
+
+    Um nome de UMA palavra só, mesmo de 2 letras ("Zé"), também conta inteiro.
+    """
+    if not isinstance(nome, str):
+        return set()
+    palavras = re.findall(r"[^\W\d_]+", _sem_acentos_minusculo(nome))
+    if len(palavras) == 1 and len(palavras[0]) >= 2:
+        return set(palavras)
+    return {
+        p for p in palavras
+        if len(p) >= 3 and p not in _LIGACOES_DE_NOME and p not in _PALAVRAS_QUE_NAO_SAO_NOME
+    }
+
+
+def _nomes_ditos_no_historico(historico):
+    """Palavras que parecem ser um nome dito nas mensagens recentes enviadas ao provedor.
+
+    Vêm de (1) mensagens do usuário que se apresentam ("Olá, meu nome é Flavio": as
+    primeiras palavras depois da expressão) e (2) dos registros "Usuário definiu o
+    nome como …", que guardam também os nomes que foram TROCADOS depois.
+    """
+    nomes = set()
+    for mensagem in historico or []:
+        if not isinstance(mensagem, dict) or not isinstance(mensagem.get("content"), str):
+            continue
+        texto = mensagem["content"]
+        if mensagem.get("role") == "user":
+            for variante in _variantes_comparaveis(texto):
+                for trecho in trechos_da_apresentacao(variante):
+                    candidatas = [
+                        p for p in re.findall(r"[^\W\d_]+", trecho)
+                        if len(p) >= 2 and p not in _PALAVRAS_QUE_NAO_SAO_NOME
+                    ]
+                    nomes.update(candidatas[:MAX_PALAVRAS_DE_NOME_DITO])
+        elif mensagem.get("role") == "system":
+            achado = _PADRAO_REGISTRO_NOME.match(texto)
+            if achado:
+                try:
+                    nomes |= _palavras_de_nome(json.loads(achado.group(1)))
+                except ValueError:
+                    pass
+    return nomes
+
+
+def historico_enviado_ao_provedor(memoria, provedor):
+    """As mensagens que o `preparar_contexto` manda a este serviço de nuvem.
+
+    Mesmo filtro (só o que nasceu nele) e mesma janela das mensagens recentes.
+    """
+    mensagens = getattr(memoria, "mensagens", None)
+    if not eh_provedor_nuvem(provedor) or not isinstance(mensagens, list):
+        return []
+    return selecionar_historico([
+        m for m in mensagens if isinstance(m, dict) and m.get("provider") == provedor
+    ])
+
+
+def motivo_bloqueio_a_outra_nuvem(fatos, pergunta, resposta=None, historico=None):
+    """Regra única da B5: por que a pergunta (ou a resposta) NÃO pode ir a outra nuvem.
+
+    Devolve None (pode ir) ou um motivo: `BLOQUEIO_DADO`, `BLOQUEIO_APRESENTACAO` ou
+    `BLOQUEIO_HISTORICO`. Vale para o verificador (pergunta e resposta) e para o
+    plano B (só a pergunta). Bloqueia quando:
+    1. a comparação rígida (`contem_dado_pessoal_nuvem`: sem acento, sem maiúscula,
+       por palavra do nome) acha dado do usuário no texto; nomes de uma palavra só
+       com 2 letras ("Zé") também contam;
+    2. a PERGUNTA se apresenta ("meu nome é…", "me chamo…", "sou…"), mesmo sem o nome
+       estar salvo: o código não sabe qual é o nome, só que ele foi dito;
+    3. (`historico` = as mensagens recentes enviadas ao provedor atual) o texto repete
+       um nome que o usuário disse nelas, salvo ou não, inclusive um nome já trocado:
+       o modelo pode devolver o nome na resposta, que iria ao verificador.
+    A frase de apresentação só conta na pergunta: a resposta de um modelo diz "Sou o
+    QUANTUM" e isso não pode desligar a verificação de toda resposta. A lista de frases
+    é a do `analisar nuvem` (`analise_nuvem.pergunta_se_apresenta`): uma só. Erra para o
+    lado seguro: "Sou estudante…" e um sobrenome comum também bloqueiam.
+    """
+    variantes_pergunta = _variantes_comparaveis(pergunta)
+    variantes = variantes_pergunta + _variantes_comparaveis(resposta)
+    if contem_dado_pessoal_nuvem(fatos, *variantes):
+        return BLOQUEIO_DADO
+    if any(pergunta_se_apresenta(v) for v in variantes_pergunta):
+        return BLOQUEIO_APRESENTACAO
+    palavras = _palavras_do_texto(variantes)
+    usuario = fatos.get("usuario") if isinstance(fatos, dict) else None
+    if isinstance(usuario, dict) and palavras & _palavras_de_nome(usuario.get("nome")):
+        return BLOQUEIO_DADO
+    if palavras & _nomes_ditos_no_historico(historico):
+        return BLOQUEIO_HISTORICO
+    return None
+
+
+def bloqueia_envio_a_outra_nuvem(fatos, pergunta, resposta=None, historico=None):
+    return motivo_bloqueio_a_outra_nuvem(fatos, pergunta, resposta, historico) is not None
+
+
+TEXTO_VERIFICACAO_PULADA = {
+    BLOQUEIO_DADO: "achei seu nome ou um fato seu na pergunta ou na resposta",
+    BLOQUEIO_APRESENTACAO: "a pergunta parece dizer o seu nome",
+    BLOQUEIO_HISTORICO: (
+        "a resposta repete um nome que você disse numa mensagem recente"
+    ),
+}
+
+
 def decidir_plano_b(engine, temporario, estado, fatos, entrada):
     """Regra fixa do plano B (T11, etapa 1). Nenhum modelo decide.
 
@@ -927,7 +1076,11 @@ def decidir_plano_b(engine, temporario, estado, fatos, entrada):
         return None, (
             "a verificação está desligada, então nada vai a outra nuvem"
         )
-    if contem_dado_pessoal(fatos, entrada):
+    bloqueio = motivo_bloqueio_a_outra_nuvem(fatos, entrada)
+    if bloqueio == BLOQUEIO_APRESENTACAO:
+        # Ele se apresentou na pergunta, mesmo sem o nome estar salvo (B5).
+        return None, "a pergunta parece dizer o seu nome"
+    if bloqueio is not None:
         # A pergunta tem o nome ou um fato do Flavio: a reserva só recebe o
         # que ela já poderia receber.
         return None, "a pergunta tem seu nome ou um fato seu"
@@ -1057,7 +1210,8 @@ def _do_servico(nome):
     return f"do {nome_do_provedor(nome)}"
 
 
-def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None):
+def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
+                       historico=None):
     # Só a pergunta atual e a resposta vão ao verificador, que é sempre
     # OUTRA nuvem. Modo local, verificação desligada ou aviso ainda não
     # dado: nada é enviado.
@@ -1072,8 +1226,9 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None):
     ):
         return "nao_verificada", None
     # Nome ou fatos do usuário na pergunta/resposta: não saem para a outra
-    # nuvem (o aviso promete que seu nome e seus fatos não vão junto).
-    if contem_dado_pessoal(fatos, entrada, resposta):
+    # nuvem (o aviso promete que seu nome e seus fatos não vão junto). Vale
+    # também o nome dito na frase, mesmo sem estar salvo (B5).
+    if bloqueia_envio_a_outra_nuvem(fatos, entrada, resposta, historico):
         return "nao_verificada", None
 
     prompt_verificacao = montar_prompt_verificacao(entrada, resposta)
@@ -1794,6 +1949,7 @@ class Nucleo:
                     resposta,
                     estado_verificacao_sessao,
                     fatos,
+                    historico_enviado_ao_provedor(memoria, engine.provedor_atual),
                 )
         except KeyboardInterrupt:
             # Ctrl+C só na verificação: a resposta já foi gerada, então ela
@@ -1813,6 +1969,24 @@ class Nucleo:
             escrever(f"✓ Verificada pelo {nome_do_provedor(verificador)}.\n")
         else:
             escrever("⚠ Resposta não verificada.\n")
+
+        if (
+            estado_verificacao == "nao_verificada"
+            and not sem_verificador
+            and not verificacao_interrompida
+            and estado_verificacao_sessao.ligada
+            and engine.provedor_atual in estado_verificacao_sessao.avisados
+            and engine.provedor_atual in VERIFICADOR_DE
+        ):
+            motivo_pulo = motivo_bloqueio_a_outra_nuvem(
+                fatos, entrada, resposta,
+                historico_enviado_ao_provedor(memoria, engine.provedor_atual),
+            )
+            if motivo_pulo is not None:
+                escrever(
+                    f"ℹ️ Verificação pulada: {TEXTO_VERIFICACAO_PULADA[motivo_pulo]}; "
+                    "nada foi enviado à outra nuvem.\n"
+                )
 
         if verificacao_interrompida:
             escrever(f"⚠️ {MSG_VERIFICACAO_INTERROMPIDA}\n")

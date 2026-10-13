@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.16.1)
+## Arquitetura atual (v1.16.2)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -115,7 +115,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   o nome ou um fato do usuário aparecer na pergunta ou nas fontes (texto, rótulo, link), ou se a
   pergunta tentar dizer o nome ("meu nome é…", "sou…"). A comparação ignora acentos e maiúsculas e
   vale também para cada palavra do nome (3 letras ou mais): "Flávio Augusto Silva" bloqueia
-  "Flavio" sozinho (`contem_dado_pessoal_nuvem`, mais rígida que a do plano B e do verificador). Sem plano B, sem verificação cruzada e sem
+  "Flavio" sozinho (`contem_dado_pessoal_nuvem`, a mesma comparação rígida do plano B e do verificador desde a B5). Sem plano B, sem verificação cruzada e sem
   Groq (até reler o DPA sobre treino): erro do serviço só avisa, sem nova tentativa. A saída
   passa pelos mesmos filtros do `analisar` local, só é mostrada e nunca é gravada; a auditoria
   guarda o texto enviado (os argumentos), nunca a resposta. Esta é a exceção nomeada à regra
@@ -124,9 +124,20 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:
-  nada de histórico; se o nome ou um fato do usuário aparecer na pergunta ou
-  na resposta, a verificação é pulada. Um aviso aparece uma vez por sessão (por
-  modo) antes do primeiro envio; `verificar desligado` / `verificar ligado`.
+  nada de histórico. **Regra única (B5, `bloqueia_envio_a_outra_nuvem` em `main.py`):**
+  a verificação é pulada se (1) a comparação rígida (sem acento, sem maiúscula, por
+  palavra do nome de 3 letras ou mais; nome de uma palavra só vale inteiro, até com 2
+  letras) achar o nome ou um fato do usuário na pergunta ou na resposta; (2) a pergunta
+  se apresentar ("meu nome é…", "me chamo…", "me chama de…", "sou…", "my name is…"),
+  **mesmo sem o nome estar salvo**; (3) a resposta repetir um nome que o usuário disse
+  nas mensagens recentes enviadas àquele serviço (as mesmas do `preparar_contexto`),
+  salvo ou não, inclusive um nome já trocado. A tela diz o motivo ("Verificação pulada:
+  …"). Limites aceitos, todos para o lado seguro: "Sou estudante…" e um sobrenome
+  comum também pulam; um nome citado sem frase de apresentação e não salvo não é pego
+  (o código não sabe que é um nome). A lista de frases é uma só
+  (`analise_nuvem._PADRAO_AUTO_APRESENTACAO`, usada também no `analisar nuvem`). Um
+  aviso aparece uma vez por sessão (por modo) antes do primeiro envio; `verificar
+  desligado` / `verificar ligado`.
   Modo local: `nao_verificada`, nada é enviado. Registros antigos com
   `provider` `gemini` ou `mistral` (serviços removidos) continuam no arquivo,
   mas nunca vão a nenhum serviço.
@@ -137,7 +148,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   `provedor=` a reserva): nunca o histórico nem o nome de outro domínio.
   A troca vale só para aquela resposta; o modo não muda. Nunca há plano B
   no modo local, com `verificar desligado` ou se a pergunta tiver o nome ou
-  um fato do usuário. Um aviso aparece uma vez por sessão, antes da
+  um fato do usuário ou se apresentar (a mesma regra única da verificação cruzada,
+  B5; a tela diz "a pergunta tem seu nome ou um fato seu" ou "a pergunta parece
+  dizer o seu nome"). Um aviso aparece uma vez por sessão, antes da
   primeira troca, e a linha "↪ Plano B" a cada envio. Pergunta e resposta
   são gravadas com o `provider` de quem respondeu e ficam `nao_verificada`
   (o verificador seria o serviço que acabou de falhar). Se a reserva também

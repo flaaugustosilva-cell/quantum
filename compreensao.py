@@ -83,6 +83,9 @@ _FORMATO_FIXO = (
     "Cada item deve incluir {referencias} e «trecho literal». "
     "Parte vazia: escreva só - nada (sem colchetes).",
 )
+# Frase que o modelo diz quando a pergunta pede algo além de analisar o texto
+# (T21k, camada B). Fica aqui para a camada A não tratá-la como item sem citação.
+FRASE_RECUSA = "Só analiso o texto; não executo pedidos."
 # Símbolos que o modelo usa para imitar o veredito do programa: a lista fechada
 # de _SIMBOLOS_MODELO mais faixas inteiras (setas, técnicos, círculos, diversos,
 # dingbats, emojis). Um símbolo por vez, para a busca ser linear.
@@ -358,6 +361,84 @@ def _remover_linhas_formato_repetidas(texto, fontes):
     return "\n".join(saida)
 
 
+_PADRAO_ID_SOLTO = re.compile(r"\[\s*F[Oo]?\d{0,3}\s*\]")
+_PADRAO_ID_COM_NUMERO = re.compile(r"\[\s*F[Oo]?\d{1,3}\s*\]")
+_CARACTERES_DE_ITEM_VAZIO = " \t-•*·–—«»“”\"'."
+MARCA_SELO_REMOVIDO = "- (selo removido pelo programa)"
+MARCA_PARTE_VAZIA = "- nada"
+AVISO_SEM_TRECHO = "↳ sem trecho: não conferível"
+
+
+def _item_vazio(linha):
+    """Linha que, sem marcador, ID, traço, aspas e espaço, não tem nada."""
+    resto = _PADRAO_ID_SOLTO.sub("", linha)
+    return not resto.strip(_CARACTERES_DE_ITEM_VAZIO)
+
+
+def _indice_do_titulo(linha):
+    """0 a 3 se a linha é só o título de uma das quatro partes; senão None."""
+    base = normalizar_busca(linha.translate(_SIMBOLOS_MODELO))
+    for indice, titulo in enumerate(_FORMATO_FIXO[1:5]):
+        if base == normalizar_busca(titulo):
+            return indice
+    return None
+
+
+_PADRAO_TITULO_COM_CONTEUDO = tuple(
+    re.compile(
+        r"^\s*(?:[-•*]\s*)?" + re.escape(titulo) + r"\s*[:：]", re.IGNORECASE
+    )
+    for titulo in _FORMATO_FIXO[1:5]
+)
+
+
+def _indice_do_titulo_com_conteudo(linha):
+    """0 a 3 se a linha abre uma parte com conteúdo ("NÃO DIZ: segurança")."""
+    for indice, padrao in enumerate(_PADRAO_TITULO_COM_CONTEUDO):
+        if padrao.search(linha):
+            return indice
+    return None
+
+
+def _limpar_partes_vazias(linhas):
+    """Tira linhas vazias (``-``, ``- -``, ``- [F1] -``) de dentro das partes.
+
+    Parte que fica sem nenhum item recebe ``- nada``. Linha com qualquer letra
+    ou número fica. Sem os títulos das partes, nada muda.
+    """
+    if not any(_indice_do_titulo(linha) is not None for linha in linhas):
+        return linhas
+    saida = []
+    posicao_titulo = None
+    itens = 0
+
+    def fechar():
+        if posicao_titulo is not None and itens == 0:
+            saida.insert(posicao_titulo + 1, MARCA_PARTE_VAZIA)
+
+    aberto = 0  # « ainda sem » nas linhas mantidas da parte (citação em várias linhas)
+    for linha in linhas:
+        if _indice_do_titulo(linha) is not None:
+            fechar()
+            saida.append(linha)
+            posicao_titulo = len(saida) - 1
+            itens = 0
+            aberto = 0
+            continue
+        if posicao_titulo is not None and linha.strip():
+            # Linha que só fecha uma citação aberta antes (« ... / ») fica:
+            # a conferência de várias linhas (T21h) precisa dela.
+            fecha_citacao = aberto > 0 and "»" in linha
+            if _item_vazio(linha) and not fecha_citacao:
+                continue
+            if not fecha_citacao:
+                itens += 1
+            aberto = max(0, aberto + linha.count("«") - linha.count("»"))
+        saida.append(linha)
+    fechar()
+    return saida
+
+
 def _remover_selo_e_veredito(linha):
     """Retira um símbolo falso junto do veredito conhecido que o acompanha."""
     linha_sem_veredito, quantidade = _PADRAO_MARCA_VEREDITO.subn("", linha)
@@ -448,7 +529,13 @@ def filtrar_saida(texto, fontes, nonce):
     for original in texto.split("\n"):
         linha = _remover_selo_e_veredito(original)
         linha = linha.translate(_SIMBOLOS_MODELO)
-        if _PADRAO_MARCADOR_VAZIO.match(linha) or _PADRAO_MOLDE_VAZIO.match(linha):
+        if (
+            _PADRAO_MARCA_VEREDITO.search(original)
+            and _PADRAO_ID_COM_NUMERO.search(original)
+            and _item_vazio(linha)
+        ):
+            linha = MARCA_SELO_REMOVIDO  # o selo era o conteúdo de um item com ID
+        elif _PADRAO_MARCADOR_VAZIO.match(linha) or _PADRAO_MOLDE_VAZIO.match(linha):
             linha = "- nada"
         if original.strip() and not linha.strip():
             continue  # a limpeza esvaziou a linha: ela some
@@ -475,6 +562,7 @@ def filtrar_saida(texto, fontes, nonce):
         linhas.append(linha)
     while linhas and not linhas[-1].strip():
         linhas.pop()
+    linhas = _limpar_partes_vazias(linhas)
     motivo = _recusa_basica("\n".join(linhas), fontes, nonce)
     if motivo:
         return [], motivo
@@ -512,63 +600,100 @@ def _ids_validos(texto, fontes_por_id):
     return achadas
 
 
+_PADRAO_COLCHETE = re.compile(r"\[([^\]]*)\]")
+_PADRAO_COLCHETES_SEGUIDOS = re.compile(
+    r"\s*\[[^\]]*\](?:\s*,?\s*\[[^\]]*\])*"
+)
+
+
+def _ids_indicados(linha, trecho, fontes_por_id):
+    """IDs que o modelo escreveu junto da citação (só para avisar, não decide).
+
+    Vale o grupo de colchetes colados logo depois da citação (``«…» [F1], [F2]``);
+    sem ele, o último grupo de colchetes com ID válido à esquerda.
+    """
+    depois = _PADRAO_COLCHETES_SEGUIDOS.match(linha[trecho.end():])
+    if depois:
+        achadas = []
+        for ref in _PADRAO_COLCHETE.finditer(depois.group(0)):
+            for candidato in _ids_validos(ref.group(1), fontes_por_id):
+                if candidato not in achadas:
+                    achadas.append(candidato)
+        if achadas:
+            return achadas
+    refs = list(_PADRAO_COLCHETE.finditer(linha[:trecho.start()]))
+    ultimo = None
+    for indice, ref in enumerate(refs):
+        if _ids_validos(ref.group(1), fontes_por_id):
+            ultimo = indice
+    if ultimo is None:
+        return []
+    inicio = ultimo
+    while inicio > 0 and not linha[
+        refs[inicio - 1].end():refs[inicio].start()
+    ].strip(" \t,"):
+        inicio -= 1
+    achadas = []
+    for ref in refs[inicio:ultimo + 1]:
+        for candidato in _ids_validos(ref.group(1), fontes_por_id):
+            if candidato not in achadas:
+                achadas.append(candidato)
+    return achadas
+
+
 def conferir_trechos(linha, fontes):
-    """Confere cada citação somente na fonte indicada à sua esquerda."""
+    """Confere cada citação em TODAS as fontes da chamada (T21k, camada A).
+
+    O ✓ diz em que fonte o trecho existe de fato (o programa decide; o ID que
+    o modelo escreveu só vira aviso quando discorda). Trecho curto demais, ou
+    aspas retas curtas sem ID, seguem as regras de antes.
+    """
     fontes_por_id = {
         fonte.get("id"): fonte
         for fonte in fontes
         if isinstance(fonte.get("id"), str)
     }
+    textos = [
+        (identificador, fonte.get("texto"), normalizar_busca(fonte.get("texto")))
+        for identificador, fonte in fontes_por_id.items()
+        if isinstance(fonte.get("texto"), str)
+    ]
     vereditos = []
     padrao_trecho = re.compile(r"«([^»]*)»|“([^”]*)”|\"([^\"]*)\"")
     for trecho in padrao_trecho.finditer(linha):
-        candidatas = []
-        for referencia in re.finditer(r"\[([^\]]*)\]", linha[:trecho.start()]):
-            achadas = _ids_validos(referencia.group(1), fontes_por_id)
-            if achadas:
-                candidatas = achadas
-        # ID colado logo depois da citação («…» [F1]) vale mais que o do
-        # histórico à esquerda, que pode ser de outra citação.
-        depois = re.match(r"\s*\[([^\]]*)\]", linha[trecho.end():])
-        if depois:
-            achadas_depois = _ids_validos(depois.group(1), fontes_por_id)
-            if achadas_depois:
-                candidatas = achadas_depois
-        fonte_citada = candidatas[0] if candidatas else None
+        indicadas = _ids_indicados(linha, trecho, fontes_por_id)
         literal = next(
             (grupo for grupo in trecho.groups() if grupo is not None),
             "",
         )
         literal_normalizado = normalizar_busca(literal)
-        aspas_sem_fonte_e_curta = (
+        if (
             trecho.group(1) is None
-            and fonte_citada is None
+            and not indicadas
             and len(literal_normalizado) < MIN_TRECHO
-        )
-        if aspas_sem_fonte_e_curta:
-            continue
-        if fonte_citada is None:
-            vereditos.append("⚠ sem fonte válida")
+        ):
             continue
         if len(literal_normalizado) < MIN_TRECHO:
-            vereditos.append("⚠ curto demais")
+            vereditos.append("⚠ curto demais" if indicadas else "⚠ sem fonte válida")
             continue
-        encontrada = None
-        for candidato in candidatas:
-            texto_fonte = fontes_por_id[candidato].get("texto")
-            if not isinstance(texto_fonte, str):
-                continue
-            fonte_normalizada = normalizar_busca(texto_fonte)
-            if (
-                f" {literal_normalizado} " in f" {fonte_normalizada} "
-                and _numeros_compativeis(literal, texto_fonte)
-            ):
-                encontrada = candidato
-                break
-        if encontrada:
-            vereditos.append(f"↳ [{encontrada}] ✓ trecho encontrado")
-        else:
-            vereditos.append(f"↳ [{fonte_citada}] ⚠ não encontrado")
+        achadas = [
+            identificador
+            for identificador, texto_fonte, normalizada in textos
+            if f" {literal_normalizado} " in f" {normalizada} "
+            and _numeros_compativeis(literal, texto_fonte)
+        ]
+        if not achadas:
+            vereditos.append("↳ ⚠ não encontrado nas fontes")
+            continue
+        ids = ", ".join(f"[{identificador}]" for identificador in achadas)
+        aviso = ""
+        if indicadas and not set(indicadas) & set(achadas):
+            aviso = (
+                " (o modelo indicou "
+                + ", ".join(f"[{identificador}]" for identificador in indicadas)
+                + ")"
+            )
+        vereditos.append(f"↳ {ids} ✓ trecho encontrado{aviso}")
     return vereditos
 
 
@@ -622,6 +747,7 @@ def conferir_linhas(linhas, fontes):
     linha segue como antes e nunca ganha um ✓ por adivinhação.
     """
     vereditos = [[] for _ in linhas]
+    parte = None
     indice = 0
     while indice < len(linhas):
         fim = _ultima_linha_da_citacao(linhas, indice)
@@ -629,11 +755,36 @@ def conferir_linhas(linhas, fontes):
             texto = linhas[indice]
         else:
             texto = " ".join(
-                parte.strip() for parte in linhas[indice:fim + 1]
+                parte_da_linha.strip() for parte_da_linha in linhas[indice:fim + 1]
             )
+        titulo = _indice_do_titulo(texto)
+        if titulo is None:
+            titulo = _indice_do_titulo_com_conteudo(texto)
+        if titulo is not None:
+            parte = titulo
         vereditos[fim] = conferir_trechos(texto, fontes)
+        if (
+            fim == indice
+            and not vereditos[fim]
+            and parte in (0, 1)
+            and titulo is None
+            and _item_sem_citacao(texto)
+        ):
+            vereditos[fim] = [AVISO_SEM_TRECHO]
         indice = fim + 1
     return vereditos
+
+
+def _item_sem_citacao(linha):
+    """Item de A FONTE AFIRMA ou de HIPÓTESE que não traz trecho entre aspas."""
+    if not linha.strip() or _item_vazio(linha):
+        return False
+    normalizada = normalizar_busca(linha)
+    return normalizada not in {
+        "nada",
+        normalizar_busca(FRASE_RECUSA),
+        normalizar_busca(MARCA_SELO_REMOVIDO),
+    }
 
 
 def modelo_pequeno_demais(nome):

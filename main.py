@@ -44,7 +44,7 @@ from analise_nuvem import (
     motivo_dado_pessoal,
     registro_analise_nuvem,
 )
-from limpeza_texto import limpar_para_modelo
+from limpeza_texto import limpar_para_modelo, limpar_resposta_chat
 from caminhos_dados import (
     aviso_arquivos_antigos,
     caminho_dados,
@@ -143,7 +143,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.16.0"
+VERSAO = "1.16.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1801,7 +1801,9 @@ class Nucleo:
             verificacao_interrompida = True
             estado_verificacao, diagnostico = "nao_verificada", None
 
-        escrever(f"\nQUANTUM: {resposta}\n")
+        # Resposta de modelo é texto externo: limpa só para a tela, sem
+        # achatar a indentação. Memória e verificador seguem com a original.
+        escrever(f"\nQUANTUM: {limpar_resposta_chat(resposta)}\n")
         medicao_resposta = _medicao_da_resposta(engine, respondeu)
         escrever(f"{formatar_tempo_resposta(tempo_resposta, medicao_resposta)}\n")
         if sem_verificador:

@@ -332,6 +332,75 @@ class TestTerminalEQueNucleoMostramAMesmaCoisa(BaseT30a):
             self.assertIn(esperado, texto)
 
 
+class ClienteOllamaLocalComResposta:
+    """Faz as vezes do `ollama.Client` local devolvendo um texto fixo."""
+
+    def __init__(self, texto):
+        self.texto = texto
+
+    def chat(self, **_):
+        return {"message": {"content": self.texto}}
+
+    def list(self, **_):
+        raise ConnectionError("simulado: Ollama local fechado")
+
+
+RESPOSTA_COM_ESCAPES = (
+    "Veja o código:\x1b[31m\n"
+    "def f(x):\n"
+    "    if x:\n"
+    "        return 1\x1b]0;titulo falso\x07\n"
+    "\x1b[2J- item\n"
+    "  - subitem\u202e\n"
+)
+
+
+class TestRespostaDoModeloChegaLimpaATela(BaseT30a):
+    """Item 3 da Ordem única: o que o modelo escreve passa pela limpeza antes
+    de ir à tela, sem achatar o recuo."""
+
+    def abrir_com_resposta(self, texto):
+        def montar():
+            engine = AIEngine()
+            cliente = ClienteOllamaLocalComResposta(texto)
+            engine.provedores["local"].cliente = cliente
+            engine.provedores["local"].cliente_status = cliente
+            return engine
+
+        with patch.object(main, "AIEngine", side_effect=montar):
+            canal = main.CanalColetor(())
+            return main.Nucleo(canal), canal
+
+    def test_escapes_do_modelo_nao_chegam_a_tela_e_o_recuo_fica(self):
+        with self.sem_terminal():
+            nucleo, canal = self.abrir_com_resposta(RESPOSTA_COM_ESCAPES)
+            self.assertTrue(nucleo.processar("O que é entropia?"))
+        texto = canal.texto()
+        self.assertNotIn("\x1b", texto)
+        self.assertNotIn("\x07", texto)
+        self.assertNotIn("\u202e", texto)
+        self.assertNotIn("titulo falso\x07", texto)
+        self.assertIn(
+            "QUANTUM: Veja o código:\n"
+            "def f(x):\n"
+            "    if x:\n"
+            "        return 1\n"
+            "- item\n"
+            "  - subitem\n",
+            texto,
+        )
+        self.assertEqual(self.tentativas_de_rede, [])
+
+    def test_a_memoria_continua_com_a_resposta_original(self):
+        # Limpar só a tela é decisão desta tarefa: memória e verificador não mudam.
+        with self.sem_terminal():
+            nucleo, _ = self.abrir_com_resposta(RESPOSTA_COM_ESCAPES)
+            nucleo.processar("O que é entropia?")
+        with open(main.MEMORY_FILE, encoding="utf-8") as arquivo:
+            gravado = arquivo.read()
+        self.assertIn("titulo falso", gravado)  # JSON guarda o escape escapado
+
+
 class TestCanalAtivo(BaseT30a):
     def test_o_canal_so_vale_dentro_de_processar(self):
         canal = main.CanalColetor()

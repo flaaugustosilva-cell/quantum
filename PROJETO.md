@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.16.0)
+## Arquitetura atual (v1.16.1)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:

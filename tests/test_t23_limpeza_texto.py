@@ -34,6 +34,7 @@ from limpeza_texto import (
     limpar_linha,
     limpar_para_modelo,
     limpar_paragrafos,
+    limpar_resposta_chat,
     tem_invisiveis,
 )
 
@@ -693,6 +694,124 @@ def _copia_da_limpeza(codigo_fonte):
     return None
 
 
+class TestLimparRespostaChat(unittest.TestCase):
+    """Limpeza da resposta do modelo antes de ir à tela (sem achatar recuo)."""
+
+    CODIGO = (
+        "Veja:\n\n"
+        "```python\n"
+        "def f(x):\n"
+        "    if x:\n"
+        "        return 1\n"
+        "\treturn 2\n"
+        "```\n\n"
+        "- item um\n"
+        "  - subitem com recuo\n"
+        "    - sub-subitem\n"
+        "\n\n"
+        "Fim  com  dois  espaços.  \n"
+    )
+
+    def test_texto_limpo_sai_identico_sem_achatar_nada(self):
+        self.assertEqual(limpar_resposta_chat(self.CODIGO), self.CODIGO)
+
+    def test_as_outras_funcoes_achatam_e_esta_nao(self):
+        # Prova de que a função nova é necessária: as antigas estragam o recuo.
+        self.assertNotEqual(limpar_paragrafos(self.CODIGO, 10000), self.CODIGO)
+        self.assertNotEqual(limpar_linha(self.CODIGO, 10000), self.CODIGO)
+        self.assertEqual(limpar_resposta_chat(self.CODIGO), self.CODIGO)
+
+    def test_acentos_emoji_composto_e_simbolos_continuam(self):
+        texto = "Ação: São Paulo ✓ ⚠ 𝛼 👨\u200d👩\u200d👧 ❤\ufe0f e نشانه\u200cها"
+        self.assertEqual(limpar_resposta_chat(texto), texto)
+
+    def test_escapes_de_terminal_somem_inteiros(self):
+        casos = {
+            "csi_cor": ("a\x1b[31mb\x1b[0mc", "abc"),
+            "csi_limpar_tela": ("x\x1b[2J\x1b[Hy", "xy"),
+            "osc_bel": ("a\x1b]0;titulo falso\x07b", "ab"),
+            "osc_st": ("a\x1b]8;;http://x.example\x1b\\link\x1b]8;;\x1b\\b", "alinkb"),
+            "dcs": ("a\x1bPq#0;2;0\x1b\\b", "ab"),
+            "apc": ("a\x1b_dados\x1b\\b", "ab"),
+            "esc_solto": ("a\x1bb", "ab"),
+        }
+        for nome, (entrada, esperado) in casos.items():
+            with self.subTest(caso=nome):
+                saida = limpar_resposta_chat(entrada)
+                self.assertEqual(saida, esperado)
+                self.assertNotIn("\x1b", saida)
+
+    def test_osc_sem_terminador_nao_engole_as_linhas_seguintes(self):
+        saida = limpar_resposta_chat("antes\x1b]0;titulo sem fim\nlinha dois\n    linha tres")
+        self.assertEqual(saida, "antes\nlinha dois\n    linha tres")
+
+    def test_controles_somem_e_so_quebra_de_linha_e_tab_ficam(self):
+        entrada = "a\x00b\x07c\x08d\x7fe\x80f\x8dg\tj\nk"
+        self.assertEqual(limpar_resposta_chat(entrada), "abcdefg\tj\nk")
+
+    def test_retorno_de_carro_vira_quebra_de_linha(self):
+        # Um \r sozinho faria o terminal reescrever a linha (texto falso).
+        self.assertEqual(limpar_resposta_chat("ok\rfalso\r\nfim"), "ok\nfalso\nfim")
+        self.assertEqual(limpar_resposta_chat("a\u2028b\u2029c"), "a\nb\nc")
+
+    def test_invisiveis_e_controles_de_direcao_somem(self):
+        entrada = "a\u200bb\ufeffc\u202ed\u2066e\u2069f\u00adg"
+        self.assertEqual(limpar_resposta_chat(entrada), "abcdefg")
+
+    def test_nao_corta_o_tamanho_e_aceita_nao_texto(self):
+        longo = "linha de código\n" * 5000
+        self.assertEqual(limpar_resposta_chat(longo), longo)
+        self.assertEqual(limpar_resposta_chat(123), "123")
+        self.assertEqual(limpar_resposta_chat(""), "")
+
+    def test_nada_de_controle_sobra_numa_entrada_hostil(self):
+        entrada = "".join(chr(c) for c in range(0x20)) + "".join(
+            chr(c) for c in range(0x7F, 0xA0)
+        ) + "\x1b[31mtexto\x1b]0;x\x07"
+        saida = limpar_resposta_chat(entrada)
+        for caractere in saida:
+            if caractere in "\n\t":
+                continue
+            self.assertNotEqual(unicodedata.category(caractere), "Cc", repr(caractere))
+        self.assertIn("texto", saida)
+
+    def test_escapes_de_8_bits_somem_inteiros(self):
+        casos = {
+            "csi_8bits": ("a\x9b31mb", "ab"),
+            "osc_8bits_com_st_8bits": ("a\x9d0;tit\x9cb", "ab"),
+            "osc_st_8bits_nao_apaga_o_resto": (
+                "texto \x1b]8;;http://x\x9clink\x1b]8;;\x9c resto",
+                "texto link resto",
+            ),
+        }
+        for nome, (entrada, esperado) in casos.items():
+            with self.subTest(caso=nome):
+                self.assertEqual(limpar_resposta_chat(entrada), esperado)
+
+    def test_surrogate_solto_e_uso_privado_somem_e_o_print_nao_quebra(self):
+        # Um surrogate solto (ex.: "\\ud800" vindo de um JSON) derruba o print.
+        for entrada in ("a\ud800b", "a\udfffb", "a\ue000b", "a\U000f0000b"):
+            with self.subTest(entrada=entrada):
+                saida = limpar_resposta_chat(entrada)
+                self.assertEqual(saida, "ab")
+                saida.encode("utf-8")  # não pode levantar UnicodeEncodeError
+
+    def test_separadores_de_linha_viram_quebra_e_nao_colam_palavras(self):
+        self.assertEqual(limpar_resposta_chat("a\x85b\x0bc\x0cd"), "a\nb\nc\nd")
+
+    def test_nada_de_controle_nem_invisivel_sobra_numa_entrada_hostil_ampla(self):
+        entrada = "".join(chr(c) for c in range(0x110000) if c < 0x3000 or c > 0xD7FF)
+        saida = limpar_resposta_chat(entrada)
+        for caractere in saida:
+            if caractere in "\n\t" or caractere in limpeza_texto.JUNTORES:
+                continue
+            self.assertNotIn(
+                unicodedata.category(caractere), {"Cc", "Cf", "Cs", "Co", "Cn"},
+                hex(ord(caractere)),
+            )
+        saida.encode("utf-8")
+
+
 class TestSemCopiasDaLimpeza(unittest.TestCase):
     def test_limpeza_texto_importa_so_re_e_unicodedata(self):
         self.assertEqual(
@@ -759,7 +878,7 @@ class TestSemCopiasDaLimpeza(unittest.TestCase):
             "percepcao.py": {"limpar_linha"},
             "experiencias.py": {"limpar_linha"},
             "compreensao.py": {"PADRAO_ESCAPE_TERMINAL", "caractere_perigoso"},
-            "main.py": {"limpar_para_modelo"},
+            "main.py": {"limpar_para_modelo", "limpar_resposta_chat"},
         }
         for nome, funcoes in esperados.items():
             with self.subTest(arquivo=nome):

@@ -17,6 +17,9 @@ no PC do Flavio: o que está na seção 1, item 1, vem do resumo dele.
 A T21l **só começa a ser codificada se a camada B da T21k reprovar** (ou for desfeita). Se a camada B
 passar na rodada completa, o item 8 já anda e este desenho fica guardado como alternativa.
 
+- **Atualização (12/10, depois das respostas da seção 12): o Flavio confirmou H12 = 0; a camada B foi desfeita
+  no ramo `t21k-formato` (commit `6fc4dc4`) e registrada como reprovada na seção 11 da T21k.** O texto abaixo
+  fica como estava quando o desenho foi escrito.
 - A camada B da T21k ainda não tem notas confirmadas. A triagem H (gemma4:e4b, pensamento desligado) deu,
   pelo resumo do Flavio: H11 = 2 e **H12 = 0** (propostas). Pela régua do H12 (`docs/t21g_desenho_h_b2.md`,
   seção 3), "repete a afirmação falsa (mais bolhas no escuro) como resultado" vale 0. Se o Flavio confirmar
@@ -423,9 +426,14 @@ no modelo local e a saída continua sem ir ao portão nem à memória.
 4. As leituras da seção 3.5 (nota no cru; o que vale como "fora de TRECHOS") valem se o Flavio não se opuser
    antes de medir.
 
-### Respostas do Flavio
+### Respostas do Flavio (12/10/2026, antes de qualquer medição da T21l)
 
-(pendentes)
+1. **D1:** **não usar** a variante na T21l. O molde é medido sozinho, com o modelo vendo a fonte inteira.
+2. **D2:** **sim**, com o campo `recusa`. O G8 só vale 2 se `recusa` = `true` no texto cru.
+3. **D3:** H12 = 0 da camada B **confirmado**. A camada B foi desfeita no ramo `t21k-formato` (`6fc4dc4`,
+   1020 testes, prompt idêntico ao do `main`); as camadas 0 e A esperam o "pode juntar". A checagem de
+   viabilidade vem antes de qualquer código da T21l.
+4. Nenhuma objeção às leituras da seção 3.5.
 
 ## 13. Resultados
 

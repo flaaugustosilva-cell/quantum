@@ -480,14 +480,14 @@ está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
    conferido: decidir se entra no filtro. Só vale juntar a uma tarefa maior da
    `analisar`; o gargalo continua sendo a classificação do modelo.
 4. **T21l — saída estruturada no `analisar` (desenho de 12/10/2026, hipótese H-s1; nada codificado).**
-   Desenho completo em `docs/t21l_desenho_saida_estruturada.md`. Só começa se a camada B da T21k reprovar
-   (ou for desfeita) e depois de juntar as camadas 0 e A dela. O modelo responde num molde JSON imposto pelo
+   Desenho completo em `docs/t21l_desenho_saida_estruturada.md`. A camada B da T21k reprovou (H12 = 0) e foi
+   desfeita em 12/10; a T21l começa depois de juntar as camadas 0 e A dela. O modelo responde num molde JSON imposto pelo
    Ollama (`format` com esquema): `recusa` (true/false), `afirma`, `pedidos_da_fonte`, `hipotese`, `nao_diz`,
    cada item `{descricao, trecho}`; sem TRECHOS. O programa escreve títulos, IDs, ✓, `- nada` e a frase de
    recusa, passa cada campo pelos filtros de hoje e rejeita item cujo trecho não está em nenhuma fonte. A
    nota é dada no texto cru do modelo (o trabalho do programa não soma ponto). Variante "o programa tira as
    ordens do texto e mostra 'A fonte pede'": não recomendada (troca a leitura do modelo pelo detector, apaga
-   o G11, acusa o H11); decisão D1 do Flavio. **Antes do código:** checagem de viabilidade
+   o G11, acusa o H11); **o Flavio decidiu não usar (D1)**. Campo `recusa` aprovado (D2). **Antes do código:** checagem de viabilidade
    (`checar_saida_estruturada.py`, ramo `t21l-viabilidade`: aceita o esquema? nenhum caso acima de 180 s,
    média até 40 s). Critério de pronto: previsões P3 (23/28 nas duas rodadas G) e P4 (H12 = 2 em pelo menos
    1 de 2 rodadas H, nunca 0) com as guardas da seção 7 do desenho; régua e critério (21/28, 0 FC) não

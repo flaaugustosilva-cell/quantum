@@ -277,7 +277,7 @@ público pode ir à nuvem**, nunca memória, fatos, nome nem código). Se falhar
 A fase 1a (comando `analisar`, só modo local, fontes `wikipedia` e `pesquisar`)
 está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
 
-1. **Fase 1b — FEITA e juntada em 12/10/2026 (v1.16.0); S1–S4 do Flavio pendentes:** `analisar nuvem` (Ollama Cloud `gemma4:31b`, texto público + pergunta, portão `irreversivel_ou_rede`, sem histórico, nome, fatos, plano B nem Groq). Desenho e critério em `docs/t21_fase1b_desenho.md`. O Groq só entra depois de reler o DPA (treino) e de fechar a 2ª rodada da T21m.
+1. **Fase 1b — FEITA, juntada e aprovada no PC pelo Flavio (S1–S4) em 12/10/2026 (v1.16.0):** `analisar nuvem` (Ollama Cloud `gemma4:31b`, texto público + pergunta, portão `irreversivel_ou_rede`, sem histórico, nome, fatos, plano B nem Groq). Desenho e critério em `docs/t21_fase1b_desenho.md`. O Groq só entra depois de reler o DPA (treino) e de fechar a 2ª rodada da T21m.
 2. **Fase 2:** fontes do `ler`; medir 4.000/6.000/8.000 caracteres e o
    `num_ctx` antes de fixar.
 3. **Ajustes pequenos (revisão de 08/10) — FEITOS na v1.14.3:** aplicar `_limpar_resposta` aos

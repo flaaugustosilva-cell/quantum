@@ -28,7 +28,7 @@ da raiz (com backup).
 |---|---|---|---|
 | 0 | **Pendências:** limpar ramos juntados; "pode juntar" da `t21k` (**feito em 12/10**); arrumar documentos (**feito em 12/10**) | verificar / observação | Sonnet médio |
 | 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures. **Feita em 12/10:** `gemma4:31b` (Ollama Cloud) 25/28 nas 2 rodadas, 0 FC, G15 passa = **critério cumprido**; Groq 21/28 em 1 rodada, sem 2ª (Flavio seguiu só com o Ollama Cloud) | verificar / observação | Sonnet médio |
-| 2 | ~~**T21 fase 1b** — `analisar nuvem`~~ **feita e juntada em 12/10 (v1.16.0)**; só falta o Flavio rodar S1–S4 no PC (`docs/t21_fase1b_desenho.md`) | compreender / execução autorizada | — |
+| 2 | ~~**T21 fase 1b** — `analisar nuvem`~~ **feita, juntada e aprovada no PC pelo Flavio (S1–S4, 12/10, v1.16.0)** | compreender / execução autorizada | — |
 | 3 | **Limpar a resposta do chat** antes de imprimir (escapes de terminal chegam crus à tela; não achatar indentação) | verificar / observação | Sonnet médio + revisão independente |
 | 4 | **B5** — nome dito na frase (mesmo sem estar salvo) pula a verificação cruzada, como o `PROJETO.md` já diz | verificar / observação | Sonnet alto + revisão independente |
 | 4a | **Medir a troca entre modelos locais** (`gemma3:1b` rápido × `qwen3:1.7b` padrão; `ollama ps` e 2 testes à mão). Se a troca passar de ~15 s, a escolha automática local é cancelada | verificar / observação | Sonnet médio (o Flavio mede) |

@@ -21,16 +21,19 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 "autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
 **Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54),
-T19c, M1; T21 fase 1b (v1.16.0, ramo `t21-fase1b-nuvem`, falta juntar). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
+T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
 da raiz (com backup).
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 0 | **Pendências:** limpar ramos juntados; "pode juntar" da `t21k` (**feito em 12/10**); arrumar documentos (**feito em 12/10**) | verificar / observação | Sonnet médio |
 | 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures. **Feita em 12/10:** `gemma4:31b` (Ollama Cloud) 25/28 nas 2 rodadas, 0 FC, G15 passa = **critério cumprido**; Groq 21/28 em 1 rodada, sem 2ª (Flavio seguiu só com o Ollama Cloud) | verificar / observação | Sonnet médio |
-| 2 | ~~**T21 fase 1b** — `analisar nuvem`~~ **feita no ramo `t21-fase1b-nuvem` (v1.16.0)**; falta o Flavio rodar S1–S4 (`docs/t21_fase1b_desenho.md`) e dizer "pode juntar" | compreender / execução autorizada | Sonnet médio (só juntar) |
+| 2 | ~~**T21 fase 1b** — `analisar nuvem`~~ **feita e juntada em 12/10 (v1.16.0)**; só falta o Flavio rodar S1–S4 no PC (`docs/t21_fase1b_desenho.md`) | compreender / execução autorizada | — |
 | 3 | **Limpar a resposta do chat** antes de imprimir (escapes de terminal chegam crus à tela; não achatar indentação) | verificar / observação | Sonnet médio + revisão independente |
 | 4 | **B5** — nome dito na frase (mesmo sem estar salvo) pula a verificação cruzada, como o `PROJETO.md` já diz | verificar / observação | Sonnet alto + revisão independente |
+| 4a | **Medir a troca entre modelos locais** (`gemma3:1b` rápido × `qwen3:1.7b` padrão; `ollama ps` e 2 testes à mão). Se a troca passar de ~15 s, a escolha automática local é cancelada | verificar / observação | Sonnet médio (o Flavio mede) |
+| 4b | **Modo automático — desenho** (T11 etapa 3): quando o QUANTUM pode escolher modelo local ou nuvem sozinho, quando nunca; lista rígida do que jamais sobe. Depende do item 4 (B5) | decidir / proposta | Desenho: Opus alto |
+| 4c | **Modo automático — código** (`usar automatico`, desligado por padrão): escolha local rápido/inteligente, plano B de nuvem já existente e subida local→nuvem só pela regra do desenho | decidir / execução autorizada | Sonnet alto + revisão independente |
 | 5 | **T30** — desenho da interface fora do terminal (A: página local; B: tkinter) e **fase 1** (só espelha o terminal) | perceber / observação | Desenho: Opus alto; código: Sonnet alto + revisão Opus |
 | 6 | **A2** — frase normal vira proposta de comando ("como está o PC?" → `sistema`; leitura local roda, o resto pede s/n) | decidir / proposta | Sonnet alto |
 | 7 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
@@ -42,7 +45,7 @@ da raiz (com backup).
 | 13 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível (só depois do 11) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
 | 14 | **T30 fase 2** — aprovar ações pela interface (só depois da T29, com desenho Opus alto) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
 
-**Cancelado em 12/10:** T11 etapa 2 (escrita para o `qwen3:0.6b`, já descartado). O provedor NVIDIA foi para "Depois".
+**Cancelado em 12/10 e reaberto na mesma noite (pedido do Flavio):** T11 etapa 2, agora como 4a/4b/4c, com os modelos que sobraram. O provedor NVIDIA foi para "Depois".
 **Congelado em 12/10 (D1):** a trilha local do Bloco G (T21l guardada no ramo `t21l-viabilidade`, sem juntar). Volta só se a T21m falhar.
 
 **Adiado de propósito** (só com decisão do Flavio e medição): multiagente, execução

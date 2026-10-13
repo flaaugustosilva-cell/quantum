@@ -277,7 +277,7 @@ público pode ir à nuvem**, nunca memória, fatos, nome nem código). Se falhar
 A fase 1a (comando `analisar`, só modo local, fontes `wikipedia` e `pesquisar`)
 está no `HISTORICO.md`; as regras ficam no `PROJETO.md`. Resta:
 
-1. **Fase 1b — FEITA no ramo `t21-fase1b-nuvem` (v1.16.0), falta juntar:** `analisar nuvem` (Ollama Cloud `gemma4:31b`, texto público + pergunta, portão `irreversivel_ou_rede`, sem histórico, nome, fatos, plano B nem Groq). Desenho e critério em `docs/t21_fase1b_desenho.md`. O Groq só entra depois de reler o DPA (treino) e de fechar a 2ª rodada da T21m.
+1. **Fase 1b — FEITA e juntada em 12/10/2026 (v1.16.0); S1–S4 do Flavio pendentes:** `analisar nuvem` (Ollama Cloud `gemma4:31b`, texto público + pergunta, portão `irreversivel_ou_rede`, sem histórico, nome, fatos, plano B nem Groq). Desenho e critério em `docs/t21_fase1b_desenho.md`. O Groq só entra depois de reler o DPA (treino) e de fechar a 2ª rodada da T21m.
 2. **Fase 2:** fontes do `ler`; medir 4.000/6.000/8.000 caracteres e o
    `num_ctx` antes de fixar.
 3. **Ajustes pequenos (revisão de 08/10) — FEITOS na v1.14.3:** aplicar `_limpar_resposta` aos
@@ -413,7 +413,18 @@ primeiro se reescreve a ideia com os modelos que sobraram (`gemma3:1b` rápido +
 padrão) ou se cancela. O limite 429 do Groq, que era o motivo de esperar o item 7, liberou
 em 10/10.
 
-**Etapa 2 — CANCELADA em 12/10/2026 (decisão do Flavio, reorganização).** Foi escrita para o `qwen3:0.6b`, já descartado; o ganho com os modelos que sobraram é pequeno. Texto original, só para registro: **escolha entre modelos locais (só se valer a pena).** A medição
+**REABERTA em 12/10/2026 (noite, pedido do Flavio) como itens 4a, 4b e 4c da "Ordem única".** Pedido: (1) o modelo
+local mais rápido ou mais inteligente conforme a pergunta; (2) a nuvem trocar sozinha quando uma der erro (**já
+existe**, etapa 1); (3) local e nuvem trabalharem juntos quando o QUANTUM identificar que não há risco.
+Regras que não mudam: o modo automático vem **desligado**; nada do modo local sobe à nuvem fora dele (decisão de
+05/10); quem decide é uma regra no código, não um modelo; sempre mostrar qual modelo respondeu. Objeção registrada: o
+código não prova "sem risco", só detecta o que conhece (nome, fatos salvos, frases como "meu nome é…"); por isso a regra
+é "ciência geral E nada seu detectado E modo ligado", com lista rígida de assuntos que nunca sobem (segurança
+cibernética, dados sensíveis, qualquer coisa vinda de memória ou de `dados/`). O item 4b (desenho) só começa depois da B5
+(item 4). O item 4a decide se a escolha local vale a pena: se carregar o outro modelo passar de ~15 s com 8 GB de RAM, só
+ficam o plano B de nuvem e a subida local→nuvem.
+
+**Etapa 2 — CANCELADA em 12/10/2026 (decisão do Flavio, reorganização), depois reaberta (ver acima).** Foi escrita para o `qwen3:0.6b`, já descartado; o ganho com os modelos que sobraram é pequeno. Texto original, só para registro: **escolha entre modelos locais (só se valer a pena).** A medição
 pode ser feita à mão, sem esperar a T13: no PowerShell, `ollama ps` mostra
 os modelos carregados e a memória de cada um. Antes,
 medir quanto tempo o Ollama leva para trocar entre 0.6b e 1.7b com 8 GB de

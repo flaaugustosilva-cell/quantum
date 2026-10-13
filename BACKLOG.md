@@ -21,7 +21,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 "autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
 **Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54),
-T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). Item 4, B5 (v1.16.2, ramo `b5-nome-dito-na-frase`, **aguardando o "pode juntar"**). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
+T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). Item 4, B5 (v1.16.2, juntado em 13/10, `895266f`). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
 da raiz (com backup).
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
@@ -31,13 +31,13 @@ da raiz (com backup).
 | 2 | ~~**T21 fase 1b** — `analisar nuvem`~~ **feita, juntada e aprovada no PC pelo Flavio (S1–S4, 12/10, v1.16.0)** | compreender / execução autorizada | — |
 | 3 | ~~**Limpar a resposta do chat** antes de imprimir~~ **feito e juntado (v1.16.1, 13/10)** | verificar / observação | — |
 | 4a | **Medir a troca entre modelos locais** (`gemma3:1b` rápido × `qwen3:1.7b` padrão; `ollama ps` e 2 testes à mão). Se a troca passar de ~15 s, a escolha automática local é cancelada | verificar / observação | Sonnet médio (o Flavio mede) |
-| 4b | **Modo automático — desenho** (T11 etapa 3): quando o QUANTUM pode escolher modelo local ou nuvem sozinho, quando nunca; lista rígida do que jamais sobe. Depende da B5 (feita no ramo, falta juntar) | decidir / proposta | Desenho: Opus alto |
+| 6 | **A2** — frase normal vira proposta de comando ("como está o PC?" → `sistema`; leitura local roda, o resto pede s/n). **Sobe para antes do 4b (pedido do Flavio, 13/10):** hoje o modelo local só responde, sem ferramenta | decidir / proposta | Sonnet alto + revisão independente (Claude, só leitura) |
+| 4b | **Modo automático — desenho** (T11 etapa 3): quando o QUANTUM pode escolher modelo local ou nuvem sozinho, quando nunca; lista rígida do que jamais sobe. Depende da B5 (feita e juntada, v1.16.2) | decidir / proposta | Desenho: Opus alto |
 | 4c | **Modo automático — código** (`usar automatico`, desligado por padrão): escolha local rápido/inteligente, plano B de nuvem já existente e subida local→nuvem só pela regra do desenho | decidir / execução autorizada | Sonnet alto + revisão independente |
-| 4d | **Verificador com erros plantados:** medir se a verificação cruzada pega erro de verdade (texto fixo, sem dado pessoal, no estilo do `avaliar_t21.py`) | verificar / observação | Sonnet médio |
-| 4e | **Extrair as regras de privacidade para um módulo só** (`privacidade.py`), sem mudar o comportamento (golden como na T23); passa a governar o sistema. Depois da B5 (juntar o ramo) | decidir / observação | Opus alto |
+| 4d | **Verificador com erros plantados:** medir se a verificação cruzada pega erro de verdade (texto fixo, sem dado pessoal, no estilo do `avaliar_t21.py`). **Inclui (13/10):** um verificador local (outro modelo local conferindo; só depois do 4a) | verificar / observação | Sonnet médio |
+| 4e | **Extrair as regras de privacidade para um módulo só** (`privacidade.py`), sem mudar o comportamento (golden como na T23); passa a governar o sistema. Depois da B5 (feita e juntada) | decidir / observação | Opus alto |
 | 4f | **Registro de provedores** (hoje espalhado em `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), **sem** provedor novo; a NVIDIA segue em "Depois" | decidir / observação | Sonnet alto |
 | 5 | **T30** — desenho da interface fora do terminal (A: página local; B: tkinter) e **fase 1** (só espelha o terminal) | perceber / observação | Desenho: Opus alto; código: Sonnet alto + revisão Opus |
-| 6 | **A2** — frase normal vira proposta de comando ("como está o PC?" → `sistema`; leitura local roda, o resto pede s/n) | decidir / proposta | Sonnet alto |
 | 7 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
 | 8 | **T20a** — consulta de CVE no NVD (`cve CVE-AAAA-NNNN`, código validado por regex) | investigar / observação | Sonnet médio; revisão Opus alto |
 | 9 | **T20b** — auditoria do próprio código por regras fixas (mexe no registro do portão) | investigar / diagnóstico | Desenho: Opus alto; código: Sonnet médio |

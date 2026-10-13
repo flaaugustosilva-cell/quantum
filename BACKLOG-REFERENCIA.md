@@ -421,7 +421,7 @@ Regras que não mudam: o modo automático vem **desligado**; nada do modo local 
 código não prova "sem risco", só detecta o que conhece (nome, fatos salvos, frases como "meu nome é…"); por isso a regra
 é "ciência geral E nada seu detectado E modo ligado", com lista rígida de assuntos que nunca sobem (segurança
 cibernética, dados sensíveis, qualquer coisa vinda de memória ou de `dados/`). O item 4b (desenho) só começa depois da B5
-(feita no ramo `b5-nome-dito-na-frase`, v1.16.2). O item 4a decide se a escolha local vale a pena: se carregar o outro modelo passar de ~15 s com 8 GB de RAM, só
+(feita e juntada em 13/10, v1.16.2). O item 4a decide se a escolha local vale a pena: se carregar o outro modelo passar de ~15 s com 8 GB de RAM, só
 ficam o plano B de nuvem e a subida local→nuvem.
 
 **Etapa 2 — CANCELADA em 12/10/2026 (decisão do Flavio, reorganização), depois reaberta (ver acima).** Foi escrita para o `qwen3:0.6b`, já descartado; o ganho com os modelos que sobraram é pequeno. Texto original, só para registro: **escolha entre modelos locais (só se valer a pena).** A medição

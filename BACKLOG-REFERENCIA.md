@@ -230,11 +230,12 @@ ambígua → o QUANTUM pergunta, não adivinha.
   palavra solta parecida com comando (sem acento, maiúscula, `wikipédia`),
   nunca indo ao modelo; sem executar nada pelo palpite. Copilot (Plan),
   **Sonnet, médio**.
-- **A2 — Frase normal vira proposta de comando (níveis 1 e 2).** Mexe no
-  roteamento (`orchestrator.py`/`main.py`) e na fronteira de segurança.
-  Desenho: **Opus, médio**; código: Copilot, **Sonnet, médio**. Regra simples no
-  código (como a calculadora), não pergunta a um modelo: custaria dezenas de
-  segundos neste computador.
+- **A2 — Frase normal vira proposta de comando (níveis 1 e 2). FEITO na v1.17.0**
+  (ramo `a2-proposta-comando`): módulo determinístico `proposta_comando.py`.
+  Nível 1 (leitura local: `sistema`, `status`, `provedores`, `fatos`, `buscar experiencia`)
+  roda direto após anunciar a proposta; nível 2 (sai da máquina: `wikipedia`, `artigos`,
+  `ler`, `pesquisar`) propõe comando pronto, destino e pede confirmação s/n;
+  `ler` continua passando pelo portão com dry-run e frase de confirmação.
 - **A3 — Nível 3 pela T11 etapa 3** (`usar automatico`), sem trabalho extra aqui.
 - **Medir (liga com a T22):** hoje, quantos comandos exatos o Flavio digita por
   sessão e quantos pedidos em frase normal viram a ação certa (casos novos no

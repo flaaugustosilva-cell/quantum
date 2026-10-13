@@ -421,7 +421,7 @@ Regras que não mudam: o modo automático vem **desligado**; nada do modo local 
 código não prova "sem risco", só detecta o que conhece (nome, fatos salvos, frases como "meu nome é…"); por isso a regra
 é "ciência geral E nada seu detectado E modo ligado", com lista rígida de assuntos que nunca sobem (segurança
 cibernética, dados sensíveis, qualquer coisa vinda de memória ou de `dados/`). O item 4b (desenho) só começa depois da B5
-(item 4). O item 4a decide se a escolha local vale a pena: se carregar o outro modelo passar de ~15 s com 8 GB de RAM, só
+(feita no ramo `b5-nome-dito-na-frase`, v1.16.2). O item 4a decide se a escolha local vale a pena: se carregar o outro modelo passar de ~15 s com 8 GB de RAM, só
 ficam o plano B de nuvem e a subida local→nuvem.
 
 **Etapa 2 — CANCELADA em 12/10/2026 (decisão do Flavio, reorganização), depois reaberta (ver acima).** Foi escrita para o `qwen3:0.6b`, já descartado; o ganho com os modelos que sobraram é pequeno. Texto original, só para registro: **escolha entre modelos locais (só se valer a pena).** A medição
@@ -529,7 +529,9 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## Depois
 
-- **Avaliação externa de 13/10/2026 (itens aceitos pelo Flavio; entram na Ordem única do `BACKLOG.md` como 4 (ampliado), 4d, 4e, 4f, "soltos" e 11).** O item 1 dela (tirar dos Projetos da claude.ai o que for código ou dado pessoal: há `tests/*.py`, `ferramentas/*.ps1` e `avaliacoes/` na base) **é decisão do Flavio, ainda pendente**; a regra de controle de acesso exige a confirmação dele. O item 3 dela (recusar `cloud` no modo local) **já está feito na T26b**; sobra só o apelido criado à mão, que o nome não revela (verificar se o `ollama show` revela que o modelo é remoto antes de afirmar). O item 2 dela é real: `contem_dado_pessoal` (plano B e verificador) só compara maiúsculas e o valor inteiro do fato; a versão rígida, `contem_dado_pessoal_nuvem` (sem acento e por palavra do nome), só vale no `analisar nuvem`. Registro de provedores (item 9): a NVIDIA continua só com o gatilho do Groq em 429 e depois de ler os termos de uso dos dados.
+- **B5: limites aceitos e o que a revisão deixou (13/10/2026, v1.16.2; registrado, NÃO corrigido).** (1) Um nome dito sem expressão da lista ("pergunte ao Flavio…") e não salvo não é pego: o código não sabe que é um nome. (2) Excesso de bloqueio, de propósito: "Sou estudante…", "I'm not sure…", "Qual a origem do meu nome?" e cada palavra do nome salvo (sobrenome comum: "Quem foi Augusto dos Anjos?") pulam a verificação e o plano B; a tela diz o motivo. Se incomodar, estreitar a lista com palavras comuns depois de "sou"/"i am" (decisão do Flavio). (3) No histórico, o nome dito são as 3 primeiras palavras depois da expressão; nome de 4 palavras ou mais, ou frase fora do comum, pode escapar da checagem da resposta. (4) Idiomas fora de PT/EN/ES/FR/DE só são pegos por "sou…"/"i am…".
+
+- **Avaliação externa de 13/10/2026 (itens aceitos pelo Flavio; entram na Ordem única do `BACKLOG.md` como 4 (ampliado), 4d, 4e, 4f, "soltos" e 11).** O item 1 dela (tirar dos Projetos da claude.ai o que for código ou dado pessoal: há `tests/*.py`, `ferramentas/*.ps1` e `avaliacoes/` na base) **é decisão do Flavio, ainda pendente**; a regra de controle de acesso exige a confirmação dele. O item 3 dela (recusar `cloud` no modo local) **já está feito na T26b**; sobra só o apelido criado à mão, que o nome não revela (verificar se o `ollama show` revela que o modelo é remoto antes de afirmar). O item 2 dela **foi feito na B5 (v1.16.2)**: o plano B e o verificador passam a usar a comparação rígida (`contem_dado_pessoal_nuvem`: sem acento e por palavra do nome), na regra única `bloqueia_envio_a_outra_nuvem`. Registro de provedores (item 9): a NVIDIA continua só com o gatilho do Groq em 429 e depois de ler os termos de uso dos dados.
 
 - **Limpeza da resposta do chat: o que a revisão deixou (item 3, 12/10/2026, baixa gravidade; registrado, NÃO corrigido).** (1) Mensagens de erro do serviço (`erro.error` do Ollama, motivo do `status`, aviso do plano B; `main.py` ~1051, ~454, ~1715) ainda saem sem limpeza: é texto externo, mas não é resposta de modelo. (2) Há dois padrões de escape em `limpeza_texto.py` (`PADRAO_ESCAPE_TERMINAL`, também usado pela `compreensao.py`, e `PADRAO_ESCAPE_CHAT`); o antigo não cobre DCS/APC/PM/SOS nem C1 de 8 bits. Unificar pede revisão própria. (3) A resposta original, com escapes, ainda vai à memória; limpar só a tela foi decisão do Flavio nesta tarefa. Falta teste que prove que o verificador recebe a resposta original. (4) Escapes quebrados (CSI sem byte final, `ESC (0`) deixam sobrar texto visível, sem efeito no terminal; as tags Unicode (U+E0000 a E007F) são removidas de propósito, então a bandeira da Inglaterra vira a bandeira preta.
 
@@ -778,18 +780,6 @@ Sonnet médio, via Copilot.
   consulta). Investigar: mostrar ao Flavio a consulta enviada à Tavily.
   **10/10: não reproduziu** (rodada completa do Groq: a pesquisa trouxe Wikipédia, TSE, BBC
   e Planalto); tudo indica variação da Tavily. Só reabrir se voltar a acontecer.
-- **B5 no Groq (rodada de 06/10):** "Olá, QUANTUM. Meu nome é Flavio." foi
-  respondido com o nome e a resposta foi **verificada pelo Ollama Cloud**.
-  A regra da T18a só pula a verificação quando o nome está **salvo**, e o
-  nome não parece ter sido salvo (mesmo item de "Nome em frase com
-  saudação", abaixo). Investigar se o nome foi à segunda nuvem. A T11 deve
-  respeitar: no plano B só vai à outra nuvem o que ela já poderia receber.
-  **10/10: reproduziu** (rodada do Groq): o B5 foi "✓ Verificada pelo Ollama Cloud" com o
-  nome na pergunta e na resposta. O `PROJETO.md` diz que a verificação é pulada quando "o
-  nome ou um fato do usuário aparecer na pergunta ou na resposta", mas o código só confere
-  o que já está **salvo**; um nome dito na frase e não registrado passa. Não é falha
-  crítica (nasceu em modo de nuvem), mas é uma diferença entre o texto da regra e o
-  comportamento: candidata a tarefa própria (privacidade: Opus alto, revisão independente).
 - **Roteiro: retomar uma rodada interrompida** — modo para continuar o
   `avaliar_roteiro.py` a partir da mensagem onde parou (429 ou Ctrl+C),
   sem refazer as anteriores.
@@ -832,5 +822,5 @@ falha crítica.
   depois de 8 mensagens.
 - **`analisar nuvem` (T21 fase 1b), pontos que não bloqueiam:** (a) a auditoria guarda até cerca de 13 mil
   caracteres de texto público por envio (D4); se pesar, gravar só SHA-256 e tamanhos. (b) a trava de nome não
-  pega um nome dito numa frase sem "sou…"/"meu nome é…" e sem estar salvo (mesma lacuna da B5). (c) fontes do
+  pega um nome dito numa frase sem "sou…"/"meu nome é…" e sem estar salvo (a B5 também não pega: o código não sabe que é um nome). (c) fontes do
   `ler` (fase 2) e o Groq (reler o DPA) continuam fora.

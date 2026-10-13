@@ -14,6 +14,7 @@ COMANDOS = (
     ("artigos <termo>", "Pesquisa artigos científicos sobre um termo."),
     ("ler <link>", "Lê uma página após a autorização necessária."),
     ("analisar", "Analisa a última fonte mostrada (Wikipédia ou pesquisa); só no modo local."),
+    ("analisar nuvem", "Analisa a última fonte no Ollama Cloud (nuvem), só com a sua confirmação."),
     ("sistema", "Mostra o estado do sistema."),
     ("registrar experiencia", "Registra uma experiência local."),
     ("buscar experiencia <palavras>", "Busca experiências locais."),

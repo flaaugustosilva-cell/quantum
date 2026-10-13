@@ -32,7 +32,7 @@ da raiz (com backup).
 | 3 | ~~**Limpar a resposta do chat** antes de imprimir~~ **feito e juntado (v1.16.1, 13/10)** | verificar / observação | — |
 | 4a | ~~**Medir a troca de modelos locais**~~ **feita em 13/10:** `gemma3:1b` 6,56 s e `qwen3:1.7b` 11,06 s (<= 15 s = **aprovado, escolha local fica**; demais modelos > 15 s descartados) | verificar / observação | — |
 | 6 | ~~**A2** — frase normal vira proposta de comando~~ **feita em 13/10 (v1.17.0, ramo `a2-proposta-comando`)**; leitura local roda direto, o resto pede s/n | decidir / proposta | — |
-| 4b | ~~**Modo automático — desenho** (T11 etapa 3)~~ **escrito em 13/10 (ramo `4b-desenho-modo-automatico`, `docs/modo_automatico.md`)**; falta a revisão do Claude e as decisões D1–D8 do Flavio | decidir / proposta | — |
+| 4b | ~~**Modo automático — desenho** (T11 etapa 3)~~ **desenho corrigido após revisão do Claude e D9-b (ramo `4b-desenho-modo-automatico`)**; falta o "pode juntar" do Flavio | decidir / proposta | — |
 | 4c | **Modo automático — código** (`usar automatico`, desligado por padrão): escolha local rápido/inteligente, plano B de nuvem já existente e subida local→nuvem só pela regra do desenho | decidir / execução autorizada | Sonnet alto + revisão independente |
 | 4d | **Verificador com erros plantados:** medir se a verificação cruzada pega erro de verdade (texto fixo, sem dado pessoal, no estilo do `avaliar_t21.py`). **Inclui (13/10):** um verificador local (outro modelo local conferindo; só depois do 4a) | verificar / observação | Sonnet médio |
 | 4e | **Extrair as regras de privacidade para um módulo só** (`privacidade.py`), sem mudar o comportamento (golden como na T23); passa a governar o sistema. Depois da B5 (feita e juntada) | decidir / observação | Opus alto |

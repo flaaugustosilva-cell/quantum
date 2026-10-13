@@ -12,8 +12,10 @@ Antes de qualquer tarefa, leia:
 4. `ARQUITETURA.md` (tabela de arquivos e comandos) e `LIMPEZA.md` (scripts e classe B):
    **não leia inteiros**; use `grep -n "<arquivo>"` e leia só a linha que a tarefa toca.
 
-Só o Claude Code programa (Copilot aposentado em 09/10/2026). No início de cada
-tarefa, diga ao Flavio qual modelo e esforço usar. Um chat por tarefa.
+Desde 13/10/2026 o Gemini programa em teste (ver `GEMINI.md` e `docs/teste_gemini.md`); o Claude Code
+faz a revisão independente, só de leitura, e as tarefas que o Flavio pedir a ele. Quando for ele quem
+programa, siga o fluxo abaixo. No início de cada tarefa, diga ao Flavio qual modelo e esforço usar. Um
+chat por tarefa.
 
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 

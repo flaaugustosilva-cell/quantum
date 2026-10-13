@@ -61,10 +61,11 @@ Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo, id
 
 ## Quem faz o quê
 
-Desde 09/10/2026: **só o Claude Code programa**; o Copilot está aposentado e o
-Flavio decide o merge (ver "Fluxo de trabalho" e "Economia do limite do plano"
-no `PROJETO.md`). Onde o texto antigo de uma tarefa diz "Copilot", leia
-"Claude Code"; os campos de modelo e esforço continuam valendo.
+Desde 09/10/2026 o Copilot está aposentado e o Flavio decide o merge. **Desde 13/10/2026 o Gemini
+programa em teste** (`GEMINI.md`, `docs/teste_gemini.md`); o Claude Code revisa as tarefas de risco, só
+leitura. Onde o texto antigo diz "Copilot" ou "Claude Code", leia o agente que programa; "Sonnet" e "Opus"
+nos campos de modelo valem como nível: o Gemini usa o mais forte do plano nas tarefas de risco e o rápido
+nas simples, e "Opus alto" para revisão fica com o Claude.
 
 | Responsável | Tipo de tarefa |
 |---|---|

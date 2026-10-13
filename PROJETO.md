@@ -227,14 +227,23 @@ Todos os testes precisam passar. Os testes **não** usam rede nem Ollama
 
 ## Fluxo de trabalho
 
-Desde 09/10/2026 o código é feito **só pelo Claude Code** (decisão do Flavio:
+Desde 09/10/2026 o código foi feito **só pelo Claude Code** (decisão do Flavio:
 processo mais rápido, mais autônomo e econômico no limite do plano). O Copilot
 está aposentado.
+
+**Teste do Gemini (decisão do Flavio, 13/10/2026):** o Gemini (Antigravity) passa a programar
+as tarefas, seguindo o `GEMINI.md`, **só no clone limpo sem a pasta `dados/`** e só depois de o
+Flavio conferir a política de dados do Antigravity (recusar o treino). O Claude Code fica como
+**revisor independente, só de leitura**, das tarefas que mexem em privacidade, no portão ou em
+arquivo que governa o sistema, e faz a auditoria de marco: quem programou não audita. Critérios,
+veredito e placar em [`docs/teste_gemini.md`](docs/teste_gemini.md), escritos antes de medir. Onde
+este documento diz "Claude Code" no ciclo abaixo, leia o agente que está programando.
 
 | Quem | Papel |
 |---|---|
 | **Flavio** | Escolhe a tarefa, roda as medições reais no PC (roteiros, Ollama) e decide o merge dizendo "pode juntar" |
-| **Claude Code** | Planeja, implementa, testa, revisa, documenta e faz o Git por ele (ramo, commit, push, merge depois do "pode juntar") |
+| **Gemini (Antigravity)** | Em teste: planeja, implementa, testa, documenta e faz o Git (ramo, commit, push, merge depois do "pode juntar") |
+| **Claude Code** | Revisão independente só de leitura e auditoria de marco; faz as tarefas que o Flavio pedir a ele; plano de reserva se o teste reprovar |
 | **GPT** | Opcional: conteúdo e casos de teste em português; não escreve código nem decide versões |
 
 ### Ciclo de uma tarefa

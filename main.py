@@ -146,7 +146,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.17.0"
+VERSAO = "1.17.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1675,6 +1675,50 @@ class Nucleo:
             fontes,
         )
 
+    def _tratar_proposta(self, proposta):
+        """Trata e executa (ou pede confirmação para) uma proposta de comando (A2)."""
+        if proposta.nivel == 1:
+            escrever(f"→ Proposta: {proposta.comando_completo}")
+            if proposta.comando == "sistema":
+                mostrar_estado_sistema(self.portao)
+            elif proposta.comando == "status":
+                mostrar_status(self.engine)
+            elif proposta.comando == "provedores":
+                mostrar_provedores(self.engine)
+            elif proposta.comando == "fatos":
+                mostrar_fatos(self.fatos)
+            elif proposta.comando == "buscar experiencia":
+                encontrados = experiencias.buscar_experiencias(proposta.argumento)
+                if not encontrados:
+                    escrever("\nNenhuma experiência encontrada.\n")
+                else:
+                    escrever("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
+                    for registro in encontrados:
+                        escrever(experiencias.formatar_experiencia(registro))
+                        escrever()
+            return True
+
+        # Nível 2: Sai da máquina -> propõe o comando pronto, diz o destino e pede s/n
+        escrever(f"→ Proposta: {proposta.comando_completo}")
+        artigo = "ao" if proposta.destino == "OpenAlex" else "à"
+        escrever(f"A consulta será enviada {artigo} {proposta.destino}.")
+        try:
+            confirmacao = perguntar("Executar? (s/n): ")
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nOperação cancelada.\n")
+            return True
+
+        if confirmacao.strip().lower() in {"s", "sim"}:
+            if proposta.comando in {"wikipedia", "artigos"}:
+                self._executar_fonte_cientifica(proposta.comando, proposta.argumento)
+            elif proposta.comando == "ler":
+                self._executar_leitura_pagina(proposta.argumento)
+            elif proposta.comando == "pesquisar":
+                self._executar_pesquisa_web(f"pesquisar {proposta.argumento}")
+        else:
+            escrever("Operação cancelada.")
+        return True
+
     def _processar(self, entrada):
         entrada = entrada.strip()
         if not entrada:
@@ -1784,6 +1828,17 @@ class Nucleo:
                 fonte_cientifica["termo"],
             )
             return True
+
+        # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
+        # de is_web_search_request (evita que experiências ou enciclopédias vão à Tavily)
+        proposta = identificar_proposta(entrada)
+        if proposta is not None and proposta.comando in {
+            "wikipedia",
+            "artigos",
+            "buscar experiencia",
+        }:
+            return self._tratar_proposta(proposta)
+
         if orquestrador.is_web_search_request(entrada):
             self._executar_pesquisa_web(entrada)
             return True
@@ -1856,54 +1911,16 @@ class Nucleo:
             return True
 
         # Proposta determinística de comando a partir de frase normal (A2)
-        servico_pesq = servico_pesquisa_web()
-        nome_servico_pesq = (
-            nome_do_provedor(servico_pesq) if servico_pesq else "Tavily"
-        )
-        proposta = identificar_proposta(entrada, servico_pesquisa=nome_servico_pesq)
         if proposta is not None:
-            if proposta.nivel == 1:
-                escrever(f"→ Proposta: {proposta.comando_completo}")
-                if proposta.comando == "sistema":
-                    mostrar_estado_sistema(portao)
-                elif proposta.comando == "status":
-                    mostrar_status(engine)
-                elif proposta.comando == "provedores":
-                    mostrar_provedores(engine)
-                elif proposta.comando == "fatos":
-                    mostrar_fatos(fatos)
-                elif proposta.comando == "buscar experiencia":
-                    encontrados = experiencias.buscar_experiencias(proposta.argumento)
-                    if not encontrados:
-                        escrever("\nNenhuma experiência encontrada.\n")
-                    else:
-                        escrever("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
-                        for registro in encontrados:
-                            escrever(experiencias.formatar_experiencia(registro))
-                            escrever()
-                return True
-
-            # Nível 2: Sai da máquina -> propõe o comando pronto, diz o destino e pede s/n
-            escrever(f"→ Proposta: {proposta.comando_completo}")
-            artigo = "ao" if proposta.destino == "OpenAlex" else "à"
-            escrever(f"A consulta será enviada {artigo} {proposta.destino}.")
-            try:
-                confirmacao = perguntar("Executar? (s/n): ")
-            except (KeyboardInterrupt, EOFError):
-                escrever("\nOperação cancelada.\n")
-                return True
-
-            if confirmacao.strip().lower() in {"s", "sim"}:
-                if proposta.comando in {"wikipedia", "artigos"}:
-                    self._executar_fonte_cientifica(proposta.comando, proposta.argumento)
-                elif proposta.comando == "ler":
-                    self._executar_leitura_pagina(proposta.argumento)
-                elif proposta.comando == "pesquisar":
-                    self._executar_pesquisa_web(f"pesquisar {proposta.argumento}")
-            else:
-                escrever("Operação cancelada.")
-            return True
-
+            if proposta.comando == "pesquisar":
+                servico_pesq = servico_pesquisa_web()
+                nome_servico_pesq = (
+                    nome_do_provedor(servico_pesq) if servico_pesq else "Tavily"
+                )
+                proposta = identificar_proposta(
+                    entrada, servico_pesquisa=nome_servico_pesq
+                )
+            return self._tratar_proposta(proposta)
         inicio_resposta = _agora()
         try:
             resultado_orquestracao = orquestrador.executar(

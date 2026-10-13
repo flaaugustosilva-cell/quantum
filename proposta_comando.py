@@ -233,7 +233,7 @@ def identificar_proposta(
     m_exp = _PADRAO_BUSCAR_EXP.fullmatch(normalizado)
     if m_exp:
         inicio = m_exp.start("termo")
-        termo = _limpar_pontuacao_borda(bruto[inicio:])
+        termo = _limpar_pontuacao_borda(limpo[inicio:])
         if termo:
             return PropostaComando(
                 comando="buscar experiencia",
@@ -247,7 +247,7 @@ def identificar_proposta(
         m = padrao.fullmatch(normalizado)
         if m:
             inicio = m.start("termo")
-            termo = _limpar_pontuacao_borda(bruto[inicio:])
+            termo = _limpar_pontuacao_borda(limpo[inicio:])
             if termo:
                 return PropostaComando(
                     comando="wikipedia",
@@ -261,7 +261,7 @@ def identificar_proposta(
         m = padrao.fullmatch(normalizado)
         if m:
             inicio = m.start("termo")
-            termo = _limpar_pontuacao_borda(bruto[inicio:])
+            termo = _limpar_pontuacao_borda(limpo[inicio:])
             if termo:
                 return PropostaComando(
                     comando="artigos",
@@ -271,10 +271,10 @@ def identificar_proposta(
                     comando_completo=f"artigos {termo}",
                 )
 
-    m_ler = _PADRAO_LER.fullmatch(bruto) or _PADRAO_LER.fullmatch(normalizado)
+    m_ler = _PADRAO_LER.fullmatch(limpo) or _PADRAO_LER.fullmatch(normalizado)
     if m_ler:
         inicio = m_ler.start("link")
-        link = _limpar_pontuacao_borda(bruto[inicio:])
+        link = _limpar_pontuacao_borda(limpo[inicio:])
         if link:
             return PropostaComando(
                 comando="ler",
@@ -287,7 +287,7 @@ def identificar_proposta(
     m_pesq = _PADRAO_PESQUISAR.fullmatch(normalizado)
     if m_pesq:
         inicio = m_pesq.start("consulta")
-        consulta = _limpar_pontuacao_borda(bruto[inicio:])
+        consulta = _limpar_pontuacao_borda(limpo[inicio:])
         if consulta:
             return PropostaComando(
                 comando="pesquisar",

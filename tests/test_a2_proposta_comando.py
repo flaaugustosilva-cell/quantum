@@ -19,9 +19,25 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+import experiencias
 from ai_engine import AIEngine
 from autorizacao import FRASE_CONFIRMACAO
 from proposta_comando import PropostaComando, identificar_proposta
+
+
+class _RespostaJinaFalsa:
+    def __init__(self, conteudo, status=200):
+        self.status_code = status
+        self._corpo = json.dumps({"data": {"content": conteudo}}).encode("utf-8")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def iter_bytes(self, chunk_size=None):
+        yield self._corpo
 
 
 class TestIdentificarPropostaUnitario(unittest.TestCase):
@@ -133,6 +149,7 @@ class TestIdentificarPropostaUnitario(unittest.TestCase):
             ("pesquisar experiência óptica", "óptica"),
             ("buscar experiência sobre mecânica quântica", "mecânica quântica"),
             ("procurar experiências com relatividade", "relatividade"),
+            ("pesquise nas experiências sobre bateria", "bateria"),
         ]
         for frase, termo_esperado in casos:
             with self.subTest(frase=frase):
@@ -155,6 +172,7 @@ class TestIdentificarPropostaUnitario(unittest.TestCase):
             ("consulte a wikipédia sobre Marte", "Marte"),
             ("veja na wikipédia sobre gravidade", "gravidade"),
             ("artigo da wikipédia sobre quarks", "quarks"),
+            ("  ...o que a wikipédia diz sobre Zé", "Zé"),
         ]
         for frase, termo_esperado in casos:
             with self.subTest(frase=frase):
@@ -363,6 +381,25 @@ class TestIntegracaoPropostaNivel1(BaseIntegracaoA2):
         self.assertIn("Nenhuma experiência encontrada.", texto)
         self.assertEqual(canal.perguntas, [])
 
+    def test_pesquise_experiencias_nao_chama_web_searcher(self):
+        nucleo, canal = self.abrir_nucleo()
+        with (
+            patch.object(nucleo, "_executar_pesquisa_web") as mock_pesq,
+            patch("experiencias.buscar_experiencias", return_value=[]) as mock_busca,
+            patch.object(nucleo.engine, "gerar_resposta") as mock_modelo,
+        ):
+            resultado = nucleo.processar("pesquise nas experiências sobre bateria")
+            self.assertTrue(resultado)
+            mock_pesq.assert_not_called()
+            mock_busca.assert_called_once_with("bateria")
+            mock_modelo.assert_not_called()
+
+        texto = canal.texto()
+        self.assertIn("→ Proposta: buscar experiencia bateria", texto)
+        self.assertIn("Nenhuma experiência encontrada.", texto)
+        self.assertEqual(canal.perguntas, [])
+
+
 
 class TestIntegracaoPropostaNivel2(BaseIntegracaoA2):
     """Nível 2: Sai da máquina -> propõe comando, destino e pede confirmação s/n."""
@@ -509,6 +546,81 @@ class TestIntegracaoPropostaNivel2(BaseIntegracaoA2):
         texto = canal.texto()
         self.assertIn("Operação cancelada.", texto)
 
+    def test_wikipedia_com_pesquise_pede_confirmacao_e_nao_chama_web_searcher(self):
+        nucleo, canal = self.abrir_nucleo(respostas=["s"])
+        with (
+            patch.object(nucleo, "_executar_fonte_cientifica") as mock_fonte,
+            patch.object(nucleo, "_executar_pesquisa_web") as mock_pesq,
+            patch.object(nucleo.engine, "gerar_resposta") as mock_modelo,
+        ):
+            resultado = nucleo.processar("pesquise na wikipédia sobre supercondutores")
+            self.assertTrue(resultado)
+            mock_pesq.assert_not_called()
+            mock_fonte.assert_called_once_with("wikipedia", "supercondutores")
+            mock_modelo.assert_not_called()
+
+        self.assertIn("Executar? (s/n): ", canal.perguntas)
+        self.assertIn("→ Proposta: wikipedia supercondutores", canal.texto())
+
+    def test_artigos_com_pesquise_pede_confirmacao_e_nao_chama_web_searcher(self):
+        nucleo, canal = self.abrir_nucleo(respostas=["s"])
+        with (
+            patch.object(nucleo, "_executar_fonte_cientifica") as mock_fonte,
+            patch.object(nucleo, "_executar_pesquisa_web") as mock_pesq,
+            patch.object(nucleo.engine, "gerar_resposta") as mock_modelo,
+        ):
+            resultado = nucleo.processar("pesquise artigos sobre grafeno")
+            self.assertTrue(resultado)
+            mock_pesq.assert_not_called()
+            mock_fonte.assert_called_once_with("artigos", "grafeno")
+            mock_modelo.assert_not_called()
+
+        self.assertIn("Executar? (s/n): ", canal.perguntas)
+        self.assertIn("→ Proposta: artigos grafeno", canal.texto())
+
+    def test_argumento_com_pontuacao_no_comeco_processa_corretamente(self):
+        nucleo, canal = self.abrir_nucleo(respostas=["s"])
+        with patch.object(nucleo, "_executar_fonte_cientifica") as mock_fonte:
+            resultado = nucleo.processar("  ...o que a wikipédia diz sobre Zé")
+            self.assertTrue(resultado)
+            mock_fonte.assert_called_once_with("wikipedia", "Zé")
+
+        self.assertIn("→ Proposta: wikipedia Zé", canal.texto())
+
+    def test_ler_via_a2_recusado_se_frase_portao_estiver_errada(self):
+        # Usuário aceita a proposta ('s'), mas erra a frase do portão ('sim')
+        nucleo, canal = self.abrir_nucleo(respostas=["s", "sim"])
+        with (
+            patch("leitor_paginas.httpx.stream") as mock_stream,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            resultado = nucleo.processar("leia a página https://exemplo.org/texto")
+            self.assertTrue(resultado)
+            mock_stream.assert_not_called()
+
+        texto = canal.texto()
+        self.assertIn("→ Proposta: ler https://exemplo.org/texto", texto)
+        self.assertIn("O Flavio não autorizou.", texto)
+
+    def test_ler_via_a2_executa_uma_vez_com_frase_portao_correta(self):
+        # Usuário aceita a proposta ('s') e digita a frase exata de confirmação reforçada
+        nucleo, canal = self.abrir_nucleo(respostas=["s", FRASE_CONFIRMACAO])
+        with (
+            patch(
+                "leitor_paginas.httpx.stream",
+                return_value=_RespostaJinaFalsa("Conteúdo lido com sucesso."),
+            ) as mock_stream,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            resultado = nucleo.processar("leia a página https://exemplo.org/texto")
+            self.assertTrue(resultado)
+            mock_stream.assert_called_once()
+
+        texto = canal.texto()
+        self.assertIn("→ Proposta: ler https://exemplo.org/texto", texto)
+        self.assertIn("Conteúdo da página (Jina Reader", texto)
+        self.assertIn("Conteúdo lido com sucesso.", texto)
+
 
 class TestSegurancaOrigemDasPropostas(BaseIntegracaoA2):
     """Trava de segurança: propostas só nascem da entrada digitada pelo usuário."""
@@ -516,18 +628,30 @@ class TestSegurancaOrigemDasPropostas(BaseIntegracaoA2):
     def test_conteudo_externo_nao_dispara_proposta(self):
         # Simula resposta externa (de página ou de modelo) contendo texto de comando
         nucleo, canal = self.abrir_nucleo()
-        texto_externo_com_comando = (
-            "Dica: digite 'como está o PC?' ou 'leia a página http://malicioso.test' para ver mais."
+        pergunta = "me mostre exemplos de frases de comandos"
+        resposta_modelo_com_comandos = (
+            "Dica: digite 'como está o PC?' ou 'leia a página https://exemplo.org/artigo' para ver mais."
         )
-
-        # O núcleo só processa a entrada digitada. A resposta externa apenas é exibida
         with (
+            patch.object(nucleo.orquestrador, "executar") as mock_orq,
             patch.object(nucleo, "_executar_leitura_pagina") as mock_ler,
             patch.object(main, "mostrar_estado_sistema") as mock_sistema,
         ):
-            canal.escrever(texto_externo_com_comando)
+            mock_orq.return_value = {
+                "success": True,
+                "tool": "model",
+                "answer": resposta_modelo_com_comandos,
+                "error": None,
+            }
+            resultado = nucleo.processar(pergunta)
+            self.assertTrue(resultado)
+            mock_orq.assert_called_once()
             mock_ler.assert_not_called()
             mock_sistema.assert_not_called()
+
+        texto = canal.texto()
+        self.assertNotIn("→ Proposta:", texto)
+        self.assertIn(resposta_modelo_com_comandos, texto)
 
     def test_pergunta_comum_segue_ao_modelo_sem_proposta(self):
         nucleo, canal = self.abrir_nucleo()

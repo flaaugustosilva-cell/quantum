@@ -21,7 +21,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 "autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
 **Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54),
-T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). Item 4, B5 (v1.16.2, juntado em 13/10, `895266f`). Item 4a, medir troca de modelos locais (13/10). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
+T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). Item 4, B5 (v1.16.2, juntado em 13/10, `895266f`). Item 4a, medir troca de modelos locais (13/10). Item 6, A2 (v1.17.0, 13/10). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
 da raiz (com backup).
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
@@ -31,7 +31,7 @@ da raiz (com backup).
 | 2 | ~~**T21 fase 1b** — `analisar nuvem`~~ **feita, juntada e aprovada no PC pelo Flavio (S1–S4, 12/10, v1.16.0)** | compreender / execução autorizada | — |
 | 3 | ~~**Limpar a resposta do chat** antes de imprimir~~ **feito e juntado (v1.16.1, 13/10)** | verificar / observação | — |
 | 4a | ~~**Medir a troca de modelos locais**~~ **feita em 13/10:** `gemma3:1b` 6,56 s e `qwen3:1.7b` 11,06 s (<= 15 s = **aprovado, escolha local fica**; demais modelos > 15 s descartados) | verificar / observação | — |
-| 6 | **A2** — frase normal vira proposta de comando ("como está o PC?" → `sistema`; leitura local roda, o resto pede s/n). **Sobe para antes do 4b (pedido do Flavio, 13/10):** hoje o modelo local só responde, sem ferramenta | decidir / proposta | Sonnet alto + revisão independente (Claude, só leitura) |
+| 6 | ~~**A2** — frase normal vira proposta de comando~~ **feita em 13/10 (v1.17.0, ramo `a2-proposta-comando`)**; leitura local roda direto, o resto pede s/n | decidir / proposta | — |
 | 4b | **Modo automático — desenho** (T11 etapa 3): quando o QUANTUM pode escolher modelo local ou nuvem sozinho, quando nunca; lista rígida do que jamais sobe. Depende da B5 (feita e juntada, v1.16.2) | decidir / proposta | Desenho: Opus alto |
 | 4c | **Modo automático — código** (`usar automatico`, desligado por padrão): escolha local rápido/inteligente, plano B de nuvem já existente e subida local→nuvem só pela regra do desenho | decidir / execução autorizada | Sonnet alto + revisão independente |
 | 4d | **Verificador com erros plantados:** medir se a verificação cruzada pega erro de verdade (texto fixo, sem dado pessoal, no estilo do `avaliar_t21.py`). **Inclui (13/10):** um verificador local (outro modelo local conferindo; só depois do 4a) | verificar / observação | Sonnet médio |

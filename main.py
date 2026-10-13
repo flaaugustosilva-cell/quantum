@@ -10,6 +10,7 @@ from datetime import datetime
 from urllib.parse import urlsplit
 
 from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
+from proposta_comando import identificar_proposta
 from ai_engine import (
     AIEngine,
     ErroProvedor,
@@ -145,7 +146,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.16.2"
+VERSAO = "1.17.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1595,6 +1596,129 @@ class Nucleo:
             JANELA_NUVEM, removidos, caracteres_enviados, caracteres_originais,
         )
 
+    def _executar_fonte_cientifica(self, tipo_fonte, termo):
+        try:
+            nome_fonte = tipo_fonte.lower()
+            resultado_fonte = consultar_fonte_cientifica(
+                nome_fonte,
+                (termo or "").strip(),
+            )
+            if isinstance(resultado_fonte, dict) and resultado_fonte.get("success"):
+                tipo = (
+                    "wikipedia"
+                    if nome_fonte in {"wikipedia", "wikipédia"}
+                    else "artigos"
+                )
+                fontes = (
+                    _fontes_da_wikipedia(resultado_fonte)
+                    if tipo == "wikipedia"
+                    else []
+                )
+                self.ultima_fonte = _criar_registro_fonte(
+                    tipo,
+                    resultado_fonte.get("answer", ""),
+                    fontes,
+                )
+        except KeyboardInterrupt:
+            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+
+    def _executar_leitura_pagina(self, link):
+        self.interrupcao_confirmacao["ocorreu"] = False
+        try:
+            resultado_leitura = consultar_pagina(link, self.portao)
+            if self.interrupcao_confirmacao["ocorreu"]:
+                raise KeyboardInterrupt
+            if isinstance(resultado_leitura, dict) and resultado_leitura.get("success"):
+                self.ultima_fonte = _criar_registro_fonte(
+                    "ler",
+                    resultado_leitura.get("answer", ""),
+                    [],
+                )
+        except KeyboardInterrupt:
+            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+        finally:
+            self.interrupcao_confirmacao["ocorreu"] = False
+
+    def _executar_pesquisa_web(self, entrada_ou_comando):
+        servico = servico_pesquisa_web()
+        if servico is not None and self.engine.provedor_atual != servico:
+            escrever(
+                f"⚠️ A pesquisa web enviará a consulta à "
+                f"{nome_do_provedor(servico)}."
+            )
+        try:
+            resultado_pesquisa = self.orquestrador.executar(
+                entrada_ou_comando, servico_pesquisa=servico
+            )
+        except KeyboardInterrupt:
+            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+            return
+        if not resultado_pesquisa["success"]:
+            escrever(
+                f"\n⚠️ Pesquisa web indisponível: "
+                f"{resultado_pesquisa['error']}\n"
+            )
+            return
+
+        nome_servico = nome_do_provedor(
+            resultado_pesquisa.get("service") or servico
+        )
+        mostrar_resultado_externo(
+            f"Resultado da pesquisa web ({nome_servico}; "
+            "conteúdo externo, não verificado):",
+            resultado_pesquisa,
+        )
+        fontes = _fontes_da_pesquisa(resultado_pesquisa)
+        self.ultima_fonte = _criar_registro_fonte(
+            "pesquisar",
+            resultado_pesquisa.get("answer", ""),
+            fontes,
+        )
+
+    def _tratar_proposta(self, proposta):
+        """Trata e executa (ou pede confirmação para) uma proposta de comando (A2)."""
+        if proposta.nivel == 1:
+            escrever(f"→ Proposta: {proposta.comando_completo}")
+            if proposta.comando == "sistema":
+                mostrar_estado_sistema(self.portao)
+            elif proposta.comando == "status":
+                mostrar_status(self.engine)
+            elif proposta.comando == "provedores":
+                mostrar_provedores(self.engine)
+            elif proposta.comando == "fatos":
+                mostrar_fatos(self.fatos)
+            elif proposta.comando == "buscar experiencia":
+                encontrados = experiencias.buscar_experiencias(proposta.argumento)
+                if not encontrados:
+                    escrever("\nNenhuma experiência encontrada.\n")
+                else:
+                    escrever("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
+                    for registro in encontrados:
+                        escrever(experiencias.formatar_experiencia(registro))
+                        escrever()
+            return True
+
+        # Nível 2: Sai da máquina -> propõe o comando pronto, diz o destino e pede s/n
+        escrever(f"→ Proposta: {proposta.comando_completo}")
+        artigo = "ao" if proposta.destino == "OpenAlex" else "à"
+        escrever(f"A consulta será enviada {artigo} {proposta.destino}.")
+        try:
+            confirmacao = perguntar("Executar? (s/n): ")
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nOperação cancelada.\n")
+            return True
+
+        if confirmacao.strip().lower() in {"s", "sim"}:
+            if proposta.comando in {"wikipedia", "artigos"}:
+                self._executar_fonte_cientifica(proposta.comando, proposta.argumento)
+            elif proposta.comando == "ler":
+                self._executar_leitura_pagina(proposta.argumento)
+            elif proposta.comando == "pesquisar":
+                self._executar_pesquisa_web(f"pesquisar {proposta.argumento}")
+        else:
+            escrever("Operação cancelada.")
+        return True
+
     def _processar(self, entrada):
         entrada = entrada.strip()
         if not entrada:
@@ -1654,23 +1778,7 @@ class Nucleo:
             return True
         pedido_leitura_pagina = _PADRAO_LEITOR_PAGINAS.fullmatch(entrada)
         if pedido_leitura_pagina and not entrada.rstrip().endswith("?"):
-            interrupcao_confirmacao["ocorreu"] = False
-            try:
-                resultado_leitura = consultar_pagina(
-                    pedido_leitura_pagina.group(1), portao
-                )
-                if interrupcao_confirmacao["ocorreu"]:
-                    raise KeyboardInterrupt
-                if isinstance(resultado_leitura, dict) and resultado_leitura.get("success"):
-                    self.ultima_fonte = _criar_registro_fonte(
-                        "ler",
-                        resultado_leitura.get("answer", ""),
-                        [],
-                    )
-            except KeyboardInterrupt:
-                escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
-            finally:
-                interrupcao_confirmacao["ocorreu"] = False
+            self._executar_leitura_pagina(pedido_leitura_pagina.group(1))
             return True
         if cmd == "status": mostrar_status(engine); return True
         if cmd == "provedores": mostrar_provedores(engine); return True
@@ -1715,70 +1823,24 @@ class Nucleo:
             return True
         fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
         if fonte_cientifica and not entrada.strip().endswith("?"):
-            try:
-                nome_fonte = fonte_cientifica["fonte"].lower()
-                resultado_fonte = consultar_fonte_cientifica(
-                    nome_fonte,
-                    (fonte_cientifica["termo"] or "").strip(),
-                )
-                if isinstance(resultado_fonte, dict) and resultado_fonte.get("success"):
-                    tipo_fonte = (
-                        "wikipedia"
-                        if nome_fonte in {"wikipedia", "wikipédia"}
-                        else "artigos"
-                    )
-                    fontes = (
-                        _fontes_da_wikipedia(resultado_fonte)
-                        if tipo_fonte == "wikipedia"
-                        else []
-                    )
-                    self.ultima_fonte = _criar_registro_fonte(
-                        tipo_fonte,
-                        resultado_fonte.get("answer", ""),
-                        fontes,
-                    )
-            except KeyboardInterrupt:
-                # Ctrl+C durante a consulta: volta ao prompt, sem erro longo.
-                escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+            self._executar_fonte_cientifica(
+                fonte_cientifica["fonte"],
+                fonte_cientifica["termo"],
+            )
             return True
-        if orquestrador.is_web_search_request(entrada):
-            # A consulta sai do provedor atual para outro serviço: avisa
-            # antes de enviar, dizendo qual (a Tavily, se houver chave; sem
-            # chave, nada é enviado e a pesquisa avisa que não há serviço).
-            servico = servico_pesquisa_web()
-            if servico is not None and engine.provedor_atual != servico:
-                escrever(
-                    f"⚠️ A pesquisa web enviará a consulta à "
-                    f"{nome_do_provedor(servico)}."
-                )
-            try:
-                resultado_pesquisa = orquestrador.executar(
-                    entrada, servico_pesquisa=servico
-                )
-            except KeyboardInterrupt:
-                escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
-                return True
-            if not resultado_pesquisa["success"]:
-                escrever(
-                    f"\n⚠️ Pesquisa web indisponível: "
-                    f"{resultado_pesquisa['error']}\n"
-                )
-                return True
 
-            nome_servico = nome_do_provedor(
-                resultado_pesquisa.get("service") or servico
-            )
-            mostrar_resultado_externo(
-                f"Resultado da pesquisa web ({nome_servico}; "
-                "conteúdo externo, não verificado):",
-                resultado_pesquisa,
-            )
-            fontes = _fontes_da_pesquisa(resultado_pesquisa)
-            self.ultima_fonte = _criar_registro_fonte(
-                "pesquisar",
-                resultado_pesquisa.get("answer", ""),
-                fontes,
-            )
+        # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
+        # de is_web_search_request (evita que experiências ou enciclopédias vão à Tavily)
+        proposta = identificar_proposta(entrada)
+        if proposta is not None and proposta.comando in {
+            "wikipedia",
+            "artigos",
+            "buscar experiencia",
+        }:
+            return self._tratar_proposta(proposta)
+
+        if orquestrador.is_web_search_request(entrada):
+            self._executar_pesquisa_web(entrada)
             return True
 
         entrada_normalizada = sem_acentos(entrada)
@@ -1848,6 +1910,17 @@ class Nucleo:
             )
             return True
 
+        # Proposta determinística de comando a partir de frase normal (A2)
+        if proposta is not None:
+            if proposta.comando == "pesquisar":
+                servico_pesq = servico_pesquisa_web()
+                nome_servico_pesq = (
+                    nome_do_provedor(servico_pesq) if servico_pesq else "Tavily"
+                )
+                proposta = identificar_proposta(
+                    entrada, servico_pesquisa=nome_servico_pesq
+                )
+            return self._tratar_proposta(proposta)
         inicio_resposta = _agora()
         try:
             resultado_orquestracao = orquestrador.executar(

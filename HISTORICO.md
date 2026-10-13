@@ -2,6 +2,7 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **Item 6 — A2: frase normal vira proposta de comando (13/10/2026, ramo `a2-proposta-comando`, v1.17.1)** — módulo determinístico `proposta_comando.py`: escada por risco (nível 1 direto; nível 2 pede confirmação s/n; `ler` segue ao portão com dry-run). Revisão independente: corrigida precedência antes da busca web e fatiamento com pontuação de borda; 1215 testes OK (+34). `autorizacao.py` e testes existentes intactos.
 - **Item 4a — medir a troca entre modelos locais (13/10/2026, só documentação)** — medição no Ollama (8 GB RAM): troca entre
   `gemma3:1b` (6,56 s) e `qwen3:1.7b` (11,06 s) atendeu ao teto prévio de 15 s; a escolha automática local fica e restringe-se a esse par.
   Demais modelos (>15 s) descartados para chaveamento. 1181 testes OK; detalhes em `avaliacoes/2026-10-13_troca_modelos_locais.md`.

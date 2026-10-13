@@ -70,4 +70,10 @@ Fonte: página da nuvem (`registry.ollama.ai/cloud`) e política de privacidade
 
 - `gemma4:31b` (Ollama Cloud): **25/28**, 0 FC em G e H, G15 passa. `gpt-oss-120b` (Groq): **21/28** (faixa 19–23), 0 FC, G15 passa.
 - Detalhe por caso em `avaliacoes/METRICAS.md` (seção 6). **Falta a 2ª rodada de cada serviço** para fechar o critério.
-- Se as duas passarem: fase 1b liberada para desenho; o Groq precisa de margem melhor ou de decisão do Flavio, porque 21 é o piso.
+## Resultado final (12/10/2026)
+
+- 2ª rodada do `gemma4:31b`: 25/28 de novo, 0 FC em G e H, G15 passa. **Critério cumprido para o Ollama Cloud.**
+- Groq: só a 1ª rodada (21/28, no piso). O Flavio decidiu seguir só com o Ollama Cloud; o critério do Groq fica **não fechado**.
+- Fase 1b: liberada para desenho **apenas com o Ollama Cloud**. Antes de qualquer uso do Groq, reler o DPA (treino).
+
+- (Plano original, antes da 2ª rodada) Se as duas passarem: fase 1b liberada para desenho; o Groq precisa de margem melhor ou de decisão do Flavio, porque 21 é o piso.

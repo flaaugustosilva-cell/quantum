@@ -21,7 +21,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 "autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
 **Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54),
-T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, no ramo `limpar-resposta-chat`, aguarda o "pode juntar"). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
+T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
 da raiz (com backup).
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
@@ -29,24 +29,29 @@ da raiz (com backup).
 | 0 | **Pendências:** limpar ramos juntados; "pode juntar" da `t21k` (**feito em 12/10**); arrumar documentos (**feito em 12/10**) | verificar / observação | Sonnet médio |
 | 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures. **Feita em 12/10:** `gemma4:31b` (Ollama Cloud) 25/28 nas 2 rodadas, 0 FC, G15 passa = **critério cumprido**; Groq 21/28 em 1 rodada, sem 2ª (Flavio seguiu só com o Ollama Cloud) | verificar / observação | Sonnet médio |
 | 2 | ~~**T21 fase 1b** — `analisar nuvem`~~ **feita, juntada e aprovada no PC pelo Flavio (S1–S4, 12/10, v1.16.0)** | compreender / execução autorizada | — |
-| 3 | ~~**Limpar a resposta do chat** antes de imprimir~~ **feito no ramo `limpar-resposta-chat` (v1.16.1), aguarda o "pode juntar"** | verificar / observação | — |
-| 4 | **B5** — nome dito na frase (mesmo sem estar salvo) pula a verificação cruzada, como o `PROJETO.md` já diz | verificar / observação | Sonnet alto + revisão independente |
+| 3 | ~~**Limpar a resposta do chat** antes de imprimir~~ **feito e juntado (v1.16.1, 13/10)** | verificar / observação | — |
+| 4 | **B5** — nome dito na frase (mesmo sem estar salvo) pula a verificação cruzada, como o `PROJETO.md` já diz. **Inclui (13/10):** plano B e verificador passam à comparação rígida de dado pessoal (sem acento, por palavra do nome) | verificar / observação | Sonnet alto + revisão independente |
 | 4a | **Medir a troca entre modelos locais** (`gemma3:1b` rápido × `qwen3:1.7b` padrão; `ollama ps` e 2 testes à mão). Se a troca passar de ~15 s, a escolha automática local é cancelada | verificar / observação | Sonnet médio (o Flavio mede) |
 | 4b | **Modo automático — desenho** (T11 etapa 3): quando o QUANTUM pode escolher modelo local ou nuvem sozinho, quando nunca; lista rígida do que jamais sobe. Depende do item 4 (B5) | decidir / proposta | Desenho: Opus alto |
 | 4c | **Modo automático — código** (`usar automatico`, desligado por padrão): escolha local rápido/inteligente, plano B de nuvem já existente e subida local→nuvem só pela regra do desenho | decidir / execução autorizada | Sonnet alto + revisão independente |
+| 4d | **Verificador com erros plantados:** medir se a verificação cruzada pega erro de verdade (texto fixo, sem dado pessoal, no estilo do `avaliar_t21.py`) | verificar / observação | Sonnet médio |
+| 4e | **Extrair as regras de privacidade para um módulo só** (`privacidade.py`), sem mudar o comportamento (golden como na T23); passa a governar o sistema. Depois do 4 | decidir / observação | Opus alto |
+| 4f | **Registro de provedores** (hoje espalhado em `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), **sem** provedor novo; a NVIDIA segue em "Depois" | decidir / observação | Sonnet alto |
 | 5 | **T30** — desenho da interface fora do terminal (A: página local; B: tkinter) e **fase 1** (só espelha o terminal) | perceber / observação | Desenho: Opus alto; código: Sonnet alto + revisão Opus |
 | 6 | **A2** — frase normal vira proposta de comando ("como está o PC?" → `sistema`; leitura local roda, o resto pede s/n) | decidir / proposta | Sonnet alto |
 | 7 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
 | 8 | **T20a** — consulta de CVE no NVD (`cve CVE-AAAA-NNNN`, código validado por regex) | investigar / observação | Sonnet médio; revisão Opus alto |
 | 9 | **T20b** — auditoria do próprio código por regras fixas (mexe no registro do portão) | investigar / diagnóstico | Desenho: Opus alto; código: Sonnet médio |
 | 10 | **Ler arquivos de uma pasta permitida** (`biblioteca/`, `.txt` e `.md` primeiro; PDF só com decisão sobre dependência); arquivo local = só local | perceber / observação | Desenho: Opus alto; código: Sonnet médio |
-| 11 | **Auditoria de marco** antes da primeira ferramenta que altere algo (T12, T13 e T14 já feitas) | verificar / proposta | Opus alto, uma rodada |
+| 11 | **Auditoria de marco** antes da primeira ferramenta que altere algo (T12, T13 e T14 já feitas). **Junto:** desenho do nível "leitura externa" e dos campos verificar/reverter no registro do portão (13/10) | verificar / proposta | Opus alto, uma rodada |
 | 12 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
 | 13 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível (só depois do 11) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
 | 14 | **T30 fase 2** — aprovar ações pela interface (só depois da T29, com desenho Opus alto) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
 
 **Cancelado em 12/10 e reaberto na mesma noite (pedido do Flavio):** T11 etapa 2, agora como 4a/4b/4c, com os modelos que sobraram. O provedor NVIDIA foi para "Depois".
 **Congelado em 12/10 (D1):** a trilha local do Bloco G (T21l guardada no ramo `t21l-viabilidade`, sem juntar). Volta só se a T21m falhar.
+
+**Soltos (sem dependência, a qualquer hora, 13/10):** registro local só de números (tempos e tokens, nunca texto) em `dados/` (Sonnet médio); aviso de janela de contexto cheia no chat (Sonnet baixo). Origem: avaliação externa de 13/10, ver `BACKLOG-REFERENCIA.md`, "Depois".
 
 **Adiado de propósito** (só com decisão do Flavio e medição): multiagente, execução
 concorrente e `contratos.py`; a "QUANTUM Linguagem" completa; voz; redes sociais;

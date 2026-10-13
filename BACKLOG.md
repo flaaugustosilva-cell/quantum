@@ -22,13 +22,12 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 
 **Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54),
 T19c, M1. **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
-da raiz (com backup). **Pendência de Git:** apagar no GitHub os ramos `t19c-acesso-aberto`, `t21g-ordens-no-prompt`,
-`t21h-g5-citacao-multilinha` e `t21j-triagem-casos` (já juntados; o ambiente do Claude não consegue apagar).
+da raiz (com backup).
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
 |---|---|---|---|
 | 0 | **Pendências:** limpar ramos juntados; "pode juntar" da `t21k` (**feito em 12/10**); arrumar documentos (**feito em 12/10**) | verificar / observação | Sonnet médio |
-| 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures; precisa liberar nuvem no `avaliar_t21.py` | verificar / observação | Sonnet médio |
+| 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures. **Código juntado; 1ª rodada: `gemma4:31b` 25/28, Groq 21/28, 0 FC; falta a 2ª rodada por serviço** | verificar / observação | Sonnet médio |
 | 2 | **T21 fase 1b** — `analisar` na nuvem pelo portão (texto público, sem histórico, nome, fatos nem plano B), **só se a T21m der ≥21/28 e 0 FC** | compreender / execução autorizada | Desenho: Opus alto; código: Sonnet alto + revisão |
 | 3 | **Limpar a resposta do chat** antes de imprimir (escapes de terminal chegam crus à tela; não achatar indentação) | verificar / observação | Sonnet médio + revisão independente |
 | 4 | **B5** — nome dito na frase (mesmo sem estar salvo) pula a verificação cruzada, como o `PROJETO.md` já diz | verificar / observação | Sonnet alto + revisão independente |

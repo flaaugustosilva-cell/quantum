@@ -432,7 +432,9 @@ medir quanto tempo o Ollama leva para trocar entre 0.6b e 1.7b com 8 GB de
 RAM. Se a troca for lenta, a etapa é cancelada. Se valer: mensagens simples
 (saudação, agradecimento) no 0.6b; o resto no 1.7b.
 
-**Etapa 3 — modo `usar automatico`.** Ligado pelo Flavio. O QUANTUM escolhe
+**Etapa 3 — modo `usar automatico`.** **Desenho escrito em 13/10/2026 (item 4b): `docs/modo_automatico.md`**
+(porteiro por mensagem, lista rígida R1–R12, limites contra loop, decisões D1–D8 e critério de pronto do 4c); o
+código é o item 4c. Texto original: Ligado pelo Flavio. O QUANTUM escolhe
 entre local e nuvem, mostra sempre qual modelo respondeu e, ao usar a nuvem,
 envia só a pergunta atual, nunca o histórico nem os fatos criados em modo
 local. `usar local` desliga o modo automático.

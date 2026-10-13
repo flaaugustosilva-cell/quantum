@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **Item 4a — medir a troca entre modelos locais (13/10/2026, só documentação)** — medição no Ollama (8 GB RAM): troca entre
+  `gemma3:1b` (6,56 s) e `qwen3:1.7b` (11,06 s) atendeu ao teto prévio de 15 s; a escolha automática local fica e restringe-se a esse par.
+  Demais modelos (>15 s) descartados para chaveamento. 1181 testes OK; detalhes em `avaliacoes/2026-10-13_troca_modelos_locais.md`.
 - **Preparação do teste do Gemini (13/10/2026, só documentação)** — decisão do Flavio de testar o Gemini (Antigravity) programando todas as tarefas: novos `GEMINI.md` (regras, clone limpo sem `dados/`, não afirmar sem rodar) e `docs/teste_gemini.md` (critérios, veredito e placar escritos antes de medir); `PROJETO.md`, `BACKLOG.md` e `CLAUDE.md` ajustados.
   O Claude fica só como revisor independente (leitura) das tarefas de risco e na auditoria de marco. A B5 já estava juntada (`895266f`, v1.16.2).
 - **Item 4 — B5: nome dito na frase e comparação rígida no verificador e no plano B (13/10/2026, ramo `b5-nome-dito-na-frase`, v1.16.2; juntado no `main` em 13/10, `895266f`)** — regra única `bloqueia_envio_a_outra_nuvem` (`main.py`): sem acento e por palavra do nome (nome curto inteiro), pergunta que se apresenta mesmo sem nome salvo e nome dito em mensagem recente (inclusive trocado) pulam a verificação e o plano B; a tela diz o motivo. Lista de frases ampliada em `analise_nuvem.py` (é a única; arquivo que governa o sistema).

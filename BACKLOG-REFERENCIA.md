@@ -422,7 +422,7 @@ código não prova "sem risco", só detecta o que conhece (nome, fatos salvos, f
 é "ciência geral E nada seu detectado E modo ligado", com lista rígida de assuntos que nunca sobem (segurança
 cibernética, dados sensíveis, qualquer coisa vinda de memória ou de `dados/`). O item 4b (desenho) só começa depois da B5
 (feita e juntada em 13/10, v1.16.2). O item 4a decide se a escolha local vale a pena: se carregar o outro modelo passar de ~15 s com 8 GB de RAM, só
-ficam o plano B de nuvem e a subida local→nuvem.
+ficam o plano B de nuvem e a subida local→nuvem. **Medido e concluído em 13/10/2026 (item 4a):** troca `qwen3:1.7b` ➔ `gemma3:1b` (6,56 s) e `gemma3:1b` ➔ `qwen3:1.7b` (11,06 s) cumpriram o limite de <= 15 s; a escolha automática local **fica aprovada** para este par viável. Demais modelos instalados (`llama3.2:3b`, `MiniCPM5-2B`, `gemma4:e2b`, `gemma4:e4b`, `qwen3.5:2b`) passaram de 15 s e foram descartados para troca dinâmica. Detalhes em `avaliacoes/2026-10-13_troca_modelos_locais.md`.
 
 **Etapa 2 — CANCELADA em 12/10/2026 (decisão do Flavio, reorganização), depois reaberta (ver acima).** Foi escrita para o `qwen3:0.6b`, já descartado; o ganho com os modelos que sobraram é pequeno. Texto original, só para registro: **escolha entre modelos locais (só se valer a pena).** A medição
 pode ser feita à mão, sem esperar a T13: no PowerShell, `ollama ps` mostra

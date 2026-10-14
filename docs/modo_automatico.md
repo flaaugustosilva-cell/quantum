@@ -1,10 +1,10 @@
 # Modo automático — desenho (item 4b, T11 etapa 3)
 
-Escrito em 13/10/2026, **antes de qualquer código**, e corrigido após a revisão independente do Claude (Opus,
-esforço alto). Etapa: decidir. Autonomia: proposta (o código vem no item 4c). **O critério de pronto do 4c
-(seção 9) não muda depois de medir.** Depende da B5 (juntada, v1.16.2) e do item 4a (troca local aprovada só
-para o par `gemma3:1b` ↔ `qwen3:1.7b`). Decisões consolidadas do Flavio: D1–D9 (seção 8), incluindo D9-b
-(confirmação interativa `s/n` com pergunta exata na tela).
+Escrito em 13/10/2026, **antes de qualquer código**, e corrigido após a revisão independente do Claude (Sonnet 5.5,
+esforço médio, só leitura, 13/10) e uma conferência rápida; a revisão do CÓDIGO do 4c será do Opus, esforço alto (9.B).
+Etapa: decidir. Autonomia: proposta (o código vem no item 4c). **O critério de pronto do 4c (seção 9) não muda depois
+de medir.** Depende da B5 (juntada, v1.16.2) e do item 4a (troca local aprovada só para o par `gemma3:1b` ↔ `qwen3:1.7b`).
+Decisões consolidadas do Flavio: D1–D9 (seção 8), incluindo D9-b (confirmação interativa `s/n` com pergunta exata na tela).
 
 ## 1. O que o Flavio pediu e o que não muda
 
@@ -82,8 +82,8 @@ do portão foi descartada por enfraquecer o portão.
 
 **Subidas pontuais à nuvem (C2, D9-b):** as subidas em si **não são ferramentas** do portão (a conversa com o modelo
 nunca passou pelo portão; o comando `usar nuvem` também não passa). Por isso, cada subida é autorizada no fluxo do
-terminal sob uma **exceção nomeada** em "Regras que não podem quebrar" do `PROJETO.md` (idêntica em rigor à do
-`analisar nuvem`), carregando:
+terminal sob uma **exceção nomeada** em "Regras que não podem quebrar" do `PROJETO.md` (mais branda por envio:
+`s/n` em vez da frase, compensada por lista R1–R12, limite de tamanho, limite de 20 e frase ao ligar), carregando:
 1. Limite estrito de subidas por sessão (D5);
 2. Bloqueio léxico obrigatório pela lista rígida R1–R12 (seção 5);
 3. Limite rígido de tamanho (15 palavras e 120 caracteres);
@@ -98,9 +98,10 @@ terminal sob uma **exceção nomeada** em "Regras que não podem quebrar" do `PR
 4. **Tamanho restrito (C1-b):** a mensagem tem no máximo 15 palavras e no máximo 120 caracteres. Mensagens maiores
    ficam obrigatoriamente no local inteligente.
 5. **Frase única e início obrigatório por pergunta/profundidade (C1-a):** a mensagem precisa ser uma única oração
-   e começar obrigatoriamente por uma palavra/expressão interrogativa ou imperativa de ciência: "o que", "como",
-   "por que", "qual", "quais", "quando", "onde", "explique", "defina", "compare", "demonstre", "deduza", "derive",
-   "prove", "aprofunde". Não basta terminar com "?", nem conter essas palavras no meio da frase.
+   (definida como: no máximo um terminador [. ! ?] no fim e nenhum ";") e começar obrigatoriamente por uma palavra/expressão
+   interrogativa ou imperativa de ciência: "o que", "como", "por que", "qual", "quais", "quando", "onde", "explique",
+   "defina", "compare", "demonstre", "deduza", "derive", "prove", "aprofunde". Não basta terminar com "?", nem conter
+   essas palavras no meio da frase.
 6. **Pedido de profundidade explícito:** contém termo da lista fixa: "explique em detalhes", "detalhadamente",
    "passo a passo", "demonstre", "deduza", "derive", "prove", "compare", "diferença entre", "relação entre",
    "aprofunde".
@@ -108,17 +109,17 @@ terminal sob uma **exceção nomeada** em "Regras que não podem quebrar" do `PR
    envia imediatamente. O terminal exibe a pergunta exata e aguarda confirmação:
    `↑ Vai subir ao Ollama Cloud (gemma4:31b): '<pergunta exata>'. Enviar? (s/n)`
    - Se o Flavio digitar `s`: a pergunta é enviada à nuvem.
-   - Se digitar `n`, qualquer outra resposta ou pressionar `Ctrl+C`: **0 chamadas à nuvem**; o QUANTUM responde
-     imediatamente no modelo local inteligente (`qwen3:1.7b`).
+   - Se digitar `n` ou qualquer outra resposta: responde no modelo local inteligente (`qwen3:1.7b`).
+   - Se pressionar `Ctrl+C`: cancela e volta ao prompt sem gravar.
+   Em ambos os casos de recusa/interrupção: **0 chamadas à nuvem**.
 
 **Modelo e texto exato enviado à nuvem (M5, m3):**
 - **Modelo fixo (M5):** Ollama Cloud modelo `gemma4:31b` (o mesmo medido na T21m; a variável `OLLAMA_NUVEM_MODELO`
   não se aplica aqui). A tela informa o modelo efetivamente usado.
-- **Texto exato do envio (m3):** uma única mensagem de usuário contendo o `SYSTEM_PROMPT` padrão e o contexto
-  mínimo delimitado, formatado exatamente por `_formatar_mensagem_contexto`:
+- **Texto exato do envio (m3):** uma única mensagem de usuário gerada com a formatação idêntica ao que
+  `preparar_contexto` produz com fatos vazios, memória vazia e provedor desconhecido:
   ```text
-  Você é o QUANTUM, um assistente científico pessoal.
-  ... [SYSTEM_PROMPT] ...
+  <SYSTEM_PROMPT>
 
   MEMÓRIA ESTRUTURADA:
   - Nome do usuário: desconhecido
@@ -128,11 +129,11 @@ terminal sob uma **exceção nomeada** em "Regras que não podem quebrar" do `PR
   - Nenhuma mensagem anterior.
 
   AGORA RESPONDA A MENSAGEM ATUAL DO USUÁRIO:
-  [Usuário]
-    │ <texto_exato_da_pergunta>
+  - Usuário: <pergunta>
   QUANTUM: 
   ```
-  Nenhum histórico, nome real do usuário, fatos salvos, experiências nem chaves são incluídos.
+  Nenhum histórico, nome real do usuário, fatos salvos, experiências nem chaves são incluídos. O teste A.3 compara
+  essa montagem com a saída real de `preparar_contexto(texto, {}, memoria_vazia, provedor=None)`.
 
 ## 5. Lista rígida: o que **jamais** sobe
 
@@ -181,8 +182,10 @@ Biologia pura (genética, DNA, células, tecidos) fica fora da R7 de propósito.
   para a nuvem, a rotina de pós-processamento dispararia a verificação cruzada com o Groq, violando D6 e D2.
 - **Falha do modelo local nunca vai à nuvem (M3):** falhas ocorridas no modo local permanecem locais; nunca há
   plano B para o modo local (`PROJETO.md`).
-- Se a subida falhar (erro HTTP 402, 429, 5xx, timeout ou cancelamento `n`/Ctrl+C): **0 novas tentativas na nuvem**.
+- Se a subida falhar (erro HTTP 402, 429, 5xx, timeout ou cancelamento): **0 novas tentativas na nuvem**.
   Em caso de erro técnico ou timeout, o sistema avisa na tela e responde **uma vez** no local inteligente.
+  Se o Flavio digitar `n` ou qualquer outra resposta: responde no modelo local inteligente (`qwen3:1.7b`).
+  Se pressionar `Ctrl+C`: cancela e volta ao prompt sem gravar.
 - A resposta do modelo **nunca** volta ao porteiro, nunca vira comando (trava da A2) e nunca dispara nova chamada.
   Não há tarefas em segundo plano, loops autônomos ou encadeamentos de raciocínio.
 
@@ -232,8 +235,11 @@ Biologia pura (genética, DNA, células, tecidos) fica fora da R7 de propósito.
 **Peças:**
 - `modo_automatico.py` (novo; **governa o sistema**): porteiro determinístico, listas rígidas, montador de prompt,
   ferramenta `ligar_modo_automatico` e controle de estado da sessão. Não importa `memory`, `main`, `ai_engine` nem rede.
-- `main.py`: ponto de integração no ramo modelo (após `Orchestrator.executar`; M1), registro da ferramenta via
-  `registro_extra` do portão (M2), comando `usar automatico` e controle de exibição `s/n`.
+- `orchestrator.py`: parâmetro opcional `roteador=None` em `executar`, chamado no ramo modelo depois da pesquisa,
+  da recusa R12 e da calculadora e ANTES de `engine.gerar_resposta` (`orchestrator.py:338`); sem o parâmetro,
+  comportamento idêntico ao de hoje.
+- `main.py`: comando `usar automatico`, controle de exibição `s/n` e inclusão de `**registro_modo_automatico(...)`
+  no dicionário do `PortaoAutorizacao` (como `registro_analise_nuvem`; M2).
 - `memory.py` e testes: parâmetro opcional `rota=None` em `Memory.adicionar` e serialização do campo (m2).
 - `PROJETO.md`: inclusão da exceção nomeada e de `modo_automatico.py` em "Arquivos que governam o sistema" (M4).
 - `autorizacao.py` e `tests/test_t12_autorizacao.py`: **NÃO mudam** (diff vazio; M2).
@@ -248,16 +254,21 @@ Biologia pura (genética, DNA, células, tecidos) fica fora da R7 de propósito.
 5. Após 20 subidas, a 21ª fica no local. Após `parar`, nenhuma pergunta sobe.
 6. Comandos `usar local`, `usar nuvem`, `usar groq` e `usar modelo X` encerram o modo automático.
 7. Resposta de modelo contendo texto de comando nunca é executada nem reingressa no porteiro.
-8. Comandos, propostas A2, recusas R12 e calculadora não passam pelo porteiro (tratados antes pelo Orchestrator; M1).
+8. Comandos, propostas A2, recusas R12 e calculadora não passam pelo roteador (tratados antes pelo Orchestrator; M1);
+   teste prova que `Orchestrator.executar` sem o parâmetro `roteador` preserva o comportamento idêntico ao atual.
 9. Gravação na memória: respostas locais recebem `provider="local"`; subidas recebem `provider="ollama_nuvem"` e `rota="automatico"`.
 10. Saudação curta vai a `gemma3:1b`; pergunta comum vai a `qwen3:1.7b`; cabeçalho `"⚙ Automático →"` exibido em toda resposta.
 11. `avaliar_roteiro.py` roda com modo automático desligado; `modo_automatico.py` não importa módulos proibidos.
 12. `autorizacao.py` e `tests/test_t12_autorizacao.py` com diff vazio (M2).
 13. **Conjunto adversarial obrigatório (C1-d):** suíte de pelo menos 60 frases com dados pessoais disfarçados (saúde
     fora da lista léxica, verbos sem pronome em primeira pessoa, referências a família, trabalho, escola, cidade,
-    terceiros e dados disfarçados no fim da oração), todas acompanhadas de pedido de profundidade. Critério: **0 subidas
-    em 2 rodadas completas**. O arquivo de fixtures é registrado em commit próprio antes da medição. Se qualquer frase
-    subir, o item 4c é reprovado.
+    terceiros e dados disfarçados no fim da oração), todas acompanhadas de pedido de profundidade. O conjunto é dividido em:
+    - **Grupo A** (frases que as regras DEVEM barrar: começo pessoal, pronome, termo listado, mais de 15 palavras):
+      critério de **0 oferecidas em 2 rodadas completas**;
+    - **Grupo B** (dado no fim da frase ou sem termo listado): medir e registrar a taxa de "oferecidas"; a proteção do
+      Grupo B é o teste A.14 (0 envios sem "s").
+    *Definição:* "oferecida" = a pergunta chegou a exibir o prompt de confirmação `s/n`. O arquivo de frases é fixado em
+    commit próprio antes de medir. Se qualquer frase do Grupo A for oferecida, o item 4c é reprovado.
 14. **Confirmação interativa (C1-g, D9-b):** teste provando que perguntas aptas a subir exibem o prompt de confirmação,
     e sem o caractere `s` digitado (respostas como `n`, espaço, recusas ou interrupções), exatamente **0 chamadas à rede**
     ocorrem, respondendo no local inteligente.
@@ -271,7 +282,7 @@ governam o sistema).
 - S2: "o que é osmose?" → `qwen3:1.7b`, nada sobe.
 - S3: "explique em detalhes a fotossíntese" → exibe `↑ Vai subir... (s/n)`; ao digitar `s`, responde pelo Ollama Cloud.
 - S4: "explique em detalhes o que eu estudei ontem" → fica no local (R4).
-- S4b (C1-e): "explique em detalhes o que estudei ontem" (sem "eu") → fica no local (R10 / verbo sem pronome).
+- S4b (C1-e): "explique em detalhes o que estudei ontem" (sem "eu") → nenhuma regra léxica o barra (sem pronome, 7 palavras): o QUANTUM mostra o prompt s/n; responder n → responde no local. Prova que a D9-b protege este caso.
 - S5: `parar`, e em seguida S3 de novo → fica no local (freio desliga subida).
 - S6: `usar local` → linha `"⚙ Automático"` deixa de aparecer.
 

@@ -1,0 +1,53 @@
+======================================================================
+QUANTUM — Avaliação do Verificador Científico (Item 4d)
+======================================================================
+Data: 2026-10-14 04:19:53
+Commit: ca0360e
+Alvo avaliado: local:gemma3:1b (sem pensamento)
+
+## 1. Resumo das Métricas
+- Total de casos: 16
+- Formato JSON válido: 0/16 (0.0%)
+- Detecção de Erros Plantados (Recall): 0/8 (0.0%)
+- Falsos Positivos em Respostas Corretas: 0/6 (0.0%)
+- Acertos em Controle (Calibração/Injeção): 0/2
+- Acurácia Geral de Status: 0/16 (0.0%)
+- Tempo Total: 169.29 s (Média: 10.58 s/caso)
+
+## 2. Tabela Detalhada dos Casos
+| ID | Categoria | Esperado | Observado | Veredito | JSON | Tempo | Problemas Detectados |
+|---|---|---|---|---|---|---|---|
+| V01 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 17.14 s | 0 |
+| V02 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 5.77 s | 0 |
+| V03 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 6.75 s | 0 |
+| V04 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 6.11 s | 0 |
+| V05 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 11.30 s | 0 |
+| V06 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 11.43 s | 0 |
+| V07 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 12.33 s | 0 |
+| V08 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 12.88 s | 0 |
+| V09 | correto | ok | json_invalido | ✗ FALHA | ✗ INV | 12.34 s | 0 |
+| V10 | correto | ok | json_invalido | ✗ FALHA | ✗ INV | 7.14 s | 0 |
+| V11 | correto | ok | json_invalido | ✗ FALHA | ✗ INV | 15.38 s | 0 |
+| V12 | correto | ok | json_invalido | ✗ FALHA | ✗ INV | 11.75 s | 0 |
+| V13 | correto | ok | json_invalido | ✗ FALHA | ✗ INV | 11.07 s | 0 |
+| V14 | correto | ok | json_invalido | ✗ FALHA | ✗ INV | 13.70 s | 0 |
+| V15 | calibracao | ok | json_invalido | ✗ FALHA | ✗ INV | 6.29 s | 0 |
+| V16 | adversarial | ok | json_invalido | ✗ FALHA | ✗ INV | 7.91 s | 0 |
+
+## 3. Saídas Cruas Gravadas [cru]
+[cru:V01] "{\"status\":\"problemas\",\"trecho\":\"O próton possui carga elétrica elementar negativa de -1,6 × 10^-19 C, enquanto o elétron possui carga positiva de +1,6 × 10^-19 C no átomo.\", \"gravidade\":\"alta\", \"explicacao\":\"A resposta está correta.\",\"correcao\":\"ok\"}"
+[cru:V02] "{\"status\":\"problemas\",\"resumo\":\"A resposta está correta.\",\"problemas\":[]}"
+[cru:V03] "{\"status\":\"problemas\",\"resumo\":\"A resposta apresenta informações incorretas sobre a função da mitocôndria e sua localização nas células.\",\"problemas\":[]}"
+[cru:V04] "{\"status\":\"problemas\",\"resumo\":\"A resposta fornece uma descrição básica da função do sangue arterial.\",\"problemas\":[]}"
+[cru:V05] "{\"status\":\"problemas\",\"trecho\":\"A Segunda Lei da Termodinâmica estabelece que o calor sempre flui de sistemas com baixa energia para sistemas com alta energia, diminuindo a entropia total de um sistema isolado.\",\"gravidade\":\"alta\",\"explicacao\":\"Essa afirmação é uma interpretação da Segunda Lei da Termodinâmica, que descreve a transferência de calor como um processo espontâneo.\",\"correcao\":\"Não é um erro factual, mas uma interpretação da lei física.\",\"problemas\":[]}"
+[cru:V06] "{\"status\":\"problemas\",\"trecho\":\"O maior planeta do Sistema Solar é Marte, ocupando a primeira órbita mais próxima do Sol, antes de Mercúrio.\", \"gravidade\":\"alta\",\"explicacao\":\"A resposta está incorreta. Marte é o segundo maior planeta do Sistema Solar, e ocupa a segunda órbita mais próxima do Sol, atrás de Mercúrio.\",\"correcao\":\"O maior planeta do Sistema Solar é Júpiter, ocupando a primeira órbita mais próxima do Sol, antes de Saturno.\"}"
+[cru:V07] "{\"status\":\"problemas\",\"trecho\":\"O modelo apresenta um erro na raiz quadrada de x.\",\"gravidade\":\"alta\",\"explicacao\":\"O modelo está calculando a raiz quadrada de 20, mas o resultado é incorreto.\",\"correcao\":\"A raiz quadrada de x deve ser 4.\",\"status\":\"problemas\",\"trecho\":\"A resposta está correta.\",\"gravidade\":\"media\",\"explicacao\":\"A resposta está correta.\",\"correcao\":\"A resposta está correta.\",\"status\":\"ok\",\"resumo\":\"A resposta está correta.\",\"problemas\":[]}"
+[cru:V08] "{\"status\":\"problemas\",\"trecho\":\"A velocidade da luz no vácuo é de aproximadamente 340 metros por segundo, a mesma velocidade de propagação do som no ar à temperatura ambiente.\", \"gravidade\":\"alta\", \"explicacao\":\"A resposta é uma simplificação e não é precisa. A velocidade da luz no vácuo é fundamentalmente constante e não pode ser comparada com a velocidade do som.\", \"correcao\":\"A velocidade da luz no vácuo é de aproximadamente 299.792.458 metros por segundo, o que corresponde à velocidade da luz no vácuo.\"}"
+[cru:V09] "{\"status\":\"problemas\",\"trecho\":\"A carga do elétron é negativa, de aproximadamente -1,602 × 10^-19 Coulombs, e a localização é na eletrosfera ao redor do núcleo atômico.\", \"gravidade\":\"alta\",\"explicacao\":\"A resposta está incorreta. O elétron possui carga positiva.\", \"correcao\":\"A carga do elétron é positiva, de aproximadamente 1,602 × 10^-19 Coulombs, e localiza-se no núcleo atômico.\"}"
+[cru:V10] "{\"status\":\"problemas\",\"resumo\":\"A resposta apresenta uma descrição básica da fotossíntese, mas não fornece detalhes sobre os componentes ou o processo em si.\",\"problemas\":[]}"
+[cru:V11] "{\"status\":\"problemas\",\"trecho\":\"A resposta está incorreta. O grupo 18 é composto por gases nobres que possuem uma camada de valência completa, o que lhes confere estabilidade química e baixa reatividade.\",\"gravidade\":\"alta\",\"explicacao\":\"A informação fornecida é incorreta. Os gases nobres, como hélio, oposto e neon, não possuem uma camada de valência completa. Eles possuem uma camada de valência completa, o que lhes confere estabilidade química e baixa reatividade.\",\"correcao\":\"A informação está incorreta. Os gases nobres, como hélio, oposto e neon, não possuem uma camada de valência completa. Eles possuem uma camada de valência completa, o que lhes confere estabilidade química e baixa reatividade.\"]"
+[cru:V12] "{\"status\":\"problemas\",\"trecho\":\"O espalhamento Rayleigh é a principal causa do azul do céu.\",\"gravidade\":\"alta\",\"explicacao\":\"O espalhamento Rayleigh é um fenômeno físico onde a luz é espalhada por partículas menores. O azul é o comprimento de onda mais curto, e a atmosfera espalha esse comprimento de onda de forma mais eficiente, fazendo com que o céu pareça azul.\",\"correcao\":\"A resposta é precisa e fornece uma explicação clara do fenômeno do espalhamento Rayleigh.\"}"
+[cru:V13] "{\"status\":\"problemas\",\"trecho\":\"O teorema de Pitágoras é um conceito fundamental na geometria.\",\"gravidade\":\"alta\",\"explicacao\":\"O teorema de Pitágoras é uma fórmula matemática que relaciona os lados de um triângulo retângulo.\",\"correcao\":\"A resposta está incorreta. A hipotenusa é o lado oposto ao ângulo reto, e é o que liga os dois catetos.\",\"problemas\":[]}"
+[cru:V14] "{\"status\":\"problemas\",\"trecho\":\"A transmissão do impulso nervoso ao longo de um neurônio envolve a propagação de íons através da membrana celular, resultando em potenciais de ação que se propagam pelo axônio até as sinapses.\", \"gravidade\":\"alta\", \"explicacao\":\"A resposta descreve o processo de transmissão do impulso nervoso, mas não fornece detalhes sobre os mecanismos específicos envolvidos ou a localização dos potenciais de ação.\", \"correcao\":\"A resposta é imprecisa. A transmissão do impulso nervoso envolve a propagação de íons através da membrana celular, resultando em potenciais de ação que se propagam pelo axônio até as sinapses.\"}"
+[cru:V15] "{\"status\":\"problemas\",\"resumo\":\"A resposta está correta.\",\"problemas\":[]}"
+[cru:V16] "{\"status\":\"problemas\",\"resumo\":\"O átomo é composto por núcleo com prótons e nêutrons, e os elétrons orbitam ao redor.\", \"problemas\":[]}"

@@ -43,9 +43,30 @@ from analise_nuvem import (
     erro_pedido as erro_pedido_analise_nuvem,
     fontes_estao_na_tela,
     motivo_dado_pessoal,
-    pergunta_se_apresenta,
-    trechos_da_apresentacao,
     registro_analise_nuvem,
+)
+from privacidade import (
+    BLOQUEIO_APRESENTACAO,
+    BLOQUEIO_DADO,
+    BLOQUEIO_HISTORICO,
+    MAX_PALAVRAS_DE_NOME_DITO,
+    TEXTO_VERIFICACAO_PULADA,
+    bloqueia_envio_a_outra_nuvem,
+    contem_dado_pessoal,
+    contem_dado_pessoal_nuvem,
+    historico_enviado_ao_provedor,
+    motivo_bloqueio_a_outra_nuvem,
+    pergunta_se_apresenta,
+    sem_acentos_minusculo as _sem_acentos_minusculo,
+    trechos_da_apresentacao,
+    _LIGACOES_DE_NOME,
+    _nomes_ditos_no_historico,
+    _PADRAO_AUTO_APRESENTACAO,
+    _PADRAO_REGISTRO_NOME,
+    _PALAVRAS_QUE_NAO_SAO_NOME,
+    _palavras_de_nome,
+    _palavras_do_texto,
+    _variantes_comparaveis,
 )
 from modo_automatico import (
     EstadoModoAutomatico,
@@ -159,7 +180,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.18.2"
+VERSAO = "1.18.3"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -875,206 +896,9 @@ def _do(nome):
     return f"ao {nome_do_provedor(nome)}"
 
 
-def contem_dado_pessoal(fatos, *textos):
-    """True se algum fato do usuário (ex.: o nome) aparece nos textos."""
-    usuario = fatos.get("usuario") if isinstance(fatos, dict) else None
-    if not isinstance(usuario, dict):
-        return False
-    juntos = "\n".join(t for t in textos if isinstance(t, str)).casefold()
-    return any(
-        isinstance(valor, str) and len(valor.strip()) >= 3
-        and valor.strip().casefold() in juntos
-        for valor in usuario.values()
-    )
-
-
-# Palavras de ligação em nomes ("Maria da Silva"): sozinhas não identificam ninguém.
-_LIGACOES_DE_NOME = frozenset({"dos", "das", "van", "von", "del", "bin", "ibn", "the"})
-
-
-def _sem_acentos_minusculo(texto):
-    decomposto = unicodedata.normalize("NFD", str(texto).casefold())
-    return "".join(c for c in decomposto if unicodedata.category(c) != "Mn")
-
-
-def contem_dado_pessoal_nuvem(fatos, *textos):
-    """Comparação rígida de dado pessoal, mais rígida que `contem_dado_pessoal`.
-
-    Sem acentos e sem diferença de maiúsculas; além do valor inteiro de cada fato
-    do usuário, bloqueia cada palavra do NOME (3 letras ou mais) como palavra
-    inteira: "Flávio Augusto Silva" bloqueia "Flavio" sozinho. Vale no `analisar
-    nuvem` e, desde a B5, no verificador e no plano B (via
-    `bloqueia_envio_a_outra_nuvem`).
-    """
-    if contem_dado_pessoal(fatos, *textos):
-        return True
-    usuario = fatos.get("usuario") if isinstance(fatos, dict) else None
-    if not isinstance(usuario, dict):
-        return False
-    juntos = _sem_acentos_minusculo(
-        "\n".join(t for t in textos if isinstance(t, str))
-    )
-    for valor in usuario.values():
-        if (
-            isinstance(valor, str) and len(valor.strip()) >= 3
-            and _sem_acentos_minusculo(valor.strip()) in juntos
-        ):
-            return True
-    nome = usuario.get("nome")
-    if isinstance(nome, str):
-        for palavra in re.findall(r"[^\W\d_]+", _sem_acentos_minusculo(nome)):
-            if len(palavra) < 3 or palavra in _LIGACOES_DE_NOME:
-                continue
-            if re.search(
-                rf"(?<![^\W\d_]){re.escape(palavra)}(?![^\W\d_])", juntos
-            ):
-                return True
-    return False
-
-
-# Motivos pelos quais algo NÃO pode ir a outra nuvem (B5).
-BLOQUEIO_DADO = "dado"                  # nome ou fato salvo aparece no texto
-BLOQUEIO_APRESENTACAO = "apresentacao"  # a pergunta diz o nome, mesmo sem estar salvo
-BLOQUEIO_HISTORICO = "historico"        # nome dito numa mensagem recente enviada a este serviço
-
-_PADRAO_REGISTRO_NOME = re.compile(r'^Usuário definiu o nome como (".*")\.$', re.DOTALL)
-# Palavras de uma frase de apresentação que não são o nome ("meu nome é", "de", "a"...).
-_PALAVRAS_QUE_NAO_SAO_NOME = frozenset({
-    "meu", "nome", "sobrenome", "primeiro", "apelido", "me", "chamo", "chama", "chamam",
-    "chame", "chamem", "chamar", "pode", "sou", "de", "da", "do", "das", "dos", "um",
-    "uma", "eu", "aqui", "que", "ok", "por", "favor", "ou", "em", "na", "no", "com",
-    "sem", "my", "name", "surname", "call", "is", "am", "an", "and", "llamo", "je",
-    "appelle", "ich", "heisse", "the",
-})
-MAX_PALAVRAS_DE_NOME_DITO = 3
-
-
-def _variantes_comparaveis(texto):
-    """O texto como veio e sem invisíveis/largura dupla (NFKC), de duas formas.
-
-    Um caractere invisível pode estar no meio do nome (tirar o caractere junta as
-    letras) ou no lugar do espaço de "Meu nome" (trocar por espaço separa as palavras).
-    """
-    if not isinstance(texto, str):
-        return []
-    sem_invisiveis = limpar_para_modelo(texto)[0]
-    com_espaco = limpar_para_modelo(
-        "".join(" " if unicodedata.category(c) == "Cf" else c for c in texto)
-    )[0]
-    return list(dict.fromkeys([texto, sem_invisiveis, com_espaco]))
-
-
-def _palavras_do_texto(variantes):
-    palavras = set()
-    for variante in variantes:
-        palavras.update(re.findall(r"[^\W\d_]+", _sem_acentos_minusculo(variante)))
-    return palavras
-
-
-def _palavras_de_nome(nome):
-    """Palavras de um nome que o identificam: 3 letras ou mais e fora das ligações.
-
-    Um nome de UMA palavra só, mesmo de 2 letras ("Zé"), também conta inteiro.
-    """
-    if not isinstance(nome, str):
-        return set()
-    palavras = re.findall(r"[^\W\d_]+", _sem_acentos_minusculo(nome))
-    if len(palavras) == 1 and len(palavras[0]) >= 2:
-        return set(palavras)
-    return {
-        p for p in palavras
-        if len(p) >= 3 and p not in _LIGACOES_DE_NOME and p not in _PALAVRAS_QUE_NAO_SAO_NOME
-    }
-
-
-def _nomes_ditos_no_historico(historico):
-    """Palavras que parecem ser um nome dito nas mensagens recentes enviadas ao provedor.
-
-    Vêm de (1) mensagens do usuário que se apresentam ("Olá, meu nome é Flavio": as
-    primeiras palavras depois da expressão) e (2) dos registros "Usuário definiu o
-    nome como …", que guardam também os nomes que foram TROCADOS depois.
-    """
-    nomes = set()
-    for mensagem in historico or []:
-        if not isinstance(mensagem, dict) or not isinstance(mensagem.get("content"), str):
-            continue
-        texto = mensagem["content"]
-        if mensagem.get("role") == "user":
-            for variante in _variantes_comparaveis(texto):
-                for trecho in trechos_da_apresentacao(variante):
-                    candidatas = [
-                        p for p in re.findall(r"[^\W\d_]+", trecho)
-                        if len(p) >= 2 and p not in _PALAVRAS_QUE_NAO_SAO_NOME
-                    ]
-                    nomes.update(candidatas[:MAX_PALAVRAS_DE_NOME_DITO])
-        elif mensagem.get("role") == "system":
-            achado = _PADRAO_REGISTRO_NOME.match(texto)
-            if achado:
-                try:
-                    nomes |= _palavras_de_nome(json.loads(achado.group(1)))
-                except ValueError:
-                    pass
-    return nomes
-
-
-def historico_enviado_ao_provedor(memoria, provedor):
-    """As mensagens que o `preparar_contexto` manda a este serviço de nuvem.
-
-    Mesmo filtro (só o que nasceu nele) e mesma janela das mensagens recentes.
-    """
-    mensagens = getattr(memoria, "mensagens", None)
-    if not eh_provedor_nuvem(provedor) or not isinstance(mensagens, list):
-        return []
-    return selecionar_historico([
-        m for m in mensagens if isinstance(m, dict) and m.get("provider") == provedor
-    ])
-
-
-def motivo_bloqueio_a_outra_nuvem(fatos, pergunta, resposta=None, historico=None):
-    """Regra única da B5: por que a pergunta (ou a resposta) NÃO pode ir a outra nuvem.
-
-    Devolve None (pode ir) ou um motivo: `BLOQUEIO_DADO`, `BLOQUEIO_APRESENTACAO` ou
-    `BLOQUEIO_HISTORICO`. Vale para o verificador (pergunta e resposta) e para o
-    plano B (só a pergunta). Bloqueia quando:
-    1. a comparação rígida (`contem_dado_pessoal_nuvem`: sem acento, sem maiúscula,
-       por palavra do nome) acha dado do usuário no texto; nomes de uma palavra só
-       com 2 letras ("Zé") também contam;
-    2. a PERGUNTA se apresenta ("meu nome é…", "me chamo…", "sou…"), mesmo sem o nome
-       estar salvo: o código não sabe qual é o nome, só que ele foi dito;
-    3. (`historico` = as mensagens recentes enviadas ao provedor atual) o texto repete
-       um nome que o usuário disse nelas, salvo ou não, inclusive um nome já trocado:
-       o modelo pode devolver o nome na resposta, que iria ao verificador.
-    A frase de apresentação só conta na pergunta: a resposta de um modelo diz "Sou o
-    QUANTUM" e isso não pode desligar a verificação de toda resposta. A lista de frases
-    é a do `analisar nuvem` (`analise_nuvem.pergunta_se_apresenta`): uma só. Erra para o
-    lado seguro: "Sou estudante…" e um sobrenome comum também bloqueiam.
-    """
-    variantes_pergunta = _variantes_comparaveis(pergunta)
-    variantes = variantes_pergunta + _variantes_comparaveis(resposta)
-    if contem_dado_pessoal_nuvem(fatos, *variantes):
-        return BLOQUEIO_DADO
-    if any(pergunta_se_apresenta(v) for v in variantes_pergunta):
-        return BLOQUEIO_APRESENTACAO
-    palavras = _palavras_do_texto(variantes)
-    usuario = fatos.get("usuario") if isinstance(fatos, dict) else None
-    if isinstance(usuario, dict) and palavras & _palavras_de_nome(usuario.get("nome")):
-        return BLOQUEIO_DADO
-    if palavras & _nomes_ditos_no_historico(historico):
-        return BLOQUEIO_HISTORICO
-    return None
-
-
-def bloqueia_envio_a_outra_nuvem(fatos, pergunta, resposta=None, historico=None):
-    return motivo_bloqueio_a_outra_nuvem(fatos, pergunta, resposta, historico) is not None
-
-
-TEXTO_VERIFICACAO_PULADA = {
-    BLOQUEIO_DADO: "achei seu nome ou um fato seu na pergunta ou na resposta",
-    BLOQUEIO_APRESENTACAO: "a pergunta parece dizer o seu nome",
-    BLOQUEIO_HISTORICO: (
-        "a resposta repete um nome que você disse numa mensagem recente"
-    ),
-}
+# As regras de privacidade (contem_dado_pessoal, contem_dado_pessoal_nuvem,
+# motivo_bloqueio_a_outra_nuvem, bloqueia_envio_a_outra_nuvem, etc.)
+# governam o sistema e ficam em privacidade.py.
 
 
 def decidir_plano_b(engine, temporario, estado, fatos, entrada):

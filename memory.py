@@ -115,6 +115,7 @@ class Memory:
         verificacao=None,
         provider=None,
         producer=None,
+        rota=None,
     ):
         registro = {"role": role, "content": content}
         if source is not None:
@@ -125,6 +126,8 @@ class Memory:
             registro["provider"] = provider
         if producer is not None:
             registro["producer"] = producer
+        if rota is not None:
+            registro["rota"] = rota
 
         try:
             garantir_pasta(self.arquivo)  # só cria dados/ para o caminho padrão

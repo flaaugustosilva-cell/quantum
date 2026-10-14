@@ -273,7 +273,7 @@ class Orchestrator:
             return entrada
         return correspondencia["expressao"].rstrip(_PONTUACAO_FINAL)
 
-    def executar(self, entrada, contexto_modelo=None, servico_pesquisa=None):
+    def executar(self, entrada, contexto_modelo=None, servico_pesquisa=None, roteador=None):
         if not isinstance(entrada, str) or not entrada.strip():
             return {
                 "success": False,
@@ -335,9 +335,22 @@ class Orchestrator:
 
         contexto = contexto_modelo() if callable(contexto_modelo) else contexto_modelo
         try:
-            resposta = self.engine.gerar_resposta(contexto)
+            if roteador is not None:
+                resposta = roteador(entrada, contexto)
+            else:
+                resposta = self.engine.gerar_resposta(contexto)
         except ErroProvedor as erro:
             return self._erro("model", erro)
+
+        if isinstance(resposta, dict):
+            resultado = {
+                "success": True,
+                "tool": "model",
+                "answer": resposta.get("answer"),
+                "error": None,
+            }
+            resultado.update(resposta)
+            return resultado
 
         return {
             "success": True,

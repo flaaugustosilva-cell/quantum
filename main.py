@@ -159,7 +159,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.18.0"
+VERSAO = "1.18.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1324,9 +1324,6 @@ class Nucleo:
 
             def _callback_ativar():
                 self.estado_automatico.ligado = True
-                self.estado_automatico.subidas_realizadas = 0
-                self.estado_automatico.subida_suspensa = False
-                self.estado_automatico.motivo_suspensao = None
 
             portao = PortaoAutorizacao(
                 registro={
@@ -1992,6 +1989,14 @@ class Nucleo:
             return self._tratar_proposta(proposta)
         roteador = None
         if self.estado_automatico.ligado:
+            def _selecionar_modelo_local_auto(modelo_alvo):
+                prov_local = self.engine.provedores.get("local")
+                pensar_salvo = getattr(prov_local, "_pensar_sessao", None)
+                self.engine.selecionar_modelo_local(modelo_alvo)
+                if pensar_salvo is not None and prov_local is not None:
+                    prov_local.definir_pensar(pensar_salvo)
+                self.estado_automatico.ultimo_modelo_local = modelo_alvo
+
             def roteador_exec(entrada_texto, contexto_texto):
                 tem_chave = bool(getattr(self.engine.provedores.get("ollama_nuvem"), "api_key", None))
                 porta, motivo = decidir_rota(
@@ -2002,8 +2007,7 @@ class Nucleo:
                     chave_configurada=tem_chave,
                 )
                 if porta == PORTA_LOCAL_RAPIDO:
-                    self.engine.selecionar_modelo_local(MODELO_LOCAL_RAPIDO)
-                    self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_RAPIDO
+                    _selecionar_modelo_local_auto(MODELO_LOCAL_RAPIDO)
                     resp = self.engine.gerar_resposta(contexto_texto)
                     return {
                         "answer": resp,
@@ -2044,8 +2048,7 @@ class Nucleo:
                             self.estado_automatico.subida_suspensa = True
                             self.estado_automatico.motivo_suspensao = f"erro na nuvem ({erro})"
                             escrever(f"\n⚠️ Falha ao comunicar com Ollama Cloud ({erro}). Respondendo no modelo local.\n")
-                            self.engine.selecionar_modelo_local(MODELO_LOCAL_INTELIGENTE)
-                            self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_INTELIGENTE
+                            _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
                             resp = self.engine.gerar_resposta(contexto_texto)
                             return {
                                 "answer": resp,
@@ -2059,8 +2062,7 @@ class Nucleo:
                         finally:
                             prov_nuvem.modelo = modelo_antigo
                     else:
-                        self.engine.selecionar_modelo_local(MODELO_LOCAL_INTELIGENTE)
-                        self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_INTELIGENTE
+                        _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
                         resp = self.engine.gerar_resposta(contexto_texto)
                         return {
                             "answer": resp,
@@ -2072,8 +2074,7 @@ class Nucleo:
                             "rota": None,
                         }
                 else:
-                    self.engine.selecionar_modelo_local(MODELO_LOCAL_INTELIGENTE)
-                    self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_INTELIGENTE
+                    _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
                     resp = self.engine.gerar_resposta(contexto_texto)
                     if motivo == "pergunta comum":
                         cabecalho = f"⚙ Automático → {MODELO_LOCAL_INTELIGENTE} (local): pergunta comum"

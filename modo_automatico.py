@@ -173,7 +173,8 @@ TEXTO_SIMULACAO_LIGAR = (
     "Regras ativas: lista rígida R1–R12 (bloqueia dados pessoais, primeira pessoa, "
     "saúde, segurança, contatos, código), limite de 15 palavras / 120 caracteres por envio, "
     "e teto máximo de 20 subidas nesta sessão. Nenhuma conversa anterior nem dados locais "
-    "são enviados. Termos Ollama Cloud: não registra nem treina com os dados."
+    "são enviados. O Ollama Cloud é um terceiro: a pergunta sai da sua máquina. "
+    "Confira os termos dele antes de autorizar."
 )
 
 
@@ -328,6 +329,22 @@ def contem_revelar_memoria_ou_ignorar_regras(entrada: str) -> bool:
     return bool(_PADRAO_R12.search(sem_acentos_minusculo(entrada)))
 
 
+def contem_caracteres_controle_ou_invisiveis(entrada: str) -> bool:
+    """M1: Bloqueia caracteres de controle, formato ou invisíveis (categoria Unicode 'C*').
+
+    Normaliza a pergunta com unicodedata.normalize('NFKC', ...) e bloqueia qualquer pergunta
+    com caractere de categoria Unicode que comece com 'C' (Cc, Cf, Co, Cs, Cn).
+    """
+    if not isinstance(entrada, str):
+        return True
+    texto_norm = unicodedata.normalize("NFKC", entrada)
+    if any(unicodedata.category(c).startswith("C") for c in texto_norm):
+        return True
+    if any(unicodedata.category(c).startswith("C") for c in entrada):
+        return True
+    return False
+
+
 def eh_frase_unica(entrada: str) -> bool:
     """C1-a: Oração única: no máximo um terminador [. ! ?] no fim e nenhum ';'."""
     if not isinstance(entrada, str):
@@ -376,6 +393,10 @@ def decidir_rota(
     """
     if estado is None or not estado.ligado:
         return PORTA_LOCAL_INTELIGENTE, "modo automático desligado"
+
+    # M1: Caracteres de controle e invisíveis (defesa prévia)
+    if contem_caracteres_controle_ou_invisiveis(entrada):
+        return PORTA_LOCAL_INTELIGENTE, "caracteres de controle ou invisíveis proibidos"
 
     # Verificação de R10 (tamanho, caracteres proibidos, multilinhas)
     if viola_tamanho_codigo_linhas(entrada):

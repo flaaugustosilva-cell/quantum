@@ -434,10 +434,9 @@ RAM. Se a troca for lenta, a etapa é cancelada. Se valer: mensagens simples
 
 **Etapa 3 — modo `usar automatico`.** **Desenho escrito em 13/10/2026 (item 4b): `docs/modo_automatico.md`**
 (porteiro por mensagem, lista rígida R1–R12, limites contra loop, decisões D1–D9b e critério de pronto do 4c).
-**Código implementado em 13/10/2026 (item 4c, v1.18.0, ramo `4c-modo-automatico`):** porteiro determinístico
+**Código implementado em 13/10/2026 (item 4c, v1.18.1, ramo `4c-modo-automatico`):** porteiro determinístico
 `modo_automatico.py`, ferramenta `ligar_modo_automatico` do portão, subidas locais→nuvem (Ollama Cloud `gemma4:31b`)
-com confirmação interativa s/n e montador canônico sem dados pessoais nem histórico; 1245 testes OK (+30), conjunto
-adversarial de 60 frases validado (0 no Grupo A em 2 rodadas; Grupo B medido). Aguarda revisão independente. Texto original: Ligado pelo Flavio. O QUANTUM escolhe
+com confirmação interativa s/n e montador canônico sem dados pessoais nem histórico; revisão independente pelo Claude com achados M1 a M5 corrigidos (bloqueio Unicode C*, assinatura única do roteador, persistência de teto/suspensão ao religar, preservação do pensar local e aviso honesto na simulação). Conjunto adversarial de 60 frases validado (0 no Grupo A em 2 rodadas; Grupo B medido). Aguarda "pode juntar" do Flavio. Texto original: Ligado pelo Flavio. O QUANTUM escolhe
 entre local e nuvem, mostra sempre qual modelo respondeu e, ao usar a nuvem,
 envia só a pergunta atual, nunca o histórico nem os fatos criados em modo
 local. `usar local` desliga o modo automático.
@@ -534,6 +533,8 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   "Adiado de propósito".
 
 ## Depois
+
+- **Modo automático: o que a revisão independente deixou (item 4c, 13/10/2026, v1.18.1; registrado, NÃO corrigido).** (1) (m1) O porteiro reutilizar `contem_dado_pessoal_nuvem` / `motivo_bloqueio_a_outra_nuvem` em vez de regex próprias (R2 deixou passar "Aqui é o Bruno"; a B5 bloqueou). (2) (m2) Eliminar regex e `SYSTEM_PROMPT` duplicados (importar da fonte única). (3) (m3) Teste que capture o pacote real enviado à nuvem com memória e fatos preenchidos; cobrir pesquisa na A.8. (4) (m5) Teste que force exceção no meio da subida e confira que `prov_nuvem.modelo` foi restaurado.
 
 - **B5: limites aceitos e o que a revisão deixou (13/10/2026, v1.16.2; registrado, NÃO corrigido).** (1) Um nome dito sem expressão da lista ("pergunte ao Flavio…") e não salvo não é pego: o código não sabe que é um nome. (2) Excesso de bloqueio, de propósito: "Sou estudante…", "I'm not sure…", "Qual a origem do meu nome?" e cada palavra do nome salvo (sobrenome comum: "Quem foi Augusto dos Anjos?") pulam a verificação e o plano B; a tela diz o motivo. Se incomodar, estreitar a lista com palavras comuns depois de "sou"/"i am" (decisão do Flavio). (3) No histórico, o nome dito são as 3 primeiras palavras depois da expressão; nome de 4 palavras ou mais, ou frase fora do comum, pode escapar da checagem da resposta. (4) Idiomas fora de PT/EN/ES/FR/DE só são pegos por "sou…"/"i am…".
 

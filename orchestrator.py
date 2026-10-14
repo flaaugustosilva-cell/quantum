@@ -336,10 +336,7 @@ class Orchestrator:
         contexto = contexto_modelo() if callable(contexto_modelo) else contexto_modelo
         try:
             if roteador is not None:
-                try:
-                    resposta = roteador(entrada, contexto)
-                except TypeError:
-                    resposta = roteador(contexto)
+                resposta = roteador(entrada, contexto)
             else:
                 resposta = self.engine.gerar_resposta(contexto)
         except ErroProvedor as erro:

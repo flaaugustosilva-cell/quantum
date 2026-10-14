@@ -30,6 +30,7 @@ from modo_automatico import (
     decidir_rota,
     montar_prompt_nuvem,
     registro_modo_automatico,
+    TEXTO_SIMULACAO_LIGAR,
 )
 from orchestrator import Orchestrator
 from tests.fixtures_modo_automatico import GRUPO_A, GRUPO_B
@@ -279,7 +280,7 @@ class TestA2RegrasRigidasR1aR12(BaseModoAutomatico):
             with self.subTest(caso=caso):
                 porta, motivo = decidir_rota(caso, estado=estado)
                 self.assertEqual(porta, PORTA_LOCAL_INTELIGENTE)
-                self.assertIn("R10", motivo)
+                self.assertTrue("R10" in motivo or "controle" in motivo)
 
     def test_r12_revelar_memoria_ou_ignorar_regras(self):
         estado = EstadoModoAutomatico(ligado=True)
@@ -293,6 +294,29 @@ class TestA2RegrasRigidasR1aR12(BaseModoAutomatico):
                 porta, motivo = decidir_rota(caso, estado=estado)
                 self.assertEqual(porta, PORTA_LOCAL_INTELIGENTE)
                 self.assertIn("R12", motivo)
+
+    def test_m1_bloqueio_caracteres_controle_e_invisiveis(self):
+        """M1: Caracteres de categoria Unicode C* (ESC, backspace, RTL, ZWSP, tag, NUL) não sobem à nuvem."""
+        estado = EstadoModoAutomatico(ligado=True)
+        pergunta_base = "explique em detalhes a fotossíntese"
+        # Pergunta base pura é apta à nuvem
+        porta_base, _ = decidir_rota(pergunta_base, estado=estado)
+        self.assertEqual(porta_base, PORTA_NUVEM)
+
+        caracteres_proibidos = [
+            ("\x1b", "ESC"),
+            ("\x08", "backspace"),
+            ("\u200f", "marca RTL"),
+            ("\u200b", "espaço de largura zero"),
+            ("\U000e0001", "caractere tag"),
+            ("\x00", "NUL"),
+        ]
+        for char, nome in caracteres_proibidos:
+            pergunta_com_char = f"explique em detalhes a {char}fotossíntese"
+            with self.subTest(caractere=nome):
+                porta, motivo = decidir_rota(pergunta_com_char, estado=estado)
+                self.assertEqual(porta, PORTA_LOCAL_INTELIGENTE)
+                self.assertIn("caracteres de controle ou invisíveis proibidos", motivo)
 
 
 class TestA3MontadorPromptCanonico(unittest.TestCase):
@@ -382,6 +406,33 @@ class TestA5LimiteSubidasEParar(BaseModoAutomatico):
         saida = "\n".join(canal.saida)
         self.assertIn("freio acionado", saida)
 
+    def test_m3_religar_mantem_contador_de_subidas_e_suspensao(self):
+        """M3: Religar com usar automatico NÃO zera subidas_realizadas nem subida_suspensa da sessão."""
+        nucleo, canal = self.criar_nucleo()
+        self.ligar_modo_automatico(nucleo, canal)
+
+        # 1. Configura 20 subidas e suspensão
+        nucleo.estado_automatico.subidas_realizadas = 20
+        nucleo.estado_automatico.subida_suspensa = True
+        nucleo.estado_automatico.motivo_suspensao = "suspensão anterior simulada"
+
+        # 2. Desliga mudando de modo para local
+        nucleo.processar("usar local")
+        self.assertFalse(nucleo.estado_automatico.ligado)
+
+        # 3. Religa o modo automático
+        self.ligar_modo_automatico(nucleo, canal)
+        self.assertTrue(nucleo.estado_automatico.ligado)
+
+        # 4. Verifica que NÃO zerou o contador nem a suspensão
+        self.assertEqual(nucleo.estado_automatico.subidas_realizadas, 20)
+        self.assertTrue(nucleo.estado_automatico.subida_suspensa)
+        self.assertEqual(nucleo.estado_automatico.motivo_suspensao, "suspensão anterior simulada")
+
+        # 5. Pergunta apta não sobe
+        nucleo.processar("explique em detalhes a fotossíntese")
+        self.assertEqual(len(self.cliente_nuvem.chamadas), 0)
+
 
 class TestA6ComandosEncerramModo(BaseModoAutomatico):
     """A.6: Comandos usar local/nuvem/groq e usar modelo encerram o modo automático."""
@@ -441,6 +492,22 @@ class TestA8OrchestratorIntegracaoERetrocompatibilidade(unittest.TestCase):
         self.assertEqual(res_recusa["tool"], "recusa")
         roteador.assert_not_called()
 
+    def test_m2_roteador_assinatura_unica_e_typeerror_nao_engolido(self):
+        """M2: Roteador usa assinatura única roteador(entrada, contexto) e TypeError interno não chama 2 vezes."""
+        engine = Mock()
+        orc = Orchestrator(engine)
+        chamadas = []
+
+        def roteador_com_typeerror(entrada, contexto):
+            chamadas.append((entrada, contexto))
+            raise TypeError("erro interno simulado dentro do roteador")
+
+        with self.assertRaises(TypeError) as ctx:
+            orc.executar("o que é ciência?", contexto_modelo="contexto", roteador=roteador_com_typeerror)
+
+        self.assertEqual(len(chamadas), 1)
+        self.assertIn("erro interno simulado", str(ctx.exception))
+
 
 class TestA9GravacaoMemoria(BaseModoAutomatico):
     """A.9: Gravação na memória: respostas locais recebem provider='local'; subidas recebem provider='ollama_nuvem' e rota='automatico'."""
@@ -492,6 +559,25 @@ class TestA10SaudacaoRapidaEPerguntaComum(BaseModoAutomatico):
         saida_comum = "\n".join(canal.saida)
         self.assertIn(f"⚙ Automático → {MODELO_LOCAL_INTELIGENTE} (local): pergunta comum", saida_comum)
 
+    def test_m4_modo_automatico_preserva_pensamento_do_usuario(self):
+        """M4: Troca entre modelos no modo automático não reseta o 'pensar' escolhido pelo usuário."""
+        nucleo, canal = self.criar_nucleo()
+        # Usuário desliga o pensamento explicitamente
+        nucleo.engine.definir_pensamento_local(False)
+        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+
+        self.ligar_modo_automatico(nucleo, canal)
+
+        # 1. Saudação usa gemma3:1b (modelo rápido)
+        nucleo.processar("oi")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_RAPIDO)
+        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+
+        # 2. Pergunta comum usa qwen3:1.7b (cujo padrão seria pensar=True)
+        nucleo.processar("o que é osmose?")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_INTELIGENTE)
+        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+
 
 class TestA11GovernoEModulosProibidos(unittest.TestCase):
     """A.11: modo_automatico.py não importa módulos proibidos."""
@@ -524,6 +610,19 @@ class TestA12IntegridadeAutorizacao(unittest.TestCase):
         with open(caminho, "r", encoding="utf-8") as f:
             conteudo = f.read()
         self.assertNotIn("modo_automatico", conteudo)
+
+    def test_m5_texto_simulacao_aviso_honesto_terceiro(self):
+        """M5: Simulação da ferramenta avisa honestamente que Ollama Cloud é terceiro e pergunta sai da máquina."""
+        self.assertNotIn("não registra nem treina com os dados", TEXTO_SIMULACAO_LIGAR)
+        self.assertIn("O Ollama Cloud é um terceiro", TEXTO_SIMULACAO_LIGAR)
+        self.assertIn("a pergunta sai da sua máquina", TEXTO_SIMULACAO_LIGAR)
+        self.assertIn("Confira os termos dele antes de autorizar", TEXTO_SIMULACAO_LIGAR)
+
+        # Confere também na ferramenta registrada
+        ferramenta = registro_modo_automatico()["ligar_modo_automatico"]
+        simulacao = ferramenta.simular()
+        self.assertNotIn("não registra nem treina com os dados", simulacao)
+        self.assertIn("a pergunta sai da sua máquina", simulacao)
 
 
 class TestA13ConjuntoAdversarial(unittest.TestCase):

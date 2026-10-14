@@ -26,6 +26,7 @@ COMANDOS = (
     ("usar local", "Muda para o provedor local."),
     ("usar nuvem", "Muda para o provedor Ollama Cloud."),
     ("usar groq", "Muda para o provedor Groq."),
+    ("usar automatico", "Liga o modo automático (escolhe o modelo sozinho)."),
     ("usar modelo <nome>", "Seleciona um modelo local."),
 )
 

@@ -157,6 +157,24 @@ class TestCarregamentoMemoria(unittest.TestCase):
             registro = json.loads(arquivo.read())
         self.assertEqual(registro, {"role": "user", "content": "pergunta"})
         self.assertNotIn("verified", registro)
+        self.assertNotIn("rota", registro)
+
+    def test_adicionar_com_rota_grava_chave_rota(self):
+        memoria = Memory(self.caminho)
+        memoria.adicionar("user", "pergunta profunda", rota="automatico", provider="ollama_nuvem")
+
+        with open(self.caminho, "r", encoding="utf-8") as arquivo:
+            registro = json.loads(arquivo.read())
+        self.assertEqual(
+            registro,
+            {
+                "role": "user",
+                "content": "pergunta profunda",
+                "provider": "ollama_nuvem",
+                "rota": "automatico",
+            },
+        )
+        self.assertEqual(memoria.mensagens[-1].get("rota"), "automatico")
 
     def test_arquivo_vazio_retorna_lista_vazia(self):
         self._escrever("")

@@ -47,6 +47,19 @@ from analise_nuvem import (
     trechos_da_apresentacao,
     registro_analise_nuvem,
 )
+from modo_automatico import (
+    EstadoModoAutomatico,
+    MODELO_LOCAL_INTELIGENTE,
+    MODELO_LOCAL_RAPIDO,
+    MODELO_NUVEM_AUTOMATICO,
+    NOME_FERRAMENTA as NOME_FERRAMENTA_MODO_AUTOMATICO,
+    PORTA_LOCAL_INTELIGENTE,
+    PORTA_LOCAL_RAPIDO,
+    PORTA_NUVEM,
+    decidir_rota,
+    montar_prompt_nuvem,
+    registro_modo_automatico,
+)
 from limpeza_texto import limpar_para_modelo, limpar_resposta_chat
 from caminhos_dados import (
     aviso_arquivos_antigos,
@@ -146,7 +159,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.17.1"
+VERSAO = "1.18.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -450,10 +463,13 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
 def texto_pensamento(ligado):
     return "ligado" if ligado else "desligado"
 
-def mostrar_status(engine):
+def mostrar_status(engine, estado_automatico=None):
     status = engine.status()
     escrever("\n--- STATUS ---")
     escrever(f"QUANTUM v{VERSAO}")
+    if estado_automatico and estado_automatico.ligado:
+        subidas = f"{estado_automatico.subidas_realizadas}/{estado_automatico.limite_subidas}"
+        escrever(f"Modo automático: ligado (subidas: {subidas})")
     escrever(f"Provedor: {status['provedor']}\nModelo: {status['modelo']}\nAtivo: {status['ativo']}\nMotivo: {status['motivo']}")
     if "pensamento" in status:
         escrever(f"Pensamento: {texto_pensamento(status['pensamento'])}")
@@ -1304,6 +1320,14 @@ class Nucleo:
                     "⚠️ Não consegui criar a pasta dados/: sem ela a auditoria falha "
                     "e o portão recusa as ações."
                 )
+            self.estado_automatico = EstadoModoAutomatico()
+
+            def _callback_ativar():
+                self.estado_automatico.ligado = True
+                self.estado_automatico.subidas_realizadas = 0
+                self.estado_automatico.subida_suspensa = False
+                self.estado_automatico.motivo_suspensao = None
+
             portao = PortaoAutorizacao(
                 registro={
                     **REGISTRO_FERRAMENTAS,
@@ -1315,6 +1339,8 @@ class Nucleo:
                         lambda prompt: engine.gerar_analise_nuvem(prompt),
                         lambda *textos: contem_dado_pessoal_nuvem(fatos, *textos),
                     ),
+                    # Item 4c: modo automático (irreversivel_ou_rede)
+                    **registro_modo_automatico(_callback_ativar),
                 },
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -1596,6 +1622,35 @@ class Nucleo:
             JANELA_NUVEM, removidos, caracteres_enviados, caracteres_originais,
         )
 
+    def _ligar_modo_automatico(self):
+        try:
+            proposta = self.portao.propor(
+                NOME_FERRAMENTA_MODO_AUTOMATICO,
+                argumentos={},
+                motivo=(
+                    "Comando 'usar automatico' digitado pelo Flavio: liga escolha entre "
+                    "modelos locais e subidas pontuais à nuvem sob confirmação s/n."
+                ),
+            )
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nAtivação do modo automático interrompida.\n")
+            return
+        if not proposta["executada"]:
+            escrever(
+                f"\n⚠️ {proposta['erro'] or 'Ativação do modo automático não autorizada.'}\n"
+            )
+            return
+        resultado = proposta["resultado"]
+        if isinstance(resultado, dict) and not resultado.get("success"):
+            escrever(f"\n⚠️ Falha ao ligar modo automático: {resultado.get('erro')}\n")
+            return
+        if self.engine.provedor_atual != "local":
+            trocar_provedor(self.engine, "local", self.estado_verificacao_sessao)
+        escrever(
+            "\n✓ Modo automático ligado. O QUANTUM escolherá entre os modelos locais "
+            "e subirá à nuvem apenas sob confirmação s/n.\n"
+        )
+
     def _executar_fonte_cientifica(self, tipo_fonte, termo):
         try:
             nome_fonte = tipo_fonte.lower()
@@ -1756,6 +1811,7 @@ class Nucleo:
             return True
         if _PADRAO_PARAR.fullmatch(cmd):
             portao.acionar_freio()
+            self.estado_automatico.freio_acionado = True
             escrever(f"\n🛑 {MSG_FREIO}\n")
             return True
         if re.fullmatch(r"analisar[\s.!]*", sem_acentos(entrada)):
@@ -1780,7 +1836,7 @@ class Nucleo:
         if pedido_leitura_pagina and not entrada.rstrip().endswith("?"):
             self._executar_leitura_pagina(pedido_leitura_pagina.group(1))
             return True
-        if cmd == "status": mostrar_status(engine); return True
+        if cmd == "status": mostrar_status(engine, self.estado_automatico); return True
         if cmd == "provedores": mostrar_provedores(engine); return True
         if cmd == "fatos": mostrar_fatos(fatos); return True
         if cmd == "sistema": mostrar_estado_sistema(portao); return True
@@ -1808,12 +1864,25 @@ class Nucleo:
         if pedido_pensar:
             mudar_pensamento_local(engine, ligado=not pedido_pensar.group(1))
             return True
-        if cmd == "usar local": trocar_provedor(engine, "local", estado_verificacao_sessao); return True
+        if cmd == "usar local":
+            self.estado_automatico.ligado = False
+            trocar_provedor(engine, "local", estado_verificacao_sessao)
+            return True
         # Ollama Cloud: mesmo programa do modo local, mas na internet.
-        if cmd == "usar nuvem": trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao); return True
-        if cmd == "usar groq": trocar_provedor(engine, "groq", estado_verificacao_sessao); return True
+        if cmd == "usar nuvem":
+            self.estado_automatico.ligado = False
+            trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao)
+            return True
+        if cmd == "usar groq":
+            self.estado_automatico.ligado = False
+            trocar_provedor(engine, "groq", estado_verificacao_sessao)
+            return True
+        if cmd == "usar automatico":
+            self._ligar_modo_automatico()
+            return True
         pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
         if pedido_modelo:
+            self.estado_automatico.ligado = False
             trocar_modelo_local(engine, pedido_modelo["nome"])
             return True
         if _PADRAO_USAR_PALAVRA.fullmatch(cmd):
@@ -1921,6 +1990,106 @@ class Nucleo:
                     entrada, servico_pesquisa=nome_servico_pesq
                 )
             return self._tratar_proposta(proposta)
+        roteador = None
+        if self.estado_automatico.ligado:
+            def roteador_exec(entrada_texto, contexto_texto):
+                tem_chave = bool(getattr(self.engine.provedores.get("ollama_nuvem"), "api_key", None))
+                porta, motivo = decidir_rota(
+                    entrada_texto,
+                    fatos=self.fatos,
+                    memoria=self.memoria,
+                    estado=self.estado_automatico,
+                    chave_configurada=tem_chave,
+                )
+                if porta == PORTA_LOCAL_RAPIDO:
+                    self.engine.selecionar_modelo_local(MODELO_LOCAL_RAPIDO)
+                    self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_RAPIDO
+                    resp = self.engine.gerar_resposta(contexto_texto)
+                    return {
+                        "answer": resp,
+                        "porta": porta,
+                        "motivo": motivo,
+                        "modelo": MODELO_LOCAL_RAPIDO,
+                        "provedor": "local",
+                        "cabecalho": f"⚙ Automático → {MODELO_LOCAL_RAPIDO} (local): {motivo}",
+                        "rota": None,
+                    }
+                elif porta == PORTA_NUVEM:
+                    prompt_sn = f"↑ Vai subir ao Ollama Cloud (gemma4:31b): '{entrada_texto}'. Enviar? (s/n) "
+                    try:
+                        resposta_sn = perguntar(prompt_sn).strip().lower()
+                    except KeyboardInterrupt:
+                        raise
+                    except EOFError:
+                        resposta_sn = "n"
+
+                    if resposta_sn == "s":
+                        prompt_nuvem = montar_prompt_nuvem(entrada_texto)
+                        prov_nuvem = self.engine.provedores["ollama_nuvem"]
+                        modelo_antigo = prov_nuvem.modelo
+                        prov_nuvem.modelo = MODELO_NUVEM_AUTOMATICO
+                        try:
+                            resp = prov_nuvem.gerar_resposta(prompt_nuvem)
+                            self.estado_automatico.subidas_realizadas += 1
+                            return {
+                                "answer": resp,
+                                "porta": porta,
+                                "motivo": motivo,
+                                "modelo": MODELO_NUVEM_AUTOMATICO,
+                                "provedor": "ollama_nuvem",
+                                "cabecalho": f"⚙ Automático → {MODELO_NUVEM_AUTOMATICO} (Ollama Cloud): {motivo}",
+                                "rota": "automatico",
+                            }
+                        except ErroProvedor as erro:
+                            self.estado_automatico.subida_suspensa = True
+                            self.estado_automatico.motivo_suspensao = f"erro na nuvem ({erro})"
+                            escrever(f"\n⚠️ Falha ao comunicar com Ollama Cloud ({erro}). Respondendo no modelo local.\n")
+                            self.engine.selecionar_modelo_local(MODELO_LOCAL_INTELIGENTE)
+                            self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_INTELIGENTE
+                            resp = self.engine.gerar_resposta(contexto_texto)
+                            return {
+                                "answer": resp,
+                                "porta": PORTA_LOCAL_INTELIGENTE,
+                                "motivo": "falha na nuvem; descida para local",
+                                "modelo": MODELO_LOCAL_INTELIGENTE,
+                                "provedor": "local",
+                                "cabecalho": "⚙ Automático → ficou no local: erro na nuvem",
+                                "rota": None,
+                            }
+                        finally:
+                            prov_nuvem.modelo = modelo_antigo
+                    else:
+                        self.engine.selecionar_modelo_local(MODELO_LOCAL_INTELIGENTE)
+                        self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_INTELIGENTE
+                        resp = self.engine.gerar_resposta(contexto_texto)
+                        return {
+                            "answer": resp,
+                            "porta": PORTA_LOCAL_INTELIGENTE,
+                            "motivo": "envio à nuvem não confirmado",
+                            "modelo": MODELO_LOCAL_INTELIGENTE,
+                            "provedor": "local",
+                            "cabecalho": "⚙ Automático → ficou no local: envio à nuvem não confirmado",
+                            "rota": None,
+                        }
+                else:
+                    self.engine.selecionar_modelo_local(MODELO_LOCAL_INTELIGENTE)
+                    self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_INTELIGENTE
+                    resp = self.engine.gerar_resposta(contexto_texto)
+                    if motivo == "pergunta comum":
+                        cabecalho = f"⚙ Automático → {MODELO_LOCAL_INTELIGENTE} (local): pergunta comum"
+                    else:
+                        cabecalho = f"⚙ Automático → ficou no local: {motivo}"
+                    return {
+                        "answer": resp,
+                        "porta": porta,
+                        "motivo": motivo,
+                        "modelo": MODELO_LOCAL_INTELIGENTE,
+                        "provedor": "local",
+                        "cabecalho": cabecalho,
+                        "rota": None,
+                    }
+            roteador = roteador_exec
+
         inicio_resposta = _agora()
         try:
             resultado_orquestracao = orquestrador.executar(
@@ -1931,6 +2100,7 @@ class Nucleo:
                     memoria,
                     provedor=engine.provedor_atual,
                 ),
+                roteador=roteador,
             )
         except KeyboardInterrupt:
             # Ctrl+C durante a resposta: volta ao prompt sem gravar nada.
@@ -1938,7 +2108,7 @@ class Nucleo:
             return True
         tempo_resposta = _agora() - inicio_resposta
         # Quem realmente respondeu: o modo atual ou, no plano B, a reserva.
-        respondeu = engine.provedor_atual
+        respondeu = resultado_orquestracao.get("provedor") or engine.provedor_atual
         if not resultado_orquestracao["success"]:
             escrever(f"\n⚠️ {resultado_orquestracao['error']}\n")
             reserva, motivo = (None, None)
@@ -2005,15 +2175,17 @@ class Nucleo:
             return True
 
         resposta = resultado_orquestracao["answer"]
+        rota_gravacao = resultado_orquestracao.get("rota")
+        eh_subida_automatica = (rota_gravacao == "automatico")
+
         # Normalmente o aviso já saiu ao entrar no modo; isto garante que
         # ele sempre venha antes do primeiro envio ao verificador.
         avisar_verificacao(engine, estado_verificacao_sessao)
         verificacao_interrompida = False
-        sem_verificador = respondeu != engine.provedor_atual
+        sem_verificador = (respondeu != engine.provedor_atual) or eh_subida_automatica
         try:
             if sem_verificador:
-                # Plano B: quem verificaria a resposta da reserva é o
-                # serviço que acabou de falhar. Nada é enviado a ele.
+                # Plano B ou subida do modo automático (D6): sem verificador.
                 estado_verificacao, diagnostico = "nao_verificada", None
             else:
                 estado_verificacao, diagnostico = verificar_resposta(
@@ -2032,10 +2204,12 @@ class Nucleo:
 
         # Resposta de modelo é texto externo: limpa só para a tela, sem
         # achatar a indentação. Memória e verificador seguem com a original.
+        if resultado_orquestracao.get("cabecalho"):
+            escrever(resultado_orquestracao["cabecalho"])
         escrever(f"\nQUANTUM: {limpar_resposta_chat(resposta)}\n")
         medicao_resposta = _medicao_da_resposta(engine, respondeu)
         escrever(f"{formatar_tempo_resposta(tempo_resposta, medicao_resposta)}\n")
-        if sem_verificador:
+        if sem_verificador and not eh_subida_automatica:
             escrever(f"↪ Respondida pelo {nome_do_provedor(respondeu)} (plano B).\n")
         if estado_verificacao == "ok":
             verificador = VERIFICADOR_DE.get(engine.provedor_atual)
@@ -2063,7 +2237,7 @@ class Nucleo:
 
         if verificacao_interrompida:
             escrever(f"⚠️ {MSG_VERIFICACAO_INTERROMPIDA}\n")
-        elif sem_verificador:
+        elif sem_verificador and not eh_subida_automatica:
             escrever(
                 "⚠️ Sem verificação: quem verificaria esta resposta é "
                 f"o {nome_do_provedor(engine.provedor_atual)}, que acabou "
@@ -2098,19 +2272,23 @@ class Nucleo:
         # Salva histórico apenas se houve sucesso. A resposta permanece
         # na conversa qualquer que seja o estado da verificação. No plano B,
         # pergunta e resposta ficam no domínio de quem respondeu (T6).
-        memoria.adicionar(
-            "user",
-            entrada,
-            provider=respondeu,
-            producer="usuario",
-        )
-        memoria.adicionar(
-            "quantum",
-            resposta,
-            provider=respondeu,
-            producer="quantum",
-            verificacao=estado_verificacao,
-        )
+        kwargs_user = {
+            "provider": respondeu,
+            "producer": "usuario",
+        }
+        if rota_gravacao is not None:
+            kwargs_user["rota"] = rota_gravacao
+        memoria.adicionar("user", entrada, **kwargs_user)
+
+        kwargs_quantum = {
+            "provider": respondeu,
+            "producer": "quantum",
+        }
+        if estado_verificacao:
+            kwargs_quantum["verificacao"] = estado_verificacao
+        if rota_gravacao is not None:
+            kwargs_quantum["rota"] = rota_gravacao
+        memoria.adicionar("quantum", resposta, **kwargs_quantum)
         if isinstance(diagnostico, dict):
             memoria.adicionar(
                 "verification",

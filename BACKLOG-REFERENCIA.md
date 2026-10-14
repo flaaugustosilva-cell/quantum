@@ -433,8 +433,11 @@ RAM. Se a troca for lenta, a etapa é cancelada. Se valer: mensagens simples
 (saudação, agradecimento) no 0.6b; o resto no 1.7b.
 
 **Etapa 3 — modo `usar automatico`.** **Desenho escrito em 13/10/2026 (item 4b): `docs/modo_automatico.md`**
-(porteiro por mensagem, lista rígida R1–R12, limites contra loop, decisões D1–D8 e critério de pronto do 4c); o
-código é o item 4c. Texto original: Ligado pelo Flavio. O QUANTUM escolhe
+(porteiro por mensagem, lista rígida R1–R12, limites contra loop, decisões D1–D9b e critério de pronto do 4c).
+**Código implementado em 13/10/2026 (item 4c, v1.18.0, ramo `4c-modo-automatico`):** porteiro determinístico
+`modo_automatico.py`, ferramenta `ligar_modo_automatico` do portão, subidas locais→nuvem (Ollama Cloud `gemma4:31b`)
+com confirmação interativa s/n e montador canônico sem dados pessoais nem histórico; 1245 testes OK (+30), conjunto
+adversarial de 60 frases validado (0 no Grupo A em 2 rodadas; Grupo B medido). Aguarda revisão independente. Texto original: Ligado pelo Flavio. O QUANTUM escolhe
 entre local e nuvem, mostra sempre qual modelo respondeu e, ao usar a nuvem,
 envia só a pergunta atual, nunca o histórico nem os fatos criados em modo
 local. `usar local` desliga o modo automático.

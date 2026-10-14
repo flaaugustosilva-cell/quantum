@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.17.0)
+## Arquitetura atual (v1.18.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -59,7 +59,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `ai_engine.py` (Ollama local, Ollama Cloud, Groq; `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`.
+- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`.
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
@@ -121,6 +121,16 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   guarda o texto enviado (os argumentos), nunca a resposta. Esta é a exceção nomeada à regra
   "nada criado em modo local vai à nuvem": vale só para a pergunta digitada para este comando,
   que aparece inteira na simulação.
+- **Subidas pontuais do modo automático (item 4c):** sob o modo automático (`usar automatico`,
+  aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
+  perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com
+  pedido explícito de profundidade, no máximo 15 palavras e 120 caracteres, nenhuma
+  correspondência com a lista rígida R1–R12) podem ser enviadas ao Ollama Cloud (modelo fixo
+  `gemma4:31b`) após confirmação interativa no terminal exibindo a pergunta exata (`s/n`). É enviada
+  apenas a pergunta atual no padrão mínimo canônico, sem histórico local, memória, fatos nem chaves.
+  Máximo de 20 subidas por sessão; o freio `parar` desliga as subidas; falhas na nuvem descem ao
+  modelo local inteligente sem plano B e suspendem novas subidas na sessão; sem verificação cruzada.
+  Esta é a segunda exceção nomeada à regra "nada criado em modo local vai à nuvem".
 - **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:
@@ -195,6 +205,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `tests/test_t23_limpeza_texto.py` (os testes que provam que o que vai ao modelo
   não mudou, as regras da limpeza, a recusa de links disfarçados e que ninguém
   voltou a copiar a limpeza; `autorizacao.py` é a única exceção, de propósito);
+- `modo_automatico.py` (o porteiro determinístico, listas rígidas R1–R12 e ferramenta
+  `ligar_modo_automatico`, item 4c) e `tests/test_modo_automatico.py` (os testes que
+  provam o porteiro, os limites de subida e a confirmação s/n);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

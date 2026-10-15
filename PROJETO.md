@@ -59,7 +59,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `ai_engine.py` (Ollama local, Ollama Cloud, Groq; `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`.
+- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`.
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
@@ -145,7 +145,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   …"). Limites aceitos, todos para o lado seguro: "Sou estudante…" e um sobrenome
   comum também pulam; um nome citado sem frase de apresentação e não salvo não é pego
   (o código não sabe que é um nome). A lista de frases é uma só
-  (`analise_nuvem._PADRAO_AUTO_APRESENTACAO`, usada também no `analisar nuvem`). Um
+  (`privacidade._PADRAO_AUTO_APRESENTACAO`, fonte única usada no `analisar nuvem`, no verificador, no plano B e no modo automático). Um
   aviso aparece uma vez por sessão (por modo) antes do primeiro envio; `verificar
   desligado` / `verificar ligado`.
   Modo local: `nao_verificada`, nada é enviado. Registros antigos com
@@ -208,6 +208,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `modo_automatico.py` (o porteiro determinístico, listas rígidas R1–R12 e ferramenta
   `ligar_modo_automatico`, item 4c) e `tests/test_modo_automatico.py` (os testes que
   provam o porteiro, os limites de subida e a confirmação s/n);
+- `privacidade.py` (as regras de privacidade e proteção de dados pessoais: detecção de dados
+  do usuário, regra única de bloqueio a outra nuvem B5, autoapresentação e isolamento por provedor, item 4e) e
+  `tests/test_t4e_privacidade.py` (os testes que provam a paridade estrita golden, invariantes e arquitetura);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

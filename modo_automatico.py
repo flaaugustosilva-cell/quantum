@@ -19,6 +19,15 @@ from dataclasses import dataclass
 from typing import Callable, Optional
 
 from autorizacao import Ferramenta, RISCO_IRREVERSIVEL
+from privacidade import (
+    LIGACOES_DE_NOME as _LIGACOES_DE_NOME,
+    PADRAO_AUTO_APRESENTACAO as _PADRAO_AUTO_APRESENTACAO,
+    PADRAO_REGISTRO_NOME as _PADRAO_REGISTRO_NOME,
+    PALAVRAS_QUE_NAO_SAO_NOME as _PALAVRAS_QUE_NAO_SAO_NOME,
+    _palavras_de_nome,
+    pergunta_se_apresenta,
+    sem_acentos_minusculo,
+)
 
 NOME_FERRAMENTA = "ligar_modo_automatico"
 
@@ -39,26 +48,6 @@ LIMITE_SUBIDAS_SESSAO = 20
 
 # Caracteres de código ou texto colado proibidos (R10)
 _CARACTERES_PROIBIDOS_R10 = frozenset("`{};=<>\\")
-
-# Palavras de ligação em nomes
-_LIGACOES_DE_NOME = frozenset({"dos", "das", "van", "von", "del", "bin", "ibn", "the", "de", "da", "do"})
-
-# R3: Padrão único de autoapresentação (analise_nuvem / B5)
-_PADRAO_AUTO_APRESENTACAO = re.compile(
-    r"\b(?:meu\s+(?:primeiro\s+)?(?:nome|sobrenome|apelido)|"
-    r"me\s+cham(?:o|a|am|e|em|ar)|pode\s+me\s+chamar|chamo\s*-\s*me|"
-    r"nome\s*:|apelido\s*:|aqui\s+e\s+(?:a|o)\s+\w+|"
-    r"sou\s+\w+|my\s+(?:name|surname)|call\s+me|i\s+am\s+\w+|i['’]m\s+\w+|"
-    r"me\s+llamo|je\s+m['’]appelle|ich\s+heisse)(?!\w)"
-)
-_PADRAO_REGISTRO_NOME = re.compile(r'^Usuário definiu o nome como (".*")\.$', re.DOTALL)
-_PALAVRAS_QUE_NAO_SAO_NOME = frozenset({
-    "meu", "nome", "sobrenome", "primeiro", "apelido", "me", "chamo", "chama", "chamam",
-    "chame", "chamem", "chamar", "pode", "sou", "de", "da", "do", "das", "dos", "um",
-    "uma", "eu", "aqui", "que", "ok", "por", "favor", "ou", "em", "na", "no", "com",
-    "sem", "my", "name", "surname", "call", "is", "am", "an", "and", "llamo", "je",
-    "appelle", "ich", "heisse", "the",
-})
 
 # R4: Primeira pessoa (D4)
 _PADRAO_PRIMEIRA_PESSOA = re.compile(
@@ -189,24 +178,6 @@ class EstadoModoAutomatico:
     ultimo_modelo_local: str = MODELO_LOCAL_INTELIGENTE
 
 
-def sem_acentos_minusculo(texto: str) -> str:
-    """Normaliza para NFD em minúsculas e remove acentos."""
-    if not isinstance(texto, str):
-        return ""
-    decomposto = unicodedata.normalize("NFD", texto.casefold())
-    return "".join(c for c in decomposto if unicodedata.category(c) != "Mn")
-
-
-def _palavras_de_nome(nome: str) -> set[str]:
-    """Palavras de um nome com 3 letras ou mais, ignorando ligações."""
-    if not isinstance(nome, str):
-        return set()
-    palavras = re.findall(r"[^\W\d_]+", sem_acentos_minusculo(nome))
-    if len(palavras) == 1 and len(palavras[0]) >= 2:
-        return set(palavras)
-    return {p for p in palavras if len(p) >= 3 and p not in _LIGACOES_DE_NOME}
-
-
 def contem_dado_usuario(fatos, entrada: str) -> bool:
     """R1: Checa se há nome ou fato do usuário na entrada."""
     if not isinstance(fatos, dict):
@@ -224,7 +195,7 @@ def contem_dado_usuario(fatos, entrada: str) -> bool:
     # Palavras do nome
     nome = usuario.get("nome")
     if isinstance(nome, str):
-        palavras_nome = _palavras_de_nome(nome)
+        palavras_nome = _palavras_de_nome(nome, filtrar_comuns=False)
         if palavras_nome:
             palavras_entrada = set(re.findall(r"[^\W\d_]+", texto_norm))
             if palavras_entrada & palavras_nome:
@@ -261,7 +232,7 @@ def contem_nome_do_historico(memoria, entrada: str) -> bool:
             if achado:
                 try:
                     nome_str = json.loads(achado.group(1))
-                    nomes |= _palavras_de_nome(nome_str)
+                    nomes |= _palavras_de_nome(nome_str, filtrar_comuns=False)
                 except Exception:
                     pass
     if not nomes:
@@ -272,7 +243,7 @@ def contem_nome_do_historico(memoria, entrada: str) -> bool:
 
 def contem_autoapresentacao(entrada: str) -> bool:
     """R3: Frases em que o usuário se apresenta."""
-    return bool(_PADRAO_AUTO_APRESENTACAO.search(sem_acentos_minusculo(entrada)))
+    return pergunta_se_apresenta(entrada)
 
 
 def contem_primeira_pessoa(entrada: str) -> bool:

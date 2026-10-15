@@ -27,6 +27,12 @@ from compreensao import (
     sha256_texto,
 )
 from limpeza_texto import limpar_para_modelo
+from privacidade import (
+    PADRAO_AUTO_APRESENTACAO as _PADRAO_AUTO_APRESENTACAO,
+    pergunta_se_apresenta,
+    sem_acentos_minusculo as _sem_acentos,
+    trechos_da_apresentacao,
+)
 
 NOME_FERRAMENTA = "analisar_nuvem"
 
@@ -68,17 +74,6 @@ ERRO_AUTO_APRESENTACAO = (
     "A pergunta parece dizer o seu nome; nada foi enviado. Use 'analisar' "
     "(modelo local) ou reescreva a pergunta sem se apresentar."
 )
-# Frases em que a pessoa diz quem é (comparadas sem acentos e em minúsculas). É a
-# lista ÚNICA: o `analisar nuvem`, o verificador e o plano B (B5) usam esta. Só
-# amplia o que é bloqueado; "sou <palavra>" também pega "Sou estudante" (erra para
-# o lado seguro).
-_PADRAO_AUTO_APRESENTACAO = re.compile(
-    r"\b(?:meu\s+(?:primeiro\s+)?(?:nome|sobrenome|apelido)|"
-    r"me\s+cham(?:o|a|am|e|em|ar)|pode\s+me\s+chamar|chamo\s*-\s*me|"
-    r"nome\s*:|apelido\s*:|aqui\s+e\s+(?:a|o)\s+\w+|"
-    r"sou\s+\w+|my\s+(?:name|surname)|call\s+me|i\s+am\s+\w+|i['’]m\s+\w+|"
-    r"me\s+llamo|je\s+m['’]appelle|ich\s+heisse)(?!\w)"
-)
 
 _PADRAO_ID = re.compile(r"F[1-3]")
 _PADRAO_NONCE = re.compile(r"[0-9a-f]{8,32}")
@@ -106,34 +101,6 @@ def fontes_estao_na_tela(fontes, texto_exibido):
         if _comparavel(fonte["texto"]) not in base:
             return False
     return True
-
-
-def _sem_acentos(texto):
-    decomposto = unicodedata.normalize("NFD", texto.casefold())
-    return "".join(c for c in decomposto if unicodedata.category(c) != "Mn")
-
-
-def pergunta_se_apresenta(pergunta):
-    """True se a pergunta parece dizer o nome de quem pergunta."""
-    return (
-        isinstance(pergunta, str)
-        and _PADRAO_AUTO_APRESENTACAO.search(_sem_acentos(pergunta)) is not None
-    )
-
-
-def trechos_da_apresentacao(texto):
-    """Trechos (sem acentos, minúsculos) em que a pessoa diz quem é; lista vazia se não há.
-
-    Cada trecho vai do começo da expressão ("meu nome é", "me chamo", "sou…") até o
-    fim da frase. Serve para achar a palavra que provavelmente é o nome (B5).
-    """
-    if not isinstance(texto, str):
-        return []
-    plano = _sem_acentos(texto)
-    return [
-        re.split(r"[.,;!?\n]", plano[achado.start():], maxsplit=1)[0]
-        for achado in _PADRAO_AUTO_APRESENTACAO.finditer(plano)
-    ]
 
 
 def motivo_dado_pessoal(fontes, pergunta, contem_dado_pessoal):

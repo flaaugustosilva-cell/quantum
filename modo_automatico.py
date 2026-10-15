@@ -195,7 +195,7 @@ def contem_dado_usuario(fatos, entrada: str) -> bool:
     # Palavras do nome
     nome = usuario.get("nome")
     if isinstance(nome, str):
-        palavras_nome = _palavras_de_nome(nome)
+        palavras_nome = _palavras_de_nome(nome, filtrar_comuns=False)
         if palavras_nome:
             palavras_entrada = set(re.findall(r"[^\W\d_]+", texto_norm))
             if palavras_entrada & palavras_nome:
@@ -232,7 +232,7 @@ def contem_nome_do_historico(memoria, entrada: str) -> bool:
             if achado:
                 try:
                     nome_str = json.loads(achado.group(1))
-                    nomes |= _palavras_de_nome(nome_str)
+                    nomes |= _palavras_de_nome(nome_str, filtrar_comuns=False)
                 except Exception:
                     pass
     if not nomes:

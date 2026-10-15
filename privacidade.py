@@ -179,19 +179,22 @@ def _palavras_do_texto(variantes: List[str]) -> Set[str]:
     return palavras
 
 
-def _palavras_de_nome(nome: Any) -> Set[str]:
+def _palavras_de_nome(nome: Any, filtrar_comuns: bool = True) -> Set[str]:
     """Palavras de um nome que o identificam: 3 letras ou mais e fora das ligações.
 
     Um nome de UMA palavra só, mesmo de 2 letras ("Zé"), também conta inteiro.
+    Se filtrar_comuns for True (padrão), também ignora _PALAVRAS_QUE_NAO_SAO_NOME (usado na B5).
+    Se filtrar_comuns for False, ignora apenas _LIGACOES_DE_NOME (usado pelo modo automático).
     """
     if not isinstance(nome, str):
         return set()
     palavras = re.findall(r"[^\W\d_]+", sem_acentos_minusculo(nome))
     if len(palavras) == 1 and len(palavras[0]) >= 2:
         return set(palavras)
+    excluir = _LIGACOES_DE_NOME | _PALAVRAS_QUE_NAO_SAO_NOME if filtrar_comuns else _LIGACOES_DE_NOME
     return {
         p for p in palavras
-        if len(p) >= 3 and p not in _LIGACOES_DE_NOME and p not in _PALAVRAS_QUE_NAO_SAO_NOME
+        if len(p) >= 3 and p not in excluir
     }
 
 

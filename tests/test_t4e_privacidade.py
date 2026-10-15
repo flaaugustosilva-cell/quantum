@@ -149,6 +149,18 @@ class TestT4eGoldenPrivacidade(unittest.TestCase):
             with self.subTest(caso=caso):
                 self.assertEqual(_palavras_de_nome(entrada), esperado)
 
+        # Diferenciação entre filtrar_comuns=True (B5/analise_nuvem) e filtrar_comuns=False (modo_automatico)
+        casos_comuns = [
+            ("Pedro Sem Terra", {"pedro", "terra"}, {"pedro", "sem", "terra"}),
+            ("Bia Favor", {"bia"}, {"bia", "favor"}),
+            ("Ana Primeiro", {"ana"}, {"ana", "primeiro"}),
+            ("Sou Lima", {"lima"}, {"sou", "lima"}),
+        ]
+        for entrada, esp_filtrado, esp_modo_auto in casos_comuns:
+            with self.subTest(entrada=entrada):
+                self.assertEqual(_palavras_de_nome(entrada, filtrar_comuns=True), esp_filtrado)
+                self.assertEqual(_palavras_de_nome(entrada, filtrar_comuns=False), esp_modo_auto)
+
     def test_golden_variantes_comparaveis(self):
         # Texto sem controle
         self.assertEqual(_variantes_comparaveis("Flavio"), ["Flavio"])
@@ -269,6 +281,25 @@ class TestT4eRegrasPrivacidade(unittest.TestCase):
         self.assertEqual(historico_enviado_ao_provedor(memoria, None), [])
         self.assertEqual(historico_enviado_ao_provedor(memoria, "desconhecido"), [])
 
+    def test_porteiro_modo_automatico_paridade_r1_e_r2(self):
+        """Garante que R1 e R2 do porteiro do modo automático mantêm paridade e não perdem bloqueios."""
+        casos = [
+            ("Pedro Sem Terra", "sem duvida", True),
+            ("Bia Favor", "favor explicar", True),
+            ("Ana Primeiro", "primeiro passo", True),
+            ("Sou Lima", "sou o QUANTUM", True),
+            ("Pedro Sem Terra", "qual a massa do proton", False),
+            ("Bia Favor", "explique a gravidade", False),
+        ]
+        for nome_salvo, frase, esperado in casos:
+            with self.subTest(caso=f"R1: {nome_salvo} -> {frase}"):
+                fatos = {"usuario": {"nome": nome_salvo}}
+                self.assertEqual(modo_automatico.contem_dado_usuario(fatos, frase), esperado)
+
+            with self.subTest(caso=f"R2: {nome_salvo} -> {frase}"):
+                hist_system = [{"role": "system", "content": f'Usuário definiu o nome como "{nome_salvo}".'}]
+                self.assertEqual(modo_automatico.contem_nome_do_historico(hist_system, frase), esperado)
+
 
 class TestT4eGovernancaEArquitetura(unittest.TestCase):
     """Garante que nenhum módulo duplica as regras e que a hierarquia é respeitada."""
@@ -279,17 +310,48 @@ class TestT4eGovernancaEArquitetura(unittest.TestCase):
             arvore = ast.parse(f.read())
 
         modulos_raiz_permitidos = {"json", "re", "unicodedata", "typing", "limpeza_texto"}
-        for no in ast.walk(arvore):
-            if isinstance(no, ast.Import):
-                for alias in no.names:
+
+        # 1. Nível superior do módulo (topo do arquivo):
+        # NUNCA deve importar ai_engine, memory nem nada fora dos permitidos
+        for item in arvore.body:
+            if isinstance(item, ast.Import):
+                for alias in item.names:
                     raiz = alias.name.split(".")[0]
-                    self.assertIn(raiz, modulos_raiz_permitidos)
-            elif isinstance(no, ast.ImportFrom) and no.module:
-                # Imports locais de função para isolamento de dependências
-                if no.module in ("ai_engine", "memory"):
-                    continue
-                raiz = no.module.split(".")[0]
-                self.assertIn(raiz, modulos_raiz_permitidos)
+                    self.assertIn(raiz, modulos_raiz_permitidos, f"Import raiz proibido no topo: {raiz}")
+            elif isinstance(item, ast.ImportFrom) and item.module:
+                raiz = item.module.split(".")[0]
+                self.assertIn(raiz, modulos_raiz_permitidos, f"ImportFrom raiz proibido no topo: {raiz}")
+
+        # 2. Imports em todo o arquivo: ai_engine e memory só podem ocorrer dentro de FunctionDef
+        class ValidadorEscopoImports(ast.NodeVisitor):
+            def __init__(self, teste):
+                self.teste = teste
+                self.dentro_de_funcao = 0
+
+            def visit_FunctionDef(self, node):
+                self.dentro_de_funcao += 1
+                self.generic_visit(node)
+                self.dentro_de_funcao -= 1
+
+            def visit_ImportFrom(self, node):
+                if node.module in ("ai_engine", "memory"):
+                    self.teste.assertGreater(
+                        self.dentro_de_funcao,
+                        0,
+                        f"Import de {node.module} deve ser estritamente interno a funções para isolamento.",
+                    )
+                self.generic_visit(node)
+
+        ValidadorEscopoImports(self).visit(arvore)
+
+    def test_isolamento_provedores_contrato_ai_engine(self):
+        """Fixa o contrato de provedores de nuvem que rege historico_enviado_ao_provedor."""
+        from ai_engine import eh_provedor_nuvem
+        self.assertTrue(eh_provedor_nuvem("groq"))
+        self.assertTrue(eh_provedor_nuvem("ollama_nuvem"))
+        self.assertFalse(eh_provedor_nuvem("local"))
+        self.assertFalse(eh_provedor_nuvem("gemini"))
+        self.assertFalse(eh_provedor_nuvem(None))
 
     def test_autorizacao_nao_importa_privacidade(self):
         # autorizacao.py permanece completamente estanque

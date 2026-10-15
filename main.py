@@ -20,6 +20,7 @@ from ai_engine import (
     eh_provedor_nuvem,
     modelo_ollama_e_de_nuvem,
     nome_do_provedor,
+    verificador_de,
 )
 from compreensao import (
     LIMITE_FONTE_BYTES,
@@ -180,7 +181,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.18.3"
+VERSAO = "1.18.4"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -878,7 +879,7 @@ class EstadoVerificacao:
 def avisar_verificacao(engine, estado):
     """Diz uma vez por sessão (por provedor) para onde vai a verificação."""
     atual = engine.provedor_atual
-    verificador = VERIFICADOR_DE.get(atual)
+    verificador = verificador_de(atual)
     if verificador is None or not estado.ligada or atual in estado.avisados:
         return
     estado.avisados.add(atual)
@@ -1056,7 +1057,7 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
     # Só a pergunta atual e a resposta vão ao verificador, que é sempre
     # OUTRA nuvem. Modo local, verificação desligada ou aviso ainda não
     # dado: nada é enviado.
-    verificador = VERIFICADOR_DE.get(engine.provedor_atual)
+    verificador = verificador_de(engine.provedor_atual)
     if verificador is None:
         return "nao_verificada", None
     # Sem estado (aviso/ligado) nada é enviado: o padrão é seguro.
@@ -2037,7 +2038,7 @@ class Nucleo:
         if sem_verificador and not eh_subida_automatica:
             escrever(f"↪ Respondida pelo {nome_do_provedor(respondeu)} (plano B).\n")
         if estado_verificacao == "ok":
-            verificador = VERIFICADOR_DE.get(engine.provedor_atual)
+            verificador = verificador_de(engine.provedor_atual)
             escrever(f"✓ Verificada pelo {nome_do_provedor(verificador)}.\n")
         else:
             escrever("⚠ Resposta não verificada.\n")
@@ -2048,7 +2049,7 @@ class Nucleo:
             and not verificacao_interrompida
             and estado_verificacao_sessao.ligada
             and engine.provedor_atual in estado_verificacao_sessao.avisados
-            and engine.provedor_atual in VERIFICADOR_DE
+            and verificador_de(engine.provedor_atual) is not None
         ):
             motivo_pulo = motivo_bloqueio_a_outra_nuvem(
                 fatos, entrada, resposta,
@@ -2077,7 +2078,7 @@ class Nucleo:
                 "⚠️ O diagnóstico do verificador não pôde ser interpretado.\n"
             )
         elif estado_verificacao == "problemas":
-            nome_ver = nome_do_provedor(VERIFICADOR_DE.get(engine.provedor_atual))
+            nome_ver = nome_do_provedor(verificador_de(engine.provedor_atual))
             quantidade = len(diagnostico["problemas"])
             if quantidade == 1:
                 escrever(f"⚠️ Verificação científica ({nome_ver}, conteúdo externo): foi encontrado 1 problema.")

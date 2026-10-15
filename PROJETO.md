@@ -56,7 +56,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
 
 - **Núcleo:** `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2).
-- **Modelos:** `ai_engine.py` (Ollama local, Ollama Cloud, Groq; `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `verifier.py`.
+- **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
 - **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`.
@@ -66,7 +66,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
   enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
-  `PROVEDORES_NUVEM` (`ai_engine.py`) e cada um é um domínio separado: o
+  `PROVEDORES_NUVEM` (`provedores.py`, reexportada por `ai_engine.py`) e cada um é um domínio separado: o
   serviço X só recebe registros com `provider == X` (filtrados **antes** da
   janela de 8 mensagens) e o nome do usuário só se ele foi dito no modo X.
   Cada registro de memória guarda `provider` (modo em que nasceu: `local`,

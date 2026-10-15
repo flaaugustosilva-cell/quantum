@@ -91,6 +91,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | **v1.18.1** (ramo `4c-modo-automatico`, item 4c: correções da revisão independente M1-M5) | **1250** (+5 novos em `tests/test_modo_automatico.py`, total de 34 no módulo; os 1215 anteriores e fixtures mantidos) | **OK, 0 falhas** | Gemini (14/10: 33,3 s, Windows 11, Python 3.14.8); roteiro e Bloco G/H: não medidos |
 | **v1.18.2** (ramo `4d-verificador-erros-plantados`, item 4d: verificador com erros plantados) | **1276** (+26 novos em `tests/test_avaliar_verificador.py`; total 1276) | **OK, 0 falhas** | Gemini (14/10: 34,0 s, Windows 11, Python 3.14.8); roteiro e Bloco G/H: não medidos |
 | **v1.18.3** (ramo `4e-privacidade`, item 4e: extrair regras de privacidade e correções da revisão) | **1293** (+17 novos em `tests/test_t4e_privacidade.py`; total 1293) | **OK, 0 falhas** | Gemini (15/10, Windows 11, Python 3.14.8); roteiro e Bloco G/H: não medidos (refatoração com paridade golden; corrigido porteiro R1/R2) |
+| **v1.18.4** (ramo `4f-registro-provedores`, item 4f: registro de provedores) | **1318** (+25 novos em `tests/test_t4f_provedores.py`; total 1318) | **OK, 0 falhas** | Gemini (15/10, Windows 11, Python 3.14.8); roteiro e Bloco G/H: não medidos (unificação de metadados em `provedores.py` com invariantes e paridade em `ai_engine.py`) |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem

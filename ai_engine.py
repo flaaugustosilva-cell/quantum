@@ -149,59 +149,23 @@ _PADRAO_CHAVE_API = re.compile(r"[!#-&(-~]+")
 # PRIVACIDADE: LOCAL x NUVEM
 # ============================================================
 
-# O único provedor que roda no computador do usuário. Ele pode ver
-# todo o histórico, porque nada sai do computador.
-PROVEDOR_LOCAL = "local"
-
-# Provedores que mandam dados pela internet. Cada um é um domínio de
-# privacidade separado: só recebe o que nasceu nele mesmo (nada do
-# modo local nem de outro serviço de nuvem).
-# Todo serviço de nuvem novo que recebe CONVERSA (histórico, nome) PRECISA
-# entrar nesta lista. Serviços que só recebem a consulta de pesquisa (como a
-# Tavily) ficam fora: eles nunca recebem contexto. Um provedor
-# que não seja 'local' nem esteja aqui não recebe histórico nem nome.
-PROVEDORES_NUVEM = frozenset({"ollama_nuvem", "groq"})
-
-# Verificação cruzada (T18a): quem verifica a resposta de quem. A resposta
-# de uma nuvem só pode ser verificada por OUTRA nuvem, nunca por ela mesma
-# (um modelo tende a concordar consigo mesmo). No modo local nada sai do
-# computador, então não há verificação. Só a pergunta atual e a resposta
-# são enviadas ao verificador: nunca histórico, nome nem fatos.
-VERIFICADOR_DE = {
-    "ollama_nuvem": "groq",
-    "groq": "ollama_nuvem",
-}
-
-# Plano B (T11, etapa 1): se o serviço de nuvem atual falhar por um motivo
-# TEMPORÁRIO, só a pergunta atual pode ir a este outro serviço de nuvem.
-# Nunca há reserva para o modo local: nada do modo local sai do computador.
-RESERVA_DE = {
-    "ollama_nuvem": "groq",
-    "groq": "ollama_nuvem",
-}
-
-# Códigos HTTP que acionam o plano B: 402 (créditos ou plano grátis
-# acabaram; decisão do Flavio em 06/10), 429 (limite de uso) e 5xx (servidor
-# fora do ar). Demora (timeout) também aciona. Chave recusada (401/403),
-# modelo inexistente (404) ou pedido grande demais (413) não acionam: são
-# problemas de configuração ou do pedido, e o outro serviço não resolve.
-CODIGOS_HTTP_PLANO_B = frozenset({402, 429})
-
-
-def erro_http_aciona_plano_b(codigo):
-    """True se o código HTTP indica falha temporária do serviço."""
-    return isinstance(codigo, int) and (
-        codigo in CODIGOS_HTTP_PLANO_B or codigo >= 500
-    )
-
-
-# Nomes mostrados ao usuário nos avisos.
-NOMES_PROVEDORES = {
-    "local": "modelo local",
-    "ollama_nuvem": "Ollama Cloud",
-    "groq": "Groq",
-    "tavily": "Tavily",
-}
+# O registro central de provedores (identidade, nuvem, verificador, reserva e
+# nomes de exibição) fica em provedores.py (Item 4f).
+from provedores import (
+    CODIGOS_HTTP_PLANO_B,
+    InfoProvedor,
+    NOMES_PROVEDORES,
+    PROVEDOR_LOCAL,
+    PROVEDORES_NUVEM,
+    REGISTRO_PROVEDORES,
+    RESERVA_DE,
+    VERIFICADOR_DE,
+    erro_http_aciona_plano_b,
+    obter_info_provedor,
+    reserva_de,
+    validar_registro_provedores,
+    verificador_de,
+)
 
 
 def eh_provedor_nuvem(nome):
@@ -212,6 +176,7 @@ def eh_provedor_nuvem(nome):
 def nome_do_provedor(nome):
     """Nome do provedor para mostrar ao usuário (ex.: 'groq' -> 'Groq')."""
     return NOMES_PROVEDORES.get(nome, nome)
+
 
 
 # ============================================================
@@ -951,7 +916,7 @@ class AIEngine:
         """
         if not eh_provedor_nuvem(nome):
             return None
-        reserva = RESERVA_DE.get(nome)
+        reserva = reserva_de(nome)
         if not eh_provedor_nuvem(reserva) or reserva == nome:
             return None
         provedor = self.provedores.get(reserva)
@@ -984,7 +949,7 @@ class AIEngine:
         Devolve o texto do verificador. Sem verificador para o modo atual
         (ex.: local), nada é enviado.
         """
-        verificador = VERIFICADOR_DE.get(self.provedor_atual)
+        verificador = verificador_de(self.provedor_atual)
         if verificador is None or verificador == self.provedor_atual:
             raise ErroProvedor(
                 "Não há verificação cruzada para o provedor "

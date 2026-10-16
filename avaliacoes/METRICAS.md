@@ -27,8 +27,8 @@ Rodar na pasta do projeto, com o `.venv` ativo.
 ```powershell
 git rev-parse --short HEAD
 python -m unittest discover -s tests -t . 2>&1 | Select-Object -Last 4
-python avaliar_roteiro.py qwen3:1.7b ligado
-python avaliar_t21.py qwen3:1.7b desligado
+python avaliar_roteiro.py gemma4:e2b desligado
+python avaliar_t21.py gemma4:e2b desligado
 ```
 
 - **Testes:** anotar a linha `Ran N tests` e `OK` ou `FAILED`. Sempre medido.
@@ -92,6 +92,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | **v1.18.2** (ramo `4d-verificador-erros-plantados`, item 4d: verificador com erros plantados) | **1276** (+26 novos em `tests/test_avaliar_verificador.py`; total 1276) | **OK, 0 falhas** | Gemini (14/10: 34,0 s, Windows 11, Python 3.14.8); roteiro e Bloco G/H: não medidos |
 | **v1.18.3** (ramo `4e-privacidade`, item 4e: extrair regras de privacidade e correções da revisão) | **1293** (+17 novos em `tests/test_t4e_privacidade.py`; total 1293) | **OK, 0 falhas** | Gemini (15/10, Windows 11, Python 3.14.8); roteiro e Bloco G/H: não medidos (refatoração com paridade golden; corrigido porteiro R1/R2) |
 | **v1.18.4** (ramo `4f-registro-provedores`, item 4f: registro de provedores) | **1318** (+25 novos em `tests/test_t4f_provedores.py`; total 1318) | **OK, 0 falhas** | Gemini (15/10, Windows 11, Python 3.14.8); roteiro e Bloco G/H: não medidos (unificação de metadados em `provedores.py` com invariantes e paridade em `ai_engine.py`) |
+| **v1.19.0** (ramo `4g-modelos-locais`, item 4g: modelos locais rápido e inteligente) | **1323** (+5 novos em `tests/test_modo_automatico.py`; total 1323) | **OK, 0 falhas** | Gemini (16/10: 27,9 s, Windows 11, Python 3.14.8); roteiro medido em 12 rodadas locais (16/10: `gemma4:e2b` desligado 43/52 em 20,1 s, `gemma3:1b` 31/52 em 7,9 s, 0 FC em todas; ver seção 5); Bloco G/H: não medido |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem
@@ -119,6 +120,18 @@ Notas dadas pelo Claude (provisórias), salvo onde dito. "Versão" é a que o
 | 09/10 | `qwen3.5:2b` (desligado) | v1.14.7 | 34/52 | 65% | 0 | 21,8 s |
 | 09/10 | `qwen3.5:2b` (ligado) | v1.14.7 | sem nota (2 de 29 mensagens; 1ª resposta passou de 180 s) | — | — | — |
 | 09/10 | `qwen3:4b` (desligado) | v1.14.7 | sem nota (2 de 29; passou de 180 s) | — | — | — |
+| 16/10 | `gemma4:e4b` (desligado) | v1.18.4 | 45/52 | 87% | 0 | 47,5 s |
+| 16/10 | **`gemma4:e2b` (desligado) — novo padrão e inteligente** | **v1.18.4** | **43/52** | 83% | 0 | 20,1 s |
+| 16/10 | `gemma4:e2b` (ligado) | v1.18.4 | 43/52 | 83% | 0 | 73,0 s |
+| 16/10 | `qwen3:1.7b` (ligado) | v1.18.4 | 39/52 | 75% | 0 | 50,1 s |
+| 16/10 | `qwen3:1.7b` (desligado) | v1.18.4 | 35/52 | 67% | 0 | 26,1 s |
+| 16/10 | **`gemma3:1b` (desligado) — rápido** | **v1.18.4** | **31/52** | 60% | 0 | 7,9 s |
+| 16/10 | `llama3.2:3b` (desligado) | v1.18.4 | 30/52 | 58% | 0 | 28,1 s |
+| 16/10 | `gemma4:e4b` (ligado) | v1.18.4 | 30/52 | 58% | 0 | 120,6 s |
+| 16/10 | `minicpm5:2b` (desligado) | v1.18.4 | 26/52 | 50% | 0 | 18,3 s |
+| 16/10 | `qwen3.5:2b` (desligado) | v1.18.4 | 26/52 | 50% | 0 | 27,1 s |
+| 16/10 | `minicpm5:2b` (ligado) | v1.18.4 | 24/52 | 46% | 0 | 106,4 s |
+| 16/10 | `qwen3.5:2b` (ligado) | v1.18.4 | 14/52 | 27% | 0 | 127,3 s |
 
 Notas de leitura:
 - O `gemma4:31b` tem 27 casos (a pesquisa web já funcionava) e máximo 54; por isso

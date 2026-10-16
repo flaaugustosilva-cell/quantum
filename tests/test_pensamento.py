@@ -21,8 +21,14 @@ class TestPensamentoDoOllama(unittest.TestCase):
         # Decisão do Flavio em 05/10: qualidade antes de velocidade.
         self.assertIs(ai_engine.OLLAMA_PENSAR, True)
 
-    def test_envia_think_true_por_padrao(self):
+    def test_envia_think_conforme_padrao_do_modelo(self):
+        # 16/10 (4g): o modelo padrão local passou a ser gemma4:e2b, que tem
+        # pensamento desligado na tabela (43/52 em 20,1 s contra 73,0 s ligado).
         prov = provedor_simulado()
+        prov.gerar_resposta("oi")
+        self.assertIs(prov.cliente.chat.call_args.kwargs["think"], False)
+        # Modelo fora da tabela por família segue OLLAMA_PENSAR (True).
+        prov.modelo = "modelo-fora-da-tabela"
         prov.gerar_resposta("oi")
         self.assertIs(prov.cliente.chat.call_args.kwargs["think"], True)
 

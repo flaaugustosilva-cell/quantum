@@ -181,7 +181,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.18.4"
+VERSAO = "1.19.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -618,26 +618,31 @@ MSG_FREIO = (
 # Plano B entre nuvens (T11, etapa 1). O avaliar_roteiro.py desliga, para a
 # nota de um serviço nunca vir de respostas de outro.
 PLANO_B_LIGADO = True
+# Escolha determinística entre modelo local rápido (gemma3:1b) e inteligente
+# (gemma4:e2b) sem precisar de 'usar automatico' (tarefa 4g). O avaliar_roteiro.py
+# desliga quando avalia um modelo específico na linha de comando.
+ESCOLHA_LOCAL_LIGADA = True
 
 
 def trocar_modelo_local(engine, nome):
     if not nome:
         escrever("\n⚠️ Diga o nome do modelo. Exemplo: usar modelo qwen3:4b\n")
-        return
+        return False
     if modelo_ollama_e_de_nuvem(nome):
         # T26b: o Ollama local repassaria o modelo "-cloud" a ollama.com.
         escrever(
             f"\n⚠️ Modelo recusado: {nome!r} tem 'cloud' no nome; esse tipo de "
             "modelo roda nos servidores da Ollama, e o modo local nunca envia "
             "nada para fora. Nada foi alterado. Use um modelo local (ex.: "
-            "usar modelo qwen3:1.7b) ou 'usar nuvem'.\n"
+            "usar modelo gemma4:e2b) ou 'usar nuvem'.\n"
         )
-        return
+        return False
     if engine.selecionar_modelo_local(nome):
         status = engine.status()
         escrever(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
         if not status["ativo"]:
             escrever(f"⚠️ {status['motivo']}\n")
+        return True
     else:
         # !r mostra o nome entre aspas e escapa caracteres invisíveis.
         escrever(
@@ -645,6 +650,7 @@ def trocar_modelo_local(engine, nome):
             "minúsculas, números, '.', '-', '_' e ':' (ex.: qwen3:4b). "
             "Nada foi alterado.\n"
         )
+        return False
 
 # ============================================================
 # INÍCIO
@@ -1146,6 +1152,7 @@ class Nucleo:
                     "e o portão recusa as ações."
                 )
             self.estado_automatico = EstadoModoAutomatico()
+            self.modelo_local_fixo = False
 
             def _callback_ativar():
                 self.estado_automatico.ligado = True
@@ -1312,6 +1319,14 @@ class Nucleo:
             escrever("\n⚠️ A análise de fontes está disponível só no modo local.\n")
             return
 
+        if (
+            ESCOLHA_LOCAL_LIGADA
+            and not self.modelo_local_fixo
+            and self.estado_automatico.ultimo_modelo_local == MODELO_LOCAL_RAPIDO
+        ):
+            engine.selecionar_modelo_local(MODELO_LOCAL_INTELIGENTE)
+            self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_INTELIGENTE
+
         try:
             status_modelo = engine.status()
         except ErroProvedor as erro:
@@ -1327,7 +1342,7 @@ class Nucleo:
         if modelo_pequeno_demais(nome_modelo):
             escrever(
                 "\n⚠️ modelo pequeno demais para analisar; "
-                "use o qwen3:1.7b ou maior.\n"
+                "use o gemma4:e2b ou maior.\n"
             )
             return
 
@@ -1466,6 +1481,7 @@ class Nucleo:
         if isinstance(resultado, dict) and not resultado.get("success"):
             escrever(f"\n⚠️ Falha ao ligar modo automático: {resultado.get('erro')}\n")
             return
+        self.modelo_local_fixo = False
         if self.engine.provedor_atual != "local":
             trocar_provedor(self.engine, "local", self.estado_verificacao_sessao)
         escrever(
@@ -1688,15 +1704,18 @@ class Nucleo:
             return True
         if cmd == "usar local":
             self.estado_automatico.ligado = False
+            self.modelo_local_fixo = False
             trocar_provedor(engine, "local", estado_verificacao_sessao)
             return True
         # Ollama Cloud: mesmo programa do modo local, mas na internet.
         if cmd == "usar nuvem":
             self.estado_automatico.ligado = False
+            self.modelo_local_fixo = False
             trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao)
             return True
         if cmd == "usar groq":
             self.estado_automatico.ligado = False
+            self.modelo_local_fixo = False
             trocar_provedor(engine, "groq", estado_verificacao_sessao)
             return True
         if cmd == "usar automatico":
@@ -1705,7 +1724,8 @@ class Nucleo:
         pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
         if pedido_modelo:
             self.estado_automatico.ligado = False
-            trocar_modelo_local(engine, pedido_modelo["nome"])
+            if trocar_modelo_local(engine, pedido_modelo["nome"]):
+                self.modelo_local_fixo = True
             return True
         if _PADRAO_USAR_PALAVRA.fullmatch(cmd):
             # "usar xyz" com uma palavra só é comando mal digitado: nunca
@@ -1813,17 +1833,33 @@ class Nucleo:
                 )
             return self._tratar_proposta(proposta)
         roteador = None
-        if self.estado_automatico.ligado:
+        escolha_local_ativa = (
+            ESCOLHA_LOCAL_LIGADA
+            and not self.modelo_local_fixo
+            and self.engine.provedor_atual == PROVEDOR_LOCAL
+        )
+        if self.estado_automatico.ligado or escolha_local_ativa:
             def _selecionar_modelo_local_auto(modelo_alvo):
-                prov_local = self.engine.provedores.get("local")
+                provedores = getattr(self.engine, "provedores", None)
+                prov_local = (
+                    provedores.get("local")
+                    if isinstance(provedores, dict) else None
+                )
                 pensar_salvo = getattr(prov_local, "_pensar_sessao", None)
-                self.engine.selecionar_modelo_local(modelo_alvo)
-                if pensar_salvo is not None and prov_local is not None:
+                selecionar = getattr(self.engine, "selecionar_modelo_local", None)
+                if callable(selecionar):
+                    selecionar(modelo_alvo)
+                if isinstance(pensar_salvo, bool) and prov_local is not None:
                     prov_local.definir_pensar(pensar_salvo)
                 self.estado_automatico.ultimo_modelo_local = modelo_alvo
 
             def roteador_exec(entrada_texto, contexto_texto):
-                tem_chave = bool(getattr(self.engine.provedores.get("ollama_nuvem"), "api_key", None))
+                provedores = getattr(self.engine, "provedores", None)
+                prov_nuvem_cfg = (
+                    provedores.get("ollama_nuvem")
+                    if isinstance(provedores, dict) else None
+                )
+                tem_chave = bool(getattr(prov_nuvem_cfg, "api_key", None))
                 porta, motivo = decidir_rota(
                     entrada_texto,
                     fatos=self.fatos,
@@ -1834,16 +1870,24 @@ class Nucleo:
                 if porta == PORTA_LOCAL_RAPIDO:
                     _selecionar_modelo_local_auto(MODELO_LOCAL_RAPIDO)
                     resp = self.engine.gerar_resposta(contexto_texto)
+                    if self.estado_automatico.ligado:
+                        cabecalho = (
+                            f"⚙ Automático → {MODELO_LOCAL_RAPIDO} (local): {motivo}"
+                        )
+                    else:
+                        cabecalho = (
+                            f"↪ Modelo local: {MODELO_LOCAL_RAPIDO} (rápido: {motivo})"
+                        )
                     return {
                         "answer": resp,
                         "porta": porta,
                         "motivo": motivo,
                         "modelo": MODELO_LOCAL_RAPIDO,
                         "provedor": "local",
-                        "cabecalho": f"⚙ Automático → {MODELO_LOCAL_RAPIDO} (local): {motivo}",
+                        "cabecalho": cabecalho,
                         "rota": None,
                     }
-                elif porta == PORTA_NUVEM:
+                elif porta == PORTA_NUVEM and self.estado_automatico.ligado:
                     prompt_sn = f"↑ Vai subir ao Ollama Cloud (gemma4:31b): '{entrada_texto}'. Enviar? (s/n) "
                     try:
                         resposta_sn = perguntar(prompt_sn).strip().lower()
@@ -1881,7 +1925,7 @@ class Nucleo:
                                 "motivo": "falha na nuvem; descida para local",
                                 "modelo": MODELO_LOCAL_INTELIGENTE,
                                 "provedor": "local",
-                                "cabecalho": "⚙ Automático → ficou no local: erro na nuvem",
+                                "cabecalho": f"⚙ Automático → ficou no local: erro na nuvem ({MODELO_LOCAL_INTELIGENTE})",
                                 "rota": None,
                             }
                         finally:
@@ -1895,16 +1939,19 @@ class Nucleo:
                             "motivo": "envio à nuvem não confirmado",
                             "modelo": MODELO_LOCAL_INTELIGENTE,
                             "provedor": "local",
-                            "cabecalho": "⚙ Automático → ficou no local: envio à nuvem não confirmado",
+                            "cabecalho": f"⚙ Automático → ficou no local: envio à nuvem não confirmado ({MODELO_LOCAL_INTELIGENTE})",
                             "rota": None,
                         }
                 else:
                     _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
                     resp = self.engine.gerar_resposta(contexto_texto)
-                    if motivo == "pergunta comum":
-                        cabecalho = f"⚙ Automático → {MODELO_LOCAL_INTELIGENTE} (local): pergunta comum"
+                    if self.estado_automatico.ligado:
+                        if motivo == "pergunta comum":
+                            cabecalho = f"⚙ Automático → {MODELO_LOCAL_INTELIGENTE} (local): pergunta comum"
+                        else:
+                            cabecalho = f"⚙ Automático → ficou no local: {motivo} ({MODELO_LOCAL_INTELIGENTE})"
                     else:
-                        cabecalho = f"⚙ Automático → ficou no local: {motivo}"
+                        cabecalho = f"↪ Modelo local: {MODELO_LOCAL_INTELIGENTE} (inteligente)"
                     return {
                         "answer": resp,
                         "porta": porta,

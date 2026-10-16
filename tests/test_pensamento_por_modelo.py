@@ -40,6 +40,8 @@ class TestTabela(unittest.TestCase):
             "llama3.2:latest": False,
             "gemma3:1b": False,
             "gemma3:1b-it": False,
+            "gemma4:e2b": False,
+            "gemma4:e4b": False,
         }
         for nome, esperado in casos.items():
             with self.subTest(modelo=nome):
@@ -54,7 +56,12 @@ class TestTabela(unittest.TestCase):
 class TestUsarModelo(unittest.TestCase):
     def test_usar_modelo_aplica_o_padrao_e_envia_think_certo(self):
         engine, local, _ = criar_engine()
-        for nome, esperado in [("gemma3:1b", False), ("llama3.2:3b", False), ("qwen3:1.7b", True)]:
+        for nome, esperado in [
+            ("gemma4:e2b", False),
+            ("gemma3:1b", False),
+            ("llama3.2:3b", False),
+            ("qwen3:1.7b", True),
+        ]:
             with self.subTest(modelo=nome):
                 self.assertTrue(engine.selecionar_modelo_local(nome))
                 self.assertIs(engine.status()["pensamento"], esperado)

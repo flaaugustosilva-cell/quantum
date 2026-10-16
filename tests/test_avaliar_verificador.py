@@ -85,13 +85,14 @@ class TestNormalizarAlvo(unittest.TestCase):
     """Validação da interpretação de argumentos de linha de comando."""
 
     def test_alvo_padrao_quando_vazio(self):
-        self.assertEqual(normalizar_alvo(""), ("local", "qwen3:1.7b"))
-        self.assertEqual(normalizar_alvo("  "), ("local", "qwen3:1.7b"))
+        self.assertEqual(normalizar_alvo(""), ("local", "gemma4:e2b"))
+        self.assertEqual(normalizar_alvo("  "), ("local", "gemma4:e2b"))
+        self.assertEqual(normalizar_alvo("local:"), ("local", "gemma4:e2b"))
 
     def test_alvo_local_com_prefixo_e_sem_prefixo(self):
-        self.assertEqual(normalizar_alvo("local:qwen3:1.7b"), ("local", "qwen3:1.7b"))
+        self.assertEqual(normalizar_alvo("local:gemma4:e2b"), ("local", "gemma4:e2b"))
         self.assertEqual(normalizar_alvo("local:gemma3:1b"), ("local", "gemma3:1b"))
-        self.assertEqual(normalizar_alvo("qwen3:1.7b"), ("local", "qwen3:1.7b"))
+        self.assertEqual(normalizar_alvo("gemma4:e2b"), ("local", "gemma4:e2b"))
 
     def test_alvo_nuvem_e_groq(self):
         self.assertEqual(normalizar_alvo("nuvem"), ("nuvem", "nuvem"))

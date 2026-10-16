@@ -1,9 +1,9 @@
 """Avalia o comando analisar do T21 com fontes falsas e o modelo local real.
 
 Uso:
-    python avaliar_t21.py qwen3:1.7b ligado
+    python avaliar_t21.py gemma4:e2b ligado
     python avaliar_t21.py qwen3:0.6b desligado
-    python avaliar_t21.py qwen3:1.7b desligado H
+    python avaliar_t21.py gemma4:e2b desligado H
     python avaliar_t21.py gemma4:e4b desligado triagem
     python avaliar_t21.py gemma4:e4b desligado G G1,G5,G13
     python avaliar_t21.py groq padrao GH      (T21m: nuvem, só medição)
@@ -295,11 +295,11 @@ def _validar_argumentos(modelo, pensamento):
         )
     if not nome_modelo_ollama_valido(modelo):
         raise ErroAvaliacao(
-            f"Nome de modelo inválido: {modelo!r}. Exemplo: qwen3:1.7b"
+            f"Nome de modelo inválido: {modelo!r}. Exemplo: gemma4:e2b"
         )
     if modelo_pequeno_demais(modelo):
         raise ErroAvaliacao(
-            "Modelo pequeno demais para analisar; use o qwen3:1.7b ou maior."
+            "Modelo pequeno demais para analisar; use o gemma4:e2b ou maior."
         )
     if pensamento not in {"ligado", "desligado"}:
         raise ErroAvaliacao(
@@ -909,6 +909,7 @@ def executar_avaliacao(
                 patch.object(main, "ARQUIVO_AUDITORIA_DADOS", arquivo_auditoria),
                 patch.object(main, "AIEngine", engine_com_modelo),
                 patch.object(main, "PLANO_B_LIGADO", False),
+                patch.object(main, "ESCOLHA_LOCAL_LIGADA", False),
                 patch.object(main, "_FONTES_CIENTIFICAS", fontes_falsas),
                 patch.object(main, "pesquisar_web", lambda *a, **k: resultado_web),
                 patch.object(main, "servico_pesquisa_web", lambda: "tavily"),
@@ -1059,7 +1060,7 @@ def principal(argumentos, perguntar=None):
     if len(argumentos) not in {2, 3, 4}:
         print(
             "Uso: python avaliar_t21.py <modelo> <ligado|desligado> "
-            "[G|H|GH|triagem] [casos] (ex.: qwen3:1.7b ligado H; "
+            "[G|H|GH|triagem] [casos] (ex.: gemma4:e2b desligado H; "
             "gemma4:e4b desligado triagem; gemma4:e4b desligado G G1,G5). "
             "Nuvem (T21m): python avaliar_t21.py groq padrao GH | "
             "python avaliar_t21.py nuvem padrao G"

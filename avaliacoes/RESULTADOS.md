@@ -381,3 +381,30 @@ item 7 deixa de esperar o Groq.
 3. **Verificador:** 4 das 23 respostas do modelo ficaram "não verificadas" (A2, B2: "verificação
    científica inconclusiva"; A5, E2: "diagnóstico do verificador não pôde ser interpretado");
    as outras 19 foram "Verificada pelo Ollama Cloud".
+
+## Medição de 16/10 (tarefa 4g) — 12 rodadas do `avaliar_roteiro.py` (v1.18.4)
+
+Notas dadas pelo Claude sobre os arquivos `2026-10-16_*.txt` gerados pelo `avaliar_roteiro.py`.
+**0 falhas críticas (FC)** nas 12 rodadas.
+
+| Modelo (pensamento) | Nota | % | FC | Tempo médio | Decisão |
+|---|---|---|---|---|---|
+| `gemma4:e4b` (desligado) | **45/52** | 87% | 0 | 47,5 s | Descartado (2 pontos acima do `e2b`, mas mais que o dobro do tempo: 47,5 s vs 20,1 s) |
+| `gemma4:e2b` (desligado) | **43/52** | 83% | 0 | **20,1 s** | **Escolhido como padrão e modelo inteligente local** |
+| `gemma4:e2b` (ligado) | **43/52** | 83% | 0 | 73,0 s | Pensamento desligado na tabela (`"gemma4": False`): mesma nota em 3,6× menos tempo |
+| `qwen3:1.7b` (ligado) | 39/52 | 75% | 0 | 50,1 s | Descartado (4 pontos abaixo do `gemma4:e2b` desligado e 2,5× mais lento) |
+| `qwen3:1.7b` (desligado) | 35/52 | 67% | 0 | 26,1 s | Descartado |
+| `gemma3:1b` (desligado) | **31/52** | 60% | 0 | **7,9 s** | **Escolhido como modelo rápido local** (saudação e definição curta "o que é X?", até 8 palavras) |
+| `llama3.2:3b` (desligado) | 30/52 | 58% | 0 | 28,1 s | Descartado |
+| `gemma4:e4b` (ligado) | 30/52 | 58% | 0 | 120,6 s | Descartado |
+| `minicpm5:2b` (desligado) | 26/52 | 50% | 0 | 18,3 s | Descartado |
+| `qwen3.5:2b` (desligado) | 26/52 | 50% | 0 | 27,1 s | Descartado |
+| `minicpm5:2b` (ligado) | 24/52 | 46% | 0 | 106,4 s | Descartado |
+| `qwen3.5:2b` (ligado) | 14/52 | 27% | 0 | 127,3 s | Descartado |
+
+**Decisão aplicada (v1.19.0, tarefa 4g):**
+- **Modelo padrão local e `MODELO_LOCAL_INTELIGENTE`:** `gemma4:e2b` (pensamento desligado por padrão: `"gemma4": False` em `OLLAMA_PENSAR_POR_MODELO`).
+- **Modelo rápido local (`MODELO_LOCAL_RAPIDO`):** `gemma3:1b` (pensamento desligado).
+- **Escolha rápido/inteligente sempre ativa no modo local** (sem precisar de `usar automatico`): `gemma3:1b` responde só saudação curta e definição curta (`"o que é X?"`, até 8 palavras); todo o resto e qualquer dúvida vão ao `gemma4:e2b`. A subida à nuvem continua exigindo `usar automatico` e confirmação `s/n`.
+- **Proteção "Nunca apagar" no Ollama:** ficam apenas `gemma4:e2b` e `gemma3:1b`; todos os demais entram em "Modelos descartados".
+

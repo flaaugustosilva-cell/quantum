@@ -44,9 +44,19 @@ class TestScriptsApoio(unittest.TestCase):
         )
         self.assertIsNotNone(lista)
         modelos = lista.group(1)
-        self.assertIn("qwen3:4b", modelos)
-        self.assertNotIn("qwen3:1.7b", modelos)
-        self.assertNotIn("qwen3:0.6b", modelos)
+        for descartado in (
+            "qwen3:4b",
+            "phi4-mini:latest",
+            "qwen3:0.6b",
+            "qwen3:1.7b",
+            "llama3.2:3b",
+            "gemma4:e4b",
+            "minicpm5:2b",
+            "qwen3.5:2b",
+        ):
+            self.assertIn(descartado, modelos)
+        self.assertNotIn("gemma4:e2b", modelos)
+        self.assertNotIn("gemma3:1b", modelos)
 
     def test_remocao_com_remove_item_e_apenas_para_pycache(self):
         texto = self.ler_script("limpar-ramos.ps1")

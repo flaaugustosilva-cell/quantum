@@ -1,8 +1,8 @@
 """Roda o roteiro_avaliacao.md automaticamente no loop real do main.py.
 
 Uso:
-    python avaliar_roteiro.py qwen3:1.7b
-    python avaliar_roteiro.py qwen3:1.7b desligado   (sem "pensamento")
+    python avaliar_roteiro.py gemma4:e2b
+    python avaliar_roteiro.py gemma4:e2b desligado   (sem "pensamento")
     python avaliar_roteiro.py phi4-mini:latest desligado
     python avaliar_roteiro.py nuvem      (Ollama Cloud)
     python avaliar_roteiro.py groq
@@ -120,7 +120,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         )
     if nuvem is None and not nome_modelo_ollama_valido(modelo):
         raise ErroAvaliacao(
-            f"Nome de modelo inválido: {modelo!r}. Exemplo: qwen3:1.7b"
+            f"Nome de modelo inválido: {modelo!r}. Exemplo: gemma4:e2b"
         )
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
@@ -214,9 +214,10 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             patch.object(main, "FACTS_FILE", arquivo_fatos),
             patch.object(main, "ARQUIVO_AUDITORIA_DADOS", arquivo_auditoria),
             patch.object(main, "AIEngine", engine_com_modelo),
-            # Sem plano B (T11): a nota de um serviço nunca pode vir de
-            # respostas dadas por outro.
+            # Sem plano B (T11) nem troca local automática (4g): a nota de um
+            # modelo ou serviço nunca pode vir de respostas dadas por outro.
             patch.object(main, "PLANO_B_LIGADO", False),
+            patch.object(main, "ESCOLHA_LOCAL_LIGADA", False),
             patch.object(main, "print", print_falso, create=True),
             patch.object(builtins, "input", input_falso),
         ):
@@ -262,7 +263,7 @@ def principal(argumentos):
     if len(argumentos) not in (1, 2):
         print(
             "Uso: python avaliar_roteiro.py <modelo> [ligado|desligado]   "
-            "(ex.: qwen3:1.7b, phi4-mini:latest desligado, nuvem ou groq)"
+            "(ex.: gemma4:e2b, phi4-mini:latest desligado, nuvem ou groq)"
         )
         return 2
     pensamento = argumentos[1] if len(argumentos) == 2 else "ligado"

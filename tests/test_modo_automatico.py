@@ -20,6 +20,7 @@ from autorizacao import FRASE_CONFIRMACAO, RISCO_IRREVERSIVEL
 from memory import Memory
 from modo_automatico import (
     EstadoModoAutomatico,
+    LIMITE_PALAVRAS_DEFINICAO_CURTA,
     MODELO_LOCAL_INTELIGENTE,
     MODELO_LOCAL_RAPIDO,
     MODELO_NUVEM_AUTOMATICO,
@@ -28,6 +29,8 @@ from modo_automatico import (
     PORTA_LOCAL_RAPIDO,
     PORTA_NUVEM,
     decidir_rota,
+    eh_definicao_curta,
+    escolher_modelo_local,
     montar_prompt_nuvem,
     registro_modo_automatico,
     TEXTO_SIMULACAO_LIGAR,
@@ -53,7 +56,7 @@ class ClienteOllamaSimulado:
         }
 
     def list(self, **_):
-        return {"models": [{"name": "qwen3:1.7b"}, {"name": "gemma3:1b"}]}
+        return {"models": [{"name": "gemma4:e2b"}, {"name": "gemma3:1b"}]}
 
 
 class BaseModoAutomatico(unittest.TestCase):
@@ -540,9 +543,9 @@ class TestA9GravacaoMemoria(BaseModoAutomatico):
 
 
 class TestA10SaudacaoRapidaEPerguntaComum(BaseModoAutomatico):
-    """A.10: Saudação curta vai a gemma3:1b; pergunta comum vai a qwen3:1.7b; cabeçalho exibido."""
+    """A.10: Saudação curta e definição curta vão a gemma3:1b; pergunta comum vai a gemma4:e2b; cabeçalho exibido."""
 
-    def test_saudacao_curta_e_pergunta_comum(self):
+    def test_saudacao_curta_definicao_curta_e_pergunta_comum(self):
         nucleo, canal = self.criar_nucleo()
         self.ligar_modo_automatico(nucleo, canal)
 
@@ -552,9 +555,16 @@ class TestA10SaudacaoRapidaEPerguntaComum(BaseModoAutomatico):
         saida_saudacao = "\n".join(canal.saida)
         self.assertIn(f"⚙ Automático → {MODELO_LOCAL_RAPIDO} (local): saudação", saida_saudacao)
 
-        # Pergunta comum
+        # Definição curta (até 8 palavras)
         canal.saida.clear()
         nucleo.processar("o que é osmose?")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_RAPIDO)
+        saida_def = "\n".join(canal.saida)
+        self.assertIn(f"⚙ Automático → {MODELO_LOCAL_RAPIDO} (local): definição curta", saida_def)
+
+        # Pergunta comum
+        canal.saida.clear()
+        nucleo.processar("como funciona a osmose nas plantas?")
         self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_INTELIGENTE)
         saida_comum = "\n".join(canal.saida)
         self.assertIn(f"⚙ Automático → {MODELO_LOCAL_INTELIGENTE} (local): pergunta comum", saida_comum)
@@ -562,21 +572,21 @@ class TestA10SaudacaoRapidaEPerguntaComum(BaseModoAutomatico):
     def test_m4_modo_automatico_preserva_pensamento_do_usuario(self):
         """M4: Troca entre modelos no modo automático não reseta o 'pensar' escolhido pelo usuário."""
         nucleo, canal = self.criar_nucleo()
-        # Usuário desliga o pensamento explicitamente
-        nucleo.engine.definir_pensamento_local(False)
-        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+        # Usuário liga o pensamento explicitamente (ambos gemma3:1b e gemma4:e2b têm padrão False)
+        nucleo.engine.definir_pensamento_local(True)
+        self.assertTrue(nucleo.engine.provedores["local"].pensar)
 
         self.ligar_modo_automatico(nucleo, canal)
 
-        # 1. Saudação usa gemma3:1b (modelo rápido)
+        # 1. Saudação usa gemma3:1b mantendo pensar=True da sessão
         nucleo.processar("oi")
         self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_RAPIDO)
-        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+        self.assertTrue(nucleo.engine.provedores["local"].pensar)
 
-        # 2. Pergunta comum usa qwen3:1.7b (cujo padrão seria pensar=True)
-        nucleo.processar("o que é osmose?")
+        # 2. Pergunta comum usa gemma4:e2b mantendo pensar=True da sessão
+        nucleo.processar("como funciona a osmose nas plantas?")
         self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_INTELIGENTE)
-        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+        self.assertTrue(nucleo.engine.provedores["local"].pensar)
 
 
 class TestA11GovernoEModulosProibidos(unittest.TestCase):
@@ -694,3 +704,111 @@ class TestA14ConfirmacaoInterativa(BaseModoAutomatico):
         self.assertEqual(len(self.cliente_nuvem.chamadas), 0)
         # Nenhuma mensagem gravada
         self.assertEqual(len(nucleo.memoria.mensagens), total_msgs_antes)
+
+
+class TestTarefa4gEscolhaLocalSempreAtiva(BaseModoAutomatico):
+    """Tarefa 4g: modelos locais rápido (gemma3:1b) e inteligente (gemma4:e2b) sempre ativos no modo local."""
+
+    def test_constantes_dos_modelos_locais(self):
+        self.assertEqual(MODELO_LOCAL_INTELIGENTE, "gemma4:e2b")
+        self.assertEqual(MODELO_LOCAL_RAPIDO, "gemma3:1b")
+        self.assertEqual(LIMITE_PALAVRAS_DEFINICAO_CURTA, 8)
+
+    def test_eh_definicao_curta_regras_deterministicas(self):
+        aceitas = [
+            "o que é osmose?",
+            "O que é um átomo?",
+            "o que são mitocôndrias?",
+            "o que é a velocidade da luz?",
+            "o que é o princípio da incerteza física?",  # 8 palavras
+        ]
+        for frase in aceitas:
+            with self.subTest(frase=frase):
+                self.assertTrue(eh_definicao_curta(frase))
+
+        recusadas = [
+            "o que é o princípio da incerteza na mecânica?",  # 9 palavras (> 8)
+            "o que é osmose",  # sem '?'
+            "o que é?",  # sem termo X
+            "o que é osmose e como funciona?",  # duas perguntas / conjunção 'e'
+            "o que é osmose ou difusão?",  # conjunção 'ou'
+            "o que é osmose, difusão?",  # vírgula
+            "o que é 2 mais 2?",  # algarismos
+            "o que é melhor para estudar?",  # palavra de opinião/comparação
+            "o que é necessário para calcular?",  # palavra excluída
+            "como funciona a osmose?",  # não é 'o que é X?'
+            "por que o céu é azul?",  # não é 'o que é X?'
+        ]
+        for frase in recusadas:
+            with self.subTest(frase=frase):
+                self.assertFalse(eh_definicao_curta(frase))
+
+    def test_definicao_curta_com_r1_a_r12_vai_ao_inteligente(self):
+        fatos = {"usuario": {"nome": "Flávio Augusto Silva", "cidade": "Curitiba"}}
+        casos = [
+            "o que é Flávio?",  # R1
+            "o que é minha célula?",  # R4
+            "o que é insulina?",  # R7
+            "o que é senha?",  # R8
+        ]
+        for frase in casos:
+            with self.subTest(frase=frase):
+                modelo, _ = escolher_modelo_local(frase, fatos=fatos)
+                self.assertEqual(modelo, MODELO_LOCAL_INTELIGENTE)
+                porta, _ = decidir_rota(frase, fatos=fatos, estado=EstadoModoAutomatico(ligado=False))
+                self.assertEqual(porta, PORTA_LOCAL_INTELIGENTE)
+
+    def test_modo_local_sem_usar_automatico_escolhe_modelo_e_mostra_na_tela(self):
+        nucleo, canal = self.criar_nucleo()
+        self.assertFalse(nucleo.estado_automatico.ligado)
+
+        # 1. Saudação -> gemma3:1b
+        canal.saida.clear()
+        nucleo.processar("oi")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma3:1b")
+        saida_oi = "\n".join(canal.saida)
+        self.assertIn("↪ Modelo local: gemma3:1b (rápido: saudação)", saida_oi)
+
+        # 2. Definição curta -> gemma3:1b
+        canal.saida.clear()
+        nucleo.processar("O que é um átomo?")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma3:1b")
+        saida_def = "\n".join(canal.saida)
+        self.assertIn("↪ Modelo local: gemma3:1b (rápido: definição curta)", saida_def)
+
+        # 3. Pergunta comum -> gemma4:e2b
+        canal.saida.clear()
+        nucleo.processar("Por que o céu parece azul durante o dia?")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma4:e2b")
+        saida_int = "\n".join(canal.saida)
+        self.assertIn("↪ Modelo local: gemma4:e2b (inteligente)", saida_int)
+
+        # 4. Pergunta complexa sem 'usar automatico' NÃO sobe à nuvem nem pede s/n
+        canal.saida.clear()
+        nucleo.processar("explique em detalhes a fotossíntese")
+        self.assertEqual(len(self.cliente_nuvem.chamadas), 0)
+        self.assertEqual(canal.perguntas, [])
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma4:e2b")
+        saida_comp = "\n".join(canal.saida)
+        self.assertIn("↪ Modelo local: gemma4:e2b (inteligente)", saida_comp)
+        self.assertNotIn("⚙ Automático →", saida_comp)
+
+    def test_usar_modelo_fixa_o_modelo_ate_usar_local(self):
+        nucleo, canal = self.criar_nucleo()
+        nucleo.processar("usar modelo gemma4:e4b")
+        self.assertTrue(nucleo.modelo_local_fixo)
+
+        # Mesmo em saudação ou definição curta, mantém o modelo fixado pelo usuário
+        nucleo.processar("oi")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma4:e4b")
+        nucleo.processar("O que é um átomo?")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma4:e4b")
+
+        # Ao voltar com 'usar local', retoma a escolha rápido/inteligente
+        nucleo.processar("usar local")
+        self.assertFalse(nucleo.modelo_local_fixo)
+        nucleo.processar("oi")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma3:1b")
+        nucleo.processar("Por que o céu parece azul?")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma4:e2b")
+

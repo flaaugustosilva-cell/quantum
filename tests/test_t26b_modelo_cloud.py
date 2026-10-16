@@ -224,7 +224,7 @@ class TestComandoUsarModeloComNuvem(unittest.TestCase):
 
     def test_pergunta_depois_da_recusa_vai_ao_modelo_local_normal(self):
         _, _, local, nuvem, _ = self.executar_main(
-            ["usar modelo gpt-oss:120b-cloud", "O que é um átomo?", "sair"],
+            ["usar modelo gpt-oss:120b-cloud", "Como funciona um átomo por dentro?", "sair"],
         )
 
         local.cliente.chat.assert_called_once()

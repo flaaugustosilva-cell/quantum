@@ -106,8 +106,18 @@
         throw 'pip cache purge falhou.'
     }
 
-    $modelosParaRemover = @('qwen3:4b')
-    $modelosProtegidos = @('qwen3:1.7b', 'qwen3:0.6b')
+    $modelosParaRemover = @(
+        'qwen3:4b',
+        'phi4-mini:latest',
+        'qwen3:0.6b',
+        'qwen3:1.7b',
+        'llama3.2:3b',
+        'gemma4:e4b',
+        'minicpm5:2b',
+        'hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M',
+        'qwen3.5:2b'
+    )
+    $modelosProtegidos = @('gemma4:e2b', 'gemma3:1b')
     foreach ($modeloProtegido in $modelosProtegidos) {
         if ($modelosParaRemover -contains $modeloProtegido) {
             throw "A lista fixa de remoção contém o modelo protegido $modeloProtegido."

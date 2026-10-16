@@ -31,10 +31,11 @@ def think_enviado(prov):
 
 class TestProvedorLocal(unittest.TestCase):
     def test_sem_escolha_usa_o_padrao_da_configuracao(self):
+        # 16/10 (4g): o modelo padrão gemma4:e2b tem pensamento desligado na tabela.
         prov = provedor_simulado()
-        self.assertIs(prov.pensar, True)
+        self.assertIs(prov.pensar, False)
         prov.gerar_resposta("oi")
-        self.assertIs(think_enviado(prov), True)
+        self.assertIs(think_enviado(prov), False)
 
     def test_desligar_envia_think_false(self):
         prov = provedor_simulado()
@@ -66,8 +67,8 @@ class TestProvedorLocal(unittest.TestCase):
 
     def test_escolha_vale_so_para_aquela_instancia(self):
         a, b = provedor_simulado(), provedor_simulado()
-        a.definir_pensar(False)
-        self.assertIs(b.pensar, True)
+        a.definir_pensar(True)
+        self.assertIs(b.pensar, False)
         # O padrão da classe não muda: ao reabrir o QUANTUM, volta ao padrão.
         self.assertIsNone(OllamaProvider._pensar_sessao)
         self.assertIs(ai_engine.OLLAMA_PENSAR, True)
@@ -85,6 +86,8 @@ class TestProvedorLocal(unittest.TestCase):
     def test_status_mostra_a_escolha_atual(self):
         prov = provedor_simulado()
         prov.cliente_status.list.side_effect = ConnectionError("sem Ollama")
+        self.assertIs(prov.status()["pensamento"], False)
+        prov.definir_pensar(True)
         self.assertIs(prov.status()["pensamento"], True)
         prov.definir_pensar(False)
         self.assertIs(prov.status()["pensamento"], False)
@@ -195,7 +198,8 @@ class TestComandoNoMain(unittest.TestCase):
         ):
             with self.subTest(texto=texto):
                 _, _, local, _, saida = self.executar([texto])
-                self.assertIs(local.pensar, True)
+                self.assertIsNone(local._pensar_sessao)
+                self.assertIs(local.pensar, False)
                 self.assertNotIn("✓ Pensamento", saida)
                 local.cliente.chat.assert_called_once()
 

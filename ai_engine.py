@@ -40,12 +40,14 @@ OLLAMA_NUM_CTX = 4096
 # qualidade: ligado. Mude para False se precisar de mais velocidade.
 OLLAMA_PENSAR = True
 
-# Padrão de pensamento por modelo do chat local (decisão de 09/10): o Qwen3
-# pensa; llama3.2 e gemma3 não têm pensamento e o Ollama recusa o parâmetro
-# 'think' neles. A chave é o nome do modelo sem a etiqueta (o que vem depois
-# de ':'). Modelo fora da tabela usa OLLAMA_PENSAR.
+# Padrão de pensamento por modelo do chat local (decisões de 09/10 e 16/10): o
+# Qwen3 pensa; gemma4 (em 16/10, gemma4:e2b fez 43/52 em 20,1 s desligado e
+# 43/52 em 73,0 s ligado), llama3.2 e gemma3 ficam com pensamento desligado.
+# A chave é o nome do modelo sem a etiqueta (o que vem depois de ':'). Modelo
+# fora da tabela usa OLLAMA_PENSAR.
 OLLAMA_PENSAR_POR_MODELO = {
     "qwen3": True,
+    "gemma4": False,
     "llama3.2": False,
     "gemma3": False,
 }
@@ -112,7 +114,7 @@ def _erro_modelo_de_nuvem_no_local(nome):
     return ErroProvedor(
         f"O modelo {nome!r} roda na nuvem da Ollama (tem 'cloud' no nome) e "
         "o modo local não o usa: nada foi enviado. Escolha um modelo "
-        "local (ex.: usar modelo qwen3:1.7b) ou use 'usar nuvem'."
+        "local (ex.: usar modelo gemma4:e2b) ou use 'usar nuvem'."
     )
 
 # --- Ollama Cloud (nuvem) ---
@@ -264,7 +266,7 @@ def medicao_da_resposta(resposta):
 
 class OllamaProvider(AIProvider):
     nome = "Ollama"
-    modelo = "qwen3:1.7b"
+    modelo = "gemma4:e2b"
     # Medição da última resposta do chat (ver medicao_da_resposta). Fica
     # None quando a resposta falhou ou o Ollama não informou nada.
     ultima_medicao = None

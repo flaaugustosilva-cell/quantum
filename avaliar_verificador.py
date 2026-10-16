@@ -5,7 +5,7 @@ verdade, se respeitam o formato JSON e se evitam falsos positivos em respostas
 corretas, no estilo do avaliar_t21.py.
 
 Uso:
-    python avaliar_verificador.py local:qwen3:1.7b
+    python avaliar_verificador.py local:gemma4:e2b
     python avaliar_verificador.py local:gemma3:1b
     python avaliar_verificador.py nuvem
     python avaliar_verificador.py groq
@@ -43,7 +43,7 @@ PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 
 SERVICOS_NUVEM = frozenset({"nuvem", "groq"})
-MODELO_LOCAL_PADRAO = "qwen3:1.7b"
+MODELO_LOCAL_PADRAO = "gemma4:e2b"
 PAUSA_GROQ = 30.0
 ESPERA_MAXIMA_429 = 120.0
 TETO_SAIDA_VERIFICADOR = 1000
@@ -338,7 +338,7 @@ def normalizar_alvo(alvo):
         )
     if not nome_modelo_ollama_valido(alvo_limpo):
         raise ErroAvaliacao(
-            f"Alvo ou modelo inválido: {alvo!r}. Exemplos: local:qwen3:1.7b, nuvem, groq."
+            f"Alvo ou modelo inválido: {alvo!r}. Exemplos: local:gemma4:e2b, nuvem, groq."
         )
 
     return "local", alvo_limpo
@@ -720,7 +720,7 @@ def principal(argumentos=None, perguntar=input, eco=print):
     """Ponto de entrada CLI."""
     args = list(argumentos if argumentos is not None else sys.argv[1:])
 
-    alvo_arg = "local:qwen3:1.7b"
+    alvo_arg = "local:gemma4:e2b"
     pensar = False
     reaplicar_arquivo = None
     pasta_saida = PASTA_SAIDA

@@ -23,7 +23,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 - Windows 11, PowerShell, VS Code, ambiente virtual em `.venv`
 - **Python 3.14.8**
 - Notebook com Intel i5-1135G7 e 8 GB de RAM
-- Modelo local via Ollama: `qwen3:1.7b` (padrão desde 05/10: 39/52 no roteiro, sem falha crítica, ~47 s por resposta com "pensamento" ligado). `llama3.2:3b` é o equilibrado (37 e 34/52, ~25 s; `usar modelo llama3.2:3b`) e `gemma3:1b` é o rápido (33/52, ~5,6 s; `usar modelo gemma3:1b`), os dois sem pensamento (o QUANTUM já aplica isso ao `usar modelo`); `qwen3:4b` é lento demais neste computador, e `phi4-mini` e `qwen3:0.6b` foram descartados em 09/10.
+- Modelo local via Ollama: `gemma4:e2b` (padrão e modelo inteligente desde 16/10: 43/52 no roteiro, sem falha crítica, 20,1 s por resposta com pensamento desligado) e `gemma3:1b` (modelo rápido: 31/52, 7,9 s, sem pensamento). No modo local (sem `usar automatico` e sem `usar modelo <nome>` fixo), o QUANTUM escolhe automaticamente `gemma3:1b` apenas para saudação curta e definição curta ("o que é X?", até 8 palavras) e `gemma4:e2b` para todo o resto, mostrando na tela qual modelo respondeu. Todos os outros modelos locais (`qwen3:4b`, `phi4-mini`, `qwen3:0.6b`, `qwen3:1.7b`, `llama3.2:3b`, `gemma4:e4b`, `minicpm5:2b` e `qwen3.5:2b`) foram descartados.
 - Nuvem principal: Ollama Cloud (mesma biblioteca `ollama`, endereço `https://ollama.com`), chave em `OLLAMA_API_KEY`, modelo `gemma4:31b` (trocável pela variável `OLLAMA_NUVEM_MODELO`). Plano grátis: 1 pedido por vez, créditos que renovam todo mês; a Ollama declara que não registra nem treina com os dados
 - Segunda nuvem: Groq `openai/gpt-oss-120b` (formato OpenAI, via `httpx`), chave em `GROQ_API_KEY`, modelo trocável por `GROQ_MODELO`. Plano grátis: 30 pedidos/min, 1.000/dia, 8 mil tokens/min
 - Gemini e Mistral foram removidos na T18b (planos grátis podem treinar com os dados). Se ainda houver `GEMINI_API_KEY` ou `MISTRAL_API_KEY` no Windows, o QUANTUM as ignora: apague-as
@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.18.1)
+## Arquitetura atual (v1.19.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -350,8 +350,8 @@ Roda depois de cada "pode juntar" e ao começar cada chat:
 - **A4.** Apagar as pastas `__pycache__` do projeto (sem tocar no `.venv`) e
   rodar `pip cache purge`.
 - **A5.** Apagar os modelos do Ollama que estejam na lista "Modelos
-  descartados" (`ollama rm <modelo>`), e só eles. Nunca apagar `qwen3:1.7b`
-  (padrão), `llama3.2:3b` (equilibrado) nem `gemma3:1b` (rápido): se aparecerem na lista por engano,
+  descartados" (`ollama rm <modelo>`), e só eles. Nunca apagar `gemma4:e2b`
+  (padrão e inteligente) nem `gemma3:1b` (rápido): se aparecerem na lista por engano,
   parar e avisar o Flavio.
 
 Se qualquer comando da classe A falhar ou apagar algo inesperado, **parar e
@@ -372,6 +372,11 @@ Rodar com `powershell -ExecutionPolicy Bypass -File .\ferramentas\<script>.ps1`.
 - `qwen3:4b` (lento demais neste computador)
 - `phi4-mini:latest` (09/10: 34/52 em ~21 s, empata com o `llama3.2:3b`, ocupa mais e mostra o aviso enganoso com `pensar ligado`)
 - `qwen3:0.6b` (09/10: 27/52 em ~17 s; o `gemma3:1b` faz 33/52 em ~5,6 s)
+- `qwen3:1.7b` (16/10: 39/52 em 50,1 s ligado e 35/52 em 26,1 s desligado; superado pelo `gemma4:e2b` desligado com 43/52 em 20,1 s)
+- `llama3.2:3b` (16/10: 30/52 em 28,1 s; superado pelo `gemma4:e2b` em nota e velocidade)
+- `gemma4:e4b` (16/10: 45/52 em 47,5 s desligado e 30/52 em 120,6 s ligado; 2,4x mais lento que o `gemma4:e2b` por +2 pontos)
+- `minicpm5:2b` / `hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M` (16/10: 26/52 em 18,3 s desligado e 24/52 em 106,4 s ligado)
+- `qwen3.5:2b` (16/10: 26/52 em 27,1 s desligado e 14/52 em 127,3 s ligado)
 
 ### Para não voltar ao loop de correções
 

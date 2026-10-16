@@ -436,7 +436,7 @@ RAM. Se a troca for lenta, a etapa é cancelada. Se valer: mensagens simples
 (porteiro por mensagem, lista rígida R1–R12, limites contra loop, decisões D1–D9b e critério de pronto do 4c).
 **Código implementado em 13/10/2026 (item 4c, v1.18.1, ramo `4c-modo-automatico`):** porteiro determinístico
 `modo_automatico.py`, ferramenta `ligar_modo_automatico` do portão, subidas locais→nuvem (Ollama Cloud `gemma4:31b`)
-com confirmação interativa s/n e montador canônico sem dados pessoais nem histórico; revisão independente pelo Claude com achados M1 a M5 corrigidos (bloqueio Unicode C*, assinatura única do roteador, persistência de teto/suspensão ao religar, preservação do pensar local e aviso honesto na simulação). Conjunto adversarial de 60 frases validado (0 no Grupo A em 2 rodadas; Grupo B medido). Aguarda "pode juntar" do Flavio. Texto original: Ligado pelo Flavio. O QUANTUM escolhe
+com confirmação interativa s/n e montador canônico sem dados pessoais nem histórico; revisão independente pelo Claude com achados M1 a M5 corrigidos (bloqueio Unicode C*, assinatura única do roteador, persistência de teto/suspensão ao religar, preservação do pensar local e aviso honesto na simulação). Conjunto adversarial de 60 frases validado (0 no Grupo A em 2 rodadas; Grupo B medido). **Atualizado em 16/10/2026 (item 4g, v1.19.0, ramo `4g-modelos-locais`):** após as 12 rodadas do `avaliar_roteiro.py` (0 FC), o modelo padrão local e inteligente passou a ser `gemma4:e2b` (43/52, 20,1 s com pensamento desligado) e o rápido `gemma3:1b` (31/52, 7,9 s); a escolha local rápido (só saudação e definição curta "o que é X?" até 8 palavras) × inteligente vale sempre no modo local (sem `usar automatico`), mostrando na tela qual modelo respondeu, enquanto a subida à nuvem continua exclusiva do `usar automatico` com `s/n`. Texto original: Ligado pelo Flavio. O QUANTUM escolhe
 entre local e nuvem, mostra sempre qual modelo respondeu e, ao usar a nuvem,
 envia só a pergunta atual, nunca o histórico nem os fatos criados em modo
 local. `usar local` desliga o modo automático.
@@ -833,3 +833,8 @@ falha crítica.
   caracteres de texto público por envio (D4); se pesar, gravar só SHA-256 e tamanhos. (b) a trava de nome não
   pega um nome dito numa frase sem "sou…"/"meu nome é…" e sem estar salvo (a B5 também não pega: o código não sabe que é um nome). (c) fontes do
   `ler` (fase 2) e o Groq (reler o DPA) continuam fora.
+- **Escolha de modelos locais (Tarefa 4g, revisão independente de 16/10):**
+  1. *Atualidade vai ao rápido:* frases como "o que é presidente atual do Brasil?" e "o que é hoje?" vão ao `gemma3:1b` (modelo rápido). Tratar na tarefa 4h ou adicionar termos temporais ("atual", "hoje", "agora", "recente") nas palavras excluídas de definição curta.
+  2. *Pensamento ligado com modelo rápido:* com `pensar ligado`, o QUANTUM reaplica o pensamento ao `gemma3:1b` a cada troca; como esse modelo não pensa no Ollama, cada resposta dele tenta com pensamento, falha e faz nova tentativa.
+  3. *Modelo rápido não instalado:* se `gemma3:1b` for apagado no Ollama, saudações e definições curtas dão erro em vez de recuar automaticamente para o inteligente `gemma4:e2b`.
+

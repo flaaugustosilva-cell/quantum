@@ -1,12 +1,16 @@
-"""Modo automático de seleção de modelos e subida pontual à nuvem (item 4c).
+"""Modo automático de seleção de modelos e subida pontual à nuvem (itens 4c e 4g).
 
 Governa o sistema (ver PROJETO.md). Este arquivo NÃO importa `memory`, `main`,
 `ai_engine` nem bibliotecas de rede.
 
-Regras principais (docs/modo_automatico.md):
+Regras principais (docs/modo_automatico.md e item 4g):
 - Porteiro determinístico: decide porta e motivo sem chamar modelo, rede nem disco.
-- Três portas: local rápido (gemma3:1b), local inteligente (qwen3:1.7b) e nuvem
+- Três portas: local rápido (gemma3:1b), local inteligente (gemma4:e2b) e nuvem
   (Ollama Cloud, gemma4:31b fixo).
+- A escolha local rápido/inteligente vale SEMPRE no modo local (com ou sem `usar automatico`):
+  rápido (gemma3:1b) só para saudação e definição curta ("o que é X?", até 8 palavras);
+  todo o resto, e na dúvida, inteligente (gemma4:e2b).
+- A subida à nuvem continua só com `usar automatico` ligado e confirmação s/n.
 - Listas rígidas R1–R12: qualquer violação mantém a mensagem no local inteligente.
 - Ferramenta ligar_modo_automatico no portão com risco 'irreversivel_ou_rede'.
 - Limite máximo de 20 subidas por sessão (D5); freio 'parar' desliga subidas (D7).
@@ -31,9 +35,9 @@ from privacidade import (
 
 NOME_FERRAMENTA = "ligar_modo_automatico"
 
-# Modelos do par viável medido no item 4a e nuvem fixa medida na T21m (M5)
+# Modelos locais (medição de 16/10, item 4g) e nuvem fixa medida na T21m (M5)
 MODELO_LOCAL_RAPIDO = "gemma3:1b"
-MODELO_LOCAL_INTELIGENTE = "qwen3:1.7b"
+MODELO_LOCAL_INTELIGENTE = "gemma4:e2b"
 MODELO_NUVEM_AUTOMATICO = "gemma4:31b"
 
 # Portas do porteiro
@@ -41,10 +45,11 @@ PORTA_LOCAL_RAPIDO = "local_rapido"
 PORTA_LOCAL_INTELIGENTE = "local_inteligente"
 PORTA_NUVEM = "nuvem"
 
-# Limites rígidos (C1-b, D5)
+# Limites rígidos (C1-b, D5, item 4g)
 LIMITE_PALAVRAS = 15
 LIMITE_CARACTERES = 120
 LIMITE_SUBIDAS_SESSAO = 20
+LIMITE_PALAVRAS_DEFINICAO_CURTA = 8
 
 # Caracteres de código ou texto colado proibidos (R10)
 _CARACTERES_PROIBIDOS_R10 = frozenset("`{};=<>\\")
@@ -137,6 +142,22 @@ _PADRAO_SAUDACAO_CURTA = re.compile(
     r"sim|ok|certo|entendido|beleza|combinado|perfeito|tudo\s+bem)[\s.!]*$"
 )
 
+# Definição curta ("o que é X?", até 8 palavras, Local rápido — item 4g)
+_PADRAO_DEFINICAO_CURTA = re.compile(
+    r"^o\s+que\s+(?:e|sao)\s+([a-z\s-]+?)\s*\?$"
+)
+
+# Palavras no complemento X que indicam oração subordinada, comparação, dúvida ou contexto
+_PALAVRAS_EXCLUIDAS_DEFINICAO_CURTA = frozenset({
+    "que", "como", "quando", "onde", "qual", "quais", "porque", "por",
+    "quem", "quanto", "quantos", "quantas", "e", "ou", "mas", "se",
+    "para", "com", "sem", "entre", "sobre", "contra", "melhor", "pior",
+    "mais", "menos", "muito", "pouco", "fazer", "faz", "acontece",
+    "existe", "tem", "pode", "deve", "precisa", "significa", "quer",
+    "dizer", "isso", "isto", "aquilo", "esse", "essa", "este", "esta",
+    "aquele", "aquela", "detalhe", "detalhes", "passo",
+})
+
 # Prompt canônico idêntico ao de main.SYSTEM_PROMPT
 SYSTEM_PROMPT = """
 Você é o QUANTUM, um assistente científico pessoal.
@@ -158,7 +179,7 @@ Regras importantes:
 
 TEXTO_SIMULACAO_LIGAR = (
     "Liga o modo automático nesta sessão (escolha entre modelos locais gemma3:1b e "
-    "qwen3:1.7b; subidas pontuais ao Ollama Cloud gemma4:31b sob confirmação s/n). "
+    "gemma4:e2b; subidas pontuais ao Ollama Cloud gemma4:31b sob confirmação s/n). "
     "Regras ativas: lista rígida R1–R12 (bloqueia dados pessoais, primeira pessoa, "
     "saúde, segurança, contatos, código), limite de 15 palavras / 120 caracteres por envio, "
     "e teto máximo de 20 subidas nesta sessão. Nenhuma conversa anterior nem dados locais "
@@ -351,6 +372,45 @@ def eh_saudacao_curta(entrada: str) -> bool:
     return bool(_PADRAO_SAUDACAO_CURTA.match(texto_norm))
 
 
+def eh_definicao_curta(entrada: str) -> bool:
+    """Verifica se é definição curta ('o que é X?', até 8 palavras).
+
+    Na dúvida (pontuação interna, múltiplas orações, verbos/conectivos de
+    comparação ou mais de 8 palavras), retorna False para ir ao inteligente.
+    """
+    if not isinstance(entrada, str):
+        return False
+    texto = entrada.strip()
+    if not texto or "\n" in texto or "\r" in texto:
+        return False
+    if contem_caracteres_controle_ou_invisiveis(entrada):
+        return False
+    if any(c in _CARACTERES_PROIBIDOS_R10 for c in texto):
+        return False
+    if any(c in texto for c in ",:()[]\"'"):
+        return False
+    if not eh_frase_unica(texto):
+        return False
+    if tem_pedido_profundidade(texto):
+        return False
+    palavras = texto.split()
+    if len(palavras) < 4 or len(palavras) > LIMITE_PALAVRAS_DEFINICAO_CURTA:
+        return False
+    if texto[-1] in {".", "!"}:
+        return False
+    texto_norm = sem_acentos_minusculo(texto)
+    achado = _PADRAO_DEFINICAO_CURTA.match(texto_norm)
+    if not achado:
+        return False
+    termo = achado.group(1).strip()
+    if not re.search(r"[a-z]{2,}", termo):
+        return False
+    palavras_termo = termo.split()
+    if any(p in _PALAVRAS_EXCLUIDAS_DEFINICAO_CURTA for p in palavras_termo):
+        return False
+    return True
+
+
 def decidir_rota(
     entrada: str,
     fatos=None,
@@ -360,10 +420,13 @@ def decidir_rota(
 ) -> tuple[str, str]:
     """Porteiro determinístico (função pura).
 
+    A escolha rápido/inteligente vale SEMPRE no modo local (mesmo quando
+    estado=None ou estado.ligado=False). A subida à nuvem (PORTA_NUVEM)
+    continua exigindo estado.ligado=True.
+
     Retorna (porta, motivo).
     """
-    if estado is None or not estado.ligado:
-        return PORTA_LOCAL_INTELIGENTE, "modo automático desligado"
+    automatico_ligado = bool(estado is not None and estado.ligado)
 
     # M1: Caracteres de controle e invisíveis (defesa prévia)
     if contem_caracteres_controle_ou_invisiveis(entrada):
@@ -412,6 +475,8 @@ def decidir_rota(
     )
 
     if eh_candidata_nuvem:
+        if not automatico_ligado:
+            return PORTA_LOCAL_INTELIGENTE, "modo automático desligado"
         # Condições da sessão para subida
         if estado.freio_acionado:
             return PORTA_LOCAL_INTELIGENTE, "freio acionado"
@@ -423,12 +488,27 @@ def decidir_rota(
             return PORTA_LOCAL_INTELIGENTE, "chave Ollama Cloud não configurada"
         return PORTA_NUVEM, "pedido de profundidade; só esta pergunta foi enviada"
 
-    # Se não é candidata à nuvem, checa se é saudação curta
+    # Rápido (gemma3:1b) só para saudação e definição curta ("o que é X?", até 8 palavras)
     if eh_saudacao_curta(entrada):
         return PORTA_LOCAL_RAPIDO, "saudação"
 
-    # Padrão: pergunta comum no modelo local inteligente
+    if eh_definicao_curta(entrada):
+        return PORTA_LOCAL_RAPIDO, "definição curta"
+
+    # Padrão: todo o resto, e na dúvida, inteligente (gemma4:e2b)
     return PORTA_LOCAL_INTELIGENTE, "pergunta comum"
+
+
+def escolher_modelo_local(
+    entrada: str,
+    fatos=None,
+    memoria=None,
+) -> tuple[str, str]:
+    """Retorna (modelo_local, motivo) segundo a regra determinística do modo local."""
+    porta, motivo = decidir_rota(entrada, fatos=fatos, memoria=memoria, estado=None)
+    if porta == PORTA_LOCAL_RAPIDO:
+        return MODELO_LOCAL_RAPIDO, motivo
+    return MODELO_LOCAL_INTELIGENTE, motivo
 
 
 def montar_prompt_nuvem(pergunta: str) -> str:

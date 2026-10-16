@@ -21,7 +21,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 "autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
 **Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54),
-T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). Item 4, B5 (v1.16.2, juntado em 13/10, `895266f`). Item 4a, medir troca de modelos locais (13/10). Item 6, A2 (v1.17.0, 13/10). Item 4c, modo automático código (v1.18.1, 13/10). Item 4d, verificador com erros plantados (v1.18.2, 14/10). Item 4e, extrair privacidade (v1.18.3, 14/10). Item 4f, registro de provedores (v1.18.4, 15/10). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
+T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). Item 4, B5 (v1.16.2, juntado em 13/10, `895266f`). Item 4a, medir troca de modelos locais (13/10). Item 6, A2 (v1.17.0, 13/10). Item 4c, modo automático código (v1.18.1, 13/10). Item 4d, verificador com erros plantados (v1.18.2, 14/10). Item 4e, extrair privacidade (v1.18.3, 14/10). Item 4f, registro de provedores (v1.18.4, 15/10). Item 4g, modelos locais rápido e inteligente (v1.19.0, 16/10). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
 da raiz (com backup).
 
 | # | Tarefa | Etapa / autonomia | Modelo e esforço |
@@ -37,6 +37,7 @@ da raiz (com backup).
 | 4d | ~~**Verificador com erros plantados**~~ **feito em 14/10 (v1.18.2, ramo `4d-verificador-erros-plantados`)**; script `avaliar_verificador.py` com 16 casos científicos, métricas recall/FP e suporte a modelos locais e nuvem | verificar / observação | — |
 | 4e | ~~**Extrair as regras de privacidade para um módulo só** (`privacidade.py`)~~ **feito em 14/10 (v1.18.3, ramo `4e-privacidade`)**; paridade golden mantida, governa o sistema | decidir / observação | — |
 | 4f | ~~**Registro de provedores**~~ **feito em 15/10 (v1.18.4, ramo `4f-registro-provedores`)**; `provedores.py` unifica registro, invariantes e consultas com paridade | decidir / observação | — |
+| 4g | ~~**Modelos locais rápido e inteligente** (`gemma4:e2b` e `gemma3:1b`)~~ **feito em 16/10 (v1.19.0, ramo `4g-modelos-locais`)**; padrão `gemma4:e2b`, escolha local ativa sempre no modo local | decidir / execução autorizada | — |
 | 5 | **T30** — desenho da interface fora do terminal (A: página local; B: tkinter) e **fase 1** (só espelha o terminal) | perceber / observação | Desenho: Opus alto; código: Sonnet alto + revisão Opus |
 | 7 | **T20c** — portas em escuta no `sistema` (só leitura, sem rede) | perceber / observação | Sonnet médio |
 | 8 | **T20a** — consulta de CVE no NVD (`cve CVE-AAAA-NNNN`, código validado por regex) | investigar / observação | Sonnet médio; revisão Opus alto |

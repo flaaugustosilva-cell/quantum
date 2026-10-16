@@ -588,6 +588,24 @@ class TestA10SaudacaoRapidaEPerguntaComum(BaseModoAutomatico):
         self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_INTELIGENTE)
         self.assertTrue(nucleo.engine.provedores["local"].pensar)
 
+    def test_m4_modo_automatico_preserva_pensamento_desligado_do_usuario(self):
+        """M4: Troca entre modelos no modo automático preserva pensamento explicitamente desligado pelo usuário."""
+        nucleo, canal = self.criar_nucleo()
+        nucleo.engine.definir_pensamento_local(False)
+        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+
+        self.ligar_modo_automatico(nucleo, canal)
+
+        # 1. Saudação usa gemma3:1b mantendo pensar=False da sessão
+        nucleo.processar("oi")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_RAPIDO)
+        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+
+        # 2. Pergunta comum usa gemma4:e2b mantendo pensar=False da sessão
+        nucleo.processar("como funciona a osmose nas plantas?")
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_INTELIGENTE)
+        self.assertFalse(nucleo.engine.provedores["local"].pensar)
+
 
 class TestA11GovernoEModulosProibidos(unittest.TestCase):
     """A.11: modo_automatico.py não importa módulos proibidos."""
@@ -811,4 +829,43 @@ class TestTarefa4gEscolhaLocalSempreAtiva(BaseModoAutomatico):
         self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma3:1b")
         nucleo.processar("Por que o céu parece azul?")
         self.assertEqual(self.cliente_local.chamadas[-1]["model"], "gemma4:e2b")
+
+    def test_m1_decidir_rota_com_modo_automatico_desligado_nunca_devolve_porta_nuvem(self):
+        """M1 (revisão independente): decidir_rota sem estado ou com ligado=False NUNCA devolve PORTA_NUVEM para pergunta candidata."""
+        pergunta_candidata = "Explique em detalhes por que o céu é azul?"
+        # 1. estado=None (isolado de main.py: se tirar a trava em decidir_rota, este teste falha)
+        porta, motivo = decidir_rota(pergunta_candidata, estado=None, chave_configurada=True)
+        self.assertEqual(porta, PORTA_LOCAL_INTELIGENTE)
+        self.assertEqual(motivo, "modo automático desligado")
+
+        # 2. estado com ligado=False
+        estado_desligado = EstadoModoAutomatico(ligado=False)
+        porta, motivo = decidir_rota(pergunta_candidata, estado=estado_desligado, chave_configurada=True)
+        self.assertEqual(porta, PORTA_LOCAL_INTELIGENTE)
+        self.assertEqual(motivo, "modo automático desligado")
+
+    def test_m1_guarda_main_bloqueia_subida_se_roteador_devolver_porta_nuvem_com_automatico_desligado(self):
+        """M1 (revisão independente): se decidir_rota devolver PORTA_NUVEM com automático desligado, guarda no main barra e fica no local."""
+        nucleo, canal = self.criar_nucleo()
+        self.assertFalse(nucleo.estado_automatico.ligado)
+
+        # Força decidir_rota a simular retorno de PORTA_NUVEM mesmo com automático desligado
+        # (se tirar a trava 'and self.estado_automatico.ligado' de main.py, este teste falha)
+        with patch("main.decidir_rota", return_value=(PORTA_NUVEM, "profundidade científica")):
+            canal.saida.clear()
+            canal.perguntas.clear()
+            nucleo.processar("Explique em detalhes por que o céu é azul?")
+
+        # Guarda no main impede o bloco PORTA_NUVEM:
+        # 1. Não pede confirmação s/n
+        self.assertEqual(canal.perguntas, [])
+        # 2. Não chama o provedor de nuvem
+        self.assertEqual(len(self.cliente_nuvem.chamadas), 0)
+        # 3. Responde no modelo local inteligente
+        self.assertEqual(self.cliente_local.chamadas[-1]["model"], MODELO_LOCAL_INTELIGENTE)
+        saida = "\n".join(canal.saida)
+        self.assertIn(f"↪ Modelo local: {MODELO_LOCAL_INTELIGENTE} (inteligente)", saida)
+        self.assertNotIn("↑ Vai subir ao Ollama Cloud", saida)
+        self.assertNotIn("⚙ Automático →", saida)
+
 

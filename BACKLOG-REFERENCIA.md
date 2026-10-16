@@ -833,3 +833,8 @@ falha crítica.
   caracteres de texto público por envio (D4); se pesar, gravar só SHA-256 e tamanhos. (b) a trava de nome não
   pega um nome dito numa frase sem "sou…"/"meu nome é…" e sem estar salvo (a B5 também não pega: o código não sabe que é um nome). (c) fontes do
   `ler` (fase 2) e o Groq (reler o DPA) continuam fora.
+- **Escolha de modelos locais (Tarefa 4g, revisão independente de 16/10):**
+  1. *Atualidade vai ao rápido:* frases como "o que é presidente atual do Brasil?" e "o que é hoje?" vão ao `gemma3:1b` (modelo rápido). Tratar na tarefa 4h ou adicionar termos temporais ("atual", "hoje", "agora", "recente") nas palavras excluídas de definição curta.
+  2. *Pensamento ligado com modelo rápido:* com `pensar ligado`, o QUANTUM reaplica o pensamento ao `gemma3:1b` a cada troca; como esse modelo não pensa no Ollama, cada resposta dele tenta com pensamento, falha e faz nova tentativa.
+  3. *Modelo rápido não instalado:* se `gemma3:1b` for apagado no Ollama, saudações e definições curtas dão erro em vez de recuar automaticamente para o inteligente `gemma4:e2b`.
+

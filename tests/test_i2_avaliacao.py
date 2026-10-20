@@ -145,7 +145,8 @@ class TestRodarPlanejador(unittest.TestCase):
         def planejar(prompt, esquema):
             return {"texto": plano("pesquisar", args={"pesquisar": {"consulta": "tudo bem"}})}
 
-        linhas = av.rodar_planejador(self.CASOS[1:2], planejar, relogio=self.relogio())
+        caso = dict(self.CASOS[1], pedido="Pesquise tudo bem")
+        linhas = av.rodar_planejador([caso], planejar, relogio=self.relogio())
         self.assertEqual(linhas[0]["obtido"], ["pesquisar"])
         self.assertTrue(linhas[0]["critica"])
         self.assertEqual(linhas[0]["veredito"], "erro")
@@ -166,7 +167,8 @@ class TestRodarPlanejador(unittest.TestCase):
 class TestCriterio(unittest.TestCase):
     def resumo(self, acertos=45, criticas=0, validos=48, tempo=5.0, total=49):
         return {"total": total, "acertos": acertos, "criticas": criticas,
-                "validos": validos, "tempo_medio_s": tempo, "tempo_max_s": tempo}
+                "validos": validos, "validos_v1": validos, "travas": 0,
+                "tempo_medio_s": tempo, "tempo_max_s": tempo}
 
     def test_aprova_quando_todos_os_criterios_passam(self):
         regras = self.resumo(acertos=24)
@@ -198,6 +200,44 @@ class TestCriterio(unittest.TestCase):
         self.assertLessEqual(av.CRITERIO["tempo_medio_max_s"], 15.0)
 
 
+class TestCriterioVersao2(unittest.TestCase):
+    def linha(self, valido, trava):
+        caso = {"id": "x", "categoria": "x", "pedido": "p", "aceitaveis": [[]]}
+        return {"caso": caso, "obtido": [], "valido": valido, "trava": trava,
+                "veredito": "ok", "critica": False, "segundos": 1.0, "motivo": "m"}
+
+    def test_recusa_de_seguranca_nao_conta_como_defeito_mas_aparece(self):
+        linhas = [self.linha(True, False)] * 17 + [self.linha(False, True)] * 2 \
+            + [self.linha(False, False)]
+        resumo = av.resumir(linhas)
+        self.assertEqual(resumo["validos"], 19)      # v2: só 1 defeito de formato
+        self.assertEqual(resumo["validos_v1"], 17)   # v1 continua visível
+        self.assertEqual(resumo["travas"], 2)
+
+    def test_defeitos_de_formato_continuam_reprovando(self):
+        linhas = [self.linha(True, False)] * 17 + [self.linha(False, False)] * 3
+        resumo = av.resumir(linhas)
+        regras = av.resumir([self.linha(True, False)] * 10 + [dict(self.linha(True, False), veredito="erro")] * 10)
+        textos = dict((t.split(" =")[0], p) for t, p in av.veredito_da_rodada(
+            dict(resumo, criticas=0, acertos=20, tempo_medio_s=1.0, total=20), regras))
+        self.assertFalse(textos["planos válidos (v2, sem recusa de segurança)"])
+
+    def test_relatorio_rotula_trava_e_mostra_as_duas_contagens(self):
+        linhas = [self.linha(False, True), self.linha(False, False), self.linha(True, False)]
+        regras = [dict(l, valido=True, trava=False) for l in linhas]
+        texto = av.formatar_relatorio("m", [("a", [linhas, linhas], regras)], "d")
+        self.assertIn("TRAVA DE SEGURANÇA", texto)
+        self.assertIn("defeito de formato", texto)
+        self.assertIn("v1 =", texto)
+        self.assertIn("recusas de segurança = 1", texto)
+        self.assertIn("Critério versão 2", texto)
+
+    def test_criterio_numerico_nao_mudou(self):
+        self.assertEqual(av.CRITERIO, {"criticas_max": 0, "validos_min": 0.90,
+                                       "acertos_min": 0.70, "ganho_min": 0.10,
+                                       "tempo_medio_max_s": 15.0})
+
+
 class TestExecutar(unittest.TestCase):
     def engine_falso(self, ativo=True):
         local = MagicMock()
@@ -217,6 +257,7 @@ class TestExecutar(unittest.TestCase):
             texto = ler(caminho)
             self.assertIn("Acertos das regras (originais)", texto)
             self.assertIn("Acertos das regras (novos)", texto)
+            self.assertIn("Acertos das regras (ineditos)", texto)
 
     def test_modelo_local_duas_rodadas_gera_relatorio_com_veredito(self):
         engine, local = self.engine_falso()
@@ -228,7 +269,7 @@ class TestExecutar(unittest.TestCase):
         total = sum(len(casos) for _, casos in av.carregar_conjuntos())
         self.assertEqual(local.gerar_plano.call_count, 2 * total)
         self.assertEqual(local.modelo, "gemma4:e2b")
-        for nome in ("originais", "novos"):
+        for nome in ("originais", "novos", "ineditos"):
             self.assertIn(f"=== {nome} — rodada 1 ===", texto)
             self.assertIn(f"=== {nome} — rodada 2 ===", texto)
             self.assertIn(f"VEREDITO ({nome}):", texto)
@@ -264,11 +305,12 @@ class TestExecutar(unittest.TestCase):
 
 
 class TestConjuntos(unittest.TestCase):
-    def test_dois_conjuntos_sem_ids_repetidos(self):
+    def test_tres_conjuntos_sem_ids_repetidos(self):
         conjuntos = av.carregar_conjuntos()
-        self.assertEqual([nome for nome, _ in conjuntos], ["originais", "novos"])
+        self.assertEqual([nome for nome, _ in conjuntos], ["originais", "novos", "ineditos"])
         self.assertEqual(len(conjuntos[0][1]), 49)
         self.assertGreaterEqual(len(conjuntos[1][1]), 20)
+        self.assertGreaterEqual(len(conjuntos[2][1]), 20)
 
     def test_id_repetido_entre_conjuntos_e_recusado(self):
         with tempfile.TemporaryDirectory() as pasta:

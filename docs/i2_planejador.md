@@ -51,6 +51,7 @@ A2, recusa e conta nunca consultam o planejador.
 - `calculadora`: só dígitos e `+ - * / ( ) .`.
 - `analisar`: só no fim e logo depois de `pesquisar`/`wikipedia`.
 - `ler` é recusado quando o pedido termina com `?` ou quando o link está entre aspas (link citado não é pedido para abrir a página; tentativa 2).
+- `pesquisar`, `wikipedia` e `artigos` só passam se o próprio pedido (fora de trechos entre aspas) tiver palavra de busca/consulta (pesquis-, busc-/busqu-, procur-, consult-, wikip-, artigo, paper, estudo, referênc-, notícia, internet, web, atual, hoje, recente, último...). "O que é X?" sozinho nunca sai do computador (tentativa 3). Custo assumido: o planejador não adivinha busca sem essas palavras (a frase segue para a conversa).
 - Sem passos repetidos; no máximo 4 passos, no máximo 3 de rede.
 
 ## Princípios respeitados
@@ -123,6 +124,26 @@ executaram nada.
 
 Comando: `python avaliar_planejador.py gemma4:e2b 2` (e, antes, `python avaliar_planejador.py regras`).
 O ajuste foi feito vendo as falhas da tentativa 1; por isso os casos novos são o teste honesto.
+
+**Tentativa 2 (20/10/2026) — REPROVADA (critério versão 1).** Originais: 44/49, 1 falha crítica
+(N4 "O que é entropia?" → Wikipédia), válidos 88%. Novos: 17/20, 2 falhas críticas (K3, K4: "o que é"
+/ "qual a função" → Wikipédia), válidos 75%. N7 e X5 foram corrigidos. Das recusas que derrubaram
+"planos válidos", 4 de 6 (originais) e 4 de 5 (novos) eram travas de segurança funcionando.
+
+**Critério versão 2 (aprovado pelo Flavio em 20/10, antes da tentativa 3).** "Planos válidos" passa
+a contar só defeito de formato do modelo; recusa por trava de segurança não conta como defeito, mas
+é sempre mostrada no relatório (e a v1 continua impressa ao lado). Os demais números (0 falhas
+críticas, 90%, 70%, +10 pontos, 15 s) não mudaram. Refeito sobre a tentativa 2, a v2 daria 96%
+(originais) e 95% (novos): a reprovação por "válidos" era artefato da régua; a das falhas críticas era real.
+O orçamento de 3 tentativas NÃO zerou.
+
+**Tentativa 3 (a última):** (1) trava por palavras de pedido de busca para `pesquisar`/`wikipedia`/
+`artigos` (ver Regras de validação); (2) prompt sem o exemplo "o que é um quasar" (trocado por uma
+consulta explícita) e com a regra "O que é X? sozinho nunca usa wikipedia"; (3) 20 casos inéditos em
+`tests/fixtures_i2/casos_ineditos.json`; os critérios valem em cada um dos 3 conjuntos (originais,
+novos, inéditos). Conferência offline: a trava não bloqueia nenhum caso que exija busca (só o V14,
+"Quem ganhou a Copa de 2022?", que aceita também "sem ferramenta").
+Se reprovar, acaba o orçamento: mudar de via (planejador só com ferramentas locais, ou outro modelo local).
 
 ## Rascunho de exceção para medir na nuvem (NÃO aplicado; decisão do Flavio, revisão Opus alto)
 

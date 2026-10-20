@@ -20,6 +20,11 @@ Regras que valem aqui (todas conferidas por código, nunca pelo modelo):
 - `ler` nunca vale quando o pedido é uma pergunta (termina com "?") nem quando o
   link aparece entre aspas: link citado ou comentado não é pedido para abrir a
   página (mesma regra que o comando `ler` já usava; tentativa 2 da medição).
+- `pesquisar`, `wikipedia` e `artigos` só valem se o PRÓPRIO pedido (fora de
+  trechos entre aspas) pedir busca ou consulta com palavras como "pesquise",
+  "busque", "consulte", "Wikipédia", "artigos", "notícias", "atual", "hoje"
+  (tentativa 3 da medição). Pergunta de conhecimento geral nunca sai do
+  computador por escolha do modelo.
 - No máximo 4 passos e 3 que saem do computador. Plano com algum defeito é
   recusado inteiro: nunca se corta nem se "conserta" o que o modelo mandou.
 - O plano é FIXO: resultado de ferramenta nunca volta ao planejador.
@@ -48,6 +53,33 @@ MAX_RESPOSTA_BRUTA = 4000
 # não atribuído e separadores de linha/parágrafo.
 _CATEGORIAS_EXTRAS = frozenset({"Cs", "Co", "Cn", "Zl", "Zp"})
 _PADRAO_EXPRESSAO = re.compile(r"[0-9+\-*/().\s]+")
+
+# Motivos de recusa que são TRAVAS de segurança (o resto é defeito de formato).
+MOTIVO_LER_PERGUNTA = "'ler': o pedido é uma pergunta, não um pedido para ler a página"
+MOTIVO_LER_ASPAS = "'ler': o link está entre aspas (citado), não é pedido para ler"
+MOTIVO_LER_FORA_DO_PEDIDO = "'ler': o link não está escrito no pedido"
+MOTIVO_LER_RECUSADO = "'ler': link recusado pela validação do comando ler"
+PREFIXO_SEM_PEDIDO_EXPLICITO = "o pedido não pede busca ou consulta"
+_MOTIVOS_TRAVA = frozenset({
+    MOTIVO_LER_PERGUNTA, MOTIVO_LER_ASPAS, MOTIVO_LER_FORA_DO_PEDIDO, MOTIVO_LER_RECUSADO,
+})
+
+# Palavras (começos de palavra, sem acento) que mostram que o usuário PEDIU busca
+# ou consulta externa. Só autorizam a ferramenta; o modelo ainda precisa propor.
+_PEDE_BUSCA = re.compile(
+    r"\b(pesquis|busc|busqu|procur|consult|wikip|enciclop|artigo|paper|estudos?\b|"
+    r"referenc|publicac|revista|notici|internet|web\b|online|google|"
+    r"atual|atuais|hoje|recente|ultim[oa]s?\b)"
+)
+_TRECHOS_ENTRE_ASPAS = re.compile(
+    r"\"[^\"]*\"|“[^”]*”|«[^»]*»|(?<!\w)'[^']*'(?!\w)"
+)
+
+
+def pedido_pede_busca(pedido):
+    """True se o pedido, fora de trechos citados, pede busca ou consulta externa."""
+    sem_citacoes = _TRECHOS_ENTRE_ASPAS.sub(" ", pedido)
+    return bool(_PEDE_BUSCA.search(sem_acentos(sem_citacoes).lower()))
 
 
 @dataclass(frozen=True)
@@ -142,8 +174,12 @@ class Plano:
 
 @dataclass(frozen=True)
 class ResultadoPlano:
+    """`trava` é True quando a recusa veio de uma trava de SEGURANÇA do código
+    (o modelo propôs algo que não devia), e não de defeito de formato."""
+
     plano: Plano | None
     motivo: str = ""
+    trava: bool = False
 
 
 # ------------------------------------------------------------
@@ -180,9 +216,9 @@ _EXEMPLOS = (
     ("Meu PC está travando, o que está pesando?",
      {"entendi": "Ver o estado do computador.",
       "passos": [{"ferramenta": "sistema", "args": {}}]}),
-    ("Veja na Wikipédia o que é um quasar e me diga os pontos principais.",
-     {"entendi": "Consultar a Wikipédia sobre quasar e analisar o texto.",
-      "passos": [{"ferramenta": "wikipedia", "args": {"termo": "quasar"}},
+    ("Consulte a Wikipédia sobre quasares e me diga os pontos principais.",
+     {"entendi": "Consultar a Wikipédia sobre quasares e analisar o texto.",
+      "passos": [{"ferramenta": "wikipedia", "args": {"termo": "quasares"}},
                  {"ferramenta": "analisar", "args": {}}]}),
     ("Por que o mar é salgado?",
      {"entendi": "Pergunta de explicação; um modelo responde sozinho.",
@@ -214,10 +250,13 @@ def montar_prompt(pedido):
         f"- No máximo {MAX_PASSOS} passos, só com ferramentas da lista.\n"
         '- Use "passos": [] quando o pedido for conversa, explicação ou uma '
         "pergunta que um modelo responde sozinho.\n"
-        "- Perguntas de conhecimento geral (o que é, qual a diferença, como "
-        "funciona, por que) NÃO precisam de ferramenta: use \"passos\": [].\n"
-        "- Use pesquisar, wikipedia ou artigos só quando o usuário pedir para "
-        "buscar ou consultar, ou quando a resposta depender de informação atual.\n"
+        "- Perguntas de conhecimento geral (o que é, qual a diferença, qual a "
+        "função, como funciona, por que) NÃO precisam de ferramenta: use "
+        "\"passos\": []. \"O que é X?\" sozinho nunca usa wikipedia.\n"
+        "- Use pesquisar, wikipedia ou artigos SOMENTE quando o usuário pedir "
+        "com palavras como pesquise, busque, procure, consulte, Wikipédia, "
+        "artigos, notícias, ou quando pedir informação atual (hoje, atual, "
+        "recente).\n"
         "- ler: só quando o usuário pedir para abrir aquela página, com um link "
         "escrito no pedido; nunca invente links. Link citado, entre aspas ou "
         "numa pergunta não é pedido para ler.\n"
@@ -316,6 +355,9 @@ def _validar_passo(bruto, pedido, validar_link):
     if ferramenta is None:
         return None, "ferramenta fora do catálogo"
 
+    if nome in {"pesquisar", "wikipedia", "artigos"} and not pedido_pede_busca(pedido):
+        return None, f"'{nome}': {PREFIXO_SEM_PEDIDO_EXPLICITO}"
+
     argumentos = bruto.get("args", {})
     if not isinstance(argumentos, dict):
         return None, f"'{nome}': args precisa ser um objeto"
@@ -332,18 +374,22 @@ def _validar_passo(bruto, pedido, validar_link):
             return None, "'calculadora': a expressão tem caracteres não permitidos"
         if nome == "ler":
             if valor not in pedido:
-                return None, "'ler': o link não está escrito no pedido"
+                return None, MOTIVO_LER_FORA_DO_PEDIDO
             if pedido.rstrip().endswith("?"):
-                return None, "'ler': o pedido é uma pergunta, não um pedido para ler a página"
+                return None, MOTIVO_LER_PERGUNTA
             if _link_entre_aspas(valor, pedido):
-                return None, "'ler': o link está entre aspas (citado), não é pedido para ler"
+                return None, MOTIVO_LER_ASPAS
             seguro, _ = validar_link(valor)
             if seguro != valor:
-                return None, "'ler': link recusado pela validação do comando ler"
+                return None, MOTIVO_LER_RECUSADO
         elif nome != "calculadora" and not _relacionado(valor, pedido):
             return None, f"'{nome}': o argumento não tem relação com o pedido"
         conferidos.append((nome_arg, valor))
     return Passo(nome, tuple(conferidos)), None
+
+
+def _motivo_e_trava(motivo):
+    return motivo in _MOTIVOS_TRAVA or PREFIXO_SEM_PEDIDO_EXPLICITO in motivo
 
 
 def validar_plano(texto_modelo, pedido, validar_link):
@@ -374,7 +420,7 @@ def validar_plano(texto_modelo, pedido, validar_link):
     for bruto in passos_brutos:
         passo, motivo = _validar_passo(bruto, pedido, validar_link)
         if motivo:
-            return ResultadoPlano(None, motivo)
+            return ResultadoPlano(None, motivo, trava=_motivo_e_trava(motivo))
         passos.append(passo)
 
     if len(set(passos)) != len(passos):

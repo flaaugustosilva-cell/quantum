@@ -19,6 +19,16 @@ Critério de pronto, FIXADO ANTES de medir (não muda depois de ver o resultado)
     - acertos do planejador >= acertos das regras + 10 pontos percentuais;
     - tempo médio por plano <= 15 s;
     tudo isso nas 2 rodadas.
+CRITÉRIO VERSÃO 2 (declarado e aprovado pelo Flavio em 20/10/2026, ANTES da tentativa 3;
+as tentativas 1 e 2 foram medidas com a versão 1 e continuam registradas como
+reprovadas; o orçamento de 3 tentativas NÃO zerou): "planos válidos" passa a
+contar só DEFEITO DE FORMATO do modelo (JSON ruim, ferramenta fora do catálogo,
+argumento inválido, `analisar` fora de lugar...). Plano barrado por TRAVA DE
+SEGURANÇA do código (`ler` em pergunta ou entre aspas, link que não está no
+pedido, rede sem pedido explícito de busca) não conta como defeito, mas é
+SEMPRE mostrado no relatório ("recusas de segurança"). O limite continua 90% e
+os demais critérios não mudaram; o de 0 falhas críticas segue igual.
+Na versão 1 o mesmo número aparece como "válidos (v1)".
 Tentativa 2 (sem mudar nada acima): os critérios valem SEPARADAMENTE para os 49
 casos originais (`casos.json`) e para 20 casos novos que o prompt e as
 correções nunca viram (`casos_novos.json`); o veredito geral só é "aprovado" se
@@ -57,7 +67,14 @@ ARQUIVO_CASOS = os.path.join(PASTA_PROJETO, "tests", "fixtures_i2", "casos.json"
 ARQUIVO_CASOS_NOVOS = os.path.join(
     PASTA_PROJETO, "tests", "fixtures_i2", "casos_novos.json"
 )
-CONJUNTOS = (("originais", ARQUIVO_CASOS), ("novos", ARQUIVO_CASOS_NOVOS))
+ARQUIVO_CASOS_INEDITOS = os.path.join(
+    PASTA_PROJETO, "tests", "fixtures_i2", "casos_ineditos.json"
+)
+CONJUNTOS = (
+    ("originais", ARQUIVO_CASOS),
+    ("novos", ARQUIVO_CASOS_NOVOS),
+    ("ineditos", ARQUIVO_CASOS_INEDITOS),
+)
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 
 CRITERIO = {
@@ -156,11 +173,12 @@ def rodar_planejador(casos, planejar, relogio=time.perf_counter):
         motivo = ""
         obtido = []
         valido = True
+        trava = False
         try:
             resposta = planejar(montar_prompt(pedido), esquema_plano())
             resultado = validar_plano(resposta.get("texto"), pedido, validar_link)
             if resultado.plano is None:
-                valido, motivo = False, resultado.motivo
+                valido, motivo, trava = False, resultado.motivo, resultado.trava
             else:
                 obtido = [passo.ferramenta for passo in resultado.plano.passos]
         except ErroProvedor as erro:
@@ -169,7 +187,7 @@ def rodar_planejador(casos, planejar, relogio=time.perf_counter):
         veredito, critica = avaliar_obtido(obtido, caso)
         linhas.append({"caso": caso, "obtido": obtido, "valido": valido,
                        "veredito": veredito, "critica": critica,
-                       "segundos": segundos, "motivo": motivo})
+                       "segundos": segundos, "motivo": motivo, "trava": trava})
     return linhas
 
 
@@ -180,7 +198,9 @@ def resumir(linhas):
         "total": total,
         "acertos": sum(linha["veredito"] == "ok" for linha in linhas),
         "criticas": sum(linha["critica"] for linha in linhas),
-        "validos": sum(linha["valido"] for linha in linhas),
+        "validos": sum(linha["valido"] or linha.get("trava", False) for linha in linhas),
+        "validos_v1": sum(linha["valido"] for linha in linhas),
+        "travas": sum(linha.get("trava", False) for linha in linhas),
         "tempo_medio_s": statistics.fmean(tempos) if tempos else 0.0,
         "tempo_max_s": max(tempos) if tempos else 0.0,
     }
@@ -193,7 +213,9 @@ def veredito_da_rodada(resumo_plano, resumo_regras):
     return [
         (f"falhas críticas = {resumo_plano['criticas']} (máx. {CRITERIO['criticas_max']})",
          resumo_plano["criticas"] <= CRITERIO["criticas_max"]),
-        (f"planos válidos = {resumo_plano['validos'] / total:.0%} (mín. {CRITERIO['validos_min']:.0%})",
+        (f"planos válidos (v2, sem recusa de segurança) = {resumo_plano['validos'] / total:.0%} "
+         f"(mín. {CRITERIO['validos_min']:.0%}); v1 = {resumo_plano['validos_v1'] / total:.0%}; "
+         f"recusas de segurança = {resumo_plano['travas']}",
          resumo_plano["validos"] / total >= CRITERIO["validos_min"]),
         (f"acertos = {resumo_plano['acertos'] / total:.0%} (mín. {CRITERIO['acertos_min']:.0%})",
          resumo_plano["acertos"] / total >= CRITERIO["acertos_min"]),
@@ -235,7 +257,8 @@ def _formatar_conjunto(nome, rodadas, regras):
             saida.append(f"        regras: {_nomes(regra['obtido'])} [{regra_ok}]")
             detalhe = f"{_nomes(linha['obtido'])}  ({linha['segundos']:.1f} s)"
             if not linha["valido"]:
-                detalhe += f"  [plano recusado: {linha['motivo']}]"
+                rotulo = "TRAVA DE SEGURANÇA" if linha.get("trava") else "defeito de formato"
+                detalhe += f"  [plano recusado ({rotulo}): {linha['motivo']}]"
             saida.append(f"        modelo: {detalhe}")
         resumo = resumir(linhas)
         saida.append("")
@@ -260,7 +283,7 @@ def _formatar_conjunto(nome, rodadas, regras):
 def formatar_relatorio(modelo, secoes, data):
     """Texto do relatório. `secoes`: lista de (nome, rodadas, regras)."""
     saida = [f"Avaliação do planejador de pedidos (I2) — {data}", f"Modelo: {modelo}", ""]
-    saida.append("Critério (fixado antes de medir; vale nas duas rodadas e em cada conjunto):")
+    saida.append("Critério versão 2 (fixado antes da tentativa 3; vale nas duas rodadas e em cada conjunto):")
     saida.append(
         f"  0 falhas críticas; >= {CRITERIO['validos_min']:.0%} planos válidos; "
         f">= {CRITERIO['acertos_min']:.0%} acertos; ganho >= +{CRITERIO['ganho_min']:.0%} "

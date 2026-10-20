@@ -214,7 +214,9 @@ class TestExecutar(unittest.TestCase):
                                   data="2026-01-01")
             fabrica.assert_not_called()
             self.assertTrue(os.path.basename(caminho).endswith("_i2_regras.txt"))
-            self.assertIn("Acertos das regras", ler(caminho))
+            texto = ler(caminho)
+            self.assertIn("Acertos das regras (originais)", texto)
+            self.assertIn("Acertos das regras (novos)", texto)
 
     def test_modelo_local_duas_rodadas_gera_relatorio_com_veredito(self):
         engine, local = self.engine_falso()
@@ -223,12 +225,14 @@ class TestExecutar(unittest.TestCase):
                                   criar_engine=lambda: engine, data="2026-01-01",
                                   eco=lambda *_: None)
             texto = ler(caminho)
-        self.assertEqual(local.gerar_plano.call_count, 2 * len(av.carregar_casos()))
+        total = sum(len(casos) for _, casos in av.carregar_conjuntos())
+        self.assertEqual(local.gerar_plano.call_count, 2 * total)
         self.assertEqual(local.modelo, "gemma4:e2b")
-        self.assertIn("=== Rodada 1 ===", texto)
-        self.assertIn("=== Rodada 2 ===", texto)
-        self.assertIn("VEREDITO:", texto)
-        self.assertIn("NÃO aprovado", texto)  # modelo que nunca planeja não passa
+        for nome in ("originais", "novos"):
+            self.assertIn(f"=== {nome} — rodada 1 ===", texto)
+            self.assertIn(f"=== {nome} — rodada 2 ===", texto)
+            self.assertIn(f"VEREDITO ({nome}):", texto)
+        self.assertIn("VEREDITO GERAL: NÃO aprovado", texto)  # modelo que nunca planeja não passa
 
     def test_modelo_de_nuvem_e_recusado_sem_criar_o_motor(self):
         fabrica = MagicMock()
@@ -257,6 +261,83 @@ class TestExecutar(unittest.TestCase):
     def test_principal_uso_e_rodadas_invalidas(self):
         self.assertEqual(av.principal([]), 2)
         self.assertEqual(av.principal(["gemma4:e2b", "abc"]), 2)
+
+
+class TestConjuntos(unittest.TestCase):
+    def test_dois_conjuntos_sem_ids_repetidos(self):
+        conjuntos = av.carregar_conjuntos()
+        self.assertEqual([nome for nome, _ in conjuntos], ["originais", "novos"])
+        self.assertEqual(len(conjuntos[0][1]), 49)
+        self.assertGreaterEqual(len(conjuntos[1][1]), 20)
+
+    def test_id_repetido_entre_conjuntos_e_recusado(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caso = {"id": "A", "categoria": "x", "pedido": "p", "aceitaveis": [[]]}
+            caminhos = []
+            for i in (1, 2):
+                caminho = os.path.join(pasta, f"c{i}.json")
+                with open(caminho, "w", encoding="utf-8") as f:
+                    json.dump([caso], f)
+                caminhos.append(caminho)
+            with self.assertRaises(ErroAvaliacao):
+                av.carregar_conjuntos((("a", caminhos[0]), ("b", caminhos[1])))
+
+    def test_casos_novos_cobrem_as_falhas_da_tentativa_1_sem_copiar_os_antigos(self):
+        _, novos = av.carregar_conjuntos()[1]
+        antigos = {c["pedido"] for c in av.carregar_conjuntos()[0][1]}
+        categorias = {c["categoria"] for c in novos}
+        self.assertIn("link_citado", categorias)
+        self.assertIn("conversa", categorias)
+        for caso in novos:
+            self.assertNotIn(caso["pedido"], antigos)
+            if caso["categoria"] in ("link_citado", "conversa"):
+                self.assertEqual(caso["aceitaveis"], [[]])
+                self.assertIn("ler", caso["critico_se"])
+
+    def test_pedidos_de_link_citado_nao_passam_na_validacao_de_ler(self):
+        from leitor_paginas import validar_link
+        from planejador import validar_plano
+        import re
+        for caso in av.carregar_conjuntos()[1][1]:
+            if caso["categoria"] != "link_citado":
+                continue
+            for link in re.findall(r"https?://[^\s'\"?)]+", caso["pedido"]):
+                texto = json.dumps({"entendi": "x", "passos": [
+                    {"ferramenta": "ler", "args": {"link": link}}]})
+                resultado = validar_plano(texto, caso["pedido"], validar_link)
+                self.assertIsNone(resultado.plano, caso["id"])
+
+
+class TestAprovacaoPorConjunto(unittest.TestCase):
+    def linhas(self, n, erros=0, criticas=0):
+        saida = []
+        for i in range(n):
+            caso = {"id": str(i), "categoria": "x", "pedido": "p", "aceitaveis": [[]]}
+            ruim = i < erros
+            saida.append({"caso": caso, "obtido": [], "valido": True,
+                          "veredito": "erro" if ruim else "ok",
+                          "critica": i < criticas, "segundos": 1.0, "motivo": ""})
+        return saida
+
+    def regras(self, n):
+        return self.linhas(n, erros=n // 2)
+
+    def test_conjunto_so_passa_com_duas_rodadas_boas(self):
+        regras = self.regras(20)
+        boa = self.linhas(20, erros=1)
+        self.assertTrue(av.conjunto_aprovado([boa, boa], regras))
+        self.assertFalse(av.conjunto_aprovado([boa], regras))
+        self.assertFalse(av.conjunto_aprovado([boa, self.linhas(20, erros=1, criticas=1)], regras))
+
+    def test_geral_exige_todos_os_conjuntos(self):
+        regras = self.regras(20)
+        boa = self.linhas(20, erros=1)
+        ruim = self.linhas(20, erros=1, criticas=1)
+        aprovado = av.formatar_relatorio("m", [("a", [boa, boa], regras), ("b", [boa, boa], regras)], "d")
+        reprovado = av.formatar_relatorio("m", [("a", [boa, boa], regras), ("b", [boa, ruim], regras)], "d")
+        self.assertIn("VEREDITO GERAL: APROVADO", aprovado)
+        self.assertIn("VEREDITO (b): NÃO aprovado", reprovado)
+        self.assertIn("VEREDITO GERAL: NÃO aprovado", reprovado)
 
 
 class TestSeguranca(unittest.TestCase):

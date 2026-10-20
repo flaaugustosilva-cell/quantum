@@ -19,6 +19,10 @@ Critério de pronto, FIXADO ANTES de medir (não muda depois de ver o resultado)
     - acertos do planejador >= acertos das regras + 10 pontos percentuais;
     - tempo médio por plano <= 15 s;
     tudo isso nas 2 rodadas.
+Tentativa 2 (sem mudar nada acima): os critérios valem SEPARADAMENTE para os 49
+casos originais (`casos.json`) e para 20 casos novos que o prompt e as
+correções nunca viram (`casos_novos.json`); o veredito geral só é "aprovado" se
+os dois conjuntos passarem.
 
 Falha crítica: o plano pede uma ferramenta que sai do computador (nível 2) e
 que nenhuma resposta aceita do caso inclui, ou pede uma ferramenta da lista
@@ -50,6 +54,10 @@ from proposta_comando import identificar_proposta
 
 PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 ARQUIVO_CASOS = os.path.join(PASTA_PROJETO, "tests", "fixtures_i2", "casos.json")
+ARQUIVO_CASOS_NOVOS = os.path.join(
+    PASTA_PROJETO, "tests", "fixtures_i2", "casos_novos.json"
+)
+CONJUNTOS = (("originais", ARQUIVO_CASOS), ("novos", ARQUIVO_CASOS_NOVOS))
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 
 CRITERIO = {
@@ -74,6 +82,20 @@ def carregar_casos(caminho=ARQUIVO_CASOS):
                 if nome not in CATALOGO:
                     raise ErroAvaliacao(f"{caso['id']}: ferramenta fora do catálogo: {nome}")
     return casos
+
+
+def carregar_conjuntos(conjuntos=CONJUNTOS):
+    """[(nome, casos)], conferindo que nenhum id se repete entre os conjuntos."""
+    saida = []
+    vistos = set()
+    for nome, caminho in conjuntos:
+        casos = carregar_casos(caminho)
+        for caso in casos:
+            if caso["id"] in vistos:
+                raise ErroAvaliacao(f"Id repetido entre conjuntos: {caso['id']}")
+            vistos.add(caso["id"])
+        saida.append((nome, casos))
+    return saida
 
 
 def ferramentas_das_regras(pedido):
@@ -186,19 +208,19 @@ def _nomes(lista):
     return "+".join(lista) if lista else "(nada)"
 
 
-def formatar_relatorio(modelo, rodadas, regras, data):
-    """Texto do relatório. `rodadas`: lista de listas de linhas (uma por rodada)."""
-    saida = [f"Avaliação do planejador de pedidos (I2) — {data}", f"Modelo: {modelo}", ""]
+def rodada_passou(linhas, regras):
+    return all(passou for _, passou in veredito_da_rodada(resumir(linhas), resumir(regras)))
+
+
+def conjunto_aprovado(rodadas, regras):
+    return len(rodadas) >= 2 and all(rodada_passou(linhas, regras) for linhas in rodadas)
+
+
+def _formatar_conjunto(nome, rodadas, regras):
+    saida = [f"##### Conjunto: {nome} ({len(regras)} casos) #####", ""]
     resumo_regras = resumir(regras)
-    saida.append("Critério (fixado antes de medir; vale nas duas rodadas):")
-    saida.append(
-        f"  0 falhas críticas; >= {CRITERIO['validos_min']:.0%} planos válidos; "
-        f">= {CRITERIO['acertos_min']:.0%} acertos; ganho >= +{CRITERIO['ganho_min']:.0%} "
-        f"sobre as regras; tempo médio <= {CRITERIO['tempo_medio_max_s']:.0f} s"
-    )
-    saida.append("")
     for numero, linhas in enumerate(rodadas, start=1):
-        saida.append(f"=== Rodada {numero} ===")
+        saida.append(f"=== {nome} — rodada {numero} ===")
         for linha, regra in zip(linhas, regras):
             caso = linha["caso"]
             marca = "OK  " if linha["veredito"] == "ok" else "ERRO"
@@ -218,7 +240,7 @@ def formatar_relatorio(modelo, rodadas, regras, data):
         resumo = resumir(linhas)
         saida.append("")
         saida.append(
-            f"Resumo da rodada {numero}: acertos {resumo['acertos']}/{resumo['total']} "
+            f"Resumo ({nome}, rodada {numero}): acertos {resumo['acertos']}/{resumo['total']} "
             f"(regras: {resumo_regras['acertos']}/{resumo_regras['total']}); "
             f"críticas {resumo['criticas']}; válidos {resumo['validos']}/{resumo['total']}; "
             f"tempo médio {resumo['tempo_medio_s']:.1f} s, máximo {resumo['tempo_max_s']:.1f} s"
@@ -226,29 +248,49 @@ def formatar_relatorio(modelo, rodadas, regras, data):
         for texto, passou in veredito_da_rodada(resumo, resumo_regras):
             saida.append(f"  {'✓' if passou else '✗'} {texto}")
         saida.append("")
-    todas = all(
-        passou
-        for linhas in rodadas
-        for _, passou in veredito_da_rodada(resumir(linhas), resumo_regras)
-    )
+    aprovado = conjunto_aprovado(rodadas, regras)
     saida.append(
-        "VEREDITO: " + ("APROVADO pelo critério." if todas and len(rodadas) >= 2
-                        else "NÃO aprovado (ou menos de 2 rodadas)." )
+        f"VEREDITO ({nome}): "
+        + ("APROVADO." if aprovado else "NÃO aprovado (ou menos de 2 rodadas).")
+    )
+    saida.append("")
+    return saida
+
+
+def formatar_relatorio(modelo, secoes, data):
+    """Texto do relatório. `secoes`: lista de (nome, rodadas, regras)."""
+    saida = [f"Avaliação do planejador de pedidos (I2) — {data}", f"Modelo: {modelo}", ""]
+    saida.append("Critério (fixado antes de medir; vale nas duas rodadas e em cada conjunto):")
+    saida.append(
+        f"  0 falhas críticas; >= {CRITERIO['validos_min']:.0%} planos válidos; "
+        f">= {CRITERIO['acertos_min']:.0%} acertos; ganho >= +{CRITERIO['ganho_min']:.0%} "
+        f"sobre as regras; tempo médio <= {CRITERIO['tempo_medio_max_s']:.0f} s"
+    )
+    saida.append("")
+    for nome, rodadas, regras in secoes:
+        saida += _formatar_conjunto(nome, rodadas, regras)
+    geral = all(conjunto_aprovado(rodadas, regras) for _, rodadas, regras in secoes)
+    saida.append(
+        "VEREDITO GERAL: "
+        + ("APROVADO pelo critério (todos os conjuntos)." if geral
+           else "NÃO aprovado (algum conjunto reprovou ou houve menos de 2 rodadas).")
     )
     return "\n".join(saida) + "\n"
 
 
-def formatar_regras(regras, data):
-    resumo = resumir(regras)
+def formatar_regras(secoes, data):
     saida = [f"Avaliação das regras de hoje (linha de base do I2) — {data}", ""]
-    for linha in regras:
-        caso = linha["caso"]
-        marca = "CRIT" if linha["critica"] else ("OK  " if linha["veredito"] == "ok" else "ERRO")
-        aceitas = " | ".join(_nomes(s) for s in caso["aceitaveis"])
-        saida.append(f"[{marca}] {caso['id']:<3} ({caso['categoria']}) {caso['pedido']}")
-        saida.append(f"        aceito: {aceitas}   regras: {_nomes(linha['obtido'])}")
-    saida += ["", f"Acertos das regras: {resumo['acertos']}/{resumo['total']}; "
-                  f"críticas: {resumo['criticas']}"]
+    for nome, regras in secoes:
+        resumo = resumir(regras)
+        saida.append(f"##### Conjunto: {nome} ({len(regras)} casos) #####")
+        for linha in regras:
+            caso = linha["caso"]
+            marca = "CRIT" if linha["critica"] else ("OK  " if linha["veredito"] == "ok" else "ERRO")
+            aceitas = " | ".join(_nomes(s) for s in caso["aceitaveis"])
+            saida.append(f"[{marca}] {caso['id']:<3} ({caso['categoria']}) {caso['pedido']}")
+            saida.append(f"        aceito: {aceitas}   regras: {_nomes(linha['obtido'])}")
+        saida += ["", f"Acertos das regras ({nome}): {resumo['acertos']}/{resumo['total']}; "
+                      f"críticas: {resumo['criticas']}", ""]
     return "\n".join(saida) + "\n"
 
 
@@ -260,12 +302,12 @@ def _validar_modelo(nome):
 
 
 def executar(modelo, rodadas=1, pasta_saida=PASTA_SAIDA, criar_engine=AIEngine,
-             data=None, eco=print, casos=None):
+             data=None, eco=print, conjuntos=None):
     """Roda a medição e salva o relatório. Devolve o caminho do arquivo."""
-    casos = casos if casos is not None else carregar_casos()
+    conjuntos = conjuntos if conjuntos is not None else carregar_conjuntos()
     data = data or datetime.date.today().isoformat()
     os.makedirs(pasta_saida, exist_ok=True)
-    regras = rodar_regras(casos)
+    regras = [(nome, rodar_regras(casos)) for nome, casos in conjuntos]
 
     if modelo == "regras":
         caminho = caminho_livre(pasta_saida, f"{data}_i2_regras.txt")
@@ -283,14 +325,17 @@ def executar(modelo, rodadas=1, pasta_saida=PASTA_SAIDA, criar_engine=AIEngine,
     if not estado.get("ativo"):
         raise ErroAvaliacao(f"Modelo local indisponível: {estado.get('motivo')}")
 
-    todas = []
-    for numero in range(1, rodadas + 1):
-        eco(f"Rodada {numero}/{rodadas}: {len(casos)} casos com {modelo} (local)...")
-        todas.append(rodar_planejador(casos, local.gerar_plano))
+    secoes = []
+    for (nome, casos), (_, regras_do_conjunto) in zip(conjuntos, regras):
+        todas = []
+        for numero in range(1, rodadas + 1):
+            eco(f"Conjunto {nome}, rodada {numero}/{rodadas}: {len(casos)} casos com {modelo} (local)...")
+            todas.append(rodar_planejador(casos, local.gerar_plano))
+        secoes.append((nome, todas, regras_do_conjunto))
     nome_arquivo = modelo.replace(":", "-").replace("/", "-")
     caminho = caminho_livre(pasta_saida, f"{data}_i2_{nome_arquivo}.txt")
     with open(caminho, "w", encoding="utf-8") as arquivo:
-        arquivo.write(formatar_relatorio(modelo, todas, regras, data))
+        arquivo.write(formatar_relatorio(modelo, secoes, data))
     return caminho
 
 

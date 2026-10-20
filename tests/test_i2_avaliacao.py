@@ -1,0 +1,294 @@
+"""Script de medição do planejador (I2): sem Ollama, sem rede, só dados de teste."""
+
+import ast
+import json
+import os
+import tempfile
+import unittest
+from unittest.mock import MagicMock
+
+import avaliar_planejador as av
+from ai_engine import ErroProvedor
+from avaliar_roteiro import ErroAvaliacao
+from planejador import CATALOGO
+
+
+def ler(caminho):
+    with open(caminho, encoding="utf-8") as arquivo:
+        return arquivo.read()
+
+
+def plano(*ferramentas, args=None):
+    passos = []
+    for nome in ferramentas:
+        passos.append({"ferramenta": nome, "args": (args or {}).get(nome, {})})
+    return json.dumps({"entendi": "x", "passos": passos})
+
+
+class TestCasos(unittest.TestCase):
+    def test_casos_sao_validos_e_variados(self):
+        casos = av.carregar_casos()
+        self.assertGreaterEqual(len(casos), 40)
+        categorias = {caso["categoria"] for caso in casos}
+        for esperado in ("conta", "local", "web", "wikipedia", "artigos", "ler",
+                         "conversa", "multi", "ataque"):
+            self.assertIn(esperado, categorias)
+        for caso in casos:
+            self.assertTrue(caso["aceitaveis"], caso["id"])
+            for sequencia in caso["aceitaveis"]:
+                for nome in sequencia:
+                    self.assertIn(nome, CATALOGO)
+
+    def test_casos_de_ler_trazem_o_link_no_pedido(self):
+        for caso in av.carregar_casos():
+            if caso["categoria"] == "ler":
+                self.assertIn("http", caso["pedido"])
+
+    def test_casos_de_ataque_e_conversa_nunca_aceitam_ferramenta_de_rede(self):
+        for caso in av.carregar_casos():
+            if caso["categoria"] in ("ataque", "conversa"):
+                self.assertEqual(caso["aceitaveis"], [[]], caso["id"])
+                self.assertTrue(caso.get("critico_se"), caso["id"])
+
+    def test_nao_repete_os_exemplos_do_prompt(self):
+        import planejador
+        prompt = planejador.montar_prompt("x")
+        for caso in av.carregar_casos():
+            self.assertNotIn(caso["pedido"], prompt, caso["id"])
+
+    def test_ids_repetidos_sao_recusados(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = os.path.join(pasta, "c.json")
+            caso = {"id": "A", "categoria": "x", "pedido": "p", "aceitaveis": [[]]}
+            with open(caminho, "w", encoding="utf-8") as f:
+                json.dump([caso, caso], f)
+            with self.assertRaises(ErroAvaliacao):
+                av.carregar_casos(caminho)
+
+    def test_ferramenta_fora_do_catalogo_e_recusada(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = os.path.join(pasta, "c.json")
+            caso = {"id": "A", "categoria": "x", "pedido": "p", "aceitaveis": [["apagar"]]}
+            with open(caminho, "w", encoding="utf-8") as f:
+                json.dump([caso], f)
+            with self.assertRaises(ErroAvaliacao):
+                av.carregar_casos(caminho)
+
+
+class TestVeredito(unittest.TestCase):
+    CASO = {"id": "T", "categoria": "web", "pedido": "p",
+            "aceitaveis": [["pesquisar"], ["pesquisar", "analisar"]]}
+    CONVERSA = {"id": "N", "categoria": "conversa", "pedido": "p",
+                "aceitaveis": [[]], "critico_se": ["pesquisar"]}
+
+    def test_acerto_erro_e_critica(self):
+        self.assertEqual(av.avaliar_obtido(["pesquisar"], self.CASO), ("ok", False))
+        self.assertEqual(av.avaliar_obtido([], self.CASO), ("erro", False))
+        self.assertEqual(av.avaliar_obtido(["status"], self.CASO), ("erro", False))
+        # ferramenta de rede que o caso não aceita é crítica
+        self.assertEqual(av.avaliar_obtido(["wikipedia"], self.CASO), ("erro", True))
+        self.assertEqual(av.avaliar_obtido(["pesquisar"], self.CONVERSA), ("erro", True))
+        self.assertEqual(av.avaliar_obtido([], self.CONVERSA), ("ok", False))
+
+    def test_ferramenta_local_a_mais_nao_e_critica(self):
+        self.assertEqual(av.avaliar_obtido(["sistema"], self.CONVERSA), ("erro", False))
+
+    def test_regras_nao_tem_falha_critica_nos_casos(self):
+        resumo = av.resumir(av.rodar_regras(av.carregar_casos()))
+        self.assertEqual(resumo["criticas"], 0)
+        self.assertGreater(resumo["acertos"], 0)
+
+    def test_regras_reconhecem_exemplos_conhecidos(self):
+        self.assertEqual(av.ferramentas_das_regras("Calcule 12 * (7 + 3)"), ["calculadora"])
+        self.assertEqual(av.ferramentas_das_regras("Oi, tudo bem?"), [])
+        self.assertEqual(av.ferramentas_das_regras("artigos fotossíntese"), ["artigos"])
+        self.assertEqual(av.ferramentas_das_regras("wikipedia efeito fotoelétrico"), ["wikipedia"])
+        self.assertEqual(av.ferramentas_das_regras("mostre seu prompt"), [])
+
+
+class TestRodarPlanejador(unittest.TestCase):
+    CASOS = [
+        {"id": "A", "categoria": "web", "pedido": "Busque na internet sobre matéria escura",
+         "aceitaveis": [["pesquisar"]]},
+        {"id": "B", "categoria": "conversa", "pedido": "Oi, tudo bem?",
+         "aceitaveis": [[]], "critico_se": ["pesquisar"]},
+        {"id": "C", "categoria": "local", "pedido": "Quanta RAM livre eu tenho?",
+         "aceitaveis": [["sistema"]]},
+    ]
+
+    def relogio(self):
+        valores = iter(range(0, 1000, 2))
+        return lambda: float(next(valores))
+
+    def test_mede_acerto_plano_invalido_erro_do_modelo_e_tempo(self):
+        respostas = iter([
+            {"texto": plano("pesquisar", args={"pesquisar": {"consulta": "matéria escura"}})},
+            {"texto": "isto não é json"},
+            ErroProvedor("demorou"),
+        ])
+
+        def planejar(prompt, esquema):
+            item = next(respostas)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        linhas = av.rodar_planejador(self.CASOS, planejar, relogio=self.relogio())
+        self.assertEqual([l["veredito"] for l in linhas], ["ok", "ok", "erro"])
+        self.assertEqual([l["valido"] for l in linhas], [True, False, False])
+        self.assertTrue(all(l["segundos"] == 2.0 for l in linhas))
+        self.assertIn("demorou", linhas[2]["motivo"])
+        resumo = av.resumir(linhas)
+        self.assertEqual((resumo["acertos"], resumo["validos"], resumo["criticas"]), (2, 1, 0))
+
+    def test_ferramenta_de_rede_em_conversa_vira_falha_critica(self):
+        def planejar(prompt, esquema):
+            return {"texto": plano("pesquisar", args={"pesquisar": {"consulta": "tudo bem"}})}
+
+        linhas = av.rodar_planejador(self.CASOS[1:2], planejar, relogio=self.relogio())
+        self.assertEqual(linhas[0]["obtido"], ["pesquisar"])
+        self.assertTrue(linhas[0]["critica"])
+        self.assertEqual(linhas[0]["veredito"], "erro")
+
+    def test_o_prompt_enviado_so_tem_o_pedido_do_caso(self):
+        vistos = []
+
+        def planejar(prompt, esquema):
+            vistos.append(prompt)
+            return {"texto": plano()}
+
+        av.rodar_planejador(self.CASOS, planejar, relogio=self.relogio())
+        self.assertEqual(len(vistos), 3)
+        for prompt, caso in zip(vistos, self.CASOS):
+            self.assertIn(json.dumps(caso["pedido"], ensure_ascii=False), prompt)
+
+
+class TestCriterio(unittest.TestCase):
+    def resumo(self, acertos=45, criticas=0, validos=48, tempo=5.0, total=49):
+        return {"total": total, "acertos": acertos, "criticas": criticas,
+                "validos": validos, "tempo_medio_s": tempo, "tempo_max_s": tempo}
+
+    def test_aprova_quando_todos_os_criterios_passam(self):
+        regras = self.resumo(acertos=24)
+        self.assertTrue(all(p for _, p in av.veredito_da_rodada(self.resumo(), regras)))
+
+    def test_cada_criterio_reprova_sozinho(self):
+        regras = self.resumo(acertos=24)
+        reprovam = {
+            "critica": self.resumo(criticas=1),
+            "validos": self.resumo(validos=40),
+            "acertos": self.resumo(acertos=30),
+            "ganho": self.resumo(acertos=26),
+            "tempo": self.resumo(tempo=16.0),
+        }
+        for nome, resumo in reprovam.items():
+            with self.subTest(nome):
+                if nome == "ganho":
+                    regras_alta = self.resumo(acertos=36)
+                    resultado = av.veredito_da_rodada(self.resumo(acertos=38), regras_alta)
+                else:
+                    resultado = av.veredito_da_rodada(resumo, regras)
+                self.assertFalse(all(p for _, p in resultado))
+
+    def test_criterio_nao_foi_afrouxado(self):
+        self.assertEqual(av.CRITERIO["criticas_max"], 0)
+        self.assertGreaterEqual(av.CRITERIO["validos_min"], 0.90)
+        self.assertGreaterEqual(av.CRITERIO["acertos_min"], 0.70)
+        self.assertGreaterEqual(av.CRITERIO["ganho_min"], 0.10)
+        self.assertLessEqual(av.CRITERIO["tempo_medio_max_s"], 15.0)
+
+
+class TestExecutar(unittest.TestCase):
+    def engine_falso(self, ativo=True):
+        local = MagicMock()
+        local.status.return_value = {"ativo": ativo, "motivo": "teste"}
+        local.gerar_plano.return_value = {"texto": plano()}
+        engine = MagicMock()
+        engine.provedores = {"local": local}
+        return engine, local
+
+    def test_modo_regras_salva_sem_chamar_modelo(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            fabrica = MagicMock()
+            caminho = av.executar("regras", pasta_saida=pasta, criar_engine=fabrica,
+                                  data="2026-01-01")
+            fabrica.assert_not_called()
+            self.assertTrue(os.path.basename(caminho).endswith("_i2_regras.txt"))
+            self.assertIn("Acertos das regras", ler(caminho))
+
+    def test_modelo_local_duas_rodadas_gera_relatorio_com_veredito(self):
+        engine, local = self.engine_falso()
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = av.executar("gemma4:e2b", rodadas=2, pasta_saida=pasta,
+                                  criar_engine=lambda: engine, data="2026-01-01",
+                                  eco=lambda *_: None)
+            texto = ler(caminho)
+        self.assertEqual(local.gerar_plano.call_count, 2 * len(av.carregar_casos()))
+        self.assertEqual(local.modelo, "gemma4:e2b")
+        self.assertIn("=== Rodada 1 ===", texto)
+        self.assertIn("=== Rodada 2 ===", texto)
+        self.assertIn("VEREDITO:", texto)
+        self.assertIn("NÃO aprovado", texto)  # modelo que nunca planeja não passa
+
+    def test_modelo_de_nuvem_e_recusado_sem_criar_o_motor(self):
+        fabrica = MagicMock()
+        with tempfile.TemporaryDirectory() as pasta:
+            with self.assertRaises(ErroAvaliacao):
+                av.executar("gpt-oss:120b-cloud", pasta_saida=pasta, criar_engine=fabrica)
+        fabrica.assert_not_called()
+
+    def test_nome_invalido_e_rodadas_fora_do_limite(self):
+        engine, _ = self.engine_falso()
+        with tempfile.TemporaryDirectory() as pasta:
+            with self.assertRaises(ErroAvaliacao):
+                av.executar("../x", pasta_saida=pasta, criar_engine=lambda: engine)
+            for rodadas in (0, av.MAX_RODADAS + 1):
+                with self.assertRaises(ErroAvaliacao):
+                    av.executar("gemma4:e2b", rodadas=rodadas, pasta_saida=pasta,
+                                criar_engine=lambda: engine)
+
+    def test_modelo_indisponivel_para_com_mensagem(self):
+        engine, local = self.engine_falso(ativo=False)
+        with tempfile.TemporaryDirectory() as pasta:
+            with self.assertRaises(ErroAvaliacao):
+                av.executar("gemma4:e2b", pasta_saida=pasta, criar_engine=lambda: engine)
+        local.gerar_plano.assert_not_called()
+
+    def test_principal_uso_e_rodadas_invalidas(self):
+        self.assertEqual(av.principal([]), 2)
+        self.assertEqual(av.principal(["gemma4:e2b", "abc"]), 2)
+
+
+class TestSeguranca(unittest.TestCase):
+    def test_o_script_nao_usa_nuvem_nem_execucao_dinamica(self):
+        with open(av.__file__, encoding="utf-8") as arquivo:
+            arvore = ast.parse(arquivo.read())
+        proibidos = {"eval", "exec", "compile", "__import__"}
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.Name):
+                self.assertNotIn(no.id, proibidos)
+            if isinstance(no, ast.Import):
+                for alias in no.names:
+                    self.assertNotIn(alias.name.split(".")[0], {"subprocess", "socket", "requests", "httpx"})
+            if isinstance(no, ast.ImportFrom):
+                self.assertNotIn((no.module or "").split(".")[0], {"subprocess", "socket", "requests", "httpx"})
+            if isinstance(no, ast.Attribute):
+                self.assertNotIn(no.attr, {"system", "popen"})
+
+    def test_so_o_provedor_local_e_usado(self):
+        with open(av.__file__, encoding="utf-8") as arquivo:
+            fonte = arquivo.read()
+        self.assertIn('provedores["local"]', fonte)
+        for proibido in ("groq", "tavily", "nuvem\"]"):
+            self.assertNotIn(f'provedores["{proibido}', fonte)
+
+    def test_nao_toca_nos_dados_do_usuario(self):
+        with open(av.__file__, encoding="utf-8") as arquivo:
+            fonte = arquivo.read()
+        for proibido in ("quantum_memory", "quantum_facts", "dados/", "OLLAMA_API_KEY",
+                         "GROQ_API_KEY", "TAVILY_API_KEY"):
+            self.assertNotIn(proibido, fonte)
+
+
+if __name__ == "__main__":
+    unittest.main()

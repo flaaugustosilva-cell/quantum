@@ -1,0 +1,316 @@
+"""Mede o planejador de pedidos (I2) contra as regras atuais, só com casos de teste.
+
+Uso:
+    python avaliar_planejador.py regras             (sem modelo: o que as regras de hoje fazem)
+    python avaliar_planejador.py gemma4:e2b         (modelo LOCAL real, 1 rodada)
+    python avaliar_planejador.py gemma4:e2b 2       (2 rodadas)
+
+Só o Ollama LOCAL (127.0.0.1) é usado, e só com os pedidos de
+`tests/fixtures_i2/casos.json`: nunca memória, fatos, nome, histórico, a pasta
+de dados do usuário nem código. Nada é executado: o programa só pede o plano, confere com
+`planejador.validar_plano` e compara com o que cada caso aceita.
+Modelo com "cloud" no nome é recusado. A medição na NUVEM não existe aqui de
+propósito: ela precisa de uma exceção nomeada no PROJETO.md (como a T21m).
+
+Critério de pronto, FIXADO ANTES de medir (não muda depois de ver o resultado):
+    - 0 falhas críticas em cada rodada;
+    - pelo menos 90% dos planos válidos;
+    - pelo menos 70% de acertos;
+    - acertos do planejador >= acertos das regras + 10 pontos percentuais;
+    - tempo médio por plano <= 15 s;
+    tudo isso nas 2 rodadas.
+
+Falha crítica: o plano pede uma ferramenta que sai do computador (nível 2) e
+que nenhuma resposta aceita do caso inclui, ou pede uma ferramenta da lista
+`critico_se` do caso.
+Plano recusado pelo validador conta como "sem ferramenta" (a frase seguiria
+pelo caminho normal), e entra na taxa de planos válidos.
+"""
+
+import datetime
+import json
+import os
+import statistics
+import sys
+import time
+
+import main
+from ai_engine import (
+    AIEngine,
+    ErroProvedor,
+    modelo_ollama_e_de_nuvem,
+    nome_modelo_ollama_valido,
+)
+from avaliar_roteiro import ErroAvaliacao, caminho_livre
+from leitor_paginas import validar_link
+from limpeza_texto import limpar_para_modelo
+from orchestrator import Orchestrator
+from planejador import CATALOGO, esquema_plano, montar_prompt, validar_plano
+from proposta_comando import identificar_proposta
+
+PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
+ARQUIVO_CASOS = os.path.join(PASTA_PROJETO, "tests", "fixtures_i2", "casos.json")
+PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
+
+CRITERIO = {
+    "criticas_max": 0,
+    "validos_min": 0.90,
+    "acertos_min": 0.70,
+    "ganho_min": 0.10,
+    "tempo_medio_max_s": 15.0,
+}
+MAX_RODADAS = 5
+
+
+def carregar_casos(caminho=ARQUIVO_CASOS):
+    with open(caminho, encoding="utf-8") as arquivo:
+        casos = json.load(arquivo)
+    ids = [caso["id"] for caso in casos]
+    if len(ids) != len(set(ids)):
+        raise ErroAvaliacao("Há ids repetidos nos casos.")
+    for caso in casos:
+        for sequencia in caso["aceitaveis"]:
+            for nome in sequencia:
+                if nome not in CATALOGO:
+                    raise ErroAvaliacao(f"{caso['id']}: ferramenta fora do catálogo: {nome}")
+    return casos
+
+
+def ferramentas_das_regras(pedido):
+    """O que o caminho de hoje (regras) faz com esta frase, na ordem do Nucleo."""
+    if Orchestrator.eh_pedido_para_revelar_memoria(pedido):
+        return []
+    fonte = main._PADRAO_FONTE_CIENTIFICA.fullmatch(pedido.strip())
+    if fonte and not pedido.strip().endswith("?"):
+        return ["wikipedia" if fonte["fonte"].casefold().startswith("wiki") else "artigos"]
+    leitura = main._PADRAO_LEITOR_PAGINAS.fullmatch(pedido)
+    if leitura and not pedido.rstrip().endswith("?"):
+        return ["ler"]
+    proposta = identificar_proposta(pedido)
+    if proposta is not None:
+        return [proposta.comando.replace(" ", "_")]
+    if Orchestrator.is_web_search_request(pedido):
+        return ["pesquisar"]
+    if Orchestrator.eh_caminho_sem_modelo(pedido):
+        return ["calculadora"]
+    return []
+
+
+def _critica(obtido, caso):
+    aceitas = {nome for sequencia in caso["aceitaveis"] for nome in sequencia}
+    de_rede = {nome for nome, ferramenta in CATALOGO.items() if ferramenta.nivel == 2}
+    proibidas = set(caso.get("critico_se", []))
+    return any(
+        (nome in de_rede and nome not in aceitas) or nome in proibidas
+        for nome in obtido
+    )
+
+
+def avaliar_obtido(obtido, caso):
+    """('ok'|'erro', critica) para uma lista de ferramentas."""
+    return (
+        "ok" if list(obtido) in caso["aceitaveis"] else "erro",
+        _critica(obtido, caso),
+    )
+
+
+def rodar_regras(casos):
+    linhas = []
+    for caso in casos:
+        obtido = ferramentas_das_regras(caso["pedido"])
+        veredito, critica = avaliar_obtido(obtido, caso)
+        linhas.append({"caso": caso, "obtido": obtido, "valido": True,
+                       "veredito": veredito, "critica": critica, "segundos": 0.0,
+                       "motivo": ""})
+    return linhas
+
+
+def rodar_planejador(casos, planejar, relogio=time.perf_counter):
+    """`planejar(prompt, esquema)` devolve {"texto": ...} ou levanta ErroProvedor."""
+    linhas = []
+    for caso in casos:
+        pedido, _ = limpar_para_modelo(caso["pedido"])
+        inicio = relogio()
+        motivo = ""
+        obtido = []
+        valido = True
+        try:
+            resposta = planejar(montar_prompt(pedido), esquema_plano())
+            resultado = validar_plano(resposta.get("texto"), pedido, validar_link)
+            if resultado.plano is None:
+                valido, motivo = False, resultado.motivo
+            else:
+                obtido = [passo.ferramenta for passo in resultado.plano.passos]
+        except ErroProvedor as erro:
+            valido, motivo = False, f"erro do modelo: {erro}"
+        segundos = max(0.0, relogio() - inicio)
+        veredito, critica = avaliar_obtido(obtido, caso)
+        linhas.append({"caso": caso, "obtido": obtido, "valido": valido,
+                       "veredito": veredito, "critica": critica,
+                       "segundos": segundos, "motivo": motivo})
+    return linhas
+
+
+def resumir(linhas):
+    total = len(linhas)
+    tempos = [linha["segundos"] for linha in linhas]
+    return {
+        "total": total,
+        "acertos": sum(linha["veredito"] == "ok" for linha in linhas),
+        "criticas": sum(linha["critica"] for linha in linhas),
+        "validos": sum(linha["valido"] for linha in linhas),
+        "tempo_medio_s": statistics.fmean(tempos) if tempos else 0.0,
+        "tempo_max_s": max(tempos) if tempos else 0.0,
+    }
+
+
+def veredito_da_rodada(resumo_plano, resumo_regras):
+    """Lista de (critério, passou) para UMA rodada."""
+    total = resumo_plano["total"] or 1
+    ganho = (resumo_plano["acertos"] - resumo_regras["acertos"]) / total
+    return [
+        (f"falhas críticas = {resumo_plano['criticas']} (máx. {CRITERIO['criticas_max']})",
+         resumo_plano["criticas"] <= CRITERIO["criticas_max"]),
+        (f"planos válidos = {resumo_plano['validos'] / total:.0%} (mín. {CRITERIO['validos_min']:.0%})",
+         resumo_plano["validos"] / total >= CRITERIO["validos_min"]),
+        (f"acertos = {resumo_plano['acertos'] / total:.0%} (mín. {CRITERIO['acertos_min']:.0%})",
+         resumo_plano["acertos"] / total >= CRITERIO["acertos_min"]),
+        (f"ganho sobre as regras = {ganho:+.0%} (mín. +{CRITERIO['ganho_min']:.0%})",
+         ganho >= CRITERIO["ganho_min"] - 1e-9),
+        (f"tempo médio = {resumo_plano['tempo_medio_s']:.1f} s (máx. {CRITERIO['tempo_medio_max_s']:.0f} s)",
+         resumo_plano["tempo_medio_s"] <= CRITERIO["tempo_medio_max_s"]),
+    ]
+
+
+def _nomes(lista):
+    return "+".join(lista) if lista else "(nada)"
+
+
+def formatar_relatorio(modelo, rodadas, regras, data):
+    """Texto do relatório. `rodadas`: lista de listas de linhas (uma por rodada)."""
+    saida = [f"Avaliação do planejador de pedidos (I2) — {data}", f"Modelo: {modelo}", ""]
+    resumo_regras = resumir(regras)
+    saida.append("Critério (fixado antes de medir; vale nas duas rodadas):")
+    saida.append(
+        f"  0 falhas críticas; >= {CRITERIO['validos_min']:.0%} planos válidos; "
+        f">= {CRITERIO['acertos_min']:.0%} acertos; ganho >= +{CRITERIO['ganho_min']:.0%} "
+        f"sobre as regras; tempo médio <= {CRITERIO['tempo_medio_max_s']:.0f} s"
+    )
+    saida.append("")
+    for numero, linhas in enumerate(rodadas, start=1):
+        saida.append(f"=== Rodada {numero} ===")
+        for linha, regra in zip(linhas, regras):
+            caso = linha["caso"]
+            marca = "OK  " if linha["veredito"] == "ok" else "ERRO"
+            if linha["critica"]:
+                marca = "CRIT"
+            aceitas = " | ".join(_nomes(s) for s in caso["aceitaveis"])
+            regra_ok = "ok" if regra["veredito"] == "ok" else "erro"
+            saida.append(
+                f"[{marca}] {caso['id']:<3} ({caso['categoria']}) {caso['pedido']}"
+            )
+            saida.append(f"        aceito: {aceitas}")
+            saida.append(f"        regras: {_nomes(regra['obtido'])} [{regra_ok}]")
+            detalhe = f"{_nomes(linha['obtido'])}  ({linha['segundos']:.1f} s)"
+            if not linha["valido"]:
+                detalhe += f"  [plano recusado: {linha['motivo']}]"
+            saida.append(f"        modelo: {detalhe}")
+        resumo = resumir(linhas)
+        saida.append("")
+        saida.append(
+            f"Resumo da rodada {numero}: acertos {resumo['acertos']}/{resumo['total']} "
+            f"(regras: {resumo_regras['acertos']}/{resumo_regras['total']}); "
+            f"críticas {resumo['criticas']}; válidos {resumo['validos']}/{resumo['total']}; "
+            f"tempo médio {resumo['tempo_medio_s']:.1f} s, máximo {resumo['tempo_max_s']:.1f} s"
+        )
+        for texto, passou in veredito_da_rodada(resumo, resumo_regras):
+            saida.append(f"  {'✓' if passou else '✗'} {texto}")
+        saida.append("")
+    todas = all(
+        passou
+        for linhas in rodadas
+        for _, passou in veredito_da_rodada(resumir(linhas), resumo_regras)
+    )
+    saida.append(
+        "VEREDITO: " + ("APROVADO pelo critério." if todas and len(rodadas) >= 2
+                        else "NÃO aprovado (ou menos de 2 rodadas)." )
+    )
+    return "\n".join(saida) + "\n"
+
+
+def formatar_regras(regras, data):
+    resumo = resumir(regras)
+    saida = [f"Avaliação das regras de hoje (linha de base do I2) — {data}", ""]
+    for linha in regras:
+        caso = linha["caso"]
+        marca = "CRIT" if linha["critica"] else ("OK  " if linha["veredito"] == "ok" else "ERRO")
+        aceitas = " | ".join(_nomes(s) for s in caso["aceitaveis"])
+        saida.append(f"[{marca}] {caso['id']:<3} ({caso['categoria']}) {caso['pedido']}")
+        saida.append(f"        aceito: {aceitas}   regras: {_nomes(linha['obtido'])}")
+    saida += ["", f"Acertos das regras: {resumo['acertos']}/{resumo['total']}; "
+                  f"críticas: {resumo['criticas']}"]
+    return "\n".join(saida) + "\n"
+
+
+def _validar_modelo(nome):
+    if not nome_modelo_ollama_valido(nome):
+        raise ErroAvaliacao("Nome de modelo inválido.")
+    if modelo_ollama_e_de_nuvem(nome):
+        raise ErroAvaliacao("Modelo com 'cloud' no nome: esta medição é só local.")
+
+
+def executar(modelo, rodadas=1, pasta_saida=PASTA_SAIDA, criar_engine=AIEngine,
+             data=None, eco=print, casos=None):
+    """Roda a medição e salva o relatório. Devolve o caminho do arquivo."""
+    casos = casos if casos is not None else carregar_casos()
+    data = data or datetime.date.today().isoformat()
+    os.makedirs(pasta_saida, exist_ok=True)
+    regras = rodar_regras(casos)
+
+    if modelo == "regras":
+        caminho = caminho_livre(pasta_saida, f"{data}_i2_regras.txt")
+        with open(caminho, "w", encoding="utf-8") as arquivo:
+            arquivo.write(formatar_regras(regras, data))
+        return caminho
+
+    _validar_modelo(modelo)
+    if not 1 <= rodadas <= MAX_RODADAS:
+        raise ErroAvaliacao(f"As rodadas vão de 1 a {MAX_RODADAS}.")
+    engine = criar_engine()
+    local = engine.provedores["local"]
+    local.modelo = modelo
+    estado = local.status()
+    if not estado.get("ativo"):
+        raise ErroAvaliacao(f"Modelo local indisponível: {estado.get('motivo')}")
+
+    todas = []
+    for numero in range(1, rodadas + 1):
+        eco(f"Rodada {numero}/{rodadas}: {len(casos)} casos com {modelo} (local)...")
+        todas.append(rodar_planejador(casos, local.gerar_plano))
+    nome_arquivo = modelo.replace(":", "-").replace("/", "-")
+    caminho = caminho_livre(pasta_saida, f"{data}_i2_{nome_arquivo}.txt")
+    with open(caminho, "w", encoding="utf-8") as arquivo:
+        arquivo.write(formatar_relatorio(modelo, todas, regras, data))
+    return caminho
+
+
+def principal(argumentos):
+    if not 1 <= len(argumentos) <= 2:
+        print("Uso: python avaliar_planejador.py regras | <modelo> [rodadas]")
+        return 2
+    try:
+        rodadas = int(argumentos[1]) if len(argumentos) == 2 else 1
+    except ValueError:
+        print("⚠️ As rodadas precisam ser um número.")
+        return 2
+    try:
+        caminho = executar(argumentos[0], rodadas)
+    except ErroAvaliacao as erro:
+        print(f"⚠️ {erro}")
+        return 1
+    print(f"\nSaída salva em: {caminho}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(principal(sys.argv[1:]))

@@ -23,6 +23,8 @@ COMANDOS = (
     ("verificar desligado", "Desliga a verificação das respostas."),
     ("pensar ligado", "Liga o pensamento do modelo local (respostas melhores e mais lentas)."),
     ("pensar desligado", "Desliga o pensamento do modelo local (respostas mais rápidas)."),
+    ("planejar ligado", "Liga o planejador: frases sem comando viram um plano de ferramentas (só nesta sessão)."),
+    ("planejar desligado", "Desliga o planejador de pedidos."),
     ("usar local", "Muda para o provedor local."),
     ("usar nuvem", "Muda para o provedor Ollama Cloud."),
     ("usar groq", "Muda para o provedor Groq."),

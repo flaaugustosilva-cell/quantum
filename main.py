@@ -10,7 +10,16 @@ from datetime import datetime
 from urllib.parse import urlsplit
 
 from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
-from proposta_comando import identificar_proposta
+from proposta_comando import PropostaComando, identificar_proposta
+from planejador import (
+    CATALOGO as CATALOGO_PLANEJADOR,
+    MAX_PEDIDO as MAX_PEDIDO_PLANO,
+    comando_equivalente,
+    esquema_plano,
+    montar_prompt as montar_prompt_plano,
+    texto_para_tela,
+    validar_plano,
+)
 from ai_engine import (
     AIEngine,
     ErroProvedor,
@@ -181,7 +190,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.19.0"
+VERSAO = "1.20.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1188,6 +1197,10 @@ class Nucleo:
             self.orquestrador = orquestrador
             self.interrupcao_confirmacao = interrupcao_confirmacao
             self.portao = portao
+            # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
+            # o comando `planejar ligado` o liga (nunca é gravado).
+            self.planejador_ligado = False
+            self._avisou_planejador_indisponivel = False
 
     def processar(self, entrada):
         """Trata uma entrada. Devolve False quando o usuário saiu."""
@@ -1195,7 +1208,8 @@ class Nucleo:
             return self._processar(entrada)
 
     def _preparar_fontes_e_pergunta(
-        self, ultima_fonte, bloqueio_fontes=None, bloqueio_pergunta=None
+        self, ultima_fonte, bloqueio_fontes=None, bloqueio_pergunta=None,
+        pergunta_pronta=None,
     ):
         """Parte comum do `analisar` (local) e do `analisar nuvem`.
 
@@ -1205,6 +1219,9 @@ class Nucleo:
         ou None quando algo foi recusado ou cancelado (a mensagem já saiu).
         `bloqueio_fontes(fontes)` e `bloqueio_pergunta(pergunta)` (só a nuvem)
         devolvem o texto de um bloqueio, ou None.
+        `pergunta_pronta` (só o plano do I2, no `analisar` local): o pedido que o
+        usuário digitou vira a pergunta, sem perguntar de novo; passa pelos mesmos
+        limites e pela mesma limpeza.
         """
         if ultima_fonte is None:
             escrever("\n⚠️ Ainda não há uma fonte exibida para analisar.\n")
@@ -1255,14 +1272,17 @@ class Nucleo:
                 escrever("\nAnálise cancelada; o modelo não foi chamado.\n")
                 return None
 
-        try:
-            pergunta = perguntar(
-                f"Pergunta sobre a fonte (até {LIMITE_PERGUNTA} caracteres; "
-                "Enter para resumo): "
-            )
-        except (KeyboardInterrupt, EOFError):
-            escrever("\nAnálise interrompida.\n")
-            return None
+        if pergunta_pronta is not None:
+            pergunta = pergunta_pronta
+        else:
+            try:
+                pergunta = perguntar(
+                    f"Pergunta sobre a fonte (até {LIMITE_PERGUNTA} caracteres; "
+                    "Enter para resumo): "
+                )
+            except (KeyboardInterrupt, EOFError):
+                escrever("\nAnálise interrompida.\n")
+                return None
         if len(pergunta) > LIMITE_PERGUNTA:
             escrever(
                 f"\n⚠️ A pergunta pode ter no máximo "
@@ -1312,7 +1332,7 @@ class Nucleo:
                 escrever(veredito)
         escrever()
 
-    def _analisar_ultima_fonte(self):
+    def _analisar_ultima_fonte(self, pergunta_pronta=None):
         engine = self.engine
         ultima_fonte = self.ultima_fonte
         if not engine.provedor_atual_eh_local():
@@ -1346,7 +1366,9 @@ class Nucleo:
             )
             return
 
-        preparado = self._preparar_fontes_e_pergunta(ultima_fonte)
+        preparado = self._preparar_fontes_e_pergunta(
+            ultima_fonte, pergunta_pronta=pergunta_pronta
+        )
         if preparado is None:
             return
         fontes, removidos, caracteres_enviados, caracteres_originais, pergunta = (
@@ -1612,6 +1634,150 @@ class Nucleo:
             escrever("Operação cancelada.")
         return True
 
+    # --- Planejador de pedidos (I2) ------------------------------------
+    # Etapas do ciclo: compreender -> decidir -> agir (cada passo autorizado).
+    # Autonomia: proposta; só leitura local roda sozinha, o resto pede s/n.
+
+    def _descrever_passo(self, passo):
+        ferramenta = CATALOGO_PLANEJADOR[passo.ferramenta]
+        comando = comando_equivalente(passo)
+        if passo.ferramenta == "analisar":
+            return "analisar: modelo local, com o seu pedido como pergunta"
+        if ferramenta.nivel == 1:
+            return f"{comando} (local, sem rede)"
+        destino = ferramenta.destino
+        if passo.ferramenta == "pesquisar":
+            servico = servico_pesquisa_web()
+            destino = nome_do_provedor(servico) if servico else "Tavily"
+        extra = (
+            "; passa pelo portão (simulação e frase de confirmação)"
+            if passo.ferramenta == "ler" else "; pede s/n"
+        )
+        return f"{comando} (sai do computador: {destino}{extra})"
+
+    def _tentar_plano(self, entrada):
+        """Devolve True se tratou a entrada; False para seguir pelo caminho normal."""
+        if self.orquestrador.eh_caminho_sem_modelo(entrada):
+            return False
+        if self.portao.freio_acionado:
+            return False
+        pedido, _ = limpar_para_modelo(entrada)
+        pedido = pedido.strip()
+        if not pedido or len(pedido) > MAX_PEDIDO_PLANO:
+            return False
+
+        inicio = _agora()
+        try:
+            resposta = self.engine.gerar_plano(
+                montar_prompt_plano(pedido), esquema_plano()
+            )
+        except KeyboardInterrupt:
+            escrever("\n⚠️ Planejamento interrompido; nada foi executado.\n")
+            return True
+        except ErroProvedor as erro:
+            if not self._avisou_planejador_indisponivel:
+                self._avisou_planejador_indisponivel = True
+                escrever(
+                    f"ℹ️ Planejador indisponível ({texto_para_tela(erro)}); "
+                    "sigo pelo caminho normal."
+                )
+            return False
+        tempo = max(0.0, _agora() - inicio)
+
+        texto = resposta.get("texto") if isinstance(resposta, dict) else None
+        resultado = validar_plano(texto, pedido, validar_link)
+        if resultado.plano is None:
+            escrever(
+                f"ℹ️ Não montei um plano seguro ({resultado.motivo}); "
+                "sigo pelo caminho normal."
+            )
+            return False
+        plano = resultado.plano
+        if not plano.passos:
+            return False
+
+        if plano.entendi:
+            escrever(f"\n→ Entendi: {texto_para_tela(plano.entendi)}")
+        total = len(plano.passos)
+        escrever(f"Plano ({total} passo{'s' if total != 1 else ''}):")
+        for numero, passo in enumerate(plano.passos, start=1):
+            escrever(f"  {numero}. {self._descrever_passo(passo)}")
+        escrever(f"⏱ Planejado em {_decimal_br(tempo)} s (modelo local).")
+
+        try:
+            self._executar_plano(plano, pedido)
+        except KeyboardInterrupt:
+            escrever("\n⚠️ Plano interrompido; os próximos passos não foram executados.\n")
+        return True
+
+    def _executar_plano(self, plano, pedido):
+        """Executa os passos em ordem. Uma recusa, falha ou freio PARA o plano."""
+        total = len(plano.passos)
+        for numero, passo in enumerate(plano.passos, start=1):
+            if self.portao.freio_acionado:
+                escrever(f"\n🛑 {MSG_FREIO}\n")
+                return
+            escrever(f"\n[{numero}/{total}] {comando_equivalente(passo)}")
+            if not self._executar_passo(passo, pedido):
+                if numero < total:
+                    escrever(
+                        f"Plano interrompido no passo {numero}: os próximos "
+                        "não foram executados.\n"
+                    )
+                return
+
+    def _executar_passo(self, passo, pedido):
+        """Executa UM passo já validado. True se concluiu; False se parou."""
+        nome = passo.ferramenta
+        ferramenta = CATALOGO_PLANEJADOR[nome]
+
+        if nome == "calculadora":
+            expressao = passo.arg("expressao")
+            if not Orchestrator._parece_expressao_matematica(expressao):
+                escrever("⚠️ Essa não é uma conta que a calculadora aceita.")
+                return False
+            reconhecida, resultado = self.orquestrador.calculator(expressao)
+            if not reconhecida:
+                escrever("⚠️ A calculadora não reconheceu essa conta.")
+                return False
+            try:
+                texto = str(resultado)
+            except ValueError:
+                texto = "resultado fora dos limites suportados"
+            escrever(f"\nQUANTUM: {expressao} = {texto}\n")
+            return True
+
+        if nome == "analisar":
+            pergunta = pedido if len(pedido) <= LIMITE_PERGUNTA else None
+            try:
+                self._analisar_ultima_fonte(pergunta_pronta=pergunta)
+            except (KeyboardInterrupt, EOFError):
+                escrever("\nAnálise interrompida.\n")
+                return False
+            return True
+
+        comando = nome.replace("_", " ")
+        argumento = " ".join(valor for _, valor in passo.argumentos)
+        if ferramenta.nivel == 1:
+            self._tratar_proposta(PropostaComando(
+                comando=comando, argumento=argumento, nivel=1,
+                comando_completo=comando_equivalente(passo),
+            ))
+            return True
+
+        destino = ferramenta.destino
+        if nome == "pesquisar":
+            servico = servico_pesquisa_web()
+            destino = nome_do_provedor(servico) if servico else "Tavily"
+        fonte_antes = self.ultima_fonte
+        self._tratar_proposta(PropostaComando(
+            comando=comando, argumento=argumento, nivel=2, destino=destino,
+            comando_completo=comando_equivalente(passo),
+        ))
+        # Os executores gravam `ultima_fonte` só quando a consulta deu certo:
+        # recusa do usuário, erro e Ctrl+C deixam tudo como estava.
+        return self.ultima_fonte is not fonte_antes
+
     def _processar(self, entrada):
         entrada = entrada.strip()
         if not entrada:
@@ -1701,6 +1867,19 @@ class Nucleo:
         pedido_pensar = re.fullmatch(r"pensar\s+(des)?ligad\w*[\s.!]*", cmd)
         if pedido_pensar:
             mudar_pensamento_local(engine, ligado=not pedido_pensar.group(1))
+            return True
+        # Planejador de pedidos (I2): mesmo molde do `pensar` e do `verificar`.
+        pedido_planejar = re.fullmatch(r"planejar\s+(des)?ligad\w*[\s.!]*", cmd)
+        if pedido_planejar:
+            self.planejador_ligado = not pedido_planejar.group(1)
+            if self.planejador_ligado:
+                escrever(
+                    "\n✓ Planejador ligado (só nesta sessão). Frases sem comando "
+                    "passam por um plano de ferramentas feito pelo modelo local; o "
+                    "que sai do computador pede s/n a cada passo.\n"
+                )
+            else:
+                escrever("\n✓ Planejador desligado.\n")
             return True
         if cmd == "usar local":
             self.estado_automatico.ligado = False
@@ -1832,6 +2011,12 @@ class Nucleo:
                     entrada, servico_pesquisa=nome_servico_pesq
                 )
             return self._tratar_proposta(proposta)
+
+        # Planejador de pedidos (I2): só ligado pelo usuário e só para frases que
+        # nenhuma regra acima resolveu. Se não montar um plano seguro, nada é
+        # executado e a frase segue pelo caminho normal (calculadora ou modelo).
+        if self.planejador_ligado and self._tentar_plano(entrada):
+            return True
         roteador = None
         escolha_local_ativa = (
             ESCOLHA_LOCAL_LIGADA

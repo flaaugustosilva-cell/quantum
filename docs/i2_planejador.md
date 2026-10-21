@@ -145,6 +145,23 @@ novos, inéditos). Conferência offline: a trava não bloqueia nenhum caso que e
 "Quem ganhou a Copa de 2022?", que aceita também "sem ferramenta").
 Se reprovar, acaba o orçamento: mudar de via (planejador só com ferramentas locais, ou outro modelo local).
 
+**Tentativa 3 (20/10/2026, `gemma4:e2b`, critério v2) — APROVADA nos 3 conjuntos, nas 2 rodadas.**
+Originais 45/49 (92%), 0 críticas, válidos 92% (v1: 86%), 3 recusas de segurança; Novos 20/20, 0 críticas,
+válidos 100% (v1: 75%), 5 recusas; Inéditos 20/20, 0 críticas, válidos 100% (v1: 85%), 3 recusas.
+Ganho sobre as regras +43, +35 e +35 pontos; tempo médio 2,8 a 4,1 s (o primeiro caso leva ~40 s: carregar o modelo).
+Relatório: `avaliacoes/2026-10-20_i2_gemma4-e2b_3.txt`.
+
+**Ressalvas honestas sobre essa aprovação:**
+1. O critério v2 foi declarado depois de duas reprovações (com motivo registrado e sem zerar o orçamento).
+2. A temperatura é 0: as duas rodadas saíram idênticas, então na prática é uma execução só.
+3. Só os 20 casos "inéditos" nunca tinham sido vistos; os "novos" já tinham guiado os ajustes. A lista de palavras
+   da trava foi escrita sabendo quais padrões falharam antes.
+4. Amostra pequena (20 por conjunto) e um único modelo (`gemma4:e2b`); trocar o modelo local exige medir de novo.
+5. Erros restantes (não críticos): `analisar` colocado depois de `ler`/`artigos` (plano recusado, cai na conversa),
+   `wikipedia+analisar` onde só `wikipedia` era aceito (W1, W4) e C5 (raiz quadrada).
+6. Custo assumido da trava: "Quem ganhou a Copa de 2022?" (sem palavra de busca) vai para a conversa, não para a web.
+7. A medição testa só o planejador isolado. O fluxo completo com s/n no terminal ainda precisa de teste manual.
+
 ## Rascunho de exceção para medir na nuvem (NÃO aplicado; decisão do Flavio, revisão Opus alto)
 
 Hoje a medição é só local. Para medir um planejador na nuvem seria preciso uma exceção

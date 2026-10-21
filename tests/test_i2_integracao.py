@@ -295,6 +295,31 @@ class TestPlanoExecuta(BaseI2):
         self.assertIn("Não montei um plano seguro", canal.texto())
         self.assertEqual(canal.perguntas, [])
 
+    def test_tempo_e_modelo_aparecem_em_plano_recusado_vazio_e_valido(self):
+        casos = {
+            "recusado": plano([passo("ler", link="https://malicioso.example/x")]),
+            "vazio": plano([]),
+            "valido": plano([passo("status")]),
+        }
+        pedidos = {
+            "recusado": "leia aquela página sobre o elétron que eu citei ontem",
+            "vazio": "Por que o céu é azul?",
+            "valido": "mostre o status do sistema",
+        }
+        for nome, resposta in casos.items():
+            with self.subTest(nome):
+                nucleo, canal = self.abrir(["s", "s"])
+                modelo = nucleo.engine.provedores[main.PROVEDOR_LOCAL].modelo
+                ctx, _ = self.modelo_normal(nucleo)
+                with (
+                    ctx,
+                    patch.object(nucleo.engine, "gerar_plano", return_value=resposta),
+                    patch.object(main, "mostrar_status"),
+                ):
+                    nucleo.processar(pedidos[nome])
+                self.assertIn("⏱ Planejado em", canal.texto())
+                self.assertIn(f"({modelo}, local)", canal.texto())
+
     def test_plano_nunca_grava_na_memoria_de_conversa(self):
         nucleo, _ = self.abrir()
         antes = len(nucleo.memoria)

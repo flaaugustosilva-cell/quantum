@@ -1655,6 +1655,14 @@ class Nucleo:
         )
         return f"{comando} (sai do computador: {destino}{extra})"
 
+    def _rotulo_modelo_plano(self):
+        """Nome do modelo local que planeja (só exibição); 'modelo local' se não souber."""
+        try:
+            nome = getattr(self.engine.provedores[PROVEDOR_LOCAL], "modelo", None)
+        except Exception:
+            nome = None
+        return texto_para_tela(nome) if isinstance(nome, str) and nome.strip() else "modelo local"
+
     def _tentar_plano(self, entrada):
         """Devolve True se tratou a entrada; False para seguir pelo caminho normal."""
         if self.orquestrador.eh_caminho_sem_modelo(entrada):
@@ -1683,6 +1691,10 @@ class Nucleo:
                 )
             return False
         tempo = max(0.0, _agora() - inicio)
+        # Só para a tela: nunca vai ao modelo nem à memória.
+        linha_tempo = (
+            f"⏱ Planejado em {_decimal_br(tempo)} s ({self._rotulo_modelo_plano()}, local)."
+        )
 
         texto = resposta.get("texto") if isinstance(resposta, dict) else None
         resultado = validar_plano(texto, pedido, validar_link)
@@ -1691,9 +1703,12 @@ class Nucleo:
                 f"ℹ️ Não montei um plano seguro ({resultado.motivo}); "
                 "sigo pelo caminho normal."
             )
+            escrever(linha_tempo)
             return False
         plano = resultado.plano
         if not plano.passos:
+            escrever("ℹ️ O planejador não viu ferramentas a usar; sigo pelo caminho normal.")
+            escrever(linha_tempo)
             return False
 
         if plano.entendi:
@@ -1702,7 +1717,7 @@ class Nucleo:
         escrever(f"Plano ({total} passo{'s' if total != 1 else ''}):")
         for numero, passo in enumerate(plano.passos, start=1):
             escrever(f"  {numero}. {self._descrever_passo(passo)}")
-        escrever(f"⏱ Planejado em {_decimal_br(tempo)} s (modelo local).")
+        escrever(linha_tempo)
 
         try:
             self._executar_plano(plano, pedido)

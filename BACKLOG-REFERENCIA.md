@@ -482,6 +482,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   **fase 1 depois do item 12 e antes da auditoria de marco (13)**, para a interface
   entrar no escopo da auditoria como entrada nova; **fase 2 só depois da T29 (15)**,
   quando existir ação que peça aprovação e o fluxo do terminal já estiver provado.
+- **FASE 1 FEITA em 22/10/2026 (v1.21.0, `janela.py`).** Só resta a fase 2 (item 14).
 - **DESENHO FEITO em 22/10/2026: opção B (tkinter), perguntas todas no terminal na fase 1.**
   O que vale é o [`docs/t30_interface.md`](docs/t30_interface.md); o texto abaixo sobre a opção A
   (servidor, token, `Host`/`Origin`, escape) fica só como histórico da escolha.

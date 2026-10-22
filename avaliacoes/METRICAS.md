@@ -95,6 +95,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | **v1.19.0** (ramo `4g-modelos-locais`, item 4g: modelos locais rápido e inteligente e correções da revisão) | **1326** (+8 novos em `tests/test_modo_automatico.py`; total 1326) | **OK, 0 falhas** | Gemini (16/10: 27,9 s, Windows 11, Python 3.14.8); roteiro medido em 12 rodadas locais (16/10: `gemma4:e2b` desligado 43/52 em 20,1 s, `gemma3:1b` 31/52 em 7,9 s, 0 FC em todas; ver seção 5); Bloco G/H: não medido |
 | **v1.20.1** (ramo `pesquisa-web-sn`, I2b: pesquisa web com s/n, juntada no `main`) | **1499** (total) | **OK, 0 falhas** | Flavio (22/10, Windows 11, Python 3.14.8); roteiro não medido |
 | **v1.20.2** (ramo `i2c-freio-fontes`, I2c: s/n e freio em `wikipedia`/`artigos`) | **1511** (+12 novos em `tests/test_i2c_fontes_sn.py`) | conferência na nuvem OK; aguarda a rodada do Flavio no PC | Claude Code (Linux, Python 3.13); roteiro não medido |
+| **v1.21.0** (ramo `t30-janela`, T30 fase 1: janela tkinter) | **1544** (+28 novos em `tests/test_t30_janela.py`) | **OK, 0 falhas** | Claude Code (22/10, Windows 11, Python 3.14.8); roteiro não medido |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem

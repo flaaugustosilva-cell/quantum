@@ -36,8 +36,14 @@ Decisão do Flavio em 22/10/2026, a partir do desenho Opus (esforço alto, uma r
 - **Fios.** O `Nucleo.processar` roda num fio de trabalho, porque o modelo pode levar 20 s ou
   mais. O Tk só é tocado pelo fio da janela: a saída chega por uma `queue.Queue`, lida com
   `after()`. Uma conversa por vez: enquanto o QUANTUM responde, "Enviar" fica desligado.
-- **Botões:** "Enviar" e "Parar". "Parar" manda o comando `parar` (o freio do portão), exatamente
-  como digitá-lo. Nenhum botão aprova nada.
+- **Botões:** "Enviar" e "Parar". "Parar" manda o comando `parar` (o freio do portão), como
+  digitá-lo: entra na fila e vale quando o QUANTUM terminar o que está fazendo (a janela avisa); para
+  recusar uma pergunta que já espera no terminal, responda `n` lá. Nenhum botão aprova nada.
+- **Texto colado:** quebra de linha ou caractere de controle/invisível não é enviado (o `input()` do
+  terminal nunca entrega isso e poderia disfarçar uma pergunta). Fechar a janela com o QUANTUM
+  ocupado avisa e só fecha no segundo pedido (evita arquivo gravado pela metade).
+- **Mostrado no terminal, não na janela:** o texto do portão ("Pedido de autorização", argumentos e
+  simulação) sai direto no terminal; a janela só mostra "Confirme no terminal" e a pergunta.
 - **Saída:** `sair` ou fechar a janela encerra o QUANTUM.
 - **Nada muda em:** `autorizacao.py` (idêntico), as regras de privacidade por provedor, `dados/`
   (a janela não mostra nem lista nada de lá) e o log (nada da conversa é gravado além do que o

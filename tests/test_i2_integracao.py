@@ -269,7 +269,7 @@ class TestPlanoExecuta(BaseI2):
         link = "https://pt.wikipedia.org/wiki/Eletron"
         nucleo, canal = self.abrir(["s"])
 
-        def ler(endereco):
+        def ler(endereco, motivo):
             nucleo.ultima_fonte = {"tipo": "ler", "fontes": [], "sha256": "x"}
 
         with (
@@ -277,7 +277,8 @@ class TestPlanoExecuta(BaseI2):
             patch.object(nucleo, "_executar_leitura_pagina", side_effect=ler) as leitura,
         ):
             nucleo.processar(f"dá uma olhada em {link} para mim")
-        leitura.assert_called_once_with(link)
+        # A auditoria do portão registra que o `ler` veio de um plano.
+        leitura.assert_called_once_with(link, main.MOTIVO_LER_PLANO)
         self.assertIn("passa pelo portão", canal.texto())
 
     def test_ler_link_inventado_nao_executa_e_segue_ao_modelo(self):
@@ -415,7 +416,7 @@ class TestPrivacidade(BaseI2):
         nucleo.memoria.adicionar("user", "SEGREDO-ZEBRA-123", provider="local", producer="usuario")
         capturado = []
 
-        def capturar(prompt, esquema=None):
+        def capturar(prompt, esquema=None, modelo=None):
             capturado.append(prompt)
             return plano([])
 
@@ -433,8 +434,8 @@ class TestPrivacidade(BaseI2):
         nucleo.engine.provedor_atual = "groq"
         locais = []
 
-        def local(prompt, esquema=None):
-            locais.append(prompt)
+        def local(prompt, esquema=None, modelo=None):
+            locais.append((prompt, modelo))
             return plano([])
 
         with (
@@ -447,6 +448,7 @@ class TestPrivacidade(BaseI2):
         ):
             nucleo.processar("me explique o que é uma estrela de nêutrons")
         self.assertEqual(len(locais), 1)
+        self.assertEqual(locais[0][1], "gemma4:e2b")
         groq.assert_not_called()
         nuvem.assert_not_called()
 
@@ -457,13 +459,16 @@ class TestPrivacidade(BaseI2):
         engine.provedores["local"] = local
         engine.provedor_atual = "ollama_nuvem"
         engine.gerar_plano("prompt", {"x": 1})
-        local.gerar_plano.assert_called_once_with("prompt", {"x": 1})
+        local.gerar_plano.assert_called_once_with("prompt", {"x": 1}, modelo=None)
+        local.reset_mock()
+        engine.gerar_plano("prompt", {"x": 1}, modelo="gemma4:e2b")
+        local.gerar_plano.assert_called_once_with("prompt", {"x": 1}, modelo="gemma4:e2b")
 
     def test_resultado_de_ferramenta_nunca_volta_ao_planejador(self):
         nucleo, _ = self.abrir(["s"])
         chamadas = []
 
-        def planejar(prompt, esquema=None):
+        def planejar(prompt, esquema=None, modelo=None):
             chamadas.append(prompt)
             return plano([passo("wikipedia", termo="fotossíntese")])
 
@@ -494,6 +499,144 @@ class TestPrivacidade(BaseI2):
             nucleo.processar("mostre o status")
         self.assertNotIn("\x1b", canal.texto())
         self.assertNotIn("‮", canal.texto())
+
+
+class TestModeloDoPlanejador(BaseI2):
+    """Revisão de 21/10: o planejador usa SEMPRE o modelo medido (gemma4:e2b) e,
+    enquanto ele está ligado, o chat não troca para o modelo rápido."""
+
+    def conversar(self, nucleo, frases):
+        modelos_plano = []
+
+        def planejar(prompt, esquema=None, modelo=None):
+            modelos_plano.append(modelo)
+            return plano([])
+
+        local = nucleo.engine.provedores["local"]
+        modelos_chat = []
+
+        def responder(contexto):
+            modelos_chat.append(local.modelo)
+            return {"texto": "Olá!", "modelo": local.modelo}
+
+        with (
+            patch.object(nucleo.engine, "gerar_plano", side_effect=planejar),
+            patch.object(local, "gerar_resposta", side_effect=responder),
+        ):
+            for frase in frases:
+                nucleo.processar(frase)
+        return modelos_plano, modelos_chat
+
+    def test_saudacao_nao_troca_o_modelo_do_planejador(self):
+        nucleo, _ = self.abrir()
+        modelos_plano, modelos_chat = self.conversar(
+            nucleo, ["Bom dia!", "Busque artigos recentes sobre CRISPR"]
+        )
+        self.assertEqual(modelos_plano, ["gemma4:e2b", "gemma4:e2b"])
+        self.assertNotIn("gemma3:1b", modelos_chat)
+        self.assertEqual(nucleo.engine.provedores["local"].modelo, "gemma4:e2b")
+
+    def test_sem_o_planejador_a_saudacao_continua_no_modelo_rapido(self):
+        # Prova que o teste acima passa pelo caminho do modelo rápido.
+        nucleo, _ = self.abrir(ligado=False)
+        modelos_plano, modelos_chat = self.conversar(nucleo, ["Bom dia!"])
+        self.assertEqual(modelos_plano, [])
+        self.assertEqual(modelos_chat, ["gemma3:1b"])
+
+    def test_tela_mostra_o_modelo_que_planejou(self):
+        nucleo, canal = self.abrir()
+        nucleo.engine.provedores["local"].modelo = "gemma3:1b"
+        ctx, _ = self.modelo_normal(nucleo)
+        with ctx, patch.object(nucleo.engine, "gerar_plano", return_value=plano([])):
+            nucleo.processar("Por que o céu é azul?")
+        self.assertIn("(gemma4:e2b, local)", canal.texto())
+        self.assertNotIn("(gemma3:1b, local)", canal.texto())
+
+    def test_modelo_fixado_diferente_nao_planeja_e_avisa_uma_vez(self):
+        nucleo, canal = self.abrir()
+        nucleo.modelo_local_fixo = True
+        nucleo.engine.provedores["local"].modelo = "gemma3:1b"
+        ctx, falso = self.modelo_normal(nucleo)
+        with ctx, patch.object(nucleo.engine, "gerar_plano") as planejar:
+            nucleo.processar("Por que o céu é azul?")
+            nucleo.processar("E por que o pôr do sol é vermelho?")
+        planejar.assert_not_called()
+        self.assertEqual(falso.call_count, 2)
+        self.assertEqual(canal.texto().count("O planejador só roda com o modelo medido"), 1)
+
+    def test_modelo_fixado_igual_ao_medido_planeja(self):
+        nucleo, _ = self.abrir()
+        nucleo.modelo_local_fixo = True
+        nucleo.engine.provedores["local"].modelo = "gemma4:e2b"
+        ctx, _ = self.modelo_normal(nucleo)
+        with ctx, patch.object(nucleo.engine, "gerar_plano", return_value=plano([])) as planejar:
+            nucleo.processar("Por que o céu é azul?")
+        planejar.assert_called_once()
+        self.assertEqual(planejar.call_args.kwargs["modelo"], "gemma4:e2b")
+
+    def test_ligar_avisa_que_o_rapido_nao_e_usado(self):
+        nucleo, canal = self.abrir(ligado=False)
+        nucleo.processar("planejar ligado")
+        self.assertIn("gemma4:e2b", canal.texto())
+        self.assertIn("gemma3:1b", canal.texto())
+
+    def test_analise_do_plano_nao_fica_no_rapido_depois_de_usar_local(self):
+        # Revisor independente (21/10): `usar modelo gemma3:1b` e depois
+        # `usar local` soltavam a fixação sem trocar o modelo, e o passo
+        # `analisar` rodava no gemma3:1b.
+        nucleo, _ = self.abrir()
+        local = nucleo.engine.provedores["local"]
+        local.modelo = "gemma3:1b"
+        nucleo.modelo_local_fixo = False
+        nucleo.ultima_fonte = None  # a análise para logo depois de escolher o modelo
+        with patch.object(nucleo.engine, "status", return_value={"modelo": "gemma4:e2b"}):
+            nucleo._analisar_ultima_fonte(pergunta_pronta="resuma")
+        self.assertEqual(local.modelo, "gemma4:e2b")
+
+
+class TestLinkDisfarcadoNoNucleo(BaseI2):
+    def test_link_com_caractere_invisivel_nao_vai_ao_ler(self):
+        nucleo, canal = self.abrir(["s"])
+        ctx, falso = self.modelo_normal(nucleo)
+        with (
+            ctx,
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano(
+                [passo("ler", link="https://example.com/artigo")])) as planejar,
+            patch.object(nucleo, "_executar_leitura_pagina") as leitura,
+        ):
+            # Frase que nenhuma regra fixa pega: só o planejador propõe o `ler`.
+            nucleo.processar("dá uma olhada em https://exa\u200bmple.com/artigo para mim")
+        planejar.assert_called_once()
+        leitura.assert_not_called()
+        falso.assert_called_once()  # a frase segue pelo caminho normal
+        self.assertIn("invisíveis ou disfarçados", canal.texto())
+
+    def test_ler_de_um_plano_chega_ao_portao_com_o_motivo_do_planejador(self):
+        # De ponta a ponta: plano -> s/n -> leitura -> portão.
+        link = "https://pt.wikipedia.org/wiki/Eletron"
+        nucleo, _ = self.abrir(["s"])
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([passo("ler", link=link)])),
+            patch.object(main, "erro_simulacao_leitura", return_value=None),
+            patch.object(nucleo.portao, "propor", return_value={
+                "executada": False, "erro": "não autorizada no teste"}) as propor,
+        ):
+            nucleo.processar(f"dá uma olhada em {link} para mim")
+        propor.assert_called_once()
+        self.assertEqual(propor.call_args.kwargs["motivo"], main.MOTIVO_LER_PLANO)
+
+    def test_consultar_pagina_registra_o_motivo_recebido_no_portao(self):
+        portao = MagicMock()
+        portao.propor.return_value = {"executada": False, "erro": "não autorizada"}
+        with (
+            patch.object(main, "validar_link", return_value=("https://example.com/a", None)),
+            patch.object(main, "erro_simulacao_leitura", return_value=None),
+        ):
+            main.consultar_pagina("https://example.com/a", portao, main.MOTIVO_LER_PLANO)
+            main.consultar_pagina("https://example.com/a", portao)
+        motivos = [chamada.kwargs["motivo"] for chamada in portao.propor.call_args_list]
+        self.assertEqual(motivos, [main.MOTIVO_LER_PLANO, main.MOTIVO_LER_COMANDO])
+        self.assertIn("planejador", main.MOTIVO_LER_PLANO)
 
 
 class TestRegrasDoCodigo(unittest.TestCase):

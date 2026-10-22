@@ -107,6 +107,24 @@ class TestGerarPlano(unittest.TestCase):
             provedor.gerar_plano("P")
         cliente.chat.assert_not_called()
 
+    def test_modelo_explicito_e_usado_sem_trocar_o_modelo_do_chat(self):
+        cliente = MagicMock()
+        cliente.chat.return_value = resposta("{}")
+        provedor = provedor_com_cliente(cliente)
+        provedor.modelo = "gemma3:1b"
+        provedor.gerar_plano("P", modelo="gemma4:e2b")
+        _, argumentos = cliente.chat.call_args
+        self.assertEqual(argumentos["model"], "gemma4:e2b")
+        self.assertEqual(provedor.modelo, "gemma3:1b")
+
+    def test_modelo_explicito_de_nuvem_ou_invalido_e_recusado_antes_do_envio(self):
+        for modelo in ("gpt-oss:120b-cloud", "gemma4:e2b-CLOUD", "", "modelo com espaço", 3):
+            with self.subTest(modelo=modelo):
+                cliente = MagicMock()
+                with self.assertRaises(ErroProvedor):
+                    provedor_com_cliente(cliente).gerar_plano("P", modelo=modelo)
+                cliente.chat.assert_not_called()
+
     def test_o_cliente_do_plano_aponta_so_para_o_ollama_local_com_tempo_proprio(self):
         with patch("ai_engine.ollama.Client") as fabrica:
             provedor = OllamaProvider()

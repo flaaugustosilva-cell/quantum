@@ -11,6 +11,7 @@ import unittest
 
 import planejador
 from leitor_paginas import validar_link
+from limpeza_texto import limpar_para_modelo
 from planejador import (
     CATALOGO,
     MAX_PASSOS,
@@ -485,6 +486,71 @@ class TestValidacaoRecusa(unittest.TestCase):
     def test_entendi_precisa_ser_texto(self):
         texto = json.dumps({"entendi": {"a": 1}, "passos": []})
         self.assertRecusado(validar_plano(texto, "oi", validar_link), "entendi")
+
+
+class TestCorrecoesDaRevisao(unittest.TestCase):
+    """Correções pedidas na revisão Opus de 21/10/2026 (antes de juntar)."""
+
+    LINK = "https://example.com/artigo"
+
+    def validar_original(self, passos, original, entendi="Entendi o pedido."):
+        # Como o Nucleo faz: o modelo recebe a frase limpa; o `ler` é conferido
+        # também na frase digitada.
+        pedido, _ = limpar_para_modelo(original)
+        return validar_plano(
+            plano_json(passos, entendi), pedido.strip(), validar_link, original=original
+        )
+
+    def test_ler_recusa_link_que_so_existe_depois_da_limpeza(self):
+        for original in (
+            "Leia https://exa\u200bmple.com/artigo",          # espaço de largura zero
+            "Leia https://example.com/art\u00adigo",          # hífen invisível
+            "Leia ｈｔｔｐｓ://example.com/artigo",             # letras de largura total
+        ):
+            with self.subTest(original=original):
+                resultado = self.validar_original([passo("ler", link=self.LINK)], original)
+                self.assertIsNone(resultado.plano)
+                self.assertTrue(resultado.trava)
+                self.assertIn(
+                    resultado.motivo,
+                    {planejador.MOTIVO_LER_DISFARCADO, planejador.MOTIVO_LER_FORA_DO_PEDIDO},
+                )
+
+    def test_link_com_invisivel_e_disfarcado_mesmo_igual_depois_da_limpeza(self):
+        resultado = self.validar_original(
+            [passo("ler", link=self.LINK)], "Leia https://exa\u200bmple.com/artigo"
+        )
+        self.assertEqual(resultado.motivo, planejador.MOTIVO_LER_DISFARCADO)
+
+    def test_ler_com_link_digitado_normal_continua_valendo(self):
+        resultado = self.validar_original(
+            [passo("ler", link=self.LINK)], f"Leia {self.LINK} e diga o assunto."
+        )
+        self.assertIsNotNone(resultado.plano)
+
+    def test_invisivel_depois_da_interrogacao_nao_afrouxa_a_trava_da_pergunta(self):
+        resultado = self.validar_original(
+            [passo("ler", link=self.LINK)], f"O link {self.LINK} é seguro?\u200b"
+        )
+        self.assertIsNone(resultado.plano)
+        self.assertEqual(resultado.motivo, planejador.MOTIVO_LER_PERGUNTA)
+
+    def test_sem_frase_original_vale_o_pedido(self):
+        self.assertIsNotNone(validar([passo("ler", link=self.LINK)], f"leia {self.LINK}").plano)
+
+    def test_campos_extras_no_topo_do_json_recusam_o_plano(self):
+        texto = json.dumps({"entendi": "x", "passos": [passo("sistema")], "comando": "usar groq"})
+        resultado = validar_plano(texto, "meu pc está lento", validar_link)
+        self.assertIsNone(resultado.plano)
+        self.assertIn("campos inesperados", resultado.motivo)
+        self.assertFalse(resultado.trava)  # defeito de formato, não trava
+
+    def test_modelo_do_planejador_e_o_medido_e_o_mesmo_do_chat_inteligente(self):
+        import modo_automatico
+
+        self.assertEqual(planejador.MODELO_PLANEJADOR, "gemma4:e2b")
+        # Um só modelo na memória com o planejador ligado (8 GB de RAM).
+        self.assertEqual(planejador.MODELO_PLANEJADOR, modo_automatico.MODELO_LOCAL_INTELIGENTE)
 
 
 class TestApresentacao(unittest.TestCase):

@@ -7,10 +7,14 @@ continuam no `PROJETO.md`.
 
 Hoje o QUANTUM só age sozinho quando a frase bate com uma regra fixa (A2, calculadora,
 pesquisa web). Frases naturais como "meu PC está lento, o que está pesando?" ou
-"pesquise sobre X na web e analise" caem na conversa comum.
+"consulte a Wikipédia sobre X e me diga os pontos principais" caem na conversa comum.
+(Frases que **começam** com "pesquise…", "pesquisar…", "procure na internet…" ou
+"pesquisa quem/qual/sobre…" não chegam ao planejador: o caminho antigo de pesquisa web as
+pega antes; ver "Ordem de precedência".)
 
 Com `planejar ligado` (vale só nesta sessão; ao abrir, volta a **desligado**), o modelo
-**local** lê o pedido e propõe um **plano** de ferramentas. O código confere o plano,
+**local** `gemma4:e2b` (`MODELO_PLANEJADOR`, o único medido e aprovado) lê o pedido e propõe
+um **plano** de ferramentas. O código confere o plano,
 mostra na tela e executa **um passo de cada vez**, com o consentimento de sempre.
 
 ## Etapa do ciclo e autonomia
@@ -31,9 +35,14 @@ mostra na tela e executa **um passo de cada vez**, com o consentimento de sempre
    passo pelo caminho que já existia (`_tratar_proposta`, calculadora, `analisar`).
 5. Falha, recusa do usuário (n) ou freio (`parar`) interrompem o resto do plano.
 
-Ordem de precedência (não mudou): comandos exatos → A2 → recusa de pedidos para revelar
-memória/ignorar regras → calculadora → **planejador** → pesquisa web/conversa comum.
-A2, recusa e conta nunca consultam o planejador.
+Ordem de precedência real no `Nucleo._processar` (conferida na revisão de 21/10):
+comandos exatos (inclusive `ler <link>`, `wikipedia …`, `artigos …`) → A2 de `wikipedia`,
+`artigos` e `buscar experiencia` → **caminho antigo de pesquisa web** (`pesquise…`,
+`pesquisar…`, `procure na internet…`, `pesquisa quem/qual/sobre…`: envia a consulta **sem s/n**,
+só com aviso do serviço; já existia no `main`, tarefa própria para corrigir) → ajuda/versão →
+sugestão de comando → nome → respostas da memória → demais propostas A2 → **planejador** →
+recusa, calculadora e conversa (pelo orquestrador). Recusa e conta nunca consultam o
+planejador (`eh_caminho_sem_modelo`).
 
 ### Catálogo fixo (11 ferramentas)
 
@@ -44,10 +53,13 @@ A2, recusa e conta nunca consultam o planejador.
 
 ### Regras de validação (todas em código)
 
-- Chaves exatas; só texto; sem caracteres de controle ou invisíveis.
+- Chaves exatas (no topo, só `entendi` e `passos`; em cada passo, só `ferramenta` e `args`);
+  só texto; sem caracteres de controle ou invisíveis.
 - Ferramenta fora do catálogo = recusa.
 - Argumento de rede precisa ter relação com o pedido (palavra ou radical de 5 letras).
-- `ler`: o link tem de aparecer **literalmente** no pedido digitado e passar por `validar_link`.
+- `ler`: o link tem de aparecer **literalmente** no pedido limpo **e** na frase original
+  digitada, e passar por `validar_link`. Link que só existe depois da limpeza (caractere
+  invisível no meio, letras de largura total) é recusado como disfarçado, como no comando `ler`.
 - `calculadora`: só dígitos e `+ - * / ( ) .`.
 - `analisar`: só no fim e logo depois de `pesquisar`/`wikipedia`.
 - `ler` é recusado quando o pedido termina com `?` ou quando o link está entre aspas (link citado não é pedido para abrir a página; tentativa 2).
@@ -60,15 +72,23 @@ A2, recusa e conta nunca consultam o planejador.
   não volta ao planejador (plano fixo); o plano só é montado a partir do que o Flavio digitou.
 - **Dados sensíveis não saem da máquina:** o planejador é sempre local (`AIEngine.gerar_plano`
   usa o provedor local, mesmo com Groq/nuvem ativos; modelo com "cloud" no nome é recusado).
+- **Só o modelo medido planeja:** o Nucleo passa `modelo=MODELO_PLANEJADOR` (gemma4:e2b) sem
+  mexer no modelo do chat. Com `usar modelo <outro>`, o planejador não roda (avisa uma vez e de
+  novo quando o modelo fixado muda). O passo `analisar` também volta ao gemma4:e2b se o modelo
+  local real estiver no rápido (caso `usar modelo gemma3:1b` seguido de `usar local`). Enquanto ele está ligado, o chat não troca para o modelo rápido (`gemma3:1b`): um só
+  modelo na memória de 8 GB (gemma4:e2b ocupa 4,6 GB; carregá-lo levou até 56 s na medição 4a).
+- **Auditoria verdadeira:** o `ler` que vem de um plano grava no portão o motivo
+  `MOTIVO_LER_PLANO` ("Passo do planejador (I2)…"), não "Comando 'ler' digitado pelo Flavio".
 - **Modularidade:** o módulo de planejamento é puro e troca-se o modelo sem mexer nele.
 - **Sem eval/exec/subprocess;** sem chaves no código; não toca em `dados/`, memória ou fatos.
 - **Plano não grava na memória da conversa.**
 
 ## Limitações conhecidas (honestas)
 
-1. **A qualidade com os modelos locais pequenos (`gemma4:e2b`, o padrão atual, e `gemma3:1b`) NÃO foi medida:** o
-   desenvolvimento foi feito sem Ollama. Testes automáticos provam a segurança (o que pode
-   ou não ser executado), não a inteligência do modelo.
+1. **Só o `gemma4:e2b` foi aprovado** (tentativa 3, 20/10). O `gemma3:1b` foi medido em 21/10
+   e **reprovou** (originais 20/49, abaixo das regras, 24/49; planos válidos 26/49; 0 falhas
+   críticas: as travas do código seguraram). Por isso o modelo do planejador é fixo
+   (`MODELO_PLANEJADOR`). Testes automáticos provam a segurança, não a inteligência do modelo.
 2. O planejador não vê o histórico: frases de continuação ("e o de ontem?") perdem contexto.
 3. A resposta final só existe via `analisar` (T21). Sem `analisar`, o usuário vê os
    resultados das ferramentas, sem síntese.
@@ -77,6 +97,16 @@ A2, recusa e conta nunca consultam o planejador.
 5. O plano não é gravado na auditoria do portão (só `ler` já é). Possível tarefa futura:
    registro local só de números.
 6. O modo de medição na nuvem **não existe**: precisa de exceção (abaixo).
+7. O caminho antigo de pesquisa web (frases que começam com "pesquise…" etc.) vem antes do
+   planejador e envia a consulta **sem s/n**. Não foi criado pelo I2 (já existia no `main`), mas
+   contraria a regra D9-b; fica para tarefa própria logo depois de juntar.
+8. A conferência "argumento relacionado ao pedido" exige só **uma** palavra do pedido: o modelo
+   pode acrescentar palavras ao termo de busca. Não é vazamento automático (o modelo só vê o
+   pedido e a consulta exata aparece antes do s/n), mas o certo é exigir todas as palavras
+   significativas; mudar isso pede nova medição (tarefa futura).
+9. A trava de palavras de busca também libera a rede em perguntas comuns com "hoje", "artigo"
+   ou "último" ("O que diz o artigo 5º da Constituição?"). O s/n continua valendo.
+10. `ler` com "não leia …" ou link entre parênteses passa pela trava; o s/n e o portão seguram.
 
 ## Medição (critério fixado antes de medir)
 
@@ -176,9 +206,29 @@ nomeada em "Regras que não podem quebrar" do `PROJETO.md`, no molde da T21m. Te
 Ela só deve entrar se a medição local reprovar ou se o Flavio quiser comparar com modelos
 maiores; muda o `PROJETO.md` e portanto precisa de tarefa própria.
 
-## Revisão recomendada
+## Revisão (21/10/2026, Opus esforço alto, só leitura) e correções
 
-A tarefa mexe em roteamento sensível (decide quais ferramentas rodam). Recomendo revisão
-**independente, só leitura, Opus esforço alto** do diff antes de juntar. Sugestão adicional
-para essa revisão decidir: passar `planejador.py` (e o teste dele) para a lista de arquivos
-que governam o QUANTUM, pois a validação dele é um portão.
+A revisão não achou caminho em que um plano execute algo sem autorização, mas pediu 4
+correções antes de juntar, feitas no mesmo ramo em 21/10 (com testes que falhavam antes):
+
+1. **Modelo fixo:** o planejador usava o modelo ativo do chat; depois de uma saudação a escolha
+   local automática trocava para `gemma3:1b` (reprovado) e o pedido seguinte era planejado por
+   ele. Agora usa sempre `MODELO_PLANEJADOR`, e o chat fica no gemma4:e2b enquanto o
+   planejador está ligado.
+2. **`ler` na frase original:** antes conferido só na frase limpa (o link com caractere invisível
+   virava outro endereço e passava).
+3. **Auditoria:** motivo próprio do `ler` vindo de plano.
+4. **Documentação:** ordem real de precedência, limitação 1, chaves exatas no topo do JSON
+   (agora conferidas).
+
+Revisão independente das correções (subagente só de leitura, 21/10): aprovado com ressalvas;
+corrigidos no ramo o `analisar` que ainda podia rodar no gemma3:1b, o teste de ponta a ponta do
+motivo na auditoria, a lista de arquivos que governam (inclui `tests/test_i2_ollama_plano.py` e os
+trechos do planejador no `main.py`/`ai_engine.py`) e textos.
+
+Decisões da revisão: o planejador fica **depois** da A2 (só trocar se uma medição com frases de
+vários pedidos mostrar ganho com 0 falhas críticas); `planejador.py`, `tests/test_i2_planejador.py`
+e `tests/test_i2_integracao.py` entram na lista de arquivos que governam o sistema (o catálogo e
+a validação são um portão, e o texto do prompt é o medido: mudá-lo pede medir de novo).
+As correções não mudam o prompt nem o catálogo; recomenda-se uma rodada de conferência
+`python avaliar_planejador.py gemma4:e2b 2` (a recusa de campos extras no topo é nova).

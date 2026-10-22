@@ -28,6 +28,11 @@ Regras que valem aqui (todas conferidas por código, nunca pelo modelo):
 - No máximo 4 passos e 3 que saem do computador. Plano com algum defeito é
   recusado inteiro: nunca se corta nem se "conserta" o que o modelo mandou.
 - O plano é FIXO: resultado de ferramenta nunca volta ao planejador.
+- Só o modelo MEDIDO planeja (`MODELO_PLANEJADOR`): trocar o modelo exige
+  medir de novo com `avaliar_planejador.py` (gemma3:1b reprovou em 21/10).
+- O link do `ler` é conferido na frase ORIGINAL digitada: se a limpeza do
+  texto mudou o link (caractere invisível, letra de largura total), o plano é
+  recusado, como no comando `ler`.
 
 Este arquivo importa só a biblioteca padrão, `comandos` (`sem_acentos`) e
 `limpeza_texto` (a limpeza única de texto; nada de cópia própria, T23).
@@ -48,6 +53,11 @@ MAX_PASSOS_REDE = 3
 MAX_ENTENDI = 200
 MAX_RESPOSTA_BRUTA = 4000
 
+# Único modelo local aprovado na medição do planejador (tentativa 3, 20/10/2026,
+# critério v2). O `gemma3:1b` foi medido em 21/10 e reprovou (20/49). Trocar este
+# valor exige medir de novo (`python avaliar_planejador.py <modelo> 2`).
+MODELO_PLANEJADOR = "gemma4:e2b"
+
 # Além do que `caractere_perigoso` (limpeza_texto) já recusa (controle,
 # formatação invisível, seletores de variação): surrogate solto, uso privado,
 # não atribuído e separadores de linha/parágrafo.
@@ -59,9 +69,13 @@ MOTIVO_LER_PERGUNTA = "'ler': o pedido é uma pergunta, não um pedido para ler 
 MOTIVO_LER_ASPAS = "'ler': o link está entre aspas (citado), não é pedido para ler"
 MOTIVO_LER_FORA_DO_PEDIDO = "'ler': o link não está escrito no pedido"
 MOTIVO_LER_RECUSADO = "'ler': link recusado pela validação do comando ler"
+MOTIVO_LER_DISFARCADO = (
+    "'ler': o link digitado tinha caracteres invisíveis ou disfarçados"
+)
 PREFIXO_SEM_PEDIDO_EXPLICITO = "o pedido não pede busca ou consulta"
 _MOTIVOS_TRAVA = frozenset({
     MOTIVO_LER_PERGUNTA, MOTIVO_LER_ASPAS, MOTIVO_LER_FORA_DO_PEDIDO, MOTIVO_LER_RECUSADO,
+    MOTIVO_LER_DISFARCADO,
 })
 
 # Palavras (começos de palavra, sem acento) que mostram que o usuário PEDIU busca
@@ -346,8 +360,12 @@ def _link_entre_aspas(link, pedido):
     return False
 
 
-def _validar_passo(bruto, pedido, validar_link):
-    """(Passo, None) ou (None, motivo)."""
+def _validar_passo(bruto, pedido, validar_link, original):
+    """(Passo, None) ou (None, motivo).
+
+    `original` é a frase como foi digitada (antes da limpeza); o `ler` é
+    conferido nela.
+    """
     if not isinstance(bruto, dict) or not set(bruto) <= {"ferramenta", "args"}:
         return None, "passo com campos inesperados"
     nome = bruto.get("ferramenta")
@@ -375,9 +393,15 @@ def _validar_passo(bruto, pedido, validar_link):
         if nome == "ler":
             if valor not in pedido:
                 return None, MOTIVO_LER_FORA_DO_PEDIDO
-            if pedido.rstrip().endswith("?"):
+            if valor not in original:
+                # O link só existe depois da limpeza: o que foi digitado era
+                # outro endereço (o comando `ler` recusa links assim).
+                return None, MOTIVO_LER_DISFARCADO
+            # Pergunta e aspas valem na frase limpa E na digitada (a mais
+            # estrita das duas): a limpeza nunca afrouxa estas travas.
+            if any(texto.rstrip().endswith("?") for texto in (pedido, original)):
                 return None, MOTIVO_LER_PERGUNTA
-            if _link_entre_aspas(valor, pedido):
+            if any(_link_entre_aspas(valor, texto) for texto in (pedido, original)):
                 return None, MOTIVO_LER_ASPAS
             seguro, _ = validar_link(valor)
             if seguro != valor:
@@ -392,13 +416,16 @@ def _motivo_e_trava(motivo):
     return motivo in _MOTIVOS_TRAVA or PREFIXO_SEM_PEDIDO_EXPLICITO in motivo
 
 
-def validar_plano(texto_modelo, pedido, validar_link):
+def validar_plano(texto_modelo, pedido, validar_link, original=None):
     """Confere a resposta do modelo e devolve um `ResultadoPlano`.
 
-    `validar_link` é a função do comando `ler` (devolve (link, erro)); vem de
-    fora para este arquivo não importar a rede. Nunca levanta exceção por causa
-    do que o modelo escreveu.
+    `pedido` é a frase limpa que o modelo recebeu; `original` é a frase como
+    foi digitada (sem ela, vale o próprio `pedido`). `validar_link` é a função
+    do comando `ler` (devolve (link, erro)); vem de fora para este arquivo não
+    importar a rede. Nunca levanta exceção por causa do que o modelo escreveu.
     """
+    if not isinstance(original, str):
+        original = pedido
     if not isinstance(texto_modelo, str) or not texto_modelo.strip():
         return ResultadoPlano(None, "o planejador não respondeu")
     if len(texto_modelo) > MAX_RESPOSTA_BRUTA:
@@ -406,6 +433,9 @@ def validar_plano(texto_modelo, pedido, validar_link):
     dados = _extrair_json(texto_modelo)
     if dados is None:
         return ResultadoPlano(None, "a resposta do planejador não é um JSON")
+
+    if not set(dados) <= {"entendi", "passos"}:
+        return ResultadoPlano(None, "resposta com campos inesperados")
 
     entendi = dados.get("entendi", "")
     if not isinstance(entendi, str):
@@ -418,7 +448,7 @@ def validar_plano(texto_modelo, pedido, validar_link):
 
     passos = []
     for bruto in passos_brutos:
-        passo, motivo = _validar_passo(bruto, pedido, validar_link)
+        passo, motivo = _validar_passo(bruto, pedido, validar_link, original)
         if motivo:
             return ResultadoPlano(None, motivo, trava=_motivo_e_trava(motivo))
         passos.append(passo)

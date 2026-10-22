@@ -460,14 +460,22 @@ class OllamaProvider(AIProvider):
         }
 
 
-    def gerar_plano(self, prompt, esquema=None):
+    def gerar_plano(self, prompt, esquema=None, modelo=None):
         """Planejamento local (I2): devolve {"texto": ...} com o JSON do plano.
 
-        Só o modelo local (nunca nuvem). Tenta limitar a saída pelo esquema
-        JSON; se o Ollama não aceitar, tenta `format="json"` e, por último, sem
-        formato (o validador do planejador confere tudo de qualquer jeito).
+        Só o modelo local (nunca nuvem). `modelo` é o modelo do planejador (o
+        Nucleo passa sempre o medido, `planejador.MODELO_PLANEJADOR`), sem
+        mexer no modelo do chat; sem ele, usa o modelo atual deste provedor
+        (é o que o `avaliar_planejador.py` mede). Tenta limitar a saída pelo
+        esquema JSON; se o Ollama não aceitar, tenta `format="json"` e, por
+        último, sem formato (o validador do planejador confere tudo de
+        qualquer jeito).
         """
-        self._recusar_modelo_de_nuvem()
+        modelo_plano = self.modelo if modelo is None else modelo
+        if not nome_modelo_ollama_valido(modelo_plano):
+            raise ErroProvedor("Nome de modelo inválido para o planejador.")
+        if modelo_ollama_e_de_nuvem(modelo_plano):
+            raise _erro_modelo_de_nuvem_no_local(modelo_plano)
         cliente = getattr(self, "_cliente_plano", None)
         if cliente is None:
             cliente = ollama.Client(
@@ -478,7 +486,7 @@ class OllamaProvider(AIProvider):
         resposta = None
         for posicao, formato in enumerate(formatos):
             argumentos = {
-                "model": self.modelo,
+                "model": modelo_plano,
                 "messages": [{"role": "user", "content": prompt}],
                 "think": False,
                 "options": {
@@ -960,10 +968,13 @@ class AIEngine:
             raise ErroProvedor("A análise de fontes está disponível só no modo local.")
         return self.obter_provedor().gerar_analise(prompt)
 
-    def gerar_plano(self, prompt, esquema=None):
+    def gerar_plano(self, prompt, esquema=None, modelo=None):
         """Planejamento de pedidos (I2): SEMPRE o modelo local, qualquer que seja
-        o modo de conversa. O texto do planejador nunca vai à nuvem."""
-        return self.provedores[PROVEDOR_LOCAL].gerar_plano(prompt, esquema)
+        o modo de conversa. O texto do planejador nunca vai à nuvem. `modelo`
+        escolhe o modelo local do plano sem trocar o modelo do chat."""
+        return self.provedores[PROVEDOR_LOCAL].gerar_plano(
+            prompt, esquema, modelo=modelo
+        )
 
     def status_analise_nuvem(self):
         """Estado da análise de fontes na nuvem (só a chave; sem pedido à internet)."""

@@ -14,6 +14,7 @@ from proposta_comando import PropostaComando, identificar_proposta
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
     MAX_PEDIDO as MAX_PEDIDO_PLANO,
+    MODELO_PLANEJADOR,
     comando_equivalente,
     esquema_plano,
     montar_prompt as montar_prompt_plano,
@@ -848,7 +849,15 @@ def mostrar_pagina(resultado):
     escrever(f"Link: {resultado['url']}\n")
 
 
-def consultar_pagina(link, portao):
+MOTIVO_LER_COMANDO = "Comando 'ler' digitado pelo Flavio; leitura externa solicitada."
+# I2: um `ler` que veio de um plano é registrado como tal na auditoria do portão.
+MOTIVO_LER_PLANO = (
+    "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
+    "leitura externa solicitada."
+)
+
+
+def consultar_pagina(link, portao, motivo=MOTIVO_LER_COMANDO):
     link_seguro, erro = validar_link(link)
     if erro:
         escrever(f"\n⚠️ {erro}\n")
@@ -863,7 +872,7 @@ def consultar_pagina(link, portao):
     proposta = portao.propor(
         NOME_FERRAMENTA_LEITURA_PAGINA,
         {"url": link_seguro},
-        motivo="Comando 'ler' digitado pelo Flavio; leitura externa solicitada.",
+        motivo=motivo,
     )
     if not proposta["executada"]:
         escrever(f"\n⚠️ {proposta['erro'] or 'Leitura não autorizada; nada foi enviado.'}\n")
@@ -1201,6 +1210,9 @@ class Nucleo:
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
             self._avisou_planejador_indisponivel = False
+            # Último modelo fixado por `usar modelo` sobre o qual já avisamos
+            # que o planejador não roda (avisa uma vez por modelo).
+            self._avisou_modelo_planejador = None
 
     def processar(self, entrada):
         """Trata uma entrada. Devolve False quando o usuário saiu."""
@@ -1342,7 +1354,12 @@ class Nucleo:
         if (
             ESCOLHA_LOCAL_LIGADA
             and not self.modelo_local_fixo
-            and self.estado_automatico.ultimo_modelo_local == MODELO_LOCAL_RAPIDO
+            and (
+                self.estado_automatico.ultimo_modelo_local == MODELO_LOCAL_RAPIDO
+                # O modelo real também conta: `usar local` depois de
+                # `usar modelo gemma3:1b` solta a fixação sem trocar o modelo.
+                or self._modelo_local_atual() == MODELO_LOCAL_RAPIDO
+            )
         ):
             engine.selecionar_modelo_local(MODELO_LOCAL_INTELIGENTE)
             self.estado_automatico.ultimo_modelo_local = MODELO_LOCAL_INTELIGENTE
@@ -1537,10 +1554,10 @@ class Nucleo:
         except KeyboardInterrupt:
             escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
 
-    def _executar_leitura_pagina(self, link):
+    def _executar_leitura_pagina(self, link, motivo=MOTIVO_LER_COMANDO):
         self.interrupcao_confirmacao["ocorreu"] = False
         try:
-            resultado_leitura = consultar_pagina(link, self.portao)
+            resultado_leitura = consultar_pagina(link, self.portao, motivo)
             if self.interrupcao_confirmacao["ocorreu"]:
                 raise KeyboardInterrupt
             if isinstance(resultado_leitura, dict) and resultado_leitura.get("success"):
@@ -1590,8 +1607,12 @@ class Nucleo:
             fontes,
         )
 
-    def _tratar_proposta(self, proposta):
-        """Trata e executa (ou pede confirmação para) uma proposta de comando (A2)."""
+    def _tratar_proposta(self, proposta, motivo_ler=MOTIVO_LER_COMANDO):
+        """Trata e executa (ou pede confirmação para) uma proposta de comando (A2).
+
+        `motivo_ler` é o que a auditoria do portão registra num `ler` (o
+        planejador do I2 passa `MOTIVO_LER_PLANO`).
+        """
         if proposta.nivel == 1:
             escrever(f"→ Proposta: {proposta.comando_completo}")
             if proposta.comando == "sistema":
@@ -1627,7 +1648,10 @@ class Nucleo:
             if proposta.comando in {"wikipedia", "artigos"}:
                 self._executar_fonte_cientifica(proposta.comando, proposta.argumento)
             elif proposta.comando == "ler":
-                self._executar_leitura_pagina(proposta.argumento)
+                if motivo_ler == MOTIVO_LER_COMANDO:
+                    self._executar_leitura_pagina(proposta.argumento)
+                else:
+                    self._executar_leitura_pagina(proposta.argumento, motivo_ler)
             elif proposta.comando == "pesquisar":
                 self._executar_pesquisa_web(f"pesquisar {proposta.argumento}")
         else:
@@ -1655,19 +1679,40 @@ class Nucleo:
         )
         return f"{comando} (sai do computador: {destino}{extra})"
 
-    def _rotulo_modelo_plano(self):
-        """Nome do modelo local que planeja (só exibição); 'modelo local' se não souber."""
+    def _modelo_local_atual(self):
         try:
             nome = getattr(self.engine.provedores[PROVEDOR_LOCAL], "modelo", None)
         except Exception:
             nome = None
-        return texto_para_tela(nome) if isinstance(nome, str) and nome.strip() else "modelo local"
+        return nome if isinstance(nome, str) else None
+
+    def _modelo_fixo_impede_plano(self):
+        """True se o Flavio fixou (`usar modelo`) um modelo local diferente do
+        medido para o planejador: planejar com outro modelo pediria medir de novo
+        e manter dois modelos na memória de 8 GB. Avisa uma vez e de novo só
+        quando o modelo fixado muda."""
+        if not self.modelo_local_fixo:
+            return False
+        atual = self._modelo_local_atual()
+        if atual == MODELO_PLANEJADOR:
+            return False
+        if self._avisou_modelo_planejador != atual:
+            self._avisou_modelo_planejador = atual
+            escrever(
+                f"ℹ️ O planejador só roda com o modelo medido ({MODELO_PLANEJADOR}); "
+                f"o modelo local fixado agora é {texto_para_tela(atual or '?')}. "
+                f"Sigo pelo caminho normal (use 'usar modelo {MODELO_PLANEJADOR}' "
+                "ou 'usar local' para planejar)."
+            )
+        return True
 
     def _tentar_plano(self, entrada):
         """Devolve True se tratou a entrada; False para seguir pelo caminho normal."""
         if self.orquestrador.eh_caminho_sem_modelo(entrada):
             return False
         if self.portao.freio_acionado:
+            return False
+        if self._modelo_fixo_impede_plano():
             return False
         pedido, _ = limpar_para_modelo(entrada)
         pedido = pedido.strip()
@@ -1677,7 +1722,8 @@ class Nucleo:
         inicio = _agora()
         try:
             resposta = self.engine.gerar_plano(
-                montar_prompt_plano(pedido), esquema_plano()
+                montar_prompt_plano(pedido), esquema_plano(),
+                modelo=MODELO_PLANEJADOR,
             )
         except KeyboardInterrupt:
             escrever("\n⚠️ Planejamento interrompido; nada foi executado.\n")
@@ -1693,11 +1739,11 @@ class Nucleo:
         tempo = max(0.0, _agora() - inicio)
         # Só para a tela: nunca vai ao modelo nem à memória.
         linha_tempo = (
-            f"⏱ Planejado em {_decimal_br(tempo)} s ({self._rotulo_modelo_plano()}, local)."
+            f"⏱ Planejado em {_decimal_br(tempo)} s ({MODELO_PLANEJADOR}, local)."
         )
 
         texto = resposta.get("texto") if isinstance(resposta, dict) else None
-        resultado = validar_plano(texto, pedido, validar_link)
+        resultado = validar_plano(texto, pedido, validar_link, original=entrada)
         if resultado.plano is None:
             escrever(
                 f"ℹ️ Não montei um plano seguro ({resultado.motivo}); "
@@ -1788,7 +1834,7 @@ class Nucleo:
         self._tratar_proposta(PropostaComando(
             comando=comando, argumento=argumento, nivel=2, destino=destino,
             comando_completo=comando_equivalente(passo),
-        ))
+        ), motivo_ler=MOTIVO_LER_PLANO)
         # Os executores gravam `ultima_fonte` só quando a consulta deu certo:
         # recusa do usuário, erro e Ctrl+C deixam tudo como estava.
         return self.ultima_fonte is not fonte_antes
@@ -1890,8 +1936,12 @@ class Nucleo:
             if self.planejador_ligado:
                 escrever(
                     "\n✓ Planejador ligado (só nesta sessão). Frases sem comando "
-                    "passam por um plano de ferramentas feito pelo modelo local; o "
-                    "que sai do computador pede s/n a cada passo.\n"
+                    "passam por um plano de ferramentas feito pelo modelo local "
+                    f"{MODELO_PLANEJADOR}; o que sai do computador pede s/n a cada "
+                    "passo. Enquanto ele estiver ligado, o modelo local rápido "
+                    f"({MODELO_LOCAL_RAPIDO}) não é usado: um só modelo na memória "
+                    "(salvo se você fixou outro modelo com 'usar modelo'; aí o "
+                    "planejador não roda).\n"
                 )
             else:
                 escrever("\n✓ Planejador desligado.\n")
@@ -2067,6 +2117,12 @@ class Nucleo:
                     estado=self.estado_automatico,
                     chave_configurada=tem_chave,
                 )
+                if porta == PORTA_LOCAL_RAPIDO and self.planejador_ligado:
+                    # I2: com o planejador ligado (sempre o MODELO_PLANEJADOR),
+                    # o chat não troca para o modelo rápido: trocar de modelo a
+                    # cada frase recarregaria o Ollama na memória de 8 GB.
+                    porta = PORTA_LOCAL_INTELIGENTE
+                    motivo = f"{motivo}; planejador ligado: um só modelo local"
                 if porta == PORTA_LOCAL_RAPIDO:
                     _selecionar_modelo_local_auto(MODELO_LOCAL_RAPIDO)
                     resp = self.engine.gerar_resposta(contexto_texto)

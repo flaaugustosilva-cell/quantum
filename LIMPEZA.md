@@ -9,6 +9,10 @@ para aquela execução). `limpar-ramos.ps1` faz a classe A (A1 a A5); só apaga 
 ramo cujo SHA seja igual ao que foi juntado. `testar-ramo.ps1 <ramo>` faz fetch, entra no
 ramo, roda os testes e mostra a versão; não faz push, não apaga e **não faz `git pull`**:
 rode `git pull origin <ramo>` antes se o ramo local puder estar atrasado.
+`atualizar-clones.ps1` (rodar no fim de cada tarefa, depois do push do `main`): nas pastas
+`C:\Users\flavi\quantum-gemini` e `C:\Users\flavi\QUANTUM`, **só se o ramo atual for `main`**,
+faz `git fetch --prune`, `git pull --ff-only` e mostra `git log -1 --oneline`; se o ramo não for
+`main`, pula a pasta e avisa. Nunca troca de ramo, nunca descarta nem apaga nada, nunca toca em `dados/`.
 
 
 #### Classe B — detectar, mostrar e esperar o "sim" do Flavio

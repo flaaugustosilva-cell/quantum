@@ -301,7 +301,9 @@ este documento diz "Claude Code" no ciclo abaixo, leia o agente que está progra
    e o Claude Code registra o resultado.
 9. **"pode juntar"**: uma só aprovação cobre código e documentação do ramo. O
    Claude Code faz `git checkout main; git pull`, o merge `--no-ff`, roda a
-   suíte e envia o `main`.
+   suíte e envia o `main`. **Fim de cada tarefa:** depois do push do `main`,
+   rodar `powershell -ExecutionPolicy Bypass -File .\ferramentas\atualizar-clones.ps1`
+   para deixar os dois clones (`quantum-gemini` e `QUANTUM`) no `main` atualizado.
 
 Tarefa **só de documentação** (nenhum `.py` nem `.ps1`) vai direto no `main`,
 com o diff mostrado ao Flavio antes do `git push` ("pode publicar").

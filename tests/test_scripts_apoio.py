@@ -15,14 +15,14 @@ class TestScriptsApoio(unittest.TestCase):
 
     def test_scripts_existentes_e_sem_comandos_proibidos(self):
         proibidos = ("branch -D", "--force", "reset --hard", "clean -", "rm -rf")
-        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1"):
+        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1", "atualizar-clones.ps1"):
             with self.subTest(script=nome):
                 texto = self.ler_script(nome)
                 for comando in proibidos:
                     self.assertNotIn(comando, texto)
 
     def test_scripts_powershell_tem_bom_utf8(self):
-        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1"):
+        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1", "atualizar-clones.ps1"):
             with self.subTest(script=nome):
                 conteudo = (PASTA_FERRAMENTAS / nome).read_bytes()
                 self.assertTrue(conteudo.startswith(b"\xef\xbb\xbf"))
@@ -70,9 +70,18 @@ class TestScriptsApoio(unittest.TestCase):
         )
 
     def test_ambos_checam_codigo_de_saida_dos_comandos(self):
-        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1"):
+        for nome in ("testar-ramo.ps1", "limpar-ramos.ps1", "atualizar-clones.ps1"):
             with self.subTest(script=nome):
                 self.assertIn("$LASTEXITCODE", self.ler_script(nome))
+    def test_atualizar_clones_so_avanca_main_e_nao_mexe_em_dados(self):
+        texto = self.ler_script("atualizar-clones.ps1")
+        self.assertIn("fetch --prune", texto)
+        self.assertIn("pull --ff-only", texto)
+        self.assertIn("log -1 --oneline", texto)
+        self.assertIn("branch --show-current", texto)
+        self.assertIn("quantum-gemini", texto)
+        for proibido in ("checkout", "reset", "clean", "dados", "Remove-Item", "stash"):
+            self.assertNotIn(proibido, texto)
 
 
 if __name__ == "__main__":

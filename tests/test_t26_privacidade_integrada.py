@@ -541,7 +541,9 @@ class TestPrivacidadeIntegrada(unittest.TestCase):
             "pesquisar fotossíntese",
             "s",  # v1.20.1: a pesquisa web pede s/n antes de enviar
             "wikipedia fotossíntese",
+            "s",  # v1.20.2: wikipedia e artigos também pedem s/n
             "artigos fotossíntese",
+            "s",
             "ler https://exemplo.org/pagina",
             FRASE_IRREVERSIVEL,
         ]

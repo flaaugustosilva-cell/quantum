@@ -174,6 +174,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   um serviço diferente do provedor atual, dizendo qual. Desde a v1.20.1 a consulta
   exata e o destino aparecem na tela e a pesquisa só sai do computador depois de
   `s`/`sim` do Flavio (regra D9-b, nível 2); o serviço anunciado é o que recebe a consulta.
+  Desde a v1.20.2 o mesmo vale para `wikipedia <termo>` e `artigos <termo>` (só o termo sai). Em todo
+  pedido de nível 2 o freio `parar` recusa **antes** da pergunta e caractere de controle ou invisível é
+  recusado (desde a v1.20.1; a v1.20.2 estende isso aos comandos exatos `wikipedia` e `artigos`).
 - **Experiências (T14):** `dados/quantum_experiencias.jsonl` fica fora do Git e só
   recebe linhas pelo comando explícito `registrar experiencia`, após
   confirmação do Flavio. As respostas do registro não vão à memória de

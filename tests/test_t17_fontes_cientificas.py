@@ -267,7 +267,7 @@ class TestComandosNoMain(unittest.TestCase):
         return engine, eventos, saida
 
     def test_wikipedia_avisa_antes_e_mostra_resultado(self):
-        engine, eventos, saida = self.executar(["wikipedia átomo"])
+        engine, eventos, saida = self.executar(["wikipedia átomo", "s"])
         indice_aviso = next(i for i, e in enumerate(eventos) if e[0] == "print" and "enviada à Wikipédia" in e[1])
         indice_envio = next(i for i, e in enumerate(eventos) if e[0] == "envio")
         self.assertLess(indice_aviso, indice_envio)
@@ -280,11 +280,11 @@ class TestComandosNoMain(unittest.TestCase):
         self.assertEqual(self.memoria.mensagens, [])
 
     def test_com_acento_e_maiuscula(self):
-        _, eventos, _ = self.executar(["Wikipédia Efeito Fotoelétrico"])
+        _, eventos, _ = self.executar(["Wikipédia Efeito Fotoelétrico", "s"])
         self.assertIn(("envio", "wikipedia", "Efeito Fotoelétrico"), eventos)
 
     def test_artigos(self):
-        engine, eventos, saida = self.executar(["artigos fotossíntese"])
+        engine, eventos, saida = self.executar(["artigos fotossíntese", "s"])
         self.assertIn(("envio", "artigos", "fotossíntese"), eventos)
         self.assertIn("A consulta será enviada ao OpenAlex.", saida)
         self.assertIn("Resultado do OpenAlex (conteúdo externo, não verificado):", saida)
@@ -297,14 +297,14 @@ class TestComandosNoMain(unittest.TestCase):
         self.assertIn("Diga o que pesquisar", saida)
 
     def test_so_o_termo_sai_do_computador(self):
-        _, eventos, _ = self.executar(["Meu nome é Joana Prado", "wikipedia átomo"])
+        _, eventos, _ = self.executar(["Meu nome é Joana Prado", "wikipedia átomo", "s"])
         envios = [e for e in eventos if e[0] == "envio"]
         self.assertEqual(envios, [("envio", "wikipedia", "átomo")])
 
     def test_erro_aparece_claro(self):
         falha = Mock(return_value={"success": False, "error": "A Wikipédia demorou demais.",
                                    "answer": "", "sources": [], "query": "x", "service": "wikipedia"})
-        _, _, saida = self.executar(["wikipedia átomo"], wikipedia=falha)
+        _, _, saida = self.executar(["wikipedia átomo", "s"], wikipedia=falha)
         self.assertIn("Wikipédia indisponível: A Wikipédia demorou demais.", saida)
 
     def test_perguntas_com_a_palavra_vao_ao_modelo(self):
@@ -322,7 +322,7 @@ class TestComandosNoMain(unittest.TestCase):
         vazio = Mock(return_value={"success": False, "vazio": True,
                                    "error": "O OpenAlex não encontrou artigos para esse termo.",
                                    "answer": "", "sources": [], "query": "x", "service": "openalex"})
-        _, _, saida = self.executar(["artigos xyzxyz"], artigos=vazio)
+        _, _, saida = self.executar(["artigos xyzxyz", "s"], artigos=vazio)
         self.assertIn("O OpenAlex não encontrou artigos", saida)
         self.assertNotIn("indisponível", saida)
 

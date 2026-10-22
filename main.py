@@ -109,7 +109,7 @@ from memory import (
 )
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import MAX_CONSULTA as MAX_CONSULTA_PESQUISA, pesquisar_web, servico_pesquisa_web
-from fontes_cientificas import buscar_artigos, buscar_wikipedia
+from fontes_cientificas import MAX_TERMO as MAX_TERMO_FONTE, buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 from autorizacao import PortaoAutorizacao, REGISTRO_FERRAMENTAS
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
@@ -191,7 +191,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.20.1"
+VERSAO = "1.20.2"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1531,6 +1531,26 @@ class Nucleo:
             "e subirá à nuvem apenas sob confirmação s/n.\n"
         )
 
+    def _fonte_cientifica_com_confirmacao(self, fonte, termo):
+        """`wikipedia X` / `artigos X` digitados: o termo EXATO e o destino aparecem
+        na tela e só saem do computador depois do s/n (regra D9-b, nível 2), pelo
+        mesmo caminho das propostas da A2. O freio `parar` e os caracteres de
+        controle/invisíveis são conferidos em `_tratar_proposta`."""
+        termo = (termo or "").strip()
+        if not termo:
+            # Nada seria enviado: erro direto, sem aviso de envio nem s/n à toa.
+            escrever(f"\n⚠️ Diga o que pesquisar. Exemplo: {fonte} efeito fotoelétrico\n")
+            return
+        if len(termo) > MAX_TERMO_FONTE:
+            escrever(f"\n⚠️ O termo é longo demais (máximo de {MAX_TERMO_FONTE} caracteres).\n")
+            return
+        nome = "artigos" if fonte.lower() == "artigos" else "wikipedia"
+        destino = "OpenAlex" if nome == "artigos" else "Wikipédia"
+        self._tratar_proposta(PropostaComando(
+            comando=nome, argumento=termo, nivel=2, destino=destino,
+            comando_completo=f"{nome} {termo}",
+        ))
+
     def _executar_fonte_cientifica(self, tipo_fonte, termo):
         try:
             nome_fonte = tipo_fonte.lower()
@@ -2040,7 +2060,7 @@ class Nucleo:
             return True
         fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
         if fonte_cientifica and not entrada.strip().endswith("?"):
-            self._executar_fonte_cientifica(
+            self._fonte_cientifica_com_confirmacao(
                 fonte_cientifica["fonte"],
                 fonte_cientifica["termo"],
             )

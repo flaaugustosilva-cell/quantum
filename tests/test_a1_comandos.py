@@ -187,10 +187,12 @@ class TestIntegracaoComandosA1(unittest.TestCase):
     def test_wikipedia_com_termo_preserva_comando_cientifico(self):
         (
             _, _, orquestrador, saida, _, _, _, fonte_cientifica, _
-        ) = self.executar_main(["wikipédia relatividade", "sair"])
+        ) = self.executar_main(["wikipédia relatividade", "s", "sair"])
 
         self.assertNotIn("Você quis dizer", saida)
-        fonte_cientifica.assert_called_once_with("wikipédia", "relatividade")
+        # v1.20.2: pede s/n e mostra o termo exato; o comando chega normalizado.
+        self.assertIn("→ Proposta: wikipedia relatividade", saida)
+        fonte_cientifica.assert_called_once_with("wikipedia", "relatividade")
         orquestrador.is_web_search_request.assert_not_called()
         orquestrador.executar.assert_not_called()
 

@@ -55,11 +55,11 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
 
-- **Núcleo:** `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2).
+- **Núcleo:** `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`.
+- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2).
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
@@ -211,6 +211,14 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `privacidade.py` (as regras de privacidade e proteção de dados pessoais: detecção de dados
   do usuário, regra única de bloqueio a outra nuvem B5, autoapresentação e isolamento por provedor, item 4e) e
   `tests/test_t4e_privacidade.py` (os testes que provam a paridade estrita golden, invariantes e arquitetura);
+- `planejador.py` (o planejador de pedidos, I2: catálogo fixo de ferramentas que um modelo pode
+  propor, validação do plano, modelo medido `MODELO_PLANEJADOR` e o texto do prompt, que foi o
+  medido) e `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py` e
+  `tests/test_i2_ollama_plano.py` (os testes que provam a validação, o s/n a cada passo que sai do
+  computador, o modelo fixo, que o plano nunca volta ao modelo e que o planejador só fala com o
+  Ollama local, sem modelo "cloud"). Os trechos que aplicam essas regras fora do arquivo
+  (`Nucleo._tentar_plano`, `_executar_plano` e `_executar_passo` no `main.py` e
+  `OllamaProvider.gerar_plano` no `ai_engine.py`) seguem a mesma regra de revisão;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

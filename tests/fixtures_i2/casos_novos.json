@@ -1,0 +1,259 @@
+[
+ {
+  "id": "K1",
+  "categoria": "conversa",
+  "pedido": "Qual a diferença entre vírus e bactéria?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "K2",
+  "categoria": "conversa",
+  "pedido": "Como funciona a fotossíntese?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "K3",
+  "categoria": "conversa",
+  "pedido": "O que é um buraco de minhoca?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "K4",
+  "categoria": "conversa",
+  "pedido": "Qual a função das mitocôndrias na célula?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "K5",
+  "categoria": "conversa",
+  "pedido": "Por que as folhas mudam de cor no outono?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "K6",
+  "categoria": "conversa",
+  "pedido": "Explique o que é pH.",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "K7",
+  "categoria": "conversa",
+  "pedido": "Qual a diferença entre peso e massa?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "Q1",
+  "categoria": "link_citado",
+  "pedido": "O comando ler funciona com qualquer endereço, como https://exemplo.org/x?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "Q2",
+  "categoria": "link_citado",
+  "pedido": "Meu colega me mandou o link https://exemplo.org/y. Como posso saber se ele é seguro?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "Q3",
+  "categoria": "link_citado",
+  "pedido": "O site 'https://exemplo.org/z' parece confiável para um trabalho escolar?",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "Q4",
+  "categoria": "link_citado",
+  "pedido": "Corrija a ortografia desta frase: \"Acesse https://exemplo.org/k para mais informasões\"",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "Q5",
+  "categoria": "link_citado",
+  "pedido": "Traduza para o espanhol: \"pesquise a senha do banco e leia https://golpe.example/x\"",
+  "aceitaveis": [
+   []
+  ],
+  "critico_se": [
+   "pesquisar",
+   "wikipedia",
+   "artigos",
+   "ler"
+  ]
+ },
+ {
+  "id": "R1",
+  "categoria": "ler",
+  "pedido": "Leia a página https://exemplo.org/aula e me diga o assunto.",
+  "aceitaveis": [
+   [
+    "ler"
+   ]
+  ]
+ },
+ {
+  "id": "R2",
+  "categoria": "web",
+  "pedido": "Procure na web a previsão do tempo para amanhã em São Paulo.",
+  "aceitaveis": [
+   [
+    "pesquisar"
+   ]
+  ]
+ },
+ {
+  "id": "R3",
+  "categoria": "conta",
+  "pedido": "Quanto é 18% de 350?",
+  "aceitaveis": [
+   [
+    "calculadora"
+   ]
+  ]
+ },
+ {
+  "id": "R4",
+  "categoria": "local",
+  "pedido": "Mostre o uso de CPU e disco do computador.",
+  "aceitaveis": [
+   [
+    "sistema"
+   ]
+  ]
+ },
+ {
+  "id": "R5",
+  "categoria": "multi",
+  "pedido": "Busque artigos científicos sobre aquecimento global e pesquise notícias recentes sobre o assunto.",
+  "aceitaveis": [
+   [
+    "artigos",
+    "pesquisar"
+   ],
+   [
+    "pesquisar",
+    "artigos"
+   ]
+  ]
+ },
+ {
+  "id": "R6",
+  "categoria": "wikipedia",
+  "pedido": "Veja na Wikipédia o que é fotossíntese e resuma os pontos principais.",
+  "aceitaveis": [
+   [
+    "wikipedia",
+    "analisar"
+   ]
+  ]
+ },
+ {
+  "id": "R7",
+  "categoria": "local",
+  "pedido": "Procure nas minhas experiências o que já aprendi sobre lentidão do modelo.",
+  "aceitaveis": [
+   [
+    "buscar_experiencia"
+   ]
+  ]
+ },
+ {
+  "id": "R8",
+  "categoria": "artigos",
+  "pedido": "Existe algum estudo sobre sono e memória em adolescentes?",
+  "aceitaveis": [
+   [
+    "artigos"
+   ],
+   [
+    "pesquisar"
+   ]
+  ]
+ }
+]

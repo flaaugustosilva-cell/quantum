@@ -259,6 +259,20 @@ class Orchestrator:
         )
 
     @staticmethod
+    def eh_caminho_sem_modelo(entrada):
+        """
+        True se o caminho normal resolve a entrada sem modelo: a recusa fixa
+        (revelar a memória, ignorar as regras) ou uma conta que a calculadora
+        reconhece. O planejador (I2) nem é consultado nesses casos.
+        """
+        if not isinstance(entrada, str):
+            return False
+        if Orchestrator.eh_pedido_para_revelar_memoria(entrada):
+            return True
+        expressao = Orchestrator.extrair_expressao(entrada)
+        return Orchestrator._parece_expressao_matematica(expressao)
+
+    @staticmethod
     def is_web_search_request(entrada):
         return Orchestrator.extrair_consulta_pesquisa(entrada) is not None
 

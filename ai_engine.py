@@ -75,6 +75,12 @@ def _recusa_por_modelo_sem_pensamento(erro):
 # com pensamento (47–145 s, com um estouro de 180 s): fica desligado.
 OLLAMA_PENSAR_ANALISE = False
 
+# Planejador de pedidos (I2): sempre o modelo LOCAL, sem pensamento, temperatura
+# 0 e saída curta (um JSON pequeno). Tempo limite próprio: planejar que demora
+# demais não vale a pena e o QUANTUM segue pelo caminho normal.
+OLLAMA_PLANO_TIMEOUT = 60
+OLLAMA_PLANO_NUM_PREDICT = 400
+
 _AVISO_ATUALIZAR_OLLAMA = (
     "O Ollama instalado não aceita desligar o pensamento (parâmetro "
     "'think'). Atualize o Ollama e a biblioteca (pip install -U ollama)."
@@ -452,6 +458,75 @@ class OllamaProvider(AIProvider):
             ),
             "eval_count": campo(resposta, "eval_count"),
         }
+
+
+    def gerar_plano(self, prompt, esquema=None, modelo=None):
+        """Planejamento local (I2): devolve {"texto": ...} com o JSON do plano.
+
+        Só o modelo local (nunca nuvem). `modelo` é o modelo do planejador (o
+        Nucleo passa sempre o medido, `planejador.MODELO_PLANEJADOR`), sem
+        mexer no modelo do chat; sem ele, usa o modelo atual deste provedor
+        (é o que o `avaliar_planejador.py` mede). Tenta limitar a saída pelo
+        esquema JSON; se o Ollama não aceitar, tenta `format="json"` e, por
+        último, sem formato (o validador do planejador confere tudo de
+        qualquer jeito).
+        """
+        modelo_plano = self.modelo if modelo is None else modelo
+        if not nome_modelo_ollama_valido(modelo_plano):
+            raise ErroProvedor("Nome de modelo inválido para o planejador.")
+        if modelo_ollama_e_de_nuvem(modelo_plano):
+            raise _erro_modelo_de_nuvem_no_local(modelo_plano)
+        cliente = getattr(self, "_cliente_plano", None)
+        if cliente is None:
+            cliente = ollama.Client(
+                host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_PLANO_TIMEOUT
+            )
+            self._cliente_plano = cliente
+        formatos = ([esquema] if esquema else []) + ["json", None]
+        resposta = None
+        for posicao, formato in enumerate(formatos):
+            argumentos = {
+                "model": modelo_plano,
+                "messages": [{"role": "user", "content": prompt}],
+                "think": False,
+                "options": {
+                    "temperature": 0,
+                    "num_ctx": OLLAMA_NUM_CTX,
+                    "num_predict": OLLAMA_PLANO_NUM_PREDICT,
+                },
+            }
+            if formato is not None:
+                argumentos["format"] = formato
+            try:
+                resposta = cliente.chat(**argumentos)
+                break
+            except httpx.TimeoutException as erro:
+                raise ErroProvedor(
+                    f"O planejador local demorou mais de {OLLAMA_PLANO_TIMEOUT} segundos."
+                ) from erro
+            except ConnectionError as erro:
+                raise ErroProvedor("Não consegui conectar ao Ollama. Ele está aberto?") from erro
+            except TypeError as erro:
+                if "think" in str(erro):
+                    raise ErroProvedor(_AVISO_ATUALIZAR_OLLAMA) from erro
+                raise ErroProvedor(f"Erro inesperado no modelo local: {erro}") from erro
+            except ollama.ResponseError as erro:
+                ultimo_formato = posicao == len(formatos) - 1
+                if erro.status_code == 400 and not ultimo_formato:
+                    continue  # o Ollama não aceitou este formato: tenta o próximo
+                if erro.status_code == 400 and "think" in str(erro.error).lower():
+                    raise ErroProvedor(_AVISO_ATUALIZAR_OLLAMA) from erro
+                raise ErroProvedor(
+                    f"O Ollama retornou um erro (código {erro.status_code}): {erro.error}"
+                ) from erro
+            except Exception as erro:
+                raise ErroProvedor(f"Erro inesperado no modelo local: {erro}") from erro
+
+        mensagem = _campo_resposta(resposta, "message")
+        texto = _campo_resposta(mensagem, "content")
+        if not isinstance(texto, str) or not texto.strip():
+            raise ErroProvedor("O modelo local não retornou texto.")
+        return {"texto": texto.strip()}
 
 
 # ============================================================
@@ -892,6 +967,14 @@ class AIEngine:
         if not self.provedor_atual_eh_local():
             raise ErroProvedor("A análise de fontes está disponível só no modo local.")
         return self.obter_provedor().gerar_analise(prompt)
+
+    def gerar_plano(self, prompt, esquema=None, modelo=None):
+        """Planejamento de pedidos (I2): SEMPRE o modelo local, qualquer que seja
+        o modo de conversa. O texto do planejador nunca vai à nuvem. `modelo`
+        escolhe o modelo local do plano sem trocar o modelo do chat."""
+        return self.provedores[PROVEDOR_LOCAL].gerar_plano(
+            prompt, esquema, modelo=modelo
+        )
 
     def status_analise_nuvem(self):
         """Estado da análise de fontes na nuvem (só a chave; sem pedido à internet)."""

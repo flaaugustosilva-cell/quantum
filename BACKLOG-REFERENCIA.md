@@ -482,6 +482,9 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   **fase 1 depois do item 12 e antes da auditoria de marco (13)**, para a interface
   entrar no escopo da auditoria como entrada nova; **fase 2 só depois da T29 (15)**,
   quando existir ação que peça aprovação e o fluxo do terminal já estiver provado.
+- **DESENHO FEITO em 22/10/2026: opção B (tkinter), perguntas todas no terminal na fase 1.**
+  O que vale é o [`docs/t30_interface.md`](docs/t30_interface.md); o texto abaixo sobre a opção A
+  (servidor, token, `Host`/`Origin`, escape) fica só como histórico da escolha.
 - **Desenho a decidir primeiro (Opus, alto, uma rodada):** duas opções e a escolha
   fica registrada no desenho. **(A) página local** servida só em `127.0.0.1`, aberta no
   navegador: mais agradável e a mais usada, mas abre uma porta no computador.

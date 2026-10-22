@@ -2,6 +2,8 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **T30 — desenho da interface (22/10/2026, direto no `main`, só documentação, v1.20.2)** — o Flavio escolheu a opção **B, janela tkinter** (sem porta nem rede nova; texto puro por natureza) e que, na fase 1, toda pergunta (portão e s/n de `pesquisar`/`wikipedia`/`artigos`) seja respondida no terminal. Desenho em `docs/t30_interface.md`; a fase 1 (`janela.py`) segue como item 5.
+
 - **Teste-sentinela de `dados/` (22/10/2026, ramo `teste-sentinela-dados`, sem mudança de versão: v1.20.2)** — `tests/__init__.py` tira uma foto de `dados/` (nome, tamanho e data, via `os.stat`; nunca abre os arquivos) antes de qualquer teste; `tests/test_zz_sentinela_dados.py` roda por último e falha se a suíte criou, apagou ou alterou algo em `dados/`. Ferramenta em `tests/sentinela_dados.py`, com testes próprios. 1516 testes OK.
 
 - **Script `atualizar-clones.ps1` (22/10/2026, ramo `atualizar-clones`, sem mudança de versão: v1.20.2)** — `ferramentas/atualizar-clones.ps1`: nos clones `quantum-gemini` e `QUANTUM`, só se o ramo for `main`, faz `fetch --prune`, `pull --ff-only` e mostra o último commit; fora do `main`, pula e avisa. Sem checkout, reset, clean nem `dados/`. Teste em `tests/test_scripts_apoio.py`; o fim de cada tarefa (PROJETO.md) passa a rodá-lo depois do push do `main`.

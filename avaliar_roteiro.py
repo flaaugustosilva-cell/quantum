@@ -146,6 +146,13 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         pendente["mensagem"] = None
 
     def input_falso(prompt=""):
+        if prompt.startswith("Executar? (s/n)"):
+            # v1.20.1: "Pesquise…" agora pede s/n antes de enviar a consulta. O
+            # roteiro é uma medição que o Flavio inicia de propósito: o "s" é dado
+            # aqui, sem consumir a próxima mensagem do roteiro nem parar o tempo.
+            # Vale para QUALQUER "Executar? (s/n)" (pesquisa, wikipedia, artigos…).
+            registrar(f"{prompt}s")
+            return "s"
         fechar_mensagem_anterior()
         if estado["limite_nuvem"] or estado.get("ctrl_c"):
             # Depois de um 429, os próximos pedidos também falhariam.

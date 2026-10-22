@@ -31,8 +31,11 @@ class TestCtrlCConsultas(unittest.TestCase):
             self.assertEqual(memoria.mensagens, [])
 
     def test_ctrl_c_em_pesquisar_volta_ao_prompt(self):
-        with patch.object(main, "pesquisar_web", side_effect=KeyboardInterrupt):
-            memoria, engine, saida = rodar(["pesquisar o que é um átomo"])
+        with (
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(main, "pesquisar_web", side_effect=KeyboardInterrupt),
+        ):
+            memoria, engine, saida = rodar(["pesquisar o que é um átomo", "s"])
         self.assertIn("Consulta interrompida.", saida)
         self.assertIn("QUANTUM encerrado.", saida)
         engine.gerar_resposta.assert_not_called()

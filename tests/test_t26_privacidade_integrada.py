@@ -539,6 +539,7 @@ class TestPrivacidadeIntegrada(unittest.TestCase):
         saem sozinhos, sem contexto. Depois, o mesmo na nuvem."""
         comandos = [
             "pesquisar fotossíntese",
+            "s",  # v1.20.1: a pesquisa web pede s/n antes de enviar
             "wikipedia fotossíntese",
             "artigos fotossíntese",
             "ler https://exemplo.org/pagina",

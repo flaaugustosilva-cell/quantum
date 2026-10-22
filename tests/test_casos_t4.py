@@ -359,7 +359,7 @@ class TestRoteiroBlocoB(unittest.TestCase):
 
         # Com chave da Tavily (falsa: a pesquisa em si é simulada).
         os.environ["TAVILY_API_KEY"] = "CHAVE-FALSA-DE-TESTE"
-        memoria, engine, eventos, saida = self.executar_main([frase, "sair"])
+        memoria, engine, eventos, saida = self.executar_main([frase, "s", "sair"])
 
         self.assertIn(("pesquisa", consulta), eventos)
         indice_aviso = next(

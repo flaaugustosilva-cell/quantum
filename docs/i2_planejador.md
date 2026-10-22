@@ -38,8 +38,8 @@ mostra na tela e executa **um passo de cada vez**, com o consentimento de sempre
 Ordem de precedência real no `Nucleo._processar` (conferida na revisão de 21/10):
 comandos exatos (inclusive `ler <link>`, `wikipedia …`, `artigos …`) → A2 de `wikipedia`,
 `artigos` e `buscar experiencia` → **caminho antigo de pesquisa web** (`pesquise…`,
-`pesquisar…`, `procure na internet…`, `pesquisa quem/qual/sobre…`: envia a consulta **sem s/n**,
-só com aviso do serviço; já existia no `main`, tarefa própria para corrigir) → ajuda/versão →
+`pesquisar…`, `procure na internet…`, `pesquisa quem/qual/sobre…`: **desde a v1.20.1 mostra a
+consulta e pede s/n** antes de enviar; até a v1.20.0 enviava sem perguntar) → ajuda/versão →
 sugestão de comando → nome → respostas da memória → demais propostas A2 → **planejador** →
 recusa, calculadora e conversa (pelo orquestrador). Recusa e conta nunca consultam o
 planejador (`eh_caminho_sem_modelo`).
@@ -97,9 +97,9 @@ planejador (`eh_caminho_sem_modelo`).
 5. O plano não é gravado na auditoria do portão (só `ler` já é). Possível tarefa futura:
    registro local só de números.
 6. O modo de medição na nuvem **não existe**: precisa de exceção (abaixo).
-7. O caminho antigo de pesquisa web (frases que começam com "pesquise…" etc.) vem antes do
-   planejador e envia a consulta **sem s/n**. Não foi criado pelo I2 (já existia no `main`), mas
-   contraria a regra D9-b; fica para tarefa própria logo depois de juntar.
+7. ~~O caminho antigo de pesquisa web enviava a consulta sem s/n.~~ **Corrigido na v1.20.1**
+   (ramo `pesquisa-web-sn`): as frases que começam com "pesquise…" etc. ainda vêm antes do
+   planejador, mas agora mostram a consulta exata e pedem s/n.
 8. A conferência "argumento relacionado ao pedido" exige só **uma** palavra do pedido: o modelo
    pode acrescentar palavras ao termo de busca. Não é vazamento automático (o modelo só vê o
    pedido e a consulta exata aparece antes do s/n), mas o certo é exigir todas as palavras

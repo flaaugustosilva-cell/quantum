@@ -330,7 +330,7 @@ class TestTavilyNoMain(ComChave):
             patch.object(web_search.httpx, "post", post_espiao),
             patch(
                 "builtins.input",
-                side_effect=["Pesquise quem descobriu o elétron", "sair"],
+                side_effect=["Pesquise quem descobriu o elétron", "s", "sair"],
             ),
             patch("builtins.print", print_falso),
         ):

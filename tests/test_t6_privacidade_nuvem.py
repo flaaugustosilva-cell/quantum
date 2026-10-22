@@ -361,7 +361,7 @@ class TestAvisoPesquisaWeb(unittest.TestCase):
             patch.object(main, "AIEngine", return_value=engine),
             patch.object(main, "carregar_fatos", return_value={"usuario": {}, "quantum": {}}),
             patch.object(main, "pesquisar_web", side_effect=registrar_pesquisa),
-            patch("builtins.input", side_effect=["pesquisar consulta", "sair"]),
+            patch("builtins.input", side_effect=["pesquisar consulta", "s", "sair"]),
             patch("builtins.print", side_effect=lambda *a, **k: eventos.append(("print", " ".join(map(str, a))))),
         ):
             main.main()

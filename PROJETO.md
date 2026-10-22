@@ -171,7 +171,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Contexto:** conteúdo com várias linhas é delimitado com `  │` para não
   forjar rótulos como "Sistema:" ou "QUANTUM (verificada):".
 - **Pesquisa web:** avisa antes de enviar a consulta sempre que ela vai para
-  um serviço diferente do provedor atual, dizendo qual.
+  um serviço diferente do provedor atual, dizendo qual. Desde a v1.20.1 a consulta
+  exata e o destino aparecem na tela e a pesquisa só sai do computador depois de
+  `s`/`sim` do Flavio (regra D9-b, nível 2); o serviço anunciado é o que recebe a consulta.
 - **Experiências (T14):** `dados/quantum_experiencias.jsonl` fica fora do Git e só
   recebe linhas pelo comando explícito `registrar experiencia`, após
   confirmação do Flavio. As respostas do registro não vão à memória de

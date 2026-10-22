@@ -36,7 +36,7 @@ mostra na tela e executa **um passo de cada vez**, com o consentimento de sempre
 5. Falha, recusa do usuário (n) ou freio (`parar`) interrompem o resto do plano.
 
 Ordem de precedência real no `Nucleo._processar` (conferida na revisão de 21/10):
-comandos exatos (inclusive `ler <link>`, `wikipedia …`, `artigos …`) → A2 de `wikipedia`,
+comandos exatos (inclusive `ler <link>`; `wikipedia …` e `artigos …` pedem s/n desde a v1.20.2) → A2 de `wikipedia`,
 `artigos` e `buscar experiencia` → **caminho antigo de pesquisa web** (`pesquise…`,
 `pesquisar…`, `procure na internet…`, `pesquisa quem/qual/sobre…`: **desde a v1.20.1 mostra a
 consulta e pede s/n** antes de enviar; até a v1.20.0 enviava sem perguntar) → ajuda/versão →

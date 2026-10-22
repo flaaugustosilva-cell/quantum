@@ -24,7 +24,7 @@ class TestCtrlCConsultas(unittest.TestCase):
             with patch.object(
                 main, "_FONTES_CIENTIFICAS", self._fontes_que_interrompem()
             ):
-                memoria, engine, saida = rodar([comando])
+                memoria, engine, saida = rodar([comando, "s"])
             self.assertIn("Consulta interrompida.", saida)
             self.assertIn("QUANTUM encerrado.", saida)  # o laço continuou
             engine.gerar_resposta.assert_not_called()
@@ -45,7 +45,7 @@ class TestCtrlCConsultas(unittest.TestCase):
         with patch.object(
             main, "_FONTES_CIENTIFICAS", self._fontes_que_interrompem()
         ):
-            memoria, engine, saida = rodar(["wikipedia átomo", "Pergunta?"])
+            memoria, engine, saida = rodar(["wikipedia átomo", "s", "Pergunta?"])
         self.assertIn("Consulta interrompida.", saida)
         self.assertIn("QUANTUM: Resposta do modelo.", saida)
         engine.gerar_resposta.assert_called_once()

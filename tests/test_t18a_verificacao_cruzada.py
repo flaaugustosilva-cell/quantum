@@ -36,6 +36,8 @@ def rodar(entradas, provedor_inicial="local", historico=None, fatos=None,
         patch.object(main, "carregar_fatos", return_value=fatos or {
             "usuario": {}, "quantum": {"nome": "QUANTUM"},
         }),
+        # Nunca grava os fatos reais: "Meu nome é…" num teste chamaria salvar_fatos.
+        patch.object(main, "salvar_fatos"),
         patch("builtins.input", side_effect=list(entradas) + ["sair"]),
         patch("builtins.print") as impressao,
     ):

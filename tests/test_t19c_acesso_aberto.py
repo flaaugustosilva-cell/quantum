@@ -193,23 +193,23 @@ class TestDicaNoMain(unittest.TestCase):
 
     def test_dica_aparece_quando_ha_texto_aberto(self):
         _, _, saida = self.executar(
-            ["artigos fotossíntese"], artigos=self.artigos_com([LINK_ABERTO])
+            ["artigos fotossíntese", "s"], artigos=self.artigos_com([LINK_ABERTO])
         )
         self.assertIn("Para ler um texto aberto", saida)
         self.assertIn("só vai à Jina Reader se você digitar", saida)
 
     def test_sem_texto_aberto_nao_ha_dica(self):
-        _, _, saida = self.executar(["artigos fotossíntese"], artigos=self.artigos_com([]))
+        _, _, saida = self.executar(["artigos fotossíntese", "s"], artigos=self.artigos_com([]))
         self.assertNotIn("Para ler um texto aberto", saida)
 
     def test_wikipedia_nao_ganha_dica(self):
-        _, _, saida = self.executar(["wikipedia átomo"])
+        _, _, saida = self.executar(["wikipedia átomo", "s"])
         self.assertNotIn("Para ler um texto aberto", saida)
 
     def test_artigos_nunca_dispara_leitura_nem_modelo(self):
         with patch.object(main, "consultar_pagina") as leitura:
             engine, _, _ = self.executar(
-                ["artigos fotossíntese"], artigos=self.artigos_com([LINK_ABERTO])
+                ["artigos fotossíntese", "s"], artigos=self.artigos_com([LINK_ABERTO])
             )
         leitura.assert_not_called()
         engine.gerar_resposta.assert_not_called()
@@ -217,7 +217,7 @@ class TestDicaNoMain(unittest.TestCase):
 
     def test_analisar_depois_de_artigos_continua_recusando(self):
         engine, _, saida = self.executar(
-            ["artigos fotossíntese", "analisar"],
+            ["artigos fotossíntese", "s", "analisar"],
             artigos=self.artigos_com([LINK_ABERTO]),
         )
         self.assertIn("só Wikipédia e pesquisa web podem", saida)

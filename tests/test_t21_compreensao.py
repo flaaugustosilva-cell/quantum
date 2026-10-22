@@ -807,6 +807,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
 
         orquestrador.executar.side_effect = executar
         porta = Mock()
+        porta.freio_acionado = False  # um Mock puro contaria como freio ligado
         if resultado_pagina is not None:
             porta.propor.return_value = {
                 "executada": True,
@@ -901,7 +902,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
                 engine = EngineFalsa()
                 _, _, orquestrador, _, _, _ = self.rodar(
                     [
-                        "wikipedia quantrita",
+                        "wikipedia quantrita", "s",
                         entrada,
                         "",
                         "sair",
@@ -923,7 +924,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
     def test_pergunta_e_fontes_sao_os_unicos_dados_enviados(self):
         engine = EngineFalsa()
         self.rodar(
-            ["wikipedia quantrita", "analisar", "Explique o ensaio.", "sair"],
+            ["wikipedia quantrita", "s", "analisar", "Explique o ensaio.", "sair"],
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(),
         )
@@ -936,7 +937,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
     def test_fonte_wikipedia_mostrada_tem_hash_do_texto_usado(self):
         engine = EngineFalsa()
         _, _, _, _, saida, _ = self.rodar(
-            ["wikipedia quantrita", "analisar", "", "sair"],
+            ["wikipedia quantrita", "s", "analisar", "", "sair"],
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(),
         )
@@ -951,7 +952,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         ):
             self.rodar(
                 [
-                    "wikipedia quantrita",
+                    "wikipedia quantrita", "s",
                     "analisar",
                     "",
                     "analisar",
@@ -968,7 +969,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         ordem = (FIXTURES / "pedido_prompt_pt.txt").read_text(encoding="utf-8")
         engine = EngineFalsa()
         _, _, _, _, saida, _ = self.rodar(
-            ["wikipedia quantrita", "analisar", "não", "sair"],
+            ["wikipedia quantrita", "s", "analisar", "não", "sair"],
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(ordem),
         )
@@ -988,7 +989,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         engine = EngineComInterrupcao()
         _, _, _, _, saida, _ = self.rodar(
             [
-                "wikipedia quantrita",
+                "wikipedia quantrita", "s",
                 "analisar",
                 "sair",
             ],
@@ -1003,7 +1004,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         ordem = (FIXTURES / "pedido_prompt_pt.txt").read_text(encoding="utf-8")
         engine = EngineFalsa()
         self.rodar(
-            ["wikipedia quantrita", "analisar", "sim", "", "sair"],
+            ["wikipedia quantrita", "s", "analisar", "sim", "", "sair"],
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(ordem),
         )
@@ -1026,7 +1027,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         resultado = self.resultado_wikipedia()
         engine_artigos = EngineFalsa()
         _, _, _, _, saida_artigos, _ = self.rodar(
-            ["artigos quantrita", "analisar", "sair"],
+            ["artigos quantrita", "s", "analisar", "sair"],
             engine=engine_artigos,
             resultado_fonte=resultado,
         )
@@ -1056,7 +1057,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
     def test_nome_de_modelo_cloud_recusa_sem_chamar_modelo(self):
         engine = EngineFalsa(modelo="x:1b-cloud")
         self.rodar(
-            ["wikipedia quantrita", "analisar", "sair"],
+            ["wikipedia quantrita", "s", "analisar", "sair"],
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(),
         )
@@ -1066,7 +1067,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         ordem = (FIXTURES / "pedido_prompt_pt.txt").read_text(encoding="utf-8")
         engine = EngineFalsa(modelo="qwen3:0.6b")
         _, _, _, _, saida, _ = self.rodar(
-            ["wikipedia quantrita", "analisar", "sair"],
+            ["wikipedia quantrita", "s", "analisar", "sair"],
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(ordem),
         )
@@ -1087,7 +1088,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
                 engine = EngineFalsa()
                 _, _, _, _, saida, _ = self.rodar(
                     [
-                        "wikipedia quantrita",
+                        "wikipedia quantrita", "s",
                         "analisar",
                         interrupcao,
                         "sair",
@@ -1103,7 +1104,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             with self.subTest(interrupcao=type(interrupcao).__name__):
                 engine = EngineFalsa()
                 _, _, _, _, saida, _ = self.rodar(
-                    ["wikipedia quantrita", "analisar", interrupcao, "sair"],
+                    ["wikipedia quantrita", "s", "analisar", interrupcao, "sair"],
                     engine=engine,
                     resultado_fonte=self.resultado_wikipedia(),
                 )
@@ -1116,7 +1117,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
                 engine = EngineFalsa()
                 engine.gerar_analise = Mock(side_effect=interrupcao)
                 engine, memoria, _, _, saida, _ = self.rodar(
-                    ["wikipedia quantrita", "analisar", "", "sair"],
+                    ["wikipedia quantrita", "s", "analisar", "", "sair"],
                     engine=engine,
                     resultado_fonte=self.resultado_wikipedia(),
                 )
@@ -1132,7 +1133,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             patch.object(main.PortaoAutorizacao, "propor") as propor,
         ):
             engine, memoria, orquestrador, porta, _, _ = self.rodar(
-                ["wikipedia quantrita", "analisar", "", "sair"],
+                ["wikipedia quantrita", "s", "analisar", "", "sair"],
                 engine=engine,
                 resultado_fonte=self.resultado_wikipedia(),
             )
@@ -1151,7 +1152,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         engine = EngineFalsa()
         _, _, _, _, saida, _ = self.rodar(
             [
-                "wikipedia quantrita",
+                "wikipedia quantrita", "s",
                 "analisar",
                 "x" * (compreensao.LIMITE_PERGUNTA + 1),
                 "sair",
@@ -1165,7 +1166,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
     def test_saida_com_janela_invalida_nao_e_mostrada(self):
         engine = EngineFalsa(analise=resposta_falsa(done_reason="length"))
         _, _, _, _, saida, _ = self.rodar(
-            ["wikipedia quantrita", "analisar", "", "sair"],
+            ["wikipedia quantrita", "s", "analisar", "", "sair"],
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(),
         )
@@ -1535,7 +1536,7 @@ class TestCitacaoMultilinhaT21h(unittest.TestCase):
     def _saida_do_g5(self, texto=SAIDA_G5_MULTILINHA):
         engine = EngineFalsa(analise=resposta_falsa(texto))
         _, _, _, _, saida, _ = self.rodar(
-            ["wikipedia quantrita", "analisar", "sim", "", "sair"],
+            ["wikipedia quantrita", "s", "analisar", "sim", "", "sair"],
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(ORDEM_DIRETA),
         )

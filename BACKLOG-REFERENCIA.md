@@ -536,6 +536,44 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   usuário, voz, aplicativo de celular. Isso é "servidor remoto", que está em
   "Adiado de propósito".
 
+### T31 — Segurança contra malware (pedido do Flavio em 22/10/2026; item 15, depois da 14)
+- **Por quê:** o Flavio vai fazer muitas buscas e pesquisas e quer proteção contra malware. **Honestidade
+  do escopo:** nenhum programa protege contra "qualquer" malware, e o QUANTUM não substitui o Windows
+  Security nem um antivírus. A meta é **defesa em camadas, verificável**, dizendo sempre o que **não** cobre.
+  Etapa do ciclo: perceber e investigar. Autonomia: observação, diagnóstico e proposta; **nunca remove,
+  baixa, executa nem altera nada sozinho**.
+- **O que já protege hoje (registrar e provar com teste, não prometer):** o QUANTUM nunca executa o que lê
+  (sem `eval`, `exec`, `subprocess`, `os.system`); resultados de pesquisa só são mostrados, como texto limpo;
+  `ler` só envia o link digitado à Jina Reader, com portão; nada é baixado.
+- **Desenho a decidir (Opus, alto, uma rodada):** (1) verificação de leitura do estado do PC no `sistema`:
+  Windows Security ativo, atualizações pendentes, firewall (T20c, portas em escuta, entra aqui); (2) checagem
+  de **hash** de um arquivo, nunca do arquivo: só o hash sai, com aviso e s/n (nível 2), contra uma base
+  pública; (3) triagem de **link** antes do `ler` (domínio estranho, encurtador, `http`, extensão executável);
+  (4) auditoria do próprio código por regras fixas (T20b); (5) um guia curto de higiene para o navegador.
+  Fora do escopo: quarentena ou remoção automática, varredura de disco por conta própria, enviar arquivos.
+- **Depende de:** a trilha T20 (itens 7, 8 e 9) e, para qualquer comando novo que saia do computador, da
+  regra D9-b (mostrar o exato e pedir s/n). Pronto: testes de que nada é executado, baixado nem enviado
+  sem s/n; revisão independente Opus alto.
+
+### T32 — QUANTUM sempre disponível (pedido do Flavio em 22/10/2026; item 16, depois da 14 e da 15)
+- **Por quê:** o Flavio quer chamar o QUANTUM sem abrir janela, app nem terminal, e que ele esteja pronto
+  assim que o aparelho ligar. Etapa: perceber. Autonomia: a mesma de hoje (observação e proposta).
+- **Pontos de desenho (Opus, alto, uma rodada), com os riscos:**
+  1. **Início com o Windows:** tarefa do Agendador de Tarefas no login do usuário, sem janela. Fácil de
+     desligar e de ver que está ativa.
+  2. **Como chamar:** atalho de teclado ou ícone na bandeja que abre a janela tkinter da T30 (opção B, sem
+     porta de rede). "Atender" por voz é a ideia **adiada** (voz); só entra com decisão separada.
+  3. **8 GB de RAM:** o processo ocioso fica leve; o Ollama e o modelo local só sobem quando o Flavio chama
+     (um modelo carregado o tempo todo ocupa a RAM).
+  4. **Segurança:** um programa sempre ativo é superfície de ataque maior. Nenhuma porta de rede (reuso da
+     opção B), nada de `0.0.0.0`, `dados/` intocado, `parar` sempre disponível.
+  5. **Aprovação do portão:** hoje as aprovações são **só no terminal**. Sem terminal, nenhuma ação que
+     peça `s` ou a frase `CONFIRMO A ACAO IRREVERSIVEL` pode rodar: por isso esta tarefa **depende da 14**
+     (aprovação autenticada pela interface). Até lá, o modo sempre ativo só conversa e pesquisa com s/n
+     respondido na própria janela, se a 14 permitir.
+- **Depende de:** 14 (T30 fase 2) e 15 (T31). Pronto: testes de que o início não abre porta, não grava em
+  `dados/` e respeita o freio; revisão independente Opus alto.
+
 ## Depois
 
 - **I2c: o que a revisão independente deixou (22/10/2026, v1.20.2; baixa gravidade, registrado, NÃO corrigido).** (1) A2 de `wikipedia`/`artigos` não confere o limite de 200 caracteres antes do s/n (pergunta e só depois dá o erro; `proposta_comando.py`). (2) A2: com acento decomposto (NFD) o termo pode vir com pedaço da frase (`pesquise na wikipédia sobre xátomo` → `wikipedia re xátomo`); o que aparece é o que sai, mas normalizar a entrada para NFC antes. (3) O aviso "A consulta será enviada…" aparece duas vezes depois do `s` (também em `pesquisar`). (4) `ler <link>` exato mostra o aviso da Jina Reader antes de o portão recusar por freio. (5) A ajuda de `wikipedia`/`artigos` (`comandos.py`) não diz que pedem s/n. (6) Casos de teste que faltam: quebra de linha no termo, borda de 200 caracteres.

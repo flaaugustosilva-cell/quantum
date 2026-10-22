@@ -769,6 +769,11 @@ def executar_avaliacao(
             estado["sem_saida_registrada"] = False
 
     def proxima_entrada(prompt):
+        if prompt.startswith("Executar? (s/n)"):
+            # v1.20.1: "Pesquise…" pede s/n antes de enviar a consulta (aqui a
+            # pesquisa é simulada pelo avaliador): o "s" não consome nenhum caso. Vale para
+            # QUALQUER "Executar? (s/n)", não só a pesquisa.
+            return "s"
         if prompt.startswith("Você:"):
             finalizar_tempo()
             avancar_caso()

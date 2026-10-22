@@ -502,7 +502,9 @@ class TestIntegracaoPropostaNivel2(BaseIntegracaoA2):
         ):
             resultado = nucleo.processar("buscar na internet sobre relatividade")
             self.assertTrue(resultado)
-            mock_pesq.assert_called_once_with("pesquisar relatividade")
+            # v1.20.1: o envio usa o serviço já anunciado no s/n (None = sem chave no teste).
+            mock_pesq.assert_called_once()
+            self.assertEqual(mock_pesq.call_args.args[0], "pesquisar relatividade")
             mock_modelo.assert_not_called()
 
         texto = canal.texto()

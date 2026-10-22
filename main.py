@@ -108,7 +108,7 @@ from memory import (
     selecionar_historico,
 )
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
-from web_search import pesquisar_web, servico_pesquisa_web
+from web_search import MAX_CONSULTA as MAX_CONSULTA_PESQUISA, pesquisar_web, servico_pesquisa_web
 from fontes_cientificas import buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 from autorizacao import PortaoAutorizacao, REGISTRO_FERRAMENTAS
@@ -191,7 +191,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.20.0"
+VERSAO = "1.20.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -848,6 +848,9 @@ def mostrar_pagina(resultado):
         escrever("  │ … (texto cortado em 20 mil caracteres)")
     escrever(f"Link: {resultado['url']}\n")
 
+
+# `_executar_pesquisa_web` escolhe o serviço quando quem chama ainda não escolheu.
+_SERVICO_NAO_ESCOLHIDO = object()
 
 MOTIVO_LER_COMANDO = "Comando 'ler' digitado pelo Flavio; leitura externa solicitada."
 # I2: um `ler` que veio de um plano é registrado como tal na auditoria do portão.
@@ -1571,8 +1574,44 @@ class Nucleo:
         finally:
             self.interrupcao_confirmacao["ocorreu"] = False
 
-    def _executar_pesquisa_web(self, entrada_ou_comando):
+    def _pesquisa_web_com_confirmacao(self, entrada):
+        """Pedido de pesquisa web digitado ("pesquise…", "pesquisar…", "procure na
+        internet…", "pesquisa quem/qual/sobre…"): a consulta EXATA e o destino
+        aparecem na tela e só saem do computador depois do s/n (regra D9-b, nível 2),
+        pelo mesmo caminho de confirmação das propostas da A2."""
+        consulta = self.orquestrador.extrair_consulta_pesquisa(entrada)
+        if not isinstance(consulta, str) or not consulta:
+            # Sem consulta nada é enviado: segue a mensagem de erro de sempre.
+            self._executar_pesquisa_web(entrada)
+            return
+        # `isprintable` recusa controle, invisível, uso privado, não atribuído e
+        # separadores de linha: o que aparece na tela é o que sai.
+        if not consulta.isprintable():
+            escrever(
+                "\n⚠️ A consulta tem caracteres de controle ou invisíveis; "
+                "nada foi enviado. Digite o pedido de novo.\n"
+            )
+            return
+        # O que aparece na tela tem de ser exatamente o que vai sair.
+        if self.orquestrador.extrair_consulta_pesquisa(f"pesquisar {consulta}") != consulta:
+            escrever("\n⚠️ Não consegui montar a consulta com segurança; nada foi enviado.\n")
+            return
+        # O serviço anunciado na tela é o MESMO que recebe a consulta: ele é
+        # escolhido uma vez, aqui, e segue até o envio.
         servico = servico_pesquisa_web()
+        if servico is None or len(consulta) > MAX_CONSULTA_PESQUISA:
+            # Nada sairia: mostra o erro de sempre, sem pedir s/n à toa.
+            self._executar_pesquisa_web(entrada)
+            return
+        destino = nome_do_provedor(servico)
+        self._tratar_proposta(PropostaComando(
+            comando="pesquisar", argumento=consulta, nivel=2, destino=destino,
+            comando_completo=f"pesquisar {consulta}",
+        ), servico_pesquisa=servico)
+
+    def _executar_pesquisa_web(self, entrada_ou_comando, servico=_SERVICO_NAO_ESCOLHIDO):
+        if servico is _SERVICO_NAO_ESCOLHIDO:
+            servico = servico_pesquisa_web()
         if servico is not None and self.engine.provedor_atual != servico:
             escrever(
                 f"⚠️ A pesquisa web enviará a consulta à "
@@ -1607,11 +1646,16 @@ class Nucleo:
             fontes,
         )
 
-    def _tratar_proposta(self, proposta, motivo_ler=MOTIVO_LER_COMANDO):
+    def _tratar_proposta(
+        self, proposta, motivo_ler=MOTIVO_LER_COMANDO,
+        servico_pesquisa=_SERVICO_NAO_ESCOLHIDO,
+    ):
         """Trata e executa (ou pede confirmação para) uma proposta de comando (A2).
 
         `motivo_ler` é o que a auditoria do portão registra num `ler` (o
-        planejador do I2 passa `MOTIVO_LER_PLANO`).
+        planejador do I2 passa `MOTIVO_LER_PLANO`). `servico_pesquisa` é o
+        serviço de pesquisa já anunciado em `proposta.destino`: o envio usa
+        esse mesmo serviço (sem ele, é escolhido na hora do envio).
         """
         if proposta.nivel == 1:
             escrever(f"→ Proposta: {proposta.comando_completo}")
@@ -1635,6 +1679,16 @@ class Nucleo:
             return True
 
         # Nível 2: Sai da máquina -> propõe o comando pronto, diz o destino e pede s/n
+        if self.portao.freio_acionado:
+            escrever(f"\n🛑 {MSG_FREIO}\n")
+            return True
+        # O que aparece na tela tem de ser o que sai: recusa controle/invisíveis.
+        if not str(proposta.argumento or "").isprintable():
+            escrever(
+                "\n⚠️ O pedido tem caracteres de controle ou invisíveis; "
+                "nada foi enviado. Digite o pedido de novo.\n"
+            )
+            return True
         escrever(f"→ Proposta: {proposta.comando_completo}")
         artigo = "ao" if proposta.destino == "OpenAlex" else "à"
         escrever(f"A consulta será enviada {artigo} {proposta.destino}.")
@@ -1653,7 +1707,11 @@ class Nucleo:
                 else:
                     self._executar_leitura_pagina(proposta.argumento, motivo_ler)
             elif proposta.comando == "pesquisar":
-                self._executar_pesquisa_web(f"pesquisar {proposta.argumento}")
+                comando_pesquisa = f"pesquisar {proposta.argumento}"
+                if servico_pesquisa is _SERVICO_NAO_ESCOLHIDO:
+                    self._executar_pesquisa_web(comando_pesquisa)
+                else:
+                    self._executar_pesquisa_web(comando_pesquisa, servico_pesquisa)
         else:
             escrever("Operação cancelada.")
         return True
@@ -1827,14 +1885,18 @@ class Nucleo:
             return True
 
         destino = ferramenta.destino
+        servico_escolhido = _SERVICO_NAO_ESCOLHIDO
         if nome == "pesquisar":
-            servico = servico_pesquisa_web()
-            destino = nome_do_provedor(servico) if servico else "Tavily"
+            # O serviço mostrado no s/n é o mesmo que recebe a consulta.
+            servico_escolhido = servico_pesquisa_web()
+            destino = (
+                nome_do_provedor(servico_escolhido) if servico_escolhido else "Tavily"
+            )
         fonte_antes = self.ultima_fonte
         self._tratar_proposta(PropostaComando(
             comando=comando, argumento=argumento, nivel=2, destino=destino,
             comando_completo=comando_equivalente(passo),
-        ), motivo_ler=MOTIVO_LER_PLANO)
+        ), motivo_ler=MOTIVO_LER_PLANO, servico_pesquisa=servico_escolhido)
         # Os executores gravam `ultima_fonte` só quando a consulta deu certo:
         # recusa do usuário, erro e Ctrl+C deixam tudo como estava.
         return self.ultima_fonte is not fonte_antes
@@ -1995,7 +2057,7 @@ class Nucleo:
             return self._tratar_proposta(proposta)
 
         if orquestrador.is_web_search_request(entrada):
-            self._executar_pesquisa_web(entrada)
+            self._pesquisa_web_com_confirmacao(entrada)
             return True
 
         entrada_normalizada = sem_acentos(entrada)
@@ -2075,6 +2137,7 @@ class Nucleo:
                 proposta = identificar_proposta(
                     entrada, servico_pesquisa=nome_servico_pesq
                 )
+                return self._tratar_proposta(proposta, servico_pesquisa=servico_pesq)
             return self._tratar_proposta(proposta)
 
         # Planejador de pedidos (I2): só ligado pelo usuário e só para frases que

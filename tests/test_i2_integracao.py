@@ -122,14 +122,16 @@ class TestOndeEntra(BaseI2):
         self.assertIn("Não posso revelar a memória", canal.texto())
 
     def test_pesquisa_por_comando_nao_consulta_o_planejador(self):
-        nucleo, _ = self.abrir()
+        nucleo, canal = self.abrir(["s"])  # v1.20.1: a pesquisa web pede s/n
         with (
             patch.object(nucleo.engine, "gerar_plano") as planejar,
             patch.object(nucleo, "_executar_pesquisa_web") as pesquisa,
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
         ):
             nucleo.processar("pesquise sobre fotossíntese")
         planejar.assert_not_called()
         pesquisa.assert_called_once()
+        self.assertEqual(canal.perguntas, ["Executar? (s/n): "])
 
     def test_frase_comum_passa_pelo_planejador_e_segue_ao_modelo_com_plano_vazio(self):
         nucleo, canal = self.abrir()
@@ -253,16 +255,19 @@ class TestPlanoExecuta(BaseI2):
     def test_pesquisar_mostra_o_destino_e_so_executa_com_s(self):
         nucleo, canal = self.abrir(["s"])
 
-        def pesquisar(comando):
+        def pesquisar(comando, servico=None):
             nucleo.ultima_fonte = {"tipo": "pesquisar", "fontes": [], "sha256": "x"}
 
         with (
             patch.object(nucleo.engine, "gerar_plano", return_value=plano(
                 [passo("pesquisar", consulta="telescópio James Webb")])),
             patch.object(nucleo, "_executar_pesquisa_web", side_effect=pesquisar) as web,
+            # Fixo: não depende de haver (ou não) TAVILY_API_KEY no computador.
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
         ):
             nucleo.processar("busque notícias do telescópio James Webb")
-        web.assert_called_once_with("pesquisar telescópio James Webb")
+        # O serviço mostrado no s/n é o mesmo passado ao envio.
+        web.assert_called_once_with("pesquisar telescópio James Webb", "tavily")
         self.assertIn("Executar? (s/n): ", canal.perguntas)
 
     def test_ler_so_com_link_do_pedido_e_continua_pelo_portao(self):

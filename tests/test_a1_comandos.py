@@ -81,6 +81,11 @@ class TestIntegracaoComandosA1(unittest.TestCase):
         }
         orquestrador = Mock()
         orquestrador.is_web_search_request.return_value = pedido_de_pesquisa_web
+        # A extração é a real; a v1.20.1 mostra a consulta e pede s/n antes de enviar.
+        from orchestrator import Orchestrator as OrquestradorReal
+        orquestrador.extrair_consulta_pesquisa.side_effect = (
+            OrquestradorReal.extrair_consulta_pesquisa
+        )
         orquestrador.executar.return_value = {
             "success": False,
             "error": "Pesquisa simulada.",
@@ -95,7 +100,7 @@ class TestIntegracaoComandosA1(unittest.TestCase):
                 return_value={"usuario": {}, "quantum": {"nome": "QUANTUM"}},
             ),
             patch.object(main, "Orchestrator", return_value=orquestrador),
-            patch.object(main, "servico_pesquisa_web", return_value=None) as servico,
+            patch.object(main, "servico_pesquisa_web", return_value="tavily") as servico,
             patch.object(main, "pesquisar_web") as pesquisar_web,
             patch.object(main, "consultar_fonte_cientifica") as fonte_cientifica,
             patch.object(main, "consultar_pagina") as ler_pagina,
@@ -167,14 +172,16 @@ class TestIntegracaoComandosA1(unittest.TestCase):
         (
             _, _, orquestrador, saida, _, _, _, _, _
         ) = self.executar_main(
-            ["Pesquise relatividade", "sair"],
+            ["Pesquise relatividade", "s", "sair"],
             pedido_de_pesquisa_web=True,
         )
+        self.assertIn("→ Proposta: pesquisar relatividade", saida)
 
         self.assertNotIn("Você quis dizer", saida)
+        # Depois do "s", o envio usa a consulta já mostrada na tela.
         orquestrador.executar.assert_called_once_with(
-            "Pesquise relatividade",
-            servico_pesquisa=None,
+            "pesquisar relatividade",
+            servico_pesquisa="tavily",
         )
 
     def test_wikipedia_com_termo_preserva_comando_cientifico(self):

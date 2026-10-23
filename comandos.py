@@ -12,6 +12,7 @@ COMANDOS = (
     ("pesquisar <consulta>", "Pesquisa na web pela consulta informada."),
     ("wikipedia <termo>", "Pesquisa um termo na Wikipédia."),
     ("artigos <termo>", "Pesquisa artigos científicos sobre um termo."),
+    ("cve <código>", "Consulta um CVE no NVD (ex.: cve CVE-2021-44228), só com a sua confirmação."),
     ("ler <link>", "Lê uma página após a autorização necessária."),
     ("analisar", "Analisa a última fonte mostrada (Wikipédia ou pesquisa); só no modo local."),
     ("analisar nuvem", "Analisa a última fonte no Ollama Cloud (nuvem), só com a sua confirmação."),

@@ -329,12 +329,7 @@ Programa de estudo (parte A) em `docs/ciberseguranca.md`.
 
 **Tarefas que nascem daqui** (cada uma com testes, em ramo próprio):
 
-- **T20a — consulta de CVE no NVD.** Comando `cve CVE-AAAA-NNNN`. Só sai o código
-  validado por regex fechada (`^CVE-\d{4}-\d{4,7}$`, nunca texto livre), com aviso
-  antes, igual à `wikipedia`. Resposta limitada e limpa (pela limpeza da T23),
-  só mostrada: não vai a modelo, memória nem fatos. Fica fora de
-  `PROVEDORES_NUVEM` (como Tavily e Jina). Etapa: investigar; autonomia:
-  observação. *Depois da T23.* Código: Sonnet médio; revisão: Opus alto (rede nova).
+- **T20a — feita em 23/10/2026 (v1.24.0):** `cve CVE-AAAA-NNNN`; ver `HISTORICO.md` e `consulta_cve.py`.
 - **T20b — feita em 23/10/2026 (v1.22.0):** `auditar codigo`; texto original em
   `docs/arquivo/backlog-concluido.md`, desenho em `docs/t20b_auditoria_codigo.md`.
 - **T20c — feita em 23/10/2026 (v1.23.0):** portas LISTEN no `sistema`; ver `HISTORICO.md`.

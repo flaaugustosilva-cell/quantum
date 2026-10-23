@@ -98,6 +98,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | **v1.21.0** (ramo `t30-janela`, T30 fase 1: janela tkinter) | **1544** (+28 novos em `tests/test_t30_janela.py`) | **OK, 0 falhas** | Claude Code (22/10, Windows 11, Python 3.14.8); roteiro não medido |
 | **v1.22.0** (ramo `t20b-auditoria-codigo`, T20b: auditoria do próprio código) | **1599** (+55: 54 em `tests/test_t20b_auditoria_codigo.py` e 1 em `tests/test_t12_autorizacao.py`) | **OK, 0 falhas** | Claude Code (23/10: 32,8 s, Windows 11, Python 3.14.8); roteiro não medido (a tarefa não muda respostas) |
 | **v1.23.0** (ramo `t20c-portas-escuta`, T20c: portas em escuta no `sistema`) | **1611** (+12 em `tests/test_t13_percepcao.py`) | **OK, 0 falhas** | Claude Code (23/10, Windows 11, Python 3.14.8); roteiro não medido (a tarefa não muda respostas) |
+| **v1.24.0** (ramo `t20a-cve-nvd`, T20a: consulta de CVE no NVD) | **1644** (+33 em `tests/test_t20a_cve.py`) | **OK, 0 falhas** | Claude Code (23/10, Windows 11, Python 3.14.8); roteiro não medido (a tarefa não muda respostas) |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem

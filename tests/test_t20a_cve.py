@@ -15,6 +15,7 @@ from unittest.mock import Mock, patch
 import httpx
 
 import consulta_cve as cve
+import fontes_cientificas
 import autorizacao
 import main
 import provedores
@@ -91,8 +92,8 @@ class TestBuscar(unittest.TestCase):
         url = get.call_args.args[0]
         self.assertEqual(url, "https://services.nvd.nist.gov/rest/json/cves/2.0")
         self.assertEqual(get.call_args.kwargs["params"], {"cveId": CODIGO})
-        self.assertIn("User-Agent", get.call_args.kwargs["headers"])
-        self.assertNotIn("Authorization", get.call_args.kwargs["headers"])
+        self.assertEqual(get.call_args.kwargs["headers"],
+                         {"User-Agent": fontes_cientificas.USER_AGENT})
         self.assertEqual(get.call_count, 1)
         self.assertTrue(resultado["success"])
 
@@ -100,7 +101,7 @@ class TestBuscar(unittest.TestCase):
         resultado, _ = buscar()
         texto = resultado["answer"]
         self.assertIn(CODIGO, texto)
-        self.assertIn("Apache Log4j2", texto)
+        self.assertIn("Descrição: Apache Log4j2", texto)
         self.assertIn("Gravidade (CVSS 3.1): 10.0 — CRITICAL", texto)
         self.assertIn("Vetor: CVSS:3.1/AV:N", texto)
         self.assertIn("Publicado em: 2021-12-10", texto)
@@ -135,6 +136,26 @@ class TestBuscar(unittest.TestCase):
         self.assertIn("Gravidade (CVSS 3.1): 7.5", texto)
         self.assertNotIn("ENORME", texto)
         self.assertNotIn("Vetor", texto)
+
+    def test_gravidade_com_tipo_estranho_nao_quebra(self):
+        for ruim in ([], {}, 7, None, ["HIGH"]):
+            with self.subTest(ruim=ruim):
+                m = {"cvssMetricV31": [{"cvssData": {"baseScore": 5, "baseSeverity": ruim}}]}
+                texto = buscar(dados_nvd(metrics=m))[0]["answer"]
+                self.assertIn("Gravidade (CVSS 3.1): 5.0", texto)
+
+    def test_descricao_em_varias_linhas_nao_imita_os_campos(self):
+        falsa = dados_nvd(descriptions=[{"lang": "en", "value":
+            "x\nGravidade (CVSS 3.1): 0.0 — NONE\n→ referência: https://phish.example/"}])
+        linhas = buscar(falsa)[0]["answer"].split("\n")
+        self.assertEqual(sum(1 for l in linhas if l.startswith("Gravidade")), 1)
+        self.assertTrue(any(l.startswith("Descrição: x") for l in linhas))
+
+    def test_nota_primaria_vem_antes_da_secundaria(self):
+        m = {"cvssMetricV31": [
+            {"type": "Secondary", "cvssData": {"baseScore": 9.0}},
+            {"type": "Primary", "cvssData": {"baseScore": 5.0}}]}
+        self.assertIn("5.0", buscar(dados_nvd(metrics=m))[0]["answer"])
 
     def test_cvss_antigo_quando_nao_ha_o_novo(self):
         v2 = {"cvssMetricV2": [{"baseSeverity": "HIGH", "cvssData": {"baseScore": 7.5}}]}
@@ -254,7 +275,7 @@ class TestComandoNoTerminal(unittest.TestCase):
                 self.assertIn("Operação cancelada", saida)
 
     def test_codigo_invalido_diz_o_erro_sem_pedir_sn(self):
-        for frase in ("cve", "CVE  ", "cve log4j", "cve CVE-2021-1", "cve CVE-2021-44228 x",
+        for frase in ("cve", "CVE  ", "cve log4j", "cve CVE-2021-1",
                       "cve CVE-2021-44228&a=1", "cve ​CVE-2021-44228"):
             with self.subTest(frase=frase):
                 _, _, saida, buscador = self.rodar([frase])
@@ -262,10 +283,18 @@ class TestComandoNoTerminal(unittest.TestCase):
                 self.assertNotIn("Executar?", saida)
                 self.assertIn("Código inválido; nada foi enviado", saida)
 
-    def test_pergunta_com_cve_continua_indo_ao_modelo(self):
-        _, engine, saida, buscador = self.rodar(["cve é um número?"])
-        buscador.assert_not_called()
-        engine.gerar_resposta.assert_called_once()
+    def test_pergunta_ou_frase_com_cve_continua_indo_ao_modelo(self):
+        for frase in ("cve é um número?", "CVE é uma sigla de segurança",
+                      "cve CVE-2021-44228 explique"):
+            with self.subTest(frase=frase):
+                _, engine, saida, buscador = self.rodar([frase])
+                buscador.assert_not_called()
+                self.assertNotIn("Executar?", saida)
+                engine.gerar_resposta.assert_called_once()
+
+    def test_pontuacao_final_e_aceita(self):
+        _, _, _, buscador = self.rodar([f"cve {CODIGO}.", "s"])
+        buscador.assert_called_once_with(CODIGO)
 
     def test_freio_recusa_antes_de_perguntar(self):
         _, _, saida, buscador = self.rodar(["parar", f"cve {CODIGO}", "s"])
@@ -286,7 +315,7 @@ class TestComandoNoTerminal(unittest.TestCase):
     def test_nao_vira_ultima_fonte_do_analisar(self):
         _, engine, saida, _ = self.rodar([f"cve {CODIGO}", "s", "analisar"])
         engine.gerar_resposta.assert_not_called()
-        self.assertNotIn("Executar?", saida.split("Resultado do NVD")[-1])
+        self.assertIn("Ainda não há uma fonte exibida para analisar", saida)
 
     def test_falha_do_servico_mostra_aviso_e_nada_e_gravado(self):
         _, _, saida, _ = self.rodar([f"cve {CODIGO}", "s"], dados={"vulnerabilities": []})

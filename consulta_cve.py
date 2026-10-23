@@ -27,7 +27,7 @@ MAX_LINK_REFERENCIA = 300
 # Regex fechada: só dígitos ASCII (nunca os dígitos de outros alfabetos).
 _PADRAO_CVE = re.compile(r"CVE-[0-9]{4}-[0-9]{4,7}", re.ASCII)
 _PADRAO_DATA = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", re.ASCII)
-_PADRAO_VETOR = re.compile(r"CVSS:[0-9]\.[0-9]/[A-Za-z0-9:/]{1,120}", re.ASCII)
+_PADRAO_VETOR = re.compile(r"CVSS:[0-9]\.[0-9]/[A-Za-z0-9:/]{1,200}", re.ASCII)
 _PADRAO_CWE = re.compile(r"CWE-[0-9]{1,5}|NVD-CWE-Other|NVD-CWE-noinfo", re.ASCII)
 _PADRAO_STATUS = re.compile(r"[A-Za-z ]{1,40}", re.ASCII)
 _SEVERIDADES = frozenset({"NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"})
@@ -61,12 +61,15 @@ def _pontuacao(metricas):
         lista = metricas.get(chave)
         if not isinstance(lista, list):
             continue
-        for item in lista:
+        # A nota "Primary" (a do próprio NVD) vem antes das secundárias.
+        ordenada = sorted(
+            lista, key=lambda i: not (isinstance(i, dict) and i.get("type") == "Primary"))
+        for item in ordenada:
             dados = item.get("cvssData") if isinstance(item, dict) else None
             if not isinstance(dados, dict) or not _numero(dados.get("baseScore")):
                 continue
             gravidade = dados.get("baseSeverity", item.get("baseSeverity"))
-            if gravidade not in _SEVERIDADES:
+            if not isinstance(gravidade, str) or gravidade not in _SEVERIDADES:
                 gravidade = None
             vetor = dados.get("vectorString")
             if not (isinstance(vetor, str) and _PADRAO_VETOR.fullmatch(vetor)):
@@ -93,7 +96,8 @@ def _descricao(cve):
                 and isinstance(item.get("value"), str):
             textos.setdefault(item["lang"].lower(), item["value"])
     texto = textos.get("pt") or textos.get("en") or next(iter(textos.values()), "")
-    return limpar_paragrafos(texto, MAX_DESCRICAO)[:MAX_DESCRICAO].strip()
+    # Uma linha só: a descrição não pode imitar os campos do resumo (gravidade, links).
+    return limpar_linha(texto, MAX_DESCRICAO)[:MAX_DESCRICAO].strip()
 
 
 def _fraquezas(cve):
@@ -157,7 +161,7 @@ def buscar_cve(codigo, get=None):
     linhas = [normalizado]
     descricao = _descricao(cve)
     if descricao:
-        linhas.append(descricao)
+        linhas.append(f"Descrição: {descricao}")
     nota = _pontuacao(cve.get("metrics"))
     if nota:
         versao, valor, gravidade, vetor = nota

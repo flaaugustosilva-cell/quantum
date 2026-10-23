@@ -827,7 +827,7 @@ _PADRAO_FONTE_CIENTIFICA = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 # "cve CVE-2021-44228" (T20a). Só o código validado sai; o resto é recusado antes do s/n.
-_PADRAO_CVE_COMANDO = re.compile(r"cve(?:\s+(?P<codigo>.*))?", re.IGNORECASE | re.DOTALL)
+_PADRAO_CVE_COMANDO = re.compile(r"cve(?:\s+(?P<codigo>\S+))?", re.IGNORECASE)
 _PADRAO_LEITOR_PAGINAS = re.compile(r"ler\s+(\S+)", re.IGNORECASE)
 
 
@@ -1603,7 +1603,7 @@ class Nucleo:
         """`cve X` digitado: só o código CVE (regex fechada) sai, para o NVD, e só
         depois do s/n (regra D9-b, nível 2), pelo caminho das propostas da A2.
         Código inválido é recusado aqui, sem rede e sem pergunta."""
-        normalizado = normalizar_codigo(codigo)
+        normalizado = normalizar_codigo((codigo or "").rstrip(".,;:!"))
         if normalizado is None:
             escrever(
                 "\n⚠️ Código inválido; nada foi enviado. Use o formato "

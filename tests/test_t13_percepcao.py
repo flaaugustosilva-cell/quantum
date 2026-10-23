@@ -45,8 +45,30 @@ PROCESSOS = [
 ]
 
 
-def com_psutil_falso(processos=PROCESSOS):
+Conexao = namedtuple("Conexao", "laddr status pid")
+PORTAS = [
+    Conexao(("0.0.0.0", 445), psutil.CONN_LISTEN, 4),
+    Conexao(("127.0.0.1", 11434), psutil.CONN_LISTEN, 2),
+    Conexao(("127.0.0.1", 11434), psutil.CONN_LISTEN, 2),  # repetida
+    Conexao(("::", 445), psutil.CONN_LISTEN, 4),
+    Conexao(("127.0.0.1", 50000), psutil.CONN_ESTABLISHED, 1),  # não é LISTEN
+    Conexao((), psutil.CONN_LISTEN, 3),  # sem endereço local
+    Conexao(("0.0.0.0", 135), psutil.CONN_LISTEN, None),  # processo desconhecido
+]
+
+
+def _processo_com_nome(pid):
+    falso = Mock()
+    falso.name.return_value = f"proc{pid}.exe"
+    return falso
+
+
+def com_psutil_falso(processos=PROCESSOS, portas=PORTAS):
     pilha = ExitStack()
+    pilha.enter_context(patch.object(
+        psutil, "net_connections", return_value=list(portas)))
+    pilha.enter_context(patch.object(
+        psutil, "Process", side_effect=_processo_com_nome))
     pilha.enter_context(patch.object(
         psutil, "virtual_memory", return_value=Memoria(8 * GB, 3 * GB, 62.5)))
     pilha.enter_context(patch.object(
@@ -233,6 +255,27 @@ class TestComandoSistema(unittest.TestCase):
         self.assertIn("Ollama: 1500.0 MB de RAM (2 processo(s))", saida)
         self.assertIn("ollama_llama_server.exe (PID 4): 1200.0 MB", saida)
 
+    def test_comando_sistema_mostra_as_portas(self):
+        _, _, saida = self._rodar(["sistema"])
+        self.assertIn("Portas em escuta (4):", saida)
+        self.assertIn("127.0.0.1:11434 — proc2.exe (PID 2)", saida)
+
+    def test_comando_sistema_sem_permissao_nas_portas(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        arquivo = os.path.join(pasta.name, "auditoria.jsonl")
+        original = autorizacao.PortaoAutorizacao
+
+        def portao_de_teste(*args, **kwargs):
+            kwargs["arquivo_auditoria"] = arquivo
+            return original(*args, **kwargs)
+
+        with patch.object(main, "PortaoAutorizacao", side_effect=portao_de_teste),                 com_psutil_falso(),                 patch.object(psutil, "net_connections",
+                             side_effect=psutil.AccessDenied()):
+            _, _, saida = rodar(["sistema"])
+        self.assertIn("Portas em escuta: sem permissão para ler", saida)
+        self.assertIn("CPU: 23.5%", saida)
+
     def test_nada_vai_a_modelo_nem_a_memoria(self):
         for provedor in ("local", "ollama_nuvem", "groq"):
             memoria, engine, _ = self._rodar(
@@ -273,3 +316,93 @@ class TestComandoSistema(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPortasEmEscuta(unittest.TestCase):
+    def test_so_listen_sem_repeticao_e_em_ordem_de_porta(self):
+        with com_psutil_falso():
+            portas = percepcao.estado_sistema()["portas"]
+        self.assertTrue(portas["permissao"])
+        self.assertEqual(
+            [(q["endereco"], q["porta"]) for q in portas["lista"]],
+            [("0.0.0.0", 135), ("0.0.0.0", 445), ("::", 445), ("127.0.0.1", 11434)])
+        self.assertEqual(portas["total"], 4)
+
+    def test_campos_e_nome_do_processo(self):
+        with com_psutil_falso():
+            lista = percepcao.estado_sistema()["portas"]["lista"]
+        for q in lista:
+            self.assertEqual(set(q), {"endereco", "porta", "pid", "nome"})
+        por_porta = {q["porta"]: q for q in lista}
+        self.assertEqual(por_porta[11434]["nome"], "proc2.exe")
+        self.assertEqual(por_porta[135]["nome"], "?")  # pid desconhecido
+
+    def test_so_pede_conexoes_de_rede_inet_e_nao_a_linha_de_comando(self):
+        with com_psutil_falso():
+            texto = percepcao.estado_sistema_json()
+            psutil.net_connections.assert_called_with(kind="inet")
+        self.assertNotIn("cmdline", texto.casefold())
+
+    def test_sem_permissao_segue_com_aviso(self):
+        with com_psutil_falso():
+            with patch.object(psutil, "net_connections",
+                              side_effect=psutil.AccessDenied()):
+                estado = percepcao.estado_sistema()
+        self.assertEqual(estado["portas"],
+                         {"permissao": False, "total": 0, "lista": []})
+        self.assertTrue(estado["processos"])  # o resto do estado continua
+
+    def test_sem_permissao_para_um_processo_so_perde_o_nome(self):
+        with com_psutil_falso():
+            with patch.object(psutil, "Process",
+                              side_effect=psutil.AccessDenied()):
+                lista = percepcao.estado_sistema()["portas"]["lista"]
+        self.assertEqual({q["nome"] for q in lista}, {"?"})
+        self.assertEqual(len(lista), 4)
+
+    def test_erro_inesperado_vira_erro_de_percepcao_sem_detalhes(self):
+        with com_psutil_falso():
+            with patch.object(psutil, "net_connections",
+                              side_effect=OSError("segredo interno")):
+                with self.assertRaises(percepcao.ErroPercepcao) as ctx:
+                    percepcao.estado_sistema()
+        self.assertNotIn("segredo", str(ctx.exception))
+
+    def test_nome_perigoso_e_limpo(self):
+        porta = [Conexao(("0.0.0.0", 80), psutil.CONN_LISTEN, 9)]
+        with com_psutil_falso(portas=porta):
+            sujo = Mock()
+            sujo.name.return_value = "[31mx[0m" + "y" * 500
+            with patch.object(psutil, "Process", return_value=sujo):
+                nome = percepcao.estado_sistema()["portas"]["lista"][0]["nome"]
+        self.assertNotIn("", nome)
+        self.assertLessEqual(len(nome), percepcao.MAX_TAMANHO_NOME)
+
+    def test_limite_de_portas(self):
+        muitas = [Conexao(("0.0.0.0", 1000 + i), psutil.CONN_LISTEN, 1)
+                  for i in range(100)]
+        with com_psutil_falso(portas=muitas):
+            portas = percepcao.estado_sistema()["portas"]
+        self.assertEqual(portas["total"], 100)
+        self.assertEqual(len(portas["lista"]), percepcao.MAX_PORTAS)
+
+    def test_json_cortado_corta_primeiro_as_portas(self):
+        muitas = [Conexao(("0.0.0.0", 1000 + i), psutil.CONN_LISTEN, 1)
+                  for i in range(100)]
+        with com_psutil_falso(portas=muitas),                 patch.object(percepcao, "MAX_TAMANHO_JSON", 900):
+            dados = json.loads(percepcao.estado_sistema_json(5))
+        self.assertTrue(dados["cortado"])
+        self.assertLess(len(dados["portas"]["lista"]), percepcao.MAX_PORTAS)
+        self.assertEqual(len(dados["processos"]), 5)
+
+    def test_nao_ha_rede_nem_execucao_no_modulo(self):
+        import ast
+        arvore = ast.parse(Path(percepcao.__file__).read_text(encoding="utf-8"))
+        importados = set()
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.Import):
+                importados |= {a.name.split(".")[0] for a in no.names}
+            elif isinstance(no, ast.ImportFrom):
+                importados.add((no.module or "").split(".")[0])
+        self.assertFalse(importados & {"socket", "subprocess", "http", "urllib",
+                                       "httpx", "requests"})

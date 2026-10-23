@@ -561,6 +561,13 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## Depois
 
+- **Resposta externa muito aninhada ou sem limite de tamanho (achado da revisão da T20a, 23/10/2026;
+  registrado, NÃO feito).** `_baixar_json` (`fontes_cientificas.py`), usado por `wikipedia`, `artigos` e
+  `cve`, chama `resposta.json()` sem limite de bytes e só trata `ValueError`: um JSON aninhado fundo
+  demais levanta `RecursionError` (que não é `ValueError` e não é tratado ali) e uma resposta enorme
+  ocupa a memória antes de qualquer corte. Correção possível: recusar resposta acima de N bytes, tratar
+  `RecursionError` como "resposta inválida" (como já fazem `planejador.py` e `auditoria_codigo.py`) e
+  testar com JSON aninhado e resposta grande simulados. Sonnet médio.
 - **T20b: o que ficou para depois (23/10/2026, v1.22.0; registrado, NÃO feito).** (1) Regras para os
   `.ps1` (`Invoke-Expression`/`iex`, baixar e executar), útil para a T31. (2) Mapa de quais arquivos usam
   a rede (`httpx`, `ollama`, `socket`…), para a auditoria de marco (item 11). (3) Resumo dos achados

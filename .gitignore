@@ -19,3 +19,5 @@ quantum_auditoria*.jsonl
 quantum_experiencias*.jsonl
 # Dados pessoais (T24b): memória, fatos, auditoria e experiências ficam em dados/
 dados/
+# Copia restaurada de dados pessoais (achado R3 da T20b): fora do Git
+dados_copia_restaurada/

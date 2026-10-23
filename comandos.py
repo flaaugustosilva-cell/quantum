@@ -16,6 +16,7 @@ COMANDOS = (
     ("analisar", "Analisa a última fonte mostrada (Wikipédia ou pesquisa); só no modo local."),
     ("analisar nuvem", "Analisa a última fonte no Ollama Cloud (nuvem), só com a sua confirmação."),
     ("sistema", "Mostra o estado do sistema."),
+    ("auditar codigo", "Audita o próprio código por regras fixas, sem modelo (só mostra na tela)."),
     ("registrar experiencia", "Registra uma experiência local."),
     ("buscar experiencia <palavras>", "Busca experiências locais."),
     ("parar", "Interrompe operações protegidas."),

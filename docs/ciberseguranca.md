@@ -42,7 +42,7 @@ ferramentas, não escreve malware nem exploits e não ataca nada (regras do
 |---|---|---|
 | Tutor | Explica conceitos, faz perguntas de revisão, corrige exercícios que você colar (modo local) | compreender / observação |
 | Diário | `registrar experiencia` para cada lab: problema, hipótese, teste, resultado, correção | aprender / observação |
-| Auditor (futuro, T20b/T20c) | Lê o próprio código por regras fixas e mostra as portas em escuta do notebook | investigar / diagnóstico |
+| Auditor (T20b feita na v1.22.0; T20c futura) | Lê o próprio código por regras fixas (`auditar codigo`) e, com a T20c, mostrará as portas em escuta do notebook | investigar / diagnóstico |
 | Consulta (futuro, T20a) | Busca um CVE pelo código, com aviso antes | investigar / observação |
 
 ## Nível 1 — Fundamentos (meses 1 a 3)

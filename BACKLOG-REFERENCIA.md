@@ -335,14 +335,8 @@ Programa de estudo (parte A) em `docs/ciberseguranca.md`.
   só mostrada: não vai a modelo, memória nem fatos. Fica fora de
   `PROVEDORES_NUVEM` (como Tavily e Jina). Etapa: investigar; autonomia:
   observação. *Depois da T23.* Código: Sonnet médio; revisão: Opus alto (rede nova).
-- **T20b — auditoria do próprio código por regras fixas.** Ferramenta `leitura`
-  no portão (`REGISTRO_FERRAMENTAS`: mexe em arquivo que governa o sistema).
-  Lê os `.py` do projeto como texto, sem importar nem executar, e procura:
-  `eval`/`exec`/`subprocess`/`os.system`, formato de chave de API, arquivos de
-  dados pessoais rastreados pelo Git (lendo `.gitignore`, sem `subprocess`).
-  Saída: lista arquivo:linha, só na tela e na auditoria; **nunca** vai a modelo
-  ou nuvem; nunca lê `quantum_memory*`/`quantum_facts*`. Etapa: investigar;
-  autonomia: diagnóstico. Desenho do registro: Opus alto; código: Sonnet médio.
+- **T20b — feita em 23/10/2026 (v1.22.0):** `auditar codigo`; texto original em
+  `docs/arquivo/backlog-concluido.md`, desenho em `docs/t20b_auditoria_codigo.md`.
 - **T20c — portas em escuta no `sistema`.** `psutil.net_connections` só com
   estado LISTEN: endereço, porta e nome do processo (sem linha de comando).
   Dado local (`origem="sistema"`), nunca a modelo, memória ou nuvem. Se o
@@ -549,7 +543,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   Windows Security ativo, atualizações pendentes, firewall (T20c, portas em escuta, entra aqui); (2) checagem
   de **hash** de um arquivo, nunca do arquivo: só o hash sai, com aviso e s/n (nível 2), contra uma base
   pública; (3) triagem de **link** antes do `ler` (domínio estranho, encurtador, `http`, extensão executável);
-  (4) auditoria do próprio código por regras fixas (T20b); (5) um guia curto de higiene para o navegador.
+  (4) auditoria do próprio código por regras fixas (T20b, feita na v1.22.0: `auditar codigo`); (5) um guia curto de higiene para o navegador.
   Fora do escopo: quarentena ou remoção automática, varredura de disco por conta própria, enviar arquivos.
 - **Depende de:** a trilha T20 (itens 7, 8 e 9) e, para qualquer comando novo que saia do computador, da
   regra D9-b (mostrar o exato e pedir s/n). Pronto: testes de que nada é executado, baixado nem enviado
@@ -575,6 +569,22 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   `dados/` e respeita o freio; revisão independente Opus alto.
 
 ## Depois
+
+- **T20b: o que ficou para depois (23/10/2026, v1.22.0; registrado, NÃO feito).** (1) Regras para os
+  `.ps1` (`Invoke-Expression`/`iex`, baixar e executar), útil para a T31. (2) Mapa de quais arquivos usam
+  a rede (`httpx`, `ollama`, `socket`…), para a auditoria de marco (item 11). (3) Resumo dos achados
+  (só as contagens) na auditoria do portão: pede mudar o `autorizacao.py`. (4) A2 ou planejador
+  chamando `auditar codigo` (hoje só o comando exato). (5) Limites aceitos: nome montado na hora,
+  chave sem prefixo fora de variável, só o `.gitignore` da raiz e pasta nova fora da lista fechada não
+  são vistos (ver `docs/t20b_auditoria_codigo.md`). (6) Na quantum-gemini, a pasta
+  `dados_copia_restaurada/` não está no `.gitignore` (achado R3 da primeira rodada): o Flavio decide
+  se acrescenta a linha ou apaga a cópia depois de conferir. (7) Da revisão independente: o portão
+  não grava "resultado" quando uma ferramenta é interrompida por Ctrl+C (`KeyboardInterrupt` não é
+  `Exception`); a auditoria fica com "proposta" sem "resultado". Lacuna geral do portão: corrigir
+  pede mudar o `autorizacao.py` (revisão Opus alto). (8) Visto ao rodar a suíte (23/10): algum teste
+  abre conexão com o Ollama local (`127.0.0.1:11434`, `ResourceWarning` de socket não fechado, logo
+  no começo da suíte, provavelmente pelo `main.main()` real). Não sai do computador, mas contradiz o
+  "os testes não usam rede nem Ollama" do `PROJETO.md`: achar o teste e simular o cliente.
 
 - **I2c: o que a revisão independente deixou (22/10/2026, v1.20.2; baixa gravidade, registrado, NÃO corrigido).** (1) A2 de `wikipedia`/`artigos` não confere o limite de 200 caracteres antes do s/n (pergunta e só depois dá o erro; `proposta_comando.py`). (2) A2: com acento decomposto (NFD) o termo pode vir com pedaço da frase (`pesquise na wikipédia sobre xátomo` → `wikipedia re xátomo`); o que aparece é o que sai, mas normalizar a entrada para NFC antes. (3) O aviso "A consulta será enviada…" aparece duas vezes depois do `s` (também em `pesquisar`). (4) `ler <link>` exato mostra o aviso da Jina Reader antes de o portão recusar por freio. (5) A ajuda de `wikipedia`/`artigos` (`comandos.py`) não diz que pedem s/n. (6) Casos de teste que faltam: quebra de linha no termo, borda de 200 caracteres.
 
@@ -663,14 +673,12 @@ Sonnet médio, via Copilot.
      contagens da abertura; (c) só depois de uma semana sem problema, apagar as
      cópias antigas da raiz (os `.bak` não são lixo: só o Flavio decide).
      **Depois disso** (tarefa pequena e nova, só com o "sim" do Flavio): decidir se
-     o aviso e o plano de usar o arquivo antigo saem do código. **Sobrou para uma
-     tarefa que mexa no portão (T20b, com revisão Opus alto):** o padrão
-     `ARQUIVO_AUDITORIA` do próprio `autorizacao.py` e a linha da auditoria na
-     seção "Arquivos que governam o sistema" do `PROJETO.md` ainda citam a raiz
-     (hoje o `main.py` passa o caminho certo; o portão foi deixado intacto de
-     propósito).
+     o aviso e o plano de usar o arquivo antigo saem do código. **Feito na T20b
+     (23/10, v1.22.0):** o padrão `ARQUIVO_AUDITORIA` do próprio `autorizacao.py` e
+     a linha da auditoria nas regras do portão (`PROJETO.md`) passaram a citar
+     `dados/quantum_auditoria.jsonl` (um teste confere que é o mesmo arquivo do `main.py`).
   3. **Listas de "palavras-segredo"** (`autorizacao.py`, `leitor_paginas.py`,
-     `experiencias.py`): são diferentes em parte de propósito. Documentar num
+     `experiencias.py` e, desde a T20b, `auditoria_codigo.py`): são diferentes em parte de propósito. Documentar num
      só lugar o que cada uma cobre; não unificar a do `autorizacao.py`.
 - **Lentidão do modo local (1 a 2 min por resposta, relato de 07/10):**
   o Flavio suspeitou do histórico. **Conferido no código: não é o histórico.**

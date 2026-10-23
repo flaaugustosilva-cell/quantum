@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.19.0)
+## Arquitetura atual (v1.22.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -59,7 +59,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura).
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
@@ -191,6 +191,18 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   `fatos`, e decide quando remover as cópias antigas. A pasta é criada vazia e só
   recebe arquivos quando algo é gravado. Os testes e os scripts de avaliação usam
   sempre arquivos temporários: nenhum teste pode gravar nos arquivos reais.
+- **Auditoria do próprio código (T20b):** `auditar codigo` é a ferramenta `auditar_codigo`
+  (`leitura`, sem argumentos) do portão. Lê como texto, sem importar nem executar, só a lista
+  fechada `LEITURA_PERMITIDA` de `auditoria_codigo.py`: na raiz (sem subpastas) `.py`, `.pyw`,
+  `.md`, `.ps1`, `requirements.txt` e `.gitignore`; em `tests/` (com subpastas) `.py`, `.pyw`,
+  `.md`, `.txt` e `.json`; em `docs/` (com subpastas) `.md`; em `ferramentas/` (sem subpastas)
+  `.ps1`, `.py` e `.pyw`; e a lista de caminhos do `.git/index`. **Nunca** lê nem lista `dados/`
+  ou outra pasta `dados*`, `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`,
+  `quantum_experiencias*`, `.env*`, o resto do `.git/`, `avaliacoes/`, `biblioteca/` nem atalhos;
+  o que fica de fora assim aparece só pelo nome em "Não verificado" e a regra afetada sai como
+  INCOMPLETA. A saída (arquivo, linha e regra; nunca o valor de uma chave) só aparece na tela:
+  não vai a modelo, nuvem, memória, fatos nem à auditoria do portão, que guarda só a ação. Fica
+  fora do planejador (I2) e da A2. Detalhes e limites em `docs/t20b_auditoria_codigo.md`.
 
 ## Arquivos que governam o sistema
 
@@ -224,6 +236,13 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   Ollama local, sem modelo "cloud"). Os trechos que aplicam essas regras fora do arquivo
   (`Nucleo._tentar_plano`, `_executar_plano` e `_executar_passo` no `main.py` e
   `OllamaProvider.gerar_plano` no `ai_engine.py`) seguem a mesma regra de revisão;
+- `auditoria_codigo.py` (a auditoria do próprio código, T20b: a lista fechada do que pode ser
+  lido do disco e do que nunca é lido) e `tests/test_t20b_auditoria_codigo.py` (os testes que
+  provam, com um espião, que nada proibido é aberto nem listado, que o valor de uma chave nunca
+  aparece e que a ferramenta só lê). Os trechos do `main.py` que ligam a ferramenta
+  (`mostrar_auditoria_codigo`, `_PADRAO_AUDITAR_CODIGO` e a linha `REGISTRO_AUDITORIA_CODIGO` do
+  registro no `Nucleo`) seguem a mesma regra de revisão: é ali que a saída poderia ser desviada
+  para um modelo ou para a memória;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
@@ -237,7 +256,7 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   ferramenta + argumentos), uma única vez, e fica só na memória.
 - A aprovação só nasce da leitura do terminal dentro do portão: nenhum
   texto do modelo, de página, de log ou de resultado de ferramenta aprova.
-- Auditoria em `quantum_auditoria.jsonl` (fora do Git), sempre em modo de
+- Auditoria em `dados/quantum_auditoria.jsonl` (fora do Git), sempre em modo de
   acréscimo, com segredos mascarados; sem auditoria, nada executa.
 - `parar` aciona o freio: tudo é recusado até reiniciar o programa.
 - `autorizacao.py` não importa modelos, provedores, rede nem ferramentas, nem o

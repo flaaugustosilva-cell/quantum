@@ -727,6 +727,20 @@ def mostrar_resultado_externo(cabecalho, resultado):
     escrever()
 
 
+def mensagem_pesquisa_irrelevante(relevancia):
+    """Aviso quando a pesquisa não trouxe material com relação à consulta."""
+    chaves = relevancia.get("chaves")
+    chaves = ", ".join(str(c) for c in chaves) if isinstance(chaves, list) else ""
+    motivo = relevancia.get("motivo") or "os resultados não têm relação com a consulta"
+    return (
+        "\n⚠️ A pesquisa não trouxe material relevante: "
+        f"{texto_para_tela(motivo)}.\n"
+        f"   Palavras conferidas: {texto_para_tela(chaves) or '(nenhuma)'}.\n"
+        "   Não vou analisar nem concluir com isso. Reformule a consulta "
+        "(um tema só, de preferência com termos específicos) e tente de novo.\n"
+    )
+
+
 def _criar_registro_fonte(tipo, texto, fontes):
     if not isinstance(texto, str):
         return None
@@ -1736,11 +1750,26 @@ class Nucleo:
         nome_servico = nome_do_provedor(
             resultado_pesquisa.get("service") or servico
         )
+        consulta_enviada = resultado_pesquisa.get("query")
+        if isinstance(consulta_enviada, str) and consulta_enviada.strip():
+            # Mostra a consulta EXATA que a busca recebeu, para conferir se o
+            # problema foi a consulta ou o que a busca devolveu.
+            escrever(
+                f"\nConsulta enviada à {nome_servico}: "
+                f"«{texto_para_tela(consulta_enviada, MAX_CONSULTA_PESQUISA)}»"
+            )
         mostrar_resultado_externo(
             f"Resultado da pesquisa web ({nome_servico}; "
             "conteúdo externo, não verificado):",
             resultado_pesquisa,
         )
+        # Portão de relevância (etapa verificar): se a busca devolveu páginas
+        # sem relação com a consulta, o fluxo PARA aqui. Nada é registrado como
+        # fonte, então um plano não segue para o `analisar` nem conclui nada.
+        relevancia = resultado_pesquisa.get("relevancia")
+        if isinstance(relevancia, dict) and not relevancia.get("ok", True):
+            escrever(mensagem_pesquisa_irrelevante(relevancia))
+            return
         fontes = _fontes_da_pesquisa(resultado_pesquisa)
         self.ultima_fonte = _criar_registro_fonte(
             "pesquisar",

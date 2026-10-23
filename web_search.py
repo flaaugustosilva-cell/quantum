@@ -2,16 +2,26 @@
 
 O resultado é conteúdo externo, não verificado: ele é só mostrado ao
 usuário. Não entra no prompt de nenhum modelo nem é gravado na memória.
+
+Duas coisas existem para diagnóstico (etapa verificar, só observação):
+- a última resposta bruta da Tavily é guardada em `dados/tavily_ultima.json`
+  (fora do Git; um arquivo só, sempre sobrescrito; nunca contém a chave);
+- `relevancia.py` confere se os resultados têm relação com a consulta, e o
+  resultado traz o veredito em `resultado["relevancia"]`.
 """
 
+import json
 import os
 import re
+from datetime import datetime
 from urllib.parse import urlsplit
 
 import httpx
 
 from ai_engine import ErroProvedor
+from caminhos_dados import caminho_dados, garantir_pasta
 from limpeza_texto import limpar_linha, limpar_paragrafos, tem_invisiveis
+from relevancia import avaliar_resultados
 
 # Tavily: serviço de busca feito para assistentes de IA.
 # A chave fica só na variável de ambiente, nunca no código.
@@ -22,6 +32,8 @@ TAVILY_MAX_RESULTADOS = 5
 TAVILY_TRECHOS_MOSTRADOS = 3  # trechos das fontes mostrados como resposta
 TAVILY_MAX_TRECHO = 400  # caracteres por trecho
 MAX_CONSULTA = 400  # caracteres
+# Última resposta bruta da Tavily, para conferir o que ela devolveu de fato.
+ARQUIVO_RETORNO_BRUTO = caminho_dados("tavily_ultima.json")
 
 MAX_WEB_ANSWER_LENGTH = 4000
 MAX_SOURCE_COUNT = 20
@@ -103,8 +115,33 @@ def _erro_http_tavily(status):
     return f"A Tavily recusou o pedido (HTTP {status})."
 
 
+def _gravar_retorno_bruto(pergunta, dados):
+    """Guarda a última resposta bruta da Tavily (só para diagnóstico).
+
+    Melhor esforço: qualquer falha ao gravar é ignorada e a pesquisa segue.
+    A chave da Tavily nunca entra aqui (ela só vai no cabeçalho do pedido).
+    Com `ARQUIVO_RETORNO_BRUTO` em None (a suíte de testes faz isso) não grava.
+    """
+    if not ARQUIVO_RETORNO_BRUTO:
+        return
+    try:
+        garantir_pasta(ARQUIVO_RETORNO_BRUTO)
+        registro = {
+            "hora": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "consulta": pergunta,
+            "resposta_bruta": dados,
+        }
+        with open(ARQUIVO_RETORNO_BRUTO, "w", encoding="utf-8") as arquivo:
+            json.dump(registro, arquivo, ensure_ascii=False, indent=2)
+    except (OSError, TypeError, ValueError):
+        pass
+
+
 def _pesquisar_tavily(pergunta, chave, post=None):
-    """Chama a Tavily e devolve (resposta, fontes). Erros viram ErroProvedor."""
+    """Chama a Tavily e devolve (resposta, fontes, trechos).
+
+    Erros viram ErroProvedor. A resposta bruta fica em `ARQUIVO_RETORNO_BRUTO`.
+    """
     post = post or httpx.post
     try:
         resposta_http = post(
@@ -140,6 +177,7 @@ def _pesquisar_tavily(pergunta, chave, post=None):
         dados = None
     if not isinstance(dados, dict):
         raise ErroProvedor("A Tavily devolveu uma resposta inválida.")
+    _gravar_retorno_bruto(pergunta, dados)
 
     fontes = []
     linhas_resposta = []
@@ -240,6 +278,10 @@ def pesquisar_web(engine, pergunta, servico=None, post=None):
         resultado["answer"] = resposta
         resultado["sources"] = fontes
         resultado["trechos"] = trechos
+        # Portão de relevância: quem usa o resultado decide o que fazer com o
+        # veredito (o QUANTUM para antes de analisar quando `ok` é False).
+        ok, detalhes = avaliar_resultados(pergunta.strip(), trechos)
+        resultado["relevancia"] = {"ok": ok, **detalhes}
         return resultado
 
     resultado["error"] = (

@@ -36,6 +36,8 @@ from compreensao import (
     LIMITE_FONTE_BYTES,
     LIMITE_FONTE_CARACTERES,
     LIMITE_PERGUNTA,
+    _indice_do_titulo,
+    _indice_do_titulo_com_conteudo,
     checar_janela,
     conferir_linhas,
     detectar_ordens,
@@ -109,6 +111,19 @@ from memory import (
 )
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import MAX_CONSULTA as MAX_CONSULTA_PESQUISA, pesquisar_web, servico_pesquisa_web
+from caso_recente import (
+    ANALISE_BLOQUEADA,
+    ANALISE_FEITA,
+    SITUACAO_FALHOU,
+    SITUACAO_IRRELEVANTE,
+    SITUACAO_OK,
+    Caso,
+    com_analise,
+    contar_itens_conferidos,
+    dominios_das_fontes,
+    eh_pedido_de_conclusao,
+    resposta_para_conclusao,
+)
 from consulta_cve import buscar_cve, normalizar_codigo
 from fontes_cientificas import MAX_TERMO as MAX_TERMO_FONTE, buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
@@ -727,6 +742,12 @@ def mostrar_resultado_externo(cabecalho, resultado):
     escrever()
 
 
+def _indice_da_parte_da_analise(linha):
+    """0 a 3 se a linha abre uma parte da análise (mesma regra do compreensao.py)."""
+    indice = _indice_do_titulo(linha)
+    return indice if indice is not None else _indice_do_titulo_com_conteudo(linha)
+
+
 def mensagem_pesquisa_irrelevante(relevancia):
     """Aviso quando a pesquisa não trouxe material com relação à consulta."""
     chaves = relevancia.get("chaves")
@@ -1186,6 +1207,9 @@ class Nucleo:
     def __init__(self, canal):
         self.canal = canal
         self.ultima_fonte = None
+        # Tarefa C: último caso de fonte externa (só metadados; nunca texto).
+        self.ultimo_caso = None
+        self._caso_da_fonte = None
         with usar_canal(canal):
             escrever("=" * 50)
             escrever(f"QUANTUM v{VERSAO} - Assistente científico")
@@ -1387,9 +1411,11 @@ class Nucleo:
         erro_janela = checar_janela(resposta, num_ctx)
         if erro_janela:
             escrever(f"\n⚠️ {erro_janela}\n")
+            self._registrar_analise(ANALISE_BLOQUEADA)
             return
         linhas, aviso = filtrar_saida(resposta.get("texto"), fontes, nonce)
         if aviso:
+            self._registrar_analise(ANALISE_BLOQUEADA)
             escrever(f"\n⚠️ {aviso}\n")
             return
 
@@ -1408,6 +1434,8 @@ class Nucleo:
             for veredito in vereditos:
                 escrever(veredito)
         escrever()
+        # Só contagens vão para o registro do caso; o texto não é guardado.
+        self._registrar_analise(ANALISE_FEITA, linhas, vereditos_por_linha)
 
     def _analisar_ultima_fonte(self, pergunta_pronta=None):
         engine = self.engine
@@ -1670,6 +1698,12 @@ class Nucleo:
                     resultado_fonte.get("answer", ""),
                     fontes,
                 )
+                self._registrar_caso(
+                    tipo, termo, SITUACAO_OK,
+                    fontes=resultado_fonte.get("sources"),
+                )
+            # Recusa ou erro (a tela já disse qual) não mexe no caso: a
+            # `ultima_fonte` também não muda.
         except KeyboardInterrupt:
             escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
 
@@ -1685,6 +1719,10 @@ class Nucleo:
                     resultado_leitura.get("answer", ""),
                     [],
                 )
+                self._registrar_caso(
+                    "ler", link, SITUACAO_OK, fontes=[{"url": link}],
+                )
+            # Recusa no portão ou erro não mexe no caso (nada foi lido).
         except KeyboardInterrupt:
             escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
         finally:
@@ -1740,10 +1778,19 @@ class Nucleo:
         except KeyboardInterrupt:
             escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
             return
+        consulta_caso = resultado_pesquisa.get("query")
+        if not isinstance(consulta_caso, str) or not consulta_caso.strip():
+            consulta_caso = (
+                self.orquestrador.extrair_consulta_pesquisa(entrada_ou_comando) or ""
+            )
         if not resultado_pesquisa["success"]:
             escrever(
                 f"\n⚠️ Pesquisa web indisponível: "
                 f"{resultado_pesquisa['error']}\n"
+            )
+            self._registrar_caso(
+                "pesquisar", consulta_caso, SITUACAO_FALHOU,
+                resultado_pesquisa.get("error"),
             )
             return
 
@@ -1769,6 +1816,10 @@ class Nucleo:
         relevancia = resultado_pesquisa.get("relevancia")
         if isinstance(relevancia, dict) and not relevancia.get("ok", True):
             escrever(mensagem_pesquisa_irrelevante(relevancia))
+            self._registrar_caso(
+                "pesquisar", consulta_caso, SITUACAO_IRRELEVANTE,
+                relevancia.get("motivo"),
+            )
             return
         fontes = _fontes_da_pesquisa(resultado_pesquisa)
         self.ultima_fonte = _criar_registro_fonte(
@@ -1776,6 +1827,62 @@ class Nucleo:
             resultado_pesquisa.get("answer", ""),
             fontes,
         )
+        self._registrar_caso(
+            "pesquisar", consulta_caso, SITUACAO_OK,
+            fontes=resultado_pesquisa.get("sources"),
+        )
+
+    def _registrar_caso(self, tipo, consulta, situacao, motivo=None, fontes=None):
+        """Guarda o último caso de fonte externa (Tarefa C), só com metadados.
+
+        Nunca guarda texto das páginas nem saída de modelo (ver caso_recente.py).
+        Um caso `ok` fica ligado à `ultima_fonte` pelo SHA-256, para a análise
+        dessa fonte (e só dela) atualizar o caso.
+        """
+        fonte_sha = ""
+        if situacao == SITUACAO_OK and isinstance(self.ultima_fonte, dict):
+            fonte_sha = str(self.ultima_fonte.get("sha256") or "")
+        self.ultimo_caso = Caso(
+            tipo=tipo,
+            consulta=texto_para_tela(consulta or "", 200),
+            situacao=situacao,
+            motivo=texto_para_tela(motivo, 200) if motivo else "",
+            dominios=dominios_das_fontes(fontes),
+            fonte_sha=fonte_sha,
+        )
+        if fonte_sha:
+            # O caso que criou a `ultima_fonte`: se depois vier uma pesquisa que
+            # falha (e não troca a fonte), o `analisar` ainda analisa ESTA fonte.
+            self._caso_da_fonte = self.ultimo_caso
+
+    def _registrar_analise(self, situacao, linhas=None, vereditos=None):
+        """Atualiza o caso da fonte analisada (só contagens, nunca texto).
+
+        A análise é sempre da `ultima_fonte`. O caso atualizado é o que criou
+        essa fonte (comparado pelo SHA-256), e ele volta a ser o último caso:
+        "pesquisa A ok -> pesquisa B irrelevante -> analisar" analisa A, e o
+        "qual a conclusão?" seguinte fala de A, como a tela acabou de mostrar.
+        """
+        fonte = self.ultima_fonte
+        if not isinstance(fonte, dict) or not fonte.get("sha256"):
+            return
+        caso = next(
+            (
+                candidato
+                for candidato in (self.ultimo_caso, self._caso_da_fonte)
+                if candidato is not None
+                and candidato.situacao == SITUACAO_OK
+                and candidato.fonte_sha == fonte.get("sha256")
+            ),
+            None,
+        )
+        if caso is None:
+            return
+        afirmacoes, hipoteses = contar_itens_conferidos(
+            linhas or [], vereditos or [], _indice_da_parte_da_analise
+        )
+        self.ultimo_caso = com_analise(caso, situacao, afirmacoes, hipoteses)
+        self._caso_da_fonte = self.ultimo_caso
 
     def _tratar_proposta(
         self, proposta, motivo_ler=MOTIVO_LER_COMANDO,
@@ -2271,6 +2378,14 @@ class Nucleo:
             )
             return True
 
+        # Tarefa C: "Agora diga a sua conclusão" logo depois de uma fonte externa.
+        # A resposta é FIXA, montada pelo código a partir do registro do caso;
+        # nenhum modelo é chamado e o texto das fontes não vai a lugar nenhum.
+        # Não é gravada na memória de conversa (o registro já é a continuidade).
+        if self.ultimo_caso is not None and eh_pedido_de_conclusao(entrada):
+            escrever(f"\nQUANTUM: {resposta_para_conclusao(self.ultimo_caso)}\n")
+            return True
+
         # Proposta determinística de comando a partir de frase normal (A2)
         if proposta is not None:
             if proposta.comando == "pesquisar":
@@ -2283,6 +2398,10 @@ class Nucleo:
                 )
                 return self._tratar_proposta(proposta, servico_pesquisa=servico_pesq)
             return self._tratar_proposta(proposta)
+
+        # Tarefa C: o caso vale só até a próxima mensagem que vá ao planejador ou
+        # ao modelo de conversa. Um plano que pesquisa cria um caso novo.
+        self.ultimo_caso = None
 
         # Planejador de pedidos (I2): só ligado pelo usuário e só para frases que
         # nenhuma regra acima resolveu. Se não montar um plano seguro, nada é

@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.22.0)
+## Arquitetura atual (v1.24.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -58,7 +58,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Núcleo:** `janela.py` (T30 fase 1: janela tkinter que só espelha o terminal; perguntas e aprovações ficam no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
-- **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
+- **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
 - **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura).
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
@@ -131,6 +131,11 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   Máximo de 20 subidas por sessão; o freio `parar` desliga as subidas; falhas na nuvem descem ao
   modelo local inteligente sem plano B e suspendem novas subidas na sessão; sem verificação cruzada.
   Esta é a segunda exceção nomeada à regra "nada criado em modo local vai à nuvem".
+- **Consulta de CVE (T20a):** `cve CVE-AAAA-NNNN` manda ao NVD (`services.nvd.nist.gov`, endereço fixo)
+  **só** o código, validado por regex fechada com dígitos ASCII (nunca texto livre), e só depois do
+  `s`/`sim` do Flavio (D9-b, nível 2); o freio `parar` recusa antes da pergunta. Nada de histórico, nome,
+  fatos nem chaves. A resposta é limpa, limitada e só mostrada: não vai a modelo, memória, fatos nem
+  `ultima_fonte`. O NVD fica fora de `PROVEDORES_NUVEM` (como Tavily e Jina), do planejador (I2) e da A2.
 - **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:

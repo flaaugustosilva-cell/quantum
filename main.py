@@ -109,6 +109,7 @@ from memory import (
 )
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import MAX_CONSULTA as MAX_CONSULTA_PESQUISA, pesquisar_web, servico_pesquisa_web
+from consulta_cve import buscar_cve, normalizar_codigo
 from fontes_cientificas import MAX_TERMO as MAX_TERMO_FONTE, buscar_artigos, buscar_wikipedia
 from orchestrator import Orchestrator
 from autorizacao import PortaoAutorizacao, REGISTRO_FERRAMENTAS
@@ -196,7 +197,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.23.0"
+VERSAO = "1.24.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -825,6 +826,8 @@ _PADRAO_FONTE_CIENTIFICA = re.compile(
     r"(?P<fonte>wikip[eé]dia|artigos)(?:\s+(?P<termo>.*))?",
     re.IGNORECASE | re.DOTALL,
 )
+# "cve CVE-2021-44228" (T20a). Só o código validado sai; o resto é recusado antes do s/n.
+_PADRAO_CVE_COMANDO = re.compile(r"cve(?:\s+(?P<codigo>.*))?", re.IGNORECASE | re.DOTALL)
 _PADRAO_LEITOR_PAGINAS = re.compile(r"ler\s+(\S+)", re.IGNORECASE)
 
 
@@ -1596,6 +1599,40 @@ class Nucleo:
             comando_completo=f"{nome} {termo}",
         ))
 
+    def _cve_com_confirmacao(self, codigo):
+        """`cve X` digitado: só o código CVE (regex fechada) sai, para o NVD, e só
+        depois do s/n (regra D9-b, nível 2), pelo caminho das propostas da A2.
+        Código inválido é recusado aqui, sem rede e sem pergunta."""
+        normalizado = normalizar_codigo(codigo)
+        if normalizado is None:
+            escrever(
+                "\n⚠️ Código inválido; nada foi enviado. Use o formato "
+                "CVE-AAAA-NNNN, por exemplo: cve CVE-2021-44228\n"
+            )
+            return
+        self._tratar_proposta(PropostaComando(
+            comando="cve", argumento=normalizado, nivel=2, destino="NVD",
+            comando_completo=f"cve {normalizado}",
+        ))
+
+    def _executar_cve(self, codigo):
+        """Mostra o resultado do NVD. Só na tela: não vira `ultima_fonte`, não vai
+        a modelo, memória nem fatos."""
+        try:
+            resultado = buscar_cve(codigo)
+        except KeyboardInterrupt:
+            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+            return
+        if not resultado["success"]:
+            if resultado.get("vazio"):
+                escrever(f"\n⚠️ {resultado['error']}\n")
+            else:
+                escrever(f"\n⚠️ NVD indisponível: {resultado['error']}\n")
+            return
+        mostrar_resultado_externo(
+            "Resultado do NVD (conteúdo externo, não verificado):", resultado
+        )
+
     def _executar_fonte_cientifica(self, tipo_fonte, termo):
         try:
             nome_fonte = tipo_fonte.lower()
@@ -1755,7 +1792,7 @@ class Nucleo:
             )
             return True
         escrever(f"→ Proposta: {proposta.comando_completo}")
-        artigo = "ao" if proposta.destino == "OpenAlex" else "à"
+        artigo = "ao" if proposta.destino in {"OpenAlex", "NVD"} else "à"
         escrever(f"A consulta será enviada {artigo} {proposta.destino}.")
         try:
             confirmacao = perguntar("Executar? (s/n): ")
@@ -1766,6 +1803,8 @@ class Nucleo:
         if confirmacao.strip().lower() in {"s", "sim"}:
             if proposta.comando in {"wikipedia", "artigos"}:
                 self._executar_fonte_cientifica(proposta.comando, proposta.argumento)
+            elif proposta.comando == "cve":
+                self._executar_cve(proposta.argumento)
             elif proposta.comando == "ler":
                 if motivo_ler == MOTIVO_LER_COMANDO:
                     self._executar_leitura_pagina(proposta.argumento)
@@ -2115,6 +2154,11 @@ class Nucleo:
                 fonte_cientifica["fonte"],
                 fonte_cientifica["termo"],
             )
+            return True
+
+        comando_cve = _PADRAO_CVE_COMANDO.fullmatch(entrada.strip())
+        if comando_cve and not entrada.strip().endswith("?"):
+            self._cve_com_confirmacao(comando_cve["codigo"])
             return True
 
         # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes

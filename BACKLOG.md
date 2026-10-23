@@ -44,7 +44,7 @@ da raiz (com backup).
 | 7 | ~~**T20c** — portas em escuta no `sistema`~~ **feita em 23/10 (v1.23.0, ramo `t20c-portas-escuta`)**; falta o "pode juntar" | perceber / observação | — |
 | 8 | ~~**T20a** — consulta de CVE no NVD~~ **feita em 23/10 (v1.24.0, ramo `t20a-cve-nvd`)**; falta o "pode juntar" | investigar / observação | — |
 | 9 | ~~**T20b** — auditoria do próprio código por regras fixas~~ **feita em 23/10 (v1.22.0, ramo `t20b-auditoria-codigo`)**: `auditar codigo`; falta o "pode juntar" | investigar / diagnóstico | — |
-| 10 | **Ler arquivos de uma pasta permitida** (`biblioteca/`, `.txt` e `.md` primeiro; PDF só com decisão sobre dependência); arquivo local = só local | perceber / observação | Desenho: Opus alto; código: Sonnet médio |
+| 10 | **Ler arquivos de uma pasta permitida** (`biblioteca/`, `.txt`/`.md`; arquivo local = só local). **Desenho feito em 23/10** (`docs/item10_biblioteca.md`, ramo `t10-biblioteca-desenho`); revisado (Opus alto, 0 crítico); faltam as decisões D1–D9 e o "pode juntar"; depois, o código | perceber / observação | Desenho: Opus alto; código: Sonnet médio |
 | 11 | **Auditoria de marco** antes da primeira ferramenta que altere algo (T12, T13 e T14 já feitas). **Junto:** desenho do nível "leitura externa" e dos campos verificar/reverter no registro do portão (13/10) | verificar / proposta | Opus alto, uma rodada |
 | 12 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
 | 13 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível (só depois do 11) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |

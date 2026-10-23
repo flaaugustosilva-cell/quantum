@@ -39,8 +39,10 @@ RISCOS = frozenset({RISCO_LEITURA, RISCO_REVERSIVEL, RISCO_IRREVERSIVEL})
 # acentos, para digitar igual em qualquer teclado.
 FRASE_CONFIRMACAO = "CONFIRMO A ACAO IRREVERSIVEL"
 
-# Fica fora do Git (.gitignore): pode citar caminhos e nomes pessoais.
-ARQUIVO_AUDITORIA = "quantum_auditoria.jsonl"
+# Fica fora do Git (.gitignore): pode citar caminhos e nomes pessoais. Desde a
+# T24b fica na pasta dados/; quem cria o portão (o main.py) passa o caminho já
+# resolvido, que pode ser o arquivo antigo da raiz enquanto ele for o único.
+ARQUIVO_AUDITORIA = "dados/quantum_auditoria.jsonl"
 
 # Argumentos cujo NOME contém uma destas palavras têm o valor mascarado na
 # tela e na auditoria.

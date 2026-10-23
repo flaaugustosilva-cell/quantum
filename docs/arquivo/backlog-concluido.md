@@ -347,3 +347,16 @@ enviado à nuvem; linha corrompida ignorada; o arquivo nunca é truncado.
   (privacidade) falhar ou houver FC, a tarefa seguinte é essa correção.
 - Etapa: verificar. Autonomia: observação.
 
+### T20b — Auditoria do próprio código por regras fixas (concluída em 23/10/2026, v1.22.0)
+
+Texto original da seção T20 do `BACKLOG-REFERENCIA.md`, sem reescrever. Desenho e resultado em
+`docs/t20b_auditoria_codigo.md`.
+
+- **T20b — auditoria do próprio código por regras fixas.** Ferramenta `leitura`
+  no portão (`REGISTRO_FERRAMENTAS`: mexe em arquivo que governa o sistema).
+  Lê os `.py` do projeto como texto, sem importar nem executar, e procura:
+  `eval`/`exec`/`subprocess`/`os.system`, formato de chave de API, arquivos de
+  dados pessoais rastreados pelo Git (lendo `.gitignore`, sem `subprocess`).
+  Saída: lista arquivo:linha, só na tela e na auditoria; **nunca** vai a modelo
+  ou nuvem; nunca lê `quantum_memory*`/`quantum_facts*`. Etapa: investigar;
+  autonomia: diagnóstico. Desenho do registro: Opus alto; código: Sonnet médio.

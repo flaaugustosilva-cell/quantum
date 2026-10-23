@@ -38,7 +38,7 @@ das tarefas de risco é do Claude (só leitura).
   pedir ao Flavio. Windows 11, Python 3.14.8, `encoding="utf-8"` ao abrir arquivos de texto.
 - Não quebre as regras de "Regras que não podem quebrar" do `PROJETO.md` (privacidade).
 - **Arquivos que governam o sistema** (`autorizacao.py`, `compreensao.py`, `analise_nuvem.py`,
-  `limpeza_texto.py`, `modo_automatico.py`, `privacidade.py`, `planejador.py` com os trechos do planejador no `main.py` e no `ai_engine.py`, seus testes e a seção do `PROJETO.md`): só mude se a tarefa pedir e peça ao
+  `limpeza_texto.py`, `modo_automatico.py`, `privacidade.py`, `planejador.py` com os trechos do planejador no `main.py` e no `ai_engine.py`, `auditoria_codigo.py` com os trechos dela no `main.py`, seus testes e a seção do `PROJETO.md`): só mude se a tarefa pedir e peça ao
   Flavio a revisão independente (abaixo). Nunca enfraqueça uma regra do portão.
 - Comandos de Git proibidos: `push --force`, `branch -D`, `reset --hard`, apagar ramo no GitHub.
   Pare e peça ao Flavio.

@@ -433,6 +433,12 @@ class TestGitignore(unittest.TestCase):
         with open(caminho, encoding="utf-8") as arquivo:
             self.assertIn("quantum_auditoria*.jsonl", arquivo.read().split())
 
+    def test_auditoria_padrao_do_portao_fica_em_dados(self):
+        # T24b, fechada na T20b: o padrão do portão é o mesmo arquivo que o main.py usa.
+        padrao = os.path.normpath(autorizacao.ARQUIVO_AUDITORIA)
+        self.assertEqual(padrao, os.path.normpath(main.ARQUIVO_AUDITORIA_DADOS))
+        self.assertEqual(os.path.dirname(padrao), "dados")
+
 
 if __name__ == "__main__":
     unittest.main()

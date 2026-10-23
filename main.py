@@ -113,6 +113,11 @@ from fontes_cientificas import MAX_TERMO as MAX_TERMO_FONTE, buscar_artigos, bus
 from orchestrator import Orchestrator
 from autorizacao import PortaoAutorizacao, REGISTRO_FERRAMENTAS
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
+from auditoria_codigo import (
+    NOME_FERRAMENTA as NOME_FERRAMENTA_AUDITORIA_CODIGO,
+    REGISTRO_AUDITORIA_CODIGO,
+    linhas_do_relatorio as linhas_da_auditoria_codigo,
+)
 from leitor_paginas import (
     AVISO_ENVIO as AVISO_LEITURA_PAGINA,
     NOME_FERRAMENTA as NOME_FERRAMENTA_LEITURA_PAGINA,
@@ -191,12 +196,13 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.21.0"
+VERSAO = "1.22.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
 FACTS_FILE = caminho_dados("quantum_facts.json")
-# O portão (autorizacao.py) não muda: quem o cria passa este caminho.
+# O padrão do portão (autorizacao.ARQUIVO_AUDITORIA) aponta para o mesmo lugar;
+# quem cria o portão passa o caminho resolvido (pode ser o antigo da raiz).
 ARQUIVO_AUDITORIA_DADOS = caminho_dados("quantum_auditoria.jsonl")
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
 # Registro no histórico quando o orquestrador recusa um pedido (T10).
@@ -580,6 +586,32 @@ def mostrar_estado_sistema(portao):
     escrever()
 
 
+def mostrar_auditoria_codigo(portao):
+    """Comando 'auditar codigo' (T20b): passa pelo portão, só mostra, nada vai a modelo."""
+    resposta = portao.propor(
+        NOME_FERRAMENTA_AUDITORIA_CODIGO, {},
+        motivo="Comando 'auditar codigo' digitado pelo Flavio.",
+    )
+    if not resposta["executada"]:
+        if resposta["decisao"] == "erro_execucao":
+            escrever("\n⚠️ Não consegui auditar o código.\n")
+        else:
+            escrever(f"\n⚠️ {resposta['erro']}\n")
+        return
+    try:
+        linhas = linhas_da_auditoria_codigo(json.loads(resposta["resultado"]))
+    except (ValueError, KeyError, TypeError):
+        escrever("\n⚠️ Não consegui auditar o código.\n")
+        return
+    escrever(
+        "\nAuditoria do código (regras fixas, sem modelo; só nesta tela, "
+        "não vai a nenhum modelo):"
+    )
+    for linha in linhas:
+        escrever(f"  │ {linha}")
+    escrever()
+
+
 def mostrar_fatos(fatos):
     escrever("\n--- MEMÓRIA ESTRUTURADA ---")
     escrever("Usuário:")
@@ -620,6 +652,8 @@ MSG_VERIFICACAO_INTERROMPIDA = (
 
 # Freio de emergência (T12): "parar", com ou sem ponto ou exclamação.
 _PADRAO_PARAR = re.compile(r"parar[\s.!]*")
+# T20b: comparado sem acentos ("auditar código"); com "?" continua pergunta.
+_PADRAO_AUDITAR_CODIGO = re.compile(r"auditar\s+codigo[\s.!]*")
 MSG_FREIO = (
     "Freio acionado: o portão de autorização recusa toda ação até você "
     "reiniciar o QUANTUM. As conversas continuam funcionando."
@@ -1182,6 +1216,8 @@ class Nucleo:
                 registro={
                     **REGISTRO_FERRAMENTAS,
                     **REGISTRO_PERCEPCAO,
+                    # T20b: `auditar codigo` (leitura, sem argumentos).
+                    **REGISTRO_AUDITORIA_CODIGO,
                     **REGISTRO_LEITOR_PAGINAS,
                     # T21 fase 1b: `analisar nuvem` (irreversivel_ou_rede). Os
                     # fatos são lidos na hora de cada pedido.
@@ -1987,6 +2023,12 @@ class Nucleo:
         if cmd == "provedores": mostrar_provedores(engine); return True
         if cmd == "fatos": mostrar_fatos(fatos); return True
         if cmd == "sistema": mostrar_estado_sistema(portao); return True
+        if _PADRAO_AUDITAR_CODIGO.fullmatch(sem_acentos(entrada)):
+            try:
+                mostrar_auditoria_codigo(portao)
+            except KeyboardInterrupt:  # Ctrl+C na leitura: avisa e a conversa segue
+                escrever("\nAuditoria do código interrompida.\n")
+            return True
         # Aceita variações ("verificar  desligado.", "verificar desligada")
         # para que um erro de digitação nunca vire pergunta e envio.
         pedido_verificar = re.fullmatch(

@@ -337,11 +337,7 @@ Programa de estudo (parte A) em `docs/ciberseguranca.md`.
   observação. *Depois da T23.* Código: Sonnet médio; revisão: Opus alto (rede nova).
 - **T20b — feita em 23/10/2026 (v1.22.0):** `auditar codigo`; texto original em
   `docs/arquivo/backlog-concluido.md`, desenho em `docs/t20b_auditoria_codigo.md`.
-- **T20c — portas em escuta no `sistema`.** `psutil.net_connections` só com
-  estado LISTEN: endereço, porta e nome do processo (sem linha de comando).
-  Dado local (`origem="sistema"`), nunca a modelo, memória ou nuvem. Se o
-  Windows negar acesso, mostra "sem permissão" e segue. Etapa: perceber;
-  autonomia: observação. Sonnet médio.
+- **T20c — feita em 23/10/2026 (v1.23.0):** portas LISTEN no `sistema`; ver `HISTORICO.md`.
 
 **Texto anterior (06/10), ainda válido:**
 

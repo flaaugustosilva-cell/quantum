@@ -196,7 +196,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.22.0"
+VERSAO = "1.23.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -575,6 +575,15 @@ def mostrar_estado_sistema(portao):
         linhas.append("Processos que mais usam RAM:")
         for p in estado["processos"]:
             linhas.append(f"  {p['nome']} (PID {p['pid']}): {p['ram_mb']} MB")
+        portas = estado["portas"]
+        if not portas["permissao"]:
+            linhas.append("Portas em escuta: sem permissão para ler")
+        else:
+            linhas.append(f"Portas em escuta ({portas['total']}):")
+            for q in portas["lista"]:
+                linhas.append(
+                    f"  {q['endereco']}:{q['porta']} — {q['nome']} (PID {q['pid']})"
+                )
         if estado.get("cortado"):
             linhas.append("(lista cortada pelo limite de tamanho)")
     except (ValueError, KeyError, TypeError):

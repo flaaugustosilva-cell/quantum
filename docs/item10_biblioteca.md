@@ -316,6 +316,10 @@ uma rodada (governa o sistema e mexe em privacidade).
 
 ## Decisões do Flavio (com a recomendação)
 
+**Aprovadas em 23/10/2026 ("todas como recomendado").** Na D9 (a), falta o Flavio passar o ID do
+`gemma4:e2b` que o `ollama list` mostra; a tarefa de código pede esse ID antes de gravar o valor. Na D7,
+a regra `deny` nas configurações do Claude Code entra com esse "sim".
+
 - **D1. Pasta fixa `biblioteca/` na raiz do projeto**, sem configuração, nunca criada pelo código, só o
   primeiro nível, e nomes `dados*` aceitos dentro dela (a extensão e o primeiro nível já barram os
   arquivos pessoais do QUANTUM). Recomendado: sim. (Subpastas podem vir depois, com as mesmas travas.)

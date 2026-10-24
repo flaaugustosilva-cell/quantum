@@ -44,7 +44,7 @@ da raiz (com backup).
 | 7 | ~~**T20c** — portas em escuta no `sistema`~~ **feita em 23/10 (v1.23.0, ramo `t20c-portas-escuta`)**; falta o "pode juntar" | perceber / observação | — |
 | 8 | ~~**T20a** — consulta de CVE no NVD~~ **feita em 23/10 (v1.24.0, ramo `t20a-cve-nvd`)**; falta o "pode juntar" | investigar / observação | — |
 | 9 | ~~**T20b** — auditoria do próprio código por regras fixas~~ **feita em 23/10 (v1.22.0, ramo `t20b-auditoria-codigo`)**: `auditar codigo`; falta o "pode juntar" | investigar / diagnóstico | — |
-| 10 | **Biblioteca (v1.32.0): feita no código e testada.** Falta o teste real com arquivo seu e a conferência do ID do `gemma4:e2b` (D9) | perceber / observação | Teste real: Flavio |
+| 10 | **Biblioteca (v1.32.0): feita no código e testada.** Teste real aprovado em 24/10; D9 conferida à mão (`gemma4:e2b` = `b37049369adf`, 4,6 GB). Aguarda "pode juntar" | perceber / observação | Teste real: Flavio |
 | 11 | **Auditoria de marco** antes da primeira ferramenta que altere algo (T12, T13 e T14 já feitas). **Junto:** desenho do nível "leitura externa" e dos campos verificar/reverter no registro do portão (13/10) | verificar / proposta | Opus alto, uma rodada |
 | 12 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
 | 13 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível (só depois do 11) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
@@ -100,6 +100,6 @@ O histórico das tarefas concluídas fica em [`HISTORICO.md`](HISTORICO.md). Ao 
 
 **Limites conhecidos da biblioteca (revisão independente, 24/10/2026, v1.32.0):**
 - Corrida entre `lstat`, `realpath` e `open`: quem puder trocar a pasta `biblioteca` por atalho/junção nesses milissegundos faria o QUANTUM ler um arquivo de fora (só local, nunca nuvem). Exige escrita na pasta do projeto. Correção futura: abrir a pasta por handle (`dir_fd` no POSIX; sem `FILE_SHARE_DELETE` no Windows). Opus, esforço alto.
-- D9: o `analisar` confia no NOME `gemma4:e2b`; um `ollama cp <modelo>-cloud gemma4:e2b` enviaria o texto à nuvem. Falta conferir o ID com `ollama list` (ou `show()` sem `remote_host`).
+- D9: o `analisar` confia no NOME `gemma4:e2b`; um `ollama cp <modelo>-cloud gemma4:e2b` enviaria o texto à nuvem. ID conferido à mão em 24/10 (`b37049369adf`, 4,6 GB, local); se o modelo for reinstalado, conferir de novo com `ollama list`. Verificação automática (`show()` sem `remote_host`) continua como melhoria.
 - O comando `biblioteca` engole frases como "Bibliotecas públicas…" e "biblioteca de Alexandria…" (não vão à conversa). Dois arquivos que só diferem por maiúscula (Linux) ficam recusados como ambíguos.
 - Sem teste: atributo de reparse do Windows (`_eh_reparse`), troca real entre `lstat` e `open`.

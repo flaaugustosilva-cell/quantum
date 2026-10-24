@@ -224,6 +224,29 @@ cada envio continua com proposta, simulação e a frase de confirmação.
   - A nota de datas usa a data da PÁGINA dada pelo buscador, não a época do número.
   - "média" com 0 a favor e N contra não sobe para "alta".
 
+### Registro das tentativas da S1.1 (orçamento de 3)
+- **Tentativa 1 (24/10, 12h08, v1.28.1): REPROVADA (1 de 3).**
+  - Automáticos: 11 de 12 OK (51/51 ✓, 0 trecho cortado nos cenários). Falhou "100% das ressalvas
+    medidas viram objeção".
+  - No tema `ressalva`, a extração trouxe a ressalva como fato nas 2 rodadas (o prompt novo funcionou).
+    - r1: a ressalva apontou para a Hipótese 2 ("eficácia limitada a algumas cepas").
+    - r2: o modelo escreveu a Hipótese 2 como "eficácia limitada **ou insuficiente**", mais forte que a
+      ressalva, e marcou a ressalva "nenhuma". A síntese saiu unilateral, como no teste do Butantan; a
+      nota "só um lado" apareceu.
+  - Pré-correção à mão: 0 nos critérios 1, 2 e 4. Duas candidatas a marca leve no critério 3, sem
+    confirmação do Flavio (não mudam o resultado):
+    - `clima` r1: «abastecimento urbano garantido até março» a favor de "recupera sem racionamento";
+    - `mundo` r2: «vai recorrer à organização de comércio e estuda retaliar» a favor da mediação.
+  - Efeito colateral visto: "Incerteza" saiu "média" em quase tudo (a regra sobe "baixa" quando há lacuna).
+- **Tentativa 2 (v1.28.2), escolhida pelo Flavio em 24/10:** muda só o prompt da 2ª chamada.
+  - Se a hipótese natural for AMPLA, a segunda é a versão LIMITADA dela (mesmo assunto, alcance menor:
+    grupo, espécie, lugar, prazo), nunca uma hipótese mais forte; nos outros casos, o contrário.
+  - Um fato que restringe o alcance da hipótese ampla aponta para a limitada, nunca para a ampla nem
+    para "nenhuma".
+  - Risco declarado: é ajuste ao tema `ressalva` e ao caso do Butantan. Os critérios e a régua não mudam.
+  - Se reprovar, resta 1 tentativa da S1.1. A alternativa já discutida é simplificar o comando: mostrar
+    só a extração conferida, sem a escolha automática de a favor/contra.
+
 ## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
 Detalhes da implementação que não estavam no texto acima:
 - O filtro recusa um título de outra etapa: "CENÁRIOS" na extração ou "FATOS COM FONTE" na avaliação.

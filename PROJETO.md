@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.28.1)
+## Arquitetura atual (v1.28.2)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -153,7 +153,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   O teste com pesquisa real (24/10) mostrou síntese unilateral e incerteza mal calibrada; a **S1.1
   (v1.28.1)** pede ressalvas no prompt e, no código: tira dos cenários o trecho cortado pelo buscador,
   mostra a data do buscador em cada fato, sobe "baixa" para "média" com motivo, não repete a objeção e
-  avisa de épocas misturadas e de "só um lado" (§7c do desenho). Medição da S1.1: tentativa 1 de 3 pendente.
+  avisa de épocas misturadas e de "só um lado" (§7c do desenho). Medição da S1.1: tentativa 1 reprovada (ressalva fora dos cenários numa rodada);
+  v1.28.2 (tentativa 2) pede, na 2ª chamada, a versão LIMITADA de uma hipótese ampla e manda o fato que
+  restringe o alcance apontar para ela.
 - **Subidas pontuais do modo automático (item 4c):** sob o modo automático (`usar automatico`,
   aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
   perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com

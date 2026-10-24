@@ -1109,7 +1109,10 @@ class TestS11TesteReal(unittest.TestCase):
         extracao = s.montar_prompt_extracao(self.pesquisas(), "x", NONCE)
         self.assertIn("LIMITAM ou ressalvam", extracao)
         avaliacao = s.montar_prompt_avaliacao([{"id": "F1", "trecho": "t", "data": ""}], "x", NONCE)
-        self.assertIn("nunca aponta para Hk", avaliacao)
+        # S1.1, tentativa 2: a hipótese ampla ganha a versão limitada, e a ressalva aponta para ela.
+        self.assertIn("versão LIMITADA dela", avaliacao)
+        self.assertIn("aponta para a hipótese limitada, nunca para a ampla nem para nenhuma", avaliacao)
+        self.assertNotIn("hipótese natural, a segunda é o contrário", avaliacao)  # regra antiga
         self.assertNotIn("data do buscador", avaliacao)  # a 2ª chamada continua só com o trecho
 
     # --- incerteza ---

@@ -52,3 +52,5 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   versão), o que o Flavio ainda roda no terminal e a linha
   **"Modelo: ___; esforço: ___"**. O Flavio usa um chat por tarefa e o VS Code
   só como terminal; ele só copia e cola num chat novo.
+
+- **Nunca leia nem liste a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM) nem a pasta `dados/`. Se precisar de um deles, peça ao Flavio.

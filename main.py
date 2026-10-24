@@ -58,6 +58,7 @@ from analise_nuvem import (
     motivo_dado_pessoal,
     registro_analise_nuvem,
 )
+import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
 import sintese_nuvem  # E8: a chave SINTESE_LIBERADA é lida na hora do comando
 from sintese_nuvem import (
     AVISO_ENVIO as AVISO_SINTESE_NUVEM,
@@ -228,7 +229,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.31.0"
+VERSAO = "1.32.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -808,6 +809,27 @@ def _criar_registro_fonte(tipo, texto, fontes):
     }
 
 
+# Item 10 (D4): o modelo exato que pode analisar um arquivo da biblioteca. É o mesmo
+# nome de MODELO_LOCAL_INTELIGENTE (um teste confere), escrito aqui de propósito: mudar
+# o modelo inteligente do modo automático não pode, sozinho, mudar quem lê arquivos.
+MODELO_ANALISE_BIBLIOTECA = "gemma4:e2b"
+
+
+def _registro_fonte_biblioteca(parte):
+    """A parte da biblioteca como fonte F1 do `analisar` local (sem link)."""
+    texto = parte["texto"]
+    return _criar_registro_fonte(
+        "biblioteca",
+        texto,
+        [{
+            "id": "F1",
+            "rotulo": f"biblioteca/{parte['nome']}, parte {parte['parte']}",
+            "url": "",
+            "texto": texto,
+        }],
+    )
+
+
 def _fontes_da_wikipedia(resultado):
     texto = resultado.get("answer", "")
     metadados = resultado.get("sources") or []
@@ -1240,6 +1262,10 @@ class Nucleo:
 
     def __init__(self, canal):
         self.canal = canal
+        # Item 10: a parte do arquivo da biblioteca que está na tela (só memória do
+        # programa; nada vai para disco). Só o `analisar` LOCAL lê este campo; ele
+        # nunca é a `ultima_fonte`, que o `analisar nuvem` lê.
+        self.parte_biblioteca = None
         self.ultima_fonte = None
         # Tarefa C: último caso de fonte externa (só metadados; nunca texto).
         self.ultimo_caso = None
@@ -1313,6 +1339,9 @@ class Nucleo:
                     **REGISTRO_PERCEPCAO,
                     # T20b: `auditar codigo` (leitura, sem argumentos).
                     **REGISTRO_AUDITORIA_CODIGO,
+                    # Item 10: `biblioteca` (duas ferramentas de leitura). Fora do
+                    # catálogo do planejador e das propostas por frase.
+                    **biblioteca.REGISTRO_BIBLIOTECA,
                     **REGISTRO_LEITOR_PAGINAS,
                     # T21 fase 1b: `analisar nuvem` (irreversivel_ou_rede). Os
                     # fatos são lidos na hora de cada pedido.
@@ -1349,6 +1378,18 @@ class Nucleo:
             # que o planejador não roda (avisa uma vez por modelo).
             self._avisou_modelo_planejador = None
 
+    @property
+    def ultima_fonte(self):
+        return self._ultima_fonte
+
+    @ultima_fonte.setter
+    def ultima_fonte(self, valor):
+        """Uma fonte nova (wikipedia, pesquisar, artigos, ler) apaga a parte da
+        biblioteca: só existe uma "última coisa mostrada" (item 10)."""
+        self._ultima_fonte = valor
+        if valor is not None:
+            self.parte_biblioteca = None
+
     def processar(self, entrada):
         """Trata uma entrada. Devolve False quando o usuário saiu."""
         with usar_canal(self.canal):
@@ -1373,7 +1414,7 @@ class Nucleo:
         if ultima_fonte is None:
             escrever("\n⚠️ Ainda não há uma fonte exibida para analisar.\n")
             return None
-        if ultima_fonte["tipo"] not in {"wikipedia", "pesquisar"}:
+        if ultima_fonte["tipo"] not in {"wikipedia", "pesquisar", "biblioteca"}:
             escrever(
                 "\n⚠️ A última fonte exibida foi "
                 f"{ultima_fonte['tipo']}; só Wikipédia e pesquisa web podem "
@@ -1384,6 +1425,15 @@ class Nucleo:
         fontes, removidos, caracteres_enviados, caracteres_originais = (
             _limitar_fontes(ultima_fonte["fontes"])
         )
+        if ultima_fonte["tipo"] == "biblioteca" and (
+            len(fontes) != 1
+            or fontes[0]["texto"] != ultima_fonte["fontes"][0]["texto"]
+        ):
+            # O texto analisado tem de ser exatamente o que está na tela.
+            escrever(
+                "\n⚠️ O texto da parte mudou na limpeza; nada foi analisado.\n"
+            )
+            return None
         if not fontes or not any(fonte["texto"] for fonte in fontes):
             escrever("\n⚠️ A última fonte não trouxe trechos para analisar.\n")
             return None
@@ -1483,9 +1533,93 @@ class Nucleo:
         # Só contagens vão para o registro do caso; o texto não é guardado.
         self._registrar_analise(ANALISE_FEITA, linhas, vereditos_por_linha)
 
-    def _analisar_ultima_fonte(self, pergunta_pronta=None):
+    def _comando_biblioteca(self, pedido):
+        """`biblioteca`, `biblioteca <nome>` e `biblioteca <nome> parte N` (item 10).
+
+        Passa pelo portão (leitura), só mostra na tela e guarda a parte em
+        `parte_biblioteca`. Nada vai a modelo, à memória, aos fatos nem à nuvem.
+        """
+        if pedido[0] == "parecido":
+            escrever(
+                f"\n⚠️ Você quis dizer biblioteca? «{texto_para_tela(pedido[1], 40)}» "
+                "não é um comando; nada foi lido nem enviado.\n"
+            )
+            return
+        if pedido[0] == "listar":
+            resposta = self.portao.propor(
+                biblioteca.NOME_LISTAR, {},
+                motivo="Comando 'biblioteca' digitado pelo Flavio.",
+            )
+        else:
+            _, nome, parte = pedido
+            if not biblioteca.argumentos_validos(nome, parte):
+                escrever(f"\n⚠️ {biblioteca.MOTIVOS['nome_invalido']}\n")
+                return
+            resposta = self.portao.propor(
+                biblioteca.NOME_LER, {"nome": nome, "parte": parte},
+                motivo="Comando 'biblioteca <nome>' digitado pelo Flavio.",
+            )
+        if not resposta["executada"]:
+            if resposta["decisao"] == "erro_execucao":
+                escrever("\n⚠️ Não consegui ler a biblioteca.\n")
+            else:
+                escrever(f"\n⚠️ {resposta['erro']}\n")
+            return
+        try:
+            resultado = json.loads(resposta["resultado"])
+            if not isinstance(resultado, dict):
+                raise ValueError
+            if not resultado.get("ok"):
+                escrever(f"\n⚠️ {biblioteca.mensagem_de_recusa(resultado)}\n")
+                return
+            if pedido[0] == "listar":
+                linhas = biblioteca.linhas_da_listagem(resultado)
+                cabecalho = rodape = None
+            else:
+                cabecalho = biblioteca.cabecalho_da_parte(resultado)
+                rodape = biblioteca.rodape_da_parte(resultado)
+                linhas = resultado["texto"].splitlines()
+                texto = resultado["texto"]
+                nome_real, numero = resultado["nome"], resultado["parte"]
+                total = resultado["total"]
+        except (ValueError, KeyError, TypeError):
+            escrever("\n⚠️ Não consegui ler a biblioteca.\n")
+            return
+        if pedido[0] == "listar":
+            escrever("\nArquivos da biblioteca (só neste computador; nenhum foi aberto):")
+            for linha in linhas:
+                escrever(f"  │ {linha}")
+            escrever()
+            return
+        # Uma só "última coisa mostrada": a fonte de pesquisa é apagada e a parte fica
+        # no campo próprio (o `analisar nuvem` não a enxerga).
+        self.ultima_fonte = None
+        self.parte_biblioteca = {
+            "nome": nome_real, "parte": numero, "total": total, "texto": texto,
+        }
+        escrever(f"\n{cabecalho}")
+        for linha in linhas:
+            escrever(f"  │ {linha}")
+        if not self.engine.provedor_atual_eh_local():
+            try:
+                servico = self.engine.status().get("provedor", "o serviço de nuvem")
+            except ErroProvedor:
+                servico = "o serviço de nuvem"
+            escrever(
+                "O arquivo não foi enviado; o que você digitar na conversa vai ao "
+                f"{texto_para_tela(servico, 40)}."
+            )
+        escrever(f"{rodape}\n")
+
+    def _analisar_ultima_fonte(self, pergunta_pronta=None, da_biblioteca=True):
         engine = self.engine
-        ultima_fonte = self.ultima_fonte
+        # Item 10: se a parte de um arquivo da biblioteca está na tela, é ela que o
+        # `analisar` local analisa. O plano do planejador (I2) passa
+        # `da_biblioteca=False`: ele só analisa o que o próprio plano pesquisou.
+        parte = self.parte_biblioteca if da_biblioteca else None
+        ultima_fonte = (
+            _registro_fonte_biblioteca(parte) if parte else self.ultima_fonte
+        )
         if not engine.provedor_atual_eh_local():
             escrever("\n⚠️ A análise de fontes está disponível só no modo local.\n")
             return
@@ -1519,6 +1653,14 @@ class Nucleo:
             escrever(
                 "\n⚠️ modelo pequeno demais para analisar; "
                 "use o gemma4:e2b ou maior.\n"
+            )
+            return
+        if parte and nome_modelo != MODELO_ANALISE_BIBLIOTECA:
+            # D4: arquivo pessoal só vai ao modelo exato conferido aqui.
+            escrever(
+                "\n⚠️ Um arquivo da biblioteca só é analisado com o modelo local "
+                f"{MODELO_ANALISE_BIBLIOTECA} (agora: {texto_para_tela(nome_modelo, 60)}). "
+                "Use: usar local\n"
             )
             return
 
@@ -1555,6 +1697,14 @@ class Nucleo:
         a saída só é mostrada.
         """
         engine = self.engine
+        if self.parte_biblioteca:
+            # Item 10: arquivo da biblioteca nunca vai à nuvem (barreira 2; a 1 é a
+            # `ultima_fonte` vazia). Nada é chamado.
+            escrever(
+                "\n⚠️ O arquivo da biblioteca é só local: nada foi enviado. "
+                "Use: analisar\n"
+            )
+            return
         ultima_fonte = self.ultima_fonte
         status = engine.status_analise_nuvem()
         if not status.get("ativo"):
@@ -2442,7 +2592,9 @@ class Nucleo:
         if nome == "analisar":
             pergunta = pedido if len(pedido) <= LIMITE_PERGUNTA else None
             try:
-                self._analisar_ultima_fonte(pergunta_pronta=pergunta)
+                self._analisar_ultima_fonte(
+                    pergunta_pronta=pergunta, da_biblioteca=False
+                )
             except (KeyboardInterrupt, EOFError):
                 escrever("\nAnálise interrompida.\n")
                 return False
@@ -2481,6 +2633,15 @@ class Nucleo:
         if entrada.lower() == "sair":
             escrever("\nQUANTUM encerrado.")
             return False
+        # Item 10 (D8): texto que começa com `biblioteca`, ou com uma palavra parecida,
+        # é SEMPRE o comando local e nunca vai a modelo, nem à conversa.
+        pedido_biblioteca = biblioteca.interpretar_comando(entrada)
+        if pedido_biblioteca is not None:
+            try:
+                self._comando_biblioteca(pedido_biblioteca)
+            except KeyboardInterrupt:
+                escrever("\nLeitura da biblioteca interrompida.\n")
+            return True
 
         memoria = self.memoria
         fatos = self.fatos

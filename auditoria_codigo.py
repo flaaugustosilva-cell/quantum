@@ -634,6 +634,7 @@ def _achados_r2(texto, python=True):
 
 LINHAS_GITIGNORE_OBRIGATORIAS = (
     "dados/",
+    "biblioteca/",
     "quantum_memory*.jsonl",
     "quantum_facts*.json*",
     "quantum_auditoria*.jsonl",
@@ -766,6 +767,8 @@ def _parece_dado_pessoal(caminho):
     if not partes:
         return False
     if any(parte.startswith("dados") for parte in partes):
+        return True
+    if partes[0] == "biblioteca" and len(partes) > 1:  # item 10 (D6): arquivos pessoais
         return True
     nome = partes[-1]
     return (
@@ -963,7 +966,7 @@ def linhas_do_relatorio(relatorio):
     lidos, pulados = relatorio["lidos"], relatorio["pulados"]
     linhas = [
         f"Lidos: {lidos['total']} arquivos ({lidos['py']} .py). Nunca lidos: dados*, "
-        "quantum_*, .env, .venv, avaliacoes e o resto do .git (só a lista do índice)."
+        "quantum_*, .env, .venv, biblioteca, avaliacoes e o resto do .git (só a lista do índice)."
     ]
     partes = [
         f"{pulados[chave]} {texto}" for chave, texto in _TEXTOS_PULADOS if pulados.get(chave)

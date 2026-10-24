@@ -107,10 +107,11 @@ class TestPesquisaTavily(ComChave):
             kwargs["headers"], {"Authorization": f"Bearer {CHAVE_FALSA}"}
         )
         # Privacidade: só a consulta sai do computador (nada de histórico,
-        # nome ou fatos).
+        # nome ou fatos). Tarefa D: pede também a data de cada fonte.
         self.assertEqual(
             set(kwargs["json"]),
-            {"query", "search_depth", "max_results", "include_answer"},
+            {"query", "search_depth", "max_results", "include_answer",
+             "include_published_date"},
         )
         self.assertEqual(kwargs["json"]["query"], "quem descobriu o elétron")
         self.assertEqual(kwargs["timeout"], web_search.TAVILY_TIMEOUT)

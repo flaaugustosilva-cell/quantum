@@ -1,7 +1,8 @@
 """Análise de fonte pública na nuvem, pelo portão de autorização (T21, fase 1b).
 
-Comando `analisar nuvem`. Esta é a ÚNICA ferramenta do QUANTUM que manda texto
-ao Ollama Cloud fora de uma conversa em modo nuvem. O que ela envia é fixo e
+Comando `analisar nuvem`. Uma das duas ferramentas do QUANTUM que mandam texto
+ao Ollama Cloud fora de uma conversa em modo nuvem (a outra é `sintetizar_nuvem`,
+em `sintese_nuvem.py`, desde a v1.26.0). O que ela envia é fixo e
 pequeno: as instruções fixas do `analisar`, o texto público de uma fonte que o
 programa JÁ MOSTROU na tela e a pergunta que o Flavio digitou para este comando.
 Nunca histórico, nome, fatos, memória, experiências nem código.

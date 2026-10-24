@@ -633,7 +633,9 @@ class OllamaNuvemProvider(AIProvider):
 
         Mesmas condições da medição T21m: modelo fixo, UMA mensagem de usuário,
         temperatura 0,3, teto de saída de 4096 tokens e nenhum parâmetro de
-        pensamento. Só é chamado pela ferramenta `analisar_nuvem` do portão.
+        pensamento. Só é chamado pelas ferramentas `analisar_nuvem` e
+        `sintetizar_nuvem` (v1.26.0) do portão, e pelo `avaliar_sintese.py`
+        depois do aviso e do `sim`.
         """
         motivo = self._motivo_chave_invalida()
         if motivo:

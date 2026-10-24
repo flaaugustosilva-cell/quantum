@@ -51,6 +51,7 @@ _NOMES_TIPO = {
     "wikipedia": "consulta à Wikipédia",
     "artigos": "busca de artigos",
     "ler": "leitura de página",
+    "sintese": "síntese",
 }
 
 
@@ -212,6 +213,15 @@ def resposta_para_conclusao(caso):
     consulta = f" (consulta «{caso.consulta}»)" if caso.consulta else ""
     motivo = f": {caso.motivo}" if caso.motivo else ""
 
+    if caso.tipo == "sintese" and caso.analise == ANALISE_FEITA:
+        corpo = (
+            f"A base é a síntese mostrada acima ({caso.consulta}): "
+            f"{caso.afirmacoes} fato(s) com trecho conferido (✓) e {caso.hipoteses} "
+            "cenário(s), cada um com objeção, indicador e incerteza declarada. Não há "
+            "conclusão única: os cenários são hipóteses; acompanhe os indicadores. "
+            "O ✓ prova só que o trecho existe na fonte."
+        )
+        return f"{corpo}\n{_FECHO}"
     if caso.situacao == SITUACAO_FALHOU:
         corpo = (
             f"Não há conclusão. A última {nome}{consulta} falhou{motivo}. "

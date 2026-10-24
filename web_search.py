@@ -13,7 +13,9 @@ Duas coisas existem para diagnóstico (etapa verificar, só observação):
 import json
 import os
 import re
+import unicodedata
 from datetime import datetime
+from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 
 import httpx
@@ -30,8 +32,60 @@ TAVILY_VARIAVEL_CHAVE = "TAVILY_API_KEY"
 TAVILY_TIMEOUT = 20  # segundos
 TAVILY_MAX_RESULTADOS = 5
 TAVILY_TRECHOS_MOSTRADOS = 3  # trechos das fontes mostrados como resposta
-TAVILY_MAX_TRECHO = 400  # caracteres por trecho
+# Caracteres por trecho (Tarefa D: era 400). O trecho aparece inteiro na tela:
+# o `analisar nuvem` só envia o que foi mostrado. 3 trechos de 1000 cabem no
+# limite de 4000 caracteres por fonte do `analisar` e na janela do modelo local.
+TAVILY_MAX_TRECHO = 1000
 MAX_CONSULTA = 400  # caracteres
+# Tarefa D: consulta que pede atualidade vai como busca de NOTÍCIAS, com janela
+# de tempo (a data de cada fonte aparece na tela quando a Tavily a detecta).
+_PEDE_ATUALIDADE = re.compile(
+    r"\b(?:atual|atuais|atualmente|hoje|agora|recente|recentes|recentemente|"
+    r"ultim[oa]s?|noticias?|esta\s+semana|este\s+mes|este\s+ano|"
+    r"latest|current|today|news|recent)\b"
+)
+_PEDE_HOJE = re.compile(r"\b(?:hoje|agora|esta\s+semana|today)\b")
+JANELA_SEMANA = ("week", "notícias da última semana")
+JANELA_MES = ("month", "notícias do último mês")
+
+
+def filtro_de_tempo(consulta):
+    """(time_range da Tavily, descrição para a tela) ou None.
+
+    "hoje", "agora", "esta semana" -> última semana; "atual", "recente",
+    "notícias", "últimos"... -> último mês; o resto não tem filtro.
+    """
+    if not isinstance(consulta, str):
+        return None
+    decomposto = unicodedata.normalize("NFD", consulta.lower())
+    texto = "".join(c for c in decomposto if unicodedata.category(c) != "Mn")
+    if _PEDE_HOJE.search(texto):
+        return JANELA_SEMANA
+    if _PEDE_ATUALIDADE.search(texto):
+        return JANELA_MES
+    return None
+
+
+def _data_publicacao(valor):
+    """'AAAA-MM-DD' a partir do `published_date` da Tavily, ou '' se não der.
+
+    Aceita ISO ("2026-10-20T12:00:00Z") e o formato de e-mail
+    ("Mon, 20 Oct 2026 12:00:00 GMT"). Qualquer outra coisa vira '' (nada
+    vindo de fora aparece na tela sem passar por aqui).
+    """
+    if not isinstance(valor, str) or not valor.strip() or len(valor) > 64:
+        return ""
+    texto = valor.strip()
+    try:
+        return datetime.fromisoformat(texto.replace("Z", "+00:00")).date().isoformat()
+    except ValueError:
+        pass
+    try:
+        return parsedate_to_datetime(texto).date().isoformat()
+    except (TypeError, ValueError, IndexError):
+        return ""
+
+
 # Última resposta bruta da Tavily, para conferir o que ela devolveu de fato.
 ARQUIVO_RETORNO_BRUTO = caminho_dados("tavily_ultima.json")
 
@@ -115,7 +169,7 @@ def _erro_http_tavily(status):
     return f"A Tavily recusou o pedido (HTTP {status})."
 
 
-def _gravar_retorno_bruto(pergunta, dados):
+def _gravar_retorno_bruto(pergunta, dados, parametros=None):
     """Guarda a última resposta bruta da Tavily (só para diagnóstico).
 
     Melhor esforço: qualquer falha ao gravar é ignorada e a pesquisa segue.
@@ -129,6 +183,8 @@ def _gravar_retorno_bruto(pergunta, dados):
         registro = {
             "hora": datetime.now().astimezone().isoformat(timespec="seconds"),
             "consulta": pergunta,
+            # O que foi pedido à Tavily (sem a chave, que vai só no cabeçalho).
+            "parametros": parametros or {},
             "resposta_bruta": dados,
         }
         with open(ARQUIVO_RETORNO_BRUTO, "w", encoding="utf-8") as arquivo:
@@ -137,24 +193,35 @@ def _gravar_retorno_bruto(pergunta, dados):
         pass
 
 
-def _pesquisar_tavily(pergunta, chave, post=None):
+def _pesquisar_tavily(pergunta, chave, post=None, tempo=None):
     """Chama a Tavily e devolve (resposta, fontes, trechos).
 
-    Erros viram ErroProvedor. A resposta bruta fica em `ARQUIVO_RETORNO_BRUTO`.
+    `tempo` é o `time_range` da Tavily ("week", "month") ou None. Com ele a
+    busca é de notícias da janela pedida; páginas sem data detectável ficam
+    (descartá-las deixou só 1 resultado na medição de 23/10). Erros viram
+    ErroProvedor. A resposta bruta fica em `ARQUIVO_RETORNO_BRUTO`.
     """
     post = post or httpx.post
+    parametros = {
+        "query": pergunta,
+        "search_depth": "basic",
+        "max_results": TAVILY_MAX_RESULTADOS,
+        # O resumo pronto da Tavily vem em inglês; mostramos os
+        # trechos das próprias fontes, que vêm no idioma delas.
+        "include_answer": False,
+        # A data (estimada pela Tavily) de cada fonte aparece na tela.
+        "include_published_date": True,
+    }
+    if tempo:
+        parametros.update({
+            "topic": "news",
+            "time_range": tempo,
+        })
     try:
         resposta_http = post(
             TAVILY_URL,
             headers={"Authorization": f"Bearer {chave}"},
-            json={
-                "query": pergunta,
-                "search_depth": "basic",
-                "max_results": TAVILY_MAX_RESULTADOS,
-                # O resumo pronto da Tavily vem em inglês; mostramos os
-                # trechos das próprias fontes, que vêm no idioma delas.
-                "include_answer": False,
-            },
+            json=parametros,
             timeout=TAVILY_TIMEOUT,
         )
     except httpx.TimeoutException:
@@ -177,7 +244,7 @@ def _pesquisar_tavily(pergunta, chave, post=None):
         dados = None
     if not isinstance(dados, dict):
         raise ErroProvedor("A Tavily devolveu uma resposta inválida.")
-    _gravar_retorno_bruto(pergunta, dados)
+    _gravar_retorno_bruto(pergunta, dados, parametros)
 
     fontes = []
     linhas_resposta = []
@@ -202,6 +269,9 @@ def _pesquisar_tavily(pergunta, chave, post=None):
         fonte = {"url": url}
         if titulo:
             fonte["title"] = titulo
+        data = _data_publicacao(item.get("published_date"))
+        if data:
+            fonte["date"] = data
         fontes.append(fonte)
         conteudo = item.get("content")
         if isinstance(conteudo, str) and conteudo.strip():
@@ -214,6 +284,7 @@ def _pesquisar_tavily(pergunta, chave, post=None):
                 continue
             if len(trecho) > TAVILY_MAX_TRECHO:
                 trecho = trecho[:TAVILY_MAX_TRECHO].rstrip() + "…"
+            # A data fica só nas fontes (tela): o que vai ao `analisar` não muda.
             trechos.append({"titulo": titulo, "url": url, "texto": trecho})
             linhas_resposta.append(f"- {titulo or url}: {trecho}")
 
@@ -240,6 +311,7 @@ def pesquisar_web(engine, pergunta, servico=None, post=None):
         "error": None,
         "query": pergunta if isinstance(pergunta, str) else "",
         "service": None,
+        "filtro": None,
     }
 
     if not isinstance(pergunta, str) or not pergunta.strip():
@@ -267,17 +339,21 @@ def pesquisar_web(engine, pergunta, servico=None, post=None):
                 "(aspas, acento ou espaço no meio). Cole a chave de novo."
             )
             return resultado
+        tempo = filtro_de_tempo(pergunta)
         try:
             resposta, fontes, trechos = _pesquisar_tavily(
-                pergunta.strip(), chave, post
+                pergunta.strip(), chave, post, tempo=tempo[0] if tempo else None
             )
         except ErroProvedor as erro:
-            resultado["error"] = str(erro)
+            resultado["error"] = str(erro) + (
+                f" (Filtro usado: {tempo[1]}.)" if tempo else ""
+            )
             return resultado
         resultado["success"] = True
         resultado["answer"] = resposta
         resultado["sources"] = fontes
         resultado["trechos"] = trechos
+        resultado["filtro"] = tempo[1] if tempo else None
         # Portão de relevância: quem usa o resultado decide o que fazer com o
         # veredito (o QUANTUM para antes de analisar quando `ok` é False).
         ok, detalhes = avaliar_resultados(pergunta.strip(), trechos)

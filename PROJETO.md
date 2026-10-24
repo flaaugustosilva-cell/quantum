@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.24.0)
+## Arquitetura atual (v1.26.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -58,7 +58,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Núcleo:** `janela.py` (T30 fase 1: janela tkinter que só espelha o terminal; perguntas e aprovações ficam no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
-- **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local.
+- **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
 - **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura).
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
@@ -121,6 +121,28 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   guarda o texto enviado (os argumentos), nunca a resposta. Esta é a exceção nomeada à regra
   "nada criado em modo local vai à nuvem": vale só para a pergunta digitada para este comando,
   que aparece inteira na simulação.
+- **Síntese em cenários na nuvem (S1, fase 1, v1.26.0):** o comando `sintetizar nuvem <números>` manda
+  ao **Ollama Cloud, modelo fixo `gemma4:31b`** (as mesmas condições do `analisar nuvem`) UMA mensagem: as
+  instruções fixas do `sintese_nuvem.py`; das pesquisas que o Flavio escolheu pelo número (até 3 das
+  pesquisas web **relevantes** desta sessão, listadas por `fontes`), a **consulta que ele digitou** (D7) e
+  até 3 trechos que o programa **já mostrou na tela**, com domínio e data estimada; e a pergunta digitada
+  para este comando. **Nunca** histórico, nome, fatos, memória, experiências, código nem saída de análises.
+  É a ferramenta `sintetizar_nuvem` (`irreversivel_ou_rede`): simulação compacta e a frase
+  `CONFIRMO A ACAO IRREVERSIVEL` a cada envio, no máximo 10 envios por sessão (D10). A ferramenta revalida
+  tudo (domínio tirado do link, data só `AAAA-MM-DD`, limites de 9100 caracteres e 13.700 bytes: acima
+  disso recusa, nunca corta), aplica a trava de dado pessoal na pergunta, nas consultas, nos trechos, nos
+  títulos e nos links, confere que cada trecho está no texto mostrado (SHA-256) e pede `sim` se houver
+  ordens para a IA num trecho ou no conjunto. O freio `parar` recusa antes de qualquer pergunta. A saída
+  passa pelos filtros do `compreensao.py` (sem alterá-lo) e pelos do `sintese_nuvem.py`: 5 partes
+  obrigatórias, 2 ou 3 cenários com hipótese, objeção e indicador, nada de recomendação de voto ou ação nem
+  aposta em vencedor com voz própria (D9), resposta cortada recusada. Sem Groq, sem plano B, sem
+  verificação cruzada; a saída só é mostrada e nunca é gravada; a auditoria guarda os argumentos. As
+  pesquisas guardadas ficam só na memória do programa (`limpar fontes` apaga). Esta é a **terceira exceção
+  nomeada** à regra "nada criado em modo local vai à nuvem": vale para as consultas das pesquisas
+  escolhidas e a pergunta deste comando, que aparecem na simulação. **Exceção de medição:** o
+  `avaliar_sintese.py nuvem` manda, depois do aviso e do `sim`, só os prompts montados com as fixtures
+  fictícias de `tests/fixtures_sintese/`. Desenho: `docs/desenho_sintese_cenarios.md`; régua da medição:
+  `docs/regua_sintese.md`. **Adoção só depois da medição aprovada.**
 - **Subidas pontuais do modo automático (item 4c):** sob o modo automático (`usar automatico`,
   aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
   perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com
@@ -182,6 +204,13 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   Desde a v1.20.2 o mesmo vale para `wikipedia <termo>` e `artigos <termo>` (só o termo sai). Em todo
   pedido de nível 2 o freio `parar` recusa **antes** da pergunta e caractere de controle ou invisível é
   recusado (desde a v1.20.1; a v1.20.2 estende isso aos comandos exatos `wikipedia` e `artigos`).
+  **v1.25.0:** a tela mostra a consulta exata enviada e o filtro de tempo; resultado sem relação com a
+  consulta (`relevancia.py`) para o fluxo antes do `analisar` e não vira fonte. O último caso guarda só
+  metadados (nunca texto de página nem saída de modelo), fica só na memória do programa e um pedido de
+  conclusão recebe texto fixo do código, sem modelo. A regra 13 dos prompts (idêntica em `main` e
+  `modo_automatico`) diz ao modelo que a pesquisa existe, que ele não recebe o resultado e que nunca diga que pesquisou:
+  texto fixo, sem dado do usuário. Limite aceito: sem `TAVILY_API_KEY` a frase "tem pesquisa web" não vale
+  (o texto não pode variar sem quebrar a paridade com o envio do modo automático); a tela diz o erro.
 - **Experiências (T14):** `dados/quantum_experiencias.jsonl` fica fora do Git e só
   recebe linhas pelo comando explícito `registrar experiencia`, após
   confirmação do Flavio. As respostas do registro não vão à memória de
@@ -190,7 +219,8 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   modelo não verificados. Experiências nunca vão a provedores de nuvem nem
   afetam prompt ou decisões.
 - **Pasta de dados (T24b):** memória, fatos, auditoria e experiências ficam em
-  `dados/` (fora do Git). Se só existir o arquivo antigo na raiz, o QUANTUM o
+  `dados/` (fora do Git). Desde a v1.25.0 também `dados/tavily_ultima.json` (última resposta bruta da
+  Tavily, sobrescrita a cada busca, sem a chave; a suíte de testes desliga a gravação). Se só existir o arquivo antigo na raiz, o QUANTUM o
   usa e avisa na abertura: nunca abre "vazio". O código **nunca move, copia nem
   apaga** esses arquivos; só o Flavio copia (com backup), confere com `status` e
   `fatos`, e decide quando remover as cópias antigas. A pasta é criada vazia e só
@@ -248,6 +278,11 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   (`mostrar_auditoria_codigo`, `_PADRAO_AUDITAR_CODIGO` e a linha `REGISTRO_AUDITORIA_CODIGO` do
   registro no `Nucleo`) seguem a mesma regra de revisão: é ali que a saída poderia ser desviada
   para um modelo ou para a memória;
+- `sintese_nuvem.py` (a ferramenta `sintetizar_nuvem`, S1: o que pode ir ao Ollama Cloud na síntese, as
+  travas e os filtros da saída) e `tests/test_s1_sintese.py`. Os trechos do `main.py` que alimentam o envio
+  (`Nucleo._guardar_pesquisa`, `_mostrar_pesquisas_sessao`, `_pesquisas_para_sintese`, `_sintetizar_nuvem`,
+  os comandos `fontes`, `limpar fontes` e `sintetizar` no `_processar` e a linha `registro_sintese` do
+  portão) seguem a mesma regra de revisão: a conferência "está na tela" usa o texto guardado por eles;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

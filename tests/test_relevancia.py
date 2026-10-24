@@ -155,6 +155,35 @@ class TestAvaliarResultados(unittest.TestCase):
         self.assertTrue(avaliar_resultados(CONSULTA, resultados)[0])
 
 
+class TestCasoB4DaMedicao(unittest.TestCase):
+    """Medição de 23/10 (avaliar_roteiro, caso B4): o portão barrou um resultado útil."""
+
+    B4 = "quem é atualmente o presidente do Brasil e me diga a fonte utilizada."
+
+    def test_palavras_de_pergunta_e_de_instrucao_nao_contam(self):
+        raizes = {grupo[0] for grupo in palavras_chave(self.B4)}
+        self.assertEqual(raizes, {"presi", "brasi"})
+
+    def test_um_resultado_que_fala_do_presidente_do_brasil_passa(self):
+        resultado = [{
+            "title": "Lula, presidente do Brasil, participa de debate",
+            "url": "https://exemplo.test/debate", "content": "Debate eleitoral na Band.",
+        }]
+        self.assertTrue(avaliar_resultados(self.B4, resultado)[0])
+
+    def test_consulta_longa_aceita_resultado_com_duas_palavras_importantes(self):
+        consulta = "efeito estufa aquecimento global oceanos gelo marinho correntes"
+        resultado = [
+            {"title": "Aquecimento global e oceanos", "content": "", "url": ""},
+            {"title": "Gelo marinho e aquecimento", "content": "", "url": ""},
+        ]
+        ok, detalhes = avaliar_resultados(consulta, resultado)
+        self.assertTrue(ok, detalhes)
+
+    def test_lixo_do_log_continua_reprovado(self):
+        self.assertFalse(avaliar_resultados(self.B4, LIXO_DO_LOG)[0])
+
+
 class TestMensagemDeAviso(unittest.TestCase):
     def test_diz_que_nao_vai_analisar_nem_concluir(self):
         _, detalhes = avaliar_resultados(CONSULTA, LIXO_DO_LOG)

@@ -11,7 +11,8 @@ não têm relação com a consulta, o fluxo para antes de analisar.
 Como funciona (regra fixa, sem modelo e sem rede): da consulta saem as palavras
 importantes (sem palavras de ligação nem pedidos como "pesquisar"); cada uma
 vira uma raiz de 5 letras; um resultado é "relevante" quando o título, o texto
-ou o endereço dele contém pelo menos metade dessas raízes. A pesquisa só passa
+ou o endereço dele contém pelo menos metade dessas raízes (ou pelo menos 2
+delas, para consultas longas). A pesquisa só passa
 se pelo menos 2 resultados forem relevantes (ou todos, se vieram menos de 2).
 
 Limite honesto: a checagem é lexical. Ela pega lixo óbvio, como o do log, mas
@@ -33,7 +34,13 @@ _PARADAS = frozenset({
     "esse", "isso", "mais", "menos", "muito", "seu", "sua", "seus", "suas",
     "pesquisar", "pesquise", "pesquisa", "busque", "buscar", "procure",
     "procurar", "consulte", "consultar", "fazer", "faca", "analise", "analisar",
-    "atual", "atuais", "hoje", "recente", "recentes", "ultimo", "ultima",
+    "atual", "atuais", "atualmente", "hoje", "agora", "recente", "recentes",
+    "ultimo", "ultima", "noticia", "noticias",
+    # palavras de pergunta e de instrução (medição de 23/10, caso B4: "me diga a
+    # fonte utilizada" entrava na conta e barrava resultado útil)
+    "quem", "onde", "quando", "porque", "diga", "dizer", "mim", "fonte", "fontes",
+    "utilizada", "utilizadas", "usada", "usadas", "informe", "mostre", "explique",
+    "cite", "liste", "favor",
     # inglês
     "the", "of", "and", "in", "on", "for", "to", "with", "about", "what", "how",
     "which", "are", "was", "is", "an", "latest", "current", "recent", "today",
@@ -48,7 +55,8 @@ _EQUIVALENTES = {
     "eleic": ("elect",),
 }
 
-MINIMO_PALAVRAS = 0.5  # fração das raízes que o resultado precisa conter
+MINIMO_PALAVRAS = 0.5  # fração das raízes que o resultado precisa conter...
+MINIMO_GRUPOS = 2  # ...ou pelo menos 2 palavras importantes (consulta longa)
 MINIMO_RESULTADOS = 2  # quantos resultados relevantes a pesquisa precisa ter
 
 
@@ -64,13 +72,9 @@ def _palavras(texto):
     return re.findall(r"[a-z0-9]+", _normalizar(texto))
 
 
-def palavras_chave(consulta):
-    """Lista de grupos de raízes: cada grupo é uma palavra importante da consulta.
-
-    Um resultado acerta o grupo se contiver QUALQUER raiz dele. Exemplo:
-    "política do Brasil" -> [("polit",), ("brasi", "brazi")].
-    """
-    grupos = []
+def _palavras_e_grupos(consulta):
+    """[(palavra da consulta, grupo de raízes)], sem repetir raiz."""
+    saida = []
     vistos = set()
     for palavra in _palavras(consulta):
         if len(palavra) < 3 or palavra in _PARADAS:
@@ -79,19 +83,26 @@ def palavras_chave(consulta):
         if raiz in vistos:
             continue
         vistos.add(raiz)
-        grupos.append((raiz,) + _EQUIVALENTES.get(raiz, ()))
-    return grupos
+        saida.append((palavra, (raiz,) + _EQUIVALENTES.get(raiz, ())))
+    return saida
 
 
-def _nota(grupos, texto):
-    """Fração dos grupos que aparecem no texto (início de palavra)."""
-    palavras = _palavras(texto)
-    achados = sum(
-        1
-        for grupo in grupos
-        if any(p.startswith(raiz) for raiz in grupo for p in palavras)
-    )
-    return achados / len(grupos)
+def palavras_chave(consulta):
+    """Lista de grupos de raízes: cada grupo é uma palavra importante da consulta.
+
+    Um resultado acerta o grupo se contiver QUALQUER raiz dele. Exemplo:
+    "política do Brasil" -> [("polit",), ("brasi", "brazi")].
+    """
+    return [grupo for _, grupo in _palavras_e_grupos(consulta)]
+
+
+def _acerta(grupo, palavras):
+    return any(p.startswith(raiz) for raiz in grupo for p in palavras)
+
+
+def _acertos(grupos, palavras):
+    """Quantos grupos aparecem nas palavras (início de palavra)."""
+    return sum(1 for grupo in grupos if _acerta(grupo, palavras))
 
 
 def _campo(resultado, *nomes):
@@ -128,20 +139,38 @@ def avaliar_resultados(consulta, resultados, minimo=MINIMO_PALAVRAS):
         }
 
     notas = []
+    acertos = []
+    palavras_por_resultado = []
     for resultado in lista:
         texto = " ".join((
             _campo(resultado, "titulo", "title"),
             _campo(resultado, "texto", "content"),
             _campo(resultado, "url"),
         ))
-        notas.append(round(_nota(grupos, texto), 2))
+        palavras = _palavras(texto)
+        quantos = _acertos(grupos, palavras)
+        acertos.append(quantos)
+        notas.append(round(quantos / len(grupos), 2))
+        palavras_por_resultado.append(palavras)
+    # Tarefa D: palavras da consulta que NENHUM resultado cobre (ex.: "mundo"
+    # quando todas as fontes falam só do Brasil). Só observação, não reprova.
+    sem_cobertura = [
+        palavra
+        for palavra, grupo in _palavras_e_grupos(consulta)
+        if not any(_acerta(grupo, palavras) for palavras in palavras_por_resultado)
+    ]
 
-    relevantes = sum(1 for nota in notas if nota >= minimo)
+    # Relevante: cobre metade das palavras importantes OU pelo menos 2 delas.
+    relevantes = sum(
+        1 for nota, quantos in zip(notas, acertos)
+        if nota >= minimo or quantos >= MINIMO_GRUPOS
+    )
     necessarios = min(MINIMO_RESULTADOS, len(lista))
     ok = relevantes >= necessarios
     detalhes = {
         "chaves": chaves, "notas": notas,
         "relevantes": relevantes, "total": len(lista),
+        "sem_cobertura": sem_cobertura,
     }
     if not ok:
         detalhes["motivo"] = (

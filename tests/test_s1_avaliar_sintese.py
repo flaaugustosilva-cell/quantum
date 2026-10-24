@@ -117,6 +117,40 @@ class TestMetricas(unittest.TestCase):
         self.assertIn("FATOS COM FONTE", texto)
 
 
+class TestFatosForaDaLista(unittest.TestCase):
+    # Medição 2 (23/10): fatos em parágrafo davam "FATOS ✓ 0/0" sem aviso.
+    def test_paragrafo_em_fatos_e_contado(self):
+        paragrafo = SAIDA_BOA.replace(
+            "- O Congresso votou a reforma [F1] «O Congresso votou a reforma.»",
+            "O Congresso votou a reforma [F1] «O Congresso votou a reforma.»")
+        r = a.avaliar_resposta(resposta(paragrafo), s.trechos_como_fontes([]), "a1b2c3d4", "S")
+        self.assertIsNone(r["aviso"])
+        self.assertEqual((r["fatos_total"], r["fatos_fora_lista"]), (0, 1))
+
+    def test_lista_nao_conta_e_outras_partes_nao_contam(self):
+        self.assertEqual(a.fatos_fora_da_lista(SAIDA_BOA.splitlines()), 0)
+
+    def test_continuacao_de_citacao_e_nada_nao_contam(self):
+        # Revisão de 24/10: a citação que segue na linha de baixo é do mesmo item.
+        linhas = ["FATOS COM FONTE", "- A reforma passou [F1] «O Congresso",
+                  "votou a reforma.»", "Nada.", "Um parágrafo solto [F1] «x».",
+                  "POSIÇÕES E OPINIÕES", "texto solto aqui não é FATOS"]
+        self.assertEqual(a.fatos_fora_da_lista(linhas), 1)
+
+    def test_relatorio_mostra_o_numero(self):
+        dados = {"sentinela": "S", "temas": a.carregar_fixtures()["temas"][4:5]}
+        paragrafo = SAIDA_BOA.replace("- O Congresso", "O Congresso")
+        resultados = a.medir(lambda p: resposta(paragrafo), dados, 1)
+        criterios, ok, total, tempo = a.resumo(resultados)
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = a.escrever_relatorio(resultados, criterios, ok, total, tempo, 1, pasta=pasta)
+            with open(caminho, encoding="utf-8") as arquivo:
+                texto = arquivo.read()
+        self.assertIn("Linhas de FATOS fora de lista (não entram na conta do ✓; "
+                      "anote na correção à mão): 1", texto)
+        self.assertIn("(fora de lista: 1)", texto)
+
+
 class TestNadaSaiSemSim(unittest.TestCase):
     def test_sem_sim_o_provedor_nem_e_criado(self):
         criar = Mock()

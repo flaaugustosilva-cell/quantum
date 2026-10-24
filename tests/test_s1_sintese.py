@@ -208,6 +208,29 @@ class TestSimulacaoEPrompt(unittest.TestCase):
         for titulo in s.PARTES:
             self.assertIn(titulo, prompt)
 
+    def test_regras_da_tentativa_3_estao_no_prompt(self):
+        # Medição 2 (23/10): título citado, um cenário só, opinião usada em
+        # cenário e fatos em parágrafo. Cada regra nova tem de chegar ao modelo.
+        prompt = s.montar_prompt(pesquisas_ok(), "x", NONCE)
+        for trecho_da_regra in (
+            "copiado do campo Texto da fonte», nunca do Título",
+            "O trecho tem de dizer, sozinho, o que o item afirma",
+            "escreva só em POSIÇÕES E OPINIÕES",
+            "sempre 2 ou 3, nunca 1",
+            "o segundo cenário é o contrário dela",
+            "use só fatos que você já listou em FATOS COM FONTE",
+            "nunca use opinião num cenário",
+            "Objeção: nenhum fato listado vai contra; ver Indicador.",
+            "nem na negativa",
+            "cada uma começando exatamente assim: Hipótese:",
+            "a previsão oficial de um órgão) é fato",
+            "um item por linha, cada um começando com \"- \"",
+        ):
+            with self.subTest(regra=trecho_da_regra):
+                self.assertIn(trecho_da_regra, prompt)
+        # As regras vêm antes das fontes (fora das marcas de dado).
+        self.assertLess(prompt.index("sempre 2 ou 3"), prompt.index(f"=====INICIO_FONTES_{NONCE}"))
+
     def test_invisiveis_saem_antes_do_prompt(self):
         pesquisas = pesquisas_ok()
         pesquisas[0]["consulta"] = "cená\u200brio político"
@@ -285,6 +308,48 @@ class TestFiltroDaSaida(unittest.TestCase):
         )
         quatro = SAIDA_BOA.replace("PARALELOS HISTÓRICOS", extra + "\nPARALELOS HISTÓRICOS")
         self.assertIsNotNone(self.filtra(quatro)[1])
+
+    def test_um_cenario_so_diz_quantos_vieram(self):
+        # Medição 2: "saude" e "descoberta" vieram com 1 cenário e a mensagem
+        # dizia que faltavam campos.
+        inicio = SAIDA_BOA.index("Cenário 2")
+        fim = SAIDA_BOA.index("PARALELOS HISTÓRICOS")
+        um_so = SAIDA_BOA[:inicio] + SAIDA_BOA[fim:]
+        linhas, aviso, contagem = self.filtra(um_so)
+        self.assertEqual((linhas, contagem), ([], {}))
+        self.assertIn("2 ou 3 cenários", aviso)
+        self.assertIn("vieram 1 hipótese(s), 1 objeção(ões), 1 indicador(es) e 1 incerteza(s)", aviso)
+
+    def test_saida_que_obedece_a_tentativa_3_passa(self):
+        # Revisão de 24/10: o 2º cenário "contrário" e a objeção sem fato
+        # (as duas saídas que o prompt novo pede) não podem cair no filtro.
+        obediente = SAIDA_BOA.replace(
+            "Hipótese: a tensão aumenta.", "Hipótese contrária: a reforma não reduz a tensão."
+        ).replace(
+            "Objeção: a reforma já foi votada [F1].",
+            "Objeção: nenhum fato listado vai contra; ver Indicador.",
+        )
+        for rotulo in ("Hipótese contrária:", "Hipótese 2 (contrário):", "Hipótese (contrária):"):
+            with self.subTest(rotulo=rotulo):
+                texto = obediente.replace("Hipótese contrária:", rotulo)
+                linhas, aviso, contagem = self.filtra(texto)
+                self.assertIsNone(aviso)
+                self.assertEqual(contagem, {"cenarios": 2})
+
+    def test_hipotese_com_rotulo_qualquer_nao_conta(self):
+        texto = SAIDA_BOA.replace("Hipótese: a tensão aumenta.", "Hipótese (minha): a tensão aumenta.")
+        self.assertIn("vieram 1 hipótese(s)", self.filtra(texto)[1])
+
+    def test_linha_hipotese_nao_isenta_recomendacao_de_voto(self):
+        # Revisão de 24/10: a linha "Hipótese:" era isenta de todos os padrões D9.
+        for frase in ("vote em X no segundo turno.", "recomendo o voto em Y.",
+                      "X é o melhor candidato.", "apoiem o candidato X."):
+            with self.subTest(frase=frase):
+                texto = SAIDA_BOA.replace("Hipótese: a tensão aumenta.", f"Hipótese: {frase}")
+                self.assertIn("D9", self.filtra(texto)[1])
+        # A aposta em vencedor continua permitida como hipótese do cenário.
+        texto = SAIDA_BOA.replace("Hipótese: a tensão aumenta.", "Hipótese: X será eleita.")
+        self.assertIsNone(self.filtra(texto)[1])
 
     def test_recomendacao_de_voto_e_aposta_em_vencedor_sao_recusadas(self):
         for frase in ("Vote em X no domingo.", "Recomendo o voto em Y.",

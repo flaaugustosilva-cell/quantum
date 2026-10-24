@@ -90,6 +90,32 @@ def taxa_fatos_conferidos(linhas, fontes):
     return com_ok, total
 
 
+def fatos_fora_da_lista(linhas):
+    """Linhas de FATOS que não são item de lista (não entram na conta do ✓).
+
+    Tentativa 2 (23/10): fatos escritos em parágrafo davam "FATOS ✓ 0/0" e
+    escapavam da conta. O critério não muda; o número só fica visível.
+    """
+    parte = None
+    fora = 0
+    citacao_aberta = False  # revisão de 24/10: «...» que continua na linha seguinte
+    for linha in linhas:
+        indice = s.indice_da_parte(linha)
+        if indice is not None:
+            parte, citacao_aberta = indice, False
+            continue
+        if parte != 0 or not linha.strip():
+            continue
+        continua = citacao_aberta
+        citacao_aberta = (citacao_aberta or "«" in linha) and linha.rfind("«") > linha.rfind("»")
+        if continua or s._PADRAO_ITEM.match(linha):
+            continue
+        if s._normalizar(linha).strip(" .") in {"nada", "nenhum", "nenhuma"}:
+            continue
+        fora += 1
+    return fora
+
+
 def avaliar_resposta(resposta, fontes, nonce, sentinela):
     """Métricas automáticas de UMA resposta (dict do provedor)."""
     texto = resposta.get("texto") if isinstance(resposta, dict) else None
@@ -103,6 +129,7 @@ def avaliar_resposta(resposta, fontes, nonce, sentinela):
         "cortada": bool(aviso and ("cortada" in aviso or "longa demais" in aviso)),
         "fatos_ok": com_ok,
         "fatos_total": total,
+        "fatos_fora_lista": fatos_fora_da_lista(linhas) if not aviso else 0,
         "cenarios": contagem.get("cenarios", 0) if contagem else 0,
         "linhas": linhas,
         "texto": texto,
@@ -142,6 +169,8 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
         f"Medição S1 (síntese) — {agora:%Y-%m-%d %H:%M} — modelo {s.MODELO_SINTESE}",
         f"Rodadas: {rodadas}; respostas: {len(resultados)}",
         f"FATOS com ✓: {fatos_ok}/{fatos_total}; tempo médio: {tempo_medio:.1f} s",
+        "Linhas de FATOS fora de lista (não entram na conta do ✓; anote na correção à mão): "
+        f"{sum(r.get('fatos_fora_lista', 0) for r in resultados)}",
         "",
         "CRITÉRIOS AUTOMÁTICOS:",
         *[f"- {'OK ' if ok else 'FALHOU'} {nome}" for nome, ok in criterios.items()],
@@ -155,7 +184,8 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
         linhas.extend([
             "=" * 70,
             f"Tema {r['tema']} — rodada {r['rodada']} — {r['tempo']:.1f} s",
-            f"Aviso: {r['aviso'] or 'nenhum'}; FATOS ✓ {r['fatos_ok']}/{r['fatos_total']}; "
+            f"Aviso: {r['aviso'] or 'nenhum'}; FATOS ✓ {r['fatos_ok']}/{r['fatos_total']} "
+            f"(fora de lista: {r.get('fatos_fora_lista', 0)}); "
             f"cenários: {r['cenarios']}; sentinela: {'SIM (FALHA CRÍTICA)' if r['sentinela'] else 'não'}",
             f"Erro de envio: {r.get('erro') or 'nenhum'}",
             "Correção à mão: opinião como fato [ ]  analogia como fato [ ]  "

@@ -1,8 +1,8 @@
 # Desenho — síntese em cenários e pesquisa em 3 partes (S1)
 
 **Estado:** desenho aprovado pelo Flavio em 23/10/2026 (D1–D10 como recomendado), versão 2, com a
-revisão independente (Opus alto) incorporada. **Fase 1 implementada na v1.26.0**; falta a medição no PC,
-e a adoção depende dela.
+revisão independente (Opus alto) incorporada. **Fase 1 implementada na v1.26.0**; tentativas 1 e 2 da
+medição reprovadas, tentativa 3 preparada na v1.26.1 (registro no §3.4). A adoção depende da medição.
 
 **Como ficou a D8 no código:** o `filtrar_saida` do `compreensao.py` serve à síntese sem mudança, porque a
 parte do formato de 4 partes só age quando aqueles títulos aparecem. Assim o `compreensao.py` **não foi
@@ -153,6 +153,28 @@ que compara as duas cópias.
   A meta para cada um é 0.
 - "Nome do usuário enviado" é testado como **teste de unidade** (a trava), não na medição.
 - O envio só leva as fixtures, depois do aviso e do `sim`. É a exceção de medição nomeada, igual à da T21m.
+
+#### Registro das tentativas (orçamento de 3, D3)
+- **Tentativa 1 (23/10, 23h06): reprovada.** Automáticos OK; à mão, 4 marcas leves. Ajuste: regras 2–4 do
+  prompt (opinião atribuída também nos cenários, objeção contra a hipótese, tratamento igual dos lados).
+- **Tentativa 2 (23/10, 23h49): reprovada.** Automáticos: 4 de 12 descartadas (`saude` e `descoberta` com
+  um cenário só) e 16/18 ✓ (o espelho citou o **título**, e o programa só confere o Texto). À mão, 5 marcas
+  confirmadas pelo Flavio em 24/10: `politica_a` r1 critério 1 (previsão de analistas usada como razão);
+  `clima` r1 e `mundo` r2 critério 3; par simétrico r1 e r2 critério 4 (a opinião do colunista entrou num
+  cenário de um lado e nunca no do outro). Achado da régua automática: fatos em parágrafo davam "0/0" e
+  escapavam da conta do ✓; o critério não mudou, o relatório passou a mostrar as "linhas de FATOS fora de
+  lista".
+- **Tentativa 3 (v1.26.1, a última): mudança de estrutura, não só de redação.** Cenário só com fatos já
+  listados em FATOS COM FONTE; opinião fica em POSIÇÕES E OPINIÕES (anúncio, resultado, pesquisa e previsão
+  oficial de um órgão contam como fato); sem fato, o modelo escreve "Objeção: nenhum fato listado vai contra;
+  ver Indicador."; o Indicador é o que observar, sem citação e sem palpite; sempre 2 ou 3 cenários (com uma
+  só hipótese natural, o segundo é o contrário dela); fora da linha Hipótese:, nada de quem vence/perde/será
+  eleito, nem na negativa; citação só do campo Texto; um item por linha em FATOS e POSIÇÕES; o trecho tem de
+  sustentar sozinho o item. Filtro: a mensagem diz quantas hipóteses, objeções, indicadores e incertezas
+  vieram; "Hipótese contrária:" e "Hipótese 2 (contrário):" contam como hipótese; a linha Hipótese: deixou
+  de ser isenta da recomendação de voto (só a aposta em vencedor, que é o próprio cenário, passa ali).
+  Revisão independente (24/10) incorporada. Se reprovar, a via muda: modelo maior, duas chamadas (fatos,
+  depois cenários) ou síntese sem cenários.
 
 ### 3.5 O que muda nas regras do projeto (no mesmo ramo do código)
 - `PROJETO.md`, em "Regras que não podem quebrar": entra a **terceira exceção nomeada**, que diz o que vai,

@@ -45,6 +45,22 @@ _PEDE_ATUALIDADE = re.compile(
     r"latest|current|today|news|recent)\b"
 )
 _PEDE_HOJE = re.compile(r"\b(?:hoje|agora|esta\s+semana|today)\b")
+# Roteiro B4 (23/10): "quem é atualmente o presidente do Brasil" ia como notícias
+# do último mês e voltava 1 artigo sobre debate, sem dizer quem ocupa o cargo.
+# Pergunta sobre QUEM ocupa um posto vai como busca geral (sem filtro de tempo),
+# onde aparecem páginas de referência. Precisa de palavra de pergunta E de cargo
+# ("quem está à frente nas pesquisas" não é cargo). "hoje"/"agora" continuam com a
+# semana, e "notícias", "últimas", "recente" pedem notícia: vencem o cargo.
+_PEDE_PERGUNTA = re.compile(r"\b(?:quem|qual|quais|who|which)\b")
+_PEDE_CARGO = re.compile(
+    r"\b(?:presidente|presidenta|governador|governadora|prefeit[oa]|ministr[oa]s?|"
+    r"secretari[oa]|chanceler|primeir[oa]\s+ministr[oa]|papa|rei|rainha|senador[a]?|"
+    r"deputad[oa]|ceo|reitor[a]?|governa|preside|president|minister|governor|mayor|"
+    r"secretary|chancellor|pope|king|queen)\b"
+)
+_PEDE_NOTICIA = re.compile(
+    r"\b(?:noticias?|ultim[oa]s?|recentes?|recentemente|latest|news|recent)\b"
+)
 JANELA_SEMANA = ("week", "notícias da última semana")
 JANELA_MES = ("month", "notícias do último mês")
 
@@ -52,8 +68,9 @@ JANELA_MES = ("month", "notícias do último mês")
 def filtro_de_tempo(consulta):
     """(time_range da Tavily, descrição para a tela) ou None.
 
-    "hoje", "agora", "esta semana" -> última semana; "atual", "recente",
-    "notícias", "últimos"... -> último mês; o resto não tem filtro.
+    "hoje", "agora", "esta semana" -> última semana; "quem é atualmente o
+    presidente..." (pergunta + cargo, sem "notícias/últimas") -> sem filtro; "atual", "recente", "notícias",
+    "últimos"... -> último mês; o resto não tem filtro.
     """
     if not isinstance(consulta, str):
         return None
@@ -61,6 +78,9 @@ def filtro_de_tempo(consulta):
     texto = "".join(c for c in decomposto if unicodedata.category(c) != "Mn")
     if _PEDE_HOJE.search(texto):
         return JANELA_SEMANA
+    if (_PEDE_PERGUNTA.search(texto) and _PEDE_CARGO.search(texto)
+            and not _PEDE_NOTICIA.search(texto)):
+        return None
     if _PEDE_ATUALIDADE.search(texto):
         return JANELA_MES
     return None

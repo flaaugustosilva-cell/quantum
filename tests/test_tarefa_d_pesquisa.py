@@ -63,6 +63,33 @@ class TestFiltroDeTempo(unittest.TestCase):
                 self.assertIsNone(filtro_de_tempo(consulta))
 
 
+    def test_quem_ocupa_um_posto_vai_sem_filtro(self):
+        # Roteiro B4 (23/10): com o filtro de notícias voltava 1 artigo sem a resposta.
+        for consulta in ("quem é atualmente o presidente do Brasil e me diga a fonte utilizada.",
+                         "Quem é o atual ministro da Saúde",
+                         "quem são os atuais ministros do STF",
+                         "quem preside atualmente o Senado",
+                         "quem atualmente governa o Brasil",
+                         "qual é o atual presidente do Brasil",
+                         "who is the current UN secretary-general"):
+            with self.subTest(consulta=consulta):
+                self.assertIsNone(filtro_de_tempo(consulta))
+
+    def test_hoje_vence_quem_ocupa(self):
+        self.assertEqual(filtro_de_tempo("quem é o presidente que discursou hoje"), JANELA_SEMANA)
+
+    def test_quem_sem_ocupar_posto_segue_com_o_mes(self):
+        # Revisão de 24/10: sem cargo, ou com pedido explícito de notícia, segue o mês.
+        for consulta in ("quem ganhou as últimas eleições", "notícias recentes: quem venceu o prêmio",
+                         "últimas notícias: quem está liderando a eleição",
+                         "quem está à frente nas pesquisas atuais",
+                         "quem são os suspeitos do ataque recente",
+                         "latest news: who is the current president",
+                         "notícias do atual presidente"):
+            with self.subTest(consulta=consulta):
+                self.assertEqual(filtro_de_tempo(consulta), JANELA_MES)
+
+
 class TestDataDePublicacao(unittest.TestCase):
     def test_formatos_aceitos(self):
         self.assertEqual(_data_publicacao("2026-10-20T10:00:00Z"), "2026-10-20")

@@ -2,6 +2,7 @@
 
 import tempfile
 import unittest
+from datetime import date, timedelta
 from unittest.mock import Mock
 
 import avaliar_sintese as a
@@ -13,13 +14,16 @@ from tests.test_s1_sintese import enviar_em_ordem, resposta
 # Os testes deste módulo medem a versão COM atribuição (código preservado); a medição
 # da versão simples tem testes próprios (TestS1SimplesMedicao).
 _ATRIBUICAO = patch.object(s, "ATRIBUICAO_LIGADA", True)
+_HOJE = patch.object(s, "_hoje", lambda: date(2026, 10, 24))  # v1.31.0: dia fixo
 
 
 def setUpModule():
     _ATRIBUICAO.start()
+    _HOJE.start()
 
 
 def tearDownModule():
+    _HOJE.stop()
     _ATRIBUICAO.stop()
 
 

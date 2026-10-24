@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.30.0)
+## Arquitetura atual (v1.31.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -158,7 +158,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   restringe o alcance apontar para ela. Reprovada à mão (2 marcas). **v1.29.0: S1-simples** — o modelo não
   atribui mais fatos a hipóteses (só propõe hipóteses, indicador e incerteza); a chave `SINTESE_LIBERADA`
   volta a False até medir a versão simples (§7d do desenho). **v1.30.0:** a S1-simples passou na
-  tentativa 1 (24/10, 12/12 automáticos, 0 marcas à mão) e a chave `SINTESE_LIBERADA` foi ligada.
+  tentativa 1 (24/10, 12/12 automáticos, 0 marcas à mão) e a chave `SINTESE_LIBERADA` foi ligada. **v1.31.0** (depois do teste real da vacina do Butantan): nota de idade dos fatos contra HOJE (fato mais recente com mais de 180 dias: "o que os cenários tratam como futuro pode já ter acontecido") e a consulta aparece em "A síntese usará…" antes da confirmação.
 - **Subidas pontuais do modo automático (item 4c):** sob o modo automático (`usar automatico`,
   aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
   perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com

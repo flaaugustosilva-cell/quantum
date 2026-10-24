@@ -147,6 +147,9 @@ _FIM_DE_FRASE = re.compile(r"[.!?][»”\")]?$")
 _CORTE_OU_FIM = re.compile(r"(\[\s*(?:\.{3}|…)|…|\.{3})|[.!?]+[»”\")]?(?=\s|$)")
 _AVISO_COMANDO = " ⚠ comando vindo da análise: não rode"  # o mesmo texto do compreensao
 MAX_DIAS_MESMA_EPOCA = 365
+# v1.31.0: o fato mais recente com mais de 180 dias (contra HOJE) ganha aviso: o que os
+# cenários tratam como futuro pode já ter acontecido (teste real da vacina, 24/10).
+MAX_IDADE_DIAS = 180
 NOTA_SEM_FATOS = (
     "Nenhum fato das fontes foi conferido; sem fatos, não há cenários (a 2ª chamada "
     "não foi feita)."
@@ -1152,6 +1155,35 @@ def nota_de_datas(fatos):
     )
 
 
+def _hoje():
+    """Separada para os testes fixarem o dia."""
+    return date.today()
+
+
+def nota_de_idade(fatos, hoje=None):
+    """v1.31.0: avisa quando o fato mais recente é velho em relação a HOJE.
+
+    A nota de datas só compara os fatos entre si; aqui a conta é contra o dia atual.
+    A data é a do buscador (estimada). Sem data válida, não há o que dizer.
+    """
+    validas = sorted(
+        fato["data"] for fato in fatos
+        if fato.get("data") and data_valida(fato["data"])
+    )
+    if not validas:
+        return None
+    hoje = hoje or _hoje()
+    dias = (hoje - date.fromisoformat(validas[-1])).days
+    if dias <= MAX_IDADE_DIAS:
+        return None
+    meses = max(dias // 30, 1)
+    return (
+        f"O fato mais recente tem cerca de {meses} meses (data do buscador: "
+        f"{validas[-1]}): o que os cenários tratam como futuro pode já ter acontecido. "
+        "Confira em uma fonte mais nova antes de usar."
+    )
+
+
 def nota_de_um_lado(hipoteses):
     """S1.1: avisa quando todos os fatos usados apontam para uma hipótese só."""
     if any(h["favor"] is None for h in hipoteses):
@@ -1206,6 +1238,9 @@ def sintetizar(enviar, pesquisas, pergunta, nonce):
     datas = nota_de_datas(fatos)
     if datas:
         resultado["notas"].append(datas)
+    idade = nota_de_idade(fatos)
+    if idade:
+        resultado["notas"].append(idade)
     if not fatos:
         resultado.update(etapa="so_extracao", linhas=montar_sintese(extracao, fatos, None))
         resultado["notas"].append(NOTA_SEM_FATOS)

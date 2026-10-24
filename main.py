@@ -228,7 +228,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.30.0"
+VERSAO = "1.31.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -2032,6 +2032,8 @@ class Nucleo:
         escrever(
             f"\nA síntese usará {len(pesquisas)} pesquisa(s) e {len(fontes)} trecho(s):"
         )
+        for pesquisa in pesquisas:  # v1.31.0: a consulta aparece antes da confirmação
+            escrever(f"P{pesquisa['numero']}: «{texto_para_tela(pesquisa['consulta'], 120)}»")
         for fonte in fontes:
             escrever(f"{fonte['id']}: {fonte['rotulo']} — {fonte['url']}")
 

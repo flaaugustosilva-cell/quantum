@@ -285,6 +285,19 @@ cada envio continua com proposta, simulação e a frase de confirmação.
     para "casar" com um fato, sem a fonte dizer aquilo, conta marca.
   - Orçamento: 3 tentativas.
 
+## 7e. Teste real e v1.31.0 (24/10)
+- **Quarks (v1.30.0):** pergunta de definição; cenários forçados; fontes Instagram/YouTube (o filtro de pesquisa
+  confiável está no ramo ainda não juntado); datas do buscador exatamente iguais ao dia de hoje −1 e −2 anos.
+  Duas execuções com a mesma entrada deram hipóteses um pouco diferentes (o modelo varia).
+- **Vacina da dengue do Butantan (pesquisa 2):** 6 fatos ✓, trecho cortado fora dos cenários, opinião separada,
+  duas hipóteses opostas, "baixa" subida para "média". Defeitos novos: fatos de 11 meses atrás tratados como
+  futuro; 2 das 3 fontes são do produtor.
+- **v1.31.0:** `nota_de_idade` (fato mais recente com mais de 180 dias contra `_hoje()` → aviso nas notas) e a
+  consulta de cada pesquisa aparece em "A síntese usará…". Não muda o que vai à nuvem nem o portão.
+  Testes: limite de 180/181 dias, fato mais recente vale, sem data/data inválida/data futura, integração em
+  `sintetizar`; mutantes mortos (`<=`→`<`, `[-1]`→`[0]`, nota desligada). Medição do automático: os 9 temas
+  não mudam (a nota não entra nos critérios).
+
 ## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
 Detalhes da implementação que não estavam no texto acima:
 - O filtro recusa um título de outra etapa: "CENÁRIOS" na extração ou "FATOS COM FONTE" na avaliação.

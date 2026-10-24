@@ -10,6 +10,7 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import date, timedelta
 from unittest.mock import Mock, patch
 
 import compreensao
@@ -24,13 +25,16 @@ NONCE = "a1b2c3d4e5f60718"
 # código continua aqui e testado. Os testes deste módulo rodam com ela LIGADA; os da
 # versão simples (TestS1Simples) desligam explicitamente.
 _ATRIBUICAO = patch.object(s, "ATRIBUICAO_LIGADA", True)
+_HOJE = patch.object(s, "_hoje", lambda: date(2026, 10, 24))  # v1.31.0: dia fixo
 
 
 def setUpModule():
     _ATRIBUICAO.start()
+    _HOJE.start()
 
 
 def tearDownModule():
+    _HOJE.stop()
     _ATRIBUICAO.stop()
 
 
@@ -1338,3 +1342,59 @@ class TestS1Simples(unittest.TestCase):
         com_avaliacao = self.AVALIACAO.replace("PARALELOS", "AVALIAÇÃO\nFato 1: H1\nPARALELOS")
         r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, com_avaliacao), pesquisas_ok(), "x", NONCE)
         self.assertEqual(r["etapa"], "recusada_avaliacao")
+
+
+class TestV131Idade(unittest.TestCase):
+    """v1.31.0: aviso de idade dos fatos contra HOJE (teste real da vacina, 24/10)."""
+
+    HOJE = date(2026, 10, 24)
+
+    def fato(self, data):
+        return {"id": "F1", "trecho": "t", "data": data}
+
+    def test_fato_velho_gera_nota_com_meses_e_data(self):
+        nota = s.nota_de_idade([self.fato("2025-11-26")], self.HOJE)
+        self.assertIn("cerca de 11 meses", nota)
+        self.assertIn("2025-11-26", nota)
+        self.assertIn("pode já ter acontecido", nota)
+
+    def test_limite_de_180_dias(self):
+        d180 = self.HOJE - timedelta(days=180)
+        d181 = self.HOJE - timedelta(days=181)
+        self.assertIsNone(s.nota_de_idade([self.fato(d180.isoformat())], self.HOJE))
+        self.assertIsNotNone(s.nota_de_idade([self.fato(d181.isoformat())], self.HOJE))
+
+    def test_vale_o_fato_mais_recente(self):
+        # um fato velho e um recente: não avisa (o recente prova que há notícia nova)
+        self.assertIsNone(s.nota_de_idade([self.fato("2024-01-01"), self.fato("2026-10-01")], self.HOJE))
+
+    def test_sem_data_ou_data_invalida_nao_avisa(self):
+        self.assertIsNone(s.nota_de_idade([self.fato(""), self.fato("ontem"), self.fato("2026-13-45")], self.HOJE))
+        self.assertIsNone(s.nota_de_idade([], self.HOJE))
+
+    def test_data_futura_nao_avisa(self):
+        self.assertIsNone(s.nota_de_idade([self.fato("2027-01-01")], self.HOJE))
+
+    def test_usa_o_dia_de_hoje_do_programa(self):
+        with patch.object(s, "_hoje", lambda: date(2030, 1, 1)):
+            self.assertIsNotNone(s.nota_de_idade([self.fato("2026-10-20")]))
+        self.assertIsNone(s.nota_de_idade([self.fato("2026-10-20")]))  # patch do módulo: 24/10/2026
+
+    def test_sintetizar_inclui_a_nota_so_quando_velho(self):
+        velhas = pesquisas_ok()
+        for p in velhas:
+            for t in p["trechos"]:
+                t["data"] = "2025-11-26"
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA), velhas, "x", NONCE)
+        self.assertTrue(any("pode já ter acontecido" in n for n in r["notas"]))
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA), pesquisas_ok(), "x", NONCE)
+        self.assertFalse(any("pode já ter acontecido" in n for n in r["notas"]))
+
+
+class TestV131ConsultaNaTela(unittest.TestCase):
+    def test_codigo_mostra_a_consulta_antes_da_confirmacao(self):
+        codigo = open(main.__file__, encoding="utf-8").read()
+        trecho = codigo.split("def _sintetizar_nuvem")[1]
+        self.assertLess(trecho.index("a consulta aparece antes da confirmação"),
+                        trecho.index("fonte['rotulo']"))
+        self.assertLess(trecho.index("fonte['rotulo']"), trecho.index("Pergunta para a síntese"))

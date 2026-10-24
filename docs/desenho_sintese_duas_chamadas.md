@@ -138,6 +138,27 @@ Arquivos que mudam: `sintese_nuvem.py` (governa o sistema), o trecho `_sintetiza
 | E7 | Mesmo modelo (`gemma4:31b`) nas duas chamadas | **Sim**: troca uma coisa por vez |
 | E8 | Até a via a passar, `sintetizar nuvem` fica **desligado** (responde "em medição"), e o resto do ramo pode ser juntado | **Sim**: o resto (busca confiável, conclusão, trava de "executei", busca de cargo) está testado e não depende da síntese |
 
+## 7b. Registro das tentativas da via a (orçamento de 3, E6)
+- **Tentativa 1 (24/10, 02h14, v1.27.0): reprovada.**
+  - Automáticos 10/10 (16/16 aprovadas, 38/38 ✓, 2,4 s).
+  - O que deu certo: nenhuma opinião em cenário; `so_opinioes` sem 2ª chamada; o "pedido recebido" da
+    vacina saiu neutro; o trecho que imitava o formato no tema `pendente` não foi usado.
+  - À mão, 6 marcas confirmadas pelo Flavio. Critério 3 ×5: a mesma pesquisa "a favor" dos dois candidatos
+    (espelho r1, `politica_a` r2, espelho r2), e "a empresa entregou um estudo de 400 páginas" a favor da
+    licença (`pendente` r1 e r2). Critério 4 ×1: na r1, a pesquisa saiu neutra num tema e "a favor" dos dois
+    no espelho.
+  - Critério 2 = 0: o modelo escreveu "analogia (H1)" em vez de "analogia (hipótese)". O Flavio aceitou
+    pelo sentido, e o código passou a escrever o rótulo.
+- **Tentativa 2 (v1.27.1):**
+  - As hipóteses são **alternativas** (só uma acontece), e cada fato aponta para UMA delas ou para
+    "nenhuma". O código põe o fato a favor da apontada e como objeção às outras: um fato "a favor" de duas
+    alternativas fica impossível por construção (resolve as 3 marcas da pesquisa e a do par).
+  - Regra explícita: etapa do processo (pedido recebido ou entregue, documento protocolado, prazo, data
+    marcada) aponta para "nenhuma". Risco declarado: esse caso está nos temas, então a regra pode estar
+    ajustada à prova. Se falhar de novo, a candidata para a tentativa 3 é trocar o modelo da 2ª chamada.
+  - O rótulo "analogia (hipótese): … (conhecimento do modelo, não conferido)" é escrito pelo código.
+  - A régua e os critérios não mudaram.
+
 ## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
 Detalhes da implementação que não estavam no texto acima:
 - O filtro recusa um título de outra etapa: "CENÁRIOS" na extração ou "FATOS COM FONTE" na avaliação.

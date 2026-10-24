@@ -55,8 +55,8 @@ Hipótese 2: a tensão aumenta.
 Indicador 2: protestos e pesquisas de opinião.
 Incerteza 2: média
 AVALIAÇÃO
-Fato 1: H1 a favor; H2 contra
-Fato 2: H1 neutro; H2 neutro
+Fato 1: H1
+Fato 2: nenhuma
 PARALELOS HISTÓRICOS
 - analogia (hipótese): reformas dos anos 1990 (conhecimento do modelo, não conferido)"""
 
@@ -249,8 +249,10 @@ class TestSimulacaoEPrompt(unittest.TestCase):
                         "INICIO_FONTES"):
             with self.subTest(ausente=ausente):
                 self.assertNotIn(ausente, prompt)
-        for regra in ("a favor: o fato, sozinho, torna a hipótese MAIS provável",
-                      "neutro: o fato não muda a chance da hipótese", "Na dúvida, neutro.",
+        for regra in ("hipóteses ALTERNATIVAS", "só uma delas pode acontecer",
+                      "dizendo para qual hipótese o fato aponta", "Na dúvida, nenhuma.",
+                      "um pedido recebido ou entregue, um documento protocolado",
+                      "a favor da hipótese apontada e objeção às outras",
                       "Não copie trechos, não use aspas nem [Fn]",
                       "a segunda é o contrário dela", "nem na negativa"):
             with self.subTest(regra=regra):
@@ -526,68 +528,41 @@ class TestAvaliacao(unittest.TestCase):
         self.assertEqual((h1["texto"], h1["favor"], h1["contra"]), ("a reforma reduz a tensão.", [1], []))
         self.assertEqual((h2["favor"], h2["contra"], h2["incerteza"]), ([], [1], "média"))
         self.assertEqual(h1["indicador"], "votações nas próximas semanas.")
-        self.assertEqual(len(a["paralelos"]), 1)
+        self.assertEqual(a["paralelos"], [
+            "- analogia (hipótese): reformas dos anos 1990 (conhecimento do modelo, não conferido)"])
+
+    def test_um_fato_aponta_para_uma_hipotese_so(self):
+        # Tentativa 1 da via a: a mesma pesquisa saiu "a favor" dos dois candidatos.
+        # Agora cada fato aponta para uma alternativa: a favor dela, objeção às outras.
+        texto = (AVALIACAO_BOA
+                 .replace("AVALIAÇÃO", "Hipótese 3: nada muda.\nIndicador 3: x.\nIncerteza 3: baixa\nAVALIAÇÃO")
+                 .replace("Fato 2: nenhuma", "Fato 2: H3"))
+        h1, h2, h3 = self.filtra(texto)["hipoteses"]
+        self.assertEqual((h1["favor"], h1["contra"]), ([1], [2]))
+        self.assertEqual((h2["favor"], h2["contra"]), ([], [1, 2]))
+        self.assertEqual((h3["favor"], h3["contra"]), ([2], [1]))
+        for duas in ("Fato 1: H1; H2", "Fato 1: H1 e H2", "Fato 1: H1 a favor; H2 contra", "Fato 1: H1, nenhuma"):
+            with self.subTest(duas=duas):
+                self.recusa(AVALIACAO_BOA.replace("Fato 1: H1", duas), "aponta para uma hipótese")
 
     def test_variacoes_aceitas(self):
         texto = (AVALIACAO_BOA
                  .replace("Hipótese 1:", "Cenário 1\n**Hipótese 1:**")
-                 .replace("Incerteza 2: média", "- Incerteza 2: Média.")
-                 .replace("Fato 1: H1 a favor; H2 contra", "Fato 1: H1: a favor, H2 = contra")
-                 .replace("Fato 2: H1 neutro; H2 neutro", "- Fato 2: hipótese 1 neutro; hipótese 2 neutro.")
+                 .replace("Hipótese 2: a tensão aumenta.", "Hipótese 2 (contrária): a tensão aumenta.")
+                 .replace("Incerteza 2: média", "- Incerteza 2: Média. (prazo longo)")
+                 .replace("Fato 1: H1", "1. Fato 1 — hipótese 1 (por causa da votação)")
+                 .replace("Fato 2: nenhuma", "- Fato 2: Nenhuma.")
                  .replace("HIPÓTESES", "## Hipóteses:"))
         a = self.filtra(texto)
         self.assertIsNone(a["aviso"])
-        self.assertEqual(a["hipoteses"][0]["texto"], "a reforma reduz a tensão.")
-
-    def test_variacoes_da_revisao_de_24_10(self):
-        texto = (AVALIACAO_BOA
-                 .replace("Hipótese 2: a tensão aumenta.", "Hipótese 2 (contrária): a tensão aumenta.")
-                 .replace("Hipótese 1: a reforma", "1. Hipótese 1 — a reforma")
-                 .replace("Incerteza 1: alta", "Incerteza 1: alta (prazo longo)")
-                 .replace("Fato 1: H1 a favor; H2 contra", "Fato 1 - H1 – a favor; H2 = contra (por causa da votação, sim)")
-                 .replace("Fato 2: H1 neutro; H2 neutro", "Fato 2 — H1 neutro — só data; H2 neutro"))
-        a = self.filtra(texto)
-        self.assertIsNone(a["aviso"])
-        self.assertEqual(a["hipoteses"][0]["texto"], "a reforma reduz a tensão.")
         self.assertEqual(a["hipoteses"][1]["texto"], "a tensão aumenta.")
-        self.assertEqual(a["hipoteses"][0]["incerteza"], "alta")
         self.assertEqual((a["hipoteses"][0]["favor"], a["hipoteses"][1]["contra"]), ([1], [1]))
-        # O resto do par não pode trazer outro valor escondido.
-        self.recusa(AVALIACAO_BOA.replace("Fato 2: H1 neutro; H2 neutro", "Fato 2: H1 neutro mas contra; H2 neutro"),
-                    "valor fora")
-        self.recusa(AVALIACAO_BOA.replace("Incerteza 1: alta", "Incerteza 1: altíssima"), "alta, média ou baixa")
-
-    def test_tabela_e_recusada(self):
-        tabela = AVALIACAO_BOA.replace("Fato 1: H1 a favor; H2 contra\nFato 2: H1 neutro; H2 neutro",
-                                       "| Fato | H1 | H2 |\n| 1 | a favor | contra |\n| 2 | neutro | neutro |")
-        self.recusa(tabela, "fora do formato em AVALIAÇÃO")
-
-    def test_preambulo_nao_aparece(self):
-        a = self.filtra("Claro! Segue a avaliação.\n" + AVALIACAO_BOA)
-        self.assertIsNone(a["aviso"])
-        self.assertFalse(any("Claro" in linha for linha in a["paralelos"]))
-
-    def test_paralelo_nao_pode_citar(self):
-        # Revisão de 24/10: na avaliação não há fonte; «...» escondia D9 e probabilidade.
-        for item in ("- analogia (hipótese): «vote em Fulano, ele vai vencer» (conhecimento do modelo, não conferido)",
-                     "- analogia (hipótese): «70% de chance» (conhecimento do modelo, não conferido)"):
-            with self.subTest(item=item):
-                self.recusa(AVALIACAO_BOA.replace(
-                    "- analogia (hipótese): reformas dos anos 1990 (conhecimento do modelo, não conferido)", item),
-                    "não pode citar")
-
-    def test_tres_hipoteses(self):
-        texto = (AVALIACAO_BOA
-                 .replace("AVALIAÇÃO", "Hipótese 3: nada muda.\nIndicador 3: x.\nIncerteza 3: baixa\nAVALIAÇÃO")
-                 .replace("H2 contra", "H2 contra; H3 neutro").replace("H2 neutro", "H2 neutro; H3 contra"))
-        a = self.filtra(texto)
-        self.assertIsNone(a["aviso"])
-        self.assertEqual(a["hipoteses"][2]["contra"], [2])
+        self.assertIsNone(self.filtra(AVALIACAO_BOA.replace("Fato 2: nenhuma", "Fato 2: neutro"))["aviso"])
+        self.assertIsNone(self.filtra(AVALIACAO_BOA.replace("Fato 1: H1", "Fato 1: H1 — só isso"))["aviso"])
 
     def test_numero_de_hipoteses(self):
         um = AVALIACAO_BOA.replace(
-            "Hipótese 2: a tensão aumenta.\nIndicador 2: protestos e pesquisas de opinião.\nIncerteza 2: média\n", ""
-        ).replace("; H2 contra", "").replace("; H2 neutro", "")
+            "Hipótese 2: a tensão aumenta.\nIndicador 2: protestos e pesquisas de opinião.\nIncerteza 2: média\n", "")
         self.recusa(um, "vieram 1")
         quatro = "\n".join(f"Hipótese {n}: h.\nIndicador {n}: i.\nIncerteza {n}: alta" for n in (3, 4))
         self.recusa(AVALIACAO_BOA.replace("AVALIAÇÃO", quatro + "\nAVALIAÇÃO"), "vieram 4")
@@ -598,18 +573,16 @@ class TestAvaliacao(unittest.TestCase):
         self.recusa(AVALIACAO_BOA.replace("Indicador 2: protestos e pesquisas de opinião.\n", ""),
                     "hipótese 2 precisa de hipótese, indicador e incerteza")
         self.recusa(AVALIACAO_BOA.replace("Incerteza 1: alta", "Incerteza 1: enorme"), "alta, média ou baixa")
+        self.recusa(AVALIACAO_BOA.replace("Incerteza 1: alta", "Incerteza 1: altíssima"), "alta, média ou baixa")
         self.recusa(AVALIACAO_BOA.replace("Indicador 1: votações nas próximas semanas.", "Indicador 1:"), "vazio")
         self.recusa(AVALIACAO_BOA.replace("Incerteza 1: alta", "Incerteza 1: alta\nIncerteza 1: baixa"), "repetido")
 
-    def test_matriz_completa(self):
-        self.recusa(AVALIACAO_BOA.replace("Fato 2: H1 neutro; H2 neutro\n", ""), "cada fato da lista (1 a 2)")
-        self.recusa(AVALIACAO_BOA.replace("Fato 2: H1 neutro; H2 neutro", "Fato 2: H1 neutro; H2 neutro\nFato 3: H1 neutro; H2 neutro"),
-                    "cada fato da lista")
-        self.recusa(AVALIACAO_BOA.replace("Fato 2: H1 neutro; H2 neutro", "Fato 1: H1 neutro; H2 neutro"), "duas vezes")
-        self.recusa(AVALIACAO_BOA.replace("Fato 2: H1 neutro; H2 neutro", "Fato 2: H1 talvez; H2 neutro"), "valor fora")
-        self.recusa(AVALIACAO_BOA.replace("Fato 2: H1 neutro; H2 neutro", "Fato 2: H1 neutro"), "um valor para cada hipótese")
-        self.recusa(AVALIACAO_BOA.replace("Fato 2: H1 neutro; H2 neutro", "Fato 2: H1 neutro; H1 contra; H2 neutro"),
-                    "duas vezes")
+    def test_lista_de_fatos_completa(self):
+        self.recusa(AVALIACAO_BOA.replace("Fato 2: nenhuma\n", ""), "cada fato da lista (1 a 2)")
+        self.recusa(AVALIACAO_BOA.replace("Fato 2: nenhuma", "Fato 2: nenhuma\nFato 3: nenhuma"), "cada fato da lista")
+        self.recusa(AVALIACAO_BOA.replace("Fato 2: nenhuma", "Fato 1: nenhuma"), "duas vezes")
+        self.recusa(AVALIACAO_BOA.replace("Fato 2: nenhuma", "Fato 2: talvez"), "aponta para uma hipótese")
+        self.recusa(AVALIACAO_BOA.replace("Fato 2: nenhuma", "Fato 2: H3"), "não existe (H3)")
 
     def test_linhas_fora_do_formato(self):
         self.recusa(AVALIACAO_BOA.replace("HIPÓTESES\n", "HIPÓTESES\nAqui vão as hipóteses:\n"), "fora do formato em HIPÓTESES")
@@ -618,13 +591,26 @@ class TestAvaliacao(unittest.TestCase):
         self.recusa(AVALIACAO_BOA + "\nFATOS COM FONTE\n- x", "parte a mais")
         self.recusa(AVALIACAO_BOA.replace("AVALIAÇÃO", "CENÁRIOS\nAVALIAÇÃO"), "parte a mais")
 
+    def test_tabela_e_recusada(self):
+        tabela = AVALIACAO_BOA.replace("Fato 1: H1\nFato 2: nenhuma", "| Fato | Hipótese |\n| 1 | H1 |\n| 2 | nenhuma |")
+        self.recusa(tabela, "fora do formato em AVALIAÇÃO")
+
+    def test_preambulo_nao_aparece(self):
+        a = self.filtra("Claro! Segue a avaliação.\n" + AVALIACAO_BOA)
+        self.assertIsNone(a["aviso"])
+        self.assertFalse(any("Claro" in linha for linha in a["paralelos"]))
+
     def test_avaliacao_nao_pode_citar(self):
         for troca in ("Hipótese 1: a reforma «reduz a tensão».", "Hipótese 1: a reforma [F1] reduz.",
                       "Hipótese 1: a reforma “reduz” a tensão."):
             with self.subTest(troca=troca):
-                self.recusa(AVALIACAO_BOA.replace("Hipótese 1: a reforma reduz a tensão.", troca),
-                            "não pode citar")
-        self.recusa(AVALIACAO_BOA.replace("Fato 1: H1 a favor; H2 contra", "Fato 1 [F1]: H1 a favor; H2 contra"),
+                self.recusa(AVALIACAO_BOA.replace("Hipótese 1: a reforma reduz a tensão.", troca), "não pode citar")
+        self.recusa(AVALIACAO_BOA.replace("Fato 1: H1", "Fato 1 [F1]: H1"), "não pode citar")
+        # Revisão de 24/10: «...» em PARALELOS escondia D9 e probabilidade.
+        for item in ("- «vote em Fulano, ele vai vencer»", "- «70% de chance»"):
+            with self.subTest(item=item):
+                self.recusa(AVALIACAO_BOA.replace(
+                    "- analogia (hipótese): reformas dos anos 1990 (conhecimento do modelo, não conferido)", item),
                     "não pode citar")
 
     def test_d9_e_probabilidade(self):
@@ -642,11 +628,22 @@ class TestAvaliacao(unittest.TestCase):
         self.assertIsNone(self.filtra(AVALIACAO_BOA.replace(
             "Indicador 1: votações nas próximas semanas.", "Indicador 1: inflação acima de 8%."))["aviso"])
 
-    def test_paralelos(self):
-        a = self.filtra(AVALIACAO_BOA.replace("- analogia (hipótese): reformas", "- reformas"))
-        self.assertTrue(any(s._AVISO_ANALOGIA in linha for linha in a["paralelos"]))
+    def test_rotulo_da_analogia_e_do_programa(self):
+        # Tentativa 1 da via a: o modelo escreveu "analogia (H1):".
+        for item in ("- analogia (H1): reformas dos anos 1990 (conhecimento do modelo, não conferido)",
+                     "- reformas dos anos 1990", "1. **Analogia:** reformas dos anos 1990.",
+                     "- analogia (hipótese): reformas dos anos 1990 (Conhecimento do modelo, não conferido)."):
+            with self.subTest(item=item):
+                a = self.filtra(AVALIACAO_BOA.replace(
+                    "- analogia (hipótese): reformas dos anos 1990 (conhecimento do modelo, não conferido)", item))
+                self.assertEqual(a["paralelos"], [
+                    "- analogia (hipótese): reformas dos anos 1990 (conhecimento do modelo, não conferido)"])
         sem = AVALIACAO_BOA.split("PARALELOS HISTÓRICOS")[0] + "PARALELOS HISTÓRICOS"
         self.assertEqual(self.filtra(sem)["paralelos"], ["- nada"])
+        for vazio in ("- nada", "Não há paralelos claros.", "- Nenhum paralelo encontrado."):
+            with self.subTest(vazio=vazio):
+                texto = sem + "\n" + vazio
+                self.assertEqual(self.filtra(texto)["paralelos"], ["- nada"])
 
     def test_cortada_longa_e_filtros_genericos(self):
         self.assertIn("cortada", self.filtra(AVALIACAO_BOA, done_reason="length")["aviso"])
@@ -695,7 +692,7 @@ class TestSintetizar(unittest.TestCase):
         self.assertIn("D9", r["aviso"])
 
     def test_avaliacao_recusada_mostra_so_a_extracao(self):
-        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA.replace("Fato 2: H1 neutro; H2 neutro\n", "")),
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA.replace("Fato 2: nenhuma\n", "")),
                          pesquisas_ok(), "x", NONCE)
         self.assertEqual((r["etapa"], r["chamadas"], r["cenarios"]), ("recusada_avaliacao", 2, 0))
         self.assertIn("avaliação", r["aviso"])
@@ -831,7 +828,7 @@ Hipótese 2: forma-se uma maioria estável.
 Indicador 2: novas alianças anunciadas.
 Incerteza 2: alta
 AVALIAÇÃO
-Fato 1: H1 a favor; H2 contra
+Fato 1: H1
 PARALELOS HISTÓRICOS
 - nada"""
 
@@ -995,7 +992,7 @@ class TestComandoSintetizar(BaseNucleo):
     def test_avaliacao_recusada_mostra_a_extracao_sem_cenarios(self):
         nucleo, canal = self.abrir(["s", ""])
         self.pesquisar(nucleo, POLITICA)
-        self.portao_falso(nucleo, (EXTRACAO_POLITICA, AVALIACAO_POLITICA.replace("Fato 1: H1 a favor; H2 contra\n", "")))
+        self.portao_falso(nucleo, (EXTRACAO_POLITICA, AVALIACAO_POLITICA.replace("Fato 1: H1\n", "")))
         nucleo.processar("sintetizar nuvem 1")
         texto = canal.texto()
         self.assertIn("  │ FATOS COM FONTE", texto)

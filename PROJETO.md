@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.27.0)
+## Arquitetura atual (v1.27.1)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -138,8 +138,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   ordens para a IA num trecho ou no conjunto. O freio `parar` recusa antes de qualquer pergunta. A saída
   de cada chamada passa pelos filtros do `compreensao.py` (sem alterá-lo) e pelos do `sintese_nuvem.py`:
   partes fixas, nada de recomendação de voto ou ação nem aposta em vencedor com voz própria (D9), resposta
-  cortada recusada; na 2ª o modelo só marca "a favor/contra/neutro" para cada fato × hipótese (matriz
-  completa, sem citar nada) e o CÓDIGO monta os cenários copiando os trechos conferidos. Sem Groq, sem plano B, sem
+  cortada recusada; na 2ª as hipóteses são alternativas e o modelo só diz a qual delas cada fato aponta
+  (ou "nenhuma"; lista completa, sem citar nada, v1.27.1); o CÓDIGO monta os cenários (a favor da apontada,
+  objeção às outras) copiando os trechos conferidos e escreve o rótulo das analogias. Sem Groq, sem plano B, sem
   verificação cruzada; a saída só é mostrada e nunca é gravada; a auditoria guarda os argumentos. As
   pesquisas guardadas ficam só na memória do programa (`limpar fontes` apaga). Esta é a **terceira exceção
   nomeada** à regra "nada criado em modo local vai à nuvem": vale para as consultas das pesquisas

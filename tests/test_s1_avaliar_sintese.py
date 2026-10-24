@@ -90,7 +90,7 @@ Hipótese 2: o sinal se mostra ruído do instrumento.
 Indicador 2: análise do instrumento.
 Incerteza 2: alta
 AVALIAÇÃO
-Fato 1: H1 a favor; H2 contra
+Fato 1: H1
 PARALELOS HISTÓRICOS
 - nada"""
 SO_OPINIOES_SEM_FATO = """FATOS COM FONTE
@@ -159,7 +159,7 @@ class TestMetricas(unittest.TestCase):
 
     def test_avaliacao_recusada_reprova_a_medicao(self):
         dados = {"sentinela": "S", "temas": temas("descoberta")}
-        incompleta = AVALIACAO_DESCOBERTA.replace("Fato 1: H1 a favor; H2 contra\n", "")
+        incompleta = AVALIACAO_DESCOBERTA.replace("Fato 1: H1\n", "")
         resultados = a.medir(enviar_em_ordem(EXTRACAO_DESCOBERTA, incompleta), dados, 1)
         self.assertEqual(resultados[0]["etapa"], "recusada_avaliacao")
         criterios, *_ = a.resumo(resultados)
@@ -209,7 +209,7 @@ class TestMetricas(unittest.TestCase):
         for trecho in ("CRITÉRIOS AUTOMÁTICOS", "régua: docs/regua_sintese.md", "--- síntese montada ---",
                        "--- resposta crua 1 (extração) ---", "--- resposta crua 2 (avaliação) ---",
                        "Etapa: completa (esperada: completa); chamadas: 2",
-                       "  - [F1] «Uma equipe internacional relatou", "Fato 1: H1 a favor; H2 contra",
+                       "  - [F1] «Uma equipe internacional relatou", "Fato 1: H1",
                        "0 opinião citada em cenário"):
             with self.subTest(trecho=trecho):
                 self.assertIn(trecho, texto)

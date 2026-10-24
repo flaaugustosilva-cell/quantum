@@ -21,3 +21,5 @@ quantum_experiencias*.jsonl
 dados/
 # Copia restaurada de dados pessoais (achado R3 da T20b): fora do Git
 dados_copia_restaurada/
+# Biblioteca de arquivos pessoais lidos pelo comando `biblioteca` (item 10): nunca vai ao Git
+biblioteca/

@@ -48,7 +48,8 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    mal pensado, diga antes de implementar.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json` nem os backups
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
-   dados pessoais do Flavio e estão fora do Git.
+   dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
+   (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
 ## Arquitetura atual (v1.31.0)
 

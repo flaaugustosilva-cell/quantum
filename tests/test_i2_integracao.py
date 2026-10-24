@@ -210,7 +210,7 @@ class TestPlanoExecuta(BaseI2):
         ):
             nucleo.processar(pedido)
         fonte.assert_called_once_with("wikipedia", "fotossíntese")
-        analisar.assert_called_once_with(pergunta_pronta=pedido)
+        analisar.assert_called_once_with(pergunta_pronta=pedido, da_biblioteca=False)  # item 10: o plano nunca analisa a biblioteca
         texto = canal.texto()
         self.assertIn("sai do computador: Wikipédia; pede s/n", texto)
         self.assertIn("A consulta será enviada à Wikipédia.", texto)

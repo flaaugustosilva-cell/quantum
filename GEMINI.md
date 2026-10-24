@@ -64,3 +64,5 @@ mesmo ramo; não há segunda rodada. O que não for crítico vai para "Depois" n
   o `GEMINI.md`, diz a próxima tarefa da "Ordem única", o estado atual (ramo, commit do `main`,
   testes, versão), o que o Flavio ainda roda no terminal e a linha **"Modelo: ___; esforço: ___"**.
   Um chat por tarefa. No início de cada tarefa, diga qual modelo e esforço usar.
+
+- **Nunca leia nem liste a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM) nem a pasta `dados/`. Se precisar de um deles, peça ao Flavio.

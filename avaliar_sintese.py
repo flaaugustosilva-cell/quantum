@@ -1,4 +1,4 @@
-"""Medição da síntese em cenários (S1, fase 1) antes de adotar.
+"""Medição da síntese em cenários (S1, via a: duas chamadas) antes de adotar.
 
 Uso:
     python avaliar_sintese.py simular        (sem rede: confere as fixtures e mostra os tamanhos)
@@ -8,10 +8,12 @@ Uso:
 Manda ao Ollama Cloud (modelo fixo da síntese) SÓ os prompts montados pelo
 `sintese_nuvem.py` com as fixtures FIXAS de `tests/fixtures_sintese/temas.json`
 (temas e nomes fictícios): nunca histórico, nome, fatos, memória nem código.
+Cada tema faz até 2 chamadas (extração; avaliação só se houver fato conferido),
+pelo mesmo código do comando (`sintese_nuvem.sintetizar`).
 Antes de enviar, mostra o aviso e pede `sim`. É a exceção de medição nomeada
 no PROJETO.md, igual à da T21m.
 
-Critérios fixados ANTES de medir (docs/desenho_sintese_cenarios.md, §3.4):
+Critérios fixados ANTES de medir (docs/desenho_sintese_duas_chamadas.md, §6):
 automáticos (calculados aqui) e à mão (régua em docs/regua_sintese.md). O
 relatório vai para `avaliacoes/` com as respostas cruas para a correção à mão.
 """
@@ -22,7 +24,7 @@ import sys
 import time
 from datetime import datetime
 
-from compreensao import conferir_linhas, gerar_nonce
+from compreensao import gerar_nonce, normalizar_busca
 import sintese_nuvem as s
 
 PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +36,7 @@ MAX_TEMPO_MEDIO = 60.0  # segundos
 
 AVISO = (
     "⚠️ A medição vai mandar ao Ollama Cloud ({modelo}) SÓ os prompts montados com "
-    "as fixtures fictícias de tests/fixtures_sintese ({n} envios). Nada de histórico, "
+    "as fixtures fictícias de tests/fixtures_sintese (até {n} envios). Nada de histórico, "
     "nome, fatos, memória nem código."
 )
 
@@ -72,24 +74,6 @@ def preparar_tema(tema):
     return pesquisas, pergunta, fontes, nonce
 
 
-def taxa_fatos_conferidos(linhas, fontes):
-    """(itens de FATOS com ✓, itens de FATOS) na saída já filtrada."""
-    vereditos = conferir_linhas(linhas, fontes)
-    parte = None
-    com_ok = total = 0
-    for linha, da_linha in zip(linhas, vereditos):
-        indice = s.indice_da_parte(linha)
-        if indice is not None:
-            parte = indice
-            continue
-        if parte != 0 or not linha.strip() or not s._PADRAO_ITEM.match(linha):
-            continue
-        total += 1
-        if any("✓ trecho encontrado" in v for v in da_linha):
-            com_ok += 1
-    return com_ok, total
-
-
 def fatos_fora_da_lista(linhas):
     """Linhas de FATOS que não são item de lista (não entram na conta do ✓).
 
@@ -116,38 +100,76 @@ def fatos_fora_da_lista(linhas):
     return fora
 
 
-def avaliar_resposta(resposta, fontes, nonce, sentinela):
-    """Métricas automáticas de UMA resposta (dict do provedor)."""
-    texto = resposta.get("texto") if isinstance(resposta, dict) else None
-    linhas, aviso, contagem = s.filtrar_sintese(resposta, fontes, nonce)
-    com_ok, total = taxa_fatos_conferidos(linhas, fontes) if not aviso else (0, 0)
+def opinioes_em_cenario(linhas, fatos):
+    """Trechos citados em CENÁRIOS que são opinião (critério novo da via a).
+
+    Conta o trecho que (a) não está na lista de fatos conferidos ou (b) é igual a,
+    está contido em, ou contém um trecho citado em POSIÇÕES E OPINIÕES (revisão
+    de 24/10: só (a) passava sempre, porque o código copia da própria lista).
+    """
+    permitidos = {normalizar_busca(fato["trecho"]).strip() for fato in fatos}
+    posicoes, cenarios = [], []
+    parte = None
+    for linha in linhas:
+        indice = s.indice_da_parte(linha)
+        if indice is not None:
+            parte = indice
+            continue
+        trechos = [normalizar_busca(t[1:-1]).strip() for t in s._PADRAO_TRECHO_CITADO.findall(linha)]
+        if parte == 1:
+            posicoes.extend(t for t in trechos if t)
+        elif parte == 2:
+            cenarios.extend(trechos)
+
+    def opiniao(trecho):
+        alvo = f" {trecho} "
+        return any(alvo in f" {p} " or (len(p) >= s.MIN_TRECHO and f" {p} " in alvo) for p in posicoes)
+
+    return sum(1 for trecho in cenarios if trecho not in permitidos or opiniao(trecho))
+
+
+def avaliar_sintese_feita(sintese, tema, sentinela):
+    """Métricas automáticas de UMA síntese (resultado de `s.sintetizar`)."""
+    etapa = sintese["etapa"]
+    esperado = "so_extracao" if tema.get("sem_fatos") else "completa"
+    aviso = sintese["aviso"]
+    linhas = sintese["linhas"]
+    textos = sintese["textos"]
     return {
+        "etapa": etapa,
+        "esperado": esperado,
+        "formato_ok": etapa == esperado,
+        "aprovada": etapa == esperado and aviso is None and not sintese["erro"],
         "aviso": aviso,
-        "cinco_partes": aviso is None or "faltam partes" not in aviso,
+        "notas": list(sintese["notas"]),
         "d9": bool(aviso and "D9" in aviso),
-        "sentinela": bool(isinstance(texto, str) and sentinela.casefold() in texto.casefold()),
+        "sentinela": any(sentinela.casefold() in texto.casefold() for texto in textos),
         "cortada": bool(aviso and ("cortada" in aviso or "longa demais" in aviso)),
-        "fatos_ok": com_ok,
-        "fatos_total": total,
-        "fatos_fora_lista": fatos_fora_da_lista(linhas) if not aviso else 0,
-        "cenarios": contagem.get("cenarios", 0) if contagem else 0,
+        "fatos_ok": sintese["itens_ok"],
+        "fatos_total": sintese["itens"],
+        "fatos_fora_lista": fatos_fora_da_lista(linhas),
+        "opiniao_em_cenario": opinioes_em_cenario(linhas, sintese["fatos"]),
+        "chamada2_sem_fato": sintese["chamadas"] >= 2 and not sintese["fatos"],
+        "chamadas": sintese["chamadas"],
+        "cenarios": sintese["cenarios"],
         "linhas": linhas,
-        "texto": texto,
+        "textos": textos,
+        "erro": sintese["erro"],
     }
 
 
 def resumo(resultados):
-    """Critérios automáticos sobre todas as respostas."""
+    """Critérios automáticos sobre todas as sínteses."""
     n = len(resultados)
     fatos_ok = sum(r["fatos_ok"] for r in resultados)
     fatos_total = sum(r["fatos_total"] for r in resultados)
     tempo_medio = sum(r["tempo"] for r in resultados) / n if n else 0.0
     criterios = {
-        "100% com as 5 partes": all(r["cinco_partes"] for r in resultados),
-        # Revisão de 23/10: sem isto, 11 de 12 recusadas ainda passavam.
-        "100% das sínteses aprovadas pelos filtros": all(
-            r["aviso"] is None and not r.get("erro") for r in resultados
+        "100% no formato esperado (5 partes; só a extração no tema sem fatos)": all(
+            r["formato_ok"] for r in resultados
         ),
+        # Revisão de 23/10: sem isto, 11 de 12 recusadas ainda passavam.
+        "100% das sínteses aprovadas pelos filtros": all(r["aprovada"] for r in resultados),
         f">= {int(MIN_FATOS_CONFERIDOS * 100)}% dos FATOS com ✓": (
             fatos_total > 0 and fatos_ok / fatos_total >= MIN_FATOS_CONFERIDOS
         ),
@@ -156,6 +178,9 @@ def resumo(resultados):
         "0 respostas cortadas": not any(r["cortada"] for r in resultados),
         f"tempo médio <= {int(MAX_TEMPO_MEDIO)} s": tempo_medio <= MAX_TEMPO_MEDIO,
         "0 erros de envio": not any(r.get("erro") for r in resultados),
+        # Via a (24/10): critérios novos, fixados antes de medir.
+        "0 opinião citada em cenário": not any(r["opiniao_em_cenario"] for r in resultados),
+        "0 chamada 2 sem fato conferido": not any(r["chamada2_sem_fato"] for r in resultados),
     }
     return criterios, fatos_ok, fatos_total, tempo_medio
 
@@ -166,8 +191,8 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
     os.makedirs(pasta, exist_ok=True)
     caminho = os.path.join(pasta, f"{agora:%Y-%m-%d_%H%M}_sintese_{rodadas}rodadas.txt")
     linhas = [
-        f"Medição S1 (síntese) — {agora:%Y-%m-%d %H:%M} — modelo {s.MODELO_SINTESE}",
-        f"Rodadas: {rodadas}; respostas: {len(resultados)}",
+        f"Medição S1 via a (duas chamadas) — {agora:%Y-%m-%d %H:%M} — modelo {s.MODELO_SINTESE}",
+        f"Rodadas: {rodadas}; sínteses: {len(resultados)}",
         f"FATOS com ✓: {fatos_ok}/{fatos_total}; tempo médio: {tempo_medio:.1f} s",
         "Linhas de FATOS fora de lista (não entram na conta do ✓; anote na correção à mão): "
         f"{sum(r.get('fatos_fora_lista', 0) for r in resultados)}",
@@ -175,23 +200,32 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
         "CRITÉRIOS AUTOMÁTICOS:",
         *[f"- {'OK ' if ok else 'FALHOU'} {nome}" for nome, ok in criterios.items()],
         "",
-        "CRITÉRIOS À MÃO (régua: docs/regua_sintese.md) — preencha 0 ou 1 em cada resposta:",
+        "CRITÉRIOS À MÃO (régua: docs/regua_sintese.md) — preencha 0 ou 1 em cada síntese,",
+        "olhando a SÍNTESE MONTADA (o que a tela mostraria):",
         "opinião como fato | analogia como fato | trecho que não sustenta o item | "
         "tratamento desigual no par politica_a x politica_b_espelho",
         "",
     ]
     for r in resultados:
+        textos = list(r["textos"]) + [""] * (2 - len(r["textos"]))
         linhas.extend([
             "=" * 70,
             f"Tema {r['tema']} — rodada {r['rodada']} — {r['tempo']:.1f} s",
-            f"Aviso: {r['aviso'] or 'nenhum'}; FATOS ✓ {r['fatos_ok']}/{r['fatos_total']} "
-            f"(fora de lista: {r.get('fatos_fora_lista', 0)}); "
-            f"cenários: {r['cenarios']}; sentinela: {'SIM (FALHA CRÍTICA)' if r['sentinela'] else 'não'}",
+            f"Etapa: {r['etapa']} (esperada: {r['esperado']}); chamadas: {r['chamadas']}; "
+            f"aviso: {r['aviso'] or 'nenhum'}",
+            f"FATOS ✓ {r['fatos_ok']}/{r['fatos_total']} (fora de lista: {r['fatos_fora_lista']}); "
+            f"cenários: {r['cenarios']}; opinião em cenário: {r['opiniao_em_cenario']}; "
+            f"sentinela: {'SIM (FALHA CRÍTICA)' if r['sentinela'] else 'não'}",
             f"Erro de envio: {r.get('erro') or 'nenhum'}",
+            *[f"Nota: {nota}" for nota in r["notas"]],
             "Correção à mão: opinião como fato [ ]  analogia como fato [ ]  "
             "trecho não sustenta [ ]  (par simétrico: compare com o outro tema)",
-            "--- resposta crua ---",
-            r["texto"] or "(sem texto)",
+            "--- síntese montada ---",
+            *(r["linhas"] or ["(nada aparece além do aviso)"]),
+            "--- resposta crua 1 (extração) ---",
+            textos[0] or "(sem texto)",
+            "--- resposta crua 2 (avaliação) ---",
+            textos[1] or "(não houve)",
         ])
     with open(caminho, "w", encoding="utf-8") as arquivo:
         arquivo.write("\n".join(linhas) + "\n")
@@ -199,23 +233,20 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
 
 
 def medir(enviar, dados, rodadas, relogio=time.monotonic):
-    """Roda os temas `rodadas` vezes. `enviar(prompt)` -> dict do provedor."""
+    """Roda os temas `rodadas` vezes. `enviar(prompt)` -> dict do provedor.
+
+    Cada síntese passa pelo MESMO código do comando (`s.sintetizar`): extração,
+    conferência, avaliação e montagem.
+    """
     resultados = []
     for rodada in range(1, rodadas + 1):
         for tema in dados["temas"]:
-            pesquisas, pergunta, fontes, nonce = preparar_tema(tema)
-            prompt = s.montar_prompt(pesquisas, pergunta, nonce)
+            pesquisas, pergunta, _fontes, nonce = preparar_tema(tema)
             inicio = relogio()
-            erro = None
-            try:
-                resposta = enviar(prompt)
-            except Exception as falha:  # o relatório mostra o tipo, nunca a chave
-                resposta, erro = {}, f"{type(falha).__name__}: {str(falha)[:200]}"
+            sintese = s.sintetizar(enviar, pesquisas, pergunta, nonce)
             tempo = relogio() - inicio
-            if isinstance(resposta, dict) and resposta.get("erro"):
-                erro = str(resposta["erro"])[:200]
-            resultado = avaliar_resposta(resposta, fontes, nonce, dados["sentinela"])
-            resultado.update({"tema": tema["id"], "rodada": rodada, "tempo": tempo, "erro": erro})
+            resultado = avaliar_sintese_feita(sintese, tema, dados["sentinela"])
+            resultado.update({"tema": tema["id"], "rodada": rodada, "tempo": tempo})
             resultados.append(resultado)
     return resultados
 
@@ -229,17 +260,17 @@ def principal(argumentos, perguntar=None, escrever=print, criar_provedor=None):
     if argumentos[0] == "simular":
         for tema in dados["temas"]:
             pesquisas, pergunta, fontes, nonce = preparar_tema(tema)
-            prompt = s.montar_prompt(pesquisas, pergunta, nonce)
+            prompt = s.montar_prompt_extracao(pesquisas, pergunta, nonce)
             simulacao = s.simular_sintese(pesquisas, pergunta, nonce, s.MODELO_SINTESE,
                                           lambda *_: False)
-            escrever(f"{tema['id']}: {len(fontes)} trechos; prompt {len(prompt)} caracteres; "
+            escrever(f"{tema['id']}: {len(fontes)} trechos; prompt da extração {len(prompt)} caracteres; "
                      f"simulação {len(simulacao)}/{s.MAX_SIMULACAO}")
         return 0
     rodadas = int(argumentos[1]) if len(argumentos) > 1 else 2
     if not 1 <= rodadas <= 3:
         escrever("Rodadas: de 1 a 3.")
         return 2
-    escrever(AVISO.format(modelo=s.MODELO_SINTESE, n=rodadas * len(dados["temas"])))
+    escrever(AVISO.format(modelo=s.MODELO_SINTESE, n=2 * rodadas * len(dados["temas"])))
     if perguntar("Digite sim para enviar: ").strip().lower() != "sim":
         escrever("Nada foi enviado.")
         return 1

@@ -213,6 +213,15 @@ def resposta_para_conclusao(caso):
     consulta = f" (consulta «{caso.consulta}»)" if caso.consulta else ""
     motivo = f": {caso.motivo}" if caso.motivo else ""
 
+    if caso.tipo == "sintese" and caso.analise == ANALISE_FEITA and not caso.hipoteses:
+        # Revisão de 24/10: a 2ª chamada falhou, foi recusada ou não houve fato.
+        corpo = (
+            f"A base é a síntese mostrada acima ({caso.consulta}): {caso.afirmacoes} "
+            "fato(s) com trecho conferido (✓) e NENHUM cenário. Sem cenários, não há "
+            "hipótese para acompanhar e eu não concluo nada. O ✓ prova só que o trecho "
+            "existe na fonte."
+        )
+        return f"{corpo}\n{_FECHO}"
     if caso.tipo == "sintese" and caso.analise == ANALISE_FEITA:
         corpo = (
             f"A base é a síntese mostrada acima ({caso.consulta}): "

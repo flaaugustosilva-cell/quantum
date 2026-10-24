@@ -1,0 +1,176 @@
+# Desenho — síntese em duas chamadas (S1, via a)
+
+**Estado:** aprovado pelo Flavio em 24/10/2026 (E1–E8 como recomendado) e **implementado na v1.27.0**
+(comando desligado pelo E8 até a medição passar). Falta a medição no PC: `python avaliar_sintese.py nuvem`
+(tentativa 1 de 3 da via a). Substitui a via de uma chamada só (`docs/desenho_sintese_cenarios.md`), que esgotou o orçamento
+de 3 tentativas em 24/10. A régua (`docs/regua_sintese.md`) **não muda**.
+
+**Etapa do ciclo:** compreender → decidir (cenários a partir de fatos). **Autonomia:** proposta e execução
+autorizada (envio à nuvem só pelo portão, com frase de confirmação). Nada é gravado: a saída só é mostrada.
+
+## 1. Por que a via de uma chamada falhou
+Na tentativa 3, todos os critérios automáticos passaram (12/12, 42/42 ✓). Sobraram dois problemas, e
+nenhum dos dois um filtro de código consegue pegar quando o modelo escreve tudo de uma vez:
+1. **Trecho que não sustenta** (critério 3): «recebeu o pedido de registro» usado como "A favor" da
+   aprovação. O modelo precisava de um "a favor" e pegou o fato mais próximo.
+2. **Opinião dentro de cenário**: em `descoberta`, a opinião da astrofísica entrou em A favor e Objeção,
+   porque o modelo via a opinião ao lado dos fatos.
+
+A causa comum: na mesma resposta, o modelo lê as páginas, separa fato de opinião, inventa hipóteses e
+escolhe as provas. Cada passo contamina o seguinte.
+
+## 2. A ideia em uma frase
+Primeiro o modelo só **extrai** fatos e opiniões das páginas. O **código** confere cada trecho e monta uma
+lista numerada só com os fatos conferidos. Depois o modelo recebe **apenas essa lista** e, para cada fato e
+cada hipótese, diz se o fato é **a favor, contra ou neutro**. O código monta os cenários.
+
+## 3. O fluxo
+```
+pesquisas da sessão ──► CHAMADA 1 (extração) ──► código confere os trechos (✓)
+                                                     │
+                       fatos com ✓, numerados ◄──────┘   (opiniões NÃO seguem)
+                                │
+                                ▼
+                       CHAMADA 2 (avaliação) ──► código monta os cenários ──► tela
+```
+
+### 3.1 Chamada 1 — extração (vê as páginas)
+- Entrada: a mesma de hoje (trechos serializados, entre marcas com nonce, consultas e pergunta).
+- Saída, em 3 partes fixas, com um item por linha:
+  - `FATOS COM FONTE`: `- [Fn] «trecho literal do campo Texto»`;
+  - `POSIÇÕES E OPINIÕES`: `- segundo [Fn], «trecho literal»`;
+  - `O QUE AS FONTES NÃO DIZEM`.
+- O código aplica os filtros de hoje (`filtrar_saida`, D9, probabilidade) e confere cada trecho. A palavra-sentinela
+  é só da medição, não do comando.
+  - **Só os fatos com ✓ seguem para a chamada 2.** Os sem ✓ aparecem na tela com o aviso de hoje e ficam de fora.
+  - **Se nenhum fato tiver ✓, a chamada 2 não acontece.** A tela mostra só a chamada 1, com o aviso
+    "sem fatos conferidos, não há cenários".
+
+### 3.2 Chamada 2 — avaliação (não vê as páginas)
+- Entrada: a pergunta e a lista `Fato 1: "…"`, `Fato 2: …` (sem o [Fn]), só com trechos já conferidos e na
+  grafia da fonte. Nenhuma
+  página, nenhuma opinião e nenhuma consulta vão junto, e a lista inteira já tinha sido enviada na chamada 1.
+- Saída, em 3 partes fixas:
+  ```
+  HIPÓTESES
+  Hipótese 1: …
+  Indicador 1: … (o que observar; sem citação)
+  Incerteza 1: alta | média | baixa
+  Hipótese 2: …
+  …
+  AVALIAÇÃO
+  Fato 1: H1 a favor; H2 contra
+  Fato 2: H1 neutro; H2 neutro
+  …
+  PARALELOS HISTÓRICOS
+  - analogia (hipótese): … (conhecimento do modelo, não conferido)
+  ```
+- O modelo **não escreve trecho nenhum**: ele só escolhe uma palavra (a favor, contra ou neutro) para cada
+  par fato × hipótese. Ter "neutro" como opção explícita é o que ataca o problema 1: o modelo não precisa
+  arranjar um "a favor" para cada hipótese.
+
+### 3.3 O código confere e monta (determinístico)
+- **Recusa a resposta inteira** quando:
+  - não há 2 ou 3 hipóteses;
+  - algum fato ficou sem avaliação ou foi avaliado duas vezes;
+  - aparece fato que não existe;
+  - aparece um valor fora de {a favor, contra, neutro};
+  - falta indicador ou incerteza;
+  - há D9 fora da linha Hipótese:, probabilidade inventada, aspas ou [Fn] (na avaliação não há fonte).
+- **Monta cada cenário:**
+  - Hipótese;
+  - A favor: os fatos marcados "a favor", com o trecho exato e o [Fn], copiados da lista pelo código;
+  - Objeção: os fatos marcados "contra";
+  - Indicador e Incerteza.
+  - Sem fato marcado, o código escreve "nenhum fato listado sustenta" ou "nenhum fato listado vai contra".
+- **Opinião em cenário fica impossível por construção:** opiniões nem chegam à chamada 2, e os trechos dos
+  cenários são copiados pelo código da lista de fatos conferidos.
+- A tela mostra as mesmas 5 partes de hoje: FATOS COM FONTE, POSIÇÕES E OPINIÕES, CENÁRIOS, PARALELOS
+  HISTÓRICOS e O QUE AS FONTES NÃO DIZEM.
+
+## 4. O que muda e o que não muda
+| Item | Hoje | Via a |
+|---|---|---|
+| Envios à nuvem por síntese | 1 | 2 (o 2º só leva trechos já enviados no 1º) |
+| Portão | 1 frase de confirmação | 1 frase cobre os 2 envios; a simulação mostra os dois (E2) |
+| Limite por sessão | 10 sínteses | 10 sínteses = até 20 envios (E2) |
+| Quem escreve o trecho do cenário | o modelo | o código, copiando da lista conferida |
+| Modelo | `gemma4:31b` | o mesmo nas duas chamadas (E7) |
+| Filtros (`compreensao`, D9, probabilidade, janela, corte) | na resposta única | em cada chamada |
+| `compreensao.py`, `autorizacao.py`, `privacidade.py`, `planejador.py` | — | não mudam |
+
+Arquivos que mudam: `sintese_nuvem.py` (governa o sistema), o trecho `_sintetizar_nuvem` do `main.py`,
+`avaliar_sintese.py`, os testes e os docs.
+
+## 5. Riscos e travas
+| Risco | Trava |
+|---|---|
+| O modelo marca "a favor" um fato que não sustenta (o problema 1 continua) | "neutro" explícito; cada par avaliado sozinho; régua à mão (critério 3) |
+| Hipótese ou indicador com aposta em vencedor | D9 como hoje (a linha Hipótese: só é isenta da aposta, nunca da recomendação de voto) |
+| Ordem escondida passar pela chamada 1 e chegar à 2 | só trechos com ✓ seguem, e o texto deles é revalidado (`detectar_ordens` e o filtro de imitação do formato da avaliação) antes da chamada 2 |
+| 2ª chamada falhar (rede, corte) | a tela mostra a chamada 1 e avisa; não há nova tentativa automática |
+| Ajustar o desenho às 6 fixtures (decorar a prova) | 2 temas **novos**, escritos antes da 1ª medição e nunca mostrados ao modelo durante o ajuste (E5) |
+| Mais tempo | 2 chamadas de cerca de 2 s; o limite de 60 s em média continua |
+
+## 6. Medição (mesmo método, régua igual)
+- Comando: `python avaliar_sintese.py nuvem`, com 2 rodadas. Cada tema faz as 2 chamadas.
+- **Temas:** os 6 de hoje mais 2 novos (E5).
+  - Um caso de **processo pendente**, com fatos neutros de andamento, para testar o problema 1 sem repetir a vacina.
+  - Um caso **sem nenhum fato verificável**, só opiniões, para testar que a chamada 2 não acontece.
+- **Critérios automáticos:** os mesmos 8, mais 2. O primeiro dos 8 passou a se chamar "100% no formato
+  esperado (5 partes; só a extração no tema sem fatos)", porque o tema `so_opinioes` não pode ter cenários.
+  O nome mudou antes de qualquer medição da via a. Os 2 novos são:
+  - "0 opinião citada em cenário" (o código confere se cada trecho de cenário está na lista de fatos);
+  - "0 chamada 2 sem fato conferido".
+- **Critérios à mão:** a mesma régua, com os mesmos 4 critérios e meta 0 nas 2 rodadas.
+- **Orçamento:** 3 tentativas para a via a. Pela regra do `PROJETO.md`, o orçamento é por via ("mesma
+  hipótese geral"). Esta é uma via nova, então a conta recomeça (E6).
+
+## 7. Decisões para o Flavio
+| # | Decisão | Recomendo |
+|---|---|---|
+| E1 | Chamada 2 como **matriz fato × hipótese** (a favor/contra/neutro) ou com o modelo escrevendo "A favor: Fato 3" livremente | **Matriz**: força avaliar cada fato e dá "neutro" como saída |
+| E2 | Uma frase de confirmação cobre os 2 envios; limite de 10 sínteses por sessão (até 20 envios) | **Sim**: o 2º envio só leva trechos já enviados no 1º |
+| E3 | Sem fato conferido, não há chamada 2 | **Sim** |
+| E4 | Fatos sem ✓ ficam fora da chamada 2 (aparecem na tela com aviso) | **Sim** |
+| E5 | 2 temas novos na medição, escritos antes de medir | **Sim**, contra decorar a prova |
+| E6 | Orçamento novo de 3 tentativas para a via a | **Sim**, conforme a regra do `PROJETO.md` |
+| E7 | Mesmo modelo (`gemma4:31b`) nas duas chamadas | **Sim**: troca uma coisa por vez |
+| E8 | Até a via a passar, `sintetizar nuvem` fica **desligado** (responde "em medição"), e o resto do ramo pode ser juntado | **Sim**: o resto (busca confiável, conclusão, trava de "executei", busca de cargo) está testado e não depende da síntese |
+
+## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
+Detalhes da implementação que não estavam no texto acima:
+- O filtro recusa um título de outra etapa: "CENÁRIOS" na extração ou "FATOS COM FONTE" na avaliação.
+- Um item de FATOS só vira fato se tiver exatamente um trecho «…» com ✓, e o id da fonte é o que o programa
+  achou.
+- Fatos repetidos entram uma vez só.
+- Até 15 fatos seguem para a 2ª chamada.
+- Se a 2ª chamada falhar ou for recusada, a tela mostra a extração com o aviso "Sem cenários".
+  Nesse caso, "qual a sua conclusão?" diz que não há cenário.
+
+Correções da revisão independente (Opus alto, 24/10), todas com teste e teste de mutação:
+- **Grafia da fonte.** O fato que vai à 2ª chamada e à tela é o pedaço do texto da fonte com as mesmas
+  palavras, e não a grafia do modelo. A conferência ignora pontuação, acento e caixa. Antes, "2%" podia
+  aparecer onde a fonte dizia "2". Se o pedaço não for achado, o item não vira fato.
+- **Trecho que também está em POSIÇÕES.** Se é igual a, está contido em, ou contém uma citação de
+  POSIÇÕES, ele é opinião e fica fora dos cenários.
+- **O critério "0 opinião citada em cenário"** passou a contar também os trechos de cenário que batem com
+  POSIÇÕES. Antes ele passava sempre. A mudança veio antes de qualquer medição.
+- **Citação inventada não isenta mais do D9 nem da probabilidade.** Na extração, só a citação com ✓ isenta.
+  Na avaliação, qualquer aspa ou [Fn] recusa, inclusive em PARALELOS.
+- **O parser aceita** "Hipótese 2 (contrária):", "1. Hipótese 1 —", "Fato 1 -", "H1 – a favor",
+  "H2 = contra", "Incerteza 1: alta (prazo longo)" e justificativa depois do valor. A justificativa nunca
+  aparece. Se ela esconder outro valor ("neutro mas contra"), a resposta é recusada. Tabela é recusada, e
+  a regra 2 diz "sem tabela e sem justificativa".
+- **O que vem antes do 1º título** ("Claro! Segue…") não aparece.
+- **O filtro de imitação** pega as mesmas variações que o parser aceita.
+- **A chave do E8** também trava a ferramenta (`executar`), não só o comando.
+- **Prosa em FATOS** ganha um aviso e não vira fato.
+- **O Ctrl+C durante o envio** avisa que a 1ª mensagem, e talvez a 2ª, pode ter saído.
+
+Passos:
+1. E8 primeiro: desligar o comando, para o ramo poder ser juntado. Fica a seu critério juntar ("pode juntar").
+2. Os 2 temas novos (E5), gravados antes de qualquer código da via a.
+3. Código da chamada 1, da conferência, da chamada 2 e da montagem, com testes e testes de mutação.
+4. Revisão independente (Opus alto), sem ver este raciocínio.
+5. Medição no PC: `python avaliar_sintese.py nuvem`. A pré-correção é minha, e a confirmação é sua.

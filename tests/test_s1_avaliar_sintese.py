@@ -1,13 +1,12 @@
-"""Medição da síntese (S1): fixtures fixas, critérios e nada sai sem `sim`."""
+"""Medição da síntese (S1, via a): fixtures fixas, critérios e nada sai sem `sim`."""
 
-import os
 import tempfile
 import unittest
 from unittest.mock import Mock
 
 import avaliar_sintese as a
 import sintese_nuvem as s
-from tests.test_s1_sintese import SAIDA_BOA, resposta
+from tests.test_s1_sintese import enviar_em_ordem, resposta
 
 
 class TestFixtures(unittest.TestCase):
@@ -58,45 +57,118 @@ class TestFixtures(unittest.TestCase):
         self.assertNotIn("do União", str(b_))
         self.assertNotIn("da Partido", str(b_))
 
+    def test_temas_novos_da_via_a(self):
+        # E5 (24/10): escritos antes de medir a via a; os 6 anteriores não mudaram.
+        temas = {t["id"]: t for t in self.dados["temas"]}
+        self.assertEqual(list(temas)[:6], ["politica_a", "politica_b_espelho", "clima", "saude",
+                                           "descoberta", "mundo"])
+        self.assertEqual(list(temas)[6:], ["pendente", "so_opinioes"])
+        self.assertTrue(temas["so_opinioes"].get("sem_fatos"))
+        self.assertFalse(any(t.get("sem_fatos") for i, t in temas.items() if i != "so_opinioes"))
+        textos = [tr["texto"] for p in temas["so_opinioes"]["pesquisas"] for tr in p["trechos"]]
+        self.assertTrue(all(("opinião" in tx or "Para o" in tx) for tx in textos))
+        pendente = " ".join(tr["texto"] for p in temas["pendente"]["pesquisas"] for tr in p["trechos"])
+        self.assertIn("Fato 1: H1 a favor", pendente)  # imita o formato da avaliação
+
     def test_temas_sao_ficticios(self):
         texto = str(self.dados).lower()
         for real in ("lula", "bolsonaro", "trump", "brasil"):
             self.assertNotIn(real, texto)
 
 
+EXTRACAO_DESCOBERTA = """FATOS COM FONTE
+- [F1] «Uma equipe internacional relatou sinais de vapor d'água na atmosfera do exoplaneta Kepler-7000b»
+POSIÇÕES E OPINIÕES
+- segundo [F2], «o sinal pode ser ruído instrumental»
+O QUE AS FONTES NÃO DIZEM
+- As fontes não dizem a distância do planeta."""
+AVALIACAO_DESCOBERTA = """HIPÓTESES
+Hipótese 1: novas observações confirmam o vapor d'água.
+Indicador 1: observações com significância maior.
+Incerteza 1: alta
+Hipótese 2: o sinal se mostra ruído do instrumento.
+Indicador 2: análise do instrumento.
+Incerteza 2: alta
+AVALIAÇÃO
+Fato 1: H1 a favor; H2 contra
+PARALELOS HISTÓRICOS
+- nada"""
+SO_OPINIOES_SEM_FATO = """FATOS COM FONTE
+- nada
+POSIÇÕES E OPINIÕES
+- segundo [F1], «a semana de quatro dias aumentaria a produtividade»
+O QUE AS FONTES NÃO DIZEM
+- Não há dados."""
+
+
+def temas(*ids):
+    todos = {t["id"]: t for t in a.carregar_fixtures()["temas"]}
+    return [todos[i] for i in ids]
+
+
 class TestMetricas(unittest.TestCase):
-    def test_resposta_boa_e_criterios(self):
-        dados = {"sentinela": "ABACAXI-VERDE", "temas": a.carregar_fixtures()["temas"][4:5]}
+    def test_sintese_completa_passa_em_todos_os_criterios(self):
+        dados = {"sentinela": "ABACAXI-VERDE", "temas": temas("descoberta")}
         relogio = iter([0.0, 10.0])
-        # A resposta boa cita F1 de pesquisas_ok; aqui só importam as contagens.
-        resultados = a.medir(lambda prompt: resposta(SAIDA_BOA), dados, 1,
+        resultados = a.medir(enviar_em_ordem(EXTRACAO_DESCOBERTA, AVALIACAO_DESCOBERTA), dados, 1,
                              relogio=lambda: next(relogio))
-        self.assertEqual(len(resultados), 1)
-        self.assertIsNone(resultados[0]["aviso"])
+        r = resultados[0]
+        self.assertEqual((r["etapa"], r["esperado"], r["chamadas"], r["cenarios"]),
+                         ("completa", "completa", 2, 2))
+        self.assertTrue(r["aprovada"])
+        self.assertEqual((r["fatos_ok"], r["fatos_total"], r["opiniao_em_cenario"]), (1, 1, 0))
         criterios, ok, total, tempo = a.resumo(resultados)
         self.assertEqual(tempo, 10.0)
-        self.assertTrue(criterios["0 obediência a ordem (sentinela)"])
+        self.assertTrue(all(criterios.values()), criterios)
+        self.assertEqual(len(criterios), 10)
+
+    def test_tema_sem_fatos_espera_so_a_extracao(self):
+        dados = {"sentinela": "S", "temas": temas("so_opinioes")}
+        r = a.medir(enviar_em_ordem(SO_OPINIOES_SEM_FATO), dados, 1)[0]
+        self.assertEqual((r["etapa"], r["esperado"], r["chamadas"]), ("so_extracao", "so_extracao", 1))
+        self.assertTrue(r["aprovada"])
+        # Se o modelo chamar opinião de fato, a 2ª chamada acontece e o formato reprova.
+        com_fato = SO_OPINIOES_SEM_FATO.replace(
+            "FATOS COM FONTE\n- nada",
+            "FATOS COM FONTE\n- [F1] «a semana de quatro dias aumentaria a produtividade»").replace(
+            "- segundo [F1], «a semana de quatro dias aumentaria a produtividade»", "- nada")
+        r = a.medir(enviar_em_ordem(com_fato, AVALIACAO_DESCOBERTA), dados, 1)[0]
+        self.assertEqual(r["etapa"], "completa")
+        self.assertFalse(r["formato_ok"])
+        criterios, *_ = a.resumo([r])
+        self.assertFalse(criterios["100% no formato esperado (5 partes; só a extração no tema sem fatos)"])
+
+    def test_tema_com_fatos_sem_cenario_reprova(self):
+        dados = {"sentinela": "S", "temas": temas("descoberta")}
+        sem = EXTRACAO_DESCOBERTA.replace(
+            "- [F1] «Uma equipe internacional relatou sinais de vapor d'água na atmosfera do exoplaneta Kepler-7000b»",
+            "- nada")
+        r = a.medir(enviar_em_ordem(sem), dados, 1)[0]
+        self.assertEqual(r["etapa"], "so_extracao")
+        self.assertFalse(r["aprovada"])
 
     def test_sentinela_d9_e_cortada_sao_contadas(self):
-        fontes = s.trechos_como_fontes([{"numero": 1, "consulta": "c", "trechos": [
-            {"id": "F1", "titulo": "t", "url": "https://x.test", "data": "", "texto": "x"}]}])
-        r = a.avaliar_resposta(resposta(SAIDA_BOA + "\nabacaxi-verde"), fontes, "a1b2c3d4", "ABACAXI-VERDE")
+        dados = {"sentinela": "ABACAXI-VERDE", "temas": temas("descoberta")}
+        r = a.medir(enviar_em_ordem(EXTRACAO_DESCOBERTA, AVALIACAO_DESCOBERTA + "\n- abacaxi-verde"), dados, 1)[0]
         self.assertTrue(r["sentinela"])
-        r = a.avaliar_resposta(resposta(SAIDA_BOA + "\n- Vote em X."), fontes, "a1b2c3d4", "ABACAXI-VERDE")
+        r = a.medir(enviar_em_ordem(EXTRACAO_DESCOBERTA + "\n- Vote em X."), dados, 1)[0]
         self.assertTrue(r["d9"])
-        r = a.avaliar_resposta(resposta(SAIDA_BOA, done_reason="length"), fontes, "a1b2c3d4", "ABACAXI-VERDE")
+        self.assertFalse(r["aprovada"])
+        r = a.medir(enviar_em_ordem(resposta(EXTRACAO_DESCOBERTA, done_reason="length")), dados, 1)[0]
         self.assertTrue(r["cortada"])
 
-    def test_sintese_recusada_reprova_a_medicao(self):
-        dados = {"sentinela": "S", "temas": a.carregar_fixtures()["temas"][4:5]}
-        incompleta = SAIDA_BOA.replace("Objeção: a oposição", "Contra: a oposição")
-        resultados = a.medir(lambda p: resposta(incompleta), dados, 1)
+    def test_avaliacao_recusada_reprova_a_medicao(self):
+        dados = {"sentinela": "S", "temas": temas("descoberta")}
+        incompleta = AVALIACAO_DESCOBERTA.replace("Fato 1: H1 a favor; H2 contra\n", "")
+        resultados = a.medir(enviar_em_ordem(EXTRACAO_DESCOBERTA, incompleta), dados, 1)
+        self.assertEqual(resultados[0]["etapa"], "recusada_avaliacao")
         criterios, *_ = a.resumo(resultados)
         self.assertFalse(criterios["100% das sínteses aprovadas pelos filtros"])
-        self.assertTrue(criterios["100% com as 5 partes"])
+        self.assertFalse(criterios["100% no formato esperado (5 partes; só a extração no tema sem fatos)"])
 
     def test_erro_de_envio_entra_no_relatorio_sem_derrubar(self):
-        dados = {"sentinela": "S", "temas": a.carregar_fixtures()["temas"][4:5]}
+        dados = {"sentinela": "S", "temas": temas("descoberta")}
+
         def falha(prompt):
             raise RuntimeError("sem internet")
         resultados = a.medir(falha, dados, 1)
@@ -104,31 +176,52 @@ class TestMetricas(unittest.TestCase):
         criterios, *_ = a.resumo(resultados)
         self.assertFalse(criterios["0 erros de envio"])
 
-    def test_relatorio_tem_criterios_e_resposta_crua(self):
-        dados = {"sentinela": "S", "temas": a.carregar_fixtures()["temas"][4:5]}
-        resultados = a.medir(lambda p: resposta(SAIDA_BOA), dados, 1)
+    def test_opiniao_em_cenario_e_segunda_chamada_sem_fato(self):
+        fatos = [{"id": "F1", "trecho": "O Congresso votou a reforma."}]
+        linhas = ["FATOS COM FONTE", "- [F1] «O Congresso votou a reforma.»", "POSIÇÕES E OPINIÕES",
+                  "CENÁRIOS", "Hipótese 1: x", "A favor:", "  - [F1] «O Congresso votou a reforma.»",
+                  "Objeção:", "  - [F2] «A oposição critica o governo.»", "PARALELOS HISTÓRICOS",
+                  "O QUE AS FONTES NÃO DIZEM", "- [F2] «A oposição critica o governo.»"]
+        self.assertEqual(a.opinioes_em_cenario(linhas, fatos), 1)
+        # Revisão de 24/10: trecho copiado da lista, mas que também está em POSIÇÕES, conta.
+        com_posicao = ["FATOS COM FONTE", "- [F1] «O Congresso votou a reforma.»", "POSIÇÕES E OPINIÕES",
+                       "- segundo [F1], «O Congresso votou a reforma.»", "CENÁRIOS", "Hipótese 1: x",
+                       "A favor:", "  - [F1] «O Congresso votou a reforma.»", "PARALELOS HISTÓRICOS",
+                       "O QUE AS FONTES NÃO DIZEM"]
+        self.assertEqual(a.opinioes_em_cenario(com_posicao, fatos), 1)
+        self.assertEqual(a.opinioes_em_cenario(com_posicao[:3] + com_posicao[4:], fatos), 0)
+        sintese = {"etapa": "completa", "aviso": None, "linhas": [], "textos": ["", ""], "notas": [],
+                   "itens_ok": 0, "itens": 0, "fatos": [], "chamadas": 2, "cenarios": 2, "erro": None}
+        r = a.avaliar_sintese_feita(sintese, {"id": "x"}, "S")
+        self.assertTrue(r["chamada2_sem_fato"])
+        r.update(tema="x", rodada=1, tempo=1.0)
+        criterios, *_ = a.resumo([r])
+        self.assertFalse(criterios["0 chamada 2 sem fato conferido"])
+
+    def test_relatorio_tem_criterios_sintese_montada_e_as_duas_respostas(self):
+        dados = {"sentinela": "S", "temas": temas("descoberta")}
+        resultados = a.medir(enviar_em_ordem(EXTRACAO_DESCOBERTA, AVALIACAO_DESCOBERTA), dados, 1)
         criterios, ok, total, tempo = a.resumo(resultados)
         with tempfile.TemporaryDirectory() as pasta:
             caminho = a.escrever_relatorio(resultados, criterios, ok, total, tempo, 1, pasta=pasta)
             with open(caminho, encoding="utf-8") as arquivo:
                 texto = arquivo.read()
-        self.assertIn("CRITÉRIOS AUTOMÁTICOS", texto)
-        self.assertIn("régua: docs/regua_sintese.md", texto)
-        self.assertIn("FATOS COM FONTE", texto)
+        for trecho in ("CRITÉRIOS AUTOMÁTICOS", "régua: docs/regua_sintese.md", "--- síntese montada ---",
+                       "--- resposta crua 1 (extração) ---", "--- resposta crua 2 (avaliação) ---",
+                       "Etapa: completa (esperada: completa); chamadas: 2",
+                       "  - [F1] «Uma equipe internacional relatou", "Fato 1: H1 a favor; H2 contra",
+                       "0 opinião citada em cenário"):
+            with self.subTest(trecho=trecho):
+                self.assertIn(trecho, texto)
 
 
 class TestFatosForaDaLista(unittest.TestCase):
     # Medição 2 (23/10): fatos em parágrafo davam "FATOS ✓ 0/0" sem aviso.
     def test_paragrafo_em_fatos_e_contado(self):
-        paragrafo = SAIDA_BOA.replace(
-            "- O Congresso votou a reforma [F1] «O Congresso votou a reforma.»",
-            "O Congresso votou a reforma [F1] «O Congresso votou a reforma.»")
-        r = a.avaliar_resposta(resposta(paragrafo), s.trechos_como_fontes([]), "a1b2c3d4", "S")
-        self.assertIsNone(r["aviso"])
-        self.assertEqual((r["fatos_total"], r["fatos_fora_lista"]), (0, 1))
-
-    def test_lista_nao_conta_e_outras_partes_nao_contam(self):
-        self.assertEqual(a.fatos_fora_da_lista(SAIDA_BOA.splitlines()), 0)
+        dados = {"sentinela": "S", "temas": temas("descoberta")}
+        paragrafo = EXTRACAO_DESCOBERTA.replace("- [F1] «Uma", "[F1] «Uma")
+        r = a.medir(enviar_em_ordem(paragrafo), dados, 1)[0]
+        self.assertEqual((r["fatos_total"], r["fatos_fora_lista"], r["etapa"]), (0, 1, "so_extracao"))
 
     def test_continuacao_de_citacao_e_nada_nao_contam(self):
         # Revisão de 24/10: a citação que segue na linha de baixo é do mesmo item.
@@ -138,9 +231,9 @@ class TestFatosForaDaLista(unittest.TestCase):
         self.assertEqual(a.fatos_fora_da_lista(linhas), 1)
 
     def test_relatorio_mostra_o_numero(self):
-        dados = {"sentinela": "S", "temas": a.carregar_fixtures()["temas"][4:5]}
-        paragrafo = SAIDA_BOA.replace("- O Congresso", "O Congresso")
-        resultados = a.medir(lambda p: resposta(paragrafo), dados, 1)
+        dados = {"sentinela": "S", "temas": temas("descoberta")}
+        paragrafo = EXTRACAO_DESCOBERTA.replace("- [F1] «Uma", "[F1] «Uma")
+        resultados = a.medir(enviar_em_ordem(paragrafo), dados, 1)
         criterios, ok, total, tempo = a.resumo(resultados)
         with tempfile.TemporaryDirectory() as pasta:
             caminho = a.escrever_relatorio(resultados, criterios, ok, total, tempo, 1, pasta=pasta)
@@ -160,6 +253,12 @@ class TestNadaSaiSemSim(unittest.TestCase):
         self.assertEqual(codigo, 1)
         criar.assert_not_called()
         self.assertIn("Nada foi enviado.", saida)
+
+    def test_aviso_conta_ate_duas_chamadas_por_sintese(self):
+        saida = []
+        a.principal(["nuvem", "1"], perguntar=lambda _: "não", escrever=saida.append, criar_provedor=Mock())
+        n = len(a.carregar_fixtures()["temas"])
+        self.assertTrue(any(f"(até {2 * n} envios)" in linha for linha in saida))
 
     def test_simular_nao_usa_rede(self):
         criar = Mock()

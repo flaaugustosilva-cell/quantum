@@ -58,6 +58,7 @@ from analise_nuvem import (
     motivo_dado_pessoal,
     registro_analise_nuvem,
 )
+import sintese_nuvem  # E8: a chave SINTESE_LIBERADA é lida na hora do comando
 from sintese_nuvem import (
     AVISO_ENVIO as AVISO_SINTESE_NUVEM,
     ERRO_GROQ as ERRO_GROQ_SINTESE,
@@ -65,8 +66,8 @@ from sintese_nuvem import (
     MODELO_SINTESE,
     NOME_FERRAMENTA as NOME_FERRAMENTA_SINTESE,
     PERGUNTA_PADRAO as PERGUNTA_PADRAO_SINTESE,
+    MENSAGEM_DESLIGADA as MENSAGEM_SINTESE_DESLIGADA,
     erro_pedido as erro_pedido_sintese,
-    filtrar_sintese,
     indice_da_parte as indice_da_parte_sintese,
     motivo_dado_pessoal as motivo_dado_pessoal_sintese,
     registro_sintese_nuvem,
@@ -227,7 +228,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.26.1"
+VERSAO = "1.27.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1987,6 +1988,9 @@ class Nucleo:
         if self.portao.freio_acionado:
             escrever(f"\n🛑 {MSG_FREIO}\n")
             return
+        if not sintese_nuvem.SINTESE_LIBERADA:  # E8: desligada até a medição passar
+            escrever(f"\n⚠️ {MENSAGEM_SINTESE_DESLIGADA}\n")
+            return
         status = self.engine.status_analise_nuvem()
         if not status.get("ativo"):
             escrever(f"\n⚠️ A síntese na nuvem não está disponível: {status.get('motivo')}\n")
@@ -2103,7 +2107,8 @@ class Nucleo:
             # Depois da confirmação o pedido pode já ter saído: não dizer o contrário.
             escrever(
                 "\nSíntese interrompida. Se você já tinha confirmado, o pedido pode "
-                "ter sido enviado (veja a auditoria); a resposta não será mostrada.\n"
+                "ter sido enviado (a 1ª mensagem e talvez a 2ª); a resposta não será "
+                "mostrada.\n"
             )
             return
         if not proposta["executada"]:
@@ -2116,23 +2121,30 @@ class Nucleo:
             escrever(f"\n⚠️ Não consegui fazer a síntese na nuvem: {resultado['erro']}\n")
             return
 
-        linhas, aviso, contagem = filtrar_sintese(resultado["resposta"], fontes, nonce)
-        if aviso:
-            escrever(f"\n⚠️ {aviso}\n")
+        # Via a (24/10): duas chamadas; os cenários são montados pelo código.
+        sintese = resultado["sintese"]
+        linhas = sintese["linhas"]
+        if not linhas:
+            escrever(f"\n⚠️ {sintese['aviso'] or 'Síntese descartada.'}\n")
             return
         escrever(
-            f"\nSíntese de fontes externas (modelo {MODELO_SINTESE}, Ollama Cloud; "
-            "não verificada)"
+            f"\nSíntese de fontes externas (modelo {MODELO_SINTESE}, Ollama Cloud, "
+            f"{sintese['chamadas']} chamada(s); não verificada)"
         )
         escrever(
             "Legenda: ✓ = o trecho existe na fonte citada; NÃO quer dizer que o fato "
-            "é verdadeiro. Cenários e analogias são hipóteses."
+            "é verdadeiro. Nos cenários, quem escolheu a favor/contra foi o modelo; "
+            "os trechos foram copiados pelo programa. Cenários e analogias são hipóteses."
         )
         vereditos_por_linha = conferir_linhas(linhas, fontes)
         for linha, vereditos in zip(linhas, vereditos_por_linha):
             escrever(f"  │ {linha}")
             for veredito in vereditos:
                 escrever(veredito)
+        for nota in sintese["notas"]:
+            escrever(f"ℹ️ {nota}")
+        if sintese["aviso"]:
+            escrever(f"⚠️ {sintese['aviso']} Sem cenários.")
         escrever()
         # Só contagens vão para o registro do caso; o texto não é guardado.
         fatos_conferidos, _ = contar_itens_conferidos(
@@ -2144,7 +2156,7 @@ class Nucleo:
                 consulta="pesquisas " + ", ".join(str(p["numero"]) for p in pesquisas),
                 situacao=SITUACAO_OK,
             ),
-            ANALISE_FEITA, fatos_conferidos, contagem.get("cenarios", 0),
+            ANALISE_FEITA, fatos_conferidos, sintese["cenarios"],
         )
 
     def _registrar_caso(self, tipo, consulta, situacao, motivo=None, fontes=None):

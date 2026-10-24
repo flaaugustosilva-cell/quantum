@@ -173,8 +173,17 @@ que compara as duas cópias.
   sustentar sozinho o item. Filtro: a mensagem diz quantas hipóteses, objeções, indicadores e incertezas
   vieram; "Hipótese contrária:" e "Hipótese 2 (contrário):" contam como hipótese; a linha Hipótese: deixou
   de ser isenta da recomendação de voto (só a aposta em vencedor, que é o próprio cenário, passa ali).
-  Revisão independente (24/10) incorporada. Se reprovar, a via muda: modelo maior, duas chamadas (fatos,
-  depois cenários) ou síntese sem cenários.
+  Revisão independente (24/10) incorporada.
+- **Resultado da tentativa 3 (24/10, 00h40): reprovada.** Automáticos 8/8 (12/12 aprovadas, 42/42 ✓, 1,7 s,
+  0 fatos fora de lista). À mão, 2 marcas leves no critério 3, confirmadas pelo Flavio: `saude` r1 e r2
+  usam «recebeu o pedido de registro» como "A favor" da aprovação, e o trecho não sustenta isso. Critérios 1,
+  2 e 4: 0 (o ponto limítrofe do par na r2 ficou 0). **Orçamento de 3 tentativas esgotado: a síntese não é
+  adotada e a via muda.** Achado para a via nova: o filtro não vê opinião dentro de cenário (`descoberta`
+  usou a opinião da astrofísica em A favor e Objeção, atribuída dentro do trecho), e nenhum filtro de código
+  sabe se um trecho "sustenta" uma hipótese.
+- **Vias candidatas (a decidir):** (a) duas chamadas à nuvem, fatos primeiro e depois cenários só com a
+  lista de fatos; (b) modelo maior, mesma régua; (c) cenários sem A favor/Objeção (hipótese, indicador,
+  incerteza). A régua não muda.
 
 ### 3.5 O que muda nas regras do projeto (no mesmo ramo do código)
 - `PROJETO.md`, em "Regras que não podem quebrar": entra a **terceira exceção nomeada**, que diz o que vai,

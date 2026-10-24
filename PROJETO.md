@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.26.1)
+## Arquitetura atual (v1.27.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -121,28 +121,34 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   guarda o texto enviado (os argumentos), nunca a resposta. Esta é a exceção nomeada à regra
   "nada criado em modo local vai à nuvem": vale só para a pergunta digitada para este comando,
   que aparece inteira na simulação.
-- **Síntese em cenários na nuvem (S1, fase 1, v1.26.0):** o comando `sintetizar nuvem <números>` manda
-  ao **Ollama Cloud, modelo fixo `gemma4:31b`** (as mesmas condições do `analisar nuvem`) UMA mensagem: as
-  instruções fixas do `sintese_nuvem.py`; das pesquisas que o Flavio escolheu pelo número (até 3 das
+- **Síntese em cenários na nuvem (S1, via a de duas chamadas, v1.27.0; DESLIGADA até a medição passar, E8):**
+  o comando `sintetizar nuvem <números>` manda ao **Ollama Cloud, modelo fixo `gemma4:31b`** (as mesmas
+  condições do `analisar nuvem`) ATÉ DUAS mensagens. A 1ª (extração) leva: as instruções fixas do
+  `sintese_nuvem.py`; das pesquisas que o Flavio escolheu pelo número (até 3 das
   pesquisas web **relevantes** desta sessão, listadas por `fontes`), a **consulta que ele digitou** (D7) e
   até 3 trechos que o programa **já mostrou na tela**, com domínio e data estimada; e a pergunta digitada
-  para este comando. **Nunca** histórico, nome, fatos, memória, experiências, código nem saída de análises.
-  É a ferramenta `sintetizar_nuvem` (`irreversivel_ou_rede`): simulação compacta e a frase
-  `CONFIRMO A ACAO IRREVERSIVEL` a cada envio, no máximo 10 envios por sessão (D10). A ferramenta revalida
+  para este comando. A 2ª (avaliação), só se houver fato conferido, leva as instruções fixas, a pergunta e
+  os trechos que o PROGRAMA achou nas fontes, copiados do texto delas (nada que já não tenha ido na 1ª). **Nunca**
+  histórico, nome, fatos, memória, experiências, código nem saída de análises. É a ferramenta
+  `sintetizar_nuvem` (`irreversivel_ou_rede`): simulação compacta e a frase `CONFIRMO A ACAO IRREVERSIVEL`
+  a cada síntese (uma frase cobre as duas chamadas, E2), no máximo 10 sínteses por sessão (D10). A ferramenta revalida
   tudo (domínio tirado do link, data só `AAAA-MM-DD`, limites de 9100 caracteres e 13.700 bytes: acima
   disso recusa, nunca corta), aplica a trava de dado pessoal na pergunta, nas consultas, nos trechos, nos
   títulos e nos links, confere que cada trecho está no texto mostrado (SHA-256) e pede `sim` se houver
   ordens para a IA num trecho ou no conjunto. O freio `parar` recusa antes de qualquer pergunta. A saída
-  passa pelos filtros do `compreensao.py` (sem alterá-lo) e pelos do `sintese_nuvem.py`: 5 partes
-  obrigatórias, 2 ou 3 cenários com hipótese, objeção e indicador, nada de recomendação de voto ou ação nem
-  aposta em vencedor com voz própria (D9), resposta cortada recusada. Sem Groq, sem plano B, sem
+  de cada chamada passa pelos filtros do `compreensao.py` (sem alterá-lo) e pelos do `sintese_nuvem.py`:
+  partes fixas, nada de recomendação de voto ou ação nem aposta em vencedor com voz própria (D9), resposta
+  cortada recusada; na 2ª o modelo só marca "a favor/contra/neutro" para cada fato × hipótese (matriz
+  completa, sem citar nada) e o CÓDIGO monta os cenários copiando os trechos conferidos. Sem Groq, sem plano B, sem
   verificação cruzada; a saída só é mostrada e nunca é gravada; a auditoria guarda os argumentos. As
   pesquisas guardadas ficam só na memória do programa (`limpar fontes` apaga). Esta é a **terceira exceção
   nomeada** à regra "nada criado em modo local vai à nuvem": vale para as consultas das pesquisas
   escolhidas e a pergunta deste comando, que aparecem na simulação. **Exceção de medição:** o
   `avaliar_sintese.py nuvem` manda, depois do aviso e do `sim`, só os prompts montados com as fixtures
-  fictícias de `tests/fixtures_sintese/`. Desenho: `docs/desenho_sintese_cenarios.md`; régua da medição:
-  `docs/regua_sintese.md`. **Adoção só depois da medição aprovada.**
+  fictícias de `tests/fixtures_sintese/`. Desenho: `docs/desenho_sintese_duas_chamadas.md` (a via de uma
+  chamada, `docs/desenho_sintese_cenarios.md`, esgotou 3 tentativas); régua da medição:
+  `docs/regua_sintese.md`. **Adoção só depois da medição aprovada; até lá a chave `SINTESE_LIBERADA` fica
+  desligada.**
 - **Subidas pontuais do modo automático (item 4c):** sob o modo automático (`usar automatico`,
   aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
   perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com

@@ -228,7 +228,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.28.2"
+VERSAO = "1.29.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -2133,8 +2133,12 @@ class Nucleo:
         )
         escrever(
             "Legenda: ✓ = o trecho existe na fonte citada; NÃO quer dizer que o fato "
-            "é verdadeiro. Nos cenários, quem escolheu a favor/contra foi o modelo; "
-            "os trechos foram copiados pelo programa. Cenários e analogias são hipóteses."
+            "é verdadeiro. "
+            + ("Nos cenários, quem escolheu a favor/contra foi o modelo; os trechos foram "
+               "copiados pelo programa. " if sintese_nuvem.ATRIBUICAO_LIGADA else
+               "Nos cenários, o modelo só propõe hipóteses e o que observar; ele não diz "
+               "qual fato apoia qual. ")
+            + "Cenários e analogias são hipóteses."
         )
         vereditos_por_linha = conferir_linhas(linhas, fontes)
         for linha, vereditos in zip(linhas, vereditos_por_linha):

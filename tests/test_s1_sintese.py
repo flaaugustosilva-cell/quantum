@@ -20,6 +20,19 @@ from web_search import pesquisar_web
 CHAVE_FALSA = "tvly-CHAVE-FALSA-DE-TESTE"
 NONCE = "a1b2c3d4e5f60718"
 
+# S1-simples (v1.29.0): a atribuição fato -> hipótese ficou desligada no programa, mas o
+# código continua aqui e testado. Os testes deste módulo rodam com ela LIGADA; os da
+# versão simples (TestS1Simples) desligam explicitamente.
+_ATRIBUICAO = patch.object(s, "ATRIBUICAO_LIGADA", True)
+
+
+def setUpModule():
+    _ATRIBUICAO.start()
+
+
+def tearDownModule():
+    _ATRIBUICAO.stop()
+
 
 def trecho(id_, texto="O Congresso votou a reforma.", url="https://g1.globo.com/a",
            data="2026-10-20", titulo="Reforma"):
@@ -341,10 +354,10 @@ class TestFerramenta(unittest.TestCase):
 
 
 class TestChaveE8(unittest.TestCase):
-    def test_chave_do_e8_ligada_depois_da_medicao_aprovada(self):
-        # E8: a tentativa 2 da via a passou em 24/10 (0 marcas); a v1.28.0 ligou a chave.
-        # A chave continua existindo: com ela desligada, o comando recusa antes de perguntar.
-        self.assertTrue(s.SINTESE_LIBERADA)
+    def test_chave_do_e8_desligada_ate_medir_a_versao_simples(self):
+        # S1-simples (v1.29.0): a S1.1 reprovou 2 vezes; a chave volta a False até medir.
+        self.assertFalse(s.SINTESE_LIBERADA)
+        self.assertIs(_ATRIBUICAO.temp_original, False)  # o valor no programa, sem o patch
 
 
 class TestExtracao(unittest.TestCase):
@@ -1283,3 +1296,45 @@ class TestS11Revisao(unittest.TestCase):
     def test_sintetizar_devolve_as_hipoteses_para_a_medicao(self):
         r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA), pesquisas_ok(), "x", NONCE)
         self.assertEqual([h["favor"] for h in r["hipoteses"]], [[1], []])
+
+
+class TestS1Simples(unittest.TestCase):
+    """S1-simples (v1.29.0): a 2ª chamada só propõe hipóteses; o programa não atribui fatos."""
+
+    AVALIACAO = "\n".join((
+        "HIPÓTESES",
+        "Hipótese 1: a reforma reduz a tensão.", "Indicador 1: votações.", "Incerteza 1: baixa",
+        "Hipótese 2: a tensão aumenta.", "Indicador 2: protestos.", "Incerteza 2: alta",
+        "PARALELOS HISTÓRICOS", "- nada",
+    ))
+
+    def setUp(self):
+        chave = patch.object(s, "ATRIBUICAO_LIGADA", False)
+        chave.start()
+        self.addCleanup(chave.stop)
+
+    def test_prompt_simples_sem_avaliacao(self):
+        prompt = s.montar_prompt_avaliacao([{"id": "F1", "trecho": "t", "data": ""}], "x", NONCE)
+        self.assertIn("Não diga qual fato apoia qual hipótese", prompt)
+        self.assertNotIn("AVALIAÇÃO", prompt)
+        self.assertNotIn("versão LIMITADA", prompt)
+
+    def test_sintese_simples_sem_a_favor_nem_objecao(self):
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, self.AVALIACAO), pesquisas_ok(), "x", NONCE)
+        self.assertEqual((r["etapa"], r["cenarios"], r["aviso"]), ("completa", 2, None))
+        linhas = r["linhas"]
+        cenarios = linhas[linhas.index("CENÁRIOS"):linhas.index("PARALELOS HISTÓRICOS")]
+        self.assertIn(s.LINHA_SEM_ATRIBUICAO, cenarios)
+        self.assertFalse(any(l.startswith(("A favor", "Objeção")) or "«" in l for l in cenarios))
+        self.assertIn("Indicador: votações.", cenarios)
+        # "baixa" sobe por causa da opinião e da lacuna, sem os motivos da atribuição.
+        incerteza = [l for l in cenarios if l.startswith("Incerteza:")][0]
+        self.assertIn("há opiniões nas fontes", incerteza)
+        self.assertNotIn("fato contra", incerteza)
+        self.assertFalse(any("só um lado" in n for n in r["notas"]))
+        self.assertTrue(all(h["favor"] is None for h in r["hipoteses"]))
+
+    def test_resposta_com_avaliacao_e_recusada(self):
+        com_avaliacao = self.AVALIACAO.replace("PARALELOS", "AVALIAÇÃO\nFato 1: H1\nPARALELOS")
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, com_avaliacao), pesquisas_ok(), "x", NONCE)
+        self.assertEqual(r["etapa"], "recusada_avaliacao")

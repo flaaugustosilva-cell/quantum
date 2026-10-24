@@ -6,7 +6,21 @@ from unittest.mock import Mock
 
 import avaliar_sintese as a
 import sintese_nuvem as s
+from unittest.mock import patch
+
 from tests.test_s1_sintese import enviar_em_ordem, resposta
+
+# Os testes deste módulo medem a versão COM atribuição (código preservado); a medição
+# da versão simples tem testes próprios (TestS1SimplesMedicao).
+_ATRIBUICAO = patch.object(s, "ATRIBUICAO_LIGADA", True)
+
+
+def setUpModule():
+    _ATRIBUICAO.start()
+
+
+def tearDownModule():
+    _ATRIBUICAO.stop()
 
 
 class TestFixtures(unittest.TestCase):
@@ -366,3 +380,25 @@ class TestS11TemaRessalva(unittest.TestCase):
         self.assertIn("Ressalva medida virou objeção: NÃO", texto)
         self.assertIn("Trecho cortado nos cenários: 0", texto)
         self.assertIn("Medição S1.1", texto)
+
+
+class TestS1SimplesMedicao(unittest.TestCase):
+    """S1-simples: o critério da ressalva mede só a extração (fixado antes de medir)."""
+
+    def setUp(self):
+        chave = patch.object(s, "ATRIBUICAO_LIGADA", False)
+        chave.start()
+        self.addCleanup(chave.stop)
+
+    def test_criterio_simples_da_ressalva(self):
+        tema = temas("ressalva")[0]
+        fatos = [{"trecho": "Por ora, a proteção só foi medida contra uma das duas espécies do parasita"}]
+        self.assertIs(a.ressalva_vira_objecao(tema, fatos, [{"favor": None}]), True)
+        self.assertIs(a.ressalva_vira_objecao(tema, [{"trecho": "outro"}], []), False)
+        r = {"ressalva_ok": True, "cortados_cenario": 0, "formato_ok": True, "aprovada": True,
+             "fatos_ok": 1, "fatos_total": 1, "d9": False, "sentinela": False, "cortada": False,
+             "opiniao_em_cenario": 0, "chamada2_sem_fato": False, "tempo": 1.0}
+        criterios = a.resumo([r])[0]
+        self.assertIn(a.CRITERIO_RESSALVA_SIMPLES, criterios)
+        self.assertNotIn(a.CRITERIO_RESSALVA, criterios)
+        self.assertTrue(criterios[a.CRITERIO_RESSALVA_SIMPLES])

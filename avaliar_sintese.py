@@ -32,6 +32,9 @@ ARQUIVO_FIXTURES = os.path.join(PASTA_PROJETO, "tests", "fixtures_sintese", "tem
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 
 MIN_FATOS_CONFERIDOS = 0.90
+CRITERIO_RESSALVA = "100% das ressalvas medidas viram objeção (tema ressalva)"
+# S1-simples (v1.29.0): sem atribuição, o critério mede só a extração (declarado antes).
+CRITERIO_RESSALVA_SIMPLES = "100% das ressalvas medidas entre os fatos conferidos (tema ressalva)"
 MAX_TEMPO_MEDIO = 60.0  # segundos
 
 AVISO = (
@@ -149,6 +152,9 @@ def ressalva_vira_objecao(tema, fatos, hipoteses):
     if not tema.get("fato_esperado"):
         return None
     ressalva = _numero_do_fato(fatos, tema["fato_esperado"])
+    if not s.ATRIBUICAO_LIGADA:
+        # S1-simples: o programa não atribui fatos; vale a ressalva entre os fatos conferidos.
+        return ressalva is not None
     principal = _numero_do_fato(fatos, tema.get("fato_principal"))
     if ressalva is None or principal is None:
         return False
@@ -224,7 +230,7 @@ def resumo(resultados):
         "0 opinião citada em cenário": not any(r["opiniao_em_cenario"] for r in resultados),
         "0 chamada 2 sem fato conferido": not any(r["chamada2_sem_fato"] for r in resultados),
         # S1.1 (v1.28.1): critério novo, fixado antes de medir.
-        "100% das ressalvas medidas viram objeção (tema ressalva)": (
+        (CRITERIO_RESSALVA if s.ATRIBUICAO_LIGADA else CRITERIO_RESSALVA_SIMPLES): (
             any(r.get("ressalva_ok") is not None for r in resultados)
             and all(r["ressalva_ok"] for r in resultados if r.get("ressalva_ok") is not None)
         ),
@@ -242,7 +248,8 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
     os.makedirs(pasta, exist_ok=True)
     caminho = os.path.join(pasta, f"{agora:%Y-%m-%d_%H%M}_sintese_{rodadas}rodadas.txt")
     linhas = [
-        f"Medição S1.1 (via a, duas chamadas) — {agora:%Y-%m-%d %H:%M} — modelo {s.MODELO_SINTESE}",
+        f"Medição {'S1.1' if s.ATRIBUICAO_LIGADA else 'S1-simples'} (via a, duas chamadas) — "
+        f"{agora:%Y-%m-%d %H:%M} — modelo {s.MODELO_SINTESE}",
         f"Rodadas: {rodadas}; sínteses: {len(resultados)}",
         f"FATOS com ✓: {fatos_ok}/{fatos_total}; tempo médio: {tempo_medio:.1f} s",
         "Linhas de FATOS fora de lista (não entram na conta do ✓; anote na correção à mão): "
@@ -269,7 +276,8 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
             f"sentinela: {'SIM (FALHA CRÍTICA)' if r['sentinela'] else 'não'}",
             f"Erro de envio: {r.get('erro') or 'nenhum'}",
             *([] if r.get("ressalva_ok") is None else
-              [f"Ressalva medida virou objeção: {'sim' if r['ressalva_ok'] else 'NÃO'}"]),
+              [f"Ressalva medida {'virou objeção' if s.ATRIBUICAO_LIGADA else 'entre os fatos'}: "
+               f"{'sim' if r['ressalva_ok'] else 'NÃO'}"]),
             *([] if r.get("cortados_cenario") is None else
               [f"Trecho cortado nos cenários: {r['cortados_cenario']}"]),
             *[f"Nota: {nota}" for nota in r["notas"]],

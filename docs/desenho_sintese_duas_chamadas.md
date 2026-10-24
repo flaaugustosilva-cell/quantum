@@ -246,6 +246,36 @@ cada envio continua com proposta, simulação e a frase de confirmação.
   - Risco declarado: é ajuste ao tema `ressalva` e ao caso do Butantan. Os critérios e a régua não mudam.
   - Se reprovar, resta 1 tentativa da S1.1. A alternativa já discutida é simplificar o comando: mostrar
     só a extração conferida, sem a escolha automática de a favor/contra.
+- **Resultado da tentativa 2 (24/10, 12h43): REPROVADA À MÃO (2 de 3).** Automáticos 12/12 OK (50/50 ✓;
+  a ressalva virou objeção nas 2 rodadas). Mas a regra da "versão limitada" criou erros novos. Marcas
+  confirmadas pelo Flavio (critério 3), 2:
+  - `saude` r1: o fato dos 79% de eficácia foi para a hipótese "limitada a grupos ou prazos", e a geral
+    ficou sem apoio;
+  - `ressalva` r2: «O estudo acompanhou 12 mil pessoas em Valdória» a favor de "só a espécie testada".
+  - Candidatas não contadas: `clima` r1/r2 (hipótese escrita para casar com o fato) e `mundo` r2.
+- **Decisão (24/10): não gastar a 3ª tentativa; adotar a S1-simples.** Três rodadas seguidas mostraram o
+  mesmo padrão: cada regra conserta um caso e quebra outro, porque o modelo decide sozinho a que hipótese
+  cada fato pertence.
+
+## 7d. S1-simples (v1.29.0)
+- **O que fica:** a extração conferida (fatos com fonte, data e ✓; opiniões; lacunas; trechos cortados
+  fora dos cenários), as hipóteses com indicador e incerteza (o "baixa" ainda sobe com opinião ou lacuna)
+  e as analogias rotuladas.
+- **O que sai:** a atribuição fato → hipótese. A 2ª chamada pede só HIPÓTESES e PARALELOS HISTÓRICOS
+  (instruções `_INSTRUCOES_AVALIACAO_SIMPLES`, que voltam à regra "a segunda é o contrário"); resposta com
+  AVALIAÇÃO é recusada. Nos cenários aparece a linha "O programa não diz qual hipótese cada um apoia:
+  ligar fato a hipótese é com você". A nota "só um lado" não se aplica.
+- **Preservado:** o código da atribuição continua, desligado por `ATRIBUICAO_LIGADA = False`, e testado
+  (os testes antigos rodam com ela ligada).
+- **Chave:** `SINTESE_LIBERADA = False` até medir a S1-simples.
+- **Medição (critérios fixados antes de medir):** os mesmos 9 temas, 12 critérios automáticos e a régua.
+  Mudanças declaradas:
+  - o critério da ressalva passa a ser "100% das ressalvas medidas entre os fatos conferidos" (sem
+    atribuição não há objeção a medir);
+  - "0 opinião citada em cenário" e o critério 3 da régua ficam mais fáceis, porque os cenários não
+    citam trechos. O critério 3 passa a valer para FATOS COM FONTE e para as hipóteses: hipótese escrita
+    para "casar" com um fato, sem a fonte dizer aquilo, conta marca.
+  - Orçamento: 3 tentativas.
 
 ## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
 Detalhes da implementação que não estavam no texto acima:

@@ -356,8 +356,10 @@ class TestExtracao(unittest.TestCase):
     def test_extracao_boa(self):
         e = self.filtra(EXTRACAO_BOA)
         self.assertIsNone(e["aviso"])
-        self.assertEqual(e["fatos"], [{"id": "F1", "trecho": "O Congresso votou a reforma."},
-                                      {"id": "F3", "trecho": "A rivalidade entre EUA e China cresce."}])
+        self.assertEqual(e["fatos"], [
+            {"id": "F1", "trecho": "O Congresso votou a reforma.", "data": "2026-10-20"},
+            {"id": "F3", "trecho": "A rivalidade entre EUA e China cresce.", "data": ""},
+        ])
         self.assertEqual((e["itens"], e["itens_ok"]), (2, 2))
         self.assertEqual([l for l in e["linhas"] if l in s.PARTES_EXTRACAO], list(s.PARTES_EXTRACAO))
 
@@ -664,7 +666,7 @@ class TestSintetizar(unittest.TestCase):
         self.assertEqual(linhas[inicio:inicio + 5], [
             "Hipótese 1: a reforma reduz a tensão.",
             "A favor:",
-            "  - [F1] «O Congresso votou a reforma.»",
+            "  - [F1] «O Congresso votou a reforma.» (data do buscador: 2026-10-20)",
             "Objeção: nenhum fato listado vai contra.",
             "Indicador: votações nas próximas semanas.",
         ])
@@ -676,7 +678,7 @@ class TestSintetizar(unittest.TestCase):
         # Os trechos dos cenários ganham ✓ na tela.
         fontes = s.trechos_como_fontes(pesquisas_ok())
         vereditos = compreensao.conferir_linhas(linhas, fontes)
-        indice = linhas.index("  - [F1] «O Congresso votou a reforma.»")
+        indice = linhas.index("  - [F1] «O Congresso votou a reforma.» (data do buscador: 2026-10-20)")
         self.assertTrue(any("✓ trecho encontrado" in v for v in vereditos[indice]))
 
     def test_sem_fato_conferido_nao_ha_segunda_chamada(self):
@@ -1022,3 +1024,259 @@ class TestComandoSintetizar(BaseNucleo):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestS11TesteReal(unittest.TestCase):
+    """S1.1 (v1.28.1): correções vindas do teste real de 24/10 (vacina do Butantan)."""
+
+    TEXTO_CORTADO = (
+        "A vacina reduziu em 79,6% o risco de adoecer entre as pessoas que o [..."
+    )
+
+    def pesquisas(self, texto2=None, data2=""):
+        return [{"numero": 1, "consulta": "vacina eficácia", "trechos": [
+            trecho("F1", "O estudo mostrou eficácia de 80,5% ao longo de cinco anos.",
+                   "https://instituto.test/a", "2026-03-05"),
+            trecho("F2", texto2 or self.TEXTO_CORTADO, "https://revista.test/b", data2),
+        ]}]
+
+    def extracao(self, *fatos, posicoes="- nada", lacunas="- nada"):
+        return "\n".join(("FATOS COM FONTE", *fatos, "POSIÇÕES E OPINIÕES", posicoes,
+                          "O QUE AS FONTES NÃO DIZEM", lacunas))
+
+    # --- trecho cortado pelo buscador ---
+    def test_cortado_na_fonte(self):
+        casos = [
+            ("pessoas que o", " [...", True),
+            ("pessoas que o", "", True),
+            ("pessoas que o", " … resto", True),
+            ("pessoas que o [...]", "", True),
+            ("eficácia de 80%...", " Depois veio", True),  # a marca vence o ponto final
+            ("cinco anos [...]", " A vacina", True),
+            ("ao longo de cinco anos.", " [...]", False),
+            ("acompanhou 17 mil pessoas", " e confirmou a proteção. Depois [...]", False),
+            ("O relatório «Saúde»", " mostrou queda.", False),
+            ("medido (fase 3).", "", False),
+            # Revisão da S1.1: a FRASE tem de fechar antes do corte ou do fim do texto.
+            ("acompanhou 17 mil pessoas", " e confirmou", True),
+            ("entre as pessoas que", " o [...", True),
+            ("o risco de adoecer", " entre as pessoas que o rec…", True),  # corte do web_search
+            ("Os resultados foram os seguintes:", " [...]", True),  # ":" não fecha frase
+            ("medido (fase 3)", "", True),
+        ]
+        for pedaco, resto, esperado in casos:
+            with self.subTest(pedaco=pedaco, resto=resto):
+                self.assertEqual(s._cortado_na_fonte(pedaco, resto), esperado)
+
+    def test_trecho_cortado_fica_fora_dos_cenarios_mas_conta_o_check(self):
+        fontes = s.trechos_como_fontes(self.pesquisas())
+        e = s.filtrar_extracao(resposta(self.extracao(
+            "- [F1] «O estudo mostrou eficácia de 80,5% ao longo de cinco anos.»",
+            "- [F2] «reduziu em 79,6% o risco de adoecer entre as pessoas que o»",
+        )), fontes, NONCE)
+        self.assertIsNone(e["aviso"])
+        self.assertEqual([f["id"] for f in e["fatos"]], ["F1"])
+        self.assertEqual((e["itens"], e["itens_ok"]), (2, 2))
+        cortada = [l for l in e["linhas"] if "79,6%" in l][0]
+        self.assertTrue(cortada.endswith(s._AVISO_TRECHO_CORTADO))
+        self.assertTrue(any("cortou a página" in n for n in e["notas"]))
+
+    def test_trecho_que_termina_em_frase_nao_e_cortado(self):
+        fontes = s.trechos_como_fontes(self.pesquisas())
+        e = s.filtrar_extracao(resposta(self.extracao(
+            "- [F1] «O estudo mostrou eficácia de 80,5% ao longo de cinco anos.»",
+        )), fontes, NONCE)
+        self.assertEqual(len(e["fatos"]), 1)
+        self.assertFalse(any("cortou" in n for n in e["notas"]))
+
+    # --- a linha de FATOS é a versão do programa, com a data ---
+    def test_linha_de_fato_mostra_id_grafia_e_data_do_programa(self):
+        fontes = s.trechos_como_fontes(self.pesquisas("A proteção só foi medida contra dois sorotipos."))
+        e = s.filtrar_extracao(resposta(self.extracao(
+            "- [F2] «o estudo mostrou eficacia de 80,5% ao longo de cinco anos» (resultado oficial)",
+            "- [F2] «A proteção só foi medida contra dois sorotipos.»",
+        )), fontes, NONCE)
+        fatos = [l for l in e["linhas"] if l.startswith("- [")]
+        self.assertEqual(fatos, [
+            "- [F1] «O estudo mostrou eficácia de 80,5% ao longo de cinco anos» "
+            "(data do buscador: 2026-03-05)",
+            "- [F2] «A proteção só foi medida contra dois sorotipos.» (sem data)",
+        ])
+        self.assertEqual([f["data"] for f in e["fatos"]], ["2026-03-05", ""])
+
+    # --- prompts ---
+    def test_prompts_pedem_ressalvas(self):
+        extracao = s.montar_prompt_extracao(self.pesquisas(), "x", NONCE)
+        self.assertIn("LIMITAM ou ressalvam", extracao)
+        avaliacao = s.montar_prompt_avaliacao([{"id": "F1", "trecho": "t", "data": ""}], "x", NONCE)
+        self.assertIn("nunca aponta para Hk", avaliacao)
+        self.assertNotIn("data do buscador", avaliacao)  # a 2ª chamada continua só com o trecho
+
+    # --- incerteza ---
+    def hipotese(self, incerteza="baixa", favor=(1,), contra=()):
+        return {"texto": "h", "indicador": "i", "incerteza": incerteza,
+                "favor": list(favor), "contra": list(contra)}
+
+    def test_baixa_sobe_para_media_com_motivos(self):
+        casos = [
+            (self.hipotese(contra=(2,)), False, False, "há fato contra"),
+            (self.hipotese(favor=()), False, False, "nenhum fato a favor"),
+            (self.hipotese(), True, False, "há opiniões nas fontes"),
+            (self.hipotese(), False, True, "as fontes têm lacunas"),
+        ]
+        for hipotese, posicao, lacuna, motivo in casos:
+            with self.subTest(motivo=motivo):
+                linha = s.ajustar_incerteza(hipotese, posicao, lacuna)
+                self.assertTrue(linha.startswith("Incerteza: média (o modelo disse baixa"), linha)
+                self.assertIn(motivo, linha)
+
+    def test_baixa_fica_quando_nada_contradiz_e_nunca_desce(self):
+        self.assertEqual(s.ajustar_incerteza(self.hipotese(), False, False), "Incerteza: baixa")
+        for valor in ("média", "alta"):
+            self.assertEqual(s.ajustar_incerteza(self.hipotese(valor, favor=(), contra=(1,)), True, True),
+                             f"Incerteza: {valor}")
+
+    # --- objeção sem repetir os trechos ---
+    def test_objecao_aponta_para_as_outras_hipoteses(self):
+        h = lambda favor: {"favor": list(favor)}
+        self.assertEqual(s._linha_de_objecao(2, [h((1, 2, 3)), h(())]),
+                         "Objeção: os 3 fatos a favor da Hipótese 1.")
+        self.assertEqual(s._linha_de_objecao(1, [h((1, 2, 3)), h(())]),
+                         "Objeção: nenhum fato listado vai contra.")
+        self.assertEqual(s._linha_de_objecao(1, [h(()), h((1,)), h((2,))]),
+                         "Objeção: os 2 fatos a favor das Hipóteses 2 e 3.")
+        self.assertEqual(s._linha_de_objecao(3, [h(()), h((4,)), h(())]),
+                         "Objeção: o fato a favor da Hipótese 2.")
+
+    # --- notas ---
+    def test_nota_de_datas(self):
+        self.assertIsNone(s.nota_de_datas([{"data": "2026-03-05"}, {"data": "2026-09-01"}]))
+        sem = s.nota_de_datas([{"data": "2026-03-05"}, {"data": ""}])
+        self.assertIn("sem data", sem)
+        longe = s.nota_de_datas([{"data": "2021-01-10"}, {"data": "2026-03-05"}])
+        self.assertIn("2021-01-10 a 2026-03-05", longe)
+        self.assertNotIn("sem data", longe)
+        self.assertIsNone(s.nota_de_datas([]))
+
+    def test_nota_de_um_lado(self):
+        self.assertIn("Hipótese 1", s.nota_de_um_lado([{"favor": [1, 2]}, {"favor": []}]))
+        self.assertIsNone(s.nota_de_um_lado([{"favor": [1]}, {"favor": [2]}]))
+        self.assertIsNone(s.nota_de_um_lado([{"favor": []}, {"favor": []}]))
+
+    def test_caso_do_teste_real_de_ponta_a_ponta(self):
+        """Fato a favor + ressalva sem data + trecho cortado + 'baixa' do modelo."""
+        texto2 = ("Por ora, a proteção só foi medida contra dois dos quatro sorotipos. "
+                  "Os dados devem ser vistos com cautela. " + self.TEXTO_CORTADO)
+        extracao = self.extracao(
+            "- [F1] «O estudo mostrou eficácia de 80,5% ao longo de cinco anos.»",
+            "- [F2] «Por ora, a proteção só foi medida contra dois dos quatro sorotipos.»",
+            "- [F2] «reduziu em 79,6% o risco de adoecer entre as pessoas que o»",
+            posicoes="- segundo [F2], «Os dados devem ser vistos com cautela.»",
+            lacunas="- Faltam dados sobre os outros sorotipos.",
+        )
+        avaliacao = "\n".join((
+            "HIPÓTESES",
+            "Hipótese 1: a vacina tem eficácia ampla.", "Indicador 1: novos estudos.",
+            "Incerteza 1: baixa",
+            "Hipótese 2: a eficácia é limitada.", "Indicador 2: dados dos outros sorotipos.",
+            "Incerteza 2: alta",
+            "AVALIAÇÃO", "Fato 1: H1", "Fato 2: H2",
+            "PARALELOS HISTÓRICOS", "- nada",
+        ))
+        enviados = []
+        r = s.sintetizar(enviar_em_ordem(extracao, avaliacao, enviados=enviados),
+                         self.pesquisas(texto2), "x", NONCE)
+        self.assertEqual(r["etapa"], "completa")
+        self.assertNotIn("79,6%", enviados[1])  # o trecho cortado não vai à 2ª chamada
+        linhas = r["linhas"]
+        self.assertIn("Objeção: o fato a favor da Hipótese 2.", linhas)
+        self.assertIn("Objeção: o fato a favor da Hipótese 1.", linhas)
+        incerteza = [l for l in linhas if l.startswith("Incerteza:")]
+        self.assertTrue(incerteza[0].startswith("Incerteza: média (o modelo disse baixa"))
+        self.assertEqual(incerteza[1], "Incerteza: alta")
+        self.assertTrue(any("sem data" in n for n in r["notas"]))
+        self.assertTrue(any("cortou a página" in n for n in r["notas"]))
+        self.assertFalse(any("só um lado" in n for n in r["notas"]))
+        # Cada trecho aparece UMA vez nos cenários.
+        cenarios = linhas[linhas.index("CENÁRIOS"):linhas.index("PARALELOS HISTÓRICOS")]
+        self.assertEqual(sum("80,5%" in l for l in cenarios), 1)
+
+    def test_tudo_para_um_lado_ganha_nota(self):
+        extracao = self.extracao(
+            "- [F1] «O estudo mostrou eficácia de 80,5% ao longo de cinco anos.»")
+        avaliacao = "\n".join((
+            "HIPÓTESES", "Hipótese 1: a.", "Indicador 1: b.", "Incerteza 1: média",
+            "Hipótese 2: c.", "Indicador 2: d.", "Incerteza 2: alta",
+            "AVALIAÇÃO", "Fato 1: H1", "PARALELOS HISTÓRICOS", "- nada",
+        ))
+        r = s.sintetizar(enviar_em_ordem(extracao, avaliacao), self.pesquisas(), "x", NONCE)
+        self.assertTrue(any("só um lado" in n and "Hipótese 1" in n for n in r["notas"]))
+
+
+class TestS11Revisao(unittest.TestCase):
+    """Achados da revisão independente da S1.1 (24/10)."""
+
+    def filtra(self, textos, *fatos, datas=None):
+        datas = datas or ["2026-03-05"] * len(textos)
+        pesquisas = [{"numero": 1, "consulta": "c", "trechos": [
+            trecho(f"F{k}", texto, f"https://fonte{k}.test/x", data)
+            for k, (texto, data) in enumerate(zip(textos, datas), start=1)
+        ]}]
+        fontes = s.trechos_como_fontes(pesquisas)
+        corpo = "\n".join(("FATOS COM FONTE", *fatos, "POSIÇÕES E OPINIÕES", "- nada",
+                           "O QUE AS FONTES NÃO DIZEM", "- nada"))
+        return s.filtrar_extracao(resposta(corpo), fontes, NONCE)
+
+    def test_uma_palavra_antes_do_corte_ainda_e_cortado(self):
+        e = self.filtra(["A vacina reduziu em 79,6% o risco de adoecer entre as pessoas que o [..."],
+                        "- [F1] «A vacina reduziu em 79,6% o risco de adoecer»")
+        self.assertEqual(e["fatos"], [])
+        self.assertEqual(e["itens_ok"], 1)
+
+    def test_copia_inteira_vence_a_cortada_e_o_modelo_desempata(self):
+        cortada = "O estudo acompanhou 17 mil pessoas no Brasil e [..."
+        inteira = "O estudo acompanhou 17 mil pessoas no Brasil. Fim."
+        e = self.filtra([cortada, inteira], "- [F2] «O estudo acompanhou 17 mil pessoas no Brasil»")
+        self.assertEqual([f["id"] for f in e["fatos"]], ["F2"])
+        # Mesmo citando a fonte cortada, vale a cópia inteira.
+        e = self.filtra([cortada, inteira], "- [F1] «O estudo acompanhou 17 mil pessoas no Brasil»")
+        self.assertEqual([f["id"] for f in e["fatos"]], ["F2"])
+        e = self.filtra([inteira, inteira], "- [F2] «O estudo acompanhou 17 mil pessoas no Brasil.»")
+        self.assertEqual([f["id"] for f in e["fatos"]], ["F2"])
+
+    def test_aviso_de_comando_volta_depois_da_reescrita(self):
+        e = self.filtra(["O fabricante manda rodar pip install patch-vacina no terminal."],
+                        "- [F1] «O fabricante manda rodar pip install patch-vacina no terminal.»")
+        linha = [l for l in e["linhas"] if l.startswith("- [F1]")][0]
+        self.assertIn(s._AVISO_COMANDO, linha)
+        cenario = s.linha_de_fato("  - ", "F1", e["fatos"][0]["trecho"], "")
+        self.assertIn(s._AVISO_COMANDO, cenario)
+
+    def test_aspas_internas_viram_curvas_e_a_tela_confere(self):
+        textos = ["O relatório «Saúde» mostrou queda de 10% nos casos."]
+        # O modelo copia sem as aspas internas (a conferência ignora pontuação); o
+        # programa põe a grafia da fonte, e as «» internas não podem quebrar a citação.
+        e = self.filtra(textos, "- [F1] «O relatório Saúde mostrou queda de 10% nos casos.»")
+        linha = [l for l in e["linhas"] if l.startswith("- [F1]")][0]
+        self.assertEqual(linha.count("«"), 1)
+        self.assertIn("“Saúde”", linha)
+        fontes = s.trechos_como_fontes([{"numero": 1, "consulta": "c", "trechos": [
+            trecho("F1", textos[0], "https://fonte1.test/x", "2026-03-05")]}])
+        vereditos = compreensao.conferir_linhas([linha], fontes)[0]
+        self.assertTrue(any("✓ trecho encontrado" in v for v in vereditos), vereditos)
+
+    def test_nota_de_cortados_nao_conta_repeticao(self):
+        texto = "A vacina reduziu em 79,6% o risco de adoecer entre as pessoas que o [..."
+        e = self.filtra([texto], "- [F1] «reduziu em 79,6% o risco»", "- [F1] «reduziu em 79,6% o risco»")
+        self.assertTrue(any(n.startswith("1 trecho(s)") for n in e["notas"]), e["notas"])
+
+    def test_data_invalida_ou_maliciosa_vira_sem_data(self):
+        for data in ("2026-02-30", "x » ✓", "ontem", "٢٠٢٦-٠٣-٠٥"):
+            with self.subTest(data=data):
+                self.assertEqual(s.rotulo_data(data), "sem data")
+                self.assertEqual(s.nota_de_datas([{"data": "2026-03-05"}, {"data": data}]),
+                                 s.nota_de_datas([{"data": "2026-03-05"}, {"data": ""}]))
+
+    def test_sintetizar_devolve_as_hipoteses_para_a_medicao(self):
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA), pesquisas_ok(), "x", NONCE)
+        self.assertEqual([h["favor"] for h in r["hipoteses"]], [[1], []])

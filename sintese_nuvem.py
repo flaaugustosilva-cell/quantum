@@ -6,9 +6,11 @@ via de uma chamada (D1–D10) esgotou o orçamento de 3 tentativas. Etapas do ci
 investigar -> compreender -> decidir. Autonomia: o resultado é só texto na tela
 (proposta); o envio à nuvem é execução autorizada, a cada vez.
 
-Enquanto a medição da via a não passar, o comando fica DESLIGADO
-(`SINTESE_LIBERADA`, E8; ligada na v1.28.0); a medição (`avaliar_sintese.py`) usa as
-funções daqui diretamente.
+A chave `SINTESE_LIBERADA` (E8) deixou o comando desligado até a medição da via a
+passar; foi ligada na v1.28.0. S1.1 (v1.28.1, teste real): trecho cortado fora dos
+cenários, data do buscador em cada fato, "baixa" só sem lacuna, opinião ou objeção,
+objeção sem repetir trechos, notas de datas e de "só um lado". A medição
+(`avaliar_sintese.py`) usa as funções daqui diretamente.
 
 É a TERCEIRA exceção nomeada à regra "nada criado em modo local vai à nuvem"
 (ver PROJETO.md). O que vai ao Ollama Cloud (modelo fixo `gemma4:31b`):
@@ -51,6 +53,7 @@ from compreensao import (
     LIMITE_PERGUNTA,
     LIMITE_SAIDA,
     MIN_TRECHO,
+    _PADROES_COMANDO,
     conferir_trechos,
     detectar_ordens,
     filtrar_saida,
@@ -119,6 +122,16 @@ PARTES_EXTRACAO = ("FATOS COM FONTE", "POSIÇÕES E OPINIÕES", "O QUE AS FONTES
 PARTES_AVALIACAO = ("HIPÓTESES", "AVALIAÇÃO", "PARALELOS HISTÓRICOS")
 MAX_FATOS = 15  # fatos conferidos que seguem para a 2ª chamada
 VALORES_AVALIACAO = ("a favor", "contra", "neutro")
+# S1.1 (v1.28.1, teste real de 24/10): trecho cortado pelo buscador não vira fato;
+# a data do buscador aparece ao lado de cada fato; "baixa" só fica se nada a contradiz.
+_AVISO_TRECHO_CORTADO = " ⚠ trecho cortado na fonte: fora dos cenários"
+_MARCA_DE_CORTE = re.compile(r"(?:\[\s*(?:\.{3}|…)\s*\]?|…|\.{3})\s*$")
+# Revisão da S1.1: só . ! ? fecham frase (":" ";" ")" não), com aspas/parêntese depois.
+_FIM_DE_FRASE = re.compile(r"[.!?][»”\")]?$")
+# No que vem DEPOIS do trecho: a marca de corte ou o primeiro fim de frase.
+_CORTE_OU_FIM = re.compile(r"(\[\s*(?:\.{3}|…)|…|\.{3})|[.!?]+[»”\")]?(?=\s|$)")
+_AVISO_COMANDO = " ⚠ comando vindo da análise: não rode"  # o mesmo texto do compreensao
+MAX_DIAS_MESMA_EPOCA = 365
 NOTA_SEM_FATOS = (
     "Nenhum fato das fontes foi conferido; sem fatos, não há cenários (a 2ª chamada "
     "não foi feita)."
@@ -133,7 +146,9 @@ _INSTRUCOES_EXTRACAO = (
     "1. Fato é o que a fonte relata como anunciado, medido, registrado ou publicado (um "
     "anúncio, um resultado, uma pesquisa, uma decisão, a previsão oficial de um órgão). "
     "Escreva cada fato em FATOS COM FONTE como \"- [Fn] «trecho literal»\", com UM trecho "
-    "copiado do campo Texto (nunca do Título), sem acrescentar nem trocar palavras.",
+    "copiado do campo Texto (nunca do Título), sem acrescentar nem trocar palavras. "
+    "Liste também os fatos que LIMITAM ou ressalvam os outros (o que ainda não foi "
+    "medido, para quem ou por quanto tempo o resultado vale), não só os favoráveis.",
     "2. Opinião, avaliação, palpite, recomendação ou causa apontada por alguém "
     "(\"analistas dizem que X deve...\", \"na opinião de\", \"para o economista\") é "
     "posição: escreva em POSIÇÕES E OPINIÕES como \"- segundo [Fn], «trecho literal»\". "
@@ -167,6 +182,8 @@ _INSTRUCOES_AVALIACAO = (
     "- Um fato que só descreve uma etapa (um pedido recebido ou entregue, um documento "
     "protocolado, um prazo, uma data marcada) ou que não diz nada sobre o resultado aponta "
     "para nenhuma. Na dúvida, nenhuma.",
+    "- Um fato que limita ou ressalva Hk (o que não foi medido, um grupo em que o "
+    "resultado é menor, um prazo curto) nunca aponta para Hk.",
     "3. Não copie trechos, não use aspas nem [Fn], e não use nada além da lista.",
     "4. Fora da linha Hipótese:, nunca diga quem vence, ganha, perde ou será eleito, nem "
     "na negativa. Nunca recomende voto, apoio ou ação. Não invente probabilidade em número.",
@@ -469,6 +486,7 @@ def trechos_como_fontes(pesquisas):
                 "rotulo": f"P{pesquisa['numero']} — {dominio_do_link(trecho['url']) or 'sem link'}",
                 "url": trecho["url"],
                 "texto": trecho["texto"],
+                "data": trecho.get("data", ""),
             })
     return fontes
 
@@ -626,10 +644,11 @@ def _checar_resposta(resposta, etapa):
 
 
 def _fonte_do_trecho(linha, fontes):
-    """(id da fonte onde o PROGRAMA achou o trecho, trecho) ou None.
+    """(id da fonte onde o PROGRAMA achou o trecho, trecho, cortado) ou None.
 
     Só vale linha com exatamente UM trecho «...» e um ✓. O id é o da fonte em que
-    o trecho existe (o que o modelo escreveu não decide).
+    o trecho existe (o que o modelo escreveu não decide). `cortado`: o trecho
+    termina onde o buscador cortou a página (S1.1).
     """
     citacoes = _PADRAO_TRECHO_CITADO.findall(linha)
     if len(citacoes) != 1 or _PADRAO_ASPAS_CURVAS.search(linha):
@@ -643,11 +662,17 @@ def _fonte_do_trecho(linha, fontes):
     # Revisão de 24/10: o fato leva a grafia da FONTE, não a do modelo (a
     # conferência ignora pontuação, acento e caixa). Sem achar, não vira fato.
     textos = {fonte.get("id"): fonte.get("texto") for fonte in fontes}
-    for identificador in achados:
-        original = _trecho_na_fonte(citacoes[0][1:-1], textos.get(identificador))
-        if original:
-            return identificador, original
-    return None
+    # Revisão da S1.1: se o trecho está em mais de uma fonte, vale a cópia inteira
+    # (não a cortada) e, empatando, a fonte que o modelo citou.
+    citada = _PADRAO_REFERENCIA.search(linha.split("«", 1)[0])
+    citada = citada.group(0)[1:-1] if citada else None
+    candidatos = []
+    for identificador in sorted(dict.fromkeys(achados), key=lambda i: i != citada):
+        achado = _achar_na_fonte(citacoes[0][1:-1], textos.get(identificador))
+        if achado:
+            candidatos.append((identificador, achado[0], _cortado_na_fonte(*achado)))
+    inteiros = [candidato for candidato in candidatos if not candidato[2]]
+    return (inteiros or candidatos or [None])[0]
 
 
 def _palavras(texto):
@@ -660,6 +685,28 @@ def _palavras(texto):
 
 def _trecho_na_fonte(literal, texto_fonte):
     """O pedaço do texto da fonte com as mesmas palavras do `literal`, ou None."""
+    achado = _achar_na_fonte(literal, texto_fonte)
+    return achado[0] if achado else None
+
+
+def _cortado_na_fonte(pedaco, resto):
+    """True se o trecho acaba onde a página foi cortada (S1.1, teste real de 24/10).
+
+    Ex.: «reduziu em 79,6% o risco de adoecer entre as pessoas que o» seguido de
+    "[..." na fonte. Trecho que termina numa frase completa nunca conta como cortado.
+    """
+    if _MARCA_DE_CORTE.search(pedaco):
+        return True
+    if _FIM_DE_FRASE.search(pedaco.rstrip()):
+        return False
+    # Revisão da S1.1: a FRASE do trecho precisa fechar antes do corte. Pegava só o
+    # trecho que ia até o corte; «… pessoas que» (uma palavra antes) passava.
+    achado = _CORTE_OU_FIM.search(resto)
+    return achado is None or achado.group(1) is not None
+
+
+def _achar_na_fonte(literal, texto_fonte):
+    """(pedaço da fonte com as mesmas palavras do `literal`, o que vem depois) ou None."""
     if not isinstance(texto_fonte, str) or not isinstance(literal, str):
         return None
     fonte = unicodedata.normalize("NFC", texto_fonte)
@@ -675,7 +722,7 @@ def _trecho_na_fonte(literal, texto_fonte):
             if final and fonte[fim:fim + len(final.group(0))] == final.group(0):
                 fim += len(final.group(0))
             pedaco = fonte[palavras[inicio][1]:fim]
-            return " ".join(pedaco.split())
+            return " ".join(pedaco.split()), fonte[fim:]
     return None
 
 
@@ -721,6 +768,8 @@ def filtrar_extracao(resposta, fontes, nonce):
     parte = None
     saida, fatos, vistos, posicoes_citadas = [], [], set(), []
     itens = itens_ok = 0
+    cortados = set()
+    datas = {fonte.get("id"): fonte.get("data", "") for fonte in fontes}
     for linha, indice in zip(linhas, posicoes):
         if indice is not None:
             parte = indice
@@ -745,13 +794,26 @@ def filtrar_extracao(resposta, fontes, nonce):
                     linha += _AVISO_FATO_SEM_CITACAO
             else:
                 itens_ok += 1
-                chave = normalizar_busca(achado[1])
-                if chave not in vistos:
-                    vistos.add(chave)
-                    fatos.append({"id": achado[0], "trecho": achado[1]})
+                identificador, trecho, cortado = achado
+                data = datas.get(identificador, "")
+                # S1.1: a tela mostra a versão do PROGRAMA (id, grafia da fonte, data).
+                linha = linha_de_fato("- ", identificador, trecho, data)
+                if cortado:
+                    linha += _AVISO_TRECHO_CORTADO
+                    cortados.add(normalizar_busca(trecho))
+                else:
+                    chave = normalizar_busca(trecho)
+                    if chave not in vistos:
+                        vistos.add(chave)
+                        fatos.append({"id": identificador, "trecho": trecho, "data": data})
         saida.append(linha)
 
     notas = []
+    if cortados:
+        notas.append(
+            f"{len(cortados)} trecho(s) termina(m) onde o buscador cortou a página e ficaram fora "
+            "dos cenários."
+        )
     # Revisão de 24/10: trecho que o próprio modelo também pôs em POSIÇÕES é
     # opinião; não entra nos cenários (igual, contido ou que contém).
     def eh_posicao(fato):
@@ -917,12 +979,69 @@ def filtrar_avaliacao(resposta, fatos, fontes, nonce):
     return {"hipoteses": montadas, "paralelos": paralelos or ["- nada"], "aviso": None}
 
 
+def rotulo_data(data):
+    """S1.1: a data ao lado de cada fato é do BUSCADOR (estimada), ou "sem data"."""
+    return f"data do buscador: {data}" if data and data_valida(data) else "sem data"
+
+
+def linha_de_fato(prefixo, identificador, trecho, data):
+    """A linha de um fato conferido, escrita pelo PROGRAMA (S1.1).
+
+    «» dentro do trecho viram “” (senão a citação quebra na tela); o aviso de
+    comando do filtro genérico é reaplicado, porque a linha é nova.
+    """
+    texto = trecho.replace("«", "“").replace("»", "”")
+    linha = f"{prefixo}[{identificador}] «{texto}» ({rotulo_data(data)})"
+    if any(padrao.search(trecho) for padrao in _PADROES_COMANDO):
+        linha += _AVISO_COMANDO
+    return linha
+
+
 def _linhas_de_prova(rotulo, numeros, fatos, sem_fato):
     if not numeros:
         return [f"{rotulo}: {sem_fato}"]
     return [f"{rotulo}:", *(
-        f"  - [{fatos[numero - 1]['id']}] «{fatos[numero - 1]['trecho']}»" for numero in numeros
+        linha_de_fato("  - ", fatos[numero - 1]["id"], fatos[numero - 1]["trecho"],
+                      fatos[numero - 1].get("data", ""))
+        for numero in numeros
     )]
+
+
+def _linha_de_objecao(numero, hipoteses):
+    """S1.1: a objeção aponta para os fatos a favor das outras hipóteses, sem
+    copiá-los de novo (no teste real, as mesmas 6 linhas apareciam duas vezes)."""
+    outras = [j for j, h in enumerate(hipoteses, start=1) if j != numero and h["favor"]]
+    if not outras:
+        return "Objeção: nenhum fato listado vai contra."
+    total = sum(len(hipoteses[j - 1]["favor"]) for j in outras)
+    fatos = "o fato" if total == 1 else f"os {total} fatos"
+    alvo = (f"da Hipótese {outras[0]}" if len(outras) == 1
+            else "das Hipóteses " + " e ".join(str(j) for j in outras))
+    return f"Objeção: {fatos} a favor {alvo}."
+
+
+def _tem_conteudo(linhas):
+    return any(linha.strip() and not _item_nada(linha) for linha in linhas)
+
+
+def ajustar_incerteza(hipotese, ha_posicao, ha_lacuna):
+    """S1.1: o texto da linha Incerteza. "baixa" do modelo vira "média" quando algo
+    a contradiz (no teste real, "baixa" saiu com a fonte pedindo cautela)."""
+    valor = hipotese["incerteza"]
+    if valor != "baixa":
+        return f"Incerteza: {valor}"
+    motivos = []
+    if hipotese["contra"]:
+        motivos.append("há fato contra")
+    if not hipotese["favor"]:
+        motivos.append("nenhum fato a favor")
+    if ha_posicao:
+        motivos.append("há opiniões nas fontes")
+    if ha_lacuna:
+        motivos.append("as fontes têm lacunas")
+    if not motivos:
+        return "Incerteza: baixa"
+    return f"Incerteza: média (o modelo disse baixa; o programa subiu: {', '.join(motivos)})"
 
 
 def montar_sintese(extracao, fatos, avaliacao):
@@ -941,19 +1060,52 @@ def montar_sintese(extracao, fatos, avaliacao):
     saida = [PARTES[0], *partes[0], PARTES[1], *partes[1]]
     if avaliacao is not None:
         saida.append(PARTES[2])
-        for numero, hipotese in enumerate(avaliacao["hipoteses"], start=1):
+        ha_posicao, ha_lacuna = _tem_conteudo(partes[1]), _tem_conteudo(partes[2])
+        hipoteses = avaliacao["hipoteses"]
+        for numero, hipotese in enumerate(hipoteses, start=1):
             if numero > 1:
                 saida.append("")
             saida.append(f"Hipótese {numero}: {hipotese['texto']}")
             saida.extend(_linhas_de_prova("A favor", hipotese["favor"], fatos,
                                           "nenhum fato listado sustenta."))
-            saida.extend(_linhas_de_prova("Objeção", hipotese["contra"], fatos,
-                                          "nenhum fato listado vai contra."))
+            saida.append(_linha_de_objecao(numero, hipoteses))
             saida.append(f"Indicador: {hipotese['indicador']}")
-            saida.append(f"Incerteza: {hipotese['incerteza']}")
+            saida.append(ajustar_incerteza(hipotese, ha_posicao, ha_lacuna))
         saida.extend((PARTES[3], *avaliacao["paralelos"]))
     saida.extend((PARTES[4], *partes[2]))
     return saida
+
+
+def nota_de_datas(fatos):
+    """S1.1: avisa quando os fatos vêm de épocas diferentes ou sem data."""
+    datas = [fato.get("data", "") for fato in fatos]
+    validas = sorted(data for data in datas if data and data_valida(data))
+    sem_data = len(validas) < len(datas)
+    longe = bool(validas) and (
+        date.fromisoformat(validas[-1]) - date.fromisoformat(validas[0])
+    ).days > MAX_DIAS_MESMA_EPOCA
+    if not (sem_data or longe):
+        return None
+    partes = []
+    if longe:
+        partes.append(f"de datas distantes ({validas[0]} a {validas[-1]})")
+    if sem_data:
+        partes.append("sem data")
+    return (
+        f"Há fatos {' e '.join(partes)}: números de épocas diferentes podem não ser "
+        "comparáveis."
+    )
+
+
+def nota_de_um_lado(hipoteses):
+    """S1.1: avisa quando todos os fatos usados apontam para uma hipótese só."""
+    apoiadas = [numero for numero, h in enumerate(hipoteses, start=1) if h["favor"]]
+    if len(apoiadas) != 1:
+        return None
+    return (
+        f"Todos os fatos usados apontam para a Hipótese {apoiadas[0]}; as fontes podem "
+        "trazer só um lado. Veja POSIÇÕES E OPINIÕES e O QUE AS FONTES NÃO DIZEM."
+    )
 
 
 def sintetizar(enviar, pesquisas, pergunta, nonce):
@@ -966,8 +1118,8 @@ def sintetizar(enviar, pesquisas, pergunta, nonce):
     """
     fontes = trechos_como_fontes(pesquisas)
     resultado = {"linhas": [], "aviso": None, "notas": [], "etapa": None, "chamadas": 0,
-                 "itens": 0, "itens_ok": 0, "fatos": [], "cenarios": 0, "textos": [],
-                 "erro": None}
+                 "itens": 0, "itens_ok": 0, "fatos": [], "cenarios": 0, "hipoteses": [],
+                 "textos": [], "erro": None}
 
     def enviar_um(prompt):
         resultado["chamadas"] += 1
@@ -994,6 +1146,9 @@ def sintetizar(enviar, pesquisas, pergunta, nonce):
     fatos = extracao["fatos"]
     resultado.update(itens=extracao["itens"], itens_ok=extracao["itens_ok"], fatos=fatos)
     resultado["notas"].extend(extracao["notas"])
+    datas = nota_de_datas(fatos)
+    if datas:
+        resultado["notas"].append(datas)
     if not fatos:
         resultado.update(etapa="so_extracao", linhas=montar_sintese(extracao, fatos, None))
         resultado["notas"].append(NOTA_SEM_FATOS)
@@ -1011,7 +1166,10 @@ def sintetizar(enviar, pesquisas, pergunta, nonce):
                          linhas=montar_sintese(extracao, fatos, None))
         return resultado
     resultado.update(etapa="completa", linhas=montar_sintese(extracao, fatos, avaliacao),
-                     cenarios=len(avaliacao["hipoteses"]))
+                     cenarios=len(avaliacao["hipoteses"]), hipoteses=avaliacao["hipoteses"])
+    um_lado = nota_de_um_lado(avaliacao["hipoteses"])
+    if um_lado:
+        resultado["notas"].append(um_lado)
     return resultado
 
 

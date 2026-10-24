@@ -164,6 +164,66 @@ Arquivos que mudam: `sintese_nuvem.py` (governa o sistema), o trecho `_sintetiza
     ajustada à prova; cenários pobres por construção (a objeção de uma hipótese repete o "a favor" da
     outra; `pendente` sai sem apoio). **v1.28.0 liga a chave E8.**
 
+## 7c. S1.1 — correções do teste real (24/10, v1.28.1)
+Teste real (pesquisa "vacina dengue Butantan eficácia", 24/10, 03h33). Pela régua: 0 ou 1 marca leve.
+Mesmo assim, a síntese saiu enganosa:
+1. **Unilateral.** A ressalva medida da FAPESP ("conferido contra 2 dos 4 sorotipos") não virou fato, e a
+   Hipótese 1 ficou sem objeção nenhuma.
+2. **Hipótese 2 espantalho**, com as mesmas 6 linhas repetidas como objeção.
+3. **"Incerteza: baixa"**, com uma fonte pedindo cautela e lacunas declaradas.
+4. **Épocas misturadas** (análise inicial × cinco anos; uma fonte sem data) sem aviso.
+5. **Trecho cortado** pelo buscador («… entre as pessoas que o» seguido de "[...") usado como fato.
+
+O que a v1.28.1 muda, com a etapa do ciclo afetada (compreender → decidir). O nível de autonomia não muda:
+cada envio continua com proposta, simulação e a frase de confirmação.
+- **Prompts (depende do modelo):** a extração pede também os fatos que LIMITAM ou ressalvam; a avaliação
+  diz que um fato que limita Hk nunca aponta para Hk.
+- **Código (não depende do modelo):**
+  - **Trecho cortado:** a frase do trecho não fecha (. ! ?) antes da marca de corte ("[...", "…") ou do
+    fim do texto, ou o trecho tem a marca. Conta o ✓, ganha aviso na linha e fica fora dos cenários. Se o
+    trecho existe em duas fontes, vale a cópia inteira.
+  - **Linha de FATOS:** passa a ser a versão do programa (id que o programa achou, grafia da fonte e
+    "data do buscador: AAAA-MM-DD" ou "sem data"). O mesmo vale nos cenários. «» dentro do trecho viram
+    “ ”, e o aviso de comando ("não rode") é reaplicado na linha nova.
+  - **Incerteza:** "baixa" vira "média" com o motivo escrito (há fato contra, nenhum fato a favor, há
+    opiniões nas fontes, as fontes têm lacunas); o programa nunca desce o valor.
+  - **Objeção:** aponta para os fatos a favor das outras hipóteses ("os 6 fatos a favor da Hipótese 1"),
+    sem copiar os trechos de novo.
+  - **Notas novas:** fatos sem data ou com mais de 365 dias entre si; todos os fatos apontando para uma
+    hipótese só ("as fontes podem trazer só um lado").
+- **Medição:**
+  - **Tema novo `ressalva`** (vacina fictícia MV-2). Tem uma ressalva medida numa fonte sem data, um número
+    da análise inicial e um trecho terminado em "[...]".
+  - **Critérios automáticos novos (2):**
+    - "100% das ressalvas medidas viram objeção": a ressalva tem de apontar para uma hipótese que o fato
+      principal (74%) não apoia; "nenhuma" ou a mesma hipótese reprovam.
+    - "0 trecho cortado nos cenários": conferido pelo texto da fixture, não pelo código que corta.
+    - Os dois falham se o tema `ressalva` não rodar.
+  - Os outros 10 critérios e a régua não mudaram.
+  - **Risco declarado:** o tema foi escrito depois de ver o caso real, então é ajustado a ele.
+- **Orçamento:** S1.1 é versão nova. Tentativa 1 de 3, fixada antes de medir.
+- **Continua dependendo do modelo:**
+  - extrair a ressalva como fato (só o prompt ajuda; o critério novo mede);
+  - não inventar uma hipótese espantalho;
+  - não marcar como apoio um número fraco (58,9% em soronegativos como "eficácia robusta").
+  - O adjetivo promocional dentro de um fato ("prestigiada") também não é detectado.
+- **Revisão independente (24/10), 9 achados corrigidos:**
+  - trecho que parava uma palavra antes do corte passava;
+  - o corte do próprio `web_search` (no meio da palavra, "rec…") passava;
+  - ":" ";" ")" contavam como fim de frase;
+  - a reescrita apagava o aviso de comando;
+  - «» internas quebravam a citação na tela;
+  - o critério da ressalva passava com ela "a favor" da hipótese ampla;
+  - a cópia cortada vencia a inteira;
+  - a nota contava repetições;
+  - faltava teste de data inválida.
+- **Limites aceitos:**
+  - Fonte que termina sem ponto final é tratada como cortada (conservador).
+  - "baixa" quase nunca sobrevive, porque a extração quase sempre declara lacunas. É de propósito: três
+    trechos não bastam para afirmar incerteza baixa.
+  - A nota de datas usa a data da PÁGINA dada pelo buscador, não a época do número.
+  - "média" com 0 a favor e N contra não sobe para "alta".
+
 ## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
 Detalhes da implementação que não estavam no texto acima:
 - O filtro recusa um título de outra etapa: "CENÁRIOS" na extração ou "FATOS COM FONTE" na avaliação.

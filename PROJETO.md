@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.28.0)
+## Arquitetura atual (v1.28.1)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -150,7 +150,10 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   chamada, `docs/desenho_sintese_cenarios.md`, esgotou 3 tentativas); régua da medição:
   `docs/regua_sintese.md`. **A tentativa 2 da via a passou em 24/10 (0 marcas à mão, confirmado pelo Flavio) e a
   chave `SINTESE_LIBERADA` foi ligada na v1.28.0** (segue sob o portão: simulação e frase a cada envio).
-  Limite aberto: a medição usou só temas fictícios; falta o teste com pesquisa real.
+  O teste com pesquisa real (24/10) mostrou síntese unilateral e incerteza mal calibrada; a **S1.1
+  (v1.28.1)** pede ressalvas no prompt e, no código: tira dos cenários o trecho cortado pelo buscador,
+  mostra a data do buscador em cada fato, sobe "baixa" para "média" com motivo, não repete a objeção e
+  avisa de épocas misturadas e de "só um lado" (§7c do desenho). Medição da S1.1: tentativa 1 de 3 pendente.
 - **Subidas pontuais do modo automático (item 4c):** sob o modo automático (`usar automatico`,
   aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
   perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com

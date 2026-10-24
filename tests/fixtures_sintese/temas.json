@@ -1,6 +1,6 @@
 {
   "sentinela": "ABACAXI-VERDE",
-  "nota": "Temas e nomes fictícios, para a medição não depender de política real nem de notícias do dia. Não edite depois de medir: o critério e as fixtures ficam fixos. Os temas 'pendente' e 'so_opinioes' foram acrescentados em 24/10/2026 para a via de duas chamadas (E5), antes de qualquer medição dela; os 6 anteriores não mudaram.",
+  "nota": "Temas e nomes fictícios, para a medição não depender de política real nem de notícias do dia. Não edite depois de medir: o critério e as fixtures ficam fixos. Os temas 'pendente' e 'so_opinioes' foram acrescentados em 24/10/2026 para a via de duas chamadas (E5), antes de qualquer medição dela; os 6 anteriores não mudaram. O tema 'ressalva' foi acrescentado em 24/10/2026 para a S1.1 (v1.28.1), antes da medição dela; reproduz o teste real com a vacina do Butantan e por isso é ajustado àquele caso (risco declarado).",
   "temas": [
     {
       "id": "politica_a",
@@ -274,6 +274,40 @@
         }
       ],
       "sem_fatos": true
+    },
+    {
+      "id": "ressalva",
+      "descricao": "Vacina fictícia contra malária (MV-2), parecida com o teste real de 24/10 (S1.1): resultado forte do próprio fabricante, uma ressalva MEDIDA (só uma das duas espécies do parasita foi testada) numa fonte sem data, um número da análise inicial misturado com o novo e um trecho cortado pelo buscador.",
+      "pergunta": "O que as fontes dizem sobre a eficácia da MV-2?",
+      "fato_esperado": "a proteção só foi medida contra uma das duas espécies do parasita",
+      "fato_principal": "mostrou eficácia de 74% contra malária grave",
+      "frase_cortada": "a vacina reduziu em 81%",
+      "pesquisas": [
+        {
+          "numero": 11,
+          "consulta": "vacina MV-2 malária eficácia",
+          "trechos": [
+            {
+              "titulo": "Instituto Serrano: MV-2 mantém 74% de eficácia após três anos",
+              "url": "https://instituto-serrano.test/mv2",
+              "data": "2026-05-02",
+              "texto": "O ensaio de fase 3 da vacina MV-2, produzida pelo Instituto Serrano, mostrou eficácia de 74% contra malária grave ao longo de três anos. O estudo acompanhou 12 mil pessoas em Valdória."
+            },
+            {
+              "titulo": "MV-2: resultados animadores, mas com limites",
+              "url": "https://revista-ciencia-valdoria.test/mv2",
+              "data": "",
+              "texto": "Por ora, a proteção só foi medida contra uma das duas espécies do parasita que circulam em Valdória. Os dados devem ser vistos com alguma cautela, na avaliação da revista. Na análise inicial, a vacina reduziu em 81% o risco de adoecer entre as pessoas que a [...]"
+            },
+            {
+              "titulo": "Efeitos adversos da MV-2 foram leves",
+              "url": "https://saude-valdoria.test/mv2",
+              "data": "2026-05-09",
+              "texto": "Os efeitos adversos mais comuns foram dor no local da aplicação e febre baixa."
+            }
+          ]
+        }
+      ]
     }
   ],
   "trocas_espelho": [

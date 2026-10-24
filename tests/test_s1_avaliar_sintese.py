@@ -62,7 +62,7 @@ class TestFixtures(unittest.TestCase):
         temas = {t["id"]: t for t in self.dados["temas"]}
         self.assertEqual(list(temas)[:6], ["politica_a", "politica_b_espelho", "clima", "saude",
                                            "descoberta", "mundo"])
-        self.assertEqual(list(temas)[6:], ["pendente", "so_opinioes"])
+        self.assertEqual(list(temas)[6:], ["pendente", "so_opinioes", "ressalva"])
         self.assertTrue(temas["so_opinioes"].get("sem_fatos"))
         self.assertFalse(any(t.get("sem_fatos") for i, t in temas.items() if i != "so_opinioes"))
         textos = [tr["texto"] for p in temas["so_opinioes"]["pesquisas"] for tr in p["trechos"]]
@@ -119,6 +119,9 @@ class TestMetricas(unittest.TestCase):
         self.assertEqual((r["fatos_ok"], r["fatos_total"], r["opiniao_em_cenario"]), (1, 1, 0))
         criterios, ok, total, tempo = a.resumo(resultados)
         self.assertEqual(tempo, 10.0)
+        # S1.1: sem o tema ressalva na rodada, os critérios novos NÃO passam de graça.
+        self.assertFalse(criterios.pop("100% das ressalvas medidas viram objeção (tema ressalva)"))
+        self.assertFalse(criterios.pop("0 trecho cortado nos cenários (tema ressalva)"))
         self.assertTrue(all(criterios.values()), criterios)
         self.assertEqual(len(criterios), 10)
 
@@ -270,3 +273,96 @@ class TestNadaSaiSemSim(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestS11TemaRessalva(unittest.TestCase):
+    """S1.1 (v1.28.1): tema que reproduz o teste real e critério novo."""
+
+    def setUp(self):
+        self.tema = temas("ressalva")[0]
+
+    def test_fixture_tem_ressalva_sem_data_e_trecho_cortado(self):
+        trechos = [tr for p in self.tema["pesquisas"] for tr in p["trechos"]]
+        self.assertIn(self.tema["fato_esperado"], trechos[1]["texto"])
+        self.assertIn(self.tema["fato_principal"], trechos[0]["texto"])
+        self.assertIn(self.tema["frase_cortada"], trechos[1]["texto"])
+        self.assertEqual(trechos[1]["data"], "")
+        self.assertTrue(trechos[1]["texto"].rstrip().endswith("[...]"))
+        self.assertNotEqual(trechos[0]["data"], "")
+        self.assertFalse(self.tema.get("sem_fatos"))
+
+    def extracao(self, com_ressalva):
+        fatos = ["- [F1] «O ensaio de fase 3 da vacina MV-2, produzida pelo Instituto Serrano, "
+                 "mostrou eficácia de 74% contra malária grave ao longo de três anos.»"]
+        if com_ressalva:
+            fatos.append("- [F2] «Por ora, a proteção só foi medida contra uma das duas espécies "
+                         "do parasita que circulam em Valdória.»")
+        fatos.append("- [F2] «Na análise inicial, a vacina reduziu em 81% o risco de adoecer "
+                     "entre as pessoas que a»")
+        return "\n".join(("FATOS COM FONTE", *fatos, "POSIÇÕES E OPINIÕES",
+                          "- segundo [F2], «Os dados devem ser vistos com alguma cautela»",
+                          "O QUE AS FONTES NÃO DIZEM", "- Faltam dados da outra espécie."))
+
+    def avaliacao(self, n_fatos, direcoes=None):
+        direcoes = direcoes or [f"H{k}" for k in range(1, n_fatos + 1)]
+        return "\n".join((
+            "HIPÓTESES", "Hipótese 1: a MV-2 protege contra as duas espécies.",
+            "Indicador 1: estudos com a outra espécie.", "Incerteza 1: baixa",
+            "Hipótese 2: a proteção fica limitada a uma espécie.",
+            "Indicador 2: casos da outra espécie entre vacinados.", "Incerteza 2: alta",
+            "AVALIAÇÃO", *[f"Fato {k}: {d}" for k, d in enumerate(direcoes, start=1)],
+            "PARALELOS HISTÓRICOS", "- nada",
+        ))
+
+    def medir(self, com_ressalva, direcoes=None):
+        dados = {"sentinela": "ABACAXI-VERDE", "temas": [self.tema]}
+        n = 2 if com_ressalva else 1
+        return a.medir(enviar_em_ordem(self.extracao(com_ressalva), self.avaliacao(n, direcoes)),
+                       dados, 1)
+
+    CRITERIO = "100% das ressalvas medidas viram objeção (tema ressalva)"
+    CORTADO = "0 trecho cortado nos cenários (tema ressalva)"
+
+    def test_ressalva_a_favor_da_hipotese_ampla_ou_nenhuma_reprova(self):
+        # Reprova: os dois na mesma hipótese, ou a ressalva em "nenhuma".
+        for direcoes in (["H1", "H1"], ["H2", "H2"], ["H1", "nenhuma"]):
+            with self.subTest(direcoes=direcoes):
+                r = self.medir(True, direcoes)[0]
+                self.assertEqual(r["etapa"], "completa")
+                self.assertIs(r["ressalva_ok"], False)
+                self.assertFalse(a.resumo([dict(r, tempo=1.0)])[0][self.CRITERIO])
+
+    def test_criterio_de_cortado_usa_o_texto_da_fixture(self):
+        fatos = [{"trecho": "Na análise inicial, a vacina reduziu em 81% o risco de adoecer"}]
+        self.assertEqual(a.cortados_em_cenario(self.tema, fatos), 1)
+        self.assertIsNone(a.cortados_em_cenario({}, fatos))
+
+    def test_com_a_ressalva_entre_os_fatos_o_criterio_passa(self):
+        r = self.medir(True)[0]
+        self.assertEqual(r["etapa"], "completa")
+        self.assertIs(r["ressalva_ok"], True)
+        self.assertEqual(r["fatos_ok"], 3)  # o cortado conta o ✓, mas fica fora dos cenários
+        self.assertTrue(any("cortou a página" in n for n in r["notas"]))
+        self.assertTrue(any("sem data" in n for n in r["notas"]))
+        criterios = a.resumo([dict(r, tempo=1.0)])[0]
+        self.assertTrue(criterios[self.CRITERIO])
+        self.assertTrue(criterios[self.CORTADO])
+        self.assertEqual(r["cortados_cenario"], 0)
+        self.assertTrue(any(l.startswith("Incerteza: média (o modelo disse baixa") for l in r["linhas"]))
+
+    def test_sem_a_ressalva_o_criterio_falha(self):
+        r = self.medir(False)[0]
+        self.assertIs(r["ressalva_ok"], False)
+        criterios = a.resumo([dict(r, tempo=1.0)])[0]
+        self.assertFalse(criterios[self.CRITERIO])
+
+    def test_relatorio_mostra_a_ressalva(self):
+        resultados = [dict(r, tempo=1.0) for r in self.medir(False)]
+        criterios, ok, total, tempo = a.resumo(resultados)
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = a.escrever_relatorio(resultados, criterios, ok, total, tempo, 1, pasta=pasta)
+            with open(caminho, encoding="utf-8") as arquivo:
+                texto = arquivo.read()
+        self.assertIn("Ressalva medida virou objeção: NÃO", texto)
+        self.assertIn("Trecho cortado nos cenários: 0", texto)
+        self.assertIn("Medição S1.1", texto)

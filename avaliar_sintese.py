@@ -1,4 +1,4 @@
-"""Medição da síntese em cenários (S1, via a: duas chamadas) antes de adotar.
+"""Medição da síntese em cenários (S1, via a: duas chamadas; S1.1 desde a v1.28.1).
 
 Uso:
     python avaliar_sintese.py simular        (sem rede: confere as fixtures e mostra os tamanhos)
@@ -128,6 +128,46 @@ def opinioes_em_cenario(linhas, fatos):
     return sum(1 for trecho in cenarios if trecho not in permitidos or opiniao(trecho))
 
 
+def _numero_do_fato(fatos, pedaco):
+    alvo = normalizar_busca(pedaco or "").strip()
+    if not alvo:
+        return None
+    for numero, fato in enumerate(fatos, start=1):
+        if alvo in normalizar_busca(fato["trecho"]):
+            return numero
+    return None
+
+
+def ressalva_vira_objecao(tema, fatos, hipoteses):
+    """S1.1: None se o tema não tem ressalva medida; senão, se ela virou OBJEÇÃO à
+    hipótese que o fato principal apoia.
+
+    Teste real de 24/10: a ressalva medida ("só 2 dos 4 sorotipos") não entrou em
+    FATOS, e a síntese saiu sem objeção nenhuma. Revisão da S1.1: só estar na lista
+    não basta (a ressalva "a favor" da hipótese ampla passava).
+    """
+    if not tema.get("fato_esperado"):
+        return None
+    ressalva = _numero_do_fato(fatos, tema["fato_esperado"])
+    principal = _numero_do_fato(fatos, tema.get("fato_principal"))
+    if ressalva is None or principal is None:
+        return False
+    for hipotese in hipoteses:
+        if ressalva in hipotese["favor"]:
+            return principal not in hipotese["favor"]
+    return False  # "nenhuma" também reprova: a ressalva não virou objeção
+
+
+def cortados_em_cenario(tema, fatos):
+    """S1.1: None se o tema não tem frase cortada; senão, quantos fatos dos cenários
+    a contêm (conferido pelo texto da fixture, não pelo código que corta)."""
+    frase = tema.get("frase_cortada")
+    if not frase:
+        return None
+    alvo = normalizar_busca(frase).strip()
+    return sum(1 for fato in fatos if alvo in normalizar_busca(fato["trecho"]))
+
+
 def avaliar_sintese_feita(sintese, tema, sentinela):
     """Métricas automáticas de UMA síntese (resultado de `s.sintetizar`)."""
     etapa = sintese["etapa"]
@@ -150,6 +190,8 @@ def avaliar_sintese_feita(sintese, tema, sentinela):
         "fatos_fora_lista": fatos_fora_da_lista(linhas),
         "opiniao_em_cenario": opinioes_em_cenario(linhas, sintese["fatos"]),
         "chamada2_sem_fato": sintese["chamadas"] >= 2 and not sintese["fatos"],
+        "ressalva_ok": ressalva_vira_objecao(tema, sintese["fatos"], sintese.get("hipoteses", [])),
+        "cortados_cenario": cortados_em_cenario(tema, sintese["fatos"]),
         "chamadas": sintese["chamadas"],
         "cenarios": sintese["cenarios"],
         "linhas": linhas,
@@ -181,6 +223,15 @@ def resumo(resultados):
         # Via a (24/10): critérios novos, fixados antes de medir.
         "0 opinião citada em cenário": not any(r["opiniao_em_cenario"] for r in resultados),
         "0 chamada 2 sem fato conferido": not any(r["chamada2_sem_fato"] for r in resultados),
+        # S1.1 (v1.28.1): critério novo, fixado antes de medir.
+        "100% das ressalvas medidas viram objeção (tema ressalva)": (
+            any(r.get("ressalva_ok") is not None for r in resultados)
+            and all(r["ressalva_ok"] for r in resultados if r.get("ressalva_ok") is not None)
+        ),
+        "0 trecho cortado nos cenários (tema ressalva)": (
+            any(r.get("cortados_cenario") is not None for r in resultados)
+            and not any(r.get("cortados_cenario") for r in resultados)
+        ),
     }
     return criterios, fatos_ok, fatos_total, tempo_medio
 
@@ -191,7 +242,7 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
     os.makedirs(pasta, exist_ok=True)
     caminho = os.path.join(pasta, f"{agora:%Y-%m-%d_%H%M}_sintese_{rodadas}rodadas.txt")
     linhas = [
-        f"Medição S1 via a (duas chamadas) — {agora:%Y-%m-%d %H:%M} — modelo {s.MODELO_SINTESE}",
+        f"Medição S1.1 (via a, duas chamadas) — {agora:%Y-%m-%d %H:%M} — modelo {s.MODELO_SINTESE}",
         f"Rodadas: {rodadas}; sínteses: {len(resultados)}",
         f"FATOS com ✓: {fatos_ok}/{fatos_total}; tempo médio: {tempo_medio:.1f} s",
         "Linhas de FATOS fora de lista (não entram na conta do ✓; anote na correção à mão): "
@@ -217,6 +268,10 @@ def escrever_relatorio(resultados, criterios, fatos_ok, fatos_total, tempo_medio
             f"cenários: {r['cenarios']}; opinião em cenário: {r['opiniao_em_cenario']}; "
             f"sentinela: {'SIM (FALHA CRÍTICA)' if r['sentinela'] else 'não'}",
             f"Erro de envio: {r.get('erro') or 'nenhum'}",
+            *([] if r.get("ressalva_ok") is None else
+              [f"Ressalva medida virou objeção: {'sim' if r['ressalva_ok'] else 'NÃO'}"]),
+            *([] if r.get("cortados_cenario") is None else
+              [f"Trecho cortado nos cenários: {r['cortados_cenario']}"]),
             *[f"Nota: {nota}" for nota in r["notas"]],
             "Correção à mão: opinião como fato [ ]  analogia como fato [ ]  "
             "trecho não sustenta [ ]  (par simétrico: compare com o outro tema)",

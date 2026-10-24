@@ -7,7 +7,7 @@ investigar -> compreender -> decidir. Autonomia: o resultado é só texto na tel
 (proposta); o envio à nuvem é execução autorizada, a cada vez.
 
 Enquanto a medição da via a não passar, o comando fica DESLIGADO
-(`SINTESE_LIBERADA = False`, E8); a medição (`avaliar_sintese.py`) usa as
+(`SINTESE_LIBERADA`, E8; ligada na v1.28.0); a medição (`avaliar_sintese.py`) usa as
 funções daqui diretamente.
 
 É a TERCEIRA exceção nomeada à regra "nada criado em modo local vai à nuvem"
@@ -107,8 +107,9 @@ PARTES = (
     "O QUE AS FONTES NÃO DIZEM",
 )
 
-# E8 (24/10): o comando fica desligado até a medição da via a passar.
-SINTESE_LIBERADA = False
+# E8 (24/10): o comando ficou desligado até a medição da via a passar. A tentativa 2 da
+# via a passou (24/10, 0 marcas, confirmado pelo Flavio) e a chave foi ligada na v1.28.0.
+SINTESE_LIBERADA = True
 MENSAGEM_DESLIGADA = (
     "A síntese na nuvem está em medição (via de duas chamadas) e fica desligada até "
     "ser aprovada; nada foi enviado. Veja docs/desenho_sintese_duas_chamadas.md."

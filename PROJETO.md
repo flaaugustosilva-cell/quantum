@@ -50,7 +50,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    deles, nem nada dentro da pasta `dados/` (onde eles ficam desde a T24b). São
    dados pessoais do Flavio e estão fora do Git.
 
-## Arquitetura atual (v1.27.1)
+## Arquitetura atual (v1.28.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -121,7 +121,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   guarda o texto enviado (os argumentos), nunca a resposta. Esta é a exceção nomeada à regra
   "nada criado em modo local vai à nuvem": vale só para a pergunta digitada para este comando,
   que aparece inteira na simulação.
-- **Síntese em cenários na nuvem (S1, via a de duas chamadas, v1.27.0; DESLIGADA até a medição passar, E8):**
+- **Síntese em cenários na nuvem (S1, via a de duas chamadas, v1.27.0; LIGADA na v1.28.0 depois da tentativa 2 aprovada, E8):**
   o comando `sintetizar nuvem <números>` manda ao **Ollama Cloud, modelo fixo `gemma4:31b`** (as mesmas
   condições do `analisar nuvem`) ATÉ DUAS mensagens. A 1ª (extração) leva: as instruções fixas do
   `sintese_nuvem.py`; das pesquisas que o Flavio escolheu pelo número (até 3 das
@@ -148,8 +148,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   `avaliar_sintese.py nuvem` manda, depois do aviso e do `sim`, só os prompts montados com as fixtures
   fictícias de `tests/fixtures_sintese/`. Desenho: `docs/desenho_sintese_duas_chamadas.md` (a via de uma
   chamada, `docs/desenho_sintese_cenarios.md`, esgotou 3 tentativas); régua da medição:
-  `docs/regua_sintese.md`. **Adoção só depois da medição aprovada; até lá a chave `SINTESE_LIBERADA` fica
-  desligada.**
+  `docs/regua_sintese.md`. **A tentativa 2 da via a passou em 24/10 (0 marcas à mão, confirmado pelo Flavio) e a
+  chave `SINTESE_LIBERADA` foi ligada na v1.28.0** (segue sob o portão: simulação e frase a cada envio).
+  Limite aberto: a medição usou só temas fictícios; falta o teste com pesquisa real.
 - **Subidas pontuais do modo automático (item 4c):** sob o modo automático (`usar automatico`,
   aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
   perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com

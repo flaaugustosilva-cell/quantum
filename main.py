@@ -228,7 +228,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.27.1"
+VERSAO = "1.28.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1988,7 +1988,7 @@ class Nucleo:
         if self.portao.freio_acionado:
             escrever(f"\n🛑 {MSG_FREIO}\n")
             return
-        if not sintese_nuvem.SINTESE_LIBERADA:  # E8: desligada até a medição passar
+        if not sintese_nuvem.SINTESE_LIBERADA:  # E8: chave de segurança (ligada na v1.28.0)
             escrever(f"\n⚠️ {MENSAGEM_SINTESE_DESLIGADA}\n")
             return
         status = self.engine.status_analise_nuvem()

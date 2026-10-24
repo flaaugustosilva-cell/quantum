@@ -158,6 +158,11 @@ Arquivos que mudam: `sintese_nuvem.py` (governa o sistema), o trecho `_sintetiza
     ajustada à prova. Se falhar de novo, a candidata para a tentativa 3 é trocar o modelo da 2ª chamada.
   - O rótulo "analogia (hipótese): … (conhecimento do modelo, não conferido)" é escrito pelo código.
   - A régua e os critérios não mudaram.
+  - **Resultado (24/10, 02h33): APROVADA (2 de 3).** Automáticos 10/10 OK (16/16 aprovadas, 38/38 ✓,
+    ~2 s). À mão 0 marcas nos 4 critérios, confirmado pelo Flavio. Limites: as 2 rodadas saíram quase
+    iguais (na prática 8 sínteses distintas); só temas fictícios; a regra "etapa = nenhuma" pode estar
+    ajustada à prova; cenários pobres por construção (a objeção de uma hipótese repete o "a favor" da
+    outra; `pendente` sai sem apoio). **v1.28.0 liga a chave E8.**
 
 ## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
 Detalhes da implementação que não estavam no texto acima:

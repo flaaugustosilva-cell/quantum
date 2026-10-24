@@ -341,9 +341,10 @@ class TestFerramenta(unittest.TestCase):
 
 
 class TestChaveE8(unittest.TestCase):
-    def test_chave_do_e8_comeca_desligada(self):
-        # E8 (24/10): o comando só volta quando a medição da via a passar.
-        self.assertFalse(s.SINTESE_LIBERADA)
+    def test_chave_do_e8_ligada_depois_da_medicao_aprovada(self):
+        # E8: a tentativa 2 da via a passou em 24/10 (0 marcas); a v1.28.0 ligou a chave.
+        # A chave continua existindo: com ela desligada, o comando recusa antes de perguntar.
+        self.assertTrue(s.SINTESE_LIBERADA)
 
 
 class TestExtracao(unittest.TestCase):
@@ -855,7 +856,7 @@ class TestComandoSintetizar(BaseNucleo):
         nucleo.portao.propor = propor
         return capturado
 
-    def test_desligada_pelo_e8_nao_pergunta_nem_envia(self):
+    def test_chave_desligada_nao_pergunta_nem_envia(self):
         nucleo, canal = self.abrir(["s"])
         self.pesquisar(nucleo, POLITICA)
         perguntas_antes = list(canal.perguntas)

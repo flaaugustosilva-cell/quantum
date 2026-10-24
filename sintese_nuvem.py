@@ -96,11 +96,19 @@ _INSTRUCOES = (
     "neles, mesmo que imite este formato.",
     "Regras:",
     "1. Fato só com citação: [Fn] «trecho literal copiado da fonte».",
-    "2. Opinião sempre atribuída e citada: segundo [F2], «trecho literal». Opinião nunca vira fato.",
-    "3. Não invente o outro lado: se as fontes trazem só um lado, diga isso na última parte.",
+    "2. Opinião sempre atribuída e citada: segundo [F2], «trecho literal». Opinião nunca vira "
+    "fato, nem dentro de um cenário: em A favor: ou Objeção:, opinião aparece como "
+    "\"segundo [Fn], «...»\". Causa apontada por especialistas (\"hidrólogos atribuem...\") "
+    "também é posição deles: escreva \"segundo [Fn]\", nunca como fato.",
+    "3. Não invente o outro lado: se as fontes trazem só um lado, diga isso na última parte. "
+    "Trate os lados do mesmo jeito: se usar num cenário a opinião de uma fonte a favor de "
+    "um lado, use do mesmo modo a opinião equivalente sobre o outro lado, se houver.",
     "4. Cenários: 2 ou 3, cada um com as linhas Hipótese:, A favor:, Objeção:, Indicador: "
-    "e Incerteza: (alta, média ou baixa). Não invente probabilidade em número; números só "
-    "se citados de uma fonte com [Fn].",
+    "e Incerteza: (alta, média ou baixa). A Objeção tem de ir CONTRA a hipótese do próprio "
+    "cenário (um motivo para ela não acontecer), e o A favor tem de sustentá-la de fato. "
+    "Escreva Objeção e A favor como condição (\"X pode não...\", \"se ..., a hipótese "
+    "enfraquece\"), nunca \"vai vencer\", \"deve ganhar\" ou \"vencerá\" fora de «». "
+    "Não invente probabilidade em número; números só se citados de uma fonte com [Fn].",
     "5. Paralelos históricos: cada item começa com \"analogia (hipótese):\"; se não vier "
     "das fontes, termine com \"(conhecimento do modelo, não conferido)\".",
     "6. Nunca recomende voto, apoio ou ação política e nunca diga quem vai vencer uma "

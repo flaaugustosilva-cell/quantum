@@ -125,6 +125,7 @@ from memory import (
 )
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
 from web_search import MAX_CONSULTA as MAX_CONSULTA_PESQUISA, pesquisar_web, servico_pesquisa_web
+from trava_execucao import AVISO as AVISO_EXECUCAO_FALSA, NOTA_MEMORIA as NOTA_EXECUCAO_FALSA, afirma_execucao
 from caso_recente import (
     ANALISE_BLOQUEADA,
     ANALISE_FEITA,
@@ -3007,6 +3008,10 @@ class Nucleo:
         if resultado_orquestracao.get("cabecalho"):
             escrever(resultado_orquestracao["cabecalho"])
         escrever(f"\nQUANTUM: {limpar_resposta_chat(resposta)}\n")
+        # Trava (23/10): o modelo afirmou ter executado algo? Avisa; não depende
+        # do modelo obedecer à regra 12 do prompt.
+        if afirma_execucao(resposta):
+            escrever(f"{AVISO_EXECUCAO_FALSA}\n")
         medicao_resposta = _medicao_da_resposta(engine, respondeu)
         escrever(f"{formatar_tempo_resposta(tempo_resposta, medicao_resposta)}\n")
         if sem_verificador and not eh_subida_automatica:
@@ -3089,6 +3094,12 @@ class Nucleo:
         if rota_gravacao is not None:
             kwargs_quantum["rota"] = rota_gravacao
         memoria.adicionar("quantum", resposta, **kwargs_quantum)
+        if afirma_execucao(resposta):
+            # Nota separada do sistema (como NOTA_RECUSA): o histórico não ensina
+            # ao modelo que ele executa coisas, e ele não imita a nota.
+            memoria.adicionar(
+                "system", NOTA_EXECUCAO_FALSA, provider=respondeu, producer="sistema",
+            )
         if isinstance(diagnostico, dict):
             memoria.adicionar(
                 "verification",

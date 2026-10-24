@@ -113,8 +113,10 @@ PARTES = (
 # E8 (24/10): o comando ficou desligado até a medição da via a passar. A tentativa 2 da
 # via a passou (24/10, 0 marcas, confirmado pelo Flavio) e a chave foi ligada na v1.28.0.
 # S1-simples (v1.29.0): desligada de novo até a versão simples ser medida (a S1.1
-# reprovou 2 vezes na atribuição fato -> hipótese).
-SINTESE_LIBERADA = False
+# reprovou 2 vezes na atribuição fato -> hipótese). A S1-simples passou na tentativa 1
+# (24/10, 13h10, gemma4:31b: 12/12 automáticos, 50/50 ✓, 0 marcas à mão nas 18
+# sínteses, confirmado pelo Flavio) e a chave foi ligada de novo na v1.30.0.
+SINTESE_LIBERADA = True
 MENSAGEM_DESLIGADA = (
     "A síntese na nuvem está em medição (versão simples, sem a atribuição automática "
     "de a favor/objeção) e fica desligada até ser aprovada; nada foi enviado. Veja "

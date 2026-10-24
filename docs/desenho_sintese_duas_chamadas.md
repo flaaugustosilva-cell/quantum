@@ -267,7 +267,15 @@ cada envio continua com proposta, simulação e a frase de confirmação.
   ligar fato a hipótese é com você". A nota "só um lado" não se aplica.
 - **Preservado:** o código da atribuição continua, desligado por `ATRIBUICAO_LIGADA = False`, e testado
   (os testes antigos rodam com ela ligada).
-- **Chave:** `SINTESE_LIBERADA = False` até medir a S1-simples.
+- **Chave:** `SINTESE_LIBERADA = False` até medir a S1-simples (ligada na v1.30.0, ver abaixo).
+- **Resultado da tentativa 1 (24/10, 13h10, gemma4:31b): APROVADA (1 de 3).** 12/12 automáticos, 50/50 ✓,
+  2,9 s por síntese, 0 marcas à mão nas 18 sínteses (confirmado pelo Flavio). A ressalva foi extraída nas
+  duas rodadas e a frase cortada ficou fora dos cenários. **v1.30.0 liga `SINTESE_LIBERADA`.**
+  Limites declarados: temas fictícios e rodadas quase idênticas; caso duvidoso não contado (clima r1,
+  Hipótese 2 inventa "comprometendo a reserva após março"); "O QUE AS FONTES NÃO DIZEM" pode trazer
+  detalhe inventado (mundo r1: "economistas de cada bloco"), que a régua não mede; indicador que não
+  mede a hipótese (mundo, Hipótese 2); a trava de dado pessoal ainda bloqueia nomes iguais ao do
+  usuário. Falta o teste com pesquisa real.
 - **Medição (critérios fixados antes de medir):** os mesmos 9 temas, 12 critérios automáticos e a régua.
   Mudanças declaradas:
   - o critério da ressalva passa a ser "100% das ressalvas medidas entre os fatos conferidos" (sem

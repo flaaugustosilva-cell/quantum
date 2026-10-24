@@ -18,7 +18,7 @@ COMANDOS = (
     ("analisar nuvem", "Analisa a última fonte no Ollama Cloud (nuvem), só com a sua confirmação."),
     ("fontes", "Lista as pesquisas web guardadas nesta sessão para a síntese (as 3 mais novas)."),
     ("limpar fontes", "Apaga as pesquisas guardadas para a síntese."),
-    ("sintetizar nuvem <números>", "Síntese em cenários das pesquisas escolhidas, no Ollama Cloud, só com a sua confirmação (desligada enquanto está em medição)."),
+    ("sintetizar nuvem <números>", "Síntese em cenários das pesquisas escolhidas, no Ollama Cloud, só com a sua confirmação."),
     ("sistema", "Mostra o estado do sistema."),
     ("auditar codigo", "Audita o próprio código por regras fixas, sem modelo (só mostra na tela)."),
     ("registrar experiencia", "Registra uma experiência local."),

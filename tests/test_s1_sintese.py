@@ -354,9 +354,9 @@ class TestFerramenta(unittest.TestCase):
 
 
 class TestChaveE8(unittest.TestCase):
-    def test_chave_do_e8_desligada_ate_medir_a_versao_simples(self):
-        # S1-simples (v1.29.0): a S1.1 reprovou 2 vezes; a chave volta a False até medir.
-        self.assertFalse(s.SINTESE_LIBERADA)
+    def test_chave_do_e8_ligada_depois_de_medir_a_versao_simples(self):
+        # v1.30.0: a S1-simples passou na tentativa 1 (24/10, 0 marcas); a chave volta a True.
+        self.assertTrue(s.SINTESE_LIBERADA)
         self.assertIs(_ATRIBUICAO.temp_original, False)  # o valor no programa, sem o patch
 
 

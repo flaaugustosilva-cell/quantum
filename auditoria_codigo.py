@@ -1,7 +1,7 @@
 """Auditoria do próprio código por regras fixas, sem modelo (T20b).
 
 `auditar()` lê os arquivos do projeto como TEXTO, sem importar nem executar
-nada, e procura três famílias de problemas (detalhes e limites em
+nada, e procura quatro famílias de problemas (detalhes e limites em
 docs/t20b_auditoria_codigo.md):
 
 - R1, execução dinâmica (só `.py` e `.pyw`): eval, exec, compile,
@@ -12,7 +12,12 @@ docs/t20b_auditoria_codigo.md):
   nunca entra no resultado: só o arquivo, a linha e o tipo;
 - R3, dados pessoais e o Git: caminho rastreado com nome de dado pessoal
   (lido do `.git/index`, sem subprocess), linhas de proteção do `.gitignore`
-  e pastas `dados*` fora dele.
+  e pastas `dados*` fora dele;
+- R4, gravação em disco (item 11b2, só `.py` e `.pyw` da raiz e de `ferramentas/`):
+  abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito nos
+  módulos da lista fechada `GRAVACAO_PERMITIDA` (o portão, a memória, as
+  experiências, a pesquisa web, a pasta `dados/`, o trecho `salvar_fatos` do
+  `main.py` e os scripts de medição). Mesma técnica da R1 (árvore do código).
 
 Regras de privacidade:
 - só lê a lista fechada `LEITURA_PERMITIDA`; nunca lê nem lista nada de
@@ -61,12 +66,34 @@ LEITURA_PERMITIDA = (
     ("ferramentas", False, (".ps1", ".py", ".pyw"), ()),
 )
 _EXTENSOES_PYTHON = (".py", ".pyw")
+# Regras que dependem do código lido (o que não foi lido deixa todas incompletas).
+_REGRAS_DE_CODIGO = ("R1", "R2", "R4")
 
 # Segunda trava, depois da lista fechada: nunca lidos, em nenhuma pasta.
 _PREFIXOS_PROIBIDOS = (
     "quantum_memory", "quantum_facts", "quantum_auditoria", "quantum_experiencias",
 )
 _PASTAS_PROIBIDAS = frozenset({"__pycache__", "avaliacoes", "biblioteca"})
+
+# R4 (item 11b2): quem pode gravar em disco. Lista FECHADA, por nome de arquivo da raiz
+# (ou de `ferramentas/`): `None` = o arquivo todo; um conjunto = só dentro dessas funções
+# de nível de módulo. Um módulo novo que grave em disco aparece como achado até o Flavio
+# decidir, numa tarefa, incluí-lo aqui e nomeá-lo no PROJETO.md ("Gravações em disco
+# aceitas"). Governa o sistema: ampliar esta lista é ampliar o que o QUANTUM pode fazer.
+GRAVACAO_PERMITIDA = {
+    "autorizacao.py": None,        # o portão: auditoria em dados/ (só acréscimo)
+    "memory.py": None,             # memória da conversa em dados/ (só acréscimo)
+    "experiencias.py": None,       # experiências em dados/ (acréscimo, depois do "sim")
+    "web_search.py": None,         # última resposta bruta da Tavily em dados/
+    "caminhos_dados.py": None,     # só cria a pasta dados/
+    "main.py": frozenset({"salvar_fatos"}),  # fatos em dados/ (com cópia .bak)
+    # Scripts de medição que o Flavio roda à mão: gravam só o relatório em avaliacoes/.
+    "avaliar_planejador.py": None,
+    "avaliar_roteiro.py": None,
+    "avaliar_sintese.py": None,
+    "avaliar_t21.py": None,
+    "avaliar_verificador.py": None,
+}
 
 MAX_BYTES_ARQUIVO = 1024 * 1024
 MAX_BYTES_INDICE = 32 * 1024 * 1024
@@ -120,9 +147,19 @@ def _eh_python(relativo):
     return relativo.casefold().endswith(_EXTENSOES_PYTHON)
 
 
+def _no_escopo_r4(relativo):
+    """A R4 olha os `.py`/`.pyw` da raiz e de `ferramentas/` (não os testes)."""
+    partes = relativo.replace("\\", "/").split("/")
+    return _eh_python(relativo) and (len(partes) == 1 or partes == ["ferramentas", partes[-1]])
+
+
 def _regras_afetadas(relativo, eh_pasta=False):
     """Regras que ficam incompletas quando este caminho não é lido."""
-    return ("R1", "R2") if eh_pasta or _eh_python(relativo) else ("R2",)
+    if eh_pasta:
+        return _REGRAS_DE_CODIGO
+    if _eh_python(relativo):
+        return _REGRAS_DE_CODIGO if _no_escopo_r4(relativo) else ("R1", "R2")
+    return ("R2",)
 
 
 # ------------------------------------------------------------
@@ -225,7 +262,7 @@ def _coletar(raiz, raiz_real, pulados, avisar):
         recursivo, extensoes, nomes = regra
         if not _pasta_pode_ser_listada(raiz, raiz_real, pasta):
             pulados["atalho"] += 1
-            avisar(f"{_limpo(pasta)}/: atalho ou fora do projeto, não foi lida", ("R1", "R2"))
+            avisar(f"{_limpo(pasta)}/: atalho ou fora do projeto, não foi lida", _REGRAS_DE_CODIGO)
             continue
         absoluto = os.path.join(raiz, *pasta.split("/")) if pasta else raiz
         try:
@@ -233,7 +270,7 @@ def _coletar(raiz, raiz_real, pulados, avisar):
         except OSError:
             avisar(
                 f"{_limpo(pasta or 'raiz')}: não consegui listar a pasta",
-                ("R1", "R2") if pasta else ("R1", "R2", "R3"),
+                _REGRAS_DE_CODIGO if pasta else _REGRAS_DE_CODIGO + ("R3",),
             )
             continue
         for nome, atalho, eh_pasta, eh_arquivo in itens:
@@ -260,7 +297,7 @@ def _coletar(raiz, raiz_real, pulados, avisar):
             if atalho:
                 pulados["atalho"] += 1
                 avisar(f"{_limpo(relativo)}: {_MOTIVOS_DO_PULO['atalho']}, não foi lido",
-                       ("R1", "R2"))
+                       _regras_afetadas(relativo))
                 continue
             if eh_pasta:
                 if not pasta:
@@ -268,17 +305,17 @@ def _coletar(raiz, raiz_real, pulados, avisar):
                         pendentes.append((relativo, regras[nome_normal], 1))
                     else:
                         avisar(f"{_limpo(nome)}/: pasta fora da lista fechada, não foi lida",
-                               ("R1", "R2"))
+                               _REGRAS_DE_CODIGO)
                 elif recursivo and profundidade < MAX_PROFUNDIDADE:
                     pendentes.append((relativo, regra, profundidade + 1))
                 elif subpasta:
                     avisar(f"{_limpo(relativo)}/: subpasta fora da lista fechada, não foi lida",
-                           ("R1", "R2"))
+                           _REGRAS_DE_CODIGO)
                 continue
             if candidato:
                 if len(arquivos) >= MAX_ARQUIVOS:
                     avisar(f"mais de {MAX_ARQUIVOS} arquivos: o resto não foi lido",
-                           ("R1", "R2"))
+                           _REGRAS_DE_CODIGO)
                     return sorted(arquivos), sorted(pastas_raiz)
                 arquivos.append(relativo)
     return sorted(arquivos), sorted(pastas_raiz)
@@ -411,39 +448,43 @@ def _modulo_de(no, apelidos):
     return None
 
 
-def _achados_r1(texto):
-    """(linha, descrição) dos usos proibidos. Levanta _NaoAnalisado se não der."""
-    if not _GATILHOS_R1.search(unicodedata.normalize("NFKC", texto)):
-        return []
+def _arvore(texto):
+    """A árvore do código (montar a árvore não executa nada). Levanta _NaoAnalisado."""
     try:
         with warnings.catch_warnings():
             # Avisos do analisador (ex.: escape inválido) não são assunto da R1
-            # e não podem sujar a tela.
+            # nem da R4 e não podem sujar a tela.
             warnings.simplefilter("ignore")
-            nos = list(ast.walk(ast.parse(texto)))
+            return ast.parse(texto)
     except (SyntaxError, ValueError, RecursionError, MemoryError, OverflowError):
         raise _NaoAnalisado() from None
 
-    achados = set()
+
+def _nos_da_arvore(texto, memoria=None):
+    """Todos os nós da árvore do código. Levanta _NaoAnalisado se não der.
+
+    `memoria` (um dict) guarda a árvore e os nós do arquivo para a R1 e a R4 não
+    montarem a mesma árvore duas vezes."""
+    if memoria is None:
+        return list(ast.walk(_arvore(texto)))
+    if "nos" not in memoria:
+        memoria["arvore"] = _arvore(texto)
+        memoria["nos"] = list(ast.walk(memoria["arvore"]))
+    return memoria["nos"]
+
+
+def _apelidos_dos_nos(nos, modulos_vigiados=frozenset()):
+    """Nome usado no código -> módulo (imports com `as`, atribuições como `x = os` e,
+    para os `modulos_vigiados`, o próprio nome do módulo importado)."""
     apelidos = dict(_APELIDOS_PADRAO)
     # Primeiro os imports (eles também criam os apelidos).
     for no in nos:
         if isinstance(no, ast.Import):
             for alias in no.names:
-                if _modulo_proibido(alias.name):
-                    achados.add((no.lineno, f"importa {alias.name}"))
                 if alias.asname:
                     apelidos[alias.asname] = alias.name
-        elif isinstance(no, ast.ImportFrom) and no.level == 0:
-            modulo = no.module or ""
-            if _modulo_proibido(modulo):
-                achados.add((no.lineno, f"importa {modulo}"))
-                continue
-            for alias in no.names:
-                if alias.name == "*" and modulo in _MODULOS_COM_FUNCOES_PROIBIDAS:
-                    achados.add((no.lineno, f"importa tudo de {modulo}"))
-                elif _proibido_no_modulo(modulo, alias.name):
-                    achados.add((no.lineno, f"importa {modulo}.{alias.name}"))
+                elif alias.name.split(".")[0] in modulos_vigiados:
+                    apelidos[alias.name.split(".")[0]] = alias.name.split(".")[0]
     # Depois os apelidos por atribuição (`x = os`, `m = sys.modules["os"]`).
     atribuicoes = [no for no in nos if isinstance(no, ast.Assign)]
     for _ in range(3):  # cadeias curtas: `y = x` depois de `x = os`
@@ -458,14 +499,41 @@ def _achados_r1(texto):
                     mudou = True
         if not mudou:
             break
-    # Por fim, os usos.
+    return apelidos
+
+
+def _achados_de_importacao(nos, modulo_proibido, proibido_no_modulo, modulos_com_funcoes):
+    """(linha, descrição) dos imports que trazem o que a regra proíbe."""
+    achados = set()
+    for no in nos:
+        if isinstance(no, ast.Import):
+            for alias in no.names:
+                if modulo_proibido(alias.name):
+                    achados.add((no.lineno, f"importa {alias.name}"))
+        elif isinstance(no, ast.ImportFrom) and no.level == 0:
+            modulo = no.module or ""
+            if modulo_proibido(modulo):
+                achados.add((no.lineno, f"importa {modulo}"))
+                continue
+            for alias in no.names:
+                if alias.name == "*" and modulo in modulos_com_funcoes:
+                    achados.add((no.lineno, f"importa tudo de {modulo}"))
+                elif proibido_no_modulo(modulo, alias.name):
+                    achados.add((no.lineno, f"importa {modulo}.{alias.name}"))
+    return achados
+
+
+def _achados_de_uso(nos, apelidos, modulo_proibido, proibido_no_modulo, nomes_soltos):
+    """(linha, descrição) dos usos do que a regra proíbe, nas formas diretas e nas
+    escondidas (`getattr`, `vars(os)[...]`, `os.__dict__[...]`, `sys.modules[...]`)."""
+    achados = set()
     for no in nos:
         if isinstance(no, ast.Name):
-            if isinstance(no.ctx, ast.Load) and no.id in _NOMES_PROIBIDOS:
+            if isinstance(no.ctx, ast.Load) and no.id in nomes_soltos:
                 achados.add((no.lineno, f"usa {no.id}"))
         elif isinstance(no, ast.Attribute):
             modulo = _modulo_de(no.value, apelidos)
-            if modulo is not None and _proibido_no_modulo(modulo, no.attr):
+            if modulo is not None and proibido_no_modulo(modulo, no.attr):
                 achados.add((no.lineno, f"usa {modulo}.{no.attr}"))
         elif isinstance(no, ast.Subscript):
             nome, alvo = _texto_constante(no.slice), no.value
@@ -480,7 +548,7 @@ def _achados_r1(texto):
                 modulo = _modulo_de(alvo.value, apelidos)  # os.__dict__["system"]
             else:
                 modulo = _modulo_de(alvo, apelidos)  # __builtins__["eval"]
-            if nome is not None and modulo is not None and _proibido_no_modulo(modulo, nome):
+            if nome is not None and modulo is not None and proibido_no_modulo(modulo, nome):
                 achados.add((no.lineno, f"usa {modulo}[{nome!r}]"))
         elif isinstance(no, ast.Call):
             # getattr(os, "system"), getattr(sys.modules["os"], "system")
@@ -491,14 +559,240 @@ def _achados_r1(texto):
             ):
                 modulo = _modulo_de(no.args[0], apelidos)
                 nome = _texto_constante(no.args[1])
-                if modulo is not None and nome is not None and _proibido_no_modulo(modulo, nome):
+                if modulo is not None and nome is not None and proibido_no_modulo(modulo, nome):
                     achados.add((no.lineno, f"usa getattr({modulo}, {nome!r})"))
         if isinstance(no, (ast.Subscript, ast.Call)):
             # sys.modules["subprocess"] e sys.modules.get("subprocess")
             modulo = _modulo_de(no, apelidos)
-            if modulo is not None and _modulo_proibido(modulo):
+            if modulo is not None and modulo_proibido(modulo):
                 achados.add((no.lineno, f"usa sys.modules[{modulo!r}]"))
+    return achados
+
+
+def _achados_r1(texto, memoria=None):
+    """(linha, descrição) dos usos proibidos. Levanta _NaoAnalisado se não der."""
+    if not _GATILHOS_R1.search(unicodedata.normalize("NFKC", texto)):
+        return []
+    nos = _nos_da_arvore(texto, memoria)
+    apelidos = _apelidos_dos_nos(nos)
+    achados = _achados_de_importacao(
+        nos, _modulo_proibido, _proibido_no_modulo, _MODULOS_COM_FUNCOES_PROIBIDAS
+    )
+    achados |= _achados_de_uso(
+        nos, apelidos, _modulo_proibido, _proibido_no_modulo, _NOMES_PROIBIDOS
+    )
     return sorted(achados)
+
+
+# ------------------------------------------------------------
+# R4 — gravação em disco (árvore do código)
+# ------------------------------------------------------------
+
+# Funções que gravam, apagam, movem, copiam ou criam algo em disco, por módulo.
+_FUNCOES_DE_GRAVACAO = {
+    "os": frozenset({
+        "remove", "unlink", "rename", "renames", "replace", "rmdir", "removedirs",
+        "mkdir", "makedirs", "truncate", "link", "symlink", "chmod", "chown", "lchown",
+        "utime", "mkfifo", "mknod", "open", "fdopen",
+    }),
+    "builtins": frozenset({"open"}),
+    "_io": frozenset({"open", "FileIO"}),
+    "io": frozenset({"FileIO"}),
+    "shelve": frozenset({"open"}),
+    "dbm": frozenset({"open"}),
+    "urllib.request": frozenset({"urlretrieve"}),
+    "shutil": frozenset({
+        "copy", "copy2", "copyfile", "copyfileobj", "copymode", "copystat", "copytree",
+        "move", "rmtree", "make_archive", "unpack_archive", "chown",
+    }),
+    "tempfile": frozenset({
+        "NamedTemporaryFile", "TemporaryFile", "SpooledTemporaryFile", "TemporaryDirectory",
+        "mkstemp", "mkdtemp", "mktemp",
+    }),
+    "sqlite3": frozenset({"connect"}),
+    "zipfile": frozenset({"ZipFile"}),
+    "tarfile": frozenset({"open", "TarFile"}),
+    "fileinput": frozenset({"input", "FileInput"}),
+    "logging": frozenset({"FileHandler", "basicConfig"}),
+    "logging.handlers": frozenset({
+        "RotatingFileHandler", "TimedRotatingFileHandler", "WatchedFileHandler",
+    }),
+}
+# Módulos cujo `open` tem o modo como 2º argumento (como o `open` embutido).
+_MODULOS_COM_OPEN = frozenset({"io", "_io", "codecs", "gzip", "bz2", "lzma", "builtins"})
+# Métodos que gravam, apagam, movem ou criam, em qualquer objeto (`Path(...).write_text`).
+# `.replace` entra só com UM argumento (o `str.replace` tem dois ou mais).
+_METODOS_DE_GRAVACAO = frozenset({
+    "write_text", "write_bytes", "mkdir", "touch", "unlink", "rmdir", "rename",
+    "symlink_to", "hardlink_to", "chmod", "lchmod",
+})
+# Com UM só argumento são `Path.replace/copy/move/copy_into/move_into` (Python 3.14 tem
+# `Path.copy` e `Path.move`); `str.replace` tem dois e `dict.copy()` nenhum.
+_METODOS_DE_GRAVACAO_COM_UM_ARGUMENTO = frozenset({
+    "replace", "copy", "move", "copy_into", "move_into",
+})
+_MODOS_DE_ESCRITA = frozenset("wax+")
+# Módulos que a R4 reconhece pelo nome mesmo sem `as` (`import shutil` ... `shutil.copy`).
+_MODULOS_VIGIADOS_R4 = frozenset(
+    modulo.split(".")[0] for modulo in _FUNCOES_DE_GRAVACAO
+) | _MODULOS_COM_OPEN
+_MODO_PARECE_MODO = re.compile(r"[rwxabtU+]{1,4}")
+
+_GATILHOS_R4 = re.compile(
+    r"\b(?:"
+    + "|".join(sorted(
+        {"open", "fdopen"} | _METODOS_DE_GRAVACAO | _METODOS_DE_GRAVACAO_COM_UM_ARGUMENTO
+        | _GATILHOS_DE_TEXTO
+        | {nome for nomes in _FUNCOES_DE_GRAVACAO.values() for nome in nomes}
+    ))
+    + r")\b|\bimport\s*\*"
+)
+
+
+def _gravacao_no_modulo(modulo, nome):
+    """True se `modulo.nome` grava, apaga, move, copia ou cria algo em disco."""
+    return nome in _FUNCOES_DE_GRAVACAO.get(modulo, ())
+
+
+def _nunca_proibido(_modulo):
+    return False
+
+
+def _modo_de_abertura(no, posicao):
+    """"leitura", "escrita" ou "incerto" para uma chamada do tipo `open(caminho, modo)`."""
+    if any(isinstance(arg, ast.Starred) for arg in no.args):
+        return "incerto"
+    modo = no.args[posicao] if len(no.args) > posicao else None
+    for palavra in no.keywords:
+        if palavra.arg is None:
+            return "incerto"
+        if palavra.arg == "mode":
+            modo = palavra.value
+    if modo is None:
+        return "leitura"
+    texto = _texto_constante(modo)
+    if texto is None:
+        return "incerto"
+    return "escrita" if _MODOS_DE_ESCRITA & set(texto) else "leitura"
+
+
+def _modo_do_open_de_objeto(no):
+    """Modo de `objeto.open(...)` (por exemplo `Path(...).open("w")`). Como o objeto pode
+    ser um zip, uma imagem... só conta o modo dado por `mode=` ou um 1º argumento que
+    PARECE um modo ("w", "a+", "rb"...)."""
+    for palavra in no.keywords:
+        if palavra.arg == "mode":
+            return _modo_de_abertura(no, 0)
+    primeiro = _texto_constante(no.args[0]) if no.args else None
+    if primeiro is not None and _MODO_PARECE_MODO.fullmatch(primeiro):
+        return _modo_de_abertura(no, 0)
+    return "leitura"
+
+
+def _achados_de_abertura_e_metodos(nos, apelidos):
+    """Chamadas `open(..., "w")`, `Path.write_text(...)` e afins."""
+    achados = set()
+    for no in nos:
+        if not isinstance(no, ast.Call):
+            continue
+        func = no.func
+        modo = "leitura"
+        if isinstance(func, ast.Name) and func.id == "open":
+            modo = _modo_de_abertura(no, 1)
+        elif isinstance(func, ast.Attribute):
+            modulo = _modulo_de(func.value, apelidos)
+            if func.attr in ("open", "fdopen") and modulo in _MODULOS_COM_OPEN | {"os"}:
+                # `os.open` já é achado pela tabela (_FUNCOES_DE_GRAVACAO).
+                modo = "leitura" if func.attr == "open" and modulo == "os" else (
+                    _modo_de_abertura(no, 1)
+                )
+            elif func.attr == "open" and modulo is None:
+                modo = _modo_do_open_de_objeto(no)
+            elif modulo is None and (
+                func.attr in _METODOS_DE_GRAVACAO
+                or (func.attr in _METODOS_DE_GRAVACAO_COM_UM_ARGUMENTO
+                    and len(no.args) == 1 and not no.keywords)
+            ):
+                achados.add((no.lineno, f"usa .{func.attr}()"))
+        if modo == "escrita":
+            achados.add((no.lineno, "abre arquivo para escrita"))
+        elif modo == "incerto":
+            achados.add((no.lineno, "abre arquivo com modo que não dá para conferir"))
+    return achados
+
+
+def _achados_de_cadeia(nos, apelidos):
+    """`modulo.sub.funcao` (por exemplo `urllib.request.urlretrieve`): o nome do módulo
+    inclui os pontos do meio, o que o `_modulo_de` não resolve."""
+    achados = set()
+    for no in nos:
+        if not isinstance(no, ast.Attribute):
+            continue
+        meio, atual = [], no.value
+        while isinstance(atual, ast.Attribute):
+            meio.append(atual.attr)
+            atual = atual.value
+        if not meio or not isinstance(atual, ast.Name) or atual.id not in apelidos:
+            continue
+        modulo = ".".join([apelidos[atual.id], *reversed(meio)])
+        if _gravacao_no_modulo(modulo, no.attr):
+            achados.add((no.lineno, f"usa {modulo}.{no.attr}"))
+    return achados
+
+
+def _achados_do_open_escondido(nos):
+    """`open` sem ser chamado direto: guardado em outro nome (`abrir = open`), passado como
+    argumento (`partial(open, mode="w")`) ou importado (`from io import open as abrir`).
+    O modo de escrita não dá para conferir, então a R4 acusa o uso."""
+    achados = set()
+    chamados = {id(no.func) for no in nos if isinstance(no, ast.Call)}
+    for no in nos:
+        if (isinstance(no, ast.Name) and no.id == "open"
+                and isinstance(no.ctx, ast.Load) and id(no) not in chamados):
+            achados.add((no.lineno, "usa open sem chamar (o modo não dá para conferir)"))
+        elif isinstance(no, ast.ImportFrom) and no.level == 0 and no.module in _MODULOS_COM_OPEN:
+            if any(alias.name == "open" for alias in no.names):
+                achados.add((no.lineno, f"importa open de {no.module} (o modo não dá para conferir)"))
+    return achados
+
+
+def _achados_r4(texto, memoria=None):
+    """(linha, descrição) das gravações em disco. Levanta _NaoAnalisado se não der."""
+    if not _GATILHOS_R4.search(unicodedata.normalize("NFKC", texto)):
+        return []
+    nos = _nos_da_arvore(texto, memoria)
+    apelidos = _apelidos_dos_nos(nos, _MODULOS_VIGIADOS_R4)
+    achados = _achados_de_importacao(
+        nos, _nunca_proibido, _gravacao_no_modulo, frozenset(_FUNCOES_DE_GRAVACAO)
+    )
+    achados |= _achados_de_uso(
+        nos, apelidos, _nunca_proibido, _gravacao_no_modulo, frozenset()
+    )
+    achados |= _achados_de_abertura_e_metodos(nos, apelidos)
+    achados |= _achados_do_open_escondido(nos)
+    achados |= _achados_de_cadeia(nos, apelidos)
+    return sorted(achados)
+
+
+def _achados_r4_do_arquivo(relativo, texto, memoria=None):
+    """Achados da R4 de um arquivo, tirando o que a lista fechada permite."""
+    achados = _achados_r4(texto, memoria)
+    if not achados or relativo.casefold() not in GRAVACAO_PERMITIDA:
+        return achados
+    permitido = GRAVACAO_PERMITIDA[relativo.casefold()]
+    if permitido is None:
+        return []
+    # Só as funções definidas direto no módulo (uma aninhada não herda a permissão).
+    arvore = memoria["arvore"] if memoria and "arvore" in memoria else _arvore(texto)
+    faixas = [
+        (no.lineno, no.end_lineno)
+        for no in arvore.body
+        if isinstance(no, ast.FunctionDef) and no.name in permitido
+    ]
+    return [
+        (linha, descricao) for linha, descricao in achados
+        if not any(inicio <= linha <= fim for inicio, fim in faixas)
+    ]
 
 
 # ------------------------------------------------------------
@@ -831,7 +1125,7 @@ def auditar(raiz=None):
     raiz_real = os.path.realpath(raiz)
     pulados = {"atalho": 0, "grande": 0, "sem_permissao": 0}
     lidos = {"total": 0, "py": 0}
-    incompleto = {"R1": False, "R2": False, "R3": False}
+    incompleto = {"R1": False, "R2": False, "R3": False, "R4": False}
     achados, nao_verificado = [], []
     exemplos, bytes_lidos = 0, 0
     texto_gitignore = None
@@ -857,22 +1151,29 @@ def auditar(raiz=None):
             continue
         bytes_lidos += len(dados)
         if bytes_lidos > MAX_BYTES_TOTAL:
-            avisar("passou do limite total de leitura: o resto não foi lido", ("R1", "R2"))
+            avisar("passou do limite total de leitura: o resto não foi lido", _REGRAS_DE_CODIGO)
             break
         lidos["total"] += 1
         try:
             texto, utf8 = dados.decode("utf-8-sig"), True
         except UnicodeDecodeError:
             texto, utf8 = dados.decode("utf-8-sig", errors="replace"), False
+        memoria_da_arvore = {}  # a R1 e a R4 dividem a árvore do arquivo
         if python:
             lidos["py"] += 1
             if not utf8:
-                avisar(f"{_limpo(relativo)}: não é UTF-8 (R1 não verificada)", ("R1",))
+                avisar(
+                    f"{_limpo(relativo)}: não é UTF-8 (R1 não verificada)", ("R1",)
+                )
+                if _no_escopo_r4(relativo):
+                    avisar(
+                        f"{_limpo(relativo)}: não é UTF-8 (R4 não verificada)", ("R4",)
+                    )
             else:
                 try:
                     achados.extend(
                         ("R1", relativo, linha, descricao)
-                        for linha, descricao in _achados_r1(texto)
+                        for linha, descricao in _achados_r1(texto, memoria_da_arvore)
                     )
                 except _NaoAnalisado:
                     avisar(
@@ -880,6 +1181,20 @@ def auditar(raiz=None):
                         "(R1 não verificada)",
                         ("R1",),
                     )
+                if _no_escopo_r4(relativo):
+                    try:
+                        achados.extend(
+                            ("R4", relativo, linha, descricao)
+                            for linha, descricao in _achados_r4_do_arquivo(
+                                relativo, texto, memoria_da_arvore
+                            )
+                        )
+                    except _NaoAnalisado:
+                        avisar(
+                            f"{_limpo(relativo)}: não consegui montar a árvore do código "
+                            "(R4 não verificada)",
+                            ("R4",),
+                        )
         encontrados, de_exemplo = _achados_r2(texto, python=python)
         exemplos += de_exemplo
         achados.extend(("R2", relativo, linha, descricao) for linha, descricao in encontrados)
@@ -909,7 +1224,7 @@ def auditar(raiz=None):
         "pulados": pulados,
         "contagem": {
             regra: sum(1 for achado in achados if achado[0] == regra)
-            for regra in ("R1", "R2", "R3")
+            for regra in ("R1", "R2", "R3", "R4")
         },
         "incompleto": incompleto,
         "exemplos_ignorados": exemplos,
@@ -940,6 +1255,7 @@ _TITULOS_REGRAS = (
     ("R1", "R1 execução dinâmica"),
     ("R2", "R2 formato de chave"),
     ("R3", "R3 dados pessoais e Git"),
+    ("R4", "R4 gravação em disco"),
 )
 _TEXTOS_PULADOS = (
     ("atalho", "atalho(s)"),

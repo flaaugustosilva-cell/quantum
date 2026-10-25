@@ -1,11 +1,14 @@
 import ast
 import hashlib
 import json
+import os
+import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import DEFAULT, Mock, patch
 
 import ai_engine
+import autorizacao
 import comandos
 import compreensao
 import main
@@ -778,6 +781,13 @@ class TestPesquisaEstruturada(unittest.TestCase):
         )
 
 
+# As quatro ferramentas leitura_externa do portão (item 11b2).
+LEITURAS_EXTERNAS = frozenset({
+    main.NOME_PESQUISAR_WEB, main.NOME_CONSULTAR_WIKIPEDIA,
+    main.NOME_BUSCAR_ARTIGOS, main.NOME_CONSULTAR_CVE,
+})
+
+
 class TestIntegracaoAnalisar(unittest.TestCase):
     def rodar(
         self,
@@ -808,6 +818,24 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         orquestrador.executar.side_effect = executar
         porta = Mock()
         porta.freio_acionado = False  # um Mock puro contaria como freio ligado
+        # Item 11b2: wikipedia, artigos, pesquisar e cve pedem o s/n ao portão de
+        # verdade (com a auditoria num arquivo temporário); o resto do portão continua
+        # sendo o Mock de sempre.
+        pasta_auditoria = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta_auditoria.cleanup)
+        portoes_reais = []
+
+        def criar_portao(*args, **kwargs):
+            kwargs["arquivo_auditoria"] = os.path.join(pasta_auditoria.name, "auditoria.jsonl")
+            portoes_reais.append(autorizacao.PortaoAutorizacao(*args, **kwargs))
+            return porta
+
+        def propor(ferramenta, argumentos=None, **kwargs):
+            if ferramenta in LEITURAS_EXTERNAS:
+                return portoes_reais[0].propor(ferramenta, argumentos, **kwargs)
+            return DEFAULT
+
+        porta.propor.side_effect = propor
         if resultado_pagina is not None:
             porta.propor.return_value = {
                 "executada": True,
@@ -837,7 +865,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
                 },
             ),
             patch.object(main, "Orchestrator", return_value=orquestrador),
-            patch.object(main, "PortaoAutorizacao", return_value=porta),
+            patch.object(main, "PortaoAutorizacao", side_effect=criar_portao),
             patch.object(main, "servico_pesquisa_web", return_value="tavily"),
             patch.object(main, "pesquisar_web", return_value=resultado_web),
             patch.object(
@@ -1130,7 +1158,10 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             patch.object(main, "preparar_contexto", wraps=main.preparar_contexto) as preparar,
             patch.object(main, "salvar_fatos") as salvar,
             patch.object(main.experiencias, "registrar_experiencia") as experiencia,
-            patch.object(main.PortaoAutorizacao, "propor") as propor,
+            patch.object(
+                autorizacao.PortaoAutorizacao, "propor", autospec=True,
+                side_effect=autorizacao.PortaoAutorizacao.propor,
+            ) as propor,
         ):
             engine, memoria, orquestrador, porta, _, _ = self.rodar(
                 ["wikipedia quantrita", "s", "analisar", "", "sair"],
@@ -1140,9 +1171,17 @@ class TestIntegracaoAnalisar(unittest.TestCase):
         preparar.assert_not_called()
         salvar.assert_not_called()
         experiencia.assert_not_called()
-        propor.assert_not_called()
+        # Item 11b2: só a consulta `wikipedia` digitada passa pelo portão (leitura_externa);
+        # o `analisar` não chama o portão.
+        self.assertEqual(
+            [chamada.args[1] for chamada in propor.call_args_list],
+            [main.NOME_CONSULTAR_WIKIPEDIA],
+        )
         orquestrador.executar.assert_not_called()
-        porta.propor.assert_not_called()
+        self.assertEqual(
+            [chamada.args[0] for chamada in porta.propor.call_args_list],
+            [main.NOME_CONSULTAR_WIKIPEDIA],
+        )
         engine.verificar_com_outra_nuvem.assert_not_called()
         self.assertEqual(memoria.adicionar_calls, [])
         self.assertEqual(memoria.registros, ["CANARIO-T21 memória"])

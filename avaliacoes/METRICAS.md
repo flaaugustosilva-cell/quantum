@@ -102,6 +102,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | v1.25.0 a v1.32.0 | não registrado nesta tabela (v1.32.0: 1970 testes OK, `HISTORICO.md`) | — | — |
 | **v1.32.1** (ramo `item11a-proxy`, item 11a: proxy do sistema) | **1979** (+9 em `tests/test_a1_proxy.py`) | **OK, 0 falhas** | Claude Code (24/10, Windows 11, Python 3.14.8); roteiro não medido |
 | **v1.32.2** (ramo `item11b1-portao-v2`, item 11b1: portão v2) | **2055** (+76 em `tests/test_item11b_portao_v2.py`) | **OK, 0 falhas** | Claude Code (25/10, Windows 11, Python 3.14.8); roteiro não medido |
+| **v1.33.0** (ramo `item11b2-portao-v2-ligacao`, item 11b2: portão v2 ligado) | **2110** (+55 em `tests/test_item11b2_ligacao.py`) | **OK, 0 falhas** | Claude Code (25/10, Windows 11, Python 3.14.8); roteiro não medido |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o
 projeto alvo é Windows 11 com Python 3.14.8. Os dois resultados coincidem

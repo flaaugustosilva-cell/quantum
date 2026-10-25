@@ -26,6 +26,7 @@ COMANDOS = (
     ("registrar experiencia", "Registra uma experiência local."),
     ("buscar experiencia <palavras>", "Busca experiências locais."),
     ("parar", "Interrompe operações protegidas."),
+    ("desfazer [código]", "Lista ou desfaz as alterações feitas nesta sessão, só com a sua confirmação digitada."),
     ("verificar ligado", "Liga a verificação das respostas."),
     ("verificar desligado", "Desliga a verificação das respostas."),
     ("pensar ligado", "Liga o pensamento do modelo local (respostas melhores e mais lentas)."),

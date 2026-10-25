@@ -35,10 +35,10 @@ Etapa: investigar. Autonomia: diagnóstico. Nenhum degrau novo: é uma ferrament
 
 | Onde | Arquivos | Para quê |
 |---|---|---|
-| raiz (só o primeiro nível) | `*.py`, `*.pyw`, `*.md`, `*.ps1`, `requirements.txt`, `.gitignore` | R1 nos `.py`/`.pyw`; R2 em todos; R3 no `.gitignore` |
+| raiz (só o primeiro nível) | `*.py`, `*.pyw`, `*.md`, `*.ps1`, `requirements.txt`, `.gitignore` | R1 e R4 nos `.py`/`.pyw`; R2 em todos; R3 no `.gitignore` |
 | `tests/` e subpastas | `*.py`, `*.pyw`, `*.md`, `*.txt`, `*.json` | R1 nos `.py`/`.pyw`; R2 em todos |
 | `docs/` e subpastas | `*.md` | R2 |
-| `ferramentas/` (sem subpastas) | `*.ps1`, `*.py`, `*.pyw` | R1 nos `.py`/`.pyw`; R2 em todos |
+| `ferramentas/` (sem subpastas) | `*.ps1`, `*.py`, `*.pyw` | R1 e R4 nos `.py`/`.pyw`; R2 em todos |
 | `.git/index` | só a lista de caminhos rastreados (arquivo binário do Git) | R3 |
 | pastas da raiz | só os **nomes**, sem entrar nelas | R3 |
 
@@ -116,6 +116,30 @@ de teste não é achado.
   `…SENTINELA…IMPRIMIR` da T21m).
 - **A chave nunca aparece**: a saída diz só `arquivo:linha — R2 possível chave (Groq)` ou o **nome**
   da variável. Nem a tela, nem o resultado, nem a auditoria recebem o valor.
+
+**R4 — gravação em disco** (item 11b2, A7 da auditoria de marco; só os `.py`/`.pyw` da raiz e de
+`ferramentas/`, não os testes, que gravam em pastas temporárias). Mesma técnica da R1 (árvore `ast`, apelidos
+de módulo, `getattr`, `vars(os)[...]`, `os.__dict__[...]`), com a mesma máquina compartilhada.
+
+- Acha: `open(...)`, `io.open`, `codecs.open`, `gzip/bz2/lzma.open`, `os.fdopen` com modo de escrita
+  (`w`, `a`, `x` ou `+`) ou com modo que não dá para conferir; `objeto.open("w")`/`open(mode="w")` (por
+  exemplo `Path`); `os.remove/unlink/rename/replace/rmdir/makedirs/mkdir/truncate/...`; `shutil.copy*/move/rmtree/...`;
+  `tempfile.*`; `sqlite3.connect`; `zipfile.ZipFile`; `tarfile.open`; `shelve.open`, `dbm.open`, `io.FileIO`,
+  `urllib.request.urlretrieve`; `fileinput`; `logging.FileHandler`/`basicConfig` e afins; os métodos
+  `.write_text/.write_bytes/.mkdir/.touch/.unlink/.rmdir/.rename/.symlink_to/.hardlink_to/.chmod` e
+  `.replace/.copy/.move/.copy_into/.move_into` com um só argumento (`str.replace` tem dois, `dict.copy()` nenhum);
+  importar qualquer um desses nomes; e o `open` usado sem ser chamado (`abrir = open`,
+  `partial(open, ...)`, `from io import open as abrir`), porque o modo não dá para conferir.
+- Aceita: só os módulos da lista fechada `GRAVACAO_PERMITIDA` de `auditoria_codigo.py` (o portão, a memória, as
+  experiências, a pesquisa web, `caminhos_dados.py`, os 5 `avaliar_*.py`) e, no `main.py`, só dentro da função
+  `salvar_fatos` (função de nível de módulo). Um módulo novo que grave em disco aparece como achado.
+- Limites: não vê gravação por texto montado em tempo de execução (nada de `eval`, já proibido pela R1), por
+  módulo em C, por `ctypes` (proibido pela R1), nem o registro do Windows; `.open(...)` de objeto desconhecido
+  só conta com `mode=` ou um 1º argumento que pareça um modo; `zipfile`, `sqlite3.connect`, `os.open` e
+  `tarfile.open` são achados mesmo só para leitura (um leitor futuro de `.docx` teria de ser liberado na lista);
+  `.rename/.mkdir/.touch` contam em qualquer objeto; a lista diz QUEM grava, não PARA ONDE; função
+  `async def salvar_fatos` não é liberada. Passar do limite total de leitura também deixa a R4 INCOMPLETA. Arquivo que não vira árvore ou não é UTF-8 deixa a R4
+  INCOMPLETA, como na R1.
 
 **R3 — dados pessoais e o Git** (sem `subprocess`: lê o índice do Git e o `.gitignore`).
 

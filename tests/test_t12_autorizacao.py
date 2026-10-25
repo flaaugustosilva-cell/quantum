@@ -1,6 +1,7 @@
 """T12: portão de autorização. Só ferramentas falsas; nada real é alterado."""
 
 import ast
+import inspect
 import json
 import os
 import tempfile
@@ -33,9 +34,16 @@ class Base(unittest.TestCase):
         self.alterar = Mock(return_value="alterado")
         self.apagar = Mock(return_value="apagado")
         self.simular_apagar = Mock(return_value="Apagaria 1 arquivo: teste.txt")
+        self.simular_alterar = Mock(return_value="Alteraria x")
+        self.verificar_alterar = Mock(return_value=(True, "confere"))
+        self.reverter_alterar = Mock(return_value="desfeito")
         self.registro = {
             "ler_falso": Ferramenta("ler_falso", RISCO_LEITURA, self.leitura),
-            "alterar_falso": Ferramenta("alterar_falso", RISCO_REVERSIVEL, self.alterar),
+            # Desde o item 11b a alteração reversível exige simular, verificar e reverter.
+            "alterar_falso": Ferramenta(
+                "alterar_falso", RISCO_REVERSIVEL, self.alterar,
+                simular=self.simular_alterar, verificar=self.verificar_alterar,
+                reverter=self.reverter_alterar),
             "apagar_falso": Ferramenta("apagar_falso", RISCO_IRREVERSIVEL, self.apagar,
                                        simular=self.simular_apagar),
         }
@@ -141,7 +149,8 @@ class TestAlteracaoReversivel(Base):
         acao_a = {"x": 1}
         codigo_a = hash_acao("alterar_falso", acao_a)
         self.ler.return_value = "sim"
-        self.assertTrue(portao._pedir_aprovacao(definicao, acao_a, codigo_a, ""))
+        # `_pedir_aprovacao` devolve (aprovado, decisao) desde o item 11b.
+        self.assertTrue(portao._pedir_aprovacao(definicao, acao_a, codigo_a, "")[0])
         # Tentar executar A' com a aprovação de A: recusado.
         outra = portao._executar(definicao, {"x": 2}, codigo_a, precisa_aprovacao=True)
         self.assertFalse(outra["executada"])
@@ -186,7 +195,10 @@ class TestAprovacaoSoPeloTerminal(Base):
 
     def test_nao_ha_jeito_publico_de_aprovar(self):
         publicos = {n for n in dir(PortaoAutorizacao) if not n.startswith("_")}
-        self.assertEqual(publicos, {"acionar_freio", "freio_acionado", "propor"})
+        # `desfazer` (item 11b) pergunta no terminal: não recebe aprovação de fora.
+        self.assertEqual(publicos, {"acionar_freio", "freio_acionado", "propor",
+                                    "desfazer", "recibos_pendentes"})
+        self.assertNotIn("aprovado", inspect.signature(PortaoAutorizacao.desfazer).parameters)
         with self.assertRaises(TypeError):
             self.portao().propor("alterar_falso", {}, aprovado=True)
 

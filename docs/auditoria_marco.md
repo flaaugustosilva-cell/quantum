@@ -167,6 +167,16 @@ class Ferramenta:
   `irreversivel_ou_rede` continuam iguais; os testes da T12 continuam passando sem mudar o que verificam
   (testes novos entram ao lado).
 
+**Como ficou no código (item 11b1, 25/10/2026, v1.32.2).** `leitura` não aceita `verificar`; `destino`
+só existe em `leitura_externa`; `reverter` só em `alteracao_reversivel`. Os campos são conferidos ao
+criar o portão (`ValueError`) e de novo na proposta (`recusada_definicao`). Simulação grande demais:
+`recusada_simulacao`. Recibo ausente ou inválido: a alteração fica feita, a auditoria diz
+`ok_sem_recibo` e a tela avisa que o QUANTUM não consegue desfazê-la. Eventos novos na auditoria:
+`verificacao`, `proposta_reversao`, `reversao`. Caracteres tratados como invisíveis em `alteracao_reversivel`:
+toda categoria Unicode "C" (controle, formato, uso privado, substituto, não atribuído) e os separadores de
+linha e de parágrafo; só a quebra de linha e a tabulação passam. `montar_registro` está em `autorizacao.py`; o `main.py` passa a
+usá-lo no 11b2. Depois da revisão independente: `leitura_externa` recusa nome de argumento que pareça segredo (o valor sairia inteiro mas seria mascarado na tela); as funções da ferramenta (`simular`, `executar`, `verificar`, `reverter`) recebem cópias JSON, então nenhuma muda a ação aprovada; o recibo com texto invisível ou chave de segredo é tratado como inválido e o `desfazer` o mostra inteiro.
+
 ## 7. Decisões (D1–D6 aprovadas pelo Flavio em 24/10/2026, todas como recomendado)
 
 - **D1. Ordem:** fazer a **11a** (A1, proxy) já e a **11b** (portão v2: §5, §6, A2 a A7) antes da T29.

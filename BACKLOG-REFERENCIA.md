@@ -563,31 +563,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## P1 a P5 — achados das auditorias de 25/10/2026 (confirme as linhas antes de usar)
 
-Ordem: P1, P2, P3, P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
-
-### P1 — filtro de dado sensível nas consultas externas (Opus, esforço alto; versão v1.33.1)
-
-**Problema:** o `privacidade.py` só conhece nome, fatos salvos e autoapresentação. As consultas `pesquisar`,
-`wikipedia` e `artigos` (`main.py`: `_executar_pesquisa_web` e `_executar_fonte_cientifica`) saem para
-Tavily, Wikipédia e OpenAlex sem checar dado sensível; a única barreira é o s/n do portão.
-
-**Fazer:**
-1. Em `privacidade.py`, função pura `motivo_bloqueio_consulta_externa(fatos, consulta)` que devolve um motivo
-   curto (ou `None`) para: CPF (com ou sem pontuação), e-mail, telefone brasileiro, chave ou token (prefixos
-   `gsk_`, `tvly-`, `sk-`, ou trecho após "senha", "chave", "token"), caminho local do Windows
-   (`C:\Users\...`), e o nome ou fatos salvos (reaproveite o que existe).
-2. Reaproveite os padrões da regra R9 do `modo_automatico.py` (~linha 297); se mover exigir mexer no
-   `modo_automatico.py`, mostre o plano antes.
-3. Chame a função ANTES da simulação do portão e de qualquer rede, nos 3 caminhos: comando exato, frase normal
-   (I2b e A2) e plano do planejador; ache o ponto comum mais baixo e prove com teste que cada caminho passa por
-   ele. Com motivo: não envia, mostra o motivo, diz "reescreva sem o dado", não pede s/n; a mensagem nunca
-   repete o dado e nada vai a disco.
-4. Números científicos NÃO bloqueiam (6,022e23; 299 792 458; 3,14159; datas; "CAS 7732-18-5").
-5. `tests/test_p1_consulta_externa.py` com ao menos 10 casos que bloqueiam, 10 que passam e testes com mock
-   (sem rede) dos 3 caminhos.
-6. NÃO alterar chat na nuvem, verificação cruzada, Plano B, analisar e sintetizar; só descrever no relatório o
-   que ainda fica sem filtro.
-7. Versão v1.33.1.
+Ordem: P2, P3, P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
 
 ### P2 — medições sem "s" automático
 
@@ -617,6 +593,8 @@ escrito pelo código, nunca enviado à nuvem; é pré-requisito da T28. Novo loc
 lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus máximo; código: Sonnet alto.
 
 ## Depois
+
+- **P1: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** (B2) Nome salvo de uma palavra curta ("Ana") é comparado como pedaço de texto e recusa "banana" na consulta externa: comparar por palavra inteira. (B5) O `executar` das ferramentas `leitura_externa` não aplica a P1: um caminho futuro que chame `portao.propor` direto passaria sem filtro (cobrir na P3). (Chave do Ollama) a `OLLAMA_API_KEY` não tem prefixo conhecido; comparar com o valor real das variáveis de ambiente mexe com chaves (lista de parada d): decisão do Flavio. Também sem filtro: RG, CNH, CEP, cartão, endereço, caminho de Linux/Mac; o `ler <link>`. Opus alto.
 
 - **Auditoria de marco: o que ficou (24/10/2026; registrado, NÃO feito).** Detalhes em `docs/auditoria_marco.md` §3. (A9) 136 testes falam com o Ollama local ao abrir o `Nucleo`: simular o `status` no ajudante dos testes e criar um teste-sentinela de `socket`. (A10) Testes que imprimem direto na tela quebram com saída não UTF-8 (redirecionar no PowerShell 5.1): capturar a saída. (A11) Dependências indiretas sem versão nem hash: entra na T31. (A12) O `deny` do `.claude/settings.json` não barra comando de terminal nem cópias antigas `quantum_*` da raiz: limite aceito, a regra escrita vale. Sonnet médio.
 

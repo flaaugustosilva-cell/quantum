@@ -51,7 +51,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.33.0)
+## Arquitetura atual (v1.33.1)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -80,8 +80,11 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   decisão D2). O registro real é montado com `montar_registro` (nome repetido dá erro) e um teste golden
   fixa nome, risco, simulação e destino de cada ferramenta (`tests/test_item11b2_ligacao.py`). Pedido acima de
   500 caracteres, consulta acima do limite da pesquisa ou do termo, e pesquisa sem chave da Tavily nem chegam ao
-  portão (só o aviso). `resultado: ok` na auditoria quer dizer "a consulta foi feita"; se o serviço falhar, o
-  erro aparece só na tela. A auditoria guarda a consulta como foi digitada (até uma chave colada por engano:
+  portão (só o aviso). **Dado sensível (P1, v1.33.1):** antes da proposta, da simulação e do s/n,
+  `privacidade.motivo_bloqueio_consulta_externa` recusa a consulta de `pesquisar`, `wikipedia` e `artigos` que
+  tenha CPF, e-mail, telefone com DDD, chave/senha/token, caminho local ou o nome/fato salvo (comparação rígida da
+  B5); a tela diz o tipo do dado, nunca o dado, e nada vai ao portão, à rede nem ao disco (`docs/p1_filtro_consulta_externa.md`). `resultado: ok` na auditoria quer dizer "a consulta foi feita"; se o serviço falhar, o
+  erro aparece só na tela. A auditoria guarda a consulta como foi digitada (desde a P1, só uma chave sem prefixo conhecido e sem "senha/chave/token" antes chega lá; o `cve` e o `ler` não têm a P1:
   limite aceito) e o `ARQUIVO_AUDITORIA` padrão do `autorizacao.py` ainda é relativo, mas só o `main.py` cria o
   portão e ele passa o caminho ancorado.
 - **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
@@ -321,6 +324,10 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `privacidade.py` (as regras de privacidade e proteção de dados pessoais: detecção de dados
   do usuário, regra única de bloqueio a outra nuvem B5, autoapresentação e isolamento por provedor, item 4e) e
   `tests/test_t4e_privacidade.py` (os testes que provam a paridade estrita golden, invariantes e arquitetura);
+  o filtro de dado sensível das consultas externas (`motivo_bloqueio_consulta_externa`, P1) e
+  `tests/test_p1_consulta_externa.py` também; o trecho do `main.py` que o aplica
+  (`_COMANDOS_COM_FILTRO_SENSIVEL`, `Nucleo._consulta_tem_dado_sensivel` e as duas chamadas, no
+  `_tratar_proposta` e no `_propor_leitura_externa`) segue a mesma regra de revisão;
 - `planejador.py` (o planejador de pedidos, I2: catálogo fixo de ferramentas que um modelo pode
   propor, validação do plano, modelo medido `MODELO_PLANEJADOR` e o texto do prompt, que foi o
   medido) e `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py` e

@@ -19,6 +19,9 @@ Regras principais:
    recente do provedor.
 4. Análise de fontes na nuvem (T21 fase 1b): o portão e a ferramenta recusam
    envio de fontes ou perguntas que contenham dados pessoais ou autoapresentação.
+5. Consultas externas (P1): `motivo_bloqueio_consulta_externa` recusa, antes do
+   portão, a consulta de `pesquisar`, `wikipedia` e `artigos` com CPF, e-mail,
+   telefone, chave/senha/token, caminho local, nome ou fato salvo.
 """
 
 import json
@@ -290,3 +293,109 @@ def bloqueia_envio_a_outra_nuvem(
     historico: Optional[List[Dict[str, Any]]] = None,
 ) -> bool:
     return motivo_bloqueio_a_outra_nuvem(fatos, pergunta, resposta, historico) is not None
+
+
+# --- P1: dado sensível nas consultas externas (pesquisar, wikipedia, artigos) ---
+# A consulta vai a um serviço de fora (Tavily, Wikipédia, OpenAlex). Antes da
+# simulação do portão e de qualquer rede, o código recusa a que parece levar um
+# dado que identifica o Flavio ou abre uma conta dele. Os motivos são curtos e
+# NUNCA repetem o dado. Números científicos (6,022e23; 299 792 458; datas; CAS)
+# passam: os números só contam com o formato de CPF ou de telefone com DDD.
+MOTIVO_CONSULTA_DADO_PESSOAL = "o seu nome ou um fato seu"
+MOTIVO_CONSULTA_CPF = "um número com formato de CPF"
+MOTIVO_CONSULTA_EMAIL = "um endereço de e-mail"
+MOTIVO_CONSULTA_TELEFONE = "um número de telefone"
+MOTIVO_CONSULTA_CHAVE = "uma chave, senha ou token"
+MOTIVO_CONSULTA_CAMINHO = "um caminho de arquivo do computador"
+
+# 11 dígitos (com ou sem pontos, espaços e hífen); um número com mais dígitos ou
+# depois de vírgula ou ponto decimal (3,14159265358) não conta.
+_PADRAO_CPF = re.compile(
+    r"(?<![\d.,])\d{3}[.\s]?\d{3}[.\s]?\d{3}[-.\s]?\d{2}(?![\d,]|\.\d)"
+)
+# O começo fixo (`(?<![\w.%+-])`) evita o custo quadrático numa palavra longa sem "@".
+_PADRAO_EMAIL = re.compile(r"(?<![\w.%+-])[\w.%+-]+@[\w-]+(?:\.[\w-]+)+")
+# Telefone brasileiro. O número tem 9 + 8 dígitos (celular) ou começa por 2 a 5 (fixo).
+# Com +55, DDD entre parênteses ou DDD seguido de separador; dígitos corridos só com
+# 11 (DDD e 9); sem DDD só o celular com hífen. Assim "1914-1918", "2147483647",
+# "8535902775" e "capítulo 12 1914-1918" passam (DDD nunca tem 0: [1-9]{2}).
+_NUMERO_TELEFONE = r"(?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}"
+_PADRAO_TELEFONE = re.compile(
+    r"(?<![\d.,])(?:"
+    rf"\+?55[\s.-]?\(?0?[1-9]{{2}}\)?[\s.-]?{_NUMERO_TELEFONE}|"
+    rf"\(0?[1-9]{{2}}\)[\s.-]?{_NUMERO_TELEFONE}|"
+    rf"0?[1-9]{{2}}[\s.-]{_NUMERO_TELEFONE}|"
+    r"0?[1-9]{2}9\d{8}|"
+    r"9[\s.]?\d{4}-\d{4}"
+    r")(?![\d,]|\.\d)"
+)
+# Prefixos das chaves que o QUANTUM usa ou conhece (Groq, Tavily, OpenAI e afins,
+# Jina, GitHub, Google).
+_PADRAO_PREFIXO_CHAVE = re.compile(
+    r"(?<![\w-])(?:gsk_|tvly-|sk-|jina_|ghp_|github_pat_|aiza)[\w-]{8,}"
+)
+# Valor até 3 palavras depois de "senha"/"password" ("minha senha do banco é …"; com
+# dígito, ou símbolo que não seja o último caractere, 6+; qualquer valor depois de ":"
+# ou "=", e também depois de "api key"/"secret") ou de "chave"/"token"/"api key"/"secret"
+# (com letra e dígito, 12+; "chave"/"token" seguidos de ":" ou "=", com dígito, 4+). "senha segura?", "chave de fenda", "palavra-chave:
+# fotossíntese", "token ERC-20" e "chave RSA-2048" passam.
+_PALAVRAS_ENTRE = r"(?:\s+[^\s\d]{1,12}){0,3}"
+_PADRAO_VALOR_SECRETO = re.compile(
+    r"\b(?:senha|password|passwd|api[\s_-]?key|secret)\b\s*[:=]\s*\S+|"
+    rf"\b(?:senha|password|passwd)\b{_PALAVRAS_ENTRE}\s+"
+    r"(?=\S*(?:\d|[_@#$%&*!?]\S))\S{6,}|"
+    r"(?<!-)\b(?:chave|token)\b\s*[:=]\s*(?=\S*\d)\S{4,}|"
+    rf"(?<!-)\b(?:chave|token|api[\s_-]?key|secret)\b{_PALAVRAS_ENTRE}\s+"
+    r"(?=\S*\d)(?=\S*[a-z])\S{12,}"
+)
+# Traços Unicode (categoria Pd, como o travessão, e o sinal de menos) viram "-".
+_TRACOS = {ord("−"): "-"}
+# Caminho local: letra de disco (C:\ ou C:/), rede (\\servidor\), %PASTA%\ ou ~/.
+_PADRAO_CAMINHO = re.compile(
+    r"(?<![a-z])[a-z]:[\\/]|\\\\[\w.$-]+\\|%\w+%[\\/]|(?<!\S)~[\\/]"
+)
+
+_REGRAS_CONSULTA_EXTERNA = (
+    (_PADRAO_PREFIXO_CHAVE, MOTIVO_CONSULTA_CHAVE),
+    (_PADRAO_VALOR_SECRETO, MOTIVO_CONSULTA_CHAVE),
+    (_PADRAO_EMAIL, MOTIVO_CONSULTA_EMAIL),
+    (_PADRAO_TELEFONE, MOTIVO_CONSULTA_TELEFONE),  # antes do CPF: 11987654321 é celular
+    (_PADRAO_CPF, MOTIVO_CONSULTA_CPF),
+    (_PADRAO_CAMINHO, MOTIVO_CONSULTA_CAMINHO),
+)
+
+
+def motivo_bloqueio_consulta_externa(
+    fatos: Optional[Dict[str, Any]], consulta: Any
+) -> Optional[str]:
+    """Por que a consulta NÃO pode ir a um serviço externo (P1); None se pode.
+
+    Função pura: não grava, não usa rede e o motivo nunca repete o dado. Confere a
+    consulta como veio, sem invisíveis e em NFKC (dígitos de largura dupla viram
+    comuns), sem acentos, em minúsculas e com os traços Unicode trocados por "-". O nome e os fatos usam a comparação rígida
+    da B5 (`contem_dado_pessoal_nuvem`; nome de uma palavra só vale inteiro, até com
+    2 letras): "Flávio Augusto Silva" salvo bloqueia "Flavio" e "Silva" sozinhos.
+    Não bloqueia: autoapresentação ("sou…"), a palavra "telefone" ou "CPF" sozinha,
+    links e números sem formato de CPF ou de telefone com DDD.
+    """
+    if not isinstance(consulta, str):
+        return None
+    variantes = _variantes_comparaveis(consulta)
+    if contem_dado_pessoal_nuvem(fatos, *variantes):
+        return MOTIVO_CONSULTA_DADO_PESSOAL
+    usuario = fatos.get("usuario") if isinstance(fatos, dict) else None
+    if isinstance(usuario, dict) and (
+        _palavras_do_texto(variantes) & _palavras_de_nome(usuario.get("nome"))
+    ):
+        return MOTIVO_CONSULTA_DADO_PESSOAL
+    comparaveis = list(dict.fromkeys(
+        "".join(
+            "-" if unicodedata.category(c) == "Pd" else c
+            for c in sem_acentos_minusculo(unicodedata.normalize("NFKC", v))
+        ).translate(_TRACOS)
+        for v in variantes
+    ))
+    for padrao, motivo in _REGRAS_CONSULTA_EXTERNA:
+        if any(padrao.search(texto) for texto in comparaveis):
+            return motivo
+    return None

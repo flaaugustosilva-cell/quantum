@@ -85,6 +85,7 @@ from privacidade import (
     contem_dado_pessoal_nuvem,
     historico_enviado_ao_provedor,
     motivo_bloqueio_a_outra_nuvem,
+    motivo_bloqueio_consulta_externa,
     pergunta_se_apresenta,
     sem_acentos_minusculo as _sem_acentos_minusculo,
     trechos_da_apresentacao,
@@ -248,7 +249,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.33.0"
+VERSAO = "1.33.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1067,6 +1068,10 @@ _FERRAMENTA_DO_COMANDO = {
     "artigos": (NOME_BUSCAR_ARTIGOS, "termo"),
     "cve": (NOME_CONSULTAR_CVE, "codigo"),
 }
+
+# P1: comandos cuja consulta passa pelo filtro de dado sensível antes do portão. O
+# `cve` fica de fora: só aceita o código da regex fechada (dígitos ASCII).
+_COMANDOS_COM_FILTRO_SENSIVEL = frozenset({"pesquisar", "wikipedia", "artigos"})
 
 
 def _simulacao_leitura_externa(servico, endereco, descricao, valor):
@@ -2522,6 +2527,9 @@ class Nucleo:
                 "nada foi enviado. Digite o pedido de novo.\n"
             )
             return True
+        # P1: dado sensível recusa antes de mostrar a proposta, a simulação e o s/n.
+        if self._consulta_tem_dado_sensivel(proposta.comando, proposta.argumento):
+            return True
         escrever(f"→ Proposta: {proposta.comando_completo}")
         artigo = "ao" if proposta.destino in {"OpenAlex", "NVD"} else "à"
         escrever(f"A consulta será enviada {artigo} {proposta.destino}.")
@@ -2546,6 +2554,22 @@ class Nucleo:
             escrever("Operação cancelada.")
         return True
 
+    def _consulta_tem_dado_sensivel(self, comando, argumento):
+        """P1: True se a consulta de `pesquisar`, `wikipedia` ou `artigos` parece levar
+        um dado sensível (CPF, e-mail, telefone, chave, caminho local, nome ou fato do
+        Flavio). Avisa sem repetir o dado; nada vai ao portão, à rede nem ao disco.
+        Governa o sistema (ver PROJETO.md)."""
+        if comando not in _COMANDOS_COM_FILTRO_SENSIVEL:
+            return False
+        motivo = motivo_bloqueio_consulta_externa(self.fatos, argumento)
+        if motivo is None:
+            return False
+        escrever(
+            f"\n⚠️ A consulta parece ter {motivo}; nada foi enviado. "
+            "Reescreva sem o dado.\n"
+        )
+        return True
+
     def _propor_leitura_externa(self, comando, argumento):
         """Pede ao portão a consulta externa (nível `leitura_externa`) e só mostra o
         resultado se ele a executou. Governa o sistema (ver PROJETO.md).
@@ -2556,6 +2580,9 @@ class Nucleo:
         `executar` da ferramenta, depois da aprovação.
         """
         ferramenta, campo = _FERRAMENTA_DO_COMANDO[comando]
+        # P1 de novo, para quem chegar aqui sem passar pelo `_tratar_proposta`.
+        if self._consulta_tem_dado_sensivel(comando, argumento):
+            return
         # O que nada enviaria não vai ao portão: sem pergunta e sem "ok" na auditoria.
         if len(argumento) > MAX_ARGUMENTO_EXTERNA:
             escrever(

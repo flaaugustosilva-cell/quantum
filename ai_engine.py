@@ -116,6 +116,14 @@ def modelo_ollama_e_de_nuvem(nome):
     return isinstance(nome, str) and "cloud" in nome.casefold()
 
 
+def _post_sem_proxy(*args, **kwargs):
+    """`httpx.post` que nunca obedece ao proxy do sistema (item 11a). É o padrão de
+    `ProvedorCompativelOpenAI._post`, então quem chama `provedor._post` (até os
+    scripts de avaliação) herda a trava."""
+    kwargs["trust_env"] = False
+    return httpx.post(*args, **kwargs)
+
+
 def _erro_modelo_de_nuvem_no_local(nome):
     return ErroProvedor(
         f"O modelo {nome!r} roda na nuvem da Ollama (tem 'cloud' no nome) e "
@@ -286,9 +294,12 @@ class OllamaProvider(AIProvider):
     _sem_pensamento = frozenset()
 
     def __init__(self):
-        self.cliente = ollama.Client(host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_TIMEOUT)
+        self.cliente = ollama.Client(
+            host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_TIMEOUT, trust_env=False
+        )
         self.cliente_status = ollama.Client(
-            host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_STATUS_TIMEOUT
+            host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_STATUS_TIMEOUT,
+            trust_env=False,
         )
 
     @property
@@ -479,7 +490,8 @@ class OllamaProvider(AIProvider):
         cliente = getattr(self, "_cliente_plano", None)
         if cliente is None:
             cliente = ollama.Client(
-                host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_PLANO_TIMEOUT
+                host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_PLANO_TIMEOUT,
+                trust_env=False,
             )
             self._cliente_plano = cliente
         formatos = ([esquema] if esquema else []) + ["json", None]
@@ -586,6 +598,7 @@ class OllamaNuvemProvider(AIProvider):
                 host=OLLAMA_NUVEM_HOST,
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 timeout=OLLAMA_NUVEM_TIMEOUT,
+                trust_env=False,
             )
         return self._cliente
 
@@ -762,7 +775,7 @@ class ProvedorCompativelOpenAI(AIProvider):
         modelo = (os.getenv(variavel_modelo) or "").strip()
         self.modelo = modelo or modelo_padrao
         # 'post' existe para os testes simularem a internet.
-        self._post = post or httpx.post
+        self._post = post or _post_sem_proxy
 
     # "o Groq"; "do Groq".
     def _o(self, maiuscula=False):
@@ -806,6 +819,7 @@ class ProvedorCompativelOpenAI(AIProvider):
                     "temperature": self._temperatura,
                 },
                 timeout=self._timeout,
+                trust_env=False,
             )
         except httpx.TimeoutException:
             raise ErroProvedor(

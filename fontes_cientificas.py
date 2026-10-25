@@ -69,7 +69,9 @@ def _baixar_json(get, url, params, nome, headers=None):
     cabecalhos = {"User-Agent": USER_AGENT}
     cabecalhos.update(headers or {})
     try:
-        resposta = get(url, params=params, headers=cabecalhos, timeout=TIMEOUT)
+        resposta = get(
+            url, params=params, headers=cabecalhos, timeout=TIMEOUT, trust_env=False
+        )
     except httpx.TimeoutException:
         raise ErroFonte(
             f"{nome} demorou mais de {TIMEOUT} segundos para responder."

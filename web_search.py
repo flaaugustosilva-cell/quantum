@@ -243,6 +243,7 @@ def _pesquisar_tavily(pergunta, chave, post=None, tempo=None):
             headers={"Authorization": f"Bearer {chave}"},
             json=parametros,
             timeout=TAVILY_TIMEOUT,
+            trust_env=False,
         )
     except httpx.TimeoutException:
         raise ErroProvedor(

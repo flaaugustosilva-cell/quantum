@@ -65,6 +65,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 
 ### Regras que não podem quebrar
 
+- **Proxy do sistema (item 11a, v1.32.1):** todo cliente de rede do QUANTUM (`ollama.Client`, `httpx.get/post/stream`)
+  é criado com `trust_env=False`: `HTTP_PROXY`, `ALL_PROXY` e o proxy do Windows não valem, nem para o Ollama local.
+  `tests/test_a1_proxy.py` varre o código e falha se aparecer cliente de rede sem a trava. Limite aceito: numa rede que exige proxy ou certificado corporativo (`SSL_CERT_FILE`) a internet do QUANTUM para de funcionar.
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
   enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
   `PROVEDORES_NUVEM` (`provedores.py`, reexportada por `ai_engine.py`) e cada um é um domínio separado: o

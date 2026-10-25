@@ -350,7 +350,7 @@ class EngineLocalOllama:
     def __init__(self, modelo, cliente=None, pensar=False):
         self.modelo = modelo
         self.pensar = pensar
-        self.cliente = cliente or ollama.Client()
+        self.cliente = cliente or ollama.Client(host=ai_engine.OLLAMA_HOST_LOCAL, trust_env=False)
 
     def verificar(self, prompt):
         try:

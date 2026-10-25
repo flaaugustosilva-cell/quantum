@@ -170,6 +170,7 @@ def ler_pagina(url):
             headers=cabecalhos,
             timeout=HTTPX_TIMEOUT,
             follow_redirects=False,
+            trust_env=False,
         ) as resposta:
             status = resposta.status_code
             if 300 <= status < 400:

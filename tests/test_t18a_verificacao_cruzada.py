@@ -277,7 +277,7 @@ class TestEnvioReal(unittest.TestCase):
             engine = AIEngine()
         posts = []
 
-        def post_falso(url, headers=None, json=None, timeout=None):
+        def post_falso(url, headers=None, json=None, timeout=None, trust_env=True):
             posts.append((url, json))
             resposta = Mock(status_code=200)
             resposta.json.return_value = {

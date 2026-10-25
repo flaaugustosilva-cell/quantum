@@ -39,7 +39,7 @@ Scripts de apoio (`ferramentas/`, fora do QUANTUM): `limpar-ramos.ps1`, `testar-
 | `consulta_cve.py` | Consulta de CVE no NVD (T20a, v1.24.0): `normalizar_codigo` (regex fechada, dígitos ASCII) e `buscar_cve` (GET fixo em `services.nvd.nist.gov`, só `cveId`, sem chave nem redirecionamento). Resposta limpa (T23) e limitada: descrição, CVSS, datas, situação, CWE e até 3 links por `validar_link`; texto livre só entra se tiver o formato esperado. Dado externo só mostrado: não vai a modelo, memória, fatos nem `ultima_fonte`. Reusa `_baixar_json` do `fontes_cientificas.py` |
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado. `artigos` mostra também o acesso aberto e o link do texto aberto (T19c, validado por `leitor_paginas.validar_link`; nunca lido sozinho) |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
-| `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/` |
+| `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/`. **P2 (v1.33.2):** pergunta UMA vez ao Flavio se autoriza as consultas externas (só `sim` autoriza); essa resposta é o único "s" do portão (sem `sim`, todo s/n recebe `n`), e o relatório registra a escolha. O `avaliar_t21.py` usa a mesma função |
 
 ### Comandos do terminal
 

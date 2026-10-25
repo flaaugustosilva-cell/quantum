@@ -51,7 +51,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.33.1)
+## Arquitetura atual (v1.33.2)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -387,6 +387,11 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   ferramenta + argumentos), uma única vez, e fica só na memória.
 - A aprovação só nasce da leitura do terminal dentro do portão: nenhum
   texto do modelo, de página, de log ou de resultado de ferramenta aprova.
+  **Exceção aceita (P2, v1.33.2):** nas medições (`avaliar_roteiro.py`, `avaliar_t21.py`) o Flavio responde
+  UMA vez, no terminal, se a rodada autoriza as consultas externas do portão; só `sim` autoriza e o script repete
+  essa resposta em cada "Executar? (s/n)", inclusive nas consultas que o modelo ou o planejador propuserem
+  durante a rodada (a P1 continua filtrando). Sem `sim`, todo s/n recebe `n`. Os outros prompts do portão
+  (alteração, frase irreversível) recebem sempre `n` nas medições. O relatório grava a escolha.
 - Auditoria em `dados/quantum_auditoria.jsonl` (fora do Git), sempre em modo de
   acréscimo, com segredos mascarados; sem auditoria, nada executa.
 - `parar` aciona o freio: tudo é recusado até reiniciar o programa.

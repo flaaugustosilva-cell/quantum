@@ -167,7 +167,7 @@ class Ferramenta:
   `irreversivel_ou_rede` continuam iguais; os testes da T12 continuam passando sem mudar o que verificam
   (testes novos entram ao lado).
 
-## 7. Decisões para o Flavio
+## 7. Decisões (D1–D6 aprovadas pelo Flavio em 24/10/2026, todas como recomendado)
 
 - **D1. Ordem:** fazer a **11a** (A1, proxy) já e a **11b** (portão v2: §5, §6, A2 a A7) antes da T29.
   Recomendado: sim. 11a: Sonnet médio + revisão independente Opus alto (mexe em `ai_engine.py`, que tem

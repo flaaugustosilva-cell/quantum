@@ -9,6 +9,7 @@ import httpx
 import ollama
 
 import main
+import tests  # noqa: F401 — garante isolamento de dados/ mesmo rodando por caminho de arquivo
 from ai_engine import (
     AIEngine,
     ErroProvedor,

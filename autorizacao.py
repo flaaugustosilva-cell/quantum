@@ -187,6 +187,25 @@ def hash_acao(ferramenta, argumentos):
     ).hexdigest()
 
 
+def hash_pergunta_nuvem(pergunta):
+    """SHA-256 hexadecimal (64 chars) da pergunta enviada a uma nuvem.
+
+    Usado para auditar envios à nuvem sem gravar o texto da pergunta nem da
+    resposta em `dados/quantum_auditoria.jsonl`.
+    """
+    if not isinstance(pergunta, str) or not pergunta.strip():
+        raise ValueError("A pergunta para cálculo do hash precisa ser texto não vazio.")
+    return hashlib.sha256(pergunta.encode("utf-8")).hexdigest()
+
+
+def _eh_hash_sha256(valor):
+    return (
+        isinstance(valor, str)
+        and len(valor) == 64
+        and all(c in "0123456789abcdef" for c in valor)
+    )
+
+
 def _nome_secreto(nome):
     texto = unicodedata.normalize("NFKD", str(nome)).casefold()
     return any(palavra in texto for palavra in _PALAVRAS_SEGREDO)
@@ -196,7 +215,12 @@ def mascarar(valor):
     """Cópia dos argumentos com os valores de nomes secretos trocados por ***."""
     if isinstance(valor, dict):
         return {
-            chave: MASCARA if _nome_secreto(chave) else mascarar(conteudo)
+            chave: (
+                MASCARA
+                if _nome_secreto(chave)
+                or (chave == "hash_pergunta" and not _eh_hash_sha256(conteudo))
+                else mascarar(conteudo)
+            )
             for chave, conteudo in valor.items()
         }
     if isinstance(valor, list):
@@ -277,6 +301,8 @@ def _problema_nos_argumentos(definicao, args):
             if len(valor) > MAX_ARGUMENTO_EXTERNA:
                 return (f"Argumento acima de {MAX_ARGUMENTO_EXTERNA} caracteres: "
                         "nada foi enviado.")
+            if nome == "hash_pergunta" and not _eh_hash_sha256(valor):
+                return "hash_pergunta precisa ser um SHA-256 hexadecimal de 64 caracteres."
     elif definicao.risco == RISCO_REVERSIVEL:
         if _tem_texto_invisivel(args):
             return ("Argumento com caractere de controle ou invisível (só quebra de "
@@ -317,6 +343,69 @@ def _recibo_valido(resultado):
 
 def _agora():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def _montar_registro_envio_nuvem(origem, destino, hash_pergunta, motivo, resultado="ok"):
+    if not _eh_hash_sha256(hash_pergunta):
+        raise ValueError("hash_pergunta precisa ser um SHA-256 hexadecimal de 64 caracteres.")
+    origem_limpa = _texto_seguro(origem, 60) if isinstance(origem, str) else ""
+    destino_limpo = _texto_seguro(destino, MAX_DESTINO) if isinstance(destino, str) else ""
+    motivo_limpo = _texto_seguro(motivo, MAX_TAMANHO_MOTIVO) if isinstance(motivo, str) else ""
+    resultado_limpo = _texto_seguro(resultado, 120) if isinstance(resultado, str) else ""
+    if not origem_limpa or not destino_limpo or not motivo_limpo or not resultado_limpo:
+        raise ValueError("origem, destino, motivo e resultado são obrigatórios na auditoria de nuvem.")
+    return {
+        "evento": "envio_nuvem",
+        "origem": origem_limpa,
+        "destino": destino_limpo,
+        "hash_pergunta": hash_pergunta,
+        "motivo": motivo_limpo,
+        "resultado": resultado_limpo,
+    }
+
+
+def preparar_auditoria_envio_nuvem(origem, destino, hash_pergunta, motivo,
+                                   portao=None, arquivo_auditoria=ARQUIVO_AUDITORIA):
+    """Confere ANTES do envio à nuvem (Plano B ou verificação cruzada) que o
+    freio não está acionado, os campos/hash são válidos e o arquivo de auditoria
+    pode ser aberto para acréscimo ('sem auditoria, nada executa').
+    """
+    if portao is not None and portao.freio_acionado:
+        raise RuntimeError("Freio de emergência acionado: nenhum envio à nuvem é autorizado.")
+    _montar_registro_envio_nuvem(
+        origem=origem,
+        destino=destino,
+        hash_pergunta=hash_pergunta,
+        motivo=motivo,
+        resultado="ok",
+    )
+    caminho = portao._arquivo_auditoria if portao is not None else arquivo_auditoria
+    with open(caminho, "a", encoding="utf-8"):
+        pass
+
+
+def auditar_envio_nuvem(origem, destino, hash_pergunta, motivo, resultado="ok",
+                        portao=None, arquivo_auditoria=ARQUIVO_AUDITORIA):
+    """Registra em `dados/quantum_auditoria.jsonl` um envio de pergunta a outra
+    nuvem (Plano B ou verificação cruzada), guardando só o hash SHA-256 da
+    pergunta — nunca o texto da pergunta nem da resposta (P3 / M2).
+    """
+    if portao is not None and portao.freio_acionado:
+        raise RuntimeError("Freio de emergência acionado: nenhum envio à nuvem é autorizado.")
+    registro = _montar_registro_envio_nuvem(
+        origem=origem,
+        destino=destino,
+        hash_pergunta=hash_pergunta,
+        motivo=motivo,
+        resultado=resultado,
+    )
+    if portao is not None:
+        portao._auditar(registro)
+        return
+    linha = json.dumps({"hora": _agora(), **registro}, ensure_ascii=False,
+                       separators=(",", ":"))
+    with open(arquivo_auditoria, "a", encoding="utf-8") as arquivo:
+        arquivo.write(linha + "\n")
 
 
 # ------------------------------------------------------------

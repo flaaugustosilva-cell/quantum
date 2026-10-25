@@ -101,7 +101,10 @@
     }
 
     Write-Host 'A4: pip cache purge'
-    pip cache purge
+    # python -m pip: o pip.exe do .venv guarda o caminho de onde o ambiente foi criado
+    # e quebra se a pasta foi copiada ou movida.
+    $pythonVenv = Join-Path $raiz '.venv\Scripts\python.exe'
+    if (Test-Path -LiteralPath $pythonVenv -PathType Leaf) { & $pythonVenv -m pip cache purge } else { python -m pip cache purge }
     if ($LASTEXITCODE -ne 0) {
         throw 'pip cache purge falhou.'
     }

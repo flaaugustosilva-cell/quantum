@@ -58,6 +58,13 @@ class TestScriptsApoio(unittest.TestCase):
         self.assertNotIn("gemma4:e2b", modelos)
         self.assertNotIn("gemma3:1b", modelos)
 
+    def test_limpeza_do_pip_usa_python_m_pip_e_nao_o_pip_exe(self):
+        # O pip.exe do .venv guarda o caminho de onde o ambiente foi criado e
+        # quebra se a pasta foi copiada (falha vista em 24/10/2026).
+        texto = self.ler_script("limpar-ramos.ps1")
+        self.assertIn("-m pip cache purge", texto)
+        self.assertIsNone(re.search(r"^\s*pip\s+cache", texto, re.MULTILINE))
+
     def test_remocao_com_remove_item_e_apenas_para_pycache(self):
         texto = self.ler_script("limpar-ramos.ps1")
         linhas_remocao = [

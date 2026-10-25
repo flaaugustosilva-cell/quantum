@@ -237,7 +237,8 @@ class TestBuscar(unittest.TestCase):
                 dados=dados_nvd())) as rede:
             cve.buscar_cve(CODIGO)
         self.assertNotIn("follow_redirects", rede.call_args.kwargs)
-        self.assertEqual(set(rede.call_args.kwargs), {"params", "headers", "timeout"})
+        self.assertEqual(set(rede.call_args.kwargs), {"params", "headers", "timeout", "trust_env"})
+        self.assertIs(rede.call_args.kwargs["trust_env"], False)
 
 
 class TestComandoNoTerminal(unittest.TestCase):

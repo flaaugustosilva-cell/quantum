@@ -47,7 +47,7 @@ da raiz (com backup).
 | 9 | ~~**T20b** — auditoria do próprio código por regras fixas~~ **feita em 23/10 (v1.22.0, ramo `t20b-auditoria-codigo`)**: `auditar codigo`; falta o "pode juntar" | investigar / diagnóstico | — |
 | 10 | ~~**Biblioteca (v1.32.0)**~~ **feita, testada e juntada em 24/10 (`25010df`)**; D9 conferida à mão (`gemma4:e2b` = `b37049369adf`, 4,6 GB) | perceber / observação | Teste real: Flavio |
 | 11 | ~~**Auditoria de marco**~~ **feita em 24/10** (`docs/auditoria_marco.md`): 0 crítico, 1 alto (A1), 5 médios; desenho de `leitura_externa` e verificar/reverter (§5–6). Decisões D1–D6 aprovadas pelo Flavio em 24/10 | verificar / proposta | — |
-| 11a | **Proxy do sistema** (A1): `trust_env=False` em todo cliente de rede, Ollama local inclusive; teste com `HTTP_PROXY` (D1 aprovada em 24/10) | verificar / observação | Sonnet médio; revisão: Opus alto |
+| 11a | ~~**Proxy do sistema** (A1)~~ **feita em 24/10 (v1.32.1, ramo `item11a-proxy`)**; falta o "pode juntar" | verificar / observação | — |
 | 11b | **Portão v2** (§5–6 e A2–A7 da auditoria): nível `leitura_externa`, `verificar`/`reverter`/`desfazer`, golden do registro, `dados/` ancorado, R4. **Antes da T29** (D1 aprovada em 24/10) | verificar→agir / execução autorizada | Código: Sonnet alto; revisão: Opus alto |
 | 12 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
 | 13 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível (só depois da 11b) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |

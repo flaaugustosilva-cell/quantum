@@ -132,7 +132,8 @@ class TestGerarPlano(unittest.TestCase):
             fabrica.return_value.chat.return_value = resposta("{}")
             provedor.gerar_plano("P")
         fabrica.assert_called_once_with(
-            host="http://127.0.0.1:11434", timeout=ai_engine.OLLAMA_PLANO_TIMEOUT
+            host="http://127.0.0.1:11434", timeout=ai_engine.OLLAMA_PLANO_TIMEOUT,
+            trust_env=False,
         )
         self.assertLess(ai_engine.OLLAMA_PLANO_TIMEOUT, ai_engine.OLLAMA_TIMEOUT)
 

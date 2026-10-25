@@ -561,6 +561,61 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 - **Depende de:** 14 (T30 fase 2) e 15 (T31). Pronto: testes de que o início não abre porta, não grava em
   `dados/` e respeita o freio; revisão independente Opus alto.
 
+## P1 a P5 — achados das auditorias de 25/10/2026 (confirme as linhas antes de usar)
+
+Ordem: P1, P2, P3, P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
+
+### P1 — filtro de dado sensível nas consultas externas (Opus, esforço alto; versão v1.33.1)
+
+**Problema:** o `privacidade.py` só conhece nome, fatos salvos e autoapresentação. As consultas `pesquisar`,
+`wikipedia` e `artigos` (`main.py`: `_executar_pesquisa_web` e `_executar_fonte_cientifica`) saem para
+Tavily, Wikipédia e OpenAlex sem checar dado sensível; a única barreira é o s/n do portão.
+
+**Fazer:**
+1. Em `privacidade.py`, função pura `motivo_bloqueio_consulta_externa(fatos, consulta)` que devolve um motivo
+   curto (ou `None`) para: CPF (com ou sem pontuação), e-mail, telefone brasileiro, chave ou token (prefixos
+   `gsk_`, `tvly-`, `sk-`, ou trecho após "senha", "chave", "token"), caminho local do Windows
+   (`C:\Users\...`), e o nome ou fatos salvos (reaproveite o que existe).
+2. Reaproveite os padrões da regra R9 do `modo_automatico.py` (~linha 297); se mover exigir mexer no
+   `modo_automatico.py`, mostre o plano antes.
+3. Chame a função ANTES da simulação do portão e de qualquer rede, nos 3 caminhos: comando exato, frase normal
+   (I2b e A2) e plano do planejador; ache o ponto comum mais baixo e prove com teste que cada caminho passa por
+   ele. Com motivo: não envia, mostra o motivo, diz "reescreva sem o dado", não pede s/n; a mensagem nunca
+   repete o dado e nada vai a disco.
+4. Números científicos NÃO bloqueiam (6,022e23; 299 792 458; 3,14159; datas; "CAS 7732-18-5").
+5. `tests/test_p1_consulta_externa.py` com ao menos 10 casos que bloqueiam, 10 que passam e testes com mock
+   (sem rede) dos 3 caminhos.
+6. NÃO alterar chat na nuvem, verificação cruzada, Plano B, analisar e sintetizar; só descrever no relatório o
+   que ainda fica sem filtro.
+7. Versão v1.33.1.
+
+### P2 — medições sem "s" automático
+
+`avaliar_roteiro.py` (~linha 149) e `avaliar_t21.py` (~linha 772) respondem "s" sozinhos à pergunta "Executar?
+(s/n)", que desde a v1.33.0 é a do próprio portão (quebra a regra "só o terminal aprova"). Trocar por: o script
+pergunta UMA vez no início ("esta rodada autoriza consultas externas?") e a auditoria registra isso.
+Sonnet médio + revisão Opus alto.
+
+### P3 — envios à nuvem com auditoria e filtro
+
+A subida do modo automático (`main.py` ~3207), a verificação cruzada (~1356) e o Plano B (~1321) enviam à nuvem
+sem linha na auditoria; passar a registrar destino, hash da pergunta e motivo; a subida vira ferramenta do
+portão; a verificação cruzada ganha o mesmo filtro de dado sensível da P1; as 4 consultas externas ganham
+função `verificar`. A Groq já está com a retenção zero ligada no console (25/10). Desenho: Opus máximo;
+código: Sonnet alto; revisão: Opus alto.
+
+### P4 — regra 10 do prompt só para o nome
+
+A regra 10 do `SYSTEM_PROMPT` (`main.py` ~278) manda tratar a memória "como fatos conhecidos"; limitar ao
+nome; respostas antigas não contam como fato. Depois o Flavio roda o roteiro em 2 rodadas. Sonnet médio +
+medição do Flavio.
+
+### P5 — registro automático de casos em `dados/`
+
+Registro automático de casos (problema, hipótese, teste, resultado, verificação, efeito), só metadados,
+escrito pelo código, nunca enviado à nuvem; é pré-requisito da T28. Novo local de gravação em disco: está na
+lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus máximo; código: Sonnet alto.
+
 ## Depois
 
 - **Auditoria de marco: o que ficou (24/10/2026; registrado, NÃO feito).** Detalhes em `docs/auditoria_marco.md` §3. (A9) 136 testes falam com o Ollama local ao abrir o `Nucleo`: simular o `status` no ajudante dos testes e criar um teste-sentinela de `socket`. (A10) Testes que imprimem direto na tela quebram com saída não UTF-8 (redirecionar no PowerShell 5.1): capturar a saída. (A11) Dependências indiretas sem versão nem hash: entra na T31. (A12) O `deny` do `.claude/settings.json` não barra comando de terminal nem cópias antigas `quantum_*` da raiz: limite aceito, a regra escrita vale. Sonnet médio.

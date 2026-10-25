@@ -54,3 +54,33 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   só como terminal; ele só copia e cola num chat novo.
 
 - **Nunca leia nem liste a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM) nem a pasta `dados/`. Se precisar de um deles, peça ao Flavio.
+
+## Autorização permanente do Flavio (25/10/2026)
+
+Vale para o **desenvolvimento** do QUANTUM pelo Claude Code. **NÃO vale** para o que o QUANTUM faz quando está
+rodando: o portão de autorização no código continua exigindo a autorização explícita dele. O Flavio pode
+revogar dizendo "volte a pedir autorização".
+
+1. **Decisões de desenho (D1, D2...):** escolha a opção recomendada, registre a justificativa no doc e siga. Só
+   pare se a decisão estiver na lista de parada ou se não houver recomendação clara com evidência.
+2. **Juntar sozinho** (merge `--no-ff`, suíte, push do `main`, `HISTORICO.md` e `BACKLOG.md`) quando TODAS as
+   condições valerem: suíte 100% passando; revisão independente sem achado crítico ou alto em aberto; a mudança
+   NÃO está na lista de parada; a tarefa não depende de medição do Flavio.
+3. **Lista de parada** (pare e faça UMA pergunta curta de sim ou não, com a recomendação): (a) permitir ao
+   QUANTUM alterar arquivos, configurações ou processos (T29 em diante); (b) aprovar ou executar ações pela
+   interface (T30 fase 2) ou rodar sem o Flavio presente (T32); (c) enfraquecer, remover ou contornar portão,
+   privacidade ou auditoria, incluindo novos locais de gravação em disco feitos pelo código (como a P5) e novos
+   destinos de rede; (d) chaves, segredos ou `.env`; (e) apagar dados; (f) revisão independente com achado
+   crítico ou alto em aberto; (g) T28 ou qualquer coisa que faça o QUANTUM propor ou alterar o próprio código.
+4. **Depende de medição do Flavio** (P4, S1 e semelhantes): implemente, rode a suíte, dê o comando exato e
+   espere o resultado antes de juntar.
+5. **Proibido sempre:** ler `dados/`, `biblioteca/` ou `.env`; imprimir chaves; rodar medição (`avaliar_*.py`) ou
+   qualquer coisa com rede ou com modelo; force push; apagar ramo não juntado.
+
+## Como começar cada tarefa
+
+- Existe o comando **`/proxima`** (`.claude/commands/proxima.md`): faz a próxima tarefa aberta do `BACKLOG.md`.
+- Existe o subagente **`revisor-independente`** (`.claude/agents/revisor-independente.md`, Opus, só leitura, sem
+  Bash: o diff é colado na chamada); o `/proxima` o chama uma vez nas tarefas de risco.
+- Esse é o jeito padrão de começar cada tarefa: abra um chat novo, escolha o modelo com `/model` e digite `/proxima`.
+- Vale a regra de um chat por tarefa.

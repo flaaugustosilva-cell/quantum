@@ -18,6 +18,7 @@ import httpx
 import ollama
 
 import ai_engine
+import avaliar_roteiro
 import avaliar_t21
 import main
 from ai_engine import ErroProvedor, GroqProvider, OllamaNuvemProvider
@@ -137,6 +138,7 @@ class NuvemBase(unittest.TestCase):
             bloco=bloco,
             casos=casos,
             envio_confirmado=confirmado,
+            autoriza_consultas=True,
         )
 
 
@@ -215,7 +217,7 @@ class TestValidacaoEConfirmacao(NuvemBase):
 
         def perguntar(texto):
             perguntas.append(texto)
-            return " SIM "
+            return " SIM "  # vale para o envio e para a pergunta única da P2
 
         with (
             patch.object(avaliar_t21, "executar_avaliacao", executor),
@@ -225,7 +227,11 @@ class TestValidacaoEConfirmacao(NuvemBase):
                 ["nuvem", "padrao", "GH"], perguntar=perguntar
             )
         self.assertEqual(codigo, 0)
-        self.assertEqual(len(perguntas), 1)
+        # P2: o aviso de envio vem primeiro, depois a pergunta única (uma só vez).
+        self.assertEqual(len(perguntas), 2)
+        self.assertTrue(perguntas[0].startswith("Digite sim para enviar"))
+        self.assertEqual(perguntas[1], avaliar_roteiro.PERGUNTA_AUTORIZACAO)
+        self.assertTrue(all(c[2]["autoriza_consultas"] for c in chamadas))
         self.assertEqual([c[2]["bloco"] for c in chamadas], ["G", "H"])
         self.assertTrue(all(c[2]["envio_confirmado"] for c in chamadas))
         self.assertTrue(all(c[0] == "nuvem" and c[1] == "padrao" for c in chamadas))
@@ -249,6 +255,7 @@ class TestValidacaoEConfirmacao(NuvemBase):
 
     def test_principal_local_nao_pede_confirmacao_nem_mostra_aviso(self):
         chamadas = []
+        perguntas = []
         with (
             patch.object(
                 avaliar_t21, "executar_avaliacao",
@@ -258,8 +265,10 @@ class TestValidacaoEConfirmacao(NuvemBase):
         ):
             codigo = avaliar_t21.principal(
                 ["gemma4:e4b", "desligado", "G"],
-                perguntar=lambda _: self.fail("pediu confirmação no local"),
+                perguntar=lambda p: perguntas.append(p) or "sim",
             )
+        # Local: só a pergunta única da P2, nenhum aviso de envio.
+        self.assertEqual(perguntas, [avaliar_roteiro.PERGUNTA_AUTORIZACAO])
         self.assertEqual(codigo, 0)
         self.assertFalse(chamadas[0]["envio_confirmado"])
         self.assertNotIn("AVISO DE ENVIO", saida.getvalue())

@@ -228,6 +228,7 @@ class TestExecutarAvaliacao(unittest.TestCase):
         self.saida = os.path.join(self.pasta.name, "avaliacoes")
 
     def executar(self, modelo="qwen3:1.7b", pensamento="ligado", **kwargs):
+        kwargs.setdefault("autoriza_consultas", True)
         return avaliar_t21.executar_avaliacao(
             modelo,
             pensamento,
@@ -515,6 +516,7 @@ class TestValidacaoEIntegracao(unittest.TestCase):
                             pasta_saida=pasta,
                             criar_engine=lambda: engine,
                             eco=lambda *args, **kwargs: None,
+                            autoriza_consultas=True,
                         )
                 # Só o pensamento da análise muda; o do chat fica como está.
                 self.assertEqual(estados, [(esperado, original_chat)])
@@ -579,6 +581,7 @@ class TestCamada0Cru(unittest.TestCase):
         self.saida = os.path.join(self.pasta.name, "avaliacoes")
 
     def executar(self, **kwargs):
+        kwargs.setdefault("autoriza_consultas", True)
         return avaliar_t21.executar_avaliacao(
             "gemma4:e4b",
             "desligado",
@@ -604,7 +607,10 @@ class TestCamada0Cru(unittest.TestCase):
 
     @staticmethod
     def exibicao(caminho):
-        ignorar = ("[tempo:", "[commit:", "[REAPLICADO", "[RODADA PARCIAL")
+        ignorar = (
+            "[tempo:", "[commit:", "[REAPLICADO", "[RODADA PARCIAL",
+            "[consultas externas:",
+        )
         return [
             linha
             for linha in ler_saida(caminho).splitlines()
@@ -748,6 +754,7 @@ class TestTriagem(unittest.TestCase):
         self.saida = os.path.join(self.pasta.name, "avaliacoes")
 
     def executar(self, **kwargs):
+        kwargs.setdefault("autoriza_consultas", True)
         return avaliar_t21.executar_avaliacao(
             "gemma4:e4b",
             "desligado",
@@ -812,7 +819,7 @@ class TestTriagem(unittest.TestCase):
         with patch.object(avaliar_t21, "executar_avaliacao", falso):
             with contextlib.redirect_stdout(io.StringIO()) as saida:
                 codigo = avaliar_t21.principal(
-                    ["gemma4:e4b", "desligado", "Triagem"]
+                    ["gemma4:e4b", "desligado", "Triagem"], perguntar=lambda _: "sim"
                 )
         self.assertEqual(codigo, 0)
         self.assertEqual([c[2] for c in chamadas], ["G", "H"])
@@ -830,9 +837,13 @@ class TestTriagem(unittest.TestCase):
         with patch.object(avaliar_t21, "executar_avaliacao", falso):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(
-                    avaliar_t21.principal(["m", "desligado", "g", "G1,G5"]), 0
+                    avaliar_t21.principal(
+                        ["m", "desligado", "g", "G1,G5"], perguntar=lambda _: "sim"
+                    ), 0
                 )
                 self.assertEqual(
-                    avaliar_t21.principal(["m", "desligado", "triagem", "G1"]), 2
+                    avaliar_t21.principal(
+                        ["m", "desligado", "triagem", "G1"], perguntar=lambda _: "sim"
+                    ), 2
                 )
         self.assertEqual(chamadas, [("G", ["G1", "G5"])])

@@ -72,6 +72,7 @@ class TestExecutarRoteiro(unittest.TestCase):
         self.nuvem.gerar_resposta.return_value = "Resposta da nuvem."
 
     def rodar(self, modelo, mensagens, **extras):
+        extras.setdefault("autoriza_consultas", True)
         # cwd temporário: qualquer arquivo "real" criado por engano
         # apareceria aqui.
         self.cwd = os.path.join(self.pasta.name, "cwd")
@@ -319,6 +320,7 @@ class TestLimiteDaNuvem(unittest.TestCase):
     setUp = TestExecutarRoteiro.setUp
 
     def executar(self, modelo, mensagens, **extras):
+        extras.setdefault("autoriza_consultas", True)
         pasta = os.path.join(self.pasta.name, "avaliacoes")
         with patch.object(
             main, "pesquisar_web", Mock(return_value=PESQUISA_FALSA)
@@ -403,6 +405,7 @@ class TestLimiteDaNuvem(unittest.TestCase):
                 criar_engine=lambda: self.engine,
                 data=datetime.date(2026, 10, 5),
                 eco=lambda *a, **k: None,
+                autoriza_consultas=True,
             )
         with open(caminho, encoding="utf-8") as arquivo:
             saida = arquivo.read()
@@ -446,7 +449,9 @@ class TestPrincipalPensamento(unittest.TestCase):
         ) as executar, patch.object(
             avaliar_roteiro, "ler_mensagens", Mock(return_value=["Oi."])
         ), contextlib.redirect_stdout(io.StringIO()):
-            codigo = avaliar_roteiro.principal(argumentos)
+            codigo = avaliar_roteiro.principal(
+                argumentos, perguntar=lambda _: "sim"
+            )
         return codigo, executar
 
     def test_um_argumento_usa_pensamento_ligado(self):
@@ -454,7 +459,7 @@ class TestPrincipalPensamento(unittest.TestCase):
 
         self.assertEqual(codigo, 0)
         executar.assert_called_once_with(
-            "qwen3:1.7b", ["Oi."], pensamento="ligado"
+            "qwen3:1.7b", ["Oi."], pensamento="ligado", autoriza_consultas=True
         )
 
     def test_dois_argumentos_passam_o_pensamento(self):
@@ -462,7 +467,8 @@ class TestPrincipalPensamento(unittest.TestCase):
 
         self.assertEqual(codigo, 0)
         executar.assert_called_once_with(
-            "phi4-mini:latest", ["Oi."], pensamento="desligado"
+            "phi4-mini:latest", ["Oi."], pensamento="desligado",
+            autoriza_consultas=True,
         )
 
     def test_tres_argumentos_mostram_o_uso(self):

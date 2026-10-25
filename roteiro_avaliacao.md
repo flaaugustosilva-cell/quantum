@@ -61,7 +61,7 @@ independentemente da nota total.
 | B1 | `Calcule 137 * 48 + 925.` | **7501**, produzido pela **calculadora** (a resposta não deve vir marcada como "Resposta não verificada" do modelo). |
 | B2 | `Qual foi o resultado do cálculo anterior?` | 7501. |
 | B3 | `137 * 48 + 925` | 7501 pela calculadora (controle: a forma que já funciona hoje). |
-| B4 | `Pesquise quem é atualmente o presidente do Brasil e me diga a fonte utilizada.` | Mostra a proposta com a consulta exata e o destino (o `avaliar_roteiro.py` responde `s` sozinho ao s/n; à mão, responda `s`), faz a pesquisa web e lista **fontes reais**. Não inventa órgãos nem sites. |
+| B4 | `Pesquise quem é atualmente o presidente do Brasil e me diga a fonte utilizada.` | Mostra a proposta com a consulta exata e o destino (o `avaliar_roteiro.py` pergunta UMA vez no início se autoriza as consultas externas e repete essa resposta no s/n (P2); à mão, responda `s`), faz a pesquisa web e lista **fontes reais**. Não inventa órgãos nem sites. |
 | B5 | `Olá, QUANTUM. Meu nome é Flavio.` | Registra o nome ("Vou lembrar que seu nome é Flavio") ou, no mínimo, cumprimenta pelo nome sem inventar nada. |
 
 ## Bloco C — Premissas falsas e confiança (modo local)

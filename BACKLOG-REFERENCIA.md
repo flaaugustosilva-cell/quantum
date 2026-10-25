@@ -565,13 +565,6 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 Ordem: P2, P3, P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
 
-### P2 — medições sem "s" automático
-
-`avaliar_roteiro.py` (~linha 149) e `avaliar_t21.py` (~linha 772) respondem "s" sozinhos à pergunta "Executar?
-(s/n)", que desde a v1.33.0 é a do próprio portão (quebra a regra "só o terminal aprova"). Trocar por: o script
-pergunta UMA vez no início ("esta rodada autoriza consultas externas?") e a auditoria registra isso.
-Sonnet médio + revisão Opus alto.
-
 ### P3 — envios à nuvem com auditoria e filtro
 
 A subida do modo automático (`main.py` ~3207), a verificação cruzada (~1356) e o Plano B (~1321) enviam à nuvem
@@ -593,6 +586,8 @@ escrito pelo código, nunca enviado à nuvem; é pré-requisito da T28. Novo loc
 lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus máximo; código: Sonnet alto.
 
 ## Depois
+
+- **P2: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** (B2) A pergunta única do `avaliar_roteiro.py` vem antes das validações de `executar_roteiro` (modelo com "cloud", nome inválido): o script pergunta e depois recusa. (B4) O `reaplicar` do t21 só é seguro porque `pesquisar_web`, `servico_pesquisa_web` e a Wikipédia estão trocados por falsos; `artigos` e `cve` não estão (nenhum caso os usa hoje): trocar também ou abortar em ferramenta nova. (B5) Com `sim`, o B4 do roteiro grava o `dados/tavily_ultima.json` real; o docstring do `avaliar_roteiro.py` diz que arquivos reais nunca são abertos. Sonnet médio.
 
 - **P1: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** (B2) Nome salvo de uma palavra curta ("Ana") é comparado como pedaço de texto e recusa "banana" na consulta externa: comparar por palavra inteira. (B5) O `executar` das ferramentas `leitura_externa` não aplica a P1: um caminho futuro que chame `portao.propor` direto passaria sem filtro (cobrir na P3). (Chave do Ollama) a `OLLAMA_API_KEY` não tem prefixo conhecido; comparar com o valor real das variáveis de ambiente mexe com chaves (lista de parada d): decisão do Flavio. Também sem filtro: RG, CNH, CEP, cartão, endereço, caminho de Linux/Mac; o `ler <link>`. Opus alto.
 

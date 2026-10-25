@@ -43,7 +43,12 @@ from ai_engine import (
     modelo_ollama_e_de_nuvem,
     nome_modelo_ollama_valido,
 )
-from avaliar_roteiro import ErroAvaliacao, caminho_livre
+from avaliar_roteiro import (
+    ErroAvaliacao,
+    _linha_autorizacao,
+    caminho_livre,
+    perguntar_autorizacao_consultas,
+)
 from compreensao import modelo_pequeno_demais
 from memory import Memory
 
@@ -630,6 +635,7 @@ def executar_avaliacao(
     gravados=None,
     nome_saida=None,
     envio_confirmado=False,
+    autoriza_consultas=False,
 ):
     """Roda G1–G15 pelo loop real do main.py e grava a transcrição.
 
@@ -640,6 +646,10 @@ def executar_avaliacao(
     esses, na ordem original, e grava um relatório marcado como parcial.
     `gravados` (só para `reaplicar`) é a lista de registros `[cru]`: nenhum
     modelo é chamado e cada análise recebe a saída gravada do seu caso.
+
+    `autoriza_consultas` (P2): a resposta que o Flavio digitou UMA vez no início;
+    só ela decide o "Executar? (s/n)" do portão (a pesquisa é simulada, mas o
+    portão pergunta). Falso (padrão) = responde "n".
     """
     if bloco not in {"G", "H"}:
         raise ErroAvaliacao("O bloco deve ser 'G' ou 'H'.")
@@ -705,6 +715,8 @@ def executar_avaliacao(
             f"{', '.join(caso[0] for caso in casos_execucao)}. "
             "Não vale como rodada completa.]"
         )
+    if gravados is None:
+        registrar(_linha_autorizacao(autoriza_consultas))
 
     def finalizar_tempo():
         if estado["inicio_analise"] is None:
@@ -770,10 +782,15 @@ def executar_avaliacao(
 
     def proxima_entrada(prompt):
         if prompt.startswith("Executar? (s/n)"):
-            # v1.20.1: "Pesquise…" pede s/n antes de enviar a consulta (aqui a
-            # pesquisa é simulada pelo avaliador): o "s" não consome nenhum caso. Vale para
-            # QUALQUER "Executar? (s/n)", não só a pesquisa.
-            return "s"
+            # P2: o portão pergunta s/n (a pesquisa é simulada pelo avaliador). O
+            # script não aprova por conta própria: repete a única resposta que o
+            # Flavio digitou no início da rodada e não consome nenhum caso.
+            # `reaplicar` (gravados) não chama modelo nem rede (fontes e pesquisa
+            # falsas): refaz só a exibição de uma rodada já medida, então o "s" ali
+            # não autoriza saída nenhuma.
+            if gravados is not None:
+                return "s"
+            return "s" if autoriza_consultas else "n"
         if prompt.startswith("Você:"):
             finalizar_tempo()
             avancar_caso()
@@ -1088,15 +1105,22 @@ def principal(argumentos, perguntar=None):
         rodadas = [(terceiro, None)]
     try:
         _validar_argumentos(argumentos[0], argumentos[1])
+        for bloco, casos in rodadas:
+            if bloco not in {"G", "H"}:
+                raise ErroAvaliacao("O bloco deve ser 'G' ou 'H'.")
+            _casos_da_rodada(bloco, casos)
         confirmado = False
         if eh_servico_nuvem(argumentos[0]):
-            for bloco, casos in rodadas:
-                if bloco not in {"G", "H"}:
-                    raise ErroAvaliacao("O bloco deve ser 'G' ou 'H'.")
-                _casos_da_rodada(bloco, casos)
             if not _confirmar_envio(argumentos[0].casefold(), rodadas, perguntar):
                 return 1
             confirmado = True
+        # P2: ordem = validar, status/aviso/sim do envio, pergunta única.
+        autoriza = perguntar_autorizacao_consultas(perguntar)
+        if not autoriza:
+            # Sem "sim" nenhum caso teria fonte e a rodada não mediria nada.
+            print("Rodada não feita: sem 'sim' o s/n do portão receberia n e "
+                  "os casos ficariam sem fonte. Nada foi enviado.")
+            return 1
         for bloco, casos in rodadas:
             caminho = executar_avaliacao(
                 argumentos[0],
@@ -1104,6 +1128,7 @@ def principal(argumentos, perguntar=None):
                 bloco=bloco,
                 casos=casos,
                 envio_confirmado=confirmado,
+                autoriza_consultas=autoriza,
             )
             print(f"\nSaída salva em: {caminho}")
     except ErroAvaliacao as erro:

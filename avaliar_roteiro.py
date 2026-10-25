@@ -98,11 +98,15 @@ def caminho_livre(pasta, nome):
 
 def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
                      criar_engine=None, data=None, eco=print,
-                     pausa=None, dormir=time.sleep, pensamento="ligado"):
+                     pausa=None, dormir=time.sleep, pensamento="ligado",
+                     autoriza_consultas=False):
     """Roda as mensagens no main.main() e salva o resultado.
 
     `pensamento` ("ligado" ou "desligado") vale só para modelo local e só
     nesta rodada; "ligado" não muda nada (é o padrão do QUANTUM).
+    `autoriza_consultas` (P2) é a resposta que o Flavio digitou UMA vez no
+    início (ver `perguntar_autorizacao_consultas`): só ela decide o "Executar?
+    (s/n)" do portão. Falso (padrão) = o roteiro responde "n" a todas.
     Devolve (caminho_do_arquivo, tempo_medio_em_segundos).
     """
     if pensamento not in PENSAMENTOS:
@@ -128,7 +132,7 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         pausa = nuvem[1] if nuvem else 0
     estado = {"limite_nuvem": False, "enviadas": 0}
 
-    linhas = []
+    linhas = [_linha_autorizacao(autoriza_consultas)]
     tempos = []  # (mensagem, segundos)
     pendente = {"mensagem": None, "inicio": None}
     fila = iter(mensagens)
@@ -147,12 +151,18 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
 
     def input_falso(prompt=""):
         if prompt.startswith("Executar? (s/n)"):
-            # v1.20.1: "Pesquise…" agora pede s/n antes de enviar a consulta. O
-            # roteiro é uma medição que o Flavio inicia de propósito: o "s" é dado
-            # aqui, sem consumir a próxima mensagem do roteiro nem parar o tempo.
-            # Vale para QUALQUER "Executar? (s/n)" (pesquisa, wikipedia, artigos…).
-            registrar(f"{prompt}s")
-            return "s"
+            # P2: o portão pergunta s/n a cada consulta externa (pesquisa,
+            # wikipedia, artigos…). O script NÃO aprova por conta própria: repete
+            # a única resposta que o Flavio digitou no início da rodada, sem
+            # consumir a próxima mensagem do roteiro nem parar o tempo.
+            resposta = "s" if autoriza_consultas else "n"
+            registrar(f"{prompt}{resposta}")
+            return resposta
+        if prompt.startswith(("Digite sim para autorizar", "Para executar, digite")):
+            # Outros prompts do portão (alteração, irreversível): nunca são
+            # respondidos com texto do roteiro; a medição recusa.
+            registrar(f"{prompt}n")
+            return "n"
         fechar_mensagem_anterior()
         if estado["limite_nuvem"] or estado.get("ctrl_c"):
             # Depois de um 429, os próximos pedidos também falhariam.
@@ -266,7 +276,35 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
     return caminho, media
 
 
-def principal(argumentos):
+PERGUNTA_AUTORIZACAO = (
+    "Esta rodada autoriza TODAS as consultas externas que o portão pedir "
+    "(pesquisa web, Wikipedia, artigos, cve, o 1º s/n do ler), inclusive as "
+    "que o modelo ou o planejador propuserem durante a rodada? "
+    "Digite sim para autorizar; qualquer outra coisa recusa: "
+)
+
+
+def _linha_autorizacao(autorizado):
+    if autorizado:
+        return "[consultas externas: AUTORIZADAS pelo Flavio no início da rodada]"
+    return "[consultas externas: RECUSADAS no início da rodada; todo s/n recebeu n]"
+
+
+def perguntar_autorizacao_consultas(perguntar=None, eco=print):
+    """Pergunta UMA vez ao Flavio (P2). Só `sim` autoriza; outra resposta recusa
+    (e avisa); Ctrl+C ou fim da entrada cancelam a medição (ErroAvaliacao)."""
+    perguntar = perguntar or input
+    try:
+        resposta = perguntar(PERGUNTA_AUTORIZACAO)
+    except (KeyboardInterrupt, EOFError):
+        raise ErroAvaliacao("Cancelado; nada foi feito.")
+    autorizado = isinstance(resposta, str) and resposta.strip().casefold() == "sim"
+    if not autorizado:
+        eco("Recusado: todo s/n do portão receberá n nesta rodada.")
+    return autorizado
+
+
+def principal(argumentos, perguntar=None):
     if len(argumentos) not in (1, 2):
         print(
             "Uso: python avaliar_roteiro.py <modelo> [ligado|desligado]   "
@@ -275,8 +313,10 @@ def principal(argumentos):
         return 2
     pensamento = argumentos[1] if len(argumentos) == 2 else "ligado"
     try:
+        autoriza = perguntar_autorizacao_consultas(perguntar)
         caminho, media = executar_roteiro(
-            argumentos[0], ler_mensagens(), pensamento=pensamento
+            argumentos[0], ler_mensagens(), pensamento=pensamento,
+            autoriza_consultas=autoriza,
         )
     except ErroAvaliacao as erro:
         print(f"⚠️ {erro}")

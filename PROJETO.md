@@ -51,7 +51,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.32.0)
+## Arquitetura atual (v1.33.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -68,6 +68,39 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Proxy do sistema (item 11a, v1.32.1):** todo cliente de rede do QUANTUM (`ollama.Client`, `httpx.get/post/stream`)
   é criado com `trust_env=False`: `HTTP_PROXY`, `ALL_PROXY` e o proxy do Windows não valem, nem para o Ollama local.
   `tests/test_a1_proxy.py` varre o código e falha se aparecer cliente de rede sem a trava. Limite aceito: numa rede que exige proxy ou certificado corporativo (`SSL_CERT_FILE`) a internet do QUANTUM para de funcionar.
+- **Leituras externas pelo portão (item 11b2, v1.33.0):** `pesquisar` (Tavily), `wikipedia`,
+  `artigos` (OpenAlex) e `cve` (NVD) são as ferramentas `pesquisar_web`, `consultar_wikipedia`,
+  `buscar_artigos` e `consultar_cve`, de risco `leitura_externa`. O `s`/`sim` deixou de ser
+  perguntado pelo `main.py` e passou a ser do portão: destino, dado inteiro e simulação na tela, aprovação
+  presa ao hash da ação e de uso único, freio e Ctrl+C tratados e uma entrada na auditoria
+  (`dados/quantum_auditoria.jsonl`, fora do Git) com proposta, decisão e resultado; **a consulta digitada
+  e o código CVE ficam gravados ali**, como o texto do `analisar nuvem`. A pesquisa, o freio, a limpeza
+  da consulta e a regra D9-b continuam; o resultado só aparece na tela. A A2 e o planejador só
+  propõem: seguem pelo mesmo `portao.propor`. O `ler` continua `irreversivel_ou_rede` (frase de confirmação,
+  decisão D2). O registro real é montado com `montar_registro` (nome repetido dá erro) e um teste golden
+  fixa nome, risco, simulação e destino de cada ferramenta (`tests/test_item11b2_ligacao.py`). Pedido acima de
+  500 caracteres, consulta acima do limite da pesquisa ou do termo, e pesquisa sem chave da Tavily nem chegam ao
+  portão (só o aviso). `resultado: ok` na auditoria quer dizer "a consulta foi feita"; se o serviço falhar, o
+  erro aparece só na tela. A auditoria guarda a consulta como foi digitada (até uma chave colada por engano:
+  limite aceito) e o `ARQUIVO_AUDITORIA` padrão do `autorizacao.py` ainda é relativo, mas só o `main.py` cria o
+  portão e ele passa o caminho ancorado.
+- **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
+  em disco em quatro lugares, todos dados dele mesmo, aceitos desde a T6, a T14 e a T24b:
+  (1) a **memória da conversa** (`memory.py`, `dados/quantum_memory.jsonl`, só acréscimo);
+  (2) os **fatos** (`salvar_fatos` no `main.py`, `dados/quantum_facts.json`, sobrescreve com cópia `.bak`);
+  (3) as **experiências** (`experiencias.py`, `dados/quantum_experiencias.jsonl`, acréscimo depois do "sim");
+  (4) a **última resposta bruta da Tavily** (`web_search.py`, `dados/tavily_ultima.json`, sobrescrito a cada
+  busca, sem a chave). O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
+  relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
+  codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito
+  nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
+  `salvar_fatos`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
+  incluí-lo na lista e nomeá-lo aqui; a ferramenta da T29 entrará pelo portão. A R4 olha os `.py`/`.pyw` da
+  raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
+  `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
+  módulo em C nem pelo registro do Windows; a lista controla QUEM chama a gravação, não PARA ONDE ela vai (os
+  módulos liberados aceitam qualquer caminho); os `avaliar_*.py` são liberados por inteiro; e o `main.py`
+  também cria `dados/` ao abrir (via `caminhos_dados.py`).
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
   enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
   `PROVEDORES_NUVEM` (`provedores.py`, reexportada por `ai_engine.py`) e cada um é um domínio separado: o
@@ -245,7 +278,11 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   apaga** esses arquivos; só o Flavio copia (com backup), confere com `status` e
   `fatos`, e decide quando remover as cópias antigas. A pasta é criada vazia e só
   recebe arquivos quando algo é gravado. Os testes e os scripts de avaliação usam
-  sempre arquivos temporários: nenhum teste pode gravar nos arquivos reais.
+  sempre arquivos temporários: nenhum teste pode gravar nos arquivos reais. **Âncora (item 11b2, A5):**
+  `dados/` e os arquivos antigos ficam na **pasta do programa**, não na pasta de onde ele foi aberto: rodar
+  o `main.py` de outra pasta não abre mais memória e fatos vazios nem grava a auditoria em outro lugar
+  (`caminhos_dados.pasta_raiz`; a suíte a troca pela pasta atual, ou por uma pasta temporária se o teste
+  roda na pasta do projeto). Quem roda da pasta do projeto não vê diferença.
 - **Auditoria do próprio código (T20b):** `auditar codigo` é a ferramenta `auditar_codigo`
   (`leitura`, sem argumentos) do portão. Lê como texto, sem importar nem executar, só a lista
   fechada `LEITURA_PERMITIDA` de `auditoria_codigo.py`: na raiz (sem subpastas) `.py`, `.pyw`,
@@ -255,7 +292,8 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   ou outra pasta `dados*`, `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`,
   `quantum_experiencias*`, `.env*`, o resto do `.git/`, `avaliacoes/`, `biblioteca/` nem atalhos;
   o que fica de fora assim aparece só pelo nome em "Não verificado" e a regra afetada sai como
-  INCOMPLETA. A saída (arquivo, linha e regra; nunca o valor de uma chave) só aparece na tela:
+  INCOMPLETA. Regras: R1 execução dinâmica, R2 formato de chave, R3 dado pessoal e Git e, desde o item
+  11b2, R4 gravação em disco (ver "Gravações em disco aceitas"). A saída (arquivo, linha e regra; nunca o valor de uma chave) só aparece na tela:
   não vai a modelo, nuvem, memória, fatos nem à auditoria do portão, que guarda só a ação. Fica
   fora do planejador (I2) e da A2. Detalhes e limites em `docs/t20b_auditoria_codigo.md`.
 
@@ -294,7 +332,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `auditoria_codigo.py` (a auditoria do próprio código, T20b: a lista fechada do que pode ser
   lido do disco e do que nunca é lido) e `tests/test_t20b_auditoria_codigo.py` (os testes que
   provam, com um espião, que nada proibido é aberto nem listado, que o valor de uma chave nunca
-  aparece e que a ferramenta só lê). Os trechos do `main.py` que ligam a ferramenta
+  aparece e que a ferramenta só lê). A lista fechada `GRAVACAO_PERMITIDA` da R4 faz parte dele: ampliá-la
+  é ampliar o que o QUANTUM pode gravar, e o teste golden dela fica em `tests/test_item11b2_ligacao.py`.
+  Os trechos do `main.py` que ligam a ferramenta
   (`mostrar_auditoria_codigo`, `_PADRAO_AUDITAR_CODIGO` e a linha `REGISTRO_AUDITORIA_CODIGO` do
   registro no `Nucleo`) seguem a mesma regra de revisão: é ali que a saída poderia ser desviada
   para um modelo ou para a memória;
@@ -309,6 +349,13 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `analisar nuvem` seguem a mesma regra de revisão;
 - `tests/test_item11b_portao_v2.py` (os testes do portão v2: `leitura_externa`, `verificar`,
   `reverter`, `desfazer`, simulação inteira, Ctrl+C e registro sem nome repetido);
+- `tests/test_item11b2_ligacao.py` (o portão v2 ligado ao resto: o golden do registro real, as quatro
+  consultas externas pelo portão e auditadas, o comando `desfazer`, a âncora de `dados/` e a regra R4). Os
+  trechos do `main.py` que fazem essa ligação (`registro_leituras_externas`, `_propor_leitura_externa`, o
+  ramo `leitura_externa` do `_tratar_proposta`, `_mostrar_erro_pesquisa_web`, `_comando_desfazer` e a
+  montagem do registro com `montar_registro`) seguem a mesma regra de revisão. O
+  `tests/test_t21_compreensao.py` só mudou o ajudante que finge o portão: as quatro consultas externas
+  agora usam o portão de verdade;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
@@ -322,7 +369,9 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   de perguntar. `alteracao_reversivel` mostra a simulação INTEIRA (acima de 2.000
   caracteres ou 40 linhas a ação não executa), exige "sim" digitado no terminal,
   depois confere o resultado com `verificar` e guarda um recibo só na memória; o
-  `desfazer` é uma ação nova, com "sim", só para recibos desta sessão. Cada ferramenta
+  `desfazer` é uma ação nova, com "sim", só para recibos desta sessão (comando digitado
+  `desfazer [código]`, fora da A2 e do planejador; hoje a lista fica vazia porque nenhuma ferramenta altera
+  algo antes da T29). Cada ferramenta
   declara os campos que o seu risco exige (`simular`, `destino`, `verificar`,
   `reverter`); o portão não abre com ferramenta mal declarada. `irreversivel_ou_rede`
   exige simulação (dry-run) e a frase `CONFIRMO A ACAO IRREVERSIVEL`. Ctrl+C numa

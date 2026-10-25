@@ -177,6 +177,15 @@ toda categoria Unicode "C" (controle, formato, uso privado, substituto, não atr
 linha e de parágrafo; só a quebra de linha e a tabulação passam. `montar_registro` está em `autorizacao.py`; o `main.py` passa a
 usá-lo no 11b2. Depois da revisão independente: `leitura_externa` recusa nome de argumento que pareça segredo (o valor sairia inteiro mas seria mascarado na tela); as funções da ferramenta (`simular`, `executar`, `verificar`, `reverter`) recebem cópias JSON, então nenhuma muda a ação aprovada; o recibo com texto invisível ou chave de segredo é tratado como inválido e o `desfazer` o mostra inteiro.
 
+**Como ficou a ligação (item 11b2, 25/10/2026, v1.33.0).** O `main.py` monta o registro com `montar_registro`
+(A4) e acrescenta as 4 ferramentas `leitura_externa` (`pesquisar_web` → Tavily, `consultar_wikipedia` → Wikipédia,
+`buscar_artigos` → OpenAlex, `consultar_cve` → NVD; A6): o s/n do `_tratar_proposta` e dos comandos exatos virou o do
+portão; o `ler` ficou como estava (D2). O executor de cada consulta só roda por dentro do `executar` da ferramenta
+(um teste por AST confere; a única exceção é o aviso de erro de uma pesquisa que não sairia: consulta vazia,
+longa demais ou sem chave, que passa pelo orquestrador mas não chega à rede); a auditoria passa a guardar a consulta digitada. Comando `desfazer [código]` só digitado.
+`dados/` ancorado na pasta do programa (A5, `caminhos_dados.pasta_raiz`); regra R4 na auditoria do código e as quatro
+gravações em disco nomeadas no `PROJETO.md` (A7). Teste golden com as 12 ferramentas reais (A4).
+
 ## 7. Decisões (D1–D6 aprovadas pelo Flavio em 24/10/2026, todas como recomendado)
 
 - **D1. Ordem:** fazer a **11a** (A1, proxy) já e a **11b** (portão v2: §5, §6, A2 a A7) antes da T29.

@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from ai_engine import ErroProvedor
-from caminhos_dados import caminho_dados, garantir_pasta
+from caminhos_dados import ancorar, caminho_dados, garantir_pasta
 from limpeza_texto import limpar_linha, limpar_paragrafos, tem_invisiveis
 from relevancia import avaliar_resultados
 
@@ -207,7 +207,7 @@ def _gravar_retorno_bruto(pergunta, dados, parametros=None):
             "parametros": parametros or {},
             "resposta_bruta": dados,
         }
-        with open(ARQUIVO_RETORNO_BRUTO, "w", encoding="utf-8") as arquivo:
+        with open(ancorar(ARQUIVO_RETORNO_BRUTO), "w", encoding="utf-8") as arquivo:
             json.dump(registro, arquivo, ensure_ascii=False, indent=2)
     except (OSError, TypeError, ValueError):
         pass

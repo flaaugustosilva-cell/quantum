@@ -111,24 +111,24 @@ class TestRegraDeEscolha(BaseTemporaria):
 
     def test_usa_dados_quando_o_arquivo_existe_la(self):
         self.escrever(MEMORY_FILE, b"novo")
-        self.assertEqual(resolver_caminho(MEMORY_FILE), MEMORY_FILE)
+        self.assertEqual(resolver_caminho(MEMORY_FILE), os.path.abspath(MEMORY_FILE))
 
     def test_usa_o_antigo_quando_so_ele_existe(self):
         self.escrever(NOME_MEMORIA, b"antigo")
-        self.assertEqual(resolver_caminho(MEMORY_FILE), NOME_MEMORIA)
+        self.assertEqual(resolver_caminho(MEMORY_FILE), os.path.abspath(NOME_MEMORIA))
 
     def test_dados_vence_quando_os_dois_existem(self):
         self.escrever(NOME_MEMORIA, b"antigo")
         self.escrever(MEMORY_FILE, b"novo")
-        self.assertEqual(resolver_caminho(MEMORY_FILE), MEMORY_FILE)
+        self.assertEqual(resolver_caminho(MEMORY_FILE), os.path.abspath(MEMORY_FILE))
 
     def test_usa_dados_quando_nao_existe_em_lugar_nenhum(self):
-        self.assertEqual(resolver_caminho(MEMORY_FILE), MEMORY_FILE)
+        self.assertEqual(resolver_caminho(MEMORY_FILE), os.path.abspath(MEMORY_FILE))
 
     def test_pasta_dados_vazia_nao_esconde_o_antigo(self):
         os.makedirs("dados")
         self.escrever(NOME_MEMORIA, b"antigo")
-        self.assertEqual(resolver_caminho(MEMORY_FILE), NOME_MEMORIA)
+        self.assertEqual(resolver_caminho(MEMORY_FILE), os.path.abspath(NOME_MEMORIA))
 
     def test_caminho_explicito_passa_sem_alteracao(self):
         # Mesmo que exista um arquivo com o mesmo nome na raiz.
@@ -397,7 +397,7 @@ class TestMain(BaseTemporaria):
         self.rodar_main([], portao=criar)
         self.assertEqual(
             criar.call_args.kwargs["arquivo_auditoria"],
-            os.path.join("dados", NOME_AUDITORIA),
+            os.path.abspath(os.path.join("dados", NOME_AUDITORIA)),
         )
         self.assertTrue(os.path.isdir("dados"))
 
@@ -406,7 +406,8 @@ class TestMain(BaseTemporaria):
         criar = MagicMock()
         saida = self.rodar_main([], portao=criar)
         self.assertEqual(
-            criar.call_args.kwargs["arquivo_auditoria"], NOME_AUDITORIA)
+            criar.call_args.kwargs["arquivo_auditoria"],
+            os.path.abspath(NOME_AUDITORIA))
         self.assertFalse(os.path.exists("dados"))
         self.assertIn(NOME_AUDITORIA, saida)  # o aviso cita o arquivo antigo
 

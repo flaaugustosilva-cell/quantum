@@ -126,7 +126,12 @@ from memory import (
     selecionar_historico,
 )
 from verifier import montar_prompt_verificacao, analisar_resultado_verificacao
-from web_search import MAX_CONSULTA as MAX_CONSULTA_PESQUISA, pesquisar_web, servico_pesquisa_web
+from web_search import (
+    MAX_CONSULTA as MAX_CONSULTA_PESQUISA,
+    TAVILY_URL,
+    pesquisar_web,
+    servico_pesquisa_web,
+)
 from trava_execucao import AVISO as AVISO_EXECUCAO_FALSA, NOTA_MEMORIA as NOTA_EXECUCAO_FALSA, afirma_execucao
 from caso_recente import (
     ANALISE_BLOQUEADA,
@@ -141,10 +146,24 @@ from caso_recente import (
     eh_pedido_de_conclusao,
     resposta_para_conclusao,
 )
-from consulta_cve import buscar_cve, normalizar_codigo
-from fontes_cientificas import MAX_TERMO as MAX_TERMO_FONTE, buscar_artigos, buscar_wikipedia
+from consulta_cve import NVD_API, buscar_cve, normalizar_codigo
+from fontes_cientificas import (
+    MAX_TERMO as MAX_TERMO_FONTE,
+    OPENALEX_API,
+    WIKIPEDIA_API,
+    buscar_artigos,
+    buscar_wikipedia,
+)
 from orchestrator import Orchestrator
-from autorizacao import PortaoAutorizacao, REGISTRO_FERRAMENTAS
+from autorizacao import (
+    Ferramenta,
+    MAX_ARGUMENTO_EXTERNA,
+    PortaoAutorizacao,
+    REGISTRO_FERRAMENTAS,
+    RISCO_LEITURA_EXTERNA,
+    TAMANHO_CODIGO_CURTO,
+    montar_registro,
+)
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from auditoria_codigo import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDITORIA_CODIGO,
@@ -229,7 +248,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.32.2"
+VERSAO = "1.33.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -919,6 +938,9 @@ _PADRAO_FONTE_CIENTIFICA = re.compile(
 )
 # "cve CVE-2021-44228" (T20a). Só o código validado sai; o resto é recusado antes do s/n.
 _PADRAO_CVE_COMANDO = re.compile(r"cve(?:\s+(?P<codigo>\S+))?", re.IGNORECASE)
+# Item 11b2: `desfazer` ou `desfazer <código>`. Só digitado: fora da A2 e do planejador.
+_PADRAO_DESFAZER = re.compile(
+    r"desfazer(?:\s+(?P<codigo>[0-9a-f]{1,64}))?[\s.!]*", re.IGNORECASE)
 _PADRAO_LEITOR_PAGINAS = re.compile(r"ler\s+(\S+)", re.IGNORECASE)
 
 
@@ -1024,6 +1046,97 @@ def consultar_pagina(link, portao, motivo=MOTIVO_LER_COMANDO):
         return None
     mostrar_pagina(resultado)
     return resultado
+
+
+# Item 11b2 (portão v2, A6): as quatro consultas que mandam para fora só um dado curto,
+# digitado pelo Flavio, a um serviço de endereço fixo (nível `leitura_externa`). Governa
+# o sistema (ver PROJETO.md): é aqui que o s/n deixou de ser do `main.py` e passou ao
+# portão (simulação, hash da ação, auditoria). Nenhum destes serviços recebe conversa.
+NOME_PESQUISAR_WEB = "pesquisar_web"
+NOME_CONSULTAR_WIKIPEDIA = "consultar_wikipedia"
+NOME_BUSCAR_ARTIGOS = "buscar_artigos"
+NOME_CONSULTAR_CVE = "consultar_cve"
+
+# A pesquisa web só tem um serviço (a Tavily). Um serviço novo seria outra ferramenta.
+SERVICO_PESQUISA_WEB = "tavily"
+
+# Comando do terminal (ou da proposta A2/plano) -> (ferramenta do portão, nome do argumento).
+_FERRAMENTA_DO_COMANDO = {
+    "pesquisar": (NOME_PESQUISAR_WEB, "consulta"),
+    "wikipedia": (NOME_CONSULTAR_WIKIPEDIA, "termo"),
+    "artigos": (NOME_BUSCAR_ARTIGOS, "termo"),
+    "cve": (NOME_CONSULTAR_CVE, "codigo"),
+}
+
+
+def _simulacao_leitura_externa(servico, endereco, descricao, valor):
+    """Texto da simulação (dry-run) de uma leitura externa: o que sairia e para onde."""
+    return (
+        f"Enviaria {descricao} «{valor}» para {servico} ({endereco}), por HTTPS. "
+        "Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o "
+        "programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos "
+        "nem memória. O resultado só aparece na tela."
+    )
+
+
+def registro_leituras_externas(nucleo):
+    """As quatro ferramentas `leitura_externa` do portão.
+
+    O `executar` de cada uma chama o executor do `Nucleo` (que busca, mostra na tela e
+    guarda a última fonte, como sempre), mas só DEPOIS do `s`/`sim` do portão. O
+    executor é procurado na hora da chamada, não aqui.
+    """
+
+    def pesquisar_web_externa(consulta):
+        nucleo._executar_pesquisa_web(f"pesquisar {consulta}", SERVICO_PESQUISA_WEB)
+        return {"mostrado_na_tela": True}
+
+    def consultar_wikipedia(termo):
+        nucleo._executar_fonte_cientifica("wikipedia", termo)
+        return {"mostrado_na_tela": True}
+
+    def buscar_artigos_externo(termo):
+        nucleo._executar_fonte_cientifica("artigos", termo)
+        return {"mostrado_na_tela": True}
+
+    def consultar_cve(codigo):
+        nucleo._executar_cve(codigo)
+        return {"mostrado_na_tela": True}
+
+    return {
+        NOME_PESQUISAR_WEB: Ferramenta(
+            nome=NOME_PESQUISAR_WEB,
+            risco=RISCO_LEITURA_EXTERNA,
+            executar=pesquisar_web_externa,
+            simular=lambda consulta: _simulacao_leitura_externa(
+                "Tavily", TAVILY_URL, "a consulta", consulta),
+            destino="Tavily",
+        ),
+        NOME_CONSULTAR_WIKIPEDIA: Ferramenta(
+            nome=NOME_CONSULTAR_WIKIPEDIA,
+            risco=RISCO_LEITURA_EXTERNA,
+            executar=consultar_wikipedia,
+            simular=lambda termo: _simulacao_leitura_externa(
+                "Wikipédia", WIKIPEDIA_API, "o termo", termo),
+            destino="Wikipédia",
+        ),
+        NOME_BUSCAR_ARTIGOS: Ferramenta(
+            nome=NOME_BUSCAR_ARTIGOS,
+            risco=RISCO_LEITURA_EXTERNA,
+            executar=buscar_artigos_externo,
+            simular=lambda termo: _simulacao_leitura_externa(
+                "OpenAlex", OPENALEX_API, "o termo", termo),
+            destino="OpenAlex",
+        ),
+        NOME_CONSULTAR_CVE: Ferramenta(
+            nome=NOME_CONSULTAR_CVE,
+            risco=RISCO_LEITURA_EXTERNA,
+            executar=consultar_cve,
+            simular=lambda codigo: _simulacao_leitura_externa(
+                "NVD", NVD_API, "o código", codigo),
+            destino="NVD",
+        ),
+    }
 
 
 class EstadoVerificacao:
@@ -1334,25 +1447,30 @@ class Nucleo:
                 lambda *textos: contem_dado_pessoal_nuvem(fatos, *textos),
             )
             portao = PortaoAutorizacao(
-                registro={
-                    **REGISTRO_FERRAMENTAS,
-                    **REGISTRO_PERCEPCAO,
+                # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
+                # dicionários com `**` trocava a ferramenta anterior em silêncio).
+                registro=montar_registro(
+                    REGISTRO_FERRAMENTAS,
+                    REGISTRO_PERCEPCAO,
                     # T20b: `auditar codigo` (leitura, sem argumentos).
-                    **REGISTRO_AUDITORIA_CODIGO,
+                    REGISTRO_AUDITORIA_CODIGO,
                     # Item 10: `biblioteca` (duas ferramentas de leitura). Fora do
                     # catálogo do planejador e das propostas por frase.
-                    **biblioteca.REGISTRO_BIBLIOTECA,
-                    **REGISTRO_LEITOR_PAGINAS,
+                    biblioteca.REGISTRO_BIBLIOTECA,
+                    REGISTRO_LEITOR_PAGINAS,
+                    # Item 11b2: `pesquisar`, `wikipedia`, `artigos` e `cve`
+                    # (leitura_externa: o s/n é do portão).
+                    registro_leituras_externas(self),
                     # T21 fase 1b: `analisar nuvem` (irreversivel_ou_rede). Os
                     # fatos são lidos na hora de cada pedido.
-                    **registro_analise_nuvem(
+                    registro_analise_nuvem(
                         lambda prompt: engine.gerar_analise_nuvem(prompt),
                         lambda *textos: contem_dado_pessoal_nuvem(fatos, *textos),
                     ),
                     # Item 4c: modo automático (irreversivel_ou_rede)
-                    **registro_modo_automatico(_callback_ativar),
-                    **registro_sintese,
-                },
+                    registro_modo_automatico(_callback_ativar),
+                    registro_sintese,
+                ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
             )
@@ -1855,12 +1973,9 @@ class Nucleo:
 
     def _executar_cve(self, codigo):
         """Mostra o resultado do NVD. Só na tela: não vira `ultima_fonte`, não vai
-        a modelo, memória nem fatos."""
-        try:
-            resultado = buscar_cve(codigo)
-        except KeyboardInterrupt:
-            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
-            return
+        a modelo, memória nem fatos. Só roda por dentro do portão (ferramenta
+        `consultar_cve`); o Ctrl+C sobe até o portão, que o registra."""
+        resultado = buscar_cve(codigo)
         if not resultado["success"]:
             if resultado.get("vazio"):
                 escrever(f"\n⚠️ {resultado['error']}\n")
@@ -1872,36 +1987,35 @@ class Nucleo:
         )
 
     def _executar_fonte_cientifica(self, tipo_fonte, termo):
-        try:
-            nome_fonte = tipo_fonte.lower()
-            resultado_fonte = consultar_fonte_cientifica(
-                nome_fonte,
-                (termo or "").strip(),
+        """Só roda por dentro do portão (ferramentas `consultar_wikipedia` e
+        `buscar_artigos`); o Ctrl+C sobe até o portão, que o registra."""
+        nome_fonte = tipo_fonte.lower()
+        resultado_fonte = consultar_fonte_cientifica(
+            nome_fonte,
+            (termo or "").strip(),
+        )
+        if isinstance(resultado_fonte, dict) and resultado_fonte.get("success"):
+            tipo = (
+                "wikipedia"
+                if nome_fonte in {"wikipedia", "wikipédia"}
+                else "artigos"
             )
-            if isinstance(resultado_fonte, dict) and resultado_fonte.get("success"):
-                tipo = (
-                    "wikipedia"
-                    if nome_fonte in {"wikipedia", "wikipédia"}
-                    else "artigos"
-                )
-                fontes = (
-                    _fontes_da_wikipedia(resultado_fonte)
-                    if tipo == "wikipedia"
-                    else []
-                )
-                self.ultima_fonte = _criar_registro_fonte(
-                    tipo,
-                    resultado_fonte.get("answer", ""),
-                    fontes,
-                )
-                self._registrar_caso(
-                    tipo, termo, SITUACAO_OK,
-                    fontes=resultado_fonte.get("sources"),
-                )
-            # Recusa ou erro (a tela já disse qual) não mexe no caso: a
-            # `ultima_fonte` também não muda.
-        except KeyboardInterrupt:
-            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+            fontes = (
+                _fontes_da_wikipedia(resultado_fonte)
+                if tipo == "wikipedia"
+                else []
+            )
+            self.ultima_fonte = _criar_registro_fonte(
+                tipo,
+                resultado_fonte.get("answer", ""),
+                fontes,
+            )
+            self._registrar_caso(
+                tipo, termo, SITUACAO_OK,
+                fontes=resultado_fonte.get("sources"),
+            )
+        # Recusa ou erro (a tela já disse qual) não mexe no caso: a
+        # `ultima_fonte` também não muda.
 
     def _executar_leitura_pagina(self, link, motivo=MOTIVO_LER_COMANDO):
         self.interrupcao_confirmacao["ocorreu"] = False
@@ -1932,7 +2046,7 @@ class Nucleo:
         consulta = self.orquestrador.extrair_consulta_pesquisa(entrada)
         if not isinstance(consulta, str) or not consulta:
             # Sem consulta nada é enviado: segue a mensagem de erro de sempre.
-            self._executar_pesquisa_web(entrada)
+            self._mostrar_erro_pesquisa_web(entrada)
             return
         # `isprintable` recusa controle, invisível, uso privado, não atribuído e
         # separadores de linha: o que aparece na tela é o que sai.
@@ -1946,20 +2060,24 @@ class Nucleo:
         if self.orquestrador.extrair_consulta_pesquisa(f"pesquisar {consulta}") != consulta:
             escrever("\n⚠️ Não consegui montar a consulta com segurança; nada foi enviado.\n")
             return
-        # O serviço anunciado na tela é o MESMO que recebe a consulta: ele é
-        # escolhido uma vez, aqui, e segue até o envio.
+        # O serviço anunciado na tela é o MESMO que recebe a consulta: a ferramenta
+        # `pesquisar_web` do portão só fala com a Tavily.
         servico = servico_pesquisa_web()
-        if servico is None or len(consulta) > MAX_CONSULTA_PESQUISA:
+        if servico != SERVICO_PESQUISA_WEB or len(consulta) > MAX_CONSULTA_PESQUISA:
             # Nada sairia: mostra o erro de sempre, sem pedir s/n à toa.
-            self._executar_pesquisa_web(entrada)
+            self._mostrar_erro_pesquisa_web(entrada)
             return
-        destino = nome_do_provedor(servico)
         self._tratar_proposta(PropostaComando(
-            comando="pesquisar", argumento=consulta, nivel=2, destino=destino,
+            comando="pesquisar", argumento=consulta, nivel=2,
+            destino=nome_do_provedor(servico),
             comando_completo=f"pesquisar {consulta}",
-        ), servico_pesquisa=servico)
+        ))
 
     def _executar_pesquisa_web(self, entrada_ou_comando, servico=_SERVICO_NAO_ESCOLHIDO):
+        """Pesquisa e mostra. Com consulta e serviço válidos só roda por dentro do
+        portão (ferramenta `pesquisar_web`); o Ctrl+C sobe até o portão, que o registra.
+        Fora do portão ela só serve para mostrar o erro de uma consulta que NÃO sairia
+        (vazia, longa demais, sem chave): ver `_mostrar_erro_pesquisa_web`."""
         if servico is _SERVICO_NAO_ESCOLHIDO:
             servico = servico_pesquisa_web()
         if servico is not None and self.engine.provedor_atual != servico:
@@ -1967,13 +2085,9 @@ class Nucleo:
                 f"⚠️ A pesquisa web enviará a consulta à "
                 f"{nome_do_provedor(servico)}."
             )
-        try:
-            resultado_pesquisa = self.orquestrador.executar(
-                entrada_ou_comando, servico_pesquisa=servico
-            )
-        except KeyboardInterrupt:
-            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
-            return
+        resultado_pesquisa = self.orquestrador.executar(
+            entrada_ou_comando, servico_pesquisa=servico
+        )
         consulta_caso = resultado_pesquisa.get("query")
         if not isinstance(consulta_caso, str) or not consulta_caso.strip():
             consulta_caso = (
@@ -2367,16 +2481,14 @@ class Nucleo:
         self.ultimo_caso = com_analise(caso, situacao, afirmacoes, hipoteses)
         self._caso_da_fonte = self.ultimo_caso
 
-    def _tratar_proposta(
-        self, proposta, motivo_ler=MOTIVO_LER_COMANDO,
-        servico_pesquisa=_SERVICO_NAO_ESCOLHIDO,
-    ):
+    def _tratar_proposta(self, proposta, motivo_ler=MOTIVO_LER_COMANDO):
         """Trata e executa (ou pede confirmação para) uma proposta de comando (A2).
 
         `motivo_ler` é o que a auditoria do portão registra num `ler` (o
-        planejador do I2 passa `MOTIVO_LER_PLANO`). `servico_pesquisa` é o
-        serviço de pesquisa já anunciado em `proposta.destino`: o envio usa
-        esse mesmo serviço (sem ele, é escolhido na hora do envio).
+        planejador do I2 passa `MOTIVO_LER_PLANO`). Desde o item 11b2, as consultas
+        `pesquisar`, `wikipedia`, `artigos` e `cve` pedem o s/n ao PORTÃO (nível
+        `leitura_externa`, `_propor_leitura_externa`); só o `ler` ainda pergunta aqui
+        e depois passa pela frase de confirmação do portão (decisão D2).
         """
         if proposta.nivel == 1:
             escrever(f"→ Proposta: {proposta.comando_completo}")
@@ -2413,6 +2525,12 @@ class Nucleo:
         escrever(f"→ Proposta: {proposta.comando_completo}")
         artigo = "ao" if proposta.destino in {"OpenAlex", "NVD"} else "à"
         escrever(f"A consulta será enviada {artigo} {proposta.destino}.")
+        if proposta.comando in _FERRAMENTA_DO_COMANDO:
+            self._propor_leitura_externa(proposta.comando, proposta.argumento)
+            return True
+        if proposta.comando != "ler":
+            escrever("\n⚠️ Não sei executar essa proposta; nada foi enviado.\n")
+            return True
         try:
             confirmacao = perguntar("Executar? (s/n): ")
         except (KeyboardInterrupt, EOFError):
@@ -2420,24 +2538,107 @@ class Nucleo:
             return True
 
         if confirmacao.strip().lower() in {"s", "sim"}:
-            if proposta.comando in {"wikipedia", "artigos"}:
-                self._executar_fonte_cientifica(proposta.comando, proposta.argumento)
-            elif proposta.comando == "cve":
-                self._executar_cve(proposta.argumento)
-            elif proposta.comando == "ler":
-                if motivo_ler == MOTIVO_LER_COMANDO:
-                    self._executar_leitura_pagina(proposta.argumento)
-                else:
-                    self._executar_leitura_pagina(proposta.argumento, motivo_ler)
-            elif proposta.comando == "pesquisar":
-                comando_pesquisa = f"pesquisar {proposta.argumento}"
-                if servico_pesquisa is _SERVICO_NAO_ESCOLHIDO:
-                    self._executar_pesquisa_web(comando_pesquisa)
-                else:
-                    self._executar_pesquisa_web(comando_pesquisa, servico_pesquisa)
+            if motivo_ler == MOTIVO_LER_COMANDO:
+                self._executar_leitura_pagina(proposta.argumento)
+            else:
+                self._executar_leitura_pagina(proposta.argumento, motivo_ler)
         else:
             escrever("Operação cancelada.")
         return True
+
+    def _propor_leitura_externa(self, comando, argumento):
+        """Pede ao portão a consulta externa (nível `leitura_externa`) e só mostra o
+        resultado se ele a executou. Governa o sistema (ver PROJETO.md).
+
+        O portão mostra o destino e o dado inteiro, pergunta `s`/`sim`, guarda o hash
+        da ação e grava a auditoria (proposta, decisão e resultado). Aqui só se
+        escolhe a ferramenta e se conta o que aconteceu; a rede só é usada dentro do
+        `executar` da ferramenta, depois da aprovação.
+        """
+        ferramenta, campo = _FERRAMENTA_DO_COMANDO[comando]
+        # O que nada enviaria não vai ao portão: sem pergunta e sem "ok" na auditoria.
+        if len(argumento) > MAX_ARGUMENTO_EXTERNA:
+            escrever(
+                f"\n⚠️ O pedido passa de {MAX_ARGUMENTO_EXTERNA} caracteres; nada foi enviado.\n"
+            )
+            return
+        if comando == "pesquisar" and len(argumento) > MAX_CONSULTA_PESQUISA:
+            self._mostrar_erro_pesquisa_web(f"pesquisar {argumento}")
+            return
+        if comando in {"wikipedia", "artigos"} and len(argumento) > MAX_TERMO_FONTE:
+            escrever(f"\n⚠️ O termo é longo demais (máximo de {MAX_TERMO_FONTE} caracteres).\n")
+            return
+        try:
+            resposta = self.portao.propor(
+                ferramenta,
+                {campo: argumento},
+                motivo=(
+                    f"Comando '{comando}' digitado pelo Flavio (ou proposta que ele "
+                    "confirmou); só o dado mostrado sai do computador."
+                ),
+            )
+        except KeyboardInterrupt:
+            # O portão já gravou "interrompida" na auditoria.
+            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+            return
+        if resposta["executada"]:
+            return
+        if resposta["decisao"] == "negada":
+            escrever("Operação cancelada.")
+        else:
+            escrever(f"\n⚠️ {resposta['erro'] or 'Consulta não autorizada; nada foi enviado.'}\n")
+
+    def _comando_desfazer(self, codigo):
+        """`desfazer` lista e `desfazer <código>` desfaz uma alteração desta sessão.
+
+        Governa o sistema (ver PROJETO.md): só o Flavio digita este comando (ele não
+        existe para a A2 nem para o planejador). O portão guarda os recibos só na
+        memória, mostra o que será desfeito e exige `sim` digitado. Hoje nenhuma
+        ferramenta faz alteração, então a lista fica vazia até a T29.
+        """
+        if not codigo:
+            pendentes = self.portao.recibos_pendentes()
+            if not pendentes:
+                escrever(
+                    "\nNão há nada para desfazer nesta sessão. (Só dá para desfazer "
+                    "uma alteração feita pelo QUANTUM nesta mesma sessão.)\n"
+                )
+                return
+            escrever("\nAlterações desta sessão que ainda podem ser desfeitas:")
+            for item in pendentes:
+                escrever(
+                    f"  {texto_para_tela(item['codigo'])}  "
+                    f"{texto_para_tela(item['ferramenta'])}"
+                )
+            escrever("Para desfazer uma: desfazer <código>\n")
+            return
+        if len(codigo) < TAMANHO_CODIGO_CURTO:
+            escrever(
+                f"\n⚠️ O código tem {TAMANHO_CODIGO_CURTO} caracteres (veja a lista "
+                "com: desfazer); nada foi desfeito.\n"
+            )
+            return
+        try:
+            resposta = self.portao.desfazer(codigo)
+        except KeyboardInterrupt:
+            # O portão já gravou "interrompida" na auditoria.
+            escrever("\nDesfazer interrompido.\n")
+            return
+        if resposta["executada"]:
+            escrever(f"\n✓ {texto_para_tela(resposta['resultado'], 500)}\n")
+        elif resposta["decisao"] == "negada":
+            escrever("Operação cancelada.")
+        else:
+            escrever(f"\n⚠️ {resposta['erro'] or 'Não foi possível desfazer.'}\n")
+
+    def _mostrar_erro_pesquisa_web(self, entrada):
+        """Mostra o erro de um pedido de pesquisa que não sairia do computador
+        (consulta vazia, longa demais ou sem chave da Tavily): não passa pelo portão
+        porque nada é enviado."""
+        try:
+            self._executar_pesquisa_web(entrada)
+        except KeyboardInterrupt:
+            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
 
     # --- Planejador de pedidos (I2) ------------------------------------
     # Etapas do ciclo: compreender -> decidir -> agir (cada passo autorizado).
@@ -2610,18 +2811,19 @@ class Nucleo:
             return True
 
         destino = ferramenta.destino
-        servico_escolhido = _SERVICO_NAO_ESCOLHIDO
         if nome == "pesquisar":
-            # O serviço mostrado no s/n é o mesmo que recebe a consulta.
-            servico_escolhido = servico_pesquisa_web()
-            destino = (
-                nome_do_provedor(servico_escolhido) if servico_escolhido else "Tavily"
-            )
+            # A ferramenta `pesquisar_web` do portão só fala com a Tavily.
+            servico = servico_pesquisa_web()
+            if servico != SERVICO_PESQUISA_WEB:
+                # Sem chave da Tavily nada sairia: só o erro de sempre, sem s/n.
+                self._mostrar_erro_pesquisa_web(f"pesquisar {argumento}")
+                return False
+            destino = nome_do_provedor(servico)
         fonte_antes = self.ultima_fonte
         self._tratar_proposta(PropostaComando(
             comando=comando, argumento=argumento, nivel=2, destino=destino,
             comando_completo=comando_equivalente(passo),
-        ), motivo_ler=MOTIVO_LER_PLANO, servico_pesquisa=servico_escolhido)
+        ), motivo_ler=MOTIVO_LER_PLANO)
         # Os executores gravam `ultima_fonte` só quando a consulta deu certo:
         # recusa do usuário, erro e Ctrl+C deixam tudo como estava.
         return self.ultima_fonte is not fonte_antes
@@ -2674,6 +2876,10 @@ class Nucleo:
             portao.acionar_freio()
             self.estado_automatico.freio_acionado = True
             escrever(f"\n🛑 {MSG_FREIO}\n")
+            return True
+        comando_desfazer = _PADRAO_DESFAZER.fullmatch(entrada)
+        if comando_desfazer and not entrada.endswith("?"):
+            self._comando_desfazer(comando_desfazer["codigo"])
             return True
         if re.fullmatch(r"analisar[\s.!]*", sem_acentos(entrada)):
             try:
@@ -2921,7 +3127,10 @@ class Nucleo:
                 proposta = identificar_proposta(
                     entrada, servico_pesquisa=nome_servico_pesq
                 )
-                return self._tratar_proposta(proposta, servico_pesquisa=servico_pesq)
+                if servico_pesq != SERVICO_PESQUISA_WEB:
+                    # Sem chave da Tavily nada sairia: só o erro de sempre, sem s/n.
+                    self._mostrar_erro_pesquisa_web(f"pesquisar {proposta.argumento}")
+                    return True
             return self._tratar_proposta(proposta)
 
         # Tarefa C: o caso vale só até a próxima mensagem que vá ao planejador ou

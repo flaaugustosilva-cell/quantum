@@ -49,7 +49,7 @@ da raiz (com backup).
 | 11 | ~~**Auditoria de marco**~~ **feita em 24/10** (`docs/auditoria_marco.md`): 0 crítico, 1 alto (A1), 5 médios; desenho de `leitura_externa` e verificar/reverter (§5–6). Decisões D1–D6 aprovadas pelo Flavio em 24/10 | verificar / proposta | — |
 | 11a | ~~**Proxy do sistema** (A1)~~ **feita em 24/10 (v1.32.1, ramo `item11a-proxy`)**; falta o "pode juntar" | verificar / observação | — |
 | 11b1 | ~~**Portão v2, o portão** (`autorizacao.py`)~~ **feito em 25/10 (v1.32.2, ramo `item11b1-portao-v2`)**; falta o "pode juntar" | verificar→agir / execução autorizada | — |
-| 11b2 | **Portão v2, a ligação:** as 4 ferramentas `leitura_externa` no `main.py` no lugar do s/n do `_tratar_proposta`, comando `desfazer`, golden do registro com `montar_registro`, `dados/` ancorado (A5), regra R4 (A7). **Antes da T29** (aguarda o 11b1 no `main`) | verificar→agir / execução autorizada | Código: Sonnet alto; revisão: Opus alto |
+| 11b2 | ~~**Portão v2, a ligação**~~ **feito em 25/10 (v1.33.0, ramo `item11b2-portao-v2-ligacao`)**; falta o "pode juntar" | verificar→agir / execução autorizada | — |
 | 12 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
 | 13 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível (só depois da 11b) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
 | 14 | **T30 fase 2** — aprovar ações pela interface (só depois da T29, com desenho Opus alto) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |

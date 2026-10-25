@@ -360,3 +360,29 @@ Texto original da seção T20 do `BACKLOG-REFERENCIA.md`, sem reescrever. Desenh
   Saída: lista arquivo:linha, só na tela e na auditoria; **nunca** vai a modelo
   ou nuvem; nunca lê `quantum_memory*`/`quantum_facts*`. Etapa: investigar;
   autonomia: diagnóstico. Desenho do registro: Opus alto; código: Sonnet médio.
+
+### P1 — filtro de dado sensível nas consultas externas (Opus, esforço alto; versão v1.33.1)
+
+**Problema:** o `privacidade.py` só conhece nome, fatos salvos e autoapresentação. As consultas `pesquisar`,
+`wikipedia` e `artigos` (`main.py`: `_executar_pesquisa_web` e `_executar_fonte_cientifica`) saem para
+Tavily, Wikipédia e OpenAlex sem checar dado sensível; a única barreira é o s/n do portão.
+
+**Fazer:**
+1. Em `privacidade.py`, função pura `motivo_bloqueio_consulta_externa(fatos, consulta)` que devolve um motivo
+   curto (ou `None`) para: CPF (com ou sem pontuação), e-mail, telefone brasileiro, chave ou token (prefixos
+   `gsk_`, `tvly-`, `sk-`, ou trecho após "senha", "chave", "token"), caminho local do Windows
+   (`C:\Users\...`), e o nome ou fatos salvos (reaproveite o que existe).
+2. Reaproveite os padrões da regra R9 do `modo_automatico.py` (~linha 297); se mover exigir mexer no
+   `modo_automatico.py`, mostre o plano antes.
+3. Chame a função ANTES da simulação do portão e de qualquer rede, nos 3 caminhos: comando exato, frase normal
+   (I2b e A2) e plano do planejador; ache o ponto comum mais baixo e prove com teste que cada caminho passa por
+   ele. Com motivo: não envia, mostra o motivo, diz "reescreva sem o dado", não pede s/n; a mensagem nunca
+   repete o dado e nada vai a disco.
+4. Números científicos NÃO bloqueiam (6,022e23; 299 792 458; 3,14159; datas; "CAS 7732-18-5").
+5. `tests/test_p1_consulta_externa.py` com ao menos 10 casos que bloqueiam, 10 que passam e testes com mock
+   (sem rede) dos 3 caminhos.
+6. NÃO alterar chat na nuvem, verificação cruzada, Plano B, analisar e sintetizar; só descrever no relatório o
+   que ainda fica sem filtro.
+7. Versão v1.33.1.
+
+(Feita em 25/10/2026, v1.33.1; ver `HISTORICO.md` e `docs/p1_filtro_consulta_externa.md`.)

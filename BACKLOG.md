@@ -18,7 +18,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
   (modelo, fonte ou meta). O critério de pronto nunca muda depois de medir.
 - O que depende de algo fora do nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
 
-**Ordem sugerida (25/10):** P1, P2, P3, P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. Linhas P1 a P5: achados das auditorias de 25/10. Para começar cada tarefa, digite `/proxima` (ver `CLAUDE.md`).
+**Ordem sugerida (25/10):** P2, P3, P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. Linhas P2 a P5 (a P1 foi feita em 25/10, v1.33.1): achados das auditorias de 25/10. Para começar cada tarefa, digite `/proxima` (ver `CLAUDE.md`).
 
 "Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar → aprender;
 "autonomia" é observação → diagnóstico → proposta → execução autorizada.
@@ -52,7 +52,6 @@ da raiz (com backup).
 | 11a | ~~**Proxy do sistema** (A1)~~ **feita em 24/10 (v1.32.1, ramo `item11a-proxy`, juntada)** | verificar / observação | — |
 | 11b1 | ~~**Portão v2, o portão** (`autorizacao.py`)~~ **feito em 25/10 (v1.32.2, ramo `item11b1-portao-v2`, juntado)** | verificar→agir / execução autorizada | — |
 | 11b2 | ~~**Portão v2, a ligação**~~ **feito em 25/10 (v1.33.0, ramo `item11b2-portao-v2-ligacao`, juntado)** | verificar→agir / execução autorizada | — |
-| P1 | **Filtro de dado sensível** em `pesquisar`/`wikipedia`/`artigos`, antes do portão e da rede. Detalhes: `BACKLOG-REFERENCIA.md`, "P1 a P5" | decidir→verificar / execução autorizada | Opus alto + revisão independente |
 | P2 | **Medições sem "s" automático:** `avaliar_roteiro.py` e `avaliar_t21.py` passam a perguntar UMA vez ao Flavio | verificar / execução autorizada | Sonnet médio + revisão Opus alto |
 | P3 | **Envios à nuvem com linha na auditoria**, filtro na verificação cruzada e função `verificar` nas 4 consultas | agir→verificar / execução autorizada | Desenho: Opus máximo; código: Sonnet alto; revisão: Opus alto |
 | P4 | **Regra 10 do prompt vale só para o nome** (respostas antigas não contam como fato); depois, roteiro em 2 rodadas | compreender→verificar / diagnóstico | Sonnet médio + medição do Flavio |

@@ -448,7 +448,9 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   hipótese; o Flavio avalia se serviu. Etapa: aprender. Autonomia: proposta.
 
 ### T29 — Primeira ferramenta de alteração
-- **Depende da auditoria de marco.** Ferramenta de risco `alteracao_reversivel` no
+- **Depende da 11b (portão v2, `docs/auditoria_marco.md` §6: simulação inteira, `verificar`, recibo e
+  `desfazer`; a pasta restrita ancorada na pasta do programa e protegida contra atalho e junção na pasta e
+  nos pais).** A auditoria de marco foi feita em 24/10. Ferramenta de risco `alteracao_reversivel` no
   registro do portão: **cria um arquivo novo** numa pasta restrita (nome da pasta e
   forma da reversão definidos no desenho). Nunca sobrescreve, nunca apaga, nunca toca
   nos arquivos que governam o sistema.
@@ -561,6 +563,8 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## Depois
 
+- **Auditoria de marco: o que ficou (24/10/2026; registrado, NÃO feito).** Detalhes em `docs/auditoria_marco.md` §3. (A9) 136 testes falam com o Ollama local ao abrir o `Nucleo`: simular o `status` no ajudante dos testes e criar um teste-sentinela de `socket`. (A10) Testes que imprimem direto na tela quebram com saída não UTF-8 (redirecionar no PowerShell 5.1): capturar a saída. (A11) Dependências indiretas sem versão nem hash: entra na T31. (A12) O `deny` do `.claude/settings.json` não barra comando de terminal nem cópias antigas `quantum_*` da raiz: limite aceito, a regra escrita vale. Sonnet médio.
+
 - **Resposta externa muito aninhada ou sem limite de tamanho (achado da revisão da T20a, 23/10/2026;
   registrado, NÃO feito).** `_baixar_json` (`fontes_cientificas.py`), usado por `wikipedia`, `artigos` e
   `cve`, chama `resposta.json()` sem limite de bytes e só trata `ValueError`: um JSON aninhado fundo
@@ -569,8 +573,8 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   `RecursionError` como "resposta inválida" (como já fazem `planejador.py` e `auditoria_codigo.py`) e
   testar com JSON aninhado e resposta grande simulados. Sonnet médio.
 - **T20b: o que ficou para depois (23/10/2026, v1.22.0; registrado, NÃO feito).** (1) Regras para os
-  `.ps1` (`Invoke-Expression`/`iex`, baixar e executar), útil para a T31. (2) Mapa de quais arquivos usam
-  a rede (`httpx`, `ollama`, `socket`…), para a auditoria de marco (item 11). (3) Resumo dos achados
+  `.ps1` (`Invoke-Expression`/`iex`, baixar e executar), útil para a T31. (2) ~~Mapa de quais arquivos usam
+  a rede~~ **feito na auditoria de marco** (`docs/auditoria_marco.md` §4). (3) Resumo dos achados
   (só as contagens) na auditoria do portão: pede mudar o `autorizacao.py`. (4) A2 ou planejador
   chamando `auditar codigo` (hoje só o comando exato). (5) Limites aceitos: nome montado na hora,
   chave sem prefixo fora de variável, só o `.gitignore` da raiz e pasta nova fora da lista fechada não
@@ -579,7 +583,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   se acrescenta a linha ou apaga a cópia depois de conferir. (7) Da revisão independente: o portão
   não grava "resultado" quando uma ferramenta é interrompida por Ctrl+C (`KeyboardInterrupt` não é
   `Exception`); a auditoria fica com "proposta" sem "resultado". Lacuna geral do portão: corrigir
-  pede mudar o `autorizacao.py` (revisão Opus alto). (8) Visto ao rodar a suíte (23/10): algum teste
+  pede mudar o `autorizacao.py` (revisão Opus alto). (8) **Localizado na auditoria de marco (A9): 136 testes, via `engine.status()` ao abrir o `Nucleo`.** Visto ao rodar a suíte (23/10): algum teste
   abre conexão com o Ollama local (`127.0.0.1:11434`, `ResourceWarning` de socket não fechado, logo
   no começo da suíte, provavelmente pelo `main.main()` real). Não sai do computador, mas contradiz o
   "os testes não usam rede nem Ollama" do `PROJETO.md`: achar o teste e simular o cliente.

@@ -51,7 +51,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.31.0)
+## Arquitetura atual (v1.32.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -60,7 +60,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas).
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
@@ -300,6 +300,10 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   (`Nucleo._guardar_pesquisa`, `_mostrar_pesquisas_sessao`, `_pesquisas_para_sintese`, `_sintetizar_nuvem`,
   os comandos `fontes`, `limpar fontes` e `sintetizar` no `_processar` e a linha `registro_sintese` do
   portão) seguem a mesma regra de revisão: a conferência "está na tela" usa o texto guardado por eles;
+- `biblioteca.py` (as nove travas da leitura de `biblioteca/`, item 10) e `tests/test_item10_biblioteca.py`
+  (decisão D5 do item 10; incluído na auditoria de marco, 24/10). Os trechos do `main.py` que ligam as
+  ferramentas, guardam `parte_biblioteca`, decidem o que o `analisar` usa e qual modelo, e a recusa do
+  `analisar nuvem` seguem a mesma regra de revisão;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

@@ -307,15 +307,26 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   (decisão D5 do item 10; incluído na auditoria de marco, 24/10). Os trechos do `main.py` que ligam as
   ferramentas, guardam `parte_biblioteca`, decidem o que o `analisar` usa e qual modelo, e a recusa do
   `analisar nuvem` seguem a mesma regra de revisão;
+- `tests/test_item11b_portao_v2.py` (os testes do portão v2: `leitura_externa`, `verificar`,
+  `reverter`, `desfazer`, simulação inteira, Ctrl+C e registro sem nome repetido);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
 - O modelo e o resto do código só **propõem** ações. Ferramenta fora do
   registro é recusada. O risco que vale é o do registro; declarar outro é
   recusado.
-- `leitura` executa sem perguntar e fica registrada. `alteracao_reversivel`
-  exige "sim" digitado no terminal. `irreversivel_ou_rede` exige simulação
-  (dry-run) e a frase `CONFIRMO A ACAO IRREVERSIVEL`.
+- `leitura` executa sem perguntar e fica registrada. `leitura_externa` (item 11b)
+  manda para fora só um dado curto digitado pelo Flavio, a um serviço de endereço
+  fixo: mostra destino, dado inteiro e simulação e exige `s`/`sim`; dado com caractere
+  de controle, invisível, quebra de linha ou acima de 500 caracteres é recusado antes
+  de perguntar. `alteracao_reversivel` mostra a simulação INTEIRA (acima de 2.000
+  caracteres ou 40 linhas a ação não executa), exige "sim" digitado no terminal,
+  depois confere o resultado com `verificar` e guarda um recibo só na memória; o
+  `desfazer` é uma ação nova, com "sim", só para recibos desta sessão. Cada ferramenta
+  declara os campos que o seu risco exige (`simular`, `destino`, `verificar`,
+  `reverter`); o portão não abre com ferramenta mal declarada. `irreversivel_ou_rede`
+  exige simulação (dry-run) e a frase `CONFIRMO A ACAO IRREVERSIVEL`. Ctrl+C numa
+  ação grava `interrompida` na auditoria e segue.
 - A aprovação vale só para a ação exata (SHA-256 do JSON canônico de
   ferramenta + argumentos), uma única vez, e fica só na memória.
 - A aprovação só nasce da leitura do terminal dentro do portão: nenhum

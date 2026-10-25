@@ -563,15 +563,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## P1 a P5 — achados das auditorias de 25/10/2026 (confirme as linhas antes de usar)
 
-Ordem: P2, P3, P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
-
-### P3 — envios à nuvem com auditoria e filtro
-
-A subida do modo automático (`main.py` ~3207), a verificação cruzada (~1356) e o Plano B (~1321) enviam à nuvem
-sem linha na auditoria; passar a registrar destino, hash da pergunta e motivo; a subida vira ferramenta do
-portão; a verificação cruzada ganha o mesmo filtro de dado sensível da P1; as 4 consultas externas ganham
-função `verificar`. A Groq já está com a retenção zero ligada no console (25/10). Desenho: Opus máximo;
-código: Sonnet alto; revisão: Opus alto.
+Ordem: P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
 
 ### P4 — regra 10 do prompt só para o nome
 
@@ -586,6 +578,8 @@ escrito pelo código, nunca enviado à nuvem; é pré-requisito da T28. Novo loc
 lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus máximo; código: Sonnet alto.
 
 ## Depois
+
+- **P3: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** Assimetria entre `verificar_resposta` e `decidir_plano_b` quanto ao filtro P1: `verificar_resposta` usa `bloqueia_verificacao_cruzada` (B5 + P1: CPF, e-mail, telefone, chave/senha/token, caminho local), enquanto `decidir_plano_b` (`main.py` ~1255) continua usando só `motivo_bloqueio_a_outra_nuvem` (B5); avaliar se o Plano B também deve bloquear quando a pergunta em modo nuvem tiver dado sensível da P1. Sonnet médio.
 
 - **P2: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** (B2) A pergunta única do `avaliar_roteiro.py` vem antes das validações de `executar_roteiro` (modelo com "cloud", nome inválido): o script pergunta e depois recusa. (B4) O `reaplicar` do t21 só é seguro porque `pesquisar_web`, `servico_pesquisa_web` e a Wikipédia estão trocados por falsos; `artigos` e `cve` não estão (nenhum caso os usa hoje): trocar também ou abortar em ferramenta nova. (B5) Com `sim`, o B4 do roteiro grava o `dados/tavily_ultima.json` real; o docstring do `avaliar_roteiro.py` diz que arquivos reais nunca são abertos. Sonnet médio.
 

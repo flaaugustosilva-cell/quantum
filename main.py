@@ -81,11 +81,13 @@ from privacidade import (
     MAX_PALAVRAS_DE_NOME_DITO,
     TEXTO_VERIFICACAO_PULADA,
     bloqueia_envio_a_outra_nuvem,
+    bloqueia_verificacao_cruzada,
     contem_dado_pessoal,
     contem_dado_pessoal_nuvem,
     historico_enviado_ao_provedor,
     motivo_bloqueio_a_outra_nuvem,
     motivo_bloqueio_consulta_externa,
+    motivo_bloqueio_verificacao_cruzada,
     pergunta_se_apresenta,
     sem_acentos_minusculo as _sem_acentos_minusculo,
     trechos_da_apresentacao,
@@ -104,6 +106,7 @@ from modo_automatico import (
     MODELO_LOCAL_RAPIDO,
     MODELO_NUVEM_AUTOMATICO,
     NOME_FERRAMENTA as NOME_FERRAMENTA_MODO_AUTOMATICO,
+    NOME_FERRAMENTA_SUBIDA,
     PORTA_LOCAL_INTELIGENTE,
     PORTA_LOCAL_RAPIDO,
     PORTA_NUVEM,
@@ -163,7 +166,10 @@ from autorizacao import (
     REGISTRO_FERRAMENTAS,
     RISCO_LEITURA_EXTERNA,
     TAMANHO_CODIGO_CURTO,
+    auditar_envio_nuvem,
+    hash_pergunta_nuvem,
     montar_registro,
+    preparar_auditoria_envio_nuvem,
 )
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from auditoria_codigo import (
@@ -249,7 +255,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.33.2"
+VERSAO = "1.33.3"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -982,7 +988,7 @@ def consultar_fonte_cientifica(fonte, termo):
             escrever(f"\n⚠️ {resultado['error']}\n")
         else:
             escrever(f"\n⚠️ {nome} indisponível: {resultado['error']}\n")
-        return None
+        return resultado
     mostrar_resultado_externo(
         f"Resultado da {nome} (conteúdo externo, não verificado):"
         if nome == "Wikipédia"
@@ -1084,29 +1090,70 @@ def _simulacao_leitura_externa(servico, endereco, descricao, valor):
     )
 
 
+def _verificar_leitura_externa(campo, servico, exigir_relevancia=False):
+    """Função `verificar(args, resultado)` das 4 consultas `leitura_externa` (P3 / B4).
+
+    Compara o resultado recebido com o argumento APROVADO em `args[campo]`,
+    conferindo que a consulta teve sucesso, trouxe resposta não vazia, manteve o
+    termo aprovado e (na pesquisa web) passou pelo filtro de relevância.
+    """
+    def verificar(args, resultado):
+        esperado = args.get(campo) if isinstance(args, dict) else None
+        if not isinstance(esperado, str) or not esperado.strip():
+            return False, f"argumento aprovado '{campo}' ausente"
+        if not isinstance(resultado, dict) or resultado.get("success") is not True:
+            erro = (
+                resultado.get("error")
+                if isinstance(resultado, dict) and isinstance(resultado.get("error"), str)
+                else None
+            )
+            return False, erro or f"{servico} não devolveu resultado válido"
+        resposta = resultado.get("answer")
+        if not isinstance(resposta, str) or not resposta.strip():
+            return False, f"{servico} devolveu resposta vazia"
+        consulta_feita = resultado.get("query")
+        if not isinstance(consulta_feita, str) or not consulta_feita.strip():
+            return False, f"{servico} não informou a consulta realizada"
+        if campo == "codigo":
+            if consulta_feita.strip().upper() != esperado.strip().upper():
+                return False, "o código CVE consultado não confere com o aprovado"
+        elif consulta_feita.strip() != esperado.strip():
+            return False, f"o termo consultado em {servico} não confere com o aprovado"
+        if exigir_relevancia:
+            relevancia = resultado.get("relevancia")
+            if isinstance(relevancia, dict) and not relevancia.get("ok", True):
+                return False, relevancia.get("motivo") or "pesquisa sem relevância para a consulta"
+        return True, f"resposta recebida de {servico}"
+
+    return verificar
+
+
 def registro_leituras_externas(nucleo):
     """As quatro ferramentas `leitura_externa` do portão.
 
     O `executar` de cada uma chama o executor do `Nucleo` (que busca, mostra na tela e
     guarda a última fonte, como sempre), mas só DEPOIS do `s`/`sim` do portão. O
-    executor é procurado na hora da chamada, não aqui.
+    executor é procurado na hora da chamada, não aqui. Cada ferramenta confere o
+    resultado em `verificar(args, resultado)` (P3 / B4).
     """
 
     def pesquisar_web_externa(consulta):
-        nucleo._executar_pesquisa_web(f"pesquisar {consulta}", SERVICO_PESQUISA_WEB)
-        return {"mostrado_na_tela": True}
+        resultado = nucleo._executar_pesquisa_web(
+            f"pesquisar {consulta}", SERVICO_PESQUISA_WEB
+        )
+        return resultado if isinstance(resultado, dict) else {"mostrado_na_tela": True}
 
     def consultar_wikipedia(termo):
-        nucleo._executar_fonte_cientifica("wikipedia", termo)
-        return {"mostrado_na_tela": True}
+        resultado = nucleo._executar_fonte_cientifica("wikipedia", termo)
+        return resultado if isinstance(resultado, dict) else {"mostrado_na_tela": True}
 
     def buscar_artigos_externo(termo):
-        nucleo._executar_fonte_cientifica("artigos", termo)
-        return {"mostrado_na_tela": True}
+        resultado = nucleo._executar_fonte_cientifica("artigos", termo)
+        return resultado if isinstance(resultado, dict) else {"mostrado_na_tela": True}
 
     def consultar_cve(codigo):
-        nucleo._executar_cve(codigo)
-        return {"mostrado_na_tela": True}
+        resultado = nucleo._executar_cve(codigo)
+        return resultado if isinstance(resultado, dict) else {"mostrado_na_tela": True}
 
     return {
         NOME_PESQUISAR_WEB: Ferramenta(
@@ -1116,6 +1163,9 @@ def registro_leituras_externas(nucleo):
             simular=lambda consulta: _simulacao_leitura_externa(
                 "Tavily", TAVILY_URL, "a consulta", consulta),
             destino="Tavily",
+            verificar=_verificar_leitura_externa(
+                "consulta", "Tavily", exigir_relevancia=True
+            ),
         ),
         NOME_CONSULTAR_WIKIPEDIA: Ferramenta(
             nome=NOME_CONSULTAR_WIKIPEDIA,
@@ -1124,6 +1174,7 @@ def registro_leituras_externas(nucleo):
             simular=lambda termo: _simulacao_leitura_externa(
                 "Wikipédia", WIKIPEDIA_API, "o termo", termo),
             destino="Wikipédia",
+            verificar=_verificar_leitura_externa("termo", "Wikipédia"),
         ),
         NOME_BUSCAR_ARTIGOS: Ferramenta(
             nome=NOME_BUSCAR_ARTIGOS,
@@ -1132,6 +1183,7 @@ def registro_leituras_externas(nucleo):
             simular=lambda termo: _simulacao_leitura_externa(
                 "OpenAlex", OPENALEX_API, "o termo", termo),
             destino="OpenAlex",
+            verificar=_verificar_leitura_externa("termo", "OpenAlex"),
         ),
         NOME_CONSULTAR_CVE: Ferramenta(
             nome=NOME_CONSULTAR_CVE,
@@ -1140,6 +1192,7 @@ def registro_leituras_externas(nucleo):
             simular=lambda codigo: _simulacao_leitura_externa(
                 "NVD", NVD_API, "o código", codigo),
             destino="NVD",
+            verificar=_verificar_leitura_externa("codigo", "NVD"),
         ),
     }
 
@@ -1310,12 +1363,58 @@ def formatar_tempo_resposta(segundos, medicao=None):
     return linha + "."
 
 
-def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado):
+def _auditoria_nuvem_disponivel(portao, origem, destino, hash_pergunta, motivo):
+    """Confere antes do envio que a auditoria pode ser gravada ('sem auditoria, nada executa')."""
+    try:
+        preparar_auditoria_envio_nuvem(
+            origem=origem,
+            destino=destino,
+            hash_pergunta=hash_pergunta,
+            motivo=motivo,
+            portao=portao,
+            arquivo_auditoria=resolver_caminho(ARQUIVO_AUDITORIA_DADOS),
+        )
+        return True
+    except OSError:
+        escrever("⚠️ Não consegui abrir a auditoria; envio à nuvem cancelado.\n")
+        return False
+
+
+def _registrar_auditoria_nuvem(portao, origem, destino, hash_pergunta, motivo, resultado):
+    """Pede a `auditar_envio_nuvem` (`autorizacao.py`) que grave o envio à nuvem
+    sem o texto da pergunta nem da resposta (P3 / M2)."""
+    try:
+        auditar_envio_nuvem(
+            origem=origem,
+            destino=destino,
+            hash_pergunta=hash_pergunta,
+            motivo=motivo,
+            resultado=resultado,
+            portao=portao,
+            arquivo_auditoria=resolver_caminho(ARQUIVO_AUDITORIA_DADOS),
+        )
+    except OSError:
+        escrever("⚠️ Não consegui gravar a auditoria deste envio à nuvem.\n")
+
+
+def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, portao=None):
     """Manda SÓ esta pergunta à reserva. Devolve a resposta ou None.
 
     O contexto é montado para a reserva: só o histórico e o nome que
-    nasceram nela (regra da T6). O modo atual não muda.
+    nasceram nela (regra da T6). O modo atual não muda. Registra na
+    auditoria destino, hash SHA-256 da pergunta, motivo e resultado (P3 / M2).
     """
+    if portao is not None and portao.freio_acionado:
+        return None
+    hash_pergunta = hash_pergunta_nuvem(entrada)
+    destino_auditoria = nome_do_provedor(reserva)
+    motivo_auditoria = (
+        f"Plano B após falha temporária de {nome_do_provedor(engine.provedor_atual)}"
+    )
+    if not _auditoria_nuvem_disponivel(
+        portao, "plano_b", destino_auditoria, hash_pergunta, motivo_auditoria
+    ):
+        return None
     avisar_plano_b(estado)
     escrever(
         f"↪ Plano B: enviando só esta pergunta {_do(reserva)}, sem o "
@@ -1323,10 +1422,37 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado):
     )
     contexto = preparar_contexto(entrada, fatos, memoria, provedor=reserva)
     try:
-        return engine.gerar_resposta_em(reserva, contexto)
+        resposta = engine.gerar_resposta_em(reserva, contexto)
+    except KeyboardInterrupt:
+        _registrar_auditoria_nuvem(
+            portao,
+            origem="plano_b",
+            destino=destino_auditoria,
+            hash_pergunta=hash_pergunta,
+            motivo=motivo_auditoria,
+            resultado="interrompida",
+        )
+        raise
     except ErroProvedor as erro:
+        _registrar_auditoria_nuvem(
+            portao,
+            origem="plano_b",
+            destino=destino_auditoria,
+            hash_pergunta=hash_pergunta,
+            motivo=motivo_auditoria,
+            resultado="erro_provedor",
+        )
         escrever(f"⚠️ O plano B também falhou: {erro}\n")
         return None
+    _registrar_auditoria_nuvem(
+        portao,
+        origem="plano_b",
+        destino=destino_auditoria,
+        hash_pergunta=hash_pergunta,
+        motivo=motivo_auditoria,
+        resultado="ok" if isinstance(resposta, str) and resposta.strip() else "vazia",
+    )
+    return resposta
 
 
 def _do_servico(nome):
@@ -1335,12 +1461,14 @@ def _do_servico(nome):
 
 
 def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
-                       historico=None):
+                       historico=None, portao=None):
     # Só a pergunta atual e a resposta vão ao verificador, que é sempre
     # OUTRA nuvem. Modo local, verificação desligada ou aviso ainda não
     # dado: nada é enviado.
     verificador = verificador_de(engine.provedor_atual)
     if verificador is None:
+        return "nao_verificada", None
+    if portao is not None and portao.freio_acionado:
         return "nao_verificada", None
     # Sem estado (aviso/ligado) nada é enviado: o padrão é seguro.
     if (
@@ -1349,23 +1477,66 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
         or engine.provedor_atual not in estado.avisados
     ):
         return "nao_verificada", None
-    # Nome ou fatos do usuário na pergunta/resposta: não saem para a outra
-    # nuvem (o aviso promete que seu nome e seus fatos não vão junto). Vale
-    # também o nome dito na frase, mesmo sem estar salvo (B5).
-    if bloqueia_envio_a_outra_nuvem(fatos, entrada, resposta, historico):
+    # Nome ou fatos do usuário na pergunta/resposta, autoapresentação (B5)
+    # ou dado sensível da P1 (CPF, e-mail, telefone, chave/senha/token,
+    # caminho local): não saem para a outra nuvem (P3 / B2).
+    if bloqueia_verificacao_cruzada(fatos, entrada, resposta, historico):
         return "nao_verificada", None
 
     prompt_verificacao = montar_prompt_verificacao(entrada, resposta)
+    hash_pergunta = hash_pergunta_nuvem(entrada)
+    destino_auditoria = nome_do_provedor(verificador)
+    motivo_auditoria = (
+        f"Verificação cruzada da resposta de {nome_do_provedor(engine.provedor_atual)}"
+    )
+    if not _auditoria_nuvem_disponivel(
+        portao, "verificacao_cruzada", destino_auditoria, hash_pergunta, motivo_auditoria
+    ):
+        return "indisponivel", "auditoria indisponivel"
 
     try:
         texto_verificacao = engine.verificar_com_outra_nuvem(prompt_verificacao)
+    except KeyboardInterrupt:
+        _registrar_auditoria_nuvem(
+            portao,
+            origem="verificacao_cruzada",
+            destino=destino_auditoria,
+            hash_pergunta=hash_pergunta,
+            motivo=motivo_auditoria,
+            resultado="interrompida",
+        )
+        raise
     except ErroProvedor as erro:
+        _registrar_auditoria_nuvem(
+            portao,
+            origem="verificacao_cruzada",
+            destino=destino_auditoria,
+            hash_pergunta=hash_pergunta,
+            motivo=motivo_auditoria,
+            resultado="indisponivel",
+        )
         return "indisponivel", str(erro)
 
     diagnostico = analisar_resultado_verificacao(texto_verificacao)
     if diagnostico is None:
+        _registrar_auditoria_nuvem(
+            portao,
+            origem="verificacao_cruzada",
+            destino=destino_auditoria,
+            hash_pergunta=hash_pergunta,
+            motivo=motivo_auditoria,
+            resultado="resposta_invalida",
+        )
         return "resposta_invalida", None
 
+    _registrar_auditoria_nuvem(
+        portao,
+        origem="verificacao_cruzada",
+        destino=destino_auditoria,
+        hash_pergunta=hash_pergunta,
+        motivo=motivo_auditoria,
+        resultado=diagnostico["status"],
+    )
     return diagnostico["status"], diagnostico
 
 
@@ -1440,9 +1611,77 @@ class Nucleo:
                 )
             self.estado_automatico = EstadoModoAutomatico()
             self.modelo_local_fixo = False
+            self._pergunta_subida_pendente = None
 
             def _callback_ativar():
                 self.estado_automatico.ligado = True
+
+            def _validar_subida_pendente(hash_pergunta):
+                pergunta = self._pergunta_subida_pendente
+                if not isinstance(pergunta, str) or not pergunta.strip():
+                    raise ValueError(
+                        "Não há pergunta pendente autorizada para subida automática."
+                    )
+                if hash_pergunta != hash_pergunta_nuvem(pergunta):
+                    raise ValueError(
+                        "O hash da pergunta não confere com a pergunta pendente."
+                    )
+                if not self.estado_automatico.ligado or self.estado_automatico.freio_acionado:
+                    raise ValueError("O modo automático não está habilitado para subir.")
+                if motivo_bloqueio_consulta_externa(self.fatos, pergunta) is not None:
+                    raise ValueError("A pergunta contém dado sensível e não pode subir.")
+                provedores = getattr(self.engine, "provedores", None)
+                prov_nuvem_cfg = (
+                    provedores.get("ollama_nuvem")
+                    if isinstance(provedores, dict) else None
+                )
+                tem_chave = bool(getattr(prov_nuvem_cfg, "api_key", None))
+                porta_atual, _ = decidir_rota(
+                    pergunta,
+                    fatos=self.fatos,
+                    memoria=self.memoria,
+                    estado=self.estado_automatico,
+                    chave_configurada=tem_chave,
+                )
+                if porta_atual != PORTA_NUVEM:
+                    raise ValueError("O porteiro do modo automático recusou a subida.")
+                return pergunta
+
+            def _simular_subida_automatica(hash_pergunta):
+                pergunta = _validar_subida_pendente(hash_pergunta)
+                return (
+                    f"Enviaria só a pergunta «{pergunta}» "
+                    f"(SHA-256 {hash_pergunta[:12]}…) ao Ollama Cloud "
+                    f"({MODELO_NUVEM_AUTOMATICO}), por HTTPS, sem histórico, "
+                    "sem fatos e sem seu nome."
+                )
+
+            def _executar_subida_automatica(hash_pergunta):
+                pergunta = _validar_subida_pendente(hash_pergunta)
+                prompt_nuvem = montar_prompt_nuvem(pergunta)
+                prov_nuvem = self.engine.provedores["ollama_nuvem"]
+                modelo_antigo = prov_nuvem.modelo
+                prov_nuvem.modelo = MODELO_NUVEM_AUTOMATICO
+                try:
+                    resp = prov_nuvem.gerar_resposta(prompt_nuvem)
+                except ErroProvedor as erro:
+                    return {
+                        "success": False,
+                        "answer": None,
+                        "erro": str(erro),
+                        "hash_pergunta": hash_pergunta,
+                        "modelo": MODELO_NUVEM_AUTOMATICO,
+                    }
+                finally:
+                    prov_nuvem.modelo = modelo_antigo
+                self.estado_automatico.subidas_realizadas += 1
+                return {
+                    "success": True,
+                    "answer": resp,
+                    "erro": None,
+                    "hash_pergunta": hash_pergunta,
+                    "modelo": MODELO_NUVEM_AUTOMATICO,
+                }
 
             # S1: `sintetizar nuvem` (irreversivel_ou_rede). Uma ferramenta por
             # sessão, que conta os envios (no máximo 10, D10). Mesmo envio do
@@ -1472,8 +1711,12 @@ class Nucleo:
                         lambda prompt: engine.gerar_analise_nuvem(prompt),
                         lambda *textos: contem_dado_pessoal_nuvem(fatos, *textos),
                     ),
-                    # Item 4c: modo automático (irreversivel_ou_rede)
-                    registro_modo_automatico(_callback_ativar),
+                    # Item 4c e P3: modo automático (ligar + subida pelo portão)
+                    registro_modo_automatico(
+                        _callback_ativar,
+                        enviar_callback=_executar_subida_automatica,
+                        simular_callback=_simular_subida_automatica,
+                    ),
                     registro_sintese,
                 ),
                 ler_terminal=ler_confirmacao_portao,
@@ -1986,10 +2229,11 @@ class Nucleo:
                 escrever(f"\n⚠️ {resultado['error']}\n")
             else:
                 escrever(f"\n⚠️ NVD indisponível: {resultado['error']}\n")
-            return
+            return resultado
         mostrar_resultado_externo(
             "Resultado do NVD (conteúdo externo, não verificado):", resultado
         )
+        return resultado
 
     def _executar_fonte_cientifica(self, tipo_fonte, termo):
         """Só roda por dentro do portão (ferramentas `consultar_wikipedia` e
@@ -2021,6 +2265,7 @@ class Nucleo:
             )
         # Recusa ou erro (a tela já disse qual) não mexe no caso: a
         # `ultima_fonte` também não muda.
+        return resultado_fonte
 
     def _executar_leitura_pagina(self, link, motivo=MOTIVO_LER_COMANDO):
         self.interrupcao_confirmacao["ocorreu"] = False
@@ -2107,7 +2352,7 @@ class Nucleo:
                 "pesquisar", consulta_caso, SITUACAO_FALHOU,
                 resultado_pesquisa.get("error"),
             )
-            return
+            return resultado_pesquisa
 
         nome_servico = nome_do_provedor(
             resultado_pesquisa.get("service") or servico
@@ -2137,7 +2382,7 @@ class Nucleo:
                 "pesquisar", consulta_caso, SITUACAO_IRRELEVANTE,
                 relevancia.get("motivo"),
             )
-            return
+            return resultado_pesquisa
         aviso_cobertura = mensagem_sem_cobertura(relevancia)
         if aviso_cobertura:
             escrever(aviso_cobertura)
@@ -2152,6 +2397,7 @@ class Nucleo:
             fontes=resultado_pesquisa.get("sources"),
         )
         self._guardar_pesquisa(consulta_caso, resultado_pesquisa, fontes)
+        return resultado_pesquisa
 
     def _guardar_pesquisa(self, consulta, resultado_pesquisa, fontes):
         """S1: guarda uma pesquisa RELEVANTE para a síntese (só memória do programa).
@@ -3231,60 +3477,103 @@ class Nucleo:
                         "rota": None,
                     }
                 elif porta == PORTA_NUVEM and self.estado_automatico.ligado:
-                    prompt_sn = f"↑ Vai subir ao Ollama Cloud (gemma4:31b): '{entrada_texto}'. Enviar? (s/n) "
-                    try:
-                        resposta_sn = perguntar(prompt_sn).strip().lower()
-                    except KeyboardInterrupt:
-                        raise
-                    except EOFError:
-                        resposta_sn = "n"
-
-                    if resposta_sn == "s":
-                        prompt_nuvem = montar_prompt_nuvem(entrada_texto)
-                        prov_nuvem = self.engine.provedores["ollama_nuvem"]
-                        modelo_antigo = prov_nuvem.modelo
-                        prov_nuvem.modelo = MODELO_NUVEM_AUTOMATICO
-                        try:
-                            resp = prov_nuvem.gerar_resposta(prompt_nuvem)
-                            self.estado_automatico.subidas_realizadas += 1
-                            return {
-                                "answer": resp,
-                                "porta": porta,
-                                "motivo": motivo,
-                                "modelo": MODELO_NUVEM_AUTOMATICO,
-                                "provedor": "ollama_nuvem",
-                                "cabecalho": f"⚙ Automático → {MODELO_NUVEM_AUTOMATICO} (Ollama Cloud): {motivo}",
-                                "rota": "automatico",
-                            }
-                        except ErroProvedor as erro:
-                            self.estado_automatico.subida_suspensa = True
-                            self.estado_automatico.motivo_suspensao = f"erro na nuvem ({erro})"
-                            escrever(f"\n⚠️ Falha ao comunicar com Ollama Cloud ({erro}). Respondendo no modelo local.\n")
-                            _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
-                            resp = self.engine.gerar_resposta(contexto_texto)
-                            return {
-                                "answer": resp,
-                                "porta": PORTA_LOCAL_INTELIGENTE,
-                                "motivo": "falha na nuvem; descida para local",
-                                "modelo": MODELO_LOCAL_INTELIGENTE,
-                                "provedor": "local",
-                                "cabecalho": f"⚙ Automático → ficou no local: erro na nuvem ({MODELO_LOCAL_INTELIGENTE})",
-                                "rota": None,
-                            }
-                        finally:
-                            prov_nuvem.modelo = modelo_antigo
-                    else:
+                    if motivo_bloqueio_consulta_externa(self.fatos, entrada_texto) is not None:
                         _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
                         resp = self.engine.gerar_resposta(contexto_texto)
                         return {
                             "answer": resp,
                             "porta": PORTA_LOCAL_INTELIGENTE,
-                            "motivo": "envio à nuvem não confirmado",
+                            "motivo": "dado sensível bloqueado",
                             "modelo": MODELO_LOCAL_INTELIGENTE,
                             "provedor": "local",
-                            "cabecalho": f"⚙ Automático → ficou no local: envio à nuvem não confirmado ({MODELO_LOCAL_INTELIGENTE})",
+                            "cabecalho": (
+                                f"⚙ Automático → ficou no local: dado sensível bloqueado "
+                                f"({MODELO_LOCAL_INTELIGENTE})"
+                            ),
                             "rota": None,
                         }
+                    hash_pergunta = hash_pergunta_nuvem(entrada_texto)
+                    escrever(
+                        f"↑ Vai subir ao Ollama Cloud ({MODELO_NUVEM_AUTOMATICO}): "
+                        f"'{entrada_texto}'."
+                    )
+                    self.interrupcao_confirmacao["ocorreu"] = False
+                    self._pergunta_subida_pendente = entrada_texto
+                    try:
+                        proposta_subida = self.portao.propor(
+                            NOME_FERRAMENTA_SUBIDA,
+                            {"hash_pergunta": hash_pergunta},
+                            motivo=f"Subida do modo automático ({motivo})",
+                        )
+                        if self.interrupcao_confirmacao["ocorreu"]:
+                            raise KeyboardInterrupt
+                    finally:
+                        self._pergunta_subida_pendente = None
+                        self.interrupcao_confirmacao["ocorreu"] = False
+
+                    if proposta_subida["executada"]:
+                        resultado_subida = proposta_subida["resultado"]
+                        if (
+                            isinstance(resultado_subida, dict)
+                            and resultado_subida.get("success")
+                            and proposta_subida.get("verificacao") == "ok"
+                        ):
+                            return {
+                                "answer": resultado_subida["answer"],
+                                "porta": porta,
+                                "motivo": motivo,
+                                "modelo": MODELO_NUVEM_AUTOMATICO,
+                                "provedor": "ollama_nuvem",
+                                "cabecalho": (
+                                    f"⚙ Automático → {MODELO_NUVEM_AUTOMATICO} "
+                                    f"(Ollama Cloud): {motivo}"
+                                ),
+                                "rota": "automatico",
+                            }
+                        erro = (
+                            resultado_subida.get("erro")
+                            if isinstance(resultado_subida, dict) and resultado_subida.get("erro")
+                            else proposta_subida.get("erro") or "erro desconhecido"
+                        )
+                        self.estado_automatico.subida_suspensa = True
+                        self.estado_automatico.motivo_suspensao = f"erro na nuvem ({erro})"
+                        escrever(
+                            f"\n⚠️ Falha ao comunicar com Ollama Cloud ({erro}). "
+                            "Respondendo no modelo local.\n"
+                        )
+                        _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
+                        resp = self.engine.gerar_resposta(contexto_texto)
+                        return {
+                            "answer": resp,
+                            "porta": PORTA_LOCAL_INTELIGENTE,
+                            "motivo": "falha na nuvem; descida para local",
+                            "modelo": MODELO_LOCAL_INTELIGENTE,
+                            "provedor": "local",
+                            "cabecalho": (
+                                f"⚙ Automático → ficou no local: erro na nuvem "
+                                f"({MODELO_LOCAL_INTELIGENTE})"
+                            ),
+                            "rota": None,
+                        }
+                    if proposta_subida.get("decisao") != "negada" and proposta_subida.get("erro"):
+                        escrever(
+                            f"\n⚠️ Subida automática não executada ({proposta_subida['erro']}). "
+                            "Respondendo no modelo local.\n"
+                        )
+                    _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
+                    resp = self.engine.gerar_resposta(contexto_texto)
+                    return {
+                        "answer": resp,
+                        "porta": PORTA_LOCAL_INTELIGENTE,
+                        "motivo": "envio à nuvem não confirmado",
+                        "modelo": MODELO_LOCAL_INTELIGENTE,
+                        "provedor": "local",
+                        "cabecalho": (
+                            f"⚙ Automático → ficou no local: envio à nuvem não confirmado "
+                            f"({MODELO_LOCAL_INTELIGENTE})"
+                        ),
+                        "rota": None,
+                    }
                 else:
                     _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
                     resp = self.engine.gerar_resposta(contexto_texto)
@@ -3346,6 +3635,7 @@ class Nucleo:
                 resposta_reserva = responder_pelo_plano_b(
                     engine, reserva, entrada, fatos, memoria,
                     estado_verificacao_sessao,
+                    portao=self.portao,
                 )
             except KeyboardInterrupt:
                 escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
@@ -3411,6 +3701,7 @@ class Nucleo:
                     estado_verificacao_sessao,
                     fatos,
                     historico_enviado_ao_provedor(memoria, engine.provedor_atual),
+                    portao=self.portao,
                 )
         except KeyboardInterrupt:
             # Ctrl+C só na verificação: a resposta já foi gerada, então ela
@@ -3445,7 +3736,7 @@ class Nucleo:
             and engine.provedor_atual in estado_verificacao_sessao.avisados
             and verificador_de(engine.provedor_atual) is not None
         ):
-            motivo_pulo = motivo_bloqueio_a_outra_nuvem(
+            motivo_pulo = motivo_bloqueio_verificacao_cruzada(
                 fatos, entrada, resposta,
                 historico_enviado_ao_provedor(memoria, engine.provedor_atual),
             )

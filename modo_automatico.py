@@ -22,7 +22,12 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-from autorizacao import Ferramenta, RISCO_IRREVERSIVEL
+from autorizacao import (
+    Ferramenta,
+    RISCO_IRREVERSIVEL,
+    RISCO_LEITURA_EXTERNA,
+    hash_pergunta_nuvem,
+)
 from privacidade import (
     LIGACOES_DE_NOME as _LIGACOES_DE_NOME,
     PADRAO_AUTO_APRESENTACAO as _PADRAO_AUTO_APRESENTACAO,
@@ -34,6 +39,8 @@ from privacidade import (
 )
 
 NOME_FERRAMENTA = "ligar_modo_automatico"
+NOME_FERRAMENTA_SUBIDA = "subir_modo_automatico"
+DESTINO_SUBIDA = "Ollama Cloud"
 
 # Modelos locais (medição de 16/10, item 4g) e nuvem fixa medida na T21m (M5)
 MODELO_LOCAL_RAPIDO = "gemma3:1b"
@@ -549,6 +556,79 @@ def criar_ferramenta_ligar_modo_automatico(ativar_callback: Optional[Callable[[]
     )
 
 
-def registro_modo_automatico(ativar_callback: Optional[Callable[[], None]] = None) -> dict[str, Ferramenta]:
-    """Registro da ferramenta do modo automático para o PortaoAutorizacao."""
-    return {NOME_FERRAMENTA: criar_ferramenta_ligar_modo_automatico(ativar_callback)}
+def _validar_hash_pergunta(hash_pergunta: str) -> str:
+    if (
+        not isinstance(hash_pergunta, str)
+        or len(hash_pergunta) != 64
+        or not all(c in "0123456789abcdef" for c in hash_pergunta)
+    ):
+        raise ValueError("hash_pergunta precisa ser um SHA-256 hexadecimal de 64 caracteres.")
+    return hash_pergunta
+
+
+def criar_ferramenta_subir_modo_automatico(
+    enviar_callback: Optional[Callable[[str], dict]] = None,
+    simular_callback: Optional[Callable[[str], str]] = None,
+) -> Ferramenta:
+    """Cria a ferramenta `subir_modo_automatico` (`leitura_externa`, destino Ollama Cloud).
+
+    Os argumentos levam apenas `hash_pergunta` (SHA-256 hex de 64 chars) para que
+    `dados/quantum_auditoria.jsonl` registre destino, hash da pergunta e motivo,
+    nunca o texto da pergunta nem da resposta (P3 / D1).
+    """
+    def simular(hash_pergunta: str) -> str:
+        _validar_hash_pergunta(hash_pergunta)
+        if callable(simular_callback):
+            return simular_callback(hash_pergunta)
+        return (
+            f"Enviaria só a pergunta atual (SHA-256 {hash_pergunta[:12]}…) ao "
+            f"{DESTINO_SUBIDA} ({MODELO_NUVEM_AUTOMATICO}), sem histórico, sem fatos "
+            "e sem seu nome."
+        )
+
+    def executar(hash_pergunta: str) -> dict:
+        _validar_hash_pergunta(hash_pergunta)
+        if callable(enviar_callback):
+            return enviar_callback(hash_pergunta)
+        return {
+            "success": True,
+            "answer": "Subida simulada.",
+            "hash_pergunta": hash_pergunta,
+            "modelo": MODELO_NUVEM_AUTOMATICO,
+        }
+
+    def verificar(args: dict, resultado: dict) -> tuple[bool, str]:
+        if not isinstance(resultado, dict) or resultado.get("success") is not True:
+            return False, "o Ollama Cloud não devolveu resposta válida"
+        resposta = resultado.get("answer")
+        if not isinstance(resposta, str) or not resposta.strip():
+            return False, "a resposta recebida do Ollama Cloud veio vazia"
+        if resultado.get("hash_pergunta") != args.get("hash_pergunta"):
+            return False, "o hash da pergunta enviada não confere com o aprovado"
+        if resultado.get("modelo") != MODELO_NUVEM_AUTOMATICO:
+            return False, "o modelo usado na subida não confere com o esperado"
+        return True, "resposta recebida do Ollama Cloud"
+
+    return Ferramenta(
+        nome=NOME_FERRAMENTA_SUBIDA,
+        risco=RISCO_LEITURA_EXTERNA,
+        executar=executar,
+        simular=simular,
+        destino=DESTINO_SUBIDA,
+        verificar=verificar,
+    )
+
+
+def registro_modo_automatico(
+    ativar_callback: Optional[Callable[[], None]] = None,
+    enviar_callback: Optional[Callable[[str], dict]] = None,
+    simular_callback: Optional[Callable[[str], str]] = None,
+) -> dict[str, Ferramenta]:
+    """Registro das ferramentas do modo automático para o PortaoAutorizacao."""
+    return {
+        NOME_FERRAMENTA: criar_ferramenta_ligar_modo_automatico(ativar_callback),
+        NOME_FERRAMENTA_SUBIDA: criar_ferramenta_subir_modo_automatico(
+            enviar_callback=enviar_callback,
+            simular_callback=simular_callback,
+        ),
+    }

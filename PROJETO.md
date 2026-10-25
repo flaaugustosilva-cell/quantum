@@ -51,7 +51,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.33.2)
+## Arquitetura atual (v1.33.3)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -60,7 +60,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão), `modo_automatico.py` (porteiro e ferramenta `ligar_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas).
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
@@ -83,8 +83,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   portão (só o aviso). **Dado sensível (P1, v1.33.1):** antes da proposta, da simulação e do s/n,
   `privacidade.motivo_bloqueio_consulta_externa` recusa a consulta de `pesquisar`, `wikipedia` e `artigos` que
   tenha CPF, e-mail, telefone com DDD, chave/senha/token, caminho local ou o nome/fato salvo (comparação rígida da
-  B5); a tela diz o tipo do dado, nunca o dado, e nada vai ao portão, à rede nem ao disco (`docs/p1_filtro_consulta_externa.md`). `resultado: ok` na auditoria quer dizer "a consulta foi feita"; se o serviço falhar, o
-  erro aparece só na tela. A auditoria guarda a consulta como foi digitada (desde a P1, só uma chave sem prefixo conhecido e sem "senha/chave/token" antes chega lá; o `cve` e o `ler` não têm a P1:
+  B5); a tela diz o tipo do dado, nunca o dado, e nada vai ao portão, à rede nem ao disco (`docs/p1_filtro_consulta_externa.md`). **Função `verificar` nas 4 consultas externas (P3, v1.33.3):** as 4 ferramentas declaram `verificar` (`_verificar_leitura_externa`), que confere `success is True`, `answer` não vazio, a consulta devolvida contra os argumentos aprovados e, em `pesquisar_web`, `relevancia["ok"] is True`; quando o serviço falha ou a busca é irrelevante, a auditoria registra também `evento: "verificacao"` com `resultado: "falhou"` (`docs/p3_envios_nuvem_auditoria.md`). A auditoria guarda a consulta como foi digitada (desde a P1, só uma chave sem prefixo conhecido e sem "senha/chave/token" antes chega lá; o `cve` e o `ler` não têm a P1:
   limite aceito) e o `ARQUIVO_AUDITORIA` padrão do `autorizacao.py` ainda é relativo, mas só o `main.py` cria o
   portão e ele passa o caminho ancorado.
 - **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
@@ -199,12 +198,12 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   atribui mais fatos a hipóteses (só propõe hipóteses, indicador e incerteza); a chave `SINTESE_LIBERADA`
   volta a False até medir a versão simples (§7d do desenho). **v1.30.0:** a S1-simples passou na
   tentativa 1 (24/10, 12/12 automáticos, 0 marcas à mão) e a chave `SINTESE_LIBERADA` foi ligada. **v1.31.0** (depois do teste real da vacina do Butantan): nota de idade dos fatos contra HOJE (fato mais recente com mais de 180 dias: "o que os cenários tratam como futuro pode já ter acontecido") e a consulta aparece em "A síntese usará…" antes da confirmação.
-- **Subidas pontuais do modo automático (item 4c):** sob o modo automático (`usar automatico`,
+- **Subidas pontuais do modo automático (item 4c; portão na P3, v1.33.3):** sob o modo automático (`usar automatico`,
   aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
   perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com
   pedido explícito de profundidade, no máximo 15 palavras e 120 caracteres, nenhuma
   correspondência com a lista rígida R1–R12) podem ser enviadas ao Ollama Cloud (modelo fixo
-  `gemma4:31b`) após confirmação interativa no terminal exibindo a pergunta exata (`s/n`). É enviada
+  `gemma4:31b`) pela ferramenta `subir_modo_automatico` (`leitura_externa`, `destino="Ollama Cloud"`, com `simular` e `verificar`) no portão. Os argumentos enviados ao portão e gravados em `dados/quantum_auditoria.jsonl` levam apenas `{"hash_pergunta": sha256}` (nunca a pergunta nem a resposta em texto claro na auditoria); a simulação mostra a pergunta pendente na tela, o `s`/`sim` é perguntado pelo portão e o `verificar` confere que houve resposta não vazia do modelo fixo `gemma4:31b` (`docs/p3_envios_nuvem_auditoria.md`). É enviada
   apenas a pergunta atual no padrão mínimo canônico, sem histórico local, memória, fatos nem chaves.
   Máximo de 20 subidas por sessão; o freio `parar` desliga as subidas; falhas na nuvem descem ao
   modelo local inteligente sem plano B e suspendem novas subidas na sessão; sem verificação cruzada.
@@ -214,18 +213,18 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   `s`/`sim` do Flavio (D9-b, nível 2); o freio `parar` recusa antes da pergunta. Nada de histórico, nome,
   fatos nem chaves. A resposta é limpa, limitada e só mostrada: não vai a modelo, memória, fatos nem
   `ultima_fonte`. O NVD fica fora de `PROVEDORES_NUVEM` (como Tavily e Jina), do planejador (I2) e da A2.
-- **Verificação cruzada (T18a):** a resposta do Ollama Cloud é conferida pelo
+- **Verificação cruzada (T18a; filtro P1 e auditoria na P3, v1.33.3):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:
-  nada de histórico. **Regra única (B5, `bloqueia_envio_a_outra_nuvem` em `main.py`):**
+  nada de histórico. **Regra única + filtro P1 (`privacidade.motivo_bloqueio_verificacao_cruzada` e `bloqueia_verificacao_cruzada`):**
   a verificação é pulada se (1) a comparação rígida (sem acento, sem maiúscula, por
   palavra do nome de 3 letras ou mais; nome de uma palavra só vale inteiro, até com 2
   letras) achar o nome ou um fato do usuário na pergunta ou na resposta; (2) a pergunta
   se apresentar ("meu nome é…", "me chamo…", "me chama de…", "sou…", "my name is…"),
   **mesmo sem o nome estar salvo**; (3) a resposta repetir um nome que o usuário disse
   nas mensagens recentes enviadas àquele serviço (as mesmas do `preparar_contexto`),
-  salvo ou não, inclusive um nome já trocado. A tela diz o motivo ("Verificação pulada:
-  …"). Limites aceitos, todos para o lado seguro: "Sou estudante…" e um sobrenome
+  salvo ou não, inclusive um nome já trocado; (4) desde a **P3 (v1.33.3)**, `motivo_bloqueio_consulta_externa` achar CPF, e-mail, telefone com DDD, chave/senha/token ou caminho local na pergunta ou na resposta. A tela diz o motivo ("Verificação pulada:
+  …"; para a P1, "a pergunta ou a resposta parece ter <motivo>; nada foi enviado à outra nuvem."). Cada envio efetivo da verificação cruzada grava uma linha `evento="envio_nuvem"` (`origem="verificacao_cruzada"`, `destino`, `hash_pergunta` SHA-256 validado, `motivo` e `resultado`) em `dados/quantum_auditoria.jsonl` via `autorizacao.auditar_envio_nuvem` (nunca texto claro). Limites aceitos, todos para o lado seguro: "Sou estudante…" e um sobrenome
   comum também pulam; um nome citado sem frase de apresentação e não salvo não é pego
   (o código não sabe que é um nome). A lista de frases é uma só
   (`privacidade._PADRAO_AUTO_APRESENTACAO`, fonte única usada no `analisar nuvem`, no verificador, no plano B e no modo automático). Um
@@ -234,7 +233,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   Modo local: `nao_verificada`, nada é enviado. Registros antigos com
   `provider` `gemini` ou `mistral` (serviços removidos) continuam no arquivo,
   mas nunca vão a nenhum serviço.
-- **Plano B entre nuvens (T11, etapa 1):** em modo de nuvem, se o serviço
+- **Plano B entre nuvens (T11, etapa 1; auditoria na P3, v1.33.3):** em modo de nuvem, se o serviço
   atual falhar por motivo temporário (HTTP 402, 429, 5xx ou demora), só a
   pergunta atual vai ao outro serviço de nuvem (`RESERVA_DE` em
   `ai_engine.py`), com o contexto montado para ele (`preparar_contexto` com
@@ -244,10 +243,10 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   um fato do usuário ou se apresentar (a mesma regra única da verificação cruzada,
   B5; a tela diz "a pergunta tem seu nome ou um fato seu" ou "a pergunta parece
   dizer o seu nome"). Um aviso aparece uma vez por sessão, antes da
-  primeira troca, e a linha "↪ Plano B" a cada envio. Pergunta e resposta
+  primeira troca, e a linha "↪ Plano B" a cada envio. Desde a **P3 (v1.33.3)**, cada envio efetivo do Plano B grava uma linha `evento="envio_nuvem"` (`origem="plano_b"`, `destino`, `hash_pergunta` SHA-256 validado, `motivo` e `resultado`) em `dados/quantum_auditoria.jsonl` via `autorizacao.auditar_envio_nuvem` (nunca texto claro). Pergunta e resposta
   são gravadas com o `provider` de quem respondeu e ficam `nao_verificada`
   (o verificador seria o serviço que acabou de falhar). Se a reserva também
-  falhar, nada é gravado e não há nova tentativa. O `avaliar_roteiro.py`
+  falhar, nada é gravado na memória de conversa e não há nova tentativa. O `avaliar_roteiro.py`
   desliga o plano B (`PLANO_B_LIGADO`).
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo
   `verified` é ignorado.
@@ -318,16 +317,15 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `tests/test_t23_limpeza_texto.py` (os testes que provam que o que vai ao modelo
   não mudou, as regras da limpeza, a recusa de links disfarçados e que ninguém
   voltou a copiar a limpeza; `autorizacao.py` é a única exceção, de propósito);
-- `modo_automatico.py` (o porteiro determinístico, listas rígidas R1–R12 e ferramenta
-  `ligar_modo_automatico`, item 4c) e `tests/test_modo_automatico.py` (os testes que
+- `modo_automatico.py` (o porteiro determinístico, listas rígidas R1–R12 e ferramentas
+  `ligar_modo_automatico` e `subir_modo_automatico`, item 4c e P3) e `tests/test_modo_automatico.py` (os testes que
   provam o porteiro, os limites de subida e a confirmação s/n);
 - `privacidade.py` (as regras de privacidade e proteção de dados pessoais: detecção de dados
   do usuário, regra única de bloqueio a outra nuvem B5, autoapresentação e isolamento por provedor, item 4e) e
   `tests/test_t4e_privacidade.py` (os testes que provam a paridade estrita golden, invariantes e arquitetura);
-  o filtro de dado sensível das consultas externas (`motivo_bloqueio_consulta_externa`, P1) e
-  `tests/test_p1_consulta_externa.py` também; o trecho do `main.py` que o aplica
-  (`_COMANDOS_COM_FILTRO_SENSIVEL`, `Nucleo._consulta_tem_dado_sensivel` e as duas chamadas, no
-  `_tratar_proposta` e no `_propor_leitura_externa`) segue a mesma regra de revisão;
+  o filtro de dado sensível das consultas externas (`motivo_bloqueio_consulta_externa`, P1) e da verificação cruzada (`motivo_bloqueio_verificacao_cruzada` e `bloqueia_verificacao_cruzada`, P3), `tests/test_p1_consulta_externa.py` e `tests/test_p3_envios_nuvem_auditoria.py` também; os trechos do `main.py` que os aplicam
+  (`_COMANDOS_COM_FILTRO_SENSIVEL`, `Nucleo._consulta_tem_dado_sensivel`, as duas chamadas no
+  `_tratar_proposta` e no `_propor_leitura_externa`, `_verificar_leitura_externa`, `_registrar_auditoria_nuvem`, `responder_pelo_plano_b` e `verificar_resposta`) seguem a mesma regra de revisão;
 - `planejador.py` (o planejador de pedidos, I2: catálogo fixo de ferramentas que um modelo pode
   propor, validação do plano, modelo medido `MODELO_PLANEJADOR` e o texto do prompt, que foi o
   medido) e `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py` e

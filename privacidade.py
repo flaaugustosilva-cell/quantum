@@ -399,3 +399,50 @@ def motivo_bloqueio_consulta_externa(
         if any(padrao.search(texto) for texto in comparaveis):
             return motivo
     return None
+
+
+for _motivo_p1 in (
+    MOTIVO_CONSULTA_CPF,
+    MOTIVO_CONSULTA_EMAIL,
+    MOTIVO_CONSULTA_TELEFONE,
+    MOTIVO_CONSULTA_CHAVE,
+    MOTIVO_CONSULTA_CAMINHO,
+):
+    TEXTO_VERIFICACAO_PULADA[_motivo_p1] = (
+        f"a pergunta ou a resposta parece ter {_motivo_p1}"
+    )
+
+
+def motivo_bloqueio_verificacao_cruzada(
+    fatos: Optional[Dict[str, Any]],
+    pergunta: Any,
+    resposta: Any = None,
+    historico: Optional[List[Dict[str, Any]]] = None,
+) -> Optional[str]:
+    """Por que a pergunta e a resposta NÃO podem ir à outra nuvem na verificação
+    cruzada (B5 + P1); None se podem.
+
+    Combina `motivo_bloqueio_a_outra_nuvem` (nome/fatos salvos, autoapresentação na
+    pergunta, nome dito no histórico recente do provedor) com
+    `motivo_bloqueio_consulta_externa` (CPF, e-mail, telefone, chave/senha/token,
+    caminho local) tanto na pergunta quanto na resposta (P3 / achado B2).
+    """
+    motivo_b5 = motivo_bloqueio_a_outra_nuvem(fatos, pergunta, resposta, historico)
+    if motivo_b5 is not None:
+        return motivo_b5
+    for texto in (pergunta, resposta):
+        motivo_p1 = motivo_bloqueio_consulta_externa(fatos, texto)
+        if motivo_p1 is not None:
+            if motivo_p1 == MOTIVO_CONSULTA_DADO_PESSOAL:
+                return BLOQUEIO_DADO
+            return motivo_p1
+    return None
+
+
+def bloqueia_verificacao_cruzada(
+    fatos: Optional[Dict[str, Any]],
+    pergunta: Any,
+    resposta: Any = None,
+    historico: Optional[List[Dict[str, Any]]] = None,
+) -> bool:
+    return motivo_bloqueio_verificacao_cruzada(fatos, pergunta, resposta, historico) is not None

@@ -151,16 +151,17 @@ class BaseNucleo(unittest.TestCase):
 REGISTRO_GOLDEN = {
     "analisar_nuvem": ("irreversivel_ou_rede", True, "", False, False),
     "auditar_codigo": ("leitura", False, "", False, False),
-    "buscar_artigos": ("leitura_externa", True, "OpenAlex", False, False),
-    "consultar_cve": ("leitura_externa", True, "NVD", False, False),
-    "consultar_wikipedia": ("leitura_externa", True, "Wikipédia", False, False),
+    "buscar_artigos": ("leitura_externa", True, "OpenAlex", True, False),
+    "consultar_cve": ("leitura_externa", True, "NVD", True, False),
+    "consultar_wikipedia": ("leitura_externa", True, "Wikipédia", True, False),
     "estado_sistema": ("leitura", False, "", False, False),
     "ler_biblioteca": ("leitura", False, "", False, False),
     "ler_pagina": ("irreversivel_ou_rede", True, "", False, False),
     "ligar_modo_automatico": ("irreversivel_ou_rede", True, "", False, False),
     "listar_biblioteca": ("leitura", False, "", False, False),
-    "pesquisar_web": ("leitura_externa", True, "Tavily", False, False),
+    "pesquisar_web": ("leitura_externa", True, "Tavily", True, False),
     "sintetizar_nuvem": ("irreversivel_ou_rede", True, "", False, False),
+    "subir_modo_automatico": ("leitura_externa", True, "Ollama Cloud", True, False),
 }
 
 
@@ -240,12 +241,17 @@ class TestConsultasPeloPortao(BaseNucleo):
                 self.assertIn(f"Leitura externa → {destino}", tela)
                 self.assertIn(f"«{dado}»", tela)  # o dado inteiro, como vai sair
                 eventos = [e for e in self.auditoria() if e.get("ferramenta") == ferramenta]
-                self.assertEqual([e["evento"] for e in eventos], ["proposta", "resultado"])
+                self.assertEqual(
+                    [e["evento"] for e in eventos],
+                    ["proposta", "resultado", "verificacao"],
+                )
                 self.assertEqual(eventos[0]["risco"], "leitura_externa")
                 self.assertEqual(eventos[0]["destino"], destino)
                 self.assertEqual(eventos[0]["argumentos"], {campo: dado})
                 self.assertEqual(eventos[0]["hash"], eventos[1]["hash"])
+                self.assertEqual(eventos[0]["hash"], eventos[2]["hash"])
                 self.assertEqual(eventos[1]["resultado"], "ok")
+                self.assertEqual(eventos[2]["resultado"], "ok")
                 self.tela_do_portao.clear()
                 self._chamadas_cve = []
 

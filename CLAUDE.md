@@ -12,10 +12,9 @@ Antes de qualquer tarefa, leia:
 4. `ARQUITETURA.md` (tabela de arquivos e comandos) e `LIMPEZA.md` (scripts e classe B):
    **não leia inteiros**; use `grep -n "<arquivo>"` e leia só a linha que a tarefa toca.
 
-Desde 13/10/2026 o Gemini programa em teste (ver `GEMINI.md` e `docs/teste_gemini.md`); o Claude Code
-faz a revisão independente, só de leitura, e as tarefas que o Flavio pedir a ele. Quando for ele quem
-programa, siga o fluxo abaixo. No início de cada tarefa, diga ao Flavio qual modelo e esforço usar. Um
-chat por tarefa.
+Desde 13/10/2026 o Gemini e o Claude Code programam o QUANTUM com os mesmos acessos e a mesma
+autorização permanente (ver `GEMINI.md`). Quando programar, siga o fluxo abaixo. No início de cada
+tarefa, diga ao Flavio qual modelo e esforço usar. Um chat por tarefa.
 
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
@@ -57,7 +56,7 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
 ## Autorização permanente do Flavio (25/10/2026)
 
-Vale para o **desenvolvimento** do QUANTUM pelo Claude Code. **NÃO vale** para o que o QUANTUM faz quando está
+Vale para o **desenvolvimento** do QUANTUM pelo Claude Code e pelo Gemini (Antigravity). **NÃO vale** para o que o QUANTUM faz quando está
 rodando: o portão de autorização no código continua exigindo a autorização explícita dele. O Flavio pode
 revogar dizendo "volte a pedir autorização".
 

@@ -1,17 +1,13 @@
 # Instruções para o Gemini (Antigravity)
 
 Este arquivo espelha o `CLAUDE.md`, adaptado para o Gemini. Se um dos dois mudar, mude o outro
-no mesmo commit. O Gemini programa o QUANTUM em **teste** desde 13/10/2026 (critérios em
-`docs/teste_gemini.md`). Quem programa **não audita o próprio trabalho**: a revisão independente
-das tarefas de risco é do Claude (só leitura).
+no mesmo commit. O Gemini possui os mesmos acessos e a mesma autorização permanente que o Claude Code.
 
 ## Antes de tudo (trava de privacidade)
 
-- Trabalhe **só no clone limpo** (`quantum-gemini`), que não tem a pasta `dados/`. Se aparecer
-  `dados/`, `quantum_memory*`, `quantum_facts*`, `.env` ou qualquer chave na pasta de trabalho,
-  **pare, não leia nada e avise o Flavio**.
+- **Nunca leia nem liste a pasta `dados/`, a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM) **nem o arquivo `.env`**. Se precisar de um deles, peça ao Flavio.
 - Não leia, altere nem apague `quantum_memory.jsonl`, `quantum_facts.json`, os backups deles nem
-  nada dentro de `dados/` e `avaliacoes/`.
+  nada dentro de `dados/`.
 - Não envie, cole nem publique o código ou os dados do QUANTUM em outro serviço. Repositório
   público, compartilhamento e serviço que retenha o código só com confirmação explícita do Flavio.
 - Nunca imprima nem grave `OLLAMA_API_KEY`, `GROQ_API_KEY`, `TAVILY_API_KEY` ou qualquer chave.
@@ -38,17 +34,13 @@ das tarefas de risco é do Claude (só leitura).
   pedir ao Flavio. Windows 11, Python 3.14.8, `encoding="utf-8"` ao abrir arquivos de texto.
 - Não quebre as regras de "Regras que não podem quebrar" do `PROJETO.md` (privacidade).
 - **Arquivos que governam o sistema** (`autorizacao.py`, `compreensao.py`, `analise_nuvem.py`,
-  `limpeza_texto.py`, `modo_automatico.py`, `privacidade.py`, `planejador.py` com os trechos do planejador no `main.py` e no `ai_engine.py`, `auditoria_codigo.py` com os trechos dela no `main.py`, seus testes e a seção do `PROJETO.md`): só mude se a tarefa pedir e peça ao
-  Flavio a revisão independente (abaixo). Nunca enfraqueça uma regra do portão.
-- Comandos de Git proibidos: `push --force`, `branch -D`, `reset --hard`, apagar ramo no GitHub.
+  `limpeza_texto.py`, `modo_automatico.py`, `privacidade.py`, `planejador.py` com os trechos do planejador no `main.py` e no `ai_engine.py`, `auditoria_codigo.py` com os trechos dela no `main.py`, seus testes e a seção do `PROJETO.md`): só mude se a tarefa pedir e rode a revisão independente (subagente só de leitura, uma rodada, sem a sua conclusão). Nunca enfraqueça uma regra do portão.
+- Comandos de Git proibidos: `push --force`, `branch -D`, `reset --hard`, apagar ramo não juntado.
   Pare e peça ao Flavio.
 
 ## Revisão independente (tarefa que mexe em privacidade, no portão ou em arquivo que governa o sistema)
 
-Não faça a revisão você mesmo. Termine, faça o commit no ramo e diga ao Flavio para pedir a revisão
-ao Claude (só leitura, uma rodada, pedido curto **sem a sua conclusão**). Corrija os achados no
-mesmo ramo; não há segunda rodada. O que não for crítico vai para "Depois" no
-`BACKLOG-REFERENCIA.md`. A auditoria de marco (item 11 da ordem) também é do Claude.
+Rode uma revisão independente usando o subagente só de leitura (`revisor-independente`, uma rodada, passando `git diff --stat` e `git diff` sem a sua conclusão). Corrija os achados críticos, altos e médios no mesmo ramo; não há segunda rodada. O que for baixo vai para "Depois" no `BACKLOG-REFERENCIA.md`. Se restar achado crítico ou alto em aberto, pare e pergunte ao Flavio.
 
 ## Ao terminar uma tarefa
 
@@ -56,13 +48,38 @@ mesmo ramo; não há segunda rodada. O que não for crítico vai para "Depois" n
   do `BACKLOG.md` e do `BACKLOG-REFERENCIA.md`, suba a `VERSAO` no `main.py` e acrescente a linha em
   `avaliacoes/METRICAS.md` (seção 4: total de testes e commit; notas do roteiro só se foram medidas).
 - `git fetch origin main`, `git push -u origin <ramo>` e confira com
-  `git ls-remote --heads origin <ramo>`. **Não junte** antes do "pode juntar" do Flavio; depois dele:
-  `git checkout main; git pull`, merge `--no-ff`, suíte e push do `main`.
+  `git ls-remote --heads origin <ramo>`. Quando valerem todas as condições da Autorização permanente abaixo, faça `git checkout main; git pull`, merge `--no-ff`, suíte e push do `main`.
 - Diga ao Flavio, em português simples e curto, o que mudou, por quê e os comandos para testar. Ele
   está aprendendo: explique sem jargão e aponte problemas diretamente.
 - **Fim de cada tarefa:** entregue o **prompt pronto do próximo chat**, em bloco de código: manda ler
-  o `GEMINI.md`, diz a próxima tarefa da "Ordem única", o estado atual (ramo, commit do `main`,
+  o `GEMINI.md` (ou usar `/proxima`), diz a próxima tarefa da "Ordem única", o estado atual (ramo, commit do `main`,
   testes, versão), o que o Flavio ainda roda no terminal e a linha **"Modelo: ___; esforço: ___"**.
   Um chat por tarefa. No início de cada tarefa, diga qual modelo e esforço usar.
 
-- **Nunca leia nem liste a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM) nem a pasta `dados/`. Se precisar de um deles, peça ao Flavio.
+## Autorização permanente do Flavio (25/10/2026)
+
+Vale para o **desenvolvimento** do QUANTUM pelo Claude Code e pelo Gemini (Antigravity). **NÃO vale** para o que o QUANTUM faz quando está rodando: o portão de autorização no código continua exigindo a autorização explícita dele. O Flavio pode revogar dizendo "volte a pedir autorização".
+
+1. **Decisões de desenho (D1, D2...):** escolha a opção recomendada, registre a justificativa no doc e siga. Só
+   pare se a decisão estiver na lista de parada ou se não houver recomendação clara com evidência.
+2. **Juntar sozinho** (merge `--no-ff`, suíte, push do `main`, `HISTORICO.md` e `BACKLOG.md`) quando TODAS as
+   condições valerem: suíte 100% passando; revisão independente sem achado crítico ou alto em aberto; a mudança
+   NÃO está na lista de parada; a tarefa não depende de medição do Flavio.
+3. **Lista de parada** (pare e faça UMA pergunta curta de sim ou não, com a recomendação): (a) permitir ao
+   QUANTUM alterar arquivos, configurações ou processos (T29 em diante); (b) aprovar ou executar ações pela
+   interface (T30 fase 2) ou rodar sem o Flavio presente (T32); (c) enfraquecer, remover ou contornar portão,
+   privacidade ou auditoria, incluindo novos locais de gravação em disco feitos pelo código (como a P5) e novos
+   destinos de rede; (d) chaves, segredos ou `.env`; (e) apagar dados; (f) revisão independente com achado
+   crítico ou alto em aberto; (g) T28 ou qualquer coisa que faça o QUANTUM propor ou alterar o próprio código.
+4. **Depende de medição do Flavio** (P4, S1 e semelhantes): implemente, rode a suíte, dê o comando exato e
+   espere o resultado antes de juntar.
+5. **Proibido sempre:** ler `dados/`, `biblioteca/` ou `.env`; imprimir chaves; rodar medição (`avaliar_*.py`) ou
+   qualquer coisa com rede ou com modelo; force push; apagar ramo não juntado.
+
+## Como começar cada tarefa
+
+- Existe o comando **`/proxima`** (`.claude/commands/proxima.md`): faz a próxima tarefa aberta do `BACKLOG.md`.
+- Existe o subagente **`revisor-independente`** (`.claude/agents/revisor-independente.md`, só leitura, sem
+  Bash: o diff é colado na chamada); o `/proxima` o chama uma vez nas tarefas de risco.
+- Esse é o jeito padrão de começar cada tarefa: abra um chat novo, escolha o modelo e digite `/proxima`.
+- Vale a regra de um chat por tarefa.

@@ -34,6 +34,7 @@ import auditoria_codigo
 import autorizacao
 import comandos
 import main
+from tests import abrir_nucleo
 import planejador
 from auditoria_codigo import (
     LINHAS_GITIGNORE_OBRIGATORIAS,
@@ -925,7 +926,7 @@ class TestComandoNoNucleo(unittest.TestCase):
         pilha.enter_context(patch.object(main, "AIEngine", return_value=self.engine))
         pilha.enter_context(patch.object(auditoria_codigo, "PASTA_PROJETO", projeto.name))
         self.canal = main.CanalColetor()
-        self.nucleo = main.Nucleo(self.canal)
+        self.nucleo = abrir_nucleo(self.canal)
         self.registros_iniciais = len(self.nucleo.memoria)
 
     def linhas_auditoria(self):

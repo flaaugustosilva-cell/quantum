@@ -17,6 +17,7 @@ from unittest.mock import patch
 
 import janela
 import main
+from tests import abrir_nucleo
 from autorizacao import FRASE_CONFIRMACAO
 from tests import test_t26_privacidade_integrada as t26
 from tests import test_t30a_nucleo as base
@@ -149,7 +150,7 @@ class TestMesmaSaidaDoTerminal(BaseJanela):
         pasta_da_primeira = os.getcwd()
         with self.sem_terminal():
             referencia = main.CanalColetor()
-            nucleo = main.Nucleo(referencia)
+            nucleo = abrir_nucleo(referencia)
             for entrada in self.ENTRADAS:
                 nucleo.processar(entrada)
 
@@ -178,7 +179,7 @@ class TestMesmaSaidaDoTerminal(BaseJanela):
             json.dump({"usuario": {"cor": marca}, "quantum": {}}, arquivo)
         with self.sem_terminal():
             referencia = main.CanalColetor()
-            main.Nucleo(referencia).processar("fatos")
+            abrir_nucleo(referencia).processar("fatos")
             controlador, _ = self.abrir()
             self.enviar_e_esperar(controlador, "fatos")
         saida = texto_da(esvaziar(controlador.saida))
@@ -220,7 +221,7 @@ class TestBloqueioEPerguntas(BaseJanela):
 
         def criar_lento(canal):
             liberar.wait(10)
-            return main.Nucleo(canal)
+            return abrir_nucleo(canal)
 
         controlador = janela.Controlador(main.CanalColetor(), criar_nucleo=criar_lento)
         controlador.iniciar()

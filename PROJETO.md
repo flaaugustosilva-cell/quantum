@@ -405,7 +405,9 @@ python -m unittest discover -s tests -t . -v
 ```
 
 Todos os testes precisam passar. Os testes **não** usam rede nem Ollama
-(tudo é simulado). Para avaliar a qualidade das respostas, use o
+(tudo é simulado). `tests.abrir_nucleo` simula a consulta de estado do provedor
+local, e `tests.sentinela_rede` bloqueia e verifica qualquer `socket.connect`.
+Para avaliar a qualidade das respostas, use o
 `roteiro_avaliacao.md` rodando `python main.py` de verdade.
 
 ## Fluxo de trabalho

@@ -19,6 +19,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+from tests import abrir_nucleo
 import experiencias
 from ai_engine import AIEngine
 from autorizacao import FRASE_CONFIRMACAO
@@ -298,7 +299,7 @@ class BaseIntegracaoA2(unittest.TestCase):
 
     def abrir_nucleo(self, respostas=()):
         canal = main.CanalColetor(respostas)
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         return nucleo, canal
 
 
@@ -539,7 +540,7 @@ class TestIntegracaoPropostaNivel2(BaseIntegracaoA2):
     def test_ctrl_c_durante_confirmacao_cancela_com_seguranca(self):
         canal = main.CanalColetor()
         canal.perguntar = Mock(side_effect=KeyboardInterrupt)
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         with patch.object(nucleo, "_executar_fonte_cientifica") as mock_fonte:
             resultado = nucleo.processar("o que a wikipédia diz sobre buracos negros?")
             self.assertTrue(resultado)

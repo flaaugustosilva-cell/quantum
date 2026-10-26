@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import main
+from tests import abrir_nucleo
 import web_search
 
 
@@ -35,7 +36,7 @@ class BasePesquisa(unittest.TestCase):
 
     def abrir(self, respostas=(), servico="tavily"):
         canal = main.CanalColetor(respostas)
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         busca = MagicMock(side_effect=lambda engine, consulta, servico=None, **_: resultado_web(consulta, servico))
         nucleo.orquestrador.web_searcher = busca
         patcher = patch.object(main, "servico_pesquisa_web", return_value=servico)

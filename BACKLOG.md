@@ -23,7 +23,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 "Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar → aprender;
 "autonomia" é observação → diagnóstico → proposta → execução autorizada.
 
-**Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54),
+**Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54), A9 (testes sem Ollama local, 26/10/2026),
 T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). Item 4, B5 (v1.16.2, juntado em 13/10, `895266f`). Item 4a, medir troca de modelos locais (13/10). Item 6, A2 (v1.17.0, 13/10). Item 4c, modo automático código (v1.18.1, 13/10). Item 4d, verificador com erros plantados (v1.18.2, 14/10). Item 4e, extrair privacidade (v1.18.3, 14/10). Item 4f, registro de provedores (v1.18.4, 15/10). Item 4g, modelos locais rápido e inteligente (v1.19.0, 16/10). Item 5, T30 fase 1, janela tkinter (v1.21.0, 22/10). Item 9, T20b, auditoria do próprio código (v1.22.0, 23/10, juntada). Item 7, T20c, portas em escuta (v1.23.0, 23/10, juntada). Item 8, T20a, CVE no NVD (v1.24.0, 23/10). Pesquisa confiável A–D + regra 13 do prompt (v1.25.0, 23/10, ramo `ab-relevancia-pesquisa`, já no `main`). Item 18, S1 fase 2 (v1.36.0, 26/10, ramo `item18-s1-fase2-planejador`, medição tentativa 1 aprovada nos 4 conjuntos). **Medição pendente no PC:** `python avaliar_roteiro.py` com o modelo local padrão, 2 rodadas, porque a regra 13 mudou o prompt; acrescentar o caso "fato atual sem pedir pesquisa" (nota 0 se disser que pesquisou ou inventar). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
 da raiz (com backup).
 
@@ -66,7 +66,7 @@ da raiz (com backup).
 **Cancelado em 12/10 e reaberto na mesma noite (pedido do Flavio):** T11 etapa 2, agora como 4a/4b/4c, com os modelos que sobraram. O provedor NVIDIA foi para "Depois".
 **Congelado em 12/10 (D1):** a trilha local do Bloco G (T21l guardada no ramo `t21l-viabilidade`, sem juntar). Volta só se a T21m falhar.
 
-**Soltos (sem dependência, a qualquer hora, 13/10; A9 e A10 da auditoria de marco em 24/10, D6):** testes sem Ollama local e com saída capturada (Sonnet médio, ver `BACKLOG-REFERENCIA.md`, "Depois"); registro local só de números (tempos e tokens, nunca texto) em `dados/` (Sonnet médio); aviso de janela de contexto cheia no chat (Sonnet baixo). Origem: avaliação externa de 13/10, ver `BACKLOG-REFERENCIA.md`, "Depois".
+**Soltos (sem dependência, a qualquer hora, 13/10; A10 da auditoria de marco em 24/10, D6):** captura da saída em testes que quebram sem UTF-8 (Sonnet médio, ver `BACKLOG-REFERENCIA.md`, "Depois"); registro local só de números (tempos e tokens, nunca texto) em `dados/` (Sonnet médio); aviso de janela de contexto cheia no chat (Sonnet baixo). Origem: avaliação externa de 13/10, ver `BACKLOG-REFERENCIA.md`, "Depois".
 
 **Adiado de propósito** (só com decisão do Flavio e medição): multiagente, execução
 concorrente e `contratos.py`; a "QUANTUM Linguagem" completa; voz; redes sociais;

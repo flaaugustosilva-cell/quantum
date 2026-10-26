@@ -6,6 +6,13 @@ import tempfile
 import caminhos_dados
 import web_search
 from tests import sentinela_dados
+from tests import sentinela_rede
+
+sentinela_rede.instalar()
+
+# A rede local também fica bloqueada: status() do Ollama fazia uma sondagem ao
+# abrir o Nucleo em muitos testes, mesmo quando as respostas estavam simuladas.
+sentinela_rede.instalar()
 
 # Foto de dados/ tirada antes de qualquer teste rodar (só metadados).
 FOTO_DADOS_INICIAL = sentinela_dados.fotografar()
@@ -36,3 +43,41 @@ def _raiz_dos_testes():
 
 
 caminhos_dados.pasta_raiz = _raiz_dos_testes
+
+
+def abrir_nucleo(canal):
+    """Abre o Nucleo com status simulado; os testes nunca consultam o Ollama."""
+    from types import MethodType
+    from unittest.mock import patch
+
+    import ai_engine
+    import main
+
+    status_original = ai_engine.AIEngine.status
+
+    def status_simulado(engine):
+        if not engine.provedor_atual_eh_local():
+            # Status de nuvem só consulta configuração/chaves; não abre rede.
+            return status_original(engine)
+        provedor = engine.obter_provedor()
+        cliente_status = getattr(provedor, "cliente_status", None)
+        if (
+            type(cliente_status).__module__.startswith("tests.")
+            or type(cliente_status).__module__ == "unittest.mock"
+        ):
+            # Falsos dos testes já implementam seu próprio status determinístico.
+            return status_original(engine)
+        modelo = getattr(provedor, "modelo", "gemma4:e2b")
+        return {
+            "ativo": False,
+            "provedor": getattr(provedor, "nome", "Ollama local"),
+            "modelo": modelo,
+            "motivo": "Status local simulado nos testes; Ollama não consultado.",
+            "pensamento": getattr(provedor, "pensar", False),
+        }
+
+    with patch.object(ai_engine.AIEngine, "status", new=status_simulado):
+        nucleo = main.Nucleo(canal)
+    if isinstance(nucleo.engine, ai_engine.AIEngine):
+        nucleo.engine.status = MethodType(status_simulado, nucleo.engine)
+    return nucleo

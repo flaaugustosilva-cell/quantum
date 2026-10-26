@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+from tests import abrir_nucleo
 from caso_recente import (
     ANALISE_BLOQUEADA,
     ANALISE_FEITA,
@@ -252,7 +253,7 @@ class BaseNucleo(unittest.TestCase):
 
     def abrir(self, resultados=None, respostas=("s",), post=None):
         canal = main.CanalColetor(list(respostas))
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         post = post or Mock(return_value=resposta_http(resultados or []))
         nucleo.orquestrador.web_searcher = (
             lambda engine, consulta, servico=None, **_: pesquisar_web(

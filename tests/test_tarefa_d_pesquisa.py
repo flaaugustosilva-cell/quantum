@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+from tests import abrir_nucleo
 import web_search
 from analise_nuvem import fontes_estao_na_tela
 from relevancia import avaliar_resultados
@@ -235,7 +236,7 @@ class TestTelaDoNucleo(ComChave):
 
     def test_mostra_filtro_datas_e_aviso_de_cobertura(self):
         canal = main.CanalColetor(["s"])
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         post = Mock(return_value=resposta_http(SO_BRASIL))
         nucleo.orquestrador.web_searcher = (
             lambda engine, consulta, servico=None, **_: pesquisar_web(

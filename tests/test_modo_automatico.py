@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import MagicMock, Mock, patch
 
 import main
+from tests import abrir_nucleo
 from ai_engine import AIEngine, ErroProvedor
 from autorizacao import FRASE_CONFIRMACAO, RISCO_IRREVERSIVEL
 from memory import Memory
@@ -115,7 +116,7 @@ class BaseModoAutomatico(unittest.TestCase):
     def criar_nucleo(self, canal=None):
         if canal is None:
             canal = main.CanalColetor()
-        return main.Nucleo(canal), canal
+        return abrir_nucleo(canal), canal
 
     def ligar_modo_automatico(self, nucleo, canal):
         canal._respostas.append(FRASE_CONFIRMACAO)

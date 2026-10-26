@@ -32,6 +32,7 @@ import biblioteca
 import comandos
 import compreensao
 import main
+from tests import abrir_nucleo
 import modo_automatico
 import planejador
 import proposta_comando
@@ -646,7 +647,7 @@ class BaseNucleo(BaseBiblioteca):
 
     def novo(self, respostas=()):
         self.canal = main.CanalColetor(respostas)
-        self.nucleo = main.Nucleo(self.canal)
+        self.nucleo = abrir_nucleo(self.canal)
         self.registros_iniciais = len(self.nucleo.memoria)
         return self.nucleo
 

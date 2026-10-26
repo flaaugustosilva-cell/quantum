@@ -15,6 +15,7 @@ from unittest.mock import Mock, patch
 
 import compreensao
 import main
+from tests import abrir_nucleo
 import sintese_nuvem as s
 from web_search import pesquisar_web
 
@@ -782,7 +783,7 @@ class BaseNucleo(unittest.TestCase):
 
     def abrir(self, respostas=()):
         canal = main.CanalColetor(list(respostas))
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         nucleo.engine.status_analise_nuvem = Mock(return_value={"ativo": True})
         return nucleo, canal
 

@@ -22,7 +22,8 @@ docs/t20b_auditoria_codigo.md):
 Regras de privacidade:
 - só lê a lista fechada `LEITURA_PERMITIDA`; nunca lê nem lista nada de
   `dados/` ou de outra pasta `dados*`; nunca abre `quantum_memory*`,
-  `quantum_facts*`, `quantum_auditoria*`, `quantum_experiencias*`, `.env*`
+  `quantum_facts*`, `quantum_auditoria*`, `quantum_experiencias*`,
+  `quantum_casos*`, `.env*`
   nem o resto do `.git/` (só o índice, para a lista de caminhos rastreados);
 - pula atalhos (link simbólico, junção do Windows, hard link);
 - o que ficou de fora de propósito aparece pelo NOME em "não verificado" e a
@@ -72,6 +73,7 @@ _REGRAS_DE_CODIGO = ("R1", "R2", "R4")
 # Segunda trava, depois da lista fechada: nunca lidos, em nenhuma pasta.
 _PREFIXOS_PROIBIDOS = (
     "quantum_memory", "quantum_facts", "quantum_auditoria", "quantum_experiencias",
+    "quantum_casos",
 )
 _PASTAS_PROIBIDAS = frozenset({"__pycache__", "avaliacoes", "biblioteca"})
 
@@ -84,6 +86,7 @@ GRAVACAO_PERMITIDA = {
     "autorizacao.py": None,        # o portão: auditoria em dados/ (só acréscimo)
     "memory.py": None,             # memória da conversa em dados/ (só acréscimo)
     "experiencias.py": None,       # experiências em dados/ (acréscimo, depois do "sim")
+    "registro_casos.py": frozenset({"registrar_evento"}),  # metadados de casos em dados/ (acréscimo)
     "web_search.py": None,         # última resposta bruta da Tavily em dados/
     "caminhos_dados.py": None,     # só cria a pasta dados/
     "main.py": frozenset({"salvar_fatos"}),  # fatos em dados/ (com cópia .bak)
@@ -933,6 +936,7 @@ LINHAS_GITIGNORE_OBRIGATORIAS = (
     "quantum_facts*.json*",
     "quantum_auditoria*.jsonl",
     "quantum_experiencias*.jsonl",
+    "quantum_casos*.jsonl",
     ".env",
     ".env.*",
 )

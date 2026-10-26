@@ -155,6 +155,13 @@ from caso_recente import (
     eh_pedido_de_conclusao,
     resposta_para_conclusao,
 )
+from registro_casos import (
+    REGISTRO_FALHOU,
+    REGISTRO_GRAVADO,
+    REGISTRO_LIMITE,
+    montar_evento,
+    registrar_evento,
+)
 from consulta_cve import NVD_API, buscar_cve, normalizar_codigo
 from fontes_cientificas import (
     MAX_TERMO as MAX_TERMO_FONTE,
@@ -260,7 +267,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.36.0"
+VERSAO = "1.37.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1570,6 +1577,7 @@ class Nucleo:
         # Tarefa C: último caso de fonte externa (só metadados; nunca texto).
         self.ultimo_caso = None
         self._caso_da_fonte = None
+        self._avisos_registro_casos = set()
         # S1: últimas pesquisas relevantes da sessão (só memória do programa;
         # governa o sistema, ver PROJETO.md: é daqui que a síntese tira o texto).
         self.pesquisas_sessao = []
@@ -2699,7 +2707,27 @@ class Nucleo:
             ),
             ANALISE_FEITA, fatos_conferidos, sintese["cenarios"],
         )
+        self._gravar_evento_caso("sintese")
         return True
+
+    def _gravar_evento_caso(self, etapa):
+        """Grava só a projeção de metadados; falha não afeta o resultado exibido."""
+        evento = montar_evento(self.ultimo_caso, etapa)
+        if evento is None:
+            return
+        estado = registrar_evento(evento)
+        if estado == REGISTRO_GRAVADO or estado in self._avisos_registro_casos:
+            return
+        self._avisos_registro_casos.add(estado)
+        if estado == REGISTRO_LIMITE:
+            escrever(
+                "\nℹ️ O registro de casos atingiu o limite; nenhum dado antigo foi apagado.\n"
+            )
+        else:
+            escrever(
+                "\n⚠️ Não foi possível registrar os metadados do caso; "
+                "o resultado não foi afetado.\n"
+            )
 
     def _registrar_caso(self, tipo, consulta, situacao, motivo=None, fontes=None):
         """Guarda o último caso de fonte externa (Tarefa C), só com metadados.
@@ -2723,6 +2751,7 @@ class Nucleo:
             # O caso que criou a `ultima_fonte`: se depois vier uma pesquisa que
             # falha (e não troca a fonte), o `analisar` ainda analisa ESTA fonte.
             self._caso_da_fonte = self.ultimo_caso
+        self._gravar_evento_caso("consulta")
 
     def _registrar_analise(self, situacao, linhas=None, vereditos=None):
         """Atualiza o caso da fonte analisada (só contagens, nunca texto).
@@ -2752,6 +2781,7 @@ class Nucleo:
         )
         self.ultimo_caso = com_analise(caso, situacao, afirmacoes, hipoteses)
         self._caso_da_fonte = self.ultimo_caso
+        self._gravar_evento_caso("analise")
 
     def _tratar_proposta(self, proposta, motivo_ler=MOTIVO_LER_COMANDO):
         """Trata e executa (ou pede confirmação para) uma proposta de comando (A2).

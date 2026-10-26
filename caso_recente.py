@@ -31,7 +31,8 @@ Este arquivo importa só a biblioteca padrão.
 
 import re
 import unicodedata
-from dataclasses import dataclass, replace
+import uuid
+from dataclasses import dataclass, field, replace
 from urllib.parse import urlsplit
 
 SITUACAO_OK = "ok"
@@ -68,6 +69,7 @@ class Caso:
     analise: str = ANALISE_NENHUMA
     afirmacoes: int = 0
     hipoteses: int = 0
+    caso_id: str = field(default_factory=lambda: str(uuid.uuid4()))
 
 
 def com_analise(caso, situacao, afirmacoes=0, hipoteses=0):

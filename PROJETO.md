@@ -58,9 +58,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 
 - **Núcleo:** `janela.py` (T30 fase 1: janela tkinter que só espelha o terminal; perguntas e aprovações ficam no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
-- **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`.
+- **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: só metadados locais).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas).
 - **Outros:** `calculator.py`, `percepcao.py`, `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
 
 ### Regras que não podem quebrar
@@ -87,21 +87,28 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   limite aceito) e o `ARQUIVO_AUDITORIA` padrão do `autorizacao.py` ainda é relativo, mas só o `main.py` cria o
   portão e ele passa o caminho ancorado.
 - **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
-  em disco em quatro lugares, todos dados dele mesmo, aceitos desde a T6, a T14 e a T24b:
+  em disco em cinco lugares, todos dados dele mesmo:
   (1) a **memória da conversa** (`memory.py`, `dados/quantum_memory.jsonl`, só acréscimo);
   (2) os **fatos** (`salvar_fatos` no `main.py`, `dados/quantum_facts.json`, sobrescreve com cópia `.bak`);
   (3) as **experiências** (`experiencias.py`, `dados/quantum_experiencias.jsonl`, acréscimo depois do "sim");
   (4) a **última resposta bruta da Tavily** (`web_search.py`, `dados/tavily_ultima.json`, sobrescrito a cada
-  busca, sem a chave). O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
+  busca, sem a chave);
+  (5) **eventos de casos** (`registro_casos.py`, `dados/quantum_casos.jsonl`, só acréscimo, P5 aprovada pelo
+  Flavio em 26/10/2026): UUID aleatório, dia UTC, enums e contagens; nunca consulta, erro, domínio, URL, resposta,
+  saída de modelo ou hash. O gravador não chama modelo ou rede, usa só este caminho fixo e pausa em 2 MiB sem
+  apagar nem rotacionar o arquivo. A linha tem no máximo 1 KiB. O `.gitignore` bloqueia `quantum_casos*.jsonl`;
+  a R3 da auditoria nunca o lê nem lista.
+  O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
   codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito
   nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
-  `salvar_fatos`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
+  `salvar_fatos`; em `registro_casos.py`, só dentro de `registrar_evento`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
   incluí-lo na lista e nomeá-lo aqui; a ferramenta da T29 entrará pelo portão. A R4 olha os `.py`/`.pyw` da
   raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
   `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
   módulo em C nem pelo registro do Windows; a lista controla QUEM chama a gravação, não PARA ONDE ela vai (os
-  módulos liberados aceitam qualquer caminho); os `avaliar_*.py` são liberados por inteiro; e o `main.py`
+  módulos com caminho configurável aceitam qualquer caminho; `registro_casos.py` usa só o destino fixo; os
+  `avaliar_*.py` são liberados por inteiro; e o `main.py`
   também cria `dados/` ao abrir (via `caminhos_dados.py`).
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
   enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
@@ -292,7 +299,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   `.md`, `.txt` e `.json`; em `docs/` (com subpastas) `.md`; em `ferramentas/` (sem subpastas)
   `.ps1`, `.py` e `.pyw`; e a lista de caminhos do `.git/index`. **Nunca** lê nem lista `dados/`
   ou outra pasta `dados*`, `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`,
-  `quantum_experiencias*`, `.env*`, o resto do `.git/`, `avaliacoes/`, `biblioteca/` nem atalhos;
+  `quantum_experiencias*`, `quantum_casos*`, `.env*`, o resto do `.git/`, `avaliacoes/`, `biblioteca/` nem atalhos;
   o que fica de fora assim aparece só pelo nome em "Não verificado" e a regra afetada sai como
   INCOMPLETA. Regras: R1 execução dinâmica, R2 formato de chave, R3 dado pessoal e Git e, desde o item
   11b2, R4 gravação em disco (ver "Gravações em disco aceitas"). A saída (arquivo, linha e regra; nunca o valor de uma chave) só aparece na tela:
@@ -344,6 +351,10 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   (`mostrar_auditoria_codigo`, `_PADRAO_AUDITAR_CODIGO` e a linha `REGISTRO_AUDITORIA_CODIGO` do
   registro no `Nucleo`) seguem a mesma regra de revisão: é ali que a saída poderia ser desviada
   para um modelo ou para a memória;
+- `registro_casos.py` e `tests/test_registro_casos.py` (P5: esquema fechado, projeção só de metadados e
+  gravação no destino fixo); os pontos de integração `_gravar_evento_caso`, `_registrar_caso`,
+  `_registrar_analise` e `_guardar_pesquisa` no `main.py`, a permissão estreita da R4 em
+  `auditoria_codigo.py` e esta seção também seguem a revisão independente;
 - `sintese_nuvem.py` (a ferramenta `sintetizar_nuvem`, S1: o que pode ir ao Ollama Cloud na síntese, as
   travas e os filtros da saída) e `tests/test_s1_sintese.py`. Os trechos do `main.py` que alimentam o envio
   (`Nucleo._guardar_pesquisa`, `_mostrar_pesquisas_sessao`, `_pesquisas_para_sintese`, `_sintetizar_nuvem`,

@@ -561,15 +561,9 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 - **Depende de:** 14 (T30 fase 2) e 15 (T31). Pronto: testes de que o início não abre porta, não grava em
   `dados/` e respeita o freio; revisão independente Opus alto.
 
-## P1 a P5 — achados das auditorias de 25/10/2026 (confirme as linhas antes de usar)
+## P1 a P4 — achados das auditorias de 25/10/2026 (confirme as linhas antes de usar)
 
-Ordem: 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
-
-### P5 — registro automático de casos em `dados/`
-
-Registro automático de casos (problema, hipótese, teste, resultado, verificação, efeito), só metadados,
-escrito pelo código, nunca enviado à nuvem; é pré-requisito da T28. Novo local de gravação em disco: está na
-lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus máximo; código: Sonnet alto.
+Ordem: 17, 19, 18, 12, 13, 14, 15, 16. P5 foi concluída em 26/10/2026; o desenho e o escopo implementado estão em `docs/p5_registro_casos.md`.
 
 ## Depois
 

@@ -38,7 +38,8 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   programador: faça esses passos de Git por ele.
 - Documentação da tarefa (HISTORICO, BACKLOG, versão) vai no mesmo ramo. Rode a
   suíte completa uma vez antes do commit. Em tarefa que mexe em arquivo que
-  governa o sistema ou em privacidade, faça uma revisão independente (subagente
+  governa o sistema ou em privacidade (incluindo `registro_casos.py` e seus pontos
+  de integração no `main.py`, pela P5), faça uma revisão independente (subagente
   só de leitura), sem segunda rodada.
 - O "pode juntar" do Flavio cobre código e documentação: depois dele, faça
   `git checkout main; git pull`, o merge `--no-ff`, a suíte e o push do `main`.

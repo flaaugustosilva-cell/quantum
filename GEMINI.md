@@ -35,6 +35,7 @@ no mesmo commit. O Gemini possui os mesmos acessos e a mesma autorização perma
 - Não quebre as regras de "Regras que não podem quebrar" do `PROJETO.md` (privacidade).
 - **Arquivos que governam o sistema** (`autorizacao.py`, `compreensao.py`, `analise_nuvem.py`,
   `limpeza_texto.py`, `modo_automatico.py`, `privacidade.py`, `planejador.py` com os trechos do planejador no `main.py` e no `ai_engine.py`, `auditoria_codigo.py` com os trechos dela no `main.py`, seus testes e a seção do `PROJETO.md`): só mude se a tarefa pedir e rode a revisão independente (subagente só de leitura, uma rodada, sem a sua conclusão). Nunca enfraqueça uma regra do portão.
+- **P5 também governa gravação local:** `registro_casos.py`, `_gravar_evento_caso` e os pontos de registro no `main.py`, seus testes, a permissão R4 e a seção do `PROJETO.md` seguem a mesma regra de mudança pedida e revisão independente.
 - Comandos de Git proibidos: `push --force`, `branch -D`, `reset --hard`, apagar ramo não juntado.
   Pare e peça ao Flavio.
 

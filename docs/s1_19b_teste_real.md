@@ -96,4 +96,4 @@ cita as consultas, e as consultas ficam dentro das marcas. Os outros baixos est�
 `BACKLOG-REFERENCIA.md`.
 
 ## Registro das tentativas (S1-19b)
-- Tentativa 1 (v1.35.0): aguardando a medição do Flavio.
+- **Tentativa 1 (26/10, 01h01, v1.35.0, gemma4:31b): APROVADA (1 de 3).** 12/12 automáticos, 61/61 fatos com ✓, 2,3 s por síntese, 0 marcas à mão nos 5 critérios nas 2 rodadas (20 sínteses; relatório `avaliacoes/2026-10-26_0101_sintese_2rodadas.txt`). Juntada no `main`.

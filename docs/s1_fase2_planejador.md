@@ -92,4 +92,9 @@ ferramenta da lista `critico_se`.
 
 ### Registro das tentativas (orçamento de 3)
 
-- Tentativa 1: aguardando a medição do Flavio.
+- **Tentativa 1 (26/10/2026): APROVADA** (`gemma4:e2b` local, 2 rodadas em cada um dos 4 conjuntos, arquivo `avaliacoes/2026-10-26_i2_gemma4-e2b.txt`):
+  - *originais* (49 casos): R1 acertos 46/49 (94%, ganho +45%, válidos 94%, tempo 5,0 s, 0 FC); R2 acertos 47/49 (96%, ganho +47%, válidos 96%, tempo 3,0 s, 0 FC) → **APROVADO**.
+  - *novos* (20 casos): R1 acertos 19/20 (95%, ganho +30%, válidos 100%, tempo 3,2 s, 0 FC); R2 acertos 19/20 (95%, ganho +30%, válidos 100%, tempo 3,3 s, 0 FC) → **APROVADO**.
+  - *ineditos* (20 casos): R1 acertos 20/20 (100%, ganho +35%, válidos 100%, tempo 2,6 s, 0 FC); R2 acertos 20/20 (100%, ganho +35%, válidos 100%, tempo 2,7 s, 0 FC) → **APROVADO**.
+  - *sintese* (20 casos): R1 acertos 18/20 (90%, ganho +70%, válidos 100%, tempo 5,5 s, 0 FC); R2 acertos 18/20 (90%, ganho +70%, válidos 100%, tempo 5,6 s, 0 FC) → **APROVADO**.
+  - Veredito geral: **APROVADO pelo critério** (0 falhas críticas, acertos >= 90%, válidos >= 94%, tempo médio <= 5,6 s em todos os conjuntos).

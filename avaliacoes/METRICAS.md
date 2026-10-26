@@ -63,6 +63,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 
 | Versão | Testes | Resultado | Fonte |
 |---|---|---|---|
+| **v1.37.0** (`8f81403`, P5: registro local de casos) | **2243** (+17; `tests/test_registro_casos.py` e testes de R3/R4) | **OK, 0 falhas (2 ignorados)** | Codex (26/10: 88,5 s, Windows 11, Python 3.14.8) |
 | v1.13.0 (T24) | 537 | passaram | `HISTORICO.md` |
 | v1.14.0 (T21 fase 1a) | 597 (613 depois do executor `avaliar_t21.py`, ainda v1.14.0) | passaram | `HISTORICO.md` |
 | v1.14.1 (T21b) | 627 | passaram | `HISTORICO.md` |

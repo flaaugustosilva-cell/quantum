@@ -577,6 +577,8 @@ lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus 
 
 ## Depois
 
+- **P4: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** (1) A regra 11 ficou redundante com a nova 10: se o roteiro piorar, juntar a 11 na 10. (2) "Nome do assistente" aparece na memória estruturada mas a regra 10 só cita o nome do usuário (efeito prático nulo). Sonnet baixo.
+
 - **P3: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** Assimetria entre `verificar_resposta` e `decidir_plano_b` quanto ao filtro P1: `verificar_resposta` usa `bloqueia_verificacao_cruzada` (B5 + P1: CPF, e-mail, telefone, chave/senha/token, caminho local), enquanto `decidir_plano_b` (`main.py` ~1255) continua usando só `motivo_bloqueio_a_outra_nuvem` (B5); avaliar se o Plano B também deve bloquear quando a pergunta em modo nuvem tiver dado sensível da P1. Sonnet médio.
 
 - **P2: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** (B2) A pergunta única do `avaliar_roteiro.py` vem antes das validações de `executar_roteiro` (modelo com "cloud", nome inválido): o script pergunta e depois recusa. (B4) O `reaplicar` do t21 só é seguro porque `pesquisar_web`, `servico_pesquisa_web` e a Wikipédia estão trocados por falsos; `artigos` e `cve` não estão (nenhum caso os usa hoje): trocar também ou abortar em ferramenta nova. (B5) Com `sim`, o B4 do roteiro grava o `dados/tavily_ultima.json` real; o docstring do `avaliar_roteiro.py` diz que arquivos reais nunca são abertos. Sonnet médio.

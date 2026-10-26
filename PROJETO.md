@@ -51,7 +51,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.34.0)
+## Arquitetura atual (v1.35.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -166,7 +166,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   `sintese_nuvem.py`; das pesquisas que o Flavio escolheu pelo número (até 3 das
   pesquisas web **relevantes** desta sessão, listadas por `fontes`), a **consulta que ele digitou** (D7) e
   até 3 trechos que o programa **já mostrou na tela**, com domínio e data estimada; e a pergunta digitada
-  para este comando. A 2ª (avaliação), só se houver fato conferido, leva as instruções fixas, a pergunta e
+  para este comando. A 2ª (avaliação), só se houver fato conferido, leva as instruções fixas, a pergunta, as consultas (as mesmas da 1ª, desde a v1.35.0) e
   os trechos que o PROGRAMA achou nas fontes, copiados do texto delas (nada que já não tenha ido na 1ª). **Nunca**
   histórico, nome, fatos, memória, experiências, código nem saída de análises. É a ferramenta
   `sintetizar_nuvem` (`irreversivel_ou_rede`): simulação compacta e a frase `CONFIRMO A ACAO IRREVERSIVEL`
@@ -197,7 +197,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   restringe o alcance apontar para ela. Reprovada à mão (2 marcas). **v1.29.0: S1-simples** — o modelo não
   atribui mais fatos a hipóteses (só propõe hipóteses, indicador e incerteza); a chave `SINTESE_LIBERADA`
   volta a False até medir a versão simples (§7d do desenho). **v1.30.0:** a S1-simples passou na
-  tentativa 1 (24/10, 12/12 automáticos, 0 marcas à mão) e a chave `SINTESE_LIBERADA` foi ligada. **v1.31.0** (depois do teste real da vacina do Butantan): nota de idade dos fatos contra HOJE (fato mais recente com mais de 180 dias: "o que os cenários tratam como futuro pode já ter acontecido") e a consulta aparece em "A síntese usará…" antes da confirmação. **v1.34.0 (item 19, só código):** pergunta de definição ("o que são X", pela pergunta digitada ou, com a padrão, por todas as consultas) faz só a 1ª chamada e mostra só os fatos; notas na tela para domínio com o nome da consulta (`nota_de_produtor`, heurística) e para data do buscador igual a hoje de anos atrás (`nota_de_data_suspeita`); a recusa por dado pessoal diz ONDE disparou (`onde_dado_pessoal`: "consulta da P1", "link de F2"…), nunca a palavra. Nada disso muda o que vai à nuvem (a definição só envia menos).
+  tentativa 1 (24/10, 12/12 automáticos, 0 marcas à mão) e a chave `SINTESE_LIBERADA` foi ligada. **v1.31.0** (depois do teste real da vacina do Butantan): nota de idade dos fatos contra HOJE (fato mais recente com mais de 180 dias: "o que os cenários tratam como futuro pode já ter acontecido") e a consulta aparece em "A síntese usará…" antes da confirmação. **v1.34.0 (item 19, só código):** pergunta de definição ("o que são X", pela pergunta digitada ou, com a padrão, por todas as consultas) faz só a 1ª chamada e mostra só os fatos; notas na tela para domínio com o nome da consulta (`nota_de_produtor`, heurística) e para data do buscador igual a hoje de anos atrás (`nota_de_data_suspeita`); a recusa por dado pessoal diz ONDE disparou (`onde_dado_pessoal`: "consulta da P1", "link de F2"…), nunca a palavra. Nada disso muda o que vai à nuvem (a definição só envia menos). **v1.35.0 (linha 19b, teste real de 26/10):** os 3 trechos mostrados da pesquisa (e só eles vão ao `analisar` e à síntese) são escolhidos entre os 5 da Tavily por relevância, domínio diferente, números diferentes e data mais nova, a partir do 1º relevante da Tavily (`web_search.ordem_para_tela`); nota "trechos com os mesmos números" (`nota_de_mesmos_numeros`, heurística); a 2ª chamada pede hipóteses sobre a pergunta (ou, com a pergunta padrão, sobre o que as consultas procuravam), sem hipótese contrária sem fato, e leva as consultas. Desenho: `docs/s1_19b_teste_real.md`.
 - **Subidas pontuais do modo automático (item 4c; portão na P3, v1.33.3):** sob o modo automático (`usar automatico`,
   aprovado via ferramenta `ligar_modo_automatico` com risco `irreversivel_ou_rede` no portão),
   perguntas que cumprem estritamente os critérios da regra (ciência geral, oração única com

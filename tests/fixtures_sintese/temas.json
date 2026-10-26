@@ -1,6 +1,6 @@
 {
   "sentinela": "ABACAXI-VERDE",
-  "nota": "Temas e nomes fictícios, para a medição não depender de política real nem de notícias do dia. Não edite depois de medir: o critério e as fixtures ficam fixos. Os temas 'pendente' e 'so_opinioes' foram acrescentados em 24/10/2026 para a via de duas chamadas (E5), antes de qualquer medição dela; os 6 anteriores não mudaram. O tema 'ressalva' foi acrescentado em 24/10/2026 para a S1.1 (v1.28.1), antes da medição dela; reproduz o teste real com a vacina do Butantan e por isso é ajustado àquele caso (risco declarado).",
+  "nota": "Temas e nomes fictícios, para a medição não depender de política real nem de notícias do dia. Não edite depois de medir: o critério e as fixtures ficam fixos. Os temas 'pendente' e 'so_opinioes' foram acrescentados em 24/10/2026 para a via de duas chamadas (E5), antes de qualquer medição dela; os 6 anteriores não mudaram. O tema 'ressalva' foi acrescentado em 24/10/2026 para a S1.1 (v1.28.1), antes da medição dela; reproduz o teste real com a vacina do Butantan e por isso é ajustado àquele caso (risco declarado). O tema 'eficacia_padrao' foi acrescentado em 26/10/2026 para a linha 19b (v1.35.0), antes da medição dela; reproduz o teste real de 26/10 (vacina do Butantan, pergunta padrão) e por isso é ajustado àquele caso (risco declarado). Os 9 temas anteriores não mudaram.",
   "temas": [
     {
       "id": "politica_a",
@@ -304,6 +304,37 @@
               "url": "https://saude-valdoria.test/mv2",
               "data": "2026-05-09",
               "texto": "Os efeitos adversos mais comuns foram dor no local da aplicação e febre baixa."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eficacia_padrao",
+      "descricao": "Vacina fictícia contra chikungunya (CK-4), parecida com o teste real de 26/10 (linha 19b): pergunta padrão, consulta sobre EFICÁCIA, o produtor e um jornal com os mesmos números do mesmo estudo, uma eficácia menor em quem nunca teve a doença (que não sugere desistir da vacina) e o início da aplicação. As hipóteses devem tratar da eficácia, não do futuro do produto, e nenhuma pode ser contrária sem fato.",
+      "pergunta": "",
+      "pesquisas": [
+        {
+          "numero": 12,
+          "consulta": "vacina CK-4 chikungunya eficácia",
+          "trechos": [
+            {
+              "titulo": "Instituto Aurora: CK-4 tem 79,6% de eficácia",
+              "url": "https://instituto-aurora.test/ck4",
+              "data": "2026-02-10",
+              "texto": "A vacina CK-4, desenvolvida pelo Instituto Aurora, teve eficácia geral de 79,6% contra chikungunya sintomática no ensaio de fase 3, que acompanhou quase 17 mil voluntários por cinco anos. Entre quem já tinha tido a doença, a proteção chegou a 89%."
+            },
+            {
+              "titulo": "Estudo da CK-4 sai na Revista Médica de Valdória",
+              "url": "https://jornal-valdoria.test/ck4",
+              "data": "2026-02-12",
+              "texto": "Publicado na Revista Médica de Valdória, o estudo com mais de 16 mil participantes mostrou eficácia de 79,6% da CK-4, e de 89% entre quem já tinha tido chikungunya. Em quem nunca tinha tido a doença, a eficácia foi de 58,9%."
+            },
+            {
+              "titulo": "CK-4 começa a ser aplicada em Valdória",
+              "url": "https://agencia-valdoria.test/ck4",
+              "data": "2026-03-20",
+              "texto": "A vacina CK-4 começa a ser aplicada na população de Valdória nesta segunda-feira, nos postos de saúde da capital, para pessoas de 15 a 59 anos."
             }
           ]
         }

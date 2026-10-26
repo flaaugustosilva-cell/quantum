@@ -298,6 +298,22 @@ cada envio continua com proposta, simulação e a frase de confirmação.
   `sintetizar`; mutantes mortos (`<=`→`<`, `[-1]`→`[0]`, nota desligada). Medição do automático: os 9 temas
   não mudam (a nota não entra nos critérios).
 
+## 7f. Limites do teste real tratados em código (item 19, v1.34.0, 25/10)
+Decisões (autorização permanente, regra 1), todas só em código, sem mexer nos prompts (nada a medir):
+- **D1 (19a) Definição = só fatos.** Pergunta digitada que começa com "o que é/são", "defina", "qual a definição/o
+  significado", "conceito de" etc. (até 10 palavras) ou, com a pergunta padrão, TODAS as consultas assim: a 2ª chamada
+  não acontece (`so_extracao` + `NOTA_DEFINICAO`). Justificativa: hipóteses sobre o futuro de "o que são quarks" saem
+  forçadas, e a decisão só reduz o que vai à nuvem. Errar para "não é definição" mantém o comportamento antigo.
+- **D2 (19b) Fonte do próprio assunto = nota heurística.** Palavra da consulta (6+ letras, fora de uma lista
+  genérica) dentro do nome do domínio gera aviso "pode haver fonte do próprio assunto". Alternativa descartada:
+  lista de produtores (não escala). Limite: não pega domínio sem relação com a consulta.
+- **D3 (19c) Data suspeita = nota.** Data do buscador com o mesmo mês e dia de HOJE, de um ano anterior, avisa que
+  pode ser data relativa convertida. Não corrige nem descarta a data (não verificado que seja erro do buscador).
+- **D4 (19d) Trava de dado pessoal diz ONDE, não QUAL.** `onde_dado_pessoal` repete a comparação rígida em cada texto
+  e devolve só nomes fixos de lugar ("consulta da P1", "link de F2", "pergunta"). Mostrar a palavra seria o contrário
+  da convenção da P1 (a tela nunca diz o dado). A mensagem da recusa não mudou (os testes dela seguem iguais).
+- **D5 (19e) Mais de 3 trechos: NÃO feito.** Aumenta o que vai à nuvem e os limites aprovados; vai para "Depois".
+
 ## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
 Detalhes da implementação que não estavam no texto acima:
 - O filtro recusa um título de outra etapa: "CENÁRIOS" na extração ou "FATOS COM FONTE" na avaliação.

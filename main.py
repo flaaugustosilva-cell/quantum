@@ -62,6 +62,7 @@ import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, s�
 import sintese_nuvem  # E8: a chave SINTESE_LIBERADA é lida na hora do comando
 from sintese_nuvem import (
     AVISO_ENVIO as AVISO_SINTESE_NUVEM,
+    ERRO_DADO_PESSOAL as ERRO_DADO_PESSOAL_SINTESE,
     ERRO_GROQ as ERRO_GROQ_SINTESE,
     MAX_PESQUISAS as MAX_PESQUISAS_SINTESE,
     MODELO_SINTESE,
@@ -71,6 +72,7 @@ from sintese_nuvem import (
     erro_pedido as erro_pedido_sintese,
     indice_da_parte as indice_da_parte_sintese,
     motivo_dado_pessoal as motivo_dado_pessoal_sintese,
+    onde_dado_pessoal as onde_dado_pessoal_sintese,
     registro_sintese_nuvem,
     trechos_como_fontes,
 )
@@ -255,7 +257,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.33.4"
+VERSAO = "1.34.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -2541,6 +2543,9 @@ class Nucleo:
         bloqueio = motivo_dado_pessoal_sintese(pesquisas, None, contem)
         if bloqueio:
             escrever(f"\n⚠️ {bloqueio}\n")
+            onde = onde_dado_pessoal_sintese(pesquisas, None, contem)  # item 19d: só o lugar
+            if onde:
+                escrever(f"   {onde}\n")
             return
 
         fontes = trechos_como_fontes(pesquisas)
@@ -2608,6 +2613,10 @@ class Nucleo:
         )
         if erro:
             escrever(f"\n⚠️ {erro}\n")
+            if erro == ERRO_DADO_PESSOAL_SINTESE:  # item 19d: só o lugar, nunca o dado
+                onde = onde_dado_pessoal_sintese(pesquisas, pergunta, contem)
+                if onde:
+                    escrever(f"   {onde}\n")
             return
 
         escrever(f"\n{AVISO_SINTESE_NUVEM}")

@@ -1398,3 +1398,178 @@ class TestV131ConsultaNaTela(unittest.TestCase):
         self.assertLess(trecho.index("a consulta aparece antes da confirmação"),
                         trecho.index("fonte['rotulo']"))
         self.assertLess(trecho.index("fonte['rotulo']"), trecho.index("Pergunta para a síntese"))
+
+
+class TestItem19Limites(unittest.TestCase):
+    """Item 19 (v1.34.0): limites vistos no teste real de 24/10, só em código."""
+
+    # (a) pergunta de definição: só fatos, sem a 2ª chamada
+    def test_definicao_pela_consulta_com_pergunta_padrao(self):
+        for consulta in ("o que são quarks", "O que é um quark?", "definição de entropia",
+                         "Qual o significado de ontologia", "Qual é o significado de ontologia",
+                         "qual e a definição de entropia"):
+            with self.subTest(consulta=consulta):
+                pesquisas = [{"numero": 1, "consulta": consulta, "trechos": [trecho("F1")]}]
+                self.assertTrue(s.eh_pergunta_de_definicao(pesquisas, s.PERGUNTA_PADRAO))
+                self.assertTrue(s.eh_pergunta_de_definicao(pesquisas, ""))
+
+    def test_nao_e_definicao(self):
+        quente = [{"numero": 1, "consulta": "vacina da dengue eficácia", "trechos": []}]
+        self.assertFalse(s.eh_pergunta_de_definicao(quente, s.PERGUNTA_PADRAO))
+        self.assertFalse(s.eh_pergunta_de_definicao([], s.PERGUNTA_PADRAO))
+        mista = [{"numero": 1, "consulta": "o que são quarks", "trechos": []},
+                 {"numero": 2, "consulta": "quarks no LHC em 2026", "trechos": []}]
+        self.assertFalse(s.eh_pergunta_de_definicao(mista, s.PERGUNTA_PADRAO))
+        longa = [{"numero": 1, "consulta": "o que são " + "x " * 12, "trechos": []}]
+        self.assertFalse(s.eh_pergunta_de_definicao(longa, s.PERGUNTA_PADRAO))
+
+    def test_pergunta_de_previsao_nao_e_definicao(self):
+        for pergunta in ("O que é esperado para a eleição de 2026?", "O que é que vai mudar com a reforma?",
+                         "Defina os cenários possíveis para 2026", "What is likely to happen to inflation?",
+                         "O que significa a alta dos juros para 2027?", "O que é quando o Congresso vota?",
+                         "O que é provável para o dólar?"):
+            with self.subTest(pergunta=pergunta):
+                defin = [{"numero": 1, "consulta": "o que são quarks", "trechos": []}]
+                self.assertFalse(s.eh_pergunta_de_definicao(defin, pergunta))
+                self.assertFalse(s.eh_pergunta_de_definicao(
+                    [{"numero": 1, "consulta": pergunta, "trechos": []}], s.PERGUNTA_PADRAO))
+
+    def test_definicao_nao_mostra_a_nota_de_idade(self):
+        pesquisas = [{"numero": 1, "consulta": "o que são quarks",
+                      "trechos": [trecho("F1", "O Congresso votou a reforma.", data="2025-11-26")]}]
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA), pesquisas, s.PERGUNTA_PADRAO, NONCE)
+        self.assertEqual(r["etapa"], "so_extracao")
+        self.assertFalse(any("cenários tratam" in n for n in r["notas"]))
+
+    def test_pergunta_digitada_manda_mais_que_a_consulta(self):
+        defin = [{"numero": 1, "consulta": "o que são quarks", "trechos": []}]
+        self.assertFalse(s.eh_pergunta_de_definicao(defin, "o que muda para o LHC nos próximos anos?"))
+        quente = [{"numero": 1, "consulta": "vacina da dengue", "trechos": []}]
+        self.assertTrue(s.eh_pergunta_de_definicao(quente, "O que é uma vacina de vírus vivo?"))
+
+    def test_definicao_pula_a_segunda_chamada(self):
+        pesquisas = [{"numero": 1, "consulta": "o que são quarks",
+                      "trechos": [trecho("F1", "O Congresso votou a reforma.")]}]
+        enviados = []
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, enviados=enviados), pesquisas,
+                         s.PERGUNTA_PADRAO, NONCE)
+        self.assertEqual((r["etapa"], r["chamadas"], len(enviados), r["cenarios"]),
+                         ("so_extracao", 1, 1, 0))
+        self.assertIn(s.NOTA_DEFINICAO, r["notas"])
+        self.assertNotIn("CENÁRIOS", r["linhas"])
+        self.assertIn("FATOS COM FONTE", r["linhas"])
+
+    def test_nao_definicao_continua_com_duas_chamadas(self):
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA), pesquisas_ok(), "x", NONCE)
+        self.assertEqual((r["etapa"], r["chamadas"]), ("completa", 2))
+        self.assertNotIn(s.NOTA_DEFINICAO, r["notas"])
+
+    # (b) fonte do próprio assunto
+    def pesquisa_com(self, consulta, *urls):
+        return [{"numero": 1, "consulta": consulta,
+                 "trechos": [trecho(f"F{i}", url=url) for i, url in enumerate(urls, start=1)]}]
+
+    def test_dominio_com_o_nome_da_consulta_gera_nota(self):
+        pesquisas = self.pesquisa_com(
+            "vacina dengue butantan eficácia",
+            "https://butantan.gov.br/a", "https://www.fundacaobutantan.org.br/b",
+            "https://g1.globo.com/c", "https://butantan.gov.br/d")
+        nota = s.nota_de_produtor(pesquisas)
+        self.assertIn("butantan.gov.br, www.fundacaobutantan.org.br", nota)  # sem repetir
+        self.assertNotIn("g1.globo.com", nota)
+        self.assertIn("fonte independente", nota)
+
+    def test_sem_coincidencia_ou_palavra_generica_nao_avisa(self):
+        self.assertIsNone(s.nota_de_produtor(pesquisas_ok()))
+        # palavra genérica e palavra curta não contam
+        pesquisas = self.pesquisa_com("vacinas saude zika", "https://vacinas.gov.br/a",
+                                      "https://saude.gov.br/b", "https://oms.org/c")
+        self.assertIsNone(s.nota_de_produtor(pesquisas))
+        self.assertIsNone(s.nota_de_produtor([]))
+        self.assertIsNone(s.nota_de_produtor(self.pesquisa_com("oms relatório", "https://www.oms.org/a")))
+        self.assertIsNone(s.nota_de_produtor(self.pesquisa_com("butantan", "link-invalido")))
+
+    def test_nota_de_produtor_entra_na_sintese(self):
+        pesquisas = self.pesquisa_com("o cenário político do Brasil Congresso",
+                                      "https://congresso.leg.br/a")
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA), pesquisas, "x", NONCE)
+        self.assertTrue(any("fonte do próprio assunto" in n for n in r["notas"]))
+
+    # (c) data igual a hoje de anos atrás
+    HOJE = date(2026, 10, 24)
+
+    def fato(self, data):
+        return {"id": "F1", "trecho": "t", "data": data}
+
+    def test_data_de_hoje_um_e_dois_anos_atras_gera_nota(self):
+        nota = s.nota_de_data_suspeita([self.fato("2025-10-24"), self.fato("2024-10-24")], self.HOJE)
+        self.assertIn("2024-10-24, 2025-10-24", nota)
+        self.assertIn("Confira na fonte", nota)
+
+    def test_data_normal_ou_deste_ano_nao_gera_nota(self):
+        for data in ("2025-10-23", "2025-11-24", "2026-10-24", "2026-10-20", "", "ontem", "2025-13-40"):
+            with self.subTest(data=data):
+                self.assertIsNone(s.nota_de_data_suspeita([self.fato(data)], self.HOJE))
+        self.assertIsNone(s.nota_de_data_suspeita([], self.HOJE))
+
+    def test_usa_o_dia_de_hoje_do_programa_e_entra_na_sintese(self):
+        self.assertIsNotNone(s.nota_de_data_suspeita([self.fato("2025-10-24")]))
+        velhas = pesquisas_ok()
+        for p in velhas:
+            for t in p["trechos"]:
+                t["data"] = "2025-10-24"
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA), velhas, "x", NONCE)
+        self.assertTrue(any("igual ao dia de hoje" in n for n in r["notas"]))
+        r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, AVALIACAO_BOA), pesquisas_ok(), "x", NONCE)
+        self.assertFalse(any("igual ao dia de hoje" in n for n in r["notas"]))
+
+    # (d) onde a trava de dado pessoal disparou
+    def test_onde_diz_o_lugar_e_nunca_a_palavra(self):
+        def contem(texto):
+            return "Flavio" in texto
+        pesquisas = pesquisas_ok()
+        pesquisas[0]["consulta"] = "bolsa SESI para Flavio"
+        pesquisas[1]["trechos"][0]["titulo"] = "Flavio no Congresso"
+        pesquisas[0]["trechos"][1]["url"] = "https://x.test/Flavio"
+        onde = s.onde_dado_pessoal(pesquisas, "e o Flavio?", contem)
+        self.assertEqual(onde, "Onde: consulta da P1; link do 2º trecho da P1; título do 1º trecho da P2; pergunta.")
+        self.assertNotIn("Flavio", onde)
+        pesquisas[0]["trechos"][0]["texto"] = "texto com Flavio"
+        self.assertIn("texto do 1º trecho da P1", s.onde_dado_pessoal(pesquisas, None, contem))
+
+    def test_onde_sem_achado_ou_sem_funcao(self):
+        self.assertIsNone(s.onde_dado_pessoal(pesquisas_ok(), "x", lambda texto: False))
+        self.assertIsNone(s.onde_dado_pessoal(pesquisas_ok(), "x", None))
+
+
+class TestItem19NoNucleo(BaseNucleo):
+    def setUp(self):
+        super().setUp()
+        chave = patch.object(s, "SINTESE_LIBERADA", True)
+        chave.start()
+        self.addCleanup(chave.stop)
+
+    def test_tela_diz_onde_mas_nao_o_nome(self):
+        nucleo, canal = self.abrir(["s"])
+        self.pesquisar(nucleo, POLITICA, consulta="o cenário político do Brasil e o Flavio")
+        nucleo.fatos = {"usuario": {"nome": "Flavio"}, "quantum": {}}
+        nucleo.processar("sintetizar nuvem 1")
+        texto = canal.texto()
+        self.assertIn("Achei um dado seu", texto)
+        self.assertIn("Onde: consulta da P1.", texto)
+        self.assertNotIn("Onde: consulta da P1; ", texto)
+        linha_onde = [l for l in texto.splitlines() if "Onde:" in l][0]
+        self.assertNotIn("Flavio", linha_onde)
+
+    def test_dado_na_pergunta_digitada_diz_onde_e_nada_chega_ao_portao(self):
+        nucleo, canal = self.abrir(["s", "e o Flavio?"])
+        self.pesquisar(nucleo, POLITICA)
+        nucleo.fatos = {"usuario": {"nome": "Flavio"}, "quantum": {}}
+        propostas = []
+        nucleo.portao.propor = lambda *a, **k: propostas.append(a) or {"executada": False, "erro": "x"}
+        nucleo.processar("sintetizar nuvem 1")
+        texto = canal.texto()
+        self.assertIn("Achei um dado seu", texto)
+        linha_onde = [l for l in texto.splitlines() if "Onde:" in l]
+        self.assertEqual([l.strip() for l in linha_onde], ["Onde: pergunta."])
+        self.assertEqual(propostas, [])

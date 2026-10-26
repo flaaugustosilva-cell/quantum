@@ -1197,11 +1197,142 @@ def nota_de_um_lado(hipoteses):
     )
 
 
+NOTA_DEFINICAO = (
+    "Pergunta de definição: a síntese traz só os fatos, sem cenários (hipóteses sobre "
+    "o futuro seriam forçadas). A 2ª chamada não foi enviada."
+)
+_PADRAO_DEFINICAO = re.compile(
+    r"^(?:o que (?:e|sao|significa|significam)|que (?:e|sao)|"
+    r"qual (?:e )?(?:o |a )?(?:definicao|significado)|defina|definicao d[aeo]s?|"
+    r"significado d[aeo]s?|conceito d[aeo]s?|what (?:is|are))\b"
+)
+MAX_PALAVRAS_DEFINICAO = 10
+# Revisão do item 19: pergunta que pede previsão ("o que é esperado para 2026?") não é
+# definição. O "é" sem acento também é a ligação "e" ("o que e quando..."): na dúvida, não.
+_PADRAO_PREVISAO = re.compile(
+    r"\b(?:esperad\w*|prev\w*|provavel\w*|chance\w*|vai|vao|sera|serao|deve\w*|"
+    r"acontec\w*|futuro\w*|proxim\w*|cenario\w*|tendencia\w*|perspectiv\w*|"
+    r"quando|quanto\w*|como|onde|likely|expected|outlook|will|next|future|"
+    r"(?:19|20)\d\d)\b|\bque (?:vai|vao|ira|iram)\b"
+)
+
+
+def _eh_definicao(texto):
+    palavras = re.findall(r"\w+", _normalizar(texto))
+    if not 0 < len(palavras) <= MAX_PALAVRAS_DEFINICAO:
+        return False
+    frase = " ".join(palavras)
+    if _PADRAO_PREVISAO.search(frase):
+        return False
+    return _PADRAO_DEFINICAO.match(frase) is not None
+
+
+def eh_pergunta_de_definicao(pesquisas, pergunta):
+    """v1.34.0 (item 19a): "o que são quarks" não tem futuro a prever.
+
+    Com pergunta digitada, vale a pergunta; com a pergunta padrão, valem as consultas
+    (todas precisam ser de definição). Só código, sem modelo: errar para "não é
+    definição" mantém o comportamento de antes.
+    """
+    if isinstance(pergunta, str) and pergunta.strip() and pergunta != PERGUNTA_PADRAO:
+        return _eh_definicao(pergunta)
+    consultas = [p.get("consulta") for p in pesquisas if isinstance(p, dict)]
+    return bool(consultas) and all(_eh_definicao(c) for c in consultas)
+
+
+_SUFIXOS_DE_DOMINIO = frozenset({
+    "www", "com", "org", "net", "gov", "edu", "int", "br", "co", "uk", "io", "pt", "mil",
+})
+_PALAVRAS_GENERICAS = frozenset({
+    "vacina", "vacinas", "saude", "ciencia", "noticia", "noticias", "brasil", "governo",
+    "pesquisa", "estudo", "estudos", "eficacia", "resultado", "resultados", "politica",
+    "economia", "ministerio", "mundial", "internacional", "brasileiro", "brasileira",
+    "agencia", "nature", "science", "health", "news", "times",
+})
+
+
+def nota_de_produtor(pesquisas):
+    """v1.34.0 (item 19b): avisa quando o domínio leva o nome do que foi pesquisado.
+
+    Heurística: uma palavra da consulta (6 letras ou mais, fora de uma lista de palavras
+    genéricas) aparece dentro do nome do domínio. Pode ser o próprio produtor ou
+    interessado; pode ser coincidência, por isso o texto diz "pode ser".
+    """
+    dominios = []
+    for pesquisa in pesquisas if isinstance(pesquisas, list) else []:
+        palavras = {
+            p for p in re.findall(r"[a-z]+", _normalizar(pesquisa.get("consulta")))
+            if len(p) >= 6 and p not in _PALAVRAS_GENERICAS
+        }
+        for trecho in pesquisa.get("trechos", []):
+            dominio = dominio_do_link(trecho.get("url"))
+            if not dominio or dominio in dominios:
+                continue
+            nomes = [r for r in dominio.split(".") if r not in _SUFIXOS_DE_DOMINIO]
+            nome = _normalizar("".join(nomes)).replace("-", "")
+            if any(palavra in nome for palavra in palavras):
+                dominios.append(dominio)
+    if not dominios:
+        return None
+    return (
+        f"Pode haver fonte do próprio assunto pesquisado ({', '.join(dominios)}): o nome do "
+        "domínio aparece na consulta. Números de eficácia, preço ou resultado vindos de quem "
+        "produz ou vende precisam de uma fonte independente para conferir."
+    )
+
+
+def nota_de_data_suspeita(fatos, hoje=None):
+    """v1.34.0 (item 19c): data do buscador igual a HOJE, mas de 1 ano ou mais atrás.
+
+    No teste real (quarks) as datas eram exatamente hoje menos 1 e menos 2 anos: parece
+    data relativa convertida ("há 1 ano"), não a data da publicação. Pode ser coincidência.
+    """
+    hoje = hoje or _hoje()
+    suspeitas = []
+    for fato in fatos:
+        data = fato.get("data")
+        if not data or not data_valida(data):
+            continue
+        dia = date.fromisoformat(data)
+        if dia.year < hoje.year and (dia.month, dia.day) == (hoje.month, hoje.day):
+            suspeitas.append(data)
+    if not suspeitas:
+        return None
+    return (
+        f"Data do buscador igual ao dia de hoje, só que de anos atrás ({', '.join(sorted(set(suspeitas)))}): "
+        "pode ser uma data estimada pelo buscador (\"há 1 ano\"), não a da publicação. Confira na fonte."
+    )
+
+
+def onde_dado_pessoal(pesquisas, pergunta, contem_dado_pessoal):
+    """v1.34.0 (item 19d): DIZ ONDE a trava de dado pessoal disparou, nunca o dado.
+
+    Só nomes de lugar fixos (pergunta, consulta da Pn, título/link/texto do 2º trecho da
+    Pn: a posição, porque os F1, F2… ainda não apareceram na tela). Chama a comparação
+    rígida em cada texto sozinho; não devolve a palavra achada.
+    """
+    if not callable(contem_dado_pessoal):
+        return None
+    locais = []
+
+    def testa(texto, local):
+        if isinstance(texto, str) and texto and contem_dado_pessoal(texto):
+            locais.append(local)
+
+    for pesquisa in pesquisas:
+        testa(pesquisa["consulta"], f"consulta da P{pesquisa['numero']}")
+        for posicao, trecho in enumerate(pesquisa["trechos"], start=1):
+            for campo, rotulo in (("titulo", "título"), ("url", "link"), ("texto", "texto")):
+                testa(trecho[campo], f"{rotulo} do {posicao}º trecho da P{pesquisa['numero']}")
+    testa(pergunta, "pergunta")
+    return ("Onde: " + "; ".join(locais) + ".") if locais else None
+
+
 def sintetizar(enviar, pesquisas, pergunta, nonce):
     """As duas chamadas, a conferência e a montagem. `enviar(prompt)` -> dict.
 
-    `etapa`: "completa"; "so_extracao" (nenhum fato conferido: a 2ª chamada não
-    acontece); "recusada_extracao" (nada aparece além do aviso);
+    `etapa`: "completa"; "so_extracao" (nenhum fato conferido, ou pergunta de definição:
+    a 2ª chamada não acontece); "recusada_extracao" (nada aparece além do aviso);
     "erro_avaliacao" / "recusada_avaliacao" (a extração aparece, sem cenários);
     "erro_envio" (a 1ª chamada falhou).
     """
@@ -1238,12 +1369,23 @@ def sintetizar(enviar, pesquisas, pergunta, nonce):
     datas = nota_de_datas(fatos)
     if datas:
         resultado["notas"].append(datas)
-    idade = nota_de_idade(fatos)
+    definicao = eh_pergunta_de_definicao(pesquisas, pergunta)
+    idade = None if definicao else nota_de_idade(fatos)  # a nota fala de cenários
     if idade:
         resultado["notas"].append(idade)
+    suspeita = nota_de_data_suspeita(fatos)
+    if suspeita:
+        resultado["notas"].append(suspeita)
+    produtor = nota_de_produtor(pesquisas)
+    if produtor:
+        resultado["notas"].append(produtor)
     if not fatos:
         resultado.update(etapa="so_extracao", linhas=montar_sintese(extracao, fatos, None))
         resultado["notas"].append(NOTA_SEM_FATOS)
+        return resultado
+    if definicao:
+        resultado.update(etapa="so_extracao", linhas=montar_sintese(extracao, fatos, None))
+        resultado["notas"].append(NOTA_DEFINICAO)
         return resultado
 
     resposta, erro = enviar_um(montar_prompt_avaliacao(fatos, pergunta, nonce))

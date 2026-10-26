@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+from tests import abrir_nucleo
 import web_search
 from caminhos_dados import caminho_dados
 from planejador import Passo
@@ -319,7 +320,7 @@ class TestFluxoDoNucleoParaAntesDeAnalisar(unittest.TestCase):
 
     def abrir(self, resultados, respostas=("s",)):
         canal = main.CanalColetor(list(respostas))
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         post = Mock(return_value=resposta_http(resultados))
         # A busca é a REAL (pesquisar_web); só a rede é simulada.
         nucleo.orquestrador.web_searcher = (

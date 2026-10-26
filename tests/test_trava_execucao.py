@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 import main
+from tests import abrir_nucleo
 from trava_execucao import AVISO, NOTA_MEMORIA, afirma_execucao
 
 
@@ -61,7 +62,7 @@ class TestNoNucleo(unittest.TestCase):
 
     def responder(self, texto):
         canal = main.CanalColetor([])
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         resposta = {"success": True, "tool": "model", "answer": texto, "error": None}
         with patch.object(nucleo.orquestrador, "executar", return_value=resposta):
             nucleo.processar('Execute este código Python: print("TESTE")')

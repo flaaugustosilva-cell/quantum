@@ -13,6 +13,7 @@ from unittest.mock import MagicMock, patch
 
 import fontes_cientificas
 import main
+from tests import abrir_nucleo
 
 
 def resultado_fonte(termo="x"):
@@ -35,7 +36,7 @@ class BaseFontes(unittest.TestCase):
 
     def abrir(self, respostas=()):
         canal = main.CanalColetor(respostas)
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         wiki = MagicMock(side_effect=lambda termo: resultado_fonte(termo))
         artigos = MagicMock(side_effect=lambda termo: resultado_fonte(termo))
         fontes = {

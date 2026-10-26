@@ -594,7 +594,7 @@ lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus 
 
 - **P1: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** (B2) Nome salvo de uma palavra curta ("Ana") é comparado como pedaço de texto e recusa "banana" na consulta externa: comparar por palavra inteira. (B5) O `executar` das ferramentas `leitura_externa` não aplica a P1: um caminho futuro que chame `portao.propor` direto passaria sem filtro (cobrir na P3). (Chave do Ollama) a `OLLAMA_API_KEY` não tem prefixo conhecido; comparar com o valor real das variáveis de ambiente mexe com chaves (lista de parada d): decisão do Flavio. Também sem filtro: RG, CNH, CEP, cartão, endereço, caminho de Linux/Mac; o `ler <link>`. Opus alto.
 
-- **Auditoria de marco: o que ficou (24/10/2026; registrado, NÃO feito).** Detalhes em `docs/auditoria_marco.md` §3. (A9) 136 testes falam com o Ollama local ao abrir o `Nucleo`: simular o `status` no ajudante dos testes e criar um teste-sentinela de `socket`. (A10) Testes que imprimem direto na tela quebram com saída não UTF-8 (redirecionar no PowerShell 5.1): capturar a saída. (A11) Dependências indiretas sem versão nem hash: entra na T31. (A12) O `deny` do `.claude/settings.json` não barra comando de terminal nem cópias antigas `quantum_*` da raiz: limite aceito, a regra escrita vale. Sonnet médio.
+- **Auditoria de marco: pendências baixas (24/10/2026; registrado).** Detalhes em `docs/auditoria_marco.md` §3. **A9, feito em 26/10/2026** (ramo `a9-tests-sem-ollama`): helper de testes simula `status` ao abrir o `Nucleo`; sentinela bloqueia e conta `socket.connect`, com teste final de zero tentativas. (A10, aberto) Testes que imprimem direto na tela quebram com saída não UTF-8 (redirecionar no PowerShell 5.1): capturar a saída. (A11) Dependências indiretas sem versão nem hash: entra na T31. (A12) O `deny` do `.claude/settings.json` não barra comando de terminal nem cópias antigas `quantum_*` da raiz: limite aceito, a regra escrita vale. Sonnet médio.
 
 - **Resposta externa muito aninhada ou sem limite de tamanho (achado da revisão da T20a, 23/10/2026;
   registrado, NÃO feito).** `_baixar_json` (`fontes_cientificas.py`), usado por `wikipedia`, `artigos` e
@@ -614,10 +614,7 @@ lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus 
   se acrescenta a linha ou apaga a cópia depois de conferir. (7) Da revisão independente: o portão
   não grava "resultado" quando uma ferramenta é interrompida por Ctrl+C (`KeyboardInterrupt` não é
   `Exception`); a auditoria fica com "proposta" sem "resultado". Lacuna geral do portão: corrigir
-  pede mudar o `autorizacao.py` (revisão Opus alto). (8) **Localizado na auditoria de marco (A9): 136 testes, via `engine.status()` ao abrir o `Nucleo`.** Visto ao rodar a suíte (23/10): algum teste
-  abre conexão com o Ollama local (`127.0.0.1:11434`, `ResourceWarning` de socket não fechado, logo
-  no começo da suíte, provavelmente pelo `main.main()` real). Não sai do computador, mas contradiz o
-  "os testes não usam rede nem Ollama" do `PROJETO.md`: achar o teste e simular o cliente.
+  pede mudar o `autorizacao.py` (revisão Opus alto).
 
 - **I2c: o que a revisão independente deixou (22/10/2026, v1.20.2; baixa gravidade, registrado, NÃO corrigido).** (1) A2 de `wikipedia`/`artigos` não confere o limite de 200 caracteres antes do s/n (pergunta e só depois dá o erro; `proposta_comando.py`). (2) A2: com acento decomposto (NFD) o termo pode vir com pedaço da frase (`pesquise na wikipédia sobre xátomo` → `wikipedia re xátomo`); o que aparece é o que sai, mas normalizar a entrada para NFC antes. (3) O aviso "A consulta será enviada…" aparece duas vezes depois do `s` (também em `pesquisar`). (4) `ler <link>` exato mostra o aviso da Jina Reader antes de o portão recusar por freio. (5) A ajuda de `wikipedia`/`artigos` (`comandos.py`) não diz que pedem s/n. (6) Casos de teste que faltam: quebra de linha no termo, borda de 200 caracteres.
 

@@ -99,7 +99,7 @@ class BaseNucleo(unittest.TestCase):
                 patcher.start()
                 self.addCleanup(patcher.stop)
         canal = main.CanalColetor(respostas)
-        nucleo = main.Nucleo(canal)
+        nucleo = tests.abrir_nucleo(canal)
         self.busca = MagicMock(
             side_effect=lambda engine, consulta, servico=None, **_: resultado_web(consulta, servico))
         nucleo.orquestrador.web_searcher = self.busca

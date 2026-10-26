@@ -23,6 +23,7 @@ import ai_engine
 import analise_nuvem
 import avaliar_t21
 import main
+from tests import abrir_nucleo
 from ai_engine import AIEngine, ErroProvedor, OllamaNuvemProvider
 from autorizacao import FRASE_CONFIRMACAO, RISCO_IRREVERSIVEL
 from compreensao import LIMITE_FONTE_BYTES, LIMITE_FONTE_CARACTERES, montar_prompt
@@ -521,7 +522,7 @@ class BaseNucleo(unittest.TestCase):
         engine.provedores["ollama_nuvem"]._cliente = self.cliente
         canal = main.CanalColetor(respostas)
         with patch.object(main, "AIEngine", return_value=engine):
-            nucleo = main.Nucleo(canal)
+            nucleo = abrir_nucleo(canal)
         return nucleo, canal
 
     def dar_fonte(self, nucleo, texto=NEUTRA, tipo="wikipedia"):

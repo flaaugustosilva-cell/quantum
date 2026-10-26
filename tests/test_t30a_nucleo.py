@@ -26,6 +26,7 @@ import unittest
 from unittest.mock import patch
 
 import main
+from tests import abrir_nucleo
 from ai_engine import AIEngine
 from autorizacao import FRASE_CONFIRMACAO
 
@@ -178,7 +179,7 @@ class TestPrintEInputSoNoCanalDoTerminal(unittest.TestCase):
 class TestNucleoSemTerminal(BaseT30a):
     def abrir(self, respostas=()):
         canal = main.CanalColetor(respostas)
-        return main.Nucleo(canal), canal
+        return abrir_nucleo(canal), canal
 
     def test_abertura_e_comandos_funcionam_sem_print_nem_input(self):
         with self.sem_terminal():
@@ -291,7 +292,7 @@ class TestTerminalEQueNucleoMostramAMesmaCoisa(BaseT30a):
     def rodar_no_nucleo(self, entradas, respostas):
         canal = main.CanalColetor(respostas)
         with self.sem_terminal():
-            nucleo = main.Nucleo(canal)
+            nucleo = abrir_nucleo(canal)
             for entrada in entradas:
                 if not nucleo.processar(entrada):
                     break
@@ -369,7 +370,7 @@ class TestRespostaDoModeloChegaLimpaATela(BaseT30a):
 
         with patch.object(main, "AIEngine", side_effect=montar):
             canal = main.CanalColetor(())
-            return main.Nucleo(canal), canal
+            return abrir_nucleo(canal), canal
 
     def test_escapes_do_modelo_nao_chegam_a_tela_e_o_recuo_fica(self):
         with self.sem_terminal():
@@ -404,7 +405,7 @@ class TestRespostaDoModeloChegaLimpaATela(BaseT30a):
 class TestCanalAtivo(BaseT30a):
     def test_o_canal_so_vale_dentro_de_processar(self):
         canal = main.CanalColetor()
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         self.assertIsInstance(main._canal_ativo.get(), main.CanalTerminal)
         nucleo.processar("versao")
         self.assertIsInstance(main._canal_ativo.get(), main.CanalTerminal)
@@ -417,7 +418,7 @@ class TestCanalAtivo(BaseT30a):
 
     def test_o_canal_volta_ao_terminal_mesmo_se_o_processamento_falha(self):
         canal = main.CanalColetor()
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         with patch.object(main, "mostrar_fatos", side_effect=RuntimeError("falha")):
             with self.assertRaises(RuntimeError):
                 nucleo.processar("fatos")
@@ -425,7 +426,7 @@ class TestCanalAtivo(BaseT30a):
 
     def test_duas_conversas_em_fios_diferentes_nao_misturam_a_saida(self):
         canal_a, canal_b = main.CanalColetor(), main.CanalColetor()
-        nucleo_a, nucleo_b = main.Nucleo(canal_a), main.Nucleo(canal_b)
+        nucleo_a, nucleo_b = abrir_nucleo(canal_a), abrir_nucleo(canal_b)
         erros = []
 
         def conversar(nucleo, entrada):

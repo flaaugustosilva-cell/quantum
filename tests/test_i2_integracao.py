@@ -19,6 +19,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import main
+from tests import abrir_nucleo
 from ai_engine import AIEngine, ErroProvedor
 
 
@@ -46,7 +47,7 @@ class BaseI2(unittest.TestCase):
 
     def abrir(self, respostas=(), ligado=True):
         canal = main.CanalColetor(respostas)
-        nucleo = main.Nucleo(canal)
+        nucleo = abrir_nucleo(canal)
         nucleo.planejador_ligado = ligado
         return nucleo, canal
 
@@ -61,7 +62,7 @@ class BaseI2(unittest.TestCase):
 class TestLigarEDesligar(BaseI2):
     def test_comeca_desligado_e_nao_consulta_o_modelo_de_plano(self):
         nucleo, canal = self.abrir(ligado=False)
-        self.assertFalse(main.Nucleo(main.CanalColetor()).planejador_ligado)
+        self.assertFalse(abrir_nucleo(main.CanalColetor()).planejador_ligado)
         ctx, falso = self.modelo_normal(nucleo)
         with ctx, patch.object(nucleo.engine, "gerar_plano") as planejar:
             nucleo.processar("Por que o céu é azul?")

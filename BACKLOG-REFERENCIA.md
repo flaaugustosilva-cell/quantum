@@ -563,11 +563,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## P1 a P5 — achados das auditorias de 25/10/2026 (confirme as linhas antes de usar)
 
-Ordem: P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
-
-### P4 — regra 10 do prompt só para o nome
-
-**Código feito em 25/10 (v1.33.4).** Falta só a medição do Flavio: `python avaliar_roteiro.py` com o modelo local padrão, 2 rodadas (comparar com a v1.33.x anterior; a regra 10 e a 13 mudaram o prompt). Depois dela, esta seção sai daqui.
+Ordem: 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
 
 ### P5 — registro automático de casos em `dados/`
 

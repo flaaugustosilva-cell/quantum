@@ -70,10 +70,14 @@ ARQUIVO_CASOS_NOVOS = os.path.join(
 ARQUIVO_CASOS_INEDITOS = os.path.join(
     PASTA_PROJETO, "tests", "fixtures_i2", "casos_ineditos.json"
 )
+ARQUIVO_CASOS_SINTESE = os.path.join(
+    PASTA_PROJETO, "tests", "fixtures_i2", "casos_sintese.json"
+)
 CONJUNTOS = (
     ("originais", ARQUIVO_CASOS),
     ("novos", ARQUIVO_CASOS_NOVOS),
     ("ineditos", ARQUIVO_CASOS_INEDITOS),
+    ("sintese", ARQUIVO_CASOS_SINTESE),
 )
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 

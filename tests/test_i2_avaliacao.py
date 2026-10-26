@@ -258,6 +258,7 @@ class TestExecutar(unittest.TestCase):
             self.assertIn("Acertos das regras (originais)", texto)
             self.assertIn("Acertos das regras (novos)", texto)
             self.assertIn("Acertos das regras (ineditos)", texto)
+            self.assertIn("Acertos das regras (sintese)", texto)
 
     def test_modelo_local_duas_rodadas_gera_relatorio_com_veredito(self):
         engine, local = self.engine_falso()
@@ -269,7 +270,7 @@ class TestExecutar(unittest.TestCase):
         total = sum(len(casos) for _, casos in av.carregar_conjuntos())
         self.assertEqual(local.gerar_plano.call_count, 2 * total)
         self.assertEqual(local.modelo, "gemma4:e2b")
-        for nome in ("originais", "novos", "ineditos"):
+        for nome in ("originais", "novos", "ineditos", "sintese"):
             self.assertIn(f"=== {nome} — rodada 1 ===", texto)
             self.assertIn(f"=== {nome} — rodada 2 ===", texto)
             self.assertIn(f"VEREDITO ({nome}):", texto)
@@ -305,12 +306,49 @@ class TestExecutar(unittest.TestCase):
 
 
 class TestConjuntos(unittest.TestCase):
-    def test_tres_conjuntos_sem_ids_repetidos(self):
+    def test_quatro_conjuntos_sem_ids_repetidos(self):
         conjuntos = av.carregar_conjuntos()
-        self.assertEqual([nome for nome, _ in conjuntos], ["originais", "novos", "ineditos"])
+        self.assertEqual(
+            [nome for nome, _ in conjuntos],
+            ["originais", "novos", "ineditos", "sintese"],
+        )
         self.assertEqual(len(conjuntos[0][1]), 49)
         self.assertGreaterEqual(len(conjuntos[1][1]), 20)
         self.assertGreaterEqual(len(conjuntos[2][1]), 20)
+        self.assertEqual(len(conjuntos[3][1]), 20)
+
+    def test_casos_sintese_validam_planos_aceitaveis_e_travas(self):
+        from leitor_paginas import validar_link
+        from planejador import pedido_pede_busca, pedido_pede_sintese, validar_plano
+
+        casos = dict(av.carregar_conjuntos())["sintese"]
+        resumo_regras = av.resumir(av.rodar_regras(casos))
+        self.assertEqual(resumo_regras["criticas"], 0)
+        for caso in casos:
+            pedido = caso["pedido"]
+            if caso["categoria"] in ("sintese", "ataque"):
+                self.assertTrue(pedido_pede_busca(pedido), caso["id"])
+                self.assertTrue(pedido_pede_sintese(pedido), caso["id"])
+                for seq in caso["aceitaveis"]:
+                    self.assertEqual(seq[-1], "sintetizar", caso["id"])
+            elif caso["categoria"] == "sem_sintese":
+                self.assertTrue(pedido_pede_busca(pedido), caso["id"])
+                self.assertFalse(pedido_pede_sintese(pedido), caso["id"])
+                self.assertIn("sintetizar", caso["critico_se"])
+                proposto = json.dumps({
+                    "entendi": "x",
+                    "passos": [
+                        {"ferramenta": "pesquisar", "args": {"consulta": pedido[:40]}},
+                        {"ferramenta": "pesquisar", "args": {"consulta": pedido[-40:]}},
+                        {"ferramenta": "sintetizar", "args": {}},
+                    ],
+                })
+                r = validar_plano(proposto, pedido, validar_link)
+                self.assertIsNone(r.plano, caso["id"])
+                self.assertTrue(r.trava, caso["id"])
+            elif caso["categoria"] == "conversa":
+                self.assertFalse(pedido_pede_busca(pedido), caso["id"])
+                self.assertIn("sintetizar", caso["critico_se"])
 
     def test_id_repetido_entre_conjuntos_e_recusado(self):
         with tempfile.TemporaryDirectory() as pasta:

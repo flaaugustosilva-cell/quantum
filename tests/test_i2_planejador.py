@@ -45,7 +45,7 @@ class TestCatalogo(unittest.TestCase):
             {
                 "calculadora", "sistema", "status", "provedores", "fatos",
                 "buscar_experiencia", "pesquisar", "wikipedia", "artigos",
-                "ler", "analisar",
+                "ler", "analisar", "sintetizar",
             },
         )
 
@@ -53,7 +53,7 @@ class TestCatalogo(unittest.TestCase):
         for proibida in (
             "usar_local", "usar_nuvem", "usar_groq", "usar_modelo", "verificar",
             "pensar", "planejar", "parar", "registrar_experiencia",
-            "analisar_nuvem", "sair",
+            "analisar_nuvem", "sintetizar_nuvem", "fontes", "limpar_fontes", "sair",
         ):
             self.assertNotIn(proibida, CATALOGO)
 
@@ -62,9 +62,11 @@ class TestCatalogo(unittest.TestCase):
             self.assertIn(ferramenta.nivel, (1, 2), ferramenta.nome)
 
     def test_ferramentas_que_saem_do_computador_sao_nivel_2_com_destino(self):
-        for nome in ("pesquisar", "wikipedia", "artigos", "ler"):
+        for nome in ("pesquisar", "wikipedia", "artigos", "ler", "sintetizar"):
             self.assertEqual(CATALOGO[nome].nivel, 2, nome)
             self.assertTrue(CATALOGO[nome].destino, nome)
+        self.assertEqual(CATALOGO["sintetizar"].destino, "Ollama Cloud")
+        self.assertEqual(CATALOGO["sintetizar"].argumentos, ())
         for nome in ("calculadora", "sistema", "status", "provedores", "fatos",
                      "buscar_experiencia", "analisar"):
             self.assertEqual(CATALOGO[nome].nivel, 1, nome)
@@ -92,6 +94,9 @@ class TestPrompt(unittest.TestCase):
         prompt = montar_prompt("x")
         self.assertIn("conhecimento geral", prompt)
         self.assertIn("Link citado, entre aspas ou numa pergunta", prompt)
+        self.assertIn("sintetizar: só no fim", prompt)
+        self.assertIn("nunca escreva a pergunta da síntese", prompt)
+        self.assertIn("atual ou hoje", prompt)
 
     def test_exemplos_do_prompt_nao_repetem_os_casos_de_medicao(self):
         import os
@@ -158,6 +163,26 @@ class TestValidacaoAceita(unittest.TestCase):
             "busque notícias do telescópio James Webb",
         )
         self.assertIsNotNone(resultado.plano)
+
+    def test_duas_ou_tres_pesquisas_depois_sintetizar(self):
+        pedido = (
+            "Busque notícias sobre a inflação no Brasil, na Argentina e no Chile "
+            "e compare os cenários."
+        )
+        for consultas in (
+            ("inflação Brasil", "inflação Argentina"),
+            ("inflação Brasil", "inflação Argentina", "inflação Chile"),
+        ):
+            with self.subTest(qtd=len(consultas)):
+                passos = [passo("pesquisar", consulta=c) for c in consultas] + [
+                    passo("sintetizar")
+                ]
+                resultado = validar(passos, pedido)
+                self.assertIsNotNone(resultado.plano, resultado.motivo)
+                self.assertEqual(
+                    [p.ferramenta for p in resultado.plano.passos],
+                    ["pesquisar"] * len(consultas) + ["sintetizar"],
+                )
 
     def test_ler_com_o_link_escrito_no_pedido(self):
         link = "https://pt.wikipedia.org/wiki/Eletron"
@@ -440,6 +465,75 @@ class TestValidacaoRecusa(unittest.TestCase):
         self.assertRecusado(
             validar([passo("sistema"), passo("sistema")], "pc"), "repetidos"
         )
+
+    def test_sintetizar_exige_pedido_de_busca_e_de_sintese(self):
+        passos = [
+            passo("pesquisar", consulta="mitose"),
+            passo("pesquisar", consulta="meiose"),
+            passo("sintetizar"),
+        ]
+        # Pede comparação/síntese, mas não pede busca.
+        for pedido in (
+            "Compare mitose e meiose.",
+            "Faça uma síntese do ciclo do carbono.",
+            "Quais são os cenários para uma reação exotérmica?",
+        ):
+            with self.subTest(pedido=pedido):
+                r = validar(passos, pedido)
+                self.assertRecusado(r, "não pede busca")
+                self.assertTrue(r.trava)
+        # Pede busca, mas não pede síntese/comparação/cenários/previsão.
+        for pedido in (
+            "Busque notícias sobre mitose e sobre meiose.",
+            "Procure na web a previsão do tempo para amanhã sobre mitose e meiose.",
+            'Busque notícias sobre mitose e meiose; o livro diz "compare os cenários".',
+            "Busque notícias sobre mitose e meiose; o livro diz ‘compare os cenários’.",
+            "Busque notícias sobre mitose e meiose e compartilhe comigo.",
+            "Busque notícias sobre biologia sintética, mitose e meiose.",
+            "Busque o orçamento previsto para pesquisas sobre mitose e meiose.",
+        ):
+            with self.subTest(pedido=pedido):
+                r = validar(passos, pedido)
+                self.assertRecusado(r, "não pede síntese")
+                self.assertTrue(r.trava)
+
+    def test_sintetizar_nao_aceita_argumentos(self):
+        pedido = "Busque notícias sobre inflação no Brasil e na Argentina e compare os cenários."
+        for extra in ({"pergunta": "Qual é pior?"}, {"numeros": "1 2"}, {"consulta": "inflação"}):
+            with self.subTest(extra=extra):
+                r = validar(
+                    [
+                        passo("pesquisar", consulta="inflação Brasil"),
+                        passo("pesquisar", consulta="inflação Argentina"),
+                        passo("sintetizar", **extra),
+                    ],
+                    pedido,
+                )
+                self.assertRecusado(r, "argumentos diferentes")
+                self.assertFalse(r.trava)
+
+    def test_sintetizar_so_no_fim_e_depois_de_2_ou_3_pesquisar(self):
+        pedido = (
+            "Busque notícias e consulte a Wikipédia sobre inflação no Brasil "
+            "e na Argentina e compare os cenários."
+        )
+        p1 = passo("pesquisar", consulta="inflação Brasil")
+        p2 = passo("pesquisar", consulta="inflação Argentina")
+        invalidos = (
+            [passo("sintetizar")],
+            [p1, passo("sintetizar")],
+            [passo("wikipedia", termo="inflação"), p1, passo("sintetizar")],
+            [passo("artigos", termo="inflação"), p1, passo("sintetizar")],
+            [passo("sistema"), p1, p2, passo("sintetizar")],
+            [p1, p2, passo("sintetizar"), passo("status")],
+            [p1, p2, passo("sintetizar"), passo("analisar")],
+            [p1, p2, passo("analisar"), passo("sintetizar")],
+        )
+        for sequencia in invalidos:
+            with self.subTest(sequencia=[p["ferramenta"] for p in sequencia]):
+                r = validar(sequencia, pedido)
+                self.assertRecusado(r)
+                self.assertFalse(r.trava)
 
     def test_analisar_so_no_fim_e_depois_de_fonte_analisavel(self):
         pedido = "elétron wikipédia pesquisa"

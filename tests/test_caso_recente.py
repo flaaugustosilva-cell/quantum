@@ -164,8 +164,15 @@ class TestRegistroSoTemMetadados(unittest.TestCase):
         self.assertEqual(
             {campo.name for campo in dataclasses.fields(Caso)},
             {"tipo", "consulta", "situacao", "motivo", "dominios", "fonte_sha",
-             "analise", "afirmacoes", "hipoteses"},
+             "analise", "afirmacoes", "hipoteses", "caso_id"},
         )
+
+    def test_id_do_caso_persiste_nas_atualizacoes_e_muda_na_sintese(self):
+        caso = Caso("pesquisar", "x", SITUACAO_OK)
+        atualizado = com_analise(caso, ANALISE_FEITA, 2, 1)
+        sintese = Caso("sintese", "pesquisas 1 2", SITUACAO_OK)
+        self.assertEqual(caso.caso_id, atualizado.caso_id)
+        self.assertNotEqual(caso.caso_id, sintese.caso_id)
 
     def test_caso_e_imutavel(self):
         caso = Caso("pesquisar", "x", SITUACAO_OK)

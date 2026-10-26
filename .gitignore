@@ -17,7 +17,9 @@ quantum_facts*.json*
 quantum_auditoria*.jsonl
 # Registro local de experiências (T14): fora do Git
 quantum_experiencias*.jsonl
-# Dados pessoais (T24b): memória, fatos, auditoria e experiências ficam em dados/
+# Registro local de casos (P5): só metadados, fora do Git
+quantum_casos*.jsonl
+# Dados locais (T24b/P5): memória, fatos, auditoria, experiências e casos ficam em dados/
 dados/
 # Copia restaurada de dados pessoais (achado R3 da T20b): fora do Git
 dados_copia_restaurada/

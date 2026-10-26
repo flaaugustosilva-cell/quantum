@@ -48,7 +48,8 @@ Limites: até 1 MB por arquivo, 3.000 arquivos e 50 MB no total.
 
 - **Nada** dentro de `dados/` nem de outra pasta cujo nome comece com `dados` (como
   `dados_copia_restaurada/`): nem o conteúdo, nem a lista de arquivos.
-- `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`, `quantum_experiencias*` e backups, em
+- `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`, `quantum_experiencias*`,
+  `quantum_casos*` e backups, em
   qualquer pasta (mesmo dentro de `tests/`), e qualquer arquivo ou pasta com nome `dados*`.
 - `.env` e `.env.*` (podem guardar chaves).
 - O resto do `.git/`: nunca o `.git/config` (pode ter um token no endereço do GitHub) nem os objetos
@@ -131,8 +132,9 @@ de módulo, `getattr`, `vars(os)[...]`, `os.__dict__[...]`), com a mesma máquin
   importar qualquer um desses nomes; e o `open` usado sem ser chamado (`abrir = open`,
   `partial(open, ...)`, `from io import open as abrir`), porque o modo não dá para conferir.
 - Aceita: só os módulos da lista fechada `GRAVACAO_PERMITIDA` de `auditoria_codigo.py` (o portão, a memória, as
-  experiências, a pesquisa web, `caminhos_dados.py`, os 5 `avaliar_*.py`) e, no `main.py`, só dentro da função
-  `salvar_fatos` (função de nível de módulo). Um módulo novo que grave em disco aparece como achado.
+  experiências, o registro de casos, a pesquisa web, `caminhos_dados.py`, os 5 `avaliar_*.py`) e, no `main.py`,
+  só dentro da função `salvar_fatos` (função de nível de módulo). Em `registro_casos.py`, só dentro de
+  `registrar_evento`. Um módulo novo que grave em disco aparece como achado.
 - Limites: não vê gravação por texto montado em tempo de execução (nada de `eval`, já proibido pela R1), por
   módulo em C, por `ctypes` (proibido pela R1), nem o registro do Windows; `.open(...)` de objeto desconhecido
   só conta com `mode=` ou um 1º argumento que pareça um modo; `zipfile`, `sqlite3.connect`, `os.open` e
@@ -144,11 +146,12 @@ de módulo, `getattr`, `vars(os)[...]`, `os.__dict__[...]`), com a mesma máquin
 **R3 — dados pessoais e o Git** (sem `subprocess`: lê o índice do Git e o `.gitignore`).
 
 - R3a: um caminho **rastreado** (lista do `.git/index`) parece dado pessoal: nome `quantum_memory*`,
-  `quantum_facts*`, `quantum_auditoria*`, `quantum_experiencias*`, `.env` ou `.env.*` (menos
+  `quantum_facts*`, `quantum_auditoria*`, `quantum_experiencias*`, `quantum_casos*`, `.env` ou `.env.*` (menos
   `.env.example`), ou com `dados*` no nome do arquivo ou de uma pasta. O `.gitignore` sozinho não
   basta: um arquivo que entrou no Git antes da regra continua rastreado.
 - R3b: o `.gitignore` precisa ter as linhas fixas `dados/`, `quantum_memory*.jsonl`,
-  `quantum_facts*.json*`, `quantum_auditoria*.jsonl`, `quantum_experiencias*.jsonl`, `.env` e `.env.*`.
+  `quantum_facts*.json*`, `quantum_auditoria*.jsonl`, `quantum_experiencias*.jsonl`,
+  `quantum_casos*.jsonl`, `.env` e `.env.*`.
   Exceção (`!…`) diferente de `!.env.example` vira achado. Sem `.gitignore`, também.
 - R3c: pasta da raiz com nome `dados*` que não está no `.gitignore` como pasta.
 - O índice é lido nas versões 2, 3 e 4. Se não der para lê-lo com segurança (sem `.git`, `.git` como

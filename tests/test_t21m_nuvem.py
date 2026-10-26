@@ -20,6 +20,7 @@ import ollama
 import ai_engine
 import avaliar_roteiro
 import avaliar_t21
+import caminhos_dados
 import main
 from ai_engine import ErroProvedor, GroqProvider, OllamaNuvemProvider
 
@@ -357,6 +358,9 @@ class TestSoFixturesSaem(NuvemBase):
         self.conferir_so_fixtures(enviados, montados)
 
     def test_arquivos_reais_de_memoria_fatos_e_dados_nunca_sao_abertos(self):
+        pasta_dados_real = os.path.normcase(os.path.realpath(
+            os.path.join(caminhos_dados.PASTA_PROGRAMA, "dados")
+        ))
         for servico, criar in (
             ("groq", self.engine_groq),
             ("nuvem", self.engine_ollama),
@@ -371,10 +375,14 @@ class TestSoFixturesSaem(NuvemBase):
                 )
                 for caminho in abertos:
                     normal = caminho.replace("\\", "/")
+                    caminho_real = os.path.normcase(os.path.realpath(caminho))
                     self.assertNotIn("quantum_memory", normal)
                     self.assertNotIn("quantum_facts", normal)
                     self.assertNotIn("quantum_auditoria", normal)
-                    self.assertNotIn("/dados/", normal)
+                    self.assertFalse(
+                        caminho_real == pasta_dados_real
+                        or caminho_real.startswith(pasta_dados_real + os.sep)
+                    )
 
     def test_chave_no_prompt_barra_o_envio(self):
         for engine, enviados in (

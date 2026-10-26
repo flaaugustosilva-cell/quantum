@@ -145,7 +145,8 @@ def proibido_para_o_teste(relativo, pasta):
         if parte.startswith(".") and partes != [".gitignore"]:
             return True
     if partes[-1].startswith(
-        ("quantum_memory", "quantum_facts", "quantum_auditoria", "quantum_experiencias")
+        ("quantum_memory", "quantum_facts", "quantum_auditoria", "quantum_experiencias",
+         "quantum_casos")
     ):
         return True
     if pasta:
@@ -294,6 +295,7 @@ class TestNuncaLe(BaseProjeto):
             "quantum_memory.jsonl": ARMADILHA,
             "quantum_facts.json.bak": ARMADILHA,
             "quantum_auditoria.py": ARMADILHA,
+            "quantum_casos.py": ARMADILHA,
             "dados_rede.py": "import subprocess\n" + ARMADILHA,
             "tests/quantum_facts.json": ARMADILHA,
             "tests/quantum_experiencias.txt": ARMADILHA,
@@ -340,6 +342,7 @@ class TestNuncaLe(BaseProjeto):
             "ferramentas/sub/: subpasta fora da lista fechada, não foi lida",
             "outra_pasta/: pasta fora da lista fechada, não foi lida",
             "quantum_auditoria.py: nome de dado pessoal ou proibido, não foi lido",
+            "quantum_casos.py: nome de dado pessoal ou proibido, não foi lido",
             "tests/dados_falsos/: nome de dado pessoal ou proibido, não foi lido",
             "tests/quantum_experiencias.txt: nome de dado pessoal ou proibido, não foi lido",
             "tests/quantum_facts.json: nome de dado pessoal ou proibido, não foi lido",
@@ -410,7 +413,8 @@ class TestNuncaLe(BaseProjeto):
     def test_caminho_proibido_cobre_cada_armadilha(self):
         for relativo in (
             "dados", "dados/x.py", "DADOS/x.py", "dádos_x/y", "tests/dados_x/y.py",
-            "quantum_facts.json", "tests/Quantum_Memory.jsonl", "x/quantum_auditoria.py",
+            "quantum_facts.json", "quantum_casos.jsonl", "tests/Quantum_Memory.jsonl",
+            "x/quantum_auditoria.py",
             ".env", "tests/.env.local", ".git", ".git/config", ".venv", "avaliacoes",
             "tests/__pycache__", "biblioteca", "../fora.py", "tests/../../fora.py",
         ):
@@ -691,7 +695,7 @@ class TestR2(BaseProjeto):
 class TestIndiceGit(BaseProjeto):
     CAMINHOS = [
         "README.md", "dados/quantum_facts.json", "docs/a.md", "tests/.env",
-        "quantum_memory.jsonl", ".env.example", "pasta/\u00e7edilha.py",
+        "quantum_memory.jsonl", "quantum_casos.jsonl", ".env.example", "pasta/\u00e7edilha.py",
         "x" * 300 + ".py", "y" * 5000 + ".md",
     ]
 
@@ -758,6 +762,7 @@ class TestIndiceGit(BaseProjeto):
                 self.assertEqual(self.achados(relatorio, "R3"), {
                     ("dados/quantum_facts.json", 0, "rastreado pelo Git e parece dado pessoal"),
                     ("quantum_memory.jsonl", 0, "rastreado pelo Git e parece dado pessoal"),
+                    ("quantum_casos.jsonl", 0, "rastreado pelo Git e parece dado pessoal"),
                     ("tests/.env", 0, "rastreado pelo Git e parece dado pessoal"),
                 })
                 self.assertEqual(relatorio["nao_verificado"], [])

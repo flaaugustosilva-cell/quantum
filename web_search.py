@@ -23,7 +23,12 @@ import httpx
 from ai_engine import ErroProvedor
 from caminhos_dados import ancorar, caminho_dados, garantir_pasta
 from limpeza_texto import limpar_linha, limpar_paragrafos, tem_invisiveis
-from relevancia import avaliar_resultados
+from relevancia import (
+    avaliar_resultados,
+    numeros_em_comum,
+    numeros_marcantes,
+    resultados_relevantes,
+)
 
 # Tavily: serviço de busca feito para assistentes de IA.
 # A chave fica só na variável de ambiente, nunca no código.
@@ -213,6 +218,57 @@ def _gravar_retorno_bruto(pergunta, dados, parametros=None):
         pass
 
 
+def _dominio(url):
+    try:
+        dominio = urlsplit(url).hostname or ""
+    except ValueError:
+        return ""
+    return dominio.removeprefix("www.")
+
+
+def _dias_atras(data):
+    """Para ordenar do mais novo ao mais velho; sem data fica por último."""
+    try:
+        return -datetime.fromisoformat(data).toordinal()
+    except (TypeError, ValueError):
+        return 0
+
+
+def ordem_para_tela(trechos, datas, relevantes=None, quantos=TAVILY_TRECHOS_MOSTRADOS):
+    """Linha 19b (D1): índices dos trechos, com os `quantos` mostrados primeiro.
+
+    Só os trechos mostrados vão ao `analisar` e à síntese. Em vez dos 3 primeiros da
+    Tavily: o 1º relevante dela (o mais ligado à consulta) e, em cada vaga seguinte, o
+    relevante (`relevancia.resultados_relevantes`), de outro domínio, que não repete os
+    números de um escolhido (o mesmo estudo em outro site) e mais novo, nessa ordem; o
+    empate fica com a ordem da Tavily. Os escolhidos seguem a ordem da Tavily; os outros
+    vêm depois (a relevância vê todos).
+    """
+    total = len(trechos)
+    if total <= quantos:
+        return list(range(total))
+    relevantes = relevantes if relevantes is not None else [True] * total
+    dominios = [_dominio(trecho["url"]) for trecho in trechos]
+    numeros = [numeros_marcantes(trecho["texto"]) for trecho in trechos]
+    escolhidos = [next((i for i in range(total) if relevantes[i]), 0)]
+
+    def chave(i):
+        return (
+            not relevantes[i],
+            any(dominios[i] == dominios[j] for j in escolhidos),
+            any(numeros_em_comum(numeros[i], numeros[j]) for j in escolhidos),
+            not datas[i],
+            _dias_atras(datas[i]),
+            i,
+        )
+
+    while len(escolhidos) < quantos:
+        restantes = [i for i in range(total) if i not in escolhidos]
+        escolhidos.append(min(restantes, key=chave))
+    escolhidos.sort()
+    return escolhidos + [i for i in range(total) if i not in escolhidos]
+
+
 def _pesquisar_tavily(pergunta, chave, post=None, tempo=None):
     """Chama a Tavily e devolve (resposta, fontes, trechos).
 
@@ -270,6 +326,7 @@ def _pesquisar_tavily(pergunta, chave, post=None, tempo=None):
     fontes = []
     linhas_resposta = []
     trechos = []
+    datas_trechos = []
     vistos = set()
     resultados = dados.get("results")
     if not isinstance(resultados, list):
@@ -307,8 +364,12 @@ def _pesquisar_tavily(pergunta, chave, post=None, tempo=None):
                 trecho = trecho[:TAVILY_MAX_TRECHO].rstrip() + "…"
             # A data fica só nas fontes (tela): o que vai ao `analisar` não muda.
             trechos.append({"titulo": titulo, "url": url, "texto": trecho})
+            datas_trechos.append(data)
             linhas_resposta.append(f"- {titulo or url}: {trecho}")
 
+    ordem = ordem_para_tela(trechos, datas_trechos, resultados_relevantes(pergunta, trechos))
+    trechos = [trechos[i] for i in ordem]
+    linhas_resposta = [linhas_resposta[i] for i in ordem]
     resposta = "\n".join(linhas_resposta[:TAVILY_TRECHOS_MOSTRADOS])
     resposta = limpar_paragrafos(resposta, MAX_WEB_ANSWER_LENGTH)
     if not resposta and fontes:

@@ -113,6 +113,35 @@ def _campo(resultado, *nomes):
     return ""
 
 
+def _eh_relevante(nota, quantos, minimo):
+    """Relevante: cobre metade das palavras importantes OU pelo menos 2 delas."""
+    return nota >= minimo or quantos >= MINIMO_GRUPOS
+
+
+def resultados_relevantes(consulta, resultados, minimo=MINIMO_PALAVRAS):
+    """Linha 19b: [True/False] por resultado, com a mesma regra de `avaliar_resultados`.
+
+    Consulta sem palavras importantes: nada a conferir, todos contam como relevantes.
+    """
+    grupos = palavras_chave(consulta)
+    lista = resultados if isinstance(resultados, list) else []
+    if not grupos:
+        return [True] * len(lista)
+    marcas = []
+    for resultado in lista:
+        if not isinstance(resultado, dict):
+            marcas.append(False)
+            continue
+        palavras = _palavras(" ".join((
+            _campo(resultado, "titulo", "title"),
+            _campo(resultado, "texto", "content"),
+            _campo(resultado, "url"),
+        )))
+        quantos = _acertos(grupos, palavras)
+        marcas.append(_eh_relevante(round(quantos / len(grupos), 2), quantos, minimo))
+    return marcas
+
+
 def avaliar_resultados(consulta, resultados, minimo=MINIMO_PALAVRAS):
     """Confere se os resultados da busca têm relação com a consulta.
 
@@ -160,10 +189,8 @@ def avaliar_resultados(consulta, resultados, minimo=MINIMO_PALAVRAS):
         if not any(_acerta(grupo, palavras) for palavras in palavras_por_resultado)
     ]
 
-    # Relevante: cobre metade das palavras importantes OU pelo menos 2 delas.
     relevantes = sum(
-        1 for nota, quantos in zip(notas, acertos)
-        if nota >= minimo or quantos >= MINIMO_GRUPOS
+        1 for nota, quantos in zip(notas, acertos) if _eh_relevante(nota, quantos, minimo)
     )
     necessarios = min(MINIMO_RESULTADOS, len(lista))
     ok = relevantes >= necessarios
@@ -177,3 +204,40 @@ def avaliar_resultados(consulta, resultados, minimo=MINIMO_PALAVRAS):
             f"só {relevantes} de {len(lista)} resultados têm relação com a consulta"
         )
     return ok, detalhes
+
+
+# ------------------------------------------------------------
+# Mesmos números (linha 19b, 26/10): o mesmo estudo contado por sites diferentes
+# ------------------------------------------------------------
+# O texto de um estudo muda de site para site; os números dele ficam iguais. Contam
+# as porcentagens e os números de 3 dígitos ou mais que não são ano (1900-2099).
+_NUMERO = re.compile(r"(?<![\w.,])(\d+(?:[.,]\d+)*)(\s*%)?")
+MINIMO_NUMEROS_REPETIDOS = 2  # dois trechos "repetem os mesmos números" a partir daqui
+
+
+def numeros_marcantes(texto):
+    """{chave: grafia original} dos números que identificam um dado.
+
+    A chave troca a vírgula por ponto ("79,6%" e "79.6%" são o mesmo número).
+    Heurística: não sabe se dois números iguais vêm do mesmo estudo.
+    """
+    numeros = {}
+    if not isinstance(texto, str):
+        return numeros
+    for achado in _NUMERO.finditer(texto):
+        numero, porcento = achado.group(1), achado.group(2)
+        digitos = re.sub(r"\D", "", numero)
+        if not porcento:
+            if len(digitos) < 3:
+                continue
+            if numero.isdigit() and len(numero) == 4 and 1900 <= int(numero) <= 2099:
+                continue  # ano
+        chave = numero.replace(",", ".") + ("%" if porcento else "")
+        numeros.setdefault(chave, achado.group(0))
+    return numeros
+
+
+def numeros_em_comum(numeros_a, numeros_b):
+    """As chaves comuns aos dois conjuntos, se forem pelo menos MINIMO_NUMEROS_REPETIDOS."""
+    comuns = [chave for chave in numeros_a if chave in numeros_b]
+    return comuns if len(comuns) >= MINIMO_NUMEROS_REPETIDOS else []

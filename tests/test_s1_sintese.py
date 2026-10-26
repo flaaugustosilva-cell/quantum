@@ -323,7 +323,8 @@ class TestFerramenta(unittest.TestCase):
         self.assertEqual(enviados[0], s.montar_prompt_extracao(pesquisas_ok(), "x", NONCE))
         fatos = [{"id": "F1", "trecho": "O Congresso votou a reforma."},
                  {"id": "F3", "trecho": "A rivalidade entre EUA e China cresce."}]
-        self.assertEqual(enviados[1], s.montar_prompt_avaliacao(fatos, "x", NONCE))
+        consultas = [p["consulta"] for p in pesquisas_ok()]  # linha 19b (D4)
+        self.assertEqual(enviados[1], s.montar_prompt_avaliacao(fatos, "x", NONCE, consultas))
         resultado = ferramenta.executar(pesquisas_ok(), "x", NONCE, s.MODELO_SINTESE)
         self.assertFalse(resultado["success"])
         self.assertIn("Limite", resultado["erro"])
@@ -1321,7 +1322,9 @@ class TestS1Simples(unittest.TestCase):
         prompt = s.montar_prompt_avaliacao([{"id": "F1", "trecho": "t", "data": ""}], "x", NONCE)
         self.assertIn("Não diga qual fato apoia qual hipótese", prompt)
         self.assertNotIn("AVALIAÇÃO", prompt)
-        self.assertNotIn("versão LIMITADA", prompt)
+        # Linha 19b (D3): a versão LIMITADA volta, agora no lugar de "o contrário dela".
+        self.assertIn("versão LIMITADA", prompt)
+        self.assertNotIn("a segunda é o contrário dela", prompt)
 
     def test_sintese_simples_sem_a_favor_nem_objecao(self):
         r = s.sintetizar(enviar_em_ordem(EXTRACAO_BOA, self.AVALIACAO), pesquisas_ok(), "x", NONCE)

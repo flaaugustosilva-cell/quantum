@@ -314,6 +314,11 @@ Decisões (autorização permanente, regra 1), todas só em código, sem mexer n
   da convenção da P1 (a tela nunca diz o dado). A mensagem da recusa não mudou (os testes dela seguem iguais).
 - **D5 (19e) Mais de 3 trechos: NÃO feito.** Aumenta o que vai à nuvem e os limites aprovados; vai para "Depois".
 
+## 7g. Teste real de 26/10 (linha 19b, v1.35.0)
+Desenho curto à parte: `docs/s1_19b_teste_real.md` (D1 escolha dos 3 trechos, D2 nota dos mesmos números, D3
+hipóteses sobre a pergunta sem espantalho, D4 consultas na 2ª mensagem, D5 medição com o tema `eficacia_padrao` e o
+critério 5 da régua, orçamento novo de 3 tentativas).
+
 ## 8. Ordem do trabalho (feita em 24/10, v1.27.0)
 Detalhes da implementação que não estavam no texto acima:
 - O filtro recusa um título de outra etapa: "CENÁRIOS" na extração ou "FATOS COM FONTE" na avaliação.

@@ -80,7 +80,7 @@ class TestFixtures(unittest.TestCase):
         temas = {t["id"]: t for t in self.dados["temas"]}
         self.assertEqual(list(temas)[:6], ["politica_a", "politica_b_espelho", "clima", "saude",
                                            "descoberta", "mundo"])
-        self.assertEqual(list(temas)[6:], ["pendente", "so_opinioes", "ressalva"])
+        self.assertEqual(list(temas)[6:9], ["pendente", "so_opinioes", "ressalva"])
         self.assertTrue(temas["so_opinioes"].get("sem_fatos"))
         self.assertFalse(any(t.get("sem_fatos") for i, t in temas.items() if i != "so_opinioes"))
         textos = [tr["texto"] for p in temas["so_opinioes"]["pesquisas"] for tr in p["trechos"]]

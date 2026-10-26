@@ -51,7 +51,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.33.3)
+## Arquitetura atual (v1.33.4)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -262,7 +262,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   **v1.25.0:** a tela mostra a consulta exata enviada e o filtro de tempo; resultado sem relação com a
   consulta (`relevancia.py`) para o fluxo antes do `analisar` e não vira fonte. O último caso guarda só
   metadados (nunca texto de página nem saída de modelo), fica só na memória do programa e um pedido de
-  conclusão recebe texto fixo do código, sem modelo. A regra 13 dos prompts (idêntica em `main` e
+  conclusão recebe texto fixo do código, sem modelo. A regra 10 dos prompts (P4, v1.33.4) diz que só o nome do usuário vale como fato da memória e que o histórico não é fato. A regra 13 dos prompts (idêntica em `main` e
   `modo_automatico`) diz ao modelo que a pesquisa existe, que ele não recebe o resultado e que nunca diga que pesquisou:
   texto fixo, sem dado do usuário. Limite aceito: sem `TAVILY_API_KEY` a frase "tem pesquisa web" não vale
   (o texto não pode variar sem quebrar a paridade com o envio do modo automático); a tela diz o erro.

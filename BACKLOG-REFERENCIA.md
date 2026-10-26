@@ -563,13 +563,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 ## P1 a P5 — achados das auditorias de 25/10/2026 (confirme as linhas antes de usar)
 
-Ordem: P4, 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
-
-### P4 — regra 10 do prompt só para o nome
-
-A regra 10 do `SYSTEM_PROMPT` (`main.py` ~278) manda tratar a memória "como fatos conhecidos"; limitar ao
-nome; respostas antigas não contam como fato. Depois o Flavio roda o roteiro em 2 rodadas. Sonnet médio +
-medição do Flavio.
+Ordem: 17, 19, 18, P5, 12, 13, 14, 15, 16. A P5 é pré-requisito da T28 (item 12).
 
 ### P5 — registro automático de casos em `dados/`
 
@@ -578,6 +572,8 @@ escrito pelo código, nunca enviado à nuvem; é pré-requisito da T28. Novo loc
 lista de parada da autorização permanente (pergunta ao Flavio). Desenho: Opus máximo; código: Sonnet alto.
 
 ## Depois
+
+- **P4: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** (1) A regra 11 ficou redundante com a nova 10: se o roteiro piorar, juntar a 11 na 10. (2) "Nome do assistente" aparece na memória estruturada mas a regra 10 só cita o nome do usuário (efeito prático nulo). Sonnet baixo.
 
 - **P3: o que ficou (revisão independente, 25/10/2026; registrado, NÃO feito).** Assimetria entre `verificar_resposta` e `decidir_plano_b` quanto ao filtro P1: `verificar_resposta` usa `bloqueia_verificacao_cruzada` (B5 + P1: CPF, e-mail, telefone, chave/senha/token, caminho local), enquanto `decidir_plano_b` (`main.py` ~1255) continua usando só `motivo_bloqueio_a_outra_nuvem` (B5); avaliar se o Plano B também deve bloquear quando a pergunta em modo nuvem tiver dado sensível da P1. Sonnet médio.
 

@@ -105,6 +105,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 | **v1.33.0** (ramo `item11b2-portao-v2-ligacao`, item 11b2: portão v2 ligado) | **2110** (+55 em `tests/test_item11b2_ligacao.py`) | **OK, 0 falhas** | Claude Code (25/10, Windows 11, Python 3.14.8); roteiro não medido |
 | **v1.33.1** (ramo `p1-filtro-consulta-externa`, P1: filtro de dado sensível nas consultas externas) | **2132** (+22 em `tests/test_p1_consulta_externa.py`) | **OK, 0 falhas** | Claude Code (25/10, Windows 11, Python 3.14.8); roteiro não medido |
 | **v1.33.2** (ramo `p2-medicoes-sem-s-automatico`, P2: medições sem "s" automático) | **2148** (+16 em `tests/test_p2_medicoes_autorizacao.py`; ajustes em `test_avaliar_*` e `test_t21m_nuvem`) | **OK, 0 falhas** | Claude Code (25/10, Windows 11, Python 3.14.8); roteiro não medido |
+| **v1.33.4** (ramo `p4-regra10-so-nome`, P4: regra 10 do prompt só para o nome) | **2172** (+4 em `tests/test_p4_regra10.py`) | **OK, 0 falhas** | Claude Code (25/10, Windows 11, Python 3.14.8); roteiro não medido |
 | **v1.33.3** (ramo `p3-envios-nuvem-auditoria`, P3: envios à nuvem com auditoria, filtro P1 na verificação cruzada e `verificar` nas 4 consultas) | **2168** (+20 em `tests/test_p3_envios_nuvem_auditoria.py`) | **OK, 0 falhas** | Gemini (25/10, Windows 11, Python 3.14.8); roteiro não medido |
 
 Observação: a conferência do Claude Code rodou em Linux com Python 3.13.16; o

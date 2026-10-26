@@ -13,7 +13,10 @@ from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from proposta_comando import PropostaComando, identificar_proposta
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
+    FERRAMENTA_SINTESE as FERRAMENTA_SINTESE_PLANO,
     MAX_PEDIDO as MAX_PEDIDO_PLANO,
+    MAX_PESQUISAS_SINTESE as MAX_PESQUISAS_SINTESE_PLANO,
+    MIN_PESQUISAS_SINTESE as MIN_PESQUISAS_SINTESE_PLANO,
     MODELO_PLANEJADOR,
     comando_equivalente,
     esquema_plano,
@@ -257,7 +260,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.35.0"
+VERSAO = "1.36.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1025,6 +1028,12 @@ MOTIVO_LER_COMANDO = "Comando 'ler' digitado pelo Flavio; leitura externa solici
 MOTIVO_LER_PLANO = (
     "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
     "leitura externa solicitada."
+)
+# S1 fase 2 (item 18, D7): a auditoria diz que a síntese veio de um plano.
+MOTIVO_SINTESE_PLANO = (
+    "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
+    "consultas e trechos já mostrados das pesquisas deste plano e a pergunta "
+    "digitada por ele vão ao Ollama Cloud."
 )
 
 
@@ -2495,12 +2504,14 @@ class Nucleo:
             })
         return pesquisas, None
 
-    def _sintetizar_nuvem(self, numeros):
+    def _sintetizar_nuvem(self, numeros, motivo=None):
         """`sintetizar nuvem <números>` (S1): pesquisas escolhidas + pergunta ao Ollama Cloud.
 
         Governa o sistema (ver PROJETO.md). Só pelo portão (`irreversivel_ou_rede`):
         simulação e frase de confirmação a cada envio. O freio `parar` recusa
         antes de qualquer pergunta. A saída só é mostrada; nunca é gravada.
+        `motivo` (S1 fase 2): o texto da auditoria quando o envio vem de um passo
+        do planejador; sem ele, vale o do comando digitado.
         """
         if self.portao.freio_acionado:
             escrever(f"\n🛑 {MSG_FREIO}\n")
@@ -2624,7 +2635,7 @@ class Nucleo:
             proposta = self.portao.propor(
                 NOME_FERRAMENTA_SINTESE,
                 argumentos,
-                motivo=(
+                motivo=motivo or (
                     "Comando 'sintetizar nuvem' digitado pelo Flavio; consultas, trechos "
                     "já mostrados e a pergunta dele vão ao Ollama Cloud."
                 ),
@@ -2688,6 +2699,7 @@ class Nucleo:
             ),
             ANALISE_FEITA, fatos_conferidos, sintese["cenarios"],
         )
+        return True
 
     def _registrar_caso(self, tipo, consulta, situacao, motivo=None, fontes=None):
         """Guarda o último caso de fonte externa (Tarefa C), só com metadados.
@@ -2931,6 +2943,12 @@ class Nucleo:
         comando = comando_equivalente(passo)
         if passo.ferramenta == "analisar":
             return "analisar: modelo local, com o seu pedido como pergunta"
+        if passo.ferramenta == FERRAMENTA_SINTESE_PLANO:
+            return (
+                "sintetizar: as pesquisas deste plano (sai do computador: Ollama "
+                "Cloud; a pergunta você digita; passa pelo portão, com simulação e "
+                "frase de confirmação)"
+            )
         if ferramenta.nivel == 1:
             return f"{comando} (local, sem rede)"
         destino = ferramenta.destino
@@ -3027,6 +3045,9 @@ class Nucleo:
         escrever(f"Plano ({total} passo{'s' if total != 1 else ''}):")
         for numero, passo in enumerate(plano.passos, start=1):
             escrever(f"  {numero}. {self._descrever_passo(passo)}")
+        aviso_sintese = self._aviso_sintese_indisponivel(plano)
+        if aviso_sintese:
+            escrever(aviso_sintese)
         escrever(linha_tempo)
 
         try:
@@ -3035,15 +3056,59 @@ class Nucleo:
             escrever("\n⚠️ Plano interrompido; os próximos passos não foram executados.\n")
         return True
 
+    def _aviso_sintese_indisponivel(self, plano):
+        """S1 fase 2 (D8): aviso, antes de executar, se a síntese do plano não roda agora."""
+        if not any(p.ferramenta == FERRAMENTA_SINTESE_PLANO for p in plano.passos):
+            return ""
+        if not sintese_nuvem.SINTESE_LIBERADA:
+            motivo = MENSAGEM_SINTESE_DESLIGADA
+        else:
+            status = self.engine.status_analise_nuvem()
+            if status.get("ativo"):
+                return ""
+            motivo = status.get("motivo") or "indisponível"
+        return (
+            f"ℹ️ O último passo (síntese) não está disponível agora: "
+            f"{texto_para_tela(motivo)} As pesquisas seguem com s/n; a síntese "
+            "não será enviada."
+        )
+
+    def _sintetizar_do_plano(self, pesquisas_do_plano):
+        """Passo `sintetizar` (S1 fase 2, D5): só as pesquisas guardadas por ESTE plano.
+
+        Cada `pesquisar` do plano tem de ter guardado exatamente uma pesquisa, e
+        elas têm de estar na sessão. Daí em diante é o caminho do comando
+        `sintetizar nuvem` (freio, chave, travas, pergunta digitada e portão),
+        com o motivo do planejador na auditoria.
+        """
+        numeros = list(pesquisas_do_plano or [])
+        guardadas = {p["numero"] for p in self.pesquisas_sessao}
+        if (
+            not MIN_PESQUISAS_SINTESE_PLANO <= len(numeros) <= MAX_PESQUISAS_SINTESE_PLANO
+            or any(type(n) is not int or n not in guardadas for n in numeros)
+            or len(set(numeros)) != len(numeros)
+        ):
+            escrever(
+                "\n⚠️ A síntese do plano precisa das pesquisas deste plano guardadas "
+                "(relevantes e com trechos); nada foi enviado.\n"
+            )
+            return False
+        try:
+            return bool(self._sintetizar_nuvem(numeros, motivo=MOTIVO_SINTESE_PLANO))
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nSíntese interrompida; nada foi enviado.\n")
+            return False
+
     def _executar_plano(self, plano, pedido):
         """Executa os passos em ordem. Uma recusa, falha ou freio PARA o plano."""
         total = len(plano.passos)
+        pesquisas_do_plano = []  # S1 fase 2: números guardados pelos `pesquisar` deste plano
         for numero, passo in enumerate(plano.passos, start=1):
             if self.portao.freio_acionado:
                 escrever(f"\n🛑 {MSG_FREIO}\n")
                 return
             escrever(f"\n[{numero}/{total}] {comando_equivalente(passo)}")
-            if not self._executar_passo(passo, pedido):
+            if not self._executar_passo(passo, pedido, pesquisas_do_plano):
                 if numero < total:
                     escrever(
                         f"Plano interrompido no passo {numero}: os próximos "
@@ -3051,10 +3116,17 @@ class Nucleo:
                     )
                 return
 
-    def _executar_passo(self, passo, pedido):
-        """Executa UM passo já validado. True se concluiu; False se parou."""
+    def _executar_passo(self, passo, pedido, pesquisas_do_plano=None):
+        """Executa UM passo já validado. True se concluiu; False se parou.
+
+        `pesquisas_do_plano` (S1 fase 2): lista do plano onde cada `pesquisar`
+        anota o número da pesquisa que guardou (None se não guardou nenhuma).
+        """
         nome = passo.ferramenta
         ferramenta = CATALOGO_PLANEJADOR[nome]
+
+        if nome == FERRAMENTA_SINTESE_PLANO:
+            return self._sintetizar_do_plano(pesquisas_do_plano)
 
         if nome == "calculadora":
             expressao = passo.arg("expressao")
@@ -3102,13 +3174,18 @@ class Nucleo:
                 return False
             destino = nome_do_provedor(servico)
         fonte_antes = self.ultima_fonte
+        proxima_antes = self._proxima_pesquisa
         self._tratar_proposta(PropostaComando(
             comando=comando, argumento=argumento, nivel=2, destino=destino,
             comando_completo=comando_equivalente(passo),
         ), motivo_ler=MOTIVO_LER_PLANO)
         # Os executores gravam `ultima_fonte` só quando a consulta deu certo:
         # recusa do usuário, erro e Ctrl+C deixam tudo como estava.
-        return self.ultima_fonte is not fonte_antes
+        concluiu = self.ultima_fonte is not fonte_antes
+        if nome == "pesquisar" and pesquisas_do_plano is not None:
+            guardou = concluiu and self._proxima_pesquisa == proxima_antes + 1
+            pesquisas_do_plano.append(proxima_antes if guardou else None)
+        return concluiu
 
     def _processar(self, entrada):
         entrada = entrada.strip()

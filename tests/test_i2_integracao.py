@@ -644,6 +644,168 @@ class TestLinkDisfarcadoNoNucleo(BaseI2):
         self.assertIn("planejador", main.MOTIVO_LER_PLANO)
 
 
+class TestSinteseNoPlano(BaseI2):
+    """S1 fase 2 (item 18): 2 ou 3 `pesquisar` + `sintetizar` pelo planejador."""
+
+    PEDIDO = (
+        "Busque notícias sobre a inflação no Brasil e na Argentina "
+        "e compare os cenários."
+    )
+
+    def _fazer_pesquisa_guardar(self, nucleo):
+        def pesquisar(comando, servico=None):
+            consulta = comando.removeprefix("pesquisar ").strip()
+            trecho = f"Trecho público sobre {consulta} com dados."
+            fontes = [{"id": "F1", "rotulo": "g1.globo.com", "url": "https://g1.globo.com/a", "texto": trecho}]
+            resultado = {
+                "success": True,
+                "query": consulta,
+                "answer": f"Resumo: {trecho}",
+                "sources": [{"title": "T", "url": "https://g1.globo.com/a", "date": "2026-10-20"}],
+                "trechos": [{"titulo": "T", "url": "https://g1.globo.com/a", "texto": trecho}],
+            }
+            nucleo.ultima_fonte = {"tipo": "pesquisar", "fontes": fontes, "sha256": "x"}
+            nucleo._guardar_pesquisa(consulta, resultado, fontes)
+            return resultado
+
+        return pesquisar
+
+    def test_usa_so_as_pesquisas_deste_plano_pergunta_no_terminal_e_motivo_do_plano(self):
+        # Duas respostas 's' para as buscas, a pergunta digitada no passo sintetizar
+        # e 'cancelar' na frase do portão da síntese.
+        nucleo, canal = self.abrir([
+            "s", "s", "Quais são os cenários para os dois países?", "cancelar",
+        ])
+        # Pesquisa antiga da sessão (#1): NÃO pode entrar na síntese do plano.
+        nucleo.pesquisas_sessao.append({
+            "numero": 1, "consulta": "assunto antigo", "hora": "10:00",
+            "texto_tela": "Texto antigo.", "sha256": main.sha256_texto("Texto antigo."),
+            "trechos": [{"titulo": "A", "url": "https://ex.com/1", "data": "", "texto": "Texto antigo."}],
+        })
+        nucleo._proxima_pesquisa = 2
+
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="inflação no Brasil"),
+                passo("pesquisar", consulta="inflação na Argentina"),
+                passo("sintetizar"),
+            ])),
+            patch.object(nucleo, "_executar_pesquisa_web", side_effect=self._fazer_pesquisa_guardar(nucleo)),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(nucleo.engine, "status_analise_nuvem", return_value={"ativo": True, "motivo": "ok"}),
+            patch.object(nucleo.portao, "propor", wraps=nucleo.portao.propor) as propor,
+        ):
+            nucleo.processar(self.PEDIDO)
+
+        # Portão foi chamado 2 vezes para `pesquisar_web` e 1 vez para `sintetizar_nuvem`.
+        chamadas_sintese = [
+            c for c in propor.call_args_list if c.args[0] == main.NOME_FERRAMENTA_SINTESE
+        ]
+        self.assertEqual(len(chamadas_sintese), 1)
+        args_sintese = chamadas_sintese[0].args[1]
+        self.assertEqual([p["numero"] for p in args_sintese["pesquisas"]], [2, 3])
+        self.assertEqual(
+            args_sintese["pergunta"], "Quais são os cenários para os dois países?"
+        )
+        self.assertEqual(chamadas_sintese[0].kwargs["motivo"], main.MOTIVO_SINTESE_PLANO)
+        self.assertIn("a pergunta você digita", canal.texto())
+
+    def test_tres_pesquisas_e_enter_usa_a_pergunta_padrao(self):
+        nucleo, _ = self.abrir(["s", "s", "s", "", "cancelar"])
+        pedido = (
+            "Busque notícias sobre a inflação no Brasil, na Argentina e no Chile "
+            "e compare os cenários."
+        )
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="inflação no Brasil"),
+                passo("pesquisar", consulta="inflação na Argentina"),
+                passo("pesquisar", consulta="inflação no Chile"),
+                passo("sintetizar"),
+            ])),
+            patch.object(nucleo, "_executar_pesquisa_web", side_effect=self._fazer_pesquisa_guardar(nucleo)),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(nucleo.engine, "status_analise_nuvem", return_value={"ativo": True, "motivo": "ok"}),
+            patch.object(nucleo.portao, "propor", wraps=nucleo.portao.propor) as propor,
+        ):
+            nucleo.processar(pedido)
+
+        chamadas_sintese = [
+            c for c in propor.call_args_list if c.args[0] == main.NOME_FERRAMENTA_SINTESE
+        ]
+        self.assertEqual(len(chamadas_sintese), 1)
+        args_sintese = chamadas_sintese[0].args[1]
+        self.assertEqual([p["numero"] for p in args_sintese["pesquisas"]], [1, 2, 3])
+        self.assertEqual(args_sintese["pergunta"], main.PERGUNTA_PADRAO_SINTESE)
+
+    def test_recusa_na_segunda_pesquisa_para_antes_da_sintese(self):
+        nucleo, canal = self.abrir(["s", "n"])
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="inflação no Brasil"),
+                passo("pesquisar", consulta="inflação na Argentina"),
+                passo("sintetizar"),
+            ])),
+            patch.object(nucleo, "_executar_pesquisa_web", side_effect=self._fazer_pesquisa_guardar(nucleo)),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(nucleo, "_sintetizar_nuvem") as sintetizar,
+        ):
+            nucleo.processar(self.PEDIDO)
+        sintetizar.assert_not_called()
+        self.assertIn("Plano interrompido no passo 2", canal.texto())
+
+    def test_pesquisa_que_nao_guardou_trechos_bloqueia_a_sintese_do_plano(self):
+        nucleo, canal = self.abrir(["s", "s"])
+
+        def pesquisar_sem_guardar(comando, servico=None):
+            nucleo.ultima_fonte = {"tipo": "pesquisar", "fontes": [], "sha256": "x"}
+            return {"success": True}
+
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="inflação no Brasil"),
+                passo("pesquisar", consulta="inflação na Argentina"),
+                passo("sintetizar"),
+            ])),
+            patch.object(nucleo, "_executar_pesquisa_web", side_effect=pesquisar_sem_guardar),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(nucleo, "_sintetizar_nuvem") as sintetizar,
+        ):
+            nucleo.processar(self.PEDIDO)
+        sintetizar.assert_not_called()
+        self.assertIn("precisa das pesquisas deste plano guardadas", canal.texto())
+
+    def test_avisa_antes_quando_a_sintese_nao_esta_disponivel(self):
+        nucleo, canal = self.abrir(["n"])
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="inflação no Brasil"),
+                passo("pesquisar", consulta="inflação na Argentina"),
+                passo("sintetizar"),
+            ])),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(nucleo.engine, "status_analise_nuvem", return_value={
+                "ativo": False, "motivo": "OLLAMA_API_KEY não configurada",
+            }),
+        ):
+            nucleo.processar(self.PEDIDO)
+        self.assertIn("O último passo (síntese) não está disponível agora", canal.texto())
+
+        nucleo2, canal2 = self.abrir(["n"])
+        with (
+            patch.object(nucleo2.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="inflação no Brasil"),
+                passo("pesquisar", consulta="inflação na Argentina"),
+                passo("sintetizar"),
+            ])),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(main.sintese_nuvem, "SINTESE_LIBERADA", False),
+        ):
+            nucleo2.processar(self.PEDIDO)
+        self.assertIn("O último passo (síntese) não está disponível agora", canal2.texto())
+        self.assertIn(main.MENSAGEM_SINTESE_DESLIGADA, canal2.texto())
+
+
 class TestRegrasDoCodigo(unittest.TestCase):
     def test_main_continua_so_com_o_canal_terminal_usando_print_e_input(self):
         # O teste do T30a confere por AST; aqui só garantimos que o planejador
@@ -656,6 +818,7 @@ class TestRegrasDoCodigo(unittest.TestCase):
         for no in ast.walk(arvore):
             if isinstance(no, ast.FunctionDef) and no.name in {
                 "_tentar_plano", "_executar_plano", "_executar_passo", "_descrever_passo",
+                "_aviso_sintese_indisponivel", "_sintetizar_do_plano",
             }:
                 chamados = {
                     n.func.id for n in ast.walk(no)

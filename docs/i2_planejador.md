@@ -44,12 +44,12 @@ sugestão de comando → nome → respostas da memória → demais propostas A2 
 recusa, calculadora e conversa (pelo orquestrador). Recusa e conta nunca consultam o
 planejador (`eh_caminho_sem_modelo`).
 
-### Catálogo fixo (11 ferramentas)
+### Catálogo fixo (12 ferramentas; `sintetizar` entrou na S1 fase 2, v1.36.0)
 
 | Nível | Ferramentas |
 |---|---|
 | 1 (leitura local) | `calculadora(expressao)`, `sistema`, `status`, `provedores`, `fatos`, `buscar_experiencia(termo)`, `analisar` |
-| 2 (sai do computador) | `pesquisar(consulta)`, `wikipedia(termo)`, `artigos(termo)`, `ler(link)` |
+| 2 (sai do computador) | `pesquisar(consulta)`, `wikipedia(termo)`, `artigos(termo)`, `ler(link)`, `sintetizar` (sem args; ver `docs/s1_fase2_planejador.md`) |
 
 ### Regras de validação (todas em código)
 

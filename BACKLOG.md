@@ -63,6 +63,8 @@ da raiz (com backup).
 | 15 | **T31 — Segurança contra malware** (pedido do Flavio, 22/10; depois da 14): defesa em camadas para quem faz muitas buscas e pesquisas; desenho primeiro, reaproveita 7–9. Detalhes: `BACKLOG-REFERENCIA.md`, "T31" | perceber→investigar / observação, diagnóstico e proposta | Desenho: Opus alto; código: Sonnet médio + revisão Opus |
 | 16 | **T32 — QUANTUM sempre disponível** (pedido do Flavio, 22/10; depois da 14 e da 15): inicia com o Windows, sem abrir janela, app nem terminal; desenho primeiro. Detalhes: `BACKLOG-REFERENCIA.md`, "T32" | perceber / observação (a aprovação de ações exige a 14) | Desenho: Opus alto; código: Sonnet alto + revisão Opus |
 
+**Referência para a T32/T30 (26/10):** ler `referencias/agentes-autonomos-abertos-seguranca.md` antes do desenho. Itens a conferir: serviço local só em 127.0.0.1 com autenticação; entrada de estranhos sempre como dado; origem e validade na memória; permissões dos arquivos em `dados/`; extensões do VS Code só do publicador oficial; autonomia sempre ligada = só leitura local. Desenho: Opus, esforço máximo se o limite sobrar (alto se não).
+
 **Cancelado em 12/10 e reaberto na mesma noite (pedido do Flavio):** T11 etapa 2, agora como 4a/4b/4c, com os modelos que sobraram. O provedor NVIDIA foi para "Depois".
 **Congelado em 12/10 (D1):** a trilha local do Bloco G (T21l guardada no ramo `t21l-viabilidade`, sem juntar). Volta só se a T21m falhar.
 

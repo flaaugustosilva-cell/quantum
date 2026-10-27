@@ -65,6 +65,7 @@ LEITURA_PERMITIDA = (
     ("tests", True, (".py", ".pyw", ".md", ".txt", ".json"), ()),
     ("docs", True, (".md",), ()),
     ("ferramentas", False, (".ps1", ".py", ".pyw"), ()),
+    ("referencias", True, (".md",), ()),
 )
 _EXTENSOES_PYTHON = (".py", ".pyw")
 # Regras que dependem do código lido (o que não foi lido deixa todas incompletas).

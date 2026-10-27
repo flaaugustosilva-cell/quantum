@@ -126,7 +126,7 @@ def indice_git(caminhos, versao=2, ordenar=True, estendido=False):
     return b"DIRC" + struct.pack(">II", versao, len(nomes)) + corpo + bytes(20)
 
 
-PASTAS_LIBERADAS = ("tests", "docs", "ferramentas")
+PASTAS_LIBERADAS = ("tests", "docs", "ferramentas", "referencias")
 
 
 def proibido_para_o_teste(relativo, pasta):
@@ -256,9 +256,9 @@ class TestRegistro(unittest.TestCase):
                     self.assertEqual(resposta["decisao"], "erro_execucao")
         proibido.assert_not_called()
 
-    def test_fica_fora_do_catalogo_do_planejador(self):
-        self.assertNotIn(NOME_FERRAMENTA, planejador.CATALOGO)
-        self.assertFalse([nome for nome in planejador.CATALOGO if "auditar" in nome])
+    def test_esta_no_catalogo_do_planejador(self):
+        # I2d: auditar_codigo agora faz parte do catálogo do planejador
+        self.assertIn(NOME_FERRAMENTA, planejador.CATALOGO)
 
     def test_comando_esta_uma_vez_na_lista_unica(self):
         nomes = [comando for comando, _ in comandos.COMANDOS]

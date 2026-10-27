@@ -135,13 +135,15 @@ def pedido_pede_sintese(pedido):
 class Ferramenta:
     """Uma ferramenta que o plano pode pedir.
 
-    `argumentos`: pares (nome, limite de caracteres). `nivel` 1 = roda no
-    computador, sem rede; nível 2 = sai do computador (pede s/n).
+    `argumentos`: pares (nome, limite de caracteres) obrigatórios.
+    `argumentos_opcionais`: pares (nome, limite de caracteres) opcionais.
+    `nivel` 1 = roda no computador, sem rede; nível 2 = sai do computador (pede s/n).
     """
 
     nome: str
     descricao: str
     argumentos: tuple = ()
+    argumentos_opcionais: tuple = ()
     nivel: int = 1
     destino: str = ""
 
@@ -162,6 +164,20 @@ CATALOGO = MappingProxyType({
             "buscar_experiencia",
             "busca nas experiências locais já registradas; args: termo",
             (("termo", 120),),
+        ),
+        Ferramenta(
+            "biblioteca",
+            "mostra os arquivos da pasta biblioteca ou lê um arquivo; "
+            "args: arquivo (opcional, só se pedir para abrir um arquivo específico; sem args para listar)",
+            argumentos_opcionais=(("arquivo", 120),),
+        ),
+        Ferramenta(
+            "auditar_codigo",
+            "audita as regras de segurança do próprio código do QUANTUM",
+        ),
+        Ferramenta(
+            "fontes",
+            "mostra as pesquisas web guardadas nesta sessão",
         ),
         Ferramenta(
             "pesquisar",
@@ -194,7 +210,7 @@ CATALOGO = MappingProxyType({
         Ferramenta(
             "analisar",
             "analisa no modelo local a fonte mostrada pelo passo anterior "
-            "(só depois de pesquisar ou wikipedia, e só no fim)",
+            "(só depois de pesquisar, wikipedia ou biblioteca com arquivo, e só no fim)",
         ),
         Ferramenta(
             "sintetizar",
@@ -291,6 +307,19 @@ _EXEMPLOS = (
       "passos": [{"ferramenta": "pesquisar", "args": {"consulta": "seca no Nordeste"}},
                  {"ferramenta": "pesquisar", "args": {"consulta": "seca no Sul"}},
                  {"ferramenta": "sintetizar", "args": {}}]}),
+    ("Diga quais documentos estão guardados na biblioteca.",
+     {"entendi": "Listar os arquivos da pasta biblioteca.",
+      "passos": [{"ferramenta": "biblioteca", "args": {}}]}),
+    ("Abra o arquivo capitulo1.txt da biblioteca e analise o conteúdo.",
+     {"entendi": "Ler capitulo1.txt da biblioteca e analisar no modelo local.",
+      "passos": [{"ferramenta": "biblioteca", "args": {"arquivo": "capitulo1.txt"}},
+                 {"ferramenta": "analisar", "args": {}}]}),
+    ("Rode a auditoria do próprio código para checar a segurança.",
+     {"entendi": "Auditar as regras de segurança do código.",
+      "passos": [{"ferramenta": "auditar_codigo", "args": {}}]}),
+    ("Quais consultas web foram realizadas durante esta sessão?",
+     {"entendi": "Exibir as pesquisas web guardadas na sessão.",
+      "passos": [{"ferramenta": "fontes", "args": {}}]}),
 )
 
 
@@ -322,10 +351,17 @@ def montar_prompt(pedido):
         "com palavras como pesquise, busque, procure, consulte, Wikipédia, "
         "artigos, notícias, ou quando pedir informação atual (hoje, atual, "
         "recente).\n"
+        "- biblioteca: lista os arquivos da biblioteca local ou abre um arquivo "
+        ".txt ou .md; args: arquivo (opcional; sem args para apenas listar os "
+        "arquivos).\n"
+        "- auditar_codigo: audita as regras de segurança do próprio código do "
+        "QUANTUM; sem args.\n"
+        "- fontes: mostra as pesquisas web guardadas nesta sessão; sem args.\n"
         "- ler: só quando o usuário pedir para abrir aquela página, com um link "
         "escrito no pedido; nunca invente links. Link citado, entre aspas ou "
         "numa pergunta não é pedido para ler.\n"
-        "- analisar: só no fim, logo depois de pesquisar ou wikipedia.\n"
+        "- analisar: só no fim, logo depois de pesquisar, wikipedia ou biblioteca "
+        "com arquivo.\n"
         "- sintetizar: só no fim, quando o usuário pedir busca E síntese, "
         "comparação, cenários ou previsão sobre um tema com partes diferentes: "
         "antes dele, 2 ou 3 pesquisar, uma consulta para cada parte. sintetizar "
@@ -439,13 +475,20 @@ def _validar_passo(bruto, pedido, validar_link, original):
     argumentos = bruto.get("args", {})
     if not isinstance(argumentos, dict):
         return None, f"'{nome}': args precisa ser um objeto"
-    previstos = [nome_arg for nome_arg, _ in ferramenta.argumentos]
-    if sorted(argumentos) != sorted(previstos):
+    obrigatorios = {nome_arg for nome_arg, _ in ferramenta.argumentos}
+    permitidos = obrigatorios | {nome_arg for nome_arg, _ in ferramenta.argumentos_opcionais}
+    chaves_passadas = set(argumentos)
+    if not (obrigatorios <= chaves_passadas <= permitidos):
         return None, f"'{nome}': argumentos diferentes dos previstos"
 
+    limites = dict(ferramenta.argumentos + ferramenta.argumentos_opcionais)
     conferidos = []
-    for nome_arg, limite in ferramenta.argumentos:
-        valor, motivo = _texto_do_argumento(nome_arg, argumentos[nome_arg], limite)
+    for nome_arg, _ in ferramenta.argumentos + ferramenta.argumentos_opcionais:
+        if nome_arg not in argumentos:
+            continue
+        valor_arg = argumentos[nome_arg]
+        limite = limites[nome_arg]
+        valor, motivo = _texto_do_argumento(nome_arg, valor_arg, limite)
         if motivo:
             return None, f"'{nome}': {motivo}"
         if nome == "calculadora" and not _PADRAO_EXPRESSAO.fullmatch(valor):
@@ -466,6 +509,11 @@ def _validar_passo(bruto, pedido, validar_link, original):
             seguro, _ = validar_link(valor)
             if seguro != valor:
                 return None, MOTIVO_LER_RECUSADO
+        elif nome == "biblioteca" and nome_arg == "arquivo":
+            if any(c in valor for c in ("/\\:")):
+                return None, "'biblioteca': nome de arquivo não pode ter barras ou dois pontos"
+            if not _relacionado(valor, pedido):
+                return None, "'biblioteca': o arquivo não tem relação com o pedido"
         elif nome != "calculadora" and not _relacionado(valor, pedido):
             return None, f"'{nome}': o argumento não tem relação com o pedido"
         conferidos.append((nome_arg, valor))
@@ -537,8 +585,15 @@ def validar_plano(texto_modelo, pedido, validar_link, original=None):
             continue
         if posicao != len(passos) - 1:
             return ResultadoPlano(None, "'analisar' só pode ser o último passo")
-        if posicao == 0 or passos[posicao - 1].ferramenta not in FERRAMENTAS_COM_FONTE_ANALISAVEL:
-            return ResultadoPlano(None, "'analisar' precisa vir logo depois de pesquisar ou wikipedia")
+        if posicao == 0:
+            return ResultadoPlano(None, "'analisar' precisa vir logo depois de pesquisar, wikipedia ou biblioteca com arquivo")
+        anterior = passos[posicao - 1]
+        anterior_valido = (
+            anterior.ferramenta in FERRAMENTAS_COM_FONTE_ANALISAVEL
+            or (anterior.ferramenta == "biblioteca" and bool(anterior.arg("arquivo")))
+        )
+        if not anterior_valido:
+            return ResultadoPlano(None, "'analisar' precisa vir logo depois de pesquisar, wikipedia ou biblioteca com arquivo")
 
     return ResultadoPlano(Plano(limpar_linha(entendi, MAX_ENTENDI), tuple(passos)))
 

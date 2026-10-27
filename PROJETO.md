@@ -296,15 +296,16 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   (`leitura`, sem argumentos) do portão. Lê como texto, sem importar nem executar, só a lista
   fechada `LEITURA_PERMITIDA` de `auditoria_codigo.py`: na raiz (sem subpastas) `.py`, `.pyw`,
   `.md`, `.ps1`, `requirements.txt` e `.gitignore`; em `tests/` (com subpastas) `.py`, `.pyw`,
-  `.md`, `.txt` e `.json`; em `docs/` (com subpastas) `.md`; em `ferramentas/` (sem subpastas)
+  `.md`, `.txt` e `.json`; em `docs/` e `referencias/` (com subpastas) `.md`; em `ferramentas/` (sem subpastas)
   `.ps1`, `.py` e `.pyw`; e a lista de caminhos do `.git/index`. **Nunca** lê nem lista `dados/`
   ou outra pasta `dados*`, `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`,
   `quantum_experiencias*`, `quantum_casos*`, `.env*`, o resto do `.git/`, `avaliacoes/`, `biblioteca/` nem atalhos;
   o que fica de fora assim aparece só pelo nome em "Não verificado" e a regra afetada sai como
   INCOMPLETA. Regras: R1 execução dinâmica, R2 formato de chave, R3 dado pessoal e Git e, desde o item
   11b2, R4 gravação em disco (ver "Gravações em disco aceitas"). A saída (arquivo, linha e regra; nunca o valor de uma chave) só aparece na tela:
-  não vai a modelo, nuvem, memória, fatos nem à auditoria do portão, que guarda só a ação. Fica
-  fora do planejador (I2) e da A2. Detalhes e limites em `docs/t20b_auditoria_codigo.md`.
+  não vai a modelo, nuvem, memória, fatos nem à auditoria do portão, que guarda só a ação. Integra
+  o catálogo do planejador (I2, nível 1; leitura local sem rede) a partir da I2d. Fica fora da A2.
+  Detalhes e limites em `docs/t20b_auditoria_codigo.md` e `docs/i2d_catalogo_planejador.md`.
 
 ## Arquivos que governam o sistema
 

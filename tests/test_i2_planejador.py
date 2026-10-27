@@ -45,7 +45,7 @@ class TestCatalogo(unittest.TestCase):
             {
                 "calculadora", "sistema", "status", "provedores", "fatos",
                 "buscar_experiencia", "pesquisar", "wikipedia", "artigos",
-                "ler", "analisar", "sintetizar",
+                "ler", "analisar", "sintetizar", "biblioteca", "auditar_codigo", "fontes",
             },
         )
 
@@ -53,7 +53,7 @@ class TestCatalogo(unittest.TestCase):
         for proibida in (
             "usar_local", "usar_nuvem", "usar_groq", "usar_modelo", "verificar",
             "pensar", "planejar", "parar", "registrar_experiencia",
-            "analisar_nuvem", "sintetizar_nuvem", "fontes", "limpar_fontes", "sair",
+            "analisar_nuvem", "sintetizar_nuvem", "limpar_fontes", "sair",
         ):
             self.assertNotIn(proibida, CATALOGO)
 
@@ -68,7 +68,8 @@ class TestCatalogo(unittest.TestCase):
         self.assertEqual(CATALOGO["sintetizar"].destino, "Ollama Cloud")
         self.assertEqual(CATALOGO["sintetizar"].argumentos, ())
         for nome in ("calculadora", "sistema", "status", "provedores", "fatos",
-                     "buscar_experiencia", "analisar"):
+                     "buscar_experiencia", "analisar", "biblioteca",
+                     "auditar_codigo", "fontes"):
             self.assertEqual(CATALOGO[nome].nivel, 1, nome)
 
     def test_catalogo_nao_pode_ser_alterado(self):
@@ -690,3 +691,78 @@ class TestRegrasDoArquivo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLeva1Catalogo(unittest.TestCase):
+    def test_biblioteca_sem_args_valida(self):
+        res = validar([passo("biblioteca")], "Quais arquivos tenho na biblioteca?")
+        self.assertIsNotNone(res.plano)
+        self.assertEqual(res.plano.passos[0].ferramenta, "biblioteca")
+        self.assertEqual(res.plano.passos[0].argumentos, ())
+
+    def test_biblioteca_com_arquivo_valida(self):
+        res = validar([passo("biblioteca", arquivo="notas.txt")], "Abra o arquivo notas.txt da biblioteca.")
+        self.assertIsNotNone(res.plano)
+        self.assertEqual(res.plano.passos[0].arg("arquivo"), "notas.txt")
+
+    def test_biblioteca_com_arquivo_analisar(self):
+        res = validar(
+            [passo("biblioteca", arquivo="notas.txt"), passo("analisar")],
+            "Leia o arquivo notas.txt da biblioteca e analise.",
+        )
+        self.assertIsNotNone(res.plano)
+        self.assertEqual(len(res.plano.passos), 2)
+        self.assertEqual(res.plano.passos[0].ferramenta, "biblioteca")
+        self.assertEqual(res.plano.passos[1].ferramenta, "analisar")
+
+    def test_biblioteca_sem_arquivo_analisar_recusado(self):
+        res = validar([passo("biblioteca"), passo("analisar")], "Liste a biblioteca e analise.")
+        self.assertIsNone(res.plano)
+        self.assertIn("analisar", res.motivo)
+
+    def test_biblioteca_caminho_com_barra_recusado(self):
+        res = validar([passo("biblioteca", arquivo="../segredo.txt")], "Abra ../segredo.txt da biblioteca.")
+        self.assertIsNone(res.plano)
+        self.assertIn("barras", res.motivo)
+
+    def test_biblioteca_arquivo_fora_do_pedido_recusado(self):
+        res = validar([passo("biblioteca", arquivo="fantasma.txt")], "Quais arquivos tenho na biblioteca?")
+        self.assertIsNone(res.plano)
+        self.assertIn("relação", res.motivo)
+
+    def test_biblioteca_argumento_desconhecido_recusado(self):
+        res = validar([passo("biblioteca", parametro_invalido="x")], "Mostre a biblioteca.")
+        self.assertIsNone(res.plano)
+        self.assertIn("argumentos diferentes", res.motivo)
+
+    def test_auditar_codigo_sem_args_valida(self):
+        res = validar([passo("auditar_codigo")], "Faça uma auditoria de segurança no código.")
+        self.assertIsNotNone(res.plano)
+        self.assertEqual(res.plano.passos[0].ferramenta, "auditar_codigo")
+        self.assertEqual(res.plano.passos[0].argumentos, ())
+
+    def test_auditar_codigo_com_args_recusado(self):
+        res = validar([passo("auditar_codigo", extra="x")], "Audite o código.")
+        self.assertIsNone(res.plano)
+        self.assertIn("argumentos diferentes", res.motivo)
+
+    def test_fontes_sem_args_valida(self):
+        res = validar([passo("fontes")], "Quais fontes web foram pesquisadas nesta sessão?")
+        self.assertIsNotNone(res.plano)
+        self.assertEqual(res.plano.passos[0].ferramenta, "fontes")
+        self.assertEqual(res.plano.passos[0].argumentos, ())
+
+    def test_fontes_com_args_recusado(self):
+        res = validar([passo("fontes", extra="x")], "Mostre as fontes.")
+        self.assertIsNone(res.plano)
+        self.assertIn("argumentos diferentes", res.motivo)
+
+    def test_comando_equivalente_leva1(self):
+        from planejador import Passo
+        self.assertEqual(comando_equivalente(Passo("biblioteca")), "biblioteca")
+        self.assertEqual(
+            comando_equivalente(Passo("biblioteca", (("arquivo", "notas.txt"),))),
+            "biblioteca notas.txt",
+        )
+        self.assertEqual(comando_equivalente(Passo("auditar_codigo")), "auditar codigo")
+        self.assertEqual(comando_equivalente(Passo("fontes")), "fontes")

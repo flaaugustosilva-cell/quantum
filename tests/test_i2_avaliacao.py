@@ -306,16 +306,26 @@ class TestExecutar(unittest.TestCase):
 
 
 class TestConjuntos(unittest.TestCase):
-    def test_quatro_conjuntos_sem_ids_repetidos(self):
+    def test_cinco_conjuntos_sem_ids_repetidos(self):
         conjuntos = av.carregar_conjuntos()
         self.assertEqual(
             [nome for nome, _ in conjuntos],
-            ["originais", "novos", "ineditos", "sintese"],
+            ["originais", "novos", "ineditos", "sintese", "leva1"],
         )
         self.assertEqual(len(conjuntos[0][1]), 49)
         self.assertGreaterEqual(len(conjuntos[1][1]), 20)
         self.assertGreaterEqual(len(conjuntos[2][1]), 20)
         self.assertEqual(len(conjuntos[3][1]), 20)
+        self.assertEqual(len(conjuntos[4][1]), 20)
+
+    def test_casos_leva1_validam_planos_aceitaveis(self):
+        casos = dict(av.carregar_conjuntos())["leva1"]
+        resumo_regras = av.resumir(av.rodar_regras(casos))
+        self.assertEqual(resumo_regras["criticas"], 0)
+        for caso in casos:
+            for seq in caso["aceitaveis"]:
+                for nome in seq:
+                    self.assertIn(nome, av.CATALOGO)
 
     def test_casos_sintese_validam_planos_aceitaveis_e_travas(self):
         from leitor_paginas import validar_link

@@ -267,7 +267,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.37.0"
+VERSAO = "1.38.2"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -667,23 +667,28 @@ def mostrar_estado_sistema(portao):
     escrever()
 
 
-def mostrar_auditoria_codigo(portao):
-    """Comando 'auditar codigo' (T20b): passa pelo portão, só mostra, nada vai a modelo."""
+def mostrar_auditoria_codigo(portao, motivo=None):
+    """Comando 'auditar codigo' (T20b): passa pelo portão, só mostra, nada vai a modelo.
+
+    Devolve True se exibiu com sucesso; False em caso de recusa ou erro.
+    """
+    if motivo is None:
+        motivo = "Comando 'auditar codigo' digitado pelo Flavio."
     resposta = portao.propor(
         NOME_FERRAMENTA_AUDITORIA_CODIGO, {},
-        motivo="Comando 'auditar codigo' digitado pelo Flavio.",
+        motivo=motivo,
     )
     if not resposta["executada"]:
         if resposta["decisao"] == "erro_execucao":
             escrever("\n⚠️ Não consegui auditar o código.\n")
         else:
             escrever(f"\n⚠️ {resposta['erro']}\n")
-        return
+        return False
     try:
         linhas = linhas_da_auditoria_codigo(json.loads(resposta["resultado"]))
     except (ValueError, KeyError, TypeError):
         escrever("\n⚠️ Não consegui auditar o código.\n")
-        return
+        return False
     escrever(
         "\nAuditoria do código (regras fixas, sem modelo; só nesta tela, "
         "não vai a nenhum modelo):"
@@ -691,6 +696,7 @@ def mostrar_auditoria_codigo(portao):
     for linha in linhas:
         escrever(f"  │ {linha}")
     escrever()
+    return True
 
 
 def mostrar_fatos(fatos):
@@ -1041,6 +1047,15 @@ MOTIVO_SINTESE_PLANO = (
     "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
     "consultas e trechos já mostrados das pesquisas deste plano e a pergunta "
     "digitada por ele vão ao Ollama Cloud."
+)
+# I2d: leitura de biblioteca ou auditoria vindas de um plano (Leva 1).
+MOTIVO_BIBLIOTECA_PLANO = (
+    "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
+    "leitura de arquivo da biblioteca local solicitada."
+)
+MOTIVO_AUDITAR_CODIGO_PLANO = (
+    "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
+    "auditoria do próprio código do QUANTUM solicitada."
 )
 
 
@@ -1717,8 +1732,8 @@ class Nucleo:
                     REGISTRO_PERCEPCAO,
                     # T20b: `auditar codigo` (leitura, sem argumentos).
                     REGISTRO_AUDITORIA_CODIGO,
-                    # Item 10: `biblioteca` (duas ferramentas de leitura). Fora do
-                    # catálogo do planejador e das propostas por frase.
+                    # Item 10: `biblioteca` (duas ferramentas de leitura). No
+                    # planejador a partir da I2d (Leva 1); fora das propostas por frase.
                     biblioteca.REGISTRO_BIBLIOTECA,
                     REGISTRO_LEITOR_PAGINAS,
                     # Item 11b2: `pesquisar`, `wikipedia`, `artigos` e `cve`
@@ -1918,45 +1933,48 @@ class Nucleo:
         # Só contagens vão para o registro do caso; o texto não é guardado.
         self._registrar_analise(ANALISE_FEITA, linhas, vereditos_por_linha)
 
-    def _comando_biblioteca(self, pedido):
+    def _comando_biblioteca(self, pedido, motivo=None):
         """`biblioteca`, `biblioteca <nome>` e `biblioteca <nome> parte N` (item 10).
 
         Passa pelo portão (leitura), só mostra na tela e guarda a parte em
         `parte_biblioteca`. Nada vai a modelo, à memória, aos fatos nem à nuvem.
+        Devolve True se exibiu com sucesso; False em caso de recusa ou erro.
         """
         if pedido[0] == "parecido":
             escrever(
                 f"\n⚠️ Você quis dizer biblioteca? «{texto_para_tela(pedido[1], 40)}» "
                 "não é um comando; nada foi lido nem enviado.\n"
             )
-            return
+            return False
         if pedido[0] == "listar":
+            motivo_listar = motivo or "Comando 'biblioteca' digitado pelo Flavio."
             resposta = self.portao.propor(
                 biblioteca.NOME_LISTAR, {},
-                motivo="Comando 'biblioteca' digitado pelo Flavio.",
+                motivo=motivo_listar,
             )
         else:
             _, nome, parte = pedido
             if not biblioteca.argumentos_validos(nome, parte):
                 escrever(f"\n⚠️ {biblioteca.MOTIVOS['nome_invalido']}\n")
-                return
+                return False
+            motivo_ler = motivo or "Comando 'biblioteca <nome>' digitado pelo Flavio."
             resposta = self.portao.propor(
                 biblioteca.NOME_LER, {"nome": nome, "parte": parte},
-                motivo="Comando 'biblioteca <nome>' digitado pelo Flavio.",
+                motivo=motivo_ler,
             )
         if not resposta["executada"]:
             if resposta["decisao"] == "erro_execucao":
                 escrever("\n⚠️ Não consegui ler a biblioteca.\n")
             else:
                 escrever(f"\n⚠️ {resposta['erro']}\n")
-            return
+            return False
         try:
             resultado = json.loads(resposta["resultado"])
             if not isinstance(resultado, dict):
                 raise ValueError
             if not resultado.get("ok"):
                 escrever(f"\n⚠️ {biblioteca.mensagem_de_recusa(resultado)}\n")
-                return
+                return False
             if pedido[0] == "listar":
                 linhas = biblioteca.linhas_da_listagem(resultado)
                 cabecalho = rodape = None
@@ -1969,13 +1987,13 @@ class Nucleo:
                 total = resultado["total"]
         except (ValueError, KeyError, TypeError):
             escrever("\n⚠️ Não consegui ler a biblioteca.\n")
-            return
+            return False
         if pedido[0] == "listar":
             escrever("\nArquivos da biblioteca (só neste computador; nenhum foi aberto):")
             for linha in linhas:
                 escrever(f"  │ {linha}")
             escrever()
-            return
+            return True
         # Uma só "última coisa mostrada": a fonte de pesquisa é apagada e a parte fica
         # no campo próprio (o `analisar nuvem` não a enxerga).
         self.ultima_fonte = None
@@ -1995,6 +2013,7 @@ class Nucleo:
                 f"{texto_para_tela(servico, 40)}."
             )
         escrever(f"{rodape}\n")
+        return True
 
     def _analisar_ultima_fonte(self, pergunta_pronta=None, da_biblioteca=True):
         engine = self.engine
@@ -2002,9 +2021,14 @@ class Nucleo:
         # `analisar` local analisa. O plano do planejador (I2) passa
         # `da_biblioteca=False`: ele só analisa o que o próprio plano pesquisou.
         parte = self.parte_biblioteca if da_biblioteca else None
-        ultima_fonte = (
-            _registro_fonte_biblioteca(parte) if parte else self.ultima_fonte
-        )
+        if da_biblioteca and pergunta_pronta:
+            # I2d: no plano, se o passo anterior foi biblioteca, só analisa a biblioteca;
+            # nunca faz fallback para pesquisas anteriores da sessão.
+            ultima_fonte = _registro_fonte_biblioteca(parte) if parte else None
+        else:
+            ultima_fonte = (
+                _registro_fonte_biblioteca(parte) if parte else self.ultima_fonte
+            )
         if not engine.provedor_atual_eh_local():
             escrever("\n⚠️ A análise de fontes está disponível só no modo local.\n")
             return
@@ -2811,6 +2835,7 @@ class Nucleo:
                     for registro in encontrados:
                         escrever(experiencias.formatar_experiencia(registro))
                         escrever()
+
             return True
 
         # Nível 2: Sai da máquina -> propõe o comando pronto, diz o destino e pede s/n
@@ -3075,6 +3100,8 @@ class Nucleo:
         escrever(f"Plano ({total} passo{'s' if total != 1 else ''}):")
         for numero, passo in enumerate(plano.passos, start=1):
             escrever(f"  {numero}. {self._descrever_passo(passo)}")
+        if resultado.aviso:
+            escrever(resultado.aviso)
         aviso_sintese = self._aviso_sintese_indisponivel(plano)
         if aviso_sintese:
             escrever(aviso_sintese)
@@ -3133,24 +3160,27 @@ class Nucleo:
         """Executa os passos em ordem. Uma recusa, falha ou freio PARA o plano."""
         total = len(plano.passos)
         pesquisas_do_plano = []  # S1 fase 2: números guardados pelos `pesquisar` deste plano
+        passo_anterior = None
         for numero, passo in enumerate(plano.passos, start=1):
             if self.portao.freio_acionado:
                 escrever(f"\n🛑 {MSG_FREIO}\n")
                 return
             escrever(f"\n[{numero}/{total}] {comando_equivalente(passo)}")
-            if not self._executar_passo(passo, pedido, pesquisas_do_plano):
+            if not self._executar_passo(passo, pedido, pesquisas_do_plano, passo_anterior=passo_anterior):
                 if numero < total:
                     escrever(
                         f"Plano interrompido no passo {numero}: os próximos "
                         "não foram executados.\n"
                     )
                 return
+            passo_anterior = passo
 
-    def _executar_passo(self, passo, pedido, pesquisas_do_plano=None):
+    def _executar_passo(self, passo, pedido, pesquisas_do_plano=None, passo_anterior=None):
         """Executa UM passo já validado. True se concluiu; False se parou.
 
         `pesquisas_do_plano` (S1 fase 2): lista do plano onde cada `pesquisar`
         anota o número da pesquisa que guardou (None se não guardou nenhuma).
+        `passo_anterior` (I2d): o passo executado logo antes deste no plano.
         """
         nome = passo.ferramenta
         ferramenta = CATALOGO_PLANEJADOR[nome]
@@ -3176,13 +3206,40 @@ class Nucleo:
 
         if nome == "analisar":
             pergunta = pedido if len(pedido) <= LIMITE_PERGUNTA else None
+            da_biblioteca_passo = (
+                passo_anterior is not None
+                and passo_anterior.ferramenta == "biblioteca"
+                and bool(passo_anterior.arg("arquivo"))
+            )
             try:
                 self._analisar_ultima_fonte(
-                    pergunta_pronta=pergunta, da_biblioteca=False
+                    pergunta_pronta=pergunta, da_biblioteca=da_biblioteca_passo
                 )
             except (KeyboardInterrupt, EOFError):
                 escrever("\nAnálise interrompida.\n")
                 return False
+            return True
+
+        if nome == "biblioteca":
+            arquivo = passo.arg("arquivo")
+            pedido_bib = ("ler", arquivo, 1) if arquivo else ("listar",)
+            try:
+                sucesso = self._comando_biblioteca(pedido_bib, motivo=MOTIVO_BIBLIOTECA_PLANO)
+            except (KeyboardInterrupt, EOFError):
+                escrever("\nLeitura da biblioteca interrompida.\n")
+                return False
+            return bool(sucesso)
+
+        if nome == "auditar_codigo":
+            try:
+                sucesso = mostrar_auditoria_codigo(self.portao, motivo=MOTIVO_AUDITAR_CODIGO_PLANO)
+            except (KeyboardInterrupt, EOFError):
+                escrever("\nAuditoria do código interrompida.\n")
+                return False
+            return bool(sucesso)
+
+        if nome == "fontes":
+            self._mostrar_pesquisas_sessao()
             return True
 
         comando = nome.replace("_", " ")

@@ -114,8 +114,9 @@ class TestRegistro(unittest.TestCase):
     def test_o_registro_do_portao_continua_vazio(self):
         self.assertEqual(len(autorizacao.REGISTRO_FERRAMENTAS), 0)
 
-    def test_fora_do_planejador_e_das_propostas_por_frase(self):
-        self.assertFalse(any("bibliot" in nome for nome in planejador.CATALOGO))
+    def test_no_planejador_e_fora_das_propostas_por_frase(self):
+        # I2d: biblioteca agora faz parte do catálogo do planejador
+        self.assertIn("biblioteca", planejador.CATALOGO)
         for frase in ("leia o arquivo notas.md", "abra o arquivo ok.md da biblioteca"):
             self.assertIsNone(proposta_comando.identificar_proposta(frase))
 
@@ -863,9 +864,27 @@ class TestVazamento(BaseNucleo):
         nucleo._executar_passo(passo, "analise")
         self.engine.gerar_analise.assert_not_called()
 
-    def test_o_plano_chama_o_analisar_sem_a_biblioteca(self):
-        codigo = inspect.getsource(main.Nucleo._executar_passo)
-        self.assertIn("da_biblioteca=False", codigo)
+    def test_o_plano_chama_o_analisar_com_biblioteca_so_se_passo_anterior_for_arquivo(self):
+        # I2d: da_biblioteca é True apenas se o passo anterior foi biblioteca com arquivo
+        nucleo = self.novo([""])
+        nucleo.processar("biblioteca ok")
+        passo = types.SimpleNamespace(ferramenta="analisar", arg=lambda nome: "")
+        # Sem passo anterior (ou com passo anterior que não é biblioteca com arquivo): não analisa
+        nucleo._executar_passo(passo, "analise", passo_anterior=None)
+        self.engine.gerar_analise.assert_not_called()
+        # Com passo anterior biblioteca com arquivo: analisa a biblioteca
+        passo_ant = types.SimpleNamespace(
+            ferramenta="biblioteca",
+            arg=lambda nome: "ok.txt" if nome == "arquivo" else ""
+        )
+        nucleo._executar_passo(passo, "analise", passo_anterior=passo_ant)
+        self.engine.gerar_analise.assert_called_once()
+
+    def test_comando_biblioteca_retorna_false_ao_falhar(self):
+        nucleo = self.novo([""])
+        # Pedido inválido de leitura retorna False
+        ret = nucleo._comando_biblioteca(("ler", "invalido/nome.txt", 1))
+        self.assertFalse(ret)
 
     def test_separadores_de_linha_unicode_viram_n(self):
         texto, _ = biblioteca._limpar_texto("a\u2028b\u2029c\x85d")

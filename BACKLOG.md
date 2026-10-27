@@ -18,7 +18,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
   (modelo, fonte ou meta). O critério de pronto nunca muda depois de medir.
 - O que depende de algo fora do nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
 
-**Ordem sugerida (26/10):** I2d, 12, 13, 14, 15, 16. Linhas P1 a P5 (achados das auditorias de 25/10; P5 feita em 26/10, v1.37.0). Para começar cada tarefa, digite `/proxima` (ver `CLAUDE.md`).
+**Ordem sugerida (27/10):** I2d Leva 2, 12, 13, 14, 15, 16. Linhas P1 a P5 (achados das auditorias de 25/10; P5 feita em 26/10, v1.37.0). Para começar cada tarefa, digite `/proxima` (ver `CLAUDE.md`).
 
 "Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar → aprender;
 "autonomia" é observação → diagnóstico → proposta → execução autorizada.
@@ -57,7 +57,7 @@ da raiz (com backup).
 | 19 | ~~**S1 — limites vistos no teste real (24/10, v1.30.0)**~~ **feita em 25/10 (v1.34.0, ramo `s1-limites-teste-real`)**: definição sem cenários, nota de fonte do próprio assunto, nota de data suspeita e "onde" na trava de dado pessoal; (e) ficou em "Depois" | compreender→decidir / proposta | — |
 | 19b | ~~**S1 — achados do teste real de 26/10**~~ **feita em 26/10 (v1.35.0, ramo `s1-19b-teste-real`, juntada)**: medição aprovada na tentativa 1 (12/12, 0 marcas à mão) | compreender→decidir / proposta | — |
 | P5 | ~~**Registro automático de casos em `dados/`** (só metadados), pré-requisito da T28~~ **feito em 26/10 (v1.37.0, ramo `p5-registro-casos`)** | aprender / observação | — |
-| I2d | **Ampliar o catálogo do planejador** (pedido do Flavio, 26/10): hoje o planejador conhece 12 ferramentas e não conhece `biblioteca`, `auditar codigo`, `fontes`, `cve`, `analisar nuvem` (e `registrar experiencia`, que fica de fora por pedir perguntas passo a passo); pedido em frase normal cai na conversa. **Leva 1** (leitura local): `biblioteca`, `auditar codigo`, `fontes`. **Leva 2** (sai do computador, com s/n pelo portão): `cve`, `analisar nuvem`. Cada leva: regras de validação em código, casos novos em `avaliar_planejador.py` e medição no PC (orçamento de 3 tentativas). A leva 2 mexe em portão e privacidade (revisão Opus alto) | compreender→decidir→agir / proposta, execução autorizada passo a passo | Desenho: Opus alto; código: Sonnet médio (alto na leva 2); revisão: Opus alto |
+| I2d | ~~**Leva 1** (`biblioteca`, `auditar codigo`, `fontes`)~~ **feita e juntada em 27/10 (v1.38.2; medição aprovada na tentativa 3)**. **Próxima: Leva 2** (`cve`, `analisar nuvem`, saem do computador pelo portão; desenho em `docs/i2d_catalogo_planejador.md`, D1) | compreender→decidir→agir / proposta, execução autorizada passo a passo | Desenho: Opus alto; código: Gemini Flash alto; revisão: Opus alto |
 | 12 | **T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural, sem ler nem enviar o código | aprender / proposta | Desenho: Opus alto |
 | 13 | **T29** — primeira ferramenta de alteração: criar um arquivo numa pasta restrita, reversível (só depois da 11b) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |
 | 14 | **T30 fase 2** — aprovar ações pela interface (só depois da T29, com desenho Opus alto) | agir / execução autorizada | Desenho: Opus alto; código: Sonnet alto |

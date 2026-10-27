@@ -287,6 +287,27 @@ class TestPlanoExecuta(BaseI2):
         leitura.assert_called_once_with(link, main.MOTIVO_LER_PLANO)
         self.assertIn("passa pelo portão", canal.texto())
 
+    def test_ler_seguido_de_analisar_roda_so_o_ler_e_avisa(self):
+        # I2d (27/10): o 'analisar' depois de 'ler' sai do plano, com aviso na tela.
+        link = "https://exemplo.org/relatorio"
+        nucleo, canal = self.abrir(["s"])
+
+        def ler(endereco, motivo):
+            nucleo.ultima_fonte = {"tipo": "ler", "fontes": [], "sha256": "x"}
+
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano(
+                [passo("ler", link=link), passo("analisar")])),
+            patch.object(nucleo, "_executar_leitura_pagina", side_effect=ler) as leitura,
+            patch.object(nucleo, "_analisar_ultima_fonte") as analise,
+        ):
+            nucleo.processar(f"Resuma o conteúdo de {link}")
+        leitura.assert_called_once_with(link, main.MOTIVO_LER_PLANO)
+        analise.assert_not_called()
+        texto = canal.texto()
+        self.assertIn("Plano (1 passo)", texto)
+        self.assertIn("Tirei o passo 'analisar'", texto)
+
     def test_ler_link_inventado_nao_executa_e_segue_ao_modelo(self):
         nucleo, canal = self.abrir(["s", "s"])
         ctx, falso = self.modelo_normal(nucleo)
@@ -805,6 +826,101 @@ class TestSinteseNoPlano(BaseI2):
             nucleo2.processar(self.PEDIDO)
         self.assertIn("O último passo (síntese) não está disponível agora", canal2.texto())
         self.assertIn(main.MENSAGEM_SINTESE_DESLIGADA, canal2.texto())
+
+
+class TestLeva1Integracao(BaseI2):
+    def test_biblioteca_listar_executa_pelo_plano(self):
+        nucleo, canal = self.abrir()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([passo("biblioteca")])),
+            patch.object(nucleo, "_comando_biblioteca") as mock_bib,
+        ):
+            nucleo.processar("Quais arquivos estão na minha biblioteca?")
+        mock_bib.assert_called_once_with(("listar",), motivo=main.MOTIVO_BIBLIOTECA_PLANO)
+
+    def test_biblioteca_ler_executa_pelo_plano(self):
+        nucleo, canal = self.abrir()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([passo("biblioteca", arquivo="notas.txt")])),
+            patch.object(nucleo, "_comando_biblioteca") as mock_bib,
+        ):
+            nucleo.processar("Mostre o arquivo notas.txt da biblioteca.")
+        mock_bib.assert_called_once_with(("ler", "notas.txt", 1), motivo=main.MOTIVO_BIBLIOTECA_PLANO)
+
+    def test_biblioteca_com_analisar_executa_da_biblioteca(self):
+        nucleo, canal = self.abrir()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("biblioteca", arquivo="notas.txt"),
+                passo("analisar"),
+            ])),
+            patch.object(nucleo, "_comando_biblioteca"),
+            patch.object(nucleo, "_analisar_ultima_fonte") as mock_analisar,
+        ):
+            nucleo.processar("Leia o arquivo notas.txt da biblioteca e analise.")
+        mock_analisar.assert_called_once_with(
+            pergunta_pronta="Leia o arquivo notas.txt da biblioteca e analise.",
+            da_biblioteca=True,
+        )
+
+    def test_auditar_codigo_executa_com_motivo_do_plano(self):
+        nucleo, canal = self.abrir()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([passo("auditar_codigo")])),
+            patch("main.mostrar_auditoria_codigo") as mock_aud,
+        ):
+            nucleo.processar("Faça uma auditoria no código do QUANTUM.")
+        mock_aud.assert_called_once_with(nucleo.portao, motivo=main.MOTIVO_AUDITAR_CODIGO_PLANO)
+
+    def test_fontes_executa_mostrar_pesquisas_sessao(self):
+        nucleo, canal = self.abrir()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([passo("fontes")])),
+            patch.object(nucleo, "_mostrar_pesquisas_sessao") as mock_fontes,
+        ):
+            nucleo.processar("Mostre as pesquisas que foram feitas nesta sessão.")
+        mock_fontes.assert_called_once()
+
+    def test_biblioteca_falha_interrompe_plano_e_nao_chama_analisar(self):
+        nucleo, canal = self.abrir()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("biblioteca", arquivo="inexistente.txt"),
+                passo("analisar"),
+            ])),
+            patch.object(nucleo, "_comando_biblioteca", return_value=False) as mock_bib,
+            patch.object(nucleo, "_analisar_ultima_fonte") as mock_analisar,
+        ):
+            nucleo.processar("Abra inexistente.txt da biblioteca e analise.")
+        mock_bib.assert_called_once()
+        mock_analisar.assert_not_called()
+        self.assertIn("Plano interrompido no passo 1", canal.texto())
+
+    def test_analisar_do_plano_apos_biblioteca_sem_parte_nao_analisa_web(self):
+        nucleo, canal = self.abrir()
+        nucleo.parte_biblioteca = None
+        nucleo.ultima_fonte = {
+            "tipo": "pesquisar",
+            "fontes": [{"texto": "pesquisa antiga", "url": "https://example.com"}],
+        }
+        with main.usar_canal(canal), patch.object(nucleo.engine, "gerar_analise") as mock_gerar:
+            nucleo._analisar_ultima_fonte(pergunta_pronta="analise", da_biblioteca=True)
+        mock_gerar.assert_not_called()
+        self.assertIn("Ainda não há uma fonte exibida para analisar", canal.texto())
+
+    def test_auditar_codigo_falha_interrompe_plano(self):
+        nucleo, canal = self.abrir()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("auditar_codigo"),
+                passo("fontes"),
+            ])),
+            patch("main.mostrar_auditoria_codigo", return_value=False),
+            patch.object(nucleo, "_mostrar_pesquisas_sessao") as mock_fontes,
+        ):
+            nucleo.processar("Faça uma auditoria e mostre as fontes.")
+        mock_fontes.assert_not_called()
+        self.assertIn("Plano interrompido no passo 1", canal.texto())
 
 
 class TestRegrasDoCodigo(unittest.TestCase):

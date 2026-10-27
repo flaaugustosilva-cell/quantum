@@ -2,6 +2,10 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **I2d — catálogo do planejador, Leva 1 (27/10/2026, ramo `i2d-catalogo-planejador-leva1`, v1.38.0)** — o planejador ganha `biblioteca` (com `arquivo` opcional), `auditar_codigo` e `fontes` (nível 1 local, sem rede); `analisar` aceito após `biblioteca` com arquivo. +22 testes (suíte 2265, OK; revisão independente: 1 alto e 1 médio corrigidos); 5º conjunto (20 casos) no `avaliar_planejador.py`. Desenho: `docs/i2d_catalogo_planejador.md`.
+  Medição tentativa 1 reprovada (`originais` 90%→89,8% válidos: `analisar` depois de `ler`/`artigos`); v1.38.1 corrige a regra no prompt (+3 testes).
+  Tentativa 2 reprovada (`novos` 85%: `ler`+`analisar` seguiu e Q4/Q5 foram à `calculadora`); v1.38.2 volta o prompt da v1.38.0 e o código tira o `analisar` depois de `ler`/`artigos`, com aviso ("resuma <link>" mostra a página, sem resumo; suíte 2272, OK). **Tentativa 3 APROVADA** (5 conjuntos, 2 rodadas, 0 FC); juntada ao `main` em 27/10.
+
 - **P5 — registro automático de casos, só metadados (26/10/2026, ramo `p5-registro-casos`, v1.37.0)** — JSONL local por eventos de consulta, análise e síntese: UUID, dia, enums e contagens; R4 libera só `registrar_evento`. Desenho: `docs/p5_registro_casos.md`.
   +17 testes (suíte 2243; OK, 0 falhas, 2 ignorados). `caso_id` persistente; sem consulta, URL, erro, texto, hash, provedor ou modelo no arquivo.
 

@@ -99,6 +99,22 @@ class TestPrompt(unittest.TestCase):
         self.assertIn("nunca escreva a pergunta da síntese", prompt)
         self.assertIn("atual ou hoje", prompt)
 
+    def test_regra_de_analisar_proibe_depois_de_ler_e_artigos(self):
+        # Medição de 27/10: sem esta frase, o modelo pôs analisar depois de ler e artigos.
+        prompt = montar_prompt("x")
+        self.assertIn("Nunca depois de ler, artigos ou outra ferramenta", prompt)
+        self.assertIn("saber o assunto de uma página com link, use só ler", prompt)
+
+    def test_ha_exemplo_de_ler_sem_analisar(self):
+        planos = [[p["ferramenta"] for p in plano["passos"]] for _, plano in planejador._EXEMPLOS]
+        self.assertIn(["ler"], planos)
+
+    def test_todos_os_exemplos_do_prompt_passam_na_validacao(self):
+        for texto, plano in planejador._EXEMPLOS:
+            with self.subTest(texto=texto):
+                resultado = validar_plano(json.dumps(plano, ensure_ascii=False), texto, validar_link)
+                self.assertIsNotNone(resultado.plano, resultado.motivo)
+
     def test_exemplos_do_prompt_nao_repetem_os_casos_de_medicao(self):
         import os
         pasta = os.path.join(os.path.dirname(__file__), "fixtures_i2")

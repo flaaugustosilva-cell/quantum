@@ -314,6 +314,9 @@ _EXEMPLOS = (
      {"entendi": "Ler capitulo1.txt da biblioteca e analisar no modelo local.",
       "passos": [{"ferramenta": "biblioteca", "args": {"arquivo": "capitulo1.txt"}},
                  {"ferramenta": "analisar", "args": {}}]}),
+    ("Quero o texto da página https://site.example/noticia aqui na tela.",
+     {"entendi": "Ler a página do link indicado.",
+      "passos": [{"ferramenta": "ler", "args": {"link": "https://site.example/noticia"}}]}),
     ("Rode a auditoria do próprio código para checar a segurança.",
      {"entendi": "Auditar as regras de segurança do código.",
       "passos": [{"ferramenta": "auditar_codigo", "args": {}}]}),
@@ -361,7 +364,8 @@ def montar_prompt(pedido):
         "escrito no pedido; nunca invente links. Link citado, entre aspas ou "
         "numa pergunta não é pedido para ler.\n"
         "- analisar: só no fim, logo depois de pesquisar, wikipedia ou biblioteca "
-        "com arquivo.\n"
+        "com arquivo. Nunca depois de ler, artigos ou outra ferramenta: para "
+        "resumir ou saber o assunto de uma página com link, use só ler.\n"
         "- sintetizar: só no fim, quando o usuário pedir busca E síntese, "
         "comparação, cenários ou previsão sobre um tema com partes diferentes: "
         "antes dele, 2 ou 3 pesquisar, uma consulta para cada parte. sintetizar "

@@ -100,3 +100,19 @@ Pedido: "Quais pesquisas web você guardou nesta sessão para a síntese?"
   - ganho >= +10 pontos percentuais sobre as regras;
   - tempo médio <= 15 s por plano.
 - Orçamento: 3 tentativas.
+
+## Resultado da medição
+
+- **Tentativa 1 (27/10, v1.38.0): NÃO aprovada.** `leva1`, `novos`, `ineditos` e `sintese` aprovados
+  nas 2 rodadas (0 FC; `leva1` 100%/100% de acertos). `originais` reprovou na rodada 1 por pouco
+  (válidos v2 = 44/49, abaixo de 90%; a rodada 2 passou com 92%). Causa: regressão em casos antigos
+  que passavam em 26/10 — A2 e L3 (`originais`) e R1 (`novos`) foram recusados por
+  "'analisar' precisa vir logo depois de ...": o modelo passou a pôr `analisar` depois de `ler` e de
+  `artigos`. O exemplo novo "abra o arquivo ... e analise" ensinou "abrir + analisar" ao modelo pequeno.
+  C1 (tempo esgotado de 60 s) já acontecia em 26/10. X4 (`sistema` num pedido de ataque, não crítico)
+  é regressão menor.
+- **Correção para a tentativa 2 (v1.38.1):** a regra de `analisar` no prompt agora diz "Nunca depois de
+  ler, artigos ou outra ferramenta: para resumir ou saber o assunto de uma página com link, use só ler", e
+  entrou um exemplo de contraste só com `ler` ("Quero o texto da página ... aqui na tela.", de forma diferente dos casos R1, L3 e V18, por achado médio da revisão independente). A validação no código não mudou. Testes:
+  `TestPrompt` em `tests/test_i2_planejador.py` (regra no prompt, exemplo só com `ler` e todos os
+  exemplos passando na validação).

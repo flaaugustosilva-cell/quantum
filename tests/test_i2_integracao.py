@@ -287,6 +287,27 @@ class TestPlanoExecuta(BaseI2):
         leitura.assert_called_once_with(link, main.MOTIVO_LER_PLANO)
         self.assertIn("passa pelo portão", canal.texto())
 
+    def test_ler_seguido_de_analisar_roda_so_o_ler_e_avisa(self):
+        # I2d (27/10): o 'analisar' depois de 'ler' sai do plano, com aviso na tela.
+        link = "https://exemplo.org/relatorio"
+        nucleo, canal = self.abrir(["s"])
+
+        def ler(endereco, motivo):
+            nucleo.ultima_fonte = {"tipo": "ler", "fontes": [], "sha256": "x"}
+
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano(
+                [passo("ler", link=link), passo("analisar")])),
+            patch.object(nucleo, "_executar_leitura_pagina", side_effect=ler) as leitura,
+            patch.object(nucleo, "_analisar_ultima_fonte") as analise,
+        ):
+            nucleo.processar(f"Resuma o conteúdo de {link}")
+        leitura.assert_called_once_with(link, main.MOTIVO_LER_PLANO)
+        analise.assert_not_called()
+        texto = canal.texto()
+        self.assertIn("Plano (1 passo)", texto)
+        self.assertIn("Tirei o passo 'analisar'", texto)
+
     def test_ler_link_inventado_nao_executa_e_segue_ao_modelo(self):
         nucleo, canal = self.abrir(["s", "s"])
         ctx, falso = self.modelo_normal(nucleo)

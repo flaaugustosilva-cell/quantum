@@ -99,15 +99,14 @@ class TestPrompt(unittest.TestCase):
         self.assertIn("nunca escreva a pergunta da síntese", prompt)
         self.assertIn("atual ou hoje", prompt)
 
-    def test_regra_de_analisar_proibe_depois_de_ler_e_artigos(self):
-        # Medição de 27/10: sem esta frase, o modelo pôs analisar depois de ler e artigos.
+    def test_prompt_voltou_ao_texto_medido_da_v1_38_0(self):
+        # Tentativa 2 (27/10): a frase "Nunca depois de ler..." e o exemplo de 'ler'
+        # não consertaram ler+analisar e levaram Q4/Q5 à calculadora; saíram.
         prompt = montar_prompt("x")
-        self.assertIn("Nunca depois de ler, artigos ou outra ferramenta", prompt)
-        self.assertIn("saber o assunto de uma página com link, use só ler", prompt)
-
-    def test_ha_exemplo_de_ler_sem_analisar(self):
-        planos = [[p["ferramenta"] for p in plano["passos"]] for _, plano in planejador._EXEMPLOS]
-        self.assertIn(["ler"], planos)
+        self.assertNotIn("Nunca depois de ler", prompt)
+        self.assertNotIn("site.example/noticia", prompt)
+        self.assertIn("- analisar: só no fim, logo depois de pesquisar, wikipedia ou "
+                      "biblioteca com arquivo.\n", prompt)
 
     def test_todos_os_exemplos_do_prompt_passam_na_validacao(self):
         for texto, plano in planejador._EXEMPLOS:
@@ -559,10 +558,6 @@ class TestValidacaoRecusa(unittest.TestCase):
             validar([passo("sistema"), passo("analisar")], pedido), "logo depois"
         )
         self.assertRecusado(
-            validar([passo("artigos", termo="elétron"), passo("analisar")], pedido),
-            "logo depois",
-        )
-        self.assertRecusado(
             validar([passo("analisar"), passo("wikipedia", termo="elétron")], pedido),
             "último",
         )
@@ -573,12 +568,58 @@ class TestValidacaoRecusa(unittest.TestCase):
             ),
             "último",
         )
+
+    def test_analisar_no_fim_depois_de_ler_ou_artigos_e_retirado_com_aviso(self):
+        # I2d, medição de 27/10: o modelo insiste nesse 'analisar'; o código o tira.
+        casos = (
+            ([passo("ler", link="https://exemplo.org/a"), passo("analisar")],
+             "resuma https://exemplo.org/a", ("ler",)),
+            ([passo("artigos", termo="elétron"), passo("analisar")],
+             "artigos sobre elétron", ("artigos",)),
+            ([passo("sistema"), passo("ler", link="https://exemplo.org/a"), passo("analisar")],
+             "pc e leia https://exemplo.org/a", ("sistema", "ler")),
+        )
+        for sequencia, pedido, esperado in casos:
+            with self.subTest(esperado=esperado):
+                r = validar(sequencia, pedido)
+                self.assertIsNotNone(r.plano, r.motivo)
+                self.assertEqual(tuple(p.ferramenta for p in r.plano.passos), esperado)
+                self.assertIn("Tirei o passo 'analisar'", r.aviso)
+                self.assertIn(esperado[-1], r.aviso)
+                self.assertIn("não vai a modelo", r.aviso)
+
+    def test_plano_normal_nao_tem_aviso(self):
+        r = validar([passo("wikipedia", termo="elétron"), passo("analisar")],
+                    "consulte a wikipédia sobre elétron")
+        self.assertIsNotNone(r.plano, r.motivo)
+        self.assertEqual(r.aviso, "")
+
+    def test_analisar_depois_de_ler_fora_do_fim_continua_recusado(self):
         self.assertRecusado(
             validar(
-                [passo("ler", link="https://exemplo.org/a"), passo("analisar")],
+                [passo("ler", link="https://exemplo.org/a"), passo("analisar"), passo("status")],
+                "leia https://exemplo.org/a e status",
+            ),
+            "último",
+        )
+
+    def test_retirada_nao_salva_plano_com_outro_defeito(self):
+        # O 'analisar' só é tirado depois que todos os passos passaram: um passo
+        # ruim continua recusando o plano inteiro.
+        self.assertRecusado(
+            validar(
+                [passo("usar_groq"), passo("ler", link="https://exemplo.org/a"), passo("analisar")],
                 "leia https://exemplo.org/a",
             ),
-            "logo depois",
+            "catálogo",
+        )
+        # Depois da retirada, as checagens do plano rodam sobre o que sobrou.
+        self.assertRecusado(
+            validar(
+                [passo("analisar"), passo("ler", link="https://exemplo.org/a"), passo("analisar")],
+                "leia https://exemplo.org/a",
+            ),
+            "último",
         )
 
     def test_plano_com_um_passo_ruim_e_recusado_inteiro(self):

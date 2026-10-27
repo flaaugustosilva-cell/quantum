@@ -267,7 +267,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.38.1"
+VERSAO = "1.38.2"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -3100,6 +3100,8 @@ class Nucleo:
         escrever(f"Plano ({total} passo{'s' if total != 1 else ''}):")
         for numero, passo in enumerate(plano.passos, start=1):
             escrever(f"  {numero}. {self._descrever_passo(passo)}")
+        if resultado.aviso:
+            escrever(resultado.aviso)
         aviso_sintese = self._aviso_sintese_indisponivel(plano)
         if aviso_sintese:
             escrever(aviso_sintese)

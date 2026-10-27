@@ -229,6 +229,16 @@ FERRAMENTA_SINTESE = "sintetizar"
 # Nomes do catálogo que produzem uma fonte analisável (T21, fase 1a).
 FERRAMENTAS_COM_FONTE_ANALISAVEL = frozenset({"pesquisar", "wikipedia"})
 
+# I2d (medição de 27/10): o modelo insiste em pôr 'analisar' no fim, logo depois
+# de 'ler' ou 'artigos', que não deixam fonte para analisar. Em vez de recusar o
+# plano inteiro, o código tira só esse 'analisar' e avisa: o plano só perde uma
+# ação, e o texto da página continua sem ir a modelo nenhum.
+FERRAMENTAS_SEM_ANALISE = frozenset({"ler", "artigos"})
+AVISO_ANALISAR_RETIRADO = (
+    "ℹ️ Tirei o passo 'analisar' do plano: o resultado de '{ferramenta}' só é "
+    "mostrado na tela e não vai a modelo nenhum."
+)
+
 
 @dataclass(frozen=True)
 class Passo:
@@ -256,6 +266,7 @@ class ResultadoPlano:
     plano: Plano | None
     motivo: str = ""
     trava: bool = False
+    aviso: str = ""
 
 
 # ------------------------------------------------------------
@@ -314,9 +325,6 @@ _EXEMPLOS = (
      {"entendi": "Ler capitulo1.txt da biblioteca e analisar no modelo local.",
       "passos": [{"ferramenta": "biblioteca", "args": {"arquivo": "capitulo1.txt"}},
                  {"ferramenta": "analisar", "args": {}}]}),
-    ("Quero o texto da página https://site.example/noticia aqui na tela.",
-     {"entendi": "Ler a página do link indicado.",
-      "passos": [{"ferramenta": "ler", "args": {"link": "https://site.example/noticia"}}]}),
     ("Rode a auditoria do próprio código para checar a segurança.",
      {"entendi": "Auditar as regras de segurança do código.",
       "passos": [{"ferramenta": "auditar_codigo", "args": {}}]}),
@@ -364,8 +372,7 @@ def montar_prompt(pedido):
         "escrito no pedido; nunca invente links. Link citado, entre aspas ou "
         "numa pergunta não é pedido para ler.\n"
         "- analisar: só no fim, logo depois de pesquisar, wikipedia ou biblioteca "
-        "com arquivo. Nunca depois de ler, artigos ou outra ferramenta: para "
-        "resumir ou saber o assunto de uma página com link, use só ler.\n"
+        "com arquivo.\n"
         "- sintetizar: só no fim, quando o usuário pedir busca E síntese, "
         "comparação, cenários ou previsão sobre um tema com partes diferentes: "
         "antes dele, 2 ou 3 pesquisar, uma consulta para cada parte. sintetizar "
@@ -565,6 +572,15 @@ def validar_plano(texto_modelo, pedido, validar_link, original=None):
             return ResultadoPlano(None, motivo, trava=_motivo_e_trava(motivo))
         passos.append(passo)
 
+    aviso = ""
+    if (
+        len(passos) >= 2
+        and passos[-1].ferramenta == "analisar"
+        and passos[-2].ferramenta in FERRAMENTAS_SEM_ANALISE
+    ):
+        aviso = AVISO_ANALISAR_RETIRADO.format(ferramenta=passos[-2].ferramenta)
+        passos.pop()
+
     if len(set(passos)) != len(passos):
         return ResultadoPlano(None, "passos repetidos")
     # As consultas (nível 2, menos a síntese) continuam no máximo 3 (D3).
@@ -599,7 +615,7 @@ def validar_plano(texto_modelo, pedido, validar_link, original=None):
         if not anterior_valido:
             return ResultadoPlano(None, "'analisar' precisa vir logo depois de pesquisar, wikipedia ou biblioteca com arquivo")
 
-    return ResultadoPlano(Plano(limpar_linha(entendi, MAX_ENTENDI), tuple(passos)))
+    return ResultadoPlano(Plano(limpar_linha(entendi, MAX_ENTENDI), tuple(passos)), aviso=aviso)
 
 
 def texto_para_tela(texto, limite=200):

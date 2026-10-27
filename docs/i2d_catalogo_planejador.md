@@ -116,3 +116,19 @@ Pedido: "Quais pesquisas web você guardou nesta sessão para a síntese?"
   entrou um exemplo de contraste só com `ler` ("Quero o texto da página ... aqui na tela.", de forma diferente dos casos R1, L3 e V18, por achado médio da revisão independente). A validação no código não mudou. Testes:
   `TestPrompt` em `tests/test_i2_planejador.py` (regra no prompt, exemplo só com `ler` e todos os
   exemplos passando na validação).
+- **Tentativa 2 (27/10, v1.38.1): NÃO aprovada** (`avaliacoes/2026-10-27_i2_gemma4-e2b_2.txt`).
+  `originais` passou (92%/94% válidos; A2 consertado), `ineditos`, `sintese` e `leva1` passaram; `novos`
+  reprovou nas 2 rodadas (85% válidos). As 2 rodadas deram planos iguais, então as diferenças vêm do prompt:
+  L3 e R1 continuaram com `ler`+`analisar` (a frase nova não pegou) e Q4/Q5 ("corrija/traduza" com link
+  citado) trocaram `ler` (trava de segurança, conta como válido) por `calculadora` com texto (defeito de
+  formato): regressão causada pela frase ou pelo exemplo novo de `ler`.
+- **Correção para a tentativa 3, a última (v1.38.2):** (1) o prompt volta EXATAMENTE ao texto medido da
+  v1.38.0 (sai a frase "Nunca depois de ler..." e o exemplo de `ler`); (2) no código, `validar_plano`
+  retira o `analisar` que for o último passo logo depois de `ler` ou `artigos` (que não deixam fonte
+  analisável) e mostra um aviso fixo (`AVISO_ANALISAR_RETIRADO`), em vez de recusar o plano inteiro. A
+  retirada só tira uma ação, acontece depois de todos os passos passarem pela validação e não muda nenhuma
+  trava; `analisar` fora do fim ou depois de outra ferramenta continua recusado. Previsão com os planos da
+  tentativa 1 (mesmo prompt): `originais` 46/49 (94%), `novos` 20/20, `sintese` 19/20. O critério não muda.
+  Testes: `tests/test_i2_planejador.py` (retirada com aviso, plano normal sem aviso, recusa fora do fim,
+  passo ruim continua recusando, prompt igual ao da v1.38.0) e `tests/test_i2_integracao.py` (o `ler`
+  roda, o `analisar` não, e o aviso aparece).

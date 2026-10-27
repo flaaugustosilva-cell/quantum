@@ -84,3 +84,19 @@ revogar dizendo "volte a pedir autorização".
   Bash: o diff é colado na chamada); o `/proxima` o chama uma vez nas tarefas de risco.
 - Esse é o jeito padrão de começar cada tarefa: abra um chat novo, escolha o modelo com `/model` e digite `/proxima`.
 - Vale a regra de um chat por tarefa.
+
+## Delegar por modelo e esforço (autorizado pelo Flavio em 27/10/2026)
+
+O chat não troca o próprio modelo, mas pode delegar partes a subagentes de outro modelo.
+Quando a coluna "Modelo e esforço" do `BACKLOG.md` pedir um modelo diferente do chat atual:
+
+- **Desenho** marcado "Opus alto/máximo": chame um subagente com `model: opus` e o `effort`
+  da tabela. Passe a tarefa, os arquivos a ler e o que ele deve entregar (um documento em `docs/`).
+- **Código** marcado "Sonnet": chame um subagente com `model: sonnet` e o esforço da tabela,
+  entregando o desenho já aprovado. Se o chat já estiver nesse modelo, faça direto.
+- **Revisão independente:** continua sendo o `revisor-independente`, uma vez, nas tarefas de risco.
+- O subagente não vê a conversa: o prompt precisa trazer tudo. Ele obedece às mesmas proibições
+  (sem `dados/`, `biblioteca/`, `.env`, rede, medição, chaves) e à lista de parada. O chat confere
+  o resultado, roda a suíte e conta ao Flavio, em português simples, o que cada um fez.
+- Se a tarefa tiver pouco a delegar, não delegue: faça direto e diga qual modelo seria o ideal.
+- O Flavio pode revogar dizendo "não delegue".

@@ -494,6 +494,20 @@ este documento diz "Claude Code" no ciclo abaixo, leia o agente que está progra
 Tarefa **só de documentação** (nenhum `.py` nem `.ps1`) vai direto no `main`,
 com o diff mostrado ao Flavio antes do `git push` ("pode publicar").
 
+### Estimativa de chance e persistência (decisão do Flavio, 28/10/2026)
+
+Vale para o DESENVOLVIMENTO do QUANTUM (Claude Code e Gemini). Para o QUANTUM em execução, vale só como proposta: ele pode sugerir caminhos alternativos, mas toda ação continua passando pelo portão de autorização. Esta regra não muda nenhuma regra de segurança.
+
+1. Estimativa antes de implementar. Toda tarefa, ideia, ajuste ou melhoria nova começa com:
+   - chance de dar certo, em faixa (ex.: "entre 60% e 80%");
+   - impacto esperado (baixo, médio ou alto) e em qual habilidade do mapa;
+   - o motivo, apoiado no histórico do projeto (HISTORICO.md, avaliacoes/, tentativas anteriores de tarefas parecidas) e nos riscos conhecidos.
+   Isto é um julgamento calibrado, não um teste estatístico. Diga isso e diga quantos casos parecidos o histórico tem (poucos casos = faixa larga). Depois da medição, registre no HISTORICO.md a faixa prevista e o resultado real, para calibrar as próximas estimativas.
+2. Chance baixa não é desistência. Se a chance for baixa (abaixo de 40%), não largue a ideia e não implemente às cegas: gere de 2 a 3 caminhos alternativos, estime cada um do mesmo jeito e proponha o de melhor chance. Continue gerando caminhos novos enquanto houver ideia plausível.
+3. Travas que continuam valendo. Orçamento de 3 tentativas por via, com o critério de pronto fixado ANTES de medir e nunca mudado depois. Três reprovações na mesma via obrigam a trocar de via, não a repetir. A persistência troca de caminho; não repete o mesmo e não queima o limite do plano.
+4. Quando parar e perguntar. Se todas as vias plausíveis esgotarem o orçamento, ou se o próximo caminho cair na lista de parada, pare e faça UMA pergunta curta ao Flavio com a recomendação. Isso não é desistir: é devolver a decisão a ele.
+5. Tarefas de documentação e correções mecânicas só precisam de uma linha de estimativa.
+
 ### Economia do limite do plano
 
 - **Modelo por tarefa:** Sonnet, médio é o padrão; Sonnet, baixo para

@@ -186,13 +186,17 @@ class TestCasosEspeciais(BasePesquisa):
                 self.assertEqual(canal.perguntas, [])
                 self.assertIn("nada foi enviado", canal.texto())
 
-    def test_o_planejador_nao_e_consultado_nem_com_ele_ligado(self):
-        nucleo, canal, busca = self.abrir(["s"])
-        nucleo.planejador_ligado = True
-        with patch.object(nucleo.engine, "gerar_plano") as planejar:
-            nucleo.processar("Pesquise quem descobriu o elétron")
-        planejar.assert_not_called()
-        busca.assert_called_once()
+    def test_o_comando_exato_pesquisar_nao_consulta_o_planejador_nem_com_ele_ligado(self):
+        # R1: só o comando exato `pesquisar <consulta>` segue direto; "pesquise…"
+        # em linguagem natural passa antes pelo planejador (tests/test_r1_pesquise_planejador.py).
+        for frase in ("pesquisar quem descobriu o elétron", "Pesquisar quem descobriu o elétron"):
+            with self.subTest(frase=frase):
+                nucleo, canal, busca = self.abrir(["s"])
+                nucleo.planejador_ligado = True
+                with patch.object(nucleo.engine, "gerar_plano") as planejar:
+                    nucleo.processar(frase)
+                planejar.assert_not_called()
+                busca.assert_called_once()
 
     def test_frase_que_so_cita_pesquisa_nao_vira_pesquisa(self):
         for frase in ("Minha pesquisa de TCC é sobre átomos.", "Pesquisa científica exige método?"):

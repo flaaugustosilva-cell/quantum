@@ -268,7 +268,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.39.1"
+VERSAO = "1.39.2"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -2346,6 +2346,23 @@ class Nucleo:
         finally:
             self.interrupcao_confirmacao["ocorreu"] = False
 
+    def _pedido_de_pesquisa_em_linguagem_natural(self, entrada):
+        """R1: True se a frase de pesquisa deve passar antes pelo planejador: ele
+        está ligado e a frase NÃO é o comando exato `pesquisar <consulta>`."""
+        if not self.planejador_ligado:
+            return False
+        if re.match(r"pesquisar\b", entrada.strip(), re.IGNORECASE) is not None:
+            return False
+        # Revisão da R1: consulta vazia, com caractere invisível/de controle ou com
+        # dado sensível (P1) nunca chega ao modelo; a regra fixa recusa como sempre
+        # (o planejador limparia o invisível e reescreveria o dado).
+        consulta = self.orquestrador.extrair_consulta_pesquisa(entrada)
+        if not isinstance(consulta, str) or not consulta or not consulta.isprintable():
+            return False
+        if not entrada.isprintable():
+            return False
+        return motivo_bloqueio_consulta_externa(self.fatos, consulta) is None
+
     def _pesquisa_web_com_confirmacao(self, entrada):
         """Pedido de pesquisa web digitado ("pesquise…", "pesquisar…", "procure na
         internet…", "pesquisa quem/qual/sobre…"): a consulta EXATA e o destino
@@ -3540,6 +3557,15 @@ class Nucleo:
             return self._tratar_proposta(proposta)
 
         if orquestrador.is_web_search_request(entrada):
+            # R1: com o planejador ligado, "pesquise…" e afins (linguagem natural)
+            # passam primeiro por ele; sem plano seguro, cai na regra fixa abaixo.
+            # O comando exato `pesquisar <consulta>` continua direto, sem modelo.
+            if self._pedido_de_pesquisa_em_linguagem_natural(entrada):
+                caso_antes = self.ultimo_caso
+                self.ultimo_caso = None
+                if self._tentar_plano(entrada):
+                    return True
+                self.ultimo_caso = caso_antes
             self._pesquisa_web_com_confirmacao(entrada)
             return True
 

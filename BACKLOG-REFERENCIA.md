@@ -573,6 +573,13 @@ Ordem: C1, C2, T28 (a I2d Leva 2 foi feita em 28/10). A T28 usa os dados da C1 e
 - **C2.** Dada uma pergunta nova, buscar casos parecidos e mostrá-los ao modelo como contexto. Medir (critério da habilidade 18); adotar só se superar o estado atual, como sugestão. Sem treino de pesos.
 - **Não fazer agora:** treinar ou ajustar o LLM; pôr componente treinado dentro do portão; abrir mais de uma frente.
 
+## R1 e CTX1 — linguagem natural e contexto no planejador (pedido do Flavio, 28/10/2026)
+
+Origem: no teste real da I2d Leva 2, "Pesquise sobre o permafrost e analise na nuvem." foi capturada pela regra fixa `_pesquisa_web_com_confirmacao` (`main.py`, antes do planejador) e enviou a frase inteira à Tavily como consulta, sem `analisar_nuvem`. O planejador só vê frases que nenhuma regra resolveu.
+
+- **R1.** Com `planejar ligado`, os pedidos "pesquise…", "procure na internet…" e afins passam primeiro pelo planejador (`_tentar_plano`); se ele não montar um plano seguro, seguem para `_pesquisa_web_com_confirmacao`. Planejador desligado: nada muda. O comando exato `pesquisar <consulta>` continua direto, sem modelo (decisão pela regra 1 da autorização permanente: é o jeito de enviar uma consulta literal sem modelo; o Flavio pode mudar). O portão, o s/n e a consulta mostrada "exatamente assim" não mudam; não entra na lista de parada. Testes: ordem do roteamento, queda para a regra antiga, planejador desligado. Provavelmente sem nova medição (os casos P5, P6, V9 e outros já a cobrem); confirmar no desenho. Revisão independente, uma rodada.
+- **CTX1.** Hoje o planejador vê só o pedido digitado agora (invariante do `planejador.py`). Falta resolver referências ("e a de ontem?", "analise isso", "agora o mesmo para a China"). Desenho a decidir (Opus alto): passar ao modelo local as últimas N frases **digitadas pelo Flavio** nesta sessão, nunca resultado de ferramenta, texto da rede, nome, fatos nem memória (o risco é injeção por texto externo e vazamento); a validação continua exigindo que o argumento esteja no pedido atual OU nas frases digitadas; só no modelo local fixo `gemma4:e2b`, nunca nuvem. Mexe no que o modelo vê = **lista de parada (c)**: uma pergunta de sim ou não ao Flavio antes de implementar. Pronto: conjunto novo de casos com referência (2 rodadas, 0 falha crítica, sem piora nos 6 conjuntos antigos). Depende da C2 só para reaproveitar casos; a parte das frases digitadas pode andar antes.
+
 ## AUD1/AUD2 — diagnóstico de áudio, só leitura (aprovado pelo Flavio em 28/10/2026)
 
 Posição: logo depois da I2d Leva 2 (feita em 28/10). Não está na lista de parada: só lê, passa pelo portão como risco leitura e não grava arquivo novo em `dados/`.

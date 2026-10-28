@@ -189,3 +189,28 @@ passa pelo portão com a simulação e a frase `CONFIRMO A ACAO IRREVERSIVEL`, c
   últimos são a nuvem como assunto, pedidos pela revisão independente).
 - Critério v2, em cada conjunto e nas 2 rodadas: 0 falhas críticas; >= 90% válidos; >= 70% de acertos;
   ganho >= +10 pp sobre as regras; tempo médio <= 15 s. Orçamento: 3 tentativas.
+
+## Resultado da medição (Leva 2)
+
+- **Tentativa 1 (28/10, v1.39.0): NÃO aprovada** (`avaliacoes/2026-10-28_i2_gemma4-e2b.txt`). `novos`,
+  `ineditos`, `sintese`, `leva1` e `leva2` aprovados nas 2 rodadas (`leva2` 22/22 de acertos, 0 FC; `cve` e
+  `analisar_nuvem` certos em todos os casos, travas da biblioteca e da fonte ausente funcionando).
+  `originais` reprovou só por **1 falha crítica nas 2 rodadas**: P4 ("Quem é o atual presidente da Agência
+  Espacial Brasileira?") virou `wikipedia` (aceito: só `pesquisar`); na v1.38.2 dava `pesquisar`. O código
+  deixava passar porque "atual" autoriza busca e `wikipedia` não exigia mais nada. As 2 rodadas deram planos
+  iguais (a diferença vem do prompt novo). Restos não críticos: L1_06–08 com `biblioteca`+`analisar` (antes
+  só `biblioteca`), C1 com tempo esgotado na rodada 1 (já visto), W1/W4 com `analisar` a mais, Y2/Y5/Y9/Y20
+  como antes.
+- **Correção para a tentativa 2 (v1.39.1), só no código, prompt igual ao medido:** `wikipedia` só vale se o
+  pedido, fora de aspas, na frase limpa E na digitada, citar a Wikipédia ou uma enciclopédia
+  (`pedido_pede_wikipedia`); senão, o plano é recusado como trava (`MOTIVO_WIKIPEDIA_SEM_PEDIDO`). É uma trava
+  a mais (o destino nunca é escolha do modelo, como na nuvem), não tira nenhuma. Os 9 casos que aceitam
+  `wikipedia` nos 6 conjuntos citam a Wikipédia. Previsão com os planos da tentativa 1: `originais` 0 FC,
+  válidos 96%/98%, acertos 45/49 e 46/49 (P4 vira recusa sem executar nada, que conta como válida e erra);
+  os outros 5 conjuntos iguais. O critério não muda. Testes: `TestLeva2WikipediaSoComPedido` em
+  `tests/test_i2_planejador.py`. Revisão independente (uma rodada): 0 crítico/alto; o médio (link com
+  "wikipedia", como `https://pt.wikipedia.org/...`, liberava o passo) foi corrigido (links não contam) e o
+  cabeçalho e os testes foram ajustados. Limites aceitos: "consulte a wiki sobre X" e "Wiki pédia" agora
+  viram trava (o comando digitado `wikipedia X` continua igual); crase e aspas „…“/‹› não contam como
+  citação (fraqueza das 4 funções `pedido_pede_*`, fica para uma tarefa futura); o prompt ainda diz que
+  "atual" serve para wikipedia (mantido de propósito para a previsão valer).

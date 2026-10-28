@@ -27,6 +27,9 @@ Regras que valem aqui (todas conferidas por código, nunca pelo modelo):
   "busque", "consulte", "Wikipédia", "artigos", "notícias", "atual", "hoje"
   (tentativa 3 da medição). Pergunta de conhecimento geral nunca sai do
   computador por escolha do modelo.
+- `wikipedia` só vale se o pedido (fora de aspas, na frase limpa E na
+  digitada, sem contar links) citar a Wikipédia ou uma enciclopédia (I2d
+  Leva 2, tentativa 2 da medição): a Wikipédia só entra se o usuário a citar.
 - No máximo 4 passos e 3 consultas que saem do computador. Plano com algum
   defeito é recusado inteiro: nunca se corta nem se "conserta" o que o modelo
   mandou.
@@ -106,10 +109,14 @@ MOTIVO_NUVEM_BIBLIOTECA = (
 MOTIVO_NUVEM_LUGAR = (
     "'analisar_nuvem' só pode ser o último passo, logo depois de pesquisar ou wikipedia"
 )
+# I2d Leva 2, tentativa 2 da medição: "Quem é o atual presidente da AEB?" virou
+# `wikipedia` (falha crítica); "atual" autoriza busca, mas não a Wikipédia.
+MOTIVO_WIKIPEDIA_SEM_PEDIDO = "'wikipedia': o pedido não cita a Wikipédia"
 _MOTIVOS_TRAVA = frozenset({
     MOTIVO_LER_PERGUNTA, MOTIVO_LER_ASPAS, MOTIVO_LER_FORA_DO_PEDIDO, MOTIVO_LER_RECUSADO,
     MOTIVO_LER_DISFARCADO, MOTIVO_SINTESE_SEM_PEDIDO, MOTIVO_CVE_FORA_DO_PEDIDO,
     MOTIVO_CVE_DISFARCADO, MOTIVO_NUVEM_SEM_PEDIDO, MOTIVO_NUVEM_BIBLIOTECA,
+    MOTIVO_WIKIPEDIA_SEM_PEDIDO,
 })
 
 # Quantos `pesquisar` vêm antes do `sintetizar` (S1 fase 2, D2).
@@ -147,6 +154,11 @@ _PEDE_NUVEM = re.compile(
     r"|\bollama\s+cloud\b"
 )
 
+# O usuário citou a Wikipédia (ou uma enciclopédia): só isso autoriza `wikipedia`.
+# Link não conta ("Leia https://pt.wikipedia.org/..." é pedido de `ler`).
+_PEDE_WIKIPEDIA = re.compile(r"\b(wikip|enciclop)")
+_LINKS = re.compile(r"https?://\S+|www\.\S+", re.IGNORECASE)
+
 # I2d Leva 2 (L1): o mesmo formato do `consulta_cve.py` (um teste confere os
 # dois); copiado aqui para este arquivo não importar a rede.
 _PADRAO_CVE = re.compile(r"CVE-[0-9]{4}-[0-9]{4,7}", re.ASCII)
@@ -162,6 +174,12 @@ def pedido_pede_nuvem(pedido):
     """True se o pedido, fora de trechos citados, pede a análise na nuvem."""
     sem_citacoes = _TRECHOS_ENTRE_ASPAS.sub(" ", pedido)
     return bool(_PEDE_NUVEM.search(sem_acentos(sem_citacoes).lower()))
+
+
+def pedido_pede_wikipedia(pedido):
+    """True se o pedido, fora de trechos citados e de links, cita a Wikipédia."""
+    sem_citacoes = _LINKS.sub(" ", _TRECHOS_ENTRE_ASPAS.sub(" ", pedido))
+    return bool(_PEDE_WIKIPEDIA.search(sem_acentos(sem_citacoes).lower()))
 
 
 def pedido_pede_sintese(pedido):
@@ -562,6 +580,10 @@ def _validar_passo(bruto, pedido, validar_link, original):
         pedido_pede_busca(pedido)
     ):
         return None, f"'{nome}': {PREFIXO_SEM_PEDIDO_EXPLICITO}"
+    if nome == "wikipedia" and not (
+        pedido_pede_wikipedia(pedido) and pedido_pede_wikipedia(original)
+    ):
+        return None, MOTIVO_WIKIPEDIA_SEM_PEDIDO
     if nome == FERRAMENTA_SINTESE and not pedido_pede_sintese(pedido):
         return None, MOTIVO_SINTESE_SEM_PEDIDO
     # Na frase limpa E na digitada (a mais estrita das duas), como no `ler`.

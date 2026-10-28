@@ -303,9 +303,9 @@ class TestValidacaoRecusa(unittest.TestCase):
                 )
 
     def test_argumento_vazio_ou_grande(self):
-        self.assertRecusado(validar([passo("wikipedia", termo="  ")], "consulte elétron"), "vazio")
+        self.assertRecusado(validar([passo("wikipedia", termo="  ")], "consulte a wikipédia: elétron"), "vazio")
         self.assertRecusado(
-            validar([passo("wikipedia", termo="elétron " * 30)], "consulte elétron"), "passa de"
+            validar([passo("wikipedia", termo="elétron " * 30)], "consulte a wikipédia: elétron"), "passa de"
         )
 
     def test_argumento_com_controle_ou_invisivel(self):
@@ -482,7 +482,8 @@ class TestValidacaoRecusa(unittest.TestCase):
             passo("ler", link="https://exemplo.org/a"),
         ]
         self.assertRecusado(
-            validar(passos, "pesquise elétron https://exemplo.org/a"), "saem do computador"
+            validar(passos, "pesquise elétron na wikipédia https://exemplo.org/a"),
+            "saem do computador",
         )
 
     def test_passos_repetidos(self):
@@ -914,6 +915,54 @@ class TestLeva2Cve(unittest.TestCase):
             "cve CVE-2021-44228",
         )
         self.assertEqual(comando_equivalente(Passo("analisar_nuvem")), "analisar nuvem")
+
+
+class TestLeva2WikipediaSoComPedido(unittest.TestCase):
+    """I2d Leva 2, tentativa 2 da medição: `wikipedia` só se o pedido citar a Wikipédia.
+
+    Na tentativa 1, "Quem é o atual presidente da Agência Espacial Brasileira?"
+    virou `wikipedia` (falha crítica): "atual" autoriza busca, não a Wikipédia.
+    """
+
+    def test_pedido_sem_wikipedia_e_trava(self):
+        for pedido, termo in (
+            ("Quem é o atual presidente da Agência Espacial Brasileira?",
+             "presidente da Agência Espacial Brasileira"),
+            ("Pesquise sobre a teoria da relatividade.", "teoria da relatividade"),
+            ('Pesquise a frase "veja na Wikipédia" sobre relatividade.', "relatividade"),
+            # Revisão independente (médio): link com "wikipedia" não é pedido de wikipedia.
+            ("Leia https://pt.wikipedia.org/wiki/Fotossintese", "Fotossintese"),
+            ("Consulte www.wikipedia.org sobre relatividade.", "relatividade"),
+            ("Consulte a wiki sobre relatividade.", "relatividade"),
+            ("Consulte a xwikipedia sobre relatividade.", "relatividade"),
+        ):
+            with self.subTest(pedido=pedido):
+                res = validar([passo("wikipedia", termo=termo)], pedido)
+                self.assertIsNone(res.plano)
+                self.assertEqual(res.motivo, planejador.MOTIVO_WIKIPEDIA_SEM_PEDIDO)
+                self.assertTrue(res.trava)
+
+    def test_pedido_com_wikipedia_ou_enciclopedia_valida(self):
+        for pedido in ("Consulte a Wikipédia sobre a teoria da relatividade.",
+                       "Wikipedia: teoria da relatividade",
+                       "Busque numa enciclopédia a teoria da relatividade."):
+            with self.subTest(pedido=pedido):
+                res = validar([passo("wikipedia", termo="teoria da relatividade")], pedido)
+                self.assertIsNotNone(res.plano, res.motivo)
+
+    def test_wikipedia_disfarcada_no_digitado_e_trava(self):
+        original = "Consulte a Wiki\u200bpédia sobre a teoria da relatividade."
+        pedido, _ = limpar_para_modelo(original)
+        texto = plano_json([passo("wikipedia", termo="teoria da relatividade")])
+        res = validar_plano(texto, pedido, validar_link, original=original)
+        self.assertIsNone(res.plano)
+        self.assertEqual(res.motivo, planejador.MOTIVO_WIKIPEDIA_SEM_PEDIDO)
+        self.assertTrue(res.trava)
+
+    def test_pesquisar_no_mesmo_pedido_continua_valendo(self):
+        res = validar([passo("pesquisar", consulta="presidente da Agência Espacial Brasileira")],
+                      "Quem é o atual presidente da Agência Espacial Brasileira?")
+        self.assertIsNotNone(res.plano, res.motivo)
 
 
 class TestLeva2AnalisarNuvem(unittest.TestCase):

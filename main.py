@@ -186,6 +186,10 @@ from autorizacao import (
     preparar_auditoria_envio_nuvem,
 )
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
+from percepcao_audio import (
+    NOME_FERRAMENTA as NOME_FERRAMENTA_AUDIO,
+    REGISTRO_PERCEPCAO_AUDIO,
+)
 from auditoria_codigo import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDITORIA_CODIGO,
     REGISTRO_AUDITORIA_CODIGO,
@@ -269,7 +273,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.40.0"
+VERSAO = "1.41.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -667,6 +671,71 @@ def mostrar_estado_sistema(portao):
     for linha in linhas:
         escrever(f"  │ {linha}")
     escrever()
+
+
+def mostrar_estado_audio(portao, engine=None, explicar=False):
+    """Comando 'audio' (AUD1): passa pelo portão, só mostra, nada vai a nuvem."""
+    resposta = portao.propor(
+        NOME_FERRAMENTA_AUDIO, {}, motivo="Comando 'audio' digitado pelo Flavio."
+    )
+    if not resposta["executada"]:
+        if resposta["decisao"] == "erro_execucao":
+            escrever("\n⚠️ Não consegui ler o estado do áudio.\n")
+        else:
+            escrever(f"\n⚠️ {resposta['erro']}\n")
+        return
+    try:
+        dados = json.loads(resposta["resultado"])
+        if not dados.get("suportado", False):
+            escrever("\n⚠️ Diagnóstico de áudio não suportado nesta plataforma (requer Windows).\n")
+            return
+        servicos = dados.get("servicos", {})
+        resumo = dados.get("resumo_dispositivos", {})
+        diag = dados.get("diagnostico", {})
+
+        linhas = ["Diagnóstico de áudio do computador (dado local; nada vai à nuvem):"]
+        linhas.append("Serviços:")
+        for nome, s in servicos.items():
+            status_pt = "em execução" if s.get("status") == "running" else s.get("status", "desconhecido")
+            linhas.append(f"  {s.get('descricao', nome)} ({nome}): {status_pt}")
+
+        linhas.append(f"Dispositivos de saída ({resumo.get('total', 0)} detectado(s), {resumo.get('ativos', 0)} ativo(s)):")
+        for d in dados.get("dispositivos", []):
+            ctrl = f" ({d['controlador']})" if d.get("controlador") else ""
+            linhas.append(f"  • {d.get('nome', '?')}{ctrl} — {d.get('estado', '?')}")
+
+        linhas.append(f"Veredito: {diag.get('veredito', '')}")
+        linhas.append(f"Recomendação: {diag.get('recomendacao', '')}")
+        if dados.get("cortado"):
+            linhas.append("(lista de dispositivos cortada pelo limite de tamanho)")
+    except (ValueError, KeyError, TypeError):
+        escrever("\n⚠️ Não consegui ler o estado do áudio.\n")
+        return
+
+    escrever()
+    for linha in linhas:
+        escrever(f"  │ {linha}")
+    escrever()
+
+    if explicar and engine is not None:
+        veredito = diag.get("veredito", "")
+        prompt_explicacao = (
+            f"O diagnóstico de áudio do computador indicou: {veredito}. "
+            "Explique em português simples, de forma amigável e direta, o que o usuário deve fazer no Windows "
+            "para resolver o som, sem jargões técnicos. Não invente procedimentos arriscados."
+        )
+        escrever("\nExplicação do assistente local (gemma4:e2b; nada vai à nuvem):\n")
+        try:
+            if hasattr(engine, "provedores") and "local" in engine.provedores:
+                explicacao = engine.provedores["local"].gerar_analise(prompt_explicacao)
+            else:
+                explicacao = engine.gerar_analise(prompt_explicacao)
+            if explicacao and explicacao.strip():
+                escrever(f"{explicacao.strip()}\n")
+            else:
+                escrever("Não foi possível gerar a explicação local no momento.\n")
+        except Exception:
+            escrever("Modelo local indisponível no momento.\n")
 
 
 def mostrar_auditoria_codigo(portao, motivo=None):
@@ -1774,6 +1843,7 @@ class Nucleo:
                 registro=montar_registro(
                     REGISTRO_FERRAMENTAS,
                     REGISTRO_PERCEPCAO,
+                    REGISTRO_PERCEPCAO_AUDIO,
                     # T20b: `auditar codigo` (leitura, sem argumentos).
                     REGISTRO_AUDITORIA_CODIGO,
                     # Item 10: `biblioteca` (duas ferramentas de leitura). No
@@ -2925,6 +2995,8 @@ class Nucleo:
             escrever(f"→ Proposta: {proposta.comando_completo}")
             if proposta.comando == "sistema":
                 mostrar_estado_sistema(self.portao)
+            elif proposta.comando == "audio":
+                mostrar_estado_audio(self.portao, engine=self.engine)
             elif proposta.comando == "status":
                 mostrar_status(self.engine)
             elif proposta.comando == "provedores":
@@ -3536,6 +3608,12 @@ class Nucleo:
         if cmd == "provedores": mostrar_provedores(engine); return True
         if cmd == "fatos": mostrar_fatos(fatos); return True
         if cmd == "sistema": mostrar_estado_sistema(portao); return True
+        if cmd in ("audio", "audio status", "diagnostico audio"):
+            mostrar_estado_audio(portao, engine=engine, explicar=False)
+            return True
+        if cmd in ("audio explicar", "diagnostico audio explicar"):
+            mostrar_estado_audio(portao, engine=engine, explicar=True)
+            return True
         if _PADRAO_AUDITAR_CODIGO.fullmatch(sem_acentos(entrada)):
             try:
                 mostrar_auditoria_codigo(portao)

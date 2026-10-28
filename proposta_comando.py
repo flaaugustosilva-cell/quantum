@@ -73,6 +73,28 @@ _PADROES_SISTEMA = (
     ),
 )
 
+_PADROES_AUDIO = (
+    # "como está o som?", "como tá o som?", "como está o áudio?"
+    re.compile(
+        r"^como\s+(?:est[aá]|t[aá])\s+(?:o\s+)?(?:som|audio)$"
+    ),
+    # "estado do som", "estado do áudio", "ver áudio", "ver som"
+    re.compile(
+        r"^(?:(?:ver|mostrar|exibir)\s+(?:o\s+)?)?estado\s+d[oe]\s+(?:som|audio)$"
+    ),
+    # "diagnóstico do som", "diagnóstico de áudio"
+    re.compile(
+        r"^(?:(?:fazer|ver|mostrar)\s+)?diagnostico\s+d[oe]\s+(?:som|audio)$"
+    ),
+    # "estou sem som", "sem som", "o som não funciona"
+    re.compile(
+        r"^(?:estou\s+)?sem\s+(?:som|audio)$"
+    ),
+    re.compile(
+        r"^(?:o\s+)?(?:som|audio)\s+n[aã]o\s+funciona$"
+    ),
+)
+
 _PADROES_STATUS = (
     # "qual o status?", "como está o status?", "qual é o status atual?", "status atual"
     re.compile(
@@ -204,6 +226,14 @@ def identificar_proposta(
                 comando="sistema",
                 nivel=1,
                 comando_completo="sistema",
+            )
+
+    for padrao in _PADROES_AUDIO:
+        if padrao.fullmatch(normalizado):
+            return PropostaComando(
+                comando="audio",
+                nivel=1,
+                comando_completo="audio",
             )
 
     for padrao in _PADROES_STATUS:

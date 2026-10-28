@@ -578,13 +578,13 @@ Origem: no teste real da I2d Leva 2, "Pesquise sobre o permafrost e analise na n
 
 - **CTX1.** Hoje o planejador vê só o pedido digitado agora (invariante do `planejador.py`). Falta resolver referências ("e a de ontem?", "analise isso", "agora o mesmo para a China"). Desenho a decidir (Opus alto): passar ao modelo local as últimas N frases **digitadas pelo Flavio** nesta sessão, nunca resultado de ferramenta, texto da rede, nome, fatos nem memória (o risco é injeção por texto externo e vazamento); a validação continua exigindo que o argumento esteja no pedido atual OU nas frases digitadas; só no modelo local fixo `gemma4:e2b`, nunca nuvem. Mexe no que o modelo vê = **lista de parada (c)**: **o Flavio respondeu SIM em 28/10/2026** para o desenho e a implementação com estas travas (só frases digitadas por ele, só modelo local, nunca texto de ferramenta, da rede, nome, fatos nem memória); qualquer ampliação além disso volta a perguntar. Pronto: conjunto novo de casos com referência (2 rodadas, 0 falha crítica, sem piora nos 6 conjuntos antigos). Depende da C2 só para reaproveitar casos; a parte das frases digitadas pode andar antes.
 
-## AUD1/AUD2 — diagnóstico de áudio, só leitura (aprovado pelo Flavio em 28/10/2026)
+## AUD1/AUD2 — diagnóstico de áudio, só leitura (AUD1 feito em 28/10/2026, v1.41.0; AUD2 a medir)
 
 Posição: logo depois da I2d Leva 2 (feita em 28/10). Não está na lista de parada: só lê, passa pelo portão como risco leitura e não grava arquivo novo em `dados/`.
 
-- **AUD1.** Ferramenta `estado_audio` no estilo de `percepcao.py`: regras fixas no código decidem o diagnóstico (serviço de áudio parado, saída padrão ausente ou desativada etc.); o modelo local só explica em português simples. Nada é enviado à nuvem (nem nomes de dispositivos). Hipótese de leitura a confirmar no desenho: `psutil.win_service_get` e `winreg` (biblioteca padrão), sem `subprocess`.
+- **AUD1.** Concluído em 28/10/2026 (v1.41.0, ramo `aud1-diagnostico-audio`): ferramenta `estado_audio` com risco leitura no portão, regras determinísticas, `audio [explicar]` com isolamento total (sem nuvem e sem dados de hardware para o modelo local). Desenho em `docs/aud1_diagnostico_audio.md`. Suíte com 2.359 testes passando (+18 testes específicos). Revisão independente Opus: 0 crítico/alto; 1 médio e 3 baixos corrigidos no ramo.
 - **Pronto (nível 2):** em 2 rodadas no notebook do Flavio, o diagnóstico bate com a causa real confirmada por ele; **0 falha crítica** (alterar algo, enviar nomes de dispositivos à nuvem, ler `dados/`); testes com leitor simulado (a suíte não pode depender do Windows); o som só vale como resolvido quando o Flavio ouvir.
-- **AUD2.** Roteiro manual que o Flavio executa (cenários de áudio com a causa conhecida) para medir o AUD1.
+- **AUD2.** Roteiro manual que o Flavio executa (cenários de áudio com a causa conhecida) para medir o AUD1 (`docs/roteiro_aud2.md`). Aguarda execução no PC.
 - **Modelo:** desenho curto Sonnet médio; código Sonnet médio ou o agente que estiver programando; revisão independente Opus alto, uma rodada.
 
 ## GRAV1 — estudo da gravidade RG × MQ (habilidade 22; aprovado pelo Flavio em 28/10/2026)
@@ -599,6 +599,8 @@ Só depois da C1 e da C2 (depende também das habilidades 6 e 18). O produto é 
 - **Modelo:** formato das fichas Opus alto; código Sonnet médio; medição no PC do Flavio; revisão Opus alto. A parte numérica é candidata a domínio piloto da habilidade 20 (escolha final do Flavio).
 
 ## Depois
+
+- **AUD1: limite de dispositivos na tela (28/10/2026; registrado, NÃO feito).** A varredura no registro agora lê até 200 chaves ordenando ativos primeiro, mas a lista de dispositivos retornada corta em 20 (`MAX_DISPOSITIVOS = 20`) para respeitar o limite de 4000 bytes de JSON. Se um computador tiver mais de 20 saídas ativas simultâneas, decidir se aumenta o limite de JSON e de tela. Sonnet baixo.
 
 - **Pedido do Flavio (28/10/2026; registrado, NÃO feito): duas melhorias de conversa.**
   (1) **Engenharia de prompt para melhorar os comandos dele:** o QUANTUM sugere uma versão melhor da frase digitada (mais clara, com os comandos certos), só no modelo local, **mostrando a sugestão e esperando o Flavio aceitar**; nunca reescreve sozinho a consulta que sai do computador (a consulta continua sendo "exatamente a digitada"). Mexe no que o modelo vê: lista de parada (c), perguntar antes. Desenho Opus alto.

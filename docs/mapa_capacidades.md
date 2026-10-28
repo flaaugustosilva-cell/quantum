@@ -22,7 +22,7 @@ Colunas: **Nível hoje** (estimado) · **Pronto = nível 2 quando** (critério p
 ### Perceber
 | # | Habilidade | Nível hoje | Pronto (nível 2) quando | Depende de | Desenho |
 |---|---|---|---|---|---|
-| 1 | Perceber o computador (CPU, RAM, disco, portas) e áudio (serviço e saídas) | 2 | Já medido para CPU, RAM, disco e portas: `sistema`, T13, T20c, só leitura local. **Áudio: nível 0 até medir (AUD1)**, critério em `BACKLOG-REFERENCIA.md`, "AUD1/AUD2" | — | — |
+| 1 | Perceber o computador (CPU, RAM, disco, portas) e áudio (serviço e saídas) | 2 (CPU/disco/portas) / 1 (áudio) | Já medido para CPU, RAM, disco e portas (`sistema`, T13, T20c, só leitura local). Áudio: AUD1 implementado e testado (v1.41.0); nível 2 quando AUD2 for medido no PC do Flavio (critério em `docs/roteiro_aud2.md`) | AUD2 | — |
 | 2 | Perceber o mundo físico (câmera, sensores) | 0 | Leitura de um sensor simples, só observação, sem envio a terceiros; modelo de visão **local** medido | Teste de visão no gemma4:e2b ou outro local; regra de privacidade para imagem | Opus alto |
 
 ### Compreender

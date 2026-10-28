@@ -129,7 +129,7 @@ class TestOndeEntra(BaseI2):
             patch.object(nucleo, "_executar_pesquisa_web") as pesquisa,
             patch.object(main, "servico_pesquisa_web", return_value="tavily"),
         ):
-            nucleo.processar("pesquise sobre fotossíntese")
+            nucleo.processar("pesquisar sobre fotossíntese")  # R1: só o comando exato
         planejar.assert_not_called()
         pesquisa.assert_called_once()
         self.assertEqual(canal.perguntas, ["Executar? (s/n): "])

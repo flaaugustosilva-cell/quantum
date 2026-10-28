@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **R1 — "pesquise…" passa pelo planejador (28/10/2026, ramo `r1-pesquise-pelo-planejador`, v1.39.2)** — com `planejar ligado`, "pesquise…", "procure na internet…" e "pesquisa quem…" vão ao planejador antes da regra fixa; sem plano seguro caem nela. `pesquisar <consulta>` exato segue direto; desligado, nada muda.
+  +17 testes (suíte 2323, OK). Revisão independente: 0 crítico; o alto (invisível/controle contornava a recusa) e o médio (P1 sobre consulta reescrita) corrigidos com uma trava: consulta vazia, invisível ou sensível nunca chega ao modelo.
+
 - **I2d — catálogo do planejador, Leva 2 (28/10/2026, ramo `i2d-catalogo-planejador-leva2`, v1.39.0 e v1.39.1; medição APROVADA na tentativa 2 nos 6 conjuntos, 0 FC)** — o planejador ganha `cve` (só código `CVE-AAAA-NNNN` escrito inteiro no pedido) e `analisar_nuvem` (sem args, só no fim após `pesquisar`/`wikipedia`, só se o pedido pedir a nuvem, nunca após `biblioteca`; pergunta digitada no terminal), ambos pelo portão. Desenho L1–L11 em `docs/i2d_catalogo_planejador.md`.
   Conjunto novo `casos_leva2.json` (22 casos); +30 testes (suíte 2302; OK, 0 falhas, 2 ignorados). Revisão independente: 0 crítico/alto; o médio (nuvem como assunto) e 3 baixos corrigidos; 1 baixo em "Depois". Tentativa 1 reprovada só pelo P4 → `wikipedia` (crítica); a v1.39.1 exige a Wikipédia citada no pedido (suíte 2306) e a tentativa 2 bateu com a previsão.
 

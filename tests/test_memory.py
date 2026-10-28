@@ -176,6 +176,15 @@ class TestCarregamentoMemoria(unittest.TestCase):
         )
         self.assertEqual(memoria.mensagens[-1].get("rota"), "automatico")
 
+    def test_adicionar_com_caso_id_grava_o_vinculo(self):
+        memoria = Memory(self.caminho)
+        caso_id = "2d83ee62-8d3a-4d85-9b27-1069362ddcf4"
+        memoria.adicionar("user", "pergunta", caso_id=caso_id)
+
+        with open(self.caminho, "r", encoding="utf-8") as arquivo:
+            registro = json.loads(arquivo.read())
+        self.assertEqual(registro["caso_id"], caso_id)
+
     def test_arquivo_vazio_retorna_lista_vazia(self):
         self._escrever("")
 

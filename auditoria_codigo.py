@@ -16,8 +16,8 @@ docs/t20b_auditoria_codigo.md):
 - R4, gravação em disco (item 11b2, só `.py` e `.pyw` da raiz e de `ferramentas/`):
   abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito nos
   módulos da lista fechada `GRAVACAO_PERMITIDA` (o portão, a memória, as
-  experiências, a pesquisa web, a pasta `dados/`, o trecho `salvar_fatos` do
-  `main.py` e os scripts de medição). Mesma técnica da R1 (árvore do código).
+  experiências, os registros de casos, a pesquisa web, a pasta `dados/`, o trecho
+  `salvar_fatos` do `main.py` e os scripts de medição). Mesma técnica da R1 (árvore do código).
 
 Regras de privacidade:
 - só lê a lista fechada `LEITURA_PERMITIDA`; nunca lê nem lista nada de
@@ -88,6 +88,7 @@ GRAVACAO_PERMITIDA = {
     "memory.py": None,             # memória da conversa em dados/ (só acréscimo)
     "experiencias.py": None,       # experiências em dados/ (acréscimo, depois do "sim")
     "registro_casos.py": frozenset({"registrar_evento"}),  # metadados de casos em dados/ (acréscimo)
+    "registro_rotas.py": frozenset({"registrar_evento"}),  # rótulos de rota C1 (acréscimo)
     "web_search.py": None,         # última resposta bruta da Tavily em dados/
     "caminhos_dados.py": None,     # só cria a pasta dados/
     "main.py": frozenset({"salvar_fatos"}),  # fatos em dados/ (com cópia .bak)

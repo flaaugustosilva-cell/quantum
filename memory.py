@@ -116,6 +116,7 @@ class Memory:
         provider=None,
         producer=None,
         rota=None,
+        caso_id=None,
     ):
         registro = {"role": role, "content": content}
         if source is not None:
@@ -128,6 +129,8 @@ class Memory:
             registro["producer"] = producer
         if rota is not None:
             registro["rota"] = rota
+        if caso_id is not None:
+            registro["caso_id"] = caso_id
 
         try:
             garantir_pasta(self.arquivo)  # só cria dados/ para o caminho padrão

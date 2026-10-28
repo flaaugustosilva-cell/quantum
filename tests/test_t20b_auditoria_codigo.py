@@ -413,7 +413,8 @@ class TestNuncaLe(BaseProjeto):
     def test_caminho_proibido_cobre_cada_armadilha(self):
         for relativo in (
             "dados", "dados/x.py", "DADOS/x.py", "dádos_x/y", "tests/dados_x/y.py",
-            "quantum_facts.json", "quantum_casos.jsonl", "tests/Quantum_Memory.jsonl",
+            "quantum_facts.json", "quantum_casos.jsonl", "quantum_casos_rotas.jsonl",
+            "tests/Quantum_Memory.jsonl",
             "x/quantum_auditoria.py",
             ".env", "tests/.env.local", ".git", ".git/config", ".venv", "avaliacoes",
             "tests/__pycache__", "biblioteca", "../fora.py", "tests/../../fora.py",

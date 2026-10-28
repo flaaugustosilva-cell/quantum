@@ -163,6 +163,7 @@ from registro_casos import (
     montar_evento,
     registrar_evento,
 )
+import registro_rotas
 from consulta_cve import NVD_API, buscar_cve, normalizar_codigo
 from fontes_cientificas import (
     MAX_TERMO as MAX_TERMO_FONTE,
@@ -268,7 +269,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.39.2"
+VERSAO = "1.40.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1504,6 +1505,32 @@ def _do_servico(nome):
     return f"do {nome_do_provedor(nome)}"
 
 
+def _rota_para_registro_c1(porta):
+    return {
+        PORTA_LOCAL_RAPIDO: "local_rapido",
+        PORTA_LOCAL_INTELIGENTE: "local_inteligente",
+        PORTA_NUVEM: "nuvem_automatica",
+    }.get(porta)
+
+
+def _interpretar_comando_corrigir_rota(entrada):
+    """Reconhece o comando fechado sem deixar uma variação virar pergunta."""
+    normalizada = sem_acentos(entrada).strip().lower()
+    if re.match(r"^corrigir\s+rota\b", normalizada) is None:
+        return None
+    comando = re.fullmatch(
+        r"corrigir\s+rota(?:\s+(?P<rota>[a-z_]+))?[\s.!]*", normalizada
+    )
+    if comando is None:
+        return ""
+    rotas = {
+        "rapido": "local_rapido",
+        "inteligente": "local_inteligente",
+        "nuvem": "nuvem_automatica",
+    }
+    return rotas.get(comando.group("rota"), "")
+
+
 def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
                        historico=None, portao=None):
     # Só a pergunta atual e a resposta vão ao verificador, que é sempre
@@ -1604,6 +1631,9 @@ class Nucleo:
         self.ultimo_caso = None
         self._caso_da_fonte = None
         self._avisos_registro_casos = set()
+        # C1: só a última resposta roteada da sessão pode receber correção.
+        self._caso_rota_pendente = None
+        self._avisos_registro_rotas = set()
         # S1: últimas pesquisas relevantes da sessão (só memória do programa;
         # governa o sistema, ver PROJETO.md: é daqui que a síntese tira o texto).
         self.pesquisas_sessao = []
@@ -2785,6 +2815,49 @@ class Nucleo:
                 "o resultado não foi afetado.\n"
             )
 
+    def _gravar_evento_rota(self, evento):
+        """Acrescenta metadados fechados; falha não afeta a conversa."""
+        if evento is None:
+            return False
+        estado = registro_rotas.registrar_evento(evento)
+        if estado == registro_rotas.REGISTRO_GRAVADO:
+            return True
+        if estado in self._avisos_registro_rotas:
+            return False
+        self._avisos_registro_rotas.add(estado)
+        if estado == registro_rotas.REGISTRO_LIMITE:
+            escrever(
+                "\nℹ️ O registro de rotas atingiu o limite; nenhum dado antigo foi apagado.\n"
+            )
+        else:
+            escrever(
+                "\n⚠️ Não foi possível registrar os metadados da rota; "
+                "a conversa não foi afetada.\n"
+            )
+        return False
+
+    def _corrigir_rota(self, rota_corrigida):
+        if not rota_corrigida:
+            escrever(
+                "\nUso: corrigir rota rapido, corrigir rota inteligente ou "
+                "corrigir rota nuvem. A rota não será alterada.\n"
+            )
+            return
+        if self._caso_rota_pendente is None:
+            escrever(
+                "\nNão há uma resposta roteada imediatamente anterior nesta sessão "
+                "para corrigir.\n"
+            )
+            return
+        evento = registro_rotas.montar_evento_correcao(
+            self._caso_rota_pendente, rota_corrigida,
+        )
+        if self._gravar_evento_rota(evento):
+            escrever(
+                "\n✓ Correção registrada. Ela não altera a rota nem libera "
+                "envio à nuvem.\n"
+            )
+
     def _registrar_caso(self, tipo, consulta, situacao, motivo=None, fontes=None):
         """Guarda o último caso de fonte externa (Tarefa C), só com metadados.
 
@@ -3350,6 +3423,13 @@ class Nucleo:
         entrada = entrada.strip()
         if not entrada:
             return True
+        correcao_rota = _interpretar_comando_corrigir_rota(entrada)
+        if correcao_rota is not None:
+            self._corrigir_rota(correcao_rota)
+            return True
+        # A correção vale só para a resposta imediatamente anterior. Qualquer
+        # outra entrada encerra a janela, inclusive comandos que não conversam.
+        self._caso_rota_pendente = None
         if entrada.lower() == "sair":
             escrever("\nQUANTUM encerrado.")
             return False
@@ -3710,6 +3790,7 @@ class Nucleo:
                     # cada frase recarregaria o Ollama na memória de 8 GB.
                     porta = PORTA_LOCAL_INTELIGENTE
                     motivo = f"{motivo}; planejador ligado: um só modelo local"
+                rota_proposta_c1 = _rota_para_registro_c1(porta)
                 if porta == PORTA_LOCAL_RAPIDO:
                     _selecionar_modelo_local_auto(MODELO_LOCAL_RAPIDO)
                     resp = self.engine.gerar_resposta(contexto_texto)
@@ -3729,6 +3810,8 @@ class Nucleo:
                         "provedor": "local",
                         "cabecalho": cabecalho,
                         "rota": None,
+                        "rota_proposta_c1": rota_proposta_c1,
+                        "rota_usada_c1": "local_rapido",
                     }
                 elif porta == PORTA_NUVEM and self.estado_automatico.ligado:
                     if motivo_bloqueio_consulta_externa(self.fatos, entrada_texto) is not None:
@@ -3745,6 +3828,8 @@ class Nucleo:
                                 f"({MODELO_LOCAL_INTELIGENTE})"
                             ),
                             "rota": None,
+                            "rota_proposta_c1": rota_proposta_c1,
+                            "rota_usada_c1": "local_inteligente",
                         }
                     hash_pergunta = hash_pergunta_nuvem(entrada_texto)
                     escrever(
@@ -3783,6 +3868,8 @@ class Nucleo:
                                     f"(Ollama Cloud): {motivo}"
                                 ),
                                 "rota": "automatico",
+                                "rota_proposta_c1": rota_proposta_c1,
+                                "rota_usada_c1": "nuvem_automatica",
                             }
                         erro = (
                             resultado_subida.get("erro")
@@ -3808,6 +3895,8 @@ class Nucleo:
                                 f"({MODELO_LOCAL_INTELIGENTE})"
                             ),
                             "rota": None,
+                            "rota_proposta_c1": rota_proposta_c1,
+                            "rota_usada_c1": "local_inteligente",
                         }
                     if proposta_subida.get("decisao") != "negada" and proposta_subida.get("erro"):
                         escrever(
@@ -3827,6 +3916,8 @@ class Nucleo:
                             f"({MODELO_LOCAL_INTELIGENTE})"
                         ),
                         "rota": None,
+                        "rota_proposta_c1": rota_proposta_c1,
+                        "rota_usada_c1": "local_inteligente",
                     }
                 else:
                     _selecionar_modelo_local_auto(MODELO_LOCAL_INTELIGENTE)
@@ -3846,6 +3937,8 @@ class Nucleo:
                         "provedor": "local",
                         "cabecalho": cabecalho,
                         "rota": None,
+                        "rota_proposta_c1": rota_proposta_c1,
+                        "rota_usada_c1": "local_inteligente",
                     }
             roteador = roteador_exec
 
@@ -4037,10 +4130,33 @@ class Nucleo:
         # Salva histórico apenas se houve sucesso. A resposta permanece
         # na conversa qualquer que seja o estado da verificação. No plano B,
         # pergunta e resposta ficam no domínio de quem respondeu (T6).
+        rota_proposta_c1 = resultado_orquestracao.get("rota_proposta_c1")
+        rota_usada_c1 = resultado_orquestracao.get("rota_usada_c1")
+        caso_id_c1 = None
+        evento_c1 = None
+        if (
+            rota_proposta_c1 in registro_rotas.ROTAS
+            and rota_usada_c1 in registro_rotas.ROTAS
+            and estado_verificacao in registro_rotas.VERIFICACOES
+        ):
+            caso_id_c1 = registro_rotas.novo_caso_id()
+            try:
+                evento_c1 = registro_rotas.montar_evento_desfecho(
+                    caso_id_c1,
+                    rota_proposta_c1,
+                    rota_usada_c1,
+                    estado_verificacao,
+                )
+            except ValueError:
+                # D5: um evento inválido nunca impede guardar a conversa.
+                caso_id_c1 = None
+
         kwargs_user = {
             "provider": respondeu,
             "producer": "usuario",
         }
+        if caso_id_c1 is not None:
+            kwargs_user["caso_id"] = caso_id_c1
         if rota_gravacao is not None:
             kwargs_user["rota"] = rota_gravacao
         memoria.adicionar("user", entrada, **kwargs_user)
@@ -4049,6 +4165,8 @@ class Nucleo:
             "provider": respondeu,
             "producer": "quantum",
         }
+        if caso_id_c1 is not None:
+            kwargs_quantum["caso_id"] = caso_id_c1
         if estado_verificacao:
             kwargs_quantum["verificacao"] = estado_verificacao
         if rota_gravacao is not None:
@@ -4065,6 +4183,8 @@ class Nucleo:
                 "verification",
                 json.dumps(diagnostico, ensure_ascii=False, separators=(",", ":")),
             )
+        if evento_c1 is not None and self._gravar_evento_rota(evento_c1):
+            self._caso_rota_pendente = caso_id_c1
         return True
 
 

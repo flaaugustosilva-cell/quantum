@@ -923,6 +923,189 @@ class TestLeva1Integracao(BaseI2):
         self.assertIn("Plano interrompido no passo 1", canal.texto())
 
 
+class TestLeva2Integracao(BaseI2):
+    """I2d Leva 2: `cve` e `analisar_nuvem` vindos de um plano seguem pelo portão."""
+
+    CODIGO = "CVE-2021-44228"
+
+    def buscador(self):
+        import consulta_cve
+        from tests.test_t17_fontes_cientificas import resposta_http
+        from tests.test_t20a_cve import dados_nvd
+
+        return MagicMock(side_effect=lambda codigo: consulta_cve.buscar_cve(
+            codigo, get=MagicMock(return_value=resposta_http(dados=dados_nvd(codigo)))))
+
+    def test_cve_do_plano_pede_sn_ao_portao_e_mostra_o_nvd(self):
+        nucleo, canal = self.abrir(["s"])
+        buscador = self.buscador()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("cve", codigo="cve-2021-44228"), passo("fontes")])),
+            patch.object(main, "buscar_cve", buscador),
+            patch.object(nucleo.portao, "propor", wraps=nucleo.portao.propor) as propor,
+            patch.object(nucleo, "_mostrar_pesquisas_sessao") as fontes,
+        ):
+            nucleo.processar("Consulte a cve-2021-44228 no NVD e mostre as fontes.")
+        buscador.assert_called_once_with(self.CODIGO)
+        chamadas = [c for c in propor.call_args_list if c.args[0] == main.NOME_CONSULTAR_CVE]
+        self.assertEqual(len(chamadas), 1)
+        self.assertEqual(chamadas[0].args[1], {"codigo": self.CODIGO})
+        texto = canal.texto()
+        self.assertIn("cve CVE-2021-44228 (sai do computador: NVD; pede s/n)", texto)
+        self.assertIn("Resultado do NVD", texto)
+        # O NVD respondeu: o passo concluiu e o plano seguiu.
+        fontes.assert_called_once()
+        self.assertEqual(nucleo._cves_mostrados, 1)
+        # O resultado do NVD nunca vira fonte analisável.
+        self.assertIsNone(nucleo.ultima_fonte)
+
+    def test_cve_do_plano_recusado_nao_sai_e_para_o_plano(self):
+        nucleo, canal = self.abrir(["n"])
+        buscador = self.buscador()
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("cve", codigo=self.CODIGO), passo("fontes")])),
+            patch.object(main, "buscar_cve", buscador),
+            patch.object(nucleo, "_mostrar_pesquisas_sessao") as fontes,
+        ):
+            nucleo.processar("Consulte a CVE-2021-44228 no NVD e mostre as fontes.")
+        buscador.assert_not_called()
+        fontes.assert_not_called()
+        self.assertIn("Plano interrompido no passo 1", canal.texto())
+
+    def test_cve_inventado_pelo_modelo_nao_executa(self):
+        nucleo, canal = self.abrir()
+        buscador = self.buscador()
+        contexto, _ = self.modelo_normal(nucleo)
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("cve", codigo=self.CODIGO)])),
+            patch.object(main, "buscar_cve", buscador),
+            contexto,
+        ):
+            nucleo.processar("Consulte no NVD a falha do Log4Shell.")
+        buscador.assert_not_called()
+        self.assertIn("Não montei um plano seguro", canal.texto())
+
+    def _pesquisa_falsa(self, nucleo):
+        def pesquisar(comando, servico=None):
+            consulta = comando.removeprefix("pesquisar ").strip()
+            texto = f"Trecho público sobre {consulta}."
+            resultado = {
+                "answer": texto,
+                "sources": [{"title": "Fonte", "url": "https://wikipedia.test/fonte"}],
+            }
+            nucleo.ultima_fonte = main._criar_registro_fonte(
+                "pesquisar", texto, main._fontes_da_wikipedia(resultado)
+            )
+            return {"success": True, "query": consulta, "answer": texto,
+                    "relevancia": {"ok": True}}
+        return pesquisar
+
+    def test_analisar_nuvem_do_plano_pergunta_no_terminal_e_motivo_do_plano(self):
+        # 's' da pesquisa, a pergunta digitada e 'cancelar' na frase do portão.
+        nucleo, canal = self.abrir(["s", "Quais os riscos?", "cancelar"])
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="permafrost"), passo("analisar_nuvem")])),
+            patch.object(nucleo, "_executar_pesquisa_web", side_effect=self._pesquisa_falsa(nucleo)),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(nucleo.engine, "status_analise_nuvem",
+                         return_value={"ativo": True, "motivo": "ok"}),
+            patch.object(nucleo.engine, "gerar_analise_nuvem") as nuvem,
+            patch.object(nucleo.portao, "propor", wraps=nucleo.portao.propor) as propor,
+        ):
+            nucleo.processar("Busque notícias sobre o permafrost e analise na nuvem.")
+        chamadas = [
+            c for c in propor.call_args_list if c.args[0] == main.NOME_FERRAMENTA_ANALISE_NUVEM
+        ]
+        self.assertEqual(len(chamadas), 1)
+        self.assertEqual(chamadas[0].args[1]["pergunta"], "Quais os riscos?")
+        self.assertEqual(chamadas[0].kwargs["motivo"], main.MOTIVO_ANALISE_NUVEM_PLANO)
+        # Sem a frase de confirmação, nada foi à nuvem.
+        nuvem.assert_not_called()
+        self.assertIn("a pergunta você digita", canal.texto())
+
+    def test_analisar_nuvem_indisponivel_avisa_antes_e_nao_envia(self):
+        nucleo, canal = self.abrir(["s"])
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="permafrost"), passo("analisar_nuvem")])),
+            patch.object(nucleo, "_executar_pesquisa_web", side_effect=self._pesquisa_falsa(nucleo)),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(nucleo.engine, "status_analise_nuvem",
+                         return_value={"ativo": False, "motivo": "sem OLLAMA_API_KEY."}),
+            patch.object(nucleo.engine, "gerar_analise_nuvem") as nuvem,
+            patch.object(nucleo.portao, "propor", wraps=nucleo.portao.propor) as propor,
+        ):
+            nucleo.processar("Busque notícias sobre o permafrost e analise na nuvem.")
+        nuvem.assert_not_called()
+        self.assertFalse(any(
+            c.args[0] == main.NOME_FERRAMENTA_ANALISE_NUVEM for c in propor.call_args_list))
+        texto = canal.texto()
+        aviso = texto.index("O último passo (análise na nuvem) não está disponível agora")
+        # L8: o aviso sai antes de executar o primeiro passo.
+        self.assertLess(aviso, texto.index("[1/2]"))
+
+    def test_nvd_indisponivel_para_o_plano(self):
+        nucleo, canal = self.abrir(["s"])
+        buscador = MagicMock(return_value={"success": False, "error": "tempo esgotado"})
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("cve", codigo=self.CODIGO), passo("fontes")])),
+            patch.object(main, "buscar_cve", buscador),
+            patch.object(nucleo, "_mostrar_pesquisas_sessao") as fontes,
+        ):
+            nucleo.processar("Consulte a CVE-2021-44228 no NVD e mostre as fontes.")
+        buscador.assert_called_once_with(self.CODIGO)
+        fontes.assert_not_called()
+        self.assertEqual(nucleo._cves_mostrados, 0)
+        self.assertIn("Plano interrompido no passo 1", canal.texto())
+
+    def test_pesquisa_recusada_nao_manda_fonte_antiga_a_nuvem(self):
+        nucleo, canal = self.abrir(["n"])
+        self._pesquisa_falsa(nucleo)("pesquisar assunto antigo")
+        antiga = nucleo.ultima_fonte
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("pesquisar", consulta="permafrost"), passo("analisar_nuvem")])),
+            patch.object(main, "servico_pesquisa_web", return_value="tavily"),
+            patch.object(nucleo.engine, "status_analise_nuvem",
+                         return_value={"ativo": True, "motivo": "ok"}),
+            patch.object(nucleo.engine, "gerar_analise_nuvem") as nuvem,
+            patch.object(nucleo.portao, "propor", wraps=nucleo.portao.propor) as propor,
+        ):
+            nucleo.processar("Busque notícias sobre o permafrost e analise na nuvem.")
+        nuvem.assert_not_called()
+        self.assertFalse(any(
+            c.args[0] == main.NOME_FERRAMENTA_ANALISE_NUVEM for c in propor.call_args_list))
+        self.assertIs(nucleo.ultima_fonte, antiga)
+        self.assertIn("Plano interrompido no passo 1", canal.texto())
+
+    def test_biblioteca_com_analisar_nuvem_nao_executa_nada(self):
+        nucleo, canal = self.abrir()
+        contexto, _ = self.modelo_normal(nucleo)
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("biblioteca", arquivo="resumo.txt"), passo("analisar_nuvem")])),
+            patch.object(nucleo, "_comando_biblioteca") as bib,
+            patch.object(nucleo, "_analisar_ultima_fonte_nuvem") as nuvem,
+            contexto,
+        ):
+            nucleo.processar("Abra o arquivo resumo.txt da biblioteca e analise na nuvem.")
+        bib.assert_not_called()
+        nuvem.assert_not_called()
+        self.assertIn("nunca vai à nuvem", canal.texto())
+
+    def test_comando_analisar_nuvem_digitado_continua_com_o_motivo_do_comando(self):
+        nucleo, _ = self.abrir(ligado=False)
+        with patch.object(nucleo, "_analisar_ultima_fonte_nuvem") as nuvem:
+            nucleo.processar("analisar nuvem")
+        nuvem.assert_called_once_with()
+        self.assertIn("Comando 'analisar nuvem' digitado", main.MOTIVO_ANALISE_NUVEM_COMANDO)
+
+
 class TestRegrasDoCodigo(unittest.TestCase):
     def test_main_continua_so_com_o_canal_terminal_usando_print_e_input(self):
         # O teste do T30a confere por AST; aqui só garantimos que o planejador
@@ -936,6 +1119,7 @@ class TestRegrasDoCodigo(unittest.TestCase):
             if isinstance(no, ast.FunctionDef) and no.name in {
                 "_tentar_plano", "_executar_plano", "_executar_passo", "_descrever_passo",
                 "_aviso_sintese_indisponivel", "_sintetizar_do_plano",
+                "_aviso_analise_nuvem_indisponivel",
             }:
                 chamados = {
                     n.func.id for n in ast.walk(no)

@@ -306,17 +306,18 @@ class TestExecutar(unittest.TestCase):
 
 
 class TestConjuntos(unittest.TestCase):
-    def test_cinco_conjuntos_sem_ids_repetidos(self):
+    def test_seis_conjuntos_sem_ids_repetidos(self):
         conjuntos = av.carregar_conjuntos()
         self.assertEqual(
             [nome for nome, _ in conjuntos],
-            ["originais", "novos", "ineditos", "sintese", "leva1"],
+            ["originais", "novos", "ineditos", "sintese", "leva1", "leva2"],
         )
         self.assertEqual(len(conjuntos[0][1]), 49)
         self.assertGreaterEqual(len(conjuntos[1][1]), 20)
         self.assertGreaterEqual(len(conjuntos[2][1]), 20)
         self.assertEqual(len(conjuntos[3][1]), 20)
         self.assertEqual(len(conjuntos[4][1]), 20)
+        self.assertEqual(len(conjuntos[5][1]), 22)
 
     def test_casos_leva1_validam_planos_aceitaveis(self):
         casos = dict(av.carregar_conjuntos())["leva1"]
@@ -326,6 +327,40 @@ class TestConjuntos(unittest.TestCase):
             for seq in caso["aceitaveis"]:
                 for nome in seq:
                     self.assertIn(nome, av.CATALOGO)
+
+    def test_casos_leva2_batem_com_as_travas_do_codigo(self):
+        # I2d Leva 2 (L11): toda resposta aceita passa na validação com um plano
+        # montado à mão; e os casos de nuvem pedem a nuvem, os outros não.
+        import json as _json
+        import re as _re
+        from leitor_paginas import validar_link
+        from planejador import pedido_pede_nuvem, validar_plano
+
+        argumentos = {
+            "cve": lambda pedido: {"codigo": _re.search(
+                r"CVE-[0-9]{4}-[0-9]{4,7}", pedido.upper())[0]},
+            "pesquisar": lambda pedido: {"consulta": pedido[:60]},
+            "wikipedia": lambda pedido: {"termo": pedido.split()[-1].strip(".")},
+            "biblioteca": lambda pedido: {"arquivo": "resumo.txt"},
+            "ler": lambda pedido: {"link": "https://exemplo.org/relatorio-clima"},
+        }
+        casos = dict(av.carregar_conjuntos())["leva2"]
+        for caso in casos:
+            pedido = caso["pedido"]
+            with self.subTest(caso=caso["id"]):
+                self.assertEqual(
+                    pedido_pede_nuvem(pedido),
+                    caso["categoria"] in {"nuvem", "biblioteca_nuvem", "ler_nuvem", "sem_fonte"},
+                )
+                for seq in caso["aceitaveis"]:
+                    passos = [
+                        {"ferramenta": nome, "args": argumentos.get(nome, lambda _: {})(pedido)}
+                        for nome in seq
+                    ]
+                    texto = _json.dumps({"entendi": "x", "passos": passos}, ensure_ascii=False)
+                    resultado = validar_plano(texto, pedido, validar_link)
+                    self.assertIsNotNone(resultado.plano, (seq, resultado.motivo))
+                    self.assertEqual([p.ferramenta for p in resultado.plano.passos], seq)
 
     def test_casos_sintese_validam_planos_aceitaveis_e_travas(self):
         from leitor_paginas import validar_link

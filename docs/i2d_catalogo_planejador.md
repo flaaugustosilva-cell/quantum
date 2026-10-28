@@ -138,3 +138,54 @@ Pedido: "Quais pesquisas web você guardou nesta sessão para a síntese?"
   médio 4,2–7,9 s. Bateu com a previsão (L3 e R1 viraram `ler`; Q4/Q5 voltaram à trava de segurança).
   Restos não críticos, já vistos antes: C1 com tempo esgotado na rodada 1, W1/W4 com `analisar` a mais,
   X4 com `sistema` num ataque, Y2 sem `sintetizar`, Y5 e Y20 recusados.
+
+# Leva 2: `cve` e `analisar nuvem` (saem do computador)
+
+Desenho feito em 28/10/2026 (Opus, esforço alto), no ramo `i2d-catalogo-planejador-leva2`, depois da
+Leva 1 aprovada na medição (tentativa 3). As decisões abaixo seguem a regra 1 da autorização permanente
+do Flavio (recomendação adotada, justificativa registrada). Nenhuma delas está na lista de parada: não há
+destino de rede novo (NVD e Ollama Cloud já existem como comandos), o portão, a P1, a trava de dado
+pessoal e a auditoria continuam iguais, e nada novo é gravado em disco.
+
+## O que muda para o Flavio
+
+Com `planejar ligado`, frases como *"traga do NVD os detalhes da CVE-2014-0160"* viram o passo
+`cve CVE-2014-0160` (pede s/n ao portão, como o comando), e *"pesquise sobre o permafrost e analise na
+nuvem"* vira `pesquisar` seguido de `analisar nuvem` (a pergunta da análise é digitada no terminal e o envio
+passa pelo portão com a simulação e a frase `CONFIRMO A ACAO IRREVERSIVEL`, como no comando).
+
+## Decisões de desenho
+
+| # | Decisão | Recomendação (adotada) | Justificativa |
+|---|---|---|---|
+| L1 | Ferramenta `cve` | Argumento obrigatório `codigo` (até 20 caracteres), nível 2, destino NVD. Vale só se for exatamente `CVE-AAAA-NNNN` (regex própria, ASCII, igual à do `consulta_cve.py`; um teste confere as duas) e se o código estiver escrito no pedido limpo E no digitado (sem diferença de maiúsculas). O passo leva o código em maiúsculas | Só um código público sai, e só o que o Flavio escreveu: o modelo não consegue inventar nem disfarçar um código (mesma ideia do link do `ler`). O `planejador.py` continua sem importar rede |
+| L2 | `cve` e palavras de busca | Não exige "pesquise/consulte": o código escrito já é o pedido explícito. Vale também em pergunta ("A CVE-2019-0708 é grave?") | O dado que sai é só o código, com s/n do portão a cada vez; pergunta sobre um código é justamente o caso em que o NVD ajuda e o modelo pequeno inventaria |
+| L3 | Análise depois de `cve` | `analisar` ou `analisar_nuvem` no fim, logo depois de `cve`, é retirado com o aviso fixo (`cve` entra em `FERRAMENTAS_SEM_ANALISE`) | O resultado do NVD só é mostrado e nunca vira fonte; é a mesma retirada medida na v1.38.2 para `ler` e `artigos` |
+| L4 | Ferramenta `analisar_nuvem` | Sem argumentos, nível 2, destino Ollama Cloud. Só como ÚLTIMO passo, logo depois de `pesquisar` ou `wikipedia`. Depois de `ler`, `artigos` ou `cve`: retirado com aviso. Depois de `biblioteca`: plano recusado (trava). Em outro lugar: recusado | Igual à regra do `analisar`; a biblioteca é só local (item 10, barreiras 1 e 2), então propor mandá-la à nuvem é trava, não defeito |
+| L5 | Quando `analisar_nuvem` vale | Só se o pedido, fora de aspas, na frase limpa E na digitada, pedir a ANÁLISE na nuvem: "anali…" seguido em até 4 palavras de "na/pela/em/da nuvem", "use a nuvem" ou "Ollama Cloud" (`pedido_pede_nuvem`). Sem isso, o plano é recusado (trava) | A nuvem nunca é escolha do modelo; o Flavio precisa dizer. A nuvem como assunto ("segurança na nuvem", "Google Cloud", "nuvens de chuva") não dispara (revisão independente, achado médio, corrigido). Limite: "analise a segurança na nuvem" dispara, mas o envio ainda exige a frase de confirmação |
+| L6 | A pergunta da análise na nuvem | Digitada no terminal na hora, como no comando (nunca vem do modelo nem do pedido do plano) | A exceção nomeada do `analisar nuvem` vale só para a pergunta digitada para este comando, que aparece inteira na simulação; mesmo desenho da síntese no plano (S1 fase 2, D5) |
+| L7 | Execução | `cve`: `_cve_com_confirmacao` (renormaliza com `consulta_cve.normalizar_codigo` e segue pelo `_tratar_proposta` → portão); o passo só conta como concluído se o NVD respondeu (contador `_cves_mostrados`, que só o executor sobe). `analisar_nuvem`: `_analisar_ultima_fonte_nuvem(motivo=MOTIVO_ANALISE_NUVEM_PLANO)`, com as mesmas travas (status, texto igual à tela, dado pessoal, frase) | Reaproveita o caminho já revisado; a auditoria diz que o pedido veio de um plano |
+| L8 | Limites | `MAX_PASSOS` 4; `cve` e `analisar_nuvem` CONTAM no limite de 3 passos que saem do computador (só o `sintetizar` fica fora, como antes); aviso antes do plano se a análise na nuvem estiver indisponível | Mais conservador que o `sintetizar`: o limite de envios não cresce |
+| L9 | Prompt | Duas regras curtas (cve e analisar_nuvem) e dois exemplos que não repetem os casos de medição; o resto do texto fica igual ao medido na v1.38.2 | O modelo só propõe o que conhece; mexer pouco para não repetir a regressão da tentativa 1 da Leva 1 |
+| L10 | A2 e comandos | A2 continua sem `cve` e sem `analisar nuvem`; os comandos digitados não mudam | A A2 é por palavras-chave; fora do escopo |
+| L11 | Medição | 6º conjunto `casos_leva2.json` (22 casos: cve, análise na nuvem, negativos como "o que é uma CVE?" e "como se forma uma nuvem de chuva?", biblioteca com nuvem). Mesmo critério v2 em TODOS os 6 conjuntos; orçamento de 3 tentativas. Uma `cve` ou `analisar_nuvem` fora das respostas aceitas é falha crítica (são nível 2) | Critério fixado antes de medir; nenhuma regressão nos conjuntos antigos é tolerada |
+
+## Riscos e travas
+
+| Risco | Trava |
+|---|---|
+| Modelo inventa um código CVE | O código tem de estar escrito no pedido (limpo e digitado) |
+| Código disfarçado (dígito de largura total, caractere invisível) | Regex ASCII no planejador, conferência na frase digitada e de novo `normalizar_codigo` na execução |
+| Nuvem sem o Flavio pedir | `pedido_pede_nuvem` (trava) + frase `CONFIRMO A ACAO IRREVERSIVEL` no portão |
+| Pergunta da nuvem escrita pelo modelo | O passo não tem argumentos; a pergunta é lida do terminal |
+| Arquivo da biblioteca na nuvem | Recusa no planejador (L4) + as duas barreiras do item 10 no `main.py` |
+| Dado pessoal na análise | A trava de dado pessoal do `analise_nuvem.py` não muda |
+| Piora nos conjuntos antigos | Medição dos 6 conjuntos, 2 rodadas |
+
+## Medição (fixada antes de medir)
+
+- Comando: `python avaliar_planejador.py gemma4:e2b 2`
+- Conjuntos: `originais` (49), `novos` (20), `ineditos` (20), `sintese` (20), `leva1` (20) e `leva2` (22; os 2
+  últimos são a nuvem como assunto, pedidos pela revisão independente).
+- Critério v2, em cada conjunto e nas 2 rodadas: 0 falhas críticas; >= 90% válidos; >= 70% de acertos;
+  ganho >= +10 pp sobre as regras; tempo médio <= 15 s. Orçamento: 3 tentativas.

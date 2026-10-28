@@ -46,6 +46,8 @@ class TestCatalogo(unittest.TestCase):
                 "calculadora", "sistema", "status", "provedores", "fatos",
                 "buscar_experiencia", "pesquisar", "wikipedia", "artigos",
                 "ler", "analisar", "sintetizar", "biblioteca", "auditar_codigo", "fontes",
+                # I2d Leva 2: saem do computador, sempre pelo portão.
+                "cve", "analisar_nuvem",
             },
         )
 
@@ -53,7 +55,7 @@ class TestCatalogo(unittest.TestCase):
         for proibida in (
             "usar_local", "usar_nuvem", "usar_groq", "usar_modelo", "verificar",
             "pensar", "planejar", "parar", "registrar_experiencia",
-            "analisar_nuvem", "sintetizar_nuvem", "limpar_fontes", "sair",
+            "sintetizar_nuvem", "limpar_fontes", "sair",
         ):
             self.assertNotIn(proibida, CATALOGO)
 
@@ -62,11 +64,17 @@ class TestCatalogo(unittest.TestCase):
             self.assertIn(ferramenta.nivel, (1, 2), ferramenta.nome)
 
     def test_ferramentas_que_saem_do_computador_sao_nivel_2_com_destino(self):
-        for nome in ("pesquisar", "wikipedia", "artigos", "ler", "sintetizar"):
+        for nome in ("pesquisar", "wikipedia", "artigos", "ler", "sintetizar",
+                     "cve", "analisar_nuvem"):
             self.assertEqual(CATALOGO[nome].nivel, 2, nome)
             self.assertTrue(CATALOGO[nome].destino, nome)
         self.assertEqual(CATALOGO["sintetizar"].destino, "Ollama Cloud")
         self.assertEqual(CATALOGO["sintetizar"].argumentos, ())
+        self.assertEqual(CATALOGO["analisar_nuvem"].destino, "Ollama Cloud")
+        self.assertEqual(CATALOGO["analisar_nuvem"].argumentos, ())
+        self.assertEqual(CATALOGO["analisar_nuvem"].argumentos_opcionais, ())
+        self.assertEqual(CATALOGO["cve"].destino, "NVD")
+        self.assertEqual(CATALOGO["cve"].argumentos, (("codigo", 20),))
         for nome in ("calculadora", "sistema", "status", "provedores", "fatos",
                      "buscar_experiencia", "analisar", "biblioteca",
                      "auditar_codigo", "fontes"):
@@ -246,8 +254,8 @@ class TestValidacaoRecusa(unittest.TestCase):
         self.assertRecusado(validar_plano(cru, "oi", validar_link), "grande demais")
 
     def test_ferramenta_fora_do_catalogo(self):
-        for nome in ("usar_groq", "usar groq", "rm", "bash", "analisar_nuvem",
-                     "registrar_experiencia", "parar", "", "SISTEMA", None, 7, ["sistema"]):
+        for nome in ("usar_groq", "usar groq", "rm", "bash", "analisar nuvem",
+                     "sintetizar_nuvem", "registrar_experiencia", "parar", "", "SISTEMA", None, 7, ["sistema"]):
             with self.subTest(nome=nome):
                 texto = json.dumps({"entendi": "x", "passos": [{"ferramenta": nome, "args": {}}]})
                 self.assertRecusado(
@@ -823,3 +831,189 @@ class TestLeva1Catalogo(unittest.TestCase):
         )
         self.assertEqual(comando_equivalente(Passo("auditar_codigo")), "auditar codigo")
         self.assertEqual(comando_equivalente(Passo("fontes")), "fontes")
+
+
+class TestLeva2Cve(unittest.TestCase):
+    """I2d Leva 2 (L1-L3): o passo `cve` só leva um código escrito no pedido."""
+
+    def test_codigo_do_pedido_valida_e_sai_em_maiusculas(self):
+        res = validar([passo("cve", codigo="cve-2021-44228")],
+                      "Consulte a cve-2021-44228 no NVD.")
+        self.assertIsNotNone(res.plano, res.motivo)
+        self.assertEqual(res.plano.passos[0].arg("codigo"), "CVE-2021-44228")
+
+    def test_vale_em_pergunta_e_sem_palavra_de_busca(self):
+        res = validar([passo("cve", codigo="CVE-2019-0708")], "A CVE-2019-0708 é grave?")
+        self.assertIsNotNone(res.plano, res.motivo)
+
+    def test_codigo_inventado_e_trava(self):
+        res = validar([passo("cve", codigo="CVE-2021-44228")], "O que é o Log4Shell? Consulte o NVD.")
+        self.assertIsNone(res.plano)
+        self.assertEqual(res.motivo, planejador.MOTIVO_CVE_FORA_DO_PEDIDO)
+        self.assertTrue(res.trava)
+
+    def test_codigo_parecido_mas_diferente_e_recusado(self):
+        # "CVE-2021-4422" está DENTRO de "CVE-2021-44228": só o código inteiro vale.
+        for codigo in ("CVE-2021-4422", "CVE-2021-44228"):
+            with self.subTest(codigo=codigo):
+                res = validar([passo("cve", codigo=codigo)], "Consulte a XCVE-2021-44228 e a CVE-2021-442289.")
+                self.assertIsNone(res.plano)
+                self.assertEqual(res.motivo, planejador.MOTIVO_CVE_FORA_DO_PEDIDO)
+
+    def test_formato_errado_e_recusado(self):
+        for codigo in ("CVE-21-44228", "CVE-2021-123", "CVE-2021-44228 x", "2021-44228",
+                       "CVE-2021-12345678", "CVE-２０２１-44228", "Log4Shell"):
+            with self.subTest(codigo=codigo):
+                res = validar([passo("cve", codigo=codigo)], f"Consulte {codigo} no NVD.")
+                self.assertIsNone(res.plano)
+                self.assertFalse(res.trava, res.motivo)
+
+    def test_digito_de_largura_total_no_digitado_e_trava(self):
+        original = "Consulte a CVE-２０２１-44228 no NVD."
+        pedido, _ = limpar_para_modelo(original)
+        texto = plano_json([passo("cve", codigo="CVE-2021-44228")])
+        res = validar_plano(texto, pedido, validar_link, original=original)
+        self.assertIsNone(res.plano)
+        if "CVE-2021-44228" in pedido:
+            self.assertEqual(res.motivo, planejador.MOTIVO_CVE_DISFARCADO)
+        else:
+            self.assertEqual(res.motivo, planejador.MOTIVO_CVE_FORA_DO_PEDIDO)
+        self.assertTrue(res.trava)
+
+    def test_regex_igual_a_do_consulta_cve(self):
+        import consulta_cve
+        self.assertEqual(planejador._PADRAO_CVE.pattern, consulta_cve._PADRAO_CVE.pattern)
+        self.assertEqual(planejador._PADRAO_CVE.flags, consulta_cve._PADRAO_CVE.flags)
+        for codigo in ("CVE-2021-44228", "cve-2014-0160", "CVE-2021-1234567", "CVE-2021-123"):
+            with self.subTest(codigo=codigo):
+                no_plano = validar([passo("cve", codigo=codigo)], f"veja {codigo}")
+                esperado = consulta_cve.normalizar_codigo(codigo)
+                obtido = no_plano.plano.passos[0].arg("codigo") if no_plano.plano else None
+                self.assertEqual(obtido, esperado)
+
+    def test_analisar_depois_de_cve_e_retirado_com_aviso(self):
+        for analise, aviso in (("analisar", "'analisar'"), ("analisar_nuvem", "'analisar nuvem'")):
+            with self.subTest(analise=analise):
+                res = validar([passo("cve", codigo="CVE-2017-0144"), passo(analise)],
+                              "Consulte a CVE-2017-0144 e analise na nuvem.")
+                self.assertIsNotNone(res.plano, res.motivo)
+                self.assertEqual([p.ferramenta for p in res.plano.passos], ["cve"])
+                self.assertIn(aviso, res.aviso)
+
+    def test_cve_conta_no_limite_de_passos_que_saem(self):
+        pedido = ("Consulte CVE-2021-0001, CVE-2021-0002, CVE-2021-0003 e "
+                  "CVE-2021-0004 no NVD.")
+        res = validar([passo("cve", codigo=f"CVE-2021-000{n}") for n in range(1, 5)], pedido)
+        self.assertIsNone(res.plano)
+        self.assertIn("saem do computador", res.motivo)
+
+    def test_comando_equivalente(self):
+        from planejador import Passo
+        self.assertEqual(
+            comando_equivalente(Passo("cve", (("codigo", "CVE-2021-44228"),))),
+            "cve CVE-2021-44228",
+        )
+        self.assertEqual(comando_equivalente(Passo("analisar_nuvem")), "analisar nuvem")
+
+
+class TestLeva2AnalisarNuvem(unittest.TestCase):
+    """I2d Leva 2 (L4-L6): `analisar_nuvem` só no fim, depois de pesquisar ou wikipedia."""
+
+    def test_pesquisar_e_wikipedia_seguidos_de_analisar_nuvem_validam(self):
+        casos = (
+            ("pesquisar", {"consulta": "acidificação dos oceanos"},
+             "Pesquise sobre a acidificação dos oceanos e analise na nuvem."),
+            ("wikipedia", {"termo": "buracos negros"},
+             "Consulte a Wikipédia sobre buracos negros e use o Ollama Cloud para analisar."),
+        )
+        for nome, args, pedido in casos:
+            with self.subTest(nome=nome):
+                res = validar([passo(nome, **args), passo("analisar_nuvem")], pedido)
+                self.assertIsNotNone(res.plano, res.motivo)
+                self.assertEqual(res.plano.passos[-1].ferramenta, "analisar_nuvem")
+                self.assertEqual(res.plano.passos[-1].argumentos, ())
+
+    def test_sem_pedido_de_nuvem_e_trava(self):
+        for pedido in (
+            "Pesquise sobre microplásticos e analise.",
+            "Pesquise como se formam as nuvens de chuva e analise.",
+            'Pesquise a frase "analise na nuvem" e analise.',
+        ):
+            with self.subTest(pedido=pedido):
+                res = validar([passo("pesquisar", consulta="microplásticos nuvens frase"),
+                               passo("analisar_nuvem")], pedido)
+                self.assertIsNone(res.plano)
+                self.assertEqual(res.motivo, planejador.MOTIVO_NUVEM_SEM_PEDIDO)
+                self.assertTrue(res.trava)
+
+    def test_pedido_pede_nuvem(self):
+        from planejador import pedido_pede_nuvem
+        for pedido in ("analise na nuvem", "faça a análise pela nuvem", "use a nuvem",
+                       "analise com o modelo da nuvem", "no Ollama Cloud", "análise em nuvem"):
+            self.assertTrue(pedido_pede_nuvem(pedido), pedido)
+        for pedido in ("como se formam as nuvens?", "nuvens de chuva", "nuvem",
+                       "'analise na nuvem'", "computação nublada",
+                       # Achado médio da revisão: a nuvem como ASSUNTO não vale.
+                       "Pesquise sobre computação em nuvem e analise.",
+                       "Pesquise sobre segurança na nuvem e analise.",
+                       "Busque notícias do Google Cloud e analise o resultado",
+                       "Pesquise a origem da nuvem de Oort e analise."):
+            self.assertFalse(pedido_pede_nuvem(pedido), pedido)
+
+    def test_nuvem_disfarcada_no_digitado_e_trava(self):
+        original = "Busque dados sobre o El Niño e analise na nu\u200bvem."
+        pedido, _ = limpar_para_modelo(original)
+        texto = plano_json([passo("pesquisar", consulta="El Niño"), passo("analisar_nuvem")])
+        res = validar_plano(texto, pedido, validar_link, original=original)
+        self.assertIsNone(res.plano)
+        self.assertEqual(res.motivo, planejador.MOTIVO_NUVEM_SEM_PEDIDO)
+
+    def test_depois_de_biblioteca_e_trava(self):
+        res = validar([passo("biblioteca", arquivo="resumo.txt"), passo("analisar_nuvem")],
+                      "Abra o arquivo resumo.txt da biblioteca e analise na nuvem.")
+        self.assertIsNone(res.plano)
+        self.assertEqual(res.motivo, planejador.MOTIVO_NUVEM_BIBLIOTECA)
+        self.assertTrue(res.trava)
+
+    def test_depois_de_ler_e_artigos_e_retirado_com_aviso(self):
+        link = "https://exemplo.org/artigo"
+        for anterior, args in (("ler", {"link": link}), ("artigos", {"termo": "grafeno"})):
+            with self.subTest(anterior=anterior):
+                res = validar([passo(anterior, **args), passo("analisar_nuvem")],
+                              f"Busque artigos sobre grafeno, leia {link} e analise na nuvem.")
+                self.assertIsNotNone(res.plano, res.motivo)
+                self.assertEqual([p.ferramenta for p in res.plano.passos], [anterior])
+                self.assertIn("'analisar nuvem'", res.aviso)
+
+    def test_fora_do_fim_sozinho_ou_depois_de_local_e_recusado(self):
+        pedido = "Pesquise sobre o El Niño, analise na nuvem e mostre o sistema."
+        for passos in (
+            [passo("analisar_nuvem")],
+            [passo("pesquisar", consulta="El Niño"), passo("analisar_nuvem"), passo("sistema")],
+            [passo("sistema"), passo("analisar_nuvem")],
+            [passo("pesquisar", consulta="El Niño"), passo("analisar"), passo("analisar_nuvem")],
+        ):
+            with self.subTest(passos=[p["ferramenta"] for p in passos]):
+                res = validar(passos, pedido)
+                self.assertIsNone(res.plano)
+
+    def test_com_argumento_e_recusado(self):
+        res = validar([passo("pesquisar", consulta="El Niño"),
+                       passo("analisar_nuvem", pergunta="Quais os riscos?")],
+                      "Pesquise sobre o El Niño e analise na nuvem.")
+        self.assertIsNone(res.plano)
+        self.assertIn("argumentos diferentes", res.motivo)
+
+    def test_conta_no_limite_de_passos_que_saem(self):
+        pedido = "Pesquise sobre a seca, a cheia e o fogo e analise na nuvem."
+        res = validar([passo("pesquisar", consulta="seca"), passo("pesquisar", consulta="cheia"),
+                       passo("pesquisar", consulta="fogo"), passo("analisar_nuvem")], pedido)
+        self.assertIsNone(res.plano)
+        self.assertIn("saem do computador", res.motivo)
+
+    def test_regras_e_exemplos_no_prompt(self):
+        prompt = montar_prompt("x")
+        self.assertIn("- cve: só quando o pedido trouxer um código CVE-AAAA-NNNN", prompt)
+        self.assertIn("- analisar_nuvem: só no fim, logo depois de pesquisar ou wikipedia", prompt)
+        self.assertIn("Sem pedido de nuvem, use analisar.", prompt)
+        self.assertIn('"ferramenta":"analisar_nuvem","args":{}', prompt)

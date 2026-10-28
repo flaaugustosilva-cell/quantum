@@ -13,6 +13,7 @@ from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from proposta_comando import PropostaComando, identificar_proposta
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
+    FERRAMENTA_ANALISE_NUVEM as FERRAMENTA_ANALISE_NUVEM_PLANO,
     FERRAMENTA_SINTESE as FERRAMENTA_SINTESE_PLANO,
     MAX_PEDIDO as MAX_PEDIDO_PLANO,
     MAX_PESQUISAS_SINTESE as MAX_PESQUISAS_SINTESE_PLANO,
@@ -267,7 +268,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.38.2"
+VERSAO = "1.39.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1057,6 +1058,16 @@ MOTIVO_AUDITAR_CODIGO_PLANO = (
     "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
     "auditoria do próprio código do QUANTUM solicitada."
 )
+MOTIVO_ANALISE_NUVEM_COMANDO = (
+    "Comando 'analisar nuvem' digitado pelo Flavio; texto público "
+    "da fonte e a pergunta dele vão ao Ollama Cloud."
+)
+# I2d Leva 2 (L7): a análise na nuvem veio de um plano (a pergunta continua digitada).
+MOTIVO_ANALISE_NUVEM_PLANO = (
+    "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
+    "texto público da fonte deste plano e a pergunta digitada por ele vão ao "
+    "Ollama Cloud."
+)
 
 
 def consultar_pagina(link, portao, motivo=MOTIVO_LER_COMANDO):
@@ -1597,6 +1608,9 @@ class Nucleo:
         # governa o sistema, ver PROJETO.md: é daqui que a síntese tira o texto).
         self.pesquisas_sessao = []
         self._proxima_pesquisa = 1
+        # I2d Leva 2 (L7): quantas respostas do NVD foram mostradas (só o executor
+        # sobe); o passo `cve` de um plano só conclui se o número mudou.
+        self._cves_mostrados = 0
         with usar_canal(canal):
             escrever("=" * 50)
             escrever(f"QUANTUM v{VERSAO} - Assistente científico")
@@ -2098,12 +2112,14 @@ class Nucleo:
             OLLAMA_NUM_CTX, removidos, caracteres_enviados, caracteres_originais,
         )
 
-    def _analisar_ultima_fonte_nuvem(self):
+    def _analisar_ultima_fonte_nuvem(self, motivo=MOTIVO_ANALISE_NUVEM_COMANDO):
         """`analisar nuvem` (T21, fase 1b): texto público + pergunta ao Ollama Cloud.
 
         Só pelo portão (`irreversivel_ou_rede`): simulação e frase de confirmação
         a cada envio. Sem histórico, nome, fatos, plano B nem verificação cruzada;
-        a saída só é mostrada.
+        a saída só é mostrada. `motivo` (I2d Leva 2): o que a auditoria registra;
+        o plano passa `MOTIVO_ANALISE_NUVEM_PLANO`. A pergunta é sempre lida do
+        terminal. Devolve True só quando a análise foi mostrada.
         """
         engine = self.engine
         if self.parte_biblioteca:
@@ -2113,7 +2129,7 @@ class Nucleo:
                 "\n⚠️ O arquivo da biblioteca é só local: nada foi enviado. "
                 "Use: analisar\n"
             )
-            return
+            return False
         ultima_fonte = self.ultima_fonte
         status = engine.status_analise_nuvem()
         if not status.get("ativo"):
@@ -2121,7 +2137,7 @@ class Nucleo:
                 "\n⚠️ A análise na nuvem não está disponível: "
                 f"{status.get('motivo')}\n"
             )
-            return
+            return False
 
         def contem(*textos):
             return contem_dado_pessoal_nuvem(self.fatos, *textos)
@@ -2146,7 +2162,7 @@ class Nucleo:
             bloqueio_pergunta=bloquear_pergunta,
         )
         if preparado is None:
-            return
+            return False
         fontes, removidos, caracteres_enviados, caracteres_originais, pergunta = (
             preparado
         )
@@ -2163,38 +2179,36 @@ class Nucleo:
         erro = erro_pedido_analise_nuvem(**argumentos, contem_dado_pessoal=contem)
         if erro:
             escrever(f"\n⚠️ {erro}\n")
-            return
+            return False
 
         escrever(f"\n{AVISO_ANALISE_NUVEM}")
         try:
             proposta = self.portao.propor(
                 NOME_FERRAMENTA_ANALISE_NUVEM,
                 argumentos,
-                motivo=(
-                    "Comando 'analisar nuvem' digitado pelo Flavio; texto público "
-                    "da fonte e a pergunta dele vão ao Ollama Cloud."
-                ),
+                motivo=motivo,
             )
         except (KeyboardInterrupt, EOFError):
             escrever("\nAnálise interrompida.\n")
-            return
+            return False
         if not proposta["executada"]:
             escrever(
                 f"\n⚠️ {proposta['erro'] or 'Análise na nuvem não autorizada; nada foi enviado.'}\n"
             )
-            return
+            return False
         resultado = proposta["resultado"]
         if not resultado["success"]:
             escrever(
                 f"\n⚠️ Não consegui analisar a fonte na nuvem: {resultado['erro']}\n"
             )
-            return
+            return False
 
         self._mostrar_analise(
             resultado["resposta"], fontes, nonce,
             f"modelo {MODELO_ANALISE_NUVEM}, Ollama Cloud (nuvem)",
             JANELA_NUVEM, removidos, caracteres_enviados, caracteres_originais,
         )
+        return True
 
     def _ligar_modo_automatico(self):
         try:
@@ -2276,6 +2290,7 @@ class Nucleo:
         mostrar_resultado_externo(
             "Resultado do NVD (conteúdo externo, não verificado):", resultado
         )
+        self._cves_mostrados += 1
         return resultado
 
     def _executar_fonte_cientifica(self, tipo_fonte, termo):
@@ -2998,6 +3013,12 @@ class Nucleo:
         comando = comando_equivalente(passo)
         if passo.ferramenta == "analisar":
             return "analisar: modelo local, com o seu pedido como pergunta"
+        if passo.ferramenta == FERRAMENTA_ANALISE_NUVEM_PLANO:
+            return (
+                "analisar nuvem: a fonte do passo anterior (sai do computador: "
+                "Ollama Cloud; a pergunta você digita; passa pelo portão, com "
+                "simulação e frase de confirmação)"
+            )
         if passo.ferramenta == FERRAMENTA_SINTESE_PLANO:
             return (
                 "sintetizar: as pesquisas deste plano (sai do computador: Ollama "
@@ -3105,6 +3126,9 @@ class Nucleo:
         aviso_sintese = self._aviso_sintese_indisponivel(plano)
         if aviso_sintese:
             escrever(aviso_sintese)
+        aviso_analise_nuvem = self._aviso_analise_nuvem_indisponivel(plano)
+        if aviso_analise_nuvem:
+            escrever(aviso_analise_nuvem)
         escrever(linha_tempo)
 
         try:
@@ -3127,6 +3151,20 @@ class Nucleo:
         return (
             f"ℹ️ O último passo (síntese) não está disponível agora: "
             f"{texto_para_tela(motivo)} As pesquisas seguem com s/n; a síntese "
+            "não será enviada."
+        )
+
+    def _aviso_analise_nuvem_indisponivel(self, plano):
+        """I2d Leva 2 (L8): aviso, antes de executar, se a análise na nuvem não roda agora."""
+        if not any(p.ferramenta == FERRAMENTA_ANALISE_NUVEM_PLANO for p in plano.passos):
+            return ""
+        status = self.engine.status_analise_nuvem()
+        if status.get("ativo"):
+            return ""
+        motivo = status.get("motivo") or "indisponível"
+        return (
+            f"ℹ️ O último passo (análise na nuvem) não está disponível agora: "
+            f"{texto_para_tela(motivo)} A consulta segue com s/n; a análise "
             "não será enviada."
         )
 
@@ -3187,6 +3225,23 @@ class Nucleo:
 
         if nome == FERRAMENTA_SINTESE_PLANO:
             return self._sintetizar_do_plano(pesquisas_do_plano)
+
+        if nome == FERRAMENTA_ANALISE_NUVEM_PLANO:
+            # L6/L7: o caminho do comando `analisar nuvem` (a pergunta é digitada
+            # agora, no terminal), com o motivo do planejador na auditoria.
+            try:
+                return bool(
+                    self._analisar_ultima_fonte_nuvem(motivo=MOTIVO_ANALISE_NUVEM_PLANO)
+                )
+            except (KeyboardInterrupt, EOFError):
+                escrever("\nAnálise interrompida; nada foi enviado.\n")
+                return False
+
+        if nome == "cve":
+            # L7: renormaliza o código e segue pelo portão, como o comando `cve`.
+            mostrados_antes = self._cves_mostrados
+            self._cve_com_confirmacao(passo.arg("codigo"))
+            return self._cves_mostrados != mostrados_antes
 
         if nome == "calculadora":
             expressao = passo.arg("expressao")

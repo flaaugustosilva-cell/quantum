@@ -601,6 +601,10 @@ Só depois da C1 e da C2 (depende também das habilidades 6 e 18). O produto é 
 
 ## Depois
 
+- **Pedido do Flavio (28/10/2026; registrado, NÃO feito): duas melhorias de conversa.**
+  (1) **Engenharia de prompt para melhorar os comandos dele:** o QUANTUM sugere uma versão melhor da frase digitada (mais clara, com os comandos certos), só no modelo local, **mostrando a sugestão e esperando o Flavio aceitar**; nunca reescreve sozinho a consulta que sai do computador (a consulta continua sendo "exatamente a digitada"). Mexe no que o modelo vê: lista de parada (c), perguntar antes. Desenho Opus alto.
+  (2) **Todas as respostas em linguagem natural, conversa humana em português:** hoje as saídas de ferramentas (portão, pesquisa, análise, `sistema`) são texto fixo do código, de propósito (o modelo não vê texto de rede nem inventa). Caminho seguro: reescrever só o texto do próprio QUANTUM (avisos, planos, erros) em tom de conversa, mantendo fixos os dados, as simulações do portão e as frases de confirmação; resposta do chat já é do modelo (ajustar o prompt e medir no roteiro). Nunca passar texto externo da rede ao modelo para "humanizar". Desenho Opus alto; medição no PC.
+
 - **Contagem do `analisar` (teste real da R1, 28/10/2026; registrado, NÃO feito).** A tela disse "Analisei 2803 de 2799 caracteres" (analisado maior que o total) e o planejador levou 54,1 s no `gemma4:e2b`. A contagem está no `compreensao.py` (governa o sistema; revisão independente). Sonnet médio.
 
 - **I2d Leva 2, achado baixo da revisão independente (28/10/2026; registrado, NÃO feito).** O `cve` (e também `pesquisar`, `wikipedia` e `artigos`) vindo de um plano grava na auditoria o motivo "Comando '<x>' digitado pelo Flavio (ou proposta que ele confirmou)": falta um motivo do planejador, como o `MOTIVO_LER_PLANO`. Exige mexer em `_propor_leitura_externa` (governa o sistema); revisão independente. Sonnet médio.

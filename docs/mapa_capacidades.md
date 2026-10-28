@@ -22,7 +22,7 @@ Colunas: **Nível hoje** (estimado) · **Pronto = nível 2 quando** (critério p
 ### Perceber
 | # | Habilidade | Nível hoje | Pronto (nível 2) quando | Depende de | Desenho |
 |---|---|---|---|---|---|
-| 1 | Perceber o computador (CPU, RAM, disco, portas) | 2 | Já medido: `sistema`, T13, T20c, só leitura local | — | — |
+| 1 | Perceber o computador (CPU, RAM, disco, portas) e áudio (serviço e saídas) | 2 | Já medido para CPU, RAM, disco e portas: `sistema`, T13, T20c, só leitura local. **Áudio: nível 0 até medir (AUD1)**, critério em `BACKLOG-REFERENCIA.md`, "AUD1/AUD2" | — | — |
 | 2 | Perceber o mundo físico (câmera, sensores) | 0 | Leitura de um sensor simples, só observação, sem envio a terceiros; modelo de visão **local** medido | Teste de visão no gemma4:e2b ou outro local; regra de privacidade para imagem | Opus alto |
 
 ### Compreender
@@ -39,6 +39,7 @@ Colunas: **Nível hoje** (estimado) · **Pronto = nível 2 quando** (critério p
 | 7 | Leitura de páginas e da biblioteca | 1 | `ler` e `biblioteca` com texto entregue ao modelo como dado (T21 fase 2); mensagem clara quando o site bloqueia (hoje: "erro HTTP 409", observação do Flavio em 26/10, sem arquivo de avaliação) | Fase 2 da T21 | Opus alto |
 | 8 | Síntese em cenários (S1) | 1 | Teste real com 3 temas: 0 marcas à mão em 2 rodadas (a mecânica já passou em 26/10, com temas fictícios: 0 marcas à mão em 20 sínteses, `avaliacoes/2026-10-26_0101_sintese_2rodadas.txt`; o conteúdo não passou no teste real da vacina do Butantan de 26/10, registrado na linha 19b do `BACKLOG.md`, sem arquivo próprio) | Modelo e prompt | — |
 | 9 | Segurança (CVE, auditoria do próprio código, portas) | 2 | Já feito (T20a/b/c), só observação | — | — |
+| 22 | Estudo de problema aberto (fato × hipótese × especulação) | 0 | Critério fixado antes de medir (28/10/2026): (a) fichas de 6 abordagens de gravidade quântica (cordas, laços, segurança assintótica, triangulação dinâmica causal, holografia, teoria efetiva), campos fixos: afirmação central, evidência, objeções, previsão testável, status; (b) toda afirmação com fonte que o QUANTUM de fato abriu, nuvem só com texto público e pelo portão com s/n; (c) falha crítica = inventar citação, equação ou número, ou escrever "resolvido"/"provado"; (d) parte numérica com `calculator.py` (Planck, Schwarzschild do Sol), constantes de tabela humana, ±1%; (e) 3 abordagens, 2 rodadas, 0 falha crítica, Flavio confere amostra das fontes. Produto: mapa de lacunas, nunca solução. Detalhes: `BACKLOG-REFERENCIA.md`, "GRAV1" | Habilidades 6, 18, C1/C2 | Opus alto |
 
 ### Decidir
 | # | Habilidade | Nível hoje | Pronto (nível 2) quando | Depende de | Desenho |
@@ -69,7 +70,7 @@ Colunas: **Nível hoje** (estimado) · **Pronto = nível 2 quando** (critério p
 ### Descobrir
 | # | Habilidade | Nível hoje | Pronto (nível 2) quando | Depende de | Desenho |
 |---|---|---|---|---|---|
-| 20 | Laço hipótese → teste → medida → revisão **em um domínio com teste automático** | 0 | Um domínio pequeno escolhido por você (matemática ou simulação simples de física ou química); hipótese registrada **antes** do teste; verificação independente do resultado | Habilidades 6, 14, 16 e 18 | Opus máximo |
+| 20 | Laço hipótese → teste → medida → revisão **em um domínio com teste automático** | 0 | Um domínio pequeno escolhido por você (matemática ou simulação simples de física ou química); hipótese registrada **antes** do teste; verificação independente do resultado | Habilidades 6, 14, 16 e 18. A parte numérica da habilidade 22 (item d) é candidata a domínio piloto, por ter teste automático; escolha final do Flavio | Opus máximo |
 | 21 | QUANTUM sempre disponível (T32) | 0 | Inicia com o Windows, só leitura local sem atenção, nenhuma porta aberta à rede, auditoria ligada (sem arquivo de avaliação) | Habilidade 13; nota `referencias/agentes-autonomos-abertos-seguranca.md` | Opus máximo |
 
 ## Bloco I — esboço do roteiro de discussão pluralista

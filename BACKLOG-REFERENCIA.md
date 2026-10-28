@@ -565,12 +565,11 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 Ordem: 17, 19, 18, 12, 13, 14, 15, 16. P5 foi concluída em 26/10/2026; o desenho e o escopo implementado estão em `docs/p5_registro_casos.md`.
 
-## C1 e C2 — aprendizado seguro por casos (decidido em 27/10/2026, a partir de recomendação do GPT conferida contra o repositório)
+## C2 — reaproveitamento seguro por casos (C1 concluída em 28/10/2026)
 
-Ordem: C1, C2, T28 (a I2d Leva 2 foi feita em 28/10). A T28 usa os dados da C1 e da C2 (habilidade 19 depende da 18 no `docs/mapa_capacidades.md`).
+Ordem: C2, T28 (a I2d Leva 2 foi feita em 28/10). A T28 usa os dados da C1 e da C2 (habilidade 19 depende da 18 no `docs/mapa_capacidades.md`). O desenho e o registro da implementação C1 ficam em `docs/c1_registro_casos_correcao.md`.
 
-- **C1.** Hoje a P5 registra só metadados do que aconteceu. Falta guardar a rota escolhida, o resultado do verificador (ok, problemas, inconclusivo) e **a correção do Flavio** (`corrigir rota`). Sem a correção não existe rótulo confiável; treinar com as próprias decisões só repete o que já se faz. Só registra, não age. Novo campo/local em `dados/` = lista de parada (c): uma pergunta de sim/não ao Flavio antes de implementar. Desenho: `docs/` novo, Opus alto.
-- **C2.** Dada uma pergunta nova, buscar casos parecidos e mostrá-los ao modelo como contexto. Medir (critério da habilidade 18); adotar só se superar o estado atual, como sugestão. Sem treino de pesos.
+- **C2.** Dada uma pergunta nova, buscar casos parecidos e mostrá-los ao modelo como contexto. Medir (critério da habilidade 18); adotar só se superar o estado atual, como sugestão. Sem treino de pesos. **Atenção (revisão da C1):** hoje o campo `verificacao` da C1 sai sempre `nao_verificada` (rotas sem verificador); o rótulo confiável é só a correção do Flavio. Ver "Limites conhecidos" em `docs/c1_registro_casos_correcao.md`.
 - **Não fazer agora:** treinar ou ajustar o LLM; pôr componente treinado dentro do portão; abrir mais de uma frente.
 
 ## R1 e CTX1 — linguagem natural e contexto no planejador (pedido do Flavio, 28/10/2026)

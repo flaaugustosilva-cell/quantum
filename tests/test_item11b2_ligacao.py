@@ -784,6 +784,7 @@ class TestR4(unittest.TestCase):
             "memory.py": None,
             "experiencias.py": None,
             "registro_casos.py": frozenset({"registrar_evento"}),
+            "registro_rotas.py": frozenset({"registrar_evento"}),
             "web_search.py": None,
             "caminhos_dados.py": None,
             "main.py": frozenset({"salvar_fatos"}),
@@ -832,6 +833,19 @@ class TestR4(unittest.TestCase):
             [(4, "abre arquivo para escrita")],
         )
 
+    def test_registro_rotas_so_pode_gravar_dentro_de_registrar_evento(self):
+        codigo = "\n".join([
+            "def registrar_evento(p):",
+            "    with open(p, 'a') as f:",
+            "        f.write('x')",
+            "def outra_funcao(p):",
+            "    open(p, 'w')",
+        ])
+        self.assertEqual(
+            _achados_r4_do_arquivo("registro_rotas.py", codigo),
+            [(5, "abre arquivo para escrita")],
+        )
+
     def test_o_projeto_real_passa_na_r4(self):
         relatorio = auditar(str(RAIZ_REAL))
         self.assertEqual(relatorio["contagem"]["R4"], 0)
@@ -844,7 +858,7 @@ class TestR4(unittest.TestCase):
         with patch.dict(auditoria_codigo.GRAVACAO_PERMITIDA, clear=True):
             relatorio = auditar(str(RAIZ_REAL))
         arquivos = {a["arquivo"] for a in relatorio["achados"] if a["regra"] == "R4"}
-        self.assertTrue({"autorizacao.py", "memory.py", "experiencias.py", "web_search.py",
+        self.assertTrue({"autorizacao.py", "memory.py", "experiencias.py", "registro_rotas.py", "web_search.py",
                          "caminhos_dados.py", "main.py"} <= arquivos)
 
     def projeto(self, arquivos):
@@ -891,7 +905,8 @@ class TestDocumentacao(unittest.TestCase):
     def test_projeto_nomeia_as_gravacoes_em_disco_aceitas(self):
         texto = (RAIZ_REAL / "PROJETO.md").read_text(encoding="utf-8")
         self.assertIn("Gravações em disco aceitas", texto)
-        for nome in ("memory.py", "experiencias.py", "registro_casos.py",
+        for nome in ("memory.py", "experiencias.py", "registro_casos.py", "registro_rotas.py",
+                     "quantum_casos_rotas.jsonl",
                      "quantum_casos.jsonl", "metadados", "web_search.py",
                      "salvar_fatos", "tavily_ultima.json", "R4"):
             self.assertIn(nome, texto)

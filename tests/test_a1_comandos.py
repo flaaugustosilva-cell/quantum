@@ -38,6 +38,8 @@ class TestSugestaoComando(unittest.TestCase):
             "bom dia",
             "qual a capital do Brasil?",
             "o que é um fato",
+            "Corrigiu tudo.",
+            "corrigi isso",
         ):
             with self.subTest(entrada=entrada):
                 self.assertIsNone(comandos.sugerir_comando(entrada))

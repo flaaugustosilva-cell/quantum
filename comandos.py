@@ -29,6 +29,7 @@ COMANDOS = (
     ("desfazer [código]", "Lista ou desfaz as alterações feitas nesta sessão, só com a sua confirmação digitada."),
     ("verificar ligado", "Liga a verificação das respostas."),
     ("verificar desligado", "Desliga a verificação das respostas."),
+    ("corrigir rota <rápido|inteligente|nuvem>", "Registra a rota corrigida da resposta anterior; não muda o modelo."),
     ("pensar ligado", "Liga o pensamento do modelo local (respostas melhores e mais lentas)."),
     ("pensar desligado", "Desliga o pensamento do modelo local (respostas mais rápidas)."),
     ("planejar ligado", "Liga o planejador: frases sem comando viram um plano de ferramentas (só nesta sessão)."),
@@ -39,6 +40,9 @@ COMANDOS = (
     ("usar automatico", "Liga o modo automático (escolhe o modelo sozinho)."),
     ("usar modelo <nome>", "Seleciona um modelo local."),
 )
+
+# Verbos comuns em frases normais ("corrigiu tudo"): não viram "Você quis dizer…?".
+_SEM_SUGESTAO = frozenset({"corrigir"})
 
 
 def sem_acentos(texto: str) -> str:
@@ -63,6 +67,8 @@ def sugerir_comando(entrada: str) -> str | None:
     opcoes: dict[str, str] = {}
     for comando, _ in COMANDOS:
         primeira_do_comando = comando.split()[0]
+        if primeira_do_comando in _SEM_SUGESTAO:
+            continue
         opcoes.setdefault(sem_acentos(primeira_do_comando), primeira_do_comando)
 
     if primeira in opcoes:

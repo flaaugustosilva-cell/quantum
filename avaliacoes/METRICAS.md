@@ -63,6 +63,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 
 | Versão | Testes | Resultado | Fonte |
 |---|---|---|---|
+| **v1.40.0** (ramo `c1-registro-rotas`, C1: desfechos/correções locais) | **2341** (+18; `tests/test_registro_rotas.py`, `tests/test_modo_automatico.py`, testes de memória e R3/R4) | **OK, 0 falhas (2 ignorados)** | Codex + Claude Code (28/10/2026, Windows 11, Python 3.14.8); revisão independente Opus: 0 crítico/alto |
 | **v1.38.0** (ramo `i2d-catalogo-planejador-leva1`, I2d Leva 1: catálogo do planejador ampliado) | **2265** (+22; `tests/test_i2_*`, `test_item10_*`, `test_t20b_*`) | **OK, 0 falhas (2 ignorados)** | Gemini (27/10: 45,7 s, Windows 11, Python 3.14.8); medição Ollama (`gemma4:e2b`) aguarda rodada do Flavio no PC |
 | **v1.37.0** (`8f81403`, P5: registro local de casos) | **2243** (+17; `tests/test_registro_casos.py` e testes de R3/R4) | **OK, 0 falhas (2 ignorados)** | Codex (26/10: 88,5 s, Windows 11, Python 3.14.8) |
 | **v1.38.1** (ramo `i2d-catalogo-planejador-leva1`, I2d Leva 1: correção do prompt após a tentativa 1) | **2268** (+3 em `tests/test_i2_planejador.py`) | **OK, 0 falhas (2 ignorados)** | Claude Code (27/10: 51,4 s, Windows 11, Python 3.14.8); `avaliar_planejador.py gemma4:e2b 2` tentativa 1 (v1.38.0) NÃO aprovada: `originais` 90%→89,8%/92% válidos (`analisar` após `ler`/`artigos` em A2, L3, R1); `leva1` 100%/100% acertos, `novos`, `ineditos`, `sintese` aprovados; tentativa 2 aguarda o Flavio |

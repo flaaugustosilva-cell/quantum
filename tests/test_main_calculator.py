@@ -22,6 +22,7 @@ class MemoriaFake:
         verificacao=None,
         provider=None,
         producer=None,
+        caso_id=None,
     ):
         registro = {"role": role, "content": content}
         if source is not None:
@@ -32,6 +33,8 @@ class MemoriaFake:
             registro["provider"] = provider
         if producer is not None:
             registro["producer"] = producer
+        if caso_id is not None:
+            registro["caso_id"] = caso_id
         self.mensagens.append(registro)
 
     def __len__(self):

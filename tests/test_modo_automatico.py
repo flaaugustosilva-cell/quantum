@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import MagicMock, Mock, patch
 
 import main
+import registro_rotas
 from tests import abrir_nucleo
 from ai_engine import AIEngine, ErroProvedor
 from autorizacao import FRASE_CONFIRMACAO, RISCO_IRREVERSIVEL
@@ -140,6 +141,133 @@ class TestA1SessaoInicialEDesligado(BaseModoAutomatico):
         # Cabeçalho "⚙ Automático →" não aparece
         saida = "\n".join(canal.saida)
         self.assertNotIn("⚙ Automático →", saida)
+
+
+class TestC1RegistroRotas(BaseModoAutomatico):
+    def ler_registros_rota(self):
+        caminho = os.path.join(self.pasta.name, "dados", "quantum_casos_rotas.jsonl")
+        with open(caminho, "r", encoding="utf-8") as arquivo:
+            return [json.loads(linha) for linha in arquivo]
+
+    def test_resposta_local_grava_rota_verificacao_e_uuid_na_memoria(self):
+        nucleo, _ = self.criar_nucleo()
+        nucleo.processar("Bom dia!")
+
+        [evento] = self.ler_registros_rota()
+        self.assertEqual(evento["rota_proposta"], "local_rapido")
+        self.assertEqual(evento["rota_usada"], "local_rapido")
+        self.assertEqual(evento["verificacao"], "nao_verificada")
+        usuario, quantum = nucleo.memoria.mensagens[-2:]
+        self.assertEqual(usuario["caso_id"], evento["caso_id"])
+        self.assertEqual(quantum["caso_id"], evento["caso_id"])
+        self.assertNotIn("Bom dia", json.dumps(evento, ensure_ascii=False))
+
+    def test_correcao_registra_rotulo_sem_executar_ou_trocar_a_rota(self):
+        nucleo, canal = self.criar_nucleo()
+        nucleo.processar("Bom dia!")
+        chamadas_locais = len(self.cliente_local.chamadas)
+        chamadas_nuvem = len(self.cliente_nuvem.chamadas)
+
+        nucleo.processar("corrigir rota inteligente")
+
+        eventos = self.ler_registros_rota()
+        self.assertEqual(len(eventos), 2)
+        self.assertEqual(eventos[1]["evento"], "correcao")
+        self.assertEqual(eventos[1]["caso_id"], eventos[0]["caso_id"])
+        self.assertEqual(eventos[1]["rota_corrigida"], "local_inteligente")
+        self.assertEqual(len(self.cliente_local.chamadas), chamadas_locais)
+        self.assertEqual(len(self.cliente_nuvem.chamadas), chamadas_nuvem)
+        self.assertFalse(nucleo.estado_automatico.ligado)
+        self.assertIn("não altera a rota", canal.texto())
+
+    def test_resposta_nova_fecha_a_janela_de_correcao(self):
+        nucleo, canal = self.criar_nucleo()
+        nucleo.processar("Bom dia!")
+        nucleo.processar("status")
+        nucleo.processar("corrigir rota nuvem")
+
+        self.assertEqual(len(self.ler_registros_rota()), 1)
+        self.assertIn("Não há uma resposta roteada imediatamente anterior", canal.texto())
+
+    def test_comando_de_rota_invalido_nao_vai_ao_modelo(self):
+        nucleo, canal = self.criar_nucleo()
+        with patch.object(nucleo.orquestrador, "executar") as executar:
+            nucleo.processar("corrigir rota talvez")
+        executar.assert_not_called()
+        self.assertIn("Uso: corrigir rota", canal.texto())
+
+    def test_variacoes_de_acento_maiuscula_e_pontuacao_sao_aceitas(self):
+        nucleo, _ = self.criar_nucleo()
+        nucleo.processar("Bom dia!")
+        nucleo.processar("  Corrigir ROTA Rápido! ")
+
+        eventos = self.ler_registros_rota()
+        self.assertEqual(eventos[1]["rota_corrigida"], "local_rapido")
+
+    def test_correcao_para_nuvem_com_automatico_ligado_nao_chama_nuvem_nem_portao(self):
+        nucleo, canal = self.criar_nucleo()
+        self.ligar_modo_automatico(nucleo, canal)
+        nucleo.processar("Bom dia!")
+        chamadas_nuvem = len(self.cliente_nuvem.chamadas)
+        subidas = nucleo.estado_automatico.subidas_realizadas
+
+        with patch.object(nucleo.orquestrador, "executar") as executar, \
+                patch.object(nucleo.portao, "propor") as portao:
+            nucleo.processar("corrigir rota nuvem")
+        executar.assert_not_called()
+        portao.assert_not_called()
+
+        eventos = self.ler_registros_rota()
+        self.assertEqual(eventos[-1]["rota_corrigida"], "nuvem_automatica")
+        self.assertEqual(len(self.cliente_nuvem.chamadas), chamadas_nuvem)
+        self.assertEqual(nucleo.estado_automatico.subidas_realizadas, subidas)
+
+    def test_evento_invalido_nao_impede_guardar_a_conversa(self):
+        nucleo, canal = self.criar_nucleo()
+        with patch("registro_rotas.montar_evento_desfecho", side_effect=ValueError):
+            nucleo.processar("Bom dia!")
+        self.assertIn("Resposta local simulada.", canal.texto())
+        self.assertEqual(len(nucleo.memoria.mensagens), 2)
+        self.assertNotIn("caso_id", nucleo.memoria.mensagens[-1])
+        self.assertIsNone(nucleo._caso_rota_pendente)
+
+    def test_ajuda_lista_o_comando_de_correcao(self):
+        nucleo, canal = self.criar_nucleo()
+        nucleo.processar("ajuda")
+        self.assertIn("corrigir rota <rápido|inteligente|nuvem>", canal.texto())
+
+    def test_falha_no_registro_nao_interrompe_a_resposta(self):
+        nucleo, canal = self.criar_nucleo()
+        with patch("registro_rotas.registrar_evento", return_value=registro_rotas.REGISTRO_FALHOU):
+            nucleo.processar("Bom dia!")
+        self.assertIn("Resposta local simulada.", canal.texto())
+        self.assertIn("a conversa não foi afetada", canal.texto())
+        self.assertEqual(len(nucleo.memoria.mensagens), 2)
+        self.assertIsNone(nucleo._caso_rota_pendente)
+
+    def test_nuvem_aprovada_grava_estado_sem_verificacao_cruzada(self):
+        nucleo, canal = self.criar_nucleo()
+        self.ligar_modo_automatico(nucleo, canal)
+        canal._respostas.append("s")
+        nucleo.processar("explique em detalhes a fotossíntese")
+
+        [evento] = self.ler_registros_rota()
+        self.assertEqual(evento["rota_proposta"], "nuvem_automatica")
+        self.assertEqual(evento["rota_usada"], "nuvem_automatica")
+        self.assertEqual(evento["verificacao"], "nao_verificada")
+        self.assertEqual(len(self.cliente_nuvem.chamadas), 1)
+
+    def test_recusa_da_subida_registra_descida_local_sem_chamar_nuvem(self):
+        nucleo, canal = self.criar_nucleo()
+        self.ligar_modo_automatico(nucleo, canal)
+        canal._respostas.append("n")
+        nucleo.processar("explique em detalhes a fotossíntese")
+
+        [evento] = self.ler_registros_rota()
+        self.assertEqual(evento["rota_proposta"], "nuvem_automatica")
+        self.assertEqual(evento["rota_usada"], "local_inteligente")
+        self.assertEqual(evento["verificacao"], "nao_verificada")
+        self.assertEqual(len(self.cliente_nuvem.chamadas), 0)
 
 
 class TestA2RegrasRigidasR1aR12(BaseModoAutomatico):

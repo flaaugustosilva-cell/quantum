@@ -56,7 +56,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
 
-- **Núcleo:** `janela.py` (T30 fase 1: janela tkinter que só espelha o terminal; perguntas e aprovações ficam no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre).
+- **Núcleo:** `janela.py` (T30 fase 1: janela tkinter que só espelha o terminal; perguntas e aprovações ficam no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre; desde a v1.39.0 propõe também `cve` e `analisar nuvem`, pelo mesmo portão).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: só metadados locais).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
@@ -166,7 +166,12 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   passa pelos mesmos filtros do `analisar` local, só é mostrada e nunca é gravada; a auditoria
   guarda o texto enviado (os argumentos), nunca a resposta. Esta é a exceção nomeada à regra
   "nada criado em modo local vai à nuvem": vale só para a pergunta digitada para este comando,
-  que aparece inteira na simulação.
+  que aparece inteira na simulação. **Pelo planejador (I2d Leva 2, v1.39.0):** com `planejar ligado`, o passo
+  `analisar_nuvem` (sem argumentos, nível 2) só vale como último passo logo depois de `pesquisar` ou `wikipedia`
+  do mesmo plano e só se o pedido, fora de aspas, pedir a nuvem ("na nuvem", "pela nuvem", "cloud"…); depois de
+  `biblioteca` o plano é recusado. A pergunta continua digitada no terminal na hora (nunca vem do modelo nem do
+  pedido), o caminho é o mesmo do comando (portão, frase, trava de dado pessoal) e a auditoria grava
+  `MOTIVO_ANALISE_NUVEM_PLANO`. Desenho: `docs/i2d_catalogo_planejador.md`, Leva 2.
 - **Síntese em cenários na nuvem (S1, via a de duas chamadas, v1.27.0; LIGADA na v1.28.0 depois da tentativa 2 aprovada, E8):**
   o comando `sintetizar nuvem <números>` manda ao **Ollama Cloud, modelo fixo `gemma4:31b`** (as mesmas
   condições do `analisar nuvem`) ATÉ DUAS mensagens. A 1ª (extração) leva: as instruções fixas do
@@ -219,7 +224,10 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   **só** o código, validado por regex fechada com dígitos ASCII (nunca texto livre), e só depois do
   `s`/`sim` do Flavio (D9-b, nível 2); o freio `parar` recusa antes da pergunta. Nada de histórico, nome,
   fatos nem chaves. A resposta é limpa, limitada e só mostrada: não vai a modelo, memória, fatos nem
-  `ultima_fonte`. O NVD fica fora de `PROVEDORES_NUVEM` (como Tavily e Jina), do planejador (I2) e da A2.
+  `ultima_fonte`. O NVD fica fora de `PROVEDORES_NUVEM` (como Tavily e Jina) e da A2. **Desde a v1.39.0 (I2d
+  Leva 2)** o planejador pode propor o passo `cve`, só com um código `CVE-AAAA-NNNN` escrito INTEIRO no pedido limpo
+  e no digitado (o modelo não inventa nem disfarça código), renormalizado na execução e com o mesmo s/n do portão;
+  `cve` conta no limite de 3 passos que saem do computador e um `analisar` logo depois dele é retirado com aviso.
 - **Verificação cruzada (T18a; filtro P1 e auditoria na P3, v1.33.3):** a resposta do Ollama Cloud é conferida pelo
   Groq e a do Groq pelo Ollama Cloud (`VERIFICADOR_DE` em `ai_engine.py`);
   nunca por ela mesma. Só a pergunta atual e a resposta vão ao verificador:
@@ -340,8 +348,8 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `tests/test_i2_ollama_plano.py` (os testes que provam a validação, o s/n a cada passo que sai do
   computador, o modelo fixo, que o plano nunca volta ao modelo e que o planejador só fala com o
   Ollama local, sem modelo "cloud"). Os trechos que aplicam essas regras fora do arquivo
-  (`Nucleo._tentar_plano`, `_executar_plano`, `_executar_passo`, `_aviso_sintese_indisponivel` e
-  `_sintetizar_do_plano` no `main.py` e `OllamaProvider.gerar_plano` no `ai_engine.py`) seguem a mesma
+  (`Nucleo._tentar_plano`, `_executar_plano`, `_executar_passo`, `_aviso_sintese_indisponivel`,
+  `_aviso_analise_nuvem_indisponivel` e `_sintetizar_do_plano` no `main.py` e `OllamaProvider.gerar_plano` no `ai_engine.py`) seguem a mesma
   regra de revisão;
 - `auditoria_codigo.py` (a auditoria do próprio código, T20b: a lista fechada do que pode ser
   lido do disco e do que nunca é lido) e `tests/test_t20b_auditoria_codigo.py` (os testes que

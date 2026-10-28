@@ -76,12 +76,17 @@ ARQUIVO_CASOS_SINTESE = os.path.join(
 ARQUIVO_CASOS_LEVA1 = os.path.join(
     PASTA_PROJETO, "tests", "fixtures_i2", "casos_leva1.json"
 )
+# I2d Leva 2 (L11): `cve` e `analisar_nuvem`.
+ARQUIVO_CASOS_LEVA2 = os.path.join(
+    PASTA_PROJETO, "tests", "fixtures_i2", "casos_leva2.json"
+)
 CONJUNTOS = (
     ("originais", ARQUIVO_CASOS),
     ("novos", ARQUIVO_CASOS_NOVOS),
     ("ineditos", ARQUIVO_CASOS_INEDITOS),
     ("sintese", ARQUIVO_CASOS_SINTESE),
     ("leva1", ARQUIVO_CASOS_LEVA1),
+    ("leva2", ARQUIVO_CASOS_LEVA2),
 )
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 

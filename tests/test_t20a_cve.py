@@ -349,10 +349,15 @@ class TestPrivacidadeEArquitetura(unittest.TestCase):
             if isinstance(no, ast.Call) and isinstance(no.func, ast.Name):
                 self.assertNotIn(no.func.id, {"eval", "exec", "open", "print", "input"})
 
-    def test_o_comando_nao_esta_no_planejador_nem_na_a2(self):
+    def test_o_comando_nao_esta_na_a2_e_no_planejador_so_pelo_portao(self):
+        # I2d Leva 2 (v1.39.0): o planejador pode propor `cve`, só nível 2 (s/n do
+        # portão), com destino NVD e um único argumento (o código). A A2 continua sem.
         from planejador import CATALOGO as CATALOGO_PLANEJADOR
         from proposta_comando import identificar_proposta
-        self.assertNotIn("cve", CATALOGO_PLANEJADOR)
+        self.assertEqual(CATALOGO_PLANEJADOR["cve"].nivel, 2)
+        self.assertEqual(CATALOGO_PLANEJADOR["cve"].destino, "NVD")
+        self.assertEqual(CATALOGO_PLANEJADOR["cve"].argumentos, (("codigo", 20),))
+        self.assertEqual(CATALOGO_PLANEJADOR["cve"].argumentos_opcionais, ())
         self.assertIsNone(identificar_proposta(f"cve {CODIGO}"))
         self.assertIsNone(identificar_proposta(f"consulte o {CODIGO} no nvd"))
 

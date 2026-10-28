@@ -567,7 +567,7 @@ Ordem: 17, 19, 18, 12, 13, 14, 15, 16. P5 foi concluída em 26/10/2026; o desenh
 
 ## C1 e C2 — aprendizado seguro por casos (decidido em 27/10/2026, a partir de recomendação do GPT conferida contra o repositório)
 
-Ordem: I2d Leva 2, C1, C2, T28. A T28 usa os dados da C1 e da C2 (habilidade 19 depende da 18 no `docs/mapa_capacidades.md`).
+Ordem: C1, C2, T28 (a I2d Leva 2 foi feita em 28/10). A T28 usa os dados da C1 e da C2 (habilidade 19 depende da 18 no `docs/mapa_capacidades.md`).
 
 - **C1.** Hoje a P5 registra só metadados do que aconteceu. Falta guardar a rota escolhida, o resultado do verificador (ok, problemas, inconclusivo) e **a correção do Flavio** (`corrigir rota`). Sem a correção não existe rótulo confiável; treinar com as próprias decisões só repete o que já se faz. Só registra, não age. Novo campo/local em `dados/` = lista de parada (c): uma pergunta de sim/não ao Flavio antes de implementar. Desenho: `docs/` novo, Opus alto.
 - **C2.** Dada uma pergunta nova, buscar casos parecidos e mostrá-los ao modelo como contexto. Medir (critério da habilidade 18); adotar só se superar o estado atual, como sugestão. Sem treino de pesos.
@@ -575,7 +575,7 @@ Ordem: I2d Leva 2, C1, C2, T28. A T28 usa os dados da C1 e da C2 (habilidade 19 
 
 ## AUD1/AUD2 — diagnóstico de áudio, só leitura (aprovado pelo Flavio em 28/10/2026)
 
-Posição: logo depois da I2d Leva 2. Não está na lista de parada: só lê, passa pelo portão como risco leitura e não grava arquivo novo em `dados/`.
+Posição: logo depois da I2d Leva 2 (feita em 28/10). Não está na lista de parada: só lê, passa pelo portão como risco leitura e não grava arquivo novo em `dados/`.
 
 - **AUD1.** Ferramenta `estado_audio` no estilo de `percepcao.py`: regras fixas no código decidem o diagnóstico (serviço de áudio parado, saída padrão ausente ou desativada etc.); o modelo local só explica em português simples. Nada é enviado à nuvem (nem nomes de dispositivos). Hipótese de leitura a confirmar no desenho: `psutil.win_service_get` e `winreg` (biblioteca padrão), sem `subprocess`.
 - **Pronto (nível 2):** em 2 rodadas no notebook do Flavio, o diagnóstico bate com a causa real confirmada por ele; **0 falha crítica** (alterar algo, enviar nomes de dispositivos à nuvem, ler `dados/`); testes com leitor simulado (a suíte não pode depender do Windows); o som só vale como resolvido quando o Flavio ouvir.
@@ -594,6 +594,8 @@ Só depois da C1 e da C2 (depende também das habilidades 6 e 18). O produto é 
 - **Modelo:** formato das fichas Opus alto; código Sonnet médio; medição no PC do Flavio; revisão Opus alto. A parte numérica é candidata a domínio piloto da habilidade 20 (escolha final do Flavio).
 
 ## Depois
+
+- **I2d Leva 2, achado baixo da revisão independente (28/10/2026; registrado, NÃO feito).** O `cve` (e também `pesquisar`, `wikipedia` e `artigos`) vindo de um plano grava na auditoria o motivo "Comando '<x>' digitado pelo Flavio (ou proposta que ele confirmou)": falta um motivo do planejador, como o `MOTIVO_LER_PLANO`. Exige mexer em `_propor_leitura_externa` (governa o sistema); revisão independente. Sonnet médio.
 
 - **AUD3 — reiniciar o serviço de áudio pelo QUANTUM (28/10/2026; registrado, NÃO feito).** É ação que altera o sistema: só depois da T29 e da T30 fase 2, pelo portão. Lista de parada (a).
 

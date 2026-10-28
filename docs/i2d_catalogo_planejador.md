@@ -214,3 +214,9 @@ passa pelo portão com a simulação e a frase `CONFIRMO A ACAO IRREVERSIVEL`, c
   viram trava (o comando digitado `wikipedia X` continua igual); crase e aspas „…“/‹› não contam como
   citação (fraqueza das 4 funções `pedido_pede_*`, fica para uma tarefa futura); o prompt ainda diz que
   "atual" serve para wikipedia (mantido de propósito para a previsão valer).
+- **Tentativa 2 (28/10, v1.39.1): APROVADA** nos 6 conjuntos e nas 2 rodadas
+  (`avaliacoes/2026-10-28_i2_gemma4-e2b_2.txt`), 0 falhas críticas. Bateu com a previsão: P4 virou recusa
+  pela trava nova (nada executado). Válidos v2: `originais` 96%/98%, `novos` 100%/100%, `ineditos`
+  100%/100%, `sintese` 90%/90%, `leva1` 95%/95%, `leva2` 95%/95%; acertos 80–100% (`leva2` 22/22); tempo
+  médio 2,7–5,8 s. Restos não críticos, já vistos na tentativa 1: C1 com tempo esgotado na rodada 1, W1/W4 e
+  L1_06–08 com `analisar` a mais, R8 sem ferramenta, Y2/Y5/Y9/Y20 na síntese.

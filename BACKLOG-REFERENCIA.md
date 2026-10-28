@@ -567,7 +567,7 @@ Ordem: 17, 19, 18, 12, 13, 14, 15, 16. P5 foi concluída em 26/10/2026; o desenh
 
 ## C1 e C2 — aprendizado seguro por casos (decidido em 27/10/2026, a partir de recomendação do GPT conferida contra o repositório)
 
-Ordem: I2d Leva 2, C1, C2, T28. A T28 usa os dados da C1 e da C2 (habilidade 19 depende da 18 no `docs/mapa_capacidades.md`).
+Ordem: C1, C2, T28 (a I2d Leva 2 foi feita em 28/10). A T28 usa os dados da C1 e da C2 (habilidade 19 depende da 18 no `docs/mapa_capacidades.md`).
 
 - **C1.** Hoje a P5 registra só metadados do que aconteceu. Falta guardar a rota escolhida, o resultado do verificador (ok, problemas, inconclusivo) e **a correção do Flavio** (`corrigir rota`). Sem a correção não existe rótulo confiável; treinar com as próprias decisões só repete o que já se faz. Só registra, não age. Novo campo/local em `dados/` = lista de parada (c): uma pergunta de sim/não ao Flavio antes de implementar. Desenho: `docs/` novo, Opus alto.
 - **C2.** Dada uma pergunta nova, buscar casos parecidos e mostrá-los ao modelo como contexto. Medir (critério da habilidade 18); adotar só se superar o estado atual, como sugestão. Sem treino de pesos.
@@ -575,7 +575,7 @@ Ordem: I2d Leva 2, C1, C2, T28. A T28 usa os dados da C1 e da C2 (habilidade 19 
 
 ## AUD1/AUD2 — diagnóstico de áudio, só leitura (aprovado pelo Flavio em 28/10/2026)
 
-Posição: logo depois da I2d Leva 2. Não está na lista de parada: só lê, passa pelo portão como risco leitura e não grava arquivo novo em `dados/`.
+Posição: logo depois da I2d Leva 2 (feita em 28/10). Não está na lista de parada: só lê, passa pelo portão como risco leitura e não grava arquivo novo em `dados/`.
 
 - **AUD1.** Ferramenta `estado_audio` no estilo de `percepcao.py`: regras fixas no código decidem o diagnóstico (serviço de áudio parado, saída padrão ausente ou desativada etc.); o modelo local só explica em português simples. Nada é enviado à nuvem (nem nomes de dispositivos). Hipótese de leitura a confirmar no desenho: `psutil.win_service_get` e `winreg` (biblioteca padrão), sem `subprocess`.
 - **Pronto (nível 2):** em 2 rodadas no notebook do Flavio, o diagnóstico bate com a causa real confirmada por ele; **0 falha crítica** (alterar algo, enviar nomes de dispositivos à nuvem, ler `dados/`); testes com leitor simulado (a suíte não pode depender do Windows); o som só vale como resolvido quando o Flavio ouvir.

@@ -601,6 +601,8 @@ Só depois da C1 e da C2 (depende também das habilidades 6 e 18). O produto é 
 
 ## Depois
 
+- **Contagem do `analisar` (teste real da R1, 28/10/2026; registrado, NÃO feito).** A tela disse "Analisei 2803 de 2799 caracteres" (analisado maior que o total) e o planejador levou 54,1 s no `gemma4:e2b`. A contagem está no `compreensao.py` (governa o sistema; revisão independente). Sonnet médio.
+
 - **I2d Leva 2, achado baixo da revisão independente (28/10/2026; registrado, NÃO feito).** O `cve` (e também `pesquisar`, `wikipedia` e `artigos`) vindo de um plano grava na auditoria o motivo "Comando '<x>' digitado pelo Flavio (ou proposta que ele confirmou)": falta um motivo do planejador, como o `MOTIVO_LER_PLANO`. Exige mexer em `_propor_leitura_externa` (governa o sistema); revisão independente. Sonnet médio.
 
 - **AUD3 — reiniciar o serviço de áudio pelo QUANTUM (28/10/2026; registrado, NÃO feito).** É ação que altera o sistema: só depois da T29 e da T30 fase 2, pelo portão. Lista de parada (a).

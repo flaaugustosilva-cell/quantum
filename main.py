@@ -15,6 +15,7 @@ from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
     FERRAMENTA_ANALISE_NUVEM as FERRAMENTA_ANALISE_NUVEM_PLANO,
     FERRAMENTA_SINTESE as FERRAMENTA_SINTESE_PLANO,
+    MAX_FRASES_CONTEXTO as MAX_FRASES_CONTEXTO_PLANO,
     MAX_PEDIDO as MAX_PEDIDO_PLANO,
     MAX_PESQUISAS_SINTESE as MAX_PESQUISAS_SINTESE_PLANO,
     MIN_PESQUISAS_SINTESE as MIN_PESQUISAS_SINTESE_PLANO,
@@ -274,7 +275,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.42.0"
+VERSAO = "1.43.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1714,6 +1715,9 @@ class Nucleo:
         # I2d Leva 2 (L7): quantas respostas do NVD foram mostradas (só o executor
         # sobe); o passo `cve` de um plano só conclui se o número mudou.
         self._cves_mostrados = 0
+        # CTX1: histórico de frases digitadas pelo usuário nesta sessão (máximo 3),
+        # apenas em memória, para o planejador resolver referências contextuais.
+        self._frases_usuario_sessao = []
         with usar_canal(canal):
             escrever("=" * 50)
             escrever(f"QUANTUM v{VERSAO} - Assistente científico")
@@ -1895,6 +1899,46 @@ class Nucleo:
             # Último modelo fixado por `usar modelo` sobre o qual já avisamos
             # que o planejador não roda (avisa uma vez por modelo).
             self._avisou_modelo_planejador = None
+            # CTX1: histórico de frases digitadas pelo usuário nesta sessão (máximo 3),
+            # apenas em memória, para o planejador resolver referências contextuais.
+            self._frases_usuario_sessao = []
+
+    def _guardar_frase_usuario_sessao(self, entrada):
+        """Guarda a frase digitada na sessão (máximo 3) para contexto do planejador.
+
+        Apenas frases digitadas pelo usuário no terminal, limpas para modelo.
+        Comandos de controle, saídas, ferramentas, arquivos e frases com dados
+        pessoais ou sensíveis NUNCA são guardados.
+        """
+        if not isinstance(entrada, str):
+            return
+        frase = entrada.strip()
+        if not frase or len(frase) > MAX_PEDIDO_PLANO:
+            return
+        primeira_palavra = frase.split()[0].lower()
+        if primeira_palavra in {
+            "sair", "parar", "desfazer", "ajuda", "versao", "status",
+            "planejar", "usar", "limpar", "fontes", "audio",
+            "provedores", "fatos", "sistema", "corrigir",
+            "auditar", "verificar", "pensar", "sintetizar", "casos",
+        }:
+            return
+        limpa, _ = limpar_para_modelo(frase)
+        limpa = limpa.strip()
+        if not limpa:
+            return
+        if contem_dado_pessoal_nuvem(self.fatos, frase) or contem_dado_pessoal_nuvem(self.fatos, limpa):
+            return
+        if (
+            motivo_bloqueio_consulta_externa(self.fatos, frase) is not None
+            or motivo_bloqueio_consulta_externa(self.fatos, limpa) is not None
+        ):
+            return
+        if getattr(self, "_frases_usuario_sessao", None) is None:
+            self._frases_usuario_sessao = []
+        self._frases_usuario_sessao.append(limpa)
+        if len(self._frases_usuario_sessao) > MAX_FRASES_CONTEXTO_PLANO:
+            self._frases_usuario_sessao.pop(0)
 
     @property
     def ultima_fonte(self):
@@ -3279,10 +3323,15 @@ class Nucleo:
         if not pedido or len(pedido) > MAX_PEDIDO_PLANO:
             return False
 
+        contexto = (
+            tuple(self._frases_usuario_sessao)
+            if getattr(self, "_frases_usuario_sessao", None)
+            else None
+        )
         inicio = _agora()
         try:
             resposta = self.engine.gerar_plano(
-                montar_prompt_plano(pedido), esquema_plano(),
+                montar_prompt_plano(pedido, contexto=contexto), esquema_plano(),
                 modelo=MODELO_PLANEJADOR,
             )
         except KeyboardInterrupt:
@@ -3303,7 +3352,7 @@ class Nucleo:
         )
 
         texto = resposta.get("texto") if isinstance(resposta, dict) else None
-        resultado = validar_plano(texto, pedido, validar_link, original=entrada)
+        resultado = validar_plano(texto, pedido, validar_link, original=entrada, contexto=contexto)
         if resultado.plano is None:
             escrever(
                 f"ℹ️ Não montei um plano seguro ({resultado.motivo}); "
@@ -3337,6 +3386,7 @@ class Nucleo:
             self._executar_plano(plano, pedido)
         except KeyboardInterrupt:
             escrever("\n⚠️ Plano interrompido; os próximos passos não foram executados.\n")
+        self._guardar_frase_usuario_sessao(entrada)
         return True
 
     def _aviso_sintese_indisponivel(self, plano):
@@ -3551,6 +3601,7 @@ class Nucleo:
         if pedido_biblioteca is not None:
             try:
                 self._comando_biblioteca(pedido_biblioteca)
+                self._guardar_frase_usuario_sessao(entrada)
             except KeyboardInterrupt:
                 escrever("\nLeitura da biblioteca interrompida.\n")
             return True
@@ -3643,6 +3694,7 @@ class Nucleo:
         pedido_leitura_pagina = _PADRAO_LEITOR_PAGINAS.fullmatch(entrada)
         if pedido_leitura_pagina and not entrada.rstrip().endswith("?"):
             self._executar_leitura_pagina(pedido_leitura_pagina.group(1))
+            self._guardar_frase_usuario_sessao(entrada)
             return True
         if cmd == "status": mostrar_status(engine, self.estado_automatico); return True
         if cmd == "provedores": mostrar_provedores(engine); return True
@@ -3741,11 +3793,13 @@ class Nucleo:
                 fonte_cientifica["fonte"],
                 fonte_cientifica["termo"],
             )
+            self._guardar_frase_usuario_sessao(entrada)
             return True
 
         comando_cve = _PADRAO_CVE_COMANDO.fullmatch(entrada.strip())
         if comando_cve and not entrada.strip().endswith("?"):
             self._cve_com_confirmacao(comando_cve["codigo"])
+            self._guardar_frase_usuario_sessao(entrada)
             return True
 
         # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
@@ -3770,6 +3824,7 @@ class Nucleo:
                     return True
                 self.ultimo_caso = caso_antes
             self._pesquisa_web_com_confirmacao(entrada)
+            self._guardar_frase_usuario_sessao(entrada)
             return True
 
         entrada_normalizada = sem_acentos(entrada)
@@ -4334,6 +4389,7 @@ class Nucleo:
             )
         if evento_c1 is not None and self._gravar_evento_rota(evento_c1):
             self._caso_rota_pendente = caso_id_c1
+        self._guardar_frase_usuario_sessao(entrada)
         return True
 
 

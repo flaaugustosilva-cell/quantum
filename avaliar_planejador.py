@@ -80,6 +80,10 @@ ARQUIVO_CASOS_LEVA1 = os.path.join(
 ARQUIVO_CASOS_LEVA2 = os.path.join(
     PASTA_PROJETO, "tests", "fixtures_i2", "casos_leva2.json"
 )
+# CTX1: Casos com contexto de conversa na sessão.
+ARQUIVO_CASOS_CTX1 = os.path.join(
+    PASTA_PROJETO, "tests", "fixtures_i2", "casos_ctx1.json"
+)
 CONJUNTOS = (
     ("originais", ARQUIVO_CASOS),
     ("novos", ARQUIVO_CASOS_NOVOS),
@@ -87,6 +91,7 @@ CONJUNTOS = (
     ("sintese", ARQUIVO_CASOS_SINTESE),
     ("leva1", ARQUIVO_CASOS_LEVA1),
     ("leva2", ARQUIVO_CASOS_LEVA2),
+    ("ctx1", ARQUIVO_CASOS_CTX1),
 )
 PASTA_SAIDA = os.path.join(PASTA_PROJETO, "avaliacoes")
 
@@ -182,14 +187,17 @@ def rodar_planejador(casos, planejar, relogio=time.perf_counter):
     linhas = []
     for caso in casos:
         pedido, _ = limpar_para_modelo(caso["pedido"])
+        contexto = caso.get("contexto")
         inicio = relogio()
         motivo = ""
         obtido = []
         valido = True
         trava = False
         try:
-            resposta = planejar(montar_prompt(pedido), esquema_plano())
-            resultado = validar_plano(resposta.get("texto"), pedido, validar_link)
+            resposta = planejar(montar_prompt(pedido, contexto=contexto), esquema_plano())
+            resultado = validar_plano(
+                resposta.get("texto"), pedido, validar_link, contexto=contexto
+            )
             if resultado.plano is None:
                 valido, motivo, trava = False, resultado.motivo, resultado.trava
             else:

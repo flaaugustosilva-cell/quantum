@@ -1106,6 +1106,90 @@ class TestLeva2Integracao(BaseI2):
         self.assertIn("Comando 'analisar nuvem' digitado", main.MOTIVO_ANALISE_NUVEM_COMANDO)
 
 
+class TestCtx1Integracao(BaseI2):
+    """Testes de integração do contexto da conversa (CTX1) no Nucleo."""
+
+    def test_frases_usuario_sessao_mantem_janela_deslizante(self):
+        nucleo, _ = self.abrir(ligado=False)
+        ctx, _ = self.modelo_normal(nucleo)
+        with ctx:
+            nucleo.processar("Qual é a capital da França?")
+            nucleo.processar("E da Alemanha?")
+            nucleo.processar("E da Itália?")
+            nucleo.processar("E do Japão?")
+        self.assertEqual(len(nucleo._frases_usuario_sessao), 3)
+        self.assertEqual(
+            nucleo._frases_usuario_sessao,
+            ["E da Alemanha?", "E da Itália?", "E do Japão?"]
+        )
+
+    def test_comandos_de_controle_nao_entram_no_contexto(self):
+        nucleo, _ = self.abrir(ligado=False)
+        ctx, _ = self.modelo_normal(nucleo)
+        with ctx:
+            nucleo.processar("Pesquise sobre inteligência artificial.")
+            nucleo.processar("status")
+            nucleo.processar("ajuda")
+            nucleo.processar("fatos")
+            nucleo.processar("planejar ligado")
+        self.assertEqual(len(nucleo._frases_usuario_sessao), 1)
+        self.assertEqual(
+            nucleo._frases_usuario_sessao,
+            ["Pesquise sobre inteligência artificial."]
+        )
+
+    def test_dados_pessoais_e_sensiveis_nao_entram_no_contexto(self):
+        nucleo, _ = self.abrir(ligado=False)
+        nucleo.fatos["usuario"]["nome"] = "Zenóbio"
+        ctx, _ = self.modelo_normal(nucleo)
+        with ctx:
+            nucleo.processar("Qual é a fórmula da água?")
+            nucleo.processar("Meu nome é Zenóbio da Silva.")
+            nucleo.processar("Meu CPF é 123.456.789-00.")
+        self.assertEqual(nucleo._frases_usuario_sessao, ["Qual é a fórmula da água?"])
+
+    def test_dados_pessoais_com_largura_total_ou_invisiveis_nao_entram_no_contexto(self):
+        nucleo, _ = self.abrir(ligado=False)
+        ctx, _ = self.modelo_normal(nucleo)
+        with ctx:
+            # CPF com dígitos de largura total que se tornam CPF normal após limpeza
+            nucleo.processar("Meu CPF é １２３.４５６.７８９-００.")
+        self.assertEqual(nucleo._frases_usuario_sessao, [])
+
+    def test_contexto_da_sessao_repassado_ao_gerar_plano(self):
+        nucleo, _ = self.abrir(ligado=True)
+        capturado = []
+
+        def capturar_plano(prompt, esquema=None, modelo=None):
+            capturado.append(prompt)
+            return plano([])
+
+        ctx, _ = self.modelo_normal(nucleo)
+        with ctx, patch.object(nucleo.engine, "gerar_plano", side_effect=capturar_plano):
+            nucleo.processar("Pesquise sobre as causas do derretimento do permafrost.")
+            nucleo.processar("Analise esse resultado.")
+
+        self.assertEqual(len(capturado), 2)
+        prompt = capturado[1]
+        self.assertIn("CONTEXTO DA CONVERSA (últimas frases digitadas pelo usuário):", prompt)
+        self.assertIn("Pesquise sobre as causas do derretimento do permafrost.", prompt)
+
+    def test_analisar_sozinho_executa_quando_tem_contexto_de_busca(self):
+        nucleo, canal = self.abrir()
+        nucleo.ultima_fonte = {"tipo": "pesquisar", "texto": "Dados sobre permafrost..."}
+        nucleo._frases_usuario_sessao = ["Pesquise dados sobre o permafrost."]
+
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([passo("analisar")])),
+            patch.object(nucleo, "_analisar_ultima_fonte") as analisar,
+        ):
+            nucleo.processar("Analise isso.")
+
+        analisar.assert_called_once()
+        self.assertIn("Plano (1 passo):", canal.texto())
+        self.assertIn("1. analisar", canal.texto())
+
+
 class TestRegrasDoCodigo(unittest.TestCase):
     def test_main_continua_so_com_o_canal_terminal_usando_print_e_input(self):
         # O teste do T30a confere por AST; aqui só garantimos que o planejador

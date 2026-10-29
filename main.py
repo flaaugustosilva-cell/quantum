@@ -163,6 +163,7 @@ from registro_casos import (
     montar_evento,
     registrar_evento,
 )
+import reaproveitamento_casos
 import registro_rotas
 from consulta_cve import NVD_API, buscar_cve, normalizar_codigo
 from fontes_cientificas import (
@@ -273,7 +274,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.41.0"
+VERSAO = "1.42.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1704,6 +1705,8 @@ class Nucleo:
         # C1: só a última resposta roteada da sessão pode receber correção.
         self._caso_rota_pendente = None
         self._avisos_registro_rotas = set()
+        # C2: cache do banco de casos reaproveitados por similaridade.
+        self._banco_casos_c2 = None
         # S1: últimas pesquisas relevantes da sessão (só memória do programa;
         # governa o sistema, ver PROJETO.md: é daqui que a síntese tira o texto).
         self.pesquisas_sessao = []
@@ -2891,6 +2894,7 @@ class Nucleo:
         if evento is None:
             return False
         estado = registro_rotas.registrar_evento(evento)
+        self._banco_casos_c2 = None
         if estado == registro_rotas.REGISTRO_GRAVADO:
             return True
         if estado in self._avisos_registro_rotas:
@@ -2928,6 +2932,39 @@ class Nucleo:
                 "\n✓ Correção registrada. Ela não altera a rota nem libera "
                 "envio à nuvem.\n"
             )
+
+    def _mostrar_casos_semelhantes(self, pergunta):
+        """Busca casos anteriores semelhantes e mostra a rota sugerida (C2)."""
+        pergunta = (pergunta or "").strip()
+        if not pergunta:
+            escrever("\nUso: casos semelhantes <pergunta>\n")
+            return True
+        if self._banco_casos_c2 is None:
+            self._banco_casos_c2 = reaproveitamento_casos.carregar_banco_casos(fatos=self.fatos)
+        casos = self._banco_casos_c2
+        semelhantes = reaproveitamento_casos.buscar_casos_semelhantes(pergunta, casos, limite=3)
+        if not semelhantes:
+            escrever(f"\nNenhum caso anterior semelhante encontrado para: «{pergunta}»\n")
+            return True
+        escrever(f"\nCasos anteriores semelhantes para «{pergunta}»:")
+        for caso, score in semelhantes:
+            origem_txt = " (correção humana)" if caso.origem == "correcao" else ""
+            escrever(f"  • «{caso.pergunta}» → Rota: {caso.rota}{origem_txt} [similaridade: {score:.2f}]")
+
+        sugestao = reaproveitamento_casos.sugerir_rota_por_casos(
+            pergunta,
+            self.engine,
+            casos=casos,
+            fatos=self.fatos,
+            memoria=self.memoria,
+            estado=self.estado_automatico,
+        )
+        if sugestao:
+            escrever(f"\nRota sugerida pelo modelo local: {sugestao['rota']}")
+            escrever(f"Status da sugestão: {sugestao['motivo']}\n")
+        else:
+            escrever("\nNão foi possível obter a sugestão do modelo local.\n")
+        return True
 
     def _registrar_caso(self, tipo, consulta, situacao, motivo=None, fontes=None):
         """Guarda o último caso de fonte externa (Tarefa C), só com metadados.
@@ -3004,6 +3041,8 @@ class Nucleo:
                 mostrar_provedores(self.engine)
             elif proposta.comando == "fatos":
                 mostrar_fatos(self.fatos)
+            elif proposta.comando == "casos semelhantes":
+                self._mostrar_casos_semelhantes(proposta.argumento)
             elif proposta.comando == "buscar experiencia":
                 encontrados = experiencias.buscar_experiencias(proposta.argumento)
                 if not encontrados:
@@ -3612,6 +3651,10 @@ class Nucleo:
         if cmd in ("audio", "audio status", "diagnostico audio"):
             mostrar_estado_audio(portao, engine=engine, explicar=False)
             return True
+        if cmd == "casos semelhantes" or cmd.startswith("casos semelhantes "):
+            termo = entrada[len("casos semelhantes"):].strip()
+            self._mostrar_casos_semelhantes(termo)
+            return True
         if cmd in ("audio explicar", "diagnostico audio explicar"):
             mostrar_estado_audio(portao, engine=engine, explicar=True)
             return True
@@ -3712,6 +3755,7 @@ class Nucleo:
             "wikipedia",
             "artigos",
             "buscar experiencia",
+            "casos semelhantes",
         }:
             return self._tratar_proposta(proposta)
 
@@ -3863,6 +3907,32 @@ class Nucleo:
                     estado=self.estado_automatico,
                     chave_configurada=tem_chave,
                 )
+                if porta == PORTA_LOCAL_INTELIGENTE and motivo == "pergunta comum":
+                    if self._banco_casos_c2 is None:
+                        self._banco_casos_c2 = reaproveitamento_casos.carregar_banco_casos(fatos=self.fatos)
+                    sugestao_c2 = reaproveitamento_casos.sugerir_rota_por_casos(
+                        entrada_texto,
+                        self.engine,
+                        casos=self._banco_casos_c2,
+                        fatos=self.fatos,
+                        memoria=self.memoria,
+                        estado=self.estado_automatico,
+                    )
+                    if sugestao_c2 and sugestao_c2.get("rota"):
+                        rota_sug = sugestao_c2["rota"]
+                        if rota_sug == "local_rapido":
+                            porta = PORTA_LOCAL_RAPIDO
+                            motivo = "sugestão por casos semelhantes: local rápido"
+                        elif (
+                            rota_sug == "nuvem_automatica"
+                            and self.estado_automatico.ligado
+                            and tem_chave
+                            and not getattr(self.estado_automatico, "subida_suspensa", False)
+                            and not getattr(self.estado_automatico, "freio_acionado", False)
+                            and getattr(self.estado_automatico, "subidas_realizadas", 0) < getattr(self.estado_automatico, "limite_subidas", 20)
+                        ):
+                            porta = PORTA_NUVEM
+                            motivo = "sugestão por casos semelhantes: subida à nuvem"
                 if porta == PORTA_LOCAL_RAPIDO and self.planejador_ligado:
                     # I2: com o planejador ligado (sempre o MODELO_PLANEJADOR),
                     # o chat não troca para o modelo rápido: trocar de modelo a

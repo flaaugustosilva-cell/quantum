@@ -31,6 +31,7 @@ COMANDOS = (
     ("verificar ligado", "Liga a verificação das respostas."),
     ("verificar desligado", "Desliga a verificação das respostas."),
     ("corrigir rota <rápido|inteligente|nuvem>", "Registra a rota corrigida da resposta anterior; não muda o modelo."),
+    ("casos semelhantes <pergunta>", "Busca casos anteriores semelhantes e mostra a rota sugerida pelo modelo local."),
     ("pensar ligado", "Liga o pensamento do modelo local (respostas melhores e mais lentas)."),
     ("pensar desligado", "Desliga o pensamento do modelo local (respostas mais rápidas)."),
     ("planejar ligado", "Liga o planejador: frases sem comando viram um plano de ferramentas (só nesta sessão)."),

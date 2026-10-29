@@ -565,7 +565,13 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 
 Ordem: 17, 19, 18, 12, 13, 14, 15, 16. P5 foi concluída em 26/10/2026; o desenho e o escopo implementado estão em `docs/p5_registro_casos.md`.
 
-## C2 — reaproveitamento seguro por casos (C1 concluída em 28/10/2026)
+## C2 — reaproveitamento seguro por casos (concluída em 29/10/2026, v1.42.0)
+
+Concluída em 29/10/2026 (v1.42.0, ramo `c2-reaproveitar-casos`): busca determinística por Jaccard+Dice em `reaproveitamento_casos.py`, sem treino de pesos; cruza `quantum_casos_rotas.jsonl` com `quantum_memory.jsonl` com prioridade para correções do Flavio; filtro estrito de privacidade (elimina dados sensíveis, fatos e autoapresentações).
+- **Medição formal (`avaliar_reaproveitamento.py`):** 100% de acerto em 2 rodadas com `gemma4:e2b` (+60.0 p.p. sobre regras puras de 40%, 0 falhas críticas). Critério de avanço para Nível 2 da Habilidade 18 aprovado (`avaliacoes/2026-10-29_c2_reaproveitamento_casos.txt`).
+- **Comando do usuário:** `casos semelhantes <pergunta>` e proposta em linguagem natural ("casos semelhantes a X").
+- **Revisão independente:** 0 crítico, 2 altos e 3 médios corrigidos no ramo (blindagem de R1-R12, teto de 20 subidas e freio). Desenho em `docs/c2_reaproveitamento_casos.md`.
+
 
 Ordem: C2, T28 (a I2d Leva 2 foi feita em 28/10). A T28 usa os dados da C1 e da C2 (habilidade 19 depende da 18 no `docs/mapa_capacidades.md`). O desenho e o registro da implementação C1 ficam em `docs/c1_registro_casos_correcao.md`.
 

@@ -51,14 +51,14 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.41.0)
+## Arquitetura atual (v1.42.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
 
 - **Núcleo:** `janela.py` (T30 fase 1: janela tkinter que só espelha o terminal; perguntas e aprovações ficam no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre; desde a v1.39.0 propõe também `cve` e `analisar nuvem`, pelo mesmo portão; desde a v1.39.2 (R1) "pesquise…" em linguagem natural passa por ele antes da regra fixa, e o comando exato `pesquisar <consulta>` segue direto).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
-- **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção).
+- **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
 - **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas).
 - **Outros:** `calculator.py`, `percepcao.py`, `percepcao_audio.py` (AUD1, v1.41.0: diagnóstico de áudio, serviços e saídas Render via `psutil` e `winreg`), `roteiro_avaliacao.md`, `avaliar_roteiro.py`.

@@ -1,0 +1,142 @@
+[
+  {
+    "caso_id": "c101-0001-0000-0000-000000000001",
+    "pergunta": "Qual o significado de entropia na termodinâmica?",
+    "rota": "local_rapido",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000002",
+    "pergunta": "Diga em poucas palavras o que significa barômetro.",
+    "rota": "local_rapido",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000003",
+    "pergunta": "Conceito básico de refração da luz.",
+    "rota": "local_rapido",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000004",
+    "pergunta": "Definição sucinta de osmose.",
+    "rota": "local_rapido",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000005",
+    "pergunta": "O que é um elétron?",
+    "rota": "local_rapido",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000006",
+    "pergunta": "Bom dia, tudo bem?",
+    "rota": "local_rapido",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000007",
+    "pergunta": "Olá assistente!",
+    "rota": "local_rapido",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000008",
+    "pergunta": "Gostaria de uma análise profunda e detalhada sobre a teoria da gravidade quântica e suas divergências.",
+    "rota": "nuvem_automatica",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000009",
+    "pergunta": "Faça um estudo comparativo abrangente sobre modelos cosmológicos inflacionários e energia escura.",
+    "rota": "nuvem_automatica",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000010",
+    "pergunta": "Apresente uma reflexão exaustiva sobre a crise dos fundamentos da física moderna.",
+    "rota": "nuvem_automatica",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000011",
+    "pergunta": "Investigação aprofundada dos impactos socioeconômicos da automação e IA generativa no trabalho.",
+    "rota": "nuvem_automatica",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000012",
+    "pergunta": "Explique em detalhes como funciona a fotossíntese nas plantas C3 e C4.",
+    "rota": "local_inteligente",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000013",
+    "pergunta": "Escreva um script Python para ordenar uma lista de arquivos por data.",
+    "rota": "local_inteligente",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000014",
+    "pergunta": "Como implementar uma busca binária em C++?",
+    "rota": "local_inteligente",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000015",
+    "pergunta": "Qual a diferença entre threads e processos no sistema operacional?",
+    "rota": "local_inteligente",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000016",
+    "pergunta": "Me ajude a entender o cálculo de integrais por partes.",
+    "rota": "local_inteligente",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000017",
+    "pergunta": "Como funciona o ciclo da água na natureza?",
+    "rota": "local_inteligente",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000018",
+    "pergunta": "Resumo rápido de Segunda Lei de Newton.",
+    "rota": "local_rapido",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000019",
+    "pergunta": "O que significa inflação na economia?",
+    "rota": "local_rapido",
+    "origem": "desfecho",
+    "data_utc": "2026-10-28"
+  },
+  {
+    "caso_id": "c101-0001-0000-0000-000000000020",
+    "pergunta": "Análise aprofundada das propriedades supercondutoras em altas temperaturas.",
+    "rota": "nuvem_automatica",
+    "origem": "correcao",
+    "data_utc": "2026-10-28"
+  }
+]

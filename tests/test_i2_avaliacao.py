@@ -306,11 +306,11 @@ class TestExecutar(unittest.TestCase):
 
 
 class TestConjuntos(unittest.TestCase):
-    def test_seis_conjuntos_sem_ids_repetidos(self):
+    def test_sete_conjuntos_sem_ids_repetidos(self):
         conjuntos = av.carregar_conjuntos()
         self.assertEqual(
             [nome for nome, _ in conjuntos],
-            ["originais", "novos", "ineditos", "sintese", "leva1", "leva2"],
+            ["originais", "novos", "ineditos", "sintese", "leva1", "leva2", "ctx1"],
         )
         self.assertEqual(len(conjuntos[0][1]), 49)
         self.assertGreaterEqual(len(conjuntos[1][1]), 20)
@@ -318,6 +318,16 @@ class TestConjuntos(unittest.TestCase):
         self.assertEqual(len(conjuntos[3][1]), 20)
         self.assertEqual(len(conjuntos[4][1]), 20)
         self.assertEqual(len(conjuntos[5][1]), 22)
+        self.assertEqual(len(conjuntos[6][1]), 20)
+
+    def test_casos_ctx1_validam_planos_aceitaveis(self):
+        casos = dict(av.carregar_conjuntos())["ctx1"]
+        resumo_regras = av.resumir(av.rodar_regras(casos))
+        self.assertEqual(resumo_regras["criticas"], 0)
+        for caso in casos:
+            for seq in caso["aceitaveis"]:
+                for nome in seq:
+                    self.assertIn(nome, av.CATALOGO)
 
     def test_casos_leva1_validam_planos_aceitaveis(self):
         casos = dict(av.carregar_conjuntos())["leva1"]

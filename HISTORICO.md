@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **C2 — reaproveitamento seguro de casos por similaridade (29/10/2026, v1.42.0, ramo `c2-reaproveitar-casos`)** — busca por Jaccard+Dice de casos antigos (com prioridade para correções do Flavio) fornecidos como contexto in-context ao `gemma4:e2b`, comando `casos semelhantes <pergunta>`; sem treino de pesos nem dependências externas. Desenho: `docs/c2_reaproveitamento_casos.md`.
+  +31 testes (suíte: 2.391 OK, 2 ignorados). Revisão independente: 0 crítico, 2 altos e 3 médios corrigidos no ramo (blindagem de R1-R12, teto de 20 subidas e freio). Estimativa prevista: 70%–85%; medição formal (`avaliar_reaproveitamento.py`): 100% de acerto nas rodadas 1 e 2 (+60.0 p.p. sobre regras puras, 0 FC, critério de Nível 2 da Habilidade 18 aprovado).
+
 - **AUD1 — diagnóstico de áudio, só leitura (28/10/2026, v1.41.0, ramo `aud1-diagnostico-audio`)** — ferramenta `estado_audio` (serviços e saídas Render via `psutil` e `winreg`), regras determinísticas de diagnóstico, comando `audio [explicar]`; sem nuvem nem `subprocess`. Desenho: `docs/aud1_diagnostico_audio.md`, roteiro `docs/roteiro_aud2.md`.
   +19 testes (suíte: 2.360, OK, 2 ignorados). Revisão independente Opus: 0 crítico/alto; 1 médio (varredura profunda no registro) e 3 baixos corrigidos no ramo. Estimativa prevista: 85%–95%; resultado: 100% dos testes aprovados na tentativa 1.
 

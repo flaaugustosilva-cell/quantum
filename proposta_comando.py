@@ -159,6 +159,10 @@ _PADROES_FATOS = (
     ),
 )
 
+_PADRAO_CASOS_SEMELHANTES = re.compile(
+    r"^(?:buscar|ver|mostrar|quais|qual)?\s*(?:os\s+)?casos\s+(?:semelhantes|parecidos)(?:\s+(?:a|com|sobre|de|para))?\s+(?P<termo>.+)$"
+)
+
 _PADRAO_BUSCAR_EXP = re.compile(
     r"^(?:buscar|procure|procurar|pesquisar|pesquise)\s+(?:nas\s+)?experi[eê]ncias?\s*(?:sobre|de|com|por)?\s+(?P<termo>.+)$"
 )
@@ -258,6 +262,18 @@ def identificar_proposta(
                 comando="fatos",
                 nivel=1,
                 comando_completo="fatos",
+            )
+
+    m_casos = _PADRAO_CASOS_SEMELHANTES.fullmatch(normalizado)
+    if m_casos:
+        inicio = m_casos.start("termo")
+        termo = _limpar_pontuacao_borda(limpo[inicio:])
+        if termo:
+            return PropostaComando(
+                comando="casos semelhantes",
+                argumento=termo,
+                nivel=1,
+                comando_completo=f"casos semelhantes {termo}",
             )
 
     m_exp = _PADRAO_BUSCAR_EXP.fullmatch(normalizado)

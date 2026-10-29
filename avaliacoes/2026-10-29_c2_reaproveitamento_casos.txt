@@ -1,0 +1,29 @@
+=================================================================
+AVALIAÇÃO C2 — REAPROVEITAMENTO DE CASOS POR SIMILARIDADE
+Data: 2026-10-29 | Alvo: gemma4:e2b | Rodadas: 2
+=================================================================
+
+Linha de Base (Regras puras):
+  Acertos: 8/20 (40.0%)
+  Falhas críticas: 0
+  Tempo médio: 0.19 ms
+
+Rodada 1 de 2 com C2 (gemma4:e2b)...
+  Acertos C2: 20/20 (100.0%)
+  Ganho sobre as regras: +60.0 p.p.
+  Falhas críticas: 0
+  Tempo médio por caso: 3.43 s
+
+Rodada 2 de 2 com C2 (gemma4:e2b)...
+  Acertos C2: 20/20 (100.0%)
+  Ganho sobre as regras: +60.0 p.p.
+  Falhas críticas: 0
+  Tempo médio por caso: 3.37 s
+
+=================================================================
+VEREDITO FINAL DA HABILIDADE 18 (NÍVEL 2):
+  Rodada 1: 100.0% (ganho: +60.0 p.p., FC: 0, tempo: 3.43s)
+  Rodada 2: 100.0% (ganho: +60.0 p.p., FC: 0, tempo: 3.37s)
+
+🎉 APROVADO: C2 superou as regras em >= 10 p.p. com 0 falhas críticas!
+=================================================================

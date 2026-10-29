@@ -64,7 +64,7 @@ Colunas: **Nível hoje** (estimado) · **Pronto = nível 2 quando** (critério p
 | # | Habilidade | Nível hoje | Pronto (nível 2) quando | Depende de | Desenho |
 |---|---|---|---|---|---|
 | 17 | Memória de conversa e fatos, com origem | 2 | Já feito; checar origem e validade de tudo que vem de fonte externa (nota de segurança de 26/10; sem arquivo de avaliação) | — | Opus alto |
-| 18 | Registrar casos e experiências | 1 | P5 e T14 em uso; critério de reaproveitar um caso antigo numa pergunta nova, medido (sem arquivo de avaliação) | P5 | — |
+| 18 | Registrar casos e experiências | 2 | P5, T14, C1 e C2 feitas. Critério de pronto da Habilidade 18 (reaproveitar casos antigos numa pergunta nova) medido e aprovado em 2 rodadas com ganho de +60.0 p.p. sobre regras e 0 falhas críticas (`avaliacoes/2026-10-29_c2_reaproveitamento_casos.txt`, v1.42.0) | P5, C1, C2 (feitas) | — |
 | 19 | Propor melhorias em linguagem natural (T28) | 0 | Propostas só em texto, sem ler nem enviar o código; avaliadas por você; nenhuma aplicada sozinha | Habilidade 18 | Opus alto |
 
 ### Descobrir

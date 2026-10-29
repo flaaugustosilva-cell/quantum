@@ -3,7 +3,7 @@
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
 - **AUD1 — diagnóstico de áudio, só leitura (28/10/2026, v1.41.0, ramo `aud1-diagnostico-audio`)** — ferramenta `estado_audio` (serviços e saídas Render via `psutil` e `winreg`), regras determinísticas de diagnóstico, comando `audio [explicar]`; sem nuvem nem `subprocess`. Desenho: `docs/aud1_diagnostico_audio.md`, roteiro `docs/roteiro_aud2.md`.
-  +18 testes (suíte: 2.359, OK, 2 ignorados). Revisão independente Opus: 0 crítico/alto; 1 médio (varredura profunda no registro) e 3 baixos corrigidos no ramo. Estimativa prevista: 85%–95%; resultado: 100% dos testes aprovados na tentativa 1.
+  +19 testes (suíte: 2.360, OK, 2 ignorados). Revisão independente Opus: 0 crítico/alto; 1 médio (varredura profunda no registro) e 3 baixos corrigidos no ramo. Estimativa prevista: 85%–95%; resultado: 100% dos testes aprovados na tentativa 1.
 
 - **C1 — desfechos e correções de rota (28/10/2026, v1.40.0, ramo `c1-registro-rotas`)** — JSONL separado com UUID e rótulos fechados; `corrigir rota` só anota. Desenho: `docs/c1_registro_casos_correcao.md`.
   +18 testes; suíte: 2.341, OK (2 ignorados). Revisão independente Opus: 0 crítico/alto; corrigidos sugestão falsa de `corrigir` e evento inválido; limite: `verificacao` hoje sempre `nao_verificada`.

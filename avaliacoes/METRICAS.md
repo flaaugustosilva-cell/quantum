@@ -63,7 +63,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 
 | Versão | Testes | Resultado | Fonte |
 |---|---|---|---|
-| **v1.41.0** (ramo `aud1-diagnostico-audio`, AUD1: diagnóstico de áudio, só leitura) | **2359** (+18 em `tests/test_percepcao_audio.py`) | **OK, 0 falhas (2 ignorados)** | Gemini (28/10/2026: 55,6 s, Windows 11, Python 3.14.8); revisão independente Opus: 0 crítico/alto, 1 médio corrigido; AUD2 (medição no PC do Flavio) a realizar |
+| **v1.41.0** (ramo `aud1-diagnostico-audio`, AUD1: diagnóstico de áudio, só leitura) | **2360** (+19 em `tests/test_percepcao_audio.py`) | **OK, 0 falhas (2 ignorados)** | Gemini (28/10/2026, Windows 11, Python 3.14.8); revisão independente Opus: 0 crítico/alto, 1 médio corrigido; AUD2 (medição no PC do Flavio) aprovado no cenário normal |
 | **v1.40.0** (ramo `c1-registro-rotas`, C1: desfechos/correções locais) | **2341** (+18; `tests/test_registro_rotas.py`, `tests/test_modo_automatico.py`, testes de memória e R3/R4) | **OK, 0 falhas (2 ignorados)** | Codex + Claude Code (28/10/2026, Windows 11, Python 3.14.8); revisão independente Opus: 0 crítico/alto |
 | **v1.38.0** (ramo `i2d-catalogo-planejador-leva1`, I2d Leva 1: catálogo do planejador ampliado) | **2265** (+22; `tests/test_i2_*`, `test_item10_*`, `test_t20b_*`) | **OK, 0 falhas (2 ignorados)** | Gemini (27/10: 45,7 s, Windows 11, Python 3.14.8); medição Ollama (`gemma4:e2b`) aguarda rodada do Flavio no PC |
 | **v1.37.0** (`8f81403`, P5: registro local de casos) | **2243** (+17; `tests/test_registro_casos.py` e testes de R3/R4) | **OK, 0 falhas (2 ignorados)** | Codex (26/10: 88,5 s, Windows 11, Python 3.14.8) |

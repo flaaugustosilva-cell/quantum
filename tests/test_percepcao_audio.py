@@ -376,6 +376,33 @@ class TestMainIntegracaoAudio(unittest.TestCase):
         self.assertNotIn("ControladorPrivado999", prompt_enviado)
         self.assertIn("diagnóstico", prompt_enviado.lower())
 
+    def test_mostrar_estado_audio_explicar_com_dict_do_provedor_local(self):
+        import io
+        from contextlib import redirect_stdout
+        from autorizacao import PortaoAutorizacao, montar_registro
+        from main import mostrar_estado_audio
+
+        leitor = LeitorAudioSimulado(suportado=True, dispositivos=[])
+        definir_leitor_audio(leitor)
+        portao = PortaoAutorizacao(registro=montar_registro(REGISTRO_PERCEPCAO_AUDIO), arquivo_auditoria=self._arquivo_auditoria)
+
+        mock_prov_local = MagicMock()
+        mock_prov_local.gerar_analise.return_value = {
+            "texto": "Verifique o volume principal e reinicie o computador.",
+            "done_reason": "stop",
+        }
+        mock_engine = MagicMock()
+        mock_engine.provedores = {"local": mock_prov_local}
+
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            mostrar_estado_audio(portao, engine=mock_engine, explicar=True)
+
+        saida = buffer.getvalue()
+        self.assertIn("Explicação do assistente local", saida)
+        self.assertIn("Verifique o volume principal e reinicie o computador.", saida)
+        mock_prov_local.gerar_analise.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

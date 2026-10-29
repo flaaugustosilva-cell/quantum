@@ -730,8 +730,9 @@ def mostrar_estado_audio(portao, engine=None, explicar=False):
                 explicacao = engine.provedores["local"].gerar_analise(prompt_explicacao)
             else:
                 explicacao = engine.gerar_analise(prompt_explicacao)
-            if explicacao and explicacao.strip():
-                escrever(f"{explicacao.strip()}\n")
+            texto_explicacao = explicacao.get("texto", "") if isinstance(explicacao, dict) else str(explicacao or "")
+            if texto_explicacao and texto_explicacao.strip():
+                escrever(f"{texto_explicacao.strip()}\n")
             else:
                 escrever("Não foi possível gerar a explicação local no momento.\n")
         except Exception:

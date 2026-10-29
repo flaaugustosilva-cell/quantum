@@ -439,7 +439,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 `avaliacoes/METRICAS.md`.
 
 ### T28 — Autoaperfeiçoamento fase 3a (só proposta)
-- **Desenho feito em 29/10/2026** (`docs/t28_autoaperfeicoamento.md`, revisão independente: 0 crítico, 2 altos e 8 médios tratados): fase 3a lê só os registros P5 e C1; o código calcula os sinais e escreve a evidência, o `gemma4:e2b` local só redige hipótese e melhoria; saída só na tela. Próximo passo: o código (Sonnet alto), depois da aprovação do Flavio.
+- **Desenho feito em 29/10/2026** (`docs/t28_autoaperfeicoamento.md`, revisão independente: 0 crítico, 2 altos e 8 médios tratados): fase 3a lê só os registros P5 e C1; o código calcula os sinais e escreve a evidência, o `gemma4:e2b` local só redige hipótese e melhoria; saída só na tela. **Código feito em 29/10/2026 (v1.45.0, ramo `t28-codigo-autoaperfeicoamento`)**: `melhorias.py`, `avaliar_melhorias.py`, `docs/regua_t28.md` e fixtures (fixadas antes de medir). Falta: o Flavio rodar `python avaliar_melhorias.py gemma4:e2b 2`, colar a saída e marcar a régua; só depois o "pode juntar".
 - O QUANTUM propõe melhorias **em linguagem natural** a partir dos próprios registros
   (erros, testes, `METRICAS.md`, roteiro, experiências). **Não lê nem envia o código.**
   A proposta só é mostrada: nunca é aplicada. Quem implementa é o Claude Code, em

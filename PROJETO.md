@@ -51,7 +51,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.44.0)
+## Arquitetura atual (v1.45.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -60,8 +60,8 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas).
-- **Outros:** `calculator.py`, `percepcao.py`, `percepcao_audio.py` (AUD1, v1.41.0: diagnóstico de áudio, serviços e saídas Render via `psutil` e `winreg`), `gravidade.py` (GRAV1, v1.44.0: estudo da gravidade RG × MQ, habilidade 22), `roteiro_avaliacao.md`, `avaliar_roteiro.py`.
+- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela).
+- **Outros:** `calculator.py`, `percepcao.py`, `percepcao_audio.py` (AUD1, v1.41.0: diagnóstico de áudio, serviços e saídas Render via `psutil` e `winreg`), `gravidade.py` (GRAV1, v1.44.0: estudo da gravidade RG × MQ, habilidade 22), `roteiro_avaliacao.md`, `avaliar_roteiro.py`, `avaliar_melhorias.py`.
 
 ### Regras que não podem quebrar
 
@@ -97,12 +97,14 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   Flavio em 26/10/2026): UUID aleatório, dia UTC, enums e contagens; nunca consulta, erro, domínio, URL, resposta,
   saída de modelo ou hash. O gravador não chama modelo ou rede, usa só este caminho fixo e pausa em 2 MiB sem
   apagar nem rotacionar o arquivo. A linha tem no máximo 1 KiB. O `.gitignore` bloqueia `quantum_casos*.jsonl`;
-  a R3 da auditoria nunca o lê nem lista.
+  a R3 da auditoria nunca o lê nem lista. Quem lê este arquivo, só leitura: a T28 (`melhorias.py`, ver "Propostas de melhoria").
   (6) **desfechos e correções de rota** (`registro_rotas.py`, `dados/quantum_casos_rotas.jsonl`, C1 aprovada pelo
   Flavio em 28/10/2026): UUID aleatório, dia UTC, rota proposta/usada, estado fechado da verificação e, quando
   digitada pelo Flavio, rota corrigida. O UUID também liga os eventos às mensagens já guardadas na memória; o
   arquivo novo nunca recebe pergunta, resposta, texto do verificador, motivo, provedor, modelo ou hash. Só
-  acréscimo, limite de 2 MiB e 1 KiB por linha, sem leitura, rotação ou exclusão; não chama modelo nem rede.
+  acréscimo, limite de 2 MiB e 1 KiB por linha, sem rotação ou exclusão; não chama modelo nem rede. O arquivo
+  é lido, só para leitura, pela C2 (`reaproveitamento_casos.py`) e pela T28 (`melhorias.py`, com as travas descritas
+  em "Propostas de melhoria").
   O `.gitignore` e a R3 cobrem `quantum_casos_rotas.jsonl` pelo padrão `quantum_casos*`.
   O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
@@ -116,6 +118,23 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   módulos com caminho configurável aceitam qualquer caminho; `registro_casos.py` e `registro_rotas.py` usam só o destino fixo; os
   `avaliar_*.py` são liberados por inteiro; e o `main.py`
   também cria `dados/` ao abrir (via `caminhos_dados.py`).
+- **Propostas de melhoria (T28, v1.45.0):** o comando exato `propor melhorias` é a ferramenta `propor_melhorias`
+  (`melhorias.py`, risco `leitura`, sem argumentos) do portão; a auditoria guarda só a ação. Ela lê **apenas** `dados/quantum_casos.jsonl`
+  e `dados/quantum_casos_rotas.jsonl` (caminhos fixos, por `ancorar`, nunca o arquivo antigo da raiz), com as cinco travas do
+  `biblioteca.py` (pasta e arquivo sem atalho, junção, reparse nem hard link; `realpath` esperado; `fstat` igual ao `lstat` depois
+  do `open`), até 2 MiB, e passa cada linha pelo `validar_evento` do módulo gravador: linha inválida é contada e nunca mostrada.
+  Nunca abre memória, fatos, experiências, auditoria, `biblioteca/`, `avaliacoes/` nem código. O **código** calcula os sinais
+  (SA a SE, janela de 30 dias, disparo com denominador ≥ 5, numerador ≥ 2 e fração ≥ 20% só com inteiros) e escreve a evidência;
+  o modelo local fixo `gemma4:e2b` (uma chamada, só dentro da ferramenta, só se algum sinal disparar; sem sinal, sem modelo) recebe
+  instruções fixas e os sinais, nunca dado do usuário, e só redige hipótese, melhoria e como medir em JSON estrito. O código recusa o
+  que tiver algarismo ou número por extenso, quebra de linha ou controle, link, comando, afirmação de execução, moldura do programa,
+  nome de módulo ou caminho, dado pessoal (a comparação rígida da B5 e a P1, com os fatos já em memória) ou termo de segurança
+  somado a afrouxamento; toda proposta sai com a marca de que a área toca arquivo que governa o sistema. A saída só aparece na
+  tela: não vai à memória, aos fatos, à auditoria, aos registros P5/C1, ao contexto do planejador (CTX1), ao `ultima_fonte`, a
+  outro modelo nem à nuvem; a ferramenta não grava nada e a lista `GRAVACAO_PERMITIDA` da R4 não mudou. O comando fica fora do
+  catálogo do planejador e da A2; formas parecidas ("propor melhoria", "sugerir melhorias") recebem um texto fixo e não chegam ao
+  modelo da conversa. Nada é aplicado: quem implementa uma proposta é uma tarefa pedida pelo Flavio. Desenho:
+  `docs/t28_autoaperfeicoamento.md`; régua da medição: `docs/regua_t28.md`.
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
   enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
   `PROVEDORES_NUVEM` (`provedores.py`, reexportada por `ai_engine.py`) e cada um é um domínio separado: o
@@ -392,6 +411,12 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   montagem do registro com `montar_registro`) seguem a mesma regra de revisão. O
   `tests/test_t21_compreensao.py` só mudou o ajudante que finge o portão: as quatro consultas externas
   agora usam o portão de verdade;
+- `melhorias.py` (T28: os leitores dos dois registros com as cinco travas, os sinais e seus limiares, o prompt, a validação e as
+  travas D5 da saída do modelo) e `tests/test_t28_melhorias.py`. Os trechos do `main.py` que ligam a ferramenta
+  (`mostrar_propostas_melhorias`, o tratamento do comando e do "quase igual" no `_processar`, a linha do registro no `Nucleo` e a
+  palavra "propor" na lista do CTX1) e o parâmetro opcional `num_predict` de `gerar_plano` (`ai_engine.py`) seguem a mesma regra de
+  revisão: é ali que a saída poderia ser desviada para a memória ou para outro modelo. A régua `docs/regua_t28.md` e as fixtures
+  `tests/fixtures_t28/` foram fixadas antes de medir e não mudam nesta via;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

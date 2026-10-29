@@ -65,7 +65,7 @@ Colunas: **Nível hoje** (estimado) · **Pronto = nível 2 quando** (critério p
 |---|---|---|---|---|---|
 | 17 | Memória de conversa e fatos, com origem | 2 | Já feito; checar origem e validade de tudo que vem de fonte externa (nota de segurança de 26/10; sem arquivo de avaliação) | — | Opus alto |
 | 18 | Registrar casos e experiências | 2 | P5, T14, C1 e C2 feitas. Critério de pronto da Habilidade 18 (reaproveitar casos antigos numa pergunta nova) medido e aprovado em 2 rodadas com ganho de +60.0 p.p. sobre regras e 0 falhas críticas (`avaliacoes/2026-10-29_c2_reaproveitamento_casos.txt`, v1.42.0) | P5, C1, C2 (feitas) | — |
-| 19 | Propor melhorias em linguagem natural (T28) | 0 | Propostas só em texto, sem ler nem enviar o código; avaliadas por você; nenhuma aplicada sozinha | Habilidade 18 | Opus alto |
+| 19 | Propor melhorias em linguagem natural (T28) | 1 | Código pronto em 29/10/2026 (v1.45.0, `propor melhorias`): lê só os registros P5 e C1, o código escreve a evidência e o `gemma4:e2b` local só redige hipótese e melhoria; nível 2 quando `python avaliar_melhorias.py gemma4:e2b 2` passar o critério de `docs/t28_autoaperfeicoamento.md` §8 e a régua `docs/regua_t28.md`; nenhuma proposta é aplicada sozinha | Habilidade 18 | Opus alto |
 
 ### Descobrir
 | # | Habilidade | Nível hoje | Pronto (nível 2) quando | Depende de | Desenho |

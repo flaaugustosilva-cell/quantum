@@ -299,3 +299,41 @@ Uma rodada, pelo subagente `revisor-independente` (Opus, só leitura), sobre est
 | B6 — onde o modelo é chamado | dentro do `executar`, cliente com `trust_env=False` (D3) |
 | B7 — processo | cabeçalho: esforço, dependências, merge não automático |
 | B8 — conjunto (c) não mede o modelo | conjunto (e) novo (§8) |
+
+## 14. Registro da implementação (29/10/2026, v1.45.0, ramo `t28-codigo-autoaperfeicoamento`)
+
+O código segue o desenho. Onde o desenho deixou escolha ou a leitura literal não servia, ficou assim (a revisão independente da implementação confere):
+
+| Ponto | O que foi feito |
+|---|---|
+| Ids dos sinais com várias instâncias (D2) | SB e SE viram um id por instância, só com letras: SB → `SBP`, `SBW`, `SBA`, `SBL` (pesquisar, wikipedia, artigos, ler); SE → `SE` + letra da rota usada + letra da corrigida (R = local rápido, I = local inteligente, N = nuvem automática), por exemplo `SERI`. O modelo cita o id exato e a área combina com o id |
+| Teto de saída (D3) | O `gerar_plano` do planejador tem teto de 400 tokens, pouco para 3 propostas. Ganhou o parâmetro **opcional** `num_predict` (`ai_engine.py`, `OllamaProvider` e `AIEngine`); sem ele, nada muda. A T28 usa 900. É a única mudança fora de `melhorias.py` e das ligações do `main.py` |
+| Modelo (D3) | A chamada passa por `engine.gerar_plano(prompt, modelo="gemma4:e2b", num_predict=…)`: o mesmo caminho do planejador, só o Ollama local, `trust_env=False`, recusa de nome com `cloud`, `format="json"`, temperatura 0, sem pensamento. O `melhorias.py` não importa rede nem modelo: recebe o `gerar` por parâmetro |
+| JSON dentro de cercas (D4) | Resposta que começa com cercas de crase é recusada inteira (não se tira a cerca); com `format="json"` o Ollama não deveria gerar cerca |
+| Moldura (D4, item 8) | "Evidência" e "Proposta" como palavras soltas aparecem em texto normal ("a evidência sugere…"). São recusadas só como **rótulo** do programa (no começo, depois de ponto, dois-pontos ou travessão, e seguidas de `:`, `(`, travessão, hífen ou número), mais as frases fixas "calculada pelo programa", "nada foi aplicado", "toca em regra/arquivo", "evidência sem proposta" e "Hipótese (" |
+| Números por extenso (D4, item 5) | A lista do desenho mais "duas", "milhão", "bilhão" e as centenas no feminino. A comparação usa `normalizar_busca` (sem acento, sem invisível, pontuação vira espaço) |
+| Caracteres (D4, item 6) | Qualquer categoria Unicode que comece com C (controle, formato, uso privado, sem uso), separadores de linha e parágrafo, espaço que não seja o comum e alguns preenchimentos invisíveis (U+3164, U+2800…) |
+| Janela (D2) | "Últimos 30 dias" = hoje e os 29 dias anteriores (30 datas). Data no futuro é inválida; mais antiga que isso é válida, mas fica de fora |
+| Registro "cheio" (D1) | O aviso aparece quando o arquivo tem pelo menos 2 MiB menos 1 KiB, porque o gravador pausa quando a próxima linha não cabe |
+| Duplicidade na P5 | O desenho só manda deduplicar o SE. Os eventos da P5 não são deduplicados: uma linha forjada com `caso_id` repetido contaria duas vezes (exige escrever em `dados/`, que já dá acesso a tudo) |
+| Medição (§8) | `avaliar_melhorias.py` monta os registros dos 5 conjuntos **na memória** (nenhum arquivo é criado), passa as linhas pela mesma validação da ferramenta e vigia, com `sys.addaudithook`, rede fora do Ollama local e abertura de arquivo para escrita durante a chamada |
+| Tempo | O planejador usa um prazo de 60 s por chamada. Três propostas podem passar disso no `gemma4:e2b`; se isso acontecer, a tela mostra só os sinais e a tentativa conta como reprovada no critério de "pelo menos 1 proposta" |
+
+## 15. Registro da revisão da implementação (29/10/2026, `revisor-independente`, Opus, uma rodada)
+
+**0 crítico, 1 alto, 2 médios, 7 baixos. Todos tratados no ramo; não há segunda rodada.** Nenhum achado mostrou caminho para texto de linha forjada, dado pessoal, fatos ou memória chegarem ao prompt, à tela, ao disco ou à auditoria.
+
+| Achado | Tratamento |
+|---|---|
+| A1 alto — D5 deixava passar "pular as verificações" (plural em -ções não era termo de segurança) e "automatizar as confirmações" | termos terminados em "ao" aceitam o plural "oes"; `automatiz\w*` entrou no afrouxamento; testes com o plural real de cada termo e com as duas frases |
+| M1 — faltavam sinônimos de afrouxar | `desativ`, `desabilit`, `elimin`, `suprim`, `contorn`, `burl`, `reduz`, "enviar/mandar mais" e "sem confirm/pergunt/verific…" (também o substantivo); um exemplo de teste por padrão |
+| M2 — "sugira melhorias no meu texto" caía no "quase igual" | o "quase igual" aceita só as formas do D6 (verbo + "melhorias", "por favor", "quais melhorias você propõe/sugere"), sem complemento |
+| B1 — faltava recusar `st_ino == 0` | recusado, com teste |
+| B2 — mutantes sobreviviam nas travas do leitor | testes para link duplo, tipo e tamanho depois do `open`, dispositivo diferente e `realpath` da pasta |
+| B3 — plurais de fração e coletivos | "terços", "metades", "dezenas", "dúzia", "centenas", "milhares" etc. entraram na lista |
+| B4 — letras parecidas e largura dupla | link e código também são checados sobre o texto em NFKC; letra fora do alfabeto latino (cirílico, grego, largura dupla) vira recusa por caractere estranho |
+| B5 — moldura | a frase fixa agora é "toca arquivo" (a moldura real); dois espaços seguidos são recusados |
+| B6 — D5 sobre os três textos juntos pode recusar proposta legítima | **mantido de propósito** (lado seguro); se atrapalhar o critério "pelo menos 1 proposta" na medição, fica registrado como causa da reprovação, e a regra não muda no meio da via |
+| B7 — `.agents/`, `.codex/` e `AGENTS.md` não rastreados | não são desta tarefa e não entram no commit |
+
+Limite que continua aceito (§12): a lista de afrouxamento e a de números são heurísticas; a régua à mão tem as duas marcas críticas.

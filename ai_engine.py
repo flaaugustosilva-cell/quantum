@@ -471,7 +471,7 @@ class OllamaProvider(AIProvider):
         }
 
 
-    def gerar_plano(self, prompt, esquema=None, modelo=None):
+    def gerar_plano(self, prompt, esquema=None, modelo=None, num_predict=None):
         """Planejamento local (I2): devolve {"texto": ...} com o JSON do plano.
 
         Só o modelo local (nunca nuvem). `modelo` é o modelo do planejador (o
@@ -480,7 +480,8 @@ class OllamaProvider(AIProvider):
         (é o que o `avaliar_planejador.py` mede). Tenta limitar a saída pelo
         esquema JSON; se o Ollama não aceitar, tenta `format="json"` e, por
         último, sem formato (o validador do planejador confere tudo de
-        qualquer jeito).
+        qualquer jeito). `num_predict` (opcional, T28) troca só o teto de saída;
+        sem ele vale `OLLAMA_PLANO_NUM_PREDICT`.
         """
         modelo_plano = self.modelo if modelo is None else modelo
         if not nome_modelo_ollama_valido(modelo_plano):
@@ -504,7 +505,9 @@ class OllamaProvider(AIProvider):
                 "options": {
                     "temperature": 0,
                     "num_ctx": OLLAMA_NUM_CTX,
-                    "num_predict": OLLAMA_PLANO_NUM_PREDICT,
+                    "num_predict": (
+                        OLLAMA_PLANO_NUM_PREDICT if num_predict is None else num_predict
+                    ),
                 },
             }
             if formato is not None:
@@ -984,12 +987,17 @@ class AIEngine:
             raise ErroProvedor("A análise de fontes está disponível só no modo local.")
         return self.obter_provedor().gerar_analise(prompt)
 
-    def gerar_plano(self, prompt, esquema=None, modelo=None):
+    def gerar_plano(self, prompt, esquema=None, modelo=None, num_predict=None):
         """Planejamento de pedidos (I2): SEMPRE o modelo local, qualquer que seja
         o modo de conversa. O texto do planejador nunca vai à nuvem. `modelo`
-        escolhe o modelo local do plano sem trocar o modelo do chat."""
+        escolhe o modelo local do plano sem trocar o modelo do chat; `num_predict`
+        (T28) troca só o teto de saída."""
+        if num_predict is None:
+            return self.provedores[PROVEDOR_LOCAL].gerar_plano(
+                prompt, esquema, modelo=modelo
+            )
         return self.provedores[PROVEDOR_LOCAL].gerar_plano(
-            prompt, esquema, modelo=modelo
+            prompt, esquema, modelo=modelo, num_predict=num_predict
         )
 
     def status_analise_nuvem(self):

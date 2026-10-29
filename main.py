@@ -64,6 +64,7 @@ from analise_nuvem import (
     registro_analise_nuvem,
 )
 import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
+import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
 import sintese_nuvem  # E8: a chave SINTESE_LIBERADA é lida na hora do comando
 from sintese_nuvem import (
     AVISO_ENVIO as AVISO_SINTESE_NUVEM,
@@ -276,7 +277,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.44.0"
+VERSAO = "1.45.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -770,6 +771,38 @@ def mostrar_auditoria_codigo(portao, motivo=None):
     )
     for linha in linhas:
         escrever(f"  │ {linha}")
+    escrever()
+    return True
+
+
+def mostrar_propostas_melhorias(portao):
+    """Comando 'propor melhorias' (T28): passa pelo portão e só MOSTRA na tela.
+
+    Devolve True se exibiu; False em caso de recusa ou erro. A saída nunca vai à
+    memória, aos fatos, à auditoria (só a ação), aos registros, ao contexto do
+    planejador, ao `ultima_fonte` nem a outro modelo (D7 do desenho).
+    """
+    resposta = portao.propor(
+        melhorias.NOME_FERRAMENTA, {},
+        motivo="Comando 'propor melhorias' digitado pelo Flavio.",
+    )
+    if not resposta["executada"]:
+        if resposta["decisao"] == "erro_execucao":
+            escrever("\n⚠️ Não consegui montar as propostas de melhoria.\n")
+        else:
+            escrever(f"\n⚠️ {resposta['erro']}\n")
+        return False
+    try:
+        linhas = melhorias.linhas_do_relatorio(json.loads(resposta["resultado"]))
+    except (ValueError, KeyError, TypeError):
+        escrever("\n⚠️ Não consegui montar as propostas de melhoria.\n")
+        return False
+    escrever(
+        "\nPropostas de melhoria (dos registros de metadados; o modelo local só redige; "
+        "só nesta tela, nada é aplicado):"
+    )
+    for linha in linhas:
+        escrever(f"  │ {linha}" if linha else "  │")
     escrever()
     return True
 
@@ -1861,6 +1894,16 @@ class Nucleo:
                     REGISTRO_PERCEPCAO_AUDIO,
                     # T20b: `auditar codigo` (leitura, sem argumentos).
                     REGISTRO_AUDITORIA_CODIGO,
+                    # T28: `propor melhorias` (leitura, sem argumentos). O modelo é o
+                    # local fixo; os fatos só servem à checagem de privacidade da saída.
+                    melhorias.registro_propor_melhorias(
+                        lambda prompt: engine.gerar_plano(
+                            prompt,
+                            modelo=melhorias.MODELO_MELHORIAS,
+                            num_predict=melhorias.NUM_PREDICT_MELHORIAS,
+                        ),
+                        lambda: self.fatos,
+                    ),
                     # Item 10: `biblioteca` (duas ferramentas de leitura). No
                     # planejador a partir da I2d (Leva 1); fora das propostas por frase.
                     biblioteca.REGISTRO_BIBLIOTECA,
@@ -1927,7 +1970,7 @@ class Nucleo:
             "sair", "parar", "desfazer", "ajuda", "versao", "status",
             "planejar", "usar", "limpar", "fontes", "audio", "gravidade",
             "provedores", "fatos", "sistema", "corrigir",
-            "auditar", "verificar", "pensar", "sintetizar", "casos",
+            "auditar", "verificar", "pensar", "sintetizar", "casos", "propor",
         }:
             return
         limpa, _ = limpar_para_modelo(frase)
@@ -3613,6 +3656,18 @@ class Nucleo:
                 self._guardar_frase_usuario_sessao(entrada)
             except KeyboardInterrupt:
                 escrever("\nLeitura da biblioteca interrompida.\n")
+            return True
+        # T28 (D6): `propor melhorias` exato vai ao portão; formas parecidas recebem um
+        # texto fixo e NUNCA chegam ao modelo da conversa nem ao planejador.
+        pedido_melhorias = melhorias.interpretar_comando(entrada)
+        if pedido_melhorias == "exato":
+            try:
+                mostrar_propostas_melhorias(self.portao)
+            except KeyboardInterrupt:
+                escrever("\nProposta de melhorias interrompida.\n")
+            return True
+        if pedido_melhorias == "quase":
+            escrever(f"\n{melhorias.TEXTO_COMANDO_EXATO}\n")
             return True
 
         memoria = self.memoria

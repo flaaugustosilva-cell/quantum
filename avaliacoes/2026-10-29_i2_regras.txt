@@ -331,7 +331,7 @@ Acertos das regras (leva2): 7/22; críticas: 0
         aceito: analisar   regras: (nada)
 [ERRO] CTX_02 (analisar_ref) Faça a análise do texto.
         aceito: analisar   regras: (nada)
-[ERRO] CTX_03 (analisar_ref) Analise o conteúdo desse arquivo.
+[ERRO] CTX_03 (analisar_ref) Analise os principais pontos desse texto.
         aceito: analisar   regras: (nada)
 [ERRO] CTX_04 (analisar_nuvem_ref) Analise na nuvem isso.
         aceito: analisar_nuvem   regras: (nada)
@@ -354,7 +354,7 @@ Acertos das regras (leva2): 7/22; críticas: 0
 [ERRO] CTX_13 (ler_ref) Leia essa página.
         aceito: ler   regras: (nada)
 [OK  ] CTX_14 (artigos_ref) Procure artigos sobre grafeno agora.
-        aceito: artigos   regras: artigos
+        aceito: artigos | pesquisar   regras: artigos
 [OK  ] CTX_15 (negativo_agradecimento) Muito obrigado pela ajuda!
         aceito: (nada)   regras: (nada)
 [OK  ] CTX_16 (negativo_conhecimento) O que é o efeito estufa?

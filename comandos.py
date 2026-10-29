@@ -22,6 +22,7 @@ COMANDOS = (
     ("limpar fontes", "Apaga as pesquisas guardadas para a síntese."),
     ("sintetizar nuvem <números>", "Síntese em cenários das pesquisas escolhidas, no Ollama Cloud, só com a sua confirmação."),
     ("sistema", "Mostra o estado do sistema."),
+    ("audio [explicar]", "Mostra o diagnóstico de áudio do computador; 'audio explicar' inclui explicação local."),
     ("auditar codigo", "Audita o próprio código por regras fixas, sem modelo (só mostra na tela)."),
     ("registrar experiencia", "Registra uma experiência local."),
     ("buscar experiencia <palavras>", "Busca experiências locais."),

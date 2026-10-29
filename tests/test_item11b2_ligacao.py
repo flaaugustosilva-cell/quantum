@@ -154,6 +154,7 @@ REGISTRO_GOLDEN = {
     "buscar_artigos": ("leitura_externa", True, "OpenAlex", True, False),
     "consultar_cve": ("leitura_externa", True, "NVD", True, False),
     "consultar_wikipedia": ("leitura_externa", True, "Wikipédia", True, False),
+    "estado_audio": ("leitura", False, "", False, False),
     "estado_sistema": ("leitura", False, "", False, False),
     "ler_biblioteca": ("leitura", False, "", False, False),
     "ler_pagina": ("irreversivel_ou_rede", True, "", False, False),

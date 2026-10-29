@@ -205,6 +205,7 @@ from leitor_paginas import (
     validar_link,
 )
 import experiencias
+import gravidade
 
 # --- T30a: canal de entrada e saída ------------------------------------------
 # Tudo o que o QUANTUM mostra ou pergunta passa por `escrever` e `perguntar`.
@@ -275,7 +276,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.43.0"
+VERSAO = "1.44.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -781,6 +782,12 @@ def mostrar_fatos(fatos):
     escrever("\nQUANTUM:")
     for c, v in fatos.get("quantum", {}).items(): escrever(f"  {c}: {v}")
     escrever("---------------------------\n")
+
+
+def mostrar_estudo_gravidade(argumento=""):
+    """Comando 'gravidade' (GRAV1): estudo da gravidade RG × MQ, fichas e mapa de lacunas."""
+    saida = gravidade.executar_comando_gravidade(argumento)
+    escrever(f"\n{saida}\n")
 
 def trocar_provedor(engine, nome, estado=None):
     if engine.selecionar_provedor(nome):
@@ -1918,7 +1925,7 @@ class Nucleo:
         primeira_palavra = frase.split()[0].lower()
         if primeira_palavra in {
             "sair", "parar", "desfazer", "ajuda", "versao", "status",
-            "planejar", "usar", "limpar", "fontes", "audio",
+            "planejar", "usar", "limpar", "fontes", "audio", "gravidade",
             "provedores", "fatos", "sistema", "corrigir",
             "auditar", "verificar", "pensar", "sintetizar", "casos",
         }:
@@ -3087,6 +3094,8 @@ class Nucleo:
                 mostrar_fatos(self.fatos)
             elif proposta.comando == "casos semelhantes":
                 self._mostrar_casos_semelhantes(proposta.argumento)
+            elif proposta.comando == "gravidade":
+                mostrar_estudo_gravidade(proposta.argumento)
             elif proposta.comando == "buscar experiencia":
                 encontrados = experiencias.buscar_experiencias(proposta.argumento)
                 if not encontrados:
@@ -3706,6 +3715,10 @@ class Nucleo:
         if cmd == "casos semelhantes" or cmd.startswith("casos semelhantes "):
             termo = entrada[len("casos semelhantes"):].strip()
             self._mostrar_casos_semelhantes(termo)
+            return True
+        if cmd == "gravidade" or cmd.startswith("gravidade "):
+            sub = entrada.strip()[len("gravidade"):].strip()
+            mostrar_estudo_gravidade(sub)
             return True
         if cmd in ("audio explicar", "diagnostico audio explicar"):
             mostrar_estado_audio(portao, engine=engine, explicar=True)

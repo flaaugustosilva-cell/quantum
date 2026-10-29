@@ -159,6 +159,26 @@ _PADROES_FATOS = (
     ),
 )
 
+_PADROES_GRAVIDADE = (
+    # "estudo da gravidade", "estudo da gravidade quântica", "estudo rg mq"
+    re.compile(
+        r"^(?:(?:ver|mostrar|exibir)\s+(?:o\s+)?)?estudo\s+(?:da\s+)?gravidade(?:\s+(?:rg\s*x?\s*mq|quantica))?$"
+    ),
+    # "mapa de lacunas", "mapa de lacunas da gravidade"
+    re.compile(
+        r"^(?:(?:ver|mostrar|exibir)\s+(?:o\s+)?)?mapa\s+de\s+lacunas(?:\s+d[ao]\s+gravidade(?:\s+quantica)?)?$"
+    ),
+    # "constantes de planck", "grandezas de planck", "calcular grandezas de planck"
+    re.compile(
+        r"^(?:(?:ver|mostrar|calcular)\s+(?:as\s+)?)?(?:constantes|grandezas)\s+de\s+planck$"
+    ),
+    # "abordagens de gravidade quantica"
+    re.compile(
+        r"^(?:(?:ver|mostrar|listar)\s+(?:as\s+)?)?abordagens\s+d[ao]\s+gravidade(?:\s+quantica)?$"
+    ),
+)
+
+
 _PADRAO_CASOS_SEMELHANTES = re.compile(
     r"^(?:buscar|ver|mostrar|quais|qual)?\s*(?:os\s+)?casos\s+(?:semelhantes|parecidos)(?:\s+(?:a|com|sobre|de|para))?\s+(?P<termo>.+)$"
 )
@@ -254,6 +274,20 @@ def identificar_proposta(
                 comando="provedores",
                 nivel=1,
                 comando_completo="provedores",
+            )
+
+    for padrao in _PADROES_GRAVIDADE:
+        if padrao.fullmatch(normalizado):
+            arg = ""
+            if "lacuna" in normalizado:
+                arg = "mapa"
+            elif "planck" in normalizado or "calcul" in normalizado:
+                arg = "calcular"
+            return PropostaComando(
+                comando="gravidade",
+                argumento=arg,
+                nivel=1,
+                comando_completo=f"gravidade {arg}".strip(),
             )
 
     for padrao in _PADROES_FATOS:

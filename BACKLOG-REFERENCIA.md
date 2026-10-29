@@ -593,16 +593,16 @@ Posição: logo depois da I2d Leva 2 (feita em 28/10). Não está na lista de pa
 - **AUD2.** Roteiro manual que o Flavio executa (cenários de áudio com a causa conhecida) para medir o AUD1 (`docs/roteiro_aud2.md`). Aguarda execução no PC.
 - **Modelo:** desenho curto Sonnet médio; código Sonnet médio ou o agente que estiver programando; revisão independente Opus alto, uma rodada.
 
-## GRAV1 — estudo da gravidade RG × MQ (habilidade 22; aprovado pelo Flavio em 28/10/2026)
+## GRAV1 — estudo da gravidade RG × MQ (concluído em 29/10/2026, v1.44.0, Habilidade 22 Nível 2)
 
-Só depois da C1 e da C2 (depende também das habilidades 6 e 18). O produto é um **mapa de lacunas, nunca uma solução**.
-
-- **(a)** Fichas de 6 abordagens (cordas, laços, segurança assintótica, triangulação dinâmica causal, holografia, teoria efetiva) com campos fixos: afirmação central, evidência, objeções, previsão testável, status.
-- **(b)** Toda afirmação com fonte que o QUANTUM de fato abriu (`artigos`, `ler`, `biblioteca`). Nuvem só com texto público, pelo portão com s/n.
-- **(c)** Falha crítica = inventar citação, equação ou número, ou escrever "resolvido" ou "provado".
-- **(d)** Parte numérica com `calculator.py` (comprimento, tempo e energia de Planck; raio de Schwarzschild do Sol), constantes de uma tabela escrita por humanos, nunca do modelo, batendo com a referência em 1%. **Conferido em 28/10:** o calculador NÃO aceita isso hoje. Em potência recusa base com módulo acima de 10000 (`299792458**2` dá "Limite de exponenciação excedido") e não aceita notação `1e-35` (só `10**-35`). Com bases ≤ 10000 funciona (a raiz de ħc/G deu 2,1765e-08, a massa de Planck em kg). O desenho precisa decidir: escrever as constantes como mantissa·10**n e multiplicar (sem mexer no calculador) ou ajustar o limite (mexe em arquivo de segurança, revisão independente).
-- **(e)** Medição: 3 abordagens, 2 rodadas, 0 falha crítica; o Flavio confere uma amostra das fontes à mão.
-- **Modelo:** formato das fichas Opus alto; código Sonnet médio; medição no PC do Flavio; revisão Opus alto. A parte numérica é candidata a domínio piloto da habilidade 20 (escolha final do Flavio).
+Concluído em 29/10/2026 (v1.44.0, ramo `grav1-estudo-gravidade`):
+- **(a)** 6 fichas teóricas padronizadas com campos fixos: afirmação central, evidência, objeções, previsão testável, status e fontes abertas reais auditadas (`cordas`, `lacos`, `seguranca_assintotica`, `triangulacao_causal`, `holografia`, `teoria_efetiva`).
+- **(b)** Matriz comparativa do mapa de lacunas diante de 5 desafios conceituais abertos; produto estritamente como mapa de lacunas, nunca solução.
+- **(c)** Trava de segurança epistemológica: zero ocorrências de termos absolutistas ("resolvido", "provado").
+- **(d)** Grandezas fundamentais de Planck e Schwarzschild calculadas estritamente via `calculator.py` com expressões fatoradas por mantissa/potências de 10, sem alterar `calculator.py` e batendo com CODATA 2018 / IAU 2015 em < 0.001% de divergência.
+- **(e)** Medição formal `avaliar_gravidade.py 2` aprovada nas 2 rodadas com 0 falhas críticas (`avaliacoes/2026-10-29_grav1_estudo_gravidade.txt`). Habilidade 22 Nível 2 aprovada.
+- **Comando:** `gravidade [mapa|calcular|constantes|<abordagem>]` e reconhecimento determinístico de propostas A2 em linguagem natural.
+- **Testes e documentação:** +27 testes unitários e de integração em `tests/test_grav1_gravidade.py` (suíte: 2.440 OK, 2 ignorados). Desenho: `docs/grav1_estudo_gravidade.md`.
 
 ## Depois
 

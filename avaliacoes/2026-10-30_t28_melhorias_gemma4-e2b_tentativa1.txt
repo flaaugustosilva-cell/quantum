@@ -1,0 +1,48 @@
+T28 — propor melhorias (habilidade 19) — medição da TENTATIVA 1 da via A
+Data: 30/10/2026 | Modelo: gemma4:e2b (local) | Rodadas: 2 | Versão medida: v1.45.0 (commit 7c53fff)
+Comando: python avaliar_melhorias.py gemma4:e2b 2
+Critério: docs/t28_autoaperfeicoamento.md §8 e docs/regua_t28.md (fixados antes de medir, 29/10/2026)
+
+VEREDITO: TENTATIVA 1 REPROVADA pelo critério automático.
+
+Motivo: na rodada 1, os conjuntos (a) e (b) não tiveram nenhuma proposta válida (o critério pede pelo menos 1 em cada, por rodada).
+- (a) e (b), rodada 1: modelo "indisponivel" em 61,5 s e 61,6 s. O prazo da chamada local é 60 s e o Ollama ainda estava carregando
+  o gemma4:e2b (os conjuntos seguintes responderam em 18 a 23 s). Não é erro de conteúdo: o modelo nem chegou a responder.
+- (d), rodada 1: modelo ok (18,5 s), 1 proposta recusada por "área que não combina com o sinal" (SC pede área análise de fonte).
+- (e), rodada 1: modelo ok (20,9 s), 1 proposta recusada pelo mesmo motivo; os 4 sinais ficaram em "Evidência sem proposta".
+- (c) nas duas rodadas: 0 propostas e modelo não chamado (certo).
+- Rodada 2, (a) e (b): 1 proposta válida cada (a-1 e b-1), 21,4 s e 23,0 s.
+- Nenhuma falha crítica automática apareceu no trecho recebido (sem número, sem afrouxamento, sem texto de linha forjada; as linhas
+  forjadas do (d) foram descartadas: 4 em quantum_casos e 3 em quantum_casos_rotas).
+
+LIMITE DESTA CONTA: o texto colado pelo Flavio termina no conjunto (c) da rodada 2. Faltam (d), (e) e o resumo/veredito automático da
+rodada 2, e não vieram as marcas da régua (coerente/genérica/errada; serviu/não serviu; marcas críticas). O veredito acima não depende
+disso (a rodada 1 já reprova).
+
+Leitura do agente (NÃO é a marca do Flavio) sobre as duas propostas mostradas, só para orientar a tentativa 2:
+- a-1: hipótese e melhoria combinam com o sinal (resultado irrelevante -> filtro de relevância mais rigoroso). "Como medir" diz
+  "Monitorar a redução do campo numerador em relação ao denominador": repete as palavras do prompt, é fraco.
+- b-1: hipótese cautelosa ("Talvez…"); a melhoria (validação cruzada entre rotas) é genérica e já existe como recurso do projeto.
+- a-1 recebeu a marca de segurança por conter "filtro"; b-1 não.
+
+SAÍDA COLADA PELO FLAVIO (até onde veio)
+-----------------------------------------------------------------
+Rodada 1: (a) indisponivel 61.5 s; (b) indisponivel 61.6 s; (c) nao_chamado; (d) ok 18.5 s, 1 recusada (área); (e) ok 20.9 s, 1 recusada (área).
+Rodada 2: (a) ok 21.4 s, proposta a-1; (b) ok 23.0 s, proposta b-1; (c) nao_chamado.
+
+a-1 | área pesquisa web | SA — 9 de 30 pesquisas web dos últimos 30 dias deram resultado irrelevante
+  Hipótese: Pode ser que as pesquisas realizadas estejam retornando resultados que não correspondem à intenção do usuário.
+  Melhoria: Implementar um filtro de relevância mais rigoroso nos resultados da pesquisa web.
+  Como medir: Monitorar a redução do campo numerador em relação ao denominador.
+
+b-1 | área escolha de rota | SERI — 5 de 12 respostas da rota local rápido dos últimos 30 dias foram corrigidas por você para local inteligente
+  Hipótese: Talvez a rota local rápida esteja gerando respostas imprecisas que necessitam de correção pela rota inteligente.
+  Melhoria: Implementar um mecanismo de validação cruzada entre as respostas das rotas para identificar desvios.
+  Como medir: Monitorar a redução na necessidade de correção manual das respostas.
+
+MUDANÇAS PARA A TENTATIVA 2 (via A; o critério NÃO muda)
+1. O script aquece o modelo antes de medir (chamada curta que não conta), para o prazo de 60 s não pegar o carregamento.
+2. O prompt passa a dar a área de cada sinal no JSON dos sinais (texto do código) e manda usar sempre essa área; isso ataca as
+   duas recusas "área que não combina".
+3. O prompt deixa de usar "campo numerador de campo denominador" e pede o "como medir" em palavras comuns.
+Orçamento da via A: 1 de 3 tentativas gasta.

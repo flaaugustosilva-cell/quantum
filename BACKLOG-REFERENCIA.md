@@ -438,15 +438,6 @@ Tarefas criadas na reorganização do `BACKLOG.md`. Cada uma traz o **critério 
 escrito antes de medir**: ele não muda depois de ver o resultado. Medições entram em
 `avaliacoes/METRICAS.md`.
 
-### T28 — Autoaperfeiçoamento fase 3a (só proposta)
-- O QUANTUM propõe melhorias **em linguagem natural** a partir dos próprios registros
-  (erros, testes, `METRICAS.md`, roteiro, experiências). **Não lê nem envia o código.**
-  A proposta só é mostrada: nunca é aplicada. Quem implementa é o Claude Code, em
-  ramo próprio, com testes e o "pode juntar".
-- **Depende:** degraus 1 e 2 sólidos e a auditoria de marco.
-- **Pronto:** cada proposta cita os registros de origem e separa evidência de
-  hipótese; o Flavio avalia se serviu. Etapa: aprender. Autonomia: proposta.
-
 ### T29 — Primeira ferramenta de alteração
 - **Depende da 11b (portão v2, `docs/auditoria_marco.md` §6: simulação inteira, `verificar`, recibo e
   `desfazer`; a pasta restrita ancorada na pasta do programa e protegida contra atalho e junção na pasta e

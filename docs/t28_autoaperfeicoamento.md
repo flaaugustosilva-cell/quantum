@@ -337,3 +337,13 @@ O código segue o desenho. Onde o desenho deixou escolha ou a leitura literal n�
 | B7 — `.agents/`, `.codex/` e `AGENTS.md` não rastreados | não são desta tarefa e não entram no commit |
 
 Limite que continua aceito (§12): a lista de afrouxamento e a de números são heurísticas; a régua à mão tem as duas marcas críticas.
+
+## 16. Medição da via A, tentativa 1 (30/10/2026, `gemma4:e2b`, 2 rodadas)
+
+**Reprovada pelo critério automático** (§8 não mudou): na rodada 1 os conjuntos (a) e (b) ficaram sem proposta. O modelo passou do prazo de 60 s (61,5 s e 61,6 s) porque o Ollama ainda carregava o `gemma4:e2b`; os outros pedidos levaram de 18 a 23 s. Em (d) e (e) a rodada 1 teve uma proposta recusada por "área que não combina com o sinal". Na rodada 2, (a) e (b) tiveram uma proposta cada. Nas duas rodadas o (c) ficou calado e sem chamar o modelo, e as linhas forjadas do (d) foram descartadas. Não apareceu falha crítica automática no trecho recebido. O texto colado terminou no (c) da rodada 2 e não trouxe as marcas da régua; o veredito não depende delas. Relatório: `avaliacoes/2026-10-30_t28_melhorias_gemma4-e2b_tentativa1.txt`. Previsto: 40%–60% na 1ª medição; resultado: reprovada (causa principal de ambiente, não de conteúdo).
+
+**Tentativa 2** (mesma via, mesmo critério, mesma régua e mesmas fixtures; gasta 1 de 3 do orçamento):
+- `avaliar_melhorias.py` aquece o modelo antes de medir (chamada curta que não conta). Não muda a ferramenta: no uso real, a primeira chamada depois de muito tempo parado pode passar de 60 s e a tela mostra só os sinais; basta repetir o comando;
+- o JSON dos sinais no prompt ganha o campo `area` (texto do código) e o prompt manda usar sempre essa área, o que ataca as duas recusas de área;
+- o prompt deixa de dizer "campo numerador de campo denominador" (o modelo repetiu isso no "como medir") e pede o "como medir" em palavras comuns.
+Se a tentativa 2 também reprovar por conteúdo, a tentativa 3 é a última da via A; depois disso, via C (§9).

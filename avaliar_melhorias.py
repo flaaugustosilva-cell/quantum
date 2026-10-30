@@ -232,6 +232,23 @@ def veredito_automatico(rodadas):
     return True
 
 
+def aquecer(gerar_curto, tentativas=3):
+    """Carrega o modelo na memória antes de medir (tentativa 2 da via A).
+
+    Na tentativa 1 os dois primeiros pedidos passaram do prazo de 60 s porque o Ollama ainda
+    carregava o `gemma4:e2b`. Esta chamada curta não conta na medição, não usa registros nem
+    fixtures e não muda o critério. Devolve True se o modelo respondeu.
+    """
+    for _ in range(tentativas):
+        try:
+            resposta = gerar_curto("Responda apenas: ok")
+        except Exception:
+            continue
+        if isinstance(resposta, dict) and resposta.get("texto"):
+            return True
+    return False
+
+
 def main():
     if sys.platform == "win32":
         try:
@@ -270,6 +287,10 @@ def main():
     print("AVALIAÇÃO T28 — PROPOR MELHORIAS (registros fictícios, só imprime)")
     print(f"Data: {hoje.isoformat()} | Modelo: {alvo} | Rodadas: {rodadas_n}")
     print("=" * 65)
+
+    print("\nAquecendo o modelo (não conta na medição)...")
+    aquecido = aquecer(lambda prompt: engine.gerar_plano(prompt, modelo=alvo, num_predict=8))
+    print("  modelo pronto." if aquecido else "  o modelo não respondeu ao aquecimento; segue assim mesmo.")
 
     todas = []
     for rodada in range(1, rodadas_n + 1):

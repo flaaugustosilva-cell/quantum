@@ -408,6 +408,7 @@ def montar_prompt(sinais):
             {
                 "id": s.id,
                 "rotulo": s.rotulo,
+                "area": s.area,
                 "numerador": s.numerador,
                 "denominador": s.denominador,
                 "janela_dias": JANELA_DIAS,
@@ -419,21 +420,23 @@ def montar_prompt(sinais):
     )
     return (
         "Você ajuda a melhorar o QUANTUM, um assistente científico pessoal. Abaixo estão "
-        "sinais de funcionamento contados pelo programa (campo numerador de campo "
-        "denominador, dentro da janela em dias). Escreva propostas de melhoria em português "
-        "do Brasil.\n"
+        "sinais de funcionamento contados pelo programa: em cada um, aconteceram "
+        "numerador casos de um total de denominador, dentro da janela em dias. Escreva "
+        "propostas de melhoria em português do Brasil.\n"
         "Responda SOMENTE com um objeto JSON no formato:\n"
         '{"propostas":[{"sinais":["id do sinal"],"area":"nome da área","hipotese":"texto",'
         '"melhoria":"texto","como_medir":"texto"}]}\n'
         f"Regras:\n- No máximo {MAX_PROPOSTAS} propostas; cada proposta cita só ids de sinais "
-        "da lista e uma área da lista que combine com eles. Seja breve: cada texto tem uma "
+        "da lista; a área da proposta é SEMPRE a do campo area do sinal citado (uma proposta só "
+        "cita sinais da mesma área). Seja breve: cada texto tem uma "
         "ou duas frases curtas.\n"
         f"- hipotese: o motivo provável do sinal, como palpite que não foi verificado (use "
         f"\"pode ser\" ou \"talvez\"); até {LIMITE_HIPOTESE} caracteres. Não invente causa que "
         "os sinais não mostram; se não houver causa plausível, devolva menos propostas.\n"
         f"- melhoria: uma mudança concreta e pequena; até {LIMITE_MELHORIA} caracteres.\n"
-        f"- como_medir: como saber se a mudança funcionou; até {LIMITE_COMO_MEDIR} "
-        "caracteres.\n"
+        f"- como_medir: o que observar, em palavras comuns, para saber se a mudança funcionou "
+        f"(por exemplo, se a proporção de casos com problema diminui); até {LIMITE_COMO_MEDIR} "
+        "caracteres. Não cite nomes de campos, como numerador ou denominador.\n"
         "- NÃO escreva números, algarismos, porcentagens nem ids de sinais dentro dos textos: "
         "o programa escreve os números.\n"
         "- NÃO cite nomes de arquivos, código, comandos, links nem caminhos. Cada texto é uma "

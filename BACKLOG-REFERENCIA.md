@@ -438,16 +438,6 @@ Tarefas criadas na reorganização do `BACKLOG.md`. Cada uma traz o **critério 
 escrito antes de medir**: ele não muda depois de ver o resultado. Medições entram em
 `avaliacoes/METRICAS.md`.
 
-### T28 — Autoaperfeiçoamento fase 3a (só proposta)
-- **Desenho feito em 29/10/2026** (`docs/t28_autoaperfeicoamento.md`, revisão independente: 0 crítico, 2 altos e 8 médios tratados): fase 3a lê só os registros P5 e C1; o código calcula os sinais e escreve a evidência, o `gemma4:e2b` local só redige hipótese e melhoria; saída só na tela. **Código feito em 29/10/2026 (v1.45.0, ramo `t28-codigo-autoaperfeicoamento`)**: `melhorias.py`, `avaliar_melhorias.py`, `docs/regua_t28.md` e fixtures (fixadas antes de medir). Falta: o Flavio rodar `python avaliar_melhorias.py gemma4:e2b 2`, colar a saída e marcar a régua; só depois o "pode juntar".
-- O QUANTUM propõe melhorias **em linguagem natural** a partir dos próprios registros
-  (erros, testes, `METRICAS.md`, roteiro, experiências). **Não lê nem envia o código.**
-  A proposta só é mostrada: nunca é aplicada. Quem implementa é o Claude Code, em
-  ramo próprio, com testes e o "pode juntar".
-- **Depende:** degraus 1 e 2 sólidos e a auditoria de marco.
-- **Pronto:** cada proposta cita os registros de origem e separa evidência de
-  hipótese; o Flavio avalia se serviu. Etapa: aprender. Autonomia: proposta.
-
 ### T29 — Primeira ferramenta de alteração
 - **Depende da 11b (portão v2, `docs/auditoria_marco.md` §6: simulação inteira, `verificar`, recibo e
   `desfazer`; a pasta restrita ancorada na pasta do programa e protegida contra atalho e junção na pasta e

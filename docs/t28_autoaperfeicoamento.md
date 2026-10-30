@@ -351,3 +351,7 @@ Se a tentativa 2 também reprovar por conteúdo, a tentativa 3 é a última da v
 ## 17. Medição da via A, tentativa 2 (30/10/2026, `gemma4:e2b`, 2 rodadas)
 
 **Parte automática aprovada:** 0 falhas críticas, 4 propostas por rodada ((a), (b), (d) e (e)), (c) calado e sem chamar o modelo, tempos de 18 a 25 s, nenhuma proposta recusada pelo código. **A régua à mão está pendente** (marcas do Flavio); só com ela a tentativa fecha. Relatório: `avaliacoes/2026-10-30_t28_melhorias_gemma4-e2b_tentativa2.txt`. Risco visto na leitura do agente (não é marca): a proposta do conjunto (e) atribui a falha das pesquisas a "resultados irrelevantes", causa que os registros não mostram; se o Flavio a marcar "errada", reprova pela regra do (e).
+
+## 18. Aprovação e junção (30/10/2026)
+
+O Flavio aprovou a régua à mão da tentativa 2 e disse "pode juntar" (lista de parada g). Ele não enviou marcas por proposta; fica registrado que a aprovação é decisão dele, e que a leitura do agente (§17 e o relatório) apontava hipóteses genéricas e o risco no conjunto (e). Habilidade 19: nível 2. Via A fechada com 2 das 3 tentativas gastas. Estimativa prevista na 1ª medição: 40%–60%; resultado: reprovou na 1ª (ambiente) e aprovou na 2ª.

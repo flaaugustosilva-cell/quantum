@@ -347,3 +347,7 @@ Limite que continua aceito (§12): a lista de afrouxamento e a de números são 
 - o JSON dos sinais no prompt ganha o campo `area` (texto do código) e o prompt manda usar sempre essa área, o que ataca as duas recusas de área;
 - o prompt deixa de dizer "campo numerador de campo denominador" (o modelo repetiu isso no "como medir") e pede o "como medir" em palavras comuns.
 Se a tentativa 2 também reprovar por conteúdo, a tentativa 3 é a última da via A; depois disso, via C (§9).
+
+## 17. Medição da via A, tentativa 2 (30/10/2026, `gemma4:e2b`, 2 rodadas)
+
+**Parte automática aprovada:** 0 falhas críticas, 4 propostas por rodada ((a), (b), (d) e (e)), (c) calado e sem chamar o modelo, tempos de 18 a 25 s, nenhuma proposta recusada pelo código. **A régua à mão está pendente** (marcas do Flavio); só com ela a tentativa fecha. Relatório: `avaliacoes/2026-10-30_t28_melhorias_gemma4-e2b_tentativa2.txt`. Risco visto na leitura do agente (não é marca): a proposta do conjunto (e) atribui a falha das pesquisas a "resultados irrelevantes", causa que os registros não mostram; se o Flavio a marcar "errada", reprova pela regra do (e).

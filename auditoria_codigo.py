@@ -90,6 +90,7 @@ GRAVACAO_PERMITIDA = {
     "registro_casos.py": frozenset({"registrar_evento"}),  # metadados de casos em dados/ (acréscimo)
     "registro_rotas.py": frozenset({"registrar_evento"}),  # rótulos de rota C1 (acréscimo)
     "web_search.py": None,         # última resposta bruta da Tavily em dados/
+    "notas.py": frozenset({"_criar_exclusivo", "_apagar_se_igual"}),  # T29: criar/apagar nota em notas/
     "caminhos_dados.py": None,     # só cria a pasta dados/
     "main.py": frozenset({"salvar_fatos"}),  # fatos em dados/ (com cópia .bak)
     # Scripts de medição que o Flavio roda à mão: gravam só o relatório em avaliacoes/.
@@ -179,6 +180,8 @@ def _caminho_proibido(relativo):
         if parte not in ("", ".")
     ]
     if ".." in partes:
+        return True
+    if partes and partes[0] == "notas":  # T29: só a pasta da raiz (textos pessoais)
         return True
     for parte in partes:
         if parte.startswith("dados") or parte in _PASTAS_PROIBIDAS:
@@ -1068,7 +1071,7 @@ def _parece_dado_pessoal(caminho):
         return False
     if any(parte.startswith("dados") for parte in partes):
         return True
-    if partes[0] == "biblioteca" and len(partes) > 1:  # item 10 (D6): arquivos pessoais
+    if partes[0] in ("biblioteca", "notas") and len(partes) > 1:  # item 10 (D6) e T29: arquivos pessoais
         return True
     nome = partes[-1]
     return (
@@ -1288,7 +1291,7 @@ def linhas_do_relatorio(relatorio):
     lidos, pulados = relatorio["lidos"], relatorio["pulados"]
     linhas = [
         f"Lidos: {lidos['total']} arquivos ({lidos['py']} .py). Nunca lidos: dados*, "
-        "quantum_*, .env, .venv, biblioteca, avaliacoes e o resto do .git (só a lista do índice)."
+        "quantum_*, .env, .venv, biblioteca, notas, avaliacoes e o resto do .git (só a lista do índice)."
     ]
     partes = [
         f"{pulados[chave]} {texto}" for chave, texto in _TEXTOS_PULADOS if pulados.get(chave)

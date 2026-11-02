@@ -25,3 +25,5 @@ dados/
 dados_copia_restaurada/
 # Biblioteca de arquivos pessoais lidos pelo comando `biblioteca` (item 10): nunca vai ao Git
 biblioteca/
+# Notas criadas pelo comando `criar nota` (T29): textos pessoais, nunca vao ao Git
+notas/

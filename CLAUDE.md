@@ -53,7 +53,7 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   **"Modelo: ___; esforço: ___"**. O Flavio usa um chat por tarefa e o VS Code
   só como terminal; ele só copia e cola num chat novo.
 
-- **Nunca leia nem liste a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM) nem a pasta `dados/`. Se precisar de um deles, peça ao Flavio.
+- **Nunca leia nem liste a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM), nem a pasta `notas/` (textos que o Flavio manda o QUANTUM criar com `criar nota`, T29) nem a pasta `dados/`. Se precisar de um deles, peça ao Flavio.
 
 ## Estimativa de chance e persistência (decisão do Flavio, 28/10/2026)
 
@@ -88,7 +88,7 @@ revogar dizendo "volte a pedir autorização".
    crítico ou alto em aberto; (g) T28 ou qualquer coisa que faça o QUANTUM propor ou alterar o próprio código.
 4. **Depende de medição do Flavio** (P4, S1 e semelhantes): implemente, rode a suíte, dê o comando exato e
    espere o resultado antes de juntar.
-5. **Proibido sempre:** ler `dados/`, `biblioteca/` ou `.env`; imprimir chaves; rodar medição (`avaliar_*.py`) ou
+5. **Proibido sempre:** ler `dados/`, `biblioteca/`, `notas/` ou `.env`; imprimir chaves; rodar medição (`avaliar_*.py`) ou
    qualquer coisa com rede ou com modelo; force push; apagar ramo não juntado.
 
 ## Como começar cada tarefa

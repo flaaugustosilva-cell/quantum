@@ -530,8 +530,8 @@ MODULOS_RAIZ = (
     "avaliar_sintese", "avaliar_t21", "avaliar_verificador", "biblioteca", "calculator",
     "caminhos_dados", "caso_recente", "comandos", "compreensao", "consulta_cve",
     "experiencias", "fontes_cientificas", "gravidade", "janela", "leitor_paginas",
-    "limpeza_texto", "main", "melhorias", "memory", "modo_automatico", "orchestrator",
-    "percepcao", "percepcao_audio", "planejador", "privacidade", "proposta_comando",
+    "limpeza_texto", "main", "melhorias", "memory", "modo_automatico", "notas",
+    "orchestrator", "percepcao", "percepcao_audio", "planejador", "privacidade", "proposta_comando",
     "provedores", "reaproveitamento_casos", "registro_casos", "registro_rotas",
     "relevancia", "sintese_nuvem", "trava_execucao", "verifier", "web_search",
 )

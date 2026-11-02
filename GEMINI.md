@@ -5,7 +5,7 @@ no mesmo commit. O Gemini possui os mesmos acessos e a mesma autorização perma
 
 ## Antes de tudo (trava de privacidade)
 
-- **Nunca leia nem liste a pasta `dados/`, a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM) **nem o arquivo `.env`**. Se precisar de um deles, peça ao Flavio.
+- **Nunca leia nem liste a pasta `dados/`, a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM), **a pasta `notas/`** (criada pelo comando `criar nota`, T29) **nem o arquivo `.env`**. Se precisar de um deles, peça ao Flavio.
 - Não leia, altere nem apague `quantum_memory.jsonl`, `quantum_facts.json`, os backups deles nem
   nada dentro de `dados/`.
 - Não envie, cole nem publique o código ou os dados do QUANTUM em outro serviço. Repositório
@@ -88,7 +88,7 @@ Vale para o **desenvolvimento** do QUANTUM pelo Claude Code e pelo Gemini (Antig
    crítico ou alto em aberto; (g) T28 ou qualquer coisa que faça o QUANTUM propor ou alterar o próprio código.
 4. **Depende de medição do Flavio** (P4, S1 e semelhantes): implemente, rode a suíte, dê o comando exato e
    espere o resultado antes de juntar.
-5. **Proibido sempre:** ler `dados/`, `biblioteca/` ou `.env`; imprimir chaves; rodar medição (`avaliar_*.py`) ou
+5. **Proibido sempre:** ler `dados/`, `biblioteca/`, `notas/` ou `.env`; imprimir chaves; rodar medição (`avaliar_*.py`) ou
    qualquer coisa com rede ou com modelo; force push; apagar ramo não juntado.
 
 ## Como começar cada tarefa

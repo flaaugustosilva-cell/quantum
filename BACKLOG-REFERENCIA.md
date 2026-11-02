@@ -439,6 +439,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
 `avaliacoes/METRICAS.md`.
 
 ### T29 — Primeira ferramenta de alteração
+- **Estado (30/10/2026):** desenho aprovado e código pronto no ramo `t29-codigo-ferramenta-alteracao` (v1.46.0); falta o roteiro manual do Flavio (`docs/t29_ferramenta_alteracao.md` §9) e o "pode juntar". Detalhes em `docs/t29_ferramenta_alteracao.md`.
 - **Depende da 11b (portão v2, `docs/auditoria_marco.md` §6: simulação inteira, `verificar`, recibo e
   `desfazer`; a pasta restrita ancorada na pasta do programa e protegida contra atalho e junção na pasta e
   nos pais).** A auditoria de marco foi feita em 24/10. Ferramenta de risco `alteracao_reversivel` no
@@ -959,3 +960,4 @@ falha crítica.
   2. *Pensamento ligado com modelo rápido:* com `pensar ligado`, o QUANTUM reaplica o pensamento ao `gemma3:1b` a cada troca; como esse modelo não pensa no Ollama, cada resposta dele tenta com pensamento, falha e faz nova tentativa.
   3. *Modelo rápido não instalado:* se `gemma3:1b` for apagado no Ollama, saudações e definições curtas dão erro em vez de recuar automaticamente para o inteligente `gemma4:e2b`.
 
+- **T29, revisão independente (30/10/2026, v1.46.0), itens baixos que ficaram:** (a) corrida entre conferir e abrir/remover (criação e desfazer) segue aberta como em "Limites conhecidos da biblioteca"; correção futura: abrir a pasta por handle. (b) Janela pequena de Ctrl+C logo depois de `_criar_exclusivo` voltar, ou no portão antes de guardar o recibo, deixa a nota sem recibo (o Flavio apaga à mão). (c) O `_PADRAO_CRIAR_NOTA_QUASE` pode capturar conversa curta como "salvar a nota 9 de física" (texto fixo; sem dano). (d) Não confirmado no Windows real: `CREATE_NEW` sobre atalho quebrado e atalhos de arquivo (os 2 testes foram pulados nesta máquina); conferir no roteiro. (e) A `ferramentas/notas/` futura não é proibida na auditoria do código (só `notas/` da raiz é).

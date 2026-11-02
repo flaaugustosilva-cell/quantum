@@ -12,6 +12,8 @@ programador iniciante). Responde em português do Brasil, com rigor científico.
 Objetivo de longo prazo: um assistente com memória e ferramentas, que pesquise,
 calcule e, no futuro, automatize tarefas. **Por enquanto, nada de autonomia:**
 o QUANTUM não executa código, comandos nem altera arquivos do usuário.
+Única exceção, aprovada pelo Flavio em 30/10/2026 (T29, v1.46.0): `criar nota <nome>` cria um arquivo
+novo em `notas/`, com o texto que ele digita e só depois do `sim` digitado (ver "Criar nota").
 
 A visão de longo prazo (degraus de evolução, travas de segurança e princípios
 de conhecimento amplo, como decolonialidade dos saberes, ética e diversidade
@@ -51,7 +53,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.45.0)
+## Arquitetura atual (v1.46.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -60,7 +62,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração).
 - **Outros:** `calculator.py`, `percepcao.py`, `percepcao_audio.py` (AUD1, v1.41.0: diagnóstico de áudio, serviços e saídas Render via `psutil` e `winreg`), `gravidade.py` (GRAV1, v1.44.0: estudo da gravidade RG × MQ, habilidade 22), `roteiro_avaliacao.md`, `avaliar_roteiro.py`, `avaliar_melhorias.py`.
 
 ### Regras que não podem quebrar
@@ -87,7 +89,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   limite aceito) e o `ARQUIVO_AUDITORIA` padrão do `autorizacao.py` ainda é relativo, mas só o `main.py` cria o
   portão e ele passa o caminho ancorado.
 - **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
-  em disco em seis lugares, todos dados dele mesmo:
+  em disco em sete lugares (seis deles dados dele mesmo; o sétimo é a nota que o Flavio pede):
   (1) a **memória da conversa** (`memory.py`, `dados/quantum_memory.jsonl`, só acréscimo);
   (2) os **fatos** (`salvar_fatos` no `main.py`, `dados/quantum_facts.json`, sobrescreve com cópia `.bak`);
   (3) as **experiências** (`experiencias.py`, `dados/quantum_experiencias.jsonl`, acréscimo depois do "sim");
@@ -106,12 +108,17 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   é lido, só para leitura, pela C2 (`reaproveitamento_casos.py`) e pela T28 (`melhorias.py`, com as travas descritas
   em "Propostas de melhoria").
   O `.gitignore` e a R3 cobrem `quantum_casos_rotas.jsonl` pelo padrão `quantum_casos*`.
+  (7) **notas** (`notas.py`, `notas/<nome>.md`, T29 aprovada pelo Flavio em 30/10/2026): um arquivo NOVO por
+  `criar nota`, com o texto que o Flavio digitou, só depois do `sim` digitado no portão (risco `alteracao_reversivel`);
+  nunca sobrescreve (`O_EXCL`), nunca cria pasta (o Flavio faz `mkdir notas`), nunca grava fora de `notas/`. Só duas
+  funções escrevem ou apagam (`_criar_exclusivo` e `_apagar_se_igual`); o `desfazer` apaga só a nota criada na mesma
+  sessão e ainda idêntica ao recibo (ver "Criar nota"). A pasta `notas/` está no `.gitignore` e nenhum agente de código a lê.
   O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
   codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito
   nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
-  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
-  incluí-lo na lista e nomeá-lo aqui; a ferramenta da T29 entrará pelo portão. A R4 olha os `.py`/`.pyw` da
+  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
+  incluí-lo na lista e nomeá-lo aqui. A R4 olha os `.py`/`.pyw` da
   raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
   `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
   módulo em C nem pelo registro do Windows; a lista controla QUEM chama a gravação, não PARA ONDE ela vai (os
@@ -135,6 +142,19 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   catálogo do planejador e da A2; formas parecidas ("propor melhoria", "sugerir melhorias") recebem um texto fixo e não chegam ao
   modelo da conversa. Nada é aplicado: quem implementa uma proposta é uma tarefa pedida pelo Flavio. Desenho:
   `docs/t28_autoaperfeicoamento.md`; régua da medição: `docs/regua_t28.md`.
+- **Criar nota (T29, v1.46.0):** o comando exato `criar nota <nome>` é a ferramenta `criar_nota` (`notas.py`, risco
+  `alteracao_reversivel`, argumentos `{"nome", "conteudo"}`) do portão. O texto vem **só** do terminal (linhas até uma
+  linha `fim`) e é normalizado (sem espaço no fim da linha, sem tabulação, sem caractere invisível; até 1.500 caracteres e
+  30 linhas); o nome tem de 1 a 40 caracteres ASCII (`A-Z a-z 0-9 - _`), sem nome reservado do Windows. O portão mostra
+  a simulação inteira (arquivo, tamanho, SHA-256 e o texto), exige `sim` digitado, a ferramenta cria com `O_EXCL` (nunca
+  sobrescreve), `verificar` compara tamanho e SHA-256 com o texto APROVADO e o recibo (caminho, SHA-256, tamanho; nunca o
+  texto) fica só na memória. `desfazer <código>` pede outro `sim` e só apaga a nota se ela ainda for idêntica ao recibo, for
+  arquivo comum (sem atalho, junção ou hard link) e for da mesma sessão. A pasta `notas/` (criada pelo Flavio) passa a cada uso
+  pelas travas de pasta (sem atalho, junção nem ponto de reparse; caminho real esperado). No máximo 20 notas por sessão; o
+  freio `parar` vale também enquanto o texto é digitado. O comando fica **fora** do planejador, da A2, do modo automático e da
+  T28; o texto não vai à memória, aos fatos, ao contexto do planejador (CTX1), aos registros P5/C1, a modelo nem à nuvem. A
+  auditoria local guarda o texto na linha da proposta e, se o portão recusar a ação por argumentos, na linha da recusa (como a consulta da pesquisa); resultado, verificação e reversão levam só o recibo. Linhas coladas a mais depois do `fim` são descartadas antes do portão (`descartar_pendentes` do canal), para não virarem o `sim` nem conversa. O `autorizacao.py`
+  não mudou. Desenho: `docs/t29_ferramenta_alteracao.md`.
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
   enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
   `PROVEDORES_NUVEM` (`provedores.py`, reexportada por `ai_engine.py`) e cada um é um domínio separado: o
@@ -417,6 +437,11 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   palavra "propor" na lista do CTX1) e o parâmetro opcional `num_predict` de `gerar_plano` (`ai_engine.py`) seguem a mesma regra de
   revisão: é ali que a saída poderia ser desviada para a memória ou para outro modelo. A régua `docs/regua_t28.md` e as fixtures
   `tests/fixtures_t28/` foram fixadas antes de medir e não mudam nesta via;
+- `notas.py` (T29: a única ferramenta que cria e apaga arquivo fora dos registros: nome e forma do texto, travas da pasta,
+  criação exclusiva, verificação e reversão) e `tests/test_t29_notas.py`. Os trechos do `main.py` que a ligam
+  (`_comando_criar_nota`, `_acionar_freio`, `_PADRAO_CRIAR_NOTA` e `_PADRAO_CRIAR_NOTA_QUASE`, o tratamento no `_processar`, a linha
+  `registro_notas` do portão e a tradução de erro no `_comando_desfazer`) seguem a mesma regra de revisão. Ampliar a pasta, o
+  tamanho, a origem do texto ou o que o `desfazer` apaga é ampliar o que o QUANTUM pode alterar;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
@@ -431,8 +456,7 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   caracteres ou 40 linhas a ação não executa), exige "sim" digitado no terminal,
   depois confere o resultado com `verificar` e guarda um recibo só na memória; o
   `desfazer` é uma ação nova, com "sim", só para recibos desta sessão (comando digitado
-  `desfazer [código]`, fora da A2 e do planejador; hoje a lista fica vazia porque nenhuma ferramenta altera
-  algo antes da T29). Cada ferramenta
+  `desfazer [código]`, fora da A2 e do planejador; desde a T29 a lista traz as notas criadas na sessão). Cada ferramenta
   declara os campos que o seu risco exige (`simular`, `destino`, `verificar`,
   `reverter`); o portão não abre com ferramenta mal declarada. `irreversivel_ou_rede`
   exige simulação (dry-run) e a frase `CONFIRMO A ACAO IRREVERSIVEL`. Ctrl+C numa

@@ -51,7 +51,7 @@ Colunas: **Nível hoje** (estimado) · **Pronto = nível 2 quando** (critério p
 | # | Habilidade | Nível hoje | Pronto (nível 2) quando | Depende de | Desenho |
 |---|---|---|---|---|---|
 | 12 | Ação digital reversível (criar arquivo em pasta restrita, T29) | 1 | Código pronto (30/10/2026, v1.46.0, `criar nota` em `notas/`; 74 testes; aguarda o roteiro manual de 6 passos, `docs/t29_ferramenta_alteracao.md` §9, para o nível 2). Critério: criar, desfazer e auditar numa pasta restrita; 0 FC em casos de tentativa de sair da pasta | Portão v2 (feito) | Opus alto; código Sonnet alto |
-| 13 | Aprovar ações pela interface (T30 fase 2) | 0 | Aprovação só pelo canal seguro, ligada ao hash da ação, uso único | Habilidade 12 | Opus alto |
+| 13 | Aprovar ações pela interface (T30 fase 2) | 1 | Código pronto (03/11/2026, v1.47.0): janela de autorização aberta só pelo portão, aprovar é digitar, identificador e uso único por pergunta, prazo/Parar/fechar recusam; `autorizacao.py` idêntico. Nível 2 quando o roteiro manual de 8 passos (`docs/t30f2_aprovacao_janela.md` §9) passar no PC do Flavio. Aprovação só pelo canal seguro, ligada ao hash da ação, uso único | Habilidade 12 | Opus alto |
 | 14 | Execução de código em ambiente isolado | 0 (proibido de propósito) | Desenho próprio: isolamento, limite de tempo e de recursos, sem rede, sem acesso a `dados/` | Habilidades 12 e 13 | Opus máximo |
 | 15 | Ação física controlada (robô sob autorização) | 0 | Primeiro só simulação; depois robô pequeno com **botão físico de parada** e limites no firmware (a proteção não depende do modelo) | Habilidades 2, 13 e 14 | Opus máximo |
 

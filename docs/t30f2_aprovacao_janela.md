@@ -1,6 +1,6 @@
 # T30 fase 2 — Aprovar ações pela janela (desenho)
 
-**Data:** 02/11/2026.
+**Data:** 02/11/2026 (desenho); aprovado pelo Flavio e código feito em 03/11/2026 (v1.47.0).
 **Ramo:** `t30f2-aprovacao-janela` (este commit é só o desenho; o código entra no mesmo ramo depois do "sim").
 **Base observada:** `main`, v1.46.0, commit `df80e21`.
 **Habilidade do mapa:** 13, "Aprovar ações pela interface" (hoje nível 0). O código leva ao 1; o roteiro manual (§9)
@@ -81,7 +81,7 @@ terminal. A reserva custa pouco: o `CanalJanela` de hoje já faz isso.
 
 **Recomendado:**
 - **Perguntas do portão** (`s/n` das leituras externas, `sim` das alterações e do `desfazer`, a frase das ações
-  irreversíveis) abrem uma **janela de aprovação** separada (uma `Toplevel` modal, com título fixo "Autorização do
+  irreversíveis) abrem uma **janela de aprovação** separada (uma `Toplevel` NÃO modal, para o Parar da janela principal continuar ao alcance, com título fixo "Autorização do
   QUANTUM"). Ela é aberta **só** por um método novo do canal, `perguntar_aprovacao`, e esse método é chamado **só**
   pelo `ler_confirmacao_portao` do `main.py` (um teste por AST confere as duas coisas).
 - **As outras perguntas** (texto da nota, pergunta do `analisar`, números da síntese, campos da experiência e as
@@ -142,7 +142,8 @@ janela escrevesse o próprio resumo, ele poderia divergir do que o portão vai e
 - O campo da janela de aprovação começa **vazio e desligado por 1 segundo**; teclas nesse tempo são descartadas.
 - Quando chega qualquer pergunta, o campo de conversa é **limpo** e o Enter fica sem efeito por 1 segundo (é o
   equivalente, na janela, do `descartar_pendentes` do terminal, T29).
-- Depois de 1 segundo, o foco vai para o campo de resposta.
+- Depois de 1 segundo, o campo de resposta liga. O foco só vai para ele quando o Flavio parou de digitar na conversa há
+  1 segundo (revisão, M1); enquanto ele ainda digita, o campo fica ligado sem foco e ele pode clicar nele.
 
 *Por quê:* o Flavio pode estar digitando quando a pergunta aparece; sem isso, um "sim" que ele escrevia para a
 conversa, ou um Enter, cairia na pergunta. Um segundo é pouco para quem quer responder e o bastante para cortar
@@ -258,7 +259,7 @@ janela de aprovação mostra a simulação inteira da nota e pede `sim`.
     limpa o campo. Todos esperam a resposta numa fila própria da pergunta, com prazo (D4, D7) e a marca do Parar (D8).
   - `Controlador` ganha o estado da pergunta pendente (identificador, tipo), `responder(identificador, texto)` e
     `recusar_pendente()`; `enviar` passa a responder quando há pergunta de dado pendente; `parar` recusa a pendente.
-  - Interface Tk: rótulo do modo resposta; `Toplevel` modal da janela de aprovação (caixa só de leitura, campo,
+  - Interface Tk: rótulo do modo resposta; `Toplevel` (sem grab) da janela de aprovação (caixa só de leitura, campo,
     Responder, Recusar, Enter/Esc, atraso de 1 s, liga só com o fim visível); `rename send {}` ao abrir; a opção
     `--terminal` (fase 1).
   - Constantes no topo: `PRAZO_RESPOSTA_S = 600`, `ATRASO_ARMAR_MS = 1000`.
@@ -372,3 +373,30 @@ Uma pergunta só, de sim ou não:
 
 Se a resposta for sim, o código começa neste ramo, com Sonnet alto, e o merge espera o roteiro (§9) e o "pode
 juntar". Se o Flavio preferir a alternativa conservadora de D11 (frase só no terminal), basta dizer.
+
+## 14. Registro da implementação e da revisão (03/11/2026, v1.47.0)
+
+**Decisão do Flavio:** "sim" ao §13, com a recomendação (a frase irreversível também pela janela).
+**Estimativa prevista:** revisão sem achado crítico/alto 65%–85%; roteiro 8/8 na 1ª tentativa 60%–80%. **Resultado real
+da revisão:** 0 crítico, 0 alto, 1 médio e 7 baixos (abaixo). **Roteiro (§9):** aguarda o Flavio.
+
+Escolhas do código que o desenho deixava em aberto:
+- `python janela.py` usa a fase 2; `python janela.py --terminal` mantém a fase 1. `Controlador(perguntas_na_janela=False)` é o
+  padrão da classe (os testes da fase 1 continuam iguais); só o `__main__` liga a fase 2.
+- Parar marca "recusar tudo" mesmo sem pergunta pendente (cobre o intervalo até o `parar` ser processado).
+- A janela de autorização não usa `grab_set` (um grab impediria clicar em Parar na janela principal).
+- Ao destruir a janela principal, os temporizadores do Tk são cancelados.
+- Os testes novos estão em `tests/test_t30f2_aprovacao.py` (+43 testes); `autorizacao.py` está idêntico (marca SHA-256 no teste).
+
+Revisão independente (Opus, uma rodada, só leitura) e o que foi feito:
+- **M1 (médio):** `focus_force` podia puxar para a autorização uma digitação em andamento na conversa. **Corrigido:** o foco só
+  vai ao campo de autorização depois de 1 s sem tecla na conversa (teste com Tk de verdade).
+- **B1:** corrida entre o prazo e a resposta soltava `queue.Empty`. **Corrigido:** a resposta entra na fila dentro da trava (teste).
+- **B2:** texto do pedido que o Tk não aceite era trocado por ASCII, e uma exceção ao mostrar matava o `drenar`. **Corrigido:** o
+  pedido entra inteiro ou o campo não liga; o `drenar` nunca morre e uma pergunta que não pôde ser mostrada é recusada.
+- **B3:** a tela dizia "Resposta" mesmo quando ela foi descartada. **Corrigido.**
+- **B4:** `responder` agora também confere o tipo da pergunta (`pergunta` ou `aprovacao`). **Corrigido** (teste).
+- **B6:** o teste de fidelidade usava a mesma regra do código; passou a comparar com tudo o que o portão escreveu desde o começo
+  do pedido. **Corrigido.**
+- **B5 e B7:** o `sintetizar` não trata `EOFError` nas duas perguntas (mostra "Erro interno" em vez de "Síntese cancelada"; nada é
+  enviado) foi para "Depois" do `BACKLOG-REFERENCIA.md`; o "modal" do §4 D2 foi corrigido aqui.

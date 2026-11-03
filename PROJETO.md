@@ -53,12 +53,12 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.46.0)
+## Arquitetura atual (v1.47.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
 
-- **Núcleo:** `janela.py` (T30 fase 1: janela tkinter que só espelha o terminal; perguntas e aprovações ficam no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre; desde a v1.39.0 propõe também `cve` e `analisar nuvem`, pelo mesmo portão; desde a v1.39.2 (R1) "pesquise…" em linguagem natural passa por ele antes da regra fixa, e o comando exato `pesquisar <consulta>` segue direto).
+- **Núcleo:** `janela.py` (T30: janela tkinter; desde a fase 2, v1.47.0, as autorizações do portão são digitadas numa janela de autorização aberta só pelo portão e as outras perguntas no campo de conversa; `python janela.py --terminal` mantém a fase 1, com tudo respondido no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre; desde a v1.39.0 propõe também `cve` e `analisar nuvem`, pelo mesmo portão; desde a v1.39.2 (R1) "pesquise…" em linguagem natural passa por ele antes da regra fixa, e o comando exato `pesquisar <consulta>` segue direto).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
@@ -155,6 +155,22 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   T28; o texto não vai à memória, aos fatos, ao contexto do planejador (CTX1), aos registros P5/C1, a modelo nem à nuvem. A
   auditoria local guarda o texto na linha da proposta e, se o portão recusar a ação por argumentos, na linha da recusa (como a consulta da pesquisa); resultado, verificação e reversão levam só o recibo. Linhas coladas a mais depois do `fim` são descartadas antes do portão (`descartar_pendentes` do canal), para não virarem o `sim` nem conversa. O `autorizacao.py`
   não mudou. Desenho: `docs/t29_ferramenta_alteracao.md`.
+- **Janela de autorização (T30 fase 2, v1.47.0):** com `python janela.py`, a pergunta do PORTÃO (`s/n`, `sim`, a frase
+  `CONFIRMO A ACAO IRREVERSIVEL`, o `desfazer`) abre uma janela de autorização (`Toplevel`) própria, aberta SÓ pelo portão:
+  o `ler_confirmacao_portao` do `main.py` chama `canal.perguntar_aprovacao` (um teste por AST confere que nenhum outro ponto
+  chama). O texto do pedido (simulação inteira) é o mesmo que o portão escreve no terminal (`canal.escrever_aprovacao`); o
+  campo de resposta só liga 1 s depois e com o fim do texto à vista. **Aprovar é digitar** a resposta; não existe botão que
+  aprove (o botão Recusar entrega a resposta vazia). O portão recebe a string e a confere como sempre: `autorizacao.py` não
+  mudou (teste de hash). As outras perguntas (texto da nota, `analisar`, números da síntese, registro de experiência, o s/n do `ler`
+  antes do portão) são respondidas no campo de conversa, em "modo resposta"; o campo de conversa NUNCA responde ao portão
+  (`Controlador.enviar` recusa). Cada pergunta tem um identificador aleatório (`secrets.token_hex(16)`) e a resposta vale uma vez,
+  só para ela; resposta atrasada, repetida ou com identificador errado é descartada. Sem resposta em 10 minutos, `Parar`
+  (recusa na hora a pergunta e todas as seguintes) ou fechar a janela: recusa (o núcleo recebe `EOFError`, que o portão já trata
+  como "não"). Teclas dos 1 s depois de a pergunta chegar são descartadas e o campo de conversa é limpo; o foco só vai para o campo de autorização depois de 1 s sem tecla na conversa. Sem porta, sem
+  rede, sem arquivo de troca; o comando `send` do Tk é desligado e `janela.py` não usa `send`, `event_generate` nem lê a
+  área de transferência. Limite aceito: um programa malicioso do mesmo usuário do Windows pode simular teclas na janela, como
+  já pode no terminal; a auditoria não diz se a resposta veio do terminal ou da janela. Nenhum local de gravação novo.
+  `python janela.py --terminal` mantém a fase 1 (tudo no terminal). Desenho: `docs/t30f2_aprovacao_janela.md`.
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
   enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
   `PROVEDORES_NUVEM` (`provedores.py`, reexportada por `ai_engine.py`) e cada um é um domínio separado: o
@@ -442,6 +458,7 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   (`_comando_criar_nota`, `_acionar_freio`, `_PADRAO_CRIAR_NOTA` e `_PADRAO_CRIAR_NOTA_QUASE`, o tratamento no `_processar`, a linha
   `registro_notas` do portão e a tradução de erro no `_comando_desfazer`) seguem a mesma regra de revisão. Ampliar a pasta, o
   tamanho, a origem do texto ou o que o `desfazer` apaga é ampliar o que o QUANTUM pode alterar;
+- `janela.py` e `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py` (T30 fase 2: a janela passou a ser uma fonte de aprovação; a janela de autorização, os identificadores, o prazo, o Parar e o fechar, o roteamento e a prova de que o `autorizacao.py` não mudou). Os trechos do `main.py` que a ligam (`ler_confirmacao_portao` e o `escrever=` do portão, escolhido por `getattr(canal, "escrever_aprovacao", None)` no `Nucleo.__init__`) seguem a mesma regra de revisão. Ampliar o que o campo de conversa pode responder, tirar o prazo ou criar um botão que aprova é enfraquecer o portão;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
@@ -463,7 +480,7 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   ação grava `interrompida` na auditoria e segue.
 - A aprovação vale só para a ação exata (SHA-256 do JSON canônico de
   ferramenta + argumentos), uma única vez, e fica só na memória.
-- A aprovação só nasce da leitura do terminal dentro do portão: nenhum
+- A aprovação só nasce da leitura do terminal dentro do portão (ou, na janela da T30 fase 2, do que o Flavio DIGITA na janela de autorização, ver "Janela de autorização"): nenhum
   texto do modelo, de página, de log ou de resultado de ferramenta aprova.
   **Exceção aceita (P2, v1.33.2):** nas medições (`avaliar_roteiro.py`, `avaliar_t21.py`) o Flavio responde
   UMA vez, no terminal, se a rodada autoriza as consultas externas do portão; só `sim` autoriza e o script repete

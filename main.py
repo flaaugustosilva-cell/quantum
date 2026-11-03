@@ -65,6 +65,7 @@ from analise_nuvem import (
 )
 import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
 import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
+import notas  # T29: criar uma nota nova em notas/ (alteração reversível, pelo portão)
 import sintese_nuvem  # E8: a chave SINTESE_LIBERADA é lida na hora do comando
 from sintese_nuvem import (
     AVISO_ENVIO as AVISO_SINTESE_NUVEM,
@@ -225,6 +226,34 @@ class CanalTerminal:
     def perguntar(self, prompt=""):
         return input(prompt)
 
+    def descartar_pendentes(self):
+        """Joga fora o que foi colado a mais no terminal e ainda não foi lido (T29).
+
+        Evita que linhas coladas depois do `fim` de uma nota sejam lidas como o `sim` do
+        portão ou como conversa. Devolve quantos caracteres foram descartados (nunca os mostra).
+        """
+        total = 0
+        try:
+            import msvcrt  # Windows
+            while msvcrt.kbhit():
+                msvcrt.getwch()
+                total += 1
+            return total
+        except ImportError:
+            pass
+        except OSError:
+            return total
+        try:
+            import select
+            import sys
+            while select.select([sys.stdin], [], [], 0)[0]:
+                if not sys.stdin.read(1):
+                    break
+                total += 1
+        except (ImportError, OSError, ValueError):
+            pass
+        return total
+
 
 class CanalColetor:
     """Guarda o que seria mostrado numa lista; não usa print() nem input().
@@ -248,6 +277,9 @@ class CanalColetor:
         if not self._respostas:
             raise EOFError("sem terminal para perguntar")
         return self._respostas.pop(0)
+
+    def descartar_pendentes(self):
+        return 0  # nada fica "colado" num canal de testes
 
     def texto(self):
         return "".join(self.saida)
@@ -277,7 +309,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.45.0"
+VERSAO = "1.46.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1081,6 +1113,15 @@ _PADRAO_CVE_COMANDO = re.compile(r"cve(?:\s+(?P<codigo>\S+))?", re.IGNORECASE)
 _PADRAO_DESFAZER = re.compile(
     r"desfazer(?:\s+(?P<codigo>[0-9a-f]{1,64}))?[\s.!]*", re.IGNORECASE)
 _PADRAO_LEITOR_PAGINAS = re.compile(r"ler\s+(\S+)", re.IGNORECASE)
+# T29: `criar nota <nome>` (o nome é validado depois, com mensagem clara). Só digitado:
+# fora da A2, do planejador, do modo automático e da T28.
+_PADRAO_CRIAR_NOTA = re.compile(r"criar\s+nota(?:\s+(?P<nome>\S+))?\s*", re.IGNORECASE)
+# Formas parecidas recebem um texto fixo e nunca chegam ao modelo da conversa.
+_PADRAO_CRIAR_NOTA_QUASE = re.compile(
+    r"(?:criar|crie|cria|salvar|salve|guardar|guarde|anotar|anote)\s+"
+    r"(?:(?:uma|a|minha|nova|novas)\s+)*(?:nota|notas|anotacao|anotacoes)(?:\s+\S+){0,3}[\s.!?]*",
+    re.IGNORECASE,
+)
 
 
 def _comando_de_experiencia(entrada):
@@ -1885,6 +1926,9 @@ class Nucleo:
                 lambda prompt: engine.gerar_analise_nuvem(prompt),
                 lambda *textos: contem_dado_pessoal_nuvem(fatos, *textos),
             )
+            # T29: `criar nota` (alteracao_reversivel). O contador de 20 notas por sessão
+            # fica no estado; o aviso de arquivo incompleto passa pelo canal ativo.
+            registro_notas, self._estado_notas = notas.registro_criar_nota(escrever)
             portao = PortaoAutorizacao(
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
                 # dicionários com `**` trocava a ferramenta anterior em silêncio).
@@ -1924,6 +1968,8 @@ class Nucleo:
                         simular_callback=_simular_subida_automatica,
                     ),
                     registro_sintese,
+                    # T29: `criar nota <nome>` (alteracao_reversivel, só o comando digitado).
+                    registro_notas,
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -3250,13 +3296,89 @@ class Nucleo:
         else:
             escrever(f"\n⚠️ {resposta['erro'] or 'Consulta não autorizada; nada foi enviado.'}\n")
 
+    def _acionar_freio(self):
+        """O freio `parar`: o portão recusa tudo até reiniciar (também o das notas, T29)."""
+        self.portao.acionar_freio()
+        self.estado_automatico.freio_acionado = True
+        escrever(f"\n🛑 {MSG_FREIO}\n")
+
+    def _comando_criar_nota(self, nome_digitado):
+        """`criar nota <nome>` (T29): lê o texto do terminal e propõe `criar_nota` ao portão.
+
+        Governa o sistema (ver PROJETO.md e `docs/t29_ferramenta_alteracao.md`): só o
+        Flavio digita este comando (ele não existe para a A2, o planejador, o modo
+        automático nem a T28) e o texto vem só do terminal. As linhas digitadas NÃO vão à
+        memória da conversa, ao contexto do planejador, a registros nem a modelo. A
+        aprovação (`sim`), a verificação, o recibo e a auditoria são do portão.
+        """
+        nome, motivo = notas.nome_do_comando(nome_digitado)
+        if nome is None:
+            escrever(f"\n⚠️ {motivo}\n")
+            return
+        if self.portao.freio_acionado:
+            escrever("\n⚠️ O freio está acionado: nada é criado até reiniciar o QUANTUM.\n")
+            return
+        problema = notas.situacao_antes(nome, self._estado_notas.criadas)
+        if problema:
+            escrever(f"\n⚠️ {problema}\n")
+            return
+        escrever(
+            'Digite o texto da nota. Uma linha só com "fim" termina; Ctrl+C cancela.'
+        )
+        linhas = []
+        try:
+            while True:
+                linha = self.canal.perguntar("> ")
+                if not isinstance(linha, str):
+                    continue
+                if _PADRAO_PARAR.fullmatch(linha.strip().lower()):
+                    self._acionar_freio()
+                    return
+                if linha.strip().casefold() == "fim":
+                    break
+                linhas.append(linha)
+                if len(linhas) > 2 * notas.MAX_LINHAS or sum(map(len, linhas)) > 4000:
+                    escrever("\n⚠️ Texto grande demais para uma nota; nada foi criado.\n")
+                    return
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nCriação de nota cancelada; nada foi criado.\n")
+            return
+        # Linhas coladas a mais depois do `fim` não podem virar o `sim` do portão nem conversa.
+        descartar = getattr(self.canal, "descartar_pendentes", None)
+        if callable(descartar) and descartar():
+            escrever("⚠️ Havia mais texto colado depois do fim; foi descartado (nada dele foi lido).")
+        texto = notas.normalizar_texto(linhas)
+        problema = notas.problema_no_texto(texto)
+        if problema:
+            escrever(f"\n⚠️ {problema} Nada foi criado.\n")
+            return
+        resposta = self.portao.propor(
+            notas.NOME_FERRAMENTA, {"nome": nome, "conteudo": texto},
+            motivo="Comando 'criar nota' digitado pelo Flavio.",
+        )
+        if resposta["executada"]:
+            if resposta["verificacao"] == "falhou":
+                escrever("\n⚠️ A nota foi criada, mas a verificação falhou (veja acima).\n")
+            else:
+                escrever(
+                    f"\nNota criada: {notas.PASTA_NOTAS}/{nome}{notas.EXTENSAO}. "
+                    f"Para desfazer nesta sessão: desfazer "
+                    f"{resposta['hash'][:TAMANHO_CODIGO_CURTO]}\n"
+                )
+        elif resposta["decisao"] == "negada":
+            escrever("Nada foi criado.")
+        else:
+            frase = (notas.mensagem_do_erro(resposta["erro"]) or resposta["erro"]
+                     or "Não foi possível criar a nota.")
+            escrever(f"\n⚠️ {texto_para_tela(frase, 500)} Nada foi criado.\n")
+
     def _comando_desfazer(self, codigo):
         """`desfazer` lista e `desfazer <código>` desfaz uma alteração desta sessão.
 
         Governa o sistema (ver PROJETO.md): só o Flavio digita este comando (ele não
         existe para a A2 nem para o planejador). O portão guarda os recibos só na
-        memória, mostra o que será desfeito e exige `sim` digitado. Hoje nenhuma
-        ferramenta faz alteração, então a lista fica vazia até a T29.
+        memória, mostra o que será desfeito e exige `sim` digitado. A lista traz as notas
+        criadas por `criar nota` nesta sessão (T29).
         """
         if not codigo:
             pendentes = self.portao.recibos_pendentes()
@@ -3291,7 +3413,8 @@ class Nucleo:
         elif resposta["decisao"] == "negada":
             escrever("Operação cancelada.")
         else:
-            escrever(f"\n⚠️ {resposta['erro'] or 'Não foi possível desfazer.'}\n")
+            frase = notas.mensagem_do_erro(resposta["erro"]) or resposta["erro"]
+            escrever(f"\n⚠️ {texto_para_tela(frase or 'Não foi possível desfazer.', 500)}\n")
 
     def _mostrar_erro_pesquisa_web(self, entrada):
         """Mostra o erro de um pedido de pesquisa que não sairia do computador
@@ -3657,6 +3780,19 @@ class Nucleo:
             except KeyboardInterrupt:
                 escrever("\nLeitura da biblioteca interrompida.\n")
             return True
+        # T29: `criar nota <nome>` vai ao portão (alteracao_reversivel); o texto digitado
+        # nunca vai à memória, ao contexto do planejador nem a modelo. Formas parecidas
+        # recebem um texto fixo.
+        pedido_nota = None if entrada.endswith("?") else _PADRAO_CRIAR_NOTA.fullmatch(entrada)
+        if pedido_nota is not None:
+            try:
+                self._comando_criar_nota(pedido_nota["nome"])
+            except KeyboardInterrupt:
+                escrever("\nCriação de nota interrompida; se você já tinha digitado sim, confira a pasta notas.\n")
+            return True
+        if _PADRAO_CRIAR_NOTA_QUASE.fullmatch(sem_acentos(entrada)) and len(entrada) <= 60:
+            escrever(f"\n{notas.TEXTO_USO}\n")
+            return True
         # T28 (D6): `propor melhorias` exato vai ao portão; formas parecidas recebem um
         # texto fixo e NUNCA chegam ao modelo da conversa nem ao planejador.
         pedido_melhorias = melhorias.interpretar_comando(entrada)
@@ -3698,9 +3834,7 @@ class Nucleo:
                 escrever()
             return True
         if _PADRAO_PARAR.fullmatch(cmd):
-            portao.acionar_freio()
-            self.estado_automatico.freio_acionado = True
-            escrever(f"\n🛑 {MSG_FREIO}\n")
+            self._acionar_freio()
             return True
         comando_desfazer = _PADRAO_DESFAZER.fullmatch(entrada)
         if comando_desfazer and not entrada.endswith("?"):

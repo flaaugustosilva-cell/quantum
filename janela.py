@@ -44,6 +44,9 @@ class CanalJanela:
         self._saida.put(("texto", f"⚠ Confirme no terminal: {prompt}\n"))
         return self._terminal.perguntar(prompt)
 
+    def descartar_pendentes(self):
+        return self._terminal.descartar_pendentes()
+
 
 class Controlador:
     """A lógica da janela, sem Tk: filas, fio de trabalho e estado ocupado."""

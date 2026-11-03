@@ -1,25 +1,34 @@
-"""T30, fase 1 — janela de desktop (tkinter) que só espelha o terminal.
+"""T30 — janela de desktop (tkinter) do QUANTUM.
 
-Abra com `python janela.py` dentro do terminal e deixe o terminal aberto: é
-lá que se responde a toda pergunta (a confirmação do portão e os s/n). A
-janela só mostra o que o QUANTUM escreve e entrega o texto digitado ao mesmo
-`Nucleo.processar` do terminal. Nenhuma regra nova, nenhum poder novo.
+Abra com `python janela.py`. A janela mostra o que o QUANTUM escreve e entrega
+o texto digitado ao mesmo `Nucleo.processar` do terminal. Nenhuma regra nova,
+nenhum poder novo: o portão (`autorizacao.py`, idêntico) decide tudo.
 
 - Sem porta, sem rede, sem HTML: o campo de texto do Tk mostra texto puro.
-- `CanalJanela.perguntar` nunca lê a janela: avisa "Confirme no terminal" e
-  lê a resposta pelo `CanalTerminal`. Nenhum botão aprova nada.
+- Fase 2 (padrão): as perguntas do PORTÃO (s/n, sim, a frase `CONFIRMO...`)
+  abrem uma janela de autorização, aberta só pelo portão (`perguntar_aprovacao`,
+  chamado só pelo `ler_confirmacao_portao` do `main.py`). Aprovar é DIGITAR a
+  resposta, como no terminal: não existe botão que aprova. As outras perguntas
+  (texto de nota, pergunta do `analisar`...) são respondidas no campo de
+  conversa, em "modo resposta". O campo de conversa nunca responde ao portão.
+- Cada pergunta tem um identificador aleatório; a resposta vale uma vez, só
+  para ela. Sem resposta em 10 minutos, "Parar" ou fechar a janela: recusa.
+- `python janela.py --terminal` mantém a fase 1: toda pergunta é respondida
+  no terminal e a janela só avisa "Confirme no terminal".
 - O núcleo roda num fio de trabalho; só o fio da janela mexe no Tk. A saída
   chega por uma fila, lida com `after()`.
 - Uma conversa por vez: "Enviar" fica desligado enquanto o QUANTUM trabalha.
-- "Parar" manda o comando `parar` (o freio do portão), como digitá-lo: entra
-  na fila e vale quando o QUANTUM terminar o que está fazendo. Para recusar uma
-  pergunta que já está esperando no terminal, responda "n" lá.
+- "Parar" manda o comando `parar` (o freio do portão) e recusa na hora a
+  pergunta que estiver esperando e todas as seguintes.
 - Texto com quebra de linha ou caractere invisível/de controle (colado, por
   exemplo) não é enviado: o `input()` do terminal nunca entrega isso.
 """
 
 import queue
+import secrets
+import sys
 import threading
+import time
 from types import SimpleNamespace
 
 import main
@@ -27,34 +36,169 @@ import main
 AVISO_DA_JANELA = (
     "Confirmações (sim, s/n, CONFIRMO...) são respondidas no TERMINAL, não aqui."
 )
+AVISO_NA_JANELA = (
+    "Autorizações são digitadas na janela de autorização, que só o portão abre. "
+    "Nada que aparece aqui aprova uma ação."
+)
+AVISO_AUTORIZACAO = (
+    "Só esta janela responde ao portão. Digite a resposta: não existe botão que aprove."
+)
+PRAZO_RESPOSTA_S = 600  # sem resposta em 10 minutos = recusa
+ATRASO_ARMAR_MS = 1000  # tempo em que as teclas são descartadas quando uma pergunta chega
+# Começos das linhas com que o portão abre um pedido (conferidos contra o autorizacao.py
+# por um teste): a memória do texto de autorização recomeça aqui.
+_CABECALHOS_DO_PORTAO = (
+    "🔐 Pedido de autorização",
+    "🌐 Leitura externa →",
+    "↩️ Pedido para desfazer",
+)
 _ENCERRAR = object()
+_RECUSA = object()
+
+
+class _Pendente:
+    """Uma pergunta esperando resposta: identificador aleatório e fila própria."""
+
+    def __init__(self, tipo):
+        self.id = secrets.token_hex(16)
+        self.tipo = tipo  # "pergunta" (campo de conversa) ou "aprovacao" (portão)
+        self.fila = queue.Queue()
 
 
 class CanalJanela:
-    """Escreve numa fila para a janela; pergunta sempre pelo terminal."""
+    """Escreve numa fila para a janela. Pergunta pelo terminal (fase 1) ou pela
+    janela (fase 2, `na_janela=True`)."""
 
-    def __init__(self, saida, canal_terminal=None):
+    def __init__(self, saida, canal_terminal=None, na_janela=False, prazo=PRAZO_RESPOSTA_S):
         self._saida = saida
         self._terminal = canal_terminal or main.CanalTerminal()
+        self._na_janela = na_janela
+        self._prazo = prazo
+        self._trava = threading.Lock()
+        self._pendente = None
+        self._recusar_tudo = False
+        self._linhas_aprovacao = []
 
     def escrever(self, *args, sep=" ", end="\n", **_):
         self._saida.put(("texto", sep.join(str(parte) for parte in args) + end))
 
+    def escrever_aprovacao(self, *args, sep=" ", end="\n", **_):
+        """Só o portão chama isto. Na fase 1, vai direto ao terminal (como o print de
+        antes); na fase 2, vai ao histórico da conversa E ao texto da janela de
+        autorização, que recomeça a cada cabeçalho de pedido."""
+        if not self._na_janela:
+            self._terminal.escrever(*args, sep=sep, end=end)
+            return
+        texto = sep.join(str(parte) for parte in args) + end
+        self._saida.put(("texto", texto))
+        with self._trava:
+            if texto.lstrip("\n").startswith(_CABECALHOS_DO_PORTAO):
+                self._linhas_aprovacao = []
+            if texto.strip("\n"):
+                self._linhas_aprovacao.extend(texto.strip("\n").split("\n"))
+
     def perguntar(self, prompt=""):
-        self._saida.put(("texto", f"⚠ Confirme no terminal: {prompt}\n"))
-        return self._terminal.perguntar(prompt)
+        if not self._na_janela:
+            self._saida.put(("texto", f"⚠ Confirme no terminal: {prompt}\n"))
+            return self._terminal.perguntar(prompt)
+        return self._esperar("pergunta", prompt)
+
+    def perguntar_aprovacao(self, prompt=""):
+        """Só o `ler_confirmacao_portao` do `main.py` chama isto (um teste confere)."""
+        if not self._na_janela:
+            return self.perguntar(prompt)
+        return self._esperar("aprovacao", prompt)
 
     def descartar_pendentes(self):
-        return self._terminal.descartar_pendentes()
+        if not self._na_janela:
+            return self._terminal.descartar_pendentes()
+        self._saida.put(("limpar",))
+        return 0
+
+    # --- perguntas pela janela (fase 2) -------------------------------------
+
+    def pendente(self):
+        """(identificador, tipo) da pergunta que espera, ou None."""
+        with self._trava:
+            if self._pendente is None:
+                return None
+            return self._pendente.id, self._pendente.tipo
+
+    def responder(self, identificador, texto, tipo=None):
+        """Entrega UMA resposta à pergunta de identificador `identificador`.
+        Falsa (descartada) se o identificador não for o da pergunta que espera,
+        se o tipo pedido ("pergunta" ou "aprovacao") não for o dela, se já foi
+        respondida ou se o texto não for uma linha comum."""
+        if not isinstance(identificador, str) or not isinstance(texto, str):
+            return False
+        if not texto.isprintable():
+            return False
+        with self._trava:
+            pendente = self._pendente
+            if pendente is None or pendente.id != identificador:
+                return False
+            if tipo is not None and pendente.tipo != tipo:
+                return False
+            self._pendente = None
+            pendente.fila.put(texto)  # dentro da trava: o prazo nunca vê "respondida" sem a resposta
+        return True
+
+    def recusar_pendente(self, tudo=False):
+        """Recusa a pergunta que espera (o núcleo recebe EOFError, que já vale
+        'não'). Com `tudo`, recusa também todas as seguintes da sessão."""
+        with self._trava:
+            if tudo:
+                self._recusar_tudo = True
+            pendente = self._pendente
+            self._pendente = None
+            if pendente is not None:
+                pendente.fila.put(_RECUSA)
+
+    def _esperar(self, tipo, prompt):
+        pendente = _Pendente(tipo)
+        with self._trava:
+            if self._recusar_tudo or self._pendente is not None:
+                raise EOFError("pergunta recusada")
+            self._pendente = pendente
+            linhas = list(self._linhas_aprovacao) if tipo == "aprovacao" else []
+        if tipo == "aprovacao":
+            resumo = " ".join(str(prompt).split())
+            self._saida.put(("texto", f"⚠ Autorização pedida na janela de autorização: {resumo}\n"))
+        self._saida.put((tipo, pendente.id, linhas, str(prompt)))
+        try:
+            try:
+                resposta = pendente.fila.get(timeout=self._prazo)
+            except queue.Empty:
+                with self._trava:
+                    expirou = self._pendente is pendente
+                    if expirou:
+                        self._pendente = None
+                if not expirou:  # a resposta chegou na última hora
+                    resposta = pendente.fila.get_nowait()
+                else:
+                    self._saida.put(("texto", "⚠ O pedido expirou sem resposta: nada foi feito.\n"))
+                    raise EOFError("pedido expirou") from None
+        finally:
+            with self._trava:
+                if self._pendente is pendente:
+                    self._pendente = None
+                if tipo == "aprovacao":
+                    self._linhas_aprovacao = []
+            self._saida.put(("encerrar", pendente.id))
+        if resposta is _RECUSA:
+            raise EOFError("pedido recusado")
+        return resposta
 
 
 class Controlador:
     """A lógica da janela, sem Tk: filas, fio de trabalho e estado ocupado."""
 
-    def __init__(self, canal_terminal=None, criar_nucleo=None):
+    def __init__(self, canal_terminal=None, criar_nucleo=None, perguntas_na_janela=False,
+                 prazo=PRAZO_RESPOSTA_S):
         self.saida = queue.Queue()
         self._terminal = canal_terminal or main.CanalTerminal()
-        self.canal = CanalJanela(self.saida, self._terminal)
+        self.perguntas_na_janela = perguntas_na_janela
+        self.canal = CanalJanela(self.saida, self._terminal, perguntas_na_janela, prazo)
         self._criar_nucleo = criar_nucleo or main.Nucleo
         self._entrada = queue.Queue()
         self._trava = threading.Lock()
@@ -74,6 +218,11 @@ class Controlador:
         with self._trava:
             return self._pendentes > 0
 
+    @property
+    def pergunta_pendente(self):
+        """(identificador, tipo) da pergunta que espera na janela, ou None."""
+        return self.canal.pendente()
+
     @staticmethod
     def texto_valido(texto):
         """Uma linha só, sem caractere de controle nem invisível."""
@@ -81,7 +230,13 @@ class Controlador:
 
     def enviar(self, texto):
         """Entrega um texto ao núcleo. Recusa (False) se ainda há trabalho
-        ou se o texto não é uma linha comum."""
+        ou se o texto não é uma linha comum. Se uma pergunta de conversa espera
+        (fase 2), o texto é a RESPOSTA dela; se é uma autorização do portão, o
+        campo de conversa não responde: recusa."""
+        pendente = self.canal.pendente()
+        if pendente is not None:
+            identificador, tipo = pendente
+            return tipo == "pergunta" and self.canal.responder(identificador, texto, "pergunta")
         if not self.texto_valido(texto):
             return False
         with self._trava:
@@ -91,13 +246,23 @@ class Controlador:
         self._entrada.put(texto)
         return True
 
+    def responder(self, identificador, texto, tipo=None):
+        """Resposta a uma pergunta pelo identificador dela (descartada se não for a que espera)."""
+        return self.canal.responder(identificador, texto, tipo)
+
+    def recusar_pendente(self):
+        self.canal.recusar_pendente()
+
     def parar(self):
-        """O botão Parar: o comando `parar`, mesmo com o núcleo ocupado."""
+        """O botão Parar: recusa já a pergunta que espera e as seguintes, e manda o
+        comando `parar`, mesmo com o núcleo ocupado."""
+        self.canal.recusar_pendente(tudo=True)
         with self._trava:
             self._pendentes += 1
         self._entrada.put("parar")
 
     def encerrar(self):
+        self.canal.recusar_pendente(tudo=True)
         self._entrada.put(_ENCERRAR)
 
     def _terminou_um(self, continua=True):
@@ -132,19 +297,27 @@ class Controlador:
                 return
 
 
-def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None):
+def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
+                 atraso_armar_ms=ATRASO_ARMAR_MS):
     """Cria a janela e roda até ela ser fechada (ou o usuário digitar `sair`).
 
     `ao_iniciar(peças)` é um gancho só dos testes: recebe os widgets e as
     funções dos botões."""
     import tkinter as tk
 
-    controlador = controlador or Controlador()
+    controlador = controlador or Controlador(perguntas_na_janela=True)
     raiz = tk.Tk()
+    try:
+        raiz.tk.call("rename", "send", "")  # nenhum outro programa Tk manda comandos aqui
+    except tk.TclError:
+        pass
     raiz.title("QUANTUM")
     raiz.geometry("820x560")
 
-    aviso = tk.Label(raiz, text=AVISO_DA_JANELA, anchor="w")
+    aviso = tk.Label(
+        raiz, anchor="w",
+        text=AVISO_NA_JANELA if controlador.perguntas_na_janela else AVISO_DA_JANELA,
+    )
     aviso.pack(fill="x", padx=8, pady=(8, 0))
 
     quadro = tk.Frame(raiz)
@@ -155,6 +328,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None):
     tela.pack(side="left", fill="both", expand=True)
     rolagem.config(command=tela.yview)
 
+    rotulo = tk.Label(raiz, text="", anchor="w")
+    rotulo.pack(fill="x", padx=8)
+
     barra = tk.Frame(raiz)
     barra.pack(fill="x", padx=8, pady=(0, 8))
     campo = tk.Entry(barra)
@@ -164,22 +340,203 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None):
     botao_parar = tk.Button(barra, text="Parar")
     botao_parar.pack(side="left", padx=(8, 0))
 
-    estado = {"fechar": False, "pediu_fechar": False}
+    estado = {
+        "fechar": False, "pediu_fechar": False,
+        "pergunta": None, "prompt": "", "liberar_em": 0.0,
+        "aprovacao": None, "temporizadores": set(), "ultima_tecla": 0.0,
+    }
+
+    def depois(ms, funcao):
+        """`after` que lembra o temporizador, para cancelá-lo se a janela for destruída."""
+        identificador = None
+
+        def chamar():
+            estado["temporizadores"].discard(identificador)
+            funcao()
+
+        identificador = raiz.after(ms, chamar)
+        estado["temporizadores"].add(identificador)
+
+    def ao_destruir(evento):
+        if evento.widget is raiz:
+            for identificador in list(estado["temporizadores"]):
+                try:
+                    raiz.after_cancel(identificador)
+                except tk.TclError:
+                    pass
+            estado["temporizadores"].clear()
+
+    def inserir(widget, texto, estrito=False):
+        """Põe texto puro no widget (o Tk não interpreta HTML). Com `estrito`, o texto
+        entra inteiro e igual ou não entra (devolve False): é o caso do pedido do portão."""
+        ok = True
+        widget.config(state="normal")
+        try:
+            widget.insert("end", texto)
+        except tk.TclError:
+            ok = False
+            if not estrito:
+                widget.insert("end", texto.encode("ascii", "replace").decode("ascii"))
+        widget.see("end")
+        widget.config(state="disabled")
+        return ok
 
     def mostrar(texto):
-        tela.config(state="normal")
-        try:
-            tela.insert("end", texto)  # texto puro: o Tk não interpreta HTML
-        except tk.TclError:
-            tela.insert("end", texto.encode("ascii", "replace").decode("ascii"))
-        tela.see("end")
-        tela.config(state="disabled")
+        inserir(tela, texto)
 
     def ajustar_botao():
-        botao_enviar.config(state="disabled" if controlador.ocupado else "normal")
+        respondendo = estado["pergunta"] is not None
+        botao_enviar.config(
+            text="Responder" if respondendo else "Enviar",
+            state="normal" if (respondendo or not controlador.ocupado) else "disabled",
+        )
+
+    def armar():
+        # Quem estava digitando não responde sem querer a uma pergunta que acabou de chegar.
+        campo.delete(0, "end")
+        estado["liberar_em"] = time.monotonic() + atraso_armar_ms / 1000
+
+    # --- modo resposta (perguntas que não são do portão) --------------------
+
+    def comecar_pergunta(identificador, prompt):
+        armar()
+        estado["pergunta"] = identificador
+        estado["prompt"] = prompt
+        rotulo.config(text="Responda aqui: " + " ".join(prompt.split()))
+        ajustar_botao()
+        campo.focus_set()
+
+    def terminar_pergunta(identificador):
+        if estado["pergunta"] == identificador:
+            estado["pergunta"] = None
+            estado["prompt"] = ""
+            rotulo.config(text="")
+            campo.delete(0, "end")
+        ap = estado["aprovacao"]
+        if ap is not None and ap["id"] == identificador:
+            fechar_aprovacao()
+        ajustar_botao()
+
+    # --- janela de autorização (perguntas do portão) -------------------------
+
+    def fechar_aprovacao():
+        ap = estado["aprovacao"]
+        if ap is None:
+            return
+        estado["aprovacao"] = None
+        try:
+            ap["topo"].destroy()
+        except tk.TclError:
+            pass
+
+    def responder_aprovacao(_evento=None):
+        ap = estado["aprovacao"]
+        if ap is None or not ap["liga"]:
+            return
+        texto = ap["entrada"].get()
+        if not texto.isprintable():
+            ap["aviso"].config(text="⚠ Texto com caractere invisível não foi enviado.")
+            return
+        if controlador.responder(ap["id"], texto, "aprovacao"):
+            mostrar(f"Resposta na janela de autorização: {texto or '(vazia: recusado)'}\n")
+        else:
+            mostrar("⚠ O pedido já tinha sido encerrado: nada foi enviado ao portão.\n")
+        fechar_aprovacao()
+        ajustar_botao()
+
+    def recusar_aprovacao(_evento=None):
+        ap = estado["aprovacao"]
+        if ap is None:
+            return
+        if controlador.responder(ap["id"], "", "aprovacao"):
+            mostrar("Recusado na janela de autorização.\n")
+        fechar_aprovacao()
+        ajustar_botao()
+
+    def abrir_aprovacao(identificador, linhas, prompt):
+        fechar_aprovacao()
+        armar()
+        topo = tk.Toplevel(raiz)  # sem grab: o Parar da janela principal continua ao alcance
+        topo.title("Autorização do QUANTUM")
+        topo.geometry("720x480")
+        topo.transient(raiz)
+        aviso_ap = tk.Label(topo, text=AVISO_AUTORIZACAO, anchor="w")
+        aviso_ap.pack(fill="x", padx=8, pady=(8, 0))
+        quadro_ap = tk.Frame(topo)
+        quadro_ap.pack(fill="both", expand=True, padx=8, pady=8)
+        rolagem_ap = tk.Scrollbar(quadro_ap)
+        rolagem_ap.pack(side="right", fill="y")
+        texto_ap = tk.Text(quadro_ap, wrap="word", state="disabled",
+                           yscrollcommand=rolagem_ap.set)
+        texto_ap.pack(side="left", fill="both", expand=True)
+        rolagem_ap.config(command=texto_ap.yview)
+        texto_ok = inserir(texto_ap, "\n".join(linhas) + "\n", estrito=True)
+        if not texto_ok:
+            inserir(texto_ap, "⚠ Não foi possível mostrar o pedido inteiro. RECUSE (botão Recusar).\n")
+        texto_ap.yview_moveto(0.0)
+        tk.Label(topo, text=" ".join(prompt.split()), anchor="w",
+                 wraplength=680, justify="left").pack(fill="x", padx=8)
+        linha = tk.Frame(topo)
+        linha.pack(fill="x", padx=8, pady=8)
+        entrada = tk.Entry(linha, state="disabled")
+        entrada.pack(side="left", fill="x", expand=True)
+        botao_resp = tk.Button(linha, text="Responder", state="disabled",
+                               command=responder_aprovacao)
+        botao_resp.pack(side="left", padx=(8, 0))
+        botao_rec = tk.Button(linha, text="Recusar", command=recusar_aprovacao)
+        botao_rec.pack(side="left", padx=(8, 0))
+        ap = {
+            "id": identificador, "topo": topo, "entrada": entrada, "texto": texto_ap,
+            "botao": botao_resp, "aviso": aviso_ap, "liga": False, "focada": False,
+            "texto_ok": texto_ok,
+            "liberar_em": time.monotonic() + atraso_armar_ms / 1000,
+        }
+        estado["aprovacao"] = ap
+        entrada.bind("<Return>", responder_aprovacao)
+        topo.bind("<Escape>", recusar_aprovacao)
+        topo.protocol("WM_DELETE_WINDOW", recusar_aprovacao)
+        topo.update_idletasks()
+        topo.lift()
+
+        def conferir():
+            if estado["aprovacao"] is not ap:
+                return
+            if not ap["liga"]:
+                fim_visivel = texto_ap.yview()[1] >= 0.999
+                if ap["texto_ok"] and time.monotonic() >= ap["liberar_em"] and fim_visivel:
+                    ap["liga"] = True
+                    entrada.config(state="normal")
+                    botao_resp.config(state="normal")
+            if ap["liga"]:
+                # O foco só vai para o campo de autorização quando o Flavio parou de digitar
+                # na conversa há 1 s; senão o resto do que ele digita cairia na resposta.
+                # Enquanto isso o campo está ligado, e ele pode clicar nele.
+                if time.monotonic() - estado["ultima_tecla"] >= atraso_armar_ms / 1000:
+                    ap["focada"] = True
+                    entrada.focus_force()
+                    return
+            depois(30, conferir)
+
+        depois(30, conferir)
+
+    # --- entrada, Parar, fechar -----------------------------------------------
 
     def enviar(_evento=None):
         texto = campo.get()
+        identificador = estado["pergunta"]
+        if identificador is not None:
+            if time.monotonic() < estado["liberar_em"]:
+                campo.delete(0, "end")
+                return
+            if not texto.isprintable():
+                mostrar("⚠ Texto com quebra de linha ou caractere invisível não foi enviado.\n")
+                return
+            campo.delete(0, "end")
+            prompt = estado["prompt"]
+            if controlador.responder(identificador, texto, "pergunta"):
+                mostrar(f"{prompt}{texto}\n")
+            ajustar_botao()
+            return
         if not texto.strip() or controlador.ocupado:
             return
         if not controlador.texto_valido(texto):
@@ -191,10 +548,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None):
         ajustar_botao()
 
     def parar():
-        if controlador.ocupado:
+        if controlador.pergunta_pendente is not None:
+            mostrar("⚠ Parar: o pedido que esperava foi recusado, e tudo será recusado até reiniciar.\n")
+        elif controlador.ocupado:
             mostrar(
                 "⚠ Parar entra na fila e vale quando o QUANTUM terminar o que está "
-                "fazendo. Se há pergunta esperando no terminal, responda n lá.\n"
+                "fazendo. Se há pergunta esperando, ela é recusada.\n"
             )
         else:
             mostrar("Você: parar\n")
@@ -206,6 +565,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None):
         raiz.destroy()
 
     def pedir_fechar():
+        # Pergunta esperando + fechar = recusa (o portão nega e audita).
+        controlador.recusar_pendente()
         # Fechar no meio de uma gravação pode deixar um arquivo pela metade:
         # o primeiro pedido, com o QUANTUM ocupado, só avisa; o segundo fecha.
         if controlador.ocupado and not estado["pediu_fechar"]:
@@ -214,26 +575,50 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None):
             return
         fechar()
 
+    def tratar(item):
+        tipo = item[0]
+        try:
+            if tipo == "texto":
+                mostrar(item[1])
+            elif tipo == "fim":
+                if not item[1]:
+                    estado["fechar"] = True
+            elif tipo == "pergunta":
+                comecar_pergunta(item[1], item[3])
+            elif tipo == "aprovacao":
+                abrir_aprovacao(item[1], item[2], item[3])
+            elif tipo == "encerrar":
+                terminar_pergunta(item[1])
+            elif tipo == "limpar":
+                campo.delete(0, "end")
+        except Exception as erro:  # noqa: BLE001
+            # A janela segue viva. Pergunta que não pôde ser mostrada é recusada.
+            if tipo in ("pergunta", "aprovacao"):
+                controlador.recusar_pendente()
+            try:
+                mostrar(f"⚠ Erro ao mostrar na janela: {type(erro).__name__}\n")
+            except Exception:  # noqa: BLE001
+                pass
+
     def drenar():
         try:
             while True:
                 item = controlador.saida.get_nowait()
-                if item[0] == "texto":
-                    mostrar(item[1])
-                elif not item[1]:
-                    estado["fechar"] = True
+                tratar(item)
         except queue.Empty:
             pass
         ajustar_botao()
         if estado["fechar"]:
-            raiz.after(600, fechar)
+            depois(600, fechar)
             return
-        raiz.after(atraso_ms, drenar)
+        depois(atraso_ms, drenar)
 
     botao_enviar.config(command=enviar)
     botao_parar.config(command=parar)
     campo.bind("<Return>", enviar)
+    campo.bind("<Key>", lambda _evento: estado.__setitem__("ultima_tecla", time.monotonic()), add="+")
     raiz.protocol("WM_DELETE_WINDOW", pedir_fechar)
+    raiz.bind("<Destroy>", ao_destruir)
     controlador.iniciar()
     campo.focus_set()
     drenar()
@@ -241,9 +626,16 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None):
         raiz.after(0, ao_iniciar, SimpleNamespace(
             raiz=raiz, tela=tela, campo=campo, enviar=botao_enviar,
             parar=botao_parar, pedir_fechar=pedir_fechar, mostrar=mostrar,
+            rotulo=rotulo, aprovacao=lambda: estado["aprovacao"],
+            pergunta=lambda: estado["pergunta"],
+            responder_aprovacao=responder_aprovacao, recusar_aprovacao=recusar_aprovacao,
+            estado=estado,
         ))
     raiz.mainloop()
 
 
 if __name__ == "__main__":
-    abrir_janela()
+    argumentos = sys.argv[1:]
+    if argumentos not in ([], ["--terminal"]):
+        raise SystemExit("Uso: python janela.py [--terminal]")
+    abrir_janela(Controlador(perguntas_na_janela=not argumentos))

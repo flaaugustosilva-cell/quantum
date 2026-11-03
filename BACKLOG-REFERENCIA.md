@@ -507,7 +507,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   interface (nada criado em modo local vai a uma nuvem); ação de risco acima de
   `leitura` é recusada na interface; a suíte inteira passa e `autorizacao.py` está
   idêntico. O Flavio confere à mão: abrir, conversar, `status`, `fatos`, `parar`.
-- **Fase 2 (só depois da auditoria de marco, desenho Opus alto):** aprovar ações
+- **FASE 2: DESENHO E CÓDIGO FEITOS em 03/11/2026 (v1.47.0, ramo `t30f2-aprovacao-janela`); falta o roteiro manual de 8 passos e o "pode juntar"** (`docs/t30f2_aprovacao_janela.md`). Texto original: aprovar ações
   pela interface. Exige um canal de aprovação autenticado, ligado ao hash da ação e
   de uso único, e a prova de que texto de modelo, de página ou de log não consegue
   aprová-la. Sem isso, a aprovação fica só no terminal.
@@ -597,6 +597,8 @@ Concluído em 29/10/2026 (v1.44.0, ramo `grav1-estudo-gravidade`):
 - **Testes e documentação:** +27 testes unitários e de integração em `tests/test_grav1_gravidade.py` (suíte: 2.440 OK, 2 ignorados). Desenho: `docs/grav1_estudo_gravidade.md`.
 
 ## Depois
+
+- **T30 fase 2, baixos da revisão (03/11/2026):** (a) as duas perguntas do `sintetizar` (`main.py`, "Números das pesquisas" e "Pergunta para a síntese") não tratam `EOFError`: com Parar, prazo ou fechar a janela aparece "Erro interno: EOFError" em vez de "Síntese cancelada" (nada é enviado). Sonnet baixo. (b) A auditoria do portão não diz se a resposta veio do terminal ou da janela (D10 do desenho; exige mexer no `autorizacao.py`). (c) Conferir no PC se o `focus_force` do Tk puxa o foco de outro programa e se o Tk aceita emoji no texto do pedido (B2).
 
 - **AUD1: limite de dispositivos na tela (28/10/2026; registrado, NÃO feito).** A varredura no registro agora lê até 200 chaves ordenando ativos primeiro, mas a lista de dispositivos retornada corta em 20 (`MAX_DISPOSITIVOS = 20`) para respeitar o limite de 4000 bytes de JSON. Se um computador tiver mais de 20 saídas ativas simultâneas, decidir se aumenta o limite de JSON e de tela. Sonnet baixo.
 

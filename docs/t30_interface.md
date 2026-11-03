@@ -74,6 +74,6 @@ Execução: Sonnet, alto; revisão independente Opus, alto (entrada nova de text
 
 ## Fase 2 (item 14, só depois da T29)
 
-Aprovar ações pela janela. Exige desenho Opus alto: um canal de aprovação ligado ao hash da ação e
-de uso único, e a prova de que texto de modelo, de página ou de log não consegue aprová-la. Até lá
-a aprovação fica só no terminal.
+**Desenho e código feitos em 02-03/11/2026 (v1.47.0): ver `docs/t30f2_aprovacao_janela.md`.** As aprovações do
+portão passam a ser digitadas numa janela de autorização aberta só pelo portão; `python janela.py --terminal`
+mantém a fase 1 (tudo no terminal).

@@ -309,7 +309,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.46.0"
+VERSAO = "1.47.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1828,8 +1828,11 @@ class Nucleo:
             interrupcao_confirmacao = {"ocorreu": False}
 
             def ler_confirmacao_portao(pergunta):
+                # T30 fase 2: só aqui a pergunta do portão pode ir para a janela de
+                # autorização (canal da janela); os outros canais perguntam como sempre.
+                perguntar_portao = getattr(canal, "perguntar_aprovacao", None) or canal.perguntar
                 try:
-                    return canal.perguntar(pergunta)
+                    return perguntar_portao(pergunta)
                 except KeyboardInterrupt:
                     interrupcao_confirmacao["ocorreu"] = True
                     raise
@@ -1929,6 +1932,10 @@ class Nucleo:
             # T29: `criar nota` (alteracao_reversivel). O contador de 20 notas por sessão
             # fica no estado; o aviso de arquivo incompleto passa pelo canal ativo.
             registro_notas, self._estado_notas = notas.registro_criar_nota(escrever)
+            # T30 fase 2: o texto do portão (pedido, simulação) vai para a janela de
+            # autorização quando o canal a tem; sem isso, o print de sempre.
+            escrever_portao = getattr(canal, "escrever_aprovacao", None)
+            opcoes_portao = {"escrever": escrever_portao} if escrever_portao else {}
             portao = PortaoAutorizacao(
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
                 # dicionários com `**` trocava a ferramenta anterior em silêncio).
@@ -1973,6 +1980,7 @@ class Nucleo:
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
+                **opcoes_portao,
             )
             status = engine.status()
             escrever(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")

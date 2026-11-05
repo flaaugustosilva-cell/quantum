@@ -66,6 +66,8 @@ from analise_nuvem import (
 import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
 import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
 import triagem_link  # T31: triagem de link por regras fixas (só alerta)
+import seguranca_pc  # T31 Leva 2: estado da proteção do Windows (só leitura de configuração)
+import conferir_arquivo  # T31 Leva 2: SHA-256 e tipo de um arquivo de Downloads (só leitura)
 import notas  # T29: criar uma nota nova em notas/ (alteração reversível, pelo portão)
 import sintese_nuvem  # E8: a chave SINTESE_LIBERADA é lida na hora do comando
 from sintese_nuvem import (
@@ -311,7 +313,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.48.0"
+VERSAO = "1.49.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -708,7 +710,71 @@ def mostrar_estado_sistema(portao):
     escrever("\nEstado do computador (dado local; não vai a nenhum modelo):")
     for linha in linhas:
         escrever(f"  │ {linha}")
+    escrever("Para a proteção do Windows, digite `seguranca`.")
     escrever()
+
+
+def mostrar_seguranca_pc(portao):
+    """Comando 'seguranca' (T31 Leva 2): passa pelo portão e só MOSTRA na tela.
+
+    Lê configurações do Windows (somente leitura). A saída nunca vai à memória, aos fatos,
+    ao planejador, a modelo nem à nuvem; a auditoria guarda só a ação.
+    """
+    resposta = portao.propor(
+        seguranca_pc.NOME_FERRAMENTA, {}, motivo="Comando 'seguranca' digitado pelo Flavio."
+    )
+    if not resposta["executada"]:
+        if resposta["decisao"] == "erro_execucao":
+            escrever("\n⚠️ Não consegui ler o estado da proteção do Windows.\n")
+        else:
+            escrever(f"\n⚠️ {resposta['erro']}\n")
+        return False
+    try:
+        linhas = seguranca_pc.linhas_da_tela(json.loads(resposta["resultado"]))
+    except (ValueError, KeyError, TypeError):
+        escrever("\n⚠️ Não consegui ler o estado da proteção do Windows.\n")
+        return False
+    escrever()
+    for linha in linhas:
+        escrever(linha)
+    escrever()
+    return True
+
+
+def mostrar_conferencia_arquivo(portao, nome, fatos=None):
+    """Comando 'conferir arquivo <nome>' (T31 Leva 2): nome validado ANTES do portão e do disco.
+
+    Só mostra na tela nome, tamanho, SHA-256, tipo e alertas; nunca o conteúdo. O hash nunca vai à
+    auditoria (o portão guarda a ação e o nome), à memória, a modelo nem à nuvem.
+    """
+    if not conferir_arquivo.nome_valido(nome):
+        escrever(f"\n⚠️ {conferir_arquivo.MENSAGENS_ERRO['nome_invalido']}\n")
+        return False
+    # Revisão T31: o nome vai à auditoria do portão; dado pessoal digitado aqui (CPF, e-mail, nome salvo)
+    # é barrado antes, como no `checar link`.
+    if motivo_bloqueio_consulta_externa(fatos, nome) is not None:
+        escrever(f"\n⚠️ {triagem_link.TEXTO_LINK_PESSOAL.replace('O link parece', 'O nome parece')}\n")
+        return False
+    resposta = portao.propor(
+        conferir_arquivo.NOME_FERRAMENTA, {"nome": nome},
+        motivo="Comando 'conferir arquivo' digitado pelo Flavio.",
+    )
+    if not resposta["executada"]:
+        if resposta["decisao"] == "erro_execucao":
+            escrever("\n⚠️ Não consegui conferir o arquivo.\n")
+        else:
+            escrever(f"\n⚠️ {resposta['erro']}\n")
+        return False
+    try:
+        linhas = conferir_arquivo.linhas_da_tela(json.loads(resposta["resultado"]))
+    except (ValueError, KeyError, TypeError):
+        escrever("\n⚠️ Não consegui conferir o arquivo.\n")
+        return False
+    escrever()
+    for linha in linhas:
+        escrever(linha)
+    escrever()
+    return True
 
 
 def mostrar_estado_audio(portao, engine=None, explicar=False):
@@ -2014,6 +2080,9 @@ class Nucleo:
                     # local fixo; os fatos só servem à checagem de privacidade da saída.
                     # T31: `checar link <link>` (leitura; o link é validado antes do portão).
                     triagem_link.REGISTRO_TRIAGEM,
+                    # T31 Leva 2: `seguranca` e `conferir arquivo <nome>` (leitura local, sem rede).
+                    seguranca_pc.REGISTRO_SEGURANCA,
+                    conferir_arquivo.REGISTRO_CONFERIR,
                     melhorias.registro_propor_melhorias(
                         lambda prompt: engine.gerar_plano(
                             prompt,
@@ -2092,6 +2161,7 @@ class Nucleo:
             "planejar", "usar", "limpar", "fontes", "audio", "gravidade",
             "provedores", "fatos", "sistema", "corrigir",
             "auditar", "verificar", "pensar", "sintetizar", "casos", "propor", "checar",
+            "seguranca", "segurança", "conferir",
         }:
             return
         limpa, _ = limpar_para_modelo(frase)
@@ -3881,6 +3951,25 @@ class Nucleo:
                     escrever("\nTriagem de link interrompida.\n")
             else:
                 escrever(f"\n{triagem_link.TEXTO_USO}\n")
+            return True
+        # T31 Leva 2: `seguranca` (leitura de configuração do Windows) e `conferir arquivo <nome>`
+        # (hash de um arquivo de Downloads). Comandos exatos; formas incompletas recebem o texto de
+        # uso e nunca chegam ao modelo da conversa, à memória nem ao planejador.
+        if seguranca_pc.eh_comando(entrada):
+            try:
+                mostrar_seguranca_pc(self.portao)
+            except KeyboardInterrupt:
+                escrever("\nLeitura da proteção do Windows interrompida.\n")
+            return True
+        pedido_arquivo = conferir_arquivo.interpretar_comando(entrada)
+        if pedido_arquivo is not None:
+            if pedido_arquivo[0] == "arquivo":
+                try:
+                    mostrar_conferencia_arquivo(self.portao, pedido_arquivo[1], self.fatos)
+                except KeyboardInterrupt:
+                    escrever("\nConferência do arquivo interrompida.\n")
+            else:
+                escrever(f"\n{conferir_arquivo.TEXTO_USO}\n")
             return True
         pedido_melhorias = melhorias.interpretar_comando(entrada)
         if pedido_melhorias == "exato":

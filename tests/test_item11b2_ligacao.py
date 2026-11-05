@@ -164,6 +164,8 @@ REGISTRO_GOLDEN = {
     "pesquisar_web": ("leitura_externa", True, "Tavily", True, False),
     "propor_melhorias": ("leitura", False, "", False, False),
     "sintetizar_nuvem": ("irreversivel_ou_rede", True, "", False, False),
+    "conferir_arquivo": ("leitura", False, "", False, False),
+    "estado_seguranca": ("leitura", False, "", False, False),
     "triar_link": ("leitura", False, "", False, False),
     "subir_modo_automatico": ("leitura_externa", True, "Ollama Cloud", True, False),
 }

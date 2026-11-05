@@ -528,12 +528,12 @@ MODULOS_RAIZ = (
     "ai_engine", "analise_nuvem", "auditoria_codigo", "autorizacao", "avaliar_gravidade",
     "avaliar_melhorias", "avaliar_planejador", "avaliar_reaproveitamento", "avaliar_roteiro",
     "avaliar_sintese", "avaliar_t21", "avaliar_verificador", "biblioteca", "calculator",
-    "caminhos_dados", "caso_recente", "comandos", "compreensao", "consulta_cve",
+    "caminhos_dados", "caso_recente", "comandos", "compreensao", "conferir_arquivo", "consulta_cve",
     "experiencias", "fontes_cientificas", "gravidade", "janela", "leitor_paginas",
     "limpeza_texto", "main", "melhorias", "memory", "modo_automatico", "notas",
     "orchestrator", "percepcao", "percepcao_audio", "planejador", "privacidade", "proposta_comando",
     "provedores", "reaproveitamento_casos", "registro_casos", "registro_rotas",
-    "relevancia", "sintese_nuvem", "trava_execucao", "triagem_link", "verifier", "web_search",
+    "relevancia", "seguranca_pc", "sintese_nuvem", "trava_execucao", "triagem_link", "verifier", "web_search",
 )
 _PADRAO_ARQUIVO_CODIGO = re.compile(r"\.(?:py|pyw|ps1)\b", re.IGNORECASE)
 _PADRAO_MODULO_CODIGO = re.compile(

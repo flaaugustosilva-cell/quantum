@@ -63,6 +63,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 
 | Versão | Testes | Resultado | Fonte |
 |---|---|---|---|
+| **v1.49.1** (ramo `t31-leva3-guia-dependencias`, T31 Leva 3: guia e `requirements-lock.txt`, Habilidade 9) | **2797** (+11 em `tests/test_t31_dependencias.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (05/11/2026, Windows 11, Python 3.14.8, `PYTHONIOENCODING=utf-8`); sem medição no PC |
 | **v1.49.0** (ramo `t31-leva2-pc-arquivo`, T31 Leva 2: `seguranca` e `conferir arquivo`, Habilidades 1 e 9) | **2786** (+56 em `tests/test_t31_leva2.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (04/11/2026, Windows 11, Python 3.14.8, `PYTHONIOENCODING=utf-8`); roteiro manual (§10 do desenho): ainda não medido |
 | **v1.48.0** (ramo `t31-seguranca-malware`, T31 Leva 1: triagem de link e regra R5, Habilidade 9) | **2730** (+53 em `tests/test_t31_triagem_link.py` e `tests/test_t31_triagem_golden.py`) | **OK, 0 falhas (5 ignorados)** | Claude Code (04/11/2026, Windows 11, Python 3.14.8, `PYTHONIOENCODING=utf-8`); sem medição no PC (a Leva 1 não depende dela) |
 | **v1.47.0** (ramo `t30f2-aprovacao-janela`, T30 fase 2: aprovar pela janela, Habilidade 13) | **2677** (+43 em `tests/test_t30f2_aprovacao.py`) | **OK, 0 falhas (5 ignorados)** | Claude Code (03/11/2026, Windows 11, Python 3.14.8, `PYTHONUTF8=1`); roteiro manual de 8 passos (`docs/t30f2_aprovacao_janela.md` §9): aprovado pelo Flavio em 03/11/2026 |

@@ -515,8 +515,8 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   usuário, voz, aplicativo de celular. Isso é "servidor remoto", que está em
   "Adiado de propósito".
 
-### T31 — Segurança contra malware (pedido do Flavio em 22/10/2026; item 15, depois da 14)
-- **Andamento (04/11/2026):** desenho em `docs/t31_seguranca_malware.md`. **Leva 1 feita** (v1.48.0: triagem de link, `checar link`, R5). **Leva 2 codificada** (ramo `t31-leva2-pc-arquivo`, v1.49.0; espera o roteiro do Flavio, `docs/t31_seguranca_malware.md` §10). Falta a Leva 3 (guia + `requirements-lock.txt`). Fica de fora, até o Flavio dizer "sim": consultar o hash numa base pública (rede nova).
+### T31 — Segurança contra malware (pedido do Flavio em 22/10/2026; item 15, depois da 14) — CONCLUÍDA em 05/11/2026 (v1.49.1)
+- **Andamento (05/11/2026):** **concluída.** Leva 1 (v1.48.0), Leva 2 (v1.49.0, roteiro aprovado) e Leva 3 (v1.49.1: guia e `requirements-lock.txt`). Desenho e registros: `docs/t31_seguranca_malware.md`. Fica de fora, até o Flavio dizer "sim": consultar o hash numa base pública (rede nova).
 - **Por quê:** o Flavio vai fazer muitas buscas e pesquisas e quer proteção contra malware. **Honestidade
   do escopo:** nenhum programa protege contra "qualquer" malware, e o QUANTUM não substitui o Windows
   Security nem um antivírus. A meta é **defesa em camadas, verificável**, dizendo sempre o que **não** cobre.

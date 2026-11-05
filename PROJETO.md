@@ -30,7 +30,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 - Segunda nuvem: Groq `openai/gpt-oss-120b` (formato OpenAI, via `httpx`), chave em `GROQ_API_KEY`, modelo trocável por `GROQ_MODELO`. Plano grátis: 30 pedidos/min, 1.000/dia, 8 mil tokens/min
 - Gemini e Mistral foram removidos na T18b (planos grátis podem treinar com os dados). Se ainda houver `GEMINI_API_KEY` ou `MISTRAL_API_KEY` no Windows, o QUANTUM as ignora: apague-as
 - As chaves ficam em variáveis de ambiente, nunca no código
-- Dependências em `requirements.txt` (`ollama`, `httpx`, `psutil`); instalar com `pip install -r requirements.txt`
+- Dependências em `requirements.txt` (`ollama`, `httpx`, `psutil`); instalar com `pip install -r requirements.txt` (ou, para fixar também as indiretas, `requirements-lock.txt`, T31 Leva 3)
 - Pesquisa web: Tavily, com a chave em `TAVILY_API_KEY` (sem ela, a pesquisa avisa que não há serviço e nada é enviado)
 
 ## Regras de colaboração (obrigatórias)
@@ -53,7 +53,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.49.0)
+## Arquitetura atual (v1.49.1)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -166,7 +166,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   resultados de `pesquisar`, `wikipedia`, `artigos` e `cve`; o texto guardado das fontes (`ultima_fonte`, pesquisas da síntese)
   não muda. A saída só aparece na tela: não vai à memória, aos fatos, ao planejador (CTX1), a modelo nem à nuvem; o comando fica
   fora do planejador, da A2 e do modo automático. Nenhum destino de rede nem local de gravação novo; a lista `GRAVACAO_PERMITIDA`
-  não mudou. Desenho: `docs/t31_seguranca_malware.md` (Leva 2, `seguranca` e `conferir arquivo`, e Leva 3 ainda não feitas).
+  não mudou. Desenho: `docs/t31_seguranca_malware.md` (Levas 1 a 3; a Leva 3, v1.49.1, trouxe `docs/guia_seguranca_navegacao.md` e `requirements-lock.txt`, só documento e teste).
 - **Estado da proteção do Windows e conferir arquivo (T31 Leva 2, v1.49.0):** dois comandos exatos, ambos de risco `leitura` no
   portão, só leitura local, sem rede, sem modelo e sem local de gravação novo (a lista `GRAVACAO_PERMITIDA` não mudou).
   `seguranca` é a ferramenta `estado_seguranca` (`seguranca_pc.py`): lê CONFIGURAÇÕES (registro do Windows só com `KEY_READ`,
@@ -180,7 +180,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   tamanho, SHA-256, tipo pelo conteúdo, a origem (`Zone.Identifier`: só a zona e o NOME do site, nunca caminho nem parâmetros) e os
   alertas F1 a F7; **nunca o conteúdo**. Não abre por programa, não executa, não descompacta, não move nem apaga. A auditoria do portão
   guarda a ação e o nome, nunca o hash. Os dois comandos ficam fora do planejador, da A2, do modo automático e da T28; a saída só
-  aparece na tela. Desenho: `docs/t31_seguranca_malware.md` (Leva 3 ainda não feita).
+  aparece na tela. Desenho: `docs/t31_seguranca_malware.md` (Leva 3, guia e dependências fixas, feita na v1.49.1).
 - **Janela de autorização (T30 fase 2, v1.47.0):** com `python janela.py`, a pergunta do PORTÃO (`s/n`, `sim`, a frase
   `CONFIRMO A ACAO IRREVERSIVEL`, o `desfazer`) abre uma janela de autorização (`Toplevel`) própria, aberta SÓ pelo portão:
   o `ler_confirmacao_portao` do `main.py` chama `canal.perguntar_aprovacao` (um teste por AST confere que nenhum outro ponto

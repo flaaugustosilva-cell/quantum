@@ -348,7 +348,8 @@ class TestNuncaLe(BaseProjeto):
             "tests/quantum_facts.json: nome de dado pessoal ou proibido, não foi lido",
         ]))
         self.assertEqual(
-            relatorio["incompleto"], {"R1": True, "R2": True, "R3": False, "R4": True}
+            relatorio["incompleto"],
+            {"R1": True, "R2": True, "R3": False, "R4": True, "R5": True},
         )
         tela = "\n".join(linhas_do_relatorio(relatorio))
         self.assertIn(
@@ -856,8 +857,8 @@ class TestTela(unittest.TestCase):
             "origem": "auditoria_codigo",
             "lidos": {"total": 10, "py": 4},
             "pulados": {"atalho": 0, "grande": 0, "sem_permissao": 0},
-            "contagem": {"R1": len(achados), "R2": 0, "R3": 0, "R4": 0},
-            "incompleto": {"R1": False, "R2": False, "R3": False, "R4": False},
+            "contagem": {"R1": len(achados), "R2": 0, "R3": 0, "R4": 0, "R5": 0},
+            "incompleto": {"R1": False, "R2": False, "R3": False, "R4": False, "R5": False},
             "exemplos_ignorados": 0,
             "achados": achados,
             "cortado": False,
@@ -873,6 +874,7 @@ class TestTela(unittest.TestCase):
         self.assertIn("R2 formato de chave: nenhum achado", linhas)
         self.assertIn("R3 dados pessoais e Git: nenhum achado", linhas)
         self.assertIn("R4 gravação em disco: nenhum achado", linhas)
+        self.assertIn("R5 comandos perigosos em .ps1: nenhum achado", linhas)
         self.assertTrue(linhas[-1].startswith("Limites: regras fixas só veem o que está escrito"))
 
     def test_corta_a_lista_na_tela(self):
@@ -891,7 +893,7 @@ class TestTela(unittest.TestCase):
 
     def test_regra_incompleta_nao_parece_tudo_certo(self):
         linhas = linhas_do_relatorio(self.relatorio(
-            [], incompleto={"R1": False, "R2": False, "R3": True, "R4": False},
+            [], incompleto={"R1": False, "R2": False, "R3": True, "R4": False, "R5": False},
             nao_verificado=["não há pasta .git: não dá para saber o que está rastreado (R3)"],
         ))
         self.assertIn("R1 execução dinâmica: nenhum achado", linhas)

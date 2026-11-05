@@ -65,6 +65,7 @@ from analise_nuvem import (
 )
 import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
 import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
+import triagem_link  # T31: triagem de link por regras fixas (só alerta)
 import notas  # T29: criar uma nota nova em notas/ (alteração reversível, pelo portão)
 import sintese_nuvem  # E8: a chave SINTESE_LIBERADA é lida na hora do comando
 from sintese_nuvem import (
@@ -123,7 +124,7 @@ from modo_automatico import (
     montar_prompt_nuvem,
     registro_modo_automatico,
 )
-from limpeza_texto import limpar_para_modelo, limpar_resposta_chat
+from limpeza_texto import limpar_para_modelo, limpar_resposta_chat, tem_invisiveis
 from caminhos_dados import (
     aviso_arquivos_antigos,
     caminho_dados,
@@ -201,6 +202,7 @@ from auditoria_codigo import (
 )
 from leitor_paginas import (
     AVISO_ENVIO as AVISO_LEITURA_PAGINA,
+    ERRO_LINK_SENSIVEL,
     NOME_FERRAMENTA as NOME_FERRAMENTA_LEITURA_PAGINA,
     REGISTRO_LEITOR_PAGINAS,
     erro_simulacao_leitura,
@@ -309,7 +311,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.47.0"
+VERSAO = "1.48.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -839,6 +841,53 @@ def mostrar_propostas_melhorias(portao):
     return True
 
 
+def mostrar_triagem_link(portao, link, fatos=None):
+    """Comando 'checar link <link>' (T31): valida ANTES do portão e só MOSTRA na tela.
+
+    Link com dado de acesso ou caractere escondido recebe o alerta aqui e nunca chega ao
+    portão nem à auditoria. A saída nunca vai à memória, aos fatos, ao planejador, a modelo
+    nem à nuvem (D2 do desenho `docs/t31_seguranca_malware.md`).
+    """
+    if tem_invisiveis(link):
+        escrever(f"\n⚠️ {triagem_link.TEXTO_LINK_ESCONDIDO}\n")
+        return False
+    link_seguro, erro = validar_link(link)
+    if erro == ERRO_LINK_SENSIVEL:
+        escrever(f"\n⚠️ {triagem_link.TEXTO_LINK_SENSIVEL}\n")
+        return False
+    if erro:
+        escrever(f"\n⚠️ {erro}\n")
+        return False
+    # Revisão T31: o `validar_link` só olha a consulta (`?`); o fragmento (`#access_token=`) e dado
+    # pessoal no link também ficariam na auditoria do portão, então são barrados aqui, antes.
+    if triagem_link.fragmento_sensivel(link_seguro):
+        escrever(f"\n⚠️ {triagem_link.TEXTO_LINK_SENSIVEL}\n")
+        return False
+    if motivo_bloqueio_consulta_externa(fatos, link_seguro) is not None:
+        escrever(f"\n⚠️ {triagem_link.TEXTO_LINK_PESSOAL}\n")
+        return False
+    resposta = portao.propor(
+        triagem_link.NOME_FERRAMENTA, {"url": link_seguro},
+        motivo="Comando 'checar link' digitado pelo Flavio.",
+    )
+    if not resposta["executada"]:
+        if resposta["decisao"] == "erro_execucao":
+            escrever("\n⚠️ Não consegui fazer a triagem do link.\n")
+        else:
+            escrever(f"\n⚠️ {resposta['erro']}\n")
+        return False
+    try:
+        linhas = triagem_link.linhas_da_tela(json.loads(resposta["resultado"]))
+    except (ValueError, KeyError, TypeError):
+        escrever("\n⚠️ Não consegui fazer a triagem do link.\n")
+        return False
+    escrever()
+    for linha in linhas:
+        escrever(linha)
+    escrever()
+    return True
+
+
 def mostrar_fatos(fatos):
     escrever("\n--- MEMÓRIA ESTRUTURADA ---")
     escrever("Usuário:")
@@ -950,6 +999,22 @@ def mostrar_resultado_externo(cabecalho, resultado):
             escrever(f"- {titulo}{data}" + (f" — {url}" if url else ""))
     else:
         escrever("Fontes: nenhuma citação disponível.")
+    # T31 (D4.3): alertas dos links, numa linha À PARTE; o texto guardado da fonte não muda.
+    links = [
+        (f"{n}º link", f["url"]) for n, f in enumerate(resultado["sources"], 1)
+        if isinstance(f, dict) and isinstance(f.get("url"), str)
+    ]
+    links += [
+        ("link de texto aberto", achado)
+        for achado in re.findall(r"→ texto aberto: (\S+)", resultado["answer"])
+    ]
+    links += [
+        ("link de referência", achado)
+        for achado in re.findall(r"→ referência: (\S+)", resultado["answer"])
+    ]
+    alertas = triagem_link.linha_alertas_das_fontes(links)
+    if alertas:
+        escrever(alertas)
     escrever()
 
 
@@ -1947,6 +2012,8 @@ class Nucleo:
                     REGISTRO_AUDITORIA_CODIGO,
                     # T28: `propor melhorias` (leitura, sem argumentos). O modelo é o
                     # local fixo; os fatos só servem à checagem de privacidade da saída.
+                    # T31: `checar link <link>` (leitura; o link é validado antes do portão).
+                    triagem_link.REGISTRO_TRIAGEM,
                     melhorias.registro_propor_melhorias(
                         lambda prompt: engine.gerar_plano(
                             prompt,
@@ -2024,7 +2091,7 @@ class Nucleo:
             "sair", "parar", "desfazer", "ajuda", "versao", "status",
             "planejar", "usar", "limpar", "fontes", "audio", "gravidade",
             "provedores", "fatos", "sistema", "corrigir",
-            "auditar", "verificar", "pensar", "sintetizar", "casos", "propor",
+            "auditar", "verificar", "pensar", "sintetizar", "casos", "propor", "checar",
         }:
             return
         limpa, _ = limpar_para_modelo(frase)
@@ -3803,6 +3870,18 @@ class Nucleo:
             return True
         # T28 (D6): `propor melhorias` exato vai ao portão; formas parecidas recebem um
         # texto fixo e NUNCA chegam ao modelo da conversa nem ao planejador.
+        # T31: `checar link <link>` exato vai ao portão (leitura local, sem rede); formas
+        # incompletas recebem o texto de uso e nunca chegam ao modelo da conversa.
+        pedido_triagem = triagem_link.interpretar_comando(entrada)
+        if pedido_triagem is not None:
+            if pedido_triagem[0] == "link":
+                try:
+                    mostrar_triagem_link(self.portao, pedido_triagem[1], self.fatos)
+                except KeyboardInterrupt:
+                    escrever("\nTriagem de link interrompida.\n")
+            else:
+                escrever(f"\n{triagem_link.TEXTO_USO}\n")
+            return True
         pedido_melhorias = melhorias.interpretar_comando(entrada)
         if pedido_melhorias == "exato":
             try:

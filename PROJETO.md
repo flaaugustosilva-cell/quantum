@@ -53,7 +53,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.47.0)
+## Arquitetura atual (v1.48.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -62,7 +62,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração), `triagem_link.py` (T31 Leva 1, v1.48.0: triagem de link por regras fixas, só alerta, sem rede nem disco).
 - **Outros:** `calculator.py`, `percepcao.py`, `percepcao_audio.py` (AUD1, v1.41.0: diagnóstico de áudio, serviços e saídas Render via `psutil` e `winreg`), `gravidade.py` (GRAV1, v1.44.0: estudo da gravidade RG × MQ, habilidade 22), `roteiro_avaliacao.md`, `avaliar_roteiro.py`, `avaliar_melhorias.py`.
 
 ### Regras que não podem quebrar
@@ -155,6 +155,18 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   T28; o texto não vai à memória, aos fatos, ao contexto do planejador (CTX1), aos registros P5/C1, a modelo nem à nuvem. A
   auditoria local guarda o texto na linha da proposta e, se o portão recusar a ação por argumentos, na linha da recusa (como a consulta da pesquisa); resultado, verificação e reversão levam só o recibo. Linhas coladas a mais depois do `fim` são descartadas antes do portão (`descartar_pendentes` do canal), para não virarem o `sim` nem conversa. O `autorizacao.py`
   não mudou. Desenho: `docs/t29_ferramenta_alteracao.md`.
+- **Triagem de link (T31 Leva 1, v1.48.0):** o comando exato `checar link <link>` é a ferramenta `triar_link`
+  (`triagem_link.py`, risco `leitura`, argumento `{"url"}`) do portão. O `main.py` valida o link com o `validar_link` **antes**
+  do portão: link com usuário/senha, parâmetro sensível ou caractere invisível recebe só o alerta na tela e **nunca** chega ao
+  portão nem à auditoria. A triagem (`triar`) é função pura sobre o TEXTO do link, sem rede, sem DNS, sem disco, sem modelo; lista
+  fechada de regras L1 a L11 (sem cadeado, endereço numérico, letras especiais, encurtador, nome que imita outro domínio, porta
+  fora do comum, programa/script, compactado, domínio `.zip`/`.mov`, link dentro de parâmetro, códigos `%xx`). **Só alerta, nunca
+  "seguro"**: toda saída termina com a frase fixa "Sem alerta não quer dizer que o site é seguro". A mesma triagem aparece como
+  linha a mais na simulação do `ler` (e portanto na janela de autorização) e, numa linha à parte depois de "Fontes:", nos
+  resultados de `pesquisar`, `wikipedia`, `artigos` e `cve`; o texto guardado das fontes (`ultima_fonte`, pesquisas da síntese)
+  não muda. A saída só aparece na tela: não vai à memória, aos fatos, ao planejador (CTX1), a modelo nem à nuvem; o comando fica
+  fora do planejador, da A2 e do modo automático. Nenhum destino de rede nem local de gravação novo; a lista `GRAVACAO_PERMITIDA`
+  não mudou. Desenho: `docs/t31_seguranca_malware.md` (Leva 2, `seguranca` e `conferir arquivo`, e Leva 3 ainda não feitas).
 - **Janela de autorização (T30 fase 2, v1.47.0):** com `python janela.py`, a pergunta do PORTÃO (`s/n`, `sim`, a frase
   `CONFIRMO A ACAO IRREVERSIVEL`, o `desfazer`) abre uma janela de autorização (`Toplevel`) própria, aberta SÓ pelo portão:
   o `ler_confirmacao_portao` do `main.py` chama `canal.perguntar_aprovacao` (um teste por AST confere que nenhum outro ponto
@@ -370,8 +382,10 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   ou outra pasta `dados*`, `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`,
   `quantum_experiencias*`, `quantum_casos*`, `.env*`, o resto do `.git/`, `avaliacoes/`, `biblioteca/` nem atalhos;
   o que fica de fora assim aparece só pelo nome em "Não verificado" e a regra afetada sai como
-  INCOMPLETA. Regras: R1 execução dinâmica, R2 formato de chave, R3 dado pessoal e Git e, desde o item
-  11b2, R4 gravação em disco (ver "Gravações em disco aceitas"). A saída (arquivo, linha e regra; nunca o valor de uma chave) só aparece na tela:
+  INCOMPLETA. Regras: R1 execução dinâmica, R2 formato de chave, R3 dado pessoal e Git, desde o item
+  11b2 R4 gravação em disco (ver "Gravações em disco aceitas") e, desde a T31 (v1.48.0), R5 comandos
+  perigosos em `.ps1` (`Invoke-Expression`/`iex`, baixar da internet, `Start-Process`, desligar defesa, ficar no PC;
+  sem lista de exceções: a regra só recebe o texto do script). A saída (arquivo, linha e regra; nunca o valor de uma chave) só aparece na tela:
   não vai a modelo, nuvem, memória, fatos nem à auditoria do portão, que guarda só a ação. Integra
   o catálogo do planejador (I2, nível 1; leitura local sem rede) a partir da I2d. Fica fora da A2.
   Detalhes e limites em `docs/t20b_auditoria_codigo.md` e `docs/i2d_catalogo_planejador.md`.
@@ -459,6 +473,12 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `registro_notas` do portão e a tradução de erro no `_comando_desfazer`) seguem a mesma regra de revisão. Ampliar a pasta, o
   tamanho, a origem do texto ou o que o `desfazer` apaga é ampliar o que o QUANTUM pode alterar;
 - `janela.py` e `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py` (T30 fase 2: a janela passou a ser uma fonte de aprovação; a janela de autorização, os identificadores, o prazo, o Parar e o fechar, o roteamento e a prova de que o `autorizacao.py` não mudou). Os trechos do `main.py` que a ligam (`ler_confirmacao_portao` e o `escrever=` do portão, escolhido por `getattr(canal, "escrever_aprovacao", None)` no `Nucleo.__init__`) seguem a mesma regra de revisão. Ampliar o que o campo de conversa pode responder, tirar o prazo ou criar um botão que aprova é enfraquecer o portão;
+- `triagem_link.py` e `tests/test_t31_triagem_link.py`, `tests/test_t31_triagem_golden.py` (T31: as regras fixas de alerta de link
+  e a tabela golden de 30 links perigosos e 15 legítimos, fixada antes do código). Os trechos do `main.py` que a ligam
+  (`mostrar_triagem_link`, o tratamento de `checar link` no `_processar`, a linha dos alertas no fim de `mostrar_resultado_externo`
+  e a linha `REGISTRO_TRIAGEM` do portão) e a linha de triagem de `_simular_leitura` no `leitor_paginas.py` seguem a mesma regra de
+  revisão: é ali que o alerta poderia ser desviado para a memória ou para um modelo, ou que um link sensível poderia chegar à auditoria.
+  A regra R5 vive no `auditoria_codigo.py` (já listado acima);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

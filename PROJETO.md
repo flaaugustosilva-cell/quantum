@@ -53,7 +53,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.48.0)
+## Arquitetura atual (v1.49.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -62,7 +62,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração), `triagem_link.py` (T31 Leva 1, v1.48.0: triagem de link por regras fixas, só alerta, sem rede nem disco).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração), `triagem_link.py` (T31 Leva 1, v1.48.0: triagem de link por regras fixas, só alerta, sem rede nem disco), `seguranca_pc.py` e `conferir_arquivo.py` (T31 Leva 2, v1.49.0: estado da proteção do Windows e SHA-256 de um arquivo de Downloads, só leitura).
 - **Outros:** `calculator.py`, `percepcao.py`, `percepcao_audio.py` (AUD1, v1.41.0: diagnóstico de áudio, serviços e saídas Render via `psutil` e `winreg`), `gravidade.py` (GRAV1, v1.44.0: estudo da gravidade RG × MQ, habilidade 22), `roteiro_avaliacao.md`, `avaliar_roteiro.py`, `avaliar_melhorias.py`.
 
 ### Regras que não podem quebrar
@@ -167,6 +167,20 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   não muda. A saída só aparece na tela: não vai à memória, aos fatos, ao planejador (CTX1), a modelo nem à nuvem; o comando fica
   fora do planejador, da A2 e do modo automático. Nenhum destino de rede nem local de gravação novo; a lista `GRAVACAO_PERMITIDA`
   não mudou. Desenho: `docs/t31_seguranca_malware.md` (Leva 2, `seguranca` e `conferir arquivo`, e Leva 3 ainda não feitas).
+- **Estado da proteção do Windows e conferir arquivo (T31 Leva 2, v1.49.0):** dois comandos exatos, ambos de risco `leitura` no
+  portão, só leitura local, sem rede, sem modelo e sem local de gravação novo (a lista `GRAVACAO_PERMITIDA` não mudou).
+  `seguranca` é a ferramenta `estado_seguranca` (`seguranca_pc.py`): lê CONFIGURAÇÕES (registro do Windows só com `KEY_READ`,
+  serviços pelo `psutil`; sem `ctypes`, `subprocess`, PowerShell nem WMI) e mostra os indicadores I1 a I9 (Defender, tempo real,
+  definições, adulteração, apps indesejados, firewall, UAC, atualizações, Smart App Control). **"ok" só com evidência positiva**: chave
+  ausente, acesso negado ou tipo estranho é "não deu para saber"; a política vence a configuração; nunca há resumo "protegido" e a
+  saída termina com a frase fixa de que é uma leitura de configuração, não um teste. `conferir arquivo <nome>` é a ferramenta
+  `conferir_arquivo` (`conferir_arquivo.py`): lê UM arquivo comum da pasta Downloads do usuário (nome sem subpasta, validado ANTES de
+  tocar no disco; pasta e arquivo sem atalho, junção, ponto de reparse nem hard link; caminho real igual ao esperado e fora da pasta do
+  programa; `fstat` igual ao `lstat`; até 4 GiB), em modo binário, só para calcular o SHA-256 e olhar os primeiros bytes. Mostra nome,
+  tamanho, SHA-256, tipo pelo conteúdo, a origem (`Zone.Identifier`: só a zona e o NOME do site, nunca caminho nem parâmetros) e os
+  alertas F1 a F7; **nunca o conteúdo**. Não abre por programa, não executa, não descompacta, não move nem apaga. A auditoria do portão
+  guarda a ação e o nome, nunca o hash. Os dois comandos ficam fora do planejador, da A2, do modo automático e da T28; a saída só
+  aparece na tela. Desenho: `docs/t31_seguranca_malware.md` (Leva 3 ainda não feita).
 - **Janela de autorização (T30 fase 2, v1.47.0):** com `python janela.py`, a pergunta do PORTÃO (`s/n`, `sim`, a frase
   `CONFIRMO A ACAO IRREVERSIVEL`, o `desfazer`) abre uma janela de autorização (`Toplevel`) própria, aberta SÓ pelo portão:
   o `ler_confirmacao_portao` do `main.py` chama `canal.perguntar_aprovacao` (um teste por AST confere que nenhum outro ponto
@@ -479,6 +493,11 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   e a linha `REGISTRO_TRIAGEM` do portão) e a linha de triagem de `_simular_leitura` no `leitor_paginas.py` seguem a mesma regra de
   revisão: é ali que o alerta poderia ser desviado para a memória ou para um modelo, ou que um link sensível poderia chegar à auditoria.
   A regra R5 vive no `auditoria_codigo.py` (já listado acima);
+- `conferir_arquivo.py` e `tests/test_t31_leva2.py` (T31 Leva 2: a única leitura fora da pasta do programa que o usuário pede por comando:
+  a pasta Downloads, o nome, o tamanho, as travas de atalho e o que é mostrado). Ampliar a pasta, o tamanho, o conteúdo mostrado ou
+  tirar a validação do nome antes do disco é ampliar o que o QUANTUM lê. Os trechos do `main.py` que a ligam (`mostrar_conferencia_arquivo`,
+  `mostrar_seguranca_pc`, o despacho no `_processar` e as linhas do registro do portão) seguem a mesma regra de revisão. O `seguranca_pc.py`
+  só observa e não entra na lista;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

@@ -25,6 +25,7 @@ COMANDOS = (
     ("audio [explicar]", "Mostra o diagnóstico de áudio do computador; 'audio explicar' inclui explicação local."),
     ("auditar codigo", "Audita o próprio código por regras fixas, sem modelo (só mostra na tela)."),
     ("propor melhorias", "Propõe melhorias a partir dos registros de uso (só mostra na tela; o modelo local redige; nada é aplicado)."),
+    ("checar link <link>", "Triagem de um link por regras fixas (encurtador, http, programa para baixar…); só olha o texto, não abre nada."),
     ("criar nota <nome>", "Cria uma nota nova em notas/ com o texto que você digitar, só com o seu sim; desfazer apaga na mesma sessão."),
     ("registrar experiencia", "Registra uma experiência local."),
     ("buscar experiencia <palavras>", "Busca experiências locais."),

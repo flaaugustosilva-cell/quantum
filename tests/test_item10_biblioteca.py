@@ -1124,8 +1124,8 @@ class TestGitEAuditoriaDoCodigo(unittest.TestCase):
     def test_a_tela_cita_biblioteca_em_nunca_lidos(self):
         relatorio = {
             "lidos": {"total": 1, "py": 1}, "pulados": {},
-            "contagem": {"R1": 0, "R2": 0, "R3": 0, "R4": 0},
-            "incompleto": {"R1": False, "R2": False, "R3": False, "R4": False},
+            "contagem": {"R1": 0, "R2": 0, "R3": 0, "R4": 0, "R5": 0},
+            "incompleto": {"R1": False, "R2": False, "R3": False, "R4": False, "R5": False},
             "exemplos_ignorados": 0,
             "achados": [], "nao_verificado": [],
         }

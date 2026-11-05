@@ -70,6 +70,8 @@ LEITURA_PERMITIDA = (
 _EXTENSOES_PYTHON = (".py", ".pyw")
 # Regras que dependem do código lido (o que não foi lido deixa todas incompletas).
 _REGRAS_DE_CODIGO = ("R1", "R2", "R4")
+# Quando uma pasta inteira (ou o limite de leitura) deixa de ser lida, a R5 também fica incompleta.
+_REGRAS_DE_PASTA = _REGRAS_DE_CODIGO + ("R5",)
 
 # Segunda trava, depois da lista fechada: nunca lidos, em nenhuma pasta.
 _PREFIXOS_PROIBIDOS = (
@@ -159,13 +161,21 @@ def _no_escopo_r4(relativo):
     return _eh_python(relativo) and (len(partes) == 1 or partes == ["ferramentas", partes[-1]])
 
 
+def _no_escopo_r5(relativo):
+    """A R5 olha os `.ps1` da raiz e de `ferramentas/`."""
+    partes = relativo.replace("\\", "/").split("/")
+    return relativo.casefold().endswith(".ps1") and (
+        len(partes) == 1 or partes == ["ferramentas", partes[-1]]
+    )
+
+
 def _regras_afetadas(relativo, eh_pasta=False):
     """Regras que ficam incompletas quando este caminho não é lido."""
     if eh_pasta:
-        return _REGRAS_DE_CODIGO
+        return _REGRAS_DE_PASTA
     if _eh_python(relativo):
         return _REGRAS_DE_CODIGO if _no_escopo_r4(relativo) else ("R1", "R2")
-    return ("R2",)
+    return ("R2", "R5") if _no_escopo_r5(relativo) else ("R2",)
 
 
 # ------------------------------------------------------------
@@ -270,7 +280,7 @@ def _coletar(raiz, raiz_real, pulados, avisar):
         recursivo, extensoes, nomes = regra
         if not _pasta_pode_ser_listada(raiz, raiz_real, pasta):
             pulados["atalho"] += 1
-            avisar(f"{_limpo(pasta)}/: atalho ou fora do projeto, não foi lida", _REGRAS_DE_CODIGO)
+            avisar(f"{_limpo(pasta)}/: atalho ou fora do projeto, não foi lida", _REGRAS_DE_PASTA)
             continue
         absoluto = os.path.join(raiz, *pasta.split("/")) if pasta else raiz
         try:
@@ -278,7 +288,7 @@ def _coletar(raiz, raiz_real, pulados, avisar):
         except OSError:
             avisar(
                 f"{_limpo(pasta or 'raiz')}: não consegui listar a pasta",
-                _REGRAS_DE_CODIGO if pasta else _REGRAS_DE_CODIGO + ("R3",),
+                _REGRAS_DE_PASTA if pasta else _REGRAS_DE_PASTA + ("R3",),
             )
             continue
         for nome, atalho, eh_pasta, eh_arquivo in itens:
@@ -313,17 +323,17 @@ def _coletar(raiz, raiz_real, pulados, avisar):
                         pendentes.append((relativo, regras[nome_normal], 1))
                     else:
                         avisar(f"{_limpo(nome)}/: pasta fora da lista fechada, não foi lida",
-                               _REGRAS_DE_CODIGO)
+                               _REGRAS_DE_PASTA)
                 elif recursivo and profundidade < MAX_PROFUNDIDADE:
                     pendentes.append((relativo, regra, profundidade + 1))
                 elif subpasta:
                     avisar(f"{_limpo(relativo)}/: subpasta fora da lista fechada, não foi lida",
-                           _REGRAS_DE_CODIGO)
+                           _REGRAS_DE_PASTA)
                 continue
             if candidato:
                 if len(arquivos) >= MAX_ARQUIVOS:
                     avisar(f"mais de {MAX_ARQUIVOS} arquivos: o resto não foi lido",
-                           _REGRAS_DE_CODIGO)
+                           _REGRAS_DE_PASTA)
                     return sorted(arquivos), sorted(pastas_raiz)
                 arquivos.append(relativo)
     return sorted(arquivos), sorted(pastas_raiz)
@@ -931,6 +941,79 @@ def _achados_r2(texto, python=True):
 
 
 # ------------------------------------------------------------
+# R5 — comandos perigosos em scripts .ps1 (T31, D10)
+# ------------------------------------------------------------
+# Procura, linha por linha e sem diferenciar maiúsculas, comandos que rodam texto como
+# código, baixam da internet, rodam programa, desligam defesa ou deixam algo no PC.
+# Ignora linhas de comentário (`#`) e blocos `<# ... #>`. NÃO há lista de exceções: um uso
+# legítimo é decisão do Flavio, nunca uma linha de exceção no código. Limite: comando
+# montado por partes ou com acento grave no meio não é visto.
+
+_BLOCO_COMENTARIO_PS = re.compile(r"<#.*?#>", re.DOTALL)
+_PALAVRA = r"(?<![\w-]){}(?![\w-])"
+_GRUPOS_R5 = (
+    ("rodar texto como código", (
+        ("Invoke-Expression", re.compile(_PALAVRA.format(r"invoke-expression"), re.I)),
+        ("iex", re.compile(_PALAVRA.format(r"iex"), re.I)),
+        ("Invoke-Command", re.compile(_PALAVRA.format(r"invoke-command"), re.I)),
+        ("[ScriptBlock]::Create", re.compile(r"\[scriptblock\]\s*::\s*create", re.I)),
+        ("-EncodedCommand", re.compile(r"(?<!\S)-(?:ec|enc|encodedcommand)(?![\w-])", re.I)),
+        ("FromBase64String", re.compile(_PALAVRA.format(r"frombase64string"), re.I)),
+    )),
+    ("baixar da internet", (
+        ("DownloadString", re.compile(_PALAVRA.format(r"downloadstring"), re.I)),
+        ("DownloadFile", re.compile(_PALAVRA.format(r"downloadfile"), re.I)),
+        ("DownloadData", re.compile(_PALAVRA.format(r"downloaddata"), re.I)),
+        ("Net.WebClient", re.compile(r"net\.webclient", re.I)),
+        ("Start-BitsTransfer", re.compile(_PALAVRA.format(r"start-bitstransfer"), re.I)),
+        ("Invoke-WebRequest", re.compile(_PALAVRA.format(r"invoke-webrequest"), re.I)),
+        ("Invoke-RestMethod", re.compile(_PALAVRA.format(r"invoke-restmethod"), re.I)),
+        ("iwr", re.compile(_PALAVRA.format(r"iwr"), re.I)),
+        ("irm", re.compile(_PALAVRA.format(r"irm"), re.I)),
+        ("curl", re.compile(_PALAVRA.format(r"curl"), re.I)),
+        ("wget", re.compile(_PALAVRA.format(r"wget"), re.I)),
+    )),
+    ("rodar programa", (
+        ("Start-Process", re.compile(_PALAVRA.format(r"start-process"), re.I)),
+        ("Invoke-Item", re.compile(_PALAVRA.format(r"invoke-item"), re.I)),
+    )),
+    ("desligar defesa", (
+        ("Set-MpPreference", re.compile(_PALAVRA.format(r"set-mppreference"), re.I)),
+        ("Add-MpPreference", re.compile(_PALAVRA.format(r"add-mppreference"), re.I)),
+        ("Set-ExecutionPolicy", re.compile(_PALAVRA.format(r"set-executionpolicy"), re.I)),
+        ("netsh advfirewall", re.compile(r"netsh\s+advfirewall", re.I)),
+    )),
+    ("ficar no PC", (
+        ("Register-ScheduledTask", re.compile(_PALAVRA.format(r"register-scheduledtask"), re.I)),
+        ("schtasks", re.compile(_PALAVRA.format(r"schtasks(?:\.exe)?"), re.I)),
+        ("New-Service", re.compile(_PALAVRA.format(r"new-service"), re.I)),
+        ("reg add", re.compile(r"(?<![\w-])reg(?:\.exe)?\s+add(?![\w-])", re.I)),
+        ("Set/New-ItemProperty no registro", re.compile(
+            r"(?<![\w-])(?:set|new)-itemproperty(?![\w-])[^\r\n]*\bhk(?:lm|cu):", re.I)),
+    )),
+)
+
+
+def _sem_comentarios_ps(texto):
+    """Troca blocos `<# #>` por quebras de linha (a numeração das linhas não muda)."""
+    return _BLOCO_COMENTARIO_PS.sub(lambda m: "\n" * m.group(0).count("\n"), texto)
+
+
+def _achados_r5(texto):
+    """(linha, descrição) dos comandos perigosos de um `.ps1`; uma descrição por linha."""
+    achados = []
+    for numero, linha in enumerate(_QUEBRA_DE_LINHA.split(_sem_comentarios_ps(texto)), 1):
+        if linha.lstrip().startswith("#"):
+            continue
+        for grupo, comandos in _GRUPOS_R5:
+            nome = next((nome for nome, padrao in comandos if padrao.search(linha)), None)
+            if nome:
+                achados.append((numero, f"comando perigoso em script ({grupo}): {nome}"))
+                break
+    return achados
+
+
+# ------------------------------------------------------------
 # R3 — dados pessoais e o Git
 # ------------------------------------------------------------
 
@@ -1134,7 +1217,7 @@ def auditar(raiz=None):
     raiz_real = os.path.realpath(raiz)
     pulados = {"atalho": 0, "grande": 0, "sem_permissao": 0}
     lidos = {"total": 0, "py": 0}
-    incompleto = {"R1": False, "R2": False, "R3": False, "R4": False}
+    incompleto = {"R1": False, "R2": False, "R3": False, "R4": False, "R5": False}
     achados, nao_verificado = [], []
     exemplos, bytes_lidos = 0, 0
     texto_gitignore = None
@@ -1160,7 +1243,7 @@ def auditar(raiz=None):
             continue
         bytes_lidos += len(dados)
         if bytes_lidos > MAX_BYTES_TOTAL:
-            avisar("passou do limite total de leitura: o resto não foi lido", _REGRAS_DE_CODIGO)
+            avisar("passou do limite total de leitura: o resto não foi lido", _REGRAS_DE_PASTA)
             break
         lidos["total"] += 1
         try:
@@ -1204,6 +1287,14 @@ def auditar(raiz=None):
                             "(R4 não verificada)",
                             ("R4",),
                         )
+        if _no_escopo_r5(relativo):
+            if not utf8:
+                avisar(f"{_limpo(relativo)}: não é UTF-8 (R5 não verificada)", ("R5",))
+            else:
+                achados.extend(
+                    ("R5", relativo, linha, descricao)
+                    for linha, descricao in _achados_r5(texto)
+                )
         encontrados, de_exemplo = _achados_r2(texto, python=python)
         exemplos += de_exemplo
         achados.extend(("R2", relativo, linha, descricao) for linha, descricao in encontrados)
@@ -1233,7 +1324,7 @@ def auditar(raiz=None):
         "pulados": pulados,
         "contagem": {
             regra: sum(1 for achado in achados if achado[0] == regra)
-            for regra in ("R1", "R2", "R3", "R4")
+            for regra in ("R1", "R2", "R3", "R4", "R5")
         },
         "incompleto": incompleto,
         "exemplos_ignorados": exemplos,
@@ -1265,6 +1356,7 @@ _TITULOS_REGRAS = (
     ("R2", "R2 formato de chave"),
     ("R3", "R3 dados pessoais e Git"),
     ("R4", "R4 gravação em disco"),
+    ("R5", "R5 comandos perigosos em .ps1"),
 )
 _TEXTOS_PULADOS = (
     ("atalho", "atalho(s)"),

@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlsplit
 import httpx
 
 from autorizacao import Ferramenta, RISCO_IRREVERSIVEL
+import triagem_link
 from limpeza_texto import limpar_paragrafos
 from web_search import _url_http_segura
 
@@ -124,7 +125,8 @@ def _simular_leitura(url):
         f"Destino: r.jina.ai\n"
         "Link enviado: valor do campo `url` no corpo JSON abaixo\n"
         f"Cabeçalhos: {cabecalhos_texto}\n"
-        f"Corpo JSON: {corpo}"
+        f"Corpo JSON: {corpo}\n"
+        f"{triagem_link.linha_simulacao(url)}"
     )
     if len(simulacao) > MAX_SIMULACAO_PORTAO:
         raise ValueError("A simulação não comporta o link completo.")

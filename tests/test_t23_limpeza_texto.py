@@ -878,7 +878,7 @@ class TestSemCopiasDaLimpeza(unittest.TestCase):
             "percepcao.py": {"limpar_linha"},
             "experiencias.py": {"limpar_linha"},
             "compreensao.py": {"PADRAO_ESCAPE_TERMINAL", "caractere_perigoso"},
-            "main.py": {"limpar_para_modelo", "limpar_resposta_chat"},
+            "main.py": {"limpar_para_modelo", "limpar_resposta_chat", "tem_invisiveis"},
         }
         for nome, funcoes in esperados.items():
             with self.subTest(arquivo=nome):

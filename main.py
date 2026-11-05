@@ -313,7 +313,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.49.1"
+VERSAO = "1.50.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -2192,6 +2192,38 @@ class Nucleo:
         self._ultima_fonte = valor
         if valor is not None:
             self.parte_biblioteca = None
+
+    def _usar_local(self):
+        """O que o comando `usar local` faz (e o `voltar_ao_local`, T32 D10)."""
+        self.estado_automatico.ligado = False
+        self.modelo_local_fixo = False
+        trocar_provedor(self.engine, "local", self.estado_verificacao_sessao)
+
+    def voltar_ao_local(self):
+        """T32 (D10): depois de muito tempo parado, volta ao modo local.
+
+        Faz exatamente o que `usar local` faz, e SÓ nesse sentido: nunca liga a
+        nuvem, o Groq nem o modo automático. Nada muda se já estava no local.
+        Devolve True se algo mudou."""
+        mudou = (
+            not self.engine.provedor_atual_eh_local()
+            or self.estado_automatico.ligado
+            or self.modelo_local_fixo
+        )
+        if not mudou:
+            return False
+        with usar_canal(self.canal):
+            self._usar_local()
+            if self.engine.provedor_atual_eh_local():
+                escrever("↩ Voltei ao modo local (60 min parado).")
+        return True
+
+    def descricao_modo(self):
+        """Nome curto do modo atual, para a janela do modo `--sempre` (T32, D9)."""
+        if self.estado_automatico.ligado:
+            return "automático"
+        atual = self.engine.provedor_atual
+        return "nuvem" if atual == "ollama_nuvem" else atual
 
     def processar(self, entrada):
         """Trata uma entrada. Devolve False quando o usuário saiu."""
@@ -4136,9 +4168,7 @@ class Nucleo:
                 escrever("\n✓ Planejador desligado.\n")
             return True
         if cmd == "usar local":
-            self.estado_automatico.ligado = False
-            self.modelo_local_fixo = False
-            trocar_provedor(engine, "local", estado_verificacao_sessao)
+            self._usar_local()
             return True
         # Ollama Cloud: mesmo programa do modo local, mas na internet.
         if cmd == "usar nuvem":
@@ -4783,5 +4813,24 @@ def main():
         if not nucleo.processar(entrada):
             break
 
+
+def iniciar_terminal():
+    """Entrada de `python main.py`: uma instância só por pasta (T32, D6).
+
+    O `main()` em si não muda (os testes o chamam direto, sem a trava)."""
+    import sempre_disponivel
+
+    _, motivo = sempre_disponivel.pegar_trava()
+    if motivo == sempre_disponivel.TRAVA_OCUPADA:
+        CanalTerminal().escrever(sempre_disponivel.MSG_JA_ABERTO_TERMINAL)
+        return
+    if motivo is not None:
+        CanalTerminal().escrever(sempre_disponivel.MSG_SEM_TRAVA_AVISO)
+    try:
+        main()
+    finally:
+        sempre_disponivel.liberar_trava()
+
+
 if __name__ == "__main__":
-    main()
+    iniciar_terminal()

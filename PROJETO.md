@@ -53,7 +53,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.49.1)
+## Arquitetura atual (v1.50.0)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -62,7 +62,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
 - **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração), `triagem_link.py` (T31 Leva 1, v1.48.0: triagem de link por regras fixas, só alerta, sem rede nem disco), `seguranca_pc.py` e `conferir_arquivo.py` (T31 Leva 2, v1.49.0: estado da proteção do Windows e SHA-256 de um arquivo de Downloads, só leitura).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração), `triagem_link.py` (T31 Leva 1, v1.48.0: triagem de link por regras fixas, só alerta, sem rede nem disco), `seguranca_pc.py` e `conferir_arquivo.py` (T31 Leva 2, v1.49.0: estado da proteção do Windows e SHA-256 de um arquivo de Downloads, só leitura), `sempre_disponivel.py` (T32, v1.50.0: ramo `main`, trava de uma instância, saída sem console e relógio de inatividade do `python janela.py --sempre`).
 - **Outros:** `calculator.py`, `percepcao.py`, `percepcao_audio.py` (AUD1, v1.41.0: diagnóstico de áudio, serviços e saídas Render via `psutil` e `winreg`), `gravidade.py` (GRAV1, v1.44.0: estudo da gravidade RG × MQ, habilidade 22), `roteiro_avaliacao.md`, `avaliar_roteiro.py`, `avaliar_melhorias.py`.
 
 ### Regras que não podem quebrar
@@ -197,6 +197,20 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   área de transferência. Limite aceito: um programa malicioso do mesmo usuário do Windows pode simular teclas na janela, como
   já pode no terminal; a auditoria não diz se a resposta veio do terminal ou da janela. Nenhum local de gravação novo.
   `python janela.py --terminal` mantém a fase 1 (tudo no terminal). Desenho: `docs/t30f2_aprovacao_janela.md`.
+- **Sempre disponível (T32, v1.50.0):** `pythonw.exe janela.py --sempre` abre a mesma janela da T30 fase 2 (aprovações na janela de
+  autorização) **minimizada**; o Flavio cria à mão o atalho na pasta Inicializar do Windows (o QUANTUM nunca se instala, não usa
+  Agendador, registro nem `schtasks`) e chama o QUANTUM pelo botão da barra de tarefas. O X só minimiza; `sair` encerra. **Nada roda
+  sozinho:** o núcleo só reage ao que o Flavio digita (sem relógio, sem observação, sem modelo na abertura, sem porta nem IPC; um teste por AST
+  confere que só o fio de trabalho chama `processar`). **Só o ramo `main` inicia** (`conferir_ramo` lê o texto de `.git/HEAD`; outro ramo
+  = janela de aviso e nada é carregado). **Uma instância por pasta** (`pegar_trava`: trava de 1 byte do Windows, `msvcrt.locking`, no arquivo
+  vazio e versionado `ferramentas/trava_instancia.txt`, aberto SÓ para leitura; `python main.py`, `python janela.py` e `--sempre` a pedem; o
+  `main()` em si não muda). **Sem console:** com `pythonw` o `print` vai para a janela (só na memória, nunca para arquivo), `input()` vira
+  fim de arquivo (o portão trata como "não") e erro interno mostra só o TIPO. **Depois de 60 min sem mensagem** (hora do relógio, não
+  `monotonic`): a tela é limpa quando o Flavio volta à janela e a primeira mensagem faz o modo VOLTAR ao local (`Nucleo.voltar_ao_local`, o
+  mesmo código do `usar local`; nunca liga nuvem, Groq nem automático). Pergunta com a janela minimizada a traz de volta. `autorizacao.py`
+  não mudou; nenhum local de gravação novo (a `GRAVACAO_PERMITIDA` não mudou). Limites: ramo visto só pelo nome (mudança sem commit não
+  aparece; protege contra esquecer um ramo aberto, não contra um ramo que altere a própria entrada); código novo no disco só vale depois de reiniciar; a trava fica aberta enquanto o QUANTUM roda (feche com `sair` antes de `git checkout` de commit antigo ou `git revert` da T32); o X só minimiza (travou: Gerenciador de Tarefas); quem está no teclado com o Windows destravado usa o QUANTUM (travar com Win+L). A tela é limpa ao voltar de minimizada ou ao receber o foco depois de 60 min parado.
+  Desenho: `docs/t32_sempre_disponivel.md`.
 - **Privacidade:** nada criado em modo local (mensagens, respostas, fatos) é
   enviado a um serviço de nuvem. Os serviços de nuvem ficam na lista
   `PROVEDORES_NUVEM` (`provedores.py`, reexportada por `ai_engine.py`) e cada um é um domínio separado: o
@@ -498,6 +512,12 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   tirar a validação do nome antes do disco é ampliar o que o QUANTUM lê. Os trechos do `main.py` que a ligam (`mostrar_conferencia_arquivo`,
   `mostrar_seguranca_pc`, o despacho no `_processar` e as linhas do registro do portão) seguem a mesma regra de revisão. O `seguranca_pc.py`
   só observa e não entra na lista;
+- `sempre_disponivel.py` e `tests/test_t32_sempre_disponivel.py` (T32: quem pode iniciar sozinho e quando: o ramo `main`, a trava de
+  uma instância, a saída e a entrada sem console, o relógio de 60 min). Os trechos do `main.py` que a ligam (`iniciar_terminal`,
+  `Nucleo.voltar_ao_local`, `Nucleo._usar_local` e `Nucleo.descricao_modo`) e do `janela.py` (`iniciar`, o argumento `--sempre`, o X que
+  minimiza, o `<Map>`, o `trazer_a_frente` e o relógio no `_trabalhar`) seguem a mesma regra de revisão. Ampliar o que roda sem o Flavio
+  (qualquer relógio, observação ou ação com a janela escondida), tirar a conferência do ramo ou deixar o `voltar_ao_local` ligar algo é
+  enfraquecer o portão;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

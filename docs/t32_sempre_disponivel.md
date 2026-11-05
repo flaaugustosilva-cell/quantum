@@ -351,6 +351,7 @@ sair → o processo termina
 | R8 | Na janela, `parar`; depois `pesquisar agua` | Recusado pelo freio; depois `sair`: o botão some |
 | R9 | Num terminal: `git checkout -b teste-t32`; depois `.venv\Scripts\pythonw.exe janela.py --sempre` | Janela visível com "O início automático só roda no ramo main..." e nada carregado. Fechar; `git checkout main; git branch -d teste-t32` |
 | R10 | Gerenciador de Tarefas → Aplicativos de inicialização | O atalho QUANTUM aparece; "Desabilitar" e novo login: nada inicia. Reabilitar |
+| R11 | Com o QUANTUM aberto (minimizado), pelo menu Iniciar escolher Reiniciar (ou Desligar) | O Windows reinicia sem ficar esperando o QUANTUM (se aparecer "este aplicativo está impedindo o desligamento", anote: o X minimizar não pode travar o fim da sessão). Passo acrescentado na implementação (§14) |
 | H | Com o QUANTUM minimizado, apertar Ctrl+Alt+U | A janela volta à frente, sem abrir um segundo QUANTUM (se aparecer o aviso "já está aberto", H falhou) |
 
 ## 10. Limites aceitos
@@ -398,3 +399,37 @@ a ficar ligado o tempo todo, com acesso a `dados/` e à internet quando chamado.
 > **Aprova este desenho (D1 a D14) para o Sonnet programar no ramo `t32-sempre-disponivel`?** Recomendação: **sim**.
 > A tecla de atalho fica como tentativa sem código (Ctrl+Alt+U); se não funcionar, a escolha entre a exceção na
 > auditoria (H2), o ícone na bandeja (H3) ou só a barra de tarefas (H4) volta para você depois.
+
+## 14. Registro da implementação (05/11/2026, v1.50.0)
+
+Código no ramo `t32-sempre-disponivel`, segundo a §6, depois do "sim" do Flavio ao desenho. Diferenças em relação ao texto acima, todas pequenas:
+
+- **D6, onde a trava é pedida:** `python main.py` pega a trava em uma função nova, `iniciar_terminal()`, chamada pelo bloco
+  `if __name__ == "__main__":`. O `main()` em si não muda: vários testes o chamam direto e não devem disputar a trava do projeto.
+  `python janela.py` e `--sempre` pegam a trava em `janela.iniciar()`. Um teste por AST confere as duas coisas.
+- **D9/D10, o relógio:** usa `time.time()` e não `time.monotonic()`. No Windows o `monotonic` pode não contar o tempo em que o
+  notebook dormiu, e dormir é o caso comum; relógio que andou para trás conta como "parado" (lado seguro).
+- **D5:** o aviso de falha ao iniciar, no modo `--sempre`, não é repetido no terminal (não há terminal) e a janela fica visível com o
+  aviso em vez de fechar sozinha (sem isso, a falha seria invisível).
+- **Lista de módulos da T28:** `sempre_disponivel` entrou em `MODULOS_RAIZ` do `melhorias.py` (um teste exige que a lista bata com a
+  pasta); é só um nome a mais na lista de coisas que a proposta do modelo não pode citar.
+- **Roteiro:** acrescentado o passo R11 (reiniciar o Windows com o QUANTUM aberto), porque o X que só minimiza é um comportamento
+  novo que o Windows pode estranhar no fim da sessão.
+- **Não rodado:** a abertura real com `pythonw.exe` não foi tentada pelo agente (sem medição no PC); ela é o R1 a R10 do roteiro.
+- **Revisão independente (Opus, uma rodada, 05/11/2026): 0 crítico, 0 alto, 2 médios de desenho e 8 baixos/médios de código, corrigidos
+  no mesmo ramo.** Mudanças: a tela também é limpa ao receber o foco (`<FocusIn>`), não só ao voltar de minimizada (janela aberta atrás de
+  outras, Win+L), e nunca no meio de um trabalho ou de uma pergunta; a linha da tela limpa diz "Volta ao local na próxima mensagem" quando
+  o modo não é o local; o relógio só zera depois de o `voltar_ao_local` rodar (se falhar, a próxima mensagem tenta de novo); a frase "Voltei
+  ao modo local" só sai se o modo for mesmo o local; as janelas de aviso (ramo, trava) fazem `deiconify`/`lift` para não abrirem minimizadas
+  pelo atalho; o `<Map>`, o `<FocusIn>` e o `report_callback_exception` agora têm teste com o Tk de verdade (apagar a linha faz o teste falhar).
+
+## Limites acrescentados pela revisão (somam-se aos da §10)
+
+- **D11 protege contra esquecer um ramo aberto, não contra um ramo que altere a própria entrada** (`janela.py`, `sempre_disponivel.py`):
+  o `import main` e a conferência vêm do código do ramo aberto. O núcleo (`Nucleo`) só é criado depois da conferência.
+- **A trava fica aberta enquanto o QUANTUM roda.** Um `git checkout` de commit anterior à T32 ou um `git revert` da T32 não consegue
+  apagar `ferramentas/trava_instancia.txt` (o Git pergunta "Unlink failed"). **Feche o QUANTUM (`sair`) antes de trocar de commit ou
+  reverter a T32.** Trocar de ramo e fazer merge não apagam o arquivo.
+- **O X nunca encerra no modo `--sempre`**, nem com o QUANTUM travado por uma chamada sem prazo: só o Gerenciador de Tarefas encerra
+  (e solta a trava). `parar` e o prazo de 10 min continuam valendo para perguntas.
+- **Aviso de ramo e de trava:** no R9, repita pelo atalho (não só pelo terminal) para ver que o aviso abre visível.

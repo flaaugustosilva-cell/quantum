@@ -22,6 +22,11 @@ nenhum poder novo: o portão (`autorizacao.py`, idêntico) decide tudo.
   pergunta que estiver esperando e todas as seguintes.
 - Texto com quebra de linha ou caractere invisível/de controle (colado, por
   exemplo) não é enviado: o `input()` do terminal nunca entrega isso.
+- T32, `python janela.py --sempre` (feito para `pythonw.exe`, sem console): a mesma
+  janela da fase 2, aberta MINIMIZADA. Fechar (X) minimiza; só `sair` encerra.
+  Nada roda sozinho: o núcleo só reage ao que o Flavio digita. Só inicia no ramo
+  `main` do Git e só uma cópia por pasta (`sempre_disponivel.py`). Depois de 60
+  min parado, a tela é limpa ao voltar e o modo volta ao local (só reduz poder).
 """
 
 import queue
@@ -32,6 +37,7 @@ import time
 from types import SimpleNamespace
 
 import main
+import sempre_disponivel
 
 AVISO_DA_JANELA = (
     "Confirmações (sim, s/n, CONFIRMO...) são respondidas no TERMINAL, não aqui."
@@ -194,8 +200,11 @@ class Controlador:
     """A lógica da janela, sem Tk: filas, fio de trabalho e estado ocupado."""
 
     def __init__(self, canal_terminal=None, criar_nucleo=None, perguntas_na_janela=False,
-                 prazo=PRAZO_RESPOSTA_S):
+                 prazo=PRAZO_RESPOSTA_S, relogio=None):
         self.saida = queue.Queue()
+        self.nucleo = None
+        self.falha_ao_iniciar = False
+        self._relogio = relogio  # só no modo --sempre (T32, D9 e D10)
         self._terminal = canal_terminal or main.CanalTerminal()
         self.perguntas_na_janela = perguntas_na_janela
         self.canal = CanalJanela(self.saida, self._terminal, perguntas_na_janela, prazo)
@@ -212,6 +221,19 @@ class Controlador:
     def aguardar_fim(self, tempo=None):
         if self._fio is not None:
             self._fio.join(tempo)
+
+    def modo_atual(self):
+        """Nome curto do modo (para a linha de "conversa escondida"); 'local' se ainda não há núcleo."""
+        nucleo = self.nucleo
+        descrever = getattr(nucleo, "descricao_modo", None)
+        try:
+            return descrever() if descrever is not None else "local"
+        except Exception:  # noqa: BLE001
+            return "local"
+
+    def parado_ha_muito(self):
+        """True se o modo --sempre está há 60 min sem mensagem (D9)."""
+        return self._relogio is not None and self._relogio.parado()
 
     @property
     def ocupado(self):
@@ -276,10 +298,13 @@ class Controlador:
             nucleo = self._criar_nucleo(self.canal)
         except Exception as erro:  # noqa: BLE001
             aviso = f"⚠ Não foi possível iniciar: {type(erro).__name__}\n"
+            self.falha_ao_iniciar = True
             self.saida.put(("texto", aviso))
-            self._terminal.escrever(aviso, end="")  # a janela fecha logo depois
+            if self._relogio is None:  # no modo --sempre não há terminal
+                self._terminal.escrever(aviso, end="")  # a janela fecha logo depois
             self._terminou_um(False)
             return
+        self.nucleo = nucleo
         self._terminou_um(True)
         while True:
             texto = self._entrada.get()
@@ -287,6 +312,12 @@ class Controlador:
                 return
             continua = False  # se algo fora do comum matar o fio, a janela fecha
             try:
+                if self._relogio is not None:
+                    # T32 (D10): depois de 60 min parado, o modo volta ao local ANTES
+                    # do texto chegar ao núcleo. Só reduz poder, nunca liga nada.
+                    if self._relogio.parado():
+                        nucleo.voltar_ao_local()  # se falhar, a próxima mensagem tenta de novo
+                    self._relogio.marcar()
                 continua = nucleo.processar(texto)
             except Exception as erro:  # noqa: BLE001
                 continua = True
@@ -298,9 +329,10 @@ class Controlador:
 
 
 def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
-                 atraso_armar_ms=ATRASO_ARMAR_MS):
+                 atraso_armar_ms=ATRASO_ARMAR_MS, sempre=False):
     """Cria a janela e roda até ela ser fechada (ou o usuário digitar `sair`).
 
+    `sempre` (T32): abre minimizada, o X minimiza e só `sair` encerra.
     `ao_iniciar(peças)` é um gancho só dos testes: recebe os widgets e as
     funções dos botões."""
     import tkinter as tk
@@ -344,6 +376,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         "fechar": False, "pediu_fechar": False,
         "pergunta": None, "prompt": "", "liberar_em": 0.0,
         "aprovacao": None, "temporizadores": set(), "ultima_tecla": 0.0,
+        "sempre": bool(sempre), "falhou": False,
     }
 
     def depois(ms, funcao):
@@ -384,6 +417,39 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def mostrar(texto):
         inserir(tela, texto)
 
+    def limpar_tela(texto=""):
+        # T32 (D9): só a TELA. Memória, fatos e auditoria não mudam.
+        tela.config(state="normal")
+        tela.delete("1.0", "end")
+        tela.config(state="disabled")
+        if texto:
+            mostrar(texto)
+
+    def trazer_a_frente():
+        # T32 (D12): pergunta com a janela minimizada a traz de volta (antes de abrir
+        # a janela de autorização, que depende dela).
+        if not estado["sempre"]:
+            return
+        try:
+            if raiz.state() == "iconic":
+                raiz.deiconify()
+            raiz.lift()
+        except tk.TclError:
+            pass
+
+    def ao_voltar(evento):
+        # T32 (D9): depois de 60 min parado, quem chama a janela não vê a conversa antiga.
+        # Não limpa no meio de um trabalho nem de uma pergunta (o texto que a precede sumiria).
+        if (evento.widget is raiz and estado["sempre"] and controlador.parado_ha_muito()
+                and not controlador.ocupado and estado["pergunta"] is None
+                and estado["aprovacao"] is None):
+            modo = controlador.modo_atual()
+            volta = "" if modo == "local" else " Volta ao local na próxima mensagem."
+            limpar_tela(
+                "Conversa anterior escondida (60 min parada). "
+                f"Modo atual: {modo}.{volta}\n"
+            )
+
     def ajustar_botao():
         respondendo = estado["pergunta"] is not None
         botao_enviar.config(
@@ -399,6 +465,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     # --- modo resposta (perguntas que não são do portão) --------------------
 
     def comecar_pergunta(identificador, prompt):
+        trazer_a_frente()
         armar()
         estado["pergunta"] = identificador
         estado["prompt"] = prompt
@@ -454,6 +521,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         ajustar_botao()
 
     def abrir_aprovacao(identificador, linhas, prompt):
+        trazer_a_frente()
         fechar_aprovacao()
         armar()
         topo = tk.Toplevel(raiz)  # sem grab: o Parar da janela principal continua ao alcance
@@ -567,6 +635,13 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def pedir_fechar():
         # Pergunta esperando + fechar = recusa (o portão nega e audita).
         controlador.recusar_pendente()
+        if estado["sempre"] and not estado["falhou"]:
+            # T32 (D1): no modo sempre disponível o X só minimiza; `sair` encerra.
+            try:
+                raiz.iconify()
+            except tk.TclError:
+                pass
+            return
         # Fechar no meio de uma gravação pode deixar um arquivo pela metade:
         # o primeiro pedido, com o QUANTUM ocupado, só avisa; o segundo fecha.
         if controlador.ocupado and not estado["pediu_fechar"]:
@@ -582,7 +657,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
                 mostrar(item[1])
             elif tipo == "fim":
                 if not item[1]:
-                    estado["fechar"] = True
+                    if estado["sempre"] and controlador.falha_ao_iniciar:
+                        # Sem terminal, o aviso de falha precisa ser visto: a janela fica.
+                        estado["falhou"] = True
+                        trazer_a_frente()
+                    else:
+                        estado["fechar"] = True
             elif tipo == "pergunta":
                 comecar_pergunta(item[1], item[3])
             elif tipo == "aprovacao":
@@ -619,6 +699,14 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     campo.bind("<Key>", lambda _evento: estado.__setitem__("ultima_tecla", time.monotonic()), add="+")
     raiz.protocol("WM_DELETE_WINDOW", pedir_fechar)
     raiz.bind("<Destroy>", ao_destruir)
+    if sempre:
+        # D5: sem console, um erro dentro de um comando do Tk aparece na janela (só o tipo).
+        raiz.report_callback_exception = lambda tipo, _valor, _rastro: mostrar(
+            sempre_disponivel.aviso_de_erro(tipo)
+        )
+        raiz.bind("<Map>", ao_voltar)
+        raiz.bind("<FocusIn>", ao_voltar)  # janela aberta atrás de outras / depois do Win+L
+        raiz.iconify()  # D1: minimizada; o botão na barra de tarefas é o jeito de chamar
     controlador.iniciar()
     campo.focus_set()
     drenar()
@@ -629,13 +717,79 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             rotulo=rotulo, aprovacao=lambda: estado["aprovacao"],
             pergunta=lambda: estado["pergunta"],
             responder_aprovacao=responder_aprovacao, recusar_aprovacao=recusar_aprovacao,
-            estado=estado,
+            estado=estado, limpar_tela=limpar_tela, ao_voltar=ao_voltar,
         ))
     raiz.mainloop()
 
 
+USO = "Uso: python janela.py [--terminal | --sempre]"
+
+
+def _janela_de_aviso(texto):
+    """Janela simples de aviso (T32): sem núcleo, sem rede; só texto e o botão Fechar."""
+    import tkinter as tk
+
+    raiz = tk.Tk()
+    try:
+        raiz.tk.call("rename", "send", "")
+    except tk.TclError:
+        pass
+    raiz.title("QUANTUM")
+    tk.Label(raiz, text=texto, wraplength=420, justify="left").pack(padx=16, pady=16)
+    tk.Button(raiz, text="Fechar", command=raiz.destroy).pack(pady=(0, 16))
+    try:  # o atalho do Windows pode abrir a primeira janela minimizada: o aviso precisa ser visto
+        raiz.deiconify()
+        raiz.lift()
+    except tk.TclError:
+        pass
+    raiz.mainloop()
+
+
+def iniciar(argumentos):
+    """Entrada de `python janela.py [--terminal | --sempre]`. Devolve 0 se abriu, 1 se recusou.
+
+    Ordem do `--sempre` (T32): ramo main (D11) -> uma instância só (D6) -> saída
+    na janela (D5) -> janela minimizada. O núcleo (`Nucleo`) só é criado depois de o ramo ser
+    conferido. A conferência protege contra esquecer um ramo aberto, não contra um ramo que
+    altere este próprio arquivo (limite aceito, `docs/t32_sempre_disponivel.md` §10)."""
+    if argumentos not in ([], ["--terminal"], ["--sempre"]):
+        raise SystemExit(USO)
+    sempre = argumentos == ["--sempre"]
+    terminal = argumentos == ["--terminal"]
+    if sempre:
+        liberado, mensagem = sempre_disponivel.conferir_ramo()
+        if not liberado:
+            _janela_de_aviso(mensagem)
+            return 1
+    _, motivo = sempre_disponivel.pegar_trava()
+    if motivo == sempre_disponivel.TRAVA_OCUPADA:
+        if terminal:
+            main.CanalTerminal().escrever(sempre_disponivel.MSG_JA_ABERTO_TERMINAL)
+        else:
+            _janela_de_aviso(
+                sempre_disponivel.MSG_JA_ABERTO_JANELA if sempre
+                else sempre_disponivel.MSG_JA_ABERTO_TERMINAL
+            )
+        return 1
+    if motivo is not None and sempre:
+        _janela_de_aviso(sempre_disponivel.MSG_SEM_TRAVA_SEMPRE)
+        return 1
+    try:
+        if sempre:
+            controlador = Controlador(
+                perguntas_na_janela=True, relogio=sempre_disponivel.RelogioInatividade(),
+            )
+            sempre_disponivel.instalar_saida_na_janela(sys, threading, controlador.saida)
+            abrir_janela(controlador, sempre=True)
+        else:
+            controlador = Controlador(perguntas_na_janela=not terminal)
+            if motivo is not None:
+                controlador.saida.put(("texto", sempre_disponivel.MSG_SEM_TRAVA_AVISO + "\n"))
+            abrir_janela(controlador)
+    finally:
+        sempre_disponivel.liberar_trava()
+    return 0
+
+
 if __name__ == "__main__":
-    argumentos = sys.argv[1:]
-    if argumentos not in ([], ["--terminal"]):
-        raise SystemExit("Uso: python janela.py [--terminal]")
-    abrir_janela(Controlador(perguntas_na_janela=not argumentos))
+    iniciar(sys.argv[1:])

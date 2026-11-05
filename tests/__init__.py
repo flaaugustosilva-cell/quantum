@@ -1,6 +1,7 @@
 import atexit
 import os
 import shutil
+import sys
 import tempfile
 
 import caminhos_dados
@@ -9,6 +10,15 @@ from tests import sentinela_dados
 from tests import sentinela_rede
 
 sentinela_rede.instalar()
+
+# A10: com a saída redirecionada no PowerShell 5.1 (cp1252), os emojis que o programa
+# imprime derrubavam centenas de testes com UnicodeEncodeError. Só nos testes, a saída
+# passa a trocar o caractere que não cabe em vez de falhar. O programa não muda.
+for _fluxo in (sys.stdout, sys.stderr):
+    try:
+        _fluxo.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 # A rede local também fica bloqueada: status() do Ollama fazia uma sondagem ao
 # abrir o Nucleo em muitos testes, mesmo quando as respostas estavam simuladas.

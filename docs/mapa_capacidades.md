@@ -71,7 +71,7 @@ Colunas: **Nível hoje** (estimado) · **Pronto = nível 2 quando** (critério p
 | # | Habilidade | Nível hoje | Pronto (nível 2) quando | Depende de | Desenho |
 |---|---|---|---|---|---|
 | 20 | Laço hipótese → teste → medida → revisão **em um domínio com teste automático** | 0 | Um domínio pequeno escolhido por você (matemática ou simulação simples de física ou química); hipótese registrada **antes** do teste; verificação independente do resultado | Habilidades 6, 14, 16 e 18. A parte numérica da habilidade 22 (item d) é candidata a domínio piloto, por ter teste automático; escolha final do Flavio | Opus máximo |
-| 21 | QUANTUM sempre disponível (T32) | 1 (código na v1.50.0; o nível 2 espera o roteiro do Flavio, `docs/t32_sempre_disponivel.md` §9) | Inicia com o Windows, só leitura local sem atenção, nenhuma porta aberta à rede, auditoria ligada (sem arquivo de avaliação) | Habilidade 13; nota `referencias/agentes-autonomos-abertos-seguranca.md` | Opus máximo |
+| 21 | QUANTUM sempre disponível (T32) | 2 (v1.50.0; roteiro R1 a R11 e H aprovado pelo Flavio em 05/11/2026, `docs/t32_sempre_disponivel.md` §15) | Inicia com o Windows, só leitura local sem atenção, nenhuma porta aberta à rede, auditoria ligada (sem arquivo de avaliação) | Habilidade 13; nota `referencias/agentes-autonomos-abertos-seguranca.md` | Opus máximo |
 
 ## Bloco I — esboço do roteiro de discussão pluralista
 

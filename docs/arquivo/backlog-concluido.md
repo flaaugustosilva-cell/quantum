@@ -406,3 +406,23 @@ Tavily, Wikipédia e OpenAlex sem checar dado sensível; a única barreira é o 
 - **Depende:** degraus 1 e 2 sólidos e a auditoria de marco.
 - **Pronto:** cada proposta cita os registros de origem e separa evidência de
   hipótese; o Flavio avalia se serviu. Etapa: aprender. Autonomia: proposta.
+
+### T32 — QUANTUM sempre disponível (pedido do Flavio em 22/10/2026; item 16, depois da 14 e da 15)
+- **Por quê:** o Flavio quer chamar o QUANTUM sem abrir janela, app nem terminal, e que ele esteja pronto
+  assim que o aparelho ligar. Etapa: perceber. Autonomia: a mesma de hoje (observação e proposta).
+- **Pontos de desenho (Opus, alto, uma rodada), com os riscos:**
+  1. **Início com o Windows:** tarefa do Agendador de Tarefas no login do usuário, sem janela. Fácil de
+     desligar e de ver que está ativa.
+  2. **Como chamar:** atalho de teclado ou ícone na bandeja que abre a janela tkinter da T30 (opção B, sem
+     porta de rede). "Atender" por voz é a ideia **adiada** (voz); só entra com decisão separada.
+  3. **8 GB de RAM:** o processo ocioso fica leve; o Ollama e o modelo local só sobem quando o Flavio chama
+     (um modelo carregado o tempo todo ocupa a RAM).
+  4. **Segurança:** um programa sempre ativo é superfície de ataque maior. Nenhuma porta de rede (reuso da
+     opção B), nada de `0.0.0.0`, `dados/` intocado, `parar` sempre disponível.
+  5. **Aprovação do portão:** hoje as aprovações são **só no terminal**. Sem terminal, nenhuma ação que
+     peça `s` ou a frase `CONFIRMO A ACAO IRREVERSIVEL` pode rodar: por isso esta tarefa **depende da 14**
+     (aprovação autenticada pela interface). Até lá, o modo sempre ativo só conversa e pesquisa com s/n
+     respondido na própria janela, se a 14 permitir.
+- **Depende de:** 14 (T30 fase 2) e 15 (T31). Pronto: testes de que o início não abre porta, não grava em
+  `dados/` e respeita o freio; revisão independente Opus alto.
+

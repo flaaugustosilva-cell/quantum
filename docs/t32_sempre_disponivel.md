@@ -433,3 +433,11 @@ Código no ramo `t32-sempre-disponivel`, segundo a §6, depois do "sim" do Flavi
 - **O X nunca encerra no modo `--sempre`**, nem com o QUANTUM travado por uma chamada sem prazo: só o Gerenciador de Tarefas encerra
   (e solta a trava). `parar` e o prazo de 10 min continuam valendo para perguntas.
 - **Aviso de ramo e de trava:** no R9, repita pelo atalho (não só pelo terminal) para ver que o aviso abre visível.
+
+## 15. Resultado do roteiro (05/11/2026)
+
+O Flavio rodou o roteiro da §9 no PC: **R1 a R11 e H passaram**. Dois tropeços de uso no começo, sem mudança de código: (1) o início
+automático só vale depois de sair e entrar no Windows; (2) o destino do atalho tinha de usar `pythonw.exe` (com `python.exe` aparece
+a janela preta do terminal). Na primeira tentativa de tecla de atalho nada aconteceu porque o programa ainda não estava aberto; o
+Flavio registrou H como aprovada no fim. Estimativas: roteiro na 1ª tentativa 45%–70% (passou, com os tropeços de uso acima); revisão
+65%–85% (passou). Habilidade 21: nível 2. Juntada no `main` em 05/11/2026 (`41ba5ca`).

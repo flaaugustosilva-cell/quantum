@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **Soltos — registro local só de números (06/11/2026, ramo `soltos-registro-medidas`; sem mudança de versão; novo local de gravação aprovado pelo Flavio em 06/11/2026)** — `registro_medidas.py` acrescenta, depois de cada resposta do chat dada pelo modelo local, uma linha com o dia UTC e até 6 números (segundos de carregar, ler o contexto, gerar e total; tokens lidos e gerados) em `dados/quantum_casos_medidas.jsonl`. Nunca texto, modelo, provedor, hash nem `caso_id`; 2 MiB, sem leitura de volta; R4 só em `registrar_medida`; nada lê o arquivo ainda.
+  +30 testes (suíte: 2.908 OK, 7 ignorados). Revisão independente: 0 crítico e 0 alto; 2 médios (teste do fluxo real e R4) e 5 baixos corrigidos. Estimativa prevista: 80%–90%; resultado real: passou na 1ª tentativa (2 casos parecidos: P5 e C1).
+
 - **T30 fase 2, baixo (a) — `EOFError` nas perguntas do `sintetizar` (06/11/2026, ramo `t30f2-eoferror-sintetizar`; sem mudança de versão)** — as 3 perguntas do `sintetizar` ("Números das pesquisas", "Continuar mesmo assim" e "Pergunta para a síntese") agora tratam Parar, prazo ou janela fechada como "Síntese cancelada; nada foi enviado", em vez de "Erro interno: EOFError". Só cancela mais cedo; nada novo é enviado ou gravado.
   +3 testes (suíte: 2.876 OK, 7 ignorados). Estimativa prevista: 90%–95%; resultado real: passou na 1ª tentativa (poucos casos parecidos).
 

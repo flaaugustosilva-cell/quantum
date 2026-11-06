@@ -72,7 +72,7 @@ da raiz (com backup).
 **Cancelado em 12/10 e reaberto na mesma noite (pedido do Flavio):** T11 etapa 2, agora como 4a/4b/4c, com os modelos que sobraram. O provedor NVIDIA foi para "Depois".
 **Congelado em 12/10 (D1):** a trilha local do Bloco G (T21l guardada no ramo `t21l-viabilidade`, sem juntar). Volta só se a T21m falhar.
 
-**Soltos (sem dependência, a qualquer hora, 13/10; A10 da auditoria de marco em 24/10, D6):** registro local só de números (tempos e tokens, nunca texto) em `dados/` (Sonnet médio). (O aviso de janela de contexto cheia no chat foi feito em 05/11/2026.) Origem: avaliação externa de 13/10, ver `BACKLOG-REFERENCIA.md`, "Depois".
+**Soltos (sem dependência, a qualquer hora, 13/10; A10 da auditoria de marco em 24/10, D6):** (Os dois itens, o aviso de janela de contexto cheia e o registro local só de números, foram feitos em 05 e 06/11/2026.) Nada aberto. Origem: avaliação externa de 13/10, ver `BACKLOG-REFERENCIA.md`, "Depois".
 
 **Adiado de propósito** (só com decisão do Flavio e medição): multiagente, execução
 concorrente e `contratos.py`; a "QUANTUM Linguagem" completa; voz; redes sociais;

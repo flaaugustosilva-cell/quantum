@@ -60,9 +60,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 
 - **Núcleo:** `janela.py` (T30: janela tkinter; desde a fase 2, v1.47.0, as autorizações do portão são digitadas numa janela de autorização aberta só pelo portão e as outras perguntas no campo de conversa; `python janela.py --terminal` mantém a fase 1, com tudo respondido no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre; desde a v1.39.0 propõe também `cve` e `analisar nuvem`, pelo mesmo portão; desde a v1.39.2 (R1) "pesquise…" em linguagem natural passa por ele antes da regra fixa, e o comando exato `pesquisar <consulta>` segue direto).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.
-- **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
+- **Memória e dados:** `memory.py`, `caminhos_dados.py` (pasta `dados/`), `experiencias.py`, `registro_casos.py` (P5: metadados locais de fonte), `registro_rotas.py` (C1: metadados locais de rota e correção), `registro_medidas.py` (medidas: só números de tempo e tokens do modelo local), `reaproveitamento_casos.py` (C2: busca determinística por similaridade e contextualização in-context para sugestão de rotas pelo modelo local).
 - **Fontes externas (só mostradas na tela):** `web_search.py`, `fontes_cientificas.py`, `consulta_cve.py`, `leitor_paginas.py`; `compreensao.py` analisa a última fonte no modelo local; `relevancia.py` (portão de relevância) e `caso_recente.py` (último caso, só metadados) desde a v1.25.0.
-- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração), `triagem_link.py` (T31 Leva 1, v1.48.0: triagem de link por regras fixas, só alerta, sem rede nem disco), `seguranca_pc.py` e `conferir_arquivo.py` (T31 Leva 2, v1.49.0: estado da proteção do Windows e SHA-256 de um arquivo de Downloads, só leitura), `sempre_disponivel.py` (T32, v1.50.0: ramo `main`, trava de uma instância, saída sem console e relógio de inatividade do `python janela.py --sempre`).
+- **Segurança (governam o sistema):** `autorizacao.py` (portão e auditoria de envios à nuvem), `modo_automatico.py` (porteiro e ferramentas `ligar_modo_automatico` e `subir_modo_automatico`), `compreensao.py`, `limpeza_texto.py`, `analise_nuvem.py`, `privacidade.py`, `planejador.py` (I2), `auditoria_codigo.py` (T20b: `auditar codigo`, auditoria do próprio código por regras fixas, só leitura), `registro_casos.py` (P5: esquema e gravação de metadados locais), `registro_rotas.py` (C1: esquema fechado e gravação de metadados de rota), `registro_medidas.py` (medidas: esquema fechado só de números e gravação), `biblioteca.py` (item 10: leitura de `biblioteca/` com nove travas), `melhorias.py` (T28, v1.45.0: propostas de melhoria a partir dos registros P5 e C1, só na tela), `notas.py` (T29, v1.46.0: criar e desfazer uma nota em `notas/`, a primeira ferramenta de alteração), `triagem_link.py` (T31 Leva 1, v1.48.0: triagem de link por regras fixas, só alerta, sem rede nem disco), `seguranca_pc.py` e `conferir_arquivo.py` (T31 Leva 2, v1.49.0: estado da proteção do Windows e SHA-256 de um arquivo de Downloads, só leitura), `sempre_disponivel.py` (T32, v1.50.0: ramo `main`, trava de uma instância, saída sem console e relógio de inatividade do `python janela.py --sempre`).
 - **Outros:** `calculator.py`, `percepcao.py`, `percepcao_audio.py` (AUD1, v1.41.0: diagnóstico de áudio, serviços e saídas Render via `psutil` e `winreg`), `gravidade.py` (GRAV1, v1.44.0: estudo da gravidade RG × MQ, habilidade 22), `roteiro_avaliacao.md`, `avaliar_roteiro.py`, `avaliar_melhorias.py`.
 
 ### Regras que não podem quebrar
@@ -89,7 +89,7 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   limite aceito) e o `ARQUIVO_AUDITORIA` padrão do `autorizacao.py` ainda é relativo, mas só o `main.py` cria o
   portão e ele passa o caminho ancorado.
 - **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
-  em disco em sete lugares (seis deles dados dele mesmo; o sétimo é a nota que o Flavio pede):
+  em disco em oito lugares (sete deles dados dele mesmo; o outro é a nota que o Flavio pede):
   (1) a **memória da conversa** (`memory.py`, `dados/quantum_memory.jsonl`, só acréscimo);
   (2) os **fatos** (`salvar_fatos` no `main.py`, `dados/quantum_facts.json`, sobrescreve com cópia `.bak`);
   (3) as **experiências** (`experiencias.py`, `dados/quantum_experiencias.jsonl`, acréscimo depois do "sim");
@@ -113,16 +113,25 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   nunca sobrescreve (`O_EXCL`), nunca cria pasta (o Flavio faz `mkdir notas`), nunca grava fora de `notas/`. Só duas
   funções escrevem ou apagam (`_criar_exclusivo` e `_apagar_se_igual`); o `desfazer` apaga só a nota criada na mesma
   sessão e ainda idêntica ao recibo (ver "Criar nota"). A pasta `notas/` está no `.gitignore` e nenhum agente de código a lê.
+  (8) **medidas de tempo** (`registro_medidas.py`, `dados/quantum_casos_medidas.jsonl`, aprovada pelo Flavio em
+  06/11/2026): uma linha por resposta DO CHAT dada pelo modelo LOCAL (não pelo `analisar`, planejador ou síntese; a linha não diz qual modelo local respondeu), só com a versão, o dia UTC e até seis números que o
+  Ollama informa (segundos de carregar, de ler o contexto, de gerar e total; tokens lidos e gerados). Nunca
+  pergunta, resposta, consulta, erro, modelo, provedor, nome, hash nem o `caso_id`: a linha não tem
+  identificador de conversa (revela só volume e tamanho das respostas por dia). Só acréscimo, destino fixo, limite de 2 MiB e 1 KiB por linha, sem rotação nem exclusão;
+  nunca lê o arquivo de volta, não chama modelo nem rede, e a tela é avisada uma vez se a gravação falhar. O
+  nome cai no padrão `quantum_casos*` do `.gitignore` e da auditoria do código (nunca lido nem listado). Só o
+  `main.py` chama `registrar_medida`, depois de mostrar a resposta. Nada lê estes números ainda; quem quiser
+  lê-los (por exemplo uma tarefa de análise de lentidão) precisa de decisão do Flavio.
   O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
   codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito
   nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
-  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
+  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
   incluí-lo na lista e nomeá-lo aqui. A R4 olha os `.py`/`.pyw` da
   raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
   `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
   módulo em C nem pelo registro do Windows; a lista controla QUEM chama a gravação, não PARA ONDE ela vai (os
-  módulos com caminho configurável aceitam qualquer caminho; `registro_casos.py` e `registro_rotas.py` usam só o destino fixo; os
+  módulos com caminho configurável aceitam qualquer caminho; `registro_casos.py`, `registro_rotas.py` e `registro_medidas.py` usam só o destino fixo; os
   `avaliar_*.py` são liberados por inteiro; e o `main.py`
   também cria `dados/` ao abrir (via `caminhos_dados.py`).
 - **Propostas de melhoria (T28, v1.45.0):** o comando exato `propor melhorias` é a ferramenta `propor_melhorias`
@@ -471,6 +480,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   gravação no destino fixo); os pontos `_gravar_evento_rota`, `_corrigir_rota` e
   `_interpretar_comando_corrigir_rota` no `main.py`, o campo `caso_id` de `Memory.adicionar`, a permissão
   estreita da R4 em `auditoria_codigo.py` e esta seção também seguem a revisão independente;
+- `registro_medidas.py` e `tests/test_registro_medidas.py` (medidas de tempo: esquema fechado só de números e
+  gravação no destino fixo); `Nucleo._gravar_medida` e a chamada dela no `main.py`, a permissão estreita da R4
+  em `auditoria_codigo.py` e esta seção também seguem a revisão independente;
 - `sintese_nuvem.py` (a ferramenta `sintetizar_nuvem`, S1: o que pode ir ao Ollama Cloud na síntese, as
   travas e os filtros da saída) e `tests/test_s1_sintese.py`. Os trechos do `main.py` que alimentam o envio
   (`Nucleo._guardar_pesquisa`, `_mostrar_pesquisas_sessao`, `_pesquisas_para_sintese`, `_sintetizar_nuvem`,

@@ -1695,6 +1695,9 @@ def formatar_tempo_resposta(segundos, medicao=None):
 # Fração da janela do modelo local (OLLAMA_NUM_CTX) a partir da qual o chat avisa.
 FRACAO_AVISO_JANELA = 0.8
 
+# Texto fixo de cancelamento da síntese (Enter, Parar, prazo ou janela fechada).
+CANCELA_SINTESE = "\nSíntese cancelada; nada foi enviado.\n"
+
 
 def aviso_janela_cheia(medicao, num_ctx=None):
     """Aviso quando a conversa está enchendo a janela do modelo local.
@@ -3045,9 +3048,22 @@ class Nucleo:
                 "pesquisas web (ex.: pesquise ...) e depois: sintetizar nuvem <números>.\n"
             )
             return
+        def perguntar_ou_cancelar(texto):
+            # Parar, prazo ou janela fechada chegam como EOFError (T30 fase 2, baixo a):
+            # é um cancelamento, não um erro interno. None = cancelar.
+            try:
+                return perguntar(texto)
+            except (KeyboardInterrupt, EOFError):
+                return None
+
         if not numeros:
             self._mostrar_pesquisas_sessao()
-            resposta = perguntar("Números das pesquisas (ex.: 1 2), Enter para cancelar: ")
+            resposta = perguntar_ou_cancelar(
+                "Números das pesquisas (ex.: 1 2), Enter para cancelar: "
+            )
+            if resposta is None:
+                escrever(CANCELA_SINTESE)
+                return
             if self.portao.freio_acionado:
                 escrever(f"\n🛑 {MSG_FREIO}\n")
                 return
@@ -3105,18 +3121,21 @@ class Nucleo:
             if self.portao.freio_acionado:
                 escrever(f"\n🛑 {MSG_FREIO}\n")
                 return
-            confirmacao = perguntar("Continuar mesmo assim? Digite sim: ")
-            if sem_acentos(confirmacao.strip()) != "sim":
+            confirmacao = perguntar_ou_cancelar("Continuar mesmo assim? Digite sim: ")
+            if confirmacao is None or sem_acentos(confirmacao.strip()) != "sim":
                 escrever("\nSíntese cancelada; nada foi enviado.\n")
                 return
 
         if self.portao.freio_acionado:
             escrever(f"\n🛑 {MSG_FREIO}\n")
             return
-        pergunta = perguntar(
+        pergunta = perguntar_ou_cancelar(
             f"Pergunta para a síntese (até {LIMITE_PERGUNTA} caracteres; Enter para "
             "a síntese geral): "
         )
+        if pergunta is None:
+            escrever(CANCELA_SINTESE)
+            return
         if len(pergunta) > LIMITE_PERGUNTA:
             escrever(
                 f"\n⚠️ A pergunta pode ter no máximo {LIMITE_PERGUNTA} caracteres; "

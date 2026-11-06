@@ -1692,6 +1692,37 @@ def formatar_tempo_resposta(segundos, medicao=None):
     return linha + "."
 
 
+# Fração da janela do modelo local (OLLAMA_NUM_CTX) a partir da qual o chat avisa.
+FRACAO_AVISO_JANELA = 0.8
+
+
+def aviso_janela_cheia(medicao, num_ctx=None):
+    """Aviso quando a conversa está enchendo a janela do modelo local.
+
+    Usa só as duas contagens que o Ollama informa (tokens lidos + tokens
+    gerados). Devolve o texto do aviso, ou None se há folga ou não há
+    contagem confiável. É só texto para a tela: nada vai à memória, a modelo
+    ou à nuvem.
+    """
+    if not isinstance(medicao, dict):
+        return None
+    limite = OLLAMA_NUM_CTX if num_ctx is None else num_ctx
+    lidos = medicao.get("contexto_tokens")
+    gerados = medicao.get("tokens")
+    if not (_numero_valido(lidos) and _numero_valido(gerados)):
+        return None
+    if not _numero_valido(limite) or limite <= 0:
+        return None
+    usados = int(lidos) + int(gerados)
+    if usados < limite * FRACAO_AVISO_JANELA:
+        return None
+    return (
+        f"⚠ Janela de contexto quase cheia ({usados} de {int(limite)} tokens): "
+        "a conversa longa pode fazer o modelo local esquecer o começo ou cortar "
+        "a resposta. Prefira perguntas mais curtas ou um assunto novo."
+    )
+
+
 def _auditoria_nuvem_disponivel(portao, origem, destino, hash_pergunta, motivo):
     """Confere antes do envio que a auditoria pode ser gravada ('sem auditoria, nada executa')."""
     try:
@@ -4679,6 +4710,9 @@ class Nucleo:
             escrever(f"{AVISO_EXECUCAO_FALSA}\n")
         medicao_resposta = _medicao_da_resposta(engine, respondeu)
         escrever(f"{formatar_tempo_resposta(tempo_resposta, medicao_resposta)}\n")
+        aviso_janela = aviso_janela_cheia(medicao_resposta)
+        if aviso_janela:
+            escrever(f"{aviso_janela}\n")
         if sem_verificador and not eh_subida_automatica:
             escrever(f"↪ Respondida pelo {nome_do_provedor(respondeu)} (plano B).\n")
         if estado_verificacao == "ok":

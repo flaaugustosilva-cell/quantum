@@ -931,7 +931,7 @@ falha crítica.
   resposta do modelo é impressa sem limpeza de caracteres de controle.
 - **Orquestrador:** `25/12` vira 2.08 (data no formato dia/mês).
 - **Tamanho do contexto:** sem limite por mensagem; pode passar do `num_ctx`
-  do Ollama.
+  do Ollama. Desde 05/11/2026 o chat local avisa quando passa de 80% da janela (só aviso, não corta).
 - **Pesquisa em modo local:** avisa, mas não pede confirmação.
 - **Preferências** ditas na conversa ("prefiro respostas curtas") se perdem
   depois de 8 mensagens.

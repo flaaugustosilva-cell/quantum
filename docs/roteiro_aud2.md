@@ -55,6 +55,7 @@
    ```
 3. **Resultado esperado:**
    - O QUANTUM aponta que a saída está desconectada ou desativada, dependendo da ação realizada.
+   - **Atenção (1ª medição, 06/11):** com fones Bluetooth e o alto-falante do notebook ainda ativo, o veredito OK é o correto. Para testar a falha, deixe NENHUMA saída ativa (desative também o "Altofalantes" em Configurações > Som) e reative no fim.
 4. Reconecte/reative o dispositivo e confirme que o som voltou a tocar.
 
 ---

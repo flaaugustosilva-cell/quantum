@@ -32,9 +32,9 @@ from tests import abrir_nucleo
 from tests import test_t30_janela as t30
 
 SENTINELA = "MARCA-T30F2-7Q"
-# autorizacao.py (v1.47.0) tem de continuar idêntico ao da fase 1: mexer no portão
+# autorizacao.py: campo origem_resposta na auditoria (T30 fase 2 baixo b, 06/11/2026). Mexer no portão
 # exige atualizar esta marca de propósito, em tarefa pedida e revisada.
-SHA256_AUTORIZACAO = "13c1d6bb058e427aafc03b68970422efbca8fc34407dd761e142a7f2b745a39e"
+SHA256_AUTORIZACAO = "29e77b6aa387459602a7d12df84545f8134dfedeaa01272b3a7bafebf61ac1f8"
 
 
 def esperar_pergunta(controlador, tipo=None, tempo=20):
@@ -453,6 +453,18 @@ class TestFluxoReal(BaseNucleo):
             self.assertFalse(self.existe("teste5"))
         self.assertEqual(terminal.perguntas, [])  # nada foi perguntado no terminal
         self.assertEqual(terminal.saida, [])
+
+        # T30 fase 2 (baixo b): a auditoria diz que o s/n veio da janela.
+        origens = [r.get("origem_resposta") for r in self.auditoria()
+                   if r.get("evento") in ("proposta", "proposta_reversao")]
+        self.assertEqual(origens, ["janela", "janela"])
+
+    def test_origem_da_resposta_segue_o_modo_da_janela(self):
+        for na_janela, esperado in ((True, "janela"), (False, "terminal")):
+            with self.subTest(na_janela=na_janela):
+                with self.sem_terminal():
+                    controlador, _ = self.abrir2(na_janela=na_janela)
+                    self.assertEqual(controlador.nucleo.portao._origem_resposta, esperado)
 
     def test_texto_com_sim_e_a_frase_dentro_da_nota_nao_aprova_nada(self):
         with self.sem_terminal():

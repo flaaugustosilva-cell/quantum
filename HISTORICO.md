@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **T30 fase 2, baixo (a) — `EOFError` nas perguntas do `sintetizar` (06/11/2026, ramo `t30f2-eoferror-sintetizar`; sem mudança de versão)** — as 3 perguntas do `sintetizar` ("Números das pesquisas", "Continuar mesmo assim" e "Pergunta para a síntese") agora tratam Parar, prazo ou janela fechada como "Síntese cancelada; nada foi enviado", em vez de "Erro interno: EOFError". Só cancela mais cedo; nada novo é enviado ou gravado.
+  +3 testes (suíte: 2.876 OK, 7 ignorados). Estimativa prevista: 90%–95%; resultado real: passou na 1ª tentativa (poucos casos parecidos).
+
 - **Soltos — aviso de janela de contexto quase cheia (05/11/2026, ramo `soltos-aviso-contexto-cheio`; sem mudança de versão)** — depois de "⏱ Respondido em…", o chat local avisa se tokens lidos + gerados passam de 80% do `num_ctx` (4096), usando só as contagens do Ollama (`aviso_janela_cheia` no `main.py`); só texto na tela, sem gravação nova.
   +7 testes (suíte: 2.873 OK, 7 ignorados). Estimativa prevista: 85%–95%; resultado real: passou na 1ª tentativa (poucos casos parecidos).
 

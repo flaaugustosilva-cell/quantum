@@ -580,7 +580,7 @@ Concluído em 29/10/2026 (v1.44.0, ramo `grav1-estudo-gravidade`):
 
 ## Depois
 
-- **T30 fase 2, baixos da revisão (03/11/2026):** (a) as duas perguntas do `sintetizar` (`main.py`, "Números das pesquisas" e "Pergunta para a síntese") não tratam `EOFError`: com Parar, prazo ou fechar a janela aparece "Erro interno: EOFError" em vez de "Síntese cancelada" (nada é enviado). Sonnet baixo. (b) A auditoria do portão não diz se a resposta veio do terminal ou da janela (D10 do desenho; exige mexer no `autorizacao.py`). (c) Conferir no PC se o `focus_force` do Tk puxa o foco de outro programa e se o Tk aceita emoji no texto do pedido (B2).
+- **T30 fase 2, baixos da revisão (03/11/2026):** (a) feito em 06/11/2026 (as perguntas do `sintetizar` tratam `EOFError` como cancelamento). (b) A auditoria do portão não diz se a resposta veio do terminal ou da janela (D10 do desenho; exige mexer no `autorizacao.py`). (c) Conferir no PC se o `focus_force` do Tk puxa o foco de outro programa e se o Tk aceita emoji no texto do pedido (B2).
 
 - **AUD1: limite de dispositivos na tela (28/10/2026; registrado, NÃO feito).** A varredura no registro agora lê até 200 chaves ordenando ativos primeiro, mas a lista de dispositivos retornada corta em 20 (`MAX_DISPOSITIVOS = 20`) para respeitar o limite de 4000 bytes de JSON. Se um computador tiver mais de 20 saídas ativas simultâneas, decidir se aumenta o limite de JSON e de tela. Sonnet baixo.
 

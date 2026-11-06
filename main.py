@@ -2104,6 +2104,10 @@ class Nucleo:
             # autorização quando o canal a tem; sem isso, o print de sempre.
             escrever_portao = getattr(canal, "escrever_aprovacao", None)
             opcoes_portao = {"escrever": escrever_portao} if escrever_portao else {}
+            # T30 fase 2 (baixo b): a auditoria diz se o s/n veio da janela ou do terminal
+            # (o canal diz; "terminal" é o padrão do portão e só "janela" precisa ser passado).
+            if getattr(canal, "origem_resposta", "terminal") == "janela":
+                opcoes_portao["origem_resposta"] = "janela"
             portao = PortaoAutorizacao(
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
                 # dicionários com `**` trocava a ferramenta anterior em silêncio).

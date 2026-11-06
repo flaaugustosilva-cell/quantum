@@ -88,6 +88,11 @@ class CanalJanela:
     def escrever(self, *args, sep=" ", end="\n", **_):
         self._saida.put(("texto", sep.join(str(parte) for parte in args) + end))
 
+    @property
+    def origem_resposta(self):
+        """De onde vem o s/n do portão (vai para a auditoria): da janela só na fase 2."""
+        return "janela" if self._na_janela else "terminal"
+
     def escrever_aprovacao(self, *args, sep=" ", end="\n", **_):
         """Só o portão chama isto. Na fase 1, vai direto ao terminal (como o print de
         antes); na fase 2, vai ao histórico da conversa E ao texto da janela de

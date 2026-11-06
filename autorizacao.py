@@ -412,6 +412,9 @@ def auditar_envio_nuvem(origem, destino, hash_pergunta, motivo, resultado="ok",
 # O portão
 # ------------------------------------------------------------
 
+ORIGENS_RESPOSTA = ("terminal", "janela")
+
+
 class PortaoAutorizacao:
     """Decide se uma ação proposta executa. Uma instância por sessão."""
 
@@ -421,7 +424,13 @@ class PortaoAutorizacao:
         ler_terminal=input,
         escrever=print,
         arquivo_auditoria=ARQUIVO_AUDITORIA,
+        origem_resposta="terminal",
     ):
+        # T30 fase 2 (baixo b): de onde vem a resposta s/n. Quem monta o portão (o
+        # código, nunca o modelo) diz "terminal" ou "janela"; vai para a auditoria.
+        if origem_resposta not in ORIGENS_RESPOSTA:
+            raise ValueError(f"origem_resposta inválida: {origem_resposta!r}.")
+        self._origem_resposta = origem_resposta
         # Cópia somente leitura: ninguém muda o registro depois de criado.
         self._registro = MappingProxyType(dict(registro))
         for nome, definicao in self._registro.items():
@@ -519,6 +528,8 @@ class PortaoAutorizacao:
         }
         if definicao.risco == RISCO_LEITURA_EXTERNA:
             proposta["destino"] = definicao.destino
+        if definicao.risco != RISCO_LEITURA:
+            proposta["origem_resposta"] = self._origem_resposta
         try:
             self._auditar(proposta)
         except OSError:
@@ -744,7 +755,8 @@ class PortaoAutorizacao:
 
         try:
             self._auditar({"evento": "proposta_reversao", "hash": hash_original,
-                           "ferramenta": nome, "recibo": mascarar(recibo)})
+                           "ferramenta": nome, "recibo": mascarar(recibo),
+                           "origem_resposta": self._origem_resposta})
         except OSError:
             return self._resultado(False, "recusada_auditoria", None,
                                    "Não consegui gravar a auditoria: nada foi desfeito.",

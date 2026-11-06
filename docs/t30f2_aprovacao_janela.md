@@ -342,7 +342,7 @@ no `HISTORICO.md` (com a faixa prevista e o resultado real).
 
 - **Programa malicioso do mesmo usuário** pode simular teclas na janela (como já pode no terminal) ou ler a tela.
   Defesa fora do QUANTUM: antivírus e não rodar programas de origem duvidosa (T31).
-- **A auditoria não diz de onde veio a resposta** (D10).
+- ~~A auditoria não diz de onde veio a resposta (D10)~~ — resolvido em 06/11/2026: campo `origem_resposta`.
 - **"Fim visível" não é "lido":** a janela garante que o fim do texto esteve na tela, não que o Flavio leu. É o mesmo
   limite do terminal.
 - **Prazo fixo de 10 minutos** pode cortar uma nota muito demorada linha a linha; basta recomeçar.

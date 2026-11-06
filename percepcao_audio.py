@@ -184,6 +184,24 @@ def obter_leitor_audio():
     return _leitor_ativo
 
 
+_ROTULOS_SERVICO = {
+    "running": "em execução",
+    "stopped": "parado",
+    "start_pending": "iniciando",
+    "stop_pending": "parando",
+    "paused": "pausado",
+    "pause_pending": "pausando",
+    "continue_pending": "retomando",
+    "nao_encontrado": "não encontrado",
+    "desconhecido": "desconhecido",
+}
+
+
+def rotulo_servico(status):
+    """Estado do serviço do Windows em português (o psutil devolve inglês)."""
+    return _ROTULOS_SERVICO.get(status, status or "inativo")
+
+
 def diagnosticar_audio(estado):
     """Aplica regras lógicas fixas para diagnosticar o estado do áudio."""
     if not estado.get("suportado", False):
@@ -198,7 +216,7 @@ def diagnosticar_audio(estado):
     if srv_audio != "running":
         return {
             "codigo": "servico_audiosrv_parado",
-            "veredito": f"O serviço 'Áudio do Windows' (Audiosrv) está {srv_audio or 'inativo'}.",
+            "veredito": f"O serviço 'Áudio do Windows' (Audiosrv) está {rotulo_servico(srv_audio)}.",
             "recomendacao": (
                 "Abra o menu Iniciar, digite 'services.msc', localize o serviço "
                 "'Áudio do Windows' e clique em 'Iniciar'. Ou execute 'net start Audiosrv' "
@@ -212,7 +230,7 @@ def diagnosticar_audio(estado):
             "codigo": "servico_endpoint_builder_parado",
             "veredito": (
                 f"O serviço 'Construtor de Pontos de Extremidade de Áudio' (AudioEndpointBuilder) "
-                f"está {srv_builder or 'inativo'}."
+                f"está {rotulo_servico(srv_builder)}."
             ),
             "recomendacao": (
                 "Abra 'services.msc', localize 'Construtor de Pontos de Extremidade de Áudio do Windows' "

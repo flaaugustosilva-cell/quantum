@@ -246,8 +246,8 @@ def medicao_da_resposta(resposta):
     """Tempos e tokens que o Ollama informa na resposta (lentidão, ajuste a2).
 
     Devolve um dicionário só com números (segundos e contagens), ou None se
-    o Ollama não informou nada. É dado de medição: só aparece na tela, nunca
-    vai à memória, a modelo ou à nuvem. Os tempos do Ollama vêm em
+    o Ollama não informou nada. É dado de medição: só aparece na tela e no registro
+    local só de números (registro_medidas.py); nunca vai à memória, a modelo ou à nuvem. Os tempos do Ollama vêm em
     nanossegundos.
     """
 

@@ -791,6 +791,7 @@ class TestR4(unittest.TestCase):
             "experiencias.py": None,
             "registro_casos.py": frozenset({"registrar_evento"}),
             "registro_rotas.py": frozenset({"registrar_evento"}),
+            "registro_medidas.py": frozenset({"registrar_medida"}),
             "web_search.py": None,
             "notas.py": frozenset({"_criar_exclusivo", "_apagar_se_igual"}),
             "caminhos_dados.py": None,
@@ -865,7 +866,7 @@ class TestR4(unittest.TestCase):
         with patch.dict(auditoria_codigo.GRAVACAO_PERMITIDA, clear=True):
             relatorio = auditar(str(RAIZ_REAL))
         arquivos = {a["arquivo"] for a in relatorio["achados"] if a["regra"] == "R4"}
-        self.assertTrue({"autorizacao.py", "memory.py", "experiencias.py", "registro_rotas.py", "web_search.py",
+        self.assertTrue({"autorizacao.py", "memory.py", "experiencias.py", "registro_rotas.py", "registro_medidas.py", "web_search.py",
                          "caminhos_dados.py", "main.py"} <= arquivos)
 
     def projeto(self, arquivos):

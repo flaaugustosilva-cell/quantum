@@ -170,6 +170,7 @@ from registro_casos import (
     registrar_evento,
 )
 import reaproveitamento_casos
+import registro_medidas
 import registro_rotas
 from consulta_cve import NVD_API, buscar_cve, normalizar_codigo
 from fontes_cientificas import (
@@ -1679,7 +1680,8 @@ def formatar_tempo_resposta(segundos, medicao=None):
     3,2 s, 680 tokens; gerar: 410 tokens a 11,4 tokens/s).'
 
     Só mede o tempo do modelo: não inclui a verificação cruzada. O valor é
-    mostrado na tela e nunca vai à memória, a modelo ou à nuvem.
+    mostrado na tela (e, só como número, no registro de medidas) e nunca vai
+    à memória, a modelo ou à nuvem.
     """
     try:
         valor = max(0.0, float(segundos))
@@ -1952,6 +1954,7 @@ class Nucleo:
         # C1: só a última resposta roteada da sessão pode receber correção.
         self._caso_rota_pendente = None
         self._avisos_registro_rotas = set()
+        self._avisos_registro_medidas = set()
         # C2: cache do banco de casos reaproveitados por similaridade.
         self._banco_casos_c2 = None
         # S1: últimas pesquisas relevantes da sessão (só memória do programa;
@@ -3277,6 +3280,27 @@ class Nucleo:
                 "a conversa não foi afetada.\n"
             )
         return False
+
+    def _gravar_medida(self, tempo_resposta, medicao):
+        """Acrescenta só números (tempos e tokens); falha não afeta a conversa."""
+        medida = registro_medidas.montar_medida(tempo_resposta, medicao)
+        if medida is None:
+            return
+        estado = registro_medidas.registrar_medida(medida)
+        if estado == registro_medidas.REGISTRO_GRAVADO:
+            return
+        if estado in self._avisos_registro_medidas:
+            return
+        self._avisos_registro_medidas.add(estado)
+        if estado == registro_medidas.REGISTRO_LIMITE:
+            escrever(
+                "\nℹ️ O registro de medidas atingiu o limite; nenhum dado antigo foi apagado.\n"
+            )
+        else:
+            escrever(
+                "\n⚠️ Não foi possível registrar as medidas de tempo; "
+                "a conversa não foi afetada.\n"
+            )
 
     def _corrigir_rota(self, rota_corrigida):
         if not rota_corrigida:
@@ -4729,6 +4753,7 @@ class Nucleo:
             escrever(f"{AVISO_EXECUCAO_FALSA}\n")
         medicao_resposta = _medicao_da_resposta(engine, respondeu)
         escrever(f"{formatar_tempo_resposta(tempo_resposta, medicao_resposta)}\n")
+        self._gravar_medida(tempo_resposta, medicao_resposta)
         aviso_janela = aviso_janela_cheia(medicao_resposta)
         if aviso_janela:
             escrever(f"{aviso_janela}\n")

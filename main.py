@@ -197,6 +197,7 @@ from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from percepcao_audio import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDIO,
     REGISTRO_PERCEPCAO_AUDIO,
+    rotulo_servico as rotulo_servico_audio,
 )
 from auditoria_codigo import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDITORIA_CODIGO,
@@ -778,6 +779,25 @@ def mostrar_conferencia_arquivo(portao, nome, fatos=None):
     return True
 
 
+def prompt_explicacao_audio(veredito):
+    """Pedido ao modelo local do `audio explicar`. Veredito OK: não supor defeito (AUD2)."""
+    base = (
+        f"O diagnóstico de áudio do computador indicou: {veredito} "
+        "Use SOMENTE essa informação. "
+    )
+    if str(veredito).strip().startswith("OK"):
+        return base + (
+            "O diagnóstico NÃO encontrou problema. Diga em 2 ou 3 frases, em português simples, "
+            "que o sistema de áudio está saudável. NÃO diga que há problema, NÃO suponha que o som "
+            "não sai e NÃO sugira mexer em drivers nem em configurações. Se o usuário ainda não "
+            "ouvir som, sugira só conferir o volume, o mudo e o dispositivo escolhido."
+        )
+    return base + (
+        "Explique em português simples, de forma amigável e direta, o que o usuário deve fazer "
+        "no Windows para resolver, sem jargões técnicos. Não invente procedimentos arriscados."
+    )
+
+
 def mostrar_estado_audio(portao, engine=None, explicar=False):
     """Comando 'audio' (AUD1): passa pelo portão, só mostra, nada vai a nuvem."""
     resposta = portao.propor(
@@ -801,7 +821,7 @@ def mostrar_estado_audio(portao, engine=None, explicar=False):
         linhas = ["Diagnóstico de áudio do computador (dado local; nada vai à nuvem):"]
         linhas.append("Serviços:")
         for nome, s in servicos.items():
-            status_pt = "em execução" if s.get("status") == "running" else s.get("status", "desconhecido")
+            status_pt = rotulo_servico_audio(s.get("status", "desconhecido"))
             linhas.append(f"  {s.get('descricao', nome)} ({nome}): {status_pt}")
 
         linhas.append(f"Dispositivos de saída ({resumo.get('total', 0)} detectado(s), {resumo.get('ativos', 0)} ativo(s)):")
@@ -824,11 +844,7 @@ def mostrar_estado_audio(portao, engine=None, explicar=False):
 
     if explicar and engine is not None:
         veredito = diag.get("veredito", "")
-        prompt_explicacao = (
-            f"O diagnóstico de áudio do computador indicou: {veredito}. "
-            "Explique em português simples, de forma amigável e direta, o que o usuário deve fazer no Windows "
-            "para resolver o som, sem jargões técnicos. Não invente procedimentos arriscados."
-        )
+        prompt_explicacao = prompt_explicacao_audio(veredito)
         escrever("\nExplicação do assistente local (gemma4:e2b; nada vai à nuvem):\n")
         try:
             if hasattr(engine, "provedores") and "local" in engine.provedores:

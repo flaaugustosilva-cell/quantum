@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **AUD2 — 1ª medição e correções (06/11/2026, ramo `aud2-correcoes`; sem mudança de versão)** — no PC do Flavio, cenários 1 e 2 certos; achados: o estado do serviço saía em inglês ("stopped") e o `audio explicar` inventava problema com veredito OK. Agora o estado sai em português ("parado") e o pedido ao modelo local proíbe supor defeito quando o veredito é OK. O cenário 3 não valeu (alto-falante seguiu ativo): repetir desativando-o. **AUD2 segue aberta:** falta repetir os cenários 3 e 4 e a rodada 2.
+  +5 testes (suíte: 2.920 OK, 7 ignorados). Estimativa prevista: 85%–95%; resultado real: passou na 1ª tentativa (poucos casos parecidos).
+
 - **T30 fase 2, baixo (b) — a auditoria diz de onde veio o s/n (06/11/2026, ramo `t30f2-origem-auditoria`; sem mudança de versão; mexe no `autorizacao.py`)** — `PortaoAutorizacao` ganhou o parâmetro `origem_resposta` ("terminal" ou "janela", inválido dá erro); a linha `proposta` (quando há pergunta) e a `proposta_reversao` gravam `origem_resposta`. O `CanalJanela` diz a origem ("janela" só nas perguntas na janela; no modo `--terminal` fica "terminal") e o `main.py` a repassa. Revisão independente: 0 crítico e 0 alto; 1 médio (modo `--terminal`) e 3 baixos corrigidos. Sem local de gravação novo.
   +7 testes (suíte: 2.915 OK, 7 ignorados); hash travado do `autorizacao.py` atualizado de propósito. Estimativa prevista: 85%–95%; resultado real: passou na 1ª tentativa (poucos casos parecidos).
 

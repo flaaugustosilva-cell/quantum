@@ -198,6 +198,7 @@ from percepcao_audio import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDIO,
     REGISTRO_PERCEPCAO_AUDIO,
     rotulo_servico as rotulo_servico_audio,
+    FRASES_AVISO_PARA_MODELO,
 )
 from auditoria_codigo import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDITORIA_CODIGO,
@@ -779,12 +780,16 @@ def mostrar_conferencia_arquivo(portao, nome, fatos=None):
     return True
 
 
-def prompt_explicacao_audio(veredito):
+def prompt_explicacao_audio(veredito, tipos_aviso=()):
     """Pedido ao modelo local do `audio explicar`. Veredito OK: não supor defeito (AUD2)."""
     base = (
         f"O diagnóstico de áudio do computador indicou: {veredito} "
         "Use SOMENTE essa informação. "
     )
+    # Só frases fixas do código: nada que veio do registro (nome, fabricante, data) vai ao modelo.
+    frases = [FRASES_AVISO_PARA_MODELO[t] for t in tipos_aviso if t in FRASES_AVISO_PARA_MODELO]
+    if frases:
+        base += "Avisos do diagnóstico: " + " ".join(frases) + " "
     if str(veredito).strip().startswith("OK"):
         return base + (
             "O diagnóstico NÃO encontrou problema. Diga em 2 ou 3 frases, em português simples, "
@@ -829,6 +834,17 @@ def mostrar_estado_audio(portao, engine=None, explicar=False):
             ctrl = f" ({d['controlador']})" if d.get("controlador") else ""
             linhas.append(f"  • {d.get('nome', '?')}{ctrl} — {d.get('estado', '?')}")
 
+        drivers = dados.get("drivers", [])
+        if drivers:
+            linhas.append("Drivers de som (fabricante, versão, data):")
+            for d in drivers:
+                linhas.append(
+                    f"  • {d.get('nome', '?')} — {d.get('fabricante', '?')}, "
+                    f"{d.get('versao', '?')}, {d.get('data', '?')}"
+                )
+        for aviso in diag.get("avisos", []):
+            linhas.append(f"⚠️ Atenção: {aviso}")
+
         linhas.append(f"Veredito: {diag.get('veredito', '')}")
         linhas.append(f"Recomendação: {diag.get('recomendacao', '')}")
         if dados.get("cortado"):
@@ -844,7 +860,7 @@ def mostrar_estado_audio(portao, engine=None, explicar=False):
 
     if explicar and engine is not None:
         veredito = diag.get("veredito", "")
-        prompt_explicacao = prompt_explicacao_audio(veredito)
+        prompt_explicacao = prompt_explicacao_audio(veredito, diag.get("tipos_aviso", []))
         escrever("\nExplicação do assistente local (gemma4:e2b; nada vai à nuvem):\n")
         try:
             if hasattr(engine, "provedores") and "local" in engine.provedores:
@@ -853,7 +869,7 @@ def mostrar_estado_audio(portao, engine=None, explicar=False):
                 explicacao = engine.gerar_analise(prompt_explicacao)
             texto_explicacao = explicacao.get("texto", "") if isinstance(explicacao, dict) else str(explicacao or "")
             if texto_explicacao and texto_explicacao.strip():
-                escrever(f"{texto_explicacao.strip()}\n")
+                escrever(f"{limpar_resposta_chat(texto_explicacao.strip())}\n")
             else:
                 escrever("Não foi possível gerar a explicação local no momento.\n")
         except Exception:

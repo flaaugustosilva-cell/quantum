@@ -13,8 +13,11 @@ Regras de segurança e privacidade:
 - Permite leitor simulado para testes 100% determinísticos em qualquer sistema operacional.
 """
 
+import datetime
 import json
+import re
 import sys
+import unicodedata
 
 import psutil
 
@@ -43,6 +46,17 @@ DEVICE_STATEMASK_ALL = 0x0000000F
 
 CHAVE_MMDEVICES_RENDER = r"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render"
 PROP_FRIENDLY_NAME = "{a45c254e-df1c-4efd-8020-67d146a850e0},2"
+CAMINHO_CLASSE_SOM = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}"
+MAX_DRIVERS = 6
+MAX_AVISOS = 4
+# Marcas de fabricante de som: com provedor "Microsoft" é driver genérico no lugar do original.
+MARCAS_SOM = ("realtek", "intel", "conexant", "nvidia", "amd", "creative", "waves")
+PADRAO_MARCA_SOM = re.compile(r"\b(" + "|".join(MARCAS_SOM) + r")\b", re.IGNORECASE)
+# Frases FIXAS que vão ao modelo local: nunca o nome, o fabricante nem a data do driver.
+FRASES_AVISO_PARA_MODELO = {
+    "data_futura": "Um driver de som tem data no futuro.",
+    "generico_microsoft": "Um driver de som é da Microsoft no lugar do original do fabricante.",
+}
 PROP_CONTROLLER_NAME = "{b3f8fa53-0004-438e-9003-51a46e139bfc},6"
 
 
@@ -51,7 +65,9 @@ class ErroPercepcaoAudio(Exception):
 
 
 def _nome_limpo(texto, limite=MAX_TAMANHO_NOME):
-    return limpar_linha(str(texto or ""), limite) or "?"
+    # Surrogate solto (categoria Cs) quebraria o print; limpar_linha não o remove.
+    texto = "".join(c for c in str(texto or "") if unicodedata.category(c) != "Cs")
+    return limpar_linha(texto, limite) or "?"
 
 
 def _interpretar_estado_dispositivo(estado_codigo):
@@ -82,6 +98,9 @@ class LeitorAudio:
         return {}
 
     def ler_dispositivos(self):
+        return []
+
+    def ler_drivers(self):
         return []
 
 
@@ -169,6 +188,49 @@ class LeitorAudioWindows(LeitorAudio):
         return dispositivos
 
 
+    def ler_drivers(self):
+        """Drivers da classe de som (nome, provedor, versão, data). Só leitura do registro."""
+        if not self.eh_suportado():
+            return []
+        drivers = []
+        vistos = set()
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, CAMINHO_CLASSE_SOM) as classe:
+                total = winreg.QueryInfoKey(classe)[0]
+                for i in range(min(total, MAX_VARREDURA)):
+                    try:
+                        sub = winreg.EnumKey(classe, i)
+                        with winreg.OpenKey(classe, sub) as chave:
+                            campos = {}
+                            for nome in ("DriverDesc", "ProviderName", "DriverVersion", "DriverDate"):
+                                try:
+                                    valor, _ = winreg.QueryValueEx(chave, nome)
+                                except OSError:
+                                    continue
+                                if isinstance(valor, str):
+                                    campos[nome] = _nome_limpo(valor)
+                    except OSError:
+                        continue
+                    if not campos.get("DriverDesc") or campos["DriverDesc"] == "?":
+                        continue
+                    item = {
+                        "nome": campos["DriverDesc"],
+                        "fabricante": campos.get("ProviderName", ""),
+                        "versao": campos.get("DriverVersion", ""),
+                        "data": campos.get("DriverDate", ""),
+                    }
+                    chave_unica = tuple(item.values())
+                    if chave_unica in vistos:
+                        continue
+                    vistos.add(chave_unica)
+                    drivers.append(item)
+        except (OSError, PermissionError):
+            return []
+        # Drivers de fabricante primeiro: se a lista for cortada, eles ficam.
+        drivers.sort(key=lambda d: d["fabricante"].lower().startswith("microsoft"))
+        return drivers
+
+
 # Leitor ativo configurável (permite substituição por leitor simulado em testes)
 _leitor_ativo = LeitorAudioWindows()
 
@@ -200,6 +262,50 @@ _ROTULOS_SERVICO = {
 def rotulo_servico(status):
     """Estado do serviço do Windows em português (o psutil devolve inglês)."""
     return _ROTULOS_SERVICO.get(status, status or "inativo")
+
+
+def _data_do_driver(texto):
+    """Data do registro do Windows ("m-d-aaaa") como `date`; None se não entender."""
+    try:
+        mes, dia, ano = (int(parte) for parte in str(texto).split("-"))
+        return datetime.date(ano, mes, dia)
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+def avisos_de_driver(driver, hoje=None):
+    """Avisos de UM driver, como lista de dicts {"tipo", "texto"}. Só texto; nada é alterado."""
+    hoje = hoje or datetime.date.today()
+    avisos = []
+    nome = driver.get("nome", "")
+    data = _data_do_driver(driver.get("data", ""))
+    if data is not None and data > hoje + datetime.timedelta(days=1):
+        avisos.append({
+            "tipo": "data_futura",
+            "texto": (
+                f"O driver '{nome}' tem data no futuro ({driver.get('data')}): "
+                "isso é estranho; confira no site do fabricante do computador."
+            ),
+        })
+    provedor = str(driver.get("fabricante", "")).lower()
+    if provedor.startswith("microsoft") and PADRAO_MARCA_SOM.search(nome):
+        avisos.append({
+            "tipo": "generico_microsoft",
+            "texto": (
+                f"O driver '{nome}' é da Microsoft, não do fabricante do som: "
+                "pode ser um genérico no lugar do original."
+            ),
+        })
+    return avisos
+
+
+def avisos_de_drivers(drivers, hoje=None):
+    """Avisos de todos os drivers (no máximo MAX_AVISOS). Pega data no futuro e marca de som
+    com provedor Microsoft."""
+    avisos = []
+    for d in drivers or []:
+        avisos.extend(avisos_de_driver(d, hoje))
+    return avisos[:MAX_AVISOS]
 
 
 def diagnosticar_audio(estado):
@@ -292,6 +398,25 @@ def diagnosticar_audio(estado):
     }
 
 
+def _drivers_e_avisos(leitor, suportado):
+    """Lê os drivers e calcula os avisos sobre a lista COMPLETA, antes do corte.
+
+    Os drivers com aviso vêm primeiro na lista mostrada. Qualquer falha aqui devolve
+    listas vazias: a parte nova nunca derruba o diagnóstico de serviços e dispositivos.
+    """
+    ler_drivers = getattr(leitor, "ler_drivers", None)
+    if not suportado or not ler_drivers:
+        return [], []
+    try:
+        todos = [d for d in ler_drivers() if isinstance(d, dict)]
+        com_aviso = [(d, avisos_de_driver(d)) for d in todos]
+        com_aviso.sort(key=lambda par: 0 if par[1] else 1)  # estável: mantém a ordem
+        avisos = [a for _, lista in com_aviso for a in lista][:MAX_AVISOS]
+        return [d for d, _ in com_aviso][:MAX_DRIVERS], avisos
+    except Exception:
+        return [], []
+
+
 def estado_audio():
     """Gera o dicionário estruturado com o estado e o diagnóstico de áudio."""
     leitor = obter_leitor_audio()
@@ -299,6 +424,7 @@ def estado_audio():
 
     servicos = leitor.ler_servicos() if suportado else {}
     dispositivos = leitor.ler_dispositivos() if suportado else []
+    drivers, avisos = _drivers_e_avisos(leitor, suportado)
 
     resumo = {
         "total": len(dispositivos),
@@ -314,9 +440,12 @@ def estado_audio():
         "servicos": servicos,
         "dispositivos": dispositivos[:MAX_DISPOSITIVOS],
         "resumo_dispositivos": resumo,
+        "drivers": drivers,
     }
 
     estado["diagnostico"] = diagnosticar_audio(estado)
+    estado["diagnostico"]["avisos"] = [a["texto"] for a in avisos]
+    estado["diagnostico"]["tipos_aviso"] = sorted({a["tipo"] for a in avisos})
     return estado
 
 
@@ -325,10 +454,18 @@ def estado_audio_json():
     estado = estado_audio()
     while True:
         texto = json.dumps(estado, ensure_ascii=False, separators=(",", ":"))
-        if len(texto) <= MAX_TAMANHO_JSON or not estado["dispositivos"]:
+        if len(texto) <= MAX_TAMANHO_JSON:
             break
-        estado["dispositivos"] = estado["dispositivos"][:-1]
-        estado["cortado"] = True
+        # Corta primeiro os drivers, depois os dispositivos, por fim os avisos.
+        if estado["drivers"]:
+            estado["drivers"] = estado["drivers"][:-1]
+        elif estado["dispositivos"]:
+            estado["dispositivos"] = estado["dispositivos"][:-1]
+            estado["cortado"] = True
+        elif estado["diagnostico"].get("avisos"):
+            estado["diagnostico"]["avisos"] = estado["diagnostico"]["avisos"][:-1]
+        else:
+            break
     return texto
 
 

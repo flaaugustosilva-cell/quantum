@@ -1719,6 +1719,15 @@ def _medicao_da_resposta(engine, nome):
     return medicao if isinstance(medicao, dict) else None
 
 
+def _medicao_do_plano(engine):
+    """Medição da última chamada do planejador, ou None (nunca atrapalha)."""
+    try:
+        medicao = engine.medicao_do_ultimo_plano()
+    except Exception:
+        return None
+    return medicao if isinstance(medicao, dict) else None
+
+
 def formatar_tempo_resposta(segundos, medicao=None):
     """Linha 'Respondido em 47,3 s.' (uma casa decimal, vírgula).
 
@@ -3829,8 +3838,11 @@ class Nucleo:
             return False
         tempo = max(0.0, _agora() - inicio)
         # Só para a tela: nunca vai ao modelo nem à memória.
+        detalhes = _detalhes_da_medicao(_medicao_do_plano(self.engine))
         linha_tempo = (
-            f"⏱ Planejado em {_decimal_br(tempo)} s ({MODELO_PLANEJADOR}, local)."
+            f"⏱ Planejado em {_decimal_br(tempo)} s ({MODELO_PLANEJADOR}, local"
+            + (f"; {'; '.join(detalhes)}" if detalhes else "")
+            + ")."
         )
 
         texto = resposta.get("texto") if isinstance(resposta, dict) else None

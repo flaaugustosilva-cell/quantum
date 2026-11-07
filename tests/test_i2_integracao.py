@@ -652,6 +652,20 @@ class TestLinkDisfarcadoNoNucleo(BaseI2):
         propor.assert_called_once()
         self.assertEqual(propor.call_args.kwargs["motivo"], main.MOTIVO_LER_PLANO)
 
+    def test_wikipedia_de_um_plano_chega_ao_portao_com_o_motivo_do_planejador(self):
+        # De ponta a ponta (plano -> portão): a auditoria diz que foi o planejador.
+        nucleo, _ = self.abrir(["s"])
+        with (
+            patch.object(nucleo.engine, "gerar_plano", return_value=plano([
+                passo("wikipedia", termo="fotossíntese")])),
+            patch.object(nucleo.portao, "propor", return_value={
+                "executada": False, "decisao": "negada", "erro": None}) as propor,
+        ):
+            nucleo.processar("Quero entender a fotossíntese: consulte a Wikipédia")
+        propor.assert_called_once()
+        self.assertEqual(
+            propor.call_args.kwargs["motivo"], main.MOTIVO_LEITURA_EXTERNA_PLANO)
+
     def test_consultar_pagina_registra_o_motivo_recebido_no_portao(self):
         portao = MagicMock()
         portao.propor.return_value = {"executada": False, "erro": "não autorizada"}

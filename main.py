@@ -1369,6 +1369,12 @@ MOTIVO_SINTESE_PLANO = (
     "consultas e trechos já mostrados das pesquisas deste plano e a pergunta "
     "digitada por ele vão ao Ollama Cloud."
 )
+# Consulta externa (`pesquisar`, `wikipedia`, `artigos`, `cve`) vinda de um plano: a
+# auditoria do portão diz que foi o planejador, não um comando digitado.
+MOTIVO_LEITURA_EXTERNA_PLANO = (
+    "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
+    "só o dado mostrado sai do computador."
+)
 # I2d: leitura de biblioteca ou auditoria vindas de um plano (Leva 1).
 MOTIVO_BIBLIOTECA_PLANO = (
     "Passo do planejador (I2) montado a partir do pedido digitado pelo Flavio; "
@@ -3511,7 +3517,10 @@ class Nucleo:
         artigo = "ao" if proposta.destino in {"OpenAlex", "NVD"} else "à"
         escrever(f"A consulta será enviada {artigo} {proposta.destino}.")
         if proposta.comando in _FERRAMENTA_DO_COMANDO:
-            self._propor_leitura_externa(proposta.comando, proposta.argumento)
+            self._propor_leitura_externa(
+                proposta.comando, proposta.argumento,
+                do_plano=(motivo_ler == MOTIVO_LER_PLANO),
+            )
             return True
         if proposta.comando != "ler":
             escrever("\n⚠️ Não sei executar essa proposta; nada foi enviado.\n")
@@ -3547,14 +3556,15 @@ class Nucleo:
         )
         return True
 
-    def _propor_leitura_externa(self, comando, argumento):
+    def _propor_leitura_externa(self, comando, argumento, do_plano=False):
         """Pede ao portão a consulta externa (nível `leitura_externa`) e só mostra o
         resultado se ele a executou. Governa o sistema (ver PROJETO.md).
 
         O portão mostra o destino e o dado inteiro, pergunta `s`/`sim`, guarda o hash
         da ação e grava a auditoria (proposta, decisão e resultado). Aqui só se
         escolhe a ferramenta e se conta o que aconteceu; a rede só é usada dentro do
-        `executar` da ferramenta, depois da aprovação.
+        `executar` da ferramenta, depois da aprovação. `do_plano` só muda o MOTIVO que
+        a auditoria registra (passo do planejador em vez de comando digitado).
         """
         ferramenta, campo = _FERRAMENTA_DO_COMANDO[comando]
         # P1 de novo, para quem chegar aqui sem passar pelo `_tratar_proposta`.
@@ -3577,6 +3587,7 @@ class Nucleo:
                 ferramenta,
                 {campo: argumento},
                 motivo=(
+                    MOTIVO_LEITURA_EXTERNA_PLANO if do_plano else
                     f"Comando '{comando}' digitado pelo Flavio (ou proposta que ele "
                     "confirmou); só o dado mostrado sai do computador."
                 ),

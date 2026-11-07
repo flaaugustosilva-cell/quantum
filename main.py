@@ -1320,7 +1320,7 @@ def consultar_fonte_cientifica(fonte, termo):
     if not termo:
         escrever(f"\n⚠️ Diga o que pesquisar. Exemplo: {fonte} efeito fotoelétrico\n")
         return None
-    escrever(f"⚠️ A consulta será enviada {destino}.")
+    # O destino já foi mostrado na proposta e na simulação do portão: não repete aqui.
     resultado = buscar(termo)
     if not resultado["success"]:
         if resultado.get("vazio"):
@@ -1401,7 +1401,9 @@ def consultar_pagina(link, portao, motivo=MOTIVO_LER_COMANDO):
         escrever(f"\n⚠️ {erro}\n")
         return None
 
-    escrever(AVISO_LEITURA_PAGINA)
+    # Com o freio acionado nada sai: o portão recusa, sem aviso de envio antes.
+    if not getattr(portao, "freio_acionado", False):
+        escrever(AVISO_LEITURA_PAGINA)
     proposta = portao.propor(
         NOME_FERRAMENTA_LEITURA_PAGINA,
         {"url": link_seguro},
@@ -1617,14 +1619,18 @@ def decidir_plano_b(engine, temporario, estado, fatos, entrada):
         return None, (
             "a verificação está desligada, então nada vai a outra nuvem"
         )
-    bloqueio = motivo_bloqueio_a_outra_nuvem(fatos, entrada)
+    # B5 + P1 (P3): nome, fatos e também CPF, e-mail, telefone, chave ou caminho.
+    bloqueio = motivo_bloqueio_verificacao_cruzada(fatos, entrada)
     if bloqueio == BLOQUEIO_APRESENTACAO:
         # Ele se apresentou na pergunta, mesmo sem o nome estar salvo (B5).
         return None, "a pergunta parece dizer o seu nome"
-    if bloqueio is not None:
+    if bloqueio in (BLOQUEIO_DADO, BLOQUEIO_HISTORICO):
         # A pergunta tem o nome ou um fato do Flavio: a reserva só recebe o
         # que ela já poderia receber.
         return None, "a pergunta tem seu nome ou um fato seu"
+    if bloqueio is not None:
+        # Dado sensível da P1 (o motivo é uma frase fixa, sem repetir o dado).
+        return None, f"a pergunta parece ter {bloqueio}"
     reserva = engine.reserva_para(atual)
     if reserva is None:
         return None, "o outro serviço de nuvem não está configurado"
@@ -1640,8 +1646,9 @@ def avisar_plano_b(estado):
         "ℹ️ Plano B: quando o serviço de nuvem atual falha por limite de uso, "
         "créditos, servidor fora do ar ou demora, só a pergunta atual vai ao "
         "outro serviço de nuvem, sem o histórico. Ele não é usado no modo "
-        "local, com 'verificar desligado' nem se a pergunta tiver seu nome "
-        "ou seus fatos. Este aviso aparece uma vez por sessão.\n"
+        "local, com 'verificar desligado' nem se a pergunta tiver seu nome, "
+        "seus fatos ou um dado sensível (CPF, e-mail, telefone, chave, caminho). "
+        "Este aviso aparece uma vez por sessão.\n"
     )
 
 

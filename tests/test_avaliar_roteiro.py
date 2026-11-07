@@ -93,6 +93,27 @@ class TestExecutarRoteiro(unittest.TestCase):
                 **extras,
             )
 
+    def test_resposta_bruta_da_tavily_vai_para_pasta_temporaria(self):
+        import web_search
+
+        vistos = []
+        original = main.identificar_intencao
+
+        def espiao(texto):
+            vistos.append(web_search.ARQUIVO_RETORNO_BRUTO)
+            return original(texto)
+
+        antes = web_search.ARQUIVO_RETORNO_BRUTO
+        with patch.object(main, "identificar_intencao", espiao):
+            self.rodar("qwen3:1.7b", avaliar_roteiro.ler_mensagens()[:3])
+        self.assertTrue(vistos)
+        for caminho in vistos:
+            self.assertTrue(caminho and caminho.endswith("tavily_ultima.json"))
+            self.assertNotEqual(caminho, antes)
+            self.assertTrue(
+                os.path.abspath(caminho).startswith(os.path.abspath(tempfile.gettempdir())), caminho)
+        self.assertEqual(web_search.ARQUIVO_RETORNO_BRUTO, antes)  # restaurado
+
     def test_todas_as_mensagens_do_roteiro_sao_enviadas_na_ordem(self):
         mensagens = avaliar_roteiro.ler_mensagens()
         recebidas = []

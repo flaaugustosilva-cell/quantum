@@ -365,9 +365,10 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   `provedor=` a reserva): nunca o histórico nem o nome de outro domínio.
   A troca vale só para aquela resposta; o modo não muda. Nunca há plano B
   no modo local, com `verificar desligado` ou se a pergunta tiver o nome ou
-  um fato do usuário ou se apresentar (a mesma regra única da verificação cruzada,
-  B5; a tela diz "a pergunta tem seu nome ou um fato seu" ou "a pergunta parece
-  dizer o seu nome"). Um aviso aparece uma vez por sessão, antes da
+  um fato do usuário, se apresentar ou tiver dado sensível (a mesma regra única da
+  verificação cruzada, B5 + P1, desde 07/11/2026; a tela diz "a pergunta tem seu
+  nome ou um fato seu", "a pergunta parece dizer o seu nome" ou "a pergunta
+  parece ter <tipo do dado: CPF, e-mail, telefone, chave ou caminho>"). Um aviso aparece uma vez por sessão, antes da
   primeira troca, e a linha "↪ Plano B" a cada envio. Desde a **P3 (v1.33.3)**, cada envio efetivo do Plano B grava uma linha `evento="envio_nuvem"` (`origem="plano_b"`, `destino`, `hash_pergunta` SHA-256 validado, `motivo` e `resultado`) em `dados/quantum_auditoria.jsonl` via `autorizacao.auditar_envio_nuvem` (nunca texto claro). Pergunta e resposta
   são gravadas com o `provider` de quem respondeu e ficam `nao_verificada`
   (o verificador seria o serviço que acabou de falhar). Se a reserva também

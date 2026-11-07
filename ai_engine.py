@@ -362,7 +362,8 @@ class OllamaProvider(AIProvider):
             modelos = self.cliente_status.list()
             nomes = [getattr(m, "model", None) for m in modelos.models if getattr(m, "model", None)]
 
-            if self.modelo in nomes:
+            # Sem versão no nome ("phi4-mini"), o Ollama usa e lista "phi4-mini:latest".
+            if self.modelo in nomes or (":" not in self.modelo and f"{self.modelo}:latest" in nomes):
                 return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo local disponível.", "pensamento": self.pensar}
             return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo não encontrado no Ollama.", "pensamento": self.pensar}
         except Exception as erro:

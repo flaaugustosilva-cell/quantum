@@ -29,6 +29,7 @@ from unittest.mock import patch
 import main
 from ai_engine import modelo_ollama_e_de_nuvem, nome_modelo_ollama_valido
 from memory import Memory
+import web_search
 
 PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 ROTEIRO = os.path.join(PASTA_PROJETO, "roteiro_avaliacao.md")
@@ -237,6 +238,8 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             patch.object(main, "Memory", lambda: Memory(arquivo_memoria)),
             patch.object(main, "FACTS_FILE", arquivo_fatos),
             patch.object(main, "ARQUIVO_AUDITORIA_DADOS", arquivo_auditoria),
+            # A resposta bruta da Tavily (B4, com "sim") vai para a pasta temporária.
+            patch.object(web_search, "ARQUIVO_RETORNO_BRUTO", os.path.join(temporaria, "tavily_ultima.json")),
             patch.object(main, "AIEngine", engine_com_modelo),
             # Sem plano B (T11) nem troca local automática (4g): a nota de um
             # modelo ou serviço nunca pode vir de respostas dadas por outro.

@@ -303,6 +303,22 @@ class TestPlanoBNoMain(unittest.TestCase):
         self.groq.gerar_resposta.assert_not_called()
         self.assertIn("Plano B não usado: a pergunta tem seu nome ou um fato seu", saida)
 
+    def test_pergunta_com_dado_sensivel_da_p1_nao_vai_a_reserva(self):
+        # P3: o Plano B usa a mesma regra da verificação cruzada (B5 + P1).
+        casos = (
+            ("Explique átomos para 123.456.789-09.", "um número com formato de CPF", "123.456.789-09"),
+            ("Explique átomos e escreva para ana@exemplo.com.", "um endereço de e-mail", "ana@exemplo.com"),
+        )
+        for pergunta, motivo, dado in casos:
+            with self.subTest(pergunta=pergunta):
+                self.saidas = []
+                self.groq.gerar_resposta.reset_mock()
+                self.falha(self.nuvem)
+                saida = self.rodar([pergunta])
+                self.groq.gerar_resposta.assert_not_called()
+                self.assertIn(f"Plano B não usado: a pergunta parece ter {motivo}", saida)
+                self.assertNotIn(dado, saida.split("Plano B não usado")[1])
+
     def test_erro_que_nao_e_temporario_nao_aciona(self):
         self.falha(self.nuvem, temporario=False, mensagem="Chave recusada (HTTP 401).")
         saida = self.rodar(["Pergunta?"])

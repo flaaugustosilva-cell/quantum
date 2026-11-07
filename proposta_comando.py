@@ -15,6 +15,7 @@ Trava de segurança:
 
 from dataclasses import dataclass
 import re
+import unicodedata
 
 from comandos import sem_acentos
 
@@ -28,6 +29,11 @@ class PropostaComando:
     nivel: int = 1
     destino: str = ""
     comando_completo: str = ""
+
+
+# Mesmo limite do comando exato (`fontes_cientificas.MAX_TERMO`): acima dele a frase
+# não vira proposta, em vez de perguntar s/n e só depois dar o erro.
+MAX_TERMO_PROPOSTA = 200
 
 
 def _limpar_pontuacao_borda(texto: str) -> str:
@@ -236,7 +242,9 @@ def identificar_proposta(
     """
     if not isinstance(entrada, str):
         return None
-    bruto = entrada.strip()
+    # NFC antes de tudo: com acento decomposto (NFD) as posições do texto sem acento
+    # e do texto original não batiam e o termo vinha com pedaço da frase.
+    bruto = unicodedata.normalize("NFC", entrada).strip()
     if not bruto:
         return None
 
@@ -328,6 +336,8 @@ def identificar_proposta(
         if m:
             inicio = m.start("termo")
             termo = _limpar_pontuacao_borda(limpo[inicio:])
+            if termo and len(termo) > MAX_TERMO_PROPOSTA:
+                return None  # longo demais: não pergunta s/n para depois recusar
             if termo:
                 return PropostaComando(
                     comando="wikipedia",
@@ -342,6 +352,8 @@ def identificar_proposta(
         if m:
             inicio = m.start("termo")
             termo = _limpar_pontuacao_borda(limpo[inicio:])
+            if termo and len(termo) > MAX_TERMO_PROPOSTA:
+                return None  # longo demais: não pergunta s/n para depois recusar
             if termo:
                 return PropostaComando(
                     comando="artigos",

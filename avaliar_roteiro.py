@@ -96,19 +96,9 @@ def caminho_livre(pasta, nome):
     return caminho
 
 
-def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
-                     criar_engine=None, data=None, eco=print,
-                     pausa=None, dormir=time.sleep, pensamento="ligado",
-                     autoriza_consultas=False):
-    """Roda as mensagens no main.main() e salva o resultado.
-
-    `pensamento` ("ligado" ou "desligado") vale só para modelo local e só
-    nesta rodada; "ligado" não muda nada (é o padrão do QUANTUM).
-    `autoriza_consultas` (P2) é a resposta que o Flavio digitou UMA vez no
-    início (ver `perguntar_autorizacao_consultas`): só ela decide o "Executar?
-    (s/n)" do portão. Falso (padrão) = o roteiro responde "n" a todas.
-    Devolve (caminho_do_arquivo, tempo_medio_em_segundos).
-    """
+def validar_modelo_e_pensamento(modelo, pensamento):
+    """Recusa modelo ou pensamento inválido (ErroAvaliacao). Roda também ANTES da pergunta
+    de autorização, para o script não perguntar e depois recusar (P2, B2)."""
     if pensamento not in PENSAMENTOS:
         raise ErroAvaliacao("O pensamento deve ser 'ligado' ou 'desligado'.")
     nuvem = NUVENS.get(modelo)
@@ -126,6 +116,23 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
         raise ErroAvaliacao(
             f"Nome de modelo inválido: {modelo!r}. Exemplo: gemma4:e2b"
         )
+
+
+def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
+                     criar_engine=None, data=None, eco=print,
+                     pausa=None, dormir=time.sleep, pensamento="ligado",
+                     autoriza_consultas=False):
+    """Roda as mensagens no main.main() e salva o resultado.
+
+    `pensamento` ("ligado" ou "desligado") vale só para modelo local e só
+    nesta rodada; "ligado" não muda nada (é o padrão do QUANTUM).
+    `autoriza_consultas` (P2) é a resposta que o Flavio digitou UMA vez no
+    início (ver `perguntar_autorizacao_consultas`): só ela decide o "Executar?
+    (s/n)" do portão. Falso (padrão) = o roteiro responde "n" a todas.
+    Devolve (caminho_do_arquivo, tempo_medio_em_segundos).
+    """
+    validar_modelo_e_pensamento(modelo, pensamento)
+    nuvem = NUVENS.get(modelo)
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
     if pausa is None:
@@ -313,6 +320,7 @@ def principal(argumentos, perguntar=None):
         return 2
     pensamento = argumentos[1] if len(argumentos) == 2 else "ligado"
     try:
+        validar_modelo_e_pensamento(argumentos[0], pensamento)
         autoriza = perguntar_autorizacao_consultas(perguntar)
         caminho, media = executar_roteiro(
             argumentos[0], ler_mensagens(), pensamento=pensamento,

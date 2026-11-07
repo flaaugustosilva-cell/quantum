@@ -621,7 +621,7 @@ Concluído em 29/10/2026 (v1.44.0, ramo `grav1-estudo-gravidade`):
 
 - **Auditoria de marco: pendências baixas (24/10/2026; registrado).** Detalhes em `docs/auditoria_marco.md` §3. **A9, feito em 26/10/2026** (ramo `a9-tests-sem-ollama`): helper de testes simula `status` ao abrir o `Nucleo`; sentinela bloqueia e conta `socket.connect`, com teste final de zero tentativas. (A10, **feito em 05/11/2026**, ramo `a10-captura-saida-testes`) saída dos testes tolerante a não UTF-8. (A11) Dependências indiretas sem versão nem hash: entra na T31. (A12) O `deny` do `.claude/settings.json` não barra comando de terminal nem cópias antigas `quantum_*` da raiz: limite aceito, a regra escrita vale. Sonnet médio.
 
-- **Resposta externa muito aninhada ou sem limite de tamanho (achado da revisão da T20a, 23/10/2026;
+- **Resposta externa muito aninhada ou sem limite de tamanho (FEITA em 07/11/2026, ramo `fontes-limite-resposta`; resta só limitar o download em si, que pede streaming; achado da revisão da T20a, 23/10/2026;
   registrado, NÃO feito).** `_baixar_json` (`fontes_cientificas.py`), usado por `wikipedia`, `artigos` e
   `cve`, chama `resposta.json()` sem limite de bytes e só trata `ValueError`: um JSON aninhado fundo
   demais levanta `RecursionError` (que não é `ValueError` e não é tratado ali) e uma resposta enorme

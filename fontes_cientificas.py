@@ -64,6 +64,10 @@ def _validar_termo(termo):
     return None
 
 
+# Acima disso a resposta é recusada sem ser lida (as fontes devolvem poucos KB por pedido).
+MAX_BYTES_RESPOSTA = 2_000_000
+
+
 def _baixar_json(get, url, params, nome, headers=None):
     """GET com timeout; erros viram ErroFonte com mensagem nossa."""
     cabecalhos = {"User-Agent": USER_AGENT}
@@ -89,9 +93,13 @@ def _baixar_json(get, url, params, nome, headers=None):
         )
     if codigo != 200:
         raise ErroFonte(f"{nome} recusou o pedido (HTTP {codigo}).")
+    # Resposta grande demais não é lida como JSON (limite de memória e de tempo).
+    conteudo = getattr(resposta, "content", None)
+    if isinstance(conteudo, (bytes, bytearray)) and len(conteudo) > MAX_BYTES_RESPOSTA:
+        raise ErroFonte(f"{nome} devolveu uma resposta grande demais.")
     try:
         dados = resposta.json()
-    except ValueError:
+    except (ValueError, RecursionError):  # JSON aninhado demais levanta RecursionError
         dados = None
     if not isinstance(dados, dict):
         raise ErroFonte(f"{nome} devolveu uma resposta inválida.")

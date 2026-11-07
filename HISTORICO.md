@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **Fontes externas — limite de tamanho e de profundidade da resposta (07/11/2026, ramo `fontes-limite-resposta`; sem mudança de versão)** — `_baixar_json` (`wikipedia`, `artigos`, `cve`) recusa resposta acima de 2 MB sem ler o JSON e trata JSON aninhado demais (`RecursionError`) como "resposta inválida", em vez de travar. Limite: o `httpx.get` já baixou o corpo antes da checagem; só o parse é evitado.
+  +6 testes (suíte: 2.953 OK, 7 ignorados). Estimativa prevista: 85%–95%; resultado real: passou na 1ª tentativa (poucos casos parecidos).
+
 - **AUD3 — drivers de som no diagnóstico (06/11/2026, ramo `aud3-driver-audio`; sem mudança de versão)** — o `audio` agora lê, só do registro (`winreg`), nome, fabricante, versão e data dos drivers de som e mostra "⚠️ Atenção" para data no futuro ou driver de marca de som com provedor Microsoft; o veredito não muda. Ao modelo local do `audio explicar` vão só frases fixas (nunca nome nem data do driver). Eventos de erro ficaram de fora (pediriam biblioteca nova ou `subprocess`).
   +33 testes (suíte: 2.947 OK, 7 ignorados). Revisão independente: 1 alto (nome do driver no prompt) e 2 médios corrigidos, mais 7 baixos. Estimativa prevista: 65%–80%; resultado real: passou na 1ª tentativa. **Correção de conclusão:** no PC do Flavio o driver Realtek era da Realtek (a Microsoft só assinou), então a hipótese "driver genérico" estava errada; o som sem sair segue sem causa conhecida.
 

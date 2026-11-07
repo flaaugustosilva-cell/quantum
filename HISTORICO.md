@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **AUD2 — 2ª rodada e caso real (06/11/2026; só documentação, sem mudança de versão)** — no PC do Flavio os cenários 1, 2 e 4 bateram nas 2 rodadas e o 3 foi reproduzido desabilitando o driver Realtek (veredito "Nenhuma saída de som ativa"). **Limite descoberto:** o problema real que motivou a habilidade (tudo OK no Windows, teste do Windows toca, mas mídias e "plim" não saem em nenhuma saída) o `audio` NÃO detecta: dá "OK". Driver Realtek genérico da Microsoft com data futura (01/12/2026) foi revertido sem efeito; falta instalar os drivers da Dell (Inspiron 15 3511: Realtek e Intel Smart Sound) e o teste F12. O Flavio espera o QUANTUM evoluir para isso (T29 em diante, com portão).
+  AUD2 aprovado só como diagnóstico de serviços e dispositivos, **não como solução do caso real**. Ideia AUD3 em "Depois".
+
 - **AUD2 — 1ª medição e correções (06/11/2026, ramo `aud2-correcoes`; sem mudança de versão)** — no PC do Flavio, cenários 1 e 2 certos; achados: o estado do serviço saía em inglês ("stopped") e o `audio explicar` inventava problema com veredito OK. Agora o estado sai em português ("parado") e o pedido ao modelo local proíbe supor defeito quando o veredito é OK. O cenário 3 não valeu (alto-falante seguiu ativo): repetir desativando-o. **AUD2 segue aberta:** falta repetir os cenários 3 e 4 e a rodada 2.
   +5 testes (suíte: 2.920 OK, 7 ignorados). Estimativa prevista: 85%–95%; resultado real: passou na 1ª tentativa (poucos casos parecidos).
 

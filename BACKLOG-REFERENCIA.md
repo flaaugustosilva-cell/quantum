@@ -580,6 +580,7 @@ Concluído em 29/10/2026 (v1.44.0, ramo `grav1-estudo-gravidade`):
 
 ## Depois
 
+- **AUD3 (ideia, 06/11/2026, origem: caso real do Flavio no AUD2):** o `audio` diz OK quando o Windows vê tudo certo mas as mídias não tocam. Ampliar, só leitura: fabricante, versão e data do driver de som (avisar data futura ou driver genérico da Microsoft no lugar do original do fabricante), eventos de erro de áudio recentes, dispositivo padrão e modo exclusivo; volume e mudo por programa só com decisão do Flavio sobre dependência nova. Estimativa: 65%–80% para a parte do driver (poucos casos parecidos: AUD1 e AUD2). Instalar driver ou reiniciar serviço exige administrador e portão (T29 em diante); fica para depois, só com pedido dele.
 - **T30 fase 2, baixos da revisão (03/11/2026):** (a) feito em 06/11/2026 (as perguntas do `sintetizar` tratam `EOFError` como cancelamento). (b) feito em 06/11/2026 (campo `origem_resposta` na auditoria). (c) Conferir no PC se o `focus_force` do Tk puxa o foco de outro programa e se o Tk aceita emoji no texto do pedido (B2).
 
 - **AUD1: limite de dispositivos na tela (28/10/2026; registrado, NÃO feito).** A varredura no registro agora lê até 200 chaves ordenando ativos primeiro, mas a lista de dispositivos retornada corta em 20 (`MAX_DISPOSITIVOS = 20`) para respeitar o limite de 4000 bytes de JSON. Se um computador tiver mais de 20 saídas ativas simultâneas, decidir se aumenta o limite de JSON e de tela. Sonnet baixo.

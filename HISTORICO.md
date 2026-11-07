@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **Pequenas, lote 1 (07/11/2026, ramo `pequenas-lote1`; sem mudança de versão)** — (I2c 1) frase com termo de `wikipedia`/`artigos` acima de 200 caracteres não vira proposta (antes perguntava s/n e só depois recusava); (I2c 2) a frase é normalizada para NFC antes de procurar o termo (com acento decomposto vinha pedaço da frase); (I2c 5) a ajuda de `pesquisar`, `wikipedia` e `artigos` diz que pedem s/n; (P2 B2) `avaliar_roteiro.py` valida modelo e pensamento antes de fazer a pergunta de autorização. Adiado de propósito: 19b (b) `www.` em `dominio_do_link`, porque o domínio entra no prompt medido da síntese (pede nova medição).
+  +7 testes (suíte: 2.964 OK, 7 ignorados). Estimativa prevista: 90%–95%; resultado real: passou na 1ª tentativa (a de `sintese_nuvem` foi desfeita ao notar o prompt). Sem revisão independente: nenhum arquivo que governa o sistema.
+
 - **`analisar` — contagem de caracteres (07/11/2026, ramo `analisar-contagem`; sem mudança de versão)** — a tela dizia "Analisei 2803 de 2799 caracteres" porque a limpeza NFKC expande alguns símbolos ("…" vira "..."). Em `_limitar_fontes` (`main.py`) o total agora é o do texto já limpo, antes do corte; o analisado nunca passa do total. Era só o número da tela; nada do que vai ao modelo mudou. A lentidão de 54 s do planejador (mesmo item do backlog) não foi mexida.
   +4 testes (suíte: 2.957 OK, 7 ignorados). Estimativa prevista: 90%–95%; resultado real: passou na 1ª tentativa. Sem revisão independente: só muda um número mostrado.
 

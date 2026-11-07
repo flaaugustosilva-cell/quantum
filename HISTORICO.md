@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **`analisar` — contagem de caracteres (07/11/2026, ramo `analisar-contagem`; sem mudança de versão)** — a tela dizia "Analisei 2803 de 2799 caracteres" porque a limpeza NFKC expande alguns símbolos ("…" vira "..."). Em `_limitar_fontes` (`main.py`) o total agora é o do texto já limpo, antes do corte; o analisado nunca passa do total. Era só o número da tela; nada do que vai ao modelo mudou. A lentidão de 54 s do planejador (mesmo item do backlog) não foi mexida.
+  +4 testes (suíte: 2.957 OK, 7 ignorados). Estimativa prevista: 90%–95%; resultado real: passou na 1ª tentativa. Sem revisão independente: só muda um número mostrado.
+
 - **Fontes externas — limite de tamanho e de profundidade da resposta (07/11/2026, ramo `fontes-limite-resposta`; sem mudança de versão)** — `_baixar_json` (`wikipedia`, `artigos`, `cve`) recusa resposta acima de 2 MB sem ler o JSON e trata JSON aninhado demais (`RecursionError`) como "resposta inválida", em vez de travar. Limite: o `httpx.get` já baixou o corpo antes da checagem; só o parse é evitado.
   +6 testes (suíte: 2.953 OK, 7 ignorados). Estimativa prevista: 85%–95%; resultado real: passou na 1ª tentativa (poucos casos parecidos).
 

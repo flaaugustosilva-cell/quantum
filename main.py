@@ -1237,9 +1237,11 @@ def _limitar_fontes(fontes):
     for fonte in fontes:
         original = fonte.get("texto", "")
         original = original if isinstance(original, str) else ""
-        caracteres_originais += len(original)
         texto, contagem = limpar_para_modelo(original)
         removidos += contagem
+        # O total é o do texto já limpo (a limpeza NFKC pode expandir, como "…" em "..."):
+        # assim "analisei X de Y" nunca mostra X maior que Y.
+        caracteres_originais += len(texto)
         texto = texto[:LIMITE_FONTE_CARACTERES]
         bytes_usados = 0
         caracteres = []

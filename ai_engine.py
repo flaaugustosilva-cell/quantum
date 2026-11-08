@@ -34,6 +34,14 @@ OLLAMA_HOST_LOCAL = "http://127.0.0.1:11434"
 # o Ollama corta o começo do prompt.
 OLLAMA_NUM_CTX = 4096
 
+# Quanto tempo o Ollama mantém o modelo local na memória depois do último
+# uso. O padrão dele é 5 minutos: depois disso o modelo é descarregado e a
+# próxima chamada gasta de 25 a 40 s só para carregar (medido em 07/11/2026
+# no planejador: 44,4 s com o carregamento, 9,5 s sem). 15 minutos, não mais: o PC
+# tem 8 GB e o modelo parado ocupa uns 4,6 GB (T32, ameaça T7). Não muda o que o
+# modelo recebe nem o que sai do computador.
+OLLAMA_KEEP_ALIVE = "15m"
+
 # True = liga o "pensamento" do Qwen3 (ele raciocina antes de
 # responder). Na avaliação de 05/10, o qwen3:1.7b fez 39/52 com
 # pensamento (53 s por resposta) e 22/52 sem (24 s). O Flavio escolheu
@@ -335,6 +343,7 @@ class OllamaProvider(AIProvider):
         argumentos = {
             "model": self.modelo,
             "messages": [{"role": "user", "content": contexto}],
+            "keep_alive": OLLAMA_KEEP_ALIVE,
             "options": {
                 "temperature": OLLAMA_TEMPERATURE,
                 "num_ctx": OLLAMA_NUM_CTX,
@@ -416,6 +425,7 @@ class OllamaProvider(AIProvider):
             resposta = self.cliente.chat(
                 model=self.modelo,
                 messages=[{"role": "user", "content": prompt}],
+                keep_alive=OLLAMA_KEEP_ALIVE,
                 think=OLLAMA_PENSAR_ANALISE,
                 options={
                     "temperature": OLLAMA_TEMPERATURE,
@@ -504,6 +514,7 @@ class OllamaProvider(AIProvider):
             argumentos = {
                 "model": modelo_plano,
                 "messages": [{"role": "user", "content": prompt}],
+                "keep_alive": OLLAMA_KEEP_ALIVE,
                 "think": False,
                 "options": {
                     "temperature": 0,

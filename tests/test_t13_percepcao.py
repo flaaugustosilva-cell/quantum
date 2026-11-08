@@ -306,7 +306,7 @@ class TestComandoSistema(unittest.TestCase):
                     *a, **{**k, "arquivo_auditoria": arquivo}),
             ):
                 _, _, saida = rodar(["sistema", "Pergunta?"])
-        self.assertIn("Não consegui ler o estado do computador", saida)
+        self.assertIn("Não consegui ler o estado do computador agora", saida)
         self.assertIn("QUANTUM: Resposta do modelo.", saida)
 
     def test_comando_aparece_na_lista_de_comandos(self):

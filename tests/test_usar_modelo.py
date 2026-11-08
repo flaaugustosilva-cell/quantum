@@ -149,8 +149,8 @@ class TestComandoUsarModelo(unittest.TestCase):
         )
 
         self.assertEqual(local.modelo, "qwen3:4b")
-        self.assertIn("✓ Provedor alterado para: Ollama", saida)
-        self.assertIn("✓ Modelo: qwen3:4b", saida)
+        self.assertIn("✓ Pronto, agora estou usando o Ollama", saida)
+        self.assertIn("com o modelo qwen3:4b.", saida)
         # Comando não é conversa: nada vai para o histórico.
         self.assertEqual(memoria.mensagens, [])
 
@@ -172,8 +172,8 @@ class TestComandoUsarModelo(unittest.TestCase):
         )
 
         self.assertEqual(local.modelo, "qwen3:1.7b")
-        self.assertIn("Nome de modelo inválido: 'Qwen3 4B'", saida)
-        self.assertIn("Nada foi alterado", saida)
+        self.assertIn("Esse nome de modelo não vale: 'Qwen3 4B'", saida)
+        self.assertIn("Não mudei nada", saida)
         # Não virou pergunta para o modelo.
         local.cliente.chat.assert_not_called()
         self.assertEqual(memoria.mensagens, [])
@@ -182,7 +182,7 @@ class TestComandoUsarModelo(unittest.TestCase):
         _, _, local, _, saida = self.executar_main(["usar modelo", "sair"])
 
         self.assertEqual(local.modelo, MODELO_PADRAO)
-        self.assertIn("Exemplo: usar modelo qwen3:4b", saida)
+        self.assertIn("'usar modelo qwen3:4b'", saida)
         local.cliente.chat.assert_not_called()
 
     def test_em_modo_nuvem_passa_para_local_sem_mudar_a_nuvem(self):
@@ -209,8 +209,9 @@ class TestComandoUsarModelo(unittest.TestCase):
             ["usar modelo qwen3:4b", "status", "provedores", "sair"],
         )
 
-        # Confirmação + status + provedores.
-        self.assertEqual(saida.count("Modelo: qwen3:4b"), 3)
+        # Status + provedores (a confirmação agora diz "com o modelo ...").
+        self.assertEqual(saida.count("Modelo: qwen3:4b"), 2)
+        self.assertIn("com o modelo qwen3:4b.", saida)
         self.assertIn(f"Modelo: {MODELO_NUVEM}", saida)
 
     def test_avisa_quando_ollama_nao_tem_o_modelo(self):

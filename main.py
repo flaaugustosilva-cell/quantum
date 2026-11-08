@@ -316,7 +316,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.50.0"
+VERSAO = "1.50.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -379,7 +379,7 @@ def carregar_fatos():
         if "quantum" not in fatos: fatos["quantum"] = {"nome": "QUANTUM"}
         return fatos
     except Exception as erro:
-        escrever(f"⚠️ Erro ao carregar fatos: {erro}")
+        escrever(f"⚠️ Não consegui ler os fatos salvos ({erro}). Nesta sessão começo sem eles.")
         return {"usuario": {}, "quantum": {"nome": "QUANTUM"}}
 
 def salvar_fatos(fatos):
@@ -394,7 +394,7 @@ def salvar_fatos(fatos):
         with open(caminho, "w", encoding="utf-8") as arquivo:
             json.dump(fatos, arquivo, ensure_ascii=False, indent=4)
     except Exception as erro:
-        escrever(f"⚠️ Erro ao salvar fatos: {erro}")
+        escrever(f"⚠️ Não consegui salvar os fatos ({erro}).")
 
 # ============================================================
 # EXTRAÇÃO DE FATOS
@@ -629,7 +629,7 @@ def mostrar_status(engine, estado_automatico=None):
     if estado_automatico and estado_automatico.ligado:
         subidas = f"{estado_automatico.subidas_realizadas}/{estado_automatico.limite_subidas}"
         escrever(f"Modo automático: ligado (subidas: {subidas})")
-    escrever(f"Provedor: {status['provedor']}\nModelo: {status['modelo']}\nAtivo: {status['ativo']}\nMotivo: {status['motivo']}")
+    escrever(f"Provedor: {status['provedor']}\nModelo: {status['modelo']}\nAtivo: {'sim' if status['ativo'] else 'não'}\nMotivo: {status['motivo']}")
     if "pensamento" in status:
         escrever(f"Pensamento: {texto_pensamento(status['pensamento'])}")
     escrever("Dados:")
@@ -642,17 +642,17 @@ def mudar_pensamento_local(engine, ligado):
     engine.definir_pensamento_local(ligado)
     if ligado:
         escrever(
-            "\n✓ Pensamento ligado no modelo local: respostas melhores e mais lentas.\n"
+            "\n✓ Pronto, o pensamento do modelo local está ligado: as respostas ficam melhores, só que mais lentas.\n"
         )
     else:
         escrever(
-            "\n✓ Pensamento desligado no modelo local: respostas mais rápidas, "
-            "porém de menor qualidade no roteiro.\n"
+            "\n✓ Pronto, o pensamento do modelo local está desligado: as respostas ficam mais rápidas, "
+            "mas de qualidade um pouco menor no roteiro.\n"
         )
     if not engine.provedor_atual_eh_local():
         escrever(
-            "ℹ️ O modo atual não é o local, então nada muda agora; a escolha "
-            "vale quando você usar o modelo local (usar local).\n"
+            "ℹ️ Como agora não estou no modo local, nada muda por enquanto; a escolha "
+            "vale quando você voltar para o modelo local ('usar local').\n"
         )
 
 def mostrar_provedores(engine):
@@ -671,7 +671,7 @@ def mostrar_estado_sistema(portao):
     )
     if not resposta["executada"]:
         if resposta["decisao"] == "erro_execucao":
-            escrever("\n⚠️ Não consegui ler o estado do computador.\n")
+            escrever("\n⚠️ Não consegui ler o estado do computador agora. Tente de novo daqui a pouco.\n")
         else:
             escrever(f"\n⚠️ {resposta['erro']}\n")
         return
@@ -810,14 +810,14 @@ def mostrar_estado_audio(portao, engine=None, explicar=False):
     )
     if not resposta["executada"]:
         if resposta["decisao"] == "erro_execucao":
-            escrever("\n⚠️ Não consegui ler o estado do áudio.\n")
+            escrever("\n⚠️ Não consegui ler o estado do áudio agora. Tente de novo daqui a pouco.\n")
         else:
             escrever(f"\n⚠️ {resposta['erro']}\n")
         return
     try:
         dados = json.loads(resposta["resultado"])
         if not dados.get("suportado", False):
-            escrever("\n⚠️ Diagnóstico de áudio não suportado nesta plataforma (requer Windows).\n")
+            escrever("\n⚠️ Não consigo fazer o diagnóstico de áudio neste computador: ele só funciona no Windows.\n")
             return
         servicos = dados.get("servicos", {})
         resumo = dados.get("resumo_dispositivos", {})
@@ -1005,13 +1005,13 @@ def mostrar_estudo_gravidade(argumento=""):
 def trocar_provedor(engine, nome, estado=None):
     if engine.selecionar_provedor(nome):
         status = engine.status()
-        escrever(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
+        escrever(f"\n✓ Pronto, agora estou usando o {status['provedor']}, com o modelo {status['modelo']}.\n")
         if not status["ativo"]:
             escrever(f"⚠️ {status['motivo']}\n")
         if estado is not None:
             avisar_verificacao(engine, estado)
     else:
-        escrever(f"\n⚠️ Provedor '{nome}' não encontrado.\n")
+        escrever(f"\n⚠️ Não conheço o provedor '{nome}'. Você pode usar: 'usar local', 'usar nuvem' ou 'usar groq'.\n")
 
 # "usar modelo qwen3:4b". O nome é validado no AIEngine.
 _PADRAO_USAR_MODELO = re.compile(
@@ -1023,7 +1023,7 @@ _PADRAO_USAR_MODELO = re.compile(
 # Mensagem inteira "usar <uma palavra>" (sem "?"): comando mal digitado.
 _PADRAO_USAR_PALAVRA = re.compile(r"usar\s+[^\s?]+")
 MSG_PROVEDOR_DESCONHECIDO = (
-    "Provedor desconhecido. Use: usar local, usar nuvem ou usar groq"
+    "Não conheço esse provedor. Você pode usar: 'usar local', 'usar nuvem' ou 'usar groq'."
 )
 MSG_INTERROMPIDA = "Resposta interrompida."
 MSG_CONSULTA_INTERROMPIDA = "Consulta interrompida."
@@ -1051,7 +1051,7 @@ ESCOLHA_LOCAL_LIGADA = True
 
 def trocar_modelo_local(engine, nome):
     if not nome:
-        escrever("\n⚠️ Diga o nome do modelo. Exemplo: usar modelo qwen3:4b\n")
+        escrever("\n⚠️ Faltou o nome do modelo. Tente assim: 'usar modelo qwen3:4b'.\n")
         return False
     if modelo_ollama_e_de_nuvem(nome):
         # T26b: o Ollama local repassaria o modelo "-cloud" a ollama.com.
@@ -1064,16 +1064,16 @@ def trocar_modelo_local(engine, nome):
         return False
     if engine.selecionar_modelo_local(nome):
         status = engine.status()
-        escrever(f"\n✓ Provedor alterado para: {status['provedor']}\n✓ Modelo: {status['modelo']}\n")
+        escrever(f"\n✓ Pronto, agora estou usando o {status['provedor']}, com o modelo {status['modelo']}.\n")
         if not status["ativo"]:
             escrever(f"⚠️ {status['motivo']}\n")
         return True
     else:
         # !r mostra o nome entre aspas e escapa caracteres invisíveis.
         escrever(
-            f"\n⚠️ Nome de modelo inválido: {nome!r}. Use só letras "
-            "minúsculas, números, '.', '-', '_' e ':' (ex.: qwen3:4b). "
-            "Nada foi alterado.\n"
+            f"\n⚠️ Esse nome de modelo não vale: {nome!r}. Use só letras "
+            "minúsculas, números, '.', '-', '_' e ':' (por exemplo, qwen3:4b). "
+            "Não mudei nada.\n"
         )
         return False
 
@@ -4393,7 +4393,7 @@ class Nucleo:
         if comando_sugerido is not None:
             escrever(
                 f'Você quis dizer "{comando_sugerido}"? '
-                "Digite o comando completo."
+                "Se for isso, digite o comando completo."
             )
             return True
 

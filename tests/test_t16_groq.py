@@ -244,7 +244,7 @@ class TestPrivacidadeGroqNoMain(ComAmbiente):
     def test_usar_groq_sem_chave_avisa(self):
         os.environ.pop("GROQ_API_KEY")
         _, saida = self.sessao("local", ["usar groq"])
-        self.assertIn("Provedor alterado para: Groq", saida)
+        self.assertIn("agora estou usando o Groq", saida)
         self.assertIn("GROQ_API_KEY não encontrada", saida)
 
 

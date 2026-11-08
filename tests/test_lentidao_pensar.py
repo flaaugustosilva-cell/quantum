@@ -143,7 +143,7 @@ class TestComandoNoMain(unittest.TestCase):
 
     def test_desligar_confirma_e_nao_vira_pergunta(self):
         memoria, _, local, nuvem, saida = self.executar(["pensar desligado"])
-        self.assertIn("✓ Pensamento desligado no modelo local", saida)
+        self.assertIn("o pensamento do modelo local está desligado", saida)
         self.assertIs(local.pensar, False)
         local.cliente.chat.assert_not_called()
         nuvem.gerar_resposta.assert_not_called()
@@ -154,7 +154,7 @@ class TestComandoNoMain(unittest.TestCase):
         memoria, _, local, _, saida = self.executar(
             ["pensar desligado", "pensar ligado"]
         )
-        self.assertIn("✓ Pensamento ligado no modelo local", saida)
+        self.assertIn("o pensamento do modelo local está ligado", saida)
         self.assertIs(local.pensar, True)
         local.cliente.chat.assert_not_called()
         self.assertEqual(memoria.mensagens, [])
@@ -186,7 +186,7 @@ class TestComandoNoMain(unittest.TestCase):
             with self.subTest(texto=texto):
                 memoria, _, local, _, saida = self.executar([texto])
                 self.assertIs(local.pensar, False)
-                self.assertIn("Pensamento desligado", saida)
+                self.assertIn("o pensamento do modelo local está desligado", saida)
                 local.cliente.chat.assert_not_called()
                 self.assertEqual(memoria.mensagens, [])
 
@@ -200,7 +200,7 @@ class TestComandoNoMain(unittest.TestCase):
                 _, _, local, _, saida = self.executar([texto])
                 self.assertIsNone(local._pensar_sessao)
                 self.assertIs(local.pensar, False)
-                self.assertNotIn("✓ Pensamento", saida)
+                self.assertNotIn("o pensamento do modelo local", saida)
                 local.cliente.chat.assert_called_once()
 
     def test_em_modo_nuvem_avisa_que_nada_muda_agora(self):
@@ -209,12 +209,12 @@ class TestComandoNoMain(unittest.TestCase):
         )
         self.assertIs(local.pensar, False)
         self.assertEqual(engine.provedor_atual, "ollama_nuvem")
-        self.assertIn("O modo atual não é o local", saida)
+        self.assertIn("Como agora não estou no modo local", saida)
         nuvem.gerar_resposta.assert_not_called()
 
     def test_em_modo_local_nao_mostra_o_aviso_de_nuvem(self):
         *_, saida = self.executar(["pensar desligado"])
-        self.assertNotIn("O modo atual não é o local", saida)
+        self.assertNotIn("Como agora não estou no modo local", saida)
 
     def test_status_mostra_o_pensamento_escolhido(self):
         *_, saida = self.executar(["pensar desligado", "status"])

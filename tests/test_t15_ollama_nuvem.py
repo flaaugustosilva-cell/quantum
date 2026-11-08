@@ -279,7 +279,7 @@ class TestPrivacidadeNoMain(ComAmbiente):
     def test_usar_nuvem_troca_o_provedor(self):
         engine, saida = self.sessao("local", ["usar nuvem"])
         self.assertEqual(engine.provedor_atual, "ollama_nuvem")
-        self.assertIn("Provedor alterado para: Ollama Cloud", saida)
+        self.assertIn("agora estou usando o Ollama Cloud", saida)
         self.assertIn("usar nuvem", saida)  # aparece na lista de comandos
 
     def test_modo_local_nunca_chama_a_nuvem(self):
@@ -376,7 +376,7 @@ class TestPrivacidadeNoMain(ComAmbiente):
     def test_usar_nuvem_sem_chave_avisa(self):
         os.environ.pop("OLLAMA_API_KEY")
         _, saida = self.sessao("local", ["usar nuvem"])
-        self.assertIn("Provedor alterado para: Ollama Cloud", saida)
+        self.assertIn("agora estou usando o Ollama Cloud", saida)
         self.assertIn("OLLAMA_API_KEY não encontrada", saida)
         self.assertNotIn(CHAVE_FALSA, saida)
 

@@ -237,7 +237,7 @@ class TestNucleoSemModelo(unittest.TestCase):
         for comando, _descricao in main.COMANDOS:
             self.assertIn(comando, texto_ajuda, f"ajuda sem o comando {comando}")
         # `status` e `provedores` dizem a verdade: nada ativo, com o motivo.
-        self.assertIn("Ativo: False", saida)
+        self.assertIn("Ativo: não", saida)
         self.assertIn("Ollama não respondeu", saida)
         self.assertEqual(saida.count("INATIVO"), 3, saida)
         # `fatos` mostra a memória estruturada.

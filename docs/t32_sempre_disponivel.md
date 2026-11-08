@@ -66,7 +66,7 @@ a um clique.
 | T4 | O código que roda no login é o que estiver no disco: um ramo **não revisado**, deixado aberto por um agente nesta pasta, rodaria sozinho no próximo login | D11: o modo `--sempre` só cria o núcleo se o ramo aberto for o `main` |
 | T5 | Dois QUANTUM ao mesmo tempo (o sempre disponível e um `python main.py`) gravam os mesmos arquivos de `dados/`; os fatos são sobrescritos e um perde o que o outro salvou | D6: uma instância só, sem porta e sem arquivo novo |
 | T6 | Erros mudos: sem console, um erro mata o fio de trabalho e ninguém vê; o aviso do `memory.py` "não foi possível salvar" some | D5: a saída e os erros vão para a janela (só na memória); `input()` vira "sem resposta" |
-| T7 | 8 GB de RAM: um modelo carregado o tempo todo | D8: o início não chama modelo; o Ollama descarrega o modelo sozinho alguns minutos depois do último uso |
+| T7 | 8 GB de RAM: um modelo carregado o tempo todo | D8: o início não chama modelo; o Ollama descarrega o modelo sozinho 15 minutos depois do último uso (revisto em 08/11/2026, ver abaixo) |
 | T8 | Parecer malware: o programa se instalar para iniciar sozinho | D2: o QUANTUM nunca cria o próprio início; o Flavio cria o atalho à mão e vê/desliga no Gerenciador de Tarefas |
 | T9 | Pedido de aprovação esquecido aberto e aprovado horas depois | T30 fase 2, D7 (10 min = recusa) continua valendo; D12 mostra a janela quando chega uma pergunta |
 | T10 | A tecla de atalho roubar um caractere do teclado ABNT2 (Ctrl+Alt+Q é o AltGr+Q, que escreve "/") | D3: tecla sem uso de AltGr no ABNT2 |
@@ -202,13 +202,15 @@ escutando e "veio de localhost" era tratado como confiança. Sem serviço, não 
 
 **Recomendado:**
 - A abertura não chama `gerar_resposta`, `chat`, `generate` nem o planejador (teste com espião). O modelo só sobe na
-  primeira mensagem do Flavio, e o Ollama o descarrega sozinho alguns minutos depois do último uso (o QUANTUM não
-  muda o `keep_alive`).
+  primeira mensagem do Flavio, e o Ollama o descarrega sozinho depois do último uso. **Revisto em 08/11/2026 (ramo `ollama-keep-alive`):** o QUANTUM
+  passou a pedir `keep_alive` de 15 minutos nas chamadas ao modelo local (chat, análise e planejador); o padrão de 5 min
+  fazia a chamada seguinte gastar de 25 a 40 s só carregando (planejador: 44,4 s contra 9,5 s). O custo é o modelo
+  (uns 4,6 GB) ficar na memória por até 15 min depois do último uso; `ollama stop gemma4:e2b` o descarrega na hora.
 - O QUANTUM **não inicia o Ollama** (não pode: sem `subprocess`). Se o Ollama não estiver rodando, a primeira mensagem
   dá o erro de hoje. Se o aplicativo do Ollama inicia com o Windows, isso é configuração dele, que o Flavio vê na mesma
   lista de "Aplicativos de inicialização".
 - Meta do roteiro: processo `pythonw.exe` do QUANTUM com **até 150 MB** de memória depois de 10 min parado e CPU perto
-  de 0%; `ollama ps` sem modelo carregado depois de 10 min sem uso.
+  de 0%; `ollama ps` sem modelo carregado depois de 20 min sem uso (era 10 min; o `keep_alive` agora é de 15 min).
 
 ### D9 — Tela limpa depois de 60 min parada
 
@@ -347,7 +349,7 @@ sair → o processo termina
 | R4 | `pesquisar fotossintese` | Abre a janela de autorização; `s` digitado aprova; resultado na conversa |
 | R5 | Clicar em X | A janela some e o botão continua na barra |
 | R6 | Abrir um terminal e rodar `python main.py` | "O QUANTUM já está aberto em outra janela..." e nada abre |
-| R7 | Gerenciador de Tarefas (Ctrl+Shift+Esc), aba Processos, depois de 10 min sem usar | O `pythonw.exe` do QUANTUM com até 150 MB e CPU perto de 0%; num terminal, `ollama ps` sem modelo |
+| R7 | Gerenciador de Tarefas (Ctrl+Shift+Esc), aba Processos, depois de 10 min sem usar | O `pythonw.exe` do QUANTUM com até 150 MB e CPU perto de 0%; num terminal, depois de 20 min sem usar, `ollama ps` sem modelo |
 | R8 | Na janela, `parar`; depois `pesquisar agua` | Recusado pelo freio; depois `sair`: o botão some |
 | R9 | Num terminal: `git checkout -b teste-t32`; depois `.venv\Scripts\pythonw.exe janela.py --sempre` | Janela visível com "O início automático só roda no ramo main..." e nada carregado. Fechar; `git checkout main; git branch -d teste-t32` |
 | R10 | Gerenciador de Tarefas → Aplicativos de inicialização | O atalho QUANTUM aparece; "Desabilitar" e novo login: nada inicia. Reabilitar |

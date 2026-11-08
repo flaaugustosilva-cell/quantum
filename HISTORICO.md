@@ -2,6 +2,9 @@
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
+- **Planejador: linha de tempo com detalhe (07/11/2026, ramo `planejador-medicao-tempo`; sem mudança de versão)** — a linha `⏱ Planejado em X s` agora mostra, como a do chat, quanto foi para carregar o modelo, ler o prompt e gerar (números que o Ollama informa; só tela). Serve para achar de onde vêm os 54 s; a causa só se sabe depois que o Flavio usar o planejador (hipótese: trocar de modelo local carrega `gemma4:e2b` de novo).
+  +5 testes (suíte: 2.986 OK, 7 ignorados). Estimativa prevista: 80%–90% de mostrar a causa; resultado real: pendente do uso no PC. Revisão independente: 0 crítico/alto/médio; 1 baixo aplicado (medir nunca derruba o plano).
+
 - **Motivo do planejador na auditoria das consultas externas (07/11/2026, ramo `motivo-planejador-leitura-externa`; sem mudança de versão)** — `pesquisar`, `wikipedia`, `artigos` e `cve` vindos de um plano do planejador (I2) agora gravam na auditoria do portão o motivo "Passo do planejador (I2)…" (`MOTIVO_LEITURA_EXTERNA_PLANO`) em vez de "Comando '<x>' digitado pelo Flavio"; a A2 e o comando exato mantêm o motivo de sempre. Só muda o texto do motivo (destino, s/n, hash, P1 e freio iguais).
   +4 testes (suíte: 2.980 OK, 7 ignorados). Estimativa prevista: 90%–95%; resultado real: passou na 1ª tentativa. Revisão independente (Opus): 0 crítico, 0 alto, 0 médio; 2 baixos aplicados (comparar com `MOTIVO_LER_PLANO`; teste de ponta a ponta pelo plano).
 

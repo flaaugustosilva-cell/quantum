@@ -484,6 +484,8 @@ class OllamaProvider(AIProvider):
         qualquer jeito). `num_predict` (opcional, T28) troca só o teto de saída;
         sem ele vale `OLLAMA_PLANO_NUM_PREDICT`.
         """
+        # Limpa antes: uma falha nunca deixa a medição do plano anterior.
+        self.ultima_medicao_plano = None
         modelo_plano = self.modelo if modelo is None else modelo
         if not nome_modelo_ollama_valido(modelo_plano):
             raise ErroProvedor("Nome de modelo inválido para o planejador.")
@@ -542,6 +544,10 @@ class OllamaProvider(AIProvider):
         texto = _campo_resposta(mensagem, "content")
         if not isinstance(texto, str) or not texto.strip():
             raise ErroProvedor("O modelo local não retornou texto.")
+        try:
+            self.ultima_medicao_plano = medicao_da_resposta(resposta)
+        except Exception:
+            self.ultima_medicao_plano = None  # medir nunca derruba o plano
         return {"texto": texto.strip()}
 
 
@@ -1033,6 +1039,16 @@ class AIEngine:
         if provedor is None or not provedor.status().get("ativo"):
             return None
         return reserva
+
+    def medicao_do_ultimo_plano(self):
+        """Medição (tempos e tokens) da última chamada do planejador local.
+
+        Só números, só para a tela; None se não houve ou o Ollama não informou.
+        """
+        medicao = getattr(
+            self.provedores.get(PROVEDOR_LOCAL), "ultima_medicao_plano", None
+        )
+        return medicao if isinstance(medicao, dict) else None
 
     def medicao_da_ultima_resposta(self, nome):
         """Medição (tempos e tokens) da última resposta do provedor `nome`.

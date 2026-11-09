@@ -53,7 +53,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.50.0)
+## Arquitetura atual (v1.50.1)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -392,6 +392,9 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   `modo_automatico`) diz ao modelo que a pesquisa existe, que ele não recebe o resultado e que nunca diga que pesquisou:
   texto fixo, sem dado do usuário. Limite aceito: sem `TAVILY_API_KEY` a frase "tem pesquisa web" não vale
   (o texto não pode variar sem quebrar a paridade com o envio do modo automático); a tela diz o erro.
+  **Regra 14 (C3 Leva 3, v1.50.1):** também idêntica nos dois prompts, pede tom de conversa (natural, cordial, por "você"; não muda o
+  tamanho nem o formato pedido). Texto fixo, sem dado do usuário; vai ao mesmo serviço que já recebe o prompt. O hash SHA-256 das
+  regras 1–13 é guardado em `tests/test_c3_leva3_prompt.py`. Desenho: `docs/c3_conversa_natural.md`.
 - **Experiências (T14):** `dados/quantum_experiencias.jsonl` fica fora do Git e só
   recebe linhas pelo comando explícito `registrar experiencia`, após
   confirmação do Flavio. As respostas do registro não vão à memória de

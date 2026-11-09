@@ -1001,7 +1001,7 @@ class TestAnalisarNuvem(BaseNucleo):
         nucleo.parte_biblioteca, guardada = None, nucleo.parte_biblioteca
         self.assertIsNone(nucleo.ultima_fonte)
         nucleo.processar("analisar nuvem")
-        self.assertIn("Ainda não há uma fonte exibida", self.canal.texto())
+        self.assertIn("Ainda não tenho nada para analisar", self.canal.texto())
         nucleo.parte_biblioteca = guardada
         self.assegurar_nada_enviado()
 

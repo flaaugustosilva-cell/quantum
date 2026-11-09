@@ -320,7 +320,7 @@ class TestPlanoExecuta(BaseI2):
             nucleo.processar("leia aquela página sobre o elétron que eu citei ontem")
         leitura.assert_not_called()
         falso.assert_called_once()
-        self.assertIn("Não montei um plano seguro", canal.texto())
+        self.assertIn("Não consegui montar um plano seguro", canal.texto())
         self.assertEqual(canal.perguntas, [])
 
     def test_tempo_e_modelo_aparecem_em_plano_recusado_vazio_e_valido(self):
@@ -369,7 +369,7 @@ class TestPlanoExecuta(BaseI2):
         ):
             self.assertTrue(nucleo.processar("Quero entender a fotossíntese: consulte a Wikipédia e analise o texto"))
         analisar.assert_not_called()
-        self.assertIn("Plano interrompido", canal.texto())
+        self.assertIn("Você interrompeu o plano", canal.texto())
 
     def test_ctrl_c_no_planejamento_nao_executa_nada(self):
         nucleo, canal = self.abrir()
@@ -377,7 +377,7 @@ class TestPlanoExecuta(BaseI2):
         with ctx, patch.object(nucleo.engine, "gerar_plano", side_effect=KeyboardInterrupt):
             self.assertTrue(nucleo.processar("me conte uma curiosidade sobre o Sol"))
         falso.assert_not_called()
-        self.assertIn("Planejamento interrompido", canal.texto())
+        self.assertIn("Você interrompeu o planejamento", canal.texto())
 
     def test_freio_durante_o_plano_interrompe_os_proximos_passos(self):
         nucleo, canal = self.abrir()
@@ -433,7 +433,7 @@ class TestFalhasCaemNoCaminhoNormal(BaseI2):
             nucleo.processar("me fale sobre o elétron")
             nucleo.processar("me fale sobre o próton")
         self.assertEqual(falso.call_count, 2)
-        self.assertEqual(canal.texto().count("Planejador indisponível"), 1)
+        self.assertEqual(canal.texto().count("O planejador não está disponível agora"), 1)
         self.assertIn("Ollama fora do ar", canal.texto())
 
 
@@ -589,7 +589,7 @@ class TestModeloDoPlanejador(BaseI2):
             nucleo.processar("E por que o pôr do sol é vermelho?")
         planejar.assert_not_called()
         self.assertEqual(falso.call_count, 2)
-        self.assertEqual(canal.texto().count("O planejador só roda com o modelo medido"), 1)
+        self.assertEqual(canal.texto().count("O planejador só funciona com o modelo que foi medido para ele"), 1)
 
     def test_modelo_fixado_igual_ao_medido_planeja(self):
         nucleo, _ = self.abrir()
@@ -825,7 +825,7 @@ class TestSinteseNoPlano(BaseI2):
             }),
         ):
             nucleo.processar(self.PEDIDO)
-        self.assertIn("O último passo (síntese) não está disponível agora", canal.texto())
+        self.assertIn("O último passo (a síntese) não vai funcionar agora", canal.texto())
 
         nucleo2, canal2 = self.abrir(["n"])
         with (
@@ -838,7 +838,7 @@ class TestSinteseNoPlano(BaseI2):
             patch.object(main.sintese_nuvem, "SINTESE_LIBERADA", False),
         ):
             nucleo2.processar(self.PEDIDO)
-        self.assertIn("O último passo (síntese) não está disponível agora", canal2.texto())
+        self.assertIn("O último passo (a síntese) não vai funcionar agora", canal2.texto())
         self.assertIn(main.MENSAGEM_SINTESE_DESLIGADA, canal2.texto())
 
 
@@ -920,7 +920,7 @@ class TestLeva1Integracao(BaseI2):
         with main.usar_canal(canal), patch.object(nucleo.engine, "gerar_analise") as mock_gerar:
             nucleo._analisar_ultima_fonte(pergunta_pronta="analise", da_biblioteca=True)
         mock_gerar.assert_not_called()
-        self.assertIn("Ainda não há uma fonte exibida para analisar", canal.texto())
+        self.assertIn("Ainda não tenho nada para analisar", canal.texto())
 
     def test_auditar_codigo_falha_interrompe_plano(self):
         nucleo, canal = self.abrir()
@@ -1000,7 +1000,7 @@ class TestLeva2Integracao(BaseI2):
         ):
             nucleo.processar("Consulte no NVD a falha do Log4Shell.")
         buscador.assert_not_called()
-        self.assertIn("Não montei um plano seguro", canal.texto())
+        self.assertIn("Não consegui montar um plano seguro", canal.texto())
 
     def _pesquisa_falsa(self, nucleo):
         def pesquisar(comando, servico=None):
@@ -1058,7 +1058,7 @@ class TestLeva2Integracao(BaseI2):
         self.assertFalse(any(
             c.args[0] == main.NOME_FERRAMENTA_ANALISE_NUVEM for c in propor.call_args_list))
         texto = canal.texto()
-        aviso = texto.index("O último passo (análise na nuvem) não está disponível agora")
+        aviso = texto.index("O último passo (a análise na nuvem) não vai funcionar agora")
         # L8: o aviso sai antes de executar o primeiro passo.
         self.assertLess(aviso, texto.index("[1/2]"))
 

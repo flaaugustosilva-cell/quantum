@@ -20,7 +20,7 @@ from ai_engine import (
 )
 from memory import Memory
 
-AVISO_PLANO_B = "Plano B: quando o serviço de nuvem atual falha"
+AVISO_PLANO_B = "Um aviso sobre o Plano B (só desta vez nesta sessão): se a nuvem que estou usando falhar"
 OK = '{"status":"ok","resumo":"Tudo certo.","problemas":[]}'
 
 
@@ -293,7 +293,7 @@ class TestPlanoBNoMain(unittest.TestCase):
         self.falha(self.nuvem)
         saida = self.rodar(["verificar desligado", "Pergunta?"])
         self.groq.gerar_resposta.assert_not_called()
-        self.assertIn("Plano B não usado: a verificação está desligada", saida)
+        self.assertIn("Não usei o Plano B porque a verificação está desligada", saida)
         self.assertEqual(self.gravado(), [])
 
     def test_pergunta_com_o_nome_nao_vai_a_reserva(self):
@@ -301,7 +301,7 @@ class TestPlanoBNoMain(unittest.TestCase):
         self.falha(self.nuvem)
         saida = self.rodar(["Explique átomos para o Flavio."])
         self.groq.gerar_resposta.assert_not_called()
-        self.assertIn("Plano B não usado: a pergunta tem seu nome ou um fato seu", saida)
+        self.assertIn("Não usei o Plano B porque a pergunta tem seu nome ou um fato seu", saida)
 
     def test_pergunta_com_dado_sensivel_da_p1_nao_vai_a_reserva(self):
         # P3: o Plano B usa a mesma regra da verificação cruzada (B5 + P1).
@@ -316,8 +316,8 @@ class TestPlanoBNoMain(unittest.TestCase):
                 self.falha(self.nuvem)
                 saida = self.rodar([pergunta])
                 self.groq.gerar_resposta.assert_not_called()
-                self.assertIn(f"Plano B não usado: a pergunta parece ter {motivo}", saida)
-                self.assertNotIn(dado, saida.split("Plano B não usado")[1])
+                self.assertIn(f"Não usei o Plano B porque a pergunta parece ter {motivo}", saida)
+                self.assertNotIn(dado, saida.split("Não usei o Plano B")[1])
 
     def test_erro_que_nao_e_temporario_nao_aciona(self):
         self.falha(self.nuvem, temporario=False, mensagem="Chave recusada (HTTP 401).")

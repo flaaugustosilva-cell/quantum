@@ -230,3 +230,11 @@ As linhas de dados e as frases do portão não aparecem aqui porque não mudam.
 
 Fica igual, de propósito: `Executar? (s/n): `, `Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL`,
 `🔐 Pedido de autorização`, a consulta exata entre « », e `Resultado da Wikipédia (conteúdo externo, não verificado):`.
+
+## 8. Resultado da Leva 2 (09/11/2026, v1.50.3)
+
+Feita como no desenho (só texto, nenhum `escrever` mudou de lugar ou condição). Três diferenças:
+- A moldura `ℹ️ Verificação pulada: …; nada foi enviado à outra nuvem.` ficou igual: `test_p3_*` a confere letra a letra e não pode mudar.
+- A simulação do modo automático (`main.py`) passou a dizer que o envio leva também o prompt fixo. A simulação padrão de `modo_automatico.py` (linha ~585) ainda diz "só a pergunta atual" (arquivo que governa; fica para tarefa própria).
+- O aviso da verificação ganhou duas garantias já verdadeiras no código e antes não escritas (dado sensível; nome dito há pouco nesta nuvem), e o aviso do Plano B diz que a outra nuvem só reaproveita o que já tinha recebido (a revisão independente apontou que "só a pergunta atual, sem histórico" era inexato).
+Resto de `fontes_cientificas.py:61` ("Diga o que pesquisar" na função da fonte) não foi tocado: o caminho que o Flavio vê passa pelo `main.py`.

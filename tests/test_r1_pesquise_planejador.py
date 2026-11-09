@@ -118,7 +118,7 @@ class TestQuedaParaRegraAntiga(BaseR1):
                 nucleo, canal, busca = self.abrir(["s"])
                 with patch.object(nucleo.engine, "gerar_plano", return_value={"texto": texto_plano}):
                     nucleo.processar("Pesquise quem descobriu o elétron")
-                self.assertIn("Não montei um plano seguro", canal.texto())
+                self.assertIn("Não consegui montar um plano seguro", canal.texto())
                 busca.assert_called_once()
                 self.assertEqual(canal.perguntas, ["Executar? (s/n): "])
 
@@ -126,7 +126,7 @@ class TestQuedaParaRegraAntiga(BaseR1):
         nucleo, canal, busca = self.abrir(["s"])
         with patch.object(nucleo.engine, "gerar_plano", side_effect=ErroProvedor("fora do ar")):
             nucleo.processar("Pesquise quem descobriu o elétron")
-        self.assertIn("Planejador indisponível", canal.texto())
+        self.assertIn("O planejador não está disponível agora", canal.texto())
         busca.assert_called_once()
 
     def test_sem_s_a_regra_antiga_nao_envia(self):

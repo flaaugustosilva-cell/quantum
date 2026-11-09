@@ -63,6 +63,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 
 | Versão | Testes | Resultado | Fonte |
 |---|---|---|---|
+| **v1.50.3** (ramo `c3-leva2-textos-governados`, C3 Leva 2: textos do grupo B em tom de conversa) | **3027** (+13 em `tests/test_c3_leva2_textos.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (09/11/2026, Windows 11, Python 3.14.8); sem medição no PC (o modelo não vê esses textos) |
 | **v1.50.2** (ramo `c3-leva1-textos`, C3 Leva 1: textos em tom de conversa) | **3014** (+17 em `tests/test_c3_conversa_natural.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (08/11/2026, Windows 11, Python 3.14.8, `PYTHONIOENCODING=utf-8`); sem medição no PC (a Leva 1 não muda o que o modelo vê) |
 | **v1.50.1** (ramo `c3-leva3-prompt`, C3 Leva 3: regra 14 do prompt, tom de conversa) | **2998** (+6 em `tests/test_c3_leva3_prompt.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (08/11/2026, Windows 11, Python 3.14.8); roteiro `gemma4:e2b` desligado: 44/52 e 44/52 (11,3 s e 13,9 s), 0 FC, tom 5/6 nas duas |
 | **v1.50.0** (ramo `t32-sempre-disponivel`, T32: QUANTUM sempre disponível, Habilidade 21) | **2864** (+67 em `tests/test_t32_sempre_disponivel.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (05/11/2026, Windows 11, Python 3.14.8, `PYTHONIOENCODING=utf-8`); sem medição no PC (roteiro do Flavio pendente) |

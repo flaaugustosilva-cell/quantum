@@ -316,7 +316,7 @@ class TestComandoNoTerminal(unittest.TestCase):
     def test_nao_vira_ultima_fonte_do_analisar(self):
         _, engine, saida, _ = self.rodar([f"cve {CODIGO}", "s", "analisar"])
         engine.gerar_resposta.assert_not_called()
-        self.assertIn("Ainda não há uma fonte exibida para analisar", saida)
+        self.assertIn("Ainda não tenho nada para analisar", saida)
 
     def test_falha_do_servico_mostra_aviso_e_nada_e_gravado(self):
         _, _, saida, _ = self.rodar([f"cve {CODIGO}", "s"], dados={"vulnerabilities": []})

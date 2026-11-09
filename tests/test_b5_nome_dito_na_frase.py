@@ -418,7 +418,7 @@ class TestPlanoB(unittest.TestCase):
         saida = self.rodar(["Explique átomos para o Flavio."])
         self.groq.gerar_resposta.assert_not_called()
         self.assertIn(
-            "Plano B não usado: a pergunta tem seu nome ou um fato seu", saida
+            "Não usei o Plano B porque a pergunta tem seu nome ou um fato seu", saida
         )
 
     def test_apresentacao_sem_nome_salvo_nao_vai_a_reserva(self):
@@ -432,11 +432,11 @@ class TestPlanoB(unittest.TestCase):
                 self.groq.gerar_resposta.reset_mock()
                 saida = self.rodar([frase])
                 self.groq.gerar_resposta.assert_not_called()
-                self.assertIn("Plano B não usado", saida)
+                self.assertIn("Não usei o Plano B", saida)
 
     def test_mensagem_do_plano_b_diz_que_a_pergunta_parece_dizer_o_nome(self):
         saida = self.rodar(["Olá! Meu nome é Ana. O que é um próton?"])
-        self.assertIn("Plano B não usado: a pergunta parece dizer o seu nome", saida)
+        self.assertIn("Não usei o Plano B porque a pergunta parece dizer o seu nome", saida)
 
     def test_frases_extras_nao_vao_a_reserva(self):
         for frase in ("Me chama de Flavio, ok? O que é próton?", "Aqui é a Ana falando. O que é um átomo?"):

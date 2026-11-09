@@ -1059,7 +1059,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             engine=engine_artigos,
             resultado_fonte=resultado,
         )
-        self.assertIn("só Wikipédia e pesquisa web", saida_artigos)
+        self.assertIn("Wikipédia ou pesquisa web", saida_artigos)
         self.assertEqual(engine_artigos.prompts_analise, [])
 
         engine_ler = EngineFalsa()
@@ -1073,7 +1073,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             engine=engine_ler,
             resultado_pagina=pagina,
         )
-        self.assertIn("só Wikipédia e pesquisa web", saida_ler)
+        self.assertIn("Wikipédia ou pesquisa web", saida_ler)
         self.assertEqual(engine_ler.prompts_analise, [])
 
     def test_modo_nuvem_recusa_sem_chamar_modelo(self):
@@ -1099,14 +1099,14 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(ordem),
         )
-        self.assertIn("modelo pequeno demais para analisar", saida.casefold())
+        self.assertIn("pequeno demais para analisar", saida.casefold())
         self.assertNotIn("parecem dar ordens", saida)
         self.assertEqual(engine.prompts_analise, [])
 
     def test_sem_fonte_recusa_sem_chamar_modelo(self):
         engine = EngineFalsa()
         _, _, _, _, saida, _ = self.rodar(["analisar", "sair"], engine=engine)
-        self.assertIn("não há uma fonte exibida", saida)
+        self.assertIn("Ainda não tenho nada para analisar", saida)
         self.assertEqual(engine.prompts_analise, [])
 
     def test_interromper_confirmacao_por_ctrl_c_ou_eof_nao_chama_modelo(self):
@@ -1199,7 +1199,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
             engine=engine,
             resultado_fonte=self.resultado_wikipedia(),
         )
-        self.assertIn("no máximo 300 caracteres", saida)
+        self.assertIn("limite de 300 caracteres", saida)
         self.assertEqual(engine.prompts_analise, [])
 
     def test_saida_com_janela_invalida_nao_e_mostrada(self):

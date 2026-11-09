@@ -220,7 +220,7 @@ class TestDicaNoMain(unittest.TestCase):
             ["artigos fotossíntese", "s", "analisar"],
             artigos=self.artigos_com([LINK_ABERTO]),
         )
-        self.assertIn("só Wikipédia e pesquisa web podem", saida)
+        self.assertIn("Wikipédia ou pesquisa web", saida)
         engine.gerar_resposta.assert_not_called()
         engine.gerar_analise.assert_not_called()
 

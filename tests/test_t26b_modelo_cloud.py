@@ -239,7 +239,7 @@ class TestComandoUsarModeloComNuvem(unittest.TestCase):
         )
 
         self.assertEqual(local.modelo, "gemma3:1b")
-        self.assertIn("✓ Modelo: gemma3:1b", saida)
+        self.assertIn("com o modelo gemma3:1b", saida)
 
     def test_analisar_com_modelo_de_nuvem_nao_envia_nada_regressao(self):
         # O `analisar` usa a mesma função: um modelo "-cloud" posto direto

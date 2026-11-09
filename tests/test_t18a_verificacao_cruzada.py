@@ -85,17 +85,17 @@ class TestRotulos(unittest.TestCase):
             engine.gerar_resposta.assert_not_called()
             engine.verificar_com_outra_nuvem.assert_not_called()
             self.assertIn(
-                "Provedor desconhecido. Use: usar local, usar nuvem ou usar groq",
+                "Não conheço esse provedor. Você pode usar: 'usar local', 'usar nuvem' ou 'usar groq'.",
                 saida,
             )
-            self.assertNotIn("Provedor alterado", saida)
+            self.assertNotIn("agora estou usando", saida)
             self.assertEqual(memoria.mensagens, [])
 
     def test_frases_normais_com_usar_continuam_indo_ao_modelo(self):
         for frase in ("usar o microscópio", "usar?", "Usar gemini?"):
             _, engine, saida = rodar([frase])
             engine.gerar_resposta.assert_called_once()
-            self.assertNotIn("Provedor desconhecido", saida)
+            self.assertNotIn("Não conheço esse provedor", saida)
 
 
 class TestCtrlC(unittest.TestCase):

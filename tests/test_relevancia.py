@@ -190,12 +190,12 @@ class TestMensagemDeAviso(unittest.TestCase):
         _, detalhes = avaliar_resultados(CONSULTA, LIXO_DO_LOG)
         texto = main.mensagem_pesquisa_irrelevante({"ok": False, **detalhes})
         self.assertIn("não trouxe material relevante", texto)
-        self.assertIn("Não vou analisar nem concluir", texto)
+        self.assertIn("não vou analisar nem tirar conclusão", texto)
         self.assertIn("polit", texto)
 
     def test_nao_quebra_com_veredito_incompleto(self):
         texto = main.mensagem_pesquisa_irrelevante({"ok": False})
-        self.assertIn("Não vou analisar nem concluir", texto)
+        self.assertIn("não vou analisar nem tirar conclusão", texto)
 
 
 def resposta_http(resultados, consulta="x"):
@@ -337,7 +337,7 @@ class TestFluxoDoNucleoParaAntesDeAnalisar(unittest.TestCase):
         self.assertIn(f"Consulta enviada à Tavily: «o {CONSULTA}»", texto)
         self.assertIn("Resultado da pesquisa web", texto)  # o usuário vê o que veio
         self.assertIn("não trouxe material relevante", texto)
-        self.assertIn("Não vou analisar nem concluir", texto)
+        self.assertIn("não vou analisar nem tirar conclusão", texto)
         self.assertIsNone(nucleo.ultima_fonte)
 
     def test_resultado_do_tema_registra_a_fonte_sem_aviso(self):

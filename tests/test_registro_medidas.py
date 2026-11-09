@@ -240,7 +240,7 @@ class TestFluxoRealDoChat(base_lentidao.TestMedicaoNoMain):
                    return_value=registro_medidas.REGISTRO_FALHOU):
             saida = self.rodar(["O que é um próton?"], [0.0, 58.0])
         self.assertIn("QUANTUM: Resposta local.", saida)
-        self.assertEqual(saida.count("Não foi possível registrar as medidas de tempo"), 1)
+        self.assertEqual(saida.count("Não consegui guardar as medidas de tempo"), 1)
         self.assertTrue(any(m.get("content") == "Resposta local." for m in self.gravado()))
 
 

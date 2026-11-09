@@ -757,12 +757,12 @@ class TestTravas(BaseNucleo):
     def test_sem_fonte_ou_fonte_de_outro_tipo(self):
         nucleo, canal = self.abrir()
         self.analisar(nucleo)
-        self.assertIn("Ainda não há uma fonte", canal.texto())
+        self.assertIn("Ainda não tenho nada para analisar", canal.texto())
         for tipo in ("ler", "artigos"):
             nucleo, canal = self.abrir()
             self.dar_fonte(nucleo, tipo=tipo)
             self.analisar(nucleo)
-            self.assertIn("só Wikipédia e pesquisa web", canal.texto(), tipo)
+            self.assertIn("Wikipédia ou pesquisa web", canal.texto(), tipo)
             self.assertEqual(canal.perguntas, [])
         self.assertEqual(self.cliente.chamadas, [])
 
@@ -819,7 +819,7 @@ class TestTravas(BaseNucleo):
         nucleo, canal = self.abrir(["x" * 301, FRASE_CONFIRMACAO])
         self.dar_fonte(nucleo)
         self.analisar(nucleo)
-        self.assertIn("no máximo 300", canal.texto())
+        self.assertIn("limite de 300", canal.texto())
         self.assertEqual(self.cliente.chamadas, [])
 
     def test_texto_que_nao_foi_mostrado_nao_vai(self):

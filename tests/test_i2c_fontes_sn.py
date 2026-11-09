@@ -154,7 +154,7 @@ class TestCasosEspeciais(BaseFontes):
                 nucleo, canal, wiki, artigos = self.abrir(["s"])
                 nucleo.processar(frase)
                 self.assertEqual(canal.perguntas, [])
-                self.assertIn("Diga o que pesquisar", canal.texto())
+                self.assertIn("Faltou dizer o que pesquisar", canal.texto())
                 wiki.assert_not_called()
                 artigos.assert_not_called()
 

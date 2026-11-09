@@ -53,18 +53,18 @@ class TestAviso(unittest.TestCase):
         _, engine, saida = rodar(
             ["usar groq", "Pergunta 1?", "Pergunta 2?", "usar nuvem", "usar groq"]
         )
-        self.assertEqual(saida.count("serão enviadas também ao Ollama Cloud"), 1)
-        self.assertEqual(saida.count("serão enviadas também ao Groq"), 1)
+        self.assertEqual(saida.count("também são enviadas ao Ollama Cloud"), 1)
+        self.assertEqual(saida.count("também são enviadas ao Groq"), 1)
         # Aviso do Groq veio antes da primeira resposta.
         self.assertLess(
-            saida.index("serão enviadas também ao Ollama Cloud"),
+            saida.index("também são enviadas ao Ollama Cloud"),
             saida.index("QUANTUM: Resposta do modelo."),
         )
         self.assertEqual(engine.verificar_com_outra_nuvem.call_count, 2)
 
     def test_modo_local_nao_avisa_nem_verifica(self):
         _, engine, saida = rodar(["usar local", "Pergunta?"])
-        self.assertNotIn("serão enviadas também", saida)
+        self.assertNotIn("também são enviadas", saida)
         engine.verificar_com_outra_nuvem.assert_not_called()
         self.assertIn("Resposta não verificada", saida)
 
@@ -176,11 +176,11 @@ class TestLigarDesligar(unittest.TestCase):
         _, _, saida = rodar([
             "verificar desligado", "usar groq", "verificar ligado",
         ])
-        self.assertEqual(saida.count("serão enviadas também ao Ollama Cloud"), 1)
+        self.assertEqual(saida.count("também são enviadas ao Ollama Cloud"), 1)
 
     def test_desligado_nao_mostra_aviso_ao_entrar_na_nuvem(self):
         _, _, saida = rodar(["verificar desligado", "usar groq"])
-        self.assertNotIn("serão enviadas também", saida)
+        self.assertNotIn("também são enviadas", saida)
 
 
 class TestComandoMalDigitado(unittest.TestCase):

@@ -316,7 +316,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.50.2"
+VERSAO = "1.50.3"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1037,8 +1037,8 @@ _PADRAO_PARAR = re.compile(r"parar[\s.!]*")
 # T20b: comparado sem acentos ("auditar código"); com "?" continua pergunta.
 _PADRAO_AUDITAR_CODIGO = re.compile(r"auditar\s+codigo[\s.!]*")
 MSG_FREIO = (
-    "Freio acionado: o portão de autorização recusa toda ação até você "
-    "reiniciar o QUANTUM. As conversas continuam funcionando."
+    "Freio acionado. Daqui em diante o portão de autorização recusa toda ação, "
+    "até você reiniciar o QUANTUM. As conversas continuam funcionando."
 )
 
 # Plano B entre nuvens (T11, etapa 1). O avaliar_roteiro.py desliga, para a
@@ -1133,8 +1133,8 @@ def mensagem_sem_cobertura(relevancia):
         return None
     palavras = texto_para_tela(", ".join(str(p) for p in faltando))
     return (
-        f"ℹ️ Nenhuma fonte trata de: {palavras}. Para cobrir essa parte, faça "
-        "uma pesquisa separada só sobre ela.\n"
+        f"ℹ️ Nenhuma fonte trata de: {palavras}. Se quiser cobrir essa parte, "
+        "faça uma pesquisa separada só sobre ela.\n"
     )
 
 
@@ -1147,8 +1147,9 @@ def mensagem_pesquisa_irrelevante(relevancia):
         "\n⚠️ A pesquisa não trouxe material relevante: "
         f"{texto_para_tela(motivo)}.\n"
         f"   Palavras conferidas: {texto_para_tela(chaves) or '(nenhuma)'}.\n"
-        "   Não vou analisar nem concluir com isso. Reformule a consulta "
-        "(um tema só, de preferência com termos específicos) e tente de novo.\n"
+        "   Por isso não vou analisar nem tirar conclusão disso. Tente reformular "
+        "a consulta (um tema só, de preferência com termos específicos) e "
+        "pesquisar de novo.\n"
     )
 
 
@@ -1319,7 +1320,7 @@ def consultar_fonte_cientifica(fonte, termo):
     """Wikipédia ou OpenAlex: só o termo sai do computador; nada é gravado."""
     buscar, destino, nome = _FONTES_CIENTIFICAS[fonte]
     if not termo:
-        escrever(f"\n⚠️ Diga o que pesquisar. Exemplo: {fonte} efeito fotoelétrico\n")
+        escrever(f"\n⚠️ Faltou dizer o que pesquisar. Tente assim: '{fonte} efeito fotoelétrico'.\n")
         return None
     # O destino já foi mostrado na proposta e na simulação do portão: não repete aqui.
     resultado = buscar(termo)
@@ -1592,11 +1593,14 @@ def avisar_verificacao(engine, estado):
         return
     estado.avisados.add(atual)
     escrever(
-        f"ℹ️ Neste modo, sua pergunta e a resposta serão enviadas também "
-        f"{_do(verificador)} para verificação. O histórico não vai junto, e "
-        "se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, "
-        "ou se você disser seu nome na pergunta, "
-        "a verificação é pulada. Para desligar: verificar desligado.\n"
+        f"ℹ️ Neste modo, sua pergunta e a resposta também são enviadas "
+        f"{_do(verificador)}, para uma segunda conferência. O histórico da "
+        "conversa não vai junto. Eu pulo essa conferência se a pergunta ou a "
+        "resposta tiverem seu nome ou seus fatos salvos, se você disser seu "
+        "nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se "
+        "aparecer um dado sensível (CPF, e-mail, "
+        "telefone, chave ou caminho). Para desligar, digite 'verificar "
+        "desligado'.\n"
     )
 
 
@@ -1650,12 +1654,13 @@ def avisar_plano_b(estado):
         return
     estado.aviso_plano_b = True
     escrever(
-        "ℹ️ Plano B: quando o serviço de nuvem atual falha por limite de uso, "
-        "créditos, servidor fora do ar ou demora, só a pergunta atual vai ao "
-        "outro serviço de nuvem, sem o histórico. Ele não é usado no modo "
-        "local, com 'verificar desligado' nem se a pergunta tiver seu nome, "
-        "seus fatos ou um dado sensível (CPF, e-mail, telefone, chave, caminho). "
-        "Este aviso aparece uma vez por sessão.\n"
+        "ℹ️ Um aviso sobre o Plano B (só desta vez nesta sessão): se a nuvem "
+        "que estou usando falhar por limite de uso, créditos, servidor fora do "
+        "ar ou demora, mando a sua pergunta atual para a outra nuvem, sem o "
+        "histórico da nuvem atual (ela só reaproveita o que já tinha recebido "
+        "de você antes). Não faço isso no modo local, com 'verificar desligado', "
+        "nem se a pergunta tiver seu nome, seus fatos ou um dado sensível "
+        "(CPF, e-mail, telefone, chave, caminho).\n"
     )
 
 
@@ -2114,9 +2119,10 @@ class Nucleo:
             def _simular_subida_automatica(hash_pergunta):
                 pergunta = _validar_subida_pendente(hash_pergunta)
                 return (
-                    f"Enviaria só a pergunta «{pergunta}» "
+                    f"Enviaria a pergunta «{pergunta}» "
                     f"(SHA-256 {hash_pergunta[:12]}…) ao Ollama Cloud "
-                    f"({MODELO_NUVEM_AUTOMATICO}), por HTTPS, sem histórico, "
+                    f"({MODELO_NUVEM_AUTOMATICO}), por HTTPS, dentro do prompt fixo do "
+                    "QUANTUM (as regras de sempre, sem nada seu): sem histórico, "
                     "sem fatos e sem seu nome."
                 )
 
@@ -2345,13 +2351,17 @@ class Nucleo:
         limites e pela mesma limpeza.
         """
         if ultima_fonte is None:
-            escrever("\n⚠️ Ainda não há uma fonte exibida para analisar.\n")
+            escrever(
+                "\n⚠️ Ainda não tenho nada para analisar. Primeiro mostre uma fonte "
+                "('wikipedia' ou 'pesquisar'; no 'analisar' local também vale "
+                "'biblioteca') e depois peça a análise.\n"
+            )
             return None
         if ultima_fonte["tipo"] not in {"wikipedia", "pesquisar", "biblioteca"}:
             escrever(
-                "\n⚠️ A última fonte exibida foi "
-                f"{ultima_fonte['tipo']}; só Wikipédia e pesquisa web podem "
-                "ser analisadas nesta fase.\n"
+                "\n⚠️ A última fonte que mostrei foi "
+                f"{ultima_fonte['tipo']}, e eu só consigo analisar Wikipédia ou "
+                "pesquisa web (e, só no 'analisar' local, um arquivo da biblioteca).\n"
             )
             return None
 
@@ -2364,11 +2374,11 @@ class Nucleo:
         ):
             # O texto analisado tem de ser exatamente o que está na tela.
             escrever(
-                "\n⚠️ O texto da parte mudou na limpeza; nada foi analisado.\n"
+                "\n⚠️ O texto dessa parte mudou durante a limpeza, então não analisei nada.\n"
             )
             return None
         if not fontes or not any(fonte["texto"] for fonte in fontes):
-            escrever("\n⚠️ A última fonte não trouxe trechos para analisar.\n")
+            escrever("\n⚠️ A última fonte não trouxe nenhum trecho que eu possa analisar.\n")
             return None
         if bloqueio_fontes is not None:
             bloqueio = bloqueio_fontes(fontes)
@@ -2415,8 +2425,8 @@ class Nucleo:
                 return None
         if len(pergunta) > LIMITE_PERGUNTA:
             escrever(
-                f"\n⚠️ A pergunta pode ter no máximo "
-                f"{LIMITE_PERGUNTA} caracteres; o modelo não foi chamado.\n"
+                f"\n⚠️ Sua pergunta passou do limite de "
+                f"{LIMITE_PERGUNTA} caracteres, então não chamei o modelo.\n"
             )
             return None
         pergunta, removidos_pergunta = limpar_para_modelo(pergunta)
@@ -2563,7 +2573,7 @@ class Nucleo:
                 _registro_fonte_biblioteca(parte) if parte else self.ultima_fonte
             )
         if not engine.provedor_atual_eh_local():
-            escrever("\n⚠️ A análise de fontes está disponível só no modo local.\n")
+            escrever("\n⚠️ A análise de fontes funciona só no modo local. Use 'usar local' e peça de novo.\n")
             return
 
         if (
@@ -2589,12 +2599,12 @@ class Nucleo:
             if isinstance(status_modelo, dict) else ""
         )
         if modelo_ollama_e_de_nuvem(str(nome_modelo)):
-            escrever("\n⚠️ A análise não usa modelos com 'cloud' no nome.\n")
+            escrever("\n⚠️ Não analiso fontes com modelos que têm 'cloud' no nome, porque eles rodam fora do seu computador.\n")
             return
         if modelo_pequeno_demais(nome_modelo):
             escrever(
-                "\n⚠️ modelo pequeno demais para analisar; "
-                "use o gemma4:e2b ou maior.\n"
+                "\n⚠️ O modelo atual é pequeno demais para analisar. "
+                "Use o gemma4:e2b ou um maior.\n"
             )
             return
         if parte and nome_modelo != MODELO_ANALISE_BIBLIOTECA:
@@ -2602,7 +2612,7 @@ class Nucleo:
             escrever(
                 "\n⚠️ Um arquivo da biblioteca só é analisado com o modelo local "
                 f"{MODELO_ANALISE_BIBLIOTECA} (agora: {texto_para_tela(nome_modelo, 60)}). "
-                "Use: usar local\n"
+                f"Para voltar a ele, use 'usar modelo {MODELO_ANALISE_BIBLIOTECA}'.\n"
             )
             return
 
@@ -2767,7 +2777,7 @@ class Nucleo:
         termo = (termo or "").strip()
         if not termo:
             # Nada seria enviado: erro direto, sem aviso de envio nem s/n à toa.
-            escrever(f"\n⚠️ Diga o que pesquisar. Exemplo: {fonte} efeito fotoelétrico\n")
+            escrever(f"\n⚠️ Faltou dizer o que pesquisar. Tente assim: '{fonte} efeito fotoelétrico'.\n")
             return
         if len(termo) > MAX_TERMO_FONTE:
             escrever(f"\n⚠️ O termo é longo demais (máximo de {MAX_TERMO_FONTE} caracteres).\n")
@@ -3312,11 +3322,12 @@ class Nucleo:
         self._avisos_registro_casos.add(estado)
         if estado == REGISTRO_LIMITE:
             escrever(
-                "\nℹ️ O registro de casos atingiu o limite; nenhum dado antigo foi apagado.\n"
+                "\nℹ️ O registro de casos chegou ao limite de tamanho, então parei de "
+                "gravar casos novos. Nada do que já estava guardado foi apagado.\n"
             )
         else:
             escrever(
-                "\n⚠️ Não foi possível registrar os metadados do caso; "
+                "\n⚠️ Não consegui guardar o registro deste caso (só os metadados); "
                 "o resultado não foi afetado.\n"
             )
 
@@ -3333,11 +3344,12 @@ class Nucleo:
         self._avisos_registro_rotas.add(estado)
         if estado == registro_rotas.REGISTRO_LIMITE:
             escrever(
-                "\nℹ️ O registro de rotas atingiu o limite; nenhum dado antigo foi apagado.\n"
+                "\nℹ️ O registro de rotas chegou ao limite de tamanho, então parei de "
+                "gravar rotas novas. Nada do que já estava guardado foi apagado.\n"
             )
         else:
             escrever(
-                "\n⚠️ Não foi possível registrar os metadados da rota; "
+                "\n⚠️ Não consegui guardar o registro desta rota (só os metadados); "
                 "a conversa não foi afetada.\n"
             )
         return False
@@ -3355,11 +3367,12 @@ class Nucleo:
         self._avisos_registro_medidas.add(estado)
         if estado == registro_medidas.REGISTRO_LIMITE:
             escrever(
-                "\nℹ️ O registro de medidas atingiu o limite; nenhum dado antigo foi apagado.\n"
+                "\nℹ️ O registro de medidas chegou ao limite de tamanho, então parei de "
+                "gravar medidas novas. Nada do que já estava guardado foi apagado.\n"
             )
         else:
             escrever(
-                "\n⚠️ Não foi possível registrar as medidas de tempo; "
+                "\n⚠️ Não consegui guardar as medidas de tempo desta resposta; "
                 "a conversa não foi afetada.\n"
             )
 
@@ -3795,10 +3808,11 @@ class Nucleo:
         if self._avisou_modelo_planejador != atual:
             self._avisou_modelo_planejador = atual
             escrever(
-                f"ℹ️ O planejador só roda com o modelo medido ({MODELO_PLANEJADOR}); "
-                f"o modelo local fixado agora é {texto_para_tela(atual or '?')}. "
-                f"Sigo pelo caminho normal (use 'usar modelo {MODELO_PLANEJADOR}' "
-                "ou 'usar local' para planejar)."
+                f"ℹ️ O planejador só funciona com o modelo que foi medido para ele "
+                f"({MODELO_PLANEJADOR}), e o modelo local fixado agora é "
+                f"{texto_para_tela(atual or '?')}. Por isso vou responder do jeito "
+                f"de sempre. Para planejar, use 'usar modelo {MODELO_PLANEJADOR}' "
+                "ou 'usar local'."
             )
         return True
 
@@ -3827,14 +3841,14 @@ class Nucleo:
                 modelo=MODELO_PLANEJADOR,
             )
         except KeyboardInterrupt:
-            escrever("\n⚠️ Planejamento interrompido; nada foi executado.\n")
+            escrever("\n⚠️ Você interrompeu o planejamento; nada foi executado.\n")
             return True
         except ErroProvedor as erro:
             if not self._avisou_planejador_indisponivel:
                 self._avisou_planejador_indisponivel = True
                 escrever(
-                    f"ℹ️ Planejador indisponível ({texto_para_tela(erro)}); "
-                    "sigo pelo caminho normal."
+                    f"ℹ️ O planejador não está disponível agora ({texto_para_tela(erro)}); "
+                    "vou responder do jeito de sempre."
                 )
             return False
         tempo = max(0.0, _agora() - inicio)
@@ -3850,14 +3864,14 @@ class Nucleo:
         resultado = validar_plano(texto, pedido, validar_link, original=entrada, contexto=contexto)
         if resultado.plano is None:
             escrever(
-                f"ℹ️ Não montei um plano seguro ({resultado.motivo}); "
-                "sigo pelo caminho normal."
+                f"ℹ️ Não consegui montar um plano seguro ({resultado.motivo}), "
+                "então vou responder do jeito de sempre."
             )
             escrever(linha_tempo)
             return False
         plano = resultado.plano
         if not plano.passos:
-            escrever("ℹ️ O planejador não viu ferramentas a usar; sigo pelo caminho normal.")
+            escrever("ℹ️ Não achei nenhuma ferramenta para essa frase; vou responder do jeito de sempre.")
             escrever(linha_tempo)
             return False
 
@@ -3880,7 +3894,7 @@ class Nucleo:
         try:
             self._executar_plano(plano, pedido)
         except KeyboardInterrupt:
-            escrever("\n⚠️ Plano interrompido; os próximos passos não foram executados.\n")
+            escrever("\n⚠️ Você interrompeu o plano; os próximos passos não foram executados.\n")
         self._guardar_frase_usuario_sessao(entrada)
         return True
 
@@ -3896,9 +3910,9 @@ class Nucleo:
                 return ""
             motivo = status.get("motivo") or "indisponível"
         return (
-            f"ℹ️ O último passo (síntese) não está disponível agora: "
-            f"{texto_para_tela(motivo)} As pesquisas seguem com s/n; a síntese "
-            "não será enviada."
+            f"ℹ️ O último passo (a síntese) não vai funcionar agora: "
+            f"{texto_para_tela(motivo)} As pesquisas continuam pedindo o seu s/n, "
+            "e a síntese não será enviada."
         )
 
     def _aviso_analise_nuvem_indisponivel(self, plano):
@@ -3910,9 +3924,9 @@ class Nucleo:
             return ""
         motivo = status.get("motivo") or "indisponível"
         return (
-            f"ℹ️ O último passo (análise na nuvem) não está disponível agora: "
-            f"{texto_para_tela(motivo)} A consulta segue com s/n; a análise "
-            "não será enviada."
+            f"ℹ️ O último passo (a análise na nuvem) não vai funcionar agora: "
+            f"{texto_para_tela(motivo)} A consulta continua pedindo o seu s/n, "
+            "e a análise não será enviada."
         )
 
     def _sintetizar_do_plano(self, pesquisas_do_plano):
@@ -4403,7 +4417,7 @@ class Nucleo:
         if eh_atribuicao_nome:
             if atualizar_fatos(entrada, fatos, provider=engine.provedor_atual):
                 nome = fatos["usuario"]["nome"]
-                msg = f"Entendido. Vou lembrar que seu nome é {nome}."
+                msg = f"Certo! Vou lembrar que seu nome é {nome}."
                 escrever(f"QUANTUM: {msg}")
                 # Salva ação de sistema na memória
                 memoria.adicionar(
@@ -4729,7 +4743,7 @@ class Nucleo:
                 )
             if reserva is None:
                 if motivo:
-                    escrever(f"ℹ️ Plano B não usado: {motivo}.\n")
+                    escrever(f"ℹ️ Não usei o Plano B porque {motivo}.\n")
                 return True
             # No plano B o tempo mostrado é o de quem realmente respondeu.
             inicio_resposta = _agora()

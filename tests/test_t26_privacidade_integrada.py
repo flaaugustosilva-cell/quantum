@@ -567,7 +567,7 @@ class TestPrivacidadeIntegrada(unittest.TestCase):
         self.assertEnviou(sessao, HOST_OLLAMA_NUVEM, 2)
         groq = sessao.rede.para(HOST_GROQ)
         self.assertEqual(sessao.rede.ocorrencias(groq, sessao.marcas["FATO"]), 0)
-        self.assertIn("Plano B não usado", sessao.saida)
+        self.assertIn("Não usei o Plano B", sessao.saida)
         # Nenhuma das outras marcas locais vai a lugar nenhum.
         vazou = sessao.rede.vazamentos()
         vazou.pop("FATO", None)  # o FATO foi digitado no modo de nuvem

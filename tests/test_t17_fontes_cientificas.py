@@ -294,7 +294,7 @@ class TestComandosNoMain(unittest.TestCase):
     def test_sem_termo_nao_envia(self):
         _, eventos, saida = self.executar(["wikipedia", "artigos   "])
         self.assertFalse([e for e in eventos if e[0] == "envio"])
-        self.assertIn("Diga o que pesquisar", saida)
+        self.assertIn("Faltou dizer o que pesquisar", saida)
 
     def test_so_o_termo_sai_do_computador(self):
         _, eventos, _ = self.executar(["Meu nome é Joana Prado", "wikipedia átomo", "s"])

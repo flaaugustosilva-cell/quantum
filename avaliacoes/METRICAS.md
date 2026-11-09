@@ -63,6 +63,7 @@ Números tirados do `HISTORICO.md` (o que cada tarefa anotou) e da rodada de
 
 | Versão | Testes | Resultado | Fonte |
 |---|---|---|---|
+| **v1.50.1** (ramo `c3-leva3-prompt`, C3 Leva 3: regra 14 do prompt, tom de conversa) | **2998** (+6 em `tests/test_c3_leva3_prompt.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (08/11/2026, Windows 11, Python 3.14.8); roteiro `gemma4:e2b` desligado: 44/52 e 44/52 (11,3 s e 13,9 s), 0 FC, tom 5/6 nas duas |
 | **v1.50.0** (ramo `t32-sempre-disponivel`, T32: QUANTUM sempre disponível, Habilidade 21) | **2864** (+67 em `tests/test_t32_sempre_disponivel.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (05/11/2026, Windows 11, Python 3.14.8, `PYTHONIOENCODING=utf-8`); sem medição no PC (roteiro do Flavio pendente) |
 | **v1.49.1** (ramo `t31-leva3-guia-dependencias`, T31 Leva 3: guia e `requirements-lock.txt`, Habilidade 9) | **2797** (+11 em `tests/test_t31_dependencias.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (05/11/2026, Windows 11, Python 3.14.8, `PYTHONIOENCODING=utf-8`); sem medição no PC |
 | **v1.49.0** (ramo `t31-leva2-pc-arquivo`, T31 Leva 2: `seguranca` e `conferir arquivo`, Habilidades 1 e 9) | **2786** (+56 em `tests/test_t31_leva2.py`) | **OK, 0 falhas (7 ignorados)** | Claude Code (04/11/2026, Windows 11, Python 3.14.8, `PYTHONIOENCODING=utf-8`); roteiro manual (§10 do desenho): ainda não medido |
@@ -168,6 +169,9 @@ Notas dadas pelo Claude (provisórias), salvo onde dito. "Versão" é a que o
 | 16/10 | `qwen3.5:2b` (desligado) | v1.18.4 | 26/52 | 50% | 0 | 27,1 s |
 | 16/10 | `minicpm5:2b` (ligado) | v1.18.4 | 24/52 | 46% | 0 | 106,4 s |
 | 16/10 | `qwen3.5:2b` (ligado) | v1.18.4 | 14/52 | 27% | 0 | 127,3 s |
+
+| 08/11 | `gemma4:e2b` (desligado), com a regra 14, rodada 1 | v1.50.0 (ramo C3 Leva 3) | 44/52 | 85% | 0 | 11,3 s |
+| 08/11 | `gemma4:e2b` (desligado), com a regra 14, rodada 2 | v1.50.0 (ramo C3 Leva 3) | 44/52 | 85% | 0 | 13,9 s |
 
 Notas de leitura:
 - O `gemma4:31b` tem 27 casos (a pesquisa web já funcionava) e máximo 54; por isso

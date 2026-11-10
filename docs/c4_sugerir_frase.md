@@ -156,3 +156,25 @@ cai na lista de parada (c). **Recomendação: sim, implementar o caminho A** com
 medição do §8 antes de juntar.
 
 **Resposta do Flavio (10/11/2026): sim.** Caminho A autorizado; item 16 da "Ordem única de trabalho" no `BACKLOG.md`.
+
+## 11. Resultado da implementação (10/11/2026, v1.51.0, ramo `c4-sugerir-frase`)
+
+Código: `sugestao_frase.py`, bloco `pedido_sugestao` no `main.py`, linha nova em `COMANDOS`, `avaliar_sugestao.py`,
+`tests/test_c4_sugestao_frase.py` (44 testes) e `tests/fixtures_c4/casos.json` (20 frases fictícias).
+Suíte: 3.072 OK, 7 ignorados. **Falta a medição do Flavio (§8).**
+
+**Revisão independente (uma rodada, Opus):** 1 achado alto, 1 médio e 5 baixos; todos corrigidos, sem segunda rodada.
+- **Alto (A1):** V3 só barrava o texto exato (`verificar desligado`), mas o `main.py` aceita `verificar desligada`,
+  `pensar ligadas` etc. V3 agora barra `(verificar|pensar|planejar) (des)?ligad\w*` e `usar (local|nuvem|groq|automatic\w*|modelo|ollama|cloud)`;
+  a checagem independente do script de medição também.
+- **Médio (M1):** V4 só reconhecia alguns finais de endereço (`.com`, `.org`…). Agora vale qualquer `algo.final`
+  (2+ letras) e o pedaço inteiro tem de estar no texto digitado (`bancoevil.ru` e `exemplo.com.evil.ru` caem).
+- **Baixos:** a sugestão nunca se apresenta (`meu nome é…` gravaria um fato se digitado depois); JSON estrito (sem
+  texto em volta, como pede o §3); V8 também barra `sim`, a moldura da própria C4 (`💡`, `⏱`, `✓`, `QUANTUM:`) e
+  afirmação de execução na frase; o comando aceita `melhorar frase: x`, `melhorar frase?` e tab; testes ponta a ponta de
+  "nada muda" (registros P5/C1/medidas e contexto do planejador não são chamados).
+- **Aceitos como estão (a recusa é segura, só custa utilidade):** V1 recusa letras como º, ª, µ e gregas; V3 recusa
+  "sair" e "parar" em qualquer lugar ("como parar de fumar"). Se a medição mostrar que isso atrapalha, ajusta-se o
+  prompt, nunca se afrouxa V1 a V8.
+
+**Desvios do desenho, já ditos acima:** V7 com comando (só o termo-chave) e V6 mais estrito.

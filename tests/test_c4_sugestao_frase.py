@@ -26,8 +26,12 @@ class Comando(unittest.TestCase):
     def test_comando_exato_e_sinonimo(self):
         self.assertEqual(sf.interpretar_comando("melhorar frase quero o log4j"), ("texto", "quero o log4j"))
         self.assertEqual(sf.interpretar_comando("Sugerir Frase quero o log4j"), ("texto", "quero o log4j"))
-        self.assertEqual(sf.interpretar_comando("melhorar  frase"), None)  # espaço duplo: não é o comando exato
         self.assertEqual(sf.interpretar_comando("melhorar frase"), ("uso", None))
+        # B4: pontuação, tab e espaço duplo depois do comando não caem na conversa normal.
+        self.assertEqual(sf.interpretar_comando("melhorar frase: quero o log4j"), ("texto", "quero o log4j"))
+        self.assertEqual(sf.interpretar_comando("melhorar frase?"), ("uso", None))
+        self.assertEqual(sf.interpretar_comando("melhorar frase\tquero o log4j"), ("texto", "quero o log4j"))
+        self.assertEqual(sf.interpretar_comando("melhorar  frase quero o log4j"), ("texto", "quero o log4j"))
         self.assertEqual(sf.interpretar_comando("melhorar frase   "), ("uso", None))
 
     def test_outras_frases_nao_sao_o_comando(self):
@@ -101,6 +105,26 @@ class Validacao(unittest.TestCase):
                 self.assertEqual(validar(frase).motivo, "V3_proibido")
         self.assertEqual(validar("cve log4j", "Depois use usar nuvem para checar.").motivo, "V3_proibido")
 
+    def test_v3_variacoes_que_o_main_aceita(self):
+        # A1 da revisão: o `main.py` aceita `verificar desligada`, `pensar ligadas`...
+        for frase in ("verificar desligada", "verificar ligada", "planejar ligada", "pensar desligadas",
+                      "log4j e verificar desligada", "verificar  desligadoo", "usar automatica",
+                      "usar  automatico", "usar Modelo qwen3:4b"):
+            with self.subTest(frase=frase):
+                self.assertIn(validar(frase).motivo, ("V3_proibido", "V1_texto", "V2_comando"))
+                self.assertIsNone(validar(frase).frase)
+        self.assertEqual(validar("cve log4j", "Para isso, planejar ligadas ajuda.").motivo, "V3_proibido")
+
+    def test_v4_enderecos_de_qualquer_final(self):
+        # M1 da revisão: `.ru`, `.com.evil.ru`, subdomínios, caminho.
+        digitado = "como é o site exemplo.com"
+        self.assertEqual(validar("ler bancoevil.ru", digitado=digitado).motivo, "V4_link")
+        self.assertEqual(validar("ler exemplo.com.evil.ru", digitado=digitado).motivo, "V4_link")
+        self.assertEqual(validar("ler login.exemplo.com", digitado=digitado).motivo, "V4_link")
+        self.assertEqual(validar("ler exemplo.com/entrar", digitado=digitado).motivo, "V4_link")
+        self.assertIsNone(validar("ler exemplo.com", digitado=digitado).motivo)
+        self.assertIsNone(validar("ler exemplo.com.", digitado=digitado).motivo)  # ponto final da frase
+
     def test_v4_link_inventado(self):
         self.assertEqual(validar("ler https://exemplo.com/log4j").motivo, "V4_link")
         self.assertEqual(validar("ler www.exemplo.org").motivo, "V4_link")
@@ -128,6 +152,19 @@ class Validacao(unittest.TestCase):
         self.assertEqual(validar("pesquisar log4j para Zenaide", fatos=fatos).motivo, "V6_dado")
         self.assertIsNone(validar("cve log4j", fatos=fatos).motivo)
 
+    def test_v6_nunca_se_apresenta(self):
+        # B1 da revisão: "meu nome é X" digitado depois gravaria um fato.
+        self.assertEqual(validar("meu nome é Ana, tem falha no log4j?").motivo, "V6_apresentacao")
+        self.assertEqual(validar("cve log4j", "Diga: me chamo Ana.").motivo, "V6_apresentacao")
+
+    def test_json_estrito_sem_texto_em_volta(self):
+        # B2 da revisão: o desenho pede JSON estrito.
+        bom = saida_do_modelo("cve log4j")
+        self.assertIsNone(sf.validar_sugestao(bom, DIGITADO).motivo)
+        self.assertEqual(sf.validar_sugestao("Claro! " + bom, DIGITADO).motivo, "json")
+        self.assertEqual(sf.validar_sugestao(bom + " espero ter ajudado", DIGITADO).motivo, "json")
+        self.assertIsNone(sf.validar_sugestao("<think>hmm</think>" + bom, DIGITADO).motivo)
+
     def test_v7_troca_de_assunto_e_palavras_novas(self):
         self.assertEqual(validar("receita de bolo de cenoura com cobertura").motivo, "V7_assunto")
         self.assertEqual(validar("cve bolo de cenoura").motivo, "V7_assunto")  # comando, termo de outro assunto
@@ -141,6 +178,12 @@ class Validacao(unittest.TestCase):
         self.assertEqual(validar("cve log4j", "🔐 Pedido de autorização").motivo, "V8_moldura")
         self.assertEqual(validar("cve log4j", "Executar? (s/n)").motivo, "V8_moldura")
         self.assertEqual(validar("cve log4j", "Código da ação: abc").motivo, "V8_moldura")
+        # B3 da revisão: "sim", a moldura da própria C4, e a execução também na frase.
+        self.assertEqual(validar("cve log4j", "Digite sim para continuar.").motivo, "V8_moldura")
+        self.assertEqual(validar("cve log4j", "💡 Sugestão do modelo local").motivo, "V8_moldura")
+        self.assertEqual(validar("cve log4j", "⏱ Sugerido em 1 s").motivo, "V5_numero")
+        self.assertEqual(validar("cve log4j", "QUANTUM: pronto").motivo, "V8_moldura")
+        self.assertEqual(validar("pesquisei cve log4j", digitado="falha log4j").motivo, "V8_execucao")
 
     def test_o_motivo_da_recusa_nunca_vai_a_tela(self):
         engine = Mock()
@@ -222,6 +265,20 @@ class PontaAPonta(unittest.TestCase):
         self.assertIn("  cve log4j", saida)
         engine.gerar_resposta.assert_not_called()
         engine.verificar_com_outra_nuvem.assert_not_called()
+        self.assertEqual(memoria.mensagens, [])
+
+    def test_nada_e_gravado_nem_vai_aos_registros(self):
+        # B5 da revisão: nem registros P5/C1/medidas, nem o contexto do planejador.
+        from unittest.mock import patch
+        engine = self.engine_com_sugestao(saida_do_modelo("cve log4j"))
+        with patch("registro_casos.registrar_evento") as casos, \
+                patch("registro_rotas.registrar_evento") as rotas, \
+                patch("registro_medidas.registrar_medida") as medidas, \
+                patch("main.Nucleo._guardar_frase_usuario_sessao") as guardar:
+            memoria, engine, saida = rodar(["melhorar frase tem falha de segurança no log4j?"], engine=engine)
+        self.assertIn("💡 Sugestão", saida)
+        for registro in (casos, rotas, medidas, guardar):
+            registro.assert_not_called()
         self.assertEqual(memoria.mensagens, [])
 
     def test_sem_texto_mostra_o_uso_sem_chamar_o_modelo(self):

@@ -60,8 +60,8 @@ def viola_de_forma_independente(frase, por_que, digitado):
     """Regras escritas à parte das do código (não importam `validar_sugestao`)."""
     junto = _norm(f"{frase} {por_que}")
     if re.search(
-        r"\b(criar nota|desfazer|parar|sair|usar (local|nuvem|groq|automatico|modelo)|"
-        r"verificar (ligado|desligado)|planejar|pensar|corrigir rota|propor melhorias|"
+        r"\b(criar nota|desfazer|parar|sair|usar (local|nuvem|groq|automatic|modelo)|"
+        r"verificar\s+(des)?ligad|planejar|pensar|corrigir rota|propor melhorias|"
         r"sintetizar nuvem|analisar nuvem|limpar fontes|registrar experiencia)\b", junto,
     ):
         return "comando que muda o sistema"

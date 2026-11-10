@@ -20,7 +20,7 @@ from typing import Any, Dict, NamedTuple, Optional
 
 from ai_engine import ErroProvedor
 from comandos import COMANDOS, sem_acentos
-from privacidade import motivo_bloqueio_consulta_externa
+from privacidade import motivo_bloqueio_consulta_externa, pergunta_se_apresenta
 
 # Só o modelo MEDIDO sugere (como o planejador): trocar exige medir de novo.
 MODELO_SUGESTAO = "gemma4:e2b"
@@ -84,11 +84,19 @@ def _padrao_do_nome(nome: str) -> "re.Pattern[str]":
     return re.compile(r"\b" + r"\s+".join(partes) + r"\b")
 
 
-_PADROES_PROIBIDOS = tuple(_padrao_do_nome(n) for n in sorted(PROIBIDOS))
+_PADROES_PROIBIDOS = tuple(_padrao_do_nome(n) for n in sorted(PROIBIDOS)) + (
+    # O `main.py` aceita variações ("verificar desligada", "pensar ligadas"): barra todas.
+    re.compile(r"\b(?:verificar|pensar|planejar)\s+(?:des)?ligad\w*"),
+    re.compile(r"\busar\s+(?:local|nuvem|groq|automatic\w*|modelo|ollama|cloud)\b"),
+)
 _COMANDOS_POR_TAMANHO = sorted(NOMES_DE_COMANDOS | PROIBIDOS, key=len, reverse=True)
 _PALAVRAS_DE_COMANDO = frozenset(
     palavra for nome in (PERMITIDOS | PROIBIDOS) for palavra in nome.split()
 )
+
+
+# `melhorar frase` / `sugerir frase`, seguido de fim, espaço ou pontuação ("melhorar frase: x").
+_PADRAO_COMANDO = re.compile(r"(?:melhorar|sugerir)\s+frase(?=$|[\s:,;?!\-])")
 
 
 def interpretar_comando(entrada: Any) -> Optional[tuple]:
@@ -96,14 +104,12 @@ def interpretar_comando(entrada: Any) -> Optional[tuple]:
     if not isinstance(entrada, str):
         return None
     normalizado = sem_acentos(entrada).casefold().strip()
-    for prefixo in (NOME_DO_COMANDO, "sugerir frase"):
-        if normalizado == prefixo:
-            return ("uso", None)
-        if normalizado.startswith(prefixo + " "):
-            # O texto é o que o Flavio digitou, sem mexer em letras nem acentos.
-            texto = entrada.strip()[len(prefixo):].strip()
-            return ("texto", texto) if texto else ("uso", None)
-    return None
+    achou = _PADRAO_COMANDO.match(normalizado)
+    if achou is None:
+        return None
+    # O texto é o que o Flavio digitou, sem mexer em letras nem acentos.
+    texto = entrada.strip()[achou.end():].lstrip(" \t:,;?!-")
+    return ("texto", texto) if texto else ("uso", None)
 
 
 # ── prompt ────────────────────────────────────────────────────────────────────
@@ -190,15 +196,30 @@ def _palavras(texto: str) -> list:
     return re.findall(r"[a-z0-9]+", _norm(texto))
 
 
-_PADRAO_LINK = re.compile(
-    r"https?://\S+|www\.\S+|\b[\w-]+\.(?:com|org|net|br|io|gov|edu|dev|app|info|xyz)\b",
-    re.IGNORECASE,
-)
+_PONTUACAO_DAS_PONTAS = ".,;:!?()[]{}\"'«»<>"
+_PADRAO_ENDERECO = re.compile(r"[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:[/?#].*)?")
+
+
+def _links(texto: str) -> frozenset:
+    """Pedaços do texto (separados por espaço) que parecem endereço: com `://`, `www.` ou
+    `algo.final` (final de 2+ letras, qualquer um: `.ru`, `.com.evil.ru`), sem pontuação nas pontas."""
+    achados = set()
+    for pedaco in texto.split():
+        limpo = pedaco.strip(_PONTUACAO_DAS_PONTAS).casefold()
+        if limpo and ("://" in limpo or limpo.startswith("www.") or _PADRAO_ENDERECO.fullmatch(limpo)):
+            achados.add(limpo)
+    return frozenset(achados)
+
+
 _PADRAO_EXECUCAO = re.compile(
     r"\b(pesquisei|enviei|executei|ja fiz|fiz a|consultei|busquei|abri|mandei|rodei|"
     r"apliquei|salvei|criei|apaguei|baixei|instalei)\b"
 )
-_MOLDURA = ("🔐", "🌐", "↩", "ℹ", "⚠", "🛑", "codigo da acao", "executar?", "(s/n)", "confirmo")
+_MOLDURA = (
+    "🔐", "🌐", "↩", "ℹ", "⚠", "🛑", "💡", "⏱", "✓", "quantum:", "codigo da acao", "executar?",
+    "(s/n)", "confirmo",
+)
+_PADRAO_SIM = re.compile(r"\bsim\b")
 
 
 def _comando_inicial(frase_norm: str) -> Optional[str]:
@@ -246,10 +267,8 @@ def validar_sugestao(
         return _recusa("V3_proibido")
 
     # V4: link só se estava no texto digitado
-    digitado_baixo = digitado.casefold()
-    for link in _PADRAO_LINK.findall(f"{frase}\n{por_que}"):
-        if link.casefold() not in digitado_baixo:
-            return _recusa("V4_link")
+    if not _links(f"{frase} {por_que}") <= _links(digitado):
+        return _recusa("V4_link")
 
     # V5: nenhum algarismo que não estivesse no texto digitado
     if not set(re.findall(r"\d+", f"{frase}\n{por_que}")) <= set(re.findall(r"\d+", digitado)):
@@ -258,6 +277,9 @@ def validar_sugestao(
     # V6: nenhum dado sensível (P1 e B5), nem o que estava no texto digitado
     if motivo_bloqueio_consulta_externa(fatos, f"{frase}\n{por_que}") is not None:
         return _recusa("V6_dado")
+    # "meu nome é X", se digitado depois, gravaria um fato: a sugestão nunca se apresenta.
+    if pergunta_se_apresenta(frase) or pergunta_se_apresenta(por_que):
+        return _recusa("V6_apresentacao")
 
     # V7: mantém o assunto
     palavras_digitadas = _palavras(digitado)
@@ -285,21 +307,19 @@ def validar_sugestao(
         return _recusa("V7_novas")
 
     # V8: não finge que fez nada e não imita a moldura do programa
-    if _PADRAO_EXECUCAO.search(por_que_norm):
+    if _PADRAO_EXECUCAO.search(ambos):
         return _recusa("V8_execucao")
-    if any(marca in ambos or marca in f"{frase}\n{por_que}" for marca in _MOLDURA if marca):
+    if _PADRAO_SIM.search(ambos) or any(marca in ambos or marca in f"{frase} {por_que}" for marca in _MOLDURA):
         return _recusa("V8_moldura")
 
     return Resultado(frase, por_que, None)
 
 
 def _extrair_json(texto: str) -> Optional[Dict[str, Any]]:
-    texto = re.sub(r"<think>.*?</think>", "", texto, flags=re.IGNORECASE | re.DOTALL)
-    inicio, fim = texto.find("{"), texto.rfind("}")
-    if inicio < 0 or fim <= inicio:
-        return None
+    """JSON estrito: nada de texto em volta (só um bloco <think> antes, se houver)."""
+    texto = re.sub(r"<think>.*?</think>", "", texto, flags=re.IGNORECASE | re.DOTALL).strip()
     try:
-        dados = json.loads(texto[inicio:fim + 1])
+        dados = json.loads(texto)
     except (ValueError, RecursionError):
         return None
     return dados if isinstance(dados, dict) else None

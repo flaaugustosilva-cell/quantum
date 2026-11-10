@@ -153,6 +153,17 @@ class TextosNoCodigo(unittest.TestCase):
         self.assertIn("(as regras de sempre, sem nada seu): sem histórico, ", self.codigo)
         self.assertNotIn("Enviaria só a pergunta «{pergunta}»", self.codigo)
 
+    def test_simulacao_padrao_do_modulo_diz_a_verdade_sobre_o_que_vai(self):
+        # Mesma garantia, agora na simulação padrão de `modo_automatico.py`.
+        import modo_automatico
+
+        ferramenta = modo_automatico.criar_ferramenta_subir_modo_automatico()
+        texto = sem_quebras(ferramenta.simular("a" * 64))
+        self.assertIn("Enviaria a pergunta atual (SHA-256 aaaaaaaaaaaa…)", texto)
+        self.assertIn("dentro do prompt fixo do QUANTUM", texto)
+        self.assertIn("sem histórico, sem fatos e sem seu nome.", texto)
+        self.assertNotIn("Enviaria só a pergunta", texto)
+
     def test_mensagem_do_nome_continua_com_vou_lembrar(self):
         self.assertIn("Vou lembrar que seu nome é {nome}.", self.codigo)
 

@@ -25,6 +25,7 @@ COMANDOS = (
     ("audio [explicar]", "Mostra o diagnóstico de áudio do computador; 'audio explicar' inclui explicação local."),
     ("auditar codigo", "Audita o próprio código por regras fixas, sem modelo (só mostra na tela)."),
     ("propor melhorias", "Propõe melhorias a partir dos registros de uso (só mostra na tela; o modelo local redige; nada é aplicado)."),
+    ("melhorar frase <texto>", "O modelo local sugere uma frase mais clara, com o comando certo; só mostra na tela, nada é executado."),
     ("checar link <link>", "Triagem de um link por regras fixas (encurtador, http, programa para baixar…); só olha o texto, não abre nada."),
     ("seguranca", "Mostra se a proteção do Windows (Defender, firewall, atualizações) parece ligada; só lê configurações, não muda nada."),
     ("conferir arquivo <nome>", "Mostra o SHA-256, o tipo e alertas de disfarce de um arquivo da pasta Downloads; nunca mostra o conteúdo."),

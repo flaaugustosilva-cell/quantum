@@ -365,19 +365,19 @@ class TestPontaAPontaDoVerificador(unittest.TestCase):
 
     def test_a_tela_diz_por_que_a_verificacao_foi_pulada(self):
         _, _, saida = rodar(["usar groq", "Olá, QUANTUM. Meu nome é Flavio."])
-        self.assertIn("Verificação pulada: a pergunta parece dizer o seu nome", saida)
+        self.assertIn("Não pedi a conferência de outra nuvem: a pergunta parece dizer o seu nome", saida)
         _, _, saida = rodar(
             ["usar nuvem", "Explique átomos para o Flavio."], fatos=NOME_COMPLETO,
         )
-        self.assertIn("Verificação pulada: achei seu nome ou um fato seu", saida)
+        self.assertIn("Não pedi a conferência de outra nuvem: achei seu nome ou um fato seu", saida)
 
     def test_sem_motivo_a_tela_nao_mostra_o_aviso_de_pulo(self):
         _, _, saida = rodar(["usar groq", "Explique o próton."])
-        self.assertNotIn("Verificação pulada", saida)
+        self.assertNotIn("Não pedi a conferência de outra nuvem", saida)
 
     def test_modo_local_nao_mostra_aviso_de_pulo(self):
         _, _, saida = rodar(["usar local", "Olá, QUANTUM. Meu nome é Flavio."])
-        self.assertNotIn("Verificação pulada", saida)
+        self.assertNotIn("Não pedi a conferência de outra nuvem", saida)
 
     def test_o_aviso_conta_que_se_apresentar_tambem_pula(self):
         _, _, saida = rodar(["usar groq"])

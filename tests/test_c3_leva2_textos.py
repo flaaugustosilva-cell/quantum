@@ -160,8 +160,9 @@ class TextosNoCodigo(unittest.TestCase):
         self.assertIn("({resultado.motivo})", self.codigo)
 
     def test_verificacao_pulada_continua_com_a_moldura_que_o_p3_confere(self):
-        self.assertIn("ℹ️ Verificação pulada: {TEXTO_VERIFICACAO_PULADA[motivo_pulo]}; ", self.codigo)
-        self.assertIn("nada foi enviado à outra nuvem.", self.codigo)
+        self.assertIn("ℹ️ Não pedi a conferência de outra nuvem: ", self.codigo)
+        self.assertIn("{TEXTO_VERIFICACAO_PULADA[motivo_pulo]}. ", self.codigo)
+        self.assertIn("Não mandei nada para lá.", self.codigo)
 
 
 if __name__ == "__main__":

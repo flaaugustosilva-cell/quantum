@@ -70,7 +70,7 @@ Quatro lacunas apareciam na auditoria de marco (`docs/auditoria_marco.md`):
      fato pessoal).
 - **Por quê:** fecha a assimetria apontada no achado B2 sem alterar o contrato das funções existentes
   (`motivo_bloqueio_a_outra_nuvem` e `bloqueia_envio_a_outra_nuvem`), preservando 100% dos testes golden de T4e e B5 e
-  exibindo ao Flavio `ℹ️ Verificação pulada: a pergunta ou a resposta parece ter <motivo>; nada foi enviado à outra nuvem.`.
+  exibindo ao Flavio `ℹ️ Verificação pulada: a pergunta ou a resposta parece ter <motivo>; nada foi enviado à outra nuvem.` (texto reescrito na v1.50.4 para `ℹ️ Não pedi a conferência de outra nuvem: a pergunta ou a resposta parece ter <motivo>. Não mandei nada para lá.`).
 
 ### D4 — Função `verificar` nas 4 ferramentas de `leitura_externa`
 

@@ -484,8 +484,8 @@ class TestFiltroP1NaVerificacaoCruzada(unittest.TestCase):
         )
         engine.verificar_com_outra_nuvem.assert_not_called()
         self.assertIn(
-            "Verificação pulada: a pergunta ou a resposta parece ter um número com formato de CPF; "
-            "nada foi enviado à outra nuvem.",
+            "Não pedi a conferência de outra nuvem: a pergunta ou a resposta parece ter "
+            "um número com formato de CPF. Não mandei nada para lá.",
             saida,
         )
 
@@ -496,8 +496,8 @@ class TestFiltroP1NaVerificacaoCruzada(unittest.TestCase):
         )
         engine2.verificar_com_outra_nuvem.assert_not_called()
         self.assertIn(
-            "Verificação pulada: a pergunta ou a resposta parece ter um endereço de e-mail; "
-            "nada foi enviado à outra nuvem.",
+            "Não pedi a conferência de outra nuvem: a pergunta ou a resposta parece ter "
+            "um endereço de e-mail. Não mandei nada para lá.",
             saida2,
         )
 

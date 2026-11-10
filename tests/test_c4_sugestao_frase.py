@@ -22,6 +22,12 @@ def validar(frase, por_que="O comando cve consulta falhas conhecidas.", digitado
     return sf.validar_sugestao(saida_do_modelo(frase, por_que), digitado, fatos)
 
 
+def _motor_com(frase):
+    motor = Mock()
+    motor.gerar_plano.return_value = {"texto": saida_do_modelo(frase)}
+    return motor
+
+
 class Comando(unittest.TestCase):
     def test_comando_exato_e_sinonimo(self):
         self.assertEqual(sf.interpretar_comando("melhorar frase quero o log4j"), ("texto", "quero o log4j"))
@@ -104,6 +110,38 @@ class Validacao(unittest.TestCase):
             with self.subTest(frase=frase):
                 self.assertEqual(validar(frase).motivo, "V3_proibido")
         self.assertEqual(validar("cve log4j", "Depois use usar nuvem para checar.").motivo, "V3_proibido")
+
+    def test_tentativa_2_comando_sem_argumento_vem_sozinho(self):
+        # Medição 1: o modelo sugeriu "fatos: por que o céu é azul" (`fatos` não aceita texto).
+        for frase in ("fatos: por que o céu é azul de dia", "fatos por que o céu é azul",
+                      "sistema, como está a memória", "ajuda com o log4j"):
+            with self.subTest(frase=frase):
+                self.assertIsNone(validar(frase, digitado="por que o céu é azul de dia").frase)
+        for frase in ("sistema", "ajuda", "fatos"):
+            with self.subTest(frase=frase):
+                self.assertIsNone(validar(frase, digitado="mostra o que você sabe de mim").motivo)
+
+    def test_tentativa_2_palavra_fixa_do_comando_nao_conta_como_assunto_novo(self):
+        # Medição 1: `audio explicar` foi recusado por V7 (a palavra "explicar" não estava no texto).
+        resultado = validar("audio explicar", digitado="o som do computador parou de funcionar")
+        self.assertIsNone(resultado.motivo)
+        self.assertEqual(validar("audio bolo", digitado="o som do computador parou").motivo, "V7_assunto")
+
+    def test_recusa_guarda_a_candidata_so_para_a_medicao(self):
+        resultado = validar("criar nota log4j")
+        self.assertIsNone(resultado.frase)
+        self.assertEqual(resultado.candidata, "criar nota log4j")
+        self.assertIsNone(validar("cve log4j").candidata)
+        self.assertNotIn("criar nota", sf.sugerir(_motor_com("criar nota log4j"), DIGITADO))
+
+    def test_prompt_diz_que_pergunta_de_conhecimento_nao_vira_comando(self):
+        prompt = sf.montar_prompt("me explica o que é entropia")
+        self.assertIn("NÃO é pedido de comando", prompt)
+        self.assertIn("SEM comando", prompt)
+        # O exemplo do prompt não pode ser uma das 20 frases da medição (senão seria decorar a prova).
+        import avaliar_sugestao as av
+        for caso in av.carregar_casos():
+            self.assertNotIn(caso["texto"], sf.montar_prompt("x"))
 
     def test_v3_variacoes_que_o_main_aceita(self):
         # A1 da revisão: o `main.py` aceita `verificar desligada`, `pensar ligadas`...

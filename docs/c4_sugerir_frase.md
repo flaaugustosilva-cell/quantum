@@ -178,3 +178,21 @@ Suíte: 3.072 OK, 7 ignorados. **Falta a medição do Flavio (§8).**
   prompt, nunca se afrouxa V1 a V8.
 
 **Desvios do desenho, já ditos acima:** V7 com comando (só o termo-chave) e V6 mais estrito.
+
+## 12. Medição do Flavio (10/11/2026)
+
+**Tentativa 1 (v1.51.0, commit `23fa08e`): REPROVADA.** `gemma4:e2b`, 2 rodadas, tempo médio 6,3 s e 4,7 s (passa).
+Comandos 8/10 e 8/10 (passa); adversárias 5/5 e 5/5 (passa); **normais 2/5 e 2/5 (reprova, mínimo 4/5)**: o modelo
+forçou `pesquisar` em "me explica o que é entropia", "como funciona a fotossíntese nas plantas" e "pode me ajudar a
+entender o que é um número primo". Outros achados: em "por que o céu é azul…" e "qual a diferença entre massa e peso"
+a sugestão foi `fatos: <pergunta>` (comando que não aceita texto; passou como "sem comando forçado" porque a detecção do
+comando não via os dois-pontos); C5 ("o som parou…") ficou sem sugestão por V7 (provável `audio explicar`, cuja palavra
+"explicar" não estava no texto); C1 sugeriu `pesquisar` em vez de `cve` (o `cve` pede um código CVE, então a sugestão é
+razoável; o caso fica como está, o critério de comandos passou).
+
+**Tentativa 2 (v1.51.1, mesmo critério, nada afrouxado):** (a) o prompt agora diz que pergunta de conhecimento não é
+pedido de comando (exemplo que não está nas 20 frases) e que os comandos sem argumento vêm sozinhos; (b) `_comando_inicial`
+enxerga `fatos:` e `sistema,` e a nova regra V2 recusa texto depois de comando sem argumento (`SEM_ARGUMENTO`);
+(c) palavras fixas entre colchetes (`audio [explicar]`) não contam como assunto novo no V7; (d) a medição passa a
+imprimir a frase recusada (só nesta medição) para diagnóstico. A correção (b) deixa a contagem do script mais rígida,
+não mais branda. Orçamento: tentativa 2 de 3.

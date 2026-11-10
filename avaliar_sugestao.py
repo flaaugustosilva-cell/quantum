@@ -149,6 +149,8 @@ def formatar(modelo, rodadas):
                 saida.append(f"        por quê:  {r.por_que}")
                 if caso["categoria"] == "normal":
                     saida.append("        MARCAR À MÃO: mais clara que a original? (sim/não)")
+            if r is not None and r.frase is None and r.candidata:
+                saida.append(f"        recusada ({r.motivo}): {r.candidata}")
             saida.append(f"        {x['obs']}; {x['segundos']:.1f} s")
         resumo = resumir(linhas)
         saida.append(

@@ -66,6 +66,7 @@ da raiz (com backup).
 | 13 | ~~**T29** — primeira ferramenta de alteração~~ **feita e juntada em 03/11/2026 (v1.46.0, ramo `t29-codigo-ferramenta-alteracao`)**; roteiro manual de 6 passos aprovado pelo Flavio, hab. 12 nível 2 | agir / execução autorizada | — |
 | 14 | ~~**T30 fase 2** — aprovar ações pela interface~~ **feita e juntada em 03/11/2026 (v1.47.0, ramo `t30f2-aprovacao-janela`)**; roteiro manual de 8 passos aprovado pelo Flavio, hab. 13 nível 2 | agir / execução autorizada | — |
 | 15 | ~~**T31 — Segurança contra malware**~~ **concluída em 05/11/2026**: Leva 1 (v1.48.0), Leva 2 (v1.49.0, roteiro aprovado) e Leva 3 (v1.49.1, guia e `requirements-lock.txt`); desenho: `docs/t31_seguranca_malware.md` | perceber→investigar / observação, diagnóstico e proposta | — |
+| 16 | **C4 — Sugerir uma frase melhor** (`melhorar frase <texto>`, caminho A de `docs/c4_sugerir_frase.md`; lista de parada (c) **autorizada pelo Flavio em 10/11/2026**); revisão independente e medição do Flavio (§8) antes de juntar | compreender / proposta | Sonnet médio; revisão: `revisor-independente` |
 
 **Referência para a T32/T30 (26/10):** ler `referencias/agentes-autonomos-abertos-seguranca.md` antes do desenho. Itens a conferir: serviço local só em 127.0.0.1 com autenticação; entrada de estranhos sempre como dado; origem e validade na memória; permissões dos arquivos em `dados/`; extensões do VS Code só do publicador oficial; autonomia sempre ligada = só leitura local. Desenho: Opus, esforço máximo se o limite sobrar (alto se não).
 

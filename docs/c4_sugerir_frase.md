@@ -154,3 +154,5 @@ tentativas (ajustar prompt ou catálogo; nunca afrouxar V1–V8). Três reprova�
 A implementação faz o modelo local ver uma frase nova (o texto do `melhorar frase`) com instruções novas, e por isso
 cai na lista de parada (c). **Recomendação: sim, implementar o caminho A** como descrito, com revisão independente e a
 medição do §8 antes de juntar.
+
+**Resposta do Flavio (10/11/2026): sim.** Caminho A autorizado; item 16 da "Ordem única de trabalho" no `BACKLOG.md`.

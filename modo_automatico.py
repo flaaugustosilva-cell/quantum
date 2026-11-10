@@ -582,8 +582,9 @@ def criar_ferramenta_subir_modo_automatico(
         if callable(simular_callback):
             return simular_callback(hash_pergunta)
         return (
-            f"Enviaria só a pergunta atual (SHA-256 {hash_pergunta[:12]}…) ao "
-            f"{DESTINO_SUBIDA} ({MODELO_NUVEM_AUTOMATICO}), sem histórico, sem fatos "
+            f"Enviaria a pergunta atual (SHA-256 {hash_pergunta[:12]}…) ao "
+            f"{DESTINO_SUBIDA} ({MODELO_NUVEM_AUTOMATICO}), dentro do prompt fixo do "
+            "QUANTUM (as regras de sempre, sem nada seu): sem histórico, sem fatos "
             "e sem seu nome."
         )
 

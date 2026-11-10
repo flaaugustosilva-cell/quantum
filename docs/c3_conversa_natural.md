@@ -235,6 +235,6 @@ Fica igual, de propósito: `Executar? (s/n): `, `Para executar, digite exatament
 
 Feita como no desenho (só texto, nenhum `escrever` mudou de lugar ou condição). Três diferenças:
 - A moldura `ℹ️ Verificação pulada: …; nada foi enviado à outra nuvem.` ficou igual na Leva 2; foi reescrita depois (09/11/2026, v1.50.4) para `ℹ️ Não pedi a conferência de outra nuvem: <motivo>. Não mandei nada para lá.`, com `test_p3_*` e `test_b5_*` atualizados no mesmo ramo.
-- A simulação do modo automático (`main.py`) passou a dizer que o envio leva também o prompt fixo. A simulação padrão de `modo_automatico.py` (linha ~585) ainda diz "só a pergunta atual" (arquivo que governa; fica para tarefa própria).
+- A simulação do modo automático (`main.py`) passou a dizer que o envio leva também o prompt fixo. A simulação padrão de `modo_automatico.py` (linha ~585) dizia "só a pergunta atual"; foi alinhada à do `main.py` em 09/11/2026 (v1.50.5): "a pergunta atual, dentro do prompt fixo do QUANTUM (as regras de sempre, sem nada seu)".
 - O aviso da verificação ganhou duas garantias já verdadeiras no código e antes não escritas (dado sensível; nome dito há pouco nesta nuvem), e o aviso do Plano B diz que a outra nuvem só reaproveita o que já tinha recebido (a revisão independente apontou que "só a pergunta atual, sem histórico" era inexato).
 Resto de `fontes_cientificas.py:61` ("Diga o que pesquisar" na função da fonte) não foi tocado: o caminho que o Flavio vê passa pelo `main.py`.

@@ -316,7 +316,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.50.3"
+VERSAO = "1.50.4"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -4862,8 +4862,9 @@ class Nucleo:
             )
             if motivo_pulo is not None:
                 escrever(
-                    f"ℹ️ Verificação pulada: {TEXTO_VERIFICACAO_PULADA[motivo_pulo]}; "
-                    "nada foi enviado à outra nuvem.\n"
+                    "ℹ️ Não pedi a conferência de outra nuvem: "
+                    f"{TEXTO_VERIFICACAO_PULADA[motivo_pulo]}. "
+                    "Não mandei nada para lá.\n"
                 )
 
         if verificacao_interrompida:

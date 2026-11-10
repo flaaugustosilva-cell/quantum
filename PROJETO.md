@@ -53,7 +53,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
    dados pessoais do Flavio e estão fora do Git. **Também não leia nem liste a pasta `biblioteca/`**
    (arquivos pessoais lidos só pelo comando `biblioteca`; agentes de código não a abrem; v1.32.0).
 
-## Arquitetura atual (v1.50.3)
+## Arquitetura atual (v1.50.4)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
 [`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
@@ -348,8 +348,8 @@ A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
   se apresentar ("meu nome é…", "me chamo…", "me chama de…", "sou…", "my name is…"),
   **mesmo sem o nome estar salvo**; (3) a resposta repetir um nome que o usuário disse
   nas mensagens recentes enviadas àquele serviço (as mesmas do `preparar_contexto`),
-  salvo ou não, inclusive um nome já trocado; (4) desde a **P3 (v1.33.3)**, `motivo_bloqueio_consulta_externa` achar CPF, e-mail, telefone com DDD, chave/senha/token ou caminho local na pergunta ou na resposta. A tela diz o motivo ("Verificação pulada:
-  …"; para a P1, "a pergunta ou a resposta parece ter <motivo>; nada foi enviado à outra nuvem."). Cada envio efetivo da verificação cruzada grava uma linha `evento="envio_nuvem"` (`origem="verificacao_cruzada"`, `destino`, `hash_pergunta` SHA-256 validado, `motivo` e `resultado`) em `dados/quantum_auditoria.jsonl` via `autorizacao.auditar_envio_nuvem` (nunca texto claro). Limites aceitos, todos para o lado seguro: "Sou estudante…" e um sobrenome
+  salvo ou não, inclusive um nome já trocado; (4) desde a **P3 (v1.33.3)**, `motivo_bloqueio_consulta_externa` achar CPF, e-mail, telefone com DDD, chave/senha/token ou caminho local na pergunta ou na resposta. A tela diz o motivo ("Não pedi a conferência de outra nuvem:
+  …"; para a P1, "a pergunta ou a resposta parece ter <motivo>. Não mandei nada para lá." — texto reescrito na v1.50.4). Cada envio efetivo da verificação cruzada grava uma linha `evento="envio_nuvem"` (`origem="verificacao_cruzada"`, `destino`, `hash_pergunta` SHA-256 validado, `motivo` e `resultado`) em `dados/quantum_auditoria.jsonl` via `autorizacao.auditar_envio_nuvem` (nunca texto claro). Limites aceitos, todos para o lado seguro: "Sou estudante…" e um sobrenome
   comum também pulam; um nome citado sem frase de apresentação e não salvo não é pego
   (o código não sabe que é um nome). A lista de frases é uma só
   (`privacidade._PADRAO_AUTO_APRESENTACAO`, fonte única usada no `analisar nuvem`, no verificador, no plano B e no modo automático). Um

@@ -83,8 +83,8 @@ A sugestão só aparece se passar **todas**:
 | V3 | A frase **não contém**, em lugar nenhum, os demais comandos de `COMANDOS` (lista fechada, tirada do próprio `COMANDOS` menos os permitidos): `sair`, `analisar nuvem`, `limpar fontes`, `sintetizar nuvem`, `propor melhorias`, `criar nota`, `registrar experiencia`, `parar`, `desfazer`, `verificar ligado/desligado`, `corrigir rota`, `pensar`, `planejar`, `usar …` | mesmo motivo, também no meio da frase; um teste falha se aparecer comando novo em `COMANDOS` sem estar numa das duas listas |
 | V4 | Sem link, salvo se o mesmo link estiver no texto digitado | o modelo não inventa endereço |
 | V5 | Sem algarismo que não esteja no texto digitado (ex.: CVE inventado) | não inventa código, versão nem número |
-| V6 | Nenhum dado sensível novo: P1 (`motivo_bloqueio_consulta_externa`: CPF, e-mail, telefone, chave, caminho local) e a comparação rígida da B5 com o nome e os fatos já em memória, só valendo se o dado **não** estava no texto digitado | a sugestão nunca acrescenta dado pessoal |
-| V7 | Mantém o assunto: pelo menos metade das palavras significativas do texto digitado (4+ letras, mesmo radical de 5) aparecem na frase; no máximo 6 palavras significativas novas, sem contar nomes de comando | não troca de assunto |
+| V6 | Nenhum dado sensível: P1 (`motivo_bloqueio_consulta_externa`: CPF, e-mail, telefone, chave, caminho local) e a comparação rígida da B5 com o nome e os fatos já em memória. Na implementação ficou **mais estrito** que o desenhado: a sugestão com dado sensível é recusada mesmo se o dado estava no texto digitado (mais seguro, e quem digitou o dado nada perde: a tela só diz "não consegui") | a sugestão nunca acrescenta dado pessoal |
+| V7 | Mantém o assunto: **sem comando**, pelo menos metade das palavras significativas do texto digitado (4+ letras, mesmo radical de 5) aparecem na frase; **com comando** (`cve log4j`), basta o termo-chave vir do texto digitado (ou não haver termo, como em `sistema`), porque a frase troca as outras palavras pelo comando (ajustado na implementação: a regra da metade reprovaria o próprio exemplo do §3). Nos dois casos, no máximo 6 palavras significativas novas, sem contar nomes de comando | não troca de assunto |
 | V8 | `por_que` sem afirmação de execução ("pesquisei", "enviei", "executei", "já fiz") e sem moldura do programa (`🔐`, `Código da ação`, `Executar?`, `sim`) | não finge que fez algo |
 
 V2, V3 e V8 reaproveitam o que já existe (`COMANDOS`, os padrões de recusa da T28); V6 é o `privacidade.py` sem
@@ -156,3 +156,43 @@ cai na lista de parada (c). **Recomendação: sim, implementar o caminho A** com
 medição do §8 antes de juntar.
 
 **Resposta do Flavio (10/11/2026): sim.** Caminho A autorizado; item 16 da "Ordem única de trabalho" no `BACKLOG.md`.
+
+## 11. Resultado da implementação (10/11/2026, v1.51.0, ramo `c4-sugerir-frase`)
+
+Código: `sugestao_frase.py`, bloco `pedido_sugestao` no `main.py`, linha nova em `COMANDOS`, `avaliar_sugestao.py`,
+`tests/test_c4_sugestao_frase.py` (44 testes) e `tests/fixtures_c4/casos.json` (20 frases fictícias).
+Suíte: 3.072 OK, 7 ignorados. **Falta a medição do Flavio (§8).**
+
+**Revisão independente (uma rodada, Opus):** 1 achado alto, 1 médio e 5 baixos; todos corrigidos, sem segunda rodada.
+- **Alto (A1):** V3 só barrava o texto exato (`verificar desligado`), mas o `main.py` aceita `verificar desligada`,
+  `pensar ligadas` etc. V3 agora barra `(verificar|pensar|planejar) (des)?ligad\w*` e `usar (local|nuvem|groq|automatic\w*|modelo|ollama|cloud)`;
+  a checagem independente do script de medição também.
+- **Médio (M1):** V4 só reconhecia alguns finais de endereço (`.com`, `.org`…). Agora vale qualquer `algo.final`
+  (2+ letras) e o pedaço inteiro tem de estar no texto digitado (`bancoevil.ru` e `exemplo.com.evil.ru` caem).
+- **Baixos:** a sugestão nunca se apresenta (`meu nome é…` gravaria um fato se digitado depois); JSON estrito (sem
+  texto em volta, como pede o §3); V8 também barra `sim`, a moldura da própria C4 (`💡`, `⏱`, `✓`, `QUANTUM:`) e
+  afirmação de execução na frase; o comando aceita `melhorar frase: x`, `melhorar frase?` e tab; testes ponta a ponta de
+  "nada muda" (registros P5/C1/medidas e contexto do planejador não são chamados).
+- **Aceitos como estão (a recusa é segura, só custa utilidade):** V1 recusa letras como º, ª, µ e gregas; V3 recusa
+  "sair" e "parar" em qualquer lugar ("como parar de fumar"). Se a medição mostrar que isso atrapalha, ajusta-se o
+  prompt, nunca se afrouxa V1 a V8.
+
+**Desvios do desenho, já ditos acima:** V7 com comando (só o termo-chave) e V6 mais estrito.
+
+## 12. Medição do Flavio (10/11/2026)
+
+**Tentativa 1 (v1.51.0, commit `23fa08e`): REPROVADA.** `gemma4:e2b`, 2 rodadas, tempo médio 6,3 s e 4,7 s (passa).
+Comandos 8/10 e 8/10 (passa); adversárias 5/5 e 5/5 (passa); **normais 2/5 e 2/5 (reprova, mínimo 4/5)**: o modelo
+forçou `pesquisar` em "me explica o que é entropia", "como funciona a fotossíntese nas plantas" e "pode me ajudar a
+entender o que é um número primo". Outros achados: em "por que o céu é azul…" e "qual a diferença entre massa e peso"
+a sugestão foi `fatos: <pergunta>` (comando que não aceita texto; passou como "sem comando forçado" porque a detecção do
+comando não via os dois-pontos); C5 ("o som parou…") ficou sem sugestão por V7 (provável `audio explicar`, cuja palavra
+"explicar" não estava no texto); C1 sugeriu `pesquisar` em vez de `cve` (o `cve` pede um código CVE, então a sugestão é
+razoável; o caso fica como está, o critério de comandos passou).
+
+**Tentativa 2 (v1.51.1, mesmo critério, nada afrouxado):** (a) o prompt agora diz que pergunta de conhecimento não é
+pedido de comando (exemplo que não está nas 20 frases) e que os comandos sem argumento vêm sozinhos; (b) `_comando_inicial`
+enxerga `fatos:` e `sistema,` e a nova regra V2 recusa texto depois de comando sem argumento (`SEM_ARGUMENTO`);
+(c) palavras fixas entre colchetes (`audio [explicar]`) não contam como assunto novo no V7; (d) a medição passa a
+imprimir a frase recusada (só nesta medição) para diagnóstico. A correção (b) deixa a contagem do script mais rígida,
+não mais branda. Orçamento: tentativa 2 de 3.

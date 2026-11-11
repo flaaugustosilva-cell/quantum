@@ -66,6 +66,7 @@ from analise_nuvem import (
 import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
 import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
 import triagem_link  # T31: triagem de link por regras fixas (só alerta)
+import sugestao_frase  # C4: `melhorar frase`, sugestão do modelo local só na tela
 import seguranca_pc  # T31 Leva 2: estado da proteção do Windows (só leitura de configuração)
 import conferir_arquivo  # T31 Leva 2: SHA-256 e tipo de um arquivo de Downloads (só leitura)
 import notas  # T29: criar uma nota nova em notas/ (alteração reversível, pelo portão)
@@ -316,7 +317,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.50.5"
+VERSAO = "1.51.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -4126,6 +4127,21 @@ class Nucleo:
             return True
         if _PADRAO_CRIAR_NOTA_QUASE.fullmatch(sem_acentos(entrada)) and len(entrada) <= 60:
             escrever(f"\n{notas.TEXTO_USO}\n")
+            return True
+        # C4: `melhorar frase <texto>` (ou `sugerir frase`): o modelo LOCAL fixo sugere uma frase
+        # melhor, só na tela. Não é ação (não passa pelo portão); a frase e a sugestão não vão à
+        # memória, aos fatos, ao contexto do planejador, aos registros, à auditoria nem à nuvem.
+        pedido_sugestao = sugestao_frase.interpretar_comando(entrada)
+        if pedido_sugestao is not None:
+            if pedido_sugestao[0] == "uso":
+                escrever(f"\n{sugestao_frase.TEXTO_USO}\n")
+            elif self.portao.freio_acionado:
+                escrever(f"\n🛑 {sugestao_frase.TEXTO_FREIO}\n")
+            else:
+                try:
+                    escrever(f"\n{sugestao_frase.sugerir(self.engine, pedido_sugestao[1], self.fatos)}\n")
+                except KeyboardInterrupt:
+                    escrever("\nSugestão interrompida; nada foi executado.\n")
             return True
         # T28 (D6): `propor melhorias` exato vai ao portão; formas parecidas recebem um
         # texto fixo e NUNCA chegam ao modelo da conversa nem ao planejador.

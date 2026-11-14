@@ -28,7 +28,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2 | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
-| 2 | **Corrigir a C2** (erro 6.1): teste que reproduz, tirar a sugestão "nuvem", limite de 1.000 casos, fixar o modelo da classificação | decidir→verificar / observação | 18 | 85%–95%; baixo a médio | Sonnet médio; revisão Opus, 1 rodada |
+| 2 | ~~**Corrigir a C2** (erro 6.1)~~ **feita em 14/11/2026 (v1.51.2, ramo `c2-corrigir-sugestao-nuvem`)** | decidir→verificar / observação | 18 | — | — |
 | 3 | **Enxugar a leitura obrigatória:** `PROJETO.md` só com as regras (meta 15 KB), detalhe em `docs/regras/`; `BACKLOG.md` com esta ordem | nenhuma | — | 80%–90%; médio | Sonnet baixo; revisão Opus alto |
 | 4 | **Base do Project:** decidir o que fica nela (decisão E) | nenhuma | — | —; baixo | Feito no chat, sem código |
 

@@ -578,21 +578,6 @@ Concluído em 29/10/2026 (v1.44.0, ramo `grav1-estudo-gravidade`):
 - **Comando:** `gravidade [mapa|calcular|constantes|<abordagem>]` e reconhecimento determinístico de propostas A2 em linguagem natural.
 - **Testes e documentação:** +27 testes unitários e de integração em `tests/test_grav1_gravidade.py` (suíte: 2.440 OK, 2 ignorados). Desenho: `docs/grav1_estudo_gravidade.md`.
 
-## Tarefa 2 — Corrigir o erro da C2 (revisão de 11/11/2026, seção 6.1; gravidade média)
-
-- **Onde:** `main.py` linhas 4546–4571 (a sugestão troca a porta para nuvem) e 2089–2117 (`_validar_subida_pendente`).
-- **O que acontece (achado lendo, não rodando):** a sugestão por casos só é consultada quando o porteiro (`decidir_rota`)
-  já respondeu "pergunta comum". Se o modelo local sugerir `nuvem_automatica`, o programa escreve "↑ Vai subir ao Ollama
-  Cloud…" e chama o portão. A simulação chama `decidir_rota` de novo para a mesma frase e exige "nuvem" (linha 2116);
-  como volta "pergunta comum", a simulação sempre falha.
-- **Efeito:** a tela mostra "A simulação falhou (ValueError)"; a auditoria grava `decisao: negada`, como se o Flavio
-  tivesse recusado; a resposta sai do local depois de uma chamada a mais. Nada sai do computador.
-- **Medição da C2 (+60 p.p.):** mediu a classificação da rota, não o caminho completo; os acertos "nuvem" não executam no programa real.
-- **Teste existente:** `tests/test_c2_reaproveitamento.py` (perto da linha 447) só cobre "local rápido", com portão simulado.
-- **Correção:** começar escrevendo o teste que reproduz o erro; a C2 passa a sugerir só entre rápido e inteligente
-  (a outra opção, fazer a sugestão valer, aumenta o que pode ir à nuvem e cai na lista de parada (c)). Incluir no mesmo
-  ramo os dois primeiros itens da lista de defeitos menores de 11/11/2026, em "Depois".
-
 ## Depois
 
 - **AUD3 (feita em 06/11/2026: drivers de som e avisos; faltam eventos de erro, dispositivo padrão e modo exclusivo, que pedem biblioteca nova ou `subprocess` e decisão do Flavio; origem: caso real do Flavio no AUD2):** o `audio` diz OK quando o Windows vê tudo certo mas as mídias não tocam. Ampliar, só leitura: fabricante, versão e data do driver de som (avisar data futura ou driver genérico da Microsoft no lugar do original do fabricante), eventos de erro de áudio recentes, dispositivo padrão e modo exclusivo; volume e mudo por programa só com decisão do Flavio sobre dependência nova. Estimativa: 65%–80% para a parte do driver (poucos casos parecidos: AUD1 e AUD2). Instalar driver ou reiniciar serviço exige administrador e portão (T29 em diante); fica para depois, só com pedido dele.
@@ -953,9 +938,7 @@ falha crítica.
 
 - **T29, revisão independente (30/10/2026, v1.46.0), itens baixos que ficaram:** (a) corrida entre conferir e abrir/remover (criação e desfazer) segue aberta como em "Limites conhecidos da biblioteca"; correção futura: abrir a pasta por handle. (b) Janela pequena de Ctrl+C logo depois de `_criar_exclusivo` voltar, ou no portão antes de guardar o recibo, deixa a nota sem recibo (o Flavio apaga à mão). (c) O `_PADRAO_CRIAR_NOTA_QUASE` pode capturar conversa curta como "salvar a nota 9 de física" (texto fixo; sem dano). (d) Não confirmado no Windows real: `CREATE_NEW` sobre atalho quebrado e atalhos de arquivo (os 2 testes foram pulados nesta máquina); conferir no roteiro. (e) A `ferramentas/notas/` futura não é proibida na auditoria do código (só `notas/` da raiz é).
 
-- **Defeitos menores da revisão de 11/11/2026, seção 6.9 (registrado, NÃO feito; os dois primeiros entram na tarefa 2).**
-  - `reaproveitamento_casos.py:234`: o limite de 1.000 casos pega os **mais antigos** e para; depois de 1.000, casos e correções novos são ignorados.
-  - `ai_engine.py:426`: a classificação de rota da C2 usa o modelo local carregado na hora, que pode ser o `gemma3:1b`; a medição foi com o `gemma4:e2b`.
+- **Defeitos menores da revisão de 11/11/2026, seção 6.9 (registrado, NÃO feito; os dois primeiros foram corrigidos na tarefa 2, v1.51.2).**
   - `main.py:3340`: o banco de casos é relido do disco (memória inteira) depois de cada resposta roteada; o custo cresce com a memória.
   - `autorizacao.py:634`: aprovação devolve `(True, "negada")` (rótulo errado, sem efeito); a auditoria não tem evento "aprovada" nem encadeamento que denuncie linha apagada (a tarefa 21 trata).
   - `main.py:396`: `salvar_fatos` grava direto no arquivo; queda no meio corrompe (o `.bak` guarda a versão anterior).

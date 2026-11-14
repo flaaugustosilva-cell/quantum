@@ -317,7 +317,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.51.1"
+VERSAO = "1.51.2"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -4559,16 +4559,10 @@ class Nucleo:
                         if rota_sug == "local_rapido":
                             porta = PORTA_LOCAL_RAPIDO
                             motivo = "sugestão por casos semelhantes: local rápido"
-                        elif (
-                            rota_sug == "nuvem_automatica"
-                            and self.estado_automatico.ligado
-                            and tem_chave
-                            and not getattr(self.estado_automatico, "subida_suspensa", False)
-                            and not getattr(self.estado_automatico, "freio_acionado", False)
-                            and getattr(self.estado_automatico, "subidas_realizadas", 0) < getattr(self.estado_automatico, "limite_subidas", 20)
-                        ):
-                            porta = PORTA_NUVEM
-                            motivo = "sugestão por casos semelhantes: subida à nuvem"
+                        # Erro 6.1 (revisão de 11/11/2026): a C2 só escolhe entre
+                        # rápido e inteligente. Uma sugestão "nuvem" nunca vale: o
+                        # portão exige que o porteiro (decidir_rota) diga "nuvem" e
+                        # numa pergunta comum ele nunca diz.
                 if porta == PORTA_LOCAL_RAPIDO and self.planejador_ligado:
                     # I2: com o planejador ligado (sempre o MODELO_PLANEJADOR),
                     # o chat não troca para o modelo rápido: trocar de modelo a

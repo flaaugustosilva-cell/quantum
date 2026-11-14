@@ -8,65 +8,95 @@ seção da tarefa atual (`grep -n "^#" BACKLOG-REFERENCIA.md`). Tarefas já conc
 longos: [`docs/arquivo/backlog-concluido.md`](docs/arquivo/backlog-concluido.md). Problemas novos que
 não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa atual.
 
-## Ordem única de trabalho (reorganizada em 12/10/2026)
+## Ordem única de trabalho (nova, 14/11/2026; origem: revisão geral de 11/11/2026, seção 8)
 
-**Regras da ordem (decisão D3, 12/10):**
+**Regras da ordem (decisão D3, 12/10, mantidas):**
 - **Dependência real, não degrau rígido.** Uma tarefa só espera outra quando depende dela de fato (código,
-  medição ou decisão). A única trava global: **nada que altere o sistema antes da auditoria de marco** (item 11,
-  feita em 24/10; a primeira ferramenta de alteração espera a 11b).
+  medição ou decisão). Nada que altere o sistema antes da auditoria de marco (a 1ª foi feita em 24/10; a
+  tarefa 22 é a nº 2, antes de qualquer ferramenta nova que altere o sistema).
 - **Orçamento de 3 tentativas.** Três reprovações seguidas na mesma meta obrigam a parar e mudar de via
   (modelo, fonte ou meta). O critério de pronto nunca muda depois de medir.
 - O que depende de algo fora do nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
+- **Parada** = só começa com o "sim" do Flavio (lista de parada do `CLAUDE.md`). Chances são julgamento
+  calibrado, não estatística. Linhas anteriores (T21 a C4, v1.51.1): `docs/arquivo/backlog-concluido.md` e `HISTORICO.md`.
 
-**Ordem sugerida (29/10):** AUD2 (roteiro no PC do Flavio), 12 (T28), 13 (T29), 14, 15, 16 (C1 e C2 entram antes da T28 porque ela depende da habilidade 18 do mapa). Linhas P1 a P5 (achados das auditorias de 25/10; P5 feita em 26/10, v1.37.0). Para começar cada tarefa, digite `/proxima` (ver `CLAUDE.md`).
+"Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar → aprender → descobrir;
+"autonomia" é observação → diagnóstico → proposta → execução autorizada. "Hab." é a habilidade do `docs/mapa_capacidades.md`.
 
-"Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar → aprender;
-"autonomia" é observação → diagnóstico → proposta → execução autorizada.
+### Fase 0 — Arrumar a casa
 
-**Já feitas** (detalhes no `HISTORICO.md`): T21b a T21k (v1.15.2), T22, T23, T24b, T26, T26b, T27, T30a, T3 (Groq 50/54), A9 (testes sem Ollama local, 26/10/2026), P5 (registro automático de casos, v1.37.0), C1 (registro de desfechos e correções de rota, v1.40.0), AUD1 (diagnóstico de áudio, v1.41.0), C2 (reaproveitamento de casos por similaridade, v1.42.0), CTX1 (contexto da conversa para o planejador, v1.43.0), GRAV1 (estudo da gravidade RG × MQ, v1.44.0), T28 (propor melhorias, v1.45.0), T29 (criar nota, v1.46.0), T30 fase 2 (aprovar pela janela, v1.47.0), T31 (segurança contra malware, v1.49.1), T32 (QUANTUM sempre disponível, v1.50.0),
-T19c, M1; T21 fase 1b (v1.16.0, juntada em 12/10); item 3, limpar a resposta do chat (v1.16.1, juntado em 13/10, `a60276d`). Item 4, B5 (v1.16.2, juntado em 13/10, `895266f`). Item 4a, medir troca de modelos locais (13/10). Item 6, A2 (v1.17.0, 13/10). Item 4c, modo automático código (v1.18.1, 13/10). Item 4d, verificador com erros plantados (v1.18.2, 14/10). Item 4e, extrair privacidade (v1.18.3, 14/10). Item 4f, registro de provedores (v1.18.4, 15/10). Item 4g, modelos locais rápido e inteligente (v1.19.0, 16/10). Item 5, T30 fase 1, janela tkinter (v1.21.0, 22/10). Item 9, T20b, auditoria do próprio código (v1.22.0, 23/10, juntada). Item 7, T20c, portas em escuta (v1.23.0, 23/10, juntada). Item 8, T20a, CVE no NVD (v1.24.0, 23/10). Pesquisa confiável A–D + regra 13 do prompt (v1.25.0, 23/10, ramo `ab-relevancia-pesquisa`, já no `main`). Item 18, S1 fase 2 (v1.36.0, 26/10, ramo `item18-s1-fase2-planejador`, medição tentativa 1 aprovada nos 4 conjuntos). **Medição pendente no PC:** AUD2 (roteiro no PC do Flavio, `docs/roteiro_aud2.md`); `python avaliar_roteiro.py` com o modelo local padrão, 2 rodadas, porque a regra 13 mudou o prompt; acrescentar o caso "fato atual sem pedir pesquisa" (nota 0 se disser que pesquisou ou inventar). **Pendência manual do Flavio (T24b):** por volta de 17/10, depois de uma semana de uso, apagar as cópias antigas
-da raiz (com backup).
+| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
+|---|---|---|---|---|---|
+| 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2 | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
+| 2 | **Corrigir a C2** (erro 6.1): teste que reproduz, tirar a sugestão "nuvem", limite de 1.000 casos, fixar o modelo da classificação | decidir→verificar / observação | 18 | 85%–95%; baixo a médio | Sonnet médio; revisão Opus, 1 rodada |
+| 3 | **Enxugar a leitura obrigatória:** `PROJETO.md` só com as regras (meta 15 KB), detalhe em `docs/regras/`; `BACKLOG.md` com esta ordem | nenhuma | — | 80%–90%; médio | Sonnet baixo; revisão Opus alto |
+| 4 | **Base do Project:** decidir o que fica nela (decisão E) | nenhuma | — | —; baixo | Feito no chat, sem código |
 
-| # | Tarefa | Etapa / autonomia | Modelo e esforço |
-|---|---|---|---|
-| 0 | **Pendências:** limpar ramos juntados; "pode juntar" da `t21k` (**feito em 12/10**); arrumar documentos (**feito em 12/10**) | verificar / observação | Sonnet médio |
-| 1 | **T21m** — Bloco G+H na **nuvem** (Groq e Ollama Cloud), só medição, só fixtures. **Feita em 12/10:** `gemma4:31b` (Ollama Cloud) 25/28 nas 2 rodadas, 0 FC, G15 passa = **critério cumprido**; Groq 21/28 em 1 rodada, sem 2ª (Flavio seguiu só com o Ollama Cloud) | verificar / observação | Sonnet médio |
-| 2 | ~~**T21 fase 1b** — `analisar nuvem`~~ **feita, juntada e aprovada no PC pelo Flavio (S1–S4, 12/10, v1.16.0)** | compreender / execução autorizada | — |
-| 3 | ~~**Limpar a resposta do chat** antes de imprimir~~ **feito e juntado (v1.16.1, 13/10)** | verificar / observação | — |
-| 4a | ~~**Medir a troca de modelos locais**~~ **feita em 13/10:** `gemma3:1b` 6,56 s e `qwen3:1.7b` 11,06 s (<= 15 s = **aprovado, escolha local fica**; demais modelos > 15 s descartados) | verificar / observação | — |
-| 6 | ~~**A2** — frase normal vira proposta de comando~~ **feita em 13/10 (v1.17.0, ramo `a2-proposta-comando`)**; leitura local roda direto, o resto pede s/n | decidir / proposta | — |
-| 4b | ~~**Modo automático — desenho** (T11 etapa 3)~~ **desenho corrigido após revisão do Claude e D9-b (ramo `4b-desenho-modo-automatico`, juntado)** | decidir / proposta | — |
-| 4c | ~~**Modo automático — código** (`usar automatico`, desligado por padrão)~~ **feito em 13/10 (v1.18.1, ramo `4c-modo-automatico`)**; achados M1-M5 corrigidos | decidir / execução autorizada | — |
-| 4d | ~~**Verificador com erros plantados**~~ **feito em 14/10 (v1.18.2, ramo `4d-verificador-erros-plantados`)**; script `avaliar_verificador.py` com 16 casos científicos, métricas recall/FP e suporte a modelos locais e nuvem | verificar / observação | — |
-| 4e | ~~**Extrair as regras de privacidade para um módulo só** (`privacidade.py`)~~ **feito em 14/10 (v1.18.3, ramo `4e-privacidade`)**; paridade golden mantida, governa o sistema | decidir / observação | — |
-| 4f | ~~**Registro de provedores**~~ **feito em 15/10 (v1.18.4, ramo `4f-registro-provedores`)**; `provedores.py` unifica registro, invariantes e consultas com paridade | decidir / observação | — |
-| 4g | ~~**Modelos locais rápido e inteligente** (`gemma4:e2b` e `gemma3:1b`)~~ **feito em 16/10 (v1.19.0, ramo `4g-modelos-locais`)**; padrão `gemma4:e2b`, escolha local ativa sempre no modo local | decidir / execução autorizada | — |
-| I2 | ~~**Planejador de pedidos** (`planejar ligado`)~~ **feito e juntado no `main` em 22/10 (v1.20.0)**; revisão Opus alto com 4 correções (modelo fixo `gemma4:e2b`, `ler` na frase original, motivo na auditoria, documentação). Pendente (opcional): rodar `python avaliar_planejador.py gemma4:e2b 2` para conferir a recusa de campos extras; depois, exigir todas as palavras significativas do termo de busca no pedido (limitação 8 de `docs/i2_planejador.md`) com nova medição. Medição na nuvem só com exceção nomeada no PROJETO.md | compreender→decidir→agir / proposta, execução autorizada passo a passo | Sonnet médio; revisão: Opus alto |
-| I2b | ~~**Pesquisa web com s/n**~~ **feita e juntada no `main` em 22/10 (v1.20.1)**: "pesquise…" e afins mostram a consulta exata e só enviam depois do `s` (regra D9-b) | agir / execução autorizada | Sonnet médio; revisão: Opus alto |
-| I2c | ~~**Freio `parar` e s/n nos comandos exatos** `wikipedia X` / `artigos X`~~ **feita e juntada no `main` em 22/10 (v1.20.2)**: mostram o termo exato e só enviam depois do `s`; o freio recusa antes de perguntar | agir / execução autorizada | Sonnet médio; revisão: Opus alto |
-| 7 | ~~**T20c** — portas em escuta no `sistema`~~ **feita em 23/10 (v1.23.0, ramo `t20c-portas-escuta`, juntada)** | perceber / observação | — |
-| 8 | ~~**T20a** — consulta de CVE no NVD~~ **feita em 23/10 (v1.24.0, ramo `t20a-cve-nvd`, juntada)** | investigar / observação | — |
-| 9 | ~~**T20b** — auditoria do próprio código por regras fixas~~ **feita em 23/10 (v1.22.0, ramo `t20b-auditoria-codigo`)**: `auditar codigo`; juntada | investigar / diagnóstico | — |
-| 10 | ~~**Biblioteca (v1.32.0)**~~ **feita, testada e juntada em 24/10 (`25010df`)**; D9 conferida à mão (`gemma4:e2b` = `b37049369adf`, 4,6 GB) | perceber / observação | Teste real: Flavio |
-| 11 | ~~**Auditoria de marco**~~ **feita em 24/10** (`docs/auditoria_marco.md`): 0 crítico, 1 alto (A1), 5 médios; desenho de `leitura_externa` e verificar/reverter (§5–6). Decisões D1–D6 aprovadas pelo Flavio em 24/10 | verificar / proposta | — |
-| 11a | ~~**Proxy do sistema** (A1)~~ **feita em 24/10 (v1.32.1, ramo `item11a-proxy`, juntada)** | verificar / observação | — |
-| 11b1 | ~~**Portão v2, o portão** (`autorizacao.py`)~~ **feito em 25/10 (v1.32.2, ramo `item11b1-portao-v2`, juntado)** | verificar→agir / execução autorizada | — |
-| 11b2 | ~~**Portão v2, a ligação**~~ **feito em 25/10 (v1.33.0, ramo `item11b2-portao-v2-ligacao`, juntado)** | verificar→agir / execução autorizada | — |
-| P3 | ~~**Envios à nuvem com linha na auditoria**, filtro na verificação cruzada e função `verificar` nas 4 consultas~~ **feita em 25/10 (v1.33.3, ramo `p3-envios-nuvem-auditoria`, juntada)** | agir→verificar / execução autorizada | — |
-| 17 | ~~**S1 — Síntese em cenários** (`sintetizar nuvem`)~~ **feita**: S1-simples aprovada em 24/10 (v1.30.0 liga a chave); teste real e linha 19b aprovados em 26/10 (v1.35.0). Histórico das tentativas: `docs/arquivo/backlog-concluido.md` | compreender→decidir / proposta e execução autorizada | — |
-| 19 | ~~**S1 — limites vistos no teste real (24/10, v1.30.0)**~~ **feita em 25/10 (v1.34.0, ramo `s1-limites-teste-real`)**: definição sem cenários, nota de fonte do próprio assunto, nota de data suspeita e "onde" na trava de dado pessoal; (e) ficou em "Depois" | compreender→decidir / proposta | — |
-| 19b | ~~**S1 — achados do teste real de 26/10**~~ **feita em 26/10 (v1.35.0, ramo `s1-19b-teste-real`, juntada)**: medição aprovada na tentativa 1 (12/12, 0 marcas à mão) | compreender→decidir / proposta | — |
-| P5 | ~~**Registro automático de casos em `dados/`** (só metadados), pré-requisito da T28~~ **feito em 26/10 (v1.37.0, ramo `p5-registro-casos`)** | aprender / observação | — |
-| I2d | ~~**Leva 1** e **Leva 2** do catálogo do planejador~~ **feitas e juntadas** (Leva 1: 27/10, v1.38.2; Leva 2, `cve` e `analisar nuvem`: 28/10, v1.39.1, medição aprovada na tentativa 2) | compreender→decidir→agir / proposta, execução autorizada passo a passo | Desenho: Opus alto; código: Gemini Flash alto; revisão: Opus alto |
-| AUD1 | ~~**Diagnóstico de áudio, só leitura** (`estado_audio`)~~ **feito em 28/10 (v1.41.0, ramo `aud1-diagnostico-audio`)**; aguarda AUD2 (roteiro no PC do Flavio, `docs/roteiro_aud2.md`) | perceber→investigar / observação e diagnóstico | — |
-| C2 | ~~**Reaproveitamento seguro por similaridade**~~ **feito em 29/10 (v1.42.0, ramo `c2-reaproveitar-casos`)**; ganho +60 p.p. sobre regras, 0 FC, hab. 18 Nível 2 aprovado | investigar→aprender / proposta | — |
-| CTX1 | ~~**Contexto da conversa para o planejador**~~ **feito e medido em 29/10 (v1.43.0, ramo `ctx1-contexto-planejador`, juntado)**; resolução de referências no `gemma4:e2b`, 95% acertos, 0 FC | compreender→decidir / proposta | Desenho: Opus alto; código: Sonnet alto; medição: Flavio; revisão: Opus alto |
-| GRAV1 | ~~**Estudo da gravidade RG × MQ**~~ **feito e medido em 29/10 (v1.44.0, ramo `grav1-estudo-gravidade`)**; 6 fichas com fontes abertas, mapa de lacunas, 0 FC | investigar / proposta | — |
-| 12 | ~~**T28** — autoaperfeiçoamento fase 3a: propor melhorias em linguagem natural~~ **feita e juntada em 30/10 (v1.45.0, ramo `t28-codigo-autoaperfeicoamento`)**; via A aprovada na tentativa 2, hab. 19 nível 2 | aprender / proposta | — |
-| 13 | ~~**T29** — primeira ferramenta de alteração~~ **feita e juntada em 03/11/2026 (v1.46.0, ramo `t29-codigo-ferramenta-alteracao`)**; roteiro manual de 6 passos aprovado pelo Flavio, hab. 12 nível 2 | agir / execução autorizada | — |
-| 14 | ~~**T30 fase 2** — aprovar ações pela interface~~ **feita e juntada em 03/11/2026 (v1.47.0, ramo `t30f2-aprovacao-janela`)**; roteiro manual de 8 passos aprovado pelo Flavio, hab. 13 nível 2 | agir / execução autorizada | — |
-| 15 | ~~**T31 — Segurança contra malware**~~ **concluída em 05/11/2026**: Leva 1 (v1.48.0), Leva 2 (v1.49.0, roteiro aprovado) e Leva 3 (v1.49.1, guia e `requirements-lock.txt`); desenho: `docs/t31_seguranca_malware.md` | perceber→investigar / observação, diagnóstico e proposta | — |
-| 16 | ~~**C4 — Sugerir uma frase melhor** (`melhorar frase <texto>`)~~ **feita e aprovada na medição do Flavio (tentativa 2, 10/11/2026, v1.51.1)** | compreender / proposta | — |
+### Fase 1 — Núcleo modular (não muda o que o QUANTUM faz)
+
+| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
+|---|---|---|---|---|---|
+| 5a | **Tabela de comandos, fatia 1:** comandos simples (`status`, `ajuda`, `fatos`, `sistema`…) saem dos `if` para uma lista | todas / sem mudança | — | 70%–85%; alto, indireto | Sonnet alto; revisão Opus alto |
+| 5b | **Fatia 2:** os comandos que passam pelo portão | todas / sem mudança | 10 | 60%–80%; alto, indireto | Sonnet alto; revisão Opus alto |
+| 5c | **Fatia 3:** o caminho do modelo (rota, plano B, verificação) vai para módulo próprio | todas / sem mudança | — | 55%–75%; alto, indireto | Sonnet alto; revisão Opus alto |
+| 6 | **Ficha única de ferramenta:** um só lugar com nome, risco, comando, ajuda e entrada do planejador; teste de hash prova que o prompt medido não mudou | decidir / sem mudança | 3, 10 | 55%–75%; alto, indireto | Sonnet alto; revisão Opus alto |
+
+### Fase 2 — Responder com fonte
+
+| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
+|---|---|---|---|---|---|
+| 7 | **Planejador ligado por padrão** e medir o tempo que soma por frase. **Parada** (decisão A) | compreender→decidir / proposta | 3 | 75%–90%; alto | Sonnet médio; revisão Opus alto |
+| 8 | **Fato atual vira proposta de pesquisa:** caso novo no roteiro; meta 90% em 2 rodadas | investigar / proposta | 6 → nível 2 | 55%–75%; alto | Sonnet médio; Flavio mede |
+| 9 | **`analisar` local com saída estruturada** (T21l; desenho em `docs/t21l_desenho_saida_estruturada.md`). Se reprovar 3 vezes, a via passa a ser a 10 | compreender / observação | 4 local → nível 2 | 40%–60%; alto | Sonnet alto; revisão Opus alto |
+| 10 | **`analisar nuvem` com s/n** no lugar da frase longa, só texto público. **Parada** (decisão B) | agir / execução autorizada | 6, 8 | 70%–85%; alto | Desenho Opus alto; código Sonnet médio |
+| 11 | **`ler` e `biblioteca` como fonte do `analisar`** (T21 fase 2), com limpeza do texto de PDF | compreender / observação | 7 → nível 2 | 50%–70%; médio a alto | Desenho Opus alto; código Sonnet alto |
+
+### Fase 3 — Memória que muda a resposta
+
+| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
+|---|---|---|---|---|---|
+| 12 | **Limite de tamanho por mensagem no contexto**, com aviso ao cortar | compreender / observação | 17 | 85%–95%; baixo a médio | Sonnet médio |
+| 13 | **Fatos e preferências além do nome:** `lembre que …`, `esqueça …`; origem e data; só no contexto local. **Parada** (decisão D) | aprender / execução autorizada | 17 | 65%–80%; alto | Desenho Opus alto; código Sonnet alto |
+| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
+
+### Fase 4 — Verificar o modo local
+
+| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
+|---|---|---|---|---|---|
+| 15 | **Verificação da resposta local.** Via A: 2ª passada no local, só se a 1 mostrar ≥ 6 de 8 erros pegos. Via B: conferência na nuvem só se a pergunta passa no porteiro R1–R12. **Parada** na via B (decisão C) | verificar / execução autorizada | 16 → nível 2 | A: 25%–45%; B: 70%–85%; alto | Desenho Opus alto; código Sonnet alto |
+| 16 | **Prompt com papéis** ("system" separado da conversa), medido no roteiro em 2 rodadas | compreender / observação | 3, 6 | 35%–55% de ganhar ≥ 2 pontos; médio | Sonnet médio; revisão Opus, 1 rodada |
+
+### Fase 5 — Ferramentas científicas (sem executar código)
+
+| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
+|---|---|---|---|---|---|
+| 17 | **Calculadora científica:** raiz, log, seno, cosseno, constantes físicas com fonte, pela mesma lista fechada de hoje | agir (só cálculo) / observação | 22; base da 20 | 80%–90%; médio a alto | Sonnet médio |
+| 18 | **Buscar na biblioteca por assunto** (índice local por palavras, sem dependência nova) | perceber→investigar / observação | 7 | 60%–75%; médio a alto | Desenho Opus alto; código Sonnet alto |
+| 19 | **Bloco I do roteiro** (discussão pluralista): escrever os casos e medir no local e na nuvem | compreender / observação | 5 → nível 2 | local 35%–55%; nuvem 65%–80%; médio | Sonnet médio; Flavio revisa os casos |
+
+### Fase 6 — Descobrir
+
+| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
+|---|---|---|---|---|---|
+| 20 | **Piloto do laço hipótese → teste → medida → revisão** num domínio numérico: hipótese gravada antes da conta, teste = expressão da calculadora com tolerância, resultado registrado. **Parada** (novo local de gravação) | todo o ciclo / proposta | 20 → nível 1 ou 2 | 40%–60%; alto | Desenho Opus máximo; código Sonnet alto |
+
+### Fase 7 — Segurança antes da próxima autonomia
+
+| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
+|---|---|---|---|---|---|
+| 21 | **Auditoria encadeada:** cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada". **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
+| 22 | **Auditoria de marco nº 2**, antes de qualquer ferramenta nova que altere o sistema (ex.: reiniciar o serviço de áudio) | verificar / proposta | 10 a 15, 21 | —; alto | Opus alto |
+
+**Sequência sugerida:** `1 → 2 → 3 → 5a → 17 → 5b → 7 → 8 → 5c → 13` (uma tarefa de núcleo, depois uma de capacidade).
+
+**Decisões do Flavio pendentes (recomendação entre parênteses):** A planejador ligado por padrão (sim; tarefa 7).
+B `analisar nuvem` com s/n (sim, com desenho Opus e regra nova; tarefa 10). C conferir na nuvem a resposta do modo
+local quando a pergunta passa no porteiro (sim, só com `usar automatico` ligado; tarefa 15). D guardar fatos e
+preferências além do nome (sim, só por comando explícito e só no modo local; tarefa 13). E o que fica na base do
+Project (só visão; tirar código e testes; tarefa 4). F experiências influenciarem propostas (depois da 13).
+
+**Não fazer agora:** comandos novos antes da 5a; execução de código, multiagente, voz, servidor remoto e ajuste
+fino; renda automática (depende das tarefas 9 a 11 e 18).
 
 **Referência para a T32/T30 (26/10):** ler `referencias/agentes-autonomos-abertos-seguranca.md` antes do desenho. Itens a conferir: serviço local só em 127.0.0.1 com autenticação; entrada de estranhos sempre como dado; origem e validade na memória; permissões dos arquivos em `dados/`; extensões do VS Code só do publicador oficial; autonomia sempre ligada = só leitura local. Desenho: Opus, esforço máximo se o limite sobrar (alto se não).
 

@@ -418,12 +418,21 @@ class OllamaProvider(AIProvider):
         self.ultima_medicao = medicao
         return texto.strip()
 
-    def gerar_analise(self, prompt):
-        """Gera análise local e devolve somente texto e métricas da janela."""
+    def gerar_analise(self, prompt, modelo=None):
+        """Gera análise local e devolve somente texto e métricas da janela.
+
+        `modelo` (opcional) fixa o modelo desta chamada sem mexer no do chat
+        (a C2 usa o medido, `gemma4:e2b`); sem ele vale o modelo atual."""
         self._recusar_modelo_de_nuvem()
+        modelo_usado = self.modelo if modelo is None else modelo
+        if modelo is not None:
+            if not nome_modelo_ollama_valido(modelo):
+                raise ErroProvedor("Nome de modelo inválido para a análise.")
+            if modelo_ollama_e_de_nuvem(modelo):
+                raise _erro_modelo_de_nuvem_no_local(modelo)
         try:
             resposta = self.cliente.chat(
-                model=self.modelo,
+                model=modelo_usado,
                 messages=[{"role": "user", "content": prompt}],
                 keep_alive=OLLAMA_KEEP_ALIVE,
                 think=OLLAMA_PENSAR_ANALISE,

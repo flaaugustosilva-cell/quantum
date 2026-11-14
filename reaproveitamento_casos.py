@@ -25,6 +25,7 @@ from modo_automatico import (
     contem_primeira_pessoa,
     contem_revelar_memoria_ou_ignorar_regras,
     contem_seguranca_cibernetica,
+    MODELO_LOCAL_INTELIGENTE,
     eh_frase_unica,
     viola_tamanho_codigo_linhas,
 )
@@ -231,13 +232,14 @@ def carregar_banco_casos(arquivo_rotas=None, arquivo_memoria=None, fatos=None, l
                         )
                     )
                     ids_processados.add(caso_id)
-                    if len(casos) >= limite:
-                        break
                 except (json.JSONDecodeError, ValueError):
                     continue
     except FileNotFoundError:
         return []
 
+    # Limite pelos mais NOVOS (a memória é gravada em ordem de tempo).
+    if limite and len(casos) > limite:
+        casos = casos[-limite:]
     return casos
 
 
@@ -400,7 +402,13 @@ def sugerir_rota_por_casos(
     prompt = montar_prompt_sugestao_rota(pergunta, semelhantes)
     try:
         if hasattr(engine, "provedores") and "local" in engine.provedores:
-            resp = engine.provedores["local"].gerar_analise(prompt)
+            # Modelo fixo: a classificação foi medida com o gemma4:e2b, não com
+            # o modelo que estiver carregado na hora (erro de 11/11/2026).
+            try:
+                resp = engine.provedores["local"].gerar_analise(prompt, modelo=MODELO_LOCAL_INTELIGENTE)
+            except TypeError:
+                # Só para provedores falsos de teste sem `modelo=`; o real sempre aceita.
+                resp = engine.provedores["local"].gerar_analise(prompt)
         elif hasattr(engine, "provedor_atual_eh_local") and engine.provedor_atual_eh_local() and hasattr(engine, "gerar_analise"):
             resp = engine.gerar_analise(prompt)
         elif hasattr(engine, "gerar_analise") and not hasattr(engine, "provedores"):

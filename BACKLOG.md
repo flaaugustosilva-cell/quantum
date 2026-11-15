@@ -29,7 +29,7 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 |---|---|---|---|---|---|
 | 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2 | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
 | 2 | ~~**Corrigir a C2** (erro 6.1)~~ **feita em 14/11/2026 (v1.51.2, ramo `c2-corrigir-sugestao-nuvem`)** | decidir→verificar / observação | 18 | — | — |
-| 3 | **Enxugar a leitura obrigatória:** `PROJETO.md` só com as regras (meta 15 KB), detalhe em `docs/regras/`; `BACKLOG.md` com esta ordem | nenhuma | — | 80%–90%; médio | Sonnet baixo; revisão Opus alto |
+| 3 | ~~**Enxugar a leitura obrigatória**~~ **feita em 15/11/2026 (v1.51.2, sem mudança de código; ramo `enxugar-projeto-md`)** | nenhuma | — | — | — |
 | 4 | **Base do Project:** decidir o que fica nela (decisão E) | nenhuma | — | —; baixo | Feito no chat, sem código |
 
 ### Fase 1 — Núcleo modular (não muda o que o QUANTUM faz)
@@ -133,7 +133,7 @@ nas simples, e "Opus alto" para revisão fica com o Claude.
 | **Sonnet, alto** | Mudança grande em vários módulos |
 | **Opus, alto, uma rodada** | Só desenho de segurança e privacidade (portão, T11, T20, T23) e auditoria de marco |
 
-**Onde economizar:** ver "Economia do limite do plano" no `PROJETO.md`.
+**Onde economizar:** ver "Economia do limite" no `PROJETO.md`.
 
 Ao pedir algo ao GPT, comece com: *"Leia o PROJETO.md e o BACKLOG.md do
 repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a

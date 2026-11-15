@@ -1,0 +1,70 @@
+# Regras: gravações em disco e pasta de dados
+
+Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026). As regras valem como antes; o `PROJETO.md` guarda o resumo e aponta para cá. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
+
+- **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
+  em disco em oito lugares (sete deles dados dele mesmo; o outro é a nota que o Flavio pede):
+  (1) a **memória da conversa** (`memory.py`, `dados/quantum_memory.jsonl`, só acréscimo);
+  (2) os **fatos** (`salvar_fatos` no `main.py`, `dados/quantum_facts.json`, sobrescreve com cópia `.bak`);
+  (3) as **experiências** (`experiencias.py`, `dados/quantum_experiencias.jsonl`, acréscimo depois do "sim");
+  (4) a **última resposta bruta da Tavily** (`web_search.py`, `dados/tavily_ultima.json`, sobrescrito a cada
+  busca, sem a chave);
+  (5) **eventos de casos** (`registro_casos.py`, `dados/quantum_casos.jsonl`, só acréscimo, P5 aprovada pelo
+  Flavio em 26/10/2026): UUID aleatório, dia UTC, enums e contagens; nunca consulta, erro, domínio, URL, resposta,
+  saída de modelo ou hash. O gravador não chama modelo ou rede, usa só este caminho fixo e pausa em 2 MiB sem
+  apagar nem rotacionar o arquivo. A linha tem no máximo 1 KiB. O `.gitignore` bloqueia `quantum_casos*.jsonl`;
+  a R3 da auditoria nunca o lê nem lista. Quem lê este arquivo, só leitura: a T28 (`melhorias.py`, ver "Propostas de melhoria").
+  (6) **desfechos e correções de rota** (`registro_rotas.py`, `dados/quantum_casos_rotas.jsonl`, C1 aprovada pelo
+  Flavio em 28/10/2026): UUID aleatório, dia UTC, rota proposta/usada, estado fechado da verificação e, quando
+  digitada pelo Flavio, rota corrigida. O UUID também liga os eventos às mensagens já guardadas na memória; o
+  arquivo novo nunca recebe pergunta, resposta, texto do verificador, motivo, provedor, modelo ou hash. Só
+  acréscimo, limite de 2 MiB e 1 KiB por linha, sem rotação ou exclusão; não chama modelo nem rede. O arquivo
+  é lido, só para leitura, pela C2 (`reaproveitamento_casos.py`) e pela T28 (`melhorias.py`, com as travas descritas
+  em "Propostas de melhoria").
+  O `.gitignore` e a R3 cobrem `quantum_casos_rotas.jsonl` pelo padrão `quantum_casos*`.
+  (7) **notas** (`notas.py`, `notas/<nome>.md`, T29 aprovada pelo Flavio em 30/10/2026): um arquivo NOVO por
+  `criar nota`, com o texto que o Flavio digitou, só depois do `sim` digitado no portão (risco `alteracao_reversivel`);
+  nunca sobrescreve (`O_EXCL`), nunca cria pasta (o Flavio faz `mkdir notas`), nunca grava fora de `notas/`. Só duas
+  funções escrevem ou apagam (`_criar_exclusivo` e `_apagar_se_igual`); o `desfazer` apaga só a nota criada na mesma
+  sessão e ainda idêntica ao recibo (ver "Criar nota"). A pasta `notas/` está no `.gitignore` e nenhum agente de código a lê.
+  (8) **medidas de tempo** (`registro_medidas.py`, `dados/quantum_casos_medidas.jsonl`, aprovada pelo Flavio em
+  06/11/2026): uma linha por resposta DO CHAT dada pelo modelo LOCAL (não pelo `analisar`, planejador ou síntese; a linha não diz qual modelo local respondeu), só com a versão, o dia UTC e até seis números que o
+  Ollama informa (segundos de carregar, de ler o contexto, de gerar e total; tokens lidos e gerados). Nunca
+  pergunta, resposta, consulta, erro, modelo, provedor, nome, hash nem o `caso_id`: a linha não tem
+  identificador de conversa (revela só volume e tamanho das respostas por dia). Só acréscimo, destino fixo, limite de 2 MiB e 1 KiB por linha, sem rotação nem exclusão;
+  nunca lê o arquivo de volta, não chama modelo nem rede, e a tela é avisada uma vez se a gravação falhar. O
+  nome cai no padrão `quantum_casos*` do `.gitignore` e da auditoria do código (nunca lido nem listado). Só o
+  `main.py` chama `registrar_medida`, depois de mostrar a resposta. Nada lê estes números ainda; quem quiser
+  lê-los (por exemplo uma tarefa de análise de lentidão) precisa de decisão do Flavio.
+  O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
+  relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
+  codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito
+  nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
+  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
+  incluí-lo na lista e nomeá-lo aqui. A R4 olha os `.py`/`.pyw` da
+  raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
+  `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
+  módulo em C nem pelo registro do Windows; a lista controla QUEM chama a gravação, não PARA ONDE ela vai (os
+  módulos com caminho configurável aceitam qualquer caminho; `registro_casos.py`, `registro_rotas.py` e `registro_medidas.py` usam só o destino fixo; os
+  `avaliar_*.py` são liberados por inteiro; e o `main.py`
+  também cria `dados/` ao abrir (via `caminhos_dados.py`).
+
+- **Experiências (T14):** `dados/quantum_experiencias.jsonl` fica fora do Git e só
+  recebe linhas pelo comando explícito `registrar experiencia`, após
+  confirmação do Flavio. As respostas do registro não vão à memória de
+  conversa nem a modelos. Segredos são mascarados antes de gravar; busca só
+  exibe resultados, sempre com origem e com aviso para registros externos/de
+  modelo não verificados. Experiências nunca vão a provedores de nuvem nem
+  afetam prompt ou decisões.
+- **Pasta de dados (T24b):** memória, fatos, auditoria e experiências ficam em
+  `dados/` (fora do Git). Desde a v1.25.0 também `dados/tavily_ultima.json` (última resposta bruta da
+  Tavily, sobrescrita a cada busca, sem a chave; a suíte de testes desliga a gravação). Se só existir o arquivo antigo na raiz, o QUANTUM o
+  usa e avisa na abertura: nunca abre "vazio". O código **nunca move, copia nem
+  apaga** esses arquivos; só o Flavio copia (com backup), confere com `status` e
+  `fatos`, e decide quando remover as cópias antigas. A pasta é criada vazia e só
+  recebe arquivos quando algo é gravado. Os testes e os scripts de avaliação usam
+  sempre arquivos temporários: nenhum teste pode gravar nos arquivos reais. **Âncora (item 11b2, A5):**
+  `dados/` e os arquivos antigos ficam na **pasta do programa**, não na pasta de onde ele foi aberto: rodar
+  o `main.py` de outra pasta não abre mais memória e fatos vazios nem grava a auditoria em outro lugar
+  (`caminhos_dados.pasta_raiz`; a suíte a troca pela pasta atual, ou por uma pasta temporária se o teste
+  roda na pasta do projeto). Quem roda da pasta do projeto não vê diferença.

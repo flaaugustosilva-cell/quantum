@@ -1,7 +1,7 @@
 # QUANTUM — Limpeza: scripts e classe B
 
 Detalhes da "Limpeza" do `PROJETO.md`. A classe A (automática), a lista "Nunca" e os
-"Modelos descartados" continuam no `PROJETO.md`, que é a fonte que vale.
+"Modelos descartados" ficam em `docs/regras/fluxo-e-limpeza.md` (resumo no `PROJETO.md`); vale o texto mais restritivo.
 
 **Scripts de apoio (pasta `ferramentas/`, fora do código do QUANTUM; o QUANTUM não os chama).**
 Rodar com `powershell -ExecutionPolicy Bypass -File .\ferramentas\<script>.ps1` (vale só

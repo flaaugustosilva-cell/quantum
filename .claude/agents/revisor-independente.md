@@ -16,6 +16,6 @@ Procure, com arquivo:linha:
 4. se mensagem, log ou auditoria repetem dado sensível, ou se algo é gravado em disco;
 5. se algo fora do escopo foi alterado (git diff --stat);
 6. se os testes falhariam caso a mudança fosse apagada;
-7. se alguma regra de "Regras que não podem quebrar" do PROJETO.md foi quebrada.
+7. se alguma regra de "Regras que não podem quebrar" do PROJETO.md ou do arquivo correspondente em docs/regras/ foi quebrada (o PROJETO.md é só o resumo).
 
 Entregue achados com gravidade (crítico, alto, médio, baixo), arquivo:linha e correção sugerida, e diga o que NÃO conseguiu confirmar.

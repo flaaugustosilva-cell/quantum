@@ -13,7 +13,7 @@ as tarefas, seguindo o `GEMINI.md`, **só no clone limpo sem a pasta `dados/`** 
 Flavio conferir a política de dados do Antigravity (recusar o treino). O Claude Code fica como
 **revisor independente, só de leitura**, das tarefas que mexem em privacidade, no portão ou em
 arquivo que governa o sistema, e faz a auditoria de marco: quem programou não audita. Critérios,
-veredito e placar em [`docs/teste_gemini.md`](docs/teste_gemini.md), escritos antes de medir. Onde
+veredito e placar em [`docs/teste_gemini.md`](../teste_gemini.md), escritos antes de medir. Onde
 este documento diz "Claude Code" no ciclo abaixo, leia o agente que está programando.
 
 | Quem | Papel |
@@ -135,7 +135,7 @@ Se qualquer comando da classe A falhar ou apagar algo inesperado, **parar e
 explicar ao Flavio antes de continuar.**
 
 Os scripts de apoio (`ferramentas/limpar-ramos.ps1` faz a classe A; `ferramentas/testar-ramo.ps1 <ramo>`)
-e a classe B (detectar, mostrar e esperar o "sim" do Flavio) estão em [`LIMPEZA.md`](LIMPEZA.md).
+e a classe B (detectar, mostrar e esperar o "sim" do Flavio) estão em [`LIMPEZA.md`](../../LIMPEZA.md).
 Rodar com `powershell -ExecutionPolicy Bypass -File .\ferramentas\<script>.ps1`.
 
 #### Nunca, em nenhuma classe

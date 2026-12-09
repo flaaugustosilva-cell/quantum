@@ -48,7 +48,7 @@ arquivos da seção "Arquivos que governam o sistema").
 
 ## Regras que não podem quebrar
 
-Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) fica no arquivo indicado.
+Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) fica no arquivo indicado. **Os arquivos de `docs/regras/` têm a mesma força deste; se o resumo e o arquivo divergirem, vale a regra mais restritiva e a divergência é corrigida.**
 
 **Rede e fontes externas** (`docs/regras/rede-e-fontes-externas.md`)
 - Todo cliente de rede é criado com `trust_env=False` (proxy do sistema não vale); `tests/test_a1_proxy.py` vigia.
@@ -60,7 +60,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   redirecionamentos não são seguidos. Resultado de fonte externa nunca vai a modelo, memória nem fatos sem regra própria.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
-- **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo só nos registros 5, 6 e 8; os outros aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
+- **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo nos registros 5, 6 e 8; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
   conversa (`memory.py`, `dados/quantum_memory.jsonl`); (2) fatos (`salvar_fatos` no `main.py`,
   `dados/quantum_facts.json`, com `.bak`); (3) experiências (`experiencias.py`, depois do "sim"); (4) última
   resposta da Tavily (`web_search.py`, `dados/tavily_ultima.json`, sem a chave); (5) eventos de casos
@@ -69,7 +69,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   arquivo novo); (8) medidas de tempo (`registro_medidas.py`, `quantum_casos_medidas.jsonl`, só números,
   função `registrar_medida`), mais a auditoria do portão (só acréscimo).
 - Os registros de casos, rotas e medidas: esquema fechado, só acréscimo, até 2 MiB e 1 KiB por linha,
-  nunca texto de pergunta, resposta, erro, URL, hash, motivo, modelo, provedor nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.
+  nunca texto de pergunta, consulta, resposta, saída de modelo, texto do verificador, erro, URL, hash, motivo, modelo, provedor, domínio nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.
 - A regra **R4** da auditoria do código vigia isso (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`).
   Módulo novo que grave em disco é achado da R4 até o Flavio decidir incluí-lo e nomeá-lo em
   `docs/regras/gravacoes-em-disco.md` e aqui. O código **nunca move, copia nem apaga** `dados/`.
@@ -82,12 +82,12 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - Exceções nomeadas, sempre pelo portão: `analisar nuvem` (fonte já mostrada + pergunta digitada, modelo
   fixo `gemma4:31b`, trava de dado pessoal), `sintetizar nuvem` (S1), subidas do modo automático (até 20
   por sessão, só a pergunta, hash na auditoria). Nunca histórico, nome, fatos nem memória.
-- Verificação cruzada e Plano B: só a pergunta atual e a resposta; pulados se houver nome, fato, auto-
+- Verificação cruzada: só a pergunta atual e a resposta; o Plano B manda a pergunta mais o contexto do próprio serviço reserva (nunca o de outro domínio); os dois são pulados se houver nome, fato, auto-
   apresentação ou dado sensível (B5 + P1, comparação rígida); cada envio grava `envio_nuvem` na auditoria
   sem texto claro. Só `verificacao == "ok"` conta como verificada.
 - Serviço de nuvem novo que recebe conversa entra em `PROVEDORES_NUVEM`; Tavily, Jina e NVD nunca recebem contexto. A verificação cruzada também pula se a resposta repetir um nome dito nas mensagens recentes.
 - Experiências nunca vão à nuvem nem afetam prompt ou decisões.
-- `analisar` local: só modelo local `gemma4:e2b`, só instruções fixas + fonte + pergunta, saída filtrada e nunca gravada.
+- `analisar` local: só modelo local (nunca `cloud`; a parte da `biblioteca` só com `gemma4:e2b`), só instruções fixas + fonte + pergunta, saída filtrada e nunca gravada.
 - Prompts: regras 1–13 idênticas em `main` e `modo_automatico` (hash em teste); regra 14 (tom) em
   `tests/test_c3_leva3_prompt.py`.
 
@@ -100,13 +100,13 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   só alertam, nunca dizem "seguro"; o `conferir arquivo` nunca mostra o conteúdo.
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa
   nunca responde ao portão. `--sempre` (T32): nada roda sozinho, só o ramo `main` inicia, uma instância por pasta.
-- Esses comandos ficam fora do planejador, da A2 e do modo automático, salvo o que o texto de cada um disser.
+- Esses comandos ficam fora do planejador, da A2 e do modo automático, salvo o que o texto de cada um disser (`auditar codigo` está no catálogo do planejador).
 
 ## Arquivos que governam o sistema
 
 Decidem o que o QUANTUM pode fazer. **Nenhuma tarefa de auto-aprimoramento pode alterá-los.** Só mudam por
 tarefa pedida pelo Flavio, num ramo, com revisão independente (Opus, alto). A lista completa, com os
-trechos do `main.py` que seguem a mesma regra, está em `docs/regras/governa-o-sistema.md`. Os arquivos e
+trechos do `main.py`, do `ai_engine.py` e do `leitor_paginas.py` que seguem a mesma regra, está em `docs/regras/governa-o-sistema.md`. Os arquivos e
 seus testes:
 
 - `autorizacao.py` (portão e `REGISTRO_FERRAMENTAS`), `tests/test_t12_autorizacao.py`, `tests/test_item11b_portao_v2.py`,
@@ -138,7 +138,7 @@ seus testes:
 - Auditoria em `dados/quantum_auditoria.jsonl`, só acréscimo, segredos mascarados; sem auditoria, nada executa.
 - `parar` aciona o freio até reiniciar. `autorizacao.py` não importa modelos, provedores, rede nem
   ferramentas (a limpeza de texto dele é cópia própria, de propósito).
-- Detalhes (exceção P2 das medições, Ctrl+C, limites): `docs/regras/governa-o-sistema.md`.
+- Texto completo de todas as regras do portão (inclui a exceção P2, Ctrl+C, limites, ferramenta mal declarada, `desfazer` fora da A2 e do planejador, dado com caractere de controle ou acima de 500 caracteres recusado): `docs/regras/governa-o-sistema.md`.
 
 ## Como testar
 

@@ -5,7 +5,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
 ## Arquitetura atual (v1.51.2)
 
 A tabela completa (uma linha por arquivo) e os comandos do terminal estão em
-[`ARQUITETURA.md`](ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
+[`ARQUITETURA.md`](../../ARQUITETURA.md): leia só a linha do arquivo que vai mexer. Resumo:
 
 - **Núcleo:** `janela.py` (T30: janela tkinter; desde a fase 2, v1.47.0, as autorizações do portão são digitadas numa janela de autorização aberta só pelo portão e as outras perguntas no campo de conversa; `python janela.py --terminal` mantém a fase 1, com tudo respondido no terminal), `main.py` (`Nucleo.processar` + canal `escrever`/`perguntar`; `main()` é só a casca do terminal), `orchestrator.py`, `comandos.py`, `proposta_comando.py` (propostas de comando por frase normal, A2), `planejador.py` (I2: plano de ferramentas proposto pelo modelo **local** e validado em código; desligado por padrão, `planejar ligado`; cada passo usa o consentimento de sempre; desde a v1.39.0 propõe também `cve` e `analisar nuvem`, pelo mesmo portão; desde a v1.39.2 (R1) "pesquise…" em linguagem natural passa por ele antes da regra fixa, e o comando exato `pesquisar <consulta>` segue direto).
 - **Modelos:** `provedores.py` (registro central de provedores: `REGISTRO_PROVEDORES`, `PROVEDORES_NUVEM`, `VERIFICADOR_DE`, `RESERVA_DE`), `ai_engine.py` (Ollama local, Ollama Cloud, Groq; reexporta `provedores.py`), `verifier.py`.

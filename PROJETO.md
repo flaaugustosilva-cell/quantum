@@ -125,7 +125,11 @@ seus testes:
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
   `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`;
-- esta seção e **todos os arquivos de `docs/regras/`** (guardam o texto destas regras).
+- esta seção e **todos os arquivos de `docs/regras/`** (guardam o texto destas regras);
+- **Etapa 02, 02.0 (10/12/2026):** `manifesto_governanca.json` (SHA-256 de cada arquivo desta lista, de
+  `CLAUDE.md`, `GEMINI.md`, `.claude/`, das sentinelas da suíte e do verificador), conferido por
+  `tests/test_020_governanca.py`, que também proíbe qualquer módulo fora do `autorizacao.py` de tocar as
+  partes internas do portão; `tests/sentinela_ambiente.py`; `ferramentas/verificar-antes-de-juntar.ps1`.
 
 ### Regras do portão (T12), que nenhuma mudança pode enfraquecer
 
@@ -147,7 +151,10 @@ python -m unittest discover -s tests -t . -v
 ```
 
 Todos os testes precisam passar. Os testes não usam rede nem Ollama (`tests.abrir_nucleo` simula o provedor,
-`tests.sentinela_rede` bloqueia `socket.connect`). Qualidade das respostas: `roteiro_avaliacao.md`, rodado à mão.
+`tests.sentinela_rede` bloqueia `socket.connect`) e, desde a 02.0, nem chaves nem proxy (`tests.sentinela_ambiente`
+os tira do processo; o teste que precisa de chave declara um valor falso). Integração com serviços reais fica em
+`tests_externos/`, fora da suíte, e só roda com `QUANTUM_TESTES_EXTERNOS=1` (ver o `README.md` de lá).
+Antes de juntar: `ferramentas\verificar-antes-de-juntar.ps1`. Qualidade das respostas: `roteiro_avaliacao.md`, rodado à mão.
 
 ## Fluxo de trabalho
 

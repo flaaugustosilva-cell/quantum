@@ -16,6 +16,7 @@ import avaliar_roteiro
 import avaliar_t21
 import main
 from tests import test_avaliar_roteiro as _teste_roteiro
+from tests.sentinela_ambiente import com_chave
 from tests.test_avaliar_t21 import EngineFalso, ler_saida
 
 
@@ -62,6 +63,8 @@ class TestPerguntaUnica(unittest.TestCase):
         self.assertTrue(any("Recusado" in a for a in avisos))
 
 
+# 02.0: o roteiro só pergunta s/n da pesquisa quando a chave da Tavily existe (falsa aqui).
+@com_chave("TAVILY_API_KEY")
 class TestRoteiroSemSAutomatico(unittest.TestCase):
     setUp = _teste_roteiro.TestExecutarRoteiro.setUp
 

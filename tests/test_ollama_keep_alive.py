@@ -8,6 +8,7 @@ from unittest.mock import Mock
 
 import ai_engine
 from ai_engine import OllamaProvider
+from tests.sentinela_ambiente import com_chave
 
 RESPOSTA = {"message": {"content": "ok"}}
 
@@ -58,6 +59,7 @@ class TestKeepAlive(unittest.TestCase):
         for chamada in chamadas:
             self.assertEqual(chamada.kwargs["keep_alive"], "15m")
 
+    @com_chave("OLLAMA_API_KEY")  # 02.0: o provedor de nuvem exige a chave (falsa aqui)
     def test_nuvem_nao_recebe_keep_alive(self):
         from ai_engine import OllamaNuvemProvider
         cliente = Mock()

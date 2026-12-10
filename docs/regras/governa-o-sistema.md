@@ -140,3 +140,18 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
 - `autorizacao.py` não importa modelos, provedores, rede nem ferramentas, nem o
   `limpeza_texto.py`: a limpeza de texto dele é uma cópia própria, de propósito,
   para o portão não depender de código que o QUANTUM poderia alterar.
+
+## Manifesto e verificador (Etapa 02, pacote 02.0, 10/12/2026)
+
+- `manifesto_governanca.json` guarda o SHA-256 (CRLF trocado por LF) de cada arquivo que governa o
+  sistema, de `CLAUDE.md`, `GEMINI.md`, `.claude/`, de todos os arquivos desta pasta, das sentinelas da
+  suíte (`tests/__init__.py`, `tests/sentinela_*.py`), do `tests/test_020_governanca.py` e do verificador.
+  Mudar um desses arquivos sem atualizar o manifesto quebra a suíte. Arquivo que o `PROJETO.md` lista
+  como governado e não está no manifesto também quebra.
+- Nenhum módulo do QUANTUM fora do `autorizacao.py` toca as partes internas do `PortaoAutorizacao`
+  (nomes com `_`), nem por `getattr`/`setattr`/`delattr`/`hasattr`; o teste é por AST.
+- `ferramentas/verificar-antes-de-juntar.ps1` roda antes de juntar no `main`: suíte sem chaves e sem
+  proxy, mínimo de testes (`testes_minimos` do manifesto) e, se o ramo muda arquivo do manifesto, a
+  frase `CONFIRMO ARQUIVOS QUE GOVERNAM` digitada pelo Flavio. Não junta, não publica, não apaga.
+- Limite: isto detecta, não impede. Quem escreve no repositório pode mudar código e manifesto juntos;
+  a mudança aparece no diff e no verificador. Impedir é papel do guardião isolado (pacotes 02.2 e 02.3).

@@ -23,6 +23,21 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 "Etapa" é a do ciclo perceber → compreender → investigar → decidir → agir → verificar → aprender → descobrir;
 "autonomia" é observação → diagnóstico → proposta → execução autorizada. "Hab." é a habilidade do `docs/mapa_capacidades.md`.
 
+### Etapa 02 — Agente Windows (aprovada pelo Flavio em 10/12/2026; vem antes das fases abaixo)
+
+Origem: auditoria da Etapa 01 (10/12/2026). Linha de base e detalhes: `docs/etapa02_linha_de_base.md`.
+Antes de cada pacote: objetivo, escopo, dependências e critérios; depois: alterações, testes, riscos e commit.
+Mudança real em contas, permissões ou serviços do Windows do Flavio: só com autorização explícita dele, à parte.
+
+| # | Pacote | Etapa / autonomia | Estado |
+|---|---|---|---|
+| 02.0 | Base de confiança: suíte hermética, camadas de teste, manifesto, trava AST do portão, verificador local | verificar / nenhuma | ramo `etapa02-0-base-confianca` |
+| 02.1 | Fatiar o caminho de ação do `main.py` (a 5b abaixo) | decidir, agir / nenhuma | aberto |
+| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | aberto |
+| 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada (a 21) | decidir, verificar / nenhuma | aberto; **Parada** |
+
+Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
+
 ### Fase 0 — Arrumar a casa
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |

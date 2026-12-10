@@ -4,6 +4,13 @@ import shutil
 import sys
 import tempfile
 
+# Etapa 02, pacote 02.0: antes de importar qualquer módulo do QUANTUM, a suíte tira do
+# ambiente deste processo as chaves de API, as configurações de serviço e o proxy. O
+# resultado não depende mais do PC (ver tests/sentinela_ambiente.py).
+from tests import sentinela_ambiente
+
+sentinela_ambiente.instalar()
+
 import caminhos_dados
 import web_search
 from tests import sentinela_dados

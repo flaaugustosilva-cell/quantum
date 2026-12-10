@@ -20,6 +20,7 @@ from unittest.mock import Mock, patch
 
 import main
 from tests import abrir_nucleo
+from tests.sentinela_ambiente import com_chave
 import experiencias
 from ai_engine import AIEngine
 from autorizacao import FRASE_CONFIRMACAO
@@ -495,6 +496,8 @@ class TestIntegracaoPropostaNivel2(BaseIntegracaoA2):
             mock_ler.assert_called_once_with("https://exemplo.org/texto")
             mock_modelo.assert_not_called()
 
+    # 02.0: o teste simula a chave da Tavily (sem ela nada sairia e não há s/n).
+    @com_chave("TAVILY_API_KEY")
     def test_pesquisar_na_internet_aprovado_executa_pesquisa(self):
         nucleo, canal = self.abrir_nucleo(respostas=["s"])
         with (
@@ -512,6 +515,7 @@ class TestIntegracaoPropostaNivel2(BaseIntegracaoA2):
         self.assertIn("→ Proposta: pesquisar relatividade", texto)
         self.assertEqual(canal.perguntas, ["Executar? (s/n): "])
 
+    @com_chave("TAVILY_API_KEY")
     def test_pesquisar_na_internet_recusado_cancela(self):
         nucleo, canal = self.abrir_nucleo(respostas=["n"])
         with (

@@ -67,7 +67,7 @@ try {
     $manifesto = Get-Content -LiteralPath $manifestoCaminho -Raw -Encoding UTF8 | ConvertFrom-Json
     $minimo = [int]$manifesto.testes_minimos
     if ($total -lt $minimo) {
-        throw "A suíte rodou $total testes, menos que o mínimo de $minimo: algum teste sumiu."
+        throw "A suíte rodou $total testes, menos que o mínimo de ${minimo}: algum teste sumiu."
     }
     Write-Host "Suíte: $total testes (mínimo $minimo)."
 

@@ -92,7 +92,9 @@ try {
     exit 0
 }
 catch {
-    Write-Error $_
+    # Write-Host, não Write-Error: com ErrorActionPreference Stop, o Write-Error encerraria
+    # o script antes do aviso abaixo.
+    Write-Host "ERRO: $($_.Exception.Message)"
     Write-Host 'NÃO VERIFICADO: não junte este ramo.'
     exit 1
 }

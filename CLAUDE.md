@@ -48,7 +48,9 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   número mínimo de testes e, se o ramo muda um arquivo do `manifesto_governanca.json`, só libera
   com a frase digitada pelo Flavio. Mudou arquivo que governa o sistema? Atualize o hash no
   manifesto no mesmo ramo (o `tests/test_020_governanca.py` mostra o valor novo) e diga isso ao Flavio.
-  Tarefa só de documentação vai direto no `main`, com o diff mostrado antes do push.
+- Tarefa só de documentação vai direto no `main`, com o diff mostrado antes do push, **exceto** arquivo
+  do `manifesto_governanca.json` (inclui este `CLAUDE.md`, o `GEMINI.md`, `.claude/`, `PROJETO.md` e
+  `docs/regras/`): esses vão em ramo, com revisão independente, hash novo no manifesto e verificador.
 - No final, diga em português simples (curto) o que mudou e quais comandos o
   Flavio deve rodar para testar.
 - **Fim de cada tarefa:** o chat entrega ao Flavio o **prompt pronto do próximo

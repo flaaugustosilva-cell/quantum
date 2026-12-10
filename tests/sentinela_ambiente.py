@@ -33,6 +33,10 @@ VARIAVEIS_DE_PROXY = (
     "http_proxy", "https_proxy", "all_proxy", "no_proxy",
 )
 
+# Qualquer outra variável com cara de segredo também sai (revisão B3): o QUANTUM não as lê,
+# mas nenhum teste precisa delas.
+SUFIXOS_DE_SEGREDO = ("_API_KEY", "_TOKEN", "_SECRET", "_SECRET_KEY", "_PASSWORD")
+
 _removidas = []
 
 
@@ -42,6 +46,9 @@ def instalar():
         if nome in os.environ:
             del os.environ[nome]
             _removidas.append(nome)
+    for nome in [n for n in os.environ if n.upper().endswith(SUFIXOS_DE_SEGREDO)]:
+        del os.environ[nome]
+        _removidas.append(nome)
     return list(_removidas)
 
 

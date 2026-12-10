@@ -98,6 +98,9 @@ class TestManifesto(unittest.TestCase):
             "tests/sentinela_ambiente.py", "tests/test_020_governanca.py",
         }
         obrigatorios |= {f"docs/regras/{p.name}" for p in (RAIZ / "docs" / "regras").glob("*.md")}
+        obrigatorios |= {p.relative_to(RAIZ).as_posix() for p in (RAIZ / ".claude").rglob("*") if p.is_file()}
+        # Fixadas antes de medir (docs/regras/governa-o-sistema.md, T28): não mudam.
+        obrigatorios |= {"docs/regua_t28.md", "tests/fixtures_t28/conjuntos.json"}
         self.assertEqual(sorted(obrigatorios - arquivos), [])
 
     def test_mudar_um_byte_quebra_a_conferencia(self):
@@ -131,16 +134,56 @@ def _privados_do_portao():
     return nomes
 
 
+def _nome_pontuado(no):
+    """`a.b.c` de um nó Name/Attribute, ou None."""
+    partes = []
+    while isinstance(no, ast.Attribute):
+        partes.append(no.attr)
+        no = no.value
+    if isinstance(no, ast.Name):
+        partes.append(no.id)
+        return ".".join(reversed(partes))
+    return None
+
+
 def _acessos_proibidos(codigo, privados):
+    """Acessos ao portão por fora que o teste recusa (lista de (linha, descrição)).
+
+    1. atributo com nome privado do portão (`p._freio`);
+    2. texto igual a um nome privado como argumento de QUALQUER chamada, por posição ou
+       palavra-chave (`setattr`, `object.__setattr__`, `builtins.getattr`, `attrgetter`...);
+    3. `vars(...)` ou `__dict__` em módulo que importa `autorizacao`;
+    4. atribuir ou apagar algo dentro de `autorizacao.` ou `PortaoAutorizacao.`.
+    Não pega nome montado em tempo de execução: esse limite fica para o guardião (02.3).
+    """
+    arvore = ast.parse(codigo)
+    importa_portao = any(
+        (isinstance(no, ast.Import) and any(a.name == "autorizacao" for a in no.names))
+        or (isinstance(no, ast.ImportFrom) and no.module == "autorizacao")
+        for no in ast.walk(arvore)
+    )
     achados = []
-    for no in ast.walk(ast.parse(codigo)):
+    for no in ast.walk(arvore):
         if isinstance(no, ast.Attribute) and no.attr in privados:
             achados.append((no.lineno, no.attr))
-        if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
-                and no.func.id in {"getattr", "setattr", "delattr", "hasattr"}
-                and len(no.args) >= 2 and isinstance(no.args[1], ast.Constant)
-                and no.args[1].value in privados):
-            achados.append((no.lineno, no.args[1].value))
+        if isinstance(no, ast.Call):
+            valores = list(no.args) + [k.value for k in no.keywords]
+            for valor in valores:
+                if isinstance(valor, ast.Constant) and valor.value in privados:
+                    achados.append((no.lineno, valor.value))
+            if importa_portao and isinstance(no.func, ast.Name) and no.func.id == "vars":
+                achados.append((no.lineno, "vars()"))
+        if importa_portao and isinstance(no, ast.Attribute) and no.attr == "__dict__":
+            achados.append((no.lineno, "__dict__"))
+        alvos = []
+        if isinstance(no, (ast.Assign, ast.Delete)):
+            alvos = no.targets
+        elif isinstance(no, (ast.AugAssign, ast.AnnAssign)):
+            alvos = [no.target]
+        for alvo in alvos:
+            nome = _nome_pontuado(alvo.value if isinstance(alvo, ast.Subscript) else alvo)
+            if nome and nome.split(".")[0] in ("autorizacao", "PortaoAutorizacao") and "." in nome:
+                achados.append((no.lineno, f"altera {nome}"))
     return achados
 
 
@@ -160,7 +203,10 @@ class TestPortaoSoPorDentro(unittest.TestCase):
             texto = caminho.read_text(encoding="utf-8-sig")
             for linha, nome in _acessos_proibidos(texto, self.PRIVADOS):
                 achados.append(f"{caminho.name}:{linha} {nome}")
-        self.assertEqual(achados, [])
+        self.assertEqual(
+            achados, [],
+            "Acesso por fora às partes internas do portão (se for só um nome igual em outra "
+            "classe, renomeie: o teste compara nomes).")
 
     def test_o_detector_acha_o_ataque_da_auditoria(self):
         # Prova do teste: o código da prova de conceito R1 é apanhado.
@@ -170,6 +216,31 @@ class TestPortaoSoPorDentro(unittest.TestCase):
         nomes = [nome for _, nome in _acessos_proibidos(ataque, self.PRIVADOS)]
         self.assertEqual(sorted(nomes), ["_aprovacoes", "_freio", "_ler_terminal"])
 
+    def test_o_detector_acha_as_outras_formas_diretas(self):
+        # Achados M4 da revisão independente da 02.0: cada forma abaixo precisa ser apanhada.
+        casos = {
+            "object.__setattr__(p, '_freio', False)": "_freio",
+            "import builtins\nbuiltins.setattr(p, '_freio', False)": "_freio",
+            "setattr(p, name='_aprovacoes', value=set())": "_aprovacoes",
+            "import operator\noperator.attrgetter('_ler_terminal')(p)": "_ler_terminal",
+            "import autorizacao\nvars(p)['x'] = 1": "vars()",
+            "import autorizacao\np.__dict__['x'] = 1": "__dict__",
+            "import autorizacao\nautorizacao.FRASE_CONFIRMACAO = 'sim'": "altera autorizacao.FRASE_CONFIRMACAO",
+            "import autorizacao\nautorizacao.PortaoAutorizacao.propor = None": "altera autorizacao.PortaoAutorizacao.propor",
+            "from autorizacao import PortaoAutorizacao\nPortaoAutorizacao.propor = None": "altera PortaoAutorizacao.propor",
+            "import autorizacao\ndel autorizacao.RISCOS": "altera autorizacao.RISCOS",
+        }
+        for codigo, esperado in casos.items():
+            with self.subTest(codigo=codigo):
+                nomes = [nome for _, nome in _acessos_proibidos(codigo, self.PRIVADOS)]
+                self.assertIn(esperado, nomes)
+
+    def test_uso_normal_do_portao_nao_e_achado(self):
+        codigo = ("import autorizacao\n"
+                  "p = autorizacao.PortaoAutorizacao(registro={})\n"
+                  "p.propor('x', {}, motivo='m')\np.acionar_freio()\n")
+        self.assertEqual(_acessos_proibidos(codigo, self.PRIVADOS), [])
+
 
 class TestAmbienteHermetico(unittest.TestCase):
     def test_suite_roda_sem_chaves_e_sem_proxy(self):
@@ -177,6 +248,9 @@ class TestAmbienteHermetico(unittest.TestCase):
         presentes = [n for n in sentinela_ambiente.VARIAVEIS_DE_SERVICO
                      + sentinela_ambiente.VARIAVEIS_DE_PROXY if n in os.environ]
         self.assertEqual(presentes, [])
+        # Qualquer outra chave do PC (ex.: *_API_KEY, *_TOKEN) também sai (revisão B3).
+        sobras = [n for n in os.environ if n.upper().endswith(sentinela_ambiente.SUFIXOS_DE_SEGREDO)]
+        self.assertEqual(sobras, [])
 
     def test_sem_chave_da_tavily_pesquisa_nao_pergunta_nem_conecta(self):
         import main
@@ -215,7 +289,9 @@ class TestVerificadorLocal(unittest.TestCase):
     def test_tem_bom_e_nao_junta_nem_publica(self):
         self.assertTrue(self.bruto.startswith(b"\xef\xbb\xbf"))
         minusculo = self.texto.lower()
-        for proibido in ("git merge", "git push", "branch -d", "--force", "reset --hard",
+        # "git merge-base" só pergunta; "git merge" juntaria.
+        self.assertNotRegex(minusculo, r"git merge(?!-base)")
+        for proibido in ("git push", "branch -d", "--force", "reset --hard",
                          "remove-item", "rm -rf", "clean -"):
             self.assertNotIn(proibido, minusculo)
 
@@ -232,6 +308,19 @@ class TestVerificadorLocal(unittest.TestCase):
 
     def test_recusa_rodar_no_main(self):
         self.assertIn("$ramo -eq 'main'", self.texto)
+
+    def test_base_fixa_sem_parametro(self):
+        # Revisão M2: sem `param(...)`, ninguém troca a base para esconder arquivos mudados.
+        self.assertNotIn("param(", self.texto.lower())
+        self.assertIn("$Base = 'origin/main'", self.texto)
+        self.assertIn("git merge-base --is-ancestor $Base HEAD", self.texto)
+
+    def test_stderr_do_unittest_nao_derruba_o_powershell_5(self):
+        # Revisão M1: no 5.1, 2>&1 com 'Stop' pararia no primeiro texto do stderr.
+        antes, _, depois = self.texto.partition("& python -m unittest discover")
+        self.assertTrue(antes.rstrip().endswith("$saida ="))
+        self.assertIn("$ErrorActionPreference = 'Continue'", antes.splitlines()[-2])
+        self.assertIn("$ErrorActionPreference = 'Stop'", depois.split("\n", 3)[2])
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ Registro pedido pelo Flavio em 10/12/2026 (diretriz A): a v1.51.2 é a referênc
 |---|---|
 | Versão | v1.51.2 (`main.py`, `VERSAO`) |
 | Commit do `main` | `2a17c42` (09/12/2026) |
-| Suíte antes da 02.0 | 3.080 testes; 22 pulados fora do Windows. Com as chaves no ambiente: OK. Sem chaves: 6 falhas e 3 erros (achado R5) |
+| Suíte antes da 02.0 | 3.080 testes; 22 pulados no Linux da auditoria (no Windows do Flavio o HISTORICO registra 7 ignorados). Com as chaves no ambiente: OK. Sem chaves: 6 falhas e 3 erros (achado R5) |
 | Registro do portão | 19 ferramentas: 9 `leitura`, 5 `leitura_externa`, 4 `irreversivel_ou_rede`, 1 `alteracao_reversivel` (`criar_nota`, a única que altera o sistema) |
 | Auditoria da Etapa 01 | Claude Doc "QUANTUM — Auditoria da Etapa 01" e `auditoria-etapa-01.md` nos arquivos do Project |
 
@@ -26,14 +26,18 @@ Ciclo: verificar. Autonomia: nenhuma mudança (o QUANTUM faz exatamente o que fa
 1. **Os 9 testes que dependiam de chave (R5).** Causa: sem `TAVILY_API_KEY` o pedido de pesquisa segue o caminho
    documentado "nada sairia" (mostra o erro, sem s/n); 6 testes supunham a chave. Sem `OLLAMA_API_KEY` o provedor
    de nuvem recusa (1 teste). O teste de controle do proxy dependia do proxy do PC (1). Nenhum era erro do QUANTUM.
-   Correção: `tests/sentinela_ambiente.py` tira chaves, configurações de serviço e proxy do processo de teste, e cada
+   Correção: `tests/sentinela_ambiente.py` tira chaves, configurações de serviço e as variáveis de proxy do processo de teste
+   (o proxy do registro do Windows não é variável: quem o barra é o `trust_env=False` dos clientes e a sentinela de rede), e cada
    teste que precisa de chave declara um valor falso (`com_chave`). Novo teste prova o caminho "sem chave": não
    pergunta nada e não abre conexão.
 2. **Camadas de teste.** Unitários e integração local em `tests/` (sem rede, sem chave, sem Ollama); integração
    externa real em `tests_externos/`, fora da suíte, só com `QUANTUM_TESTES_EXTERNOS=1`. Nenhuma falha real é
    mascarada: a camada externa usa a rede e as chaves de verdade.
 3. **Manifesto** (`manifesto_governanca.json`) com SHA-256 dos arquivos que governam o sistema (R3).
-4. **Trava interina do R1:** teste por AST proíbe tocar as partes internas do portão fora do `autorizacao.py`.
+4. **Trava interina do R1:** teste por AST, nos módulos da raiz fora do `autorizacao.py`, recusa: atributo com nome
+   privado do portão; texto igual a nome privado do portão como argumento de qualquer chamada (inclui `setattr`,
+   `object.__setattr__`, `attrgetter`, por posição ou palavra-chave); `vars(...)`/`__dict__` em módulo que importa
+   `autorizacao`; atribuir ou apagar algo dentro de `autorizacao.` ou `PortaoAutorizacao.`.
 5. **Verificador local** (`ferramentas/verificar-antes-de-juntar.ps1`, decisão 3 do Flavio).
 
 Proteção do `main` avaliada: a proteção de ramo do GitHub em repositório privado exige plano pago (Pro); um hook
@@ -43,5 +47,6 @@ desligar vem com o guardião (02.3). GitHub Pro fica como opção do Flavio.
 Riscos residuais da 02.0: o manifesto e o verificador DETECTAM, não IMPEDEM (quem escreve no repositório muda
 código e manifesto juntos; aparece no diff e na frase do verificador). A frase do verificador é lida no terminal,
 que um agente de desenvolvimento também alcança. O teste por AST não pega acesso dinâmico com nome montado em
-tempo de execução (por exemplo `getattr(p, "_" + "freio")`). Tudo isso só se resolve com o isolamento por conta do
+tempo de execução (por exemplo `getattr(p, "_" + "freio")`), nem código fora dos módulos da raiz, nem um ataque
+que troque o objeto inteiro por outro. Tudo isso só se resolve com o isolamento por conta do
 Windows (02.3).

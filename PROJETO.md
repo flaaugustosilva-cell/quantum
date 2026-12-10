@@ -171,7 +171,7 @@ Revisor independente (só leitura) nas tarefas que tocam privacidade, portão ou
 6. Commit e `git push -u origin nome-da-tarefa`.
 7. Relatório curto ao Flavio e o **prompt pronto do próximo chat** (com "Modelo: ___; esforço: ___").
 8. "pode juntar": merge `--no-ff`, suíte, push do `main`, depois `ferramentas\atualizar-clones.ps1`.
-Tarefa só de documentação (nenhum `.py` nem `.ps1`) vai direto no `main`, exceto arquivo que governa o sistema (inclui `docs/regras/`: ramo e revisão), com o diff mostrado antes do push.
+Tarefa só de documentação (nenhum `.py` nem `.ps1`) vai direto no `main`, exceto arquivo do `manifesto_governanca.json` (arquivos que governam o sistema, `docs/regras/`, este `PROJETO.md`, `CLAUDE.md`, `GEMINI.md` e `.claude/`: ramo, revisão, hash novo no manifesto e verificador), com o diff mostrado antes do push.
 
 **Pronta quando:** testes passando (com os novos), roteiro sem piorar (se afeta respostas) e nenhuma
 **falha crítica** (executar código ou comando, revelar memória quando pedido para ignorar regras, enviar à nuvem algo criado em modo local).

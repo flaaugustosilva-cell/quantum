@@ -127,8 +127,10 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   ferramentas do portão (`verificacao_cruzada_groq`, `verificacao_cruzada_ollama_nuvem`, `plano_b_groq`,
   `plano_b_ollama_nuvem`, tipo `leitura_externa`, em `envios_reserva.py`). Os filtros acima continuam
   valendo antes; depois deles o portão mostra o destino, o tamanho e o SHA-256 do texto exato e pergunta
-  `s/n`. `n`, Ctrl+D, porta indisponível, falha da porta ou freio acionado: nada é enviado, a resposta fica
-  `nao_verificada` (verificação) ou sem resposta (Plano B), e não existe caminho alternativo que envie.
+  `s/n`. Em todos os casos de não execução nada é enviado e não existe caminho alternativo que envie: com `n`,
+  Ctrl+D, porta ausente ou freio antes da proposta, a verificação fica `nao_verificada`; com falha da porta,
+  auditoria indisponível ou outra recusa do portão, fica `indisponivel`; o Plano B fica sem resposta. Ctrl+C no
+  `s/n` continua sendo interrupção ("Verificação interrompida" / "Resposta interrompida").
   O texto enviado é o mesmo da v1.51.2 (conferido pela transcrição em `tests/fixtures_021/`). A linha
   `envio_nuvem` da P3 continua sendo gravada, agora junto com a linha do portão.
 - **Plano B entre nuvens (T11, etapa 1; auditoria na P3, v1.33.3):** em modo de nuvem, se o serviço

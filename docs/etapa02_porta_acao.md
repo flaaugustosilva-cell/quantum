@@ -92,3 +92,23 @@ O `avaliar_roteiro.py` (medição) agora só verifica na nuvem se a autorizaçã
 - **Chat no modo nuvem** sem `s/n` por mensagem: o comando `usar nuvem`/`usar groq` é o consentimento. Mudar isso é decisão do Flavio (recomendação: autorização por categoria na 02.4).
 - **Cabeçalho `Authorization` no Ollama local:** a biblioteca `ollama` manda `OLLAMA_API_KEY` do ambiente também para `127.0.0.1:11434`. Não sai da máquina; risco baixo; corrigir depois (cliente local sem chave).
 - `exigir_autorizacao` usa `contextvars`: protege contra chamada acidental, não contra código malicioso no mesmo processo.
+
+## Revisão independente (Opus, uma rodada, 11/12/2026)
+
+Veredito: aprovar com ressalvas; 0 crítico, 0 alto, 1 médio, 9 baixos. Corrigidos no ramo:
+
+- **M1:** a simulação do Plano B dizia "Sem nome, fatos nem memória", mas o contexto da reserva pode levar o
+  histórico e o nome já dados a esse mesmo serviço. O texto agora diz isso (a verificação continua "sem nome").
+- **B3:** doc da recusa ajustado (`indisponivel` em falha da porta/auditoria; `nao_verificada` com `n`).
+- **B4:** Ctrl+C no `s/n` do Plano B ou da verificação volta a ser interrupção, como na v1.51.2.
+- **B5:** verificador trocado entre proposta e execução não grava linha `envio_nuvem` (nada saiu).
+- **B6:** a autorização da Wikipédia não serve para buscar artigos, e o contrário.
+- **B7:** o teste estrutural também pega `autorizacao.PortaoAutorizacao` e não exclui mais `avaliar_*`.
+- **B8:** o verificador lê a linha final do unittest com `-cmatch` e roda o Python sem buffer.
+- **B10:** pasta temporária de teste apagada no fim; teste novo confere que a `origem_resposta` dada à porta
+  chega à linha da auditoria.
+
+Ficam para depois (registrados): **B2** o `s/n` da verificação aparece antes da resposta e a simulação não a
+mostra (02.4: delegação por categoria ou mostrar trecho); **B9** o bloco do portão diz que "vai sair" o hash, mas
+sai o texto descrito na simulação logo abaixo (02.2: campo de exibição próprio); o rótulo "✓ Verificação:
+resposta recebida" do portão pode ser confundido com "Verificada pelo Groq".

@@ -89,14 +89,18 @@ class EnviosReserva:
                 o_que = ("a sua pergunta, dentro do contexto do QUANTUM para esse serviço "
                          "(regras fixas e só o histórico que nasceu nele; sem o histórico "
                          "da nuvem que falhou)")
+                # Revisão 02.1, M1: o contexto da reserva pode levar o que já nasceu nela.
+                fecho = ("Pode levar o histórico e o nome que você já tinha dado a esse "
+                         "mesmo serviço; nada da outra nuvem nem da memória geral.")
             else:
                 o_que = ("a sua pergunta e a resposta recebida, dentro do pedido fixo de "
                          "verificação (sem histórico)")
+                fecho = "Sem nome, fatos nem memória."
             return (
                 f"Enviaria ao {destino}, por HTTPS, {o_que}. Pergunta: "
                 f"«{_texto_curto(pendente['pergunta'])}» (SHA-256 {hash_pergunta[:12]}…). "
                 f"Mensagem completa: {len(texto)} caracteres, SHA-256 {resumo}…. "
-                "Sem nome, fatos nem memória."
+                f"{fecho}"
             )
         return simular
 
@@ -118,7 +122,7 @@ class EnviosReserva:
             from ai_engine import ErroProvedor
             if verificador_de(self._engine.provedor_atual) != servico:
                 # O verificador mudou entre a proposta e a execução: não envia.
-                return {"success": False, "answer": None,
+                return {"success": False, "answer": None, "nao_enviado": True,
                         "erro": "o verificador não é o serviço aprovado"}
             try:
                 texto = self._engine.verificar_com_outra_nuvem(pendente["texto"])

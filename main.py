@@ -2004,6 +2004,9 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
             return "nao_verificada", None
         return "indisponivel", resposta_porta.get("erro")
     resultado_envio = resposta_porta.get("resultado") or {}
+    if resultado_envio.get("nao_enviado"):
+        # Revisão 02.1, B5: nada saiu (o verificador mudou); não há envio a registrar.
+        return "indisponivel", resultado_envio.get("erro")
     if not resultado_envio.get("success"):
         _registrar_auditoria_nuvem(
             portao,
@@ -2879,7 +2882,12 @@ class Nucleo:
     def _executar_fonte_cientifica(self, tipo_fonte, termo):
         """Só roda por dentro do portão (ferramentas `consultar_wikipedia` e
         `buscar_artigos`); o Ctrl+C sobe até o portão, que o registra."""
-        exigir_autorizacao(NOME_CONSULTAR_WIKIPEDIA, NOME_BUSCAR_ARTIGOS)  # 02.1
+        # 02.1 (revisão B6): a autorização vale só para a fonte da ferramenta aprovada.
+        exigir_autorizacao(
+            {"wikipedia": NOME_CONSULTAR_WIKIPEDIA, "artigos": NOME_BUSCAR_ARTIGOS}.get(
+                str(tipo_fonte).lower(), ""
+            )
+        )
         nome_fonte = tipo_fonte.lower()
         resultado_fonte = consultar_fonte_cientifica(
             nome_fonte,
@@ -4811,6 +4819,9 @@ class Nucleo:
                 return True
             # No plano B o tempo mostrado é o de quem realmente respondeu.
             inicio_resposta = _agora()
+            # Revisão 02.1, B4: Ctrl+C no s/n do portão vira "negada" lá dentro;
+            # aqui ele continua sendo uma interrupção, como antes.
+            self.interrupcao_confirmacao["ocorreu"] = False
             try:
                 resposta_reserva = responder_pelo_plano_b(
                     engine, reserva, entrada, fatos, memoria,
@@ -4818,9 +4829,13 @@ class Nucleo:
                     portao=self.portao,
                     envios=self.envios_reserva,
                 )
+                if self.interrupcao_confirmacao["ocorreu"]:
+                    raise KeyboardInterrupt
             except KeyboardInterrupt:
                 escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
                 return True
+            finally:
+                self.interrupcao_confirmacao["ocorreu"] = False
             tempo_resposta = _agora() - inicio_resposta
             if resposta_reserva is None:
                 return True
@@ -4870,6 +4885,7 @@ class Nucleo:
         avisar_verificacao(engine, estado_verificacao_sessao)
         verificacao_interrompida = False
         sem_verificador = (respondeu != engine.provedor_atual) or eh_subida_automatica
+        self.interrupcao_confirmacao["ocorreu"] = False
         try:
             if sem_verificador:
                 # Plano B ou subida do modo automático (D6): sem verificador.
@@ -4885,6 +4901,10 @@ class Nucleo:
                     portao=self.portao,
                     envios=self.envios_reserva,
                 )
+                # Revisão 02.1, B4: Ctrl+C no s/n do portão continua sendo interrupção.
+                if self.interrupcao_confirmacao["ocorreu"]:
+                    self.interrupcao_confirmacao["ocorreu"] = False
+                    raise KeyboardInterrupt
         except KeyboardInterrupt:
             # Ctrl+C só na verificação: a resposta já foi gerada, então ela
             # é mantida, marcada como não verificada.

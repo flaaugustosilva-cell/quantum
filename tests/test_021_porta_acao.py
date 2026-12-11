@@ -9,6 +9,7 @@ T6 — os executores de rede recusam fora da execução aprovada; a pesquisa web
 
 import ast
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -50,6 +51,20 @@ class TestContratoDaPorta(BasePorta):
         for metodo in ("propor", "desfazer", "recibos_pendentes", "acionar_freio",
                        "preparar_envio_nuvem", "auditar_envio_nuvem", "ferramentas"):
             self.assertTrue(callable(getattr(porta, metodo)))
+
+    def test_origem_da_resposta_chega_a_auditoria(self):
+        # Revisão 02.1, B10: a porta passa a origem ao portão, e ela é gravada.
+        import json
+        porta = porta_acao.PortaLocal(
+            registro=_registro(risco=autorizacao.RISCO_LEITURA_EXTERNA, destino="Teste",
+                               simular=lambda: "simula", verificar=lambda _a, _r: (True, "ok")),
+            ler_terminal=lambda _p="": "n",
+            escrever=lambda *_a, **_k: None, arquivo_auditoria=self.auditoria,
+            origem_resposta="janela")
+        porta.propor("acao", {})
+        with open(self.auditoria, encoding="utf-8") as arquivo:
+            linhas = [json.loads(linha) for linha in arquivo if linha.strip()]
+        self.assertEqual(linhas[0]["origem_resposta"], "janela")
 
     def test_propor_devolve_sempre_os_mesmos_campos(self):
         porta = self.porta(_registro())
@@ -144,15 +159,17 @@ class TestEstrutura(unittest.TestCase):
 
     def _nomes(self, caminho):
         arvore = ast.parse(caminho.read_text(encoding="utf-8-sig"))
-        return {no.id for no in ast.walk(arvore) if isinstance(no, ast.Name)} | {
-            alias.asname or alias.name for no in ast.walk(arvore)
-            if isinstance(no, ast.ImportFrom) for alias in no.names}
+        # Revisão 02.1, B7: também `autorizacao.PortaoAutorizacao` (ast.Attribute) e o
+        # nome original de um import com `as`.
+        return ({no.id for no in ast.walk(arvore) if isinstance(no, ast.Name)}
+                | {no.attr for no in ast.walk(arvore) if isinstance(no, ast.Attribute)}
+                | {nome for no in ast.walk(arvore) if isinstance(no, ast.ImportFrom)
+                   for alias in no.names for nome in (alias.name, alias.asname) if nome})
 
     def test_so_a_porta_cria_o_portao(self):
         usam = [p.name for p in self.MODULOS
                 if "PortaoAutorizacao" in self._nomes(p)
-                and p.name not in ("autorizacao.py", "porta_acao.py")
-                and not p.name.startswith("avaliar_")]
+                and p.name not in ("autorizacao.py", "porta_acao.py")]
         self.assertEqual(usam, [])
 
     def test_main_nao_envia_a_outra_nuvem_por_fora_do_portao(self):
@@ -179,6 +196,17 @@ class TestCaminhosDeRede(unittest.TestCase):
                             lambda: nucleo._executar_fonte_cientifica("artigos", "átomo")):
                 with self.assertRaises(porta_acao.AcaoNaoAutorizada):
                     chamada()
+        buscar.assert_not_called()
+
+    def test_fonte_aprovada_nao_serve_para_a_outra(self):
+        # Revisão 02.1, B6: dentro de `consultar_wikipedia`, buscar artigos recusa.
+        from tests import dentro_da_porta
+        nucleo = abrir_nucleo(main.CanalColetor())
+        buscar = Mock()
+        with patch.object(main, "consultar_fonte_cientifica", buscar), \
+                dentro_da_porta("consultar_wikipedia"):
+            with self.assertRaises(porta_acao.AcaoNaoAutorizada):
+                nucleo._executar_fonte_cientifica("artigos", "átomo")
         buscar.assert_not_called()
 
     def test_pesquisa_fora_da_porta_nao_envia(self):
@@ -216,6 +244,8 @@ class TestPlanoBEVerificacaoPeloPortao(unittest.TestCase):
         self.estado = main.EstadoVerificacao()
         self.estado.avisados.add("groq")
         self.fatos = {"usuario": {}, "quantum": {}}
+        self.pasta = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
+        self.addCleanup(shutil.rmtree, self.pasta, True)
 
     def verificar(self, **porta):
         canal = main.CanalColetor()
@@ -278,12 +308,30 @@ class TestPlanoBEVerificacaoPeloPortao(unittest.TestCase):
         porta = porta_acao.PortaLocal(
             registro=envios.registro(), ler_terminal=lambda _p="": "s",
             escrever=lambda *_a, **_k: None,
-            arquivo_auditoria=os.path.join(tempfile.mkdtemp(), "a.jsonl"))
+            arquivo_auditoria=os.path.join(self.pasta, "a.jsonl"))
         # Aprovado para o Groq, mas o verificador do modo atual é o Ollama Cloud.
         resposta = envios.enviar(porta, "verificacao_cruzada_groq", hash_pergunta_nuvem("x"),
                                  "texto", "x", "motivo")
         self.assertFalse(resposta["resultado"]["success"])
+        # Revisão 02.1, B5: marcado como não enviado.
+        self.assertTrue(resposta["resultado"]["nao_enviado"])
         self.engine.verificar_com_outra_nuvem.assert_not_called()
+
+    def test_simulacao_diz_o_que_cada_envio_leva(self):
+        # Revisão 02.1, M1: o Plano B não promete "sem nome" (leva o contexto da reserva).
+        envios = envios_reserva.EnviosReserva(self.engine)
+        registro = envios.registro()
+        h = hash_pergunta_nuvem("x")
+        envios._pendente = {"ferramenta": "plano_b_groq", "hash": h,
+                            "texto": "contexto", "pergunta": "x"}
+        texto_b = registro["plano_b_groq"].simular(h)
+        envios._pendente = {"ferramenta": "verificacao_cruzada_groq", "hash": h,
+                            "texto": "prompt", "pergunta": "x"}
+        texto_v = registro["verificacao_cruzada_groq"].simular(h)
+        envios._pendente = None
+        self.assertNotIn("Sem nome", texto_b)
+        self.assertIn("nome que você já tinha dado a esse mesmo serviço", texto_b)
+        self.assertIn("Sem nome, fatos nem memória.", texto_v)
 
     def test_registro_tem_destino_fixo_e_simulacao(self):
         registro = envios_reserva.EnviosReserva(self.engine).registro()
@@ -296,6 +344,57 @@ class TestPlanoBEVerificacaoPeloPortao(unittest.TestCase):
                 self.assertIn(definicao.destino, ("Groq", "Ollama Cloud"))
                 self.assertTrue(callable(definicao.simular))
                 self.assertIsNone(autorizacao.problema_na_definicao(definicao))
+
+
+def _interrompendo_envios(entradas):
+    """Responde as entradas em ordem; no s/n de um envio à outra nuvem, aperta Ctrl+C."""
+    fila = iter(entradas)
+
+    def ler(prompt=""):
+        if prompt == "Executar? (s/n): " and envios_reserva.envio_em_proposta():
+            raise KeyboardInterrupt
+        return next(fila)
+    return ler
+
+
+class TestCtrlCNoSimNao(unittest.TestCase):
+    """Revisão 02.1, B4: Ctrl+C no s/n do Plano B e da verificação continua sendo interrupção."""
+
+    def _rodar(self, engine, entradas):
+        from tests.test_main_verifier import MemoriaFake
+        saidas = []
+        memoria = MemoriaFake([])
+        with patch.object(main, "Memory", return_value=memoria), \
+                patch.object(main, "AIEngine", return_value=engine), \
+                patch.object(main, "carregar_fatos",
+                             return_value={"usuario": {}, "quantum": {"nome": "QUANTUM"}}), \
+                patch.object(main, "salvar_fatos"), \
+                patch("builtins.input", side_effect=_interrompendo_envios([*entradas, "sair"])), \
+                patch("builtins.print",
+                      side_effect=lambda *a, **k: saidas.append(" ".join(map(str, a)))):
+            main.main()
+        return memoria, "\n".join(saidas)
+
+    def test_ctrl_c_no_sim_nao_da_verificacao(self):
+        from tests.test_t11_plano_b import engine_falso
+        engine = engine_falso("groq")
+        engine.verificar_com_outra_nuvem = Mock(
+            return_value='{"status":"ok","resumo":"ok","problemas":[]}')
+        _, saida = self._rodar(engine, ["usar groq", "Pergunta?"])
+        self.assertIn("Verificação interrompida", saida)
+        self.assertIn("Resposta não verificada", saida)
+        engine.verificar_com_outra_nuvem.assert_not_called()
+
+    def test_ctrl_c_no_sim_nao_do_plano_b(self):
+        from ai_engine import ErroProvedor
+        from tests.test_t11_plano_b import engine_falso
+        engine = engine_falso("ollama_nuvem")
+        engine.provedores["ollama_nuvem"].gerar_resposta.side_effect = ErroProvedor(
+            "Limite (HTTP 429).", temporario=True)
+        memoria, saida = self._rodar(engine, ["Pergunta?"])
+        self.assertIn("Resposta interrompida.", saida)
+        engine.provedores["groq"].gerar_resposta.assert_not_called()
+        self.assertEqual(memoria.mensagens, [])
 
 
 if __name__ == "__main__":

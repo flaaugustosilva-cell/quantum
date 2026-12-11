@@ -50,3 +50,21 @@ que um agente de desenvolvimento também alcança. O teste por AST não pega ace
 tempo de execução (por exemplo `getattr(p, "_" + "freio")`), nem código fora dos módulos da raiz, nem um ataque
 que troque o objeto inteiro por outro. Tudo isso só se resolve com o isolamento por conta do
 Windows (02.3).
+
+## Resultado da 02.0 e pendências (11/12/2026)
+
+Juntado no `main` em 11/12/2026 (merge `98ef06d`, ramo no commit `6c70152`). Verificado pelo Flavio no Windows 11,
+Python 3.14.8 e Windows PowerShell 5.1: 3.100 testes, 13 arquivos governados listados, frase digitada por ele,
+repositório limpo depois. `VERSAO` continua 1.51.2: a 02.0 não muda o que o QUANTUM faz.
+
+Observações do Flavio para aperfeiçoar o verificador (abertas; entram num pacote que já mexa nele):
+
+1. Corrigir a exibição de caracteres acentuados no Windows PowerShell 5.1.
+2. Mostrar separados os testes aprovados, pulados e reprovados.
+3. Conferir sozinho, depois da suíte, a integridade do repositório (nada mudou) e o commit (o mesmo do início).
+4. Manter os riscos residuais registrados até a 02.3.
+
+Riscos residuais em aberto (só a 02.3 resolve): manifesto e verificador detectam, não impedem; a frase é digitada
+num terminal que um agente também alcança; a trava AST não pega nome montado em tempo de execução nem código fora
+dos módulos da raiz; o portão ainda roda no mesmo processo do agente (R1); a auditoria não é encadeada (R2).
+

@@ -152,7 +152,10 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   (nomes com `_`), nem por `getattr`/`setattr`/`delattr`/`hasattr`; o teste é por AST.
 - `ferramentas/verificar-antes-de-juntar.ps1` roda antes de juntar no `main`: suíte sem chaves e sem
   proxy, mínimo de testes (`testes_minimos` do manifesto) e, se o ramo muda arquivo do manifesto, a
-  frase `CONFIRMO ARQUIVOS QUE GOVERNAM` digitada pelo Flavio. Não junta, não publica, não apaga.
+  frase `CONFIRMO ARQUIVOS QUE GOVERNAM <7 primeiros caracteres do commit>` digitada pelo Flavio (o commit
+  entra na frase desde a 02.1). Desde a 02.1 também mostra aprovados, pulados, reprovados e erros separados,
+  confere depois da suíte e depois da frase que o repositório segue limpo e que commit e ramo são os do
+  início, e usa UTF-8 no Windows PowerShell 5.1. Não junta, não publica, não apaga.
 - Limite: isto detecta, não impede. Quem escreve no repositório pode mudar código e manifesto juntos;
   a mudança aparece no diff e no verificador. Impedir é papel do guardião isolado (pacotes 02.2 e 02.3).
 

@@ -33,10 +33,27 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 |---|---|---|---|
 | 02.0 | Base de confiança: suíte hermética, camadas de teste, manifesto, trava AST do portão, verificador local | verificar / nenhuma | **feito** (11/12/2026, `main` `98ef06d`) |
 | 02.1 | Fatiar o caminho de ação do `main.py` (a 5b abaixo) | decidir, agir / nenhuma | aberto |
-| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | aberto |
+| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | proposta em `docs/etapa02_2_proposta_guardiao.md`, aguardando revisão do Flavio |
 | 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada (a 21) | decidir, verificar / nenhuma | aberto; **Parada** |
 
 Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
+
+### Etapa 04 — Universidade Pessoal e assistente pedagógico (ampliação do Flavio, 11/12/2026; só planejamento)
+
+Plano, impactos, contrato `quantum-up` (proposta) e requisitos para a Universidade Pessoal:
+`docs/plano_etapa04_universidade_pessoal.md`. Diretriz permanente de simplicidade no mesmo doc (vai para o
+`PROJETO.md` em ramo governado). Nada da etapa 04 é implementado antes da 02.3 e da revisão do Flavio.
+
+| # | Pacote | Depende de |
+|---|---|---|
+| 04.0 | Integração com a Universidade Pessoal (contrato versionado; v0 por arquivo) | 02.1; 02.4 |
+| 04.1 | Ícone flutuante e conversa contextual | 04.0; 02.3; desenho novo de servidor local (lista de parada c) |
+| 04.2 | Leitura de documentos e artigos | 04.0 |
+| 04.3 | Compreensão de imagens e gráficos | medição de modelo local com visão |
+| 04.4 | Compreensão de vídeos e áudios | 04.3; 04.5 |
+| 04.5 | Interação por voz | medição de fala local leve |
+| 04.6 | Memória pedagógica personalizada | 04.0; 02.4 |
+| 04.7 | Assistente flutuante no sistema operacional | T32; 02.3; 03 |
 
 ### Fase 0 — Arrumar a casa
 

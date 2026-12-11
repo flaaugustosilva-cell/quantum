@@ -20,6 +20,7 @@ from unittest.mock import MagicMock, patch
 
 import main
 from tests import abrir_nucleo
+from tests.sentinela_ambiente import com_chave
 from ai_engine import AIEngine, ErroProvedor
 
 
@@ -230,6 +231,8 @@ class TestPlanoExecuta(BaseI2):
         analisar.assert_not_called()
         self.assertIn("Plano interrompido no passo 1", canal.texto())
 
+    # 02.0: com a chave (falsa) a pesquisa chegaria ao portão; sem terminal, nada roda.
+    @com_chave("TAVILY_API_KEY")
     def test_sem_terminal_para_perguntar_nada_que_sai_do_computador_roda(self):
         nucleo, _ = self.abrir([])  # CanalColetor sem respostas: EOFError
         with (
@@ -1137,6 +1140,7 @@ class TestCtx1Integracao(BaseI2):
             ["E da Alemanha?", "E da Itália?", "E do Japão?"]
         )
 
+    @com_chave("TAVILY_API_KEY")  # 02.0: o falso do orquestrador não imita o erro de sem chave
     def test_comandos_de_controle_nao_entram_no_contexto(self):
         nucleo, _ = self.abrir(ligado=False)
         ctx, _ = self.modelo_normal(nucleo)
@@ -1170,6 +1174,7 @@ class TestCtx1Integracao(BaseI2):
             nucleo.processar("Meu CPF é １２３.４５６.７８９-００.")
         self.assertEqual(nucleo._frases_usuario_sessao, [])
 
+    @com_chave("TAVILY_API_KEY")  # 02.0: idem
     def test_contexto_da_sessao_repassado_ao_gerar_plano(self):
         nucleo, _ = self.abrir(ligado=True)
         capturado = []

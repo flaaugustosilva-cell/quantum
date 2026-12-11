@@ -63,6 +63,8 @@ PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 LEITURA_PERMITIDA = (
     ("", False, (".py", ".pyw", ".md", ".ps1"), ("requirements.txt", ".gitignore")),
     ("tests", True, (".py", ".pyw", ".md", ".txt", ".json"), ()),
+    # Etapa 02, 02.0: testes de integração externa (fora da suíte, só sob pedido).
+    ("tests_externos", False, (".py", ".md"), ()),
     ("docs", True, (".md",), ()),
     ("ferramentas", False, (".ps1", ".py", ".pyw"), ()),
     ("referencias", True, (".md",), ()),

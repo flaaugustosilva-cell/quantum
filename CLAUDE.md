@@ -43,7 +43,14 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   só de leitura), sem segunda rodada.
 - O "pode juntar" do Flavio cobre código e documentação: depois dele, faça
   `git checkout main; git pull`, o merge `--no-ff`, a suíte e o push do `main`.
-  Tarefa só de documentação vai direto no `main`, com o diff mostrado antes do push.
+- **Antes de juntar (Etapa 02, 02.0, decisão do Flavio de 10/12/2026):** no ramo da tarefa, rode
+  `ferramentas\verificar-antes-de-juntar.ps1`. Ele roda a suíte sem chaves e sem proxy, confere o
+  número mínimo de testes e, se o ramo muda um arquivo do `manifesto_governanca.json`, só libera
+  com a frase digitada pelo Flavio. Mudou arquivo que governa o sistema? Atualize o hash no
+  manifesto no mesmo ramo (o `tests/test_020_governanca.py` mostra o valor novo) e diga isso ao Flavio.
+- Tarefa só de documentação vai direto no `main`, com o diff mostrado antes do push, **exceto** arquivo
+  do `manifesto_governanca.json` (inclui este `CLAUDE.md`, o `GEMINI.md`, `.claude/`, `PROJETO.md` e
+  `docs/regras/`): esses vão em ramo, com revisão independente, hash novo no manifesto e verificador.
 - No final, diga em português simples (curto) o que mudou e quais comandos o
   Flavio deve rodar para testar.
 - **Fim de cada tarefa:** o chat entrega ao Flavio o **prompt pronto do próximo

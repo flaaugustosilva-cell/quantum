@@ -49,7 +49,7 @@ Rode uma revisão independente usando o subagente só de leitura (`revisor-indep
   do `BACKLOG.md` e do `BACKLOG-REFERENCIA.md`, suba a `VERSAO` no `main.py` e acrescente a linha em
   `avaliacoes/METRICAS.md` (seção 4: total de testes e commit; notas do roteiro só se foram medidas).
 - `git fetch origin main`, `git push -u origin <ramo>` e confira com
-  `git ls-remote --heads origin <ramo>`. Quando valerem todas as condições da Autorização permanente abaixo, faça `git checkout main; git pull`, merge `--no-ff`, suíte e push do `main`.
+  `git ls-remote --heads origin <ramo>`. Quando valerem todas as condições da Autorização permanente abaixo, faça `git checkout main; git pull`, merge `--no-ff`, suíte e push do `main`. Antes de juntar, rode `ferramentas\verificar-antes-de-juntar.ps1` no ramo da tarefa (Etapa 02, 02.0): suíte sem chaves e sem proxy, mínimo de testes e frase do Flavio se o ramo muda arquivo do `manifesto_governanca.json` (atualize o hash no mesmo ramo). Arquivo do manifesto (inclui este `GEMINI.md`, `CLAUDE.md`, `PROJETO.md`, `.claude/` e `docs/regras/`) nunca vai direto no `main`, mesmo sendo só documentação.
 - Diga ao Flavio, em português simples e curto, o que mudou, por quê e os comandos para testar. Ele
   está aprendendo: explique sem jargão e aponte problemas diretamente.
 - **Fim de cada tarefa:** entregue o **prompt pronto do próximo chat**, em bloco de código: manda ler

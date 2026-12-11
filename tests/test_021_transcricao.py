@@ -5,8 +5,10 @@ ANTES de qualquer mudança de código do 02.1 e fica congelada: o primeiro teste
 o SHA-256 dela. O segundo roda as mesmas sessões agora e compara cenário por cenário.
 
 Cada diferença precisa estar em MUDANCAS_INTENCIONAIS, com a justificativa, e o texto
-novo do cenário precisa ser igual ao da transcrição revisada (`transcricao_v1.52.0.txt`,
-gravada depois da revisão). Diferença fora dessa lista é regressão e reprova.
+novo do cenário precisa ser igual ao da transcrição revisada mais recente
+(`transcricao_v1.52.0-r2.txt`, gravada depois da revisão do Flavio de 11/12/2026). A revisada
+anterior (`transcricao_v1.52.0.txt`, commit a2f679a) fica preservada e também congelada.
+Diferença fora da lista é regressão e reprova.
 """
 
 import hashlib
@@ -17,16 +19,31 @@ from tests import transcricao_021 as transcricao
 REFERENCIA = transcricao.PASTA_FIXTURES / "transcricao_v1.51.2.txt"
 # SHA-256 do texto com fim de linha LF (igual em Windows e Linux).
 SHA256_REFERENCIA = "f4f0d163bb90c094abbd6fbb64dfb2fa1ce1cdc7370177b57884ae4e4d1561b8"
-REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0.txt"
+REVISADA_ANTERIOR = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0.txt"
+SHA256_REVISADA_ANTERIOR = "f9afb0674c5f417b48e12897a39770ad6e22c305535116dd9401d01648e4523a"
+REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0-r2.txt"
 
 # cenário -> por que o comportamento mudou de propósito (preenchido só no 02.1, com a
 # classificação do relatório; nada entra aqui para "fazer passar").
 MUDANCAS_INTENCIONAIS = {
     "sistema": "Versão 1.51.2 -> 1.52.0 na abertura (só a linha da versão muda).",
+    "parar": (
+        "Revisão do Flavio, ponto 3: o aviso do freio diz que o chat continua só no modo "
+        "local e que nada mais vai para a nuvem (o freio agora também bloqueia o chat "
+        "direto na nuvem)."),
+    "chat_nuvem_sem_verificacao": (
+        "Revisão do Flavio, ponto 3: 'usar nuvem' diz o que passa a sair (cada mensagem, "
+        "regras fixas, só o histórico desta nuvem) e como parar. O texto enviado ao "
+        "Ollama Cloud é o mesmo (1868 caracteres, mesmo SHA-256)."),
+    "chat_nuvem_com_freio": (
+        "Cenário novo (ponto 3): com o freio, o chat no modo nuvem não envia nada (sem "
+        "POST à nuvem); 'usar local' volta a responder no computador."),
     "chat_nuvem_com_verificacao": (
         "Verificação cruzada agora é a ferramenta verificacao_cruzada_groq do portão: "
         "simulação + s/n; sem resposta (EOF) é recusada, nada vai ao Groq e a resposta "
-        "fica não verificada. Antes saía sem s/n."),
+        "fica não verificada. Antes saía sem s/n. Desde a revisão do Flavio (ponto 2), a "
+        "proposta também leva o SHA-256 do texto inteiro e o modelo, e 'usar nuvem' mostra "
+        "o aviso de consentimento (ponto 3)."),
     "chat_groq": (
         "Mesma mudança, com verificacao_cruzada_ollama_nuvem: sem s/n nada vai ao "
         "Ollama Cloud e a resposta fica não verificada."),
@@ -50,6 +67,11 @@ def _ler(caminho):
 
 
 class TestTranscricaoDeReferencia(unittest.TestCase):
+    def test_revisada_anterior_esta_preservada(self):
+        texto = _ler(REVISADA_ANTERIOR)
+        self.assertEqual(hashlib.sha256(texto.encode("utf-8")).hexdigest(),
+                         SHA256_REVISADA_ANTERIOR)
+
     def test_referencia_da_v1_51_2_esta_congelada(self):
         texto = _ler(REFERENCIA)
         self.assertEqual(hashlib.sha256(texto.encode("utf-8")).hexdigest(), SHA256_REFERENCIA)

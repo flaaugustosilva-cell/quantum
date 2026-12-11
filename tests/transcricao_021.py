@@ -272,6 +272,10 @@ CENARIOS = (
             respostas=("s",)),
     Cenario("chat_groq_verificacao_aprovada", ("usar groq", "o que é um elétron?"),
             respostas=("s",)),
+    # 02.1, revisão do Flavio (ponto 3): com o freio, o chat direto na nuvem não envia;
+    # 'usar local' volta a conversar no computador.
+    Cenario("chat_nuvem_com_freio", ("usar nuvem", "parar", "o que é um elétron?",
+                                     "usar local", "o que é um elétron?")),
     Cenario("plano_b_nuvem_falha", ("usar nuvem", "o que é um elétron?"),
             respostas=("s", "s"), falhas=(("ollama.com", 503),)),
     Cenario("plano_b_groq_falha", ("usar groq", "o que é um elétron?"),

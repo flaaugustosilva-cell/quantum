@@ -164,8 +164,10 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
 - `porta_acao.py` é o único contrato entre a cognição (`main.py`, orquestrador, planejador) e o portão.
   O `main.py` não cria mais o `PortaoAutorizacao`: cria a `PortaLocal`, que o envolve. O teste
   `tests/test_021_porta_acao.py` falha se outro módulo do QUANTUM usar o nome `PortaoAutorizacao`.
-- Sem fallback: se a porta ou o portão falharem (exceção, resposta inválida, auditoria que não grava),
-  a resposta é `recusada_falha_porta` e nada é executado. Ctrl+C continua interrompendo.
+- Sem fallback: se a porta ou o portão falharem (exceção, resposta inválida, auditoria que não grava)
+  antes de a ação começar, a resposta é `recusada_falha_porta` e nada é executado; se a ação já começou, é
+  `resultado_indeterminado` (`estado_execucao` `parcial` ou `indeterminada`), nunca "nada foi feito", e nada
+  é repetido automaticamente. Ctrl+C continua interrompendo.
 - Os executores que saem para a rede (`_executar_cve`, `_executar_fonte_cientifica`) e as ferramentas do
   `envios_reserva.py` só rodam dentro de uma ação autorizada pela porta (`exigir_autorizacao`); fora dela
   levantam `AcaoNaoAutorizada`. A pesquisa web do orquestrador fora da porta recebe um envio que recusa.

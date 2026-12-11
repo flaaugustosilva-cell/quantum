@@ -23,7 +23,7 @@ from autorizacao import Ferramenta, hash_pergunta_nuvem
 from tests import abrir_nucleo, porta_de_envios
 
 RAIZ = Path(__file__).resolve().parent.parent
-CAMPOS = {"executada", "decisao", "resultado", "erro", "hash", "verificacao"}
+CAMPOS = {"executada", "decisao", "resultado", "erro", "hash", "verificacao", "estado_execucao"}
 
 
 def _registro(executar=None, risco="leitura", **extra):
@@ -47,7 +47,7 @@ class TestContratoDaPorta(BasePorta):
     def test_e_uma_porta_de_acao_com_versao_do_contrato(self):
         porta = self.porta(_registro())
         self.assertIsInstance(porta, porta_acao.PortaDeAcao)
-        self.assertEqual(porta.versao_contrato, "1")
+        self.assertEqual(porta.versao_contrato, "2")
         for metodo in ("propor", "desfazer", "recibos_pendentes", "acionar_freio",
                        "preparar_envio_nuvem", "auditar_envio_nuvem", "ferramentas"):
             self.assertTrue(callable(getattr(porta, metodo)))
@@ -395,6 +395,236 @@ class TestCtrlCNoSimNao(unittest.TestCase):
         self.assertIn("Resposta interrompida.", saida)
         engine.provedores["groq"].gerar_resposta.assert_not_called()
         self.assertEqual(memoria.mensagens, [])
+
+
+class TestEstadosDeExecucao(BasePorta):
+    """Revisão do Flavio, ponto 1: recusa antes, concluída, parcial e indeterminada."""
+
+    class _PortaoFalso:
+        def __init__(self, executar, depois):
+            self.executar, self.depois = executar, depois
+
+        def propor(self, *_a, **_k):
+            self.executar()
+            return self.depois()
+
+    def _porta_com_falha_depois(self, depois):
+        executar = Mock(return_value={"ok": True})
+        porta = self.porta(_registro(executar))
+        embrulhado = porta_acao._dentro_da_autorizacao("acao", executar)
+        porta._portao = self._PortaoFalso(embrulhado, depois)
+        return porta, executar
+
+    def test_recusa_antes_da_execucao_e_nao_iniciada(self):
+        executar = Mock(return_value={})
+        registro = _registro(executar, risco=autorizacao.RISCO_LEITURA_EXTERNA, destino="Teste",
+                             simular=lambda: "simula", verificar=lambda _a, _r: (True, "ok"))
+        resposta = self.porta(registro, resposta="n").propor("acao", {})
+        self.assertEqual(resposta["decisao"], "negada")
+        self.assertEqual(resposta["estado_execucao"], porta_acao.ESTADO_NAO_INICIADA)
+        executar.assert_not_called()
+
+    def test_execucao_concluida(self):
+        resposta = self.porta(_registro()).propor("acao", {})
+        self.assertTrue(resposta["executada"])
+        self.assertEqual(resposta["estado_execucao"], porta_acao.ESTADO_CONCLUIDA)
+
+    def test_erro_no_meio_e_parcial_e_nao_diz_nada_foi_feito(self):
+        executar = Mock(side_effect=RuntimeError("caiu no meio"))
+        resposta = self.porta(_registro(executar)).propor("acao", {})
+        self.assertFalse(resposta["executada"])
+        self.assertEqual(resposta["estado_execucao"], porta_acao.ESTADO_PARCIAL)
+        self.assertIn("pode ter tido efeito", resposta["erro"])
+        self.assertNotIn("nada foi", resposta["erro"].lower())
+        executar.assert_called_once()  # nunca repete
+
+    def test_falha_da_porta_depois_de_executar_e_indeterminada(self):
+        def falha():
+            raise RuntimeError("auditoria ou comunicação caiu depois")
+        porta, executar = self._porta_com_falha_depois(falha)
+        resposta = porta.propor("acao", {})
+        self.assertEqual(resposta["decisao"], porta_acao.DECISAO_INDETERMINADA)
+        self.assertEqual(resposta["estado_execucao"], porta_acao.ESTADO_INDETERMINADA)
+        self.assertNotIn("nada foi executado", resposta["erro"])
+        self.assertIn("Nada é repetido automaticamente", resposta["erro"])
+        executar.assert_called_once()
+
+    def test_resposta_invalida_depois_de_executar_e_indeterminada(self):
+        porta, executar = self._porta_com_falha_depois(lambda: "não é um dict")
+        resposta = porta.propor("acao", {})
+        self.assertEqual(resposta["estado_execucao"], porta_acao.ESTADO_INDETERMINADA)
+        executar.assert_called_once()
+
+    def test_falha_antes_de_executar_continua_nao_iniciada(self):
+        def falha():
+            raise RuntimeError("caiu antes")
+        porta = self.porta(_registro())
+        porta._portao = self._PortaoFalso(lambda: None, falha)
+        resposta = porta.propor("acao", {})
+        self.assertEqual(resposta["decisao"], porta_acao.DECISAO_FALHA_PORTA)
+        self.assertEqual(resposta["estado_execucao"], porta_acao.ESTADO_NAO_INICIADA)
+        self.assertIn("nada foi executado", resposta["erro"])
+
+    def test_plano_b_indeterminado_registra_e_nao_repete(self):
+        porta = Mock()
+        porta.freio_acionado = False
+        envios = Mock()
+        envios.enviar.return_value = porta_acao._resultado_recusado(
+            porta_acao.DECISAO_INDETERMINADA, "falhou depois. " + porta_acao.AVISO_SEM_REPETICAO,
+            estado=porta_acao.ESTADO_INDETERMINADA)
+        canal = main.CanalColetor()
+        memoria = Mock()
+        with main.usar_canal(canal), patch.object(main, "preparar_contexto", return_value="ctx"):
+            resposta = main.responder_pelo_plano_b(
+                Mock(), "groq", "Pergunta?", {"usuario": {}, "quantum": {}}, memoria,
+                main.EstadoVerificacao(), portao=porta, envios=envios)
+        self.assertIsNone(resposta)
+        envios.enviar.assert_called_once()
+        self.assertIn("sem resultado confirmado", canal.texto())
+        self.assertNotIn("nada foi enviado", canal.texto())
+        resultados = [c.args[4] for c in porta.auditar_envio_nuvem.call_args_list]
+        self.assertEqual(resultados, ["indeterminado"])
+
+
+class TestAutorizacaoLigadaAoConteudo(unittest.TestCase):
+    """Revisão do Flavio, ponto 2: a aprovação cobre o texto inteiro, o destino e o modelo."""
+
+    def setUp(self):
+        from tests.test_t11_plano_b import engine_falso
+        self.engine = engine_falso("ollama_nuvem")
+        self.engine.provedores["groq"].modelo = "modelo-aprovado"
+        self.engine.provedores["groq"].gerar_resposta.return_value = "Resposta."
+        self.pasta = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
+        self.addCleanup(shutil.rmtree, self.pasta, True)
+        self.auditoria = os.path.join(self.pasta, "a.jsonl")
+
+    def _enviar(self, ao_aprovar=None):
+        envios = envios_reserva.EnviosReserva(self.engine)
+
+        def ler(_p=""):
+            if ao_aprovar:
+                ao_aprovar(envios)
+            return "s"
+        porta = porta_acao.PortaLocal(registro=envios.registro(), ler_terminal=ler,
+                                      escrever=lambda *_a, **_k: None,
+                                      arquivo_auditoria=self.auditoria)
+        return envios.enviar(porta, "plano_b_groq", hash_pergunta_nuvem("x"), "texto aprovado",
+                             "x", "motivo")
+
+    def test_proposta_leva_hash_do_texto_inteiro_e_o_modelo(self):
+        import json
+        resposta = self._enviar()
+        self.assertTrue(resposta["resultado"]["success"])
+        with open(self.auditoria, encoding="utf-8") as arquivo:
+            proposta = json.loads(arquivo.readline())
+        self.assertEqual(proposta["argumentos"]["hash_conteudo"],
+                         envios_reserva.hash_conteudo("texto aprovado"))
+        self.assertEqual(proposta["argumentos"]["modelo"], "modelo-aprovado")
+        self.assertEqual(proposta["destino"], "Groq")
+        self.engine.provedores["groq"].gerar_resposta.assert_called_once_with("texto aprovado")
+
+    def test_texto_trocado_depois_da_aprovacao_nao_sai(self):
+        def trocar(envios):
+            envios._pendente["texto"] = "texto trocado"
+        resposta = self._enviar(trocar)
+        self.assertTrue(resposta["resultado"]["nao_enviado"])
+        self.engine.provedores["groq"].gerar_resposta.assert_not_called()
+
+    def test_modelo_trocado_depois_da_aprovacao_nao_sai(self):
+        def trocar(_envios):
+            self.engine.provedores["groq"].modelo = "outro-modelo"
+        resposta = self._enviar(trocar)
+        self.assertTrue(resposta["resultado"]["nao_enviado"])
+        self.engine.provedores["groq"].gerar_resposta.assert_not_called()
+
+
+class TestChatDiretoNaNuvem(TestCtrlCNoSimNao):
+    """Revisão do Flavio, ponto 3: consentimento, freio, porta indisponível, privacidade."""
+
+    def _rodar_aprovando(self, engine, entradas, fatos=None, historico=()):
+        from tests import entradas_aprovando_envios
+        from tests.test_main_verifier import MemoriaFake
+        saidas, prompts = [], []
+        memoria = MemoriaFake(list(historico))
+        fila = entradas_aprovando_envios([*entradas, "sair"])
+
+        def ler(prompt=""):
+            prompts.append((prompt, envios_reserva.envio_em_proposta()))
+            return fila(prompt)
+        with patch.object(main, "Memory", return_value=memoria), \
+                patch.object(main, "AIEngine", return_value=engine), \
+                patch.object(main, "carregar_fatos", return_value=fatos or {
+                    "usuario": {}, "quantum": {"nome": "QUANTUM"}}), \
+                patch.object(main, "salvar_fatos"), \
+                patch("builtins.input", side_effect=ler), \
+                patch("builtins.print",
+                      side_effect=lambda *a, **k: saidas.append(" ".join(map(str, a)))):
+            main.main()
+        return memoria, "\n".join(saidas), prompts
+
+    def test_usar_nuvem_diz_o_que_passa_a_sair(self):
+        from tests.test_t11_plano_b import engine_falso
+        _, saida, _ = self._rodar_aprovando(engine_falso("local"), ["usar nuvem"])
+        self.assertIn("cada mensagem que você digitar vai pela internet ao Ollama Cloud", saida)
+        self.assertIn("só o histórico desta nuvem", saida)
+        self.assertIn("Para parar: 'usar local'", saida)
+
+    def test_freio_impede_novos_envios_do_chat(self):
+        from tests.test_t11_plano_b import engine_falso
+        engine = engine_falso("local")
+        memoria, saida, _ = self._rodar_aprovando(
+            engine, ["usar nuvem", "parar", "Pergunta?", "usar groq", "Outra?"])
+        engine.provedores["ollama_nuvem"].gerar_resposta.assert_not_called()
+        engine.provedores["groq"].gerar_resposta.assert_not_called()
+        self.assertEqual(saida.count("o freio de emergência está acionado"), 2)
+        self.assertEqual(memoria.mensagens, [])
+
+    def test_porta_que_nao_responde_impede_envios(self):
+        from unittest.mock import PropertyMock
+        from tests.test_t11_plano_b import engine_falso
+        engine = engine_falso("local")
+        with patch.object(porta_acao.PortaLocal, "freio_acionado", new_callable=PropertyMock,
+                          side_effect=RuntimeError("porta caiu")):
+            memoria, saida, _ = self._rodar_aprovando(engine, ["usar nuvem", "Pergunta?"])
+        engine.provedores["ollama_nuvem"].gerar_resposta.assert_not_called()
+        self.assertIn("a porta de ação não respondeu", saida)
+        self.assertEqual(memoria.mensagens, [])
+
+    def test_sem_porta_nao_envia(self):
+        from tests.test_t11_plano_b import engine_falso
+        nucleo = abrir_nucleo(main.CanalColetor())
+        nucleo.engine.provedor_atual = "groq"
+        nucleo.portao = None
+        self.assertEqual(nucleo._motivo_chat_nuvem_bloqueado(),
+                         "a porta de ação não está disponível")
+        nucleo.engine.provedor_atual = "local"
+        self.assertIsNone(nucleo._motivo_chat_nuvem_bloqueado())
+
+    def test_privacidade_nome_e_historico_do_local_nao_vao_a_nuvem(self):
+        from tests.test_t11_plano_b import engine_falso
+        engine = engine_falso("local")
+        fatos = {"usuario": {"nome": "Teodoro Ficticio"}, "quantum": {"nome": "QUANTUM"},
+                 main.FACTS_PRIVACY_ORIGIN_KEY: {"usuario.nome": "local"}}
+        historico = [{"role": "user", "content": "segredo do modo local", "provider": "local"}]
+        self._rodar_aprovando(engine, ["verificar desligado", "usar nuvem", "Pergunta?"],
+                              fatos=fatos, historico=historico)
+        enviado = engine.provedores["ollama_nuvem"].gerar_resposta.call_args.args[0]
+        self.assertNotIn("Teodoro", enviado)
+        self.assertNotIn("segredo do modo local", enviado)
+        self.assertIn("Pergunta?", enviado)
+
+    def test_o_s_n_do_modo_nuvem_e_so_o_da_verificacao(self):
+        from tests.test_t11_plano_b import engine_falso
+        engine = engine_falso("local")
+        engine.verificar_com_outra_nuvem = Mock(
+            return_value='{"status":"ok","resumo":"ok","problemas":[]}')
+        _, _, prompts = self._rodar_aprovando(engine, ["usar nuvem", "Pergunta?"])
+        perguntas_do_portao = [envio for prompt, envio in prompts
+                               if prompt == "Executar? (s/n): "]
+        # A mensagem em si vai sem s/n (o consentimento é o 'usar nuvem'); o único s/n
+        # é o da verificação cruzada ao Groq.
+        self.assertEqual(perguntas_do_portao, ["verificacao_cruzada_groq"])
+        engine.provedores["ollama_nuvem"].gerar_resposta.assert_called_once()
 
 
 if __name__ == "__main__":

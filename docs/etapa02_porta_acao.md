@@ -19,13 +19,17 @@ Nada da cognição foi reescrito: memória, raciocínio, planejamento e aprendiz
 pela transcrição, abaixo). A separação de comandos do `main.py` em módulos próprios (antiga 5b) **não** foi
 feita: seria refatoração sem ganho de segurança nesta etapa; fica para quando o guardião existir.
 
-## Contrato da porta (`porta_acao.py`, `VERSAO_CONTRATO = "1"`)
+## Contrato da porta (`porta_acao.py`, `VERSAO_CONTRATO = "2"` desde a revisão do Flavio)
 
 `PortaDeAcao` (classe abstrata; a 02.2 implementa a versão que fala com o guardião):
 
 - `propor(ferramenta, argumentos, motivo="") -> dict` com `executada` (bool), `decisao`, `resultado`,
-  `erro`, `hash`, `verificacao`. Decisões: `aprovada`, `negada`, `recusada_*`, `erro_execucao`,
-  `interrompida` e, novo, `recusada_falha_porta`.
+  `erro`, `hash`, `verificacao` e `estado_execucao`. Decisões: `aprovada`, `negada`, `recusada_*`,
+  `erro_execucao`, `interrompida` e, novas, `recusada_falha_porta` e `resultado_indeterminado`.
+- `estado_execucao` (contrato 2): `nao_iniciada` (a única que garante "nada foi feito"), `concluida`,
+  `parcial` (o executor começou e falhou no meio) e `indeterminada` (o executor rodou, mas a porta, o
+  portão ou a auditoria falharam depois). Ctrl+C sobe como exceção (o portão grava `interrompida`;
+  efeito indeterminado).
 - `desfazer(codigo) -> dict` (mesmo formato), `recibos_pendentes() -> list`.
 - `acionar_freio()`, `freio_acionado` (propriedade).
 - `preparar_envio_nuvem(...)`, `auditar_envio_nuvem(...)`: a linha `envio_nuvem` da P3.
@@ -34,7 +38,10 @@ feita: seria refatoração sem ganho de segurança nesta etapa; fica para quando
 Regras do contrato (cada uma tem teste em `tests/test_021_porta_acao.py`):
 
 1. **Sem fallback.** Exceção dentro da porta ou do portão, resposta que não é `dict` ou `executada` que não é
-   `bool`: a porta devolve `recusada_falha_porta`, `executada=False`. Nenhum caminho alternativo executa.
+   `bool`: se o executor não começou, `recusada_falha_porta` (`nao_iniciada`); se começou,
+   `resultado_indeterminado` (`parcial` ou `indeterminada`), com o aviso de que pode ter tido efeito.
+   Nenhum caminho alternativo executa e **nada é repetido automaticamente** (a porta chama o portão uma vez;
+   o `main.py` não tem laço de nova tentativa).
 2. **Ctrl+C** sobe (o portão grava `interrompida` antes).
 3. **Contexto autorizado.** Durante o executor aprovado, `acao_em_curso()` diz qual ferramenta roda;
    `exigir_autorizacao(nome, ...)` levanta `AcaoNaoAutorizada` fora dele.
@@ -51,7 +58,7 @@ Regras do contrato (cada uma tem teste em `tests/test_021_porta_acao.py`):
 | `_executar_cve`, `_executar_fonte_cientifica` (rede) | "só pelo portão" por convenção | `exigir_autorizacao` no início |
 | Pesquisa web guardada no orquestrador (`web_searcher`) | segurava `pesquisar_web` (alcançável só no aviso de erro) | `_pesquisar_web_pela_porta`: fora da porta o envio recusa |
 | Pesquisar/wikipedia/artigos/cve/ler/subida automática, notas, desfazer | portão | portão, pela porta |
-| Chat no modo `usar nuvem` / `usar groq` | cada mensagem vai à nuvem; o consentimento é o comando de modo | **igual** (decisão do Flavio, abaixo) |
+| Chat no modo `usar nuvem` / `usar groq` | cada mensagem vai à nuvem; o consentimento é o comando de modo | cada troca mostra o que passa a sair; com freio, porta ausente ou porta que não responde, nada é enviado nem gravado (delegação por categoria: 02.4) |
 | Chat local (Ollama em `127.0.0.1`) | sem rede externa | igual; ver risco "Authorization" |
 | Gravações em `dados/` (memória, fatos, experiências, casos, medidas, rotas, auditoria, arquivo bruto da Tavily) | lista R4 aceita | igual |
 | `subprocess`/`os.system`/`eval`/`exec` | nenhum | nenhum |
@@ -89,7 +96,8 @@ O `avaliar_roteiro.py` (medição) agora só verifica na nuvem se a autorizaçã
 - **R1:** porta e portão no mesmo processo do agente; código que o agente altere pode passar por cima. Só a 02.2/02.3 resolve.
 - **R2:** auditoria não encadeada (02.3).
 - Manifesto e verificador detectam, não impedem; a frase é digitada num terminal que um agente alcança.
-- **Chat no modo nuvem** sem `s/n` por mensagem: o comando `usar nuvem`/`usar groq` é o consentimento. Mudar isso é decisão do Flavio (recomendação: autorização por categoria na 02.4).
+- **Chat no modo nuvem** sem `s/n` por mensagem: o comando `usar nuvem`/`usar groq` é o consentimento da
+  sessão (agora com aviso do que sai). Autorização por categoria aprovada pelo Flavio para a 02.4.
 - **Cabeçalho `Authorization` no Ollama local:** a biblioteca `ollama` manda `OLLAMA_API_KEY` do ambiente também para `127.0.0.1:11434`. Não sai da máquina; risco baixo; corrigir depois (cliente local sem chave).
 - `exigir_autorizacao` usa `contextvars`: protege contra chamada acidental, não contra código malicioso no mesmo processo.
 
@@ -112,3 +120,29 @@ Ficam para depois (registrados): **B2** o `s/n` da verificação aparece antes d
 mostra (02.4: delegação por categoria ou mostrar trecho); **B9** o bloco do portão diz que "vai sair" o hash, mas
 sai o texto descrito na simulação logo abaixo (02.2: campo de exibição próprio); o rótulo "✓ Verificação:
 resposta recebida" do portão pode ser confundido com "Verificada pelo Groq".
+
+## Revisão do Flavio (11/12/2026, sobre o commit a2f679a)
+
+1. **Estados de execução** (corrigido antes do merge): contrato 2 com `estado_execucao`; falha depois do
+   início nunca vira "nada foi executado"; Plano B e verificação gravam `envio_nuvem` com
+   `resultado="indeterminado"` e não repetem; `criar nota` e `desfazer` não dizem "nada foi criado/desfeito"
+   quando a ação começou. Limite: a porta não grava sozinha a linha de auditoria do estado indeterminado
+   das outras ferramentas (o portão já grava `erro: <tipo>` quando o executor falha); auditoria própria da
+   porta fica para o guardião (02.2).
+2. **Integridade da autorização** (corrigido antes do merge): a proposta do Plano B e da verificação leva
+   `hash_pergunta`, `hash_conteudo` (SHA-256 do texto INTEIRO que sai) e `modelo`; o destino é fixo pela
+   ferramenta. Como o hash da ação aprovado pelo portão cobre os argumentos, a aprovação fica presa a
+   esses valores. O executor recalcula o SHA-256 do texto e o modelo na hora de enviar e não envia
+   (`nao_enviado`) se algo mudou. Exigência registrada para o contrato do guardião: a aprovação deve cobrir
+   o conteúdo exato, o destino e os parâmetros, conferidos do lado do guardião.
+3. **Chat direto na nuvem:** `usar nuvem`/`usar groq` é consentimento explícito (comando digitado) e agora
+   informado (diz o que sai, para onde e como parar). O freio e a porta ausente ou sem resposta bloqueiam
+   novos envios (antes, o freio NÃO parava o chat direto: corrigido). Privacidade: nome e histórico do modo
+   local não vão à nuvem (teste). O `s/n` que aparece no modo nuvem é só o da verificação cruzada; a
+   mensagem em si não pede `s/n`. Testes em `TestChatDiretoNaNuvem` e cenário `chat_nuvem_com_freio`.
+4. **Refatoração adiada:** aceita pelo Flavio; segue registrada como a tarefa 5b do `BACKLOG.md`.
+5. **Verificador:** aprovado; compatibilidade a confirmar no Windows PowerShell 5.1 do Flavio.
+6. **Preservação:** a referência v1.51.2 e a revisada anterior (`transcricao_v1.52.0.txt`) ficam congeladas
+   com SHA-256 nos testes; a revisada atual é `transcricao_v1.52.0-r2.txt`. O texto enviado à nuvem no chat,
+   no Plano B e na verificação é o mesmo da v1.51.2. Nenhuma permissão foi ampliada: as mudanças só
+   bloqueiam ou informam.

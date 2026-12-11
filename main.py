@@ -192,7 +192,14 @@ from autorizacao import (
     montar_registro,
 )
 # Etapa 02, pacote 02.1: a cognição só fala com o portão pela porta de ação.
-from porta_acao import AcaoNaoAutorizada, PortaLocal, acao_em_curso, exigir_autorizacao
+from porta_acao import (
+    AVISO_SEM_REPETICAO,
+    ESTADOS_SEM_EFEITO,
+    AcaoNaoAutorizada,
+    PortaLocal,
+    acao_em_curso,
+    exigir_autorizacao,
+)
 from envios_reserva import NOME_PLANO_B, NOME_VERIFICACAO, EnviosReserva
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from percepcao_audio import (
@@ -1008,6 +1015,8 @@ def trocar_provedor(engine, nome, estado=None):
     if engine.selecionar_provedor(nome):
         status = engine.status()
         escrever(f"\n✓ Pronto, agora estou usando o {status['provedor']}, com o modelo {status['modelo']}.\n")
+        if eh_provedor_nuvem(engine.provedor_atual):
+            escrever(MSG_CONSENTIMENTO_NUVEM.format(destino=nome_do_provedor(engine.provedor_atual)))
         if not status["ativo"]:
             escrever(f"⚠️ {status['motivo']}\n")
         if estado is not None:
@@ -1039,7 +1048,22 @@ _PADRAO_PARAR = re.compile(r"parar[\s.!]*")
 _PADRAO_AUDITAR_CODIGO = re.compile(r"auditar\s+codigo[\s.!]*")
 MSG_FREIO = (
     "Freio acionado. Daqui em diante o portão de autorização recusa toda ação, "
-    "até você reiniciar o QUANTUM. As conversas continuam funcionando."
+    "até você reiniciar o QUANTUM. As conversas continuam funcionando no modo local; "
+    "nada mais vai para a nuvem."
+)
+# 02.1 (revisão do Flavio, ponto 3): o que o comando `usar nuvem`/`usar groq` autoriza,
+# dito a cada troca (consentimento informado para a sessão, até 'usar local' ou o freio).
+MSG_CONSENTIMENTO_NUVEM = (
+    "ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao {destino}, "
+    "com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o "
+    "disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio "
+    "'parar' também bloqueia novos envios.\n"
+)
+# 02.1 (revisão do Flavio, ponto 3): o chat direto na nuvem também para com o freio
+# ou sem a porta de ação. Nada é enviado e nada é gravado.
+MSG_CHAT_NUVEM_BLOQUEADO = (
+    "Não mandei sua mensagem para {destino}: {motivo}. Nada saiu do computador. "
+    "Para continuar conversando, digite 'usar local'."
 )
 
 # Plano B entre nuvens (T11, etapa 1). O avaliar_roteiro.py desliga, para a
@@ -1503,6 +1527,18 @@ def _verificar_leitura_externa(campo, servico, exigir_relevancia=False):
     return verificar
 
 
+def _sem_efeito(resposta):
+    """02.1 (ponto 1): só a porta dizendo "não iniciada" garante que nada foi feito.
+
+    Resposta sem o campo (dublê de teste antigo) conta como sem efeito só quando a ação
+    não foi executada e a decisão é uma recusa anterior à execução.
+    """
+    estado = resposta.get("estado_execucao")
+    if estado is None:
+        return resposta.get("decisao") != "erro_execucao"
+    return estado in ESTADOS_SEM_EFEITO
+
+
 def _envio_recusado_fora_da_porta(*_args, **_kwargs):
     raise AcaoNaoAutorizada("Pesquisa web fora da porta de ação: nada foi enviado.")
 
@@ -1836,7 +1872,7 @@ def _registrar_auditoria_nuvem(portao, origem, destino, hash_pergunta, motivo, r
         return
     try:
         portao.auditar_envio_nuvem(origem, destino, hash_pergunta, motivo, resultado)
-    except OSError:
+    except Exception:  # 02.1: falha da auditoria depois do envio não derruba a resposta
         escrever("⚠️ Não consegui gravar a auditoria deste envio à nuvem.\n")
 
 
@@ -1886,12 +1922,25 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, por
         )
         raise
     if not resposta_porta.get("executada"):
-        if resposta_porta.get("decisao") == "negada":
+        if not _sem_efeito(resposta_porta):
+            # 02.1 (ponto 1): o envio começou; pode ter saído. Fica registrado e não
+            # é repetido.
+            _registrar_auditoria_nuvem(
+                portao, origem="plano_b", destino=destino_auditoria,
+                hash_pergunta=hash_pergunta, motivo=motivo_auditoria,
+                resultado="indeterminado",
+            )
+            escrever(f"⚠️ Plano B sem resultado confirmado: {resposta_porta.get('erro')}\n")
+        elif resposta_porta.get("decisao") == "negada":
             escrever(f"ℹ️ Plano B não autorizado: nada foi enviado {_do(reserva)}.\n")
         else:
             escrever(f"⚠️ Plano B recusado pela porta de ação: {resposta_porta.get('erro')}\n")
         return None
     resultado = resposta_porta.get("resultado") or {}
+    if resultado.get("nao_enviado"):
+        # 02.1 (ponto 2): o texto ou o modelo mudou depois da aprovação; nada saiu.
+        escrever(f"⚠️ Plano B não enviado: {resultado.get('erro')}.\n")
+        return None
     if not resultado.get("success"):
         _registrar_auditoria_nuvem(
             portao,
@@ -1999,6 +2048,14 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
         )
         raise
     if not resposta_porta.get("executada"):
+        if not _sem_efeito(resposta_porta):
+            # 02.1 (ponto 1): o envio começou; pode ter saído. Registrado, não repetido.
+            _registrar_auditoria_nuvem(
+                portao, origem="verificacao_cruzada", destino=destino_auditoria,
+                hash_pergunta=hash_pergunta, motivo=motivo_auditoria,
+                resultado="indeterminado",
+            )
+            return "indisponivel", resposta_porta.get("erro")
         if resposta_porta.get("decisao") == "negada":
             escrever("ℹ️ Verificação cruzada não autorizada: nada foi enviado.")
             return "nao_verificada", None
@@ -3689,6 +3746,20 @@ class Nucleo:
         else:
             escrever(f"\n⚠️ {resposta['erro'] or 'Consulta não autorizada; nada foi enviado.'}\n")
 
+    def _motivo_chat_nuvem_bloqueado(self):
+        """02.1, ponto 3: no modo de nuvem, o chat só envia com a porta presente e sem freio."""
+        if not eh_provedor_nuvem(self.engine.provedor_atual):
+            return None
+        if self.portao is None:
+            return "a porta de ação não está disponível"
+        try:
+            freio = self.portao.freio_acionado
+        except Exception:  # sem fallback: porta que não responde bloqueia
+            return "a porta de ação não respondeu"
+        if freio is not False:
+            return "o freio de emergência está acionado"
+        return None
+
     def _acionar_freio(self):
         """O freio `parar`: o portão recusa tudo até reiniciar (também o das notas, T29)."""
         self.portao.acionar_freio()
@@ -3760,6 +3831,13 @@ class Nucleo:
                 )
         elif resposta["decisao"] == "negada":
             escrever("Nada foi criado.")
+        elif not _sem_efeito(resposta):
+            # 02.1 (ponto 1): a criação começou; não dá para dizer "nada foi criado".
+            escrever(
+                f"\n⚠️ {texto_para_tela(resposta['erro'] or 'A criação não terminou.', 500)}"
+                " A nota pode ter sido criada, inteira ou em parte: confira a pasta "
+                "notas/.\n"
+            )
         else:
             frase = (notas.mensagem_do_erro(resposta["erro"]) or resposta["erro"]
                      or "Não foi possível criar a nota.")
@@ -3805,6 +3883,11 @@ class Nucleo:
             escrever(f"\n✓ {texto_para_tela(resposta['resultado'], 500)}\n")
         elif resposta["decisao"] == "negada":
             escrever("Operação cancelada.")
+        elif not _sem_efeito(resposta):
+            # 02.1 (ponto 1): o desfazer começou; pode ter desfeito em parte.
+            escrever(
+                f"\n⚠️ {texto_para_tela(resposta['erro'] or 'O desfazer não terminou.', 500)}\n"
+            )
         else:
             frase = notas.mensagem_do_erro(resposta["erro"]) or resposta["erro"]
             escrever(f"\n⚠️ {texto_para_tela(frase or 'Não foi possível desfazer.', 500)}\n")
@@ -4782,6 +4865,12 @@ class Nucleo:
                         "rota_usada_c1": "local_inteligente",
                     }
             roteador = roteador_exec
+
+        bloqueio_nuvem = self._motivo_chat_nuvem_bloqueado()
+        if bloqueio_nuvem is not None:
+            escrever("\n⚠️ " + MSG_CHAT_NUVEM_BLOQUEADO.format(
+                destino=f"o {nome_do_provedor(engine.provedor_atual)}", motivo=bloqueio_nuvem) + "\n")
+            return True
 
         inicio_resposta = _agora()
         try:

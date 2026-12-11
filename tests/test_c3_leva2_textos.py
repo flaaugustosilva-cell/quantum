@@ -86,7 +86,9 @@ class FreioEMotivos(unittest.TestCase):
         self.assertEqual(texto.count("Freio acionado"), 1)
         self.assertIn("o portão de autorização recusa toda ação", texto)
         self.assertIn("até você reiniciar o QUANTUM", texto)
-        self.assertIn("As conversas continuam funcionando.", texto)
+        # 02.1 (revisão do Flavio, ponto 3): com o freio, o chat não vai mais à nuvem.
+        self.assertIn("As conversas continuam funcionando no modo local", texto)
+        self.assertIn("nada mais vai para a nuvem", texto)
         self.assertNotIn("normalmente", texto)
 
     def test_pesquisa_irrelevante_mantem_motivo_palavras_e_a_promessa_de_nao_concluir(self):

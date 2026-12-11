@@ -29,6 +29,12 @@ Regras da porta (testadas em tests/test_021_porta_acao.py):
    protegida conferem esse contexto (`exigir_autorizacao`) e recusam fora dele.
 3. A porta não amplia permissões: só expõe o que o portão já fazia (propor, desfazer,
    recibos, freio, auditoria de envio à nuvem) e a lista somente leitura de ferramentas.
+4. Estados de execução (revisão do Flavio, ponto 1): toda resposta diz em
+   `estado_execucao` se a ação NÃO começou (`nao_iniciada`, a única que garante "nada foi
+   feito"), terminou (`concluida`), começou e falhou no meio (`parcial`) ou começou e
+   não dá para confirmar o que aconteceu (`indeterminada`, decisão
+   `resultado_indeterminado`). Falha de comunicação ou de auditoria DEPOIS do início nunca
+   vira "nada foi executado", e a porta nunca repete uma ação sozinha.
 """
 
 import abc
@@ -39,12 +45,28 @@ from types import MappingProxyType
 import autorizacao
 from autorizacao import ARQUIVO_AUDITORIA, PortaoAutorizacao
 
-VERSAO_CONTRATO = "1"
+VERSAO_CONTRATO = "2"
 
 # Decisões que a porta acrescenta às do portão (o resto vem do próprio portão).
 DECISAO_FALHA_PORTA = "recusada_falha_porta"
+DECISAO_INDETERMINADA = "resultado_indeterminado"
+
+# Estados de execução (contrato 2).
+ESTADO_NAO_INICIADA = "nao_iniciada"
+ESTADO_CONCLUIDA = "concluida"
+ESTADO_PARCIAL = "parcial"
+ESTADO_INDETERMINADA = "indeterminada"
+ESTADOS_EXECUCAO = (ESTADO_NAO_INICIADA, ESTADO_CONCLUIDA, ESTADO_PARCIAL,
+                    ESTADO_INDETERMINADA)
+# Só este estado garante que a ação não teve efeito.
+ESTADOS_SEM_EFEITO = (ESTADO_NAO_INICIADA,)
+
+AVISO_SEM_REPETICAO = ("Ela pode ter tido efeito; confira antes de pedir de novo. "
+                       "Nada é repetido automaticamente.")
 
 _acao_em_curso = contextvars.ContextVar("quantum_acao_autorizada", default=None)
+# Rastro da chamada atual: se o executor da ferramenta começou e se terminou.
+_rastro_execucao = contextvars.ContextVar("quantum_rastro_execucao", default=None)
 
 
 class AcaoNaoAutorizada(RuntimeError):
@@ -73,20 +95,73 @@ def _dentro_da_autorizacao(nome, funcao):
     """Embrulha `executar`/`reverter`: só o portão chama, e só depois de aprovar."""
 
     def executar_autorizado(*args, **kwargs):
+        rastro = _rastro_execucao.get()
+        if rastro is not None:
+            rastro["iniciada"] = True
         marca = _acao_em_curso.set(nome)
         try:
-            return funcao(*args, **kwargs)
+            resultado = funcao(*args, **kwargs)
         finally:
             _acao_em_curso.reset(marca)
+        if rastro is not None:
+            rastro["concluida"] = True
+        return resultado
 
     executar_autorizado.__name__ = getattr(funcao, "__name__", "executar")
     executar_autorizado.__wrapped__ = funcao
     return executar_autorizado
 
 
-def _resultado_recusado(decisao, erro, codigo=None):
+def _resultado_recusado(decisao, erro, codigo=None, estado=ESTADO_NAO_INICIADA):
     return {"executada": False, "decisao": decisao, "resultado": None,
-            "erro": erro, "hash": codigo, "verificacao": None}
+            "erro": erro, "hash": codigo, "verificacao": None,
+            "estado_execucao": estado}
+
+
+def _resultado_da_falha(rastro, erro_texto, verbo):
+    """Falha da porta/portão: só diz "nada foi feito" se o executor não começou."""
+    if not rastro["iniciada"]:
+        return _resultado_recusado(DECISAO_FALHA_PORTA,
+                                   f"{erro_texto}: nada foi {verbo}.")
+    if rastro["concluida"]:
+        return _resultado_recusado(
+            DECISAO_INDETERMINADA,
+            f"{erro_texto} depois de a ação rodar; o resultado não pôde ser confirmado. "
+            + AVISO_SEM_REPETICAO, estado=ESTADO_INDETERMINADA)
+    return _resultado_recusado(
+        DECISAO_INDETERMINADA,
+        f"{erro_texto} no meio da ação. " + AVISO_SEM_REPETICAO, estado=ESTADO_PARCIAL)
+
+
+def _com_estado(resposta, rastro):
+    """Acrescenta `estado_execucao` a uma resposta válida do portão."""
+    resposta = dict(resposta)
+    if resposta["executada"]:
+        resposta["estado_execucao"] = ESTADO_CONCLUIDA
+    elif not rastro["iniciada"]:
+        resposta["estado_execucao"] = ESTADO_NAO_INICIADA
+    else:
+        # O executor começou e o portão diz que não executou (ex.: erro_execucao):
+        # pode ter feito parte. Nunca vira "nada foi feito".
+        resposta["estado_execucao"] = (ESTADO_INDETERMINADA if rastro["concluida"]
+                                       else ESTADO_PARCIAL)
+        erro = resposta.get("erro") or "A ação não terminou."
+        resposta["erro"] = f"{erro} {AVISO_SEM_REPETICAO}"
+    return resposta
+
+
+def _chamar_com_rastro(chamada):
+    rastro = {"iniciada": False, "concluida": False}
+    marca = _rastro_execucao.set(rastro)
+    try:
+        try:
+            return chamada(), rastro, None
+        except KeyboardInterrupt:
+            raise
+        except Exception as erro:  # falha da porta/portão: sem plano B
+            return None, rastro, erro
+    finally:
+        _rastro_execucao.reset(marca)
 
 
 class PortaDeAcao(abc.ABC):
@@ -94,9 +169,13 @@ class PortaDeAcao(abc.ABC):
 
     `propor(ferramenta, argumentos=None, motivo="", risco=None)` devolve SEMPRE um dict
     com `executada` (bool), `decisao` (texto), `resultado`, `erro` (texto ou None),
-    `hash` (SHA-256 da ação ou None) e `verificacao` ("ok", "falhou" ou None). Só
-    `executada is True` quer dizer que a ação aconteceu. KeyboardInterrupt (Ctrl+C) sobe
-    para quem chamou; qualquer outra falha vira recusa (`executada` False).
+    `hash` (SHA-256 da ação ou None), `verificacao` ("ok", "falhou" ou None) e, desde o
+    contrato 2, `estado_execucao` (`nao_iniciada`, `concluida`, `parcial` ou
+    `indeterminada`). `executada is True` quer dizer que a ação terminou; SÓ
+    `estado_execucao == "nao_iniciada"` garante que nada foi feito. KeyboardInterrupt
+    (Ctrl+C) sobe para quem chamou (o portão já gravou "interrompida"; efeito
+    indeterminado). Qualquer outra falha vira recusa se a ação não começou, ou
+    `resultado_indeterminado` se começou. A porta nunca repete uma ação.
 
     `desfazer(codigo)` devolve o mesmo formato (`executada` True só quando desfez).
     `recibos_pendentes()` lista dicts {"codigo", "ferramenta"} do que ainda pode ser
@@ -181,32 +260,22 @@ class PortaLocal(PortaDeAcao):
     # --- contrato ------------------------------------------------------------
 
     def propor(self, ferramenta, argumentos=None, motivo="", risco=None):
-        try:
-            resposta = self._portao.propor(ferramenta, argumentos, motivo=motivo, risco=risco)
-        except KeyboardInterrupt:
-            raise
-        except Exception as erro:  # falha da porta/portão: recusa, sem plano B
-            return _resultado_recusado(
-                DECISAO_FALHA_PORTA,
-                f"A porta de ação falhou ({type(erro).__name__}): nada foi executado.")
-        if not isinstance(resposta, dict) or not isinstance(resposta.get("executada"), bool):
-            return _resultado_recusado(
-                DECISAO_FALHA_PORTA, "Resposta inválida do portão: nada foi executado.")
-        return resposta
+        return self._chamar(
+            lambda: self._portao.propor(ferramenta, argumentos, motivo=motivo, risco=risco),
+            "executado")
 
     def desfazer(self, codigo):
-        try:
-            resposta = self._portao.desfazer(codigo)
-        except KeyboardInterrupt:
-            raise
-        except Exception as erro:  # falha da porta/portão: nada é desfeito
-            return _resultado_recusado(
-                DECISAO_FALHA_PORTA,
-                f"A porta de ação falhou ({type(erro).__name__}): nada foi desfeito.")
+        return self._chamar(lambda: self._portao.desfazer(codigo), "desfeito")
+
+    @staticmethod
+    def _chamar(chamada, verbo):
+        resposta, rastro, erro = _chamar_com_rastro(chamada)
+        if erro is not None:
+            return _resultado_da_falha(
+                rastro, f"A porta de ação falhou ({type(erro).__name__})", verbo)
         if not isinstance(resposta, dict) or not isinstance(resposta.get("executada"), bool):
-            return _resultado_recusado(
-                DECISAO_FALHA_PORTA, "Resposta inválida do portão: nada foi desfeito.")
-        return resposta
+            return _resultado_da_falha(rastro, "Resposta inválida do portão", verbo)
+        return _com_estado(resposta, rastro)
 
     def recibos_pendentes(self):
         return self._portao.recibos_pendentes()

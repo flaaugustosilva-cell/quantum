@@ -132,7 +132,13 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   auditoria indisponível ou outra recusa do portão, fica `indisponivel`; o Plano B fica sem resposta. Ctrl+C no
   `s/n` continua sendo interrupção ("Verificação interrompida" / "Resposta interrompida").
   O texto enviado é o mesmo da v1.51.2 (conferido pela transcrição em `tests/fixtures_021/`). A linha
-  `envio_nuvem` da P3 continua sendo gravada, agora junto com a linha do portão.
+  `envio_nuvem` da P3 continua sendo gravada, agora junto com a linha do portão. A aprovação cobre o
+  SHA-256 do texto inteiro (`hash_conteudo`), o modelo e o destino; se algo mudar entre a aprovação e o
+  envio, nada sai. Se o envio começou e o resultado não pôde ser confirmado, a linha `envio_nuvem` diz
+  `indeterminado` e nada é repetido.
+- **Chat direto na nuvem (02.1, revisão do Flavio):** `usar nuvem`/`usar groq` mostra a cada troca o que
+  passa a sair. Com o freio (`parar`) acionado, sem a porta de ação ou com a porta sem resposta, o chat no
+  modo de nuvem não envia nem grava nada e pede `usar local`.
 - **Plano B entre nuvens (T11, etapa 1; auditoria na P3, v1.33.3):** em modo de nuvem, se o serviço
   atual falhar por motivo temporário (HTTP 402, 429, 5xx ou demora), só a
   pergunta atual vai ao outro serviço de nuvem (`RESERVA_DE` em

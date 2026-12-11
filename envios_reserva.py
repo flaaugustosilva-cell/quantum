@@ -39,6 +39,20 @@ def envio_em_proposta():
     return _envio_em_proposta.get()
 
 
+def hash_conteudo(texto):
+    """SHA-256 do texto EXATO que vai sair (02.1, revisão do Flavio, ponto 2)."""
+    return hashlib.sha256(str(texto).encode("utf-8")).hexdigest()
+
+
+def _modelo_de(engine, servico):
+    """Nome do modelo configurado no serviço (texto) ou "" se não der para saber."""
+    provedores = getattr(engine, "provedores", None)
+    if not isinstance(provedores, dict):
+        return ""
+    modelo = getattr(provedores.get(servico), "modelo", None)
+    return modelo if isinstance(modelo, str) else ""
+
+
 def _texto_curto(texto, limite=MAX_PERGUNTA_NA_TELA):
     texto = " ".join(str(texto).split())
     return texto if len(texto) <= limite else texto[: limite - 1] + "…"
@@ -48,8 +62,10 @@ class EnviosReserva:
     """Guarda o envio pendente (só na memória) e cria as quatro ferramentas.
 
     `enviar(...)` deixa o texto exato pendente, pede ao portão (pela porta) e limpa a
-    pendência no fim. O `executar` de cada ferramenta só manda o texto pendente se a
-    ferramenta e o hash da pergunta forem os aprovados.
+    pendência no fim. A aprovação do portão cobre o hash da ação, que inclui os
+    argumentos: hash da pergunta, SHA-256 do texto INTEIRO que vai sair e o modelo do
+    serviço; o destino é fixo pela ferramenta. O `executar` recalcula tudo antes de
+    enviar e não envia se algo for diferente do aprovado (`nao_enviado`).
     """
 
     def __init__(self, engine):
@@ -65,12 +81,33 @@ class EnviosReserva:
         }
         marca = _envio_em_proposta.set(ferramenta)
         try:
-            return porta.propor(ferramenta, {"hash_pergunta": hash_pergunta}, motivo=motivo)
+            servico = self._servico_de(ferramenta)
+            argumentos = {"hash_pergunta": hash_pergunta,
+                          "hash_conteudo": hash_conteudo(texto),
+                          "modelo": _modelo_de(self._engine, servico)}
+            return porta.propor(ferramenta, argumentos, motivo=motivo)
         finally:
             _envio_em_proposta.reset(marca)
             self._pendente = None
 
     # --- ferramentas -------------------------------------------------------------
+
+    @staticmethod
+    def _servico_de(ferramenta):
+        for servico in SERVICOS:
+            if ferramenta in (NOME_PLANO_B[servico], NOME_VERIFICACAO[servico]):
+                return servico
+        raise ValueError(f"Ferramenta de envio desconhecida: {ferramenta}.")
+
+    def _conferir_aprovado(self, ferramenta, servico, hash_pergunta, hash_aprovado,
+                           modelo_aprovado):
+        """Devolve o texto pendente se for EXATAMENTE o aprovado; senão, None."""
+        pendente = self._pendente_de(ferramenta, hash_pergunta)
+        if hash_conteudo(pendente["texto"]) != hash_aprovado:
+            return None
+        if _modelo_de(self._engine, servico) != modelo_aprovado:
+            return None
+        return pendente["texto"]
 
     def _pendente_de(self, ferramenta, hash_pergunta):
         pendente = self._pendente
@@ -80,7 +117,7 @@ class EnviosReserva:
         return pendente
 
     def _simular(self, ferramenta, servico, tipo):
-        def simular(hash_pergunta):
+        def simular(hash_pergunta, hash_conteudo="", modelo=""):
             pendente = self._pendente_de(ferramenta, hash_pergunta)
             texto = pendente["texto"]
             resumo = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:12]
@@ -99,33 +136,42 @@ class EnviosReserva:
             return (
                 f"Enviaria ao {destino}, por HTTPS, {o_que}. Pergunta: "
                 f"«{_texto_curto(pendente['pergunta'])}» (SHA-256 {hash_pergunta[:12]}…). "
-                f"Mensagem completa: {len(texto)} caracteres, SHA-256 {resumo}…. "
-                f"{fecho}"
+                f"Mensagem completa: {len(texto)} caracteres, SHA-256 {resumo}…"
+                f"{'' if resumo == hash_conteudo[:12] else ' (DIFERENTE do proposto)'}. "
+                f"Modelo: {modelo or 'não informado'}. {fecho}"
             )
         return simular
 
     def _executar_plano_b(self, ferramenta, servico):
-        def executar(hash_pergunta):
-            pendente = self._pendente_de(ferramenta, hash_pergunta)
+        def executar(hash_pergunta, hash_conteudo="", modelo=""):
+            texto = self._conferir_aprovado(ferramenta, servico, hash_pergunta,
+                                            hash_conteudo, modelo)
+            if texto is None:
+                return {"success": False, "answer": None, "nao_enviado": True,
+                        "erro": "o texto ou o modelo não é o aprovado"}
             # O ErroProvedor vira resultado (o portão registra "ok": a ação rodou).
             from ai_engine import ErroProvedor
             try:
-                resposta = self._engine.gerar_resposta_em(servico, pendente["texto"])
+                resposta = self._engine.gerar_resposta_em(servico, texto)
             except ErroProvedor as erro:
                 return {"success": False, "answer": None, "erro": str(erro)}
             return {"success": True, "answer": resposta, "erro": None}
         return executar
 
     def _executar_verificacao(self, ferramenta, servico):
-        def executar(hash_pergunta):
-            pendente = self._pendente_de(ferramenta, hash_pergunta)
+        def executar(hash_pergunta, hash_conteudo="", modelo=""):
+            texto_aprovado = self._conferir_aprovado(ferramenta, servico, hash_pergunta,
+                                                     hash_conteudo, modelo)
             from ai_engine import ErroProvedor
+            if texto_aprovado is None:
+                return {"success": False, "answer": None, "nao_enviado": True,
+                        "erro": "o texto ou o modelo não é o aprovado"}
             if verificador_de(self._engine.provedor_atual) != servico:
                 # O verificador mudou entre a proposta e a execução: não envia.
                 return {"success": False, "answer": None, "nao_enviado": True,
                         "erro": "o verificador não é o serviço aprovado"}
             try:
-                texto = self._engine.verificar_com_outra_nuvem(pendente["texto"])
+                texto = self._engine.verificar_com_outra_nuvem(texto_aprovado)
             except ErroProvedor as erro:
                 return {"success": False, "answer": None, "erro": str(erro)}
             return {"success": True, "answer": texto, "erro": None}

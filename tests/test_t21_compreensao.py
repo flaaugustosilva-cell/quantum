@@ -12,6 +12,7 @@ import autorizacao
 import comandos
 import compreensao
 import main
+import porta_acao
 import web_search
 
 
@@ -865,7 +866,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
                 },
             ),
             patch.object(main, "Orchestrator", return_value=orquestrador),
-            patch.object(main, "PortaoAutorizacao", side_effect=criar_portao),
+            patch.object(porta_acao, "PortaoAutorizacao", side_effect=criar_portao),
             patch.object(main, "servico_pesquisa_web", return_value="tavily"),
             patch.object(main, "pesquisar_web", return_value=resultado_web),
             patch.object(

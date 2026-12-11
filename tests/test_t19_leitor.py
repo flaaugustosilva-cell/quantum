@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 import httpx
 import leitor_paginas
 import main
+import porta_acao
 from autorizacao import FRASE_CONFIRMACAO, RISCO_IRREVERSIVEL, PortaoAutorizacao
 
 
@@ -456,7 +457,7 @@ class TestComandoLerNoMain(unittest.TestCase):
                 patch.object(main, "Memory", return_value=memoria),
                 patch.object(main, "AIEngine", return_value=engine),
                 patch.object(main, "Orchestrator", return_value=orquestrador),
-                patch.object(main, "PortaoAutorizacao", side_effect=criar_portao),
+                patch.object(porta_acao, "PortaoAutorizacao", side_effect=criar_portao),
                 patch.object(main, "carregar_fatos", return_value=fatos),
                 patch.object(
                     main,

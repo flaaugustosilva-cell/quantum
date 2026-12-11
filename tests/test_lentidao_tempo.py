@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+from tests import entradas_aprovando_envios
 from ai_engine import ErroProvedor
 from memory import Memory
 
@@ -73,7 +74,7 @@ class TestTempoNoMain(unittest.TestCase):
             patch.object(main, "carregar_fatos", return_value=self.fatos),
             patch.object(main, "salvar_fatos"),
             patch.object(main, "_agora", side_effect=list(relogio)),
-            patch("builtins.input", side_effect=[*entradas, "sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios([*entradas, "sair"])),
             patch(
                 "builtins.print",
                 side_effect=lambda *a, **k: self.saidas.append(" ".join(map(str, a))),

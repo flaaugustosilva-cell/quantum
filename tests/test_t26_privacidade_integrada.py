@@ -53,6 +53,7 @@ from unittest.mock import patch
 import httpx
 
 import main
+from tests import entradas_aprovando_envios
 from experiencias import ARQUIVO_EXPERIENCIAS
 from memory import MEMORY_FILE
 
@@ -324,7 +325,7 @@ class Sessao:
             patch.object(socket.socket, "connect", conexao_proibida),
             patch.object(socket, "create_connection", conexao_proibida),
             patch.object(socket, "getaddrinfo", resolucao_proibida),
-            patch("builtins.input", side_effect=list(entradas) + ["sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios(list(entradas) + ["sair"])),
             patch("builtins.print") as imprimir,
             # O portão de autorização guarda o `print` original e escreve
             # direto na tela: sem isto, o aviso com emoji quebra no Windows

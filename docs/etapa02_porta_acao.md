@@ -1,0 +1,94 @@
+# Etapa 02, pacote 02.1 — porta de ação (v1.52.0, 11/12/2026)
+
+Ciclo: decidir e agir. Nível de autonomia: nenhum muda (nível 0/1 de antes; nada novo executa sozinho).
+Linha de base: `main` `a368455` (v1.51.2, 3.100 testes). Ramo: `etapa02-1-porta-acao`.
+
+**O que a 02.1 é e o que não é.** A porta organiza o caminho entre pensar e agir num contrato único,
+testável e compatível com o guardião futuro. Ela **não é** ainda uma barreira de segurança: roda no mesmo
+processo do agente (R1). Quem impede de verdade é o guardião isolado (02.2 e 02.3).
+
+## Estrutura: cognição, autorização, execução
+
+| Camada | Onde | O que faz |
+|---|---|---|
+| Cognição | `main.py` (`Nucleo`), `orquestrador`, `planejador.py`, `compreensao.py`, memória | entende, planeja, decide **propor**; não executa ação protegida |
+| Autorização | `porta_acao.py` → `autorizacao.py` (`PortaoAutorizacao`) | simula, pergunta `s/n` no terminal, liga a aprovação ao hash, audita, freio |
+| Execução | executores das `Ferramenta` (`main.py`, `envios_reserva.py`, `notas.py`…) | só rodam dentro da ação aprovada (`exigir_autorizacao`) |
+
+Nada da cognição foi reescrito: memória, raciocínio, planejamento e aprendizado continuam iguais (provado
+pela transcrição, abaixo). A separação de comandos do `main.py` em módulos próprios (antiga 5b) **não** foi
+feita: seria refatoração sem ganho de segurança nesta etapa; fica para quando o guardião existir.
+
+## Contrato da porta (`porta_acao.py`, `VERSAO_CONTRATO = "1"`)
+
+`PortaDeAcao` (classe abstrata; a 02.2 implementa a versão que fala com o guardião):
+
+- `propor(ferramenta, argumentos, motivo="") -> dict` com `executada` (bool), `decisao`, `resultado`,
+  `erro`, `hash`, `verificacao`. Decisões: `aprovada`, `negada`, `recusada_*`, `erro_execucao`,
+  `interrompida` e, novo, `recusada_falha_porta`.
+- `desfazer(codigo) -> dict` (mesmo formato), `recibos_pendentes() -> list`.
+- `acionar_freio()`, `freio_acionado` (propriedade).
+- `preparar_envio_nuvem(...)`, `auditar_envio_nuvem(...)`: a linha `envio_nuvem` da P3.
+- `ferramentas()`: o registro, só leitura (`MappingProxyType`).
+
+Regras do contrato (cada uma tem teste em `tests/test_021_porta_acao.py`):
+
+1. **Sem fallback.** Exceção dentro da porta ou do portão, resposta que não é `dict` ou `executada` que não é
+   `bool`: a porta devolve `recusada_falha_porta`, `executada=False`. Nenhum caminho alternativo executa.
+2. **Ctrl+C** sobe (o portão grava `interrompida` antes).
+3. **Contexto autorizado.** Durante o executor aprovado, `acao_em_curso()` diz qual ferramenta roda;
+   `exigir_autorizacao(nome, ...)` levanta `AcaoNaoAutorizada` fora dele.
+4. **Sem ampliar.** A porta não acrescenta ferramenta, risco, destino nem permissão: envolve o mesmo
+   registro. As 4 ferramentas novas só dão nome a envios que já existiam.
+5. Só `autorizacao.py` e `porta_acao.py` usam o nome `PortaoAutorizacao` (teste estrutural).
+
+## Caminhos levantados (execução, gravação local, rede)
+
+| Caminho | Antes (v1.51.2) | Agora (v1.52.0) |
+|---|---|---|
+| Plano B entre nuvens (`responder_pelo_plano_b`) | enviava direto, só avisava | ferramenta `plano_b_*` do portão, `s/n`; sem porta/recusa/freio nada sai |
+| Verificação cruzada (`verificar_resposta`) | enviava direto | ferramenta `verificacao_cruzada_*`, `s/n`; recusa = `nao_verificada` |
+| `_executar_cve`, `_executar_fonte_cientifica` (rede) | "só pelo portão" por convenção | `exigir_autorizacao` no início |
+| Pesquisa web guardada no orquestrador (`web_searcher`) | segurava `pesquisar_web` (alcançável só no aviso de erro) | `_pesquisar_web_pela_porta`: fora da porta o envio recusa |
+| Pesquisar/wikipedia/artigos/cve/ler/subida automática, notas, desfazer | portão | portão, pela porta |
+| Chat no modo `usar nuvem` / `usar groq` | cada mensagem vai à nuvem; o consentimento é o comando de modo | **igual** (decisão do Flavio, abaixo) |
+| Chat local (Ollama em `127.0.0.1`) | sem rede externa | igual; ver risco "Authorization" |
+| Gravações em `dados/` (memória, fatos, experiências, casos, medidas, rotas, auditoria, arquivo bruto da Tavily) | lista R4 aceita | igual |
+| `subprocess`/`os.system`/`eval`/`exec` | nenhum | nenhum |
+
+## Transcrição de referência (diretriz E)
+
+`tests/transcricao_021.py` roda 37 cenários pelo `main.main()` com entradas fixas, rede simulada (nada sai),
+chaves falsas, pasta temporária e nonce fixo. A referência `tests/fixtures_021/transcricao_v1.51.2.txt`
+(SHA-256 `f4f0d163…61b8`) foi gravada e enviada no commit `ce061aa`, **antes** de mudar código, e continua
+intacta. A revisada é `transcricao_v1.52.0.txt` (SHA-256 `b0acb258…2efa`).
+`tests/test_021_transcricao.py` reprova qualquer diferença que não esteja declarada.
+
+Classificação:
+
+1. **Idênticos (30 de 35 cenários antigos):** segurança, áudio, conferir arquivo, link,
+   auditar código, melhorias, biblioteca, pesquisar (sim, não, sem resposta), wikipedia, artigos, cve, ler
+   página (frase e recusa), analisar (nuvem e local), sintetizar, modo automático (frase, recusa, perguntas
+   local/subida sim/não), criar nota e desfazer, recusa de nota, parar, chat local, chat nuvem sem verificação,
+   melhorar frase, cálculo.
+2. **Normalizações documentadas** (em todos): tempo de resposta, data/hora ISO, data, hora, UUID, pasta
+   temporária e o nonce; o campo `hora` sai da auditoria.
+3. **Mudanças intencionais (5):** `sistema` (só a linha da versão); `chat_nuvem_com_verificacao` e `chat_groq`
+   (aparece o `s/n` da verificação; sem resposta, nada vai à outra nuvem e a resposta fica "não verificada");
+   `plano_b_nuvem_falha` e `plano_b_groq_falha` (aparece "proponho enviar", o bloco do portão e o `s/n`).
+   Mais 2 cenários novos aprovando com `s`: o texto enviado tem o mesmo tamanho e o mesmo SHA-256 da v1.51.2
+   (2.855 e 2.864 caracteres; Plano B 1.868), ou seja, o propósito cognitivo não mudou.
+4. **Regressões:** nenhuma.
+
+Efeito de uso a saber: na verificação cruzada, o `s/n` aparece **antes** da resposta (a verificação sempre
+rodou antes de mostrar a resposta). Delegar por categoria (sem `s/n` a cada mensagem) é da 02.4.
+O `avaliar_roteiro.py` (medição) agora só verifica na nuvem se a autorização da rodada for dada.
+
+## Riscos residuais
+
+- **R1:** porta e portão no mesmo processo do agente; código que o agente altere pode passar por cima. Só a 02.2/02.3 resolve.
+- **R2:** auditoria não encadeada (02.3).
+- Manifesto e verificador detectam, não impedem; a frase é digitada num terminal que um agente alcança.
+- **Chat no modo nuvem** sem `s/n` por mensagem: o comando `usar nuvem`/`usar groq` é o consentimento. Mudar isso é decisão do Flavio (recomendação: autorização por categoria na 02.4).
+- **Cabeçalho `Authorization` no Ollama local:** a biblioteca `ollama` manda `OLLAMA_API_KEY` do ambiente também para `127.0.0.1:11434`. Não sai da máquina; risco baixo; corrigir depois (cliente local sem chave).
+- `exigir_autorizacao` usa `contextvars`: protege contra chamada acidental, não contra código malicioso no mesmo processo.

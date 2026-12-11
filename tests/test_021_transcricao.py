@@ -21,7 +21,28 @@ REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0.txt"
 
 # cenário -> por que o comportamento mudou de propósito (preenchido só no 02.1, com a
 # classificação do relatório; nada entra aqui para "fazer passar").
-MUDANCAS_INTENCIONAIS = {}
+MUDANCAS_INTENCIONAIS = {
+    "sistema": "Versão 1.51.2 -> 1.52.0 na abertura (só a linha da versão muda).",
+    "chat_nuvem_com_verificacao": (
+        "Verificação cruzada agora é a ferramenta verificacao_cruzada_groq do portão: "
+        "simulação + s/n; sem resposta (EOF) é recusada, nada vai ao Groq e a resposta "
+        "fica não verificada. Antes saía sem s/n."),
+    "chat_groq": (
+        "Mesma mudança, com verificacao_cruzada_ollama_nuvem: sem s/n nada vai ao "
+        "Ollama Cloud e a resposta fica não verificada."),
+    "plano_b_nuvem_falha": (
+        "Plano B agora é a ferramenta plano_b_groq do portão: 'proponho enviar', "
+        "simulação e s/n; aprovado, o mesmo texto (1868 caracteres, mesmo SHA-256) vai "
+        "ao Groq e a auditoria ganha proposta/resultado/verificação do portão."),
+    "plano_b_groq_falha": (
+        "Mesma mudança, com plano_b_ollama_nuvem; mesmo texto enviado, mesma resposta."),
+    "chat_nuvem_verificacao_aprovada": (
+        "Cenário novo do 02.1: verificação cruzada aprovada com s; mesmo texto enviado ao "
+        "Groq que a v1.51.2 mandava sem perguntar (2855 caracteres, mesmo SHA-256)."),
+    "chat_groq_verificacao_aprovada": (
+        "Cenário novo do 02.1: verificação aprovada com s; mesmo texto da v1.51.2 ao "
+        "Ollama Cloud (2864 caracteres, mesmo SHA-256)."),
+}
 
 
 def _ler(caminho):
@@ -34,9 +55,14 @@ class TestTranscricaoDeReferencia(unittest.TestCase):
         self.assertEqual(hashlib.sha256(texto.encode("utf-8")).hexdigest(), SHA256_REFERENCIA)
         self.assertIn("QUANTUM v1.51.2", texto)
 
-    def test_cenarios_da_referencia_sao_os_do_roteiro(self):
+    def test_cenarios_da_referencia_estao_todos_no_roteiro(self):
         nomes = list(transcricao.separar_cenarios(_ler(REFERENCIA)))
-        self.assertEqual(nomes, [c.nome for c in transcricao.CENARIOS])
+        roteiro = [c.nome for c in transcricao.CENARIOS]
+        self.assertEqual([n for n in roteiro if n in nomes], nomes)
+        # Cenário novo só entra declarado (e com texto na transcrição revisada).
+        for nome in roteiro:
+            if nome not in nomes:
+                self.assertIn(nome, MUDANCAS_INTENCIONAIS)
 
     def test_comportamento_atual_igual_ou_mudanca_declarada(self):
         atual = transcricao.separar_cenarios(transcricao.gerar())

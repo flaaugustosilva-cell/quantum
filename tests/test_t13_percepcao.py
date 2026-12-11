@@ -13,6 +13,7 @@ import psutil
 
 import autorizacao
 import main
+import porta_acao
 import percepcao
 from tests.test_t18a_verificacao_cruzada import rodar
 
@@ -244,7 +245,7 @@ class TestComandoSistema(unittest.TestCase):
             kwargs["arquivo_auditoria"] = arquivo
             return original(*args, **kwargs)
 
-        with patch.object(main, "PortaoAutorizacao", side_effect=portao_de_teste), \
+        with patch.object(porta_acao, "PortaoAutorizacao", side_effect=portao_de_teste), \
                 com_psutil_falso():
             return rodar(entradas, **extra)
 
@@ -270,7 +271,7 @@ class TestComandoSistema(unittest.TestCase):
             kwargs["arquivo_auditoria"] = arquivo
             return original(*args, **kwargs)
 
-        with patch.object(main, "PortaoAutorizacao", side_effect=portao_de_teste),                 com_psutil_falso(),                 patch.object(psutil, "net_connections",
+        with patch.object(porta_acao, "PortaoAutorizacao", side_effect=portao_de_teste),                 com_psutil_falso(),                 patch.object(psutil, "net_connections",
                              side_effect=psutil.AccessDenied()):
             _, _, saida = rodar(["sistema"])
         self.assertIn("Portas em escuta: sem permissão para ler", saida)
@@ -301,7 +302,7 @@ class TestComandoSistema(unittest.TestCase):
             arquivo = os.path.join(pasta.name, "a.jsonl")
             original = autorizacao.PortaoAutorizacao
             with patch.object(
-                main, "PortaoAutorizacao",
+                porta_acao, "PortaoAutorizacao",
                 side_effect=lambda *a, **k: original(
                     *a, **{**k, "arquivo_auditoria": arquivo}),
             ):

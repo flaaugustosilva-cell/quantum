@@ -185,15 +185,15 @@ from orchestrator import Orchestrator
 from autorizacao import (
     Ferramenta,
     MAX_ARGUMENTO_EXTERNA,
-    PortaoAutorizacao,
     REGISTRO_FERRAMENTAS,
     RISCO_LEITURA_EXTERNA,
     TAMANHO_CODIGO_CURTO,
-    auditar_envio_nuvem,
     hash_pergunta_nuvem,
     montar_registro,
-    preparar_auditoria_envio_nuvem,
 )
+# Etapa 02, pacote 02.1: a cognição só fala com o portão pela porta de ação.
+from porta_acao import AcaoNaoAutorizada, PortaLocal, acao_em_curso, exigir_autorizacao
+from envios_reserva import NOME_PLANO_B, NOME_VERIFICACAO, EnviosReserva
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from percepcao_audio import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDIO,
@@ -317,7 +317,7 @@ def usar_canal(canal):
 
 
 # Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "1.51.2"
+VERSAO = "1.52.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1503,6 +1503,29 @@ def _verificar_leitura_externa(campo, servico, exigir_relevancia=False):
     return verificar
 
 
+def _envio_recusado_fora_da_porta(*_args, **_kwargs):
+    raise AcaoNaoAutorizada("Pesquisa web fora da porta de ação: nada foi enviado.")
+
+
+def _pesquisar_web_pela_porta(engine, consulta, servico=None):
+    """O `web_searcher` do orquestrador (02.1).
+
+    Dentro da ferramenta `pesquisar_web` aprovada pelo portão, pesquisa como sempre.
+    Fora dela (só para mostrar o erro de uma consulta que não sairia: vazia, longa,
+    sem chave), a pesquisa roda com um envio que sempre recusa: se a consulta passasse
+    das validações, nada sai e o erro é mostrado. Não existe envio fora da porta.
+    """
+    buscar = pesquisar_web  # procurado na hora (os testes podem trocá-lo)
+    argumentos = {} if servico is None else {"servico": servico}
+    if acao_em_curso() == NOME_PESQUISAR_WEB:
+        return buscar(engine, consulta, **argumentos)
+    try:
+        return buscar(engine, consulta, post=_envio_recusado_fora_da_porta, **argumentos)
+    except AcaoNaoAutorizada as erro:
+        return {"success": False, "answer": None, "sources": [], "query": consulta,
+                "error": str(erro)}
+
+
 def registro_leituras_externas(nucleo):
     """As quatro ferramentas `leitura_externa` do portão.
 
@@ -1792,16 +1815,14 @@ def aviso_janela_cheia(medicao, num_ctx=None):
 
 
 def _auditoria_nuvem_disponivel(portao, origem, destino, hash_pergunta, motivo):
-    """Confere antes do envio que a auditoria pode ser gravada ('sem auditoria, nada executa')."""
+    """Confere antes do envio que a auditoria pode ser gravada ('sem auditoria, nada executa').
+
+    02.1: a auditoria é a da porta de ação; sem porta, nada é enviado (sem plano B)."""
+    if portao is None:
+        escrever("⚠️ A porta de ação não está disponível; envio à nuvem cancelado.\n")
+        return False
     try:
-        preparar_auditoria_envio_nuvem(
-            origem=origem,
-            destino=destino,
-            hash_pergunta=hash_pergunta,
-            motivo=motivo,
-            portao=portao,
-            arquivo_auditoria=resolver_caminho(ARQUIVO_AUDITORIA_DADOS),
-        )
+        portao.preparar_envio_nuvem(origem, destino, hash_pergunta, motivo)
         return True
     except OSError:
         escrever("⚠️ Não consegui abrir a auditoria; envio à nuvem cancelado.\n")
@@ -1809,30 +1830,30 @@ def _auditoria_nuvem_disponivel(portao, origem, destino, hash_pergunta, motivo):
 
 
 def _registrar_auditoria_nuvem(portao, origem, destino, hash_pergunta, motivo, resultado):
-    """Pede a `auditar_envio_nuvem` (`autorizacao.py`) que grave o envio à nuvem
-    sem o texto da pergunta nem da resposta (P3 / M2)."""
+    """Pede à porta de ação (que usa `auditar_envio_nuvem` do `autorizacao.py`) que
+    grave o envio à nuvem sem o texto da pergunta nem da resposta (P3 / M2)."""
+    if portao is None:
+        return
     try:
-        auditar_envio_nuvem(
-            origem=origem,
-            destino=destino,
-            hash_pergunta=hash_pergunta,
-            motivo=motivo,
-            resultado=resultado,
-            portao=portao,
-            arquivo_auditoria=resolver_caminho(ARQUIVO_AUDITORIA_DADOS),
-        )
+        portao.auditar_envio_nuvem(origem, destino, hash_pergunta, motivo, resultado)
     except OSError:
         escrever("⚠️ Não consegui gravar a auditoria deste envio à nuvem.\n")
 
 
-def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, portao=None):
-    """Manda SÓ esta pergunta à reserva. Devolve a resposta ou None.
+def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, portao=None,
+                           envios=None):
+    """Propõe mandar SÓ esta pergunta à reserva. Devolve a resposta ou None.
 
     O contexto é montado para a reserva: só o histórico e o nome que
     nasceram nela (regra da T6). O modo atual não muda. Registra na
     auditoria destino, hash SHA-256 da pergunta, motivo e resultado (P3 / M2).
+    02.1: o envio é a ferramenta `plano_b_<serviço>` do portão (s/n a cada vez).
+    Sem porta, recusa, freio ou falha: nada é enviado e o plano B não responde.
     """
-    if portao is not None and portao.freio_acionado:
+    if portao is None or envios is None or reserva not in NOME_PLANO_B:
+        escrever("⚠️ Plano B indisponível: a porta de ação não está disponível; nada foi enviado.\n")
+        return None
+    if portao.freio_acionado:
         return None
     hash_pergunta = hash_pergunta_nuvem(entrada)
     destino_auditoria = nome_do_provedor(reserva)
@@ -1845,12 +1866,15 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, por
         return None
     avisar_plano_b(estado)
     escrever(
-        f"↪ Plano B: enviando só esta pergunta {_do(reserva)}, sem o "
+        f"↪ Plano B: proponho enviar só esta pergunta {_do(reserva)}, sem o "
         f"histórico {_do_servico(engine.provedor_atual)}.\n"
     )
     contexto = preparar_contexto(entrada, fatos, memoria, provedor=reserva)
     try:
-        resposta = engine.gerar_resposta_em(reserva, contexto)
+        resposta_porta = envios.enviar(
+            portao, NOME_PLANO_B[reserva], hash_pergunta, contexto, entrada,
+            motivo_auditoria,
+        )
     except KeyboardInterrupt:
         _registrar_auditoria_nuvem(
             portao,
@@ -1861,7 +1885,14 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, por
             resultado="interrompida",
         )
         raise
-    except ErroProvedor as erro:
+    if not resposta_porta.get("executada"):
+        if resposta_porta.get("decisao") == "negada":
+            escrever(f"ℹ️ Plano B não autorizado: nada foi enviado {_do(reserva)}.\n")
+        else:
+            escrever(f"⚠️ Plano B recusado pela porta de ação: {resposta_porta.get('erro')}\n")
+        return None
+    resultado = resposta_porta.get("resultado") or {}
+    if not resultado.get("success"):
         _registrar_auditoria_nuvem(
             portao,
             origem="plano_b",
@@ -1870,8 +1901,9 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, por
             motivo=motivo_auditoria,
             resultado="erro_provedor",
         )
-        escrever(f"⚠️ O plano B também falhou: {erro}\n")
+        escrever(f"⚠️ O plano B também falhou: {resultado.get('erro')}\n")
         return None
+    resposta = resultado.get("answer")
     _registrar_auditoria_nuvem(
         portao,
         origem="plano_b",
@@ -1915,14 +1947,17 @@ def _interpretar_comando_corrigir_rota(entrada):
 
 
 def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
-                       historico=None, portao=None):
+                       historico=None, portao=None, envios=None):
     # Só a pergunta atual e a resposta vão ao verificador, que é sempre
     # OUTRA nuvem. Modo local, verificação desligada ou aviso ainda não
     # dado: nada é enviado.
     verificador = verificador_de(engine.provedor_atual)
     if verificador is None:
         return "nao_verificada", None
-    if portao is not None and portao.freio_acionado:
+    # 02.1: sem a porta de ação nada é enviado (não há envio fora do portão).
+    if portao is None or envios is None or verificador not in NOME_VERIFICACAO:
+        return "nao_verificada", None
+    if portao.freio_acionado:
         return "nao_verificada", None
     # Sem estado (aviso/ligado) nada é enviado: o padrão é seguro.
     if (
@@ -1949,7 +1984,10 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
         return "indisponivel", "auditoria indisponivel"
 
     try:
-        texto_verificacao = engine.verificar_com_outra_nuvem(prompt_verificacao)
+        resposta_porta = envios.enviar(
+            portao, NOME_VERIFICACAO[verificador], hash_pergunta, prompt_verificacao,
+            entrada, motivo_auditoria,
+        )
     except KeyboardInterrupt:
         _registrar_auditoria_nuvem(
             portao,
@@ -1960,7 +1998,13 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
             resultado="interrompida",
         )
         raise
-    except ErroProvedor as erro:
+    if not resposta_porta.get("executada"):
+        if resposta_porta.get("decisao") == "negada":
+            escrever("ℹ️ Verificação cruzada não autorizada: nada foi enviado.")
+            return "nao_verificada", None
+        return "indisponivel", resposta_porta.get("erro")
+    resultado_envio = resposta_porta.get("resultado") or {}
+    if not resultado_envio.get("success"):
         _registrar_auditoria_nuvem(
             portao,
             origem="verificacao_cruzada",
@@ -1969,7 +2013,8 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
             motivo=motivo_auditoria,
             resultado="indisponivel",
         )
-        return "indisponivel", str(erro)
+        return "indisponivel", resultado_envio.get("erro")
+    texto_verificacao = resultado_envio.get("answer")
 
     diagnostico = analisar_resultado_verificacao(texto_verificacao)
     if diagnostico is None:
@@ -2053,7 +2098,8 @@ class Nucleo:
 
             engine = AIEngine()
             estado_verificacao_sessao = EstadoVerificacao()
-            orquestrador = Orchestrator(engine, web_searcher=pesquisar_web)
+            # 02.1: a pesquisa web só envia por dentro da porta (ferramenta pesquisar_web).
+            orquestrador = Orchestrator(engine, web_searcher=_pesquisar_web_pela_porta)
             # O comando 'parar' aciona o freio do portão; leituras externas exigem
             # simulação e confirmação explícita antes de usar a rede.
             interrupcao_confirmacao = {"ocorreu": False}
@@ -2172,7 +2218,10 @@ class Nucleo:
             # (o canal diz; "terminal" é o padrão do portão e só "janela" precisa ser passado).
             if getattr(canal, "origem_resposta", "terminal") == "janela":
                 opcoes_portao["origem_resposta"] = "janela"
-            portao = PortaoAutorizacao(
+            # 02.1: Plano B e verificação cruzada viram ferramentas do portão.
+            envios_reserva = EnviosReserva(engine)
+            # 02.1: a cognição só fala com o portão pela porta de ação (PortaLocal).
+            portao = PortaLocal(
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
                 # dicionários com `**` trocava a ferramenta anterior em silêncio).
                 registro=montar_registro(
@@ -2218,6 +2267,8 @@ class Nucleo:
                     registro_sintese,
                     # T29: `criar nota <nome>` (alteracao_reversivel, só o comando digitado).
                     registro_notas,
+                    # 02.1: plano B e verificação cruzada (leitura_externa, s/n a cada envio).
+                    envios_reserva.registro(),
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -2237,6 +2288,7 @@ class Nucleo:
             self.orquestrador = orquestrador
             self.interrupcao_confirmacao = interrupcao_confirmacao
             self.portao = portao
+            self.envios_reserva = envios_reserva
             # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
@@ -2810,6 +2862,7 @@ class Nucleo:
         """Mostra o resultado do NVD. Só na tela: não vira `ultima_fonte`, não vai
         a modelo, memória nem fatos. Só roda por dentro do portão (ferramenta
         `consultar_cve`); o Ctrl+C sobe até o portão, que o registra."""
+        exigir_autorizacao(NOME_CONSULTAR_CVE)  # 02.1: fora da porta, recusa
         resultado = buscar_cve(codigo)
         if not resultado["success"]:
             if resultado.get("vazio"):
@@ -2826,6 +2879,7 @@ class Nucleo:
     def _executar_fonte_cientifica(self, tipo_fonte, termo):
         """Só roda por dentro do portão (ferramentas `consultar_wikipedia` e
         `buscar_artigos`); o Ctrl+C sobe até o portão, que o registra."""
+        exigir_autorizacao(NOME_CONSULTAR_WIKIPEDIA, NOME_BUSCAR_ARTIGOS)  # 02.1
         nome_fonte = tipo_fonte.lower()
         resultado_fonte = consultar_fonte_cientifica(
             nome_fonte,
@@ -4762,6 +4816,7 @@ class Nucleo:
                     engine, reserva, entrada, fatos, memoria,
                     estado_verificacao_sessao,
                     portao=self.portao,
+                    envios=self.envios_reserva,
                 )
             except KeyboardInterrupt:
                 escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
@@ -4828,6 +4883,7 @@ class Nucleo:
                     fatos,
                     historico_enviado_ao_provedor(memoria, engine.provedor_atual),
                     portao=self.portao,
+                    envios=self.envios_reserva,
                 )
         except KeyboardInterrupt:
             # Ctrl+C só na verificação: a resposta já foi gerada, então ela

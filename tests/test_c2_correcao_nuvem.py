@@ -46,6 +46,7 @@ def _montar_nucleo():
     nucleo.modelo_local_fixo = False
     nucleo.interrupcao_confirmacao = {"ocorreu": False}
     nucleo.portao = MagicMock()
+    nucleo.envios_reserva = MagicMock()  # 02.1
     nucleo.orquestrador = MagicMock()
     nucleo._gravar_evento_rota = MagicMock()
     return nucleo

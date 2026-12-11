@@ -24,6 +24,7 @@ import autorizacao
 import caminhos_dados
 import comandos
 import main
+import porta_acao
 import planejador
 import proposta_comando
 import tests
@@ -91,8 +92,9 @@ class BaseNucleo(unittest.TestCase):
 
         for alvo, valor in (
             (main, {"AIEngine": Mock(return_value=engine),
-                    "PortaoAutorizacao": portao_de_teste,
                     "servico_pesquisa_web": Mock(return_value=servico)}),
+            # 02.1: o portão é criado pela porta de ação.
+            (porta_acao, {"PortaoAutorizacao": portao_de_teste}),
         ):
             for nome, novo in valor.items():
                 patcher = patch.object(alvo, nome, novo)
@@ -168,6 +170,11 @@ REGISTRO_GOLDEN = {
     "estado_seguranca": ("leitura", False, "", False, False),
     "triar_link": ("leitura", False, "", False, False),
     "subir_modo_automatico": ("leitura_externa", True, "Ollama Cloud", True, False),
+    # 02.1 (mudança intencional): plano B e verificação cruzada passam pelo portão.
+    "plano_b_groq": ("leitura_externa", True, "Groq", True, False),
+    "plano_b_ollama_nuvem": ("leitura_externa", True, "Ollama Cloud", True, False),
+    "verificacao_cruzada_groq": ("leitura_externa", True, "Groq", True, False),
+    "verificacao_cruzada_ollama_nuvem": ("leitura_externa", True, "Ollama Cloud", True, False),
 }
 
 
@@ -177,7 +184,7 @@ class TestRegistroReal(BaseNucleo):
         real = {
             nome: (d.risco, callable(d.simular), d.destino,
                    callable(d.verificar), callable(d.reverter))
-            for nome, d in nucleo.portao._registro.items()
+            for nome, d in nucleo.portao.ferramentas().items()
         }
         self.assertEqual(real, REGISTRO_GOLDEN)
 
@@ -185,7 +192,7 @@ class TestRegistroReal(BaseNucleo):
         nucleo, _ = self.abrir()
         for nome, destino in LEITURAS_EXTERNAS.items():
             with self.subTest(ferramenta=nome):
-                definicao = nucleo.portao._registro[nome]
+                definicao = nucleo.portao.ferramentas()[nome]
                 self.assertEqual(definicao.risco, "leitura_externa")
                 self.assertEqual(definicao.destino, destino)
                 self.assertTrue(callable(definicao.simular))
@@ -193,14 +200,15 @@ class TestRegistroReal(BaseNucleo):
     def test_ler_continua_irreversivel_com_a_frase_de_confirmacao(self):
         # Decisão D2 da auditoria de marco: mudar o `ler` seria enfraquecer a regra.
         nucleo, _ = self.abrir()
-        self.assertEqual(nucleo.portao._registro["ler_pagina"].risco, "irreversivel_ou_rede")
+        self.assertEqual(nucleo.portao.ferramentas()["ler_pagina"].risco, "irreversivel_ou_rede")
 
     def test_o_registro_do_nucleo_e_montado_com_montar_registro(self):
+        # 02.1: o main monta a porta de ação (PortaLocal), que cria o portão.
         arvore = ast.parse((RAIZ_REAL / "main.py").read_text(encoding="utf-8"))
         chamadas = [
             no for no in ast.walk(arvore)
             if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
-            and no.func.id == "PortaoAutorizacao"
+            and no.func.id == "PortaLocal"
         ]
         self.assertEqual(len(chamadas), 1)
         registro = [p.value for p in chamadas[0].keywords if p.arg == "registro"]

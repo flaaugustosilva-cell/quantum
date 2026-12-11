@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+from tests import entradas_aprovando_envios
 import tests  # noqa: F401 — garante isolamento de dados/ mesmo rodando por caminho de arquivo
 from ai_engine import ErroProvedor
 from verifier import montar_prompt_verificacao
@@ -73,7 +74,7 @@ class TestIntegracaoVerificadorMain(unittest.TestCase):
                 "usuario": {},
                 "quantum": {"nome": "QUANTUM"},
             }),
-            patch("builtins.input", side_effect=["Explique a pergunta.", "sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios(["Explique a pergunta.", "sair"])),
             patch("builtins.print") as impressao,
         ):
             main.main()

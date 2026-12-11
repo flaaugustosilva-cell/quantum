@@ -123,6 +123,14 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   Modo local: `nao_verificada`, nada é enviado. Registros antigos com
   `provider` `gemini` ou `mistral` (serviços removidos) continuam no arquivo,
   mas nunca vão a nenhum serviço.
+- **Pela porta de ação (Etapa 02, 02.1, v1.52.0):** a verificação cruzada e o Plano B passam a ser
+  ferramentas do portão (`verificacao_cruzada_groq`, `verificacao_cruzada_ollama_nuvem`, `plano_b_groq`,
+  `plano_b_ollama_nuvem`, tipo `leitura_externa`, em `envios_reserva.py`). Os filtros acima continuam
+  valendo antes; depois deles o portão mostra o destino, o tamanho e o SHA-256 do texto exato e pergunta
+  `s/n`. `n`, Ctrl+D, porta indisponível, falha da porta ou freio acionado: nada é enviado, a resposta fica
+  `nao_verificada` (verificação) ou sem resposta (Plano B), e não existe caminho alternativo que envie.
+  O texto enviado é o mesmo da v1.51.2 (conferido pela transcrição em `tests/fixtures_021/`). A linha
+  `envio_nuvem` da P3 continua sendo gravada, agora junto com a linha do portão.
 - **Plano B entre nuvens (T11, etapa 1; auditoria na P3, v1.33.3):** em modo de nuvem, se o serviço
   atual falhar por motivo temporário (HTTP 402, 429, 5xx ou demora), só a
   pergunta atual vai ao outro serviço de nuvem (`RESERVA_DE` em

@@ -22,6 +22,7 @@ from unittest.mock import MagicMock, patch
 import caminhos_dados
 import experiencias
 import main
+import porta_acao
 from caminhos_dados import (
     EM_DADOS,
     NA_RAIZ,
@@ -344,7 +345,7 @@ class TestMain(BaseTemporaria):
             ))
             if portao is not None:
                 pilha.enter_context(
-                    patch.object(main, "PortaoAutorizacao", portao))
+                    patch.object(porta_acao, "PortaoAutorizacao", portao))
             main.main()
         return "\n".join(saidas)
 

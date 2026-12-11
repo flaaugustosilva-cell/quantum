@@ -10,6 +10,7 @@ import httpx
 import ai_engine
 import avaliar_roteiro
 import main
+from tests import entradas_aprovando_envios
 from ai_engine import (
     AIEngine,
     ErroProvedor,
@@ -207,7 +208,7 @@ class TestPrivacidadeGroqNoMain(ComAmbiente):
             patch.object(main, "AIEngine", return_value=engine),
             patch.object(main, "carregar_fatos", return_value=self.fatos),
             patch.object(main, "salvar_fatos"),
-            patch("builtins.input", side_effect=[*entradas, "sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios([*entradas, "sair"])),
             patch("builtins.print", side_effect=lambda *a, **k: saidas.append(" ".join(map(str, a)))),
         ):
             main.main()
@@ -279,6 +280,8 @@ class TestRoteiroComGroq(ComAmbiente):
             pasta_saida=os.path.join(self.pasta, "avaliacoes"),
             criar_engine=criar_engine,
             eco=lambda *a, **k: None,
+            # 02.1: a verificação cruzada pede s/n; segue a autorização da rodada.
+            autoriza_consultas=True,
             dormir=dormir,
         )
         with open(caminho, encoding="utf-8") as arquivo:

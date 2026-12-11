@@ -98,3 +98,71 @@ def abrir_nucleo(canal):
     if isinstance(nucleo.engine, ai_engine.AIEngine):
         nucleo.engine.status = MethodType(status_simulado, nucleo.engine)
     return nucleo
+
+
+PERGUNTA_SN_DO_PORTAO = "Executar? (s/n): "
+
+
+def entradas_aprovando_envios(entradas):
+    """`side_effect` de `input` para testes do chat em modo nuvem (Etapa 02, 02.1).
+
+    Desde o 02.1 o plano B e a verificação cruzada passam pelo portão e pedem `s/n` a
+    cada envio. Nestes testes o Flavio aprova (`s`) SÓ esses envios (o `Executar?` de
+    um plano B ou de uma verificação cruzada); toda outra pergunta, inclusive o s/n de
+    pesquisa, wikipedia, cve etc., recebe as `entradas`, na ordem.
+    """
+    import envios_reserva
+
+    restantes = iter(entradas)
+
+    def responder(prompt=""):
+        if prompt == PERGUNTA_SN_DO_PORTAO and envios_reserva.envio_em_proposta():
+            return "s"
+        return next(restantes)
+
+    return responder
+
+
+def porta_de_envios(engine, resposta="s", arquivo_auditoria=None):
+    """Porta de ação de teste (02.1) só com o plano B e a verificação cruzada.
+
+    Para chamar `main.verificar_resposta` / `main.responder_pelo_plano_b` direto: o
+    portão pergunta e recebe `resposta` ("s" aprova). A auditoria vai para
+    `arquivo_auditoria` (ou um arquivo temporário apagado no fim da suíte).
+    Devolve (porta, envios).
+    """
+    import envios_reserva
+    import porta_acao
+
+    if arquivo_auditoria is None:
+        arquivo_auditoria = os.path.join(tempfile.mkdtemp(dir=_PASTA_SEGURA), "auditoria.jsonl")
+    envios = envios_reserva.EnviosReserva(engine)
+    porta = porta_acao.PortaLocal(
+        registro=envios.registro(),
+        ler_terminal=lambda _prompt="": resposta,
+        escrever=lambda *_a, **_k: None,
+        arquivo_auditoria=arquivo_auditoria,
+    )
+    return porta, envios
+
+
+class dentro_da_porta:
+    """Context manager de teste (02.1): simula a execução APROVADA da ferramenta `nome`.
+
+    Só para testes que chamam direto um executor do Núcleo (por exemplo
+    `_executar_fonte_cientifica`), que fora da porta recusa com AcaoNaoAutorizada.
+    """
+
+    def __init__(self, nome):
+        self.nome = nome
+        self._marca = None
+
+    def __enter__(self):
+        import porta_acao
+        self._marca = porta_acao._acao_em_curso.set(self.nome)
+        return self
+
+    def __exit__(self, *_):
+        import porta_acao
+        porta_acao._acao_em_curso.reset(self._marca)
+        return False

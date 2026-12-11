@@ -30,6 +30,7 @@ from unittest.mock import patch
 import httpx
 
 import main
+from tests import entradas_aprovando_envios
 from ai_engine import AIEngine
 from memory import MEMORY_FILE
 
@@ -160,7 +161,7 @@ class Cenario:
             patch.object(socket.socket, "connect", conexao_proibida),
             patch.object(socket, "create_connection", conexao_proibida),
             patch.object(socket, "getaddrinfo", resolucao_proibida),
-            patch("builtins.input", side_effect=list(entradas)),
+            patch("builtins.input", side_effect=entradas_aprovando_envios(list(entradas))),
             patch("builtins.print") as imprimir,
         ):
             main.main()

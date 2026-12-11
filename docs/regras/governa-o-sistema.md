@@ -155,3 +155,17 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   frase `CONFIRMO ARQUIVOS QUE GOVERNAM` digitada pelo Flavio. Não junta, não publica, não apaga.
 - Limite: isto detecta, não impede. Quem escreve no repositório pode mudar código e manifesto juntos;
   a mudança aparece no diff e no verificador. Impedir é papel do guardião isolado (pacotes 02.2 e 02.3).
+
+## Porta de ação (Etapa 02, pacote 02.1, 11/12/2026)
+
+- `porta_acao.py` é o único contrato entre a cognição (`main.py`, orquestrador, planejador) e o portão.
+  O `main.py` não cria mais o `PortaoAutorizacao`: cria a `PortaLocal`, que o envolve. O teste
+  `tests/test_021_porta_acao.py` falha se outro módulo do QUANTUM usar o nome `PortaoAutorizacao`.
+- Sem fallback: se a porta ou o portão falharem (exceção, resposta inválida, auditoria que não grava),
+  a resposta é `recusada_falha_porta` e nada é executado. Ctrl+C continua interrompendo.
+- Os executores que saem para a rede (`_executar_cve`, `_executar_fonte_cientifica`) e as ferramentas do
+  `envios_reserva.py` só rodam dentro de uma ação autorizada pela porta (`exigir_autorizacao`); fora dela
+  levantam `AcaoNaoAutorizada`. A pesquisa web do orquestrador fora da porta recebe um envio que recusa.
+- O `main.py` não chama `gerar_resposta_em` nem `verificar_com_outra_nuvem` direto (teste estrutural).
+- Limite (R1): a porta roda no mesmo processo do agente. Ela organiza e testa o caminho; quem impede de
+  verdade é o guardião isolado (02.2 e 02.3). Detalhes e caminhos levantados em `docs/etapa02_porta_acao.md`.

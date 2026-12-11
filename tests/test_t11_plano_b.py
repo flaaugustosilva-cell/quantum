@@ -9,6 +9,7 @@ import httpx
 import ollama
 
 import main
+from tests import entradas_aprovando_envios
 import tests  # noqa: F401 — garante isolamento de dados/ mesmo rodando por caminho de arquivo
 from ai_engine import (
     AIEngine,
@@ -194,7 +195,7 @@ class TestPlanoBNoMain(unittest.TestCase):
             patch.object(main, "AIEngine", return_value=self.engine),
             patch.object(main, "carregar_fatos", return_value=self.fatos),
             patch.object(main, "salvar_fatos"),
-            patch("builtins.input", side_effect=[*entradas, "sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios([*entradas, "sair"])),
             patch("builtins.print", side_effect=lambda *a, **k: self.saidas.append(" ".join(map(str, a)))),
         ):
             main.main()
@@ -352,10 +353,10 @@ class TestPlanoBNoMain(unittest.TestCase):
         self.falha(self.nuvem)
         saida = self.rodar(["Primeira?", "Segunda?"])
         self.assertEqual(saida.count(AVISO_PLANO_B), 1)
-        self.assertEqual(saida.count("↪ Plano B: enviando só esta pergunta ao Groq"), 2)
+        self.assertEqual(saida.count("↪ Plano B: proponho enviar só esta pergunta ao Groq"), 2)
         antes_do_envio = "\n".join(self.saidas[: momento_do_envio[0]])
         self.assertIn(AVISO_PLANO_B, antes_do_envio)
-        self.assertIn("enviando só esta pergunta ao Groq", antes_do_envio)
+        self.assertIn("proponho enviar só esta pergunta ao Groq", antes_do_envio)
 
     def test_erro_original_aparece(self):
         self.falha(self.nuvem, mensagem="Limite de uso do Ollama Cloud atingido (HTTP 429).")

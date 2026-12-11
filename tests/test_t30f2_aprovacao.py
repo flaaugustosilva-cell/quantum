@@ -464,7 +464,7 @@ class TestFluxoReal(BaseNucleo):
             with self.subTest(na_janela=na_janela):
                 with self.sem_terminal():
                     controlador, _ = self.abrir2(na_janela=na_janela)
-                    self.assertEqual(controlador.nucleo.portao._origem_resposta, esperado)
+                    self.assertEqual(controlador.nucleo.portao.origem_resposta, esperado)
 
     def test_texto_com_sim_e_a_frase_dentro_da_nota_nao_aprova_nada(self):
         with self.sem_terminal():

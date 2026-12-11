@@ -1037,7 +1037,7 @@ class TestComandoSintetizar(BaseNucleo):
 
     def test_ferramenta_registrada_no_portao_real(self):
         nucleo, _ = self.abrir()
-        self.assertIn(s.NOME_FERRAMENTA, nucleo.portao._registro)
+        self.assertIn(s.NOME_FERRAMENTA, nucleo.portao.ferramentas())
         self.assertEqual(nucleo._estado_sintese, {"envios": 0})
 
 

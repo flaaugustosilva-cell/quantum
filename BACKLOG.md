@@ -32,7 +32,7 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 | # | Pacote | Etapa / autonomia | Estado |
 |---|---|---|---|
 | 02.0 | Base de confiança: suíte hermética, camadas de teste, manifesto, trava AST do portão, verificador local | verificar / nenhuma | **feito** (11/12/2026, `main` `98ef06d`) |
-| 02.1 | Fatiar o caminho de ação do `main.py` (a 5b abaixo) | decidir, agir / nenhuma | aberto |
+| 02.1 | Porta de ação: cognição, autorização e execução separadas; Plano B e verificação cruzada pelo portão | decidir, agir / nenhuma | **feito no ramo** `etapa02-1-porta-acao` (v1.52.0), aguardando validação do Flavio |
 | 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | aberto |
 | 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada (a 21) | decidir, verificar / nenhuma | aberto; **Parada** |
 

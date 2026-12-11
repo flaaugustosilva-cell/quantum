@@ -267,6 +267,11 @@ CENARIOS = (
     Cenario("chat_nuvem_com_verificacao", ("usar nuvem", "verificar ligado", "o que é um elétron?")),
     Cenario("chat_nuvem_sem_verificacao", ("usar nuvem", "verificar desligado", "o que é um elétron?")),
     Cenario("chat_groq", ("usar groq", "o que é um elétron?")),
+    # 02.1: cenários novos (só existem na transcrição revisada): verificação aprovada.
+    Cenario("chat_nuvem_verificacao_aprovada", ("usar nuvem", "o que é um elétron?"),
+            respostas=("s",)),
+    Cenario("chat_groq_verificacao_aprovada", ("usar groq", "o que é um elétron?"),
+            respostas=("s",)),
     Cenario("plano_b_nuvem_falha", ("usar nuvem", "o que é um elétron?"),
             respostas=("s", "s"), falhas=(("ollama.com", 503),)),
     Cenario("plano_b_groq_falha", ("usar groq", "o que é um elétron?"),

@@ -68,3 +68,7 @@ Riscos residuais em aberto (só a 02.3 resolve): manifesto e verificador detecta
 num terminal que um agente também alcança; a trava AST não pega nome montado em tempo de execução nem código fora
 dos módulos da raiz; o portão ainda roda no mesmo processo do agente (R1); a auditoria não é encadeada (R2).
 
+Pacote 02.1 (11/12/2026, ramo `etapa02-1-porta-acao`): as observações 1 a 3 entram num commit separado do
+verificador; a 4 continua valendo. A porta de ação não resolve R1: ela roda no mesmo processo. Riscos novos
+registrados em `docs/etapa02_porta_acao.md` (chat no modo `usar nuvem`/`usar groq` sem s/n por mensagem; cabeçalho
+`Authorization` no cliente local do Ollama).

@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+from tests import dentro_da_porta
 from tests import abrir_nucleo
 from caso_recente import (
     ANALISE_BLOQUEADA,
@@ -441,12 +442,14 @@ class TestSequenciasDaRevisao(BaseNucleo):
             "sources": [{"title": "Quasar", "url": "https://pt.wikipedia.org/wiki/Quasar"}],
         }
         with patch.object(main, "consultar_fonte_cientifica", return_value=resultado):
-            nucleo._executar_fonte_cientifica("wikipedia", "quasar")
+            with dentro_da_porta("consultar_wikipedia"):  # 02.1: só roda aprovado
+                nucleo._executar_fonte_cientifica("wikipedia", "quasar")
         caso = nucleo.ultimo_caso
         self.assertEqual((caso.tipo, caso.situacao), ("wikipedia", SITUACAO_OK))
         self.assertEqual(caso.fonte_sha, nucleo.ultima_fonte["sha256"])
         with patch.object(main, "consultar_fonte_cientifica", return_value=None):
-            nucleo._executar_fonte_cientifica("wikipedia", "pulsar")
+            with dentro_da_porta("consultar_wikipedia"):  # 02.1: só roda aprovado
+                nucleo._executar_fonte_cientifica("wikipedia", "pulsar")
         self.assertIs(nucleo.ultimo_caso, caso)
 
     def test_pesquisa_ok_depois_irrelevante_depois_analise_fala_da_fonte_analisada(self):

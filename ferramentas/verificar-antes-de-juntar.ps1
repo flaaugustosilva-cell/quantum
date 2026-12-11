@@ -24,6 +24,7 @@ $codificacaoConsole = [Console]::OutputEncoding
 $codificacaoSaida = $OutputEncoding
 $pythonUtf8 = [Environment]::GetEnvironmentVariable('PYTHONUTF8', 'Process')
 $pythonIo = [Environment]::GetEnvironmentVariable('PYTHONIOENCODING', 'Process')
+$pythonSemBuffer = [Environment]::GetEnvironmentVariable('PYTHONUNBUFFERED', 'Process')
 
 try {
     $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -32,6 +33,8 @@ try {
     $OutputEncoding = $utf8
     [Environment]::SetEnvironmentVariable('PYTHONUTF8', '1', 'Process')
     [Environment]::SetEnvironmentVariable('PYTHONIOENCODING', 'utf-8', 'Process')
+    # Revisão 02.1, B8: sem buffer, a saída dos testes não chega depois do resumo final.
+    [Environment]::SetEnvironmentVariable('PYTHONUNBUFFERED', '1', 'Process')
     Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot) -ErrorAction Stop
     $raiz = (Get-Location).Path
     $ErrorActionPreference = 'Stop'
@@ -86,15 +89,15 @@ try {
     $ErrorActionPreference = 'Stop'
     $saida | Select-Object -Last 4 | ForEach-Object { Write-Host $_ }
 
-    $linhaRan = $saida | Where-Object { $_ -match '^Ran (\d+) tests? in' } | Select-Object -Last 1
-    if (-not $linhaRan -or $linhaRan -notmatch '^Ran (\d+) tests? in') {
+    $linhaRan = $saida | Where-Object { $_ -cmatch '^Ran (\d+) tests? in' } | Select-Object -Last 1
+    if (-not $linhaRan -or $linhaRan -cnotmatch '^Ran (\d+) tests? in') {
         throw 'Não achei a linha "Ran N tests" da suíte.'
     }
     $total = [int]$Matches[1]
 
     # Observação 2 do Flavio (02.1): contagens separadas, lidas da linha final do unittest
     # ("OK", "OK (skipped=3)", "FAILED (failures=1, errors=2, skipped=3)").
-    $linhaFim = $saida | Where-Object { $_ -match '^(OK|FAILED)( \(.*\))?\s*$' } | Select-Object -Last 1
+    $linhaFim = $saida | Where-Object { $_ -cmatch '^(OK|FAILED)( \(.*\))?\s*$' } | Select-Object -Last 1
     if (-not $linhaFim) { throw 'Não achei a linha final (OK ou FAILED) da suíte.' }
     $contagem = @{ failures = 0; errors = 0; skipped = 0; 'expected failures' = 0; 'unexpected successes' = 0 }
     foreach ($parte in [regex]::Matches($linhaFim, '([a-z ]+)=(\d+)')) {
@@ -172,6 +175,7 @@ finally {
     }
     [Environment]::SetEnvironmentVariable('PYTHONUTF8', $pythonUtf8, 'Process')
     [Environment]::SetEnvironmentVariable('PYTHONIOENCODING', $pythonIo, 'Process')
+    [Environment]::SetEnvironmentVariable('PYTHONUNBUFFERED', $pythonSemBuffer, 'Process')
     try { [Console]::OutputEncoding = $codificacaoConsole } catch { }
     $OutputEncoding = $codificacaoSaida
 }

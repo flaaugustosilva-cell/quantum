@@ -319,6 +319,10 @@ class TestVerificadorLocal(unittest.TestCase):
                        "erros: $erros", "'expected failures'", "'unexpected successes'"):
             self.assertIn(trecho, self.texto)
         self.assertIn("$reprovados -gt 0 -or $erros -gt 0", self.texto)
+        # Revisão 02.1, B8: linha final lida com diferença de maiúsculas e Python sem buffer.
+        self.assertIn("-cmatch '^(OK|FAILED)", self.texto)
+        self.assertIn("'PYTHONUNBUFFERED', '1'", self.texto)
+        self.assertIn("'PYTHONUNBUFFERED', $pythonSemBuffer", self.texto)
 
     def test_confere_repositorio_e_commit_depois_da_suite_e_da_frase(self):
         # Observação 3 do Flavio (02.1): repositório, commit e ramo conferidos depois da suíte e

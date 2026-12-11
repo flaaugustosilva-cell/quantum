@@ -1011,12 +1011,17 @@ def mostrar_estudo_gravidade(argumento=""):
     saida = gravidade.executar_comando_gravidade(argumento)
     escrever(f"\n{saida}\n")
 
-def trocar_provedor(engine, nome, estado=None):
+def trocar_provedor(engine, nome, estado=None, bloqueio_nuvem=None):
     if engine.selecionar_provedor(nome):
         status = engine.status()
         escrever(f"\n✓ Pronto, agora estou usando o {status['provedor']}, com o modelo {status['modelo']}.\n")
         if eh_provedor_nuvem(engine.provedor_atual):
-            escrever(MSG_CONSENTIMENTO_NUVEM.format(destino=nome_do_provedor(engine.provedor_atual)))
+            if bloqueio_nuvem:
+                escrever(f"⚠️ Nada vai para a nuvem agora: {bloqueio_nuvem}. "
+                         "Para conversar, digite 'usar local'.\n")
+            else:
+                escrever(MSG_CONSENTIMENTO_NUVEM.format(
+                    destino=nome_do_provedor(engine.provedor_atual)))
         if not status["ativo"]:
             escrever(f"⚠️ {status['motivo']}\n")
         if estado is not None:
@@ -1872,8 +1877,8 @@ def _registrar_auditoria_nuvem(portao, origem, destino, hash_pergunta, motivo, r
         return
     try:
         portao.auditar_envio_nuvem(origem, destino, hash_pergunta, motivo, resultado)
-    except Exception:  # 02.1: falha da auditoria depois do envio não derruba a resposta
-        escrever("⚠️ Não consegui gravar a auditoria deste envio à nuvem.\n")
+    except Exception as erro:  # 02.1: falha da auditoria depois do envio não derruba a resposta
+        escrever(f"⚠️ Não consegui gravar a auditoria deste envio à nuvem ({type(erro).__name__}).\n")
 
 
 def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, portao=None,
@@ -3750,6 +3755,10 @@ class Nucleo:
         """02.1, ponto 3: no modo de nuvem, o chat só envia com a porta presente e sem freio."""
         if not eh_provedor_nuvem(self.engine.provedor_atual):
             return None
+        return self._motivo_bloqueio_porta()
+
+    def _motivo_bloqueio_porta(self):
+        """Por que nada pode ir à nuvem agora (porta ausente, sem resposta ou freio), ou None."""
         if self.portao is None:
             return "a porta de ação não está disponível"
         try:
@@ -3831,6 +3840,9 @@ class Nucleo:
                 )
         elif resposta["decisao"] == "negada":
             escrever("Nada foi criado.")
+        elif notas.mensagem_do_erro(resposta["erro"]):
+            # Erro conhecido da T29: a frase de cada erro já diz o que ficou no disco.
+            escrever(f"\n⚠️ {notas.mensagem_do_erro(resposta['erro'])}\n")
         elif not _sem_efeito(resposta):
             # 02.1 (ponto 1): a criação começou; não dá para dizer "nada foi criado".
             escrever(
@@ -3883,6 +3895,8 @@ class Nucleo:
             escrever(f"\n✓ {texto_para_tela(resposta['resultado'], 500)}\n")
         elif resposta["decisao"] == "negada":
             escrever("Operação cancelada.")
+        elif notas.mensagem_do_erro(resposta["erro"]):
+            escrever(f"\n⚠️ {notas.mensagem_do_erro(resposta['erro'])}\n")
         elif not _sem_efeito(resposta):
             # 02.1 (ponto 1): o desfazer começou; pode ter desfeito em parte.
             escrever(
@@ -4492,12 +4506,14 @@ class Nucleo:
         if cmd == "usar nuvem":
             self.estado_automatico.ligado = False
             self.modelo_local_fixo = False
-            trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao)
+            trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao,
+                            self._motivo_bloqueio_porta())
             return True
         if cmd == "usar groq":
             self.estado_automatico.ligado = False
             self.modelo_local_fixo = False
-            trocar_provedor(engine, "groq", estado_verificacao_sessao)
+            trocar_provedor(engine, "groq", estado_verificacao_sessao,
+                            self._motivo_bloqueio_porta())
             return True
         if cmd == "usar automatico":
             self._ligar_modo_automatico()
@@ -4822,7 +4838,13 @@ class Nucleo:
                             "rota_proposta_c1": rota_proposta_c1,
                             "rota_usada_c1": "local_inteligente",
                         }
-                    if proposta_subida.get("decisao") != "negada" and proposta_subida.get("erro"):
+                    if not _sem_efeito(proposta_subida):
+                        # 02.1 (ponto 1): a subida começou; pode ter saído. Não repete.
+                        escrever(
+                            "\n⚠️ Subida automática sem resultado confirmado "
+                            f"({proposta_subida.get('erro')}). Respondendo no modelo local.\n"
+                        )
+                    elif proposta_subida.get("decisao") != "negada" and proposta_subida.get("erro"):
                         escrever(
                             f"\n⚠️ Subida automática não executada ({proposta_subida['erro']}). "
                             "Respondendo no modelo local.\n"

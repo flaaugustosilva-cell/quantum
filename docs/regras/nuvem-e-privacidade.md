@@ -135,7 +135,8 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   `envio_nuvem` da P3 continua sendo gravada, agora junto com a linha do portão. A aprovação cobre o
   SHA-256 do texto inteiro (`hash_conteudo`), o modelo e o destino; se algo mudar entre a aprovação e o
   envio, nada sai. Se o envio começou e o resultado não pôde ser confirmado, a linha `envio_nuvem` diz
-  `indeterminado` e nada é repetido.
+  `indeterminado` e nada é repetido. A auditoria do portão passa a guardar também o SHA-256 do texto
+  inteiro (que inclui o contexto daquela nuvem) e o nome do modelo; nunca o texto.
 - **Chat direto na nuvem (02.1, revisão do Flavio):** `usar nuvem`/`usar groq` mostra a cada troca o que
   passa a sair. Com o freio (`parar`) acionado, sem a porta de ação ou com a porta sem resposta, o chat no
   modo de nuvem não envia nem grava nada e pede `usar local`.

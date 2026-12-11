@@ -146,3 +146,11 @@ resposta recebida" do portão pode ser confundido com "Verificada pelo Groq".
    com SHA-256 nos testes; a revisada atual é `transcricao_v1.52.0-r2.txt`. O texto enviado à nuvem no chat,
    no Plano B e na verificação é o mesmo da v1.51.2. Nenhuma permissão foi ampliada: as mudanças só
    bloqueiam ou informam.
+
+Revisão independente das correções (Opus, uma rodada): 0 crítico/alto; corrigidos M1 (`criar nota` e
+`desfazer` voltam a mostrar a frase da T29 para erros conhecidos, que já diz o que ficou no disco), M2 (a
+subida automática não diz "não executada" quando começou), B1 (testes dos ramos novos), B2 (testes de
+Ctrl+C não rodam duas vezes), B3 (com o freio, `usar nuvem` avisa que nada vai à nuvem), B5 (doc do hash na
+auditoria) e B6 (tipo do erro quando a auditoria do envio falha). Fica registrado para o contrato do
+guardião (B4): URL, temperatura e tempo limite são constantes do código e ficam fora do hash; o Flavio vê o
+tamanho e o SHA-256 do texto, não o texto inteiro (junto com B2/B9 da primeira revisão, para a 02.2/02.4).

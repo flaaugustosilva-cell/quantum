@@ -357,8 +357,8 @@ def _interrompendo_envios(entradas):
     return ler
 
 
-class TestCtrlCNoSimNao(unittest.TestCase):
-    """Revisão 02.1, B4: Ctrl+C no s/n do Plano B e da verificação continua sendo interrupção."""
+class _RodarMain:
+    """Auxiliar (sem testes próprios) que roda o main.main() com Ctrl+C no s/n dos envios."""
 
     def _rodar(self, engine, entradas):
         from tests.test_main_verifier import MemoriaFake
@@ -374,6 +374,10 @@ class TestCtrlCNoSimNao(unittest.TestCase):
                       side_effect=lambda *a, **k: saidas.append(" ".join(map(str, a)))):
             main.main()
         return memoria, "\n".join(saidas)
+
+
+class TestCtrlCNoSimNao(_RodarMain, unittest.TestCase):
+    """Revisão 02.1, B4: Ctrl+C no s/n do Plano B e da verificação continua sendo interrupção."""
 
     def test_ctrl_c_no_sim_nao_da_verificacao(self):
         from tests.test_t11_plano_b import engine_falso
@@ -538,7 +542,7 @@ class TestAutorizacaoLigadaAoConteudo(unittest.TestCase):
         self.engine.provedores["groq"].gerar_resposta.assert_not_called()
 
 
-class TestChatDiretoNaNuvem(TestCtrlCNoSimNao):
+class TestChatDiretoNaNuvem(unittest.TestCase):
     """Revisão do Flavio, ponto 3: consentimento, freio, porta indisponível, privacidade."""
 
     def _rodar_aprovando(self, engine, entradas, fatos=None, historico=()):
@@ -576,8 +580,14 @@ class TestChatDiretoNaNuvem(TestCtrlCNoSimNao):
             engine, ["usar nuvem", "parar", "Pergunta?", "usar groq", "Outra?"])
         engine.provedores["ollama_nuvem"].gerar_resposta.assert_not_called()
         engine.provedores["groq"].gerar_resposta.assert_not_called()
-        self.assertEqual(saida.count("o freio de emergência está acionado"), 2)
+        self.assertEqual(saida.count("Não mandei sua mensagem"), 2)
         self.assertEqual(memoria.mensagens, [])
+
+    def test_aviso_de_consentimento_nao_aparece_com_o_freio(self):
+        from tests.test_t11_plano_b import engine_falso
+        _, saida, _ = self._rodar_aprovando(engine_falso("local"), ["parar", "usar nuvem"])
+        self.assertNotIn("cada mensagem que você digitar vai pela internet", saida)
+        self.assertIn("Nada vai para a nuvem agora: o freio de emergência está acionado", saida)
 
     def test_porta_que_nao_responde_impede_envios(self):
         from unittest.mock import PropertyMock
@@ -625,6 +635,88 @@ class TestChatDiretoNaNuvem(TestCtrlCNoSimNao):
         # é o da verificação cruzada ao Groq.
         self.assertEqual(perguntas_do_portao, ["verificacao_cruzada_groq"])
         engine.provedores["ollama_nuvem"].gerar_resposta.assert_called_once()
+
+
+class TestMensagensDoEstadoNoMain(unittest.TestCase):
+    """Revisão independente da correção (M1, M2, B1): o que a tela diz em cada estado."""
+
+    def _nucleo(self, respostas=()):
+        canal = main.CanalColetor(respostas)
+        nucleo = abrir_nucleo(canal)
+        return nucleo, canal
+
+    @staticmethod
+    def _resposta(decisao, erro, estado):
+        return porta_acao._resultado_recusado(decisao, erro, estado=estado)
+
+    def _criar_nota(self, resposta):
+        nucleo, canal = self._nucleo(["uma linha", "fim"])
+        porta = Mock()
+        porta.freio_acionado = False
+        porta.propor.return_value = resposta
+        with patch.object(nucleo, "portao", porta), \
+                patch.object(main.notas, "situacao_antes", return_value=None), \
+                main.usar_canal(canal):
+            nucleo._comando_criar_nota("teste")
+        porta.propor.assert_called_once()
+        return canal.texto()
+
+    def test_nota_ja_existe_continua_com_a_frase_da_t29(self):
+        texto = self._criar_nota(self._resposta(
+            "erro_execucao", "A ferramenta falhou (NotaJaExiste). " + porta_acao.AVISO_SEM_REPETICAO,
+            porta_acao.ESTADO_PARCIAL))
+        self.assertIn("nada foi criado nem mudado", texto)
+        self.assertNotIn("pode ter sido criada", texto)
+
+    def test_falha_desconhecida_no_meio_avisa_que_pode_ter_criado(self):
+        texto = self._criar_nota(self._resposta(
+            "erro_execucao", "A ferramenta falhou (OSError). " + porta_acao.AVISO_SEM_REPETICAO,
+            porta_acao.ESTADO_PARCIAL))
+        self.assertIn("pode ter sido criada", texto)
+        self.assertNotIn("Nada foi criado", texto)
+
+    def test_desfazer_no_meio_nao_diz_nada_foi_desfeito(self):
+        nucleo, canal = self._nucleo()
+        porta = Mock()
+        porta.desfazer.return_value = self._resposta(
+            porta_acao.DECISAO_INDETERMINADA,
+            "A porta de ação falhou (RuntimeError) no meio da ação. "
+            + porta_acao.AVISO_SEM_REPETICAO, porta_acao.ESTADO_PARCIAL)
+        with patch.object(nucleo, "portao", porta), main.usar_canal(canal):
+            nucleo._comando_desfazer("abcdef123456")
+        porta.desfazer.assert_called_once()
+        self.assertIn("pode ter tido efeito", canal.texto())
+        self.assertNotIn("nada foi desfeito", canal.texto().lower())
+
+    def test_verificacao_indeterminada_registra_e_nao_repete(self):
+        porta = Mock()
+        porta.freio_acionado = False
+        envios = Mock()
+        envios.enviar.return_value = self._resposta(
+            porta_acao.DECISAO_INDETERMINADA, "falhou depois. " + porta_acao.AVISO_SEM_REPETICAO,
+            porta_acao.ESTADO_INDETERMINADA)
+        engine = Mock()
+        engine.provedor_atual = "groq"
+        estado = main.EstadoVerificacao()
+        estado.avisados.add("groq")
+        canal = main.CanalColetor()
+        with main.usar_canal(canal):
+            status, _ = main.verificar_resposta(
+                engine, "Explique o próton.", "Carga +1.", estado,
+                {"usuario": {}, "quantum": {}}, portao=porta, envios=envios)
+        self.assertEqual(status, "indisponivel")
+        envios.enviar.assert_called_once()
+        self.assertNotIn("nada foi enviado", canal.texto())
+        resultados = [c.args[4] for c in porta.auditar_envio_nuvem.call_args_list]
+        self.assertEqual(resultados, ["indeterminado"])
+
+    def test_sem_efeito_so_com_nao_iniciada(self):
+        for estado, esperado in ((porta_acao.ESTADO_NAO_INICIADA, True),
+                                 (porta_acao.ESTADO_CONCLUIDA, False),
+                                 (porta_acao.ESTADO_PARCIAL, False),
+                                 (porta_acao.ESTADO_INDETERMINADA, False)):
+            with self.subTest(estado=estado):
+                self.assertEqual(main._sem_efeito({"estado_execucao": estado}), esperado)
 
 
 if __name__ == "__main__":

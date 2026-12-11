@@ -1,134 +1,204 @@
-# Etapa 02.2: guardião independente (v0). Proposta técnica para revisão (11/12/2026)
+# Etapa 02.2: guardião independente (v0). Proposta técnica revisada (11/12/2026)
 
-**Situação:** proposta. Não implementar antes da revisão do Flavio e da junção da 02.1.
+**Situação:** proposta revisada depois da revisão do Flavio. A implementação **só começa depois de a 02.1 ser validada e juntada**.
 
 - Ciclo: decidir, agir e verificar.
-- Autonomia: nenhuma muda. As regras do portão são as mesmas; muda só o processo onde elas rodam.
-- Lista de parada:
-  - (c): é um canal de comunicação local novo, o pipe;
-  - arquivos que governam o sistema.
+- Autonomia: nenhuma muda.
+- Lista de parada: (c), canal local novo e novo local de gravação (auditoria do guardião); arquivos que governam o sistema.
+- Relação com o objetivo ampliado: ver `docs/plano_etapa04_universidade_pessoal.md` e `docs/integracao_up_alternativas.md`.
 
-  Por isso a proposta precisa do "sim" do Flavio e de revisão independente.
-- Leva em conta o objetivo ampliado (`docs/plano_etapa04_universidade_pessoal.md`).
+**Provisório (diretriz de simplicidade):** a inicialização manual e a aprovação pelo terminal são soluções de desenvolvimento. O destino é uma interface gráfica simples, em linguagem natural, com poucas intervenções e o Flavio no controle (02.3 e etapa 04).
 
-## 1. Objetivo
+## 1. Decisões do Flavio (11/12/2026)
 
-Tirar a **autoridade** de dentro do processo do agente. São quatro coisas:
-
-- a decisão do portão;
-- a aprovação;
-- a auditoria;
-- o freio.
-
-Elas passam para um processo separado, o **guardião**, que o agente acessa por um **pipe local autenticado** e usando a mesma interface da porta de ação (contrato 2 da 02.1). A cognição não muda.
-
-Esta é a base para a 02.3 (outra conta do Windows), para a 02.4 (autorizações por categoria) e para todos os canais novos da etapa 04, que vão falar com a porta e nunca direto com o guardião.
-
-## 2. Escopo
-
-**Dentro:**
-
-1. Arquivo `guardiao.py`, ponto de entrada próprio, e pacote `guardiao/` com protocolo, servidor e catálogo.
-2. **Iniciado pelo Flavio**, não pelo QUANTUM. Na v0, ele roda `python guardiao.py` num terminal. O QUANTUM continua sem `subprocess`.
-3. Protocolo `quantum-guardiao/1`, descrito na seção 4.
-4. `PortaGuardiao`, uma nova implementação de `PortaDeAcao` no agente, que só conversa pelo pipe.
-5. Aprovação (`s/n` e frase) feita **no terminal ou na janela do guardião**, não mais no do agente.
-6. Freio com o guardião como fonte da verdade. O `parar` do agente e o botão do guardião acionam o mesmo freio.
-7. O guardião é o único que grava a auditoria do portão. No v0 o arquivo é o mesmo; a ACL e o encadeamento ficam para a 02.3.
-8. Execução das ferramentas que alteram o sistema (`criar_nota`, `desfazer`) **dentro do guardião**, por catálogo fechado. A decisão D3 explica o motivo.
-
-**Fora:**
-
-- conta separada, ACL e auditoria encadeada (02.3);
-- concessões delegadas (02.4);
-- qualquer atuador novo;
-- início automático com o Windows (apresentado à parte, com autorização própria);
-- tudo da etapa 04.
-
-## 3. Arquitetura
-
-```
- Flavio ── terminal/janela do QUANTUM ──► AGENTE (núcleo, modelos, memória)
-                                              │ PortaGuardiao (cliente)
-                                              ▼  pipe local \\.\pipe\quantum-guardiao (AF_PIPE)
- Flavio ── terminal/janela do GUARDIÃO ─► GUARDIÃO (portão atual, catálogo fechado, auditoria, freio)
-```
-
-- **Transporte:** `multiprocessing.connection` da biblioteca padrão.
-  - No Windows: `family="AF_PIPE"`.
-  - Nos testes no Linux: `AF_UNIX`.
-  - Usa `authkey`, que faz um desafio HMAC na conexão.
-  - Sem dependência nova, sem porta TCP e sem `ctypes`.
-- **Chave:** 32 bytes aleatórios gerados a cada vez que o guardião inicia, gravados numa pasta do guardião fora de `dados/`. No v0 o mesmo usuário pode lê-la. A chave só impede que *outros programas* conversem com o guardião; ela **não** protege contra o próprio agente, e essa fronteira só vem com a 02.3. Esse limite fica registrado como R1 ainda em aberto.
-- **Sem fallback:** se o guardião não responder, a `PortaGuardiao` devolve `recusada_falha_porta` com `estado_execucao="nao_iniciada"` para tudo. O QUANTUM segue só com a conversa local e o chat na nuvem fica bloqueado (regra da 02.1). Não volta sozinho para o portão interno. A tela diz em uma linha como iniciar o guardião.
-
-## 4. Protocolo `quantum-guardiao/1`
-
-Envelope: `{"protocolo", "versao", "id", "contador", "tipo", "origem", "dados"}`.
-
-- `contador` sempre cresce e o guardião recusa contador repetido ou menor. Isso é a proteção contra repetição.
-- `origem` diz o canal: `terminal`, `janela`, `up`, `voz` ou `celular`. **Na v0 só `terminal` e `janela` são aceitos.** Os outros ficam prontos para a etapa 04 e recebem `erro: origem_nao_permitida`.
-
-| Tipo | Do agente | Resposta do guardião |
+| # | Decisão | Condição registrada |
 |---|---|---|
-| `ola` | versões aceitas | versão escolhida e estado do freio |
-| `propor` | `ferramenta`, `argumentos`, `motivo` | resultado no contrato 2, ou `bilhete` (ver D3) |
-| `resultado_leitura` | `bilhete`, resumo do resultado | `verificacao` e linha de auditoria |
-| `desfazer` | `codigo` | contrato 2 |
-| `recibos` | nada | lista |
-| `freio` | nada | confirmação, sempre aceito |
-| `estado` | nada | `freio`, versão, ferramentas |
-| `auditar_envio_nuvem` | os campos da P3 | confirmação |
+| D1 | Início manual (`python guardiao.py`) na v0 | Início automático com o Windows só será apresentado à parte, com autorização própria |
+| D2 | Aprovação no terminal do guardião na v0 | Provisório; janela gráfica na 02.3 |
+| D3 | O guardião executa o que altera o sistema; leituras usam bilhete | **Provisória:** as limitações de isolamento ficam explícitas (seção 4) e cada uma tem etapa e medida de solução (seção 5) |
+| D4 | Um único cliente (o agente) | O protocolo já prevê `origem`; outros clientes só com desenho e autorização próprios |
+| D5 | Auditoria própria do guardião | Preservar o histórico existente e permitir recuperação segura (seção 3.9) |
+| D6 | Resultado indeterminado, sem repetição automática | Vale para o guardião e para o agente (contrato 2 da 02.1) |
+| D7 | Revisão documental da T32 **só** para o canal local do guardião | As demais restrições da T32 continuam. Nenhuma outra comunicação ou serviço fica autorizado |
+| D8 | `PortaLocal` só para testes e comparação de transcrição | O `main` nunca volta sozinho para ela |
 
-## 5. Decisões (com recomendação)
+## 2. Arquitetura revisada
 
-| # | Decisão | Opções | Recomendação e motivo |
+```
+AGENTE (processo do Flavio)                         GUARDIÃO (processo separado; v0: mesmo usuário)
+ núcleo, modelos, memória                            portão (regras atuais), catálogo fechado,
+ PortaGuardiao ──── pipe local, só bytes JSON ────►  auditoria própria, freio, aprovação no terminal
+   (cliente)        autenticação mútua (authkey)     execução só do que altera o sistema
+```
+
+**Três tipos de autorização, separados (pedido do Flavio):**
+
+| Tipo | Exemplo | Quem autoriza | Quem executa (v0) |
 |---|---|---|---|
-| D1 | Quem inicia o guardião | (a) o Flavio, à mão; (b) o agente, com `subprocess`; (c) o Windows, na inicialização | **(a) na v0**, porque não muda nada no Windows dele. A (c) fica para depois e será apresentada à parte, como pede a diretriz. A (b) é proibida |
-| D2 | Onde aparece a aprovação | (a) terminal do guardião; (b) janela Tk do guardião | **(a) na v0**, por ser o menor código. A (b) vem na 02.3, com um botão PARAR grande (diretriz de simplicidade) |
-| D3 | Quem executa as ferramentas | (A) o guardião executa tudo, levando junto `ai_engine` e a rede; (B) o guardião executa só o que **altera o sistema**, por catálogo fechado; para leituras, emite um **bilhete** de uso único preso ao hash (inclusive o `hash_conteudo`), e o agente executa e devolve o resultado para a verificação e a auditoria | **(B)**. A opção (A) incharia o guardião, que passaria a usar rede e modelos, e foge da meta de guardião leve, com menos de 100 MB e sem modelo. Limite: na v0 o agente ainda consegue ler sem bilhete (R1). Na 02.3, a saída de rede poderá ser controlada |
-| D4 | O guardião aceita mais de um cliente | só o agente; vários | **Desenhado para vários, mas só um aceito na v0.** A ponte da etapa 04 vira um cliente novo, com `origem` própria e menos poderes |
-| D5 | Onde fica a auditoria | arquivo atual em `dados/`; pasta do guardião | **Pasta do guardião**, migrando com uma cópia conferida. Na 02.3 recebe ACL e encadeamento |
-| D6 | O que acontece se o guardião cair no meio de uma ação | repetir; recusar e avisar | **`resultado_indeterminado`**, que já está no contrato 2. Nunca repete |
-| D7 | A T32 (sempre disponível) proibia pipe | manter; rever | **Rever a regra:** só o guardião escuta e o agente só se conecta. Isso exige mudar o `docs/t32_sempre_disponivel.md` em ramo governado |
-| D8 | `PortaLocal` depois da 02.2 | remover; manter só para testes | **Manter só para testes e para a comparação de transcrição.** O `main` usa sempre a `PortaGuardiao` |
+| **Leitura** (local) | `conferir arquivo`, percepção do sistema, `biblioteca` | guardião (bilhete) | agente |
+| **Processamento** | modelo local sobre o que foi lido; `analisar` | guardião, quando o dado é protegido | agente |
+| **Transmissão externa** | pesquisa, Plano B, verificação, `analisar nuvem` | guardião, com destino, `hash_conteudo` e modelo | agente, com bilhete de transmissão |
+| **Alteração** | `criar_nota`, `desfazer` | guardião | **guardião** (catálogo fechado) |
 
-## 6. Plano em três entregas (cada uma num ramo, com transcrição comparada)
+Um bilhete de leitura **não** autoriza transmitir o que foi lido. Cada proposta declara os efeitos: `le`, `processa` (`local` ou `nuvem`) e `transmite` (destino ou `null`). O guardião decide sobre cada efeito.
 
-1. **02.2a, protocolo e servidor:** `guardiao/` com o `PortaoAutorizacao` atual dentro, testado com `AF_UNIX` e com o servidor num fio do próprio teste (sem processo filho). Todos os testes do portão também rodam pelo pipe.
-2. **02.2b, cliente:** `PortaGuardiao` no agente. O `main` troca para ela, sem fallback. Testes do contrato 2 com as duas implementações.
-3. **02.2c, aprovação e freio no guardião:** o prompt `s/n` sai do agente e vai para o guardião. Teste de integração no Windows (`AF_PIPE`) feito pelo Flavio, com um roteiro curto.
+## 3. Revisão complementar (os 12 pontos do Flavio)
 
-## 7. Critérios de aceitação
+### 3.1 Segurança e permissões do canal local no Windows
 
-1. Todos os testes atuais do portão passam também pela `PortaGuardiao` com o pipe.
-2. A transcrição de referência só muda onde a aprovação passa a aparecer na janela do guardião, com cada diferença declarada.
-3. Com o guardião fechado:
-   - nenhuma ação, envio à nuvem ou nota acontece;
-   - a conversa local funciona;
-   - a mensagem diz como iniciar o guardião.
-4. Uma mensagem repetida (mesmo `contador`) e uma aprovação reaproveitada são recusadas.
-5. O `parar` dado no agente ou no guardião bloqueia tudo em menos de 1 segundo, inclusive o chat na nuvem.
-6. O guardião usa menos de 100 MB de RAM e não carrega modelo.
-7. A suíte roda sem chaves e sem rede. A revisão independente não deixa nenhum achado crítico ou alto em aberto. O verificador passa.
-8. Nenhuma mudança na conta, nas permissões ou nos serviços do Windows.
+- O pipe vem da biblioteca padrão (`multiprocessing.connection`, `AF_PIPE`). Conferi no código do Python:
+  - a primeira instância é criada com `FILE_FLAG_FIRST_PIPE_INSTANCE`. Se outro programa já tiver criado um pipe com o mesmo nome (pipe sequestrado), o guardião **falha ao iniciar** e avisa, em vez de dividir o nome;
+  - o descritor de segurança é `NULL`, ou seja, o **DACL padrão**. Ele dá controle total ao LocalSystem, aos administradores e ao dono, e leitura a "Todos" e ao anônimo ([Microsoft](https://learn.microsoft.com/en-ie/Windows/Win32/ipc/named-pipe-security-and-access-rights));
+  - não há `PIPE_REJECT_REMOTE_CLIENTS`.
+- Medidas na v0:
+  - nome do pipe com o nome do usuário;
+  - autenticação mútua (3.2) antes de qualquer mensagem;
+  - limite de tamanho;
+  - só bytes JSON;
+  - recusa de quem falhar na autenticação, com linha na auditoria.
+- Na 02.3:
+  - DACL explícito (só a conta do agente conecta e só a do guardião cria instâncias);
+  - `PIPE_REJECT_REMOTE_CLIENTS`.
 
-## 8. Riscos
+  Isso exige `ctypes` ou chamada nativa equivalente, o que é uma **decisão sua na 02.3**, porque a T32 D3 hoje proíbe `ctypes`.
 
-- **R1 continua parcial:** no mesmo usuário, o agente ainda pode ler a chave ou contornar o pipe. A 02.2 tira a autoridade do *processo*, não do *usuário*. O isolamento é da 02.3.
-- **Janela em outra conta (02.3):** um processo de outra conta não mostra janela na sessão do Flavio sem um mecanismo próprio. É preciso testar no PC dele antes de desenhar a 02.3. Isso afeta a aprovação e o ícone flutuante (04.1 e 04.7).
-- **DACL do pipe:** o padrão do Windows dá leitura a "Todos" ([Microsoft](https://learn.microsoft.com/en-ie/Windows/Win32/ipc/named-pipe-security-and-access-rights)). Na v0 isso é aceitável com o `authkey`. Na 02.3 talvez seja preciso `ctypes`, o que pede decisão.
-- **Teste real só no Windows:** o `AF_PIPE` não roda no contêiner. O Flavio roda um roteiro curto.
-- **Simplicidade:** passam a existir dois terminais na v0. O custo é aceito só como transição até a janela da 02.3.
+### 3.2 Limitações do authkey
 
-## 9. Estimativa (regra de 28/10)
+- O que ele faz: um desafio HMAC-SHA256 **nos dois sentidos** na conexão. O `Client` responde e desafia, e o `Listener` desafia e responde (conferido no código). Um programa sem a chave não conversa com o guardião, e o agente não conversa com um guardião falso.
+- O que ele **não** faz:
+  1. não protege contra quem lê o arquivo da chave: na v0, o próprio usuário, inclusive o agente;
+  2. não autentica cada mensagem depois do aperto de mão (só a conexão);
+  3. não cifra nada: o pipe é local e o conteúdo vai em claro na memória;
+  4. não prova que *o Flavio* aprovou: isso vem da aprovação no terminal do guardião.
+- Tratamento:
+  - chave nova a cada início do guardião, com 32 bytes de `secrets`;
+  - arquivo da chave fora de `dados/`;
+  - `sessao` aleatória e `contador` (3.5) em cada mensagem;
+  - ACL da chave na 02.3;
+  - opção de HMAC por mensagem na 02.3, se o isolamento pedir.
 
-- **Chance de concluir sem retrabalho grande:** entre 45% e 65%. É um julgamento calibrado, não estatístico. O histórico tem **um** caso parecido de mudança estrutural (T30a, mais a 02.1), e nenhum caso com vários processos. A faixa é larga porque o `AF_PIPE` só pode ser testado no PC do Flavio.
-- **Impacto:** alto, porque desbloqueia a 02.3, a 02.4 e a etapa 04. Habilidade do mapa: segurança e governo.
-- **Modelo e esforço:** desenho final com Opus alto; código com Sonnet alto; revisão independente com Opus em cada entrega.
+### 3.3 Validação estrita das mensagens
 
-## 10. O que o Flavio decide nesta revisão
+- Cada `tipo` tem uma lista fechada de campos, com tipo, tamanho máximo e valores permitidos. Campo a mais, campo faltando ou tipo errado leva a `erro: mensagem_invalida`, e nada é executado.
+- Diferente do contrato `quantum-up`, aqui campo desconhecido é **recusado**, porque os dois lados são do mesmo repositório e da mesma versão.
+- `ferramenta` precisa estar no catálogo do guardião, e os argumentos passam pelas validações atuais do portão (`problema_na_definicao`, limites de tamanho e caracteres).
+- Tamanho máximo de mensagem: 256 KiB (`recv_bytes(maxlength)`). Acima disso, a conexão é encerrada e auditada.
 
-1. Aprovar D1 a D8 como recomendado, ou indicar mudanças.
-2. Confirmar que a v0 pode ter dois terminais, como transição.
-3. Autorizar a revisão da regra da T32 (D7) quando chegar a hora.
+### 3.4 Formato seguro (sem desserializar objetos)
+
+- `Connection.recv()` e `send()` usam **pickle** (confirmado no código do Python: `_ForkingPickler.loads`). Pickle de origem não confiável pode executar código.
+- Regra: o guardião e o cliente usam **só** `send_bytes` e `recv_bytes` com `json.loads` (texto UTF-8, `parse_constant` recusando `NaN` e `Infinity`). Um teste por AST proíbe `.recv(`, `.send(`, `pickle`, `marshal` e `ConnectionWrapper` nos módulos do guardião e da `PortaGuardiao`.
+
+### 3.5 Reutilização de aprovações
+
+Cinco camadas:
+
+1. A aprovação continua presa ao `hash_acao` (ferramenta mais argumentos, inclusive `hash_conteudo` e `modelo`) e é **consumida uma vez**, como hoje.
+2. `sessao` aleatória por conexão: nada aprovado numa conexão vale em outra.
+3. `contador` estritamente crescente por sessão: mensagem repetida ou fora de ordem é recusada.
+4. **Bilhetes** de leitura e transmissão: uso único, validade curta (padrão de 120 s), presos ao hash e à sessão.
+5. Freio ou reinício do guardião invalidam todas as aprovações e bilhetes pendentes.
+
+### 3.6 Desconexões
+
+| Quando cai | O que acontece |
+|---|---|
+| Antes da aprovação | A proposta é cancelada (`cancelada_desconexao` na auditoria); o prompt do guardião é retirado |
+| Durante a pergunta `s/n` no guardião | A resposta digitada depois é ignorada; registra `cancelada_desconexao` |
+| Durante uma execução no guardião | O guardião **termina** a ação (as do catálogo são curtas e atômicas), audita e guarda o resultado pelo `id`. Se o agente reconectar e perguntar pelo `id`, recebe o resultado. **Nunca executa de novo** |
+| Do lado do agente | Tempo esgotado ou fim do pipe: `resultado_indeterminado` (contrato 2), sem nova tentativa; a tela diz para conferir |
+
+### 3.7 Falha do guardião durante uma execução
+
+- O guardião grava `inicio_execucao` (com `fsync`) **antes** de executar e `resultado` depois.
+- Ao reiniciar, procura `inicio_execucao` sem `resultado`. Para cada um, mostra no terminal do guardião "execução sem desfecho: <ferramenta>, <código>; confira" e grava `desfecho_desconhecido`. Nunca repete.
+- Recibos do `desfazer`: hoje ficam só na memória e se perdem se o guardião cair. **Decisão nova (D9, sua):** gravar os recibos na pasta do guardião para o `desfazer` continuar possível depois de uma queda. Recomendo **sim**. É mais um local de gravação, só do guardião, sem conteúdo da nota: caminho, tamanho e SHA-256.
+
+### 3.8 Interrupção de operações em andamento
+
+- O `parar` tem prioridade. O servidor atende o freio num fio próprio, que não espera a pergunta `s/n` terminar. Com o freio:
+  - toda pergunta pendente vira `negada`;
+  - todo bilhete é anulado;
+  - novas propostas são recusadas até reiniciar.
+- No terminal do guardião, digitar `parar` aciona o mesmo freio, mesmo com o agente travado.
+- Ctrl+C no guardião durante a pergunta vale como `negada`. Durante uma execução, a ação é auditada como `interrompida` e o resultado fica `indeterminado`.
+- As leituras e transmissões executadas pelo agente continuam interrompíveis pelo Ctrl+C do agente, como hoje. O bilhete correspondente é invalidado.
+- Meta: freio efetivo em **menos de 1 s** (teste).
+
+### 3.9 Integridade e recuperação da auditoria
+
+- **Arquivo novo** na pasta do guardião: JSONL só de acréscimo, `fsync` a cada linha, campo `seq` sequencial (um buraco ou repetição é detectado).
+- **Histórico preservado:** na primeira execução, o guardião **copia** `dados/quantum_auditoria.jsonl` para `historico_importado.jsonl`, confere o SHA-256 da cópia e grava esse hash na primeira linha da auditoria nova. O original não é apagado nem alterado.
+- **Recuperação:**
+  - se a última linha estiver cortada (queda no meio da gravação), ela vai para `quarentena_<data>.jsonl` com cópia conferida e uma linha `recuperacao` é acrescentada;
+  - se houver `seq` fora de ordem, o guardião avisa e **não** apaga nada.
+- O comando `conferir auditoria` (leitura) mostra `seq`, buracos e quarentenas.
+- **Limite na v0:** o mesmo usuário pode editar o arquivo. O encadeamento por hash e a ACL ficam para a 02.3 (tarefa 21).
+
+### 3.10 Separação entre leitura, processamento e transmissão
+
+Ver a tabela da seção 2. Na v0, a garantia de que um dado lido com bilhete de leitura não sai sem bilhete de transmissão depende do **código do agente**, com teste estrutural (R1). A garantia real vem com a 02.3, quando a saída de rede da conta do agente poderá ser controlada; isso precisa de estudo.
+
+### 3.11 Windows 11 Home e PowerShell 5.1
+
+- Named pipes, `multiprocessing.connection`, `secrets`, `json` e `os.fsync` funcionam no Windows 11 Home e no Python 3.14. A v0 não usa política de grupo, serviço do Windows, Agendador nem registro.
+- O guardião roda com `python guardiao.py` num segundo terminal (PowerShell 5.1 serve). O verificador continua igual e ganha a contagem dos testes do guardião.
+- Na 02.3, contas locais no Home são criadas por Configurações ou por `net user`. Isso será apresentado à parte, como pede a sua diretriz.
+- O teste real do `AF_PIPE` precisa ser feito no seu PC (o contêiner é Linux). Haverá um roteiro curto por entrega.
+
+### 3.12 Memória e processamento (8 GB, sem GPU)
+
+- O guardião não carrega modelo nem `httpx`/`ollama` e importa só a biblioteca padrão mais `autorizacao`, `notas` e os módulos do catálogo.
+- Estimativa: **30 a 50 MB de RAM** e CPU perto de zero quando parado (espera bloqueada no pipe). A medir no seu PC.
+- Critério: menos de 100 MB e menos de 1% de CPU parado.
+- O agente não muda de peso. Cada proposta custa um ida e volta no pipe, desprezível perto do tempo do modelo.
+
+## 4. Garantias: o que a 02.2 entrega e o que depende da 02.3
+
+| Garantia | 02.2 (mesmo usuário) | 02.3 (outra conta) |
+|---|---|---|
+| Decisão, aprovação, freio e auditoria fora do **processo** do agente | **Sim** | Sim |
+| Um bug ou dependência no agente não troca a resposta da aprovação | **Sim**, porque a pergunta está em outro processo | Sim |
+| Código **malicioso** no agente não forja aprovação | **Não**: o mesmo usuário lê a chave e pode iniciar um guardião falso antes do verdadeiro (este falha ao iniciar e avisa) | **Sim** (ACL na chave e no pipe) |
+| Auditoria à prova de edição | **Não**: detecta buracos e cortes (`seq`), mas não impede edição | **Sim**, com encadeamento e ACL (tarefa 21) |
+| Leitura ou transmissão só com bilhete | **Só por convenção e teste** | Parcial; controle de rede a estudar |
+| Alteração do sistema só pelo guardião | **Sim** para o catálogo (o agente não tem mais o executor de `criar_nota`) | Sim, com ACL nas pastas |
+| Proteção contra outros programas da máquina | **Sim** (authkey mútuo, primeira instância) | Sim, mais DACL e recusa de remotos |
+| Sem repetição automática e com resultado indeterminado | **Sim** | Sim |
+
+## 5. Riscos restantes e tratamento
+
+| Risco | Gravidade | Tratamento | Quando |
+|---|---|---|---|
+| R1: mesmo usuário (chave legível, guardião falso) | Alta | Primeira instância e aviso na v0; conta separada, ACL e DACL | 02.3 |
+| Leituras e transmissões ainda executadas pelo agente (D3) | Média | Bilhete, teste estrutural e auditoria do bilhete usado; estudar controle de saída de rede por conta | 02.3 (estudo) e 02.4 |
+| Janela de aprovação de outra conta na sessão do Flavio | Alta para a 02.3 e a 04.x | Teste de viabilidade no PC do Flavio **antes** do desenho da 02.3 | Início da 02.3 |
+| `ctypes` necessário para DACL | Média | Decisão do Flavio; alternativa: módulo nativo mínimo revisado | 02.3 |
+| Perda de recibos se o guardião cair | Baixa | D9 (gravar recibos) | 02.2b |
+| Dois terminais (pouca simplicidade) | Baixa e provisória | Janela gráfica do guardião | 02.3 |
+| Teste do `AF_PIPE` só no Windows | Média | Roteiro curto e testes com `AF_UNIX` no contêiner | cada entrega |
+| Pickle por engano | Alta se acontecer | Só `*_bytes` e JSON; teste por AST | 02.2a |
+
+## 6. Pacotes pequenos e verificáveis
+
+Cada pacote fica num ramo próprio, tem um critério de pronto definido antes, roda a suíte completa e compara a transcrição quando muda comportamento.
+
+| Pacote | O que entrega | Pronto quando | Governado / revisão |
+|---|---|---|---|
+| **02.2-0** | Revisão documental da T32 (D7): permite **só** o pipe do guardião, e só o guardião escuta | Texto revisado; o resto da T32 igual; hash no manifesto | Sim / revisão independente |
+| **02.2a** | `guardiao/protocolo.py`: mensagens, validação estrita, JSON só em bytes, limites. Sem rede e sem execução | Testes de mensagens válidas e inválidas; AST sem pickle; 100% puro | Sim / revisão |
+| **02.2b** | `guardiao/auditoria.py`: JSONL com `seq` e `fsync`, importação do histórico com SHA-256, quarentena da linha cortada, recibos (D9) | Testes de queda simulada, linha cortada e `seq` com buraco; original intacto | Sim / revisão |
+| **02.2c** | `guardiao/servidor.py`: listener, sessão, contador, desconexões, freio prioritário, resultado por `id`. Testado com `AF_UNIX` num fio | Testes de repetição, reconexão sem nova execução e freio em menos de 1 s | Sim / revisão |
+| **02.2d** | `PortaGuardiao` (cliente, contrato 2) com tempo limite, que dá indeterminado e nunca repete | Testes do contrato 2 nas duas implementações | Sim / revisão |
+| **02.2e** | Aprovação e freio no terminal do guardião; bilhetes de leitura e transmissão | Testes de bilhete único e com validade; aprovação fora do agente | Sim / revisão |
+| **02.2f** | `main` passa a usar a `PortaGuardiao` sem fallback; transcrição comparada; roteiro Windows (`AF_PIPE`, RAM, freio) | Transcrição só com diferenças declaradas; roteiro aprovado por você | Sim / revisão; **merge só com o seu "pode juntar"** |
+
+**Estimativa (regra de 28/10):** entre 50% e 70% de chance de concluir sem retrabalho grande. Subiu porque os pacotes ficaram menores e cada um tem teste próprio. Continua larga porque não há caso anterior com vários processos e o `AF_PIPE` só é testado no Windows.
+
+**Modelo:** desenho com Opus alto; código com Sonnet alto; revisão independente com Opus em cada pacote.
+
+## 7. Decisões que ainda dependem do Flavio
+
+1. **D9:** gravar os recibos do `desfazer` na pasta do guardião (recomendo sim).
+2. Na 02.3: `ctypes` ou módulo nativo para DACL e recusa de remotos; teste da janela de outra conta.
+3. Início automático do guardião com o Windows, apresentado à parte quando chegar a hora.

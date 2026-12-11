@@ -91,6 +91,11 @@ Ordem recomendada: 04.0, 04.2, 04.6, 04.1, 04.5, 04.3, 04.4, 04.7. O motivo é c
 
 ## 4. Proposta preliminar de comunicação: contrato `quantum-up`, versão 1 (não implementar)
 
+> **Revisado em 11/12/2026:** o Flavio aprovou o contrato como conceito. A versão revisada (sem tipo de
+> aprovação, `parar` independente da troca de arquivos, QUANTUM só propõe registros) e a comparação das
+> alternativas de integração estão em `docs/integracao_up_alternativas.md`. Prevalece aquela versão; o texto
+> abaixo fica como histórico.
+
 **Princípios:**
 
 1. **Independência.** Cada sistema funciona sem o outro. Sem o QUANTUM, o ícone da UP não aparece. Sem a UP, o QUANTUM segue igual.
@@ -164,6 +169,9 @@ Ordem recomendada: 04.0, 04.2, 04.6, 04.1, 04.5, 04.3, 04.4, 04.7. O motivo é c
 10. **Planejar o CSP e o service worker** para uma futura conexão local opcional (`connect-src` com o endereço da ponte), sem ativá-la agora.
 
 ## 6. Proposta técnica da 02.2: ver `docs/etapa02_2_proposta_guardiao.md`
+
+Decisões D1–D8 aprovadas pelo Flavio em 11/12/2026 (D3 provisória, com limites documentados). Diretriz:
+início manual e aprovação por terminal são provisórios; o destino é interface gráfica simples.
 
 ## 7. O que este documento não decide
 

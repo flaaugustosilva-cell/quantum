@@ -33,7 +33,7 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 |---|---|---|---|
 | 02.0 | Base de confiança: suíte hermética, camadas de teste, manifesto, trava AST do portão, verificador local | verificar / nenhuma | **feito** (11/12/2026, `main` `98ef06d`) |
 | 02.1 | Fatiar o caminho de ação do `main.py` (a 5b abaixo) | decidir, agir / nenhuma | aberto |
-| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | proposta em `docs/etapa02_2_proposta_guardiao.md`, aguardando revisão do Flavio |
+| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | D1–D8 aprovadas (11/12); proposta revisada em `docs/etapa02_2_proposta_guardiao.md` (pacotes 02.2-0 a 02.2f; D9 pendente); começa só depois da 02.1 juntada |
 | 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada (a 21) | decidir, verificar / nenhuma | aberto; **Parada** |
 
 Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
@@ -43,6 +43,7 @@ Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 Plano, impactos, contrato `quantum-up` (proposta) e requisitos para a Universidade Pessoal:
 `docs/plano_etapa04_universidade_pessoal.md`. Diretriz permanente de simplicidade no mesmo doc (vai para o
 `PROJETO.md` em ramo governado). Nada da etapa 04 é implementado antes da 02.3 e da revisão do Flavio.
+Alternativas de integração e contrato `quantum-up` v1 revisado (aprovado como conceito): `docs/integracao_up_alternativas.md`.
 
 | # | Pacote | Depende de |
 |---|---|---|

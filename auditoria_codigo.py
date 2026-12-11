@@ -68,6 +68,7 @@ LEITURA_PERMITIDA = (
     ("docs", True, (".md",), ()),
     ("ferramentas", False, (".ps1", ".py", ".pyw"), ()),
     ("referencias", True, (".md",), ()),
+    ("universidade", True, (".py", ".pyw", ".md", ".ps1"), ()),
 )
 _EXTENSOES_PYTHON = (".py", ".pyw")
 # Regras que dependem do código lido (o que não foi lido deixa todas incompletas).
@@ -193,6 +194,8 @@ def _caminho_proibido(relativo):
         if parte not in ("", ".")
     ]
     if ".." in partes:
+        return True
+    if partes and partes[0]=="universidade" and any(p in ("notas", "node_modules") for p in partes):
         return True
     if partes and partes[0] == "notas":  # T29: só a pasta da raiz (textos pessoais)
         return True

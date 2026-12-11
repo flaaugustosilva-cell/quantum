@@ -62,6 +62,11 @@ def _portas_em_escuta():
     """
     try:
         conexoes = psutil.net_connections(kind="inet")
+    except RuntimeError as erro:
+        # Windows restrito pode negar a tabela sem lançar AccessDenied.
+        if str(erro) not in ("GetExtendedTcpTable failed", "GetExtendedUdpTable failed"):
+            raise
+        return {"permissao": False, "total": 0, "lista": []}
     except (psutil.AccessDenied, PermissionError):
         return {"permissao": False, "total": 0, "lista": []}
     except (psutil.Error, OSError, ValueError, AttributeError) as erro:

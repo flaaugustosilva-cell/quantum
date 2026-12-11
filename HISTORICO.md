@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+**11/12/2026 · Piloto da Universidade no Android.** Ramo experimental com estudo portátil, consulta textual local e configuração de ambiente remoto para o núcleo Python. A auditoria inclui a pasta universidade. O ambiente remoto e o Android físico aguardam validação. Veja CELULAR.md.
+
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
 - **Etapa 02, pacote 02.0: base de confiança (10/12/2026, ramo `etapa02-0-base-confianca`, v1.51.2, sem mudar o que o QUANTUM faz)** — suíte hermética (`tests/sentinela_ambiente.py` tira chaves e proxy; os 9 testes que dependiam de chave declaram valor falso), camada `tests_externos/` só sob pedido, `manifesto_governanca.json` com SHA-256 dos arquivos que governam o sistema, teste AST contra os acessos diretos ao portão por fora (limites no doc), verificador `ferramentas/verificar-antes-de-juntar.ps1`. Linha de base e riscos residuais: `docs/etapa02_linha_de_base.md`. Previsto 75%–90%; resultado: aprovado (revisão: 0 crítico/alto, 5 médios corrigidos). Verificado pelo Flavio no Windows 11/Python 3.14.8/PowerShell 5.1 (3.100 testes, frase digitada) e juntado em 11/12/2026: `main` = `98ef06d`.

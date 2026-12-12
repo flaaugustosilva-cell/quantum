@@ -105,6 +105,11 @@ GRAVACAO_PERMITIDA = {
     "avaliar_sintese.py": None,
     "avaliar_t21.py": None,
     "avaliar_verificador.py": None,
+    # U1 (12/12/2026): ferramenta de DESENVOLVIMENTO, rodada à mão ou pelo CI, nunca pelo QUANTUM em
+    # execução. Grava só em universidade/ (espelho do app) e numa pasta de exportação vazia.
+    "ferramentas/espelho_universidade.py": frozenset({
+        "importar", "exportar", "declarar_pendentes", "_gravar_registro",
+    }),
 }
 
 MAX_BYTES_ARQUIVO = 1024 * 1024

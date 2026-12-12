@@ -1,0 +1,87 @@
+# CI do repositório privado (pacote U1, 12/12/2026). Só lê o código e roda testes.
+# Sem chaves, sem segredos, sem publicar nada. Governa o sistema (manifesto_governanca.json).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quantum:
+    name: Suíte do QUANTUM
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Dependências travadas
+        run: python -m pip install -r requirements-lock.txt
+      - name: Suíte completa (hermética, sem chaves nem proxy)
+        env:
+          OLLAMA_API_KEY: ""
+          GROQ_API_KEY: ""
+          TAVILY_API_KEY: ""
+        run: |
+          python -m unittest discover -s tests -t . 2>&1 | tee saida.txt
+          python - <<'PY'
+          import json, re
+          minimo = json.load(open("manifesto_governanca.json", encoding="utf-8"))["testes_minimos"]
+          feitos = int(re.search(r"Ran (\d+) tests", open("saida.txt", encoding="utf-8").read()).group(1))
+          print(f"Testes: {feitos} (mínimo {minimo})")
+          raise SystemExit(0 if feitos >= minimo else 1)
+          PY
+
+  universidade:
+    name: Universidade (app, espelho e vazamento)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: App público atual (só leitura)
+        uses: actions/checkout@v4
+        with:
+          repository: flaaugustosilva-cell/universidade-pessoal-app
+          path: _publico
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build reproduzível (index.html, sw.js e IDs publicados)
+        working-directory: universidade
+        run: |
+          python fonte/build_app.py
+          git diff --exit-code index.html sw.js conteudo/ids-publicados.json
+      - name: Espelho coerente
+        run: python ferramentas/espelho_universidade.py conferir
+      - name: Exportar a versão pública e barrar vazamentos
+        run: |
+          python ferramentas/espelho_universidade.py exportar "$RUNNER_TEMP/exportado" _publico
+          (cd "$RUNNER_TEMP/exportado" && python fonte/build_app.py)
+          python ferramentas/verificar_vazamento.py "$RUNNER_TEMP/exportado"
+      - name: Diferença para o público (informativa)
+        run: |
+          diff -rq --exclude=.git "$RUNNER_TEMP/exportado" _publico && echo "Público igual ao privado." \
+            || echo "Há mudanças do privado ainda não publicadas (ver pendentes no ESPELHO.json)."
+      - name: Testes do app (Node + Playwright)
+        working-directory: universidade
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Testes da ponte (Q1, serviços simulados)
+        if: hashFiles('ponte/package.json') != ''
+        working-directory: ponte
+        run: npm test

@@ -36,6 +36,12 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   nome cai no padrão `quantum_casos*` do `.gitignore` e da auditoria do código (nunca lido nem listado). Só o
   `main.py` chama `registrar_medida`, depois de mostrar a resposta. Nada lê estes números ainda; quem quiser
   lê-los (por exemplo uma tarefa de análise de lentidão) precisa de decisão do Flavio.
+  (9) **espelho da Universidade** (`ferramentas/espelho_universidade.py`, pacote U1 de 12/12/2026, aguarda a
+  validação do Flavio): ferramenta de desenvolvimento, rodada à mão ou pelo CI, nunca importada pelo QUANTUM em
+  execução. Grava só os arquivos do app em `universidade/` (e o `universidade/ESPELHO.json`) e, na exportação, numa
+  pasta de destino que precisa estar vazia. Só quatro funções gravam (`importar`, `exportar`, `declarar_pendentes`,
+  `_gravar_registro`); apaga só arquivo do app que saiu do público e estava no espelho anterior. Sem rede, sem
+  subprocesso, sem ler `dados/`, `biblioteca/` nem `notas/` do QUANTUM.
   O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
   codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito

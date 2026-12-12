@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+**12/12/2026 · U1: unificação segura da Universidade (ramo `u1-unificacao-segura`, aguarda validação).** Espelho verificável (`ferramentas/espelho_universidade.py`, ida e volta idêntica com o público `7f0a7fa`), botão Q único (`app/consulta.js`), barreira contra vazamento, `AGENTS.md` para o Codex, CI privado. Previsto 70–85%. Detalhes: `docs/unificacao_quantum_universidade.md`.
+
 **11/12/2026 · Piloto da Universidade no Android.** Ramo experimental com estudo portátil, consulta textual local e configuração de ambiente remoto para o núcleo Python. A auditoria inclui a pasta universidade. O ambiente remoto e o Android físico aguardam validação. Veja CELULAR.md.
 
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**

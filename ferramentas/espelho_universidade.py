@@ -1,0 +1,257 @@
+"""Espelho verificável da Universidade Pessoal (pacote U1, 12/12/2026).
+
+A Universidade é desenvolvida em `universidade/` (repositório privado) e publicada no
+repositório público `universidade-pessoal-app`. No privado, a pasta `dados/` do app se
+chama `conteudo/`, porque o QUANTUM nunca lê pastas chamadas `dados` (regra de privacidade).
+
+Este script só lê e grava arquivos. Não usa rede, nem subprocesso, nem executa código do app.
+O `index.html` e o `sw.js` são GERADOS por `fonte/build_app.py`: depois de importar ou exportar,
+rode o build (o CI faz isso) e confira com `git diff`.
+
+Comandos:
+  importar <pasta_publica> <commit>   copia o app público para universidade/ (com o renome)
+  exportar <destino> <pasta_publica>  monta em <destino> a versão pública a partir de universidade/
+  conferir [<pasta_publica>]          confere se universidade/ bate com o último espelho registrado
+  pendentes                           declara as mudanças feitas no privado que ainda não foram publicadas
+"""
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+PASTA_PRIVADA = RAIZ / "universidade"
+REGISTRO = "ESPELHO.json"
+VERSAO = 1
+
+# Arquivos que existem só no público. Usam subprocesso (proibido no QUANTUM) e ficam lá.
+SOMENTE_PUBLICO = ("fonte/build.py", "fonte/build_caderno.py")
+# Arquivos gerados pelo build: entram só como ponto de partida e são refeitos dos dois lados.
+GERADOS = ("index.html", "sw.js")
+# Partes de caminho nunca copiadas.
+IGNORAR_PARTES = (".git", "node_modules", "__pycache__")
+EXTENSOES_TEXTO = (
+    ".js", ".py", ".md", ".html", ".json", ".yml", ".yaml", ".css", ".txt", ".svg",
+    ".webmanifest", ".gitignore",
+)
+# Troca de texto aplicada na importação (e desfeita na exportação). A ordem importa.
+TROCAS = (("dados/", "conteudo/"), ("'dados'", "'conteudo'"))
+
+
+class ErroEspelho(Exception):
+    """Falha que impede o espelho de continuar (nada é gravado pela metade)."""
+
+
+def _hash(dados):
+    return hashlib.sha256(dados).hexdigest()
+
+
+def _eh_texto(caminho):
+    nome = caminho.rsplit("/", 1)[-1]
+    return nome.endswith(EXTENSOES_TEXTO) or nome in (".gitignore", ".nojekyll")
+
+
+def caminho_privado(caminho_publico):
+    """dados/x -> conteudo/x; o resto fica igual."""
+    if caminho_publico == "dados" or caminho_publico.startswith("dados/"):
+        return "conteudo" + caminho_publico[len("dados"):]
+    return caminho_publico
+
+
+def caminho_publico(caminho_priv):
+    if caminho_priv == "conteudo" or caminho_priv.startswith("conteudo/"):
+        return "dados" + caminho_priv[len("conteudo"):]
+    return caminho_priv
+
+
+def _trocar(texto, ida=True):
+    for antes, depois in TROCAS if ida else reversed(TROCAS):
+        texto = texto.replace(antes, depois) if ida else texto.replace(depois, antes)
+    return texto
+
+
+def conteudo_privado(caminho, dados):
+    """Converte o conteúdo público em privado. Recusa se a volta não der o original."""
+    if not _eh_texto(caminho):
+        return dados
+    try:
+        texto = dados.decode("utf-8")
+    except UnicodeDecodeError as erro:
+        raise ErroEspelho(f"{caminho}: não é UTF-8") from erro
+    novo = _trocar(texto, ida=True)
+    if _trocar(novo, ida=False) != texto:
+        raise ErroEspelho(f"{caminho}: a troca de nomes não é reversível (o texto já usa 'conteudo/')")
+    return novo.encode("utf-8")
+
+
+def conteudo_publico(caminho, dados):
+    if not _eh_texto(caminho):
+        return dados
+    return _trocar(dados.decode("utf-8"), ida=False).encode("utf-8")
+
+
+def listar(pasta):
+    """Lista os arquivos (caminhos com '/'), sem .git, node_modules e __pycache__."""
+    pasta = Path(pasta)
+    saida = []
+    for item in sorted(pasta.rglob("*")):
+        relativo = item.relative_to(pasta).as_posix()
+        if any(parte in IGNORAR_PARTES for parte in relativo.split("/")):
+            continue
+        if item.is_symlink():
+            raise ErroEspelho(f"{relativo}: link simbólico não é aceito")
+        if item.is_file():
+            saida.append(relativo)
+    return saida
+
+
+def ler_registro(pasta=PASTA_PRIVADA):
+    caminho = Path(pasta) / REGISTRO
+    if not caminho.exists():
+        raise ErroEspelho(f"falta {REGISTRO}: rode 'importar' primeiro")
+    return json.loads(caminho.read_text(encoding="utf-8"))
+
+
+def _gravar_registro(registro, pasta):
+    texto = json.dumps(registro, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    (Path(pasta) / REGISTRO).write_text(texto, encoding="utf-8")
+
+
+def importar(pasta_publica, commit, pasta_privada=PASTA_PRIVADA):
+    """Copia o app público para o privado, aplicando o renome. Devolve o registro gravado."""
+    pasta_publica, pasta_privada = Path(pasta_publica), Path(pasta_privada)
+    arquivos = listar(pasta_publica)
+    if "index.html" not in arquivos or "app/nucleo.js" not in arquivos:
+        raise ErroEspelho("a pasta pública não parece o app da Universidade")
+    if any(a == "conteudo" or a.startswith("conteudo/") for a in arquivos):
+        raise ErroEspelho("o público já tem uma pasta 'conteudo/': o renome deixaria de ser reversível")
+    publico, privado, convertidos = {}, {}, {}
+    for relativo in arquivos:
+        bruto = (pasta_publica / relativo).read_bytes()
+        publico[relativo] = _hash(bruto)
+        if relativo in SOMENTE_PUBLICO:
+            continue
+        destino = caminho_privado(relativo)
+        convertidos[destino] = conteudo_privado(relativo, bruto)  # pode recusar antes de gravar
+        if relativo not in GERADOS:  # os gerados entram só como ponto de partida do build
+            privado[destino] = _hash(convertidos[destino])
+    anterior = {}
+    if (pasta_privada / REGISTRO).exists():
+        anterior = ler_registro(pasta_privada).get("privado", {})
+    for velho in anterior:
+        if velho not in privado and (pasta_privada / velho).exists():
+            (pasta_privada / velho).unlink()
+    for destino, bruto in convertidos.items():
+        alvo = pasta_privada / destino
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_bytes(bruto)
+    registro = {
+        "versao": VERSAO,
+        "origem": {"repositorio": "flaaugustosilva-cell/universidade-pessoal-app", "commit": commit},
+        "publico": publico,
+        "privado": privado,
+        "gerados": list(GERADOS),
+        "somente_publico": list(SOMENTE_PUBLICO),
+        "pendentes": [],
+    }
+    _gravar_registro(registro, pasta_privada)
+    return registro
+
+
+def diferencas(pasta_privada=PASTA_PRIVADA):
+    """Arquivos espelhados que mudaram no privado desde o último espelho."""
+    pasta_privada = Path(pasta_privada)
+    registro = ler_registro(pasta_privada)
+    mudou = []
+    for relativo, esperado in sorted(registro["privado"].items()):
+        alvo = pasta_privada / relativo
+        if not alvo.exists():
+            mudou.append(relativo)
+        elif _hash(alvo.read_bytes()) != esperado:
+            mudou.append(relativo)
+    return mudou
+
+
+def conferir(pasta_privada=PASTA_PRIVADA, pasta_publica=None):
+    """Devolve a lista de problemas (vazia = tudo certo)."""
+    registro = ler_registro(pasta_privada)
+    problemas = []
+    if registro.get("versao") != VERSAO:
+        problemas.append(f"versão do {REGISTRO} desconhecida")
+    declarados = set(registro.get("pendentes", []))
+    for relativo in diferencas(pasta_privada):
+        if relativo not in declarados:
+            problemas.append(f"{relativo}: mudou no privado e não está em 'pendentes' (rode 'pendentes')")
+    if pasta_publica is not None:
+        atuais = {r: _hash((Path(pasta_publica) / r).read_bytes()) for r in listar(pasta_publica)}
+        for relativo in sorted(set(atuais) | set(registro["publico"])):
+            if atuais.get(relativo) != registro["publico"].get(relativo):
+                problemas.append(f"{relativo}: o público mudou fora do espelho (reimporte ou investigue)")
+    return problemas
+
+
+def declarar_pendentes(pasta_privada=PASTA_PRIVADA):
+    registro = ler_registro(pasta_privada)
+    registro["pendentes"] = diferencas(pasta_privada)
+    _gravar_registro(registro, pasta_privada)
+    return registro["pendentes"]
+
+
+def exportar(destino, pasta_publica, pasta_privada=PASTA_PRIVADA):
+    """Monta a versão pública. Os gerados (index.html, sw.js) precisam do build depois."""
+    destino, pasta_privada = Path(destino), Path(pasta_privada)
+    if destino.exists() and any(destino.iterdir()):
+        raise ErroEspelho("o destino precisa estar vazio")
+    registro = ler_registro(pasta_privada)
+    for relativo in sorted(registro["privado"]):
+        origem = pasta_privada / relativo
+        if not origem.exists():
+            continue  # apagado no privado: a exportação também não leva
+        alvo = destino / caminho_publico(relativo)
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_bytes(conteudo_publico(relativo, origem.read_bytes()))
+    for relativo in list(registro["somente_publico"]) + list(registro["gerados"]):
+        origem = Path(pasta_publica) / relativo
+        if origem.exists():
+            alvo = destino / relativo
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            alvo.write_bytes(origem.read_bytes())
+    return listar(destino)
+
+
+def main(argumentos):
+    if not argumentos:
+        print(__doc__)
+        return 2
+    comando, resto = argumentos[0], argumentos[1:]
+    try:
+        if comando == "importar" and len(resto) == 2:
+            registro = importar(resto[0], resto[1])
+            print(f"Importados {len(registro['privado'])} arquivos do commit {resto[1]}.")
+            print("Agora rode: python universidade/fonte/build_app.py")
+            return 0
+        if comando == "exportar" and len(resto) == 2:
+            arquivos = exportar(resto[0], resto[1])
+            print(f"Exportados {len(arquivos)} arquivos. Rode o build em {resto[0]} e o verificar_vazamento.")
+            return 0
+        if comando == "conferir" and len(resto) <= 1:
+            problemas = conferir(pasta_publica=resto[0] if resto else None)
+            for problema in problemas:
+                print("PROBLEMA:", problema)
+            pendentes = ler_registro().get("pendentes", [])
+            print(f"Espelho: {len(problemas)} problema(s); {len(pendentes)} arquivo(s) aguardando publicação.")
+            return 1 if problemas else 0
+        if comando == "pendentes" and not resto:
+            lista = declarar_pendentes()
+            print(f"{len(lista)} arquivo(s) declarados como pendentes de publicação.")
+            return 0
+    except ErroEspelho as erro:
+        print("ERRO:", erro)
+        return 1
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

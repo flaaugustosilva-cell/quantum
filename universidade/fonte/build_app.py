@@ -13,6 +13,7 @@ Entrada:
   conteudo/unidades/*.js       uma unidade por arquivo (ver conteudo/unidades/LEIA-ME.md)
   app/nucleo.js             gravação protegida dos dados do estudante (carregado antes de tudo)
   app/migracoes.js          migrações do registro da Universidade (IDs permanentes)
+  app/backup.js             backup integral e restauração segura (desfaz restauração interrompida ao abrir)
   conteudo/ids-legado.js       tabela congelada IDs antigos → permanentes
   conteudo/ids-publicados.json IDs já publicados (o build recusa ID removido ou repetido)
   app/universidade.js       lógica da área Universidade
@@ -50,8 +51,7 @@ rep('<h1 class="text-base font-bold text-slate-900 leading-tight">TriLingua</h1>
 rep("a.download = 'trilingua-backup-' + today() + '.json';", "a.download = 'idiomas-backup-' + today() + '.json';")
 
 # ---------------------------------------------------------------- progresso de idiomas: nova chave, copiada da antiga sem apagá-la
-legado = "trilingua_state_v2"
-rep(repr(legado) + ";", f"'up_idiomas_v2';\n    const TRILINGUA_KEY = {legado!r}; // cópia anterior do TriLingua")
+rep("const STORAGE_KEY = 'trilingua_state_v2';", "const STORAGE_KEY = 'up_idiomas_v2';\n    const TRILINGUA_KEY = 'trilingua_state_v2'; // chave do app TriLingua (mantida como cópia de segurança)")
 # Leitura e gravação protegidas (app/nucleo.js, Fase 1): registro ilegível não é sobrescrito e falha de gravação gera aviso.
 # Cópias das chaves antigas (TriLingua) também passam pelo núcleo: leitura protegida e gravação verificada.
 rep("""        const raw = localStorage.getItem(STORAGE_KEY);
@@ -79,6 +79,13 @@ rep("saveState(); renderMain(); showToast('Palavra removida.');", "const okS = s
 rep("saveState(); buildVocabQueue(); closeModal(); showToast('Progresso zerado.');", "const okS = saveState(); buildVocabQueue(); closeModal(); toastSalvo(okS, 'Progresso zerado.');")
 rep("saveState(); closeModal(); buildVocabQueue(); showToast('“' + w.pt + '” adicionada!');", "const okS = saveState(); closeModal(); buildVocabQueue(); toastSalvo(okS, '“' + w.pt + '” adicionada!');")
 rep("saveState(); buildVocabQueue(); closeModal(); showToast('Backup restaurado.');", "const okS = saveState(); buildVocabQueue(); closeModal(); toastSalvo(okS, 'Backup restaurado.');")
+
+# ---------------------------------------------------------------- backup: Idiomas usa o backup integral (app/backup.js, Fase 1 PR 3)
+rep("      document.getElementById('export-btn').addEventListener('click', exportBackup);\n      document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file').click());",
+    "      document.getElementById('export-btn').addEventListener('click', () => window.UPBackup.exportar().then(() => showToast('Arquivo da cópia gerado. Confira se ele está nos seus downloads.'), () => showToast('Não deu para gerar a cópia neste aparelho.')));\n"
+    "      document.getElementById('import-btn').addEventListener('click', () => window.UPBackup.escolherArquivo());")
+rep("O progresso fica salvo só neste aparelho. Faça backup de vez em quando.<br>",
+    "O progresso fica salvo só neste aparelho. Salve uma cópia de vez em quando e guarde em lugar seguro.<br>")
 
 # ---------------------------------------------------------------- unidades do currículo viram aulas na área Idiomas
 rep("    ];\n\n    // =========================================================================\n    // 2. ESTADO E SALVAMENTO",
@@ -291,17 +298,18 @@ def conferir_ids():
 
 
 conferir_ids()
-antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('conteudo/ids-legado.js') + script('conteudo/curriculo.js') + script('conteudo/documentos.js') + script('conteudo/situacao.js') + script('conteudo/complementos.js') + script('conteudo/caderno.js') + script('conteudo/unidades/_registro.js')
+antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('conteudo/ids-legado.js') + script('app/backup.js') + script('conteudo/curriculo.js') + script('conteudo/documentos.js') + script('conteudo/situacao.js') + script('conteudo/complementos.js') + script('conteudo/caderno.js') + script('conteudo/unidades/_registro.js')
          + ''.join(script(f'conteudo/unidades/{p.name}') for p in unidades))
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
     '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
+rep('</body>', script('app/consulta.js') + '</body>')
 (root / 'index.html').write_text(s, encoding='utf-8')
 
 # Lista de arquivos para o service worker guardar (uso sem internet)
-assets = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './conteudo/ids-legado.js',
+assets = ['./app/consulta.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './conteudo/ids-legado.js', './app/backup.js',
           './conteudo/curriculo.js', './conteudo/documentos.js', './conteudo/situacao.js', './conteudo/complementos.js', './conteudo/caderno.js', './conteudo/unidades/_registro.js', './conteudo/pronuncia.js', './conteudo/recomendacoes.js', './app/pronuncia.js', './app/trilha.js', './app/escrita.js', './vendor/hanzi-writer.min.js', './vendor/tracos.json', './app/revisar.js', './app/recomendacoes.js', './app/libras.js', './app/universidade.js'] \
          + [f'./conteudo/unidades/{p.name}' for p in unidades]
 sw = (root / 'sw.js').read_text(encoding='utf-8')

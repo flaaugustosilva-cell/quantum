@@ -5,6 +5,15 @@ import base64
 
 BASE = Path(__file__).resolve().parent
 
+# A cópia portátil guarda o progresso num lugar separado do app publicado (outro endereço,
+# outro armazenamento). O aviso evita estudar nos dois sem perceber.
+AVISO_PORTATIL = (
+    '<div id="aviso-portatil" role="note" style="position:fixed;top:0;left:0;right:0;z-index:50;'
+    'background:#fff4d6;color:#5a3b00;font:13px/1.4 system-ui;padding:6px 10px;text-align:center">'
+    'Cópia portátil: o progresso feito aqui fica só neste arquivo, separado do app publicado. '
+    'Para não perder estudos, use o app publicado e o botão "Salvar cópia".</div>'
+)
+
 def ler(nome):
     return (BASE / nome).read_text(encoding="utf-8")
 
@@ -23,7 +32,9 @@ def montar():
         return "<script>\n" + js.replace("</script", r"<\/script") + "\n</script>"
     pagina = re.sub(r'<script src="([\w./-]+)(?:\?[^"]*)?"></script>', incorporar, pagina)
     pagina = pagina.replace("if ('serviceWorker' in navigator && location.protocol === 'https:')", "if (false)")
-    return pagina.replace("</body>", ler("assistente.html")+"\n</body>")
+    # Um só botão Q: o app/consulta.js do próprio app já entra pelas tags <script> acima.
+    inicio, fim = pagina.rsplit("</body>", 1)
+    return inicio + AVISO_PORTATIL + "\n</body>" + fim
 
 if __name__ == "__main__":
     (BASE.parent / "QUANTUM-Estudos.html").write_text(montar(), encoding="utf-8")

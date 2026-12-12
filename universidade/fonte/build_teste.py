@@ -20,8 +20,8 @@ rep('<title>TriLingua — Português → Inglês → Mandarim</title>', '<title>
 rep('href="manifest.webmanifest"', 'href="../manifest.webmanifest"')
 rep('href="icon-192.png" />\n  <link rel="apple-touch-icon" href="icon-192.png" />',
     'href="../icon-192.png" />\n  <link rel="apple-touch-icon" href="../icon-192.png" />')
-rep("trilingua_state_v2", "trilingua_teste_state_v2")
-rep("trilingua_state_v1", "trilingua_teste_state_v1")
+rep("const STORAGE_KEY = 'trilingua_state_v2';", "const STORAGE_KEY = 'trilingua_teste_state_v2';")
+rep("const OLD_KEY = 'trilingua_state_v1';", "const OLD_KEY = 'trilingua_teste_state_v1';")
 rep("navigator.serviceWorker.register('./sw.js').catch(() => {});", "/* teste: sem service worker próprio */")
 
 # Marcadores para o módulo Estudos esconder/mostrar partes do app

@@ -27,7 +27,23 @@ class UniversidadeAndroid(unittest.TestCase):
         html = montar()
         self.assertNotIn('<script src=', html)
         self.assertNotIn("fetch('vendor/tracos.json')", html)
-        self.assertEqual(html.count('id="qAbrir"'), 1)
         self.assertIn("M01.U03", html)
         self.assertIn("UP.registrarUnidade", html)
         self.assertIn("URL.createObjectURL", html)
+
+    def test_um_so_botao_q(self):
+        """U1: o botão Q é só o app/consulta.js do app; o assistente.html antigo saiu."""
+        html = montar()
+        self.assertEqual(html.count("document.getElementById('up-q')"), 1)
+        self.assertNotIn('id="qAbrir"', html)
+        self.assertFalse((Path(__file__).resolve().parent.parent / "universidade" / "assistente.html").exists())
+
+    def test_pagina_portatil_avisa_progresso_separado(self):
+        html = montar()
+        self.assertEqual(html.count('id="aviso-portatil"'), 1)
+        self.assertLess(html.index('id="aviso-portatil"'), html.rindex("</body>"))
+
+    def test_pagina_portatil_sem_link_privado(self):
+        html = montar()
+        for proibido in ("flaaugustosilva-cell/quantum", "github.dev", "codespaces"):
+            self.assertNotIn(proibido, html)

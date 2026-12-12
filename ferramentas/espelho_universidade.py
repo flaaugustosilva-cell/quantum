@@ -29,8 +29,10 @@ VERSAO = 1
 SOMENTE_PUBLICO = ("fonte/build.py", "fonte/build_caderno.py")
 # Arquivos gerados pelo build: entram só como ponto de partida e são refeitos dos dois lados.
 GERADOS = ("index.html", "sw.js")
+# Arquivos que existem só no privado e nunca são exportados.
+SOMENTE_PRIVADO = (REGISTRO, "portatil.py")
 # Partes de caminho nunca copiadas.
-IGNORAR_PARTES = (".git", "node_modules", "__pycache__")
+IGNORAR_PARTES = (".git", "node_modules", "__pycache__", "test-results")
 EXTENSOES_TEXTO = (
     ".js", ".py", ".md", ".html", ".json", ".yml", ".yaml", ".css", ".txt", ".svg",
     ".webmanifest", ".gitignore",
@@ -160,7 +162,7 @@ def importar(pasta_publica, commit, pasta_privada=PASTA_PRIVADA):
 
 
 def diferencas(pasta_privada=PASTA_PRIVADA):
-    """Arquivos espelhados que mudaram no privado desde o último espelho."""
+    """Arquivos do app que mudaram, sumiram ou surgiram no privado desde o último espelho."""
     pasta_privada = Path(pasta_privada)
     registro = ler_registro(pasta_privada)
     mudou = []
@@ -170,7 +172,9 @@ def diferencas(pasta_privada=PASTA_PRIVADA):
             mudou.append(relativo)
         elif _hash(alvo.read_bytes()) != esperado:
             mudou.append(relativo)
-    return mudou
+    conhecidos = set(registro["privado"]) | set(GERADOS) | set(SOMENTE_PRIVADO)
+    mudou.extend(r for r in listar(pasta_privada) if r not in conhecidos)
+    return sorted(mudou)
 
 
 def conferir(pasta_privada=PASTA_PRIVADA, pasta_publica=None):
@@ -204,7 +208,8 @@ def exportar(destino, pasta_publica, pasta_privada=PASTA_PRIVADA):
     if destino.exists() and any(destino.iterdir()):
         raise ErroEspelho("o destino precisa estar vazio")
     registro = ler_registro(pasta_privada)
-    for relativo in sorted(registro["privado"]):
+    novos = set(registro.get("pendentes", [])) - set(GERADOS) - set(SOMENTE_PRIVADO)
+    for relativo in sorted(set(registro["privado"]) | novos):
         origem = pasta_privada / relativo
         if not origem.exists():
             continue  # apagado no privado: a exportação também não leva

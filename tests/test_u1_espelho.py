@@ -156,3 +156,17 @@ class TestVazamento(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestArquivoNovo(unittest.TestCase):
+    def test_arquivo_novo_no_privado_precisa_ser_declarado_e_e_exportado(self):
+        with TemporaryDirectory() as pub, TemporaryDirectory() as priv, TemporaryDirectory() as raiz:
+            _escrever(pub, PUBLICO_FICTICIO)
+            espelho.importar(pub, "abc", priv)
+            _escrever(priv, {"testes/novo.test.js": "// ver dados/ do app\n", "portatil.py": "x = 1\n"})
+            self.assertTrue(any("testes/novo.test.js" in p for p in espelho.conferir(priv)))
+            self.assertEqual(espelho.declarar_pendentes(priv), ["testes/novo.test.js"])  # portatil.py é só do privado
+            destino = Path(raiz) / "saida"
+            espelho.exportar(destino, pub, priv)
+            self.assertEqual((destino / "testes/novo.test.js").read_text(), "// ver dados/ do app\n")
+            self.assertFalse((destino / "portatil.py").exists())

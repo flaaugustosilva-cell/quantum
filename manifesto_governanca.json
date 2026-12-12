@@ -1,7 +1,7 @@
 {
   "versao_base": "1.51.2",
   "commit_base": "2a17c42",
-  "testes_minimos": 3120,
+  "testes_minimos": 3121,
   "algoritmo": "sha256-lf",
   "arquivos": {
     ".claude/agents/revisor-independente.md": "336991c442f211f88c06a675ac684c9336e560a3be61658c2d5445bf24439426",
@@ -28,7 +28,7 @@
     "docs/regras/nuvem-e-privacidade.md": "121ca0b5e5c0977aa6348114da1d1ab3f717f67e78fcd647b50b4323d12ac15f",
     "docs/regras/rede-e-fontes-externas.md": "e253cf8c1337a815d45773779ef881e3ac78c714e16c6a5afa08e1785bdf7c39",
     "docs/regua_t28.md": "7772bb4c8798021e98c69d5141657e7455214a6b3e3dfced98035a018d8a73b1",
-    "ferramentas/espelho_universidade.py": "f43d9dfae1ee78ba6bbd365b851c3619d0a84b56a671439461583da93a216a03",
+    "ferramentas/espelho_universidade.py": "8de64ada45293fe0d054624c76a608037eb185726ce87ccf7edcb6c53a22d09d",
     "ferramentas/verificar-antes-de-juntar.ps1": "89470d6c4c8fea410bb0b9ec47fd8a430dd8e6e1fea17b6c352a19627f819b95",
     "ferramentas/verificar_vazamento.py": "f90d8ee5f7d9ed6908c25942a836991f1af4440537272c72c6606677e3a96db6",
     "janela.py": "79b78c5c283bf3c8d0f9e0be82db6de2dc3f9dec941752c3f35ad94f9d80a3bc",

@@ -143,3 +143,8 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   `verified` é ignorado.
 - **Contexto:** conteúdo com várias linhas é delimitado com `  │` para não
   forjar rótulos como "Sistema:" ou "QUANTUM (verificada):".
+- **Botão Q com IA (Q1, 12/12/2026, aguarda a validação do Flavio):** destino de rede novo, **fora do QUANTUM em
+  execução**: o app da Universidade, no celular, fala com a ponte privada `ponte/worker.js` (Cloudflare, conta do
+  Flavio), que repassa à Groq. Só sai o que a prévia mostra (pergunta, aula, trecho do curso ou texto selecionado,
+  mensagens anteriores da conversa); nunca registros `up_*`. A chave da Groq existe só como segredo da Cloudflare.
+  Aparelho autorizado por impressão SHA-256 de um código gerado no celular. Detalhes e retenção: `docs/q1_ponte_ia.md`.

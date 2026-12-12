@@ -1,0 +1,9 @@
+{
+  "name": "ponte-q",
+  "private": true,
+  "description": "Ponte privada do botão Q (Cloudflare Worker -> Groq). Sem dependências; testes com serviços simulados.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test testes/*.test.js"
+  }
+}

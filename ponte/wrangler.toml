@@ -1,0 +1,20 @@
+# Ponte privada do botão Q (Q1). Configuração SEM segredos: a chave da Groq e as impressões dos
+# aparelhos são colocadas pelo Flavio no painel da Cloudflare (Settings → Variables and Secrets).
+name = "ponte-q"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Sem registros de execução: nada do que passa pela ponte fica guardado na Cloudflare.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+
+[vars]
+PONTE_LIGADA = "sim"
+MODELO = "openai/gpt-oss-120b"
+ORIGENS = "https://flaaugustosilva-cell.github.io"
+LIMITE_POR_MINUTO = "8"

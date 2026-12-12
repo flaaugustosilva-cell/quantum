@@ -23,6 +23,8 @@ PERMITIDOS_RAIZ = frozenset({
 })
 IGNORAR = (".git", "node_modules")
 TAMANHO_MAXIMO = 2 * 1024 * 1024  # 2 MB por arquivo
+# Únicos arquivos não-texto aceitos (o conteúdo deles não é examinado).
+EXTENSOES_BINARIAS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
 
 # Nomes de arquivo do núcleo do QUANTUM que nunca podem aparecer no público.
 NUCLEO = frozenset({
@@ -43,6 +45,10 @@ PADROES = (
     ("chave privada", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("nome de variável de chave do QUANTUM", re.compile(r"\b(?:OLLAMA|GROQ|TAVILY)_API_KEY\b")),
     ("token da ponte", re.compile(r"\bqp1_[A-Za-z0-9_-]{16,}")),
+    ("chave da Tavily", re.compile(r"\btvly-[A-Za-z0-9_-]{16,}")),
+    ("token JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.")),
+    ("cabeçalho com token", re.compile(r"(?i)bearer\s+[A-Za-z0-9._~+/-]{24,}")),
+    ("caminho local com nome de usuário", re.compile(r"(?i)[a-z]:\\users\\[a-z0-9._ -]+|/Users/[A-Za-z0-9._-]+/")),
     ("e-mail", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
     ("link para repositório privado",
      re.compile(r"(?i)flaaugustosilva-cell/(?:quantum\b|universidade-pessoal(?!-app))")),
@@ -68,7 +74,8 @@ def verificar(pasta):
             continue
         if not item.is_file():
             continue
-        if partes[-1] in NUCLEO or partes[-1].startswith(".env"):
+        nome = partes[-1].casefold()
+        if nome in {n.casefold() for n in NUCLEO} or nome.startswith(".env"):
             problemas.append(f"{relativo}: arquivo do QUANTUM ou de segredo")
         if item.stat().st_size > TAMANHO_MAXIMO:
             problemas.append(f"{relativo}: maior que 2 MB")
@@ -76,6 +83,8 @@ def verificar(pasta):
         try:
             texto = item.read_bytes().decode("utf-8")
         except UnicodeDecodeError:
+            if not nome.endswith(EXTENSOES_BINARIAS):
+                problemas.append(f"{relativo}: arquivo não-texto fora da lista de imagens (conteúdo não examinável)")
             continue  # imagens: só nome, caminho e tamanho são conferidos
         for numero, linha in enumerate(texto.splitlines(), 1):
             for nome, padrao in PADROES:

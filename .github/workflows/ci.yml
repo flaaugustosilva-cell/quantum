@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
@@ -31,22 +33,31 @@ jobs:
           OLLAMA_API_KEY: ""
           GROQ_API_KEY: ""
           TAVILY_API_KEY: ""
+        shell: bash
         run: |
+          set -o pipefail
           python -m unittest discover -s tests -t . 2>&1 | tee saida.txt
           python - <<'PY'
           import json, re
+          saida = open("saida.txt", encoding="utf-8").read()
           minimo = json.load(open("manifesto_governanca.json", encoding="utf-8"))["testes_minimos"]
-          feitos = int(re.search(r"Ran (\d+) tests", open("saida.txt", encoding="utf-8").read()).group(1))
-          print(f"Testes: {feitos} (mínimo {minimo})")
-          raise SystemExit(0 if feitos >= minimo else 1)
+          feitos = int(re.search(r"Ran (\d+) tests", saida).group(1))
+          final = saida.strip().splitlines()[-1]
+          print(f"Testes: {feitos} (mínimo {minimo}); resultado: {final}")
+          raise SystemExit(0 if feitos >= minimo and final.startswith("OK") else 1)
           PY
 
   universidade:
     name: Universidade (app, espelho e vazamento)
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: App público atual (só leitura)
         uses: actions/checkout@v4
         with:

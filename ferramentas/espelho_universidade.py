@@ -9,7 +9,7 @@ O `index.html` e o `sw.js` são GERADOS por `fonte/build_app.py`: depois de impo
 rode o build (o CI faz isso) e confira com `git diff`.
 
 Comandos:
-  importar <pasta_publica> <commit>   copia o app público para universidade/ (com o renome)
+  importar <pasta_publica> <commit> [--forcar]   copia o app público para universidade/ (com o renome)
   exportar <destino> <pasta_publica>  monta em <destino> a versão pública a partir de universidade/
   conferir [<pasta_publica>]          confere se universidade/ bate com o último espelho registrado
   pendentes                           declara as mudanças feitas no privado que ainda não foram publicadas
@@ -54,6 +54,31 @@ def _eh_texto(caminho):
     return nome.endswith(EXTENSOES_TEXTO) or nome in (".gitignore", ".nojekyll")
 
 
+def _relativo_seguro(relativo, base=None):
+    """Recusa caminho que possa sair da pasta ou tocar pastas pessoais do QUANTUM.
+
+    Vale para todo caminho lido do ESPELHO.json ou listado numa pasta, antes de ler ou gravar.
+    """
+    if not isinstance(relativo, str) or not relativo or "\\" in relativo or ":" in relativo:
+        raise ErroEspelho(f"caminho recusado: {relativo!r}")
+    partes = relativo.split("/")
+    if relativo.startswith("/") or any(p in ("", ".", "..") for p in partes):
+        raise ErroEspelho(f"caminho recusado: {relativo!r}")
+    for i, parte in enumerate(partes):
+        dobrada = parte.casefold()
+        if dobrada.startswith(".env"):
+            raise ErroEspelho(f"caminho recusado: {relativo!r}")
+        # `dados/` só é aceito como a pasta de conteúdo do app no lado público (primeiro nível).
+        if dobrada.startswith(("biblioteca", "notas")) or (dobrada.startswith("dados") and i > 0):
+            raise ErroEspelho(f"caminho recusado: {relativo!r}")
+    if base is not None:
+        raiz = Path(base).resolve()
+        alvo = (raiz / relativo).resolve()
+        if alvo != raiz and raiz not in alvo.parents:
+            raise ErroEspelho(f"caminho recusado (sai da pasta): {relativo!r}")
+    return relativo
+
+
 def caminho_privado(caminho_publico):
     """dados/x -> conteudo/x; o resto fica igual."""
     if caminho_publico == "dados" or caminho_publico.startswith("dados/"):
@@ -88,9 +113,14 @@ def conteudo_privado(caminho, dados):
 
 
 def conteudo_publico(caminho, dados):
+    """Converte o conteúdo privado em público. Recusa se a ida não devolver o privado."""
     if not _eh_texto(caminho):
         return dados
-    return _trocar(dados.decode("utf-8"), ida=False).encode("utf-8")
+    texto = dados.decode("utf-8")
+    publico = _trocar(texto, ida=False)
+    if _trocar(publico, ida=True) != texto:
+        raise ErroEspelho(f"{caminho}: o texto usa 'dados/' ou 'dados' de um jeito que a volta não preserva")
+    return publico.encode("utf-8")
 
 
 def listar(pasta):
@@ -104,15 +134,33 @@ def listar(pasta):
         if item.is_symlink():
             raise ErroEspelho(f"{relativo}: link simbólico não é aceito")
         if item.is_file():
-            saida.append(relativo)
+            saida.append(_relativo_seguro(relativo))
     return saida
 
 
 def ler_registro(pasta=PASTA_PRIVADA):
+    """Lê o ESPELHO.json e confere todo caminho dele antes de devolver (um registro adulterado para)."""
     caminho = Path(pasta) / REGISTRO
     if not caminho.exists():
         raise ErroEspelho(f"falta {REGISTRO}: rode 'importar' primeiro")
-    return json.loads(caminho.read_text(encoding="utf-8"))
+    registro = json.loads(caminho.read_text(encoding="utf-8"))
+    for campo in ("publico", "privado"):
+        if not isinstance(registro.get(campo), dict):
+            raise ErroEspelho(f"{REGISTRO}: campo '{campo}' inválido")
+    for campo in ("gerados", "somente_publico", "pendentes"):
+        if not isinstance(registro.get(campo, []), list):
+            raise ErroEspelho(f"{REGISTRO}: campo '{campo}' inválido")
+    for relativo in registro["privado"]:
+        _relativo_seguro(relativo, pasta)
+        if relativo.split("/")[0].casefold().startswith("dados"):
+            raise ErroEspelho(f"caminho recusado no privado: {relativo!r}")
+    for relativo in list(registro["publico"]) + registro.get("gerados", []) + registro.get("somente_publico", []):
+        _relativo_seguro(relativo)
+    for relativo in registro.get("pendentes", []):
+        _relativo_seguro(relativo, pasta)
+    if set(registro.get("gerados", [])) != set(GERADOS) or set(registro.get("somente_publico", [])) != set(SOMENTE_PUBLICO):
+        raise ErroEspelho(f"{REGISTRO}: listas 'gerados'/'somente_publico' diferentes das fixas do script")
+    return registro
 
 
 def _gravar_registro(registro, pasta):
@@ -120,9 +168,16 @@ def _gravar_registro(registro, pasta):
     (Path(pasta) / REGISTRO).write_text(texto, encoding="utf-8")
 
 
-def importar(pasta_publica, commit, pasta_privada=PASTA_PRIVADA):
-    """Copia o app público para o privado, aplicando o renome. Devolve o registro gravado."""
+def importar(pasta_publica, commit, pasta_privada=PASTA_PRIVADA, forcar=False):
+    """Copia o app público para o privado, aplicando o renome. Devolve o registro gravado.
+
+    Recusa se houver mudança do privado ainda não publicada (ela seria perdida), salvo com forcar=True.
+    """
     pasta_publica, pasta_privada = Path(pasta_publica), Path(pasta_privada)
+    if (pasta_privada / REGISTRO).exists() and not forcar:
+        pendentes = diferencas(pasta_privada)
+        if pendentes:
+            raise ErroEspelho(f"há {len(pendentes)} mudança(s) do privado não publicadas; publique antes ou use --forcar")
     arquivos = listar(pasta_publica)
     if "index.html" not in arquivos or "app/nucleo.js" not in arquivos:
         raise ErroEspelho("a pasta pública não parece o app da Universidade")
@@ -134,7 +189,7 @@ def importar(pasta_publica, commit, pasta_privada=PASTA_PRIVADA):
         publico[relativo] = _hash(bruto)
         if relativo in SOMENTE_PUBLICO:
             continue
-        destino = caminho_privado(relativo)
+        destino = _relativo_seguro(caminho_privado(relativo), pasta_privada)
         convertidos[destino] = conteudo_privado(relativo, bruto)  # pode recusar antes de gravar
         if relativo not in GERADOS:  # os gerados entram só como ponto de partida do build
             privado[destino] = _hash(convertidos[destino])
@@ -213,7 +268,7 @@ def exportar(destino, pasta_publica, pasta_privada=PASTA_PRIVADA):
         origem = pasta_privada / relativo
         if not origem.exists():
             continue  # apagado no privado: a exportação também não leva
-        alvo = destino / caminho_publico(relativo)
+        alvo = destino / _relativo_seguro(caminho_publico(relativo), destino)
         alvo.parent.mkdir(parents=True, exist_ok=True)
         alvo.write_bytes(conteudo_publico(relativo, origem.read_bytes()))
     for relativo in list(registro["somente_publico"]) + list(registro["gerados"]):
@@ -231,8 +286,8 @@ def main(argumentos):
         return 2
     comando, resto = argumentos[0], argumentos[1:]
     try:
-        if comando == "importar" and len(resto) == 2:
-            registro = importar(resto[0], resto[1])
+        if comando == "importar" and len(resto) in (2, 3) and resto[2:] in ([], ["--forcar"]):
+            registro = importar(resto[0], resto[1], forcar=resto[2:] == ["--forcar"])
             print(f"Importados {len(registro['privado'])} arquivos do commit {resto[1]}.")
             print("Agora rode: python universidade/fonte/build_app.py")
             return 0

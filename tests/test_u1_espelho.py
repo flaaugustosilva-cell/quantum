@@ -163,10 +163,76 @@ class TestArquivoNovo(unittest.TestCase):
         with TemporaryDirectory() as pub, TemporaryDirectory() as priv, TemporaryDirectory() as raiz:
             _escrever(pub, PUBLICO_FICTICIO)
             espelho.importar(pub, "abc", priv)
-            _escrever(priv, {"testes/novo.test.js": "// ver dados/ do app\n", "portatil.py": "x = 1\n"})
+            _escrever(priv, {"testes/novo.test.js": "// ver conteudo/ do app\n", "portatil.py": "x = 1\n"})
             self.assertTrue(any("testes/novo.test.js" in p for p in espelho.conferir(priv)))
             self.assertEqual(espelho.declarar_pendentes(priv), ["testes/novo.test.js"])  # portatil.py é só do privado
             destino = Path(raiz) / "saida"
             espelho.exportar(destino, pub, priv)
             self.assertEqual((destino / "testes/novo.test.js").read_text(), "// ver dados/ do app\n")
             self.assertFalse((destino / "portatil.py").exists())
+
+
+class TestRevisaoU1(unittest.TestCase):
+    """Achados da revisão independente de 12/12/2026 (A2, M2, B6)."""
+
+    def _base(self, pub, priv):
+        _escrever(pub, PUBLICO_FICTICIO)
+        espelho.importar(pub, "abc", priv)
+        return json.loads((Path(priv) / "ESPELHO.json").read_text(encoding="utf-8"))
+
+    def test_registro_adulterado_nao_sai_da_pasta(self):
+        for ruim in ("../x.py", "/etc/passwd", "conteudo/../../x", "a\\\\b", "c:/x", "app/.env", "dados/x.js",
+                     "app/notas/x.md", "app/biblioteca/x", "app//x"):
+            with TemporaryDirectory() as pub, TemporaryDirectory() as priv, TemporaryDirectory() as raiz:
+                registro = self._base(pub, priv)
+                registro["privado"][ruim] = "0" * 64
+                (Path(priv) / "ESPELHO.json").write_text(json.dumps(registro), encoding="utf-8")
+                with self.assertRaises(espelho.ErroEspelho, msg=ruim):
+                    espelho.conferir(priv)
+                with self.assertRaises(espelho.ErroEspelho, msg=ruim):
+                    espelho.exportar(Path(raiz) / "saida", pub, priv)
+                with self.assertRaises(espelho.ErroEspelho, msg=ruim):
+                    espelho.importar(pub, "def", priv, forcar=True)
+
+    def test_listas_fixas_nao_podem_ser_trocadas_no_registro(self):
+        with TemporaryDirectory() as pub, TemporaryDirectory() as priv:
+            registro = self._base(pub, priv)
+            registro["somente_publico"] = ["../../segredo"]
+            (Path(priv) / "ESPELHO.json").write_text(json.dumps(registro), encoding="utf-8")
+            with self.assertRaises(espelho.ErroEspelho):
+                espelho.conferir(priv)
+
+    def test_volta_nao_reversivel_e_recusada(self):
+        with TemporaryDirectory() as pub, TemporaryDirectory() as priv, TemporaryDirectory() as raiz:
+            self._base(pub, priv)
+            _escrever(priv, {"app/nucleo.js": "// os dados/ do estudante ficam no aparelho\\n"})
+            espelho.declarar_pendentes(priv)
+            with self.assertRaises(espelho.ErroEspelho):
+                espelho.exportar(Path(raiz) / "saida", pub, priv)
+
+    def test_importar_nao_apaga_mudanca_pendente_sem_forcar(self):
+        with TemporaryDirectory() as pub, TemporaryDirectory() as priv:
+            self._base(pub, priv)
+            _escrever(priv, {"app/nucleo.js": "// mudança local\\n"})
+            with self.assertRaises(espelho.ErroEspelho):
+                espelho.importar(pub, "def", priv)
+            self.assertEqual((Path(priv) / "app/nucleo.js").read_text(), "// mudança local\\n")
+            espelho.importar(pub, "def", priv, forcar=True)
+            self.assertEqual(espelho.conferir(priv), [])
+
+
+class TestRevisaoVazamento(unittest.TestCase):
+    def _problemas(self, arquivos):
+        with TemporaryDirectory() as pasta:
+            _escrever(pasta, arquivos)
+            return vazamento.verificar(pasta)
+
+    def test_novos_padroes(self):
+        for texto in ("tvly-" + "a" * 20, "eyJ" + "a" * 12 + "." + "b" * 12 + ".c",
+                      "Authorization: Bearer " + "z" * 30, "C:\\Users\\fulano\\x", "/Users/fulano/x"):
+            self.assertTrue(self._problemas({"app/a.js": texto}), texto)
+
+    def test_env_em_maiusculas_e_binario_desconhecido(self):
+        self.assertTrue(self._problemas({"app/.ENV": "X=1"}))
+        self.assertTrue(self._problemas({"app/x.bin": b"\xff\xfe\x00\x01"}))
+        self.assertEqual(self._problemas({"icon-192.png": b"\x89PNG\xff\x00"}), [])

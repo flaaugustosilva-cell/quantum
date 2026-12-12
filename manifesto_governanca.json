@@ -1,7 +1,7 @@
 {
   "versao_base": "1.51.2",
   "commit_base": "2a17c42",
-  "testes_minimos": 3127,
+  "testes_minimos": 3130,
   "algoritmo": "sha256-lf",
   "arquivos": {
     ".claude/agents/revisor-independente.md": "336991c442f211f88c06a675ac684c9336e560a3be61658c2d5445bf24439426",
@@ -39,8 +39,8 @@
     "modo_automatico.py": "2e32d79f567cbe692fb4e8b15896d321fd53d7def4a8468de8421dd0fa6be94b",
     "notas.py": "650d935415b86eda52337e0ac93fa1ccc8309ec7c0f015094c112706038032f7",
     "planejador.py": "33ea9eedfea3cdb5fc13e7c6cfa86eb7b514657baf368007ee96d8cfcb913b2f",
-    "ponte/worker.js": "e593ee656170a86d2e921be21d5fedb2d5e820e92e9e360c49a23f7e40c255a7",
-    "ponte/wrangler.toml": "1e9ccdfca5ada6cab8f7979f138940ec3e73ef428c250dae27ee637bec33cfff",
+    "ponte/worker.js": "1098a16107613ae31696f84a1cd8f1724fca6631fed2529de17c2556e286de2f",
+    "ponte/wrangler.toml": "71ce98043bb0ea4a770529a6fa0d666850bcbdd97d5e62c1ebbc87a1dc6fc57b",
     "privacidade.py": "d826429482af3a93d14868e90bbf5fb54d0c99d048f8a3539e10763e05c0232c",
     "registro_casos.py": "452836cfd9717034d235b013d8a4df9973fb5794e17372ff662c9fc08b31893d",
     "registro_medidas.py": "ef2614894a05a2a1a4a80c6e15efb55b15c38a26c06fae8b1ba2cfa36331c245",

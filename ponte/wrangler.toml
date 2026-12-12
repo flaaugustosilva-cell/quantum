@@ -4,6 +4,8 @@ name = "ponte-q"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+# Não apagar as variáveis colocadas no painel (como TOKENS_SHA256) se um dia usar "wrangler deploy".
+keep_vars = true
 
 # Sem registros de execução: nada do que passa pela ponte fica guardado na Cloudflare.
 [observability]
@@ -18,3 +20,4 @@ PONTE_LIGADA = "sim"
 MODELO = "openai/gpt-oss-120b"
 ORIGENS = "https://flaaugustosilva-cell.github.io"
 LIMITE_POR_MINUTO = "8"
+LIMITE_DIARIO = "200"

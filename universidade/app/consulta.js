@@ -49,6 +49,7 @@
       form button{background:#17375d;color:white}
       .caixa{margin:0 12px 10px;padding:10px;border:1px solid #cfd8e9;border-radius:14px;background:#fbfdff;font-size:14px}
       .caixa p{background:transparent;padding:0;margin:0 0 6px}
+      #previaTexto{max-height:40dvh;overflow:auto}
       .caixa .linha{padding:6px 0 0;flex-wrap:wrap}
       code{font-size:12px;overflow-wrap:anywhere;user-select:all}
       [hidden]{display:none!important}
@@ -195,8 +196,8 @@
     return 'Vai para a IA (Groq, pela sua ponte):\n'
       + '• sua pergunta: “' + (ultima.length > 160 ? ultima.slice(0,160) + '…' : ultima) + '”\n'
       + '• a aula ' + pedido.contexto.aula.codigo + ' · ' + pedido.contexto.aula.titulo + '\n'
-      + (deSelecao ? '• o trecho que você selecionou na tela (' + pedido.contexto.trecho.length + ' caracteres): “'
-          + pedido.contexto.trecho.slice(0,120) + (pedido.contexto.trecho.length > 120 ? '…' : '') + '”\n'
+      + (deSelecao ? '• TODO o texto que você selecionou na tela (' + pedido.contexto.trecho.length + ' caracteres; confira se não tem anotação sua): “'
+          + pedido.contexto.trecho + '”\n'
         : '• um trecho desta aula (' + pedido.contexto.trecho.length + ' caracteres, conteúdo do curso)\n')
       + (anteriores ? '• as ' + anteriores + ' mensagens anteriores desta conversa\n' : '')
       + 'Não vai: seu progresso, suas respostas, anotações, cópias ou nada salvo no aparelho.';

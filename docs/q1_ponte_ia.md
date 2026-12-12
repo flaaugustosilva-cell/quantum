@@ -43,12 +43,12 @@ do estudante aparece no envio.
 |---|---|
 | Nenhuma chave no código público nem no privado | A chave da Groq existe só como **segredo** da Cloudflare (`GROQ_API_KEY`), colado por você no painel. O `wrangler.toml` não tem segredo. |
 | Autenticação | Cada aparelho gera no próprio celular um código aleatório `qp1_…` (32 bytes). Você cola na ponte só a **impressão** SHA-256 dele (`TOKENS_SHA256`), que não é segredo. Revogar = apagar a impressão. |
-| Uso indevido | Só aceita o endereço do app (`ORIGENS`), só `POST /v1/conversa`, só os 3 modelos da lista, pedido até 24 KB, 12 mensagens, resposta até 900 tokens, 25 s. |
-| Limite de consumo | 8 perguntas por minuto por aparelho (dá para ligar o Rate Limiting da Cloudflare). O teto diário é o do plano gratuito da Groq (cerca de 1.000 pedidos/dia por modelo). |
-| Controle de custo | Os dois serviços ficam **no plano gratuito, sem cartão**. Sem cartão, nenhum dos dois cobra: ao passar do limite, o pedido falha e o app avisa. |
+| Uso indevido | O código do aparelho é a proteção principal. A conferência do endereço do app (`ORIGENS`) só barra outros sites abertos num navegador; fora do navegador ela pode ser falsificada. Só `POST /v1/conversa`, só os 3 modelos da lista, pedido até 24 KB, 12 mensagens, resposta até 900 tokens, 25 s. |
+| Limite de consumo | 8 perguntas por minuto e 200 por dia por aparelho (`LIMITE_POR_MINUTO`, `LIMITE_DIARIO`). Esses contadores ficam na memória de cada cópia da ponte, então são **aproximados**; o Rate Limiting da Cloudflare deixa o limite por minuto exato. O teto real é o do plano gratuito da Groq (cerca de 1.000 pedidos/dia por modelo). Quando a Groq diz "limite", a ponte não tenta outro modelo. |
+| Controle de custo | Os dois serviços ficam **no plano gratuito, sem cartão**. Sem cartão, nenhum dos dois cobra: ao passar do limite, o pedido falha e o app avisa. **Se um dia a conta da Groq tiver cartão, a ponte não é teto de custo**: os contadores aproximados não bastam. |
 | Parar na hora | `PONTE_LIGADA` diferente de `sim` desliga tudo. No celular, "Desligar a IA neste aparelho" apaga o código. |
 | Sem registros | Nenhum `console.log`. Observabilidade desligada no `wrangler.toml`. Erros da Groq não são repassados ao aparelho. |
-| Injeção pelo trecho | O trecho vai delimitado e marcado como conteúdo, não como instrução. A resposta aparece como texto puro (nunca HTML). |
+| Injeção pelo trecho | O trecho vai delimitado, sem nenhum "<" dentro, e marcado como conteúdo, não como instrução. A resposta aparece como texto puro (nunca HTML). |
 
 O código do aparelho fica em `localStorage` na chave `quantum_ponte_v1`. De propósito, ela fica **fora** das chaves
 `up_*`: não entra no backup (testado) nem nas cópias. Limite conhecido: o `localStorage` do endereço
@@ -86,7 +86,8 @@ Ninguém pede chave pelo chat. Você faz tudo nos sites oficiais:
 
 ## Testes (só simulados)
 
-- `ponte/testes/ponte.test.js`: 13 testes. Cobrem autorização, revogação, origem, desligamento, limite, tamanho,
+- `ponte/testes/ponte.test.js`: 18 testes (5 vieram da revisão independente: teto diário, limite sem dobrar
+  chamadas, raciocínio baixo no gpt-oss, delimitação do trecho, tamanho declarado). Cobrem autorização, revogação, origem, desligamento, limite, tamanho,
   validação, modelo fora da lista, reserva, limite do plano, tempo esgotado, a chave nunca voltar ao aparelho e o
   trecho delimitado.
 - `universidade/testes/navegador/consulta-ia.test.js`: 5 testes no Chromium com a ponte simulada. Cobrem: sem

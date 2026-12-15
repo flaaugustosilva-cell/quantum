@@ -42,9 +42,10 @@ jobs:
           saida = open("saida.txt", encoding="utf-8").read()
           minimo = json.load(open("manifesto_governanca.json", encoding="utf-8"))["testes_minimos"]
           feitos = int(re.search(r"Ran (\d+) tests", saida).group(1))
-          final = saida.strip().splitlines()[-1]
-          print(f"Testes: {feitos} (mínimo {minimo}); resultado: {final}")
-          raise SystemExit(0 if feitos >= minimo and final.startswith("OK") else 1)
+          # Um teste pode imprimir texto depois do resumo: procure a linha "OK" em qualquer lugar.
+          ok = re.search(r"^OK(?: \(.*\))?\s*$", saida, re.M) and not re.search(r"^FAILED", saida, re.M)
+          print(f"Testes: {feitos} (mínimo {minimo}); resultado: {'OK' if ok else 'FALHOU'}")
+          raise SystemExit(0 if feitos >= minimo and ok else 1)
           PY
 
   universidade:

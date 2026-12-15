@@ -12,6 +12,9 @@ Antes de qualquer tarefa, leia:
 4. `ARQUITETURA.md` (tabela de arquivos e comandos) e `LIMPEZA.md` (scripts e classe B):
    **não leia inteiros**; use `grep -n "<arquivo>"` e leia só a linha que a tarefa toca.
 
+O Codex (ChatGPT) lê o `AGENTS.md`, que aponta para este arquivo: as regras valem igualmente para ele (U1, 12/12/2026).
+A Universidade Pessoal é desenvolvida só em `universidade/` (fonte única; ver `AGENTS.md`, seção "Universidade").
+
 Desde 13/10/2026 o Gemini e o Claude Code programam o QUANTUM com os mesmos acessos e a mesma
 autorização permanente (ver `GEMINI.md`). Quando programar, siga o fluxo abaixo. No início de cada
 tarefa, diga ao Flavio qual modelo e esforço usar. Um chat por tarefa.

@@ -27,3 +27,8 @@ dados_copia_restaurada/
 biblioteca/
 # Notas criadas pelo comando `criar nota` (T29): textos pessoais, nunca vao ao Git
 notas/
+
+# Página portátil gerada por universidade/portatil.py (não versionar)
+QUANTUM-Estudos.html
+universidade/node_modules/
+universidade/test-results/

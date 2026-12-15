@@ -68,6 +68,9 @@ LEITURA_PERMITIDA = (
     ("docs", True, (".md",), ()),
     ("ferramentas", False, (".ps1", ".py", ".pyw"), ()),
     ("referencias", True, (".md",), ()),
+    ("universidade", True, (".py", ".pyw", ".md", ".ps1"), ()),
+    # Q1 (12/12/2026): ponte do botão Q (JavaScript; a auditoria lê a configuração e os textos).
+    ("ponte", True, (".md",), ("wrangler.toml",)),
 )
 _EXTENSOES_PYTHON = (".py", ".pyw")
 # Regras que dependem do código lido (o que não foi lido deixa todas incompletas).
@@ -104,6 +107,11 @@ GRAVACAO_PERMITIDA = {
     "avaliar_sintese.py": None,
     "avaliar_t21.py": None,
     "avaliar_verificador.py": None,
+    # U1 (12/12/2026): ferramenta de DESENVOLVIMENTO, rodada à mão ou pelo CI, nunca pelo QUANTUM em
+    # execução. Grava só em universidade/ (espelho do app) e numa pasta de exportação vazia.
+    "ferramentas/espelho_universidade.py": frozenset({
+        "importar", "exportar", "declarar_pendentes", "_gravar_registro",
+    }),
 }
 
 MAX_BYTES_ARQUIVO = 1024 * 1024
@@ -193,6 +201,8 @@ def _caminho_proibido(relativo):
         if parte not in ("", ".")
     ]
     if ".." in partes:
+        return True
+    if partes and partes[0]=="universidade" and any(p in ("notas", "node_modules") for p in partes):
         return True
     if partes and partes[0] == "notas":  # T29: só a pasta da raiz (textos pessoais)
         return True
@@ -892,7 +902,16 @@ def _nome_secreto(nome):
     return any(palavra in normal for palavra in _PALAVRAS_DE_NOME_SECRETO)
 
 
+# U1 (decisão do Flavio de 15/12/2026, cartão "Regra estreita na auditoria"): nome de chave de
+# armazenamento do app da Universidade (`localStorage`), como `trilingua_state_v2` ou `up_idiomas_v2`.
+# São NOMES, não segredos: só minúsculas e `_`, prefixo fixo, versão opcional de 1 ou 2 dígitos no fim.
+# Nada com maiúscula, `-` ou trecho aleatório com dígitos passa por aqui (testes em tests/test_u1_espelho.py).
+_NOME_DE_ARMAZENAMENTO_DO_APP = re.compile(r"(?:up|trilingua)(?:_[a-z]+)+(?:_v[0-9]{1,2})?")
+
+
 def _valor_parece_segredo(valor):
+    if _NOME_DE_ARMAZENAMENTO_DO_APP.fullmatch(valor):
+        return False
     return (
         "://" not in valor
         and any(c.isalpha() for c in valor)

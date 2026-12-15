@@ -1,7 +1,7 @@
 {
   "versao_base": "1.51.2",
   "commit_base": "2a17c42",
-  "testes_minimos": 3130,
+  "testes_minimos": 3133,
   "algoritmo": "sha256-lf",
   "arquivos": {
     ".claude/agents/revisor-independente.md": "336991c442f211f88c06a675ac684c9336e560a3be61658c2d5445bf24439426",
@@ -14,7 +14,7 @@
     "PROJETO.md": "87d40d0b288b1d5d4e22a624496779f5e200671f5ac950f7d802128cdaddcf4a",
     "ai_engine.py": "644f55646fca7d5ca1217af3ac376cef17a414225e4623ea515bb468de20f96f",
     "analise_nuvem.py": "74f96992f5d4840d04ab870358bf735efe55086eba3ef749a776e8c760f7ff94",
-    "auditoria_codigo.py": "ef03711240ecf8c911c76b2486ed6acbda51768f5775428e13f810a771a88699",
+    "auditoria_codigo.py": "f1e375031ace5acad23b5c3622fe60710b3f80c3a6c508ecc9e95fb7b7bcc11a",
     "autorizacao.py": "29e77b6aa387459602a7d12df84545f8134dfedeaa01272b3a7bafebf61ac1f8",
     "biblioteca.py": "a29fcc261a2d7cf8284656d0e85e300e09ce73be669aeec81e88b829ce6eaba4",
     "compreensao.py": "2c2f1506463dd6e065024efc4340fc1242be6554a0df1e4c1941b61083708933",

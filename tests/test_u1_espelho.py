@@ -236,3 +236,25 @@ class TestRevisaoVazamento(unittest.TestCase):
         self.assertTrue(self._problemas({"app/.ENV": "X=1"}))
         self.assertTrue(self._problemas({"app/x.bin": b"\xff\xfe\x00\x01"}))
         self.assertEqual(self._problemas({"icon-192.png": b"\x89PNG\xff\x00"}), [])
+
+
+class TestR2NomeDeArmazenamento(unittest.TestCase):
+    """Decisão do Flavio (15/12/2026): a R2 não confunde nome de chave do localStorage do app com segredo."""
+
+    def test_nome_do_app_nao_e_achado(self):
+        import auditoria_codigo
+        for valor in ("trilingua_state_v2", "up_idiomas_v2", "trilingua_teste_state_v1"):
+            self.assertFalse(auditoria_codigo._valor_parece_segredo(valor), valor)
+
+    def test_segredo_continua_sendo_achado(self):
+        import auditoria_codigo
+        for valor in ("up_Ab3kZ9qLmN", "trilingua_state_v2x9k3", "up_" + "a1" * 20, "abc123" + "valorx9",
+                      "trilingua-state-v2", "up_idiomas_v123", "up_x9_v2", "sk_live_v2"):
+            self.assertTrue(auditoria_codigo._valor_parece_segredo(valor), valor)
+
+    def test_auditoria_continua_acusando_chave_real_no_app(self):
+        import auditoria_codigo
+        nome = "API_K" + "EY"  # montado aqui para a auditoria do repositório não acusar o próprio teste
+        valor = "up" + "_9f8a7b6c5d4e3f2a1b0c"
+        achados, _ = auditoria_codigo._achados_r2(nome + " = '" + valor + "'\n")
+        self.assertTrue(achados)

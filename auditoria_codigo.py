@@ -902,7 +902,16 @@ def _nome_secreto(nome):
     return any(palavra in normal for palavra in _PALAVRAS_DE_NOME_SECRETO)
 
 
+# U1 (decisão do Flavio de 15/12/2026, cartão "Regra estreita na auditoria"): nome de chave de
+# armazenamento do app da Universidade (`localStorage`), como `trilingua_state_v2` ou `up_idiomas_v2`.
+# São NOMES, não segredos: só minúsculas e `_`, prefixo fixo, versão opcional de 1 ou 2 dígitos no fim.
+# Nada com maiúscula, `-` ou trecho aleatório com dígitos passa por aqui (testes em tests/test_u1_espelho.py).
+_NOME_DE_ARMAZENAMENTO_DO_APP = re.compile(r"(?:up|trilingua)(?:_[a-z]+)+(?:_v[0-9]{1,2})?")
+
+
 def _valor_parece_segredo(valor):
+    if _NOME_DE_ARMAZENAMENTO_DO_APP.fullmatch(valor):
+        return False
     return (
         "://" not in valor
         and any(c.isalpha() for c in valor)

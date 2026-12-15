@@ -1,0 +1,66 @@
+// MODELO de arquivo de unidade.
+// Modelo mínimo (o app mostra o que falta): objetivos, explicação, prática, avaliação, fontes e relação com outras unidades.
+// Trechos que não vêm da aula devem dizer "(sugestão do Claude)". Copie para conteudo/unidades/M01.U01.js (código exato do currículo)
+// e preencha só com o conteúdo efetivamente estudado e auditado. Campos vazios podem ser omitidos.
+// Depois rode:  python3 fonte/build_app.py
+UP.registrarUnidade({
+  codigo: 'M01.U01',                 // código do Documento 01 (Currículo Progressivo)
+  versao: 1,                         // aumente a cada correção da auditoria
+  recebido: 'AAAA-MM-DD',            // data em que o registro da unidade foi recebido
+  atualizado: 'AAAA-MM-DD',          // data da última correção
+  metaDominio: 'D3',                 // meta definida ANTES da avaliação (D3 = referência das unidades introdutórias)
+  retomada: '',
+  idiomasAula: '',                   // opcional: id de uma aula já existente na área Idiomas (ex.: 'aula-001' = M01.U01)                      // ponto exato de retomada (registro de continuidade)
+
+  explicacao: '',                    // síntese auditada da unidade (o detalhe fica no caderno)
+
+  // Objetivos da unidade; o domínio (NA, D0–D5) é registrado no app, por objetivo. ESTE BLOCO É JSON.
+  // "id" permanente (o1, o2...): nunca muda nem é removido; para aposentar, use "obsoleto": true.
+  objetivos: [{ "id": "o1", "texto": "...", "essencial": true, "meta": "D3" }],
+
+  // Blocos de aula: viram cartões (Revisar), exercícios (Praticar) e resumos (Aulas).
+  // ESTE BLOCO É JSON (chaves e textos entre aspas duplas, sem comentários): o build confere os IDs nele.
+  // IDs PERMANENTES: toda pergunta (p01, p02...), exercício (x01...) e termo (slug do termo) tem "id".
+  // Depois de publicado, um ID nunca muda nem é removido; para mudar a ordem, só reordene os itens.
+  // Pergunta nova ganha o próximo número livre. O build recusa ID faltando, repetido ou removido.
+  // Para aposentar um item (ou um bloco), marque "obsoleto": true e mantenha-o aqui: o ID não é reutilizado.
+  etapas: [{
+    "id": "b1", "nome": "Bloco 1", "titulo": "...",
+    "ideia": "...",
+    "pontos": ["..."],
+    "perguntas": [{ "id": "p01", "q": "...", "a": "..." }],
+    "praticas": [{ "id": "x01", "q": "...", "ops": ["certa", "errada"], "c": 0, "exp": "..." }],
+    "glossario": [{ "id": "termo", "t": "Termo", "d": "Definição" }],
+    "mapa": ""
+  }],
+
+  avaliacoes: [                      // tarefas de avaliação por objetivo (inéditas; critério definido antes)
+    { objetivo: 'o1', tarefa: '...', criterio: '...' }
+  ],
+
+  relacoes: [                        // relação com outras unidades do currículo
+    { codigo: 'M01.U04', tipo: 'conexão', nota: '...' }   // tipo: pré-requisito | conexão | aprofundamento
+  ],
+
+  idiomas: {                         // integração com a área Idiomas (vira uma aula em Idiomas)
+    vocabulario: [{ id: '1', pt: 'Argumento', en: 'Argument', zh: '论证', pinyin: 'lùn zhèng' }],
+    frases: {
+      en: [{ id: 'en-1', text: 'This argument is valid.', pt: 'Este argumento é válido.', tokens: ['This', 'argument', 'is', 'valid', '.'] }],
+      zh: [{ id: 'zh-1', text: '这个论证有效。', pinyin: 'Zhège lùnzhèng yǒuxiào.', pt: 'Este argumento é válido.', tokens: ['这个', '论证', '有效', '。'], tokenPinyin: ['zhège', 'lùnzhèng', 'yǒuxiào', ''] }]
+    },
+    gramatica: [{ term: '...', meaning: '...', lang: 'en', note: '...' }],
+    dicas: ['...']
+  },
+
+  referencias: [                     // biblioteca; V0 sugerida, V1 identidade verificada, V2 parcial, V3 integral, V4 análise crítica
+    { titulo: '...', autor: '...', ano: '', url: '', tipo: 'Livro', idioma: 'PT',
+      natureza: 'Acadêmica', verificacao: 'V1', extensao: '', porque: '' }
+  ],
+
+  contribuicoes: [                   // registro curto do fluxo entre IAs (opcional; também pode ser feito no app)
+    { data: 'AAAA-MM-DD', agente: 'GPT', contribuicao: 'Síntese do bloco', fonte: '', estado: 'Auditado', destino: 'Caderno' }
+  ],
+
+  questoesAbertas: ['...'],
+  auditoria: ['AAAA-MM-DD — correção ... (fonte)']   // histórico de correções; não apagar entradas antigas
+});

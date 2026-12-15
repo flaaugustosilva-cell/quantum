@@ -126,7 +126,7 @@ def indice_git(caminhos, versao=2, ordenar=True, estendido=False):
     return b"DIRC" + struct.pack(">II", versao, len(nomes)) + corpo + bytes(20)
 
 
-PASTAS_LIBERADAS = ("tests", "docs", "ferramentas", "referencias", "tests_externos")  # 02.0: tests_externos
+PASTAS_LIBERADAS = ("tests", "docs", "ferramentas", "referencias", "tests_externos", "universidade", "ponte")  # 02.0: tests_externos
 
 
 def proibido_para_o_teste(relativo, pasta):
@@ -135,6 +135,8 @@ def proibido_para_o_teste(relativo, pasta):
     if relativo in ("", "."):
         return False
     partes = [parte.casefold() for parte in relativo.split("/")]
+    if partes[0] == "universidade" and any(p in ("notas", "node_modules") for p in partes):
+        return True
     if partes == [".git", "index"] and not pasta:
         return False
     if partes[0] == "..":

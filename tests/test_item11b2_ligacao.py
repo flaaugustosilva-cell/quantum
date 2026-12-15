@@ -809,6 +809,9 @@ class TestR4(unittest.TestCase):
             "avaliar_sintese.py": None,
             "avaliar_t21.py": None,
             "avaliar_verificador.py": None,
+            "ferramentas/espelho_universidade.py": frozenset({
+                "importar", "exportar", "declarar_pendentes", "_gravar_registro",
+            }),
         })
         for nome in GRAVACAO_PERMITIDA:
             self.assertTrue((RAIZ_REAL / nome).is_file(), nome)

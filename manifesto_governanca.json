@@ -1,7 +1,7 @@
 {
   "versao_base": "1.51.2",
   "commit_base": "2a17c42",
-  "testes_minimos": 3162,
+  "testes_minimos": 3166,
   "algoritmo": "sha256-lf",
   "arquivos": {
     ".claude/agents/revisor-independente.md": "336991c442f211f88c06a675ac684c9336e560a3be61658c2d5445bf24439426",
@@ -32,7 +32,7 @@
     "janela.py": "79b78c5c283bf3c8d0f9e0be82db6de2dc3f9dec941752c3f35ad94f9d80a3bc",
     "leitor_paginas.py": "842bb3c381a196d49c4b1b299d4fd55c90b716880ee8f581ff565b562aa0b7de",
     "limpeza_texto.py": "25ca8a4ca98a11cf76c6ebed296af41c5306ed5dd4ba3e5b828ac0f877a1da1c",
-    "main.py": "1b1d8fe8c3f55f96b51d50ac1c5eb6a57463d6c68b1050b04eca7baafe8c9131",
+    "main.py": "c1e3c6fb0ba0175d7424434801d3f3ffffa5f4d587a34ec3fe5eae85355e030c",
     "melhorias.py": "acbd54e75d49b97b3268ef620b0c1298d0f6153c95e422a86d97d3f15a1d75f7",
     "modo_automatico.py": "2e32d79f567cbe692fb4e8b15896d321fd53d7def4a8468de8421dd0fa6be94b",
     "notas.py": "650d935415b86eda52337e0ac93fa1ccc8309ec7c0f015094c112706038032f7",
@@ -84,7 +84,7 @@
     "tests/test_t31_triagem_link.py": "9a4a68c93e305334667c8df804c16bbe65ceeff2666a209f88f97b47b3817949",
     "tests/test_t32_sempre_disponivel.py": "6d028f9cabcbfed4529be56d444a43c9d6a4de6461aeb8d398ce60212a491ea0",
     "tests/test_t4e_privacidade.py": "a9b70a4947e632d7777e1a0a8cccd8fcefb2d16cf84e17a54c7299df64bc686a",
-    "tests/transcricao_021.py": "2c9b95b3d4e33ef6609399533ef69e0e013b41a57e43c11760bb8af22de61b33",
+    "tests/transcricao_021.py": "b719273ded7dc9d70ce6f384ea09b3a3aa3074c706a7117f666c9e14ef60c0fa",
     "triagem_link.py": "d2a1bb9ed3119c9bbb2c76e6a6af78d6fbebe6117396f2892c98d99783acf46f"
   }
 }

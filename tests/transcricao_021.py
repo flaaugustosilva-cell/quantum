@@ -321,7 +321,8 @@ def _rodar_cenario(cenario, mostrar_abertura=False):
         for relativo, conteudo in cenario.arquivos:
             caminho = Path(pasta) / relativo
             caminho.parent.mkdir(parents=True, exist_ok=True)
-            caminho.write_text(conteudo, encoding="utf-8")
+            # A transcrição mede bytes. Preserve LF também no Windows.
+            caminho.write_text(conteudo, encoding="utf-8", newline="\n")
         with ExitStack() as pilha:
             pilha.enter_context(patch.dict(os.environ, CHAVES_FALSAS))
             pilha.enter_context(patch.object(httpx.HTTPTransport, "handle_request", transporte))

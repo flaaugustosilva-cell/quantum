@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+- **02.1 · Windows (15/12/2026)** — Arquivos fictícios com LF para a contagem de bytes. Se a consulta de portas falhar no Windows, o restante do diagnóstico continua disponível e a tela informa a limitação.
+
 Registro das tarefas já concluídas, da mais nova para a mais antiga. Foi separado do `BACKLOG.md` em 07/10/2026 (T25) para o `BACKLOG.md` ficar só com o que está em aberto. Quando uma tarefa for concluída, acrescente o item **no topo desta lista** (com a versão, se houver). Nada aqui governa o QUANTUM: é só memória do projeto. **Regra (12/10/2026): cada item novo tem no máximo 3 linhas; o detalhe vai para `docs/`.**
 
 - **Etapa 02, pacote 02.1: porta de ação (11/12/2026, ramo `etapa02-1-porta-acao`, v1.52.0, aguardando validação do Flavio)** — `porta_acao.py` separa cognição, autorização e execução (sem fallback); Plano B e verificação cruzada viram ferramentas do portão (`envios_reserva.py`, s/n por envio, mesmo texto da v1.51.2); executores de rede só rodam dentro da porta. Transcrição de referência congelada antes (`tests/fixtures_021/`), diferenças classificadas em `docs/etapa02_porta_acao.md`. Previsto 60%–80%; resultado: concluído sem retrabalho grande (30 arquivos de teste ajustados ao novo s/n). Revisão Opus: 0 crítico/alto, 1 médio e 7 baixos corrigidos, 2 baixos para a 02.2/02.4. Revisão do Flavio (pontos 1–3): estados de execução, aprovação presa ao texto inteiro e ao modelo, freio também no chat da nuvem.

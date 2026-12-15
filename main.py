@@ -706,7 +706,9 @@ def mostrar_estado_sistema(portao):
         for p in estado["processos"]:
             linhas.append(f"  {p['nome']} (PID {p['pid']}): {p['ram_mb']} MB")
         portas = estado["portas"]
-        if not portas["permissao"]:
+        if portas["permissao"] is None:
+            linhas.append("Portas em escuta: consulta indisponível no Windows")
+        elif not portas["permissao"]:
             linhas.append("Portas em escuta: sem permissão para ler")
         else:
             linhas.append(f"Portas em escuta ({portas['total']}):")

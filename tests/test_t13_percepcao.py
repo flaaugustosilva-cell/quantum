@@ -82,6 +82,26 @@ def com_psutil_falso(processos=PROCESSOS, portas=PORTAS):
 
 
 class TestEstadoSistema(unittest.TestCase):
+    def test_consulta_valida_sem_portas_e_distinta_de_falha(self):
+        with com_psutil_falso(portas=[]):
+            self.assertEqual(percepcao.estado_sistema()["portas"],
+                             {"permissao": True, "total": 0, "lista": []})
+
+    def test_tabela_windows_indisponivel_preserva_o_resto(self):
+        for mensagem in ("GetExtendedTcpTable failed", "GetExtendedUdpTable failed"):
+            with self.subTest(mensagem=mensagem), com_psutil_falso():
+                with patch.object(psutil, "net_connections", side_effect=RuntimeError(mensagem)):
+                    estado = percepcao.estado_sistema()
+                self.assertIsNone(estado["portas"]["permissao"])
+                self.assertIsNone(estado["portas"]["total"])
+                self.assertEqual(estado["portas"]["lista"], [])
+                self.assertTrue(estado["processos"])
+
+    def test_outro_erro_de_programacao_nao_e_ocultado(self):
+        with patch.object(psutil, "net_connections", side_effect=RuntimeError("outro")):
+            with self.assertRaisesRegex(RuntimeError, "outro"):
+                percepcao._portas_em_escuta()
+
     def test_formato_da_saida(self):
         with com_psutil_falso():
             estado = percepcao.estado_sistema()
@@ -260,6 +280,14 @@ class TestComandoSistema(unittest.TestCase):
         _, _, saida = self._rodar(["sistema"])
         self.assertIn("Portas em escuta (4):", saida)
         self.assertIn("127.0.0.1:11434 — proc2.exe (PID 2)", saida)
+
+    def test_comando_sistema_sem_tabela_windows(self):
+        with patch.object(percepcao, "_portas_em_escuta",
+                          return_value={"permissao": None, "total": None, "lista": []}):
+            _, _, saida = self._rodar(["sistema"])
+        self.assertIn("Portas em escuta: consulta indisponível no Windows", saida)
+        self.assertIn("CPU: 23.5%", saida)
+        self.assertNotIn("Portas em escuta (0)", saida)
 
     def test_comando_sistema_sem_permissao_nas_portas(self):
         pasta = tempfile.TemporaryDirectory()

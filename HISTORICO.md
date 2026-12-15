@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+- **Universidade Pessoal · Estudo no celular (15/12/2026)** — O Caderno destaca a unidade em estudo e agrupa os materiais de apoio. O Q ganhou espaço na barra fixa. Aulas mostra uma unidade por vez e a Biblioteca permite procurar por título ou autor. Teste de navegação em 320, 390 e 1024 px com dados de teste. O app preserva o endereço, os identificadores e a gravação existente. Publicação separada, sem ativar a ponte de IA.
+
 - **Integração 02.1 + U1 + Q1 (15/12/2026)** — 02.1 integrada no commit cb38126. Candidato privado com histórico dos dois ramos, diagnóstico do Windows e manifesto combinado. A ponte continua sem ativação.
 
 - **02.1 · Windows (15/12/2026)** — Arquivos fictícios com LF para a contagem de bytes. Se a consulta de portas falhar no Windows, o restante do diagnóstico continua disponível e a tela informa a limitação.

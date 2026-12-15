@@ -9,9 +9,12 @@
  },
  "pendentes": [
   "app/consulta.js",
+  "app/universidade.js",
   "fonte/build_app.py",
+  "fonte/universidade.css",
   "testes/navegador/consulta-ia.test.js",
-  "testes/navegador/consulta.test.js"
+  "testes/navegador/consulta.test.js",
+  "testes/navegador/interface.test.js"
  ],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",

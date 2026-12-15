@@ -27,16 +27,16 @@
       button,input,select{font:inherit;color:inherit;border:1px solid #cfd8e9;border-radius:13px;padding:10px;background:white;min-height:44px}
       button{cursor:pointer;font-weight:600}
       button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0f937e}
-      #abrir{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));right:12px;z-index:60;width:48px;height:48px;background:#17375d;color:white;border:2px solid #87e4d7;border-radius:50%;font:bold 23px Georgia;box-shadow:0 4px 14px #16325540}
+      #abrir{position:fixed;bottom:calc(8px + max(0px,env(safe-area-inset-bottom) - 6px));right:max(10px,calc(50% - 328px));z-index:60;width:48px;height:48px;background:#473bb7;color:white;border:2px solid #e3e0ff;border-radius:50%;font:bold 23px Georgia;box-shadow:0 4px 14px #3b369629}
       dialog{position:fixed;inset:auto 10px max(10px,env(safe-area-inset-bottom)) auto;margin:0;padding:0;width:min(410px,calc(100vw - 20px));max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:20px;color:#193452;background:white;font:15px/1.45 system-ui;box-shadow:0 10px 48px #1234;overflow:auto}
       dialog::backdrop{background:#12213d50}
       header,form,nav,.linha{display:flex;align-items:center;gap:6px;padding:12px}
-      header{background:#17375d;color:white;justify-content:space-between}
+      header{background:#302d72;color:white;justify-content:space-between}
       header b{letter-spacing:.08em}small{display:block;color:#bcf1e9}
       #fechar{font-size:22px;width:44px;background:transparent;border-color:#ffffff60;padding:0}
       #modos{padding:10px 12px 0}
       #modos button{flex:1;padding:6px}
-      #modos button[aria-pressed="true"]{background:#17375d;color:white}
+      #modos button[aria-pressed="true"]{background:#302d72;color:white}
       select{margin:12px;width:calc(100% - 24px);font-size:16px}
       #log{height:clamp(112px,30dvh,300px);overflow:auto;background:#f1f5fb;padding:12px;overscroll-behavior:contain}
       p{padding:11px;margin:0 0 8px;border-radius:14px;background:white;overflow-wrap:anywhere;white-space:pre-line}
@@ -46,20 +46,21 @@
       nav{flex-wrap:wrap;font-size:13px;padding-bottom:0}
       nav button{flex:auto;padding:6px}
       input{min-width:0;flex:1;font-size:16px}
-      form button{background:#17375d;color:white}
+      form button{background:#302d72;color:white}
       .caixa{margin:0 12px 10px;padding:10px;border:1px solid #cfd8e9;border-radius:14px;background:#fbfdff;font-size:14px}
       .caixa p{background:transparent;padding:0;margin:0 0 6px}
       #previaTexto{max-height:40dvh;overflow:auto}
       .caixa .linha{padding:6px 0 0;flex-wrap:wrap}
       code{font-size:12px;overflow-wrap:anywhere;user-select:all}
+      @media(max-width:359px){#abrir{right:6px;width:44px;height:44px;bottom:calc(10px + max(0px,env(safe-area-inset-bottom) - 6px))}}
       [hidden]{display:none!important}
     </style>
     <button id="abrir" aria-label="Abrir QUANTUM" aria-haspopup="dialog">Q</button>
     <dialog aria-label="QUANTUM">
       <header><div><b>QUANTUM</b><small id="sub">Consulta local às aulas</small></div><button id="fechar" aria-label="Fechar">×</button></header>
       <div id="modos" class="linha" role="group" aria-label="Modo">
-        <button id="modoAulas" aria-pressed="true">Aulas (sem internet)</button>
-        <button id="modoIA" aria-pressed="false">IA (com internet)</button>
+        <button id="modoAulas" aria-pressed="true">Minhas aulas</button>
+        <button id="modoIA" aria-pressed="false">IA online</button>
       </div>
       <select id="aula" aria-label="Escolher aula"></select>
       <div id="cfg" class="caixa" hidden>
@@ -278,7 +279,7 @@
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
     if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');
-    if (!log.children.length) mostrar('Modo Aulas: busco trechos em todas as aulas, sem internet e sem IA. Para revisar, escolha uma aula acima. A conversa some ao recarregar.');
+    if (!log.children.length) mostrar('Digite uma dúvida para buscar nas aulas ou escolha uma aula para revisar. Ao recarregar, a conversa desaparece.');
     ajustarModo(modo);
   };
   get('#fechar').onclick = () => { if (emCurso) emCurso.abort(); tela.close(); };

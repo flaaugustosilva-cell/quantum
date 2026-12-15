@@ -62,6 +62,12 @@ def _portas_em_escuta():
     """
     try:
         conexoes = psutil.net_connections(kind="inet")
+    except RuntimeError as erro:
+        # A API do Windows pode falhar sem informar a causa. Não inferir
+        # ausência de portas nem atribuir a falha a uma falta de permissão.
+        if str(erro) not in ("GetExtendedTcpTable failed", "GetExtendedUdpTable failed"):
+            raise
+        return {"permissao": None, "total": None, "lista": []}
     except (psutil.AccessDenied, PermissionError):
         return {"permissao": False, "total": 0, "lista": []}
     except (psutil.Error, OSError, ValueError, AttributeError) as erro:

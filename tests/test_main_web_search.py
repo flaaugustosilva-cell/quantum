@@ -124,7 +124,9 @@ class TestComandoPesquisaWeb(unittest.TestCase):
             resultado,
         )
 
-        pesquisar.assert_called_once_with(engine, "", servico="tavily")
+        # 02.1: fora da porta, a pesquisa só roda com um envio que sempre recusa.
+        pesquisar.assert_called_once_with(
+            engine, "", servico="tavily", post=main._envio_recusado_fora_da_porta)
         self.assertIn("Pesquisa web indisponível", saida)
         engine.gerar_resposta.assert_not_called()
 

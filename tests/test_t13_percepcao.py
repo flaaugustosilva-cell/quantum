@@ -13,6 +13,7 @@ import psutil
 
 import autorizacao
 import main
+import porta_acao
 import percepcao
 from tests.test_t18a_verificacao_cruzada import rodar
 
@@ -81,6 +82,26 @@ def com_psutil_falso(processos=PROCESSOS, portas=PORTAS):
 
 
 class TestEstadoSistema(unittest.TestCase):
+    def test_consulta_valida_sem_portas_e_distinta_de_falha(self):
+        with com_psutil_falso(portas=[]):
+            self.assertEqual(percepcao.estado_sistema()["portas"],
+                             {"permissao": True, "total": 0, "lista": []})
+
+    def test_tabela_windows_indisponivel_preserva_o_resto(self):
+        for mensagem in ("GetExtendedTcpTable failed", "GetExtendedUdpTable failed"):
+            with self.subTest(mensagem=mensagem), com_psutil_falso():
+                with patch.object(psutil, "net_connections", side_effect=RuntimeError(mensagem)):
+                    estado = percepcao.estado_sistema()
+                self.assertIsNone(estado["portas"]["permissao"])
+                self.assertIsNone(estado["portas"]["total"])
+                self.assertEqual(estado["portas"]["lista"], [])
+                self.assertTrue(estado["processos"])
+
+    def test_outro_erro_de_programacao_nao_e_ocultado(self):
+        with patch.object(psutil, "net_connections", side_effect=RuntimeError("outro")):
+            with self.assertRaisesRegex(RuntimeError, "outro"):
+                percepcao._portas_em_escuta()
+
     def test_formato_da_saida(self):
         with com_psutil_falso():
             estado = percepcao.estado_sistema()
@@ -244,7 +265,7 @@ class TestComandoSistema(unittest.TestCase):
             kwargs["arquivo_auditoria"] = arquivo
             return original(*args, **kwargs)
 
-        with patch.object(main, "PortaoAutorizacao", side_effect=portao_de_teste), \
+        with patch.object(porta_acao, "PortaoAutorizacao", side_effect=portao_de_teste), \
                 com_psutil_falso():
             return rodar(entradas, **extra)
 
@@ -260,6 +281,14 @@ class TestComandoSistema(unittest.TestCase):
         self.assertIn("Portas em escuta (4):", saida)
         self.assertIn("127.0.0.1:11434 — proc2.exe (PID 2)", saida)
 
+    def test_comando_sistema_sem_tabela_windows(self):
+        with patch.object(percepcao, "_portas_em_escuta",
+                          return_value={"permissao": None, "total": None, "lista": []}):
+            _, _, saida = self._rodar(["sistema"])
+        self.assertIn("Portas em escuta: consulta indisponível no Windows", saida)
+        self.assertIn("CPU: 23.5%", saida)
+        self.assertNotIn("Portas em escuta (0)", saida)
+
     def test_comando_sistema_sem_permissao_nas_portas(self):
         pasta = tempfile.TemporaryDirectory()
         self.addCleanup(pasta.cleanup)
@@ -270,7 +299,7 @@ class TestComandoSistema(unittest.TestCase):
             kwargs["arquivo_auditoria"] = arquivo
             return original(*args, **kwargs)
 
-        with patch.object(main, "PortaoAutorizacao", side_effect=portao_de_teste),                 com_psutil_falso(),                 patch.object(psutil, "net_connections",
+        with patch.object(porta_acao, "PortaoAutorizacao", side_effect=portao_de_teste),                 com_psutil_falso(),                 patch.object(psutil, "net_connections",
                              side_effect=psutil.AccessDenied()):
             _, _, saida = rodar(["sistema"])
         self.assertIn("Portas em escuta: sem permissão para ler", saida)
@@ -301,7 +330,7 @@ class TestComandoSistema(unittest.TestCase):
             arquivo = os.path.join(pasta.name, "a.jsonl")
             original = autorizacao.PortaoAutorizacao
             with patch.object(
-                main, "PortaoAutorizacao",
+                porta_acao, "PortaoAutorizacao",
                 side_effect=lambda *a, **k: original(
                     *a, **{**k, "arquivo_auditoria": arquivo}),
             ):

@@ -16,6 +16,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 import autorizacao
 import main
+from tests import porta_de_envios
 import modo_automatico
 import privacidade
 import tests  # noqa: F401 — garante isolamento de dados/
@@ -65,7 +66,7 @@ class TestSubidaModoAutomaticoNoPortao(BaseModoAutomatico):
 
     def test_ferramenta_subir_registrada_com_destino_simulacao_e_verificar(self):
         nucleo, _ = self.criar_nucleo()
-        definicao = nucleo.portao._registro.get(NOME_FERRAMENTA_SUBIDA)
+        definicao = nucleo.portao.ferramentas().get(NOME_FERRAMENTA_SUBIDA)
         self.assertIsNotNone(definicao)
         self.assertEqual(definicao.risco, "leitura_externa")
         self.assertEqual(definicao.destino, DESTINO_SUBIDA)
@@ -227,6 +228,11 @@ class TestSubidaModoAutomaticoNoPortao(BaseModoAutomatico):
                 self.assertFalse(ok_inv)
 
 
+def _envios_nuvem(caminho):
+    """Só as linhas `envio_nuvem` (desde o 02.1 o portão também registra a proposta)."""
+    return [r for r in _ler_auditoria(caminho) if r.get("evento") == "envio_nuvem"]
+
+
 class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
     """M2 / D2: verificação cruzada e Plano B gravam linha em `dados/quantum_auditoria.jsonl`."""
 
@@ -271,7 +277,7 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
 
     def test_plano_b_grava_destino_hash_motivo_e_resultado_sem_texto_claro(self):
         engine = engine_falso("ollama_nuvem")
-        portao = autorizacao.PortaoAutorizacao(arquivo_auditoria=self.arquivo_auditoria)
+        portao, envios = porta_de_envios(engine, arquivo_auditoria=self.arquivo_auditoria)
         estado = main.EstadoVerificacao()
         memoria = Memory(self.arquivo_memoria)
         pergunta = "Como funciona o ciclo de Krebs?"
@@ -281,10 +287,10 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
         with main.usar_canal(canal):
             resposta = main.responder_pelo_plano_b(
                 engine, "groq", pergunta, {"usuario": {}, "quantum": {}},
-                memoria, estado, portao=portao,
+                memoria, estado, portao=portao, envios=envios,
             )
         self.assertEqual(resposta, "Resposta do Groq.")
-        registros = _ler_auditoria(self.arquivo_auditoria)
+        registros = _envios_nuvem(self.arquivo_auditoria)
         self.assertEqual(len(registros), 1)
         reg = registros[0]
         self.assertEqual(reg["evento"], "envio_nuvem")
@@ -301,7 +307,7 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
     def test_plano_b_quando_reserva_falha_grava_erro_provedor(self):
         engine = engine_falso("ollama_nuvem")
         engine.provedores["groq"].gerar_resposta.side_effect = ErroProvedor("HTTP 503")
-        portao = autorizacao.PortaoAutorizacao(arquivo_auditoria=self.arquivo_auditoria)
+        portao, envios = porta_de_envios(engine, arquivo_auditoria=self.arquivo_auditoria)
         estado = main.EstadoVerificacao()
         memoria = Memory(self.arquivo_memoria)
 
@@ -309,10 +315,10 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
         with main.usar_canal(canal):
             resposta = main.responder_pelo_plano_b(
                 engine, "groq", "Pergunta científica?", {"usuario": {}, "quantum": {}},
-                memoria, estado, portao=portao,
+                memoria, estado, portao=portao, envios=envios,
             )
         self.assertIsNone(resposta)
-        registros = _ler_auditoria(self.arquivo_auditoria)
+        registros = _envios_nuvem(self.arquivo_auditoria)
         self.assertEqual(len(registros), 1)
         self.assertEqual(registros[0]["resultado"], "erro_provedor")
 
@@ -322,16 +328,16 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
         engine.verificar_com_outra_nuvem.return_value = OK
         estado = main.EstadoVerificacao()
         estado.avisados.add("groq")
-        portao = autorizacao.PortaoAutorizacao(arquivo_auditoria=self.arquivo_auditoria)
+        portao, envios = porta_de_envios(engine, arquivo_auditoria=self.arquivo_auditoria)
 
         pergunta = "Qual é a velocidade da luz no vácuo?"
         resposta_modelo = "Cerca de 299 792 458 m/s."
         status, _ = main.verificar_resposta(
             engine, pergunta, resposta_modelo, estado,
-            {"usuario": {}, "quantum": {}}, portao=portao,
+            {"usuario": {}, "quantum": {}}, portao=portao, envios=envios,
         )
         self.assertEqual(status, "ok")
-        registros = _ler_auditoria(self.arquivo_auditoria)
+        registros = _envios_nuvem(self.arquivo_auditoria)
         self.assertEqual(len(registros), 1)
         reg = registros[0]
         self.assertEqual(reg["evento"], "envio_nuvem")
@@ -350,11 +356,11 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
         engine.provedor_atual = "groq"
         estado = main.EstadoVerificacao()
         estado.avisados.add("groq")
-        portao = autorizacao.PortaoAutorizacao(arquivo_auditoria=self.arquivo_auditoria)
+        portao, envios = porta_de_envios(engine, arquivo_auditoria=self.arquivo_auditoria)
 
         status, _ = main.verificar_resposta(
             engine, "Meu CPF é 123.456.789-00. Explique o próton.", "Resposta.",
-            estado, {"usuario": {}, "quantum": {}}, portao=portao,
+            estado, {"usuario": {}, "quantum": {}}, portao=portao, envios=envios,
         )
         self.assertEqual(status, "nao_verificada")
         engine.verificar_com_outra_nuvem.assert_not_called()
@@ -362,8 +368,8 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
 
     def test_falha_auditoria_aborta_plano_b_e_verificacao_antes_da_rede(self):
         caminho_invalido = self.pasta.name  # diretório em vez de arquivo -> OSError ao abrir
-        portao = autorizacao.PortaoAutorizacao(arquivo_auditoria=caminho_invalido)
         engine = engine_falso("ollama_nuvem")
+        portao, envios = porta_de_envios(engine, arquivo_auditoria=caminho_invalido)
         estado = main.EstadoVerificacao()
         estado.avisados.add("ollama_nuvem")
         memoria = Memory(self.arquivo_memoria)
@@ -372,11 +378,11 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
         with main.usar_canal(canal):
             resp_plano_b = main.responder_pelo_plano_b(
                 engine, "groq", "Pergunta científica?", {"usuario": {}, "quantum": {}},
-                memoria, estado, portao=portao,
+                memoria, estado, portao=portao, envios=envios,
             )
             status_verif, detalhe_verif = main.verificar_resposta(
                 engine, "Pergunta científica?", "Resposta.", estado,
-                {"usuario": {}, "quantum": {}}, portao=portao,
+                {"usuario": {}, "quantum": {}}, portao=portao, envios=envios,
             )
         self.assertIsNone(resp_plano_b)
         engine.provedores["groq"].gerar_resposta.assert_not_called()
@@ -384,8 +390,8 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
         self.assertIn("auditoria", detalhe_verif)
 
     def test_ctrl_c_em_plano_b_e_verificacao_grava_interrompida_na_auditoria(self):
-        portao = autorizacao.PortaoAutorizacao(arquivo_auditoria=self.arquivo_auditoria)
         engine = engine_falso("ollama_nuvem")
+        portao, envios = porta_de_envios(engine, arquivo_auditoria=self.arquivo_auditoria)
         engine.provedores["groq"].gerar_resposta.side_effect = KeyboardInterrupt()
         estado = main.EstadoVerificacao()
         estado.avisados.add("ollama_nuvem")
@@ -396,20 +402,22 @@ class TestAuditoriaPlanoBEVerificacaoCruzada(unittest.TestCase):
             with self.assertRaises(KeyboardInterrupt):
                 main.responder_pelo_plano_b(
                     engine, "groq", "Pergunta 1?", {"usuario": {}, "quantum": {}},
-                    memoria, estado, portao=portao,
+                    memoria, estado, portao=portao, envios=envios,
                 )
 
         engine_verif = Mock()
         engine_verif.provedor_atual = "groq"
         engine_verif.verificar_com_outra_nuvem.side_effect = KeyboardInterrupt()
         estado.avisados.add("groq")
+        portao_verif, envios_verif = porta_de_envios(
+            engine_verif, arquivo_auditoria=self.arquivo_auditoria)
         with self.assertRaises(KeyboardInterrupt):
             main.verificar_resposta(
                 engine_verif, "Pergunta 2?", "Resposta.", estado,
-                {"usuario": {}, "quantum": {}}, portao=portao,
+                {"usuario": {}, "quantum": {}}, portao=portao_verif, envios=envios_verif,
             )
 
-        registros = _ler_auditoria(self.arquivo_auditoria)
+        registros = _envios_nuvem(self.arquivo_auditoria)
         self.assertEqual(len(registros), 2)
         self.assertEqual(registros[0]["origem"], "plano_b")
         self.assertEqual(registros[0]["resultado"], "interrompida")

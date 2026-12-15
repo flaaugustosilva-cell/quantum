@@ -130,6 +130,10 @@ seus testes:
   `CLAUDE.md`, `GEMINI.md`, `.claude/`, das sentinelas da suíte e do verificador), conferido por
   `tests/test_020_governanca.py`, que também proíbe qualquer módulo fora do `autorizacao.py` de tocar as
   partes internas do portão; `tests/sentinela_ambiente.py`; `ferramentas/verificar-antes-de-juntar.ps1`.
+- **Etapa 02, 02.1 (11/12/2026):** `porta_acao.py` (porta de ação: contrato único entre a cognição e o
+  portão, sem fallback quando a porta falha) + `tests/test_021_porta_acao.py`; `envios_reserva.py` (Plano B e
+  verificação cruzada como ferramentas do portão); `tests/transcricao_021.py` + `tests/test_021_transcricao.py`
+  e as transcrições em `tests/fixtures_021/` (comportamento de referência). Detalhes em `docs/etapa02_porta_acao.md`.
 
 ### Regras do portão (T12), que nenhuma mudança pode enfraquecer
 

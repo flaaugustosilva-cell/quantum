@@ -143,7 +143,7 @@ class TestChecarLink(PastaTemporaria):
         nucleo, canal = self.abrir()
         self.rodar(nucleo, canal, "checar link http://bit.ly/x")
         self.assertIn('"triar_link"', self.auditoria())
-        self.assertEqual(nucleo.portao._registro["triar_link"].risco, "leitura")
+        self.assertEqual(nucleo.portao.ferramentas()["triar_link"].risco, "leitura")
 
     def test_link_sensivel_nao_chega_ao_portao_nem_a_auditoria(self):
         for link, texto in [

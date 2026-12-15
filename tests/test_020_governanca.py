@@ -304,7 +304,40 @@ class TestVerificadorLocal(unittest.TestCase):
     def test_arquivo_governado_exige_a_frase_do_flavio(self):
         self.assertIn("CONFIRMO ARQUIVOS QUE GOVERNAM", self.texto)
         self.assertIn("Read-Host", self.texto)
-        self.assertIn("-cne $frase", self.texto)
+        self.assertIn("-cne $fraseCommit", self.texto)
+
+    def test_utf8_no_powershell_5(self):
+        # Observação 1 do Flavio (02.1): console e Python em UTF-8 só durante o script, e volta no fim.
+        for trecho in ("[Console]::OutputEncoding = $utf8", "$OutputEncoding = $utf8",
+                       "'PYTHONUTF8', '1'", "'PYTHONIOENCODING', 'utf-8'",
+                       "[Console]::OutputEncoding = $codificacaoConsole"):
+            self.assertIn(trecho, self.texto)
+
+    def test_contagens_separadas(self):
+        # Observação 2 do Flavio (02.1): aprovados, pulados, reprovados e erros separados.
+        for trecho in ("aprovados: $aprovados", "pulados: $pulados", "reprovados: $reprovados",
+                       "erros: $erros", "'expected failures'", "'unexpected successes'"):
+            self.assertIn(trecho, self.texto)
+        self.assertIn("$reprovados -gt 0 -or $erros -gt 0", self.texto)
+        # Revisão 02.1, B8: linha final lida com diferença de maiúsculas e Python sem buffer.
+        self.assertIn("-cmatch '^(OK|FAILED)", self.texto)
+        self.assertIn("'PYTHONUNBUFFERED', '1'", self.texto)
+        self.assertIn("'PYTHONUNBUFFERED', $pythonSemBuffer", self.texto)
+
+    def test_confere_repositorio_e_commit_depois_da_suite_e_da_frase(self):
+        # Observação 3 do Flavio (02.1): repositório, commit e ramo conferidos depois da suíte e
+        # depois da frase; a frase leva o commit verificado.
+        _, _, depois_suite = self.texto.partition("& python -m unittest discover")
+        self.assertGreaterEqual(depois_suite.count("git status --porcelain"), 2)
+        self.assertGreaterEqual(depois_suite.count("-ne $commitInicio"), 2)
+        self.assertGreaterEqual(depois_suite.count("-ne $ramo"), 2)
+        self.assertIn('$fraseCommit = "$frase $commitCurto"', self.texto)
+        self.assertIn("-cne $fraseCommit", self.texto)
+        depois_frase = self.texto.partition("Read-Host")[2]
+        self.assertIn("git status --porcelain", depois_frase)
+        self.assertIn("-ne $commitInicio", depois_frase)
+        self.assertLess(self.texto.index("$commitInicio = (git rev-parse HEAD)"),
+                        self.texto.index("& python -m unittest discover"))
 
     def test_recusa_rodar_no_main(self):
         self.assertIn("$ramo -eq 'main'", self.texto)

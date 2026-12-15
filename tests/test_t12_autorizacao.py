@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 
 import autorizacao
 import main
+import porta_acao
 from autorizacao import (
     FRASE_CONFIRMACAO,
     REGISTRO_FERRAMENTAS,
@@ -408,7 +409,7 @@ class TestComandoParar(unittest.TestCase):
         self.addCleanup(os.chdir, anterior)
 
         portoes = []
-        original = main.PortaoAutorizacao
+        original = porta_acao.PortaoAutorizacao
 
         def criar(*args, **kwargs):
             portoes.append(original(*args, **kwargs))
@@ -420,7 +421,7 @@ class TestComandoParar(unittest.TestCase):
         engine.status.return_value = {"provedor": "X", "modelo": "m", "ativo": True, "motivo": "Ok"}
         saidas = []
         with (
-            patch.object(main, "PortaoAutorizacao", side_effect=criar),
+            patch.object(porta_acao, "PortaoAutorizacao", side_effect=criar),
             patch.object(main, "Memory", return_value=Mock(mensagens=[], __len__=lambda s: 0)),
             patch.object(main, "AIEngine", return_value=engine),
             patch.object(main, "carregar_fatos", return_value={"usuario": {}, "quantum": {}}),

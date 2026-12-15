@@ -18,6 +18,7 @@ import consulta_cve as cve
 import fontes_cientificas
 import autorizacao
 import main
+import porta_acao
 import provedores
 from tests.test_t18a_verificacao_cruzada import rodar
 from tests.test_t17_fontes_cientificas import resposta_http
@@ -256,7 +257,7 @@ class TestComandoNoTerminal(unittest.TestCase):
             kwargs["arquivo_auditoria"] = arquivo
             return original(*args, **kwargs)
 
-        with patch.object(main, "buscar_cve", buscador),                 patch.object(main, "PortaoAutorizacao", side_effect=portao_de_teste):
+        with patch.object(main, "buscar_cve", buscador),                 patch.object(porta_acao, "PortaoAutorizacao", side_effect=portao_de_teste):
             memoria, engine, saida = rodar(entradas, provedor_inicial=provedor)
         return memoria, engine, saida, buscador
 

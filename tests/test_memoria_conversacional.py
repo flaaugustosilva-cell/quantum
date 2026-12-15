@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import main
+from tests import entradas_aprovando_envios
 from memory import (
     MAX_MENSAGENS_RECENTES,
     Memory,
@@ -95,7 +96,7 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
                 return_value={"usuario": {}, "quantum": {"nome": "QUANTUM"}},
             ),
             patch.object(main, "salvar_fatos"),
-            patch("builtins.input", side_effect=[*perguntas, "sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios([*perguntas, "sair"])),
             patch("builtins.print"),
         ):
             main.main()
@@ -203,7 +204,7 @@ class TestConversaMultiTurnoLocal(BaseMemoriaReal):
                 "carregar_fatos",
                 return_value={"usuario": {}, "quantum": {"nome": "QUANTUM"}},
             ),
-            patch("builtins.input", side_effect=entradas),
+            patch("builtins.input", side_effect=entradas_aprovando_envios(entradas)),
             patch("builtins.print"),
         ):
             main.main()
@@ -264,7 +265,7 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
             patch.object(main, "AIEngine", return_value=engine),
             patch.object(main, "carregar_fatos", return_value=fatos),
             patch.object(main, "salvar_fatos"),
-            patch("builtins.input", side_effect=[*entradas, "sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios([*entradas, "sair"])),
             patch("builtins.print"),
         ):
             main.main()

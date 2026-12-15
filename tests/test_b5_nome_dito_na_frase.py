@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 
 import analise_nuvem
 import main
+from tests import entradas_aprovando_envios, porta_de_envios
 from ai_engine import ErroProvedor
 from memory import Memory
 from tests.test_t11_plano_b import engine_falso
@@ -236,8 +237,11 @@ class TestVerificadorDireto(unittest.TestCase):
         self.estado.avisados.add("groq")
 
     def verificar(self, fatos, pergunta, resposta="O próton tem carga +1."):
+        # 02.1: a verificação só sai pela porta de ação (aqui o Flavio aprova).
+        porta, envios = porta_de_envios(self.engine)
         return main.verificar_resposta(
-            self.engine, pergunta, resposta, self.estado, fatos
+            self.engine, pergunta, resposta, self.estado, fatos,
+            portao=porta, envios=envios,
         )
 
     def test_nome_em_outra_grafia_nao_vai_ao_verificador(self):
@@ -404,7 +408,7 @@ class TestPlanoB(unittest.TestCase):
             patch.object(main, "AIEngine", return_value=self.engine),
             patch.object(main, "carregar_fatos", return_value=self.fatos),
             patch.object(main, "salvar_fatos"),
-            patch("builtins.input", side_effect=[*entradas, "sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios([*entradas, "sair"])),
             patch(
                 "builtins.print",
                 side_effect=lambda *a, **k: self.saidas.append(" ".join(map(str, a))),

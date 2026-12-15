@@ -123,6 +123,23 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   Modo local: `nao_verificada`, nada é enviado. Registros antigos com
   `provider` `gemini` ou `mistral` (serviços removidos) continuam no arquivo,
   mas nunca vão a nenhum serviço.
+- **Pela porta de ação (Etapa 02, 02.1, v1.52.0):** a verificação cruzada e o Plano B passam a ser
+  ferramentas do portão (`verificacao_cruzada_groq`, `verificacao_cruzada_ollama_nuvem`, `plano_b_groq`,
+  `plano_b_ollama_nuvem`, tipo `leitura_externa`, em `envios_reserva.py`). Os filtros acima continuam
+  valendo antes; depois deles o portão mostra o destino, o tamanho e o SHA-256 do texto exato e pergunta
+  `s/n`. Em todos os casos de não execução nada é enviado e não existe caminho alternativo que envie: com `n`,
+  Ctrl+D, porta ausente ou freio antes da proposta, a verificação fica `nao_verificada`; com falha da porta,
+  auditoria indisponível ou outra recusa do portão, fica `indisponivel`; o Plano B fica sem resposta. Ctrl+C no
+  `s/n` continua sendo interrupção ("Verificação interrompida" / "Resposta interrompida").
+  O texto enviado é o mesmo da v1.51.2 (conferido pela transcrição em `tests/fixtures_021/`). A linha
+  `envio_nuvem` da P3 continua sendo gravada, agora junto com a linha do portão. A aprovação cobre o
+  SHA-256 do texto inteiro (`hash_conteudo`), o modelo e o destino; se algo mudar entre a aprovação e o
+  envio, nada sai. Se o envio começou e o resultado não pôde ser confirmado, a linha `envio_nuvem` diz
+  `indeterminado` e nada é repetido. A auditoria do portão passa a guardar também o SHA-256 do texto
+  inteiro (que inclui o contexto daquela nuvem) e o nome do modelo; nunca o texto.
+- **Chat direto na nuvem (02.1, revisão do Flavio):** `usar nuvem`/`usar groq` mostra a cada troca o que
+  passa a sair. Com o freio (`parar`) acionado, sem a porta de ação ou com a porta sem resposta, o chat no
+  modo de nuvem não envia nem grava nada e pede `usar local`.
 - **Plano B entre nuvens (T11, etapa 1; auditoria na P3, v1.33.3):** em modo de nuvem, se o serviço
   atual falhar por motivo temporário (HTTP 402, 429, 5xx ou demora), só a
   pergunta atual vai ao outro serviço de nuvem (`RESERVA_DE` em

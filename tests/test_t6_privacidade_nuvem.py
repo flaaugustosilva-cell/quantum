@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 
 import ai_engine
 import main
+from tests import entradas_aprovando_envios
 from ai_engine import AIEngine, ErroProvedor
 from memory import MAX_MENSAGENS_RECENTES, Memory
 
@@ -260,7 +261,7 @@ class TestFluxoMainComNuvem2(unittest.TestCase):
             patch.object(main, "AIEngine", return_value=engine),
             patch.object(main, "carregar_fatos", return_value=self.fatos),
             patch.object(main, "salvar_fatos"),
-            patch("builtins.input", side_effect=[*entradas, "sair"]),
+            patch("builtins.input", side_effect=entradas_aprovando_envios([*entradas, "sair"])),
             patch("builtins.print"),
         ):
             main.main()
@@ -361,7 +362,9 @@ class TestAvisoPesquisaWeb(unittest.TestCase):
             patch.object(main, "AIEngine", return_value=engine),
             patch.object(main, "carregar_fatos", return_value={"usuario": {}, "quantum": {}}),
             patch.object(main, "pesquisar_web", side_effect=registrar_pesquisa),
-            patch("builtins.input", side_effect=["pesquisar consulta", "s", "sair"]),
+            # 02.1: um "s" que vire conversa na nuvem leva à verificação cruzada, que
+            # agora pede s/n; o Flavio a aprova aqui.
+            patch("builtins.input", side_effect=entradas_aprovando_envios(["pesquisar consulta", "s", "sair"])),
             patch("builtins.print", side_effect=lambda *a, **k: eventos.append(("print", " ".join(map(str, a))))),
         ):
             main.main()

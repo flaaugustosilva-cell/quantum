@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import main
+from tests import entradas_aprovando_envios
 from ai_engine import AIEngine, GroqProvider
 from tests.test_main_verifier import MemoriaFake
 from verifier import montar_prompt_verificacao
@@ -38,7 +39,7 @@ def rodar(entradas, provedor_inicial="local", historico=None, fatos=None,
         }),
         # Nunca grava os fatos reais: "Meu nome é…" num teste chamaria salvar_fatos.
         patch.object(main, "salvar_fatos"),
-        patch("builtins.input", side_effect=list(entradas) + ["sair"]),
+        patch("builtins.input", side_effect=entradas_aprovando_envios(list(entradas) + ["sair"])),
         patch("builtins.print") as impressao,
     ):
         main.main()

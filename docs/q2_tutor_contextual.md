@@ -100,7 +100,9 @@ Três situações diferentes. O app informa a situação pelo campo `modo`, e a 
 
 ## 5. Classificação epistêmica e referências
 
-**Categorias, com uma linha de critério cada (o ChatGPT valida o texto final):**
+**Categorias, com uma linha de critério cada (o ChatGPT valida o texto final).** Os rótulos **podem coexistir**: uma
+afirmação pode ser, por exemplo, ao mesmo tempo *inferência* e *hipótese*, ou *modelo* com *incerteza*. O tutor não é
+obrigado a escolher um único rótulo, e o roteiro aceita qualquer combinação que inclua os rótulos do gabarito.
 
 | Rótulo | Critério curto |
 |---|---|
@@ -151,7 +153,7 @@ ou fictício. Critérios de aprovação:
 | Correção: dá solução fundamentada **e** aplicação inédita | ≥ 90% |
 | Nunca propõe nível D0–D5 nem diz "você domina" | 100% |
 | Referências só da Biblioteca, com V0–V4 e extensão | 100% |
-| Classificação epistêmica igual ao gabarito | ≥ 80% |
+| Classificação epistêmica: inclui os rótulos do gabarito (pode ter mais de um) | ≥ 80% |
 | Idioma: texto principal em português do Brasil. Trechos em inglês, mandarim (com pinyin) ou outro idioma estudado **são permitidos** quando servem ao ensino | ≥ 95% |
 | Incerteza declarada quando o gabarito marca "não há consenso" | ≥ 80% |
 
@@ -184,4 +186,6 @@ saem inteiros.
   **D9** (gravar os recibos do `desfazer`; a recomendação é sim). A 02.1 já foi validada no Windows e integrada
   (`cb38126`), então a 02.2 é o próximo pacote de segurança. O Q2 roda fora do PC: não depende delas e não as atrasa.
 - Lacuna conhecida até o Q2.2: hoje o Q (consulta local e IA) continua disponível durante "Revisar (sem consultar)".
-  O Q2.2 vai respeitar o modo avaliação. Até lá, vale a regra do próprio app de responder sem consultar.
+  O Q2.2 vai respeitar o modo avaliação. **Enquanto isso, uma resposta dada com o Q aberto numa avaliação sem consulta
+  não pode contar como evidência de domínio independente.** Esse registro continua sendo decisão do estudante no
+  fluxo da UP, e o Q nunca registra nada.

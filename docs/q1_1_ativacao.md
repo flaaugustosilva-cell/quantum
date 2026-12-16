@@ -119,6 +119,19 @@ Depois da primeira pergunta, **Testar a ponte** mostra a cota que a própria Gro
   do PC.
 - Há um teste para cada um desses pontos.
 
+**7. O que "Não perguntar de novo nesta conversa" cobre (e o que não cobre).** Conferido no código e testado:
+- **Cobre só** as próximas perguntas que você digitar e enviar nesta conversa. Elas vão junto com o código e o título da
+  aula escolhida e com um trecho dessa aula, que é conteúdo público do curso.
+- **A prévia volta sempre que:**
+  - houver texto selecionado na tela, que pode conter anotação sua;
+  - o endereço da ponte mudar, ou seja, outro destinatário;
+  - você começar uma conversa nova.
+- **Nunca vão, com ou sem a opção:** progresso, respostas, anotações, domínio, revisões, XP ou qualquer chave `up_*`.
+- Se você trocar a aula no meio da conversa, o trecho da nova aula vai sem prévia. É conteúdo público, igual ao da
+  anterior.
+- Quando o Q2 passar a mandar algo do estudante (por exemplo, a resposta de um exercício), cada envio desse tipo terá
+  confirmação própria. A opção não vai valer para ele.
+
 ## Limites do plano gratuito (conferidos em 16/12/2026)
 
 | Serviço | Limite | O que acontece ao passar |
@@ -131,6 +144,18 @@ Fontes: [limites da Groq](https://console.groq.com/docs/rate-limits), [seus dado
 [contrato da Groq](https://console.groq.com/docs/legal/services-agreement),
 [limites dos Workers](https://developers.cloudflare.com/workers/platform/limits/),
 [Rate Limiting dos Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
+
+## Contagem de testes (cada número e a versão a que corresponde)
+
+| Versão | Python | Ponte | App |
+|---|---|---|---|
+| `main` `ecd8217` (antes do Q1.1) | 3.199 | 19 (Q1) | 91 |
+| `q1-1-ativacao-r2` e PR público 16, versão final desta rodada | 3.199 | 38 (com ponta a ponta) | 96 |
+| `q2-0-contexto` (Q1.1 + Q2.0) | 3.199 | 38 | 99 |
+
+O PR 16 tem os mesmos testes do app que o `q1-1-ativacao-r2`, porque é gerado da mesma fonte pelo espelho. Os testes da
+ponte ficam só no privado. Locais e CI rodam os mesmos testes. **Nenhum deles usa a Cloudflare, a Groq ou um Android
+reais**: são testes locais e simulações. O funcionamento real só é comprovado pelo roteiro `docs/q1_1_validacao.md`.
 
 ## O que mudou no código (Q1.1)
 
@@ -147,8 +172,8 @@ Fontes: [limites da Groq](https://console.groq.com/docs/rate-limits), [seus dado
   - conversa enviada de até 7 mil caracteres.
   - Continuam iguais: prévia, Parar, texto puro, offline e fora do backup.
 - **Testes:**
-  - ponte 32/32, incluindo um teste **ponta a ponta**: app real → código real da ponte → Groq simulada;
-  - app 95/95.
+  - ponte 38/38, incluindo um teste **ponta a ponta**: app real → código real da ponte → Groq simulada;
+  - app 96/96 (tabela acima).
   - Nenhum deles prova que a Cloudflare, a Groq ou o Android reais funcionam.
 
 ## Riscos que continuam

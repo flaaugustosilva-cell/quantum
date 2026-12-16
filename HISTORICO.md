@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+- **Q1.1 · Preparar a ativação da IA do botão Q (16/12/2026, ramo `q1-1-ativacao`, aguarda revisão e o Flavio ligar as contas)** — Ponte: `GET /v1/estado` (diz o passo que falta, sem chamar a Groq), padrões de origem e modelo, limites ajustados ao plano gratuito atual da Groq (100/dia), aviso de espera por `retry-after`. App: "Testar a ponte" e "Copiar impressão". Espelho registrado no público 12263c7. Ponte 27/27, app 90/90; revisão 0 crítico/alto. Previsto 70–85%. Guia: `docs/q1_1_ativacao.md`; plano do Q2: `docs/q2_tutor_contextual.md`.
+
 - **Universidade Pessoal · Interface mínima e Documentos v1.1 (16/12/2026, mesmo ramo, aguarda validação)** — App conferido com os Documentos 01–03 v1.1: currículo idêntico; documentos, retomada do M01 e Continuar atualizados; PELA em cada aula; título único; selo de XP repetido e cópia duplicada na Biblioteca removidos. Pendente do Flavio: objetivos formais das unidades (sem eles o domínio por objetivo fica em NA) e roteiro de leitura por fonte. App 91/91. Previsto 80–90%.
 
 - **Universidade Pessoal · Lição de idiomas em modo foco (15/12/2026, ramo `claude/up-interface-licao`, aguarda validação)** — Durante a lição somem a barra de baixo, o seletor de idioma e o Q (trocar de idioma no meio descartava a lição sem aviso); Verificar fixo embaixo, Continuar sempre à vista, cada questão começa do topo; "Começar" não cobre a faixa da unidade; botões de idioma com 44 px; janela do Q alinhada à coluna no computador. Teste novo de navegador; app 89/89, suíte 3199 OK. Previsto 80–90%.

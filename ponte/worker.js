@@ -10,14 +10,21 @@
 // - Limite por minuto por aparelho; tamanho máximo de pedido e de resposta; desligamento imediato (PONTE_LIGADA).
 // - Nada é registrado: nenhuma chamada ao console, nenhuma gravação. O texto da conversa só existe durante o pedido.
 // - Erros nunca devolvem o corpo da resposta da Groq (pode conter detalhes internos).
+//
+// Q1.1 (16/12/2026): GET /v1/estado diz, sem chamar a Groq e sem custo, qual passo da configuração falta;
+// ORIGENS e MODELO têm valor padrão no código (menos variáveis para colar no painel); o aviso de limite da Groq
+// separa "espere um minuto" de "acabou o limite de hoje" pelo cabeçalho retry-after.
+// Plano gratuito da Groq conferido em 16/12/2026: 10 pedidos/min, 100/dia, 8 mil tokens/min, 200 mil/dia por modelo.
 
 export const VERSAO = 'qp/1';
+export const ORIGEM_PADRAO = 'https://flaaugustosilva-cell.github.io';
 export const MODELOS_PERMITIDOS = Object.freeze(['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b']);
 export const MODELO_PADRAO = 'openai/gpt-oss-120b';
 export const MODELO_RESERVA = 'openai/gpt-oss-20b';
 const URL_GROQ = 'https://api.groq.com/openai/v1/chat/completions';
 export const LIMITES = Object.freeze({
-  corpoBytes: 24000, mensagens: 12, textoMensagem: 2000, textoTotal: 12000, trecho: 3000,
+  // textoTotal 8000 (era 12000): com 8 mil tokens/min no plano gratuito, um pedido longo travava o minuto inteiro.
+  corpoBytes: 24000, mensagens: 12, textoMensagem: 2000, textoTotal: 8000, trecho: 3000,
   tituloAula: 200, respostaTokens: 900, tempoMs: 25000,
 });
 const NIVEIS = Object.freeze({
@@ -43,6 +50,15 @@ function erro(codigo, mensagem, status, origem) {
 
 function lista(texto) {
   return String(texto || '').split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function origensPermitidas(env) {
+  const l = lista(env.ORIGENS);
+  return l.length ? l : [ORIGEM_PADRAO];
+}
+
+function limiteDiario(env) {
+  return Math.max(1, Number(env.LIMITE_DIARIO) || 90);
 }
 
 async function sha256hex(texto) {
@@ -82,7 +98,7 @@ export function _zerarContagens() { contagens.clear(); diarias.clear(); }
 // Teto diário APROXIMADO (por cópia da ponte em memória; várias cópias somam). Serve de freio, não de garantia:
 // a garantia de custo zero é manter as contas da Groq e da Cloudflare sem cartão.
 function dentroDoDia(impressao, env, agora) {
-  const maximo = Math.max(1, Number(env.LIMITE_DIARIO) || 200);
+  const maximo = limiteDiario(env);
   const dia = Math.floor(agora / 86400000);
   const atual = diarias.get(impressao);
   if (!atual || atual.dia !== dia) { diarias.set(impressao, { dia, n: 1 }); return true; }
@@ -95,7 +111,7 @@ async function dentroDoLimite(impressao, env, agora) {
     const { success } = await env.LIMITE.limit({ key: impressao });
     return success;
   }
-  const maximo = Math.max(1, Number(env.LIMITE_POR_MINUTO) || 8);
+  const maximo = Math.max(1, Number(env.LIMITE_POR_MINUTO) || 6);
   const minuto = Math.floor(agora / 60000);
   const atual = contagens.get(impressao);
   if (!atual || atual.minuto !== minuto) { contagens.set(impressao, { minuto, n: 1 }); return true; }
@@ -183,7 +199,14 @@ async function chamarGroq(modelo, mensagens, env, buscar) {
       body: JSON.stringify(corpoGroq(modelo, mensagens)),
       signal: controle.signal,
     });
-    if (!r.ok) return { falha: r.status === 429 ? 'limite' : 'provedor', status: r.status };
+    if (r.status === 429) {
+      // retry-after curto = limite por minuto; longo ou ausente = limite do dia (ou não dá para saber).
+      const espera = Number(r.headers.get('retry-after'));
+      return Number.isFinite(espera) && espera > 0 && espera <= 120
+        ? { falha: 'limite_minuto', espera: Math.ceil(espera), status: 429 }
+        : { falha: 'limite', status: 429 };
+    }
+    if (!r.ok) return { falha: 'provedor', status: r.status };
     const dados = await r.json();
     const conteudo = dados && dados.choices && dados.choices[0] && dados.choices[0].message && dados.choices[0].message.content;
     if (typeof conteudo !== 'string' || !conteudo.trim()) return { falha: 'vazia', status: 502 };
@@ -200,17 +223,18 @@ export async function atender(pedido, env, opcoes = {}) {
   const buscar = opcoes.buscar || fetch;
   const agora = opcoes.agora || Date.now();
   const origem = pedido.headers.get('origin') || '';
-  const origemOk = lista(env.ORIGENS).includes(origem);
+  const origemOk = origensPermitidas(env).includes(origem);
   const permitida = origemOk ? origem : null;
   const caminho = new URL(pedido.url).pathname;
 
   if (pedido.method === 'OPTIONS') {
     if (!origemOk) return new Response(null, { status: 403 });
     return new Response(null, { status: 204, headers: {
-      'access-control-allow-origin': origem, 'access-control-allow-methods': 'POST',
+      'access-control-allow-origin': origem, 'access-control-allow-methods': 'GET, POST',
       'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '600', vary: 'Origin',
     } });
   }
+  if (caminho === '/v1/estado') return estado(pedido, env, permitida, origemOk);
   if (caminho !== '/v1/conversa') return erro('nao_encontrado', 'Caminho desconhecido.', 404, permitida);
   if (pedido.method !== 'POST') return erro('metodo', 'Use POST.', 405, permitida);
   if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);
@@ -238,10 +262,25 @@ export async function atender(pedido, env, opcoes = {}) {
     r = await chamarGroq(MODELO_RESERVA, mensagens, env, buscar);
     modelo = MODELO_RESERVA;
   }
+  if (r.falha === 'limite_minuto') return erro('limite_minuto', `Limite por minuto do plano gratuito. Espere uns ${r.espera} segundos (se continuar, pode ser o limite do dia).`, 429, permitida);
   if (r.falha === 'limite') return erro('limite_provedor', 'O limite gratuito de hoje acabou. A consulta às aulas continua funcionando.', 429, permitida);
   if (r.falha === 'tempo') return erro('tempo_esgotado', 'A IA demorou demais. Tente de novo.', 504, permitida);
   if (r.falha) return erro('provedor_indisponivel', 'A IA não respondeu agora. A consulta às aulas continua funcionando.', 502, permitida);
   return resposta({ versao: VERSAO, resposta: r.resposta, modelo, uso: r.uso }, 200, permitida);
+}
+
+// Diagnóstico da configuração (Q1.1). Não chama a Groq, não lê corpo, não conta no limite de perguntas e nunca
+// devolve a chave nem as impressões: só diz, em sim/não, qual passo falta. Só responde ao endereço do app.
+async function estado(pedido, env, permitida, origemOk) {
+  if (pedido.method !== 'GET') return erro('metodo', 'Use GET.', 405, permitida);
+  if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);
+  // Sem token válido, nada sobre a configuração (revisão Q1.1, M1): só "falta o aparelho".
+  if (!(await autorizado(pedido, env))) return resposta({ versao: VERSAO, falta: 'aparelho', aparelho_autorizado: false }, 200, permitida);
+  const ligada = env.PONTE_LIGADA === 'sim';
+  const comChave = !!env.GROQ_API_KEY;
+  const falta = !comChave ? 'chave' : !ligada ? 'ligar' : null;
+  return resposta({ versao: VERSAO, ligada, chave_configurada: comChave, aparelho_autorizado: true, falta,
+    modelo: MODELOS_PERMITIDOS.includes(env.MODELO) ? env.MODELO : MODELO_PADRAO, limite_diario: limiteDiario(env) }, 200, permitida);
 }
 
 export default {

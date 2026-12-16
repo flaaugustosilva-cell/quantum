@@ -15,7 +15,8 @@
   if (!aulas.length || document.getElementById('up-q')) return;
 
   const CHAVE_PONTE = 'quantum_ponte_v1';
-  const LIM = { historico: 10, texto: 2000, total: 11000, trecho: 3000 };
+  // total 7000 (era 11000): a ponte aceita até 8000, para caber no limite por minuto do plano gratuito da Groq.
+  const LIM = { historico: 10, texto: 2000, total: 7000, trecho: 3000 };
 
   const host = document.createElement('div');
   host.id = 'up-q';
@@ -70,6 +71,8 @@
         <div id="cfgPronto" hidden>
           <p>Copie esta impressão e cole na variável <b>TOKENS_SHA256</b> da ponte, no painel da Cloudflare. Ela não é segredo.</p>
           <p><code id="cfgImpressao"></code></p>
+          <div class="linha"><button id="cfgCopiar">Copiar impressão</button><button id="cfgTestar">Testar a ponte</button></div>
+          <p id="cfgEstado" role="status"></p>
         </div>
         <div class="linha"><button id="cfgDesligar" hidden>Desligar a IA neste aparelho</button></div>
       </div>
@@ -158,6 +161,7 @@
   async function mostrarConfig() {
     const p = lerPonte();
     get('#cfg').hidden = false;
+    get('#cfgEstado').textContent = '';
     get('#cfgDesligar').hidden = !p;
     get('#cfgPronto').hidden = !p;
     if (p) { get('#cfgUrl').value = p.url; get('#cfgImpressao').textContent = await impressao(p.token); }
@@ -264,7 +268,8 @@
         mostrar(corpo.resposta, 'ia');
         historico = pedido.mensagens.concat([{ papel:'quantum', texto: corpo.resposta.slice(0, LIM.texto) }]);
       } else {
-        mostrar((typeof corpo.mensagem === 'string' ? corpo.mensagem.slice(0,200) : 'A IA não respondeu agora.') + ' A consulta às aulas continua funcionando.', 'aviso');
+        const msg = typeof corpo.mensagem === 'string' ? corpo.mensagem.slice(0,200) : 'A IA não respondeu agora.';
+        mostrar(/consulta às aulas continua/.test(msg) ? msg : msg + ' A consulta às aulas continua funcionando.', 'aviso');
       }
     } catch (e) {
       if (controle === emCurso) mostrar('Não consegui falar com a ponte. A consulta às aulas continua funcionando.', 'aviso');
@@ -296,6 +301,35 @@
     await mostrarConfig();
     get('#iaOpcoes').hidden = modo !== 'ia';
     mostrar('Pronto neste aparelho. Falta colar a impressão na ponte (painel da Cloudflare). Depois é só perguntar.');
+  };
+  get('#cfgCopiar').onclick = async () => {
+    const t = get('#cfgImpressao').textContent;
+    try { await navigator.clipboard.writeText(t); get('#cfgEstado').textContent = 'Impressão copiada.'; }
+    catch (e) { get('#cfgEstado').textContent = 'Não consegui copiar: toque e segure a impressão para copiar.'; }
+  };
+  // Q1.1: diagnóstico. Só vai o código do aparelho (como em toda pergunta); nenhuma pergunta, aula ou dado de estudo.
+  const FALTA = {
+    chave: 'Falta a chave da Groq na ponte: cadastre-a como segredo (Secret) no painel da Cloudflare, com o nome indicado no guia.',
+    aparelho: 'A ponte ainda não reconhece este aparelho: cole a impressão acima na variável TOKENS_SHA256 e salve (pode levar alguns segundos).',
+    ligar: 'Falta ligar: crie a variável PONTE_LIGADA com o valor sim.',
+  };
+  get('#cfgTestar').onclick = async () => {
+    const p = lerPonte(), saida = get('#cfgEstado'), botao = get('#cfgTestar');
+    if (!p || botao.disabled) return;
+    if (!navigator.onLine) { saida.textContent = 'Sem internet agora.'; return; }
+    saida.textContent = 'Testando…';
+    botao.disabled = true;
+    try {
+      const r = await fetch(p.url + '/v1/estado', { method:'GET', redirect:'error', credentials:'omit', cache:'no-store',
+        headers: { authorization: 'Bearer ' + p.token }, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+      const e = await r.json().catch(() => ({}));
+      if (!mesmaPonte(p, lerPonte())) { saida.textContent = ''; return; }  // desligada ou trocada durante o teste
+      if (!r.ok || e.versao !== 'qp/1') saida.textContent = 'A ponte respondeu de um jeito inesperado. Confira o endereço e se o código colado é o mais novo.';
+      else if (e.falta && FALTA[e.falta]) saida.textContent = FALTA[e.falta];
+      else saida.textContent = 'Tudo pronto. Limite de ' + (Number(e.limite_diario) || '') + ' perguntas por dia. Já pode perguntar.';
+    } catch (err) {
+      if (mesmaPonte(p, lerPonte())) saida.textContent = 'Não consegui falar com a ponte. Confira o endereço (https://….workers.dev) e a internet.';
+    } finally { botao.disabled = false; }
   };
   get('#cfgDesligar').onclick = () => {
     localStorage.removeItem(CHAVE_PONTE);

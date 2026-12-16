@@ -10,6 +10,7 @@
  "pendentes": [
   "CHANGELOG.md",
   "README.md",
+  "app/backup.js",
   "app/consulta.js",
   "app/trilha.js",
   "app/universidade.js",
@@ -22,6 +23,7 @@
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",
+  "manifest.webmanifest",
   "testes/navegador/consulta-ia.test.js",
   "testes/navegador/consulta.test.js",
   "testes/navegador/interface.test.js",

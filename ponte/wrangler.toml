@@ -19,5 +19,5 @@ invocation_logs = false
 PONTE_LIGADA = "nao"
 MODELO = "openai/gpt-oss-120b"
 ORIGENS = "https://flaaugustosilva-cell.github.io"
-LIMITE_POR_MINUTO = "8"
-LIMITE_DIARIO = "200"
+LIMITE_POR_MINUTO = "6"
+LIMITE_DIARIO = "90"

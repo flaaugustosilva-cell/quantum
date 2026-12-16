@@ -1,4 +1,4 @@
-# Q1.1 — Ligar a IA do botão Q (guia do Flavio)
+# Q1.1 — Ligar a IA do botão Q (guia do Flavio e avaliação de segurança)
 
 Pacote Q1.1, 16/12/2026. Ramo `q1-1-ativacao`. Este guia substitui a seção "O que só você pode fazer" do
 `docs/q1_ponte_ia.md`. **Tudo pode ser feito pelo celular**, sem o notebook. Leva uns 15 minutos.
@@ -6,95 +6,155 @@ Pacote Q1.1, 16/12/2026. Ramo `q1-1-ativacao`. Este guia substitui a seção "O 
 Ciclo e autonomia: **compreender / investigar** (a IA explica conteúdo). Nível **0–1**: a IA só conversa; não grava
 registros, não executa ações e não fala com o QUANTUM do PC. Nada aqui muda o núcleo, o portão ou as etapas 02.2–02.4.
 
-## Antes de começar: o que é seu e o que nunca passa por ninguém
+**A ponte nasce desligada.** Ela só responde perguntas depois que você criar `PONTE_LIGADA` = `sim`, que é o último
+passo e é a sua autorização para ligar. Os botões novos do app só chegam ao celular depois do seu "sim" no PR
+público. A validação real (roteiro em `docs/q1_1_validacao.md`) vem logo depois.
 
-- A **chave da Groq** é o único segredo. Ela vai só para o painel da Cloudflare, no campo de segredo. Nunca a cole
-  no chat, no GitHub, no app ou numa mensagem.
-- A **impressão** que o celular mostra (64 letras e números) **não é segredo**: ela só diz à ponte qual aparelho aceitar.
-- **Não cadastre cartão** em nenhum dos dois serviços. Sem cartão, nada pode ser cobrado: quando o limite gratuito
-  acaba, a IA só para até o dia seguinte e a consulta às aulas continua funcionando.
+## O que é segredo e o que não é
 
-## Passo 1 — Chave da Groq (5 min)
+| Coisa | É segredo? | Onde fica |
+|---|---|---|
+| Chave da Groq | **Sim**. Ela dá acesso à sua conta da Groq. | Só no campo **Secret** do painel da Cloudflare. Nunca no chat, no GitHub, no app ou numa mensagem. |
+| Chave privada do aparelho | **Sim**, mas ninguém a vê: nem você, nem o app, nem outro site. | Criada no navegador do celular como **não exportável** (IndexedDB). Não dá para copiar, só para usar ali. |
+| Impressão do aparelho (64 letras e números) | **Não**. É o SHA-256 da parte pública da chave. | Você copia do celular para a variável `TOKENS_SHA256`. |
+| Endereço da ponte (`…workers.dev`) | Não. Sem a chave do aparelho, ele não responde perguntas. | No celular e no painel. |
 
+**Não cadastre cartão** em nenhum dos dois serviços. Sem cartão, nada pode ser cobrado: quando o limite gratuito
+acaba, a IA para até o dia seguinte e a consulta às aulas continua funcionando.
+
+## Passo a passo
+
+### Passo 1 — Chave da Groq (5 min)
 1. Abra **console.groq.com** e entre na sua conta.
-2. Em **Settings → Data Controls**, confira que **Zero Data Retention** está **ligado** (você ligou em 25/10/2026).
-3. Em **API Keys → Create API Key**, dê o nome `ponte-q` e copie a chave. Ela só aparece uma vez.
-   Não feche a página até terminar o passo 2.
+2. Em **Settings → Data Controls**, confira que **Zero Data Retention** está **ligado**.
+3. Em **Settings → Limits**, anote os números de `openai/gpt-oss-120b`. Essa é a **cota real da sua conta**.
+4. Em **API Keys → Create API Key**, dê o nome `ponte-q` e copie a chave. Ela só aparece uma vez.
 
-## Passo 2 — Ponte na Cloudflare (7 min)
-
+### Passo 2 — Ponte na Cloudflare (7 min)
 1. Abra **dash.cloudflare.com** e crie a conta gratuita (ou entre). Não informe cartão.
-2. Vá em **Workers & Pages → Create → Worker**. Nome: `ponte-q`. Clique em **Deploy** (com o exemplo "Hello World").
-3. Clique em **Edit code**, apague tudo e cole o conteúdo de `ponte/worker.js` (o arquivo inteiro, do repositório
-   privado). Clique em **Deploy**.
-4. Em **Settings → Variables and Secrets → Add**:
-   - Tipo **Secret**, nome `GROQ_API_KEY`, valor: a chave do passo 1. Salve.
-   - Tipo **Text**, nome `PONTE_LIGADA`, valor: `sim`. Salve.
-   (O endereço do app e o modelo já vêm certos no código; não precisa criar outras variáveis.)
-5. Em **Settings → Observability**, deixe **Workers Logs desligado**. Assim nada do que passa pela ponte fica guardado.
-6. Copie o endereço do Worker. Ele tem a forma `https://ponte-q.SEU-NOME.workers.dev`.
+2. Vá em **Workers & Pages → Create → Worker**. Nome: `ponte-q`. Clique em **Deploy**.
+3. Clique em **Edit code**, apague tudo, cole o conteúdo de `ponte/worker.js` e clique em **Deploy**.
+4. Em **Settings → Variables and Secrets → Add**: tipo **Secret**, nome `GROQ_API_KEY`, valor: a chave do passo 1.
+5. Em **Settings → Observability**, deixe **Workers Logs desligado**.
+6. Copie o endereço do Worker (`https://ponte-q.SEU-NOME.workers.dev`).
 
-## Passo 3 — Celular (2 min)
+### Passo 3 — Celular (2 min)
+1. Abra o app → botão **Q** → **IA online**. Cole o endereço e toque em **Gerar código**.
+2. Toque em **Copiar impressão**.
 
-1. Abra a Universidade Pessoal → botão **Q** → **IA online**.
-2. Cole o endereço do passo 2.6 e toque em **Gerar código**.
-3. Toque em **Copiar impressão**.
-
-## Passo 4 — Autorizar o aparelho (1 min)
-
-1. No painel da Cloudflare, no Worker `ponte-q`: **Settings → Variables and Secrets → Add**, tipo **Text**, nome
-   `TOKENS_SHA256`, valor: a impressão copiada. Salve.
-2. Volte ao Q e toque em **Testar a ponte**. Ele diz em português qual passo falta, sem gastar nenhuma pergunta:
+### Passo 4 — Autorizar e ligar (1 min)
+1. No painel, crie a variável **Text** `TOKENS_SHA256` com a impressão copiada.
+2. No Q, toque em **Testar a ponte**. Ela deve responder "Falta ligar".
+3. Quando quiser ligar, crie a variável **Text** `PONTE_LIGADA` = `sim`. Toque em **Testar a ponte** de novo: "Tudo pronto".
 
 | O Q diz | O que fazer |
 |---|---|
-| "Falta a chave da Groq na ponte" | Refaça o passo 2.4 (segredo). |
 | "A ponte ainda não reconhece este aparelho" | Confira o passo 4.1; espere uns segundos e teste de novo. |
-| "Falta ligar" | Crie `PONTE_LIGADA` = `sim`. |
-| "Não consegui falar com a ponte" | Confira o endereço (precisa começar com `https://` e terminar em `.workers.dev`). |
-| "Tudo pronto" | Pergunte algo. |
+| "Falta a chave da Groq na ponte" | Refaça o passo 2.4. |
+| "Falta ligar" | Passo 4.3, quando decidir ligar. |
+| "Não consegui falar com a ponte" | Confira o endereço (`https://…workers.dev`). |
+| "A chave deste aparelho sumiu" | Os dados do site foram apagados: Desligar neste aparelho, configurar de novo e trocar a impressão. |
 
-## Parar na hora (três jeitos, qualquer um basta)
+## Parar e revogar (qualquer um basta)
 
-- Na Cloudflare: mude `PONTE_LIGADA` para `nao`.
-- Na Cloudflare: apague a impressão de `TOKENS_SHA256` (corta só aquele aparelho).
-- No celular: Q → ⚙ → **Desligar a IA neste aparelho**.
-- Para cortar tudo de vez: apague a chave `ponte-q` no console da Groq.
+- Na Cloudflare: `PONTE_LIGADA` = `nao` (desliga tudo na hora).
+- Na Cloudflare: apagar a impressão em `TOKENS_SHA256` (corta só aquele aparelho).
+- No celular: Q → ⚙ → **Desligar a IA neste aparelho** (apaga a chave do aparelho).
+- Na Groq: apagar a chave `ponte-q` (corta tudo de vez).
+
+## Avaliação de segurança (revisão pedida em 16/12)
+
+**1. Credencial do aparelho.** Até a v1 do Q1, o aparelho guardava um código `qp1_…` no `localStorage`, e esse código
+funcionava como senha. Agora:
+- o celular cria um par de chaves ECDSA P-256 com a parte privada **não exportável**;
+- cada pedido vai assinado: método, caminho, hora e SHA-256 do corpo;
+- a ponte confere a impressão da chave pública, a hora (±120 s) e a assinatura, e recusa assinatura repetida;
+- o código antigo (`quantum_ponte_v1`) é apagado ao abrir o app.
+
+**2. Mesmo endereço do TriLingua.** `flaaugustosilva-cell.github.io` é **uma só origem** para os dois apps, então
+qualquer script de um deles pode ler o `localStorage` e o IndexedDB do outro. Exposição depois desta mudança:
+- **O que um script comprometido NÃO consegue:** copiar a chave do aparelho para usá-la em outro lugar, nem ver a
+  chave da Groq. Testado: `exportKey` falha e nada da chave aparece em texto.
+- **O que ainda consegue, enquanto estiver aberto no seu navegador:** usar a chave ali mesmo para fazer perguntas à
+  ponte (limitadas a 6/min e 90/dia), apagar a configuração da IA, e ler ou alterar os registros `up_*`. Isso já valia
+  antes do Q1 e não depende da IA.
+- **Isolamento completo** exige origens diferentes (outro domínio ou subdomínio para um dos apps). A diretriz manda
+  manter o endereço atual, então isso fica como **decisão sua**, não como mudança automática. Recomendação: manter
+  como está.
+- Conferido em 16/12: este app não carrega nenhum script de fora. Os únicos endereços externos são links e o áudio
+  de pronúncia (`translate.googleapis.com`, que recebe só a palavra). O repositório do TriLingua **não** foi
+  conferido nesta rodada, porque não está ligado a este trabalho. Se ele carregar scripts de terceiros, esses scripts
+  passam a ter o mesmo alcance descrito acima.
+
+**3. Abuso e limites.**
+- Sem a chave do aparelho, ninguém passa da conferência.
+- A conferência roda antes de qualquer chamada à Groq. O corpo também é limitado (24 KB) antes de ser lido.
+- Os limites da ponte (6/min, 90/dia por aparelho) ficam na memória de cada cópia do Worker. Por isso são
+  **aproximados**: a Cloudflare pode rodar várias cópias, e a conta pode somar mais.
+- O **teto real** é o da Groq: 100 pedidos/dia por modelo, para a **conta inteira**. Com 2 aparelhos, o aviso pode vir
+  da Groq antes do teto da ponte.
+- O limitador exato da Cloudflare (Rate Limiting binding) também é aproximado e só se configura pelo `wrangler`, não
+  pelo painel. Um contador exato pediria Durable Objects, o que é mais complexo. Não vale a pena enquanto não houver
+  cartão: o pior caso de abuso é **gastar a cota do dia** (a IA para), **nunca dinheiro**.
+- `/v1/estado` não chama a Groq e, sem chave válida, não revela nada da configuração.
+
+**4. Registros desligados não são garantia.**
+- Desligar os Workers Logs e ligar a ZDR da Groq reduz o que fica **guardado**. Os dois provedores continuam
+  **processando** o texto enquanto respondem: a Cloudflare termina o HTTPS e lê o pedido, e a Groq roda o modelo
+  sobre ele.
+- O contrato da Groq (§4.2) proíbe treinar com entradas e saídas sem a sua permissão, e a ZDR evita a guarda de até
+  30 dias para investigar abuso. São promessas contratuais que ninguém aqui consegue verificar tecnicamente.
+- Por isso a prévia continua mostrando tudo o que sai, e nada do estudante vai sem você ver.
+
+**5. Cota efetiva.** A página da Groq mostra 10 pedidos/min, 100/dia, 8 mil tokens/min e 200 mil/dia por modelo, mas
+diz que a tabela é do plano "Developer". O número que vale é o de **Settings → Limits** da sua conta (passo 1.3).
+Depois da primeira pergunta, **Testar a ponte** mostra a cota que a própria Groq informou nos cabeçalhos da resposta.
+
+**6. Ferramentas desligadas.**
+- A ponte só manda à Groq os campos `model`, `messages`, `temperature`, `max_completion_tokens`, `stream` e
+  `reasoning_effort`. Não vão ferramentas, busca na web nem execução de código.
+- Só os modelos da lista (`gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b`); nenhum modelo "compound", que tem
+  ferramentas embutidas.
+- A resposta aparece como texto puro, nunca como HTML. A IA não grava nada, não aprova nada e não fala com o QUANTUM
+  do PC.
+- Há um teste para cada um desses pontos.
 
 ## Limites do plano gratuito (conferidos em 16/12/2026)
 
 | Serviço | Limite | O que acontece ao passar |
 |---|---|---|
-| Groq, por modelo | 10 pedidos/min, **100 pedidos/dia**, 8 mil tokens/min, 200 mil tokens/dia | O Q avisa e responde pela consulta às aulas |
-| Ponte (código) | 6 perguntas/min e 90/dia **por aparelho** (aproximado; os 100/dia da Groq valem para a conta inteira, então com 2 aparelhos o aviso pode vir da Groq) | O Q avisa |
+| Groq, por modelo, por conta | 10 pedidos/min, **100/dia**, 8 mil tokens/min, 200 mil tokens/dia | O Q avisa e a consulta às aulas continua |
+| Ponte, por aparelho (aproximado) | 6 perguntas/min, 90/dia | O Q avisa |
 | Cloudflare Workers | 100 mil pedidos/dia, 10 ms de processamento por pedido | Muito acima do uso real |
 
 Fontes: [limites da Groq](https://console.groq.com/docs/rate-limits), [seus dados na Groq](https://console.groq.com/docs/your-data),
-[contrato da Groq, §4.2: não treina com entradas e saídas](https://console.groq.com/docs/legal/services-agreement),
-[limites dos Workers](https://developers.cloudflare.com/workers/platform/limits/).
-
-**Mudança importante desde 12/12:** a Groq hoje mostra **100 pedidos por dia** por modelo no plano gratuito (antes
-eram cerca de 1.000). A página tem uma ambiguidade (a tabela diz "Developer plan"); o número real da sua conta
-aparece em console.groq.com → Settings → Limits. Por isso o teto diário da ponte caiu de 200 para 90 e a conversa
-enviada caiu de 11 mil para 7 mil caracteres (cabe no limite de 8 mil tokens por minuto).
+[contrato da Groq](https://console.groq.com/docs/legal/services-agreement),
+[limites dos Workers](https://developers.cloudflare.com/workers/platform/limits/),
+[Rate Limiting dos Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
 
 ## O que mudou no código (Q1.1)
 
-- Ponte: `GET /v1/estado` diz qual passo falta, sem chamar a Groq e sem mostrar segredo; `ORIGENS` e `MODELO`
-  têm valor padrão (duas variáveis a menos); o aviso de limite da Groq separa "espere N segundos" de "acabou o
-  limite de hoje"; limites ajustados ao plano gratuito atual. Ligar continua exigindo `PONTE_LIGADA=sim`.
-- App: botões **Copiar impressão** e **Testar a ponte**; conversa enviada menor. Prévia, Parar, texto puro, offline,
-  código fora do backup: tudo igual.
-- Testes: ponte 27/27 (9 novos), app 90/90 (2 novos), suíte Python 3.199 OK.
-- Revisão independente (16/12): 0 crítico, 0 alto. Médio corrigido: sem código válido, `/v1/estado` não diz nada
-  da configuração. Médio aceito: `/v1/estado` não tem limite próprio (igual ao 401 do POST; adivinhar o código é
-  inviável; o risco é só gastar a cota de 100 mil pedidos/dia do Worker). Baixos corrigidos: mensagem de limite,
-  frase repetida, botão Testar travado durante o teste, teste de tokens que provava pouco.
+- **Ponte:**
+  - assinatura ECDSA por aparelho, no lugar do código `qp1_`;
+  - `GET /v1/estado`, com a cota informada pela Groq;
+  - `ORIGENS` e `MODELO` com valor padrão;
+  - lista fechada de campos enviados à Groq;
+  - aviso de espera pelo `retry-after`;
+  - limites ajustados ao plano gratuito.
+- **App:**
+  - chave do aparelho não exportável no IndexedDB;
+  - botões **Copiar impressão** e **Testar a ponte**;
+  - conversa enviada de até 7 mil caracteres.
+  - Continuam iguais: prévia, Parar, texto puro, offline e fora do backup.
+- **Testes:**
+  - ponte 32/32, incluindo um teste **ponta a ponta**: app real → código real da ponte → Groq simulada;
+  - app 95/95.
+  - Nenhum deles prova que a Cloudflare, a Groq ou o Android reais funcionam.
 
 ## Riscos que continuam
 
-- O plano gratuito da Groq mudou duas vezes em 2026 (modelos retirados em julho, agosto e setembro). O
-  `gpt-oss-120b` e o `gpt-oss-20b` estão como "produção"; o `qwen3.8-27b` é "prévia" e pode sumir sem aviso.
-- O código do aparelho fica no `localStorage` do endereço `flaaugustosilva-cell.github.io`, compartilhado com o
-  TriLingua. Dano máximo se vazar: perguntas à ponte, limitadas e revogáveis. A chave da Groq nunca fica exposta.
-- A Cloudflare termina o HTTPS e vê o texto que passa (sem gravar, com os registros desligados).
+- O plano gratuito da Groq mudou várias vezes em 2026. O `gpt-oss-120b` está como "produção"; o `qwen3.8-27b` é
+  "prévia" e pode sumir sem aviso.
+- Se você apagar os dados do site no Chrome do celular, a chave do aparelho some. É só configurar de novo e trocar a
+  impressão.
+- O relógio do celular precisa estar certo, com até 2 minutos de diferença; o Android acerta sozinho.

@@ -46,6 +46,13 @@ class ErroEspelho(Exception):
 
 
 def _hash(dados):
+    """SHA-256 que vale igual no Windows e no Linux: em texto (sem byte nulo), CRLF conta como LF.
+
+    O Git no Windows entrega os arquivos de texto com CRLF; sem isto o espelho acusaria todo o app
+    como "mudado no privado" numa cópia do Windows. Binários (imagens) têm byte nulo e ficam como estão.
+    """
+    if b"\0" not in dados:
+        dados = dados.replace(b"\r\n", b"\n")
     return hashlib.sha256(dados).hexdigest()
 
 

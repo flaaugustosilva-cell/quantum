@@ -150,8 +150,8 @@ Fontes: [limites da Groq](https://console.groq.com/docs/rate-limits), [seus dado
 | Versão | Python | Ponte | App |
 |---|---|---|---|
 | `main` `ecd8217` (antes do Q1.1) | 3.199 | 19 (Q1) | 91 |
-| `q1-1-ativacao-r2` e PR público 16, versão final desta rodada | 3.199 | 38 (com ponta a ponta) | 96 |
-| `q2-0-contexto` (Q1.1 + Q2.0) | 3.199 | 38 | 99 |
+| `q1-1-ativacao-r2` e PR público 16, versão final desta rodada (inclui a correção do hash CRLF do espelho para o Windows) | 3.200 | 38 (com ponta a ponta) | 96 |
+| `q2-0-contexto` (Q1.1 + Q2.0) | 3.200 (após juntar o r2) | 38 | 99 |
 
 O PR 16 tem os mesmos testes do app que o `q1-1-ativacao-r2`, porque é gerado da mesma fonte pelo espelho. Os testes da
 ponte ficam só no privado. Locais e CI rodam os mesmos testes. **Nenhum deles usa a Cloudflare, a Groq ou um Android

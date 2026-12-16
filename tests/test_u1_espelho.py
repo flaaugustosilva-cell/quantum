@@ -109,6 +109,12 @@ class TestEspelhoReal(unittest.TestCase):
         self.assertRegex(registro["origem"]["commit"], r"^[0-9a-f]{40}$")
         self.assertEqual(espelho.conferir(), [])
 
+    def test_hash_igual_com_crlf_do_windows(self):
+        # Git no Windows entrega texto com CRLF: o espelho não pode acusar o app inteiro como mudado.
+        self.assertEqual(espelho._hash(b"a\r\nb\r\n"), espelho._hash(b"a\nb\n"))
+        # Binário (com byte nulo) fica como está.
+        self.assertNotEqual(espelho._hash(b"\0a\r\n"), espelho._hash(b"\0a\n"))
+
     def test_exportacao_real_nao_vaza(self):
         with TemporaryDirectory() as vazio, TemporaryDirectory() as raiz:
             destino = Path(raiz) / "pub"

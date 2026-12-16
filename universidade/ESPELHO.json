@@ -8,6 +8,7 @@
   "repositorio": "flaaugustosilva-cell/universidade-pessoal-app"
  },
  "pendentes": [
+  "CHANGELOG.md",
   "app/consulta.js",
   "testes/navegador/consulta-ia.test.js"
  ],

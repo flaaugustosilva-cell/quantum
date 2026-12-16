@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+- **Universidade Pessoal · Interface mínima e Documentos v1.1 (16/12/2026, mesmo ramo, aguarda validação)** — App conferido com os Documentos 01–03 v1.1: currículo idêntico; documentos, retomada do M01 e Continuar atualizados; PELA em cada aula; título único; selo de XP repetido e cópia duplicada na Biblioteca removidos. Pendente do Flavio: objetivos formais das unidades (sem eles o domínio por objetivo fica em NA) e roteiro de leitura por fonte. App 91/91. Previsto 80–90%.
+
 - **Universidade Pessoal · Lição de idiomas em modo foco (15/12/2026, ramo `claude/up-interface-licao`, aguarda validação)** — Durante a lição somem a barra de baixo, o seletor de idioma e o Q (trocar de idioma no meio descartava a lição sem aviso); Verificar fixo embaixo, Continuar sempre à vista, cada questão começa do topo; "Começar" não cobre a faixa da unidade; botões de idioma com 44 px; janela do Q alinhada à coluna no computador. Teste novo de navegador; app 89/89, suíte 3199 OK. Previsto 80–90%.
 
 - **Universidade Pessoal · Estudo no celular (15/12/2026)** — O Caderno destaca a unidade em estudo e agrupa os materiais de apoio. O Q ganhou espaço na barra fixa. Aulas mostra uma unidade por vez e a Biblioteca permite procurar por título ou autor. Teste de navegação em 320, 390 e 1024 px com dados de teste. O app preserva o endereço, os identificadores e a gravação existente. Publicação separada, sem ativar a ponte de IA.

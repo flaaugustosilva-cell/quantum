@@ -9,15 +9,20 @@
  },
  "pendentes": [
   "CHANGELOG.md",
+  "README.md",
   "app/consulta.js",
   "app/trilha.js",
   "app/universidade.js",
+  "conteudo/curriculo.js",
+  "conteudo/documentos.js",
+  "conteudo/situacao.js",
   "fonte/build_app.py",
   "fonte/trilha.css",
   "fonte/universidade.css",
   "testes/navegador/consulta-ia.test.js",
   "testes/navegador/consulta.test.js",
-  "testes/navegador/interface.test.js"
+  "testes/navegador/interface.test.js",
+  "testes/unidade/documentos.test.js"
  ],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",

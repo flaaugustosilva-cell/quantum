@@ -246,6 +246,14 @@ body {background:#eaeef6;color:#192039}
 
 #nm-titulo {scroll-margin-top:150px}
 .es-chip[data-es=exsub] {flex:1}
+
+/* Interface mínima (16/12/2026) */
+/* Dias seguidos e XP já aparecem na Trilha: o selo repetido no topo sai, e o título fica igual nas duas áreas. */
+#lang-controls {display:none!important}
+#up-adicionar>summary {font-weight:600;color:#293350}
+#up-adicionar[open] {display:flex;flex-direction:column;gap:10px}
+.up-pela>summary {color:#4338ca;font-weight:700}
+.up-pela b {color:#293350}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -508,9 +516,9 @@ body {background:#eaeef6;color:#192039}
   <script src="app/migracoes.js?v=07a3bd7c68"></script>
   <script src="conteudo/ids-legado.js?v=afddb28fa6"></script>
   <script src="app/backup.js?v=cbf157c997"></script>
-  <script src="conteudo/curriculo.js?v=4714cb3bf2"></script>
-  <script src="conteudo/documentos.js?v=670a9ad025"></script>
-  <script src="conteudo/situacao.js?v=15309ce5db"></script>
+  <script src="conteudo/curriculo.js?v=f984b2b100"></script>
+  <script src="conteudo/documentos.js?v=c89356377a"></script>
+  <script src="conteudo/situacao.js?v=3ba0d2c8de"></script>
   <script src="conteudo/complementos.js?v=a0ab77250f"></script>
   <script src="conteudo/caderno.js?v=d2f81e4c8b"></script>
   <script src="conteudo/unidades/_registro.js?v=f961a74400"></script>
@@ -2055,7 +2063,7 @@ body {background:#eaeef6;color:#192039}
   <script src="app/revisar.js?v=94306e0c58"></script>
   <script src="app/recomendacoes.js?v=70e72a7bb1"></script>
   <script src="app/libras.js?v=2c7d33d1e1"></script>
-  <script src="app/universidade.js?v=91b8142d49"></script>
+  <script src="app/universidade.js?v=ec9340f522"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/consulta.js?v=35062177ef"></script>
 </body>

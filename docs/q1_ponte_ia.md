@@ -1,5 +1,9 @@
 # Q1 — IA generativa no botão Q pela ponte privada (Cloudflare → Groq)
 
+> **Atualização Q1.1 (16/12/2026):** o passo a passo para ligar e os limites atuais estão em
+> [`q1_1_ativacao.md`](q1_1_ativacao.md). A Groq hoje mostra 100 pedidos/dia por modelo no plano gratuito (não 1.000);
+> o teto da ponte caiu para 90/dia e 6/min. O resto deste documento continua valendo.
+
 Pacote Q1, 12/12/2026. Ramo `q1-ponte-ia` (sobre o U1). Caminho escolhido pelo Flavio no cartão de decisão
 ("Ponte privada → Groq") e confirmado por escrito. **Código pronto e testado com serviços simulados. Nada foi
 publicado, nenhuma conta foi criada, nenhuma chave foi usada.**

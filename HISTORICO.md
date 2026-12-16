@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+- **Q1.1 · Preparar a ativação da IA do botão Q (16/12/2026, ramo `q1-1-ativacao`, aguarda revisão e o Flavio ligar as contas)** — Ponte: `GET /v1/estado` (diz o passo que falta, sem chamar a Groq), padrões de origem e modelo, limites ajustados ao plano gratuito atual da Groq (100/dia), aviso de espera por `retry-after`. App: "Testar a ponte" e "Copiar impressão". Espelho registrado no público 12263c7. Ponte 27/27, app 90/90; revisão 0 crítico/alto. Previsto 70–85%. Guia: `docs/q1_1_ativacao.md`; plano do Q2: `docs/q2_tutor_contextual.md`.
+
 - **Universidade Pessoal · Estudo no celular (15/12/2026)** — O Caderno destaca a unidade em estudo e agrupa os materiais de apoio. O Q ganhou espaço na barra fixa. Aulas mostra uma unidade por vez e a Biblioteca permite procurar por título ou autor. Teste de navegação em 320, 390 e 1024 px com dados de teste. O app preserva o endereço, os identificadores e a gravação existente. Publicação separada, sem ativar a ponte de IA.
 
 - **Integração 02.1 + U1 + Q1 (15/12/2026)** — 02.1 integrada no commit cb38126. Candidato privado com histórico dos dois ramos, diagnóstico do Windows e manifesto combinado. A ponte continua sem ativação.

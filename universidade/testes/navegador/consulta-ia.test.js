@@ -22,7 +22,8 @@ async function abrir(nav, srv, { configurar = true } = {}) {
     const u = rota.request().url();
     if (u.startsWith(srv.url)) return rota.continue();
     if (u.startsWith(PONTE)) {
-      pedidos.push({ corpo: JSON.parse(rota.request().postData() || '{}'), auth: rota.request().headers().authorization });
+      pedidos.push({ corpo: JSON.parse(rota.request().postData() || '{}'), auth: rota.request().headers().authorization,
+        metodo: rota.request().method(), caminho: new URL(u).pathname, bruto: rota.request().postData() });
       const r = respostas.shift() || { status: 200, corpo: { versao: 'qp/1', resposta: 'Resposta simulada.', modelo: 'x' } };
       return rota.fulfill({ status: r.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(r.corpo) });
     }
@@ -198,5 +199,50 @@ test('Q1: resposta tardia não reabre conversa', async () => {
     assert.equal(await p.locator('#up-q #previa').isVisible(), true);
     assert.doesNotMatch(await p.locator('#up-q #previaTexto').innerText(), /Anterior|Atrasada/);
     assert.equal(await p.locator('#up-q #log .ia').count(), 0);
+  } finally { await nav?.close(); await srv.fechar(); }
+});
+
+test('Q1.1: "Testar a ponte" diz em português qual passo falta, sem mandar pergunta nem dados de estudo', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    const { p, pedidos, externos, responder } = await abrir(nav, srv);
+    const antes = await registros(p);
+    const testar = async () => {
+      await p.locator('#up-q #cfgTestar').click();
+      await p.waitForFunction(() => !/Testando/.test(document.querySelector('#up-q').shadowRoot.querySelector('#cfgEstado').textContent));
+      return p.locator('#up-q #cfgEstado').innerText();
+    };
+    const estado = falta => ({ status: 200, corpo: { versao: 'qp/1', falta, ligada: falta !== 'ligar', limite_diario: 90 } });
+    responder([estado('chave'), estado('aparelho'), estado('ligar'), estado(null), { status: 404, corpo: {} }]);
+    assert.match(await testar(), /chave da Groq/);
+    assert.match(await testar(), /TOKENS_SHA256/);
+    assert.match(await testar(), /PONTE_LIGADA/);
+    assert.match(await testar(), /Tudo pronto.*90 perguntas/);
+    assert.match(await testar(), /inesperado/);
+    assert.equal(pedidos.length, 5);
+    const cfg = JSON.parse(await p.evaluate(() => localStorage.getItem('quantum_ponte_v1')));
+    for (const ped of pedidos) {
+      assert.equal(ped.metodo, 'GET');
+      assert.equal(ped.caminho, '/v1/estado');
+      assert.equal(ped.bruto ?? null, null);
+      assert.equal(ped.auth, 'Bearer ' + cfg.token);
+    }
+    assert.doesNotMatch(JSON.stringify(pedidos), /FICTICIO|4321/);
+    assert.deepEqual(await registros(p), antes);
+    assert.deepEqual(externos, []);
+  } finally { await nav?.close(); await srv.fechar(); }
+});
+
+test('Q1.1: "Testar a ponte" sem internet não usa a rede', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    const ctx = await nav.newContext();
+    const { p, pedidos } = await abrir(ctx, srv);
+    await ctx.setOffline(true);
+    await p.locator('#up-q #cfgTestar').click();
+    assert.match(await p.locator('#up-q #cfgEstado').innerText(), /Sem internet/);
+    assert.equal(pedidos.length, 0);
   } finally { await nav?.close(); await srv.fechar(); }
 });

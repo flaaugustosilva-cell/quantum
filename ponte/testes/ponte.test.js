@@ -1,7 +1,7 @@
 // Testes da ponte com serviços simulados: nenhuma rede, nenhuma chave real.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { atender, validar, montarMensagens, impressaoDoToken, _zerarContagens, MODELO_PADRAO, MODELO_RESERVA, LIMITES } from '../worker.js';
+import { atender, validar, montarMensagens, impressaoDoToken, _zerarContagens, MODELO_PADRAO, MODELO_RESERVA, LIMITES, ORIGEM_PADRAO } from '../worker.js';
 
 const ORIGEM = 'https://flaaugustosilva-cell.github.io';
 const TOKEN = 'qp1_' + 'T'.repeat(43);
@@ -31,7 +31,7 @@ function groqSimulada(respostas) {
     chamadas.push({ url, init, corpo: JSON.parse(init.body) });
     const r = respostas.shift();
     if (r instanceof Error) throw r;
-    return new Response(JSON.stringify(r.corpo || {}), { status: r.status || 200 });
+    return new Response(JSON.stringify(r.corpo || {}), { status: r.status || 200, headers: r.cabecalhos || {} });
   };
   return { buscar, chamadas };
 }
@@ -221,4 +221,92 @@ test('falha de transporte não reenvia e bloqueia redirecionamento', async () =>
   const r = await atender(req(pedidoValido()), await ambiente(), { buscar });
   assert.equal(r.status, 502);
   assert.deepEqual(chamadas, ['error']);
+});
+
+// ---------------------------------------------------------------- Q1.1 (16/12/2026)
+
+test('Q1.1: estado diz qual passo falta, sem chamar a Groq e sem revelar segredos', async () => {
+  const g = groqSimulada([]);
+  const ver = async (env, token = TOKEN) => {
+    const r = await atender(req(null, { metodo: 'GET', caminho: '/v1/estado', token }), env, { buscar: g.buscar });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('access-control-allow-origin'), ORIGEM);
+    const texto = await r.text();
+    assert.doesNotMatch(texto, new RegExp(CHAVE_FALSA));
+    assert.doesNotMatch(texto, new RegExp(await impressaoDoToken(TOKEN)));
+    return JSON.parse(texto);
+  };
+  assert.equal((await ver(await ambiente({ GROQ_API_KEY: '' }))).falta, 'chave');
+  assert.equal((await ver(await ambiente({ TOKENS_SHA256: '' }))).falta, 'aparelho');
+  // sem token válido não revela nada da configuração (nem se a chave existe, nem se está ligada)
+  for (const [env, tok] of [[await ambiente({ GROQ_API_KEY: '' }), 'qp1_' + 'X'.repeat(43)], [await ambiente({ PONTE_LIGADA: 'nao' }), null]]) {
+    const e = await ver(env, tok);
+    assert.deepEqual(Object.keys(e).sort(), ['aparelho_autorizado', 'falta', 'versao']);
+    assert.equal(e.falta, 'aparelho');
+  }
+  assert.equal((await ver(await ambiente({ PONTE_LIGADA: 'nao' }))).falta, 'ligar');
+  const pronto = await ver(await ambiente());
+  assert.equal(pronto.falta, null);
+  assert.equal(pronto.ligada, true);
+  assert.equal(pronto.modelo, MODELO_PADRAO);
+  assert.equal(g.chamadas.length, 0);
+});
+
+test('Q1.1: estado só responde ao endereço do app e só por GET', async () => {
+  const env = await ambiente();
+  assert.equal((await atender(req(null, { metodo: 'GET', caminho: '/v1/estado', origem: 'https://outro.exemplo' }), env)).status, 403);
+  assert.equal((await atender(req(pedidoValido(), { caminho: '/v1/estado' }), env)).status, 405);
+});
+
+test('Q1.1: sem ORIGENS no painel vale o endereço do app; outro site continua barrado', async () => {
+  const env = await ambiente({ ORIGENS: undefined });
+  assert.equal(ORIGEM_PADRAO, ORIGEM);
+  const g = groqSimulada([ok('oi')]);
+  assert.equal((await atender(req(pedidoValido()), env, { buscar: g.buscar })).status, 200);
+  assert.equal((await atender(req(pedidoValido(), { origem: 'https://outro.exemplo' }), env, { buscar: g.buscar })).status, 403);
+});
+
+test('Q1.1: sem PONTE_LIGADA=sim a ponte continua desligada (ligar é ato explícito)', async () => {
+  const g = groqSimulada([]);
+  const r = await atender(req(pedidoValido()), await ambiente({ PONTE_LIGADA: undefined }), { buscar: g.buscar });
+  assert.equal(r.status, 503);
+  assert.equal(g.chamadas.length, 0);
+});
+
+test('Q1.1: limite por minuto da Groq (retry-after curto) pede para esperar, sem trocar de modelo', async () => {
+  const g = groqSimulada([{ status: 429, cabecalhos: { 'retry-after': '17' } }]);
+  const r = await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar });
+  assert.equal(r.status, 429);
+  const corpo = await r.json();
+  assert.equal(corpo.erro, 'limite_minuto');
+  assert.match(corpo.mensagem, /17 segundos/);
+  assert.match(corpo.mensagem, /limite do dia/);
+  assert.equal(g.chamadas.length, 1);
+});
+
+test('Q1.1: retry-after longo vira limite do dia', async () => {
+  const g = groqSimulada([{ status: 429, cabecalhos: { 'retry-after': '3600' } }]);
+  const r = await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar });
+  assert.equal((await r.json()).erro, 'limite_provedor');
+});
+
+test('Q1.1: padrões cabem no plano gratuito da Groq (100 pedidos/dia, 8 mil tokens/min)', async () => {
+  const env = await ambiente({ LIMITE_DIARIO: undefined, LIMITE_POR_MINUTO: '1000' });
+  const g = groqSimulada(Array.from({ length: 91 }, () => ok('r')));
+  let ultimo;
+  for (let i = 0; i < 91; i++) ultimo = await atender(req(pedidoValido()), env, { buscar: g.buscar, agora: 10 * 86400000 + i });
+  assert.equal(ultimo.status, 429);
+  assert.equal(g.chamadas.length, 90);
+  // Pior caso de um pedido, estimado com folga (3 caracteres por token em PT; instruções ~1500 caracteres):
+  // (8000 + 3000 + 1500) / 3 ≈ 4,2 mil tokens + 900 de resposta ≈ 5,1 mil < 8 mil tokens/min.
+  // Atenção: o teto de 90/dia é por aparelho; os 100/dia da Groq valem para a conta inteira (ver docs/q1_1_ativacao.md).
+  const piorCaso = Math.ceil((LIMITES.textoTotal + LIMITES.trecho + 1500) / 3) + LIMITES.respostaTokens;
+  assert.ok(piorCaso < 8000, `pior caso ${piorCaso} tokens`);
+});
+
+test('Q1.1: retry-after em data HTTP ou no limite de 120 s', async () => {
+  const g = groqSimulada([{ status: 429, cabecalhos: { 'retry-after': '120' } }, { status: 429, cabecalhos: { 'retry-after': 'Wed, 21 Oct 2026 07:28:00 GMT' } }, { status: 429, cabecalhos: { 'retry-after': '121' } }]);
+  assert.equal((await (await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar })).json()).erro, 'limite_minuto');
+  assert.equal((await (await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar })).json()).erro, 'limite_provedor');
+  assert.equal((await (await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar })).json()).erro, 'limite_provedor');
 });

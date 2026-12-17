@@ -71,6 +71,8 @@ LEITURA_PERMITIDA = (
     ("universidade", True, (".py", ".pyw", ".md", ".ps1"), ()),
     # Q1 (12/12/2026): ponte do botão Q (JavaScript; a auditoria lê a configuração e os textos).
     ("ponte", True, (".md",), ("wrangler.toml",)),
+    # Etapa 02.2 (17/12/2026): processo do guardião independente (só Python, sem subpastas).
+    ("guardiao", False, (".py",), ()),
 )
 _EXTENSOES_PYTHON = (".py", ".pyw")
 # Regras que dependem do código lido (o que não foi lido deixa todas incompletas).

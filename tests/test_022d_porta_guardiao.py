@@ -381,27 +381,25 @@ class TestImportacoes(unittest.TestCase):
 
 
 class TestNuvem(unittest.TestCase):
-    def test_sem_auditoria_de_nuvem_recusa_o_envio(self):
-        porta = PG.PortaGuardiao({}, endereco="x", pasta=tempfile.gettempdir())
-        with self.assertRaises(porta_acao.AcaoNaoAutorizada):
+    def test_envio_a_nuvem_usa_a_auditoria_de_sempre(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            arquivo = os.path.join(tmp, "auditoria.jsonl")
+            porta = PG.PortaGuardiao({}, endereco="x", pasta=tmp, arquivo_auditoria=arquivo)
             porta.preparar_envio_nuvem("plano_b", "groq", "a" * 64, "m")
+            porta.auditar_envio_nuvem("plano_b", "groq", "a" * 64, "m")
+            with open(arquivo, encoding="utf-8") as f:
+                self.assertEqual(len(f.read().splitlines()), 1)   # preparar só confere; auditar grava
 
-    def test_auditoria_de_nuvem_recebida_e_usada(self):
-        chamadas = []
-
-        class Envio:
-            def preparar(self, *a):
-                chamadas.append(("preparar",) + a)
-
-            def auditar(self, *a):
-                chamadas.append(("auditar",) + a)
-        porta = PG.PortaGuardiao({}, endereco="x", pasta=tempfile.gettempdir(), envio_nuvem=Envio())
-        porta.preparar_envio_nuvem("o", "d", "h", "m")
-        porta.auditar_envio_nuvem("o", "d", "h", "m")
-        self.assertEqual([c[0] for c in chamadas], ["preparar", "auditar"])
+    def test_envio_a_nuvem_recusado_com_freio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            porta = PG.PortaGuardiao({}, endereco=os.path.join(tmp, "nada.sock"), pasta=tmp,
+                                     arquivo_auditoria=os.path.join(tmp, "a.jsonl"))
+            porta.acionar_freio()
+            with self.assertRaises(porta_acao.AcaoNaoAutorizada):
+                porta.preparar_envio_nuvem("plano_b", "groq", "a" * 64, "m")
 
     def test_ferramentas_so_leitura(self):
-        porta = PG.PortaGuardiao({"x": 1}, endereco="x", pasta=tempfile.gettempdir())
+        porta = PG.PortaGuardiao({}, endereco="x", pasta=tempfile.gettempdir())
         with self.assertRaises(TypeError):
             porta.ferramentas()["y"] = 2
 

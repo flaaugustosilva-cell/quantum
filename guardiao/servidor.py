@@ -104,14 +104,29 @@ class _Prazo:
         return self._bruta.recv_bytes(maximo)
 
 
+def categoria_resposta(texto):
+    """O que vai para a auditoria do guardião no lugar da resposta digitada (que pode ser uma frase)."""
+    texto = (texto or "").strip()
+    if not texto:
+        return "vazia"
+    if texto.casefold() in ("s", "sim"):
+        return "sim"
+    if texto.casefold() in ("n", "nao", "não"):
+        return "nao"
+    return "outra"
+
+
 class Guardiao:
     """Atende UM agente por vez. `executar(pedido, cancelado)` e `desfazer(pedido, cancelado)` devolvem os
-    dados do contrato 2; `recibos()` devolve [{codigo, ferramenta}]; `ao_frear()` é chamado no freio."""
+    dados do contrato 2; `recibos()` devolve [{codigo, ferramenta}]; `ao_frear()` é chamado no freio.
+    `aprovar(pedido, cancelado)` (02.2e) mostra a pergunta no terminal do guardião e devolve o que o Flavio
+    digitou ("" se cancelado, freio ou Ctrl+C: vale como recusa)."""
 
     def __init__(self, endereco, executar, desfazer, recibos, pasta, familia=None, ao_frear=None, avisar=None,
-                 tempo_autenticacao=TEMPO_AUTENTICACAO_S):
+                 tempo_autenticacao=TEMPO_AUTENTICACAO_S, aprovar=None):
         self.endereco = endereco
         self.familia = familia
+        self._aprovar = aprovar or (lambda pedido, cancelado: "")
         self._executar = executar
         self._desfazer = desfazer
         self._recibos = recibos
@@ -200,6 +215,12 @@ class Guardiao:
                 pass
         if primeira:
             self._registrar("freio", {"origem": origem})   # o freio vale mesmo se a auditoria falhar
+        if origem != "agente":
+            # 02.2e: freio dado no guardião (terminal) vale também na porta do agente: avisa a conexão ativa.
+            with self._trava:
+                ativa = self._ativa
+            if ativa is not None:
+                self._enviar(ativa, "erro", id=None, erro="freio_acionado")
 
     # ------------------------------------------------------------------ conexões
     def _aceitar(self):
@@ -312,6 +333,8 @@ class Guardiao:
         sequencia.conferir(ola)
         self._registrar("conexao", {"origem": ola["origem"]})
         self._enviar(con, "pronto", guardiao=NOME_GUARDIAO)
+        if self.freio.is_set():
+            self._enviar(con, "erro", id=None, erro="freio_acionado")   # quem chega depois do freio também para
         while not self._parando.is_set():
             msg = self._receber(con)
             if msg is None:
@@ -349,7 +372,7 @@ class Guardiao:
             if guardado is not None:
                 return self._enviar(con, "resultado", id=msg["id"], dados=guardado)
             return self._enviar(con, "erro", id=msg["id"], erro="ocupado" if em_curso else "desconhecido_id")
-        if tipo in ("propor", "desfazer"):
+        if tipo in ("propor", "desfazer", "aprovar"):
             return self._comecar(con, msg)
         # `ola` repetido, ou um tipo de resposta enviado pelo agente.
         self._registrar("mensagem_invalida")
@@ -377,8 +400,9 @@ class Guardiao:
             if resposta[0] == "resultado":
                 return self._enviar(con, "resultado", id=pedido_id, dados=resposta[1])
             return self._enviar(con, "erro", id=pedido_id, erro=resposta[1])
+        alvo = self._aprovar_pedido if msg["tipo"] == "aprovar" else self._executar_pedido
         try:
-            threading.Thread(target=self._executar_pedido, args=(con, msg, cancelado), name="guardiao-execucao",
+            threading.Thread(target=alvo, args=(con, msg, cancelado), name="guardiao-execucao",
                              daemon=True).start()
         except Exception:
             dados = dados_recusa("recusada_falha_porta", "o guardião não conseguiu começar")
@@ -430,3 +454,41 @@ class Guardiao:
             ainda_ligada = self._ativa is con
         if ainda_ligada:   # se caiu, o agente pergunta depois com `consultar`
             self._enviar(con, "resultado", id=pedido_id, dados=dados)
+
+    def _aprovar_pedido(self, con, msg, cancelado):
+        """02.2e: a pergunta de aprovação do portão do agente aparece no terminal do guardião (3.5, 3.8).
+
+        A resposta vai presa à sessão, ao `id` (uso único: um `id` nunca é perguntado de novo) e ao hash da
+        pergunta mostrada. Freio, queda ou Ctrl+C antes da resposta: texto vazio, que o portão trata como
+        recusa. A auditoria guarda só o hash da pergunta e a categoria da resposta, nunca o texto."""
+        pedido_id = msg["id"]
+        hash_pergunta = P.hash_texto(msg["pergunta"])
+        texto = ""
+        try:
+            marca = {"id": pedido_id, "ferramenta": msg["ferramenta"], "hash_pedido": hash_pergunta,
+                     "pedido": "aprovar"}
+            if self._registrar("inicio_execucao", marca) and not (cancelado.is_set() or self.freio.is_set()):
+                try:
+                    texto = self._aprovar(msg, cancelado)
+                except BaseException:
+                    texto = ""
+                if not isinstance(texto, str) or cancelado.is_set() or self.freio.is_set():
+                    texto = ""
+                texto = texto.strip()
+                try:
+                    P.montar("resposta", P.nova_sessao(), 1, id=pedido_id, texto=texto, hash=hash_pergunta)
+                except P.MensagemInvalida:
+                    texto = ""                       # resposta fora do formato: vale como recusa
+            if cancelado.is_set() and not self.freio.is_set():
+                self._registrar("cancelada_desconexao", {"id": pedido_id})   # 3.6
+            self._registrar("resultado", {"id": pedido_id, "decisao": "aprovacao", "estado": "concluida",
+                                          "resposta": categoria_resposta(texto)})
+        finally:
+            self._guardar(pedido_id, dados_recusa("negada", "pergunta de aprovação: não é repetida"))
+        with self._trava:
+            ainda_ligada = self._ativa is con
+        if ainda_ligada:
+            if self.freio.is_set():
+                self._enviar(con, "erro", id=pedido_id, erro="freio_acionado")
+            else:
+                self._enviar(con, "resposta", id=pedido_id, texto=texto, hash=hash_pergunta)

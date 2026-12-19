@@ -13,12 +13,13 @@ Regras (docs/etapa02_2_guardiao.md, seções 3.3 a 3.5):
   `Sequencia` recusa repetição, mensagem fora de ordem e mensagem de outra sessão.
 """
 
+import hashlib
 import json
 import re
 import secrets
 import unicodedata
 
-VERSAO = "qg/1"
+VERSAO = "qg/2"                    # qg/2 (02.2e): pedido `aprovar` e resposta `resposta`
 MAX_MENSAGEM = 256 * 1024          # bytes; acima disso a conexão é encerrada e auditada
 MAX_TEXTO = 8000                   # caracteres de um texto livre (motivo, argumento)
 MAX_NOME = 64                      # nome de ferramenta, chave de argumento, código
@@ -35,9 +36,10 @@ _HASH = re.compile(r"^[0-9a-f]{64}$")
 _CODIGO = re.compile(r"^[0-9a-f]{12,64}$")
 
 # Pedidos do agente ao guardião.
-PEDIDOS = ("ola", "propor", "desfazer", "consultar", "recibos", "freio")
+PEDIDOS = ("ola", "propor", "desfazer", "consultar", "recibos", "freio", "aprovar")
 # Respostas do guardião ao agente.
-RESPOSTAS = ("pronto", "resultado", "lista_recibos", "erro")
+RESPOSTAS = ("pronto", "resultado", "lista_recibos", "erro", "resposta")
+MAX_RESPOSTA = 200                 # caracteres do que o Flavio digita no terminal do guardião
 
 # Estados de execução do contrato 2 da porta (porta_acao.py).
 ESTADOS = ("nao_iniciada", "concluida", "parcial", "indeterminada")
@@ -58,6 +60,11 @@ PROCESSA = ("nenhum", "local", "nuvem")
 
 class MensagemInvalida(ValueError):
     """Mensagem que não segue o protocolo. O texto nunca contém o conteúdo recebido."""
+
+
+def hash_texto(texto):
+    """SHA-256 (hexadecimal) do texto em UTF-8: prende a resposta do guardião à pergunta que ele mostrou."""
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
 def nova_sessao():
@@ -256,10 +263,12 @@ _POR_TIPO = {
     "consultar": {"id": str},
     "recibos": {},
     "freio": {},
+    "aprovar": {"id": str, "ferramenta": str, "pergunta": str},
     "pronto": {"guardiao": str},
     "resultado": {"id": str, "dados": dict},
     "lista_recibos": {"recibos": list},
     "erro": {"id": (str, type(None)), "erro": str},
+    "resposta": {"id": str, "texto": str, "hash": str},
 }
 
 
@@ -288,6 +297,12 @@ def validar(mensagem):
             raise MensagemInvalida("risco fora da lista")
     elif tipo == "desfazer":
         _padrao(mensagem["codigo"], "codigo", _CODIGO)
+    elif tipo == "aprovar":
+        _padrao(mensagem["ferramenta"], "ferramenta", _NOME)
+        _texto(mensagem["pergunta"], "pergunta", quebra_e_tab=True)
+    elif tipo == "resposta":
+        _texto(mensagem["texto"], "texto", maximo=MAX_RESPOSTA, vazio=True)
+        _padrao(mensagem["hash"], "hash", _HASH)
     elif tipo == "pronto":
         _texto(mensagem["guardiao"], "guardiao", maximo=MAX_NOME)
     elif tipo == "resultado":

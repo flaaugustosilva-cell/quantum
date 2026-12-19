@@ -607,7 +607,8 @@ def _achados_de_uso(nos, apelidos, modulo_proibido, proibido_no_modulo, nomes_so
 # multiprocessing for exatamente `from multiprocessing import connection` e o arquivo não chamar `.recv(` nem
 # `.send(` (que desserializam pickle): só `recv_bytes`/`send_bytes`. Qualquer outro uso continua achado da R1.
 _CONEXAO_LOCAL_PERMITIDA = frozenset({"guardiao/servidor.py", "tests/test_022c_servidor.py",
-                                      "porta_guardiao.py", "tests/test_022d_porta_guardiao.py"})
+                                      "porta_guardiao.py", "tests/test_022d_porta_guardiao.py",
+                                      "tests/test_022e_aprovacao.py"})
 
 
 _CONEXAO_ATRIBUTOS = frozenset({"Listener", "Client", "deliver_challenge", "answer_challenge",

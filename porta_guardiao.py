@@ -1,8 +1,13 @@
-"""Porta de ação que fala com o guardião independente (Etapa 02.2, pacote 02.2d).
+"""Porta de ação que fala com o guardião independente (Etapa 02.2, pacotes 02.2d e 02.2e).
 
-Mesma interface da `PortaLocal` (`porta_acao.PortaDeAcao`, contrato 2), mas a decisão e a execução das
-ações que alteram o sistema acontecem no OUTRO processo (o guardião, `guardiao/servidor.py`), pelo pipe
-local, só com bytes JSON (`guardiao/protocolo.py`). A cognição não muda.
+Mesma interface da `PortaLocal` (`porta_acao.PortaDeAcao`, contrato 2). Dois caminhos (D3):
+- ALTERAÇÕES do catálogo fechado do guardião (`FERRAMENTAS_NO_GUARDIAO`, hoje `criar_nota`) e o `desfazer`:
+  a decisão, a pergunta e a execução acontecem no OUTRO processo (o guardião), pelo pipe local, só com bytes
+  JSON (`guardiao/protocolo.py`). A cognição não muda.
+- LEITURAS e TRANSMISSÕES (as demais ferramentas): o portão de sempre roda aqui (v0: o agente executa), mas a
+  PERGUNTA de aprovação vai para o terminal do guardião (`aprovar`), e a resposta volta presa à sessão, ao
+  pedido e ao hash da pergunta mostrada. Sem guardião, nada que precise de aprovação executa (vale como "não").
+  A auditoria dessas ações e dos envios à nuvem continua a de sempre (`autorizacao.py`).
 
 Regras (docs/etapa02_2_guardiao.md, seções 3.5 e 3.6):
 - Sem plano B: se o guardião não responde, não autentica ou o canal cai ANTES de o pedido sair, a ação é
@@ -13,9 +18,8 @@ Regras (docs/etapa02_2_guardiao.md, seções 3.5 e 3.6):
   guardião, que também para.
 - Só `send_bytes`/`recv_bytes` (nada de pickle); a chave do aperto de mão é lida de `dados_guardiao/`.
 
-Ainda NÃO passam pelo guardião (pendência registrada para a 02.2e): a auditoria dos envios à nuvem
-(`preparar_envio_nuvem`/`auditar_envio_nuvem`) usa as funções recebidas em `envio_nuvem`, e `ferramentas()`
-devolve o registro recebido, só para leitura (nomes, riscos e descrições para o planejador).
+Limite da v0 (seção 4): leituras e transmissões ainda rodam no processo do agente; a garantia de que nada sai
+sem aprovação depende do código do agente (R1) até a 02.3.
 """
 
 import threading
@@ -31,6 +35,10 @@ from guardiao import servidor as _servidor
 TEMPO_RESPOSTA_S = 10.0          # recibos, consultar, ola
 TEMPO_ACAO_S = 600.0             # propor/desfazer: inclui o tempo de o Flavio responder no terminal do guardião
 TEMPO_FREIO_S = 1.0
+
+# Catálogo fechado do que o guardião EXECUTA (iniciar_guardiao.catalogo; um teste confere que são iguais).
+FERRAMENTAS_NO_GUARDIAO = frozenset({"criar_nota"})
+AVISO_APROVACAO = "⏳ Pedido de aprovação enviado ao terminal do guardião: responda lá."
 
 AVISO_INDETERMINADO = ("O guardião não confirmou o que aconteceu. " + porta_acao.AVISO_SEM_REPETICAO)
 _ERROS_PARA_DECISAO = {
@@ -97,7 +105,7 @@ class _Canal:
         self._esperas = {}               # chave -> _Espera  (id do pedido, "recibos" ou "freio")
         self._trava = threading.Lock()
         self.vivo = True
-        self._ao_frear = ao_frear        # Event da porta: o freio dado no guardião vale aqui também
+        self._ao_frear = ao_frear        # função da porta: o freio dado no guardião vale aqui também
         self._seq_guardiao = None
         try:
             espera = self._esperar("ola")
@@ -154,14 +162,14 @@ class _Canal:
                     self._entregar("ola", msg)
                 elif tipo == "lista_recibos":
                     self._entregar("recibos", msg)
-                elif tipo == "resultado":
+                elif tipo in ("resultado", "resposta"):
                     self._entregar(msg["id"], msg)
                 elif msg["erro"] == "freio_acionado" and msg["id"] is None:
-                    self._ao_frear.set()
+                    self._avisar_freio()
                     self._entregar("freio", msg)
                 elif msg["id"] is not None:
                     if msg["erro"] == "freio_acionado":
-                        self._ao_frear.set()
+                        self._avisar_freio()
                     self._entregar(msg["id"], msg)
                 else:
                     break                                  # erro sem id (ocupado, mensagem_invalida): o guardião fecha
@@ -174,6 +182,12 @@ class _Canal:
             self._fechar_con()
             for espera in esperas:                         # quem espera acorda com "sem resposta"
                 espera.pronta.set()
+
+    def _avisar_freio(self):
+        try:
+            self._ao_frear()
+        except Exception:
+            pass
 
     def _fechar_con(self):
         try:
@@ -190,16 +204,22 @@ class _Canal:
 class PortaGuardiao(porta_acao.PortaDeAcao):
     """Cliente do guardião com o contrato 2 da porta."""
 
-    def __init__(self, registro, endereco=None, familia=None, pasta=A.PASTA_PADRAO, envio_nuvem=None,
-                 origem="quantum", tempo_resposta=TEMPO_RESPOSTA_S, tempo_acao=TEMPO_ACAO_S):
+    def __init__(self, registro, endereco=None, familia=None, pasta=A.PASTA_PADRAO, origem="quantum",
+                 tempo_resposta=TEMPO_RESPOSTA_S, tempo_acao=TEMPO_ACAO_S, escrever=print,
+                 arquivo_auditoria=porta_acao.ARQUIVO_AUDITORIA):
         self._ferramentas = MappingProxyType(dict(registro))
+        self._saida_tela = escrever
+        self._fio_local = threading.local()
+        # Portão de sempre para leituras e transmissões; a pergunta vai para o guardião.
+        locais = {nome: d for nome, d in self._ferramentas.items() if nome not in FERRAMENTAS_NO_GUARDIAO}
+        self._local = porta_acao.PortaLocal(locais, ler_terminal=self._aprovar_no_guardiao,
+                                            escrever=self._anotar, arquivo_auditoria=arquivo_auditoria)
         self._pasta = pasta
         self._endereco = endereco
         self._familia = familia
         self._origem = origem
         self._tempo = tempo_resposta
         self._tempo_acao = tempo_acao
-        self._envio_nuvem = envio_nuvem
         self._canal = None
         self._trava = threading.Lock()       # uma ação por vez (o guardião também só aceita uma)
         self._parada = threading.Event()     # freio: vale aqui na hora, dado aqui ou no guardião
@@ -214,8 +234,27 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
             self._canal.fechar()
         endereco = self._endereco or _servidor.endereco_padrao(self._pasta)
         self._canal = _Canal(endereco, self._familia, A.ler_chave(self._pasta), self._origem,
-                             self._tempo if tempo is None else tempo, self._parada)
+                             self._tempo if tempo is None else tempo, self._freio_vindo_do_guardiao)
         return self._canal
+
+    def _freio_vindo_do_guardiao(self):
+        """Freio dado no guardião (ou que o guardião confirmou): vale na hora aqui, inclusive para leituras locais
+        e envios à nuvem, que passam pelo portão daqui."""
+        self._parada.set()
+        self._freio_avisado = True
+        try:
+            self._local.acionar_freio()
+        except Exception:
+            pass
+
+    def conectar(self):
+        """Abre o canal já no início (best effort), para um freio dado no guardião chegar mesmo sem pedido."""
+        with self._trava:
+            try:
+                self._conectar()
+                return True
+            except Exception:
+                return False
 
     def _mandar_freio(self, canal):
         """Avisa o guardião do freio e espera a confirmação por no máximo TEMPO_FREIO_S."""
@@ -288,17 +327,17 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
         if msg["tipo"] == "resultado":
             dados = dict(msg["dados"])
             if dados["decisao"] == "recusada_freio" and dados["estado_execucao"] == "nao_iniciada":
-                self._parada.set()
-                self._freio_avisado = True
+                self._freio_vindo_do_guardiao()
             return dados
         if msg["erro"] == "freio_acionado":
-            self._parada.set()
-            self._freio_avisado = True
+            self._freio_vindo_do_guardiao()
         decisao = _ERROS_PARA_DECISAO.get(msg["erro"], porta_acao.DECISAO_FALHA_PORTA)
         return _recusa(decisao, "O guardião recusou o pedido (%s); nada foi %s." % (msg["erro"], verbo))
 
     # --- contrato -----------------------------------------------------------------
     def propor(self, ferramenta, argumentos=None, motivo="", risco=None):
+        if not isinstance(ferramenta, str) or ferramenta not in FERRAMENTAS_NO_GUARDIAO:
+            return self._propor_local(ferramenta, argumentos, motivo, risco)
         try:
             argumentos = dict(argumentos or {})
         except (TypeError, ValueError):
@@ -312,6 +351,93 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
 
     def desfazer(self, codigo):
         return self._acao("desfazer", "desfeito", codigo=str(codigo))
+
+    # --- leituras e transmissões: portão daqui, pergunta no guardião (02.2e) ------------
+    def _propor_local(self, ferramenta, argumentos, motivo, risco):
+        if self._parada.is_set():
+            with self._trava:
+                self._avisar_freio_pendente()
+            return self._recusa_freio()
+        self._fio_local.ferramenta = ferramenta if isinstance(ferramenta, str) else "?"
+        self._fio_local.linhas = []
+        try:
+            return self._local.propor(ferramenta, argumentos, motivo=motivo, risco=risco)
+        finally:
+            for linha in self._fio_local.linhas or []:
+                self._mostrar(linha)
+            self._fio_local.linhas = None
+
+    def _mostrar(self, texto):
+        try:
+            self._saida_tela(texto)
+        except Exception:
+            pass
+
+    def _anotar(self, texto):
+        """O portão escreve o pedido em linhas e depois pergunta: junta tudo para mostrar no guardião."""
+        linhas = getattr(self._fio_local, "linhas", None)
+        if linhas is None:
+            self._mostrar(texto)
+        else:
+            linhas.append(str(texto))
+
+    def _aprovar_no_guardiao(self, pergunta):
+        """`ler_terminal` do portão daqui: devolve o que o Flavio digitou no guardião, ou "" (recusa)."""
+        linhas = getattr(self._fio_local, "linhas", None) or []
+        self._fio_local.linhas = []
+        for linha in linhas:                  # o agente também mostra o que está sendo pedido
+            self._mostrar(linha)
+        texto = "\n".join(linhas + [str(pergunta)])
+        ferramenta = getattr(self._fio_local, "ferramenta", "?")
+        if not isinstance(ferramenta, str) or not ferramenta:
+            ferramenta = "?"
+        self._mostrar(AVISO_APROVACAO)
+        if self._parada.is_set():
+            return ""
+        with self._trava:
+            try:
+                canal = self._conectar()
+                pedido_id = P.novo_id()
+                espera = canal._esperar(pedido_id)
+            except Exception:
+                self._mostrar("O guardião não está disponível: nada foi aprovado.")
+                return ""
+            try:
+                if self._parada.is_set():
+                    canal.desistir(pedido_id)
+                    return ""
+                try:
+                    canal.enviar("aprovar", id=pedido_id, ferramenta=ferramenta, pergunta=texto)
+                except P.MensagemInvalida:
+                    canal.desistir(pedido_id)
+                    self._mostrar("O pedido não cabe no formato do guardião: nada foi aprovado.")
+                    return ""
+                except Exception:
+                    canal.desistir(pedido_id)
+                    canal.fechar()
+                    return ""
+                try:
+                    msg = canal.aguardar(pedido_id, espera, self._tempo_acao)
+                except BaseException:
+                    canal.desistir(pedido_id)
+                    canal.fechar()
+                    raise
+                if msg is None:
+                    # Sem resposta no prazo: fecha o canal; o guardião trata como queda e retira a pergunta,
+                    # que não pode ficar aberta segurando a vaga nem receber um "s" pensado para outra.
+                    canal.desistir(pedido_id)
+                    canal.fechar()
+            finally:
+                self._avisar_freio_pendente()
+        if msg is None:
+            self._mostrar("O guardião não respondeu a tempo: nada foi aprovado.")
+            return ""
+        if msg["tipo"] == "erro" and msg["erro"] == "freio_acionado":
+            self._freio_vindo_do_guardiao()
+            return ""
+        if msg["tipo"] != "resposta" or msg["hash"] != P.hash_texto(texto) or self._parada.is_set():
+            return ""
+        return msg["texto"]
 
     def _perguntar(self, chave, tipo, **campos):
         """Pergunta que não executa nada (consultar, recibos). Sem resposta no prazo, fecha o canal para
@@ -348,6 +474,10 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
         Nunca demora muito mais que TEMPO_FREIO_S. Se não conseguir avisar agora (canal fechado e outra ação
         abrindo a conexão), quem estiver com a trava avisa antes de soltá-la, e o próximo pedido também."""
         self._parada.set()
+        try:
+            self._local.acionar_freio()
+        except Exception:
+            pass
         canal = self._canal
         if canal is not None and canal.vivo:
             self._mandar_freio(canal)
@@ -363,15 +493,14 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
     def freio_acionado(self):
         return self._parada.is_set()
 
+    # Envios à nuvem já autorizados: auditoria de sempre, pelo portão daqui (o guardião não vê a pergunta).
     def preparar_envio_nuvem(self, origem, destino, hash_pergunta, motivo):
-        if self._envio_nuvem is None:
-            raise porta_acao.AcaoNaoAutorizada("auditoria de envio à nuvem indisponível nesta porta")
-        self._envio_nuvem.preparar(origem, destino, hash_pergunta, motivo)
+        if self._parada.is_set():
+            raise porta_acao.AcaoNaoAutorizada("freio acionado: nada sai")
+        self._local.preparar_envio_nuvem(origem, destino, hash_pergunta, motivo)
 
     def auditar_envio_nuvem(self, origem, destino, hash_pergunta, motivo, resultado="ok"):
-        if self._envio_nuvem is None:
-            raise porta_acao.AcaoNaoAutorizada("auditoria de envio à nuvem indisponível nesta porta")
-        self._envio_nuvem.auditar(origem, destino, hash_pergunta, motivo, resultado)
+        self._local.auditar_envio_nuvem(origem, destino, hash_pergunta, motivo, resultado)
 
     def ferramentas(self):
         return self._ferramentas

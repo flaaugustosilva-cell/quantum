@@ -184,6 +184,8 @@ def _pedidos_auditados(pasta):
             continue
         if ev.get("tipo") == "inicio_execucao":
             vistos.add(ev["id"])
+            if ev.get("pedido") == "aprovar":
+                continue                       # pergunta de aprovação: nada executa no guardião (02.2e)
             f = ev.get("ferramenta")
             abertas[ev["id"]] = f if isinstance(f, str) and _NOME_FERRAMENTA.fullmatch(f) else "?"
         elif ev.get("tipo") in ("resultado", "desfecho_desconhecido"):

@@ -1,0 +1,164 @@
+"""Inicia o guardião independente (Etapa 02.2, pacote 02.2e). Uso, num SEGUNDO terminal, na pasta do QUANTUM:
+
+    python iniciar_guardiao.py
+
+Desenho: `docs/etapa02_2_guardiao.md`. Este processo:
+- escuta o pipe local (`guardiao/servidor.py`); só o agente com a chave do início atual conversa com ele;
+- EXECUTA só o catálogo fechado de alterações (D3): hoje, `criar_nota` e o `desfazer` dela, pelo portão de sempre
+  (`autorizacao.py`, via `porta_acao.PortaLocal`), com a pergunta de aprovação neste terminal;
+- RESPONDE às perguntas de aprovação do portão do agente (leituras e transmissões, que o agente executa na v0):
+  a pergunta aparece aqui e a resposta volta presa ao pedido;
+- `parar` aqui aciona o freio (vale também para o agente); Ctrl+C durante uma pergunta vale como recusa;
+- grava os recibos (D9) e a sua auditoria em `dados_guardiao/`; a auditoria do portão continua a de sempre.
+
+Sem rede, sem subprocesso. Início manual (D1); o início automático com o Windows é decisão à parte.
+"""
+
+import threading
+
+import caminhos_dados
+import notas
+import porta_acao
+from guardiao import auditoria as A
+from guardiao import servidor as S
+from guardiao import terminal as T
+
+# A pergunta é retirada antes de o agente desistir (porta_guardiao.TEMPO_ACAO_S = 600 s): o guardião sempre
+# responde, a vaga se libera e um "s" atrasado nunca cai numa pergunta velha.
+TEMPO_PERGUNTA_S = 540.0
+TITULO = "QUANTUM: guardião (v0). Deixe esta janela aberta. Comandos: parar (freio), sair."
+
+
+def catalogo(avisar=None):
+    """Catálogo FECHADO do que o guardião executa (D3). Mudar esta lista é mudança de governança."""
+    registro, _estado = notas.registro_criar_nota(avisar=avisar)
+    return registro
+
+
+class Executor:
+    """Liga o servidor ao portão de sempre, com a pergunta no terminal do guardião."""
+
+    def __init__(self, terminal, registro, pasta=A.PASTA_PADRAO, arquivo_auditoria=None,
+                 tempo_pergunta=TEMPO_PERGUNTA_S):
+        self._tempo_pergunta = tempo_pergunta
+        self._terminal = terminal
+        self._local = threading.local()
+        if arquivo_auditoria is None:
+            # Mesmo arquivo que o main usa (ancorado na pasta do programa; o antigo da raiz, se for só ele):
+            # nunca um `dados/` relativo à pasta onde o guardião foi aberto.
+            arquivo_auditoria = caminhos_dados.resolver_caminho(
+                caminhos_dados.caminho_dados("quantum_auditoria.jsonl"))
+        self.arquivo_auditoria = arquivo_auditoria
+        self.porta = porta_acao.PortaLocal(registro, ler_terminal=self._ler, escrever=self._anotar,
+                                           arquivo_auditoria=arquivo_auditoria)
+        self._arquivo_recibos = A.Recibos(pasta)
+
+    # O portão escreve o pedido em várias linhas e depois pergunta: junta tudo numa pergunta só.
+    def _anotar(self, texto):
+        linhas = getattr(self._local, "linhas", None)
+        if linhas is None:
+            self._terminal.escrever(texto)
+        else:
+            linhas.append(str(texto))
+
+    def _ler(self, pergunta):
+        linhas = getattr(self._local, "linhas", None) or []
+        self._local.linhas = []
+        cancelado = getattr(self._local, "cancelado", None) or threading.Event()
+        return self._terminal.perguntar("\n".join(linhas + [pergunta]), cancelado, self._tempo_pergunta)
+
+    def _rodar(self, cancelado, chamada):
+        self._local.linhas = []
+        self._local.cancelado = cancelado
+        try:
+            return chamada()
+        finally:
+            for linha in self._local.linhas:
+                self._terminal.escrever(linha)
+            self._local.linhas = None
+            self._local.cancelado = None
+
+    def executar(self, pedido, cancelado):
+        dados = self._rodar(cancelado, lambda: self.porta.propor(
+            pedido["ferramenta"], dict(pedido["argumentos"]), motivo=pedido["motivo"], risco=pedido["risco"]))
+        self._guardar_recibo(pedido["ferramenta"], dados)
+        return dados
+
+    def desfazer(self, pedido, cancelado):
+        dados = self._rodar(cancelado, lambda: self.porta.desfazer(pedido["codigo"]))
+        if dados.get("executada"):
+            self._marcar_desfeito(pedido["codigo"])
+        return dados
+
+    def recibos(self):
+        return self.porta.recibos_pendentes()
+
+    def aprovar(self, pedido, cancelado):
+        cabecalho = ("\n=== Pedido do QUANTUM: %s (o agente executa; você só aprova aqui) ==="
+                     % pedido["ferramenta"])
+        return self._terminal.perguntar(cabecalho + "\n" + pedido["pergunta"], cancelado, self._tempo_pergunta)
+
+    def frear(self):
+        self._terminal.cancelar_pergunta()
+        self.porta.acionar_freio()
+
+    # D9: o recibo (só caminho, tamanho, SHA-256 e estado) fica na pasta do guardião. Na v0 o `desfazer` usa o
+    # recibo da memória do portão (como antes); o arquivo é o registro que sobrevive a uma queda.
+    def _guardar_recibo(self, ferramenta, dados):
+        resultado = dados.get("resultado") if isinstance(dados, dict) else None
+        recibo = resultado.get("recibo") if isinstance(resultado, dict) else None
+        if not dados.get("executada") or not isinstance(recibo, dict) or not dados.get("hash"):
+            return
+        try:
+            self._arquivo_recibos.guardar({"codigo": dados["hash"], "ferramenta": ferramenta, "caminho": recibo.get("caminho"),
+                                   "tamanho": recibo.get("tamanho"), "sha256": recibo.get("sha256"),
+                                   "estado": "ativo"})
+        except A.ErroAuditoria:
+            self._terminal.escrever("Aviso: não consegui gravar o recibo desta nota no guardião.")
+
+    def _marcar_desfeito(self, codigo):
+        try:
+            for recibo in self._arquivo_recibos.pendentes():
+                if recibo["codigo"].startswith(codigo) or codigo.startswith(recibo["codigo"]):
+                    self._arquivo_recibos.marcar(recibo["codigo"], "desfeito")
+                    return
+        except A.ErroAuditoria:
+            self._terminal.escrever("Aviso: não consegui atualizar o recibo no guardião.")
+
+
+def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro=None, arquivo_auditoria=None,
+           tempo_pergunta=TEMPO_PERGUNTA_S):
+    """Monta o guardião (sem iniciar). Separado de `principal` para os testes."""
+    executor = Executor(terminal, registro if registro is not None else catalogo(terminal.escrever), pasta,
+                        arquivo_auditoria, tempo_pergunta)
+    guardiao = S.Guardiao(endereco or S.endereco_padrao(pasta), executor.executar, executor.desfazer,
+                          executor.recibos, pasta, familia=familia, ao_frear=executor.frear,
+                          avisar=terminal.escrever, aprovar=executor.aprovar)
+    return guardiao, executor
+
+
+def principal():
+    caixa = {}
+    terminal = T.Terminal(ao_frear=lambda: caixa["guardiao"].acionar_freio("terminal"))
+    terminal.escrever(TITULO)
+    try:
+        guardiao, _executor = montar(terminal)
+    except OSError:
+        terminal.escrever("Não consegui abrir o canal: talvez outro guardião já esteja aberto. Nada foi alterado.")
+        return 1
+    except A.ErroAuditoria:
+        terminal.escrever("A auditoria do guardião falhou; ele não atende sem ela. Nada foi alterado.")
+        return 1
+    caixa["guardiao"] = guardiao
+    guardiao.iniciar()
+    terminal.escrever("Pronto. Agora abra o QUANTUM no outro terminal.")
+    try:
+        terminal.laco()
+    finally:
+        guardiao.parar()
+        terminal.escrever("Guardião encerrado.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(principal())

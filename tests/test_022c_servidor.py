@@ -340,6 +340,9 @@ class TestFreio(BaseServidor):
         ag = self.agente()
         ag.ola()
         ag.propor(P.novo_id())
+        # 02.2e: o freio dado fora do agente também é empurrado para ele (erro sem id) antes do resultado.
+        aviso = ag.receber()
+        self.assertEqual((aviso["tipo"], aviso["erro"], aviso["id"]), ("erro", "freio_acionado", None))
         self.assertEqual(ag.receber()["dados"]["decisao"], "recusada_freio")
         self.assertEqual(self.execucoes, [])
 
@@ -463,7 +466,8 @@ class TestRegrasDoCodigo(unittest.TestCase):
     def test_excecao_da_r1_e_estreita(self):
         import auditoria_codigo as AC
         self.assertEqual(AC._CONEXAO_LOCAL_PERMITIDA, {"guardiao/servidor.py", "tests/test_022c_servidor.py",
-                                                      "porta_guardiao.py", "tests/test_022d_porta_guardiao.py"})
+                                                      "porta_guardiao.py", "tests/test_022d_porta_guardiao.py",
+                                                      "tests/test_022e_aprovacao.py"})
         self.assertTrue(AC._so_conexao_local("from multiprocessing import connection\nx.recv_bytes(1)"))
         for ruim in ("import multiprocessing", "import multiprocessing.connection", "from multiprocessing import Pool",
                      "from multiprocessing import connection, Process", "from multiprocessing.connection import Client",

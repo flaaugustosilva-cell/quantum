@@ -104,7 +104,7 @@ class TestCamposFechados(unittest.TestCase):
         self.invalida(propor(efeitos={"le": 1, "processa": "nenhum", "transmite": None}))
 
     def test_valores_fora_das_listas(self):
-        self.invalida(propor(v="qg/2"))
+        self.invalida(propor(v="qg/1"))
         self.invalida(propor(tipo="executar_comando"))
         self.invalida(propor(ferramenta="../criar"))
         self.invalida(propor(ferramenta="Criar"))
@@ -228,7 +228,8 @@ class TestSemPickleNemExecucao(unittest.TestCase):
     # Importações permitidas por módulo (o servidor, 02.2c, vai acrescentar a sua lista aqui).
     PERMITIDOS = {
         "__init__.py": set(),
-        "protocolo.py": {"json", "re", "secrets", "unicodedata"},
+        "protocolo.py": {"hashlib", "json", "re", "secrets", "unicodedata"},
+        "terminal.py": {"threading", "time"},
         "auditoria.py": {"datetime", "hashlib", "json", "os", "re", "threading"},
         "servidor.py": {"guardiao", "hashlib", "json", "multiprocessing", "os", "re", "secrets", "threading", "time"},
     }
@@ -259,7 +260,7 @@ class TestSemPickleNemExecucao(unittest.TestCase):
             elif isinstance(no, ast.ImportFrom):
                 importados.add((no.module or "").split(".")[0])
         self.assertEqual(importados & self.PROIBIDOS_IMPORT, set())
-        self.assertLessEqual(importados, {"json", "re", "secrets", "unicodedata"})
+        self.assertLessEqual(importados, {"hashlib", "json", "re", "secrets", "unicodedata"})
         diretas = {n.func.id for n in ast.walk(arvore) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
         metodos = {n.func.attr for n in ast.walk(arvore) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                    and not (isinstance(n.func.value, ast.Name) and n.func.value.id == "re")}

@@ -50,6 +50,12 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   ferramenta, `notas/<nome>.md`, tamanho, SHA-256 e estado; nunca o texto da nota; até 500; reescrita atômica).
   Na 02.2c também `chave_guardiao` (32 bytes aleatórios do aperto de mão, nova a cada início, 0o600, troca atômica)
   e, fora do Windows, o arquivo de socket `guardiao.sock` (no Windows é um pipe nomeado, sem arquivo).
+  Na 02.2e o processo do guardião (`iniciar_guardiao.py`) passa a rodar o portão de sempre para o catálogo fechado
+  (só `criar_nota` e o desfazer dela): a nota continua indo para `notas/` e a linha do portão para
+  `dados/quantum_auditoria.jsonl` (mesmos arquivos e formatos de antes, resolvidos pela mesma âncora do `main`, agora
+  escritos também pelo processo do guardião quando a ação é dele). Nenhum local novo. Os dois processos acrescentam
+  linhas curtas no mesmo arquivo; na maior parte do tempo o agente está esperando o guardião, mas uma linha de freio
+  pode coincidir com outra (no Windows, acréscimo de dois processos não é atômico): risco pequeno, registrado para a 02.3.
   O histórico antigo `dados/quantum_auditoria.jsonl` é só **lido** para gravar SHA-256 e tamanho (âncora): não é
   copiado, movido nem alterado. Só as funções `_criar_novo`, `preparar_pasta`, `_quarentena`, `registrar`, `_gravar` e `gravar_chave`
   gravam; a R4 ainda não olha `guardiao/`, e o `tests/test_022b_auditoria.py` faz esse papel até a 02.2c.

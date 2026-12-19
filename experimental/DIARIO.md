@@ -13,3 +13,7 @@ Alinhamento por pares de entidades em fontes distintas dispensa referências ano
 ## v53
 
 Pares recorrentes de atributos positivos geram assinaturas com exemplos e suporte, sem rótulos de classe. O teste recuperou o par comum e excluiu a entidade com conflito. A regra binária perde estruturas de ordem superior. Perfis com mais de 16 atributos são omitidos e sinalizados.
+
+## v54
+
+Equações booleanas fornecidas pelo usuário definem mecanismos determinísticos. A intervenção substitui equações e conserva o contexto exógeno observado. O teste distingue intervenção de reversão causal e rejeita ciclos e observações incompatíveis. A semântica depende do modelo informado. Causas latentes, propagação probabilística e descoberta causal estão fora deste ensaio.

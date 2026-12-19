@@ -21,3 +21,7 @@ Equações booleanas fornecidas pelo usuário definem mecanismos determinístico
 ## v55
 
 O refinamento síncrono de papéis de entrada e saída alinha vértices de domínios indicados pelo usuário. Os tipos de relação usados para alinhamento ficam fora das relações propostas. O teste transferiu uma relação ausente e verificou a proteção de uma negativa local. Papéis repetidos levam a abstenção, e estruturas parecidas podem ter mecanismos diferentes.
+
+## v56
+
+O leitor contextual reconhece conectivos discursivos e usa marcas de gênero e número da oração anterior. O teste reconheceu uma correferência negativa e recusou dois casos de ambiguidade. Uma frase rejeitada encerra o contexto. A cobertura depende da gramática da v50 e da presença de marcas explícitas. A extensão é optativa e registra alegações com fonte.

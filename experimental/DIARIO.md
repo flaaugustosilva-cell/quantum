@@ -9,3 +9,7 @@ Hipótese de que lotes indexados bastam para selecionar evidências locais com c
 ## v52
 
 Alinhamento por pares de entidades em fontes distintas dispensa referências anotadas frase a frase. O teste confirmou que repetição, mesma fonte e contradições não produzem evidência suficiente. As propostas são efêmeras. Nomes de fontes distintos não demonstram independência e o alinhamento admite correlações espúrias.
+
+## v53
+
+Pares recorrentes de atributos positivos geram assinaturas com exemplos e suporte, sem rótulos de classe. O teste recuperou o par comum e excluiu a entidade com conflito. A regra binária perde estruturas de ordem superior. Perfis com mais de 16 atributos são omitidos e sinalizados.

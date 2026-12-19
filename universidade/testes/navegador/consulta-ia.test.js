@@ -106,8 +106,11 @@ test('Q1: prévia antes de enviar; cancelar não envia; enviar manda só pergunt
     const cfg = JSON.parse(await p.evaluate(() => localStorage.getItem('quantum_ponte_v2')));
     assert.ok(await assinaturaValida(auth, 'POST', '/v1/conversa', bruto, cfg));
     assert.equal(await assinaturaValida(auth, 'POST', '/v1/conversa', bruto + ' ', cfg), false);
-    assert.deepEqual(Object.keys(corpo).sort(), ['contexto', 'mensagens', 'versao']);
-    assert.deepEqual(Object.keys(corpo.contexto).sort(), ['aula', 'nivel', 'trecho']);
+    // Q2.1: protocolo do tutor (intenção e modo de uma lista fechada); contexto só com conteúdo público do curso.
+    assert.deepEqual(Object.keys(corpo).sort(), ['contexto', 'intencao', 'mensagens', 'modo', 'versao']);
+    assert.deepEqual([corpo.versao, corpo.intencao, corpo.modo], ['qp/2', 'duvida', 'aprendizagem']);
+    assert.deepEqual(Object.keys(corpo.contexto).filter(k => !['aula', 'nivel', 'trecho', 'etapa', 'anteriores'].includes(k)), []);
+    for (const a of corpo.contexto.anteriores || []) assert.deepEqual(Object.keys(a).sort(), ['codigo', 'titulo']);
     assert.deepEqual(corpo.mensagens, [{ papel: 'estudante', texto: 'O que é uma hipótese?' }]);
     assert.match(corpo.contexto.aula.codigo, /^M\d\d\.U\d\d$/);
     assert.doesNotMatch(JSON.stringify(corpo), /FICTICIO|4321|up_/);
@@ -139,6 +142,101 @@ test('Q1: conversa continua com o histórico e a resposta é sempre texto puro',
     await p.locator('#up-q #enviar').click();
     await p.locator('#up-q #log .ia').nth(2).waitFor();
     assert.equal(pedidos[2].corpo.mensagens.length, 1);
+  } finally { await nav?.close(); await srv.fechar(); }
+});
+
+test('Q1.2: Markdown simples da IA vira formatação sem HTML (negrito, itálico, código, listas, títulos)', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    const { p, responder } = await abrir(nav, srv);
+    const resposta = '## Ideia\n**Crença** é uma *proposição* aceita.\n- item **<b onclick="window.invadiu=1">x</b>**\n* outro `<i>c</i>`\n2 * 3 * 4 fica igual.';
+    responder([{ status: 200, corpo: { versao: 'qp/1', resposta, modelo: 'x' } }]);
+    await perguntar(p, 'O que é crença?');
+    await p.locator('#up-q #enviar').click();
+    await p.locator('#up-q #log .ia').first().waitFor();
+    const r = await p.evaluate(() => {
+      const el = document.getElementById('up-q').shadowRoot.querySelector('#log .ia');
+      return { texto: el.textContent, fortes: [...el.querySelectorAll('strong')].map(x => x.textContent),
+        em: [...el.querySelectorAll('em')].map(x => x.textContent), code: [...el.querySelectorAll('code')].map(x => x.textContent),
+        tags: [...el.querySelectorAll('*')].map(x => x.tagName.toLowerCase()).sort().join(','), attrs: [...el.querySelectorAll('*')].some(x => x.attributes.length) };
+    });
+    assert.deepEqual(r.fortes, ['Ideia', 'Crença', '<b onclick="window.invadiu=1">x</b>']);
+    assert.deepEqual(r.em, ['proposição']);
+    assert.deepEqual(r.code, ['<i>c</i>']);
+    assert.match(r.tags, /^(code,)?(em,)?(strong,?)+$/);
+    assert.equal(r.attrs, false);
+    assert.ok(!r.texto.includes('**') && !r.texto.includes('##'));
+    assert.ok(r.texto.includes('• item') && r.texto.includes('• outro') && r.texto.includes('2 * 3 * 4 fica igual.'));
+    assert.equal(await p.evaluate(() => window.invadiu), undefined);
+  } finally { await nav?.close(); await srv.fechar(); }
+});
+
+test('Q2.1: "Explicar esta aula" vai com a intenção certa; o corte da conversa aparece na prévia', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    const { p, pedidos, externos } = await abrir(nav, srv);
+    await p.locator('#up-q #explicar').click();
+    assert.match(await p.locator('#up-q #previaTexto').innerText(), /Explique a ideia central desta aula/);
+    await p.locator('#up-q #previaSempre').check();
+    await p.locator('#up-q #enviar').click();
+    await p.locator('#up-q #log .ia').first().waitFor();
+    assert.equal(pedidos[0].corpo.intencao, 'explicar');
+    assert.ok(pedidos[0].corpo.contexto.aula && pedidos[0].corpo.contexto.trecho);
+    // Conversa longa: mensagens antigas ficam de fora e a prévia diz quantas (sem resumo escondido).
+    await p.locator('#up-q #nova').click();
+    for (let i = 0; i < 6; i++) {
+      await perguntar(p, 'Pergunta ' + i + ' ' + 'x'.repeat(300));
+      await p.locator('#up-q #previa').waitFor();
+      const prev = await p.locator('#up-q #previaTexto').innerText();
+      if (i < 5) assert.doesNotMatch(prev, /NÃO ser/);
+      else assert.match(prev, /2 mensagens antigas NÃO serão enviadas/);
+      assert.match(prev, /o nível que você escolheu: Já sei o básico/);
+      await p.locator('#up-q #enviar').click();
+      await p.locator('#up-q #log .ia').nth(i + 1).waitFor();
+    }
+    const ultimo = pedidos.at(-1).corpo;
+    assert.equal(ultimo.mensagens.length, 9);
+    assert.equal(ultimo.mensagens[0].papel, 'estudante');
+    assert.match(ultimo.mensagens[0].texto, /^Pergunta 1 /);
+    assert.deepEqual(externos, []);
+  } finally { await nav?.close(); await srv.fechar(); }
+});
+
+test('Q2.1: em "Revisar (sem consultar)" a IA fica pausada e nada é enviado', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    const { p, pedidos } = await abrir(nav, srv);
+    await p.locator('#up-q #fechar').click();
+    await p.click('[data-es-tab="exercicios"]');
+    await p.click('[data-es="exsub"][data-v="revisar"]');
+    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await perguntar(p, 'Qual é a resposta?');
+    assert.match(await p.locator('#up-q #log').innerText(), /IA fica pausada: responda primeiro/);
+    assert.equal(await p.locator('#up-q #previa').isVisible(), false);
+    await p.locator('#up-q #explicar').click();
+    assert.equal(pedidos.length, 0);
+    // Saindo da avaliação, a IA volta.
+    await p.locator('#up-q #fechar').click();
+    await p.click('[data-es-tab="aulas"]');
+    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await perguntar(p, 'Agora sim');
+    assert.equal(await p.locator('#up-q #previa').isVisible(), true);
+  } finally { await nav?.close(); await srv.fechar(); }
+});
+
+test('Q2.1: ponte com o código antigo (só qp/1) vira instrução clara', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    const { p, responder } = await abrir(nav, srv);
+    responder([{ status: 400, corpo: { versao: 'qp/1', erro: 'pedido_invalido', mensagem: 'Versão do pedido desconhecida.' } }]);
+    await perguntar(p, 'Teste');
+    await p.locator('#up-q #enviar').click();
+    await p.locator('#up-q #log .aviso').last().waitFor();
+    assert.match(await p.locator('#up-q #log').innerText(), /ponte está com o código antigo: no painel da Cloudflare, cole o worker\.js novo/);
   } finally { await nav?.close(); await srv.fechar(); }
 });
 
@@ -223,24 +321,49 @@ test('Q1.1: "Testar a ponte" diz em português qual passo falta, sem mandar perg
     const antes = await registros(p);
     const testar = async () => {
       await p.locator('#up-q #cfgTestar').click();
-      await p.waitForFunction(() => !/Testando/.test(document.querySelector('#up-q').shadowRoot.querySelector('#cfgEstado').textContent));
+      await p.waitForFunction(() => !/Testando|Conferindo/.test(document.querySelector('#up-q').shadowRoot.querySelector('#cfgEstado').textContent));
       return p.locator('#up-q #cfgEstado').innerText();
     };
     const estado = falta => ({ status: 200, corpo: { versao: 'qp/1', falta, ligada: falta !== 'ligar', limite_diario: 90 } });
-    responder([estado('chave'), estado('aparelho'), estado('ligar'), estado(null), { status: 404, corpo: {} }]);
+    const diag = corpo => ({ status: 200, corpo: Object.assign({ versao: 'qp/1', modelo: 'openai/gpt-oss-120b' }, corpo) });
+    responder([estado('chave'), estado('aparelho'), estado('ligar'),
+      estado(null), diag({ groq: 'falha', causa: 'chave_recusada', mensagem: 'A Groq recusou a chave.', status_groq: 401, codigo_groq: 'invalid_api_key' }),
+      { status: 404, corpo: {} },
+      estado(null), { status: 404, corpo: { versao: 'qp/1', erro: 'nao_encontrado', mensagem: 'Caminho desconhecido.' } },
+      estado(null), diag({ groq: 'ok', modelo_disponivel: true, reserva_disponivel: true })]);
     assert.match(await testar(), /chave da Groq/);
     assert.match(await testar(), /TOKENS_SHA256/);
     assert.match(await testar(), /PONTE_LIGADA/);
-    assert.match(await testar(), /Tudo pronto.*90 perguntas/);
+    assert.match(await testar(), /ponte está pronta, mas a Groq falhou: A Groq recusou a chave\. \(status 401, invalid_api_key\)/);
     assert.match(await testar(), /inesperado/);
-    assert.equal(pedidos.length, 5);
+    assert.match(await testar(), /código antigo: no painel da Cloudflare, cole o worker\.js novo/);
+    assert.ok(await p.locator('#up-q #cfgInstrucao').isVisible(), 'antes do teste completo, a instrução da impressão aparece');
+    assert.match(await testar(), /Tudo pronto: conexão, chave e modelo principal conferidos.*primeira pergunta confirma.*90 perguntas/);
+    // Q1.2/Q2.1: depois da ativação, só "IA ativa"; a parte técnica fica em "Detalhes técnicos"; o painel se recolhe.
+    assert.ok(await p.locator('#up-q #cfgAtiva').isVisible());
+    assert.ok(!(await p.locator('#up-q #cfgInstrucao').isVisible()));
+    assert.ok(!(await p.locator('#up-q #cfgUrl').isVisible()));
+    assert.ok(!(await p.locator('#up-q #cfgImpressao').isVisible()));
+    await p.waitForFunction(() => document.querySelector('#up-q').shadowRoot.querySelector('#cfg').hidden, null, { timeout: 5000 });
+    assert.match(await p.locator('#up-q #log').innerText(), /IA online pronta/);
+    assert.equal(pedidos.length, 10);
     const cfg = JSON.parse(await p.evaluate(() => localStorage.getItem('quantum_ponte_v2')));
+    assert.equal(cfg.autorizado, true);
     for (const ped of pedidos) {
       assert.equal(ped.metodo, 'GET');
-      assert.equal(ped.caminho, '/v1/estado');
+      assert.ok(['/v1/estado', '/v1/diagnostico'].includes(ped.caminho));
       assert.equal(ped.bruto ?? null, null);
-      assert.ok(await assinaturaValida(ped.auth, 'GET', '/v1/estado', '', cfg));
+      assert.ok(await assinaturaValida(ped.auth, 'GET', ped.caminho, '', cfg));
     }
+    assert.deepEqual(pedidos.filter(x => x.caminho === '/v1/diagnostico').length, 3);
+    // Abrir de novo a configuração: painel simples; "Detalhes técnicos" mostra endereço e impressão (para revogar).
+    await p.locator('#up-q #ajustes').click();
+    assert.ok(await p.locator('#up-q #cfgAtiva').isVisible());
+    assert.ok(!(await p.locator('#up-q #cfgUrl').isVisible()));
+    await p.locator('#up-q #cfgVer').click();
+    assert.ok(await p.locator('#up-q #cfgUrl').isVisible());
+    assert.ok(await p.locator('#up-q #cfgAutorizado').isVisible());
+    assert.equal(await p.locator('#up-q #cfgVer').getAttribute('aria-expanded'), 'true');
     assert.doesNotMatch(JSON.stringify(pedidos), /FICTICIO|4321/);
     assert.deepEqual(await registros(p), antes);
     assert.deepEqual(externos, []);

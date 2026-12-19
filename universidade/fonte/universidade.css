@@ -123,3 +123,42 @@ body {background:#eaeef6;color:#192039}
 .up-feito .up-check {background:#4f46a5;border-color:#4f46a5}
 .up-feito b {text-decoration:line-through;color:#767e99}
 .up-copia {margin-top:10px;font-size:14px}
+
+    /* ---- Etapa 03: trilha da Universidade, Laboratório e Biblioteca organizada ---- */
+    .pc-banner { background: linear-gradient(135deg, #303471, #796ed1); }
+    .pc-no { font-size: 24px; }
+    .pc-topo .pc-continuar { min-height: 52px; font-size: 1rem; margin-top: .5rem; }
+    .pc-aviso { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 10px; color: #7c2d12; }
+    .pc-semia { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 8px 10px; color: #115e59; }
+    .pc-instr { font-weight: 600; }
+    .pc-ficha { display: grid; gap: 6px; margin: 6px 0; }
+    .pc-ficha div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; font-size: .86rem; }
+    .pc-ficha dt { color: #64748b; font-weight: 700; } .pc-ficha dd { margin: 0; color: #1e293b; }
+    @media (max-width: 420px) { .pc-ficha div { grid-template-columns: 1fr; gap: 0; } }
+    .pc-campo { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid #eef2f7; }
+    .pc-campo:last-child { border-bottom: 0; }
+    .pc-rot { font-size: .92rem; color: #1e293b; }
+    .pc-orig { display: flex; flex-direction: column; gap: 2px; background: #f8fafc; border-left: 4px solid #6366f1; border-radius: 8px; padding: 8px 10px; }
+    .pc-orig small { color: #64748b; font-size: .78rem; font-weight: 700; } .pc-orig span { white-space: pre-wrap; }
+    .pc-class { display: flex; flex-direction: column; gap: 12px; }
+    .pc-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+    .pc-item .es-btn { min-height: 44px; }
+    .pc-certa { border-color: #0d9488 !important; background: #f0fdfa !important; color: #115e59 !important; }
+    .pc-errada { border-color: #e11d48 !important; background: #fff1f2 !important; color: #9f1239 !important; }
+    .pc-mats { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+    .pc-mat { display: flex; flex-direction: column; gap: 4px; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+    .pc-mat small { color: #64748b; } .pc-pend { background: #f8fafc; border-style: dashed; }
+    .pc-mat .es-btn { min-height: 44px; }
+    .pc-roteiro { margin: 4px 0; }
+    .pc-bloco { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid #eef2f7; }
+    .pc-bloco:first-child { border-top: 0; }
+    .pc-resumo { font-family: ui-monospace, monospace; font-size: .8rem; }
+    .pc-acoes { margin: 8px 0 20px; } .pc-acoes .es-btn { min-height: 48px; flex: 1; }
+    .pc-camada { display: flex; flex-direction: column; gap: 6px; }
+    .pc-camada > b { font-size: .85rem; color: #475569; }
+    .pc-rec .es-urow { border-color: #fdba74; background: #fff7ed; }
+    .pc-iv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .pc-acomp .es-details, .pc-lab .es-urow { margin-top: 6px; }
+    .pc-pendencias { margin: 4px 0; }
+    .up-grupo { font-size: .9rem; font-weight: 800; color: #334155; margin: 14px 4px 4px; }
+    #es-nav .es-nav-btn span { font-size: 11px; }

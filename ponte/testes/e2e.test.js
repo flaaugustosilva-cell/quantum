@@ -18,6 +18,9 @@ function groqFalsa() {
   const chamadas = [];
   const fila = [];
   const buscar = async (url, init) => {
+    // Como o Workers real sem a flag fetch_redirect_error (a causa da falha de 18/12/2026).
+    if (init.redirect === 'error') throw new TypeError('redirect "error" requires the fetch_redirect_error compatibility flag');
+    if (url.endsWith('/models')) return new Response(JSON.stringify({ data: [{ id: 'openai/gpt-oss-120b' }, { id: 'openai/gpt-oss-20b' }] }), { status: 200 });
     const corpo = JSON.parse(init.body);
     chamadas.push({ url, corpo, auth: init.headers.authorization });
     const r = fila.shift() || {};
@@ -59,7 +62,7 @@ test('Q1.1 ponta a ponta: app real → ponte real → Groq simulada (roteiro de 
     const registros = () => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('up_')).map(k => [k, localStorage.getItem(k)])));
     const testar = async () => {
       await q('#cfgTestar').click();
-      await p.waitForFunction(() => { const t = document.querySelector('#up-q').shadowRoot.querySelector('#cfgEstado').textContent; return t && !/Testando/.test(t); });
+      await p.waitForFunction(() => { const t = document.querySelector('#up-q').shadowRoot.querySelector('#cfgEstado').textContent; return t && !/Testando|Conferindo/.test(t); });
       return q('#cfgEstado').innerText();
     };
     const perguntar = async texto => { await q('#campo').fill(texto); await q('#buscar').click(); };
@@ -79,7 +82,7 @@ test('Q1.1 ponta a ponta: app real → ponte real → Groq simulada (roteiro de 
     assert.match(await testar(), /Falta ligar/);
     env.PONTE_LIGADA = 'sim';
     assert.match(await testar(), /Tudo pronto/);
-    assert.equal(groq.chamadas.length, 0, 'testar não chama a Groq');
+    assert.equal(groq.chamadas.length, 0, 'testar só lista os modelos: não gera texto nem manda pergunta');
 
     // 1. Primeira resposta generativa, com prévia e confirmação.
     await perguntar('O que é um argumento válido?');

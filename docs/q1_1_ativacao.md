@@ -53,7 +53,27 @@ acaba, a IA para até o dia seguinte e a consulta às aulas continua funcionando
 | "Falta a chave da Groq na ponte" | Refaça o passo 2.4. |
 | "Falta ligar" | Passo 4.3, quando decidir ligar. |
 | "Não consegui falar com a ponte" | Confira o endereço (`https://…workers.dev`). |
+| "A ponte está pronta, mas a Groq falhou: …" (Q1.2) | O texto diz a causa: **chave recusada** (refaça o Secret `GROQ_API_KEY`, sem espaços, ou crie outra chave), **acesso negado** (conta ou região), **modelo indisponível**, **não conseguiu se conectar** (cole o `worker.js` mais novo e clique em Deploy). O status e o código da Groq aparecem entre parênteses; nunca a chave nem a pergunta. |
 | "A chave deste aparelho sumiu" | Os dados do site foram apagados: Desligar neste aparelho, configurar de novo e trocar a impressão. |
+
+## Q1.2 — Correção da primeira validação real (19/12/2026)
+
+**Causa raiz.** O `worker.js` pedia `redirect: 'error'` ao chamar a Groq. No Cloudflare Workers essa opção só existe com a
+flag `fetch_redirect_error` (ou data de compatibilidade a partir de 22/12/2026); sem ela o `fetch` falha **antes de sair**,
+e toda pergunta virava "A IA não respondeu agora". O diagnóstico dizia "Tudo pronto" porque ele não falava com a Groq.
+Agora a ponte usa `redirect: 'manual'` (um redirecionamento continua não sendo seguido), e o teste automático simula o
+Workers real (o `fetch` lança `TypeError` com `redirect: 'error'`).
+
+**O que mudou.** (1) Cada falha tem causa (`rede`, `chave_recusada`, `acesso_negado`, `modelo_indisponivel`,
+`pedido_recusado`, `pedido_grande`, `provedor_fora`, `resposta_vazia`, `resposta_invalida`, `limite`), com o status e o
+código da Groq (só o código, ex. `invalid_api_key`; nunca a mensagem, a chave, a pergunta ou a resposta). (2) O modelo
+reserva entra uma vez também quando o modelo está indisponível ou a resposta veio vazia ou inválida. (3) `GET
+/v1/diagnostico` (aparelho assinado, ponte ligada, conta no limite por minuto) lista os modelos da conta na Groq:
+confere conexão, chave e modelos **sem gerar texto e sem mandar pergunta**. (4) No app, "Testar a ponte" usa esse
+diagnóstico; quando tudo está certo, a instrução de colar a impressão some e o painel se recolhe sozinho.
+
+**Para atualizar:** no painel da Cloudflare, Worker `ponte-q` → Edit code → apague tudo → cole o `worker.js` novo →
+Deploy. As variáveis e o Secret continuam.
 
 ## Parar e revogar (qualquer um basta)
 

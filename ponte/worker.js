@@ -26,6 +26,45 @@ export const MODELOS_PERMITIDOS = Object.freeze(['openai/gpt-oss-120b', 'openai/
 export const MODELO_PADRAO = 'openai/gpt-oss-120b';
 export const MODELO_RESERVA = 'openai/gpt-oss-20b';
 const URL_GROQ = 'https://api.groq.com/openai/v1/chat/completions';
+const URL_MODELOS = 'https://api.groq.com/openai/v1/models';
+// Q1.2 (19/12/2026): causa de cada falha da Groq, sem corpo, chave, pergunta nem resposta. A mensagem vai para a tela.
+export const CAUSAS = Object.freeze({
+  rede: 'A ponte não conseguiu se conectar à Groq.',
+  redirecionado: 'A Groq respondeu com um redirecionamento, que a ponte não segue.',
+  chave_recusada: 'A Groq recusou a chave: confira o segredo GROQ_API_KEY no painel da Cloudflare (sem espaços) ou crie uma chave nova.',
+  acesso_negado: 'A Groq negou o acesso desta conta ou região.',
+  modelo_indisponivel: 'O modelo escolhido não está disponível na sua conta da Groq.',
+  pedido_recusado: 'A Groq recusou o formato do pedido.',
+  pedido_grande: 'A pergunta ficou grande demais para o plano gratuito: comece uma conversa nova.',
+  provedor_fora: 'A Groq está com falha agora. Tente de novo em alguns minutos.',
+  resposta_vazia: 'A Groq respondeu sem texto.',
+  resposta_invalida: 'A Groq respondeu num formato inesperado.',
+  limite: 'O limite do plano gratuito da Groq foi atingido agora.',
+});
+// Causas em que vale tentar uma vez o modelo reserva (mesma Groq, mesma privacidade).
+const CAUSAS_RESERVA = Object.freeze(['provedor_fora', 'resposta_vazia', 'modelo_indisponivel', 'resposta_invalida']);
+const CODIGO_SEGURO = /^[a-z][a-z0-9_]{0,47}$/;
+const CODIGOS_MODELO = Object.freeze(['model_not_found', 'model_decommissioned', 'model_terms_required', 'model_not_active']);
+
+// Lê só o código de erro da Groq (ex.: invalid_api_key, model_not_found), nunca a mensagem nem o resto do corpo.
+async function codigoDoErro(r) {
+  try {
+    const d = await r.json();
+    const e = d && d.error;
+    for (const v of [e && e.code, e && e.type]) if (typeof v === 'string' && CODIGO_SEGURO.test(v)) return v;
+  } catch (e) {}
+  return null;
+}
+export function classificar(status, codigo) {
+  if (status >= 300 && status < 400) return 'redirecionado';
+  if (status === 401) return 'chave_recusada';
+  if (status === 403) return 'acesso_negado';
+  if (status === 404 || CODIGOS_MODELO.includes(codigo)) return 'modelo_indisponivel';
+  if (status === 413) return 'pedido_grande';
+  if (status === 429) return 'limite';
+  if (status >= 500) return 'provedor_fora';
+  return 'pedido_recusado';
+}
 export const LIMITES = Object.freeze({
   // textoTotal 8000 (era 12000): com 8 mil tokens/min no plano gratuito, um pedido longo travava o minuto inteiro.
   corpoBytes: 24000, mensagens: 12, textoMensagem: 2000, textoTotal: 8000, trecho: 3000,
@@ -260,12 +299,21 @@ export function corpoGroq(modelo, mensagens) {
   return corpo;
 }
 
+// Só o tipo do erro (TypeError...), nunca a mensagem, que pode trazer endereços ou detalhes internos.
+function nomeErro(e) {
+  const n = e && e.name;
+  return typeof n === 'string' && /^[A-Za-z]{1,40}$/.test(n) ? n : 'Error';
+}
+
 async function chamarGroq(modelo, mensagens, env, buscar) {
   const controle = new AbortController();
   const relogio = setTimeout(() => controle.abort(), LIMITES.tempoMs);
   try {
+    // Q1.2: 'manual', não 'error'. O redirect 'error' só existe no Workers com a flag fetch_redirect_error
+    // (ou data de compatibilidade a partir de 22/12/2026); sem ela o fetch falhava ANTES de sair, e toda
+    // pergunta virava "A IA não respondeu agora". Com 'manual' um redirecionamento também não é seguido.
     const r = await buscar(URL_GROQ, {
-      method: 'POST', redirect: 'error',
+      method: 'POST', redirect: 'manual',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${env.GROQ_API_KEY}` },
       body: JSON.stringify(corpoGroq(modelo, mensagens)),
       signal: controle.signal,
@@ -285,14 +333,18 @@ async function chamarGroq(modelo, mensagens, env, buscar) {
         ? { falha: 'limite_minuto', espera: Math.ceil(espera), status: 429 }
         : { falha: 'limite', status: 429 };
     }
-    if (!r.ok) return { falha: 'provedor', status: r.status };
-    const dados = await r.json();
+    if (!r.ok) {
+      const codigo = r.status >= 300 && r.status < 400 ? null : await codigoDoErro(r);
+      return { falha: classificar(r.status, codigo), status: r.status, codigo };
+    }
+    let dados;
+    try { dados = await r.json(); } catch (e) { return { falha: 'resposta_invalida', status: r.status }; }
     const conteudo = dados && dados.choices && dados.choices[0] && dados.choices[0].message && dados.choices[0].message.content;
-    if (typeof conteudo !== 'string' || !conteudo.trim()) return { falha: 'vazia', status: 502 };
+    if (typeof conteudo !== 'string' || !conteudo.trim()) return { falha: 'resposta_vazia', status: r.status };
     const uso = dados.usage || {};
     return { resposta: conteudo.trim(), uso: { entrada: Number(uso.prompt_tokens) || 0, saida: Number(uso.completion_tokens) || 0 } };
   } catch (e) {
-    return { falha: e && e.name === 'AbortError' ? 'tempo' : 'provedor', status: 0 };
+    return { falha: e && e.name === 'AbortError' ? 'tempo' : 'rede', status: 0, nome: nomeErro(e) };
   } finally {
     clearTimeout(relogio);
   }
@@ -314,6 +366,7 @@ export async function atender(pedido, env, opcoes = {}) {
     } });
   }
   if (caminho === '/v1/estado') return estado(pedido, env, permitida, origemOk, agora);
+  if (caminho === '/v1/diagnostico') return diagnostico(pedido, env, permitida, origemOk, agora, buscar);
   if (caminho !== '/v1/conversa') return erro('nao_encontrado', 'Caminho desconhecido.', 404, permitida);
   if (pedido.method !== 'POST') return erro('metodo', 'Use POST.', 405, permitida);
   if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);
@@ -340,14 +393,21 @@ export async function atender(pedido, env, opcoes = {}) {
   const escolhido = MODELOS_PERMITIDOS.includes(env.MODELO) ? env.MODELO : MODELO_PADRAO;
   let r = await chamarGroq(escolhido, mensagens, env, buscar);
   let modelo = escolhido;
-  if (!pedido.signal?.aborted && (r.status === 503 || r.falha === 'vazia') && escolhido !== MODELO_RESERVA) {  // só em falha do serviço; mesma Groq, mesma privacidade
+  const tentados = [escolhido];
+  if (!pedido.signal?.aborted && CAUSAS_RESERVA.includes(r.falha) && escolhido !== MODELO_RESERVA) {  // só em falha do serviço; mesma Groq, mesma privacidade
     r = await chamarGroq(MODELO_RESERVA, mensagens, env, buscar);
     modelo = MODELO_RESERVA;
+    tentados.push(MODELO_RESERVA);
   }
   if (r.falha === 'limite_minuto') return erro('limite_minuto', `Limite por minuto do plano gratuito. Espere uns ${r.espera} segundos (se continuar, pode ser o limite do dia).`, 429, permitida);
   if (r.falha === 'limite') return erro('limite_provedor', 'O limite gratuito de hoje acabou. A consulta às aulas continua funcionando.', 429, permitida);
   if (r.falha === 'tempo') return erro('tempo_esgotado', 'A IA demorou demais. Tente de novo.', 504, permitida);
-  if (r.falha) return erro('provedor_indisponivel', 'A IA não respondeu agora. A consulta às aulas continua funcionando.', 502, permitida);
+  if (r.falha) {
+    // Q1.2: a causa vai junto (código, status da Groq e modelos tentados). Nada da pergunta, da resposta ou da chave.
+    const texto = (CAUSAS[r.falha] || 'A IA não respondeu agora.') + ' A consulta às aulas continua funcionando.';
+    return resposta({ versao: VERSAO, erro: 'provedor_indisponivel', causa: r.falha, mensagem: texto,
+      status_groq: r.status || null, codigo_groq: r.codigo || null, erro_rede: r.nome || null, modelos: tentados }, 502, permitida);
+  }
   return resposta({ versao: VERSAO, resposta: r.resposta, modelo, uso: r.uso }, 200, permitida);
 }
 
@@ -366,6 +426,43 @@ async function estado(pedido, env, permitida, origemOk, agora) {
   return resposta({ versao: VERSAO, ligada, chave_configurada: comChave, aparelho_autorizado: true, falta,
     modelo: MODELOS_PERMITIDOS.includes(env.MODELO) ? env.MODELO : MODELO_PADRAO, limite_diario: limiteDiario(env),
     cota_groq: cotaVista.dia ? { pedidos_dia: cotaVista.dia, restantes: cotaVista.restante, tokens_minuto: cotaVista.tokensMinuto } : null }, 200, permitida);
+}
+
+// Q1.2: diagnóstico da ligação com a Groq. Só com aparelho autorizado e ponte ligada; conta no limite por minuto.
+// Lista os modelos da conta (GET /models): confere conexão, chave e modelos SEM gerar texto e sem enviar
+// pergunta, aula ou dado de estudo. Devolve só sim/não, a causa, o status e o código de erro da Groq.
+async function diagnostico(pedido, env, permitida, origemOk, agora, buscar) {
+  if (pedido.method !== 'GET') return erro('metodo', 'Use GET.', 405, permitida);
+  if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);
+  const aut = await autorizado(pedido, env, '', agora);
+  if (aut && aut.hora) return erro('hora_errada', 'O relógio deste aparelho está diferente da hora certa.', 401, permitida);
+  if (!aut) return erro('nao_autorizado', 'Este aparelho não está autorizado.', 401, permitida);
+  if (env.PONTE_LIGADA !== 'sim') return erro('ponte_desligada', 'A ponte está desligada.', 503, permitida);
+  if (!env.GROQ_API_KEY) return erro('ponte_sem_configuracao', 'A ponte ainda não foi configurada.', 503, permitida);
+  if (!(await dentroDoLimite(aut.impressao, env, agora))) return erro('limite', 'Muitos testes seguidos. Espere um minuto.', 429, permitida);
+  const modelo = MODELOS_PERMITIDOS.includes(env.MODELO) ? env.MODELO : MODELO_PADRAO;
+  const base = { versao: VERSAO, modelo, modelo_reserva: MODELO_RESERVA };
+  const controle = new AbortController();
+  const relogio = setTimeout(() => controle.abort(), 10000);
+  try {
+    const r = await buscar(URL_MODELOS, { method: 'GET', redirect: 'manual', signal: controle.signal,
+      headers: { authorization: `Bearer ${env.GROQ_API_KEY}` } });
+    if (!r.ok) {
+      const codigo = r.status >= 300 && r.status < 400 ? null : await codigoDoErro(r);
+      const causa = classificar(r.status, codigo);
+      return resposta(Object.assign(base, { groq: 'falha', causa, mensagem: CAUSAS[causa], status_groq: r.status, codigo_groq: codigo }), 200, permitida);
+    }
+    let ids = [];
+    try { const d = await r.json(); ids = Array.isArray(d && d.data) ? d.data.map(m => m && m.id).filter(x => typeof x === 'string') : []; }
+    catch (e) { return resposta(Object.assign(base, { groq: 'falha', causa: 'resposta_invalida', mensagem: CAUSAS.resposta_invalida, status_groq: r.status, codigo_groq: null }), 200, permitida); }
+    const temPadrao = ids.includes(modelo), temReserva = ids.includes(MODELO_RESERVA);
+    return resposta(Object.assign(base, { groq: temPadrao || temReserva ? 'ok' : 'falha', causa: temPadrao || temReserva ? null : 'modelo_indisponivel',
+      mensagem: temPadrao || temReserva ? null : CAUSAS.modelo_indisponivel, modelo_disponivel: temPadrao, reserva_disponivel: temReserva, status_groq: r.status }), 200, permitida);
+  } catch (e) {
+    const tempo = e && e.name === 'AbortError';
+    return resposta(Object.assign(base, { groq: 'falha', causa: tempo ? 'tempo' : 'rede', mensagem: tempo ? 'A Groq demorou demais para responder.' : CAUSAS.rede,
+      status_groq: null, erro_rede: nomeErro(e) }), 200, permitida);
+  } finally { clearTimeout(relogio); }
 }
 
 export default {

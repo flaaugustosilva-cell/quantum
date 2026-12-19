@@ -162,7 +162,8 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
 ## Porta de ação (Etapa 02, pacote 02.1, 11/12/2026)
 
 - `porta_acao.py` é o único contrato entre a cognição (`main.py`, orquestrador, planejador) e o portão.
-  O `main.py` não cria mais o `PortaoAutorizacao`: cria a `PortaLocal`, que o envolve. O teste
+  O `main.py` não cria mais o `PortaoAutorizacao`: desde a 02.2f cria a `PortaGuardiao` (por `_montar_porta`, sem
+  voltar sozinho para a `PortaLocal`; só a suíte de testes troca a porta, por `porta_guardiao.PORTA_DOS_TESTES`). O teste
   `tests/test_021_porta_acao.py` falha se outro módulo do QUANTUM usar o nome `PortaoAutorizacao`.
 - Sem fallback: se a porta ou o portão falharem (exceção, resposta inválida, auditoria que não grava)
   antes de a ação começar, a resposta é `recusada_falha_porta` e nada é executado; se a ação já começou, é

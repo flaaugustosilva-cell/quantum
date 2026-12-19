@@ -36,6 +36,14 @@ TEMPO_RESPOSTA_S = 10.0          # recibos, consultar, ola
 TEMPO_ACAO_S = 600.0             # propor/desfazer: inclui o tempo de o Flavio responder no terminal do guardião
 TEMPO_FREIO_S = 1.0
 
+# 02.2f (D8): o `main` usa SEMPRE a PortaGuardiao, sem voltar sozinho para a PortaLocal. Só a suíte de testes
+# (tests/__init__.py) troca por outra porta aqui, para os milhares de testes do núcleo rodarem sem guardião.
+# Um teste confere que nenhum arquivo fora de tests/ atribui este nome.
+PORTA_DOS_TESTES = None
+
+AVISO_SEM_GUARDIAO = ("⚠️ O guardião não está aberto: tudo que pede aprovação será recusado. Para aprovar ações, "
+                      "abra outro terminal na pasta do QUANTUM e rode: python iniciar_guardiao.py")
+
 # Catálogo fechado do que o guardião EXECUTA (iniciar_guardiao.catalogo; um teste confere que são iguais).
 FERRAMENTAS_NO_GUARDIAO = frozenset({"criar_nota"})
 AVISO_APROVACAO = "⏳ Pedido de aprovação enviado ao terminal do guardião: responda lá."
@@ -206,7 +214,8 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
 
     def __init__(self, registro, endereco=None, familia=None, pasta=A.PASTA_PADRAO, origem="quantum",
                  tempo_resposta=TEMPO_RESPOSTA_S, tempo_acao=TEMPO_ACAO_S, escrever=print,
-                 arquivo_auditoria=porta_acao.ARQUIVO_AUDITORIA):
+                 arquivo_auditoria=porta_acao.ARQUIVO_AUDITORIA, ao_interromper=None):
+        self._ao_interromper = ao_interromper
         self._ferramentas = MappingProxyType(dict(registro))
         self._saida_tela = escrever
         self._fio_local = threading.local()
@@ -382,7 +391,19 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
             linhas.append(str(texto))
 
     def _aprovar_no_guardiao(self, pergunta):
-        """`ler_terminal` do portão daqui: devolve o que o Flavio digitou no guardião, ou "" (recusa)."""
+        """`ler_terminal` do portão daqui: devolve o que o Flavio digitou no guardião, ou "" (recusa).
+        Ctrl+C em qualquer ponto avisa o `main` (como o terminal fazia) e sobe para o portão (= não)."""
+        try:
+            return self._aprovar_no_guardiao_sem_aviso(pergunta)
+        except KeyboardInterrupt:
+            if self._ao_interromper is not None:
+                try:
+                    self._ao_interromper()
+                except Exception:
+                    pass
+            raise
+
+    def _aprovar_no_guardiao_sem_aviso(self, pergunta):
         linhas = getattr(self._fio_local, "linhas", None) or []
         self._fio_local.linhas = []
         for linha in linhas:                  # o agente também mostra o que está sendo pedido
@@ -412,9 +433,11 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
                     canal.desistir(pedido_id)
                     self._mostrar("O pedido não cabe no formato do guardião: nada foi aprovado.")
                     return ""
-                except Exception:
+                except BaseException as erro:
                     canal.desistir(pedido_id)
                     canal.fechar()
+                    if isinstance(erro, KeyboardInterrupt):
+                        raise
                     return ""
                 try:
                     msg = canal.aguardar(pedido_id, espera, self._tempo_acao)
@@ -462,11 +485,11 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
         return None
 
     def recibos_pendentes(self):
-        # Sem resposta devolve [] como a PortaLocal; distinguir "nada a desfazer" de "não sei" fica para a 02.2f.
+        """Lista {codigo, ferramenta}; None quando o guardião não respondeu (não dá para saber; o `main` avisa)."""
         msg = self._perguntar("recibos", "recibos")
         if msg is not None and msg["tipo"] == "lista_recibos":
             return [dict(r) for r in msg["recibos"]]
-        return []
+        return None
 
     def acionar_freio(self):
         """Vale aqui na hora, sem depender do guardião; depois avisa o guardião (sem esperar a ação em curso).

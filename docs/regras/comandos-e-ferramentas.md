@@ -58,6 +58,11 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   alertas F1 a F7; **nunca o conteúdo**. Não abre por programa, não executa, não descompacta, não move nem apaga. A auditoria do portão
   guarda a ação e o nome, nunca o hash. Os dois comandos ficam fora do planejador, da A2, do modo automático e da T28; a saída só
   aparece na tela. Desenho: `docs/t31_seguranca_malware.md` (Leva 3, guia e dependências fixas, feita na v1.49.1).
+- **Desde a 02.2f (guardião):** as perguntas do portão (s/n, `sim`, a frase, o `desfazer`) são respondidas no terminal
+  do guardião (`python iniciar_guardiao.py`), não mais na janela de autorização nem no terminal do QUANTUM; a janela e o
+  terminal só mostram o pedido. O botão `Parar` da janela aciona o freio da porta na hora (o guardião retira a pergunta).
+  Um QUANTUM por vez conversa com o guardião (o segundo recebe "ocupado" e não consegue aprovar nada). O texto abaixo
+  descreve a T30 fase 2 e a T32 como eram antes disso.
 - **Janela de autorização (T30 fase 2, v1.47.0):** com `python janela.py`, a pergunta do PORTÃO (`s/n`, `sim`, a frase
   `CONFIRMO A ACAO IRREVERSIVEL`, o `desfazer`) abre uma janela de autorização (`Toplevel`) própria, aberta SÓ pelo portão:
   o `ler_confirmacao_portao` do `main.py` chama `canal.perguntar_aprovacao` (um teste por AST confere que nenhum outro ponto

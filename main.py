@@ -192,11 +192,11 @@ from autorizacao import (
     montar_registro,
 )
 # Etapa 02, pacote 02.1: a cognição só fala com o portão pela porta de ação.
+import porta_guardiao
 from porta_acao import (
     AVISO_SEM_REPETICAO,
     ESTADOS_SEM_EFEITO,
     AcaoNaoAutorizada,
-    PortaLocal,
     acao_em_curso,
     exigir_autorizacao,
 )
@@ -1857,6 +1857,28 @@ def aviso_janela_cheia(medicao, num_ctx=None):
     )
 
 
+def _montar_porta(registro, ler_terminal, arquivo_auditoria, escrever_portao=None, origem_resposta="terminal",
+                  ao_interromper=None):
+    """02.2f (D8): a porta de ação do QUANTUM é a do guardião, sem plano B.
+
+    As aprovações acontecem no terminal do guardião (`python iniciar_guardiao.py`); sem ele, tudo que pede
+    aprovação é recusado (leituras locais sem pergunta seguem). Só a suíte de testes troca a porta
+    (`porta_guardiao.PORTA_DOS_TESTES`)."""
+    fabrica = porta_guardiao.PORTA_DOS_TESTES
+    if fabrica is not None:
+        opcoes = {"escrever": escrever_portao} if escrever_portao else {}
+        if origem_resposta != "terminal":
+            opcoes["origem_resposta"] = origem_resposta
+        return fabrica(registro, ler_terminal=ler_terminal, arquivo_auditoria=arquivo_auditoria, **opcoes)
+    porta = porta_guardiao.PortaGuardiao(registro, escrever=escrever_portao or escrever,
+                                         arquivo_auditoria=arquivo_auditoria, ao_interromper=ao_interromper)
+    if porta.conectar():
+        escrever("✓ Guardião conectado: as aprovações e o freio também ficam no terminal dele.")
+    else:
+        escrever(porta_guardiao.AVISO_SEM_GUARDIAO)
+    return porta
+
+
 def _auditoria_nuvem_disponivel(portao, origem, destino, hash_pergunta, motivo):
     """Confere antes do envio que a auditoria pode ser gravada ('sem auditoria, nada executa').
 
@@ -1869,6 +1891,13 @@ def _auditoria_nuvem_disponivel(portao, origem, destino, hash_pergunta, motivo):
         return True
     except OSError:
         escrever("⚠️ Não consegui abrir a auditoria; envio à nuvem cancelado.\n")
+        return False
+    except RuntimeError:
+        # AcaoNaoAutorizada (porta do guardião) ou o RuntimeError do portão: nada sai.
+        if getattr(portao, "freio_acionado", False):
+            escrever("⚠️ Freio acionado; envio à nuvem cancelado.\n")
+        else:
+            escrever("⚠️ A porta de ação recusou o envio; envio à nuvem cancelado.\n")
         return False
 
 
@@ -2287,8 +2316,8 @@ class Nucleo:
                 opcoes_portao["origem_resposta"] = "janela"
             # 02.1: Plano B e verificação cruzada viram ferramentas do portão.
             envios_reserva = EnviosReserva(engine)
-            # 02.1: a cognição só fala com o portão pela porta de ação (PortaLocal).
-            portao = PortaLocal(
+            # 02.2f: a cognição só fala com o portão pela porta de ação, que é a do guardião (D8).
+            portao = _montar_porta(
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
                 # dicionários com `**` trocava a ferramenta anterior em silêncio).
                 registro=montar_registro(
@@ -2339,7 +2368,9 @@ class Nucleo:
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
-                **opcoes_portao,
+                escrever_portao=opcoes_portao.get("escrever"),
+                origem_resposta=opcoes_portao.get("origem_resposta", "terminal"),
+                ao_interromper=lambda: interrupcao_confirmacao.__setitem__("ocorreu", True),
             )
             status = engine.status()
             escrever(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
@@ -3867,6 +3898,10 @@ class Nucleo:
         """
         if not codigo:
             pendentes = self.portao.recibos_pendentes()
+            if pendentes is None:
+                escrever("\n⚠️ O guardião não respondeu: não sei se há algo para desfazer. "
+                         "Confira se ele está aberto e tente de novo.\n")
+                return
             if not pendentes:
                 escrever(
                     "\nNão há nada para desfazer nesta sessão. (Só dá para desfazer "

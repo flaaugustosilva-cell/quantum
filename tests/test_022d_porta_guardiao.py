@@ -92,7 +92,7 @@ class TestContrato(BasePorta):
         r = self.abrir().propor("criar_nota", {"nome": "a"})
         self.assertEqual((r["executada"], r["decisao"], r["estado_execucao"]),
                          (False, "recusada_falha_porta", "nao_iniciada"))
-        self.assertEqual(self.abrir().recibos_pendentes(), [])
+        self.assertIsNone(self.abrir().recibos_pendentes())   # guardião sem resposta: "não sei", não "nada"
 
     def test_sem_chave_recusa(self):
         r = self.abrir().propor("criar_nota", {})

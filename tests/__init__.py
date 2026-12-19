@@ -31,6 +31,14 @@ for _fluxo in (sys.stdout, sys.stderr):
 # abrir o Nucleo em muitos testes, mesmo quando as respostas estavam simuladas.
 sentinela_rede.instalar()
 
+# 02.2f (D8): o programa usa sempre a porta do guardião. Só aqui, na suíte, o núcleo volta a usar a
+# PortaLocal (as respostas s/n vêm do canal falso de cada teste). Os testes da 02.2f desligam esta troca
+# para provar que o main monta a PortaGuardiao. Nenhum arquivo fora de tests/ pode atribuir este nome.
+import porta_acao as _porta_acao
+import porta_guardiao as _porta_guardiao
+
+_porta_guardiao.PORTA_DOS_TESTES = _porta_acao.PortaLocal
+
 # Foto de dados/ tirada antes de qualquer teste rodar (só metadados).
 FOTO_DADOS_INICIAL = sentinela_dados.fotografar()
 

@@ -25,3 +25,7 @@ O refinamento síncrono de papéis de entrada e saída alinha vértices de domí
 ## v56
 
 O leitor contextual reconhece conectivos discursivos e usa marcas de gênero e número da oração anterior. O teste reconheceu uma correferência negativa e recusou dois casos de ambiguidade. Uma frase rejeitada encerra o contexto. A cobertura depende da gramática da v50 e da presença de marcas explícitas. A extensão é optativa e registra alegações com fonte.
+
+## v57
+
+Uma avaliação pode ser apresentada em resposta breve, explicação detalhada ou estrutura serializável. O teste verifica que o caráter condicional e a estrutura OU sobrevivem à apresentação. A resposta breve omite evidência individual por definição. Geração de paráfrases livres permanece fora da gramática.

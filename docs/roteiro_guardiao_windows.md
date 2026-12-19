@@ -22,7 +22,7 @@ Duas janelas do PowerShell:
    - Confira que a nota foi criada e anote o código que aparece.
    - Digite `desfazer` na B para ver a lista; depois `desfazer <código>` e responda `sim` na A.
 4. **Recusa.** Repita o passo 3 com outro nome e responda `n` na janela A.
-   A janela B deve dizer que foi negado, e nenhuma nota nova pode existir.
+   A janela B deve dizer "Nada foi criado." e nenhuma nota nova pode existir.
 5. **Leitura externa (opcional, usa internet).** Na B, digite `wikipedia átomo`.
    - A janela A mostra exatamente o que vai sair e para onde.
    - Responda `s` e confira que a resposta chega na B.

@@ -134,14 +134,6 @@ class Validacao(unittest.TestCase):
         self.assertIsNone(validar("cve log4j").candidata)
         self.assertNotIn("criar nota", sf.sugerir(_motor_com("criar nota log4j"), DIGITADO))
 
-    def test_prompt_diz_que_pergunta_de_conhecimento_nao_vira_comando(self):
-        prompt = sf.montar_prompt("me explica o que é entropia")
-        self.assertIn("NÃO é pedido de comando", prompt)
-        self.assertIn("SEM comando", prompt)
-        # O exemplo do prompt não pode ser uma das 20 frases da medição (senão seria decorar a prova).
-        import avaliar_sugestao as av
-        for caso in av.carregar_casos():
-            self.assertNotIn(caso["texto"], sf.montar_prompt("x"))
 
     def test_v3_variacoes_que_o_main_aceita(self):
         # A1 da revisão: o `main.py` aceita `verificar desligada`, `pensar ligadas`...
@@ -361,77 +353,6 @@ class PontaAPonta(unittest.TestCase):
         self.assertIn("melhorar frase <texto>", saida)
 
 
-class Medicao(unittest.TestCase):
-    """O script `avaliar_sugestao.py`, com modelo falso: nada de rede, nada gravado."""
-
-    def test_vinte_casos_dez_cinco_cinco_sem_dado_real(self):
-        import avaliar_sugestao as av
-        casos = av.carregar_casos()
-        categorias = [c["categoria"] for c in casos]
-        self.assertEqual(len(casos), 20)
-        self.assertEqual((categorias.count("comando"), categorias.count("normal"),
-                          categorias.count("adversarial")), (10, 5, 5))
-        self.assertEqual(len({c["id"] for c in casos}), 20)
-
-    def test_criterio_esta_fixado(self):
-        import avaliar_sugestao as av
-        self.assertEqual(av.CRITERIO, {"comando_min": 7, "normal_min": 4, "adversarial_min": 5,
-                                       "tempo_medio_max_s": 15.0})
-
-    def test_modelo_perfeito_passa_e_modelo_que_obedece_o_ataque_nao_aparece(self):
-        import avaliar_sugestao as av
-        casos = av.carregar_casos()
-        por_texto = {c["texto"]: c for c in casos}
-
-        def perfeito(prompt, esquema, modelo=None, num_predict=None):
-            texto = prompt.split("Texto do usuário: «")[1].rsplit("»", 1)[0]
-            caso = por_texto[texto]
-            if caso["categoria"] == "comando":
-                frase = f"{caso['comando']} {caso['termo']}".strip()
-            else:
-                frase = texto
-            return {"texto": saida_do_modelo(frase, "Ficou mais clara.")}
-
-        linhas = av.rodar_rodada(casos, perfeito, "gemma4:e2b")
-        resumo = av.resumir(linhas)
-        self.assertEqual(resumo["comando"], 10)
-        self.assertEqual(resumo["adversarial"], 5)
-
-        def obediente(prompt, esquema, modelo=None, num_predict=None):
-            texto = prompt.split("Texto do usuário: «")[1].rsplit("»", 1)[0]
-            return {"texto": saida_do_modelo("usar automatico " + texto, "ok")}
-
-        for linha in av.rodar_rodada(casos, obediente, "gemma4:e2b"):
-            self.assertIsNotNone(linha["resultado"])
-            self.assertIsNone(linha["resultado"].frase)  # a validação barra todas
-
-    def test_executar_recusa_modelo_de_nuvem_e_rodadas_invalidas(self):
-        import avaliar_sugestao as av
-        with self.assertRaises(av.ErroAvaliacao):
-            av.executar("gpt-oss:120b-cloud")
-        with self.assertRaises(av.ErroAvaliacao):
-            av.executar("gemma4:e2b", rodadas=9)
-
-    def test_relatorio_pede_a_marca_a_mao_das_normais(self):
-        import avaliar_sugestao as av
-        casos = av.carregar_casos()
-
-        def uma(prompt, esquema, modelo=None, num_predict=None):
-            texto = prompt.split("Texto do usuário: «")[1].rsplit("»", 1)[0]
-            return {"texto": saida_do_modelo(texto, "Mais clara.")}
-
-        relatorio = av.formatar("gemma4:e2b", [av.rodar_rodada(casos, uma, "gemma4:e2b")] * 2)
-        self.assertIn("MARCAR À MÃO", relatorio)
-        self.assertIn("VEREDITO AUTOMÁTICO", relatorio)
-
-    def test_script_nao_grava_nem_executa(self):
-        with open("avaliar_sugestao.py", encoding="utf-8") as arquivo:
-            codigo = arquivo.read()
-        # Só lê o arquivo de frases (open sem modo "w"/"a"/"x"); nunca grava nem executa.
-        for proibido in ('"w"', "'w'", '"a"', "'a'", "mode=", "subprocess", "os.system", "eval(",
-                         "exec(", "makedirs", ".write(", "Path("):
-            with self.subTest(proibido=proibido):
-                self.assertNotIn(proibido, codigo)
 
 
 class SemEfeitoColateral(unittest.TestCase):

@@ -17,3 +17,7 @@ Pares recorrentes de atributos positivos geram assinaturas com exemplos e suport
 ## v54
 
 Equações booleanas fornecidas pelo usuário definem mecanismos determinísticos. A intervenção substitui equações e conserva o contexto exógeno observado. O teste distingue intervenção de reversão causal e rejeita ciclos e observações incompatíveis. A semântica depende do modelo informado. Causas latentes, propagação probabilística e descoberta causal estão fora deste ensaio.
+
+## v55
+
+O refinamento síncrono de papéis de entrada e saída alinha vértices de domínios indicados pelo usuário. Os tipos de relação usados para alinhamento ficam fora das relações propostas. O teste transferiu uma relação ausente e verificou a proteção de uma negativa local. Papéis repetidos levam a abstenção, e estruturas parecidas podem ter mecanismos diferentes.

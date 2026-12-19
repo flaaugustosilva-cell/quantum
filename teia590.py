@@ -22,11 +22,13 @@ class Teia(Base):
                 raise ValueError('Use entre 1 e 32 casos por conjunto')
             casos = {}
             for sementes, esperados in lote:
+                sementes = tuple(sementes)
                 ids = frozenset(self.id(s) for s in sementes)
-                alvos = frozenset(normal(s) for s in esperados)
-                if not 1 <= len(ids) <= 32 or None in ids or not alvos or ids in casos:
+                alvos = frozenset(self.nome(j) if (j := self.id(s)) is not None else normal(s)
+                                  for s in esperados)
+                if not 1 <= len(sementes) <= 32 or None in ids or not alvos or ids in casos:
                     raise ValueError('Caso repetido, sementes ou alvos inválidos')
-                casos[ids] = (tuple(sementes), alvos)
+                casos[ids] = (sementes, alvos)
             return casos
 
         marca = self._marca_ajuste()

@@ -11,10 +11,14 @@ class Teia(Base):
         for indice, grupo in enumerate(grupos):
             candidatas = set()
             refutado = False
+            sinais = {}
             for item in grupo:
                 msg = item['mensagem']
                 pergunta = item['pergunta']
-                refutado |= msg['valor'] < 0
+                a, r, b, sinal = msg['proposicao']
+                chave = (a, r, b)
+                anterior = sinais.setdefault(chave, sinal)
+                refutado |= msg['valor'] < 0 or anterior != sinal
                 if item['interpretacao']:
                     lacunas.append({'grupo': indice, 'pergunta': pergunta,
                                     'motivo': 'interpretação condicional'})

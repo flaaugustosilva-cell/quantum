@@ -37,3 +37,7 @@ A avaliação identifica lacunas por proposição e reduz por inclusão as combi
 ## v59
 
 O ajuste avalia até oito profundidades com F1 de relevância anotada. A seleção usa o treino e a adoção exige ganho na validação, sem perda em nenhum caso. A validação exige sementes distintas por ID, inclusive aliases. O teste observou uma rejeição, uma adoção e a restauração da configuração anterior. O ajuste atua em memória, sem gravar fatos nem modificar código. Sementes distintas podem compartilhar vizinhanças. A reutilização da validação pode levar a sobreajuste.
+
+## v60
+
+A interface experimental reúne semântica, seleção associativa, apresentação e diagnóstico numa mesma fotografia SQLite. O teste abriu um banco da v50, comparou valores proposicionais e exercitou a abstenção. A v60 corrige o diagnóstico de conjunções que contêm uma proposição e sua negação, além de normalizar aliases de alvos no ajuste. O relatório consolidado registra o custo da consulta em escala e os controles negativos dos ensaios semânticos. O caminho esparso abandona o contexto acumulado entre turnos e a classificação global de vizinhanças em troca de menor custo. O ciclo original segue acessível para consultas com esses recursos.

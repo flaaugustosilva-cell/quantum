@@ -29,3 +29,7 @@ O leitor contextual reconhece conectivos discursivos e usa marcas de gênero e n
 ## v57
 
 Uma avaliação pode ser apresentada em resposta breve, explicação detalhada ou estrutura serializável. O teste verifica que o caráter condicional e a estrutura OU sobrevivem à apresentação. A resposta breve omite evidência individual por definição. Geração de paráfrases livres permanece fora da gramática.
+
+## v58
+
+A avaliação identifica lacunas por proposição e reduz por inclusão as combinações de perguntas que poderiam confirmar uma disjunção indeterminada. O teste detectou um ramo refutado e uma rota redundante. As rotas pressupõem respostas favoráveis coerentes e não estimam probabilidade ou custo.

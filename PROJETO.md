@@ -69,6 +69,8 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   arquivo novo); (8) medidas de tempo (`registro_medidas.py`, `quantum_casos_medidas.jsonl`, só números,
   função `registrar_medida`), mais a auditoria do portão (só acréscimo). Fora do QUANTUM em execução, a ferramenta de
   desenvolvimento (9) `ferramentas/espelho_universidade.py` grava só o app em `universidade/` (U1).
+  O guardião (10, `guardiao/auditoria.py`, 02.2b, D5/D9) grava só em `dados_guardiao/`: auditoria própria (acréscimo),
+  quarentena de linha cortada e recibos só com metadados; o histórico antigo em `dados/` é só lido (hash).
 - Os registros de casos, rotas e medidas: esquema fechado, só acréscimo, até 2 MiB e 1 KiB por linha,
   nunca texto de pergunta, consulta, resposta, saída de modelo, texto do verificador, erro, URL, hash, motivo, modelo, provedor, domínio nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.
 - A regra **R4** da auditoria do código vigia isso (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`).

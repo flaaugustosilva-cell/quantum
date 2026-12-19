@@ -226,7 +226,11 @@ class TestSemPickleNemExecucao(unittest.TestCase):
     PROIBIDOS_IMPORT_SEMPRE = {"pickle", "marshal", "shelve", "subprocess", "ctypes", "importlib", "builtins",
                                "httpx", "requests", "urllib", "http", "socket"}
     # Importações permitidas por módulo (o servidor, 02.2c, vai acrescentar a sua lista aqui).
-    PERMITIDOS = {"__init__.py": set(), "protocolo.py": {"json", "re", "secrets", "unicodedata"}}
+    PERMITIDOS = {
+        "__init__.py": set(),
+        "protocolo.py": {"json", "re", "secrets", "unicodedata"},
+        "auditoria.py": {"datetime", "hashlib", "json", "os", "re", "threading"},
+    }
 
     def test_cada_modulo_do_guardiao_tem_lista_de_importacoes(self):
         for caminho in sorted((RAIZ / "guardiao").glob("*.py")):

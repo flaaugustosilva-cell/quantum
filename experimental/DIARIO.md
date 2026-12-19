@@ -33,3 +33,7 @@ Uma avaliação pode ser apresentada em resposta breve, explicação detalhada o
 ## v58
 
 A avaliação identifica lacunas por proposição e reduz por inclusão as combinações de perguntas que poderiam confirmar uma disjunção indeterminada. O teste detectou um ramo refutado e uma rota redundante. As rotas pressupõem respostas favoráveis coerentes e não estimam probabilidade ou custo.
+
+## v59
+
+O ajuste avalia até oito profundidades com F1 de relevância anotada. A seleção usa o treino e a adoção exige ganho na validação, sem perda em nenhum caso. A validação exige sementes distintas por ID, inclusive aliases. O teste observou uma rejeição, uma adoção e a restauração da configuração anterior. O ajuste atua em memória, sem gravar fatos nem modificar código. Sementes distintas podem compartilhar vizinhanças. A reutilização da validação pode levar a sobreajuste.

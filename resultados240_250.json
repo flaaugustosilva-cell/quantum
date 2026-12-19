@@ -1,0 +1,2672 @@
+{
+  "linguagem": {
+    "v23": {
+      "casos": 50,
+      "aceitos": 35,
+      "exatos_aceitos": 13,
+      "suportados": 20,
+      "precisao_aceitos": 0.37142857142857144,
+      "cobertura_suportados": 0.65,
+      "abstencoes_corretas": 15,
+      "detalhes": [
+        {
+          "entrada": "O sabiá é um tipo de ave.",
+          "esperado": [
+            [
+              "sabiá",
+              "é um tipo de",
+              "ave",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "sabiá",
+              "é um tipo de",
+              "tipo de ave",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gato é um mamífero.",
+          "esperado": [
+            [
+              "gato",
+              "é um tipo de",
+              "mamífero",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "gato",
+              "é um tipo de",
+              "mamífero",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A onça é uma felina.",
+          "esperado": [
+            [
+              "onça",
+              "é um tipo de",
+              "felina",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "onça",
+              "é um tipo de",
+              "felina",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gato tem pelos.",
+          "esperado": [
+            [
+              "gato",
+              "possui",
+              "pelos",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "gato",
+              "possui",
+              "pelos",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A cobra não possui patas.",
+          "esperado": [
+            [
+              "cobra",
+              "possui",
+              "patas",
+              -1
+            ]
+          ],
+          "obtido": [
+            [
+              "cobra",
+              "possui",
+              "patas",
+              -1
+            ]
+          ]
+        },
+        {
+          "entrada": "A água influencia a erosão.",
+          "esperado": [
+            [
+              "água",
+              "influencia",
+              "erosão",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "água",
+              "influencia",
+              "a erosão",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gelo inibe a reação.",
+          "esperado": [
+            [
+              "gelo",
+              "inibe",
+              "reação",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "gelo",
+              "inibe",
+              "a reação",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A folha faz parte da planta.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A folha faz parte de planta.",
+          "esperado": [
+            [
+              "folha",
+              "faz parte de",
+              "planta",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "folha",
+              "faz parte de",
+              "planta",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A lua vem antes de marte.",
+          "esperado": [
+            [
+              "lua",
+              "antes de",
+              "marte",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "lua",
+              "antes de",
+              "marte",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O sapo apresenta pele.",
+          "esperado": [
+            [
+              "sapo",
+              "possui",
+              "pele",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "sapo",
+              "possui",
+              "pele",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A rocha possui minerais.",
+          "esperado": [
+            [
+              "rocha",
+              "possui",
+              "minerais",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "rocha",
+              "possui",
+              "minerais",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O vírus não tem núcleo.",
+          "esperado": [
+            [
+              "vírus",
+              "possui",
+              "núcleo",
+              -1
+            ]
+          ],
+          "obtido": [
+            [
+              "vírus",
+              "possui",
+              "núcleo",
+              -1
+            ]
+          ]
+        },
+        {
+          "entrada": "Átomos possuem elétrons.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O metal apresenta brilho.",
+          "esperado": [
+            [
+              "metal",
+              "possui",
+              "brilho",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "metal",
+              "possui",
+              "brilho",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A célula é uma estrutura.",
+          "esperado": [
+            [
+              "célula",
+              "é um tipo de",
+              "estrutura",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "célula",
+              "é um tipo de",
+              "estrutura",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O carvalho é um tipo de árvore.",
+          "esperado": [
+            [
+              "carvalho",
+              "é um tipo de",
+              "árvore",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "carvalho",
+              "é um tipo de",
+              "tipo de árvore",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A clorofila influencia a fotossíntese.",
+          "esperado": [
+            [
+              "clorofila",
+              "influencia",
+              "fotossíntese",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "clorofila",
+              "influencia",
+              "a fotossíntese",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O frio não inibe a reprodução.",
+          "esperado": [
+            [
+              "frio",
+              "inibe",
+              "reprodução",
+              -1
+            ]
+          ],
+          "obtido": [
+            [
+              "frio",
+              "inibe",
+              "a reprodução",
+              -1
+            ]
+          ]
+        },
+        {
+          "entrada": "A estrela possui luz.",
+          "esperado": [
+            [
+              "estrela",
+              "possui",
+              "luz",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "estrela",
+              "possui",
+              "luz",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O peixe possui escamas e nadadeiras.",
+          "esperado": [],
+          "obtido": [
+            [
+              "peixe",
+              "possui",
+              "escamas",
+              1
+            ],
+            [
+              "peixe",
+              "possui",
+              "nadadeiras",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gato possui pelo, patas.",
+          "esperado": [],
+          "obtido": [
+            [
+              "gato",
+              "possui",
+              "patas",
+              1
+            ],
+            [
+              "gato",
+              "possui",
+              "pelo",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "Todo peixe possui escamas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "Nem todo peixe possui escamas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui asas?",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "Ele possui pelos.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A ave pode possuir penas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato tem que comer.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A orquídea não possui apenas flores.",
+          "esperado": [],
+          "obtido": [
+            [
+              "orquídea",
+              "possui",
+              "apenas flores",
+              -1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gato possui nada.",
+          "esperado": [],
+          "obtido": [
+            [
+              "gato",
+              "possui",
+              "nada",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "Ninguém possui a resposta.",
+          "esperado": [],
+          "obtido": [
+            [
+              "ninguém",
+              "possui",
+              "a resposta",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gato possui asas ou patas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "Se a ave possui penas então voa.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui asas segundo Maria.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O tigre tem patas porque corre.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui “asas”.",
+          "esperado": [],
+          "obtido": [
+            [
+              "gato",
+              "possui",
+              "“asas”",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gato possui patas?",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A molécula de água possui hidrogênio.",
+          "esperado": [],
+          "obtido": [
+            [
+              "molécula de água",
+              "possui",
+              "hidrogênio",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O rio Amazonas possui água.",
+          "esperado": [],
+          "obtido": [
+            [
+              "rio amazonas",
+              "possui",
+              "água",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A planta possui uma folha verde.",
+          "esperado": [],
+          "obtido": [
+            [
+              "planta",
+              "possui",
+              "uma folha verde",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O peixe tem nadadeiras grandes.",
+          "esperado": [],
+          "obtido": [
+            [
+              "peixe",
+              "possui",
+              "nadadeiras grandes",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O pássaro tem asas, mas não voa.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O rato não tem nem asas nem cascos.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A borboleta possui duas asas.",
+          "esperado": [],
+          "obtido": [
+            [
+              "borboleta",
+              "possui",
+              "duas asas",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O solo é uma mistura de minerais.",
+          "esperado": [],
+          "obtido": [
+            [
+              "solo",
+              "é um tipo de",
+              "mistura de minerais",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O lobo é um animal feroz.",
+          "esperado": [],
+          "obtido": [
+            [
+              "lobo",
+              "é um tipo de",
+              "animal feroz",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A menina tem mais.",
+          "esperado": [],
+          "obtido": [
+            [
+              "menina",
+              "possui",
+              "mais",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A pedra não possui calor sempre.",
+          "esperado": [],
+          "obtido": [
+            [
+              "pedra",
+              "possui",
+              "calor sempre",
+              -1
+            ]
+          ]
+        },
+        {
+          "entrada": "O pinguim é um tipo de ave.",
+          "esperado": [
+            [
+              "pinguim",
+              "é um tipo de",
+              "ave",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "pinguim",
+              "é um tipo de",
+              "tipo de ave",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O fóton não possui carga.",
+          "esperado": [
+            [
+              "fóton",
+              "possui",
+              "carga",
+              -1
+            ]
+          ],
+          "obtido": [
+            [
+              "fóton",
+              "possui",
+              "carga",
+              -1
+            ]
+          ]
+        }
+      ]
+    },
+    "v24": {
+      "casos": 50,
+      "aceitos": 20,
+      "exatos_aceitos": 20,
+      "suportados": 20,
+      "precisao_aceitos": 1.0,
+      "cobertura_suportados": 1.0,
+      "abstencoes_corretas": 30,
+      "detalhes": [
+        {
+          "entrada": "O sabiá é um tipo de ave.",
+          "esperado": [
+            [
+              "sabiá",
+              "é um tipo de",
+              "ave",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "sabiá",
+              "é um tipo de",
+              "ave",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gato é um mamífero.",
+          "esperado": [
+            [
+              "gato",
+              "é um tipo de",
+              "mamífero",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "gato",
+              "é um tipo de",
+              "mamífero",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A onça é uma felina.",
+          "esperado": [
+            [
+              "onça",
+              "é um tipo de",
+              "felina",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "onça",
+              "é um tipo de",
+              "felina",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gato tem pelos.",
+          "esperado": [
+            [
+              "gato",
+              "possui",
+              "pelos",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "gato",
+              "possui",
+              "pelos",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A cobra não possui patas.",
+          "esperado": [
+            [
+              "cobra",
+              "possui",
+              "patas",
+              -1
+            ]
+          ],
+          "obtido": [
+            [
+              "cobra",
+              "possui",
+              "patas",
+              -1
+            ]
+          ]
+        },
+        {
+          "entrada": "A água influencia a erosão.",
+          "esperado": [
+            [
+              "água",
+              "influencia",
+              "erosão",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "água",
+              "influencia",
+              "erosão",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O gelo inibe a reação.",
+          "esperado": [
+            [
+              "gelo",
+              "inibe",
+              "reação",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "gelo",
+              "inibe",
+              "reação",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A folha faz parte da planta.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A folha faz parte de planta.",
+          "esperado": [
+            [
+              "folha",
+              "faz parte de",
+              "planta",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "folha",
+              "faz parte de",
+              "planta",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A lua vem antes de marte.",
+          "esperado": [
+            [
+              "lua",
+              "antes de",
+              "marte",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "lua",
+              "antes de",
+              "marte",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O sapo apresenta pele.",
+          "esperado": [
+            [
+              "sapo",
+              "possui",
+              "pele",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "sapo",
+              "possui",
+              "pele",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A rocha possui minerais.",
+          "esperado": [
+            [
+              "rocha",
+              "possui",
+              "minerais",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "rocha",
+              "possui",
+              "minerais",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O vírus não tem núcleo.",
+          "esperado": [
+            [
+              "vírus",
+              "possui",
+              "núcleo",
+              -1
+            ]
+          ],
+          "obtido": [
+            [
+              "vírus",
+              "possui",
+              "núcleo",
+              -1
+            ]
+          ]
+        },
+        {
+          "entrada": "Átomos possuem elétrons.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O metal apresenta brilho.",
+          "esperado": [
+            [
+              "metal",
+              "possui",
+              "brilho",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "metal",
+              "possui",
+              "brilho",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A célula é uma estrutura.",
+          "esperado": [
+            [
+              "célula",
+              "é um tipo de",
+              "estrutura",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "célula",
+              "é um tipo de",
+              "estrutura",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O carvalho é um tipo de árvore.",
+          "esperado": [
+            [
+              "carvalho",
+              "é um tipo de",
+              "árvore",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "carvalho",
+              "é um tipo de",
+              "árvore",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "A clorofila influencia a fotossíntese.",
+          "esperado": [
+            [
+              "clorofila",
+              "influencia",
+              "fotossíntese",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "clorofila",
+              "influencia",
+              "fotossíntese",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O frio não inibe a reprodução.",
+          "esperado": [
+            [
+              "frio",
+              "inibe",
+              "reprodução",
+              -1
+            ]
+          ],
+          "obtido": [
+            [
+              "frio",
+              "inibe",
+              "reprodução",
+              -1
+            ]
+          ]
+        },
+        {
+          "entrada": "A estrela possui luz.",
+          "esperado": [
+            [
+              "estrela",
+              "possui",
+              "luz",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "estrela",
+              "possui",
+              "luz",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O peixe possui escamas e nadadeiras.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui pelo, patas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "Todo peixe possui escamas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "Nem todo peixe possui escamas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui asas?",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "Ele possui pelos.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A ave pode possuir penas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato tem que comer.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A orquídea não possui apenas flores.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui nada.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "Ninguém possui a resposta.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui asas ou patas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "Se a ave possui penas então voa.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui asas segundo Maria.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O tigre tem patas porque corre.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui “asas”.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O gato possui patas?",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A molécula de água possui hidrogênio.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O rio Amazonas possui água.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A planta possui uma folha verde.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O peixe tem nadadeiras grandes.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O pássaro tem asas, mas não voa.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O rato não tem nem asas nem cascos.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A borboleta possui duas asas.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O solo é uma mistura de minerais.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O lobo é um animal feroz.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A menina tem mais.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "A pedra não possui calor sempre.",
+          "esperado": [],
+          "obtido": []
+        },
+        {
+          "entrada": "O pinguim é um tipo de ave.",
+          "esperado": [
+            [
+              "pinguim",
+              "é um tipo de",
+              "ave",
+              1
+            ]
+          ],
+          "obtido": [
+            [
+              "pinguim",
+              "é um tipo de",
+              "ave",
+              1
+            ]
+          ]
+        },
+        {
+          "entrada": "O fóton não possui carga.",
+          "esperado": [
+            [
+              "fóton",
+              "possui",
+              "carga",
+              -1
+            ]
+          ],
+          "obtido": [
+            [
+              "fóton",
+              "possui",
+              "carga",
+              -1
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "inducao": {
+    "v23": {
+      "casos": 120,
+      "corretos": 48,
+      "por_grupo": {
+        "conjuncao": 0,
+        "contraditorio": 24,
+        "esparso": 0,
+        "negativa": 0,
+        "suficiente": 24
+      },
+      "detalhes": [
+        {
+          "grupo": "conjuncao",
+          "caso": 0,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 1,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 2,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 3,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 4,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 5,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 6,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 7,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 8,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 9,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 10,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 11,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 12,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 13,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 14,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 15,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 16,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 17,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 18,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 19,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 20,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 21,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 22,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 23,
+          "esperado": 1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 0,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 1,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 2,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 3,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 4,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 5,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 6,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 7,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 8,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 9,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 10,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 11,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 12,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 13,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 14,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 15,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 16,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 17,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 18,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 19,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 20,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 21,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 22,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "negativa",
+          "caso": 23,
+          "esperado": -1,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 0,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 1,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 2,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 3,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 4,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 5,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 6,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 7,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 8,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 9,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 10,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 11,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 12,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 13,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 14,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 15,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 16,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 17,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 18,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 19,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 20,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 21,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 22,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 23,
+          "esperado": 0,
+          "obtido": 1
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 0,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 1,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 2,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 3,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 4,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 5,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 6,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 7,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 8,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 9,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 10,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 11,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 12,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 13,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 14,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 15,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 16,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 17,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 18,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 19,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 20,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 21,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 22,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 23,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 0,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 1,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 2,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 3,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 4,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 5,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 6,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 7,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 8,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 9,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 10,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 11,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 12,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 13,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 14,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 15,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 16,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 17,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 18,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 19,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 20,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 21,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 22,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 23,
+          "esperado": 1,
+          "obtido": 1
+        }
+      ]
+    },
+    "v25": {
+      "casos": 120,
+      "corretos": 120,
+      "por_grupo": {
+        "conjuncao": 24,
+        "contraditorio": 24,
+        "esparso": 24,
+        "negativa": 24,
+        "suficiente": 24
+      },
+      "detalhes": [
+        {
+          "grupo": "conjuncao",
+          "caso": 0,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 1,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 2,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 3,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 4,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 5,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 6,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 7,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 8,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 9,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 10,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 11,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 12,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 13,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 14,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 15,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 16,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 17,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 18,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 19,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 20,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 21,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 22,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "conjuncao",
+          "caso": 23,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 0,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 1,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 2,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 3,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 4,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 5,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 6,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 7,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 8,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 9,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 10,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 11,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 12,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 13,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 14,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 15,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 16,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 17,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 18,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 19,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 20,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 21,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 22,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "negativa",
+          "caso": 23,
+          "esperado": -1,
+          "obtido": -1
+        },
+        {
+          "grupo": "esparso",
+          "caso": 0,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 1,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 2,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 3,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 4,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 5,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 6,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 7,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 8,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 9,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 10,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 11,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 12,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 13,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 14,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 15,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 16,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 17,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 18,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 19,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 20,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 21,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 22,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "esparso",
+          "caso": 23,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 0,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 1,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 2,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 3,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 4,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 5,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 6,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 7,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 8,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 9,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 10,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 11,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 12,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 13,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 14,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 15,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 16,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 17,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 18,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 19,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 20,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 21,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 22,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "contraditorio",
+          "caso": 23,
+          "esperado": 0,
+          "obtido": 0
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 0,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 1,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 2,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 3,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 4,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 5,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 6,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 7,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 8,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 9,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 10,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 11,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 12,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 13,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 14,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 15,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 16,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 17,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 18,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 19,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 20,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 21,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 22,
+          "esperado": 1,
+          "obtido": 1
+        },
+        {
+          "grupo": "suficiente",
+          "caso": 23,
+          "esperado": 1,
+          "obtido": 1
+        }
+      ]
+    }
+  },
+  "segundos_total": 0.45111954899999773
+}

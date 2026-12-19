@@ -1,0 +1,134 @@
+"""Terminal do guardião (Etapa 02.2, pacote 02.2e): aprovação s/n e freio digitados FORA do agente.
+
+Desenho: `docs/etapa02_2_guardiao.md`, seções 3.5, 3.6 e 3.8 (D2: provisório; a janela gráfica vem na 02.3).
+- `laco()` roda no fio principal do guardião e lê uma linha por vez.
+- `parar` (a qualquer momento, inclusive com uma pergunta aberta) aciona o freio: a pergunta vira recusa.
+- Com uma pergunta aberta, a próxima linha é a resposta. Ctrl+C durante a pergunta vale como recusa.
+- `sair` (sem pergunta aberta), Ctrl+C sem pergunta ou fim da entrada encerram o guardião.
+- `perguntar(texto, cancelado)` é chamado pelo fio que atende o agente: mostra o texto e espera a resposta;
+  devolve "" se o pedido for cancelado (agente caiu, freio).
+
+Só biblioteca padrão; não lê nem grava arquivo; não executa nada. O texto da pergunta já foi conferido pelo
+protocolo (sem caracteres de controle, ANSI ou bidi).
+"""
+
+import threading
+from time import monotonic as _monotonic
+
+ATRASO_MINIMO_S = 0.7    # linha que chega antes disso foi digitada para a pergunta ANTERIOR: é descartada
+COMANDO_FREIO = "parar"
+COMANDO_SAIR = "sair"
+INTERVALO_S = 0.1
+
+
+class _Pergunta:
+    def __init__(self):
+        self.pronta = threading.Event()
+        self.resposta = ""
+        self.mostrada_em = None
+
+
+class Terminal:
+    def __init__(self, ler=input, escrever=print, ao_frear=None, atraso_minimo=ATRASO_MINIMO_S, relogio=None):
+        self._atraso = atraso_minimo
+        self._relogio = relogio or _monotonic
+        self._ler = ler
+        self._escrever = escrever
+        self._ao_frear = ao_frear or (lambda: None)
+        self._trava = threading.Lock()
+        self._pergunta = None
+        self._encerrado = threading.Event()
+
+    def escrever(self, texto):
+        try:
+            self._escrever(texto)
+            return True
+        except Exception:
+            return False
+
+    # ------------------------------------------------------------------ chamado pelo fio do agente
+    def perguntar(self, texto, cancelado, tempo=None):
+        """Mostra `texto` e devolve a linha digitada; "" se cancelado, freio, Ctrl+C, guardião encerrado ou se
+        `tempo` (segundos) passar sem resposta: a pergunta nunca fica aberta para sempre."""
+        pergunta = _Pergunta()
+        with self._trava:
+            if self._pergunta is not None or self._encerrado.is_set():
+                return ""                     # uma pergunta por vez; nunca empilha aprovações
+            self._pergunta = pergunta
+        try:
+            if not self.escrever(texto):
+                # Pergunta que não apareceu na tela não pode ser aprovada (ex.: console sem emoji).
+                self.escrever("Nao consegui mostrar o pedido nesta janela: recusado.")
+                return ""
+            pergunta.mostrada_em = self._relogio()
+            self.escrever("(responda aqui; digite parar para o freio)")
+            limite = None if tempo is None else self._relogio() + tempo
+            while not pergunta.pronta.wait(INTERVALO_S):
+                if limite is not None and self._relogio() >= limite:
+                    self.escrever("Pergunta retirada (sem resposta a tempo): nada foi aprovado.")
+                    return ""
+                if cancelado.is_set() or self._encerrado.is_set():
+                    self.escrever("Pergunta retirada: nada foi aprovado.")
+                    return ""
+            if cancelado.is_set():
+                return ""
+            return pergunta.resposta
+        finally:
+            with self._trava:
+                if self._pergunta is pergunta:
+                    self._pergunta = None
+
+    def cancelar_pergunta(self):
+        """No freio: a pergunta aberta vira recusa."""
+        with self._trava:
+            pergunta = self._pergunta
+        if pergunta is not None and not pergunta.pronta.is_set():
+            pergunta.resposta = ""
+            pergunta.pronta.set()
+            self.escrever("Pergunta retirada (freio): nada foi aprovado.")
+
+    # ------------------------------------------------------------------ fio principal
+    def _responder(self, linha):
+        with self._trava:
+            pergunta = self._pergunta
+        if pergunta is None:
+            return False
+        if pergunta.mostrada_em is None or self._relogio() - pergunta.mostrada_em < self._atraso:
+            self.escrever("Resposta chegou antes de a pergunta aparecer: ignorada. Leia o pedido e responda de novo.")
+            return True
+        pergunta.resposta = linha
+        pergunta.pronta.set()
+        return True
+
+    def frear(self):
+        self.cancelar_pergunta()
+        try:
+            self._ao_frear()
+        finally:
+            self.escrever("Freio acionado: nada é executado até reiniciar o guardião.")
+
+    def laco(self):
+        """Lê o terminal até `sair`, Ctrl+C sem pergunta aberta ou fim da entrada."""
+        try:
+            while True:
+                try:
+                    linha = self._ler("")
+                except KeyboardInterrupt:
+                    if self._responder(""):
+                        self.escrever("Ctrl+C: recusado.")
+                        continue
+                    return
+                except EOFError:
+                    return
+                comando = (linha or "").strip()
+                if comando.casefold() == COMANDO_FREIO:
+                    self.frear()
+                elif self._responder(comando):
+                    continue
+                elif comando.casefold() == COMANDO_SAIR:
+                    return
+                elif comando:
+                    self.escrever("Nenhuma pergunta aberta. Comandos: parar (freio), sair (encerra o guardião).")
+        finally:
+            self._encerrado.set()
+            self.cancelar_pergunta()

@@ -42,6 +42,23 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   pasta de destino que precisa estar vazia. Só quatro funções gravam (`importar`, `exportar`, `declarar_pendentes`,
   `_gravar_registro`); apaga só arquivo do app que saiu do público e estava no espelho anterior. Sem rede, sem
   subprocesso, sem ler `dados/`, `biblioteca/` nem `notas/` do QUANTUM.
+  (10) **auditoria e recibos do guardião** (`guardiao/auditoria.py`, pacote 02.2b; auditoria própria aprovada como D5
+  em 11/12/2026 e recibos como D9 em 17/12/2026; entra em vigor só com o "pode juntar" do Flavio depois da 02.2f):
+  pasta fixa `dados_guardiao/` na pasta do programa (0o700, arquivos 0o600 onde o sistema respeita, no `.gitignore`,
+  recusada dentro de `guardiao/`). Grava só: `auditoria.jsonl` (só acréscimo, `seq`, `fsync`, até 8 KB por linha),
+  `quarentena_<data>.jsonl` (cópia conferida da linha final cortada por uma queda) e `recibos.json` (só código,
+  ferramenta, `notas/<nome>.md`, tamanho, SHA-256 e estado; nunca o texto da nota; até 500; reescrita atômica).
+  Na 02.2c também `chave_guardiao` (32 bytes aleatórios do aperto de mão, nova a cada início, 0o600, troca atômica)
+  e, fora do Windows, o arquivo de socket `guardiao.sock` (no Windows é um pipe nomeado, sem arquivo).
+  Na 02.2e o processo do guardião (`iniciar_guardiao.py`) passa a rodar o portão de sempre para o catálogo fechado
+  (só `criar_nota` e o desfazer dela): a nota continua indo para `notas/` e a linha do portão para
+  `dados/quantum_auditoria.jsonl` (mesmos arquivos e formatos de antes, resolvidos pela mesma âncora do `main`, agora
+  escritos também pelo processo do guardião quando a ação é dele). Nenhum local novo. Os dois processos acrescentam
+  linhas curtas no mesmo arquivo; na maior parte do tempo o agente está esperando o guardião, mas uma linha de freio
+  pode coincidir com outra (no Windows, acréscimo de dois processos não é atômico): risco pequeno, registrado para a 02.3.
+  O histórico antigo `dados/quantum_auditoria.jsonl` é só **lido** para gravar SHA-256 e tamanho (âncora): não é
+  copiado, movido nem alterado. Só as funções `_criar_novo`, `preparar_pasta`, `_quarentena`, `registrar`, `_gravar` e `gravar_chave`
+  gravam; a R4 ainda não olha `guardiao/`, e o `tests/test_022b_auditoria.py` faz esse papel até a 02.2c.
   O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
   codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito

@@ -944,15 +944,30 @@ class TestIsolamento(unittest.TestCase):
 
     def test_fora_do_planejador_da_a2_do_modo_automatico_e_da_t28(self):
         self.assertNotIn("criar_nota", planejador.CATALOGO)
-        # Todo .py da raiz e de ferramentas/, menos o próprio notas.py e o main.py (que liga).
+        # Todo .py da raiz, de ferramentas/ e de guardiao/, menos o próprio notas.py e o main.py (que liga).
+        # Desde a 02.2e (D3 aprovada pelo Flavio em 11/12): a porta_guardiao.py só pode CITAR o nome (encaminha ao
+        # guardião; nunca importa notas) e o iniciar_guardiao.py só usa `notas` dentro de `catalogo()`.
         arquivos = [a for a in list(RAIZ.glob("*.py")) + list((RAIZ / "ferramentas").glob("*.py"))
-                    if a.name not in {"notas.py", "main.py"}]
+                    + list((RAIZ / "guardiao").glob("*.py"))
+                    if a.name not in {"notas.py", "main.py", "iniciar_guardiao.py"}]
         self.assertGreater(len(arquivos), 20)
         for arquivo in arquivos:
             fonte = arquivo.read_text(encoding="utf-8")
             with self.subTest(arquivo=arquivo.name):
-                self.assertNotIn("criar_nota", fonte)
+                # guardiao/ só CITA o nome (formato do recibo D9, documentação); nunca importa notas.
+                if arquivo.name != "porta_guardiao.py" and arquivo.parent.name != "guardiao":
+                    self.assertNotIn("criar_nota", fonte)
                 self.assertNotIn("import notas", fonte)
+                self.assertNotIn("from notas", fonte)
+        arvore = ast.parse((RAIZ / "iniciar_guardiao.py").read_text(encoding="utf-8"))
+        fora = []
+        for funcao in [n for n in arvore.body]:
+            nome = getattr(funcao, "name", None)
+            for no in ast.walk(funcao):
+                if (isinstance(no, ast.Attribute) and isinstance(no.value, ast.Name) and no.value.id == "notas"
+                        and nome != "catalogo"):
+                    fora.append(no.attr)
+        self.assertEqual(fora, [])
 
     def test_notas_nao_esta_no_git_e_a_auditoria_do_codigo_nao_a_le(self):
         linhas = (RAIZ / ".gitignore").read_text(encoding="utf-8").splitlines()

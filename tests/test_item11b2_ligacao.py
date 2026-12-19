@@ -203,12 +203,12 @@ class TestRegistroReal(BaseNucleo):
         self.assertEqual(nucleo.portao.ferramentas()["ler_pagina"].risco, "irreversivel_ou_rede")
 
     def test_o_registro_do_nucleo_e_montado_com_montar_registro(self):
-        # 02.1: o main monta a porta de ação (PortaLocal), que cria o portão.
+        # 02.1/02.2f: o main monta a porta de ação (`_montar_porta`: a do guardião; nos testes, a PortaLocal).
         arvore = ast.parse((RAIZ_REAL / "main.py").read_text(encoding="utf-8"))
         chamadas = [
             no for no in ast.walk(arvore)
             if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
-            and no.func.id == "PortaLocal"
+            and no.func.id == "_montar_porta"
         ]
         self.assertEqual(len(chamadas), 1)
         registro = [p.value for p in chamadas[0].keywords if p.arg == "registro"]

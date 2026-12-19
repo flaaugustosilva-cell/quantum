@@ -28,6 +28,9 @@ biblioteca/
 # Notas criadas pelo comando `criar nota` (T29): textos pessoais, nunca vao ao Git
 notas/
 
+# Auditoria e recibos do guardião (02.2b, D9): privados, fora do Git
+dados_guardiao/
+
 # Página portátil gerada por universidade/portatil.py (não versionar)
 QUANTUM-Estudos.html
 universidade/node_modules/

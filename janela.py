@@ -43,7 +43,7 @@ AVISO_DA_JANELA = (
     "Confirmações (sim, s/n, CONFIRMO...) são respondidas no TERMINAL, não aqui."
 )
 AVISO_NA_JANELA = (
-    "Autorizações são digitadas na janela de autorização, que só o portão abre. "
+    "Autorizações são digitadas no terminal do guardião (python iniciar_guardiao.py). "
     "Nada que aparece aqui aprova uma ação."
 )
 AVISO_AUTORIZACAO = (
@@ -282,7 +282,16 @@ class Controlador:
 
     def parar(self):
         """O botão Parar: recusa já a pergunta que espera e as seguintes, e manda o
-        comando `parar`, mesmo com o núcleo ocupado."""
+        comando `parar`, mesmo com o núcleo ocupado.
+
+        02.2f: a pergunta agora espera no terminal do guardião; o freio da porta é acionado já aqui (seguro
+        entre fios), e o guardião retira a pergunta antes de qualquer resposta chegar."""
+        portao = getattr(self.nucleo, "portao", None)
+        if portao is not None:
+            try:
+                portao.acionar_freio()
+            except Exception:
+                pass
         self.canal.recusar_pendente(tudo=True)
         with self._trava:
             self._pendentes += 1

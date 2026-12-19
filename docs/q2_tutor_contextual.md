@@ -1,8 +1,8 @@
 # Q2 — Tutor inteligente contextual no botão Q (planejamento técnico, v2)
 
 v1 em 16/12/2026; **v2 no mesmo dia**, com a revisão pedagógica do ChatGPT (MAPII/PELA, D0–D5, V0–V4). A
-arquitetura geral foi aprovada em conceito. **Só o Q2.0 está implementado** (ramo `q2-0-contexto`); as fases
-Q2.1–Q2.5 continuam no papel. Mantém todo o planejamento anterior: a Etapa 04 (04.1 a 04.7), as etapas de segurança
+arquitetura geral foi aprovada em conceito. **Estado em 19/12/2026:** Q2.0 no `main` (c8a6c85); **Q2.1 implementado**
+no ramo `q2-1-tutor` (seção 10); Q2.2–Q2.5 preparados, sem funcionalidade antecipada (seção 11). Mantém todo o planejamento anterior: a Etapa 04 (04.1 a 04.7), as etapas de segurança
 02.2, 02.3 e 02.4 na ordem aprovada, as etapas 03–07 e as cinco frentes do plano integrado.
 
 Ciclo: **perceber** (o que está aberto), **compreender** e **investigar** (explicar, perguntar), **verificar**
@@ -14,8 +14,9 @@ registros de estudo, **não atribui domínio**, não executa ações e não fala
 | Nome | O que é | Estado |
 |---|---|---|
 | **Q1** | IA generativa no botão Q pela ponte privada (Cloudflare → Groq) | no `main` desde 15/12 |
-| **Q1.1** | Ativação segura: diagnóstico, chave do aparelho não exportável, roteiro real | ramo `q1-1-ativacao-r2`, PR público 16 |
-| **Q2.0 … Q2.5** | Tutor contextual (este documento) | Q2.0 em ramo; resto planejado |
+| **Q1.1** | Ativação segura: diagnóstico, chave do aparelho não exportável, roteiro real | no `main`; 1ª resposta real em 19/12 (`docs/q1_1_validacao.md`) |
+| **Q1.2** | Correção da validação real (redirect do Workers), diagnóstico real, painel que se recolhe | no `main` (44a83ec), PR público 18 |
+| **Q2.0 … Q2.5** | Tutor contextual (este documento) | Q2.0 no `main`; Q2.1 em ramo; resto preparado |
 | **QL** | Modelo **no próprio aparelho**, para uso offline (WebLLM/MediaPipe, ~0,5–1,5 GB). Nos documentos de 12/12 se chamava "Q2", e na v1 deste documento, "Q5" | planejado, chance 30–50% |
 
 Os **marcos Q4–Q5 do plano de continuidade** do ChatGPT mantêm o sentido que têm lá. Este projeto não usa mais "Q3",
@@ -189,3 +190,37 @@ saem inteiros.
   O Q2.2 vai respeitar o modo avaliação. **Enquanto isso, uma resposta dada com o Q aberto numa avaliação sem consulta
   não pode contar como evidência de domínio independente.** Esse registro continua sendo decisão do estudante no
   fluxo da UP, e o Q nunca registra nada.
+
+## 10. Q2.1 implementado (19/12/2026, ramo `q2-1-tutor`)
+
+Dependência cumprida: o Q1.1 deu a primeira resposta real no Android em 19/12 (o restante da validação vai junto
+com o roteiro mínimo do Q2.1, `docs/q1_1_validacao.md`).
+
+| Peça | Como ficou |
+|---|---|
+| Protocolo | O app manda `qp/2` com `intencao` (`duvida`, `explicar`, `trecho`) e `modo: 'aprendizagem'`. A ponte aceita `qp/1` e `qp/2` e informa os dois em `GET /v1/estado` (`protocolos`, `intencoes`). As respostas continuam `versao: 'qp/1'`. |
+| Contexto | Só conteúdo público do curso: aula, trecho, etapa, nível declarado e **títulos** de até 6 unidades anteriores do currículo (ordem do currículo, nunca o progresso). A prévia mostra cada item. |
+| Corte explícito | O app não resume. Se a conversa passa do limite (10 mensagens, 7 mil caracteres), a prévia diz "N mensagens antigas NÃO serão enviadas". |
+| Diretrizes | `DIRETRIZES_TUTOR` em `ponte/worker.js`: responder primeiro à dúvida; adaptar ao nível; retomar aula anterior só pelo título; evitar falsas dicotomias e generalizações; distinguir definição, evidência, interpretação e perspectiva filosófica; exemplo, contraexemplo e pergunta investigativa; **nunca atribuir domínio (D0–D5)**; pedir a tentativa antes de ajudar em exercício avaliado; **nunca inventar referências**; conversa enxuta. Inglês e mandarim progressivos por nível (`IDIOMAS_POR_NIVEL`). |
+| Modo avaliação | Em "Revisar (sem consultar)" a IA fica pausada **no app** (nada é enviado) **e na ponte** (`modo: 'avaliacao'` é recusado com `modo_avaliacao`). Fecha a lacuna da seção 9 para a IA; a consulta local continua, como antes. |
+| Intenções futuras | `exercicio`, `exemplos`, `investigar`, `conexoes`, `idioma`, `epistemico` e o modo `correcao` são recusados com `intencao_indisponivel`, sem chamar a Groq. |
+| Ponte antiga | Se a ponte ainda for a do Q1.2, a primeira pergunta diz "A ponte está com o código antigo: cole o worker.js novo e clique em Deploy". |
+| Painel | Depois da ativação, o ⚙ mostra só "IA ativa neste aparelho", Testar e Desligar. Endereço e impressão ficam em "Detalhes técnicos". |
+
+**Desvio do plano, com motivo:** as instruções ficaram dentro de `ponte/worker.js`, e não em `ponte/tutor/*.js`. O
+Deploy é feito colando um arquivo só no painel da Cloudflare; dividir em vários arquivos exigiria uma ferramenta de
+empacotamento no PC do Flavio. As instruções continuam privadas e testadas.
+
+**Orçamento:** instruções + 6 títulos + trecho de 3 mil caracteres + conversa de 7 mil ficam abaixo de ~5 mil tokens
+por pedido (teste "cabem no orçamento").
+
+**Medição:** `avaliacoes/roteiro_q2.md`, 15 casos, critério fixado antes de medir.
+
+## 11. Preparação Q2.2–Q2.5 (sem antecipar o que depende de validação)
+
+| Fase | O que já está pronto | O que falta e de que depende | Não feito de propósito |
+|---|---|---|---|
+| Q2.2 exercício (3 modos) | Lista de intenções e modos na ponte; modo avaliação já bloqueado; critérios fixados no roteiro | Ler a tentativa registrada pelo app (só com confirmação na prévia); textos da sequência 1–6 revisados pelo ChatGPT; **depende do Q2.1 aprovado no roteiro** | Nenhuma pista, solução ou correção automática |
+| Q2.3 rótulos + referências | Critérios fixados; regra "referência não é prova" já nas diretrizes (só cita o que vier no material) | Saída estruturada (conferir a sintaxe do modo JSON da Groq), itens da Biblioteca com V0–V4 e extensão; **depende do Q2.1 aprovado e da auditoria da Biblioteca** | Nenhum rótulo epistêmico exibido nem referência montada pela IA |
+| Q2.4 idiomas | Inglês/mandarim progressivos por nível já nas diretrizes do Q2.1 | Intenção `idioma` com o vocabulário das lições de Idiomas (XP separado do domínio); **depende do Q2.1 aprovado** | Nenhuma ligação com o XP ou registros de Idiomas |
+| Q2.5 conexões | Títulos das unidades anteriores já vão no contexto | Mapa de conceitos do currículo (local, público); **depende dos objetivos formais das unidades** (ainda não registrados) | Nenhuma conexão inventada entre unidades |

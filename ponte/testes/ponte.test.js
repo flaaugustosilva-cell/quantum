@@ -242,10 +242,124 @@ test('revisão: tamanho declarado grande é recusado antes de ler', async () => 
 
 test('falha de transporte não reenvia e bloqueia redirecionamento', async () => {
   const chamadas = [];
-  const buscar = async (_, op) => { chamadas.push(op.redirect); throw new Error('rede'); };
+  const buscar = async (_, op) => { chamadas.push(op.redirect); throw new Error('rede em https://segredo.invalid'); };
   const r = await atender(req(pedidoValido()), await ambiente(), { buscar });
   assert.equal(r.status, 502);
-  assert.deepEqual(chamadas, ['error']);
+  assert.deepEqual(chamadas, ['manual']);  // Q1.2: 'manual' (não segue) em vez de 'error' (exigia flag no Workers)
+  const c = await r.json();
+  assert.equal(c.causa, 'rede'); assert.equal(c.erro_rede, 'Error');
+  assert.doesNotMatch(JSON.stringify(c), /segredo\.invalid/);
+});
+
+// ---------------------------------------------------------------- Q1.2 (19/12/2026): causa raiz e diagnóstico
+
+// O Workers sem a flag fetch_redirect_error lança TypeError para redirect:'error' antes de enviar: era a falha real.
+const buscarComoWorkers = respostas => {
+  const g = groqSimulada(respostas);
+  return { chamadas: g.chamadas, buscar: async (url, init) => {
+    if (init.redirect === 'error') throw new TypeError('redirect "error" requires the fetch_redirect_error compatibility flag');
+    return g.buscar(url, init);
+  } };
+};
+
+test('Q1.2: no Workers real (sem a flag de redirect) a pergunta chega à Groq e responde', async () => {
+  const g = buscarComoWorkers([ok('Um argumento válido é...')]);
+  const r = await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar });
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).resposta, 'Um argumento válido é...');
+  assert.equal(g.chamadas[0].init.redirect, 'manual');
+});
+
+test('Q1.2: cada falha da Groq tem causa própria, sem vazar corpo, chave nem pergunta', async () => {
+  const casos = [
+    [{ status: 401, corpo: { error: { message: 'Invalid API Key ' + CHAVE_FALSA, type: 'invalid_request_error', code: 'invalid_api_key' } } }, 'chave_recusada', 'invalid_api_key', 1],
+    [{ status: 403, corpo: { error: { message: 'Access denied' } } }, 'acesso_negado', null, 1],
+    [{ status: 400, corpo: { error: { message: 'bad param', code: 'invalid_parameter' } } }, 'pedido_recusado', 'invalid_parameter', 1],
+    [{ status: 302, cabecalhos: { location: 'https://outro.invalid/' } }, 'redirecionado', null, 1],
+    [{ status: 418, corpo: { error: { code: 'Código Com Espaço <b>' } } }, 'pedido_recusado', null, 1],
+  ];
+  for (const [resp, causa, codigo, chamadas] of casos) {
+    _zerarContagens();
+    const g = groqSimulada([resp]);
+    const r = await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar });
+    const texto = await r.text(), c = JSON.parse(texto);
+    assert.equal(r.status, 502);
+    assert.equal(c.causa, causa, causa);
+    assert.equal(c.codigo_groq, codigo);
+    assert.equal(c.status_groq, resp.status);
+    assert.equal(g.chamadas.length, chamadas, 'sem reserva para ' + causa);
+    assert.match(c.mensagem, /consulta às aulas continua/);
+    assert.doesNotMatch(texto, /chave-simulada|Invalid API Key|Access denied|bad param|hipótese|outro\.invalid/);
+  }
+});
+
+test('Q1.2: modelo indisponível, resposta vazia ou inválida tentam a reserva uma vez', async () => {
+  for (const primeira of [{ status: 404 }, { status: 400, corpo: { error: { code: 'model_decommissioned' } } },
+    { corpo: { choices: [{ message: { content: '' } }] } }, { status: 500 }]) {
+    _zerarContagens();
+    const g = groqSimulada([primeira, ok('Resposta da reserva')]);
+    const r = await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar });
+    assert.equal(r.status, 200);
+    const c = await r.json();
+    assert.equal(c.modelo, MODELO_RESERVA);
+    assert.deepEqual(g.chamadas.map(x => x.corpo.model), [MODELO_PADRAO, MODELO_RESERVA]);
+  }
+  _zerarContagens();
+  const g = groqSimulada([{ status: 404 }, { status: 404 }]);
+  const c = await (await atender(req(pedidoValido()), await ambiente(), { buscar: g.buscar })).json();
+  assert.equal(c.causa, 'modelo_indisponivel');
+  assert.deepEqual(c.modelos, [MODELO_PADRAO, MODELO_RESERVA]);
+});
+
+// Groq simulada para GET /models (sem corpo).
+function modelosSimulados(resp) {
+  const chamadas = [];
+  return { chamadas, buscar: async (url, init) => {
+    chamadas.push({ url, init });
+    if (init.redirect === 'error') throw new TypeError('sem flag');
+    if (resp instanceof Error) throw resp;
+    return new Response(JSON.stringify(resp.corpo || {}), { status: resp.status || 200 });
+  } };
+}
+const diag = (env, g, token = TOKEN) => atender(req(null, { metodo: 'GET', caminho: '/v1/diagnostico', token }), env, { buscar: g.buscar });
+
+test('Q1.2: diagnóstico confere conexão, chave e modelos sem gerar texto nem mandar pergunta', async () => {
+  const g = modelosSimulados({ corpo: { data: [{ id: MODELO_PADRAO }, { id: MODELO_RESERVA }, { id: 'outro' }] } });
+  const r = await diag(await ambiente(), g);
+  assert.equal(r.status, 200);
+  const c = await r.json();
+  assert.equal(c.groq, 'ok'); assert.equal(c.modelo_disponivel, true); assert.equal(c.reserva_disponivel, true);
+  assert.equal(g.chamadas.length, 1);
+  assert.equal(g.chamadas[0].url, 'https://api.groq.com/openai/v1/models');
+  assert.equal(g.chamadas[0].init.method, 'GET'); assert.equal(g.chamadas[0].init.body, undefined);
+  assert.equal(g.chamadas[0].init.redirect, 'manual');
+  assert.doesNotMatch(JSON.stringify(c), /chave-simulada|outro/);
+});
+
+test('Q1.2: diagnóstico diz a causa (chave, rede, modelo) e exige aparelho autorizado e ponte ligada', async () => {
+  let c = await (await diag(await ambiente(), modelosSimulados({ status: 401, corpo: { error: { code: 'invalid_api_key', message: 'x ' + CHAVE_FALSA } } }))).json();
+  assert.equal(c.causa, 'chave_recusada'); assert.equal(c.codigo_groq, 'invalid_api_key'); assert.doesNotMatch(JSON.stringify(c), /chave-simulada/);
+  _zerarContagens();
+  c = await (await diag(await ambiente(), modelosSimulados(new TypeError('falhou em https://x.invalid')))).json();
+  assert.equal(c.causa, 'rede'); assert.equal(c.erro_rede, 'TypeError'); assert.doesNotMatch(JSON.stringify(c), /x\.invalid/);
+  _zerarContagens();
+  c = await (await diag(await ambiente(), modelosSimulados({ corpo: { data: [{ id: 'outro' }] } }))).json();
+  assert.equal(c.causa, 'modelo_indisponivel');
+  _zerarContagens();
+  const nada = modelosSimulados({ corpo: { data: [] } });
+  assert.equal((await diag(await ambiente(), nada, OUTRO)).status, 401);
+  assert.equal((await diag(await ambiente({ PONTE_LIGADA: 'nao' }), nada)).status, 503);
+  assert.equal((await diag(await ambiente({ GROQ_API_KEY: '' }), nada)).status, 503);
+  assert.equal(nada.chamadas.length, 0);
+});
+
+test('Q1.2: diagnóstico conta no limite por minuto', async () => {
+  const g = modelosSimulados({ corpo: { data: [{ id: MODELO_PADRAO }] } });
+  const env = await ambiente({ LIMITE_POR_MINUTO: '2' });
+  const agora = Date.now();
+  const st = [];
+  for (let i = 0; i < 3; i++) st.push((await atender(req(null, { metodo: 'GET', caminho: '/v1/diagnostico' }), env, { buscar: g.buscar, agora })).status);
+  assert.deepEqual(st, [200, 200, 429]);
 });
 
 // ---------------------------------------------------------------- Q1.1 (16/12/2026)

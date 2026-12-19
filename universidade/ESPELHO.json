@@ -10,7 +10,9 @@
  "pendentes": [
   "CHANGELOG.md",
   "app/consulta.js",
-  "testes/navegador/consulta-ia.test.js"
+  "app/universidade.js",
+  "testes/navegador/consulta-ia.test.js",
+  "testes/navegador/contexto.test.js"
  ],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",

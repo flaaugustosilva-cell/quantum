@@ -186,20 +186,20 @@ test('Q2.1: "Explicar esta aula" vai com a intenção certa; o corte da conversa
     assert.ok(pedidos[0].corpo.contexto.aula && pedidos[0].corpo.contexto.trecho);
     // Conversa longa: mensagens antigas ficam de fora e a prévia diz quantas (sem resumo escondido).
     await p.locator('#up-q #nova').click();
-    const longa = 'x'.repeat(1900);
-    for (let i = 0; i < 4; i++) {
-      await perguntar(p, longa + i);
-      if (await p.locator('#up-q #previa').isVisible()) {
-        const prev = await p.locator('#up-q #previaTexto').innerText();
-        if (i === 3) assert.match(prev, /mensage(m antiga NÃO será enviada|ns antigas NÃO serão enviadas)/);
-        await p.locator('#up-q #previaSempre').check();
-        await p.locator('#up-q #enviar').click();
-      }
+    for (let i = 0; i < 6; i++) {
+      await perguntar(p, 'Pergunta ' + i + ' ' + 'x'.repeat(300));
+      await p.locator('#up-q #previa').waitFor();
+      const prev = await p.locator('#up-q #previaTexto').innerText();
+      if (i < 5) assert.doesNotMatch(prev, /NÃO ser/);
+      else assert.match(prev, /2 mensagens antigas NÃO serão enviadas/);
+      assert.match(prev, /o nível que você escolheu: Já sei o básico/);
+      await p.locator('#up-q #enviar').click();
       await p.locator('#up-q #log .ia').nth(i + 1).waitFor();
     }
     const ultimo = pedidos.at(-1).corpo;
-    assert.ok(ultimo.mensagens.reduce((n, m) => n + m.texto.length, 0) <= 7000);
+    assert.equal(ultimo.mensagens.length, 9);
     assert.equal(ultimo.mensagens[0].papel, 'estudante');
+    assert.match(ultimo.mensagens[0].texto, /^Pergunta 1 /);
     assert.deepEqual(externos, []);
   } finally { await nav?.close(); await srv.fechar(); }
 });

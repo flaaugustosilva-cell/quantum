@@ -38,7 +38,7 @@ com prova automática não precisam ser repetidos no celular, porque testam o me
 | 7 Modo avião | consulta local | `consulta-ia.test.js` "sem internet usa a consulta local" |
 | 8 Limite por minuto | aviso "espere um minuto" | `ponte.test.js` "limite por minuto por aparelho" e "limite por minuto da Groq" |
 | 9 Revogação | aparelho tirado da lista é recusado | `ponte.test.js` "recusa aparelho sem token, com token errado ou revogado" |
-| 10 Registros preservados | nenhum `up_*` muda | todos os testes do Q comparam os registros antes e depois |
+| 10 Registros preservados | nenhum `up_*` muda | `consulta-ia.test.js` "prévia antes de enviar" e "Testar a ponte…" comparam os registros antes e depois (envio e diagnóstico) |
 
 **O que só o aparelho prova:** que a Cloudflare, a Groq, o Chrome do Android e a conta funcionam de verdade juntos
 (item 2, **já provado** pelo marco acima), que a continuidade funciona com o modelo real (item 3) e que o modo avião

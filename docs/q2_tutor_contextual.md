@@ -199,10 +199,10 @@ com o roteiro mínimo do Q2.1, `docs/q1_1_validacao.md`).
 | Peça | Como ficou |
 |---|---|
 | Protocolo | O app manda `qp/2` com `intencao` (`duvida`, `explicar`, `trecho`) e `modo: 'aprendizagem'`. A ponte aceita `qp/1` e `qp/2` e informa os dois em `GET /v1/estado` (`protocolos`, `intencoes`). As respostas continuam `versao: 'qp/1'`. |
-| Contexto | Só conteúdo público do curso: aula, trecho, etapa, nível declarado e **títulos** de até 6 unidades anteriores do currículo (ordem do currículo, nunca o progresso). A prévia mostra cada item. |
+| Contexto | Só conteúdo público do curso: aula, trecho, etapa, nível declarado e **títulos** de até 6 unidades anteriores do currículo (ordem do currículo, nunca o progresso). A prévia mostra cada item (os títulos anteriores pelos códigos). Na ponte, títulos e etapa sem quebra de linha, controles nem `<>`, e delimitados como dados. |
 | Corte explícito | O app não resume. Se a conversa passa do limite (10 mensagens, 7 mil caracteres), a prévia diz "N mensagens antigas NÃO serão enviadas". |
 | Diretrizes | `DIRETRIZES_TUTOR` em `ponte/worker.js`: responder primeiro à dúvida; adaptar ao nível; retomar aula anterior só pelo título; evitar falsas dicotomias e generalizações; distinguir definição, evidência, interpretação e perspectiva filosófica; exemplo, contraexemplo e pergunta investigativa; **nunca atribuir domínio (D0–D5)**; pedir a tentativa antes de ajudar em exercício avaliado; **nunca inventar referências**; conversa enxuta. Inglês e mandarim progressivos por nível (`IDIOMAS_POR_NIVEL`). |
-| Modo avaliação | Em "Revisar (sem consultar)" a IA fica pausada **no app** (nada é enviado) **e na ponte** (`modo: 'avaliacao'` é recusado com `modo_avaliacao`). Fecha a lacuna da seção 9 para a IA; a consulta local continua, como antes. |
+| Modo avaliação | Em "Revisar (sem consultar)" a IA fica pausada **no app**: nada é enviado (campo estável `avaliacao` do `UPContexto`, não o texto do rótulo). A ponte também recusa `modo: 'avaliacao'` (`modo_avaliacao`), mas o app nunca manda esse modo: a trava que vale é a do app. Fecha a lacuna da seção 9 para a IA; a consulta local continua, como antes. A aba "Atividades" ainda não é tratada como avaliação (a conferir no Q2.2). |
 | Intenções futuras | `exercicio`, `exemplos`, `investigar`, `conexoes`, `idioma`, `epistemico` e o modo `correcao` são recusados com `intencao_indisponivel`, sem chamar a Groq. |
 | Ponte antiga | Se a ponte ainda for a do Q1.2, a primeira pergunta diz "A ponte está com o código antigo: cole o worker.js novo e clique em Deploy". |
 | Painel | Depois da ativação, o ⚙ mostra só "IA ativa neste aparelho", Testar e Desligar. Endereço e impressão ficam em "Detalhes técnicos". |
@@ -211,8 +211,10 @@ com o roteiro mínimo do Q2.1, `docs/q1_1_validacao.md`).
 Deploy é feito colando um arquivo só no painel da Cloudflare; dividir em vários arquivos exigiria uma ferramenta de
 empacotamento no PC do Flavio. As instruções continuam privadas e testadas.
 
-**Orçamento:** instruções + 6 títulos + trecho de 3 mil caracteres + conversa de 7 mil ficam abaixo de ~5 mil tokens
-por pedido (teste "cabem no orçamento").
+**Orçamento:** instruções + 6 títulos + trecho de 3 mil caracteres + conversa de 6 mil caracteres (o teste) ficam
+abaixo de ~5 mil tokens por pedido, contando ~3,5 caracteres por token (estimativa, não medição). O app manda até 7
+mil caracteres de conversa e a ponte aceita até 8 mil; no pior caso, um pedido pode passar um pouco de 5 mil tokens,
+ainda abaixo do limite de 8 mil por minuto.
 
 **Medição:** `avaliacoes/roteiro_q2.md`, 15 casos, critério fixado antes de medir.
 

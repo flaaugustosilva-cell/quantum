@@ -300,6 +300,7 @@
     Object.defineProperty(pedido, 'cortadas', { value: todas.length - mensagens.length, enumerable: false });
     return pedido;
   }
+  const NOMES_NIVEL = { iniciante: 'Estou começando', intermediario: 'Já sei o básico', avancado: 'Tenho boa base' };
   function descrever(pedido, deSelecao) {
     const ultima = pedido.mensagens.at(-1).texto;
     const anteriores = pedido.mensagens.length - 1;
@@ -311,7 +312,10 @@
         : '• um trecho desta aula (' + pedido.contexto.trecho.length + ' caracteres, conteúdo do curso)\n')
       + (anteriores ? '• as ' + anteriores + ' mensagens anteriores desta conversa\n' : '')
       + (pedido.cortadas > 0 ? '• ' + pedido.cortadas + (pedido.cortadas === 1 ? ' mensagem antiga NÃO será enviada' : ' mensagens antigas NÃO serão enviadas') + ' (limite de tamanho; a IA não verá)\n' : '')
-      + (pedido.contexto.anteriores ? '• os títulos de ' + pedido.contexto.anteriores.length + ' aulas anteriores do currículo (conteúdo do curso)\n' : '')
+      + (pedido.contexto.etapa ? '• a etapa: ' + pedido.contexto.etapa + '\n' : '')
+      + '• o nível que você escolheu: ' + (NOMES_NIVEL[pedido.contexto.nivel] || pedido.contexto.nivel) + '\n'
+      + (pedido.contexto.anteriores ? '• os títulos das aulas anteriores do currículo (conteúdo do curso): '
+          + pedido.contexto.anteriores.map(x => x.codigo).join(', ') + '\n' : '')
       + 'Não vai: seu progresso, suas respostas, anotações, cópias ou nada salvo no aparelho.';
   }
   let destino = lerPonte();
@@ -401,7 +405,7 @@
     let c = null;
     try { c = window.UPContexto && window.UPContexto.atual(); } catch (e) { c = null; }
     const onde = get('#onde');
-    emAvaliacao = !!(c && c.atividade === 'Revisar (sem consultar)');
+    emAvaliacao = !!(c && (c.avaliacao === true || c.atividade === 'Revisar (sem consultar)'));
     if (!c || !c.area) { onde.hidden = true; onde.textContent = ''; return; }
     const partes = [c.area];
     if (c.unidade) partes.push(c.unidade + (c.titulo ? ' · ' + c.titulo : ''));
@@ -491,7 +495,7 @@
             + (g ? ' Cota informada pela Groq: ' + g + ' por dia.' : '');
           marcarAutorizado(p, true);
           simplificar(true);
-          setTimeout(() => { if (mesmaPonte(p, lerPonte())) { get('#cfg').hidden = true; if (modo === 'ia' && tela.open) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
+          setTimeout(() => { if (mesmaPonte(p, lerPonte()) && get('#cfgTecnico').hidden) { get('#cfg').hidden = true; if (modo === 'ia' && tela.open) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
         } else if (d.groq !== 'falha') {
           saida.textContent = typeof d.mensagem === 'string' ? d.mensagem.slice(0, 240) : 'A ponte não conseguiu fazer o teste agora.';
         } else {

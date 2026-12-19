@@ -348,9 +348,21 @@ def conferir_etapa03():
                 erros.append(f'biblioteca: {i} destino {cod} não existe no currículo')
             if papel not in papeis:
                 erros.append(f'biblioteca: {i} papel inválido {papel}')
-    for cod in bib.get('unidadesAtuais', []):
-        if cod not in codigos:
-            erros.append(f'biblioteca: unidade atual {cod} não existe')
+    if bib.get('unidadeInicial', 'M01.U01') not in codigos:
+        erros.append(f"biblioteca: unidade inicial {bib.get('unidadeInicial')} não existe")
+    grupos = {}
+    for i, d in bib['itens'].items():
+        rec = d.get('reconferencia')
+        if rec is not None and (not isinstance(rec, dict) or rec.get('estado') not in ('pendente', 'feita') or not rec.get('motivo')):
+            erros.append(f'biblioteca: {i} reconferência inválida')
+        if d.get('leituraUnica'):
+            grupos.setdefault(d['leituraUnica'], []).append(i)
+    for m in catalogo:
+        if m.get('tipo') == 'Vídeo' and m.get('id') in bib['itens'] and not isinstance(bib['itens'][m['id']].get('reconferencia'), dict):
+            erros.append(f"biblioteca: vídeo {m['id']} sem estado de reconferência")
+    for k, l in grupos.items():
+        if len(l) < 2:
+            erros.append(f'biblioteca: leituraUnica {k} com um item só')
     obrig = ('id', 'titulo', 'objetivo', 'instrucao', 'recurso', 'ferramenta', 'evidencia')
     tipos = {'registro', 'classificar', 'fontes', 'laboratorio', 'avaliacao'}
     vistos = set()

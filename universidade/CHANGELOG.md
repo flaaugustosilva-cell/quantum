@@ -2,6 +2,11 @@
 
 ## Trilha da Universidade e Biblioteca organizada (Etapa 03, 19/12/2026)
 
+**Ajustes antes do merge (revisão de 19/12):** unidade ativa só M01.U01 (as demais em Próximas, acompanhando o progresso);
+registros do piloto separados por versão (`percursoPiloto`), sem contar para o percurso oficial; "Etapa 1 de 7" e
+estados Concluída/Disponível/Pendente; aviso sem cobrir o conteúdo; estado de reconferência dos 12 vídeos; as duas
+traduções de Gettier com leitura única.
+
 - Nova aba **Trilha**: botão **Continuar**, caminho principal de M01.U01 (piloto), aprofundamento opcional e
   recuperação que aparece quando você erra. Cada etapa mostra objetivo, tempo, instrução, recurso, ferramenta e evidência.
 - Sua primeira resposta fica guardada; correções e ajudas ficam à parte, com data.

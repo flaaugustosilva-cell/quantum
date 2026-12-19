@@ -24,7 +24,8 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     }
     // Etapa 03: "Continuar" leva à próxima etapa da trilha (o estudo começa em M01.U01).
     await p.click('.up-hero button');
-    assert.equal(await p.locator('.pc-passo .es-tag').first().textContent(), 'M01.U01 · u01-diagnostico');
+    assert.equal(await p.locator('.pc-passo .es-tag').first().textContent(), 'Etapa 1 de 7');
+    assert.match(await p.textContent('.pc-passo > small'), /M01\.U01 · piloto · u01-diagnostico/);
     await p.click('[data-es-tab="caderno"]');
     await p.click('.up-unit[data-v="M01.U03"]');
     await p.click('[data-es="ir-aulas"]');

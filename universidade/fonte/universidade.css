@@ -162,3 +162,23 @@ body {background:#eaeef6;color:#192039}
     .pc-pendencias { margin: 4px 0; }
     .up-grupo { font-size: .9rem; font-weight: 800; color: #334155; margin: 14px 4px 4px; }
     #es-nav .es-nav-btn span { font-size: 11px; }
+
+/* Etapa 03 (ajustes de 19/12): posição ≠ concluídas; estados das etapas; aviso sem cobrir o conteúdo */
+.pc-posicao{margin:.4rem 0 .2rem;font-size:1rem}
+.pc-legenda{display:flex;gap:.4rem;flex-wrap:wrap}
+.pc-est{display:inline-block;font-size:.7rem;font-weight:700;padding:.1rem .45rem;border-radius:999px;border:1px solid transparent;line-height:1.4}
+.pc-est-concluida{background:#dcfce7;color:#14532d;border-color:#86efac}
+.pc-est-disponivel{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+.pc-est-pendente{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.es-badge.pc-disp{background:#dbeafe;color:#1e3a8a}
+.es-badge.pc-pend-b{background:#f1f5f9;color:#475569}
+.tl-no.pc-pendente:not(.feita){opacity:.75}
+.tl-barra .pc-conc{white-space:nowrap;font-size:.75rem;color:#475569;margin-left:.5rem}
+.dark .pc-est-pendente,.dark .es-badge.pc-pend-b{background:#1e293b;color:#cbd5e1;border-color:#334155}
+.dark .pc-est-disponivel,.dark .es-badge.pc-disp{background:#1e3a8a;color:#dbeafe}
+.dark .pc-est-concluida{background:#14532d;color:#dcfce7}
+.pc-rec-video{font-size:.8rem}
+/* No modo Universidade o aviso ocupa, por 2 s, a faixa da barra de navegação: não cobre nenhum conteúdo da tela.
+   Toques passam através dele (pointer-events: none), então a navegação continua funcionando. */
+body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:calc(3.75rem + env(safe-area-inset-bottom,0px));
+  padding:.5rem 1rem max(.5rem,env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:center}

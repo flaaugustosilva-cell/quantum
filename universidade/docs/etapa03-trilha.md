@@ -30,7 +30,7 @@ Piloto: M01.U01. Conteúdo final da unidade virá depois da curadoria.
 | `app/percurso.js` | Trilha, etapas, Laboratório, acompanhamento e resumo |
 | `fonte/build_app.py` | Recusa decisão ou percurso inválido antes de gerar o app |
 
-Dados do estudante: dentro de `up_universidade_v1` (`percurso`, `bibRestaurados`; preferências `pcUn` e `pcPasso`),
+Dados do estudante: dentro de `up_universidade_v1` (`percurso` = oficial, `percursoPiloto` = piloto por versão, `trilhaAtiva` = unidade em estudo, `bibRestaurados`; preferências `pcUn` e `pcPasso`),
 cobertos pelo backup integral e pela restauração (o backup valida o formato da trilha).
 
 ## Preservado
@@ -45,3 +45,16 @@ apagado; não há fluxo de reinicialização.
 - **Dados:** os campos novos ficam no registro e são ignorados pela versão anterior; nada antigo foi alterado.
   Para tirar só a organização da Biblioteca, basta não carregar `conteudo/materiais-decisoes.js`: a Biblioteca volta a
   ser montada como antes.
+
+## Ajustes de 19/12 (revisão do ChatGPT, antes do merge)
+
+- **Unidade ativa ≠ unidade disponível.** Só M01.U01 está em estudo no início (`trilhaAtiva`); a Biblioteca mostra em
+  "Agora" só o que serve à unidade ativa e põe o resto em Próximas, sem perder os vínculos múltiplos. A unidade ativa
+  avança sozinha quando o percurso oficial da unidade anterior tem devolutiva e o estudante segue.
+- **Piloto isolado.** Registros do piloto em `percursoPiloto["M01.U01@v1"]`, com domínio, conclusão e revisões
+  próprios; não vão para `percurso` nem para `un`, nem para a agenda de revisões do dia. Transição testada: com o
+  conteúdo aprovado, o oficial começa vazio e o piloto aparece em "Registros de piloto guardados".
+- **Interface.** "Etapa 1 de 7" indica posição; "N de 7 concluídas" fica à parte; cada etapa mostra Concluída,
+  Disponível ou Pendente. O aviso de "salvo" aparece acima da barra de navegação, sem cobrir o topo da etapa.
+- **Biblioteca.** Os 12 vídeos têm `reconferencia` (todos "pendente", com motivo); o build recusa vídeo sem esse
+  estado. As duas traduções de Gettier ficam (`leituraUnica: "gettier-1963"`): basta ler uma.

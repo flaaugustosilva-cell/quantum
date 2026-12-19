@@ -114,7 +114,8 @@
   // Etapa 03 (19/12/2026): decisões aprovadas da Biblioteca (conteudo/materiais-decisoes.js + app/materiais.js). Não muda IDs,
   // vínculos antigos, status nem anotações; só organiza a exibição. Sem o arquivo de decisões, tudo fica como antes.
   const BIB = window.UP_BIBLIOTECA || null, UB = window.UPBiblioteca || null;
-  const ATUAIS = (BIB && BIB.unidadesAtuais) || ['M01.U01', 'M01.U02', 'M01.U03'];
+  // Unidade ativa (efetivamente em estudo): começa em M01.U01 e acompanha a trilha oficial. As outras ficam em Próximas.
+  const atuais = () => UB ? UB.unidadesAtivas(BIB, S.trilhaAtiva) : ['M01.U01'];
   const enriquecer = m => UB ? UB.enriquecer(m, BIB, S.bibRestaurados) : Object.assign({ cat: '', destinos: (m.etapas || []).map(e => [e.split(':')[0], 'principal']), estado: 'ativo', pendencias: [], original: {} }, m);
   let PC = null; // trilha interativa (app/percurso.js), criada depois do estado
   const etapaById = id => D.aulas.find(a => a.id === id);
@@ -174,6 +175,8 @@
   // 19/12/2026 (Etapa 03): trilha da Universidade e Arquivo reversível da Biblioteca (campos novos, padrão vazio).
   if (!S.percurso || typeof S.percurso !== 'object' || Array.isArray(S.percurso)) S.percurso = {};
   if (!S.bibRestaurados || typeof S.bibRestaurados !== 'object' || Array.isArray(S.bibRestaurados)) S.bibRestaurados = {};
+  if (!S.percursoPiloto || typeof S.percursoPiloto !== 'object' || Array.isArray(S.percursoPiloto)) S.percursoPiloto = {};
+  if (typeof S.trilhaAtiva !== 'string' || !/^M\d\d\.U\d\d$/.test(S.trilhaAtiva)) S.trilhaAtiva = (BIB && BIB.unidadeInicial) || 'M01.U01';
   // save() devolve true só quando gravou; mensagens de sucesso dependem disso (toastSalvo).
   let ultimaGravacaoOk = true;
   const save = () => (ultimaGravacaoOk = N.gravar(KEY, S));
@@ -281,14 +284,15 @@
     </section>
     ${r.estado === 'divergente' ? `<div class="es-card"><b>Há uma divergência a confirmar.</b><ul><li>${esc(r.documentos)}</li><li>${esc(r.caderno)}</li></ul></div>` : ''}`;
   }
-  const revisoesDevidas = () => Object.entries(S.un).filter(([, r]) => r.proxima && r.proxima <= today()).map(([cod, r]) => ({ cod, r }));
+  const revisoesDevidas = () => Object.entries(S.un).filter(([, r]) => r.proxima && r.proxima <= today()).map(([cod, r]) => ({ cod, r }))
+    .concat(PC ? PC.revisoesDevidas().map(x => Object.assign({ trilha: true }, x)) : []);
 
   // ---------------------------------------------------------------- CURRÍCULO
   function viewHoje() {
     const d = new Date().getDay(), dev = revisoesDevidas();
     return `<div class="es-card"><div class="es-row es-between"><h2 class="es-h2">Hoje · ${DIAS[d]}</h2><span class="es-tag">MAPII</span></div>
       <p class="es-text"><b>Ênfase do dia:</b> ${esc(SEMANA[d])}.</p>
-      ${dev.length ? `<div class="es-mine"><b>Revisões devidas (${dev.length})</b>${dev.map(x => `<span><button class="es-link" data-es="abrir-un" data-v="${esc(x.cod)}">${esc(x.cod)}</button> · prevista para ${fmtDate(x.r.proxima)}</span>`).join('')}</div>` : '<p class="es-muted">Nenhuma revisão de unidade devida hoje.</p>'}
+      ${dev.length ? `<div class="es-mine"><b>Revisões devidas (${dev.length})</b>${dev.map(x => `<span><button class="es-link" ${x.trilha ? `data-es="pc-abrir" data-v="${esc(x.cod)}" data-p=""` : `data-es="abrir-un" data-v="${esc(x.cod)}"`}>${esc(x.cod)}${x.trilha ? ' (trilha)' : ''}</button> · prevista para ${fmtDate(x.r.proxima)}</span>`).join('')}</div>` : '<p class="es-muted">Nenhuma revisão de unidade devida hoje.</p>'}
       <details class="es-details"><summary>Ciclo diário de referência (3 h)</summary>
         <div class="es-mini">${CICLO_DIARIO.map(([n, m, d2]) => `<div class="es-mrow"><div><b>${n}</b><small>${d2}</small></div><span class="es-muted">${m} min</span></div>`).join('')}</div>
         <p class="es-muted">Tempos flexíveis; não há prazo rígido para concluir uma unidade. Avance pelo domínio, não pelo calendário.</p></details></div>`;
@@ -655,7 +659,7 @@
   }
   function viewAtividades() {
     const lista = D.materiais.filter(m => m.tipo === 'Atividade').map(enriquecer).filter(m => m.estado !== 'arquivado');
-    const ag = UB ? UB.organizar(lista, { atuais: ATUAIS }) : { agora: lista, proximas: [] };
+    const ag = UB ? UB.organizar(lista, { atuais: atuais() }) : { agora: lista, proximas: [] };
     return `<div class="es-card"><h2 class="es-h2">Atividades interativas</h2><p class="es-muted">Experimentos e ferramentas para pôr a teoria em prática. Anote o que observou. O Laboratório de cada unidade fica na Trilha.</p></div>
       ${ag.agora.map(cardAtividade).join('')}
       ${ag.proximas.length ? `<details class="es-card es-details"><summary>Próximas unidades (${ag.proximas.length})</summary><p class="es-muted">Ficam fora das tarefas atuais até a unidade começar.</p>${ag.proximas.map(cardAtividade).join('')}</details>` : ''}`;
@@ -676,7 +680,7 @@
   function viewAulas() {
     const ordenadas = D.aulas.slice().reverse();
     const aulas = ordenadas.map(a => {
-      const midia = D.materiais.filter(m => m.tipo === 'Vídeo' && (m.etapas || []).includes(a.id));
+      const midia = D.materiais.filter(m => m.tipo === 'Vídeo' && (m.etapas || []).includes(a.id)).map(enriquecer);
       return `<div class="es-card" data-aula-un="${esc(a.unidade)}" data-aula-id="${esc(a.id)}">
       <div class="es-row es-between"><span class="es-tag">${esc(a.aula)} · ${esc(a.etapa)}</span><span class="es-muted">${esc(a.area)}</span></div>
       <h3 class="es-h3">${esc(a.titulo)}</h3>
@@ -685,7 +689,7 @@
       ${a.pontos.length ? `<details class="es-details" open><summary>Aula em texto (${a.pontos.length} pontos)</summary><ol class="es-ol">${a.pontos.map(p => `<li>${esc(p)}</li>`).join('')}</ol></details>` : ''}
       ${a.mapa ? `<details class="es-details"><summary>Mapa da aula</summary><a href="${esc(a.mapa)}" target="_blank" rel="noopener"><img class="es-mapa" src="${esc(a.mapa)}" alt="Mapa conceitual: ${esc(a.titulo)}" loading="lazy"></a></details>` : ''}
       ${midia.length ? `<details class="es-details"><summary>Aulas em vídeo e áudio (${midia.length})</summary>
-        <div class="es-mini">${midia.map(m => { const audio = /podcast/i.test(m.natureza || ''); return `<div class="es-mrow"><div><b>${audio ? '🎧 ' : '▶ '}${esc(m.titulo)}</b><small>${esc(m.autor || '')}${m.porque ? ' · ' + esc(m.porque.split(' · ')[0]) : ''}${audio ? ' · áudio' : ' · vídeo'}</small></div>${matLink(m)}</div>`; }).join('')}</div></details>` : ''}
+        <div class="es-mini">${midia.map(m => { const audio = /podcast/i.test(m.natureza || ''); return `<div class="es-mrow"><div><b>${audio ? '🎧 ' : '▶ '}${esc(m.titulo)}</b><small>${esc(m.autor || '')}${m.porque ? ' · ' + esc(m.porque.split(' · ')[0]) : ''}${audio ? ' · áudio' : ' · vídeo'}${recTxt(m) ? ' · ' + esc(recTxt(m)) : ''}</small></div>${matLink(m)}</div>`; }).join('')}</div></details>` : ''}
       <div class="es-row"><button class="es-btn es-ghost" data-es="abrir-un" data-v="${esc(a.unidade)}">Caderno</button>${D.praticas[a.id] ? `<button class="es-btn es-ghost" data-es="pratica" data-v="${esc(a.id)}">Praticar</button>` : ''}${a.perguntas.length ? `<button class="es-btn es-ghost" data-es="revisar-etapa" data-v="${esc(a.id)}">Revisar</button>` : ''}</div>
     </div>`;
     }).join('');
@@ -714,14 +718,22 @@
   const normalizarBusca = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const PAPEL = (UB && UB.PAPEIS) || {};
   const CATNOME = (BIB && BIB.categorias) || { A: 'Essencial', B: 'Complementar', C: 'Realocado', D: 'Em revisão', E: 'Arquivo' };
-  const viewAvisos = m => `${m.aviso ? `<p class="es-text pc-aviso">${esc(m.aviso)}</p>` : ''}${m.nota ? `<p class="es-muted">${esc(m.nota)}</p>` : ''}
+  // Reconferência dos vídeos (Etapa 03): pendente ou feita, sempre explícita. Leitura única: itens equivalentes.
+  const recTxt = m => m.reconferencia ? (m.reconferencia.estado === 'feita' ? `reconferido em ${fmtDate(m.reconferencia.data)}` : 'reconferência pendente') : '';
+  const leituraTxt = m => {
+    if (!m.leituraUnica) return '';
+    const outros = D.materiais.map(enriquecer).filter(x => x.id !== m.id && x.leituraUnica === m.leituraUnica);
+    const lido = outros.find(x => S.mat[x.id] && S.mat[x.id].status === 'Concluído');
+    return lido ? `Leitura única: você já concluiu "${lido.titulo}". Esta é opcional.` : `Leitura única: há ${outros.length + 1} versões deste texto; basta ler uma (${m.cat === 'A' ? 'esta é a preferida' : 'esta é a alternativa'}).`;
+  };
+  const viewAvisos = m => `${m.reconferencia ? `<p class="es-muted pc-rec-video"><b>${m.reconferencia.estado === 'feita' ? 'Reconferido' : 'Reconferência pendente'}</b> — ${esc(m.reconferencia.motivo)}</p>` : ''}${m.leituraUnica ? `<p class="es-text pc-leitura"><b>${esc(leituraTxt(m))}</b></p>` : ''}${m.aviso ? `<p class="es-text pc-aviso">${esc(m.aviso)}</p>` : ''}${m.nota ? `<p class="es-muted">${esc(m.nota)}</p>` : ''}
     ${(m.pendencias || []).length ? `<ul class="es-list pc-pendencias">${m.pendencias.map(t => `<li class="es-term es-warn"><span>Pendente: ${esc(t)}</span></li>`).join('')}</ul>` : ''}
     ${m.alternativaManual ? `<details class="es-details"><summary>Alternativa sem internet</summary><p class="es-text">${esc(m.alternativaManual)}</p></details>` : ''}`;
   function cardMaterial(m, attr) {
     const st = S.mat[m.id]?.status || 'Quero ver', notas = S.mat[m.id]?.notas || '';
-    const atuais = (m.destinos || []).filter(d => ATUAIS.includes(d[0])), futuros = (m.destinos || []).filter(d => !ATUAIS.includes(d[0]));
+    const ativas = atuais(), emEstudo = (m.destinos || []).filter(d => ativas.includes(d[0])), futuros = (m.destinos || []).filter(d => !ativas.includes(d[0]));
     const papel = S.matUn && UB ? UB.papelEm(m, S.matUn) : '';
-    const destinoTxt = m.meu ? 'Adicionado por você' : [atuais.map(d => `${d[0]} (${(PAPEL[d[1]] || d[1]).toLowerCase()})`).join(' · '), futuros.length ? 'Próximas: ' + futuros.map(d => d[0]).join(' · ') : ''].filter(Boolean).join(' · ');
+    const destinoTxt = m.meu ? 'Adicionado por você' : [emEstudo.map(d => `${d[0]} (${(PAPEL[d[1]] || d[1]).toLowerCase()})`).join(' · '), futuros.length ? 'Próximas: ' + futuros.map(d => d[0]).join(' · ') : ''].filter(Boolean).join(' · ');
     const orig = Object.entries(m.original || {});
     return `<div class="es-card" ${attr}="${esc(normalizarBusca(m.titulo + ' ' + (m.autor || '') + ' ' + (m.original && m.original.autor || '') + ' ' + m.id))}" data-id-mat="${esc(m.id)}">
       <div class="es-row es-between"><span class="es-tag">${esc(m.tipo || 'Referência')}${m.cat ? ` · <b>${esc(m.cat)}</b> ${esc(CATNOME[m.cat] || '')}` : ''}</span>${papel ? `<span class="es-badge">${esc(PAPEL[papel] || papel)}</span>` : ''}</div>
@@ -753,9 +765,9 @@
     const uns = [...new Set(vivos.flatMap(unDe))].sort();
     if (S.matUn && !uns.includes(S.matUn)) S.matUn = '';
     const doTipo = todos.filter(m => ehTipo(m, S.matFiltro));
-    const org = UB ? UB.organizar(doTipo, { unidade: S.matUn, atuais: ATUAIS }) : { agora: doTipo, proximas: [], arquivo: [] };
+    const org = UB ? UB.organizar(doTipo, { unidade: S.matUn, atuais: atuais() }) : { agora: doTipo, proximas: [], arquivo: [] };
     const vivosTipo = doTipo.filter(m => m.estado !== 'arquivado');
-    const chipsUn = uns.length > 1 ? [['', 'Unidades']].concat(uns.map(u => [u, u + (ATUAIS.includes(u) ? '' : ' · próxima')])).map(([v, l]) => `<option ${(S.matUn || '') === v ? 'selected' : ''} value="${esc(v)}">${esc(l)} (${v ? vivosTipo.filter(m => unDe(m).includes(v)).length : vivosTipo.length})</option>`).join('') : '';
+    const chipsUn = uns.length > 1 ? [['', 'Unidades']].concat(uns.map(u => [u, u + (atuais().includes(u) ? '' : ' · próxima')])).map(([v, l]) => `<option ${(S.matUn || '') === v ? 'selected' : ''} value="${esc(v)}">${esc(l)} (${v ? vivosTipo.filter(m => unDe(m).includes(v)).length : vivosTipo.length})</option>`).join('') : '';
     const chips = [['all', 'Tipos']].concat(['Texto', 'Artigo', 'Livro', 'Filme'].filter(t => vivos.some(m => ehTipo(m, t))).map(t => [t, t + 's'])).map(([v, l]) =>
       `<option ${S.matFiltro === v ? 'selected' : ''} value="${esc(v)}">${esc(l)} (${vivos.filter(m => ehTipo(m, v)).length})</option>`).join('');
     const grupos = [['A', 'Essenciais'], ['B', 'Complementares'], ['D', 'Em revisão'], ['C', 'Realocados (servem também a esta etapa)'], ['E', 'A arquivar depois de conferir'], ['', 'Adicionados por você']];
@@ -765,7 +777,7 @@
         <div class="up-filters"><select class="es-input" data-es="matfiltro" aria-label="Tipo de material">${chips}</select>
         ${chipsUn ? `<select class="es-input" data-es="matun" aria-label="Unidade">${chipsUn}</select>` : ''}</div>
         <p class="es-muted" role="status" id="up-resultados">${org.agora.length} materiais${org.proximas.length ? ` · ${org.proximas.length} em Próximas` : ''}</p>
-        ${BIB ? `<p class="es-muted">Organização aprovada em ${esc(fmtDate(BIB.aprovado))}. Unidades em estudo: ${esc(ATUAIS.join(', '))}.</p>` : ''}</div>
+        ${BIB ? `<p class="es-muted">Organização aprovada em ${esc(fmtDate(BIB.aprovado))}. Unidade em estudo: ${esc(atuais().join(', '))}. As demais ficam em Próximas, com os vínculos preservados.</p>` : ''}</div>
       ${agora || '<div class="es-card"><p class="es-muted">Nenhum material para esta unidade com este filtro.</p></div>'}
       ${org.proximas.length ? `<details class="es-card es-details" id="up-proximas"><summary>Próximas unidades (${org.proximas.length})</summary><p class="es-muted">Materiais realocados para unidades que ainda não começaram. Ficam fora das tarefas atuais.</p>${org.proximas.map(m => cardMaterial(m, 'data-obra')).join('')}</details>` : ''}
       ${org.arquivo.length ? `<details class="es-card es-details" id="up-arquivo"><summary>Arquivo (${org.arquivo.length})</summary><p class="es-muted">Itens fora da lista de estudo. Nada foi apagado: status e anotações continuam, e cada item pode voltar para a lista.</p>
@@ -874,6 +886,7 @@
   }
   function applyMode() {
     const est = S.mode === 'estudos';
+    document.body.classList.toggle('up-estudos', est);
     if (est) document.body.classList.remove('up-licao'); // modo foco da lição de idiomas (app/trilha.js) vale só lá
     const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
     show('lang-controls', !est); show('lang-row', !est); show('lesson-row', !est && !!(T.state && T.state.activeTab === 'vocab')); show('lang-nav', !est); show('es-nav', est);
@@ -929,7 +942,7 @@
   Object.defineProperty(window, 'UPContexto', { value: Object.freeze({ atual: () => Object.freeze(contextoAtual()) }), writable: false, configurable: false });
 
   // Revisões: 1, 7, 30 e 90 dias por padrão; ajustáveis por unidade na trilha (Etapa 03).
-  const intervalosDe = c => (PC ? PC.intervalos(c) : INTERVALOS);
+  const intervalosDe = () => INTERVALOS; // Caderno: como antes. A trilha tem intervalos próprios (app/percurso.js).
   function registrarConclusao(c, data) {
     const r = reg(c), iv = intervalosDe(c); r.conclusao = { data }; r.passo = 0; r.proxima = addDias(data, iv[0]); save(); render(); toastSalvo(`Conclusão registrada. Primeira revisão em ${fmtDate(r.proxima)}.`);
   }
@@ -949,7 +962,7 @@
     const codigos = C.modulos.flatMap(m => [m.codigo].concat(m.unidades.map(u => u.codigo)));
     const catalogo = () => D.materiais.map(enriquecer);
     PC = window.UPPercurso.criar({ S, esc, save, render, toast, toastSalvo, fmtDate, today, validIso, NIVEIS, nivelRank, VERIF, unidadeDoc, catalogo,
-      unidadesAtuais: () => ATUAIS, registrarConclusao, registrarRevisao,
+      unidadeAtiva: () => S.trilhaAtiva, definirAtiva: c => { if (unidadeDoc(c)) { S.trilhaAtiva = c; save(); } },
       opcoesValidacao: { codigos, catalogo: D.materiais.map(m => m.id) },
       modulo: () => C.modulos.find(m => m.codigo === ((PC && PC.continuar().cod) || 'M01').slice(0, 3)) || C.modulos[0] || { codigo: 'M01', unidades: [] },
       proximaUnidade: c => { const l = C.modulos.flatMap(m => m.unidades.map(u => u.codigo)), i = l.indexOf(c); return i >= 0 && i + 1 < l.length ? l[i + 1] : ''; },
@@ -1059,7 +1072,7 @@
     }
     else if (a === 'hoje-ir') {
       const tipo = el.dataset.v, dev = revisoesDevidas();
-      if (tipo === 'revisar') { if (dev.length) { S.unAberta = dev[0].cod; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); } else irPara('exercicios', 'revisar'); }
+      if (tipo === 'revisar') { if (dev.length && dev[0].trilha) { S.pcUn = dev[0].cod; S.pcPasso = ''; irPara('trilha'); } else if (dev.length) { S.unAberta = dev[0].cod; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); } else irPara('exercicios', 'revisar'); }
       else if (tipo === 'aula' && PC && PC.lista().length) { const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('trilha'); }
       else if (tipo === 'aula') { S.unAberta = unidadeDoDia(); irPara('aulas'); mostrarAula([...main.querySelectorAll('[data-aula-un]')].findIndex(card => card.dataset.aulaUn === S.unAberta)); }
       else if (tipo === 'praticar' || tipo === 'atividades') irPara('exercicios', tipo);

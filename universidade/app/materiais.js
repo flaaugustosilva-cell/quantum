@@ -31,6 +31,8 @@
     CAMPOS_CORRIGIVEIS.forEach(k => { if (typeof cor[k] === 'string' && cor[k] !== m[k]) { out.original[k] = m[k] === undefined ? '' : m[k]; out[k] = cor[k]; } });
     ['nota', 'aviso', 'alternativaManual', 'enunciado', 'solucao', 'notaCaderno', 'trecho'].forEach(k => { if (typeof d[k] === 'string') out[k] = d[k]; });
     if (typeof d.verificacao === 'string') out.verificacaoProposta = d.verificacao;
+    if (typeof d.leituraUnica === 'string') out.leituraUnica = d.leituraUnica;
+    if (ehObj(d.reconferencia)) out.reconferencia = Object.assign({}, d.reconferencia);
     return out;
   }
 
@@ -53,8 +55,9 @@
   }
 
   // Contagens antes (catálogo como estava) e depois (com as decisões) por área. O total de IDs nunca muda.
-  function contagens(materiais, bib) {
-    const atuais = (bib && bib.unidadesAtuais) || [];
+  // atuais: unidades em estudo (padrão: a unidade inicial das decisões, M01.U01).
+  function contagens(materiais, bib, atuaisOpc) {
+    const atuais = atuaisOpc || unidadesAtivas(bib, '');
     const antes = { Biblioteca: 0, Aulas: 0, 'Exercícios': 0, Arquivo: 0, total: 0 };
     const depois = { Biblioteca: 0, Aulas: 0, 'Exercícios': 0, Arquivo: 0, total: 0 };
     const proximas = { Biblioteca: 0, Aulas: 0, 'Exercícios': 0 };
@@ -71,6 +74,22 @@
     });
     return { antes, depois, proximas, categorias, pendentes };
   }
+
+  // Unidade ativa = unidade efetivamente em estudo. Começa na unidade inicial das decisões e acompanha a trilha
+  // (o app passa a unidade ativa guardada no registro). As demais são "disponíveis" e ficam em Próximas.
+  function unidadesAtivas(bib, ativa) {
+    const ini = (bib && typeof bib.unidadeInicial === 'string' && bib.unidadeInicial) || 'M01.U01';
+    return [/^M\d\d\.U\d\d$/.test(ativa || '') ? ativa : ini];
+  }
+
+  // Itens equivalentes (ex.: duas traduções do mesmo artigo): todos ficam no catálogo; basta ler um.
+  // Devolve { grupo: [ids] } e, para um item, se outro do mesmo grupo já foi concluído.
+  function gruposLeitura(lista) {
+    const gr = {};
+    lista.forEach(m => { if (m.leituraUnica) (gr[m.leituraUnica] = gr[m.leituraUnica] || []).push(m.id); });
+    return gr;
+  }
+  const outroConcluido = (m, lista, mat) => !!m.leituraUnica && lista.some(x => x.id !== m.id && x.leituraUnica === m.leituraUnica && mat && mat[x.id] && mat[x.id].status === 'Concluído');
 
   // Validação dos dados (também feita no build). codigos: códigos válidos do currículo (unidades e módulos).
   function validar(materiais, bib, codigos) {
@@ -90,9 +109,18 @@
       });
       if (d.estado !== 'arquivado' && Array.isArray(d.destinos) && !d.destinos.length) erros.push(`${id}: item ativo sem destino`);
       if (d.correcoes !== undefined && !ehObj(d.correcoes)) erros.push(`${id}: correcoes deveria ser um objeto`);
+      if (d.reconferencia !== undefined) {
+        const r = d.reconferencia;
+        if (!ehObj(r) || !['pendente', 'feita'].includes(r.estado) || typeof r.motivo !== 'string' || !r.motivo.trim()) erros.push(`${id}: reconferencia precisa de estado (pendente/feita) e motivo`);
+        else if (r.estado === 'feita' && !/^\d{4}-\d\d-\d\d$/.test(r.data || '')) erros.push(`${id}: reconferência feita precisa da data`);
+      }
     });
+    materiais.filter(m => m.tipo === 'Vídeo').forEach(m => { const d = bib.itens[m.id]; if (d && !ehObj(d.reconferencia)) erros.push(`${m.id}: vídeo sem estado de reconferência`); });
+    const gr = {};
+    Object.entries(bib.itens).forEach(([id, d]) => { if (typeof d.leituraUnica === 'string') (gr[d.leituraUnica] = gr[d.leituraUnica] || []).push(id); });
+    Object.entries(gr).forEach(([k, ids2]) => { if (ids2.length < 2) erros.push(`leituraUnica ${k}: grupo com um item só`); });
     return erros;
   }
 
-  g.UPBiblioteca = Object.freeze({ CATS, PAPEIS, areaDoTipo, enriquecer, organizar, contagens, validar, unidadesDe, papelEm, ehAtual });
+  g.UPBiblioteca = Object.freeze({ CATS, PAPEIS, areaDoTipo, enriquecer, organizar, contagens, validar, unidadesDe, papelEm, ehAtual, unidadesAtivas, gruposLeitura, outroConcluido });
 })(typeof window !== 'undefined' ? window : globalThis);

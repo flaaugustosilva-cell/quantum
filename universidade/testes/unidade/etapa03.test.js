@@ -38,7 +38,10 @@ test('contagens antes e depois por área: nada some; só a resenha de Hume vai p
   const r = puro(UB.contagens(CAT, BIB));
   assert.deepEqual(r.antes, { Biblioteca: 30, Aulas: 12, 'Exercícios': 4, Arquivo: 0, total: 46 });
   assert.deepEqual(r.depois, { Biblioteca: 29, Aulas: 12, 'Exercícios': 4, Arquivo: 1, total: 46 });
-  assert.deepEqual(r.proximas, { Biblioteca: 7, Aulas: 3, 'Exercícios': 1 });
+  // Ajuste de 19/12: só M01.U01 é unidade ativa; M01.U02 e M01.U03 ficam em Próximas, com vínculos preservados.
+  assert.deepEqual(r.proximas, { Biblioteca: 24, Aulas: 11, 'Exercícios': 3 });
+  // Com as três unidades antigas ativas, as Próximas seriam as de antes (a regra de organização não mudou)
+  assert.deepEqual(puro(UB.contagens(CAT, BIB, ['M01.U01', 'M01.U02', 'M01.U03']).proximas), { Biblioteca: 7, Aulas: 3, 'Exercícios': 1 });
   console.log('Contagens (relatório):', JSON.stringify(r));
 });
 
@@ -52,12 +55,12 @@ test('Arquivo reversível: pc-kriterion-hume arquivado com nota do caderno; pc-v
 
 test('vínculos múltiplos não duplicam a obra; destinos futuros vão para Próximas', () => {
   const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
-  const o = UB.organizar(lista, { atuais: BIB.unidadesAtuais });
+  const o = UB.organizar(lista, { atuais: UB.unidadesAtivas(BIB, '') });
   const ids = [...o.agora, ...o.proximas, ...o.arquivo].map(m => m.id);
   assert.equal(ids.length, 46); assert.equal(new Set(ids).size, 46);
   assert.ok(o.proximas.some(m => m.id === 'pc-seeing-theory'));
   assert.ok(o.agora.some(m => m.id === 'm-ime-metodo'), 'M01.U01 secundário mantém o método na lista atual');
-  const u01 = UB.organizar(lista, { unidade: 'M01.U01', atuais: BIB.unidadesAtuais }).agora.map(m => m.id);
+  const u01 = UB.organizar(lista, { unidade: 'M01.U01', atuais: UB.unidadesAtivas(BIB, '') }).agora.map(m => m.id);
   assert.deepEqual(puro(u01.slice(0, 3).sort()), ['pc-ilusoes', 'pc-muller-lyer', 'pc-v-sensacao']);
   assert.ok(!u01.includes('pc-andrade'), 'vínculo com U01 não confirmado sai de U01');
 });
@@ -131,4 +134,53 @@ test('intervalos de revisão ajustáveis: 4 números crescentes de 1 a 365', () 
   assert.equal(UP.intervalosValidos([1, 7, 30, 90]), true);
   assert.equal(UP.intervalosValidos([2, 10, 40, 120]), true);
   for (const r of [[1, 7, 30], [7, 1, 30, 90], [0, 7, 30, 90], [1, 7, 30, 400], [1, 7.5, 30, 90]]) assert.equal(UP.intervalosValidos(r), false, JSON.stringify(r));
+});
+
+test('unidade ativa: começa em M01.U01 e acompanha a trilha; valor inválido volta para a inicial', () => {
+  assert.deepEqual(puro(UB.unidadesAtivas(BIB, '')), ['M01.U01']);
+  assert.deepEqual(puro(UB.unidadesAtivas(BIB, 'M01.U02')), ['M01.U02']);
+  assert.deepEqual(puro(UB.unidadesAtivas(BIB, 'x')), ['M01.U01']);
+  const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
+  const em02 = UB.organizar(lista, { atuais: ['M01.U02'] });
+  assert.ok(em02.agora.some(m => m.id === 'm-gettier-pt')); assert.ok(em02.proximas.some(m => m.id === 'pc-ilusoes'));
+});
+
+test('12 vídeos com estado de reconferência registrado (pendente, com motivo); vídeo sem estado é recusado', () => {
+  const vids = CAT.filter(m => m.tipo === 'Vídeo');
+  assert.equal(vids.length, 12);
+  vids.forEach(m => { const e = UB.enriquecer(m, BIB, {}); assert.equal(e.reconferencia.estado, 'pendente', m.id); assert.match(e.reconferencia.motivo, /YouTube/); });
+  const b2 = puro(BIB); delete b2.itens['pc-v-popper'].reconferencia;
+  assert.ok(UB.validar(CAT, b2, CODIGOS).some(e => /pc-v-popper: vídeo sem estado de reconferência/.test(e)));
+  b2.itens['pc-v-popper'].reconferencia = { estado: 'feita', motivo: 'conferido' };
+  assert.ok(UB.validar(CAT, b2, CODIGOS).some(e => /precisa da data/.test(e)));
+});
+
+test('Gettier: as duas traduções ficam (IDs preservados), uma só leitura exigida', () => {
+  const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
+  assert.deepEqual(puro(UB.gruposLeitura(lista)), { 'gettier-1963': ['m-gettier-pt', 'pc-gettier-teixeira'] });
+  const pt = lista.find(m => m.id === 'm-gettier-pt'), tx = lista.find(m => m.id === 'pc-gettier-teixeira');
+  assert.equal(pt.cat, 'A'); assert.equal(tx.cat, 'B'); assert.equal(tx.estado, 'ativo');
+  assert.equal(UB.outroConcluido(tx, lista, { 'm-gettier-pt': { status: 'Concluído' } }), true);
+  assert.equal(UB.outroConcluido(tx, lista, {}), false);
+});
+
+test('registros: piloto em percursoPiloto["código@vN"], oficial em percurso[código]; leitura não cria nada', () => {
+  const base = { codigo: 'M01.U01', versao: 1, estado: 'piloto' };
+  assert.deepEqual(puro(UP.ondeFica(base)), { grupo: 'percursoPiloto', chave: 'M01.U01@v1' });
+  assert.deepEqual(puro(UP.ondeFica(Object.assign({}, base, { estado: 'aprovado' }))), { grupo: 'percurso', chave: 'M01.U01' });
+  const S = { percursoPiloto: { 'M01.U01@v1': { respostas: { 'a:b': { original: { texto: 'x' } } }, aval: { o1: [{ nivel: 'D3' }] }, passos: { a: { feito: '2000-01-01' } } } } };
+  const oficial = UP.leRegistro(S, Object.assign({}, base, { estado: 'aprovado' }));
+  assert.deepEqual(puro(oficial.respostas), {}); assert.deepEqual(puro(oficial.aval), {}); assert.equal(oficial.conclusao, null);
+  assert.equal(S.percurso, undefined, 'ler não grava');
+  const ant = puro(UP.registrosPiloto(S, Object.assign({}, base, { estado: 'aprovado' })));
+  assert.equal(ant.length, 1); assert.equal(ant[0].respostas, 1); assert.equal(ant[0].avaliacoes, 1);
+  assert.equal(UP.registrosPiloto(S, base).length, 0, 'o próprio piloto não aparece como guardado');
+});
+
+test('posição ≠ concluídas e estados das etapas (concluída, disponível, pendente)', () => {
+  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01');
+  const r = { passos: { [p.passos[0].id]: { feito: '2000-01-01' }, [p.passos[2].id]: { feito: '2000-01-01' } } };
+  assert.deepEqual(puro(UP.posicao(p, r)), { etapa: 2, total: 7, concluidas: 2 });
+  const e = puro(UP.estadosEtapas(p, r)).map(x => x.estado);
+  assert.deepEqual(e, ['concluida', 'disponivel', 'concluida', 'pendente', 'pendente', 'pendente', 'pendente']);
 });

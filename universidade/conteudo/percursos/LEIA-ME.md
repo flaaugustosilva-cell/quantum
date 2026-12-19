@@ -9,7 +9,20 @@ validados e monta tudo sozinha: **incluir a próxima unidade não exige mudar c�
 2. Troque os textos pelo que saiu da curadoria. Materiais ainda não verificados ficam como `"pendente": true`.
 3. Rode `python3 fonte/build_app.py`. O build **recusa** percurso com dado faltando ou inválido e diz o quê.
 4. Rode `npm test` (o teste `testes/unidade/etapa03.test.js` confere todos os percursos).
-5. Abra o app: a unidade aparece na Trilha, com o botão Continuar.
+5. Abra o app: a unidade aparece na Trilha como **disponível**. Ela só vira a **unidade ativa** (em estudo, a que a
+   Biblioteca mostra em "Agora") quando o estudante chega a ela pelo percurso oficial da unidade anterior, depois da
+   devolutiva.
+
+## Piloto → conteúdo aprovado (registros separados)
+
+- Com `"estado": "piloto"`, tudo o que o estudante registra (respostas, ajudas, conclusão, domínio, revisões,
+  transferência, devolutivas) fica em `percursoPiloto["Mxx.Uyy@vN"]`, separado por versão. Nada disso entra no
+  percurso oficial, na agenda de revisões do dia nem no registro antigo da unidade (`un`).
+- Nova versão do piloto: aumente `versao`. A versão nova começa vazia; a anterior fica guardada e aparece em
+  "Registros de piloto guardados", no Acompanhamento.
+- Conteúdo aprovado: troque para `"estado": "aprovado"`. O percurso oficial (`percurso["Mxx.Uyy"]`) começa do zero;
+  os registros do piloto continuam guardados, só para consulta. Nada é apagado nem copiado automaticamente.
+- O piloto nunca avança a unidade ativa.
 
 ## Formato (o bloco entre `/* PERCURSO-INICIO */` e `/* PERCURSO-FIM */` é JSON)
 

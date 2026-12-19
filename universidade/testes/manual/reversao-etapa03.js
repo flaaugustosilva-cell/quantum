@@ -22,7 +22,8 @@ const { servidor, FICTICIOS, MARCAS } = require('../navegador/apoio.js');
   out.velho_abre = await p.evaluate(() => !!window.__universidade);
   for (const t of ['exercicios', 'aulas', 'materiais', 'caderno']) { await p.click(`#es-nav [data-es-tab="${t}"]`); await p.waitForTimeout(150); }
   const velhoU = JSON.parse(await p.evaluate(() => localStorage.getItem('up_universidade_v1')));
-  out.velho_mantem_trilha = JSON.stringify(velhoU.percurso) === JSON.stringify(JSON.parse(antes).percurso) && JSON.stringify(velhoU.bibRestaurados) === JSON.stringify(JSON.parse(antes).bibRestaurados);
+  const A = JSON.parse(antes);
+  out.velho_mantem_trilha = ['percurso', 'percursoPiloto', 'trilhaAtiva', 'bibRestaurados'].every(k => JSON.stringify(velhoU[k]) === JSON.stringify(A[k])) && !!(A.percursoPiloto || {})['M01.U01@v1'];
   out.velho_outras_areas = await p.evaluate(m => Object.entries(m).every(([k, f]) => (new Function('o', 'return (' + f + ')(o)'))(JSON.parse(localStorage.getItem(k)))), Object.fromEntries(Object.entries(MARCAS).map(([k, f]) => [k, f.toString()])));
   alvo = novo.url; await p.reload(); await p.waitForTimeout(1000);
   await p.click('[data-es-tab="trilha"]');

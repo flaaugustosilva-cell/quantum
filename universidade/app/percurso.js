@@ -9,7 +9,13 @@
 // - Material pendente (sem verificação) não pode ser marcado como concluído. Nada é inventado para cobrir lacunas.
 // - Domínio nunca é inferido de etapas feitas, acertos ou XP. D3 ou mais exige evidência de tarefa inédita feita sem
 //   ajuda relevante. Não há XP na Universidade.
-// - Tudo fica neste aparelho, dentro do registro da Universidade (up_universidade_v1 → percurso), coberto pelo backup.
+// - Tudo fica neste aparelho, dentro do registro da Universidade (up_universidade_v1), coberto pelo backup:
+//   percurso oficial ("aprovado") em S.percurso[código]; piloto em S.percursoPiloto["código@vN"], separado por versão.
+//   Respostas, conclusão, domínio, revisões e transferência do piloto NUNCA são atribuídos ao percurso oficial; quando
+//   o conteúdo aprovado entra, o oficial começa vazio e o piloto fica preservado, só para consulta. Os registros
+//   antigos da unidade (S.un, estudo em conversa) também não são tocados pela trilha.
+// - Unidade ativa (em estudo) ≠ unidade disponível: começa em M01.U01 (S.trilhaAtiva) e só avança no percurso oficial,
+//   depois da devolutiva.
 // Funções puras (validar, materialDe, proximoPasso, resumoTexto...) funcionam em Node para os testes.
 (function (g) {
   'use strict';
@@ -132,16 +138,40 @@
   }
 
   // ---------------------------------------------------------------- registro do estudante (puro)
-  const registroVazio = () => ({ passos: {}, respostas: {}, escolhas: {}, ajudas: [], devolutivas: [], transferencia: [] });
-  function regDe(S, cod) {
-    if (!ehObj(S.percurso)) S.percurso = {};
-    if (!ehObj(S.percurso[cod])) S.percurso[cod] = registroVazio();
-    const r = S.percurso[cod];
-    ['passos', 'respostas', 'escolhas'].forEach(k => { if (!ehObj(r[k])) r[k] = {}; });
-    ['ajudas', 'devolutivas', 'transferencia'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; });
+  const registroVazio = () => ({ passos: {}, respostas: {}, escolhas: {}, ajudas: [], devolutivas: [], transferencia: [], aval: {}, conclusao: null, revisoes: [], passoRev: 0, proxima: '' });
+  // Onde fica o registro de um percurso: oficial em S.percurso[código]; piloto em S.percursoPiloto["código@vN"].
+  const ondeFica = p => p.estado === 'piloto' ? { grupo: 'percursoPiloto', chave: `${p.codigo}@v${p.versao}` } : { grupo: 'percurso', chave: p.codigo };
+  function regDe(S, p) {
+    const o = ondeFica(p);
+    if (!ehObj(S[o.grupo])) S[o.grupo] = {};
+    if (!ehObj(S[o.grupo][o.chave])) S[o.grupo][o.chave] = registroVazio();
+    const r = S[o.grupo][o.chave];
+    ['passos', 'respostas', 'escolhas', 'aval'].forEach(k => { if (!ehObj(r[k])) r[k] = {}; });
+    ['ajudas', 'devolutivas', 'transferencia', 'revisoes'].forEach(k => { if (!Array.isArray(r[k])) r[k] = []; });
     return r;
   }
-  const leRegistro = (S, cod) => (ehObj(S.percurso) && ehObj(S.percurso[cod])) ? S.percurso[cod] : registroVazio();
+  function leRegistro(S, p) {
+    const o = ondeFica(p), r = ehObj(S[o.grupo]) && ehObj(S[o.grupo][o.chave]) ? S[o.grupo][o.chave] : null;
+    return r ? Object.assign(registroVazio(), r) : registroVazio();
+  }
+  // Registros de piloto guardados para esta unidade, exceto o do próprio percurso (para consulta, nunca somados).
+  function registrosPiloto(S, p) {
+    const atual = ondeFica(p), l = ehObj(S.percursoPiloto) ? S.percursoPiloto : {};
+    return Object.keys(l).filter(k => k.split('@')[0] === p.codigo && !(atual.grupo === 'percursoPiloto' && atual.chave === k)).sort()
+      .map(k => { const r = Object.assign(registroVazio(), l[k]); return { chave: k, versao: k.split('@')[1] || '', etapas: Object.keys(r.passos || {}).length,
+        respostas: Object.values(r.respostas || {}).filter(x => x && x.original).length, avaliacoes: Object.values(r.aval || {}).reduce((n, h) => n + (Array.isArray(h) ? h.length : 0), 0),
+        devolutivas: (r.devolutivas || []).length, transferencias: (r.transferencia || []).length, conclusao: r.conclusao && r.conclusao.data || '' }; });
+  }
+  const addDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  // Estado de cada etapa do caminho principal: concluída, disponível (a próxima a fazer) ou pendente (depois dela).
+  function estadosEtapas(p, r) {
+    const prox = proximoPasso(p, r);
+    return (p.passos || []).map(s => ({ id: s.id, estado: feito(r, s.id) ? 'concluida' : prox && prox.id === s.id ? 'disponivel' : 'pendente' }));
+  }
+  function posicao(p, r) {
+    const ps = p.passos || [], prox = proximoPasso(p, r), i = prox ? ps.findIndex(s => s.id === prox.id) : ps.length - 1;
+    return { etapa: i + 1, total: ps.length, concluidas: ps.filter(s => feito(r, s.id)).length };
+  }
   const feito = (r, id) => !!(r.passos && r.passos[id] && r.passos[id].feito);
   const proximoPasso = (p, r) => (p.passos || []).find(s => !feito(r, s.id)) || null;
   function errosClassificar(p, r, id) {
@@ -156,18 +186,18 @@
   // Usa só o percurso, o status dos materiais e os registros de domínio/revisão desta unidade. Nunca lê outras chaves
   // do aparelho (ponte, chaves, configurações) nem anotações livres da Biblioteca.
   function resumoTexto(p, dados) {
-    const d = dados || {}, r = d.registro || registroVazio(), un = d.unidade || {}, mat = d.mat || {}, cat = d.catalogo || [];
+    const d = dados || {}, r = Object.assign(registroVazio(), d.registro || {}), mat = d.mat || {}, cat = d.catalogo || [];
     const fd = iso => { if (!iso) return ''; const s = String(iso); const [y, m, dd] = s.slice(0, 10).split('-'); return `${dd}/${m}/${y}${s.length > 10 ? ' ' + s.slice(11, 16) : ''}`; };
     const L = [];
     L.push('Universidade Pessoal — resumo para avaliação');
     L.push(`Unidade: ${p.codigo}${d.titulo ? ' — ' + d.titulo : ''}`);
     L.push(`Pergunta central: ${p.pergunta}`);
     L.push(`Data do resumo: ${fd(d.hoje || '')}`);
-    if (p.estado === 'piloto') L.push(`Percurso: piloto v${p.versao} (conteúdo provisório, sujeito à curadoria)`);
+    if (p.estado === 'piloto') L.push(`Percurso: PILOTO v${p.versao} (conteúdo provisório; estes registros são de teste e não contam para o percurso oficial)`);
     L.push('');
     L.push(`Objetivos (meta definida antes da avaliação: ${p.metaDominio || 'D3'}; domínio só com tarefa inédita e evidência):`);
     (p.objetivos || []).forEach(o => {
-      const h = (un.aval || {})['perc:' + o.id] || [], a = h[h.length - 1];
+      const h = (r.aval || {})[o.id] || [], a = h[h.length - 1];
       L.push(`- ${o.id} ${o.texto} — ${a ? `último registro ${a.nivel} em ${fd(a.data)}${a.independente ? ' (tarefa inédita, sem ajuda relevante)' : ''}` : 'NA (não avaliado)'}`);
     });
     L.push('');
@@ -225,22 +255,26 @@
     const fdh = iso => { if (!iso) return ''; const dt = new Date(iso); return isNaN(dt) ? ctx.fmtDate(String(iso).slice(0, 10)) : dt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
     const novoId = pre => pre + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const passoDe = (p, id) => todosPassos(p).find(s => s.id === id) || null;
+    const ROT_ESTADO = { concluida: ['Concluída', 'es-b4'], disponivel: ['Disponível', 'pc-disp'], pendente: ['Pendente', 'pc-pend-b'] };
+    const estadoChip = e => { const x = ROT_ESTADO[e] || ROT_ESTADO.pendente; return `<span class="es-badge ${x[1]}">${x[0]}</span>`; };
     const objetivoTxt = (p, id) => ((p.objetivos || []).find(o => o.id === id) || {}).texto || id;
     if (typeof S.pcUn !== 'string') S.pcUn = '';
     if (typeof S.pcPasso !== 'string') S.pcPasso = '';
     if (S.pcUn && !porCod(S.pcUn) && !ctx.unidadeDoc(S.pcUn)) S.pcUn = '';
-    const unAtual = () => (S.pcUn && (porCod(S.pcUn) || ctx.unidadeDoc(S.pcUn))) ? S.pcUn : (LISTA[0] ? LISTA[0].codigo : '');
+    // Unidade ativa (em estudo): guardada em S.trilhaAtiva; começa na unidade inicial e só avança no percurso oficial.
+    const ativa = () => { const a = ctx.unidadeAtiva(); return porCod(a) || ctx.unidadeDoc(a) ? a : (LISTA[0] ? LISTA[0].codigo : ''); };
+    const unAtual = () => (S.pcUn && (porCod(S.pcUn) || ctx.unidadeDoc(S.pcUn))) ? S.pcUn : ativa();
 
     function continuar() {
-      const cod = unAtual(), p = porCod(cod);
+      const cod = ativa(), p = porCod(cod);
       if (!p) return { cod, passo: '' };
-      const r = leRegistro(S, cod), prox = proximoPasso(p, r);
+      const r = leRegistro(S, p), prox = proximoPasso(p, r);
       return { cod, passo: prox ? prox.id : '' };
     }
 
     // ---- campos com original + correções
-    function viewCampo(cod, s, c) {
-      const k = `${s.id}:${c.id}`, x = leRegistro(S, cod).respostas[k], idc = `pc-c-${s.id}-${c.id}`;
+    function viewCampo(p, s, c) {
+      const k = `${s.id}:${c.id}`, x = leRegistro(S, p).respostas[k], idc = `pc-c-${s.id}-${c.id}`;
       if (!x || !x.original) return `<div class="pc-campo"><label class="es-label" for="${esc(idc)}">${esc(c.rotulo)}</label>
         <textarea class="es-input" rows="3" id="${esc(idc)}"></textarea>
         <button class="es-btn es-primary es-sm" data-es="pc-guardar" data-v="${esc(k)}">Guardar resposta</button></div>`;
@@ -252,8 +286,8 @@
           <textarea class="es-input" rows="3" id="${esc(idc)}">${esc(ult ? ult.texto : x.original.texto)}</textarea>
           <button class="es-btn es-ghost es-sm" data-es="pc-corrigir" data-v="${esc(k)}">Guardar correção</button></details></div>`;
     }
-    function viewAjudas(cod, s) {
-      const l = leRegistro(S, cod).ajudas.filter(a => a.passo === s.id);
+    function viewAjudas(p, s) {
+      const l = leRegistro(S, p).ajudas.filter(a => a.passo === s.id);
       return `<details class="es-details pc-ajuda"><summary>Recebi ajuda${l.length ? ` (${l.length})` : ''}</summary>
         <p class="es-muted">Registre ajudas à parte (IA, pessoa, livro). Elas não apagam nem mudam a resposta original.</p>
         ${l.length ? `<ul class="es-links">${l.map(a => `<li><span>${esc(fdh(a.em))} · ${esc(a.origem)} — ${esc(a.texto)}</span></li>`).join('')}</ul>` : ''}
@@ -266,8 +300,8 @@
       return `<dl class="pc-ficha">${linha('Objetivo', s.objetivo)}${linha('Duração', s.duracao + ' min')}${linha('Recurso', s.recurso)}${linha('Ferramenta', s.ferramenta)}${linha('Evidência', s.evidencia)}
         ${(s.objetivos || []).length ? linha('Objetivos da unidade', s.objetivos.map(o => objetivoTxt(p, o)).join(' · ')) : ''}</dl>`;
     }
-    function viewClassificar(cod, s) {
-      const r = leRegistro(S, cod);
+    function viewClassificar(p, s) {
+      const r = leRegistro(S, p);
       return `<div class="pc-class">${(s.itens || []).map(it => {
         const e = r.escolhas[`${s.id}:${it.id}`];
         return `<div class="pc-item"><p class="es-text">${esc(it.texto)}</p><div class="es-row">${(s.opcoes || []).map(([v, l]) => {
@@ -293,8 +327,8 @@
         <div class="es-row">${m.link ? `<a class="es-btn es-primary es-sm" href="${esc(m.link)}" target="_blank" rel="noopener">Abrir</a>` : ''}
           ${f.length ? `<small class="es-muted">Falta: ${esc(f.join(', '))}</small>` : `<button class="es-btn es-ghost es-sm" data-es="pc-mat" data-id="${esc(m.ref)}" data-v="Em andamento">Estudando</button><button class="es-btn es-ghost es-sm" data-es="pc-mat" data-id="${esc(m.ref)}" data-v="Concluído">Concluído</button>`}</div></div>`;
     }
-    function viewAvaliacao(p, cod) {
-      const r = leRegistro(S, cod), doc = ctx.unidadeDoc(cod), txt = resumo(p);
+    function viewAvaliacao(p) {
+      const cod = p.codigo, r = leRegistro(S, p), doc = ctx.unidadeDoc(cod), txt = resumo(p);
       const prox = ctx.proximaUnidade(cod);
       return `<div class="pc-bloco"><button class="es-btn es-primary es-full" data-es="pc-copiar">Copiar resumo para avaliação</button>
         <p class="es-muted">Depois, volte ao ChatGPT e escreva <b>Pronto, estudei</b>. O resumo não leva chaves, senhas nem configurações.</p>
@@ -304,21 +338,26 @@
         <input class="es-input" type="date" id="pc-dv-d" value="${ctx.today()}" aria-label="Data da devolutiva">
         <textarea class="es-input" rows="3" id="pc-dv-t" placeholder="Resultado por objetivo, o que retomar e próxima revisão" aria-label="Devolutiva"></textarea>
         <button class="es-btn es-ghost es-full" data-es="pc-devolutiva">Registrar devolutiva</button>
-        ${prox ? `<p class="es-muted">${r.devolutivas.length ? 'Devolutiva registrada.' : 'Registre a devolutiva antes de seguir (recomendado).'}</p>
+        ${prox && p.estado === 'piloto' ? `<p class="es-muted">Piloto: a unidade ativa não avança com registros de teste. Ela avança no percurso oficial, depois da devolutiva.</p>` : ''}
+        ${prox && p.estado !== 'piloto' ? `<p class="es-muted">${r.devolutivas.length ? 'Devolutiva registrada.' : 'Registre a devolutiva antes de seguir (recomendado).'}</p>
           <button class="es-btn ${r.devolutivas.length ? 'es-primary' : 'es-ghost'} es-full" data-es="pc-seguir" data-v="${esc(prox)}">Seguir para ${esc(prox)}</button>` : ''}</div>
         <p class="es-muted">${esc(doc ? doc.titulo : '')}: domínio, retenção e transferência ficam em Acompanhamento, na trilha.</p>`;
     }
     function viewPasso(p, s) {
-      const cod = p.codigo, r = leRegistro(S, cod), todos = p.passos || [], i = todos.findIndex(x => x.id === s.id);
-      const corpo = s.tipo === 'classificar' ? viewClassificar(cod, s)
-        : s.tipo === 'avaliacao' ? viewAvaliacao(p, cod)
-        : (s.tipo === 'fontes' ? (s.campos || []).slice(0, 1).map(c => viewCampo(cod, s, c)).join('') + `<div class="pc-mats">${(s.materiais || []).map(x => viewMaterial(materialDe(x, ctx.catalogo()))).join('')}</div>` + (s.campos || []).slice(1).map(c => viewCampo(cod, s, c)).join('')
-          : (s.campos || []).map(c => viewCampo(cod, s, c)).join(''));
+      const cod = p.codigo, r = leRegistro(S, p), todos = p.passos || [], i = todos.findIndex(x => x.id === s.id);
+      const corpo = s.tipo === 'classificar' ? viewClassificar(p, s)
+        : s.tipo === 'avaliacao' ? viewAvaliacao(p)
+        : (s.tipo === 'fontes' ? (s.campos || []).slice(0, 1).map(c => viewCampo(p, s, c)).join('') + `<div class="pc-mats">${(s.materiais || []).map(x => viewMaterial(materialDe(x, ctx.catalogo()))).join('')}</div>` + (s.campos || []).slice(1).map(c => viewCampo(p, s, c)).join('')
+          : (s.campos || []).map(c => viewCampo(p, s, c)).join(''));
       const lab = s.tipo === 'laboratorio';
       const respondeuTudo = (s.campos || []).every(c => (r.respostas[`${s.id}:${c.id}`] || {}).original);
+      const nConc = todos.filter(x => feito(r, x.id)).length, est = s.camada === 'principal' ? (estadosEtapas(p, r).find(x => x.id === s.id) || {}).estado : (feito(r, s.id) ? 'concluida' : 'disponivel');
+      const posTxt = s.camada === 'principal' ? `Etapa ${i + 1} de ${todos.length}` : s.camada === 'aprofundamento' ? 'Aprofundamento (opcional)' : 'Recuperação';
       return `<div class="tl-barra"><button class="tl-x" data-es="pc-voltar" aria-label="Voltar à trilha">←</button>
-          <div class="tl-prog"><i style="width:${i >= 0 ? Math.round((i + (feito(r, s.id) ? 1 : 0)) / todos.length * 100) : 0}%"></i></div></div>
-        <div class="es-card pc-passo"><div class="es-row es-between"><span class="es-tag">${esc(cod)} · ${esc(s.id)}</span><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${feito(r, s.id) ? 'Feita' : s.camada === 'principal' ? `Etapa ${i + 1} de ${todos.length}` : s.camada === 'aprofundamento' ? 'Aprofundamento (opcional)' : 'Recuperação'}</span></div>
+          <div class="tl-prog" role="progressbar" aria-label="Etapas concluídas" aria-valuemin="0" aria-valuemax="${todos.length}" aria-valuenow="${nConc}"><i style="width:${todos.length ? Math.round(nConc / todos.length * 100) : 0}%"></i></div>
+          <small class="pc-conc">${nConc} de ${todos.length} concluídas</small></div>
+        <div class="es-card pc-passo"><div class="es-row es-between"><span class="es-tag pc-pos">${esc(posTxt)}</span>${estadoChip(est)}</div>
+          <small class="es-muted">${esc(cod)}${p.estado === 'piloto' ? ' · piloto' : ''} · ${esc(s.id)}</small>
           <h2 class="es-h3">${esc(s.titulo)}</h2>
           ${s.provisorio ? '<p class="es-muted pc-aviso">Texto provisório do piloto: será substituído depois da curadoria.</p>' : ''}
           <p class="es-text pc-instr">${esc(s.instrucao)}</p>
@@ -328,15 +367,15 @@
         <div class="es-card">${corpo}
           ${lab && s.modelo ? (respondeuTudo ? `<details class="es-details"><summary>Conferir com uma resposta-modelo</summary><p class="es-text">${esc(s.modelo)}</p><p class="es-muted">Compare e registre a revisão em "Corrigir ou completar". A original fica guardada.</p></details>` : '<p class="es-muted">A resposta-modelo aparece depois que você guardar todas as partes.</p>') : ''}
           ${s.debate ? `<div class="pc-bloco"><b>Debate opcional com o Q</b><p class="es-muted">Peça ao Q uma objeção à sua síntese e registre o que mudou em "Recebi ajuda". Sem IA, use o campo de objeção acima.</p>${ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Abrir o Q</button>' : '<p class="es-muted">O Q não está disponível neste aparelho agora.</p>'}</div>` : ''}
-          ${s.tipo !== 'avaliacao' ? viewAjudas(cod, s) : ''}</div>
+          ${s.tipo !== 'avaliacao' ? viewAjudas(p, s) : ''}</div>
         <div class="es-row pc-acoes">${feito(r, s.id) ? `<button class="es-btn es-ghost" data-es="pc-desfeito" data-v="${esc(s.id)}">Desmarcar</button>` : `<button class="es-btn es-primary" data-es="pc-feito" data-v="${esc(s.id)}">Marcar etapa como feita</button>`}
           <button class="es-btn es-ghost" data-es="pc-voltar">Voltar à trilha</button></div>`;
     }
     function viewAcompanhamento(p) {
-      const cod = p.codigo, un = (S.un && S.un[cod]) || { aval: {}, revisoes: [] }, r = leRegistro(S, cod);
+      const cod = p.codigo, r = leRegistro(S, p), un = r, piloto = p.estado === 'piloto', antigos = registrosPiloto(S, p);
       const iv = intervalosValidos(r.intervalos) ? r.intervalos : INTERVALOS_PADRAO, ps = p.passos || [], nf = ps.filter(s => feito(r, s.id)).length;
       const objs = (p.objetivos || []).map(o => {
-        const h = (un.aval || {})['perc:' + o.id] || [], a = h[h.length - 1], meta = o.meta || p.metaDominio || 'D3';
+        const h = (r.aval || {})[o.id] || [], a = h[h.length - 1], meta = o.meta || p.metaDominio || 'D3';
         return `<div class="es-vt"><div class="es-row es-between"><b>${esc(o.texto)}</b><span class="es-badge ${a ? (a.erroCritico ? 'es-b1' : ctx.nivelRank(a.nivel) >= ctx.nivelRank(meta) ? 'es-b4' : 'es-b3') : ''}">${a ? esc(a.nivel) : 'NA'}</span></div>
           <small>Meta ${esc(meta)}${a ? ` · ${esc(ctx.fmtDate(a.data))} · ${esc(a.modalidade)}${a.independente ? ' · tarefa inédita, sem ajuda' : ''}` : ' · sem avaliação registrada'}</small>
           ${h.length ? `<details class="es-details"><summary>Histórico (${h.length})</summary><ul class="es-links">${h.map(x => `<li><span>${esc(ctx.fmtDate(x.data))} · <b>${esc(x.nivel)}</b> · ${esc(x.modalidade)}${x.evidencia ? ' — ' + esc(x.evidencia) : ''}</span></li>`).join('')}</ul></details>` : ''}
@@ -354,8 +393,13 @@
           ${un.proxima ? `<input class="es-input" type="date" id="pc-rv-d" value="${ctx.today()}" aria-label="Data real da revisão"><input class="es-input" id="pc-rv-n" placeholder="Observação (opcional)" aria-label="Observação">
             <div class="es-grade es-grade2"><button class="es-btn es-bad" data-es="pc-revisao" data-v="falha">Não retive</button><button class="es-btn es-good" data-es="pc-revisao" data-v="retida">Retive</button></div>` : ''}`
         : `<p class="es-muted">Sem conclusão registrada. As revisões começam a partir da data da conclusão.</p>`;
-      return `<div class="es-card pc-acomp"><h2 class="es-h2">Acompanhamento · ${esc(cod)}</h2>
+      const blocoPiloto = antigos.length ? `<details class="es-details pc-piloto-antigo"><summary>Registros de piloto guardados (${antigos.length})</summary>
+          <p class="es-muted">Ficam separados${piloto ? ' desta versão do piloto' : ' do percurso oficial'}: não contam para conclusão, domínio, revisões nem transferência. Nada foi apagado.</p>
+          <ul class="es-links">${antigos.map(x => `<li><span><b>Piloto ${esc(x.versao)}</b> · ${x.etapas} etapa(s) feita(s) · ${x.respostas} resposta(s) · ${x.avaliacoes} avaliação(ões) · ${x.devolutivas} devolutiva(s) · ${x.transferencias} transferência(s)${x.conclusao ? ' · conclusão ' + esc(ctx.fmtDate(x.conclusao)) : ''}</span></li>`).join('')}</ul></details>` : '';
+      return `<div class="es-card pc-acomp"><h2 class="es-h2">Acompanhamento · ${esc(cod)}${piloto ? ' <span class="es-badge">Piloto</span>' : ''}</h2>
         <p class="es-muted">Conclusão, domínio, retenção e transferência são registros separados. Etapas feitas não são domínio.</p>
+        ${piloto ? `<p class="es-text pc-aviso">Piloto v${esc(String(p.versao))}: estes registros são de teste e ficam separados. Quando o conteúdo aprovado entrar, o percurso oficial começa do zero e este piloto continua guardado.</p>` : ''}
+        ${blocoPiloto}
         <details class="es-details"><summary>Conclusão · ${nf} de ${ps.length} etapas</summary>
           <p class="es-muted">Concluir a unidade é um registro administrativo. Ele agenda as revisões; não declara domínio.</p>
           ${un.conclusao ? '' : `<input class="es-input" type="date" id="pc-cc-d" value="${ctx.today()}" aria-label="Data da conclusão"><button class="es-btn es-ghost es-full" data-es="pc-concluir">Registrar conclusão da unidade</button>`}</details>
@@ -375,11 +419,11 @@
     function viewLaboratorio() {
       const labs = LISTA.flatMap(p => todosPassos(p).filter(s => s.tipo === 'laboratorio').map(s => ({ p, s })));
       const atividades = ctx.catalogo().filter(m => m.tipo === 'Atividade' && m.estado !== 'arquivado');
-      const atuais = ctx.unidadesAtuais();
+      const atuais = [ativa()];
       const doModulo = atividades.filter(m => (m.destinos || []).some(d => atuais.includes(d[0])));
       return `<div class="es-card pc-lab"><h2 class="es-h2">Laboratório · M01</h2>
         <p class="es-muted">Experimentos por unidade. Cada um diz se reaproveita, adapta, integra ou cria a ferramenta, e tem alternativa manual sem IA.</p>
-        <div class="es-mini">${labs.map(({ p, s }) => { const r = leRegistro(S, p.codigo); return `<button class="es-urow" data-es="pc-abrir" data-v="${esc(p.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(p.codigo)} · ${esc(s.titulo)}</b><small>${s.duracao} min · ${esc({ criar: 'ferramenta criada', reusar: 'reaproveitada', adaptar: 'adaptada', integrar: 'integrada' }[s.origem] || 'ferramenta')} · sem IA</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${feito(r, s.id) ? 'Feito' : 'A fazer'}</span></button>`; }).join('') || '<p class="es-muted">Nenhum experimento cadastrado.</p>'}
+        <div class="es-mini">${labs.map(({ p, s }) => { const r = leRegistro(S, p); return `<button class="es-urow" data-es="pc-abrir" data-v="${esc(p.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(p.codigo)} · ${esc(s.titulo)}</b><small>${s.duracao} min · ${esc({ criar: 'ferramenta criada', reusar: 'reaproveitada', adaptar: 'adaptada', integrar: 'integrada' }[s.origem] || 'ferramenta')} · sem IA</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${feito(r, s.id) ? 'Feito' : 'A fazer'}</span></button>`; }).join('') || '<p class="es-muted">Nenhum experimento cadastrado.</p>'}
         ${doModulo.map(m => `<button class="es-urow" data-es="exsub" data-v="atividades"><div><b>${esc((m.destinos[0] || [''])[0])} · ${esc(m.titulo)}</b><small>Atividade reaproveitada da Biblioteca${m.alternativaManual ? ' · tem alternativa em papel' : ''}</small></div><span class="es-badge">${esc((S.mat[m.id] && S.mat[m.id].status) || 'Quero ver')}</span></button>`).join('')}</div></div>`;
     }
     function viewTrilha() {
@@ -387,17 +431,18 @@
       const banners = mod.unidades.map(u => {
         const p = porCod(u.codigo);
         if (!p) return '';
-        const r = leRegistro(S, u.codigo), ps = p.passos || [], prox = proximoPasso(p, r);
+        const r = leRegistro(S, p), ps = p.passos || [], prox = proximoPasso(p, r);
+        const ests = estadosEtapas(p, r);
         const nos = ps.map((s, i) => {
-          const f = feito(r, s.id), atual = prox && prox.id === s.id;
+          const f = feito(r, s.id), atual = prox && prox.id === s.id, est = ests[i].estado;
           const off = ['0', '28px', '40px', '28px', '0', '-28px', '-40px', '-28px'][i % 8];
           return `<div class="tl-no-w${atual ? ' tem-comecar' : ''}" style="transform:translateX(${off})">${atual ? '<span class="tl-comecar">Continuar</span>' : ''}
-            <button class="tl-no pc-no ${f ? 'feita' : ''} ${atual ? 'atual' : ''}" data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}" aria-label="${esc(s.titulo)}${f ? ', feita' : ''}">${f ? '✓' : esc(s.icone || String(i + 1))}</button>
-            <small>${esc(s.titulo.split(':')[0])} · ${s.duracao} min</small></div>`;
+            <button class="tl-no pc-no ${f ? 'feita' : ''} ${atual ? 'atual' : ''} pc-${est}" data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}" aria-label="Etapa ${i + 1} de ${ps.length}: ${esc(s.titulo)}, ${ROT_ESTADO[est][0].toLowerCase()}">${f ? '✓' : esc(s.icone || String(i + 1))}</button>
+            <small>${i + 1}. ${esc(s.titulo.split(':')[0])} · ${s.duracao} min</small><span class="pc-est pc-est-${est}">${ROT_ESTADO[est][0]}</span></div>`;
         }).join('');
         const recs = (p.recuperacao || []).filter(s => recuperacaoAtiva(p, r, s));
         const extra = (lista, titulo, cls) => lista.length ? `<div class="pc-camada ${cls}"><b>${titulo}</b>${lista.map(s => `<button class="es-urow" data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(s.titulo)}</b><small>${s.duracao} min · ${esc(s.objetivo)}</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${feito(r, s.id) ? 'Feito' : s.camada === 'recuperacao' ? 'Recomendado' : 'Opcional'}</span></button>`).join('')}</div>` : '';
-        return `<div class="tl-unid"><div class="tl-banner pc-banner"><small>${esc(u.codigo)}${p.estado === 'piloto' ? ' · PILOTO' : ''}</small><b>${esc(u.titulo)}</b><span>${ps.filter(s => feito(r, s.id)).length} de ${ps.length} etapas · ${ps.reduce((n, s) => n + s.duracao, 0)} min · ${esc(p.pergunta)}</span></div>
+        return `<div class="tl-unid"><div class="tl-banner pc-banner"><small>${esc(u.codigo)}${p.estado === 'piloto' ? ' · PILOTO' : ''}${u.codigo === ativa() ? ' · EM ESTUDO' : ' · DISPONÍVEL'}</small><b>${esc(u.titulo)}</b><span>${ps.filter(s => feito(r, s.id)).length} de ${ps.length} concluídas · ${ps.reduce((n, s) => n + s.duracao, 0)} min · ${esc(p.pergunta)}</span></div>
           ${p.aviso ? `<p class="es-muted pc-aviso">${esc(p.aviso)}</p>` : ''}
           ${extra(recs, 'Recuperação recomendada', 'pc-rec')}
           <div class="tl-nos">${nos}</div>
@@ -409,15 +454,18 @@
       const docAtual = ctx.unidadeDoc(c.cod);
       return `<section class="es-card pc-topo"><span class="up-label">Trilha da Universidade · ${esc(mod.codigo)}</span>
           <h2 class="es-h2">${esc(docAtual ? `${c.cod} · ${docAtual.titulo}` : 'Trilha')}</h2>
-          ${porCod(c.cod) ? `<button class="es-btn es-primary es-full pc-continuar" data-es="pc-continuar">${c.passo ? 'Continuar' : 'Ver acompanhamento'}</button>
-            <p class="es-muted">${c.passo ? 'Próxima etapa: ' + esc(passoDe(porCod(c.cod), c.passo).titulo) : 'Todas as etapas do percurso principal estão feitas.'}</p>`
+          ${porCod(c.cod) ? (() => { const pp = porCod(c.cod), po = posicao(pp, leRegistro(S, pp));
+            return `<p class="pc-posicao"><b>Etapa ${po.etapa} de ${po.total}</b> · ${po.concluidas} concluída${po.concluidas === 1 ? '' : 's'}</p>
+            <p class="es-muted pc-legenda"><span class="pc-est pc-est-concluida">Concluída</span> <span class="pc-est pc-est-disponivel">Disponível</span> <span class="pc-est pc-est-pendente">Pendente</span></p>
+            <button class="es-btn es-primary es-full pc-continuar" data-es="pc-continuar">${c.passo ? 'Continuar' : 'Ver acompanhamento'}</button>
+            <p class="es-muted">${c.passo ? 'Próxima etapa: ' + esc(passoDe(pp, c.passo).titulo) : 'Todas as etapas do percurso principal estão concluídas.'}</p>`; })()
             : `<p class="es-muted">O percurso de ${esc(cod0)} ainda está em preparação. O conteúdo entra quando a curadoria for concluída.</p>`}</section>
         <div class="tl-caminho">${banners || '<p class="es-muted">Nenhum percurso cadastrado.</p>'}</div>
         ${semPercurso.length ? `<details class="es-card es-details"><summary>Próximas unidades (${semPercurso.length})</summary><div class="es-mini">${semPercurso.map(u => `<div class="es-mrow"><div><b>${esc(u.codigo)} ${esc(u.titulo)}</b><small>Percurso em preparação</small></div></div>`).join('')}</div></details>` : ''}
         ${viewLaboratorio()}`;
     }
     function resumo(p) {
-      return resumoTexto(p, { registro: leRegistro(S, p.codigo), unidade: (S.un || {})[p.codigo] || {}, mat: S.mat || {}, catalogo: ctx.catalogo(),
+      return resumoTexto(p, { registro: leRegistro(S, p), mat: S.mat || {}, catalogo: ctx.catalogo(),
         titulo: (ctx.unidadeDoc(p.codigo) || {}).titulo || '', hoje: ctx.today() });
     }
     function view() {
@@ -434,25 +482,30 @@
       if (a === 'pc-continuar') { const c = continuar(); S.tab = 'trilha'; ir(c.cod, c.passo); return true; }
       if (a === 'pc-abrir') { S.tab = 'trilha'; ir(v, el.dataset.p || ''); return true; }
       if (a === 'pc-voltar') { ir(S.pcUn, ''); return true; }
-      if (a === 'pc-seguir') { ir(v, ''); ctx.toast(`Trilha de ${v}.`); return true; }
+      if (a === 'pc-seguir') {
+        // Só o percurso oficial, com devolutiva registrada, avança a unidade ativa. O piloto nunca avança.
+        const pa = porCod(S.pcUn);
+        if (pa && pa.estado !== 'piloto' && leRegistro(S, pa).devolutivas.length && ctx.proximaUnidade(pa.codigo) === v && ativa() === pa.codigo) ctx.definirAtiva(v);
+        ir(v, ''); ctx.toast(`Trilha de ${v}.`); return true;
+      }
       if (a === 'pc-q') { ctx.abrirQ(); return true; }
       if (!p) return a.startsWith('pc-');
       const cod = p.codigo;
       if (a === 'pc-guardar' || a === 'pc-corrigir') {
         const [sid, cid] = v.split(':'), t = val(`pc-c-${sid}-${cid}`).trim();
         if (!t) { ctx.toast('Escreva a resposta antes de guardar.'); return true; }
-        const r = regDe(S, cod), x = r.respostas[v] || (r.respostas[v] = {});
+        const r = regDe(S, p), x = r.respostas[v] || (r.respostas[v] = {});
         if (a === 'pc-guardar' && !x.original) x.original = { texto: t, em: new Date().toISOString() };
         else { x.correcoes = Array.isArray(x.correcoes) ? x.correcoes : []; const ult = x.correcoes[x.correcoes.length - 1]; if ((ult ? ult.texto : x.original.texto) === t) { ctx.toast('Nada mudou.'); return true; } x.correcoes.push({ texto: t, em: new Date().toISOString() }); }
         ctx.save(); ctx.render(); ctx.toastSalvo(a === 'pc-guardar' ? 'Resposta original guardada.' : 'Correção guardada. A original continua lá.'); return true;
       }
       if (a === 'pc-escolher') {
-        const r = regDe(S, cod); if (r.escolhas[v]) return true;
+        const r = regDe(S, p); if (r.escolhas[v]) return true;
         r.escolhas[v] = { primeira: el.dataset.o, em: new Date().toISOString() }; ctx.save(); ctx.render(); return true;
       }
       if (a === 'pc-ajuda') {
         const t = val('pc-aj-t-' + v).trim(); if (!t) { ctx.toast('Descreva a ajuda.'); return true; }
-        regDe(S, cod).ajudas.push({ id: novoId('aj'), passo: v, origem: val('pc-aj-o-' + v) || 'Outra', texto: t, em: new Date().toISOString() });
+        regDe(S, p).ajudas.push({ id: novoId('aj'), passo: v, origem: val('pc-aj-o-' + v) || 'Outra', texto: t, em: new Date().toISOString() });
         ctx.save(); ctx.render(); ctx.toastSalvo('Ajuda registrada à parte.'); return true;
       }
       if (a === 'pc-mat') {
@@ -462,7 +515,7 @@
         S.mat[id] = Object.assign({}, S.mat[id], { status: v }); ctx.save(); ctx.render(); ctx.toastSalvo('Status do material: ' + v + '.'); return true;
       }
       if (a === 'pc-feito') {
-        const s = passoDe(p, v), r = regDe(S, cod);
+        const s = passoDe(p, v), r = regDe(S, p);
         if (!s) return true;
         if (s.tipo === 'classificar' && (s.itens || []).some(it => !r.escolhas[`${s.id}:${it.id}`])) { ctx.toast('Responda todas as frases antes.'); return true; }
         const exig = s.tipo === 'laboratorio' ? (s.campos || []) : s.tipo === 'fontes' ? (s.campos || []).slice(0, 1) : (s.campos || []).slice(0, 1);
@@ -476,7 +529,7 @@
         if (!(s.tipo === 'classificar' && errosClassificar(p, r, s.id))) ctx.toastSalvo(prox ? 'Etapa feita. Próxima etapa aberta.' : 'Etapa feita.');
         return true;
       }
-      if (a === 'pc-desfeito') { const r = regDe(S, cod); delete r.passos[v]; ctx.save(); ctx.render(); return true; }
+      if (a === 'pc-desfeito') { const r = regDe(S, p); delete r.passos[v]; ctx.save(); ctx.render(); return true; }
       if (a === 'pc-copiar') {
         const t = resumo(p), fim = ok => ctx.toast(ok ? 'Resumo copiado. Volte ao ChatGPT e escreva "Pronto, estudei".' : 'Não deu para copiar sozinho: abra "Ver o texto do resumo" e copie de lá.');
         const area = g.document.querySelector('.pc-resumo');
@@ -488,7 +541,7 @@
         const d = val('pc-dv-d'), t = val('pc-dv-t').trim();
         if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da devolutiva (não futura).'); return true; }
         if (!t) { ctx.toast('Escreva a devolutiva.'); return true; }
-        const r = regDe(S, cod); r.devolutivas.push({ id: novoId('dv'), data: d, texto: t, em: new Date().toISOString() });
+        const r = regDe(S, p); r.devolutivas.push({ id: novoId('dv'), data: d, texto: t, em: new Date().toISOString() });
         const sAval = (p.passos || []).find(s => s.tipo === 'avaliacao'); if (sAval && !feito(r, sAval.id)) r.passos[sAval.id] = { feito: ctx.today() };
         ctx.save(); ctx.render(); ctx.toastSalvo('Devolutiva registrada.'); return true;
       }
@@ -498,31 +551,44 @@
         if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da avaliação (não futura).'); return true; }
         if (ctx.nivelRank(nivel) >= 3 && (!ev || !indep)) { ctx.toast('D3 ou mais exige evidência descrita de tarefa inédita feita sem ajuda relevante.'); return true; }
         if (nivel !== 'NA' && !ev) { ctx.toast('Descreva a evidência.'); return true; }
-        S.un = S.un || {}; const u = S.un[cod] = S.un[cod] || { aval: {}, conclusao: null, revisoes: [], passo: 0, proxima: '' };
-        u.aval = u.aval || {}; const k = 'perc:' + o;
-        (u.aval[k] = u.aval[k] || []).push({ data: d, nivel, modalidade: val(`pc-av-m-${o}`) || 'Formativa', evidencia: ev, erroCritico: crit, independente: indep, registradoEm: new Date().toISOString() });
+        const u = regDe(S, p), k = o;
+        (u.aval[k] = Array.isArray(u.aval[k]) ? u.aval[k] : []).push({ data: d, nivel, modalidade: val(`pc-av-m-${o}`) || 'Formativa', evidencia: ev, erroCritico: crit, independente: indep, registradoEm: new Date().toISOString() });
         u.aval[k].sort((x, y) => x.data.localeCompare(y.data));
         ctx.save(); ctx.render(); ctx.toastSalvo('Avaliação registrada.'); return true;
       }
       if (a === 'pc-intervalos') {
         const l = [0, 1, 2, 3].map(k => parseInt(val('pc-iv-' + k), 10));
         if (!intervalosValidos(l)) { ctx.toast('Use 4 números crescentes, de 1 a 365 dias.'); return true; }
-        regDe(S, cod).intervalos = l; ctx.save(); ctx.render(); ctx.toastSalvo('Intervalos salvos: ' + l.join(', ') + ' dias.'); return true;
+        regDe(S, p).intervalos = l; ctx.save(); ctx.render(); ctx.toastSalvo('Intervalos salvos: ' + l.join(', ') + ' dias.'); return true;
       }
-      if (a === 'pc-concluir') { const d = val('pc-cc-d'); if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da conclusão (não futura).'); return true; } ctx.registrarConclusao(cod, d); return true; }
-      if (a === 'pc-revisao') { const d = val('pc-rv-d'); if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da revisão (não futura).'); return true; } ctx.registrarRevisao(cod, d, v === 'retida', val('pc-rv-n').trim()); return true; }
+      if (a === 'pc-concluir') {
+        const d = val('pc-cc-d'); if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da conclusão (não futura).'); return true; }
+        const r = regDe(S, p), iv = intervalosValidos(r.intervalos) ? r.intervalos : INTERVALOS_PADRAO;
+        r.conclusao = { data: d }; r.passoRev = 0; r.proxima = addDias(d, iv[0]);
+        ctx.save(); ctx.render(); ctx.toastSalvo(`Conclusão registrada. Primeira revisão em ${ctx.fmtDate(r.proxima)}.`); return true;
+      }
+      if (a === 'pc-revisao') {
+        const d = val('pc-rv-d'); if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da revisão (não futura).'); return true; }
+        const r = regDe(S, p), iv = intervalosValidos(r.intervalos) ? r.intervalos : INTERVALOS_PADRAO, ok = v === 'retida';
+        r.revisoes.push({ data: d, resultado: ok ? 'retida' : 'falha', nota: val('pc-rv-n').trim(), etapa: r.passoRev || 0 });
+        if (ok) { r.passoRev = (r.passoRev || 0) + 1; r.proxima = r.passoRev < iv.length ? addDias(d, iv[r.passoRev]) : ''; } else r.proxima = addDias(d, 1);
+        ctx.save(); ctx.render(); ctx.toastSalvo(ok ? (r.proxima ? `Retida. Próxima revisão em ${ctx.fmtDate(r.proxima)}.` : 'Retida. Ciclo de revisões cumprido.') : 'Registrado. Reveja, pratique e teste de novo amanhã.'); return true;
+      }
       if (a === 'pc-transfer') {
         const t = val('pc-tr-t').trim(), d = val('pc-tr-d');
         if (!t) { ctx.toast('Descreva a tarefa.'); return true; }
         if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real (não futura).'); return true; }
-        regDe(S, cod).transferencia.push({ id: novoId('tr'), data: d, tarefa: t, nivel: val('pc-tr-n') || 'T0', evidencia: val('pc-tr-e').trim(), em: new Date().toISOString() });
+        regDe(S, p).transferencia.push({ id: novoId('tr'), data: d, tarefa: t, nivel: val('pc-tr-n') || 'T0', evidencia: val('pc-tr-e').trim(), em: new Date().toISOString() });
         ctx.save(); ctx.render(); ctx.toastSalvo('Transferência registrada.'); return true;
       }
       return a.startsWith('pc-');
     }
-    const intervalos = cod => { const r = leRegistro(S, cod); return intervalosValidos(r.intervalos) ? r.intervalos : INTERVALOS_PADRAO; };
-    return { view, clique, continuar, intervalos, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
+    const intervalos = cod => { const r = porCod(cod) ? leRegistro(S, porCod(cod)) : registroVazio(); return intervalosValidos(r.intervalos) ? r.intervalos : INTERVALOS_PADRAO; };
+    // Revisões devidas só do percurso oficial (o piloto não entra na agenda do dia).
+    const revisoesDevidas = () => LISTA.filter(p => p.estado !== 'piloto').map(p => ({ cod: p.codigo, r: leRegistro(S, p) })).filter(x => x.r.proxima && x.r.proxima <= ctx.today());
+    return { view, clique, continuar, intervalos, ativa, revisoesDevidas, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
   }
 
-  g.UPPercurso = Object.freeze({ validar, materialDe, faltasMaterial, proximoPasso, resumoTexto, criar, intervalosValidos, errosClassificar, INTERVALOS_PADRAO, TIPOS_MATERIAL });
+  g.UPPercurso = Object.freeze({ validar, materialDe, faltasMaterial, proximoPasso, resumoTexto, criar, intervalosValidos, errosClassificar, INTERVALOS_PADRAO, TIPOS_MATERIAL,
+    ondeFica, leRegistro, registrosPiloto, estadosEtapas, posicao });
 })(typeof window !== 'undefined' ? window : globalThis);

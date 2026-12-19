@@ -5,3 +5,7 @@ Base validada em Linux no commit `91b046f7fe74b1ef3e47dc7f27d1db3729601aa9`. O c
 ## v51
 
 Hipótese de que lotes indexados bastam para selecionar evidências locais com custo dependente da vizinhança. As somas de cada rodada leem o mesmo estado anterior. O teste verificou convergência, inibição e orçamento. A fronteira é limitada a 128 nós e o método interrompe quando o orçamento impedir uma rodada completa. A ordenação usa ativação, peso e IDs para desempate. A consulta da v50 permanece disponível. Hubs podem provocar truncamento antes de qualquer seleção útil.
+
+## v52
+
+Alinhamento por pares de entidades em fontes distintas dispensa referências anotadas frase a frase. O teste confirmou que repetição, mesma fonte e contradições não produzem evidência suficiente. As propostas são efêmeras. Nomes de fontes distintos não demonstram independência e o alinhamento admite correlações espúrias.

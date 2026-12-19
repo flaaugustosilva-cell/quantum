@@ -7,6 +7,8 @@
 - Quando tudo está certo, a instrução de colar a impressão some ("Este aparelho já está autorizado") e o painel de
   configuração se recolhe sozinho.
 - A mensagem de erro de uma pergunta diz a causa vinda da ponte. Nada pessoal, nenhuma chave e nenhuma pergunta aparece.
+- A resposta da IA mostra negrito, itálico, listas e títulos (antes aparecia **assim**). Continua sem HTML:
+  nada do texto da IA vira código na página.
 
 ## Caderno · Plano do dia (estudo diário, 17/12/2026)
 

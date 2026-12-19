@@ -142,6 +142,33 @@ test('Q1: conversa continua com o histórico e a resposta é sempre texto puro',
   } finally { await nav?.close(); await srv.fechar(); }
 });
 
+test('Q1.2: Markdown simples da IA vira formatação sem HTML (negrito, itálico, código, listas, títulos)', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    const { p, responder } = await abrir(nav, srv);
+    const resposta = '## Ideia\n**Crença** é uma *proposição* aceita.\n- item **<b onclick="window.invadiu=1">x</b>**\n* outro `<i>c</i>`\n2 * 3 * 4 fica igual.';
+    responder([{ status: 200, corpo: { versao: 'qp/1', resposta, modelo: 'x' } }]);
+    await perguntar(p, 'O que é crença?');
+    await p.locator('#up-q #enviar').click();
+    await p.locator('#up-q #log .ia').first().waitFor();
+    const r = await p.evaluate(() => {
+      const el = document.getElementById('up-q').shadowRoot.querySelector('#log .ia');
+      return { texto: el.textContent, fortes: [...el.querySelectorAll('strong')].map(x => x.textContent),
+        em: [...el.querySelectorAll('em')].map(x => x.textContent), code: [...el.querySelectorAll('code')].map(x => x.textContent),
+        tags: [...el.querySelectorAll('*')].map(x => x.tagName.toLowerCase()).sort().join(','), attrs: [...el.querySelectorAll('*')].some(x => x.attributes.length) };
+    });
+    assert.deepEqual(r.fortes, ['Ideia', 'Crença', '<b onclick="window.invadiu=1">x</b>']);
+    assert.deepEqual(r.em, ['proposição']);
+    assert.deepEqual(r.code, ['<i>c</i>']);
+    assert.match(r.tags, /^(code,)?(em,)?(strong,?)+$/);
+    assert.equal(r.attrs, false);
+    assert.ok(!r.texto.includes('**') && !r.texto.includes('##'));
+    assert.ok(r.texto.includes('• item') && r.texto.includes('• outro') && r.texto.includes('2 * 3 * 4 fica igual.'));
+    assert.equal(await p.evaluate(() => window.invadiu), undefined);
+  } finally { await nav?.close(); await srv.fechar(); }
+});
+
 test('Q1: sem internet usa a consulta local; erro da ponte vira aviso; desligar apaga o código', async () => {
   const srv = await servidor(); let nav;
   try {

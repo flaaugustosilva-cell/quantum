@@ -113,9 +113,31 @@
   let pista = 0, pergunta = 0;
   let modo = 'aulas', historico = [], semPrevia = false, selecao = '', envioPendente = null, emCurso = null;
 
+  // Q1.2: a IA escreve em Markdown simples (**negrito**, listas, títulos). Aqui ele vira formatação SEM HTML:
+  // só nós de texto e os elementos strong/em/code criados pelo próprio app. Nada da resposta vira tag ou atributo.
+  function formatarIA(p, texto) {
+    const linhas = String(texto).replace(/\r\n?/g, '\n').split('\n').map(l => {
+      const t = /^\s{0,3}#{1,6}\s+(.*)$/.exec(l);
+      if (t) return '**' + t[1].replace(/\*\*/g, '') + '**';
+      return l.replace(/^(\s*)[-*+]\s+/, '$1• ');
+    });
+    const fonte = linhas.join('\n').replace(/\n{3,}/g, '\n\n');
+    const marca = /\*\*([^*\n][^\n]*?)\*\*|__([^_\n][^\n]*?)__|`([^`\n]+)`|(?<![\w*])\*([^*\s][^*\n]*?)\*(?![\w*])/g;
+    let pos = 0, m;
+    while ((m = marca.exec(fonte))) {
+      if (m.index > pos) p.append(document.createTextNode(fonte.slice(pos, m.index)));
+      const el = document.createElement(m[1] !== undefined || m[2] !== undefined ? 'strong' : m[3] !== undefined ? 'code' : 'em');
+      el.textContent = m[1] ?? m[2] ?? m[3] ?? m[4];
+      p.append(el);
+      pos = marca.lastIndex;
+    }
+    if (pos < fonte.length) p.append(document.createTextNode(fonte.slice(pos)));
+  }
+
   function mostrar(texto, classe='') {
     const p = document.createElement('p');
-    p.textContent = texto;  // nunca HTML: a resposta da IA é sempre texto puro
+    if (classe === 'ia') formatarIA(p, texto);
+    else p.textContent = texto;  // nunca HTML: o texto entra sempre como texto puro
     if (classe) p.className = classe;
     log.append(p);
     if (log.children.length > 60) log.firstChild.remove();

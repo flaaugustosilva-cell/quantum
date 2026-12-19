@@ -48,8 +48,10 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   recusada dentro de `guardiao/`). Grava só: `auditoria.jsonl` (só acréscimo, `seq`, `fsync`, até 8 KB por linha),
   `quarentena_<data>.jsonl` (cópia conferida da linha final cortada por uma queda) e `recibos.json` (só código,
   ferramenta, `notas/<nome>.md`, tamanho, SHA-256 e estado; nunca o texto da nota; até 500; reescrita atômica).
+  Na 02.2c também `chave_guardiao` (32 bytes aleatórios do aperto de mão, nova a cada início, 0o600, troca atômica)
+  e, fora do Windows, o arquivo de socket `guardiao.sock` (no Windows é um pipe nomeado, sem arquivo).
   O histórico antigo `dados/quantum_auditoria.jsonl` é só **lido** para gravar SHA-256 e tamanho (âncora): não é
-  copiado, movido nem alterado. Só as funções `_criar_novo`, `preparar_pasta`, `_quarentena`, `registrar` e `_gravar`
+  copiado, movido nem alterado. Só as funções `_criar_novo`, `preparar_pasta`, `_quarentena`, `registrar`, `_gravar` e `gravar_chave`
   gravam; a R4 ainda não olha `guardiao/`, e o `tests/test_022b_auditoria.py` faz esse papel até a 02.2c.
   O `caminhos_dados.py` só cria a pasta `dados/` e os `avaliar_*.py` gravam só o
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar

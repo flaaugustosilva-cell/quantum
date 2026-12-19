@@ -602,6 +602,48 @@ def _achados_de_uso(nos, apelidos, modulo_proibido, proibido_no_modulo, nomes_so
     return achados
 
 
+# Exceção FECHADA (Etapa 02.2c, 19/12/2026; desenho 3.1 e 3.4 aprovado pelo Flavio): o canal local do guardião
+# usa `multiprocessing.connection` (pipe nomeado no Windows). Vale só nestes arquivos e só se TODO import de
+# multiprocessing for exatamente `from multiprocessing import connection` e o arquivo não chamar `.recv(` nem
+# `.send(` (que desserializam pickle): só `recv_bytes`/`send_bytes`. Qualquer outro uso continua achado da R1.
+_CONEXAO_LOCAL_PERMITIDA = frozenset({"guardiao/servidor.py", "tests/test_022c_servidor.py"})
+
+
+_CONEXAO_ATRIBUTOS = frozenset({"Listener", "Client", "deliver_challenge", "answer_challenge",
+                                "AuthenticationError", "families"})
+_CONEXAO_PROIBIDOS = frozenset({"recv", "send", "ConnectionWrapper", "_ForkingPickler", "reduction", "Pipe",
+                                "XmlListener", "XmlClient"})
+
+
+def _so_conexao_local(texto, memoria=None):
+    """True só se o arquivo usa `multiprocessing.connection` do jeito estreito permitido."""
+    nos = _nos_da_arvore(texto, memoria)
+    nomes_conexao = set()
+    for no in nos:
+        if isinstance(no, ast.Import) and any(a.name.split(".")[0] == "multiprocessing" for a in no.names):
+            return False
+        if isinstance(no, ast.ImportFrom) and (no.module or "").split(".")[0] == "multiprocessing":
+            if no.level != 0 or no.module != "multiprocessing" or [a.name for a in no.names] != ["connection"]:
+                return False
+            nomes_conexao.add(no.names[0].asname or "connection")
+    for no in nos:
+        if isinstance(no, ast.Attribute):
+            if no.attr in _CONEXAO_PROIBIDOS:
+                return False   # inclui referência sem chamar (f = c.recv)
+            if isinstance(no.value, ast.Name) and no.value.id in nomes_conexao and no.attr not in _CONEXAO_ATRIBUTOS:
+                return False
+        elif isinstance(no, ast.Name) and no.id in nomes_conexao and not isinstance(no.ctx, ast.Load):
+            return False   # não pode ser trocado por outra coisa
+    # O módulo só pode aparecer como `connection.<atributo permitido>`.
+    pais = {id(filho): pai for pai in nos for filho in ast.iter_child_nodes(pai)}
+    for no in nos:
+        if isinstance(no, ast.Name) and no.id in nomes_conexao:
+            pai = pais.get(id(no))
+            if not (isinstance(pai, ast.Attribute) and pai.value is no):
+                return False
+    return True
+
+
 def _achados_r1(texto, memoria=None):
     """(linha, descrição) dos usos proibidos. Levanta _NaoAnalisado se não der."""
     if not _GATILHOS_R1.search(unicodedata.normalize("NFKC", texto)):
@@ -1287,10 +1329,10 @@ def auditar(raiz=None):
                     )
             else:
                 try:
-                    achados.extend(
-                        ("R1", relativo, linha, descricao)
-                        for linha, descricao in _achados_r1(texto, memoria_da_arvore)
-                    )
+                    achados_r1 = _achados_r1(texto, memoria_da_arvore)
+                    if relativo in _CONEXAO_LOCAL_PERMITIDA and _so_conexao_local(texto, memoria_da_arvore):
+                        achados_r1 = [a for a in achados_r1 if a[1] != "importa multiprocessing"]
+                    achados.extend(("R1", relativo, linha, descricao) for linha, descricao in achados_r1)
                 except _NaoAnalisado:
                     avisar(
                         f"{_limpo(relativo)}: não consegui montar a árvore do código "

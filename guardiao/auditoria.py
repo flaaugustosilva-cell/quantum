@@ -131,6 +131,76 @@ def _ler_linhas(caminho):
     return linhas[:-1], linhas[-1]
 
 
+CHAVE = "chave_guardiao"
+TAMANHO_CHAVE = 32
+
+
+def gravar_chave(pasta, chave):
+    """Chave do aperto de mão (3.2): nova a cada início do guardião, só para o dono, troca atômica.
+    Quem tiver a chave conversa com o guardião; na v0 o próprio usuário consegue lê-la (ACL na 02.3)."""
+    if not isinstance(chave, bytes) or len(chave) != TAMANHO_CHAVE:
+        raise ErroAuditoria("chave do guardião inválida")
+    pasta = preparar_pasta(pasta)
+    destino = os.path.join(pasta, CHAVE)
+    temporario = destino + ".nova"
+    try:
+        if os.path.exists(temporario):
+            os.remove(temporario)
+        with _criar_novo(temporario) as f:
+            f.write(chave)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporario, destino)
+        _fsync_pasta(pasta)
+    except OSError as e:
+        raise ErroAuditoria("não consegui gravar a chave do guardião") from e
+    return destino
+
+
+def ler_chave(pasta=PASTA_PADRAO):
+    """Lado do agente (02.2d): lê a chave atual. Falha fechada se faltar ou tiver tamanho errado."""
+    try:
+        with open(os.path.join(os.path.abspath(pasta), CHAVE), "rb") as f:
+            chave = f.read(TAMANHO_CHAVE + 1)
+    except OSError as e:
+        raise ErroAuditoria("o guardião não está rodando (sem chave)") from e
+    if len(chave) != TAMANHO_CHAVE:
+        raise ErroAuditoria("chave do guardião inválida")
+    return chave
+
+
+_ID_PEDIDO = re.compile(r"[0-9a-f]{32}", re.ASCII)
+_NOME_FERRAMENTA = re.compile(r"[a-z][a-z0-9_]{0,63}", re.ASCII)
+
+
+def _pedidos_auditados(pasta):
+    """(ids com `inicio_execucao`, abertos: id -> ferramenta). Só lê; formatos conferidos (o arquivo pode ter sido
+    editado pelo mesmo usuário: nada fora do formato chega ao terminal)."""
+    linhas, _ = _ler_linhas(os.path.join(os.path.abspath(pasta), ARQUIVO))
+    vistos, abertas = set(), {}
+    for linha in linhas:
+        ev = _evento_valido(linha)
+        if ev is None or not isinstance(ev.get("id"), str) or not _ID_PEDIDO.fullmatch(ev["id"]):
+            continue
+        if ev.get("tipo") == "inicio_execucao":
+            vistos.add(ev["id"])
+            f = ev.get("ferramenta")
+            abertas[ev["id"]] = f if isinstance(f, str) and _NOME_FERRAMENTA.fullmatch(f) else "?"
+        elif ev.get("tipo") in ("resultado", "desfecho_desconhecido"):
+            abertas.pop(ev["id"], None)
+    return vistos, abertas
+
+
+def execucoes_sem_desfecho(pasta=PASTA_PADRAO):
+    """3.7: `inicio_execucao` sem `resultado` nem `desfecho_desconhecido` com o mesmo id. Só lê."""
+    return [{"id": i, "ferramenta": f} for i, f in _pedidos_auditados(pasta)[1].items()]
+
+
+def pedidos_ja_recebidos(pasta=PASTA_PADRAO):
+    """Ids que já tiveram `inicio_execucao`: o servidor nunca os executa de novo, nem depois de reiniciar."""
+    return _pedidos_auditados(pasta)[0]
+
+
 def conferir_somente_leitura(pasta=PASTA_PADRAO):
     """Para o comando `conferir auditoria`: só lê, nunca recupera, nunca grava (seguro com o guardião rodando)."""
     caminho = os.path.join(os.path.abspath(pasta), ARQUIVO)

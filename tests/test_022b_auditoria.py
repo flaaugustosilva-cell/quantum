@@ -393,7 +393,8 @@ class TestFronteiras(unittest.TestCase):
         gravam = {"os.open", "os.replace", "os.remove", "os.unlink", "os.rename", "os.makedirs", "os.mkdir",
                   "os.chmod", "os.fdopen", "shutil"}
         achadas = 0
-        permitidas = {"_criar_novo", "preparar_pasta", "_quarentena", "registrar", "_gravar", "_fsync_pasta"}
+        permitidas = {"_criar_novo", "preparar_pasta", "_quarentena", "registrar", "_gravar", "_fsync_pasta",
+                      "gravar_chave"}
         for caminho in sorted((RAIZ / "guardiao").glob("*.py")):
             arvore = ast.parse(caminho.read_text(encoding="utf-8"))
             for func in [n for n in ast.walk(arvore) if isinstance(n, ast.FunctionDef)] + [arvore]:

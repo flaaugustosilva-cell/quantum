@@ -230,6 +230,7 @@ class TestSemPickleNemExecucao(unittest.TestCase):
         "__init__.py": set(),
         "protocolo.py": {"json", "re", "secrets", "unicodedata"},
         "auditoria.py": {"datetime", "hashlib", "json", "os", "re", "threading"},
+        "servidor.py": {"guardiao", "hashlib", "json", "multiprocessing", "os", "re", "secrets", "threading", "time"},
     }
 
     def test_cada_modulo_do_guardiao_tem_lista_de_importacoes(self):

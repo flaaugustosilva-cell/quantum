@@ -58,3 +58,7 @@ Cada etapa exige protocolo próprio, comparação com alternativa simples, revis
 | 98 | Testar escala e limites de degradação em sessões longas. |
 | 99 | Congelar a candidata à consolidação e repetir controles independentes. |
 | 100 | Publicar consolidação experimental, relatório comparativo e checkpoint final. |
+
+## Encerramento v100
+
+A consolidação experimental v100 foi validada e encerra o roteiro v76–v100. [Relatório final](auditoria100/RELATORIO.md).

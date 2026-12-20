@@ -4,13 +4,13 @@
   "branch": "experimental/v100",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "2c7fb9ecdcb424ba15d9d031c8376f7fbef1f64b",
-  "versao_concluida": 99,
-  "proxima_versao": 100,
+  "ultimo_codigo_validado": "6f59b0fe402c52ede6c3fc1684f9bb95a27ef689",
+  "versao_concluida": 100,
+  "proxima_versao": null,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "encerrado",
+  "status": "concluido",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -19,33 +19,28 @@
     "testes_nativos_aprovados": 286,
     "testes_python_aprovados": 280,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v99."
+    "escopo": "Suíte e árvore verificadas na v100."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria100/RELATORIO.md",
+  "proxima_acao": null,
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Consolidação aprovada: 24 checkpoints conferidos, entrada congelada e suíte final validada.",
+  "ultimo_protocolo": {
     "versao": 100,
     "base": "a494dde9658435afbc1435a11b97c5ffd2a2ca50",
     "caminho": "auditoria100/PROTOCOLO.md",
-    "sha256": "dd621c67d4f70171c2b372f66982e4d5fa254e4b59160348c4cc309063f2a05d"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria99/RELATORIO.md",
-  "proxima_acao": "Publicar a consolidação e validar cadeia, documentação e ponto de entrada.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidências repetidas em árvore limpa.",
-  "ultimo_protocolo": {
-    "versao": 99,
-    "base": "a2430b32410aef7f605164b915651bf8d2455b63",
-    "caminho": "auditoria99/PROTOCOLO.md",
-    "sha256": "23c835b8ceb1ec497819a67b8614751f945c28ebeafa8e2bc70259146ecdc70f",
-    "commit": "f3e94b1161715ef3c064016a0c397ba690629358"
+    "sha256": "dd621c67d4f70171c2b372f66982e4d5fa254e4b59160348c4cc309063f2a05d",
+    "commit": "aa259d3446d98d8a2a396106215dff3f734379cc"
   },
   "ultimo_candidato": {
-    "versao": 99,
-    "commit": "2c7fb9ecdcb424ba15d9d031c8376f7fbef1f64b",
-    "caminho": "teia1000.py",
-    "sha256": "b3fdd0f5ee18f25608fc8fa06424df93d340b91227fc3fd97d92a9f61cf64026",
+    "versao": 100,
+    "commit": "6f59b0fe402c52ede6c3fc1684f9bb95a27ef689",
+    "caminho": "auditoria100/verificar.py",
+    "sha256": "1cc865a462ff4dbfe401db96676422fe0a03cd3fdae3fc7deb006ce23f20828a",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidências repetidas em árvore limpa."
+    "portao_cientifico": "Consolidação aprovada: 24 checkpoints conferidos, entrada congelada e suíte final validada."
   }
 }

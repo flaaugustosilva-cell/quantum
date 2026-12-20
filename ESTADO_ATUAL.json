@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v83",
+  "branch": "experimental/v84",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "1ca151be0101492fa8c6b681ee810c06db409cb3",
   "versao_concluida": 83,
   "proxima_versao": 84,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "159 fontes anteriores preservados byte a byte e dois novos"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 84,
+    "base": "426f39a375e6798d009f0a237af51d2a193596b3",
+    "caminho": "auditoria84/PROTOCOLO.md",
+    "sha256": "f4f64481dd2eb22666caace5c2a0dfd4cae962c09df40ba017cdb06391fec332"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria83/RELATORIO.md",
-  "proxima_acao": "Medir amortização e selecionar leitura direta ou fotografia por sessão.",
+  "proxima_acao": "Selecionar SQL ou fotografia por amortização da sessão.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "p50 −96,9% e −96,8% sem leituras obsoletas; p95 subiu sob reconstrução.",

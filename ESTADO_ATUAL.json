@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v88",
+  "branch": "experimental/v89",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "223ba3fd423d89a9c2395aacc13d986f9fdef46e",
   "versao_concluida": 88,
   "proxima_versao": 89,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "Suíte e árvore verificadas na v88."
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 89,
+    "base": "2352c1359e084e781caf6d9ef2e1a91a9be45cc0",
+    "caminho": "auditoria89/PROTOCOLO.md",
+    "sha256": "1586fd0add814661d6dd8a5e4bbbff66da4a3b7625f253452f7a500aec86854d"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria88/RELATORIO.md",
-  "proxima_acao": "Selecionar observações para reduzir o custo de resolver hipóteses.",
+  "proxima_acao": "Implementar recomendação de sonda por redução garantida e custo.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Aprovado: 48/48 diagnósticos e 16 revisões reversíveis.",

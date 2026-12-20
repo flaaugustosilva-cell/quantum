@@ -18,3 +18,7 @@ A v71 foi concluída em `experimental/v71`. A triagem opt-in atingiu os limites 
 ## Extensão v72–v73
 
 A v72 testou triagem por grau e registrou resultado composto negativo. A v73 atingiu o marco significativo de redução de latência de aquisição durável em lote nos dois estratos, com reversão atômica e compatibilidade com v69. A execução encerrou no checkpoint v73. [Triagem por grau](auditoria72/RELATORIO.md) e [aquisição durável](auditoria73/RELATORIO.md).
+
+## Extensão v74
+
+A composição contextual com prova revisável atingiu o marco de ganho de cobertura e qualidade sob regras explícitas. A execução encerrou na v74. [Relatório de inferência contextual](auditoria74/RELATORIO.md).

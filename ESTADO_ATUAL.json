@@ -4,48 +4,43 @@
   "branch": "experimental/v74",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "8129997ab279d40ac745ca08c9a7dbc23afbcc83",
-  "versao_concluida": 73,
-  "proxima_versao": 74,
+  "ultimo_codigo_validado": "f056d415c04b0fa9a57191d3934741869fb09be1",
+  "versao_concluida": 74,
+  "proxima_versao": null,
   "versao_limite": 74,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "encerrado",
+  "status": "concluido",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 141,
-    "testes_nativos_aprovados": 263,
-    "testes_python_aprovados": 257,
+    "fontes_raiz_verificadas": 143,
+    "testes_nativos_aprovados": 265,
+    "testes_python_aprovados": 259,
     "testes_python_ignorados": 6,
-    "escopo": "139 fontes anteriores preservados e 2 adicionados; suíte completa v73"
+    "escopo": "141 fontes anteriores preservados e 2 adicionados; suíte completa v74"
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria74/RELATORIO.md",
+  "proxima_acao": null,
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "F1 0,400 → 1,000 em dois domínios sob regras válidas; 48 provas exatas e 8 revisões reversíveis. Dois falsos positivos nas exceções omitidas. p95 até 0,284 ms.",
+  "ultimo_protocolo": {
     "versao": 74,
     "base": "4bff4222a640b50faf94c8c69824ee5b90446ea9",
     "caminho": "auditoria74/PROTOCOLO.md",
-    "sha256": "1b2d7e4510887f1c0622951d3f78a77baa0b865ab0e49e763dfd9eddeb31adb3"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria73/RELATORIO.md",
-  "proxima_acao": "Implementar inferência contextual revisável.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Lotes de 32 reduziram p50 95,1% e 93,8%, p95 93,5% e 93,7%, com contagens exatas e mesmo tamanho de banco.",
-  "ultimo_protocolo": {
-    "versao": 73,
-    "base": "9b4305bdbdc03d7cffb4246970948b5e52e72327",
-    "caminho": "auditoria73/PROTOCOLO.md",
-    "sha256": "54c41c5923144629d8b353d7f23d80be926a59b68758f14f5b8f3483f72cc679",
-    "commit": "f114fc5ef730bfa3e19198b4a688e6a60682d4c2"
+    "sha256": "1b2d7e4510887f1c0622951d3f78a77baa0b865ab0e49e763dfd9eddeb31adb3",
+    "commit": "0882dc0a518e4e07222761a37c726b8aa31cd39c"
   },
   "ultimo_candidato": {
-    "versao": 73,
-    "commit": "8129997ab279d40ac745ca08c9a7dbc23afbcc83",
-    "caminho": "teia730.py",
-    "sha256": "96bbe63b74d96fa93ef5ecd586cf4440254403ad2935ad45246e3e6dbcff00a0",
+    "versao": 74,
+    "commit": "f056d415c04b0fa9a57191d3934741869fb09be1",
+    "caminho": "teia740.py",
+    "sha256": "6e1eb5e73a6f6cc328f5ab0401f3751737dd4b094e4c9b21785e9283151f3a3c",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "marco significativo aprovado; aquisição em lote opt-in"
+    "portao_cientifico": "marco atingido sob regras explícitas; opt-in"
   }
 }

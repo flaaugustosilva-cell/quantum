@@ -15,17 +15,19 @@ class RegistroComAlternativas(RegistroComExcecao):
         finally:
             self._db.rollback()
 
-    def _buscar_alternativas_snapshot(self, chave, modelo):
+    def _buscar_alternativas_snapshot(self, chave, modelo, *, exigir_negativa=False):
         regra = modelo.regra
         resultado = self._derivar_snapshot(chave, (regra,))
         prova = resultado.prova
-        if prova is None or modelo.valor is None:
+        if prova is None:
             return LeituraComExcecao(resultado.estado, prova)
+        if modelo.valor is None:
+            return LeituraComExcecao('abstencao_sem_modelo' if exigir_negativa else resultado.estado, prova)
         c, a, _, b = chave
         x = prova.premissas[0].chave[3]
         marcador = (c, x, modelo.atributo, modelo.valor)
         apoio = self.consultar(marcador)
-        if not apoio.favoraveis:
+        if not apoio.favoraveis and (not exigir_negativa or apoio.contrarias):
             return LeituraComExcecao(resultado.estado, prova)
         escolhido, fora_do_prefixo = self._db.execute("""
             WITH candidatos AS (
@@ -39,10 +41,10 @@ class RegistroComAlternativas(RegistroComExcecao):
                 JOIN apoio69 s ON s.c=? AND s.a=p.b AND s.r=? AND s.b=?
                     AND s.pos>0 AND s.neg=0
                 LEFT JOIN apoio69 m ON m.c=s.c AND m.a=p.b AND m.r=? AND m.b=?
-                WHERE coalesce(m.pos,0)=0 ORDER BY p.b LIMIT 1
+                WHERE coalesce(m.pos,0)=0 AND (?=0 OR m.neg>0) ORDER BY p.b LIMIT 1
             ), (SELECT count(*) FROM candidatos)>?
         """, (c, a, regra.primeira, LIMITE_INTERMEDIARIOS + 1, LIMITE_INTERMEDIARIOS,
-              c, regra.segunda, b, modelo.atributo, modelo.valor, LIMITE_INTERMEDIARIOS)).fetchone()
+              c, regra.segunda, b, modelo.atributo, modelo.valor, int(exigir_negativa), LIMITE_INTERMEDIARIOS)).fetchone()
         if escolhido is not None:
             alternativa = Prova(regra, (
                 self._testemunha((c, a, regra.primeira, escolhido)),
@@ -51,6 +53,8 @@ class RegistroComAlternativas(RegistroComExcecao):
             return LeituraComExcecao('derivada', alternativa)
         if fora_do_prefixo:
             return LeituraComExcecao('limite')
+        if not apoio.favoraveis:
+            return LeituraComExcecao('abstencao_marcador_ausente', prova)
         estado = 'marcador_contraditorio' if apoio.contrarias else 'abstencao_excecao'
         return LeituraComExcecao(estado, prova, self._testemunha(marcador))
 

@@ -661,12 +661,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             raiz.deiconify()
             botao_tela.config(state="normal")
 
-        def pedir():
+        def pedir_tela():
             controlador.enviar("tela")
             ajustar_botao()
             depois(300, voltar)
 
-        depois(800, pedir)
+        depois(800, pedir_tela)
 
     def fechar():
         controlador.encerrar()

@@ -33,7 +33,7 @@
     "ferramentas/espelho_universidade.py": "5b47caecf548a290c25ab6df7c45741b3e2dec22fb4371f96ed799c4b4a0f9f7",
     "ferramentas/verificar-antes-de-juntar.ps1": "225f0bd4883c3bd3b5319962aac3540999ee68ab50a314e4940293140ad67095",
     "ferramentas/verificar_vazamento.py": "c332068bc23d301caf4991f05d5eddcf0a5844691e63ba8f3b1157d952c0b00f",
-    "janela.py": "10233eb6373e51e7b9e27761030ad96d2db1a65976465dde38c98837eaba14f2",
+    "janela.py": "970a0348b1e15d6fa48948c3b292eb3eaf5e810dea61f119be19dfb4e9b0a1a9",
     "leitor_paginas.py": "842bb3c381a196d49c4b1b299d4fd55c90b716880ee8f581ff565b562aa0b7de",
     "limpeza_texto.py": "25ca8a4ca98a11cf76c6ebed296af41c5306ed5dd4ba3e5b828ac0f877a1da1c",
     "main.py": "02d39bbeab27a63b694dddd34194e45e4229c0c714372f7484a1a686fbfb0ce4",
@@ -95,7 +95,7 @@
     "tests/test_t31_leva2.py": "d751bd49cf9dbd8b0c1e7740fa1a2b58efc3a01bc39ec2efe053821c74447014",
     "tests/test_t31_triagem_golden.py": "5aa1b0a11a3a9c7016f0ed13936976e4e1644e9cc3a83965552d6287337847ce",
     "tests/test_t31_triagem_link.py": "9a4a68c93e305334667c8df804c16bbe65ceeff2666a209f88f97b47b3817949",
-    "tests/test_t32_sempre_disponivel.py": "6b33baab90127f65767dd440e5b95fd4b8d0b13f356c8501fdadd46a93dc64ae",
+    "tests/test_t32_sempre_disponivel.py": "962c5bf8bdc29cd1e482b1282f17d8e808308e5d7c413d8c9c3df53cda46daaa",
     "tests/test_t4e_privacidade.py": "a9b70a4947e632d7777e1a0a8cccd8fcefb2d16cf84e17a54c7299df64bc686a",
     "tests/transcricao_021.py": "b719273ded7dc9d70ce6f384ea09b3a3aa3074c706a7117f666c9e14ef60c0fa",
     "triagem_link.py": "d2a1bb9ed3119c9bbb2c76e6a6af78d6fbebe6117396f2892c98d99783acf46f"

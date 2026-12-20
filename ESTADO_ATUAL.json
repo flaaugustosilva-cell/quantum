@@ -4,13 +4,13 @@
   "branch": "experimental/v94",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "5f4ebf9068808e091cebeac19f2d656d43153afc",
-  "versao_concluida": 93,
-  "proxima_versao": 94,
+  "ultimo_codigo_validado": "d8630bc30c99b892e6bf3414f2def746ca1c57ff",
+  "versao_concluida": 94,
+  "proxima_versao": 95,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -19,33 +19,28 @@
     "testes_nativos_aprovados": 285,
     "testes_python_aprovados": 279,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v93."
+    "escopo": "Suíte e árvore verificadas na v94."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria94/RELATORIO.md",
+  "proxima_acao": "Reproduzir evidências selecionadas e verificar a cadeia de checkpoints.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: equivalência 128/128 por corpus e custo pareado; v81 perde no fanout baixo.",
+  "ultimo_protocolo": {
     "versao": 94,
     "base": "7fdf81287f2abb2e5070c724762e37b081145075",
     "caminho": "auditoria94/PROTOCOLO.md",
-    "sha256": "a12dc78dc45b52192904673181aec54755c34e987503230d5ff42827fe581af3"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria93/RELATORIO.md",
-  "proxima_acao": "Comparar consulta direta, SQLite indexado e fotografia em tarefa comum.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas.",
-  "ultimo_protocolo": {
-    "versao": 93,
-    "base": "dc597f9a6924702be846829d38df14d76f029691",
-    "caminho": "auditoria93/PROTOCOLO.md",
-    "sha256": "44949b0b964c6d6bbaaed222c77bebc279fd44185a7b640df8bf2e42754f2ad0",
-    "commit": "b2a3ddf6222006b577974b54e02f91a66c161239"
+    "sha256": "a12dc78dc45b52192904673181aec54755c34e987503230d5ff42827fe581af3",
+    "commit": "3743df42b736ce1c2e6c4188058a1c7d9ec8b3b4"
   },
   "ultimo_candidato": {
-    "versao": 93,
-    "commit": "5f4ebf9068808e091cebeac19f2d656d43153afc",
-    "caminho": "auditoria93/avaliar.py",
-    "sha256": "2c52a520192428b136889e505bbbb2fe902fb0bee1cbca54882d595cd3c5c95c",
+    "versao": 94,
+    "commit": "d8630bc30c99b892e6bf3414f2def746ca1c57ff",
+    "caminho": "auditoria94/avaliar.py",
+    "sha256": "03ae8fb3c985fdb6e8d2a2e310fe45fe1521f5b45176ac9e21ca6fed6a0a8d38",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas."
+    "portao_cientifico": "Aprovado: equivalência 128/128 por corpus e custo pareado; v81 perde no fanout baixo."
   }
 }

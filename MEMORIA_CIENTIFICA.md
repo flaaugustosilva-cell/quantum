@@ -76,3 +76,5 @@ v91: Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo. [Relató
 v92: Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas. [Relatório](auditoria92/RELATORIO.md).
 
 v93: Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas. [Relatório](auditoria93/RELATORIO.md).
+
+v94: Aprovado: equivalência 128/128 por corpus e custo pareado; v81 perde no fanout baixo. [Relatório](auditoria94/RELATORIO.md).

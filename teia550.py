@@ -8,6 +8,11 @@ from teia540 import Teia as Base
 class Teia(Base):
     def transferir_conhecimento(self, origem, destino, *, ancoras, transferiveis,
                                 rodadas=2):
+        return self._transferencia_estrutural(
+            origem, destino, ancoras=ancoras, transferiveis=transferiveis, rodadas=rodadas)
+
+    def _transferencia_estrutural(self, origem, destino, *, ancoras, transferiveis,
+                                  rodadas, papeis=None):
         a, b = (tuple(dict.fromkeys(map(normal, grupo))) for grupo in (origem, destino))
         ancoras, transferiveis = set(ancoras), set(transferiveis)
         if (not a or not b or len(a) > 64 or len(b) > 64 or set(a) & set(b)
@@ -43,7 +48,8 @@ class Teia(Base):
                 if r in ancoras:
                     vizinhos[i].append(('saída', r, s, j))
                     vizinhos[j].append(('entrada', r, s, i))
-        cores = dict.fromkeys(nomes, 0)
+        cores = ({no: papeis.get(nome) for no, nome in nomes.items()}
+                 if papeis else dict.fromkeys(nomes, 0))
         for _ in range(rodadas):
             internadas = {}
             novas = {}

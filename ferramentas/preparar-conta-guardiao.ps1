@@ -46,9 +46,10 @@ if ($LASTEXITCODE -ge 8) { throw 'A cópia do Python falhou.' }
     "@echo off`r`ncd /d C:\QuantumExec\programa`r`nC:\QuantumExec\python\python.exe -E -s iniciar_guardiao.py`r`n")
 
 # Permissões: herança cortada na raiz; quantum-exec total; sua conta só lê; sistema e administradores total.
-& icacls $destino /inheritance:r /grant:r "${conta}:(OI)(CI)F" "*${sidFlavio}:(OI)(CI)RX" '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' /T /C /Q | Out-Null
+& icacls $destino /inheritance:r /grant:r "${conta}:(OI)(CI)F" "*${sidFlavio}:(OI)(CI)RX" '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' /C /Q | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'icacls falhou em C:\QuantumExec' }
-& icacls $destino /setowner $conta /T /C /Q | Out-Null
+# Os arquivos de dentro herdam da raiz (sem isso ficam sem permissão nenhuma).
+& icacls "$destino\*" /reset /T /C /Q | Out-Null
 
 Write-Host ''
 Write-Host 'Pronto. Abra o guardião isolado com ferramentas\guardiao-isolado.cmd (pede a senha da conta).'

@@ -45,7 +45,7 @@
     "guardiao/dacl.py": "f51d4d6b0c7d3808c58f2674c930600837370fa8095fb7e964874c6365a2be7a",
     "guardiao/delegacao.py": "c389d0f19865f839804bf4a25d66d4b5cb00d884e50c0b5843652e6638311e98",
     "guardiao/auditoria.py": "5bdaf2a71855f2b0bd87b1aaecce934d693ea914a60df265bf780d280fc47d6b",
-    "guardiao/servidor.py": "8b00212e77753e52c00fdaeebbf706a2cf14d54e728a107d8dfe51894326f22a",
+    "guardiao/servidor.py": "ff10ac936f5c1ae3f3b5355f9cc3c25ab863f0e25db4378bf3225121edea2e14",
     "guardiao/terminal.py": "2d595e133e07fcad01afd04e3a09136b246f338df3e8625105e103a07c58f8b4",
     "iniciar_guardiao.py": "0186bed2bbe10627d48c2a42c2b6e8e842b29ef246fb08d29f43205b39d2f4fa",
     "guardiao/protocolo.py": "ab58072ce0cc8dd00b46eb47ebbe18f9be502786c1414de2cf34ec76431f08c7",

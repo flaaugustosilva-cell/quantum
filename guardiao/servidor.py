@@ -47,6 +47,10 @@ RECUSAS_AUDITADAS = 20         # linhas de autenticação recusada por início (
 def endereco_padrao(pasta=A.PASTA_PADRAO):
     """Windows: pipe com o nome do usuário (3.1). Outros sistemas: arquivo de socket na pasta do guardião."""
     if os.name == "nt":
+        if os.path.normcase(os.path.abspath(pasta)) == os.path.normcase(os.path.abspath(A.PASTA_ISOLADA)):
+            # 02.3 (P9): guardião e agente rodam em contas diferentes; o nome não pode depender do usuário.
+            # Quem criar este nome antes é recusado pelo agente (o dono do pipe precisa ser `quantum-exec`).
+            return r"\\.\pipe\quantum-guardiao-isolado"
         usuario = re.sub(r"[^A-Za-z0-9_-]", "_", os.environ.get("USERNAME", "usuario"))[:40] or "usuario"
         return r"\\.\pipe\quantum-guardiao-" + usuario
     return os.path.join(os.path.abspath(pasta), "guardiao.sock")

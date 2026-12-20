@@ -8,9 +8,9 @@
   "versao_concluida": 66,
   "proxima_versao": 67,
   "versao_limite": 70,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.16",
@@ -21,10 +21,14 @@
     "testes_python_ignorados": 6,
     "escopo": "reprodução dos testes; benchmarks não reexecutados"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 67,
+    "caminho": "auditoria67/PROTOCOLO.md",
+    "base_remota": "6a0118cbee168419a4d148cbef2f89e806711393"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria66/RELATORIO.md",
-  "proxima_acao": "Pré-registrar o protocolo v67 e congelar baseline; implementar e avaliar abstrações/hierarquia seguindo AGENTS.md.",
+  "proxima_acao": "Implementar o candidato v67 isolado e avaliar segundo protocolo pré-registrado; não iniciar outra rodada enquanto esta estiver em andamento.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "misto: F1 0,222→0,594; FP 5→10; erro de calibração ECE piorou; v65 preservada"

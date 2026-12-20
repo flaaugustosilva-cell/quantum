@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v82",
+  "branch": "experimental/v83",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "3b390b857018d01b460752aa9a05fdbbcc28193a",
   "versao_concluida": 82,
   "proxima_versao": 83,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "157 fontes anteriores preservados byte a byte e dois novos"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 83,
+    "base": "d8a118a49e3de7adb70c3d253080f14018a12e85",
+    "caminho": "auditoria83/PROTOCOLO.md",
+    "sha256": "5ffa8ee4df2fa17f32bd75e584839dc13fb25e391e4a0e22912eabe97f06e700"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria82/RELATORIO.md",
-  "proxima_acao": "Validar cache de fotografias com invalidação de revisão e de escritor externo.",
+  "proxima_acao": "Adicionar cache LRU invalidado por geração.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "p50 −95,0% e −90,4% em lotes aquecidos; materialização 31,381 e 20,516 ms.",

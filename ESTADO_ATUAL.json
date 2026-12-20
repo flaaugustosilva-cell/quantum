@@ -8,9 +8,9 @@
   "versao_concluida": 68,
   "proxima_versao": 69,
   "versao_limite": 70,
-  "fase": "planejamento",
+  "fase": "programacao",
   "status": "pronto",
-  "tentativas_versao": 0,
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "129 fontes anteriores preservados e 2 adicionados; suíte completa v68"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 69,
+    "base": "871957f315e9f71f6930661329340888ebd5756f",
+    "caminho": "auditoria69/PROTOCOLO.md",
+    "sha256": "dbf536b67b74f9419c62b4a9af9f30e8e59ac74327deb3d8d3720524791e9ebf"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria68/RELATORIO.md",
-  "proxima_acao": "Pré-registrar v69: aprendizagem incremental, idempotência, revisão e recuperação persistente.",
+  "proxima_acao": "Implementar registro incremental v69 predefinido.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Equivalência exata. Estrela 9,2% mais rápida, CPU/parede 1,893; malha 3,17× mais lenta que CSR. Opt-in.",

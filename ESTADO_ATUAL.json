@@ -4,13 +4,13 @@
   "branch": "experimental/v85",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "f55a097df3fc4b8e4ea881047235da823b8b526b",
-  "versao_concluida": 84,
-  "proxima_versao": 85,
+  "ultimo_codigo_validado": "874b31a7ca3c1dfd7ac7e6d2104d638463a4a282",
+  "versao_concluida": 85,
+  "proxima_versao": 86,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -19,33 +19,28 @@
     "testes_nativos_aprovados": 278,
     "testes_python_aprovados": 272,
     "testes_python_ignorados": 6,
-    "escopo": "160 fontes anteriores preservados byte a byte, extração v81 e dois novos"
+    "escopo": "163 fontes Python/C de raiz preservados; v85 adiciona avaliador de custo"
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria85/RELATORIO.md",
+  "proxima_acao": "Medir conservação em aprendizagem contínua e substituição revisável sob deriva.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Escrita em lote −87,0% e −91,4%; 36.864 consultas equivalentes.",
+  "ultimo_protocolo": {
     "versao": 85,
     "base": "ac5ea2fc57a475fb856827cc068e1bbdedae54f8",
     "caminho": "auditoria85/PROTOCOLO.md",
-    "sha256": "68dd22e3905db300aea2b3e2094436d96b2da8aae62ee9e1d5b1ad95ddbe3217"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria84/RELATORIO.md",
-  "proxima_acao": "Construir avaliador comparativo das sessões duráveis.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Correção preserva SQL com >65.536 chaves. Sessão estável 1,64× cache, resultado composto negativo.",
-  "ultimo_protocolo": {
-    "versao": 84,
-    "base": "426f39a375e6798d009f0a237af51d2a193596b3",
-    "caminho": "auditoria84/PROTOCOLO.md",
-    "sha256": "f4f64481dd2eb22666caace5c2a0dfd4cae962c09df40ba017cdb06391fec332",
-    "commit": "d52ca6a0b85a1c6f184b98180505d415eff7d383"
+    "sha256": "68dd22e3905db300aea2b3e2094436d96b2da8aae62ee9e1d5b1ad95ddbe3217",
+    "commit": "2bb50b429e386ec6eb5ad1944a68a262f4295494"
   },
   "ultimo_candidato": {
-    "versao": 84,
-    "commit": "f55a097df3fc4b8e4ea881047235da823b8b526b",
-    "caminho": "teia840.py",
-    "sha256": "f7bb6dc39c0d255f1532311fc60ea1d672e9510ba2dfeec1b898cf4fcf028f40",
-    "portao_tecnico": "aprovado após corrigir contexto acima do limite da fotografia",
-    "portao_cientifico": "hipótese composta não confirmada; opt-in"
+    "versao": 85,
+    "commit": "874b31a7ca3c1dfd7ac7e6d2104d638463a4a282",
+    "caminho": "auditoria85/avaliar.py",
+    "sha256": "885c62a3d8e983affd0029affb919da797148c26913755783cfe383eb37be20e",
+    "portao_tecnico": "aprovado após correção do avaliador",
+    "portao_cientifico": "perfil consolidado; ganho de escrita confirmado"
   }
 }

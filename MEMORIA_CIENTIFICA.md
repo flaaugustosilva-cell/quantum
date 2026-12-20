@@ -58,3 +58,5 @@ v83: cache LRU reduziu p50 em 96,9% e 96,8% com invalidação local e WAL. p95 d
 v84: política adaptativa ajuda sob revisões, mas leva 1,80× do cache imediato em sessão estável. [Relatório](auditoria84/RELATORIO.md).
 
 v84 segunda candidata: fallback SQL preserva consultas acima do limite de fotografia. Repetição confirma resultado composto negativo. [Correção](auditoria84/RELATORIO.md).
+
+v85: lote durável reduz soma das escritas em 87,0% e 91,4% em dois perfis sob as mesmas configurações SQLite. 36.864 respostas equivalentes. [Relatório](auditoria85/RELATORIO.md).

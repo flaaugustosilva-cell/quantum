@@ -46,3 +46,5 @@ v77: marcador explícito reduziu FP de 12 a zero por estrato e TP de 40 a 32. p9
 v78: 2 mecanismos aprendidos, FP 16→4 e TP 32/32 por domínio. p95 até 0,200 ms. [Relatório](auditoria78/RELATORIO.md).
 
 v79: sondas explícitas preservaram 24/24 TP e reduziram FP 32→4 por estrato. Sondas indistinguíveis deixam mecanismo latente. [Relatório](auditoria79/RELATORIO.md).
+
+v80: composição recuperou 24/24 TP e baixou FP 32→8 por domínio, contra 20 nas duas ablações. [Relatório](auditoria80/RELATORIO.md).

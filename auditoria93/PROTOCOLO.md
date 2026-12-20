@@ -1,0 +1,3 @@
+# v93 — lacunas e mudança de distribuição
+
+Comparar leituras permissiva v76 e conservadora v77 e agregação v87 em 256 casos pareados. Dois domínios com 128 casos, sementes 93103 e 93119. Quatro regimes de 32 casos: observado, ausência de marcador, deriva com inversão do marcador e viés com fontes erradamente separadas. A verdade é independente dos dados observados; cada regime tem 16 positivos e 16 negativos. Reportar risco, cobertura e decisões falsas por regime, inclusive perda de revocação. Exigir equivalência com oráculo plano de cada política, invariante de que ausência não vira refutação, e não atribuir ganho se houver piora fora do regime observado. Candidato avaliador congelado, sem alteração de API, suíte base 285 testes.

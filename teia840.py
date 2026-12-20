@@ -46,9 +46,17 @@ class RegistroAdaptativo(RegistroComCache):
             self._demanda.clear()
             self._geracao_demanda = geracao
         acumulado = self._demanda.get(contexto, 0)
-        resultado = (self.consultar_lote_atual(contexto, chaves, regras)
-                     if acumulado >= 256 else self._lote_sql_snapshot(chaves, regras))
-        self._demanda[contexto] = min(256, acumulado + len(chaves))
+        if acumulado is not None and acumulado >= 256:
+            try:
+                resultado = self.consultar_lote_atual(contexto, chaves, regras)
+            except ValueError as erro:
+                if erro.args != ('Limite de chaves da fotografia',):
+                    raise
+                acumulado = None
+                resultado = self._lote_sql_snapshot(chaves, regras)
+        else:
+            resultado = self._lote_sql_snapshot(chaves, regras)
+        self._demanda[contexto] = None if acumulado is None else min(256, acumulado + len(chaves))
         self._demanda.move_to_end(contexto)
         if len(self._demanda) > 8:
             self._demanda.popitem(last=False)

@@ -1,0 +1,21 @@
+# Memória científica — ponto de partida v66
+Fontes: relatórios do repositório e PR #2. Métricas referem-se aos respectivos ensaios sintéticos; não são comparáveis entre tarefas diferentes sem protocolo comum.
+
+| Versão | Avanço | Limite que permanece |
+|---|---|---|
+| 50 | Núcleo CPU/SQLite, relações e ativação, gramática restrita, hipóteses | Sem linguagem aberta e sem generalização demonstrada |
+| 60 | 1M nós/4M arestas: 16,96 MiB RAM, 0,520 ms p50 aquecido; SQLite 359,34 MiB | Contexto das consultas não equivalia integralmente ao da v50 |
+| 61 | 12/12 saídas isoladas equivalentes, 14,87 MiB e 0,427 ms | 138/270 contínuas; 132 abstenções; estrela excedeu orçamento |
+| 62 | 270/270 contínuas e 270/270 reiniciadas na matriz; 1M isolado exato, 15,00 MiB | 0,706 ms p50 no 1M, até 3,69 s na primeira conversão CSR; sessão contínua densa de 1M não demonstrada |
+| 63 | Formação: v53→v63 FP 160→5, precisão 20→85,7%, F1 0,333→0,800 | Revocação 100→75%, cobertura 58→10,1%, viés oculto persistente |
+| 64 | Transferência: v55→v64 FP 20→5, precisão 60→66,7% | Revocação 75→25%, F1 0,667→0,364; sondas idênticas não distinguem mecanismo |
+| 65 | Seleção ativa: 10 acertos identificáveis, 5 FP, 60 intervenções; F1 0,571; 16,57 MiB/p50 0,650 ms na carga 64 hipóteses/72 alternativas | Verdade fora da lista pode imitar candidata; evidência ruidosa pode eliminar modelo correto; seleção gulosa sem custo físico |
+| 66 | Revisão tolerante: replay pareado, F1 0,222→0,594; precisão 50→65,5%, revocação 14,3→54,3%; Brier 0,232→0,183 | FP 5→10; ECE 0,118→0,130; confiabilidade incorreta e verdade fora da lista ainda induzem erro; escopos diagnósticos não idênticos; resultados mistos. |
+
+Referências: [v50](LEIA-ME-v50.md), [v60](experimental/RELATORIO-v51-v60.md), [v61](auditoria61/RELATORIO.md), [v62](auditoria62/RELATORIO.md), [v63](auditoria63/RELATORIO.md), [v64](auditoria64/RELATORIO.md), [v65](auditoria65/RELATORIO.md), [v66](auditoria66/RELATORIO.md).
+
+Verificação de onboarding (19/12/2026, horário de São Paulo): em cópia descartável, 125 arquivos-fonte Python/C de raiz verificados contra os blobs do commit v65 (95 reutilizados de cópia local v50 idênticos, 30 recuperados do GitHub); Python 3.12.16, GCC 14.2.0: 238 testes coletados, 232 passaram e 6 skips no Python puro; 238 passaram nativos com OpenMP. Isso não reexecutou os benchmarks semânticos ou de escala e não verifica todos os artefatos históricos.
+
+Após avanço concorrente da v66, mais dois arquivos foram recuperados e os 127 fontes de raiz foram conferidos contra a árvore de 326f130069e698e74f1fac3fd5f53b41d6ecfa51. Python puro: 238 aprovados + 6 skips; GCC/OpenMP: 244 aprovados. A avaliação semântica v66 não foi reexecutada nesta verificação.
+
+A cada versão acrescentar resultados reais, limitações e links a protocolo/dados brutos. Não substituir resultados anteriores; correções devem indicar fonte e motivo.

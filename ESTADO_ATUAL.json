@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "projeto": "QUANTUM-Teia-Cognitiva",
+  "branch": "experimental/v61-v70",
+  "pr": 2,
+  "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
+  "ultimo_codigo_validado": "326f130069e698e74f1fac3fd5f53b41d6ecfa51",
+  "versao_concluida": 66,
+  "proxima_versao": 67,
+  "versao_limite": 70,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
+  "bloqueio": null,
+  "baseline": {
+    "python": "3.12.16",
+    "gcc": "14.2.0",
+    "fontes_raiz_verificadas": 127,
+    "testes_nativos_aprovados": 244,
+    "testes_python_aprovados": 238,
+    "testes_python_ignorados": 6,
+    "escopo": "reprodução dos testes; benchmarks não reexecutados"
+  },
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria66/RELATORIO.md",
+  "proxima_acao": "Pré-registrar o protocolo v67 e congelar baseline; implementar e avaliar abstrações/hierarquia seguindo AGENTS.md.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "misto: F1 0,222→0,594; FP 5→10; erro de calibração ECE piorou; v65 preservada"
+}

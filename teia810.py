@@ -26,35 +26,39 @@ class RegistroIndexado(RegistroIntegrado):
             raise ValueError('Limite ou tipo de regra inválido')
         self._db.execute('BEGIN')
         try:
-            direto = self.consultar((c, a, relacao, b))
-            if direto.favoraveis or direto.contrarias:
-                return Derivacao(direto.estado)
-            truncado = False
-            for regra in regras:
-                if regra.conclusao != relacao:
-                    continue
-                x, limite = self._db.execute("""
-                    WITH candidatos AS (
-                        SELECT b FROM apoio69 INDEXED BY premissas_elegiveis81
-                        WHERE c=? AND a=? AND r=? AND pos>0 AND neg=0 ORDER BY b LIMIT ?
-                    ), prefixo AS (
-                        SELECT b FROM candidatos ORDER BY b LIMIT ?
-                    )
-                    SELECT (
-                        SELECT p.b FROM prefixo p
-                        JOIN apoio69 s ON s.c=? AND s.a=p.b AND s.r=? AND s.b=?
-                        AND s.pos>0 AND s.neg=0 ORDER BY p.b LIMIT 1
-                    ), (SELECT count(*) FROM candidatos)>?
-                """, (c, a, regra.primeira, LIMITE_INTERMEDIARIOS + 1, LIMITE_INTERMEDIARIOS,
-                      c, regra.segunda, b, LIMITE_INTERMEDIARIOS)).fetchone()
-                if x is not None:
-                    prova = Prova(regra, (self._testemunha((c, a, regra.primeira, x)),
-                                          self._testemunha((c, x, regra.segunda, b))))
-                    return Derivacao('derivada', prova)
-                truncado |= bool(limite)
-            return Derivacao('limite' if truncado else 'desconhecida')
+            return self._derivar_indexada_snapshot((c, a, relacao, b), regras)
         finally:
             self._db.rollback()
+
+    def _derivar_indexada_snapshot(self, chave, regras):
+        c, a, relacao, b = chave
+        direto = self.consultar((c, a, relacao, b))
+        if direto.favoraveis or direto.contrarias:
+            return Derivacao(direto.estado)
+        truncado = False
+        for regra in regras:
+            if regra.conclusao != relacao:
+                continue
+            x, limite = self._db.execute("""
+                WITH candidatos AS (
+                    SELECT b FROM apoio69 INDEXED BY premissas_elegiveis81
+                    WHERE c=? AND a=? AND r=? AND pos>0 AND neg=0 ORDER BY b LIMIT ?
+                ), prefixo AS (
+                    SELECT b FROM candidatos ORDER BY b LIMIT ?
+                )
+                SELECT (
+                    SELECT p.b FROM prefixo p
+                    JOIN apoio69 s ON s.c=? AND s.a=p.b AND s.r=? AND s.b=?
+                    AND s.pos>0 AND s.neg=0 ORDER BY p.b LIMIT 1
+                ), (SELECT count(*) FROM candidatos)>?
+            """, (c, a, regra.primeira, LIMITE_INTERMEDIARIOS + 1, LIMITE_INTERMEDIARIOS,
+                  c, regra.segunda, b, LIMITE_INTERMEDIARIOS)).fetchone()
+            if x is not None:
+                prova = Prova(regra, (self._testemunha((c, a, regra.primeira, x)),
+                                      self._testemunha((c, x, regra.segunda, b))))
+                return Derivacao('derivada', prova)
+            truncado |= bool(limite)
+        return Derivacao('limite' if truncado else 'desconhecida')
 
 
 class Teia(Base):

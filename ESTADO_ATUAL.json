@@ -4,48 +4,43 @@
   "branch": "experimental/v61-v70",
   "pr": 2,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "d2154751aac2c5d4847bff694f15bc9315a2f89c",
-  "versao_concluida": 69,
-  "proxima_versao": 70,
+  "ultimo_codigo_validado": "47e2c701ac60484a6f45045171c55d1f36aeac1a",
+  "versao_concluida": 70,
+  "proxima_versao": null,
   "versao_limite": 70,
-  "fase": "programacao",
-  "status": "pronto",
-  "tentativas_versao": 1,
+  "fase": "encerrado",
+  "status": "concluido",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 133,
-    "testes_nativos_aprovados": 257,
-    "testes_python_aprovados": 251,
+    "fontes_raiz_verificadas": 135,
+    "testes_nativos_aprovados": 258,
+    "testes_python_aprovados": 252,
     "testes_python_ignorados": 6,
-    "escopo": "131 fontes anteriores preservados e 2 adicionados; suíte completa v69"
+    "escopo": "133 fontes anteriores preservados e 2 adicionados; suíte completa v70"
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria70/RELATORIO.md",
+  "proxima_acao": null,
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "49.152 respostas exatas; p50 composto até 12,9% acima da sequência direta, dentro de 25%. API opt-in.",
+  "ultimo_protocolo": {
     "versao": 70,
     "base": "a82bfb5085489dee053da10894a1b6c7f3349ad2",
     "caminho": "auditoria70/PROTOCOLO.md",
-    "sha256": "2545295cdb6e37662c81de61ba6c7eb4dd011a83dfa4e0ac1f153eb0918bcd34"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria69/RELATORIO.md",
-  "proxima_acao": "Implementar composição opt-in v70 e consolidar lote após avaliação.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "1.358 consultas exatas e 64/64 conflitos. p50 1.003 µs contra 106 µs no replay em memória. Opt-in.",
-  "ultimo_protocolo": {
-    "versao": 69,
-    "base": "871957f315e9f71f6930661329340888ebd5756f",
-    "caminho": "auditoria69/PROTOCOLO.md",
-    "sha256": "dbf536b67b74f9419c62b4a9af9f30e8e59ac74327deb3d8d3720524791e9ebf",
-    "commit": "5aaffc5fb430a33d57d50c70c36feacaea121f40"
+    "sha256": "2545295cdb6e37662c81de61ba6c7eb4dd011a83dfa4e0ac1f153eb0918bcd34",
+    "commit": "170d390c2684175b850f778e628866b61f3e84c9"
   },
   "ultimo_candidato": {
-    "versao": 69,
-    "commit": "d2154751aac2c5d4847bff694f15bc9315a2f89c",
-    "caminho": "teia690.py",
-    "sha256": "4ef4f4fa0f697285a02d96c5723145018b16f2b041cf390baf181143a5bf17a0",
-    "portao_tecnico": "aprovado na segunda candidata",
-    "portao_cientifico": "não confirmado; experimento isolado"
+    "versao": 70,
+    "commit": "47e2c701ac60484a6f45045171c55d1f36aeac1a",
+    "caminho": "teia700.py",
+    "sha256": "f2a6061747b3fd7ea7df0e8a740605ee4baaab3b2a5376a1234bf89295a8b04c",
+    "portao_tecnico": "aprovado",
+    "portao_cientifico": "aprovado; composição opt-in"
   }
 }

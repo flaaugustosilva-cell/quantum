@@ -1,5 +1,5 @@
 # Roteiro experimental v66–v70
-Base do lote v65: dff0e88399e70c349e7ba52975988a686d9c81a9. A v69 foi publicada como experimento opt-in, com recuperação exata e custo de atualização acima do critério. Próxima v70. As linhas são hipóteses de trabalho, não garantias de resultado.
+Base do lote v65: dff0e88399e70c349e7ba52975988a686d9c81a9. Lote encerrado na v70. A composição opt-in cumpriu os portões de avanço. Resultados e limites das cinco versões estão no [relatório consolidado](auditoria70/RELATORIO.md). As linhas são hipóteses de trabalho, não garantias de resultado.
 
 | Versão | Pergunta | Implementação mínima e validação |
 |---|---|---|

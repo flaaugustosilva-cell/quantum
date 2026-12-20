@@ -4,12 +4,10 @@
   "sw.js"
  ],
  "origem": {
-  "commit": "2c122a172d7e62ce506a2486f86a9217d838c9e1",
+  "commit": "a8a698cd39f527c07db40eb79370bcee07f47524",
   "repositorio": "flaaugustosilva-cell/universidade-pessoal-app"
  },
- "pendentes": [
-  "testes/navegador/linha-de-base.test.js"
- ],
+ "pendentes": [],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",
   ".gitignore": "651173b965bc297874164fdc8052f952f96b325299904e205eebcdff77c46848",
@@ -92,6 +90,7 @@
   "testes/navegador/contexto.test.js": "ba6d74f5240dd44336eb3fd8c35081e599916208cbfc88541e9d2a11cc50cad9",
   "testes/navegador/ids-permanentes.test.js": "31d15f820d501d5783bd3cf888d50f6496d84cec11e61d7134b92f80a6d1be1d",
   "testes/navegador/interface.test.js": "8226d5aab59e28aed855a29fe7a9e295d4a0ab0b783922f869eadbadeeac80fe",
+  "testes/navegador/linha-de-base.test.js": "eefe48f50f3402bd4eb4620a80a4aa508fe2abb4817b39a15b01c736c7c5afcf",
   "testes/navegador/plano-dia.test.js": "a7e2aa1a798434153e02f6b20e232573970732ddf2096d48fdfa9b1622f04d66",
   "testes/navegador/protecao-dados.test.js": "fc1ca6e2f59452e1f1caf67d46779424499026bc5faecfd05480a0cacfeb7550",
   "testes/navegador/trilha.test.js": "3bbf25c6c0110a3027a8dd5e40ffecf035804ebf544c1f00afbd2aeb244c82da",
@@ -194,6 +193,7 @@
   "testes/navegador/contexto.test.js": "ba6d74f5240dd44336eb3fd8c35081e599916208cbfc88541e9d2a11cc50cad9",
   "testes/navegador/ids-permanentes.test.js": "31b24e8546c2655de26339ac3156cad63a352fe66d457d270cf87ddc153f7e51",
   "testes/navegador/interface.test.js": "8226d5aab59e28aed855a29fe7a9e295d4a0ab0b783922f869eadbadeeac80fe",
+  "testes/navegador/linha-de-base.test.js": "dcdc5eb3efd1c49c9aba414913075031fed0788e980d19c9964eff7af74981c4",
   "testes/navegador/plano-dia.test.js": "a7e2aa1a798434153e02f6b20e232573970732ddf2096d48fdfa9b1622f04d66",
   "testes/navegador/protecao-dados.test.js": "fc1ca6e2f59452e1f1caf67d46779424499026bc5faecfd05480a0cacfeb7550",
   "testes/navegador/trilha.test.js": "297b295cbec670bd91745c19974e4a43b83671e972297a977b793d7ea29cdcdc",

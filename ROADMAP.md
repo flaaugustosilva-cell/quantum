@@ -10,3 +10,7 @@ Base do lote v65: dff0e88399e70c349e7ba52975988a686d9c81a9. Lote encerrado na v7
 | 70 | O conjunto é útil, eficiente e reproduzível? | Integrar APIs experimentais sem alterar os caminhos estáveis. Avaliação combinada com dados retidos, ablações, comparação v50/v60/v65 e alternativas simples, custo total, sessão longa e cenários difíceis. Consolidar relatório v66–v70 com resultados negativos, limites, reprodutibilidade e próximos passos. Não mesclar. |
 
 As cinco versões são o limite aprovado para este lote. Definir critérios quantitativos no protocolo anterior à implementação de cada versão, fundamentados nos baselines reais; não escolher metas depois de ver os resultados. Se uma hipótese não for apoiada, registrar isso sem promovê-la como melhoria.
+
+## Extensão autorizada v71
+
+A v71 foi concluída em `experimental/v71`. A triagem opt-in atingiu os limites de equivalência, p50 e RSS. O p95 local subiu e o hub ainda favoreceu CSR direto. [Relatório v71](auditoria71/RELATORIO.md).

@@ -14,3 +14,7 @@ As cinco versões são o limite aprovado para este lote. Definir critérios quan
 ## Extensão autorizada v71
 
 A v71 foi concluída em `experimental/v71`. A triagem opt-in atingiu os limites de equivalência, p50 e RSS. O p95 local subiu e o hub ainda favoreceu CSR direto. [Relatório v71](auditoria71/RELATORIO.md).
+
+## Extensão v72–v73
+
+A v72 testou triagem por grau e registrou resultado composto negativo. A v73 atingiu o marco significativo de redução de latência de aquisição durável em lote nos dois estratos, com reversão atômica e compatibilidade com v69. A execução encerrou no checkpoint v73. [Triagem por grau](auditoria72/RELATORIO.md) e [aquisição durável](auditoria73/RELATORIO.md).

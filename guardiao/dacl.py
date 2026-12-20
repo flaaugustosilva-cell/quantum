@@ -46,7 +46,8 @@ def _bibliotecas():
     return ctypes, wintypes, advapi32, kernel32
 
 
-def _sid_texto(ctypes, wintypes, advapi32, kernel32, psid):
+def _sid_texto(psid):
+    ctypes, wintypes, advapi32, kernel32 = _bibliotecas()
     texto = wintypes.LPWSTR()
     if not advapi32.ConvertSidToStringSidW(psid, ctypes.byref(texto)):
         return None
@@ -72,7 +73,7 @@ def sid_da_conta(nome=CONTA_GUARDIAO):
     if not advapi32.LookupAccountNameW(None, nome, sid, ctypes.byref(tamanho_sid), dominio,
                                        ctypes.byref(tamanho_dominio), ctypes.byref(uso)):
         return None
-    return _sid_texto(ctypes, wintypes, advapi32, kernel32, sid)
+    return _sid_texto(sid)
 
 
 def dono(handle):
@@ -87,7 +88,7 @@ def dono(handle):
     if erro != 0:
         return None
     try:
-        return _sid_texto(ctypes, wintypes, advapi32, kernel32, psid)
+        return _sid_texto(psid)
     finally:
         kernel32.LocalFree(psd)
 
@@ -132,7 +133,9 @@ def ler_sid_cliente(pasta):
 
 def handles_em_espera(listener):
     """Instâncias do pipe que esperam conexão no `multiprocessing.connection.Listener` do Windows
-    (`PipeListener._handle_queue`, detalhe interno do Python 3.x; se mudar, devolve [] e o guardião avisa)."""
-    interno = getattr(listener, "_listener", None)
-    fila = getattr(interno, "_handle_queue", None)
+    (`PipeListener._handle_queue`, detalhe interno do Python 3.x; se mudar, devolve [] e o guardião não abre)."""
+    try:
+        fila = listener._listener._handle_queue
+    except AttributeError:
+        return []
     return list(fila) if isinstance(fila, list) else []

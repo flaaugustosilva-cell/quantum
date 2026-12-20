@@ -1,13 +1,16 @@
-﻿# Etapa 02.3 (P9): prepara a conta restrita do guardião. Rode UMA vez, num PowerShell "Executar como administrador",
-# na pasta do QUANTUM:   powershell -ExecutionPolicy Bypass -File ferramentas\preparar-conta-guardiao.ps1
+﻿# Etapa 02.3 (P9): prepara o guardião isolado. Rode como administrador, na pasta do QUANTUM:
+#   powershell -ExecutionPolicy Bypass -File ferramentas\preparar-conta-guardiao.ps1
+# Rode de novo depois de cada atualização do guardião (recopia o programa).
 # O que faz (e só isso):
 #   1. cria a conta local padrão `quantum-exec` (sem administrador; a senha você digita e só você sabe);
-#   2. dá à conta só LEITURA na pasta do QUANTUM e no Python, e escrita só em notas\ (o que o guardião executa);
-#   3. tranca dados_guardiao\: só `quantum-exec` escreve; a sua conta só lê (chave, auditoria, delegações);
-#   4. grava o SID da sua conta em dados_guardiao\cliente_sid.txt (o guardião usa para a DACL do canal).
-# Desfazer tudo: ferramentas\desfazer-conta-guardiao.ps1 (também como administrador).
+#   2. copia o programa do guardião (só os arquivos que ele usa) e o Python para C:\QuantumExec, FORA do
+#      repositório: a conta quantum-exec tem controle total ali; a sua conta só lê (o agente não troca o código,
+#      a chave, a auditoria nem as delegações);
+#   3. grava o SID da sua conta em C:\QuantumExec\programa\dados_guardiao\cliente_sid.txt (DACL do canal).
+# Desfazer: ferramentas\desfazer-conta-guardiao.ps1 (também como administrador).
 $ErrorActionPreference = 'Stop'
 $conta = 'quantum-exec'
+$destino = 'C:\QuantumExec'
 $raiz = Split-Path -Parent $PSScriptRoot
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -28,24 +31,25 @@ if (-not (Get-LocalUser -Name $conta -ErrorAction SilentlyContinue)) {
     Write-Host "Conta $conta criada (usuário padrão)."
 } else { Write-Host "Conta $conta já existe: mantida." }
 
-function Conceder($caminho, $regra) {
-    & icacls $caminho /grant $regra /C | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "icacls falhou em $caminho" }
+$programa = Join-Path $destino 'programa'
+foreach ($p in @($destino, $programa, (Join-Path $programa 'guardiao'), (Join-Path $programa 'dados_guardiao'))) {
+    if (-not (Test-Path -LiteralPath $p)) { New-Item -ItemType Directory -Path $p | Out-Null }
 }
-Conceder $raiz "${conta}:(OI)(CI)RX"
-Conceder $basePython "${conta}:(OI)(CI)RX"
-$notas = Join-Path $raiz 'notas'
-if (-not (Test-Path -LiteralPath $notas)) { New-Item -ItemType Directory -Path $notas | Out-Null }
-Conceder $notas "${conta}:(OI)(CI)M"
+foreach ($f in @('iniciar_guardiao.py', 'autorizacao.py', 'caminhos_dados.py', 'notas.py', 'porta_acao.py')) {
+    Copy-Item -LiteralPath (Join-Path $raiz $f) -Destination $programa -Force
+}
+Copy-Item -Path (Join-Path $raiz 'guardiao\*.py') -Destination (Join-Path $programa 'guardiao') -Force
+& robocopy $basePython (Join-Path $destino 'python') /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+if ($LASTEXITCODE -ge 8) { throw 'A cópia do Python falhou.' }
+[IO.File]::WriteAllText((Join-Path $programa 'dados_guardiao\cliente_sid.txt'), $sidFlavio)
+[IO.File]::WriteAllText((Join-Path $destino 'iniciar.cmd'),
+    "@echo off`r`ncd /d C:\QuantumExec\programa`r`nC:\QuantumExec\python\python.exe -E -s iniciar_guardiao.py`r`n")
 
-$pasta = Join-Path $raiz 'dados_guardiao'
-if (-not (Test-Path -LiteralPath $pasta)) { New-Item -ItemType Directory -Path $pasta | Out-Null }
-& icacls $pasta /inheritance:r /grant:r "${conta}:(OI)(CI)F" "*${sidFlavio}:(OI)(CI)RX" '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' /T /C | Out-Null
-if ($LASTEXITCODE -ne 0) { throw 'icacls falhou em dados_guardiao' }
-& icacls $pasta /setowner $conta /T /C | Out-Null
-[IO.File]::WriteAllText((Join-Path $pasta 'cliente_sid.txt'), $sidFlavio)
-& icacls (Join-Path $pasta 'cliente_sid.txt') /setowner $conta | Out-Null
+# Permissões: herança cortada na raiz; quantum-exec total; sua conta só lê; sistema e administradores total.
+& icacls $destino /inheritance:r /grant:r "${conta}:(OI)(CI)F" "*${sidFlavio}:(OI)(CI)RX" '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' /T /C /Q | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'icacls falhou em C:\QuantumExec' }
+& icacls $destino /setowner $conta /T /C /Q | Out-Null
 
 Write-Host ''
-Write-Host 'Pronto. Para abrir o guardião isolado, use ferramentas\guardiao-isolado.cmd (pede a senha da conta).'
-Write-Host 'Para conferir: ferramentas\guardiao-isolado.cmd e depois o roteiro docs\roteiro_p9_windows.md.'
+Write-Host 'Pronto. Abra o guardião isolado com ferramentas\guardiao-isolado.cmd (pede a senha da conta).'
+Write-Host 'Depois siga docs\roteiro_p9_windows.md.'

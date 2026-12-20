@@ -54,6 +54,9 @@ class Executor:
         self.porta = porta_acao.PortaLocal(registro, ler_terminal=self._ler, escrever=self._anotar,
                                            arquivo_auditoria=arquivo_auditoria)
         self._arquivo_recibos = A.Recibos(pasta)
+        self.delegacoes = None
+        self._registrar_guardiao = None
+        self._freio_guardiao = None
 
     # O portão escreve o pedido em várias linhas e depois pergunta: junta tudo numa pergunta só.
     def _anotar(self, texto):
@@ -63,9 +66,33 @@ class Executor:
         else:
             linhas.append(str(texto))
 
+    def ligar_delegacoes(self, delegacoes, registrar, freio):
+        """02.4 (P9): delegação por categoria. Só vale no caminho `propor`, em que o GUARDIÃO executa a ferramenta
+        do catálogo; nunca no `aprovar`, em que quem executa é o agente."""
+        self.delegacoes = delegacoes
+        self._registrar_guardiao = registrar
+        self._freio_guardiao = freio
+
+    def _delegada(self, ferramenta):
+        if self.delegacoes is None or self._freio_guardiao is None or self._freio_guardiao.is_set():
+            return None
+        try:
+            categoria = self.delegacoes.usar(ferramenta)
+            if categoria is not None:
+                self._registrar_guardiao("delegacao_usada", {"ferramenta": ferramenta, "categoria": categoria})
+            return categoria
+        except Exception:
+            return None                              # falha fechada: a pergunta vai ao Flavio
+
     def _ler(self, pergunta):
         linhas = getattr(self._local, "linhas", None) or []
         self._local.linhas = []
+        categoria = getattr(self._local, "delegada", None)
+        if categoria is not None:
+            self._local.delegada = None              # vale para UMA pergunta só
+            for linha in linhas + [pergunta, "Aprovado por delegação (%s)." % categoria]:
+                self._terminal.escrever(linha)
+            return "sim"
         cancelado = getattr(self._local, "cancelado", None) or threading.Event()
         return self._terminal.perguntar("\n".join(linhas + [pergunta]), cancelado, self._tempo_pergunta)
 
@@ -79,8 +106,10 @@ class Executor:
                 self._terminal.escrever(linha)
             self._local.linhas = None
             self._local.cancelado = None
+            self._local.delegada = None
 
     def executar(self, pedido, cancelado):
+        self._local.delegada = self._delegada(pedido["ferramenta"])
         dados = self._rodar(cancelado, lambda: self.porta.propor(
             pedido["ferramenta"], dict(pedido["argumentos"]), motivo=pedido["motivo"], risco=pedido["risco"]))
         self._guardar_recibo(pedido["ferramenta"], dados)
@@ -136,8 +165,9 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
     guardiao = S.Guardiao(endereco or S.endereco_padrao(pasta), executor.executar, executor.desfazer,
                           executor.recibos, pasta, familia=familia, ao_frear=executor.frear,
                           avisar=terminal.escrever, aprovar=executor.aprovar,
-                          delegacoes=D.Delegacoes(pasta), sid_cliente=dacl.ler_sid_cliente(pasta))
-    terminal.ao_comando = lambda linha: D.interpretar_comando(linha, guardiao.delegacoes)
+                          sid_cliente=dacl.ler_sid_cliente(pasta))
+    executor.ligar_delegacoes(D.Delegacoes(pasta), guardiao.auditoria.registrar, guardiao.freio)
+    terminal.ao_comando = lambda linha: D.interpretar_comando(linha, executor.delegacoes)
     return guardiao, executor
 
 

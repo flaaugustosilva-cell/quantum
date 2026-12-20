@@ -124,9 +124,8 @@ class Guardiao:
     digitou ("" se cancelado, freio ou Ctrl+C: vale como recusa)."""
 
     def __init__(self, endereco, executar, desfazer, recibos, pasta, familia=None, ao_frear=None, avisar=None,
-                 tempo_autenticacao=TEMPO_AUTENTICACAO_S, aprovar=None, delegacoes=None, sid_cliente=None):
+                 tempo_autenticacao=TEMPO_AUTENTICACAO_S, aprovar=None, sid_cliente=None):
         self.endereco = endereco
-        self.delegacoes = delegacoes    # 02.4: guardiao.delegacao.Delegacoes ou None (sem delegação)
         self.familia = familia
         self._aprovar = aprovar or (lambda pedido, cancelado: "")
         self._executar = executar
@@ -474,14 +473,6 @@ class Guardiao:
         if ainda_ligada:   # se caiu, o agente pergunta depois com `consultar`
             self._enviar(con, "resultado", id=pedido_id, dados=dados)
 
-    def _delegada(self, ferramenta):
-        if self.delegacoes is None or self.freio.is_set():
-            return None
-        try:
-            return self.delegacoes.usar(ferramenta)
-        except Exception:
-            return None                              # falha fechada: a pergunta vai ao Flavio
-
     def _aprovar_pedido(self, con, msg, cancelado):
         """02.2e: a pergunta de aprovação do portão do agente aparece no terminal do guardião (3.5, 3.8).
 
@@ -495,15 +486,10 @@ class Guardiao:
             marca = {"id": pedido_id, "ferramenta": msg["ferramenta"], "hash_pedido": hash_pergunta,
                      "pedido": "aprovar"}
             if self._registrar("inicio_execucao", marca) and not (cancelado.is_set() or self.freio.is_set()):
-                categoria = self._delegada(msg["ferramenta"])
-                if categoria is not None:
-                    # 02.4: o Flavio delegou esta categoria no terminal do guardião (prazo e teto conferidos).
-                    texto = "sim" if self._registrar("delegacao_usada", {"id": pedido_id, "categoria": categoria}) else ""
-                else:
-                    try:
-                        texto = self._aprovar(msg, cancelado)
-                    except BaseException:
-                        texto = ""
+                try:
+                    texto = self._aprovar(msg, cancelado)
+                except BaseException:
+                    texto = ""
                 if not isinstance(texto, str) or cancelado.is_set() or self.freio.is_set():
                     texto = ""
                 texto = texto.strip()

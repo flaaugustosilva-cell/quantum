@@ -623,9 +623,28 @@ _WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR"})
 
 
 def _so_ctypes_estreito(texto, memoria=None):
-    """True só se o arquivo usa `ctypes` do jeito estreito permitido (ver _CTYPES_PERMITIDO)."""
+    """True só se o arquivo usa `ctypes` do jeito estreito permitido (ver _CTYPES_PERMITIDO).
+
+    Os nomes `ctypes`, `wintypes`, `advapi32` e `kernel32` só podem aparecer: como `nome.atributo` da lista; no
+    `return` da função `_bibliotecas`; como alvo de `nome = ctypes.WinDLL("advapi32"|"kernel32")`; e como alvo da
+    tupla `... = _bibliotecas()`. Nada de apelido, getattr/setattr/vars/globals, `__dict__` nem atributo sobre a
+    chamada de WinDLL."""
     nos = _nos_da_arvore(texto, memoria)
-    bibliotecas = set()
+    pais = {id(filho): pai for pai in nos for filho in ast.iter_child_nodes(pai)}
+    permitidos = {"ctypes": _CTYPES_ATRIBUTOS, "wintypes": _WINTYPES_ATRIBUTOS,
+                  "advapi32": _CTYPES_FUNCOES_WINDOWS, "kernel32": _CTYPES_FUNCOES_WINDOWS}
+
+    def dentro_de(no, nome):
+        while id(no) in pais:
+            no = pais[id(no)]
+            if isinstance(no, ast.FunctionDef):
+                return no.name == nome
+        return False
+
+    def e_windll(no):
+        return isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute) and no.func.attr == "WinDLL" \
+            and isinstance(no.func.value, ast.Name) and no.func.value.id == "ctypes"
+
     for no in nos:
         if isinstance(no, ast.Import):
             for a in no.names:
@@ -634,20 +653,38 @@ def _so_ctypes_estreito(texto, memoria=None):
         elif isinstance(no, ast.ImportFrom) and (no.module or "").split(".")[0] == "ctypes":
             if no.level != 0 or no.module != "ctypes" or [(a.name, a.asname) for a in no.names] != [("wintypes", None)]:
                 return False
-        elif isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute) and no.func.attr == "WinDLL":
-            if not (no.args and isinstance(no.args[0], ast.Constant) and no.args[0].value in ("advapi32", "kernel32")):
+        elif isinstance(no, ast.Name) and no.id in ("getattr", "setattr", "delattr", "vars", "globals", "locals",
+                                                     "eval", "exec", "__import__"):
+            return False
+        elif isinstance(no, ast.Attribute) and no.attr in ("__dict__", "__class__", "__getattribute__"):
+            return False
+        elif isinstance(no, ast.Attribute) and no.attr == "WinDLL":
+            chamada = pais.get(id(no))
+            atribuicao = pais.get(id(chamada))
+            if not (e_windll(chamada) and len(chamada.args) == 1 and isinstance(chamada.args[0], ast.Constant)
+                    and chamada.args[0].value in ("advapi32", "kernel32") and isinstance(atribuicao, ast.Assign)
+                    and atribuicao.value is chamada and len(atribuicao.targets) == 1
+                    and isinstance(atribuicao.targets[0], ast.Name)
+                    and atribuicao.targets[0].id == chamada.args[0].value):
                 return False
-        elif isinstance(no, ast.Assign) and isinstance(no.value, ast.Call) and \
-                isinstance(no.value.func, ast.Attribute) and no.value.func.attr == "WinDLL":
-            bibliotecas |= {t.id for t in no.targets if isinstance(t, ast.Name)}
-    for no in nos:
-        if isinstance(no, ast.Attribute) and isinstance(no.value, ast.Name):
-            if no.value.id == "ctypes" and no.attr not in _CTYPES_ATRIBUTOS:
-                return False
-            if no.value.id == "wintypes" and no.attr not in _WINTYPES_ATRIBUTOS:
-                return False
-            if no.value.id in bibliotecas and no.attr not in _CTYPES_FUNCOES_WINDOWS:
-                return False
+        elif isinstance(no, ast.Name) and no.id in permitidos:
+            pai = pais.get(id(no))
+            if isinstance(no.ctx, ast.Load):
+                if isinstance(pai, ast.Attribute) and pai.value is no:
+                    if pai.attr not in permitidos[no.id]:
+                        return False
+                elif not (isinstance(pai, ast.Tuple) and isinstance(pais.get(id(pai)), ast.Return)
+                          and dentro_de(pai, "_bibliotecas")):
+                    return False
+            else:
+                avo = pais.get(id(pai))
+                if isinstance(pai, ast.Assign) and e_windll(pai.value) and no.id in ("advapi32", "kernel32"):
+                    continue
+                if not (isinstance(pai, ast.Tuple) and isinstance(avo, ast.Assign) and isinstance(avo.value, ast.Call)
+                        and isinstance(avo.value.func, ast.Name) and avo.value.func.id == "_bibliotecas"):
+                    return False
+        elif isinstance(no, ast.arg) and no.arg in permitidos:
+            return False
     return True
 
 

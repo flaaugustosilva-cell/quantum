@@ -3,7 +3,7 @@
 Etapa do ciclo: agir. Nível de autonomia: prepara os níveis 3–4 (execução delegada), sem liberar nada sozinho.
 
 O que este módulo faz, e só isso:
-- guarda, na pasta do guardião (na 02.3, `C:\\QuantumExec`, só gravável pela conta `quantum-exec`), as
+- guarda, na pasta do guardião (na 02.3, `C:\\QuantumExec\\programa\\dados_guardiao`, só gravável pela conta `quantum-exec`), as
   delegações que o Flavio concede **no terminal do guardião**: uma categoria, um prazo (1 a 30 dias) e um teto de
   ações (1 a 100);
 - quando o agente pede aprovação para uma ferramenta, diz se ela cabe numa delegação válida e, se cabe, gasta uma

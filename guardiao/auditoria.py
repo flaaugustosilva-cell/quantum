@@ -23,7 +23,7 @@ Uma instância por pasta: o servidor do guardião (02.2c) é um processo só; de
 ser reaberta (aí a recuperação põe o pedaço em quarentena): nunca grava depois de um pedaço nem repete `seq`.
 Limites conhecidos da v0: o mesmo usuário do Windows pode editar estes arquivos; dois processos na mesma pasta não
 são impedidos aqui (fica para a 02.2c). Desde a 02.3 (P9) cada evento traz `anterior`, o SHA-256 da linha anterior (encadeamento, tarefa 21); a ACL
-da pasta vem da conta `quantum-exec` (ferramentas/preparar-conta-guardiao.ps1).
+vem de C:\\QuantumExec, só gravável pela conta `quantum-exec` (ferramentas/preparar-conta-guardiao.ps1).
 """
 
 import datetime
@@ -35,7 +35,11 @@ import threading
 
 RAIZ_PROGRAMA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA_PACOTE = os.path.dirname(os.path.abspath(__file__))
-PASTA_PADRAO = os.path.join(RAIZ_PROGRAMA, "dados_guardiao")
+# 02.3 (P9): com o guardião isolado, o programa dele roda de uma cópia em C:\QuantumExec\programa (só a conta
+# `quantum-exec` grava lá; a do Flavio só lê). O agente acha a pasta do guardião ali quando ela existe.
+PASTA_ISOLADA = "C:\\QuantumExec\\programa\\dados_guardiao"
+PASTA_PADRAO = (PASTA_ISOLADA if os.name == "nt" and os.path.isdir(PASTA_ISOLADA)
+                else os.path.join(RAIZ_PROGRAMA, "dados_guardiao"))
 ARQUIVO = "auditoria.jsonl"
 RECIBOS = "recibos.json"
 
@@ -358,7 +362,7 @@ def _conferir_linhas(linhas):
     protegidas). Editar, apagar ou inserir uma linha no meio quebra a cadeia a partir dali."""
     vistos, repetidos, invalidas, esperado, buracos, ultimo = set(), [], 0, 1, [], 0
     tem_ancora, citadas = False, set()
-    hash_anterior, quebrada = None, []
+    hash_anterior, quebrada, encadeada = None, [], False
     for linha in linhas:
         ev = _evento_valido(linha)
         hash_linha = hashlib.sha256(linha).hexdigest()
@@ -366,8 +370,12 @@ def _conferir_linhas(linhas):
             invalidas += 1
             hash_anterior = hash_linha
             continue
-        if "anterior" in ev and ev["anterior"] != (hash_anterior or GENESE):
-            quebrada.append(ev["seq"])
+        if "anterior" in ev:
+            if ev["anterior"] != (hash_anterior or GENESE):
+                quebrada.append(ev["seq"])
+            encadeada = True
+        elif encadeada:
+            quebrada.append(ev["seq"])          # depois do primeiro evento encadeado, todos precisam de `anterior`
         hash_anterior = hash_linha
         seq = ev["seq"]
         if seq in vistos:

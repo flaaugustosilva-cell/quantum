@@ -112,38 +112,63 @@ class TestDelegacoes(unittest.TestCase):
         self.assertEqual(sum(1 for u in usos if u), 10)
 
 
-class TestServidorUsaDelegacao(unittest.TestCase):
-    """O guardião responde "sim" sozinho só dentro da delegação, e audita isso."""
+class TestExecutorUsaDelegacao(unittest.TestCase):
+    """O guardião responde "sim" sozinho só no caminho `propor` (ele executa), dentro da delegação, e audita."""
 
-    def _guardiao_falso(self, pasta, delegacoes):
-        g = S.Guardiao.__new__(S.Guardiao)
-        g.delegacoes = delegacoes
-        g.freio = threading.Event()
-        g.auditoria = A.Auditoria(pasta)
-        return g
+    def _executor(self, pasta):
+        import iniciar_guardiao as IG
+        ex = IG.Executor.__new__(IG.Executor)
+        ex._local = threading.local()
+        ex.delegacoes = None
+        ex._freio_guardiao = None
+        ex._tempo_pergunta = 1
+        escritas = []
 
-    def test_delegada_e_freio(self):
+        class Terminal:
+            def escrever(self, texto):
+                escritas.append(texto)
+
+            def perguntar(self, texto, cancelado, tempo=None):
+                escritas.append("PERGUNTOU")
+                return "nao"
+        ex._terminal = Terminal()
+        eventos = []
+        d = D.Delegacoes(pasta)
+        ex.ligar_delegacoes(d, lambda tipo, dados: eventos.append((tipo, dados)), threading.Event())
+        return ex, d, eventos, escritas
+
+    def test_delegacao_responde_sim_uma_vez(self):
         with tempfile.TemporaryDirectory() as tmp:
-            d = D.Delegacoes(tmp)
-            g = self._guardiao_falso(tmp, d)
-            self.assertIsNone(g._delegada("criar_nota"))
+            ex, d, eventos, escritas = self._executor(tmp)
             d.conceder("notas.criar", 1, 1)
-            g.freio.set()
-            self.assertIsNone(g._delegada("criar_nota"))      # freio vence a delegação
-            g.freio.clear()
-            self.assertEqual(g._delegada("criar_nota"), "notas.criar")
-            self.assertIsNone(g._delegada("criar_nota"))
+            ex._local.delegada = ex._delegada("criar_nota")
+            self.assertEqual(ex._ler("Criar a nota? s/n"), "sim")
+            self.assertEqual(ex._ler("Outra pergunta?"), "nao")          # vale para uma pergunta só
+            self.assertEqual(eventos[0][0], "delegacao_usada")
+            ex._local.delegada = ex._delegada("criar_nota")             # teto esgotado
+            self.assertIsNone(ex._local.delegada)
 
-    def test_sem_delegacoes_configuradas(self):
+    def test_freio_e_ferramenta_fora(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertIsNone(self._guardiao_falso(tmp, None)._delegada("criar_nota"))
+            ex, d, eventos, _ = self._executor(tmp)
+            d.conceder("notas.criar", 1, 5)
+            self.assertIsNone(ex._delegada("ler_arquivo"))
+            ex._freio_guardiao.set()
+            self.assertIsNone(ex._delegada("criar_nota"))
+            self.assertEqual(eventos, [])
+
+    def test_aprovar_do_agente_nunca_usa_delegacao(self):
+        texto = open(os.path.join(os.path.dirname(S.__file__), "servidor.py"), encoding="utf-8").read()
+        self.assertNotIn("delegac", texto)
 
     def test_erro_na_delegacao_falha_fechado(self):
         class Quebrada:
             def usar(self, ferramenta):
                 raise RuntimeError("x")
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertIsNone(self._guardiao_falso(tmp, Quebrada())._delegada("criar_nota"))
+            ex, _, _, _ = self._executor(tmp)
+            ex.delegacoes = Quebrada()
+            self.assertIsNone(ex._delegada("criar_nota"))
 
 
 class TestAuditoriaEncadeada(unittest.TestCase):
@@ -263,3 +288,29 @@ class TestIsolamento023(unittest.TestCase):
     def test_ctypes_em_outro_arquivo_continua_proibido(self):
         import auditoria_codigo as AC
         self.assertEqual(AC._CTYPES_PERMITIDO, frozenset({"guardiao/dacl.py"}))
+
+
+class TestCtypesContornos(unittest.TestCase):
+    def test_contornos_da_revisao(self):
+        import auditoria_codigo as AC
+        casos = [
+            "import ctypes\nc = ctypes\nc.CDLL('x')\n",
+            "import ctypes\ngetattr(ctypes, 'CDLL')\n",
+            "import ctypes\nclass A:\n    def f(self):\n        self.lib = ctypes.WinDLL('kernel32')\n",
+            "import ctypes\nctypes.WinDLL('kernel32').CreateProcessW()\n",
+            "import ctypes\nkernel32 = outra\nkernel32.CreateProcessW()\n",
+            "import ctypes\ndef f(ctypes):\n    return ctypes.CDLL\n",
+            "import ctypes\nx = ctypes.__dict__\n",
+        ]
+        for texto in casos:
+            with self.subTest(texto=texto):
+                self.assertFalse(AC._so_ctypes_estreito(texto))
+
+
+class TestCadeiaSemAnterior(unittest.TestCase):
+    def test_linha_sem_anterior_depois_da_cadeia(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            A.Auditoria(tmp).registrar("teste", {"n": 1})
+            with open(os.path.join(tmp, A.ARQUIVO), "ab") as f:
+                f.write(b'{"seq": 2, "quando": "x", "tipo": "teste"}\n')
+            self.assertEqual(A.conferir_somente_leitura(tmp)["cadeia_quebrada"], [2])

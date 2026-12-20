@@ -531,7 +531,7 @@ MODULOS_RAIZ = (
     "caminhos_dados", "caso_recente", "comandos", "compreensao", "conferir_arquivo", "consulta_cve",
     "envios_reserva", "experiencias", "fontes_cientificas", "gravidade", "iniciar_guardiao", "janela", "leitor_paginas",
     "limpeza_texto", "main", "melhorias", "memory", "modelos_experimentais", "modo_automatico", "notas",
-    "orchestrator", "percepcao", "percepcao_audio", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",
+    "observar_tela", "orchestrator", "percepcao", "percepcao_audio", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",
     "provedores", "reaproveitamento_casos", "registro_casos", "registro_medidas", "registro_rotas",
     "relevancia", "seguranca_pc", "sempre_disponivel", "sintese_nuvem", "sugestao_frase", "trava_execucao", "triagem_link", "verifier", "web_search",
 )

@@ -22,6 +22,7 @@ COMANDOS = (
     ("limpar fontes", "Apaga as pesquisas guardadas para a síntese."),
     ("sintetizar nuvem <números>", "Síntese em cenários das pesquisas escolhidas, no Ollama Cloud, só com a sua confirmação."),
     ("sistema", "Mostra como está o seu computador agora (processador, memória, disco e portas abertas)."),
+    ("tela [pergunta]", "Captura a tela uma vez, pergunta s/n e só então envia ao modelo de visão pela ponte; descreve e sugere passos, nunca clica nem digita."),
     ("audio [explicar]", "Mostra o diagnóstico de áudio do computador; 'audio explicar' inclui explicação local."),
     ("auditar codigo", "Audita o próprio código por regras fixas, sem modelo (só mostra na tela)."),
     ("propor melhorias", "Propõe melhorias a partir dos registros de uso (só mostra na tela; o modelo local redige; nada é aplicado)."),

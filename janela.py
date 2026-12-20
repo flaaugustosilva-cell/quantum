@@ -385,6 +385,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     botao_enviar.pack(side="left", padx=(8, 0))
     botao_parar = tk.Button(barra, text="Parar")
     botao_parar.pack(side="left", padx=(8, 0))
+    # P10: "Ver a tela" = o comando `tela`; a janela se esconde para não sair na captura.
+    botao_tela = tk.Button(barra, text="Ver a tela")
+    botao_tela.pack(side="left", padx=(8, 0))
 
     estado = {
         "fechar": False, "pediu_fechar": False,
@@ -642,6 +645,15 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         controlador.parar()
         ajustar_botao()
 
+    def ver_tela():
+        if controlador.ocupado or controlador.pergunta_pendente is not None:
+            return
+        mostrar("Você: tela\n")
+        raiz.iconify()
+        depois(600, lambda: controlador.enviar("tela"))
+        depois(2500, raiz.deiconify)
+        ajustar_botao()
+
     def fechar():
         controlador.encerrar()
         raiz.destroy()
@@ -709,6 +721,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     botao_enviar.config(command=enviar)
     botao_parar.config(command=parar)
+    botao_tela.config(command=ver_tela)
     campo.bind("<Return>", enviar)
     campo.bind("<Key>", lambda _evento: estado.__setitem__("ultima_tecla", time.monotonic()), add="+")
     raiz.protocol("WM_DELETE_WINDOW", pedir_fechar)

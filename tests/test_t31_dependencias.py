@@ -47,13 +47,14 @@ class TestDependenciasFixas(unittest.TestCase):
             self.assertEqual(lock.get(nome), versao, f"{nome} diferente ou ausente no lock")
 
     def test_requirements_tem_as_tres_diretas_conhecidas(self):
-        self.assertEqual(set(_pacotes("requirements.txt")), {"ollama", "httpx", "psutil"})
+        self.assertEqual(set(_pacotes("requirements.txt")), {"ollama", "httpx", "psutil", "pillow"})
 
     def test_lock_tem_exatamente_o_fecho_esperado(self):
         # Lista fixa: pacote novo no lock (ex.: openai, google-auth) só entra se alguém mudar este teste de propósito.
         esperado = {
             "ollama", "httpx", "psutil", "anyio", "certifi", "httpcore", "h11", "idna", "pydantic",
             "pydantic-core", "annotated-types", "typing-extensions", "typing-inspection",
+            "pillow",  # P10: captura da tela (só sob pedido, só em memória)
         }
         self.assertEqual(set(_pacotes("requirements-lock.txt")), esperado)
 

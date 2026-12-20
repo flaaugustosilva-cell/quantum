@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v76",
+  "branch": "experimental/v77",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "432aa2bd541897d5f99df828c3464155117431b4",
   "versao_concluida": 76,
   "proxima_versao": 77,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "142 fontes anteriores preservados byte a byte, extração prevista na v74 e 2 fontes adicionados; suíte v75"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 77,
+    "base": "9bd9b6c95341b895ddcf5f826d41499395eae76c",
+    "caminho": "auditoria77/PROTOCOLO.md",
+    "sha256": "33f2f8150f5d9e1df0cdb84e371d9feca77b2ef46c966aa6213083cee2a3888f"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria76/RELATORIO.md",
-  "proxima_acao": "Testar política conservadora quando o marcador é desconhecido.",
+  "proxima_acao": "Implementar política conservadora de marcadores.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "48/48 provas alternativas recuperadas, 64/64 negativos preservados, p95 0,461 ms.",

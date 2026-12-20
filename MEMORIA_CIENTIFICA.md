@@ -70,3 +70,5 @@ v88: Aprovado: 48/48 diagnósticos e 16 revisões reversíveis. [Relatório](aud
 v89: Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4. [Relatório](auditoria89/RELATORIO.md).
 
 v90: Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra. [Relatório](auditoria90/RELATORIO.md).
+
+v91: Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo. [Relatório](auditoria91/RELATORIO.md).

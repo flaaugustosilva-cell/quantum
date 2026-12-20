@@ -4,13 +4,13 @@
   "branch": "experimental/v91",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "81dbb4b5cd27b29cc405dddfe7dca17c413ed6e4",
-  "versao_concluida": 90,
-  "proxima_versao": 91,
+  "ultimo_codigo_validado": "067fd914b8f31dbde8f825ecd9bcbe240363ad4d",
+  "versao_concluida": 91,
+  "proxima_versao": 92,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -19,33 +19,28 @@
     "testes_nativos_aprovados": 284,
     "testes_python_aprovados": 278,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v90."
+    "escopo": "Suíte e árvore verificadas na v91."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria91/RELATORIO.md",
+  "proxima_acao": "Implementar composição de caminhos com orçamento explícito.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo.",
+  "ultimo_protocolo": {
     "versao": 91,
     "base": "2b7a9cebcdc8884f0ca7eb673ad9693d858ffc86",
     "caminho": "auditoria91/PROTOCOLO.md",
-    "sha256": "db4636cfe96997cba288f1848e6fd8f4b025abaf63ffb3a8087015c83d428c92"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria90/RELATORIO.md",
-  "proxima_acao": "Medir transferência estrutural em grafos inéditos.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra.",
-  "ultimo_protocolo": {
-    "versao": 90,
-    "base": "4468b67e90ebfb41c4583f77a0faafa2b93c8a84",
-    "caminho": "auditoria90/PROTOCOLO.md",
-    "sha256": "116387438f5abafe2ccd25b03a2cb5dc08fed0cba0a0cca69386a52628db649f",
-    "commit": "f2f0001031ce23e0cca4775fb891d6b4e3eaa174"
+    "sha256": "db4636cfe96997cba288f1848e6fd8f4b025abaf63ffb3a8087015c83d428c92",
+    "commit": "94a685cac83aebc186e71ace6a9cf1b4383d929f"
   },
   "ultimo_candidato": {
-    "versao": 90,
-    "commit": "81dbb4b5cd27b29cc405dddfe7dca17c413ed6e4",
-    "caminho": "teia900.py",
-    "sha256": "88d3b9bd1409f67d31d70eb0434806c7a40d6975c87800a41211917bd084cc1c",
+    "versao": 91,
+    "commit": "067fd914b8f31dbde8f825ecd9bcbe240363ad4d",
+    "caminho": "auditoria91/avaliar.py",
+    "sha256": "15bc880540de1df53f1fcf0ac9ff4aac37bf135e759b68da11854ca12416bfac",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra."
+    "portao_cientifico": "Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo."
   }
 }

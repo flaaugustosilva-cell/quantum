@@ -84,3 +84,5 @@ v95: Aprovado com correção auditável do SHA v81; seis avaliações reproduzid
 v96: Aprovado: 12 bancos históricos e API v50 preservados. [Relatório](auditoria96/RELATORIO.md).
 
 v97: Aprovado: 24 recuperações e 12 leituras WAL sem divergência. [Relatório](auditoria97/RELATORIO.md).
+
+v98: Aprovado: 147.456 respostas exatas e fallback verificado perto do limite. [Relatório](auditoria98/RELATORIO.md).

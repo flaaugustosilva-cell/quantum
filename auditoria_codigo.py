@@ -113,6 +113,9 @@ GRAVACAO_PERMITIDA = {
     "ferramentas/espelho_universidade.py": frozenset({
         "importar", "exportar", "declarar_pendentes", "_gravar_registro",
     }),
+    # P6 (20/12/2026, cartão do Flavio "Só leitura por agora"): o Flavio roda à mão para LER a cópia central.
+    # Grava só a chave do PC e o endereço da ponte em dados/conta/; o conteúdo dos estudos nunca vai ao disco.
+    "ferramentas/conta_pc.py": frozenset({"carregar_aparelho", "gravar_ponte"}),
 }
 
 MAX_BYTES_ARQUIVO = 1024 * 1024

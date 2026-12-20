@@ -541,11 +541,11 @@ test('revisão 2: assinatura feita para outro caminho não vale aqui', async () 
 
 test('revisão 2: corpo em partes, sem content-length, acima do teto é cortado antes da autenticação', async () => {
   let enviados = 0;
-  const fluxo = new ReadableStream({ pull(c) { enviados += 8000; c.enqueue(new Uint8Array(8000).fill(65)); if (enviados > 200000) c.close(); } });
+  const fluxo = new ReadableStream({ pull(c) { enviados += 8000; c.enqueue(new Uint8Array(8000).fill(65)); if (enviados > LIMITES.corpoBytes * 4) c.close(); } });
   const pedido = new Request('https://ponte-q.exemplo.invalid/v1/conversa', { method: 'POST', headers: { origin: ORIGEM }, body: fluxo, duplex: 'half' });
   const r = await atenderPonte(pedido, await ambiente(), { buscar: groqSimulada([]).buscar });
   assert.equal(r.status, 413);
-  assert.ok(enviados < 60000, `leu ${enviados} bytes`);
+  assert.ok(enviados < LIMITES.corpoBytes + 40000, `leu ${enviados} bytes`);
 });
 
 test('revisão 2: relógio do aparelho errado vira aviso próprio (não "não autorizado")', async () => {

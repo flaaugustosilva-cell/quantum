@@ -19,20 +19,31 @@ BLOCO_DO_APP = {"f": "qc/1", "iv": "BwcHBwcHBwcHBwcH", "z": 1, "c": (
 
 
 class Resposta:
-    def __init__(self, status, corpo):
+    def __init__(self, status, corpo, cabecalhos=None):
         self.status_code = status
-        self.content = json.dumps(corpo).encode()
+        self.conteudo = corpo if isinstance(corpo, bytes) else json.dumps(corpo).encode()
+        self.headers = cabecalhos or {}
+        self.lidos = 0
 
-    def json(self):
-        return json.loads(self.content)
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def iter_bytes(self):
+        for i in range(0, len(self.conteudo), 65536):
+            self.lidos += 1
+            yield self.conteudo[i:i + 65536]
 
 
 class Cliente:
-    def __init__(self, status, corpo):
-        self.resposta = Resposta(status, corpo)
+    def __init__(self, status, corpo, cabecalhos=None):
+        self.resposta = Resposta(status, corpo, cabecalhos)
         self.pedidos = []
 
-    def get(self, url, headers):
+    def stream(self, metodo, url, headers):
+        assert metodo == "GET"
         self.pedidos.append((url, headers))
         return self.resposta
 
@@ -111,6 +122,43 @@ class TestFluxo(unittest.TestCase):
         rc, saida = self.rodar(Cliente(200, {"cofre": None}))
         self.assertEqual(rc, 0)
         self.assertIn("Ainda não há cópia central", saida[-1])
+
+
+class TestRevisao(unittest.TestCase):
+    def test_bomba_gzip_tem_teto(self):
+        import zlib
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        chave = C.derivar_chave(CODIGO)
+        comp = zlib.compressobj(9, zlib.DEFLATED, 31)
+        bomba = comp.compress(b"0" * (C.MAX_BACKUP + 1024)) + comp.flush()
+        iv = b"\x01" * 12
+        bloco = {"f": "qc/1", "iv": C.b64url(iv), "c": C.b64url(AESGCM(chave).encrypt(iv, bomba, b"qc/1")), "z": 1}
+        with self.assertRaises(C.ErroConta):
+            C.decifrar(bloco, chave)
+        lixo = {"f": "qc/1", "iv": C.b64url(iv), "c": C.b64url(AESGCM(chave).encrypt(iv, b"nao e gzip", b"qc/1")), "z": 1}
+        with self.assertRaises(C.ErroConta):
+            C.decifrar(lixo, chave)
+
+    def test_resposta_grande_para_no_teto(self):
+        chave = ec.generate_private_key(ec.SECP256R1())
+        with self.assertRaises(C.ErroConta):
+            C.baixar("https://p.exemplo.invalid", chave, Cliente(200, b"x" * (C.MAX_RESPOSTA + 10)))
+        with self.assertRaises(C.ErroConta):
+            C.baixar("https://p.exemplo.invalid", chave, Cliente(200, b"{}", {"content-length": str(C.MAX_RESPOSTA + 1)}))
+
+    def test_enderecos_recusados(self):
+        for ruim in ("http://a.b", "https://127.0.0.1", "https://[::1]", "https://localhost", "https://a.b:8443",
+                     "https://u:s@a.b", "https://a.b/?x=1", "https://a.b:99999", "https://intranet"):
+            self.assertIsNone(C.url_valida(ruim), ruim)
+        self.assertEqual(C.url_valida("https://ponte-q.x.workers.dev/"), "https://ponte-q.x.workers.dev")
+
+    def test_ponte_json_editado_a_mao_e_revalidado(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "ponte.json"), "w", encoding="utf-8") as f:
+                json.dump({"url": "http://10.0.0.1"}, f)
+            self.assertIsNone(C.ler_ponte(tmp))
+            with self.assertRaises(C.ErroConta):
+                C.gravar_ponte("http://x.y", tmp)
 
 
 class TestSoLeitura(unittest.TestCase):

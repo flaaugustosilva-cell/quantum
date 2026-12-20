@@ -48,3 +48,5 @@ v78: 2 mecanismos aprendidos, FP 16→4 e TP 32/32 por domínio. p95 até 0,200 
 v79: sondas explícitas preservaram 24/24 TP e reduziram FP 32→4 por estrato. Sondas indistinguíveis deixam mecanismo latente. [Relatório](auditoria79/RELATORIO.md).
 
 v80: composição recuperou 24/24 TP e baixou FP 32→8 por domínio, contra 20 nas duas ablações. [Relatório](auditoria80/RELATORIO.md).
+
+v81: índice parcial reduziu p50 em 93,7% e 95,8% em frontes filtradas, com controle 1,47×. [Relatório](auditoria81/RELATORIO.md).

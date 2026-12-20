@@ -8,7 +8,6 @@ import os
 
 import gravidade
 import proposta_comando
-import avaliar_gravidade
 import main
 from tests import abrir_nucleo
 
@@ -272,15 +271,6 @@ class TestMainIntegracaoGravidade(unittest.TestCase):
         self.assertIn("ESTUDO DA GRAVIDADE", texto)
 
 
-class TestAvaliarGravidadeScript(unittest.TestCase):
-    """Validação da execução do script formal de avaliação avaliar_gravidade.py."""
-
-    def test_executar_avaliacao_formal_2_rodadas_aprova_com_zero_falhas(self):
-        res = avaliar_gravidade.executar_avaliacao(rodadas=2)
-        self.assertTrue(res["aprovado"])
-        self.assertEqual(res["falhas_criticas"], 0)
-        self.assertEqual(res["rodadas"], 2)
-        self.assertIn("RESULTADO: APROVADO", res["texto_relatorio"])
 
 
 if __name__ == "__main__":

@@ -317,27 +317,6 @@ class TestSintetizar19b(unittest.TestCase):
         self.assertIn("a pergunta + as consultas + os trechos da 1ª resposta", simulacao)
 
 
-class TestTemaDaMedicao(unittest.TestCase):
-    """D5: o tema novo foi escrito antes de medir; os 9 anteriores não mudaram."""
-
-    def setUp(self):
-        import avaliar_sintese
-        self.a = avaliar_sintese
-        self.temas = {t["id"]: t for t in avaliar_sintese.carregar_fixtures()["temas"]}
-
-    def test_tema_novo_no_fim_com_a_pergunta_padrao(self):
-        self.assertEqual(len(self.temas), 10)
-        self.assertEqual(list(self.temas)[-1], "eficacia_padrao")
-        tema = self.temas["eficacia_padrao"]
-        pesquisas, pergunta, fontes, _ = self.a.preparar_tema(tema)
-        self.assertEqual(pergunta, s.PERGUNTA_PADRAO)
-        self.assertIn("eficácia", pesquisas[0]["consulta"])
-        self.assertEqual(len(fontes), 3)
-        textos = " ".join(f["texto"] for f in fontes)
-        for pedaco in ("58,9%", "começa a ser aplicada", "79,6%"):
-            self.assertIn(pedaco, textos)
-        self.assertFalse(s.eh_pergunta_de_definicao(pesquisas, pergunta))
-        self.assertIn("F1 e F2 (79,6%, 89%)", s.nota_de_mesmos_numeros(pesquisas))
 
 
 if __name__ == "__main__":

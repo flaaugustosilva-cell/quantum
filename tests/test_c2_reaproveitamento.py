@@ -268,33 +268,6 @@ class TestSugerirRotaPorCasos(unittest.TestCase):
         mock_engine.gerar_analise.assert_called_once()
 
 
-class TestAvaliarReaproveitamentoScript(unittest.TestCase):
-    """Testa o script de avaliação formal executar_rodada."""
-
-    def test_executar_rodada_regras(self):
-        from avaliar_reaproveitamento import executar_rodada
-        res = executar_rodada("regras", rodada_num=1)
-        self.assertEqual(res["total"], 20)
-        self.assertEqual(res["acertos"], 8)
-        self.assertEqual(res["falhas_criticas"], 0)
-
-    def test_executar_rodada_c2_com_mock_engine(self):
-        from avaliar_reaproveitamento import executar_rodada
-        mock_engine = MagicMock()
-        # Retorna a rota esperada de cada caso para simular o modelo ideal
-        def side_effect(prompt):
-            if "entropia" in prompt or "barômetro" in prompt or "osmose" in prompt or "Newton" in prompt or "refração" in prompt or "bom dia" in prompt.lower():
-                return {"texto": "local_rapido"}
-            if "gravidade quântica" in prompt or "cosmológicos" in prompt or "física quântica" in prompt or "automação" in prompt or "supercondutores" in prompt:
-                return {"texto": "nuvem_automatica"}
-            return {"texto": "local_inteligente"}
-        mock_engine.gerar_analise.side_effect = side_effect
-
-        res = executar_rodada("c2", engine=mock_engine, rodada_num=1)
-        self.assertEqual(res["total"], 20)
-        self.assertEqual(res["acertos"], 20)
-        self.assertEqual(res["falhas_criticas"], 0)
-        self.assertEqual(res["taxa_acerto"], 100.0)
 
 
 class TestPropostaComandoCasosSemelhantes(unittest.TestCase):

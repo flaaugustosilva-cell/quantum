@@ -106,7 +106,6 @@ GRAVACAO_PERMITIDA = {
     # Scripts de medição que o Flavio roda à mão: gravam só o relatório em avaliacoes/.
     "avaliar_planejador.py": None,
     "avaliar_roteiro.py": None,
-    "avaliar_sintese.py": None,
     "avaliar_t21.py": None,
     "avaliar_verificador.py": None,
     # U1 (12/12/2026): ferramenta de DESENVOLVIMENTO, rodada à mão ou pelo CI, nunca pelo QUANTUM em

@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v87",
+  "branch": "experimental/v88",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "7957c9bd0a353de2d226b422837c073e4fc09f3f",
   "versao_concluida": 87,
   "proxima_versao": 88,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "Suíte e árvore verificadas na v87."
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 88,
+    "base": "34d2d7bfa943f9b112944ae26ca6232d400bc4dc",
+    "caminho": "auditoria88/PROTOCOLO.md",
+    "sha256": "b3c3018d29175558b8ea029b27cd44b628869cb093467f3bafdf4f896bace519"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria87/RELATORIO.md",
-  "proxima_acao": "Avaliar revisão reversível de hipóteses contraditas.",
+  "proxima_acao": "Implementar diagnóstico reversível de hipóteses.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Aprovado: 20/20 amplificações corrigidas por domínio, quatro correlações ocultas ainda erradas.",

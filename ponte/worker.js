@@ -433,6 +433,53 @@ async function chamarGroq(modelo, mensagens, env, buscar) {
   }
 }
 
+// ---------------------------------------------------------------- cofre da conta (P5, 20/12/2026)
+// Cópia central dos estudos, CIFRADA NO APARELHO (AES-GCM com chave derivada do código da conta, que nunca sai
+// dos aparelhos). A ponte só guarda um bloco ilegível e a versão dele; não lê, não decifra e não registra nada.
+// - Só aparelhos autorizados (mesma assinatura QP2 e lista TOKENS_SHA256 do botão Q): parear = pôr a impressão
+//   do aparelho na lista; revogar = tirar a impressão (ou PONTE_LIGADA=nao para desligar tudo).
+// - Gravação condicional: o aparelho diz sobre qual versão trabalhou ("base"). Se outra cópia chegou antes, a
+//   ponte recusa (409) e o aparelho junta antes de enviar de novo. Reenviar o mesmo bloco não cria versão nova.
+// - Armazenamento: Workers KV (env.COFRE), plano gratuito. Sem a ligação COFRE, responde "cofre_sem_configuracao".
+export const COFRE = Object.freeze({ maxBytes: 4 * 1024 * 1024, chave: 'cofre/v1', formato: 'qc/1' });
+
+async function cofre(pedido, env, permitida, origemOk, agora) {
+  if (pedido.method !== 'GET' && pedido.method !== 'POST') return erro('metodo', 'Use GET ou POST.', 405, permitida);
+  if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);
+  if (env.PONTE_LIGADA !== 'sim') return erro('ponte_desligada', 'A ponte está desligada.', 503, permitida);
+  if (!env.COFRE || typeof env.COFRE.get !== 'function') return erro('cofre_sem_configuracao', 'A cópia central ainda não foi ligada na ponte.', 503, permitida);
+  let bruto = '';
+  if (pedido.method === 'POST') {
+    const declarado = Number(pedido.headers.get('content-length'));
+    if (Number.isFinite(declarado) && declarado > COFRE.maxBytes) return erro('muito_grande', 'Cópia grande demais.', 413, permitida);
+    bruto = await lerComTeto(pedido, COFRE.maxBytes);
+    if (bruto === null) return erro('muito_grande', 'Cópia grande demais.', 413, permitida);
+  }
+  const aut = await autorizado(pedido, env, bruto, agora);
+  if (aut && aut.hora) return erro('hora_errada', 'O relógio deste aparelho está diferente da hora certa.', 401, permitida);
+  if (!aut) return erro('nao_autorizado', 'Este aparelho não está autorizado.', 401, permitida);
+  if (!(await dentroDoLimite('cofre:' + aut.impressao, env, agora))) return erro('limite', 'Muitas sincronizações seguidas. Espere um minuto.', 429, permitida);
+  let atual = null;
+  try { atual = JSON.parse((await env.COFRE.get(COFRE.chave)) || 'null'); } catch (e) { atual = null; }
+  if (pedido.method === 'GET') {
+    if (!atual) return resposta({ versao: VERSAO, cofre: null }, 200, permitida);
+    return resposta({ versao: VERSAO, cofre: { versao: atual.versao, em: atual.em, dados: atual.dados } }, 200, permitida);
+  }
+  let corpo;
+  try { corpo = JSON.parse(bruto); } catch (e) { return erro('json', 'Pedido inválido.', 400, permitida); }
+  const dados = corpo && corpo.dados;
+  if (!dados || typeof dados !== 'object' || dados.f !== COFRE.formato || typeof dados.iv !== 'string' || typeof dados.c !== 'string'
+      || !/^[A-Za-z0-9_-]{16}$/.test(dados.iv) || !/^[A-Za-z0-9_-]+$/.test(dados.c)) return erro('formato', 'Cópia em formato desconhecido.', 400, permitida);
+  const base = corpo.base === null || typeof corpo.base === 'string' ? corpo.base : undefined;
+  if (base === undefined) return erro('formato', 'Falta a versão de base.', 400, permitida);
+  const versao = (await sha256hex(JSON.stringify([dados.f, dados.iv, dados.c, dados.z ? 1 : 0]))).slice(0, 16);
+  if (atual && atual.versao === versao) return resposta({ versao: VERSAO, gravado: false, cofre_versao: versao }, 200, permitida);
+  if ((atual ? atual.versao : null) !== base) return resposta({ versao: VERSAO, erro: 'conflito', mensagem: 'Outra cópia chegou antes.', cofre_versao: atual ? atual.versao : null }, 409, permitida);
+  const registro = { versao, em: new Date(agora).toISOString(), dados: { f: dados.f, iv: dados.iv, c: dados.c, z: dados.z ? 1 : 0 } };
+  await env.COFRE.put(COFRE.chave, JSON.stringify(registro));
+  return resposta({ versao: VERSAO, gravado: true, cofre_versao: versao }, 200, permitida);
+}
+
 export async function atender(pedido, env, opcoes = {}) {
   const buscar = opcoes.buscar || fetch;
   const agora = opcoes.agora || Date.now();
@@ -450,6 +497,7 @@ export async function atender(pedido, env, opcoes = {}) {
   }
   if (caminho === '/v1/estado') return estado(pedido, env, permitida, origemOk, agora);
   if (caminho === '/v1/diagnostico') return diagnostico(pedido, env, permitida, origemOk, agora, buscar);
+  if (caminho === '/v1/cofre') return cofre(pedido, env, permitida, origemOk, agora);
   if (caminho !== '/v1/conversa') return erro('nao_encontrado', 'Caminho desconhecido.', 404, permitida);
   if (pedido.method !== 'POST') return erro('metodo', 'Use POST.', 405, permitida);
   if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);

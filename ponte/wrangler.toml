@@ -21,3 +21,9 @@ MODELO = "openai/gpt-oss-120b"
 ORIGENS = "https://flaaugustosilva-cell.github.io"
 LIMITE_POR_MINUTO = "6"
 LIMITE_DIARIO = "90"
+
+# P5 (20/12/2026): cópia central cifrada (o conteúdo chega já cifrado pelo aparelho). Ligação KV chamada COFRE,
+# criada pelo Flavio no painel (Workers → ponte-q → Bindings → KV namespace "quantum-cofre", nome da variável COFRE).
+# [[kv_namespaces]]
+# binding = "COFRE"
+# id = "<id do namespace no painel>"

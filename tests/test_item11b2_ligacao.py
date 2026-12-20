@@ -811,6 +811,7 @@ class TestR4(unittest.TestCase):
             "ferramentas/espelho_universidade.py": frozenset({
                 "importar", "exportar", "declarar_pendentes", "_gravar_registro",
             }),
+            "ferramentas/conta_pc.py": frozenset({"carregar_aparelho", "gravar_ponte"}),  # P6, 20/12/2026
         })
         for nome in GRAVACAO_PERMITIDA:
             self.assertTrue((RAIZ_REAL / nome).is_file(), nome)

@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v84",
+  "branch": "experimental/v85",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "f55a097df3fc4b8e4ea881047235da823b8b526b",
   "versao_concluida": 84,
   "proxima_versao": 85,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "160 fontes anteriores preservados byte a byte, extração v81 e dois novos"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 85,
+    "base": "ac5ea2fc57a475fb856827cc068e1bbdedae54f8",
+    "caminho": "auditoria85/PROTOCOLO.md",
+    "sha256": "68dd22e3905db300aea2b3e2094436d96b2da8aae62ee9e1d5b1ad95ddbe3217"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria84/RELATORIO.md",
-  "proxima_acao": "Consolidar custo de ingestão durável e leitura sob orçamento comum.",
+  "proxima_acao": "Construir avaliador comparativo das sessões duráveis.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Correção preserva SQL com >65.536 chaves. Sessão estável 1,64× cache, resultado composto negativo.",

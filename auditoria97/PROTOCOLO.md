@@ -1,0 +1,3 @@
+# v97 — recuperação sob interrupção
+
+Em bancos temporários, terminar um processo próprio durante a escrita ou após confirmação de aquisição em lote e substituição atômica. Usar journal rollback e WAL, três repetições para cada combinação, 24 processos. A interrupção antes de confirmar deve preservar o estado anterior. Após confirmar deve preservar o novo. Em WAL, um leitor concorrente deve ver uma fotografia anterior íntegra até soltar sua transação, inclusive após a morte do escritor. Verificar integrity_check, contagens, histórico, reabertura e retry idempotente. Comparar com oráculo do histórico confirmado. Não simula falha de energia ou de hardware. Suíte base 285. Congelar avaliador antes de executar.

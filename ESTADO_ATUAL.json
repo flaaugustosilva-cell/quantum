@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v96",
+  "branch": "experimental/v97",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "33bf66e9dd10d855a3241d42c5c962ede1e41077",
   "versao_concluida": 96,
   "proxima_versao": 97,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "Suíte e árvore verificadas na v96."
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 97,
+    "base": "c86a9f7201ab5f93bac2ed68a0f65dbd5ce42c56",
+    "caminho": "auditoria97/PROTOCOLO.md",
+    "sha256": "09c766ad26c5df4e79385dbc1d0daf6191621e9d5a14cc60c6078b173d9abc3d"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria96/RELATORIO.md",
-  "proxima_acao": "Verificar recuperação após interrupção de processo e concorrência.",
+  "proxima_acao": "Testar recuperação de aquisição e substituição interrompidas.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Aprovado: 12 bancos históricos e API v50 preservados.",

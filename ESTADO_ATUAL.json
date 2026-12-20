@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v86",
+  "branch": "experimental/v87",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "32b2b9a6b4c9c22a42bcb3a7c2f6c30c37d5e367",
   "versao_concluida": 86,
   "proxima_versao": 87,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "163 fontes anteriores preservados byte a byte e dois novos"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 87,
+    "base": "5e3d8bf4133827211714cfa9400703595fb54efc",
+    "caminho": "auditoria87/PROTOCOLO.md",
+    "sha256": "bfacb38f660f294671a176454b76d25a39a0030563fd2455b9674646dbbe771d"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria86/RELATORIO.md",
-  "proxima_acao": "Avaliar proteção contra fontes correlacionadas e evidências repetidas.",
+  "proxima_acao": "Implementar agregação por unidade de proveniência declarada.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "2.880 contagens exatas; substituição atômica preserva fontes e não expõe janela intermediária.",

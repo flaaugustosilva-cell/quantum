@@ -107,7 +107,7 @@
         <button id="nova">Nova conversa</button>
         <button id="ajustes" aria-label="Configurar a IA">⚙</button>
       </div>
-      <p id="fotoInfo" class="linha" hidden><span id="fotoNome"></span> <button id="fotoTirar" type="button">Tirar imagem</button></p>
+      <p id="fotoInfo" class="linha" hidden><img id="fotoMini" alt="Imagem anexada" style="max-height:64px;max-width:96px;border-radius:6px"><span id="fotoNome"></span> <button id="fotoTirar" type="button">Tirar imagem</button></p>
       <div id="log" role="log" aria-live="polite"></div>
       <div id="previa" class="caixa" hidden>
         <p id="previaTexto"></p>
@@ -144,7 +144,7 @@
   }
   function tirarImagem() {
     imagemAnexada = null;
-    get('#fotoInfo').hidden = true; get('#fotoNome').textContent = ''; get('#fotoArq').value = '';
+    get('#fotoInfo').hidden = true; get('#fotoNome').textContent = ''; get('#fotoMini').removeAttribute('src'); get('#fotoArq').value = '';
   }
 
   // Q1.2: a IA escreve em Markdown simples (**negrito**, listas, títulos). Aqui ele vira formatação SEM HTML:
@@ -610,11 +610,12 @@
     try { url = /^image\//.test(arquivo.type) ? await reduzirImagem(arquivo) : null; } catch (e) { url = null; }
     if (!url) { tirarImagem(); return mostrar('Não consegui usar essa imagem. Tente uma foto JPG ou PNG.', 'aviso'); }
     imagemAnexada = url;
+    get('#fotoMini').src = url;  // miniatura: confira o que vai antes de enviar
     get('#fotoNome').textContent = '📷 Imagem pronta (' + Math.round(url.length * 0.75 / 1024) + ' KB): vai junto com a próxima pergunta.';
     get('#fotoInfo').hidden = false;
     campo.focus();
   };
-  get('#cancelar').onclick = () => { envioPendente = null; get('#previa').hidden = true; mostrar('Cancelado. Nada foi enviado.'); };
+  get('#cancelar').onclick = () => { envioPendente = null; tirarImagem(); get('#previa').hidden = true; mostrar('Cancelado. Nada foi enviado.'); };
   get('#parar').onclick = () => { interromper(); mostrar('Parei de esperar. A IA pode ter recebido a pergunta.', 'aviso'); };
   get('form').onsubmit = e => {
     e.preventDefault();

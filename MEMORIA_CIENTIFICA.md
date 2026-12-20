@@ -80,3 +80,5 @@ v93: Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saí
 v94: Aprovado: equivalência 128/128 por corpus e custo pareado; v81 perde no fanout baixo. [Relatório](auditoria94/RELATORIO.md).
 
 v95: Aprovado com correção auditável do SHA v81; seis avaliações reproduzidas. [Relatório](auditoria95/RELATORIO.md).
+
+v96: Aprovado: 12 bancos históricos e API v50 preservados. [Relatório](auditoria96/RELATORIO.md).

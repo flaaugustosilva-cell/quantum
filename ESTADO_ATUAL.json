@@ -4,13 +4,13 @@
   "branch": "experimental/v96",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "8e4f67fdd3306f84d416f70a069624a6d5589cd0",
-  "versao_concluida": 95,
-  "proxima_versao": 96,
+  "ultimo_codigo_validado": "33bf66e9dd10d855a3241d42c5c962ede1e41077",
+  "versao_concluida": 96,
+  "proxima_versao": 97,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -19,33 +19,28 @@
     "testes_nativos_aprovados": 285,
     "testes_python_aprovados": 279,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v95."
+    "escopo": "Suíte e árvore verificadas na v96."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria96/RELATORIO.md",
+  "proxima_acao": "Verificar recuperação após interrupção de processo e concorrência.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: 12 bancos históricos e API v50 preservados.",
+  "ultimo_protocolo": {
     "versao": 96,
     "base": "a9e21cb9467fee8aa446abe6fb9b692c4d7a35ba",
     "caminho": "auditoria96/PROTOCOLO.md",
-    "sha256": "34c130b7adec2e7ec79b334b46b2ec51aff7bafaf42271a655dd26d561b6a546"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria95/RELATORIO.md",
-  "proxima_acao": "Validar bancos históricos e compatibilidade de APIs.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado com correção auditável do SHA v81; seis avaliações reproduzidas.",
-  "ultimo_protocolo": {
-    "versao": 95,
-    "base": "067fbfd7e5233d4c24c7449db8273ad8307d5fb9",
-    "caminho": "auditoria95/PROTOCOLO.md",
-    "sha256": "f1b5587addbae971b79be5d53bb4ba3ffcb7cea3ec4bc0f547c111c6ba7227f6",
-    "commit": "4814585c00fc9aeffe0ce20a0aeab6416857be35"
+    "sha256": "34c130b7adec2e7ec79b334b46b2ec51aff7bafaf42271a655dd26d561b6a546",
+    "commit": "d4de77be23bbbbcd169779c649f4275a6beeb12a"
   },
   "ultimo_candidato": {
-    "versao": 95,
-    "commit": "8e4f67fdd3306f84d416f70a069624a6d5589cd0",
-    "caminho": "auditoria95/avaliar.py",
-    "sha256": "e06fa59ee355fd963b8ad85cbc63573acad55a17a53f2b0f92dbde907d5f6e08",
+    "versao": 96,
+    "commit": "33bf66e9dd10d855a3241d42c5c962ede1e41077",
+    "caminho": "auditoria96/avaliar.py",
+    "sha256": "0591822ad595fdcb6c27543acac0d08ceedb734294310e66a61cfa0a17c4963b",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado com correção auditável do SHA v81; seis avaliações reproduzidas."
+    "portao_cientifico": "Aprovado: 12 bancos históricos e API v50 preservados."
   }
 }

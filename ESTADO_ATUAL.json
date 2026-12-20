@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v77",
+  "branch": "experimental/v78",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "67657ea0c97e9caa19f90ae28517c76dd90ff3a9",
   "versao_concluida": 77,
   "proxima_versao": 78,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "146 fontes anteriores preservados byte a byte, extensão v76 e dois novos"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 78,
+    "base": "5d8a299ab8bba521d3802524bf729aa47530f2ce",
+    "caminho": "auditoria78/PROTOCOLO.md",
+    "sha256": "55aec6099569739123b8546de5e4884d309a63b4cd708fcb62a557a61961af55"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria77/RELATORIO.md",
-  "proxima_acao": "Avaliar mais de um marcador de exceção por regra.",
+  "proxima_acao": "Ajustar vários marcadores com ganho marginal.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "FP 12→0 por estrato, TP 40→32. p95 até 0,145 ms.",

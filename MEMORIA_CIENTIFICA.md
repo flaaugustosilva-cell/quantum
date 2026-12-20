@@ -78,3 +78,5 @@ v92: Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas. 
 v93: Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas. [Relatório](auditoria93/RELATORIO.md).
 
 v94: Aprovado: equivalência 128/128 por corpus e custo pareado; v81 perde no fanout baixo. [Relatório](auditoria94/RELATORIO.md).
+
+v95: Aprovado com correção auditável do SHA v81; seis avaliações reproduzidas. [Relatório](auditoria95/RELATORIO.md).

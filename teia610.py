@@ -27,20 +27,7 @@ class Teia(Base):
         marca = self._marca_contexto61()
         self.db.execute('BEGIN')
         try:
-            grupos = self.interpretar_pergunta(pergunta)
-            sementes = set()
-            for grupo in grupos:
-                for item in grupo:
-                    msg = self._consultar_snapshot(item['pergunta'])
-                    item['mensagem'] = msg
-                    if msg['estado'] != 'ambíguo':
-                        a, _, b, _ = msg['proposicao']
-                        sementes.update(i for nome in (a, b) if (i := self.id(nome)) is not None)
-            semantica = {
-                'valor': max(min(i['mensagem']['valor'] for i in g) for g in grupos),
-                'grupos': grupos,
-                'hipotetica': any(i['interpretacao'] for g in grupos for i in g),
-            }
+            semantica, sementes = self._avaliar_sementes61(pergunta)
             estado = (dict(self._estado61) if persistir and marca == self._marca61 else {})
             estado.update(dict.fromkeys(sementes, 3))
             contexto, truncado, examinadas = [], False, 0
@@ -68,9 +55,32 @@ class Teia(Base):
                 'arestas': examinadas, 'ativos': None if truncado else len(estado),
                 'sessao_interrompida': interrompida}
 
+    def _avaliar_sementes61(self, pergunta):
+        grupos = self.interpretar_pergunta(pergunta)
+        sementes = set()
+        for grupo in grupos:
+            for item in grupo:
+                msg = self._consultar_snapshot(item['pergunta'])
+                item['mensagem'] = msg
+                if msg['estado'] != 'ambíguo':
+                    a, _, b, _ = msg['proposicao']
+                    sementes.update(i for nome in (a, b) if (i := self.id(nome)) is not None)
+        semantica = {
+            'valor': max(min(i['mensagem']['valor'] for i in g) for g in grupos),
+            'grupos': grupos,
+            'hipotetica': any(i['interpretacao'] for g in grupos for i in g),
+        }
+        return semantica, sementes
+
     def _propagar61(self, estado, rodadas, max_arestas):
+        estado, feitas, examinadas = self._propagar_esparso(estado, rodadas, max_arestas)
+        if feitas != rodadas:
+            return {}, True, examinadas
+        return estado, False, examinadas
+
+    def _propagar_esparso(self, estado, rodadas, max_arestas):
         examinadas = 0
-        for _ in range(rodadas):
+        for feitas in range(rodadas):
             # All reads are from the previous round. Decay also applies to new nodes.
             soma = defaultdict(lambda: -1, {no: v - 1 for no, v in estado.items()})
             ativos = tuple(estado)
@@ -85,7 +95,7 @@ class Teia(Base):
                     examinadas += 1
                     if examinadas > max_arestas:
                         linhas.close()
-                        return {}, True, examinadas
+                        return estado, feitas, examinadas
                     soma[b] += estado[a] if r == 'influencia' else -estado[a]
             estado = {no: min(3, v) for no, v in soma.items() if v > 0}
-        return estado, False, examinadas
+        return estado, rodadas, examinadas

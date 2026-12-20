@@ -18,6 +18,7 @@ sys.path.insert(0, str(BASE))
 from teia500 import Teia as V50
 from teia600 import Teia as V60
 from teia610 import Teia as V61
+from teia620 import Teia as V62
 
 N = 32768
 TOPOLOGIAS = ('cadeia', 'anel2', 'anel24', 'aleatorio', 'estrela')
@@ -81,7 +82,7 @@ def pico_vm_bytes():
 
 
 def executar(banco, modo, biblioteca, sessao, perguntas=PERGUNTAS):
-    cls = {'v60': V60, 'v61': V61}.get(modo, V50)
+    cls = V62 if modo.startswith('v62-') else {'v60': V60, 'v61': V61}.get(modo, V50)
     vm_inicial = pico_vm_bytes()
     t = cls(banco)
     amostras = []
@@ -93,8 +94,14 @@ def executar(banco, modo, biblioteca, sessao, perguntas=PERGUNTAS):
                 chamada = lambda: t.ciclo(q, biblioteca=biblioteca, trabalhadores=int(modo[-1]))
             elif modo == 'v60':
                 chamada = lambda: t.pesquisar(q)
-            else:
+            elif modo == 'v61':
                 chamada = lambda: t.pesquisar_contexto(q, persistir=sessao)
+            elif modo == 'v62-esparso64':
+                chamada = lambda: t.pesquisar_contexto(
+                    q, persistir=sessao, compactar=False, max_arestas=65536)
+            else:
+                chamada = lambda: t.pesquisar_contexto(
+                    q, persistir=sessao, biblioteca=biblioteca, trabalhadores=int(modo[-1]))
             w, c = time.perf_counter_ns(), time.process_time_ns()
             r = chamada()
             parede, cpu = time.perf_counter_ns() - w, time.process_time_ns() - c
@@ -109,11 +116,14 @@ def executar(banco, modo, biblioteca, sessao, perguntas=PERGUNTAS):
             amostras.append({'pergunta': q, 'parede_ns': parede, 'cpu_ns': cpu,
                              'semantica': s, 'contexto': nos, 'truncado': truncado,
                              'sessao_interrompida': r.get('sessao_interrompida', False),
-                             'arestas_examinadas': r.get('selecao', r).get('arestas')})
+                             'arestas_examinadas': r.get('selecao', r).get('arestas', r.get('arestas_esparsas')),
+                             'qualidade_contexto': r.get('qualidade_contexto'),
+                             'motor': r.get('motor'), 'motivo': r.get('motivo')})
         return {'amostras': amostras,
                 'pico_rss_bytes': pico_vm_bytes(), 'vm_inicial_bytes': vm_inicial,
                 'ru_maxrss_bytes': resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
-                'carga_snapshot_bytes': t._snapshot.bytes_dados if t._snapshot else None}
+                'carga_snapshot_bytes': (t._grafo62.bytes_dados if isinstance(t, V62) and t._grafo62
+                                         else t._snapshot.bytes_dados if t._snapshot else None)}
     finally:
         t.close()
 
@@ -123,7 +133,10 @@ def main():
     p.add_argument('biblioteca', type=Path)
     p.add_argument('--filho', nargs=3)
     p.add_argument('--escala-equivalente', action='store_true')
+    p.add_argument('--v62', action='store_true')
     args = p.parse_args()
+    modos_base = (('v50-c1', 'v50-c4', 'v61', 'v62-c1', 'v62-c4', 'v62-esparso64')
+                  if args.v62 else MODOS)
     biblioteca = str(args.biblioteca.resolve())
     if args.filho:
         banco, modo, sessao = args.filho
@@ -132,7 +145,8 @@ def main():
                          ensure_ascii=False))
         return
     if args.escala_equivalente:
-        medir_escala_equivalente(biblioteca)
+        modos = ('v50-c1', 'v50-c4', 'v61', 'v62-c1') if args.v62 else ('v50-c1', 'v50-c4', 'v61')
+        medir_escala_equivalente(biblioteca, modos)
         return
     resultados = []
     with tempfile.TemporaryDirectory(dir=BASE) as pasta:
@@ -141,7 +155,7 @@ def main():
             grafo = preparar(caminho, tipo)
             for repeticao in range(3):
                 # Rotation avoids a fixed first mode while leaving the filesystem cache warm.
-                modos = MODOS[repeticao:] + MODOS[:repeticao]
+                modos = modos_base[repeticao:] + modos_base[:repeticao]
                 for sessao in (0, 1):
                     for modo in modos:
                         bruto = subprocess.check_output(
@@ -160,7 +174,7 @@ def main():
                       'resultados': resultados}, ensure_ascii=False))
 
 
-def medir_escala_equivalente(biblioteca):
+def medir_escala_equivalente(biblioteca, modos):
     from experimental.medir_escala import preparar as preparar_v60
 
     with tempfile.TemporaryDirectory(dir=BASE) as pasta:
@@ -168,7 +182,7 @@ def medir_escala_equivalente(biblioteca):
         preparar_v60(caminho, 1_000_000)
         r = {'nos': 1_000_000, 'arestas_ativacao': 4_000_000,
              'banco_bytes': Path(caminho).stat().st_size, 'modos': {}}
-        for modo in ('v50-c1', 'v50-c4', 'v61'):
+        for modo in modos:
             bruto = subprocess.check_output(
                 [sys.executable, '-B', '-S', __file__, biblioteca,
                  '--filho', caminho, modo, '0', '--escala-equivalente'], text=True)

@@ -1,11 +1,11 @@
 """Agrega a matriz preservando repetições no arquivo bruto."""
+import argparse
 import json
+from collections import Counter
 import statistics
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
-DADOS = json.loads((PASTA / 'bruto-matriz.json').read_text())
-MODOS = ('v50-c1', 'v50-c4', 'v60', 'v61')
 REFERENCIA = (1, -1, 0, 0, 1, 1)
 
 
@@ -22,7 +22,8 @@ def resumo(grupo, bases):
         for i, (x, b) in enumerate(zip(g['amostras'], base['amostras'], strict=True)):
             semantica += x['semantica'] == b['semantica']
             corretas += x['semantica']['valor'] == REFERENCIA[i % len(REFERENCIA)]
-            contexto += not x['truncado'] and x['contexto'] == b['contexto']
+            contexto += (not x['truncado'] and x.get('qualidade_contexto') != 'aproximado'
+                         and x['contexto'] == b['contexto'])
             truncadas += x['truncado']
             obtido = {no for no, _ in x['contexto']} if not x['truncado'] else set()
             esperado = {no for no, _ in b['contexto']}
@@ -30,7 +31,7 @@ def resumo(grupo, bases):
             fp += len(obtido - esperado)
             fn += len(esperado - obtido)
     n = sum(len(g['amostras']) for g in grupo)
-    return {'primeira_mediana_ms': statistics.median(g['amostras'][0]['parede_ns'] for g in grupo) / 1e6,
+    saida = {'primeira_mediana_ms': statistics.median(g['amostras'][0]['parede_ns'] for g in grupo) / 1e6,
             'quente_mediana_ms': statistics.median(x['parede_ns'] for x in quentes) / 1e6,
             'quente_com_contexto_mediana_ms': (
                 statistics.median(x['parede_ns'] for x in completas) / 1e6 if completas else None),
@@ -42,18 +43,34 @@ def resumo(grupo, bases):
             'contexto_exato': contexto, 'truncamentos': truncadas,
             'tp': tp, 'fp': fp, 'fn': fn, 'precisao': razao(tp, tp + fp),
             'revocacao': razao(tp, tp + fn), 'f1': razao(2 * tp, 2 * tp + fp + fn)}
+    amostras = [x for g in grupo for x in g['amostras']]
+    if any(x.get('qualidade_contexto') for x in amostras):
+        saida['qualidade'] = Counter(x['qualidade_contexto'] for x in amostras)
+        saida['motores'] = Counter(x['motor'] or 'abstenção' for x in amostras)
+        transicoes = []
+        for g in grupo:
+            estreias = [x for x in g['amostras'] if x.get('motor') == 'csr']
+            if estreias:
+                transicoes.append(estreias[0]['parede_ns'] / 1e6)
+        saida['primeiro_csr_ms'] = transicoes
+        saida['carga_snapshot_max_bytes'] = max(g['carga_snapshot_bytes'] or 0 for g in grupo)
+    return saida
 
 
 if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('arquivo', nargs='?', type=Path, default=PASTA / 'bruto-matriz.json')
+    dados = json.loads(p.parse_args().arquivo.read_text())
     totais = {}
-    for tipo in dict.fromkeys(d['topologia'] for d in DADOS['resultados']):
-        linhas = [d for d in DADOS['resultados'] if d['topologia'] == tipo]
+    for tipo in dict.fromkeys(d['topologia'] for d in dados['resultados']):
+        linhas = [d for d in dados['resultados'] if d['topologia'] == tipo]
+        modos = dict.fromkeys(d['modo'] for d in linhas)
         bases = {(d['rep'], d['sessao']): d for d in linhas if d['modo'] == 'v50-c1'}
         grafo = next(d['grafo'] for d in linhas if 'grafo' in d)
         totais[tipo] = {'grafo': grafo}
         for sessao in (False, True):
             totais[tipo]['sessao' if sessao else 'reinicio'] = {
                 modo: resumo([d for d in linhas if d['modo'] == modo and d['sessao'] == sessao], bases)
-                for modo in MODOS}
-    print(json.dumps({'ambiente': DADOS['ambiente'], 'topologias': totais},
+                for modo in modos}
+    print(json.dumps({'ambiente': dados['ambiente'], 'topologias': totais},
                      indent=2, ensure_ascii=False))

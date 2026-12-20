@@ -4,13 +4,10 @@
   "sw.js"
  ],
  "origem": {
-  "commit": "68c02a09a316ba6768f770429fc51c302f9715c5",
+  "commit": "fde98d7965dffdefdc14ab903cb0922ab048da17",
   "repositorio": "flaaugustosilva-cell/universidade-pessoal-app"
  },
- "pendentes": [
-  "fonte/build_app.py",
-  "testes/unidade/sw.test.js"
- ],
+ "pendentes": [],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",
   ".gitignore": "651173b965bc297874164fdc8052f952f96b325299904e205eebcdff77c46848",
@@ -59,7 +56,7 @@
   "docs/formato-backup.md": "1151ef7b984ccba0cae2ca489915ff07a2c80d2b655faff829f679baef721ddd",
   "docs/linha-de-base-90aa013.md": "61687dd3d4ecc8b10db9babd17bd3eac57f1b43ddd12a50d2641c5dfd210d5b5",
   "docs/recuperacao.md": "0b1c841726f2b9cc7b4704fcb69ce4b3fcc3e788c5ad3d1acec55140901afadd",
-  "fonte/build_app.py": "439604880eed0858307be793fe73252e04e57238cae35a509941d96000b6de24",
+  "fonte/build_app.py": "0898812e00b7dde004384d6cd5056540ec7b0e81cfafcbb945f696c7a684cbb3",
   "fonte/build_teste.py": "f18558c5eb65c4b9fd4fe626184864cf096e9cbde243adac8bac45ac97a1714d",
   "fonte/caderno/estudiosos.md": "f404f0f1048ab931c6dae187c626e3670a4c956d68ea0ca8494c45ebeb1badde",
   "fonte/caderno/inicio.md": "df51d0946c6959d264f7c10b6ba26cdec51e7831ff2850c8c95196f5a89a5249",
@@ -104,6 +101,7 @@
   "testes/unidade/migracoes.test.js": "2118c4fa6c31469e6dd9e7bb03960737becd1af50780c1e9a9c6af6dc69be586",
   "testes/unidade/nucleo.test.js": "7715b462aa4d061403eda6722a2d9c87bff718c6bb8c52259d60682e047000f3",
   "testes/unidade/protecao.test.js": "dce53ab1e297fdb2a1e992756db869be73031ec0755c974c96ae2b3fda917b37",
+  "testes/unidade/sw.test.js": "e9acd78b46253ac4f78d581b4ec7759968cc5c3093900e8df23e0ed5e900f5b7",
   "vendor/LEIA-ME.md": "455a5de93f76337550523476b01cd071a7b72fb55e38d9ea922a2c9526a98d2c",
   "vendor/LICENCA-dados-tracos-ARPHICPL.TXT": "5590533436c70f10f2f524ee61456238c290175c6662fbe1c700b5f038a6d328",
   "vendor/LICENCA-hanzi-writer-MIT.txt": "7735d83cdf892c8db41c27103b42c89b4b63149770c1e08ae13cbbebb81da637",
@@ -159,7 +157,7 @@
   "docs/linha-de-base-90aa013.md": "61687dd3d4ecc8b10db9babd17bd3eac57f1b43ddd12a50d2641c5dfd210d5b5",
   "docs/recuperacao.md": "0b1c841726f2b9cc7b4704fcb69ce4b3fcc3e788c5ad3d1acec55140901afadd",
   "fonte/build.py": "9435694a3e393ea29cddeb9620bdcc90a18b0b95b2cf9a9f349e6f4b61fb0cdd",
-  "fonte/build_app.py": "8f0f3e9164c3ab2aab11efef12622f15b1cb46fa9c5f669f662debb7707d1ea8",
+  "fonte/build_app.py": "2513b86c3be7c1e9cbab29f7be67678cb7334ef3ab81dd162c3534edffa9e1fc",
   "fonte/build_caderno.py": "f729c8a1d4ee1ea3a22b1226b7111f9eab0e2aec4a4ba26d1f74bc55a17c3821",
   "fonte/build_teste.py": "f18558c5eb65c4b9fd4fe626184864cf096e9cbde243adac8bac45ac97a1714d",
   "fonte/caderno/estudiosos.md": "f404f0f1048ab931c6dae187c626e3670a4c956d68ea0ca8494c45ebeb1badde",
@@ -181,7 +179,7 @@
   "index.html": "bdd32de5012017aaac5743d2f2c9f6611ff88703a233a6bc7dc327bb5d55f0af",
   "manifest.webmanifest": "203362d35622afce21f65562ac0c3e86ece42a6e31a528b0640982b74862317c",
   "package.json": "6f7a0280fca8a76ea2467c2b2e35dbb94993aca3db3b2e5b45ef80832beeeea4",
-  "sw.js": "7ca49da0f4a9df8545c472efd5371c6680a0ffed8306c92932c15405c99bdddd",
+  "sw.js": "3d357080da4bddbb643bb4bc435d1e55ebb68e8e60303ad7b12438d0ba375663",
   "teste/estudos-dados.js": "5ba2cdde987bf37b62af92a8262790e27acf4cc7762e2049583256cefd99000b",
   "teste/estudos.js": "e045a0bbceea62987a679bb85637fd0f36dd8c50595dbc7bba7b578562653596",
   "teste/index.html": "787007258c8013c84badba9c92f7417c01f20432aac176a758b7c5ab0b3c1965",
@@ -207,6 +205,7 @@
   "testes/unidade/migracoes.test.js": "6819928f0711336c2a57520969dfc043090bd995c0bf610ef849ecb46da702b8",
   "testes/unidade/nucleo.test.js": "7715b462aa4d061403eda6722a2d9c87bff718c6bb8c52259d60682e047000f3",
   "testes/unidade/protecao.test.js": "78f0abf20224a09cc9b4d2d7d3e0aff7b0b07d73f2312b1e59c0c3f42b43a893",
+  "testes/unidade/sw.test.js": "e9acd78b46253ac4f78d581b4ec7759968cc5c3093900e8df23e0ed5e900f5b7",
   "vendor/LEIA-ME.md": "455a5de93f76337550523476b01cd071a7b72fb55e38d9ea922a2c9526a98d2c",
   "vendor/LICENCA-dados-tracos-ARPHICPL.TXT": "5590533436c70f10f2f524ee61456238c290175c6662fbe1c700b5f038a6d328",
   "vendor/LICENCA-hanzi-writer-MIT.txt": "7735d83cdf892c8db41c27103b42c89b4b63149770c1e08ae13cbbebb81da637",

@@ -8,9 +8,9 @@
   "versao_concluida": 69,
   "proxima_versao": 70,
   "versao_limite": 70,
-  "fase": "planejamento",
+  "fase": "programacao",
   "status": "pronto",
-  "tentativas_versao": 0,
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "131 fontes anteriores preservados e 2 adicionados; suíte completa v69"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 70,
+    "base": "a82bfb5085489dee053da10894a1b6c7f3349ad2",
+    "caminho": "auditoria70/PROTOCOLO.md",
+    "sha256": "2545295cdb6e37662c81de61ba6c7eb4dd011a83dfa4e0ac1f153eb0918bcd34"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria69/RELATORIO.md",
-  "proxima_acao": "Pré-registrar v70: avaliação combinada, ablações, custos e consolidação do lote.",
+  "proxima_acao": "Implementar composição opt-in v70 e consolidar lote após avaliação.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "1.358 consultas exatas e 64/64 conflitos. p50 1.003 µs contra 106 µs no replay em memória. Opt-in.",

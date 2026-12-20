@@ -4,48 +4,43 @@
   "branch": "experimental/v92",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "067fd914b8f31dbde8f825ecd9bcbe240363ad4d",
-  "versao_concluida": 91,
-  "proxima_versao": 92,
+  "ultimo_codigo_validado": "13260943c7944f0c8e9ea3c4f2b9892b6289fc5c",
+  "versao_concluida": 92,
+  "proxima_versao": 93,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 173,
-    "testes_nativos_aprovados": 284,
-    "testes_python_aprovados": 278,
+    "fontes_raiz_verificadas": 175,
+    "testes_nativos_aprovados": 285,
+    "testes_python_aprovados": 279,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v91."
+    "escopo": "Suíte e árvore verificadas na v92."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria92/RELATORIO.md",
+  "proxima_acao": "Medir lacunas, vieses de proveniência e mudanças de distribuição.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas.",
+  "ultimo_protocolo": {
     "versao": 92,
     "base": "5894cc46d7056f5923e40993f3f0e3f27c910467",
     "caminho": "auditoria92/PROTOCOLO.md",
-    "sha256": "e7e8bd671b1f2753f961d6e534b114c4e587e729150afd24a700b55c88480297"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria91/RELATORIO.md",
-  "proxima_acao": "Implementar busca de caminho com orçamento explícito.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo.",
-  "ultimo_protocolo": {
-    "versao": 91,
-    "base": "2b7a9cebcdc8884f0ca7eb673ad9693d858ffc86",
-    "caminho": "auditoria91/PROTOCOLO.md",
-    "sha256": "db4636cfe96997cba288f1848e6fd8f4b025abaf63ffb3a8087015c83d428c92",
-    "commit": "94a685cac83aebc186e71ace6a9cf1b4383d929f"
+    "sha256": "e7e8bd671b1f2753f961d6e534b114c4e587e729150afd24a700b55c88480297",
+    "commit": "fff61954219ea98643e6e7bee0437458dd223d71"
   },
   "ultimo_candidato": {
-    "versao": 91,
-    "commit": "067fd914b8f31dbde8f825ecd9bcbe240363ad4d",
-    "caminho": "auditoria91/avaliar.py",
-    "sha256": "15bc880540de1df53f1fcf0ac9ff4aac37bf135e759b68da11854ca12416bfac",
+    "versao": 92,
+    "commit": "13260943c7944f0c8e9ea3c4f2b9892b6289fc5c",
+    "caminho": "teia920.py",
+    "sha256": "18c1f98cc87528521a7658c009fdddbc6896f6951a7364fdb5b857fb44747158",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo."
+    "portao_cientifico": "Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas."
   }
 }

@@ -1,0 +1,3458 @@
+[
+  {
+    "perfil": "cadeia",
+    "caso": 0,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 0,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 0,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 1,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 1,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 1,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 2,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 2,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 2,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 3,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 3,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 3,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 4,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 4,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 4,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 5,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 5,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 5,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 6,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 6,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 6,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 7,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 7,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 7,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 8,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 8,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 8,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 9,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 9,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 9,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 10,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 10,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 10,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 11,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 11,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 11,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 12,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 12,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 12,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 13,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 13,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 13,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 14,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 14,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 14,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 15,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 15,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 15,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 16,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 16,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 16,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 17,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 17,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 17,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 10,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 18,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 18,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 18,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 19,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 19,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 19,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 20,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 20,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 20,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 21,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 21,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 21,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 22,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 22,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 22,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 23,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 23,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 23,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 24,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 24,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 24,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 25,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 25,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 25,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 10,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 26,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 26,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 26,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 27,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 27,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 27,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 28,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 28,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 28,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 29,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 29,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 29,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 30,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 30,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 30,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 31,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 31,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 31,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 32,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 32,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 32,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 33,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 33,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 33,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 34,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 34,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 34,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 35,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 35,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 35,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 9,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 36,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 36,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 36,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 37,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 37,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 37,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 38,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 38,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 38,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 39,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 39,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 39,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 40,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 40,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 40,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 41,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 41,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 41,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 42,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 42,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 42,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 43,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 43,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 43,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 11,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 44,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 44,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 44,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 45,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 45,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 45,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 46,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 46,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 46,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 47,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 47,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 47,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 48,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 48,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 48,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 49,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 49,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 49,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 50,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 50,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 50,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 51,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 51,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 51,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 52,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 52,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 52,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 53,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 53,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 53,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 54,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 54,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 54,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 55,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 55,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 6,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 55,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 6,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 56,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 56,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 56,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 57,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 57,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 57,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 58,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 58,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 58,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 59,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 59,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 59,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 60,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 60,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 60,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 61,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 61,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 61,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 62,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 62,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 62,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 63,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 63,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "cadeia",
+    "caso": 63,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 0,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 0,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 0,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 1,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 1,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 1,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 2,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 2,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 2,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 3,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 3,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 3,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 4,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 4,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 4,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 5,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 5,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 5,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 6,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 6,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 6,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 7,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 7,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 7,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 8,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 8,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 8,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 9,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 9,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 9,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 9,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 10,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 10,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 10,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 11,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 11,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 11,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 9,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 12,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 12,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 12,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 13,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 13,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 13,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 14,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 14,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 14,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 7,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 15,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 15,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 15,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 11,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 16,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 16,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 16,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 17,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 17,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 17,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 18,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 18,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 18,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 19,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 19,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 19,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 20,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 20,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 20,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 21,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 21,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 21,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 22,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 22,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 22,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 23,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 23,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 23,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 9,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 24,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 24,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 24,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 25,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 25,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 25,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 26,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 26,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 26,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 27,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 27,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 27,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 28,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 28,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 28,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 29,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 29,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 29,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 2,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 30,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 30,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 30,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 10,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 31,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 31,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 31,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 32,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 32,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 32,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 33,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 33,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 33,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "derivada",
+    "expansoes": 10,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 34,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 34,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 34,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 35,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 35,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 35,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 36,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 36,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 36,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 37,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 37,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 37,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 38,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 38,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 38,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "derivada",
+    "expansoes": 5,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 39,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 39,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 39,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 40,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 40,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 40,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 41,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 41,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 41,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 42,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 42,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 42,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 17,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 43,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 43,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 6,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 43,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 6,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 44,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 44,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 44,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 45,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 45,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 45,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 46,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 46,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 46,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 47,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 47,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 47,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 11,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 48,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 48,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 48,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 49,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 49,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 49,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 50,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 50,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 50,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 51,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 51,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 51,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "derivada",
+    "expansoes": 8,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 52,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 52,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 52,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 53,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 53,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 53,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 54,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 54,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 54,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "derivada"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 55,
+    "orcamento": 1,
+    "passos": 7,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 55,
+    "orcamento": 8,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 55,
+    "orcamento": 4096,
+    "passos": 7,
+    "estado": "desconhecida",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 56,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 56,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 56,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 57,
+    "orcamento": 1,
+    "passos": 3,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 57,
+    "orcamento": 8,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 57,
+    "orcamento": 4096,
+    "passos": 3,
+    "estado": "derivada",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 58,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 58,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 58,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 59,
+    "orcamento": 1,
+    "passos": 6,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 59,
+    "orcamento": 8,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 59,
+    "orcamento": 4096,
+    "passos": 6,
+    "estado": "derivada",
+    "expansoes": 6,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 60,
+    "orcamento": 1,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 60,
+    "orcamento": 8,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 60,
+    "orcamento": 4096,
+    "passos": 8,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 61,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 61,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 61,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "derivada",
+    "expansoes": 4,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 62,
+    "orcamento": 1,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 62,
+    "orcamento": 8,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 62,
+    "orcamento": 4096,
+    "passos": 4,
+    "estado": "desconhecida",
+    "expansoes": 0,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 63,
+    "orcamento": 1,
+    "passos": 5,
+    "estado": "limite",
+    "expansoes": 1,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 63,
+    "orcamento": 8,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  },
+  {
+    "perfil": "ciclo",
+    "caso": 63,
+    "orcamento": 4096,
+    "passos": 5,
+    "estado": "desconhecida",
+    "expansoes": 3,
+    "base_dois": "desconhecida"
+  }
+]

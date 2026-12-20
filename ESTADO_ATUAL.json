@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v78",
+  "branch": "experimental/v79",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "e26366635925c52cd4302822a703732ef17bf0ee",
   "versao_concluida": 78,
   "proxima_versao": 79,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "148 fontes anteriores preservados byte a byte, extração v75 e dois novos"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 79,
+    "base": "f80af7eb9d473a02b0b75e0e40863186208a0e86",
+    "caminho": "auditoria79/PROTOCOLO.md",
+    "sha256": "fe40b3f8d8eb4cbe7a64b90a52ae8e6c48c2d9b7d1a448ad829605fab19fb90e"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria78/RELATORIO.md",
-  "proxima_acao": "Validar transferência de regra por sondas de domínio.",
+  "proxima_acao": "Implementar transferência com revalidação das sondas.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "FP 16→4 por estrato, 32/32 TP mantidos; p95 até 0,200 ms.",

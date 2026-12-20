@@ -64,6 +64,8 @@ class BasePorta(unittest.TestCase):
                                    familia=FAMILIA).iniciar()
 
     def abrir(self, **opcoes):
+        # Auditoria sempre em pasta temporária: nunca no dados/ real (sentinela no Windows).
+        opcoes.setdefault("arquivo_auditoria", os.path.join(self._tmp.name, "auditoria.jsonl"))
         self.porta = PG.PortaGuardiao({}, endereco=self.endereco, familia=FAMILIA, pasta=self.pasta, **opcoes)
         return self.porta
 
@@ -399,7 +401,8 @@ class TestNuvem(unittest.TestCase):
                 porta.preparar_envio_nuvem("plano_b", "groq", "a" * 64, "m")
 
     def test_ferramentas_so_leitura(self):
-        porta = PG.PortaGuardiao({}, endereco="x", pasta=tempfile.gettempdir())
+        porta = PG.PortaGuardiao({}, endereco="x", pasta=tempfile.gettempdir(),
+                                 arquivo_auditoria=os.path.join(tempfile.gettempdir(), "qg-teste-aud.jsonl"))
         with self.assertRaises(TypeError):
             porta.ferramentas()["y"] = 2
 

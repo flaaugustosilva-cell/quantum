@@ -4,7 +4,7 @@
   "branch": "experimental/v84",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "85d9ec5457c1dee3715ff9a4afd0b93d6717ef4e",
+  "ultimo_codigo_validado": "f55a097df3fc4b8e4ea881047235da823b8b526b",
   "versao_concluida": 84,
   "proxima_versao": 85,
   "versao_limite": 100,
@@ -16,8 +16,8 @@
     "python": "3.12.14",
     "gcc": "14.2.0",
     "fontes_raiz_verificadas": 163,
-    "testes_nativos_aprovados": 277,
-    "testes_python_aprovados": 271,
+    "testes_nativos_aprovados": 278,
+    "testes_python_aprovados": 272,
     "testes_python_ignorados": 6,
     "escopo": "160 fontes anteriores preservados byte a byte, extração v81 e dois novos"
   },
@@ -27,7 +27,7 @@
   "proxima_acao": "Consolidar custo de ingestão durável e leitura sob orçamento comum.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Adaptação 1,80× cache no estável, dentro do limite em revisões; sem divergências.",
+  "ultimo_resultado_cientifico": "Correção preserva SQL com >65.536 chaves. Sessão estável 1,64× cache, resultado composto negativo.",
   "ultimo_protocolo": {
     "versao": 84,
     "base": "426f39a375e6798d009f0a237af51d2a193596b3",
@@ -37,10 +37,10 @@
   },
   "ultimo_candidato": {
     "versao": 84,
-    "commit": "85d9ec5457c1dee3715ff9a4afd0b93d6717ef4e",
+    "commit": "f55a097df3fc4b8e4ea881047235da823b8b526b",
     "caminho": "teia840.py",
-    "sha256": "37cbe09b531e66bc9605ebca312f95d6e20c8fecd5063ad7a9906cc473fd93bd",
-    "portao_tecnico": "aprovado",
+    "sha256": "f7bb6dc39c0d255f1532311fc60ea1d672e9510ba2dfeec1b898cf4fcf028f40",
+    "portao_tecnico": "aprovado após corrigir contexto acima do limite da fotografia",
     "portao_cientifico": "hipótese composta não confirmada; opt-in"
   }
 }

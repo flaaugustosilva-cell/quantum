@@ -56,3 +56,5 @@ v82: fotografia em memória baixou p50 de lotes aquecidos em 95,0% e 90,4%. Cons
 v83: cache LRU reduziu p50 em 96,9% e 96,8% com invalidação local e WAL. p95 de reconstrução subiu. [Relatório](auditoria83/RELATORIO.md).
 
 v84: política adaptativa ajuda sob revisões, mas leva 1,80× do cache imediato em sessão estável. [Relatório](auditoria84/RELATORIO.md).
+
+v84 segunda candidata: fallback SQL preserva consultas acima do limite de fotografia. Repetição confirma resultado composto negativo. [Correção](auditoria84/RELATORIO.md).

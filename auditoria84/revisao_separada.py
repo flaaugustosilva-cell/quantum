@@ -1,10 +1,11 @@
-"""Controles de 85d9ec5. Reprodução: PYTHONPATH=. python -B -S auditoria84/revisao_separada.py."""
+"""Controles de 85d9ec5 e reteste do fallback em f55a097. Reprodução: PYTHONPATH=. python -B -S auditoria84/revisao_separada.py."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
 import unittest
+from unittest.mock import patch
 
 from teia740 import RegraDeComposicao
 from teia810 import RegistroIndexado
@@ -87,19 +88,42 @@ class ControlesAdaptativo(unittest.TestCase):
         self.assertEqual(reg.consultar_derivacao_indexada(CHAVE, [R]), depois)
         self.assertFalse(reg._db.in_transaction)
 
-    def test_limite_herdado_da_fotografia_apos_transicao(self):
-        # Caracteriza a limitação de domínio observada na candidata congelada.
+    def test_fallback_apos_transicao_e_retentativa_na_nova_geracao(self):
         with closing(RegistroAdaptativo()) as reg:
             for inicio in range(0, 65537, 128):
                 reg.observar_lote((str(i), ("C", "a", "x", str(i)), -1, "F")
                                  for i in range(inicio, min(inicio + 128, 65537)))
             chave = ("C", "a", "x", "0")
-            for _ in range(2):
-                lote = reg.consultar_lote_adaptativo("C", [chave] * 128, ())
-                self.assertTrue(all(item.estado == "refutada" for item in lote))
-            with self.assertRaisesRegex(ValueError, "Limite de chaves da fotografia"):
-                reg.consultar_lote_adaptativo("C", [chave], ())
-            self.assertEqual(reg.consultar_lote_sql("C", [chave], ())[0].estado, "refutada")
+            esperado = reg.consultar_lote_sql("C", [chave], ())
+            with patch.object(reg, "fotografar_contexto", wraps=reg.fotografar_contexto) as captura:
+                for _ in range(2):
+                    self.assertEqual(reg.consultar_lote_adaptativo("C", [chave] * 128, ()),
+                                     esperado * 128)
+                captura.assert_not_called()
+
+                # A primeira tentativa falha internamente e usa SQL. O limite é
+                # lembrado durante esta geração para evitar recapturas caras.
+                for _ in range(3):
+                    self.assertEqual(reg.consultar_lote_adaptativo("C", [chave], ()), esperado)
+                captura.assert_called_once_with("C")
+                self.assertNotIn("C", reg._cache_fotos)
+                self.assertIsNone(reg._demanda["C"])
+
+                # Remover a última chave de apoio deixa exatamente 65.536
+                # chaves ativas, e uma nova geração admite fotografia.
+                reg.revisar("off", "65536", ativa=False, autor="A", motivo="revisão")
+                for _ in range(2):
+                    self.assertEqual(reg.consultar_lote_adaptativo("C", [chave] * 128, ()),
+                                     esperado * 128)
+                self.assertEqual(captura.call_count, 1)
+                with patch.object(reg, "fotografar_contexto", side_effect=ValueError("outro erro")):
+                    with self.assertRaisesRegex(ValueError, "outro erro"):
+                        reg.consultar_lote_adaptativo("C", [chave], ())
+                self.assertEqual(reg.consultar_lote_adaptativo("C", [chave], ()), esperado)
+                self.assertEqual(captura.call_count, 2)
+                self.assertEqual(len(reg._cache_fotos["C"]._estados), 65536)
+                self.assertEqual(reg.consultar_lote_adaptativo("C", [chave], ()), esperado)
+                self.assertEqual(captura.call_count, 2)
 
     def test_limite_lexical_do_lote_equivale_a_v81(self):
         with closing(RegistroAdaptativo()) as reg:

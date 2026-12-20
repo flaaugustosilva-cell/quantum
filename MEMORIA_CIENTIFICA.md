@@ -42,3 +42,5 @@ v75: aprendizagem supervisionada de marcador de exceção sob regras explícitas
 v76: 48/48 alternativas recuperadas sem falso apoio nos 64 controles negativos. p95 0,461 ms. [Relatório](auditoria76/RELATORIO.md).
 
 v77: marcador explícito reduziu FP de 12 a zero por estrato e TP de 40 a 32. p95 até 0,145 ms. [Relatório](auditoria77/RELATORIO.md).
+
+v78: 2 mecanismos aprendidos, FP 16→4 e TP 32/32 por domínio. p95 até 0,200 ms. [Relatório](auditoria78/RELATORIO.md).

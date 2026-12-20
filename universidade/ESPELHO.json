@@ -7,7 +7,12 @@
   "commit": "3ff2644ab422367058ebf34430d6f7346044e55c",
   "repositorio": "flaaugustosilva-cell/universidade-pessoal-app"
  },
- "pendentes": [],
+ "pendentes": [
+  "app/universidade.js",
+  "testes/navegador/backup.test.js",
+  "testes/navegador/conta.test.js",
+  "testes/navegador/plano-dia.test.js"
+ ],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",
   ".gitignore": "651173b965bc297874164fdc8052f952f96b325299904e205eebcdff77c46848",

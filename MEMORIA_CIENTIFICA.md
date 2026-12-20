@@ -62,3 +62,5 @@ v84 segunda candidata: fallback SQL preserva consultas acima do limite de fotogr
 v85: lote durável reduz soma das escritas em 87,0% e 91,4% em dois perfis sob as mesmas configurações SQLite. 36.864 respostas equivalentes. [Relatório](auditoria85/RELATORIO.md).
 
 v86: substituição atômica preservou histórico e fontes com 2.880 contagens exatas. As duas escritas sequenciais expuseram 192 estados intermediários. [Relatório](auditoria86/RELATORIO.md).
+
+v87: agrupamento explícito recuperou 20/20 casos de amplificação por domínio. Correlações ocultas permaneceram problemáticas. [Relatório](auditoria87/RELATORIO.md).

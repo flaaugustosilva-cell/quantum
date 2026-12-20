@@ -4,48 +4,43 @@
   "branch": "experimental/v87",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "32b2b9a6b4c9c22a42bcb3a7c2f6c30c37d5e367",
-  "versao_concluida": 86,
-  "proxima_versao": 87,
+  "ultimo_codigo_validado": "7957c9bd0a353de2d226b422837c073e4fc09f3f",
+  "versao_concluida": 87,
+  "proxima_versao": 88,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 165,
-    "testes_nativos_aprovados": 280,
-    "testes_python_aprovados": 274,
+    "fontes_raiz_verificadas": 167,
+    "testes_nativos_aprovados": 281,
+    "testes_python_aprovados": 275,
     "testes_python_ignorados": 6,
-    "escopo": "163 fontes anteriores preservados byte a byte e dois novos"
+    "escopo": "Suíte e árvore verificadas na v87."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria87/RELATORIO.md",
+  "proxima_acao": "Avaliar revisão reversível de hipóteses contraditas.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: 20/20 amplificações corrigidas por domínio, quatro correlações ocultas ainda erradas.",
+  "ultimo_protocolo": {
     "versao": 87,
     "base": "5e3d8bf4133827211714cfa9400703595fb54efc",
     "caminho": "auditoria87/PROTOCOLO.md",
-    "sha256": "bfacb38f660f294671a176454b76d25a39a0030563fd2455b9674646dbbe771d"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria86/RELATORIO.md",
-  "proxima_acao": "Implementar agregação por unidade de proveniência declarada.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "2.880 contagens exatas; substituição atômica preserva fontes e não expõe janela intermediária.",
-  "ultimo_protocolo": {
-    "versao": 86,
-    "base": "292078c46db9a6cfcf175a3f29504239a237ba83",
-    "caminho": "auditoria86/PROTOCOLO.md",
-    "sha256": "b7c1197d76c0e3b582c6d5e4b06e474d42e39560a088a2dfc55f9f9197fbf36d",
-    "commit": "0babf977c4cd3394a64b7a7df0990e841d01df79"
+    "sha256": "bfacb38f660f294671a176454b76d25a39a0030563fd2455b9674646dbbe771d",
+    "commit": "8d246ad2a9585ce956713f19c877c17e9343c1e8"
   },
   "ultimo_candidato": {
-    "versao": 86,
-    "commit": "32b2b9a6b4c9c22a42bcb3a7c2f6c30c37d5e367",
-    "caminho": "teia860.py",
-    "sha256": "816c5e9dd42f97b9111cfd1de853ffe814502b8b11618a88b5dca35a5955abe4",
+    "versao": 87,
+    "commit": "7957c9bd0a353de2d226b422837c073e4fc09f3f",
+    "caminho": "teia870.py",
+    "sha256": "163951d5d66c37450af81258340c4c3b63504024b902d1c736a7235d30f5b45d",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "aprovado; opt-in"
+    "portao_cientifico": "Aprovado: 20/20 amplificações corrigidas por domínio, quatro correlações ocultas ainda erradas."
   }
 }

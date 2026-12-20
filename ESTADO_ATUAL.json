@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v80",
+  "branch": "experimental/v81",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "61d5c524eaf49c8cd6086618da9f8f994be8ef57",
   "versao_concluida": 80,
   "proxima_versao": 81,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "152 fontes anteriores preservados byte a byte, extração v79 e dois novos"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 81,
+    "base": "36562955ed8416756be3a5b835fa10a9e469198f",
+    "caminho": "auditoria81/PROTOCOLO.md",
+    "sha256": "89b64a0c7674383fe770d9dcd6aa7c9f7d70c756281011ef3a4dca0975fc2763"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria80/RELATORIO.md",
-  "proxima_acao": "Medir e limitar custo de triagem em fanout extremo.",
+  "proxima_acao": "Indexar a fronteira elegível da inferência.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "TP 24/24 e FP 32→8 por domínio; ablações 20 FP; p95 até 0,249 ms.",

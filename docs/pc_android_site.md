@@ -16,3 +16,10 @@ Os estudos ficam guardados em cada aparelho. Para levar de um para outro, use
 **Salvar cópia** num e **Restaurar** no outro.
 
 A janela do núcleo cognitivo (`python janela.py`) continua como modo avançado no PC.
+
+## Atualizações (P3, 20/12/2026)
+
+Não há nada para fazer. Com internet, o app sempre abre a versão mais nova (rede primeiro). A cada publicação, o
+app guarda no aparelho o conjunto inteiro da versão nova (`sw.js`, cache `universidade-<versão>`) e só então apaga
+o antigo; sem internet, ele usa a última versão completa, nunca uma mistura. Os dados de estudo ficam fora desse
+cache e não são tocados pela atualização. Se algo parecer antigo, feche e abra o app uma vez com internet.

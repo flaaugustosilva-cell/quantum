@@ -8,9 +8,11 @@
   "repositorio": "flaaugustosilva-cell/universidade-pessoal-app"
  },
  "pendentes": [
+  "app/consulta.js",
   "app/universidade.js",
   "testes/navegador/backup.test.js",
   "testes/navegador/conta.test.js",
+  "testes/navegador/imagem.test.js",
   "testes/navegador/plano-dia.test.js"
  ],
  "privado": {

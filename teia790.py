@@ -43,24 +43,28 @@ class RegistroComTransferencia(RegistroMultimarcador):
             resultado = self._derivar_snapshot(chave, (plano.regra,))
             if resultado.prova is None:
                 return Transferencia(resultado.estado)
-            for sonda in plano.sondas:
-                referencia = (plano.referencias[0], *sonda)
-                esperado = self.consultar(referencia).estado
-                if esperado not in ('sustentada', 'refutada'):
-                    return Transferencia('referencia_indeterminada', falha=referencia)
-                for contexto in plano.referencias[1:]:
-                    k = (contexto, *sonda)
-                    if self.consultar(k).estado != esperado:
-                        return Transferencia('referencia_divergente', falha=k)
-                destino = (chave[0], *sonda)
-                observado = self.consultar(destino).estado
-                if observado != esperado:
-                    estado = ('alvo_indeterminado' if observado in ('desconhecida', 'contraditória')
-                              else 'alvo_divergente')
-                    return Transferencia(estado, falha=destino)
-            return Transferencia('derivada', resultado.prova)
+            return self._falha_sondas_snapshot(chave[0], plano) or Transferencia('derivada', resultado.prova)
         finally:
             self._db.rollback()
+
+
+    def _falha_sondas_snapshot(self, alvo, plano):
+        for sonda in plano.sondas:
+            referencia = (plano.referencias[0], *sonda)
+            esperado = self.consultar(referencia).estado
+            if esperado not in ('sustentada', 'refutada'):
+                return Transferencia('referencia_indeterminada', falha=referencia)
+            for contexto in plano.referencias[1:]:
+                k = (contexto, *sonda)
+                if self.consultar(k).estado != esperado:
+                    return Transferencia('referencia_divergente', falha=k)
+            destino = (alvo, *sonda)
+            observado = self.consultar(destino).estado
+            if observado != esperado:
+                estado = ('alvo_indeterminado' if observado in ('desconhecida', 'contraditória')
+                          else 'alvo_divergente')
+                return Transferencia(estado, falha=destino)
+        return None
 
 
 class Teia(Base):

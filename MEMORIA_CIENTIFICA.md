@@ -74,3 +74,5 @@ v90: Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra. [Relat�
 v91: Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo. [Relatório](auditoria91/RELATORIO.md).
 
 v92: Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas. [Relatório](auditoria92/RELATORIO.md).
+
+v93: Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas. [Relatório](auditoria93/RELATORIO.md).

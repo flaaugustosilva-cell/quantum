@@ -4,13 +4,13 @@
   "branch": "experimental/v93",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "13260943c7944f0c8e9ea3c4f2b9892b6289fc5c",
-  "versao_concluida": 92,
-  "proxima_versao": 93,
+  "ultimo_codigo_validado": "5f4ebf9068808e091cebeac19f2d656d43153afc",
+  "versao_concluida": 93,
+  "proxima_versao": 94,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -19,33 +19,28 @@
     "testes_nativos_aprovados": 285,
     "testes_python_aprovados": 279,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v92."
+    "escopo": "Suíte e árvore verificadas na v93."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria93/RELATORIO.md",
+  "proxima_acao": "Comparar capacidades e custos num corpus comum.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas.",
+  "ultimo_protocolo": {
     "versao": 93,
     "base": "dc597f9a6924702be846829d38df14d76f029691",
     "caminho": "auditoria93/PROTOCOLO.md",
-    "sha256": "44949b0b964c6d6bbaaed222c77bebc279fd44185a7b640df8bf2e42754f2ad0"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria92/RELATORIO.md",
-  "proxima_acao": "Medir lacunas, deriva e cadastro de fontes incorreto.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas.",
-  "ultimo_protocolo": {
-    "versao": 92,
-    "base": "5894cc46d7056f5923e40993f3f0e3f27c910467",
-    "caminho": "auditoria92/PROTOCOLO.md",
-    "sha256": "e7e8bd671b1f2753f961d6e534b114c4e587e729150afd24a700b55c88480297",
-    "commit": "fff61954219ea98643e6e7bee0437458dd223d71"
+    "sha256": "44949b0b964c6d6bbaaed222c77bebc279fd44185a7b640df8bf2e42754f2ad0",
+    "commit": "b2a3ddf6222006b577974b54e02f91a66c161239"
   },
   "ultimo_candidato": {
-    "versao": 92,
-    "commit": "13260943c7944f0c8e9ea3c4f2b9892b6289fc5c",
-    "caminho": "teia920.py",
-    "sha256": "18c1f98cc87528521a7658c009fdddbc6896f6951a7364fdb5b857fb44747158",
+    "versao": 93,
+    "commit": "5f4ebf9068808e091cebeac19f2d656d43153afc",
+    "caminho": "auditoria93/avaliar.py",
+    "sha256": "2c52a520192428b136889e505bbbb2fe902fb0bee1cbca54882d595cd3c5c95c",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas."
+    "portao_cientifico": "Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas."
   }
 }

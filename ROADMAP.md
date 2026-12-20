@@ -22,3 +22,7 @@ A v72 testou triagem por grau e registrou resultado composto negativo. A v73 ati
 ## Extensão v74
 
 A composição contextual com prova revisável atingiu o marco de ganho de cobertura e qualidade sob regras explícitas. A execução encerrou na v74. [Relatório de inferência contextual](auditoria74/RELATORIO.md).
+
+## Extensão v75
+
+O aprendizado supervisionado de um marcador de exceção cumpriu o marco pré-registrado em dois domínios retidos. A execução encerrou na v75. [Relatório de exceção contextual](auditoria75/RELATORIO.md).

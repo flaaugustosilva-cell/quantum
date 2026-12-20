@@ -86,3 +86,5 @@ v96: Aprovado: 12 bancos históricos e API v50 preservados. [Relatório](auditor
 v97: Aprovado: 24 recuperações e 12 leituras WAL sem divergência. [Relatório](auditoria97/RELATORIO.md).
 
 v98: Aprovado: 147.456 respostas exatas e fallback verificado perto do limite. [Relatório](auditoria98/RELATORIO.md).
+
+v99: Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidências repetidas em árvore limpa. [Relatório](auditoria99/RELATORIO.md).

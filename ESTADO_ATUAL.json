@@ -4,48 +4,43 @@
   "branch": "experimental/v99",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "9f30f9bf515c08b97a965e1b19c3435f73a1499b",
-  "versao_concluida": 98,
-  "proxima_versao": 99,
+  "ultimo_codigo_validado": "2c7fb9ecdcb424ba15d9d031c8376f7fbef1f64b",
+  "versao_concluida": 99,
+  "proxima_versao": 100,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 175,
-    "testes_nativos_aprovados": 285,
-    "testes_python_aprovados": 279,
+    "fontes_raiz_verificadas": 177,
+    "testes_nativos_aprovados": 286,
+    "testes_python_aprovados": 280,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v98."
+    "escopo": "Suíte e árvore verificadas na v99."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria99/RELATORIO.md",
+  "proxima_acao": "Publicar consolidado, manifesto e checkpoint final.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidências repetidas em árvore limpa.",
+  "ultimo_protocolo": {
     "versao": 99,
     "base": "a2430b32410aef7f605164b915651bf8d2455b63",
     "caminho": "auditoria99/PROTOCOLO.md",
-    "sha256": "23c835b8ceb1ec497819a67b8614751f945c28ebeafa8e2bc70259146ecdc70f"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria98/RELATORIO.md",
-  "proxima_acao": "Congelar ponto de entrada v100 e repetir controles independentes.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado: 147.456 respostas exatas e fallback verificado perto do limite.",
-  "ultimo_protocolo": {
-    "versao": 98,
-    "base": "f4732da7a11cadcd1e262e864236cece18e171a4",
-    "caminho": "auditoria98/PROTOCOLO.md",
-    "sha256": "a8022a6b24cd352a8c86c07477e485521d11ed609cfaae3a2a019d44b05d1297",
-    "commit": "27469cb47f58341fb21290d3a1130e040562febb"
+    "sha256": "23c835b8ceb1ec497819a67b8614751f945c28ebeafa8e2bc70259146ecdc70f",
+    "commit": "f3e94b1161715ef3c064016a0c397ba690629358"
   },
   "ultimo_candidato": {
-    "versao": 98,
-    "commit": "9f30f9bf515c08b97a965e1b19c3435f73a1499b",
-    "caminho": "auditoria98/avaliar.py",
-    "sha256": "2dcbbb952c91c0fd1f7ef0c7e74c7d55f202f2e4480c74546855dc035258ae36",
+    "versao": 99,
+    "commit": "2c7fb9ecdcb424ba15d9d031c8376f7fbef1f64b",
+    "caminho": "teia1000.py",
+    "sha256": "b3fdd0f5ee18f25608fc8fa06424df93d340b91227fc3fd97d92a9f61cf64026",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado: 147.456 respostas exatas e fallback verificado perto do limite."
+    "portao_cientifico": "Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidências repetidas em árvore limpa."
   }
 }

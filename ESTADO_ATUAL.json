@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v85",
+  "branch": "experimental/v86",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "874b31a7ca3c1dfd7ac7e6d2104d638463a4a282",
   "versao_concluida": 85,
   "proxima_versao": 86,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "163 fontes Python/C de raiz preservados; v85 adiciona avaliador de custo"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 86,
+    "base": "292078c46db9a6cfcf175a3f29504239a237ba83",
+    "caminho": "auditoria86/PROTOCOLO.md",
+    "sha256": "b7c1197d76c0e3b582c6d5e4b06e474d42e39560a088a2dfc55f9f9197fbf36d"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria85/RELATORIO.md",
-  "proxima_acao": "Medir conservação em aprendizagem contínua e substituição revisável sob deriva.",
+  "proxima_acao": "Implementar substituição explícita atômica sob deriva.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Escrita em lote −87,0% e −91,4%; 36.864 consultas equivalentes.",

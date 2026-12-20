@@ -40,3 +40,5 @@ v74: composição de duas premissas no mesmo contexto, com prova ativa e retirad
 v75: aprendizagem supervisionada de marcador de exceção sob regras explícitas. Em dois domínios retidos, FP 20→4, F1 0,783→0,947 e revocação preservada em 100%. Cobertura 71,4%, risco entre aceitas 10,0%; as quatro exceções sem marcador por domínio permaneceram indevidamente aceitas. p95 até 0,139 ms com 8.192 observações. Marco atingido e API opt-in. [Relatório](auditoria75/RELATORIO.md).
 
 v76: 48/48 alternativas recuperadas sem falso apoio nos 64 controles negativos. p95 0,461 ms. [Relatório](auditoria76/RELATORIO.md).
+
+v77: marcador explícito reduziu FP de 12 a zero por estrato e TP de 40 a 32. p95 até 0,145 ms. [Relatório](auditoria77/RELATORIO.md).

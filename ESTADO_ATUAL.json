@@ -4,48 +4,43 @@
   "branch": "experimental/v84",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "1ca151be0101492fa8c6b681ee810c06db409cb3",
-  "versao_concluida": 83,
-  "proxima_versao": 84,
+  "ultimo_codigo_validado": "85d9ec5457c1dee3715ff9a4afd0b93d6717ef4e",
+  "versao_concluida": 84,
+  "proxima_versao": 85,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 161,
-    "testes_nativos_aprovados": 276,
-    "testes_python_aprovados": 270,
+    "fontes_raiz_verificadas": 163,
+    "testes_nativos_aprovados": 277,
+    "testes_python_aprovados": 271,
     "testes_python_ignorados": 6,
-    "escopo": "159 fontes anteriores preservados byte a byte e dois novos"
+    "escopo": "160 fontes anteriores preservados byte a byte, extração v81 e dois novos"
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria84/RELATORIO.md",
+  "proxima_acao": "Consolidar custo de ingestão durável e leitura sob orçamento comum.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Adaptação 1,80× cache no estável, dentro do limite em revisões; sem divergências.",
+  "ultimo_protocolo": {
     "versao": 84,
     "base": "426f39a375e6798d009f0a237af51d2a193596b3",
     "caminho": "auditoria84/PROTOCOLO.md",
-    "sha256": "f4f64481dd2eb22666caace5c2a0dfd4cae962c09df40ba017cdb06391fec332"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria83/RELATORIO.md",
-  "proxima_acao": "Selecionar SQL ou fotografia por amortização da sessão.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "p50 −96,9% e −96,8% sem leituras obsoletas; p95 subiu sob reconstrução.",
-  "ultimo_protocolo": {
-    "versao": 83,
-    "base": "d8a118a49e3de7adb70c3d253080f14018a12e85",
-    "caminho": "auditoria83/PROTOCOLO.md",
-    "sha256": "5ffa8ee4df2fa17f32bd75e584839dc13fb25e391e4a0e22912eabe97f06e700",
-    "commit": "f8737a7ca391ab919ca7ec7ae599ad0ee60f7b9e"
+    "sha256": "f4f64481dd2eb22666caace5c2a0dfd4cae962c09df40ba017cdb06391fec332",
+    "commit": "d52ca6a0b85a1c6f184b98180505d415eff7d383"
   },
   "ultimo_candidato": {
-    "versao": 83,
-    "commit": "1ca151be0101492fa8c6b681ee810c06db409cb3",
-    "caminho": "teia830.py",
-    "sha256": "a1d28d60bcee48d934e5caf444910361bef276c4aaa8232e70cc5384e81ceaf0",
+    "versao": 84,
+    "commit": "85d9ec5457c1dee3715ff9a4afd0b93d6717ef4e",
+    "caminho": "teia840.py",
+    "sha256": "37cbe09b531e66bc9605ebca312f95d6e20c8fecd5063ad7a9906cc473fd93bd",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "aprovado; opt-in"
+    "portao_cientifico": "hipótese composta não confirmada; opt-in"
   }
 }

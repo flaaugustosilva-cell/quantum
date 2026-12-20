@@ -1,0 +1,5 @@
+# v84 — amortização ao longo da sessão
+
+Portão técnico aprovado, hipótese composta não confirmada. Totais medianos SQL/cache imediato/adaptativo: 425,5/51,3/92,5 ms na sessão estável e 189,8/784,3/153,2 ms em revisões frequentes. A adaptação quase eliminou a penalidade de materialização inicial no estável, mas levou 1,80× da melhor alternativa na sessão inteira, ultrapassando 1,30×. Em revisões, evitou construção e ficou dentro do limite. Todas as respostas coincidiram com o lote de referência e com as revisões explícitas. RSS máximo mediano ficou abaixo de 25 MiB.
+
+Protocolo `d52ca6a0b85a1c6f184b98180505d415eff7d383`, candidato `85d9ec5457c1dee3715ff9a4afd0b93d6717ef4e`. Avaliação em fase separada e revisão própria por outro agente em contexto compartilhado. A refatoração v81 preservou a consulta pública. GCC/OpenMP 277 aprovados, Python puro 271 e seis skips. Política adaptativa permanece opt-in. Reproduza com `python -B -S auditoria84/avaliar.py` e `PYTHONPATH=. python -B -S auditoria84/revisao_separada.py`. [Dados](bruto.json).

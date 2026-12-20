@@ -4,48 +4,43 @@
   "branch": "experimental/v76",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "c10b7fd9dbeeebf82ce8024f2be1583ae19fd469",
-  "versao_concluida": 75,
-  "proxima_versao": 76,
+  "ultimo_codigo_validado": "432aa2bd541897d5f99df828c3464155117431b4",
+  "versao_concluida": 76,
+  "proxima_versao": 77,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 145,
-    "testes_nativos_aprovados": 267,
-    "testes_python_aprovados": 261,
+    "fontes_raiz_verificadas": 147,
+    "testes_nativos_aprovados": 269,
+    "testes_python_aprovados": 263,
     "testes_python_ignorados": 6,
     "escopo": "142 fontes anteriores preservados byte a byte, extração prevista na v74 e 2 fontes adicionados; suíte v75"
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria76/RELATORIO.md",
+  "proxima_acao": "Testar política conservadora quando o marcador é desconhecido.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "48/48 provas alternativas recuperadas, 64/64 negativos preservados, p95 0,461 ms.",
+  "ultimo_protocolo": {
     "versao": 76,
     "base": "b90ebe960896558cf882ab4601aced3302e25992",
     "caminho": "auditoria76/PROTOCOLO.md",
-    "sha256": "ca98cf718f14633a101f07dafcdbd560086b771ed590d685b94f657f931b68bd"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria75/RELATORIO.md",
-  "proxima_acao": "Implementar busca de caminho alternativo sob exceção.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Em dois domínios retidos, FP 20→4, F1 0,783→0,947, revocação 1,000 e cobertura 71,4%. p95 máximo 0,139 ms.",
-  "ultimo_protocolo": {
-    "versao": 75,
-    "base": "24f31e9e50ea483c9f0fb927bfbaffd21880b686",
-    "caminho": "auditoria75/PROTOCOLO.md",
-    "sha256": "03e5ea0da1e1c9827874a691776c4e7971bad91588551ac72aa9dd3a76bfdcc9",
-    "commit": "a751cd54f7ed7f11d65286e4a6b3831ece6ef485"
+    "sha256": "ca98cf718f14633a101f07dafcdbd560086b771ed590d685b94f657f931b68bd",
+    "commit": "6176ef61adbdc9fb14f2879572dc5a21b0e358ca"
   },
   "ultimo_candidato": {
-    "versao": 75,
-    "commit": "c10b7fd9dbeeebf82ce8024f2be1583ae19fd469",
-    "caminho": "teia750.py",
-    "sha256": "6ec5eda688d89a82ae6fa31392f1a8c7aab7a046e958ea41a783311c974b8f53",
+    "versao": 76,
+    "commit": "432aa2bd541897d5f99df828c3464155117431b4",
+    "caminho": "teia760.py",
+    "sha256": "c02e5342192e6e7234cca5c9aa4441a166211885bb1525ba0b2bcae7ccdec5dd",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "marco significativo atingido; opt-in"
+    "portao_cientifico": "aprovado; opt-in"
   }
 }

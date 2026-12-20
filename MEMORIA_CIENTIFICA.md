@@ -38,3 +38,5 @@ v73: aquisição durável em lotes de 32 reduziu p50 de 34,964 → 1,698 ms e 25
 v74: composição de duas premissas no mesmo contexto, com prova ativa e retirada após revisão. F1 0,400 → 1,000 nos dois domínios sob as regras declaradas. Composição ingênua teve 32 falsos positivos por domínio. A v74 derivou incorretamente os dois contraexemplos com exceção ausente dos dados. p95 até 0,284 ms para 8.192 observações, índice adicional de 405.504 B. Portões aprovados e versão opt-in. [Relatório](auditoria74/RELATORIO.md).
 
 v75: aprendizagem supervisionada de marcador de exceção sob regras explícitas. Em dois domínios retidos, FP 20→4, F1 0,783→0,947 e revocação preservada em 100%. Cobertura 71,4%, risco entre aceitas 10,0%; as quatro exceções sem marcador por domínio permaneceram indevidamente aceitas. p95 até 0,139 ms com 8.192 observações. Marco atingido e API opt-in. [Relatório](auditoria75/RELATORIO.md).
+
+v76: 48/48 alternativas recuperadas sem falso apoio nos 64 controles negativos. p95 0,461 ms. [Relatório](auditoria76/RELATORIO.md).

@@ -39,6 +39,7 @@ PASTA_PACOTE = os.path.dirname(os.path.abspath(__file__))
 # `quantum-exec` grava lá; a do Flavio só lê). O agente acha a pasta do guardião ali quando ela existe.
 PASTA_ISOLADA = "C:\\QuantumExec\\programa\\dados_guardiao"
 PASTA_PADRAO = (PASTA_ISOLADA if os.name == "nt" and os.path.isdir(PASTA_ISOLADA)
+                and os.environ.get("QUANTUM_SUITE_DE_TESTES") != "1"
                 else os.path.join(RAIZ_PROGRAMA, "dados_guardiao"))
 ARQUIVO = "auditoria.jsonl"
 RECIBOS = "recibos.json"

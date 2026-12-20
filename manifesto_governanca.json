@@ -74,7 +74,7 @@
     "tests/test_i2_ollama_plano.py": "c06ba8aaeee96eb97c4141d285232fb2e674286aa484fea7035554736f6d6dae",
     "tests/test_i2_planejador.py": "ed24ec3490eea1f2c953df2e5b5ad83f7b292afd932a5725389039507e94c0c7",
     "tests/test_item10_biblioteca.py": "5a13d28206277563b97e1930a21a7414e4a5f11836e535837d14e535a5b19569",
-    "tests/test_item11b2_ligacao.py": "d40f7e6c40481e8061966346eeafa90a48aa4f9d4bd32b04f7fe21de70c70f0d",
+    "tests/test_item11b2_ligacao.py": "b85d9e2024c5d3ebd190578c4e57d33b639309c42ef479d507ce3252f646f83f",
     "tests/test_item11b_portao_v2.py": "224040247005712a2b3bcde441cbc8f87721a2974a3c8a131467811dcba3d984",
     "tests/test_modo_automatico.py": "3f82d94d46e375acba45f92b7e5e95fb5a9f15bf779346cfc9353d23c63d4a10",
     "tests/test_p1_consulta_externa.py": "cc1e7d1c31a4c68aeb8d7decd8eb9b31368b4d64507a6d5168d4828ce66e1598",

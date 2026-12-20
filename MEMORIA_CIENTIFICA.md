@@ -64,3 +64,5 @@ v85: lote durável reduz soma das escritas em 87,0% e 91,4% em dois perfis sob a
 v86: substituição atômica preservou histórico e fontes com 2.880 contagens exatas. As duas escritas sequenciais expuseram 192 estados intermediários. [Relatório](auditoria86/RELATORIO.md).
 
 v87: agrupamento explícito recuperou 20/20 casos de amplificação por domínio. Correlações ocultas permaneceram problemáticas. [Relatório](auditoria87/RELATORIO.md).
+
+v88: Aprovado: 48/48 diagnósticos e 16 revisões reversíveis. [Relatório](auditoria88/RELATORIO.md).

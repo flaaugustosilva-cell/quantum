@@ -4,48 +4,43 @@
   "branch": "experimental/v88",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "7957c9bd0a353de2d226b422837c073e4fc09f3f",
-  "versao_concluida": 87,
-  "proxima_versao": 88,
+  "ultimo_codigo_validado": "223ba3fd423d89a9c2395aacc13d986f9fdef46e",
+  "versao_concluida": 88,
+  "proxima_versao": 89,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 167,
-    "testes_nativos_aprovados": 281,
-    "testes_python_aprovados": 275,
+    "fontes_raiz_verificadas": 169,
+    "testes_nativos_aprovados": 282,
+    "testes_python_aprovados": 276,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v87."
+    "escopo": "Suíte e árvore verificadas na v88."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria88/RELATORIO.md",
+  "proxima_acao": "Selecionar observações para reduzir o custo de resolver hipóteses.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: 48/48 diagnósticos e 16 revisões reversíveis.",
+  "ultimo_protocolo": {
     "versao": 88,
     "base": "34d2d7bfa943f9b112944ae26ca6232d400bc4dc",
     "caminho": "auditoria88/PROTOCOLO.md",
-    "sha256": "b3c3018d29175558b8ea029b27cd44b628869cb093467f3bafdf4f896bace519"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria87/RELATORIO.md",
-  "proxima_acao": "Implementar diagnóstico reversível de hipóteses.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado: 20/20 amplificações corrigidas por domínio, quatro correlações ocultas ainda erradas.",
-  "ultimo_protocolo": {
-    "versao": 87,
-    "base": "5e3d8bf4133827211714cfa9400703595fb54efc",
-    "caminho": "auditoria87/PROTOCOLO.md",
-    "sha256": "bfacb38f660f294671a176454b76d25a39a0030563fd2455b9674646dbbe771d",
-    "commit": "8d246ad2a9585ce956713f19c877c17e9343c1e8"
+    "sha256": "b3c3018d29175558b8ea029b27cd44b628869cb093467f3bafdf4f896bace519",
+    "commit": "0a7d2799341b7281a7e81d5f5a5a48e6ee9ff5ca"
   },
   "ultimo_candidato": {
-    "versao": 87,
-    "commit": "7957c9bd0a353de2d226b422837c073e4fc09f3f",
-    "caminho": "teia870.py",
-    "sha256": "163951d5d66c37450af81258340c4c3b63504024b902d1c736a7235d30f5b45d",
+    "versao": 88,
+    "commit": "223ba3fd423d89a9c2395aacc13d986f9fdef46e",
+    "caminho": "teia880.py",
+    "sha256": "db281895a4a58ace58a2e1e528708418dd3c5f3b75603348b05ddc5184a3eb26",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado: 20/20 amplificações corrigidas por domínio, quatro correlações ocultas ainda erradas."
+    "portao_cientifico": "Aprovado: 48/48 diagnósticos e 16 revisões reversíveis."
   }
 }

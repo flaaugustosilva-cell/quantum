@@ -1,0 +1,5 @@
+# v92 — caminhos de múltiplos passos sob orçamento
+
+Sobre fotografia histórica v82, aplicar uma sequência explícita de 1 a 8 relações. Buscar em ordem lexical até 256 saídas por etapa e no máximo 4.096 expansões, custo informado pelo chamador. Uma expansão consome uma aresta candidata considerada. Ciclos são permitidos e a sequência fixa limita profundidade. Provas listam testemunhas ativas na fotografia. Quando a busca termina sem prova e algum limite impediu exploração, devolver limite; quando completa sem prova, desconhecida. Observações diretas preservam precedência. Sem escrita.
+
+Retidos: 128 grafos assinados em dois perfis (cadeia com atalhos, ciclo com bifurcações), profundidades 3 a 8, com comparação a enumeração plana e consulta de dois passos como base. Limites 1, 8 e 4096, casos de prova no 256º e 257º, conflito, revisões e limite de profundidade. Exigir equivalência em orçamento amplo, zero prova inválida, zero ultrapassagem do orçamento e revisão refletida em nova fotografia. Base 284 testes. Candidato congelado, API opt-in.

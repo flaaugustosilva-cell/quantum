@@ -25,6 +25,13 @@ class LeituraComExcecao:
 class RegistroComExcecao(RegistroComDerivacao):
     def ajustar_excecao(self, regra, atributo, exemplos):
         """Recebe pares (chave, rótulo bool) para uma única regra autorizada."""
+        elegiveis = self._suportes_excecao(regra, atributo, exemplos)
+        if not elegiveis:
+            return ModeloDeExcecao(regra, atributo, None, ())
+        valor = min(elegiveis, key=lambda v: (-len({x for _, x in elegiveis[v]}), v))
+        return ModeloDeExcecao(regra, atributo, valor, tuple(sorted(k for k, _ in elegiveis[valor])))
+
+    def _suportes_excecao(self, regra, atributo, exemplos):
         if type(regra) is not RegraDeComposicao:
             raise ValueError('Regra inválida')
         _validar_textos(atributo)
@@ -69,11 +76,8 @@ class RegistroComExcecao(RegistroComDerivacao):
             for valor, suporte in negativos.items():
                 distintos = len({x for _, x in suporte})
                 if valor not in valores_positivos and distintos >= 3 and len({k[0] for k, _ in suporte}) >= 2:
-                    elegiveis[valor] = distintos
-        if not elegiveis:
-            return ModeloDeExcecao(regra, atributo, None, ())
-        valor = min(elegiveis, key=lambda v: (-elegiveis[v], v))
-        return ModeloDeExcecao(regra, atributo, valor, tuple(sorted(k for k, _ in negativos[valor])))
+                    elegiveis[valor] = suporte
+        return elegiveis
 
     def consultar_com_excecao(self, chave, modelo):
         """Consulta a regra ajustada sobre uma fotografia dos fatos e marcadores."""

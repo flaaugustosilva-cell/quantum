@@ -44,3 +44,5 @@ v76: 48/48 alternativas recuperadas sem falso apoio nos 64 controles negativos. 
 v77: marcador explícito reduziu FP de 12 a zero por estrato e TP de 40 a 32. p95 até 0,145 ms. [Relatório](auditoria77/RELATORIO.md).
 
 v78: 2 mecanismos aprendidos, FP 16→4 e TP 32/32 por domínio. p95 até 0,200 ms. [Relatório](auditoria78/RELATORIO.md).
+
+v79: sondas explícitas preservaram 24/24 TP e reduziram FP 32→4 por estrato. Sondas indistinguíveis deixam mecanismo latente. [Relatório](auditoria79/RELATORIO.md).

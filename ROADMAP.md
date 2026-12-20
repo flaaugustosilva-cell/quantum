@@ -62,3 +62,15 @@ Cada etapa exige protocolo próprio, comparação com alternativa simples, revis
 ## Encerramento v100
 
 A consolidação experimental v100 foi validada e encerra o roteiro v76–v100. [Relatório final](auditoria100/RELATORIO.md).
+
+## Era II — proposta de roteiro linguístico a partir da v101 (20/12/2026)
+
+A v100 permanece congelada como referência científica. O encerramento do lote não significa conclusão do modelo de linguagem originalmente pretendido.
+
+O novo objetivo de pesquisa é aprender linguagens sem dependência de tokenização fixa de subpalavras e predição autorregressiva do próximo token, com inteligência, velocidade, leveza, aprendizagem contínua e generalização. Os marcos propostos são: (I) símbolos e padrões; (II) sintaxe aprendida; (III) semântica; (IV) matemática; (V) linguagens artificiais/formais; (VI) programação; (VII) linguagem natural; (VIII) transferência; (IX) geração semântica; (X) integração comparativa.
+
+- [Avaliação científica e tecnológica da v100](AVALIACAO_V100.md)
+- [Planejamento detalhado da Era II e proposta de v101](PLANEJAMENTO_ERA_II.md)
+- [Objetivo científico atualizado](OBJETIVO_CIENTIFICO.md)
+
+Este registro não equivale a autorização de iniciar v101 ou agendamento de novo lote. O estado encerrado em ESTADO_ATUAL.json continua válido para a Era I.

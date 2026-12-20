@@ -8,9 +8,9 @@
   "versao_concluida": 67,
   "proxima_versao": 68,
   "versao_limite": 70,
-  "fase": "planejamento",
+  "fase": "programacao",
   "status": "pronto",
-  "tentativas_versao": 0,
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.16",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "127 fontes da base conferidos e preservados; 2 fontes novas verificadas na árvore de publicação; suíte completa e avaliação v67 executadas"
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 68,
+    "base": "2360e5b7c5d9f3c155d43d366ec527b56098f76c",
+    "caminho": "auditoria68/PROTOCOLO.md",
+    "sha256": "3795c038c3bbefd6a0b596d96701b04d941f9adf40963587ac75d822a299c48d"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria67/RELATORIO.md",
-  "proxima_acao": "Pré-registrar protocolo v68: equivalência de dinâmica, concorrência real, carga esparsa/CSR e estratégia adaptativa; preservar interfaces e caminhos v67/v66.",
+  "proxima_acao": "Implementar candidato opt-in v68 conforme protocolo congelado.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Fidelidade 100%; 38,86% economia aninhada e 3,64% parcial vs plano; falhou limiar de 20% em ambas; zlib plano menor nas duas; v66 preservada; opt-in",

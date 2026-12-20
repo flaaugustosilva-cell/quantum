@@ -67,36 +67,40 @@ class RegistroComDerivacao(RegistroEmLotes):
 
         self._db.execute('BEGIN')
         try:
-            direto = self.consultar((c, a, relacao, b))
-            if direto.favoraveis or direto.contrarias:
-                return Derivacao(direto.estado)
-            alcance_limitado = False
-            for regra in regras:
-                if regra.conclusao != relacao:
-                    continue
-                linhas = self._db.execute("""
-                    SELECT b FROM apoio69 WHERE c=? AND a=? AND r=? AND pos>0 AND neg=0
-                    ORDER BY b LIMIT ?
-                """, (c, a, regra.primeira, LIMITE_INTERMEDIARIOS + 1)).fetchall()
-                if not linhas:
-                    continue
-                alcance_limitado |= len(linhas) > LIMITE_INTERMEDIARIOS
-                intermediarios = [x for x, in linhas[:LIMITE_INTERMEDIARIOS]]
-                parametros = ','.join('?' for _ in intermediarios)
-                segunda = self._db.execute(f"""
-                    SELECT a FROM apoio69 WHERE c=? AND r=? AND b=? AND pos>0 AND neg=0
-                    AND a IN ({parametros}) ORDER BY a LIMIT 1
-                """, (c, regra.segunda, b, *intermediarios)).fetchone()
-                if segunda is not None:
-                    x, = segunda
-                    prova = Prova(regra, (
-                        self._testemunha((c, a, regra.primeira, x)),
-                        self._testemunha((c, x, regra.segunda, b)),
-                    ))
-                    return Derivacao('derivada', prova)
-            return Derivacao('limite' if alcance_limitado else 'desconhecida')
+            return self._derivar_snapshot((c, a, relacao, b), regras)
         finally:
             self._db.rollback()
+
+    def _derivar_snapshot(self, chave, regras):
+        c, a, relacao, b = chave
+        direto = self.consultar((c, a, relacao, b))
+        if direto.favoraveis or direto.contrarias:
+            return Derivacao(direto.estado)
+        alcance_limitado = False
+        for regra in regras:
+            if regra.conclusao != relacao:
+                continue
+            linhas = self._db.execute("""
+                SELECT b FROM apoio69 WHERE c=? AND a=? AND r=? AND pos>0 AND neg=0
+                ORDER BY b LIMIT ?
+            """, (c, a, regra.primeira, LIMITE_INTERMEDIARIOS + 1)).fetchall()
+            if not linhas:
+                continue
+            alcance_limitado |= len(linhas) > LIMITE_INTERMEDIARIOS
+            intermediarios = [x for x, in linhas[:LIMITE_INTERMEDIARIOS]]
+            parametros = ','.join('?' for _ in intermediarios)
+            segunda = self._db.execute(f"""
+                SELECT a FROM apoio69 WHERE c=? AND r=? AND b=? AND pos>0 AND neg=0
+                AND a IN ({parametros}) ORDER BY a LIMIT 1
+            """, (c, regra.segunda, b, *intermediarios)).fetchone()
+            if segunda is not None:
+                x, = segunda
+                prova = Prova(regra, (
+                    self._testemunha((c, a, regra.primeira, x)),
+                    self._testemunha((c, x, regra.segunda, b)),
+                ))
+                return Derivacao('derivada', prova)
+        return Derivacao('limite' if alcance_limitado else 'desconhecida')
 
 
 class Teia(Base):

@@ -35,6 +35,7 @@ from multiprocessing import connection
 
 from guardiao import auditoria as A
 from guardiao import protocolo as P
+from guardiao import dacl
 
 NOME_GUARDIAO = "guardiao-v0"
 RESULTADOS_GUARDADOS = 200     # resultados por id lembrados (para `consultar`); os ids nunca são esquecidos
@@ -123,8 +124,9 @@ class Guardiao:
     digitou ("" se cancelado, freio ou Ctrl+C: vale como recusa)."""
 
     def __init__(self, endereco, executar, desfazer, recibos, pasta, familia=None, ao_frear=None, avisar=None,
-                 tempo_autenticacao=TEMPO_AUTENTICACAO_S, aprovar=None):
+                 tempo_autenticacao=TEMPO_AUTENTICACAO_S, aprovar=None, delegacoes=None, sid_cliente=None):
         self.endereco = endereco
+        self.delegacoes = delegacoes    # 02.4: guardiao.delegacao.Delegacoes ou None (sem delegação)
         self.familia = familia
         self._aprovar = aprovar or (lambda pedido, cancelado: "")
         self._executar = executar
@@ -135,6 +137,10 @@ class Guardiao:
         self._tempo = tempo_autenticacao
         # 1) O pipe primeiro: se já houver um guardião neste endereço, falha aqui sem tocar em nada dele.
         self._listener = connection.Listener(endereco, family=familia)   # sem authkey: o aperto de mão é por conexão
+        self._sid_cliente = sid_cliente   # 02.3: SID da conta do Flavio; com ele, a instância em espera ganha DACL
+        self.protegido = self._proteger_espera()
+        if sid_cliente is not None and not self.protegido:
+            self._avisar("canal sem DACL própria (02.3): o agente ainda confere o dono do canal")
         try:
             # 2) Só então a auditoria (que pode pôr uma linha cortada em quarentena), a recuperação e a chave.
             self.auditoria = A.Auditoria(pasta)
@@ -223,6 +229,18 @@ class Guardiao:
                 self._enviar(ativa, "erro", id=None, erro="freio_acionado")
 
     # ------------------------------------------------------------------ conexões
+    def _proteger_espera(self):
+        """02.3: aplica a DACL (guardiao/dacl.py) às instâncias do pipe que esperam conexão. Só no Windows e só com
+        `sid_cliente`; senão devolve False e o guardião segue como na 02.2. A conferência decisiva é a do agente
+        (o dono do pipe precisa ser `quantum-exec`)."""
+        if self._sid_cliente is None or not dacl.disponivel():
+            return False
+        try:
+            fila = dacl.handles_em_espera(self._listener)
+            return bool(fila) and all(dacl.proteger(h, self._sid_cliente) for h in fila)
+        except Exception:
+            return False
+
     def _aceitar(self):
         while not self._parando.is_set():
             try:
@@ -232,6 +250,7 @@ class Guardiao:
                     return
                 time.sleep(0.05)
                 continue
+            self._proteger_espera()
             if self._parando.is_set():
                 bruta.close()
                 return
@@ -455,6 +474,14 @@ class Guardiao:
         if ainda_ligada:   # se caiu, o agente pergunta depois com `consultar`
             self._enviar(con, "resultado", id=pedido_id, dados=dados)
 
+    def _delegada(self, ferramenta):
+        if self.delegacoes is None or self.freio.is_set():
+            return None
+        try:
+            return self.delegacoes.usar(ferramenta)
+        except Exception:
+            return None                              # falha fechada: a pergunta vai ao Flavio
+
     def _aprovar_pedido(self, con, msg, cancelado):
         """02.2e: a pergunta de aprovação do portão do agente aparece no terminal do guardião (3.5, 3.8).
 
@@ -468,10 +495,15 @@ class Guardiao:
             marca = {"id": pedido_id, "ferramenta": msg["ferramenta"], "hash_pedido": hash_pergunta,
                      "pedido": "aprovar"}
             if self._registrar("inicio_execucao", marca) and not (cancelado.is_set() or self.freio.is_set()):
-                try:
-                    texto = self._aprovar(msg, cancelado)
-                except BaseException:
-                    texto = ""
+                categoria = self._delegada(msg["ferramenta"])
+                if categoria is not None:
+                    # 02.4: o Flavio delegou esta categoria no terminal do guardião (prazo e teto conferidos).
+                    texto = "sim" if self._registrar("delegacao_usada", {"id": pedido_id, "categoria": categoria}) else ""
+                else:
+                    try:
+                        texto = self._aprovar(msg, cancelado)
+                    except BaseException:
+                        texto = ""
                 if not isinstance(texto, str) or cancelado.is_set() or self.freio.is_set():
                     texto = ""
                 texto = texto.strip()

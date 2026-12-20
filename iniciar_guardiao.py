@@ -19,6 +19,8 @@ import threading
 import caminhos_dados
 import notas
 import porta_acao
+from guardiao import dacl
+from guardiao import delegacao as D
 from guardiao import auditoria as A
 from guardiao import servidor as S
 from guardiao import terminal as T
@@ -133,7 +135,9 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
                         arquivo_auditoria, tempo_pergunta)
     guardiao = S.Guardiao(endereco or S.endereco_padrao(pasta), executor.executar, executor.desfazer,
                           executor.recibos, pasta, familia=familia, ao_frear=executor.frear,
-                          avisar=terminal.escrever, aprovar=executor.aprovar)
+                          avisar=terminal.escrever, aprovar=executor.aprovar,
+                          delegacoes=D.Delegacoes(pasta), sid_cliente=dacl.ler_sid_cliente(pasta))
+    terminal.ao_comando = lambda linha: D.interpretar_comando(linha, guardiao.delegacoes)
     return guardiao, executor
 
 

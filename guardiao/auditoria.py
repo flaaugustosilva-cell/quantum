@@ -22,7 +22,8 @@ Uma instância por pasta: o servidor do guardião (02.2c) é um processo só; de
 (o freio roda num fio próprio). Depois de qualquer falha de gravação a instância fica "quebrada" e recusa tudo até
 ser reaberta (aí a recuperação põe o pedaço em quarentena): nunca grava depois de um pedaço nem repete `seq`.
 Limites conhecidos da v0: o mesmo usuário do Windows pode editar estes arquivos; dois processos na mesma pasta não
-são impedidos aqui (fica para a 02.2c). Encadeamento por hash e ACL ficam para a 02.3.
+são impedidos aqui (fica para a 02.2c). Desde a 02.3 (P9) cada evento traz `anterior`, o SHA-256 da linha anterior (encadeamento, tarefa 21); a ACL
+da pasta vem da conta `quantum-exec` (ferramentas/preparar-conta-guardiao.ps1).
 """
 
 import datetime
@@ -52,6 +53,7 @@ CODIGO = re.compile(r"[0-9a-f]{12,64}", re.ASCII)
 SHA256 = re.compile(r"[0-9a-f]{64}", re.ASCII)
 CAMPOS_RECIBO = ("codigo", "ferramenta", "caminho", "tamanho", "sha256", "estado")
 _MODO_DONO = 0o600
+GENESE = "0" * 64              # `anterior` do primeiro evento encadeado
 
 
 class ErroAuditoria(Exception):
@@ -225,6 +227,7 @@ class Auditoria:
         self.caminho = os.path.join(self.pasta, ARQUIVO)
         self.avisos = []
         self._ultimo_seq = 0
+        self._ultimo_hash = None   # 02.3 (tarefa 21): SHA-256 da última linha inteira, para o encadeamento
         self._tem_ancora = False
         self._quebrada = False
         self._trava = threading.Lock()
@@ -238,7 +241,11 @@ class Auditoria:
         linhas, pedaco = _ler_linhas(self.caminho)
         info = _conferir_linhas(linhas)
         self._ultimo_seq = info["ultimo_seq"]
+        self._ultimo_hash = info["ultimo_hash"]
         self._tem_ancora = info["tem_ancora"]
+        if info["cadeia_quebrada"]:
+            self.avisos.append("encadeamento da auditoria quebrado nos seq %s: houve edição ou corte (nada foi apagado)"
+                               % info["cadeia_quebrada"][:5])
         if info["buracos"] or info["repetidos"] or info["invalidas"]:
             self.avisos.append("auditoria com problemas: buracos %s, repetidos %s, linhas inválidas %d (nada foi apagado)"
                                % (info["buracos"][:5], info["repetidos"][:5], info["invalidas"]))
@@ -283,13 +290,14 @@ class Auditoria:
         if not isinstance(tipo, str) or not TIPO_SEGURO.fullmatch(tipo):
             raise ErroAuditoria("tipo de evento inválido")
         dados = {} if dados is None else dados
-        if not isinstance(dados, dict) or any(k in ("seq", "quando", "tipo") for k in dados):
+        if not isinstance(dados, dict) or any(k in ("seq", "quando", "tipo", "anterior") for k in dados):
             raise ErroAuditoria("dados do evento inválidos")
         with self._trava:
             if self._quebrada:
                 raise ErroAuditoria("a auditoria falhou antes; reabra o guardião para recuperar")
             evento = {"seq": self._ultimo_seq + 1, "quando": _agora(), "tipo": tipo}
             evento.update(dados)
+            evento["anterior"] = self._ultimo_hash or GENESE
             try:
                 linha = json.dumps(evento, ensure_ascii=False, sort_keys=True, allow_nan=False).encode("utf-8") + b"\n"
             except (TypeError, ValueError) as e:
@@ -313,6 +321,7 @@ class Auditoria:
                 self._quebrada = True
                 raise ErroAuditoria("não consegui gravar a auditoria; o guardião precisa ser reaberto") from e
             self._ultimo_seq = evento["seq"]
+            self._ultimo_hash = hashlib.sha256(linha[:-1]).hexdigest()
             return evento["seq"]
 
     # ------------------------------------------------------------------ leitura (comando `conferir auditoria`)
@@ -344,13 +353,22 @@ class Auditoria:
 
 
 def _conferir_linhas(linhas):
+    """Confere `seq` e, desde a 02.3, o encadeamento: cada evento com `anterior` precisa trazer o SHA-256 da
+    linha anterior (ou GENESE se for a primeira). Linhas antigas, sem `anterior`, continuam aceitas (só não são
+    protegidas). Editar, apagar ou inserir uma linha no meio quebra a cadeia a partir dali."""
     vistos, repetidos, invalidas, esperado, buracos, ultimo = set(), [], 0, 1, [], 0
     tem_ancora, citadas = False, set()
+    hash_anterior, quebrada = None, []
     for linha in linhas:
         ev = _evento_valido(linha)
+        hash_linha = hashlib.sha256(linha).hexdigest()
         if ev is None:
             invalidas += 1
+            hash_anterior = hash_linha
             continue
+        if "anterior" in ev and ev["anterior"] != (hash_anterior or GENESE):
+            quebrada.append(ev["seq"])
+        hash_anterior = hash_linha
         seq = ev["seq"]
         if seq in vistos:
             repetidos.append(seq)
@@ -364,7 +382,8 @@ def _conferir_linhas(linhas):
         if ev.get("tipo") == "recuperacao" and isinstance(ev.get("quarentena"), str):
             citadas.add(ev["quarentena"])
     return {"linhas": len(linhas), "ultimo_seq": ultimo, "buracos": buracos, "repetidos": repetidos,
-            "invalidas": invalidas, "tem_ancora": tem_ancora, "quarentenas_citadas": citadas}
+            "invalidas": invalidas, "tem_ancora": tem_ancora, "quarentenas_citadas": citadas,
+            "cadeia_quebrada": quebrada, "ultimo_hash": hash_anterior}
 
 
 # ---------------------------------------------------------------------- recibos do desfazer (D9)

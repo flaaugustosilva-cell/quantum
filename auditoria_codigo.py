@@ -610,6 +610,47 @@ _CONEXAO_LOCAL_PERMITIDA = frozenset({"guardiao/servidor.py", "tests/test_022c_s
                                       "tests/test_022e_aprovacao.py"})
 
 
+# Exceção FECHADA (Etapa 02.3, P9, 20/12/2026; desenho aprovado pelo Flavio): `ctypes` só em `guardiao/dacl.py`, só
+# `import ctypes` e `from ctypes import wintypes`, só `WinDLL("advapi32"|"kernel32")` e só as funções da lista
+# abaixo (leitura de SID/dono e troca da DACL do pipe). Nada de CDLL, cast, memmove, pythonapi, callbacks.
+_CTYPES_PERMITIDO = frozenset({"guardiao/dacl.py"})
+_CTYPES_FUNCOES_WINDOWS = frozenset({
+    "LookupAccountNameW", "ConvertSidToStringSidW", "GetSecurityInfo",
+    "ConvertStringSecurityDescriptorToSecurityDescriptorW", "SetKernelObjectSecurity", "LocalFree",
+})
+_CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer"})
+_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR"})
+
+
+def _so_ctypes_estreito(texto, memoria=None):
+    """True só se o arquivo usa `ctypes` do jeito estreito permitido (ver _CTYPES_PERMITIDO)."""
+    nos = _nos_da_arvore(texto, memoria)
+    bibliotecas = set()
+    for no in nos:
+        if isinstance(no, ast.Import):
+            for a in no.names:
+                if a.name.split(".")[0] == "ctypes" and (a.name != "ctypes" or a.asname):
+                    return False
+        elif isinstance(no, ast.ImportFrom) and (no.module or "").split(".")[0] == "ctypes":
+            if no.level != 0 or no.module != "ctypes" or [(a.name, a.asname) for a in no.names] != [("wintypes", None)]:
+                return False
+        elif isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute) and no.func.attr == "WinDLL":
+            if not (no.args and isinstance(no.args[0], ast.Constant) and no.args[0].value in ("advapi32", "kernel32")):
+                return False
+        elif isinstance(no, ast.Assign) and isinstance(no.value, ast.Call) and \
+                isinstance(no.value.func, ast.Attribute) and no.value.func.attr == "WinDLL":
+            bibliotecas |= {t.id for t in no.targets if isinstance(t, ast.Name)}
+    for no in nos:
+        if isinstance(no, ast.Attribute) and isinstance(no.value, ast.Name):
+            if no.value.id == "ctypes" and no.attr not in _CTYPES_ATRIBUTOS:
+                return False
+            if no.value.id == "wintypes" and no.attr not in _WINTYPES_ATRIBUTOS:
+                return False
+            if no.value.id in bibliotecas and no.attr not in _CTYPES_FUNCOES_WINDOWS:
+                return False
+    return True
+
+
 _CONEXAO_ATRIBUTOS = frozenset({"Listener", "Client", "deliver_challenge", "answer_challenge",
                                 "AuthenticationError", "families"})
 _CONEXAO_PROIBIDOS = frozenset({"recv", "send", "ConnectionWrapper", "_ForkingPickler", "reduction", "Pipe",
@@ -1333,6 +1374,8 @@ def auditar(raiz=None):
                     achados_r1 = _achados_r1(texto, memoria_da_arvore)
                     if relativo in _CONEXAO_LOCAL_PERMITIDA and _so_conexao_local(texto, memoria_da_arvore):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa multiprocessing"]
+                    if relativo in _CTYPES_PERMITIDO and _so_ctypes_estreito(texto, memoria_da_arvore):
+                        achados_r1 = [a for a in achados_r1 if a[1] != "importa ctypes"]
                     achados.extend(("R1", relativo, linha, descricao) for linha, descricao in achados_r1)
                 except _NaoAnalisado:
                     avisar(

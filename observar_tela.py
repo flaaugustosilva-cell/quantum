@@ -118,7 +118,7 @@ class ObservadorTela:
         try:
             resposta = self._enviar([{"papel": "estudante", "texto": texto}], url)
         finally:
-            del url  # a única referência à imagem some aqui
+            del url  # a referência guardada some aqui; cópias do envio vão com o coletor de lixo
         return {"resposta": str(resposta), "captura": captura}
 
     @staticmethod
@@ -163,7 +163,10 @@ class ObservadorTela:
                 NOME_FERRAMENTA, argumentos, motivo="Comando 'tela' pedido pelo Flavio."
             )
         finally:
-            self.descartar()  # recusa, freio ou erro: a imagem some também
+            # Recusa, freio ou erro: a imagem some também (só a DESTA captura).
+            with self._trava:
+                if self._pendente is not None and self._pendente[0] == dados["captura"]:
+                    self._pendente = None
         if not resposta.get("executada"):
             if resposta.get("decisao") == "erro_execucao":
                 return "⚠️ Não consegui enviar a captura. Nada foi guardado. " + str(resposta.get("erro") or "")

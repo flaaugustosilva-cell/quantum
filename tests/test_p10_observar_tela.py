@@ -84,7 +84,7 @@ class TestFluxo(unittest.TestCase):
 
     def test_freio_recusa_sem_envio(self):
         portao = self._portao("s")
-        portao.acionar_freio() if hasattr(portao, "acionar_freio") else portao.__setattr__("_freio", True)
+        portao.acionar_freio()
         self.obs.observar(portao, "")
         self.assertEqual(self.enviados, [])
         self.assertFalse(self.obs.tem_captura())

@@ -646,13 +646,27 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         ajustar_botao()
 
     def ver_tela():
-        if controlador.ocupado or controlador.pergunta_pendente is not None:
+        if (controlador.ocupado or controlador.pergunta_pendente is not None
+                or str(botao_tela["state"]) == "disabled"):
             return
+        botao_tela.config(state="disabled")  # um pedido por vez
         mostrar("Você: tela\n")
         raiz.iconify()
-        depois(600, lambda: controlador.enviar("tela"))
-        depois(2500, raiz.deiconify)
-        ajustar_botao()
+
+        def voltar():
+            # Volta quando o núcleo pergunta (s/n) ou termina; nunca antes da captura.
+            if controlador.ocupado and controlador.pergunta_pendente is None:
+                depois(200, voltar)
+                return
+            raiz.deiconify()
+            botao_tela.config(state="normal")
+
+        def pedir():
+            controlador.enviar("tela")
+            ajustar_botao()
+            depois(300, voltar)
+
+        depois(800, pedir)
 
     def fechar():
         controlador.encerrar()

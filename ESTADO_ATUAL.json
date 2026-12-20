@@ -4,48 +4,43 @@
   "branch": "experimental/v86",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "874b31a7ca3c1dfd7ac7e6d2104d638463a4a282",
-  "versao_concluida": 85,
-  "proxima_versao": 86,
+  "ultimo_codigo_validado": "32b2b9a6b4c9c22a42bcb3a7c2f6c30c37d5e367",
+  "versao_concluida": 86,
+  "proxima_versao": 87,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 163,
-    "testes_nativos_aprovados": 278,
-    "testes_python_aprovados": 272,
+    "fontes_raiz_verificadas": 165,
+    "testes_nativos_aprovados": 280,
+    "testes_python_aprovados": 274,
     "testes_python_ignorados": 6,
-    "escopo": "163 fontes Python/C de raiz preservados; v85 adiciona avaliador de custo"
+    "escopo": "163 fontes anteriores preservados byte a byte e dois novos"
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria86/RELATORIO.md",
+  "proxima_acao": "Avaliar proteção contra fontes correlacionadas e evidências repetidas.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "2.880 contagens exatas; substituição atômica preserva fontes e não expõe janela intermediária.",
+  "ultimo_protocolo": {
     "versao": 86,
     "base": "292078c46db9a6cfcf175a3f29504239a237ba83",
     "caminho": "auditoria86/PROTOCOLO.md",
-    "sha256": "b7c1197d76c0e3b582c6d5e4b06e474d42e39560a088a2dfc55f9f9197fbf36d"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria85/RELATORIO.md",
-  "proxima_acao": "Implementar substituição explícita atômica sob deriva.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Escrita em lote −87,0% e −91,4%; 36.864 consultas equivalentes.",
-  "ultimo_protocolo": {
-    "versao": 85,
-    "base": "ac5ea2fc57a475fb856827cc068e1bbdedae54f8",
-    "caminho": "auditoria85/PROTOCOLO.md",
-    "sha256": "68dd22e3905db300aea2b3e2094436d96b2da8aae62ee9e1d5b1ad95ddbe3217",
-    "commit": "2bb50b429e386ec6eb5ad1944a68a262f4295494"
+    "sha256": "b7c1197d76c0e3b582c6d5e4b06e474d42e39560a088a2dfc55f9f9197fbf36d",
+    "commit": "0babf977c4cd3394a64b7a7df0990e841d01df79"
   },
   "ultimo_candidato": {
-    "versao": 85,
-    "commit": "874b31a7ca3c1dfd7ac7e6d2104d638463a4a282",
-    "caminho": "auditoria85/avaliar.py",
-    "sha256": "885c62a3d8e983affd0029affb919da797148c26913755783cfe383eb37be20e",
-    "portao_tecnico": "aprovado após correção do avaliador",
-    "portao_cientifico": "perfil consolidado; ganho de escrita confirmado"
+    "versao": 86,
+    "commit": "32b2b9a6b4c9c22a42bcb3a7c2f6c30c37d5e367",
+    "caminho": "teia860.py",
+    "sha256": "816c5e9dd42f97b9111cfd1de853ffe814502b8b11618a88b5dca35a5955abe4",
+    "portao_tecnico": "aprovado",
+    "portao_cientifico": "aprovado; opt-in"
   }
 }

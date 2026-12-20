@@ -60,3 +60,5 @@ v84: política adaptativa ajuda sob revisões, mas leva 1,80× do cache imediato
 v84 segunda candidata: fallback SQL preserva consultas acima do limite de fotografia. Repetição confirma resultado composto negativo. [Correção](auditoria84/RELATORIO.md).
 
 v85: lote durável reduz soma das escritas em 87,0% e 91,4% em dois perfis sob as mesmas configurações SQLite. 36.864 respostas equivalentes. [Relatório](auditoria85/RELATORIO.md).
+
+v86: substituição atômica preservou histórico e fontes com 2.880 contagens exatas. As duas escritas sequenciais expuseram 192 estados intermediários. [Relatório](auditoria86/RELATORIO.md).

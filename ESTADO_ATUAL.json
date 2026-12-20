@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v89",
+  "branch": "experimental/v90",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "16880ae0057252e1ac9cd49d8bea00256f8906f6",
   "versao_concluida": 89,
   "proxima_versao": 90,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "Suíte e árvore verificadas na v89."
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 90,
+    "base": "4468b67e90ebfb41c4583f77a0faafa2b93c8a84",
+    "caminho": "auditoria90/PROTOCOLO.md",
+    "sha256": "116387438f5abafe2ccd25b03a2cb5dc08fed0cba0a0cca69386a52628db649f"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria89/RELATORIO.md",
-  "proxima_acao": "Integrar aquisição, revisão, diagnóstico e prova em simulação retida.",
+  "proxima_acao": "Integrar diagnóstico e prova em uma fotografia.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4.",

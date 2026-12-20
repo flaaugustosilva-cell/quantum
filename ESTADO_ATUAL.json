@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v95",
+  "branch": "experimental/v96",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "8e4f67fdd3306f84d416f70a069624a6d5589cd0",
   "versao_concluida": 95,
   "proxima_versao": 96,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "Suíte e árvore verificadas na v95."
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 96,
+    "base": "a9e21cb9467fee8aa446abe6fb9b692c4d7a35ba",
+    "caminho": "auditoria96/PROTOCOLO.md",
+    "sha256": "34c130b7adec2e7ec79b334b46b2ec51aff7bafaf42271a655dd26d561b6a546"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria95/RELATORIO.md",
-  "proxima_acao": "Verificar compatibilidade bidirecional de bancos e APIs.",
+  "proxima_acao": "Validar bancos históricos e compatibilidade de APIs.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Aprovado com correção auditável do SHA v81; seis avaliações reproduzidas.",

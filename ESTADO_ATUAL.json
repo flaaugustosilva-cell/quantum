@@ -4,48 +4,43 @@
   "branch": "experimental/v72",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "351473a443f2f9a6b829d43acdf659a7c3608502",
-  "versao_concluida": 71,
-  "proxima_versao": 72,
+  "ultimo_codigo_validado": "80de61d47385d91d44dde1879e0b3d8b35d77b9d",
+  "versao_concluida": 72,
+  "proxima_versao": 73,
   "versao_limite": 72,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 137,
-    "testes_nativos_aprovados": 260,
-    "testes_python_aprovados": 254,
+    "fontes_raiz_verificadas": 139,
+    "testes_nativos_aprovados": 261,
+    "testes_python_aprovados": 255,
     "testes_python_ignorados": 6,
-    "escopo": "135 fontes anteriores preservados e 2 adicionados; suíte completa v71"
+    "escopo": "137 fontes anteriores preservados e 2 adicionados; suíte completa v72"
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria72/RELATORIO.md",
+  "proxima_acao": "Pré-registrar atualização persistente em lote diante do custo v69.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Bipartido p50 −92,7%, realimentado −7,1%. Hipótese composta abaixo do marco.",
+  "ultimo_protocolo": {
     "versao": 72,
     "base": "69e9ce77b6c539aa92eae2f397a14c9712819ae4",
     "caminho": "auditoria72/PROTOCOLO.md",
-    "sha256": "b62de62d230ce02feb108c2981c05ea210e1aeceb371616d54060312e6a68a45"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria71/RELATORIO.md",
-  "proxima_acao": "Construir triagem nativa por atividade e grau de saída.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Disperso: p50 −72,4% vs v68, próximo do CSR direto. Local: p50 +11,8%, p95 +74,2%. Hub: 5,03× CSR direto. Equivalência exata.",
-  "ultimo_protocolo": {
-    "versao": 71,
-    "base": "e42d68c28c99ad3b2f73cb5328a1c304b9e810d4",
-    "caminho": "auditoria71/PROTOCOLO.md",
-    "sha256": "c1a4d906df18ea590758e91ae579a49a231ed09ef2860fb921198a171702a91f",
-    "commit": "14fe1ad58afed75e8205b0c65e64c49e2c2cb304"
+    "sha256": "b62de62d230ce02feb108c2981c05ea210e1aeceb371616d54060312e6a68a45",
+    "commit": "15fd8a85f10bb123fbbb7c9650ff7607b37ec6a6"
   },
   "ultimo_candidato": {
-    "versao": 71,
-    "commit": "351473a443f2f9a6b829d43acdf659a7c3608502",
-    "caminho": "teia710.py",
-    "sha256": "2c449fa24b4189bad073ff35dc079f89c186a288695e2cc1e8204bcf1e895f0b",
+    "versao": 72,
+    "commit": "80de61d47385d91d44dde1879e0b3d8b35d77b9d",
+    "caminho": "teia720.py",
+    "sha256": "cc2ca339d09068c538cd031eaac90af0063b81456560b4fcbeb7655abd14b2b6",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "aprovado no protocolo v71; opt-in"
+    "portao_cientifico": "marco composto não atingido; opt-in"
   }
 }

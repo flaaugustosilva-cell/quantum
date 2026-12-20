@@ -1,4 +1,4 @@
-# Memória científica — ponto de partida v66
+# Memória científica — ponto de partida v67
 Fontes: relatórios do repositório e PR #2. Métricas referem-se aos respectivos ensaios sintéticos; não são comparáveis entre tarefas diferentes sem protocolo comum.
 
 | Versão | Avanço | Limite que permanece |
@@ -11,11 +11,14 @@ Fontes: relatórios do repositório e PR #2. Métricas referem-se aos respectivo
 | 64 | Transferência: v55→v64 FP 20→5, precisão 60→66,7% | Revocação 75→25%, F1 0,667→0,364; sondas idênticas não distinguem mecanismo |
 | 65 | Seleção ativa: 10 acertos identificáveis, 5 FP, 60 intervenções; F1 0,571; 16,57 MiB/p50 0,650 ms na carga 64 hipóteses/72 alternativas | Verdade fora da lista pode imitar candidata; evidência ruidosa pode eliminar modelo correto; seleção gulosa sem custo físico |
 | 66 | Revisão tolerante: replay pareado, F1 0,222→0,594; precisão 50→65,5%, revocação 14,3→54,3%; Brier 0,232→0,183 | FP 5→10; ECE 0,118→0,130; confiabilidade incorreta e verdade fora da lista ainda induzem erro; escopos diagnósticos não idênticos; resultados mistos. |
+| 67 | Snapshot lossless opt-in: 51.132 tuplas e 56.640 consultas exatas por modo; redução de arquivo adaptativo 38,86% aninhada e 3,64% parcial vs plano; 251 testes nativos e 245 + 6 skips Python | Hipótese composta não confirmada (limiar 20% em ambas), zlib plano menor nas duas; sem ganho demonstrado de RAM, custo de construção maior, somente dados sintéticos; v66 preservada. |
 
-Referências: [v50](LEIA-ME-v50.md), [v60](experimental/RELATORIO-v51-v60.md), [v61](auditoria61/RELATORIO.md), [v62](auditoria62/RELATORIO.md), [v63](auditoria63/RELATORIO.md), [v64](auditoria64/RELATORIO.md), [v65](auditoria65/RELATORIO.md), [v66](auditoria66/RELATORIO.md).
+Referências: [v50](LEIA-ME-v50.md), [v60](experimental/RELATORIO-v51-v60.md), [v61](auditoria61/RELATORIO.md), [v62](auditoria62/RELATORIO.md), [v63](auditoria63/RELATORIO.md), [v64](auditoria64/RELATORIO.md), [v65](auditoria65/RELATORIO.md), [v66](auditoria66/RELATORIO.md), [v67](auditoria67/RELATORIO.md).
 
 Verificação de onboarding (19/12/2026, horário de São Paulo): em cópia descartável, 125 arquivos-fonte Python/C de raiz verificados contra os blobs do commit v65 (95 reutilizados de cópia local v50 idênticos, 30 recuperados do GitHub); Python 3.12.16, GCC 14.2.0: 238 testes coletados, 232 passaram e 6 skips no Python puro; 238 passaram nativos com OpenMP. Isso não reexecutou os benchmarks semânticos ou de escala e não verifica todos os artefatos históricos.
 
 Após avanço concorrente da v66, mais dois arquivos foram recuperados e os 127 fontes de raiz foram conferidos contra a árvore de 326f130069e698e74f1fac3fd5f53b41d6ecfa51. Python puro: 238 aprovados + 6 skips; GCC/OpenMP: 244 aprovados. A avaliação semântica v66 não foi reexecutada nesta verificação.
+
+Execução v67 (20/12/2026, horário de São Paulo): protocolo prévio `c8b651aea00db66c52c123e927d678074b56e4bf`, código validado `fcbfdc73298b95500b8f548c2dff0c17ad798102`; 127 fontes anteriores preservados e duas novas conferidas; 251 testes nativos aprovados, 245 Python + 6 skips. Portão de qualidade aprovado (54 ensaios, 169.920 consultas somadas, 100% estado/proveniência); não atingiu limiar científico, publicado opt-in sem promover padrão. Autoavaliação em fases separadas. Dados e comandos em auditoria67.
 
 A cada versão acrescentar resultados reais, limitações e links a protocolo/dados brutos. Não substituir resultados anteriores; correções devem indicar fonte e motivo.

@@ -4,32 +4,42 @@
   "branch": "experimental/v61-v70",
   "pr": 2,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "326f130069e698e74f1fac3fd5f53b41d6ecfa51",
-  "versao_concluida": 66,
-  "proxima_versao": 67,
+  "ultimo_codigo_validado": "fcbfdc73298b95500b8f548c2dff0c17ad798102",
+  "versao_concluida": 67,
+  "proxima_versao": 68,
   "versao_limite": 70,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.16",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 127,
-    "testes_nativos_aprovados": 244,
-    "testes_python_aprovados": 238,
+    "fontes_raiz_verificadas": 129,
+    "testes_nativos_aprovados": 251,
+    "testes_python_aprovados": 245,
     "testes_python_ignorados": 6,
-    "escopo": "reprodução dos testes; benchmarks não reexecutados"
+    "escopo": "127 fontes da base conferidos e preservados; 2 fontes novas verificadas na árvore de publicação; suíte completa e avaliação v67 executadas"
   },
-  "protocolo": {
-    "versao": 67,
-    "caminho": "auditoria67/PROTOCOLO.md",
-    "base_remota": "6a0118cbee168419a4d148cbef2f89e806711393"
-  },
+  "protocolo": null,
   "candidato": null,
-  "ultimo_relatorio": "auditoria66/RELATORIO.md",
-  "proxima_acao": "Implementar o candidato v67 isolado e avaliar segundo protocolo pré-registrado; não iniciar outra rodada enquanto esta estiver em andamento.",
+  "ultimo_relatorio": "auditoria67/RELATORIO.md",
+  "proxima_acao": "Pré-registrar protocolo v68: equivalência de dinâmica, concorrência real, carga esparsa/CSR e estratégia adaptativa; preservar interfaces e caminhos v67/v66.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "misto: F1 0,222→0,594; FP 5→10; erro de calibração ECE piorou; v65 preservada"
+  "ultimo_resultado_cientifico": "Fidelidade 100%; 38,86% economia aninhada e 3,64% parcial vs plano; falhou limiar de 20% em ambas; zlib plano menor nas duas; v66 preservada; opt-in",
+  "ultimo_protocolo": {
+    "versao": 67,
+    "commit": "c8b651aea00db66c52c123e927d678074b56e4bf",
+    "sha256": "1790790356156d84a605b2da1c9cd6b1eef0c35518f24a2c3bd31904234796d9",
+    "caminho": "auditoria67/PROTOCOLO.md"
+  },
+  "ultimo_candidato": {
+    "versao": 67,
+    "commit": "fcbfdc73298b95500b8f548c2dff0c17ad798102",
+    "sha256": "5fd5ba078d3fda9aa6aa55427f20eaacc9bcc676ef1d2eb54408cfdb27739673",
+    "caminho": "teia670.py",
+    "portao_tecnico": "aprovado",
+    "portao_cientifico": "não confirmado; experimento isolado"
+  }
 }

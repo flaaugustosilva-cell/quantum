@@ -1,5 +1,5 @@
 # Roteiro experimental v66–v70
-Base do lote v65: dff0e88399e70c349e7ba52975988a686d9c81a9. A v66 já foi publicada e reproduzida no portão técnico; próxima v67. As linhas são hipóteses de trabalho, não garantias de resultado.
+Base do lote v65: dff0e88399e70c349e7ba52975988a686d9c81a9. A v67 foi publicada com portão técnico aprovado e resultado científico misto, como experimento opt-in; próxima v68. As linhas são hipóteses de trabalho, não garantias de resultado.
 
 | Versão | Pergunta | Implementação mínima e validação |
 |---|---|---|

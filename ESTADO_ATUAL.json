@@ -4,48 +4,43 @@
   "branch": "experimental/v61-v70",
   "pr": 2,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "f9d9f9b4c06d14993b0b59566d0c7115332aae9b",
-  "versao_concluida": 68,
-  "proxima_versao": 69,
+  "ultimo_codigo_validado": "d2154751aac2c5d4847bff694f15bc9315a2f89c",
+  "versao_concluida": 69,
+  "proxima_versao": 70,
   "versao_limite": 70,
-  "fase": "programacao",
+  "fase": "planejamento",
   "status": "pronto",
-  "tentativas_versao": 1,
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 131,
-    "testes_nativos_aprovados": 254,
-    "testes_python_aprovados": 248,
+    "fontes_raiz_verificadas": 133,
+    "testes_nativos_aprovados": 257,
+    "testes_python_aprovados": 251,
     "testes_python_ignorados": 6,
-    "escopo": "129 fontes anteriores preservados e 2 adicionados; suíte completa v68"
+    "escopo": "131 fontes anteriores preservados e 2 adicionados; suíte completa v69"
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria69/RELATORIO.md",
+  "proxima_acao": "Pré-registrar v70: avaliação combinada, ablações, custos e consolidação do lote.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "1.358 consultas exatas e 64/64 conflitos. p50 1.003 µs contra 106 µs no replay em memória. Opt-in.",
+  "ultimo_protocolo": {
     "versao": 69,
     "base": "871957f315e9f71f6930661329340888ebd5756f",
     "caminho": "auditoria69/PROTOCOLO.md",
-    "sha256": "dbf536b67b74f9419c62b4a9af9f30e8e59ac74327deb3d8d3720524791e9ebf"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria68/RELATORIO.md",
-  "proxima_acao": "Implementar registro incremental v69 predefinido.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Equivalência exata. Estrela 9,2% mais rápida, CPU/parede 1,893; malha 3,17× mais lenta que CSR. Opt-in.",
-  "ultimo_protocolo": {
-    "versao": 68,
-    "base": "2360e5b7c5d9f3c155d43d366ec527b56098f76c",
-    "caminho": "auditoria68/PROTOCOLO.md",
-    "sha256": "3795c038c3bbefd6a0b596d96701b04d941f9adf40963587ac75d822a299c48d",
-    "commit": "b4c334fc24e3785b1b261494e49736feb2b363d5"
+    "sha256": "dbf536b67b74f9419c62b4a9af9f30e8e59ac74327deb3d8d3720524791e9ebf",
+    "commit": "5aaffc5fb430a33d57d50c70c36feacaea121f40"
   },
   "ultimo_candidato": {
-    "versao": 68,
-    "commit": "f9d9f9b4c06d14993b0b59566d0c7115332aae9b",
-    "caminho": "teia680.py",
-    "sha256": "74e76bc80e29b65ee836e7083b770f94de03e301943a841c24e20f03090b392e",
-    "portao_tecnico": "aprovado",
+    "versao": 69,
+    "commit": "d2154751aac2c5d4847bff694f15bc9315a2f89c",
+    "caminho": "teia690.py",
+    "sha256": "4ef4f4fa0f697285a02d96c5723145018b16f2b041cf390baf181143a5bf17a0",
+    "portao_tecnico": "aprovado na segunda candidata",
     "portao_cientifico": "não confirmado; experimento isolado"
   }
 }

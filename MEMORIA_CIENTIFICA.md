@@ -66,3 +66,5 @@ v86: substituição atômica preservou histórico e fontes com 2.880 contagens e
 v87: agrupamento explícito recuperou 20/20 casos de amplificação por domínio. Correlações ocultas permaneceram problemáticas. [Relatório](auditoria87/RELATORIO.md).
 
 v88: Aprovado: 48/48 diagnósticos e 16 revisões reversíveis. [Relatório](auditoria88/RELATORIO.md).
+
+v89: Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4. [Relatório](auditoria89/RELATORIO.md).

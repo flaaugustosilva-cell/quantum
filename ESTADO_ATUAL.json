@@ -4,48 +4,43 @@
   "branch": "experimental/v89",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "223ba3fd423d89a9c2395aacc13d986f9fdef46e",
-  "versao_concluida": 88,
-  "proxima_versao": 89,
+  "ultimo_codigo_validado": "16880ae0057252e1ac9cd49d8bea00256f8906f6",
+  "versao_concluida": 89,
+  "proxima_versao": 90,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 169,
-    "testes_nativos_aprovados": 282,
-    "testes_python_aprovados": 276,
+    "fontes_raiz_verificadas": 171,
+    "testes_nativos_aprovados": 283,
+    "testes_python_aprovados": 277,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v88."
+    "escopo": "Suíte e árvore verificadas na v89."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria89/RELATORIO.md",
+  "proxima_acao": "Integrar aquisição, revisão, diagnóstico e prova em simulação retida.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4.",
+  "ultimo_protocolo": {
     "versao": 89,
     "base": "2352c1359e084e781caf6d9ef2e1a91a9be45cc0",
     "caminho": "auditoria89/PROTOCOLO.md",
-    "sha256": "1586fd0add814661d6dd8a5e4bbbff66da4a3b7625f253452f7a500aec86854d"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria88/RELATORIO.md",
-  "proxima_acao": "Implementar recomendação de sonda por redução garantida e custo.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado: 48/48 diagnósticos e 16 revisões reversíveis.",
-  "ultimo_protocolo": {
-    "versao": 88,
-    "base": "34d2d7bfa943f9b112944ae26ca6232d400bc4dc",
-    "caminho": "auditoria88/PROTOCOLO.md",
-    "sha256": "b3c3018d29175558b8ea029b27cd44b628869cb093467f3bafdf4f896bace519",
-    "commit": "0a7d2799341b7281a7e81d5f5a5a48e6ee9ff5ca"
+    "sha256": "1586fd0add814661d6dd8a5e4bbbff66da4a3b7625f253452f7a500aec86854d",
+    "commit": "b6bb06ec873d3a673f7d6d2d537b59314bff907d"
   },
   "ultimo_candidato": {
-    "versao": 88,
-    "commit": "223ba3fd423d89a9c2395aacc13d986f9fdef46e",
-    "caminho": "teia880.py",
-    "sha256": "db281895a4a58ace58a2e1e528708418dd3c5f3b75603348b05ddc5184a3eb26",
+    "versao": 89,
+    "commit": "16880ae0057252e1ac9cd49d8bea00256f8906f6",
+    "caminho": "teia890.py",
+    "sha256": "de80ebc5e0b4ac11052d21045a96d02d3dcbb36f0bdba981867f63e22fac21ef",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado: 48/48 diagnósticos e 16 revisões reversíveis."
+    "portao_cientifico": "Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4."
   }
 }

@@ -52,3 +52,5 @@ v80: composição recuperou 24/24 TP e baixou FP 32→8 por domínio, contra 20 
 v81: índice parcial reduziu p50 em 93,7% e 95,8% em frontes filtradas, com controle 1,47×. [Relatório](auditoria81/RELATORIO.md).
 
 v82: fotografia em memória baixou p50 de lotes aquecidos em 95,0% e 90,4%. Construção deve ser amortizada e visão é histórica. [Relatório](auditoria82/RELATORIO.md).
+
+v83: cache LRU reduziu p50 em 96,9% e 96,8% com invalidação local e WAL. p95 de reconstrução subiu. [Relatório](auditoria83/RELATORIO.md).

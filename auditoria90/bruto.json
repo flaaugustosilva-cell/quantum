@@ -1,0 +1,674 @@
+[
+  {
+    "dominio": "montagem",
+    "caso": 0,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 1,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 2,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 3,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 4,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 5,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 6,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 7,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 8,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 9,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 10,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 11,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 12,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 13,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 14,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 15,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 16,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 17,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 18,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 19,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 20,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 21,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 22,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "montagem",
+    "caso": 23,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 0,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 1,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 2,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 3,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 4,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 5,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 6,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 7,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 8,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 9,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 10,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 11,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 12,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 13,
+    "alvo": 3,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "3a",
+      "3b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 14,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 15,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 16,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 17,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 18,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 19,
+    "alvo": 1,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "1a",
+      "1b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 20,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 21,
+    "alvo": 2,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": false,
+    "prova": [
+      "2a",
+      "2b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 22,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  },
+  {
+    "dominio": "distribuicao",
+    "caso": 23,
+    "alvo": 0,
+    "sondas": [
+      0,
+      1
+    ],
+    "base_correta": true,
+    "prova": [
+      "0a",
+      "0b"
+    ]
+  }
+]

@@ -68,3 +68,5 @@ v87: agrupamento explícito recuperou 20/20 casos de amplificação por domínio
 v88: Aprovado: 48/48 diagnósticos e 16 revisões reversíveis. [Relatório](auditoria88/RELATORIO.md).
 
 v89: Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4. [Relatório](auditoria89/RELATORIO.md).
+
+v90: Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra. [Relatório](auditoria90/RELATORIO.md).

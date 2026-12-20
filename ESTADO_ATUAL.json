@@ -4,48 +4,43 @@
   "branch": "experimental/v90",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
-  "ultimo_codigo_validado": "16880ae0057252e1ac9cd49d8bea00256f8906f6",
-  "versao_concluida": 89,
-  "proxima_versao": 90,
+  "ultimo_codigo_validado": "81dbb4b5cd27b29cc405dddfe7dca17c413ed6e4",
+  "versao_concluida": 90,
+  "proxima_versao": 91,
   "versao_limite": 100,
-  "fase": "programacao",
-  "status": "em_andamento",
-  "tentativas_versao": 1,
+  "fase": "planejamento",
+  "status": "pronto",
+  "tentativas_versao": 0,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
     "gcc": "14.2.0",
-    "fontes_raiz_verificadas": 171,
-    "testes_nativos_aprovados": 283,
-    "testes_python_aprovados": 277,
+    "fontes_raiz_verificadas": 173,
+    "testes_nativos_aprovados": 284,
+    "testes_python_aprovados": 278,
     "testes_python_ignorados": 6,
-    "escopo": "Suíte e árvore verificadas na v89."
+    "escopo": "Suíte e árvore verificadas na v90."
   },
-  "protocolo": {
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria90/RELATORIO.md",
+  "proxima_acao": "Comparar generalização relacional em estruturas inéditas.",
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra.",
+  "ultimo_protocolo": {
     "versao": 90,
     "base": "4468b67e90ebfb41c4583f77a0faafa2b93c8a84",
     "caminho": "auditoria90/PROTOCOLO.md",
-    "sha256": "116387438f5abafe2ccd25b03a2cb5dc08fed0cba0a0cca69386a52628db649f"
-  },
-  "candidato": null,
-  "ultimo_relatorio": "auditoria89/RELATORIO.md",
-  "proxima_acao": "Integrar diagnóstico e prova em uma fotografia.",
-  "criterios": "CRITERIOS_DE_AVANCO.md",
-  "limites": "LIMITES_DE_AUTONOMIA.md",
-  "ultimo_resultado_cientifico": "Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4.",
-  "ultimo_protocolo": {
-    "versao": 89,
-    "base": "2352c1359e084e781caf6d9ef2e1a91a9be45cc0",
-    "caminho": "auditoria89/PROTOCOLO.md",
-    "sha256": "1586fd0add814661d6dd8a5e4bbbff66da4a3b7625f253452f7a500aec86854d",
-    "commit": "b6bb06ec873d3a673f7d6d2d537b59314bff907d"
+    "sha256": "116387438f5abafe2ccd25b03a2cb5dc08fed0cba0a0cca69386a52628db649f",
+    "commit": "f2f0001031ce23e0cca4775fb891d6b4e3eaa174"
   },
   "ultimo_candidato": {
-    "versao": 89,
-    "commit": "16880ae0057252e1ac9cd49d8bea00256f8906f6",
-    "caminho": "teia890.py",
-    "sha256": "de80ebc5e0b4ac11052d21045a96d02d3dcbb36f0bdba981867f63e22fac21ef",
+    "versao": 90,
+    "commit": "81dbb4b5cd27b29cc405dddfe7dca17c413ed6e4",
+    "caminho": "teia900.py",
+    "sha256": "88d3b9bd1409f67d31d70eb0434806c7a40d6975c87800a41211917bd084cc1c",
     "portao_tecnico": "aprovado",
-    "portao_cientifico": "Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4."
+    "portao_cientifico": "Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra."
   }
 }

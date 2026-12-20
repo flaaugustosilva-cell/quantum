@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "projeto": "QUANTUM-Teia-Cognitiva",
-  "branch": "experimental/v98",
+  "branch": "experimental/v99",
   "pr": null,
   "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
   "ultimo_codigo_validado": "9f30f9bf515c08b97a965e1b19c3435f73a1499b",
   "versao_concluida": 98,
   "proxima_versao": 99,
   "versao_limite": 100,
-  "fase": "planejamento",
-  "status": "pronto",
-  "tentativas_versao": 0,
+  "fase": "programacao",
+  "status": "em_andamento",
+  "tentativas_versao": 1,
   "bloqueio": null,
   "baseline": {
     "python": "3.12.14",
@@ -21,10 +21,15 @@
     "testes_python_ignorados": 6,
     "escopo": "Suíte e árvore verificadas na v98."
   },
-  "protocolo": null,
+  "protocolo": {
+    "versao": 99,
+    "base": "a2430b32410aef7f605164b915651bf8d2455b63",
+    "caminho": "auditoria99/PROTOCOLO.md",
+    "sha256": "23c835b8ceb1ec497819a67b8614751f945c28ebeafa8e2bc70259146ecdc70f"
+  },
   "candidato": null,
   "ultimo_relatorio": "auditoria98/RELATORIO.md",
-  "proxima_acao": "Congelar a candidata de consolidação e repetir controles.",
+  "proxima_acao": "Congelar ponto de entrada v100 e repetir controles independentes.",
   "criterios": "CRITERIOS_DE_AVANCO.md",
   "limites": "LIMITES_DE_AUTONOMIA.md",
   "ultimo_resultado_cientifico": "Aprovado: 147.456 respostas exatas e fallback verificado perto do limite.",

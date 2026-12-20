@@ -26,3 +26,35 @@ A composição contextual com prova revisável atingiu o marco de ganho de cober
 ## Extensão v75
 
 O aprendizado supervisionado de um marcador de exceção cumpriu o marco pré-registrado em dois domínios retidos. A execução encerrou na v75. [Relatório de exceção contextual](auditoria75/RELATORIO.md).
+
+## Extensão autorizada v76–v100
+
+Cada etapa exige protocolo próprio, comparação com alternativa simples, revisão do candidato congelado e publicação dos resultados. Um resultado negativo documentado orienta a versão seguinte quando o portão técnico foi aprovado. O portão científico rege promoção do comportamento, não a contagem de versões.
+
+| Versão | Meta verificável |
+|---|---|
+| 76 | Recuperar provas alternativas permitidas quando o primeiro caminho tem exceção. |
+| 77 | Diferenciar marcador explícito, ausente e contraditório sob uma política conservadora. |
+| 78 | Comparar vários marcadores simples com uma exceção única, controlando sobreajuste. |
+| 79 | Transferir regras entre contextos com validação de domínio e abstenção. |
+| 80 | Reproduzir os ganhos de inferência em domínios e perturbações retidos. |
+| 81 | Medir e limitar custo de consultas com fanout extremo. |
+| 82 | Comparar planos SQLite e representação compacta para lotes de inferência. |
+| 83 | Avaliar cache de provas com invalidação por revisão e por escritor concorrente. |
+| 84 | Testar amortização da construção de índices e custo total em sessão longa. |
+| 85 | Consolidar o perfil de tempo, memória e durabilidade sob orçamento comum. |
+| 86 | Medir se aquisições e revisões preservam conhecimento anterior em fluxos com deriva. |
+| 87 | Testar proteção contra fontes correlacionadas e evidências repetidas. |
+| 88 | Avaliar revisão de hipóteses contraditas com histórico reversível. |
+| 89 | Medir se a seleção de observações reduz o custo de resolver dúvidas. |
+| 90 | Integrar aprendizagem, revisão e inferência em simulação com dados retidos. |
+| 91 | Comparar generalização relacional em estruturas inéditas. |
+| 92 | Avaliar composição em múltiplos passos com orçamento explícito. |
+| 93 | Medir comportamentos sob lacunas, vieses e mudanças de distribuição. |
+| 94 | Comparar capacidades e custos com alternativas simples e versões anteriores. |
+| 95 | Consolidar evidências e resultados negativos com scripts reproduzíveis. |
+| 96 | Verificar compatibilidade de bancos, versões e APIs experimentais. |
+| 97 | Verificar recuperação sob interrupção e concorrência em fluxos completos. |
+| 98 | Testar escala e limites de degradação em sessões longas. |
+| 99 | Congelar a candidata à consolidação e repetir controles independentes. |
+| 100 | Publicar consolidação experimental, relatório comparativo e checkpoint final. |

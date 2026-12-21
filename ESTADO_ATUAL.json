@@ -61,9 +61,10 @@
   "concedido_2026-12-21": "copia unica de dados/, notas/, biblioteca/ e dados_guardiao/ so no PC, sem abrir os arquivos"
  },
  "bloqueios": [
-  "sem Playwright"
+  "sem Playwright",
+  "CI da main vermelho (ea06b71): causa provavel em teste no Linux; correcao em claude/corrige-teste-linux 6d718b3, aguardando CI"
  ],
  "ultima_acao_confirmada": "Prototipo de leitura avaliado em 15 casos novos: 11/15. Aviso do guardiao aprovado no PC (declarado pelo Flavio)",
- "proxima_acao_segura": "Interprete v2 com outros jeitos de perguntar e novos casos (os 15 ja estao expostos). Aula M03.U08 depende de estudo e auditoria do Flavio",
+ "proxima_acao_segura": "Confirmar o CI de 6d718b3 e pedir ok para juntar; depois, interprete v2 com casos novos",
  "quantum_main_atual": "ea06b71dd30b28b547306cbc6c6110c7a7a8817b"
 }

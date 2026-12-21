@@ -193,3 +193,10 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
   Não testado: celular real, leitor de tela e uso sem internet.
 - A aula de ondas (M03.U08) não existe no App: o currículo só tem título e temas. O exemplo do protótipo não é auditado.
 - Os documentos v1.3 enviados foram lidos: o Guia mantém registros locais, IDs estáveis e auditoria antes de incorporar conteúdo.
+
+## 19. Falha do CI na `main` (21/12/2026)
+- O job "Suíte do QUANTUM" falhou em `a5bc44c` e em `ea06b71`; o job da Universidade passou. A junção foi feita sem conferir o CI.
+- O log não foi lido (sem acesso autenticado ao GitHub Actions). Causa provável, pelo código: no Linux, fechar um socket que outro fio
+  está lendo não avisa o outro lado; o teste novo do aviso simulava assim a queda do guardião. No Windows a suíte passou.
+- Correção só no teste, ramo `claude/corrige-teste-linux`, `6d718b3`. Aguarda o resultado do CI; não juntada.
+- Regra daqui em diante: juntar só com o CI do commit confirmado.

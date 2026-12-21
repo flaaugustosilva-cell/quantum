@@ -228,7 +228,7 @@ class TestIsolamento023(unittest.TestCase):
             self.skipTest("só fora do Windows")
         self.assertIsNone(dacl.sid_da_conta())
         self.assertIsNone(dacl.dono(0))
-        self.assertFalse(dacl.definir_dacl_padrao("S-1-5-21-1-2-3-1001"))
+        self.assertFalse(dacl.liberar_pipe(r"\\.\pipe\x", "S-1-5-21-1-2-3-1001"))
         self.assertIsNone(dacl.pid_do_servidor(0))
 
     def test_sddl_so_aceita_sid(self):

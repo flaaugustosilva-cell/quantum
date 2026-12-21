@@ -141,13 +141,12 @@ class Guardiao:
         self._ao_frear = ao_frear
         self._avisar = avisar or (lambda texto: None)
         self._tempo = tempo_autenticacao
-        # 02.3 (P9): com o SID da conta do Flavio, a DACL padrão deste processo passa a liberar só a ele (e ao
-        # próprio guardião) o canal criado a seguir. O Python não deixa trocar a DACL das instâncias depois.
-        self.protegido = bool(sid_cliente) and dacl.disponivel() and dacl.definir_dacl_padrao(sid_cliente)
-        if sid_cliente is not None and not self.protegido:
-            self._avisar("não consegui liberar o canal para a conta do Flavio (02.3); o agente não vai conectar")
         # 1) O pipe primeiro: se já houver um guardião neste endereço, falha aqui sem tocar em nada dele.
         self._listener = connection.Listener(endereco, family=familia)   # sem authkey: o aperto de mão é por conexão
+        # 02.3 (P9): com o SID da conta do Flavio, o guardião (dono) libera o canal só para ele (ver dacl.py).
+        self.protegido = bool(sid_cliente) and dacl.disponivel() and dacl.liberar_pipe(endereco, sid_cliente)
+        if sid_cliente is not None and not self.protegido:
+            self._avisar("não consegui liberar o canal para a conta do Flavio (02.3); o agente não vai conectar")
         try:
             # 2) Só então a auditoria (que pode pôr uma linha cortada em quarentena), a recuperação e a chave.
             self.auditoria = A.Auditoria(pasta)

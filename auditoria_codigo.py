@@ -615,13 +615,12 @@ _CONEXAO_LOCAL_PERMITIDA = frozenset({"guardiao/servidor.py", "tests/test_022c_s
 
 # Exceção FECHADA (Etapa 02.3, P9, 20/12/2026; desenho aprovado pelo Flavio): `ctypes` só em `guardiao/dacl.py`, só
 # `import ctypes` e `from ctypes import wintypes`, só `WinDLL("advapi32"|"kernel32")` e só as funções da lista
-# abaixo (leitura de SID/dono, DACL padrão do token do guardião e processo do outro lado do pipe). Nada de CDLL, cast, memmove, pythonapi, callbacks.
+# abaixo (leitura de SID/dono, DACL do pipe do guardião e processo do outro lado do pipe). Nada de CDLL, cast, memmove, pythonapi, callbacks.
 _CTYPES_PERMITIDO = frozenset({"guardiao/dacl.py"})
 _CTYPES_FUNCOES_WINDOWS = frozenset({
     "LookupAccountNameW", "ConvertSidToStringSidW", "GetSecurityInfo",
     "ConvertStringSecurityDescriptorToSecurityDescriptorW", "LocalFree",
-    "GetSecurityDescriptorDacl", "OpenProcessToken", "GetCurrentProcess", "SetTokenInformation", "CloseHandle",
-    "GetNamedPipeServerProcessId",
+    "GetSecurityDescriptorDacl", "CreateFileW", "SetSecurityInfo", "CloseHandle", "GetNamedPipeServerProcessId",
 })
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})

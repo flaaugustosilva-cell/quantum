@@ -1,0 +1,145 @@
+"""P11: pedidos do celular para o PC. Sem rede (ponte simulada), sem disco além de pasta temporária."""
+import json
+import os
+import tempfile
+import unittest
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+import fila_celular as F
+from ferramentas import conta_pc as C
+from sugestao_frase import PROIBIDOS
+
+CODIGO = "ABCD-EFGH-JKLM-NPQR-STUV-WXYZ-2345-6789"
+CHAVE = C.derivar_chave(CODIGO)
+
+
+def item(id_, pedido, chave=CHAVE):
+    iv = os.urandom(12)
+    claro = json.dumps({"pedido": pedido, "em": "2026-12-21T10:00:00Z"}).encode()
+    return {"id": id_, "em": "x", "dados": {"f": "qc/1", "iv": C.b64url(iv), "c": C.b64url(AESGCM(chave).encrypt(iv, claro, b"qc/1")), "z": 0}}
+
+
+class PonteFalsa:
+    def __init__(self, itens, erro=None):
+        self.itens, self.erro, self.apagados = itens, erro, None
+
+    def ler(self):
+        if self.erro:
+            raise F.ErroFila(self.erro)
+        return self.itens
+
+    def apagar(self, ids):
+        self.apagados = list(ids)
+
+
+def rodar(ponte, respostas, codigo=CODIGO):
+    saida, feitos = [], []
+    resp = iter(respostas)
+    F.tratar(ponte, lambda _: codigo, lambda _: next(resp), saida.append, feitos.append, PROIBIDOS)
+    return "".join(saida), feitos
+
+
+class TestTratar(unittest.TestCase):
+    def test_so_faz_com_sim_e_apaga_os_tratados(self):
+        p = PonteFalsa([item("a", "criar nota resumo_u03"), item("b", "wikipedia Popper")])
+        saida, feitos = rodar(p, ["sim", "nao"])
+        self.assertEqual(feitos, ["criar nota resumo_u03"])
+        self.assertEqual(p.apagados, ["a", "b"])
+        self.assertIn("Nada é feito sem o seu sim", saida)
+
+    def test_recusa_comandos_proibidos_e_texto_invalido(self):
+        p = PonteFalsa([item("a", "fila"), item("b", "sair"), item("c", "usar nuvem"), item("d", "tela agora"),
+                        item("e", "x" * 401), item("f", "linha1\nlinha2\u0007"), item("g", 123), item("h", "pensar ligado")])
+        saida, feitos = rodar(p, [])
+        self.assertEqual(feitos, [])
+        self.assertEqual(sorted(p.apagados), list("abcdefgh"))
+
+    def test_codigo_errado_nao_apaga_nada(self):
+        outra = C.derivar_chave("ABCD-EFGH-JKLM-NPQR-STUV-WXYZ-2345-6788")
+        p = PonteFalsa([item("a", "criar nota x", chave=outra)])
+        saida, feitos = rodar(p, [])
+        self.assertEqual((feitos, p.apagados), ([], []))
+        self.assertIn("Fica na fila", saida)
+        p2 = PonteFalsa([item("a", "criar nota x")])
+        saida, feitos = rodar(p2, [], codigo="curto")
+        self.assertIsNone(p2.apagados)
+        self.assertIn("continuam na fila", saida)
+
+    def test_fila_vazia_e_erro_da_ponte(self):
+        self.assertIn("Nenhum pedido", rodar(PonteFalsa([]), [])[0])
+        self.assertIn("Deploy", rodar(PonteFalsa([], erro="Deploy"), [])[0])
+
+    def test_interromper_mantem_os_nao_tratados(self):
+        def resposta(_):
+            raise KeyboardInterrupt
+        p = PonteFalsa([item("a", "criar nota x"), item("b", "criar nota y")])
+        saida = []
+        F.tratar(p, lambda _: CODIGO, resposta, saida.append, lambda t: None, PROIBIDOS)
+        self.assertEqual(p.apagados, [])
+
+
+class Resposta:
+    def __init__(self, status, corpo):
+        self.status_code, self.conteudo, self.headers = status, json.dumps(corpo).encode(), {}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def iter_bytes(self):
+        yield self.conteudo
+
+
+class Cliente:
+    def __init__(self, corpo_get, status_get=200):
+        self.get_r = Resposta(status_get, corpo_get)
+        self.posts = []
+
+    def stream(self, metodo, url, headers):
+        self.url_get, self.cab_get = url, headers
+        return self.get_r
+
+    def post(self, url, content, headers):
+        self.posts.append((url, json.loads(content), headers))
+        return Resposta(200, {"apagados": 1})
+
+
+class TestPonte(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        C.carregar_aparelho(self.tmp.name)
+        C.gravar_ponte("https://ponte.exemplo.invalid", self.tmp.name)
+
+    def test_le_e_apaga_assinado(self):
+        cli = Cliente({"fila": [{"id": "a"}, {"x": 1}, "lixo"]})
+        p = F.Ponte(cliente=cli, pasta=self.tmp.name)
+        self.assertEqual(p.ler(), [{"id": "a"}])
+        self.assertEqual(cli.url_get, "https://ponte.exemplo.invalid/v1/fila")
+        self.assertTrue(cli.cab_get["authorization"].startswith("QP2 "))
+        p.apagar(["a"])
+        url, corpo, cab = cli.posts[0]
+        self.assertEqual(corpo, {"acao": "apagar", "ids": ["a"]})
+        self.assertEqual(cab["origin"], C.ORIGEM_APP)
+
+    def test_ponte_antiga_e_pc_sem_pareamento(self):
+        with self.assertRaises(F.ErroFila):
+            F.Ponte(cliente=Cliente({"erro": "nao_encontrado"}, 404), pasta=self.tmp.name).ler()
+        with tempfile.TemporaryDirectory() as vazio:
+            with self.assertRaises(F.ErroFila):
+                F.Ponte(cliente=Cliente({}), pasta=vazio).ler()
+
+
+class TestFonte(unittest.TestCase):
+    def test_sem_execucao_nem_gravacao(self):
+        with open(F.__file__, encoding="utf-8") as f:
+            fonte = f.read()
+        for proibido in ("subprocess", "eval(", "exec(", "os.system", "open(", "API_KEY", "environ"):
+            self.assertNotIn(proibido, fonte)
+
+
+if __name__ == "__main__":
+    unittest.main()

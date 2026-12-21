@@ -3814,6 +3814,21 @@ class Nucleo:
         self.estado_automatico.freio_acionado = True
         escrever(f"\n🛑 {MSG_FREIO}\n")
 
+    def _comando_fila(self):
+        """P11: lê os pedidos do celular, pergunta um a um e só então os trata como entrada digitada."""
+        import getpass
+
+        import fila_celular
+        from sugestao_frase import PROIBIDOS
+
+        if not isinstance(self.canal, CanalTerminal):
+            escrever("\n⚠️ O comando fila pede o código da conta: use-o no terminal, não na janela.\n")
+            return
+        fila_celular.tratar(
+            fila_celular.Ponte(), getpass.getpass, perguntar, escrever,
+            lambda texto: self._processar(texto), PROIBIDOS,
+        )
+
     def _comando_criar_nota(self, nome_digitado):
         """`criar nota <nome>` (T29): lê o texto do terminal e propõe `criar_nota` ao portão.
 
@@ -4481,6 +4496,10 @@ class Nucleo:
         if cmd == "provedores": mostrar_provedores(engine); return True
         if cmd == "fatos": mostrar_fatos(fatos); return True
         if cmd == "sistema": mostrar_estado_sistema(portao); return True
+        if cmd == "fila":
+            # P11: pedidos do celular; cada um só entra com o sim do Flavio e passa pela porta como o digitado.
+            self._comando_fila()
+            return True
         if cmd == "tela" or cmd.startswith("tela "):
             # P10: só observa e sugere; a captura só sai do PC com o s do portão.
             escrever("\n" + self.observador_tela.observar(portao, entrada.strip()[len("tela"):]) + "\n")

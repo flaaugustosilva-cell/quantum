@@ -22,7 +22,7 @@
  "marcos": {
   "M0": "concluido, com lacunas: PRs privados e copias pessoais",
   "M1": "concluido com ressalvas: 02.3 validada por declaracao do Flavio (2026-12-21); guardiao instalado igual a main 0d75295; sem copia fora do PC; TEIA nativa testada no Windows",
-  "M2": "parcial: contrato de leitura e prototipo de pagina prontos; interprete abaixo do criterio; falta aula M03.U08 auditada, App, autenticacao e offline",
+  "M2": "parcial: consulta por escolhas pronta em prototipo; texto livre fraco e com confirmacao; falta uso pelo Flavio, aula M03.U08 auditada, App, autenticacao e offline",
   "M3": "nao iniciado; v101 sem autorizacao",
   "M4": "nao iniciado",
   "M5": "nao iniciado nesta integracao",
@@ -38,7 +38,9 @@
   "ponte": "61 ok, 1 pulado",
   "piloto_avaliacao": "B 33/36, C 33/36, A 0/36",
   "quantum_aviso_guardiao_a5bc44c": "Ran 3432 tests in 122.708s OK (skipped=10)",
-  "app_leitura_casos_novos": "11/15, criterio nao atingido (suficiente 3/5); paridade JS/Python sem diferencas"
+  "app_leitura_casos_novos": "11/15, criterio nao atingido (suficiente 3/5); paridade JS/Python sem diferencas",
+  "app_leitura_v2": "13/24 e 1 numero errado: reprovada",
+  "app_leitura_v3_escolhas": "486/486 combinacoes contra a conta direta; uso por pessoa nao testado"
  },
  "decisoes": [
   "quantum/ e teia/ importados sem mover arquivos internos",
@@ -64,7 +66,7 @@
   "sem Playwright",
   "confirmar CI da main em 46c41f7"
  ],
- "ultima_acao_confirmada": "Correcao do teste juntada na main (46c41f7), CI #130 verde no ramo",
- "proxima_acao_segura": "Interprete v2 da consulta a aula, com casos novos",
+ "ultima_acao_confirmada": "Versao 3 da consulta a aula (escolhas + confirmacao) testada no prototipo",
+ "proxima_acao_segura": "Flavio experimentar consulta-ondas.html e dizer se as escolhas servem; confirmar CI da main em 46c41f7",
  "quantum_main_atual": "46c41f7eb37d9d2e9263bcc1424dbda18b5ab444"
 }

@@ -1,0 +1,1 @@
+combinacoes: 486 diferencas: 0 []

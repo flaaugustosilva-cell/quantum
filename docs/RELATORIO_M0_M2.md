@@ -205,3 +205,13 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
 - CI #130 verde em `6d718b3` (print do Flavio). Isso apoia a causa da seção 19: só o teste mudou. O log da falha não foi lido.
 - Verificador no Windows: 3.432 testes, 10 pulados, VERIFICADO; nenhum arquivo governado mudou. Com o ok do Flavio, juntado em `46c41f7`, árvore idêntica.
 - Falta confirmar o CI da `main` em `46c41f7`.
+
+## 21. Consulta à aula: versão 2 reprovada, versão 3 por escolhas (21/12/2026)
+- **Versão 2 (frases):** congelada em `7df8c8b`, 24 casos novos, uma rodada: 13/24 (suficiente 2/8, insuficiente 5/8, revisão 6/8) e um número errado (V06). Reprovada.
+- **Versão 3:** a pergunta é montada por escolhas. O texto livre só calcula depois que a pessoa confirma "Entendi assim".
+  - 486 combinações das escolhas, comparadas com a conta direta feita à parte: nenhuma diferença.
+  - Na página, a frase do V06 não mostra número antes da confirmação; o texto exibido permite notar o erro, mas depende de a pessoa ler.
+  - Dois defeitos achados na página e corrigidos: linha da grandeza pedida aparecia, e frequência zero dava mensagem vazia.
+- O intérprete de texto continua fraco; os casos antigos não mostram isso porque já foram usados para ajustá-lo.
+- `prototipos/app-ondas/consulta-ondas.html` é a mesma página num arquivo só, para o Flavio experimentar.
+- Não testado: celular real, leitor de tela e facilidade de uso. App e `quantum/` não mudaram. CI da `main` em `46c41f7` não confirmado.

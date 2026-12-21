@@ -6,13 +6,22 @@
 body{font:17px/1.5 system-ui;max-width:40rem;margin:auto;padding:16px;color:#193452;background:#f1f5fb}
 main,#resposta{background:#fff;border-radius:14px;padding:14px;margin:12px 0}
 .aviso{background:#fff4d6;padding:10px;border-radius:10px}
-label{display:block;padding:6px 0}form{display:flex;gap:8px;flex-wrap:wrap}
-input[type=text]{flex:1 1 14rem;min-width:0}input[type=text],button{font:inherit;padding:10px;min-height:44px;border:1px solid #8595b3;border-radius:10px}
+label{display:block;padding:6px 0}form{display:flex;gap:8px;flex-wrap:wrap}#montar{display:block}[hidden]{display:none!important}select{max-width:100%;background:#fff}
+input[type=text]{flex:1 1 14rem;min-width:0}input[type=text],select,button{font:inherit;padding:10px;min-height:44px;border:1px solid #8595b3;border-radius:10px}
 button{background:#302d72;color:#fff}:focus-visible{outline:3px solid #0f937e}
 </style>
 <h1>Ondas: pergunte à aula</h1>
 <p class="aviso">Protótipo. Aula de exemplo, não auditada. Nada é enviado nem gravado.</p>
 <main><h2>O que a aula diz</h2><p>Desmarque o que não vale na sua pergunta.</p><div id="evidencias"></div>
-<form><input type="text" id="pergunta" maxlength="500" aria-label="Pergunta" placeholder="Qual é o comprimento de onda?"><button>Perguntar</button></form></main>
+<h2>Monte a pergunta</h2>
+<form id="montar">
+<label>Quero saber <select id="forma"><option value="valor">quanto vale</option><option value="fator">quantas vezes muda</option></select></label>
+<label>de quem <select id="alvo"><option value="l">comprimento de onda</option><option value="v">velocidade</option><option value="f">frequência</option></select></label>
+<div id="mudancas"></div>
+<button>Calcular</button></form>
+<h2>Ou escreva</h2>
+<form id="escrever"><input type="text" id="pergunta" maxlength="500" aria-label="Pergunta" placeholder="Qual é o comprimento de onda?"><button>Entender</button></form>
+<div id="confirmar" role="status" hidden><p id="entendi"></p><button type="button" id="sim">É isso</button> <button type="button" id="nao">Não é isso</button></div>
+</main>
 <section id="resposta" aria-live="polite" hidden><p id="texto"></p><p id="base"></p></section>
 <script src="consulta-aula.js"></script><script src="aula-exemplo.js"></script><script src="pagina.js"></script></html>

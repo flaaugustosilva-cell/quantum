@@ -158,6 +158,7 @@
     if (r.tipo === 'valor') { const [n, d] = ler(r.valor_si); return `O valor é ${String(Number((Number(n) / Number(d)).toPrecision(6))).replace('.', ',')} ${r.unidade}.`; }
     if (r.tipo === 'fator') return r.fator === '1' ? 'Não muda.' : `Fica multiplicado por ${r.fator}.`;
     if (r.tipo === 'conflito') return 'As evidências não combinam. Qual delas vale?';
+    if (!r.faltam.length) return 'Com esses valores a conta não existe (divisão por zero).';
     return [`Falta informar: ${r.faltam.map(g => NOME[g]).join(' e ')}.`, r.condicional].filter(Boolean).join(' ');
   }
 
@@ -176,19 +177,37 @@
       } catch { return false; }
     });
   }
-  function consultar(aula, pergunta, retiradas = []) {
-    const base = { versao: 1, componentes: { interpretou: 'consulta-aula.js', calculou: 'consulta-aula.js', formulou: 'consulta-aula.js', guardou: 'nada' } };
-    const nao = t => ({ ...base, tipo: 'nao_entendi', texto: t, premissas: [] });
+  const BASE = { versao: 1, componentes: { interpretou: 'consulta-aula.js', calculou: 'consulta-aula.js', formulou: 'consulta-aula.js', guardou: 'nada' } };
+  const nao = t => ({ ...BASE, tipo: 'nao_entendi', texto: t, premissas: [] });
+  function pedidoValido(p) {
+    return !!p && Object.hasOwn(UNIDADE, p.alvo) && ['valor', 'fator'].includes(p.forma) && ['inicial', 'final'].includes(p.momento)
+      && Array.isArray(p.mudancas) && p.mudancas.length <= 20
+      && aulaValida({ versao: 1, evidencias: p.mudancas.map((m, i) => ({ ...m, id: 'm' + i, fonte: 'pergunta' })) })
+      && p.mudancas.every(m => ler('fator' in m ? m.fator : m.valor)[0] > 0n);   // zero ou negativo não faz sentido aqui
+  }
+  function calcular(aula, pedido, retiradas = []) {
     if (!aulaValida(aula)) return nao('Esta aula não está no formato que eu sei ler.');
-    if (typeof pergunta !== 'string' || pergunta.length > MAX_PERGUNTA) return nao(`A pergunta precisa ter até ${MAX_PERGUNTA} caracteres.`);
-    const pedido = interpretar(pergunta);
-    if (!pedido) return nao('Não entendi a pergunta. Pode dizer qual grandeza quer saber?');
+    if (!pedidoValido(pedido)) return nao('Não consegui montar essa pergunta. Confira os valores.');
     const fora = new Set(retiradas), ativas = aula.evidencias.filter(e => !fora.has(e.id));
-    const daPergunta = pedido.mudancas.map((m, i) => ({ id: 'pergunta:' + i, fonte: 'pergunta', ...m }));
+    const daPergunta = pedido.mudancas.map((m, i) => ({ ...m, id: 'pergunta:' + i, fonte: 'pergunta' }));
     const { ids, ...r } = resolver([...ativas, ...daPergunta], pedido.alvo, pedido.forma, pedido.momento);
     const fontes = new Map([...ativas, ...daPergunta].map(e => [e.id, e.fonte]));
-    return { ...base, ...r, texto: formular(r), premissas: ids.map(id => ({ id, fonte: fontes.get(id) })) };
+    return { ...BASE, ...r, texto: formular(r), premissas: ids.map(id => ({ id, fonte: fontes.get(id) })) };
   }
-  const api = Object.freeze({ consultar });
+  // Diz em palavras o que será calculado, para a pessoa confirmar antes.
+  function descrever(pedido) {
+    const artigo = g => (g === 'l' ? 'o ' : 'a ') + NOME[g];
+    const partes = pedido.mudancas.map(m => 'fator' in m ? artigo(m.grandeza) + (m.fator === '1' ? ' não muda' : ` fica multiplicad${m.grandeza === 'l' ? 'o' : 'a'} por ${m.fator}`)
+      : `${artigo(m.grandeza)} ${m.momento === 'inicial' ? 'vale, no começo,' : 'passa a ser'} ${m.valor.replace('.', ',')} ${m.unidade}`);
+    const quer = pedido.forma === 'fator' ? `quantas vezes ${artigo(pedido.alvo)} muda`
+      : `quanto vale ${artigo(pedido.alvo)} ${pedido.momento === 'final' ? 'depois da mudança' : 'sem nenhuma mudança'}`;
+    return `Você quer saber ${quer}.` + (partes.length ? ` Na sua pergunta, ${partes.join('; ')}.` : '');
+  }
+  const entender = pergunta => typeof pergunta === 'string' && pergunta.length <= MAX_PERGUNTA ? interpretar(pergunta) : null;
+  function consultar(aula, pergunta, retiradas = []) {   // sem confirmação: só para os testes
+    const pedido = entender(pergunta);
+    return pedido ? calcular(aula, pedido, retiradas) : nao('Não entendi a pergunta. Pode dizer qual grandeza quer saber?');
+  }
+  const api = Object.freeze({ interpretar: entender, descrever, calcular, consultar });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.UPConsultaAula = api;
 })(globalThis);

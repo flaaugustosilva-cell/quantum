@@ -130,3 +130,12 @@ Para recuperar um repositório: `git clone --mirror <pacote>.bundle <pasta>`.
   leu os bytes para calcular o hash; nenhum conteúdo foi exibido. A pasta contém chaves: não enviar a nenhum serviço.
   Isto substitui a menção a essas quatro pastas em "Fora do backup" (seção 4) e em "Pendências" (seção 9).
 - Ele informou que o roteiro 02.3 **não passou** no Windows. O risco 1 continua aberto e M1 não pode ser concluído.
+
+## 12. Correção de 21/12/2026: o roteiro 02.3 passou
+- O Flavio informou que o P9 **já passou** no Windows. Vale esta declaração, a mais recente; ela substitui o "não" da seção 11.
+- O agente não assistiu ao teste nem leu a auditoria do guardião. O `HISTORICO.md` da `main` ainda diz "falta o teste no Windows".
+- O código instalado em `C:\QuantumExec\programa` foi comparado com a `main` `0d75295`, sem abrir dados: 11 de 12 arquivos
+  Python iguais. `guardiao/delegacao.py` é a versão `f464297`, anterior ao P12: falta `tela` na lista do que nunca se delega.
+  O efeito é pequeno, pois `tela` também não está entre as categorias delegáveis e seria recusada. Repetir o passo 1 do roteiro corrige.
+- O roteiro testa notas, delegação e recusa de guardião falso. Ele não testa o `agir`.
+- M1 fica concluído com ressalvas: guardião a atualizar, sem cópia fora do PC e TEIA nativa indisponível.

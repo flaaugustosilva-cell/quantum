@@ -21,7 +21,7 @@
  },
  "marcos": {
   "M0": "concluido, com lacunas: PRs privados e copias pessoais",
-  "M1": "parcial: backup Git e dados pessoais copiados no PC; faltam copia fora do PC, roteiro 02.3 (nao passou, segundo o Flavio em 2026-12-21) e TEIA nativa",
+  "M1": "concluido com ressalvas: 02.3 validada por declaracao do Flavio (P9 passou, 2026-12-21); guardiao instalado uma versao atras em delegacao.py; sem copia fora do PC; TEIA nativa indisponivel",
   "M2": "parcial: piloto de leitura em texto; falta App, autenticacao e offline",
   "M3": "nao iniciado; v101 sem autorizacao",
   "M4": "nao iniciado",
@@ -59,10 +59,9 @@
   "concedido_2026-12-21": "copia unica de dados/, notas/, biblioteca/ e dados_guardiao/ so no PC, sem abrir os arquivos"
  },
  "bloqueios": [
-  "roteiro 02.3 no Windows nao passou: nenhuma acao real do agente",
   "sem GCC/OpenMP",
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "dados pessoais copiados para pasta privada do perfil no PC, 15 arquivos iguais por hash",
- "proxima_acao_segura": "Flavio executa o roteiro 02.3; em paralelo, desenhar o contrato de leitura do App com a configuracao B"
+ "ultima_acao_confirmada": "declaracao do P9 reconciliada com o Git e com o codigo instalado do guardiao",
+ "proxima_acao_segura": "Desenhar o contrato de leitura do App com a configuracao B; o Flavio repete o passo 1 do roteiro P9 para atualizar o guardiao"
 }

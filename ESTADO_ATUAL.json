@@ -21,7 +21,7 @@
  },
  "marcos": {
   "M0": "concluido, com lacunas: PRs privados e copias pessoais",
-  "M1": "parcial: backup Git restaurado; faltam dados pessoais, copia fora do PC, roteiro 02.3 e TEIA nativa",
+  "M1": "parcial: backup Git e dados pessoais copiados no PC; faltam copia fora do PC, roteiro 02.3 (nao passou, segundo o Flavio em 2026-12-21) e TEIA nativa",
   "M2": "parcial: piloto de leitura em texto; falta App, autenticacao e offline",
   "M3": "nao iniciado; v101 sem autorizacao",
   "M4": "nao iniciado",
@@ -53,15 +53,16 @@
    "main e PRs",
    "v101",
    "acoes reais",
-   "copiar dados/ biblioteca/ notas/",
-   "remover copias antigas"
-  ]
+   "remover copias antigas",
+   "ler, enviar ou versionar dados pessoais; nova copia deles"
+  ],
+  "concedido_2026-12-21": "copia unica de dados/, notas/, biblioteca/ e dados_guardiao/ so no PC, sem abrir os arquivos"
  },
  "bloqueios": [
-  "copia de dados pessoais proibida ao agente pelas regras do QUANTUM",
+  "roteiro 02.3 no Windows nao passou: nenhuma acao real do agente",
   "sem GCC/OpenMP",
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "branch enviada ao GitHub privado em 5b144cf e resumo salvo na pasta privada do Drive QUANTUM/Integração 2026-12-21",
- "proxima_acao_segura": "Definir com o Flavio o backup dos dados pessoais e o resultado do roteiro 02.3; depois desenhar o contrato de leitura do App com a configuracao B"
+ "ultima_acao_confirmada": "dados pessoais copiados para pasta privada do perfil no PC, 15 arquivos iguais por hash",
+ "proxima_acao_segura": "Flavio executa o roteiro 02.3; em paralelo, desenhar o contrato de leitura do App com a configuracao B"
 }

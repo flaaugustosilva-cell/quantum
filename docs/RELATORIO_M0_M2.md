@@ -123,3 +123,10 @@ adaptador lista premissas por SQL interno, pois a v100 não tem listagem públic
 Nenhuma origem foi alterada. Para desfazer: apagar a branch `claude/integracao-m2` no GitHub, se enviada, a pasta
 `C:\Projetos\QUANTUM` e a pasta criada no Drive. A pasta vazia `C:\c\Projetos` foi criada por engano e pode ser apagada.
 Para recuperar um repositório: `git clone --mirror <pacote>.bundle <pasta>`.
+
+## 11. Atualização de 21/12/2026, após respostas do Flavio
+- Ele autorizou a cópia de `dados/`, `notas/`, `biblioteca/` e `dados_guardiao/` só no PC. Os 15 arquivos estão em
+  `C:\Users\flavi\QUANTUM-backup-privado\2026-12-21`, fora do OneDrive e do Git, com hash igual ao da origem. A conferência
+  leu os bytes para calcular o hash; nenhum conteúdo foi exibido. A pasta contém chaves: não enviar a nenhum serviço.
+  Isto substitui a menção a essas quatro pastas em "Fora do backup" (seção 4) e em "Pendências" (seção 9).
+- Ele informou que o roteiro 02.3 **não passou** no Windows. O risco 1 continua aberto e M1 não pode ser concluído.

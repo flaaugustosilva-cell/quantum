@@ -247,3 +247,8 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
   A falha de fora ("Napoleão" lido como "Nápoles") foi corrigida depois; regressão 15/15 fora.
 - Testes: unidade do App 82/82; suíte Python 3.432, 10 pulados, VERIFICADO; exportação simulada sem vazamento. Testes de navegador do App só rodam no CI, resultado não confirmado.
   Sem revisão independente: nenhum arquivo governado mudou.
+
+## 25. Consulta às aulas na `main` e pronta para publicar (21/12/2026)
+- CI de `99ebaa5` verde (declarado pelo Flavio). Com o ok dele, juntado na `main` em `903d392`, árvore idêntica, sem force. CI da `main` nesse commit não conferido.
+- Repositório público: ramo `claude/q-todas-as-aulas`, `8213c2e`, sobre `770dc7e`. Só os 7 arquivos declarados mais `index.html` e `sw.js` gerados; verificação de vazamento sem achados; unidade 82/82.
+- **Não publicado:** o Flavio abre e junta o PR. Depois disso, importar o commit juntado para zerar os pendentes do espelho.

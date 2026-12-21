@@ -43,7 +43,7 @@
   "app_leitura_v3_escolhas": "3.2: 486/486 respostas e contas; Flavio usou a 3.0: calculo confuso e alcance limitado; 3.2 ainda nao usada por ele",
   "ci_main": "verde em 46c41f7 (CI #131, print do Flavio)",
   "consulta_todas_aulas": "4.1: 15/20 nas aulas (minimo 16, nao atingido), 10/10 fora; busca atual do App 2/20 e 9/10",
-  "consulta_no_app": "ramo claude/app-consulta-aulas 99ebaa5: unidade 82/82, suite 3432 VERIFICADO; CI (navegador) nao confirmado"
+  "consulta_no_app": "99ebaa5: unidade 82/82, suite 3432 VERIFICADO, CI verde (declarado pelo Flavio)"
  },
  "decisoes": [
   "quantum/ e teia/ importados sem mover arquivos internos",
@@ -68,7 +68,7 @@
  "bloqueios": [
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "Consulta a todas as aulas posta no App, em ramo",
- "proxima_acao_segura": "CI verde de 99ebaa5, juntar na main; publicar no App publico so com ok proprio do Flavio; receber a primeira remessa",
- "quantum_main_atual": "46c41f7eb37d9d2e9263bcc1424dbda18b5ab444"
+ "ultima_acao_confirmada": "Consulta as aulas na main (903d392); ramo publico claude/q-todas-as-aulas enviado, sem PR",
+ "proxima_acao_segura": "Flavio abrir e juntar o PR publico; depois importar o espelho; receber a primeira remessa",
+ "quantum_main_atual": "903d39216ef011b8078c181f5851c488aeb9ccec"
 }

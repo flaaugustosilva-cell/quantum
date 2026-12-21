@@ -176,3 +176,8 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
 - Medição simples, sem protocolo prévio, uma rodada do grafo por vez, resultados idênticos ao Python: `{"nos": 100000, "arestas": 400000, "python_ms": 179.9, "nativo_1_ms": 1.054, "nativo_2_ms": 0.74, "nativo_4_ms": 0.518}`.
   Vale só para esse grafo sintético neste PC. Não muda a conclusão do piloto: a TEIA não melhorou as respostas.
 - Não testado: `motor.c` (sem teste na suíte) e `paralelo220.c`. A v101 continua sem autorização.
+
+## 17. Aviso do guardião juntado na `main` (21/12/2026)
+- O Flavio aprovou a junção, rodou o verificador e enviou o resultado: VERIFICADO, commit `a5bc44c`. O merge é `ea06b71`, com árvore idêntica à verificada, sem force push.
+- A pasta em uso (`C:\Users\flavi\QUANTUM`) ainda está em `0d75295`: falta atualizar, reabrir e ver o aviso com o guardião real. O resultado do CI no GitHub não foi lido.
+- `quantum/` nesta branch continua sendo a cópia de `0d75295`; os testes de integração valem para essa versão.

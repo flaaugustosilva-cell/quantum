@@ -62,6 +62,7 @@
  "bloqueios": [
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "TEIA nativa compilada e testada no Windows: 286 de 286",
- "proxima_acao_segura": "Flavio decide juntar o aviso: verificador com a frase, depois teste no PC. O contrato de leitura do App segue na fila"
+ "ultima_acao_confirmada": "Aviso do guardiao juntado na main (ea06b71), com verificador aprovado pelo Flavio em a5bc44c",
+ "proxima_acao_segura": "Flavio atualiza a pasta em uso e testa o aviso; em paralelo, desenhar o contrato de leitura do App com a configuracao B",
+ "quantum_main_atual": "ea06b71dd30b28b547306cbc6c6110c7a7a8817b"
 }

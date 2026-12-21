@@ -141,3 +141,12 @@ Para recuperar um repositório: `git clone --mirror <pacote>.bundle <pasta>`.
 - M1 fica concluído com ressalvas: guardião a atualizar, sem cópia fora do PC e TEIA nativa indisponível.
 
 Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardião instalado ficaram iguais aos da `main` `0d75295`. A ressalva sobre o guardião está encerrada.
+
+## 13. Início automático e trava do QUANTUM (21/12/2026, somente leitura)
+- Após reiniciar (11:07), o QUANTUM abriu sozinho às 11:11. A origem é o atalho `QUANTUM-janela.py.lnk` na pasta Inicializar do
+  usuário, criado em 05/11/2026: `pythonw.exe janela.py --sempre`. É o início previsto na T32 (`quantum/docs/t32_sempre_disponivel.md`,
+  D2). Nenhuma tarefa agendada do QUANTUM foi encontrada. Nada foi alterado.
+- **Isso não explica o processo das 02:49.** Aquele era `python.exe main.py`, a versão de terminal, com o PC ligado desde 19/12 às 18:38.
+  O Windows já o dava como encerrado, mas restava uma thread presa e a trava seguia ocupada; nem `taskkill /F` o concluiu.
+  A reinicialização o eliminou. A causa da thread presa não foi identificada.
+- Janela e terminal usam a mesma trava: com a janela automática aberta, `main.py` responde que o QUANTUM já está aberto.

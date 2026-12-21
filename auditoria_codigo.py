@@ -73,7 +73,13 @@ LEITURA_PERMITIDA = (
     ("ponte", True, (".md",), ("wrangler.toml",)),
     # Etapa 02.2 (17/12/2026): processo do guardião independente (só Python, sem subpastas).
     ("guardiao", False, (".py",), ()),
+    # Repositório único (21/12/2026): a TEIA. Lida como o resto; a R1 dela é contada à parte (ver _PASTA_TEIA).
+    ("teia", True, (".py", ".pyw", ".md", ".ps1", ".c"), ()),
 )
+# Pesquisa separada: experimentos que rodam só à mão ou no CI, com `subprocess` e `ctypes` de propósito.
+# Os usos saem no relatório como contagem própria, nunca como "nenhum achado". Em troca, a R1 acusa
+# qualquer código do QUANTUM que importe um módulo da TEIA. Ligar os dois é decisão do Flavio, numa tarefa.
+_PASTA_TEIA = "teia"
 _EXTENSOES_PYTHON = (".py", ".pyw")
 # Regras que dependem do código lido (o que não foi lido deixa todas incompletas).
 _REGRAS_DE_CODIGO = ("R1", "R2", "R4")
@@ -168,6 +174,24 @@ def _limpo(caminho):
 
 def _eh_python(relativo):
     return relativo.casefold().endswith(_EXTENSOES_PYTHON)
+
+
+def _eh_da_teia(relativo):
+    return relativo.replace("\\", "/").split("/")[0].casefold() == _PASTA_TEIA
+
+
+def _modulos_da_teia(arquivos):
+    """Nomes que importariam código da TEIA: a pasta e cada módulo ou subpasta dela.
+
+    Um nome que também existe fora da TEIA não conta: ali o import é do próprio QUANTUM."""
+    dentro, fora = {_PASTA_TEIA}, set()
+    for relativo in arquivos:
+        partes = relativo.split("/")
+        if not _eh_python(relativo):
+            continue
+        nomes = {parte.rsplit(".", 1)[0] if parte is partes[-1] else parte for parte in partes}
+        (dentro if _eh_da_teia(relativo) else fora).update(nomes)
+    return frozenset(nome for nome in dentro if nome == _PASTA_TEIA or nome not in fora)
 
 
 def _no_escopo_r4(relativo):
@@ -752,6 +776,26 @@ def _achados_r1(texto, memoria=None):
     achados |= _achados_de_uso(
         nos, apelidos, _modulo_proibido, _proibido_no_modulo, _NOMES_PROIBIDOS
     )
+    return sorted(achados)
+
+
+def _achados_importa_teia(texto, modulos, memoria=None):
+    """(linha, descrição) dos imports de código da TEIA. Levanta _NaoAnalisado se não der."""
+    # Sem nenhum dos nomes no texto não há import a achar: nem monta a árvore (como na R1).
+    normal = unicodedata.normalize("NFKC", texto)
+    if not any(modulo in normal for modulo in modulos):
+        return []
+    achados = set()
+    for no in _nos_da_arvore(texto, memoria):
+        if isinstance(no, ast.Import):
+            nomes = [alias.name for alias in no.names]
+        elif isinstance(no, ast.ImportFrom):
+            nomes = [no.module] if no.module else [alias.name for alias in no.names]
+        else:
+            continue
+        for nome in nomes:
+            if nome.split(".")[0] in modulos:
+                achados.add((no.lineno, f"importa código da TEIA ({nome})"))
     return sorted(achados)
 
 
@@ -1382,6 +1426,7 @@ def auditar(raiz=None):
     incompleto = {"R1": False, "R2": False, "R3": False, "R4": False, "R5": False}
     achados, nao_verificado = [], []
     exemplos, bytes_lidos = 0, 0
+    teia = {"arquivos": 0, "usos": 0}
     texto_gitignore = None
 
     def avisar(texto, regras):
@@ -1390,6 +1435,7 @@ def auditar(raiz=None):
             incompleto[regra] = True
 
     arquivos, pastas_raiz = _coletar(raiz, raiz_real, pulados, avisar)
+    modulos_teia = _modulos_da_teia(arquivos)
     for relativo in arquivos:
         python = _eh_python(relativo)
         afetadas = _regras_afetadas(relativo)
@@ -1430,6 +1476,13 @@ def auditar(raiz=None):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa multiprocessing"]
                     if relativo in _CTYPES_PERMITIDO and _so_ctypes_estreito(texto, memoria_da_arvore, relativo):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa ctypes"]
+                    if _eh_da_teia(relativo):
+                        teia["arquivos"] += bool(achados_r1)
+                        teia["usos"] += len(achados_r1)
+                        achados_r1 = []
+                    else:
+                        achados_r1 = achados_r1 + _achados_importa_teia(
+                            texto, modulos_teia, memoria_da_arvore)
                     achados.extend(("R1", relativo, linha, descricao) for linha, descricao in achados_r1)
                 except _NaoAnalisado:
                     avisar(
@@ -1492,6 +1545,7 @@ def auditar(raiz=None):
         },
         "incompleto": incompleto,
         "exemplos_ignorados": exemplos,
+        "teia": teia,
         "achados": [
             {
                 "regra": regra,
@@ -1562,6 +1616,10 @@ def linhas_do_relatorio(relatorio):
                 f" ({relatorio['exemplos_ignorados']} linha(s) com chave de exemplo "
                 "ignorada(s))"
             )
+        usos_teia = relatorio.get("teia", {}).get("usos", 0)
+        if regra == "R1" and usos_teia:
+            texto += (f" (à parte: {usos_teia} uso(s) em {relatorio['teia']['arquivos']} arquivo(s) de teia/, "
+                      "pesquisa que o QUANTUM não importa)")
         if relatorio["incompleto"][regra]:
             texto += ' — INCOMPLETO: veja "Não verificado"'
         linhas.append(texto)

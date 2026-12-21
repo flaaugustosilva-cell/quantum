@@ -38,6 +38,7 @@ Etapa: investigar. Autonomia: diagnóstico. Nenhum degrau novo: é uma ferrament
 | raiz (só o primeiro nível) | `*.py`, `*.pyw`, `*.md`, `*.ps1`, `requirements.txt`, `.gitignore` | R1 e R4 nos `.py`/`.pyw`; R2 em todos; R3 no `.gitignore` |
 | `tests/` e subpastas | `*.py`, `*.pyw`, `*.md`, `*.txt`, `*.json` | R1 nos `.py`/`.pyw`; R2 em todos |
 | `docs/` e subpastas | `*.md` | R2 |
+| `teia/` e subpastas | `*.py`, `*.pyw`, `*.md`, `*.ps1`, `*.c` | R1 contada à parte; R2 em todos; os `.json` e `.log` de evidência não são lidos |
 | `ferramentas/` (sem subpastas) | `*.ps1`, `*.py`, `*.pyw` | R1 e R4 nos `.py`/`.pyw`; R2 em todos |
 | `.git/index` | só a lista de caminhos rastreados (arquivo binário do Git) | R3 |
 | pastas da raiz | só os **nomes**, sem entrar nelas | R3 |

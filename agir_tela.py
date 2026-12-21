@@ -39,6 +39,9 @@ BLOQUEIO = (
     "checkout", "carrinho", "cart", "comprar", "compra", "buy", "purchase", "pedido de compra", "finalizar pedido",
     "assinatura", "assinar plano", "subscribe", "carteira", "wallet", "cripto", "bitcoin",
 )
+# Janelas onde digitar + Enter executa comandos: fora da v1.
+JANELAS_PROIBIDAS = ("prompt de comando", "cmd exe", "powershell", "terminal", "windows terminal", "console",
+                     "executar", "run", "regedit", "editor do registro", "gerenciador de tarefas", "task manager")
 
 INSTRUCOES = (
     "Esta imagem é uma captura da tela do meu computador (Windows), feita agora a meu pedido. "
@@ -65,7 +68,17 @@ def bloqueado(*textos):
     for palavra in BLOQUEIO:
         if f" {palavra} " in junto:
             return palavra
+    # Contornos simples: "s3nha", "senha123", "s e n h a".
+    colado = junto.replace(" ", "").replace("3", "e").replace("4", "a").replace("0", "o").replace("1", "i")
+    for palavra in ("senha", "password", "banco", "cartao", "pagamento", "checkout", "boleto"):
+        if palavra in colado:
+            return palavra
     return None
+
+
+def janela_proibida(titulo):
+    junto = " " + normalizar(titulo) + " "
+    return next((nome for nome in JANELAS_PROIBIDAS if f" {nome} " in junto), None)
 
 
 class AcaoInvalida(Exception):
@@ -169,6 +182,7 @@ class AgenteTela:
 
     def _esperar_janela(self, ident):
         """Até SEGUNDOS_VOLTAR para a janela escolhida ficar em frente; Esc cancela."""
+        self._entrada.esc_apertado()  # descarta um Esc apertado antes do "sim"
         limite = self._relogio() + SEGUNDOS_VOLTAR
         while True:
             if self._entrada.esc_apertado():
@@ -184,12 +198,17 @@ class AgenteTela:
         feitas = 0
         try:
             self._esperar_janela(ident)
+            titulo_agora = self._entrada.janela_em_frente()[1]
+            if titulo_agora != janela:
+                raise Cancelada("O título da janela mudou desde a aprovação: nada foi feito.")
             if tipo == "clicar":
                 if self._entrada.esc_apertado():
                     raise Cancelada("Esc apertado: nada foi feito.")
                 caixa = self._entrada.retangulo(ident)
                 if not caixa or not (caixa[0] <= int(x) < caixa[2] and caixa[1] <= int(y) < caixa[3]):
                     raise Cancelada("A janela mudou de lugar e o ponto ficou fora dela: nada foi feito.")
+                if self._entrada.janela_em_frente()[0] != ident or self._entrada.esc_apertado():
+                    raise Cancelada("A janela saiu da frente ou o Esc foi apertado: nada foi feito.")
                 self._entrada.clicar(int(x), int(y))
                 feitas = 1
             elif tipo == "tecla":
@@ -219,7 +238,7 @@ class AgenteTela:
     @staticmethod
     def _simular(tipo, janela, identificador, alvo="", motivo="", x="", y="", texto="", tecla=""):
         argumentos = {"tipo": tipo, "janela": janela, "alvo": alvo, "x": x, "y": y, "texto": texto, "tecla": tecla}
-        return (descrever(argumentos) + f" Motivo: {motivo or '-'}. Depois do sim, volte para essa janela em "
+        return (descrever(argumentos) + f" (alvo e motivo foram escritos pelo modelo; confira na tela) Motivo: {motivo or '-'}. Depois do sim, volte para essa janela em "
                 f"{SEGUNDOS_VOLTAR} s; Esc cancela a qualquer momento.")
 
     @staticmethod
@@ -252,6 +271,10 @@ class AgenteTela:
         titulo = str(janela.get("titulo", ""))
         if not janela.get("id") or not titulo.strip():
             return "A janela em frente não tem título: escolha outra."
+        proibida = janela_proibida(titulo)
+        if proibida:
+            self.janela = None
+            return f"Essa janela parece um terminal ({proibida}): o QUANTUM não digita onde comandos rodam."
         palavra = bloqueado(titulo)
         if palavra:
             self.janela = None

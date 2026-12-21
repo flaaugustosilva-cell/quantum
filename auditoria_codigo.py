@@ -624,8 +624,8 @@ _CTYPES_FUNCOES_WINDOWS = frozenset({
     "GetSecurityDescriptorDacl", "CreateFileW", "SetSecurityInfo", "CloseHandle", "GetNamedPipeServerProcessId",
 })
 _CTYPES_FUNCOES_ENTRADA = frozenset({
-    "GetForegroundWindow", "GetWindowTextW", "GetWindowRect", "GetAsyncKeyState", "SetCursorPos", "mouse_event",
-    "VkKeyScanW", "keybd_event",
+    "GetForegroundWindow", "GetWindowTextW", "GetClientRect", "ClientToScreen", "GetAsyncKeyState", "SetCursorPos",
+    "mouse_event", "VkKeyScanW", "keybd_event", "SetProcessDPIAware",
 })
 # arquivo -> {biblioteca: funções permitidas}
 _CTYPES_PERMITIDO = {
@@ -634,10 +634,10 @@ _CTYPES_PERMITIDO = {
 }
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
-_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT"})
+_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT"})
 
 
-def _so_ctypes_estreito(texto, memoria=None, relativo="guardiao/dacl.py"):
+def _so_ctypes_estreito(texto, memoria, relativo):
     """True só se o arquivo usa `ctypes` do jeito estreito permitido (ver _CTYPES_PERMITIDO).
 
     Os nomes `ctypes`, `wintypes`, `advapi32` e `kernel32` só podem aparecer: como `nome.atributo` da lista; no

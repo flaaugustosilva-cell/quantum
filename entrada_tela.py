@@ -39,6 +39,8 @@ def _bibliotecas():
     import ctypes
     from ctypes import wintypes
     user32 = ctypes.WinDLL("user32", use_last_error=True)
+    # Pixels físicos, iguais aos da captura do Pillow (com escala 125%/150% o clique não se desloca).
+    user32.SetProcessDPIAware()
     return ctypes, wintypes, user32
 
 
@@ -55,13 +57,14 @@ class EntradaWindows:
         return int(janela or 0), texto.value
 
     def retangulo(self, janela):
-        """(esquerda, topo, direita, baixo) da janela, em pixels da tela."""
+        """(esquerda, topo, direita, baixo) da ÁREA INTERNA da janela (sem a barra de título e seus botões)."""
         porta_acao.exigir_autorizacao(NOME_FERRAMENTA, "escolher_janela_tela")
         ctypes, wintypes, user32 = _bibliotecas()
         caixa = wintypes.RECT()
-        if not user32.GetWindowRect(janela, ctypes.byref(caixa)):
+        canto = wintypes.POINT()
+        if not user32.GetClientRect(janela, ctypes.byref(caixa)) or not user32.ClientToScreen(janela, ctypes.byref(canto)):
             return None
-        return caixa.left, caixa.top, caixa.right, caixa.bottom
+        return canto.x, canto.y, canto.x + caixa.right, canto.y + caixa.bottom
 
     def esc_apertado(self):
         porta_acao.exigir_autorizacao(NOME_FERRAMENTA)

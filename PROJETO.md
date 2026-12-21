@@ -66,8 +66,8 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   escolheu (`agir janela`). Cada ação (clicar num ponto, digitar até 200 caracteres sem acento, ou uma tecla da lista, sem
   Ctrl/Alt/Win) é a ferramenta `acao_tela` (`irreversivel_ou_rede`: frase a cada ação, pela porta e pelo guardião), nunca
   delegável (`tela` em `NUNCA_DELEGAVEIS`). Lista de bloqueio (senha, banco, pagamento, compras) na janela, no pedido, no alvo
-  e no texto. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam; janela trocada = nada é feito.
-  `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (só `user32` e 8 funções). Nível 3.
+  e no texto; terminais recusados; título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam; janela trocada = nada é feito.
+  `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (só `user32` e 10 funções). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
 - **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo nos registros 5, 6 e 8; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da

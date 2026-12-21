@@ -11,10 +11,10 @@
     "AGENTS.md": "de77dfadc6a89bf89ecd49b689dc7d7055aacd890b88d47e854fdf97db82f492",
     "CLAUDE.md": "dbca9f6e9f39d080270fbfa1e70c323b0e15cfec766a8ce6178c116858ef4426",
     "GEMINI.md": "922b4c0c725784ee6bc948323225b57a99c6ee74c3247e1befb1a067c83d928c",
-    "PROJETO.md": "3ac9dc653aecc216fb79d03f9dff016f3138f7d1926b470a2c67b6e28f63abee",
+    "PROJETO.md": "43be40b40818f28e317c445454064387e582533e2e41fbc19df4b5dab14ce7db",
     "ai_engine.py": "644f55646fca7d5ca1217af3ac376cef17a414225e4623ea515bb468de20f96f",
     "analise_nuvem.py": "74f96992f5d4840d04ab870358bf735efe55086eba3ef749a776e8c760f7ff94",
-    "auditoria_codigo.py": "b3eea708a3e7433e115d010050d4fdb060d461a1605783bc7cf32d3097c231f4",
+    "auditoria_codigo.py": "d60f230946dc1d409e0f4e0c5c33053ede625773de84c3c81a2e3427798ef566",
     "autorizacao.py": "29e77b6aa387459602a7d12df84545f8134dfedeaa01272b3a7bafebf61ac1f8",
     "biblioteca.py": "a29fcc261a2d7cf8284656d0e85e300e09ce73be669aeec81e88b829ce6eaba4",
     "compreensao.py": "2c2f1506463dd6e065024efc4340fc1242be6554a0df1e4c1941b61083708933",
@@ -101,8 +101,8 @@
     "tests/test_t4e_privacidade.py": "a9b70a4947e632d7777e1a0a8cccd8fcefb2d16cf84e17a54c7299df64bc686a",
     "tests/transcricao_021.py": "b719273ded7dc9d70ce6f384ea09b3a3aa3074c706a7117f666c9e14ef60c0fa",
     "triagem_link.py": "d2a1bb9ed3119c9bbb2c76e6a6af78d6fbebe6117396f2892c98d99783acf46f",
-    "agir_tela.py": "7cf75083c28ce9556a2a9d64441a02400e68e065d48f101b1c097d9f42d2d370",
-    "entrada_tela.py": "c3460f66472f97326288e9e70e3c999a12a2c625b2c26432d6b4854ca4c0004e",
-    "tests/test_p12_agir_tela.py": "0f31477a7e27edaa769cec730edb12c0323071286080e14d390092aec75bbf4c"
+    "agir_tela.py": "e3050500c3bbbe6a6b792f8de191741e0cddaeed406c904d7b08bde57892c88a",
+    "entrada_tela.py": "c1ff544bc81379b54e4c1d79b497db5b002af4eb4e34b3ce41ec09c8d1aa4f2b",
+    "tests/test_p12_agir_tela.py": "875c58ef6cb36229156ab77314783f2f710478e81b55720b52f7bfd67e6d7c91"
   }
 }

@@ -103,6 +103,20 @@ class TestJanela(Base):
         self.assertIn("agir janela", self.agente.agir(self.porta(), "salvar o arquivo"))
         self.assertEqual(self.enviados, [])
 
+    def test_terminal_e_recusado(self):
+        self.entrada.janela = (8, "Windows PowerShell")
+        self.assertIn("terminal", self.escolher(self.porta()))
+        self.assertIsNone(self.agente.janela)
+
+    def test_titulo_mudou_depois_da_aprovacao_nada_e_feito(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.janela = (42, "Banco - Login")
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        texto = self.agente.agir(porta, "abrir o menu arquivo")
+        self.assertIn("título", texto)
+        self.assertEqual(self.entrada.feito, [])
+
     def test_fim_esquece(self):
         self.escolher(self.porta())
         self.agente.esquecer()
@@ -222,6 +236,8 @@ class TestValidar(unittest.TestCase):
     def test_bloqueio_por_palavra_inteira(self):
         self.assertIsNone(at.bloqueado("Cardápio da semana"))  # "card" só como palavra
         self.assertEqual(at.bloqueado("Cartão de crédito"), "cartao")
+        for texto in ("s3nha", "senha123", "s e n h a"):
+            self.assertEqual(at.bloqueado(texto), "senha")
 
 
 class TestFronteiras(unittest.TestCase):
@@ -234,12 +250,12 @@ class TestFronteiras(unittest.TestCase):
 
     def test_ctypes_estreito_aceita_entrada_tela_e_recusa_o_resto(self):
         texto = open(os.path.join(RAIZ, "entrada_tela.py"), encoding="utf-8").read()
-        self.assertTrue(AC._so_ctypes_estreito(texto, relativo="entrada_tela.py"))
-        self.assertFalse(AC._so_ctypes_estreito(texto, relativo="guardiao/dacl.py"))
+        self.assertTrue(AC._so_ctypes_estreito(texto, None, "entrada_tela.py"))
+        self.assertFalse(AC._so_ctypes_estreito(texto, None, "guardiao/dacl.py"))
         ruim = texto.replace("user32.SetCursorPos(", "user32.SendInput(")
-        self.assertFalse(AC._so_ctypes_estreito(ruim, relativo="entrada_tela.py"))
+        self.assertFalse(AC._so_ctypes_estreito(ruim, None, "entrada_tela.py"))
         gancho = texto.replace("user32.GetAsyncKeyState(", "user32.SetWindowsHookExW(")
-        self.assertFalse(AC._so_ctypes_estreito(gancho, relativo="entrada_tela.py"))
+        self.assertFalse(AC._so_ctypes_estreito(gancho, None, "entrada_tela.py"))
 
     def test_tela_nunca_delegavel(self):
         self.assertIn("tela", delegacao.NUNCA_DELEGAVEIS)

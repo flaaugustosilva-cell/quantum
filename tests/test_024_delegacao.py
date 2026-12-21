@@ -256,7 +256,7 @@ class TestIsolamento023(unittest.TestCase):
         from guardiao import dacl
         self.assertEqual(dacl.FUNCOES_USADAS, AC._CTYPES_FUNCOES_WINDOWS)
         texto = open(os.path.join(os.path.dirname(dacl.__file__), "dacl.py"), encoding="utf-8").read()
-        self.assertTrue(AC._so_ctypes_estreito(texto))
+        self.assertTrue(AC._so_ctypes_estreito(texto, None, "guardiao/dacl.py"))
 
     def test_ctypes_largo_e_recusado(self):
         import auditoria_codigo as AC
@@ -270,7 +270,7 @@ class TestIsolamento023(unittest.TestCase):
         ]
         for texto in casos:
             with self.subTest(texto=texto):
-                self.assertFalse(AC._so_ctypes_estreito(texto))
+                self.assertFalse(AC._so_ctypes_estreito(texto, None, "guardiao/dacl.py"))
 
     def test_dono_do_canal(self):
         import porta_guardiao as PG
@@ -290,7 +290,7 @@ class TestIsolamento023(unittest.TestCase):
         import auditoria_codigo as AC
         # P12: a lista fechada ganhou só `entrada_tela.py` (user32, mouse e teclado).
         self.assertEqual(set(AC._CTYPES_PERMITIDO), {"guardiao/dacl.py", "entrada_tela.py"})
-        self.assertFalse(AC._so_ctypes_estreito("import ctypes\n", relativo="outro.py"))
+        self.assertFalse(AC._so_ctypes_estreito("import ctypes\n", None, "outro.py"))
 
 
 class TestCtypesContornos(unittest.TestCase):
@@ -307,7 +307,7 @@ class TestCtypesContornos(unittest.TestCase):
         ]
         for texto in casos:
             with self.subTest(texto=texto):
-                self.assertFalse(AC._so_ctypes_estreito(texto))
+                self.assertFalse(AC._so_ctypes_estreito(texto, None, "guardiao/dacl.py"))
 
 
 class TestCadeiaSemAnterior(unittest.TestCase):

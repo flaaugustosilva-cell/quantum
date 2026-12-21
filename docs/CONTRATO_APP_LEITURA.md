@@ -59,3 +59,14 @@ O Flavio corrigiu: a página não é complicada; a parte de calcular ficou confu
 - As escolhas perdem "quanto vale / como muda": a página dá o valor e, se houve mudança, também quanto mudou.
 - `explicar(aula, pergunta)`: para "o que é…", mostra a frase da própria aula (`conceitos`), sem gerar texto. Sem frase na aula, diz que não tem.
 - **Teste:** nas 486 combinações, `a op b = r` e `r` igual à resposta; perguntas de conta não podem cair em `explicar`.
+
+## Versão 4: perguntar a todas as aulas (pedido do Flavio, escrito antes do código)
+- **Tela:** só a caixa de pergunta e o botão Enviar. Saem as escolhas, os dados, os exemplos e a confirmação.
+- **Base:** todo o conteúdo do App, lido de `quantum/universidade/conteudo` por um gerador, sem alterar a fonte:
+  aulas M01.U01 a U03 (ideia, pontos, perguntas, exercícios, glossário), caderno (essencial, conceitos, atenção, ligações, mapa, autores, resumos) e currículo.
+  Fica fora o percurso piloto, que o próprio arquivo marca como provisório, e a aula de ondas de exemplo, que não é do App.
+- **Origem sempre visível:** "aula" (estudada), "caderno" (resumo de apoio) ou "currículo" (só título e temas; aula ainda não dada).
+- **Resposta:** trecho principal, até dois complementos e ligações com outras unidades. Tudo é texto copiado da base; nada é gerado. Sem trecho, diz que não encontrou.
+- Sem rede, sem gravação, sem ler progresso ou anotações.
+- **Avaliação:** 30 perguntas novas escritas depois do commit do código e rodadas uma vez: 20 com resposta nas aulas, 10 fora delas.
+  Referência: a busca atual do App nas mesmas 20. **Avanço:** 16 de 20 com o trecho certo no principal ou nos complementos, 8 de 10 fora das aulas sem resposta errada, e mais acertos que a busca atual.

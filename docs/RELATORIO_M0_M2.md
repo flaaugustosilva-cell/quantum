@@ -200,3 +200,8 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
   está lendo não avisa o outro lado; o teste novo do aviso simulava assim a queda do guardião. No Windows a suíte passou.
 - Correção só no teste, ramo `claude/corrige-teste-linux`, `6d718b3`. Aguarda o resultado do CI; não juntada.
 - Regra daqui em diante: juntar só com o CI do commit confirmado.
+
+## 20. Correção do teste juntada na `main` (21/12/2026)
+- CI #130 verde em `6d718b3` (print do Flavio). Isso apoia a causa da seção 19: só o teste mudou. O log da falha não foi lido.
+- Verificador no Windows: 3.432 testes, 10 pulados, VERIFICADO; nenhum arquivo governado mudou. Com o ok do Flavio, juntado em `46c41f7`, árvore idêntica.
+- Falta confirmar o CI da `main` em `46c41f7`.

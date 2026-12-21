@@ -62,9 +62,9 @@
  },
  "bloqueios": [
   "sem Playwright",
-  "CI da main vermelho (ea06b71): causa provavel em teste no Linux; correcao em claude/corrige-teste-linux 6d718b3, aguardando CI"
+  "confirmar CI da main em 46c41f7"
  ],
- "ultima_acao_confirmada": "Prototipo de leitura avaliado em 15 casos novos: 11/15. Aviso do guardiao aprovado no PC (declarado pelo Flavio)",
- "proxima_acao_segura": "Confirmar o CI de 6d718b3 e pedir ok para juntar; depois, interprete v2 com casos novos",
- "quantum_main_atual": "ea06b71dd30b28b547306cbc6c6110c7a7a8817b"
+ "ultima_acao_confirmada": "Correcao do teste juntada na main (46c41f7), CI #130 verde no ramo",
+ "proxima_acao_segura": "Interprete v2 da consulta a aula, com casos novos",
+ "quantum_main_atual": "46c41f7eb37d9d2e9263bcc1424dbda18b5ab444"
 }

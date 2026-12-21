@@ -1,6 +1,6 @@
 # Proposta: QUANTUM e guardião prontos ao ligar o PC
 
-Data: 21/12/2026. Estado: **proposta, sem código e sem aprovação**. Base: `main` `0d75295`, T32 e etapa 02.2.
+Data: 21/12/2026. Estado: **aprovada pelo Flavio em 21/12/2026; parte A feita, parte B no ramo `claude/aviso-guardiao`, não juntada**. Base: `main` `0d75295`, T32 e etapa 02.2.
 
 ## Problema
 - O QUANTUM abre com o Windows (T32), mas o guardião não. Até ele ser aberto à mão, todo pedido de aprovação é recusado.

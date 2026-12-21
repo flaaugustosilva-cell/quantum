@@ -36,7 +36,8 @@
   "app_unidade": "77 ok",
   "app_navegador": "nao executada",
   "ponte": "61 ok, 1 pulado",
-  "piloto_avaliacao": "B 33/36, C 33/36, A 0/36"
+  "piloto_avaliacao": "B 33/36, C 33/36, A 0/36",
+  "quantum_aviso_guardiao_a5bc44c": "Ran 3432 tests in 122.708s OK (skipped=10)"
  },
  "decisoes": [
   "quantum/ e teia/ importados sem mover arquivos internos",
@@ -62,6 +63,6 @@
   "sem GCC/OpenMP",
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "Flavio informou que o teste do agir no Bloco de Notas passou (2026-12-21); inicio automatico mantido por escolha dele",
- "proxima_acao_segura": "Aguardar o sim do Flavio a docs/PROPOSTA_SEMPRE_DISPONIVEL_2.md; depois, codigo da parte B em ramo proprio. O contrato de leitura do App segue na fila"
+ "ultima_acao_confirmada": "Ramo claude/aviso-guardiao (a5bc44c) enviado; atalho do guardiao criado pelo Flavio e conferido",
+ "proxima_acao_segura": "Flavio decide juntar o aviso: verificador com a frase, depois teste no PC. O contrato de leitura do App segue na fila"
 }

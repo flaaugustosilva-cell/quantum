@@ -156,3 +156,12 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
   o agente não assistiu nem leu a auditoria. Cobre uma digitação simples, não outros programas nem outros tipos de ação.
 - Ele disse "Quero isso e quero desenvolver". Leitura adotada: manter o início automático e desenvolver o modo sempre disponível.
 - Próximo passo proposto: `docs/PROPOSTA_SEMPRE_DISPONIVEL_2.md`. Nenhum código foi alterado.
+
+## 15. Guardião junto com o Windows e aviso na janela (21/12/2026)
+- O Flavio aprovou as duas partes de `docs/PROPOSTA_SEMPRE_DISPONIVEL_2.md` e criou o atalho `QUANTUM-guardiao`. Conferido, só lendo:
+  aponta para `ferramentas\guardiao-isolado.cmd`. Falta ver o pedido de senha na próxima entrada no Windows.
+- O aviso está no ramo privado `claude/aviso-guardiao`, commit `a5bc44c`, feito sobre a `main` `0d75295`. Não foi juntado e não há PR.
+- Revisão por outro agente, só leitura, sobre `9db5797`: 0 crítico, 0 alto, 2 médios, 6 baixos. Os 2 médios e 4 baixos foram corrigidos em
+  `a5bc44c`; as correções não passaram por segunda revisão.
+- Suíte em `a5bc44c`: ver `ESTADO_ATUAL.json`. Uma rodada anterior teve 4 erros de importação porque usou um Python sem `cryptography` e `PIL`.
+- Falta: teste no PC com o guardião real, verificador com a frase do Flavio e a decisão dele de juntar.

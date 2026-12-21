@@ -62,6 +62,6 @@
   "sem GCC/OpenMP",
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "codigo do guardiao instalado conferido: 12 de 12 arquivos iguais a main",
- "proxima_acao_segura": "Desenhar o contrato de leitura do App com a configuracao B; o Flavio testa o agir em janela sem dados"
+ "ultima_acao_confirmada": "Flavio informou que o teste do agir no Bloco de Notas passou (2026-12-21); inicio automatico mantido por escolha dele",
+ "proxima_acao_segura": "Aguardar o sim do Flavio a docs/PROPOSTA_SEMPRE_DISPONIVEL_2.md; depois, codigo da parte B em ramo proprio. O contrato de leitura do App segue na fila"
 }

@@ -150,3 +150,9 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
   O Windows já o dava como encerrado, mas restava uma thread presa e a trava seguia ocupada; nem `taskkill /F` o concluiu.
   A reinicialização o eliminou. A causa da thread presa não foi identificada.
 - Janela e terminal usam a mesma trava: com a janela automática aberta, `main.py` responde que o QUANTUM já está aberto.
+
+## 14. Teste do `agir` e início automático mantido (21/12/2026)
+- O Flavio informou que o teste do `agir` no Bloco de Notas deu certo, com a janela automática e o guardião isolado. É declaração dele;
+  o agente não assistiu nem leu a auditoria. Cobre uma digitação simples, não outros programas nem outros tipos de ação.
+- Ele disse "Quero isso e quero desenvolver". Leitura adotada: manter o início automático e desenvolver o modo sempre disponível.
+- Próximo passo proposto: `docs/PROPOSTA_SEMPRE_DISPONIVEL_2.md`. Nenhum código foi alterado.

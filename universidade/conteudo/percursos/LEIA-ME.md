@@ -52,3 +52,20 @@ Toda etapa tem **obrigatoriamente**: `id`, `titulo`, `objetivo`, `duracao` (minu
 - `avaliacao`: "Copiar resumo para avaliação" e registro da devolutiva antes de seguir.
 
 IDs de etapas, campos e itens não mudam depois de usados: as respostas salvas no aparelho são ligadas a eles.
+
+## Campos opcionais (piloto v2, 21/12/2026)
+
+| Campo | Onde | O que faz |
+|---|---|---|
+| `opcional: true` | campo | Não é exigido para marcar a etapa como feita |
+| `blocos` | etapa `registro` | `[{ id, titulo, texto: [parágrafos], campos }]`: abre um bloco por vez, depois da resposta do anterior |
+| `consulta` | etapa | `[{ id, titulo, texto?, tabela?: { cab, linhas }, fluxo?: [[de, para]] }]`: material "Para consultar" |
+| `pistas` | etapa (nunca na `avaliacao`) | Pistas graduais; cada uma aberta vira ajuda registrada ("Pista do app") |
+| `retornoAoFinal`, `depois`, `camposDepois` | etapa `classificar` | Retorno só depois de todas as escolhas; `campos` da etapa vêm antes e travam as escolhas |
+| `posicaoMateriais` | etapa `fontes` | Quantos campos aparecem antes da lista de materiais (padrão 1) |
+| `opcional`, `trecho` | material | Marca complementar; trecho indicado da fonte |
+| `revisoesTarefas` | percurso | `[{ dias, tarefa }]`: tarefa sem consulta de cada revisão |
+
+Texto com `**negrito**` é aceito; nada mais de marcação. O rascunho automático fica em `rascunhos`, os blocos abertos em
+`blocos` e as pistas em `pistas`, dentro do mesmo registro (coberto pelo backup).
+

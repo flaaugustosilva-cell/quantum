@@ -21,23 +21,29 @@ const G = carregar();
 const CAT = G.UP_COMPLEMENTOS.materiais, BIB = G.UP_BIBLIOTECA, UB = G.UPBiblioteca, UP = G.UPPercurso;
 const CODIGOS = G.UP_CURRICULO.modulos.flatMap(m => [m.codigo].concat(m.unidades.map(u => u.codigo)));
 
-test('46 IDs: todos com decisão aprovada, nenhum ID novo, removido ou repetido', () => {
+// Piloto v2 de M01.U01 (21/12/2026): 4 materiais novos entram EM REVISÃO (cat. D), com pendências, à espera da
+// aprovação do Flavio. Os 46 IDs aprovados em 19/12 continuam com a mesma decisão.
+const NOVOS_V2 = ['pc-simons-atencao', 'pc-bach-mascara', 'pc-bach-adelson', 'pc-macedo-refracao'];
+test('46 IDs aprovados + 4 novos em revisão: todos com decisão, nenhum ID removido ou repetido', () => {
   const ids = CAT.map(m => m.id);
-  assert.equal(ids.length, 46);
-  assert.equal(new Set(ids).size, 46);
+  assert.equal(ids.length, 50);
+  assert.equal(new Set(ids).size, 50);
+  assert.deepEqual(puro(ids.slice(-4)), NOVOS_V2, 'os novos entram no fim do catálogo, sem mexer nos antigos');
+  NOVOS_V2.forEach(id => { assert.equal(BIB.itens[id].cat, 'D', id); assert.ok(BIB.itens[id].pendencias.length >= 1, id); });
   assert.deepEqual(puro(Object.keys(BIB.itens).sort()), puro(ids.slice().sort()));
   assert.deepEqual(puro(UB.validar(CAT, BIB, CODIGOS)), []);
 });
 
-test('categorias do parecer aprovado: A 15, B 13, C 13, D 3, E 2, F 0', () => {
+test('categorias do parecer aprovado: A 15, B 13, C 13, D 3 (+4 novos em revisão), E 2, F 0', () => {
   const c = puro(UB.contagens(CAT, BIB).categorias);
-  assert.deepEqual(c, { A: 15, B: 13, C: 13, D: 3, E: 2, F: 0 });
+  assert.deepEqual(c, { A: 15, B: 13, C: 13, D: 7, E: 2, F: 0 });
 });
 
 test('contagens antes e depois por área: nada some; só a resenha de Hume vai para o Arquivo', () => {
   const r = puro(UB.contagens(CAT, BIB));
-  assert.deepEqual(r.antes, { Biblioteca: 30, Aulas: 12, 'Exercícios': 4, Arquivo: 0, total: 46 });
-  assert.deepEqual(r.depois, { Biblioteca: 29, Aulas: 12, 'Exercícios': 4, Arquivo: 1, total: 46 });
+  // +4 da v2: 1 artigo (Biblioteca), 1 vídeo (Aulas), 2 atividades (Exercícios)
+  assert.deepEqual(r.antes, { Biblioteca: 31, Aulas: 13, 'Exercícios': 6, Arquivo: 0, total: 50 });
+  assert.deepEqual(r.depois, { Biblioteca: 30, Aulas: 13, 'Exercícios': 6, Arquivo: 1, total: 50 });
   // Ajuste de 19/12: só M01.U01 é unidade ativa; M01.U02 e M01.U03 ficam em Próximas, com vínculos preservados.
   assert.deepEqual(r.proximas, { Biblioteca: 24, Aulas: 11, 'Exercícios': 3 });
   // Com as três unidades antigas ativas, as Próximas seriam as de antes (a regra de organização não mudou)
@@ -57,7 +63,7 @@ test('vínculos múltiplos não duplicam a obra; destinos futuros vão para Pró
   const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
   const o = UB.organizar(lista, { atuais: UB.unidadesAtivas(BIB, '') });
   const ids = [...o.agora, ...o.proximas, ...o.arquivo].map(m => m.id);
-  assert.equal(ids.length, 46); assert.equal(new Set(ids).size, 46);
+  assert.equal(ids.length, 50); assert.equal(new Set(ids).size, 50);
   assert.ok(o.proximas.some(m => m.id === 'pc-seeing-theory'));
   assert.ok(o.agora.some(m => m.id === 'm-ime-metodo'), 'M01.U01 secundário mantém o método na lista atual');
   const u01 = UB.organizar(lista, { unidade: 'M01.U01', atuais: UB.unidadesAtivas(BIB, '') }).agora.map(m => m.id);
@@ -94,8 +100,10 @@ test('percurso M01.U01 válido; dados incompletos são recusados', () => {
   for (const s of p.passos) for (const k of ['id', 'objetivo', 'duracao', 'instrucao', 'recurso', 'ferramenta', 'evidencia']) assert.ok(s[k], `${s.id} tem ${k}`);
   const ruim = JSON.parse(JSON.stringify(p));
   delete ruim.passos[0].evidencia; ruim.passos[1].id = ruim.passos[0].id; ruim.passos[3].materiais[0].ref = 'nao-existe'; ruim.passos[2].objetivos = ['o9'];
+  ruim.passos[1].blocos[1].campos[0].id = ruim.passos[1].blocos[0].campos[0].id; ruim.passos[6].pistas = ['dica'];
   const e = UP.validar(ruim, opc).join('\n');
   assert.match(e, /falta evidencia/); assert.match(e, /etapa repetida/); assert.match(e, /ref inexistente/); assert.match(e, /objetivo inexistente o9/);
+  assert.match(e, /campo repetido a-recupere/); assert.match(e, /a avaliação não tem pistas/);
 });
 
 test('modelo de percurso (MODELO.js.txt) é um percurso válido', () => {
@@ -108,8 +116,12 @@ test('material pendente não pode ser concluído; material do catálogo herda a 
   const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), f = p.passos.find(s => s.tipo === 'fontes');
   const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
   const ms = f.materiais.map(x => UP.materialDe(x, lista));
-  assert.equal(ms.filter(m => m.pendente).length, 3);
-  ms.filter(m => m.pendente).forEach(m => assert.deepEqual(puro(UP.faltasMaterial(m)), ['aguardando fonte verificada da curadoria']));
+  // v2: as três lacunas da v1 foram preenchidas (atenção, conhecimento prévio, inferência) por materiais opcionais
+  // em revisão; nenhum espaço reservado sobrou. O espaço reservado continua bloqueado:
+  assert.equal(ms.filter(m => m.pendente).length, 0);
+  assert.deepEqual(puro(UP.faltasMaterial(UP.materialDe({ pendente: true, funcao: 'x' }, lista))), ['aguardando fonte verificada da curadoria']);
+  assert.deepEqual(puro(ms.filter(m => m.opcional).map(m => m.ref)), ['pc-simons-atencao', 'pc-bach-mascara', 'pc-bach-adelson']);
+  assert.ok(!ms.some(m => m.ref === 'pc-v-sensacao'), 'vídeo sem reconferência saiu do percurso v2 (continua na Biblioteca)');
   const il = ms.find(m => m.ref === 'pc-ilusoes');
   assert.equal(il.autoria, CAT.find(m => m.id === 'pc-ilusoes').autor); assert.deepEqual(puro(UP.faltasMaterial(il)), []);
 });
@@ -119,10 +131,11 @@ test('resumo para avaliação: original, correção, ajuda e dúvida; nada de ch
   const reg = { passos: { 'u01-diagnostico': { feito: '2000-01-02' } }, respostas: {
       'u01-diagnostico:vejo': { original: { texto: 'FICTICIO-ORIGINAL', em: '2000-01-02T10:00:00.000Z' }, correcoes: [{ texto: 'FICTICIO-CORRECAO', em: '2000-01-02T11:00:00.000Z' }] },
       'u01-sintese:duvida': { original: { texto: 'FICTICIO-DUVIDA', em: '2000-01-02T12:00:00.000Z' } } },
-    escolhas: { 'u01-relato-causa:f1': { primeira: 'interpretacao' }, 'u01-relato-causa:f2': { primeira: 'interpretacao' } },
+    escolhas: { 'u01-relato-causa:g1': { primeira: 'interpretacao' }, 'u01-relato-causa:g2': { primeira: 'interpretacao' } },
     ajudas: [{ id: 'aj-1', passo: 'u01-diagnostico', origem: 'Q (IA)', texto: 'FICTICIO-AJUDA', em: '2000-01-02T10:30:00.000Z' }], devolutivas: [], transferencia: [] };
   const t = UP.resumoTexto(p, { registro: reg, unidade: {}, mat: { 'pc-ilusoes': { status: 'Concluído', notas: 'FICTICIO-NOTA-PRIVADA' } }, catalogo: CAT, titulo: 'X', hoje: '2000-01-03' });
-  for (const x of ['FICTICIO-ORIGINAL', 'FICTICIO-CORRECAO', 'FICTICIO-AJUDA', 'FICTICIO-DUVIDA', 'Pronto, estudei.', 'NA (não avaliado)', '1 de 6 certas', 'status: Concluído', '3 material(is) aguardando curadoria'])
+  for (const x of ['FICTICIO-ORIGINAL', 'FICTICIO-CORRECAO', 'FICTICIO-AJUDA', 'FICTICIO-DUVIDA', 'Pronto, estudei.', 'NA (não avaliado)', '1 de 6 certas', 'ESTUDADO (Concluído): Ilusões',
+    'PILOTO v2', 'Evidências por objetivo', 'Não contam como registro acadêmico oficial', 'Errei: "1. Da esquerda'])
     assert.ok(t.includes(x), 'falta no resumo: ' + x);
   assert.ok(!t.includes('FICTICIO-NOTA-PRIVADA'), 'anotações livres da Biblioteca não vão no resumo');
   assert.doesNotMatch(t, /\bXP\b|chave|token|\bponte\b|senha/i);
@@ -147,8 +160,8 @@ test('unidade ativa: começa em M01.U01 e acompanha a trilha; valor inválido vo
 
 test('12 vídeos com estado de reconferência registrado (pendente, com motivo); vídeo sem estado é recusado', () => {
   const vids = CAT.filter(m => m.tipo === 'Vídeo');
-  assert.equal(vids.length, 12);
-  vids.forEach(m => { const e = UB.enriquecer(m, BIB, {}); assert.equal(e.reconferencia.estado, 'pendente', m.id); assert.match(e.reconferencia.motivo, /YouTube/); });
+  assert.equal(vids.length, 13, '12 aprovados + o vídeo de Simons (v2, em revisão)');
+  vids.forEach(m => { const e = UB.enriquecer(m, BIB, {}); assert.equal(e.reconferencia.estado, 'pendente', m.id); assert.match(e.reconferencia.motivo, m.id === 'pc-simons-atencao' ? /não foi assistido/ : /YouTube/); });
   const b2 = puro(BIB); delete b2.itens['pc-v-popper'].reconferencia;
   assert.ok(UB.validar(CAT, b2, CODIGOS).some(e => /pc-v-popper: vídeo sem estado de reconferência/.test(e)));
   b2.itens['pc-v-popper'].reconferencia = { estado: 'feita', motivo: 'conferido' };
@@ -183,4 +196,23 @@ test('posição ≠ concluídas e estados das etapas (concluída, disponível, p
   assert.deepEqual(puro(UP.posicao(p, r)), { etapa: 2, total: 7, concluidas: 2 });
   const e = puro(UP.estadosEtapas(p, r)).map(x => x.estado);
   assert.deepEqual(e, ['concluida', 'disponivel', 'concluida', 'pendente', 'pendente', 'pendente', 'pendente']);
+});
+
+test('piloto v2: **negrito** é a única marcação; HTML do texto é escapado (sem XSS)', () => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  assert.equal(UP.marcar(esc, 'a **b** c'), 'a <b>b</b> c');
+  const x = UP.marcar(esc, '**<img src=x onerror=alert(1)>** <script>');
+  assert.doesNotMatch(x, /<img|<script/); assert.match(x, /<b>&lt;img/);
+});
+
+test('piloto v2: backup recusa rascunhos, blocos ou pistas em formato errado', () => {
+  const g = { console }; g.window = g;
+  const c = vm.createContext(g);
+  vm.runInContext(ler('app/backup.js'), c);
+  const ok = { esquema: 2, percursoPiloto: { 'M01.U01@v2': { passos: {}, respostas: {}, aval: {}, ajudas: [], devolutivas: [], transferencia: [], revisoes: [], rascunhos: {}, blocos: { 'u01-aula': 2 }, pistas: {} } } };
+  assert.deepEqual(puro(g.UPBackup.validarRegistro('up_universidade_v1', ok)), []);
+  const antigo = JSON.parse(JSON.stringify(ok)); ['rascunhos', 'blocos', 'pistas'].forEach(k => delete antigo.percursoPiloto['M01.U01@v2'][k]);
+  assert.deepEqual(puro(g.UPBackup.validarRegistro('up_universidade_v1', antigo)), [], 'backup antigo, sem os campos novos, continua aceito');
+  const ruim = JSON.parse(JSON.stringify(ok)); ruim.percursoPiloto['M01.U01@v2'].rascunhos = 'x';
+  assert.ok(g.UPBackup.validarRegistro('up_universidade_v1', ruim).some(e => /rascunhos do piloto/.test(e)));
 });

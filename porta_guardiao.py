@@ -36,14 +36,16 @@ from guardiao import servidor as _servidor
 TEMPO_RESPOSTA_S = 10.0          # recibos, consultar, ola
 TEMPO_ACAO_S = 600.0             # propor/desfazer: inclui o tempo de o Flavio responder no terminal do guardião
 TEMPO_FREIO_S = 1.0
+TEMPO_CONFERIR_S = 2.0           # conferir se o guardião está aberto (só abre o canal; não pede nada)
 
 # 02.2f (D8): o `main` usa SEMPRE a PortaGuardiao, sem voltar sozinho para a PortaLocal. Só a suíte de testes
 # (tests/__init__.py) troca por outra porta aqui, para os milhares de testes do núcleo rodarem sem guardião.
 # Um teste confere que nenhum arquivo fora de tests/ atribui este nome.
 PORTA_DOS_TESTES = None
 
-AVISO_SEM_GUARDIAO = ("⚠️ O guardião não está aberto: tudo que pede aprovação será recusado. Para aprovar ações, "
-                      "abra outro terminal na pasta do QUANTUM e rode: python iniciar_guardiao.py")
+AVISO_SEM_GUARDIAO = ("⚠️ O guardião não está aberto: tudo que pede aprovação será recusado até ele abrir. "
+                      "Abra ferramentas\\guardiao-isolado.cmd (pede a senha da conta do guardião). "
+                      "Sem a conta isolada, rode em outro terminal: python iniciar_guardiao.py")
 
 # Catálogo fechado do que o guardião EXECUTA (iniciar_guardiao.catalogo; um teste confere que são iguais).
 FERRAMENTAS_NO_GUARDIAO = frozenset({"criar_nota"})
@@ -306,6 +308,26 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
                 return True
             except Exception:
                 return False
+
+    def guardiao_aberto(self):
+        """True se o canal autenticado com o guardião está vivo agora. Só lê a memória: não abre nada."""
+        canal = self._canal
+        return canal is not None and canal.vivo
+
+    def conferir_guardiao(self):
+        """Tenta abrir o canal se ele não está vivo e devolve `guardiao_aberto()`. Não pede, não aprova e não
+        executa nada. Se outra ação está com a trava, não espera por ela. Se o freio já foi dado aqui e o
+        guardião ainda não sabe, avisa assim que o canal abre."""
+        if self.guardiao_aberto() or not self._trava.acquire(blocking=False):
+            return self.guardiao_aberto()
+        try:
+            self._conectar(tempo=TEMPO_CONFERIR_S)
+            self._avisar_freio_pendente()
+        except Exception:
+            pass
+        finally:
+            self._trava.release()
+        return self.guardiao_aberto()
 
     def _mandar_freio(self, canal):
         """Avisa o guardião do freio e espera a confirmação por no máximo TEMPO_FREIO_S."""

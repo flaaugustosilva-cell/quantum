@@ -43,9 +43,14 @@ AVISO_DA_JANELA = (
     "Confirmações (sim, s/n, CONFIRMO...) são respondidas no TERMINAL, não aqui."
 )
 AVISO_NA_JANELA = (
-    "Autorizações são digitadas no terminal do guardião (python iniciar_guardiao.py). "
+    "Autorizações são digitadas na janela do guardião. "
     "Nada que aparece aqui aprova uma ação."
 )
+TEXTO_GUARDIAO = {
+    True: "Guardião: aberto",
+    False: "Guardião: fechado. Para abrir: ferramentas\\guardiao-isolado.cmd",
+    None: "",  # o núcleo ainda não abriu, ou a porta não é a do guardião
+}
 AVISO_AUTORIZACAO = (
     "Só esta janela responde ao portão. Digite a resposta: não existe botão que aprove."
 )
@@ -218,6 +223,7 @@ class Controlador:
         self._trava = threading.Lock()
         self._pendentes = 1  # a abertura conta como trabalho em andamento
         self._fio = None
+        self._conferindo = threading.Lock()  # uma conferência do guardião por vez
 
     def iniciar(self):
         self._fio = threading.Thread(target=self._trabalhar, daemon=True)
@@ -235,6 +241,34 @@ class Controlador:
             return descrever() if descrever is not None else "local"
         except Exception:  # noqa: BLE001
             return "local"
+
+    def situacao_guardiao(self):
+        """True (aberto), False (fechado) ou None (não dá para saber). Só lê a memória."""
+        ler = getattr(getattr(self.nucleo, "portao", None), "guardiao_aberto", None)
+        try:
+            return bool(ler()) if ler is not None else None
+        except Exception:  # noqa: BLE001
+            return None
+
+    def conferir_guardiao(self):
+        """Se o guardião consta como fechado, tenta o canal num fio à parte, para não travar a janela.
+        Só é chamado quando o Flavio volta à janela ou envia um texto, nunca por relógio."""
+        if self.situacao_guardiao() is not False or not self._conferindo.acquire(blocking=False):
+            return
+        portao = self.nucleo.portao
+
+        def conferir():
+            try:
+                portao.conferir_guardiao()
+            except Exception:  # noqa: BLE001
+                pass
+            finally:
+                self._conferindo.release()
+
+        try:
+            threading.Thread(target=conferir, name="conferir-guardiao", daemon=True).start()
+        except RuntimeError:  # o Windows não deu um fio novo: fica como estava
+            self._conferindo.release()
 
     def parado_ha_muito(self):
         """True se o modo --sempre está há 60 min sem mensagem (D9)."""
@@ -365,6 +399,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         text=AVISO_NA_JANELA if controlador.perguntas_na_janela else AVISO_DA_JANELA,
     )
     aviso.pack(fill="x", padx=8, pady=(8, 0))
+    rotulo_guardiao = tk.Label(raiz, text="", anchor="w")
+    rotulo_guardiao.pack(fill="x", padx=8)
 
     quadro = tk.Frame(raiz)
     quadro.pack(fill="both", expand=True, padx=8, pady=8)
@@ -466,6 +502,16 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
                 "Conversa anterior escondida (60 min parada). "
                 f"Modo atual: {modo}.{volta}\n"
             )
+
+    def ajustar_guardiao():
+        texto = TEXTO_GUARDIAO[controlador.situacao_guardiao()]
+        if rotulo_guardiao["text"] != texto:
+            rotulo_guardiao.config(text=texto)
+
+    def ao_olhar(evento):
+        # O Flavio voltou à janela: confere se o guardião foi aberto nesse meio-tempo.
+        if evento.widget is raiz:
+            controlador.conferir_guardiao()
 
     def ajustar_botao():
         respondendo = estado["pergunta"] is not None
@@ -629,6 +675,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             return
         campo.delete(0, "end")
         mostrar(f"Você: {texto}\n")
+        controlador.conferir_guardiao()
         controlador.enviar(texto)
         ajustar_botao()
 
@@ -728,6 +775,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         except queue.Empty:
             pass
         ajustar_botao()
+        ajustar_guardiao()
         if estado["fechar"]:
             depois(600, fechar)
             return
@@ -748,6 +796,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         raiz.bind("<Map>", ao_voltar)
         raiz.bind("<FocusIn>", ao_voltar)  # janela aberta atrás de outras / depois do Win+L
         raiz.iconify()  # D1: minimizada; o botão na barra de tarefas é o jeito de chamar
+    raiz.bind("<Map>", ao_olhar, add="+")
+    raiz.bind("<FocusIn>", ao_olhar, add="+")
     controlador.iniciar()
     campo.focus_set()
     drenar()
@@ -755,7 +805,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         raiz.after(0, ao_iniciar, SimpleNamespace(
             raiz=raiz, tela=tela, campo=campo, enviar=botao_enviar,
             parar=botao_parar, pedir_fechar=pedir_fechar, mostrar=mostrar,
-            rotulo=rotulo, aprovacao=lambda: estado["aprovacao"],
+            rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, ao_olhar=ao_olhar, aprovacao=lambda: estado["aprovacao"],
             pergunta=lambda: estado["pergunta"],
             responder_aprovacao=responder_aprovacao, recusar_aprovacao=recusar_aprovacao,
             estado=estado, limpar_tela=limpar_tela, ao_voltar=ao_voltar,

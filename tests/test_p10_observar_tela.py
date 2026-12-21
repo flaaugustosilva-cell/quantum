@@ -138,5 +138,44 @@ class TestSemAcao(unittest.TestCase):
         self.assertNotIn(".save(", texto.replace('imagem.save(buffer', ''))
 
 
+
+class TestEnvioPelaPonte(unittest.TestCase):
+    def test_usa_a_chave_e_nao_a_tupla(self):
+        """P12b: carregar_aparelho devolve (chave, criada); passar a tupla dava AttributeError no PC."""
+        import sys
+        import types
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from ferramentas import conta_pc
+        chave = ec.generate_private_key(ec.SECP256R1())
+        enviados = {}
+
+        class Resposta:
+            status_code = 200
+            content = b'{"resposta":"ok"}'
+
+            def json(self):
+                return {"resposta": "ok"}
+
+        class Cliente:
+            def __init__(self, **_k):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_a):
+                return False
+
+            def post(self, url, content, headers):
+                enviados["autorizacao"] = headers["authorization"]
+                return Resposta()
+
+        falso_httpx = types.SimpleNamespace(Client=Cliente, HTTPError=Exception)
+        with mock.patch.dict(sys.modules, {"httpx": falso_httpx}), \
+                mock.patch.object(conta_pc, "carregar_aparelho", return_value=(chave, False)), \
+                mock.patch.object(conta_pc, "ler_ponte", return_value="https://ponte.exemplo.workers.dev"):
+            self.assertEqual(ot._enviar_pela_ponte([{"papel": "estudante", "texto": "x"}], "data:image/jpeg;base64,AA"), "ok")
+        self.assertTrue(enviados["autorizacao"].startswith("QP2 "))
+
 if __name__ == "__main__":
     unittest.main()

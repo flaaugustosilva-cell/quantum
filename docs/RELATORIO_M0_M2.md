@@ -215,3 +215,12 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
 - O intérprete de texto continua fraco; os casos antigos não mostram isso porque já foram usados para ajustá-lo.
 - `prototipos/app-ondas/consulta-ondas.html` é a mesma página num arquivo só, para o Flavio experimentar.
 - Não testado: celular real, leitor de tela e facilidade de uso. App e `quantum/` não mudaram. CI da `main` em `46c41f7` não confirmado.
+
+## 22. CI da `main` verde e página 3.2 (21/12/2026)
+- CI #131 da `main` em `46c41f7`: verde (print do Flavio). A falha da seção 19 está encerrada.
+- Uso pelo Flavio da página 3.0: fez duas perguntas e ela entendeu. Disse que a parte de calcular ficou confusa e que a página ainda é muito limitada.
+- Versão 3.2: um campo com exemplos, a conta à vista (fórmula e números), uma escolha a menos, aviso de quais informações não combinam,
+  e explicações ("o que é…") com a frase da própria aula. São 7 frases de exemplo escritas pelo agente, **não auditadas**.
+- Testes: 486 combinações, resposta e conta iguais à conta direta; exemplos e explicações conferidos; nenhuma pergunta de conta já usada vira explicação.
+  Página conferida no navegador a 375 px, sem gravação nem rede.
+- Limite que continua: só velocidade, frequência e comprimento de onda; o texto livre ainda erra a leitura de algumas frases. Falta o Flavio usar a 3.2.

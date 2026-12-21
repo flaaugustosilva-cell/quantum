@@ -44,11 +44,20 @@ for alvo, forma in product("vfl", ("valor", "fator")):
         casos.append([{"versao": 1, "evidencias": evidencias},
                       {"alvo": alvo, "forma": forma, "momento": "final" if mudancas else "inicial", "mudancas": mudancas}])
         esperados.append(esperado)
-js = ("const {calcular}=require(process.argv[1]);let t='';process.stdin.on('data',d=>t+=d).on('end',()=>"
-      "process.stdout.write(JSON.stringify(JSON.parse(t).map(([a,p])=>calcular(a,p)))))")
+js = ("const {calcular,conta}=require(process.argv[1]);let t='';process.stdin.on('data',d=>t+=d).on('end',()=>"
+      "process.stdout.write(JSON.stringify(JSON.parse(t).map(([a,p])=>({...calcular(a,p),conta:conta(a,p)})))))")
 saida = json.loads(subprocess.run([sys.argv[1], "-e", js, str(Path(__file__).with_name("consulta-aula.js"))], input=json.dumps(casos),
                                   capture_output=True, check=True, encoding="utf-8").stdout)
 campo = {"valor": "valor_si", "fator": "fator", "pedir": "faltam"}
 erros = [(c[1], e, r) for c, e, r in zip(casos, esperados, saida, strict=True) if (r["tipo"], r.get(campo[e[0]])) != e]
+def conta_certa(r):
+    c = r["conta"]
+    if r["tipo"] == "pedir":
+        return c is None
+    a, b = F(c["a"]), F(c["b"])
+    return (a * b if c["op"] == "×" else a / b) == F(c["r"]) == F(r[campo[r["tipo"]]])
+
+
+erros += [(c[1], "conta", r) for c, r in zip(casos, saida) if not conta_certa(r)]
 print(f"combinacoes: {len(casos)} diferencas: {len(erros)}", erros[:3])
 raise SystemExit(bool(erros))

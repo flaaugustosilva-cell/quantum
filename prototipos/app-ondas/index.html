@@ -4,24 +4,24 @@
 <title>Protótipo: consultar a aula de ondas</title>
 <style>
 body{font:17px/1.5 system-ui;max-width:40rem;margin:auto;padding:16px;color:#193452;background:#f1f5fb}
-main,#resposta{background:#fff;border-radius:14px;padding:14px;margin:12px 0}
-.aviso{background:#fff4d6;padding:10px;border-radius:10px}
+main,details{background:#fff;border-radius:14px;padding:14px;margin:12px 0}
+.aviso{font-size:.85rem}#texto{font-size:1.5rem;font-weight:700;margin:.2em 0}#conta{list-style:none;padding:10px 14px;margin:.4em 0;background:#f1f5fb;border-radius:10px}#base,#eco{font-size:.9rem;margin:.2em 0}summary{min-height:44px;display:list-item;line-height:44px;cursor:pointer}
 label{display:block;padding:6px 0}form{display:flex;gap:8px;flex-wrap:wrap}#montar{display:block}[hidden]{display:none!important}select{max-width:100%;background:#fff}
 input[type=text]{flex:1 1 14rem;min-width:0}input[type=text],select,button{font:inherit;padding:10px;min-height:44px;border:1px solid #8595b3;border-radius:10px}
-button{background:#302d72;color:#fff}:focus-visible{outline:3px solid #0f937e}
+button{background:#302d72;color:#fff}button.leve{background:#fff;color:#302d72}#exemplos button{display:block;width:100%;text-align:left;margin:8px 0}:focus-visible{outline:3px solid #0f937e}
 </style>
-<h1>Ondas: pergunte à aula</h1>
-<p class="aviso">Protótipo. Aula de exemplo, não auditada. Nada é enviado nem gravado.</p>
-<main><h2>O que a aula diz</h2><p>Desmarque o que não vale na sua pergunta.</p><div id="evidencias"></div>
-<h2>Monte a pergunta</h2>
-<form id="montar">
-<label>Quero saber <select id="forma"><option value="valor">quanto vale</option><option value="fator">quantas vezes muda</option></select></label>
-<label>de quem <select id="alvo"><option value="l">comprimento de onda</option><option value="v">velocidade</option><option value="f">frequência</option></select></label>
-<div id="mudancas"></div>
-<button>Calcular</button></form>
-<h2>Ou escreva</h2>
-<form id="escrever"><input type="text" id="pergunta" maxlength="500" aria-label="Pergunta" placeholder="Qual é o comprimento de onda?"><button>Entender</button></form>
-<div id="confirmar" role="status" hidden><p id="entendi"></p><button type="button" id="sim">É isso</button> <button type="button" id="nao">Não é isso</button></div>
+<h1>Pergunte à aula de ondas</h1>
+<main>
+<form id="escrever"><input type="text" id="pergunta" maxlength="500" aria-label="Sua pergunta" placeholder="Escreva sua pergunta"><button>Perguntar</button></form>
+<div id="confirmar" role="status" hidden><p id="entendi"></p><button type="button" id="sim">Sim, responder</button> <button type="button" id="nao" class="leve">Não</button></div>
+<section id="resposta" aria-live="polite" hidden><p id="eco"></p><p id="texto"></p><p id="extra"></p><ul id="conta"></ul><p id="base"></p></section>
+<div id="exemplos"><p>Ou toque em um exemplo:</p></div>
 </main>
-<section id="resposta" aria-live="polite" hidden><p id="texto"></p><p id="base"></p></section>
+<details id="escolhas"><summary>Escolher em vez de escrever</summary>
+<form id="montar">
+<label>Quero saber <select id="alvo"><option value="l">o comprimento de onda</option><option value="v">a velocidade</option><option value="f">a frequência</option></select></label>
+<div id="mudancas"></div>
+<button>Responder</button></form></details>
+<details id="dados"><summary>Dados da aula</summary><p>Desmarque o que não vale para a sua pergunta.</p><div id="evidencias"></div></details>
+<p class="aviso">Teste com uma aula de exemplo, não auditada. Nada é enviado nem gravado.</p>
 <script src="consulta-aula.js"></script><script src="aula-exemplo.js"></script><script src="pagina.js"></script></html>

@@ -40,7 +40,8 @@
   "quantum_aviso_guardiao_a5bc44c": "Ran 3432 tests in 122.708s OK (skipped=10)",
   "app_leitura_casos_novos": "11/15, criterio nao atingido (suficiente 3/5); paridade JS/Python sem diferencas",
   "app_leitura_v2": "13/24 e 1 numero errado: reprovada",
-  "app_leitura_v3_escolhas": "486/486 combinacoes contra a conta direta; uso por pessoa nao testado"
+  "app_leitura_v3_escolhas": "3.2: 486/486 respostas e contas; Flavio usou a 3.0: calculo confuso e alcance limitado; 3.2 ainda nao usada por ele",
+  "ci_main": "verde em 46c41f7 (CI #131, print do Flavio)"
  },
  "decisoes": [
   "quantum/ e teia/ importados sem mover arquivos internos",
@@ -63,10 +64,9 @@
   "concedido_2026-12-21": "copia unica de dados/, notas/, biblioteca/ e dados_guardiao/ so no PC, sem abrir os arquivos"
  },
  "bloqueios": [
-  "sem Playwright",
-  "confirmar CI da main em 46c41f7"
+  "sem Playwright"
  ],
- "ultima_acao_confirmada": "Versao 3 da consulta a aula (escolhas + confirmacao) testada no prototipo",
- "proxima_acao_segura": "Flavio experimentar consulta-ondas.html e dizer se as escolhas servem; confirmar CI da main em 46c41f7",
+ "ultima_acao_confirmada": "Pagina 3.2 da consulta a aula: conta a vista e explicacoes da aula",
+ "proxima_acao_segura": "Ouvir do Flavio se a conta ficou clara e o que ampliar primeiro",
  "quantum_main_atual": "46c41f7eb37d9d2e9263bcc1424dbda18b5ab444"
 }

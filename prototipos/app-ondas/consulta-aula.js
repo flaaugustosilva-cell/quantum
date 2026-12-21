@@ -154,9 +154,11 @@
     return { tipo: 'pedir', faltam, ids: unir(...outras.filter(g => fatos.has(g + ' ' + m)).map(g => fatos.get(g + ' ' + m)[1]), relacao), condicional };
   }
 
+  const PALAVRAS = { 1: 'não muda', 2: 'dobra', 3: 'triplica', 4: 'quadruplica', '1/2': 'cai pela metade', '1/3': 'cai para um terço', '1/4': 'cai para um quarto' };
+  const mudanca = f => PALAVRAS[f] || `fica ${f} vezes o que era`;
   function formular(r) {
     if (r.tipo === 'valor') { const [n, d] = ler(r.valor_si); return `O valor é ${String(Number((Number(n) / Number(d)).toPrecision(6))).replace('.', ',')} ${r.unidade}.`; }
-    if (r.tipo === 'fator') return r.fator === '1' ? 'Não muda.' : `Fica multiplicado por ${r.fator}.`;
+    if (r.tipo === 'fator') { const m = mudanca(r.fator); return m[0].toUpperCase() + m.slice(1) + '.'; }
     if (r.tipo === 'conflito') return 'As evidências não combinam. Qual delas vale?';
     if (!r.faltam.length) return 'Com esses valores a conta não existe (divisão por zero).';
     return [`Falta informar: ${r.faltam.map(g => NOME[g]).join(' e ')}.`, r.condicional].filter(Boolean).join(' ');
@@ -195,19 +197,46 @@
     return { ...BASE, ...r, texto: formular(r), premissas: ids.map(id => ({ id, fonte: fontes.get(id) })) };
   }
   // Diz em palavras o que será calculado, para a pessoa confirmar antes.
+  const artigo = g => (g === 'l' ? 'o ' : 'a ') + NOME[g];
+  const dizer = m => artigo(m.grandeza) + ' ' + ('fator' in m ? mudanca(m.fator)
+    : `${m.momento === 'inicial' ? 'vale' : 'passa a ser'} ${m.valor.replace('.', ',')} ${m.unidade}`);
   function descrever(pedido) {
-    const artigo = g => (g === 'l' ? 'o ' : 'a ') + NOME[g];
-    const partes = pedido.mudancas.map(m => 'fator' in m ? artigo(m.grandeza) + (m.fator === '1' ? ' não muda' : ` fica multiplicad${m.grandeza === 'l' ? 'o' : 'a'} por ${m.fator}`)
-      : `${artigo(m.grandeza)} ${m.momento === 'inicial' ? 'vale, no começo,' : 'passa a ser'} ${m.valor.replace('.', ',')} ${m.unidade}`);
-    const quer = pedido.forma === 'fator' ? `quantas vezes ${artigo(pedido.alvo)} muda`
-      : `quanto vale ${artigo(pedido.alvo)} ${pedido.momento === 'final' ? 'depois da mudança' : 'sem nenhuma mudança'}`;
-    return `Você quer saber ${quer}.` + (partes.length ? ` Na sua pergunta, ${partes.join('; ')}.` : '');
+    const partes = pedido.mudancas.map(dizer);
+    const quer = pedido.forma === 'fator' ? `Como muda ${artigo(pedido.alvo)}`
+      : `Quanto vale ${artigo(pedido.alvo)}` + (pedido.momento === 'final' ? ' depois da mudança' : partes.length ? ', sem nenhuma mudança' : '');
+    return quer + '?' + (partes.length ? ` Você disse que ${partes.join(' e ')}.` : '');
+  }
+  // A operação por trás da resposta, em frações exatas; null se a resposta não usou a relação da aula.
+  function conta(aula, pedido, retiradas = []) {
+    const r = calcular(aula, pedido, retiradas), campo = pedido && pedido.forma === 'fator' ? 'fator' : 'valor_si';
+    if (r.tipo !== 'valor' && r.tipo !== 'fator') return null;
+    const usadas = new Set(r.premissas.map(p => p.id));
+    if (!aula.evidencias.some(e => e.grandeza === 'relacao' && usadas.has(e.id))) return null;
+    const [x, op, y] = { l: ['v', '÷', 'f'], v: ['l', '×', 'f'], f: ['v', '÷', 'l'] }[pedido.alvo];
+    const a = calcular(aula, { ...pedido, alvo: x }, retiradas)[campo], b = calcular(aula, { ...pedido, alvo: y }, retiradas)[campo];
+    return a && b ? { x, op, y, a, b, r: r[campo], forma: pedido.forma } : null;
+  }
+  const numero = f => { const [n, d] = ler(f); return String(Number((Number(n) / Number(d)).toPrecision(6))).replace('.', ','); };
+  function mostrarConta(c, alvo) {
+    const formula = `${NOME[alvo]} = ${NOME[c.x]} ${c.op} ${NOME[c.y]}`;
+    if (c.forma === 'valor') return [formula, `${numero(c.a)} ${UNIDADE[c.x]} ${c.op} ${numero(c.b)} ${UNIDADE[c.y]} = ${numero(c.r)} ${UNIDADE[alvo]}`];
+    return [formula, `${artigo(c.x)} ${mudanca(c.a)} e ${artigo(c.y)} ${mudanca(c.b)}`, `${c.a} ${c.op} ${c.b.includes('/') ? `(${c.b})` : c.b} = ${c.r}`];
+  }
+  // "O que é…": devolve a frase da própria aula, sem gerar texto. null se não for esse tipo de pergunta.
+  function explicar(aula, pergunta) {
+    if (typeof pergunta !== 'string' || pergunta.length > MAX_PERGUNTA || !Array.isArray(aula && aula.conceitos)) return null;
+    const t = normalizar(pergunta);
+    if (!/\b(?:o que (?:e|sao|significa|quer dizer)|expli\w+|defin\w+|significado|conceito)\b/.test(t)) return null;
+    if (/\d|\b(?:acontece|ocorre|muda|fica|vale|se|quando|dobr\w*|triplic\w*)\b/.test(t)) return null;
+    const achados = aula.conceitos.flatMap(c => c.termos.map(x => [normalizar(x), c])).filter(([x]) => new RegExp('(?<![\\p{L}])' + x.replace(/[^\p{L} ]/gu, '') + '(?![\\p{L}])', 'u').test(t));
+    achados.sort((p, q) => q[0].length - p[0].length);
+    return achados.length ? { ...BASE, tipo: 'trecho', texto: achados[0][1].texto, premissas: [{ id: achados[0][1].id, fonte: 'aula' }] } : null;
   }
   const entender = pergunta => typeof pergunta === 'string' && pergunta.length <= MAX_PERGUNTA ? interpretar(pergunta) : null;
   function consultar(aula, pergunta, retiradas = []) {   // sem confirmação: só para os testes
     const pedido = entender(pergunta);
     return pedido ? calcular(aula, pedido, retiradas) : nao('Não entendi a pergunta. Pode dizer qual grandeza quer saber?');
   }
-  const api = Object.freeze({ interpretar: entender, descrever, calcular, consultar });
+  const api = Object.freeze({ interpretar: entender, descrever, dizer, calcular, conta, mostrarConta, mudanca, explicar, consultar });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.UPConsultaAula = api;
 })(globalThis);

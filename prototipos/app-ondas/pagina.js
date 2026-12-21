@@ -6,6 +6,7 @@
   const UNIDADES = { v: ['m/s', 'km/h', 'km/s'], f: ['Hz', 'kHz', 'MHz'], l: ['m', 'cm', 'mm'] };
   const OPCOES = [['', 'segue o que a aula diz'], ['1', 'não muda'], ['2', 'dobra'], ['3', 'triplica'], ['4', 'quadruplica'],
     ['1/2', 'cai pela metade'], ['1/3', 'cai para um terço'], ['1/4', 'cai para um quarto'], ['passa', 'passa a ser…']];
+  const EXEMPLOS = ['Qual é o comprimento de onda?', 'Se a frequência dobra, como muda o comprimento de onda?', 'O que é frequência?', 'A frequência passa para 10 Hz. Quanto vale o comprimento de onda?'];
   const linhas = {};
   let pendente = null;
   const limpar = () => { get('resposta').hidden = true; get('confirmar').hidden = true; pendente = null; };   // a resposta antiga deixou de valer
@@ -24,13 +25,44 @@
     linhas[g] = { linha, como, extra, numero, unidade };
   }
   const ajustar = () => { for (const g of 'vfl') { linhas[g].linha.hidden = g === get('alvo').value; linhas[g].extra.hidden = linhas[g].como.value !== 'passa'; } };
-  document.querySelector('main').addEventListener('input', () => { limpar(); ajustar(); });
+  document.body.addEventListener('input', () => { limpar(); ajustar(); });
   ajustar();
-  function responder(pedido) {
-    const r = API.calcular(aula, pedido, caixas.filter(c => !c.checked).map(c => c.value));
-    get('texto').textContent = r.texto;
-    get('base').textContent = r.premissas.length ? 'Com base em: ' + r.premissas.map(p => p.fonte === 'pergunta' ? 'sua pergunta' : p.fonte).join('; ') + '.' : '';
+  const retiradas = () => caixas.filter(c => !c.checked).map(c => c.value);
+  function mostrar(eco, texto, extra, linhasConta, base) {
+    get('eco').textContent = eco; get('texto').textContent = texto; get('extra').textContent = extra; get('base').textContent = base;
+    get('conta').replaceChildren(...linhasConta.map(l => novo('li', l))); get('conta').hidden = !linhasConta.length;
     get('resposta').hidden = false;
+  }
+  function responder(pedido) {
+    const fora = retiradas(), mudou = pedido.momento === 'final';
+    const fator = mudou ? API.calcular(aula, { ...pedido, forma: 'fator' }, fora) : null;
+    let r = API.calcular(aula, pedido, fora), usado = pedido;
+    if (r.tipo === 'pedir' && fator && fator.tipo === 'fator') { r = fator; usado = { ...pedido, forma: 'fator' }; }   // sem valores, ainda dá para dizer quanto muda
+    const nomeDe = p => { const m = /^pergunta:(\d+)$/.exec(p.id); return m ? 'você disse que ' + API.dizer(pedido.mudancas[Number(m[1])]) : 'a aula diz: ' + p.fonte.replace(/^aula: /, ''); };
+    if (r.tipo === 'conflito') {
+      get('dados').open = true;
+      return mostrar(API.descrever(pedido), 'Duas informações não combinam.', 'Desmarque em "Dados da aula" a que não vale, ou mude a pergunta.', r.premissas.map(nomeDe), '');
+    }
+    const daAula = r.premissas.filter(p => p.fonte !== 'pergunta').map(p => p.fonte.replace(/^aula: /, ''));
+    const c = API.conta(aula, usado, fora);
+    const extra = r.tipo === 'valor' && fator && fator.tipo === 'fator' ? 'Em relação ao começo: ' + API.mudanca(fator.fator) + '.' : '';
+    mostrar(API.descrever(pedido), r.texto, extra, c ? API.mostrarConta(c, pedido.alvo) : [], daAula.length ? 'Da aula: ' + daAula.join('; ') + '.' : '');
+  }
+  function perguntar(texto, direto) {
+    const trecho = API.explicar(aula, texto);
+    if (trecho) return mostrar('A aula diz:', trecho.texto, '', [], '');
+    pendente = API.interpretar(texto);
+    if (pendente && direto) { const p = pendente; pendente = null; return responder(p); }
+    get('entendi').textContent = pendente ? 'Entendi assim: ' + API.descrever(pendente) + ' É isso?'
+      : 'Não entendi. Sei explicar as palavras da aula e fazer contas com velocidade, frequência e comprimento de onda.';
+    get('sim').hidden = get('nao').hidden = !pendente;
+    get('confirmar').hidden = false;
+  }
+  // A leitura destes exemplos é conferida por exemplos.cjs; por isso respondem direto.
+  for (const e of EXEMPLOS) {
+    const b = novo('button', e); b.type = 'button'; b.className = 'leve';
+    b.onclick = () => { limpar(); get('pergunta').value = e; perguntar(e, true); };
+    get('exemplos').append(b);
   }
   get('montar').onsubmit = ev => {
     ev.preventDefault(); limpar();
@@ -40,16 +72,13 @@
       if (linha.hidden || !como.value) continue;
       mudancas.push(como.value === 'passa' ? { grandeza: g, momento: 'final', valor: numero.value.trim().replace(',', '.'), unidade: unidade.value } : { grandeza: g, fator: como.value });
     }
-    responder({ alvo: get('alvo').value, forma: get('forma').value, momento: mudancas.length ? 'final' : 'inicial', mudancas });
+    responder({ alvo: get('alvo').value, forma: 'valor', momento: mudancas.length ? 'final' : 'inicial', mudancas });
   };
   get('escrever').onsubmit = ev => {
     ev.preventDefault(); limpar();
     if (!get('pergunta').value.trim()) return;
-    pendente = API.interpretar(get('pergunta').value);
-    get('entendi').textContent = pendente ? 'Entendi assim: ' + API.descrever(pendente) : 'Não entendi. Monte a pergunta com as escolhas acima.';
-    get('sim').hidden = get('nao').hidden = !pendente;
-    get('confirmar').hidden = false;
+    perguntar(get('pergunta').value, false);
   };
   get('sim').onclick = () => { const p = pendente; limpar(); if (p) responder(p); };
-  get('nao').onclick = () => { limpar(); get('forma').focus(); };
+  get('nao').onclick = () => { limpar(); get('escolhas').open = true; get('alvo').focus(); };
 })();

@@ -48,3 +48,14 @@ A versão 1 tinha passado para 15/15 nos casos já vistos; nos novos caiu. Acres
 - API: `interpretar(texto)`, `descrever(pedido)`, `calcular(aula, pedido, retiradas)`. `consultar` continua só para os testes.
 - **Teste:** todas as combinações das escolhas contra a conta direta λ = v/f, calculada à parte em Python; zero diferença. E V06 não mostra número antes da confirmação.
 - **Limite:** isto prova a conta, não se a tela é fácil de usar. Quem diz isso é o Flavio, usando.
+
+### Tela simplificada (3.1)
+O Flavio usou a página, achou complicada, e as duas perguntas escritas foram entendidas. Por isso: um campo só, com exemplos prontos; dados da aula e escolhas ficam recolhidos.
+Conta e regras não mudam: texto digitado ainda pede confirmação. Só os três exemplos respondem direto, porque a leitura deles é conferida antes por teste.
+
+### Conta à vista e explicações (3.2)
+O Flavio corrigiu: a página não é complicada; a parte de calcular ficou confusa e ela ainda faz pouco.
+- `conta(aula, pedido, retiradas)`: devolve a operação usada (`a`, `op`, `b`, `r`, frações exatas), só quando a resposta usou a relação da aula.
+- As escolhas perdem "quanto vale / como muda": a página dá o valor e, se houve mudança, também quanto mudou.
+- `explicar(aula, pergunta)`: para "o que é…", mostra a frase da própria aula (`conceitos`), sem gerar texto. Sem frase na aula, diz que não tem.
+- **Teste:** nas 486 combinações, `a op b = r` e `r` igual à resposta; perguntas de conta não podem cair em `explicar`.

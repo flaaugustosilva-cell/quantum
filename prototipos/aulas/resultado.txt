@@ -1,0 +1,13 @@
+errou: O que torna uma teoria falseável? => nada []
+errou: Quais são as características da ciência? => achou [
+  'Rodrigo Rocha Silveira Rodrigo Rocha Silveira (). Caracterização e avaliação do naturalism',
+  'Caracterização do Problema de Gettier (capítulo de dissertação) Capítulo de dissertação da'
+]
+errou: Muitas evidências valem mais do que uma boa? => achou [ ' Independência. Três cópias de uma mesma fonte valem como uma só.' ]
+errou: O que os racionalistas pensam? => nada []
+errou: O que é uma hipótese e como ela é testada? => achou [
+  'Grupo de controle Grupo que não recebe o tratamento testado, usado para comparação.'
+]
+errou: A Terra sempre foi considerada um planeta que gira em volta do Sol? => nada []
+errou: Várias notícias copiadas de uma fonte só contam como várias provas? => nada []
+nova: aulas 13/20, fora 10/10 | busca atual do App: aulas 8/20, fora 7/10 | textos fora da base: 0

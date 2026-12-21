@@ -18,7 +18,9 @@
     const itens = base.map(b => ({ b, titulo: termos(b.t), corpo: termos(b.x), pergunta: termos(b.q || '') }));
     const vezes = new Map();
     for (const i of itens) for (const x of new Set([...i.titulo, ...i.corpo, ...i.pergunta])) vezes.set(x, (vezes.get(x) || 0) + 1);
-    return { itens, peso: x => Math.log(1 + itens.length / ((vezes.get(x) || 0) + 1)) };
+    // Assunto: palavra que dá título a um verbete ou a um autor. Pesa o dobro; palavra que não existe nas aulas pesa pouco.
+    const assuntos = new Set(itens.filter(i => ['glossario', 'autor'].includes(i.b.tipo)).flatMap(i => [...i.titulo]));
+    return { itens, assuntos, peso: x => vezes.has(x) ? Math.log(1 + itens.length / (vezes.get(x) + 1)) * (assuntos.has(x) ? 2 : 1) : 1 };
   }
   // Quanto da pergunta o trecho cobre (0 a 1), com bônus quando o título ou a pergunta da aula é o próprio assunto.
   function nota(idx, busca, i) {
@@ -37,11 +39,15 @@
     if (typeof pergunta !== 'string' || pergunta.length > 500) return vazio;
     const busca = termos(pergunta), p = limpo(pergunta);
     if (!busca.size) return vazio;
+    const assunto = [...busca].filter(x => idx.assuntos.has(x)), trata = i => !assunto.length || assunto.some(x => i.titulo.has(x) || i.corpo.has(x) || i.pergunta.has(x));
+    // Sem assunto conhecido, palavra desconhecida volta a pesar: é o sinal de que a pergunta é de fora das aulas.
+    if (!assunto.length) idx = { ...idx, peso: (p => x => p(x) === 1 ? 6 : p(x))(idx.peso) };
+    const minimo = assunto.length ? 0.5 : 0.6;
     const prefere = (PREFERE.find(([r]) => r.test(p)) || [])[1];
     const notas = idx.itens.map(i => ({ b: i.b, i, n: nota(idx, busca, i) + (i.b.tipo === prefere && [...i.titulo].some(x => busca.has(x)) ? 0.4 : 0) + (i.b.origem === 'aula' ? 0.05 : i.b.tipo === 'resumo' ? -0.15 : 0) }))
       .filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.b.id - b.b.id);
     const futuras = notas.filter(x => x.b.tipo === 'futura' && cobre(idx, busca, x.i) >= 0.6).slice(0, 2).map(x => x.b);
-    const bons = notas.filter(x => x.b.origem !== 'curriculo' && !['relacao', 'ligacao'].includes(x.b.tipo) && cobre(idx, busca, x.i) >= 0.6);
+    const bons = notas.filter(x => x.b.origem !== 'curriculo' && !['relacao', 'ligacao'].includes(x.b.tipo) && trata(x.i) && cobre(idx, busca, x.i) >= minimo);
     if (!bons.length) {
       // "Diferença entre A e B": nenhum trecho cobre os dois, mas o glossário tem cada um.
       const partes = [...busca].map(x => notas.find(k => k.b.tipo === 'glossario' && k.i.titulo.has(x)));

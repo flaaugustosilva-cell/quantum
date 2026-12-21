@@ -25,7 +25,7 @@ for (const [k, u] of Object.entries(c.unidades)) {
   for (const [v, x] of u.ligacoes) por('caderno', 'ligacao', k, v, x);
   mapa(k, u.mapa);
 }
-for (const a of c.autores) por('caderno', 'autor', a.un.join(', '), a.nome, `${a.nome} (${a.datas}). ${a.ideia}` + (a.obras.length ? ` Obras: ${a.obras.join('; ')}.` : ''));
+for (const a of c.autores) por('caderno', 'autor', a.un.join(', '), a.nome, `${a.nome}${a.datas ? ` (${a.datas})` : ''}. ${a.ideia}` + (a.obras.length ? ` Obras: ${a.obras.join('; ')}.` : ''));
 const titulos = Object.fromEntries((janela.UP_COMPLEMENTOS.materiais || []).map(m => [m.id, m.titulo]));
 for (const [id, x] of Object.entries(c.resumos)) por('caderno', 'resumo', '', titulos[id], x);
 const dadas = new Set(janela.UP_UNIDADES_LISTA.map(u => u.codigo));

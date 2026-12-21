@@ -70,3 +70,9 @@ O Flavio corrigiu: a página não é complicada; a parte de calcular ficou confu
 - Sem rede, sem gravação, sem ler progresso ou anotações.
 - **Avaliação:** 30 perguntas novas escritas depois do commit do código e rodadas uma vez: 20 com resposta nas aulas, 10 fora delas.
   Referência: a busca atual do App nas mesmas 20. **Avanço:** 16 de 20 com o trecho certo no principal ou nos complementos, 8 de 10 fora das aulas sem resposta errada, e mais acertos que a busca atual.
+
+### Versão 4: primeira avaliação e ajuste 4.1 (escrito antes do ajuste)
+- Resultado: 13 de 20 nas aulas (abaixo de 16), 10 de 10 fora delas. Busca atual do App: 8 e 7.
+- Causa vista nas falhas: palavra que não existe nas aulas ("pensam", "gira") pesava mais que o próprio assunto. Não é falta de frase pronta.
+- Ajuste geral: assunto é a palavra que dá título a um verbete ou autor. Havendo assunto na pergunta, o trecho precisa tratar dele, e palavras desconhecidas pesam pouco.
+- As 30 perguntas viram regressão. Avaliação da 4.1: outras 30, escritas depois do commit, uma rodada, mesma régua.

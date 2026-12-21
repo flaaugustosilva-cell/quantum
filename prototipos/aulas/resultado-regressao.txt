@@ -1,0 +1,7 @@
+errou: Quais são as características da ciência? => achou [
+  'Rodrigo Rocha Silveira Rodrigo Rocha Silveira. Caracterização e avaliação do naturalismo f'
+]
+errou: Muitas evidências valem mais do que uma boa? => achou [ ' Independência. Três cópias de uma mesma fonte valem como uma só.' ]
+errou: A Terra sempre foi considerada um planeta que gira em volta do Sol? => nada []
+errou: Várias notícias copiadas de uma fonte só contam como várias provas? => nada []
+nova: aulas 16/20, fora 10/10 | busca atual do App: aulas 8/20, fora 7/10 | textos fora da base: 0

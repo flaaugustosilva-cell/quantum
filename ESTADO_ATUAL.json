@@ -68,7 +68,7 @@
  "bloqueios": [
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "Consulta as aulas publicada no App (publico baaf598); espelho em ramo 845ff16",
- "proxima_acao_segura": "Verificador e CI de 845ff16; ok do Flavio para juntar na main; Flavio testar offline no celular",
- "quantum_main_atual": "903d39216ef011b8078c181f5851c488aeb9ccec"
+ "ultima_acao_confirmada": "Consulta as aulas publicada e espelho registrado na main",
+ "proxima_acao_segura": "Flavio testar offline no celular; remessa M01.U01 segue em outra conversa",
+ "quantum_main_atual": "4145a6d5e44717f44ffa5aa2d28f0fef56367e63"
 }

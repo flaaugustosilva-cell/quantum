@@ -259,3 +259,7 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
 - No ar: `index.html`, `sw.js`, `consulta.js` e `consulta-aulas.js` iguais aos testados; os 36 arquivos da lista offline respondem 200; duas perguntas conferidas no navegador embutido.
 - **Não testado:** uso offline. O navegador embutido não registrou o service worker ("unknown error fetching the script"), embora `sw.js` responda 200. Causa não determinada.
 - Espelho: importado no ramo `claude/espelho-consulta-aulas`, `845ff16`; só `ESPELHO.json` muda; 0 pendentes. Falta juntar na `main` do QUANTUM.
+
+## 27. Espelho juntado e autonomia ampliada (21/12/2026)
+- CI de `845ff16` com sucesso nos dois jobs, conferido por outra conversa do projeto e repassado pelo coordenador. Juntado na `main` em `4145a6d`, árvore idêntica, sem force. CI da `main` nesse commit não conferido.
+- O Flavio autorizou "toda a autonomia que conseguir nesse projeto": junções com testes, verificador e CI verdes seguem sem novo ok. Limites fixados antes por ele continuam.

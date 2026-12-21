@@ -1157,7 +1157,8 @@
   main.addEventListener('input', e => {
     if (S.mode !== 'estudos') return;
     const el = e.target.closest('[data-es]'); if (!el) return;
-    if (el.dataset.es === 'notas') { const id = el.dataset.id; S.mat[id] = Object.assign({}, S.mat[id], { notas: el.value }); save(); }
+    if (el.dataset.es === 'pc-rascunho') { if (PC && PC.rascunho) PC.rascunho(el.dataset.v, el.value); }
+    else if (el.dataset.es === 'notas') { const id = el.dataset.id; S.mat[id] = Object.assign({}, S.mat[id], { notas: el.value }); save(); }
     else if (el.dataset.es === 'explic') minhaExplicacao = el.value;
     else if (el.dataset.es === 'procurar-obra') {
       const q = normalizarBusca(el.value);

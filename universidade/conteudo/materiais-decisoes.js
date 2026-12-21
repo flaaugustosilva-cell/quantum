@@ -113,6 +113,16 @@ window.UP_BIBLIOTECA = {
     "pc-tabela-verdade": { "cat": "A", "destinos": [["M01.U03", "principal"]], "verificacao": "V1" },
     "pc-seeing-theory": { "cat": "C", "destinos": [["M01.U04", "principal"], ["M02.U07", "alternativa"]], "verificacao": "V1",
       "correcoes": { "idioma": "EN, 中文, ES (sem português)" },
-      "nota": "A versão em mandarim pode servir à integração de idiomas." }
+      "nota": "A versão em mandarim pode servir à integração de idiomas." },
+    "pc-simons-atencao": { "cat": "D", "destinos": [["M01.U01", "opcional"]], "verificacao": "V1",
+      "reconferencia": { "estado": "pendente", "motivo": "Auditoria de 21/12/2026: existência e duração conferidas em páginas que indicam o vídeo; o vídeo não foi assistido." },
+      "pendencias": ["Exceção ao idioma (material em inglês) precisa da aprovação do Flavio: a regra de 11/12/2026 admite só 3 interativos em inglês.", "Assistir ao vídeo inteiro antes de aprovar."] },
+    "pc-bach-mascara": { "cat": "D", "destinos": [["M01.U01", "opcional"]], "verificacao": "V2",
+      "pendencias": ["Exceção ao idioma (material em inglês) precisa da aprovação do Flavio: a regra de 11/12/2026 admite só 3 interativos em inglês.", "Conferir a interação em tela de celular."] },
+    "pc-bach-adelson": { "cat": "D", "destinos": [["M01.U01", "opcional"]], "verificacao": "V2",
+      "pendencias": ["Exceção ao idioma (material em inglês) precisa da aprovação do Flavio: a regra de 11/12/2026 admite só 3 interativos em inglês.", "Conferir a interação em tela de celular."] },
+    "pc-macedo-refracao": { "cat": "D", "destinos": [["M01.U01", "aprofundamento"]], "verificacao": "V2",
+      "trecho": "Seção 1 (Introdução) e a comparação entre recipientes de base circular e quadrada.",
+      "pendencias": ["Aprovação do Flavio para entrar na Biblioteca (proposta da auditoria de 21/12/2026)."] }
   }
 };

@@ -376,6 +376,8 @@ def conferir_etapa03():
             erros.append(f'{arq.name}: percurso repetido')
         vistos.add(cod)
         objs = {o.get('id') for o in p.get('objetivos', [])}
+        if not all(isinstance(x, dict) and isinstance(x.get('dias'), int) and x['dias'] > 0 and str(x.get('tarefa', '')).strip() for x in p.get('revisoesTarefas', [])):
+            erros.append(f'{cod}: revisoesTarefas deveria ser [{{ dias, tarefa }}]')
         if not objs or None in objs:
             erros.append(f'{cod}: objetivos sem id')
         if not p.get('passos'):
@@ -398,6 +400,22 @@ def conferir_etapa03():
                 for o in s.get('objetivos', []):
                     if o not in objs:
                         erros.append(f'{cod}: {s.get("id")} objetivo inexistente {o}')
+                # Piloto v2 (21/12/2026): campos da etapa, dos blocos da aula e de depois do exercício têm IDs únicos;
+                # a avaliação independente nunca tem pistas.
+                listas_ok = all(isinstance(s.get(k, []), list) for k in ('campos', 'blocos', 'camposDepois', 'pistas', 'consulta')) \
+                    and all(isinstance(b, dict) and isinstance(b.get('campos', []), list) and isinstance(b.get('texto'), list) and b.get('texto') for b in s.get('blocos', []))
+                if not listas_ok:
+                    erros.append(f'{cod}: {s.get("id")} com campos, blocos, pistas ou consulta em formato inválido')
+                    continue
+                if not all(isinstance(x, str) and x.strip() for x in s.get('pistas', [])):
+                    erros.append(f'{cod}: {s.get("id")} com pista vazia')
+                if not all(isinstance(c, dict) and c.get('id') and c.get('titulo') for c in s.get('consulta', [])):
+                    erros.append(f'{cod}: {s.get("id")} com consulta sem id ou título')
+                cids = [c.get('id') for c in s.get('campos', []) + [c for b in s.get('blocos', []) for c in b.get('campos', [])] + s.get('camposDepois', [])]
+                if len(cids) != len(set(cids)) or not all(ID_VALIDO.fullmatch(str(c or '')) for c in cids):
+                    erros.append(f'{cod}: {s.get("id")} com campo repetido ou sem id válido')
+                if s.get('tipo') == 'avaliacao' and s.get('pistas'):
+                    erros.append(f'{cod}: {s.get("id")} é avaliação e não pode ter pistas')
                 for m in s.get('materiais', []):
                     if m.get('ref') and m['ref'] not in ids:
                         erros.append(f'{cod}: material com ref inexistente {m["ref"]}')

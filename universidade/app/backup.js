@@ -94,10 +94,12 @@
       // Etapa 03: trilha da Universidade (respostas originais, correções, ajudas, devolutivas, transferência).
       objDe(v.percurso, 'percurso', (k, r) => { if (!ehObj(r)) { e.push('trilha ' + k + ' inválida'); return; }
         objDe(r.passos, 'etapas de ' + k); objDe(r.respostas, 'respostas de ' + k); objDe(r.escolhas, 'escolhas de ' + k); if (r.aval !== undefined) objDe(r.aval, 'avaliações de ' + k);
-        ['ajudas', 'devolutivas', 'transferencia'].forEach(c => lista(r[c], c + ' de ' + k)); });
+        ['ajudas', 'devolutivas', 'transferencia'].forEach(c => lista(r[c], c + ' de ' + k));
+        ['rascunhos', 'blocos', 'pistas'].forEach(c => { if (r[c] !== undefined) objDe(r[c], c + ' de ' + k); }); });
       objDe(v.percursoPiloto, 'percursoPiloto', (k, r) => { if (!/^M\d\d\.U\d\d@v\d+$/.test(k)) e.push('piloto ' + k + ': nome inválido'); if (!ehObj(r)) { e.push('piloto ' + k + ' inválido'); return; }
         objDe(r.passos, 'etapas do piloto ' + k); objDe(r.respostas, 'respostas do piloto ' + k); objDe(r.aval, 'avaliações do piloto ' + k);
-        ['ajudas', 'devolutivas', 'transferencia', 'revisoes'].forEach(c => lista(r[c], c + ' do piloto ' + k)); });
+        ['ajudas', 'devolutivas', 'transferencia', 'revisoes'].forEach(c => lista(r[c], c + ' do piloto ' + k));
+        ['rascunhos', 'blocos', 'pistas'].forEach(c => { if (r[c] !== undefined) objDe(r[c], c + ' do piloto ' + k); }); });
       if (v.trilhaAtiva !== undefined && !(typeof v.trilhaAtiva === 'string' && /^M\d\d\.U\d\d$/.test(v.trilhaAtiva))) e.push('trilhaAtiva inválida');
       objDe(v.bibRestaurados, 'bibRestaurados');
     } else if (chave === 'up_idiomas_v2') {

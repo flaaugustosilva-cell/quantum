@@ -716,6 +716,68 @@ window.UP_COMPLEMENTOS = {
       "natureza": "Plataforma interativa de visualização",
       "verificacao": "V1",
       "porque": "Recomendada · 20–30 min. Só os capítulos 1 (Basic Probability) e 2 (Compound Probability): evidências mudam a probabilidade sem dar certeza. O site está arquivado, mas funciona."
+    },
+    {
+      "id": "pc-simons-atencao",
+      "tipo": "Vídeo",
+      "titulo": "Selective attention test (teste de atenção seletiva)",
+      "autor": "Daniel J. Simons",
+      "ano": "2010",
+      "idioma": "EN (instrução curta em inglês)",
+      "gratis": true,
+      "etapas": [
+        "M01.U01:b1"
+      ],
+      "url": "https://www.youtube.com/watch?v=vJG698U2Mvo",
+      "natureza": "Demonstração em vídeo (baseada em Simons e Chabris, 1999)",
+      "verificacao": "V1",
+      "porque": "Complementar · 2 min. Contar passes e notar (ou não) um evento inesperado. Perde o efeito para quem já conhece o vídeo. Base científica: Simons e Chabris (1999), Perception 28(9), DOI 10.1068/p281059."
+    },
+    {
+      "id": "pc-bach-mascara",
+      "tipo": "Atividade",
+      "titulo": "Hollow-Face Illusion (máscara côncava que parece convexa)",
+      "autor": "Michael Bach (Univ. de Friburgo)",
+      "idioma": "EN (exceção: interativo visual)",
+      "gratis": true,
+      "etapas": [
+        "M01.U01:b1"
+      ],
+      "url": "https://michaelbach.de/ot/fcs-hollowFace/",
+      "natureza": "Demonstração visual científica",
+      "verificacao": "V2",
+      "porque": "Complementar · 5 min. O conhecimento prévio sobre rostos se impõe mesmo quando sabemos que a máscara é côncava."
+    },
+    {
+      "id": "pc-bach-adelson",
+      "tipo": "Atividade",
+      "titulo": "Checker-shadow illusion de Adelson (quadrados A e B)",
+      "autor": "Michael Bach (Univ. de Friburgo), a partir de Edward Adelson",
+      "idioma": "EN (exceção: interativo visual)",
+      "gratis": true,
+      "etapas": [
+        "M01.U01:b1"
+      ],
+      "url": "https://michaelbach.de/ot/lum-adelsonCheckShadow/",
+      "natureza": "Simulação interativa científica",
+      "verificacao": "V2",
+      "porque": "Complementar · 5 min. Dois quadrados de mesmo tom parecem diferentes porque o sistema visual leva em conta a sombra. \"Draw cover\" isola os quadrados."
+    },
+    {
+      "id": "pc-macedo-refracao",
+      "tipo": "Artigo",
+      "titulo": "Refração luminosa em recipientes preenchidos parcialmente com água: análise de problemas e proposta experimental",
+      "autor": "M. A. V. Macedo Junior e V. L. B. de Jesus",
+      "ano": "2017",
+      "idioma": "PT",
+      "gratis": true,
+      "etapas": [
+        "M01.U01:b1"
+      ],
+      "url": "https://www.scielo.br/j/rbef/a/HWKg6RpnCDx55kv4SW3NsGw/?lang=pt",
+      "natureza": "Artigo revisado por pares (ensino de física)",
+      "verificacao": "V2",
+      "porque": "Aprofundamento · seção 1. Mostra por que livros didáticos erram ao desenhar o objeto \"quebrado\" em copo redondo e compara recipientes de base circular e quadrada. Revista Brasileira de Ensino de Física 39(3), e3307, DOI 10.1590/1806-9126-RBEF-2016-0222, licença CC BY 4.0."
     }
   ],
   "extensivo": {

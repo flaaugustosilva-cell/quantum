@@ -40,6 +40,20 @@ def rodar(ponte, respostas, codigo=CODIGO):
     return "".join(saida), feitos
 
 
+class TestBloqueio(unittest.TestCase):
+    def test_variacoes_que_mudam_modo_sao_barradas(self):
+        for ruim in ("verificar desligada", "Verificar ligado.", "pensar ligada", "pensar ligado!", "planejar ligada",
+                     "corrigir rota nuvem.", "registrar experiência", "registrar experiencia.", "desfazer.",
+                     "desfazer abc", "parar!", "analisar nuvem.", "limpar fontes.", "usar  nuvem", "Usar Groq",
+                     "sintetizar nuvem 1 2", "Sair", "sair.", "fila.", "FILA", "tela agora", "propor melhorias"):
+            self.assertIsNone(F.pedido_valido(ruim, PROIBIDOS), ruim)
+
+    def test_permitidos(self):
+        for bom in ("criar nota resumo_u03", "Criar nota x", "wikipedia Popper", "o que é falseabilidade?",
+                    "pesquisar Kuhn paradigmas"):
+            self.assertEqual(F.pedido_valido(bom, PROIBIDOS), bom)
+
+
 class TestTratar(unittest.TestCase):
     def test_so_faz_com_sim_e_apaga_os_tratados(self):
         p = PonteFalsa([item("a", "criar nota resumo_u03"), item("b", "wikipedia Popper")])
@@ -77,6 +91,23 @@ class TestTratar(unittest.TestCase):
         saida = []
         F.tratar(p, lambda _: CODIGO, resposta, saida.append, lambda t: None, PROIBIDOS)
         self.assertEqual(p.apagados, [])
+
+
+class TestErroNoMeio(unittest.TestCase):
+    def test_erro_ao_processar_ainda_apaga_o_aceito(self):
+        p = PonteFalsa([item("a", "criar nota x"), item("b", "criar nota y")])
+        def explode(_):
+            raise RuntimeError("x")
+        with self.assertRaises(RuntimeError):
+            F.tratar(p, lambda _: CODIGO, lambda _: "sim", lambda *_: None, explode, PROIBIDOS)
+        self.assertEqual(p.apagados, ["a"])
+
+    def test_ctrl_c_ao_processar_para_e_apaga_so_o_aceito(self):
+        p = PonteFalsa([item("a", "criar nota x"), item("b", "criar nota y")])
+        def corta(_):
+            raise KeyboardInterrupt
+        F.tratar(p, lambda _: CODIGO, lambda _: "sim", lambda *_: None, corta, PROIBIDOS)
+        self.assertEqual(p.apagados, ["a"])
 
 
 class Resposta:

@@ -506,7 +506,8 @@ async function cofre(pedido, env, permitida, origemOk, agora) {
 // O celular deixa um pedido curto CIFRADO com a chave da conta (mesmo formato qc/1); o PC lê, mostra ao Flavio e
 // só faz o que ele aprovar (porta única + guardião). A ponte não lê, não executa e apaga sozinha depois de 24 h.
 // Mesma ligação KV do cofre (env.COFRE), chave própria. KV não é atômico: dois pedidos no mesmo instante podem
-// perder um (o celular mostra "enviado"; se sumir, é só mandar de novo) — risco aceito para pedidos de estudo.
+// perder um (o celular mostra "enviado"; se sumir, é só mandar de novo), e por até ~60 s um pedido já apagado pode
+// reaparecer no PC (o Flavio vê a data e responde nao) — riscos aceitos para pedidos de estudo.
 export const FILA = Object.freeze({ chave: 'fila/v1', max: 20, maxC: 8000, validadeMs: 24 * 3600 * 1000, maxBytes: 16000 });
 
 async function fila(pedido, env, permitida, origemOk, agora) {

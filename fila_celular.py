@@ -95,20 +95,32 @@ def _json(bruto):
         return {}
 
 
-def pedido_valido(texto, proibidos):
-    """Devolve o texto limpo, ou None se não pode virar entrada do QUANTUM."""
+def pedido_valido(texto, proibidos=None):
+    """Devolve o texto limpo, ou None se não pode virar entrada do QUANTUM.
+
+    Normaliza como o main.py (sem acento, minúsculas, pontuação no fim) e barra por FAMÍLIA: os padrões do
+    sugestao_frase (que já cobrem "verificar desligada", "usar  nuvem"...) e mais `fila`, `sair`, `tela`,
+    `corrigir rota`, `registrar experiencia`, `desfazer`, `parar`. A única exceção é `criar nota`.
+    """
+    import re
+
+    from comandos import sem_acentos
+    from sugestao_frase import _PADROES_PROIBIDOS
     if not isinstance(texto, str):
         return None
     texto = " ".join(texto.split())
     if not texto or len(texto) > MAX_PEDIDO or not texto.isprintable():
         return None
-    primeira = texto.lower().split()[0]
-    if primeira in ("fila", "sair", "tela"):
+    norma = re.sub(r"[\s.!?,;:]+$", "", sem_acentos(texto).casefold())
+    norma = " ".join(norma.split())
+    if re.match(r"criar\s+nota\b", norma):
+        return texto
+    if re.match(r"(fila|sair|tela|parar|desfazer|corrigir\s+rota|registrar\s+experiencia)\b", norma):
         return None
-    baixo = texto.lower()
-    for nome in set(proibidos) - LIBERADOS_DO_CELULAR:
-        if baixo == nome or baixo.startswith(nome + " "):
-            return None
+    if any(p.search(norma) for p in _PADROES_PROIBIDOS):
+        return None
+    if proibidos and any(norma == n or norma.startswith(n + " ") for n in proibidos):
+        return None
     return texto
 
 
@@ -133,6 +145,14 @@ def tratar(ponte, pedir_codigo, perguntar, escrever, processar, proibidos, agora
         escrever("\nCancelado. Os pedidos continuam na fila.\n")
         return
     tratados = []
+    try:
+        _percorrer(itens, chave, perguntar, escrever, processar, proibidos, tratados)
+    finally:
+        _apagar(ponte, tratados, escrever)
+
+
+def _percorrer(itens, chave, perguntar, escrever, processar, proibidos, tratados):
+    from ferramentas import conta_pc
     for n, item in enumerate(itens, 1):
         try:
             claro = _json(conta_pc.decifrar(item.get("dados"), chave).encode())
@@ -144,7 +164,7 @@ def tratar(ponte, pedir_codigo, perguntar, escrever, processar, proibidos, agora
             escrever(f"\nPedido {n}: recusado (comando que não pode vir do celular, ou texto inválido). Saiu da fila.\n")
             tratados.append(item["id"])
             continue
-        escrever(f"\nPedido {n} do celular: «{texto}»\n")
+        escrever(f"\nPedido {n} do celular (enviado em {str(item.get('em', '?'))[:16]}): «{texto}»\n")
         try:
             resposta = perguntar("Fazer agora, como se você tivesse digitado? (sim/nao) ").strip().lower()
         except (EOFError, KeyboardInterrupt):
@@ -152,10 +172,17 @@ def tratar(ponte, pedir_codigo, perguntar, escrever, processar, proibidos, agora
             break
         tratados.append(item["id"])
         if resposta in ("sim", "s"):
-            processar(texto)
+            try:
+                processar(texto)
+            except KeyboardInterrupt:
+                escrever("\nPedido interrompido. Ele sai da fila (não é refeito sozinho); os seguintes ficam.\n")
+                break
         else:
             escrever("Pedido descartado.\n")
+
+
+def _apagar(ponte, ids, escrever):
     try:
-        ponte.apagar(tratados)
+        ponte.apagar(ids)
     except ErroFila as erro:
         escrever(f"\n⚠️ {erro}\n")

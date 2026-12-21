@@ -1,0 +1,51 @@
+{
+  "versao": 50,
+  "motor": "C4",
+  "nos": 1000000,
+  "arestas": 4000000,
+  "proposicoes": 4,
+  "frio_s": 4.288922384999978,
+  "quente_mediana_s": 0.015611793999937618,
+  "amostras_s": [
+    0.015708990999996786,
+    0.015611793999937618,
+    0.015659816999914256,
+    0.012048732000039308,
+    0.010242576999985431
+  ],
+  "pico_rss_mib": 37.24609375,
+  "contexto": [
+    {
+      "conceito": "no1000000",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no999999",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no999998",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no999997",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no999996",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no999995",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no999994",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no999993",
+      "ativacao": 3
+    }
+  ]
+}

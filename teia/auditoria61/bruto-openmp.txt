@@ -1,0 +1,4 @@
+gcc (Debian 14.2.0-19) 14.2.0
+pedido equipe iterações_por_trabalhador
+1 1 8192 0 0 0
+4 4 2048 2048 2048 2048

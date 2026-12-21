@@ -1,0 +1,1038 @@
+{
+  "versao": 50,
+  "motor": "Python",
+  "entidades": 512,
+  "atributos": 8,
+  "alvos": 8,
+  "mediana_s": 0.015911289000030138,
+  "amostras_s": [
+    0.017298691999997118,
+    0.015911289000030138,
+    0.01563054800004693
+  ],
+  "rss_mib": 14.99609375,
+  "resultados": [
+    {
+      "atributo": "z0",
+      "estado": "hipóteses concorrentes",
+      "sinal": 0,
+      "regras": [
+        {
+          "antecedentes": [
+            "x0"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x6"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x2"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x4"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x4",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x5",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        }
+      ]
+    },
+    {
+      "atributo": "z1",
+      "estado": "hipóteses concorrentes",
+      "sinal": 0,
+      "regras": [
+        {
+          "antecedentes": [
+            "x1"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x4"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x7"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x2"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x3"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x5",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        }
+      ]
+    },
+    {
+      "atributo": "z2",
+      "estado": "hipóteses concorrentes",
+      "sinal": 0,
+      "regras": [
+        {
+          "antecedentes": [
+            "x2"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x5"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x1"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x4"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x3"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3",
+            "x4"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x4",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x6",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        }
+      ]
+    },
+    {
+      "atributo": "z3",
+      "estado": "hipóteses concorrentes",
+      "sinal": 0,
+      "regras": [
+        {
+          "antecedentes": [
+            "x0"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x6"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x2"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x4"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x4",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x5",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        }
+      ]
+    },
+    {
+      "atributo": "z4",
+      "estado": "hipóteses concorrentes",
+      "sinal": 0,
+      "regras": [
+        {
+          "antecedentes": [
+            "x1"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x4"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x7"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x2"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x3"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x5",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        }
+      ]
+    },
+    {
+      "atributo": "z5",
+      "estado": "hipóteses concorrentes",
+      "sinal": 0,
+      "regras": [
+        {
+          "antecedentes": [
+            "x2"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x5"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x1"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x4"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x3"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3",
+            "x4"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x4",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x6",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        }
+      ]
+    },
+    {
+      "atributo": "z6",
+      "estado": "hipóteses concorrentes",
+      "sinal": 0,
+      "regras": [
+        {
+          "antecedentes": [
+            "x0"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x6"
+          ],
+          "sinal": 1,
+          "total": 341,
+          "positivos": 341,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x2"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x1",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x4"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x4",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x5",
+            "x7"
+          ],
+          "sinal": -1,
+          "total": 171,
+          "positivos": 0,
+          "negativos": 171,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        }
+      ]
+    },
+    {
+      "atributo": "z7",
+      "estado": "hipóteses concorrentes",
+      "sinal": 0,
+      "regras": [
+        {
+          "antecedentes": [
+            "x1"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x4"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x7"
+          ],
+          "sinal": 1,
+          "total": 342,
+          "positivos": 342,
+          "negativos": 0,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x2"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x0",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x3"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x2",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x3",
+            "x5"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        },
+        {
+          "antecedentes": [
+            "x5",
+            "x6"
+          ],
+          "sinal": -1,
+          "total": 170,
+          "positivos": 0,
+          "negativos": 170,
+          "conflitos": 0,
+          "ausentes": 0,
+          "cobertura": 1.0
+        }
+      ]
+    }
+  ]
+}

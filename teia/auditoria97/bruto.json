@@ -1,0 +1,242 @@
+[
+  {
+    "journal": "delete",
+    "operacao": "lote",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "lote",
+    "momento": "depois",
+    "contagens": [
+      2,
+      1
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "substituicao",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "substituicao",
+    "momento": "depois",
+    "contagens": [
+      0,
+      1
+    ],
+    "historico": 1
+  },
+  {
+    "journal": "wal",
+    "operacao": "lote",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "lote",
+    "momento": "depois",
+    "contagens": [
+      2,
+      1
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "substituicao",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "substituicao",
+    "momento": "depois",
+    "contagens": [
+      0,
+      1
+    ],
+    "historico": 1
+  },
+  {
+    "journal": "delete",
+    "operacao": "lote",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "lote",
+    "momento": "depois",
+    "contagens": [
+      2,
+      1
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "substituicao",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "substituicao",
+    "momento": "depois",
+    "contagens": [
+      0,
+      1
+    ],
+    "historico": 1
+  },
+  {
+    "journal": "wal",
+    "operacao": "lote",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "lote",
+    "momento": "depois",
+    "contagens": [
+      2,
+      1
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "substituicao",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "substituicao",
+    "momento": "depois",
+    "contagens": [
+      0,
+      1
+    ],
+    "historico": 1
+  },
+  {
+    "journal": "delete",
+    "operacao": "lote",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "lote",
+    "momento": "depois",
+    "contagens": [
+      2,
+      1
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "substituicao",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "delete",
+    "operacao": "substituicao",
+    "momento": "depois",
+    "contagens": [
+      0,
+      1
+    ],
+    "historico": 1
+  },
+  {
+    "journal": "wal",
+    "operacao": "lote",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "lote",
+    "momento": "depois",
+    "contagens": [
+      2,
+      1
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "substituicao",
+    "momento": "antes",
+    "contagens": [
+      1,
+      0
+    ],
+    "historico": 0
+  },
+  {
+    "journal": "wal",
+    "operacao": "substituicao",
+    "momento": "depois",
+    "contagens": [
+      0,
+      1
+    ],
+    "historico": 1
+  }
+]

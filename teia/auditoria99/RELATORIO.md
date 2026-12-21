@@ -1,0 +1,3 @@
+# v99 — candidata à consolidação
+
+Portões aprovados. O commit congelado `2c7fb9ecdcb424ba15d9d031c8376f7fbef1f64b` adiciona `teia1000.py` e um controle de integração. Uma cópia limpa recompilou todas as bibliotecas, reproduziu as seis avaliações semânticas da v95, verificou os 12 bancos históricos e repetiu 24 recuperações. GCC/OpenMP 286 aprovados, Python 280 e seis skips esperados. Um segundo agente verificou 130 atributos públicos herdados por identidade e os cinco tipos reexportados. A entrada consolidada preserva as APIs anteriores e deixa as políticas de decisão experimentais explícitas. [Log de repetição](repeticao.log) e [parecer do avaliador](revisao_separada.md).

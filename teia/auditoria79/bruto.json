@@ -1,0 +1,4642 @@
+{
+  "semantica": [
+    {
+      "dominio": "expedicao",
+      "politica": "v74",
+      "consultas": [
+        {
+          "chave": [
+            "expedicao-ausente-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-18",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-15",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-21",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x2",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-17",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-12",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-10",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x2",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-9",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-11",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-10",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-latente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-22",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-20",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-latente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-9",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-13",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-19",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-16",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x2",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-14",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-latente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-23",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-8",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-latente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-11",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x2",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-8",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x2",
+          "v74": "derivada"
+        }
+      ],
+      "tempos_s": [
+        0.00022195900055521633,
+        4.7059999815246556e-05,
+        3.169699994032271e-05,
+        2.5377999918418936e-05,
+        2.598899936856469e-05,
+        2.5678000383777544e-05,
+        2.583799960120814e-05,
+        2.3905000489321537e-05,
+        2.216300072177546e-05,
+        2.2542999431607313e-05,
+        2.1501999981410336e-05,
+        2.0761000087077264e-05,
+        2.160199983336497e-05,
+        2.1351000214053784e-05,
+        2.433600002405001e-05,
+        2.2774000171921216e-05,
+        2.230300015071407e-05,
+        2.0800999664061237e-05,
+        2.145200051018037e-05,
+        2.1462000404426362e-05,
+        2.044099983322667e-05,
+        2.1101000129419845e-05,
+        2.0319999748608097e-05,
+        2.1812999875692185e-05,
+        2.1081000340927858e-05,
+        2.095099989674054e-05,
+        2.2453000383393373e-05,
+        2.3524000425823033e-05,
+        2.089099962176988e-05,
+        2.0280000171624124e-05,
+        2.0229999790899456e-05,
+        5.312899975251639e-05,
+        3.0295000215119217e-05,
+        2.1612000637105666e-05,
+        2.0770999981323257e-05,
+        2.0489999769779388e-05,
+        2.0931000108248554e-05,
+        2.015000063693151e-05,
+        2.0491000213951338e-05,
+        2.009999934671214e-05,
+        2.038000002357876e-05,
+        2.0670000594691373e-05,
+        2.0088999917788897e-05,
+        2.068999947368866e-05,
+        1.995900038309628e-05,
+        2.08609999390319e-05,
+        2.0109999240958132e-05,
+        2.061000031972071e-05,
+        1.9938999685109593e-05,
+        2.0430000404303428e-05,
+        2.017899987549754e-05,
+        2.0088999917788897e-05,
+        2.0710999706352595e-05,
+        2.0600999960151967e-05,
+        1.9768999663938303e-05,
+        2.009899981203489e-05
+      ],
+      "criacao_s": 0.012907553000331973,
+      "bytes": 65536,
+      "rss_kib": 16768
+    },
+    {
+      "dominio": "expedicao",
+      "politica": "v79",
+      "consultas": [
+        {
+          "chave": [
+            "expedicao-ausente-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-18",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-15",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x7",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x1",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x0",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-21",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x2",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-17",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-12",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-10",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x7",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x2",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-9",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-11",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x1",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-10",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x7",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x7",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-latente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x6",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x4",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-22",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-20",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-latente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-9",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-13",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-19",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x7",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-16",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x2",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-14",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-latente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-conflito-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-23",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-8",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x3",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-latente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-11",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x2",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-compativel-8",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x1",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "expedicao-ausente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x3",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "expedicao-divergente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x2",
+          "v79": "alvo_divergente"
+        }
+      ],
+      "tempos_s": [
+        0.00018421299955662107,
+        5.852699996466981e-05,
+        7.643300068593817e-05,
+        4.7400999392266385e-05,
+        4.522699964581989e-05,
+        4.3114000618516e-05,
+        4.272400019544875e-05,
+        4.1090999729931355e-05,
+        4.000899934908375e-05,
+        4.623900076694554e-05,
+        4.014899968751706e-05,
+        4.176199945504777e-05,
+        4.1121000322164036e-05,
+        4.0719999560678843e-05,
+        3.8746999962313566e-05,
+        3.723499958141474e-05,
+        3.757600006792927e-05,
+        3.845699939120095e-05,
+        3.8597000639128964e-05,
+        3.9559000470035244e-05,
+        3.7815999348822515e-05,
+        3.813700004684506e-05,
+        3.820699930656701e-05,
+        3.819699941232102e-05,
+        3.982900034316117e-05,
+        0.00012242100001458311,
+        6.017899977450725e-05,
+        4.221300059725763e-05,
+        4.138199983572122e-05,
+        4.0398999772151e-05,
+        4.240299949742621e-05,
+        3.830700006801635e-05,
+        3.849699987767963e-05,
+        3.788600042753387e-05,
+        3.716500032169279e-05,
+        3.774600008910056e-05,
+        3.7866000639041886e-05,
+        3.970900070271455e-05,
+        3.863700021611294e-05,
+        3.797599947574781e-05,
+        3.793599989876384e-05,
+        4.045000059704762e-05,
+        3.836699943349231e-05,
+        3.787600053328788e-05,
+        3.9368000216200016e-05,
+        3.849699987767963e-05,
+        3.695499981404282e-05,
+        7.127599928935524e-05,
+        4.578800053423038e-05,
+        3.819700032181572e-05,
+        3.931799983547535e-05,
+        3.737600036402e-05,
+        3.7214999792922754e-05,
+        3.739499970834004e-05,
+        3.6795000596612226e-05,
+        3.7666000025637913e-05
+      ],
+      "criacao_s": 0.016875207999873965,
+      "bytes": 65536,
+      "rss_kib": 16768
+    },
+    {
+      "dominio": "sensores",
+      "politica": "v74",
+      "consultas": [
+        {
+          "chave": [
+            "sensores-compativel-16",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-9",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-21",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-12",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-latente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x2",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-13",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-10",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x2",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-22",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-10",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-latente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-23",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-18",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-8",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-15",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-20",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-11",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-8",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-latente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-17",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x4",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-19",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x1",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x2",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-9",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-14",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-11",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-latente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x3",
+          "v74": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v74": "derivada"
+        }
+      ],
+      "tempos_s": [
+        0.00019545999930414837,
+        3.9819000448915176e-05,
+        2.7210000553168356e-05,
+        2.4046000362432096e-05,
+        2.524800038372632e-05,
+        2.5168000320263673e-05,
+        2.3165000129665714e-05,
+        0.00011146500037284568,
+        4.440600059751887e-05,
+        2.6008999157056678e-05,
+        2.31849999181577e-05,
+        2.9554000320786145e-05,
+        0.00011519100007717498,
+        2.5687999368528835e-05,
+        2.191299972764682e-05,
+        2.2032999368093442e-05,
+        2.160199983336497e-05,
+        2.166199919884093e-05,
+        2.199299979110947e-05,
+        2.287400002387585e-05,
+        2.075100019283127e-05,
+        2.131099972757511e-05,
+        2.1552000362135004e-05,
+        2.1621999621856958e-05,
+        2.0841000150539912e-05,
+        8.652900032757316e-05,
+        3.808600013144314e-05,
+        2.815200059558265e-05,
+        2.1791999643028248e-05,
+        2.29540000873385e-05,
+        2.2033000277588144e-05,
+        2.0541000594676007e-05,
+        2.123200010828441e-05,
+        2.0670000594691373e-05,
+        2.1210999875620473e-05,
+        2.04699999812874e-05,
+        2.0800999664061237e-05,
+        1.9979999706265517e-05,
+        2.0970999685232528e-05,
+        2.0319999748608097e-05,
+        2.0681000023614615e-05,
+        2.0511000002443325e-05,
+        2.0259999473637436e-05,
+        2.066100023512263e-05,
+        2.0340000446594786e-05,
+        2.0540999685181305e-05,
+        1.9869999960064888e-05,
+        2.0319999748608097e-05,
+        2.0120000044698827e-05,
+        2.0369999219838064e-05,
+        2.064099953713594e-05,
+        2.078099987556925e-05,
+        2.029999996011611e-05,
+        2.0589999621734023e-05,
+        2.0400000721565448e-05,
+        2.0079000023542903e-05
+      ],
+      "criacao_s": 0.017287650000071153,
+      "bytes": 65536,
+      "rss_kib": 16896
+    },
+    {
+      "dominio": "sensores",
+      "politica": "v79",
+      "consultas": [
+        {
+          "chave": [
+            "sensores-compativel-16",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-9",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x1",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-compativel-21",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-12",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x7",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-compativel-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-latente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x2",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-13",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-10",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x5",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-conflito-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x2",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-compativel-22",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-divergente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-ausente-6",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-divergente-10",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x4",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-compativel-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x1",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-compativel-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-latente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x4",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-23",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-compativel-18",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-conflito-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x5",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-compativel-8",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-15",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x4",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-compativel-20",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x4",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-11",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x7",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-8",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x1",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-divergente-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x6",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-latente-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x6",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-17",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x4",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-conflito-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-divergente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x4",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-compativel-19",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x1",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-conflito-2",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x1",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-conflito-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "conflito",
+          "esperado": "alvo_indeterminado",
+          "x": "x5",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-divergente-4",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x2",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-compativel-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x5",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-divergente-9",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x6",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-compativel-1",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-ausente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x6",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-ausente-5",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "ausente",
+          "esperado": "alvo_indeterminado",
+          "x": "x0",
+          "v79": "alvo_indeterminado"
+        },
+        {
+          "chave": [
+            "sensores-compativel-14",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x5",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-divergente-7",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x3",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-divergente-11",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "divergente",
+          "esperado": "alvo_divergente",
+          "x": "x0",
+          "v79": "alvo_divergente"
+        },
+        {
+          "chave": [
+            "sensores-compativel-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-latente-3",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "latente",
+          "esperado": "derivada",
+          "x": "x3",
+          "v79": "derivada"
+        },
+        {
+          "chave": [
+            "sensores-compativel-0",
+            "a",
+            "T",
+            "b"
+          ],
+          "tipo": "compativel",
+          "esperado": "derivada",
+          "x": "x0",
+          "v79": "derivada"
+        }
+      ],
+      "tempos_s": [
+        0.0001722150000205147,
+        5.320899981597904e-05,
+        4.712000009021722e-05,
+        4.508700021688128e-05,
+        4.104100025870139e-05,
+        4.2953000047418755e-05,
+        4.181199983577244e-05,
+        4.1121000322164036e-05,
+        0.00013429899991024286,
+        6.30329996056389e-05,
+        4.145200000493787e-05,
+        4.289400021662004e-05,
+        3.895699956046883e-05,
+        9.534200034977403e-05,
+        4.564800019579707e-05,
+        4.0920000174082816e-05,
+        3.912800002581207e-05,
+        3.773600019485457e-05,
+        3.949900019506458e-05,
+        3.96289997297572e-05,
+        3.801599996222649e-05,
+        3.787599962379318e-05,
+        3.843600006803172e-05,
+        3.7215000702417456e-05,
+        4.1451000470260624e-05,
+        4.0500000068277586e-05,
+        4.007899951830041e-05,
+        3.773600019485457e-05,
+        3.757600006792927e-05,
+        3.9509000089310575e-05,
+        4.353500025899848e-05,
+        3.8316999962262344e-05,
+        3.8746999962313566e-05,
+        3.706499956024345e-05,
+        3.69139997928869e-05,
+        3.6713999179482926e-05,
+        5.5563000387337524e-05,
+        4.099099987797672e-05,
+        3.8125999708427116e-05,
+        3.881800057570217e-05,
+        3.8718000723747537e-05,
+        4.016900038550375e-05,
+        3.757500053325202e-05,
+        3.778600057557924e-05,
+        3.897799979313277e-05,
+        3.7244999475660734e-05,
+        3.643400032160571e-05,
+        4.134199934924254e-05,
+        3.6604000342777e-05,
+        3.587299943319522e-05,
+        3.7125000744708814e-05,
+        3.725500027940143e-05,
+        3.6763999560207594e-05,
+        0.0002735459993346012,
+        6.588799988094252e-05,
+        7.60830007493496e-05
+      ],
+      "criacao_s": 0.010103822999553813,
+      "bytes": 65536,
+      "rss_kib": 16896
+    }
+  ],
+  "escala": [
+    {
+      "dominio": "expedicao",
+      "politica": "v74",
+      "consultas": null,
+      "tempos_s": [
+        0.0003877850003846106,
+        5.228700047155144e-05,
+        3.323900000395952e-05,
+        3.5973999729321804e-05,
+        0.00016614599917375017,
+        3.066499994019978e-05,
+        2.7321000743540935e-05,
+        2.600900006655138e-05,
+        2.329400012968108e-05,
+        2.3574999431730248e-05,
+        2.4095000298984814e-05,
+        2.2973999875830486e-05,
+        2.318399947398575e-05,
+        2.0931000108248554e-05,
+        8.303300000989111e-05,
+        2.5127999833784997e-05,
+        2.4015999770199414e-05,
+        2.2172999706526753e-05,
+        2.1271999685268383e-05,
+        2.9073000405333005e-05,
+        2.230300015071407e-05,
+        2.2263000573730096e-05,
+        2.1222000214038417e-05,
+        2.3064999368216377e-05,
+        2.1130999812157825e-05,
+        2.1031999494880438e-05,
+        2.2172999706526753e-05,
+        2.886299989768304e-05,
+        0.00015008299942564918,
+        2.9873999665142037e-05,
+        2.4326000129804015e-05,
+        2.202299947384745e-05,
+        2.1842000023752917e-05,
+        2.0909999875584617e-05,
+        2.202300038334215e-05,
+        2.100100027746521e-05,
+        2.1041000763943885e-05,
+        2.140099968528375e-05,
+        2.0539999241009355e-05,
+        2.284400034113787e-05,
+        2.137200044671772e-05,
+        2.196199966419954e-05,
+        2.078099987556925e-05,
+        2.9273000109242275e-05,
+        9.033400056068785e-05,
+        4.961299964634236e-05,
+        2.5919000108842738e-05,
+        2.1140999706403818e-05,
+        2.134199985448504e-05,
+        2.0880999727523886e-05,
+        2.1972000467940234e-05,
+        2.0900999516015872e-05,
+        2.1140999706403818e-05,
+        2.5237000045308378e-05,
+        2.1240999558358453e-05,
+        2.0460000087041408e-05,
+        2.0450000192795414e-05,
+        2.0710999706352595e-05,
+        2.100100027746521e-05,
+        2.026999936788343e-05,
+        2.0389999917824753e-05,
+        2.0059999769728165e-05,
+        2.0139000298513565e-05,
+        2.0419999600562733e-05,
+        2.0120000044698827e-05,
+        2.015000063693151e-05,
+        2.0279999262129422e-05,
+        2.0120000044698827e-05,
+        2.0791000679309946e-05,
+        2.038000002357876e-05,
+        2.057999972748803e-05,
+        2.0389999917824753e-05,
+        2.0681000023614615e-05,
+        2.1160999494895805e-05,
+        2.1421999917947687e-05,
+        2.0120000044698827e-05,
+        2.0309999854362104e-05,
+        2.0711000615847297e-05,
+        2.0350999875518028e-05,
+        2.0319999748608097e-05,
+        2.0421000044734683e-05,
+        2.029999996011611e-05,
+        2.0060000679222867e-05,
+        6.432500049413648e-05,
+        2.204200063715689e-05,
+        2.0419999600562733e-05,
+        3.933899915864458e-05,
+        2.219299949501874e-05,
+        3.6624000131268986e-05,
+        2.2633999833487906e-05,
+        2.08609999390319e-05,
+        2.0389999917824753e-05,
+        2.0641000446630642e-05,
+        2.0769999537151307e-05,
+        2.066100023512263e-05,
+        2.0650999431381933e-05,
+        2.038000002357876e-05,
+        2.1421999917947687e-05,
+        2.0489999769779388e-05,
+        2.056099947367329e-05,
+        2.0049999875482172e-05,
+        1.9889000213879626e-05,
+        2.035999932559207e-05,
+        2.0110000150452834e-05,
+        2.55879995165742e-05,
+        2.112200036208378e-05,
+        2.8733000362990424e-05,
+        0.00010075999944092473,
+        2.7580999812926166e-05,
+        2.2202999389264733e-05,
+        2.0520999896689318e-05,
+        2.064000000245869e-05,
+        2.0170000425423495e-05,
+        2.027000027737813e-05,
+        1.9719999727385584e-05,
+        1.9889000213879626e-05,
+        2.0179999410174787e-05,
+        2.004899943131022e-05,
+        2.0360000235086773e-05,
+        2.0020000192744192e-05,
+        2.4035000024014153e-05,
+        2.0509999558271375e-05,
+        2.0059999769728165e-05,
+        2.023999968514545e-05,
+        2.0650999431381933e-05,
+        2.0260000383132137e-05,
+        2.0220000806148164e-05,
+        2.1561999346886296e-05,
+        2.0391000361996703e-05
+      ],
+      "criacao_s": 0.2858999139998559,
+      "bytes": 815104,
+      "rss_kib": 19584,
+      "repeticao": 1
+    },
+    {
+      "dominio": "expedicao",
+      "politica": "v79",
+      "consultas": null,
+      "tempos_s": [
+        0.0002769600005194661,
+        6.504599969048286e-05,
+        5.227699966781074e-05,
+        4.843199985771207e-05,
+        4.702000023826258e-05,
+        8.871099998941645e-05,
+        4.595800055540167e-05,
+        4.440599968802417e-05,
+        4.2503000258875545e-05,
+        4.421500034368364e-05,
+        4.2704000406956766e-05,
+        4.1883000449161045e-05,
+        4.1260999751102645e-05,
+        3.9558000025863294e-05,
+        3.9908999497129116e-05,
+        4.0750000152911525e-05,
+        4.040000021632295e-05,
+        3.969899989897385e-05,
+        3.9448000279662665e-05,
+        3.991899939137511e-05,
+        3.9307999941229355e-05,
+        4.0070000068226364e-05,
+        3.8657000004604924e-05,
+        6.76300005579833e-05,
+        4.650899973057676e-05,
+        3.9878999814391136e-05,
+        0.002100072000757791,
+        8.082000022113789e-05,
+        4.8632000471116044e-05,
+        4.2021999433927704e-05,
+        4.108099983568536e-05,
+        3.880800068145618e-05,
+        4.113100021641003e-05,
+        4.002900004707044e-05,
+        4.005899972980842e-05,
+        4.067000008944888e-05,
+        4.0859999899112154e-05,
+        3.974899937020382e-05,
+        4.010999964521034e-05,
+        3.8908000533410814e-05,
+        3.943900082958862e-05,
+        3.8427000617957674e-05,
+        3.872700017382158e-05,
+        4.110100053367205e-05,
+        3.8937000681471545e-05,
+        3.909800034307409e-05,
+        3.8287000279524364e-05,
+        3.8517000575666316e-05,
+        7.580200053780572e-05,
+        4.655900011130143e-05,
+        4.068999987794086e-05,
+        3.8998000491119456e-05,
+        3.909800034307409e-05,
+        3.864700011035893e-05,
+        3.756499972951133e-05,
+        3.8346999645000324e-05,
+        3.7415999941003975e-05,
+        3.855700015265029e-05,
+        3.813599960267311e-05,
+        3.7445000089064706e-05,
+        4.145099956076592e-05,
+        3.757600006792927e-05,
+        3.808600013144314e-05,
+        3.8486999983433634e-05,
+        3.852700046991231e-05,
+        3.746499987755669e-05,
+        3.7865999729547184e-05,
+        3.78459999410552e-05,
+        7.525099954364123e-05,
+        4.316399918025127e-05,
+        3.8516999666171614e-05,
+        5.8706999880087096e-05,
+        4.106999949726742e-05,
+        3.805599953921046e-05,
+        3.782599924306851e-05,
+        3.808599922194844e-05,
+        3.9908999497129116e-05,
+        3.840700082946569e-05,
+        3.767500038520666e-05,
+        3.790600021602586e-05,
+        3.773599928535987e-05,
+        3.740499960258603e-05,
+        3.713500063895481e-05,
+        3.7726000300608575e-05,
+        3.810700036410708e-05,
+        4.8951999815471936e-05,
+        4.090099992026808e-05,
+        4.591800006892299e-05,
+        4.2192000364593696e-05,
+        3.790600021602586e-05,
+        5.331900047167437e-05,
+        3.97789999624365e-05,
+        3.7806000364071224e-05,
+        4.003899994131643e-05,
+        3.819700032181572e-05,
+        5.623400011245394e-05,
+        4.0609999814478215e-05,
+        3.8427000617957674e-05,
+        3.777599977183854e-05,
+        3.731500055437209e-05,
+        3.773600019485457e-05,
+        3.8016999496903736e-05,
+        3.751599979295861e-05,
+        3.797599947574781e-05,
+        3.790600021602586e-05,
+        3.7214999792922754e-05,
+        3.7926000004517846e-05,
+        3.7725999391113874e-05,
+        3.753500004677335e-05,
+        3.734500023711007e-05,
+        3.942900002584793e-05,
+        3.7415999941003975e-05,
+        3.697400006785756e-05,
+        3.708500025823014e-05,
+        3.7726000300608575e-05,
+        3.7134999729460105e-05,
+        3.777599977183854e-05,
+        3.6764000469702296e-05,
+        3.731500055437209e-05,
+        3.771599949686788e-05,
+        3.812600061792182e-05,
+        7.81660000939155e-05,
+        4.178099970886251e-05,
+        3.825600015261443e-05,
+        3.7636000342899933e-05,
+        3.7044000237074215e-05,
+        3.725500027940143e-05,
+        4.028900002595037e-05,
+        3.7505999898712616e-05
+      ],
+      "criacao_s": 0.1870857009998872,
+      "bytes": 815104,
+      "rss_kib": 19584,
+      "repeticao": 1
+    },
+    {
+      "dominio": "sensores",
+      "politica": "v74",
+      "consultas": null,
+      "tempos_s": [
+        0.0002907010002672905,
+        0.00010015799944085302,
+        4.277300013200147e-05,
+        3.12470001517795e-05,
+        2.7349999982106965e-05,
+        2.8422000468708575e-05,
+        2.408599993941607e-05,
+        2.3704999875917565e-05,
+        2.3544999748992268e-05,
+        2.2013000489096157e-05,
+        2.748099996097153e-05,
+        2.2432999685406685e-05,
+        2.2743000045011286e-05,
+        2.213300012954278e-05,
+        2.728100025706226e-05,
+        2.368500008742558e-05,
+        2.355399919906631e-05,
+        2.2512999748869333e-05,
+        2.1722000383306295e-05,
+        2.719999974942766e-05,
+        2.603800021461211e-05,
+        2.1240999558358453e-05,
+        2.103099996020319e-05,
+        2.0810000023629982e-05,
+        2.1101000129419845e-05,
+        2.2123000235296786e-05,
+        2.160199983336497e-05,
+        2.160199983336497e-05,
+        2.2973999875830486e-05,
+        2.0761000087077264e-05,
+        2.1111000023665838e-05,
+        2.0730999494844582e-05,
+        2.1802000446768943e-05,
+        7.579200064355973e-05,
+        3.931799983547535e-05,
+        2.3935999706736766e-05,
+        2.154199955839431e-05,
+        2.151199987565633e-05,
+        5.739500011259224e-05,
+        2.1501999981410336e-05,
+        2.1612000637105666e-05,
+        2.247399970656261e-05,
+        2.2203000298759434e-05,
+        2.17119995795656e-05,
+        2.0991000383219216e-05,
+        2.1121000827406533e-05,
+        2.1470999854500405e-05,
+        2.1111000023665838e-05,
+        2.089100053126458e-05,
+        2.0611000763892662e-05,
+        2.064099953713594e-05,
+        2.0820999452553224e-05,
+        2.0700999812106602e-05,
+        2.433600002405001e-05,
+        2.0481000319705345e-05,
+        2.0120000044698827e-05,
+        2.0290000065870117e-05,
+        2.0620999748643953e-05,
+        2.1302000277501065e-05,
+        2.029999996011611e-05,
+        2.095099989674054e-05,
+        2.1691999791073613e-05,
+        2.1142000150575768e-05,
+        2.0851000044785906e-05,
+        2.2232999981497414e-05,
+        2.00100002984982e-05,
+        2.040999970631674e-05,
+        1.978900036192499e-05,
+        1.9969999812019523e-05,
+        2.7471000066725537e-05,
+        6.626800040976377e-05,
+        5.277800028125057e-05,
+        2.9222999728517607e-05,
+        5.513199994311435e-05,
+        2.6339000214647967e-05,
+        2.1913000637141522e-05,
+        4.46660005763988e-05,
+        6.688000030408148e-05,
+        3.013400055351667e-05,
+        2.1331000425561797e-05,
+        2.1321000531315804e-05,
+        2.0590000531228725e-05,
+        2.1040999854449183e-05,
+        0.0001233729999512434,
+        6.929299979674397e-05,
+        2.7631000193650834e-05,
+        2.4406000193266664e-05,
+        2.174200017179828e-05,
+        2.1071999981359113e-05,
+        2.0851000044785906e-05,
+        2.0770999981323257e-05,
+        2.0711000615847297e-05,
+        2.0941000002494548e-05,
+        2.168199989682762e-05,
+        2.0370000129332766e-05,
+        2.089100053126458e-05,
+        2.0419999600562733e-05,
+        2.0710000171675347e-05,
+        2.009999934671214e-05,
+        2.072099960059859e-05,
+        2.0020000192744192e-05,
+        2.0309999854362104e-05,
+        7.887700030551059e-05,
+        3.476200072327629e-05,
+        2.734000008786097e-05,
+        2.1350999304559082e-05,
+        2.04699999812874e-05,
+        2.159200084861368e-05,
+        4.573699970933376e-05,
+        2.9502999495889526e-05,
+        2.0870999833277892e-05,
+        5.523199979506899e-05,
+        2.9494000045815483e-05,
+        2.145100006600842e-05,
+        2.0841000150539912e-05,
+        2.115099960064981e-05,
+        2.069999936793465e-05,
+        2.131100063706981e-05,
+        2.0880000192846637e-05,
+        1.99289997908636e-05,
+        2.320400017197244e-05,
+        2.0790000235137995e-05,
+        2.0901000425510574e-05,
+        2.0421000044734683e-05,
+        1.9940000129281543e-05,
+        2.0370000129332766e-05,
+        2.032999964285409e-05,
+        2.035000034084078e-05,
+        2.0309999854362104e-05
+      ],
+      "criacao_s": 0.19699234100062313,
+      "bytes": 827392,
+      "rss_kib": 19584,
+      "repeticao": 1
+    },
+    {
+      "dominio": "sensores",
+      "politica": "v79",
+      "consultas": null,
+      "tempos_s": [
+        0.00029753000035270816,
+        6.50669999231468e-05,
+        5.428100030258065e-05,
+        4.7931000153766945e-05,
+        4.865199935011333e-05,
+        4.81509996461682e-05,
+        4.196199915895704e-05,
+        8.643799992569257e-05,
+        5.282799975248054e-05,
+        4.537699987849919e-05,
+        4.703899958258262e-05,
+        4.2113000745303e-05,
+        4.099000034329947e-05,
+        4.088000059709884e-05,
+        4.067000008944888e-05,
+        4.224199983582366e-05,
+        3.911800013156608e-05,
+        3.8657000004604924e-05,
+        3.900800038536545e-05,
+        3.889799972967012e-05,
+        3.9108000237320084e-05,
+        3.8125999708427116e-05,
+        3.8547000258404296e-05,
+        3.7806000364071224e-05,
+        3.807600023719715e-05,
+        3.847700008918764e-05,
+        0.00013663299978361465,
+        4.283300040697213e-05,
+        7.284700041054748e-05,
+        4.6008000026631635e-05,
+        4.033999994135229e-05,
+        3.895699956046883e-05,
+        3.966799977206392e-05,
+        3.99390000893618e-05,
+        3.8035999750718474e-05,
+        4.057000023749424e-05,
+        4.066099972988013e-05,
+        3.934800042770803e-05,
+        3.817699962382903e-05,
+        3.811599981418112e-05,
+        3.8066000342951156e-05,
+        3.9398999433615245e-05,
+        3.856700004689628e-05,
+        5.8477000493439846e-05,
+        3.980899964517448e-05,
+        3.9708999793219846e-05,
+        4.57480000477517e-05,
+        4.079999962414149e-05,
+        8.264200005214661e-05,
+        3.974800074502127e-05,
+        3.8096000025689136e-05,
+        3.9308000850724056e-05,
+        3.898800059687346e-05,
+        3.798600027948851e-05,
+        3.774600008910056e-05,
+        3.7865999729547184e-05,
+        3.788600042753387e-05,
+        3.883699992002221e-05,
+        3.748499966604868e-05,
+        3.785600074479589e-05,
+        4.0389999412582256e-05,
+        3.791600011027185e-05,
+        3.75360004909453e-05,
+        3.7504999454540666e-05,
+        3.7525000152527355e-05,
+        3.703499987750547e-05,
+        3.762600044865394e-05,
+        3.739600015251199e-05,
+        3.7134999729460105e-05,
+        3.801599996222649e-05,
+        3.829600063909311e-05,
+        3.804600055445917e-05,
+        6.117100019764621e-05,
+        4.247299966664286e-05,
+        3.810600082942983e-05,
+        3.872799970849883e-05,
+        4.107099994143937e-05,
+        3.839700002572499e-05,
+        6.046900034561986e-05,
+        4.056000034324825e-05,
+        3.8266999581537675e-05,
+        3.7785999666084535e-05,
+        3.7976000385242514e-05,
+        3.732499953912338e-05,
+        3.735599966603331e-05,
+        3.776599987759255e-05,
+        3.7415000406326726e-05,
+        3.787599962379318e-05,
+        3.7955999687255826e-05,
+        3.734500023711007e-05,
+        3.781600025831722e-05,
+        3.788600042753387e-05,
+        3.7695999708375894e-05,
+        3.93190002796473e-05,
+        3.7044999771751463e-05,
+        3.709500015247613e-05,
+        3.829599972959841e-05,
+        6.321399996522814e-05,
+        3.841699981421698e-05,
+        0.00011106500005553244,
+        5.3248999392963015e-05,
+        0.00016105799932120135,
+        5.582300036621746e-05,
+        4.062000061821891e-05,
+        3.9929000195115805e-05,
+        3.832699985650834e-05,
+        3.8346999645000324e-05,
+        3.832600032183109e-05,
+        3.725500027940143e-05,
+        3.746600032172864e-05,
+        4.053999964526156e-05,
+        6.792099975427845e-05,
+        4.721000004792586e-05,
+        3.8516999666171614e-05,
+        3.8035999750718474e-05,
+        8.032900041143876e-05,
+        3.8686999687342905e-05,
+        3.894800011039479e-05,
+        3.750500036403537e-05,
+        3.822600046987645e-05,
+        3.841700072371168e-05,
+        3.941799968742998e-05,
+        3.8606999623880256e-05,
+        3.7926000004517846e-05,
+        3.7926000004517846e-05,
+        3.6905000342812855e-05,
+        3.791600011027185e-05,
+        4.08710002375301e-05,
+        3.732599998329533e-05
+      ],
+      "criacao_s": 0.15060559100038517,
+      "bytes": 827392,
+      "rss_kib": 19584,
+      "repeticao": 1
+    },
+    {
+      "dominio": "expedicao",
+      "politica": "v79",
+      "consultas": null,
+      "tempos_s": [
+        0.00027494699952512747,
+        6.49760004307609e-05,
+        0.00010248200032947352,
+        6.020899945724523e-05,
+        4.852199981542071e-05,
+        4.3583999286056496e-05,
+        4.260299920133548e-05,
+        4.407500000525033e-05,
+        4.223300038574962e-05,
+        4.378500034363242e-05,
+        4.147100025875261e-05,
+        4.054999953950755e-05,
+        3.9388000004692e-05,
+        3.925800046999939e-05,
+        3.960800040658796e-05,
+        3.952899987780256e-05,
+        3.9477999962400645e-05,
+        3.9227999877766706e-05,
+        3.9028000173857436e-05,
+        4.086999979335815e-05,
+        4.421599987836089e-05,
+        4.159199943387648e-05,
+        5.14860003022477e-05,
+        4.255299973010551e-05,
+        0.0010013639994213008,
+        0.00011134499982290436,
+        5.679399964719778e-05,
+        4.7449999328819104e-05,
+        4.481700034375535e-05,
+        4.248300047038356e-05,
+        4.081000042788219e-05,
+        4.067000008944888e-05,
+        4.037000053358497e-05,
+        3.935799941245932e-05,
+        4.096999964531278e-05,
+        3.9478999497077893e-05,
+        3.9198000195028726e-05,
+        3.932800063921604e-05,
+        3.798600027948851e-05,
+        4.0019000152824447e-05,
+        3.940900023735594e-05,
+        3.8546999348909594e-05,
+        3.790600021602586e-05,
+        4.1260999751102645e-05,
+        3.9137999920058064e-05,
+        3.8546999348909594e-05,
+        3.963899962400319e-05,
+        6.984299943724182e-05,
+        4.39650002590497e-05,
+        4.809100028069224e-05,
+        0.0004437670004335814,
+        4.789100057678297e-05,
+        4.3374000597395934e-05,
+        4.104100025870139e-05,
+        4.229200021654833e-05,
+        3.926799945475068e-05,
+        3.796599958150182e-05,
+        3.9538999772048555e-05,
+        3.864700011035893e-05,
+        3.8176000089151785e-05,
+        0.00015338699995481875,
+        4.232300034345826e-05,
+        4.1521999264659826e-05,
+        3.9958999877853785e-05,
+        4.003999947599368e-05,
+        3.927799934899667e-05,
+        3.804599964496447e-05,
+        3.795600059675053e-05,
+        3.856700004689628e-05,
+        3.8065999433456454e-05,
+        3.82270000045537e-05,
+        3.81459994969191e-05,
+        3.8207000216061715e-05,
+        6.371499966917327e-05,
+        4.461600019567413e-05,
+        4.014899968751706e-05,
+        4.0589999116491526e-05,
+        3.918799939128803e-05,
+        3.799699970841175e-05,
+        3.799699970841175e-05,
+        3.8967999898886774e-05,
+        7.354900026257383e-05,
+        4.615800025931094e-05,
+        3.9248000575753395e-05,
+        3.891800042765681e-05,
+        3.859699972963426e-05,
+        0.00018580500000098255,
+        6.05590003033285e-05,
+        0.00010788000054162694,
+        5.136600066180108e-05,
+        6.230200051504653e-05,
+        4.412599992065225e-05,
+        3.948899939132389e-05,
+        8.634799996798392e-05,
+        0.00010019900037150364,
+        6.948300051590195e-05,
+        4.3805000132124405e-05,
+        3.995000042777974e-05,
+        3.9587999708601274e-05,
+        3.832699985650834e-05,
+        3.8577999475819524e-05,
+        3.9308000850724056e-05,
+        3.7755999983346555e-05,
+        3.794599979300983e-05,
+        3.8316999962262344e-05,
+        3.754600038519129e-05,
+        4.227199951856164e-05,
+        3.7134999729460105e-05,
+        5.6132999816327356e-05,
+        4.099000034329947e-05,
+        4.067000008944888e-05,
+        3.754599947569659e-05,
+        3.926799945475068e-05,
+        3.765500059671467e-05,
+        3.7636000342899933e-05,
+        3.725500027940143e-05,
+        3.7695999708375894e-05,
+        3.7275000067893416e-05,
+        3.726500017364742e-05,
+        0.00015444899963767966,
+        4.454600002645748e-05,
+        4.0300000364368316e-05,
+        3.873800051223952e-05,
+        3.783699958148645e-05,
+        3.797699991991976e-05,
+        3.742600074474467e-05,
+        3.6884999644826166e-05,
+        3.9988999560591765e-05,
+        3.824699979304569e-05
+      ],
+      "criacao_s": 0.23399095599961584,
+      "bytes": 815104,
+      "rss_kib": 19584,
+      "repeticao": 2
+    },
+    {
+      "dominio": "expedicao",
+      "politica": "v74",
+      "consultas": null,
+      "tempos_s": [
+        0.00029179200009821216,
+        8.357400020031491e-05,
+        3.7525000152527355e-05,
+        2.988500000355998e-05,
+        3.002399989782134e-05,
+        2.674000006663846e-05,
+        2.4506999579898547e-05,
+        2.5407999601156916e-05,
+        2.3654999495192897e-05,
+        2.253299953736132e-05,
+        2.3565000446978956e-05,
+        2.2472999262390658e-05,
+        2.1732000277552288e-05,
+        2.1081999875605106e-05,
+        2.59790003838134e-05,
+        2.2213000193005428e-05,
+        2.2563000129594002e-05,
+        2.112099991791183e-05,
+        2.174300061597023e-05,
+        2.5948999791580718e-05,
+        2.103099996020319e-05,
+        2.1982999896863475e-05,
+        2.1101000129419845e-05,
+        2.2834000446891878e-05,
+        2.131200017174706e-05,
+        2.1222000214038417e-05,
+        2.2012999579601455e-05,
+        2.196199966419954e-05,
+        2.106099964294117e-05,
+        2.068999947368866e-05,
+        3.448100051173242e-05,
+        2.3274999875866342e-05,
+        2.1212000319792423e-05,
+        6.961299914109986e-05,
+        3.0514999707520474e-05,
+        3.7504999454540666e-05,
+        2.5266999728046358e-05,
+        2.1761999960290268e-05,
+        0.0001677089994700509,
+        2.9843999982404057e-05,
+        2.425599996058736e-05,
+        2.366500029893359e-05,
+        2.2072999854572117e-05,
+        2.2203000298759434e-05,
+        2.1411000489024445e-05,
+        2.137100000254577e-05,
+        2.115099960064981e-05,
+        2.040999970631674e-05,
+        2.134100031980779e-05,
+        2.2802999410487246e-05,
+        2.1802000446768943e-05,
+        2.0820999452553224e-05,
+        2.123099966411246e-05,
+        2.3874999897088856e-05,
+        2.185300036217086e-05,
+        2.0429999494808726e-05,
+        2.069999936793465e-05,
+        2.148200019291835e-05,
+        2.0360000235086773e-05,
+        2.0230000700394157e-05,
+        2.1412000023701694e-05,
+        1.9950000023527537e-05,
+        2.027000027737813e-05,
+        2.0931000108248554e-05,
+        2.08609999390319e-05,
+        2.1111000023665838e-05,
+        6.193099943629932e-05,
+        9.959799990610918e-05,
+        2.6028000320366118e-05,
+        0.00014938099957362283,
+        6.8242000452301e-05,
+        2.9494000045815483e-05,
+        2.1922000087215565e-05,
+        2.125100036209915e-05,
+        9.149500056082616e-05,
+        3.558200023690006e-05,
+        2.5006999749166425e-05,
+        2.1842000023752917e-05,
+        2.0870999833277892e-05,
+        2.0229999790899456e-05,
+        2.0650999431381933e-05,
+        1.9969999812019523e-05,
+        1.998900006583426e-05,
+        2.023999968514545e-05,
+        2.0841000150539912e-05,
+        9.983800009649713e-05,
+        3.0375000278581865e-05,
+        2.129199947376037e-05,
+        2.0851000044785906e-05,
+        2.1011000171711203e-05,
+        2.049999966402538e-05,
+        2.0580999262165278e-05,
+        2.0711000615847297e-05,
+        2.131200017174706e-05,
+        9.016399963002186e-05,
+        2.759099970717216e-05,
+        2.1251999896776397e-05,
+        4.6097999984340277e-05,
+        2.676999974937644e-05,
+        2.250400029879529e-05,
+        2.0090000361960847e-05,
+        2.0290000065870117e-05,
+        2.0810000023629982e-05,
+        2.038000002357876e-05,
+        2.5506999918434303e-05,
+        2.1211000785115175e-05,
+        2.0800999664061237e-05,
+        2.0630999642889947e-05,
+        2.1102000573591795e-05,
+        2.0319999748608097e-05,
+        2.003900044655893e-05,
+        2.0360000235086773e-05,
+        2.036099976976402e-05,
+        2.0330000552348793e-05,
+        1.9609000446507707e-05,
+        1.9809000150416978e-05,
+        1.9970000721514225e-05,
+        1.9799000256170984e-05,
+        1.9639000129245687e-05,
+        2.0580999262165278e-05,
+        2.2963999981584493e-05,
+        1.998900006583426e-05,
+        2.015000063693151e-05,
+        2.0080000467714854e-05,
+        2.0711000615847297e-05,
+        2.0851000044785906e-05,
+        2.0561000383167993e-05,
+        0.00015341800008172868,
+        4.144099966651993e-05
+      ],
+      "criacao_s": 0.2220380179996937,
+      "bytes": 815104,
+      "rss_kib": 19584,
+      "repeticao": 2
+    },
+    {
+      "dominio": "sensores",
+      "politica": "v79",
+      "consultas": null,
+      "tempos_s": [
+        0.0002817270005834871,
+        6.596799994440516e-05,
+        6.091999966884032e-05,
+        8.354300007340498e-05,
+        4.7731000449857675e-05,
+        4.907299990009051e-05,
+        4.2812999708985444e-05,
+        4.322400036471663e-05,
+        5.7915999605029356e-05,
+        4.7880999773042277e-05,
+        4.935299966746243e-05,
+        4.373499996290775e-05,
+        4.184199951851042e-05,
+        4.068999987794086e-05,
+        4.040000021632295e-05,
+        4.169200019532582e-05,
+        3.912799911631737e-05,
+        3.980900055466918e-05,
+        3.861699951812625e-05,
+        3.8516999666171614e-05,
+        7.735499912087107e-05,
+        4.499700025917264e-05,
+        3.963900053349789e-05,
+        5.5843000154709443e-05,
+        4.17219998780638e-05,
+        3.894800011039479e-05,
+        4.2392000068502966e-05,
+        4.094100040674675e-05,
+        3.9960000322025735e-05,
+        3.881799966620747e-05,
+        3.843700051220367e-05,
+        3.779600046982523e-05,
+        3.8516999666171614e-05,
+        3.8257000596786384e-05,
+        3.76860007236246e-05,
+        3.810700036410708e-05,
+        3.8096000025689136e-05,
+        3.93190002796473e-05,
+        3.7836000046809204e-05,
+        3.7105000046722125e-05,
+        3.802700030064443e-05,
+        3.93980008084327e-05,
+        3.7726000300608575e-05,
+        4.0949999856820796e-05,
+        3.7585999962175265e-05,
+        3.8377000237233005e-05,
+        3.858700074488297e-05,
+        3.798600027948851e-05,
+        5.39699994988041e-05,
+        4.0639999497216195e-05,
+        3.7955999687255826e-05,
+        3.909800034307409e-05,
+        3.796599958150182e-05,
+        3.805600044870516e-05,
+        3.830700006801635e-05,
+        0.0001555399994686013,
+        5.681500078935642e-05,
+        4.3635000110953115e-05,
+        4.058099966641748e-05,
+        3.9528000343125314e-05,
+        4.3495000682014506e-05,
+        3.924799966625869e-05,
+        3.776599987759255e-05,
+        3.8127000152599066e-05,
+        3.8375999793061055e-05,
+        3.8377000237233005e-05,
+        3.8387000131479e-05,
+        3.771599949686788e-05,
+        3.891800042765681e-05,
+        6.918300005054334e-05,
+        5.223700009082677e-05,
+        0.0002244929992230027,
+        4.740999975183513e-05,
+        4.051999985676957e-05,
+        0.00014275200010160916,
+        5.608299943560269e-05,
+        4.550799985736376e-05,
+        4.059000002598623e-05,
+        4.023000019515166e-05,
+        3.886700051225489e-05,
+        3.833699975075433e-05,
+        3.965899941249518e-05,
+        3.895800000464078e-05,
+        3.819600078713847e-05,
+        4.183200053375913e-05,
+        0.00038224600029934663,
+        6.539700007124338e-05,
+        4.5277000026544556e-05,
+        4.2282999856979586e-05,
+        0.00011055300001316937,
+        5.145599971001502e-05,
+        4.0580000131740235e-05,
+        3.891800042765681e-05,
+        4.1340999814565293e-05,
+        0.00012594700001500314,
+        5.073500051366864e-05,
+        6.887200015626149e-05,
+        4.2163000216532964e-05,
+        3.826600004686043e-05,
+        3.842699970846297e-05,
+        3.8457000300695654e-05,
+        3.889799972967012e-05,
+        3.900800038536545e-05,
+        3.8967999898886774e-05,
+        3.881700013153022e-05,
+        3.8206000681384467e-05,
+        3.7776000681333244e-05,
+        3.800699960265774e-05,
+        3.79960001737345e-05,
+        3.742599983524997e-05,
+        4.1281000449089333e-05,
+        3.891800042765681e-05,
+        3.774600008910056e-05,
+        3.7615000110235997e-05,
+        3.7214999792922754e-05,
+        3.776599987759255e-05,
+        9.697399946162477e-05,
+        5.021499964641407e-05,
+        3.8427000617957674e-05,
+        7.542200000898447e-05,
+        4.061099934915546e-05,
+        3.841699981421698e-05,
+        3.802599985647248e-05,
+        3.749600000446662e-05,
+        3.7636000342899933e-05,
+        3.728599949681666e-05,
+        3.7525000152527355e-05,
+        0.0001233729999512434,
+        4.9262999709753785e-05
+      ],
+      "criacao_s": 0.19748262200027966,
+      "bytes": 827392,
+      "rss_kib": 19584,
+      "repeticao": 2
+    },
+    {
+      "dominio": "sensores",
+      "politica": "v74",
+      "consultas": null,
+      "tempos_s": [
+        0.0002826689997164067,
+        5.077600053482456e-05,
+        3.306899998278823e-05,
+        2.6790000447363127e-05,
+        2.5226999241567682e-05,
+        2.793199928419199e-05,
+        2.383599985478213e-05,
+        2.3245000193128362e-05,
+        2.3254000552697107e-05,
+        2.2542999431607313e-05,
+        2.5368000024172943e-05,
+        2.2524000087287277e-05,
+        2.312499964318704e-05,
+        2.213300012954278e-05,
+        2.702000074350508e-05,
+        2.4104999283736106e-05,
+        2.2774000171921216e-05,
+        2.183199922001222e-05,
+        2.120099998137448e-05,
+        2.637899979163194e-05,
+        2.2692999664286617e-05,
+        2.1300999833329115e-05,
+        2.1382000340963714e-05,
+        2.1100999219925143e-05,
+        2.1070999537187163e-05,
+        2.120099998137448e-05,
+        2.216300072177546e-05,
+        2.11710002986365e-05,
+        2.179200055252295e-05,
+        2.1142000150575768e-05,
+        2.1271999685268383e-05,
+        2.1240999558358453e-05,
+        2.1361000108299777e-05,
+        2.0880999727523886e-05,
+        2.0941000002494548e-05,
+        2.0881000637018587e-05,
+        2.0710000171675347e-05,
+        0.00011960800020460738,
+        3.0094000067037996e-05,
+        2.2313000044960063e-05,
+        2.1782000658276957e-05,
+        2.560800021456089e-05,
+        2.029999996011611e-05,
+        2.1021000065957196e-05,
+        2.1081999875605106e-05,
+        2.0880999727523886e-05,
+        2.049999966402538e-05,
+        2.0941000002494548e-05,
+        2.0841000150539912e-05,
+        2.0951000806235243e-05,
+        2.1142000150575768e-05,
+        2.075100019283127e-05,
+        2.0319999748608097e-05,
+        2.3574999431730248e-05,
+        2.1082000785099808e-05,
+        2.0591000065905973e-05,
+        2.0200000108161476e-05,
+        2.092100021400256e-05,
+        2.089100053126458e-05,
+        2.2313000044960063e-05,
+        2.1240999558358453e-05,
+        2.058100017165998e-05,
+        2.0390999452502e-05,
+        2.0399999812070746e-05,
+        2.0149999727436807e-05,
+        2.21030004468048e-05,
+        2.0821000362047926e-05,
+        1.9979999706265517e-05,
+        2.0259999473637436e-05,
+        2.038000002357876e-05,
+        2.0400000721565448e-05,
+        2.0670000594691373e-05,
+        2.0260000383132137e-05,
+        2.0429999494808726e-05,
+        2.0500000573520083e-05,
+        2.0059999769728165e-05,
+        2.0219999896653462e-05,
+        2.2723999791196547e-05,
+        2.0630999642889947e-05,
+        5.775499994342681e-05,
+        2.1912000192969572e-05,
+        2.0370000129332766e-05,
+        2.0481000319705345e-05,
+        2.021000000240747e-05,
+        2.009999934671214e-05,
+        2.0319999748608097e-05,
+        2.270400000270456e-05,
+        2.1130999812157825e-05,
+        2.066100023512263e-05,
+        2.0491000213951338e-05,
+        2.0090000361960847e-05,
+        2.0219000361976214e-05,
+        2.0811000467801932e-05,
+        2.0000000404252205e-05,
+        2.0009999389003497e-05,
+        2.00100002984982e-05,
+        2.0179999410174787e-05,
+        2.0480999410210643e-05,
+        2.0990999473724514e-05,
+        2.07799994313973e-05,
+        2.011900051002158e-05,
+        2.001899974857224e-05,
+        2.035999932559207e-05,
+        2.050100010819733e-05,
+        2.4275999749079347e-05,
+        2.0881000637018587e-05,
+        2.0319999748608097e-05,
+        2.0389999917824753e-05,
+        2.0790999769815244e-05,
+        2.0851000044785906e-05,
+        2.0800999664061237e-05,
+        2.0219999896653462e-05,
+        2.0340000446594786e-05,
+        2.038000002357876e-05,
+        1.995899947360158e-05,
+        2.021000000240747e-05,
+        4.74599992230651e-05,
+        2.4486000256729312e-05,
+        2.100100027746521e-05,
+        2.0511000002443325e-05,
+        2.3845000214350875e-05,
+        2.17119995795656e-05,
+        2.0600999960151967e-05,
+        0.00010302299961040262,
+        2.7670999770634808e-05,
+        2.10919997698511e-05,
+        2.0530000256258063e-05,
+        2.0289999156375416e-05,
+        2.0109999240958132e-05
+      ],
+      "criacao_s": 0.15445537499999773,
+      "bytes": 827392,
+      "rss_kib": 19584,
+      "repeticao": 2
+    },
+    {
+      "dominio": "expedicao",
+      "politica": "v74",
+      "consultas": null,
+      "tempos_s": [
+        0.00026906899984169286,
+        4.9344000217388384e-05,
+        0.00016334200063283788,
+        4.697900021710666e-05,
+        3.138699958071811e-05,
+        2.702000074350508e-05,
+        2.5687999368528835e-05,
+        2.5647999791544862e-05,
+        2.490699989721179e-05,
+        2.397499974904349e-05,
+        2.4035000024014153e-05,
+        2.2653000087302644e-05,
+        2.2032999368093442e-05,
+        2.1902999833400827e-05,
+        2.700000004551839e-05,
+        2.306500027771108e-05,
+        2.3654999495192897e-05,
+        2.157200015062699e-05,
+        2.2462999368144665e-05,
+        2.5318000552942976e-05,
+        2.2213000193005428e-05,
+        2.222300008725142e-05,
+        2.1451999600685667e-05,
+        2.2293000256468076e-05,
+        2.058000063698273e-05,
+        2.2633999833487906e-05,
+        2.3505000172008295e-05,
+        2.097100059472723e-05,
+        2.2383999748853967e-05,
+        2.1611999727610964e-05,
+        2.179200055252295e-05,
+        2.1281999579514377e-05,
+        2.0770999981323257e-05,
+        0.0001370840000163298,
+        3.889799972967012e-05,
+        2.3055000383465085e-05,
+        2.5919000108842738e-05,
+        0.00013139500060788123,
+        2.5688000278023537e-05,
+        2.2412999896914698e-05,
+        2.146199949493166e-05,
+        2.145200051018037e-05,
+        2.1061999177618418e-05,
+        2.0741000298585277e-05,
+        2.1160999494895805e-05,
+        2.0450999727472663e-05,
+        2.0481000319705345e-05,
+        2.053099979093531e-05,
+        2.0991000383219216e-05,
+        2.0340000446594786e-05,
+        2.1611999727610964e-05,
+        2.0570999367919285e-05,
+        2.0880999727523886e-05,
+        2.366500029893359e-05,
+        2.0981000488973223e-05,
+        2.1361999642977025e-05,
+        2.0680000488937367e-05,
+        2.0991000383219216e-05,
+        2.1350999304559082e-05,
+        2.083100025629392e-05,
+        2.0781000785063952e-05,
+        1.998999960051151e-05,
+        2.0571000277413987e-05,
+        1.9718999283213634e-05,
+        2.0080000467714854e-05,
+        1.9909000002371613e-05,
+        2.003900044655893e-05,
+        1.9709000298462342e-05,
+        2.080100057355594e-05,
+        2.0088999917788897e-05,
+        5.5902999520185404e-05,
+        2.6589999833959155e-05,
+        2.1021000065957196e-05,
+        2.015000063693151e-05,
+        2.0880999727523886e-05,
+        2.075100019283127e-05,
+        1.9738999981200323e-05,
+        6.510599996545352e-05,
+        2.2723999791196547e-05,
+        2.049999966402538e-05,
+        2.029999996011611e-05,
+        2.010000025620684e-05,
+        2.018999930442078e-05,
+        2.0450000192795414e-05,
+        2.0680000488937367e-05,
+        1.989900010812562e-05,
+        2.2864000129629858e-05,
+        2.038100046775071e-05,
+        2.0671000129368622e-05,
+        2.0649999896704685e-05,
+        2.210200000263285e-05,
+        1.9838999833154958e-05,
+        2.0228999346727505e-05,
+        2.038000002357876e-05,
+        1.9689000509970356e-05,
+        1.995999991777353e-05,
+        2.0049999875482172e-05,
+        2.027000027737813e-05,
+        2.0149999727436807e-05,
+        2.1210999875620473e-05,
+        1.972900008695433e-05,
+        1.964900002349168e-05,
+        2.0160000531177502e-05,
+        1.9950000023527537e-05,
+        2.0090000361960847e-05,
+        1.9719999727385584e-05,
+        2.064099953713594e-05,
+        1.9469000108074397e-05,
+        2.041000061581144e-05,
+        2.0250000488886144e-05,
+        2.0139999833190814e-05,
+        1.9990000510006212e-05,
+        2.006999966397416e-05,
+        1.9979999706265517e-05,
+        2.320500061614439e-05,
+        2.041000061581144e-05,
+        2.0059000235050917e-05,
+        2.0179999410174787e-05,
+        1.9809000150416978e-05,
+        1.952900038304506e-05,
+        0.00011609200009843335,
+        3.5603000469563995e-05,
+        2.244300048914738e-05,
+        2.0750000658154022e-05,
+        9.302800026489422e-05,
+        3.1866999961494e-05,
+        2.205300006608013e-05,
+        2.058100017165998e-05,
+        2.075100019283127e-05
+      ],
+      "criacao_s": 0.19991540199953306,
+      "bytes": 815104,
+      "rss_kib": 19584,
+      "repeticao": 3
+    },
+    {
+      "dominio": "expedicao",
+      "politica": "v79",
+      "consultas": null,
+      "tempos_s": [
+        0.0002778019998004311,
+        6.654899971181294e-05,
+        5.09450001118239e-05,
+        4.989399985788623e-05,
+        4.767100017488701e-05,
+        4.3634000576275866e-05,
+        9.230700015905313e-05,
+        4.4125000385975e-05,
+        4.2052000026160385e-05,
+        0.00012894199971924536,
+        4.517700017458992e-05,
+        4.178200015303446e-05,
+        4.189199989923509e-05,
+        4.0180000723921694e-05,
+        3.949900019506458e-05,
+        4.076999994140351e-05,
+        3.983900023740716e-05,
+        3.873799960274482e-05,
+        3.915799970855005e-05,
+        3.974900027969852e-05,
+        3.997000021627173e-05,
+        3.948799985664664e-05,
+        3.9108000237320084e-05,
+        3.9427999581675977e-05,
+        4.0169999920181e-05,
+        3.990000004705507e-05,
+        4.206200082990108e-05,
+        3.9137999920058064e-05,
+        3.90880004488281e-05,
+        3.94690005123266e-05,
+        3.882799956045346e-05,
+        7.029400057945168e-05,
+        3.929900049115531e-05,
+        3.903800006810343e-05,
+        3.838600059680175e-05,
+        3.833699975075433e-05,
+        4.389500008983305e-05,
+        0.00012377300026855664,
+        4.80819999211235e-05,
+        3.9958999877853785e-05,
+        3.90880004488281e-05,
+        3.9418000596924685e-05,
+        3.9169000046967994e-05,
+        4.170100055489456e-05,
+        3.8858000152686145e-05,
+        3.8547999793081544e-05,
+        3.813599960267311e-05,
+        3.736600046977401e-05,
+        3.8006000067980494e-05,
+        3.782600015256321e-05,
+        3.79960001737345e-05,
+        3.7556000279437285e-05,
+        6.480600040958961e-05,
+        4.399499994178768e-05,
+        3.8436999602708966e-05,
+        3.794599979300983e-05,
+        3.717500021593878e-05,
+        3.793599989876384e-05,
+        3.785599983530119e-05,
+        3.782600015256321e-05,
+        4.088099922228139e-05,
+        3.82270000045537e-05,
+        3.776599987759255e-05,
+        3.7585000427498017e-05,
+        3.7505999898712616e-05,
+        3.6793999242945574e-05,
+        3.76860007236246e-05,
+        3.7726000300608575e-05,
+        3.7386000258265994e-05,
+        3.7726000300608575e-05,
+        3.7585999962175265e-05,
+        3.6623999221774284e-05,
+        3.7896000321779866e-05,
+        3.666399970825296e-05,
+        3.717499930644408e-05,
+        3.787600053328788e-05,
+        3.905700032191817e-05,
+        3.7776000681333244e-05,
+        5.783599954156671e-05,
+        3.7695999708375894e-05,
+        3.722499968716875e-05,
+        3.740499960258603e-05,
+        3.706499956024345e-05,
+        3.7726000300608575e-05,
+        3.765600013139192e-05,
+        3.7957000131427776e-05,
+        3.737499991984805e-05,
+        3.706499956024345e-05,
+        3.6854999962088186e-05,
+        3.73050006601261e-05,
+        3.6875000660074875e-05,
+        3.728600040631136e-05,
+        3.7105000046722125e-05,
+        5.249799960438395e-05,
+        3.9198000195028726e-05,
+        3.714600006787805e-05,
+        3.705499966599746e-05,
+        3.722499968716875e-05,
+        5.938800040894421e-05,
+        4.320399966672994e-05,
+        3.812600061792182e-05,
+        3.813700004684506e-05,
+        5.623299966828199e-05,
+        3.96290006392519e-05,
+        3.8547999793081544e-05,
+        3.740500051208073e-05,
+        3.726599970832467e-05,
+        3.689500044856686e-05,
+        3.7365999560279306e-05,
+        3.663400002551498e-05,
+        3.956900036428124e-05,
+        3.746499987755669e-05,
+        3.658399964479031e-05,
+        3.654400006780634e-05,
+        3.689499953907216e-05,
+        3.671400008897763e-05,
+        3.7645999327651225e-05,
+        3.695499981404282e-05,
+        3.66750000466709e-05,
+        3.734500023711007e-05,
+        3.717499930644408e-05,
+        3.697499960253481e-05,
+        3.6874000215902925e-05,
+        3.666399970825296e-05,
+        3.701399964484153e-05,
+        3.607400049077114e-05,
+        3.706499956024345e-05,
+        3.952799943363061e-05,
+        5.4430000091088004e-05
+      ],
+      "criacao_s": 0.18165638699974807,
+      "bytes": 815104,
+      "rss_kib": 19584,
+      "repeticao": 3
+    },
+    {
+      "dominio": "sensores",
+      "politica": "v74",
+      "consultas": null,
+      "tempos_s": [
+        0.0003704190003190888,
+        4.797199926542817e-05,
+        3.2638999982737005e-05,
+        2.810099977068603e-05,
+        2.6128999706998002e-05,
+        2.731099993980024e-05,
+        2.3565000446978956e-05,
+        2.4215999474108685e-05,
+        2.38860002355068e-05,
+        2.241400034108665e-05,
+        2.5177000679832418e-05,
+        2.2003000594850164e-05,
+        2.301400036230916e-05,
+        0.00014948100033507217,
+        4.062000061821891e-05,
+        2.6028000320366118e-05,
+        2.2893999812367838e-05,
+        2.1492000087164342e-05,
+        2.177300029870821e-05,
+        3.259899949625833e-05,
+        0.0001041449995682342,
+        2.405499981250614e-05,
+        0.00012410399995133048,
+        4.0500000068277586e-05,
+        2.3796000277798157e-05,
+        2.6099000024260022e-05,
+        2.3574999431730248e-05,
+        2.1882000510231592e-05,
+        2.2552999325853307e-05,
+        2.1181000192882493e-05,
+        2.101199970638845e-05,
+        2.1331999960239045e-05,
+        2.0941000002494548e-05,
+        2.1021000065957196e-05,
+        2.0870999833277892e-05,
+        2.146199949493166e-05,
+        0.0001223010003741365,
+        6.627800030400977e-05,
+        2.9983999411342666e-05,
+        2.236399996036198e-05,
+        2.2322999939206056e-05,
+        2.2483000066131353e-05,
+        2.029999996011611e-05,
+        2.0761000087077264e-05,
+        2.131099972757511e-05,
+        2.1582000044872984e-05,
+        2.118199972755974e-05,
+        2.1142000150575768e-05,
+        2.0941000002494548e-05,
+        2.157199924113229e-05,
+        2.061099985439796e-05,
+        2.1783000192954205e-05,
+        2.1192000531300437e-05,
+        2.3725000573904254e-05,
+        2.1081999875605106e-05,
+        2.0519999452517368e-05,
+        2.021000000240747e-05,
+        2.0730999494844582e-05,
+        2.0450000192795414e-05,
+        2.0420000510057434e-05,
+        2.1392000235209707e-05,
+        2.1021000065957196e-05,
+        2.083100025629392e-05,
+        2.0340000446594786e-05,
+        2.10919997698511e-05,
+        2.043999938905472e-05,
+        9.357899944006931e-05,
+        4.291299956094008e-05,
+        2.4225999368354678e-05,
+        2.1662000108335633e-05,
+        2.0710000171675347e-05,
+        2.1191000087128486e-05,
+        2.1191000087128486e-05,
+        2.1031999494880438e-05,
+        2.1441999706439674e-05,
+        2.0541000594676007e-05,
+        2.018000031966949e-05,
+        0.0001330479999523959,
+        3.921799998352071e-05,
+        2.3034000150801148e-05,
+        2.137199953722302e-05,
+        2.0741000298585277e-05,
+        2.109100023517385e-05,
+        2.600900006655138e-05,
+        3.315899994049687e-05,
+        3.4331000279053114e-05,
+        3.999900036433246e-05,
+        3.6454000110097695e-05,
+        3.8257000596786384e-05,
+        8.419500045420136e-05,
+        2.6339000214647967e-05,
+        2.1752000066044275e-05,
+        2.0740999389090575e-05,
+        2.1380999896791764e-05,
+        2.092100021400256e-05,
+        2.089099962176988e-05,
+        2.0430999938980676e-05,
+        2.0380999558256008e-05,
+        2.0480000785028096e-05,
+        2.0430000404303428e-05,
+        2.0430999938980676e-05,
+        2.060999941022601e-05,
+        2.0960999790986534e-05,
+        4.709999939223053e-05,
+        2.7379999664844945e-05,
+        2.157200015062699e-05,
+        2.1501999981410336e-05,
+        2.0981000488973223e-05,
+        2.089099962176988e-05,
+        2.1111000023665838e-05,
+        5.27279999005259e-05,
+        2.7801000214822125e-05,
+        2.1000999367970508e-05,
+        2.0429999494808726e-05,
+        2.510800004529301e-05,
+        2.1331999960239045e-05,
+        2.0510000467766076e-05,
+        2.0770999981323257e-05,
+        2.04699999812874e-05,
+        2.0139999833190814e-05,
+        2.332500025659101e-05,
+        2.038000002357876e-05,
+        2.0649999896704685e-05,
+        2.0489999769779388e-05,
+        2.092100021400256e-05,
+        2.069099991786061e-05,
+        2.0390999452502e-05,
+        2.0540999685181305e-05,
+        2.0370000129332766e-05
+      ],
+      "criacao_s": 0.19529677999980777,
+      "bytes": 827392,
+      "rss_kib": 19584,
+      "repeticao": 3
+    },
+    {
+      "dominio": "sensores",
+      "politica": "v79",
+      "consultas": null,
+      "tempos_s": [
+        0.0003921819998140563,
+        7.652300064364681e-05,
+        5.70739994145697e-05,
+        4.772099964611698e-05,
+        4.531699960352853e-05,
+        4.64490003651008e-05,
+        4.142200032219989e-05,
+        4.14809992435039e-05,
+        4.1801999941526446e-05,
+        4.432500008988427e-05,
+        4.7139999878709204e-05,
+        9.689299986348487e-05,
+        5.294899983709911e-05,
+        4.076999994140351e-05,
+        0.00015003200041974196,
+        5.567300013353815e-05,
+        4.2452999878150877e-05,
+        0.000126457000078517,
+        5.3158000810071826e-05,
+        4.2223000491503626e-05,
+        3.9819000448915176e-05,
+        3.968900000472786e-05,
+        3.929800004698336e-05,
+        3.85369994546636e-05,
+        3.8717000279575586e-05,
+        3.7896000321779866e-05,
+        4.166100006841589e-05,
+        3.832599941233639e-05,
+        3.813599960267311e-05,
+        3.842699970846297e-05,
+        3.753500004677335e-05,
+        3.79169996449491e-05,
+        3.810700036410708e-05,
+        7.254699994518887e-05,
+        4.09399999625748e-05,
+        0.00014957199982745806,
+        6.166200000734534e-05,
+        4.376499964564573e-05,
+        4.083099975105142e-05,
+        3.9899000512377825e-05,
+        3.9818999539420474e-05,
+        3.9738999475957826e-05,
+        3.737499991984805e-05,
+        4.103099945496069e-05,
+        3.841700072371168e-05,
+        3.8316999962262344e-05,
+        3.85370003641583e-05,
+        3.8096000025689136e-05,
+        3.78459999410552e-05,
+        3.825600015261443e-05,
+        3.7476000215974636e-05,
+        3.904799996234942e-05,
+        3.739600015251199e-05,
+        3.795600059675053e-05,
+        7.66240000302787e-05,
+        3.9568999454786535e-05,
+        4.0160000025935005e-05,
+        3.8347000554495025e-05,
+        3.770599960262189e-05,
+        3.749600000446662e-05,
+        4.010900011053309e-05,
+        4.0128999899025075e-05,
+        3.7865999729547184e-05,
+        3.841699981421698e-05,
+        3.7215000702417456e-05,
+        3.773600019485457e-05,
+        3.78459999410552e-05,
+        3.8486999983433634e-05,
+        3.751599979295861e-05,
+        3.828699937002966e-05,
+        3.8236999898799695e-05,
+        3.7806000364071224e-05,
+        3.722500059666345e-05,
+        3.7214999792922754e-05,
+        7.082499996613478e-05,
+        3.912800002581207e-05,
+        4.042999989906093e-05,
+        5.959800000709947e-05,
+        4.080100006831344e-05,
+        3.8346999645000324e-05,
+        3.720499989867676e-05,
+        3.739500061783474e-05,
+        3.791600011027185e-05,
+        3.720499989867676e-05,
+        3.7946000702504534e-05,
+        3.719500000443077e-05,
+        3.700499928527279e-05,
+        0.00012063900067005306,
+        5.3019000006315764e-05,
+        3.953900068154326e-05,
+        3.781600025831722e-05,
+        3.7955999687255826e-05,
+        3.7585999962175265e-05,
+        4.013900070276577e-05,
+        3.8177000533323735e-05,
+        4.5778000639984384e-05,
+        0.0001029819995892467,
+        4.0500000068277586e-05,
+        6.962400038901251e-05,
+        4.409499979374232e-05,
+        3.8657000004604924e-05,
+        3.945800017390866e-05,
+        3.8066999877628405e-05,
+        3.76859998141299e-05,
+        3.88570006180089e-05,
+        3.69850004062755e-05,
+        3.7155000427446794e-05,
+        0.00010260199996992014,
+        4.919300045003183e-05,
+        3.92379997720127e-05,
+        4.081000042788219e-05,
+        3.750500036403537e-05,
+        3.781600025831722e-05,
+        3.814699994109105e-05,
+        3.793700034293579e-05,
+        3.743599972949596e-05,
+        3.737500082934275e-05,
+        3.751499934878666e-05,
+        3.760599975066725e-05,
+        3.801599996222649e-05,
+        3.814699994109105e-05,
+        6.769999981770525e-05,
+        4.165099926467519e-05,
+        3.807600023719715e-05,
+        3.775600089284126e-05,
+        3.8037000194890425e-05,
+        3.680400004668627e-05,
+        3.9989000470086467e-05,
+        3.771600040636258e-05
+      ],
+      "criacao_s": 0.16479318299934675,
+      "bytes": 827392,
+      "rss_kib": 19584,
+      "repeticao": 3
+    }
+  ]
+}

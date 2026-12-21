@@ -1,0 +1,26 @@
+[
+  {
+    "entidades_treino": 10000,
+    "alegacoes": 20001,
+    "duracao_s": 0.004559434000043439,
+    "estado": "limite de exemplos",
+    "sinal": 0,
+    "pico_rss_mib_acumulado": 13.5
+  },
+  {
+    "entidades_treino": 100000,
+    "alegacoes": 200001,
+    "duracao_s": 0.004561948000059601,
+    "estado": "limite de exemplos",
+    "sinal": 0,
+    "pico_rss_mib_acumulado": 16.0234375
+  },
+  {
+    "entidades_treino": 500000,
+    "alegacoes": 1000001,
+    "duracao_s": 0.00467778199993063,
+    "estado": "limite de exemplos",
+    "sinal": 0,
+    "pico_rss_mib_acumulado": 16.12890625
+  }
+]

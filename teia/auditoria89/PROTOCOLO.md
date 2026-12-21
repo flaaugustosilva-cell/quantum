@@ -1,0 +1,5 @@
+# v89 — seleção ativa de sondas por custo
+
+Base v88. Entre até 128 sondas com custo inteiro positivo, preferir maior eliminação garantida de hipóteses por unidade de custo. A eliminação garantida é o mínimo entre previsões positivas e negativas conhecidas na sonda. Hipóteses sem previsão permanecem possíveis. Ignorar sondas sem redução e desempatar por maior redução absoluta, menor custo e chave lexical. Até 16 hipóteses, nomes únicos, sem executar sondas ou escrever evidência. API opt-in.
+
+Dois perfis retidos com 16 hipóteses mutuamente distinguíveis, oito ou 15 sondas pouco informativas, quatro sondas binárias e custo explícito. Comparar com ordem lexical entre sondas informativas. Rodar as 16 verdades em cada perfil com máximo de 32 passos e repetir a avaliação da escolha com oráculo de enumeração direta. Exigir 32/32 identificações e custo mediano ao menos 30% menor em ambos. Controles de previsão ausente, empate, entradas excessivas e conjunto sem divisão útil. Rodar suítes completas a partir da base de 282 testes. Congelar primeiro.

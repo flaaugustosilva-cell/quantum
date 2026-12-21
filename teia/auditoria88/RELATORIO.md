@@ -1,0 +1,3 @@
+# v88 — revisão de hipóteses
+
+Portões aprovados. 48/48 diagnósticos coincidiram com o oráculo em dois domínios. A maioria bruta acertou 32/48. As 16 hipóteses contraditas ficaram indeterminadas ao retirar uma contraprova, inclusive após reabertura, e voltaram ao estado anterior após reativação. A corrida WAL entre previsões manteve uma fotografia consistente. P95 de diagnóstico abaixo de 0,3 ms. A classificação lê unidades de proveniência declaradas e não elimina hipóteses. Candidato congelado `223ba3f`, autoavaliação em fase distinta por indisponibilidade do revisor. GCC/OpenMP 282 aprovados, Python 276 e seis skips esperados. Reproduza com `PYTHONPATH=. python -B -S auditoria88/avaliar.py`. [Dados](bruto.json).

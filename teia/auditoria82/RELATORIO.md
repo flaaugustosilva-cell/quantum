@@ -1,0 +1,5 @@
+# v82 — fotografia contextual para lotes
+
+Portões aprovados. Em lotes quentes de 64 consultas, o p50 caiu de 2,914 para 0,145 ms no perfil local (−95,0%) e de 11,702 para 1,129 ms no fanout (−90,4%). Construir a fotografia custou 31,381 e 20,516 ms, correspondendo a aproximadamente 12 e 2 lotes para amortizar a construção nas condições medidas. RSS mediano subiu de cerca de 21 para 25 MiB. Os bytes persistidos foram iguais. Os 12 processos verificaram as 64 respostas contra o plano SQLite e o replay plano, com 8.192 chaves por contexto.
+
+Protocolo `da82da006ffb6b1aa20a37864237131ec80ea433`, candidato `3b390b857018d01b460752aa9a05fdbbcc28193a`. Avaliação em fase separada e revisão por outro agente em contexto compartilhado, com 65.536/65.537 chaves, limite lexical e revisão WAL durante a materialização. Uma fotografia é histórica e continua consultável após o fechamento do registro. Novos fatos exigem nova fotografia. GCC/OpenMP 275 aprovados, Python puro 269 mais seis skips. Preservadas 157 fontes. Reproduza com `python -B -S auditoria82/avaliar.py` e `PYTHONPATH=. python -B -S auditoria82/revisao_separada.py`. [Dados](bruto.json).

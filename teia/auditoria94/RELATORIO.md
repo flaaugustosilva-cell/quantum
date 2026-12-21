@@ -1,0 +1,3 @@
+# v94 — comparação na mesma tarefa
+
+Portões aprovados. A consulta direta acertou 64/128 estados de referência e deixou as 64 relações deriváveis sem resposta. v74, v81 e v82 acertaram 128/128 com provas idênticas nos dois corpora. No lote quente, p50 de 0,660 ms na consulta direta, 2,282 ms na v74, 5,233 ms na v81 e 0,263 ms na foto v82. A captura levou 19,87 ms medianos e aumentou RSS de cerca de 19 para 24 MiB. O custo do índice explícito não compensou nesta carga de baixo fanout. Todas as políticas trabalharam sobre bancos com os mesmos índices para isolar a consulta, com 907.264 bytes medianos. Os 24 processos usaram corpora pareados. Candidato avaliador `d8630bc`. GCC/OpenMP 285, Python 279 e seis skips. [Dados](bruto.json).

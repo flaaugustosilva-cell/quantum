@@ -58,6 +58,10 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   chave/senha/token, caminho local ou nome/fato salvo. A consulta digitada e o código CVE ficam em texto claro na auditoria. O resultado só aparece na tela.
 - `ler` (Jina Reader) é `irreversivel_ou_rede`: frase de confirmação; só o link digitado é enviado;
   redirecionamentos não são seguidos. Resultado de fonte externa nunca vai a modelo, memória nem fatos sem regra própria.
+- P10 `tela` (`observar_tela.py`): captura da tela só quando o Flavio digita `tela` ou toca "Ver a tela"; nunca por
+  tecla global nem sozinho. A imagem fica só na memória (nunca em disco), sai do PC só com o `s` do portão
+  (`leitura_externa`, destino fixo: a ponte → modelo de visão da Groq) e é descartada depois do envio, da recusa ou do erro.
+  O módulo não tem nenhuma ação no PC (sem clicar, digitar, mouse nem abrir programas); agir na tela é o P12, depois do 02.3/02.4.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
 - **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo nos registros 5, 6 e 8; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da

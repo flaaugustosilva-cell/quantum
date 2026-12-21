@@ -172,6 +172,7 @@ REGISTRO_GOLDEN = {
     "subir_modo_automatico": ("leitura_externa", True, "Ollama Cloud", True, False),
     # 02.1 (mudança intencional): plano B e verificação cruzada passam pelo portão.
     "plano_b_groq": ("leitura_externa", True, "Groq", True, False),
+    "enviar_captura_tela": ("leitura_externa", True, "Ponte QUANTUM (Groq, modelo de visão)", True, False),
     "plano_b_ollama_nuvem": ("leitura_externa", True, "Ollama Cloud", True, False),
     "verificacao_cruzada_groq": ("leitura_externa", True, "Groq", True, False),
     "verificacao_cruzada_ollama_nuvem": ("leitura_externa", True, "Ollama Cloud", True, False),

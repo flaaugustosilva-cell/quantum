@@ -202,6 +202,7 @@ from porta_acao import (
 )
 from envios_reserva import NOME_PLANO_B, NOME_VERIFICACAO, EnviosReserva
 from observar_tela import ObservadorTela
+from agir_tela import AgenteTela
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from percepcao_audio import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDIO,
@@ -2319,6 +2320,8 @@ class Nucleo:
             envios_reserva = EnviosReserva(engine)
             # P10: no máximo uma captura da tela em memória, só entre o pedido e o s/n.
             observador_tela = ObservadorTela()
+            # P12: UMA ação por vez na janela escolhida; cada ação passa pela porta e pelo guardião.
+            agente_tela = AgenteTela(observador_tela)
             # 02.2f: a cognição só fala com o portão pela porta de ação, que é a do guardião (D8).
             portao = _montar_porta(
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
@@ -2370,6 +2373,8 @@ class Nucleo:
                     envios_reserva.registro(),
                     # P10: `tela` (leitura_externa: s/n a cada captura enviada).
                     observador_tela.registro(),
+                    # P12: `agir janela` (leitura) e `agir <objetivo>` (irreversível: frase a cada ação).
+                    agente_tela.registro(),
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -2393,6 +2398,7 @@ class Nucleo:
             self.portao = portao
             self.envios_reserva = envios_reserva
             self.observador_tela = observador_tela
+            self.agente_tela = agente_tela
             # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
@@ -4503,6 +4509,16 @@ class Nucleo:
         if cmd == "tela" or cmd.startswith("tela "):
             # P10: só observa e sugere; a captura só sai do PC com o s do portão.
             escrever("\n" + self.observador_tela.observar(portao, entrada.strip()[len("tela"):]) + "\n")
+            return True
+        if cmd == "agir" or cmd.startswith("agir "):
+            # P12: uma ação por vez, só na janela escolhida; Esc cancela; nunca delegável.
+            resto = entrada.strip()[len("agir"):].strip()
+            if resto.casefold() == "janela":
+                escrever("\n" + self.agente_tela.escolher_janela(portao, escrever) + "\n")
+            elif resto.casefold() in ("fim", "parar"):
+                escrever("\n" + self.agente_tela.esquecer() + "\n")
+            else:
+                escrever("\n" + self.agente_tela.agir(portao, resto) + "\n")
             return True
         if cmd in ("audio", "audio status", "diagnostico audio"):
             mostrar_estado_audio(portao, engine=engine, explicar=False)

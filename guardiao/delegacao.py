@@ -31,7 +31,7 @@ CATEGORIAS = {
     "notas.criar": frozenset({"criar_nota"}),
 }
 NUNCA_DELEGAVEIS = frozenset({
-    "seguranca", "guardiao", "manifesto", "verificador", "contas", "permissoes", "rede", "codigo", "desfazer",
+    "seguranca", "guardiao", "manifesto", "verificador", "contas", "permissoes", "rede", "codigo", "desfazer", "tela",
 })
 DIAS_MAXIMOS = 30
 TETO_MAXIMO = 100

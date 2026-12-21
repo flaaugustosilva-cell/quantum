@@ -41,7 +41,8 @@
   "app_leitura_casos_novos": "11/15, criterio nao atingido (suficiente 3/5); paridade JS/Python sem diferencas",
   "app_leitura_v2": "13/24 e 1 numero errado: reprovada",
   "app_leitura_v3_escolhas": "3.2: 486/486 respostas e contas; Flavio usou a 3.0: calculo confuso e alcance limitado; 3.2 ainda nao usada por ele",
-  "ci_main": "verde em 46c41f7 (CI #131, print do Flavio)"
+  "ci_main": "verde em 46c41f7 (CI #131, print do Flavio)",
+  "consulta_todas_aulas": "4.1: 15/20 nas aulas (minimo 16, nao atingido), 10/10 fora; busca atual do App 2/20 e 9/10"
  },
  "decisoes": [
   "quantum/ e teia/ importados sem mover arquivos internos",
@@ -66,7 +67,7 @@
  "bloqueios": [
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "Pagina 3.2 da consulta a aula: conta a vista e explicacoes da aula",
- "proxima_acao_segura": "Ouvir do Flavio se a conta ficou clara e o que ampliar primeiro",
+ "ultima_acao_confirmada": "Pagina unica de perguntas sobre todas as aulas do App, prototipo isolado",
+ "proxima_acao_segura": "Flavio usar pergunte-as-aulas.html e apontar perguntas que falham",
  "quantum_main_atual": "46c41f7eb37d9d2e9263bcc1424dbda18b5ab444"
 }

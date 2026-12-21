@@ -15,7 +15,7 @@
     const pergunta = document.getElementById('pergunta').value.trim();
     if (!pergunta) return;
     const r = UPConsultaAulas.consultar(idx, pergunta), saida = [];
-    if (r.tipo === 'nada') saida.push(novo('p', 'Não encontrei isso nas suas aulas.', 'principal'));
+    if (r.tipo === 'nada') saida.push(novo('p', r.perto ? 'Não encontrei uma resposta para isso. O mais perto que achei:' : 'Não encontrei isso nas suas aulas.', 'principal'), ...(r.perto ? [cartao(r.perto)] : []));
     if (r.tipo === 'futura') saida.push(novo('p', 'Isso ainda não está nas aulas que você estudou.', 'principal'));
     if (r.principal) saida.push(cartao(r.principal, 'principal'), ...r.mais.map(b => cartao(b)));
     if (r.ligacoes.length) saida.push(novo('h2', r.principal ? 'Ligações' : 'No currículo'), ...r.ligacoes.map(b => cartao(b)));

@@ -1,0 +1,10 @@
+errou: Por que uma teoria antiga pode ser corrigida? => nada []
+errou: Um estudo com poucas pessoas prova alguma coisa? => nada []
+errou: Cientista pode esconder o método que usou? => achou [
+  'Ciência Forma historicamente desenvolvida e metodologicamente organizada de produzir conhe',
+  'Carl Hempel Carl Hempel (1905–1997). Usou o caso Semmelweis como modelo do método hipotéti',
+  'Conhecimento científico Investigação sistemática que usa evidências e métodos adequados.'
+]
+errou: O que significa C ∧ V ∧ J? => nada []
+errou: Tenho certeza de algo que é falso, isso é conhecimento? => nada []
+nova: aulas 15/20, fora 10/10 | busca atual do App: aulas 2/20, fora 9/10 | textos fora da base: 0

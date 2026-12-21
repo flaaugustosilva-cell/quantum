@@ -4,7 +4,7 @@
   const VAZIAS = new Set(('a o as os um uma uns umas de do da dos das em no na nos nas por pelo pela para pra com sem sobre entre e ou que se ao aos meu minha seu sua ' +
     'eu voce ele ela isso isto esse essa este esta aquele aquela me te lhe nao sim ja mais menos muito pouco ser e sao foi era foram estar esta estao tem ter ha qual quais quem quando onde como ' +
     'porque quanto quantos quantas explique explica explicar diga dizer fale falar significa significado quer defina definicao conceito exemplo exemplos diferenca relacao relaciona ligacao aula aulas acordo segundo ' +
-    'pode posso podemos devo preciso serve algo alguem coisa oi ola bem bom boa dia tarde noite obrigado obrigada tudo todo toda todos todas cada mesmo mesma tambem so apenas entao assim faz fazer').split(' '));
+    'pode posso podemos devo preciso serve algo alguem coisa oi ola bem bom boa dia tarde noite obrigado obrigada tudo caracteristica caracteristicas todo toda todos todas cada mesmo mesma tambem so apenas entao assim faz fazer').split(' '));
   const IGUAIS = { perceb: 'percep', acredi: 'crenca', crer: 'crenca', cre: 'crenca', creio: 'crenca', cienti: 'cienci', false: 'falsea', falsif: 'falsea', refuta: 'refuta', ilusao: 'ilusao', ilusoe: 'ilusao',
     opinio: 'opinia', opinia: 'opinia', razoes: 'razao', observ: 'observ', saber: 'conhec', sabemo: 'conhec' };
   const limpo = t => String(t).toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '');
@@ -12,6 +12,8 @@
     let r = p.replace(/(?:oes|aes|ais|eis)$/, m => ({ oes: 'ao', aes: 'ao', ais: 'al', eis: 'el' })[m]).replace(/s$/, '').slice(0, 6);
     return IGUAIS[r] || r;
   }
+  // No currículo a comparação é mais estrita: "racionalismo" não pode cair em "números racionais".
+  const longos = t => new Set((limpo(t).match(/[\p{L}]+/gu) || []).filter(p => p.length > 3 && !VAZIAS.has(p)).map(p => p.replace(/s$/, '').slice(0, 9)));
   const termos = t => new Set((limpo(t).match(/[\p{L}\d]+/gu) || []).filter(p => !VAZIAS.has(p) && (p.length > 2 || /\d/.test(p))).map(raizDe));
 
   function preparar(base) {
@@ -46,14 +48,14 @@
     const prefere = (PREFERE.find(([r]) => r.test(p)) || [])[1];
     const notas = idx.itens.map(i => ({ b: i.b, i, n: nota(idx, busca, i) + (i.b.tipo === prefere && [...i.titulo].some(x => busca.has(x)) ? 0.4 : 0) + (i.b.origem === 'aula' ? 0.05 : i.b.tipo === 'resumo' ? -0.15 : 0) }))
       .filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.b.id - b.b.id);
-    const futuras = notas.filter(x => x.b.tipo === 'futura' && cobre(idx, busca, x.i) >= 0.6).slice(0, 2).map(x => x.b);
+    const futuras = notas.filter(x => x.b.tipo === 'futura' && cobre(idx, busca, x.i) >= 0.6 && [...longos(pergunta)].some(k => longos(x.b.t + ' ' + x.b.x).has(k))).slice(0, 2).map(x => x.b);
     const bons = notas.filter(x => x.b.origem !== 'curriculo' && !['relacao', 'ligacao'].includes(x.b.tipo) && trata(x.i) && cobre(idx, busca, x.i) >= minimo);
     if (!bons.length) {
       // "Diferença entre A e B": nenhum trecho cobre os dois, mas o glossário tem cada um.
       const partes = [...busca].map(x => notas.find(k => k.b.tipo === 'glossario' && k.i.titulo.has(x)));
       if (busca.size > 1 && partes.every(Boolean)) bons.push(...new Set(partes));
     }
-    if (!bons.length) return futuras.length ? { tipo: 'futura', principal: null, mais: [], ligacoes: futuras } : vazio;
+    if (!bons.length) return futuras.length ? { tipo: 'futura', principal: null, mais: [], ligacoes: futuras } : { ...vazio, perto: (notas.find(x => x.b.tipo === 'glossario' && assunto.some(a => x.i.titulo.has(a))) || {}).b || null };
     // "Diferença entre A e B": as definições dos dois vêm primeiro.
     const definicoes = /\bdiferenca\b/.test(p) ? [...busca].map(x => notas.find(k => k.b.tipo === 'glossario' && k.i.titulo.has(x))).filter(Boolean) : [];
     if (definicoes.length > 1) bons.unshift(...new Set(definicoes));

@@ -224,3 +224,16 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
 - Testes: 486 combinações, resposta e conta iguais à conta direta; exemplos e explicações conferidos; nenhuma pergunta de conta já usada vira explicação.
   Página conferida no navegador a 375 px, sem gravação nem rede.
 - Limite que continua: só velocidade, frequência e comprimento de onda; o texto livre ainda erra a leitura de algumas frases. Falta o Flavio usar a 3.2.
+
+## 23. Perguntar a todas as aulas (21/12/2026)
+- Pedido do Flavio: tela só com pergunta e Enviar, sem escolhas nem dados, e base com todo o conteúdo das aulas.
+- `prototipos/aulas/`: base gerada do App, 399 trechos (114 das aulas M01.U01 a U03, 171 do caderno, 114 títulos e temas do currículo). Fonte lida, não alterada.
+  Fora da base: percurso piloto de M01.U01 (marcado como provisório) e a aula de ondas de exemplo. **A conta de ondas não está nesta página.**
+- Cada resposta é cópia de trechos, com a origem, mais ligações com outras unidades. O caderno foi escrito por IA como apoio; a tela o distingue da aula.
+- Avaliação, perguntas escritas pela mesma IA depois do commit de cada versão, uma rodada (busca atual do App adaptada à mesma régua):
+  - versão 4 (`cee3f04`): 13/20 nas aulas, 10/10 fora; busca atual 8/20 e 7/10.
+  - versão 4.1 (`ec1db0e`): **15/20 nas aulas, abaixo do mínimo de 16**, 10/10 fora; busca atual 2/20 e 9/10.
+- Depois da segunda avaliação entraram três correções que não estavam no commit avaliado, por erro meu ao aplicá-las: "racionalismo" ligava a "números racionais",
+  "características de X" não achava X, e a tela passa a mostrar o verbete mais próximo. Regressão: 17/20 e 15/20. Não é avaliação nova.
+- Página conferida a 375 px: sem rede, sem gravação, HTML digitado não executa. Não testado: celular real e leitor de tela.
+- Observação: a página mostra respostas de perguntas e exercícios das aulas, que hoje o App só revela no estudo.

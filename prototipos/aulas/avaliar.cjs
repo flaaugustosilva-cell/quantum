@@ -21,6 +21,6 @@ for (const c of JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))) {
   inventado += [r.principal, ...r.mais, ...r.ligacoes].filter(b => b && !textos.has(b.x)).length;
   const ok = c.fora ? !t.length : c.certo.some(k => t.some(x => x.includes(k))), okA = c.fora ? !a : !!a && c.certo.some(k => a.includes(k));
   nova[i] += ok; atual[i] += okA;
-  if (!ok) console.log('errou:', c.q, '=>', r.tipo, t.map(x => x.slice(0, 90)));
+  if (!ok) console.log('errou:', c.q, '=>', r.tipo, r.perto ? 'perto: ' + r.perto.t : '', t.map(x => x.slice(0, 90)));
 }
 console.log(`nova: aulas ${nova[0]}/20, fora ${nova[1]}/10 | busca atual do App: aulas ${atual[0]}/20, fora ${atual[1]}/10 | textos fora da base: ${inventado}`);

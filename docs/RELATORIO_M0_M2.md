@@ -252,3 +252,10 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
 - CI de `99ebaa5` verde (declarado pelo Flavio). Com o ok dele, juntado na `main` em `903d392`, árvore idêntica, sem force. CI da `main` nesse commit não conferido.
 - Repositório público: ramo `claude/q-todas-as-aulas`, `8213c2e`, sobre `770dc7e`. Só os 7 arquivos declarados mais `index.html` e `sw.js` gerados; verificação de vazamento sem achados; unidade 82/82.
 - **Não publicado:** o Flavio abre e junta o PR. Depois disso, importar o commit juntado para zerar os pendentes do espelho.
+
+## 26. Consulta às aulas publicada (21/12/2026)
+- O Flavio não achou o botão do PR e pediu que eu fizesse. Juntei `8213c2e` na `main` pública por push direto, sem PR e sem force: `baaf598`, árvore idêntica à testada.
+- CI público: ramo verde antes; "Testes" e publicação verdes depois (lidos na API pública do GitHub).
+- No ar: `index.html`, `sw.js`, `consulta.js` e `consulta-aulas.js` iguais aos testados; os 36 arquivos da lista offline respondem 200; duas perguntas conferidas no navegador embutido.
+- **Não testado:** uso offline. O navegador embutido não registrou o service worker ("unknown error fetching the script"), embora `sw.js` responda 200. Causa não determinada.
+- Espelho: importado no ramo `claude/espelho-consulta-aulas`, `845ff16`; só `ESPELHO.json` muda; 0 pendentes. Falta juntar na `main` do QUANTUM.

@@ -68,7 +68,7 @@
  "bloqueios": [
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "Consulta as aulas na main (903d392); ramo publico claude/q-todas-as-aulas enviado, sem PR",
- "proxima_acao_segura": "Flavio abrir e juntar o PR publico; depois importar o espelho; receber a primeira remessa",
+ "ultima_acao_confirmada": "Consulta as aulas publicada no App (publico baaf598); espelho em ramo 845ff16",
+ "proxima_acao_segura": "Verificador e CI de 845ff16; ok do Flavio para juntar na main; Flavio testar offline no celular",
  "quantum_main_atual": "903d39216ef011b8078c181f5851c488aeb9ccec"
 }

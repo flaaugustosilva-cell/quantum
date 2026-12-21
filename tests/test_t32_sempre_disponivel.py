@@ -789,7 +789,8 @@ class TestCodigoDoSempre(unittest.TestCase):
                 visitar(filho, atual)
 
         visitar(arvore)
-        self.assertEqual(donos["enviar"], {"enviar"})  # o botão Enviar e o Enter
+        # o botão Enviar e o Enter; P10: "Ver a tela" entrega só o texto fixo "tela"
+        self.assertEqual(donos["enviar"], {"enviar", "pedir_tela"})
         self.assertEqual(donos["parar"], {"parar"})
         # Fechar, X, prazo e Parar só entregam RECUSA.
         for nome in ("recusar_pendente", "encerrar"):

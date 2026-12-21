@@ -201,6 +201,7 @@ from porta_acao import (
     exigir_autorizacao,
 )
 from envios_reserva import NOME_PLANO_B, NOME_VERIFICACAO, EnviosReserva
+from observar_tela import ObservadorTela
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from percepcao_audio import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDIO,
@@ -2316,6 +2317,8 @@ class Nucleo:
                 opcoes_portao["origem_resposta"] = "janela"
             # 02.1: Plano B e verificação cruzada viram ferramentas do portão.
             envios_reserva = EnviosReserva(engine)
+            # P10: no máximo uma captura da tela em memória, só entre o pedido e o s/n.
+            observador_tela = ObservadorTela()
             # 02.2f: a cognição só fala com o portão pela porta de ação, que é a do guardião (D8).
             portao = _montar_porta(
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
@@ -2365,6 +2368,8 @@ class Nucleo:
                     registro_notas,
                     # 02.1: plano B e verificação cruzada (leitura_externa, s/n a cada envio).
                     envios_reserva.registro(),
+                    # P10: `tela` (leitura_externa: s/n a cada captura enviada).
+                    observador_tela.registro(),
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -2387,6 +2392,7 @@ class Nucleo:
             self.interrupcao_confirmacao = interrupcao_confirmacao
             self.portao = portao
             self.envios_reserva = envios_reserva
+            self.observador_tela = observador_tela
             # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
@@ -4475,6 +4481,10 @@ class Nucleo:
         if cmd == "provedores": mostrar_provedores(engine); return True
         if cmd == "fatos": mostrar_fatos(fatos); return True
         if cmd == "sistema": mostrar_estado_sistema(portao); return True
+        if cmd == "tela" or cmd.startswith("tela "):
+            # P10: só observa e sugere; a captura só sai do PC com o s do portão.
+            escrever("\n" + self.observador_tela.observar(portao, entrada.strip()[len("tela"):]) + "\n")
+            return True
         if cmd in ("audio", "audio status", "diagnostico audio"):
             mostrar_estado_audio(portao, engine=engine, explicar=False)
             return True

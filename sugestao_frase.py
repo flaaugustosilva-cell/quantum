@@ -74,6 +74,7 @@ PROIBIDOS = frozenset({
     "verificar desligado", "corrigir rota", "pensar ligado",
     "pensar desligado", "planejar ligado", "planejar desligado", "usar local", "usar nuvem",
     "usar groq", "usar automatico", "usar modelo", NOME_DO_COMANDO, "sugerir frase",
+    "tela",  # P10: envia uma captura da tela para fora do PC (só digitada pelo Flavio)
 })
 
 NOMES_DE_COMANDOS = frozenset(nome_do_comando(nome) for nome, _ in COMANDOS)

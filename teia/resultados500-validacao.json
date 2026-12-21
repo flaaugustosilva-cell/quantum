@@ -1,0 +1,1209 @@
+{
+  "casos": 150,
+  "alvos_por_caso": 4,
+  "iguais_py": 150,
+  "iguais_nativo": 150,
+  "segundos": 0.5655488149999428,
+  "detalhes": [
+    {
+      "caso": 0,
+      "entidades": 58,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 1,
+      "entidades": 70,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 2,
+      "entidades": 52,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 3,
+      "entidades": 46,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 4,
+      "entidades": 78,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 5,
+      "entidades": 73,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 6,
+      "entidades": 54,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 7,
+      "entidades": 18,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 8,
+      "entidades": 49,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 9,
+      "entidades": 26,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 10,
+      "entidades": 48,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 11,
+      "entidades": 16,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 12,
+      "entidades": 15,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 13,
+      "entidades": 25,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 14,
+      "entidades": 71,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 15,
+      "entidades": 13,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 16,
+      "entidades": 73,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 17,
+      "entidades": 75,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 18,
+      "entidades": 26,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 19,
+      "entidades": 53,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 20,
+      "entidades": 27,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 21,
+      "entidades": 25,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 22,
+      "entidades": 18,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 23,
+      "entidades": 31,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 24,
+      "entidades": 20,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 25,
+      "entidades": 51,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 26,
+      "entidades": 23,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 27,
+      "entidades": 47,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 28,
+      "entidades": 52,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 29,
+      "entidades": 65,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 30,
+      "entidades": 49,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 31,
+      "entidades": 72,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 32,
+      "entidades": 48,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 33,
+      "entidades": 74,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 34,
+      "entidades": 72,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 35,
+      "entidades": 35,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 36,
+      "entidades": 46,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 37,
+      "entidades": 46,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 38,
+      "entidades": 72,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 39,
+      "entidades": 66,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 40,
+      "entidades": 64,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 41,
+      "entidades": 54,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 42,
+      "entidades": 20,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 1
+    },
+    {
+      "caso": 43,
+      "entidades": 45,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 44,
+      "entidades": 23,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 45,
+      "entidades": 30,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 1
+    },
+    {
+      "caso": 46,
+      "entidades": 57,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 47,
+      "entidades": 19,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 48,
+      "entidades": 42,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 49,
+      "entidades": 60,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 50,
+      "entidades": 40,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 51,
+      "entidades": 15,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 52,
+      "entidades": 24,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 53,
+      "entidades": 42,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 54,
+      "entidades": 67,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 55,
+      "entidades": 62,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 56,
+      "entidades": 20,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 57,
+      "entidades": 32,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 58,
+      "entidades": 66,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 59,
+      "entidades": 13,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 60,
+      "entidades": 33,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 61,
+      "entidades": 62,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 62,
+      "entidades": 25,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 63,
+      "entidades": 42,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 64,
+      "entidades": 58,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 65,
+      "entidades": 56,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 66,
+      "entidades": 27,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 67,
+      "entidades": 32,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 68,
+      "entidades": 31,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 69,
+      "entidades": 52,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 70,
+      "entidades": 50,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 71,
+      "entidades": 18,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 72,
+      "entidades": 65,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 73,
+      "entidades": 56,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 74,
+      "entidades": 64,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 75,
+      "entidades": 31,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 76,
+      "entidades": 24,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 77,
+      "entidades": 31,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 78,
+      "entidades": 21,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 79,
+      "entidades": 34,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 80,
+      "entidades": 42,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 81,
+      "entidades": 75,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 82,
+      "entidades": 38,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 83,
+      "entidades": 60,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 84,
+      "entidades": 54,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 85,
+      "entidades": 75,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 86,
+      "entidades": 20,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 87,
+      "entidades": 56,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 88,
+      "entidades": 57,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 89,
+      "entidades": 37,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 90,
+      "entidades": 52,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 91,
+      "entidades": 69,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 92,
+      "entidades": 71,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 93,
+      "entidades": 29,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 94,
+      "entidades": 27,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 95,
+      "entidades": 44,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 96,
+      "entidades": 32,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 1
+    },
+    {
+      "caso": 97,
+      "entidades": 24,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 98,
+      "entidades": 78,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 99,
+      "entidades": 58,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 100,
+      "entidades": 70,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 101,
+      "entidades": 29,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 102,
+      "entidades": 45,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 103,
+      "entidades": 26,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 104,
+      "entidades": 28,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 105,
+      "entidades": 76,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 106,
+      "entidades": 16,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 107,
+      "entidades": 22,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 108,
+      "entidades": 73,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 109,
+      "entidades": 17,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 110,
+      "entidades": 53,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 111,
+      "entidades": 56,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 112,
+      "entidades": 50,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 113,
+      "entidades": 33,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 114,
+      "entidades": 61,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 115,
+      "entidades": 32,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 116,
+      "entidades": 27,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 117,
+      "entidades": 72,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 118,
+      "entidades": 31,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 119,
+      "entidades": 41,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 120,
+      "entidades": 67,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 121,
+      "entidades": 58,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 122,
+      "entidades": 22,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 123,
+      "entidades": 42,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 124,
+      "entidades": 69,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 125,
+      "entidades": 28,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 126,
+      "entidades": 73,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 127,
+      "entidades": 76,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 128,
+      "entidades": 56,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 129,
+      "entidades": 67,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 130,
+      "entidades": 47,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 131,
+      "entidades": 18,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 132,
+      "entidades": 45,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 133,
+      "entidades": 14,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 134,
+      "entidades": 79,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 135,
+      "entidades": 27,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 136,
+      "entidades": 50,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 137,
+      "entidades": 79,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 138,
+      "entidades": 73,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 139,
+      "entidades": 57,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 140,
+      "entidades": 55,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 141,
+      "entidades": 34,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 142,
+      "entidades": 31,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 143,
+      "entidades": 67,
+      "caracteristicas": 6,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 144,
+      "entidades": 78,
+      "caracteristicas": 4,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 145,
+      "entidades": 63,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 146,
+      "entidades": 64,
+      "caracteristicas": 2,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 147,
+      "entidades": 57,
+      "caracteristicas": 5,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 0
+    },
+    {
+      "caso": 148,
+      "entidades": 42,
+      "caracteristicas": 3,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    },
+    {
+      "caso": 149,
+      "entidades": 75,
+      "caracteristicas": 1,
+      "igual_py": true,
+      "igual_nativo": true,
+      "hipoteses_ref": 4
+    }
+  ]
+}

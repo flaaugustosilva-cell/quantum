@@ -1,0 +1,3 @@
+# v99 — congelar candidata à consolidação
+
+Disponibilizar um ponto de entrada v100 com a API v92 acumulada, sem mudar semântica, esquema, padrões ou métodos legados. Exportar os tipos de regra, hipótese e modelos usados pelas operações integradas. Congelar o candidato e executar a suíte, as verificações de integridade v95, a matriz histórica v96 e as interrupções v97 em cópia nova da árvore candidata. Exercitar uma sessão de integração pela entrada pública, com aquisição, prova de caminho, abstinência, diagnóstico e revisão. Exigir integridade e reprodutibilidade, incluindo resultados negativos. Registrar qualquer limite da revisão por segundo agente. Sem merge.

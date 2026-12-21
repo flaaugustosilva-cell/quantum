@@ -1,0 +1,3 @@
+# v98 — escala e sessão longa
+
+Dois perfis retidos. Estável: 32.768 chaves de contexto e 512 lotes de 32 consultas. Deriva: 65.537 chaves, 256 lotes de 32 consultas, revisão de um testemunho a cada 32 lotes e fallback SQL quando fotografia excede seu limite. Comparar SQL e adaptação v84 em três processos independentes por perfil e política, ordem rotativa. Conferir cada prova e revisão por oráculo de IDs estáveis; relatar inclinação observada, p50/p95 nas metades, pico RSS, tempo de carga e bytes. Exigir equivalência e comportamento explícito no limite de fotografia, RSS ≤256 MiB e 120 s/processo. Resultado de custo descritivo por regime. Base 285 testes. Candidato avaliador congelado.

@@ -1,0 +1,293 @@
+{
+  "ensaios": [
+    {
+      "perfil": "rotas",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.2738119999321498
+    },
+    {
+      "perfil": "rotas",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.17042599984051776
+    },
+    {
+      "perfil": "rotas",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.16189400002986076
+    },
+    {
+      "perfil": "rotas",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.1960649999546149
+    },
+    {
+      "perfil": "rotas",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.19059600003856758
+    },
+    {
+      "perfil": "rotas",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.3437769998981821
+    },
+    {
+      "perfil": "rotas",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.2814929998748994
+    },
+    {
+      "perfil": "rotas",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.18451699997967808
+    },
+    {
+      "perfil": "rotas",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.12074200003553415
+    },
+    {
+      "perfil": "rotas",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.15900900007181917
+    },
+    {
+      "perfil": "rotas",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.1358750000690634
+    },
+    {
+      "perfil": "rotas",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.12278500003048975
+    },
+    {
+      "perfil": "rotas",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.3110369998466922
+    },
+    {
+      "perfil": "rotas",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.13306000005286478
+    },
+    {
+      "perfil": "rotas",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.12444699996194686
+    },
+    {
+      "perfil": "rotas",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.12168300008852384
+    },
+    {
+      "perfil": "rotas",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.14484700000139128
+    },
+    {
+      "perfil": "rotas",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.11898799994014553
+    },
+    {
+      "perfil": "rotas",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.11671599986584624
+    },
+    {
+      "perfil": "rotas",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.12267500005691545
+    },
+    {
+      "perfil": "rotas",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.1201610000407527
+    },
+    {
+      "perfil": "rotas",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.11973000005127687
+    },
+    {
+      "perfil": "rotas",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.17684599993117445
+    },
+    {
+      "perfil": "rotas",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.11841800005640835
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.17590399988876015
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.1590589999977965
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.16957500019998406
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.1619340000615921
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.1638060000459518
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.14861299996482558
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.14613999996981875
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "sustentada",
+      "bruto": "contradita",
+      "ms": 0.16057200014074624
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.12162299981355318
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.11941000002479996
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.16522900000381924
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.24285499989673554
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.12280400005693082
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.12262399991413986
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.13605399999505607
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "contradita",
+      "bruto": "contradita",
+      "ms": 0.12304500000936969
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.13661499997397186
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.12694099996224395
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.123917000109941
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.12316600009398826
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.1215519998822856
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.11954999990848592
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.12099200012016809
+    },
+    {
+      "perfil": "catalogo",
+      "estado": "indeterminada",
+      "bruto": "indeterminada",
+      "ms": 0.15466199988622975
+    }
+  ],
+  "p95_ms": 0.27880464989493703
+}

@@ -1,0 +1,3 @@
+# v98 — escala e sessões longas
+
+Portões aprovados. Foram 147.456 respostas equivalentes em 12 processos. No estável com 32.768 chaves, o p50 adaptativo foi 0,124 e 0,122 ms nas metades, ante 1,358 e 1,377 ms em SQL. Com 65.537 chaves e revisões, o p50 adaptativo foi 1,447 e 1,471 ms, ante 1,540 e 1,500 ms em SQL. Houve 288 lotes em gerações marcadas para fallback. O pico observado chegou a 79,36 MiB, abaixo de 256 MiB. O controle de excesso materializa até o teto antes de falhar e integra o pico RSS, mas não os tempos das consultas. Construção, bytes e p95 estão nos dados. Não houve extrapolação para cargas maiores. Candidato avaliador `9f30f9b`. GCC/OpenMP 285, Python 279 e seis skips. [Dados](bruto.json).

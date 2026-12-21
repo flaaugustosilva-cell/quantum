@@ -1,0 +1,2 @@
+{"n": 100000, "conceitos": 100101, "relacoes": 200000, "carga_s": 0.849, "ids_us": 5.499, "texto_us": 27.125, "ram_MiB": 14.25, "disco_bytes": 30220288}
+{"n": 1000000, "conceitos": 1000101, "relacoes": 2000000, "carga_s": 9.973, "ids_us": 7.175, "texto_us": 32.141, "ram_MiB": 14.25, "disco_bytes": 308137984}

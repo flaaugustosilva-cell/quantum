@@ -4,9 +4,9 @@ Etapa do ciclo: agir e verificar. Nível de autonomia: não muda nenhum nível; 
 
 ÚNICO módulo do QUANTUM autorizado a importar `ctypes` (decisão do Flavio, 20/12/2026). Usa só estas funções do
 Windows, todas de leitura ou de permissão, nenhuma que rode programas:
-  advapi32: LookupAccountNameW, ConvertSidToStringSidW, GetSecurityInfo,
-            ConvertStringSecurityDescriptorToSecurityDescriptorW, SetKernelObjectSecurity
-  kernel32: LocalFree
+  advapi32: LookupAccountNameW, ConvertSidToStringSidW, GetSecurityInfo, GetSecurityDescriptorDacl,
+            ConvertStringSecurityDescriptorToSecurityDescriptorW, SetSecurityInfo
+  kernel32: LocalFree, CreateFileW (só WRITE_DAC no próprio pipe), CloseHandle, GetNamedPipeServerProcessId
 Um teste por AST confere essa lista fechada.
 
 O que faz:
@@ -14,8 +14,10 @@ O que faz:
 - `dono(handle)`: SID do dono de um objeto do núcleo (o pipe). O agente confere que o pipe aberto pertence à conta
   `quantum-exec` antes de mandar qualquer coisa: um guardião falso aberto na conta do Flavio é dono de si mesmo e é
   recusado, mesmo que tenha lido a chave;
-- `proteger(handle, sid_cliente)`: troca a DACL da instância que espera conexão: só o dono (quantum-exec) tem
-  controle e só a conta do Flavio lê e escreve; usuários de rede são negados (equivale a recusar clientes remotos).
+- `liberar_pipe(endereco, sid_cliente)`: logo depois de criar o pipe, o guardião (dono) troca a DACL dele: dono
+  total, a conta do Flavio lendo e escrevendo e usuários de rede negados (recusa remotos);
+- `pid_do_servidor(handle)`: o agente confere que o processo do outro lado do pipe é o guardião registrado na
+  auditoria protegida (evento `guardiao_inicio`, campo `pid`).
 
 Fora do Windows, tudo devolve None/False: o guardião continua como na 02.2 (mesmo usuário), e o aviso diz isso.
 """
@@ -27,10 +29,16 @@ _SE_KERNEL_OBJECT = 6
 _OWNER_SECURITY_INFORMATION = 0x1
 _DACL_SECURITY_INFORMATION = 0x4
 _SDDL_REVISION_1 = 1
+_WRITE_DAC = 0x00040000
+_READ_CONTROL = 0x00020000
+_OPEN_EXISTING = 3
+_PROTECTED_DACL = 0x80000000
+_INVALID_HANDLE = 2 ** 64 - 1
 
 FUNCOES_USADAS = frozenset({
     "LookupAccountNameW", "ConvertSidToStringSidW", "GetSecurityInfo",
-    "ConvertStringSecurityDescriptorToSecurityDescriptorW", "SetKernelObjectSecurity", "LocalFree",
+    "ConvertStringSecurityDescriptorToSecurityDescriptorW", "LocalFree",
+    "GetSecurityDescriptorDacl", "CreateFileW", "SetSecurityInfo", "CloseHandle", "GetNamedPipeServerProcessId",
 })
 
 
@@ -101,8 +109,12 @@ def sddl_pipe(sid_cliente):
     return "D:P(D;;GA;;;NU)(A;;GA;;;OW)(A;;GRGW;;;%s)" % sid_cliente
 
 
-def proteger(handle, sid_cliente):
-    """Aplica `sddl_pipe` ao handle. Devolve True se aplicou."""
+def liberar_pipe(endereco, sid_cliente):
+    """Troca a DACL do pipe `endereco` recém-criado pelo guardião: dono total, a conta do Flavio lendo e
+    escrevendo, rede negada. O Python cria o pipe com a segurança padrão (Everyone só lê) e sem `WRITE_DAC` no
+    handle do servidor; por isso o guardião, que é o dono, abre o próprio pipe só com `WRITE_DAC` e troca a DACL
+    (a DACL é do pipe, vale para todas as instâncias). Essa conexão de serviço é fechada na hora e o guardião a
+    descarta no aperto de mão. Devolve True se aplicou."""
     if not disponivel():
         return False
     ctypes, wintypes, advapi32, kernel32 = _bibliotecas()
@@ -111,9 +123,34 @@ def proteger(handle, sid_cliente):
             sddl_pipe(sid_cliente), _SDDL_REVISION_1, ctypes.byref(psd), None):
         return False
     try:
-        return bool(advapi32.SetKernelObjectSecurity(wintypes.HANDLE(handle), _DACL_SECURITY_INFORMATION, psd))
+        presente, padrao = wintypes.BOOL(), wintypes.BOOL()
+        pacl = ctypes.c_void_p()
+        if not advapi32.GetSecurityDescriptorDacl(psd, ctypes.byref(presente), ctypes.byref(pacl),
+                                                  ctypes.byref(padrao)) or not presente.value:
+            return False
+        kernel32.CreateFileW.restype = wintypes.HANDLE
+        handle = kernel32.CreateFileW(endereco, _WRITE_DAC | _READ_CONTROL, 0, None, _OPEN_EXISTING, 0, None)
+        if handle is None or handle == _INVALID_HANDLE:
+            return False
+        try:
+            erro = advapi32.SetSecurityInfo(wintypes.HANDLE(handle), _SE_KERNEL_OBJECT,
+                                            _DACL_SECURITY_INFORMATION | _PROTECTED_DACL, None, None, pacl, None)
+            return erro == 0
+        finally:
+            kernel32.CloseHandle(wintypes.HANDLE(handle))
     finally:
         kernel32.LocalFree(psd)
+
+
+def pid_do_servidor(handle):
+    """Número do processo que atende o pipe do outro lado, ou None."""
+    if not disponivel():
+        return None
+    ctypes, wintypes, advapi32, kernel32 = _bibliotecas()
+    pid = wintypes.ULONG()
+    if not kernel32.GetNamedPipeServerProcessId(wintypes.HANDLE(handle), ctypes.byref(pid)):
+        return None
+    return pid.value
 
 
 ARQUIVO_CLIENTE = "cliente_sid.txt"
@@ -129,13 +166,3 @@ def ler_sid_cliente(pasta):
     except (OSError, ValueError):
         return None
     return texto
-
-
-def handles_em_espera(listener):
-    """Instâncias do pipe que esperam conexão no `multiprocessing.connection.Listener` do Windows
-    (`PipeListener._handle_queue`, detalhe interno do Python 3.x; se mudar, devolve [] e o guardião não abre)."""
-    try:
-        fila = listener._listener._handle_queue
-    except AttributeError:
-        return []
-    return list(fila) if isinstance(fila, list) else []

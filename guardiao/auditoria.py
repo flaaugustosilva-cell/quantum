@@ -224,6 +224,21 @@ def conferir_somente_leitura(pasta=PASTA_PADRAO):
     return info
 
 
+def pid_do_guardiao(pasta=PASTA_PADRAO):
+    """02.3 (P9): o `pid` do último `guardiao_inicio` da auditoria (que só o guardião isolado grava), ou None.
+    Só lê."""
+    try:
+        linhas, _pedaco = _ler_linhas(os.path.join(os.path.abspath(pasta), ARQUIVO))
+    except OSError:
+        return None
+    for linha in reversed(linhas):
+        ev = _evento_valido(linha)
+        if ev is not None and ev.get("tipo") == "guardiao_inicio":
+            pid = ev.get("pid")
+            return pid if isinstance(pid, int) and not isinstance(pid, bool) and pid > 0 else None
+    return None
+
+
 class Auditoria:
     """JSONL só de acréscimo com `seq`, `fsync` e recuperação de linha cortada. Uma instância por pasta."""
 

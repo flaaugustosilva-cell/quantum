@@ -100,9 +100,9 @@ def _abrir_conexao(endereco, familia, chave, tempo):
         if con is None:
             caixa["desistiu"] = True
             raise ConnectionError("o guardião não respondeu ao aperto de mão")
-    if endereco == ENDERECO_ISOLADO and not dono_confere(con):
+    if endereco == ENDERECO_ISOLADO and not (dono_confere(con) and servidor_confere(con)):
         con.close()
-        raise ConnectionError("o canal não pertence à conta do guardião (%s): recusado" % dacl.CONTA_GUARDIAO)
+        raise ConnectionError("o canal não é do guardião isolado (%s): recusado" % dacl.CONTA_GUARDIAO)
     return con
 
 
@@ -125,6 +125,23 @@ def dono_confere(con, sid_esperado=None, ler_dono=None):
     except Exception:
         return False
     return atual == sid_esperado
+
+
+def servidor_confere(con, pid_esperado=None, ler_pid=None):
+    """02.3 (P9): o processo do outro lado do pipe precisa ser o guardião registrado na auditoria protegida
+    (`guardiao_inicio`, campo `pid`, numa pasta que só `quantum-exec` grava). Assim, uma instância do pipe aberta
+    por outro programa da conta do Flavio é recusada mesmo com a chave."""
+    if pid_esperado is None:
+        if not dacl.disponivel():
+            return True
+        pid_esperado = A.pid_do_guardiao()
+        if pid_esperado is None:
+            return False
+    try:
+        atual = (ler_pid or dacl.pid_do_servidor)(con.fileno())
+    except Exception:
+        return False
+    return atual == pid_esperado
 
 
 class _Canal:

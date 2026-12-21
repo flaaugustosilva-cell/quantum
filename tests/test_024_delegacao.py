@@ -228,7 +228,8 @@ class TestIsolamento023(unittest.TestCase):
             self.skipTest("só fora do Windows")
         self.assertIsNone(dacl.sid_da_conta())
         self.assertIsNone(dacl.dono(0))
-        self.assertFalse(dacl.proteger(0, "S-1-5-21-1-2-3-1001"))
+        self.assertFalse(dacl.liberar_pipe(r"\\.\pipe\x", "S-1-5-21-1-2-3-1001"))
+        self.assertIsNone(dacl.pid_do_servidor(0))
 
     def test_sddl_so_aceita_sid(self):
         from guardiao import dacl
@@ -329,4 +330,35 @@ class TestDonoSoNoCanalIsolado(unittest.TestCase):
         import porta_guardiao as PG
         self.assertEqual(PG.ENDERECO_ISOLADO, r"\\.\pipe\quantum-guardiao-isolado")
         texto = open(PG.__file__, encoding="utf-8").read()
-        self.assertIn("if endereco == ENDERECO_ISOLADO and not dono_confere(con):", texto)
+
+
+class TestServidorDoCanal(unittest.TestCase):
+    def test_pid_do_guardiao_na_auditoria(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(A.pid_do_guardiao(tmp))
+            aud = A.Auditoria(tmp)
+            aud.registrar("guardiao_inicio", {"versao": "qg/2", "pid": 111})
+            aud.registrar("guardiao_inicio", {"versao": "qg/2", "pid": 222})
+            aud.registrar("desconexao")
+            self.assertEqual(A.pid_do_guardiao(tmp), 222)
+            aud.registrar("guardiao_inicio", {"versao": "qg/2", "pid": True})
+            self.assertIsNone(A.pid_do_guardiao(tmp))
+
+    def test_servidor_confere(self):
+        import porta_guardiao as PG
+
+        class Con:
+            def fileno(self):
+                return 7
+        self.assertTrue(PG.servidor_confere(Con(), 222, ler_pid=lambda h: 222))
+        self.assertFalse(PG.servidor_confere(Con(), 222, ler_pid=lambda h: 333))
+        self.assertFalse(PG.servidor_confere(Con(), 222, ler_pid=lambda h: None))
+
+    def test_porta_confere_os_dois_no_canal_isolado(self):
+        import porta_guardiao as PG
+        texto = open(PG.__file__, encoding="utf-8").read()
+        self.assertIn("if endereco == ENDERECO_ISOLADO and not (dono_confere(con) and servidor_confere(con)):", texto)
+
+    def test_inicio_registra_o_pid(self):
+        texto = open(os.path.join(os.path.dirname(S.__file__), "servidor.py"), encoding="utf-8").read()
+        self.assertIn('"pid": os.getpid()', texto)

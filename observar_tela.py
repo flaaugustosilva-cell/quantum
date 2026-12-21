@@ -195,7 +195,7 @@ def _enviar_pela_ponte(mensagens, imagem):
     import httpx
     from ferramentas import conta_pc
 
-    chave = conta_pc.carregar_aparelho()
+    chave, _criada = conta_pc.carregar_aparelho()  # devolve (chave, criada_agora)
     url = conta_pc.ler_ponte()
     if not url:
         raise ErroCaptura("Este PC ainda não está ligado à ponte (falta o pareamento do P6).")

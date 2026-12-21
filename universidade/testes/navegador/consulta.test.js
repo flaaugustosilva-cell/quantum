@@ -21,6 +21,7 @@ test('Q encontra aulas sem rede e preserva os cinco registros do aparelho', asyn
     await p.locator('#up-q #campo').fill('Popper');
     await p.locator('#up-q #buscar').click();
     assert.match(await p.locator('#up-q #log').innerText(), /cisne negro/);
+    await p.locator('#up-q #mais').click();
     await p.locator('#up-q #aula').selectOption('0');
     await p.locator('#up-q #quiz').click();
     assert.match(await p.locator('#up-q #log').innerText(), /M01.U01/);

@@ -1,0 +1,13 @@
+trechos 396
+ERROU Um trem parado pode parecer que se move? => achou [
+  ' Movimento aparente: a percepção não corresponde ao que acontece. Como no Sol "nascendo", a sensação'
+] 
+ERROU O relógio parado que marca a hora certa é conhecimento? => nada [] PERTO Conhecimento empírico: Saber que vem da experiência do dia a dia.
+ok O que é consciência? => nada [] PERTO Idealismo: Correntes que dão papel fundamental à mente, às ideias ou à consciência na realidade.
+ok O que é memória? => futura [] PERTO : Há um indício num grupo pequeno; precisa de mais estudos. Conclusão proporcional: afirmar 
+ok O que é linguagem? => futura [] PERTO Interpretação: Significado dado ao que percebemos, influenciado por conhecimentos prévios, linguagem e cu
+ERROU Quem foi Napoleão? => achou [
+  ' Estética: "mais gostosa" é juízo de gosto. Investiga-se por experiência, interpretação e critérios '
+] 
+ok O que é tempo? => futura [] PERTO : "E": as três condições (crença, verdade e justificação) precisam valer ao mesmo tempo.
+aulas 13/15 fora 14/15

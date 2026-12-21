@@ -237,3 +237,13 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
   "características de X" não achava X, e a tela passa a mostrar o verbete mais próximo. Regressão: 17/20 e 15/20. Não é avaliação nova.
 - Página conferida a 375 px: sem rede, sem gravação, HTML digitado não executa. Não testado: celular real e leitor de tela.
 - Observação: a página mostra respostas de perguntas e exercícios das aulas, que hoje o App só revela no estudo.
+
+## 24. Consulta às aulas dentro do App, em ramo (21/12/2026)
+- O Flavio autorizou introduzir o sistema no App. Ramo `claude/app-consulta-aulas` do QUANTUM, `99ebaa5`, sobre a `main` `46c41f7`. **Não juntado e não publicado.**
+- `app/consulta-aulas.js` monta a base com o que o App já carrega; unidade nova entra sozinha. O botão Q fica com a pergunta e Enviar; resumo, perguntas e pistas ficam em "Revisar uma aula".
+- Durante "Revisar (sem consultar)", respostas de perguntas e exercícios não aparecem.
+- "O que é o pensamento?" (print do Flavio) deixou de trazer trecho solto: diz que as aulas ainda não explicam.
+- Avaliação com 30 perguntas novas, uma rodada, em `778ee46`: 13/15 nas aulas, 14/15 fora. Uma das duas falhas era gabarito mal escrito por mim: a resposta estava certa.
+  A falha de fora ("Napoleão" lido como "Nápoles") foi corrigida depois; regressão 15/15 fora.
+- Testes: unidade do App 82/82; suíte Python 3.432, 10 pulados, VERIFICADO; exportação simulada sem vazamento. Testes de navegador do App só rodam no CI, resultado não confirmado.
+  Sem revisão independente: nenhum arquivo governado mudou.

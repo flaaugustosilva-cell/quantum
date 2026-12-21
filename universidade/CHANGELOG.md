@@ -1,5 +1,21 @@
 # Histórico de mudanças
 
+## M01.U01 · piloto v2 com o conteúdo auditado (21/12/2026)
+
+- A trilha da M01.U01 traz o caderno novo, auditado: diagnóstico, aula em 5 blocos + fundamentos (cada bloco abre depois
+  da resposta do anterior), exercício R/I com justificativa antes e retorno no fim, materiais com trecho indicado e
+  alternativa sem internet, laboratório com 5 condições, síntese com idiomas e debate, avaliação.
+- **Rascunho salvo sozinho** enquanto você escreve; vira resposta original só ao tocar em Guardar.
+- **Pistas graduais** (uma por vez) ficam registradas como ajuda. Na avaliação não há pistas.
+- **Para consultar**: história, mapa conceitual em texto, glossário, oito perguntas, debate e tabela de idiomas.
+- Materiais externos avisam "Precisa de internet"; complementares aparecem como opcionais.
+- O resumo para avaliação traz versão, materiais estudados, respostas originais e correções, evidências do laboratório e
+  evidências por objetivo, síntese, dúvidas e ajudas. O Acompanhamento mostra a tarefa de cada revisão (1, 7, 30, 90).
+- Recuperações A–F; aprofundamento com óptica (copo plano × redondo) e transferência como treino.
+- Os registros do piloto v1 continuam guardados e aparecem em "Registros de piloto guardados". Nada foi apagado.
+- Correção: na primeira visita, avaliar, concluir e revisar pelo Acompanhamento não faziam nada; agora funcionam.
+- 4 materiais novos entram na Biblioteca **em revisão**, à espera da aprovação.
+
 ## Botão Q · pergunte a todas as aulas (21/12/2026)
 
 - No modo **Minhas aulas**, a tela fica só com a pergunta e **Enviar**. Resumo, "Me pergunte" e pistas continuam, atrás de

@@ -1,0 +1,106 @@
+# M01.U01 · Pareceres científico e pedagógico, e relatório do piloto v2
+
+21/12/2026 · Claude Code (Opus 5.5), a pedido do Flavio. **Só no repositório privado** (não vai para o espelho público).
+Entradas: caderno do estudante, guia de auditoria e guia reservado do avaliador (ChatGPT, 21/12/2026) e dossiê
+científico (Gemini, 21/12/2026). O guia reservado **não** entrou no app: casos, chaves e rubricas ficam com o avaliador.
+
+Conferência própria nas fontes abertas em 21/12/2026 (não vale a concordância entre IAs): página da SciELO de Baldo e
+Haddad (seções, licença, frases sobre Helmholtz e os três tipos de ilusão); Michael Bach, Müller-Lyer, Hollow-Face e
+Adelson (interações e datas); OpenStax, *University Physics* v. 3, seção 2.3 (fórmula da profundidade aparente,
+hipóteses e licença); National Eye Institute (*How the Eyes Work*); Macedo Junior e de Jesus, RBEF 2017 (título, DOI,
+licença CC BY 4.0 e conteúdo); existência e duração do vídeo de Simons por páginas que o indicam. A página de Rossini e
+Galera (SciELO) não abriu. Nenhum texto foi lido inteiro pela auditoria: a extensão conferida está anotada em cada material.
+
+## 1. Parecer científico
+
+| Item | Decisão | Justificativa |
+|---|---|---|
+| Estímulo, percepção e inferência (seç. 03, bloco A) | **Aprovado** | Distinção didática sustentada por manuais (OpenStax 5.1). |
+| Sensação × percepção (glossário) | **Corrigido** | Acrescentada a nota de que a fronteira é didática; manuais chamam sensação de detecção pelos receptores. |
+| Da luz ao relato: córnea, cristalino, pupila, cones e bastonetes, transdução, ganglionares, tálamo, córtex | **Aprovado** | Conferido com NEI (trajeto e fotorreceptores); tálamo e córtex são conteúdo padrão de neurociência (Bear et al., só metadados conferidos pelo Gemini). |
+| Refração: normal, afastamento ao sair da água, incidência perpendicular sem desvio | **Aprovado e corrigido** | Correto. Acrescentada a reflexão interna total (sugestão do Gemini, confirmada em Macedo Junior e de Jesus). |
+| Profundidade aparente 12 ÷ 1,33 ≈ 9,0 cm | **Aprovado** | OpenStax 2.3 (eq. h_i = (n₂/n₁)·h_o, pequenos ângulos, interface plana); 9,02 cm, arredondado a 9,0. Caderno já declara as hipóteses. |
+| Copo curvo invalida o modelo plano | **Aprovado** | Macedo Junior e de Jesus (2017) tratam exatamente esse erro dos livros didáticos. |
+| Câmera e régua: limites dos instrumentos | **Aprovado** | Coerente; a resposta-modelo do laboratório diz que a régua não descarta deformação durante a imersão. |
+| Debate sobre expectativa × percepção | **Aprovado** | Formulação prudente; compatível com Firestone e Scholl (2016) × Clark (2013) citados pelo Gemini. |
+| Tarefa das letras, B/13 | **Aprovado** | Exemplo criado; não extrapola percentuais (G05). |
+| História: Ibn al-Haytham, Snell e Descartes, Helmholtz, Simons e Chabris 1999 | **Corrigido** | Ibn Sahl ganhou a própria linha, com o século X (Rashed, 1990, via Gemini; só metadados). |
+| Glossário: 12 raízes | **Pendente** | Plausíveis, mas não conferidas em dicionário etimológico (Houaiss ou Cunha). Nota na tela. |
+| Idiomas: 一支, 看起来, 知觉, 注意力 | **Corrigido** | Nota do 一 → yì antes de 支; 看起来 com 来 átono (kàn qǐlai). |
+| Revisões 1/7/30/90 | **Aprovado como heurística** | Recuperação e espaçamento são consolidados (Roediger e Karpicke 2006; Cepeda et al. 2006), mas a grade é escolha local. O app já permite ajustar. |
+| Transferência: som, Sol, tamanho aparente | **Aprovado** | Aviso de não olhar para o Sol mantido. |
+| Gemini: "Amir e Firestone 2025" | **Aprovado só como contexto** | A página de Bach cita o estudo; não entrou no texto do estudante. |
+| Gemini: DIV-01 (ComCiência, "mais de 80% da percepção") | **Rejeitado** | Estimativa popular sem lastro. |
+| Gemini: filmes e documentários comerciais | **Rejeitado como obrigatório** | Dependem de assinatura; Rashomon segue opcional como já estava. |
+| Gemini: Rossini e Galera (2006), Pinheiro e Rossini (2012) | **Pendente** | Página não abriu nesta auditoria; ficam como referência do professor. |
+| Gemini: OpenStax Psychology/Physics como leitura do estudante | **Rejeitado para o estudante** | Em inglês (regra de 11/12) e a licença proíbe ingestão por IA; serve como referência do professor. |
+
+## 2. Parecer pedagógico
+
+- **Pergunta, objetivos e meta preservados:** O1, O2, O3, meta D3, sem média compensatória (avaliação textual e
+  resumo dizem isso).
+- **Estrutura de 7 etapas preservada**, com os mesmos IDs: Diagnóstico → Aula → Exercício → Materiais → Laboratório →
+  Síntese, dúvida e debate (agora com idiomas) → Avaliação e devolutiva. Nenhuma página ou menu novo.
+- **Alinhamento:** cada etapa diz o objetivo e a evidência; o resumo agrupa as evidências por objetivo. O1 aparece em
+  diagnóstico, aula (A, B, F), exercício, laboratório e Adelson; O2 em aula (C, D), exercício, Simons e máscara; O3 em
+  aula (E, G, H), demonstração com régua e laboratório.
+- **Previsão antes da explicação:** aula em blocos que só abrem depois da resposta; fundamentos no fim; resposta-modelo
+  do laboratório só depois de todas as partes; retorno do exercício só depois das seis escolhas e das justificativas.
+- **Três caminhos:** principal (7 etapas); aprofundamento (dois relatos, óptica com copo plano × redondo, idiomas,
+  Abath, transferência como treino); recuperação A (aparece com erro no exercício) e B–F (sempre disponíveis).
+- **Ajuda separada da autonomia:** pistas graduais do app viram ajuda registrada; o pedido ao Q é registrado pelo
+  estudante; a etapa de avaliação não tem pistas nem tutoria.
+- **Domínio:** nunca é dado pelo app; D3+ exige evidência de tarefa inédita sem ajuda (regra existente, testada).
+- **Tempo:** 5 + 10 (aula) + 8 + 27 + 25 + 15 = 90 min de referência, como no caderno; avaliação depois.
+- **Conferência do guia de auditoria:** previsões antes das explicações ✓; alternativa interna sem fonte externa ✓;
+  nenhuma chave final no app ✓; original, correção, ajuda e aplicação independente separadas ✓; devolutiva por
+  objetivo ✓; piloto não desbloqueia M01.U02 ✓; decisões de curadoria documentadas aqui ✓.
+
+## 3. Alterações implementadas (piloto v2)
+
+- `conteudo/percursos/M01.U01.js`: versão 2 (piloto), conteúdo do caderno auditado; v1 fica guardada no aparelho.
+- `app/percurso.js`: blocos progressivos, "Para consultar" (história, mapa em texto, glossário, oito perguntas, idiomas,
+  debate), pistas graduais registradas como ajuda, pedido de tutoria ao Q, justificativa antes das escolhas e retorno
+  no fim, campos opcionais, rascunho salvo sozinho, aviso "Precisa de internet", trecho indicado, tarefa de cada
+  revisão, resumo com versão, materiais estudados, evidências por objetivo, síntese, dúvidas e ajudas.
+- **Correção de defeito antigo:** sem etapa aberta (primeira visita), as ações do Acompanhamento (avaliar, concluir,
+  revisar) eram ignoradas em silêncio. Agora valem para a unidade mostrada.
+- `app/universidade.js`: liga o rascunho automático. `fonte/universidade.css`: estilos; tabela vira fichas no celular.
+- `fonte/build_app.py`: recusa campo repetido e pistas na avaliação.
+- Biblioteca: 4 materiais novos **em revisão (D)**, sem mexer nos 46 aprovados.
+
+## 4. Materiais
+
+| Material | Situação |
+|---|---|
+| pc-ilusoes (Baldo e Haddad, 2003) | Essencial, só o trecho indicado (12–15 min); alternativa interna: Fundamentos. Licença CC BY-NC 4.0: só link. |
+| pc-muller-lyer (Bach) | Essencial, 8 min; alternativa em papel. Sem aviso de licença: só link. |
+| pc-simons-atencao (vídeo) | Novo, opcional, em revisão: vídeo não assistido; inglês fora da regra de 11/12. |
+| pc-bach-mascara, pc-bach-adelson | Novos, opcionais, em revisão: exceção de idioma precisa do Flavio; conferir no celular. |
+| pc-macedo-refracao (RBEF 2017) | Novo, aprofundamento, em revisão (CC BY 4.0, conferido). |
+| pc-v-sensacao (vídeo) | Saiu do percurso v2 (reconferência pendente); continua na Biblioteca. |
+| pc-abath | Aprofundamento; seção a delimitar (pendente). |
+| Cópias offline de textos externos | **Nenhuma.** O que funciona sem internet é o texto do caderno, escrito para o app. |
+
+## 5. QUANTUM (o que existe e o que falta)
+
+Existe: botão Q com busca local nas aulas (o piloto fica fora de propósito) e modo IA opcional pela ponte do
+estudante, que mostra o envio antes. Implementado: pedido de tutoria copiado (regras de não dar resposta, etapa e
+objetivos; nenhuma resposta do estudante vai sozinha) e pistas graduais do app. **Pendente, não simulado:** o Q ler a
+etapa aberta sozinho (`contextoAtual`), registrar as intervenções automaticamente, consultar só os materiais aprovados
+da unidade, tutoria pelo QUANTUM do PC e bloqueio automático do Q durante a avaliação independente (hoje o app só
+retira pistas e tutoria da etapa de avaliação e orienta o estudante).
+
+## 6. Limitações conhecidas
+
+- Testes em Chromium (Playwright) com telas de 320, 390 e 1280 px; **nenhum teste em aparelho físico**, Safari/iOS,
+  Firefox ou leitor de tela.
+- O modo offline real (service worker) só funciona em https; nos testes foi conferida a lista de arquivos do cache e
+  a ausência de pedidos externos.
+- Raízes do glossário, vídeo de Simons e seção do Abath continuam pendentes. A curadoria final é do Flavio.
+
+## 7. Prontidão para aprovação oficial
+
+**Pronta para teste do estudante; não pronta para "aprovado".** Antes de trocar `estado` para `aprovado`: teste no
+celular pelo roteiro, decidir as exceções de idioma dos 3 materiais em inglês, conferir as raízes e o vídeo de Simons.
+A troca é uma linha; o oficial começa vazio e os pilotos ficam guardados (testado com dados fictícios).

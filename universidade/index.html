@@ -299,6 +299,26 @@ body {background:#eaeef6;color:#192039}
     .pc-iv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .pc-acomp .es-details, .pc-lab .es-urow { margin-top: 6px; }
     .pc-pendencias { margin: 4px 0; }
+    /* Piloto v2 de M01.U01 (21/12/2026): blocos da aula, consulta, pistas e rascunho automático */
+    .pc-blocos { display: flex; flex-direction: column; gap: 10px; }
+    .pc-bloco-aula { border-left: 4px solid #c7d2fe; padding: 2px 0 2px 12px; }
+    .pc-bloco-aula .es-text { max-width: 68ch; line-height: 1.6; }
+    .pc-bloco-lido { border-left-color: #99f6e4; }
+    .pc-consulta details, .pc-pistas, .pc-tutor { margin-top: 4px; }
+    .pc-fluxo { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+    .pc-fluxo li { background: #f8fafc; border-radius: 8px; padding: 4px 8px; }
+    .pc-tab-wrap { overflow-x: auto; }
+    .pc-tab { border-collapse: collapse; width: 100%; font-size: .88rem; }
+    .pc-tab th, .pc-tab td { border-bottom: 1px solid #e2e8f0; padding: 6px; text-align: left; vertical-align: top; }
+    @media (max-width: 560px) {
+      .pc-tab thead { display: none; } .pc-tab tr { display: block; border: 1px solid #e2e8f0; border-radius: 10px; margin: 6px 0; padding: 4px 8px; }
+      .pc-tab td { display: block; border: 0; padding: 2px 0; } .pc-tab td::before { content: attr(data-rot) ': '; font-weight: 700; color: #64748b; }
+    }
+    .pc-escolhida { border-color: #6366f1 !important; background: #eef2ff !important; color: #3730a3 !important; }
+    .pc-net { background: #eff6ff; color: #1e40af; }
+    .pc-rasc { align-self: center; }
+    .pc-depois { background: #f0fdfa; border-radius: 12px; padding: 8px 10px; }
+    .pc-rev-tarefa { background: #eef2ff; border-radius: 12px; padding: 8px 10px; border-top: 0; }
     .up-grupo { font-size: .9rem; font-weight: 800; color: #334155; margin: 14px 4px 4px; }
     #es-nav .es-nav-btn span { font-size: 11px; }
 
@@ -628,18 +648,18 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
   <script src="app/nucleo.js?v=3449f0b3db"></script>
   <script src="app/migracoes.js?v=07a3bd7c68"></script>
   <script src="conteudo/ids-legado.js?v=afddb28fa6"></script>
-  <script src="app/backup.js?v=8a67665e78"></script>
+  <script src="app/backup.js?v=785690af01"></script>
   <script src="conteudo/curriculo.js?v=f984b2b100"></script>
   <script src="conteudo/documentos.js?v=c89356377a"></script>
   <script src="conteudo/situacao.js?v=3ba0d2c8de"></script>
-  <script src="conteudo/complementos.js?v=a0ab77250f"></script>
+  <script src="conteudo/complementos.js?v=3e33bf093e"></script>
   <script src="conteudo/caderno.js?v=d2f81e4c8b"></script>
   <script src="conteudo/unidades/_registro.js?v=f961a74400"></script>
   <script src="conteudo/unidades/M01.U01.js?v=4af8719c22"></script>
   <script src="conteudo/unidades/M01.U02.js?v=1fd2b5be69"></script>
   <script src="conteudo/unidades/M01.U03.js?v=4331693a90"></script>
-  <script src="conteudo/materiais-decisoes.js?v=bc1490515a"></script>
-  <script src="conteudo/percursos/M01.U01.js?v=8ad33b97b5"></script>
+  <script src="conteudo/materiais-decisoes.js?v=c90eff76da"></script>
+  <script src="conteudo/percursos/M01.U01.js?v=6b767273f2"></script>
   <script>
   (function () {
     'use strict';
@@ -2179,9 +2199,9 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
   <script src="app/recomendacoes.js?v=70e72a7bb1"></script>
   <script src="app/libras.js?v=2c7d33d1e1"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
-  <script src="app/percurso.js?v=494aab8907"></script>
+  <script src="app/percurso.js?v=3db93d4c99"></script>
   <script src="app/conta.js?v=6f227ccdc5"></script>
-  <script src="app/universidade.js?v=79998a1128"></script>
+  <script src="app/universidade.js?v=093ae9b9df"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>
   <script src="app/consulta.js?v=99689cbf41"></script>

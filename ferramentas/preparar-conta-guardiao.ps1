@@ -32,7 +32,7 @@ if (-not (Get-LocalUser -Name $conta -ErrorAction SilentlyContinue)) {
 } else { Write-Host "Conta $conta já existe: mantida." }
 
 $programa = Join-Path $destino 'programa'
-foreach ($p in @($destino, $programa, (Join-Path $programa 'guardiao'), (Join-Path $programa 'dados_guardiao'), (Join-Path $programa 'dados'))) {
+foreach ($p in @($destino, $programa, (Join-Path $programa 'guardiao'), (Join-Path $programa 'dados_guardiao'), (Join-Path $programa 'dados'), (Join-Path $programa 'notas'))) {
     if (-not (Test-Path -LiteralPath $p)) { New-Item -ItemType Directory -Path $p | Out-Null }
 }
 foreach ($f in @('iniciar_guardiao.py', 'autorizacao.py', 'caminhos_dados.py', 'notas.py', 'porta_acao.py')) {

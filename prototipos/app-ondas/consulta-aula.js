@@ -3,15 +3,22 @@
 (raiz => {
   'use strict';
   const MAX_PERGUNTA = 500;
-  const GRANDEZAS = { v: 'velocidade', f: 'frequencia', l: 'comprimentos?(?: de onda)?|lambda|λ' };
-  const NUMERO = '(\\d+(?:[.,]\\d+)?)\\s*(km/h|km/s|m/s|khz|mhz|hz|cm|mm|m)\\b';
+  const GRANDEZAS = { v: 'velocidade|rapidez', f: 'frequencia', l: 'comprimentos?(?: de onda)?|tamanho da onda|lambda|λ' };
+  const NUMERO = '(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?)\\s*(km/h|km/s|m/s|khz|mhz|hz|cm|mm|m)\\b';
   const PASSA = new RegExp('\\bpass\\w+\\s+(?:de\\s+' + NUMERO + '\\s+)?(?:para|a)\\s+' + NUMERO);
   const MUDANCAS = [
     [/\b(?:dobr|duplic)\w*/, '2'], [/\btriplic\w*/, '3'], [/\bquadruplic\w*/, '4'],
     [/\bmetade\b/, '1/2'], [/\bum terco\b/, '1/3'], [/\bum quarto\b/, '1/4'],
-    [/\b(?:constante|fix[ao]|nao mud\w+|nao vari\w+|permanec\w+|mant\w+|a mesma|o mesmo)\b/, '1']
+    [/\b(?:constante|fix[ao]|igual|inalterad[ao]|nao mud\w+|nao vari\w+|nao se alter\w+|permanec\w+|mant\w+|a mesma|o mesmo)\b/, '1']
   ];
-  const PERGUNTA = /\b(?:qual|quanto|quantas|o que|como|calcule|determine|encontre|em que)\b/;
+  const PERGUNTA = /\b(?:qual|quais|quanto|quantas|o que|como|calcule|determine|encontre|em que|ache|descubra|obtenha|preciso|quero)\b|^\s*(?:(?:e|a|com|em)\s+)?que\b/;
+  // Verbo logo antes da grandeza: "se eu quadruplicar a frequência", "mantendo a velocidade".
+  const ANTES = [[/\b(?:dobr|duplic)\w*\s+(?:a|o)?\s*$/, '2'], [/\btriplic\w*\s+(?:a|o)?\s*$/, '3'], [/\bquadruplic\w*\s+(?:a|o)?\s*$/, '4'], [/\bmant\w+\s+(?:a|o)?\s*$/, '1']];
+  const VEZES = /\b(\d{1,4}|duas|tres|quatro|cinco|dez) vezes (maior|menor)\b/;
+  const POR_EXTENSO = { duas: '2', tres: '3', quatro: '4', cinco: '5', dez: '10' };
+  const DITO = new RegExp('^\\s*(?:(?:da onda|do som|da luz|e|de|vale|for|igual a|=|:)\\s*){0,3}' + NUMERO);
+  const E_A = /^\s*e\s+(?:a|o)?\s*$/;
+  const decimal = n => (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(n) ? n.replaceAll('.', '') : n).replace(',', '.');
   const NOME_UNIDADE = { hz: 'Hz', khz: 'kHz', mhz: 'MHz' };
   const NOME = { v: 'velocidade', f: 'frequência', l: 'comprimento de onda', relacao: 'relação λ = v/f' };
   const UNIDADE = { v: 'm/s', f: 'Hz', l: 'm' };
@@ -41,21 +48,34 @@
   }
   function mudancasDe(trecho) {
     const lista = mencoes(trecho), saida = [];
-    let pendentes = [];
-    lista.forEach(([, fim, g], i) => {
-      const cauda = trecho.slice(fim, i + 1 < lista.length ? lista[i + 1][0] : trecho.length);
+    let pendentes = [], usado = 0, levado = null;
+    lista.forEach(([inicio, fim, g], i) => {
+      const limite = i + 1 < lista.length ? lista[i + 1][0] : trecho.length;
+      const cauda = trecho.slice(fim, limite), antes = trecho.slice(usado, inicio);
+      const verbo = ANTES.find(([p]) => p.test(antes));
+      levado = verbo ? verbo[1] : E_A.test(antes) ? levado : null;
+      usado = fim;
+      if (levado) { saida.push({ grandeza: g, fator: levado }); return; }
       pendentes.push(g);
       const passa = PASSA.exec(cauda);
       if (passa) {
-        const por = (momento, n, u) => saida.push({ grandeza: g, momento, valor: n.replace(',', '.'), unidade: NOME_UNIDADE[u] || u });
+        const por = (momento, n, u) => saida.push({ grandeza: g, momento, valor: decimal(n), unidade: NOME_UNIDADE[u] || u });
         if (passa[1]) por('inicial', passa[1], passa[2]);
         por('final', passa[3], passa[4]);
         pendentes = [];
         return;
       }
-      const achou = MUDANCAS.find(([p]) => p.test(cauda));
-      if (achou) { for (const p of pendentes) saida.push({ grandeza: p, fator: achou[1] }); pendentes = []; }
-      else if (!/^\s*e\s+(?:a|o)?\s*$/.test(cauda)) pendentes = [];
+      const dito = DITO.exec(cauda);
+      if (dito) { saida.push({ grandeza: g, momento: 'inicial', valor: decimal(dito[1]), unidade: NOME_UNIDADE[dito[2]] || dito[2] }); pendentes = []; return; }
+      const vezesQue = VEZES.exec(cauda), achou = MUDANCAS.find(([p]) => p.test(cauda));
+      let fator = achou ? achou[1] : null;
+      if (vezesQue) { const n = POR_EXTENSO[vezesQue[1]] || vezesQue[1]; fator = /^0+$/.test(n) ? null : vezesQue[2] === 'maior' ? n : '1/' + n; }
+      if (fator) {
+        // O verbo já foi usado por esta grandeza; não vale também para a seguinte.
+        if (/\b(?:dobr|duplic|triplic|quadruplic|mant)\w*\s+(?:a|o)?\s*$/.test(cauda)) usado = limite;
+        for (const p of pendentes) saida.push({ grandeza: p, fator });
+        pendentes = [];
+      } else if (!E_A.test(cauda)) pendentes = [];
     });
     return saida;
   }
@@ -67,15 +87,21 @@
       const q = PERGUNTA.exec(frase);
       let declaracao = q ? frase.slice(0, q.index) : frase, consulta = q ? frase.slice(q.index) : '';
       if (consulta) {
-        const se = /\b(?:se|quando|caso)\b/.exec(consulta);
-        if (se) { declaracao += ' ' + consulta.slice(se.index + se[0].length); consulta = consulta.slice(0, se.index); } else declaracao += ' ';
+        // "com", "para" e parecidas só começam uma declaração depois da grandeza pedida.
+        const alvos = mencoes(consulta), se = /\b(?:se|quando|caso)\b/.exec(consulta);
+        const depois = /\b(?:com|para|sendo|sabendo|dad[ao]s?|mantendo)\b/g;
+        depois.lastIndex = alvos.length ? alvos[0][1] : consulta.length;
+        const com = alvos.length ? depois.exec(consulta) : null;
+        const corte = Math.min(se ? se.index : consulta.length, com ? com.index : consulta.length);
+        declaracao += ' ' + consulta.slice(corte);
+        consulta = consulta.slice(0, corte);
         const m = mencoes(consulta);
-        if (m.length && alvo === null) { alvo = m[0][2]; forma = /o que|como|quantas|em que/.test(consulta) ? 'fator' : 'valor'; }
+        if (m.length && alvo === null) { alvo = m[0][2]; forma = /o que|como|quantas|em que|muda|varia/.test(consulta) ? 'fator' : 'valor'; }
       }
       mudancas.push(...mudancasDe(declaracao));
     }
     if (alvo === null) return null;
-    const final = mudancas.length > 0 || /\b(?:nov[ao]|final|depois)\b/.test(t);
+    const final = mudancas.some(m => m.momento !== 'inicial') || /\b(?:nov[ao]|final|depois)\b/.test(t);
     return { alvo, forma, momento: final ? 'final' : 'inicial', mudancas };
   }
 

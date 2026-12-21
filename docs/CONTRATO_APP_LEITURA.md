@@ -29,3 +29,11 @@ Função pura, no próprio aparelho: `UPConsultaAula.consultar(aula, pergunta, r
 
 ## Antes de entrar no App
 Aula M03.U08 auditada pelo Flavio, teste em navegador e celular, revisão, e decisão dele sobre a `main` e a publicação.
+
+## Versão 2 do intérprete (escrito antes do código e dos casos)
+- Motivo: 11 de 15 na primeira avaliação. Muda só a interpretação, igual em Python e JavaScript; cálculo e contrato não mudam.
+- Acrescenta: verbo antes da grandeza ("quadruplicar a frequência"), "igual" e "inalterada", "N vezes maior/menor", pedido sem pergunta
+  ("preciso achar a frequência"), "tamanho da onda" e "rapidez", valores ditos na própria pergunta e milhar com ponto ("300.000 km/s").
+- Valor da pergunta que contradiz a aula vira conflito; não substitui a aula em silêncio.
+- Os 63 casos já vistos servem só de regressão. **Avaliação nova:** 24 casos, 8 por condição, escritos depois do commit do código e rodados uma vez.
+- **Avanço:** pelo menos 7 de 8 por condição, zero número errado, zero fonte inventada e zero premissa retirada usada.

@@ -141,12 +141,13 @@ class Guardiao:
         self._ao_frear = ao_frear
         self._avisar = avisar or (lambda texto: None)
         self._tempo = tempo_autenticacao
+        # 02.3 (P9): com o SID da conta do Flavio, a DACL padrão deste processo passa a liberar só a ele (e ao
+        # próprio guardião) o canal criado a seguir. O Python não deixa trocar a DACL das instâncias depois.
+        self.protegido = bool(sid_cliente) and dacl.disponivel() and dacl.definir_dacl_padrao(sid_cliente)
+        if sid_cliente is not None and not self.protegido:
+            self._avisar("não consegui liberar o canal para a conta do Flavio (02.3); o agente não vai conectar")
         # 1) O pipe primeiro: se já houver um guardião neste endereço, falha aqui sem tocar em nada dele.
         self._listener = connection.Listener(endereco, family=familia)   # sem authkey: o aperto de mão é por conexão
-        self._sid_cliente = sid_cliente   # 02.3: SID da conta do Flavio; com ele, a instância em espera ganha DACL
-        self.protegido = self._proteger_espera()
-        if sid_cliente is not None and not self.protegido:
-            self._avisar("canal sem DACL própria (02.3): o agente ainda confere o dono do canal")
         try:
             # 2) Só então a auditoria (que pode pôr uma linha cortada em quarentena), a recuperação e a chave.
             self.auditoria = A.Auditoria(pasta)
@@ -161,7 +162,7 @@ class Guardiao:
             self._recusas = 0
             self.sem_desfecho = []
             self._fio = None
-            self.auditoria.registrar("guardiao_inicio", {"versao": P.VERSAO})
+            self.auditoria.registrar("guardiao_inicio", {"versao": P.VERSAO, "pid": os.getpid()})
             self._recuperar()
             self._chave = secrets.token_bytes(A.TAMANHO_CHAVE)
             # A chave só é gravada depois da auditoria aberta: sem auditoria, o guardião não atende.
@@ -235,18 +236,6 @@ class Guardiao:
                 self._enviar(ativa, "erro", id=None, erro="freio_acionado")
 
     # ------------------------------------------------------------------ conexões
-    def _proteger_espera(self):
-        """02.3: aplica a DACL (guardiao/dacl.py) às instâncias do pipe que esperam conexão. Só no Windows e só com
-        `sid_cliente`; senão devolve False e o guardião segue como na 02.2. A conferência decisiva é a do agente
-        (o dono do pipe precisa ser `quantum-exec`)."""
-        if self._sid_cliente is None or not dacl.disponivel():
-            return False
-        try:
-            fila = dacl.handles_em_espera(self._listener)
-            return bool(fila) and all(dacl.proteger(h, self._sid_cliente) for h in fila)
-        except Exception:
-            return False
-
     def _aceitar(self):
         while not self._parando.is_set():
             try:
@@ -256,7 +245,6 @@ class Guardiao:
                     return
                 time.sleep(0.05)
                 continue
-            self._proteger_espera()
             if self._parando.is_set():
                 bruta.close()
                 return

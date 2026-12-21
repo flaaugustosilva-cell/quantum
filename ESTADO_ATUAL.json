@@ -21,7 +21,7 @@
  },
  "marcos": {
   "M0": "concluido, com lacunas: PRs privados e copias pessoais",
-  "M1": "concluido com ressalvas: 02.3 validada por declaracao do Flavio (P9 passou, 2026-12-21); guardiao instalado uma versao atras em delegacao.py; sem copia fora do PC; TEIA nativa indisponivel",
+  "M1": "concluido com ressalvas: 02.3 validada por declaracao do Flavio (2026-12-21); guardiao instalado igual a main 0d75295; sem copia fora do PC; TEIA nativa indisponivel",
   "M2": "parcial: piloto de leitura em texto; falta App, autenticacao e offline",
   "M3": "nao iniciado; v101 sem autorizacao",
   "M4": "nao iniciado",
@@ -62,6 +62,6 @@
   "sem GCC/OpenMP",
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "declaracao do P9 reconciliada com o Git e com o codigo instalado do guardiao",
- "proxima_acao_segura": "Desenhar o contrato de leitura do App com a configuracao B; o Flavio repete o passo 1 do roteiro P9 para atualizar o guardiao"
+ "ultima_acao_confirmada": "codigo do guardiao instalado conferido: 12 de 12 arquivos iguais a main",
+ "proxima_acao_segura": "Desenhar o contrato de leitura do App com a configuracao B; o Flavio testa o agir em janela sem dados"
 }

@@ -139,3 +139,5 @@ Para recuperar um repositório: `git clone --mirror <pacote>.bundle <pasta>`.
   O efeito é pequeno, pois `tela` também não está entre as categorias delegáveis e seria recusada. Repetir o passo 1 do roteiro corrige.
 - O roteiro testa notas, delegação e recusa de guardião falso. Ele não testa o `agir`.
 - M1 fica concluído com ressalvas: guardião a atualizar, sem cópia fora do PC e TEIA nativa indisponível.
+
+Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardião instalado ficaram iguais aos da `main` `0d75295`. A ressalva sobre o guardião está encerrada.

@@ -74,6 +74,7 @@ PROIBIDOS = frozenset({
     "verificar desligado", "corrigir rota", "pensar ligado",
     "pensar desligado", "planejar ligado", "planejar desligado", "usar local", "usar nuvem",
     "usar groq", "usar automatico", "usar modelo", NOME_DO_COMANDO, "sugerir frase",
+    "fila",  # P11: lê pedidos do celular (só digitado pelo Flavio)
     "tela",  # P10: envia uma captura da tela para fora do PC (só digitada pelo Flavio)
 })
 

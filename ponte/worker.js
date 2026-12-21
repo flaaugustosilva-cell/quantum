@@ -502,6 +502,54 @@ async function cofre(pedido, env, permitida, origemOk, agora) {
   return resposta({ versao: VERSAO, gravado: true, cofre_versao: versao }, 200, permitida);
 }
 
+// ---------------------------------------------------------------- fila celular → PC (P11, 21/12/2026)
+// O celular deixa um pedido curto CIFRADO com a chave da conta (mesmo formato qc/1); o PC lê, mostra ao Flavio e
+// só faz o que ele aprovar (porta única + guardião). A ponte não lê, não executa e apaga sozinha depois de 24 h.
+// Mesma ligação KV do cofre (env.COFRE), chave própria. KV não é atômico: dois pedidos no mesmo instante podem
+// perder um (o celular mostra "enviado"; se sumir, é só mandar de novo), e por até ~60 s um pedido já apagado pode
+// reaparecer no PC (o Flavio vê a data e responde nao) — riscos aceitos para pedidos de estudo.
+export const FILA = Object.freeze({ chave: 'fila/v1', max: 20, maxC: 8000, validadeMs: 24 * 3600 * 1000, maxBytes: 16000 });
+
+async function fila(pedido, env, permitida, origemOk, agora) {
+  if (pedido.method !== 'GET' && pedido.method !== 'POST') return erro('metodo', 'Use GET ou POST.', 405, permitida);
+  if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);
+  if (env.PONTE_LIGADA !== 'sim') return erro('ponte_desligada', 'A ponte está desligada.', 503, permitida);
+  if (!env.COFRE || typeof env.COFRE.get !== 'function') return erro('cofre_sem_configuracao', 'A cópia central ainda não foi ligada na ponte.', 503, permitida);
+  let bruto = '';
+  if (pedido.method === 'POST') {
+    const declarado = Number(pedido.headers.get('content-length'));
+    if (Number.isFinite(declarado) && declarado > FILA.maxBytes) return erro('muito_grande', 'Pedido grande demais.', 413, permitida);
+    bruto = await lerComTeto(pedido, FILA.maxBytes);
+    if (bruto === null) return erro('muito_grande', 'Pedido grande demais.', 413, permitida);
+  }
+  const aut = await autorizado(pedido, env, bruto, agora);
+  if (aut && aut.hora) return erro('hora_errada', 'O relógio deste aparelho está diferente da hora certa.', 401, permitida);
+  if (!aut) return erro('nao_autorizado', 'Este aparelho não está autorizado.', 401, permitida);
+  if (!(await dentroDoLimite('fila:' + aut.impressao, env, agora))) return erro('limite', 'Muitos pedidos seguidos. Espere um minuto.', 429, permitida);
+  let itens = [];
+  try { itens = JSON.parse((await env.COFRE.get(FILA.chave)) || '[]'); } catch (e) { itens = []; }
+  if (!Array.isArray(itens)) itens = [];
+  itens = itens.filter(i => i && typeof i.id === 'string' && agora - Date.parse(i.em) < FILA.validadeMs);
+  if (pedido.method === 'GET') return resposta({ versao: VERSAO, fila: itens }, 200, permitida);
+  let corpo;
+  try { corpo = JSON.parse(bruto); } catch (e) { return erro('json', 'Pedido inválido.', 400, permitida); }
+  if (corpo && corpo.acao === 'apagar') {
+    const ids = Array.isArray(corpo.ids) ? corpo.ids.filter(x => typeof x === 'string').slice(0, FILA.max) : [];
+    const resto = itens.filter(i => !ids.includes(i.id));
+    await env.COFRE.put(FILA.chave, JSON.stringify(resto));
+    return resposta({ versao: VERSAO, apagados: itens.length - resto.length }, 200, permitida);
+  }
+  if (!corpo || corpo.acao !== 'pedir') return erro('formato', 'Ação desconhecida.', 400, permitida);
+  const dados = corpo.dados;
+  if (!dados || typeof dados !== 'object' || dados.f !== COFRE.formato || typeof dados.iv !== 'string' || typeof dados.c !== 'string'
+      || !/^[A-Za-z0-9_-]{16}$/.test(dados.iv) || !/^[A-Za-z0-9_-]+$/.test(dados.c) || dados.c.length > FILA.maxC) return erro('formato', 'Pedido em formato desconhecido.', 400, permitida);
+  if (itens.length >= FILA.max) return erro('fila_cheia', 'Já há 20 pedidos esperando o PC. Abra o QUANTUM no PC e digite "fila".', 429, permitida);
+  const id = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+  itens.push({ id, em: new Date(agora).toISOString(), dados: { f: dados.f, iv: dados.iv, c: dados.c, z: dados.z ? 1 : 0 } });
+  await env.COFRE.put(FILA.chave, JSON.stringify(itens));
+  return resposta({ versao: VERSAO, id, esperando: itens.length }, 200, permitida);
+}
+
 export async function atender(pedido, env, opcoes = {}) {
   const buscar = opcoes.buscar || fetch;
   const agora = opcoes.agora || Date.now();
@@ -520,6 +568,7 @@ export async function atender(pedido, env, opcoes = {}) {
   if (caminho === '/v1/estado') return estado(pedido, env, permitida, origemOk, agora);
   if (caminho === '/v1/diagnostico') return diagnostico(pedido, env, permitida, origemOk, agora, buscar);
   if (caminho === '/v1/cofre') return cofre(pedido, env, permitida, origemOk, agora);
+  if (caminho === '/v1/fila') return fila(pedido, env, permitida, origemOk, agora);
   if (caminho !== '/v1/conversa') return erro('nao_encontrado', 'Caminho desconhecido.', 404, permitida);
   if (pedido.method !== 'POST') return erro('metodo', 'Use POST.', 405, permitida);
   if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);

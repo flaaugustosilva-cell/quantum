@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>Protótipo: consultar a aula de ondas</title>
+<style>
+body{font:17px/1.5 system-ui;max-width:40rem;margin:auto;padding:16px;color:#193452;background:#f1f5fb}
+main,#resposta{background:#fff;border-radius:14px;padding:14px;margin:12px 0}
+.aviso{background:#fff4d6;padding:10px;border-radius:10px}
+label{display:block;padding:6px 0}form{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 14rem;min-width:0}input[type=text],button{font:inherit;padding:10px;min-height:44px;border:1px solid #8595b3;border-radius:10px}
+button{background:#302d72;color:#fff}:focus-visible{outline:3px solid #0f937e}
+</style>
+<h1>Ondas: pergunte à aula</h1>
+<p class="aviso">Protótipo. Aula de exemplo, não auditada. Nada é enviado nem gravado.</p>
+<main><h2>O que a aula diz</h2><p>Desmarque o que não vale na sua pergunta.</p><div id="evidencias"></div>
+<form><input type="text" id="pergunta" maxlength="500" aria-label="Pergunta" placeholder="Qual é o comprimento de onda?"><button>Perguntar</button></form></main>
+<section id="resposta" aria-live="polite" hidden><p id="texto"></p><p id="base"></p></section>
+<script src="consulta-aula.js"></script><script src="aula-exemplo.js"></script><script src="pagina.js"></script></html>

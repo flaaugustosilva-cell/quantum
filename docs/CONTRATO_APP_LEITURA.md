@@ -1,0 +1,31 @@
+# App consulta a aula: contrato de leitura v1 (M2)
+
+Data: 21/12/2026. Escrito antes do protótipo e dos casos novos. Nada aqui muda o App nem a `main`.
+
+## O que existe hoje
+- O botão Q, no modo "Aulas", procura palavras e mostra uma frase (`quantum/universidade/app/consulta.js`, `responderLocal`). Não calcula.
+- O App tem três unidades: M01.U01, U02 e U03. **A aula de ondas não existe nele.** No currículo ela é a M03.U08, só com título e temas.
+- O modelo de unidade exige conteúdo estudado e auditado. O agente não cria a M03.U08: isso cabe ao Flavio, pelo ciclo do `Guia-v1.3`.
+
+## Contrato
+Função pura, no próprio aparelho: `UPConsultaAula.consultar(aula, pergunta, retiradas)`.
+- `aula`: `{versao: 1, codigo, titulo, origem, evidencias: [...]}`; cada evidência segue `$defs/evidencia` de `contracts/aula-ondas.v1.schema.json`.
+- `pergunta`: texto de até 500 caracteres. `retiradas`: ids que o estudante marcou como "não vale", só na memória da página.
+- Saída: `$defs/resposta` do mesmo esquema. Aula inválida ou pergunta longa demais: `nao_entendi`, sem exceção.
+
+## Regras
+1. Sem rede, sem gravação, sem modelo de linguagem e sem ler progresso, anotações ou respostas do estudante.
+2. Toda premissa mostrada vem da aula ou da própria pergunta, com a fonte. Premissa retirada nunca sustenta resposta.
+3. Falta dado: pergunta qual falta. Dados incompatíveis: mostra o conflito. Não chuta.
+4. Pergunta não prevista: `nao_entendi`; o App volta à busca por palavras que já tem.
+5. Texto entra na página só como texto, nunca como HTML.
+
+## Protótipo e avaliação
+- Configuração B portada para JavaScript, com a mesma lógica do Python. Página isolada em `prototipos/app-ondas/`, com aula de exemplo marcada como não auditada.
+- **Paridade:** nos 48 casos antigos, resposta igual à do Python em tipo, valor, fator, lacunas e premissas. Isto não é avaliação nova.
+- **Avaliação nova:** 15 casos, 5 por condição, escritos depois do commit do candidato e rodados uma vez. Mesmo critério de acerto do piloto.
+- **Avanço:** pelo menos 4 de 5 por condição; zero fonte inventada; zero premissa retirada usada; zero rede e zero gravação.
+- **Limite:** a mesma IA escreve código e casos. Falha fica registrada, sem corrigir e repetir nos mesmos casos.
+
+## Antes de entrar no App
+Aula M03.U08 auditada pelo Flavio, teste em navegador e celular, revisão, e decisão dele sobre a `main` e a publicação.

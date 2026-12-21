@@ -1,0 +1,36 @@
+# Testes da TEIA (teia/). Só lê o código e roda testes; sem chaves e sem publicar nada.
+name: TEIA
+
+on:
+  push:
+    paths: ['teia/**', '.github/workflows/teia.yml', '.gitattributes']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teia-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  teia:
+    name: Suíte da TEIA
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: teia
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Suíte completa (mínimo de 286 testes)
+        run: |
+          set -o pipefail
+          python -m unittest 2>&1 | tee "$RUNNER_TEMP/saida.txt"
+          test "$(grep -oE '^Ran [0-9]+' "$RUNNER_TEMP/saida.txt" | grep -oE '[0-9]+')" -ge 286

@@ -21,7 +21,7 @@
  },
  "marcos": {
   "M0": "concluido, com lacunas: PRs privados e copias pessoais",
-  "M1": "concluido com ressalvas: 02.3 validada por declaracao do Flavio (2026-12-21); guardiao instalado igual a main 0d75295; sem copia fora do PC; TEIA nativa indisponivel",
+  "M1": "concluido com ressalvas: 02.3 validada por declaracao do Flavio (2026-12-21); guardiao instalado igual a main 0d75295; sem copia fora do PC; TEIA nativa testada no Windows",
   "M2": "parcial: piloto de leitura em texto; falta App, autenticacao e offline",
   "M3": "nao iniciado; v101 sem autorizacao",
   "M4": "nao iniciado",
@@ -32,7 +32,7 @@
  "testes": {
   "quantum": "3419 ok, 11 pulados",
   "teia_python": "280 ok, 6 pulados",
-  "teia_nativa": "nao executada",
+  "teia_nativa": "286 ok, 0 pulados (Windows, GCC 16.2.0, 3 rodadas)",
   "app_unidade": "77 ok",
   "app_navegador": "nao executada",
   "ponte": "61 ok, 1 pulado",
@@ -60,9 +60,8 @@
   "concedido_2026-12-21": "copia unica de dados/, notas/, biblioteca/ e dados_guardiao/ so no PC, sem abrir os arquivos"
  },
  "bloqueios": [
-  "sem GCC/OpenMP",
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "Ramo claude/aviso-guardiao (a5bc44c) enviado; atalho do guardiao criado pelo Flavio e conferido",
+ "ultima_acao_confirmada": "TEIA nativa compilada e testada no Windows: 286 de 286",
  "proxima_acao_segura": "Flavio decide juntar o aviso: verificador com a frase, depois teste no PC. O contrato de leitura do App segue na fila"
 }

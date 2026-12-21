@@ -165,3 +165,14 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
   `a5bc44c`; as correções não passaram por segunda revisão.
 - Suíte em `a5bc44c`: ver `ESTADO_ATUAL.json`. Uma rodada anterior teve 4 erros de importação porque usou um Python sem `cryptography` e `PIL`.
 - Falta: teste no PC com o guardião real, verificador com a frase do Flavio e a decisão dele de juntar.
+
+## 16. TEIA nativa no Windows (21/12/2026)
+- O Flavio autorizou o GCC. Foi usado o WinLibs GCC 16.2.0 (UCRT, r3), portátil, do GitHub oficial, em `C:\Projetos\QUANTUM\_ferramentas\gcc-16.2.0`.
+  SHA-256 do zip conferido: `3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1`. Sem instalador e sem mudar o PATH do Windows.
+- `paralelo260.c`, `paralelo270.c` e `paralelo450.c` compilaram sem mudança e sem aviso (`gcc -O3 -fopenmp -shared -Wall`), em uma cópia da árvore `5609403`.
+- Suíte com os motores nativos: **286 testes, 286 aprovados, 0 pulados**, em três rodadas seguidas. Os 6 testes antes pulados agora rodam.
+- A primeira tentativa deu 10 erros e 1 falha: faltava `libdl.dll` ao lado das bibliotecas. O Windows precisa de `libgomp-1`, `libgcc_s_seh-1`,
+  `libwinpthread-1` e `libdl` na mesma pasta. A falha era efeito do erro anterior no mesmo teste e sumiu junto.
+- Medição simples, sem protocolo prévio, uma rodada do grafo por vez, resultados idênticos ao Python: `{"nos": 100000, "arestas": 400000, "python_ms": 179.9, "nativo_1_ms": 1.054, "nativo_2_ms": 0.74, "nativo_4_ms": 0.518}`.
+  Vale só para esse grafo sintético neste PC. Não muda a conclusão do piloto: a TEIA não melhorou as respostas.
+- Não testado: `motor.c` (sem teste na suíte) e `paralelo220.c`. A v101 continua sem autorização.

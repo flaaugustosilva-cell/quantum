@@ -1,6 +1,8 @@
 """Testes do aviso "Guardião: aberto/fechado" da janela (porta_guardiao.py e janela.py). Sem rede."""
 
 import ast
+import os
+import socket
 import threading
 import time
 import unittest
@@ -33,6 +35,14 @@ class TestPorta(t22d.BasePorta):
         folga.start()
         self.addCleanup(folga.stop)
 
+    def derrubar_guardiao(self):
+        """Como o fim do processo do guardião. Aqui ele é só um fio: no Linux, fechar um socket que outro fio
+        está lendo não avisa o outro lado, então o canal é derrubado antes. No Windows, fechar já basta."""
+        if os.name != "nt":
+            with socket.socket(fileno=os.dup(self.guardiao._ativa.bruta.fileno())) as canal:
+                canal.shutdown(socket.SHUT_RDWR)
+        self.guardiao.parar()
+
     def test_fechado_depois_aberto_depois_fechado(self):
         porta = self.abrir()
         self.assertFalse(porta.guardiao_aberto())
@@ -40,7 +50,7 @@ class TestPorta(t22d.BasePorta):
         self.subir()
         self.assertFalse(porta.guardiao_aberto())        # ler não abre o canal
         self.assertTrue(porta.conferir_guardiao())
-        self.guardiao.parar()
+        self.derrubar_guardiao()
         self.assertTrue(esperar(lambda: not porta.guardiao_aberto()))  # a queda aparece sem conferir
         self.assertFalse(porta.conferir_guardiao())
 

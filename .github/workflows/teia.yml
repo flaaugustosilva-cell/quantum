@@ -1,4 +1,4 @@
-# Testes da TEIA (teia/). Só lê o código e roda testes; sem chaves e sem publicar nada.
+# Testes da TEIA (teia/). Compila os motores em C e roda os testes; sem chaves e sem publicar nada.
 name: TEIA
 
 on:

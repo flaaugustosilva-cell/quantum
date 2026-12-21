@@ -132,7 +132,7 @@ seus testes:
 - `privacidade.py` + `tests/test_t4e_privacidade.py`; o filtro `motivo_bloqueio_consulta_externa` (P1) +
   `tests/test_p1_consulta_externa.py`; `motivo_bloqueio_verificacao_cruzada` (P3) + `tests/test_p3_envios_nuvem_auditoria.py`;
 - `planejador.py` + `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py`, `tests/test_i2_ollama_plano.py`;
-- `auditoria_codigo.py` + `tests/test_t20b_auditoria_codigo.py` (inclui `GRAVACAO_PERMITIDA`);
+- `auditoria_codigo.py` + `tests/test_t20b_auditoria_codigo.py`, `tests/test_teia_repositorio_unico.py` (inclui `GRAVACAO_PERMITIDA`);
 - `registro_casos.py` + `tests/test_registro_casos.py`; `registro_rotas.py` + `tests/test_registro_rotas.py`;
   `registro_medidas.py` + `tests/test_registro_medidas.py`;
 - `biblioteca.py` + `tests/test_item10_biblioteca.py`; `melhorias.py` + `tests/test_t28_melhorias.py`;

@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "projeto": "QUANTUM integração",
+ "atualizado_em": "2026-12-21",
+ "tarefa": "primeira-execucao-m0-m2",
+ "objetivo": "Auditar, proteger e integrar TEIA, QUANTUM e App em área privada, sem alterar as origens",
+ "branch": "claude/integracao-m2",
+ "destino_remoto": "flaaugustosilva-cell/quantum (privado), branch claude/integracao-m2",
+ "commit_codigo_avaliado": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
+ "commit_resultado": "025a814",
+ "origens": {
+  "quantum_main": "0d75295217025fb552648de601749e1dbb91df83",
+  "teia_v100": "5609403a9ad63ab00f7fb1bdf6fa462775c10402",
+  "teia_planejamento": "c74833b7e3779ea9b289b233d5fc3e7fa8a291d9",
+  "app_publico_main": "770dc7e21a4cbe8cace87137e82dd842a867f642"
+ },
+ "plano": {
+  "versao": "6.0",
+  "sha256": "f089058cc7ba0d633ff4360da07c49ca0976ec45814e5dea2ed0243371a21f07",
+  "indice": "docs/plano/INDICE_V6.json"
+ },
+ "marcos": {
+  "M0": "concluido, com lacunas: PRs privados e copias pessoais",
+  "M1": "parcial: backup Git restaurado; faltam dados pessoais, copia fora do PC, roteiro 02.3 e TEIA nativa",
+  "M2": "parcial: piloto de leitura em texto; falta App, autenticacao e offline",
+  "M3": "nao iniciado; v101 sem autorizacao",
+  "M4": "nao iniciado",
+  "M5": "nao iniciado nesta integracao",
+  "M6": "nao iniciado",
+  "M7": "nao iniciado"
+ },
+ "testes": {
+  "quantum": "3419 ok, 11 pulados",
+  "teia_python": "280 ok, 6 pulados",
+  "teia_nativa": "nao executada",
+  "app_unidade": "77 ok",
+  "app_navegador": "nao executada",
+  "ponte": "61 ok, 1 pulado",
+  "piloto_avaliacao": "B 33/36, C 33/36, A 0/36"
+ },
+ "decisoes": [
+  "quantum/ e teia/ importados sem mover arquivos internos",
+  "TEIA sem ganho medido: regras simples sao a candidata do App",
+  "36 casos ja expostos: proxima avaliacao exige casos novos"
+ ],
+ "orcamento": {
+  "gasto_adicional_reais": 0,
+  "teto_reais": 0
+ },
+ "autorizacao": {
+  "permitido": "auditoria, backup privado, integracao em copia, testes, commits em branch privada",
+  "exige_decisao": [
+   "main e PRs",
+   "v101",
+   "acoes reais",
+   "copiar dados/ biblioteca/ notas/",
+   "remover copias antigas"
+  ]
+ },
+ "bloqueios": [
+  "copia de dados pessoais proibida ao agente pelas regras do QUANTUM",
+  "sem GCC/OpenMP",
+  "sem Playwright"
+ ],
+ "ultima_acao_confirmada": "suites repetidas dentro da integracao",
+ "proxima_acao_segura": "Definir com o Flavio o backup dos dados pessoais e o resultado do roteiro 02.3; depois desenhar o contrato de leitura do App com a configuracao B"
+}

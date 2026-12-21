@@ -1,0 +1,125 @@
+# Relatório M0 a M2 — 21/12/2026
+
+Escopo: inventário, backup com restauração, suítes de referência e piloto de leitura em texto. **A unificação não está
+completa**: ver "Pendências". Plano Mestre v6: SHA-256 `f089058c…21f07`, 40 seções indexadas em `docs/plano/INDICE_V6.json`.
+
+## 1. Acesso conferido
+| Ambiente | Leitura | Escrita | Observação |
+|---|---|---|---|
+| PC | sim | sim, em `C:\Projetos\QUANTUM` | i5-1135G7, 8 GB, 0,9 GB de RAM livre na medição, 75 GB de disco |
+| GitHub | sim, por `git` | ver `ESTADO_ATUAL.json` | sem `gh`; PRs dos repositórios privados não foram lidos |
+| Drive | sim | só arquivos criados por este conector | pasta `QUANTUM` existente é privada |
+
+`ANTHROPIC_API_KEY` não está definida. `/status`, `/usage` e `/context` não ficam disponíveis nesta sessão. Gasto extra: R$ 0.
+
+## 2. GitHub
+| Repositório | Visibilidade | `main` | Papel |
+|---|---|---|---|
+| `quantum` | privado | `0d75295` | agente, guardião, ponte e fonte única do App (`universidade/`) |
+| `QUANTUM-Teia-Cognitiva` | privado | `91b046f` | TEIA; v100 em `5609403`, planejamento em `c74833b`, ambos confirmados |
+| `universidade-pessoal-app` | público | `770dc7e` | App publicado; idêntico ao que o privado exporta |
+| `universidade-pessoal` | privado | `953270a` | protótipo v0.1 congelado (`v0.1.0`) |
+
+"Privado" foi inferido: acesso autenticado funciona e o anônimo recebe 404. `teoria-da-teia` não foi examinado.
+Nenhum repositório tem arquivos LFS ou submódulos.
+
+O Plano descreve um estado mais antigo que o real:
+- **02.1 e 02.2** estão na `main`. **02.3 (isolamento) e 02.4 (delegação)** também têm código na `main` (P9, P9b).
+  O `BACKLOG.md` ainda mostra 02.2 e 02.3 como abertas.
+- O **PR 12** do App (backup) foi juntado, assim como todos até o 31, exceto 2, 13 e 19, fechados sem junção.
+- O botão Q está em `universidade/app/consulta.js`, com busca local, IA pela ponte, imagem, voz e fila para o PC.
+
+## 3. PC
+| Pasta | Estado | Classificação |
+|---|---|---|
+| `C:\Users\flavi\QUANTUM` | `main` igual ao GitHub, 2 stashes, `.agents/` e `.codex/` sem rastreio | principal, em uso (`main.py` aberto) |
+| `quantum-simplificacao`, `quantum-verificar-p10/-q11/-q12/-q21` | worktrees limpos | redundantes no Git; decidir remoção |
+| `quantum-gemini` | `main` antiga `2a17c42`, 21 arquivos sem rastreio | arquivado; incerto |
+| `Downloads\QUANTUM-Teia-v50.0` | clone limpo de `91b046f` | redundante com a `main` da TEIA |
+| `Documents\Codex\2026-12-11\new-chat-2` | 138 MB; 7 repositórios parciais, dois com objetos ausentes | arquivado; incerto |
+| `C:\QuantumExec` | guardião isolado | não aberto além da lista de nomes |
+
+No inventário inicial, antes de ler o `CLAUDE.md` do QUANTUM, o agente listou os **nomes** dos arquivos de `dados/`,
+`dados_guardiao/` e `C:\QuantumExec\programa`. A regra proíbe até listar `dados/`. Nenhum conteúdo foi aberto ou copiado, e a listagem não foi repetida.
+
+Nenhum commit do PC falta no GitHub. Os dois stashes só existem no PC e estão no backup.
+
+## 4. Backup e restauração (`C:\Projetos\QUANTUM\_backup\2026-12-21`)
+Cinco pacotes Git (quatro remotos e o clone local com os stashes) e quatro arquivos de trabalho, com `MANIFESTO.sha256`.
+Restaurados em `restauracao/`: `git fsck --full --strict` sem erro e todas as refs iguais nos cinco; arquivos comparados
+byte a byte com a origem, sem diferença. A varredura do histórico inteiro só achou chaves fictícias de teste (`tvly-CHAV…`).
+
+**Fora do backup:** `dados/`, `biblioteca/`, `notas/`, `dados_guardiao/`, `guardado_dados_gemini`,
+`quantum-backup-dados-2026-10-10_1445` e `C:\QuantumExec`. As regras do QUANTUM proíbem o agente de copiá-los.
+O backup está no mesmo disco: não protege contra perda do PC.
+
+## 5. Suítes, antes e depois da integração
+| Suíte | Referência | Cópia restaurada | Dentro da integração |
+|---|---|---|---|
+| QUANTUM | mínimo 3.199 | 3.419, 0 falha, 10 pulados | 3.419, 0 falha, 11 pulados |
+| TEIA em Python | 280 + 6 pulados | 280 + 6 pulados | 280 + 6 pulados |
+| TEIA nativa | 286 | **não executada**: sem GCC/OpenMP | não executada |
+| App, unidade | — | 77/77 | 77/77 |
+| App, navegador | — | **não executada**: sem Playwright | não executada |
+| Ponte | — | 61, 1 pulado | 61, 1 pulado |
+| Protótipo v0.1 | 32 | 31, 1 falha | não importado |
+
+- As suítes Python rodaram em três processos separados por arquivo de teste, com Python 3.14.8 (a v100 registrou 3.12.14).
+- O pulado a mais no QUANTUM é compatível com o teste que exige `.git` na própria pasta (`test_t20b…:812`); inferido.
+- O App rodou no Node 24 embutido no VS Code; o CI usa o 22. No clone padrão do Windows falharam 10 testes por falta do
+  comando `python3` e por fim de linha CRLF. Sem `PYTHONUTF8=1`, quatro falham pela acentuação da saída. Corrigido só no ambiente de teste.
+- A falha do protótipo é anterior: ele grava `\r\n` no Windows e o teste espera `\n`.
+- O CI público do App em `770dc7e` consta como aprovado no GitHub, no trabalho `testes`.
+
+## 6. Piloto de ondas (M2, leitura)
+O App só tem o tema "Ondas e luz" no currículo, sem aula. O ensaio usa relações fornecidas no próprio caso.
+Protocolo `d37b7f3`, candidato congelado `5476be7`, resultado `025a814`.
+
+| 36 casos | A busca | B regras | C TEIA |
+|---|---|---|---|
+| Dados suficientes | 0/12 | 11/12 | 11/12 |
+| Informação insuficiente | 0/12 | 11/12 | 11/12 |
+| Revisão de evidência | 0/12 | 11/12 | 11/12 |
+| Fontes inventadas / conclusões obsoletas | 0 / 0 | 0 / 0 | 0 / 0 |
+| p50 / p95 por consulta | 0,3 / 0,6 ms | 0,5 / 1,1 ms | 3,7 / 6,4 ms |
+| Pico de RAM do processo | 19,9 MB | 19,9 MB | 26,3 MB |
+| Gravado nos 36 casos | 0 | 12 KB | 1.008 KB |
+
+**Decisão.** B e C cumprem o mínimo. A TEIA **não mostrou ganho**: mesmas respostas, custo maior. Pela seção 13, a
+solução mais simples (B) é a candidata para o App. O registro de origem e de revisão funcionou na TEIA, mas a lista
+simples também o fez neste tamanho de problema.
+
+**Erros.** Os três são da mesma frase, "Que comprimento de onda corresponde a esses dados?", que o interpretador não
+prevê. O candidato não foi corrigido para repetir nos mesmos casos.
+**Limites.** A mesma IA escreveu candidato e casos. A busca A só pontua quando um parágrafo já traz a resposta. O
+adaptador lista premissas por SQL interno, pois a v100 não tem listagem pública. Sem tela, voz, imagem, rede ou autenticação.
+
+## 7. Riscos
+1. `agir` (P12) já controla mouse e teclado na `main`, uma ação por vez e com frase. Não há registro de que o roteiro
+   da 02.3 no Windows passou (`quantum/docs/roteiro_p9_windows.md`). O plano pede esse controle antes de ações reais.
+2. O backup e os dados pessoais dependem de um único disco.
+3. `C:\Projetos` herdou permissão de alteração para qualquer usuário autenticado do Windows, inclusive outra conta local.
+4. Nenhum repositório próprio tem arquivo de licença na raiz; só as dependências do App (MIT e ARPHIC) têm.
+5. Três agentes (Claude, Codex e Gemini) usam as mesmas pastas; a `main` mudou várias vezes em 21/12.
+
+## 8. Numeração
+| Oficial | Roteiros antigos |
+|---|---|
+| M0 | "Etapa 0/01" do QUANTUM; etapas 00 e 02 do texto multimodal |
+| M1 | Etapa 02 (02.0 a 02.4); P0, P3, P9, P9b |
+| M2 | U1, Q1, Q2; etapas 01 e 04 do texto multimodal |
+| M3 | Era II da TEIA (v101 em diante), **não iniciada** |
+| M4 | T28 do QUANTUM |
+| M5 | P5 a P8, P10 a P12; Etapa 03 do App |
+| M6, M7 | sem equivalente concluído |
+
+## 9. Pendências
+- **PC:** dados pessoais sem backup novo; roteiro da 02.3; TEIA nativa; testes de navegador; destino das cópias.
+- **GitHub:** PRs privados não lidos. **Drive:** pacotes Git não enviados; a pasta `QUANTUM` contém código de 25/10.
+- **M2:** contrato autenticado com o App, funcionamento offline e tela não foram feitos.
+- **M3:** só o planejamento existente foi localizado; a pesquisa de fontes não começou.
+
+## 10. Reversão
+Nenhuma origem foi alterada. Para desfazer: apagar a branch `claude/integracao-m2` no GitHub, se enviada, a pasta
+`C:\Projetos\QUANTUM` e a pasta criada no Drive. A pasta vazia `C:\c\Projetos` foi criada por engano e pode ser apagada.
+Para recuperar um repositório: `git clone --mirror <pacote>.bundle <pasta>`.

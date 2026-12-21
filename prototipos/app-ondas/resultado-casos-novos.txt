@@ -1,0 +1,5 @@
+  errou N02 ['tipo pedir em vez de fator'] ['Falta informar: frequência.']
+  errou N04 ['tipo pedir em vez de fator'] ['Falta informar: frequência.']
+  errou N10 ['tipo nao_entendi em vez de pedir'] ['Não entendi a pergunta. Pode dizer qual grandeza quer saber?']
+  errou N14 ['tipo nao_entendi em vez de conflito', 'premissa exigida ausente'] ['Não entendi a pergunta. Pode dizer qual grandeza quer saber?', 'O valor é 3 m.']
+casos-novos.json {'suficiente': '3/5', 'insuficiente': '4/5', 'revisao': '4/5'} consultas: 20 diferentes do Python: []

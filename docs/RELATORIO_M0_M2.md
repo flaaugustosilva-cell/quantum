@@ -181,3 +181,15 @@ Atualização posterior: o Flavio repetiu o passo 1, e os 12 arquivos do guardi�
 - O Flavio aprovou a junção, rodou o verificador e enviou o resultado: VERIFICADO, commit `a5bc44c`. O merge é `ea06b71`, com árvore idêntica à verificada, sem force push.
 - A pasta em uso (`C:\Users\flavi\QUANTUM`) ainda está em `0d75295`: falta atualizar, reabrir e ver o aviso com o guardião real. O resultado do CI no GitHub não foi lido.
 - `quantum/` nesta branch continua sendo a cópia de `0d75295`; os testes de integração valem para essa versão.
+
+## 18. Aviso no PC e App consultando a aula (21/12/2026)
+- O Flavio informou que o aviso do guardião funcionou no PC dele. A pasta em uso está em `ea06b71`.
+- Contrato em `docs/CONTRATO_APP_LEITURA.md` e protótipo em `prototipos/app-ondas/`, congelados em `af02946` antes dos casos novos. O App não mudou.
+- Paridade com o Python: 48 casos antigos (61 consultas) e 15 novos (20 consultas), nenhuma diferença nos campos comparados.
+- **Avaliação nova: 11 de 15; o critério de avanço não foi atingido.** Suficiente 3/5 (mínimo 4), insuficiente 4/5, revisão 4/5.
+  Falhas: N02 e N04 (não reconheceu "quadruplicar a frequência" e "continua igual"), N10 (grandeza em uma frase e pergunta em outra), N14 ("tamanho da onda").
+  As quatro foram "não entendi" ou pedido de dado; nenhuma deu número errado. Zero fonte inventada e zero premissa retirada usada.
+- Página em navegador, largura de 375 px: calcula, pede o dado que falta, não executa HTML digitado, não grava e só carrega os próprios três arquivos.
+  Não testado: celular real, leitor de tela e uso sem internet.
+- A aula de ondas (M03.U08) não existe no App: o currículo só tem título e temas. O exemplo do protótipo não é auditado.
+- Os documentos v1.3 enviados foram lidos: o Guia mantém registros locais, IDs estáveis e auditoria antes de incorporar conteúdo.

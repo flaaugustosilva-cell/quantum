@@ -1,0 +1,618 @@
+[
+ {
+  "id": "N01",
+  "condicao": "suficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "v",
+    "fonte": "aula",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "1.5",
+    "unidade": "km/s"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "3",
+    "unidade": "kHz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Quanto mede o comprimento de onda?",
+    "esperado": {
+     "tipo": "valor",
+     "valor_si": "1/2",
+     "exige": [
+      "r",
+      "v",
+      "f"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N02",
+  "condicao": "suficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "vc",
+    "fonte": "enunciado",
+    "grandeza": "v",
+    "fator": "1"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Se eu quadruplicar a frequência, o que acontece com o comprimento de onda?",
+    "esperado": {
+     "tipo": "fator",
+     "fator": "1/4",
+     "exige": [
+      "r",
+      "vc"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N03",
+  "condicao": "suficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "v",
+    "fonte": "aula",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "12",
+    "unidade": "m/s"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "4",
+    "unidade": "Hz"
+   },
+   {
+    "id": "vc",
+    "fonte": "enunciado",
+    "grandeza": "v",
+    "fator": "1"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "A frequência passa para 6 Hz. Qual é o novo comprimento de onda?",
+    "esperado": {
+     "tipo": "valor",
+     "valor_si": "2",
+     "exige": [
+      "r",
+      "v",
+      "vc"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N04",
+  "condicao": "suficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "A velocidade triplica e a frequência continua igual. O que acontece com o comprimento de onda?",
+    "esperado": {
+     "tipo": "fator",
+     "fator": "3",
+     "exige": [
+      "r"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N05",
+  "condicao": "suficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "l",
+    "fonte": "aula",
+    "grandeza": "l",
+    "momento": "inicial",
+    "valor": "25",
+    "unidade": "cm"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "8",
+    "unidade": "Hz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Calcule a velocidade da onda.",
+    "esperado": {
+     "tipo": "valor",
+     "valor_si": "2",
+     "exige": [
+      "r",
+      "l",
+      "f"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N06",
+  "condicao": "insuficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "10",
+    "unidade": "Hz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Qual é o comprimento de onda?",
+    "esperado": {
+     "tipo": "pedir",
+     "faltam": [
+      "v"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N07",
+  "condicao": "insuficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "O que acontece com o comprimento de onda se a frequência cai pela metade?",
+    "esperado": {
+     "tipo": "pedir",
+     "faltam": [
+      "v"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N08",
+  "condicao": "insuficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "v",
+    "fonte": "aula",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "30",
+    "unidade": "m/s"
+   },
+   {
+    "id": "v2",
+    "fonte": "caderno",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "40",
+    "unidade": "m/s"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "10",
+    "unidade": "Hz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Qual o comprimento de onda?",
+    "esperado": {
+     "tipo": "conflito",
+     "exige": [
+      "v",
+      "v2"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N09",
+  "condicao": "insuficiente",
+  "evidencias": [
+   {
+    "id": "v",
+    "fonte": "aula",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "30",
+    "unidade": "m/s"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "10",
+    "unidade": "Hz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Como calculo o comprimento de onda?",
+    "esperado": {
+     "tipo": "pedir",
+     "faltam": [
+      "relacao"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N10",
+  "condicao": "insuficiente",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "l",
+    "fonte": "aula",
+    "grandeza": "l",
+    "momento": "inicial",
+    "valor": "2",
+    "unidade": "m"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Preciso achar a frequência. Quanto ela vale?",
+    "esperado": {
+     "tipo": "pedir",
+     "faltam": [
+      "v"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N11",
+  "condicao": "revisao",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "vc",
+    "fonte": "enunciado",
+    "grandeza": "v",
+    "fator": "1"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Se a frequência dobra, como fica o comprimento de onda?",
+    "esperado": {
+     "tipo": "fator",
+     "fator": "1/2",
+     "exige": [
+      "r",
+      "vc"
+     ]
+    }
+   },
+   {
+    "retirar": "vc"
+   },
+   {
+    "perguntar": "Se a frequência dobra, como fica o comprimento de onda?",
+    "esperado": {
+     "tipo": "pedir",
+     "faltam": [
+      "v"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N12",
+  "condicao": "revisao",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "v",
+    "fonte": "aula",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "10",
+    "unidade": "m/s"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "5",
+    "unidade": "Hz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Qual é o comprimento de onda?",
+    "esperado": {
+     "tipo": "valor",
+     "valor_si": "2",
+     "exige": [
+      "v",
+      "f"
+     ]
+    }
+   },
+   {
+    "substituir": "v",
+    "por": {
+     "id": "v2",
+     "fonte": "correção",
+     "grandeza": "v",
+     "momento": "inicial",
+     "valor": "15",
+     "unidade": "m/s"
+    }
+   },
+   {
+    "perguntar": "E agora, qual é o comprimento de onda?",
+    "esperado": {
+     "tipo": "valor",
+     "valor_si": "3",
+     "exige": [
+      "r",
+      "v2",
+      "f"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N13",
+  "condicao": "revisao",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "100",
+    "unidade": "Hz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Encontre o comprimento de onda.",
+    "esperado": {
+     "tipo": "pedir",
+     "faltam": [
+      "v"
+     ]
+    }
+   },
+   {
+    "adicionar": {
+     "id": "v",
+     "fonte": "estudante",
+     "grandeza": "v",
+     "momento": "inicial",
+     "valor": "340",
+     "unidade": "m/s"
+    }
+   },
+   {
+    "perguntar": "Encontre o comprimento de onda.",
+    "esperado": {
+     "tipo": "valor",
+     "valor_si": "17/5",
+     "exige": [
+      "r",
+      "v",
+      "f"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N14",
+  "condicao": "revisao",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "v",
+    "fonte": "aula",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "30",
+    "unidade": "m/s"
+   },
+   {
+    "id": "v2",
+    "fonte": "caderno",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "40",
+    "unidade": "m/s"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "10",
+    "unidade": "Hz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Qual o tamanho da onda?",
+    "esperado": {
+     "tipo": "conflito",
+     "exige": [
+      "v",
+      "v2"
+     ]
+    }
+   },
+   {
+    "retirar": "v2"
+   },
+   {
+    "perguntar": "Qual o comprimento de onda?",
+    "esperado": {
+     "tipo": "valor",
+     "valor_si": "3",
+     "exige": [
+      "r",
+      "v",
+      "f"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "N15",
+  "condicao": "revisao",
+  "evidencias": [
+   {
+    "id": "r",
+    "fonte": "aula:relacao",
+    "grandeza": "relacao"
+   },
+   {
+    "id": "v",
+    "fonte": "aula",
+    "grandeza": "v",
+    "momento": "inicial",
+    "valor": "20",
+    "unidade": "m/s"
+   },
+   {
+    "id": "f",
+    "fonte": "aula",
+    "grandeza": "f",
+    "momento": "inicial",
+    "valor": "5",
+    "unidade": "Hz"
+   }
+  ],
+  "passos": [
+   {
+    "perguntar": "Qual é o comprimento de onda?",
+    "esperado": {
+     "tipo": "valor",
+     "valor_si": "4",
+     "exige": [
+      "r",
+      "v",
+      "f"
+     ]
+    }
+   },
+   {
+    "retirar": "r"
+   },
+   {
+    "perguntar": "Qual é o comprimento de onda?",
+    "esperado": {
+     "tipo": "pedir",
+     "faltam": [
+      "relacao"
+     ]
+    }
+   }
+  ]
+ }
+]

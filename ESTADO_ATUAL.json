@@ -22,7 +22,7 @@
  "marcos": {
   "M0": "concluido, com lacunas: PRs privados e copias pessoais",
   "M1": "concluido com ressalvas: 02.3 validada por declaracao do Flavio (2026-12-21); guardiao instalado igual a main 0d75295; sem copia fora do PC; TEIA nativa testada no Windows",
-  "M2": "parcial: piloto de leitura em texto; falta App, autenticacao e offline",
+  "M2": "parcial: contrato de leitura e prototipo de pagina prontos; interprete abaixo do criterio; falta aula M03.U08 auditada, App, autenticacao e offline",
   "M3": "nao iniciado; v101 sem autorizacao",
   "M4": "nao iniciado",
   "M5": "nao iniciado nesta integracao",
@@ -37,7 +37,8 @@
   "app_navegador": "nao executada",
   "ponte": "61 ok, 1 pulado",
   "piloto_avaliacao": "B 33/36, C 33/36, A 0/36",
-  "quantum_aviso_guardiao_a5bc44c": "Ran 3432 tests in 122.708s OK (skipped=10)"
+  "quantum_aviso_guardiao_a5bc44c": "Ran 3432 tests in 122.708s OK (skipped=10)",
+  "app_leitura_casos_novos": "11/15, criterio nao atingido (suficiente 3/5); paridade JS/Python sem diferencas"
  },
  "decisoes": [
   "quantum/ e teia/ importados sem mover arquivos internos",
@@ -62,7 +63,7 @@
  "bloqueios": [
   "sem Playwright"
  ],
- "ultima_acao_confirmada": "Aviso do guardiao juntado na main (ea06b71), com verificador aprovado pelo Flavio em a5bc44c",
- "proxima_acao_segura": "Flavio atualiza a pasta em uso e testa o aviso; em paralelo, desenhar o contrato de leitura do App com a configuracao B",
+ "ultima_acao_confirmada": "Prototipo de leitura avaliado em 15 casos novos: 11/15. Aviso do guardiao aprovado no PC (declarado pelo Flavio)",
+ "proxima_acao_segura": "Interprete v2 com outros jeitos de perguntar e novos casos (os 15 ja estao expostos). Aula M03.U08 depende de estudo e auditoria do Flavio",
  "quantum_main_atual": "ea06b71dd30b28b547306cbc6c6110c7a7a8817b"
 }

@@ -37,3 +37,14 @@ Aula M03.U08 auditada pelo Flavio, teste em navegador e celular, revisão, e dec
 - Valor da pergunta que contradiz a aula vira conflito; não substitui a aula em silêncio.
 - Os 63 casos já vistos servem só de regressão. **Avaliação nova:** 24 casos, 8 por condição, escritos depois do commit do código e rodados uma vez.
 - **Avanço:** pelo menos 7 de 8 por condição, zero número errado, zero fonte inventada e zero premissa retirada usada.
+
+### Resultado da versão 2: reprovada
+13 de 24 (suficiente 2/8, insuficiente 5/8, revisão 6/8) e **um número errado** (V06: respondeu o valor de antes da mudança).
+A versão 1 tinha passado para 15/15 nos casos já vistos; nos novos caiu. Acrescentar frases não generaliza, então paro de fazer isso.
+
+## Versão 3: pergunta montada por escolhas (escrito antes do código)
+- `montar`: a pessoa escolhe a grandeza, "quanto vale" ou "quantas vezes muda", e o que acontece com as outras duas. Não há texto a interpretar.
+- Texto livre vira atalho: a página mostra "Entendi assim" e **só calcula depois de "É isso"**. "Não é isso" leva às escolhas.
+- API: `interpretar(texto)`, `descrever(pedido)`, `calcular(aula, pedido, retiradas)`. `consultar` continua só para os testes.
+- **Teste:** todas as combinações das escolhas contra a conta direta λ = v/f, calculada à parte em Python; zero diferença. E V06 não mostra número antes da confirmação.
+- **Limite:** isto prova a conta, não se a tela é fácil de usar. Quem diz isso é o Flavio, usando.

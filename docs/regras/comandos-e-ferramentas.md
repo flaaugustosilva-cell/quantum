@@ -61,7 +61,9 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
 - **Desde a 02.2f (guardião):** as perguntas do portão (s/n, `sim`, a frase, o `desfazer`) são respondidas no terminal
   do guardião (`python iniciar_guardiao.py`), não mais na janela de autorização nem no terminal do QUANTUM; a janela e o
   terminal só mostram o pedido. O botão `Parar` da janela aciona o freio da porta na hora (o guardião retira a pergunta).
-  Um QUANTUM por vez conversa com o guardião (o segundo recebe "ocupado" e não consegue aprovar nada). O texto abaixo
+  Um QUANTUM por vez conversa com o guardião (o segundo recebe "ocupado" e não consegue aprovar nada). A janela mostra
+  "Guardião: aberto", "Guardião: fechado ou sem conexão" ou "Freio acionado": a queda do canal aparece sozinha; a abertura é
+  conferida quando a janela volta à tela ou recebe o foco, num clique no aviso ou ao enviar um texto, nunca por relógio. Conferir só abre o canal autenticado, sem pedir nem aprovar nada. O texto abaixo
   descreve a T30 fase 2 e a T32 como eram antes disso.
 - **Janela de autorização (T30 fase 2, v1.47.0):** com `python janela.py`, a pergunta do PORTÃO (`s/n`, `sim`, a frase
   `CONFIRMO A ACAO IRREVERSIVEL`, o `desfazer`) abre uma janela de autorização (`Toplevel`) própria, aberta SÓ pelo portão:

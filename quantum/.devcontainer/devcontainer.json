@@ -1,0 +1,8 @@
+{
+  "name": "QUANTUM e Universidade",
+  "build": {"dockerfile": "Dockerfile"},
+  "overrideCommand": true,
+  "portsAttributes": {"11434": {"onAutoForward": "ignore"}},
+  "postCreateCommand": "python -m pip install -r requirements-lock.txt",
+  "customizations": {"vscode": {"settings": {"remote.autoForwardPorts": false}}}
+}

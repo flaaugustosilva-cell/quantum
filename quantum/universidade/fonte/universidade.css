@@ -1,0 +1,230 @@
+    /* ---- Área Universidade: currículo e unidades ---- */
+    .es-modh { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; min-height: 44px; }
+    .es-modt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .es-modt b { font-size: 15px; color: #0f172a; line-height: 1.3; }
+    .es-modt small { font-size: 12px; color: #64748b; }
+    .es-chev { font-size: 20px; font-weight: 700; color: #4338ca; width: 24px; text-align: center; }
+    .es-urow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #f1f5f9; width: 100%; text-align: left; }
+    .es-urow > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .es-urow b { font-size: 14px; color: #0f172a; line-height: 1.35; }
+    .es-urow small { font-size: 12px; color: #64748b; line-height: 1.4; }
+    .es-urow .es-badge { flex-shrink: 0; white-space: nowrap; }
+    .es-link { color: #4338ca; font-weight: 700; font-size: 14px; text-align: left; text-decoration: underline; text-underline-offset: 2px; min-height: 32px; }
+    .es-grade2 { grid-template-columns: repeat(2, 1fr); }
+    #app-title { white-space: nowrap; letter-spacing: -0.015em; }
+    .es-sug { border-style: dashed; border-color: #c7d2fe; }
+    .es-sug-box { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #334155; background: #f8fafc; border: 1px dashed #c7d2fe; border-radius: 12px; padding: 10px; }
+    .es-sug-box b { font-size: 12px; color: #4338ca; }
+    .es-chip.es-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .es-chip.es-falta { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+    .es-next { color: #334155; }
+    .es-plain { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #334155; line-height: 1.45; padding-left: 18px; list-style: disc; }
+    .es-nowrap { flex-wrap: nowrap; }
+    .es-mini-sel { width: auto; min-width: 120px; font-size: 13px; padding: 6px 8px; }
+
+/* Caderno virtual (11/12/2026) */
+.es-mapa-svg { margin: 8px 0 4px; }
+.es-mapa-svg svg { width: 100%; height: auto; display: block; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+.es-mapa-svg figcaption { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; font-size: 11px; color: #64748b; }
+.es-leg::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--c); margin-right: 4px; vertical-align: -1px; }
+.es-ol { list-style: decimal; margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #334155; line-height: 1.5; }
+.es-term.es-warn { border-left: 3px solid #f59e0b; padding-left: 10px; border-top: none; margin-top: 6px; background: #fffbeb; border-radius: 6px; }
+.es-rel { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #334155; line-height: 1.5; display: flex; flex-direction: column; gap: 3px; }
+
+/* Leitura e navegação compartilhadas */
+body {background:#eaeef6;color:#192039}
+#app-shell,#es-nav,#lang-nav {max-width:680px}
+#app-shell {background:#f6f7fc;box-shadow:0 0 36px #2026490b}
+#app-shell>header {padding:12px 18px;background:white;border-color:#e5e7ef}
+#app-title {font-size:17px;letter-spacing:-.45px}
+#app-sub {display:none}
+#mode-switch {background:#f0f1f8;border:0;padding:4px;margin-top:12px}
+#mode-switch button {min-height:44px;font-weight:600}
+#mode-switch .on {color:#4439bd;box-shadow:0 1px 4px #23245918}
+#es-nav,#lang-nav {padding-right:68px;background:#fff;box-shadow:0 -4px 20px #25345608}
+#es-nav .es-nav-btn,#lang-nav .nav-btn {min-width:0;font-size:clamp(10px,2.9vw,13px);letter-spacing:-.15px;gap:2px}
+#es-nav [aria-current=page] {background:#efefff;color:#483cc5}
+#main-content {padding:16px 16px 32px}
+#main-content>.es-card,.up-hero {border:1px solid #e5e7f2;border-radius:20px;box-shadow:0 2px 5px #24345604;overflow-wrap:anywhere}
+#main-content>.up-hero {position:relative;isolation:isolate;overflow:hidden;border:none;background:#2d2d68;color:white;padding:22px}
+.up-hero svg {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.up-label {display:block;letter-spacing:1.45px;font-size:11px;font-weight:700;text-transform:uppercase;color:#635ab3}
+.up-hero .up-label {color:#dcdafa}
+.up-hero h2,.up-module h2 {font-weight:700;letter-spacing:-.65px;line-height:1.22;text-wrap:balance}
+.up-hero h2 {max-width:74%;font-size:clamp(21px,5.7vw,28px);margin:10px 0 20px}
+.up-hero button {display:inline-flex;align-items:center;gap:19px;background:white;color:#302d72;font-size:14px;font-weight:700;min-height:44px;border-radius:12px;padding:0 17px}
+.up-hero button span {font-size:21px;font-weight:400}
+#main-content>.up-module {gap:0;padding:19px 18px 6px}
+.up-module h2 {font-size:20px;margin:5px 0 12px}
+.up-unit {display:grid;grid-template-columns:34px 1fr 14px;align-items:center;gap:12px;text-align:left;border-top:1px solid #edf0f7;padding:14px 0;font-size:15px;font-weight:600;line-height:1.35}
+.up-unit small {display:block;font-size:12px;font-weight:400;color:#596782;margin-top:3px}
+.up-num {display:grid;place-items:center;background:#efeeff;color:#5147be;aspect-ratio:1;border-radius:11px;font-size:13px}
+.up-unit>span:last-child {color:#767e99;font-size:22px;font-weight:400}
+#main-content>.up-tools {padding:4px 18px;gap:0}
+.up-tools>.es-details+details {border-top:1px solid #edf0f7}
+.up-tools>.es-details>summary {display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px;color:#293350;font-size:15px;font-weight:600;cursor:pointer}
+.up-tools>.es-details>summary::after {content:'+';color:#5449ba;font-size:19px;font-weight:400}
+.up-tools>.es-details[open]>summary::after {content:'−'}
+.up-tools>.es-details[open] {padding-bottom:16px}
+.up-tools p+p {margin-top:10px}
+.up-tools>a {margin:6px 0}
+.es-text,.es-ol li {font-size:15px;line-height:1.62}
+.es-details .es-ol li:before {content:none}
+.es-details .es-ol li {padding-left:2px;font-size:15px;line-height:1.6}
+.es-input {font-size:16px}
+.es-chip,.es-btn.es-sm,.es-link,#main-content select,.es-input {min-height:44px}
+.es-h3 {font-size:18px;letter-spacing:-.35px}
+.es-h2 {font-size:18px;letter-spacing:-.35px}
+.es-muted {color:#56647b}
+.es-details>summary {min-height:44px;padding:10px 0;cursor:pointer}
+.es-term[hidden],.es-card[hidden] {display:none}
+.up-filters {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.up-filters select {width:100%;min-width:0}
+@media(max-width:359px) {
+ #main-content {padding:12px}
+ #es-nav {padding:6px 57px max(6px,env(safe-area-inset-bottom)) 2px}
+ #es-nav>div {gap:0}
+ #app-shell>header {padding:10px 12px}
+ #app-title {font-size:15px}
+ #main-content>.up-hero {padding:18px}
+}
+@media(min-width:550px) {
+ #main-content {padding:24px 30px}
+ #app-shell>header {padding:14px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+ #mode-switch {margin:0;flex:1;max-width:300px;min-width:235px}
+ #lang-row,#lesson-row {width:100%}
+ #main-content>.up-hero {padding:28px 30px}
+ .up-hero svg {width:72%;left:auto;mask-image:linear-gradient(90deg,transparent,#000 38%)}
+ .up-hero h2 {max-width:64%}
+}
+
+.up-next {border-top:1px solid #edf0f7;padding:6px 0}
+.up-next .up-unit {width:100%}
+.up-next summary {font-size:14px}
+#main-content select {min-width:0;max-width:100%;text-overflow:ellipsis}
+.up-module .up-next .up-unit span:last-child {color:#767e99}
+.up-tools>.es-details>.es-terms {max-height:52vh;overflow:auto}
+
+#nm-titulo {scroll-margin-top:150px}
+.es-chip[data-es=exsub] {flex:1}
+
+/* Interface mínima (16/12/2026) */
+/* Dias seguidos e XP já aparecem na Trilha: o selo repetido no topo sai, e o título fica igual nas duas áreas. */
+#lang-controls {display:none!important}
+#up-adicionar>summary {font-weight:600;color:#293350}
+#up-adicionar[open] {display:flex;flex-direction:column;gap:10px}
+.up-pela>summary {color:#4338ca;font-weight:700}
+.up-pela b {color:#293350}
+/* Plano do dia (17/12/2026) */
+.up-hoje .es-row {flex-wrap:wrap;gap:8px}
+.up-bloco {display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px}
+.up-bloco small {display:block;font-size:12px;color:#596782;margin-top:2px}
+.up-check {width:30px;height:30px;min-width:30px;border:2px solid #8f88c9;border-radius:50%;background:#fff;color:#fff;font-weight:700;line-height:1}
+.up-feito .up-check {background:#4f46a5;border-color:#4f46a5}
+.up-feito b {text-decoration:line-through;color:#767e99}
+.up-copia {margin-top:10px;font-size:14px}
+
+    /* ---- Etapa 03: trilha da Universidade, Laboratório e Biblioteca organizada ---- */
+    .pc-banner { background: linear-gradient(135deg, #303471, #796ed1); }
+    .pc-no { font-size: 24px; }
+    .pc-topo .pc-continuar { min-height: 52px; font-size: 1rem; margin-top: .5rem; }
+    .pc-aviso { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 10px; color: #7c2d12; }
+    .pc-semia { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 8px 10px; color: #115e59; }
+    .pc-instr { font-weight: 600; }
+    .pc-ficha { display: grid; gap: 6px; margin: 6px 0; }
+    .pc-ficha div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; font-size: .86rem; }
+    .pc-ficha dt { color: #64748b; font-weight: 700; } .pc-ficha dd { margin: 0; color: #1e293b; }
+    @media (max-width: 420px) { .pc-ficha div { grid-template-columns: 1fr; gap: 0; } }
+    .pc-campo { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid #eef2f7; }
+    .pc-campo:last-child { border-bottom: 0; }
+    .pc-rot { font-size: .92rem; color: #1e293b; }
+    .pc-orig { display: flex; flex-direction: column; gap: 2px; background: #f8fafc; border-left: 4px solid #6366f1; border-radius: 8px; padding: 8px 10px; }
+    .pc-orig small { color: #64748b; font-size: .78rem; font-weight: 700; } .pc-orig span { white-space: pre-wrap; }
+    .pc-class { display: flex; flex-direction: column; gap: 12px; }
+    .pc-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+    .pc-item .es-btn { min-height: 44px; }
+    .pc-certa { border-color: #0d9488 !important; background: #f0fdfa !important; color: #115e59 !important; }
+    .pc-errada { border-color: #e11d48 !important; background: #fff1f2 !important; color: #9f1239 !important; }
+    .pc-mats { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+    .pc-mat { display: flex; flex-direction: column; gap: 4px; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+    .pc-mat small { color: #64748b; } .pc-pend { background: #f8fafc; border-style: dashed; }
+    .pc-mat .es-btn { min-height: 44px; }
+    .pc-roteiro { margin: 4px 0; }
+    .pc-bloco { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid #eef2f7; }
+    .pc-bloco:first-child { border-top: 0; }
+    .pc-resumo { font-family: ui-monospace, monospace; font-size: .8rem; }
+    .pc-acoes { margin: 8px 0 20px; } .pc-acoes .es-btn { min-height: 48px; flex: 1; }
+    .pc-camada { display: flex; flex-direction: column; gap: 6px; }
+    .pc-camada > b { font-size: .85rem; color: #475569; }
+    .pc-rec .es-urow { border-color: #fdba74; background: #fff7ed; }
+    .pc-iv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .pc-acomp .es-details, .pc-lab .es-urow { margin-top: 6px; }
+    .pc-pendencias { margin: 4px 0; }
+    .up-grupo { font-size: .9rem; font-weight: 800; color: #334155; margin: 14px 4px 4px; }
+    #es-nav .es-nav-btn span { font-size: 11px; }
+
+/* Etapa 03 (ajustes de 19/12): posição ≠ concluídas; estados das etapas; aviso sem cobrir o conteúdo */
+.pc-posicao{margin:.4rem 0 .2rem;font-size:1rem}
+.pc-legenda{display:flex;gap:.4rem;flex-wrap:wrap}
+.pc-est{display:inline-block;font-size:.7rem;font-weight:700;padding:.1rem .45rem;border-radius:999px;border:1px solid transparent;line-height:1.4}
+.pc-est-concluida{background:#dcfce7;color:#14532d;border-color:#86efac}
+.pc-est-disponivel{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+.pc-est-pendente{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.es-badge.pc-disp{background:#dbeafe;color:#1e3a8a}
+.es-badge.pc-pend-b{background:#f1f5f9;color:#475569}
+.tl-no.pc-pendente:not(.feita){opacity:.75}
+.tl-barra .pc-conc{white-space:nowrap;font-size:.75rem;color:#475569;margin-left:.5rem}
+.dark .pc-est-pendente,.dark .es-badge.pc-pend-b{background:#1e293b;color:#cbd5e1;border-color:#334155}
+.dark .pc-est-disponivel,.dark .es-badge.pc-disp{background:#1e3a8a;color:#dbeafe}
+.dark .pc-est-concluida{background:#14532d;color:#dcfce7}
+.pc-rec-video{font-size:.8rem}
+/* No modo Universidade o aviso ocupa, por 2 s, a faixa da barra de navegação: não cobre nenhum conteúdo da tela.
+   Toques passam através dele (pointer-events: none), então a navegação continua funcionando. */
+body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:calc(3.75rem + env(safe-area-inset-bottom,0px));
+  padding:.5rem 1rem max(.5rem,env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:center}
+
+/* PC e site (19/12/2026): em tela larga a navegação vira uma barra lateral fixa e o
+   conteúdo ganha largura de leitura. Celular continua igual. Só aparência, sem lógica. */
+@media (min-width:1024px) {
+  body {background:#eef0f7}
+  body {padding-left:220px}
+  #app-shell {max-width:820px !important;padding-bottom:24px !important;box-shadow:none;background:transparent}
+  #app-shell>header {position:sticky;top:0;z-index:30;background:#ffffffeb;backdrop-filter:blur(8px);border-radius:0 0 18px 18px}
+  #main-content {padding:24px 28px 48px}
+  #es-nav,#lang-nav {left:0 !important;top:0;bottom:0 !important;transform:none !important;width:220px !important;max-width:none !important;
+    padding:96px 12px 24px !important;border-top:0 !important;border-right:1px solid #e3e6f0;box-shadow:none !important;background:#fff !important}
+  #es-nav>div,#lang-nav>div {display:flex !important;flex-direction:column;gap:6px !important}
+  #es-nav .es-nav-btn,#lang-nav .nav-btn {flex-direction:row !important;justify-content:flex-start;gap:12px !important;
+    min-height:46px;padding:0 14px;border-radius:12px;font-size:15px !important;font-weight:600;letter-spacing:0 !important}
+  #es-nav .es-nav-btn span,#lang-nav .nav-btn span {font-size:15px !important}
+  #es-nav .es-nav-btn:hover,#lang-nav .nav-btn:hover {background:#f3f4fb}
+  #es-nav .es-nav-btn i,#lang-nav .nav-btn i {margin:0 !important}
+}
+@media (min-width:1024px) and (hover:hover) {
+  #main-content button,#main-content a {transition:background-color .15s,box-shadow .15s}
+}
+
+/* Trilha de Aprendizagem (P2, 20/12/2026): módulos em divisões visuais iguais às de Idiomas; unidades recolhíveis. */
+.up-atalhos {margin:2px 0 4px}
+.up-mod {display:block}
+.up-mod-cab {list-style:none;cursor:pointer;border-radius:18px;padding:14px 16px;color:#fff;display:flex;flex-direction:column;gap:2px;background:linear-gradient(135deg,#4f46e5,#0d9488)}
+.up-mod-cab::-webkit-details-marker {display:none}
+.up-mod-cab small {font-size:12px;font-weight:800;letter-spacing:.06em;opacity:.9;text-transform:uppercase}
+.up-mod-cab b {font-size:17px;line-height:1.25}
+.up-mod-cab span {font-size:12px;opacity:.9}
+.up-mod:not([open]) .up-mod-cab {background:linear-gradient(135deg,#64748b,#475569)}
+.up-mod-corpo {display:flex;flex-direction:column;gap:8px;padding:10px 0 4px}
+.up-tu {background:#fff;border:1px solid #e6e9f2;border-radius:16px;padding:0 14px}
+.up-tu>summary {list-style:none;cursor:pointer;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:13px 0;font-size:15px;font-weight:600;line-height:1.35}
+.up-tu>summary::-webkit-details-marker {display:none}
+.up-tu-tit small {display:block;font-size:12px;font-weight:400;color:#596782;margin-top:3px}
+.up-tu-corpo {display:flex;flex-direction:column;gap:10px;padding:0 0 14px;border-top:1px solid #edf0f7;padding-top:12px}
+.up-tu-h {font-size:13px;font-weight:700;color:#334155;margin:4px 0 0}
+.up-tu-bts {display:flex;flex-wrap:wrap;gap:6px}
+.up-mod-cad {background:#fff;border-radius:16px;padding:0 14px}
+.up-voltar {margin:0 0 4px}
+.up-tu .es-mrow {display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+/* Conta QUANTUM (P5) */
+.up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid #edf0f7;margin-top:10px;padding-top:12px}
+.up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:#f1f5f9;border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
+[data-conta-msg="erro"] {color:#9f1239}

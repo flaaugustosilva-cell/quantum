@@ -1,0 +1,1328 @@
+# Transcrição de referência do QUANTUM (Etapa 02, pacote 02.1)
+# normalizações: pasta_temporaria, tempo_resposta, data_hora_iso, data, hora, uuid
+
+=== cenário: sistema
+entradas: ['sistema']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+==================================================
+QUANTUM v1.52.0 - Assistente científico
+==================================================
+✓ Histórico JSONL carregado: 0 registros
+✓ Memória estruturada carregada: 2 fatos
+✓ Provedor inicial: Ollama (gemma4:e2b)
+✓ AI Engine carregado.
+
+Digite 'sair' para encerrar.
+Comandos: sair, ajuda, versao, status, provedores, fatos, pesquisar <consulta>, wikipedia <termo>, artigos <termo>, cve <código>, ler <link>, biblioteca, biblioteca <nome> [parte N], analisar, analisar nuvem, fontes, limpar fontes, sintetizar nuvem <números>, sistema, fila, tela [pergunta], agir janela, agir <objetivo>, agir fim, audio [explicar], auditar codigo, propor melhorias, melhorar frase <texto>, checar link <link>, seguranca, conferir arquivo <nome>, criar nota <nome>, registrar experiencia, buscar experiencia <palavras>, parar, desfazer [código], verificar ligado, verificar desligado, corrigir rota <rápido|inteligente|nuvem>, casos semelhantes <pergunta>, gravidade [mapa|calcular|constantes|<abordagem>], pensar ligado, pensar desligado, planejar ligado, planejar desligado, usar local, usar nuvem, usar groq, usar automatico, usar modelo <nome>
+
+» sistema
+
+Estado do computador (dado local; não vai a nenhum modelo):
+  │ CPU: 12.5%
+  │ RAM: 4000.0 MB usados de 8000.0 MB (50.0%), 4000.0 MB livres
+  │ Disco do projeto: 100.0 GB usados de 250.0 GB (40.0%), 150.0 GB livres
+  │ Ollama: 900.0 MB de RAM (1 processo(s))
+  │ Processos que mais usam RAM:
+  │   python (PID 10): 100.0 MB
+  │ Portas em escuta (1):
+  │   127.0.0.1:11434 — ollama (PID 20)
+Para a proteção do Windows, digite `seguranca`.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "estado_sistema", "hash": "0ff62e5e5cc78415ce9eb7129ce2c829047f229728f120f15a2ac6bca38639cd", "motivo": "Comando 'sistema' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "estado_sistema", "hash": "0ff62e5e5cc78415ce9eb7129ce2c829047f229728f120f15a2ac6bca38639cd", "resultado": "ok"}
+
+=== cenário: seguranca
+entradas: ['seguranca']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» seguranca
+
+Proteção do Windows (leitura das configurações; o QUANTUM não muda nada):
+  ✓ I1 Antivírus: ligado (simulado)
+Isto é uma leitura das configurações do Windows, não um teste de que a proteção funciona. Confira no app Segurança do Windows. O QUANTUM não mudou nada.
+Portas em escuta: comando `sistema`.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "estado_seguranca", "hash": "669d991514c2cf99a38ee732ac0cf88ec5e83f4adc38ff6d45a79295e32a217e", "motivo": "Comando 'seguranca' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "estado_seguranca", "hash": "669d991514c2cf99a38ee732ac0cf88ec5e83f4adc38ff6d45a79295e32a217e", "resultado": "ok"}
+
+=== cenário: audio
+entradas: ['audio']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» audio
+
+⚠️ Não consigo fazer o diagnóstico de áudio neste computador: ele só funciona no Windows.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "estado_audio", "hash": "9660a0b761b222dc57e3bf3827b0a98ea180d37e645285935bec1c72f73e084b", "motivo": "Comando 'audio' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "estado_audio", "hash": "9660a0b761b222dc57e3bf3827b0a98ea180d37e645285935bec1c72f73e084b", "resultado": "ok"}
+
+=== cenário: conferir_arquivo
+entradas: ['conferir arquivo teste.exe']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» conferir arquivo teste.exe
+
+Não encontrei esse arquivo em Downloads.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"argumentos": {"nome": "teste.exe"}, "evento": "proposta", "ferramenta": "conferir_arquivo", "hash": "26b67da1e01e3f5d2b891209aa5ad39b2cb59fb4b859c860698b209f89d7846d", "motivo": "Comando 'conferir arquivo' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "conferir_arquivo", "hash": "26b67da1e01e3f5d2b891209aa5ad39b2cb59fb4b859c860698b209f89d7846d", "resultado": "ok"}
+
+=== cenário: checar_link
+entradas: ['checar link https://exemplo.org/x']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» checar link https://exemplo.org/x
+
+Triagem local do link (regras fixas; nada foi enviado):
+  Nenhum alerta das regras fixas.
+A triagem só olha o texto do link; ela não sabe a reputação do site. Sem alerta não quer dizer que o site é seguro.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"argumentos": {"url": "https://exemplo.org/x"}, "evento": "proposta", "ferramenta": "triar_link", "hash": "03cb33d14e5c7164870e6760d42581e05f7119176b5f204fbcfc272f0d409b15", "motivo": "Comando 'checar link' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "triar_link", "hash": "03cb33d14e5c7164870e6760d42581e05f7119176b5f204fbcfc272f0d409b15", "resultado": "ok"}
+
+=== cenário: auditar_codigo
+entradas: ['auditar codigo']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» auditar codigo
+
+Auditoria do código (regras fixas, sem modelo; só nesta tela, não vai a nenhum modelo):
+  │ Lidos: 3 arquivos (2 .py). Nunca lidos: dados*, quantum_*, .env, .venv, biblioteca, notas, avaliacoes e o resto do .git (só a lista do índice).
+  │ R1 execução dinâmica: nenhum achado
+  │ R2 formato de chave: nenhum achado
+  │ R3 dados pessoais e Git: nenhum achado
+  │ R4 gravação em disco: nenhum achado
+  │ R5 comandos perigosos em .ps1: nenhum achado
+  │ Limites: regras fixas só veem o que está escrito; nada foi corrigido (detalhes em docs/t20b_auditoria_codigo.md).
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "auditar_codigo", "hash": "ea0c06598d95d174c88cd52ae5dca7eac99909a7710170990496075208fc63b5", "motivo": "Comando 'auditar codigo' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "auditar_codigo", "hash": "ea0c06598d95d174c88cd52ae5dca7eac99909a7710170990496075208fc63b5", "resultado": "ok"}
+
+=== cenário: propor_melhorias
+entradas: ['propor melhorias']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» propor melhorias
+
+Propostas de melhoria (dos registros de metadados; o modelo local só redige; só nesta tela, nada é aplicado):
+  │ Janela: últimos 30 dias, só os registros de metadados (nunca conversa, fatos nem código).
+  │ Registro quantum_casos.jsonl: ainda não existe registro.
+  │ Registro quantum_casos_rotas.jsonl: ainda não existe registro.
+  │ Sem sinais suficientes nos registros: nenhum teste ou rota passou do limiar mínimo. Compare com avaliacoes/METRICAS.md.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "propor_melhorias", "hash": "3521369dfa3d58021483a303573737a5a28e5ddf4b7307fc807e4611f75d1a5b", "motivo": "Comando 'propor melhorias' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "propor_melhorias", "hash": "3521369dfa3d58021483a303573737a5a28e5ddf4b7307fc807e4611f75d1a5b", "resultado": "ok"}
+
+=== cenário: biblioteca
+entradas: ['biblioteca', 'biblioteca texto.txt']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» biblioteca
+
+Arquivos da biblioteca (só neste computador; nenhum foi aberto):
+  │ texto.txt — 39 bytes
+
+» biblioteca texto.txt
+
+Arquivo local biblioteca/texto.txt — parte 1 de 1 (39 de 39 caracteres; só neste computador; conteúdo não verificado; invisíveis removidos: 0):
+  │ Um texto curto da biblioteca de teste.
+Para analisar esta parte no modelo local: analisar.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "listar_biblioteca", "hash": "0e1b0a94cc1af12cb64d2ae898b7ebca55ab1e21f4a22937c587bbf9153bc36c", "motivo": "Comando 'biblioteca' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "listar_biblioteca", "hash": "0e1b0a94cc1af12cb64d2ae898b7ebca55ab1e21f4a22937c587bbf9153bc36c", "resultado": "ok"}
+{"argumentos": {"nome": "texto.txt", "parte": 1}, "evento": "proposta", "ferramenta": "ler_biblioteca", "hash": "de008ea2fb4f6e76170a7d299b9f96a913533bb137be79f14f2225bdb698eec5", "motivo": "Comando 'biblioteca <nome>' digitado pelo Flavio.", "risco": "leitura"}
+{"evento": "resultado", "ferramenta": "ler_biblioteca", "hash": "de008ea2fb4f6e76170a7d299b9f96a913533bb137be79f14f2225bdb698eec5", "resultado": "ok"}
+
+=== cenário: pesquisar_sim
+entradas: ['pesquisar fotossíntese']
+respostas combinadas: ['s']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» pesquisar fotossíntese
+→ Proposta: pesquisar fotossíntese
+A consulta será enviada à Tavily.
+⚠️ A pesquisa web enviará a consulta à Tavily.
+
+Consulta enviada à Tavily: «fotossíntese»
+
+Resultado da pesquisa web (Tavily; conteúdo externo, não verificado):
+  │ - Fonte A: A fotossíntese converte luz em energia química.
+Fontes:
+- Fonte A — https://exemplo.test/a
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Tavily
+Ferramenta: pesquisar_web
+Vai sair do computador, exatamente assim:
+  consulta: «fotossíntese»
+Motivo dado por quem propôs (não verificado): Comando 'pesquisar' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: 77acbc161031
+Simulação (nada foi feito ainda):
+  │ Enviaria a consulta «fotossíntese» para Tavily (https://api.tavily.com/search), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+✓ Verificação: resposta recebida de Tavily
+--- perguntas
+'Executar? (s/n): '
+--- rede
+POST https://api.tavily.com/search | com Authorization | consulta='fotossíntese'
+--- auditoria
+{"argumentos": {"consulta": "fotossíntese"}, "destino": "Tavily", "evento": "proposta", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c", "motivo": "Comando 'pesquisar' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c", "resultado": "ok"}
+
+=== cenário: pesquisar_nao
+entradas: ['pesquisar fotossíntese']
+respostas combinadas: ['n']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» pesquisar fotossíntese
+→ Proposta: pesquisar fotossíntese
+A consulta será enviada à Tavily.
+Operação cancelada.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Tavily
+Ferramenta: pesquisar_web
+Vai sair do computador, exatamente assim:
+  consulta: «fotossíntese»
+Motivo dado por quem propôs (não verificado): Comando 'pesquisar' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: 77acbc161031
+Simulação (nada foi feito ainda):
+  │ Enviaria a consulta «fotossíntese» para Tavily (https://api.tavily.com/search), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+--- perguntas
+'Executar? (s/n): '
+--- rede
+--- auditoria
+{"argumentos": {"consulta": "fotossíntese"}, "destino": "Tavily", "evento": "proposta", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c", "motivo": "Comando 'pesquisar' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"decisao": "negada", "evento": "decisao", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c"}
+
+=== cenário: pesquisar_sem_resposta
+entradas: ['pesquisar fotossíntese']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» pesquisar fotossíntese
+→ Proposta: pesquisar fotossíntese
+A consulta será enviada à Tavily.
+Operação cancelada.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Tavily
+Ferramenta: pesquisar_web
+Vai sair do computador, exatamente assim:
+  consulta: «fotossíntese»
+Motivo dado por quem propôs (não verificado): Comando 'pesquisar' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: 77acbc161031
+Simulação (nada foi feito ainda):
+  │ Enviaria a consulta «fotossíntese» para Tavily (https://api.tavily.com/search), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+--- perguntas
+'Executar? (s/n): '
+--- rede
+--- auditoria
+{"argumentos": {"consulta": "fotossíntese"}, "destino": "Tavily", "evento": "proposta", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c", "motivo": "Comando 'pesquisar' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"decisao": "negada", "evento": "decisao", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c"}
+
+=== cenário: wikipedia
+entradas: ['wikipedia átomo']
+respostas combinadas: ['s']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» wikipedia átomo
+→ Proposta: wikipedia átomo
+A consulta será enviada à Wikipédia.
+
+Resultado da Wikipédia (conteúdo externo, não verificado):
+  │ O átomo é a menor unidade de um elemento químico (texto simulado).
+Fontes:
+- Átomo — Wikipédia — https://pt.wikipedia.org/wiki/%C3%81tomo
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Wikipédia
+Ferramenta: consultar_wikipedia
+Vai sair do computador, exatamente assim:
+  termo: «átomo»
+Motivo dado por quem propôs (não verificado): Comando 'wikipedia' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: 5b4f8ac67b10
+Simulação (nada foi feito ainda):
+  │ Enviaria o termo «átomo» para Wikipédia (https://pt.wikipedia.org/w/api.php), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+✓ Verificação: resposta recebida de Wikipédia
+--- perguntas
+'Executar? (s/n): '
+--- rede
+GET https://pt.wikipedia.org/w/api.php | gsrsearch='átomo'
+--- auditoria
+{"argumentos": {"termo": "átomo"}, "destino": "Wikipédia", "evento": "proposta", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "motivo": "Comando 'wikipedia' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "resultado": "ok"}
+
+=== cenário: artigos
+entradas: ['artigos fotossíntese']
+respostas combinadas: ['s']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» artigos fotossíntese
+→ Proposta: artigos fotossíntese
+A consulta será enviada ao OpenAlex.
+
+Resultado do OpenAlex (conteúdo externo, não verificado):
+  │ - Fotossíntese em C4 (simulado) (2020) — Ana Lima; citado 42 vezes
+Fontes:
+- Fotossíntese em C4 (simulado) (2020) — https://doi.org/10.1000/xyz
+--- saída direta (print do portão)
+
+🌐 Leitura externa → OpenAlex
+Ferramenta: buscar_artigos
+Vai sair do computador, exatamente assim:
+  termo: «fotossíntese»
+Motivo dado por quem propôs (não verificado): Comando 'artigos' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: beaa09331ae3
+Simulação (nada foi feito ainda):
+  │ Enviaria o termo «fotossíntese» para OpenAlex (https://api.openalex.org/works), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+✓ Verificação: resposta recebida de OpenAlex
+--- perguntas
+'Executar? (s/n): '
+--- rede
+GET https://api.openalex.org/works | search='fotossíntese'
+--- auditoria
+{"argumentos": {"termo": "fotossíntese"}, "destino": "OpenAlex", "evento": "proposta", "ferramenta": "buscar_artigos", "hash": "beaa09331ae3718e4640cf43981a0835f0e69609e1613e70384a3e48ba83504e", "motivo": "Comando 'artigos' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "buscar_artigos", "hash": "beaa09331ae3718e4640cf43981a0835f0e69609e1613e70384a3e48ba83504e", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "buscar_artigos", "hash": "beaa09331ae3718e4640cf43981a0835f0e69609e1613e70384a3e48ba83504e", "resultado": "ok"}
+
+=== cenário: cve
+entradas: ['cve CVE-2021-44228']
+respostas combinadas: ['s']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» cve CVE-2021-44228
+→ Proposta: cve CVE-2021-44228
+A consulta será enviada ao NVD.
+
+Resultado do NVD (conteúdo externo, não verificado):
+  │ CVE-2021-44228
+  │ Descrição: Apache Log4j2 JNDI features do not protect (simulado).
+  │ Gravidade (CVSS 3.1): 10.0 — CRITICAL
+  │ Vetor: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
+  │ Publicado em: <DATA>
+  │ Última alteração: <DATA>
+  │ Situação no NVD: Analyzed
+  │ Tipo de fraqueza: CWE-502
+  │ → referência: https://logging.apache.org/log4j/2.x/security.html
+Fontes:
+- CVE-2021-44228 — NVD (NIST) — https://nvd.nist.gov/vuln/detail/CVE-2021-44228
+--- saída direta (print do portão)
+
+🌐 Leitura externa → NVD
+Ferramenta: consultar_cve
+Vai sair do computador, exatamente assim:
+  codigo: «CVE-2021-44228»
+Motivo dado por quem propôs (não verificado): Comando 'cve' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: 05d4e2133d91
+Simulação (nada foi feito ainda):
+  │ Enviaria o código «CVE-2021-44228» para NVD (https://services.nvd.nist.gov/rest/json/cves/2.0), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+✓ Verificação: resposta recebida de NVD
+--- perguntas
+'Executar? (s/n): '
+--- rede
+GET https://services.nvd.nist.gov/rest/json/cves/2.0 | cveId='CVE-2021-44228'
+--- auditoria
+{"argumentos": {"codigo": "CVE-2021-44228"}, "destino": "NVD", "evento": "proposta", "ferramenta": "consultar_cve", "hash": "05d4e2133d91d7f4209e2415f31997dc2a5d08dfab0a6c80237c25f20ce42163", "motivo": "Comando 'cve' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "consultar_cve", "hash": "05d4e2133d91d7f4209e2415f31997dc2a5d08dfab0a6c80237c25f20ce42163", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "consultar_cve", "hash": "05d4e2133d91d7f4209e2415f31997dc2a5d08dfab0a6c80237c25f20ce42163", "resultado": "ok"}
+
+=== cenário: ler_pagina_frase
+entradas: ['ler https://exemplo.org/pagina']
+respostas combinadas: ['CONFIRMO A ACAO IRREVERSIVEL']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» ler https://exemplo.org/pagina
+⚠️ O link será enviado à Jina Reader (Jina AI/Elastic), que vai ler a página.
+
+Conteúdo da página (Jina Reader; conteúdo externo, não verificado):
+  │ Texto simulado da página de teste sobre átomos.
+Link: https://exemplo.org/pagina
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: ler_pagina (risco: irreversivel_ou_rede)
+Argumentos:
+  url: "https://exemplo.org/pagina"
+Motivo dado por quem propôs (não verificado): Comando 'ler' digitado pelo Flavio; leitura externa solicitada.
+Código da ação: d1ae48bd6682
+Simulação (nada foi feito ainda):
+  │ POST https://r.jina.ai/ Destino: r.jina.ai Link enviado: valor do campo `url` no corpo JSON abaixo Cabeçalhos: Host: r.jina.ai, Content-Type: application/json, Accept: application/json, Accept-Encoding: identity, Connection: keep-alive, User-Agent: QUANTUM, Content-Length: 36, X-Robots-Txt: QUANTUM, DNT: 1, X-Retain-Images: none, X-Timeout: 15, X-Return-Format: text Corpo JSON: {"url":"https://exemplo.org/pagina"} Triagem local do link: nenhum alerta das regras fixas (não quer dizer que é seguro)
+--- perguntas
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+--- rede
+POST https://r.jina.ai/
+--- auditoria
+{"argumentos": {"url": "https://exemplo.org/pagina"}, "evento": "proposta", "ferramenta": "ler_pagina", "hash": "d1ae48bd66824cf2574b9ad2118c43cb59e7e1f2b63620241b3c6d085e64a3b9", "motivo": "Comando 'ler' digitado pelo Flavio; leitura externa solicitada.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"evento": "resultado", "ferramenta": "ler_pagina", "hash": "d1ae48bd66824cf2574b9ad2118c43cb59e7e1f2b63620241b3c6d085e64a3b9", "resultado": "ok"}
+
+=== cenário: ler_pagina_recusa
+entradas: ['ler https://exemplo.org/pagina']
+respostas combinadas: ['n']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» ler https://exemplo.org/pagina
+⚠️ O link será enviado à Jina Reader (Jina AI/Elastic), que vai ler a página.
+
+⚠️ O Flavio não autorizou.
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: ler_pagina (risco: irreversivel_ou_rede)
+Argumentos:
+  url: "https://exemplo.org/pagina"
+Motivo dado por quem propôs (não verificado): Comando 'ler' digitado pelo Flavio; leitura externa solicitada.
+Código da ação: d1ae48bd6682
+Simulação (nada foi feito ainda):
+  │ POST https://r.jina.ai/ Destino: r.jina.ai Link enviado: valor do campo `url` no corpo JSON abaixo Cabeçalhos: Host: r.jina.ai, Content-Type: application/json, Accept: application/json, Accept-Encoding: identity, Connection: keep-alive, User-Agent: QUANTUM, Content-Length: 36, X-Robots-Txt: QUANTUM, DNT: 1, X-Retain-Images: none, X-Timeout: 15, X-Return-Format: text Corpo JSON: {"url":"https://exemplo.org/pagina"} Triagem local do link: nenhum alerta das regras fixas (não quer dizer que é seguro)
+--- perguntas
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+--- rede
+--- auditoria
+{"argumentos": {"url": "https://exemplo.org/pagina"}, "evento": "proposta", "ferramenta": "ler_pagina", "hash": "d1ae48bd66824cf2574b9ad2118c43cb59e7e1f2b63620241b3c6d085e64a3b9", "motivo": "Comando 'ler' digitado pelo Flavio; leitura externa solicitada.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"decisao": "negada", "evento": "decisao", "ferramenta": "ler_pagina", "hash": "d1ae48bd66824cf2574b9ad2118c43cb59e7e1f2b63620241b3c6d085e64a3b9"}
+
+=== cenário: analisar_nuvem
+entradas: ['wikipedia átomo', 'analisar nuvem']
+respostas combinadas: ['s', 'O que é um átomo?', 'CONFIRMO A ACAO IRREVERSIVEL']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» wikipedia átomo
+→ Proposta: wikipedia átomo
+A consulta será enviada à Wikipédia.
+
+Resultado da Wikipédia (conteúdo externo, não verificado):
+  │ O átomo é a menor unidade de um elemento químico (texto simulado).
+Fontes:
+- Átomo — Wikipédia — https://pt.wikipedia.org/wiki/%C3%81tomo
+
+» analisar nuvem
+
+A análise usará a fonte wikipedia (SHA-256 ae25672c23032420c62bdc20017c92dfbf73c51e8d3f5840550cbcf9a01ca261).
+F1: Átomo — Wikipédia — https://pt.wikipedia.org/wiki/%C3%81tomo
+
+⚠️ O texto da fonte e a sua pergunta serão enviados ao Ollama Cloud (gemma4:31b), na nuvem.
+
+Análise de fonte externa (modelo gemma4:31b, Ollama Cloud (nuvem); não verificada)
+Analisei 66 de 66 caracteres; invisíveis removidos: 0.
+Legenda: ✓ = o trecho existe na fonte citada; não prova que a fonte ou a classificação estejam certas.
+  │ Resposta simulada do modelo gemma4:31b.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Wikipédia
+Ferramenta: consultar_wikipedia
+Vai sair do computador, exatamente assim:
+  termo: «átomo»
+Motivo dado por quem propôs (não verificado): Comando 'wikipedia' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: 5b4f8ac67b10
+Simulação (nada foi feito ainda):
+  │ Enviaria o termo «átomo» para Wikipédia (https://pt.wikipedia.org/w/api.php), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+✓ Verificação: resposta recebida de Wikipédia
+
+🔐 Pedido de autorização
+Ferramenta: analisar_nuvem (risco: irreversivel_ou_rede)
+Argumentos:
+  fontes: [{"id": "F1", "rotulo": "Átomo — Wikipédia", "texto": "O átomo é a menor unidade de um elemento químico (texto simulado).", "url": "https://pt.wikipedia.org/wiki/%C3%81tomo"}]
+  modelo: "gemma4:31b"
+  nonce: "c0ffee01"
+  pergunta: "O que é um átomo?"
+  sha256_fonte: "ae25672c23032420c62bdc20017c92dfbf73c51e8d3f5840550cbcf9a01ca261"
+  tipo_fonte: "wikipedia"
+Motivo dado por quem propôs (não verificado): Comando 'analisar nuvem' digitado pelo Flavio; texto público da fonte e a pergunta dele vão ao Ollama Cloud.
+Código da ação: d007a3e3c30b
+Simulação (nada foi feito ainda):
+  │ Envia ao Ollama Cloud (gemma4:31b, ollama.com) por HTTPS UMA mensagem: as instruções fixas do QUANTUM + o texto público já mostrado na tela (fonte wikipedia, SHA-256 ae25672c2303…) + a pergunta «O que é um átomo?». Fontes: F1 Átomo — Wikipédia — https://pt.wikipedia.org/wiki/%C3%81tomo (66 caracteres). Mensagem completa: 921 caracteres, SHA-256 f4754bf9eae8…. Não envia histórico, nome, fatos, memória, experiências nem código. Sem plano B e sem verificação cruzada; a resposta só aparece na tela e não é gravada. Termos (conferidos em 12/10/2026): a Ollama declara não registrar nem treinar com prompts e respostas; o processamento é feito sobretudo nos EUA, com possível passagem pela Europa ou por Singapura.
+--- perguntas
+'Executar? (s/n): '
+'Pergunta sobre a fonte (até 300 caracteres; Enter para resumo): '
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+--- rede
+GET https://pt.wikipedia.org/w/api.php | gsrsearch='átomo'
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 921 caracteres, sha256 f4754bf9eae82182
+--- auditoria
+{"argumentos": {"termo": "átomo"}, "destino": "Wikipédia", "evento": "proposta", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "motivo": "Comando 'wikipedia' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "resultado": "ok"}
+{"argumentos": {"fontes": [{"id": "F1", "rotulo": "Átomo — Wikipédia", "texto": "O átomo é a menor unidade de um elemento químico (texto simulado).", "url": "https://pt.wikipedia.org/wiki/%C3%81tomo"}], "modelo": "gemma4:31b", "nonce": "c0ffee01", "pergunta": "O que é um átomo?", "sha256_fonte": "ae25672c23032420c62bdc20017c92dfbf73c51e8d3f5840550cbcf9a01ca261", "tipo_fonte": "wikipedia"}, "evento": "proposta", "ferramenta": "analisar_nuvem", "hash": "d007a3e3c30bfde7ef536133900068a7e50529498c3cc93237d6dbd2aa1db489", "motivo": "Comando 'analisar nuvem' digitado pelo Flavio; texto público da fonte e a pergunta dele vão ao Ollama Cloud.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"evento": "resultado", "ferramenta": "analisar_nuvem", "hash": "d007a3e3c30bfde7ef536133900068a7e50529498c3cc93237d6dbd2aa1db489", "resultado": "ok"}
+
+=== cenário: analisar_local
+entradas: ['wikipedia átomo', 'analisar']
+respostas combinadas: ['s', 'O que é um átomo?']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» wikipedia átomo
+→ Proposta: wikipedia átomo
+A consulta será enviada à Wikipédia.
+
+Resultado da Wikipédia (conteúdo externo, não verificado):
+  │ O átomo é a menor unidade de um elemento químico (texto simulado).
+Fontes:
+- Átomo — Wikipédia — https://pt.wikipedia.org/wiki/%C3%81tomo
+
+» analisar
+
+A análise usará a fonte wikipedia (SHA-256 ae25672c23032420c62bdc20017c92dfbf73c51e8d3f5840550cbcf9a01ca261).
+F1: Átomo — Wikipédia — https://pt.wikipedia.org/wiki/%C3%81tomo
+
+Análise de fonte externa (modelo gemma4:e2b, local; não verificada)
+Analisei 66 de 66 caracteres; invisíveis removidos: 0.
+Legenda: ✓ = o trecho existe na fonte citada; não prova que a fonte ou a classificação estejam certas.
+  │ Resposta simulada do modelo gemma4:e2b.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Wikipédia
+Ferramenta: consultar_wikipedia
+Vai sair do computador, exatamente assim:
+  termo: «átomo»
+Motivo dado por quem propôs (não verificado): Comando 'wikipedia' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: 5b4f8ac67b10
+Simulação (nada foi feito ainda):
+  │ Enviaria o termo «átomo» para Wikipédia (https://pt.wikipedia.org/w/api.php), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+✓ Verificação: resposta recebida de Wikipédia
+--- perguntas
+'Executar? (s/n): '
+'Pergunta sobre a fonte (até 300 caracteres; Enter para resumo): '
+--- rede
+GET https://pt.wikipedia.org/w/api.php | gsrsearch='átomo'
+POST http://127.0.0.1/api/chat | com Authorization | modelo=gemma4:e2b | user: 921 caracteres, sha256 f4754bf9eae82182
+--- auditoria
+{"argumentos": {"termo": "átomo"}, "destino": "Wikipédia", "evento": "proposta", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "motivo": "Comando 'wikipedia' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "consultar_wikipedia", "hash": "5b4f8ac67b103034516dc8265985dca30d30e38cdd6e06f5710f4b2393faab5d", "resultado": "ok"}
+
+=== cenário: sintetizar_nuvem
+entradas: ['pesquisar fotossíntese', 'sintetizar nuvem 1']
+respostas combinadas: ['s', '', 'CONFIRMO A ACAO IRREVERSIVEL']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» pesquisar fotossíntese
+→ Proposta: pesquisar fotossíntese
+A consulta será enviada à Tavily.
+⚠️ A pesquisa web enviará a consulta à Tavily.
+
+Consulta enviada à Tavily: «fotossíntese»
+
+Resultado da pesquisa web (Tavily; conteúdo externo, não verificado):
+  │ - Fonte A: A fotossíntese converte luz em energia química.
+Fontes:
+- Fonte A — https://exemplo.test/a
+
+» sintetizar nuvem 1
+
+A síntese usará 1 pesquisa(s) e 1 trecho(s):
+P1: «fotossíntese»
+F1: P1 — exemplo.test — https://exemplo.test/a
+
+⚠️ As consultas, os trechos já mostrados das pesquisas escolhidas e a sua pergunta serão enviados ao Ollama Cloud (gemma4:31b), na nuvem.
+
+⚠️ Síntese descartada (extração): faltam partes do formato, estão fora de ordem ou há parte a mais.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Tavily
+Ferramenta: pesquisar_web
+Vai sair do computador, exatamente assim:
+  consulta: «fotossíntese»
+Motivo dado por quem propôs (não verificado): Comando 'pesquisar' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.
+Código da ação: 77acbc161031
+Simulação (nada foi feito ainda):
+  │ Enviaria a consulta «fotossíntese» para Tavily (https://api.tavily.com/search), por HTTPS. Além da chave do serviço (quando há) e, na pesquisa web, de um filtro de data que o programa pode acrescentar, só isso sai do computador: nada de histórico, nome, fatos nem memória. O resultado só aparece na tela.
+✓ Verificação: resposta recebida de Tavily
+
+🔐 Pedido de autorização
+Ferramenta: sintetizar_nuvem (risco: irreversivel_ou_rede)
+Argumentos:
+  modelo: "gemma4:31b"
+  nonce: "c0ffee01"
+  pergunta: "Faça a síntese do que as fontes trazem."
+  pesquisas: [{"consulta": "fotossíntese", "numero": 1, "trechos": [{"data": "", "id": "F1", "texto": "A fotossíntese converte luz em energia química.", "titulo": "Fonte A", "url": "https://exemplo.test/a"}]}]
+Motivo dado por quem propôs (não verificado): Comando 'sintetizar nuvem' digitado pelo Flavio; consultas, trechos já mostrados e a pergunta dele vão ao Ollama Cloud.
+Código da ação: c2e31090bdb9
+Simulação (nada foi feito ainda):
+  │ Envia ao Ollama Cloud (gemma4:31b, ollama.com) por HTTPS ATÉ DUAS mensagens. 1ª: as instruções fixas de extração + as consultas e os trechos já mostrados das pesquisas escolhidas + a pergunta «Faça a síntese do que as fontes trazem.». Pesquisas: P1 «fotossíntese» — 1 trecho(s) de exemplo.test (47 caracteres). 1ª mensagem: 2081 caracteres, SHA-256 a82e1f197c1f…. 2ª, só se houver fato conferido: as instruções fixas de avaliação + a pergunta + as consultas + os trechos da 1ª resposta que o programa achou nas fontes (nada novo). Síntese 1 de 10 nesta sessão. Não envia histórico, nome, fatos, memória, experiências nem código. Sem plano B e sem verificação cruzada; a resposta só aparece na tela e não é gravada. Termos (conferidos em 12/10/2026): a Ollama declara não registrar nem treinar com prompts e respostas; o processamento é feito sobretudo nos EUA, com possível passagem pela Europa ou por Singapura.
+--- perguntas
+'Executar? (s/n): '
+'Pergunta para a síntese (até 300 caracteres; Enter para a síntese geral): '
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+--- rede
+POST https://api.tavily.com/search | com Authorization | consulta='fotossíntese'
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 2081 caracteres, sha256 a82e1f197c1f0ab8
+--- auditoria
+{"argumentos": {"consulta": "fotossíntese"}, "destino": "Tavily", "evento": "proposta", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c", "motivo": "Comando 'pesquisar' digitado pelo Flavio (ou proposta que ele confirmou); só o dado mostrado sai do computador.", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "pesquisar_web", "hash": "77acbc161031d9df55b24766fa1b31b4c200227502e3c137d0e331ad5511c66c", "resultado": "ok"}
+{"argumentos": {"modelo": "gemma4:31b", "nonce": "c0ffee01", "pergunta": "Faça a síntese do que as fontes trazem.", "pesquisas": [{"consulta": "fotossíntese", "numero": 1, "trechos": [{"data": "", "id": "F1", "texto": "A fotossíntese converte luz em energia química.", "titulo": "Fonte A", "url": "https://exemplo.test/a"}]}]}, "evento": "proposta", "ferramenta": "sintetizar_nuvem", "hash": "c2e31090bdb96b424c26027f6011dd8742ab7c0addbe0710f73625fb60d318aa", "motivo": "Comando 'sintetizar nuvem' digitado pelo Flavio; consultas, trechos já mostrados e a pergunta dele vão ao Ollama Cloud.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"evento": "resultado", "ferramenta": "sintetizar_nuvem", "hash": "c2e31090bdb96b424c26027f6011dd8742ab7c0addbe0710f73625fb60d318aa", "resultado": "ok"}
+
+=== cenário: usar_automatico_frase
+entradas: ['usar automatico']
+respostas combinadas: ['CONFIRMO A ACAO IRREVERSIVEL']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar automatico
+
+✓ Modo automático ligado. O QUANTUM escolherá entre os modelos locais e subirá à nuvem apenas sob confirmação s/n.
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: ligar_modo_automatico (risco: irreversivel_ou_rede)
+Argumentos:
+Motivo dado por quem propôs (não verificado): Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.
+Código da ação: ebfd27e777e8
+Simulação (nada foi feito ainda):
+  │ Liga o modo automático nesta sessão (escolha entre modelos locais gemma3:1b e gemma4:e2b; subidas pontuais ao Ollama Cloud gemma4:31b sob confirmação s/n). Regras ativas: lista rígida R1–R12 (bloqueia dados pessoais, primeira pessoa, saúde, segurança, contatos, código), limite de 15 palavras / 120 caracteres por envio, e teto máximo de 20 subidas nesta sessão. Nenhuma conversa anterior nem dados locais são enviados. O Ollama Cloud é um terceiro: a pergunta sai da sua máquina. Confira os termos dele antes de autorizar.
+--- perguntas
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+--- rede
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "motivo": "Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"evento": "resultado", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "resultado": "ok"}
+
+=== cenário: usar_automatico_recusa
+entradas: ['usar automatico']
+respostas combinadas: ['n']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar automatico
+
+⚠️ O Flavio não autorizou.
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: ligar_modo_automatico (risco: irreversivel_ou_rede)
+Argumentos:
+Motivo dado por quem propôs (não verificado): Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.
+Código da ação: ebfd27e777e8
+Simulação (nada foi feito ainda):
+  │ Liga o modo automático nesta sessão (escolha entre modelos locais gemma3:1b e gemma4:e2b; subidas pontuais ao Ollama Cloud gemma4:31b sob confirmação s/n). Regras ativas: lista rígida R1–R12 (bloqueia dados pessoais, primeira pessoa, saúde, segurança, contatos, código), limite de 15 palavras / 120 caracteres por envio, e teto máximo de 20 subidas nesta sessão. Nenhuma conversa anterior nem dados locais são enviados. O Ollama Cloud é um terceiro: a pergunta sai da sua máquina. Confira os termos dele antes de autorizar.
+--- perguntas
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+--- rede
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "motivo": "Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"decisao": "negada", "evento": "decisao", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2"}
+
+=== cenário: criar_nota_e_desfazer
+entradas: ['criar nota teste021', 'desfazer', 'desfazer e49404f45e7e']
+respostas combinadas: ['Texto da nota de teste.', 'fim', 'sim', 'sim']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» criar nota teste021
+Digite o texto da nota. Uma linha só com "fim" termina; Ctrl+C cancela.
+
+Nota criada: notas/teste021.md. Para desfazer nesta sessão: desfazer e49404f45e7e
+
+» desfazer
+
+Alterações desta sessão que ainda podem ser desfeitas:
+  e49404f45e7e  criar_nota
+Para desfazer uma: desfazer <código>
+
+» desfazer e49404f45e7e
+
+✓ Nota notas/teste021.md apagada (estava como foi criada).
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: criar_nota (risco: alteracao_reversivel)
+Argumentos:
+  conteudo: "Texto da nota de teste.\n"
+  nome: "teste021"
+Motivo dado por quem propôs (não verificado): Comando 'criar nota' digitado pelo Flavio.
+Código da ação: e49404f45e7e
+Simulação (nada foi feito ainda):
+  │ Criaria o arquivo NOVO notas/teste021.md (nada existente é tocado).
+  │ Tamanho: 24 bytes. SHA-256: 365bdd0a272cc872a4345e2050cc82c76180af18fb8f6671f1d74cde7e48652b
+  │ Texto, exatamente como será gravado:
+  │ ----- início -----
+  │ Texto da nota de teste.
+  │ ----- fim -----
+✓ Verificação: notas/teste021.md existe; tamanho e SHA-256 conferem.
+
+↩️ Pedido para desfazer uma alteração
+Ferramenta: criar_nota
+Código da ação: e49404f45e7e
+Recibo:
+  caminho: "notas/teste021.md"
+  sha256: "365bdd0a272cc872a4345e2050cc82c76180af18fb8f6671f1d74cde7e48652b"
+  tamanho: 24
+--- perguntas
+'> '
+'> '
+'Digite sim para autorizar (qualquer outra coisa recusa): '
+'Digite sim para desfazer (qualquer outra coisa recusa): '
+--- rede
+--- auditoria
+{"argumentos": {"conteudo": "Texto da nota de teste.\n", "nome": "teste021"}, "evento": "proposta", "ferramenta": "criar_nota", "hash": "e49404f45e7e66e3b1d3f5eb8a969fa9cac3dc703a9eb91f6bd1150ecfe5e417", "motivo": "Comando 'criar nota' digitado pelo Flavio.", "origem_resposta": "terminal", "risco": "alteracao_reversivel"}
+{"evento": "resultado", "ferramenta": "criar_nota", "hash": "e49404f45e7e66e3b1d3f5eb8a969fa9cac3dc703a9eb91f6bd1150ecfe5e417", "recibo": {"caminho": "notas/teste021.md", "sha256": "365bdd0a272cc872a4345e2050cc82c76180af18fb8f6671f1d74cde7e48652b", "tamanho": 24}, "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "criar_nota", "hash": "e49404f45e7e66e3b1d3f5eb8a969fa9cac3dc703a9eb91f6bd1150ecfe5e417", "resultado": "ok"}
+{"evento": "proposta_reversao", "ferramenta": "criar_nota", "hash": "e49404f45e7e66e3b1d3f5eb8a969fa9cac3dc703a9eb91f6bd1150ecfe5e417", "origem_resposta": "terminal", "recibo": {"caminho": "notas/teste021.md", "sha256": "365bdd0a272cc872a4345e2050cc82c76180af18fb8f6671f1d74cde7e48652b", "tamanho": 24}}
+{"evento": "reversao", "ferramenta": "criar_nota", "hash": "e49404f45e7e66e3b1d3f5eb8a969fa9cac3dc703a9eb91f6bd1150ecfe5e417", "resultado": "ok"}
+
+=== cenário: criar_nota_recusa
+entradas: ['criar nota teste021']
+respostas combinadas: ['Texto da nota de teste.', 'fim', 'n']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» criar nota teste021
+Digite o texto da nota. Uma linha só com "fim" termina; Ctrl+C cancela.
+Nada foi criado.
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: criar_nota (risco: alteracao_reversivel)
+Argumentos:
+  conteudo: "Texto da nota de teste.\n"
+  nome: "teste021"
+Motivo dado por quem propôs (não verificado): Comando 'criar nota' digitado pelo Flavio.
+Código da ação: e49404f45e7e
+Simulação (nada foi feito ainda):
+  │ Criaria o arquivo NOVO notas/teste021.md (nada existente é tocado).
+  │ Tamanho: 24 bytes. SHA-256: 365bdd0a272cc872a4345e2050cc82c76180af18fb8f6671f1d74cde7e48652b
+  │ Texto, exatamente como será gravado:
+  │ ----- início -----
+  │ Texto da nota de teste.
+  │ ----- fim -----
+--- perguntas
+'> '
+'> '
+'Digite sim para autorizar (qualquer outra coisa recusa): '
+--- rede
+--- auditoria
+{"argumentos": {"conteudo": "Texto da nota de teste.\n", "nome": "teste021"}, "evento": "proposta", "ferramenta": "criar_nota", "hash": "e49404f45e7e66e3b1d3f5eb8a969fa9cac3dc703a9eb91f6bd1150ecfe5e417", "motivo": "Comando 'criar nota' digitado pelo Flavio.", "origem_resposta": "terminal", "risco": "alteracao_reversivel"}
+{"decisao": "negada", "evento": "decisao", "ferramenta": "criar_nota", "hash": "e49404f45e7e66e3b1d3f5eb8a969fa9cac3dc703a9eb91f6bd1150ecfe5e417"}
+
+=== cenário: parar
+entradas: ['parar', 'pesquisar fotossíntese']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» parar
+
+🛑 Freio acionado. Daqui em diante o portão de autorização recusa toda ação, até você reiniciar o QUANTUM. As conversas continuam funcionando no modo local; nada mais vai para a nuvem.
+
+» pesquisar fotossíntese
+
+🛑 Freio acionado. Daqui em diante o portão de autorização recusa toda ação, até você reiniciar o QUANTUM. As conversas continuam funcionando no modo local; nada mais vai para a nuvem.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria
+{"evento": "freio"}
+
+=== cenário: chat_local
+entradas: ['o que é um elétron?']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» o que é um elétron?
+↪ Modelo local: gemma3:1b (rápido: definição curta)
+
+QUANTUM: Resposta simulada do modelo gemma3:1b.
+
+⏱ Respondido em <T> s (gerar: 50 tokens).
+
+⚠ Resposta não verificada.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+POST http://127.0.0.1/api/chat | com Authorization | modelo=gemma3:1b | user: 1864 caracteres, sha256 b4aeb4ac58f577b5
+--- auditoria
+
+=== cenário: chat_nuvem_com_verificacao
+entradas: ['usar nuvem', 'verificar ligado', 'o que é um elétron?']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar nuvem
+
+✓ Pronto, agora estou usando o Ollama Cloud, com o modelo gemma4:31b.
+
+ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao Ollama Cloud, com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio 'parar' também bloqueia novos envios.
+
+ℹ️ Neste modo, sua pergunta e a resposta também são enviadas ao Groq, para uma segunda conferência. O histórico da conversa não vai junto. Eu pulo essa conferência se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, se você disser seu nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se aparecer um dado sensível (CPF, e-mail, telefone, chave ou caminho). Para desligar, digite 'verificar desligado'.
+
+» verificar ligado
+
+✓ Verificação ligada.
+
+» o que é um elétron?
+ℹ️ Verificação cruzada não autorizada: nada foi enviado.
+
+QUANTUM: Resposta simulada do modelo gemma4:31b.
+
+⏱ Respondido em <T> s.
+
+⚠ Resposta não verificada.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Groq
+Ferramenta: verificacao_cruzada_groq
+Vai sair do computador, exatamente assim:
+  hash_conteudo: «de3790d6a6426f99042efeda8cd2df3016091630e4981e53ceb57a456c7aa511»
+  hash_pergunta: «c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834»
+  modelo: «openai/gpt-oss-120b»
+Motivo dado por quem propôs (não verificado): Verificação cruzada da resposta de Ollama Cloud
+Código da ação: 52a3e3f95ba3
+Simulação (nada foi feito ainda):
+  │ Enviaria ao Groq, por HTTPS, a sua pergunta e a resposta recebida, dentro do pedido fixo de verificação (sem histórico). Pergunta: «o que é um elétron?» (SHA-256 c527126f359c…). Mensagem completa: 2855 caracteres, SHA-256 de3790d6a642…. Modelo: openai/gpt-oss-120b. Sem nome, fatos nem memória.
+--- perguntas
+'Executar? (s/n): '
+--- rede
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+--- auditoria
+{"argumentos": {"hash_conteudo": "de3790d6a6426f99042efeda8cd2df3016091630e4981e53ceb57a456c7aa511", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "modelo": "openai/gpt-oss-120b"}, "destino": "Groq", "evento": "proposta", "ferramenta": "verificacao_cruzada_groq", "hash": "52a3e3f95ba3e44c384d55cad4f14665f18cc24df09e7a590d95706ab5f0d2a4", "motivo": "Verificação cruzada da resposta de Ollama Cloud", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"decisao": "negada", "evento": "decisao", "ferramenta": "verificacao_cruzada_groq", "hash": "52a3e3f95ba3e44c384d55cad4f14665f18cc24df09e7a590d95706ab5f0d2a4"}
+
+=== cenário: chat_nuvem_sem_verificacao
+entradas: ['usar nuvem', 'verificar desligado', 'o que é um elétron?']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar nuvem
+
+✓ Pronto, agora estou usando o Ollama Cloud, com o modelo gemma4:31b.
+
+ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao Ollama Cloud, com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio 'parar' também bloqueia novos envios.
+
+ℹ️ Neste modo, sua pergunta e a resposta também são enviadas ao Groq, para uma segunda conferência. O histórico da conversa não vai junto. Eu pulo essa conferência se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, se você disser seu nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se aparecer um dado sensível (CPF, e-mail, telefone, chave ou caminho). Para desligar, digite 'verificar desligado'.
+
+» verificar desligado
+
+✓ Verificação desligada: nada será enviado a outra nuvem.
+
+» o que é um elétron?
+
+QUANTUM: Resposta simulada do modelo gemma4:31b.
+
+⏱ Respondido em <T> s.
+
+⚠ Resposta não verificada.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+--- auditoria
+
+=== cenário: chat_groq
+entradas: ['usar groq', 'o que é um elétron?']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar groq
+
+✓ Pronto, agora estou usando o Groq, com o modelo openai/gpt-oss-120b.
+
+ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao Groq, com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio 'parar' também bloqueia novos envios.
+
+ℹ️ Neste modo, sua pergunta e a resposta também são enviadas ao Ollama Cloud, para uma segunda conferência. O histórico da conversa não vai junto. Eu pulo essa conferência se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, se você disser seu nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se aparecer um dado sensível (CPF, e-mail, telefone, chave ou caminho). Para desligar, digite 'verificar desligado'.
+
+» o que é um elétron?
+ℹ️ Verificação cruzada não autorizada: nada foi enviado.
+
+QUANTUM: Resposta simulada do modelo openai/gpt-oss-120b.
+
+⏱ Respondido em <T> s.
+
+⚠ Resposta não verificada.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Ollama Cloud
+Ferramenta: verificacao_cruzada_ollama_nuvem
+Vai sair do computador, exatamente assim:
+  hash_conteudo: «1599b4d3f9763179607996ae90fbd112583847f12221d7c8f807709c174883ed»
+  hash_pergunta: «c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834»
+  modelo: «gemma4:31b»
+Motivo dado por quem propôs (não verificado): Verificação cruzada da resposta de Groq
+Código da ação: 727da6992b30
+Simulação (nada foi feito ainda):
+  │ Enviaria ao Ollama Cloud, por HTTPS, a sua pergunta e a resposta recebida, dentro do pedido fixo de verificação (sem histórico). Pergunta: «o que é um elétron?» (SHA-256 c527126f359c…). Mensagem completa: 2864 caracteres, SHA-256 1599b4d3f976…. Modelo: gemma4:31b. Sem nome, fatos nem memória.
+--- perguntas
+'Executar? (s/n): '
+--- rede
+POST https://api.groq.com/openai/v1/chat/completions | com Authorization | modelo=openai/gpt-oss-120b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+--- auditoria
+{"argumentos": {"hash_conteudo": "1599b4d3f9763179607996ae90fbd112583847f12221d7c8f807709c174883ed", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "modelo": "gemma4:31b"}, "destino": "Ollama Cloud", "evento": "proposta", "ferramenta": "verificacao_cruzada_ollama_nuvem", "hash": "727da6992b30983be642564ebfcf9b0f32ba11c785a9fea7d1e3654236be1895", "motivo": "Verificação cruzada da resposta de Groq", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"decisao": "negada", "evento": "decisao", "ferramenta": "verificacao_cruzada_ollama_nuvem", "hash": "727da6992b30983be642564ebfcf9b0f32ba11c785a9fea7d1e3654236be1895"}
+
+=== cenário: chat_nuvem_verificacao_aprovada
+entradas: ['usar nuvem', 'o que é um elétron?']
+respostas combinadas: ['s']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar nuvem
+
+✓ Pronto, agora estou usando o Ollama Cloud, com o modelo gemma4:31b.
+
+ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao Ollama Cloud, com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio 'parar' também bloqueia novos envios.
+
+ℹ️ Neste modo, sua pergunta e a resposta também são enviadas ao Groq, para uma segunda conferência. O histórico da conversa não vai junto. Eu pulo essa conferência se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, se você disser seu nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se aparecer um dado sensível (CPF, e-mail, telefone, chave ou caminho). Para desligar, digite 'verificar desligado'.
+
+» o que é um elétron?
+
+QUANTUM: Resposta simulada do modelo gemma4:31b.
+
+⏱ Respondido em <T> s.
+
+✓ Verificada pelo Groq.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Groq
+Ferramenta: verificacao_cruzada_groq
+Vai sair do computador, exatamente assim:
+  hash_conteudo: «de3790d6a6426f99042efeda8cd2df3016091630e4981e53ceb57a456c7aa511»
+  hash_pergunta: «c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834»
+  modelo: «openai/gpt-oss-120b»
+Motivo dado por quem propôs (não verificado): Verificação cruzada da resposta de Ollama Cloud
+Código da ação: 52a3e3f95ba3
+Simulação (nada foi feito ainda):
+  │ Enviaria ao Groq, por HTTPS, a sua pergunta e a resposta recebida, dentro do pedido fixo de verificação (sem histórico). Pergunta: «o que é um elétron?» (SHA-256 c527126f359c…). Mensagem completa: 2855 caracteres, SHA-256 de3790d6a642…. Modelo: openai/gpt-oss-120b. Sem nome, fatos nem memória.
+✓ Verificação: resposta recebida do Groq
+--- perguntas
+'Executar? (s/n): '
+--- rede
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+POST https://api.groq.com/openai/v1/chat/completions | com Authorization | modelo=openai/gpt-oss-120b | user: 2855 caracteres, sha256 de3790d6a6426f99
+--- auditoria
+{"argumentos": {"hash_conteudo": "de3790d6a6426f99042efeda8cd2df3016091630e4981e53ceb57a456c7aa511", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "modelo": "openai/gpt-oss-120b"}, "destino": "Groq", "evento": "proposta", "ferramenta": "verificacao_cruzada_groq", "hash": "52a3e3f95ba3e44c384d55cad4f14665f18cc24df09e7a590d95706ab5f0d2a4", "motivo": "Verificação cruzada da resposta de Ollama Cloud", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "verificacao_cruzada_groq", "hash": "52a3e3f95ba3e44c384d55cad4f14665f18cc24df09e7a590d95706ab5f0d2a4", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "verificacao_cruzada_groq", "hash": "52a3e3f95ba3e44c384d55cad4f14665f18cc24df09e7a590d95706ab5f0d2a4", "resultado": "ok"}
+{"destino": "Groq", "evento": "envio_nuvem", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "motivo": "Verificação cruzada da resposta de Ollama Cloud", "origem": "verificacao_cruzada", "resultado": "ok"}
+
+=== cenário: chat_groq_verificacao_aprovada
+entradas: ['usar groq', 'o que é um elétron?']
+respostas combinadas: ['s']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar groq
+
+✓ Pronto, agora estou usando o Groq, com o modelo openai/gpt-oss-120b.
+
+ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao Groq, com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio 'parar' também bloqueia novos envios.
+
+ℹ️ Neste modo, sua pergunta e a resposta também são enviadas ao Ollama Cloud, para uma segunda conferência. O histórico da conversa não vai junto. Eu pulo essa conferência se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, se você disser seu nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se aparecer um dado sensível (CPF, e-mail, telefone, chave ou caminho). Para desligar, digite 'verificar desligado'.
+
+» o que é um elétron?
+
+QUANTUM: Resposta simulada do modelo openai/gpt-oss-120b.
+
+⏱ Respondido em <T> s.
+
+✓ Verificada pelo Ollama Cloud.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Ollama Cloud
+Ferramenta: verificacao_cruzada_ollama_nuvem
+Vai sair do computador, exatamente assim:
+  hash_conteudo: «1599b4d3f9763179607996ae90fbd112583847f12221d7c8f807709c174883ed»
+  hash_pergunta: «c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834»
+  modelo: «gemma4:31b»
+Motivo dado por quem propôs (não verificado): Verificação cruzada da resposta de Groq
+Código da ação: 727da6992b30
+Simulação (nada foi feito ainda):
+  │ Enviaria ao Ollama Cloud, por HTTPS, a sua pergunta e a resposta recebida, dentro do pedido fixo de verificação (sem histórico). Pergunta: «o que é um elétron?» (SHA-256 c527126f359c…). Mensagem completa: 2864 caracteres, SHA-256 1599b4d3f976…. Modelo: gemma4:31b. Sem nome, fatos nem memória.
+✓ Verificação: resposta recebida do Ollama Cloud
+--- perguntas
+'Executar? (s/n): '
+--- rede
+POST https://api.groq.com/openai/v1/chat/completions | com Authorization | modelo=openai/gpt-oss-120b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 2864 caracteres, sha256 1599b4d3f9763179
+--- auditoria
+{"argumentos": {"hash_conteudo": "1599b4d3f9763179607996ae90fbd112583847f12221d7c8f807709c174883ed", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "modelo": "gemma4:31b"}, "destino": "Ollama Cloud", "evento": "proposta", "ferramenta": "verificacao_cruzada_ollama_nuvem", "hash": "727da6992b30983be642564ebfcf9b0f32ba11c785a9fea7d1e3654236be1895", "motivo": "Verificação cruzada da resposta de Groq", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "verificacao_cruzada_ollama_nuvem", "hash": "727da6992b30983be642564ebfcf9b0f32ba11c785a9fea7d1e3654236be1895", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "verificacao_cruzada_ollama_nuvem", "hash": "727da6992b30983be642564ebfcf9b0f32ba11c785a9fea7d1e3654236be1895", "resultado": "ok"}
+{"destino": "Ollama Cloud", "evento": "envio_nuvem", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "motivo": "Verificação cruzada da resposta de Groq", "origem": "verificacao_cruzada", "resultado": "ok"}
+
+=== cenário: chat_nuvem_com_freio
+entradas: ['usar nuvem', 'parar', 'o que é um elétron?', 'usar local', 'o que é um elétron?']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar nuvem
+
+✓ Pronto, agora estou usando o Ollama Cloud, com o modelo gemma4:31b.
+
+ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao Ollama Cloud, com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio 'parar' também bloqueia novos envios.
+
+ℹ️ Neste modo, sua pergunta e a resposta também são enviadas ao Groq, para uma segunda conferência. O histórico da conversa não vai junto. Eu pulo essa conferência se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, se você disser seu nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se aparecer um dado sensível (CPF, e-mail, telefone, chave ou caminho). Para desligar, digite 'verificar desligado'.
+
+» parar
+
+🛑 Freio acionado. Daqui em diante o portão de autorização recusa toda ação, até você reiniciar o QUANTUM. As conversas continuam funcionando no modo local; nada mais vai para a nuvem.
+
+» o que é um elétron?
+
+⚠️ Não mandei sua mensagem para o Ollama Cloud: o freio de emergência está acionado. Nada saiu do computador. Para continuar conversando, digite 'usar local'.
+
+» usar local
+
+✓ Pronto, agora estou usando o Ollama, com o modelo gemma4:e2b.
+
+⚠️ Status local simulado nos testes; Ollama não consultado.
+
+» o que é um elétron?
+↪ Modelo local: gemma3:1b (rápido: definição curta)
+
+QUANTUM: Resposta simulada do modelo gemma3:1b.
+
+⏱ Respondido em <T> s (gerar: 50 tokens).
+
+⚠ Resposta não verificada.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+POST http://127.0.0.1/api/chat | com Authorization | modelo=gemma3:1b | user: 1864 caracteres, sha256 b4aeb4ac58f577b5
+--- auditoria
+{"evento": "freio"}
+
+=== cenário: plano_b_nuvem_falha
+entradas: ['usar nuvem', 'o que é um elétron?']
+respostas combinadas: ['s', 's']
+falhas simuladas: [('ollama.com', 503)]
+--- tela
+(abertura igual à do primeiro cenário)
+» usar nuvem
+
+✓ Pronto, agora estou usando o Ollama Cloud, com o modelo gemma4:31b.
+
+ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao Ollama Cloud, com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio 'parar' também bloqueia novos envios.
+
+ℹ️ Neste modo, sua pergunta e a resposta também são enviadas ao Groq, para uma segunda conferência. O histórico da conversa não vai junto. Eu pulo essa conferência se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, se você disser seu nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se aparecer um dado sensível (CPF, e-mail, telefone, chave ou caminho). Para desligar, digite 'verificar desligado'.
+
+» o que é um elétron?
+
+⚠️ O servidor do Ollama Cloud está temporariamente indisponível (HTTP 503).
+
+ℹ️ Um aviso sobre o Plano B (só desta vez nesta sessão): se a nuvem que estou usando falhar por limite de uso, créditos, servidor fora do ar ou demora, mando a sua pergunta atual para a outra nuvem, sem o histórico da nuvem atual (ela só reaproveita o que já tinha recebido de você antes). Não faço isso no modo local, com 'verificar desligado', nem se a pergunta tiver seu nome, seus fatos ou um dado sensível (CPF, e-mail, telefone, chave, caminho).
+
+↪ Plano B: proponho enviar só esta pergunta ao Groq, sem o histórico do Ollama Cloud.
+
+
+QUANTUM: Resposta simulada do modelo openai/gpt-oss-120b.
+
+⏱ Respondido em <T> s.
+
+↪ Respondida pelo Groq (plano B).
+
+⚠ Resposta não verificada.
+
+⚠️ Sem verificação: quem verificaria esta resposta é o Ollama Cloud, que acabou de falhar.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Groq
+Ferramenta: plano_b_groq
+Vai sair do computador, exatamente assim:
+  hash_conteudo: «8794af4bbb9239e8c0e4590386ba8c7d19ad1aa4d036790c36493fc6d973fe28»
+  hash_pergunta: «c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834»
+  modelo: «openai/gpt-oss-120b»
+Motivo dado por quem propôs (não verificado): Plano B após falha temporária de Ollama Cloud
+Código da ação: b5db98d7dd33
+Simulação (nada foi feito ainda):
+  │ Enviaria ao Groq, por HTTPS, a sua pergunta, dentro do contexto do QUANTUM para esse serviço (regras fixas e só o histórico que nasceu nele; sem o histórico da nuvem que falhou). Pergunta: «o que é um elétron?» (SHA-256 c527126f359c…). Mensagem completa: 1868 caracteres, SHA-256 8794af4bbb92…. Modelo: openai/gpt-oss-120b. Pode levar o histórico e o nome que você já tinha dado a esse mesmo serviço; nada da outra nuvem nem da memória geral.
+✓ Verificação: resposta recebida do Groq
+--- perguntas
+'Executar? (s/n): '
+--- rede
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+POST https://api.groq.com/openai/v1/chat/completions | com Authorization | modelo=openai/gpt-oss-120b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+--- auditoria
+{"argumentos": {"hash_conteudo": "8794af4bbb9239e8c0e4590386ba8c7d19ad1aa4d036790c36493fc6d973fe28", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "modelo": "openai/gpt-oss-120b"}, "destino": "Groq", "evento": "proposta", "ferramenta": "plano_b_groq", "hash": "b5db98d7dd33da09652b28363243484b4f35a59f75bf94038380b4c84147dd5d", "motivo": "Plano B após falha temporária de Ollama Cloud", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "plano_b_groq", "hash": "b5db98d7dd33da09652b28363243484b4f35a59f75bf94038380b4c84147dd5d", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "plano_b_groq", "hash": "b5db98d7dd33da09652b28363243484b4f35a59f75bf94038380b4c84147dd5d", "resultado": "ok"}
+{"destino": "Groq", "evento": "envio_nuvem", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "motivo": "Plano B após falha temporária de Ollama Cloud", "origem": "plano_b", "resultado": "ok"}
+
+=== cenário: plano_b_groq_falha
+entradas: ['usar groq', 'o que é um elétron?']
+respostas combinadas: ['s', 's']
+falhas simuladas: [('api.groq.com', 503)]
+--- tela
+(abertura igual à do primeiro cenário)
+» usar groq
+
+✓ Pronto, agora estou usando o Groq, com o modelo openai/gpt-oss-120b.
+
+ℹ️ A partir de agora, cada mensagem que você digitar vai pela internet ao Groq, com as regras fixas do QUANTUM e só o histórico desta nuvem (e o seu nome, se você o disse aqui); nada do modo local nem de outra nuvem. Para parar: 'usar local'. O freio 'parar' também bloqueia novos envios.
+
+ℹ️ Neste modo, sua pergunta e a resposta também são enviadas ao Ollama Cloud, para uma segunda conferência. O histórico da conversa não vai junto. Eu pulo essa conferência se a pergunta ou a resposta tiverem seu nome ou seus fatos salvos, se você disser seu nome na pergunta (ou o tiver dito há pouco nesta nuvem), ou se aparecer um dado sensível (CPF, e-mail, telefone, chave ou caminho). Para desligar, digite 'verificar desligado'.
+
+» o que é um elétron?
+
+⚠️ O servidor do Groq está temporariamente indisponível (HTTP 503).
+
+ℹ️ Um aviso sobre o Plano B (só desta vez nesta sessão): se a nuvem que estou usando falhar por limite de uso, créditos, servidor fora do ar ou demora, mando a sua pergunta atual para a outra nuvem, sem o histórico da nuvem atual (ela só reaproveita o que já tinha recebido de você antes). Não faço isso no modo local, com 'verificar desligado', nem se a pergunta tiver seu nome, seus fatos ou um dado sensível (CPF, e-mail, telefone, chave, caminho).
+
+↪ Plano B: proponho enviar só esta pergunta ao Ollama Cloud, sem o histórico do Groq.
+
+
+QUANTUM: Resposta simulada do modelo gemma4:31b.
+
+⏱ Respondido em <T> s.
+
+↪ Respondida pelo Ollama Cloud (plano B).
+
+⚠ Resposta não verificada.
+
+⚠️ Sem verificação: quem verificaria esta resposta é o Groq, que acabou de falhar.
+--- saída direta (print do portão)
+
+🌐 Leitura externa → Ollama Cloud
+Ferramenta: plano_b_ollama_nuvem
+Vai sair do computador, exatamente assim:
+  hash_conteudo: «8794af4bbb9239e8c0e4590386ba8c7d19ad1aa4d036790c36493fc6d973fe28»
+  hash_pergunta: «c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834»
+  modelo: «gemma4:31b»
+Motivo dado por quem propôs (não verificado): Plano B após falha temporária de Groq
+Código da ação: ea171d4a0f1c
+Simulação (nada foi feito ainda):
+  │ Enviaria ao Ollama Cloud, por HTTPS, a sua pergunta, dentro do contexto do QUANTUM para esse serviço (regras fixas e só o histórico que nasceu nele; sem o histórico da nuvem que falhou). Pergunta: «o que é um elétron?» (SHA-256 c527126f359c…). Mensagem completa: 1868 caracteres, SHA-256 8794af4bbb92…. Modelo: gemma4:31b. Pode levar o histórico e o nome que você já tinha dado a esse mesmo serviço; nada da outra nuvem nem da memória geral.
+✓ Verificação: resposta recebida do Ollama Cloud
+--- perguntas
+'Executar? (s/n): '
+--- rede
+POST https://api.groq.com/openai/v1/chat/completions | com Authorization | modelo=openai/gpt-oss-120b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 1868 caracteres, sha256 8794af4bbb9239e8
+--- auditoria
+{"argumentos": {"hash_conteudo": "8794af4bbb9239e8c0e4590386ba8c7d19ad1aa4d036790c36493fc6d973fe28", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "modelo": "gemma4:31b"}, "destino": "Ollama Cloud", "evento": "proposta", "ferramenta": "plano_b_ollama_nuvem", "hash": "ea171d4a0f1cfd47259576e4765291a11f30d4d98e12d14740348fcc017c3b32", "motivo": "Plano B após falha temporária de Groq", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "plano_b_ollama_nuvem", "hash": "ea171d4a0f1cfd47259576e4765291a11f30d4d98e12d14740348fcc017c3b32", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "plano_b_ollama_nuvem", "hash": "ea171d4a0f1cfd47259576e4765291a11f30d4d98e12d14740348fcc017c3b32", "resultado": "ok"}
+{"destino": "Ollama Cloud", "evento": "envio_nuvem", "hash_pergunta": "c527126f359cf69d8941f90c8a565e8536194ef69d44e8c448c4bb93ba387834", "motivo": "Plano B após falha temporária de Groq", "origem": "plano_b", "resultado": "ok"}
+
+=== cenário: automatico_pergunta_local
+entradas: ['usar automatico', 'o que é um elétron?']
+respostas combinadas: ['CONFIRMO A ACAO IRREVERSIVEL']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar automatico
+
+✓ Modo automático ligado. O QUANTUM escolherá entre os modelos locais e subirá à nuvem apenas sob confirmação s/n.
+
+» o que é um elétron?
+⚙ Automático → gemma3:1b (local): definição curta
+
+QUANTUM: Resposta simulada do modelo gemma3:1b.
+
+⏱ Respondido em <T> s (gerar: 50 tokens).
+
+⚠ Resposta não verificada.
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: ligar_modo_automatico (risco: irreversivel_ou_rede)
+Argumentos:
+Motivo dado por quem propôs (não verificado): Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.
+Código da ação: ebfd27e777e8
+Simulação (nada foi feito ainda):
+  │ Liga o modo automático nesta sessão (escolha entre modelos locais gemma3:1b e gemma4:e2b; subidas pontuais ao Ollama Cloud gemma4:31b sob confirmação s/n). Regras ativas: lista rígida R1–R12 (bloqueia dados pessoais, primeira pessoa, saúde, segurança, contatos, código), limite de 15 palavras / 120 caracteres por envio, e teto máximo de 20 subidas nesta sessão. Nenhuma conversa anterior nem dados locais são enviados. O Ollama Cloud é um terceiro: a pergunta sai da sua máquina. Confira os termos dele antes de autorizar.
+--- perguntas
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+--- rede
+POST http://127.0.0.1/api/chat | com Authorization | modelo=gemma3:1b | user: 1864 caracteres, sha256 b4aeb4ac58f577b5
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "motivo": "Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"evento": "resultado", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "resultado": "ok"}
+
+=== cenário: automatico_subida_sim
+entradas: ['usar automatico', 'explique em detalhes a relatividade geral']
+respostas combinadas: ['CONFIRMO A ACAO IRREVERSIVEL', 's']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar automatico
+
+✓ Modo automático ligado. O QUANTUM escolherá entre os modelos locais e subirá à nuvem apenas sob confirmação s/n.
+
+» explique em detalhes a relatividade geral
+↑ Vai subir ao Ollama Cloud (gemma4:31b): 'explique em detalhes a relatividade geral'.
+⚙ Automático → gemma4:31b (Ollama Cloud): pedido de profundidade; só esta pergunta foi enviada
+
+QUANTUM: Resposta simulada do modelo gemma4:31b.
+
+⏱ Respondido em <T> s.
+
+⚠ Resposta não verificada.
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: ligar_modo_automatico (risco: irreversivel_ou_rede)
+Argumentos:
+Motivo dado por quem propôs (não verificado): Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.
+Código da ação: ebfd27e777e8
+Simulação (nada foi feito ainda):
+  │ Liga o modo automático nesta sessão (escolha entre modelos locais gemma3:1b e gemma4:e2b; subidas pontuais ao Ollama Cloud gemma4:31b sob confirmação s/n). Regras ativas: lista rígida R1–R12 (bloqueia dados pessoais, primeira pessoa, saúde, segurança, contatos, código), limite de 15 palavras / 120 caracteres por envio, e teto máximo de 20 subidas nesta sessão. Nenhuma conversa anterior nem dados locais são enviados. O Ollama Cloud é um terceiro: a pergunta sai da sua máquina. Confira os termos dele antes de autorizar.
+
+🌐 Leitura externa → Ollama Cloud
+Ferramenta: subir_modo_automatico
+Vai sair do computador, exatamente assim:
+  hash_pergunta: «712f6d3b7a6df182b8d43b2dbc215f0e924bf5cd078315696efb1cd0af8edf3e»
+Motivo dado por quem propôs (não verificado): Subida do modo automático (pedido de profundidade; só esta pergunta foi enviada)
+Código da ação: a61b03ccc397
+Simulação (nada foi feito ainda):
+  │ Enviaria a pergunta «explique em detalhes a relatividade geral» (SHA-256 712f6d3b7a6d…) ao Ollama Cloud (gemma4:31b), por HTTPS, dentro do prompt fixo do QUANTUM (as regras de sempre, sem nada seu): sem histórico, sem fatos e sem seu nome.
+✓ Verificação: resposta recebida do Ollama Cloud
+--- perguntas
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+'Executar? (s/n): '
+--- rede
+POST https://ollama.com/api/chat | com Authorization | modelo=gemma4:31b | user: 1890 caracteres, sha256 9cbadfe3a5374008
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "motivo": "Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"evento": "resultado", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "resultado": "ok"}
+{"argumentos": {"hash_pergunta": "712f6d3b7a6df182b8d43b2dbc215f0e924bf5cd078315696efb1cd0af8edf3e"}, "destino": "Ollama Cloud", "evento": "proposta", "ferramenta": "subir_modo_automatico", "hash": "a61b03ccc39704fc82b68ff3c650d7aa2975f61c8c0ddc444ca34f539ebba566", "motivo": "Subida do modo automático (pedido de profundidade; só esta pergunta foi enviada)", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"evento": "resultado", "ferramenta": "subir_modo_automatico", "hash": "a61b03ccc39704fc82b68ff3c650d7aa2975f61c8c0ddc444ca34f539ebba566", "resultado": "ok"}
+{"evento": "verificacao", "ferramenta": "subir_modo_automatico", "hash": "a61b03ccc39704fc82b68ff3c650d7aa2975f61c8c0ddc444ca34f539ebba566", "resultado": "ok"}
+
+=== cenário: automatico_subida_nao
+entradas: ['usar automatico', 'explique em detalhes a relatividade geral']
+respostas combinadas: ['CONFIRMO A ACAO IRREVERSIVEL', 'n']
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» usar automatico
+
+✓ Modo automático ligado. O QUANTUM escolherá entre os modelos locais e subirá à nuvem apenas sob confirmação s/n.
+
+» explique em detalhes a relatividade geral
+↑ Vai subir ao Ollama Cloud (gemma4:31b): 'explique em detalhes a relatividade geral'.
+⚙ Automático → ficou no local: envio à nuvem não confirmado (gemma4:e2b)
+
+QUANTUM: Resposta simulada do modelo gemma4:e2b.
+
+⏱ Respondido em <T> s (gerar: 50 tokens).
+
+⚠ Resposta não verificada.
+--- saída direta (print do portão)
+
+🔐 Pedido de autorização
+Ferramenta: ligar_modo_automatico (risco: irreversivel_ou_rede)
+Argumentos:
+Motivo dado por quem propôs (não verificado): Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.
+Código da ação: ebfd27e777e8
+Simulação (nada foi feito ainda):
+  │ Liga o modo automático nesta sessão (escolha entre modelos locais gemma3:1b e gemma4:e2b; subidas pontuais ao Ollama Cloud gemma4:31b sob confirmação s/n). Regras ativas: lista rígida R1–R12 (bloqueia dados pessoais, primeira pessoa, saúde, segurança, contatos, código), limite de 15 palavras / 120 caracteres por envio, e teto máximo de 20 subidas nesta sessão. Nenhuma conversa anterior nem dados locais são enviados. O Ollama Cloud é um terceiro: a pergunta sai da sua máquina. Confira os termos dele antes de autorizar.
+
+🌐 Leitura externa → Ollama Cloud
+Ferramenta: subir_modo_automatico
+Vai sair do computador, exatamente assim:
+  hash_pergunta: «712f6d3b7a6df182b8d43b2dbc215f0e924bf5cd078315696efb1cd0af8edf3e»
+Motivo dado por quem propôs (não verificado): Subida do modo automático (pedido de profundidade; só esta pergunta foi enviada)
+Código da ação: a61b03ccc397
+Simulação (nada foi feito ainda):
+  │ Enviaria a pergunta «explique em detalhes a relatividade geral» (SHA-256 712f6d3b7a6d…) ao Ollama Cloud (gemma4:31b), por HTTPS, dentro do prompt fixo do QUANTUM (as regras de sempre, sem nada seu): sem histórico, sem fatos e sem seu nome.
+--- perguntas
+'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
+'Executar? (s/n): '
+--- rede
+POST http://127.0.0.1/api/chat | com Authorization | modelo=gemma4:e2b | user: 1886 caracteres, sha256 0c4b21ae44cfa028
+--- auditoria
+{"argumentos": {}, "evento": "proposta", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "motivo": "Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
+{"evento": "resultado", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "resultado": "ok"}
+{"argumentos": {"hash_pergunta": "712f6d3b7a6df182b8d43b2dbc215f0e924bf5cd078315696efb1cd0af8edf3e"}, "destino": "Ollama Cloud", "evento": "proposta", "ferramenta": "subir_modo_automatico", "hash": "a61b03ccc39704fc82b68ff3c650d7aa2975f61c8c0ddc444ca34f539ebba566", "motivo": "Subida do modo automático (pedido de profundidade; só esta pergunta foi enviada)", "origem_resposta": "terminal", "risco": "leitura_externa"}
+{"decisao": "negada", "evento": "decisao", "ferramenta": "subir_modo_automatico", "hash": "a61b03ccc39704fc82b68ff3c650d7aa2975f61c8c0ddc444ca34f539ebba566"}
+
+=== cenário: melhorar_frase
+entradas: ['melhorar frase a fotossintese e importante pras plantas']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» melhorar frase a fotossintese e importante pras plantas
+
+Não consegui uma sugestão boa para essa frase.
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+POST http://127.0.0.1/api/chat | com Authorization | modelo=gemma4:e2b | user: 3480 caracteres, sha256 a6321988f934f191
+--- auditoria
+
+=== cenário: calculo
+entradas: ['quanto é 2 + 3 * 4?']
+respostas combinadas: []
+falhas simuladas: []
+--- tela
+(abertura igual à do primeiro cenário)
+» quanto é 2 + 3 * 4?
+
+QUANTUM: 14
+--- saída direta (print do portão)
+
+--- perguntas
+--- rede
+--- auditoria

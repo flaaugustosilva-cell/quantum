@@ -1,0 +1,16 @@
+==================================================
+QUANTUM v1.5.3 - Memória conversacional
+==================================================
+✓ Histórico JSONL carregado: 0 registros
+✓ Memória estruturada carregada: 1 fatos
+✓ Provedor inicial: Ollama (qwen3:4b)
+✓ AI Engine carregado.
+Digite 'sair' para encerrar.
+Comandos: status, provedores, fatos, pesquisar <consulta>, usar local, usar gemini, usar modelo <nome>
+Você: Explique em uma frase o que é um átomo.
+[tempo: 180.2 s]
+
+Modelo: qwen3:4b
+Mensagens enviadas: 1
+Tempo médio por resposta: 180.2 s
+RODADA INCOMPLETA: interrompida pelo usuário (Ctrl+C). Foram 1 de 29 mensagens.

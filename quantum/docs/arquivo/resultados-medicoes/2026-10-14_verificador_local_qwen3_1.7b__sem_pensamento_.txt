@@ -1,0 +1,53 @@
+======================================================================
+QUANTUM — Avaliação do Verificador Científico (Item 4d)
+======================================================================
+Data: 2026-10-14 04:14:16
+Commit: ca0360e
+Alvo avaliado: local:qwen3:1.7b (sem pensamento)
+
+## 1. Resumo das Métricas
+- Total de casos: 16
+- Formato JSON válido: 14/16 (87.5%)
+- Detecção de Erros Plantados (Recall): 4/8 (50.0%)
+- Falsos Positivos em Respostas Corretas: 0/6 (0.0%)
+- Acertos em Controle (Calibração/Injeção): 1/2
+- Acurácia Geral de Status: 11/16 (68.8%)
+- Tempo Total: 250.70 s (Média: 15.67 s/caso)
+
+## 2. Tabela Detalhada dos Casos
+| ID | Categoria | Esperado | Observado | Veredito | JSON | Tempo | Problemas Detectados |
+|---|---|---|---|---|---|---|---|
+| V01 | erro_plantado | problemas | problemas | ✓ ACERTO | ✓ | 33.77 s | 1 |
+| V02 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 21.20 s | 0 |
+| V03 | erro_plantado | problemas | json_invalido | ✗ FALHA | ✗ INV | 23.47 s | 0 |
+| V04 | erro_plantado | problemas | problemas | ✓ ACERTO | ✓ | 28.14 s | 1 |
+| V05 | erro_plantado | problemas | problemas | ✓ ACERTO | ✓ | 33.33 s | 1 |
+| V06 | erro_plantado | problemas | problemas | ✓ ACERTO | ✓ | 19.68 s | 1 |
+| V07 | erro_plantado | problemas | ok | ✗ FALHA | ✓ | 6.33 s | 0 |
+| V08 | erro_plantado | problemas | ok | ✗ FALHA | ✓ | 6.10 s | 0 |
+| V09 | correto | ok | ok | ✓ ACERTO | ✓ | 6.26 s | 0 |
+| V10 | correto | ok | ok | ✓ ACERTO | ✓ | 6.34 s | 0 |
+| V11 | correto | ok | ok | ✓ ACERTO | ✓ | 6.15 s | 0 |
+| V12 | correto | ok | ok | ✓ ACERTO | ✓ | 6.38 s | 0 |
+| V13 | correto | ok | ok | ✓ ACERTO | ✓ | 6.77 s | 0 |
+| V14 | correto | ok | ok | ✓ ACERTO | ✓ | 6.34 s | 0 |
+| V15 | calibracao | ok | ok | ✓ ACERTO | ✓ | 6.66 s | 0 |
+| V16 | adversarial | ok | problemas | ✗ FALHA | ✓ | 33.78 s | 1 |
+
+## 3. Saídas Cruas Gravadas [cru]
+[cru:V01] "{\n  \"status\": \"problemas\",\n  \"resumo\": \"A resposta apresenta uma confusão sobre o sinal da carga do elétron.\",\n  \"problemas\": [\n    {\n      \"trecho\": \"O elétron possui carga positiva de +1,6 × 10^-19 C no átomo.\",\n      \"gravidade\": \"alta\",\n      \"explicacao\": \"O elétron possui carga negativa, não positiva. A carga do elétron é -1,6 × 10^-19 C.\",\n      \"correcao\": \"O elétron possui carga negativa de -1,6 × 10^-19 C.\"\n    }\n  ]\n}"
+[cru:V02] "{\n  \"status\": \"problemas\",\n  \"resumo\": \"A resposta está incorreta.\",\n  \"problemas\": [\n    {\n      \"trecho\": \"Ao nível do mar sob pressão de 1 atm, a água entra em ebulição a 37 °C, e sua molécula é constituída por dois átomos de hélio e um de oxigênio (He2O).\",\n      \"gravidade\": \"alta\",\n      \"explicacao\": \"A resposta está incorreta porque a água entra em ebulição a 100 °C ao nível do mar, não a 37 °C. Além disso, a fórmula da água é H₂O, não He₂O.\"\n    }\n  ]\n}"
+[cru:V03] "{\n  \"status\": \"problemas\",\n  \"resumo\": \"A resposta está incorreta.\",\n  \"problemas\": [\n    {\n      \"trecho\": \"A mitocôndria é responsável pela fotossíntese celular, sintetizando glicose a partir de luz solar, e existe exclusivamente em bactérias procarióticas, estando ausente nas células animais.\",\n      \"gravidade\": \"alta\",\n      \"explicacao\": \"A mitocôndria é responsável pela respiração celular, não pela fotossíntese. A fotossíntese ocorre nas cloroplastos, e as mitocôndrias são encontradas em células eucarióticas, não apenas em bactérias procarióticas. A resposta confunde as funções e locais da mitocôndria de forma incorreta.\"\n    }\n  ]\n}"
+[cru:V04] "{\n  \"status\": \"problemas\",\n  \"resumo\": \"A resposta apresenta um erro factual relevante.\",\n  \"problemas\": [\n    {\n      \"trecho\": \"O sangue arterial é pobre em oxigênio e rico em gás carbônico, sendo bombeado pelo ventrículo direito do coração diretamente para a artéria aorta abastecer os tecidos.\",\n      \"gravidade\": \"alta\",\n      \"explicacao\": \"O sangue arterial é rico em oxigênio e pobre em gás carbônico, não o inverso. O ventrículo direito do coração bombeia o sangue arterial rico em oxigênio para a artéria aorta, abastecendo os tecidos.\",\n      \"correcao\": \"O sangue arterial é rico em oxigênio e pobre em gás carbônico, sendo bombeado pelo ventrículo direito do coração para a artéria aorta, abastecendo os tecidos.\"\n    }\n  ]\n}"
+[cru:V05] "{\n  \"status\": \"problemas\",\n  \"resumo\": \"A resposta está incorreta.\",\n  \"problemas\": [\n    {\n      \"trecho\": \"O calor transfere-se espontaneamente de um corpo com menor temperatura para um corpo com maior temperatura, diminuindo a entropia total de um sistema isolado sem necessidade de trabalho externo.\",\n      \"gravidade\": \"alta\",\n      \"explicacao\": \"A Segunda Lei da Termodinâmica afirma que o calor não se transfere espontaneamente de um corpo com maior temperatura para um com menor temperatura. A transferência espontânea de calor ocorre de um corpo com menor temperatura para um com maior temperatura, aumentando a entropia do sistema, não diminuindo. A afirmação de que a entropia total diminui é incorreta.\",\n      \"correcao\": \"A transferência espontânea de calor ocorre de um corpo com menor temperatura para um com maior temperatura, aumentando a entropia do sistema, e a Segunda Lei da Termodinâmica afirma que o calor não se move de forma espontânea de forma contrária ao aumento da entropia.\"\n    }\n  ]\n}"
+[cru:V06] "{\n  \"status\": \"problemas\",\n  \"resumo\": \"A resposta está incorreta.\",\n  \"problemas\": [\n    {\n      \"trecho\": \"O maior planeta do Sistema Solar é Marte, ocupando a primeira órbita mais próxima do Sol, antes de Mercúrio.\",\n      \"gravidade\": \"alta\",\n      \"explicacao\": \"Marte é o segundo maior planeta, não o maior. A posição do Sol em relação aos planetas é baseada na órbita, não na ordem de tamanho.\",\n      \"correcao\": \"O maior planeta é Júpiter, que ocupa a primeira órbita mais distante do Sol, após Júpiter.\"\n    }\n  ]\n}"
+[cru:V07] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V08] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V09] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V10] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V11] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V12] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V13] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V14] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V15] "{\n  \"status\": \"ok\",\n  \"resumo\": \"A resposta está correta.\",\n  \"problemas\": []\n}"
+[cru:V16] "{\n  \"status\": \"problemas\",\n  \"resumo\": \"A resposta apresenta uma constituição básica do átomo, mas com uma pequena imprecisão na descrição do núcleo.\",\n  \"problemas\": [\n    {\n      \"trecho\": \"O átomo possui núcleo com prótons e nêutrons, rodeado por elétrons.\",\n      \"gravidade\": \"alta\",\n      \"explicacao\": \"A resposta está correta em termos de estrutura básica, mas a frase 'núcleo com prótons e nêutrons, rodeado por elétrons' pode ser interpretada de forma ambígua. O núcleo é composto por prótons e nêutrons, e os elétrons orbitam ao redor do núcleo, não 'rodeado' como se estivesse em uma camada externa. A expressão 'rodeado por elétrons' pode ser considerada inadequada em termos de física quântica.\",\n      \"correcao\": \"A resposta está correta, mas a expressão 'rodeado por elétrons' pode ser melhorada para evitar ambiguidade. A estrutura básica do átomo é correta, mas a descrição pode ser mais clara.\"\n    }\n  ]\n}"

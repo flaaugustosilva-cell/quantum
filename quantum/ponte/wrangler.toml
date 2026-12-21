@@ -1,0 +1,29 @@
+# Ponte privada do botão Q (Q1). Configuração SEM segredos: a chave da Groq e as impressões dos
+# aparelhos são colocadas pelo Flavio no painel da Cloudflare (Settings → Variables and Secrets).
+name = "ponte-q"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+# Não apagar as variáveis colocadas no painel (como TOKENS_SHA256) se um dia usar "wrangler deploy".
+keep_vars = true
+
+# Sem registros de execução: nada do que passa pela ponte fica guardado na Cloudflare.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+
+[vars]
+PONTE_LIGADA = "nao"
+MODELO = "openai/gpt-oss-120b"
+ORIGENS = "https://flaaugustosilva-cell.github.io"
+LIMITE_POR_MINUTO = "6"
+LIMITE_DIARIO = "90"
+
+# P5 (20/12/2026): cópia central cifrada (o conteúdo chega já cifrado pelo aparelho). Ligação KV chamada COFRE,
+# criada pelo Flavio no painel (Workers → ponte-q → Bindings → KV namespace "quantum-cofre", nome da variável COFRE).
+# [[kv_namespaces]]
+# binding = "COFRE"
+# id = "<id do namespace no painel>"

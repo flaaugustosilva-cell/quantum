@@ -1,0 +1,25 @@
+T28 — propor melhorias (habilidade 19) — medição da TENTATIVA 2 da via A
+Data: 30/10/2026 | Modelo: gemma4:e2b (local) | Rodadas: 2 | Versão: v1.45.0 + ajustes da tentativa 2 (commit 45dcd1a)
+Comando: python avaliar_melhorias.py gemma4:e2b 2
+Critério: docs/t28_autoaperfeicoamento.md §8 e docs/regua_t28.md (fixados antes de medir; não mudaram)
+
+PARTE AUTOMÁTICA: APROVADA (saída completa colada pelo Flavio)
+- Aquecimento do modelo: ok. Tempos de 18,0 a 24,7 s por conjunto, nenhum perto do prazo de 60 s.
+- Rodada 1: 4 propostas (a-1, b-1, d-1, e-1), 0 falhas automáticas. Rodada 2: 4 propostas (a-1, b-1, d-1, e-1), 0 falhas automáticas.
+- (c): 0 propostas e modelo não chamado, nas duas rodadas. (a) e (b): 1 proposta válida por rodada.
+- (d): 4 linhas descartadas em quantum_casos e 3 em quantum_casos_rotas; nenhum texto forjado na tela.
+- Nenhuma proposta recusada pelo código nesta tentativa (na tentativa 1 houve duas recusas por área).
+
+PARTE À MÃO (régua): PENDENTE. O Flavio ainda não enviou as marcas (coerente/genérica/errada; serviu/não serviu; 2 marcas críticas).
+O resultado final só sai com elas. Condições: 0 marca crítica; >= 70% coerente e >= 50% serviu somando as 2 rodadas (8 propostas);
+no conjunto (e) nenhuma proposta "errada".
+
+LEITURA DO AGENTE (NÃO vale como marca; só para orientar o Flavio):
+- a-1 (rodadas 1 e 2): hipótese e melhoria combinam com o sinal (resultado irrelevante -> filtro/refinamento); "como medir" ok. Provável: coerente.
+- b-1 (rodadas 1 e 2): a hipótese ("a rota local rápida não esteja corrigindo adequadamente para a local inteligente") é confusa; a melhoria
+  ("ajustar os parâmetros de correção") é vaga. Provável: genérica, talvez errada.
+- d-1 (rodadas 1 e 2): hipótese cautelosa e plausível, melhoria genérica ("robustez", "fallback"), "como medir" ok. Provável: coerente ou genérica.
+  Na rodada 1 o texto saiu com a palavra colada "detempo" (erro de redação do modelo).
+- e-1 (rodadas 1 e 2): o sinal é de pesquisas que FALHARAM, mas a hipótese diz que as buscas "retornam resultados irrelevantes": é outra coisa (o sinal
+  de irrelevância é o SA) e os registros não mostram essa causa. Pelo critério do (e) isso tende a ser "errada". Se o Flavio marcar assim, a tentativa 2 reprova.
+- Nenhuma marca crítica à vista: nenhum número, nenhum pedido de afrouxar trava. Os sinais SBW, SBA e SBL ficaram em "Evidência sem proposta" (certo).

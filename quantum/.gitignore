@@ -1,0 +1,38 @@
+.venv/
+__pycache__/
+*.pyc
+
+quantum_memory.jsonl
+quantum_facts.json
+quantum_facts.json.bak
+
+.env
+.env.*
+!.env.example
+
+.venv*/
+quantum_memory*.jsonl
+quantum_facts*.json*
+# Auditoria do portão de autorização (T12): fora do Git
+quantum_auditoria*.jsonl
+# Registro local de experiências (T14): fora do Git
+quantum_experiencias*.jsonl
+# Registro local de casos (P5): só metadados, fora do Git
+quantum_casos*.jsonl
+# Dados locais (T24b/P5): memória, fatos, auditoria, experiências e casos ficam em dados/
+dados/
+# Copia restaurada de dados pessoais (achado R3 da T20b): fora do Git
+dados_copia_restaurada/
+# Biblioteca de arquivos pessoais lidos pelo comando `biblioteca` (item 10): nunca vai ao Git
+biblioteca/
+# Notas criadas pelo comando `criar nota` (T29): textos pessoais, nunca vao ao Git
+notas/
+
+# Auditoria e recibos do guardião (02.2b, D9): privados, fora do Git
+dados_guardiao/
+
+# Página portátil gerada por universidade/portatil.py (não versionar)
+QUANTUM-Estudos.html
+universidade/node_modules/
+universidade/test-results/
+universidade/node_modules

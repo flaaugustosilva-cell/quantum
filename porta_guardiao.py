@@ -322,11 +322,13 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
             return self.guardiao_aberto()
         try:
             self._conectar(tempo=TEMPO_CONFERIR_S)
-            self._avisar_freio_pendente()
         except Exception:
             pass
         finally:
-            self._trava.release()
+            try:
+                self._avisar_freio_pendente()     # como em `_acao`: quem tem a trava avisa antes de soltá-la
+            finally:
+                self._trava.release()
         return self.guardiao_aberto()
 
     def _mandar_freio(self, canal):

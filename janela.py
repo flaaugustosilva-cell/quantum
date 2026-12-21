@@ -47,8 +47,10 @@ AVISO_NA_JANELA = (
     "Nada que aparece aqui aprova uma ação."
 )
 TEXTO_GUARDIAO = {
-    True: "Guardião: aberto",
-    False: "Guardião: fechado. Para abrir: ferramentas\\guardiao-isolado.cmd",
+    "aberto": "Guardião: aberto",
+    "fechado": ("Guardião: fechado ou sem conexão. Para abrir: ferramentas\\guardiao-isolado.cmd. "
+                "Se já está aberto, clique aqui."),
+    "freio": "Freio acionado: nada que pede aprovação é executado até reiniciar o QUANTUM.",
     None: "",  # o núcleo ainda não abriu, ou a porta não é a do guardião
 }
 AVISO_AUTORIZACAO = (
@@ -243,17 +245,23 @@ class Controlador:
             return "local"
 
     def situacao_guardiao(self):
-        """True (aberto), False (fechado) ou None (não dá para saber). Só lê a memória."""
-        ler = getattr(getattr(self.nucleo, "portao", None), "guardiao_aberto", None)
+        """"aberto", "fechado" (sem canal), "freio" ou None (não dá para saber). Só lê a memória."""
+        portao = getattr(self.nucleo, "portao", None)
+        ler = getattr(portao, "guardiao_aberto", None)
         try:
-            return bool(ler()) if ler is not None else None
+            if ler is None:
+                return None
+            if getattr(portao, "freio_acionado", False):
+                return "freio"
+            return "aberto" if ler() else "fechado"
         except Exception:  # noqa: BLE001
             return None
 
     def conferir_guardiao(self):
-        """Se o guardião consta como fechado, tenta o canal num fio à parte, para não travar a janela.
-        Só é chamado quando o Flavio volta à janela ou envia um texto, nunca por relógio."""
-        if self.situacao_guardiao() is not False or not self._conferindo.acquire(blocking=False):
+        """Se não há canal com o guardião, tenta abri-lo num fio à parte, para não travar a janela.
+        Só é chamado quando a janela volta à tela ou recebe o foco, num clique no aviso ou ao enviar um
+        texto, nunca por relógio. Com o freio dado, também serve para o guardião ficar sabendo dele."""
+        if self.situacao_guardiao() in (None, "aberto") or not self._conferindo.acquire(blocking=False):
             return
         portao = self.nucleo.portao
 
@@ -509,7 +517,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             rotulo_guardiao.config(text=texto)
 
     def ao_olhar(evento):
-        # O Flavio voltou à janela: confere se o guardião foi aberto nesse meio-tempo.
+        # A janela voltou à tela ou recebeu o foco: confere se o guardião foi aberto nesse meio-tempo.
         if evento.widget is raiz:
             controlador.conferir_guardiao()
 
@@ -798,6 +806,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         raiz.iconify()  # D1: minimizada; o botão na barra de tarefas é o jeito de chamar
     raiz.bind("<Map>", ao_olhar, add="+")
     raiz.bind("<FocusIn>", ao_olhar, add="+")
+    rotulo_guardiao.bind("<Button-1>", lambda _evento: controlador.conferir_guardiao())
     controlador.iniciar()
     campo.focus_set()
     drenar()
@@ -805,7 +814,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         raiz.after(0, ao_iniciar, SimpleNamespace(
             raiz=raiz, tela=tela, campo=campo, enviar=botao_enviar,
             parar=botao_parar, pedir_fechar=pedir_fechar, mostrar=mostrar,
-            rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, ao_olhar=ao_olhar, aprovacao=lambda: estado["aprovacao"],
+            rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, ao_olhar=ao_olhar,
+            aprovacao=lambda: estado["aprovacao"],
             pergunta=lambda: estado["pergunta"],
             responder_aprovacao=responder_aprovacao, recusar_aprovacao=recusar_aprovacao,
             estado=estado, limpar_tela=limpar_tela, ao_voltar=ao_voltar,

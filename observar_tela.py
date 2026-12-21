@@ -74,21 +74,26 @@ class ObservadorTela:
         self._capturar = capturar or _grab_padrao
         self._enviar = enviar or _enviar_pela_ponte
         self._trava = threading.Lock()
-        self._pendente = None  # (sha256, data_url)
+        self._pendente = None  # (sha256, data_url, instrucoes)
+        self.tamanho_original = None  # P12: (largura, altura) da última captura, antes de reduzir
 
     # -- captura --------------------------------------------------------
-    def capturar(self):
-        """Tira a captura e devolve {"captura": sha256, "largura", "altura", "kb"} para o portão."""
+    def capturar(self, instrucoes=None):
+        """Tira a captura e devolve {"captura": sha256, "largura", "altura", "kb"} para o portão.
+
+        `instrucoes` (P12): texto fixo do código que substitui INSTRUCOES nesta captura."""
         try:
             bruta = self._capturar()
         except ErroCaptura:
             raise
         except Exception as erro:  # Pillow sem tela, sem permissão, fora do Windows...
             raise ErroCaptura(f"Não consegui capturar a tela ({type(erro).__name__}).") from None
+        original = tuple(getattr(bruta, "size", (0, 0)))
         url, (largura, altura) = reduzir_e_codificar(bruta)
         codigo = hashlib.sha256(url.encode("ascii")).hexdigest()
         with self._trava:
-            self._pendente = (codigo, url)
+            self._pendente = (codigo, url, instrucoes or INSTRUCOES)
+            self.tamanho_original = original
         # Só texto: o portão mostra e audita cada argumento de uma leitura externa.
         return {"captura": codigo, "largura": str(largura), "altura": str(altura),
                 "kb": str(round(len(url) * 3 / 4 / 1024))}
@@ -107,14 +112,15 @@ class ObservadorTela:
             pendente, self._pendente = self._pendente, None
         if pendente is None or pendente[0] != codigo:
             return None
-        return pendente[1]
+        return pendente[1], pendente[2]
 
     # -- ferramenta do portão ---------------------------------------------
     def _enviar_captura(self, captura, pergunta, largura="0", altura="0", kb="0"):
-        url = self._retirar(captura)
-        if url is None:
+        retirada = self._retirar(captura)
+        if retirada is None:
             raise ErroCaptura("A captura aprovada não está mais na memória: peça `tela` de novo.")
-        texto = f"{INSTRUCOES}\n\nMinha pergunta: {pergunta}"
+        url, instrucoes = retirada
+        texto = f"{instrucoes}\n\nMinha pergunta: {pergunta}"
         try:
             resposta = self._enviar([{"papel": "estudante", "texto": texto}], url)
         finally:
@@ -152,15 +158,22 @@ class ObservadorTela:
     # -- fluxo completo do comando `tela` --------------------------------
     def observar(self, portao, pergunta=""):
         """Captura, pede o s/n ao portão e devolve o texto para a tela (nunca a imagem)."""
+        ok, texto = self.consultar(portao, pergunta)
+        if not ok:
+            return texto
+        return "👁 O que vejo na tela (só sugestões; quem age é você):\n" + texto
+
+    def consultar(self, portao, pergunta="", instrucoes=None, motivo="Comando 'tela' pedido pelo Flavio."):
+        """Captura e envia pelo portão; devolve (True, resposta do modelo) ou (False, aviso para a tela)."""
         pergunta = " ".join(str(pergunta or "").split())[:MAX_PERGUNTA] or PERGUNTA_PADRAO
         try:
-            dados = self.capturar()
+            dados = self.capturar(instrucoes)
         except ErroCaptura as erro:
-            return f"⚠️ {erro}"
+            return False, f"⚠️ {erro}"
         argumentos = dict(dados, pergunta=pergunta)
         try:
             resposta = portao.propor(
-                NOME_FERRAMENTA, argumentos, motivo="Comando 'tela' pedido pelo Flavio."
+                NOME_FERRAMENTA, argumentos, motivo=motivo
             )
         finally:
             # Recusa, freio ou erro: a imagem some também (só a DESTA captura).
@@ -169,10 +182,10 @@ class ObservadorTela:
                     self._pendente = None
         if not resposta.get("executada"):
             if resposta.get("decisao") == "erro_execucao":
-                return "⚠️ Não consegui enviar a captura. Nada foi guardado. " + str(resposta.get("erro") or "")
-            return f"Captura descartada; nada saiu do computador. ({resposta.get('erro') or 'recusada'})"
+                return False, "⚠️ Não consegui enviar a captura. Nada foi guardado. " + str(resposta.get("erro") or "")
+            return False, f"Captura descartada; nada saiu do computador. ({resposta.get('erro') or 'recusada'})"
         resultado = resposta.get("resultado") or {}
-        return "👁 O que vejo na tela (só sugestões; quem age é você):\n" + str(resultado.get("resposta", ""))
+        return True, str(resultado.get("resposta", ""))
 
 
 def _enviar_pela_ponte(mensagens, imagem):

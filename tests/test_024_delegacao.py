@@ -288,7 +288,9 @@ class TestIsolamento023(unittest.TestCase):
 
     def test_ctypes_em_outro_arquivo_continua_proibido(self):
         import auditoria_codigo as AC
-        self.assertEqual(AC._CTYPES_PERMITIDO, frozenset({"guardiao/dacl.py"}))
+        # P12: a lista fechada ganhou só `entrada_tela.py` (user32, mouse e teclado).
+        self.assertEqual(set(AC._CTYPES_PERMITIDO), {"guardiao/dacl.py", "entrada_tela.py"})
+        self.assertFalse(AC._so_ctypes_estreito("import ctypes\n", relativo="outro.py"))
 
 
 class TestCtypesContornos(unittest.TestCase):

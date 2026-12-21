@@ -616,18 +616,28 @@ _CONEXAO_LOCAL_PERMITIDA = frozenset({"guardiao/servidor.py", "tests/test_022c_s
 # Exceção FECHADA (Etapa 02.3, P9, 20/12/2026; desenho aprovado pelo Flavio): `ctypes` só em `guardiao/dacl.py`, só
 # `import ctypes` e `from ctypes import wintypes`, só `WinDLL("advapi32"|"kernel32")` e só as funções da lista
 # abaixo (leitura de SID/dono, DACL do pipe do guardião e processo do outro lado do pipe). Nada de CDLL, cast, memmove, pythonapi, callbacks.
-_CTYPES_PERMITIDO = frozenset({"guardiao/dacl.py"})
+# P12 (21/12/2026; desenho aprovado pelo Flavio): `entrada_tela.py` também, mas só `WinDLL("user32")` e só as
+# funções de mouse, teclado e leitura da janela em frente da sua lista (nada de gancho de teclado nem SendInput).
 _CTYPES_FUNCOES_WINDOWS = frozenset({
     "LookupAccountNameW", "ConvertSidToStringSidW", "GetSecurityInfo",
     "ConvertStringSecurityDescriptorToSecurityDescriptorW", "LocalFree",
     "GetSecurityDescriptorDacl", "CreateFileW", "SetSecurityInfo", "CloseHandle", "GetNamedPipeServerProcessId",
 })
+_CTYPES_FUNCOES_ENTRADA = frozenset({
+    "GetForegroundWindow", "GetWindowTextW", "GetWindowRect", "GetAsyncKeyState", "SetCursorPos", "mouse_event",
+    "VkKeyScanW", "keybd_event",
+})
+# arquivo -> {biblioteca: funções permitidas}
+_CTYPES_PERMITIDO = {
+    "guardiao/dacl.py": {"advapi32": _CTYPES_FUNCOES_WINDOWS, "kernel32": _CTYPES_FUNCOES_WINDOWS},
+    "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA},
+}
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
-_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG"})
+_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT"})
 
 
-def _so_ctypes_estreito(texto, memoria=None):
+def _so_ctypes_estreito(texto, memoria=None, relativo="guardiao/dacl.py"):
     """True só se o arquivo usa `ctypes` do jeito estreito permitido (ver _CTYPES_PERMITIDO).
 
     Os nomes `ctypes`, `wintypes`, `advapi32` e `kernel32` só podem aparecer: como `nome.atributo` da lista; no
@@ -636,8 +646,10 @@ def _so_ctypes_estreito(texto, memoria=None):
     chamada de WinDLL."""
     nos = _nos_da_arvore(texto, memoria)
     pais = {id(filho): pai for pai in nos for filho in ast.iter_child_nodes(pai)}
-    permitidos = {"ctypes": _CTYPES_ATRIBUTOS, "wintypes": _WINTYPES_ATRIBUTOS,
-                  "advapi32": _CTYPES_FUNCOES_WINDOWS, "kernel32": _CTYPES_FUNCOES_WINDOWS}
+    bibliotecas = _CTYPES_PERMITIDO.get(relativo)
+    if not bibliotecas:
+        return False
+    permitidos = {"ctypes": _CTYPES_ATRIBUTOS, "wintypes": _WINTYPES_ATRIBUTOS, **bibliotecas}
 
     def dentro_de(no, nome):
         while id(no) in pais:
@@ -667,7 +679,7 @@ def _so_ctypes_estreito(texto, memoria=None):
             chamada = pais.get(id(no))
             atribuicao = pais.get(id(chamada))
             if not (e_windll(chamada) and len(chamada.args) == 1 and isinstance(chamada.args[0], ast.Constant)
-                    and chamada.args[0].value in ("advapi32", "kernel32") and isinstance(atribuicao, ast.Assign)
+                    and chamada.args[0].value in bibliotecas and isinstance(atribuicao, ast.Assign)
                     and atribuicao.value is chamada and len(atribuicao.targets) == 1
                     and isinstance(atribuicao.targets[0], ast.Name)
                     and atribuicao.targets[0].id == chamada.args[0].value):
@@ -683,7 +695,7 @@ def _so_ctypes_estreito(texto, memoria=None):
                     return False
             else:
                 avo = pais.get(id(pai))
-                if isinstance(pai, ast.Assign) and e_windll(pai.value) and no.id in ("advapi32", "kernel32"):
+                if isinstance(pai, ast.Assign) and e_windll(pai.value) and no.id in bibliotecas:
                     continue
                 if not (isinstance(pai, ast.Tuple) and isinstance(avo, ast.Assign) and isinstance(avo.value, ast.Call)
                         and isinstance(avo.value.func, ast.Name) and avo.value.func.id == "_bibliotecas"):
@@ -1416,7 +1428,7 @@ def auditar(raiz=None):
                     achados_r1 = _achados_r1(texto, memoria_da_arvore)
                     if relativo in _CONEXAO_LOCAL_PERMITIDA and _so_conexao_local(texto, memoria_da_arvore):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa multiprocessing"]
-                    if relativo in _CTYPES_PERMITIDO and _so_ctypes_estreito(texto, memoria_da_arvore):
+                    if relativo in _CTYPES_PERMITIDO and _so_ctypes_estreito(texto, memoria_da_arvore, relativo):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa ctypes"]
                     achados.extend(("R1", relativo, linha, descricao) for linha, descricao in achados_r1)
                 except _NaoAnalisado:

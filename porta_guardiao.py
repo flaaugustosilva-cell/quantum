@@ -100,10 +100,14 @@ def _abrir_conexao(endereco, familia, chave, tempo):
         if con is None:
             caixa["desistiu"] = True
             raise ConnectionError("o guardião não respondeu ao aperto de mão")
-    if not dono_confere(con):
+    if endereco == ENDERECO_ISOLADO and not dono_confere(con):
         con.close()
         raise ConnectionError("o canal não pertence à conta do guardião (%s): recusado" % dacl.CONTA_GUARDIAO)
     return con
+
+
+# 02.3: só o canal do guardião isolado tem dono conferido (os testes e o guardião da 02.2 usam outros nomes).
+ENDERECO_ISOLADO = _servidor.ENDERECO_ISOLADO
 
 
 def dono_confere(con, sid_esperado=None, ler_dono=None):

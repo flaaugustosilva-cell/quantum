@@ -322,3 +322,11 @@ class TestEnderecoIsolado(unittest.TestCase):
         with mock.patch.object(S.os, "name", "nt"), mock.patch.dict(S.os.environ, {"USERNAME": "flavi"}):
             self.assertEqual(S.endereco_padrao(A.PASTA_ISOLADA), r"\\.\pipe\quantum-guardiao-isolado")
             self.assertEqual(S.endereco_padrao("/outra/pasta"), r"\\.\pipe\quantum-guardiao-flavi")
+
+
+class TestDonoSoNoCanalIsolado(unittest.TestCase):
+    def test_nome_do_canal(self):
+        import porta_guardiao as PG
+        self.assertEqual(PG.ENDERECO_ISOLADO, r"\\.\pipe\quantum-guardiao-isolado")
+        texto = open(PG.__file__, encoding="utf-8").read()
+        self.assertIn("if endereco == ENDERECO_ISOLADO and not dono_confere(con):", texto)

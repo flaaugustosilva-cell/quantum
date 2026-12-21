@@ -29,12 +29,14 @@ class _Pergunta:
 
 
 class Terminal:
-    def __init__(self, ler=input, escrever=print, ao_frear=None, atraso_minimo=ATRASO_MINIMO_S, relogio=None):
+    def __init__(self, ler=input, escrever=print, ao_frear=None, atraso_minimo=ATRASO_MINIMO_S, relogio=None,
+                 ao_comando=None):
         self._atraso = atraso_minimo
         self._relogio = relogio or _monotonic
         self._ler = ler
         self._escrever = escrever
         self._ao_frear = ao_frear or (lambda: None)
+        self.ao_comando = ao_comando    # 02.4: delegar/revogar/delegacoes; devolve texto ou None
         self._trava = threading.Lock()
         self._pergunta = None
         self._encerrado = threading.Event()
@@ -107,6 +109,16 @@ class Terminal:
         finally:
             self.escrever("Freio acionado: nada é executado até reiniciar o guardião.")
 
+    def _comando_extra(self, comando):
+        try:
+            resposta = self.ao_comando(comando)
+        except Exception:
+            resposta = "O comando falhou; nada mudou."
+        if resposta is None:
+            return False
+        self.escrever(resposta)
+        return True
+
     def laco(self):
         """Lê o terminal até `sair`, Ctrl+C sem pergunta aberta ou fim da entrada."""
         try:
@@ -127,8 +139,11 @@ class Terminal:
                     continue
                 elif comando.casefold() == COMANDO_SAIR:
                     return
+                elif comando and self.ao_comando is not None and self._comando_extra(comando):
+                    continue
                 elif comando:
-                    self.escrever("Nenhuma pergunta aberta. Comandos: parar (freio), sair (encerra o guardião).")
+                    self.escrever("Nenhuma pergunta aberta. Comandos: parar (freio), sair (encerra o guardião), "
+                                  "delegar, revogar, delegacoes.")
         finally:
             self._encerrado.set()
             self.cancelar_pergunta()

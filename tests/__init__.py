@@ -11,6 +11,10 @@ from tests import sentinela_ambiente
 
 sentinela_ambiente.instalar()
 
+# P9 (02.3): no PC com o guardião isolado instalado (C:\QuantumExec), a suíte não usa a pasta dele (a conta do
+# Flavio só lê ali): os testes continuam com a pasta do programa, como em qualquer outro PC.
+os.environ["QUANTUM_SUITE_DE_TESTES"] = "1"
+
 import caminhos_dados
 import web_search
 from tests import sentinela_dados

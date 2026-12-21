@@ -28,6 +28,7 @@ from multiprocessing import connection
 from types import MappingProxyType
 
 import porta_acao
+from guardiao import dacl
 from guardiao import auditoria as A
 from guardiao import protocolo as P
 from guardiao import servidor as _servidor
@@ -99,7 +100,31 @@ def _abrir_conexao(endereco, familia, chave, tempo):
         if con is None:
             caixa["desistiu"] = True
             raise ConnectionError("o guardião não respondeu ao aperto de mão")
+    if endereco == ENDERECO_ISOLADO and not dono_confere(con):
+        con.close()
+        raise ConnectionError("o canal não pertence à conta do guardião (%s): recusado" % dacl.CONTA_GUARDIAO)
     return con
+
+
+# 02.3: só o canal do guardião isolado tem dono conferido (os testes e o guardião da 02.2 usam outros nomes).
+ENDERECO_ISOLADO = _servidor.ENDERECO_ISOLADO
+
+
+def dono_confere(con, sid_esperado=None, ler_dono=None):
+    """02.3 (P9): se a conta `quantum-exec` existe neste Windows, o pipe precisa pertencer a ela. Assim um guardião
+    falso aberto na conta do Flavio (que pode ler a chave) é recusado antes de qualquer mensagem. Sem a conta (ou
+    fora do Windows) vale o comportamento da 02.2."""
+    if sid_esperado is None:
+        if not dacl.disponivel():
+            return True
+        sid_esperado = dacl.sid_da_conta()
+        if sid_esperado is None:
+            return True
+    try:
+        atual = (ler_dono or dacl.dono)(con.fileno())
+    except Exception:
+        return False
+    return atual == sid_esperado
 
 
 class _Canal:

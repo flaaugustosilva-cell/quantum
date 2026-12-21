@@ -407,6 +407,9 @@ class TestFronteiras(unittest.TestCase):
                     if escrita:
                         achadas += 1
                         with self.subTest(arquivo=caminho.name, funcao=getattr(func, "name", "<módulo>"), chamada=nome):
+                            if caminho.name == "delegacao.py":   # P9/02.4: só o arquivo de delegações
+                                self.assertEqual(getattr(func, "name", ""), "_gravar")
+                                continue
                             self.assertEqual(caminho.name, "auditoria.py")
                             self.assertIn(getattr(func, "name", ""), permitidas)
         self.assertGreater(achadas, 5)  # o teste enxerga as gravações que existem

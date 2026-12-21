@@ -232,7 +232,10 @@ class TestSemPickleNemExecucao(unittest.TestCase):
         "terminal.py": {"threading", "time"},
         "auditoria.py": {"datetime", "hashlib", "json", "os", "re", "threading"},
         "servidor.py": {"guardiao", "hashlib", "json", "multiprocessing", "os", "re", "secrets", "threading", "time"},
+        "delegacao.py": {"datetime", "json", "os", "re", "threading"},
+        "dacl.py": {"ctypes", "os"},       # P9/02.3: único módulo com ctypes (lista fechada na auditoria_codigo)
     }
+    CTYPES_SO_EM = {"dacl.py"}
 
     def test_cada_modulo_do_guardiao_tem_lista_de_importacoes(self):
         for caminho in sorted((RAIZ / "guardiao").glob("*.py")):
@@ -245,7 +248,8 @@ class TestSemPickleNemExecucao(unittest.TestCase):
                         importados |= {a.name.split(".")[0] for a in no.names}
                     elif isinstance(no, ast.ImportFrom):
                         importados.add((no.module or "").split(".")[0])
-                self.assertEqual(importados & self.PROIBIDOS_IMPORT_SEMPRE, set())
+                proibidos = self.PROIBIDOS_IMPORT_SEMPRE - ({"ctypes"} if caminho.name in self.CTYPES_SO_EM else set())
+                self.assertEqual(importados & proibidos, set())
                 self.assertLessEqual(importados, self.PERMITIDOS[caminho.name])
                 nomes = {n.id for n in ast.walk(arvore) if isinstance(n, ast.Name)}
                 self.assertNotIn("__builtins__", nomes)

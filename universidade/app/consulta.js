@@ -211,7 +211,7 @@
   let indice = null;
   const deOnde = b => b.origem === 'aula' ? 'Aula '+b.u : b.origem === 'caderno' ? 'Caderno'+(b.u ? ' · '+b.u : '') : 'Currículo · '+b.u;
   function linha(b) {
-    if (b.tipo === 'futura') return 'O currículo trata disso em “'+b.t+'”, que você ainda não estudou. ('+deOnde(b)+')';
+    if (b.tipo === 'futura') return 'O currículo cita isso em “'+b.t+'”, que você ainda não estudou. ('+deOnde(b)+')';
     const titulo = b.t && b.tipo !== 'autor' && b.tipo !== 'ligacao' ? b.t+': ' : '';
     return (b.tipo === 'exemplo' ? 'Exercício: '+b.q+'\n' : titulo)+b.x+' ('+deOnde(b)+')';
   }
@@ -229,6 +229,9 @@
     const i = r.principal ? aulas.findIndex(a => a.codigo === r.principal.u) : -1;
     if (i >= 0 && i !== escolha.selectedIndex) { escolha.selectedIndex = i; pista = pergunta = 0; }
     mostrar(partes.join('\n\n'));
+    // Resposta comprida: a tela fica no começo dela, não no fim.
+    const inicio = [...log.querySelectorAll('.eu')].pop();
+    if (inicio) log.scrollTop += inicio.getBoundingClientRect().top - log.getBoundingClientRect().top - 8;
   }
 
   // ------------------------------------------------------------------ modo IA (ponte privada, opcional)

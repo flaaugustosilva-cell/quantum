@@ -24,9 +24,11 @@ test('acha a resposta nas aulas', () => {
 });
 
 test('"O que é X" sem explicação nas aulas não vira resposta com trecho solto', () => {
-  const r = Q.consultar(idx, 'O que é o pensamento?');
-  assert.equal(r.principal, null);
-  assert.equal(r.mais.length, 0);
+  for (const q of ['O que é o pensamento?', 'O que é memória?', 'Quem foi Napoleão?']) {   // "Napoleão" não é "Nápoles"
+    const r = Q.consultar(idx, q);
+    assert.equal(r.principal, null, q);
+    assert.equal(r.mais.length, 0, q);
+  }
 });
 
 test('assunto só do currículo é avisado; assunto de fora não tem resposta', () => {

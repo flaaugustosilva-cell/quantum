@@ -83,7 +83,7 @@
     if (!assunto.length) idx = { ...idx, peso: (p => x => p(x) === 1 ? 6 : p(x))(idx.peso) };
     const minimo = assunto.length ? 0.5 : 0.6;
     const prefere = (PREFERE.find(([r]) => r.test(p)) || [])[1];
-    const oQueE = prefere === 'glossario', inteiras = longos(pergunta);
+    const oQueE = !!prefere, inteiras = longos(pergunta);
     const notas = idx.itens.filter(i => !(semRespostas && RESPOSTAS.has(i.b.tipo))).map(i => ({ b: i.b, i, n: nota(idx, busca, i) + (i.b.tipo === prefere && [...i.titulo].some(x => busca.has(x)) ? 0.4 : 0) + (i.b.origem === 'aula' ? 0.05 : i.b.tipo === 'resumo' ? -0.3 : 0) }))
       .filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.b.id - b.b.id);
     const futuras = notas.filter(x => x.b.tipo === 'futura' && cobre(idx, busca, x.i) >= 0.6 && [...longos(pergunta)].some(k => longos(x.b.t + ' ' + x.b.x).has(k))).slice(0, 2).map(x => x.b);
@@ -93,10 +93,10 @@
       const partes = [...busca].map(x => notas.find(k => k.b.tipo === 'glossario' && k.i.titulo.has(x)));
       if (busca.size > 1 && partes.every(Boolean)) bons.push(...new Set(partes));
     }
-    // "O que é X" sem verbete nem autor X: um trecho que só cita X não explica X. Vira "o mais perto que achei", e só se a palavra inteira aparece.
+    // "O que é X" ou "quem foi X" sem verbete nem autor X: um trecho que só cita X não explica X. Vira "o mais perto que achei", e só se a palavra inteira aparece.
     if (oQueE && !assunto.length) {
       const cita = bons.find(x => x.b.tipo !== 'resumo' && [...inteiras].every(k => longos(x.b.x + ' ' + (x.b.q || '')).has(k)));
-      return futuras.length ? { tipo: 'futura', principal: null, mais: [], ligacoes: futuras, perto: cita?.b || null } : { ...vazio, perto: cita?.b || null };
+      return futuras.length ? { tipo: 'futura', principal: null, mais: [], ligacoes: futuras } : { ...vazio, perto: cita?.b || null };
     }
     if (!bons.length) return futuras.length ? { tipo: 'futura', principal: null, mais: [], ligacoes: futuras } : { ...vazio, perto: (notas.find(x => x.b.tipo === 'glossario' && assunto.some(a => x.i.titulo.has(a))) || {}).b || null };
     // "Diferença entre A e B": as definições dos dois vêm primeiro.

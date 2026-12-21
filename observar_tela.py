@@ -46,8 +46,10 @@ class ErroCaptura(Exception):
     """Falha ao capturar a tela; a mensagem é segura para a tela."""
 
 
-def _grab_padrao():
+def _grab_padrao(caixa=None):
     from PIL import ImageGrab  # só no momento da captura
+    if caixa:  # P12c: só o retângulo da janela escolhida (pixels físicos, qualquer monitor)
+        return ImageGrab.grab(bbox=tuple(caixa), all_screens=True)
     return ImageGrab.grab()
 
 
@@ -78,12 +80,14 @@ class ObservadorTela:
         self.tamanho_original = None  # P12: (largura, altura) da última captura, antes de reduzir
 
     # -- captura --------------------------------------------------------
-    def capturar(self, instrucoes=None):
+    def capturar(self, instrucoes=None, caixa=None, desenhar=None):
         """Tira a captura e devolve {"captura": sha256, "largura", "altura", "kb"} para o portão.
 
         `instrucoes` (P12): texto fixo do código que substitui INSTRUCOES nesta captura."""
         try:
-            bruta = self._capturar()
+            bruta = self._capturar(caixa) if caixa else self._capturar()
+            if desenhar is not None:
+                bruta = desenhar(bruta)
         except ErroCaptura:
             raise
         except Exception as erro:  # Pillow sem tela, sem permissão, fora do Windows...
@@ -163,11 +167,12 @@ class ObservadorTela:
             return texto
         return "👁 O que vejo na tela (só sugestões; quem age é você):\n" + texto
 
-    def consultar(self, portao, pergunta="", instrucoes=None, motivo="Comando 'tela' pedido pelo Flavio."):
+    def consultar(self, portao, pergunta="", instrucoes=None, motivo="Comando 'tela' pedido pelo Flavio.",
+                  caixa=None, desenhar=None):
         """Captura e envia pelo portão; devolve (True, resposta do modelo) ou (False, aviso para a tela)."""
         pergunta = " ".join(str(pergunta or "").split())[:MAX_PERGUNTA] or PERGUNTA_PADRAO
         try:
-            dados = self.capturar(instrucoes)
+            dados = self.capturar(instrucoes, caixa=caixa, desenhar=desenhar)
         except ErroCaptura as erro:
             return False, f"⚠️ {erro}"
         argumentos = dict(dados, pergunta=pergunta)

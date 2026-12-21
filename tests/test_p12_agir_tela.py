@@ -67,7 +67,12 @@ class Base(unittest.TestCase):
             self.enviados.append(mensagens[0]["texto"])
             return self.resposta_modelo
 
-        self.obs = ot.ObservadorTela(capturar=lambda: Image.new("RGB", (1920, 1080)), enviar=enviar)
+        self.caixas = []
+
+        def capturar(caixa=None):
+            self.caixas.append(caixa)
+            return Image.new("RGB", (1920, 1080))
+        self.obs = ot.ObservadorTela(capturar=capturar, enviar=enviar)
         self.entrada = EntradaFalsa()
         self.agente = at.AgenteTela(self.obs, entrada=self.entrada, dormir=lambda s: None)
         self.respostas = []
@@ -132,6 +137,21 @@ class TestAcao(Base):
         self.assertIn("Feito", texto)
         self.assertEqual(self.entrada.feito, [("clicar", 960, 540)])
         self.assertIn("Bloco de Notas", self.enviados[0])
+        # P12c: só a janela é capturada, e o modelo sabe o tamanho real da imagem.
+        self.assertEqual(self.caixas, [(0, 0, 1920, 1080)])
+        self.assertIn("1024x576", self.enviados[0])
+        self.assertNotIn("{largura}", self.enviados[0])
+
+    def test_janela_deslocada_mapeia_para_dentro_dela(self):
+        self.entrada.caixa = (100, 200, 612, 488)  # 512x288: a captura não é reduzida
+        porta = self.porta()
+        self.escolher(porta)
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        self.obs._capturar = lambda caixa=None: Image.new("RGB", (512, 288))
+        type(self).resposta_modelo  # mesmo JSON: ponto (512, 288) fica fora de 512x288
+        texto = self.agente.agir(porta, "abrir o menu arquivo")
+        self.assertIn("fora da captura", texto)
+        self.assertEqual(self.entrada.feito, [])
 
     def test_sem_a_frase_nada_e_feito(self):
         porta = self.porta()
@@ -208,11 +228,21 @@ class TestValidar(unittest.TestCase):
     janela = {"id": 1, "titulo": "Bloco de Notas", "retangulo": (0, 0, 960, 1080)}
 
     def validar(self, proposta):
-        return at.validar(proposta, self.janela, (1024, 576), (1920, 1080), self.janela["retangulo"])
+        return at.validar(proposta, self.janela, (512, 576), self.janela["retangulo"])
 
     def test_ponto_fora_da_janela(self):
         with self.assertRaises(at.AcaoInvalida):
-            self.validar({"acao": "clicar", "x": 1000, "y": 10})
+            self.validar({"acao": "clicar", "x": 600, "y": 10})
+
+    def test_ponto_mapeado_dentro_da_janela_deslocada(self):
+        janela = {"id": 1, "titulo": "Bloco de Notas"}
+        args = at.validar({"acao": "clicar", "x": 256, "y": 144}, janela, (512, 288), (100, 200, 612, 488))
+        self.assertEqual((args["x"], args["y"]), ("356", "344"))
+        args = at.validar({"acao": "clicar", "x": 512, "y": 288}, janela, (1024, 576), (100, 200, 2148, 1352))
+        self.assertEqual((args["x"], args["y"]), ("1124", "776"))
+
+    def test_regua_nao_muda_o_tamanho(self):
+        self.assertEqual(at.desenhar_regua(Image.new("RGB", (2048, 1152)), (1024, 576)).size, (1024, 576))
 
     def test_tecla_de_sistema_recusada(self):
         for tecla in ("alt+f4", "win", "ctrl"):

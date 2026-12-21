@@ -101,8 +101,8 @@
     "tests/test_t4e_privacidade.py": "a9b70a4947e632d7777e1a0a8cccd8fcefb2d16cf84e17a54c7299df64bc686a",
     "tests/transcricao_021.py": "b719273ded7dc9d70ce6f384ea09b3a3aa3074c706a7117f666c9e14ef60c0fa",
     "triagem_link.py": "d2a1bb9ed3119c9bbb2c76e6a6af78d6fbebe6117396f2892c98d99783acf46f",
-    "agir_tela.py": "e3050500c3bbbe6a6b792f8de191741e0cddaeed406c904d7b08bde57892c88a",
+    "agir_tela.py": "358555642261fe7d8dbe8cc27ccd34eac78c47d2575d80c0cc1f9be07ac93eaf",
     "entrada_tela.py": "c1ff544bc81379b54e4c1d79b497db5b002af4eb4e34b3ce41ec09c8d1aa4f2b",
-    "tests/test_p12_agir_tela.py": "875c58ef6cb36229156ab77314783f2f710478e81b55720b52f7bfd67e6d7c91"
+    "tests/test_p12_agir_tela.py": "4c5be0a5a4e31baf6cac52ddbeec4461cec0780dd75a0a3742957f31c4a6faba"
   }
 }

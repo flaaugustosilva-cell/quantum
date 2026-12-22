@@ -24,6 +24,11 @@ class TesteEscrita(unittest.TestCase):
         self.assertEqual(self.m.escrever('falta(v;cond(λ;q(3;m)))'),
                          'Falta saber a velocidade final. Supondo que não mude, o comprimento de onda final será 3 m.')
 
+    def test_premissa_em_outro_papel(self):
+        # No treino, a premissa é sempre a velocidade; o molde geral vem do léxico.
+        self.assertEqual(self.m.escrever('com(f;valor(λ;igual(div(q(20;m/s);q(10;Hz));q(2;m))))'),
+                         'Com a frequência constante, o comprimento de onda final é 20 m/s ÷ 10 Hz = 2 m.')
+
     def test_nao_sei(self):
         self.assertIsNone(self.m.escrever('pergunta(λ)'))
         self.assertIsNone(self.m.escrever('valor(ω;igual(inv(q(2;Hz));q(0,5;s)))'))

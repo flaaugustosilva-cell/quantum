@@ -35,11 +35,11 @@ def instancia(i):
 
 
 def custos():
+    """Tempo sem tracemalloc; pico de memória numa passada separada (adendo do protocolo)."""
     treino, escrita, tamanho, pico = [], [], [], []
     for i in range(N):
         inst = Instancia(f'{SHA}:{i}', grupo=RETIDAS)
         teste = inst.teste()
-        tracemalloc.start()
         t = perf_counter()
         m = teia1070.Aprendiz(inst.treino)
         treino.append((perf_counter() - t) * 1e3)
@@ -47,9 +47,13 @@ def custos():
             t = perf_counter()
             m.escrever(forma)
             escrita.append((perf_counter() - t) * 1e6)
+        tamanho.append(m.bytes_modelo())
+        tracemalloc.start()
+        m = teia1070.Aprendiz(inst.treino)
+        for forma, _ in teste:
+            m.escrever(forma)
         pico.append(tracemalloc.get_traced_memory()[1])
         tracemalloc.stop()
-        tamanho.append(m.bytes_modelo())
     return dict(treino_ms_p50=median(treino), treino_ms_p95=quantiles(treino, n=20)[-1],
                 escrita_us_p50=median(escrita), escrita_us_p95=quantiles(escrita, n=20)[-1],
                 bytes_modelo_mediana=median(tamanho), bytes_modelo_max=max(tamanho),

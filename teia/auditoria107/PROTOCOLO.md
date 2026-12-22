@@ -57,3 +57,13 @@ No desenvolvimento, trocar os números basta, porque os nomes se repetem. O test
 5. Representação mediana de até 64 KiB, treino p95 de até 2 s, escrita p95 de até 20 ms por frase e pico de memória do treino mais 36 frases de até 32 MiB (medido com `tracemalloc`).
 
 **Estimativa:** entre 45% e 65%. Julgamento calibrado, não teste estatístico; a v105, com o mesmo mecanismo de moldes no sentido contrário, foi aprovada (97,5%), mas aqui a frase inteira precisa sair exata e as grandezas mudam de papel. Riscos: moldes gerais de duas lacunas podem faltar para formas que aparecem pouco (inverso, falta); moldes específicos demais podem ganhar dos gerais e escrever a grandeza errada.
+
+## Adendo: segundo candidato (antes de escrevê-lo)
+
+O primeiro candidato (`a96081e`) reprovou nos portões 1 e 5: 100% de frases certas na forma "valor", 0% na forma "com premissa" (só "não sei") e 65,6% na forma "falta", sem nenhum erro calado; a escrita p95 foi de 45 ms. [Saída](bruto-candidato1.json).
+
+Olhei só as médias por forma, não as frases retidas. A causa está no treino: a premissa e o que falta são sempre a velocidade, então o molde geral "com(#1;#2)" nunca junta dois exemplos diferentes e não é aceito. O segundo candidato aceita trocar por lacuna um item do léxico fixo dentro de um molde já apoiado por recheios diferentes. As retidas continuam as mesmas (não há outra divisão possível das quatro grandezas); as sementes mudam com o novo SHA-256.
+
+**Correção na medição de custo, declarada:** o primeiro candidato teve o tempo medido com o `tracemalloc` ligado, o que deixa o Python duas a três vezes mais lento. Para o segundo, o tempo é medido sem ele e o pico de memória numa passada separada. Os limites não mudam. Pelo tempo medido com `tracemalloc`, o primeiro candidato também reprovaria no custo; isso fica registrado.
+
+**Estimativa para o segundo candidato:** entre 55% e 75%.

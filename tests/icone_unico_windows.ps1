@@ -34,6 +34,7 @@ try {
     New-Atalho 'Desktop' 'Quantum.lnk' 'C:\Edge\msedge_proxy.exe' '--profile-directory=Default --app-id=abc'
     New-Atalho 'Desktop' 'Guardiao.lnk' 'C:\QUANTUM\ferramentas\guardiao-isolado.cmd'
     New-Atalho 'Desktop' 'Jogo.lnk' 'C:\Jogos\main.exe'
+    New-Atalho 'Inicializar' 'QUANTUM.lnk' 'C:\Windows\explorer.exe' 'C:\Projetos'     # desconhecido: guardado, nunca sobrescrito
     New-Atalho 'Inicializar' 'QUANTUM-janela.py.lnk' 'C:\QUANTUM\.venv\Scripts\pythonw.exe' 'janela.py --sempre'
     New-Atalho 'Inicializar' 'z.lnk' 'C:\Windows\System32\runas.exe' '/savecred /user:quantum-exec C:\QuantumExec\iniciar.cmd'
     foreach ($vez in 1, 2) {
@@ -41,7 +42,7 @@ try {
         if (($vez -eq 1) -ne $saida.Contains('cmdkey')) { throw "aviso da senha guardada errado na vez $vez" }
         Assert-Nomes 'Desktop' 'Jogo.lnk, QUANTUM.lnk'
         Assert-Nomes 'Inicializar' 'QUANTUM.lnk'
-        Assert-Nomes 'Guardados' 'app.lnk, Guardiao.lnk, Quantum.lnk, QUANTUM-janela.py.lnk, z.lnk'
+        Assert-Nomes 'Guardados' 'app.lnk, Guardiao.lnk, QUANTUM.lnk, Quantum.lnk, QUANTUM-janela.py.lnk, z.lnk'
     }
     $novo = $shell.CreateShortcut((Join-Path $pastas.Desktop 'QUANTUM.lnk'))
     if ($novo.TargetPath -ne $abrir) { throw "o ícone aponta para $($novo.TargetPath)" }
@@ -61,7 +62,7 @@ try {
 
     & $script -Desfazer @pastas | Out-Null
     Assert-Nomes 'Desktop' 'Guardiao.lnk, Jogo.lnk, Quantum.lnk'
-    Assert-Nomes 'Inicializar' 'QUANTUM-janela.py.lnk, z.lnk'
+    Assert-Nomes 'Inicializar' 'QUANTUM.lnk, QUANTUM-janela.py.lnk, z.lnk'
     Assert-Nomes 'Guardados' ''
     'TUDO CERTO'
 } finally { Remove-Item -LiteralPath $base -Recurse -Force }

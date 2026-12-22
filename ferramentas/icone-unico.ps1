@@ -2,7 +2,7 @@
 # guardião é ferramentas\abrir-tudo.cmd.
 #   powershell -ExecutionPolicy Bypass -File ferramentas\icone-unico.ps1 -Instalar   (cria o ícone e guarda os antigos)
 #   ... -Desfazer   (tira o ícone único e devolve os antigos)
-#   ... -Estado     (usado pelo abrir-tudo.cmd: código 0 nada aberto, 1 sistema, 2 guardião, 3 os dois)
+#   ... -Estado     (usado pelo abrir-tudo.cmd: código 10 nada aberto, 11 sistema, 12 guardião, 13 os dois)
 # Não pede administrador. Nada é apagado: os atalhos antigos vão para %LOCALAPPDATA%\QUANTUM\atalhos-antigos.
 # O guardião continua na conta e na janela dele, com a senha digitada pelo Flavio. A senha nunca é guardada aqui.
 param(
@@ -70,7 +70,10 @@ function Install-Icone {
             Move-SemTrocar $a (Join-Path $Guardados $l.Nome)
             Write-Host "Guardado: $($a.Name) ($($l.Nome))"
         }
-        $novo = $shell.CreateShortcut((Join-Path $l.Pasta 'QUANTUM.lnk'))
+        # Um QUANTUM.lnk que ainda exista e não seja o nosso também é guardado, nunca sobrescrito.
+        $meu = Join-Path $l.Pasta 'QUANTUM.lnk'
+        if ((Test-Path -LiteralPath $meu) -and ((Get-Destino $meu) -notmatch 'abrir-tudo\.cmd')) { Move-SemTrocar (Get-Item -LiteralPath $meu) (Join-Path $Guardados $l.Nome) }
+        $novo = $shell.CreateShortcut($meu)
         $novo.TargetPath = $abrir
         if ($l.Nome -eq 'inicializar') { $novo.Arguments = 'inicio' }
         $novo.WorkingDirectory = $raiz
@@ -95,5 +98,5 @@ function Uninstall-Icone {
     Write-Host 'Pronto: os ícones antigos voltaram.'
 }
 if ($Instalar) { Install-Icone } elseif ($Desfazer) { Uninstall-Icone } elseif ($Estado) {
-    exit ([int](Test-SistemaAberto) + 2 * [int](Test-GuardiaoAberto))
+    exit (10 + [int](Test-SistemaAberto) + 2 * [int](Test-GuardiaoAberto))
 } else { Write-Host 'Use -Instalar ou -Desfazer.' }

@@ -14,9 +14,9 @@ if not defined GUARDADOS set "GUARDADOS=%LOCALAPPDATA%\QUANTUM\atalhos-antigos"
 set "APP=%GUARDADOS%\app.lnk"
 if not exist "%APP%" set "APP=%~dp0Quantum.cmd"
 if defined COM_APP %ABRIR% "%APP%"
-rem Codigo de saida: 0 nada aberto, 1 sistema, 2 guardiao, 3 os dois.
+rem Codigo de saida: 10 nada aberto, 11 sistema, 12 guardiao, 13 os dois. Outro codigo e erro: tenta abrir os dois.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0icone-unico.ps1" -Estado
 set "ESTADO=%ERRORLEVEL%"
-if not "%ESTADO%"=="1" if not "%ESTADO%"=="3" %ABRIR% "%CD%\.venv\Scripts\pythonw.exe" "%CD%\janela.py" --sempre
-if not "%ESTADO%"=="2" if not "%ESTADO%"=="3" %ABRIR% "%~dp0guardiao-isolado.cmd"
+if not "%ESTADO%"=="11" if not "%ESTADO%"=="13" %ABRIR% "%CD%\.venv\Scripts\pythonw.exe" "%CD%\janela.py" --sempre
+if not "%ESTADO%"=="12" if not "%ESTADO%"=="13" %ABRIR% "%~dp0guardiao-isolado.cmd"
 exit /b 0

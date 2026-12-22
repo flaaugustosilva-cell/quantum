@@ -4518,7 +4518,7 @@ class Nucleo:
             elif resto.casefold() in ("fim", "parar"):
                 escrever("\n" + self.agente_tela.esquecer() + "\n")
             else:
-                escrever("\n" + self.agente_tela.agir(portao, resto) + "\n")
+                escrever("\n" + self.agente_tela.agir(portao, resto, escrever) + "\n")
             return True
         if cmd in ("audio", "audio status", "diagnostico audio"):
             mostrar_estado_audio(portao, engine=engine, explicar=False)

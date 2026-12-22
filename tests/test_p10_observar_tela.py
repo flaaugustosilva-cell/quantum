@@ -82,6 +82,13 @@ class TestFluxo(unittest.TestCase):
         with open(os.path.join(self.pasta.name, "auditoria.jsonl"), encoding="utf-8") as f:
             self.assertNotIn("base64", f.read())
 
+    def test_aviso_diz_que_a_captura_ja_foi_tirada(self):
+        """B2 (22a): "feche antes" chegava tarde, porque a pergunta vem depois da captura."""
+        self.obs.observar(self._portao("n"), "")
+        tela = "\n".join(map(str, self.saida))
+        self.assertIn("JÁ foi tirada", tela)
+        self.assertNotIn("feche o que for privado antes", tela)
+
     def test_freio_recusa_sem_envio(self):
         portao = self._portao("s")
         portao.acionar_freio()

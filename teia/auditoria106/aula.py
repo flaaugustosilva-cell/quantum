@@ -50,6 +50,20 @@ RETIDAS = {
     'pergunta': ['Quanto vale {nome} final?', 'Diga o que acontece com {nome}.'],
     'nada': ['Esse exercício é da aula de ondas.', 'O professor desenhou a onda no quadro.'],
 }
+# Segundo candidato (adendo ao protocolo): RETIDAS virou desenvolvimento depois da 1ª medição.
+RETIDAS2 = {
+    'dado_i': ['No começo do experimento, {nome} medida é {q}.', 'O valor inicial de {nome_sem} é {q}.'],
+    'dado_f': ['Ao final, {nome} passa a ser {q}.', 'O valor final de {nome_sem} é {q}.'],
+    'meio_novo': ['Ela chega a outro meio, onde a velocidade é {q}.'],
+    'muda': ['Então {nome} {verbo}.', 'Suponha que {nome} {verbo}.'],
+    'constante_v': ['Suponha que a velocidade não muda.', 'O meio de propagação continua o mesmo.'],
+    'constante_f': ['Suponha que a frequência não muda.', 'A fonte continua a mesma.'],
+    'retira_v': ['Mas a velocidade pode mudar.', 'Errata: não sabemos se o meio é o mesmo.'],
+    'retira_f': ['Mas a frequência pode mudar.', 'Errata: não sabemos se a fonte é a mesma.'],
+    'correcao': ['Errata: {nome} {estado} era {q}.'],
+    'pergunta': ['Qual será {nome} final?', 'Descubra o que acontece com {nome}.'],
+    'nada': ['Lembre da aula de ondas.', 'Faça a conta com calma.'],
+}
 CONDICOES = ('suficiente', 'insuficiente', 'revisao')
 
 
@@ -157,7 +171,7 @@ class Instancia:
         if r.random() < .5:
             itens.insert(r.randint(0, len(itens)), ('nada', ('nada',)))
         pergunta = ('pergunta', ('pergunta', alvo))
-        if modelos is RETIDAS and r.random() < .5:
+        if modelos is not DESENVOLVIMENTO and r.random() < .5:
             itens.insert(0, pergunta)
         else:
             itens.append(pergunta)

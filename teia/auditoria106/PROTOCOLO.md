@@ -54,3 +54,13 @@ As regras acertam tudo no desenvolvimento porque foram escritas olhando para ele
 Recusas desnecessárias (dizer que falta um dado quando não falta) são contadas à parte.
 
 **Estimativa:** entre 35% e 55%. Julgamento calibrado, não teste estatístico; há 5 casos parecidos na Era II (v101 a v105), com 4 aprovados, mas é a primeira vez com frases em português. Riscos: frases de premissa e de retirada são parecidas ("não muda" e "pode mudar") e aparecem poucas vezes no treino; palavras em volta novas podem enganar a leitura por pedaços de letras.
+
+## Adendo: segundo candidato (antes de escrevê-lo)
+
+O primeiro candidato (`7d461bf`) reprovou no portão 1: 62% de acerto médio, 0% de erro calado e 38% de "não sei". Ver o [relatório](RELATORIO.md) quando estiver pronto e a [saída bruta da 1ª medição](bruto-candidato1.json).
+
+Ao olhar os erros, os modelos de frase `RETIDAS` ficaram conhecidos e passam a ser **desenvolvimento**. O segundo candidato será medido com modelos novos, `RETIDAS2`, escritos agora, antes do candidato, com a mesma regra: palavras em volta novas e as mesmas palavras-chave. Os portões, os comparadores, o controle e o número de instâncias não mudam. Sementes: `<sha256 do novo teia1060.py>:<0 a 29>`.
+
+Se o segundo candidato também reprovar, a v106 fica negativa e, pelo limite do lote, a v107 ainda pode ser tentada; duas versões negativas seguidas encerram o lote.
+
+**Estimativa para o segundo candidato:** entre 40% e 60%. A falha do primeiro foi abster-se diante de palavras em volta desconhecidas, sem nenhum erro calado; isso tem conserto geral (decidir pelos pedaços que distinguem as classes e usar a presença de número), mas frases novas sempre podem trazer outra surpresa.

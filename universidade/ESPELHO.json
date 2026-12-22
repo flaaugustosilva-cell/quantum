@@ -20,7 +20,10 @@
   "fonte/universidade.css",
   "testes/navegador/m01u01-v2.test.js",
   "testes/navegador/trilha.test.js",
-  "testes/unidade/etapa03.test.js"
+  "testes/unidade/etapa03.test.js",
+  "vendor/LEIA-ME.md",
+  "vendor/LICENCA-lucide-ISC-MIT.txt",
+  "vendor/LICENCA-tailwindcss-MIT.txt"
  ],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",

@@ -3,7 +3,7 @@
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-22",
  "substitui": "ESTADO_ATUAL.json e CONTEXTO_ATIVO.md do ramo claude/integracao-m2 (867d27d), parados em 21/12/2026",
- "tarefa": "checkpoint-unico",
+ "tarefa": "integracao-das-frentes-de-22-12",
  "codigo_avaliado": {
   "ramo": "claude/repositorio-unico",
   "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
@@ -19,6 +19,29 @@
   "falta": "o Flavio rodar o verificador no PC e digitar a frase: CONFIRMO ARQUIVOS QUE GOVERNAM ae28234",
   "depois": "juntar na main, atualizar a pasta C:\\Users\\flavi\\QUANTUM e a cópia no Drive, sem chaves nem dados pessoais"
  },
+ "integracao": {
+  "ramo": "claude/project-thread-t30e94",
+  "pr": 6,
+  "commit": "e080c676741ac9da4a434ace186bbcb555307396",
+  "estado": "pronta para o verificador, fora da main; contém ae28234",
+  "inclui": [
+   "checkpoint único",
+   "18 busca na biblioteca (b05bccd)",
+   "17 calculadora (PR 7, 109ed4a)",
+   "16 medição do prompt com papéis (7fcda92)",
+   "22 auditoria de marco nº 2 (c16cd26)",
+   "22a agir mais firme (PR 11, ff0acbf)",
+   "TEIA v101 (52f4bab)",
+   "leveza (PR 9, 8e662fc)",
+   "dependências e licenças (PR 8, f793ee3)",
+   "App: resumo do dia (PR 5, 9540edd)",
+   "App: sincronização sem repetição (PR 10, 641f958)",
+   "App: pendências da M01.U01 (2146b55)",
+   "desenhos das tarefas 11, 14 e 21 (PR 12, e9efc85)"
+  ],
+  "testes_locais": "QUANTUM 3571 ok (24 pulados); App 181 ok; ponte 62 ok; TEIA 299, com 6 pulados sem GCC",
+  "ci": "ver o PR 6"
+ },
  "componentes": {
   "quantum": {
    "pasta": ".",
@@ -28,7 +51,8 @@
    "pasta": "teia/",
    "marco_v100": "5609403a9ad63ab00f7fb1bdf6fa462775c10402",
    "planejamento": "c74833b7e3779ea9b289b233d5fc3e7fa8a291d9",
-   "checkpoint_proprio": "teia/ESTADO_ATUAL.json (marco congelado; não editar)"
+   "checkpoint_proprio": "teia/ESTADO_ATUAL.json (marco congelado; não editar)",
+   "era_ii": "teia/ESTADO_ERA_II.json (v101)"
   },
   "app": {
    "pasta": "universidade/",
@@ -44,9 +68,9 @@
  },
  "marcos": {
   "M0": "concluído, com lacunas registradas no relatório",
-  "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 entregue, com correções pendentes",
+  "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 feita e 22a corrigida no ramo de integração; 22b a 22g abertas",
   "M2": "parcial: consulta às aulas publicada no App; faltam a aula de ondas (M03.U08) auditada pelo Flavio, o uso offline conferido em celular real e o contrato autenticado",
-  "M3": "não iniciado: a v101 da TEIA exige autorização própria do Flavio",
+  "M3": "iniciado: v101 da TEIA concluída no ramo de integração, com ganho em dados sintéticos; a v102 exige autorização própria do Flavio",
   "M4": "não iniciado como marco",
   "M5": "parcial, por pacotes feitos antes do plano: P5 a P8 e P10 a P12 estão na main",
   "M6": "não iniciado",
@@ -79,34 +103,26 @@
    "onde": "PC; dados em docs/estado/evidencias/ondas/"
   },
   "nao_testado": [
+   "agir da 22a no Windows",
+   "busca na biblioteca: tempo no PC",
+   "medição de leveza no PC",
    "repositório único no Windows",
    "App offline em celular real",
    "leitor de tela"
   ]
  },
  "em_andamento": {
-  "nota": "Retrato de 22/12/2026. Só entra em concluído depois de juntado e conferido.",
+  "nota": "Retrato de 22/12/2026. As frentes prontas estão em integracao.inclui; nenhuma está na main.",
   "frentes": [
-   "18: busca na biblioteca por assunto (ramo claude/project-thread-90utk1, b05bccd, CI verde; não juntada)",
-   "16: prompt com papéis (ramo claude/project-thread-31tzco, 7fcda92; código da medição pronto, não juntado; falta a medição do Flavio; na junção, a linha 16 do BACKLOG.md continua aberta)",
-   "17: calculadora científica (PR 7, 109ed4a, CI verde; não juntada; na junção falta a ajuda em main.py mostrar os exemplos)",
-   "22: auditoria de marco nº 2 entregue (ramo claude/project-thread-srmjjy, c16cd26, docs/auditoria_marco_2.md; não juntada): 0 crítico, 1 alto latente a confirmar no Windows, 9 médios, 7 baixos; as correções viram as tarefas 22a a 22g",
-   "sincronização sem atividade duplicada no App",
-   "resumo do dia no App (PR 5, 9540edd; não juntado)",
-   "M01.U01 no App: conferência no celular",
-   "TEIA v101: linha de base e protocolo, sem candidato (ramo claude/project-thread-27cddo, 126900e; não juntado; o candidato espera a autorização do Flavio)",
-   "22a: correção do agir (sem entrega)",
-   "linha de base de leveza (sem entrega)",
-   "dependências e licenças (sem entrega)",
-   "desenhos das tarefas 11, 14 e 21 (sem entrega)"
-  ],
-  "na_juncao": "Em conflito no App, não resolver à mão index.html, sw.js e ESPELHO.json: rodar python universidade/fonte/build_app.py e python ferramentas/espelho_universidade.py pendentes"
+   "22b a 22g: abertas, ver BACKLOG.md"
+  ]
  },
  "so_com_o_flavio": [
-  "frase do verificador para ae28234",
+  "frase do verificador para ae28234 e para o ramo de integração",
+  "teste do agir no Windows (22a)",
   "medições no PC: tarefas 1, 8, 9, 15 (via A) e 16",
   "tarefas de parada: 7, 10, 13, 15 (via B), 20 e 21",
-  "autorização da v101 da TEIA",
+  "autorização da v102 da TEIA",
   "aula de ondas M03.U08",
   "publicar a M01.U01 no repositório público",
   "cópia do backup num pen drive; ele contém chaves e nunca vai para a nuvem",
@@ -123,5 +139,5 @@
   "quantum PR 2: os commits já estão na main; pode ser fechado",
   "QUANTUM-Teia-Cognitiva PRs 1 e 2: do repositório antigo, sem mudanças novas"
  ],
- "proxima_acao": "Reunir as frentes prontas num ramo de integração a partir de ae28234, começando pela tarefa 18, e conferir o CI. Não juntar na main antes da frase do Flavio."
+ "proxima_acao": "Flavio confirmar no PC. Enquanto isso, na nuvem: tarefas 22e, 22c, 22d e 22f, cada uma em ramo próprio a partir do ramo de integração."
 }

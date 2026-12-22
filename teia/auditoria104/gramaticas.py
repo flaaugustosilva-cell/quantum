@@ -170,7 +170,7 @@ class Instancia:
             j = r.randrange(len(pedacos))
             pedacos[i], pedacos[j] = pedacos[j], pedacos[i]
         else:
-            pedacos[i] = r.choice(list(set(self.texto.values()) - {None}) + self.lexico)
+            pedacos[i] = r.choice(sorted(set(self.texto.values()) - {None}) + self.lexico)
         return ''.join(pedacos)
 
     def _palavras(self, x, t):

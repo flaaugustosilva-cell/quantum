@@ -12,27 +12,27 @@
     "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
     "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
   },
-  "versao_concluida": 103,
-  "proxima_versao": 104,
+  "versao_concluida": 104,
+  "proxima_versao": 105,
   "fase": "lote",
   "status": "em_andamento",
   "candidatos_usados": 1,
   "protocolo": {
-    "caminho": "auditoria103/PROTOCOLO.md",
-    "commit": "76e76a6f6d52ec8e253cb178ea07e5883d3ea853"
+    "caminho": "auditoria104/PROTOCOLO.md",
+    "commit": "3ad3c0bf7774b57d56ad50a67e1201b6fe796729"
   },
   "candidato": {
-    "caminho": "teia1030.py",
-    "commit": "a04e9aaeace6de253c65a6b78218bf7e4b70dabc",
-    "sha256": "7a908f97c975db5d9f57a46a593430b74a40d3be8f26f827aeab4aaecf4eb8c7"
+    "caminho": "teia1040.py",
+    "commit": "953bb2750bb396a8fb12ccd72ff51c36e8e20a63",
+    "sha256": "d488d5bdaa72514cf6777909ab72fe9bd1db403d071f91a3d8b824778867eed7"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "reprovado no portão 2: erro calado de 11,2% com 120 textos (limite 3%); os outros cinco aprovados",
-  "testes_nativos_aprovados": 314,
-  "testes_python_aprovados": 308,
+  "portao_cientifico": "aprovado: 95,7% de acerto e 1,8% de erro calado em seis gramáticas retidas",
+  "testes_nativos_aprovados": 320,
+  "testes_python_aprovados": 314,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria103/RELATORIO.md",
-  "proxima_acao": "v104: gramática com recursão, dentro do lote autorizado",
+  "ultimo_relatorio": "auditoria104/RELATORIO.md",
+  "proxima_acao": "v105: ler a mesma conta em palavras, notação e Python",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -77,7 +77,21 @@
       "candidatos_usados": 1,
       "portao_cientifico": "aprovado: erros silenciosos de 17,0% para 2,4%; falha em Diferentes e mais respostas \"não sei\"",
       "ultimo_relatorio": "auditoria102/RELATORIO.md"
+    },
+    "103": {
+      "protocolo": {
+        "caminho": "auditoria103/PROTOCOLO.md",
+        "commit": "76e76a6f6d52ec8e253cb178ea07e5883d3ea853"
+      },
+      "candidato": {
+        "caminho": "teia1030.py",
+        "commit": "a04e9aaeace6de253c65a6b78218bf7e4b70dabc",
+        "sha256": "7a908f97c975db5d9f57a46a593430b74a40d3be8f26f827aeab4aaecf4eb8c7"
+      },
+      "candidatos_usados": 1,
+      "portao_cientifico": "reprovado no portão 2: erro calado de 11,2% com 120 textos (limite 3%); os outros cinco aprovados",
+      "ultimo_relatorio": "auditoria103/RELATORIO.md"
     }
   },
-  "resultados_negativos_seguidos": 1
+  "resultados_negativos_seguidos": 0
 }

@@ -86,3 +86,4 @@ Autorizada pelo Flavio só para esta versão e encerrada com os portões cumprid
 ### Lote v103 a v107 (autorizado em 22/12/2026)
 
 - v103: resultado negativo no erro calado. [Relatório](auditoria103/RELATORIO.md).
+- v104: aprovada; gramática com recursão. [Relatório](auditoria104/RELATORIO.md).

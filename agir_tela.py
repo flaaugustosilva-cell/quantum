@@ -53,15 +53,18 @@ BLOQUEIO = (
 JANELAS_PROIBIDAS = ("prompt de comando", "cmd exe", "powershell", "terminal", "windows terminal", "console",
                      "executar", "run", "regedit", "editor do registro", "gerenciador de tarefas", "task manager",
                      # 22b: outros terminais, editores com terminal dentro e a janela do guardião.
-                     "bash", "git bash", "mingw64", "mingw32", "msys", "msys2", "cygwin", "wsl", "ubuntu", "debian",
-                     "putty", "kitty", "wezterm", "alacritty", "mobaxterm", "conemu", "cmder", "pwsh",
-                     "visual studio code", "code insiders", "vscodium", "visual studio", "cursor", "windsurf",
+                     "git bash", "idle shell", "mingw64", "mingw32", "msys", "msys2", "cygwin", "wsl",
+                     "putty", "wezterm", "alacritty", "mobaxterm", "conemu", "cmder", "pwsh",
+                     "visual studio code", "code insiders", "vscodium", "visual studio", "windsurf",
                      "antigravity", "pycharm", "intellij idea", "sublime text", "jupyter",
                      "quantum exec", "quantumexec", "iniciar guardiao")
+# Palavras comuns que também são nome de terminal ou editor: só recusam se forem o título ou o fim dele ("x - Cursor").
+_NOMES_AMBIGUOS = frozenset({"bash", "ubuntu", "debian", "kitty", "cursor"})
+MAX_TITULO_LIDO = 255  # o Windows entrega o título cortado aí: o nome do programa, no fim, pode ter sumido
 # Título que é um programa de linha de comando ("C:\\...\\x.cmd", "python") ou um terminal Unix ("nome@maquina: ~").
 _TITULO_DE_CONSOLE = re.compile(
-    r"^\s*(?:administrador:\s*|administrator:\s*|selecionar\s+|select\s+)?"
-    r"(?:(?:[a-z]:)?[\\/].*\.(?:exe|cmd|bat|ps1|com)\b.*|(?:python|py|node|cmd)[\d.]*(?:\.exe)?|[\w.-]+@[\w.-]+:.*)\s*$",
+    r"^\s*(?:administrador:\s*|administrator:\s*|selecionar\s+|select\s+){0,2}"
+    r"(?:(?:[a-z]:)?[\\/].*\.(?:exe|cmd|bat|ps1|com)\b.*|(?:python|py|node|cmd)\s?[\d.]*(?:\.exe)?(?:\s\(\d+-bit\))?|[\w.-]+@[\w.-]+:\s*[~/].*)\s*$",
     re.IGNORECASE)
 
 INSTRUCOES = (
@@ -102,7 +105,15 @@ def bloqueado(*textos):
 def janela_proibida(titulo):
     junto = " " + normalizar(titulo) + " "
     achada = next((nome for nome in JANELAS_PROIBIDAS if f" {nome} " in junto), None)
-    return achada or ("linha de comando" if _TITULO_DE_CONSOLE.match(str(titulo or "")) else None)
+    if achada:
+        return achada
+    titulo = str(titulo or "")
+    fim = normalizar(re.split(r"\s[-–—]\s", titulo)[-1])
+    if fim in _NOMES_AMBIGUOS or re.fullmatch(r"ubuntu [\d ]+(?:lts)?", fim):
+        return fim
+    if _TITULO_DE_CONSOLE.match(titulo):
+        return "linha de comando"
+    return "título longo demais para conferir" if len(titulo) >= MAX_TITULO_LIDO else None
 
 
 class AcaoInvalida(Exception):
@@ -372,7 +383,7 @@ class AgenteTela:
         palavra = bloqueado(titulo)
         if palavra:
             self.janela = None
-            return f"Essa janela fala de «{palavra}» (senha, banco, pagamento ou compra): o QUANTUM não age nela."
+            return f"Essa janela fala de «{palavra}» (senha, banco, pagamento, compra ou conta do governo): o QUANTUM não age nela."
         self.janela = {"id": int(janela["id"]), "titulo": titulo}
         return f"Janela escolhida: «{titulo}». Agora use: agir <o que você quer fazer>."
 

@@ -116,7 +116,7 @@ def preparar_pasta(pasta):
 def _evento_valido(linha):
     try:
         ev = json.loads(linha.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         return None
     if not isinstance(ev, dict):
         return None
@@ -227,7 +227,8 @@ def conferir_somente_leitura(pasta=PASTA_PADRAO):
 def texto_da_conferencia(info):
     """Resultado da conferência em português, para o terminal do guardião e o do QUANTUM."""
     if not info["linhas"] and not info["linha_final_incompleta"] and not info.get("fim_alterado"):
-        return "Registro do guardião: vazio ou não encontrado neste PC."
+        return ("Registro do guardião: vazio ou não encontrado neste PC. "
+                "Se o guardião já foi usado aqui, isso não é normal.")
     problemas = []
     if info["cadeia_quebrada"]:
         problemas.append("encadeamento quebrado: houve edição ou corte perto do evento %s"
@@ -238,6 +239,8 @@ def texto_da_conferencia(info):
         problemas.append("há eventos com número repetido")
     if info["invalidas"]:
         problemas.append("%d linha(s) que não são eventos" % info["invalidas"])
+    if info.get("gravacao_falhou"):
+        problemas.append("uma gravação falhou; feche e abra o guardião")
     if info.get("fim_alterado"):
         problemas.append("o fim do registro não é o que este guardião gravou")
     linhas = ["Registro do guardião: %d linhas." % info["linhas"]]
@@ -378,7 +381,8 @@ class Auditoria:
         últimas linhas não quebra a cadeia, então só quem gravou percebe (vale enquanto o guardião está aberto)."""
         with self._trava:
             info = conferir_somente_leitura(self.pasta)
-            info["fim_alterado"] = (info["ultimo_seq"], info["ultimo_hash"]) != (self._ultimo_seq, self._ultimo_hash)
+            info["gravacao_falhou"] = self._quebrada
+            info["fim_alterado"] = not self._quebrada and (info["ultimo_seq"], info["ultimo_hash"]) != (self._ultimo_seq, self._ultimo_hash)
         info["avisos"] = list(self.avisos)
         return info
 
@@ -428,7 +432,9 @@ def _conferir_linhas(linhas):
         seq = ev["seq"]
         if seq in vistos:
             repetidos.append(seq)
-        elif seq != esperado:
+        elif seq != esperado and not (ev.get("tipo") == "recuperacao" and seq == esperado + 1
+                                      and ev.get("evento_inteiro_seq") == esperado):
+            # (o evento inteiro que foi para a quarentena por falta só do \n está explicado: não é buraco)
             buracos.append((esperado, seq))
         vistos.add(seq)
         esperado = max(esperado, seq + 1)
@@ -509,9 +515,8 @@ class Recibos:
         novo = validar_recibo(recibo)
         with self._trava:
             recibos = self._ler()
-            if any(r["codigo"] == novo["codigo"] and r["estado"] == "ativo" for r in recibos):
-                raise ErroAuditoria("código de recibo repetido")
-            # Nota idêntica recriada depois de desfeita: mesma ação, mesmo código. O recibo antigo já não serve (B6, 22c).
+            # Nota idêntica recriada: mesma ação, mesmo código. `criar_nota` só cria arquivo que não existe, então a
+            # nota do recibo antigo já tinha sido desfeita ou apagada à mão, e ele não serve mais (B6, 22c).
             recibos = [r for r in recibos if r["codigo"] != novo["codigo"]]
             recibos.append(novo)
             ativos_perdidos = 0

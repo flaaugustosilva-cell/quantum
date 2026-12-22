@@ -96,6 +96,8 @@ class TestAuditoriaGravacao(BaseTemp):
                 aud.registrar("pedido")  # a linha foi escrita, mas sem garantia
         with self.assertRaises(A.ErroAuditoria):
             aud.registrar("seguinte")  # não grava depois de um possível pedaço nem repete seq
+        info = aud.conferir()
+        self.assertEqual((info["gravacao_falhou"], info["fim_alterado"]), (True, False))   # não acusa adulteração
         nova = A.Auditoria(self.pasta)
         self.assertEqual(nova.registrar("seguinte"), 3)
         self.assertEqual(nova.conferir()["repetidos"], [])
@@ -189,6 +191,8 @@ class TestAuditoriaRecuperacao(BaseTemp):
         recuperacao = json.loads(self.linhas()[1])
         self.assertEqual((recuperacao["seq"], recuperacao["evento_inteiro_seq"]), (3, 2))
         self.assertTrue(any("evento inteiro" in a for a in aud.avisos))
+        self.assertEqual(aud.conferir()["buracos"], [])          # explicado pela linha `recuperacao`
+        self.assertEqual(A.Auditoria(self.pasta).avisos, [])     # e não vira alarme em toda abertura
 
     def test_quarentena_sem_registro_ganha_linha_de_recuperacao(self):
         self.escrever(b'{"quando":"t","seq":1,"tipo":"inicio"}\n')
@@ -288,11 +292,12 @@ class TestRecibos(BaseTemp):
             r.marcar("c" * 12, "desfeito")
         self.assertIsNone(r.obter("d" * 12))
 
-    def test_recusa_codigo_repetido(self):
+    def test_codigo_repetido_fica_so_com_o_recibo_novo(self):
+        """B6 (22c): a nota do recibo ativo foi apagada à mão e recriada igual."""
         r = A.Recibos(self.pasta)
         r.guardar(recibo())
-        with self.assertRaises(A.ErroAuditoria):
-            r.guardar(recibo())
+        r.guardar(recibo())
+        self.assertEqual(len(r.pendentes()), 1)
 
     def test_nota_recriada_depois_de_desfeita_ganha_recibo(self):
         """B6 (22c): a mesma nota tem o mesmo código; o recibo já usado dá lugar ao novo."""

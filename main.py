@@ -4419,6 +4419,8 @@ class Nucleo:
                 texto = auditoria_guardiao.texto_da_conferencia(auditoria_guardiao.conferir_somente_leitura())
             except auditoria_guardiao.ErroAuditoria as erro:
                 texto = f"⚠️ {erro}."
+            except KeyboardInterrupt:
+                texto = "Conferência interrompida."
             escrever(f"\n{texto}\n")
             return True
         pedido_arquivo = conferir_arquivo.interpretar_comando(entrada)

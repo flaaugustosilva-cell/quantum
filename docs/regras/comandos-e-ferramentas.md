@@ -58,8 +58,9 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   alertas F1 a F7; **nunca o conteúdo**. Não abre por programa, não executa, não descompacta, não move nem apaga. A auditoria do portão
   guarda a ação e o nome, nunca o hash. Os dois comandos ficam fora do planejador, da A2, do modo automático e da T28; a saída só
   aparece na tela. Desenho: `docs/t31_seguranca_malware.md` (Leva 3, guia e dependências fixas, feita na v1.49.1).
-- **`conferir auditoria` (22c, 22/12/2026):** no QUANTUM e na janela do guardião. Só lê o registro do guardião e diz se houve edição ou corte;
-  o resultado só aparece na tela. Linhas apagadas no fim só são percebidas pelo guardião que as gravou, enquanto está aberto. O guardião
+- **`conferir auditoria` (22c, 22/12/2026):** no QUANTUM e na janela do guardião. Só lê o registro do guardião e mostra sinais de edição ou corte;
+  o resultado só aparece na tela. É leitura de um arquivo do próprio programa e não passa pelo portão (como `fatos`). Limites: sem a conta
+  isolada, quem edita o arquivo pode refazer o encadeamento inteiro sem deixar sinal; linhas antigas, sem encadeamento, não são protegidas. Linhas apagadas no fim só são percebidas pelo guardião que as gravou, enquanto está aberto. O guardião
   também avisa ao abrir se o registro foi mexido, grava toda delegação concedida (antes de valer) e revogada, e só gasta o teto da
   delegação quando o pedido chega à pergunta. Na auditoria do portão a origem da resposta ainda aparece como `terminal`; o código da
   ação liga essa linha ao evento `delegacao_usada` do guardião (a correção no portão é da tarefa 21).

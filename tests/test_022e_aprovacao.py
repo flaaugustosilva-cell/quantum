@@ -278,6 +278,17 @@ class TestPontaAPonta(unittest.TestCase):
         comando("revogar tudo")
         self.assertEqual(len(self.eventos("delegacao_revogada")), 1)
 
+    def test_desfazer_e_aprovar_perguntam_mesmo_com_delegacao(self):
+        self.subir(["n", "n"])
+        comando = self.roteiro.terminal.ao_comando
+        comando("delegar notas.criar 1 5")
+        porta = self.abrir()
+        codigo = porta.propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["hash"]
+        self.assertEqual(porta.desfazer(codigo)["decisao"], "negada")
+        self.assertEqual(porta.propor("consultar_teste", {"termo": "x"})["decisao"], "negada")
+        self.assertEqual((self.desfeitas, self.lidas), ([], []))
+        self.assertIn("1/5", comando("delegacoes"))
+
     def test_conferir_no_guardiao_e_aviso_ao_abrir(self):
         self.subir()
         self.assertIn("Nenhuma alteração", self.roteiro.terminal.ao_comando("Conferir  Auditoria"))

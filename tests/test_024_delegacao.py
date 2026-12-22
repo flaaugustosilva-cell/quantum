@@ -15,6 +15,11 @@ from guardiao import servidor as S
 UTC = datetime.timezone.utc
 
 
+def sim(_tipo, _dados):
+    """Auditoria que grava (as que falham têm teste próprio)."""
+    return True
+
+
 class Relogio:
     def __init__(self):
         self.agora = datetime.datetime(2026, 12, 20, 12, 0, tzinfo=UTC)
@@ -37,29 +42,29 @@ class TestDelegacoes(unittest.TestCase):
         self.assertIsNone(self.d.usar("criar_nota"))
 
     def test_delegacao_valida_gasta_o_teto(self):
-        self.d.conceder("notas.criar", 7, 2)
+        self.d.conceder("notas.criar", 7, 2, sim)
         self.assertEqual(self.d.usar("criar_nota"), "notas.criar")
         self.assertEqual(self.d.usar("criar_nota"), "notas.criar")
         self.assertIsNone(self.d.usar("criar_nota"))
         self.assertEqual(self.d.listar()[0]["usadas"], 2)
 
     def test_outra_ferramenta_nao_passa(self):
-        self.d.conceder("notas.criar", 7, 5)
+        self.d.conceder("notas.criar", 7, 5, sim)
         self.assertIsNone(self.d.usar("apagar_nota"))
         self.assertIsNone(self.d.usar("desfazer"))
 
     def test_expirada_e_relogio_para_tras(self):
-        self.d.conceder("notas.criar", 1, 5)
+        self.d.conceder("notas.criar", 1, 5, sim)
         self.relogio.agora += datetime.timedelta(days=1, seconds=1)
         self.assertIsNone(self.d.usar("criar_nota"))
         self.relogio.agora -= datetime.timedelta(days=3)
         self.assertIsNone(self.d.usar("criar_nota"))
 
     def test_revogar(self):
-        self.d.conceder("notas.criar", 7, 5)
+        self.d.conceder("notas.criar", 7, 5, sim)
         self.assertEqual(self.d.revogar("notas.criar"), 1)
         self.assertIsNone(self.d.usar("criar_nota"))
-        self.d.conceder("notas.criar", 7, 5)
+        self.d.conceder("notas.criar", 7, 5, sim)
         self.assertEqual(self.d.revogar(), 1)
         self.assertIsNone(self.d.usar("criar_nota"))
 
@@ -67,16 +72,16 @@ class TestDelegacoes(unittest.TestCase):
         for categoria in ("seguranca", "guardiao.x", "manifesto", "verificador", "contas", "rede", "desfazer"):
             with self.subTest(categoria=categoria):
                 with self.assertRaises(D.ErroDelegacao):
-                    self.d.conceder(categoria, 1, 1)
+                    self.d.conceder(categoria, 1, 1, sim)
         for dias, teto in ((0, 1), (31, 1), (1, 0), (1, 101), (True, 1)):
             with self.subTest(dias=dias, teto=teto):
                 with self.assertRaises(D.ErroDelegacao):
-                    self.d.conceder("notas.criar", dias, teto)
+                    self.d.conceder("notas.criar", dias, teto, sim)
         with self.assertRaises(D.ErroDelegacao):
-            self.d.conceder("x.y", 1, 1)
+            self.d.conceder("x.y", 1, 1, sim)
 
     def test_arquivo_adulterado_falha_fechado(self):
-        self.d.conceder("notas.criar", 7, 5)
+        self.d.conceder("notas.criar", 7, 5, sim)
         caminho = os.path.join(self.tmp.name, D.ARQUIVO)
         casos = [
             "nao e json",
@@ -131,7 +136,7 @@ class TestDelegacoes(unittest.TestCase):
         self.assertEqual([tipo for tipo, _ in self.eventos], ["delegacao_concedida", "delegacao_nao_gravada"])
 
     def test_concorrencia_nao_passa_do_teto(self):
-        self.d.conceder("notas.criar", 7, 10)
+        self.d.conceder("notas.criar", 7, 10, sim)
         usos = []
         fios = [threading.Thread(target=lambda: usos.append(self.d.usar("criar_nota"))) for _ in range(30)]
         for f in fios:
@@ -169,7 +174,7 @@ class TestExecutorUsaDelegacao(unittest.TestCase):
     def test_delegacao_responde_sim_uma_vez(self):
         with tempfile.TemporaryDirectory() as tmp:
             ex, d, eventos, escritas = self._executor(tmp)
-            d.conceder("notas.criar", 1, 1)
+            d.conceder("notas.criar", 1, 1, sim)
             ex._local.delegavel = ("criar_nota", "a" * 64)
             self.assertEqual(ex._ler("Criar a nota? s/n"), "sim")
             self.assertEqual(ex._ler("Outra pergunta?"), "nao")          # vale para uma pergunta só
@@ -177,10 +182,18 @@ class TestExecutorUsaDelegacao(unittest.TestCase):
                                                             "codigo": "a" * 64})])
             self.assertIsNone(ex._delegada("criar_nota", "b" * 64))      # teto esgotado
 
+    def test_freio_enquanto_a_delegacao_e_gravada_recusa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ex, d, _, _ = self._executor(tmp)
+            d.conceder("notas.criar", 1, 1, sim)
+            ex._registrar_guardiao = lambda tipo, dados: ex._freio_guardiao.set()
+            ex._local.delegavel = ("criar_nota", "a" * 64)
+            self.assertEqual(ex._ler("Criar a nota? s/n"), "")
+
     def test_pedido_cancelado_nao_usa_a_delegacao(self):
         with tempfile.TemporaryDirectory() as tmp:
             ex, d, eventos, _ = self._executor(tmp)
-            d.conceder("notas.criar", 1, 1)
+            d.conceder("notas.criar", 1, 1, sim)
             ex._local.delegavel, ex._local.cancelado = ("criar_nota", "a" * 64), threading.Event()
             ex._local.cancelado.set()
             self.assertEqual(ex._ler("Criar a nota? s/n"), "nao")
@@ -189,7 +202,7 @@ class TestExecutorUsaDelegacao(unittest.TestCase):
     def test_freio_e_ferramenta_fora(self):
         with tempfile.TemporaryDirectory() as tmp:
             ex, d, eventos, _ = self._executor(tmp)
-            d.conceder("notas.criar", 1, 5)
+            d.conceder("notas.criar", 1, 5, sim)
             self.assertIsNone(ex._delegada("ler_arquivo", "a" * 64))
             ex._freio_guardiao.set()
             self.assertIsNone(ex._delegada("criar_nota", "a" * 64))

@@ -115,7 +115,7 @@ class Delegacoes:
         return concedida <= agora < expira and item["usadas"] < item["teto"]
 
     # ------------------------------------------------------------------ comandos do Flavio (terminal do guardião)
-    def conceder(self, categoria, dias, teto, registrar=None):
+    def conceder(self, categoria, dias, teto, registrar):
         """`registrar(tipo, dados)` grava a concessão na auditoria ANTES de ela valer (22c) e devolve se conseguiu; sem
         registro, não concede."""
         if not isinstance(categoria, str) or not NOME.fullmatch(categoria):
@@ -134,14 +134,12 @@ class Delegacoes:
         with self._trava:
             itens = [i for i in self._ler() if i["categoria"] != categoria]
             itens.append(item)
-            if registrar is not None and not registrar("delegacao_concedida",
-                                                       {k: item[k] for k in ("categoria", "expira", "teto")}):
+            if not registrar("delegacao_concedida", {k: item[k] for k in ("categoria", "expira", "teto")}):
                 raise ErroDelegacao("a auditoria do guardião falhou; nada foi delegado")
             try:
                 self._gravar(itens)
             except OSError:
-                if registrar is not None:
-                    registrar("delegacao_nao_gravada", {"categoria": categoria})
+                registrar("delegacao_nao_gravada", {"categoria": categoria})
                 raise
         return dict(item)
 

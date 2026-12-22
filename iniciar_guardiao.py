@@ -96,6 +96,8 @@ class Executor:
         delegavel, self._local.delegavel = getattr(self._local, "delegavel", None), None    # vale para UMA pergunta só
         categoria = self._delegada(*delegavel) if delegavel and not cancelado.is_set() else None
         if categoria is not None:
+            if cancelado.is_set() or self._freio_guardiao.is_set():
+                return ""                            # freio ou queda enquanto a delegação era gravada: recusa
             for linha in linhas + [pergunta, "Aprovado por delegação (%s)." % categoria]:
                 self._terminal.escrever(linha)
             return "sim"

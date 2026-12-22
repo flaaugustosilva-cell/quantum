@@ -68,7 +68,7 @@ test('Q1.1 ponta a ponta: app real → ponte real → Groq simulada (roteiro de 
     const perguntar = async texto => { await q('#campo').fill(texto); await q('#buscar').click(); };
     const ultimaIA = () => q('#log .ia').last().innerText();
 
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     const antes = await registros();
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
     await q('#modoIA').click();

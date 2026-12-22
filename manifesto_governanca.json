@@ -49,7 +49,7 @@
     "guardiao/terminal.py": "2d595e133e07fcad01afd04e3a09136b246f338df3e8625105e103a07c58f8b4",
     "iniciar_guardiao.py": "0186bed2bbe10627d48c2a42c2b6e8e842b29ef246fb08d29f43205b39d2f4fa",
     "guardiao/protocolo.py": "ab58072ce0cc8dd00b46eb47ebbe18f9be502786c1414de2cf34ec76431f08c7",
-    "ponte/worker.js": "de8a63e8678523959f163b59c50ce491f0da35929511f2463df47cae476db0c5",
+    "ponte/worker.js": "d88280ed2d6bbbb85e5598baf432756e39d61b32d3ccea99d9ceb4081d7b06f9",
     "ponte/wrangler.toml": "6a306c5bbd5f53e35ebc6ce051a0a3b6103112c814999652fa8d9891e4698fa3",
     "porta_guardiao.py": "b5ba19b4e94b9c279bb97daa6c57d4c325d73cfbec0e9c8451225cf4fec750a0",
     "porta_acao.py": "5941a105d284d09ae5239ea34bad9462b5121bc181df2e7d6e67d72188134c60",

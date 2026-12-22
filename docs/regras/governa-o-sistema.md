@@ -127,8 +127,11 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   de controle, invisível, quebra de linha ou acima de 500 caracteres é recusado antes
   de perguntar. `alteracao_reversivel` mostra a simulação INTEIRA (acima de 2.000
   caracteres ou 40 linhas a ação não executa), exige "sim" digitado no terminal,
-  depois confere o resultado com `verificar` e guarda um recibo só na memória; o
-  `desfazer` é uma ação nova, com "sim", só para recibos desta sessão (comando digitado
+  depois confere o resultado com `verificar` e guarda um recibo na memória; o
+  `desfazer` é uma ação nova, com "sim", só para recibos desta sessão ou, no guardião
+  isolado (`C:\QuantumExec`, que a conta do Flavio não grava), dos recibos gravados (D9),
+  lidos uma única vez ao abrir; recibo corrompido ou guardião não isolado: nenhum vale
+  (22d, "sim" do Flavio em 22/12/2026) (comando digitado
   `desfazer [código]`, fora da A2 e do planejador; desde a T29 a lista traz as notas criadas na sessão). Cada ferramenta
   declara os campos que o seu risco exige (`simular`, `destino`, `verificar`,
   `reverter`); o portão não abre com ferramenta mal declarada. `irreversivel_ou_rede`

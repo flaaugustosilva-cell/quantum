@@ -677,7 +677,7 @@ Nota criada: notas/teste021.md. Para desfazer nesta sessão: desfazer e49404f45e
 
 » desfazer
 
-Alterações desta sessão que ainda podem ser desfeitas:
+Alterações que ainda podem ser desfeitas:
   e49404f45e7e  criar_nota
 Para desfazer uma: desfazer <código>
 

@@ -1312,6 +1312,7 @@ _PADRAO_FONTE_CIENTIFICA = re.compile(
 )
 # "cve CVE-2021-44228" (T20a). Só o código validado sai; o resto é recusado antes do s/n.
 _PADRAO_CVE_COMANDO = re.compile(r"cve(?:\s+(?P<codigo>\S+))?", re.IGNORECASE)
+MAX_RECIBOS_NA_TELA = 20
 # Item 11b2: `desfazer` ou `desfazer <código>`. Só digitado: fora da A2 e do planejador.
 _PADRAO_DESFAZER = re.compile(
     r"desfazer(?:\s+(?P<codigo>[0-9a-f]{1,64}))?[\s.!]*", re.IGNORECASE)
@@ -3937,12 +3938,13 @@ class Nucleo:
             escrever(f"\n⚠️ {texto_para_tela(frase, 500)} Nada foi criado.\n")
 
     def _comando_desfazer(self, codigo):
-        """`desfazer` lista e `desfazer <código>` desfaz uma alteração desta sessão.
+        """`desfazer` lista e `desfazer <código>` desfaz uma alteração.
 
         Governa o sistema (ver PROJETO.md): só o Flavio digita este comando (ele não
-        existe para a A2 nem para o planejador). O portão guarda os recibos só na
+        existe para a A2 nem para o planejador). O portão guarda os recibos na
         memória, mostra o que será desfeito e exige `sim` digitado. A lista traz as notas
-        criadas por `criar nota` nesta sessão (T29).
+        criadas por `criar nota` nesta sessão (T29) e, só com o guardião isolado, as criadas
+        antes de ele reiniciar (22d).
         """
         if not codigo:
             pendentes = self.portao.recibos_pendentes()
@@ -3953,11 +3955,14 @@ class Nucleo:
             if not pendentes:
                 escrever(
                     "\nNão há nada para desfazer nesta sessão. (Só dá para desfazer "
-                    "uma alteração feita pelo QUANTUM nesta mesma sessão.)\n"
+                    "uma alteração feita pelo QUANTUM nesta mesma sessão ou, com o guardião "
+                    "isolado, também antes de ele reiniciar.)\n"
                 )
                 return
-            escrever("\nAlterações desta sessão que ainda podem ser desfeitas:")
-            for item in pendentes:
+            escrever("\nAlterações que ainda podem ser desfeitas:")
+            if len(pendentes) > MAX_RECIBOS_NA_TELA:
+                escrever(f"  (as {MAX_RECIBOS_NA_TELA} mais novas de {len(pendentes)})")
+            for item in pendentes[-MAX_RECIBOS_NA_TELA:]:
                 escrever(
                     f"  {texto_para_tela(item['codigo'])}  "
                     f"{texto_para_tela(item['ferramenta'])}"

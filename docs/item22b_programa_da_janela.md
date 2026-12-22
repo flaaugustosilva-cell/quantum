@@ -2,8 +2,9 @@
 
 Desenho de 22/12/2026, sobre `d4aca58`. Achado M4 da auditoria de marco nº 2.
 
-**O código da parte 2 está na lista de parada:** o `BACKLOG.md` marca a 22b como **Parada**, porque ela amplia a lista
-fechada do `ctypes` em `auditoria_codigo.py`. Só começa com o "sim" do Flavio.
+**Parte 2 autorizada pelo Flavio em 22/12/2026** (cartão "Sim, as duas") e programada no mesmo dia, com D1, D2 e D3 como
+recomendadas. Ela amplia a lista fechada do `ctypes` em `auditoria_codigo.py`. **Falta o teste no Windows** (item 3 do
+"Pronto quando").
 
 ## Parte 1, já feita: títulos
 
@@ -11,7 +12,7 @@ Não precisa do `ctypes` e só recusa mais. O `agir janela` agora recusa também
 caminhos de `.exe`/`.cmd`, a janela do guardião, gerenciadores de senha e gov.br. **Limite:** um programa pode mostrar
 qualquer título. Um terminal chamado "Notas" ainda passa, e cada ação continua pedindo a frase.
 
-## Parte 2, proposta: o programa dono
+## Parte 2: o programa dono
 
 No `agir janela`, na captura e logo antes de cada ação, o QUANTUM pergunta ao Windows qual programa é o dono da janela.
 
@@ -61,6 +62,7 @@ arquivo, e nada disso vai à nuvem.
 2. A auditoria do código aceita só as cinco funções novas e recusa `ReadProcessMemory`, `TerminateProcess` e outro acesso.
 3. No Windows: Bloco de Notas, navegador e Calculadora são aceitos; Prompt, PowerShell, Windows Terminal, VS Code e a janela
    do guardião são recusados, também com `title Notas` no Prompt.
+   Digite `agir janela` e, em até 5 segundos, clique na janela a testar.
 4. Revisão independente sem achado crítico ou alto em aberto.
 
 Desenho e revisão: Opus alto. Código: Sonnet alto.

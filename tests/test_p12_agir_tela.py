@@ -23,6 +23,7 @@ class EntradaFalsa:
     def __init__(self, janela=(42, "Sem título - Bloco de Notas"), caixa=(0, 0, 1920, 1080)):
         self.janela = janela
         self.caixa = caixa
+        self.dono = {"programa": "Notepad.exe", "processo": 900, "classe": "Notepad"}
         self.esc = False
         self.esc_depois = None  # aperta Esc depois de N teclas
         self.feito = []
@@ -34,6 +35,10 @@ class EntradaFalsa:
     def retangulo(self, janela):
         porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, *et.LEITURAS_DA_JANELA)
         return self.caixa
+
+    def programa_da_janela(self, janela):
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, *et.LEITURAS_DA_JANELA)
+        return self.dono
 
     def esc_apertado(self):
         porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA)
@@ -302,11 +307,60 @@ def frear_na_conferencia_do_titulo(agente, porta):
     """Aciona o freio DEPOIS da espera da ação: só a última conferência, colada ao clique ou à tecla, o vê."""
     conferir = agente._conferir_frente
 
-    def conferir_e_frear(ident, titulo=None):
-        conferir(ident, titulo)
+    def conferir_e_frear(ident, dono, titulo=None):
+        conferir(ident, dono, titulo)
         if porta_acao.acao_em_curso() == et.NOME_FERRAMENTA:
             porta.acionar_freio()
     agente._conferir_frente = conferir_e_frear
+
+
+class TestProgramaDaJanela(Base):
+    """22b, parte 2: o título não engana; vale também o programa dono da janela."""
+
+    def dono(self, programa, classe="Janela", processo=900):
+        return {"programa": programa, "processo": processo, "classe": classe}
+
+    def test_programa_proibido_com_titulo_inocente(self):
+        for dono in (self.dono("cmd.exe"), self.dono("Code.exe"), self.dono("KeePassXC.exe"), self.dono("regedit.exe"),
+                     self.dono("pythonw3.14.exe"), self.dono("WindowsTerminal.exe"), self.dono("ubuntu2404.exe"),
+                     self.dono("jogo.exe", classe="ConsoleWindowClass"), self.dono("x.exe", "CASCADIA_HOSTING_WINDOW_CLASS"),
+                     None, {}, self.dono(""), self.dono("Notepad.exe", processo=0), self.dono("Notepad.exe", classe="")):
+            with self.subTest(dono=dono):
+                self.entrada.janela, self.entrada.dono = (8, "Notas"), dono
+                self.assertIn("recusada", self.escolher(self.porta()))
+                self.assertIsNone(self.agente.janela)
+
+    def test_programas_comuns_sao_aceitos(self):
+        for programa in ("Notepad.exe", "chrome.exe", "msedge.exe", "WINWORD.EXE", "EXCEL.EXE", "explorer.exe",
+                         "ApplicationFrameHost.exe", "CalculatorApp.exe", "mspaint.exe", "claude.exe"):
+            with self.subTest(programa=programa):
+                self.assertIsNone(at.programa_proibido(self.dono(programa)))
+
+    def test_programa_aparece_no_pedido_e_nao_vai_a_nuvem(self):
+        porta = self.porta()
+        self.assertIn("Notepad.exe", self.escolher(porta))
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        self.assertIn("Feito", self.agir(porta))
+        self.assertIn("programa Notepad.exe", "\n".join(self.saida))
+        self.assertNotIn("Notepad.exe", "\n".join(self.enviados))
+
+    def test_programa_trocado_depois_da_frase_nada_e_feito(self):
+        for novo in (self.dono("outro.exe"), self.dono("Notepad.exe", processo=901), self.dono("cmd.exe"), None):
+            with self.subTest(novo=novo):
+                self.entrada.dono = self.dono("Notepad.exe")
+                porta = self.porta()
+                self.escolher(porta)
+                self.ao_responder[FRASE_CONFIRMACAO] = lambda: setattr(self.entrada, "dono", novo)
+                self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+                self.assertIn("Nada foi feito", self.agir(porta))
+                self.assertEqual(self.entrada.feito, [])
+
+    def test_programa_trocado_antes_da_captura_nada_sai(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.dono = self.dono("Notepad.exe", processo=901)
+        self.assertIn("Nada foi enviado", self.agir(porta))
+        self.assertEqual((self.caixas, self.enviados), ([], []))
 
 
 class TestFreioNoClique(Base):
@@ -523,7 +577,7 @@ class TestTituloEnviado(Base):
 
 
 class TestValidar(unittest.TestCase):
-    janela = {"id": 1, "titulo": "Bloco de Notas", "retangulo": (0, 0, 960, 1080)}
+    janela = {"id": 1, "titulo": "Bloco de Notas", "programa": "Notepad.exe", "processo": 900, "retangulo": (0, 0, 960, 1080)}
 
     def validar(self, proposta):
         return at.validar(proposta, self.janela, (512, 576), self.janela["retangulo"])
@@ -533,7 +587,7 @@ class TestValidar(unittest.TestCase):
             self.validar({"acao": "clicar", "x": 600, "y": 10})
 
     def test_ponto_mapeado_dentro_da_janela_deslocada(self):
-        janela = {"id": 1, "titulo": "Bloco de Notas"}
+        janela = {"id": 1, "titulo": "Bloco de Notas", "programa": "Notepad.exe", "processo": 900}
         args = at.validar({"acao": "clicar", "x": 256, "y": 144}, janela, (512, 288), (100, 200, 612, 488))
         self.assertEqual((args["x"], args["y"]), ("356", "344"))
         args = at.validar({"acao": "clicar", "x": 512, "y": 288}, janela, (1024, 576), (100, 200, 2148, 1352))
@@ -572,7 +626,8 @@ class TestFronteiras(unittest.TestCase):
     def test_entrada_recusa_fora_da_porta(self):
         e = et.EntradaWindows()
         for chamada in (lambda: e.clicar(1, 1), lambda: e.apertar(13), e.esc_apertado,
-                        e.janela_em_frente, lambda: e.retangulo(1), lambda: e.codigo_da_letra("a")):
+                        e.janela_em_frente, lambda: e.retangulo(1), lambda: e.codigo_da_letra("a"),
+                        lambda: e.programa_da_janela(1)):
             with self.assertRaises(porta_acao.AcaoNaoAutorizada):
                 chamada()
 
@@ -592,6 +647,19 @@ class TestFronteiras(unittest.TestCase):
         self.assertFalse(AC._so_ctypes_estreito(ruim, None, "entrada_tela.py"))
         gancho = texto.replace("user32.GetAsyncKeyState(", "user32.SetWindowsHookExW(")
         self.assertFalse(AC._so_ctypes_estreito(gancho, None, "entrada_tela.py"))
+
+    def test_ctypes_da_consulta_do_programa_so_com_acesso_limitado(self):
+        """22b: trocar o acesso, guardar a função ou usar outra função do processo derruba a exceção."""
+        texto = open(os.path.join(RAIZ, "entrada_tela.py"), encoding="utf-8").read()
+        chamada = "kernel32.OpenProcess(0x1000, False, numero.value)"
+        self.assertEqual(texto.count(chamada), 1)
+        for ruim in ("kernel32.OpenProcess(0x1F0FFF, False, numero.value)", "kernel32.OpenProcess(0x1010, False, numero.value)",
+                     "kernel32.OpenProcess(acesso, False, numero.value)", "kernel32.OpenProcess(0x1000 | 1, False, numero.value)",
+                     "kernel32.OpenProcess", "kernel32.TerminateProcess(0x1000, False, numero.value)",
+                     "kernel32.ReadProcessMemory(0x1000, False, numero.value)", "user32.OpenProcess(0x1000, False, numero.value)",
+                     "kernel32.OpenProcess(*[0x1F0FFF, False, numero.value])"):
+            with self.subTest(ruim=ruim):
+                self.assertFalse(AC._so_ctypes_estreito(texto.replace(chamada, ruim), None, "entrada_tela.py"))
 
     def test_tela_nunca_delegavel(self):
         self.assertIn("tela", delegacao.NUNCA_DELEGAVEIS)

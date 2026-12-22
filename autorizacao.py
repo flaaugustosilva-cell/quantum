@@ -10,7 +10,8 @@ código) só PROPÕE: ferramenta, argumentos, risco e motivo. O portão decide:
   executa depois de "s" ou "sim" digitado no terminal;
 - 'alteracao_reversivel': mostra a simulação inteira e só executa depois de um
   "sim" digitado no terminal; depois confere o resultado (`verificar`) e guarda um
-  recibo na memória, que permite desfazer (`desfazer`) na mesma sessão;
+  recibo na memória, que permite desfazer (`desfazer`) na mesma sessão (e, só no
+  guardião isolado, também depois de reiniciar: `recibos_iniciais`, 22d);
 - 'irreversivel_ou_rede': mostra antes uma simulação (dry-run) e só executa
   se o Flavio digitar a frase fixa de confirmação.
 
@@ -425,6 +426,7 @@ class PortaoAutorizacao:
         escrever=print,
         arquivo_auditoria=ARQUIVO_AUDITORIA,
         origem_resposta="terminal",
+        recibos_iniciais=None,
     ):
         # T30 fase 2 (baixo b): de onde vem a resposta s/n. Quem monta o portão (o
         # código, nunca o modelo) diz "terminal" ou "janela"; vai para a auditoria.
@@ -446,9 +448,19 @@ class PortaoAutorizacao:
         # Aprovações pendentes: só hashes, só na memória, uso único.
         self._aprovacoes = set()
         # Recibos das alterações feitas nesta sessão: hash da ação -> (ferramenta,
-        # recibo). Só na memória; nunca lidos de arquivo (decisão D3 da auditoria
-        # de marco): um arquivo de registro não decide o alvo de uma ação.
+        # recibo). O portão nunca lê arquivo (decisão D3 da auditoria de marco: um
+        # arquivo de registro não decide o alvo de uma ação). Exceção única (22d, "sim"
+        # do Flavio em 22/12/2026): `recibos_iniciais`, entregue só na criação pelo
+        # guardião ISOLADO, cuja pasta a conta do Flavio não grava. O `sim` continua.
         self._recibos = {}
+        for codigo, (nome, recibo) in dict(recibos_iniciais or {}).items():
+            definicao = self._registro.get(nome)
+            copia = _recibo_valido({"recibo": recibo})
+            if (not _eh_hash_sha256(codigo) or copia is None or definicao is None
+                    or definicao.risco != RISCO_REVERSIVEL or not callable(definicao.reverter)):
+                raise ValueError("Recibo inicial inválido.")
+            self._recibos[codigo] = (nome, copia)
+        self._recibos_antigos = set(self._recibos)
         self._freio = False
 
     # --- freio de emergência ---------------------------------------------
@@ -676,6 +688,7 @@ class PortaoAutorizacao:
         # deixar uma alteração feita sem como desfazê-la.
         if recibo is not None:
             self._recibos[codigo] = (definicao.nome, recibo)
+            self._recibos_antigos.discard(codigo)
         self._auditar_sem_falhar(registro)
         if recibo is None and definicao.risco == RISCO_REVERSIVEL:
             self._escrever("⚠️ A ferramenta não devolveu um recibo válido: "
@@ -723,17 +736,17 @@ class PortaoAutorizacao:
     # --- desfazer (item 11b) ----------------------------------------------------
 
     def recibos_pendentes(self):
-        """Alterações desta sessão que ainda podem ser desfeitas: lista de dicts
+        """Alterações com recibo que ainda podem ser desfeitas: lista de dicts
         com o código curto e o nome da ferramenta (nunca o recibo inteiro)."""
         return [{"codigo": codigo[:TAMANHO_CODIGO_CURTO], "ferramenta": nome}
                 for codigo, (nome, _recibo) in self._recibos.items()]
 
     def desfazer(self, codigo):
-        """Desfaz UMA alteração desta sessão, pelo recibo que o portão guardou.
+        """Desfaz UMA alteração, pelo recibo que o portão guardou (ou recebeu ao nascer, 22d).
 
         É uma ação nova: mostra o que será desfeito, grava a auditoria antes e só
-        executa depois de um "sim" digitado no terminal. Recibo que o portão não
-        guardou nesta sessão não vale; o freio recusa tudo.
+        executa depois de um "sim" digitado no terminal. Nenhum recibo entra depois
+        de o portão ser criado; o freio recusa tudo.
         """
         texto = codigo.strip().casefold() if isinstance(codigo, str) else ""
         if self._freio:
@@ -753,10 +766,14 @@ class PortaoAutorizacao:
             return self._recusar_reversao("recusada_sem_recibo", hash_original,
                                           "A ferramenta não tem como desfazer.")
 
+        proposta = {"evento": "proposta_reversao", "hash": hash_original,
+                    "ferramenta": nome, "recibo": mascarar(recibo),
+                    "origem_resposta": self._origem_resposta}
+        antigo = hash_original in self._recibos_antigos
+        if antigo:
+            proposta["recibo_de_antes"] = True
         try:
-            self._auditar({"evento": "proposta_reversao", "hash": hash_original,
-                           "ferramenta": nome, "recibo": mascarar(recibo),
-                           "origem_resposta": self._origem_resposta})
+            self._auditar(proposta)
         except OSError:
             return self._resultado(False, "recusada_auditoria", None,
                                    "Não consegui gravar a auditoria: nada foi desfeito.",
@@ -765,6 +782,8 @@ class PortaoAutorizacao:
         self._escrever("\n↩️ Pedido para desfazer uma alteração")
         self._escrever(f"Ferramenta: {nome}")
         self._escrever(f"Código da ação: {hash_original[:TAMANHO_CODIGO_CURTO]}")
+        if antigo:
+            self._escrever("Esta alteração foi feita antes de o guardião reiniciar.")
         self._escrever("Recibo:")
         for chave, valor in recibo.items():
             # O recibo já foi conferido (sem invisíveis, sem nome de segredo, até

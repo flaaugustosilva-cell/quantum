@@ -231,7 +231,7 @@ class PortaLocal(PortaDeAcao):
     """
 
     def __init__(self, registro, ler_terminal=input, escrever=None,
-                 arquivo_auditoria=ARQUIVO_AUDITORIA, origem_resposta="terminal"):
+                 arquivo_auditoria=ARQUIVO_AUDITORIA, origem_resposta="terminal", recibos_iniciais=None):
         self._ferramentas = MappingProxyType(dict(registro))
         guardado = {}
         for nome, definicao in self._ferramentas.items():
@@ -249,6 +249,8 @@ class PortaLocal(PortaDeAcao):
             opcoes["escrever"] = escrever
         if origem_resposta != "terminal":
             opcoes["origem_resposta"] = origem_resposta
+        if recibos_iniciais:                    # 22d: só o guardião isolado passa
+            opcoes["recibos_iniciais"] = recibos_iniciais
         self._portao = PortaoAutorizacao(
             registro=guardado,
             ler_terminal=ler_terminal,

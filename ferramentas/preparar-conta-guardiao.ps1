@@ -50,6 +50,9 @@ if ($LASTEXITCODE -ge 8) { throw 'A cópia do Python falhou.' }
 if ($LASTEXITCODE -ne 0) { throw 'icacls falhou em C:\QuantumExec' }
 # Os arquivos de dentro herdam da raiz (sem isso ficam sem permissão nenhuma).
 & icacls "$destino\*" /reset /T /C /Q | Out-Null
+# Dono = Administradores: o dono de uma pasta pode trocar as permissões dela, e não pode ser a sua conta (22d).
+& icacls $destino /setowner '*S-1-5-32-544' /T /C /Q | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'icacls falhou ao definir o dono de C:\QuantumExec' }
 
 Write-Host ''
 Write-Host 'Pronto. Abra o guardião isolado com ferramentas\guardiao-isolado.cmd (pede a senha da conta).'

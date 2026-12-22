@@ -656,6 +656,8 @@ _CONEXAO_LOCAL_PERMITIDA = frozenset({"guardiao/servidor.py", "tests/test_022c_s
 # abaixo (leitura de SID/dono, DACL do pipe do guardião e processo do outro lado do pipe). Nada de CDLL, cast, memmove, pythonapi, callbacks.
 # P12 (21/12/2026; desenho aprovado pelo Flavio): `entrada_tela.py` também, mas só `WinDLL("user32")` e só as
 # funções de mouse, teclado e leitura da janela em frente da sua lista (nada de gancho de teclado nem SendInput).
+# 22b (22/12/2026; "sim" do Flavio): `entrada_tela.py` também lê o programa dono da janela. `kernel32` só com as três
+# funções da lista, e `OpenProcess` só chamado direto, com o acesso 0x1000 (consulta limitada) escrito no código.
 _CTYPES_FUNCOES_WINDOWS = frozenset({
     "LookupAccountNameW", "ConvertSidToStringSidW", "GetSecurityInfo",
     "ConvertStringSecurityDescriptorToSecurityDescriptorW", "LocalFree",
@@ -664,11 +666,14 @@ _CTYPES_FUNCOES_WINDOWS = frozenset({
 _CTYPES_FUNCOES_ENTRADA = frozenset({
     "GetForegroundWindow", "GetWindowTextW", "GetClientRect", "ClientToScreen", "GetAsyncKeyState", "SetCursorPos",
     "mouse_event", "VkKeyScanW", "keybd_event", "SetProcessDPIAware",
+    "GetWindowThreadProcessId", "GetClassNameW",
 })
+_CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
+_ACESSO_CONSULTA_LIMITADA = 0x1000
 # arquivo -> {biblioteca: funções permitidas}
 _CTYPES_PERMITIDO = {
     "guardiao/dacl.py": {"advapi32": _CTYPES_FUNCOES_WINDOWS, "kernel32": _CTYPES_FUNCOES_WINDOWS},
-    "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA},
+    "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA, "kernel32": _CTYPES_FUNCOES_PROCESSO},
 }
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
@@ -713,6 +718,14 @@ def _so_ctypes_estreito(texto, memoria, relativo):
             return False
         elif isinstance(no, ast.Attribute) and no.attr in ("__dict__", "__class__", "__getattribute__"):
             return False
+        elif isinstance(no, ast.Attribute) and no.attr == "OpenProcess":
+            # Guardar a função numa variável ou pedir outro acesso (ler, escrever, encerrar) não passa.
+            chamada = pais.get(id(no))
+            if not (isinstance(chamada, ast.Call) and chamada.func is no and len(chamada.args) == 3
+                    and not chamada.keywords and isinstance(chamada.args[0], ast.Constant)
+                    and type(chamada.args[0].value) is int and chamada.args[0].value == _ACESSO_CONSULTA_LIMITADA
+                    and isinstance(no.value, ast.Name) and no.value.id == "kernel32"):
+                return False
         elif isinstance(no, ast.Attribute) and no.attr == "WinDLL":
             chamada = pais.get(id(no))
             atribuicao = pais.get(id(chamada))

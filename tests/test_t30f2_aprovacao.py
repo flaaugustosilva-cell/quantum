@@ -34,7 +34,8 @@ from tests import test_t30_janela as t30
 SENTINELA = "MARCA-T30F2-7Q"
 # autorizacao.py: campo origem_resposta na auditoria (T30 fase 2 baixo b, 06/11/2026). Mexer no portão
 # exige atualizar esta marca de propósito, em tarefa pedida e revisada.
-SHA256_AUTORIZACAO = "29e77b6aa387459602a7d12df84545f8134dfedeaa01272b3a7bafebf61ac1f8"
+# 22d (22/12/2026, "sim" do Flavio): `recibos_iniciais`, só para o guardião isolado.
+SHA256_AUTORIZACAO = "ec32b827125bf6c4b6590904202fadfca74e58bba57dc6abc994732b183c8d69"
 
 
 def esperar_pergunta(controlador, tipo=None, tempo=20):

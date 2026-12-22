@@ -2,7 +2,7 @@
 
 Referência: leia só a linha do arquivo que a tarefa vai mexer (`grep -n "<arquivo>" ARQUITETURA.md`).
 As regras que não podem quebrar ficam no `PROJETO.md`. Atualize esta tabela quando uma tarefa mudar a arquitetura.
-Scripts de apoio (`ferramentas/`, fora do QUANTUM): `limpar-ramos.ps1`, `testar-ramo.ps1` e `atualizar-clones.ps1` (põe os dois clones no `main` atualizado); detalhes em `LIMPEZA.md`.
+Scripts de apoio (`ferramentas/`, fora do QUANTUM): `limpar-ramos.ps1`, `testar-ramo.ps1` e `atualizar-clones.ps1` (põe os dois clones no `main` atualizado); detalhes em `LIMPEZA.md`. `medir_leveza.py` mede abertura, RAM e tamanho (`docs/leveza_linha_de_base.md`).
 
 
 | Arquivo | Responsabilidade |

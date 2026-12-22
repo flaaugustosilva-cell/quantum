@@ -16,8 +16,8 @@ As regras continuam em `CLAUDE.md`, `AGENTS.md` e `PROJETO.md`; as da TEIA, em `
 - **Site do App:** `universidade-pessoal-app` é público porque o GitHub Pages publica dali. Ele só recebe a exportação de
   `universidade/`; ninguém edita lá.
 - **Dados pessoais e chaves:** `dados/`, `biblioteca/`, `notas/`, `dados_guardiao/` e `.env` ficam só no PC, fora do Git e do Drive.
-- **TEIA no QUANTUM:** ainda não há ligação no código. `teia/` é o marco v100 (`5609403`) mais o planejamento da Era II
-  (`c74833b`). A v101 precisa de autorização própria do Flavio.
+- **TEIA no QUANTUM:** ainda não há ligação no código. `teia/` tem o marco v100 (`5609403`), o planejamento da Era II
+  (`c74833b`) e a v101 concluída (`teia/ESTADO_ERA_II.json`). A v102 precisa de autorização própria do Flavio.
 
 ## Origem
 `teia/` veio de `QUANTUM-Teia-Cognitiva`, `planning/era-ii-linguagem` `c74833b`, com o histórico inteiro: todas as versões

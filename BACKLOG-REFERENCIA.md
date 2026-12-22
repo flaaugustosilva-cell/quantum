@@ -580,6 +580,8 @@ Concluído em 29/10/2026 (v1.44.0, ramo `grav1-estudo-gravidade`):
 
 ## Depois
 
+- **Dependências (22/12/2026, `docs/dependencias.md`):** Python do PC para a 3.14.11; Pillow quando sair a correção; ações do CI com Node 24 (governado); 8 bibliotecas atrasadas sem falha conhecida; licença do projeto (escolha do Flavio).
+- **App (22/12/2026, PR 10):** limitar o crescimento de `up_conflitos_restauracao`.
 - **AUD3 (feita em 06/11/2026: drivers de som e avisos; faltam eventos de erro, dispositivo padrão e modo exclusivo, que pedem biblioteca nova ou `subprocess` e decisão do Flavio; origem: caso real do Flavio no AUD2):** o `audio` diz OK quando o Windows vê tudo certo mas as mídias não tocam. Ampliar, só leitura: fabricante, versão e data do driver de som (avisar data futura ou driver genérico da Microsoft no lugar do original do fabricante), eventos de erro de áudio recentes, dispositivo padrão e modo exclusivo; volume e mudo por programa só com decisão do Flavio sobre dependência nova. Estimativa: 65%–80% para a parte do driver (poucos casos parecidos: AUD1 e AUD2). Instalar driver ou reiniciar serviço exige administrador e portão (T29 em diante); fica para depois, só com pedido dele.
 - **T30 fase 2, baixos da revisão (03/11/2026):** (a) feito em 06/11/2026 (as perguntas do `sintetizar` tratam `EOFError` como cancelamento). (b) feito em 06/11/2026 (campo `origem_resposta` na auditoria). (c) Emoji conferido no PC do Flavio em 06/11/2026: o Tk mostra 🎉 e ✅ legíveis (em preto e branco, sem quadrados); B2 resolvido. **Falta só** conferir se o `focus_force` puxa o foco de outro programa (com o Bloco de Notas na frente, ver se a letra digitada vai para a janela de aprovação).
 

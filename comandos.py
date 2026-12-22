@@ -100,8 +100,15 @@ def sugerir_comando(entrada: str) -> str | None:
     return opcoes[correspondencias[0]]
 
 
+# Tarefa 17: contas não são comandos; a pessoa digita a expressão direto.
+_AJUDA_CONTAS = (
+    "  Contas, sem comando: raiz(144), log(1000), log(8, base=2), ln(10), sen(30 graus), "
+    "cos(pi rad), const(m_e) * const(c)**2."
+)
+
+
 def texto_ajuda() -> str:
     return "\n".join(
         f"  {comando}: {descricao}"
         for comando, descricao in COMANDOS
-    )
+    ) + "\n\n" + _AJUDA_CONTAS

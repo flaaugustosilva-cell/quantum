@@ -16,7 +16,7 @@ resumo em [`docs/estado/CONTEXTO_ATIVO.md`](docs/estado/CONTEXTO_ATIVO.md). Leia
 **Regras da ordem (decisão D3, 12/10, mantidas):**
 - **Dependência real, não degrau rígido.** Uma tarefa só espera outra quando depende dela de fato (código,
   medição ou decisão). Nada que altere o sistema antes da auditoria de marco (a 1ª foi feita em 24/10; a
-  tarefa 22 é a nº 2, antes de qualquer ferramenta nova que altere o sistema).
+  tarefa 22, a nº 2, em 22/12/2026: nada novo que altere o sistema antes das correções 22b a 22g).
 - **Orçamento de 3 tentativas.** Três reprovações seguidas na mesma meta obrigam a parar e mudar de via
   (modelo, fonte ou meta). O critério de pronto nunca muda depois de medir.
 - O que depende de algo fora do nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
@@ -41,13 +41,13 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 | 02.4 | Delegação por categoria, com prazo e teto (hoje só `notas.criar`) | decidir / execução autorizada | **feito** (21/12/2026, `main` `133ce00`) |
 
 `tela` (P10) e `agir` (P12) também estão na `main`. Atuador novo só depois das correções
-pedidas pela auditoria de marco nº 2 (tarefa 22; situação em `docs/estado/ESTADO_ATUAL.json`).
+pedidas pela auditoria de marco nº 2 (tarefas 22b a 22g, Fase 7).
 
 ### Fase 0 — Arrumar a casa
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2 | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
+| 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2; leveza (`docs/leveza_linha_de_base.md`) | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
 | 2 | ~~**Corrigir a C2** (erro 6.1)~~ **feita em 14/11/2026 (v1.51.2, ramo `c2-corrigir-sugestao-nuvem`)** | decidir→verificar / observação | 18 | — | — |
 | 3 | ~~**Enxugar a leitura obrigatória**~~ **feita em 15/11/2026 (v1.51.2, sem mudança de código; ramo `enxugar-projeto-md`)** | nenhuma | — | — | — |
 | 4 | **Base do Project:** decidir o que fica nela (decisão E) | nenhuma | — | —; baixo | Feito no chat, sem código |
@@ -84,13 +84,12 @@ pedidas pela auditoria de marco nº 2 (tarefa 22; situação em `docs/estado/EST
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 15 | **Verificação da resposta local.** Via A: 2ª passada no local, só se a 1 mostrar ≥ 6 de 8 erros pegos. Via B: conferência na nuvem só se a pergunta passa no porteiro R1–R12. **Parada** na via B (decisão C) | verificar / execução autorizada | 16 → nível 2 | A: 25%–45%; B: 70%–85%; alto | Desenho Opus alto; código Sonnet alto |
-| 16 | **Prompt com papéis** ("system" separado da conversa), medido no roteiro em 2 rodadas | compreender / observação | 3, 6 | 35%–55% de ganhar ≥ 2 pontos; médio | Sonnet médio; revisão Opus, 1 rodada |
+| 16 | **Prompt com papéis** ("system" separado da conversa), medido no roteiro em 2 rodadas. Código pronto; falta a medição do Flavio (`docs/item16_prompt_papeis.md`) | compreender / observação | 3, 6 | 35%–55% de ganhar ≥ 2 pontos; médio | Sonnet médio; revisão Opus, 1 rodada |
 
 ### Fase 5 — Ferramentas científicas (sem executar código)
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 17 | **Calculadora científica:** raiz, log, seno, cosseno, constantes físicas com fonte, pela mesma lista fechada de hoje | agir (só cálculo) / observação | 22; base da 20 | 80%–90%; médio a alto | Sonnet médio |
 | 19 | **Bloco I do roteiro** (discussão pluralista): escrever os casos e medir no local e na nuvem | compreender / observação | 5 → nível 2 | local 35%–55%; nuvem 65%–80%; médio | Sonnet médio; Flavio revisa os casos |
 
 ### Fase 6 — Descobrir
@@ -101,12 +100,20 @@ pedidas pela auditoria de marco nº 2 (tarefa 22; situação em `docs/estado/EST
 
 ### Fase 7 — Segurança antes da próxima autonomia
 
+As tarefas 22b a 22g vêm da auditoria de marco nº 2 (`docs/auditoria_marco_2.md`); a 22 e a 22a estão feitas. Ordem: 22e, 22c, 22d, 22f, 22b, 22g.
+Chances são julgamento, com poucos casos parecidos no histórico.
+
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada". **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
-| 22 | **Auditoria de marco nº 2**, antes de qualquer ferramenta nova que altere o sistema (ex.: reiniciar o serviço de áudio) | verificar / proposta | 10 a 15, 21 | —; alto | Opus alto |
+| 22b | **Reconhecer o programa da janela** no `agir` (M4). **Parada** (amplia o `ctypes`) | agir, verificar / observação | 10 | 65%–80%; alto | Desenho e revisão Opus alto; código Sonnet alto |
+| 22c | **Guardião que presta contas** (M5, M6, B4, B5, B6) | verificar / observação | 10 | 75%–90%; alto | Sonnet alto; revisão Opus alto |
+| 22d | **`desfazer` depois de reiniciar** (M7) | agir / execução autorizada | 10 | 70%–85%; médio | Sonnet alto; revisão Opus alto |
+| 22e | **Manifesto completo** (M8, B7) | verificar / nenhuma | 10 | 85%–95%; médio | Sonnet médio; revisão Opus alto |
+| 22f | **Fila com data autêntica** (B3) | verificar / observação | 10 | 80%–90%; baixo | Sonnet médio |
+| 22g | **Aprovação fora do alcance do teclado** (A1, M9). **Parada** | decidir / execução autorizada | 10 | 40%–65%; alto | Desenho Opus máximo |
 
-**Sequência sugerida:** `1 → 2 → 3 → 5a → 17 → 5b → 7 → 8 → 5c → 13` (uma tarefa de núcleo, depois uma de capacidade).
+**Sequência sugerida:** `1 → 2 → 3 → 5a → 5b → 7 → 8 → 5c → 13` (uma tarefa de núcleo, depois uma de capacidade).
 
 **Decisões do Flavio pendentes (recomendação entre parênteses):** A planejador ligado por padrão (sim; tarefa 7).
 B `analisar nuvem` com s/n (sim, com desenho Opus e regra nova; tarefa 10). C conferir na nuvem a resposta do modo
@@ -115,7 +122,7 @@ preferências além do nome (sim, só por comando explícito e só no modo local
 Project (só visão; tirar código e testes; tarefa 4). F experiências influenciarem propostas (depois da 13).
 
 **Não fazer agora:** comandos novos antes da 5a; execução de código, multiagente, voz, servidor remoto e ajuste
-fino; renda automática (depende das tarefas 9 a 11 e 18).
+fino; renda automática (depende das tarefas 9 a 11).
 
 **Referência para a T32/T30 (26/10):** ler `referencias/agentes-autonomos-abertos-seguranca.md` antes do desenho. Itens a conferir: serviço local só em 127.0.0.1 com autenticação; entrada de estranhos sempre como dado; origem e validade na memória; permissões dos arquivos em `dados/`; extensões do VS Code só do publicador oficial; autonomia sempre ligada = só leitura local. Desenho: Opus, esforço máximo se o limite sobrar (alto se não).
 

@@ -36,7 +36,7 @@
     const notas = T.LESSONS.flatMap(x => (x.grammarNotes || []).filter(n => n.lang === l).map(n => Object.assign({ aula: (String(x.title).match(/^M\d\d\.U\d\d/) || [''])[0] }, n)));
     if (!notas.length) return '';
     return `<details class="es-card es-details"><summary>Notas de gramática das unidades (${notas.length})</summary>
-      <ul class="rc-gram">${notas.map(n => `<li><b class="${l === 'zh' ? 'hanzi-font' : ''}">${esc(n.term)}</b>${n.py ? ` <small>${esc(n.py)}</small>` : ''} · ${esc(n.meaning)}${n.aula ? ` <small>(${esc(n.aula)})</small>` : ''}<br><span>${esc(n.note)}</span></li>`).join('')}</ul></details>`;
+      <ul class="rc-gram">${notas.map(n => `<li><b class="${l === 'zh' ? 'hanzi-font' : ''}" lang="${l === 'zh' ? 'zh-CN' : 'en'}">${esc(n.term)}</b>${n.py ? ` <small>${esc(n.py)}</small>` : ''} · ${esc(n.meaning)}${n.aula ? ` <small>(${esc(n.aula)})</small>` : ''}<br><span>${esc(n.note)}</span></li>`).join('')}</ul></details>`;
   }
   function render(main) {
     main = main || document.getElementById('main-content');

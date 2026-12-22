@@ -51,6 +51,7 @@
 
   // ---------------------------------------------------------------- exercícios
   const W = id => Object.assign({ id }, T.VOCAB[id]);
+  const langAlvo = () => ` lang="${lang() === 'zh' ? 'zh-CN' : 'en'}"`; // o leitor de tela lê na voz da língua estudada
   const alvo = (w, L) => L === 'zh' ? w.zh : w.en;
   const fraseById = (us, id) => { for (const u of us) { const f = u.frasesTodas.find(x => x.id === id); if (f) return f; } return null; };
   function distratores(ids, certo, n, campo) {
@@ -217,7 +218,7 @@
   let G = null; // unidade aberta no guia de pronúncia
   function viewGuia() {
     const L = lang(), u = unidades().find(x => x.id === G); if (!u) { G = null; return viewTrilha(); }
-    const item = (titulo, sub, alvo) => `<details class="es-card es-details pr-item"><summary><span class="${L === 'zh' ? 'hanzi-font' : ''}">${esc(titulo)}</span> <small>${esc(sub)}</small></summary>${window.__pron.html(alvo, { semTitulo: true })}</details>`;
+    const item = (titulo, sub, alvo) => `<details class="es-card es-details pr-item"><summary><span class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(titulo)}</span> <small>${esc(sub)}</small></summary>${window.__pron.html(alvo, { semTitulo: true })}</details>`;
     return `<div class="tl-barra"><button class="tl-x" data-tl="guia-fechar" aria-label="Voltar">←</button><b>Como pronunciar · ${esc(u.cod)}</b></div>
       <p class="es-muted">Toque numa palavra ou frase para ver como produzir os sons. A escrita em português é uma aproximação: ouça o áudio (normal e devagar) e repita em voz alta.${L === 'zh' ? ' A cor de cada sílaba mostra o tom.' : ' A parte em negrito é a sílaba forte.'}</p>
       <h3 class="pr-h">Palavras</h3>${u.palavras.map(id => { const w = W(id); return item(alvo(w, L), (L === 'zh' ? w.pinyin + ' · ' : '') + w.pt, pronPalavra(w, L)); }).join('')}
@@ -227,26 +228,26 @@
     const resp = S.estado !== 'respondendo';
     return `<div class="tl-ops">${e.ops.map(o => {
       let c = 'tl-op'; if (S.resposta === o) c += ' sel'; if (resp && o === e.certa) c += ' ok'; else if (resp && S.resposta === o) c += ' erro';
-      return `<button class="${c} ${e.hanzi || (lang() === 'zh' && (e.tipo === 'escolha')) ? 'hanzi-font tl-hz' : ''}" data-tl="op" data-v="${esc(o)}" ${resp ? 'disabled' : ''}>${esc(o)}</button>`;
+      return `<button class="${c} ${e.hanzi || (lang() === 'zh' && (e.tipo === 'escolha')) ? 'hanzi-font tl-hz' : ''}"${['escolha', 'caractere'].includes(e.tipo) ? langAlvo() : ''} data-tl="op" data-v="${esc(o)}" ${resp ? 'disabled' : ''}>${esc(o)}</button>`;
     }).join('')}</div>`;
   }
   function corpo(e) {
     const L = lang(), resp = S.estado !== 'respondendo';
     const audioBtn = e.audio ? `<button class="tl-som ${e.auto ? 'grande' : ''}" data-tl="som" aria-label="Ouvir">🔊</button>${e.auto ? '<button class="tl-som lento" data-tl="som-lento" aria-label="Ouvir devagar">🐢</button>' : ''}` : '';
     if (['escolha', 'reverso', 'escuta', 'tons', 'caractere'].includes(e.tipo)) {
-      return `${e.grande ? `<div class="tl-grande"><span class="${L === 'zh' ? 'hanzi-font' : ''}">${esc(e.grande)}</span>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${audioBtn}</div>` : audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}${opcoes(e)}`;
+      return `${e.grande ? `<div class="tl-grande"><span class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(e.grande)}</span>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${audioBtn}</div>` : audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}${opcoes(e)}`;
     }
     if (e.tipo === 'falar') return viewFalar(e, audioBtn);
     if (e.tipo === 'ditado') return `${audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}<input class="es-input tl-digitar" id="tl-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.resposta)}" ${resp ? 'disabled' : ''} placeholder="Escreva o que ouviu">`;
     if (e.tipo === 'digitar') return `<input class="es-input tl-digitar" id="tl-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.resposta)}" ${resp ? 'disabled' : ''} placeholder="Digite aqui">`;
     if (e.tipo === 'montar' || e.tipo === 'ouvir-montar') {
       const usados = new Set(e.escolhidos);
-      return `${audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}<div class="tl-linha">${e.escolhidos.map((bi, j) => `<button class="tl-ficha ${e.hanzi ? 'hanzi-font' : ''}" data-tl="tirar" data-v="${j}" ${resp ? 'disabled' : ''}>${esc(e.banco[bi].t)}</button>`).join('') || '<span class="tl-vazio">Toque nas palavras abaixo</span>'}</div>
-        <div class="tl-banco">${e.banco.map(b => `<button class="tl-ficha ${e.hanzi ? 'hanzi-font' : ''} ${usados.has(b.i) ? 'usada' : ''}" data-tl="por" data-v="${b.i}" ${usados.has(b.i) || resp ? 'disabled' : ''}>${esc(b.t)}</button>`).join('')}</div>`;
+      return `${audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}<div class="tl-linha">${e.escolhidos.map((bi, j) => `<button class="tl-ficha ${e.hanzi ? 'hanzi-font' : ''}" ${langAlvo()} data-tl="tirar" data-v="${j}" ${resp ? 'disabled' : ''}>${esc(e.banco[bi].t)}</button>`).join('') || '<span class="tl-vazio">Toque nas palavras abaixo</span>'}</div>
+        <div class="tl-banco">${e.banco.map(b => `<button class="tl-ficha ${e.hanzi ? 'hanzi-font' : ''} ${usados.has(b.i) ? 'usada' : ''}" ${langAlvo()} data-tl="por" data-v="${b.i}" ${usados.has(b.i) || resp ? 'disabled' : ''}>${esc(b.t)}</button>`).join('')}</div>`;
     }
     if (e.tipo === 'pares') {
       const col = (lado, arr) => arr.map(x => { const f = e.feitos.includes(x.id), s = e.sel && e.sel.lado === lado && e.sel.id === x.id;
-        return `<button class="tl-par ${f ? 'feito' : ''} ${s ? 'sel' : ''} ${lado === 'dir' && L === 'zh' ? 'hanzi-font tl-hz' : ''}" data-tl="par" data-lado="${lado}" data-v="${esc(x.id)}" ${f ? 'disabled' : ''}>${esc(x.t)}</button>`; }).join('');
+        return `<button class="tl-par ${f ? 'feito' : ''} ${s ? 'sel' : ''} ${lado === 'dir' && L === 'zh' ? 'hanzi-font tl-hz' : ''}" ${lado === 'dir' ? langAlvo() : ''} data-tl="par" data-lado="${lado}" data-v="${esc(x.id)}" ${f ? 'disabled' : ''}>${esc(x.t)}</button>`; }).join('');
       return `<div class="tl-pares"><div>${col('esq', e.esq)}</div><div>${col('dir', e.dir)}</div></div>`;
     }
     return '';
@@ -256,11 +257,11 @@
   let recAtivo = null;
   function viewFalar(e, audioBtn) {
     const f = S.fala || {}, resp = S.estado !== 'respondendo', L = lang();
-    const cartao = `<div class="tl-grande"><span class="${L === 'zh' ? 'hanzi-font' : ''}">${esc(e.grande)}</span>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${audioBtn}</div>`;
+    const cartao = `<div class="tl-grande"><span class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(e.grande)}</span>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${audioBtn}</div>`;
     if (!REC) return cartao + `<p class="es-muted tl-c">Este navegador não reconhece fala. Ouça o modelo, repita em voz alta duas ou três vezes e avalie você mesmo.</p>
       ${resp ? '' : '<div class="lb-auto"><button class="tl-btn errado" data-tl="auto-nao">Preciso treinar</button><button class="tl-btn certo" data-tl="auto-ok">Falei bem</button></div>'}`;
     return cartao + `${resp ? '' : `<button class="tl-mic ${S.ouvindo ? 'on' : ''}" data-tl="mic" aria-label="${S.ouvindo ? 'Parar' : 'Toque e fale'}">🎤<span>${S.ouvindo ? 'Ouvindo… fale agora' : f.texto ? 'Tentar de novo' : 'Toque e fale'}</span></button>`}
-      ${f.texto ? `<div class="tl-ouvi"><small>O app entendeu:</small><b class="${L === 'zh' ? 'hanzi-font' : ''}">${esc(f.texto)}</b><span>${f.pct}% parecido</span></div>` : ''}
+      ${f.texto ? `<div class="tl-ouvi"><small>O app entendeu:</small><b class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(f.texto)}</b><span>${f.pct}% parecido</span></div>` : ''}
       ${!resp && f.texto && f.pct < 70 ? '<p class="es-muted tl-c">Ouça o modelo devagar (🐢) e tente de novo, imitando o ritmo.</p>' : ''}`;
   }
   function ouvir() {
@@ -304,7 +305,7 @@
     }
     const e = ex(), resp = S.estado !== 'respondendo', pct = Math.round(S.i / S.total * 100);
     const rodape = resp
-      ? `<div class="tl-fb ${S.estado}"><b>${S.estado === 'certo' ? (S.msg && /Quase/.test(S.msg) ? 'Quase! Conta como certo.' : 'Muito bem!') : e.tipo === 'falar' ? 'Vamos treinar mais esta:' : 'Resposta certa:'}</b>${S.estado === 'errado' || (S.msg && /Quase/.test(S.msg)) ? `<span class="${lang() === 'zh' ? 'hanzi-font' : ''}">${esc(e.certa)}</span>` : ''}${S.estado === 'errado' && !e.repetida && e.tipo !== 'falar' ? '<small>Ela volta no fim da lição.</small>' : ''}${e.pron && window.__pron ? `<details class="pr-det"${S.estado === 'errado' ? ' open' : ''}><summary>Como pronunciar</summary>${window.__pron.html(e.pron, { semTitulo: true })}</details>` : ''}<button class="tl-btn ${S.estado}" data-tl="continuar">Continuar</button></div>`
+      ? `<div class="tl-fb ${S.estado}"><b>${S.estado === 'certo' ? (S.msg && /Quase/.test(S.msg) ? 'Quase! Conta como certo.' : 'Muito bem!') : e.tipo === 'falar' ? 'Vamos treinar mais esta:' : 'Resposta certa:'}</b>${S.estado === 'errado' || (S.msg && /Quase/.test(S.msg)) ? `<span class="${lang() === 'zh' ? 'hanzi-font' : ''}"${['reverso', 'escuta', 'tons'].includes(e.tipo) ? '' : langAlvo()}>${esc(e.certa)}</span>` : ''}${S.estado === 'errado' && !e.repetida && e.tipo !== 'falar' ? '<small>Ela volta no fim da lição.</small>' : ''}${e.pron && window.__pron ? `<details class="pr-det"${S.estado === 'errado' ? ' open' : ''}><summary>Como pronunciar</summary>${window.__pron.html(e.pron, { semTitulo: true })}</details>` : ''}<button class="tl-btn ${S.estado}" data-tl="continuar">Continuar</button></div>`
       : e.tipo === 'falar' ? `<div class="tl-rod"><button class="tl-pular" data-tl="pular-fala">Não posso falar agora</button></div>`
       : `<div class="tl-rod"><button class="tl-btn" data-tl="verificar" ${podeVerificar(e) ? '' : 'disabled'}>${e.tipo === 'pares' ? 'Forme os pares' : 'Verificar'}</button></div>`;
     return `<div class="tl-sessao"><div class="tl-barra"><button class="tl-x" data-tl="sair" aria-label="Sair da lição">✕</button><div class="tl-prog"><i style="width:${pct}%"></i></div></div>

@@ -28,13 +28,13 @@ function publicacao(n) {
   return arq;
 }
 async function com(f) {
-  const site = { arq: publicacao(1), velho: {}, fora: false, pedidos: [] };
+  const site = { arq: publicacao(1), velho: {}, falta: '', fora: false, pedidos: [] };
   const s = http.createServer((req, res) => {
     if (site.fora) return req.socket.destroy();
     const u = new URL(req.url, 'http://x'); let a = '.' + u.pathname; if (a === './') a = './index.html';
     site.pedidos.push(req.url);
     const corpo = site.velho[a] || site.arq[a];
-    if (!corpo) { res.writeHead(404); return res.end(); }
+    if (!corpo || a === site.falta) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'content-type': TIPOS[path.extname(a)] || 'application/octet-stream', 'cache-control': 'max-age=600' }); res.end(corpo);
   });
   await new Promise(ok => s.listen(0, '127.0.0.1', ok));
@@ -95,4 +95,15 @@ test('quem já está usando não perde a conversa: a versão nova espera a próx
   assert.deepEqual(await versao(p), [1, 1]);
   await p.goto(url);
   await chegou(p, 2);
+}));
+
+test('um arquivo da versão nova não chega: ela não entra pela metade, e sem internet abre a anterior inteira', () => com(async ({ p, site }) => {
+  site.arq = publicacao(2); site.falta = './vendor/tracos.json';
+  const antes = site.pedidos.length;
+  await p.reload();
+  while (!site.pedidos.slice(antes).some(u => u.startsWith('/vendor/tracos.json'))) await p.waitForTimeout(50);
+  await p.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(); return !r.installing && !r.waiting; });
+  site.fora = true;
+  await p.reload();
+  assert.deepEqual(await versao(p), [1, 1]);
 }));

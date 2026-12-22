@@ -24,7 +24,7 @@ async function comApp(ini, f) {
       for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v));
     }, ini);
     await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : (externos.push(r.request().url()), r.abort()));
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     await p.locator('.up-hoje').waitFor();
     await f(p);
     assert.deepEqual(erros, []); assert.deepEqual(externos, []);

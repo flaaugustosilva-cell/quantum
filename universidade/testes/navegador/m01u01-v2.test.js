@@ -313,7 +313,7 @@ test('Q: pedido de tutoria sem respostas do estudante; sem o Q a trilha funciona
     assert.deepEqual(b.externos, []); assert.deepEqual(b.erros, []);
     // Offline: todo arquivo que a trilha usa está na lista do modo offline (service worker)
     const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
-    for (const a of ['./conteudo/percursos/M01.U01.js', './app/percurso.js', './conteudo/complementos.js', './conteudo/materiais-decisoes.js', './app/consulta.js']) assert.ok(sw.includes(`'${a}'`) || sw.includes(`"${a}"`), 'offline: ' + a);
+    for (const a of ['./conteudo/percursos/M01.U01.js', './app/percurso.js', './conteudo/complementos.js', './conteudo/materiais-decisoes.js', './app/consulta.js']) assert.ok(sw.includes(`"${a}": "`), 'offline: ' + a);
   } finally { await nav?.close(); await srv.fechar(); }
 });
 

@@ -24,8 +24,12 @@ Entrada:
   conteudo/ids-publicados.json IDs já publicados (o build recusa ID removido ou repetido)
   app/consulta-aulas.js     pergunta a todas as aulas, sem rede e sem gravar (usado pelo QUANTUM)
   app/universidade.js       lógica da área Universidade
+  app/acesso.js             foco, janelas e avisos falados para leitor de tela e teclado
+  fonte/sw-molde.js         regras do uso sem internet (vira sw.js com a lista e a versão)
+  fonte/acesso.css          foco visível e menos movimento
 Saída:
   index.html
+  sw.js
 """
 import hashlib
 import json
@@ -235,8 +239,15 @@ rep("        if (state.activeTab === 'vocab') renderVocabView(main);",
     "        else if (state.activeTab === 'vocab') renderVocabView(main);")
 rep('const ICONS = {', 'const ICONS = {"route": "<circle cx=\\"6\\" cy=\\"19\\" r=\\"3\\" /> <path d=\\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\\" /> <circle cx=\\"18\\" cy=\\"5\\" r=\\"3\\" />", ')
 
+# Contraste (22/12/2026): os cinzas claros do motor de idiomas usados em texto passam a ter pelo menos 4,5:1.
+s = s.replace('text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/', 'text-slate-400{--tw-text-opacity:1;color:rgb(86 100 121/')
+s = s.replace('text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/', 'text-slate-500{--tw-text-opacity:1;color:rgb(86 100 121/')
+
+rep("btn.className = btn.dataset.tab === state.activeTab ? NAV_ON : NAV_OFF; });",
+    "const on = btn.dataset.tab === state.activeTab; btn.className = on ? NAV_ON : NAV_OFF; btn.setAttribute('aria-current', on ? 'page' : 'false'); });")
+
 # ---------------------------------------------------------------- estilos e scripts
-css = (root / 'fonte' / 'estudos.css').read_text(encoding='utf-8') + (root / 'fonte' / 'universidade.css').read_text(encoding='utf-8') + (root / 'fonte' / 'trilha.css').read_text(encoding='utf-8')
+css = (root / 'fonte' / 'estudos.css').read_text(encoding='utf-8') + (root / 'fonte' / 'universidade.css').read_text(encoding='utf-8') + (root / 'fonte' / 'trilha.css').read_text(encoding='utf-8') + (root / 'fonte' / 'acesso.css').read_text(encoding='utf-8')
 rep('  </style>\n</head>', css + '  </style>\n</head>')
 _ini, _fim = s.index('<style>') + 7, s.index('  </style>\n</head>')
 # O cinza dos textos pequenos ficava em 4,45:1 sobre fundo tingido; o mínimo de leitura é 4,5:1 (WCAG AA).
@@ -488,20 +499,20 @@ rep("      window.addEventListener('load', () => { navigator.serviceWorker.regis
       }).catch(() => {}); });
 ''')
 
-rep('</body>', script('app/consulta-aulas.js') + script('app/consulta.js') + '</body>')
+rep('</body>', script('app/acesso.js') + script('app/consulta-aulas.js') + script('app/consulta.js') + '</body>')
 (root / 'index.html').write_text(s, encoding='utf-8', newline='\n')
 
-# Lista de arquivos para o service worker guardar (uso sem internet)
-assets = ['./app/consulta-aulas.js', './app/consulta.js', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './conteudo/ids-legado.js', './app/backup.js',
-          './conteudo/curriculo.js', './conteudo/documentos.js', './conteudo/situacao.js', './conteudo/complementos.js', './conteudo/caderno.js', './conteudo/unidades/_registro.js', './conteudo/pronuncia.js', './conteudo/recomendacoes.js', './app/pronuncia.js', './app/trilha.js', './app/escrita.js', './vendor/hanzi-writer.min.js', './vendor/tracos.json', './app/revisar.js', './app/recomendacoes.js', './app/libras.js', './app/universidade.js',
-          './conteudo/materiais-decisoes.js', './app/materiais.js', './app/percurso.js', './app/conta.js'] \
-         + [f'./conteudo/unidades/{p.name}' for p in unidades] + [f'./conteudo/percursos/{p.name}' for p in percursos]
-sw = (root / 'sw.js').read_text(encoding='utf-8')
+# Lista de arquivos para o service worker guardar (uso sem internet): a página, tudo o que ela carrega, os dados dos
+# traços, os ícones e o caderno. As regras ficam em fonte/sw-molde.js: o sw.js inteiro é gerado e não vai na exportação.
+carregados = re.findall(r'<script src="([^"?]+)(?:\?[^"]*)?"></script>', s)
+assets = ['./' + a for a in ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/tracos.json', 'caderno/index.html']
+          + sorted(f'caderno/{p.name}' for p in (root / 'caderno').glob('*.svg')) + carregados]
+sw = (root / 'fonte' / 'sw-molde.js').read_text(encoding='utf-8')
 # Cada arquivo leva o começo do seu SHA-256, que o sw.js confere ao instalar; o nome do cache resume a lista inteira. Assim,
 # qualquer mudança cria uma versão nova, guardada por completo antes de a antiga sair.
 lista = json.dumps({a: hashlib.sha256((root / a).read_bytes()).hexdigest()[:16] for a in assets})
 versao = hashlib.sha256(lista.encode('utf-8')).hexdigest()[:10]
-sw = re.sub(r"const ASSETS = [\[{].*?[\]}];", lambda _: 'const ASSETS = ' + lista + ';', sw, count=1, flags=re.S)
-sw = re.sub(r"const CACHE = '[^']*';", f"const CACHE = 'universidade-{versao}';", sw, count=1)
+sw = re.sub(r"const ASSETS = \{\};", lambda _: 'const ASSETS = ' + lista + ';', sw, count=1)
+sw = re.sub(r"const CACHE = '';", f"const CACHE = 'universidade-{versao}';", sw, count=1)
 (root / 'sw.js').write_text(sw, encoding='utf-8', newline='\n')
 print('ok index.html', len(s), 'bytes ·', len(unidades), 'unidades')

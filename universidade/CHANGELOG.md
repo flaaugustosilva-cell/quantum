@@ -1,5 +1,17 @@
 # Histórico de mudanças
 
+## App sem internet e mais acessível (22/12/2026)
+
+- **Sem internet** o App abre inteiro, incluindo o caderno e os traços do mandarim, e tudo o que você fizer fica salvo.
+- O caderno, os ícones e os traços entram na mesma versão guardada e conferida do App: com sinal fraco, tudo abre do aparelho.
+- **Letras mais fáceis de ler:** os cinzas claros e alguns botões ganharam contraste (WCAG 2.2 AA), também no
+  modo escuro e na aba escolhida do caderno.
+- **Leitor de tela e teclado:** o foco acompanha a tela depois de cada toque, as janelas prendem e devolvem o foco, Esc
+  fecha, o resultado do exercício é falado e o inglês e o mandarim são lidos na voz da língua certa.
+- Quem pede menos movimento no aparelho deixa de ver animações.
+- Continua precisando de internet: vídeos e links externos, voz online, o Q com IA e a Conta QUANTUM.
+- Formato dos dados: não mudou.
+
 ## Trilha e Revisar, bordas integradas e sem o botão Q (22/12/2026)
 
 - **Universidade e Idiomas têm duas abas: Trilha e Revisar.** Biblioteca e Aulas saíram da navegação, mas nada foi apagado:

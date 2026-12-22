@@ -372,7 +372,7 @@
       ${etapas.length ? `<div class="es-card"><h2 class="es-h2">Blocos de aula (${etapas.length})</h2><div class="es-mini">${etapas.map(a => `<div class="es-mrow"><div><b>${esc(a.etapa)} — ${esc(a.titulo)}</b><small>${a.perguntas.length} perguntas · ${(D.praticas[a.id] || []).length} exercícios</small></div>
         <div class="es-row"><button class="es-btn es-ghost es-sm" data-es="revisar-etapa" data-v="${esc(a.id)}">Revisar</button>${D.praticas[a.id] ? `<button class="es-btn es-ghost es-sm" data-es="pratica" data-v="${esc(a.id)}">Praticar</button>` : ''}</div></div>`).join('')}</div>
         <button class="es-btn es-primary es-sm" data-es="ir-aulas">Ver a aula</button></div>` : ''}
-      ${voc.length ? `<div class="es-card"><h2 class="es-h2">Vocabulário PT · EN · 中文</h2><div class="es-mini">${voc.map(v => `<div class="es-mrow"><div><b>${esc(v.pt)}</b><small>${esc(v.en)} · <span class="hanzi-font">${esc(v.zh)}</span> ${esc(v.pinyin || '')}</small></div></div>`).join('')}</div>
+      ${voc.length ? `<div class="es-card"><h2 class="es-h2">Vocabulário PT · EN · 中文</h2><div class="es-mini">${voc.map(v => `<div class="es-mrow"><div><b>${esc(v.pt)}</b><small><span lang="en">${esc(v.en)}</span> · <span class="hanzi-font" lang="zh-CN">${esc(v.zh)}</span> ${esc(v.pinyin || '')}</small></div></div>`).join('')}</div>
         <p class="es-muted">Estas palavras também aparecem na área Idiomas, na aula ${esc(cod)}.</p></div>` : ''}
       ${cont.idiomasAula ? `<div class="es-card"><h2 class="es-h2">Inglês e mandarim desta unidade</h2><p class="es-muted">Vocabulário e frases em PT · EN · 中文 ficam na área Idiomas.</p><button class="es-btn es-ghost es-full" data-es="ir-idiomas" data-v="${esc(cont.idiomasAula)}">Praticar em Idiomas</button></div>` : ''}
       ${refs.length ? `<div class="es-card"><h2 class="es-h2">Referências (${refs.length})</h2><div class="es-mini">${refs.map(m => `<div class="es-mrow"><div><b>${esc(m.titulo)}</b><small>${esc(m.autor || '')}${m.ano ? ' · ' + esc(m.ano) : ''} · ${esc(m.natureza || m.tipo || '')}${m.verificacao ? ` · ${esc(m.verificacao)} ${esc(VERIF[m.verificacao] || '')}` : ''}</small></div>${matLink(m)}</div>`).join('')}</div></div>` : ''}
@@ -568,7 +568,7 @@
   }
   const autoresDe = cod => (CAD.autores || []).filter(a => (a.un || []).includes(cod));
   const ORIGEM = { aula: 'citado na aula', pesquisa: 'da pesquisa complementar', claude: 'sugestão do Claude' };
-  const viewAutores = lista => `<div class="es-terms">${lista.map(a => `<div class="es-term"><b>${esc(a.nome)}${a.datas ? ` <small class="es-muted">(${esc(a.datas)})</small>` : ''}</b><span>${esc(a.ideia)}</span><small>Obras: ${a.obras.map(esc).join('; ')}</small><small>${(a.un || []).join(' · ')} · ${esc(ORIGEM[a.origem] || '')}</small></div>`).join('')}</div>`;
+  const viewAutores = (lista, rolavel) => `<div class="es-terms"${rolavel ? ' role="region" tabindex="0" aria-label="Autores e obras"' : ''}>${lista.map(a => `<div class="es-term"><b>${esc(a.nome)}${a.datas ? ` <small class="es-muted">(${esc(a.datas)})</small>` : ''}</b><span>${esc(a.ideia)}</span><small>Obras: ${a.obras.map(esc).join('; ')}</small><small>${(a.un || []).join(' · ')} · ${esc(ORIGEM[a.origem] || '')}</small></div>`).join('')}</div>`;
   const materiaisDe = cod => D.materiais.filter(m => (m.etapas || []).some(e => e.startsWith(cod + ':')));
   function viewMeuMapa(cod) {
     return D.aulas.filter(a => a.unidade === cod).map(a => {
@@ -608,12 +608,12 @@
         ${SIT?.retomada?.texto ? `<p class="es-muted">${PC && PC.lista().length ? 'Registro anterior (estudo em conversa): ' : ''}${esc(SIT.retomada.texto)}</p>` : ''}</details>
       ${notasAuditoria()}
       ${cm.mapa ? `<details class="es-details"><summary>Mapa do módulo</summary><p class="es-muted">As setas mostram como as ideias se conectam.</p>${svgMapa(cm.mapa, 'Mapa integrado do ' + mod.codigo)}</details>` : ''}
-      ${autores.length ? `<details class="es-details"><summary>Autores e obras (${autores.length})</summary>${viewAutores(autores)}</details>` : ''}
+      ${autores.length ? `<details class="es-details"><summary>Autores e obras (${autores.length})</summary>${viewAutores(autores, true)}</details>` : ''}
       ${(cm.atencao || []).length || (cm.questoes || []).length ? `<details class="es-details"><summary>Para não esquecer</summary>${(cm.atencao || []).length ? `<ul class="es-list">${cm.atencao.map(t => `<li class="es-term es-warn"><span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
         ${(cm.questoes || []).length ? `<details class="es-details"><summary>Questões em aberto na pesquisa (${cm.questoes.length})</summary><ul>${cm.questoes.map(q => `<li>${esc(q)}</li>`).join('')}</ul></details>` : ''}</details>` : ''}
       <details class="es-details"><summary>Glossário · ${D.glossario.length} termos</summary>
         <input class="es-input" type="search" data-es="busca" placeholder="Procurar termo ou palavra..." aria-label="Procurar no glossário">
-        <ul class="es-terms">${termos}</ul><p class="es-muted es-none" hidden>Nenhum termo encontrado.</p></details>
+        <ul class="es-terms" tabindex="0" aria-label="Termos do glossário">${termos}</ul><p class="es-muted es-none" hidden>Nenhum termo encontrado.</p></details>
       <a class="es-btn es-ghost es-full" href="${esc(D.cadernoUrl)}" target="_blank" rel="noopener">Ler ou imprimir o caderno</a>
       <details class="es-details"><summary>Currículo e documentos</summary>${viewCurriculo()}</details>
       </section>`;
@@ -950,8 +950,8 @@
     const ext = (D.extensivo[lang] || []).map(r => `<div class="es-mrow"><div><b>${esc(r.titulo)}</b><small>${esc(r.nota)}</small></div><a class="es-btn es-primary es-sm" href="${esc(r.url)}" target="_blank" rel="noopener">Abrir</a></div>`).join('');
     const rad = lang === 'zh' && D.radicais.length ? `<div class="es-card"><h2 class="es-h2">Famílias de radicais</h2>
         <p class="es-muted">Caracteres do seu vocabulário que repetem a mesma parte. Estudar juntos os que compartilham o radical ajuda quem está começando.</p>
-        ${D.radicais.map(r => `<div class="es-rad"><div class="es-radh"><span class="hanzi-font">${r.radical}</span><small>${esc(r.nome)}</small></div>
-          <div class="es-radc">${r.chars.map(([c, py, ex]) => `<div><span class="hanzi-font">${c}</span><small>${py}</small><small>${esc(ex)}</small></div>`).join('')}</div></div>`).join('')}
+        ${D.radicais.map(r => `<div class="es-rad"><div class="es-radh"><span class="hanzi-font" lang="zh-CN">${r.radical}</span><small>${esc(r.nome)}</small></div>
+          <div class="es-radc">${r.chars.map(([c, py, ex]) => `<div><span class="hanzi-font" lang="zh-CN">${c}</span><small>${py}</small><small>${esc(ex)}</small></div>`).join('')}</div></div>`).join('')}
         <label class="es-check"><input type="checkbox" data-esi="voz" ${S.vozVariada ? 'checked' : ''}> Variar as vozes no áudio em mandarim (treino de tons)</label>
         <p class="es-muted">Ouvir várias vozes ajuda a maioria a reconhecer os tons. Usa as vozes do aparelho, a voz online e pequenas mudanças de altura. Se ficar mais difícil para você, desligue.</p></div>` : '';
     return `<div id="es-idiomas" class="space-y-4">

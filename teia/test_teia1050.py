@@ -43,6 +43,7 @@ class TesteCalculadora(unittest.TestCase):
         c = Calculadora(['x', 'λ₁'])
         self.assertEqual(c.valor('((x+2)·λ₁²)', {'x': Fraction(1), 'λ₁': Fraction(3)}), 27)
         self.assertIsNone(c.valor('(x+', {'x': Fraction(1), 'λ₁': Fraction(1)}))
+        self.assertEqual(c.valor('(7²)', {'x': 1, 'λ₁': 1}), 49)
         self.assertIsNone(c.valor('(w+2)', {'x': Fraction(1), 'λ₁': Fraction(1)}))
 
 

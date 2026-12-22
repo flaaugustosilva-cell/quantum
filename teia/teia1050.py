@@ -16,6 +16,7 @@ from fractions import Fraction
 import random
 
 ALVO = 'notacao'
+DIGITOS = '0123456789'  # str.isdigit aceitaria '²'
 MINIMO_SUPORTE = 2
 
 
@@ -158,9 +159,9 @@ class Calculadora:
             if v is None or self.i >= len(t) or t[self.i] != ')':
                 return None
             self.i += 1
-        elif self.i < len(t) and t[self.i].isdigit():
+        elif self.i < len(t) and t[self.i] in DIGITOS:
             j = self.i
-            while j < len(t) and t[j].isdigit():
+            while j < len(t) and t[j] in DIGITOS:
                 j += 1
             v, self.i = Fraction(int(t[self.i:j])), j
         else:

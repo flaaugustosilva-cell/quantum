@@ -219,7 +219,7 @@ test('Biblioteca: grupos aprovados, Próximas, Arquivo reversível com busca pr�
     nav = await chromium.launch();
     const { p, erros, externos } = await abrir(nav, srv);
     await p.click('[data-es-tab="materiais"]');
-    assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(31\)/, '29 do catálogo + 1 artigo novo em revisão (v2) + 1 material próprio fictício');
+    assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(32\)/, '29 do catálogo + 2 artigos novos em revisão (v2) + 1 material próprio fictício');
     assert.equal(await p.locator('#up-arquivo [data-arq]').count(), 1);
     assert.equal(await p.locator('[data-obra][data-id-mat="pc-kriterion-hume"]').count(), 0);
     // Busca principal não mostra o arquivo; busca do arquivo encontra
@@ -342,7 +342,7 @@ test('Reversão parcial: sem o arquivo de decisões, a Biblioteca volta a ser mo
     nav = await chromium.launch();
     const { p, erros } = await abrir(nav, srv, { semDecisoes: true });
     await p.click('[data-es-tab="materiais"]');
-    assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(32\)/); // 31 do catálogo (30 + 1 artigo da v2) + 1 próprio
+    assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(33\)/); // 32 do catálogo (30 + 2 artigos da v2) + 1 próprio
     assert.equal(await p.locator('#up-arquivo').count(), 0);
     await p.evaluate(() => window.__universidade.irPara('percurso'));
     assert.match(await p.textContent('.pc-topo'), /M01\.U01/);

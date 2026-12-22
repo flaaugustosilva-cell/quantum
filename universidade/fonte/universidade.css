@@ -135,7 +135,7 @@ body {background:#eaeef6;color:#192039}
     .pc-topo .pc-continuar { min-height: 52px; font-size: 1rem; margin-top: .5rem; }
     .pc-aviso { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 10px; color: #7c2d12; }
     .pc-semia { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 8px 10px; color: #115e59; }
-    .pc-instr { font-weight: 600; }
+    .pc-instr { font-weight: 500; }
     .pc-ficha { display: grid; gap: 6px; margin: 6px 0; }
     .pc-ficha div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; font-size: .86rem; }
     .pc-ficha dt { color: #64748b; font-weight: 700; } .pc-ficha dd { margin: 0; color: #1e293b; }
@@ -157,7 +157,7 @@ body {background:#eaeef6;color:#192039}
     .pc-roteiro { margin: 4px 0; }
     .pc-bloco { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid #eef2f7; }
     .pc-bloco:first-child { border-top: 0; }
-    .pc-resumo { font-family: ui-monospace, monospace; font-size: .8rem; }
+    .pc-resumo { font-family: ui-monospace, monospace; font-size: 1rem; } /* 16px: o iPhone não dá zoom ao tocar */
     .pc-acoes { margin: 8px 0 20px; } .pc-acoes .es-btn { min-height: 48px; flex: 1; }
     .pc-camada { display: flex; flex-direction: column; gap: 6px; }
     .pc-camada > b { font-size: .85rem; color: #475569; }

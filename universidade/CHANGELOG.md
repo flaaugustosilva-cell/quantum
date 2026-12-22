@@ -21,6 +21,14 @@
 - Conta QUANTUM: dois aparelhos em dia deixam de reenviar a mesma cópia sem parar.
 - O que ficar diferente continua guardado, como antes. O formato dos dados não mudou.
 
+## M01.U01 · pendências conferidas e ajustes para celular (22/12/2026)
+
+- Glossário: as 12 raízes foram conferidas num dicionário etimológico e 9 ficaram mais precisas.
+- Leitura avançada (Abath): o trecho indicado agora está definido (seção 1 e a parte sobre Müller-Lyer na seção 2).
+- Novo aprofundamento **em revisão**: Rossini e Galera (2006), sobre atenção por lugar e por objeto (SciELO, só link).
+- No celular, os cartões de material ficaram mais curtos: acesso, verificação e pendências estão em "Sobre a fonte".
+- A instrução de cada etapa ficou menos pesada de ler, e o texto do resumo não dá mais zoom ao tocar no iPhone.
+
 ## M01.U01 · piloto v2 com o conteúdo auditado (21/12/2026)
 
 - A trilha da M01.U01 traz o caderno novo, auditado: diagnóstico, aula em 5 blocos + fundamentos (cada bloco abre depois

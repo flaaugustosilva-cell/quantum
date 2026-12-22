@@ -731,7 +731,7 @@ window.UP_COMPLEMENTOS = {
       "url": "https://www.youtube.com/watch?v=vJG698U2Mvo",
       "natureza": "Demonstração em vídeo (baseada em Simons e Chabris, 1999)",
       "verificacao": "V1",
-      "porque": "Complementar · 2 min. Contar passes e notar (ou não) um evento inesperado. Perde o efeito para quem já conhece o vídeo. Base científica: Simons e Chabris (1999), Perception 28(9), DOI 10.1068/p281059."
+      "porque": "Complementar · 2 min. Contar os passes da equipe de branco e notar (ou não) um evento inesperado; o próprio vídeo mostra a resposta no final. Perde o efeito para quem já conhece o vídeo. Base científica: Simons e Chabris (1999), Perception 28(9), DOI 10.1068/p281059."
     },
     {
       "id": "pc-bach-mascara",
@@ -778,6 +778,22 @@ window.UP_COMPLEMENTOS = {
       "natureza": "Artigo revisado por pares (ensino de física)",
       "verificacao": "V2",
       "porque": "Aprofundamento · seção 1. Mostra por que livros didáticos erram ao desenhar o objeto \"quebrado\" em copo redondo e compara recipientes de base circular e quadrada. Revista Brasileira de Ensino de Física 39(3), e3307, DOI 10.1590/1806-9126-RBEF-2016-0222, licença CC BY 4.0."
+    },
+    {
+      "id": "pc-rossini-atencao",
+      "tipo": "Artigo",
+      "titulo": "Atenção visual: estudos comportamentais da seleção baseada no espaço e no objeto",
+      "autor": "Joaquim Carlos Rossini e César Galera",
+      "ano": "2006",
+      "idioma": "PT",
+      "gratis": true,
+      "etapas": [
+        "M01.U01:b1"
+      ],
+      "url": "https://www.scielo.br/j/epsic/a/SRnpfRDy8SB4NSBZQCWwy7d/?lang=pt",
+      "natureza": "Artigo de revisão revisado por pares (psicologia experimental)",
+      "verificacao": "V1",
+      "porque": "Aprofundamento · resumo e introdução. Mostra que a atenção visual não é uma coisa só: há seleção por lugar no espaço e seleção por objeto. Texto acadêmico, para quem quer ir além da unidade. Estudos de Psicologia (Natal) 11(1), 79-86, DOI 10.1590/S1413-294X2006000100010, licença CC BY-NC 4.0."
     }
   ],
   "extensivo": {

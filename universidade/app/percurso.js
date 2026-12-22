@@ -399,6 +399,8 @@
         `Unidade ${p.codigo} — ${p.pergunta}`, `Etapa: ${s.titulo}. ${s.instrucao}`,
         `Objetivos da etapa: ${(s.objetivos || []).map(o => o.toUpperCase()).join(', ')}.`, 'Minha tentativa: (cole ou escreva aqui o que você quiser mostrar)'].join('\n');
     }
+    // Passada de uso no celular (22/12/2026): acesso, verificação, extensão conferida e pendências ficam em "Sobre a fonte",
+    // recolhido, para o cartão não passar de várias telas. Minutos e trecho indicado continuam à vista.
     function viewMaterial(m, i) {
       const f = faltasMaterial(m), st = (S.mat[m.ref] && S.mat[m.ref].status) || 'Quero ver';
       if (m.pendente) return `<div class="pc-mat pc-pend"><span class="es-badge">Pendente</span><b>${esc(m.funcao)}</b>
@@ -407,10 +409,12 @@
         <b>${esc(m.titulo)}</b><small>${esc(m.autoria)}${m.ano ? ' · ' + esc(m.ano) : ''}${m.idioma ? ' · ' + esc(m.idioma) : ''}</small>
         <p class="es-text">${esc(m.funcao)}</p>
         <dl class="pc-ficha">${m.paginas ? `<div><dt>Páginas</dt><dd>${esc(m.paginas)}</dd></div>` : ''}${m.minutos ? `<div><dt>Minutos</dt><dd>${esc(m.minutos)}</dd></div>` : ''}
-          <div><dt>Acesso</dt><dd>${esc(m.acesso || '—')}</dd></div><div><dt>Verificação</dt><dd>${esc(m.verificacao || '—')} ${esc(ctx.VERIF[m.verificacao] || '')}</dd></div>
-          ${m.trecho ? `<div><dt>Trecho indicado</dt><dd>${esc(m.trecho)}</dd></div>` : ''}<div><dt>Extensão conferida pela auditoria</dt><dd>${esc(m.extensao || '—')}</dd></div></dl>
+          ${m.trecho ? `<div><dt>Trecho indicado</dt><dd>${esc(m.trecho)}</dd></div>` : ''}</dl>
         ${m.aviso ? `<p class="es-text pc-aviso">${esc(m.aviso)}</p>` : ''}
-        ${m.pendencias.length ? `<p class="es-muted">Pendente: ${esc(m.pendencias.join(' '))}</p>` : ''}
+        <details class="es-details pc-sobre-fonte"><summary>Sobre a fonte${m.pendencias.length ? ' (tem pendência)' : ''}</summary><dl class="pc-ficha">
+          <div><dt>Acesso</dt><dd>${esc(m.acesso || '—')}</dd></div><div><dt>Verificação</dt><dd>${esc(m.verificacao || '—')} ${esc(ctx.VERIF[m.verificacao] || '')}</dd></div>
+          <div><dt>Extensão conferida pela auditoria</dt><dd>${esc(m.extensao || '—')}</dd></div></dl>
+          ${m.pendencias.length ? `<p class="es-muted">Pendente: ${esc(m.pendencias.join(' '))}</p>` : ''}</details>
         ${m.roteiro ? `<ol class="es-ol pc-roteiro"><li><b>Antes:</b> ${esc(m.roteiro.antes)}</li><li><b>Durante:</b> ${esc(m.roteiro.durante)}</li><li><b>Depois:</b> ${esc(m.roteiro.depois)}</li></ol>` : ''}
         ${m.alternativaManual ? `<details class="es-details"><summary>Alternativa sem internet</summary><p class="es-text">${esc(m.alternativaManual)}</p></details>` : ''}
         <div class="es-row">${m.link ? `<a class="es-btn es-primary es-sm" href="${esc(m.link)}" target="_blank" rel="noopener">Abrir</a>` : ''}

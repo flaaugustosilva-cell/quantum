@@ -39,7 +39,7 @@ uma versão mudar no projeto e não mudar aqui. Não é parecer jurídico.
 | typing-inspection | 0.4.4 | 0.4.5 | indireta | MIT | https://github.com/pydantic/typing-inspection | nenhuma |
 | typing_extensions | 4.16.0 | 4.16.0 | indireta | PSF-2.0 | https://github.com/python/typing_extensions | nenhuma |
 
-A `certifi` é a única com copyleft (MPL-2.0), que só cria obrigação para quem distribui os arquivos dela. O repositório
+Entre os pacotes Python, a `certifi` é a única com copyleft (MPL-2.0), que só cria obrigação para quem distribui os arquivos dela. O repositório
 não inclui os pacotes: cada um é baixado do PyPI. Se um dia houver um instalador do QUANTUM, ele precisará levar as licenças.
 
 As versões mais novas não corrigem falha conhecida, então não há urgência. O `pydantic` e o `pydantic_core` sobem juntos.
@@ -53,6 +53,7 @@ As versões mais novas não corrigem falha conhecida, então não há urgência.
 | Lucide (ícones) | próxima da 0.468.0 | vai no App | ISC e MIT | 22 dos 23 ícones iguais aos da 0.468.0 |
 | Tailwind CSS | 3.4.17 | vai no App | MIT | versão escrita no próprio CSS |
 | playwright | 1.63.0 | só testes | Apache-2.0 | última: 1.66.1; `npm audit` sem falha |
+| axe-core | 4.14.1 | só testes | MPL-2.0 | última; não vai no App |
 | playwright-core | 1.63.0 | só testes (indireta) | Apache-2.0 | `npm audit` sem falha |
 
 A ponte (`ponte/`) não tem dependências. A Arphic pede um aviso de modificação em cada arquivo modificado; como JSON não

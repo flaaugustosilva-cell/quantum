@@ -1,5 +1,18 @@
 # Histórico de mudanças
 
+## App sem internet e mais acessível (22/12/2026)
+
+- **Sem internet** o App abre inteiro, incluindo o caderno e os traços do mandarim, e tudo o que você fizer fica salvo.
+- **Sinal fraco:** se a internet não responder em 4 segundos, abre a cópia guardada em vez de ficar esperando.
+- **Abre mais leve:** com internet, só a página é baixada de novo; o resto vem do aparelho.
+- Uma atualização que cai no meio não mistura mais arquivos de versões diferentes: vale a versão anterior, inteira.
+- **Letras mais fáceis de ler:** os cinzas claros e alguns botões ganharam contraste (WCAG 2.2 AA).
+- **Leitor de tela e teclado:** o foco acompanha a tela depois de cada toque, as janelas prendem e devolvem o foco, Esc
+  fecha, o resultado do exercício é falado e o inglês e o mandarim são lidos na voz da língua certa.
+- Quem pede menos movimento no aparelho deixa de ver animações.
+- Continua precisando de internet: vídeos e links externos, voz online, o Q com IA e a Conta QUANTUM.
+- Formato dos dados: não mudou.
+
 ## Resumo do dia (22/12/2026)
 
 - O cartão **Hoje**, na Trilha, já abre com o que revisar e o que estudar, sem escolher nada antes: revisões vencidas

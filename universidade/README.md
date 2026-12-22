@@ -62,6 +62,8 @@ Só códigos do currículo: `Mxx.Uyy` (ex.: M01.U03). O conteúdo antes chamado 
 | `app/libras.js` | Libras |
 | `app/escrita.js`, `vendor/` | Como escrever os caracteres (ordem dos traços, treino com o dedo, teclado pinyin); ver `vendor/LEIA-ME.md` |
 | `app/revisar.js` | Cartões mistos de revisão |
+| `app/acesso.js`, `fonte/acesso.css` | Acessibilidade: foco, janelas, avisos falados, menos movimento |
+| `fonte/sw-molde.js` | Uso sem internet: regras do service worker (o `sw.js` é gerado) |
 | `app/recomendacoes.js`, `conteudo/recomendacoes.js` | Aba Aulas (recomendações) |
 | `conteudo/curriculo.js` | Estrutura do Documento 01 |
 | `conteudo/complementos.js` | Materiais da Biblioteca (só fontes grátis e não em inglês; auditoria em `docs/auditoria-2026-12-11.md`), leitura extensiva e radicais |

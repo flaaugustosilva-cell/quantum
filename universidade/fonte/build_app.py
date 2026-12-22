@@ -22,8 +22,12 @@ Entrada:
   conteudo/ids-publicados.json IDs já publicados (o build recusa ID removido ou repetido)
   app/consulta-aulas.js     pergunta a todas as aulas, sem rede e sem gravar (usado pelo botão Q)
   app/universidade.js       lógica da área Universidade
+  app/acesso.js             foco, janelas e avisos falados para leitor de tela e teclado
+  fonte/sw-molde.js         regras do uso sem internet (vira sw.js com a lista e a versão)
+  fonte/acesso.css          foco visível e menos movimento
 Saída:
   index.html
+  sw.js
 """
 import hashlib
 import json
@@ -199,8 +203,15 @@ rep("        if (state.activeTab === 'vocab') renderVocabView(main);",
     "        else if (state.activeTab === 'vocab') renderVocabView(main);")
 rep('const ICONS = {', 'const ICONS = {"route": "<circle cx=\\"6\\" cy=\\"19\\" r=\\"3\\" /> <path d=\\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\\" /> <circle cx=\\"18\\" cy=\\"5\\" r=\\"3\\" />", ')
 
+# Contraste (22/12/2026): os cinzas claros do motor de idiomas usados em texto passam a ter pelo menos 4,5:1.
+s = s.replace('text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/', 'text-slate-400{--tw-text-opacity:1;color:rgb(86 100 121/')
+s = s.replace('text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/', 'text-slate-500{--tw-text-opacity:1;color:rgb(86 100 121/')
+
+rep("btn.className = btn.dataset.tab === state.activeTab ? NAV_ON : NAV_OFF; });",
+    "const on = btn.dataset.tab === state.activeTab; btn.className = on ? NAV_ON : NAV_OFF; btn.setAttribute('aria-current', on ? 'page' : 'false'); });")
+
 # ---------------------------------------------------------------- estilos e scripts
-css = (root / 'fonte' / 'estudos.css').read_text(encoding='utf-8') + (root / 'fonte' / 'universidade.css').read_text(encoding='utf-8') + (root / 'fonte' / 'trilha.css').read_text(encoding='utf-8')
+css = (root / 'fonte' / 'estudos.css').read_text(encoding='utf-8') + (root / 'fonte' / 'universidade.css').read_text(encoding='utf-8') + (root / 'fonte' / 'trilha.css').read_text(encoding='utf-8') + (root / 'fonte' / 'acesso.css').read_text(encoding='utf-8')
 rep('  </style>\n</head>', css + '  </style>\n</head>')
 
 unidades = sorted(p for p in (root / 'conteudo' / 'unidades').glob('*.js') if re.fullmatch(r'M\d\d\.U\d\d\.js', p.name))
@@ -435,20 +446,24 @@ rep('  </script>\n</body>',
     '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
-rep('</body>', script('app/consulta-aulas.js') + script('app/consulta.js') + '</body>')
+rep('</body>', script('app/acesso.js') + script('app/consulta-aulas.js') + script('app/consulta.js') + '</body>')
 (root / 'index.html').write_text(s, encoding='utf-8', newline='\n')
 
-# Lista de arquivos para o service worker guardar (uso sem internet)
-assets = ['./app/consulta-aulas.js', './app/consulta.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './conteudo/ids-legado.js', './app/backup.js',
-          './conteudo/curriculo.js', './conteudo/documentos.js', './conteudo/situacao.js', './conteudo/complementos.js', './conteudo/caderno.js', './conteudo/unidades/_registro.js', './conteudo/pronuncia.js', './conteudo/recomendacoes.js', './app/pronuncia.js', './app/trilha.js', './app/escrita.js', './vendor/hanzi-writer.min.js', './vendor/tracos.json', './app/revisar.js', './app/recomendacoes.js', './app/libras.js', './app/universidade.js',
-          './conteudo/materiais-decisoes.js', './app/materiais.js', './app/percurso.js', './app/conta.js'] \
-         + [f'./conteudo/unidades/{p.name}' for p in unidades] + [f'./conteudo/percursos/{p.name}' for p in percursos]
-sw = (root / 'sw.js').read_text(encoding='utf-8')
-sw = re.sub(r"const ASSETS = \[.*?\];", 'const ASSETS = ' + json.dumps(assets) + ';', sw, flags=re.S)
-# P3 (20/12/2026): o nome do cache acompanha a versão do index.html (que já leva o hash de cada script). Cada
-# publicação instala um service worker novo, que guarda o conjunto inteiro da versão nova antes de apagar o antigo:
-# sem internet, o app nunca mistura arquivos de versões diferentes.
-versao = hashlib.sha256(s.encode('utf-8')).hexdigest()[:10]
+# Lista de arquivos para o service worker guardar (uso sem internet): a página, tudo o que ela carrega (com o mesmo ?v= da
+# página), os dados dos traços e o caderno.
+carregados = re.findall(r'<script src="([^"]+)"></script>', s)
+fixos = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/tracos.json', 'caderno/index.html'] \
+    + sorted(f'caderno/{p.name}' for p in (root / 'caderno').glob('*.svg'))
+assets = ['./', './index.html', './caderno/'] + ['./' + a for a in fixos + carregados]
+sw = (root / 'fonte' / 'sw-molde.js').read_text(encoding='utf-8')
+sw = re.sub(r"const ASSETS = \[.*?\];", lambda _: 'const ASSETS = ' + json.dumps(assets) + ';', sw, flags=re.S)
+# P3 (20/12/2026): o nome do cache é a versão do conjunto. Cada publicação instala um service worker novo, que guarda o
+# conjunto inteiro antes de apagar o antigo. 22/12/2026: entram também os arquivos sem ?v= (caderno, traços, ícones);
+# antes, mudar só um deles não chegava a quem já tinha o app.
+conjunto = hashlib.sha256(s.encode('utf-8'))
+for a in fixos:
+    conjunto.update((root / a).read_bytes())
+versao = conjunto.hexdigest()[:10]
 sw = re.sub(r"const CACHE = '[^']*';", f"const CACHE = 'universidade-{versao}';", sw)
 (root / 'sw.js').write_text(sw, encoding='utf-8', newline='\n')
 print('ok index.html', len(s), 'bytes ·', len(unidades), 'unidades')

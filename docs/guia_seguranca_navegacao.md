@@ -29,7 +29,7 @@ estes hábitos reduzem o risco, e o QUANTUM só ajuda a olhar (nunca diz que alg
 13. Na dúvida, não entregue dados nem pague nada: golpistas dependem da pressa; peça ajuda antes.
 
 ## Dependências do QUANTUM (opcional)
-- `requirements.txt` fixa as 3 bibliotecas diretas; `requirements-lock.txt` fixa as 3 mais as que elas puxam (13 pacotes no total). Instale com
+- `requirements.txt` fixa as 5 bibliotecas diretas; `requirements-lock.txt` fixa as 5 mais as que elas puxam (17 pacotes no total; lista em `docs/dependencias.md`). Instale com
   `python -m pip install -r requirements-lock.txt`.
 - **Dependabot (clique seu, não é código):** no repositório do GitHub, Settings > Advanced Security / Code security (o nome muda; ligue também o gráfico de dependências) > ligar os alertas do
   Dependabot. O GitHub avisa por e-mail se uma versão fixada tiver falha conhecida.

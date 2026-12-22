@@ -1,9 +1,10 @@
 # requirements-lock.txt - TODAS as dependencias instaladas no .venv, com versao fixa (T31 Leva 3, D11).
-# requirements.txt tem as 4 diretas (cryptography entrou no P6, 20/12/2026); este arquivo tambem fixa as indiretas delas (16 pacotes no total; achado A11 da auditoria de marco).
+# requirements.txt tem as 5 diretas (cryptography entrou no P6 e pillow no P10); este arquivo tambem fixa as indiretas delas (17 pacotes no total; achado A11 da auditoria de marco).
+# Licencas e falhas conhecidas de cada pacote: docs/dependencias.md
 # Ficaram de fora do .venv pacotes que o QUANTUM nao usa (openai, google-auth, requests...): nao instale por engano.
 # Instalar a partir dele:   python -m pip install -r requirements-lock.txt
 # Gerar de novo (local, sem rede), depois de atualizar algum pacote:   python -m pip freeze
-#   (cole o resultado abaixo deste cabecalho e rode a suite: o teste confere o formato e as 3 diretas)
+#   (cole o resultado abaixo deste cabecalho e rode a suite: o teste confere o formato e as diretas)
 # Hashes (--require-hashes) sao um passo opcional do Flavio: exigem baixar os pacotes (rede).
 #   Ver docs/guia_seguranca_navegacao.md, secao "Dependencias".
 annotated-types==0.8.0

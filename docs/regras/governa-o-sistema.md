@@ -16,6 +16,8 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `analise_nuvem.py` (a ferramenta `analisar_nuvem`: o que pode ir ao Ollama Cloud na análise de
   fontes, T21 fase 1b) e `tests/test_t21n_analise_nuvem.py` (os testes que provam que só vai o
   prompt medido, só com a frase de confirmação, e que dado pessoal, Groq e plano B ficam de fora);
+- `texto_pagina.py` (arruma o texto de PDF do `ler`, sempre depois da limpeza de segurança, tarefa 11) e
+  `tests/test_item11_texto_pagina.py`;
 - `limpeza_texto.py` (a limpeza do texto externo que vai à tela e ao modelo, T23) e
   `tests/test_t23_limpeza_texto.py` (os testes que provam que o que vai ao modelo
   não mudou, as regras da limpeza, a recusa de links disfarçados e que ninguém

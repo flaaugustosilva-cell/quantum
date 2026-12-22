@@ -1,0 +1,120 @@
+{
+ "schema": 2,
+ "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
+ "atualizado_em": "2026-12-22",
+ "substitui": "ESTADO_ATUAL.json e CONTEXTO_ATIVO.md do ramo claude/integracao-m2 (867d27d), parados em 21/12/2026",
+ "tarefa": "checkpoint-unico",
+ "codigo_avaliado": {
+  "ramo": "claude/repositorio-unico",
+  "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
+  "contem_main": "1ad5a79897c4afa30419707ab36045ef8fc1f344",
+  "nota": "Este arquivo não traz o hash do próprio commit."
+ },
+ "main": {
+  "commit": "1ad5a79897c4afa30419707ab36045ef8fc1f344",
+  "ci": "verde"
+ },
+ "unificacao": {
+  "estado": "pronta, fora da main",
+  "falta": "o Flavio rodar o verificador no PC e digitar a frase: CONFIRMO ARQUIVOS QUE GOVERNAM ae28234",
+  "depois": "juntar na main, atualizar a pasta C:\\Users\\flavi\\QUANTUM e a cópia no Drive, sem chaves nem dados pessoais"
+ },
+ "componentes": {
+  "quantum": {
+   "pasta": ".",
+   "versao": "1.52.0"
+  },
+  "teia": {
+   "pasta": "teia/",
+   "marco_v100": "5609403a9ad63ab00f7fb1bdf6fa462775c10402",
+   "planejamento": "c74833b7e3779ea9b289b233d5fc3e7fa8a291d9",
+   "checkpoint_proprio": "teia/ESTADO_ATUAL.json (marco congelado; não editar)"
+  },
+  "app": {
+   "pasta": "universidade/",
+   "publico_main": "baaf598763a68f2ceb9a9f3c2d8b4e3f7a70791f",
+   "nota": "M01.U01 piloto v2 está na main privada e ainda não foi publicada; pendentes em universidade/ESPELHO.json"
+  }
+ },
+ "plano": {
+  "versao": "6.0",
+  "sha256": "f089058cc7ba0d633ff4360da07c49ca0976ec45814e5dea2ed0243371a21f07",
+  "indice": "docs/plano/INDICE_V6.json",
+  "texto": "docs/plano/plano-mestre-v6.txt"
+ },
+ "marcos": {
+  "M0": "concluído, com lacunas registradas no relatório",
+  "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 em andamento",
+  "M2": "parcial: consulta às aulas publicada no App; faltam a aula de ondas (M03.U08) auditada pelo Flavio, o uso offline conferido em celular real e o contrato autenticado",
+  "M3": "não iniciado: a v101 da TEIA exige autorização própria do Flavio",
+  "M4": "não iniciado como marco",
+  "M5": "parcial, por pacotes feitos antes do plano: P5 a P8 e P10 a P12 estão na main",
+  "M6": "não iniciado",
+  "M7": "não iniciado"
+ },
+ "testes": {
+  "quantum": {
+   "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
+   "resultado": "3441 ok, 24 pulados",
+   "onde": "CI, Linux, Python 3.14"
+  },
+  "app": {
+   "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
+   "resultado": "162 ok, unidade e navegador",
+   "onde": "CI"
+  },
+  "ponte": {
+   "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
+   "resultado": "62 ok",
+   "onde": "CI"
+  },
+  "teia": {
+   "commit": "35c73cabe975ebf8712f198a4988f0f4f00c5e9c",
+   "resultado": "286 ok, 0 pulados",
+   "onde": "CI, com GCC; a pasta teia/ é idêntica em ae28234"
+  },
+  "piloto_ondas": {
+   "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
+   "resultado": "regras 33/36, com TEIA 33/36, busca 0/36: a TEIA não mostrou ganho",
+   "onde": "PC; dados em docs/estado/evidencias/ondas/"
+  },
+  "nao_testado": [
+   "repositório único no Windows",
+   "App offline em celular real",
+   "leitor de tela"
+  ]
+ },
+ "em_andamento": {
+  "nota": "Retrato de 22/12/2026. Só entra em concluído depois de juntado e conferido.",
+  "frentes": [
+   "18: busca na biblioteca por assunto (ramo claude/project-thread-90utk1, b05bccd, CI verde; não juntada)",
+   "16: prompt com papéis (ramo claude/project-thread-31tzco, 7fcda92; código da medição pronto, não juntado; falta a medição do Flavio; na junção, a linha 16 do BACKLOG.md continua aberta)",
+   "17: calculadora científica",
+   "22: auditoria de marco nº 2",
+   "sincronização sem atividade duplicada no App",
+   "resumo do dia no App",
+   "M01.U01 no App: conferência no celular",
+   "TEIA: preparação, sem iniciar a v101"
+  ]
+ },
+ "so_com_o_flavio": [
+  "frase do verificador para ae28234",
+  "medições no PC: tarefas 1, 8, 9, 15 (via A) e 16",
+  "tarefas de parada: 7, 10, 13, 15 (via B), 20 e 21",
+  "autorização da v101 da TEIA",
+  "aula de ondas M03.U08",
+  "publicar a M01.U01 no repositório público",
+  "cópia do backup num pen drive; ele contém chaves e nunca vai para a nuvem"
+ ],
+ "limites": [
+  "Não ler nem listar dados/, biblioteca/, notas/, dados_guardiao/ ou .env",
+  "Gasto adicional: R$ 0",
+  "Arquivo do manifesto_governanca.json só entra na main com a frase do Flavio",
+  "Juntar só com o CI do commit verde"
+ ],
+ "abertos_no_github": [
+  "quantum PR 2: os commits já estão na main; pode ser fechado",
+  "QUANTUM-Teia-Cognitiva PRs 1 e 2: do repositório antigo, sem mudanças novas"
+ ],
+ "proxima_acao": "Reunir as frentes prontas num ramo de integração a partir de ae28234, começando pela tarefa 18, e conferir o CI. Não juntar na main antes da frase do Flavio."
+}

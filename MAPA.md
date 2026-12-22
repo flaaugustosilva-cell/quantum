@@ -9,6 +9,7 @@ As regras continuam em `CLAUDE.md`, `AGENTS.md` e `PROJETO.md`; as da TEIA, em `
 | **TEIA** (modelo de linguagem) | `teia/` | em `teia/`: `python -m unittest` |
 | **App** (Universidade e Idiomas) | `universidade/` | em `universidade/`: `npm test` |
 | Plano Mestre v6 | `docs/plano/` | – |
+| **Estado atual** (comece aqui ao retomar) | `docs/estado/CONTEXTO_ATIVO.md` e `ESTADO_ATUAL.json` | `tests/test_estado_atual.py` |
 
 ## O que fica separado, e por quê
 - **Processos:** o guardião continua um processo à parte. Morar no mesmo repositório não junta privilégios.

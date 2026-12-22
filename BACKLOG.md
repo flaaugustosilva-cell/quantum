@@ -8,6 +8,9 @@ seção da tarefa atual (`grep -n "^#" BACKLOG-REFERENCIA.md`). Tarefas já conc
 longos: [`docs/arquivo/backlog-concluido.md`](docs/arquivo/backlog-concluido.md). Problemas novos que
 não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa atual.
 
+**Estado do projeto** (commits, testes, pendências e próxima ação): [`docs/estado/ESTADO_ATUAL.json`](docs/estado/ESTADO_ATUAL.json);
+resumo em [`docs/estado/CONTEXTO_ATIVO.md`](docs/estado/CONTEXTO_ATIVO.md). Leia o resumo ao retomar.
+
 ## Ordem única de trabalho (nova, 14/11/2026; origem: revisão geral de 11/11/2026, seção 8)
 
 **Regras da ordem (decisão D3, 12/10, mantidas):**
@@ -33,10 +36,11 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 |---|---|---|---|
 | 02.0 | Base de confiança: suíte hermética, camadas de teste, manifesto, trava AST do portão, verificador local | verificar / nenhuma | **feito** (11/12/2026, `main` `98ef06d`) |
 | 02.1 | Porta de ação: cognição, autorização e execução separadas; Plano B e verificação cruzada pelo portão | decidir, agir / nenhuma | integrada em cb38126 (15/12/2026) |
-| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | aberto |
-| 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada (a 21) | decidir, verificar / nenhuma | aberto; **Parada** |
+| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | **feito** (19/12/2026, `main` `c88eafa`) |
+| 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada só no guardião | decidir, verificar / nenhuma | **feito** (21/12/2026, `main` `133ce00` e `4e45362`; o Flavio disse que passou no Windows) |
+| 02.4 | Delegação por categoria, com prazo e teto (hoje só `notas.criar`) | decidir / execução autorizada | **feito** (21/12/2026, `main` `133ce00`) |
 
-Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
+`tela` (P10) e `agir` (P12) também estão na `main`. Atuador novo só depois da auditoria de marco nº 2 (tarefa 22).
 
 ### Fase 0 — Arrumar a casa
 
@@ -99,7 +103,7 @@ Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 21 | **Auditoria encadeada:** cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada". **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
+| 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada". **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
 | 22 | **Auditoria de marco nº 2**, antes de qualquer ferramenta nova que altere o sistema (ex.: reiniciar o serviço de áudio) | verificar / proposta | 10 a 15, 21 | —; alto | Opus alto |
 
 **Sequência sugerida:** `1 → 2 → 3 → 5a → 17 → 5b → 7 → 8 → 5c → 13` (uma tarefa de núcleo, depois uma de capacidade).

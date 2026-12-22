@@ -15,5 +15,5 @@ while (-not $p.HasExited -and $r.Elapsed.TotalSeconds -lt 75) {
 "=== $Nome [$Extra] novo=$Novo"
 "UDP vistas: $($vistos.Count)"; $vistos.GetEnumerator() | ForEach-Object { "  $($_.Key) $($_.Value)" }
 Start-Sleep 2; Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
-(Get-Content -Raw -Encoding UTF8 teste.json | ConvertFrom-Json).pagina | Select-Object eco, vezes | Format-List | Out-String
+(Get-Content -Raw -Encoding UTF8 teste.json | ConvertFrom-Json).pagina | Select-Object eco, vezes, rede | Format-List | Out-String
 .venv\Scripts\python.exe netlog.py "C:\netlog-$Nome.json"

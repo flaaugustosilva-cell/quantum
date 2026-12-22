@@ -18,6 +18,10 @@ DADOS = Path(os.environ["LOCALAPPDATA"]) / "QUANTUM" / "prototipo-janela"
 SITIO = "quantum.example"                  # nome que só existe dentro desta janela
 ORIGEM = f"https://{SITIO}/"
 LIMITE = 2000
+# O motor do Edge fala sozinho com a Microsoft (configuração e SmartScreen) e abre portas UDP temporárias para perguntar
+# endereços (DNS). O App daqui é local: nenhum nome de fora é resolvido, e o motor fica sem internet.
+SEM_REDE = ('--host-resolver-rules="MAP * ~NOTFOUND" --disable-features=AsyncDns --disable-quic '
+            "--disable-background-networking --disable-component-update")
 
 import pythonnet  # noqa: E402
 
@@ -63,6 +67,8 @@ ROTEIRO = r"""
   r.vezes = Number(localStorage.getItem('teste_janela_vezes') || 0) + 1; localStorage.setItem('teste_janela_vezes', r.vezes);
   r.botoes = document.querySelectorAll('button').length; r.caixa = !!document.getElementById('teste-janela');
   r.objetosDoPrograma = Object.keys(chrome.webview.hostObjects || {}).length;
+  const sai = u => fetch(u, {mode: 'no-cors'}).then(() => 'saiu', () => 'bloqueada');
+  r.rede = [await sai('https://example.com/'), await sai('https://1.1.1.1/')];
   location.href = 'https://example.com/'; await new Promise(ok => setTimeout(ok, 1500));
   r.endereco = location.href; window.__teste = JSON.stringify(r);
 })(); 0
@@ -83,7 +89,7 @@ class Janela:
         self.web = WebView2()
         props = CoreWebView2CreationProperties()
         props.UserDataFolder = str(DADOS)
-        props.AdditionalBrowserArguments = os.environ.get('PROTO_ARGS', '')
+        props.AdditionalBrowserArguments = os.environ.get('PROTO_ARGS', '') + SEM_REDE
         self.web.CreationProperties = props
         self.web.Dock = WF.DockStyle.Fill
         self.form.Controls.Add(self.web)
@@ -103,6 +109,7 @@ class Janela:
         ajustes = nucleo.Settings
         ajustes.AreHostObjectsAllowed = False      # a página não alcança objetos do programa
         ajustes.AreDevToolsEnabled = False
+        ajustes.IsReputationCheckingRequired = False   # SmartScreen: mandaria à Microsoft os endereços abertos
         ajustes.IsPasswordAutosaveEnabled = False
         ajustes.IsGeneralAutofillEnabled = False
         nucleo.SetVirtualHostNameToFolderMapping(SITIO, str(PASTA / "app"), Core.CoreWebView2HostResourceAccessKind.DenyCors)

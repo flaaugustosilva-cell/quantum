@@ -4,7 +4,7 @@
   "era": 2,
   "repositorio": "quantum, pasta teia/",
   "branch": "claude/project-thread-27cddo",
-  "base": "8590dacd019a3f94783c2a6307eb56faf2e708d8",
+  "base": "8266911",
   "autorizacao": {
     "por": "Flavio",
     "data": "2026-12-22T21:34:21Z",
@@ -12,27 +12,28 @@
     "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
     "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
   },
-  "versao_concluida": 104,
-  "proxima_versao": 105,
+  "versao_concluida": 105,
+  "proxima_versao": 106,
   "fase": "lote",
   "status": "em_andamento",
   "candidatos_usados": 1,
   "protocolo": {
-    "caminho": "auditoria104/PROTOCOLO.md",
-    "commit": "3ad3c0bf7774b57d56ad50a67e1201b6fe796729"
+    "caminho": "auditoria105/PROTOCOLO.md",
+    "commit": "de7b236"
   },
   "candidato": {
-    "caminho": "teia1040.py",
-    "commit": "953bb2750bb396a8fb12ccd72ff51c36e8e20a63",
-    "sha256": "d488d5bdaa72514cf6777909ab72fe9bd1db403d071f91a3d8b824778867eed7"
+    "caminho": "teia1050.py",
+    "commit": "bb23813",
+    "sha256": "eced09c8ac03255c7de609e46648f4b665dafa3b40c06b1b46fb0720112100d4",
+    "nota": "f768a4e parou com '²' antes de qualquer número; corrigido"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "aprovado: 95,7% de acerto e 1,8% de erro calado em seis gramáticas retidas",
-  "testes_nativos_aprovados": 320,
-  "testes_python_aprovados": 314,
+  "portao_cientifico": "aprovado: 97,5% de acerto e 0,0% de erro calado em dois domínios retidos; par do Plano Mestre 30/30",
+  "testes_nativos_aprovados": 328,
+  "testes_python_aprovados": 322,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria104/RELATORIO.md",
-  "proxima_acao": "v105: ler a mesma conta em palavras, notação e Python",
+  "ultimo_relatorio": "auditoria105/RELATORIO.md",
+  "proxima_acao": "v106: perguntas da aula de ondas viram relações",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -91,6 +92,20 @@
       "candidatos_usados": 1,
       "portao_cientifico": "reprovado no portão 2: erro calado de 11,2% com 120 textos (limite 3%); os outros cinco aprovados",
       "ultimo_relatorio": "auditoria103/RELATORIO.md"
+    },
+    "104": {
+      "protocolo": {
+        "caminho": "auditoria104/PROTOCOLO.md",
+        "commit": "3ad3c0bf7774b57d56ad50a67e1201b6fe796729"
+      },
+      "candidato": {
+        "caminho": "teia1040.py",
+        "commit": "953bb2750bb396a8fb12ccd72ff51c36e8e20a63",
+        "sha256": "d488d5bdaa72514cf6777909ab72fe9bd1db403d071f91a3d8b824778867eed7"
+      },
+      "candidatos_usados": 1,
+      "portao_cientifico": "aprovado: 95,7% de acerto e 1,8% de erro calado em seis gramáticas retidas",
+      "ultimo_relatorio": "auditoria104/RELATORIO.md"
     }
   },
   "resultados_negativos_seguidos": 0

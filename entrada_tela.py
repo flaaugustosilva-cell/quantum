@@ -2,7 +2,8 @@
 
 Este módulo é a única parte do QUANTUM que move o mouse ou aperta teclas. Ele não decide nada:
 quem decide é o Flavio, no guardião, ação por ação (`agir_tela.py`). Cada função começa com
-`porta_acao.exigir_autorizacao("acao_tela")`: fora da execução aprovada pela porta única, recusa.
+`porta_acao.exigir_autorizacao("acao_tela")`: fora da execução aprovada pela porta única, recusa. As duas que só leem
+a janela (qual está em frente e onde está) também aceitam as ferramentas de `LEITURAS_DA_JANELA`.
 
 `ctypes` aqui é uma exceção FECHADA da auditoria (R1, `auditoria_codigo._CTYPES_PERMITIDO`): só
 `WinDLL("user32")` e só as funções da lista. Sem gancho de teclado (nada lê o que se digita): o Esc
@@ -16,6 +17,10 @@ import time
 import porta_acao
 
 NOME_FERRAMENTA = "acao_tela"
+# Ferramentas que só leem qual janela está em frente e onde ela está: não alcançam mouse, teclas nem o Esc.
+NOME_ESCOLHER = "escolher_janela_tela"
+NOME_CAPTURAR = "capturar_janela_tela"
+LEITURAS_DA_JANELA = (NOME_ESCOLHER, NOME_CAPTURAR)
 
 VK_ESC = 0x1B
 VK_SHIFT = 0x10
@@ -49,7 +54,7 @@ class EntradaWindows:
 
     def janela_em_frente(self):
         """(identificador, título) da janela em primeiro plano. Só leitura."""
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, "escolher_janela_tela")
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, *LEITURAS_DA_JANELA)
         ctypes, wintypes, user32 = _bibliotecas()
         janela = user32.GetForegroundWindow()
         texto = ctypes.create_unicode_buffer(256)
@@ -58,7 +63,7 @@ class EntradaWindows:
 
     def retangulo(self, janela):
         """(esquerda, topo, direita, baixo) da ÁREA INTERNA da janela (sem a barra de título e seus botões)."""
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, "escolher_janela_tela")
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, *LEITURAS_DA_JANELA)
         ctypes, wintypes, user32 = _bibliotecas()
         caixa = wintypes.RECT()
         canto = wintypes.POINT()

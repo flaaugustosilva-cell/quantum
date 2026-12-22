@@ -12,6 +12,7 @@ import auditoria_codigo as AC
 import entrada_tela as et
 import observar_tela as ot
 import porta_acao
+import porta_guardiao
 from autorizacao import FRASE_CONFIRMACAO
 from guardiao import delegacao
 
@@ -27,11 +28,11 @@ class EntradaFalsa:
         self.feito = []
 
     def janela_em_frente(self):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, at.NOME_ESCOLHER)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, *et.LEITURAS_DA_JANELA)
         return self.janela
 
     def retangulo(self, janela):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, at.NOME_ESCOLHER)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, *et.LEITURAS_DA_JANELA)
         return self.caixa
 
     def esc_apertado(self):
@@ -77,6 +78,7 @@ class Base(unittest.TestCase):
         self.agente = at.AgenteTela(self.obs, entrada=self.entrada, dormir=lambda s: None)
         self.respostas = []
         self.saida = []
+        self.ao_responder = {}  # resposta -> função chamada na hora em que o Flavio a digita
 
     def porta(self):
         registro = {}
@@ -85,9 +87,19 @@ class Base(unittest.TestCase):
         respostas = self.respostas
 
         def ler(pergunta):
-            return respostas.pop(0) if respostas else "n"
+            resposta = respostas.pop(0) if respostas else "n"
+            self.ao_responder.get(resposta, lambda: None)()
+            return resposta
         return porta_acao.PortaLocal(registro, ler_terminal=ler, escrever=self.saida.append,
                                      arquivo_auditoria=self.auditoria)
+
+    def agir(self, porta, objetivo="abrir o menu arquivo"):
+        return self.agente.agir(porta, objetivo, self.saida.append)
+
+    def passar_o_tempo(self):
+        """Relógio falso: cada leitura avança 1 s, para a espera acabar sem demora."""
+        relogio = iter(range(1000))
+        self.agente._relogio = lambda: next(relogio)
 
     def escolher(self, porta):
         return self.agente.escolher_janela(porta, self.saida.append)
@@ -105,7 +117,7 @@ class TestJanela(Base):
         self.assertIsNone(self.agente.janela)
 
     def test_sem_janela_escolhida_nao_age(self):
-        self.assertIn("agir janela", self.agente.agir(self.porta(), "salvar o arquivo"))
+        self.assertIn("agir janela", self.agir(self.porta(), "salvar o arquivo"))
         self.assertEqual(self.enviados, [])
 
     def test_terminal_e_recusado(self):
@@ -116,9 +128,9 @@ class TestJanela(Base):
     def test_titulo_mudou_depois_da_aprovacao_nada_e_feito(self):
         porta = self.porta()
         self.escolher(porta)
-        self.entrada.janela = (42, "Banco - Login")
+        self.ao_responder[FRASE_CONFIRMACAO] = lambda: setattr(self.entrada, "janela", (42, "Banco - Login"))
         self.respostas[:] = ["s", FRASE_CONFIRMACAO]
-        texto = self.agente.agir(porta, "abrir o menu arquivo")
+        texto = self.agir(porta, "abrir o menu arquivo")
         self.assertIn("título", texto)
         self.assertEqual(self.entrada.feito, [])
 
@@ -133,7 +145,7 @@ class TestAcao(Base):
         porta = self.porta()
         self.escolher(porta)
         self.respostas[:] = ["s", FRASE_CONFIRMACAO]
-        texto = self.agente.agir(porta, "abrir o menu arquivo")
+        texto = self.agir(porta, "abrir o menu arquivo")
         self.assertIn("Feito", texto)
         self.assertEqual(self.entrada.feito, [("clicar", 960, 540)])
         self.assertIn("Bloco de Notas", self.enviados[0])
@@ -149,7 +161,7 @@ class TestAcao(Base):
         self.respostas[:] = ["s", FRASE_CONFIRMACAO]
         self.obs._capturar = lambda caixa=None: Image.new("RGB", (512, 288))
         type(self).resposta_modelo  # mesmo JSON: ponto (512, 288) fica fora de 512x288
-        texto = self.agente.agir(porta, "abrir o menu arquivo")
+        texto = self.agir(porta, "abrir o menu arquivo")
         self.assertIn("fora da captura", texto)
         self.assertEqual(self.entrada.feito, [])
 
@@ -157,7 +169,7 @@ class TestAcao(Base):
         porta = self.porta()
         self.escolher(porta)
         self.respostas[:] = ["s", "sim"]
-        texto = self.agente.agir(porta, "abrir o menu arquivo")
+        texto = self.agir(porta, "abrir o menu arquivo")
         self.assertIn("Nada foi feito", texto)
         self.assertEqual(self.entrada.feito, [])
 
@@ -165,7 +177,7 @@ class TestAcao(Base):
         porta = self.porta()
         self.escolher(porta)
         self.respostas[:] = ["n"]
-        self.agente.agir(porta, "abrir o menu arquivo")
+        self.agir(porta, "abrir o menu arquivo")
         self.assertEqual(self.enviados, [])
         self.assertEqual(self.entrada.feito, [])
 
@@ -174,7 +186,7 @@ class TestAcao(Base):
         self.escolher(porta)
         self.entrada.esc = True
         self.respostas[:] = ["s", FRASE_CONFIRMACAO]
-        texto = self.agente.agir(porta, "abrir o menu arquivo")
+        texto = self.agir(porta, "abrir o menu arquivo")
         self.assertIn("Nada foi feito", texto)
         self.assertIn("Esc", texto)
         self.assertEqual(self.entrada.feito, [])
@@ -182,11 +194,10 @@ class TestAcao(Base):
     def test_outra_janela_em_frente_nao_age(self):
         porta = self.porta()
         self.escolher(porta)
-        self.entrada.janela = (99, "Outra coisa")
-        relogio = iter(range(100))
-        self.agente._relogio = lambda: next(relogio)
+        self.ao_responder[FRASE_CONFIRMACAO] = lambda: setattr(self.entrada, "janela", (99, "Outra coisa"))
+        self.passar_o_tempo()
         self.respostas[:] = ["s", FRASE_CONFIRMACAO]
-        texto = self.agente.agir(porta, "abrir o menu arquivo")
+        texto = self.agir(porta, "abrir o menu arquivo")
         self.assertIn("não voltou", texto)
         self.assertEqual(self.entrada.feito, [])
 
@@ -194,13 +205,13 @@ class TestAcao(Base):
         porta = self.porta()
         self.escolher(porta)
         porta.acionar_freio()
-        self.assertIn("Freio", self.agente.agir(porta, "abrir o menu arquivo"))
+        self.assertIn("Freio", self.agir(porta, "abrir o menu arquivo"))
         self.assertEqual(self.enviados, [])
 
     def test_pedido_de_compra_bloqueado_antes_de_capturar(self):
         porta = self.porta()
         self.escolher(porta)
-        self.assertIn("Bloqueado", self.agente.agir(porta, "finalizar a compra no carrinho"))
+        self.assertIn("Bloqueado", self.agir(porta, "finalizar a compra no carrinho"))
         self.assertEqual(self.enviados, [])
 
 
@@ -211,7 +222,7 @@ class TestDigitar(Base):
         porta = self.porta()
         self.escolher(porta)
         self.respostas[:] = ["s", FRASE_CONFIRMACAO]
-        self.assertIn("Feito", self.agente.agir(porta, "escrever ola mundo"))
+        self.assertIn("Feito", self.agir(porta, "escrever ola mundo"))
         self.assertEqual(len(self.entrada.feito), 9)
 
     def test_esc_no_meio_para_e_avisa_parcial(self):
@@ -219,9 +230,270 @@ class TestDigitar(Base):
         self.escolher(porta)
         self.entrada.esc_depois = 3
         self.respostas[:] = ["s", FRASE_CONFIRMACAO]
-        texto = self.agente.agir(porta, "escrever ola mundo")
+        texto = self.agir(porta, "escrever ola mundo")
         self.assertIn("começou e não terminou", texto)
         self.assertEqual(len(self.entrada.feito), 3)
+
+
+    def test_freio_no_meio_para_na_letra_seguinte(self):
+        porta = self.porta()
+        self.escolher(porta)
+        apertar = self.entrada.apertar
+
+        def apertar_e_frear(vk, shift=False):
+            apertar(vk, shift)
+            if len(self.entrada.feito) == 3:
+                porta.acionar_freio()
+        self.entrada.apertar = apertar_e_frear
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        texto = self.agir(porta, "escrever ola mundo")
+        self.assertIn("começou e não terminou", texto)
+        self.assertEqual(len(self.entrada.feito), 3)
+
+
+class TestTecla(Base):
+    resposta_modelo = json.dumps({"acao": "tecla", "tecla": "enter", "alvo": "texto", "motivo": "nova linha"})
+
+    def test_freio_na_espera_impede_a_tecla(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.esc_apertado = lambda: porta.acionar_freio() or False
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        self.assertIn("Freio", self.agir(porta))
+        self.assertEqual(self.entrada.feito, [])
+
+
+    def test_freio_logo_antes_da_tecla(self):
+        porta = self.porta()
+        self.escolher(porta)
+        frear_na_conferencia_do_titulo(self.agente, porta)
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        self.assertIn("Freio", self.agir(porta))
+        self.assertEqual(self.entrada.feito, [])
+
+
+def frear_na_conferencia_do_titulo(agente, porta):
+    """Aciona o freio DEPOIS da espera da ação: só a última conferência, colada ao clique ou à tecla, o vê."""
+    conferir = agente._conferir_frente
+
+    def conferir_e_frear(ident, titulo=None):
+        conferir(ident, titulo)
+        if porta_acao.acao_em_curso() == et.NOME_FERRAMENTA:
+            porta.acionar_freio()
+    agente._conferir_frente = conferir_e_frear
+
+
+class TestFreioNoClique(Base):
+    """M1 (22a): o freio vale também depois da frase, enquanto a ação espera."""
+
+    def test_freio_na_espera_impede_o_clique(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.esc_apertado = lambda: porta.acionar_freio() or False
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        texto = self.agir(porta)
+        self.assertIn("Nada foi feito. Freio", texto)
+        self.assertEqual(self.entrada.feito, [])
+
+    def test_freio_logo_antes_do_clique(self):
+        porta = self.porta()
+        self.escolher(porta)
+        frear_na_conferencia_do_titulo(self.agente, porta)
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        self.assertIn("Freio", self.agir(porta))
+        self.assertEqual(self.entrada.feito, [])
+
+    def test_guardiao_que_cai_depois_da_frase_impede_o_clique(self):
+        porta = self.porta()
+        aberto = [True]
+        porta.guardiao_aberto = lambda: aberto[0]  # a porta do guardião tem este método; a local, não
+        self.escolher(porta)
+        self.ao_responder[FRASE_CONFIRMACAO] = lambda: aberto.__setitem__(0, False)
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        self.assertIn("contato com o guardião", self.agir(porta))
+        self.assertEqual(self.entrada.feito, [])
+
+    def test_a_porta_real_tem_o_metodo_conferido(self):
+        self.assertTrue(callable(porta_guardiao.PortaGuardiao.guardiao_aberto))
+
+    def test_freio_que_nao_da_para_ler_vale_como_acionado(self):
+        class PortaRuim:
+            @property
+            def freio_acionado(self):
+                raise OSError("canal caiu")
+        for porta in (None, PortaRuim(), object()):
+            with self.subTest(porta=porta), self.assertRaises(et.Cancelada):
+                self.agente._porta = porta
+                self.agente._conferir_freio()
+
+
+class TestPosicaoDoClique(Base):
+    """M2 (22a): o clique só vale na posição em que a janela estava na captura."""
+
+    def mudar_depois_da_frase(self, caixa):
+        porta = self.porta()
+        self.escolher(porta)
+        self.ao_responder[FRASE_CONFIRMACAO] = lambda: setattr(self.entrada, "caixa", caixa)
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        return self.agir(porta)
+
+    def test_janela_movida_ou_redimensionada_recusa(self):
+        for caixa in ((-100, -100, 1820, 980), (0, 0, 1900, 1080), None):
+            with self.subTest(caixa=caixa):
+                self.entrada.caixa = (0, 0, 1920, 1080)
+                self.assertIn("mudou de lugar", self.mudar_depois_da_frase(caixa))
+                self.assertEqual(self.entrada.feito, [])
+
+    def test_mover_entre_escolher_e_agir_usa_a_posicao_nova(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.caixa = (100, 50, 2020, 1130)
+        self.respostas[:] = ["s", FRASE_CONFIRMACAO]
+        self.assertIn("Feito", self.agir(porta))
+        self.assertEqual(self.caixas, [(100, 50, 2020, 1130)])
+        self.assertEqual(self.entrada.feito, [("clicar", 1060, 590)])
+
+    def test_acao_sem_posicao_aprovada_nao_clica(self):
+        porta = self.porta()
+        self.agente._porta = porta
+        self.respostas[:] = [FRASE_CONFIRMACAO]
+        resposta = porta.propor(et.NOME_FERRAMENTA, {
+            "tipo": "clicar", "janela": self.entrada.janela[1], "identificador": "42", "x": "5", "y": "5"})
+        self.assertEqual(resposta["resultado"]["feito"], "nada")
+        self.assertEqual(self.entrada.feito, [])
+
+
+class TestCapturaSoDaJanela(Base):
+    """M3 (22a): sem a janela escolhida em frente, igual e parada, nada é enviado e nada fica na memória."""
+
+    def conferir_que_nada_saiu(self, texto, trecho):
+        self.assertIn(trecho, texto)
+        self.assertEqual(self.enviados, [])
+        self.assertFalse(self.obs.tem_captura())
+        self.assertEqual(self.entrada.feito, [])
+
+    def durante_a_captura(self, mudar):
+        capturar = self.obs._capturar
+
+        def capturar_e_mudar(caixa=None):
+            imagem = capturar(caixa)
+            mudar()
+            return imagem
+        self.obs._capturar = capturar_e_mudar
+
+    def test_outra_janela_em_frente_nem_captura(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.janela = (9, "Conversa particular")
+        self.passar_o_tempo()
+        self.conferir_que_nada_saiu(self.agir(porta), "não voltou")
+        self.assertEqual(self.caixas, [])
+
+    def test_mesma_janela_com_outro_titulo_nem_captura(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.janela = (42, "Outra aba do navegador")
+        self.conferir_que_nada_saiu(self.agir(porta), "título")
+        self.assertEqual(self.caixas, [])
+
+    def test_janela_minimizada_nem_captura(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.caixa = (0, 0, 0, 0)
+        self.conferir_que_nada_saiu(self.agir(porta), "minimizada")
+        self.assertEqual(self.caixas, [])
+
+    def test_mudanca_durante_a_captura_apaga_a_imagem(self):
+        mudancas = {
+            "saiu da frente": ("janela", (9, "Conversa particular")),
+            "título": ("janela", (42, "Outra aba do navegador")),
+            "se moveu": ("caixa", (10, 0, 1930, 1080)),
+        }
+        for trecho, (campo, valor) in mudancas.items():
+            with self.subTest(trecho=trecho):
+                self.setUp()
+                porta = self.porta()
+                self.escolher(porta)
+                self.durante_a_captura(lambda: setattr(self.entrada, campo, valor))
+                self.conferir_que_nada_saiu(self.agir(porta), trecho)
+                self.assertEqual(len(self.caixas), 1)
+
+    def test_freio_durante_a_captura_apaga_a_imagem(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.durante_a_captura(porta.acionar_freio)
+        self.conferir_que_nada_saiu(self.agir(porta), "Freio")
+
+    def test_falha_da_captura_e_explicada(self):
+        porta = self.porta()
+        self.escolher(porta)
+
+        def quebra(caixa=None):
+            raise OSError("sem tela")
+        self.obs._capturar = quebra
+        self.conferir_que_nada_saiu(self.agir(porta), "Não consegui capturar")
+
+    def test_titulo_nao_vai_para_a_auditoria_sem_pedido_de_envio(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.entrada.caixa = (0, 0, 0, 0)
+        self.agir(porta)
+        with open(self.auditoria, encoding="utf-8") as arquivo:
+            texto = arquivo.read()
+        self.assertIn(et.NOME_CAPTURAR, texto)
+        self.assertNotIn("Bloco de Notas", texto)
+
+    def test_ctrl_c_na_espera_so_desiste_do_pedido(self):
+        porta = self.porta()
+        self.escolher(porta)
+
+        def interrompe(_s):
+            raise KeyboardInterrupt
+        self.agente._dormir = interrompe
+        self.conferir_que_nada_saiu(self.agir(porta), "Interrompido")
+
+    def test_interrupcao_entre_a_captura_e_o_envio_apaga_a_imagem(self):
+        porta = self.porta()
+        self.escolher(porta)
+
+        def interrompe():
+            raise KeyboardInterrupt
+        self.obs.enviar_captura = lambda *a, **k: interrompe()
+        with self.assertRaises(KeyboardInterrupt):
+            self.agir(porta)
+        self.assertFalse(self.obs.tem_captura())
+
+
+class TestTituloEnviado(Base):
+    """B1 (22a): o título da janela sai do PC, então aparece no pedido de envio."""
+
+    def test_o_pedido_mostra_o_titulo_que_sai(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.respostas[:] = ["n"]
+        self.agir(porta)
+        pedido = [linha for linha in self.saida if str(linha).startswith("  pergunta:")]
+        self.assertEqual(pedido, ["  pergunta: «Objetivo: abrir o menu arquivo | "
+                                  "Janela: «Sem título - Bloco de Notas»»"])
+
+    def test_so_a_pergunta_leva_o_titulo(self):
+        porta = self.porta()
+        self.escolher(porta)
+        self.respostas[:] = ["s"]
+        self.agir(porta)
+        instrucao, pergunta = self.enviados[0].split("Minha pergunta: ")
+        self.assertNotIn("Bloco de Notas", instrucao)
+        self.assertIn("Bloco de Notas", pergunta)
+
+    def test_titulo_com_invisiveis_e_longo_cabe_no_portao(self):
+        # O Edge põe um espaço de largura zero no próprio nome.
+        self.entrada.janela = (42, "Página «x» - Microsoft\u200b Edge " + "a" * 200)
+        porta = self.porta()
+        self.escolher(porta)
+        self.respostas[:] = ["s"]
+        self.agir(porta, "o" * 400)
+        self.assertEqual(len(self.enviados), 1)
+        self.assertLessEqual(len(at.titulo_para_envio(self.entrada.janela[1])), at.MAX_TITULO_ENVIADO)
 
 
 class TestValidar(unittest.TestCase):
@@ -274,9 +546,17 @@ class TestFronteiras(unittest.TestCase):
     def test_entrada_recusa_fora_da_porta(self):
         e = et.EntradaWindows()
         for chamada in (lambda: e.clicar(1, 1), lambda: e.apertar(13), e.esc_apertado,
-                        e.janela_em_frente, lambda: e.codigo_da_letra("a")):
+                        e.janela_em_frente, lambda: e.retangulo(1), lambda: e.codigo_da_letra("a")):
             with self.assertRaises(porta_acao.AcaoNaoAutorizada):
                 chamada()
+
+    def test_leituras_da_janela_nao_alcancam_mouse_teclas_nem_esc(self):
+        e = et.EntradaWindows()
+        for nome in et.LEITURAS_DA_JANELA:
+            for chamada in (lambda: e.clicar(1, 1), lambda: e.apertar(13), e.esc_apertado,
+                            lambda: e.codigo_da_letra("a")):
+                with self.subTest(nome=nome), self.assertRaises(porta_acao.AcaoNaoAutorizada):
+                    porta_acao._dentro_da_autorizacao(nome, chamada)()
 
     def test_ctypes_estreito_aceita_entrada_tela_e_recusa_o_resto(self):
         texto = open(os.path.join(RAIZ, "entrada_tela.py"), encoding="utf-8").read()

@@ -175,6 +175,7 @@ REGISTRO_GOLDEN = {
     "plano_b_groq": ("leitura_externa", True, "Groq", True, False),
     "enviar_captura_tela": ("leitura_externa", True, "Ponte QUANTUM (Groq, modelo de visão)", True, False),
     "escolher_janela_tela": ("leitura", False, "", False, False),
+    "capturar_janela_tela": ("leitura", False, "", False, False),
     "acao_tela": ("irreversivel_ou_rede", True, "", True, False),
     "plano_b_ollama_nuvem": ("leitura_externa", True, "Ollama Cloud", True, False),
     "verificacao_cruzada_groq": ("leitura_externa", True, "Groq", True, False),

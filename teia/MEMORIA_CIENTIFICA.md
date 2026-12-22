@@ -90,3 +90,5 @@ v98: Aprovado: 147.456 respostas exatas e fallback verificado perto do limite. [
 v99: Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidências repetidas em árvore limpa. [Relatório](auditoria99/RELATORIO.md).
 
 v100: Consolidação aprovada: 24 checkpoints conferidos, entrada congelada e suíte final validada. [Relatório](auditoria100/RELATORIO.md).
+
+v101 (Era II, fase I): aprendizado de padrões só com textos válidos. 80,0% nas seis famílias retidas contra 67,8% dos n-gramas de caracteres; ganho de 12,2 pontos (intervalo 10,9 a 13,2) com 300 bytes medianos. Falhou em aninhamento mais profundo e em inversão sem se abster; sem `Retomada` o ganho cai a 4,7 pontos e com 30 textos perde por 17,1. Portões aprovados, módulo opcional. [Relatório](auditoria101/RELATORIO.md).

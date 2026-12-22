@@ -74,3 +74,7 @@ O novo objetivo de pesquisa é aprender linguagens sem dependência de tokeniza�
 - [Objetivo científico atualizado](OBJETIVO_CIENTIFICO.md)
 
 Este registro não equivale a autorização de iniciar v101 ou agendamento de novo lote. O estado encerrado em ESTADO_ATUAL.json continua válido para a Era I.
+
+### v101 concluída (22/12/2026)
+
+Autorizada pelo Flavio só para esta versão e encerrada com os portões cumpridos no primeiro candidato. [Relatório](auditoria101/RELATORIO.md) e [estado da Era II](ESTADO_ERA_II.json). A v102 depende de nova autorização.

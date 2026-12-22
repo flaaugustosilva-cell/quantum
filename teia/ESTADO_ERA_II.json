@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "projeto": "QUANTUM-Teia-Cognitiva",
+  "era": 2,
+  "repositorio": "quantum, pasta teia/",
+  "branch": "claude/project-thread-27cddo",
+  "base": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
+  "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-22T05:37:07Z",
+    "escopo": "somente a v101, em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
+    "limite": "uma versão, no máximo dois candidatos; publicar o relatório e parar"
+  },
+  "versao_concluida": 101,
+  "proxima_versao": null,
+  "fase": "encerrado",
+  "status": "concluido",
+  "candidatos_usados": 1,
+  "protocolo": {"caminho": "auditoria101/PROTOCOLO.md", "commit": "126900e2e5aa9d994424ce9a495d6631c7af793a"},
+  "candidato": {
+    "caminho": "teia1010.py",
+    "commit": "fb28c0ec1d380cf69bc3d9d36ea9c52219fa2a41",
+    "sha256": "a5fee0e69006954234c96961c888b10945b656af39973efe0c28fc5e4445a4e6"
+  },
+  "portao_tecnico": "aprovado",
+  "portao_cientifico": "aprovado, com ganho concentrado em Retomada e falhas em Aninhada e Espelho",
+  "testes_nativos_aprovados": 299,
+  "testes_python_aprovados": 293,
+  "testes_python_ignorados": 6,
+  "ultimo_relatorio": "auditoria101/RELATORIO.md",
+  "proxima_acao": "pedir ao Flavio autorização própria antes de qualquer v102",
+  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)"
+}

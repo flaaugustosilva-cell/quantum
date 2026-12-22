@@ -64,10 +64,12 @@
    "assistente do Android 0.1 (PR 18)",
    "App: conversa livre, QUANTUM na frente e novo visual (PRs 16, 20 e 21)",
    "App sem internet e acessível (PR 17)",
+   "M01.U01 revisada (f151bec)",
    "TEIA v102 a v107 (69485c9)"
   ],
   "no_pc": "em relação a c779124, só mudam no PC a lista de pastas da auditoria do código e os dois arquivos do ícone único",
-  "nao_publica": "juntar não publica o App, não atualiza a ponte (Deploy à parte) nem instala o app do Android"
+  "nao_publica": "juntar não publica o App, não atualiza a ponte (Deploy à parte) nem instala o app do Android",
+  "testes": "QUANTUM 3630 ok (24 pulados na nuvem); App 214 ok; ponte 67 ok; TEIA 342 ok. No Windows do GitHub passaram a suíte, o verificador até a frase, a conta do guardião e o ícone único"
  },
  "componentes": {
   "quantum": {

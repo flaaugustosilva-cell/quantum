@@ -71,7 +71,7 @@ test('Q1.1 ponta a ponta: app real → ponte real → Groq simulada (roteiro de 
     await p.goto(srv.url + '#estudar');
     const antes = await registros();
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
-    await q('#modoIA').click();
+    await q('#modo').click();
 
     // Configuração: o celular gera a chave; a impressão é "colada" na ponte (aqui, no env).
     await q('#cfgUrl').fill(PONTE);
@@ -103,7 +103,7 @@ test('Q1.1 ponta a ponta: app real → ponte real → Groq simulada (roteiro de 
     assert.deepEqual(msgs2.slice(1), ['user:O que é um argumento válido?', 'assistant:Resposta 1 sobre: O que é um a', 'user:E um exemplo?']);
 
     // 3. Cancelamento: nova conversa volta a pedir prévia; cancelar não envia.
-    await q('#nova').click();
+    await apoio.menu(p, '#nova');
     await perguntar('Pergunta cancelada');
     await q('#cancelar').click();
     assert.equal(groq.chamadas.length, 2);

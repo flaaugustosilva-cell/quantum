@@ -12,6 +12,7 @@
   "README.md",
   "app/backup.js",
   "app/consulta.js",
+  "app/libras.js",
   "app/percurso.js",
   "app/universidade.js",
   "conteudo/complementos.js",
@@ -19,8 +20,12 @@
   "conteudo/percursos/LEIA-ME.md",
   "conteudo/percursos/M01.U01.js",
   "fonte/build_app.py",
+  "fonte/noturno.py",
+  "fonte/trilha.css",
   "fonte/universidade.css",
+  "fonte/visual.css",
   "manifest.webmanifest",
+  "testes/navegador/apoio.js",
   "testes/navegador/backup.test.js",
   "testes/navegador/consulta-ia.test.js",
   "testes/navegador/consulta.test.js",
@@ -37,7 +42,9 @@
   "testes/navegador/plano-dia.test.js",
   "testes/navegador/protecao-dados.test.js",
   "testes/navegador/trilha.test.js",
-  "testes/unidade/etapa03.test.js"
+  "testes/navegador/visual.test.js",
+  "testes/unidade/etapa03.test.js",
+  "testes/unidade/noturno.test.js"
  ],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",

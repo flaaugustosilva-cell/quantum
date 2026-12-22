@@ -1,6 +1,6 @@
 // Universidade Pessoal — service worker
 // Estratégia "rede primeiro": com internet, sempre pega a versão mais nova; sem internet, usa a cópia guardada.
-const CACHE = 'universidade-9629cb55ad';
+const CACHE = 'universidade-bf1cdedf41';
 const ASSETS = ["./app/consulta-aulas.js", "./app/consulta.js", "./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./app/nucleo.js", "./app/migracoes.js", "./conteudo/ids-legado.js", "./app/backup.js", "./conteudo/curriculo.js", "./conteudo/documentos.js", "./conteudo/situacao.js", "./conteudo/complementos.js", "./conteudo/caderno.js", "./conteudo/unidades/_registro.js", "./conteudo/pronuncia.js", "./conteudo/recomendacoes.js", "./app/pronuncia.js", "./app/trilha.js", "./app/escrita.js", "./vendor/hanzi-writer.min.js", "./vendor/tracos.json", "./app/revisar.js", "./app/recomendacoes.js", "./app/libras.js", "./app/universidade.js", "./conteudo/materiais-decisoes.js", "./app/materiais.js", "./app/percurso.js", "./app/conta.js", "./conteudo/unidades/M01.U01.js", "./conteudo/unidades/M01.U02.js", "./conteudo/unidades/M01.U03.js", "./conteudo/percursos/M01.U01.js"];
 
 self.addEventListener('install', e => {

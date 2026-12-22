@@ -73,6 +73,9 @@ LEITURA_PERMITIDA = (
     ("ponte", True, (".md",), ("wrangler.toml",)),
     # Etapa 02.2 (17/12/2026): processo do guardião independente (só Python, sem subpastas).
     ("guardiao", False, (".py",), ()),
+    # App do celular (22/12/2026): código Java, que as regras R1 a R4 não leem; a auditoria lê os textos
+    # e qualquer Python que um dia apareça ali.
+    ("android", True, (".py", ".pyw", ".md"), ()),
 )
 _EXTENSOES_PYTHON = (".py", ".pyw")
 # Regras que dependem do código lido (o que não foi lido deixa todas incompletas).

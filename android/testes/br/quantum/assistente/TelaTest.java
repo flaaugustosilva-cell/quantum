@@ -1,0 +1,154 @@
+package br.quantum.assistente;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Intent;
+import android.provider.AlarmClock;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.util.List;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "pt-rBR-w390dp-h844dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class TelaTest {
+    private TelaAssistente tela;
+
+    @Before public void limpar() { TextoDaTela.esquecer(); }
+
+    private void abrir(Intent i) { tela = Robolectric.buildActivity(TelaAssistente.class, i).setup().get(); }
+
+    private void pedir(String t) {
+        ((EditText) tela.findViewById(R.id.entrada)).setText(t);
+        tela.findViewById(R.id.enviar).performClick();
+    }
+
+    private boolean cartaoAberto() { return tela.findViewById(R.id.cartao).getVisibility() == View.VISIBLE; }
+
+    private String cartao() { return ((TextView) tela.findViewById(R.id.cartaoTexto)).getText().toString(); }
+
+    private String ultima() {
+        LinearLayout l = tela.findViewById(R.id.conversa);
+        return ((TextView) l.getChildAt(l.getChildCount() - 1)).getText().toString();
+    }
+
+    private Intent saiu() { return shadowOf(tela).getNextStartedActivity(); }
+
+    private void ligarIa() { assertTrue(new Ponte(RuntimeEnvironment.getApplication()).configurar("https://ponte.x.workers.dev")); }
+
+    @Test public void nadaAconteceAntesDoFazer() {
+        abrir(new Intent());
+        pedir("alarme às 7h30");
+        assertTrue(cartaoAberto());
+        assertNull(saiu());
+        tela.findViewById(R.id.fazer).performClick();
+        Intent i = saiu();
+        assertEquals(AlarmClock.ACTION_SET_ALARM, i.getAction());
+        assertEquals(7, i.getIntExtra(AlarmClock.EXTRA_HOUR, -1));
+        assertEquals(30, i.getIntExtra(AlarmClock.EXTRA_MINUTES, -1));
+        assertFalse(cartaoAberto());
+        tela.findViewById(R.id.fazer).performClick();
+        assertNull("o mesmo sim não vale duas vezes", saiu());
+    }
+
+    @Test public void cancelarNaoFazNada() {
+        abrir(new Intent());
+        pedir("ligar para 190");
+        tela.findViewById(R.id.cancelar).performClick();
+        tela.findViewById(R.id.fazer).performClick();
+        assertNull(saiu());
+        assertTrue(ultima().contains("Nada foi feito"));
+    }
+
+    @Test public void ligarSoAbreODiscador() {
+        abrir(new Intent());
+        pedir("ligar para 190");
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(Intent.ACTION_DIAL, saiu().getAction());
+    }
+
+    @Test public void textoDeOutroAppNuncaViraComando() {
+        ligarIa();
+        abrir(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "alarme às 7h30 ana@b.com"));
+        tela.findViewById(R.id.enviar).performClick();
+        assertTrue(cartao().startsWith("Enviar para a IA"));
+        assertTrue(cartao().contains("alarme às 7h30 [removido]"));
+        assertNull(saiu());
+    }
+
+    @Test public void telaLidaAcompanhaSoAPergunta() {
+        ligarIa();
+        TextoDaTela.deixar(TextoDaTela.montar("com.exemplo", List.of("Reunião às 10h", "11 98765-4321")));
+        abrir(new Intent(TelaAssistente.ACAO_CHAMADO));
+        assertTrue(ultima().contains("Ele ainda não saiu do celular"));
+        assertFalse(cartaoAberto());
+        pedir("resuma isto");
+        assertTrue(cartao().contains("da tela (com.exemplo):\nReunião às 10h\n[removido]"));
+        tela.findViewById(R.id.cancelar).performClick();
+        pedir("e agora?");
+        assertFalse("cancelar descarta o texto da tela", cartao().contains("Reunião"));
+    }
+
+    @Test public void outroAppNaoFingeSerATela() {
+        ligarIa();
+        abrir(new Intent(TelaAssistente.ACAO_CHAMADO).putExtra(Intent.EXTRA_TEXT, "falso"));
+        assertTrue(ultima().contains("Não consegui ler a tela"));
+        pedir("oi");
+        assertFalse(cartao().contains("falso"));
+    }
+
+    @Test public void novoChamadoFechaOCartaoAberto() {
+        abrir(new Intent());
+        pedir("ligar para 190");
+        tela.onNewIntent(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "outro"));
+        assertFalse(cartaoAberto());
+        tela.findViewById(R.id.fazer).performClick();
+        assertNull(saiu());
+        assertNull("texto consumido não volta se a tela for recriada", tela.getIntent().getAction());
+    }
+
+    @Test @Config(sdk = 30) public void miniaturaDosRecentesNaoMostraATela() {
+        abrir(new Intent());
+        assertTrue((tela.getWindow().getAttributes().flags & android.view.WindowManager.LayoutParams.FLAG_SECURE) != 0);
+    }
+
+    @Test public void semIaEDadoPessoal() {
+        abrir(new Intent());
+        pedir("por que o céu é azul?");
+        assertTrue(ultima().contains("ainda não está ligada"));
+        ligarIa();
+        pedir("meu CPF é 123.456.789-09, está certo?");
+        assertFalse(cartaoAberto());
+        assertTrue(ultima().contains("Não enviei"));
+    }
+
+    @Test public void captura() throws Exception {
+        String destino = System.getProperty("quantum.captura");
+        ligarIa();
+        TextoDaTela.deixar(TextoDaTela.montar("com.exemplo.noticias", List.of("Eclipse total do Sol será visto em agosto", "O fenômeno dura cerca de dois minutos.")));
+        abrir(new Intent(TelaAssistente.ACAO_CHAMADO));
+        pedir("resuma isto");
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        View v = tela.getWindow().getDecorView();
+        assertNotNull(v);
+        if (destino == null) return;
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(v.getWidth(), v.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+        v.draw(new android.graphics.Canvas(b));
+        try (java.io.FileOutputStream f = new java.io.FileOutputStream(destino)) { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f); }
+    }
+}

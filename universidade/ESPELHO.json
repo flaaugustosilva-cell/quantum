@@ -19,6 +19,7 @@
   "fonte/build_app.py",
   "fonte/universidade.css",
   "testes/navegador/m01u01-v2.test.js",
+  "testes/navegador/resumo-dia.test.js",
   "testes/navegador/trilha.test.js",
   "testes/unidade/etapa03.test.js"
  ],

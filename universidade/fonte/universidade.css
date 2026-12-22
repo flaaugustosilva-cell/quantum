@@ -117,6 +117,11 @@ body {background:#eaeef6;color:#192039}
 .up-pela b {color:#293350}
 /* Plano do dia (17/12/2026) */
 .up-hoje .es-row {flex-wrap:wrap;gap:8px}
+/* Resumo do dia (22/12/2026): linha com texto à esquerda e um botão à direita */
+.up-res {border-left:4px solid #c7d2fe;border-top:0;padding:4px 0 4px 12px;margin:6px 0}
+.up-res-rev,.up-res-cartoes,.up-res-idioma {border-left-color:#fdba74}
+.up-res .es-btn {flex:none}
+.up-res-tempo {margin-top:8px}
 .up-bloco {display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px}
 .up-bloco small {display:block;font-size:12px;color:#596782;margin-top:2px}
 .up-check {width:30px;height:30px;min-width:30px;border:2px solid #8f88c9;border-radius:50%;background:#fff;color:#fff;font-weight:700;line-height:1}

@@ -837,7 +837,9 @@
 
   // ---------------------------------------------------------------- PLANO DO DIA (estudo diário)
   const unidadeDoDia = () => (PC && PC.lista().length) ? PC.continuar().cod : (S.unAberta && unidadeDoc(S.unAberta)) ? S.unAberta : ((SIT && SIT.retomada && SIT.retomada.unidade) || 'M01.U03');
-  const cartoesDevidos = () => { const agora = Date.now(); return Object.values(S.srs || {}).filter(x => x && x.due <= agora).length; };
+  // Só cartões que ainda existem no conteúdo: é o que a tela Revisar consegue abrir.
+  const cartoesDevidos = () => { const agora = Date.now(); return allCards().filter(c => S.srs[c.id] && S.srs[c.id].due <= agora).length; };
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
   const diasDesde = iso => { if (!validIso(iso)) return null; const [y, m, d] = iso.split('-').map(Number), [y2, m2, d2] = today().split('-').map(Number);
     return Math.round((new Date(y2, m2 - 1, d2) - new Date(y, m - 1, d)) / 86400000); };
   // P0: a data vem também do registro de proteção (cópias salvas em Idiomas ou Recomendações contam).
@@ -855,18 +857,55 @@
     Object.values(S.un).forEach(r => { rev += (r.revisoes || []).filter(v => v.data === d).length;
       Object.values(r.aval || {}).forEach(h => { aval += h.filter(a => a.data === d).length; }); });
     const itens = [];
-    if (rev) itens.push(`${rev} revisão${rev > 1 ? 'ões' : ''} de unidade registrada${rev > 1 ? 's' : ''}`);
-    if (aval) itens.push(`${aval} avaliação${aval > 1 ? 'ões' : ''} com evidência`);
+    if (rev) itens.push(`${plural(rev, 'revisão', 'revisões')} de unidade registrada${rev > 1 ? 's' : ''}`);
+    if (aval) itens.push(`${plural(aval, 'avaliação', 'avaliações')} com evidência`);
     if (S.diario[d]) itens.push('síntese do dia salva');
     return itens;
   }
+  // Resumo do dia (22/12/2026): o que revisar e estudar hoje, sem escolher nada antes. Só lê os registros que já
+  // existem (agenda de revisões, cartões, trilha e idiomas); não grava nada nem calcula agenda própria.
+  const MAX_REVISOES = 3;
+  function idiomasDevidos() {
+    if (!T.VOCAB || !T.isDue || !T.LESSONS) return [];
+    const ids = [...new Set(T.LESSONS.flatMap(l => T.lessonById(l.id).vocab))].filter(id => T.VOCAB[id]); // as mesmas palavras de "Todas as aulas"
+    return [['en', 'Inglês'], ['zh', 'Mandarim']].map(([lang, nome]) => ({ lang, nome, n: ids.filter(id => T.VOCAB[id][lang] && T.isDue(id, lang)).length })).filter(x => x.n);
+  }
+  function proximaRevisao() {
+    const datas = Object.entries(S.un).map(([cod, r]) => ({ cod, data: r.proxima }))
+      .concat(PC ? PC.lista().filter(p => p.estado !== 'piloto').map(p => ({ cod: p.codigo, data: window.UPPercurso.leRegistro(S, p).proxima })) : []);
+    return datas.filter(x => validIso(x.data) && x.data > today()).sort((a, b) => a.data.localeCompare(b.data))[0] || null;
+  }
+  function linhasResumo() {
+    const linha = (tipo, titulo, detalhe, acao) => `<div class="es-mrow up-res up-res-${tipo}"><div><b>${esc(titulo)}</b><small>${esc(detalhe)}</small></div>
+      <button class="es-btn es-ghost es-sm" ${acao} aria-label="${esc(`Abrir: ${titulo}`)}">Abrir</button></div>`;
+    const rev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima)), nc = cartoesDevidos(), out = [];
+    rev.slice(0, MAX_REVISOES).forEach(({ cod, r, trilha }) => {
+      const n = diasDesde(r.proxima), doc = unidadeDoc(cod);
+      out.push(linha('rev', `Revisar ${cod}`, `${doc ? doc.titulo + ' · ' : ''}${n > 0 ? 'prevista para ' + fmtDate(r.proxima) : 'marcada para hoje'}`,
+        trilha ? `data-es="pc-abrir" data-v="${esc(cod)}" data-p=""` : `data-es="abrir-un" data-v="${esc(cod)}"`));
+    });
+    if (rev.length > MAX_REVISOES) out.push(`<p class="es-muted">E mais ${plural(rev.length - MAX_REVISOES, 'revisão', 'revisões')}. Comece pelas de cima.</p>`);
+    if (nc) out.push(linha('cartoes', plural(nc, 'cartão para lembrar', 'cartões para lembrar'), 'Responda sem consultar', 'data-es="hoje-cartoes"'));
+    idiomasDevidos().forEach(x => out.push(linha('idioma', `${x.nome}: ${plural(x.n, 'cartão', 'cartões')}`, 'Palavras para revisar hoje', `data-es="hoje-idioma" data-v="${x.lang}"`)));
+    if (!out.length) {
+      const px = proximaRevisao();
+      out.push(`<p class="es-muted up-res-livre">Nada para revisar hoje.${px ? ` Próxima revisão: ${esc(px.cod)}, em ${fmtDate(px.data)}.` : ''}</p>`);
+    }
+    const c = PC && PC.lista().length ? PC.continuar() : null, cod = unidadeDoDia(), p = c && PC.porCod(cod), passo = p && c.passo ? p.passos.find(s => s.id === c.passo) : null;
+    const detalhe = passo ? `Próxima etapa: ${passo.titulo} · ${passo.duracao} min` : p ? 'Etapas concluídas. Veja o acompanhamento.' : c ? 'Trilha em preparação' : (unidadeDoc(cod) || {}).titulo || '';
+    out.push(linha('estudar', `Estudar ${cod}`, detalhe, 'data-es="hoje-ir" data-v="aula"'));
+    return out.join('');
+  }
   function viewPlanoHoje() {
     const h = S.hoje, ativo = h && h.data === today() && PLANO_DIA[h.modo];
-    if (!ativo) return `<section class="es-card up-hoje"><div class="es-row es-between"><h2 class="es-h2">Plano de hoje</h2>
+    if (!ativo) return `<section class="es-card up-hoje"><div class="es-row es-between"><h2 class="es-h2">Hoje</h2><span class="es-muted">${DIAS[new Date().getDay()]}, ${fmtDate(today()).slice(0, 5)}</span></div>
+      <div class="es-mini">${linhasResumo()}</div>
+      <div class="es-row es-between up-res-tempo"><span class="es-muted">Quanto tempo você tem?</span>
       <div class="es-row"><button class="es-chip" data-es="hoje-modo" data-v="3h">3 horas</button><button class="es-chip" data-es="hoje-modo" data-v="1h">1 hora</button></div></div>${avisoCopia()}</section>`;
     const blocos = PLANO_DIA[h.modo], feitos = new Set(h.feitos), cod = unidadeDoDia();
     const devU = revisoesDevidas().length, devC = cartoesDevidos();
-    const detalhe = { revisar: devU ? `${devU} revisão${devU > 1 ? 'ões' : ''} de unidade devida${devU > 1 ? 's' : ''}.` : devC ? `${devC} cartão${devC > 1 ? 'ões' : ''} para revisar.` : 'Nada vencido: recorde a última aula sem consultar.',
+    const detalhe = { revisar: devU ? `${plural(devU, 'revisão', 'revisões')} de unidade devida${devU > 1 ? 's' : ''}.` : devC ? `${plural(devC, 'cartão', 'cartões')} para revisar.` : 'Nada vencido: recorde a última aula sem consultar.',
+      idiomas: idiomasDevidos().map(x => `${x.nome}: ${plural(x.n, 'cartão', 'cartões')} para revisar.`).join(' '),
       aula: `${cod}${unidadeDoc(cod) ? ' · ' + unidadeDoc(cod).titulo : ''}` };
     const rotulo = { revisar: devU ? 'Abrir a revisão' : 'Revisar', aula: PC && PC.lista().length ? 'Abrir a trilha' : 'Abrir a aula', praticar: 'Praticar', atividades: 'Atividades', idiomas: 'Abrir Idiomas', sintese: '' };
     const linhas = blocos.map(([n, m, d, tipo], i) => `<div class="es-mrow up-bloco${feitos.has(i) ? ' up-feito' : ''}">
@@ -1116,6 +1155,12 @@
       S.hoje = { data: today(), modo: el.dataset.v === '1h' ? '1h' : '3h', feitos: [] };
       save(); render(); if (mesmoDia) toast('Plano trocado; as marcas de hoje recomeçaram.');
     }
+    else if (a === 'hoje-cartoes') { S.filtro = 'all'; irPara('exercicios', 'revisar'); } // o número do resumo conta todos os cartões
+    else if (a === 'hoje-idioma') {
+      Object.assign(T.state, { activeLessonId: 'all', activeTab: 'vocab' });
+      if (window.__libras) window.__libras.ativar(el.dataset.v); else T.state.targetLang = el.dataset.v; // sai de Libras e marca o idioma
+      T.saveState(); setMode('idiomas');
+    }
     else if (a === 'hoje-feito') {
       const i = +el.dataset.v, f = new Set(S.hoje.feitos || []);
       f.has(i) ? f.delete(i) : f.add(i); S.hoje.feitos = [...f].sort((x, y) => x - y); save(); render();
@@ -1134,6 +1179,14 @@
       else if (tipo === 'idiomas') setMode('idiomas');
     }
     else if (a === 'restaurar') window.UPBackup.escolherArquivo();
+  });
+  // App deixado aberto de um dia para o outro: ao voltar, o resumo é refeito com a data nova (sem tirar um texto não salvo).
+  let diaNaTela = today();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || diaNaTela === today() || S.mode !== 'estudos' || !main.querySelector('.up-hoje')) return;
+    const campo = document.getElementById('hj-sintese');
+    if (campo && campo.value.trim() !== (S.diario[diaNaTela] || '')) return;
+    diaNaTela = today(); render();
   });
   main.addEventListener('change', e => {
     const ei = e.target.closest('[data-esi="voz"]');

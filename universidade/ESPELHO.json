@@ -10,6 +10,7 @@
  "pendentes": [
   "CHANGELOG.md",
   "app/backup.js",
+  "app/consulta.js",
   "app/percurso.js",
   "app/universidade.js",
   "conteudo/complementos.js",
@@ -18,6 +19,8 @@
   "conteudo/percursos/M01.U01.js",
   "fonte/build_app.py",
   "fonte/universidade.css",
+  "manifest.webmanifest",
+  "testes/navegador/conversa-livre.test.js",
   "testes/navegador/m01u01-v2.test.js",
   "testes/navegador/trilha.test.js",
   "testes/unidade/etapa03.test.js"

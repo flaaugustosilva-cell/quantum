@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## Botão Q · conversa livre e atalho no ícone (22/12/2026)
+
+- **IA online → Conversa livre**: pergunte sobre qualquer assunto, sem escolher aula. Vai só a pergunta (até 2.000 letras),
+  a conversa em curso e a imagem, se houver. Trocar entre aula e conversa livre começa uma conversa nova.
+- **Atalho no Android**: segure o ícone do app e toque em "Conversar com o QUANTUM" (endereço `./#quantum`).
+- A prévia antes de enviar e a pausa durante "Revisar (sem consultar)" continuam iguais. A ponte não mudou.
+
 ## M01.U01 · piloto v2 com o conteúdo auditado (21/12/2026)
 
 - A trilha da M01.U01 traz o caderno novo, auditado: diagnóstico, aula em 5 blocos + fundamentos (cada bloco abre depois

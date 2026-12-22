@@ -88,6 +88,8 @@ test('Resumo do dia: palavras vencidas abrem a revisão do idioma certo, mesmo c
       T.state.srs[id + ':zh'] = { ef: 2.5, int: 1, reps: 1, lapses: 0, due: 1, last: 1 }; T.saveState(); });
     await p.reload(); await p.locator('.up-hoje').waitFor();
     assert.deepEqual(await p.locator('.up-res-idioma b').allInnerTexts(), ['Mandarim: 1 cartão']);
+    // O exercício (som, fala ou escrita) é sorteado, e o de som não cita o idioma: fixa o sorteio.
+    await p.evaluate(() => { Math.random = () => 0.5; });
     await p.locator('.up-res-idioma button').click();
     const T = await p.evaluate(() => { const s = window.__trilingua.state; return [s.targetLang, s.activeTab, s.activeLessonId, window.__libras.ativo()]; });
     assert.deepEqual(T, ['zh', 'vocab', 'all', false]);

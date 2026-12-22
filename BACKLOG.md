@@ -69,7 +69,7 @@ pedidas pela auditoria de marco nº 2 (tarefas 22b a 22g, Fase 7).
 | 8 | **Fato atual vira proposta de pesquisa:** caso novo no roteiro; meta 90% em 2 rodadas | investigar / proposta | 6 → nível 2 | 55%–75%; alto | Sonnet médio; Flavio mede |
 | 9 | **`analisar` local com saída estruturada** (T21l; desenho em `docs/t21l_desenho_saida_estruturada.md`). Se reprovar 3 vezes, a via passa a ser a 10 | compreender / observação | 4 local → nível 2 | 40%–60%; alto | Sonnet alto; revisão Opus alto |
 | 10 | **`analisar nuvem` com s/n** no lugar da frase longa, só texto público. **Parada** (decisão B) | agir / execução autorizada | 6, 8 | 70%–85%; alto | Desenho Opus alto; código Sonnet médio |
-| 11 | **`ler` e `biblioteca` como fonte do `analisar`** (T21 fase 2), com limpeza do texto de PDF | compreender / observação | 7 → nível 2 | 50%–70%; médio a alto | Desenho Opus alto; código Sonnet alto |
+| 11 | **`ler` como fonte do `analisar` local**, com limpeza do texto de PDF (`docs/item11_ler_no_analisar.md`). A parte B espera a medição da 9 | compreender / observação | 7 → nível 2 | 50%–70%; médio a alto | Desenho Opus alto; código Sonnet alto |
 
 ### Fase 3 — Memória que muda a resposta
 
@@ -77,7 +77,7 @@ pedidas pela auditoria de marco nº 2 (tarefas 22b a 22g, Fase 7).
 |---|---|---|---|---|---|
 | 12 | **Limite de tamanho por mensagem no contexto**, com aviso ao cortar | compreender / observação | 17 | 85%–95%; baixo a médio | Sonnet médio |
 | 13 | **Fatos e preferências além do nome:** `lembre que …`, `esqueça …`; origem e data; só no contexto local. **Parada** (decisão D) | aprender / execução autorizada | 17 | 65%–80%; alto | Desenho Opus alto; código Sonnet alto |
-| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
+| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" (`docs/item14_memoria_relevante.md`). Antes: contar no PC, 12 e 16; com menos de 20 pares, a 15 vem antes | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
 
 ### Fase 4 — Verificar o modo local
 
@@ -105,7 +105,7 @@ Chances são julgamento, com poucos casos parecidos no histórico.
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada". **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
+| 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada" (desenho em `docs/item21_auditoria_encadeada.md`; fase 2 junto com a 22c). **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
 | 22b | **Reconhecer o programa da janela** no `agir` (M4). **Parada** (amplia o `ctypes`) | agir, verificar / observação | 10 | 65%–80%; alto | Desenho e revisão Opus alto; código Sonnet alto |
 | 22c | **Guardião que presta contas** (M5, M6, B4, B5, B6) | verificar / observação | 10 | 75%–90%; alto | Sonnet alto; revisão Opus alto |
 | 22d | **`desfazer` depois de reiniciar** (M7) | agir / execução autorizada | 10 | 70%–85%; médio | Sonnet alto; revisão Opus alto |

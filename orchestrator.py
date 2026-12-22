@@ -5,7 +5,12 @@ import re
 import unicodedata
 
 from ai_engine import ErroProvedor
-from calculator import avaliar_expressao
+from calculator import (
+    avaliar_expressao,
+    eh_chamada_cientifica,
+    fontes_das_constantes,
+    preparar_expressao,
+)
 from web_search import pesquisar_web
 
 
@@ -332,6 +337,9 @@ class Orchestrator:
             except ValueError:
                 # Inteiros enormes excedem o limite de conversão para texto.
                 resposta = _ERRO_RESULTADO_GRANDE
+            fontes = fontes_das_constantes(expressao)
+            if fontes and not resposta.startswith("Erro"):
+                resposta = f"{resposta}\n{fontes}"
             return {
                 "success": True,
                 "tool": "calculator",
@@ -387,13 +395,15 @@ class Orchestrator:
             return False
 
         try:
-            expressao = ast.parse(texto, mode="eval").body
+            expressao = ast.parse(preparar_expressao(texto), mode="eval").body
         except Exception:
             return False
 
         if isinstance(expressao, ast.Constant):
             return texto.startswith("(") and texto.endswith(")")
-        return isinstance(expressao, (ast.BinOp, ast.UnaryOp))
+        return isinstance(
+            expressao, (ast.BinOp, ast.UnaryOp)
+        ) or eh_chamada_cientifica(expressao)
 
     @staticmethod
     def _erro(tool, erro):

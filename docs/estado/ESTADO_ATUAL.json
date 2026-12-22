@@ -3,7 +3,7 @@
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-22",
  "substitui": "ESTADO_ATUAL.json e CONTEXTO_ATIVO.md do ramo claude/integracao-m2 (867d27d), parados em 21/12/2026",
- "tarefa": "integracao-das-frentes-de-22-12",
+ "tarefa": "reuniao-dos-prs-pendentes",
  "codigo_avaliado": {
   "ramo": "claude/repositorio-unico",
   "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
@@ -55,6 +55,20 @@
   "ci": "ver o PR deste ramo",
   "no_pc": "muda o guardião: rodar ferramentas\\preparar-conta-guardiao.ps1 depois de juntar"
  },
+ "reuniao": {
+  "ramo": "claude/project-thread-5vzqel",
+  "base": "claude/integracao-segunda-leva em c779124, que contém d4aca58",
+  "estado": "pronta, fora da main; uma frase só, a do último commit deste ramo, libera tudo. c779124 continua congelada como reserva",
+  "inclui": [
+   "ícone único no PC (PR 19)",
+   "assistente do Android 0.1 (PR 18)",
+   "App: conversa livre, QUANTUM na frente e novo visual (PRs 16, 20 e 21)",
+   "App sem internet e acessível (PR 17)",
+   "TEIA v102 a v107 (69485c9)"
+  ],
+  "no_pc": "em relação a c779124, só mudam no PC a lista de pastas da auditoria do código e os dois arquivos do ícone único",
+  "nao_publica": "juntar não publica o App, não atualiza a ponte (Deploy à parte) nem instala o app do Android"
+ },
  "componentes": {
   "quantum": {
    "pasta": ".",
@@ -65,7 +79,7 @@
    "marco_v100": "5609403a9ad63ab00f7fb1bdf6fa462775c10402",
    "planejamento": "c74833b7e3779ea9b289b233d5fc3e7fa8a291d9",
    "checkpoint_proprio": "teia/ESTADO_ATUAL.json (marco congelado; não editar)",
-   "era_ii": "teia/ESTADO_ERA_II.json (v101)"
+   "era_ii": "teia/ESTADO_ERA_II.json (v107)"
   },
   "app": {
    "pasta": "universidade/",
@@ -83,7 +97,7 @@
   "M0": "concluído, com lacunas registradas no relatório",
   "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 feita e 22a corrigida no ramo de integração; 22b a 22f na segunda leva, sem teste no Windows; 22g só com desenho",
   "M2": "parcial: consulta às aulas publicada no App; faltam a aula de ondas (M03.U08) auditada pelo Flavio, o uso offline conferido em celular real e o contrato autenticado",
-  "M3": "iniciado: v101 da TEIA concluída no ramo de integração, com ganho em dados sintéticos; a v102 exige autorização própria do Flavio",
+  "M3": "em curso: v101 a v107 da TEIA, só em dados sintéticos; v101, v102, v104 e v105 aprovadas, v103, v106 e v107 negativas; a v108 exige autorização própria do Flavio",
   "M4": "não iniciado como marco",
   "M5": "parcial, por pacotes feitos antes do plano: P5 a P8 e P10 a P12 estão na main",
   "M6": "não iniciado",
@@ -127,21 +141,24 @@
   ]
  },
  "em_andamento": {
-  "nota": "Retrato de 22/12/2026. Nada das duas levas está na main.",
+  "nota": "Retrato de 22/12/2026. Nada das levas nem da reunião está na main.",
   "frentes": [
    "nenhuma tarefa de código aberta na nuvem sem depender do Flavio; ver BACKLOG.md"
   ]
  },
  "so_com_o_flavio": [
-  "frase do verificador para d4aca58 e, depois, para a segunda leva",
+  "testar e digitar a frase do verificador no ramo da reunião (contém as duas levas)",
   "teste do agir no Windows (22a)",
   "medições no PC: tarefas 1, 8, 9, 15 (via A) e 16",
   "tarefas de parada: 7, 10, 13, 15 (via B), 20, 21 e 22g",
-  "autorização da v102 da TEIA",
+  "autorização da v108 da TEIA",
   "aula de ondas M03.U08",
   "publicar a M01.U01 no repositório público",
   "cópia do backup num pen drive; ele contém chaves e nunca vai para a nuvem",
-  "decidir o A1 da auditoria (aprovação do guardião fora do alcance do teclado; desenho na 22g) e fazer os testes dela no Windows"
+  "decidir o A1 da auditoria (aprovação do guardião fora do alcance do teclado; desenho na 22g) e fazer os testes dela no Windows",
+  "Deploy do ponte/worker.js na Cloudflare, depois de juntar (tom da conversa livre)",
+  "testar no celular o assistente do Android 0.1 e o App sem internet, com TalkBack",
+  "sim para publicar o App sem internet (PR 17)"
  ],
  "limites": [
   "Não ler nem listar dados/, biblioteca/, notas/, dados_guardiao/ ou .env",
@@ -154,5 +171,5 @@
   "quantum PR 2: os commits já estão na main; pode ser fechado",
   "QUANTUM-Teia-Cognitiva PRs 1 e 2: do repositório antigo, sem mudanças novas"
  ],
- "proxima_acao": "Flavio testar e confirmar d4aca58 no PC. Depois de juntar, atualizar a segunda leva com a main, conferir o CI e repetir o verificador nela."
+ "proxima_acao": "Flavio testar e confirmar no PC o ramo da reunião, com uma frase só. Se algo do que é novo nele falhar, a reserva é c779124."
 }

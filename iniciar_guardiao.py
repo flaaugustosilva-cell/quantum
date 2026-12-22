@@ -16,6 +16,7 @@ Sem rede, sem subprocesso. Início manual (D1); o início automático com o Wind
 
 import threading
 
+import autorizacao
 import caminhos_dados
 import notas
 import porta_acao
@@ -73,13 +74,16 @@ class Executor:
         self._registrar_guardiao = registrar
         self._freio_guardiao = freio
 
-    def _delegada(self, ferramenta):
+    def _delegada(self, ferramenta, codigo):
+        """Categoria que cobre a ação, ou None. Gasta uma ação do teto: só chamar na hora da pergunta. `codigo` é o
+        hash da ação, o mesmo da linha dela na auditoria do portão, para ligar os dois registros (B5)."""
         if self.delegacoes is None or self._freio_guardiao is None or self._freio_guardiao.is_set():
             return None
         try:
             categoria = self.delegacoes.usar(ferramenta)
             if categoria is not None:
-                self._registrar_guardiao("delegacao_usada", {"ferramenta": ferramenta, "categoria": categoria})
+                self._registrar_guardiao("delegacao_usada", {"ferramenta": ferramenta, "categoria": categoria,
+                                                               "codigo": codigo})
             return categoria
         except Exception:
             return None                              # falha fechada: a pergunta vai ao Flavio
@@ -87,13 +91,14 @@ class Executor:
     def _ler(self, pergunta):
         linhas = getattr(self._local, "linhas", None) or []
         self._local.linhas = []
-        categoria = getattr(self._local, "delegada", None)
+        cancelado = getattr(self._local, "cancelado", None) or threading.Event()
+        # B4 (22c): o portão só pergunta depois de validar e simular; pedido inválido não gasta o teto.
+        delegavel, self._local.delegavel = getattr(self._local, "delegavel", None), None    # vale para UMA pergunta só
+        categoria = self._delegada(*delegavel) if delegavel and not cancelado.is_set() else None
         if categoria is not None:
-            self._local.delegada = None              # vale para UMA pergunta só
             for linha in linhas + [pergunta, "Aprovado por delegação (%s)." % categoria]:
                 self._terminal.escrever(linha)
             return "sim"
-        cancelado = getattr(self._local, "cancelado", None) or threading.Event()
         return self._terminal.perguntar("\n".join(linhas + [pergunta]), cancelado, self._tempo_pergunta)
 
     def _rodar(self, cancelado, chamada):
@@ -106,12 +111,13 @@ class Executor:
                 self._terminal.escrever(linha)
             self._local.linhas = None
             self._local.cancelado = None
-            self._local.delegada = None
+            self._local.delegavel = None
 
     def executar(self, pedido, cancelado):
-        self._local.delegada = self._delegada(pedido["ferramenta"])
+        argumentos = dict(pedido["argumentos"])
+        self._local.delegavel = (pedido["ferramenta"], autorizacao.hash_acao(pedido["ferramenta"], argumentos))
         dados = self._rodar(cancelado, lambda: self.porta.propor(
-            pedido["ferramenta"], dict(pedido["argumentos"]), motivo=pedido["motivo"], risco=pedido["risco"]))
+            pedido["ferramenta"], argumentos, motivo=pedido["motivo"], risco=pedido["risco"]))
         self._guardar_recibo(pedido["ferramenta"], dados)
         return dados
 
@@ -167,7 +173,19 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
                           avisar=terminal.escrever, aprovar=executor.aprovar,
                           sid_cliente=dacl.ler_sid_cliente(pasta))
     executor.ligar_delegacoes(D.Delegacoes(pasta), guardiao.auditoria.registrar, guardiao.freio)
-    terminal.ao_comando = lambda linha: D.interpretar_comando(linha, executor.delegacoes)
+
+    def registrar(tipo, dados):
+        try:
+            guardiao.auditoria.registrar(tipo, dados)
+            return True
+        except A.ErroAuditoria:
+            return False
+
+    def comando(linha):
+        if linha.casefold().split() == ["conferir", "auditoria"]:
+            return A.texto_da_conferencia(guardiao.auditoria.conferir())
+        return D.interpretar_comando(linha, executor.delegacoes, registrar)
+    terminal.ao_comando = comando
     return guardiao, executor
 
 

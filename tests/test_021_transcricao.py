@@ -27,8 +27,8 @@ REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0-r2.txt"
 # classificação do relatório; nada entra aqui para "fazer passar").
 MUDANCAS_INTENCIONAIS = {
     "sistema": (
-        "Versão 1.51.2 -> 1.52.0 na abertura e comandos novos na lista de comandos (o último é "
-        "'biblioteca buscar <palavras>', item 18)."),
+        "Versão 1.51.2 -> 1.52.0 na abertura e comandos novos na lista de comandos (os últimos "
+        "são 'biblioteca buscar <palavras>', item 18, e 'conferir auditoria', 22c)."),
     "parar": (
         "Revisão do Flavio, ponto 3: o aviso do freio diz que o chat continua só no modo "
         "local e que nada mais vai para a nuvem (o freio agora também bloqueia o chat "

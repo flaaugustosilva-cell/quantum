@@ -2,6 +2,7 @@
 `aprovar` do protocolo qg/2 e o caminho de leituras/transmissões da PortaGuardiao). Sem rede: pipe local numa
 pasta temporária (`AF_UNIX`) ou `AF_PIPE` com nome aleatório no Windows; ferramentas falsas."""
 
+import json
 import os
 import queue
 import tempfile
@@ -256,6 +257,40 @@ class TestPontaAPonta(unittest.TestCase):
         r = self.abrir().propor("criar_nota", {"nome": "aula", "conteudo": "oi"})
         self.assertEqual((r["decisao"], r["estado_execucao"]), ("negada", "nao_iniciada"))
         self.assertEqual(self.notas_criadas, [])
+
+    # --- 22c: o guardião presta contas ------------------------------------------------------------
+    def eventos(self, tipo):
+        with open(os.path.join(self.pasta, A.ARQUIVO), encoding="utf-8") as f:
+            return [e for e in map(json.loads, f) if e["tipo"] == tipo]
+
+    def test_delegacao_registrada_e_pedido_invalido_nao_gasta_o_teto(self):
+        self.subir()
+        comando = self.roteiro.terminal.ao_comando
+        self.assertIn("Delegado", comando("delegar notas.criar 1 1"))
+        self.assertEqual([e["teto"] for e in self.eventos("delegacao_concedida")], [1])
+        porta = self.abrir()
+        self.assertFalse(porta.propor("criar_nota", {"nome": "aula"})["executada"])        # a simulação falha
+        self.assertIn("0/1", comando("delegacoes"))
+        r = porta.propor("criar_nota", {"nome": "aula", "conteudo": "oi"})
+        self.assertTrue(r["executada"])
+        self.assertIn("1/1", comando("delegacoes"))
+        self.assertEqual([e["codigo"] for e in self.eventos("delegacao_usada")], [r["hash"]])
+        comando("revogar tudo")
+        self.assertEqual(len(self.eventos("delegacao_revogada")), 1)
+
+    def test_conferir_no_guardiao_e_aviso_ao_abrir(self):
+        self.subir()
+        self.assertIn("Nenhuma alteração", self.roteiro.terminal.ao_comando("Conferir  Auditoria"))
+        self.guardiao.parar()
+        self.guardiao = None
+        caminho = os.path.join(self.pasta, A.ARQUIVO)
+        with open(caminho, encoding="utf-8") as f:
+            texto = f.read()
+        with open(caminho, "w", encoding="utf-8") as f:
+            f.write(texto.replace('"pid"', '"pib"', 1))
+        self.roteiro.fila.put("sair")
+        self.subir()
+        self.assertIn("ATENÇÃO, auditoria do guardião: encadeamento", self.roteiro.texto())
 
     # --- leitura externa: o guardião pergunta, o agente executa ----------------------------------
     def test_leitura_externa_aprovada_no_guardiao(self):

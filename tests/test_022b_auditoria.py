@@ -294,6 +294,14 @@ class TestRecibos(BaseTemp):
         with self.assertRaises(A.ErroAuditoria):
             r.guardar(recibo())
 
+    def test_nota_recriada_depois_de_desfeita_ganha_recibo(self):
+        """B6 (22c): a mesma nota tem o mesmo código; o recibo já usado dá lugar ao novo."""
+        r = A.Recibos(self.pasta)
+        r.guardar(recibo())
+        r.marcar(recibo()["codigo"], "desfeito")
+        r.guardar(recibo())
+        self.assertEqual([p["codigo"] for p in r.pendentes()], [recibo()["codigo"]])
+
     def test_validacao_fechada(self):
         ruins = [
             recibo(caminho="/home/x/notas/a.md"),

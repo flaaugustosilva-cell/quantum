@@ -6,6 +6,7 @@ import os
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 from guardiao import auditoria as A
 from guardiao import delegacao as D
@@ -26,6 +27,7 @@ class TestDelegacoes(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.relogio = Relogio()
+        self.eventos = []
         self.d = D.Delegacoes(self.tmp.name, agora=self.relogio)
 
     def tearDown(self):
@@ -93,13 +95,40 @@ class TestDelegacoes(unittest.TestCase):
                     f.write(texto)
                 self.assertIsNone(self.d.usar("criar_nota"))
 
+    def anotar(self, tipo, dados):
+        self.eventos.append((tipo, dados))
+        return True
+
+    def comando(self, linha, registrar=None):
+        return D.interpretar_comando(linha, self.d, registrar or self.anotar)
+
     def test_comandos_do_terminal(self):
-        self.assertIn("Delegado", D.interpretar_comando("delegar notas.criar 7 3", self.d))
-        self.assertIn("1/3", D.interpretar_comando("delegacoes", self.d).replace("0/3", "1/3"))
-        self.assertIn("Recusado", D.interpretar_comando("delegar seguranca 7 3", self.d))
-        self.assertIn("Uso", D.interpretar_comando("delegar notas.criar sete 3", self.d))
-        self.assertEqual(D.interpretar_comando("revogar tudo", self.d), "Revogadas: 1.")
-        self.assertIsNone(D.interpretar_comando("outra coisa", self.d))
+        self.assertIn("Delegado", self.comando("delegar notas.criar 7 3"))
+        self.assertIn("0/3", self.comando("delegacoes"))
+        self.assertIn("Recusado", self.comando("delegar seguranca 7 3"))
+        self.assertIn("Uso", self.comando("delegar notas.criar sete 3"))
+        self.assertEqual(self.comando("revogar segredo-digitado"), "Revogadas: 0.")
+        self.assertEqual(self.comando("revogar tudo"), "Revogadas: 1.")
+        self.assertIsNone(self.comando("outra coisa"))
+        # M5 (22c): a origem da permissão fica registrada; pedido recusado não vira concessão.
+        self.assertEqual(self.eventos, [
+            ("delegacao_concedida", {"categoria": "notas.criar", "expira": "2026-12-27T12:00:00Z", "teto": 3}),
+            ("delegacao_revogada", {"categoria": "desconhecida", "quantas": 0}),
+            ("delegacao_revogada", {"categoria": "tudo", "quantas": 1})])
+
+    def test_sem_auditoria_nao_concede_mas_revoga(self):
+        def falha(tipo, dados):
+            return False
+        self.assertIn("nada foi delegado", self.comando("delegar notas.criar 7 3", falha))
+        self.assertIsNone(self.d.usar("criar_nota"))
+        self.comando("delegar notas.criar 7 3")
+        self.assertIn("não consegui registrar", self.comando("revogar tudo", falha))
+        self.assertIsNone(self.d.usar("criar_nota"))
+
+    def test_concessao_que_nao_grava_fica_registrada_como_tal(self):
+        with mock.patch.object(self.d, "_gravar", side_effect=OSError("disco")):
+            self.assertIn("nada mudou", self.comando("delegar notas.criar 7 3"))
+        self.assertEqual([tipo for tipo, _ in self.eventos], ["delegacao_concedida", "delegacao_nao_gravada"])
 
     def test_concorrencia_nao_passa_do_teto(self):
         self.d.conceder("notas.criar", 7, 10)
@@ -141,20 +170,29 @@ class TestExecutorUsaDelegacao(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ex, d, eventos, escritas = self._executor(tmp)
             d.conceder("notas.criar", 1, 1)
-            ex._local.delegada = ex._delegada("criar_nota")
+            ex._local.delegavel = ("criar_nota", "a" * 64)
             self.assertEqual(ex._ler("Criar a nota? s/n"), "sim")
             self.assertEqual(ex._ler("Outra pergunta?"), "nao")          # vale para uma pergunta só
-            self.assertEqual(eventos[0][0], "delegacao_usada")
-            ex._local.delegada = ex._delegada("criar_nota")             # teto esgotado
-            self.assertIsNone(ex._local.delegada)
+            self.assertEqual(eventos, [("delegacao_usada", {"ferramenta": "criar_nota", "categoria": "notas.criar",
+                                                            "codigo": "a" * 64})])
+            self.assertIsNone(ex._delegada("criar_nota", "b" * 64))      # teto esgotado
+
+    def test_pedido_cancelado_nao_usa_a_delegacao(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ex, d, eventos, _ = self._executor(tmp)
+            d.conceder("notas.criar", 1, 1)
+            ex._local.delegavel, ex._local.cancelado = ("criar_nota", "a" * 64), threading.Event()
+            ex._local.cancelado.set()
+            self.assertEqual(ex._ler("Criar a nota? s/n"), "nao")
+            self.assertEqual((eventos, d.listar()[0]["usadas"]), ([], 0))
 
     def test_freio_e_ferramenta_fora(self):
         with tempfile.TemporaryDirectory() as tmp:
             ex, d, eventos, _ = self._executor(tmp)
             d.conceder("notas.criar", 1, 5)
-            self.assertIsNone(ex._delegada("ler_arquivo"))
+            self.assertIsNone(ex._delegada("ler_arquivo", "a" * 64))
             ex._freio_guardiao.set()
-            self.assertIsNone(ex._delegada("criar_nota"))
+            self.assertIsNone(ex._delegada("criar_nota", "a" * 64))
             self.assertEqual(eventos, [])
 
     def test_aprovar_do_agente_nunca_usa_delegacao(self):
@@ -168,7 +206,7 @@ class TestExecutorUsaDelegacao(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ex, _, _, _ = self._executor(tmp)
             ex.delegacoes = Quebrada()
-            self.assertIsNone(ex._delegada("criar_nota"))
+            self.assertIsNone(ex._delegada("criar_nota", "a" * 64))
 
 
 class TestAuditoriaEncadeada(unittest.TestCase):
@@ -208,6 +246,36 @@ class TestAuditoriaEncadeada(unittest.TestCase):
             A.Auditoria(tmp).registrar("teste", {"n": 1})
             A.Auditoria(tmp).registrar("teste", {"n": 2})
             self.assertEqual(A.conferir_somente_leitura(tmp)["cadeia_quebrada"], [])
+
+    def test_fim_apagado_so_o_guardiao_aberto_percebe(self):
+        """M6 (22c): apagar as últimas linhas não quebra a cadeia; quem gravou sabe onde ela terminava."""
+        with tempfile.TemporaryDirectory() as tmp:
+            aud = A.Auditoria(tmp)
+            for i in range(3):
+                aud.registrar("teste", {"n": i})
+            self.assertIn("Nenhuma alteração", A.texto_da_conferencia(aud.conferir()))
+            caminho = os.path.join(tmp, A.ARQUIVO)
+            with open(caminho, "rb") as f:
+                linhas = f.read().split(b"\n")
+            with open(caminho, "wb") as f:
+                f.write(linhas[0] + b"\n")
+            self.assertIn("PROBLEMA: o fim do registro", A.texto_da_conferencia(aud.conferir()))
+            de_fora = A.texto_da_conferencia(A.conferir_somente_leitura(tmp))
+            self.assertNotIn("PROBLEMA", de_fora)
+            self.assertIn("confira também na janela do guardião", de_fora)
+            os.remove(caminho)
+            self.assertIn("PROBLEMA", A.texto_da_conferencia(aud.conferir()))
+
+    def test_texto_diz_cada_problema(self):
+        base = {"linhas": 4, "cadeia_quebrada": [], "buracos": [], "repetidos": [], "invalidas": 0,
+                "linha_final_incompleta": False, "quarentenas": []}
+        for campo, valor, trecho in (("cadeia_quebrada", [3], "encadeamento quebrado"), ("buracos", [(2, 3)], "faltam"),
+                                     ("repetidos", [2], "repetido"), ("invalidas", 1, "não são eventos")):
+            with self.subTest(campo=campo):
+                texto = A.texto_da_conferencia(dict(base, **{campo: valor}))
+                self.assertIn(trecho, texto)
+                self.assertNotIn("Nenhuma alteração", texto)
+        self.assertIn("vazio ou não encontrado", A.texto_da_conferencia(dict(base, linhas=0)))
 
     def test_campo_anterior_reservado(self):
         with tempfile.TemporaryDirectory() as tmp:

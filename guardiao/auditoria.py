@@ -224,6 +224,34 @@ def conferir_somente_leitura(pasta=PASTA_PADRAO):
     return info
 
 
+def texto_da_conferencia(info):
+    """Resultado da conferência em português, para o terminal do guardião e o do QUANTUM."""
+    if not info["linhas"] and not info["linha_final_incompleta"] and not info.get("fim_alterado"):
+        return "Registro do guardião: vazio ou não encontrado neste PC."
+    problemas = []
+    if info["cadeia_quebrada"]:
+        problemas.append("encadeamento quebrado: houve edição ou corte perto do evento %s"
+                         % ", ".join(str(n) for n in info["cadeia_quebrada"][:5]))
+    if info["buracos"]:
+        problemas.append("faltam eventos na sequência")
+    if info["repetidos"]:
+        problemas.append("há eventos com número repetido")
+    if info["invalidas"]:
+        problemas.append("%d linha(s) que não são eventos" % info["invalidas"])
+    if info.get("fim_alterado"):
+        problemas.append("o fim do registro não é o que este guardião gravou")
+    linhas = ["Registro do guardião: %d linhas." % info["linhas"]]
+    linhas += ["PROBLEMA: %s." % p for p in problemas] or ["Nenhuma alteração encontrada."]
+    if info["linha_final_incompleta"]:
+        linhas.append("A última linha está incompleta (gravação em curso ou queda); o guardião a separa ao reabrir.")
+    if info["quarentenas"]:
+        linhas.append("Pedaços guardados depois de quedas: %d." % len(info["quarentenas"]))
+    if "fim_alterado" not in info:
+        linhas.append("Daqui não dá para ver se as últimas linhas foram apagadas: confira também na janela do guardião.")
+    linhas.append("Nada foi mudado no registro.")
+    return "\n".join(linhas)
+
+
 def pid_do_guardiao(pasta=PASTA_PADRAO):
     """02.3 (P9): o `pid` do último `guardiao_inicio` da auditoria (que só o guardião isolado grava), ou None.
     Só lê."""
@@ -346,7 +374,11 @@ class Auditoria:
 
     # ------------------------------------------------------------------ leitura (comando `conferir auditoria`)
     def conferir(self):
-        info = conferir_somente_leitura(self.pasta)
+        """Como `conferir_somente_leitura`, e compara o fim do arquivo com o que este processo gravou: apagar as
+        últimas linhas não quebra a cadeia, então só quem gravou percebe (vale enquanto o guardião está aberto)."""
+        with self._trava:
+            info = conferir_somente_leitura(self.pasta)
+            info["fim_alterado"] = (info["ultimo_seq"], info["ultimo_hash"]) != (self._ultimo_seq, self._ultimo_hash)
         info["avisos"] = list(self.avisos)
         return info
 
@@ -477,8 +509,10 @@ class Recibos:
         novo = validar_recibo(recibo)
         with self._trava:
             recibos = self._ler()
-            if any(r["codigo"] == novo["codigo"] for r in recibos):
+            if any(r["codigo"] == novo["codigo"] and r["estado"] == "ativo" for r in recibos):
                 raise ErroAuditoria("código de recibo repetido")
+            # Nota idêntica recriada depois de desfeita: mesma ação, mesmo código. O recibo antigo já não serve (B6, 22c).
+            recibos = [r for r in recibos if r["codigo"] != novo["codigo"]]
             recibos.append(novo)
             ativos_perdidos = 0
             while len(recibos) > RECIBOS_MAXIMOS:

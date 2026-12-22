@@ -68,6 +68,7 @@ import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
 import triagem_link  # T31: triagem de link por regras fixas (só alerta)
 import sugestao_frase  # C4: `melhorar frase`, sugestão do modelo local só na tela
 import seguranca_pc  # T31 Leva 2: estado da proteção do Windows (só leitura de configuração)
+from guardiao import auditoria as auditoria_guardiao
 import conferir_arquivo  # T31 Leva 2: SHA-256 e tipo de um arquivo de Downloads (só leitura)
 import notas  # T29: criar uma nota nova em notas/ (alteração reversível, pelo portão)
 import sintese_nuvem  # E8: a chave SINTESE_LIBERADA é lida na hora do comando
@@ -4411,6 +4412,14 @@ class Nucleo:
                 mostrar_seguranca_pc(self.portao)
             except KeyboardInterrupt:
                 escrever("\nLeitura da proteção do Windows interrompida.\n")
+            return True
+        if entrada.casefold().split() == ["conferir", "auditoria"]:
+            # 22c (M6): só lê o registro do guardião; nada vai a modelo nem à memória.
+            try:
+                texto = auditoria_guardiao.texto_da_conferencia(auditoria_guardiao.conferir_somente_leitura())
+            except auditoria_guardiao.ErroAuditoria as erro:
+                texto = f"⚠️ {erro}."
+            escrever(f"\n{texto}\n")
             return True
         pedido_arquivo = conferir_arquivo.interpretar_comando(entrada)
         if pedido_arquivo is not None:

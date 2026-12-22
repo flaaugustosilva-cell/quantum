@@ -44,10 +44,25 @@ BLOQUEIO = (
     "cartao", "card", "credito", "debito", "cvv", "paypal", "mercado pago", "picpay", "pagamento", "pagar", "payment",
     "checkout", "carrinho", "cart", "comprar", "compra", "buy", "purchase", "pedido de compra", "finalizar pedido",
     "assinatura", "assinar plano", "subscribe", "carteira", "wallet", "cripto", "bitcoin",
+    # 22b: gerenciadores de senha e a conta gov.br.
+    "bitwarden", "keepass", "keepassxc", "keepass2", "1password", "lastpass", "dashlane", "proton pass", "nordpass",
+    "roboform", "enpass", "kwallet", "gov br",
 )
-# Janelas onde digitar + Enter executa comandos: fora da v1.
+# Janelas onde digitar + Enter executa comandos: fora da v1. O título é só a primeira barreira: um programa pode
+# usar outro. A barreira pelo programa dono da janela está desenhada em docs/item22b_programa_da_janela.md.
 JANELAS_PROIBIDAS = ("prompt de comando", "cmd exe", "powershell", "terminal", "windows terminal", "console",
-                     "executar", "run", "regedit", "editor do registro", "gerenciador de tarefas", "task manager")
+                     "executar", "run", "regedit", "editor do registro", "gerenciador de tarefas", "task manager",
+                     # 22b: outros terminais, editores com terminal dentro e a janela do guardião.
+                     "bash", "git bash", "mingw64", "mingw32", "msys", "msys2", "cygwin", "wsl", "ubuntu", "debian",
+                     "putty", "kitty", "wezterm", "alacritty", "mobaxterm", "conemu", "cmder", "pwsh",
+                     "visual studio code", "code insiders", "vscodium", "visual studio", "cursor", "windsurf",
+                     "antigravity", "pycharm", "intellij idea", "sublime text", "jupyter",
+                     "quantum exec", "quantumexec", "iniciar guardiao")
+# Título que é um programa de linha de comando ("C:\\...\\x.cmd", "python") ou um terminal Unix ("nome@maquina: ~").
+_TITULO_DE_CONSOLE = re.compile(
+    r"^\s*(?:administrador:\s*|administrator:\s*|selecionar\s+|select\s+)?"
+    r"(?:(?:[a-z]:)?[\\/].*\.(?:exe|cmd|bat|ps1|com)\b.*|(?:python|py|node|cmd)[\d.]*(?:\.exe)?|[\w.-]+@[\w.-]+:.*)\s*$",
+    re.IGNORECASE)
 
 INSTRUCOES = (
     "Esta imagem é uma captura da tela do meu computador (Windows), feita agora a meu pedido. "
@@ -86,7 +101,8 @@ def bloqueado(*textos):
 
 def janela_proibida(titulo):
     junto = " " + normalizar(titulo) + " "
-    return next((nome for nome in JANELAS_PROIBIDAS if f" {nome} " in junto), None)
+    achada = next((nome for nome in JANELAS_PROIBIDAS if f" {nome} " in junto), None)
+    return achada or ("linha de comando" if _TITULO_DE_CONSOLE.match(str(titulo or "")) else None)
 
 
 class AcaoInvalida(Exception):
@@ -352,7 +368,7 @@ class AgenteTela:
         proibida = janela_proibida(titulo)
         if proibida:
             self.janela = None
-            return f"Essa janela parece um terminal ({proibida}): o QUANTUM não digita onde comandos rodam."
+            return f"Essa janela parece um terminal, ou um programa com terminal dentro ({proibida}): o QUANTUM não digita onde comandos rodam."
         palavra = bloqueado(titulo)
         if palavra:
             self.janela = None

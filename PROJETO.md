@@ -66,7 +66,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   escolheu (`agir janela`). Cada ação (clicar num ponto, digitar até 200 caracteres sem acento, ou uma tecla da lista, sem
   Ctrl/Alt/Win) é a ferramenta `acao_tela` (`irreversivel_ou_rede`: frase a cada ação, pela porta e pelo guardião), nunca
   delegável (`tela` em `NUNCA_DELEGAVEIS`). Lista de bloqueio (senha, banco, pagamento, compras) na janela, no pedido, no alvo
-  e no texto; terminais recusados; título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam, conferidos antes do clique e de cada tecla, e a queda do guardião também para a ação; janela trocada = nada é feito.
+  e no texto; terminais, editores com terminal e a janela do guardião recusados pelo título (o programa dono ainda não é conferido: `docs/item22b_programa_da_janela.md`); título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam, conferidos antes do clique e de cada tecla, e a queda do guardião também para a ação; janela trocada = nada é feito.
   A captura (`capturar_janela_tela`, `leitura`) só acontece com a janela escolhida em frente, com o mesmo título e parada antes e depois; senão é
   apagada e nada sai. O clique só vale na posição da janela aprovada (`area`). O título enviado aparece no pedido e, como ele,
   fica na auditoria. Limite: não detecta

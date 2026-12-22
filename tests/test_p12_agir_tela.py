@@ -125,6 +125,29 @@ class TestJanela(Base):
         self.assertIn("terminal", self.escolher(self.porta()))
         self.assertIsNone(self.agente.janela)
 
+    def test_titulos_que_a_auditoria_viu_passar(self):
+        """M4 (22b): terminais, editores com terminal, o guardião e gerenciadores de senha."""
+        for titulo in ("main.py - QUANTUM - Visual Studio Code", "MINGW64:/c/Users/flavi", "flavi@PC: ~", "Ubuntu",
+                       "cmd /k C:\\QuantumExec\\iniciar.cmd (em execução como PC\\quantum-exec)",
+                       "Administrador: C:\\WINDOWS\\system32\\cmd.exe", "C:\\QuantumExec\\iniciar.cmd", "python",
+                       "C:\\Python314\\python.exe", "D:\\ferramentas\\limpar.bat", "Selecionar C:\\x\\y.exe"):
+            with self.subTest(titulo=titulo):
+                self.entrada.janela = (8, titulo)
+                self.assertIn("terminal", self.escolher(self.porta()))
+                self.assertIsNone(self.agente.janela)
+        for titulo in ("Bitwarden", "Banco.kdbx - KeePassXC", "1Password", "gov.br - Acesse sua conta"):
+            with self.subTest(titulo=titulo):
+                self.entrada.janela = (8, titulo)
+                self.assertIn("não age", self.escolher(self.porta()))
+                self.assertIsNone(self.agente.janela)
+
+    def test_janelas_comuns_continuam_aceitas(self):
+        for titulo in ("Sem título - Bloco de Notas", "Calculadora", "QUANTUM", "Aula de Python - Google Chrome",
+                       "relatorio.docx - Word", "Documentos", "Contato: ana@exemplo.com - Outlook"):
+            with self.subTest(titulo=titulo):
+                self.assertIsNone(at.janela_proibida(titulo))
+                self.assertIsNone(at.bloqueado(titulo))
+
     def test_titulo_mudou_depois_da_aprovacao_nada_e_feito(self):
         porta = self.porta()
         self.escolher(porta)

@@ -12,7 +12,7 @@
     "AGENTS.md": "de77dfadc6a89bf89ecd49b689dc7d7055aacd890b88d47e854fdf97db82f492",
     "CLAUDE.md": "dbca9f6e9f39d080270fbfa1e70c323b0e15cfec766a8ce6178c116858ef4426",
     "GEMINI.md": "922b4c0c725784ee6bc948323225b57a99c6ee74c3247e1befb1a067c83d928c",
-    "PROJETO.md": "7b665380919d69bf36ad0745b7bea53a6ca5544f6bf90d8e393cdbea6c3ae806",
+    "PROJETO.md": "21aad1ae9cb520f11aeb5c5288e2304ae147cf6f9949634f80e179dfba29c835",
     "ai_engine.py": "644f55646fca7d5ca1217af3ac376cef17a414225e4623ea515bb468de20f96f",
     "analise_nuvem.py": "74f96992f5d4840d04ab870358bf735efe55086eba3ef749a776e8c760f7ff94",
     "auditoria_codigo.py": "25cc9503342ea500e520b9b2638d369f9d3fbc850e35b504026285967999cdf6",
@@ -104,8 +104,8 @@
     "tests/test_teia_repositorio_unico.py": "a0d88649075622bdecb467db148272816369ea2638f460c7acb1324857d2e7b0",
     "tests/transcricao_021.py": "b719273ded7dc9d70ce6f384ea09b3a3aa3074c706a7117f666c9e14ef60c0fa",
     "triagem_link.py": "d2a1bb9ed3119c9bbb2c76e6a6af78d6fbebe6117396f2892c98d99783acf46f",
-    "agir_tela.py": "fc756a61c8d4666928cfa0d5e2cb8f12a4b6bdee2c99efe29f40263593db9b98",
+    "agir_tela.py": "6eedbbb824bad3b057bad9ac5397f8ddc7036cfba5d699ba1b8c5c683d24d97d",
     "entrada_tela.py": "0e62a9a8951206d8a2d73729791cac9a412a1e232a55b5c2f1aa4752bffdc754",
-    "tests/test_p12_agir_tela.py": "0d883083132c9f9c3b99fa71b0e7c3b9980d4c60c0957a3a1929bbac7a7edce6"
+    "tests/test_p12_agir_tela.py": "20c2356c68362d7073f5410e543ead08fecfd134a9f3a1444a3441ac9cee6ed0"
   }
 }

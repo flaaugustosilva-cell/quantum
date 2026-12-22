@@ -32,7 +32,7 @@ async function abrir(nav, srv, { largura = 390, ini = FICTICIOS, hora = null, se
     if (semQ && url.includes('app/consulta.js')) return r.abort();
     return r.continue();
   });
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.evaluate(() => window.__universidade.irPara('percurso'));
   return { p, erros, externos };
 }

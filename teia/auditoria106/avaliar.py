@@ -1,4 +1,4 @@
-"""Avaliação final da v106. As sementes saem do hash do candidato.
+"""Avaliação final da v106 (segundo candidato, frases RETIDAS2). As sementes saem do hash do candidato.
 
 Em teia/: python -B auditoria106/avaliar.py > auditoria106/bruto.json
 """
@@ -14,7 +14,7 @@ from time import perf_counter
 
 AQUI = Path(__file__).resolve().parent
 sys.path[0:1] = [str(AQUI), str(AQUI.parent)]
-from aula import CONDICOES, RETIDAS, Instancia
+from aula import CONDICOES, RETIDAS2, Instancia
 from linha_de_base import Busca, Regras, contar
 import teia1060
 
@@ -36,7 +36,7 @@ def recusas(m, problemas):
 
 
 def instancia(i):
-    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS)
+    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS2)
     teste = inst.teste()
     m = teia1060.Aprendiz(inst.treino)
     candidato, obsoletas = contar(m, teste)
@@ -50,7 +50,7 @@ def instancia(i):
 def custos():
     treino, consulta, tamanho = [], [], []
     for i in range(N):
-        inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS)
+        inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS2)
         teste = inst.teste()
         t = perf_counter()
         m = teia1060.Aprendiz(inst.treino)

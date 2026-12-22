@@ -21,6 +21,7 @@ import math
 DIGITOS = '0123456789'
 TAMANHO = 4
 MINIMO_CONHECIDO = 0.5
+MINIMO_PROPRIOS = 2
 
 
 def _numeros(frase):
@@ -68,26 +69,32 @@ class Classificador:
         vistos = set().union(*(c.keys() for c in self.contagem.values())) if self.contagem else set()
         return sum(n for g, n in p.items() if g in vistos) / max(1, sum(p.values()))
 
-    def decidir(self, frase):
-        if not self.classes:
+    def decidir(self, frase, permitidas=None, minimo=0):
+        """A classe mais provável entre as permitidas, ou None se a frase não der apoio bastante.
+
+        Pedaços que só aparecem numa classe decidem primeiro; o resto só desempata. Com `minimo`,
+        a decisão exige ao menos esse número de pedaços próprios ou metade da frase conhecida."""
+        classes = sorted((c for c in self.classes if permitidas is None or c in permitidas), key=repr)
+        if not classes:
             return None
         p = _pedacos(frase)
-        # Pedaços que só aparecem numa classe decidem primeiro; o resto só desempata.
         proprios = Counter()
         for g in p:
-            donos = [r for r in self.classes if self.contagem[r][g]]
+            donos = [r for r in classes if self.contagem[r][g]]
             if len(donos) == 1:
                 proprios[donos[0]] += 1
         if proprios:
             topo = proprios.most_common(2)
-            if len(topo) == 1 or topo[0][1] > topo[1][1]:
+            if (len(topo) == 1 or topo[0][1] > topo[1][1]) and topo[0][1] >= minimo:
                 return topo[0][0]
+        if minimo and self.conhecido(frase) < MINIMO_CONHECIDO:
+            return None
         vocab = len(set().union(*(c.keys() for c in self.contagem.values()))) + 1
         n = sum(self.classes.values())
         def nota(r):
             return math.log(self.classes[r] / n) + sum(
                 k * math.log((self.contagem[r][g] + 1) / (self.total[r] + vocab)) for g, k in p.items())
-        return max(sorted(self.classes, key=repr), key=nota)
+        return max(classes, key=nota)
 
 
 class Aprendiz:
@@ -97,11 +104,13 @@ class Aprendiz:
     def __init__(self, problemas):
         if not problemas:
             raise ValueError('são necessários problemas de treino')
-        self.unidades = {}
+        self.unidades, self.com_numero, self.sem_numero = {}, set(), set()
         self.papel, self.grandeza, self.fator = Classificador(), Classificador(), Classificador()
         for p in problemas:
             for frase, fato in zip(p['frases'], p['fatos']):
                 nums = _numeros(frase)
+                papel = ('dado', fato[2]) if fato[0] == 'dado' else (fato[0],)
+                (self.com_numero if nums else self.sem_numero).add(papel)
                 if fato[0] == 'dado':
                     self.papel.aprender(frase, ('dado', fato[2]))
                     self.grandeza.aprender(frase, fato[1])
@@ -137,12 +146,14 @@ class Aprendiz:
             return b / c if c else None
         return 1 / b if b else None
 
-    def ler(self, frase):
+    def ler(self, frase, excluir=()):
         """O fato que a frase diz, ou None."""
-        if self.papel.conhecido(frase) < MINIMO_CONHECIDO:
-            return None
-        papel = self.papel.decidir(frase)
         nums = _numeros(frase)
+        # Os papéis possíveis dependem de a frase ter número, como no treino.
+        possiveis = (self.com_numero if nums else self.sem_numero) - set(excluir)
+        papel = self.papel.decidir(frase, possiveis, MINIMO_PROPRIOS)
+        if papel is None:
+            return None
         if papel[0] == 'dado':
             if len(nums) != 1 or nums[0][3] not in self.unidades:
                 return None
@@ -158,9 +169,25 @@ class Aprendiz:
         return (papel[0], var)
 
     def responder(self, frases):
-        fatos = [self.ler(f) for f in frases]
-        if any(f is None for f in fatos):
-            return None
+        fatos = []
+        for frase in frases:
+            fato = self.ler(frase)
+            ditas = {f[1] for f in fatos if f[0] == 'constante'} - {f[1] for f in fatos if f[0] == 'retira'}
+            # Leitura incoerente com o que já foi dito (retirar sem premissa, repetir premissa):
+            # lê de novo sem esse papel. No treino, isso nunca acontece.
+            if fato and fato[0] == 'retira' and not ditas:
+                fato = self.ler(frase, {('retira',)})
+            elif fato and fato[0] == 'constante' and fato[1] in ditas:
+                fato = self.ler(frase, {('constante',)})
+            if fato is None:
+                return None
+            if fato[0] == 'retira':
+                # Só se retira uma premissa que foi dita: a grandeza é escolhida entre elas.
+                var = self.grandeza.decidir(frase, ditas) if ditas else None
+                if var is None:
+                    return None
+                fato = ('retira', var)
+            fatos.append(fato)
         return self.raciocinar(fatos)
 
     def raciocinar(self, fatos):

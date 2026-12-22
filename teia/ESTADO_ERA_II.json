@@ -4,35 +4,35 @@
   "era": 2,
   "repositorio": "quantum, pasta teia/",
   "branch": "claude/project-thread-27cddo",
-  "base": "52f4babc9a00223873b46a1e7c6a310769e405d4",
+  "base": "8590dacd019a3f94783c2a6307eb56faf2e708d8",
   "autorizacao": {
     "por": "Flavio",
-    "data": "2026-12-22T17:36:52Z",
-    "texto": "Sim, autorizo a v102",
-    "escopo": "somente a v102, em teia/, para atacar os erros que a v101 comete sem avisar; não cobre main, publicação nem v103",
-    "limite": "uma versão, no máximo dois candidatos; publicar o relatório e parar"
+    "data": "2026-12-22T21:34:21Z",
+    "texto": "Autorizar o lote v103 a v107 (cartão de decisão)",
+    "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
+    "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
   },
-  "versao_concluida": 102,
-  "proxima_versao": null,
-  "fase": "encerrado",
-  "status": "concluido",
+  "versao_concluida": 103,
+  "proxima_versao": 104,
+  "fase": "lote",
+  "status": "em_andamento",
   "candidatos_usados": 1,
   "protocolo": {
-    "caminho": "auditoria102/PROTOCOLO.md",
-    "commit": "87e86ebb07227d9988f6610c2c4ebcda4c1360c1"
+    "caminho": "auditoria103/PROTOCOLO.md",
+    "commit": "76e76a6f6d52ec8e253cb178ea07e5883d3ea853"
   },
   "candidato": {
-    "caminho": "teia1020.py",
-    "commit": "dfb354c7ced3844d058592431423e3f31209b6a2",
-    "sha256": "78bbee2e73221db20290c6c12a14863389b9ce8b4d5e0be0a45c5c2cd6015791"
+    "caminho": "teia1030.py",
+    "commit": "a04e9aaeace6de253c65a6b78218bf7e4b70dabc",
+    "sha256": "7a908f97c975db5d9f57a46a593430b74a40d3be8f26f827aeab4aaecf4eb8c7"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "aprovado: erros silenciosos de 17,0% para 2,4%; falha em Diferentes e mais respostas \"não sei\"",
-  "testes_nativos_aprovados": 306,
-  "testes_python_aprovados": 300,
+  "portao_cientifico": "reprovado no portão 2: erro calado de 11,2% com 120 textos (limite 3%); os outros cinco aprovados",
+  "testes_nativos_aprovados": 314,
+  "testes_python_aprovados": 308,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria102/RELATORIO.md",
-  "proxima_acao": "pedir ao Flavio autorização própria antes de qualquer v103",
+  "ultimo_relatorio": "auditoria103/RELATORIO.md",
+  "proxima_acao": "v104: gramática com recursão, dentro do lote autorizado",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -55,6 +55,29 @@
       "candidatos_usados": 1,
       "portao_cientifico": "aprovado, com ganho concentrado em Retomada e falhas em Aninhada e Espelho",
       "ultimo_relatorio": "auditoria101/RELATORIO.md"
+    },
+    "102": {
+      "autorizacao": {
+        "por": "Flavio",
+        "data": "2026-12-22T17:36:52Z",
+        "texto": "Sim, autorizo a v102",
+        "escopo": "somente a v102, em teia/, para atacar os erros que a v101 comete sem avisar; não cobre main, publicação nem v103",
+        "limite": "uma versão, no máximo dois candidatos; publicar o relatório e parar"
+      },
+      "base": "52f4babc9a00223873b46a1e7c6a310769e405d4",
+      "protocolo": {
+        "caminho": "auditoria102/PROTOCOLO.md",
+        "commit": "87e86ebb07227d9988f6610c2c4ebcda4c1360c1"
+      },
+      "candidato": {
+        "caminho": "teia1020.py",
+        "commit": "dfb354c7ced3844d058592431423e3f31209b6a2",
+        "sha256": "78bbee2e73221db20290c6c12a14863389b9ce8b4d5e0be0a45c5c2cd6015791"
+      },
+      "candidatos_usados": 1,
+      "portao_cientifico": "aprovado: erros silenciosos de 17,0% para 2,4%; falha em Diferentes e mais respostas \"não sei\"",
+      "ultimo_relatorio": "auditoria102/RELATORIO.md"
     }
-  }
+  },
+  "resultados_negativos_seguidos": 1
 }

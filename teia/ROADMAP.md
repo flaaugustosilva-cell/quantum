@@ -78,3 +78,7 @@ Este registro não equivale a autorização de iniciar v101 ou agendamento de no
 ### v101 concluída (22/12/2026)
 
 Autorizada pelo Flavio só para esta versão e encerrada com os portões cumpridos no primeiro candidato. [Relatório](auditoria101/RELATORIO.md) e [estado da Era II](ESTADO_ERA_II.json). A v102 depende de nova autorização.
+
+### v102 concluída (22/12/2026)
+
+Autorizada pelo Flavio só para esta versão e encerrada com os portões cumpridos no primeiro candidato. [Relatório](auditoria102/RELATORIO.md). A v103 depende de nova autorização.

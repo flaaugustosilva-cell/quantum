@@ -92,3 +92,5 @@ v99: Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidênc
 v100: Consolidação aprovada: 24 checkpoints conferidos, entrada congelada e suíte final validada. [Relatório](auditoria100/RELATORIO.md).
 
 v101 (Era II, fase I): aprendizado de padrões só com textos válidos. 80,0% nas seis famílias retidas contra 67,8% dos n-gramas de caracteres; ganho de 12,2 pontos (intervalo 10,9 a 13,2) com 300 bytes medianos. Falhou em aninhamento mais profundo e em inversão sem se abster; sem `Retomada` o ganho cai a 4,7 pontos e com 30 textos perde por 17,1. Portões aprovados, módulo opcional. [Relatório](auditoria101/RELATORIO.md).
+
+v102 (Era II): terceira resposta, "não sei". Em oito famílias retidas novas, erros silenciosos de 17,0% para 2,4%, utilidade +11,2 pontos sobre a v101 e perda de 0,4 ponto nas vigias. Acerto médio caiu 3,3 pontos e "não sei" subiu de 13,3% para 31,2%. Não detecta proibições (`Diferentes`). Portões aprovados, módulo opcional. [Relatório](auditoria102/RELATORIO.md).

@@ -1,0 +1,28 @@
+name: proto-tmp
+on: { push: { branches: [claude/project-thread-npvi5o] } }
+permissions: { contents: read }
+defaults: { run: { shell: powershell } }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env: { PYTHONUTF8: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - run: |
+          git fetch -q --depth 1 origin a5dc7f7032ca4ee55d9dd9e6f28b46799f6259d1
+          git archive -o u.zip FETCH_HEAD universidade; Expand-Archive u.zip C:\u
+          Copy-Item .github\prototipo "C:\proto teste" -Recurse
+          Move-Item C:\u\universidade "C:\proto teste\app"
+          cd "C:\proto teste"; python -m venv .venv
+          .venv\Scripts\python.exe -m pip install -q --only-binary=:all: --require-hashes -r requirements.txt
+      - run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $c = 'C:\proto teste\caso.ps1'
+          & $c base1 '' sim
+          & $c base2 '' ''
+          & $c semquic '--disable-quic' ''
+          & $c semdns '--disable-quic --disable-features=AsyncDns' ''
+          & $c semfundo '--disable-quic --disable-background-networking --disable-component-update' sim

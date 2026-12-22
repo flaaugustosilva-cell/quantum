@@ -26,6 +26,7 @@
   "fonte/visual.css",
   "manifest.webmanifest",
   "testes/navegador/apoio.js",
+  "testes/navegador/atualizacao.test.js",
   "testes/navegador/backup.test.js",
   "testes/navegador/consulta-ia.test.js",
   "testes/navegador/consulta.test.js",
@@ -43,8 +44,10 @@
   "testes/navegador/protecao-dados.test.js",
   "testes/navegador/trilha.test.js",
   "testes/navegador/visual.test.js",
+  "testes/unidade/build-ids.test.js",
   "testes/unidade/etapa03.test.js",
-  "testes/unidade/noturno.test.js"
+  "testes/unidade/noturno.test.js",
+  "testes/unidade/sw.test.js"
  ],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",

@@ -1,5 +1,52 @@
 # Histórico de mudanças
 
+## Trilha e Revisar, bordas integradas e sem o botão Q (22/12/2026)
+
+- **Universidade e Idiomas têm duas abas: Trilha e Revisar.** Biblioteca e Aulas saíram da navegação, mas nada foi apagado:
+  as aulas e os materiais se abrem de dentro da Trilha, com "← Trilha" para voltar.
+- Tocar de novo em Universidade ou Idiomas, na barra de baixo, volta à Trilha.
+- **O botão Q flutuante saiu.** Para perguntar, use Conversa ou o botão "Perguntar sobre esta aula" (etapa ou unidade).
+- **Bordas do Android**: a faixa de baixo do sistema deixa de ser roxa e fica da cor da barra do App no modo escuro. O Android
+  aplica essa parte quando atualiza a instalação do App (em `chrome://webapks` dá para pedir na hora).
+
+## Atualização do App sem misturar versões (22/12/2026)
+
+- **Correção**: logo depois de uma publicação, o celular podia abrir a página antiga com a conversa nova, e o visual saía quebrado.
+- Agora a página e os arquivos dela vêm sempre da mesma versão, guardada inteira e conferida no aparelho. Abre mais rápido.
+- A versão nova é buscada ao abrir o app ou ao voltar para ele, e entra sozinha. Se você já tocou na tela, ela espera a
+  próxima abertura, para não apagar a conversa.
+- Seus estudos não mudam.
+
+## Novo visual do App (22/12/2026)
+
+- **Barra de baixo com as três áreas**: Conversa, Universidade e Idiomas, sempre no mesmo lugar (no computador, fica à esquerda).
+  As seções de cada área (Trilha, Revisar, Biblioteca...) subiram para o cabeçalho.
+- **Modo claro e escuro**: segue o aparelho até você escolher no botão do cabeçalho. A escolha fica só neste aparelho
+  (`quantum_tema`) e não entra na cópia dos estudos.
+- **Conversa mais limpa**: um campo só, com um botão que troca entre "Minhas aulas" e "IA online". Nova conversa, conversa
+  livre e configuração ficam no menu. A tela inicial mostra a aula para continuar.
+- **Quando as aulas não respondem**, aparece "Perguntar à IA online". O toque só abre a autorização; não envia nada.
+- **Autorização mais clara**: separa "Vai sair do aparelho" de "Fica só com você". "Não perguntar de novo nesta conversa"
+  continua valendo só para a conversa aberta.
+- O QUANTUM aparece mesmo se nenhuma aula carregar.
+- Aulas, progresso, cópias e o que é enviado para a IA não mudaram.
+
+## QUANTUM na frente (22/12/2026)
+
+- **O app abre no QUANTUM**, já pronto para conversar. **Universidade** e **Idiomas** são áreas dentro dele, nos botões de baixo.
+- Dentro do estudo, a seta ao lado do símbolo (ou o Voltar do Android) leva de volta ao QUANTUM. O botão Q continua lá.
+- A tela inicial e o botão Q das aulas guardam conversas separadas enquanto o app está aberto.
+- Com a IA ligada, a tela inicial começa na conversa livre; sem ela, na consulta às aulas, que funciona sem internet.
+- Atalho novo no ícone: **Estudar** (`./#estudar`), que abre direto na última área. `./#quantum` continua valendo.
+- Aulas, progresso, cópias e a prévia antes de enviar não mudaram.
+
+## Botão Q · conversa livre e atalho no ícone (22/12/2026)
+
+- **IA online → Conversa livre**: pergunte sobre qualquer assunto, sem escolher aula. Vai só a pergunta (até 2.000 letras),
+  a conversa em curso e a imagem, se houver. Trocar entre aula e conversa livre começa uma conversa nova.
+- **Atalho no Android**: segure o ícone do app e toque em "Conversar com o QUANTUM" (endereço `./#quantum`).
+- A prévia antes de enviar e a pausa durante "Revisar (sem consultar)" continuam iguais. A ponte não mudou.
+
 ## Resumo do dia (22/12/2026)
 
 - O cartão **Hoje**, na Trilha, já abre com o que revisar e o que estudar, sem escolher nada antes: revisões vencidas

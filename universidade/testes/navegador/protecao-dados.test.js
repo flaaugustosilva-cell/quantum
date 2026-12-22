@@ -21,12 +21,12 @@ async function abrir(inicial, { antes } = {}) {
     if (!sessionStorage.getItem(marcador)) { localStorage.clear(); for (const [k, v] of Object.entries(ini)) localStorage.setItem(k, v); sessionStorage.setItem(marcador, '1'); }
   }, [Object.fromEntries(Object.entries(inicial).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), 'up-teste-iniciado']);
   if (antes) await p.addInitScript(antes);
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.waitForFunction(() => window.__universidade && window.__trilingua);
   return { ctx, p, erros };
 }
 const armazenado = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
-// Usa o app: abre e fecha unidade, passa pelas 4 áreas da Universidade e pelas abas de Idiomas, liga e desliga Libras.
+// Usa o app: abre e fecha unidade, passa pelas telas da Universidade e de Idiomas, liga e desliga Libras.
 async function usar(p) {
   await p.evaluate(async () => {
     const espera = () => new Promise(r => setTimeout(r, 60));
@@ -35,7 +35,7 @@ async function usar(p) {
     for (const t of ['caderno', 'exercicios', 'aulas', 'materiais', 'caderno']) { window.__universidade.irPara(t === 'caderno' ? 'trilha' : t); await espera(); }
     clica('[data-es="abrir-un"][data-v="M01.U01"]'); await espera(); clica('[data-es="fechar-un"]'); await espera();
     clica('#mode-switch [data-mode="idiomas"]'); await espera();
-    for (const t of ['trilha', 'vocab', 'lessons', 'trilha']) { clica(`#lang-nav [data-tab="${t}"]`); await espera(); }
+    for (const t of ['trilha', 'vocab', 'lessons', 'trilha']) { window.__trilha.irTela(t); await espera(); }
     clica('#mode-switch [data-mode="estudos"]'); await espera();
   });
 }

@@ -5,6 +5,7 @@ import base64
 import io
 import os
 import tempfile
+import json
 import unittest
 from unittest import mock
 
@@ -175,6 +176,7 @@ class TestEnvioPelaPonte(unittest.TestCase):
 
             def post(self, url, content, headers):
                 enviados["autorizacao"] = headers["authorization"]
+                enviados["corpo"] = json.loads(content)
                 return Resposta()
 
         falso_httpx = types.SimpleNamespace(Client=Cliente, HTTPError=Exception)
@@ -183,6 +185,8 @@ class TestEnvioPelaPonte(unittest.TestCase):
                 mock.patch.object(conta_pc, "ler_ponte", return_value="https://ponte.exemplo.workers.dev"):
             self.assertEqual(ot._enviar_pela_ponte([{"papel": "estudante", "texto": "x"}], "data:image/jpeg;base64,AA"), "ok")
         self.assertTrue(enviados["autorizacao"].startswith("QP2 "))
+        # Sem "contexto": vazio, ele ligaria as instruções da conversa livre na ponte (ponte/worker.js).
+        self.assertEqual(set(enviados["corpo"]), {"versao", "mensagens", "imagem"})
 
 if __name__ == "__main__":
     unittest.main()

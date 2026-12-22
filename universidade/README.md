@@ -1,17 +1,17 @@
-# Universidade Pessoal
+# QUANTUM
 
-App de estudo da Universidade Pessoal (antigo TriLingua). Duas áreas:
+O app abre no **QUANTUM**, o assistente (`app/consulta.js`). Dentro dele ficam as duas áreas de estudo da
+Universidade Pessoal (antigo TriLingua):
 
 - **Universidade**: Currículo Progressivo (12 módulos, 114 unidades, 13 percursos disciplinares),
   registro de domínio por objetivo (NA, D0–D5) com data e evidência, revisões após 1, 7, 30 e 90 dias,
   prática de recuperação, prática orientada, aulas com mapas conceituais, glossário e biblioteca.
-- **Idiomas**: inglês e mandarim. A aba **Trilha** organiza lições curtas por unidade (Mxx.Uyy), liberadas em
+- **Idiomas**: inglês e mandarim. A **Trilha** é a tela única e organiza lições curtas por unidade (Mxx.Uyy), liberadas em
   sequência, com exercícios variados (tradução, escuta, pares, montar frases, digitar, tons e caracteres),
-  meta diária de XP e treino de pontos fracos (progresso em `up_trilha_v1`). As abas Revisar, Ouvir, Falar,
-  Escrever e Aulas continuam como antes. XP e sequência de dias ficam só aqui e não indicam domínio acadêmico.
-- **Navegação de Idiomas** (desde o PR 6): Trilha | Revisar | Aulas. Ouvir, falar (microfone) e escrever (inclui ditado)
+  meta diária de XP e treino de pontos fracos (progresso em `up_trilha_v1`). XP e sequência de dias ficam só aqui e não indicam domínio acadêmico.
+- **Navegação** (desde 22/12/2026): abas Trilha e Revisar na Universidade e nos Idiomas; o resto se abre de dentro da Trilha. Ouvir, falar (microfone) e escrever (inclui ditado)
   ficam dentro das lições da Trilha. **Revisar** traz cartões de memorização mistos (som, fala e escrita) na mesma
-  agenda de repetição espaçada (`app/revisar.js`). **Aulas** traz recomendações de aulas, textos, livros, filmes e
+  agenda de repetição espaçada (`app/revisar.js`). **Aulas, textos e filmes** traz recomendações de aulas, textos, livros, filmes e
   séries (`conteudo/recomendacoes.js`, sugestões V0; marcas em `up_recomendacoes_v1`) e as notas de gramática.
 - **Pronúncia**: em cada unidade da Trilha, "Como pronunciar" mostra palavras e frases com sílaba forte, AFI e dicas
   de articulação (inglês, `conteudo/pronuncia.js`) ou sílaba por sílaba com tons e mudanças do 3º tom (mandarim, gerado
@@ -58,6 +58,8 @@ Só códigos do currículo: `Mxx.Uyy` (ex.: M01.U03). O conteúdo antes chamado 
 | `app/percurso.js`, `conteudo/percursos/` | Trilha da Universidade: percurso por unidade, Laboratório, acompanhamento e resumo para avaliação (Etapa 03; ver `docs/etapa03-trilha.md`) |
 | `app/materiais.js`, `conteudo/materiais-decisoes.js` | Biblioteca organizada pelas decisões aprovadas por ID (Próximas, Arquivo reversível) |
 | `app/trilha.js`, `fonte/trilha.css` | Trilha de lições de idiomas |
+| `fonte/visual.css` | Visual do App: cores claras e escuras, cabeçalho e barra das áreas (entra por último) |
+| `fonte/noturno.py` | Gera no build as cores do modo escuro a partir do CSS |
 | `app/pronuncia.js`, `conteudo/pronuncia.js` | Guia de pronúncia |
 | `app/libras.js` | Libras |
 | `app/escrita.js`, `vendor/` | Como escrever os caracteres (ordem dos traços, treino com o dedo, teclado pinyin); ver `vendor/LEIA-ME.md` |

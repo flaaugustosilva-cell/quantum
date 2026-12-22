@@ -32,7 +32,7 @@ async function abrir(nav, srv, { largura = 390, ini = FICTICIOS, hora = null, se
     if (semQ && url.includes('app/consulta.js')) return r.abort();
     return r.continue();
   });
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.evaluate(() => window.__universidade.irPara('percurso'));
   return { p, erros, externos };
 }
@@ -284,7 +284,7 @@ test('Revisões 1, 7, 30 e 90 dias com relógio simulado: tarefa de cada revisã
     await abrirAc();
     assert.match(await p.textContent('.pc-acomp'), /Ciclo de revisões cumprido/);
     // Revisões do piloto não entram na agenda do dia (só o percurso oficial entra)
-    await p.click('[data-es-tab="trilha"]');
+    await p.click('#mode-switch [data-mode="estudos"]');
     assert.doesNotMatch(await p.textContent('#main-content'), /M01\.U01 \(trilha\)/);
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }

@@ -1,0 +1,2 @@
+# A TEIA entra byte a byte como na origem: nada de trocar fim de linha.
+teia/** -text

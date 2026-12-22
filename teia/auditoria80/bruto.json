@@ -1,0 +1,3172 @@
+{
+  "semantica": {
+    "laboratorio": [
+      {
+        "chave": [
+          "laboratorio/oculta/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "oculta",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "018",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/latente/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "latente",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "003",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/11",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "087",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/11",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "089",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/latente/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "latente",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "016",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/10",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "032",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/8",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "061",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "089",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/9",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "056",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/4",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "018",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/oculta/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "oculta",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "096",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "075",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/5",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "019",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "049",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "060",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "099",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/9",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "009",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/10",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "071",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/6",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "005",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/7",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "071",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "027",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/7",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "040",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/5",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/6",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/9",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/9",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "026",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/4",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "062",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "091",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/10",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/oculta/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "oculta",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "082",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/6",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "051",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/8",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "014",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/5",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "095",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/8",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/4",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "043",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/8",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "061",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/7",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "015",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/alternativa/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/10",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "008",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/5",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "068",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/4",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "022",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/oculta/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "oculta",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "038",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/excecao/11",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "074",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "laboratorio/latente/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "latente",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "055",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/11",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "072",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/6",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "006",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "063",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/mudanca/7",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "036",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "laboratorio/simples/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "064",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "laboratorio/latente/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "latente",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "057",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      }
+    ],
+    "municipal": [
+      {
+        "chave": [
+          "municipal/alternativa/7",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/simples/8",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "003",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/simples/5",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "028",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "098",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/excecao/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "023",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/simples/11",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "032",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/10",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "022",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/oculta/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "oculta",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "044",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/10",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/latente/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "latente",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "081",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "046",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/9",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/5",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "050",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/oculta/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "oculta",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "093",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/simples/4",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "039",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/latente/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "latente",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "066",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/11",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "036",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/10",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "019",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/6",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/7",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "057",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/simples/6",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "001",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/5",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "071",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/simples/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "082",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/9",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "043",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/latente/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "latente",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "092",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/4",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/6",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "003",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/6",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "081",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/5",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/simples/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "023",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/4",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "056",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/9",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "066",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/simples/9",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "013",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/simples/7",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "029",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "023",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "026",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/11",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "024",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/latente/1",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "latente",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "049",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/8",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "044",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/simples/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "050",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/4",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "025",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/8",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "005",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/excecao/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "excecao",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "abstencao_excecao",
+          "v79": "derivada",
+          "v80": "abstencao_excecao"
+        },
+        "intermediario": "033",
+        "v74": "derivada",
+        "v78": "abstencao_excecao",
+        "v79": "derivada",
+        "v80": "abstencao_excecao"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "029",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/11",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "062",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/oculta/2",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "oculta",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "048",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/mudanca/7",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "mudanca",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "alvo_divergente",
+          "v80": "alvo_divergente"
+        },
+        "intermediario": "074",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "alvo_divergente",
+        "v80": "alvo_divergente"
+      },
+      {
+        "chave": [
+          "municipal/alternativa/8",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "alternativa",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "zz",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/simples/3",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "058",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/simples/10",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "simples",
+        "positiva": true,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "068",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      },
+      {
+        "chave": [
+          "municipal/oculta/0",
+          "a",
+          "T",
+          "b"
+        ],
+        "tipo": "oculta",
+        "positiva": false,
+        "respostas": {
+          "v74": "derivada",
+          "v78": "derivada",
+          "v79": "derivada",
+          "v80": "derivada"
+        },
+        "intermediario": "023",
+        "v74": "derivada",
+        "v78": "derivada",
+        "v79": "derivada",
+        "v80": "derivada"
+      }
+    ]
+  },
+  "escala": [
+    {
+      "dominio": "laboratorio",
+      "tempos_s": [
+        0.0003335349992994452,
+        8.136099950206699e-05,
+        6.012899939378258e-05,
+        0.0007893709998825216,
+        0.00029564800024672877,
+        8.628799969301326e-05,
+        0.0003317320006317459,
+        0.00027807300011772895,
+        8.640799933345988e-05,
+        4.758100021717837e-05,
+        0.0001720549998935894,
+        0.00013384900012169965,
+        5.2567999773600604e-05,
+        4.692899983638199e-05,
+        0.00016535499980818713,
+        0.00020581500029948074,
+        0.00014425399967876729,
+        0.00011929699940083083,
+        5.0074000682798214e-05,
+        4.5638000301551074e-05,
+        4.3685000491677783e-05,
+        6.663800013484433e-05,
+        0.00011984699995082337,
+        5.007499930798076e-05,
+        0.00015103399982763221,
+        7.334899964916985e-05,
+        0.0002329360004296177,
+        0.00016955099999904633,
+        0.0002131060000465368,
+        0.0002477570005794405,
+        0.00018085899955622153,
+        5.917799990129424e-05,
+        4.673900002671871e-05,
+        0.00024786700032564113,
+        6.109099922468886e-05,
+        0.00011299800007691374,
+        0.0001101830002880888,
+        5.1836999773513526e-05,
+        0.00018464400000084424,
+        6.374500026140595e-05,
+        4.508599977270933e-05,
+        4.024999998364365e-05,
+        0.00013115399997332133,
+        0.00012417400012054713,
+        4.7450000238313805e-05,
+        3.991900030086981e-05,
+        0.00011002300016116351,
+        4.828200053452747e-05,
+        0.00010299200039298739,
+        4.8040999899967574e-05,
+        3.975899926444981e-05,
+        3.757600006792927e-05,
+        4.029000047012232e-05,
+        6.579700038855663e-05,
+        4.562799949781038e-05,
+        3.865799953928217e-05,
+        3.846700019494165e-05,
+        3.931800074497005e-05,
+        3.883800036419416e-05,
+        0.00013492100060830126,
+        0.00010920100066869054,
+        4.633899970940547e-05,
+        9.541199960949598e-05,
+        4.556700059765717e-05,
+        4.1291999878012575e-05,
+        4.372500006866176e-05,
+        0.00011764399914682144,
+        0.00013099400075589074,
+        5.7064999964495655e-05,
+        4.2562999624351505e-05,
+        0.0002024609993895865,
+        0.00014724799984833226,
+        0.00022292100038612261,
+        0.0002065759999823058,
+        5.74650002818089e-05,
+        7.773499964969233e-05,
+        4.737000017485116e-05,
+        4.1801999941526446e-05,
+        0.00012024900024698582,
+        5.677399985870579e-05,
+        0.00024953100000857376,
+        5.344900000636699e-05,
+        0.00012800999957107706,
+        0.00017496899999969173,
+        0.00019428799987508683,
+        0.0001344500005870941,
+        0.00011094399997091386,
+        4.902299951936584e-05,
+        4.2473000576137565e-05,
+        0.00011154499952681363,
+        4.379500023787841e-05,
+        9.585299994796515e-05,
+        0.00010493600075278664,
+        4.8923000576905906e-05,
+        0.00014347300020745024,
+        5.240799964667531e-05,
+        4.008999985671835e-05,
+        0.00013076400045974879,
+        0.00015019199963717256,
+        0.0001310640000156127,
+        4.936300047120312e-05,
+        0.00012660799984587356,
+        0.00012683800014201552,
+        5.0225000450154766e-05,
+        0.00014693800039822236,
+        5.8196999816573225e-05,
+        5.2057000175409485e-05,
+        0.00018636700042407028,
+        5.172600049263565e-05,
+        4.0950999391498044e-05,
+        3.8516999666171614e-05,
+        3.846700019494165e-05,
+        3.75259996872046e-05,
+        3.735599966603331e-05,
+        3.7644999792973977e-05,
+        0.0002635910004755715,
+        0.00018772800012811786,
+        5.8337000155006535e-05,
+        0.00011874600022565573,
+        6.059000043023843e-05,
+        0.0001468580003347597,
+        4.401500063977437e-05,
+        0.00014003700016473886,
+        0.0001536879999548546,
+        5.8136000006925315e-05,
+        4.405499930726364e-05,
+        0.00016254099955403944,
+        0.00012015800075459993,
+        0.00012722799965558806
+      ],
+      "rss_kib": 20096
+    },
+    {
+      "dominio": "laboratorio",
+      "tempos_s": [
+        0.0004654499998650863,
+        8.06400003057206e-05,
+        5.963800049357815e-05,
+        0.0008364799996343208,
+        0.0003429689995755325,
+        7.005399947956903e-05,
+        0.0003119230004813289,
+        7.45209999877261e-05,
+        0.0001570229997014394,
+        5.36600000486942e-05,
+        0.0001656259992159903,
+        0.00013106500045978464,
+        5.2538000090862624e-05,
+        4.921300023852382e-05,
+        0.00017780400048650336,
+        0.00014168000052450225,
+        0.0001420600001438288,
+        0.00011559199992916547,
+        4.944399915984832e-05,
+        4.4456000068748835e-05,
+        4.2613000005076174e-05,
+        4.057100068166619e-05,
+        0.000108480999188032,
+        5.020400021749083e-05,
+        0.0003117619999102317,
+        6.162099998618942e-05,
+        0.0002342470006624353,
+        0.00015974699999787845,
+        0.00014026799999555806,
+        0.00017668200052867178,
+        0.00017501000002084766,
+        6.108000070526032e-05,
+        4.666900076699676e-05,
+        0.00012731900005746866,
+        6.422500064218184e-05,
+        0.00015417899976455374,
+        0.0001139189998866641,
+        5.1295999583089724e-05,
+        0.00040317799994227244,
+        6.95529997756239e-05,
+        4.789099966728827e-05,
+        4.1311000131827313e-05,
+        0.00014025800010131206,
+        0.00013070400018477812,
+        4.90019992867019e-05,
+        4.138200074521592e-05,
+        0.00011012300001311814,
+        4.915299996355316e-05,
+        0.00016780900023150025,
+        6.674900032521691e-05,
+        0.00012540600073407404,
+        4.2452999878150877e-05,
+        4.162200002610916e-05,
+        4.0440000702801626e-05,
+        3.7755999983346555e-05,
+        3.6884999644826166e-05,
+        3.819599987764377e-05,
+        4.029000047012232e-05,
+        4.0130000343197025e-05,
+        0.0002577229997768882,
+        0.0001675180001257104,
+        5.964800038782414e-05,
+        0.00025918499977706233,
+        6.28829993729596e-05,
+        4.6488999942084774e-05,
+        4.1742000576050486e-05,
+        0.00020872000004601432,
+        0.00017641199974605115,
+        5.644400062010391e-05,
+        5.71449991184636e-05,
+        0.00012170099944341928,
+        0.00021786400066048373,
+        0.00015464900025108363,
+        0.00011202600035176147,
+        4.975400042894762e-05,
+        0.0001228320006703143,
+        4.78410001960583e-05,
+        7.349899988184916e-05,
+        0.00013056399984634481,
+        5.0444999942556024e-05,
+        0.00012479599990911083,
+        4.5246999434311874e-05,
+        0.00025928500053851167,
+        0.00013816499995300546,
+        0.00012928199976158794,
+        0.00020047700036229799,
+        0.00012333300037425943,
+        4.948399964632699e-05,
+        4.300399996282067e-05,
+        0.00011626300056377659,
+        4.471600004762877e-05,
+        9.817499994824175e-05,
+        0.0001042949998009135,
+        4.740999975183513e-05,
+        0.00011101500058430247,
+        4.543700015346985e-05,
+        3.954900057578925e-05,
+        0.0002124150005329284,
+        0.000172394999935932,
+        0.00014327300050354097,
+        4.913300017506117e-05,
+        4.0580000131740235e-05,
+        0.00010038900018116692,
+        4.539800011116313e-05,
+        0.00015280699972208822,
+        5.407000026025344e-05,
+        8.430499929090729e-05,
+        4.652900042856345e-05,
+        4.152099972998258e-05,
+        4.057000023749424e-05,
+        0.00010188099986407906,
+        5.625299945677398e-05,
+        4.191200059722178e-05,
+        3.9047000427672174e-05,
+        5.763599983765744e-05,
+        0.0002511319999030093,
+        0.0002203170006396249,
+        0.00010436499997013016,
+        0.00012792000052286312,
+        5.226699977356475e-05,
+        4.303399964555865e-05,
+        3.911800013156608e-05,
+        0.0001228119999723276,
+        0.00010801000007631956,
+        4.649899983633077e-05,
+        4.0609999814478215e-05,
+        0.00010316299994883593,
+        0.00010501599990675459,
+        0.0003450109998084372
+      ],
+      "rss_kib": 20096
+    },
+    {
+      "dominio": "laboratorio",
+      "tempos_s": [
+        0.00032355999974242877,
+        0.00010826099969563074,
+        6.386499990185257e-05,
+        0.00041054899975279113,
+        0.0001453260001653689,
+        5.8706999880087096e-05,
+        0.00017419800042262068,
+        0.00023863399928814033,
+        6.851200032542692e-05,
+        4.706000072474126e-05,
+        0.00018510400059312815,
+        0.000136542999825906,
+        5.4100999477668665e-05,
+        5.674400017596781e-05,
+        0.0004715889999715728,
+        0.0001312849999521859,
+        0.00026227899979858194,
+        0.00012734899974020664,
+        5.066599987912923e-05,
+        4.41249994764803e-05,
+        4.283399994164938e-05,
+        4.167199949733913e-05,
+        0.00015110399999684887,
+        6.484699952125084e-05,
+        0.0001409899996360764,
+        0.0001503729999967618,
+        0.000163853000231029,
+        0.00013054400005785283,
+        0.00017033200037985807,
+        0.00018478400033927755,
+        0.00012875099946541013,
+        5.128599968884373e-05,
+        4.5247000343806576e-05,
+        0.00012386299931677058,
+        4.635899949789746e-05,
+        9.79350006673485e-05,
+        9.891700028674677e-05,
+        4.587799958244432e-05,
+        0.00011699300011969171,
+        4.6037999709369615e-05,
+        3.876699975080555e-05,
+        3.754499994101934e-05,
+        0.00014639700020779856,
+        0.00012222100031067384,
+        4.570800047076773e-05,
+        3.841700072371168e-05,
+        0.0003274259997851914,
+        7.331899996643187e-05,
+        0.00013084400052321143,
+        5.195699941396015e-05,
+        4.152200017415453e-05,
+        7.611300043208757e-05,
+        4.935299966746243e-05,
+        4.178200015303446e-05,
+        3.781700070248917e-05,
+        3.641399962361902e-05,
+        3.757600006792927e-05,
+        3.8377000237233005e-05,
+        3.850800021609757e-05,
+        0.00013302699971973198,
+        0.00011179600005561952,
+        4.73810005132691e-05,
+        9.691400009614881e-05,
+        4.743099998449907e-05,
+        4.2643000597308856e-05,
+        4.3555000047490466e-05,
+        0.00011786499999288935,
+        0.00012806999984604772,
+        4.738000006909715e-05,
+        4.2022000343422405e-05,
+        0.00010038900018116692,
+        0.00010466500043548876,
+        0.0001252960000783787,
+        9.959799990610918e-05,
+        4.658899979403941e-05,
+        4.1040999349206686e-05,
+        3.92379997720127e-05,
+        7.440100034727948e-05,
+        0.00011179599914612481,
+        7.670400009374134e-05,
+        0.0001249250008186209,
+        4.5247000343806576e-05,
+        0.00011719400026777294,
+        0.00011891699978150427,
+        0.00011986800018348731,
+        0.0001223620001837844,
+        0.0001073989997166791,
+        4.718000036518788e-05,
+        4.129100034333533e-05,
+        0.00022091800019552466,
+        6.596799994440516e-05,
+        0.00012470500041672494,
+        0.00011625200022535864,
+        5.1015999815717805e-05,
+        0.00011813600031018723,
+        4.666899985750206e-05,
+        3.97789999624365e-05,
+        3.887699949700618e-05,
+        0.00011438999990787124,
+        0.00018606600042403443,
+        5.945900011283811e-05,
+        4.110100053367205e-05,
+        0.00011220599935768405,
+        4.7229999836417846e-05,
+        0.0001058569996530423,
+        4.8021999646152835e-05,
+        3.9939999624039046e-05,
+        3.7836000046809204e-05,
+        3.9278000258491375e-05,
+        3.7785999666084535e-05,
+        3.681500038510421e-05,
+        3.726500017364742e-05,
+        3.680400004668627e-05,
+        3.638399994088104e-05,
+        3.712600027938606e-05,
+        0.0001191970004583709,
+        0.00013260700052342145,
+        4.8982999942381866e-05,
+        0.00010431500049890019,
+        4.727000032289652e-05,
+        4.002899913757574e-05,
+        3.709500015247613e-05,
+        0.00011233699933654862,
+        0.0001004289997581509,
+        4.517700017458992e-05,
+        3.9078000554582104e-05,
+        9.91770002656267e-05,
+        0.0001588159993843874,
+        0.00015903599978628336
+      ],
+      "rss_kib": 20096
+    },
+    {
+      "dominio": "municipal",
+      "tempos_s": [
+        0.0006044670008122921,
+        8.649900064483518e-05,
+        8.293300015793648e-05,
+        0.00014729799931956222,
+        0.00014069900043978123,
+        5.5851999604783487e-05,
+        0.00011200599965377478,
+        5.103599960420979e-05,
+        0.00013064399990980746,
+        5.031500040786341e-05,
+        0.00015760399946884718,
+        0.00017937600023287814,
+        0.00012387399965518853,
+        4.864200036536204e-05,
+        4.4004999836033676e-05,
+        4.065000030095689e-05,
+        0.00010528599977988051,
+        5.317900013324106e-05,
+        0.00012194100054330193,
+        0.00011124499997094972,
+        5.026500002713874e-05,
+        4.279299992049346e-05,
+        4.0048999835562427e-05,
+        0.00015007299953140318,
+        0.0001265479995709029,
+        0.00012717899971903535,
+        5.0444999942556024e-05,
+        0.00011861599978146842,
+        0.00011190599980182014,
+        5.212799987930339e-05,
+        0.00012593700012075715,
+        4.697999975178391e-05,
+        4.1852000322251115e-05,
+        4.104100025870139e-05,
+        0.00014961200031393673,
+        5.333900026016636e-05,
+        4.3013999857066665e-05,
+        4.200300008960767e-05,
+        4.03200001528603e-05,
+        0.00013383899931795895,
+        4.9853999371407554e-05,
+        4.039000032207696e-05,
+        0.00022051699943403946,
+        5.837699973199051e-05,
+        0.00018156999976781663,
+        0.00010092999946209602,
+        0.00015730299946881132,
+        0.00011726400043698959,
+        5.1215999519627076e-05,
+        4.25730004280922e-05,
+        4.022000030090567e-05,
+        3.9479000406572595e-05,
+        0.00011951699980272679,
+        4.593799985741498e-05,
+        3.990900040662382e-05,
+        3.8686999687342905e-05,
+        0.00016962199970294023,
+        5.515100019692909e-05,
+        0.00011796499984484399,
+        0.00019359699945198372,
+        0.00013654200029122876,
+        5.238700032350607e-05,
+        0.00010885200026677921,
+        4.938300025969511e-05,
+        0.00012538600003608735,
+        4.715999966720119e-05,
+        0.00010143100007553585,
+        0.00020476400004554307,
+        0.0001231220003319322,
+        4.916299985779915e-05,
+        4.1170999793394e-05,
+        3.8966999454714824e-05,
+        0.00010865200056286994,
+        4.9173000661539845e-05,
+        0.00011528100003488362,
+        0.00010521600052015856,
+        4.6178999582480174e-05,
+        4.0920000174082816e-05,
+        3.857700085063698e-05,
+        0.00015721300042059738,
+        0.00012145999971835408,
+        0.00012468499971873825,
+        4.925299981550779e-05,
+        0.00011556200024642749,
+        0.00010304300030838931,
+        4.904200068267528e-05,
+        0.00012351399982435396,
+        4.4485999751486816e-05,
+        4.0610000723972917e-05,
+        3.880700023728423e-05,
+        0.0001378050001221709,
+        5.128599968884373e-05,
+        4.007900042779511e-05,
+        4.251300015312154e-05,
+        4.051999985676957e-05,
+        0.00012869100009993417,
+        4.751000051328447e-05,
+        3.9729000491206534e-05,
+        9.861600028671091e-05,
+        4.7360000280605163e-05,
+        0.00010213199948339025,
+        4.723999973066384e-05,
+        0.00018090800040226895,
+        0.00016129899995576125,
+        5.681400034518447e-05,
+        4.2843000301218126e-05,
+        3.861700042762095e-05,
+        3.872800061799353e-05,
+        0.00012638699990930036,
+        4.74600001325598e-05,
+        4.00890003220411e-05,
+        3.830700006801635e-05,
+        0.00011813499986601528,
+        4.495699977269396e-05,
+        3.867699979309691e-05,
+        9.931700060406001e-05,
+        0.00010879199999180855,
+        4.622799951903289e-05,
+        0.00013411899999482557,
+        4.888200055574998e-05,
+        0.00011959699986618944,
+        4.5046999730402604e-05,
+        9.458000022277702e-05,
+        0.00011819500014098594,
+        0.00011300699952698778,
+        0.000234889000239491,
+        4.992399954062421e-05,
+        6.617799954256043e-05,
+        0.00013640199995279545
+      ],
+      "rss_kib": 20096
+    },
+    {
+      "dominio": "municipal",
+      "tempos_s": [
+        0.0007626920005350257,
+        9.42290007515112e-05,
+        5.3470000239030924e-05,
+        0.0001503530002082698,
+        0.00015122500008146744,
+        0.00011464999988675117,
+        0.00032148699938261416,
+        7.415000072796829e-05,
+        0.00015889600035734475,
+        5.4740999985369854e-05,
+        0.0002202870000473922,
+        0.00015624200023012236,
+        0.00017018299968185602,
+        5.998899996484397e-05,
+        4.5778000639984384e-05,
+        4.138199983572122e-05,
+        0.00011451999944256386,
+        5.786599922430469e-05,
+        0.00025716100026329514,
+        0.0001386660005664453,
+        5.377000070438953e-05,
+        4.984400038665626e-05,
+        4.369500038592378e-05,
+        0.00018717800048762,
+        0.00013237599978310755,
+        0.00023043100009090267,
+        5.306899947754573e-05,
+        0.00012688800052274019,
+        0.00011544099925231421,
+        5.209699975239346e-05,
+        0.00017165500048577087,
+        5.766499998571817e-05,
+        4.5497999963117763e-05,
+        4.260300011083018e-05,
+        0.00013822500022797612,
+        4.911199994239723e-05,
+        4.094099949725205e-05,
+        3.986899992014514e-05,
+        3.958899924327852e-05,
+        0.00012301199967623688,
+        4.7029999223013874e-05,
+        3.932799972972134e-05,
+        0.0001520449995950912,
+        5.9437999880174175e-05,
+        0.0002561290002631722,
+        6.66189998810296e-05,
+        0.00024073699933069292,
+        0.00021548999939113855,
+        5.965899981674738e-05,
+        4.415600051288493e-05,
+        4.130100023758132e-05,
+        4.2222999582008924e-05,
+        0.00018375300078332657,
+        5.364899971027626e-05,
+        4.285300019546412e-05,
+        3.861699951812625e-05,
+        0.00024443300026177894,
+        6.36650001979433e-05,
+        4.5586999476654455e-05,
+        0.00012366400005703326,
+        0.00011815500056400197,
+        4.843199985771207e-05,
+        0.00015086300027178368,
+        5.789600072603207e-05,
+        0.00013191600010031834,
+        0.00012428399986674776,
+        0.00013788500018563354,
+        0.00013888600005884655,
+        0.0001119660000767908,
+        4.8722000428824686e-05,
+        4.173199977230979e-05,
+        3.9339000068139285e-05,
+        0.0001524560002508224,
+        6.368499998643529e-05,
+        0.00041613699977460783,
+        0.0001514449995738687,
+        5.4430000091088004e-05,
+        7.671399998798734e-05,
+        4.5157000386097934e-05,
+        0.00018558600004325854,
+        0.00013258699982543476,
+        0.0001374240000586724,
+        5.384999985835748e-05,
+        0.00012260199946467765,
+        0.0003399239994905656,
+        6.867200045235222e-05,
+        0.00018950100002257386,
+        0.0003135050001219497,
+        5.9298000451235566e-05,
+        4.68399994133506e-05,
+        0.00014706799993291497,
+        5.0385000577080064e-05,
+        4.2072000724147074e-05,
+        4.1741999666555785e-05,
+        4.1010999666468706e-05,
+        0.00030868799967720406,
+        6.511599985969951e-05,
+        0.00011721299961209297,
+        0.0001289410001845681,
+        5.006399987905752e-05,
+        0.00011094399997091386,
+        4.925299981550779e-05,
+        0.00023236399920278927,
+        0.00019937599972763564,
+        5.4291000196826644e-05,
+        4.209200051263906e-05,
+        3.852700046991231e-05,
+        3.95480001316173e-05,
+        0.00012568600050144596,
+        4.737100061902311e-05,
+        4.944299962517107e-05,
+        0.0001325270004599588,
+        0.0001964919993042713,
+        5.594300000666408e-05,
+        8.191199958673678e-05,
+        0.00012262099971849238,
+        0.00011799500043707667,
+        4.800199985766085e-05,
+        0.00010506600028747926,
+        4.573800015350571e-05,
+        0.00023033199977362528,
+        5.874699945707107e-05,
+        0.00010772000041470164,
+        0.0002619779997985461,
+        0.0001370130003124359,
+        5.0284999815630727e-05,
+        4.209200051263906e-05,
+        3.835699953924632e-05,
+        0.00010367400045652175
+      ],
+      "rss_kib": 20096
+    },
+    {
+      "dominio": "municipal",
+      "tempos_s": [
+        0.0009770289998414228,
+        0.00010052899961010553,
+        5.488199985848041e-05,
+        0.00025807299971347675,
+        0.00015917700056888862,
+        6.030999975337181e-05,
+        0.00015985699974407908,
+        0.0001247649997822009,
+        0.0002653339997777948,
+        6.957299956411589e-05,
+        0.00014469500001723645,
+        0.0001511350001237588,
+        0.000127268999676744,
+        5.184700057725422e-05,
+        4.3865999941772316e-05,
+        4.1340999814565293e-05,
+        0.00015877500027272617,
+        5.840599988005124e-05,
+        0.0001309039998886874,
+        0.00024219900024036178,
+        5.6724000387475826e-05,
+        4.6940000174799934e-05,
+        4.305399943405064e-05,
+        0.00013503999980457593,
+        0.00016604600023129024,
+        0.0001575839996803552,
+        5.1836999773513526e-05,
+        0.0001268679998247535,
+        0.0001143689996752073,
+        5.02439997944748e-05,
+        0.00017569099964021007,
+        5.1206000534875784e-05,
+        4.345399975136388e-05,
+        4.248299956088886e-05,
+        0.00016274200061161537,
+        5.3900000239082146e-05,
+        4.244299998390488e-05,
+        4.0611000258650165e-05,
+        4.000900025857845e-05,
+        0.00015396900016639847,
+        5.350899937184295e-05,
+        4.0610000723972917e-05,
+        0.00010588799977995222,
+        4.7311000344052445e-05,
+        0.00010325299990654457,
+        4.7389999963343143e-05,
+        0.00018615599947224837,
+        0.00015226600044115912,
+        5.218799924477935e-05,
+        4.143100068176864e-05,
+        4.0721000004850794e-05,
+        4.003899994131643e-05,
+        0.00012213199988764245,
+        4.715999966720119e-05,
+        4.142099987802794e-05,
+        3.86179999622982e-05,
+        0.00012104000052204356,
+        4.66090004920261e-05,
+        4.0019999687501695e-05,
+        0.00010518599992792588,
+        0.00013202500031184172,
+        0.00034391999997751554,
+        0.00017446899983042385,
+        5.7905000176106114e-05,
+        0.00016133999997691717,
+        4.9993999709840864e-05,
+        0.00010930200005532242,
+        0.00017967599978874205,
+        0.00012190100005682325,
+        4.9342999773216434e-05,
+        4.2843000301218126e-05,
+        3.997899966634577e-05,
+        0.00010855100026674336,
+        5.043400051363278e-05,
+        0.00012109900035284227,
+        0.00010744900009740377,
+        4.829099998460151e-05,
+        4.31139997090213e-05,
+        4.18720001107431e-05,
+        0.0001558819994897931,
+        0.00012420399980328511,
+        0.00012805000005755574,
+        5.062499985797331e-05,
+        0.00011543100026756292,
+        0.00010798099992825883,
+        4.992400045011891e-05,
+        0.00012261200026841834,
+        8.386399986193283e-05,
+        4.814100066141691e-05,
+        4.0529999751015566e-05,
+        0.00015240599987009773,
+        5.176600006961962e-05,
+        4.203299977234565e-05,
+        4.217199966660701e-05,
+        4.105000061827013e-05,
+        0.00012717899971903535,
+        4.733000059786718e-05,
+        3.9529000787297264e-05,
+        9.652300013840431e-05,
+        5.4941000598773826e-05,
+        0.0002257149999422836,
+        5.357999998523155e-05,
+        0.00018271099997946294,
+        0.00012317299933783943,
+        0.00014782899961574003,
+        4.6518999624822754e-05,
+        4.170200008957181e-05,
+        0.00015935600004013395,
+        0.000174949999745877,
+        5.182699987926753e-05,
+        4.238300061842892e-05,
+        4.0099999750964344e-05,
+        0.00017769299938663607,
+        4.966400047123898e-05,
+        4.046000049129361e-05,
+        0.0001084909999917727,
+        0.00011366899980203016,
+        4.7110000195971224e-05,
+        0.00010194100013904972,
+        4.593799985741498e-05,
+        0.00011871599963342305,
+        5.470100040838588e-05,
+        0.00022986099975241814,
+        0.00014570599978469545,
+        0.00011784499929490266,
+        4.8330999561585486e-05,
+        4.314399939175928e-05,
+        3.900799947587075e-05,
+        0.00010232200020254822
+      ],
+      "rss_kib": 20096
+    }
+  ]
+}

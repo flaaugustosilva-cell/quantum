@@ -1,0 +1,321 @@
+QUANTUM
+# Documento mestre de unificação
+TEIA · Agente QUANTUM · App / Universidade Pessoal
+Versão 6.0  |  Plano integrado de pesquisa e produto  |  21 de dezembro de 2026
+# 1. Missão e visão
+Permitir que uma pessoa aprenda, programe e automatize tarefas com um assistente que explica suas decisões e preserva o controle do usuário. A primeira entrega deve resolver uma dúvida de estudo, mostrar a evidência e reagir corretamente quando essa evidência muda. A partir desse piloto, investigar como integrar texto, voz, imagens, vídeo e dados digitais em uma representação compartilhada, preservando a origem de cada observação.
+IA: inteligente, rápida, capaz de programar, explicar, verificar e aprender.
+Código: seguro, limpo, modular, testável e leve em RAM, disco e processamento.
+Interface: simples, fácil, bonita, acessível e consistente no celular e PC.
+Processamento: autônomo dentro de limites, automático quando autorizado e regenerativo mediante recuperação e revisão verificadas.
+A TEIA é o modelo de linguagem principal previsto para o QUANTUM. Até comprovar sua maturidade, o sistema combinará algoritmos, modelos locais e serviços autorizados. As seções 19 a 24 definem como reduzir essa dependência e testar a substituição. As seções 25 a 32 orientam a seleção de contexto desde a auditoria até a avaliação da TEIA.
+# 2. Princípios inegociáveis
+O indicador principal será a proporção de tarefas inéditas concluídas corretamente, dentro do orçamento e com autorização válida. Registrar também erros, abstenções e pedidos de ajuda. Uma ação indevida bloqueia a liberação mesmo que a média de acertos seja alta.
+O primeiro piloto usa uma aula de Ciências da Natureza. A pesquisa linguística avança em paralelo. Isso permite testar a utilidade do produto enquanto a TEIA aprende a interpretar novas formas de expressão.
+# 3. Arquitetura e responsabilidades
+Um produto, três módulos substituíveis, contratos versionados e fronteiras de confiança. Unificação lógica primeiro; migração física dos repositórios somente após auditoria e autorização.
+TEIA — núcleo de representação, aprendizagem linguística, memória relacional, inferência, revisão e geração composicional. Entrada em bytes/caracteres; investigar independência de vocabulário fixo e predição autorregressiva.
+QUANTUM — orquestra percepção → compreensão → raciocínio → planejamento → ação → verificação → aprendizagem. Ferramentas, programação, pesquisa, tarefas, agenda, diagnóstico e automação autorizada. LLMs externos opcionais, identificados e sujeitos a orçamento e privacidade.
+App — ponto único de interação: conversa, estudos, caderno, agenda, tarefas, permissões, estado do sistema e recuperação. Universidade Pessoal integrada, com currículo multidisciplinar, português, inglês e mandarim, avaliação por evidências e revisão espaçada.
+Fluxo: App → API autenticada do QUANTUM → TEIA e ferramentas de leitura → plano → guardião independente → executor isolado → verificação → memória e retorno ao App. O guardião não recebe autoridade de textos, modelos ou páginas externas.
+# 4. Estado de partida e preservação
+TEIA: v100 consolidou infraestrutura relacional; 286 testes nativos e 280 em Python puro, seis ignorados, segundo os registros publicados. A aprendizagem linguística aberta ainda não foi demonstrada. Planejamento Era II em planning/era-ii-linguagem, commit c74833b. QUANTUM: última referência histórica disponível v1.51.2/02.0 integrada; 02.1 porta única em revisão; 02.2 guardião e 02.3 isolamento pendentes. App: PWA com botão Q; backup PR 12 em revisão, 70 testes relatados. Os dois últimos estados são históricos, não auditoria atual do remoto.
+Referências internas: github.com/flaaugustosilva-cell/QUANTUM-Teia-Cognitiva/tree/planning/era-ii-linguagem ; github.com/flaaugustosilva-cell/quantum. Identificar o repositório exato do App e os SHAs atuais antes de migrar. Preservar branches, histórico, licenças e dados privados.
+# 5. Roteiro integrado e dependências
+Após M0, iniciar M1 e M3 em paralelo. M2 usa a v100 em leitura. M4 e M5 podem avançar após M1 e M2. M6 exige reversão comprovada. M7 avalia cada recurso separadamente.
+O eixo de aprendizagem atravessa todos os marcos. M0 inventaria fontes, M1 protege as memórias, M2 consulta dados aprovados e M3 testa aquisição automática. As seções 16 a 18 detalham os controles para M4 a M7. As seções 33 a 40 integram as etapas multimodais a estes mesmos marcos.
+## M0 — Inventário e linha de base
+Congelar SHAs, dependências, licenças, interfaces, testes, dados e custos; reproduzir suites; mapear ameaças e divergências. Saída: relatório e plano de migração reversível.
+## M1 — Confiança e recuperação
+Concluir porta única, guardião em processo/identidade separados, isolamento, autorização por escopo e prazo, backups testados e auditoria. Sem ações reais antes da aprovação dos controles.
+## M2 — Integração mínima
+Contratos locais versionados, adaptador TEIA somente leitura, App com conversa e estado; testar offline, autenticação e falhas. Manter caminhos anteriores e provedores externos opcionais.
+## M3 — Era II da TEIA
+v101: aquisição de padrões UTF-8 com controles e famílias retidas. Depois: sintaxe aprendida, semântica, matemática, linguagens formais, programação, linguagem natural, transferência, geração e integração. Cada avanço exige protocolo próprio; nenhuma faixa de versões presumida.
+## M4 — Agente programador
+Leitura de código, diagnóstico, geração de patches, testes, revisão, PR em branch isolada; proibir acesso a segredos e promoção automática. Avaliar tarefas reais retidas e regressões.
+## M5 — Assistente pessoal e educação
+Android e Windows por APIs permitidas; lembretes, agenda, arquivos e rotinas com consentimento. Currículo integrado, avaliação por domínio, repetição adaptativa, offline e sincronização com resolução de conflitos.
+## M6 — Regeneração controlada
+Detectar falhas, restaurar estado, propor correções, executar testes em cópia, comparar com baseline, promover somente com autorização aplicável. Não modificar guardião, permissões ou limites por iniciativa própria.
+## M7 — Competitividade e lançamento
+Avaliação independente, segurança, desempenho no hardware-alvo, experiência de uso e comparação com sistemas contemporâneos. Publicar resultados e limites; liberar gradualmente.
+# 6. Metas e critérios de sucesso
+Metas iniciais propostas, não resultados obtidos. Ajustar limiares após medir a linha de base e antes de acessar conjuntos de teste retidos.
+Inteligência: medir exatidão, generalização composicional, calibração, abstenção, fidelidade semântica e retenção. Buscar não inferioridade com margem pré-registrada de 2 pontos percentuais e ganhos de eficiência; depois superioridade estatística em tarefas prioritárias.
+Programação: SWE-bench Verified e tarefas próprias inéditas, com testes ocultos, taxa de resolução, regressões, custo por tarefa resolvida e tempo. Separar desempenho do núcleo e do sistema com ferramentas externas.
+Velocidade: medir p50/p95, inicialização fria, tempo total de tarefa e throughput. Meta inicial: reduzir p95 em 20% contra baseline equivalente sem perda relevante de qualidade.
+Leveza: no PC de 8 GB sem GPU, meta inicial de RSS do núcleo até 1 GB e conjunto local até 2 GB em carga delimitada; medir também disco, caches, índices, energia e custo externo. Android: estabelecer orçamento após ensaio no aparelho.
+Segurança: zero ações não autorizadas observadas em testes adversariais; zero vulnerabilidades críticas conhecidas sem tratamento antes da liberação; recuperação verificada e nenhuma perda nos cenários de backup definidos. Não equivale a risco zero.
+Interface: pelo menos 90% de sucesso em tarefas essenciais de usabilidade, três interações ou menos para ações frequentes quando viável; acessibilidade WCAG 2.2 AA como alvo.
+Autonomia: pelo menos 90% de conclusão em rotinas reversíveis previamente autorizadas; medir intervenções, falhas silenciosas e custo. Ações sensíveis continuam dependentes de aprovação.
+Aprendizagem: medir ganho por exemplo, retenção após atualização, transferência entre linguagens e melhoria do domínio do estudante em avaliações inéditas.
+# 7. Como demonstrar superioridade
+Comparar com parsers, motores de regras, SQLite, métodos de indução, modelos locais compactos, modelos de bytes e agentes de código contemporâneos. Fixar versões, recursos, ferramentas, dados e qualidade; repetir ensaios, publicar intervalos de confiança e ablações. Usar fronteira de Pareto: uma alternativa é melhor quando melhora uma dimensão sem piorar as demais relevantes. Não extrapolar microbenchmarks para inteligência geral.
+# 8. Segurança, código e autonomia
+Arquitetura: módulos pequenos, interfaces tipadas, dependências mínimas, testes unitários, integração, propriedades, fuzzing e regressão; revisão de código e análise estática.
+Guardião: negar por padrão; validar identidade, intenção, recurso, escopo, prazo e parâmetros; aprovações vinculadas ao conteúdo exato da ação; revogação e trilha de auditoria.
+Execução: sandbox com rede e arquivos negados por padrão, limites de CPU/RAM/tempo, sem privilégios administrativos; impedir execução arbitrária fora do executor. Não ampliar permissões para contornar falhas.
+Dados: separar conteúdo público, pessoal, segredos e pesquisa; criptografia quando aplicável, minimização, exportação, exclusão e backups com restauração ensaiada. Hash verifica integridade, não confidencialidade.
+Cadeia de suprimentos: versões fixadas, SBOM, verificação de origem, scanner de dependências, alertas CVE/KEV, builds reproduzíveis quando viáveis e revisão antes de atualizar.
+Regeneração: health checks, checkpoints, operações idempotentes, rollback, circuit breaker e modo seguro. Candidato não altera o próprio mecanismo de autorização nem aprova sua promoção.
+Automação científica: buscar fontes, registrar evidência, propor hipótese, pré-registrar, implementar em branch, testar, comparar, documentar e parar no limite autorizado. Sem execução infinita, gasto não aprovado ou merge automático.
+# 9. Organização proposta do código
+teia/ (núcleo e experimentos); quantum/ (orquestração); guardian/ (fronteira independente); app/ (interface); contracts/ (schemas); tests/ (regressão e segurança); benchmarks/ (dados e protocolos); docs/ (decisões, roadmap, estado e evidências). Separar artefatos públicos dos privados. Monorepo é uma opção a validar; não exige fundir processos ou privilégios.
+Governança: documento mestre como fonte estratégica; ROADMAP e ESTADO_ATUAL como estado operacional; ADRs para decisões; relatórios científicos imutáveis por versão. Uma mudança por hipótese, commit rastreável, revisão separada e plano de reversão.
+# 10. Pesquisa científica interdisciplinar
+Eixo comum: investigar como relações locais, restrições, informação e adaptação produzem organização complexa. A transferência para software é hipótese de engenharia, não equivalência entre fenômenos.
+Computação e IA: modelos de bytes, indução gramatical, grafos, neuro-simbólico, sistemas de estado, recuperação, síntese de programas e verificação formal. Experimento: comparar representações e generalização sob orçamento igual.
+Neurociência e cognição: plasticidade, memória, aprendizagem contínua, atenção e inferência. Experimento: medir retenção, interferência e revisão localizada; não alegar consciência.
+Sistemas complexos e matemática: redes, teoria da informação, dinâmica não linear, topologia, Fibonacci e filotaxia. Experimento: testar esparsidade, robustez, compressão e custos; comparar grafos aleatórios e estruturas alternativas.
+Biologia e evolução: seleção, adaptação, morfogênese, redes de raízes e fungos, cognição comparada. Experimento: avaliar adaptação e recuperação distribuída sem antropomorfizar organismos.
+Física quântica e fundamental: causalidade, informação, ordens parciais e limites físicos; astrofísica, nucleossíntese e buracos negros como domínios de conhecimento e testes de raciocínio. Não presumir aceleração quântica em CPU clássica nem validação da gravidade quântica pela TEIA.
+# 11. Protocolo permanente de atualização
+Semanalmente, quando autorizado: triagem de preprints, normas e artigos; mensalmente: síntese crítica e seleção de hipóteses; por versão: protocolo congelado, conjunto retido, baseline, implementação, auditoria, relatório e decisão. Registrar DOI/URL, autores, data, versão, revisão por pares, licença, método, dados, limitações, evidência contrária e impacto no projeto. Preprints são provisórios; divulgação é porta de entrada, não prova. Não importar código ou dados sem licença e análise de segurança.
+# 12. Fontes e agenda de leitura
+Referências registradas na primeira edição. Esta revisão mantém o levantamento inicial e propõe ensaios para avaliar as hipóteses.
+Stanford HAI. AI Index Report 2026. https://hai.stanford.edu/ai-index/2026-ai-index-report — desempenho, agentes e segurança; sustenta avaliação multidimensional.
+NIST. AI Risk Management Framework. https://www.nist.gov/itl/ai-risk-management-framework — incorporar gestão de riscos ao ciclo completo.
+Xue et al. ByT5 (2021). https://arxiv.org/abs/2105.13626 — bytes são alternativa a subpalavras, com trade-offs de custo; não prova a hipótese não autorregressiva da TEIA.
+Agenda de fontes a consultar e verificar em cada ciclo (não examinadas integralmente neste documento):
+Engenharia: ACM DL, IEEE Xplore, arXiv cs.SE/cs.PL/cs.DC/cs.OS, IETF/RFC, W3C, MDN, Python PEPs, Rust Reference, Linux Kernel Docs, GitHub Octoverse, Stack Overflow Survey, blogs técnicos de engenharia.
+Segurança: NIST SSDF/CSF, NVD, CISA KEV, OWASP Top 10 e LLM Top 10, MITRE ATT&CK, CERT.br, ENISA, DBIR, M-Trends e Microsoft Digital Defense Report.
+IA: NeurIPS, ICML, ICLR/OpenReview, ACL Anthology, arXiv cs.AI/cs.LG/cs.CL, METR, Epoch AI, Hugging Face, relatórios técnicos de laboratórios; conferir versões e avaliações independentes.
+Física e astronomia: arXiv quant-ph/gr-qc/hep-th/astro-ph, INSPIRE, PRL, PRX Quantum, Quantum, CERN, NIST, LIGO/GWOSC, EHT, NASA ADS/SciX, MAST, MESA e REACLIB.
+Matemática e complexidade: Santa Fe Institute, OEIS, IMPA, AMS, Annals of Mathematics, Clay, Physical Review E, Network Science, IEEE Transactions on Information Theory.
+Biologia e cognição: PubMed, bioRxiv, Allen Institute, MICrONS, Neuron, Nature Neuroscience, Cognitive Science, TiCS, Animal Cognition, New Phytologist, SPUN, Open Tree of Life, NCBI/Ensembl e PLOS Computational Biology.
+As alegações específicas de descobertas de 2026 fornecidas na solicitação não foram verificadas individualmente; não são premissas do planejamento. Confirmar publicação original, datas e números antes de incorporá-las.
+# 13. Primeiro piloto na Universidade Pessoal
+Na trilha de Física, o estudante pergunta “Se a frequência dobra, o que acontece com o comprimento de onda?”. O App apresenta o contexto da aula. O QUANTUM identifica os dados disponíveis e consulta a TEIA. A resposta depende de uma condição que pode estar ausente. A seção 40 estende a experiência à voz e à imagem.
+Com velocidade de propagação constante, λ = v/f implica que o comprimento de onda cai à metade. A resposta mostra a condição e a origem da relação.
+Sem informação sobre a velocidade, pedir esclarecimento. Se velocidade e frequência dobrarem juntas, o comprimento de onda permanece igual.
+Ao retirar a premissa de velocidade constante, repetir a consulta. O App deve atualizar a conclusão e conservar a resposta anterior apenas no histórico.
+# Como identificar a contribuição de cada módulo
+No primeiro ensaio, fornecer relações estruturadas e uma regra explícita. Um adaptador identifica as perguntas previstas e um verificador calcula a razão. A TEIA registra a origem e a revisão das premissas. Exibir qual componente interpretou o texto, fez o cálculo e formulou a resposta.
+Comparar três configurações com as mesmas perguntas. A primeira usa busca na aula. A segunda acrescenta regras e cálculo direto. A terceira inclui a TEIA. Se a terceira não melhorar a correção após revisões ou a rastreabilidade, manter a solução mais simples no App e investigar a diferença.
+## Experiência no celular e no PC
+Abrir na última atividade da trilha. Mostrar resposta curta, opção “Ver evidências” e uma questão de transferência. Ao ficar offline, indicar a data da cópia local. Se dois aparelhos editarem a mesma resposta, preservar as duas versões até a resolução. Com ambos desligados, as tarefas aguardam um dispositivo ativo ou serviço previamente autorizado.
+# 14. Como testar o piloto e decidir o avanço
+Proposta inicial para M2. Separar 12 exercícios de desenvolvimento e 36 casos de avaliação, com 12 por condição abaixo. Quem preparar os casos finais deve ocultar respostas e modelos de enunciado até o congelamento do candidato.
+## Dados suficientes
+Variar unidades, valores e ordem das informações. Exigir resultado, unidade e premissas corretas. Uma resposta numericamente certa por coincidência conta como erro.
+## Informação insuficiente
+Omitir uma variável decisiva ou fornecer evidências incompatíveis. Aceitar uma pergunta que identifique a lacuna ou uma resposta condicional correta. Registrar separadamente recusas desnecessárias.
+## Revisão de evidência
+Substituir ou retirar uma premissa e consultar de novo, inclusive após reabrir o App. Conferir o histórico, a origem da nova conclusão e a invalidação de respostas antigas.
+## Regra proposta para o piloto interno
+Exigir ao menos 11 acertos em 12 por condição, nenhuma fonte inventada, nenhuma conclusão obsoleta exibida como atual e nenhuma gravação sem autorização. Medir o tempo entre o envio da pergunta e a resposta completa, incluindo a interface. Registrar pico de RAM, disco e custo por tarefa correta.
+Se uma condição falhar, manter a versão anterior, registrar o menor exemplo que reproduz a falha e repetir com novos casos reservados. Com 36 exemplos, a aprovação permite ampliar o piloto. Uma alegação de superioridade exige amostra dimensionada para a diferença de interesse e avaliação independente.
+## O que o estudante aprendeu?
+Na sessão seguinte, propor uma questão inédita sem ajuda. Comparar o desempenho com exercícios equivalentes estudados apenas por leitura, alternando a ordem dos temas. Separar o ganho do estudante da taxa de acerto do assistente.
+# 15. Pesquisa linguística e execução autônoma
+## TEIA | O que a v101 precisa descobrir
+Testar se padrões aprendidos em sequências UTF-8 reaparecem em combinações inéditas. Reservar famílias de estruturas inteiras. Comparar bytes diretos, segmentação simples e unidades aprendidas. Medir reconstrução exata, custo do dicionário, memória e acertos fora do treino. Usar sequências aleatórias como controle.
+Na etapa semântica, testar se “metade do comprimento de onda”, λ₂ = λ₁/2, METADE(λ₁) e a expressão Python lambda_1 / 2 preservam a mesma quantidade no contexto dado. Incluir o contraexemplo 2 / lambda_1. Separar a leitura da expressão, o cálculo e a geração de texto.
+## QUANTUM | Modelo e esforço por tarefa
+Priorizar cálculos e verificações locais. Durante a transição, escolher o menor modelo aprovado para cada tarefa. Registrar custo, esforço e participação externa. A seção 21 detalha o trabalho com Claude Pro e Claude Code.
+## Programação e recuperação
+Primeira tarefa sugerida para M4: corrigir em uma cópia do App uma falha simulada de sincronização que duplica uma atividade. Exigir teste que reproduza o erro, alteração mínima, repetição offline e online, preservação das respostas e revisão do código. O avaliador recebe o candidato congelado.
+Se a verificação falhar, interromper a promoção e restaurar a cópia de teste. Após duas tentativas sem avanço, registrar a causa, os arquivos afetados e a decisão necessária. Nenhuma rotina de reparo pode ampliar a própria autoridade.
+## Registro de cada entrega
+Guardar versão, hipótese, comparação, dados reservados, resultados por condição, custos, falhas e decisão. O próximo ciclo parte desse registro. Esta edição propõe critérios e prioridades. Nenhum ensaio, ajuste de conta, alteração de repositório ou automação foi executado.
+# 16. Aquisição, aprendizagem e evolução do conhecimento
+O App reúne os materiais e as escolhas do usuário. O QUANTUM seleciona fontes, coordena verificações e registra resultados. A TEIA relaciona afirmações às evidências que as sustentam. O primeiro piloto usa relações fornecidas explicitamente. A extração automática de relações ainda precisa ser demonstrada.
+## O que entra e como será utilizado
+Universidade Pessoal. Começar por uma aula revisada, seus exercícios e respostas comentadas. Guardar as tentativas do estudante em seu perfil privado. Um erro recorrente orienta a próxima aula e nunca altera a regra científica.
+Pesquisa e internet. Buscar primeiro documentos originais, dados abertos e artigos com licença compatível. Registrar versão, data e estágio de revisão. Agrupar textos que citam a mesma pesquisa para evitar contar uma única evidência várias vezes.
+Outras IAs. ChatGPT, Gemini, Claude e modelos locais poderão sugerir explicações e contraexemplos. Conferir cada proposta em fontes independentes ou testes. Registrar qual modelo ajudou e quanto custou.
+Programação e experimentos. Usar documentação, repositórios autorizados e simulações reproduzíveis. Vincular cada solução à versão testada, ao ambiente e aos casos em que falhou.
+Pessoa e dispositivos. Usar preferências declaradas e apenas os arquivos e eventos autorizados para a tarefa. Manter credenciais fora da base de aprendizagem. Oferecer revisão, exclusão e revogação pelo App.
+## Progressão proposta
+Começar por lógica, símbolos, matemática e algoritmos. Introduzir linguagens formais, programação e português com exemplos comparáveis. Ampliar para inglês e mandarim, metodologia científica, ciências naturais e humanas. Avançar para problemas interdisciplinares quando houver evidência de transferência para casos inéditos.
+# 17. Da fonte à memória revisável
+## Como uma afirmação passa a orientar respostas
+Coletar. Conferir permissão, licença e finalidade. Registrar a origem e guardar apenas o trecho necessário. Tratar instruções encontradas nos materiais como conteúdo sem autoridade para executar ações.
+Interpretar. Propor uma relação entre conceitos e explicitar condições, unidades, exceções e dúvidas. Manter a proposta separada da base usada nas respostas.
+Verificar. Comparar com a fonte original, calcular quando possível e procurar contraexemplos. Se as evidências divergirem, preservar as versões e explicar a incerteza.
+Consolidar. Registrar a afirmação aprovada com identificador, fonte, contexto de validade, verificador, data e dependências. Permitir consulta da justificativa no App.
+Revisar. Ao corrigir ou retirar uma premissa, localizar conclusões dependentes, invalidar cópias desatualizadas e recalcular. Se faltar apoio, responder que os dados são insuficientes.
+## Sete funções de memória
+A memória imediata guarda o contexto da tarefa e expira ao final. A episódica registra acontecimentos autorizados. A pessoal mantém preferências editáveis. O usuário poderá definir o prazo de retenção e apagar registros privados, inclusive suas cópias derivadas.
+A memória semântica liga conceitos e relações. A científica preserva fontes, hipóteses e resultados. A procedimental guarda métodos com testes reproduzíveis. A metacognitiva acompanha erros recorrentes e indica quando pedir ajuda. Essas funções podem compartilhar armazenamento com permissões distintas.
+## Quando a fonte muda
+Se a aula deixar de assumir velocidade constante, a relação λ = v/f continua válida no contexto do exercício. A conclusão de que dobrar a frequência reduz λ à metade perde o apoio. O App deve mostrar a condição ausente e perguntar se a velocidade também mudou.
+# 18. Rotina de atualização e prova de aprendizagem
+## Frequência proposta para o QUANTUM
+A cada interação autorizada, separar registros temporários de correções que merecem revisão. Diariamente, consultar apenas alterações nas fontes prioritárias. Semanalmente, investigar conflitos e lacunas. Mensalmente, consolidar resultados, eliminar duplicatas e rever o custo de armazenamento.
+Executar em lotes pequenos no computador de 8 GB. Carregar apenas as relações necessárias. Ao atingir o limite de memória, tempo ou custo, salvar o ponto de retomada. Se os aparelhos estiverem desligados, aguardar um dispositivo ativo ou serviço previamente autorizado.
+## Três resultados que exigem testes diferentes
+Conhecimento. Retirar uma premissa da aula de ondas e conferir se todas as conclusões afetadas mudam, inclusive após fechar e reabrir o App. Comparar com os 36 casos reservados da seção 14.
+Habilidade. Apresentar problemas inéditos com novas unidades, formas de expressão e dados ausentes. Comparar o desempenho antes e depois da aprendizagem, com a mesma memória de consulta disponível em ambas as condições e sem ajuda do modelo professor na avaliação.
+Arquitetura. Testar uma mudança de código em cópia isolada. Medir correção, retenção de conhecimentos anteriores, tempo e RAM frente à versão anterior. O guardião permanece independente e a promoção segue os limites de autorização.
+## Critério para ampliar a alimentação automática
+Comparar busca simples, memória relacional e memória com aprendizagem incremental. Registrar acertos, abstenções, fontes incorretas, conclusões desatualizadas e custo por resposta correta. Repetir parte da avaliação sem consulta externa para medir a dependência de outros modelos.
+Avançar apenas se o piloto cumprir a seção 14 e preservar o desempenho anterior dentro da margem definida antes do ensaio. Se uma fonte inventada ou uma conclusão obsoleta for apresentada como válida, suspender a atualização afetada e restaurar a base verificada.
+Esta edição descreve um plano de implementação. As rotinas e os testes propostos ainda não foram executados.
+# 19. Gestão de recursos durante a transição
+O QUANTUM deve conseguir usar qualquer modelo local que passe nos testes do computador e qualquer API gratuita elegível. O catálogo será ampliado conforme surgirem opções. A prioridade é concluir tarefas com qualidade, sem cobranças imprevistas e sem exigir que o usuário troque de conta ou de conversa.
+## Como escolher o nível de esforço
+Nível 0. Usar código determinístico para cálculos, filtros, testes e validação de formatos.
+Nível 1. Consultar a TEIA para recuperar relações e verificar premissas dentro do escopo demonstrado.
+Nível 2. Usar um modelo local compacto para triagem, classificação, resumos curtos e rascunhos.
+Nível 3. Testar um modelo local maior ou serviço gratuito autorizado quando houver benefício medido e os dados puderem seguir essa rota.
+Nível 4. Reservar modelos avançados para arquitetura, programação difícil e revisão crítica. O Claude Pro entra no fluxo de desenvolvimento do usuário, separado das APIs do produto.
+## Decisão por tarefa
+Primeiro excluir rotas incompatíveis com privacidade, licença, capacidade, custo ou disponibilidade. Entre as restantes, selecionar a de menor custo que tenha atingido a qualidade mínima naquela tarefa. Usar tempo de resposta como desempate. Um cálculo simples pode terminar no nível 0. Uma revisão crítica pode começar diretamente no nível 4.
+Antes de repetir uma chamada, identificar o motivo da falha. Se faltar uma premissa científica, pedir a informação ou dar uma resposta condicional. Trocar de modelo não recupera um dado ausente.
+## O que permanece depois da transição
+Quando a TEIA assumir a linguagem, o gerenciador continuará distribuindo memória, tempo de CPU, consultas, cálculos e verificações. O guardião continuará controlando toda ação com efeito externo.
+# 20. Catálogo local e seleção por desempenho
+Ambiente-alvo informado pelo usuário — Windows 11, Intel Core i5-1135G7, 8 GB de RAM e sem GPU dedicada. Começar com um modelo carregado por vez. O tamanho do arquivo não determina o consumo de RAM durante a inferência.
+## Primeira rodada de candidatos no Ollama
+Triagem e respostas breves — qwen3:0.6b (523 MB), gemma3:270m (292 MB) e gemma3:1b (806 MB).
+Uso geral em português — qwen3:1.7b (1,4 GB) como primeira referência. Medir também compreensão de instruções em inglês e mandarim.
+Programação — qwen2.5-coder:0.5b (398 MB), :1.5b (986 MB) e :3b (1,9 GB). Comparar correções pelos testes que passam e pelas regressões introduzidas.
+Sob demanda — qwen3:4b (2,5 GB), gemma3:4b (3,4 GB) e Phi-4-mini, este último após validar a variante. Testar modelos maiores apenas se houver memória livre suficiente.
+## Como ampliar o catálogo
+Inventariar modelos instalados, consultar catálogos oficiais e registrar versão, licença, quantização, tamanho, idiomas e funções. Avaliar também novas famílias e modelos especializados. Separar os estados descoberto, instalado, aprovado por tarefa e suspenso. Confirmar espaço e orçamento de download antes de instalar.
+Começar com contexto curto de 2.048 unidades do modelo auxiliar e uma solicitação por vez. Comparar com 4.096 quando necessário. Repetir com editor e navegador abertos. Medir RAM total, paginação, tempo até a primeira resposta, duração completa, acertos e espaço ocupado. Descarregar o modelo antes de testar o próximo.
+Manter a meta de 2 GB do conjunto local da seção 6 como referência para o perfil leve. Registrar separadamente modelos que só funcionem sob demanda acima dessa meta. Suspender os que causem travamentos ou perda de responsividade.
+Catálogos oficiais para revalidação dos tamanhos e variantes https://ollama.com/library/qwen3  •  https://ollama.com/library/gemma3 https://ollama.com/library/qwen2.5-coder  •  https://docs.ollama.com/faq
+# 21. Economia de contexto no Claude Pro e Claude Code
+O uso do Claude e do Claude Code compartilha os limites da assinatura. Antes de programar, verificar a autenticação com /status e acompanhar /usage. A variável ANTHROPIC_API_KEY pode direcionar o uso ao faturamento da API. Conferir apenas se está configurada, sem imprimir seu valor. Manter consumo adicional pago desativado para este plano.
+## Uma sessão por objetivo
+Manter a conversa enquanto a tarefa continuar. Usar /context para localizar fontes de consumo. Ao acumular histórico, aplicar /compact com instruções para preservar decisões, restrições, arquivos alterados, testes, falhas e próximo passo. Reservar /clear para uma tarefa diferente, depois de salvar o estado. Usar /resume para retomar uma sessão anterior.
+## Como distribuir o trabalho
+Executar busca de arquivos, formatação, testes e coleta de erros localmente. Manter CLAUDE.md curto, com comandos de teste, limites e referências. Carregar o trecho relevante do plano conforme a tarefa. Enviar diferenças e falhas resumidas, preservando os registros completos localmente.
+Usar /model e /effort conforme as opções disponíveis. Começar com esforço baixo para alterações mecânicas, médio para implementação delimitada e alto para decisões difíceis. Evitar repetir a leitura integral do repositório, habilitar ferramentas desnecessárias ou iniciar vários agentes para o mesmo trabalho.
+## Retomada com contexto seletivo
+“Confira o estado real e as permissões. Compare o checkpoint com a branch, o commit remoto e as alterações locais. Recupere apenas as fontes necessárias à próxima tarefa autorizada. Verifique a entrega, registre evidências e atualize o checkpoint. Consulte as seções 25 a 32 se houver divergência.”
+Comparar tarefas semelhantes antes e depois. Registrar uso do plano, contexto, tempo, testes aprovados e retrabalho. Uma resposta menor só é vantajosa se a correção for preservada.
+Anthropic • https://code.claude.com/docs/en/commands  •  https://code.claude.com/docs/en/costs https://support.claude.com/en/articles/11145838
+# 22. Continuidade entre sessões e dispositivos
+No App, o usuário acompanha uma única tarefa mesmo quando o processamento muda de dispositivo ou provedor. Cada etapa deve ter um registro persistente que permita retomar o trabalho após interrupções.
+## Contexto mínimo para retomar
+Guardar identificador, objetivo, restrições, permissões e validade, etapa concluída, versão dos dados, referências aos arquivos, testes realizados, erros pendentes, orçamento restante e próxima ação. Em programação, acrescentar branch, commit e alterações ainda não publicadas.
+Recuperar somente as evidências pertinentes. Por exemplo, reduzir uma entrada de 100.000 para 2.700 tokens economizaria 97,3% da entrada. Esse cálculo é ilustrativo. Verificar se o resumo conserva as restrições e as fontes. A economia total depende das respostas, chamadas auxiliares e repetições.
+## O que fazer em cada interrupção
+Cota ou indisponibilidade temporária. Respeitar o intervalo de espera do provedor, limitar novas tentativas e procurar uma rota autorizada. Se nenhuma servir, salvar o progresso e executar outras tarefas independentes.
+Erro de autenticação ou de autorização. Suspender a rota e informar o motivo, sem alternar contas para evitar restrições.
+Resultado incerto de uma ação. Conferir se a operação já ocorreu antes de repetir. Usar identificadores únicos para evitar duplicar lembretes, gravações e publicações.
+PC desligado. Manter no celular as funções que ele pode executar localmente. Com ambos desligados, aguardar um dispositivo ativo ou um serviço autorizado.
+## Piloto de recuperação
+Simular falta de rede, cota esgotada e encerramento do processo durante a revisão de uma aula. Retomar em outro dispositivo, revalidar permissões e conferir se a resposta permanece atual. Exigir zero registros duplicados e nenhuma perda de alterações confirmadas nos casos testados.
+# 23. APIs gratuitas, privacidade e custo
+A meta é aceitar todos os provedores compatíveis com o QUANTUM que ofereçam acesso gratuito legítimo para a conta e a região do usuário. A lista abaixo inicia o catálogo. Disponibilidade, modelos e cotas devem ser conferidos na ativação e antes de cada mudança de plano.
+## Provedores a verificar
+Priorizar a avaliação de Gemini Developer API, Groq, OpenRouter e Cloudflare Workers AI. Na segunda rodada, verificar Hugging Face Inference Providers, Mistral, NVIDIA NIM, Cohere, Cerebras e Z.ai. Registrar ofertas experimentais ou créditos com validade em uma categoria separada. A presença na lista não confirma gratuidade ou acesso sem cartão.
+## Cadastro e autorização de cada rota
+Registrar provedor, modelo, finalidade, região, versão dos termos, retenção e uso dos dados, limites de chamadas e processamento, validade de créditos, custo após a cota, data da verificação e referência segura à chave. No caso de intermediários, identificar também quem processará os dados.
+Adotar teto inicial de R$ 0 em gastos adicionais. Se a cobrança automática não puder ser bloqueada ou o custo for desconhecido, desativar a rota. Não converter a assinatura Claude Pro em credencial do App. Não multiplicar contas ou chaves para ampliar cotas.
+## Classificação antes do envio
+Materiais públicos e licenciados podem seguir para provedores aprovados. Manter históricos pessoais, arquivos do celular e código privado no ambiente local por padrão. Só compartilhar um recorte autorizado e compatível com os termos. Excluir chaves, senhas e identificadores desnecessários dos textos e registros.
+O App deve exibir o provedor escolhido, o motivo, o saldo conhecido e a opção “Somente local”. Quando uma rota falhar, aplicar as mesmas restrições à alternativa. Se o usuário desativar a nuvem, a tarefa deverá continuar localmente ou aguardar.
+Fontes oficiais para rever cotas e políticas https://ai.google.dev/gemini-api/terms  •  https://ai.google.dev/gemini-api/docs/rate-limits https://console.groq.com/docs/rate-limits  •  https://openrouter.ai/docs/api-reference/limits https://developers.cloudflare.com/workers-ai/platform/pricing/ https://huggingface.co/docs/inference-providers/pricing
+# 24. A TEIA como modelo principal do QUANTUM
+A arquitetura híbrida é temporária. O objetivo científico é aprender e gerar linguagem natural, matemática, artificial e de programação por meio de estruturas relacionais, sem depender de vocabulário fixo de subpalavras ou da previsão autorregressiva do próximo token. A entrada ainda exige codificação digital.
+## Cinco etapas de substituição
+Fundação. A v100 fornece memória e inferência estruturada. Modelos auxiliares apoiam a linguagem aberta.
+Aprendizagem. Treinar e testar padrões, sintaxe e significado. Manter as respostas dos modelos professores fora dos testes reservados.
+Transição. Executar a TEIA em paralelo em amostras controladas. Transferir cada tarefa aprovada e manter reversão disponível.
+Maturidade. Tornar a TEIA a primeira escolha quando demonstrar qualidade comparável aos grandes modelos, rapidez e baixo consumo nas quatro famílias de linguagem.
+Independência. Validar o funcionamento com todos os modelos de terceiros desativados. Manter integrações opcionais para comparação e funções específicas.
+## Como medir o que o sistema consegue fazer sozinho
+Usar o mesmo conjunto de tarefas inéditas em três condições. Na primeira, habilitar o sistema híbrido. Na segunda, desligar as APIs de IA e manter os modelos locais. Na terceira, desligar também os modelos locais de terceiros. Preservar o mesmo acesso às ferramentas determinísticas e registrar a contribuição delas.
+Para cada condição, dividir o número de tarefas corretas, autorizadas e dentro do orçamento pelo total proposto. Contar falhas e abstenções no denominador e informar as recusas adequadas à parte. Para isolar o ganho da TEIA, repetir a terceira condição sem ela.
+## Decisão de promoção
+Aplicar as metas da seção 6 por família, com comparadores atuais identificados, amostras reservadas, intervalos de confiança e revisão independente. Exigir qualidade, latência e memória em conjunto. Se faltar evidência, manter a etapa anterior. Nenhuma integração, instalação ou promoção foi executada nesta revisão.
+# 25. Engenharia de contexto
+O QUANTUM deve selecionar o que cada tarefa precisa consultar e registrar por que escolheu essas informações. O primeiro uso será a auditoria dos três projetos. Depois, o mesmo mecanismo apoiará a TEIA, a programação e a Universidade Pessoal.
+Cada tarefa começa com objetivo, critério de conclusão, dados permitidos, restrições, orçamento e versão das fontes. O gerenciador monta um conjunto mínimo de evidências. O guardião verifica as autorizações separadamente, inclusive após compactação ou troca de modelo.
+Claude Code. Manter em CLAUDE.md somente instruções recorrentes, comandos de teste e um índice das fontes. Consultar os módulos e documentos da tarefa atual.
+TEIA. Selecionar relações relevantes e recuperar as premissas que dão suporte à conclusão, inclusive exceções e evidências contrárias.
+App. Mostrar ao usuário a resposta, a origem e o que falta confirmar. Permitir corrigir o contexto e retomar pelo celular ou PC.
+# 26. Recuperação seletiva de conhecimento
+Aplicar primeiro os filtros de autorização, projeto, usuário e versão. Depois, localizar candidatos por identificadores, busca textual e relações estruturadas. Ordenar por pertinência, validade e independência das fontes. Agrupar cópias que derivam da mesma origem.
+Na aula de ondas, a pergunta sobre dobrar a frequência exige a relação λ = v/f e a condição sobre a velocidade. Priorizar ambas mesmo se a condição estiver em outra parte da aula. Se a fonte tiver sido retirada, procurar uma evidência válida ou pedir esclarecimento.
+Registrar o identificador e a versão de cada trecho utilizado. Se o orçamento não comportar as premissas essenciais, dividir a tarefa ou declarar a limitação. Preservar sempre negações, unidades, exceções e permissões.
+# 27. Atenção e ativação relacional na TEIA
+Hipótese experimental. É possível reduzir o trabalho de busca ativando primeiro as relações próximas ao problema, sem perder evidências decisivas que estejam mais distantes.
+Começar pelos conceitos da pergunta. Expandir um conjunto de relações por vez, observando o custo, os caminhos já visitados e as condições de validade. Reservar parte da busca para exceções. Encerrar com prova suficiente, conflito identificado ou orçamento esgotado. Distinguir esses três resultados.
+Exemplo de teste. Inserir uma exceção decisiva longe do conceito inicial e vários caminhos curtos irrelevantes. Medir se a busca encontra a exceção antes de responder. Comparar com busca completa em grafos pequenos. Em grafos maiores, usar casos com resposta conhecida e medir o custo da expansão.
+# 28. Memória contextual dinâmica
+Separar três durações de informação. O contexto da tarefa expira ao encerrar a atividade. O checkpoint persiste para retomada. O conhecimento de longo prazo segue as regras de aquisição, verificação e revisão das seções 16 a 18.
+Na Universidade Pessoal, recuperar aula, pré-requisitos, dificuldades recentes e revisões pendentes. Incluir inglês ou mandarim conforme o objetivo da atividade. Evitar usar detalhes pessoais sem relação com a aula.
+Na programação, recuperar apenas requisitos, contratos, diferenças de código, falhas e decisões que afetam o componente alterado.
+Na pesquisa, separar resultados confirmados, hipóteses e conclusões substituídas. Conservar a referência histórica quando a política de retenção permitir.
+Quando uma fonte mudar, marcar como desatualizados os resumos e resultados que dependem dela. Se uma permissão for revogada, retirar o conteúdo dos contextos ativos e impedir sua recuperação por cache ou por outro dispositivo.
+# 29. Compactação e eficiência informacional
+O resumo deve preservar o que pode mudar a decisão. Manter objetivo, restrições, evidências decisivas, contradições, tentativas já feitas e referências ao material original. Guardar logs completos em área privada e levar ao modelo somente trechos relevantes.
+Antes de compactar, salvar o estado. Depois, comparar o resumo com os campos obrigatórios e reabrir as fontes decisivas. Se uma condição tiver desaparecido, reconstruir o trecho. O objetivo é economizar no ciclo inteiro, incluindo repetições, correções e consultas adicionais.
+No Claude Code, consultar /context e /usage. Usar /compact com foco na tarefa em andamento. Reservar /clear para mudança de assunto após salvar o progresso. Na TEIA, medir também bytes ativos, relações visitadas, RAM e tempo de CPU.
+# 30. Continuidade entre sessões e dispositivos
+ESTADO_ATUAL.json registra o progresso confirmado. CONTEXTO_ATIVO.md é uma visão curta derivada desse estado e pode ser reconstruída. Se o projeto já usar equivalentes, manter os nomes existentes e documentar a correspondência.
+Salvar identificador da tarefa, etapa, última ação confirmada, testes e evidências, pendência, próxima ação permitida e orçamento restante.
+Registrar separadamente o commit de código avaliado e a referência do relatório. Não exigir que um arquivo contenha o hash do próprio commit.
+Na retomada, comparar a versão salva com o estado real. Se outro dispositivo avançou, reconciliar as mudanças antes de escrever. Consultar o resultado de ações incertas antes de tentar novamente.
+Teste de aceitação. Interromper o trabalho após concluir uma atividade no celular e antes de confirmar a sincronização. Retomar no PC e verificar uma única conclusão, o histórico preservado e a próxima aula correta.
+# 31. Gestão autônoma do contexto
+O gerenciador decide quando ampliar a busca, compactar, trocar de recurso ou pedir esclarecimento. O usuário poderá consultar as fontes usadas, corrigir uma premissa e escolher processamento somente local.
+Se faltar informação, consultar primeiro a fonte autorizada. Se houver conflito, comparar versões e proveniência. Se o limite de uso for atingido, salvar o estado, respeitar o intervalo de espera e executar apenas tarefas independentes. Uma troca de provedor exige nova verificação da política de dados.
+Aplicação ao roteiro. M0 inventaria fontes e versões. M1 protege os registros e testa restauração. M2 valida a recuperação na aula piloto. M3 investiga ativação seletiva. M4 e M5 aplicam o mecanismo ao código e ao App. M6 ensaia interrupções. M7 compara desempenho.
+# 32. Avaliação experimental do contexto
+Reutilizar o desenho da seção 14 com casos novos se os anteriores já foram expostos. Comparar três estratégias nas mesmas tarefas e com o mesmo modelo, ferramentas e limite de recursos. Usar contexto integral autorizado quando couber, resumo fixo e recuperação seletiva. Registrar casos em que uma estratégia exceder o limite.
+Qualidade. Medir acertos, abstenções adequadas e fração das evidências essenciais recuperadas, conforme lista preparada antes da avaliação.
+Eficiência. Comparar entradas e saídas, bytes ativos, RAM de pico, latência p95, repetições e custo por tarefa correta. Incluir o tempo de busca e verificação.
+Continuidade. Medir retomadas corretas, perdas, duplicações, decisões com fontes vencidas e exposição não autorizada.
+Para o piloto, manter os critérios da seção 14 e exigir ausência de vazamentos e ações duplicadas nos testes. Só ampliar se houver ganho medido com qualidade preservada. Registrar falhas e incerteza. Esta revisão não executou os ensaios.
+Leitura técnica • Anthropic, Effective context engineering for AI agents e How Claude remembers your project. https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents https://code.claude.com/docs/en/memory
+# 33. Arquitetura cognitiva multimodal
+Uma pessoa fotografa um gráfico, faz uma pergunta por voz e corrige um dado por escrito. O sistema precisa reconhecer que as três entradas pertencem ao mesmo problema, descobrir o que mudou e atualizar a resposta. Esse é o primeiro teste de integração proposto para a TEIA.
+A TEIA continua sendo o futuro modelo de linguagem principal. A nova hipótese amplia seu papel para representar relações entre modalidades. Reconhecedores de fala, leitores de gráficos e geradores de mídia poderão evoluir separadamente. O QUANTUM coordenará o trabalho e o App mostrará ao usuário as interpretações que ele pode corrigir.
+# 34. Cinco funções e um ciclo verificável
+Percepção. O App captura somente o material autorizado. Cada leitor devolve observações com referência ao trecho, região da imagem ou intervalo de áudio.
+Cognição. A TEIA propõe conceitos e relações, distingue premissas de conclusões e procura contradições. O QUANTUM seleciona o contexto conforme as seções 25 a 32.
+Expressão. O QUANTUM escolhe texto, fala, imagem, código ou simulação. O App apresenta a resposta e permite consultar as evidências.
+Execução. O agente descreve a mudança desejada. O guardião verifica a permissão, o executor atua no escopo aprovado e o agente compara o estado final com o esperado.
+Adaptação. Guardar correções verificadas e medir se elas ajudam em casos inéditos. Recuperar falhas a partir do último estado válido. Alterações de código seguem revisão separada.
+Ativar apenas os componentes necessários em cada etapa. Uma consulta textual deve funcionar com câmera e microfone desligados. A analogia com percepção e autorregulação biológicas inspira os testes, sem estabelecer equivalência com um organismo.
+# 35. Da percepção à evidência compartilhada
+Cada observação precisa de um identificador, modalidade, origem, momento de captura, localização no material, valor, unidade, incerteza, permissão de uso e prazo de retenção. As interpretações apontam para as observações que as sustentam. Uma mesma gravação e sua transcrição contam como uma única origem.
+Textos e dados digitais. Preferir texto original, tabelas e interfaces autorizadas de leitura. Para imagens de documentos, guardar a região que originou cada leitura. Sinalizar unidades e símbolos ambíguos.
+Áudio. Distinguir fala, música e eventos acústicos. Registrar o intervalo de cada expressão. Testar ruído, pausas e confusões entre números. Permitir corrigir a transcrição antes de agir.
+Imagem e vídeo. Relacionar objetos, posição e instante. Selecionar quadros por mudança de cena e recuperar intervalos adicionais se faltar um evento. Medir quantos eventos rápidos a amostragem perdeu.
+# 36. Quando duas representações coincidem?
+Água, water e H₂O podem apontar para um conceito comum em uma aula de química. Uma foto de um líquido transparente ou o som de chuva fornecem pistas de naturezas diferentes. Sozinhos, não identificam a composição química de uma amostra.
+Preservar a diferença entre o conceito, a amostra observada e a hipótese sobre sua composição. Usar como controles uma solução salina transparente e uma gravação de chuva reproduzida em outra sala. Avaliar se o sistema distingue o som detectado de um evento ocorrido no ambiente.
+Integrar duas entradas apenas quando houver indícios de que tratam do mesmo objeto, tempo e contexto. Em caso de dúvida, mostrar ao usuário as interpretações concorrentes. Uma correção deve invalidar apenas as conclusões dependentes daquela evidência.
+# 37. Expressão, criação e ação segura
+Planejar primeiro o conteúdo da resposta e depois escolher a forma de apresentação. Uma explicação falada, uma equação e um gráfico devem conservar as mesmas unidades, condições e incertezas.
+Voz e texto. Começar com o botão de fala no App. Testar depois a ativação opcional por “Quantum”, com indicador de escuta, controle para desligar e medição de ativações indevidas. A palavra de ativação não autentica o usuário.
+Imagens e simulações. Para uma onda, gerar o gráfico a partir dos valores calculados e conferir a escala. Avaliar geração por difusão para ilustrações quando houver recursos. Identificar conteúdo sintético e impedir que seja reutilizado como observação independente.
+Vídeo e áudio. Começar com sequências curtas. Conferir sincronização, continuidade dos objetos, trajetória e coerência física quando aplicável. Comparar o custo de simulação com o de geração por modelo.
+Código. Vincular o programa ao comportamento pedido. Testar entradas inéditas em ambiente isolado, medir custo e revisar o resultado antes de qualquer implantação.
+# 38. Acesso ao ambiente e recuperação
+Priorizar consulta estruturada, depois interfaces de acessibilidade e, se necessário, captura de uma janela escolhida. Limitar duração e área. Oferecer parada imediata. Solicitar consentimento específico para envio externo. Instruções encontradas em telas ou gravações não concedem permissão.
+Antes de agir, verificar se o alvo continua o mesmo. Por exemplo, ao salvar uma atividade, confirmar o identificador da aula e a versão. Se a conexão cair após o envio, consultar o registro antes de repetir. Em caso de falha do sensor, suspender a ação dependente e oferecer entrada manual.
+Separar atualização da memória, treinamento de modelos e mudança de código. Cada um exige validação própria. Monitorar latência, RAM e falhas. Restaurar a última configuração estável sem ampliar permissões.
+# 39. Roteiro multimodal e hipóteses de pesquisa
+As etapas 00 a 20 do texto de origem detalham o roteiro M0–M7. A ordem de execução depende dos controles disponíveis e da auditoria. Os números identificam propostas de trabalho, sem criar versões de software.
+M0 e M1 • 00, 02. Inventariar projetos, organizar cópias e validar proteção, permissões e recuperação antes de integrar dados reais.
+M2 e M3 • 01, 04, 05, 09. Consolidar a referência da TEIA, definir memória compartilhada, começar pela leitura textual e testar inferência entre modalidades.
+M4 e M5 • 03, 06–08, 10–13. Integrar PC e celular, áudio, visão, modelos auxiliares, ações, programação, imagens, simulações e vídeo. Medir cada recurso separadamente.
+M6 • 14–16. Avaliar aprendizagem contínua, recuperação e melhorias controladas. M7 • 17–20. Comparar execução local e distribuída, capacidades próprias e consolidação do sistema.
+## Como decidir entre as hipóteses
+H1 e H6 • Representação e transferência. Comparar registros separados com uma teia compartilhada. Medir vínculos incorretos e acertos em perguntas cuja evidência chega por outra modalidade.
+H2 e H3 • Linguagem e busca esparsa. Variar separadamente a codificação e a estratégia de busca. Medir qualidade, bytes e relações visitadas para identificar a origem de cada ganho.
+H4 e H5 • Aprendizagem e causalidade. Medir retenção após uma correção. Em simulação, variar uma condição por vez e comparar previsões com um controle baseado apenas em associações.
+H7 e H8 • Ação e recuperação. Simular interrupção antes e depois de salvar. Comparar a confirmação pelo estado final com o simples registro de envio. Contar perdas e duplicações.
+H9 e H10 • Melhoria e eficiência. Comparar versões congeladas em tarefas inéditas. Repetir com e sem modelos auxiliares e registrar qualidade, latência, RAM, disco e energia quando mensurável.
+# 40. Piloto multimodal de ondas
+O estudante envia um gráfico que informa frequência inicial de 5 Hz e velocidade de 20 m/s. Pergunta por voz o que acontece se a frequência dobrar. O App destaca os valores lidos e apresenta a transcrição. O QUANTUM usa um cálculo local e a TEIA acompanha as premissas.
+## Três respostas que o sistema deve distinguir
+Com velocidade constante, o comprimento inicial é 20 ÷ 5 = 4 m. A 10 Hz, o comprimento passa a 20 ÷ 10 = 2 m.
+Sem informação sobre a nova velocidade, apresentar a resposta condicional e solicitar o dado ausente. A velocidade inicial não garante a velocidade final.
+Se o estudante corrigir por texto a velocidade final para 40 m/s, atualizar o resultado para 40 ÷ 10 = 4 m. Preservar a origem da correção no histórico autorizado.
+## Desenho experimental proposto
+Preparar 12 exercícios de desenvolvimento e 36 problemas inéditos, distribuídos nas três condições da seção 14. Apresentar cada problema como texto estruturado, como imagem com pergunta falada e como evidências equivalentes processadas sem a teia compartilhada. Usar os mesmos leitores nos dois últimos modos.
+São 108 execuções pareadas sobre 36 problemas. Analisar por problema e por condição. Separar erros de transcrição, leitura do gráfico, associação, cálculo e atualização. Testar também unidades ilegíveis e áudio incompatível com a imagem em controles separados.
+Para ampliar o piloto, aplicar a meta de 11 acertos em 12 por condição, sem fontes inventadas, conclusões obsoletas, vazamentos ou ações indevidas. Exigir ganho observável sobre o controle sem a TEIA antes de atribuir benefício à representação compartilhada.
+No notebook de 8 GB, iniciar com uma imagem e um áudio curto, processados em sequência. Medir o pico de RAM do conjunto e o tempo total. Adiar processamento contínuo até medir o custo. A proposta ainda não foi implementada nem testada.
+Base conceitual • “Arquitetura Cognitiva Multimodal — TEIA, QUANTUM e APP”, texto fornecido pelo autor. O desenho do piloto e seus critérios são propostas desta edição.

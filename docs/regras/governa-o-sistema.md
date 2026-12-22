@@ -39,7 +39,7 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `_aviso_analise_nuvem_indisponivel` e `_sintetizar_do_plano` no `main.py` e `OllamaProvider.gerar_plano` no `ai_engine.py`) seguem a mesma
   regra de revisão;
 - `auditoria_codigo.py` (a auditoria do próprio código, T20b: a lista fechada do que pode ser
-  lido do disco e do que nunca é lido) e `tests/test_t20b_auditoria_codigo.py` (os testes que
+  lido do disco e do que nunca é lido) e `tests/test_t20b_auditoria_codigo.py`, `tests/test_teia_repositorio_unico.py` (os testes que
   provam, com um espião, que nada proibido é aberto nem listado, que o valor de uma chave nunca
   aparece e que a ferramenta só lê). A lista fechada `GRAVACAO_PERMITIDA` da R4 faz parte dele: ampliá-la
   é ampliar o que o QUANTUM pode gravar, e o teste golden dela fica em `tests/test_item11b2_ligacao.py`.

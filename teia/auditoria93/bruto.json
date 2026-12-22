@@ -1,0 +1,2306 @@
+[
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "rotas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "observado",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "ausente",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "abstencao_marcador_ausente",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": false,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "deriva",
+    "verdade": true,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": true
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": false,
+    "v76": "abstencao_excecao",
+    "v77": "abstencao_excecao",
+    "v87": "sustentada",
+    "v87_correta": false
+  },
+  {
+    "dominio": "reservas",
+    "regime": "vies",
+    "verdade": true,
+    "v76": "derivada",
+    "v77": "derivada",
+    "v87": "refutada",
+    "v87_correta": false
+  }
+]

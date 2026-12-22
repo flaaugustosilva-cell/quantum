@@ -1,0 +1,92 @@
+# Memória científica — ponto de partida v67
+Fontes: relatórios do repositório e PR #2. Métricas referem-se aos respectivos ensaios sintéticos; não são comparáveis entre tarefas diferentes sem protocolo comum.
+
+| Versão | Avanço | Limite que permanece |
+|---|---|---|
+| 50 | Núcleo CPU/SQLite, relações e ativação, gramática restrita, hipóteses | Sem linguagem aberta e sem generalização demonstrada |
+| 60 | 1M nós/4M arestas: 16,96 MiB RAM, 0,520 ms p50 aquecido; SQLite 359,34 MiB | Contexto das consultas não equivalia integralmente ao da v50 |
+| 61 | 12/12 saídas isoladas equivalentes, 14,87 MiB e 0,427 ms | 138/270 contínuas; 132 abstenções; estrela excedeu orçamento |
+| 62 | 270/270 contínuas e 270/270 reiniciadas na matriz; 1M isolado exato, 15,00 MiB | 0,706 ms p50 no 1M, até 3,69 s na primeira conversão CSR; sessão contínua densa de 1M não demonstrada |
+| 63 | Formação: v53→v63 FP 160→5, precisão 20→85,7%, F1 0,333→0,800 | Revocação 100→75%, cobertura 58→10,1%, viés oculto persistente |
+| 64 | Transferência: v55→v64 FP 20→5, precisão 60→66,7% | Revocação 75→25%, F1 0,667→0,364; sondas idênticas não distinguem mecanismo |
+| 65 | Seleção ativa: 10 acertos identificáveis, 5 FP, 60 intervenções; F1 0,571; 16,57 MiB/p50 0,650 ms na carga 64 hipóteses/72 alternativas | Verdade fora da lista pode imitar candidata; evidência ruidosa pode eliminar modelo correto; seleção gulosa sem custo físico |
+| 66 | Revisão tolerante: replay pareado, F1 0,222→0,594; precisão 50→65,5%, revocação 14,3→54,3%; Brier 0,232→0,183 | FP 5→10; ECE 0,118→0,130; confiabilidade incorreta e verdade fora da lista ainda induzem erro; escopos diagnósticos não idênticos; resultados mistos. |
+| 67 | Snapshot lossless opt-in: 51.132 tuplas e 56.640 consultas exatas por modo; redução de arquivo adaptativo 38,86% aninhada e 3,64% parcial vs plano; 251 testes nativos e 245 + 6 skips Python | Hipótese composta não confirmada (limiar 20% em ambas), zlib plano menor nas duas; sem ganho demonstrado de RAM, custo de construção maior, somente dados sintéticos; v66 preservada. |
+
+Referências: [v50](LEIA-ME-v50.md), [v60](experimental/RELATORIO-v51-v60.md), [v61](auditoria61/RELATORIO.md), [v62](auditoria62/RELATORIO.md), [v63](auditoria63/RELATORIO.md), [v64](auditoria64/RELATORIO.md), [v65](auditoria65/RELATORIO.md), [v66](auditoria66/RELATORIO.md), [v67](auditoria67/RELATORIO.md).
+
+Verificação de onboarding (19/12/2026, horário de São Paulo): em cópia descartável, 125 arquivos-fonte Python/C de raiz verificados contra os blobs do commit v65 (95 reutilizados de cópia local v50 idênticos, 30 recuperados do GitHub); Python 3.12.16, GCC 14.2.0: 238 testes coletados, 232 passaram e 6 skips no Python puro; 238 passaram nativos com OpenMP. Isso não reexecutou os benchmarks semânticos ou de escala e não verifica todos os artefatos históricos.
+
+Após avanço concorrente da v66, mais dois arquivos foram recuperados e os 127 fontes de raiz foram conferidos contra a árvore de 326f130069e698e74f1fac3fd5f53b41d6ecfa51. Python puro: 238 aprovados + 6 skips; GCC/OpenMP: 244 aprovados. A avaliação semântica v66 não foi reexecutada nesta verificação.
+
+Execução v67 (20/12/2026, horário de São Paulo): protocolo prévio `c8b651aea00db66c52c123e927d678074b56e4bf`, código validado `fcbfdc73298b95500b8f548c2dff0c17ad798102`; 127 fontes anteriores preservados e duas novas conferidas; 251 testes nativos aprovados, 245 Python + 6 skips. Portão de qualidade aprovado (54 ensaios, 169.920 consultas somadas, 100% estado/proveniência); não atingiu limiar científico, publicado opt-in sem promover padrão. Autoavaliação em fases separadas. Dados e comandos em auditoria67.
+
+A cada versão acrescentar resultados reais, limitações e links a protocolo/dados brutos. Não substituir resultados anteriores; correções devem indicar fonte e motivo.
+
+v68: 5.376 comparações formais de controle e 6.864 em escala sem divergência. Estrela em 4 trabalhadores: p50 11,246 ms contra 12,389 ms no CSR sequencial (−9,2%), CPU/parede 1,893. Malha: 266,327 ms contra 83,965 ms, CPU/parede 1,224. Esparso forçado na malha excedeu o orçamento nos três processos. Local com 4 trabalhadores: 2,660 ms contra 1,478 ms esparso. Portão científico não confirmado, opt-in. GCC/OpenMP 254 aprovados, Python puro 248 + 6 skips. [Protocolo](auditoria68/PROTOCOLO.md), [relatório](auditoria68/RELATORIO.md), [dados](auditoria68/bruto.json).
+
+v69: 1.358 consultas iguais ao replay, 576/576 casos históricos preservados, 64/64 conflitos detectados, 128/128 retries idempotentes e quatro reaberturas conferidas. Escala 4.096 aquisições: p50 final 1.003 µs transacional contra 106 µs replay em memória; 204.800 B SQLite contra 228.539 B JSONL equivalente. O controle última observação ocultou os 64 conflitos. Hipótese de desempenho não confirmada e API opt-in. Segunda candidata corrigiu limite de aridade antes da avaliação final. GCC/OpenMP 257 aprovados, Python puro 251 + 6 skips. [Protocolo](auditoria69/PROTOCOLO.md), [relatório](auditoria69/RELATORIO.md), [dados](auditoria69/bruto.json).
+
+v70: 49.152 respostas exatas em 24 ensaios pareados, 12.288 na API composta. Sobrecusto p50 de 12,9% no local e 0,4% no hub, dentro do portão de 25%. v50/v60/v65/v70: cada versão com 192/192 sinais exatos na tarefa comum. Revisão separada confirmou a consistência de leitura com escritor concorrente. GCC/OpenMP 258 aprovados, Python puro 252 + 6 skips. Portões aprovados para composição opt-in. Lote encerrado na v70. [Protocolo](auditoria70/PROTOCOLO.md), [relatório consolidado](auditoria70/RELATORIO.md), [dados](auditoria70/bruto.json).
+
+v71: triagem inicial nativa com 2.304 controles e 3.888 comparações em escala sem divergência. Disperso p50 114,655 → 31,674 ms (CSR direto 31,619 ms). Local p50 1,185 → 1,325 ms e p95 1,456 → 2,538 ms. Hub p50 20,584 ms contra 4,092 ms CSR direto. Portões técnicos e científicos pré-registrados aprovados. API opt-in, base v70 preservada. [Protocolo](auditoria71/PROTOCOLO.md), [relatório](auditoria71/RELATORIO.md), [dados](auditoria71/bruto.json).
+
+v72: triagem de hubs com 8.256 comparações exatas. Bipartido 104,165 → 7,628 ms p50; realimentado 9,252 → 8,595 ms. Primeiro lote realimentado 142,849 → 13,127 ms, com p95 aquecido 12,321 → 35,427 ms. Exigência de redução de 50% em ambos não cumprida. Opt-in. GCC/OpenMP 261 aprovados, Python puro 255 + 6 skips. [Relatório](auditoria72/RELATORIO.md).
+
+v73: aquisição durável em lotes de 32 reduziu p50 de 34,964 → 1,698 ms e 25,988 → 1,599 ms em dois estratos, respectivamente. Reduções de 93,5% e 93,7% no p95, com mesmos bytes em disco e RSS mediano. 49.860 contagens iguais ao replay e reabertura compatível com v69. Fora do ensaio: tempo de formar o lote. Portões aprovados e execução encerrada no marco. [Relatório](auditoria73/RELATORIO.md).
+
+v74: composição de duas premissas no mesmo contexto, com prova ativa e retirada após revisão. F1 0,400 → 1,000 nos dois domínios sob as regras declaradas. Composição ingênua teve 32 falsos positivos por domínio. A v74 derivou incorretamente os dois contraexemplos com exceção ausente dos dados. p95 até 0,284 ms para 8.192 observações, índice adicional de 405.504 B. Portões aprovados e versão opt-in. [Relatório](auditoria74/RELATORIO.md).
+
+v75: aprendizagem supervisionada de marcador de exceção sob regras explícitas. Em dois domínios retidos, FP 20→4, F1 0,783→0,947 e revocação preservada em 100%. Cobertura 71,4%, risco entre aceitas 10,0%; as quatro exceções sem marcador por domínio permaneceram indevidamente aceitas. p95 até 0,139 ms com 8.192 observações. Marco atingido e API opt-in. [Relatório](auditoria75/RELATORIO.md).
+
+v76: 48/48 alternativas recuperadas sem falso apoio nos 64 controles negativos. p95 0,461 ms. [Relatório](auditoria76/RELATORIO.md).
+
+v77: marcador explícito reduziu FP de 12 a zero por estrato e TP de 40 a 32. p95 até 0,145 ms. [Relatório](auditoria77/RELATORIO.md).
+
+v78: 2 mecanismos aprendidos, FP 16→4 e TP 32/32 por domínio. p95 até 0,200 ms. [Relatório](auditoria78/RELATORIO.md).
+
+v79: sondas explícitas preservaram 24/24 TP e reduziram FP 32→4 por estrato. Sondas indistinguíveis deixam mecanismo latente. [Relatório](auditoria79/RELATORIO.md).
+
+v80: composição recuperou 24/24 TP e baixou FP 32→8 por domínio, contra 20 nas duas ablações. [Relatório](auditoria80/RELATORIO.md).
+
+v81: índice parcial reduziu p50 em 93,7% e 95,8% em frontes filtradas, com controle 1,47×. [Relatório](auditoria81/RELATORIO.md).
+
+v82: fotografia em memória baixou p50 de lotes aquecidos em 95,0% e 90,4%. Construção deve ser amortizada e visão é histórica. [Relatório](auditoria82/RELATORIO.md).
+
+v83: cache LRU reduziu p50 em 96,9% e 96,8% com invalidação local e WAL. p95 de reconstrução subiu. [Relatório](auditoria83/RELATORIO.md).
+
+v84: política adaptativa ajuda sob revisões, mas leva 1,80× do cache imediato em sessão estável. [Relatório](auditoria84/RELATORIO.md).
+
+v84 segunda candidata: fallback SQL preserva consultas acima do limite de fotografia. Repetição confirma resultado composto negativo. [Correção](auditoria84/RELATORIO.md).
+
+v85: lote durável reduz soma das escritas em 87,0% e 91,4% em dois perfis sob as mesmas configurações SQLite. 36.864 respostas equivalentes. [Relatório](auditoria85/RELATORIO.md).
+
+v86: substituição atômica preservou histórico e fontes com 2.880 contagens exatas. As duas escritas sequenciais expuseram 192 estados intermediários. [Relatório](auditoria86/RELATORIO.md).
+
+v87: agrupamento explícito recuperou 20/20 casos de amplificação por domínio. Correlações ocultas permaneceram problemáticas. [Relatório](auditoria87/RELATORIO.md).
+
+v88: Aprovado: 48/48 diagnósticos e 16 revisões reversíveis. [Relatório](auditoria88/RELATORIO.md).
+
+v89: Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4. [Relatório](auditoria89/RELATORIO.md).
+
+v90: Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra. [Relatório](auditoria90/RELATORIO.md).
+
+v91: Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo. [Relatório](auditoria91/RELATORIO.md).
+
+v92: Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas. [Relatório](auditoria92/RELATORIO.md).
+
+v93: Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas. [Relatório](auditoria93/RELATORIO.md).
+
+v94: Aprovado: equivalência 128/128 por corpus e custo pareado; v81 perde no fanout baixo. [Relatório](auditoria94/RELATORIO.md).
+
+v95: Aprovado com correção auditável do SHA v81; seis avaliações reproduzidas. [Relatório](auditoria95/RELATORIO.md).
+
+v96: Aprovado: 12 bancos históricos e API v50 preservados. [Relatório](auditoria96/RELATORIO.md).
+
+v97: Aprovado: 24 recuperações e 12 leituras WAL sem divergência. [Relatório](auditoria97/RELATORIO.md).
+
+v98: Aprovado: 147.456 respostas exatas e fallback verificado perto do limite. [Relatório](auditoria98/RELATORIO.md).
+
+v99: Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidências repetidas em árvore limpa. [Relatório](auditoria99/RELATORIO.md).
+
+v100: Consolidação aprovada: 24 checkpoints conferidos, entrada congelada e suíte final validada. [Relatório](auditoria100/RELATORIO.md).

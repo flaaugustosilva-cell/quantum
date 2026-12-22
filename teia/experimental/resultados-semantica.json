@@ -1,0 +1,81 @@
+{
+  "v51": {
+    "cadeia_recuperada": true,
+    "inibicao_respeitada": true,
+    "hub_truncado": true,
+    "arestas_no_hub": 129
+  },
+  "v52": {
+    "verbos": 18,
+    "positivos": 8,
+    "propostas": 8,
+    "acertos_em_pares_retidos": 8,
+    "propostas_em_controles_negativos": 0,
+    "exemplos_v50_aprendidos_dos_mesmos_pares": 0
+  },
+  "v53": {
+    "pares_anotados": 2,
+    "pares_propostos": [
+      [
+        "asa",
+        "pena"
+      ],
+      [
+        "lacre",
+        "selo"
+      ],
+      [
+        "patas",
+        "pelo"
+      ]
+    ],
+    "verdadeiros_positivos": 2,
+    "falsos_positivos": 1
+  },
+  "v54": {
+    "casos": 16,
+    "pares_de_resultados_corretos": 16
+  },
+  "v55": {
+    "dominios": 8,
+    "propostas": 8,
+    "verdadeiros_positivos": 4,
+    "falsos_positivos": 4
+  },
+  "v56": {
+    "casos": 12,
+    "decisoes_corretas": 12,
+    "resolvidas": 6,
+    "resolucoes_erradas": 0,
+    "clausulas_pronominais_aceitas_v50": 0
+  },
+  "v57": {
+    "casos": 7,
+    "estados_preservados_nos_tres_formatos": 7
+  },
+  "v58": {
+    "casos": 7,
+    "rotas_corretas": 7
+  },
+  "v59": {
+    "controle_rejeitado": true,
+    "ajuste": {
+      "aceito": true,
+      "ativa": 3,
+      "candidata": 3,
+      "f1_treino": {
+        "1": 0.5,
+        "2": 0.8,
+        "3": 1.0,
+        "4": 0.8
+      },
+      "f1_validacao_anterior": 0.8,
+      "f1_validacao_candidata": 1.0
+    },
+    "casos_retidos": 3,
+    "f1_retido_antes": 0.8,
+    "f1_retido_depois": 1.0,
+    "restaurado": true,
+    "f1_retido_revertido": 0.8
+  }
+}

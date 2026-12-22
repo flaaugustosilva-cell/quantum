@@ -1,0 +1,120 @@
+{
+  "cadeia": [
+    {
+      "versao": 76,
+      "ponta": "9bd9b6c95341b895ddcf5f826d41499395eae76c"
+    },
+    {
+      "versao": 77,
+      "ponta": "5d8a299ab8bba521d3802524bf729aa47530f2ce"
+    },
+    {
+      "versao": 78,
+      "ponta": "f80af7eb9d473a02b0b75e0e40863186208a0e86"
+    },
+    {
+      "versao": 79,
+      "ponta": "d98e7c1ce232ac3419ccbc10cf0358d34f9744fe"
+    },
+    {
+      "versao": 80,
+      "ponta": "36562955ed8416756be3a5b835fa10a9e469198f"
+    },
+    {
+      "versao": 81,
+      "ponta": "42b04f4c0cadbe9b5d9a50ba95c5efbdf8e97157"
+    },
+    {
+      "versao": 82,
+      "ponta": "d8a118a49e3de7adb70c3d253080f14018a12e85"
+    },
+    {
+      "versao": 83,
+      "ponta": "426f39a375e6798d009f0a237af51d2a193596b3"
+    },
+    {
+      "versao": 84,
+      "ponta": "ac5ea2fc57a475fb856827cc068e1bbdedae54f8"
+    },
+    {
+      "versao": 85,
+      "ponta": "292078c46db9a6cfcf175a3f29504239a237ba83"
+    },
+    {
+      "versao": 86,
+      "ponta": "5e3d8bf4133827211714cfa9400703595fb54efc"
+    },
+    {
+      "versao": 87,
+      "ponta": "34d2d7bfa943f9b112944ae26ca6232d400bc4dc"
+    },
+    {
+      "versao": 88,
+      "ponta": "2352c1359e084e781caf6d9ef2e1a91a9be45cc0"
+    },
+    {
+      "versao": 89,
+      "ponta": "4468b67e90ebfb41c4583f77a0faafa2b93c8a84"
+    },
+    {
+      "versao": 90,
+      "ponta": "2b7a9cebcdc8884f0ca7eb673ad9693d858ffc86"
+    },
+    {
+      "versao": 91,
+      "ponta": "5894cc46d7056f5923e40993f3f0e3f27c910467"
+    },
+    {
+      "versao": 92,
+      "ponta": "dc597f9a6924702be846829d38df14d76f029691"
+    },
+    {
+      "versao": 93,
+      "ponta": "7fdf81287f2abb2e5070c724762e37b081145075"
+    },
+    {
+      "versao": 94,
+      "ponta": "067fbfd7e5233d4c24c7449db8273ad8307d5fb9"
+    }
+  ],
+  "correcoes": [
+    {
+      "versao": 81,
+      "campo": "ultimo_protocolo",
+      "registrado": "efe3a815f10bb123fbbb7c9650ff7607b37ec6a6",
+      "verificado": "efe3a815fb8d0481a70c9bf370977497ca02cf3f"
+    }
+  ],
+  "reproducoes": [
+    {
+      "versao": 88,
+      "igual": true,
+      "resumo": "casos 48 p95 ms 0.23538295014304822 acertos por maioria bruta 32\n"
+    },
+    {
+      "versao": 89,
+      "igual": true,
+      "resumo": "oito [27.0, 4.0]\nquinze [43.0, 4.0]\n"
+    },
+    {
+      "versao": 90,
+      "igual": true,
+      "resumo": "provas 48 base correta 12\n"
+    },
+    {
+      "versao": 91,
+      "igual": true,
+      "resumo": "instâncias 240 positivas 175\n"
+    },
+    {
+      "versao": 92,
+      "igual": true,
+      "resumo": "consultas 384 deriváveis amplo 63\n"
+    },
+    {
+      "versao": 93,
+      "igual": true,
+      "resumo": "observado Counter({(True, True): 32, (False, False): 32}) Counter({(True, True): 32, (False, False): 32}) acertos de unidades 64\nausente Counter({(True, True): 32, (False, True): 32}) Counter({(True, False): 32, (False, False): 32}) acertos de unidades 64\nderiva Counter({(True, False): 32, (False, True): 32}) Counter({(True, False): 32, (False, True): 32}) acertos de unidades 64\nvies Counter({(True, True): 32, (False, False): 32}) Counter({(True, True): 32, (False, False): 32}) acertos de unidades 0\n"
+    }
+  ]
+}

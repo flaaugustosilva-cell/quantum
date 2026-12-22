@@ -1,0 +1,3 @@
+# v96 — compatibilidade de bases e APIs
+
+Materializar v69 e v73 de commits publicados, criar bancos dedicados em ambas, abrir e alterar na candidata atual e reabrir nas versões de origem. Cruzar três configurações de journal (delete, WAL, truncate) com registros positivos, conflito e revisão. Exigir contagens esperadas, reabertura, manutenção de IDs e fontes e integrity_check ok. Confirmar que um banco de fatos v50 continua consultável pelo caminho de API antigo após coexistência com registro dedicado em outro arquivo. Comparar com reabertura da versão antiga sem alteração. Congelar avaliador, suíte 285.

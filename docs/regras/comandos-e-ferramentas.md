@@ -101,7 +101,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   fechada `LEITURA_PERMITIDA` de `auditoria_codigo.py`: na raiz (sem subpastas) `.py`, `.pyw`,
   `.md`, `.ps1`, `requirements.txt` e `.gitignore`; em `tests/` (com subpastas) `.py`, `.pyw`,
   `.md`, `.txt` e `.json`; em `docs/` e `referencias/` (com subpastas) `.md`; em `ferramentas/` (sem subpastas)
-  `.ps1`, `.py` e `.pyw`; em `tests_externos/` (sem subpastas, desde a Etapa 02, 02.0) `.py` e `.md`; e a lista de caminhos do `.git/index`. **Nunca** lê nem lista `dados/`
+  `.ps1`, `.py` e `.pyw`; em `tests_externos/` (sem subpastas, desde a Etapa 02, 02.0) `.py` e `.md`; em `teia/` (com subpastas, repositório único) `.py`, `.pyw`, `.md`, `.ps1`, `.c`, `.txt`, `.log` e `.jsonl` (os `.json` de resultados não), com a R1 contada à parte e o QUANTUM proibido de importar a TEIA; e a lista de caminhos do `.git/index`. **Nunca** lê nem lista `dados/`
   ou outra pasta `dados*`, `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`,
   `quantum_experiencias*`, `quantum_casos*`, `.env*`, o resto do `.git/`, `avaliacoes/`, `biblioteca/` nem atalhos;
   o que fica de fora assim aparece só pelo nome em "Não verificado" e a regra afetada sai como

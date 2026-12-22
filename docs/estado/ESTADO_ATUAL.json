@@ -92,10 +92,11 @@
    "17: calculadora científica",
    "22: auditoria de marco nº 2",
    "sincronização sem atividade duplicada no App",
-   "resumo do dia no App",
+   "resumo do dia no App (PR 5, 9540edd; não juntado)",
    "M01.U01 no App: conferência no celular",
-   "TEIA: preparação, sem iniciar a v101"
-  ]
+   "TEIA v101: linha de base e protocolo, sem candidato (ramo claude/project-thread-27cddo, 126900e; não juntado; o candidato espera a autorização do Flavio)"
+  ],
+  "na_juncao": "Em conflito no App, não resolver à mão index.html, sw.js e ESPELHO.json: rodar python universidade/fonte/build_app.py e python ferramentas/espelho_universidade.py pendentes"
  },
  "so_com_o_flavio": [
   "frase do verificador para ae28234",

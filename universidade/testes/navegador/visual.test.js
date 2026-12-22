@@ -119,6 +119,23 @@ test('sem resposta nas aulas, oferece a IA online; nada sai antes da autorizaç�
   await q('#enviar').click();
   await p.waitForFunction(() => document.querySelector('#up-q').shadowRoot.querySelector('#parar').hidden);
   assert.equal(externos.length, 1);
+  // Mesmo com o aviso dispensado, o botão da oferta abre a autorização.
+  await q('.oferta').click();
+  assert.equal(await q('#folha').isVisible(), true);
+  await q('#cancelar').click();
+  assert.equal(externos.length, 1);
+  // Pergunta comprida em tela baixa: aparece inteira, começando pelo que sai, com os botões à vista; Enter não autoriza.
+  await menu(p, '#nova');
+  await p.setViewportSize({ width: 320, height: 568 });
+  const longa = 'palavra '.repeat(200) + 'FIM';
+  await q('#campo').fill(longa); await q('#campo').press('Enter');
+  assert.ok((await q('.sai').innerText()).includes('FIM'));
+  assert.equal(await q('#previaTexto').evaluate(e => e.scrollTop), 0);
+  const [sai, enviar, barra] = [await q('.sai h3').boundingBox(), await q('#enviar').boundingBox(), await p.locator('#areas').boundingBox()];
+  assert.ok(sai.y > 0 && sai.y < enviar.y && enviar.y + enviar.height <= barra.y);
+  await p.keyboard.press('Enter');
+  assert.equal(externos.length, 1);
+  await q('#cancelar').click();
   // Conversa nova volta a perguntar.
   await menu(p, '#nova');
   await q('#campo').fill('Outra pergunta'); await q('#buscar').click();
@@ -130,6 +147,6 @@ test('sem resposta nas aulas, oferece a IA online; nada sai antes da autorizaç�
 test('sem nenhuma aula carregada, o QUANTUM continua abrindo e explica como ligar a IA', () => comApp({ semAulas: true }, '', async ({ p, q }) => {
   assert.equal(await q('#casa').isVisible(), true);
   assert.equal(await q('#cfg').isVisible(), true);
-  assert.equal(await q('#campo').isVisible(), true);
+  assert.match(await q('#log').innerText(), /As aulas não carregaram/);
   assert.equal(await p.locator('#areas').isVisible(), true);
 }));

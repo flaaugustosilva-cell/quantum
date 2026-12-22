@@ -99,7 +99,9 @@
       #folha h2{display:flex;align-items:center;gap:12px;margin:0;font-size:21px;line-height:1.2}
       #folha h2 svg{box-sizing:content-box;padding:11px;border-radius:14px;background:var(--q-aviso);color:var(--q-aviso-tinta)}
       #folha h3{margin:0 0 4px;font-size:15px}
-      #previaTexto{display:grid;gap:12px;font-size:15px}
+      #folha:focus{outline:0}#folha>*{flex:none}
+      /* Só o texto rola, começando pelo que sai; título e botões ficam à vista. */
+      #folha>#previaTexto{flex:0 1 auto;min-height:110px;overflow:auto;display:grid;gap:12px;align-content:start;font-size:15px}
       .sai{padding:12px 14px;border:1px solid var(--q-aviso-linha);border-radius:18px;background:var(--q-aviso)}.sai h3{color:var(--q-aviso-tinta)}
       .sai small{margin-top:6px}
       .fica{padding:0 4px;color:var(--q-suave)}.fica h3{color:var(--q-ok)}
@@ -159,7 +161,7 @@
       </div>
       <p id="fotoInfo" class="linha" hidden><img id="fotoMini" alt="Imagem anexada" style="max-height:64px;max-width:96px;border-radius:6px"><span id="fotoNome"></span> <button id="fotoTirar" type="button">Tirar imagem</button></p>
       <div id="log" role="log" aria-live="polite"></div>
-      <div id="previa" hidden><div id="folha" role="dialog" aria-modal="true" aria-labelledby="previaTitulo">
+      <div id="previa" hidden><div id="folha" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="previaTitulo">
         <h2 id="previaTitulo">${ICONE.escudo}Enviar para a IA online?</h2>
         <div id="previaTexto"></div>
         <label><input type="checkbox" id="previaSempre"> Não perguntar de novo nesta conversa</label>
@@ -321,7 +323,7 @@
       oferta.onclick = () => {
         if (emCurso) return;
         if (modo !== 'ia') irParaIA();
-        if (lerPonte()) prepararIA(texto); else campo.value = texto;
+        if (lerPonte()) prepararIA(texto, null, null, true); else campo.value = texto;
       };
     }
     mostrar(partes.join('\n\n'), '', oferta);
@@ -511,19 +513,19 @@
     const ultima = pedido.mensagens.at(-1).texto;
     const anteriores = pedido.mensagens.length - 1;
     return 'Vai para a IA (Groq, pela sua ponte):\n'
-      + '• sua pergunta: “' + (ultima.length > 160 ? ultima.slice(0,160) + '…' : ultima) + '”\n'
+      + '• sua pergunta: “' + ultima + '”\n'
       + (pedido.contexto.aula ? '• a aula ' + pedido.contexto.aula.codigo + ' · ' + pedido.contexto.aula.titulo + '\n' : '')
       + (!pedido.contexto.trecho ? '' : deSelecao ? '• TODO o texto que você selecionou na tela (' + pedido.contexto.trecho.length + ' caracteres; confira se não tem anotação sua): “'
           + pedido.contexto.trecho + '”\n'
         : '• um trecho desta aula (' + pedido.contexto.trecho.length + ' caracteres, conteúdo do curso)\n')
       + (pedido.imagem ? '• a imagem que você anexou (' + Math.round(pedido.imagem.length * 0.75 / 1024) + ' KB; confira se não mostra dados pessoais)\n' : '')
       + (anteriores ? '• as ' + anteriores + ' mensagens anteriores desta conversa\n' : '')
-      + (pedido.cortadas > 0 ? '• ' + pedido.cortadas + (pedido.cortadas === 1 ? ' mensagem antiga NÃO será enviada' : ' mensagens antigas NÃO serão enviadas') + ' (limite de tamanho; a IA não verá)\n' : '')
       + (pedido.contexto.etapa ? '• a etapa: ' + pedido.contexto.etapa + '\n' : '')
       + (pedido.contexto.nivel ? '• o nível que você escolheu: ' + (NOMES_NIVEL[pedido.contexto.nivel] || pedido.contexto.nivel) + '\n' : '')
       + (pedido.contexto.anteriores ? '• os títulos das aulas anteriores do currículo (conteúdo do curso): '
           + pedido.contexto.anteriores.map(x => x.codigo).join(', ') + '\n' : '')
-      + 'Não vai: seu progresso, suas respostas, anotações, cópias ou nada salvo no aparelho.';
+      + 'Não vai: seu progresso, suas respostas, anotações, cópias ou nada salvo no aparelho.'
+      + (pedido.cortadas > 0 ? '\n' + pedido.cortadas + (pedido.cortadas === 1 ? ' mensagem antiga NÃO será enviada' : ' mensagens antigas NÃO serão enviadas') + ' (limite de tamanho; a IA não verá).' : '');
   }
   let destino = lerPonte();
   function mesmaPonte(a,b) {
@@ -549,7 +551,7 @@
   window.addEventListener('storage', e => {
     if (e.key === CHAVE_PONTE || e.key === null) { reiniciar(); ajustarModo('aulas'); }
   });
-  function prepararIA(texto, trechoEscolhido, intencao) {
+  function prepararIA(texto, trechoEscolhido, intencao, sempreMostrar) {
     // MAPII: em "Revisar (sem consultar)" a IA fica pausada para a resposta valer como evidência independente.
     if (emAvaliacao) { mostrar(texto,'eu'); return mostrar('Durante "Revisar (sem consultar)", a IA fica pausada: responda primeiro, sem consulta. Depois de registrar, a IA pode ajudar a entender.','aviso'); }
     if (!navigator.onLine) { mostrar(texto,'eu'); mostrar('Sem internet agora: respondi pela consulta às aulas.','aviso'); return responderLocal(texto,false); }
@@ -558,11 +560,12 @@
     if (!destino) return ajustarModo(temAulas ? 'aulas' : 'ia');
     const pedido = montarPedido(texto, trechoEscolhido, intencao);
     envioPendente = { pedido, texto, ponte: destino };
-    if (semPrevia && !trechoEscolhido && !pedido.imagem) return enviarIA();
+    if (semPrevia && !sempreMostrar && !trechoEscolhido && !pedido.imagem) return enviarIA();
     mostrarPrevia(destino.url, descrever(pedido, !!trechoEscolhido));
     get('#previaSempre').checked = false; get('#enviar').textContent = 'Autorizar uma vez';
     get('#previa').hidden = false;
-    get('#enviar').focus();
+    // O foco vai para a folha, não para o botão: Enter segurado não pode autorizar sozinho.
+    get('#previaTexto').scrollTop = 0; get('#folha').focus();
   }
   // O texto de descrever() continua inteiro; aqui ele só é dividido em "o que sai" e "o que fica".
   function mostrarPrevia(url, texto) {
@@ -650,7 +653,7 @@
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
     if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');
-    if (!log.children.length) mostrar((livre ? 'Pergunte sobre qualquer assunto.' : 'Pergunte algo das suas aulas.') + ' Ao recarregar, a conversa desaparece.');
+    if (!log.children.length) mostrar((livre || !temAulas ? 'Pergunte sobre qualquer assunto.' : 'Pergunte algo das suas aulas.') + ' Ao recarregar, a conversa desaparece.');
     ajustarModo(modo);
   }
   get('#abrir').onclick = abrirQ;
@@ -682,6 +685,7 @@
     else if (!log.querySelector('.eu')) { livre = true; ajustarModo('ia'); }
     else ajustarModo(modo);
     if (!log.children.length) mostrar(lerPonte() ? 'Oi! Pergunte sobre qualquer assunto. Ao recarregar, a conversa desaparece.'
+      : !temAulas ? 'Oi! As aulas não carregaram. Para conversar, ligue a IA online abaixo. Ao recarregar, a conversa desaparece.'
       : 'Oi! Pergunte algo das suas aulas. Para conversar sobre qualquer assunto, toque em “Minhas aulas”, embaixo, e ligue a IA online. Ao recarregar, a conversa desaparece.');
     mostrarCartao(); marcarBarra();
     log.scrollTop = log.scrollHeight;

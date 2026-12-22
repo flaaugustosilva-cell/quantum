@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## M01.U01 · cinco materiais aprovados (22/12/2026)
+
+- Saem de "Em revisão" e passam a complementares: o vídeo de Simons, a máscara côncava, a ilusão de Adelson e os artigos
+  de Macedo Junior e de Jesus (2017) e de Rossini e Galera (2006). Os três primeiros são em inglês e opcionais.
+- O vídeo de Simons continua marcado para reconferir.
+
 ## App sem internet e mais acessível (22/12/2026)
 
 - **Sem internet** o App abre inteiro, incluindo o caderno e os traços do mandarim, e tudo o que você fizer fica salvo.

@@ -42,6 +42,10 @@ class UniversidadeAndroid(unittest.TestCase):
         html = montar()
         self.assertEqual(html.count('id="aviso-portatil"'), 1)
         self.assertLess(html.index('id="aviso-portatil"'), html.rindex("</body>"))
+        aviso = html[html.index('id="aviso-portatil"'):html.rindex("</body>")]
+        self.assertIn('onclick="this.parentNode.remove()"', aviso)  # cobre as abas no celular: precisa sair
+        self.assertIn("Entendi", aviso)
+        self.assertNotIn('src="icon-192.png"', html)  # sem a pasta ao lado, a imagem apareceria quebrada
 
     def test_pagina_portatil_sem_link_privado(self):
         html = montar()

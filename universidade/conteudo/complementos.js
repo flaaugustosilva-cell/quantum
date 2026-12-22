@@ -1,5 +1,5 @@
 // Universidade Pessoal — materiais compartilhados entre unidades, leitura extensiva de idiomas e radicais do mandarim.
-// Fontes acadêmicas: só gratuitas e não em inglês (decisão do estudante, 11/12/2026; exceção aprovada: 3 interativos visuais). "verificacao" é o nível
+// Fontes acadêmicas: só gratuitas e não em inglês (decisão do estudante, 11/12/2026; exceções aprovadas: 3 interativos visuais e, em 22/12/2026, 3 opcionais da M01.U01: Simons, máscara côncava e Adelson). "verificacao" é o nível
 // conferido pelo Claude na auditoria (V1 = identidade bibliográfica verificada). Relatório: docs/auditoria-2026-12-11.md.
 // "etapas" aponta para blocos das unidades (Mxx.Uyy:bloco). Os ids dos materiais não mudam (o status salvo depende deles).
 window.UP_COMPLEMENTOS = {

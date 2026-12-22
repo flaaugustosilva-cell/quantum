@@ -75,12 +75,12 @@ Galera (SciELO) não abriu. Nenhum texto foi lido inteiro pela auditoria: a exte
 |---|---|
 | pc-ilusoes (Baldo e Haddad, 2003) | Essencial, só o trecho indicado (12–15 min); alternativa interna: Fundamentos. Licença CC BY-NC 4.0: só link. |
 | pc-muller-lyer (Bach) | Essencial, 8 min; alternativa em papel. Sem aviso de licença: só link. |
-| pc-simons-atencao (vídeo) | Novo, opcional, em revisão. Roteiro conferido em páginas que descrevem o vídeo (contar os passes da equipe de branco, resposta 15, gorila, créditos a Simons e Chabris); ninguém da auditoria assistiu. Inglês fora da regra de 11/12. |
-| pc-bach-mascara, pc-bach-adelson | Novos, opcionais, em revisão: exceção de idioma precisa do Flavio; conferir no celular. |
-| pc-macedo-refracao (RBEF 2017) | Novo, aprofundamento, em revisão (CC BY 4.0, conferido). |
+| pc-simons-atencao (vídeo) | Novo, opcional, **aprovado em 22/12** (exceção de idioma). Roteiro conferido em páginas que descrevem o vídeo (contar os passes da equipe de branco, resposta 15, gorila, créditos a Simons e Chabris); ninguém da auditoria assistiu (reconferência pendente). |
+| pc-bach-mascara, pc-bach-adelson | Novos, opcionais, **aprovados em 22/12** (exceção de idioma); falta abrir num celular de verdade. |
+| pc-macedo-refracao (RBEF 2017) | Novo, aprofundamento, **aprovado em 22/12** (CC BY 4.0, conferido). |
 | pc-v-sensacao (vídeo) | Saiu do percurso v2 (reconferência pendente); continua na Biblioteca. |
 | pc-abath | Aprofundamento. Trecho delimitado no PDF em 22/12: seção 1 (Preliminares) e, na seção 2, a parte sobre a ilusão de Müller-Lyer, que persiste mesmo quando sabemos que é ilusão. Só link (© Compêndio em Linha). |
-| pc-rossini-atencao (SciELO 2006) | Novo, aprofundamento, em revisão (CC BY-NC 4.0, conferido); resumo e introdução. |
+| pc-rossini-atencao (SciELO 2006) | Novo, aprofundamento, **aprovado em 22/12** (CC BY-NC 4.0, conferido); resumo e introdução. |
 | Cópias offline de textos externos | **Nenhuma.** O que funciona sem internet é o texto do caderno, escrito para o app. |
 
 ## 5. QUANTUM (o que existe e o que falta)
@@ -104,7 +104,7 @@ retira pistas e tutoria da etapa de avaliação e orienta o estudante).
 ## 7. Prontidão para aprovação oficial
 
 **Pronta para teste do estudante; não pronta para "aprovado".** Antes de trocar `estado` para `aprovado`: teste no
-celular pelo roteiro, decidir as exceções de idioma dos 3 materiais em inglês e assistir ao vídeo de Simons.
+celular de verdade e assistir ao vídeo de Simons.
 A troca é uma linha; o oficial começa vazio e os pilotos ficam guardados (testado com dados fictícios).
 
 ## 8. O que falta para aprovar (revisão de 22/12/2026)
@@ -115,7 +115,7 @@ no Brasil (JustWatch, 13/12/2026: Plex grátis com anúncios, Belas Artes à La 
 não foram confirmadas. Não deu para conferir: o vídeo de Simons e o vídeo `pc-v-sensacao` (o YouTube bloqueia o acesso
 automático; o `pc-v-sensacao` já saiu da trilha v2 e só fica na Biblioteca).
 
-Decisões que são só do Flavio:
+Decisões pedidas ao Flavio (todas aceitas em 22/12/2026; ver a seção 9):
 
 1. **Teste no celular** pelo roteiro (abaixo).
 2. **Exceção de idioma** para 3 materiais em inglês: vídeo de Simons, máscara côncava e Adelson (todos opcionais).
@@ -126,7 +126,7 @@ Decisões que são só do Flavio:
 Roteiro no celular (cerca de 20 minutos):
 
 1. Abra `Universidade-M01U01-piloto-v2.html` no celular (pelo Drive ou pelo app de arquivos).
-2. Toque em Trilha e depois em Continuar. Faça o Diagnóstico e toque em "Marcar etapa como feita".
+2. Toque em "Entendi" no aviso, depois em Universidade e em Continuar. Faça o Diagnóstico e toque em "Marcar etapa como feita".
 3. Na Aula, responda o bloco A, toque em Guardar resposta e abra o bloco seguinte. Feche o navegador no meio de
    uma resposta, abra de novo e confira se o texto voltou.
 4. No Exercício, erre um item de propósito. Confira se a recuperação aparece na trilha.
@@ -137,3 +137,23 @@ Roteiro no celular (cerca de 20 minutos):
 7. Em "Pronto, estudei", toque em Copiar resumo, cole no ChatGPT com "Pronto, estudei" e registre a devolutiva.
 8. Diga o que ficou confuso, lento, feio ou quebrado, e responda sim ou não aos itens 2 e 3 acima.
 
+## 9. Aprovações e teste no Android simulado (22/12/2026)
+
+O Flavio respondeu "Aceito tudo e quero que vc faça esses testes". Ficam aprovados os 3 materiais em inglês e os 2
+artigos (categoria B, com a data na nota). O percurso continua **piloto**: a resposta não trata do registro oficial.
+
+O roteiro da seção 8 foi feito por programa num Pixel 7 **simulado** (Chromium, 412 px, só toques), na cópia portátil e
+com respostas fictícias:
+
+| Passo | Resultado |
+|---|---|
+| 7 etapas em sequência, mais a Recuperação A | Passou; nenhum corte lateral, nenhum erro na página |
+| Fechar o navegador no meio de uma resposta e reabrir | O texto voltou |
+| Errar um item de propósito | Recuperação A apareceu como recomendada; a primeira resposta ficou guardada |
+| Copiar resumo | 9.704 caracteres na área de transferência, terminando em "Pronto, estudei. M01.U01." |
+| Registrar devolutiva | Guardada; nenhum nível de domínio foi atribuído |
+| Abrir os 5 materiais externos | **Não feito**: o ambiente de teste não acessa esses sites; só os endereços foram conferidos |
+| Lápis no copo, avaliação no ChatGPT, vídeo de Simons | **Não feito**: precisam de uma pessoa |
+
+Defeitos achados, só na cópia portátil, e corrigidos: o aviso amarelo cobria as abas Trilha e Revisar (agora sai em
+"Entendi") e o ícone do topo aparecia quebrado. Isto não substitui o teste num aparelho de verdade.

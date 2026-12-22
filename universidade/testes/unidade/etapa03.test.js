@@ -21,23 +21,24 @@ const G = carregar();
 const CAT = G.UP_COMPLEMENTOS.materiais, BIB = G.UP_BIBLIOTECA, UB = G.UPBiblioteca, UP = G.UPPercurso;
 const CODIGOS = G.UP_CURRICULO.modulos.flatMap(m => [m.codigo].concat(m.unidades.map(u => u.codigo)));
 
-// Piloto v2 de M01.U01 (21/12/2026): 4 materiais novos entram EM REVISÃO (cat. D), com pendências, à espera da
-// aprovação do Flavio. Os 46 IDs aprovados em 19/12 continuam com a mesma decisão. Em 22/12 entra mais um em
-// revisão (Rossini e Galera, conferido no SciELO).
+// Piloto v2 de M01.U01: 5 materiais novos, aprovados pelo Flavio em 22/12/2026 (cat. B). Os 46 IDs aprovados em 19/12
+// continuam com a mesma decisão.
 const NOVOS_V2 = ['pc-simons-atencao', 'pc-bach-mascara', 'pc-bach-adelson', 'pc-macedo-refracao', 'pc-rossini-atencao'];
-test('46 IDs aprovados + 5 novos em revisão: todos com decisão, nenhum ID removido ou repetido', () => {
+test('46 IDs aprovados em 19/12 + 5 aprovados em 22/12: todos com decisão, nenhum ID removido ou repetido', () => {
   const ids = CAT.map(m => m.id);
   assert.equal(ids.length, 51);
   assert.equal(new Set(ids).size, 51);
   assert.deepEqual(puro(ids.slice(-5)), NOVOS_V2, 'os novos entram no fim do catálogo, sem mexer nos antigos');
-  NOVOS_V2.forEach(id => { assert.equal(BIB.itens[id].cat, 'D', id); assert.ok(BIB.itens[id].pendencias.length >= 1, id); });
+  // Aprovados pelo Flavio em 22/12/2026. O vídeo de Simons continua com a reconferência pendente: ninguém o assistiu.
+  NOVOS_V2.forEach(id => { assert.equal(BIB.itens[id].cat, 'B', id); assert.match(BIB.itens[id].nota, /pelo Flavio em 22\/12\/2026/, id); });
+  assert.equal(BIB.itens['pc-simons-atencao'].reconferencia.estado, 'pendente');
   assert.deepEqual(puro(Object.keys(BIB.itens).sort()), puro(ids.slice().sort()));
   assert.deepEqual(puro(UB.validar(CAT, BIB, CODIGOS)), []);
 });
 
-test('categorias do parecer aprovado: A 15, B 13, C 13, D 3 (+5 novos em revisão), E 2, F 0', () => {
+test('categorias do parecer aprovado: A 15, B 13 (+5 aprovados em 22/12), C 13, D 3, E 2, F 0', () => {
   const c = puro(UB.contagens(CAT, BIB).categorias);
-  assert.deepEqual(c, { A: 15, B: 13, C: 13, D: 8, E: 2, F: 0 });
+  assert.deepEqual(c, { A: 15, B: 18, C: 13, D: 3, E: 2, F: 0 });
 });
 
 test('contagens antes e depois por área: nada some; só a resenha de Hume vai para o Arquivo', () => {
@@ -161,7 +162,7 @@ test('unidade ativa: começa em M01.U01 e acompanha a trilha; valor inválido vo
 
 test('12 vídeos com estado de reconferência registrado (pendente, com motivo); vídeo sem estado é recusado', () => {
   const vids = CAT.filter(m => m.tipo === 'Vídeo');
-  assert.equal(vids.length, 13, '12 aprovados + o vídeo de Simons (v2, em revisão)');
+  assert.equal(vids.length, 13, '12 aprovados + o vídeo de Simons (v2)');
   vids.forEach(m => { const e = UB.enriquecer(m, BIB, {}); assert.equal(e.reconferencia.estado, 'pendente', m.id); assert.match(e.reconferencia.motivo, m.id === 'pc-simons-atencao' ? /não foi assistido/ : /YouTube/); });
   const b2 = puro(BIB); delete b2.itens['pc-v-popper'].reconferencia;
   assert.ok(UB.validar(CAT, b2, CODIGOS).some(e => /pc-v-popper: vídeo sem estado de reconferência/.test(e)));

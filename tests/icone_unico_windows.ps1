@@ -1,0 +1,67 @@
+﻿# Teste do ícone único num Windows de verdade, com pastas de mentira e sem abrir nada:
+#   powershell -ExecutionPolicy Bypass -File tests\icone_unico_windows.ps1
+$ErrorActionPreference = 'Stop'
+$ferramentas = Join-Path (Split-Path -Parent $PSScriptRoot) 'ferramentas'
+$script = Join-Path $ferramentas 'icone-unico.ps1'
+$abrir = Join-Path $ferramentas 'abrir-tudo.cmd'
+$shell = New-Object -ComObject WScript.Shell
+$base = Join-Path ([IO.Path]::GetTempPath()) ('icone unico ' + [Guid]::NewGuid())
+$pastas = @{}
+foreach ($n in 'Desktop', 'Inicializar', 'MenuIniciar', 'Guardados') { $pastas[$n] = Join-Path $base $n }
+foreach ($n in 'Desktop', 'Inicializar', 'MenuIniciar') { New-Item -ItemType Directory -Path $pastas[$n] -Force | Out-Null }
+$env:GUARDADOS = $pastas.Guardados
+
+function New-Atalho($pasta, $nome, $destino, $argumentos) {
+    $a = $shell.CreateShortcut((Join-Path $pastas[$pasta] $nome)); $a.TargetPath = $destino
+    if ($argumentos) { $a.Arguments = $argumentos }
+    $a.Save()
+}
+function Assert-Nomes($pasta, $esperado) {
+    $tem = @(Get-ChildItem -LiteralPath $pastas[$pasta] -Filter *.lnk -Recurse | Sort-Object Name | ForEach-Object { $_.Name }) -join ', '
+    if ($tem -ne $esperado) { throw "${pasta}: esperava [$esperado], achei [$tem]" }
+    "ok ${pasta}: $tem"
+}
+function Assert-Abre($opcoes, [string[]]$tem, [string[]]$naoTem) {
+    $saida = (& cmd /c $abrir simular $opcoes) -join "`n"
+    if ($LASTEXITCODE -ne 0) { throw "abrir-tudo.cmd saiu com $LASTEXITCODE" }
+    foreach ($t in $tem) { if (-not $saida.Contains($t)) { throw "faltou [$t] em:`n$saida" } }
+    foreach ($t in $naoTem) { if ($saida.Contains($t)) { throw "sobrou [$t] em:`n$saida" } }
+    "ok abrir: $saida"
+}
+
+try {
+    Assert-Abre $null @('Quantum.cmd', 'janela.py" --sempre', 'guardiao-isolado.cmd') @()     # sem App instalado
+    New-Atalho 'Desktop' 'Quantum.lnk' 'C:\Edge\msedge_proxy.exe' '--profile-directory=Default --app-id=abc'
+    New-Atalho 'Desktop' 'Guardiao.lnk' 'C:\QUANTUM\ferramentas\guardiao-isolado.cmd'
+    New-Atalho 'Desktop' 'Jogo.lnk' 'C:\Jogos\main.exe'
+    New-Atalho 'Inicializar' 'QUANTUM-janela.py.lnk' 'C:\QUANTUM\.venv\Scripts\pythonw.exe' 'janela.py --sempre'
+    New-Atalho 'Inicializar' 'z.lnk' 'C:\Windows\System32\runas.exe' '/savecred /user:quantum-exec C:\QuantumExec\iniciar.cmd'
+    foreach ($vez in 1, 2) {
+        $saida = (& $script -Instalar @pastas 6>&1) -join "`n"
+        if (($vez -eq 1) -ne $saida.Contains('cmdkey')) { throw "aviso da senha guardada errado na vez $vez" }
+        Assert-Nomes 'Desktop' 'Jogo.lnk, QUANTUM.lnk'
+        Assert-Nomes 'Inicializar' 'QUANTUM.lnk'
+        Assert-Nomes 'Guardados' 'app.lnk, Guardiao.lnk, Quantum.lnk, QUANTUM-janela.py.lnk, z.lnk'
+    }
+    $novo = $shell.CreateShortcut((Join-Path $pastas.Desktop 'QUANTUM.lnk'))
+    if ($novo.TargetPath -ne $abrir) { throw "o ícone aponta para $($novo.TargetPath)" }
+    Assert-Abre $null @('app.lnk', '--sempre', 'guardiao-isolado.cmd') @('Quantum.cmd')
+    Assert-Abre 'inicio' @('--sempre', 'guardiao-isolado.cmd') @('app.lnk', 'Quantum.cmd')
+
+    # Com o sistema e o guardião abertos, só o App abre.
+    $trava = [IO.File]::Open((Join-Path $ferramentas 'trava_instancia.txt'), 'Open', 'Read', 'ReadWrite')
+    $trava.Lock(0, 1)
+    Assert-Abre $null @('app.lnk', 'guardiao-isolado.cmd') @('--sempre')
+    $canal = New-Object IO.Pipes.NamedPipeServerStream('quantum-guardiao-isolado')
+    Assert-Abre $null @('app.lnk') @('--sempre', 'guardiao-isolado.cmd')
+    if ($canal.IsConnected) { throw 'a conferência gastou a vaga do guardião' }
+    $trava.Dispose()
+    Assert-Abre $null @('app.lnk', '--sempre') @('guardiao-isolado.cmd')
+    $canal.Dispose()
+
+    & $script -Desfazer @pastas | Out-Null
+    Assert-Nomes 'Desktop' 'Guardiao.lnk, Jogo.lnk, Quantum.lnk'
+    Assert-Nomes 'Inicializar' 'QUANTUM-janela.py.lnk, z.lnk'
+    Assert-Nomes 'Guardados' ''
+    'TUDO CERTO'
+} finally { Remove-Item -LiteralPath $base -Recurse -Force }

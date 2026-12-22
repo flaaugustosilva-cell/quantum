@@ -81,7 +81,7 @@ test('correções da seção 6 aparecem e o original fica guardado; datas ambíg
   const e = UB.enriquecer(CAT.find(m => m.id === 'm-unesp-ebook'), BIB, {});
   assert.match(e.ano, /a confirmar/); assert.ok(e.pendencias.length >= 1);
   const r = UB.enriquecer(CAT.find(m => m.id === 'pc-f-rashomon'), BIB, {});
-  assert.match(r.porque, /87 min/); assert.doesNotMatch(r.porque, /Grátis/); assert.match(r.aviso, /não confirmados/);
+  assert.match(r.porque, /87 min/); assert.doesNotMatch(r.porque, /Grátis/); assert.match(r.aviso, /Legendas em português não confirmadas/);
   assert.match(UB.enriquecer(CAT.find(m => m.id === 'pc-seeing-theory'), BIB, {}).idioma, /sem português/);
 });
 

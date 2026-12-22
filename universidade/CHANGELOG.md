@@ -7,6 +7,7 @@
 - Novo aprofundamento **em revisão**: Rossini e Galera (2006), sobre atenção por lugar e por objeto (SciELO, só link).
 - No celular, os cartões de material ficaram mais curtos: acesso, verificação e pendências estão em "Sobre a fonte".
 - A instrução de cada etapa ficou menos pesada de ler, e o texto do resumo não dá mais zoom ao tocar no iPhone.
+- Rashomon: o aviso agora diz onde assistir no Brasil (legendas ainda não confirmadas). As pendências das demonstrações de Bach dizem como usar cada uma no celular.
 
 ## M01.U01 · piloto v2 com o conteúdo auditado (21/12/2026)
 

@@ -106,3 +106,34 @@ retira pistas e tutoria da etapa de avaliação e orienta o estudante).
 **Pronta para teste do estudante; não pronta para "aprovado".** Antes de trocar `estado` para `aprovado`: teste no
 celular pelo roteiro, decidir as exceções de idioma dos 3 materiais em inglês e assistir ao vídeo de Simons.
 A troca é uma linha; o oficial começa vazio e os pilotos ficam guardados (testado com dados fictícios).
+
+## 8. O que falta para aprovar (revisão de 22/12/2026)
+
+Conferido sem o Flavio em 22/12: as páginas de Bach dizem como se usa cada demonstração (Müller-Lyer: arrastar com o
+dedo; máscara: vídeo; Adelson: caixa "Draw cover" e botão "Animate", com teclas só como atalho). O Rashomon tem acesso
+no Brasil (JustWatch, 13/12/2026: Plex grátis com anúncios, Belas Artes à La Carte, Arte Amazon Channel); as legendas
+não foram confirmadas. Não deu para conferir: o vídeo de Simons e o vídeo `pc-v-sensacao` (o YouTube bloqueia o acesso
+automático; o `pc-v-sensacao` já saiu da trilha v2 e só fica na Biblioteca).
+
+Decisões que são só do Flavio:
+
+1. **Teste no celular** pelo roteiro (abaixo).
+2. **Exceção de idioma** para 3 materiais em inglês: vídeo de Simons, máscara côncava e Adelson (todos opcionais).
+3. **Entrada na Biblioteca** de 2 artigos em português, ambos aprofundamento: Macedo Junior e de Jesus (2017) e
+   Rossini e Galera (2006).
+4. **Juntar** o ramo `claude/m01u01-pendencias` depois da frase no verificador da unificação, e só então publicar.
+
+Roteiro no celular (cerca de 20 minutos):
+
+1. Abra `Universidade-M01U01-piloto-v2.html` no celular (pelo Drive ou pelo app de arquivos).
+2. Toque em Trilha e depois em Continuar. Faça o Diagnóstico e toque em "Marcar etapa como feita".
+3. Na Aula, responda o bloco A, toque em Guardar resposta e abra o bloco seguinte. Feche o navegador no meio de
+   uma resposta, abra de novo e confira se o texto voltou.
+4. No Exercício, erre um item de propósito. Confira se a recuperação aparece na trilha.
+5. Em Materiais, toque em Abrir em cada material. Na Müller-Lyer, arraste a seta com o dedo e toque em
+   "Show result". Na Adelson, toque em "Draw cover". Na máscara, veja se o vídeo roda. Assista ao vídeo de Simons
+   até o fim.
+6. Faça o Laboratório com um copo d'água e um lápis, e depois a Síntese.
+7. Em "Pronto, estudei", toque em Copiar resumo, cole no ChatGPT com "Pronto, estudei" e registre a devolutiva.
+8. Diga o que ficou confuso, lento, feio ou quebrado, e responda sim ou não aos itens 2 e 3 acima.
+

@@ -107,6 +107,14 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   minimiza, o `<Map>`, o `trazer_a_frente` e o relógio no `_trabalhar`) seguem a mesma regra de revisão. Ampliar o que roda sem o Flavio
   (qualquer relógio, observação ou ação com a janela escondida), tirar a conferência do ramo ou deixar o `voltar_ao_local` ligar algo é
   enfraquecer o portão;
+- `observar_tela.py` e `tests/test_p10_observar_tela.py` (P10: quando a tela é capturada, para onde vai e quando é apagada);
+  `agir_tela.py`, `entrada_tela.py` e `tests/test_p12_agir_tela.py` (P12: a única parte que clica e digita); `fila_celular.py` e
+  `tests/test_p11_fila_celular.py` (P11: o que pode vir do celular); `ferramentas/conta_pc.py` e `tests/test_p6_conta_pc.py` (a chave do PC e a
+  assinatura dos envios à ponte); `caminhos_dados.py` (onde ficam os registros, inclusive a auditoria). Entraram na 22e (22/12/2026, M8 da
+  auditoria de marco nº 2);
+- o guardião: `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py`, todo `.py` de `guardiao/`, os `tests/test_022*.py`,
+  `tests/test_024_delegacao.py`, `tests/test_aviso_guardiao.py`, `tests/test_021_porta_acao.py` e os scripts que criam, abrem e desfazem a conta
+  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/desfazer-conta-guardiao.ps1`);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

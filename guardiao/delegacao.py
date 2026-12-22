@@ -115,7 +115,9 @@ class Delegacoes:
         return concedida <= agora < expira and item["usadas"] < item["teto"]
 
     # ------------------------------------------------------------------ comandos do Flavio (terminal do guardião)
-    def conceder(self, categoria, dias, teto):
+    def conceder(self, categoria, dias, teto, registrar):
+        """`registrar(tipo, dados)` grava a concessão na auditoria ANTES de ela valer (22c) e devolve se conseguiu; sem
+        registro, não concede."""
         if not isinstance(categoria, str) or not NOME.fullmatch(categoria):
             raise ErroDelegacao("nome de categoria inválido")
         if categoria.split(".")[0] in NUNCA_DELEGAVEIS or categoria in NUNCA_DELEGAVEIS:
@@ -132,7 +134,13 @@ class Delegacoes:
         with self._trava:
             itens = [i for i in self._ler() if i["categoria"] != categoria]
             itens.append(item)
-            self._gravar(itens)
+            if not registrar("delegacao_concedida", {k: item[k] for k in ("categoria", "expira", "teto")}):
+                raise ErroDelegacao("a auditoria do guardião falhou; nada foi delegado")
+            try:
+                self._gravar(itens)
+            except OSError:
+                registrar("delegacao_nao_gravada", {"categoria": categoria})
+                raise
         return dict(item)
 
     def revogar(self, categoria=None):
@@ -166,8 +174,10 @@ class Delegacoes:
         return None
 
 
-def interpretar_comando(linha, delegacoes):
+def interpretar_comando(linha, delegacoes, registrar):
     """Comandos do terminal do guardião. Devolve o texto da resposta, ou None se a linha não for deste módulo.
+    `registrar(tipo, dados)` grava na auditoria do guardião e devolve se conseguiu (M5, 22c). Sem registro não concede; já a revogação vale
+    mesmo se o registro falhar, porque ela só tira permissão.
 
     delegar <categoria> <dias> <teto>   |   revogar <categoria>|tudo   |   delegacoes
     """
@@ -177,14 +187,19 @@ def interpretar_comando(linha, delegacoes):
     nome = partes[0].casefold()
     try:
         if nome == "delegar" and len(partes) == 4 and partes[2].isdigit() and partes[3].isdigit():
-            item = delegacoes.conceder(partes[1], int(partes[2]), int(partes[3]))
+            item = delegacoes.conceder(partes[1], int(partes[2]), int(partes[3]), registrar)
             return "Delegado: %s até %s, no máximo %d ações. Revogue com: revogar %s" % (
                 item["categoria"], item["expira"], item["teto"], item["categoria"])
         if nome == "delegar":
             return "Uso: delegar <categoria> <dias> <teto>. Delegáveis: %s" % ", ".join(sorted(CATEGORIAS))
         if nome == "revogar" and len(partes) == 2:
             alvo = None if partes[1].casefold() == "tudo" else partes[1]
-            return "Revogadas: %d." % delegacoes.revogar(alvo)
+            quantas = delegacoes.revogar(alvo)
+            # Só nome conhecido vai à auditoria: o que foi digitado pode ser qualquer coisa.
+            nome_seguro = "tudo" if alvo is None else alvo if alvo in CATEGORIAS else "desconhecida"
+            if not registrar("delegacao_revogada", {"categoria": nome_seguro, "quantas": quantas}):
+                return "Revogadas: %d. Aviso: não consegui registrar isso na auditoria." % quantas
+            return "Revogadas: %d." % quantas
         if nome == "delegacoes" and len(partes) == 1:
             itens = delegacoes.listar()
             if not itens:

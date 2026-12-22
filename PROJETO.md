@@ -66,7 +66,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   escolheu (`agir janela`). Cada ação (clicar num ponto, digitar até 200 caracteres sem acento, ou uma tecla da lista, sem
   Ctrl/Alt/Win) é a ferramenta `acao_tela` (`irreversivel_ou_rede`: frase a cada ação, pela porta e pelo guardião), nunca
   delegável (`tela` em `NUNCA_DELEGAVEIS`). Lista de bloqueio (senha, banco, pagamento, compras) na janela, no pedido, no alvo
-  e no texto; terminais recusados; título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam, conferidos antes do clique e de cada tecla, e a queda do guardião também para a ação; janela trocada = nada é feito.
+  e no texto; terminais, editores com terminal e a janela do guardião recusados pelo título (o programa dono ainda não é conferido: `docs/item22b_programa_da_janela.md`); título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam, conferidos antes do clique e de cada tecla, e a queda do guardião também para a ação; janela trocada = nada é feito.
   A captura (`capturar_janela_tela`, `leitura`) só acontece com a janela escolhida em frente, com o mesmo título e parada antes e depois; senão é
   apagada e nada sai. O clique só vale na posição da janela aprovada (`area`). O título enviado aparece no pedido e, como ele,
   fica na auditoria. Limite: não detecta
@@ -144,6 +144,10 @@ seus testes:
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
   `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`;
+- quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
+  `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
+  `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os
+  `tests/test_022*.py`, `tests/test_024_delegacao.py` e `tests/test_aviso_guardiao.py`; os três scripts da conta isolada em `ferramentas/`;
 - esta seção e **todos os arquivos de `docs/regras/`** (guardam o texto destas regras);
 - **Etapa 02, 02.0 (10/12/2026):** `manifesto_governanca.json` (SHA-256 de cada arquivo desta lista, de
   `CLAUDE.md`, `GEMINI.md`, `.claude/`, das sentinelas da suíte e do verificador), conferido por

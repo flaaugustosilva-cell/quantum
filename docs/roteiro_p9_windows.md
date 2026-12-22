@@ -23,7 +23,7 @@ Digite a senha da `quantum-exec`. Abre uma janela nova: é nela que você aprova
 7. Feche a janela do guardião. No seu PowerShell normal, na pasta do QUANTUM, abra um guardião falso:
    `.venv\Scripts\python.exe iniciar_guardiao.py`. Depois, no QUANTUM: `criar nota teste_p9e`
    (passa se o falso nem abre ou se o QUANTUM recusa o canal: "não pertence à conta do guardião"). Feche o falso.
-8. `conferir auditoria` no QUANTUM (sem "encadeamento quebrado").
+8. `conferir auditoria` no QUANTUM e na janela do guardião (Nenhuma alteração encontrada.)
 
 Limite conhecido: as notas criadas pelo guardião isolado ficam em `C:\QuantumExec\programa\notas` (leitura liberada
 para você). Juntar com a pasta `notas\` do QUANTUM fica para um pacote próprio.

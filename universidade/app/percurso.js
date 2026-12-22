@@ -453,15 +453,16 @@
           <p class="es-text pc-instr">${esc(s.instrucao)}</p>
           ${lab && s.semIA ? `<p class="es-text pc-semia">${esc(s.semIA)}</p>` : ''}
           ${(s.pontos || []).length ? `<ol class="es-ol">${s.pontos.map(t => `<li>${marcar(esc, t)}</li>`).join('')}</ol>` : ''}
+          ${s.tipo !== 'avaliacao' && ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Perguntar sobre esta etapa</button>' : ''}
           <details class="es-details"><summary>Objetivo, tempo, recurso e evidência</summary>${viewFicha(p, s)}</details></div>
         <div class="es-card">${corpo}
           ${lab && s.modelo ? (respondeuTudo ? `<details class="es-details"><summary>Conferir com uma resposta-modelo</summary><p class="es-text">${esc(s.modelo)}</p><p class="es-muted">Compare e registre a revisão em "Corrigir ou completar". A original fica guardada.</p></details>` : '<p class="es-muted">A resposta-modelo aparece depois que você guardar todas as partes.</p>') : ''}
-          ${s.debate ? `<div class="pc-bloco"><b>Debate opcional com o Q</b><p class="es-muted">Peça ao Q uma objeção à sua síntese e registre o que mudou em "Recebi ajuda". Sem IA, escreva você mesmo a melhor objeção no campo de debate.</p>${ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Abrir o Q</button>' : '<p class="es-muted">O Q não está disponível neste aparelho agora.</p>'}</div>` : ''}
+          ${s.debate ? `<div class="pc-bloco"><b>Debate opcional com o QUANTUM</b><p class="es-muted">Peça ao QUANTUM uma objeção à sua síntese e registre o que mudou em "Recebi ajuda". Sem IA, escreva você mesmo a melhor objeção no campo de debate.</p>${ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Abrir o QUANTUM</button>' : '<p class="es-muted">O Q não está disponível neste aparelho agora.</p>'}</div>` : ''}
           ${viewConsulta(s)}
           ${viewPistas(p, s)}
-          ${s.tipo !== 'avaliacao' && (s.pistas || []).length && ctx.temQ() ? `<details class="es-details pc-tutor"><summary>Pedir ajuda ao Q (IA, se configurada)</summary>
-            <p class="es-muted">Copia um pedido de tutoria (uma pergunta por vez, sem resposta pronta) e abre o Q. Você escolhe o que colar da sua tentativa; o Q mostra tudo antes de enviar. Depois registre a ajuda em "Recebi ajuda".</p>
-            <button class="es-btn es-ghost es-sm" data-es="pc-pedido-q" data-v="${esc(s.id)}">Copiar pedido e abrir o Q</button></details>` : ''}
+          ${s.tipo !== 'avaliacao' && (s.pistas || []).length && ctx.temQ() ? `<details class="es-details pc-tutor"><summary>Pedir ajuda ao QUANTUM (IA, se configurada)</summary>
+            <p class="es-muted">Copia um pedido de tutoria (uma pergunta por vez, sem resposta pronta) e abre o QUANTUM. Você escolhe o que colar da sua tentativa; ele mostra tudo antes de enviar. Depois registre a ajuda em "Recebi ajuda".</p>
+            <button class="es-btn es-ghost es-sm" data-es="pc-pedido-q" data-v="${esc(s.id)}">Copiar pedido e abrir o QUANTUM</button></details>` : ''}
           ${s.tipo === 'avaliacao' ? '<p class="es-muted pc-aviso">Avaliação independente: aqui não há pistas nem tutoria. Responda ao professor só com suas palavras; se receber ajuda, registre-a.</p>' : ''}
           ${s.tipo !== 'avaliacao' ? viewAjudas(p, s) : ''}</div>
         <div class="es-row pc-acoes">${feito(r, s.id) ? `<button class="es-btn es-ghost" data-es="pc-desfeito" data-v="${esc(s.id)}">Desmarcar</button>` : `<button class="es-btn es-primary" data-es="pc-feito" data-v="${esc(s.id)}">Marcar etapa como feita</button>`}
@@ -617,7 +618,7 @@
       if (a === 'pc-pedido-q') {
         const s = passoDe(p, v); if (!s || s.tipo === 'avaliacao') return true;
         const t = pedidoQ(p, s), abrir = () => ctx.abrirQ();
-        if (g.navigator && g.navigator.clipboard && g.navigator.clipboard.writeText) g.navigator.clipboard.writeText(t).then(() => { ctx.toast('Pedido copiado. Cole no Q, no modo IA.'); abrir(); }, () => { ctx.toast('Não deu para copiar sozinho.'); abrir(); });
+        if (g.navigator && g.navigator.clipboard && g.navigator.clipboard.writeText) g.navigator.clipboard.writeText(t).then(() => { ctx.toast('Pedido copiado. Cole no QUANTUM, no modo IA.'); abrir(); }, () => { ctx.toast('Não deu para copiar sozinho.'); abrir(); });
         else { ctx.toast('Não deu para copiar sozinho.'); abrir(); }
         return true;
       }

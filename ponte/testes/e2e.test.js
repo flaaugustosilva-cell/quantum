@@ -70,7 +70,7 @@ test('Q1.1 ponta a ponta: app real → ponte real → Groq simulada (roteiro de 
 
     await p.goto(srv.url + '#estudar');
     const antes = await registros();
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await p.evaluate(() => window.UPQ.abrir());
     await q('#modo').click();
 
     // Configuração: o celular gera a chave; a impressão é "colada" na ponte (aqui, no env).

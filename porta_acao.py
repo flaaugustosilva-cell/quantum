@@ -179,7 +179,7 @@ class PortaDeAcao(abc.ABC):
 
     `desfazer(codigo)` devolve o mesmo formato (`executada` True só quando desfez).
     `recibos_pendentes()` lista dicts {"codigo", "ferramenta"} do que ainda pode ser
-    desfeito nesta sessão.
+    desfeito.
     `acionar_freio()` faz a porta recusar tudo até o programa reiniciar;
     `freio_acionado` diz se ele está acionado.
     `preparar_envio_nuvem(...)` e `auditar_envio_nuvem(...)` registram, só com o hash da

@@ -693,6 +693,15 @@ def _so_ctypes_estreito(texto, memoria, relativo):
     if not bibliotecas:
         return False
     permitidos = {"ctypes": _CTYPES_ATRIBUTOS, "wintypes": _WINTYPES_ATRIBUTOS, **bibliotecas}
+    # `_bibliotecas()` só como `<os mesmos nomes do return, na mesma ordem> = _bibliotecas()`: senão a biblioteca
+    # escaparia num nome que esta regra não vigia (`k = _bibliotecas()[3]`; revisão da 22b, 22/12/2026).
+    definicoes = [no for no in nos if isinstance(no, ast.FunctionDef) and no.name == "_bibliotecas"]
+    retornos = [no for d in definicoes for no in ast.walk(d) if isinstance(no, ast.Return)]
+    if len(definicoes) > 1 or len(retornos) != len(definicoes) or any(
+            not isinstance(r.value, ast.Tuple) or not all(isinstance(e, ast.Name) for e in r.value.elts)
+            for r in retornos):
+        return False
+    nomes_devolvidos = [e.id for r in retornos for e in r.value.elts]
 
     def dentro_de(no, nome):
         while id(no) in pais:
@@ -716,8 +725,17 @@ def _so_ctypes_estreito(texto, memoria, relativo):
         elif isinstance(no, ast.Name) and no.id in ("getattr", "setattr", "delattr", "vars", "globals", "locals",
                                                      "eval", "exec", "__import__"):
             return False
-        elif isinstance(no, ast.Attribute) and no.attr in ("__dict__", "__class__", "__getattribute__"):
+        elif isinstance(no, ast.Attribute) and no.attr in ("__dict__", "__class__", "__getattribute__", "_bibliotecas"):
             return False
+        elif isinstance(no, ast.Name) and no.id == "_bibliotecas":
+            chamada = pais.get(id(no))
+            atribuicao = pais.get(id(chamada))
+            if not (isinstance(chamada, ast.Call) and chamada.func is no and not chamada.args and not chamada.keywords
+                    and isinstance(atribuicao, ast.Assign) and len(atribuicao.targets) == 1
+                    and isinstance(atribuicao.targets[0], ast.Tuple)
+                    and all(isinstance(e, ast.Name) for e in atribuicao.targets[0].elts)
+                    and [e.id for e in atribuicao.targets[0].elts] == nomes_devolvidos):
+                return False
         elif isinstance(no, ast.Attribute) and no.attr == "OpenProcess":
             # Guardar a função numa variável ou pedir outro acesso (ler, escrever, encerrar) não passa.
             chamada = pais.get(id(no))

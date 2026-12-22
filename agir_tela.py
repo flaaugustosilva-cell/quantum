@@ -79,6 +79,9 @@ PROGRAMAS_PROIBIDOS = frozenset({
     # editores com terminal dentro
     "code", "code - insiders", "code-insiders", "vscodium", "codium", "devenv", "cursor", "windsurf", "antigravity", "zed",
     "sublime_text", "studio64", "webstorm64", "rider64", "clion64", "goland64", "phpstorm64", "rubymine64", "eclipse",
+    "datagrip64", "rustrover64", "kiro", "trae", "xshell", "securecrt", "winscp",
+    # aplicativos de agente (rodam comandos) e o menu Iniciar (abre programas)
+    "claude", "codex", "searchhost", "searchapp", "startmenuexperiencehost",
     # sistema e senhas
     "regedit", "regedt32", "taskmgr", "mmc", "consent", "credentialuibroker", "logonui",
     "keepass", "keepassxc", "bitwarden", "1password", "lastpass", "dashlane", "enpass", "nordpass", "proton pass",
@@ -276,10 +279,11 @@ class AgenteTela:
 
     def _conferir_frente(self, ident, dono, titulo=None):
         """A janela escolhida está em frente, é do mesmo programa e processo (`dono`) e, se `titulo` vier, tem o mesmo título."""
+        agora = self._entrada.programa_da_janela(ident)
+        # A janela em frente é lida por último: é o que mais muda.
         em_frente, titulo_agora = self._entrada.janela_em_frente()
         if em_frente != ident:
             raise Cancelada("A janela escolhida saiu da frente.")
-        agora = self._entrada.programa_da_janela(ident)
         motivo = programa_proibido(agora)
         if motivo:
             raise Cancelada(f"Não ajo nessa janela: {motivo}.")

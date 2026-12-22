@@ -70,7 +70,7 @@ aviso e confirmação), `sistema` (estado do computador), `auditar codigo` (audi
 (exibe até 10 registros, sem usá-los como regra), `usar local`,
 `usar nuvem` (Ollama Cloud), `usar groq`, `pensar ligado` / `pensar desligado` (pensamento do modelo local, só nesta sessão; ao reabrir volta ao padrão), `planejar ligado` / `planejar desligado` (planejador de pedidos, I2; desligado ao abrir; vale só nesta sessão), `usar modelo <nome>` (troca o modelo do Ollama e aplica o pensamento padrão dele, ex.:
 `usar modelo gemma3:1b`), `parar` (freio de emergência do portão de
-autorização: recusa toda ação até reiniciar), `desfazer` / `desfazer <código>` (lista ou desfaz uma alteração feita nesta sessão, com `sim` digitado; hoje nenhuma ferramenta altera algo, então a lista é vazia), `sair`.
+autorização: recusa toda ação até reiniciar), `desfazer` / `desfazer <código>` (lista ou desfaz uma nota criada nesta sessão ou, com o guardião isolado, antes de ele reiniciar; `sim` digitado), `sair`.
 
 Palavra solta ou com um argumento, parecida com um comando (ex.: `wikipedea`, `statu`), mostra "Você quis dizer…?" e volta ao prompt: o palpite nunca é executado.
 

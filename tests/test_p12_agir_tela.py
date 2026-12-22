@@ -3,7 +3,9 @@
 import json
 import os
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 from PIL import Image
 
@@ -321,7 +323,7 @@ class TestProgramaDaJanela(Base):
         return {"programa": programa, "processo": processo, "classe": classe}
 
     def test_programa_proibido_com_titulo_inocente(self):
-        for dono in (self.dono("cmd.exe"), self.dono("Code.exe"), self.dono("KeePassXC.exe"), self.dono("regedit.exe"),
+        for dono in (self.dono("cmd.exe"), self.dono("Code.exe"), self.dono("KeePassXC.exe"), self.dono("regedit.exe"), self.dono("Claude.exe"), self.dono("SearchHost.exe"),
                      self.dono("pythonw3.14.exe"), self.dono("WindowsTerminal.exe"), self.dono("ubuntu2404.exe"),
                      self.dono("jogo.exe", classe="ConsoleWindowClass"), self.dono("x.exe", "CASCADIA_HOSTING_WINDOW_CLASS"),
                      None, {}, self.dono(""), self.dono("Notepad.exe", processo=0), self.dono("Notepad.exe", classe="")):
@@ -332,7 +334,7 @@ class TestProgramaDaJanela(Base):
 
     def test_programas_comuns_sao_aceitos(self):
         for programa in ("Notepad.exe", "chrome.exe", "msedge.exe", "WINWORD.EXE", "EXCEL.EXE", "explorer.exe",
-                         "ApplicationFrameHost.exe", "CalculatorApp.exe", "mspaint.exe", "claude.exe"):
+                         "ApplicationFrameHost.exe", "CalculatorApp.exe", "mspaint.exe"):
             with self.subTest(programa=programa):
                 self.assertIsNone(at.programa_proibido(self.dono(programa)))
 
@@ -657,9 +659,55 @@ class TestFronteiras(unittest.TestCase):
                      "kernel32.OpenProcess(acesso, False, numero.value)", "kernel32.OpenProcess(0x1000 | 1, False, numero.value)",
                      "kernel32.OpenProcess", "kernel32.TerminateProcess(0x1000, False, numero.value)",
                      "kernel32.ReadProcessMemory(0x1000, False, numero.value)", "user32.OpenProcess(0x1000, False, numero.value)",
-                     "kernel32.OpenProcess(*[0x1F0FFF, False, numero.value])"):
+                     "kernel32.OpenProcess(*[0x1F0FFF, False, numero.value])",
+                     "_bibliotecas()[3].TerminateProcess(1, 0)", '_bibliotecas()[3]["OpenProcess"](0x1F0FFF, False, 1)',
+                     "_bibliotecas()", "_bibliotecas"):
             with self.subTest(ruim=ruim):
                 self.assertFalse(AC._so_ctypes_estreito(texto.replace(chamada, ruim), None, "entrada_tela.py"))
+
+        desempacotar = "ctypes, wintypes, user32, kernel32 = _bibliotecas()"
+        for ruim in ("ctypes, wintypes, user32, k = _bibliotecas()", "ctypes, wintypes, kernel32, user32 = _bibliotecas()",
+                     "tudo = _bibliotecas()", "ctypes, wintypes, user32, *kernel32 = _bibliotecas()"):
+            with self.subTest(ruim=ruim):
+                self.assertFalse(AC._so_ctypes_estreito(texto.replace(desempacotar, ruim, 1), None, "entrada_tela.py"))
+
+    def test_leitura_do_programa_falha_fechada_e_fecha_a_consulta(self):
+        """Caminho real de `programa_da_janela`, com um Windows falso."""
+        for falha, esperado in ((None, {"programa": "Notepad.exe", "processo": 900, "classe": "Notepad"}),
+                                ("GetClassNameW", None), ("GetWindowThreadProcessId", None), ("OpenProcess", None),
+                                ("QueryFullProcessImageNameW", None)):
+            with self.subTest(falha=falha):
+                feitas = []
+
+                class Buffer:
+                    value = ""
+
+                class Numero:
+                    def __init__(self, valor=0):
+                        self.value = valor
+
+                def funcao(nome, efeito=lambda *a: None, volta=1):
+                    def chamar(*args):
+                        feitas.append((nome, args))
+                        if nome == falha:
+                            return 0
+                        efeito(*args)
+                        return volta
+                    return chamar
+                c = types.SimpleNamespace(create_unicode_buffer=lambda n: Buffer(), byref=lambda x: x)
+                w = types.SimpleNamespace(DWORD=Numero, HANDLE=lambda h: ("H", h))
+                u = types.SimpleNamespace(
+                    GetClassNameW=funcao("GetClassNameW", lambda j, b, n: setattr(b, "value", "Notepad")),
+                    GetWindowThreadProcessId=funcao("GetWindowThreadProcessId", lambda j, n: setattr(n, "value", 900)))
+                k = types.SimpleNamespace(
+                    OpenProcess=funcao("OpenProcess", volta=77), CloseHandle=funcao("CloseHandle"),
+                    QueryFullProcessImageNameW=funcao("QueryFullProcessImageNameW", lambda h, f, b, t: setattr(
+                        b, "value", "C:\\Users\\alguem\\Notepad.exe")))
+                with mock.patch.object(et, "_bibliotecas", return_value=(c, w, u, k)):
+                    lido = porta_acao._dentro_da_autorizacao(et.NOME_ESCOLHER, et.EntradaWindows().programa_da_janela)(5)
+                self.assertEqual(lido, esperado)
+                abriu = any(n == "OpenProcess" for n, _a in feitas) and falha != "OpenProcess"
+                self.assertEqual([a for n, a in feitas if n == "CloseHandle"], [(("H", 77),)] if abriu else [])
 
     def test_tela_nunca_delegavel(self):
         self.assertIn("tela", delegacao.NUNCA_DELEGAVEIS)

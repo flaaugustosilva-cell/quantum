@@ -39,8 +39,12 @@ permite ler memória, escrever nem encerrar o processo.
 4. O programa e o número do processo ficam guardados com a janela. Se mudarem até a ação, recusa.
 5. `ApplicationFrameHost.exe` hospeda aplicativos da Loja: vale o título, como hoje.
 
-A lista de títulos continua valendo. O caminho do programa fica no PC: na tela e na auditoria aparece só o nome do
-arquivo, e nada disso vai à nuvem.
+A lista de títulos continua valendo. O caminho do programa fica no PC: na tela e na auditoria aparecem só o nome do
+arquivo e o número do processo, e nada disso vai à nuvem.
+
+**Limites:** o Explorador de Arquivos é aceito, e digitar `cmd` e Enter na barra de endereço dele abre um terminal; a frase de
+cada ação é a barreira. A lista de proibidos não cobre todo programa que roda comandos (D2). Os aplicativos de agente
+(Claude, Codex) e o menu Iniciar são recusados.
 
 ## Decisões
 

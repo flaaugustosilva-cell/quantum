@@ -331,6 +331,38 @@ class TestPontaAPonta(unittest.TestCase):
         self.assertEqual(porta.desfazer(codigo)["decisao"], "recusada_sem_recibo")
         self.assertEqual(self.desfeitas, [])
 
+    def test_isolado_exige_todas_as_condicoes(self):
+        programa = os.path.join(self._tmp.name, "programa")
+        pasta = os.path.join(programa, "dados_guardiao")
+        os.makedirs(pasta)
+        sid = os.path.join(pasta, "cliente_sid.txt")
+        with open(sid, "w", encoding="utf-8") as f:
+            f.write("S-1-5-21-1-2-3-1001")
+        falso = mock.Mock(wraps=os)
+        falso.path, falso.name = os.path, "nt"
+        with mock.patch.object(IG, "os", falso), mock.patch.object(A, "PASTA_ISOLADA", pasta), \
+                mock.patch.object(IG, "__file__", os.path.join(programa, "iniciar_guardiao.py")), \
+                mock.patch.object(IG.dacl, "sid_da_conta", return_value="S-1-5-21-9"):
+            self.assertTrue(IG.isolado(pasta))
+            self.assertFalse(IG.isolado(self.pasta))
+            with mock.patch.object(falso, "name", "posix"):
+                self.assertFalse(IG.isolado(pasta))
+            with mock.patch.object(IG, "__file__", os.path.join(self._tmp.name, "repo", "iniciar_guardiao.py")):
+                self.assertFalse(IG.isolado(pasta))
+            with mock.patch.object(IG.dacl, "sid_da_conta", return_value=None):
+                self.assertFalse(IG.isolado(pasta))
+            os.remove(sid)
+            self.assertFalse(IG.isolado(pasta))
+
+    def test_nota_recriada_volta_ao_fim_da_lista(self):
+        antigo = {"caminho": "notas/aula.md", "sha256": "b" * 64, "tamanho": 2}
+        codigo = AZ.hash_acao("criar_nota", {"nome": "aula", "conteudo": "oi"})
+        porta = PA.PortaLocal(self.registro(), ler_terminal=lambda _p: "sim", escrever=lambda _t: None,
+                              arquivo_auditoria=os.path.join(self._tmp.name, "p.jsonl"),
+                              recibos_iniciais={codigo: ("criar_nota", antigo), "c" * 64: ("criar_nota", antigo)})
+        self.assertTrue(porta.propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["executada"])
+        self.assertEqual([r["codigo"] for r in porta.recibos_pendentes()][-1], codigo[:AZ.TAMANHO_CODIGO_CURTO])
+
     def test_recibo_adulterado_nao_vale_e_o_guardiao_abre(self):
         self.subir(["sim"])
         codigo = self.abrir().propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["hash"]
@@ -349,7 +381,7 @@ class TestPontaAPonta(unittest.TestCase):
     def test_freio_vale_para_recibo_gravado(self):
         self.subir(["sim"])
         codigo = self.abrir().propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["hash"]
-        self.reiniciar(["sim"])
+        self.assertEqual(len(self.reiniciar(["sim"]).recibos_pendentes()), 1)
         self.guardiao.acionar_freio("terminal")
         self.assertEqual(self.executor.porta.desfazer(codigo)["decisao"], "recusada_freio")
         self.assertEqual(self.desfeitas, [])

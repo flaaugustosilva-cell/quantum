@@ -687,6 +687,7 @@ class PortaoAutorizacao:
         # O recibo é guardado ANTES de auditar: um Ctrl+C na gravação não pode
         # deixar uma alteração feita sem como desfazê-la.
         if recibo is not None:
+            self._recibos.pop(codigo, None)     # volta ao fim da lista: é a mais nova
             self._recibos[codigo] = (definicao.nome, recibo)
             self._recibos_antigos.discard(codigo)
         self._auditar_sem_falhar(registro)
@@ -758,7 +759,7 @@ class PortaoAutorizacao:
         if len(candidatos) != 1:
             return self._recusar_reversao(
                 "recusada_sem_recibo", None,
-                "Não há recibo guardado para esse código nesta sessão.")
+                "Não há recibo guardado para esse código.")
         hash_original = candidatos[0]
         nome, recibo = self._recibos[hash_original]
         definicao = self._registro.get(nome)

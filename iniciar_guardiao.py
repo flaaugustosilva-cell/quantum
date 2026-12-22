@@ -40,13 +40,13 @@ def catalogo(avisar=None):
 
 
 def isolado(pasta):
-    """True só no guardião da conta `quantum-exec`: programa e pasta em C:\\QuantumExec, que a conta do Flavio lê e não
+    """True só no guardião isolado: a conta `quantum-exec` existe, e programa e pasta estão em C:\\QuantumExec, que a conta do Flavio lê e não
     grava (22d). Fora dele o arquivo de recibos pode ser editado, e por isso não vale para o `desfazer`."""
     def igual(a, b):
         return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
     return (os.name == "nt" and igual(pasta, A.PASTA_ISOLADA)
             and igual(os.path.dirname(os.path.abspath(__file__)), os.path.dirname(A.PASTA_ISOLADA))
-            and dacl.ler_sid_cliente(pasta) is not None)
+            and dacl.ler_sid_cliente(pasta) is not None and dacl.sid_da_conta() is not None)
 
 
 class Executor:
@@ -180,7 +180,7 @@ class Executor:
                     self._arquivo_recibos.marcar(recibo["codigo"], "desfeito")
                     return
         except A.ErroAuditoria:
-            self._terminal.escrever("Aviso: não consegui atualizar o recibo no guardião.")
+            self._terminal.escrever("Aviso: a nota foi desfeita, mas não consegui atualizar o recibo; ela pode reaparecer na lista.")
 
 
 def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro=None, arquivo_auditoria=None,

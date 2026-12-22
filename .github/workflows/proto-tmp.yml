@@ -1,0 +1,34 @@
+name: proto-tmp
+on: { push: { branches: [claude/project-thread-npvi5o] } }
+permissions: { contents: read }
+defaults: { run: { shell: powershell } }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - run: |
+          git fetch -q --depth 1 origin a5dc7f7032ca4ee55d9dd9e6f28b46799f6259d1
+          git archive -o u.zip FETCH_HEAD universidade; Expand-Archive u.zip C:\u
+          Copy-Item .github\prototipo "C:\proto teste" -Recurse
+          Move-Item C:\u\universidade "C:\proto teste\app"
+      - run: |
+          cd "C:\proto teste"
+          foreach ($vez in 1, 2) {
+            $p = Start-Process cmd -ArgumentList '/c ABRIR.cmd --teste < nul > saida.txt 2>&1' -PassThru
+            $t = 0; while (-not (Get-CimInstance Win32_Process | Where-Object CommandLine -match 'janela_teste\.py') -and $t -lt 90) { Start-Sleep 1; $t++ }
+            Start-Sleep 20
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+            [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("C:\proto teste\tela$vez.png")
+            cmd /c MEDIR.cmd sem-pausa
+            if (-not $p.WaitForExit(60000)) { 'nao fechou sozinha' }
+            Get-Content saida.txt; Get-Content -Encoding UTF8 teste.json; Remove-Item teste.json
+          }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: telas, path: "C:/proto teste/tela*.png" }

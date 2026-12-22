@@ -59,6 +59,7 @@ Scripts de apoio (`ferramentas/`, fora do QUANTUM): `limpar-ramos.ps1`, `testar-
 | `fontes_cientificas.py` | Wikipédia em português e OpenAlex (artigos científicos), grátis e sem chave; mesmas regras da pesquisa web: aviso antes, só o termo sai, resultado só mostrado. `artigos` mostra também o acesso aberto e o link do texto aberto (T19c, validado por `leitor_paginas.validar_link`; nunca lido sozinho) |
 | `roteiro_avaliacao.md` | Roteiro fixo para medir a qualidade das respostas |
 | `avaliar_roteiro.py` | Roda o roteiro sozinho no `main.main()` (memória e fatos temporários) e salva a saída em `avaliacoes/`. **P2 (v1.33.2):** pergunta UMA vez ao Flavio se autoriza as consultas externas (só `sim` autoriza); essa resposta é o único "s" do portão (sem `sim`, todo s/n recebe `n`), e o relatório registra a escolha. O `avaliar_t21.py` usa a mesma função |
+| `ferramentas/avaliar_papeis.py` e `ferramentas/papeis_conversa.py` | Medição da tarefa 16 (prompt com papéis), rodada à mão pelo Flavio: `python -m ferramentas.avaliar_papeis`. Compara a montagem atual do chat local com duas novas, sem nuvem. O QUANTUM em uso não importa nenhum dos dois. Desenho e critério: `docs/item16_prompt_papeis.md` |
 
 ### Comandos do terminal
 

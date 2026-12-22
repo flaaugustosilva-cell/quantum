@@ -4,7 +4,7 @@
   "era": 2,
   "repositorio": "quantum, pasta teia/",
   "branch": "claude/project-thread-27cddo",
-  "base": "fb16a00",
+  "base": "cdad9be",
   "autorizacao": {
     "por": "Flavio",
     "data": "2026-12-22T21:34:21Z",
@@ -12,29 +12,29 @@
     "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
     "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
   },
-  "versao_concluida": 106,
-  "proxima_versao": 107,
-  "fase": "lote",
-  "status": "em_andamento",
+  "versao_concluida": 107,
+  "proxima_versao": 108,
+  "fase": "lote encerrado",
+  "status": "parado: duas versões negativas seguidas (v106 e v107)",
   "candidatos_usados": 2,
   "protocolo": {
-    "caminho": "auditoria106/PROTOCOLO.md",
-    "commit": "d832036",
-    "adendo": "edde24c"
+    "caminho": "auditoria107/PROTOCOLO.md",
+    "commit": "b61c4c3",
+    "adendo": "db26ba7"
   },
   "candidato": {
-    "caminho": "teia1060.py",
-    "commit": "ba8bf11",
-    "sha256": "bc43914baca678ed7b0fe6351f8d88473fc6b64c574319e9bff5380c3f125e94",
-    "primeiro": "7d461bf"
+    "caminho": "teia1070.py",
+    "commit": "db26ba7",
+    "sha256": "f918451f9e94e66eeaee6870880788e0d73b32e4b0920c0f328cc708d330f5ae",
+    "primeiro": "a96081e"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "reprovado nos dois candidatos: 61,9% de acerto e 0% de erro calado (1º); 81,3% e 18,7% (2º); meta 11 em 12 por condição",
-  "testes_nativos_aprovados": 335,
-  "testes_python_aprovados": 329,
+  "portao_cientifico": "reprovado nos dois candidatos: 2º com 96,1% (valor), 96,1% (premissa) e 63,3% (falta), 0% de erro calado; meta 11 em 12 por forma",
+  "testes_nativos_aprovados": 342,
+  "testes_python_aprovados": 336,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria106/RELATORIO.md",
-  "proxima_acao": "v107: responder em português a partir da relação; se falhar, o lote para (duas negativas seguidas)",
+  "ultimo_relatorio": "auditoria107/RELATORIO.md",
+  "proxima_acao": "lote encerrado; v108 ou qualquer nova versão exige nova autorização do Flavio",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -122,7 +122,23 @@
       "candidatos_usados": 1,
       "portao_cientifico": "aprovado: 97,5% de acerto e 0,0% de erro calado em dois domínios retidos; par do Plano Mestre 30/30",
       "ultimo_relatorio": "auditoria105/RELATORIO.md"
+    },
+    "106": {
+      "protocolo": {
+        "caminho": "auditoria106/PROTOCOLO.md",
+        "commit": "d832036",
+        "adendo": "edde24c"
+      },
+      "candidato": {
+        "caminho": "teia1060.py",
+        "commit": "ba8bf11",
+        "sha256": "bc43914baca678ed7b0fe6351f8d88473fc6b64c574319e9bff5380c3f125e94",
+        "primeiro": "7d461bf"
+      },
+      "candidatos_usados": 2,
+      "portao_cientifico": "reprovado nos dois candidatos: 61,9% de acerto e 0% de erro calado (1º); 81,3% e 18,7% (2º); meta 11 em 12 por condição",
+      "ultimo_relatorio": "auditoria106/RELATORIO.md"
     }
   },
-  "resultados_negativos_seguidos": 1
+  "resultados_negativos_seguidos": 2
 }

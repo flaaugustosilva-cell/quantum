@@ -1,5 +1,16 @@
 # Histórico de mudanças
 
+## Resumo do dia (22/12/2026)
+
+- O cartão **Hoje**, na Trilha, já abre com o que revisar e o que estudar, sem escolher nada antes: revisões vencidas
+  (as mais antigas primeiro, até 3), cartões para lembrar, palavras de inglês e mandarim e a próxima etapa da trilha.
+  Cada linha tem um botão **Abrir** que leva ao lugar certo.
+- Quando não há nada vencido, ele diz isso e mostra a data da próxima revisão.
+- O plano de **3 horas** ou **1 hora** continua ali, como opção. O resumo só lê os registros; não grava nada.
+- Com o App aberto de um dia para o outro, o resumo se atualiza quando você volta a ele.
+- Correções: "2 revisãoões" e "2 cartãoões" viraram "2 revisões" e "2 cartões"; cartões que saíram do conteúdo não entram
+  mais na contagem do dia.
+
 ## M01.U01 · piloto v2 com o conteúdo auditado (21/12/2026)
 
 - A trilha da M01.U01 traz o caderno novo, auditado: diagnóstico, aula em 5 blocos + fundamentos (cada bloco abre depois

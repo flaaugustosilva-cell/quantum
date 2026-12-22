@@ -16,7 +16,7 @@ resumo em [`docs/estado/CONTEXTO_ATIVO.md`](docs/estado/CONTEXTO_ATIVO.md). Leia
 **Regras da ordem (decisão D3, 12/10, mantidas):**
 - **Dependência real, não degrau rígido.** Uma tarefa só espera outra quando depende dela de fato (código,
   medição ou decisão). Nada que altere o sistema antes da auditoria de marco (a 1ª foi feita em 24/10; a
-  tarefa 22, a nº 2, em 22/12/2026: nada novo que altere o sistema antes das correções 22b, 22d e 22g).
+  tarefa 22, a nº 2, em 22/12/2026: nada novo que altere o sistema antes do teste das 22a a 22f no Windows e da 22g).
 - **Orçamento de 3 tentativas.** Três reprovações seguidas na mesma meta obrigam a parar e mudar de via
   (modelo, fonte ou meta). O critério de pronto nunca muda depois de medir.
 - O que depende de algo fora do nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
@@ -41,7 +41,7 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 | 02.4 | Delegação por categoria, com prazo e teto (hoje só `notas.criar`) | decidir / execução autorizada | **feito** (21/12/2026, `main` `133ce00`) |
 
 `tela` (P10) e `agir` (P12) também estão na `main`. Atuador novo só depois das correções
-pedidas pela auditoria de marco nº 2 (restam 22b parte 2, 22d e 22g, Fase 7).
+pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o teste no Windows).
 
 ### Fase 0 — Arrumar a casa
 
@@ -100,14 +100,12 @@ pedidas pela auditoria de marco nº 2 (restam 22b parte 2, 22d e 22g, Fase 7).
 
 ### Fase 7 — Segurança antes da próxima autonomia
 
-As tarefas 22b a 22g vêm da auditoria de marco nº 2 (`docs/auditoria_marco_2.md`); estão feitas a 22, a 22a, a 22c, a 22e, a 22f e a parte 1 da 22b. As que restam têm desenho pronto e esperam o sim do Flavio.
+As tarefas 22b a 22g vêm da auditoria de marco nº 2 (`docs/auditoria_marco_2.md`); a 22 e as 22a a 22f estão programadas; falta testá-las no Windows. Resta a 22g, com desenho pronto, à espera do sim do Flavio.
 Chances são julgamento, com poucos casos parecidos no histórico.
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada" (desenho em `docs/item21_auditoria_encadeada.md`; inclui a origem "delegação" nas respostas, achado B5; a fase 2 muda o guardião e pede preparar a conta isolada de novo). **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
-| 22b | **Reconhecer o programa da janela** no `agir` (M4), parte 2; a parte 1, pelo título, está feita (desenho em `docs/item22b_programa_da_janela.md`). **Parada** (amplia o `ctypes`) | agir, verificar / observação | 10 | 65%–80%; alto | Código Sonnet alto; revisão Opus alto |
-| 22d | **`desfazer` depois de reiniciar** (M7; desenho em `docs/item22d_desfazer_depois_de_reiniciar.md`). **Parada** (muda a decisão D3 e o `autorizacao.py`) | agir / execução autorizada | 10 | 70%–85%; médio | Código Sonnet alto; revisão Opus alto |
 | 22g | **Aprovação fora do alcance do teclado** (A1, M9; desenho em `docs/item22g_aprovacao_fora_do_teclado.md`). **Parada** | decidir / execução autorizada | 10 | 40%–65%; alto | Código e revisão Opus alto |
 
 **Sequência sugerida:** `1 → 2 → 3 → 5a → 5b → 7 → 8 → 5c → 13` (uma tarefa de núcleo, depois uma de capacidade).

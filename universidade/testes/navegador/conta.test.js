@@ -30,7 +30,8 @@ async function aparelho(nav, srv, env, w, inicial) {
     if (!u.startsWith(PONTE)) { externos.push(u); return rota.abort(); }
     const h = r.headers();
     const pedido = new Request(u, { method: r.method(), headers: h, body: ['GET', 'HEAD', 'OPTIONS'].includes(r.method()) ? undefined : r.postData() || '' });
-    const resp = await w.atender(pedido, env);
+    let resp;
+    try { resp = await w.atender(pedido, env); } catch (e) { return rota.abort(); } // teste sem rede
     return rota.fulfill({ status: resp.status, headers: Object.fromEntries(resp.headers), body: Buffer.from(await resp.arrayBuffer()) });
   });
   await p.goto(srv.url);
@@ -148,5 +149,71 @@ test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta,
     assert.equal(JSON.parse(claro).pedido, 'criar nota resumo_u03');
     assert.deepEqual(cel.erros, []); assert.deepEqual(cel.externos, []);
     await cel.ctx.close();
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
+test('sincronizar sem duplicar: concluir e revisar no PC sem rede, voltar a rede, receber no celular e repetir', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
+  const w = await import(WORKER);
+  w._zerarContagens();
+  const srv = await servidor(), nav = await chromium.launch();
+  const kv = new Map();
+  let semRede = false, envios = 0;
+  const env = { PONTE_LIGADA: 'sim', ORIGENS: srv.url.replace(/\/$/, ''), TOKENS_SHA256: '', LIMITE_POR_MINUTO: '1000',
+    COFRE: { get: async k => kv.get(k) ?? null, put: async (k, v) => { envios++; kv.set(k, v); } } };
+  const rede = { atender: (p, e) => { if (semRede) throw new Error('sem rede'); return w.atender(p, e); } };
+  const COD = 'M01.U02', U = 'up_universidade_v1';
+  const inicial = JSON.parse(JSON.stringify(FICTICIOS));
+  inicial[U].un[COD] = { aval: {}, conclusao: null, revisoes: [], passo: 0, proxima: '' }; // só aberta
+  const sinc = a => a.p.evaluate(() => window.UPConta.sincronizar());
+  const uni = async a => JSON.parse((await armazenado(a.p))[U]);
+  const receber = async a => {
+    const r = await sinc(a);
+    if (r.estado !== 'recebida') return r.estado;
+    await Promise.all([a.p.waitForEvent('load'), a.p.evaluate(() => { window.UPConta.aplicarRecebida(); })]);
+    await a.p.waitForFunction(() => window.__universidade && window.UPConta);
+    return 'juntou';
+  };
+  try {
+    const cel = await aparelho(nav, srv, env, rede, inicial), pc = await aparelho(nav, srv, env, rede, inicial);
+    env.TOKENS_SHA256 = `${cel.impressao},${pc.impressao}`;
+    const codigo = await cel.p.evaluate(async () => { const c = window.UPConta.novoCodigo(); await window.UPConta.ativar(c); return c; });
+    await pc.p.evaluate(c => window.UPConta.ativar(c), codigo);
+    assert.equal((await sinc(cel)).estado, 'ok');
+    await receber(pc);
+
+    const cofreAntigo = kv.get('cofre/v1');
+    // PC sem rede: conclui a unidade e muda o estado de uma contribuição; a sincronização falha e o app é fechado.
+    semRede = true;
+    await pc.p.evaluate(([k, cod]) => {
+      const s = JSON.parse(localStorage.getItem(k));
+      Object.assign(s.un[cod], { conclusao: { data: '2000-01-05' }, passo: 1, proxima: '2000-01-13', revisoes: [{ data: '2000-01-06', resultado: 'retida', nota: 'FICTICIO-REV-PC', etapa: 0 }] });
+      Object.assign(s.contrib['M01.U01'][0], { estado: 'Auditado', historico: [{ data: '2000-01-05', de: 'Pendente' }] });
+      window.UPNucleo.congelar(); localStorage.setItem(k, JSON.stringify(s));
+    }, [U, COD]);
+    assert.equal((await sinc(pc)).estado, 'rede');
+    await pc.p.reload(); await pc.p.waitForFunction(() => window.__universidade && window.UPConta);
+    assert.equal((await sinc(pc)).estado, 'rede');
+    semRede = false;
+
+    // Rede de volta: o PC envia, o celular junta; repetir várias vezes não muda mais nada.
+    await receber(pc);
+    assert.equal(await receber(cel), 'juntou');
+    for (let i = 0; i < 3; i++) for (const a of [pc, cel]) await receber(a);
+    const envios0 = envios, antes = [await uni(cel), await uni(pc)];
+    for (let i = 0; i < 3; i++) for (const a of [pc, cel]) assert.equal(await receber(a), 'ok');
+    assert.equal(envios, envios0, 'aparelhos em dia não ficam trocando cópias iguais');
+    assert.deepEqual([await uni(cel), await uni(pc)].map(x => [x.un, x.contrib]), antes.map(x => [x.un, x.contrib]));
+    // Se a cópia central voltar a uma versão antiga (corrida na ponte), quem tem mais a completa de novo.
+    kv.set('cofre/v1', cofreAntigo);
+    await receber(pc);
+    assert.ok(envios > envios0, 'o que falta na cópia central volta a subir');
+    for (const u of antes) {
+      assert.deepEqual(u.un[COD].conclusao, { data: '2000-01-05' });
+      assert.equal(u.un[COD].proxima, '2000-01-13'); assert.equal(u.un[COD].passo, 1);
+      assert.deepEqual(u.un[COD].revisoes.map(x => x.nota), ['FICTICIO-REV-PC']);
+      assert.deepEqual(u.contrib['M01.U01'].map(x => x.estado), ['Auditado']);
+      assert.ok(MARCAS[U](u));
+    }
+    for (const a of [cel, pc]) { assert.deepEqual(a.erros, []); assert.deepEqual(a.externos, []); await a.ctx.close(); }
   } finally { await nav.close(); await srv.fechar(); }
 });

@@ -1,5 +1,15 @@
 # Histórico de mudanças
 
+## Juntar celular e PC sem repetir atividade (22/12/2026)
+
+- Concluir ou revisar uma unidade num aparelho agora vale no outro: antes, ela continuava sendo pedida lá.
+- Cartão revisado num aparelho não volta a ser pedido no outro: vale a revisão mais recente.
+- Contribuição que só mudou de estado não vira duas.
+- Avaliações e correções juntadas ficam em ordem de data: a última é mesmo a mais recente.
+- Marcas do plano do dia de ontem não aparecem como feitas hoje.
+- Conta QUANTUM: dois aparelhos em dia deixam de reenviar a mesma cópia sem parar.
+- O que ficar diferente continua guardado, como antes. O formato dos dados não mudou.
+
 ## M01.U01 · piloto v2 com o conteúdo auditado (21/12/2026)
 
 - A trilha da M01.U01 traz o caderno novo, auditado: diagnóstico, aula em 5 blocos + fundamentos (cada bloco abre depois

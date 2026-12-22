@@ -10,17 +10,22 @@
  "pendentes": [
   "CHANGELOG.md",
   "app/backup.js",
+  "app/conta.js",
   "app/percurso.js",
   "app/universidade.js",
   "conteudo/complementos.js",
   "conteudo/materiais-decisoes.js",
   "conteudo/percursos/LEIA-ME.md",
   "conteudo/percursos/M01.U01.js",
+  "docs/formato-backup.md",
   "fonte/build_app.py",
   "fonte/universidade.css",
+  "testes/navegador/conta.test.js",
   "testes/navegador/m01u01-v2.test.js",
   "testes/navegador/trilha.test.js",
-  "testes/unidade/etapa03.test.js"
+  "testes/unidade/backup.test.js",
+  "testes/unidade/etapa03.test.js",
+  "testes/unidade/sincronizar-duplicadas.test.js"
  ],
  "privado": {
   ".github/workflows/testes.yml": "b9654e5b547bb715c0962aba44f69c46dd917c73e281a9d954566f8a02eb6bf0",

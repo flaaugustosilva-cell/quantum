@@ -1,4 +1,4 @@
-# Item 11 — `ler` como fonte do `analisar` (desenho, sem código)
+# Item 11 — `ler` como fonte do `analisar` (desenho; parte A programada)
 
 Desenho de 22/12/2026, sobre `ae28234`. Continua a T21 (`analisar`), o item 10 (`biblioteca`) e o item 18
 (`biblioteca buscar`, ramo próprio, ainda não juntado). Nada aqui governa o QUANTUM até virar código revisado.
@@ -75,11 +75,26 @@ A lista de pronomes piora: `-os` e `-as` também são fins de palavras comuns. L
 
 **Cabeçalho repetido.** Trecho de 12 a 120 caracteres que aparece 3 vezes ou mais, sozinho na linha ou colado depois
 de letra minúscula. O programa **separa numa linha própria; nunca apaga**. Assim um refrão ou título repetido não
-some do texto. Este ponto não foi prototipado.
+some do texto. Este ponto não foi prototipado antes do código; tem testes próprios.
 
 **Onde.** Módulo novo e puro `texto_pagina.py` (sem disco, rede nem modelo). O `ler_pagina` chama a limpeza antes de
-devolver o texto: a tela mostra o mesmo texto que o modelo recebe. No fim aplica-se `limpar_para_modelo` até o texto
-não mudar mais, como em `biblioteca._limpar_texto`. O `limpeza_texto.py` não muda.
+devolver o texto, então ela vale para o que aparece na tela. O `limpeza_texto.py` não muda.
+
+**Correção feita ao programar:** o desenho previa aplicar `limpar_para_modelo` já aqui. Ela usa NFKC, que troca `10²` por
+`102` na tela. A parte A usa só NFC e desfaz as letras coladas do PDF (`ﬁ` vira `fi`). A parte B precisa resolver isto antes
+de mandar a página ao modelo: a igualdade entre o texto mostrado e o analisado falharia em página com expoente.
+
+### Resultado da parte A (22/12/2026)
+
+- **20 palavras novas, escritas antes de rodar: 18 certas** (critério: 18), na primeira tentativa. As
+  duas falhas são o limite conhecido: `arco-íris` e `tornou-se` perdem o hífen se o texto não os usar inteiros.
+- Só o resto da palavra sobe de linha. Links, números, listas e palavras seguidas de maiúscula não mudam.
+- Cabeçalho com número de página diferente conta como o mesmo. Só é separado se aparecer 3 vezes, sozinho ou colado em
+  palavras diferentes: `10 mL de água` e `YouTube Brasil` repetidos não mudam. Nenhuma palavra é apagada.
+- Pedaço de uma letra só não é juntado (`x-` / `y`, `L-` / `alanina`): pode ser fórmula ou nome químico.
+- Revisão independente, uma rodada: 0 crítico, 4 altos, 1 médio e 5 baixos. Todos corrigidos, com teste para os de
+  comportamento. As 20 palavras foram rodadas de novo depois das correções: 18 certas.
+- Previsto 80% a 90%. Falta o Flavio ler no PC um PDF que já leu antes.
 
 ## Parte B: arquivos
 

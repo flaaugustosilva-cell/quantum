@@ -25,7 +25,7 @@
     "docs/regras/arquitetura-resumo.md": "572f282f93a305aaefacee71fe5519381672c148afcedec7e7133eb49e7ff04d",
     "docs/regras/comandos-e-ferramentas.md": "9ac0d904967f2d8dec2c01dd4dfb80892197fe1314db351ccb83bec153d6d1bd",
     "docs/regras/fluxo-e-limpeza.md": "9934e116cf469ee831deb6c14e870372f00fb87a66f798e59af6d472dfaa095d",
-    "docs/regras/governa-o-sistema.md": "925b97c4a8d7e13040d41905c3f7486746279dd49d116004c6f00cc01c06b5d5",
+    "docs/regras/governa-o-sistema.md": "6e8cf92d278bbc15760a0784b4093f8dbe3e806a4d68fbd4230fc3011df6d92b",
     "docs/regras/gravacoes-em-disco.md": "ca32da866c86e7d7b15d68ca83b9b72c8bb3a8bf58e95a71807af982221221ae",
     "docs/regras/nuvem-e-privacidade.md": "c8432e4fd3fb8f2dbe585affa650fc04482b2f6e160b4242d868bed58cba220f",
     "docs/regras/rede-e-fontes-externas.md": "e253cf8c1337a815d45773779ef881e3ac78c714e16c6a5afa08e1785bdf7c39",
@@ -35,10 +35,10 @@
     "ferramentas/verificar-antes-de-juntar.ps1": "225f0bd4883c3bd3b5319962aac3540999ee68ab50a314e4940293140ad67095",
     "ferramentas/verificar_vazamento.py": "c332068bc23d301caf4991f05d5eddcf0a5844691e63ba8f3b1157d952c0b00f",
     "janela.py": "b3fc6ef3b6f123e5e883ebbed34a0358c44d999c66b70c943dabbf76f7101d30",
-    "leitor_paginas.py": "842bb3c381a196d49c4b1b299d4fd55c90b716880ee8f581ff565b562aa0b7de",
+    "leitor_paginas.py": "3e4e3a4e0e89cc90a7316489f369f2ea869c2ba667fbc6ec2ad70b9933e5e4d9",
     "limpeza_texto.py": "25ca8a4ca98a11cf76c6ebed296af41c5306ed5dd4ba3e5b828ac0f877a1da1c",
     "main.py": "37c1e1681b5a791b9628e3c0d86e579135c1a4bb3b5a631cf640773102cb1d2c",
-    "melhorias.py": "f672e065cb6749199d367626385d7f86d9a362fc1f94a194f7c43385999a9e91",
+    "melhorias.py": "bfba18693672c8378bbd75725cf13705d4d568367d8be7d7f25829c9edd84389",
     "modo_automatico.py": "2e32d79f567cbe692fb4e8b15896d321fd53d7def4a8468de8421dd0fa6be94b",
     "notas.py": "650d935415b86eda52337e0ac93fa1ccc8309ec7c0f015094c112706038032f7",
     "planejador.py": "33ea9eedfea3cdb5fc13e7c6cfa86eb7b514657baf368007ee96d8cfcb913b2f",
@@ -105,6 +105,8 @@
     "triagem_link.py": "d2a1bb9ed3119c9bbb2c76e6a6af78d6fbebe6117396f2892c98d99783acf46f",
     "agir_tela.py": "358555642261fe7d8dbe8cc27ccd34eac78c47d2575d80c0cc1f9be07ac93eaf",
     "entrada_tela.py": "c1ff544bc81379b54e4c1d79b497db5b002af4eb4e34b3ce41ec09c8d1aa4f2b",
-    "tests/test_p12_agir_tela.py": "4c5be0a5a4e31baf6cac52ddbeec4461cec0780dd75a0a3742957f31c4a6faba"
+    "tests/test_p12_agir_tela.py": "4c5be0a5a4e31baf6cac52ddbeec4461cec0780dd75a0a3742957f31c4a6faba",
+    "texto_pagina.py": "7119cdba964ada6287fe7660168af61727aea8a7808e699cd4c7136dcb57437e",
+    "tests/test_item11_texto_pagina.py": "c3c7abc56ea1467cd4795db1260091eb886ebf531232a79705f7665de7542a2c"
   }
 }

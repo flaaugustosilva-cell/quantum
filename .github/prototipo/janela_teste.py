@@ -83,6 +83,7 @@ class Janela:
         self.web = WebView2()
         props = CoreWebView2CreationProperties()
         props.UserDataFolder = str(DADOS)
+        props.AdditionalBrowserArguments = os.environ.get('PROTO_ARGS', '')
         self.web.CreationProperties = props
         self.web.Dock = WF.DockStyle.Fill
         self.form.Controls.Add(self.web)
@@ -155,7 +156,7 @@ class Janela:
                 {"pagina": pagina, "segundos_ate_abrir": self.espera, "bloqueados": self.bloqueados, "erros": self.erros,
                  "webview2": str(self.web.CoreWebView2.Environment.BrowserVersionString) if self.web.CoreWebView2 else None},
                 ensure_ascii=False, indent=1), encoding="utf-8")
-        if self.batidas >= 40:
+        if self.batidas >= 30:
             self.form.Close()
 
 

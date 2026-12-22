@@ -2,7 +2,7 @@ param([string]$Nome, [string]$Extra, [string]$Novo)
 cd 'C:\proto teste'
 $dados = "$env:LOCALAPPDATA\QUANTUM\prototipo-janela"
 if ($Novo -and (Test-Path $dados)) { Remove-Item $dados -Recurse -Force -ErrorAction SilentlyContinue }
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--log-net-log=C:\netlog-$Nome.json $Extra"
+$env:PROTO_ARGS = "--log-net-log=C:\netlog-$Nome.json $Extra"
 $p = Start-Process .venv\Scripts\python.exe -ArgumentList 'janela_teste.py --teste' -PassThru -NoNewWindow
 $vistos = @{}; $r = [Diagnostics.Stopwatch]::StartNew()
 while (-not $p.HasExited -and $r.Elapsed.TotalSeconds -lt 75) {

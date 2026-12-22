@@ -21,8 +21,6 @@ jobs:
       - run: |
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           $c = 'C:\proto teste\caso.ps1'
-          & $c base1 '' sim
-          & $c base2 '' ''
-          & $c semquic '--disable-quic' ''
-          & $c semdns '--disable-quic --disable-features=AsyncDns' ''
-          & $c semfundo '--disable-quic --disable-background-networking --disable-component-update' sim
+          & $c base '' sim
+          & $c rapido '--disable-quic --disable-features=AsyncDns' ''
+          & $c fundo '--disable-quic --disable-background-networking --disable-component-update --disable-features=AsyncDns' ''

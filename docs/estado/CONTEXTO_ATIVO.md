@@ -9,6 +9,8 @@ Resumo de [`ESTADO_ATUAL.json`](ESTADO_ATUAL.json), que é a fonte. Se os dois d
 - **Feito:** M0; M1 com ressalvas (guardião 02.0 a 02.4 na `main`); consulta às aulas publicada no App.
 - **Resultado que orienta:** no piloto de ondas a TEIA empatou com regras simples (33 de 36). Ela ainda não é usada pelo QUANTUM.
 - **Em andamento:** as frentes de 22/12, cada uma no seu ramo. Nenhuma conta como concluída antes de ser juntada.
+- **Auditoria de marco nº 2:** entregue, ainda não juntada. Nenhum achado crítico, 1 alto a confirmar no Windows e 9 médios.
+  Nenhuma ferramenta nova que altere o sistema até as correções.
 - **Não fazer sem o Flavio:** v101 da TEIA, tarefas de parada, publicar no App público, tocar em dados pessoais.
 - **Próxima ação:** reunir as frentes prontas num ramo de integração a partir de `ae28234`, começando pela tarefa 18, e conferir o CI.
 

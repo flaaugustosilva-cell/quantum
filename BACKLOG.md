@@ -40,7 +40,8 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 | 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada só no guardião | decidir, verificar / nenhuma | **feito** (21/12/2026, `main` `133ce00` e `4e45362`; o Flavio disse que passou no Windows) |
 | 02.4 | Delegação por categoria, com prazo e teto (hoje só `notas.criar`) | decidir / execução autorizada | **feito** (21/12/2026, `main` `133ce00`) |
 
-`tela` (P10) e `agir` (P12) também estão na `main`. Atuador novo só depois da auditoria de marco nº 2 (tarefa 22).
+`tela` (P10) e `agir` (P12) também estão na `main`. Atuador novo só depois das correções
+pedidas pela auditoria de marco nº 2 (tarefa 22; situação em `docs/estado/ESTADO_ATUAL.json`).
 
 ### Fase 0 — Arrumar a casa
 

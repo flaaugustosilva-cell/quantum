@@ -44,7 +44,7 @@
  },
  "marcos": {
   "M0": "concluído, com lacunas registradas no relatório",
-  "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 em andamento",
+  "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 entregue, com correções pendentes",
   "M2": "parcial: consulta às aulas publicada no App; faltam a aula de ondas (M03.U08) auditada pelo Flavio, o uso offline conferido em celular real e o contrato autenticado",
   "M3": "não iniciado: a v101 da TEIA exige autorização própria do Flavio",
   "M4": "não iniciado como marco",
@@ -89,12 +89,16 @@
   "frentes": [
    "18: busca na biblioteca por assunto (ramo claude/project-thread-90utk1, b05bccd, CI verde; não juntada)",
    "16: prompt com papéis (ramo claude/project-thread-31tzco, 7fcda92; código da medição pronto, não juntado; falta a medição do Flavio; na junção, a linha 16 do BACKLOG.md continua aberta)",
-   "17: calculadora científica",
-   "22: auditoria de marco nº 2",
+   "17: calculadora científica (PR 7, 109ed4a, CI verde; não juntada; na junção falta a ajuda em main.py mostrar os exemplos)",
+   "22: auditoria de marco nº 2 entregue (ramo claude/project-thread-srmjjy, c16cd26, docs/auditoria_marco_2.md; não juntada): 0 crítico, 1 alto latente a confirmar no Windows, 9 médios, 7 baixos; as correções viram as tarefas 22a a 22g",
    "sincronização sem atividade duplicada no App",
    "resumo do dia no App (PR 5, 9540edd; não juntado)",
    "M01.U01 no App: conferência no celular",
-   "TEIA v101: linha de base e protocolo, sem candidato (ramo claude/project-thread-27cddo, 126900e; não juntado; o candidato espera a autorização do Flavio)"
+   "TEIA v101: linha de base e protocolo, sem candidato (ramo claude/project-thread-27cddo, 126900e; não juntado; o candidato espera a autorização do Flavio)",
+   "22a: correção do agir (sem entrega)",
+   "linha de base de leveza (sem entrega)",
+   "dependências e licenças (sem entrega)",
+   "desenhos das tarefas 11, 14 e 21 (sem entrega)"
   ],
   "na_juncao": "Em conflito no App, não resolver à mão index.html, sw.js e ESPELHO.json: rodar python universidade/fonte/build_app.py e python ferramentas/espelho_universidade.py pendentes"
  },
@@ -105,13 +109,15 @@
   "autorização da v101 da TEIA",
   "aula de ondas M03.U08",
   "publicar a M01.U01 no repositório público",
-  "cópia do backup num pen drive; ele contém chaves e nunca vai para a nuvem"
+  "cópia do backup num pen drive; ele contém chaves e nunca vai para a nuvem",
+  "decidir o A1 da auditoria (aprovação do guardião fora do alcance do teclado) e fazer os testes dela no Windows"
  ],
  "limites": [
   "Não ler nem listar dados/, biblioteca/, notas/, dados_guardiao/ ou .env",
   "Gasto adicional: R$ 0",
   "Arquivo do manifesto_governanca.json só entra na main com a frase do Flavio",
-  "Juntar só com o CI do commit verde"
+  "Juntar só com o CI do commit verde",
+  "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
  "abertos_no_github": [
   "quantum PR 2: os commits já estão na main; pode ser fechado",

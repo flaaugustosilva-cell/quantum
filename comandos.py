@@ -16,6 +16,7 @@ COMANDOS = (
     ("ler <link>", "Lê uma página após a autorização necessária."),
     ("biblioteca", "Lista os arquivos .txt e .md da pasta biblioteca (só leitura, só neste computador)."),
     ("biblioteca <nome> [parte N]", "Mostra uma parte do arquivo; depois, analisar usa só o modelo local gemma4:e2b."),
+    ("biblioteca buscar <palavras>", "Procura palavras nos arquivos da biblioteca (só leitura, só neste computador)."),
     ("analisar", "Analisa a última fonte mostrada (Wikipédia, pesquisa ou parte da biblioteca); só no modo local."),
     ("analisar nuvem", "Analisa a última fonte no Ollama Cloud (nuvem), só com a sua confirmação."),
     ("fontes", "Lista as pesquisas web guardadas nesta sessão para a síntese (as 3 mais novas)."),

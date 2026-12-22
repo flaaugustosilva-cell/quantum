@@ -8,7 +8,9 @@ O que este módulo faz:
 - `listar_biblioteca` (risco `leitura`, sem argumentos): nome e tamanho dos arquivos
   que podem ser lidos, sem abrir nenhum;
 - `ler_biblioteca` (risco `leitura`, `{"nome", "parte"}`): uma parte (até 4.000
-  caracteres e 6.000 bytes) de UM arquivo `.txt` ou `.md` do primeiro nível.
+  caracteres e 6.000 bytes) de UM arquivo `.txt` ou `.md` do primeiro nível;
+- `buscar_biblioteca` (item 18, risco `leitura`, `{"consulta"}`): procura palavras nos
+  mesmos arquivos, com as mesmas travas, e devolve só nome, parte e um trecho curto.
 
 O que ele nunca faz: criar, mudar, mover ou apagar algo; ler fora da pasta; seguir
 atalho, junção ou hard link; transformar o nome digitado em caminho (o nome só é
@@ -25,11 +27,13 @@ import re
 import stat
 import unicodedata
 
+import busca_texto
 from autorizacao import RISCO_LEITURA, Ferramenta
 from limpeza_texto import PADRAO_ESCAPE_TERMINAL, limpar_linha, limpar_para_modelo
 
 NOME_LISTAR = "listar_biblioteca"
 NOME_LER = "ler_biblioteca"
+NOME_BUSCAR = "buscar_biblioteca"
 ORIGEM = "biblioteca"
 
 EXTENSOES = (".txt", ".md")
@@ -41,8 +45,15 @@ MAX_PARTES = 300
 MAX_NOME = 120
 MAX_NA_LISTA = 200
 MAX_FORA_NA_LISTA = 30
+# Item 18: limites de uma busca.
+MAX_CONSULTA = 120
+MAX_TERMOS = 8
+MAX_ARQUIVOS_BUSCA = 300
+MAX_BYTES_BUSCA = 10 * 1024 * 1024
+MAX_RESULTADOS = 5
 
 _PASSAGENS_DE_PONTO_FIXO = 4
+_PALAVRAS_DE_BUSCA = ("buscar", "busca")
 _REPARSE_POINT = 0x400  # FILE_ATTRIBUTE_REPARSE_POINT (atalho/junção do Windows)
 _RESERVADOS = frozenset(
     {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
@@ -79,6 +90,10 @@ MOTIVOS = {
     "muitas_partes": "O arquivo tem partes demais (o limite é 300); nada foi lido.",
     "erro_leitura": "Não consegui ler o arquivo; nada foi mostrado.",
     "parte_fora": "Essa parte não existe.",
+    "consulta_invalida": (
+        "Diga o que procurar, com até 8 palavras (120 caracteres). "
+        "Exemplo: biblioteca buscar vulcões e terremotos"
+    ),
 }
 
 
@@ -131,6 +146,13 @@ def _nome_para_tela(nome):
     return limpar_linha(visivel, MAX_NOME)
 
 
+def _nome_no_comando(nome):
+    """O nome como se digita: entre aspas se começar com `buscar`, que é a busca."""
+    visivel = _nome_para_tela(nome)
+    primeira = _sem_acento(visivel.partition(" ")[0]).casefold()
+    return f'"{visivel}"' if primeira in _PALAVRAS_DE_BUSCA else visivel
+
+
 def argumentos_validos(nome, parte):
     """O mesmo formato que a ferramenta exige; o `main.py` confere antes do portão."""
     return (
@@ -142,11 +164,21 @@ def argumentos_validos(nome, parte):
     )
 
 
+def consulta_valida(consulta):
+    """O formato da busca (item 18); o `main.py` confere antes do portão."""
+    return (
+        isinstance(consulta, str)
+        and 2 <= len(consulta) <= MAX_CONSULTA
+        and consulta.isprintable()
+        and 1 <= len(busca_texto.termos(consulta)) <= MAX_TERMOS
+    )
+
+
 def interpretar_comando(entrada):
     """Reconhece `biblioteca ...` (D8) e palavras parecidas.
 
-    Devolve None (não é este comando), ("listar",), ("ler", nome, parte) ou
-    ("parecido", palavra) para uma palavra parecida com `biblioteca` (erro de
+    Devolve None (não é este comando), ("listar",), ("ler", nome, parte),
+    ("buscar", consulta) ou ("parecido", palavra) para uma palavra parecida com `biblioteca` (erro de
     digitação): nunca vai a modelo.
     """
     texto = str(entrada).strip()
@@ -163,6 +195,10 @@ def interpretar_comando(entrada):
         return None
     if not resto:
         return ("listar",)
+    # Item 18. Um arquivo chamado "buscar algo.md" ainda abre com o nome entre aspas.
+    segunda, _, consulta = resto.partition(" ")
+    if _sem_acento(segunda).casefold() in _PALAVRAS_DE_BUSCA:
+        return ("buscar", consulta.strip())
     parte = 1
     achado = _PADRAO_PARTE.fullmatch(resto)
     if achado:
@@ -389,6 +425,33 @@ def listar_arquivos():
     }
 
 
+def _ler_arquivo(pasta, nome_real, info):
+    """Travas 7 a 9 e a limpeza: (texto final, partes, removidos), ou _Recusa.
+
+    O caminho único da leitura: `ler_parte` e a busca passam por aqui, então o número da
+    parte que a busca mostra é o mesmo que `biblioteca <nome> parte N` abre.
+    """
+    try:
+        dados = _abrir_sem_ler_se_trocado(os.path.join(pasta, nome_real), info)
+    except OSError:
+        raise _Recusa("erro_leitura")
+    if len(dados) > MAX_BYTES_ARQUIVO:
+        raise _Recusa("grande")
+    if b"\x00" in dados:
+        raise _Recusa("nao_utf8")
+    try:
+        texto = dados.decode("utf-8-sig")
+    except UnicodeDecodeError:  # a mensagem da exceção traz bytes: nunca é mostrada
+        raise _Recusa("nao_utf8")
+    texto, removidos = _limpar_texto(texto)
+    if not texto.strip():
+        raise _Recusa("vazio")
+    partes = dividir_em_partes(texto)
+    if len(partes) > MAX_PARTES:
+        raise _Recusa("muitas_partes")
+    return texto, partes, removidos
+
+
 def ler_parte(nome, parte):
     """Uma parte de um arquivo. Os erros viram {"ok": False, "motivo": ...}."""
     if not argumentos_validos(nome, parte):
@@ -397,24 +460,7 @@ def ler_parte(nome, parte):
         pasta, esperado = _pasta_confirmada()
         aceitos, _ = _classificar(pasta, esperado)
         nome_real, info = _achar(aceitos, nome)
-        try:
-            dados = _abrir_sem_ler_se_trocado(os.path.join(pasta, nome_real), info)
-        except OSError:
-            raise _Recusa("erro_leitura")
-        if len(dados) > MAX_BYTES_ARQUIVO:
-            raise _Recusa("grande")
-        if b"\x00" in dados:
-            raise _Recusa("nao_utf8")
-        try:
-            texto = dados.decode("utf-8-sig")
-        except UnicodeDecodeError:  # a mensagem da exceção traz bytes: nunca é mostrada
-            raise _Recusa("nao_utf8")
-        texto, removidos = _limpar_texto(texto)
-        if not texto.strip():
-            raise _Recusa("vazio")
-        partes = dividir_em_partes(texto)
-        if len(partes) > MAX_PARTES:
-            raise _Recusa("muitas_partes")
+        texto, partes, removidos = _ler_arquivo(pasta, nome_real, info)
         if parte > len(partes):
             raise _Recusa("parte_fora", total=len(partes))
     except _Recusa as recusa:
@@ -432,6 +478,50 @@ def ler_parte(nome, parte):
     }
 
 
+def buscar(consulta):
+    """Item 18: os arquivos que mais combinam com as palavras da consulta.
+
+    Lê um arquivo por vez e guarda só contagens e trechos curtos; nada vai para o disco.
+    Um arquivo com defeito é pulado e contado.
+    """
+    if not consulta_valida(consulta):
+        raise ValueError("argumentos inválidos")  # o portão mostra só o tipo do erro
+    try:
+        pasta, esperado = _pasta_confirmada()
+        aceitos, fora = _classificar(pasta, esperado)
+    except _Recusa as recusa:
+        return {"ok": False, "origem": ORIGEM, "motivo": recusa.motivo}
+    procurados = busca_texto.termos(consulta)
+    resumos, totais, formas = [], {}, {}
+    pulados = vistos = bytes_vistos = 0
+    for nome, info in aceitos[:MAX_ARQUIVOS_BUSCA]:
+        if bytes_vistos + info.st_size > MAX_BYTES_BUSCA:
+            break
+        vistos += 1
+        bytes_vistos += info.st_size
+        try:
+            _, partes, _ = _ler_arquivo(pasta, nome, info)
+        except _Recusa:
+            pulados += 1
+            continue
+        totais[nome] = len(partes)
+        for numero, texto in enumerate(partes, 1):
+            resumos.append((nome, numero, *busca_texto.resumir_parte(texto, procurados, formas)))
+    achados = busca_texto.ordenar(resumos, procurados)
+    return {
+        "ok": True,
+        "origem": ORIGEM,
+        "achados": [
+            {"nome": nome, "parte": numero, "total": totais[nome], "trecho": trecho}
+            for nome, numero, trecho in achados[:MAX_RESULTADOS]
+        ],
+        "mais": max(0, len(achados) - MAX_RESULTADOS),
+        "lidos": len(totais),
+        "nao_lidos": pulados + len(fora),
+        "nao_procurados": len(aceitos) - vistos,
+    }
+
+
 def _json(dados):
     return json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
 
@@ -444,6 +534,11 @@ def listar_biblioteca_json():
 def ler_biblioteca_json(nome, parte):
     """O que o portão executa: argumentos exatos {"nome", "parte"}."""
     return _json(ler_parte(nome, parte))
+
+
+def buscar_biblioteca_json(consulta):
+    """O que o portão executa: argumento exato {"consulta"}."""
+    return _json(buscar(consulta))
 
 
 # ------------------------------------------------------------
@@ -489,12 +584,37 @@ def cabecalho_da_parte(resultado):
 
 
 def rodape_da_parte(resultado):
-    nome = _nome_para_tela(resultado["nome"])
+    nome = _nome_no_comando(resultado["nome"])
     partes = []
     if resultado["parte"] < resultado["total"]:
         partes.append(f"Próxima parte: biblioteca {nome} parte {resultado['parte'] + 1}.")
     partes.append("Para analisar esta parte no modelo local: analisar.")
     return " ".join(partes)
+
+
+def linhas_da_busca(resultado):
+    """[(texto, é trecho de arquivo)]: o main.py põe a barra `│` nos trechos."""
+    achados = resultado["achados"]
+    contas = f"{resultado['lidos']} arquivo(s) lido(s)"
+    if resultado["nao_lidos"]:
+        contas += f", {resultado['nao_lidos']} item(ns) não lido(s)"
+    if resultado["nao_procurados"]:
+        contas += f", {resultado['nao_procurados']} não procurado(s) por causa do limite"
+    if achados:
+        total = len(achados) + resultado["mais"]
+        linhas = [(f"Achei em {total} arquivo(s) (só neste computador; {contas}):", False)]
+    else:
+        linhas = [(f"Não achei essas palavras no que foi lido ({contas}).", False)]
+    for posicao, achado in enumerate(achados, 1):
+        nome, parte = _nome_para_tela(achado["nome"]), achado["parte"]
+        linhas.append((f"{posicao}. {nome}, parte {parte} de {achado['total']}", False))
+        if achado["trecho"]:
+            linhas.append((limpar_linha(achado["trecho"], busca_texto.TAMANHO_TRECHO + 2), True))
+        linhas.append((f"   Abrir: biblioteca {_nome_no_comando(achado['nome'])} parte {parte}", False))
+    if resultado["mais"]:
+        linhas.append((f"… e mais {resultado['mais']} arquivo(s). Use palavras mais específicas.", False))
+    linhas.append(("A busca compara palavras, não significados; conteúdo não verificado.", False))
+    return linhas
 
 
 # ------------------------------------------------------------
@@ -507,4 +627,11 @@ FERRAMENTA_LISTAR = Ferramenta(
 FERRAMENTA_LER = Ferramenta(
     nome=NOME_LER, risco=RISCO_LEITURA, executar=ler_biblioteca_json,
 )
-REGISTRO_BIBLIOTECA = {NOME_LISTAR: FERRAMENTA_LISTAR, NOME_LER: FERRAMENTA_LER}
+FERRAMENTA_BUSCAR = Ferramenta(
+    nome=NOME_BUSCAR, risco=RISCO_LEITURA, executar=buscar_biblioteca_json,
+)
+REGISTRO_BIBLIOTECA = {
+    NOME_LISTAR: FERRAMENTA_LISTAR,
+    NOME_LER: FERRAMENTA_LER,
+    NOME_BUSCAR: FERRAMENTA_BUSCAR,
+}

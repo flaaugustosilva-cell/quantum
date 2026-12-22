@@ -76,6 +76,7 @@ def texto_aceito(texto):
 class Janela:
     def __init__(self, teste):
         self.teste, self.tarefa, self.batidas, self.bloqueados, self.erros = teste, None, 0, [], []
+        self.aberta, self.espera = False, 0
         self.form = WF.Form()
         self.form.Text = "QUANTUM (protótipo)"
         self.form.ClientSize = Size(1200, 800)
@@ -105,6 +106,7 @@ class Janela:
         ajustes.IsGeneralAutofillEnabled = False
         nucleo.SetVirtualHostNameToFolderMapping(SITIO, str(PASTA / "app"), Core.CoreWebView2HostResourceAccessKind.DenyCors)
         nucleo.NavigationStarting += self.navegar
+        nucleo.NavigationCompleted += self.carregou
         nucleo.NewWindowRequested += self.nova_janela
         nucleo.WebMessageReceived += self.recebeu
         nucleo.AddScriptToExecuteOnDocumentCreatedAsync(CAIXA)
@@ -119,6 +121,9 @@ class Janela:
         if not str(evento.Uri).startswith(ORIGEM):
             evento.Cancel = True
             self.bloqueados.append(str(evento.Uri))
+
+    def carregou(self, _quem, evento):
+        self.aberta = self.aberta or bool(evento.IsSuccess)
 
     def nova_janela(self, _quem, evento):
         evento.Handled = True                      # link de fora: no protótipo, só não abre
@@ -135,6 +140,9 @@ class Janela:
         self.web.CoreWebView2.PostWebMessageAsString(resposta)
 
     def bater(self, *_):
+        if not self.aberta and self.espera < 60:  # a primeira abertura cria a pasta de dados e demora mais
+            self.espera += 1
+            return
         self.batidas += 1
         if self.batidas == 8 and self.web.CoreWebView2 is not None:
             self.web.CoreWebView2.ExecuteScriptAsync(ROTEIRO)
@@ -144,7 +152,7 @@ class Janela:
             bruto = str(self.tarefa.Result) if self.tarefa is not None and self.tarefa.IsCompleted else '""'
             pagina = json.loads(json.loads(bruto) or "{}")
             (PASTA / "teste.json").write_text(json.dumps(
-                {"pagina": pagina, "bloqueados": self.bloqueados, "erros": self.erros,
+                {"pagina": pagina, "segundos_ate_abrir": self.espera, "bloqueados": self.bloqueados, "erros": self.erros,
                  "webview2": str(self.web.CoreWebView2.Environment.BrowserVersionString) if self.web.CoreWebView2 else None},
                 ensure_ascii=False, indent=1), encoding="utf-8")
         if self.batidas >= 40:

@@ -30,5 +30,9 @@ jobs:
             Get-Content saida.txt; Get-Content -Encoding UTF8 teste.json; Remove-Item teste.json
           }
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: telas, path: "C:/proto teste/tela*.png" }
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $i = [Drawing.Image]::FromFile("C:\proto teste\tela2.png"); $m = New-Object IO.MemoryStream
+          $i.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+          $t = [Convert]::ToBase64String($m.ToArray())
+          for ($n = 0; $n -lt $t.Length; $n += 2000) { 'IMG:' + $t.Substring($n, [Math]::Min(2000, $t.Length - $n)) }

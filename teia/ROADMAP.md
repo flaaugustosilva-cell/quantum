@@ -78,3 +78,17 @@ Este registro não equivale a autorização de iniciar v101 ou agendamento de no
 ### v101 concluída (22/12/2026)
 
 Autorizada pelo Flavio só para esta versão e encerrada com os portões cumpridos no primeiro candidato. [Relatório](auditoria101/RELATORIO.md) e [estado da Era II](ESTADO_ERA_II.json). A v102 depende de nova autorização.
+
+### v102 concluída (22/12/2026)
+
+Autorizada pelo Flavio só para esta versão e encerrada com os portões cumpridos no primeiro candidato. [Relatório](auditoria102/RELATORIO.md). A v103 depende de nova autorização.
+
+### Lote v103 a v107 (autorizado em 22/12/2026)
+
+- v103: resultado negativo no erro calado. [Relatório](auditoria103/RELATORIO.md).
+- v104: aprovada; gramática com recursão. [Relatório](auditoria104/RELATORIO.md).
+- v105: aprovada; a mesma conta em três escritas. [Relatório](auditoria105/RELATORIO.md).
+- v106: negativa nos dois candidatos; leitura de frases novas. [Relatório](auditoria106/RELATORIO.md).
+- v107: negativa nos dois candidatos, sem frase errada; escrita em português. [Relatório](auditoria107/RELATORIO.md).
+
+**Lote encerrado em 22/12/2026** por duas negativas seguidas (v106 e v107). Saldo: duas aprovadas (v104, gramática com recursão; v105, a mesma conta em três escritas) e três negativas, todas publicadas. Nenhum erro calado nas v105 e v107. Para continuar: repetir a generalização de moldes até o ponto fixo (v107), exigir leitura coerente com o problema inteiro (v106) e só então voltar ao português da aula de ondas. Qualquer versão nova exige nova autorização.

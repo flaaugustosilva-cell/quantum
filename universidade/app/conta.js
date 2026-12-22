@@ -105,6 +105,13 @@
     return { b, h: await sha256(JSON.stringify(b.registros) + JSON.stringify(b.copias || {})) };
   }
 
+  // A cópia central ganharia algo se recebesse os registros deste aparelho? Mesma regra da junção, no sentido inverso.
+  function faltaNaCopia(analise, b) {
+    const ks = Object.keys(analise.registros);
+    const central = { length: ks.length, key: i => ks[i] ?? null, getItem: k => (ks.includes(k) ? JSON.stringify(analise.registros[k]) : null) };
+    return B.planejar({ registros: b.registros, copias: b.copias || {}, criadoEm: b.criadoEm }, 'mesclar', central).mudancas > 0;
+  }
+
   // ---------------------------------------------------------------- sincronizar
   let emCurso = null, recebida = null, ilegivel = null; // ilegivel = versão da ponte cifrada com outro código // recebida = { versao, analise } aguardando "Atualizar"
   const estadoTela = { msg: '', erro: false };
@@ -131,9 +138,13 @@
         if (!analise.ok) return fim('copia', 'A cópia central está danificada; nada foi alterado aqui.');
         const plano = B.planejar(analise, 'mesclar');
         if (plano.mudancas) { recebida = { versao: remoto.versao, analise }; gravarMeta({ pendente: remoto.versao }); return fim('recebida', 'Chegaram estudos de outro aparelho.'); }
-        // Nada a juntar: este aparelho já tem tudo. "enviado" zera para reenviar: se a cópia deste aparelho foi
-        // sobrescrita por outro (corrida na ponte), ela volta a subir agora (revisão independente do P5, achado 1).
-        gravarMeta({ versao: remoto.versao, enviado: '', pendente: null });
+        // Nada a juntar: este aparelho já tem tudo. Se falta algo daqui na cópia central (por exemplo, ela foi
+        // sobrescrita por outro aparelho numa corrida na ponte), "enviado" zera e ela volta a subir agora (revisão
+        // independente do P5, achado 1). Se nada mudou aqui desde o
+        // último envio e não falta nada lá, não reenvia: senão dois aparelhos em dia ficariam
+        // trocando cópias iguais sem parar.
+        const { b, h } = await impressaoLocal();
+        gravarMeta({ versao: remoto.versao, enviado: h !== meta.enviado || faltaNaCopia(analise, b) ? '' : h, pendente: null });
       }
       return enviar(chave, silencioso);
     })().finally(() => { emCurso = null; });

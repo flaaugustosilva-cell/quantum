@@ -309,7 +309,7 @@ test('Sem IA a trilha funciona; Idiomas continua igual; telas sem corte em 320, 
     assert.equal(await p.locator('#up-q').count(), 0, 'botão Q ausente (sem IA)');
     await p.evaluate(() => window.__universidade.irPara('percurso'));
     await p.click('[data-es="pc-abrir"][data-p="u01-sintese"]');
-    assert.match(await p.textContent('#main-content'), /O Q não está disponível/);
+    assert.match(await p.textContent('#main-content'), /O QUANTUM não está disponível/);
     for (const c of ['sintese', 'atencao-experiencia', 'instrumento', 'mudaria', 'mudanca', 'duvida']) await guardar(p, 'u01-sintese', c, 'FICTICIO-SINT-' + c);
     await p.click('[data-es="pc-feito"]');
     assert.ok((await reg(p)).passos['u01-sintese'].feito);

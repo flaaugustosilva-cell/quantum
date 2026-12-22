@@ -457,7 +457,7 @@
           <details class="es-details"><summary>Objetivo, tempo, recurso e evidência</summary>${viewFicha(p, s)}</details></div>
         <div class="es-card">${corpo}
           ${lab && s.modelo ? (respondeuTudo ? `<details class="es-details"><summary>Conferir com uma resposta-modelo</summary><p class="es-text">${esc(s.modelo)}</p><p class="es-muted">Compare e registre a revisão em "Corrigir ou completar". A original fica guardada.</p></details>` : '<p class="es-muted">A resposta-modelo aparece depois que você guardar todas as partes.</p>') : ''}
-          ${s.debate ? `<div class="pc-bloco"><b>Debate opcional com o QUANTUM</b><p class="es-muted">Peça ao QUANTUM uma objeção à sua síntese e registre o que mudou em "Recebi ajuda". Sem IA, escreva você mesmo a melhor objeção no campo de debate.</p>${ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Abrir o QUANTUM</button>' : '<p class="es-muted">O Q não está disponível neste aparelho agora.</p>'}</div>` : ''}
+          ${s.debate ? `<div class="pc-bloco"><b>Debate opcional com o QUANTUM</b><p class="es-muted">Peça ao QUANTUM uma objeção à sua síntese e registre o que mudou em "Recebi ajuda". Sem IA, escreva você mesmo a melhor objeção no campo de debate.</p>${ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Abrir o QUANTUM</button>' : '<p class="es-muted">O QUANTUM não está disponível neste aparelho agora.</p>'}</div>` : ''}
           ${viewConsulta(s)}
           ${viewPistas(p, s)}
           ${s.tipo !== 'avaliacao' && (s.pistas || []).length && ctx.temQ() ? `<details class="es-details pc-tutor"><summary>Pedir ajuda ao QUANTUM (IA, se configurada)</summary>

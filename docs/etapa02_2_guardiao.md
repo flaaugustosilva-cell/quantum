@@ -159,7 +159,7 @@ Ver a tabela da seção 2. Na v0, a garantia de que um dado lido com bilhete de 
 |---|---|---|
 | Decisão, aprovação, freio e auditoria fora do **processo** do agente | **Sim** | Sim |
 | Um bug ou dependência no agente não troca a resposta da aprovação | **Sim**, porque a pergunta está em outro processo | Sim |
-| Código **malicioso** no agente não forja aprovação | **Não**: o mesmo usuário lê a chave e pode iniciar um guardião falso antes do verdadeiro (este falha ao iniciar e avisa) | **Sim** (ACL na chave e no pipe) |
+| Código **malicioso** no agente não forja aprovação | **Não**: o mesmo usuário lê a chave e pode iniciar um guardião falso antes do verdadeiro (este falha ao iniciar e avisa) | **Parcial** (corrigido em 22/12/2026, achado A1): a ACL protege a chave e o pipe, mas não a janela; um programa da conta do Flavio talvez consiga digitar nela. Ver `docs/item22g_aprovacao_fora_do_teclado.md` |
 | Auditoria à prova de edição | **Não**: detecta buracos e cortes (`seq`), mas não impede edição | **Sim**, com encadeamento e ACL (tarefa 21) |
 | Leitura ou transmissão só com bilhete | **Só por convenção e teste** | Parcial; controle de rede a estudar |
 | Alteração do sistema só pelo guardião | **Sim** para o catálogo (o agente não tem mais o executor de `criar_nota`) | Sim, com ACL nas pastas |

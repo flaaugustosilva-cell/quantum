@@ -366,6 +366,14 @@ test('Telas da v2 sem corte em 320, 390 e 1280 px; campos com rótulo; botões c
         const pequenos = await p.evaluate(() => [...document.querySelectorAll('#main-content .es-btn')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.textContent.trim()));
         assert.deepEqual(pequenos, [], `botões pequenos em ${passo} (${largura}px)`);
         if (largura !== 320 && ['u01-aula', 'u01-sintese'].includes(passo)) await foto(p, `09-${passo}-consulta-${largura}`);
+        if (passo === 'u01-fontes') {
+          // Passada de uso (22/12/2026): curadoria recolhida em "Sobre a fonte"; minutos e trecho à vista.
+          assert.equal(await p.locator('.pc-mat .pc-sobre-fonte').count(), 5);
+          assert.equal(await p.locator('.pc-mat .pc-sobre-fonte[open]').count(), 0, 'começa recolhido');
+          assert.match(await p.locator('.pc-mat').first().textContent(), /Trecho indicado/);
+          assert.match(await p.locator('.pc-sobre-fonte').first().textContent(), /Extensão conferida pela auditoria/);
+        }
+        if (passo === 'u01-avaliacao') assert.ok(await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.pc-resumo')).fontSize) >= 16), 'resumo com 16 px: sem zoom ao tocar no iPhone');
         if (passo === 'u01-sintese') assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.pc-tab thead')).display), largura === 1280 ? 'table-header-group' : 'none', 'no celular a tabela vira fichas');
       }
     }

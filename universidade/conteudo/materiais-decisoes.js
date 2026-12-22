@@ -56,7 +56,8 @@ window.UP_BIBLIOTECA = {
     "pc-ufmg-logica": { "cat": "B", "destinos": [["M01.U03", "consulta"], ["M02.U08", "consulta"]], "verificacao": "V2" },
     "pc-sober-hume": { "cat": "A", "destinos": [["M01.U03", "principal"]], "verificacao": "V2", "correcoes": { "idioma": "PT (Portugal)" } },
     "pc-law-inducao": { "cat": "C", "destinos": [["M01.U06", "principal"], ["M01.U03", "secundario"]], "verificacao": "V2", "correcoes": { "idioma": "PT (Portugal)" } },
-    "pc-abath": { "cat": "B", "destinos": [["M01.U01", "aprofundamento"], ["M01.U02", "aprofundamento"]], "verificacao": "V1" },
+    "pc-abath": { "cat": "B", "destinos": [["M01.U01", "aprofundamento"], ["M01.U02", "aprofundamento"]], "verificacao": "V1",
+      "trecho": "Seção 1 (Preliminares) e, na seção 2, a parte sobre a ilusão de Müller-Lyer (conferido no PDF em 22/12/2026)." },
     "pc-andrade": { "cat": "C", "destinos": [["M01.U04", "principal"], ["M01.U08", "principal"]], "verificacao": "V1",
       "nota": "O resumo trata de viés e de poluentes epistêmicos; não cita Müller-Lyer nem Sistemas 1 e 2. O vínculo com percepção (M01.U01) não se confirmou." },
     "pc-rodrigues-conhecimento": { "cat": "B", "destinos": [["M01.U02", "aprofundamento"]], "verificacao": "V1", "correcoes": { "idioma": "PT (Portugal)" } },
@@ -115,7 +116,7 @@ window.UP_BIBLIOTECA = {
       "correcoes": { "idioma": "EN, 中文, ES (sem português)" },
       "nota": "A versão em mandarim pode servir à integração de idiomas." },
     "pc-simons-atencao": { "cat": "D", "destinos": [["M01.U01", "opcional"]], "verificacao": "V1",
-      "reconferencia": { "estado": "pendente", "motivo": "Auditoria de 21/12/2026: existência e duração conferidas em páginas que indicam o vídeo; o vídeo não foi assistido." },
+      "reconferencia": { "estado": "pendente", "motivo": "Auditorias de 21 e 22/12/2026: existência, duração e roteiro (contar os passes da equipe de branco; resposta 15; o gorila; créditos a Simons e Chabris) conferidos em páginas que descrevem o vídeo; o vídeo não foi assistido por quem audita." },
       "pendencias": ["Exceção ao idioma (material em inglês) precisa da aprovação do Flavio: a regra de 11/12/2026 admite só 3 interativos em inglês.", "Assistir ao vídeo inteiro antes de aprovar."] },
     "pc-bach-mascara": { "cat": "D", "destinos": [["M01.U01", "opcional"]], "verificacao": "V2",
       "pendencias": ["Exceção ao idioma (material em inglês) precisa da aprovação do Flavio: a regra de 11/12/2026 admite só 3 interativos em inglês.", "Conferir a interação em tela de celular."] },
@@ -123,6 +124,9 @@ window.UP_BIBLIOTECA = {
       "pendencias": ["Exceção ao idioma (material em inglês) precisa da aprovação do Flavio: a regra de 11/12/2026 admite só 3 interativos em inglês.", "Conferir a interação em tela de celular."] },
     "pc-macedo-refracao": { "cat": "D", "destinos": [["M01.U01", "aprofundamento"]], "verificacao": "V2",
       "trecho": "Seção 1 (Introdução) e a comparação entre recipientes de base circular e quadrada.",
-      "pendencias": ["Aprovação do Flavio para entrar na Biblioteca (proposta da auditoria de 21/12/2026)."] }
+      "pendencias": ["Aprovação do Flavio para entrar na Biblioteca (proposta da auditoria de 21/12/2026)."] },
+    "pc-rossini-atencao": { "cat": "D", "destinos": [["M01.U01", "aprofundamento"]], "verificacao": "V1",
+      "trecho": "Resumo e introdução (os dois modelos de seleção: por lugar e por objeto).",
+      "pendencias": ["Aprovação do Flavio para entrar na Biblioteca (proposta da auditoria de 22/12/2026).", "Texto denso para iniciante: só como aprofundamento."] }
   }
 };

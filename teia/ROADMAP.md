@@ -88,3 +88,4 @@ Autorizada pelo Flavio só para esta versão e encerrada com os portões cumprid
 - v103: resultado negativo no erro calado. [Relatório](auditoria103/RELATORIO.md).
 - v104: aprovada; gramática com recursão. [Relatório](auditoria104/RELATORIO.md).
 - v105: aprovada; a mesma conta em três escritas. [Relatório](auditoria105/RELATORIO.md).
+- v106: negativa nos dois candidatos; leitura de frases novas. [Relatório](auditoria106/RELATORIO.md).

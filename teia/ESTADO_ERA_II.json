@@ -4,7 +4,7 @@
   "era": 2,
   "repositorio": "quantum, pasta teia/",
   "branch": "claude/project-thread-27cddo",
-  "base": "8266911",
+  "base": "fb16a00",
   "autorizacao": {
     "por": "Flavio",
     "data": "2026-12-22T21:34:21Z",
@@ -12,28 +12,29 @@
     "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
     "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
   },
-  "versao_concluida": 105,
-  "proxima_versao": 106,
+  "versao_concluida": 106,
+  "proxima_versao": 107,
   "fase": "lote",
   "status": "em_andamento",
-  "candidatos_usados": 1,
+  "candidatos_usados": 2,
   "protocolo": {
-    "caminho": "auditoria105/PROTOCOLO.md",
-    "commit": "de7b236"
+    "caminho": "auditoria106/PROTOCOLO.md",
+    "commit": "d832036",
+    "adendo": "edde24c"
   },
   "candidato": {
-    "caminho": "teia1050.py",
-    "commit": "bb23813",
-    "sha256": "eced09c8ac03255c7de609e46648f4b665dafa3b40c06b1b46fb0720112100d4",
-    "nota": "f768a4e parou com '²' antes de qualquer número; corrigido"
+    "caminho": "teia1060.py",
+    "commit": "ba8bf11",
+    "sha256": "bc43914baca678ed7b0fe6351f8d88473fc6b64c574319e9bff5380c3f125e94",
+    "primeiro": "7d461bf"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "aprovado: 97,5% de acerto e 0,0% de erro calado em dois domínios retidos; par do Plano Mestre 30/30",
-  "testes_nativos_aprovados": 328,
-  "testes_python_aprovados": 322,
+  "portao_cientifico": "reprovado nos dois candidatos: 61,9% de acerto e 0% de erro calado (1º); 81,3% e 18,7% (2º); meta 11 em 12 por condição",
+  "testes_nativos_aprovados": 335,
+  "testes_python_aprovados": 329,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria105/RELATORIO.md",
-  "proxima_acao": "v106: perguntas da aula de ondas viram relações",
+  "ultimo_relatorio": "auditoria106/RELATORIO.md",
+  "proxima_acao": "v107: responder em português a partir da relação; se falhar, o lote para (duas negativas seguidas)",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -106,7 +107,22 @@
       "candidatos_usados": 1,
       "portao_cientifico": "aprovado: 95,7% de acerto e 1,8% de erro calado em seis gramáticas retidas",
       "ultimo_relatorio": "auditoria104/RELATORIO.md"
+    },
+    "105": {
+      "protocolo": {
+        "caminho": "auditoria105/PROTOCOLO.md",
+        "commit": "de7b236"
+      },
+      "candidato": {
+        "caminho": "teia1050.py",
+        "commit": "bb23813",
+        "sha256": "eced09c8ac03255c7de609e46648f4b665dafa3b40c06b1b46fb0720112100d4",
+        "nota": "f768a4e parou com '²' antes de qualquer número; corrigido"
+      },
+      "candidatos_usados": 1,
+      "portao_cientifico": "aprovado: 97,5% de acerto e 0,0% de erro calado em dois domínios retidos; par do Plano Mestre 30/30",
+      "ultimo_relatorio": "auditoria105/RELATORIO.md"
     }
   },
-  "resultados_negativos_seguidos": 0
+  "resultados_negativos_seguidos": 1
 }

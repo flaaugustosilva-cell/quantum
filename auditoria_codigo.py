@@ -75,6 +75,9 @@ LEITURA_PERMITIDA = (
     ("guardiao", False, (".py",), ()),
     # Repositório único (21/12/2026): a TEIA. Lida como o resto; a R1 dela é contada à parte (ver _PASTA_TEIA).
     ("teia", True, (".py", ".pyw", ".md", ".ps1", ".c", ".txt", ".log", ".jsonl"), ()),
+    # App do celular (22/12/2026): código Java, que as regras R1 a R4 não leem; a auditoria lê os textos
+    # e qualquer Python que um dia apareça ali.
+    ("android", True, (".py", ".pyw", ".md"), ()),
 )
 # Pesquisa separada: experimentos que rodam só à mão ou no CI, com `subprocess` e `ctypes` de propósito.
 # Os usos saem no relatório em contagem própria, na linha da R1. Em troca, a R1 acusa

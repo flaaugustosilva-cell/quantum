@@ -66,12 +66,12 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   escolheu (`agir janela`). Cada ação (clicar num ponto, digitar até 200 caracteres sem acento, ou uma tecla da lista, sem
   Ctrl/Alt/Win) é a ferramenta `acao_tela` (`irreversivel_ou_rede`: frase a cada ação, pela porta e pelo guardião), nunca
   delegável (`tela` em `NUNCA_DELEGAVEIS`). Lista de bloqueio (senha, banco, pagamento, compras) na janela, no pedido, no alvo
-  e no texto; terminais, editores com terminal e a janela do guardião recusados pelo título (o programa dono ainda não é conferido: `docs/item22b_programa_da_janela.md`); título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam, conferidos antes do clique e de cada tecla, e a queda do guardião também para a ação; janela trocada = nada é feito.
+  e no texto; terminais, editores com terminal e a janela do guardião recusados pelo título e pelo programa dono da janela, lido do Windows na escolha, na captura e antes do clique e de cada tecla (não deu para ler ou mudou = recusa; `docs/item22b_programa_da_janela.md`); título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam, conferidos antes do clique e de cada tecla, e a queda do guardião também para a ação; janela trocada = nada é feito.
   A captura (`capturar_janela_tela`, `leitura`) só acontece com a janela escolhida em frente, com o mesmo título e parada antes e depois; senão é
   apagada e nada sai. O clique só vale na posição da janela aprovada (`area`). O título enviado aparece no pedido e, como ele,
   fica na auditoria. Limite: não detecta
   uma janela "sempre visível" ou notificação por cima da escolhida.
-  `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (só `user32` e 10 funções). Nível 3.
+  `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (`user32` com 12 funções e `kernel32` com 3, `OpenProcess` só com o acesso 0x1000, de consulta). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
 - **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo nos registros 5, 6 e 8; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
@@ -114,7 +114,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - `auditar codigo` (T20b, regras R1 a R5): lê só a lista fechada `LEITURA_PERMITIDA`; nunca `dados/`,
   `.env*`, `biblioteca/`, `avaliacoes/` nem o resto do `.git/`; nunca mostra o valor de uma chave.
 - `propor melhorias` (T28): só lê os registros P5 e C1, o código calcula os sinais, só na tela, nada é aplicado.
-- `criar nota` (T29): `alteracao_reversivel`, `sim` digitado, `O_EXCL`, só em `notas/`, `desfazer` só da mesma sessão.
+- `criar nota` (T29): `alteracao_reversivel`, `sim` digitado, `O_EXCL`, só em `notas/`, `desfazer` só da mesma sessão ou, no guardião isolado, dos recibos gravados por ele (22d).
 - `checar link` (T31 L1), `seguranca` e `conferir arquivo` (T31 L2): só leitura local, sem rede nem modelo;
   só alertam, nunca dizem "seguro"; o `conferir arquivo` nunca mostra o conteúdo.
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa

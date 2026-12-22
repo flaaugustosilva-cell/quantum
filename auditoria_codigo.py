@@ -656,6 +656,8 @@ _CONEXAO_LOCAL_PERMITIDA = frozenset({"guardiao/servidor.py", "tests/test_022c_s
 # abaixo (leitura de SID/dono, DACL do pipe do guardião e processo do outro lado do pipe). Nada de CDLL, cast, memmove, pythonapi, callbacks.
 # P12 (21/12/2026; desenho aprovado pelo Flavio): `entrada_tela.py` também, mas só `WinDLL("user32")` e só as
 # funções de mouse, teclado e leitura da janela em frente da sua lista (nada de gancho de teclado nem SendInput).
+# 22b (22/12/2026; "sim" do Flavio): `entrada_tela.py` também lê o programa dono da janela. `kernel32` só com as três
+# funções da lista, e `OpenProcess` só chamado direto, com o acesso 0x1000 (consulta limitada) escrito no código.
 _CTYPES_FUNCOES_WINDOWS = frozenset({
     "LookupAccountNameW", "ConvertSidToStringSidW", "GetSecurityInfo",
     "ConvertStringSecurityDescriptorToSecurityDescriptorW", "LocalFree",
@@ -664,11 +666,14 @@ _CTYPES_FUNCOES_WINDOWS = frozenset({
 _CTYPES_FUNCOES_ENTRADA = frozenset({
     "GetForegroundWindow", "GetWindowTextW", "GetClientRect", "ClientToScreen", "GetAsyncKeyState", "SetCursorPos",
     "mouse_event", "VkKeyScanW", "keybd_event", "SetProcessDPIAware",
+    "GetWindowThreadProcessId", "GetClassNameW",
 })
+_CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
+_ACESSO_CONSULTA_LIMITADA = 0x1000
 # arquivo -> {biblioteca: funções permitidas}
 _CTYPES_PERMITIDO = {
     "guardiao/dacl.py": {"advapi32": _CTYPES_FUNCOES_WINDOWS, "kernel32": _CTYPES_FUNCOES_WINDOWS},
-    "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA},
+    "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA, "kernel32": _CTYPES_FUNCOES_PROCESSO},
 }
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
@@ -688,6 +693,15 @@ def _so_ctypes_estreito(texto, memoria, relativo):
     if not bibliotecas:
         return False
     permitidos = {"ctypes": _CTYPES_ATRIBUTOS, "wintypes": _WINTYPES_ATRIBUTOS, **bibliotecas}
+    # `_bibliotecas()` só como `<os mesmos nomes do return, na mesma ordem> = _bibliotecas()`: senão a biblioteca
+    # escaparia num nome que esta regra não vigia (`k = _bibliotecas()[3]`; revisão da 22b, 22/12/2026).
+    definicoes = [no for no in nos if isinstance(no, ast.FunctionDef) and no.name == "_bibliotecas"]
+    retornos = [no for d in definicoes for no in ast.walk(d) if isinstance(no, ast.Return)]
+    if len(definicoes) > 1 or len(retornos) != len(definicoes) or any(
+            not isinstance(r.value, ast.Tuple) or not all(isinstance(e, ast.Name) for e in r.value.elts)
+            for r in retornos):
+        return False
+    nomes_devolvidos = [e.id for r in retornos for e in r.value.elts]
 
     def dentro_de(no, nome):
         while id(no) in pais:
@@ -711,8 +725,25 @@ def _so_ctypes_estreito(texto, memoria, relativo):
         elif isinstance(no, ast.Name) and no.id in ("getattr", "setattr", "delattr", "vars", "globals", "locals",
                                                      "eval", "exec", "__import__"):
             return False
-        elif isinstance(no, ast.Attribute) and no.attr in ("__dict__", "__class__", "__getattribute__"):
+        elif isinstance(no, ast.Attribute) and no.attr in ("__dict__", "__class__", "__getattribute__", "_bibliotecas"):
             return False
+        elif isinstance(no, ast.Name) and no.id == "_bibliotecas":
+            chamada = pais.get(id(no))
+            atribuicao = pais.get(id(chamada))
+            if not (isinstance(chamada, ast.Call) and chamada.func is no and not chamada.args and not chamada.keywords
+                    and isinstance(atribuicao, ast.Assign) and len(atribuicao.targets) == 1
+                    and isinstance(atribuicao.targets[0], ast.Tuple)
+                    and all(isinstance(e, ast.Name) for e in atribuicao.targets[0].elts)
+                    and [e.id for e in atribuicao.targets[0].elts] == nomes_devolvidos):
+                return False
+        elif isinstance(no, ast.Attribute) and no.attr == "OpenProcess":
+            # Guardar a função numa variável ou pedir outro acesso (ler, escrever, encerrar) não passa.
+            chamada = pais.get(id(no))
+            if not (isinstance(chamada, ast.Call) and chamada.func is no and len(chamada.args) == 3
+                    and not chamada.keywords and isinstance(chamada.args[0], ast.Constant)
+                    and type(chamada.args[0].value) is int and chamada.args[0].value == _ACESSO_CONSULTA_LIMITADA
+                    and isinstance(no.value, ast.Name) and no.value.id == "kernel32"):
+                return False
         elif isinstance(no, ast.Attribute) and no.attr == "WinDLL":
             chamada = pais.get(id(no))
             atribuicao = pais.get(id(chamada))

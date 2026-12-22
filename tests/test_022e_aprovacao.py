@@ -2,6 +2,7 @@
 `aprovar` do protocolo qg/2 e o caminho de leituras/transmissões da PortaGuardiao). Sem rede: pipe local numa
 pasta temporária (`AF_UNIX`) ou `AF_PIPE` com nome aleatório no Windows; ferramentas falsas."""
 
+import hashlib
 import json
 import os
 import queue
@@ -9,10 +10,14 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 from multiprocessing import connection
 
 import autorizacao as AZ
+import caminhos_dados
 import iniciar_guardiao as IG
+import notas
+import porta_acao as PA
 import porta_guardiao as PG
 from guardiao import auditoria as A
 from guardiao import protocolo as P
@@ -288,6 +293,122 @@ class TestPontaAPonta(unittest.TestCase):
         self.assertEqual(porta.propor("consultar_teste", {"termo": "x"})["decisao"], "negada")
         self.assertEqual((self.desfeitas, self.lidas), ([], []))
         self.assertIn("1/5", comando("delegacoes"))
+
+    # --- 22d: desfazer depois de reiniciar, só no guardião isolado ---------------------------------
+    def reiniciar(self, respostas=(), isolado=True):
+        if self.porta is not None:
+            self.porta.fechar()
+            self.porta = None
+        self.guardiao.parar()
+        self.guardiao = None
+        self.roteiro.fila.put("sair")
+        with mock.patch.object(IG, "isolado", return_value=isolado):
+            self.subir(respostas)
+        return self.abrir()
+
+    def test_desfaz_depois_de_reiniciar_so_com_sim_e_uma_vez(self):
+        self.subir(["sim"])
+        codigo = self.abrir().propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["hash"]
+        porta = self.reiniciar(["n", "sim"])
+        self.assertEqual(porta.recibos_pendentes(), [{"codigo": codigo[:AZ.TAMANHO_CODIGO_CURTO], "ferramenta": "criar_nota"}])
+        self.assertEqual(porta.desfazer(codigo[:AZ.TAMANHO_CODIGO_CURTO])["decisao"], "negada")
+        self.assertEqual(self.desfeitas, [])
+        self.assertIn("antes de o guardião reiniciar", self.roteiro.texto())
+        self.assertIn("notas/aula.md", self.roteiro.texto())
+        self.assertTrue(porta.desfazer(codigo[:AZ.TAMANHO_CODIGO_CURTO])["executada"])
+        self.assertEqual(self.desfeitas, ["notas/aula.md"])
+        porta = self.reiniciar(["sim"])
+        self.assertEqual(porta.recibos_pendentes(), [])
+        self.assertFalse(porta.desfazer(codigo)["executada"])
+        self.assertEqual(self.desfeitas, ["notas/aula.md"])
+
+    def test_guardiao_nao_isolado_ignora_recibo_gravado(self):
+        self.assertFalse(IG.isolado(self.pasta))
+        self.subir(["sim"])
+        codigo = self.abrir().propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["hash"]
+        porta = self.reiniciar(["sim"], isolado=False)
+        self.assertEqual(porta.recibos_pendentes(), [])
+        self.assertEqual(porta.desfazer(codigo)["decisao"], "recusada_sem_recibo")
+        self.assertEqual(self.desfeitas, [])
+
+    def test_isolado_exige_todas_as_condicoes(self):
+        programa = os.path.join(self._tmp.name, "programa")
+        pasta = os.path.join(programa, "dados_guardiao")
+        os.makedirs(pasta)
+        sid = os.path.join(pasta, "cliente_sid.txt")
+        with open(sid, "w", encoding="utf-8") as f:
+            f.write("S-1-5-21-1-2-3-1001")
+        falso = mock.Mock(wraps=os)
+        falso.path, falso.name = os.path, "nt"
+        with mock.patch.object(IG, "os", falso), mock.patch.object(A, "PASTA_ISOLADA", pasta), \
+                mock.patch.object(IG, "__file__", os.path.join(programa, "iniciar_guardiao.py")), \
+                mock.patch.object(IG.dacl, "sid_da_conta", return_value="S-1-5-21-9"):
+            self.assertTrue(IG.isolado(pasta))
+            self.assertFalse(IG.isolado(self.pasta))
+            with mock.patch.object(falso, "name", "posix"):
+                self.assertFalse(IG.isolado(pasta))
+            with mock.patch.object(IG, "__file__", os.path.join(self._tmp.name, "repo", "iniciar_guardiao.py")):
+                self.assertFalse(IG.isolado(pasta))
+            with mock.patch.object(IG.dacl, "sid_da_conta", return_value=None):
+                self.assertFalse(IG.isolado(pasta))
+            os.remove(sid)
+            self.assertFalse(IG.isolado(pasta))
+
+    def test_nota_recriada_volta_ao_fim_da_lista(self):
+        antigo = {"caminho": "notas/aula.md", "sha256": "b" * 64, "tamanho": 2}
+        codigo = AZ.hash_acao("criar_nota", {"nome": "aula", "conteudo": "oi"})
+        porta = PA.PortaLocal(self.registro(), ler_terminal=lambda _p: "sim", escrever=lambda _t: None,
+                              arquivo_auditoria=os.path.join(self._tmp.name, "p.jsonl"),
+                              recibos_iniciais={codigo: ("criar_nota", antigo), "c" * 64: ("criar_nota", antigo)})
+        self.assertTrue(porta.propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["executada"])
+        self.assertEqual([r["codigo"] for r in porta.recibos_pendentes()][-1], codigo[:AZ.TAMANHO_CODIGO_CURTO])
+
+    def test_recibo_adulterado_nao_vale_e_o_guardiao_abre(self):
+        self.subir(["sim"])
+        codigo = self.abrir().propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["hash"]
+        caminho = os.path.join(self.pasta, A.RECIBOS)
+        with open(caminho, encoding="utf-8") as f:
+            texto = f.read()
+        for ruim in (texto.replace("notas/aula.md", "notas/../main.py"), texto[:-5], "[]"):
+            with self.subTest(ruim=ruim[:40]):
+                with open(caminho, "w", encoding="utf-8") as f:
+                    f.write(ruim)
+                porta = self.reiniciar(["sim"])
+                self.assertEqual(porta.desfazer(codigo)["decisao"], "recusada_sem_recibo")
+                self.assertIn("recibos gravados", self.roteiro.texto())
+        self.assertEqual(self.desfeitas, [])
+
+    def test_freio_vale_para_recibo_gravado(self):
+        self.subir(["sim"])
+        codigo = self.abrir().propor("criar_nota", {"nome": "aula", "conteudo": "oi"})["hash"]
+        self.assertEqual(len(self.reiniciar(["sim"]).recibos_pendentes()), 1)
+        self.guardiao.acionar_freio("terminal")
+        self.assertEqual(self.executor.porta.desfazer(codigo)["decisao"], "recusada_freio")
+        self.assertEqual(self.desfeitas, [])
+
+    def test_portao_recusa_recibo_inicial_fora_do_formato(self):
+        bom = {"caminho": "notas/a.md", "sha256": "b" * 64, "tamanho": 2}
+        for iniciais in ({"curto": ("criar_nota", bom)}, {"a" * 64: ("ler_local", bom)}, {"a" * 64: ("inexistente", bom)},
+                         {"a" * 64: ("criar_nota", "texto")}):
+            with self.subTest(iniciais=iniciais), self.assertRaises(ValueError):
+                AZ.PortaoAutorizacao(registro=self.registro(), recibos_iniciais=iniciais)
+
+    def test_recibo_gravado_so_apaga_nota_identica(self):
+        os.mkdir(os.path.join(self._tmp.name, "notas"))
+        nota = os.path.join(self._tmp.name, "notas", "a.md")
+        recibo = {"caminho": "notas/a.md", "sha256": hashlib.sha256(b"oi\n").hexdigest(), "tamanho": 3}
+        with mock.patch.object(caminhos_dados, "pasta_raiz", return_value=self._tmp.name), \
+                mock.patch.object(notas, "_pasta", return_value=os.path.dirname(nota)):
+            for texto, apagou in ((b"ei\n", False), (b"oi mais\n", False), (b"oi\n", True)):
+                with self.subTest(texto=texto):
+                    with open(nota, "wb") as f:
+                        f.write(texto)
+                    porta = PA.PortaLocal(notas.registro_criar_nota()[0], ler_terminal=lambda _p: "sim",
+                                          escrever=lambda _t: None,
+                                          arquivo_auditoria=os.path.join(self._tmp.name, "p.jsonl"),
+                                          recibos_iniciais={"a" * 64: ("criar_nota", recibo)})
+                    self.assertEqual(porta.desfazer("a" * 64)["executada"], apagou)
+                    self.assertEqual(os.path.exists(nota), not apagou)
 
     def test_conferir_no_guardiao_e_aviso_ao_abrir(self):
         self.subir()

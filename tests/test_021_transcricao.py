@@ -61,6 +61,9 @@ MUDANCAS_INTENCIONAIS = {
     "chat_groq_verificacao_aprovada": (
         "Cenário novo do 02.1: verificação aprovada com s; mesmo texto da v1.51.2 ao "
         "Ollama Cloud (2864 caracteres, mesmo SHA-256)."),
+    "criar_nota_e_desfazer": (
+        "22d (autorizada pelo Flavio em 22/12/2026): só o texto da lista do 'desfazer' mudou, porque com o "
+        "guardião isolado ela também traz as notas criadas antes de ele reiniciar."),
 }
 
 

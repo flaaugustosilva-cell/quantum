@@ -548,6 +548,11 @@ class Recibos:
                     return
             raise ErroAuditoria("recibo não encontrado")
 
+    def para_o_portao(self):
+        """Recibos ativos no formato `recibos_iniciais` do portão (22d). Corrompido ou ilegível: ErroAuditoria."""
+        return {r["codigo"]: (r["ferramenta"], {k: r[k] for k in ("caminho", "sha256", "tamanho")})
+                for r in self._ler() if r["estado"] == "ativo"}
+
     def pendentes(self):
         """Para a mensagem `lista_recibos`: só código e ferramenta dos recibos ativos (como `recibos_pendentes`)."""
         return [{"codigo": r["codigo"], "ferramenta": r["ferramenta"]} for r in self._ler() if r["estado"] == "ativo"]

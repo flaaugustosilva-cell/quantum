@@ -25,8 +25,8 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   30 linhas); o nome tem de 1 a 40 caracteres ASCII (`A-Z a-z 0-9 - _`), sem nome reservado do Windows. O portão mostra
   a simulação inteira (arquivo, tamanho, SHA-256 e o texto), exige `sim` digitado, a ferramenta cria com `O_EXCL` (nunca
   sobrescreve), `verificar` compara tamanho e SHA-256 com o texto APROVADO e o recibo (caminho, SHA-256, tamanho; nunca o
-  texto) fica só na memória. `desfazer <código>` pede outro `sim` e só apaga a nota se ela ainda for idêntica ao recibo, for
-  arquivo comum (sem atalho, junção ou hard link) e for da mesma sessão. A pasta `notas/` (criada pelo Flavio) passa a cada uso
+  texto) fica na memória e, com o guardião, também em `recibos.json` (D9). `desfazer <código>` pede outro `sim` e só apaga a nota se ela ainda for idêntica ao recibo, for
+  arquivo comum (sem atalho, junção ou hard link) e for da mesma sessão ou, só com o guardião isolado, tiver o recibo gravado por ele (22d). A pasta `notas/` (criada pelo Flavio) passa a cada uso
   pelas travas de pasta (sem atalho, junção nem ponto de reparse; caminho real esperado). No máximo 20 notas por sessão; o
   freio `parar` vale também enquanto o texto é digitado. O comando fica **fora** do planejador, da A2, do modo automático e da
   T28; o texto não vai à memória, aos fatos, ao contexto do planejador (CTX1), aos registros P5/C1, a modelo nem à nuvem. A

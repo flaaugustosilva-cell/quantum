@@ -2,7 +2,8 @@
 
 Desenho de 22/12/2026, sobre `d4aca58`. Achado M7 da auditoria de marco nº 2.
 
-**O código precisa do "sim" do Flavio.** Três regras tratam disto (as duas primeiras em `docs/regras/governa-o-sistema.md`):
+**Autorizado pelo Flavio em 22/12/2026** (cartão "Sim, as duas") e programado no mesmo dia. **Falta o teste no Windows.**
+Precisou do "sim" porque três regras tratam disto (as duas primeiras em `docs/regras/governa-o-sistema.md`):
 - o `desfazer` é "só para recibos desta sessão", com o recibo "só na memória" (regras do portão, que nenhuma mudança
   pode enfraquecer);
 - "ampliar [...] o que o `desfazer` apaga é ampliar o que o QUANTUM pode alterar" (`notas.py`), e isso está na lista de

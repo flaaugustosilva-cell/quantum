@@ -14,6 +14,7 @@ Desenho: `docs/etapa02_2_guardiao.md`. Este processo:
 Sem rede, sem subprocesso. Início manual (D1); o início automático com o Windows é decisão à parte.
 """
 
+import os
 import threading
 
 import autorizacao
@@ -38,11 +39,21 @@ def catalogo(avisar=None):
     return registro
 
 
+def isolado(pasta):
+    """True só no guardião isolado: a conta `quantum-exec` existe, e programa e pasta estão em C:\\QuantumExec, que a conta do Flavio lê e não
+    grava (22d). Fora dele o arquivo de recibos pode ser editado, e por isso não vale para o `desfazer`."""
+    def igual(a, b):
+        return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+    return (os.name == "nt" and igual(pasta, A.PASTA_ISOLADA)
+            and igual(os.path.dirname(os.path.abspath(__file__)), os.path.dirname(A.PASTA_ISOLADA))
+            and dacl.ler_sid_cliente(pasta) is not None and dacl.sid_da_conta() is not None)
+
+
 class Executor:
     """Liga o servidor ao portão de sempre, com a pergunta no terminal do guardião."""
 
     def __init__(self, terminal, registro, pasta=A.PASTA_PADRAO, arquivo_auditoria=None,
-                 tempo_pergunta=TEMPO_PERGUNTA_S):
+                 tempo_pergunta=TEMPO_PERGUNTA_S, usar_recibos_gravados=False):
         self._tempo_pergunta = tempo_pergunta
         self._terminal = terminal
         self._local = threading.local()
@@ -52,9 +63,16 @@ class Executor:
             arquivo_auditoria = caminhos_dados.resolver_caminho(
                 caminhos_dados.caminho_dados("quantum_auditoria.jsonl"))
         self.arquivo_auditoria = arquivo_auditoria
-        self.porta = porta_acao.PortaLocal(registro, ler_terminal=self._ler, escrever=self._anotar,
-                                           arquivo_auditoria=arquivo_auditoria)
         self._arquivo_recibos = A.Recibos(pasta)
+
+        def porta(recibos):
+            return porta_acao.PortaLocal(registro, ler_terminal=self._ler, escrever=self._anotar,
+                                         arquivo_auditoria=arquivo_auditoria, recibos_iniciais=recibos)
+        try:
+            self.porta = porta(self._arquivo_recibos.para_o_portao() if usar_recibos_gravados else None)
+        except (A.ErroAuditoria, ValueError):
+            self.porta = porta(None)                 # falha fechada: nenhum recibo gravado vale
+            terminal.escrever("Aviso: não consegui usar os recibos gravados; o desfazer só vale para notas novas.")
         self.delegacoes = None
         self._registrar_guardiao = None
         self._freio_guardiao = None
@@ -126,7 +144,7 @@ class Executor:
     def desfazer(self, pedido, cancelado):
         dados = self._rodar(cancelado, lambda: self.porta.desfazer(pedido["codigo"]))
         if dados.get("executada"):
-            self._marcar_desfeito(pedido["codigo"])
+            self._marcar_desfeito(dados.get("hash") or pedido["codigo"])
         return dados
 
     def recibos(self):
@@ -141,8 +159,8 @@ class Executor:
         self._terminal.cancelar_pergunta()
         self.porta.acionar_freio()
 
-    # D9: o recibo (só caminho, tamanho, SHA-256 e estado) fica na pasta do guardião. Na v0 o `desfazer` usa o
-    # recibo da memória do portão (como antes); o arquivo é o registro que sobrevive a uma queda.
+    # D9: o recibo (só caminho, tamanho, SHA-256 e estado) fica na pasta do guardião. O `desfazer` usa o recibo da
+    # memória do portão; só o guardião isolado a preenche com os recibos gravados, uma vez, ao abrir (22d).
     def _guardar_recibo(self, ferramenta, dados):
         resultado = dados.get("resultado") if isinstance(dados, dict) else None
         recibo = resultado.get("recibo") if isinstance(resultado, dict) else None
@@ -162,14 +180,14 @@ class Executor:
                     self._arquivo_recibos.marcar(recibo["codigo"], "desfeito")
                     return
         except A.ErroAuditoria:
-            self._terminal.escrever("Aviso: não consegui atualizar o recibo no guardião.")
+            self._terminal.escrever("Aviso: a nota foi desfeita, mas não consegui atualizar o recibo; ela pode reaparecer na lista.")
 
 
 def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro=None, arquivo_auditoria=None,
            tempo_pergunta=TEMPO_PERGUNTA_S):
     """Monta o guardião (sem iniciar). Separado de `principal` para os testes."""
     executor = Executor(terminal, registro if registro is not None else catalogo(terminal.escrever), pasta,
-                        arquivo_auditoria, tempo_pergunta)
+                        arquivo_auditoria, tempo_pergunta, usar_recibos_gravados=isolado(pasta))
     guardiao = S.Guardiao(endereco or S.endereco_padrao(pasta), executor.executar, executor.desfazer,
                           executor.recibos, pasta, familia=familia, ao_frear=executor.frear,
                           avisar=terminal.escrever, aprovar=executor.aprovar,

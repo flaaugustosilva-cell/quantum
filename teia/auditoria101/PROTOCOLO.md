@@ -1,11 +1,10 @@
 # v101 — aquisição de padrões em sequências UTF-8 (protocolo)
 
-**Situação em 22/12/2026: linha de base medida e protocolo escrito. Não existe candidato e a v101 não está autorizada.**
-O `PLANEJAMENTO_ERA_II.md` exige autorização própria do Flavio, com escopo, ramo e limite. `ESTADO_ATUAL.json` continua no marco v100. Base: `ae28234` (`claude/repositorio-unico`); a suíte da v100 repetida aqui deu 286 aprovados com GCC/OpenMP e 280 + 6 pulados em Python puro (Python 3.13.18, GCC 13.3.0).
+**Autorizada pelo Flavio em 22/12/2026, às 05:37 UTC, no cartão de decisão da conversa, com o escopo, o ramo e o limite abaixo.** O protocolo foi publicado antes, no commit `126900e`, sem candidato; hipóteses, dados, medidas e portões não mudaram desde então. Base: `ae28234` (`claude/repositorio-unico`); a suíte da v100 repetida aqui deu 286 aprovados com GCC/OpenMP e 280 + 6 pulados em Python puro (Python 3.13.18, GCC 13.3.0).
 
-## Autorização necessária
+## Autorização
 
-| Item | Proposta |
+| Item | Limite autorizado |
 |---|---|
 | Escopo | Programar e avaliar só a v101: um módulo novo (`teia1010.py`), seus testes, a avaliação e o relatório, tudo em `teia/`. Só biblioteca padrão do Python. Sem rede, sem LLM, sem dado pessoal, sem ligação com o QUANTUM ou o App. |
 | Ramo | `claude/project-thread-27cddo` do repositório `quantum`. Nada vai para a `main` por esta autorização. |

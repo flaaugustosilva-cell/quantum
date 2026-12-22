@@ -16,14 +16,14 @@
  },
  "unificacao": {
   "estado": "pronta, fora da main",
-  "falta": "o Flavio rodar o verificador no PC e digitar a frase: CONFIRMO ARQUIVOS QUE GOVERNAM ae28234",
+  "falta": "o Flavio rodar o verificador no PC sobre d4aca58, que contém a unificação, e digitar a frase: CONFIRMO ARQUIVOS QUE GOVERNAM d4aca58",
   "depois": "juntar na main, atualizar a pasta C:\\Users\\flavi\\QUANTUM e a cópia no Drive, sem chaves nem dados pessoais"
  },
  "integracao": {
   "ramo": "claude/project-thread-t30e94",
   "pr": 6,
-  "commit": "e080c676741ac9da4a434ace186bbcb555307396",
-  "estado": "pronta para o verificador, fora da main; contém ae28234",
+  "commit": "d4aca585a0d8689268ad5182bf6bec0bbac1dc5b",
+  "estado": "congelada, com CI verde; espera o verificador do Flavio, fora da main; contém ae28234",
   "inclui": [
    "checkpoint único",
    "18 busca na biblioteca (b05bccd)",
@@ -40,7 +40,19 @@
    "desenhos das tarefas 11, 14 e 21 (PR 12, e9efc85)"
   ],
   "testes_locais": "QUANTUM 3571 ok (24 pulados); App 181 ok; ponte 62 ok; TEIA 299, com 6 pulados sem GCC",
-  "ci": "ver o PR 6"
+  "ci": "verde nos 5 jobs de d4aca58"
+ },
+ "segunda_leva": {
+  "ramo": "claude/integracao-segunda-leva",
+  "base": "claude/project-thread-t30e94 em d4aca58",
+  "estado": "pronta para depois da primeira, fora da main",
+  "inclui": [
+   "22b parte 1, 22c, 22e e 22f (PR 13, d177bdc)",
+   "tarefa 11 parte A, limpeza do PDF no ler (PR 12, 4a08944)"
+  ],
+  "testes_locais": "QUANTUM 3610 ok (24 pulados); App, ponte e TEIA idênticos a d4aca58",
+  "ci": "ver o PR deste ramo",
+  "no_pc": "muda o guardião: rodar ferramentas\\preparar-conta-guardiao.ps1 depois de juntar"
  },
  "componentes": {
   "quantum": {
@@ -68,7 +80,7 @@
  },
  "marcos": {
   "M0": "concluído, com lacunas registradas no relatório",
-  "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 feita e 22a corrigida no ramo de integração; 22b a 22g abertas",
+  "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 feita e 22a corrigida no ramo de integração; 22b parte 1, 22c, 22e e 22f na segunda leva; 22b parte 2, 22d e 22g só com desenho",
   "M2": "parcial: consulta às aulas publicada no App; faltam a aula de ondas (M03.U08) auditada pelo Flavio, o uso offline conferido em celular real e o contrato autenticado",
   "M3": "iniciado: v101 da TEIA concluída no ramo de integração, com ganho em dados sintéticos; a v102 exige autorização própria do Flavio",
   "M4": "não iniciado como marco",
@@ -108,25 +120,27 @@
    "medição de leveza no PC",
    "repositório único no Windows",
    "App offline em celular real",
-   "leitor de tela"
+   "leitor de tela",
+   "segunda leva inteira no Windows",
+   "ler num PDF real no PC"
   ]
  },
  "em_andamento": {
-  "nota": "Retrato de 22/12/2026. As frentes prontas estão em integracao.inclui; nenhuma está na main.",
+  "nota": "Retrato de 22/12/2026. Nada das duas levas está na main.",
   "frentes": [
-   "22b a 22g: abertas, ver BACKLOG.md"
+   "nenhuma tarefa de código aberta na nuvem sem depender do Flavio; ver BACKLOG.md"
   ]
  },
  "so_com_o_flavio": [
-  "frase do verificador para ae28234 e para o ramo de integração",
+  "frase do verificador para d4aca58 e, depois, para a segunda leva",
   "teste do agir no Windows (22a)",
   "medições no PC: tarefas 1, 8, 9, 15 (via A) e 16",
-  "tarefas de parada: 7, 10, 13, 15 (via B), 20 e 21",
+  "tarefas de parada: 7, 10, 13, 15 (via B), 20, 21, 22b (parte 2), 22d e 22g",
   "autorização da v102 da TEIA",
   "aula de ondas M03.U08",
   "publicar a M01.U01 no repositório público",
   "cópia do backup num pen drive; ele contém chaves e nunca vai para a nuvem",
-  "decidir o A1 da auditoria (aprovação do guardião fora do alcance do teclado) e fazer os testes dela no Windows"
+  "decidir o A1 da auditoria (aprovação do guardião fora do alcance do teclado; desenho na 22g) e fazer os testes dela no Windows"
  ],
  "limites": [
   "Não ler nem listar dados/, biblioteca/, notas/, dados_guardiao/ ou .env",
@@ -139,5 +153,5 @@
   "quantum PR 2: os commits já estão na main; pode ser fechado",
   "QUANTUM-Teia-Cognitiva PRs 1 e 2: do repositório antigo, sem mudanças novas"
  ],
- "proxima_acao": "Flavio confirmar no PC. Enquanto isso, na nuvem: tarefas 22e, 22c, 22d e 22f, cada uma em ramo próprio a partir do ramo de integração."
+ "proxima_acao": "Flavio testar e confirmar d4aca58 no PC. Depois de juntar, atualizar a segunda leva com a main, conferir o CI e repetir o verificador nela."
 }

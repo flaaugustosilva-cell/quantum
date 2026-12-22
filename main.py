@@ -2640,7 +2640,7 @@ class Nucleo:
         self._registrar_analise(ANALISE_FEITA, linhas, vereditos_por_linha)
 
     def _comando_biblioteca(self, pedido, motivo=None):
-        """`biblioteca`, `biblioteca <nome>` e `biblioteca <nome> parte N` (item 10).
+        """`biblioteca`, `biblioteca <nome> [parte N]` (item 10) e `biblioteca buscar` (18).
 
         Passa pelo portão (leitura), só mostra na tela e guarda a parte em
         `parte_biblioteca`. Nada vai a modelo, à memória, aos fatos nem à nuvem.
@@ -2657,6 +2657,15 @@ class Nucleo:
             resposta = self.portao.propor(
                 biblioteca.NOME_LISTAR, {},
                 motivo=motivo_listar,
+            )
+        elif pedido[0] == "buscar":
+            consulta = pedido[1]
+            if not biblioteca.consulta_valida(consulta):
+                escrever(f"\n⚠️ {biblioteca.MOTIVOS['consulta_invalida']}\n")
+                return False
+            resposta = self.portao.propor(
+                biblioteca.NOME_BUSCAR, {"consulta": consulta},
+                motivo="Comando 'biblioteca buscar' digitado pelo Flavio.",
             )
         else:
             _, nome, parte = pedido
@@ -2684,6 +2693,8 @@ class Nucleo:
             if pedido[0] == "listar":
                 linhas = biblioteca.linhas_da_listagem(resultado)
                 cabecalho = rodape = None
+            elif pedido[0] == "buscar":
+                linhas = biblioteca.linhas_da_busca(resultado)
             else:
                 cabecalho = biblioteca.cabecalho_da_parte(resultado)
                 rodape = biblioteca.rodape_da_parte(resultado)
@@ -2698,6 +2709,15 @@ class Nucleo:
             escrever("\nArquivos da biblioteca (só neste computador; nenhum foi aberto):")
             for linha in linhas:
                 escrever(f"  │ {linha}")
+            escrever()
+            return True
+        if pedido[0] == "buscar":
+            # Item 18: o `analisar` só usa o que foi aberto depois da busca.
+            self.ultima_fonte = None
+            self.parte_biblioteca = None
+            escrever()
+            for linha, do_arquivo in linhas:
+                escrever(f"  │ {linha}" if do_arquivo else linha)
             escrever()
             return True
         # Uma só "última coisa mostrada": a fonte de pesquisa é apagada e a parte fica
@@ -4334,7 +4354,10 @@ class Nucleo:
         if pedido_biblioteca is not None:
             try:
                 self._comando_biblioteca(pedido_biblioteca)
-                self._guardar_frase_usuario_sessao(entrada)
+                # Item 18: as palavras da busca local não entram no contexto do planejador
+                # (lá, "buscar" valeria como pedido de pesquisa na web).
+                if pedido_biblioteca[0] != "buscar":
+                    self._guardar_frase_usuario_sessao(entrada)
             except KeyboardInterrupt:
                 escrever("\nLeitura da biblioteca interrompida.\n")
             return True

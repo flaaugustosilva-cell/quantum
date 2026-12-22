@@ -86,7 +86,6 @@ Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 17 | **Calculadora científica:** raiz, log, seno, cosseno, constantes físicas com fonte, pela mesma lista fechada de hoje | agir (só cálculo) / observação | 22; base da 20 | 80%–90%; médio a alto | Sonnet médio |
-| 18 | **Buscar na biblioteca por assunto** (por palavras, sem dependência nova; **desenho pronto**: `docs/item18_busca_biblioteca.md`) | perceber→investigar / observação | 7 | 60%–75%; médio a alto | Desenho Opus alto; código Sonnet alto |
 | 19 | **Bloco I do roteiro** (discussão pluralista): escrever os casos e medir no local e na nuvem | compreender / observação | 5 → nível 2 | local 35%–55%; nuvem 65%–80%; médio | Sonnet médio; Flavio revisa os casos |
 
 ### Fase 6 — Descobrir

@@ -1,6 +1,6 @@
-# Item 18 — Buscar na `biblioteca/` por assunto (desenho, sem código)
+# Item 18 — Buscar na `biblioteca/` por assunto (desenho e resultado)
 
-Desenho de 22/12/2026. Nada aqui governa o QUANTUM e nenhum `.py` muda nesta etapa. Continua o
+Desenho de 22/12/2026, implementado no mesmo dia (seção "Resultado", no fim). Continua o
 `docs/item10_biblioteca.md`: todas as travas de lá valem e nenhuma é afrouxada.
 
 ## O que muda para o Flavio
@@ -87,8 +87,9 @@ Tomadas pela autorização permanente (item 1). O Flavio pode mudar qualquer uma
 
 **`busca_texto.py` (novo, puro):** sem disco, rede, modelo ou relógio; só biblioteca padrão.
 - `termos(texto)`: minúsculas, sem acento, sem palavras de ligação, forma reduzida.
-- `ordenar(partes, consulta)`: notas BM25 e a melhor parte de cada arquivo.
-- `trecho(texto, consulta)`: até 200 caracteres em volta da primeira palavra achada.
+- `resumir_parte(texto, procurados, formas)`: contagens e um trecho de até 200 caracteres, no ponto com mais
+  palavras diferentes da busca.
+- `ordenar(partes, procurados)`: notas BM25 e a melhor parte de cada arquivo.
 
 **`biblioteca.py` (governa o sistema):**
 - A leitura de um arquivo, hoje dentro de `ler_parte`, vira uma função interna usada também pela busca. São as
@@ -120,6 +121,7 @@ Um arquivo com defeito (não UTF-8, vazio, trocado) é pulado e contado; não de
 | Um comando agora abre vários arquivos | É o ponto novo. Abre só os que `biblioteca <nome>` já abriria, um por vez, e só com o comando digitado |
 | Conteúdo na auditoria | Só a consulta e "ok" ou o tipo do erro; nunca trecho nem nomes achados |
 | Texto do arquivo imitar o sistema | Cada linha do trecho leva `  │ ` e passa por `limpar_linha` |
+| As palavras da busca destravarem uma pesquisa na web pelo planejador | A frase da busca não entra no contexto dele (CTX1) |
 | Travar o PC | Limites acima; nada roda em segundo plano |
 
 Não cai na lista de parada: não altera arquivos, não grava em local novo, não usa rede e não enfraquece trava.
@@ -151,7 +153,17 @@ digitada pelo Flavio no verificador antes de juntar.
 
 Sinônimos ou busca por significado (pede outro modelo na RAM), PDF, subpastas e busca nos textos do App.
 
-## Próximo passo
+## Resultado (22/12/2026)
 
-Código em ramo próprio, depois que a unificação dos repositórios for confirmada no PC. Modelo: Sonnet; esforço:
-alto. Revisão independente: Opus, esforço alto, uma vez.
+- **Acerto: 18 de 20** até o 3º lugar, todos em 1º (critério: 16), na primeira tentativa e sem ajuste depois. As duas
+  falhas são o limite conhecido: "por que chove" (o texto diz "chuva") e "carro acelerando" (diz "aceleração").
+  Ressalva: textos e perguntas são do mesmo autor e os textos são curtos; a prova real é o uso.
+- **Previsto 75% a 90%; resultado: passou** nos critérios 1, 3 e 4. O critério 2 (tempo) passou na nuvem e falta no PC.
+- **Limite aceito:** a regra de plural junta `mar` e `maré`.
+- **Revisão independente:** 0 crítico, 0 alto, 4 médios e 8 baixos. Corrigidos: a frase da busca ia ao contexto do
+  planejador; faltava teste da fonte antiga; o dicionário de palavras não tinha teto (agora 20 mil); e os baixos.
+  O quarto médio (acentos soltos travarem a leitura) não se confirmou: 80 mil marcas em 4 ms; ficou um teste.
+- **Fora do prompt medido:** `biblioteca buscar` está nos comandos que o `melhorar frase` não sugere, para o prompt
+  da C4 continuar igual.
+
+Falta: o Flavio rodar o verificador, com a frase dele, e testar no PC. Só junta depois da unificação.

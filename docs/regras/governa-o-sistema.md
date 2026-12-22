@@ -63,7 +63,8 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   (`Nucleo._guardar_pesquisa`, `_mostrar_pesquisas_sessao`, `_pesquisas_para_sintese`, `_sintetizar_nuvem`,
   os comandos `fontes`, `limpar fontes` e `sintetizar` no `_processar` e a linha `registro_sintese` do
   portão) seguem a mesma regra de revisão: a conferência "está na tela" usa o texto guardado por eles;
-- `biblioteca.py` (as nove travas da leitura de `biblioteca/`, item 10) e `tests/test_item10_biblioteca.py`
+- `biblioteca.py` (as nove travas da leitura de `biblioteca/`, item 10, e a busca do item 18, que passa pelas
+  mesmas travas e só mostra na tela), `tests/test_item10_biblioteca.py` e `tests/test_item18_busca.py`
   (decisão D5 do item 10; incluído na auditoria de marco, 24/10). Os trechos do `main.py` que ligam as
   ferramentas, guardam `parte_biblioteca`, decidem o que o `analisar` usa e qual modelo, e a recusa do
   `analisar nuvem` seguem a mesma regra de revisão;

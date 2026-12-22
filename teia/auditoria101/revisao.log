@@ -1,0 +1,10 @@
+ganho 12.15 pontos sobre ngrama_caracteres; ic95 10.90 a 13.24; 4/6 famílias dentro do limite
+sem Retomada: ganho 4.68 pontos
+contra o melhor comparador de cada família: 9.58 pontos
+Aninhada: aceita válidos 0.0%, rejeita inválidos 100.0%, afirma estrutura 30/30
+Concordancia: aceita válidos 97.4%, rejeita inválidos 100.0%, afirma estrutura 30/30
+DoisMoldes: aceita válidos 100.0%, rejeita inválidos 100.0%, afirma estrutura 30/30
+Espelho: aceita válidos 100.0%, rejeita inválidos 0.0%, afirma estrutura 27/30
+Opcional: aceita válidos 100.0%, rejeita inválidos 72.4%, afirma estrutura 30/30
+Retomada: aceita válidos 100.0%, rejeita inválidos 100.0%, afirma estrutura 30/30
+repetição: todas as linhas iguais

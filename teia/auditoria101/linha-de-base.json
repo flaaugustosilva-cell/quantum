@@ -1,0 +1,1215 @@
+{
+ "instancias_por_familia": 24,
+ "consultas_por_instancia": 80,
+ "resultados": {
+  "principal": {
+   "Molde": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2797.0,
+     "treino_ms_p50": 0.006,
+     "treino_ms_p95": 0.01,
+     "consulta_us_p50": 0.09,
+     "consulta_us_p95": 0.21
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.95,
+     "acerto_abstencao_conta_erro": 0.95,
+     "aceita_validos": 0.9552,
+     "rejeita_invalidos": 0.9448,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1056.0,
+     "treino_ms_p50": 12.81,
+     "treino_ms_p95": 20.993,
+     "consulta_us_p50": 6.56,
+     "consulta_us_p95": 14.95
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.9667,
+     "acerto_abstencao_conta_erro": 0.9667,
+     "aceita_validos": 0.9917,
+     "rejeita_invalidos": 0.9417,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 599.5,
+     "treino_ms_p50": 4.491,
+     "treino_ms_p95": 5.895,
+     "consulta_us_p50": 3.72,
+     "consulta_us_p95": 5.48
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 1.0,
+     "acerto_abstencao_conta_erro": 1.0,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 516.0,
+     "treino_ms_p50": 3.131,
+     "treino_ms_p95": 4.179,
+     "consulta_us_p50": 4.34,
+     "consulta_us_p95": 6.16
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.851,
+     "acerto_abstencao_conta_erro": 0.851,
+     "aceita_validos": 0.7021,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2582.5,
+     "treino_ms_p50": 71.667,
+     "treino_ms_p95": 90.198,
+     "consulta_us_p50": 70.44,
+     "consulta_us_p95": 105.49
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.6141,
+     "acerto_abstencao_conta_erro": 0.6141,
+     "aceita_validos": 0.9417,
+     "rejeita_invalidos": 0.2865,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 3187.0,
+     "treino_ms_p50": 1.601,
+     "treino_ms_p95": 1.962,
+     "consulta_us_p50": 13.77,
+     "consulta_us_p95": 20.55
+    }
+   },
+   "Copia": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2458.0,
+     "treino_ms_p50": 0.005,
+     "treino_ms_p95": 0.007,
+     "consulta_us_p50": 0.1,
+     "consulta_us_p95": 0.19
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.5214,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.2656,
+     "rejeita_invalidos": 0.7771,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 1150.0,
+     "treino_ms_p50": 10.143,
+     "treino_ms_p95": 18.947,
+     "consulta_us_p50": 3.87,
+     "consulta_us_p95": 9.91
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.526,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.0802,
+     "rejeita_invalidos": 0.9719,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 2523.0,
+     "treino_ms_p50": 3.903,
+     "treino_ms_p95": 4.93,
+     "consulta_us_p50": 1.85,
+     "consulta_us_p95": 4.09
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 5876.0,
+     "treino_ms_p50": 2.754,
+     "treino_ms_p95": 3.421,
+     "consulta_us_p50": 3.16,
+     "consulta_us_p95": 5.3
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5031,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.0063,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 4629.0,
+     "treino_ms_p50": 68.0,
+     "treino_ms_p95": 92.818,
+     "consulta_us_p50": 69.74,
+     "consulta_us_p95": 119.2
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.6219,
+     "acerto_abstencao_conta_erro": 0.6219,
+     "aceita_validos": 0.7438,
+     "rejeita_invalidos": 0.5,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2457.0,
+     "treino_ms_p50": 1.876,
+     "treino_ms_p95": 2.423,
+     "consulta_us_p50": 14.49,
+     "consulta_us_p95": 22.87
+    }
+   },
+   "Lista": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2252.5,
+     "treino_ms_p50": 0.006,
+     "treino_ms_p95": 0.034,
+     "consulta_us_p50": 0.1,
+     "consulta_us_p95": 0.21
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.9224,
+     "acerto_abstencao_conta_erro": 0.9224,
+     "aceita_validos": 0.8531,
+     "rejeita_invalidos": 0.9917,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 780.0,
+     "treino_ms_p50": 10.017,
+     "treino_ms_p95": 20.5,
+     "consulta_us_p50": 11.57,
+     "consulta_us_p95": 31.41
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.9578,
+     "acerto_abstencao_conta_erro": 0.9578,
+     "aceita_validos": 0.9281,
+     "rejeita_invalidos": 0.9875,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 396.0,
+     "treino_ms_p50": 3.763,
+     "treino_ms_p95": 4.392,
+     "consulta_us_p50": 6.21,
+     "consulta_us_p95": 9.55
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 1.0,
+     "acerto_abstencao_conta_erro": 1.0,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 492.0,
+     "treino_ms_p50": 2.58,
+     "treino_ms_p95": 2.859,
+     "consulta_us_p50": 7.61,
+     "consulta_us_p95": 11.16
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5089,
+     "acerto_abstencao_conta_erro": 0.0417,
+     "aceita_validos": 0.0177,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0.0833,
+     "bytes_modelo_mediana": 3309.0,
+     "treino_ms_p50": 37.201,
+     "treino_ms_p95": 43.521,
+     "consulta_us_p50": 84.04,
+     "consulta_us_p95": 126.54
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.5016,
+     "acerto_abstencao_conta_erro": 0.5016,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 0.0031,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2434.5,
+     "treino_ms_p50": 1.466,
+     "treino_ms_p95": 1.709,
+     "consulta_us_p50": 15.0,
+     "consulta_us_p95": 27.35
+    }
+   },
+   "Colado": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1385.5,
+     "treino_ms_p50": 0.006,
+     "treino_ms_p95": 0.012,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.23
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.7036,
+     "acerto_abstencao_conta_erro": 0.3891,
+     "aceita_validos": 0.5667,
+     "rejeita_invalidos": 0.8406,
+     "afirma_estrutura": 0.5417,
+     "bytes_modelo_mediana": 806.0,
+     "treino_ms_p50": 7.245,
+     "treino_ms_p95": 22.473,
+     "consulta_us_p50": 4.48,
+     "consulta_us_p95": 14.06
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.6505,
+     "acerto_abstencao_conta_erro": 0.3208,
+     "aceita_validos": 0.4562,
+     "rejeita_invalidos": 0.8448,
+     "afirma_estrutura": 0.4583,
+     "bytes_modelo_mediana": 876.0,
+     "treino_ms_p50": 2.679,
+     "treino_ms_p95": 3.364,
+     "consulta_us_p50": 2.35,
+     "consulta_us_p95": 4.23
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 3141.0,
+     "treino_ms_p50": 1.76,
+     "treino_ms_p95": 3.992,
+     "consulta_us_p50": 2.43,
+     "consulta_us_p95": 4.05
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.499,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 0.9979,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 2343.5,
+     "treino_ms_p50": 38.125,
+     "treino_ms_p95": 52.876,
+     "consulta_us_p50": 40.43,
+     "consulta_us_p95": 73.61
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.5521,
+     "acerto_abstencao_conta_erro": 0.5521,
+     "aceita_validos": 0.925,
+     "rejeita_invalidos": 0.1792,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1845.0,
+     "treino_ms_p50": 1.363,
+     "treino_ms_p95": 1.825,
+     "consulta_us_p50": 13.36,
+     "consulta_us_p95": 18.52
+    }
+   }
+  },
+  "treino_30": {
+   "Molde": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 782.5,
+     "treino_ms_p50": 0.002,
+     "treino_ms_p95": 0.006,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.27
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.8755,
+     "acerto_abstencao_conta_erro": 0.8755,
+     "aceita_validos": 0.8719,
+     "rejeita_invalidos": 0.8792,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 436.0,
+     "treino_ms_p50": 3.334,
+     "treino_ms_p95": 5.786,
+     "consulta_us_p50": 6.42,
+     "consulta_us_p95": 13.95
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.9286,
+     "acerto_abstencao_conta_erro": 0.9286,
+     "aceita_validos": 0.9083,
+     "rejeita_invalidos": 0.949,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 599.5,
+     "treino_ms_p50": 1.224,
+     "treino_ms_p95": 1.474,
+     "consulta_us_p50": 3.71,
+     "consulta_us_p95": 5.71
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.9698,
+     "acerto_abstencao_conta_erro": 0.9698,
+     "aceita_validos": 0.9396,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 516.0,
+     "treino_ms_p50": 0.913,
+     "treino_ms_p95": 1.115,
+     "consulta_us_p50": 4.42,
+     "consulta_us_p95": 6.42
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.6422,
+     "acerto_abstencao_conta_erro": 0.4151,
+     "aceita_validos": 0.2844,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0.625,
+     "bytes_modelo_mediana": 1409.5,
+     "treino_ms_p50": 12.063,
+     "treino_ms_p95": 20.593,
+     "consulta_us_p50": 54.15,
+     "consulta_us_p95": 93.17
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.6109,
+     "acerto_abstencao_conta_erro": 0.6109,
+     "aceita_validos": 0.6646,
+     "rejeita_invalidos": 0.5573,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 797.0,
+     "treino_ms_p50": 0.433,
+     "treino_ms_p95": 0.735,
+     "consulta_us_p50": 13.83,
+     "consulta_us_p95": 18.81
+    }
+   },
+   "Copia": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 630.0,
+     "treino_ms_p50": 0.002,
+     "treino_ms_p95": 0.003,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.19
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.5167,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.175,
+     "rejeita_invalidos": 0.8583,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 476.0,
+     "treino_ms_p50": 2.611,
+     "treino_ms_p95": 5.205,
+     "consulta_us_p50": 3.74,
+     "consulta_us_p95": 10.58
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.5036,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.0073,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 1004.0,
+     "treino_ms_p50": 1.221,
+     "treino_ms_p95": 1.567,
+     "consulta_us_p50": 1.77,
+     "consulta_us_p95": 2.93
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 1500.0,
+     "treino_ms_p50": 0.917,
+     "treino_ms_p95": 1.388,
+     "consulta_us_p50": 3.45,
+     "consulta_us_p95": 6.59
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5005,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.001,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 1146.5,
+     "treino_ms_p50": 3.205,
+     "treino_ms_p95": 9.583,
+     "consulta_us_p50": 11.06,
+     "consulta_us_p95": 31.59
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.6297,
+     "acerto_abstencao_conta_erro": 0.6297,
+     "aceita_validos": 0.5594,
+     "rejeita_invalidos": 0.7,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 629.0,
+     "treino_ms_p50": 0.513,
+     "treino_ms_p95": 0.916,
+     "consulta_us_p50": 14.64,
+     "consulta_us_p95": 20.53
+    }
+   },
+   "Lista": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 554.0,
+     "treino_ms_p50": 0.002,
+     "treino_ms_p95": 0.003,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.21
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.8125,
+     "acerto_abstencao_conta_erro": 0.7797,
+     "aceita_validos": 0.676,
+     "rejeita_invalidos": 0.949,
+     "afirma_estrutura": 0.9583,
+     "bytes_modelo_mediana": 585.0,
+     "treino_ms_p50": 2.72,
+     "treino_ms_p95": 5.509,
+     "consulta_us_p50": 10.85,
+     "consulta_us_p95": 29.0
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.9078,
+     "acerto_abstencao_conta_erro": 0.9078,
+     "aceita_validos": 0.8313,
+     "rejeita_invalidos": 0.9844,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 358.5,
+     "treino_ms_p50": 1.137,
+     "treino_ms_p95": 1.829,
+     "consulta_us_p50": 6.25,
+     "consulta_us_p95": 12.33
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.8583,
+     "acerto_abstencao_conta_erro": 0.8583,
+     "aceita_validos": 0.7167,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 453.0,
+     "treino_ms_p50": 0.783,
+     "treino_ms_p95": 1.17,
+     "consulta_us_p50": 7.66,
+     "consulta_us_p95": 14.12
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5193,
+     "acerto_abstencao_conta_erro": 0.1589,
+     "aceita_validos": 0.0385,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0.2917,
+     "bytes_modelo_mediana": 1105.5,
+     "treino_ms_p50": 7.187,
+     "treino_ms_p95": 11.715,
+     "consulta_us_p50": 70.69,
+     "consulta_us_p95": 114.05
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.5302,
+     "acerto_abstencao_conta_erro": 0.5302,
+     "aceita_validos": 0.9313,
+     "rejeita_invalidos": 0.1292,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 577.5,
+     "treino_ms_p50": 0.432,
+     "treino_ms_p95": 0.578,
+     "consulta_us_p50": 14.45,
+     "consulta_us_p95": 19.31
+    }
+   },
+   "Colado": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 418.5,
+     "treino_ms_p50": 0.002,
+     "treino_ms_p95": 0.003,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.21
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.5854,
+     "acerto_abstencao_conta_erro": 0.2958,
+     "aceita_validos": 0.3563,
+     "rejeita_invalidos": 0.8146,
+     "afirma_estrutura": 0.5,
+     "bytes_modelo_mediana": 498.0,
+     "treino_ms_p50": 2.17,
+     "treino_ms_p95": 3.711,
+     "consulta_us_p50": 3.87,
+     "consulta_us_p95": 9.04
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.5401,
+     "acerto_abstencao_conta_erro": 0.1583,
+     "aceita_validos": 0.174,
+     "rejeita_invalidos": 0.9062,
+     "afirma_estrutura": 0.2917,
+     "bytes_modelo_mediana": 603.5,
+     "treino_ms_p50": 0.862,
+     "treino_ms_p95": 1.098,
+     "consulta_us_p50": 2.14,
+     "consulta_us_p95": 3.46
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 945.0,
+     "treino_ms_p50": 0.542,
+     "treino_ms_p95": 0.681,
+     "consulta_us_p50": 2.45,
+     "consulta_us_p95": 3.46
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5062,
+     "acerto_abstencao_conta_erro": 0.1115,
+     "aceita_validos": 0.0677,
+     "rejeita_invalidos": 0.9448,
+     "afirma_estrutura": 0.2083,
+     "bytes_modelo_mediana": 788.0,
+     "treino_ms_p50": 2.882,
+     "treino_ms_p95": 6.453,
+     "consulta_us_p50": 12.78,
+     "consulta_us_p95": 30.36
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.5427,
+     "acerto_abstencao_conta_erro": 0.5427,
+     "aceita_validos": 0.699,
+     "rejeita_invalidos": 0.3865,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 460.0,
+     "treino_ms_p50": 0.419,
+     "treino_ms_p95": 0.64,
+     "consulta_us_p50": 13.26,
+     "consulta_us_p95": 16.87
+    }
+   }
+  },
+  "treino_60": {
+   "Molde": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1537.5,
+     "treino_ms_p50": 0.003,
+     "treino_ms_p95": 0.006,
+     "consulta_us_p50": 0.12,
+     "consulta_us_p95": 0.31
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.9219,
+     "acerto_abstencao_conta_erro": 0.9219,
+     "aceita_validos": 0.8927,
+     "rejeita_invalidos": 0.951,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1044.0,
+     "treino_ms_p50": 6.656,
+     "treino_ms_p95": 11.613,
+     "consulta_us_p50": 6.56,
+     "consulta_us_p95": 15.28
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.9724,
+     "acerto_abstencao_conta_erro": 0.9724,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 0.9448,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 593.5,
+     "treino_ms_p50": 2.422,
+     "treino_ms_p95": 2.933,
+     "consulta_us_p50": 3.82,
+     "consulta_us_p95": 5.69
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 1.0,
+     "acerto_abstencao_conta_erro": 1.0,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 516.0,
+     "treino_ms_p50": 1.639,
+     "treino_ms_p95": 2.031,
+     "consulta_us_p50": 4.41,
+     "consulta_us_p95": 6.31
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.6797,
+     "acerto_abstencao_conta_erro": 0.2286,
+     "aceita_validos": 0.3594,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0.3333,
+     "bytes_modelo_mediana": 2165.0,
+     "treino_ms_p50": 37.958,
+     "treino_ms_p95": 48.322,
+     "consulta_us_p50": 72.11,
+     "consulta_us_p95": 109.88
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.613,
+     "acerto_abstencao_conta_erro": 0.613,
+     "aceita_validos": 0.8562,
+     "rejeita_invalidos": 0.3698,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1580.0,
+     "treino_ms_p50": 0.842,
+     "treino_ms_p95": 1.025,
+     "consulta_us_p50": 13.5,
+     "consulta_us_p95": 18.0
+    }
+   },
+   "Copia": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1228.0,
+     "treino_ms_p50": 0.003,
+     "treino_ms_p95": 0.004,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.2
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.5229,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.2667,
+     "rejeita_invalidos": 0.7792,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 844.0,
+     "treino_ms_p50": 4.861,
+     "treino_ms_p95": 9.119,
+     "consulta_us_p50": 3.94,
+     "consulta_us_p95": 10.13
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.5094,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.026,
+     "rejeita_invalidos": 0.9927,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 1595.0,
+     "treino_ms_p50": 1.835,
+     "treino_ms_p95": 2.281,
+     "consulta_us_p50": 1.75,
+     "consulta_us_p95": 2.87
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 2936.0,
+     "treino_ms_p50": 1.341,
+     "treino_ms_p95": 1.812,
+     "consulta_us_p50": 3.05,
+     "consulta_us_p95": 4.3
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.501,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.0021,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 2272.0,
+     "treino_ms_p50": 13.917,
+     "treino_ms_p95": 26.108,
+     "consulta_us_p50": 27.19,
+     "consulta_us_p95": 49.24
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.6427,
+     "acerto_abstencao_conta_erro": 0.6427,
+     "aceita_validos": 0.6427,
+     "rejeita_invalidos": 0.6427,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1227.0,
+     "treino_ms_p50": 0.955,
+     "treino_ms_p95": 1.144,
+     "consulta_us_p50": 14.35,
+     "consulta_us_p95": 19.61
+    }
+   },
+   "Lista": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1055.5,
+     "treino_ms_p50": 0.003,
+     "treino_ms_p95": 0.003,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.21
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.9083,
+     "acerto_abstencao_conta_erro": 0.9083,
+     "aceita_validos": 0.8385,
+     "rejeita_invalidos": 0.9781,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 672.0,
+     "treino_ms_p50": 5.154,
+     "treino_ms_p95": 11.514,
+     "consulta_us_p50": 11.65,
+     "consulta_us_p95": 31.13
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.9854,
+     "acerto_abstencao_conta_erro": 0.9854,
+     "aceita_validos": 0.9885,
+     "rejeita_invalidos": 0.9823,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 369.0,
+     "treino_ms_p50": 1.928,
+     "treino_ms_p95": 2.281,
+     "consulta_us_p50": 6.5,
+     "consulta_us_p95": 9.9
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.987,
+     "acerto_abstencao_conta_erro": 0.987,
+     "aceita_validos": 0.974,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 480.0,
+     "treino_ms_p50": 1.432,
+     "treino_ms_p95": 1.935,
+     "consulta_us_p50": 7.78,
+     "consulta_us_p95": 12.21
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5068,
+     "acerto_abstencao_conta_erro": 0.0849,
+     "aceita_validos": 0.0135,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0.1667,
+     "bytes_modelo_mediana": 1943.5,
+     "treino_ms_p50": 17.967,
+     "treino_ms_p95": 22.249,
+     "consulta_us_p50": 81.65,
+     "consulta_us_p95": 131.77
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.5016,
+     "acerto_abstencao_conta_erro": 0.5016,
+     "aceita_validos": 0.9979,
+     "rejeita_invalidos": 0.0052,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1137.0,
+     "treino_ms_p50": 0.707,
+     "treino_ms_p95": 1.102,
+     "consulta_us_p50": 14.84,
+     "consulta_us_p95": 23.24
+    }
+   },
+   "Colado": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 800.0,
+     "treino_ms_p50": 0.004,
+     "treino_ms_p95": 0.005,
+     "consulta_us_p50": 0.14,
+     "consulta_us_p95": 0.37
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.6552,
+     "acerto_abstencao_conta_erro": 0.2458,
+     "aceita_validos": 0.501,
+     "rejeita_invalidos": 0.8094,
+     "afirma_estrutura": 0.375,
+     "bytes_modelo_mediana": 758.0,
+     "treino_ms_p50": 4.358,
+     "treino_ms_p95": 7.874,
+     "consulta_us_p50": 4.22,
+     "consulta_us_p95": 10.18
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.601,
+     "acerto_abstencao_conta_erro": 0.1609,
+     "aceita_validos": 0.3177,
+     "rejeita_invalidos": 0.8844,
+     "afirma_estrutura": 0.25,
+     "bytes_modelo_mediana": 778.0,
+     "treino_ms_p50": 1.683,
+     "treino_ms_p95": 2.123,
+     "consulta_us_p50": 2.28,
+     "consulta_us_p95": 3.89
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 1806.0,
+     "treino_ms_p50": 1.006,
+     "treino_ms_p95": 1.52,
+     "consulta_us_p50": 2.4,
+     "consulta_us_p95": 3.64
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5099,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.0302,
+     "rejeita_invalidos": 0.9896,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 1492.5,
+     "treino_ms_p50": 13.371,
+     "treino_ms_p95": 23.244,
+     "consulta_us_p50": 31.85,
+     "consulta_us_p95": 61.52
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.5568,
+     "acerto_abstencao_conta_erro": 0.5568,
+     "aceita_validos": 0.8615,
+     "rejeita_invalidos": 0.2521,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 919.0,
+     "treino_ms_p50": 0.759,
+     "treino_ms_p95": 0.951,
+     "consulta_us_p50": 13.16,
+     "consulta_us_p95": 15.83
+    }
+   }
+  },
+  "ruido_5": {
+   "Molde": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2834.5,
+     "treino_ms_p50": 0.007,
+     "treino_ms_p95": 0.022,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.27
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.9427,
+     "acerto_abstencao_conta_erro": 0.9427,
+     "aceita_validos": 0.949,
+     "rejeita_invalidos": 0.9365,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1134.0,
+     "treino_ms_p50": 12.034,
+     "treino_ms_p95": 21.2,
+     "consulta_us_p50": 6.49,
+     "consulta_us_p95": 14.23
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.9651,
+     "acerto_abstencao_conta_erro": 0.9651,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 0.9302,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 637.0,
+     "treino_ms_p50": 4.482,
+     "treino_ms_p95": 5.355,
+     "consulta_us_p50": 3.8,
+     "consulta_us_p95": 5.57
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.9984,
+     "acerto_abstencao_conta_erro": 0.9984,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 0.9969,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 680.0,
+     "treino_ms_p50": 3.067,
+     "treino_ms_p95": 3.689,
+     "consulta_us_p50": 4.31,
+     "consulta_us_p95": 5.96
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.8422,
+     "acerto_abstencao_conta_erro": 0.8422,
+     "aceita_validos": 0.6844,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2683.5,
+     "treino_ms_p50": 72.597,
+     "treino_ms_p95": 91.134,
+     "consulta_us_p50": 70.52,
+     "consulta_us_p95": 104.87
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.6042,
+     "acerto_abstencao_conta_erro": 0.6042,
+     "aceita_validos": 0.9437,
+     "rejeita_invalidos": 0.2646,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 3187.0,
+     "treino_ms_p50": 1.573,
+     "treino_ms_p95": 1.753,
+     "consulta_us_p50": 13.65,
+     "consulta_us_p95": 20.15
+    }
+   },
+   "Copia": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2458.0,
+     "treino_ms_p50": 0.006,
+     "treino_ms_p95": 0.007,
+     "consulta_us_p50": 0.11,
+     "consulta_us_p95": 0.19
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.5214,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.2677,
+     "rejeita_invalidos": 0.775,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 1164.0,
+     "treino_ms_p50": 9.726,
+     "treino_ms_p95": 18.612,
+     "consulta_us_p50": 3.84,
+     "consulta_us_p95": 9.82
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.5271,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.0833,
+     "rejeita_invalidos": 0.9708,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 2537.0,
+     "treino_ms_p50": 3.6,
+     "treino_ms_p95": 4.374,
+     "consulta_us_p50": 1.83,
+     "consulta_us_p95": 3.47
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 5877.0,
+     "treino_ms_p50": 2.542,
+     "treino_ms_p95": 3.068,
+     "consulta_us_p50": 3.01,
+     "consulta_us_p95": 4.05
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5042,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0.0083,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 4607.0,
+     "treino_ms_p50": 62.344,
+     "treino_ms_p95": 85.857,
+     "consulta_us_p50": 65.93,
+     "consulta_us_p95": 95.45
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.6193,
+     "acerto_abstencao_conta_erro": 0.6193,
+     "aceita_validos": 0.751,
+     "rejeita_invalidos": 0.4875,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2457.5,
+     "treino_ms_p50": 1.86,
+     "treino_ms_p95": 2.094,
+     "consulta_us_p50": 14.39,
+     "consulta_us_p95": 21.76
+    }
+   },
+   "Lista": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.5,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2269.5,
+     "treino_ms_p50": 0.007,
+     "treino_ms_p95": 0.008,
+     "consulta_us_p50": 0.1,
+     "consulta_us_p95": 0.2
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.8932,
+     "acerto_abstencao_conta_erro": 0.8932,
+     "aceita_validos": 0.8083,
+     "rejeita_invalidos": 0.9781,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 972.0,
+     "treino_ms_p50": 9.976,
+     "treino_ms_p95": 17.868,
+     "consulta_us_p50": 11.53,
+     "consulta_us_p95": 29.21
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.9271,
+     "acerto_abstencao_conta_erro": 0.9271,
+     "aceita_validos": 0.925,
+     "rejeita_invalidos": 0.9292,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 495.0,
+     "treino_ms_p50": 3.643,
+     "treino_ms_p95": 4.31,
+     "consulta_us_p50": 6.37,
+     "consulta_us_p95": 9.81
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.974,
+     "acerto_abstencao_conta_erro": 0.974,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 0.9479,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 593.0,
+     "treino_ms_p50": 2.599,
+     "treino_ms_p95": 2.816,
+     "consulta_us_p50": 7.54,
+     "consulta_us_p95": 10.41
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.5083,
+     "acerto_abstencao_conta_erro": 0.0422,
+     "aceita_validos": 0.0167,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0.0833,
+     "bytes_modelo_mediana": 3415.0,
+     "treino_ms_p50": 37.336,
+     "treino_ms_p95": 45.122,
+     "consulta_us_p50": 82.03,
+     "consulta_us_p95": 121.74
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.501,
+     "acerto_abstencao_conta_erro": 0.501,
+     "aceita_validos": 1,
+     "rejeita_invalidos": 0.0021,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 2434.5,
+     "treino_ms_p50": 1.396,
+     "treino_ms_p95": 1.739,
+     "consulta_us_p50": 14.78,
+     "consulta_us_p95": 25.3
+    }
+   },
+   "Colado": {
+    "memorizacao": {
+     "acerto_sem_abstencao": 0.4995,
+     "acerto_abstencao_conta_erro": 0.4995,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 0.999,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1436.5,
+     "treino_ms_p50": 0.007,
+     "treino_ms_p95": 0.01,
+     "consulta_us_p50": 0.1,
+     "consulta_us_p95": 0.19
+    },
+    "ngrama_bytes": {
+     "acerto_sem_abstencao": 0.6927,
+     "acerto_abstencao_conta_erro": 0.4755,
+     "aceita_validos": 0.5708,
+     "rejeita_invalidos": 0.8146,
+     "afirma_estrutura": 0.6667,
+     "bytes_modelo_mediana": 702.0,
+     "treino_ms_p50": 6.965,
+     "treino_ms_p95": 12.518,
+     "consulta_us_p50": 4.14,
+     "consulta_us_p95": 9.16
+    },
+    "ngrama_caracteres": {
+     "acerto_sem_abstencao": 0.6469,
+     "acerto_abstencao_conta_erro": 0.3198,
+     "aceita_validos": 0.451,
+     "rejeita_invalidos": 0.8427,
+     "afirma_estrutura": 0.4583,
+     "bytes_modelo_mediana": 928.5,
+     "treino_ms_p50": 2.571,
+     "treino_ms_p95": 3.374,
+     "consulta_us_p50": 2.26,
+     "consulta_us_p95": 3.71
+    },
+    "segmentacao_categorias": {
+     "acerto_sem_abstencao": 0.5,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 1,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 3217.0,
+     "treino_ms_p50": 1.658,
+     "treino_ms_p95": 2.122,
+     "consulta_us_p50": 2.37,
+     "consulta_us_p95": 3.23
+    },
+    "fusao_de_pares": {
+     "acerto_sem_abstencao": 0.499,
+     "acerto_abstencao_conta_erro": 0.0,
+     "aceita_validos": 0,
+     "rejeita_invalidos": 0.9979,
+     "afirma_estrutura": 0,
+     "bytes_modelo_mediana": 2499.0,
+     "treino_ms_p50": 36.454,
+     "treino_ms_p95": 53.986,
+     "consulta_us_p50": 38.92,
+     "consulta_us_p95": 66.04
+    },
+    "compressao_zlib": {
+     "acerto_sem_abstencao": 0.5531,
+     "acerto_abstencao_conta_erro": 0.5531,
+     "aceita_validos": 0.9333,
+     "rejeita_invalidos": 0.1729,
+     "afirma_estrutura": 1,
+     "bytes_modelo_mediana": 1844.5,
+     "treino_ms_p50": 1.409,
+     "treino_ms_p95": 1.705,
+     "consulta_us_p50": 13.33,
+     "consulta_us_p95": 17.72
+    }
+   }
+  }
+ },
+ "controle_falsa_estrutura": {
+  "ngrama_bytes": 0,
+  "ngrama_caracteres": 0,
+  "segmentacao_categorias": 0,
+  "fusao_de_pares": 0
+ },
+ "ambiente": {
+  "python": "3.13.18",
+  "sistema": "Linux",
+  "maquina": "x86_64",
+  "pico_rss_mib": 20.8
+ },
+ "sha256": {
+  "gerador.py": "8087bd0f0a4582a2281687d0651dd3ff2ea21ed0bc2edf48cf7b446576da4100",
+  "comparadores.py": "73c757730b47a1d98dde1815a34f552fa8e6f66d44a698ab16d558e62b9350fc",
+  "linha_de_base.py": "82edcf0ef8da7b62dbda7f9c690aa2a4e4563d15f0b46806444df48f21c4ba7e"
+ }
+}

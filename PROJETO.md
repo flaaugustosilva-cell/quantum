@@ -144,6 +144,10 @@ seus testes:
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
   `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`;
+- quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
+  `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
+  `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os
+  `tests/test_022*.py`, `tests/test_024_delegacao.py` e `tests/test_aviso_guardiao.py`; os três scripts da conta isolada em `ferramentas/`;
 - esta seção e **todos os arquivos de `docs/regras/`** (guardam o texto destas regras);
 - **Etapa 02, 02.0 (10/12/2026):** `manifesto_governanca.json` (SHA-256 de cada arquivo desta lista, de
   `CLAUDE.md`, `GEMINI.md`, `.claude/`, das sentinelas da suíte e do verificador), conferido por

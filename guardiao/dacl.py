@@ -2,7 +2,8 @@
 
 Etapa do ciclo: agir e verificar. Nível de autonomia: não muda nenhum nível; fecha o risco R1 (guardião falso).
 
-ÚNICO módulo do QUANTUM autorizado a importar `ctypes` (decisão do Flavio, 20/12/2026). Usa só estas funções do
+Um dos DOIS módulos do QUANTUM autorizados a importar `ctypes` (decisão do Flavio, 20/12/2026); o outro é
+`entrada_tela.py` (P12, 21/12/2026). A lista fechada fica em `auditoria_codigo._CTYPES_PERMITIDO`. Usa só estas funções do
 Windows, todas de leitura ou de permissão, nenhuma que rode programas:
   advapi32: LookupAccountNameW, ConvertSidToStringSidW, GetSecurityInfo, GetSecurityDescriptorDacl,
             ConvertStringSecurityDescriptorToSecurityDescriptorW, SetSecurityInfo

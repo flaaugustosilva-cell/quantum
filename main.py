@@ -3664,7 +3664,10 @@ class Nucleo:
         """Mostra o comando que a TEIA entende na frase (v113); nunca o executa."""
         if getattr(self, "sugestor_teia", None) is None:
             self.sugestor_teia = Sugestor()
-        sugestao = self.sugestor_teia.sugerir(entrada)
+        try:
+            sugestao = self.sugestor_teia.sugerir(entrada)
+        except Exception:  # a sugestão é opcional: um defeito nela nunca derruba o QUANTUM
+            sugestao = None
         if sugestao is not None:
             escrever(
                 f'TEIA: acho que você pediu o comando "{sugestao}". '

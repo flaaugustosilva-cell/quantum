@@ -25,6 +25,14 @@ FIXAS = {
     'Como está o meu computador?': 'sistema',
     'Bom dia!': None,
     'Xyzw qwerty plimp.': None,
+    'Qual é a sua versão?': 'versao',
+    'Mostra o seu status.': 'status',
+    'O antivírus está ligado?': 'seguranca',
+    'Audita o seu código.': 'auditar codigo',
+    'Quais provedores existem?': 'provedores',
+    'O que você sabe sobre mim?': 'fatos',
+    'Esse link é seguro? https://exemplo.com/a1': 'checar link https://exemplo.com/a1',
+    'Busca artigos científicos sobre fotossíntese.': 'artigos fotossíntese',
 }
 
 
@@ -37,7 +45,8 @@ class TestSugestor(unittest.TestCase):
             self.assertEqual(self.s.sugerir(frase), esperado, frase)
 
     def test_entradas_estranhas_nao_sugerem(self):
-        for entrada in (None, '', '   ', 42, 'a' * (teia_sugestao.MAX_FRASE + 1)):
+        for entrada in (None, '', '   ', 42, 'a' * (teia_sugestao.MAX_FRASE + 1),
+                        'compare as versões 1,2,3', 'custa 10,000,000'):
             self.assertIsNone(self.s.sugerir(entrada))
 
     def test_so_sugere_comandos_da_lista(self):
@@ -103,6 +112,20 @@ class TestNucleo(unittest.TestCase):
                       'Nada foi executado', texto)
         # A sugestão não roda o comando: a frase vai ao modelo como sem a TEIA.
         self.assertNotIn('Triagem', texto)
+        falso.assert_called_once()
+
+    def test_numero_estranho_nao_derruba(self):
+        self.nucleo.processar('teia ligado')
+        ctx, falso = self.modelo()
+        with ctx:
+            self.assertTrue(self.nucleo.processar('compare as versões 1,2,3'))
+        falso.assert_called_once()
+
+    def test_defeito_na_sugestao_nao_derruba(self):
+        self.nucleo.processar('teia ligado')
+        ctx, falso = self.modelo()
+        with ctx, patch.object(teia_sugestao.Sugestor, 'sugerir', side_effect=RuntimeError('x')):
+            self.assertTrue(self.nucleo.processar('Mostra o seu status.'))
         falso.assert_called_once()
 
     def test_conversa_nao_mostra_nada(self):

@@ -559,7 +559,12 @@ class Sugestor:
             return None
         if self._leitor is None:
             self._leitor = Leitor(list(self._pares))
-        resposta = self._leitor.interpretar(frase.strip())
+        try:
+            resposta = self._leitor.interpretar(frase.strip())
+        except (ArithmeticError, ValueError):
+            # Ex.: "1,2,3" vira Fraction('1.2.3') na leitura de números da cópia. A sugestão
+            # nunca pode derrubar o QUANTUM: sem leitura, não há sugestão.
+            return None
         if resposta is None or resposta == CONVERSA:
             return None
         nome = max((c for c in COMANDOS_SUGERIDOS if resposta == c or resposta.startswith(c + ' ')),

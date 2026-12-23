@@ -81,6 +81,9 @@ public final class Interprete {
             return h == null ? falta("Para que horas é o alarme? Por exemplo: alarme às 7h30.") : Pedido.de(Tipo.ALARME, h[0], h[1]);
         }
 
+        if (n.matches("(?:(?:quero|vou|vamos|bora) )?(?:estudar|continuar (?:os |meus |os meus )?estudos|continuar estudando)(?: agora| hoje)?"
+                + "|(?:(?:abr(?:ir|e|a)|ir (?:para|pra)|entrar na) )?(?:o |a |na |minha |meu )?(?:app (?:da )?)?(?:universidade(?: pessoal)?|meus estudos|trilha(?: de aprendizagem)?)")) return Pedido.de(Tipo.ESTUDAR);
+
         m = AVISOS.matcher(n);
         if (m.find()) {
             String verbo = m.group(1) == null ? "" : m.group(1);

@@ -33,6 +33,7 @@ import java.util.Locale;
  */
 final class Aparelho {
     static final int PEDIR_CONTATO = 2;
+    static final String UNIVERSIDADE = "https://flaaugustosilva-cell.github.io/universidade-pessoal-app/#estudar";
 
     /** Ação pronta para mostrar no cartão. */
     static final class Acao {
@@ -66,7 +67,7 @@ final class Aparelho {
                 return p.texto;
             default:
                 return "Eu entendo pedidos como:\n"
-                        + "• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n"
+                        + "• estudar\n• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n"
                         + "• ligar para 190\n• mandar mensagem dizendo já chego\n• rota para a rodoviária\n• pesquisar previsão do tempo\n"
                         + "• agendar dentista amanhã às 15h\n• ver as notificações, resumir as notificações\n• abrir a notificação do WhatsApp, limpar as notificações\n• responder a Ana no WhatsApp: chego em 10 minutos\n• bateria, que horas são, espaço livre\n\n"
                         + "Qualquer outra frase vira uma pergunta para a IA. Antes de agir ou enviar, eu mostro o que vou fazer e espero seu toque.";
@@ -87,6 +88,8 @@ final class Aparelho {
                 return new Acao("Abrir o app " + nomes.get(i) + "\n(" + r.activityInfo.packageName + ")", new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                         .setComponent(new ComponentName(r.activityInfo.packageName, r.activityInfo.name)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             }
+            case ESTUDAR:
+                return new Acao("Abrir a Universidade, com o progresso que já está neste celular.", null);
             case AJUSTES:
                 if (p.texto.equals("internet")) return new Acao("Abrir o painel de internet", new Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY));
                 if (p.texto.equals("bluetooth")) return new Acao("Abrir os ajustes de Bluetooth", new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
@@ -144,6 +147,7 @@ final class Aparelho {
     /** Executa depois do toque em "Fazer". Devolve o texto do resultado. */
     String executar(Pedido p, Acao a) {
         try {
+            if (p.tipo == Pedido.Tipo.ESTUDAR) return estudar();
             if (p.tipo == Pedido.Tipo.LANTERNA) return lanterna(p.a == 1);
             if (p.tipo == Pedido.Tipo.VOLUME) {
                 ((AudioManager) tela.getSystemService(Context.AUDIO_SERVICE)).adjustStreamVolume(AudioManager.STREAM_MUSIC,
@@ -157,6 +161,36 @@ final class Aparelho {
             return "Não achei no celular um app que faça isso.";
         } catch (CameraAccessException | RuntimeException e) {
             return "O Android não deixou fazer isso agora.";
+        }
+    }
+
+    /**
+     * O progresso dos estudos mora no Chrome, onde o App foi instalado. Por isso a Universidade abre pelo App instalado ou pelo
+     * Chrome, e nunca dentro de uma janela própria, que começaria do zero.
+     */
+    String estudar() {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(UNIVERSIDADE)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        String app = null;
+        String chrome = null;
+        for (ResolveInfo r : tela.getPackageManager().queryIntentActivities(i, PackageManager.MATCH_ALL)) {
+            String pacote = r.activityInfo.packageName;
+            if (pacote.startsWith("org.chromium.webapk.")) app = pacote;
+            else if (pacote.equals("com.android.chrome")) chrome = pacote;
+        }
+        for (String pacote : new String[] {app, chrome}) {
+            if (pacote == null) continue;
+            try {
+                tela.startActivity(new Intent(i).setPackage(pacote));
+                return "Abri a Universidade.";
+            } catch (android.content.ActivityNotFoundException | SecurityException e) {
+                // tenta o próximo
+            }
+        }
+        try {
+            tela.startActivity(i);
+            return "Abri a Universidade no seu navegador. Se o progresso não aparecer, abra pelo ícone do App, onde você costuma estudar.";
+        } catch (android.content.ActivityNotFoundException | SecurityException e) {
+            return "Não achei um navegador para abrir a Universidade.";
         }
     }
 

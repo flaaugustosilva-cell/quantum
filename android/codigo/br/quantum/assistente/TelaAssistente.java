@@ -110,6 +110,8 @@ public final class TelaAssistente extends Activity {
             return true;
         });
         findViewById(R.id.falar).setOnClickListener(v -> falar());
+        // O botão diz o que faz e só abre uma tela: o próprio toque já é o "Fazer".
+        findViewById(R.id.estudar).setOnClickListener(v -> quantum(aparelho.estudar()));
         findViewById(R.id.ajustes).setOnClickListener(v -> ajustes());
         findViewById(R.id.cancelar).setOnClickListener(v -> {
             Runnable r = aoCancelar;

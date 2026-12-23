@@ -1,6 +1,6 @@
 # QUANTUM no Android: agir nos apps (desenho, 22/12/2026)
 
-**Estado:** o Flavio escolheu o caminho A (22/12/2026). Programado na 0.5; falta o teste no celular. O B não foi programado.
+**Estado:** o Flavio escolheu o caminho A (22/12/2026). Programado na 0.5; funcionou no celular dele em 23/12/2026. O B não foi programado.
 **O que já vale:** ele quer que o QUANTUM aja nos apps, só com o sim dele antes de cada ação.
 
 ## Dois jeitos de agir

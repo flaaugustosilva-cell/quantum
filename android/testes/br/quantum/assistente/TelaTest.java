@@ -311,6 +311,35 @@ public class TelaTest {
         assertEquals(1, respostas().size());
     }
 
+    private static void navegador(String pacote) {
+        android.content.pm.ActivityInfo a = new android.content.pm.ActivityInfo();
+        a.packageName = pacote;
+        a.name = pacote + ".Tela";
+        a.exported = true;
+        a.applicationInfo = new android.content.pm.ApplicationInfo();
+        a.applicationInfo.packageName = pacote;
+        android.content.pm.ResolveInfo r = new android.content.pm.ResolveInfo();
+        r.activityInfo = a;
+        shadowOf(RuntimeEnvironment.getApplication().getPackageManager()).addResolveInfoForIntent(
+                new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Aparelho.UNIVERSIDADE)).addCategory(Intent.CATEGORY_BROWSABLE), r);
+    }
+
+    @Test public void estudarAbreOndeOProgressoMora() {
+        navegador("org.outro.navegador");
+        navegador("com.android.chrome");
+        abrir(new Intent());
+        pedir("estudar");
+        assertTrue(cartao().contains("Universidade"));
+        assertNull(saiu());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals("com.android.chrome", saiu().getPackage());
+        navegador("org.chromium.webapk.abc");
+        tela.findViewById(R.id.estudar).performClick();
+        Intent i = saiu();
+        assertEquals("org.chromium.webapk.abc", i.getPackage());
+        assertEquals(Aparelho.UNIVERSIDADE, i.getDataString());
+    }
+
     @Test public void resumoCanceladoNaoAcompanhaAPerguntaSeguinte() {
         ligarIa();
         liberarAvisos();

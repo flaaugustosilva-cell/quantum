@@ -21,6 +21,13 @@
             android:textSize="22sp"
             android:textStyle="bold" />
         <Button
+            android:id="@+id/estudar"
+            style="@style/BotaoLeve"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:contentDescription="Estudar na Universidade"
+            android:text="Estudar" />
+        <Button
             android:id="@+id/ajustes"
             style="@style/BotaoLeve"
             android:layout_width="wrap_content"

@@ -99,6 +99,8 @@ public class InterpreteTest {
         }
         tipo(Tipo.FALTA, "responder a Mari", "responder a Ana, João e Pedro: já chego", "responder a Mari: " + "a".repeat(1001));
         tipo(Tipo.PERGUNTA, "responda a pergunta: qual a capital da França?", "responda o que é fotossíntese", "Responda o que é um buraco negro, em uma frase", "responda a estas perguntas: 1 e 2", "responda a uma pergunta: por quê?", "responda para mim: quanto é 2 mais 2", "responda em uma frase: o que é átomo?", "como responder a uma crítica?");
+        tipo(Tipo.ESTUDAR, "estudar", "quero estudar", "Abrir a Universidade", "continuar meus estudos", "vamos estudar agora", "abrir a trilha");
+        tipo(Tipo.PERGUNTA, "como estudar melhor?", "o que é uma universidade?");
         tipo(Tipo.PERGUNTA, "como desativar notificações no Android?", "o que são notificações push");
         assertEquals("Token [código escondido]", Aviso.semCodigo("Token 1234"));
         assertEquals("G-", Aviso.semCodigo("G-"));

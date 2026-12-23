@@ -561,6 +561,28 @@ public class TelaTest {
         assertFalse(f.exists());
     }
 
+    @Test public void conversaNaoSeguraAAtualizacao() throws Exception {
+        java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", RuntimeEnvironment.getApplication().getCacheDir());
+        java.nio.file.Files.write(f.toPath(), new byte[] {1, 2, 3});
+        abrir(new Intent());
+        tela.guardarAtualizacao(f, 99);
+        pedir("ligar para 190");
+        tela.onStop();
+        Atualizador.FILA.submit(() -> {}).get();
+        assertTrue("cartão aberto segura", f.exists());
+        tela.onStart();
+        tela.findViewById(R.id.cancelar).performClick();
+        tela.onStop();
+        Atualizador.FILA.submit(() -> {}).get();
+        assertFalse("sem nada a perder, entrega ao Android", f.exists());
+    }
+
+    @Test public void respostaDaIaSemAsteriscos() {
+        CharSequence r = TextoRico.montar("# Resumo\n1. **Google – “Dados”**\n   - **Ação:** ver\n* 2 * 3 = 6 e 2**3");
+        assertEquals("Resumo\n1. Google – “Dados”\n   • Ação: ver\n• 2 * 3 = 6 e 2**3", r.toString());
+        assertEquals(3, ((android.text.Spanned) r).getSpans(0, r.length(), android.text.style.StyleSpan.class).length);
+    }
+
     @Test public void avisaUmaVezQueAtualizou() {
         android.content.Context c = RuntimeEnvironment.getApplication();
         assertNull("instalação nova não é atualização", new Atualizador(c).acabouDeAtualizar());

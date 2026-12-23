@@ -102,7 +102,10 @@ final class Ponte {
                 lista.put(new JSONObject().put("papel", m.minha ? "estudante" : "quantum").put("texto", m.texto));
             }
             JSONObject corpo = new JSONObject().put("versao", "qp/1").put("mensagens", lista);
-            if (trecho != null) corpo.put("contexto", new JSONObject().put("trecho", trecho));
+            // Contexto vazio diz à ponte que é conversa livre, sem tom de aula.
+            JSONObject contexto = new JSONObject();
+            if (trecho != null) contexto.put("trecho", trecho);
+            corpo.put("contexto", contexto);
             JSONObject r = chamar("POST", "/v1/conversa", corpo.toString());
             String t = r.optString("resposta", "").trim();
             if (t.isEmpty()) throw new Falha("A ponte respondeu sem texto.");

@@ -53,7 +53,6 @@ public final class TelaAssistente extends Activity {
     private Atualizador atualizador;
     private File atualizacao;
     private long versaoPronta;
-    private boolean atualizacaoPedida;
     private boolean procurando;
     private static final long INTERVALO_MS = 6 * 3600_000L;
     private static long ultimaBusca;
@@ -542,8 +541,9 @@ public final class TelaAssistente extends Activity {
                 }
                 // Resposta sobre a tela não é falada: pode haver gente por perto.
                 if (junto != null) sensivel = true;
-                if (!sensivel) quantum(texto);
-                else linha("QUANTUM", texto);
+                CharSequence mostrado = certo ? TextoRico.montar(texto) : texto;
+                if (!sensivel) quantum(mostrado);
+                else linha("QUANTUM", mostrado);
             });
         });
     }
@@ -570,12 +570,12 @@ public final class TelaAssistente extends Activity {
         cartao.setVisibility(View.GONE);
     }
 
-    private TextView quantum(String t) {
-        dizer(t);
+    private TextView quantum(CharSequence t) {
+        dizer(t.toString());
         return linha("QUANTUM", t);
     }
 
-    private TextView linha(String quem, String t) {
+    private TextView linha(String quem, CharSequence t) {
         TextView v = new TextView(this);
         boolean minha = quem.equals("Você");
         int dp = (int) getResources().getDisplayMetrics().density;
@@ -682,7 +682,6 @@ public final class TelaAssistente extends Activity {
     /** Ao abrir, procura em silêncio, no máximo a cada {@link #INTERVALO_MS}. Pelos Ajustes, conta o que achou. */
     private void procurarAtualizacao(boolean pedida) {
         if (atualizacao != null) {
-            atualizacaoPedida |= pedida;
             if (pedida) quantum("A versão nova já está pronta. Ela entra quando você sair do app.");
             return;
         }
@@ -720,9 +719,8 @@ public final class TelaAssistente extends Activity {
                 procurando = false;
                 if (isDestroyed()) return;
                 if (pronto != null) {
-                    atualizacao = pronto;
-                    versaoPronta = versao;
-                    atualizacaoPedida = pedida;
+                    guardarAtualizacao(pronto, versao);
+                    if (!pedida) linha("QUANTUM", "Tem versão nova pronta. Ela entra quando você sair do app, e a conversa desta tela é apagada nessa hora.");
                 }
                 // Não atropela um cartão aberto nem o texto que ele trouxe da tela.
                 if (precisaLiberar && confirmar == null && anexo == null) {
@@ -735,6 +733,12 @@ public final class TelaAssistente extends Activity {
         });
     }
 
+    /** Ele foi avisado de que a conversa se apaga; por isso ela não segura mais a troca. */
+    void guardarAtualizacao(File pronto, long versao) {
+        atualizacao = pronto;
+        versaoPronta = versao;
+    }
+
     private void abrirOuAvisar(Intent i) {
         try {
             startActivity(i);
@@ -745,13 +749,13 @@ public final class TelaAssistente extends Activity {
 
     /**
      * Instala só quando ele sai do app, porque a troca fecha o QUANTUM e apaga a conversa. Espera se há algo a perder:
-     * conversa, texto digitado, cartão aberto ou tela só apagada. Se ele pediu nos Ajustes, a conversa não segura.
+     * texto digitado, cartão aberto ou tela só apagada. A conversa não segura: o aviso já disse que ela se apaga.
      */
     private void instalarSePronto() {
         File f = atualizacao;
         PowerManager energia = (PowerManager) getSystemService(POWER_SERVICE);
         if (f == null || ocupado || esperandoRetorno || permitido != null || confirmar != null || anexo != null || isChangingConfigurations()
-                || !energia.isInteractive() || entrada.getText().length() > 0 || (!atualizacaoPedida && conversa.anteriores() > 0)) return;
+                || !energia.isInteractive() || entrada.getText().length() > 0) return;
         long versao = versaoPronta;
         atualizacao = null;
         Atualizador.FILA.execute(() -> {

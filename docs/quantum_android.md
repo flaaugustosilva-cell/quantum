@@ -71,7 +71,7 @@ grande; impacto alto.
   `flaaugustosilva-cell.github.io/universidade-pessoal-app/android/`. Só esse endereço, por HTTPS, sem enviar dado nenhum.
 - Só aceita instalador com o SHA-256 anunciado, o mesmo pacote, a mesma assinatura e versão maior. O Android confere a
   assinatura de novo.
-- Instala quando o Flavio sai do app e não há conversa, texto digitado nem cartão aberto. No Android 12 ou mais novo pede
+- Instala quando o Flavio sai do app e não há texto digitado nem cartão aberto; antes, avisa que a conversa da tela se apaga (0.10). No Android 12 ou mais novo pede
   para dispensar o toque; se o sistema exigir, aparece um cartão. Depois de 3 recusas da mesma versão, só tenta a pedido.
 - Duas permissões novas: instalar apps (o Flavio libera uma vez) e atualizar sem toque (automática).
 - Publicar cada versão no GitHub público precisa do sim do Flavio. Ele autorizou da 0.3 à 0.6, uma de cada vez (22 e 23/12/2026).

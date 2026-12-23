@@ -128,5 +128,5 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 - v117: aprovada; tira os detalhes do pedido (data, hora, nome, lugar), F1 de 72,5. [Relatório](auditoria117/RELATORIO.md).
 - v118: aprovada; aprende com a correção de quem usa, sem esquecer (54,6% para 77,8%, teto 79,5%). [Relatório](auditoria118/RELATORIO.md).
 - v119: negativa por um portão; escreve frases naturais sem perder detalhe, mas às vezes inventa um. [Relatório](auditoria119/RELATORIO.md).
-- v120: aberta; o 1º candidato lê o tipo da mensagem do Flavio com 75,0% de acerto, reprovado por um portão. O 2º espera frases novas. [Relatório](auditoria120/RELATORIO.md).
+- v120: aprovada no 2º candidato; reconhece o tipo da mensagem do Flavio em 76,9% de 458 frases novas. [Relatório](auditoria120/RELATORIO.md).
 - v121: os pedidos do QUANTUM com tudo isso junto.

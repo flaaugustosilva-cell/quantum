@@ -12,28 +12,30 @@
   "escopo": "treinar sozinha com português natural: textos públicos de licença livre, só em teia/, nada no QUANTUM nem no main",
   "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
  },
- "versao_concluida": 119,
- "proxima_versao": 120,
+ "versao_concluida": 120,
+ "proxima_versao": 121,
  "fase": "lote v117 a v121",
- "status": "v120: primeiro candidato reprovado no portão 2 (vantagem sobre o Bayes de 4,7 pontos, intervalo de -0,4 a 10,6); acerto de 75,0%",
- "candidatos_usados": 1,
+ "status": "v120 aprovada no segundo candidato: 76,9% em 458 mensagens novas do Flavio (Bayes 69,9%)",
+ "candidatos_usados": 2,
  "protocolo": {
   "caminho": "auditoria120/PROTOCOLO.md",
   "commit": "fe15c0a",
-  "mudanca_antes_da_prova": "9711ed9"
+  "mudanca_antes_da_prova": "9711ed9",
+  "adendo": "f94152e"
  },
  "candidato": {
   "caminho": "teia1200.py",
-  "commit": "9711ed9",
-  "sha256": "5b6c7ff30c77eca1ec882e1cbc12a76b96101c8c7957280fa3ba3cafdf10f355"
+  "commit": "f94152e",
+  "sha256": "c565e436c43cd1c0966f4954e8e9743b02684a8536464282f9ed3891783e95d7",
+  "primeiro": "9711ed9"
  },
  "portao_tecnico": "aprovado",
- "portao_cientifico": "reprovado: candidato 1 no portão 2; segundo candidato espera frases novas",
- "testes_nativos_aprovados": 436,
- "testes_python_aprovados": 430,
+ "portao_cientifico": "aprovado no candidato 2; candidato 1 reprovado no portão 2",
+ "testes_nativos_aprovados": 437,
+ "testes_python_aprovados": 431,
  "testes_python_ignorados": 6,
  "ultimo_relatorio": "auditoria120/RELATORIO.md",
- "proxima_acao": "v120: segundo candidato só com frases novas do Flavio (exportação do Gemini); a v121 espera. Se a v120 fechar negativa, o lote para",
+ "proxima_acao": "v121 (pedidos do QUANTUM com tudo junto): falta uma prova com pedidos reais do Flavio ao QUANTUM",
  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
  "versoes_anteriores": {
   "101": {
@@ -272,9 +274,26 @@
    "candidatos_usados": 2,
    "portao_cientifico": "reprovado: candidato 1 no portão 3; candidato 2 no portão 7 em francês",
    "ultimo_relatorio": "auditoria119/RELATORIO.md"
+  },
+  "120": {
+   "protocolo": {
+    "caminho": "auditoria120/PROTOCOLO.md",
+    "commit": "fe15c0a",
+    "mudanca_antes_da_prova": "9711ed9",
+    "adendo": "f94152e"
+   },
+   "candidato": {
+    "caminho": "teia1200.py",
+    "commit": "f94152e",
+    "sha256": "c565e436c43cd1c0966f4954e8e9743b02684a8536464282f9ed3891783e95d7",
+    "primeiro": "9711ed9"
+   },
+   "candidatos_usados": 2,
+   "portao_cientifico": "aprovado no candidato 2; candidato 1 reprovado no portão 2",
+   "ultimo_relatorio": "auditoria120/RELATORIO.md"
   }
  },
- "resultados_negativos_seguidos": 1,
+ "resultados_negativos_seguidos": 0,
  "lotes_anteriores": [
   {
    "versoes": "v115",

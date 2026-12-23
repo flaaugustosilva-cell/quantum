@@ -1,5 +1,7 @@
 # v120 — entender o português do Flavio com poucas frases (relatório)
 
+**A v120 foi aprovada no segundo candidato (fim deste relatório).** Primeiro candidato:
+
 **Resultado: primeiro candidato reprovado, por um portão e por pouco.** Acertou 75,0% das 236 frases guardadas e
 superou a estrutura da v116 e a regra escrita à mão, mas a vantagem sobre o Bayes complementar não ficou provada:
 4,7 pontos, com intervalo de −0,4 a 10,6. O portão exigia limite inferior acima de zero.
@@ -41,3 +43,35 @@ Protocolo: [PROTOCOLO.md](PROTOCOLO.md), registrado antes de abrir a prova. O se
 
 Técnico: suíte da TEIA com 436 testes nas duas modalidades (6 ignorados na de Python puro). Recontagem:
 [revisao_separada.py](revisao_separada.py) e [revisao.log](revisao.log).
+
+---
+
+# Segundo candidato
+
+**Resultado: aprovado nos seis portões, sem mudar nenhum.** Com as mensagens do Flavio ao Gemini, a TEIA acertou
+76,9% de 458 frases novas e a vantagem sobre o Bayes ficou provada. A v120 fecha como aprovada.
+
+Adendo: fim do [PROTOCOLO.md](PROTOCOLO.md), registrado antes de abrir a prova nova. Treino com 1.283 frases.
+
+| Quem lê | Acerto | Média por tipo | Diferença para a v120 (intervalo de 95%) |
+|---|---|---|---|
+| **v120** | **76,9%** (72,9 a 80,6) | **70,2%** | |
+| Bayes complementar | 69,9% | 62,3% | +7,0 (3,1 a 10,7) |
+| Receita da v116, mesmas frases | 69,7% | 63,2% | +7,2 (3,7 a 10,9) |
+| Regra escrita à mão | 61,1% | 52,4% | +15,7 (11,1 a 20,5) |
+| Sempre `perguntar` | 46,1% | 16,7% | |
+| Rótulos embaralhados | 29,5% | 19,1% | |
+
+- **"Não sei":** responde 58,5% das frases e erra 11,9% delas (limite 15%).
+- **Custo:** treino de 17,4 s, resposta em 0,14 ms (p95), 130 KB no disco, 6 MB de memória. Salvo e reaberto, responde igual; `PYTHONHASHSEED` 1 e 2 iguais.
+- **Mais frases ajudam:** 66,8% com 300, 70,7% com 600, 74,9% com 900 e 76,9% com 1.283.
+- **Por tipo:** `perguntar` 185 de 211, `criar` 61 de 81, `contar` 46 de 65, `mudar` 29 de 43, `seguir` 11 de 15 e
+  `trabalho` 20 de 43. Pergunta sobre o projeto ainda é o ponto fraco: 16 viraram pergunta de assunto.
+
+## Limites
+
+Valem os do primeiro candidato. Os rótulos são só meus e quase metade da prova é de um tipo só, por isso a média por
+tipo (70,2%) é a leitura mais justa. As duas provas têm frases de origens diferentes: 75,0% e 76,9% não medem o ganho
+de um candidato para o outro. Acertar o tipo da mensagem não é responder nem conversar.
+
+Recontagem: `revisao_separada.py 2` e [revisao2.log](revisao2.log). Testes: 437 nas duas modalidades.

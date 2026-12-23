@@ -1,0 +1,63 @@
+u01-aula/refracao
+  pedido: Complete a frase com suas palavras. O lápis pode parecer dobrado porque a luz
+  TEIA: Dependendo de onde você olha, ele pode parecer dobrado ou deslocado. Para enxergar o lápis, seus olhos recebem a luz que vem dele.
+
+u01-aula/explique
+  pedido: Conte o seu exemplo. Que outra conclusão também seria possível? 
+  TEIA: Outra pessoa pode observar nas mesmas condições e comparar com o seu relato. Memória ou mentira também são possíveis em outros casos, mas nada aqui aponta para elas.
+
+u01-relato-causa/justifique
+  pedido: Escolha um dos relatos. Em uma frase, explique por que ele descreve, conclui ou faz as duas coisas. 
+  TEIA: Uma observação descreve o que você percebeu ou mediu, e em que condições. Qual ajuda a explicar por que duas pessoas descrevem detalhes diferentes da mesma foto?
+
+u01-fontes/ml-resultado
+  pedido: Qual foi a diferença entre sua estimativa e a medida? Escreva o valor e a unidade. Se acertou, escreva zero. 
+  TEIA: (não fez)
+
+u01-fontes/acrescentou
+  pedido: O que a medida mostrou? Ela confirmou ou contrariou sua primeira impressão? 
+  TEIA: (não fez)
+
+u01-laboratorio/previsao
+  pedido: O que você espera ver se a hipótese 1 estiver certa? E se for a 2? 
+  TEIA: Isso é uma previsão: o que deve aparecer se a ideia estiver certa. Previsão: O que você espera observar se a hipótese estiver certa. "Fora da água ele continua torto"
+
+u01-laboratorio/seco
+  pedido: Registro 1. Copo vazio: descreva os contornos do lápis. 
+  TEIA: (não fez)
+
+u01-laboratorio/agua
+  pedido: Registro 2. Com água, do mesmo lugar: o que mudou na aparência? 
+  TEIA: (não fez)
+
+u01-laboratorio/lado
+  pedido: Registro 3. De outro lugar: o que mudou? Se nada mudou, escreva isso. 
+  TEIA: (não fez)
+
+u01-laboratorio/regua
+  pedido: Registro 4. Fora da água, na régua: como está o alinhamento? 
+  TEIA: (não fez)
+
+u01-laboratorio/conclusao
+  pedido: Qual hipótese os seus registros apoiam? O que este teste não conseguiu mostrar? 
+  TEIA: (não fez)
+
+u01-sintese/sintese
+  pedido: O que você pensava antes? O que mudou? Se manteve sua ideia, explique por quê. 
+  TEIA: Para decidir se o lápis mudou fisicamente, convém obter uma medida da sua forma por outro procedimento. Compare o que você pensava com o que registrou.
+
+u01-sintese/defesa
+  pedido: Um amigo diz: "esta foto da dobra prova que o lápis entortou". Você concorda? Use duas observações e diga o que a foto não consegue mostrar. 
+  TEIA: Diga o que chegou aos seus sentidos, o que você percebeu e o que concluiu. Se a foto mostrar o desalinhamento, isso indica que o padrão pode ser registrado por outro detector.
+
+u01-sintese/atencao-experiencia
+  pedido: Duas pessoas honestas contam a mesma cena de jeitos diferentes. Explique como a atenção e a experiência anterior podem causar isso, com um exemplo seu. 
+  TEIA: Outra pessoa pode observar nas mesmas condições e comparar com o seu relato. Qual ajuda a explicar por que duas pessoas descrevem detalhes diferentes da mesma foto?
+
+u01-sintese/duvida
+  pedido: O que você ainda não conseguiria explicar com segurança? Se não tiver dúvida, diga o que investigaria a seguir. 
+  TEIA: Ainda sem explicação: o que você acha que aconteceu? Diga o que chegou aos seus sentidos, o que você percebeu e o que concluiu.
+
+u01-sintese/idiomas
+  pedido: Quer treinar idiomas? Escreva "It looks bent" (parece torto) e diga a diferença entre looks (parece) e is (é). 
+  TEIA: "Parece torto" descreve a aparência. Inglês: I see a pencil. (Eu vejo um lápis.) It looks bent. (Ele parece torto.) Is it really bent? (Ele está mesmo torto?) Em looks bent, a palavra looks marca aparência.

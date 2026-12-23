@@ -15,7 +15,7 @@
  "versao_concluida": 120,
  "proxima_versao": 121,
  "fase": "lote v117 a v121",
- "status": "v120 aprovada no segundo candidato: 76,9% em 458 mensagens novas do Flavio (Bayes 69,9%)",
+ "status": "v120 aprovada no segundo candidato: 76,9% em 458 mensagens novas do Flavio (Bayes 69,9%); v122 (estudante, pedido direto) reprovada: 6 de 15 na M01.U01, igual ao acaso",
  "candidatos_usados": 2,
  "protocolo": {
   "caminho": "auditoria120/PROTOCOLO.md",
@@ -31,8 +31,8 @@
  },
  "portao_tecnico": "aprovado",
  "portao_cientifico": "aprovado no candidato 2; candidato 1 reprovado no portão 2",
- "testes_nativos_aprovados": 437,
- "testes_python_aprovados": 431,
+ "testes_nativos_aprovados": 444,
+ "testes_python_aprovados": 438,
  "testes_python_ignorados": 6,
  "ultimo_relatorio": "auditoria120/RELATORIO.md",
  "proxima_acao": "v121 (pedidos do QUANTUM com tudo junto): falta uma prova com pedidos reais do Flavio ao QUANTUM",
@@ -291,9 +291,27 @@
    "candidatos_usados": 2,
    "portao_cientifico": "aprovado no candidato 2; candidato 1 reprovado no portão 2",
    "ultimo_relatorio": "auditoria120/RELATORIO.md"
+  },
+  "122": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-23T17:51:02Z",
+    "texto": "quero colocar a TEIA para fazer o módulo 1 unidade 1 completo de teste para ver seu desempenho e usar todos os artigos disponíveis para treinar"
+   },
+   "protocolo": {
+    "caminho": "auditoria122/PROTOCOLO.md",
+    "commit": "4821ab9"
+   },
+   "candidato": {
+    "caminho": "teia1220.py",
+    "sha256": "a23a82b8fef17f17b3ed190c25a7059624fcb430c1e1d68351dad864409b6a64"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "reprovado: 6 de 15 na M01.U01 (acaso 6; meta 10)",
+   "ultimo_relatorio": "auditoria122/RELATORIO.md"
   }
  },
- "resultados_negativos_seguidos": 0,
+ "resultados_negativos_seguidos": 1,
  "lotes_anteriores": [
   {
    "versoes": "v115",

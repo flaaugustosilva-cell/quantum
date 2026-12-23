@@ -130,3 +130,4 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 - v119: negativa por um portão; escreve frases naturais sem perder detalhe, mas às vezes inventa um. [Relatório](auditoria119/RELATORIO.md).
 - v120: aprovada no 2º candidato; reconhece o tipo da mensagem do Flavio em 76,9% de 458 frases novas. [Relatório](auditoria120/RELATORIO.md).
 - v121: os pedidos do QUANTUM com tudo isso junto.
+- v122 (pedido direto do Flavio, 23/12/2026): negativa; fez a unidade 1 do módulo 1 e acertou 6 de 15, igual ao acaso. Próximo passo: aprender um conceito por vez. [Relatório](auditoria122/RELATORIO.md).

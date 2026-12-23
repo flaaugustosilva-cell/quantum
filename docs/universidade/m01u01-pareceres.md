@@ -314,7 +314,8 @@ Theobald (2021) foi lido por meio de outro artigo, que o cita.
 
 E1 a E4 foram tratados na v3.2. No E5 falta o diagnóstico, que ainda usa a forma escura perto da porta e as duas pessoas que
 olham coisas diferentes, casos parecidos com os da aula. Assim, acertar na aula pode ser só lembrança. **Não aplicado.** Com o
-texto abaixo, os testes de unidade passaram. Ao aplicar, subir `versao` para 3; quem já respondeu mantém o resultado guardado.
+texto abaixo e o build refeito, os testes de unidade passaram. Ao aplicar, subir `versao` para 3 e refazer o build. O resultado
+antigo continua guardado, mas o app pede o diagnóstico novo.
 
 **q01.** Você prova a sopa e faz careta. O que dá para registrar antes de descobrir o motivo?
 a) Alguém pôs sal duas vezes. **b) O gosto está bem salgado.** c) Quem cozinhou se distraiu.

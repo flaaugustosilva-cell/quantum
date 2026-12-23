@@ -27,14 +27,15 @@ frases da prova ao rotular. As frases são de uma pessoa só, e o resultado não
 ## Candidato
 
 `teia1200.py`: v116 mais o modo como a frase abre, os finais de palavra, a forma (pergunta, tamanho), a escrita de
-conversa igualada e cinco aprendizes somados. No treino: 74,4% contra 67,7% da receita da v116.
+conversa igualada, cinco aprendizes somados e uma parte de contagem para traços raros. No treino (validação
+cruzada): entre 74,8% e 75,9% conforme o sorteio, contra 67,7% da receita da v116 e 67,5% da regra escrita à mão.
 
 ## Portões, fixados antes de abrir a prova
 
 1. Acerto com limite inferior de 95% de pelo menos 65%.
 2. Diferença para a receita da v116, o Bayes complementar e a regra escrita à mão com limite inferior acima de zero.
 3. "Não sei" honesto (limite aprendido para 10% de erro): até 15% de erro entre as respostas, respondendo pelo
-   menos 40%. No treino: 8,7% de erro em 47,7% respondidas.
+   menos 40%. No treino: 9,4% de erro em 52,1% respondidas.
 4. Controle com rótulos embaralhados: até 35% de acerto.
 5. Computador fraco: resposta até 5 ms (p95), treino completo até 30 s, arquivo até 1 MB, memória até 64 MB.
 6. Modelo salvo e reaberto responde igual; mesmas respostas com outro `PYTHONHASHSEED`.
@@ -46,3 +47,8 @@ A prova é aberta uma vez. Um segundo candidato exige adendo e frases novas.
 ## Chance estimada (julgamento, não teste)
 
 Entre 55% e 75%. O maior risco é o portão 2: a prova é pequena.
+
+## Mudança antes de abrir a prova
+
+O primeiro registro (commit anterior) não tinha a parte de contagem. Ela entrou depois de um ensaio feito só
+com o treino, em que a regra à mão ficou perto demais. Portões iguais. A prova continuava fechada.

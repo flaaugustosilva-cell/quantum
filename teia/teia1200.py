@@ -6,8 +6,11 @@ o que ela diz (palavras, começos e finais de palavra), como ela abre (primeiras
 e como ela é (pergunta ou não, tamanho). A escrita de conversa ("vc", "pq", "tá") é igualada antes.
 O aprendizado é o da v116: pesos corrigidos quando a resposta certa não vence com folga, e média no fim;
 vários aprendizes, com ordens de treino diferentes, somam os votos, porque com poucas frases a ordem pesa.
+A esses pesos soma-se uma parte de uma contagem (Bayes complementar), que aproveita o traço visto só uma ou
+duas vezes, quando a correção de erro ainda não o ajustou.
 As frases dele nunca ficam neste repositório. Só biblioteca padrão, sem rede.
 """
+from collections import Counter
 import math
 import re
 import unicodedata
@@ -16,7 +19,8 @@ import teia1160
 
 TIPOS = ('perguntar', 'trabalho', 'criar', 'mudar', 'seguir', 'contar')
 RECEITA = {'palavras': True, 'inicio': 4, 'abertura': 3, 'forma': True, 'fim': 3, 'pares': False, 'igualar': True,
-           'folga': 1.0, 'voltas': 6, 'aprendizes': 5}
+           'folga': 1.0, 'voltas': 6, 'aprendizes': 5,
+           'raras': .3}
 CONVERSA = {'vc': 'voce', 'vcs': 'voces', 'ce': 'voce', 'pq': 'porque', 'q': 'que', 'oq': 'o que', 'oque': 'o que',
             'ta': 'esta', 'to': 'estou', 'tou': 'estou', 'tava': 'estava', 'tao': 'estao', 'pra': 'para',
             'pro': 'para o', 'pras': 'para as', 'pros': 'para os', 'ne': 'nao e', 'tb': 'tambem', 'tbm': 'tambem',
@@ -54,6 +58,22 @@ def tracos(frase, r):
     return sorted(x)
 
 
+def contagem(exemplos, suave=.5):
+    """Bayes complementar em forma de pesos: quanto cada traço é raro nos outros tipos."""
+    vezes, total = {}, Counter()
+    for x, y in exemplos:
+        for g in x:
+            vezes.setdefault(g, Counter())[y] += 1
+        total[y] += len(x)
+    tudo, tipos, saida = sum(total.values()), sorted(total), {}
+    for g, c in vezes.items():
+        n = sum(c.values())
+        p = {y: -math.log((n - c[y] + suave) / (tudo - total[y] + suave * len(vezes))) for y in tipos}
+        meio = sum(p.values()) / len(tipos)
+        saida[g] = {y: round(v - meio, 3) for y, v in p.items()}
+    return saida
+
+
 class Modelo(teia1160.Modelo):
     """Igual ao da v116 por fora: `decidir`, `interpretar`, `calibrar`, `salvar`, `abrir`."""
 
@@ -67,6 +87,11 @@ class Modelo(teia1160.Modelo):
                 soma = self.pesos.setdefault(g, {})
                 for c, v in p.items():
                     soma[c] = soma.get(c, 0.0) + v / self.receita['aprendizes']
+        if self.receita['raras']:
+            for g, p in contagem(exemplos).items():
+                soma = self.pesos.setdefault(g, {})
+                for c, v in p.items():
+                    soma[c] = soma.get(c, 0.0) + self.receita['raras'] * v
 
     def decidir(self, frase):
         x = tracos(frase, self.receita)

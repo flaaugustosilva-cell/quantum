@@ -317,7 +317,6 @@
     }).join('');
     const percs = C.percursos.map(p => `<div class="es-term"><b>${p.numero} ${esc(p.titulo)}</b><small>Base integrada: ${esc(p.base)}</small><span>${esc(p.conteudo)}</span><small>Aplicação avançada: ${esc(p.aplicacao)}</small></div>`).join('');
     return `${viewHoje()}
-      ${viewRetomada()}
       <div class="es-card"><h2 class="es-h2">Currículo Progressivo</h2>
         <p class="es-muted">${C.modulos.length} módulos · ${total} unidades · ${recebidas} com conteúdo recebido. O conteúdo de cada unidade entra no app quando é enviado; até lá aparecem só o título e os temas do Documento 01.</p></div>
       ${viewDominio()}

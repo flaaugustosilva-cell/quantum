@@ -65,6 +65,29 @@ OBJETIVOS = {
     NENHUM: (['mandar um e-mail', 'desligar o computador', 'comprar passagens', 'tocar música'],
              ['pedir um táxi', 'pagar uma conta'], ['pedir comida', 'marcar uma consulta']),
 }
+# Objetivos do teste do segundo candidato (adendo), escritos antes dele.
+OBJETIVOS2 = {
+    'sistema': ['ver o uso de memória do computador'],
+    'status': ['ver qual modelo está em uso agora'],
+    'versao': ['saber qual é a versão'],
+    'ajuda': ['ver todos os comandos que existem'],
+    'seguranca': ['saber se o firewall está ligado'],
+    'auditar codigo': ['pedir uma auditoria do seu código'],
+    'propor melhorias': ['ver melhorias propostas por você'],
+    'fatos': ['ver os fatos que você tem sobre mim'],
+    'provedores': ['saber quais provedores estão ativos'],
+    'audio': ['ver por que o áudio parou'],
+    'pesquisar': ['pesquisar um assunto na internet'],
+    'wikipedia': ['buscar um assunto na Wikipédia'],
+    'artigos': ['procurar artigos científicos novos'],
+    'cve': ['consultar um código CVE'],
+    'ler': ['ler um link que recebi'],
+    'checar link': ['saber se um link é perigoso'],
+    'conferir arquivo': ['conferir um arquivo da pasta Downloads'],
+    'criar nota': ['criar uma nota nova'],
+    'buscar experiencia': ['buscar uma experiência minha'],
+    NENHUM: ['mandar uma mensagem', 'desligar a luz'],
+}
 NOMES = {c: c for c in MANUAL}  # nome do comando como o Flavio escreve
 
 # Modelos de pergunta: (tipo, modelo). {o} = objetivo; {n} = nome do comando.
@@ -76,8 +99,10 @@ MODELOS = {
                   ('oque', 'Explica o comando {n}.'), ('oque', 'O comando {n} serve para quê?')],
     'RETIDAS': [('como', 'Me ensina a {o}.'), ('como', 'O que eu digito para {o}?'),
                 ('oque', 'Me explica o que o {n} faz.'), ('oque', 'Pra que serve o comando {n}?')],
+    'RETIDAS2': [('como', 'Preciso {o}. Como faço?'), ('como', 'Qual é o jeito de {o}?'),
+                 ('oque', 'O que acontece se eu digitar {n}?'), ('oque', 'Me diz para que serve o comando {n}.')],
 }
-PARTE = {'DESENVOLVIMENTO': 0, 'VALIDACAO': 1, 'RETIDAS': 2}
+PARTE = {'DESENVOLVIMENTO': 0, 'VALIDACAO': 1, 'RETIDAS': 2, 'RETIDAS2': 3}
 
 
 class Instancia:
@@ -105,5 +130,6 @@ class Instancia:
             comando = comandos[k % len(comandos)]
             opcoes = [(t, m) for t, m in modelos if not (t == 'oque' and comando == NENHUM)]
             tipo, modelo = self.r.choice(opcoes)
-            saida.append(self._montar(tipo, modelo, comando, self.r.choice(OBJETIVOS[comando][parte]) if tipo == 'como' else None))
+            objetivos = OBJETIVOS2[comando] if parte == 3 else OBJETIVOS[comando][parte]
+            saida.append(self._montar(tipo, modelo, comando, self.r.choice(objetivos) if tipo == 'como' else None))
         return saida

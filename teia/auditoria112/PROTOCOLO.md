@@ -59,3 +59,21 @@ Bootstrap das 30 instâncias, 10.000 repetições. Um segundo candidato exige ad
 Entre 25% e 45%. Na validação, o candidato em desenvolvimento ficou perto de 87% de acerto sem erro; o
 "não sei" vem de objetivos com palavras novas e do grupo "nenhum", que só se aprende por exemplos. As
 regras devem ganhar em utilidade. Um caso parecido no histórico (v111). Impacto médio: é a "ajuda" da TEIA.
+
+## Adendo (antes do segundo candidato)
+
+O primeiro candidato (`c7a272a`, sha `6b66e1af…`) foi **reprovado** nas RETIDAS
+([bruto-candidato1.json](bruto-candidato1.json)): 84,3% de acerto, 2,7% de erro calado e 13,1% de
+"não sei"; comando errado em 2,7% (portões 1 e 2) e controle com 59,5% (portão 5). Os erros: "pedir
+comida" virou `propor melhorias` (só pela palavra "pedir", de "pedir melhorias") e "ler sobre um termo
+na Wikipédia" virou `ler`, porque a busca do nome do comando no manual achou o verbo "ler". O controle
+alto vem dessa mesma busca de nomes, que não depende do treino.
+
+As RETIDAS foram vistas e passam a ser desenvolvimento. O segundo candidato será medido em `RETIDAS2`
+(modelos de pergunta e objetivos novos, `OBJETIVOS2`), escritos agora, antes dele. Portões e linhas de
+base iguais.
+
+Mudanças planejadas: sai a busca de nomes do manual (os nomes são aprendidos como palavras do treino);
+uma palavra sozinha só decide se tiver voto forte; os pedaços de quatro letras decidem sozinhos só com
+folga grande. Chance estimada de passar: entre 15% e 35% (no desenvolvimento, cerca de 87% de acerto sem
+erro, abaixo da meta de 91,7%). Segue por estar autorizado e porque o erro zero já é informação útil.

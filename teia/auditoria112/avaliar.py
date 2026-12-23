@@ -1,4 +1,4 @@
-"""Avaliação final da v112 (perguntas RETIDAS). As sementes saem do hash do candidato.
+"""Avaliação final da v112 (segundo candidato, perguntas RETIDAS2; o primeiro foi medido com RETIDAS). As sementes saem do hash do candidato.
 
 Em teia/: python -B auditoria112/avaliar.py > auditoria112/bruto.json
 """
@@ -22,7 +22,7 @@ import teia1120  # noqa: E402
 
 SHA = hashlib.sha256(Path(teia1120.__file__).read_bytes()).hexdigest()
 N = 30
-CONJUNTO = 'RETIDAS'
+CONJUNTO = 'RETIDAS2'
 
 
 def candidato(treino):

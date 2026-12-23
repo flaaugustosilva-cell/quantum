@@ -76,7 +76,7 @@ Galera (SciELO) não abriu. Nenhum texto foi lido inteiro pela auditoria: a exte
 | pc-ilusoes (Baldo e Haddad, 2003) | Essencial, só o trecho indicado (12–15 min); alternativa interna: Fundamentos. Licença CC BY-NC 4.0: só link. |
 | pc-muller-lyer (Bach) | Essencial, 8 min; alternativa em papel. Sem aviso de licença: só link. |
 | pc-simons-atencao (vídeo) | Novo, opcional, **aprovado em 22/12** (exceção de idioma). Roteiro conferido em páginas que descrevem o vídeo (contar os passes da equipe de branco, resposta 15, gorila, créditos a Simons e Chabris); ninguém da auditoria assistiu (reconferência pendente). |
-| pc-bach-mascara, pc-bach-adelson | Novos, opcionais, **aprovados em 22/12** (exceção de idioma); falta abrir num celular de verdade. |
+| pc-bach-mascara, pc-bach-adelson | Novos, opcionais, **aprovados em 22/12** (exceção de idioma) e testados no celular do Flavio. |
 | pc-macedo-refracao (RBEF 2017) | Novo, aprofundamento, **aprovado em 22/12** (CC BY 4.0, conferido). |
 | pc-v-sensacao (vídeo) | Saiu do percurso v2 (reconferência pendente); continua na Biblioteca. |
 | pc-abath | Aprofundamento. Trecho delimitado no PDF em 22/12: seção 1 (Preliminares) e, na seção 2, a parte sobre a ilusão de Müller-Lyer, que persiste mesmo quando sabemos que é ilusão. Só link (© Compêndio em Linha). |
@@ -103,8 +103,8 @@ retira pistas e tutoria da etapa de avaliação e orienta o estudante).
 
 ## 7. Prontidão para aprovação oficial
 
-**Pronta para teste do estudante; não pronta para "aprovado".** Antes de trocar `estado` para `aprovado`: teste no
-celular de verdade e assistir ao vídeo de Simons.
+**Pronta para teste do estudante; não pronta para "aprovado".** Antes de trocar `estado` para `aprovado`: registrar a
+reconferência do vídeo de Simons (o teste no celular foi feito em 22/12).
 A troca é uma linha; o oficial começa vazio e os pilotos ficam guardados (testado com dados fictícios).
 
 ## 8. O que falta para aprovar (revisão de 22/12/2026)
@@ -157,3 +157,9 @@ com respostas fictícias:
 
 Defeitos achados, só na cópia portátil, e corrigidos: o aviso amarelo cobria as abas Trilha e Revisar (agora sai em
 "Entendi") e o ícone do topo aparecia quebrado. Isto não substitui o teste num aparelho de verdade.
+
+## 10. Teste no aparelho do Flavio (22/12/2026)
+
+O Flavio abriu a página de teste no Android dele e respondeu "Está tudo funcionando". Foi pedido que percorresse a trilha
+e abrisse as 3 páginas de ilusão e o vídeo de Simons; ele não detalhou cada item. A reconferência do vídeo continua
+pendente até alguém registrar que assistiu até o fim.

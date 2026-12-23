@@ -73,6 +73,18 @@ test('Diagnóstico do módulo: vem antes da etapa 1, volta, retoma, mostra o pon
   assert.equal(await p.locator('.tl-caminho .tl-no[aria-disabled="true"]').count(), 6);
 }));
 
+test('Duas certas, uma marcada como dúvida: o app sugere outro exemplo, não um desafio', () => {
+  const ini = JSON.parse(JSON.stringify(FICTICIOS)), em = '2000-01-02T10:00:00.000Z';
+  ini.up_universidade_v1.percursoPiloto = { 'M01.U00@v2': { passos: { diagnostico: { feito: '2000-01-02' } }, respostas: {}, ajudas: [], escolhas: { 'diagnostico:q01': { primeira: 'b', em, inseguro: true }, 'diagnostico:q02': { primeira: 'a', em }, 'diagnostico:q03': { primeira: 'c', em }, 'diagnostico:q04': { primeira: 'c', em } } } };
+  return comApp(ini, async p => {
+    await p.click('[data-es="dg-abrir"]');
+    const t = await p.textContent('.dg-resultado');
+    assert.match(t, /2 de 2 · 1 em dúvidaConferir com outro exemplo/); assert.match(t, /2 de 2Tentar um desafio/);
+    await p.click('[data-es="dg-seguir"]'); await p.click('.up-hero button');
+    assert.match(await p.textContent('.pc-sondagem'), /Mais um exemplo antes de começar/);
+  });
+});
+
 test('Quem já tinha etapas feitas não fica preso no diagnóstico; os registros da v1, v2 e v3 continuam guardados', () => {
   const ini = JSON.parse(JSON.stringify(FICTICIOS));
   const v = t => ({ passos: { 'u01-diagnostico': { feito: '2000-01-02' } }, respostas: { 'u01-diagnostico:vejo': { original: { texto: t, em: '2000-01-02T10:00:00.000Z' } } }, escolhas: {}, ajudas: [] });

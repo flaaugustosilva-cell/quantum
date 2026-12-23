@@ -332,3 +332,33 @@ Navegador automático, sem internet, com o arquivo da página de teste: tela peq
 escuro, e letra base em 200%. Nas sete etapas da unidade não houve erro, corte lateral nem pedido de rede; as respostas continuaram
 guardadas ao recarregar; toda pergunta errada com segunda tentativa mostrou a pista; a checagem automática de acessibilidade
 não achou falha. Isto não substitui o aparelho do Flavio, o leitor de tela TalkBack nem a experiência com o copo.
+
+## 18. Revisão de avaliação: A1 a A5 (23/12/2026)
+
+Achados de outra conversa do projeto, conferidos aqui no código.
+
+**Feito, sem mudar o texto da aula**
+
+- **A1, em parte:** a revisão pede a resposta à tarefa antes de "Retive" ou "Não retive"; ela fica guardada e vai ao resumo.
+- **A3:** o resumo diz qual alternativa errada foi marcada.
+- **A4:** duas certas com uma "Estou em dúvida" levam a outro exemplo, no resultado e na abertura da unidade.
+
+**Propostas prontas, não aplicadas (esperam o aceite do Flavio)**
+
+- **A1, casos escritos nas revisões de 7 e 30 dias.** Hoje a pessoa precisa achar os relatos ou a imagem sozinha.
+  - *7 dias:* Compare dois relatos da mesma cena. Ana: "Um homem correu com uma sacola na mão." Beto: "Um homem atrasado fugiu com
+    uma sacola." O que os dois descrevem? Onde alguém interpreta? O que pode explicar a diferença?
+  - *30 dias:* Numa foto, uma torre parece inclinada para trás. Dê duas explicações, diga o que espera ver em cada uma e como iria
+    conferir.
+- **A1, aviso:** a revisão de um piloto não aparece em "Hoje", de propósito desde a v2. Recomendação: avisar, com a marca "piloto",
+  sem contar para o registro oficial.
+- **A2, o que vale D3 em cada objetivo,** para dois avaliadores darem a mesma nota. Iria no resumo:
+
+| Objetivo | O que precisa aparecer, em caso novo e sem ajuda | Erro crítico |
+|---|---|---|
+| O1 | Separa estímulo, sensação, percepção e inferência, e diz por quê | Trata uma inferência como observação |
+| O2 | Explica o papel da atenção e o da experiência anterior, um de cada vez | Trata as duas como a mesma coisa |
+| O3 | Faz uma previsão, muda uma coisa por vez e conclui dizendo o limite | Afirma uma causa que o teste não mostra |
+
+- **A5 (baixo):** na pergunta do arroz queimado, a palavra "Concluir" entrega a resposta. Confere. Texto possível: "Pensar que foi o
+  arroz que queimou". Fica para depois do teste do Flavio.

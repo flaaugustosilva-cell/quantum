@@ -63,7 +63,7 @@
           ${n === total ? '<button class="es-btn es-primary" data-es="dg-concluir">Concluir diagnóstico</button>' : e ? '<button class="es-btn es-primary es-sm" data-es="dg-proxima">Próxima →</button>' : ''}</div></div>`;
     }
     function viewResultado(d) {
-      const r = ler(d), us = porUnidade(d), rot = x => x.certas === x.total ? ['Tentar um desafio', 'es-b4'] : x.certas ? ['Conferir com outro exemplo', 'es-b3'] : ['Começar pela introdução', ''];
+      const r = ler(d), us = porUnidade(d), rot = x => x.certas === x.total && !x.inseguro ? ['Tentar um desafio', 'es-b4'] : x.certas ? ['Conferir com outro exemplo', 'es-b3'] : ['Começar pela introdução', ''];
       const nome = (q, v) => v === NAO_SEI ? 'Ainda não sei' : (q.opcoes.find(x => x[0] === v) || [])[1] || '';
       return `${barra(d, d.perguntas.length)}<div class="es-card dg-resultado"><h2 class="es-h2">Seu ponto de partida</h2>
         <p class="es-text">Isto não é nota nem mostra domínio. São só duas perguntas por unidade. Serve para saber como começar cada uma.</p>

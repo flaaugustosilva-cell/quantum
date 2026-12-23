@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## Universidade: revisão com resposta e dúvida que conta (23/12/2026)
+
+- Na revisão depois de dias, é preciso responder à tarefa antes de marcar "Retive" ou "Não retive". Quem não lembra escreve
+  "não lembrei". A resposta fica guardada e entra no resumo para avaliação. Revisões antigas continuam valendo.
+- O resumo mostra qual alternativa errada foi marcada.
+- Acertar as duas perguntas do diagnóstico com "Estou em dúvida" agora sugere outro exemplo, não um desafio.
+
 ## M01.U01, piloto v3.2: pista na segunda tentativa (23/12/2026)
 
 - Quem erra uma pergunta de toque recebe uma pista daquela pergunta, no lugar do aviso igual para todas.

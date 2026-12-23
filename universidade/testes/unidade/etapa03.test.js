@@ -217,6 +217,10 @@ test('resumo para avaliação: original, correção, ajuda e dúvida; nada de ch
     assert.ok(t.includes(x), 'falta no resumo: ' + x);
   assert.ok(!t.includes('FICTICIO-NOTA-PRIVADA'), 'anotações livres da Biblioteca não vão no resumo');
   assert.doesNotMatch(t, /\bXP\b|chave|token|\bponte\b|senha/i);
+  assert.match(t, /Errei: "1\. Da esquerda[^\n]*" — marquei: \S/, 'mostra a alternativa marcada');
+  reg.revisoes = [{ data: '2000-01-03', resultado: 'retida', nota: '', etapa: 0, tarefa: 'FICTICIO-TAREFA', resposta: 'FICTICIO-RESP-REV' }, { data: '2000-01-04', resultado: 'falha', nota: 'FICTICIO-SEM-RESPOSTA', etapa: 1 }];
+  const tr = UP.resumoTexto(p, { registro: reg, unidade: {}, mat: {}, catalogo: CAT, titulo: 'X', hoje: '2000-01-05' });
+  assert.match(tr, /retida \(marcado pelo estudante\)\n  Tarefa: FICTICIO-TAREFA\n  Resposta sem consulta: FICTICIO-RESP-REV/); assert.match(tr, /FICTICIO-SEM-RESPOSTA/, 'revisão antiga, sem resposta, continua valendo');
   assert.equal(UP.errosClassificar(p, reg, 'u01-relato-causa'), 1);
   assert.equal(UP.proximoPasso(p, reg).id, 'u01-aula');
 });

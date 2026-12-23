@@ -4,7 +4,7 @@
   "era": 2,
   "repositorio": "quantum, pasta teia/",
   "branch": "claude/project-thread-27cddo",
-  "base": "cdad9be",
+  "base": "69485c9",
   "autorizacao": {
     "por": "Flavio",
     "data": "2026-12-23T03:01:03Z",
@@ -12,29 +12,27 @@
     "escopo": "v108 (escrita de todas as formas), v109 (leitura coerente) e v110 (problema completo), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar nem publicar",
     "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
   },
-  "versao_concluida": 107,
-  "proxima_versao": 108,
+  "versao_concluida": 108,
+  "proxima_versao": 109,
   "fase": "lote",
   "status": "em_andamento",
-  "candidatos_usados": 2,
+  "candidatos_usados": 1,
   "protocolo": {
-    "caminho": "auditoria107/PROTOCOLO.md",
-    "commit": "b61c4c3",
-    "adendo": "db26ba7"
+    "caminho": "auditoria108/PROTOCOLO.md",
+    "commit": "75af81f"
   },
   "candidato": {
-    "caminho": "teia1070.py",
-    "commit": "db26ba7",
-    "sha256": "f918451f9e94e66eeaee6870880788e0d73b32e4b0920c0f328cc708d330f5ae",
-    "primeiro": "a96081e"
+    "caminho": "teia1080.py",
+    "commit": "2d118e2",
+    "sha256": "a161843ca58e93c2c9c95f920d3b61f05c84b099052bd780910c67f657b7c4b5"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "reprovado nos dois candidatos: 2º com 96,1% (valor), 96,1% (premissa) e 63,3% (falta), 0% de erro calado; meta 11 em 12 por forma",
-  "testes_nativos_aprovados": 342,
-  "testes_python_aprovados": 336,
+  "portao_cientifico": "aprovado: 100% de frases certas nas três formas, 0% de erro calado",
+  "testes_nativos_aprovados": 347,
+  "testes_python_aprovados": 341,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria107/RELATORIO.md",
-  "proxima_acao": "v108: escrever todas as formas de resposta",
+  "ultimo_relatorio": "auditoria108/RELATORIO.md",
+  "proxima_acao": "v109: ler perguntas da aula de ondas só quando a leitura é coerente com o problema inteiro",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -138,6 +136,22 @@
       "candidatos_usados": 2,
       "portao_cientifico": "reprovado nos dois candidatos: 61,9% de acerto e 0% de erro calado (1º); 81,3% e 18,7% (2º); meta 11 em 12 por condição",
       "ultimo_relatorio": "auditoria106/RELATORIO.md"
+    },
+    "107": {
+      "protocolo": {
+        "caminho": "auditoria107/PROTOCOLO.md",
+        "commit": "b61c4c3",
+        "adendo": "db26ba7"
+      },
+      "candidato": {
+        "caminho": "teia1070.py",
+        "commit": "db26ba7",
+        "sha256": "f918451f9e94e66eeaee6870880788e0d73b32e4b0920c0f328cc708d330f5ae",
+        "primeiro": "a96081e"
+      },
+      "candidatos_usados": 2,
+      "portao_cientifico": "reprovado nos dois candidatos: 2º com 96,1% (valor), 96,1% (premissa) e 63,3% (falta), 0% de erro calado; meta 11 em 12 por forma",
+      "ultimo_relatorio": "auditoria107/RELATORIO.md"
     }
   },
   "resultados_negativos_seguidos": 0,

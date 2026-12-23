@@ -92,3 +92,7 @@ Autorizada pelo Flavio só para esta versão e encerrada com os portões cumprid
 - v107: negativa nos dois candidatos, sem frase errada; escrita em português. [Relatório](auditoria107/RELATORIO.md).
 
 **Lote encerrado em 22/12/2026** por duas negativas seguidas (v106 e v107). Saldo: duas aprovadas (v104, gramática com recursão; v105, a mesma conta em três escritas) e três negativas, todas publicadas. Nenhum erro calado nas v105 e v107. Para continuar: repetir a generalização de moldes até o ponto fixo (v107), exigir leitura coerente com o problema inteiro (v106) e só então voltar ao português da aula de ondas. Qualquer versão nova exige nova autorização.
+
+### Lote v108 a v110 (autorizado em 23/12/2026)
+
+- v108: aprovada; escrita de todas as formas de resposta. [Relatório](auditoria108/RELATORIO.md).

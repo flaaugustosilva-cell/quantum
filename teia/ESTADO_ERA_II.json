@@ -12,27 +12,27 @@
   "escopo": "treinar sozinha com português natural: textos públicos de licença livre, só em teia/, nada no QUANTUM nem no main",
   "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
  },
- "versao_concluida": 117,
- "proxima_versao": 118,
+ "versao_concluida": 118,
+ "proxima_versao": 119,
  "fase": "lote v117 a v121",
- "status": "v117 aprovada: F1 de 72,5 nos detalhes e 59,6% dos pedidos inteiros certos no teste oficial",
+ "status": "v118 aprovada: aprende usando, de 54,6% para 77,8% (teto 79,5%), sem esquecer; igual em espanhol",
  "candidatos_usados": 1,
  "protocolo": {
-  "caminho": "auditoria117/PROTOCOLO.md",
-  "commit": "3a57089"
+  "caminho": "auditoria118/PROTOCOLO.md",
+  "commit": "320a74f"
  },
  "candidato": {
-  "caminho": "teia1170.py",
-  "commit": "3a57089",
-  "sha256": "207cab0dc0d2568a96975b262fa5ccb0f75ff511c2022a5dff48d4133b588653"
+  "caminho": "teia1180.py",
+  "commit": "320a74f",
+  "sha256": "6065f5ebb2d4e0fcd2368fe1792a574a6ad5d22df45e820ea6bccdd110838ed5"
  },
  "portao_tecnico": "aprovado",
  "portao_cientifico": "aprovado em todos os portões no primeiro candidato",
- "testes_nativos_aprovados": 414,
- "testes_python_aprovados": 408,
+ "testes_nativos_aprovados": 420,
+ "testes_python_aprovados": 414,
  "testes_python_ignorados": 6,
- "ultimo_relatorio": "auditoria117/RELATORIO.md",
- "proxima_acao": "v118: aprender com poucos exemplos e com a correção de quem usa",
+ "ultimo_relatorio": "auditoria118/RELATORIO.md",
+ "proxima_acao": "v119: escrever frases naturais a partir do que entendeu",
  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
  "versoes_anteriores": {
   "101": {
@@ -227,6 +227,20 @@
    "candidatos_usados": 1,
    "portao_cientifico": "aprovado: 82,8% em 60 intenções no teste oficial do MASSIVE pt-PT",
    "ultimo_relatorio": "auditoria116/RELATORIO.md"
+  },
+  "117": {
+   "protocolo": {
+    "caminho": "auditoria117/PROTOCOLO.md",
+    "commit": "3a57089"
+   },
+   "candidato": {
+    "caminho": "teia1170.py",
+    "commit": "3a57089",
+    "sha256": "207cab0dc0d2568a96975b262fa5ccb0f75ff511c2022a5dff48d4133b588653"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado: F1 de 72,5 nos detalhes e 59,6% dos pedidos inteiros",
+   "ultimo_relatorio": "auditoria117/RELATORIO.md"
   }
  },
  "resultados_negativos_seguidos": 0,

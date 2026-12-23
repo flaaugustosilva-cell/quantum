@@ -126,7 +126,7 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 
 - v116: aprovada; estrutura leve de pesos com folga e ciclo autônomo, 82,8% em pedidos de pessoas. [Relatório](auditoria116/RELATORIO.md).
 - v117: aprovada; tira os detalhes do pedido (data, hora, nome, lugar), F1 de 72,5. [Relatório](auditoria117/RELATORIO.md).
-- v118: aprender com poucos exemplos e com a correção de quem usa.
+- v118: aprovada; aprende com a correção de quem usa, sem esquecer (54,6% para 77,8%, teto 79,5%). [Relatório](auditoria118/RELATORIO.md).
 - v119: escrever frases naturais a partir do que entendeu.
 - v120: português do Brasil.
 - v121: os pedidos do QUANTUM com tudo isso junto.

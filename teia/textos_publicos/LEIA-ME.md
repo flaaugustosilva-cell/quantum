@@ -2,6 +2,7 @@
 
 `massive-pt-PT.tsv.gz`: a parte em português de Portugal do **MASSIVE 1.1**, da Amazon: 16.521 pedidos
 a um assistente, traduzidos e adaptados por pessoas a partir do SLURP.
+`massive-es-ES.tsv.gz`: a parte em espanhol da Espanha, para conferir se o jeito de aprender vale em outra língua (v118).
 
 - Fonte: <https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz> (baixado em 23/12/2026).
 - Licença: **CC BY 4.0**, conferida no arquivo `LICENSE` do pacote. Copyright Amazon.com Inc. or its

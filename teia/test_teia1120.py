@@ -32,13 +32,15 @@ class TestAssistente(unittest.TestCase):
         self.assertEqual(self.m.responder('Como faço para criar uma nota?'),
                          'Digite: criar nota <nome>. Cria uma nota nova com o texto que você digitar.')
 
-    def test_nome_do_comando_na_pergunta(self):
-        self.assertEqual(self.m._nomeado('O que o criar nota faz?'), 'criar nota')
-        self.assertEqual(self.m.responder('Me explica o sistema.'),
-                         'Digite: sistema. Mostra como está o computador (memória e disco).')
+    def test_nome_do_comando_e_aprendido(self):
+        self.assertEqual(self.m.entender('Para que serve o criar nota?'), 'criar nota')
 
-    def test_dois_nomes_na_pergunta_nao_decidem(self):
-        self.assertIsNone(self.m._nomeado('O sistema e o versao fazem o quê?'))
+    def test_palavra_sozinha_fraca_nao_decide(self):
+        pares = TREINO + [('Como faço para pedir melhorias?', ('como', 'propor melhorias')),
+                          ('Como faço para ver as melhorias?', ('como', 'propor melhorias')),
+                          ('Para que serve o propor melhorias?', ('oque', 'propor melhorias'))]
+        m = Assistente(pares, dict(MANUAL, **{'propor melhorias': ('propor melhorias', 'Propõe melhorias.')}), 'nenhum', SEM)
+        self.assertNotEqual(m.entender('Como faço para pedir comida?'), 'propor melhorias')
 
     def test_manual_tambem_ensina(self):
         # "disco" só aparece na descrição do manual, e mesmo assim a TEIA sabe de que comando ele é.

@@ -44,3 +44,19 @@ A v119 é mais entendida que a pessoa porque escolhe o jeito mais típico de diz
 Técnico: como na v116. Bootstrap das frases, 2.000 repetições.
 
 Chance estimada (julgamento): entre 70% e 85%.
+
+## Adendo: segundo candidato (23/12/2026)
+
+**Primeiro candidato (`33a31e3`): reprovado no portão 3 nas duas línguas.** Passou nos outros cinco, mas perdeu um
+detalhe em 3 de 5.948 frases. Causa: erro de contagem quando o pedido tem dois detalhes do mesmo tipo e a frase é
+montada. Resumo e as 3 frases em `candidato1/bruto.json`.
+
+Lendo as frases, achei um defeito que nenhum portão media: ela às vezes traz um detalhe que ninguém pediu ("lojas com
+música num raio de dez milhas"). O segundo candidato corrige a contagem e descarta moldes com palavra particular,
+usada em menos de 10 frases daquela intenção. Na validação em português, frases com palavra particular (para o juiz) caíram de
+35,7% para 18,1% (mais comum: 50,2%; pessoa: 72,1%); parecida foi de 47,3 para 45,2 e entendida de 96,0% para 94,9%.
+
+**Prova nova:** testes oficiais em **francês e italiano**, nunca abertos nem usados. Eles decidem. Português e espanhol são
+medidos de novo e relatados, sem decidir, porque já foram vistos. Portões 1 a 6 iguais. **Portão novo, 7:** no
+máximo 25% das frases com palavra particular, e menos que o molde mais comum (acima de zero).
+Não há terceira tentativa. Chance estimada (julgamento): entre 65% e 80%.

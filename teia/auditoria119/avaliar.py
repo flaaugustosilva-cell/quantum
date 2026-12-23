@@ -1,4 +1,4 @@
-"""Prova final da v119: escrever pedidos nos testes oficiais em português e em espanhol.
+"""Prova final da v119 (segundo candidato): francês e italiano decidem; português e espanhol são relatados.
 
 Em teia/: python -B auditoria119/avaliar.py > auditoria119/bruto.json
 """
@@ -17,7 +17,8 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import medidas as M  # noqa: E402
 
-IDIOMAS = ('pt-PT', 'es-ES')
+DECIDEM = ('fr-FR', 'it-IT')
+IDIOMAS = DECIDEM + ('pt-PT', 'es-ES')
 
 
 def custo(_):
@@ -50,7 +51,7 @@ def intervalo(v, semente=119, vezes=2000):
 
 
 def principal():
-    with Pool(3) as p:
+    with Pool() as p:
         *linhas, c = p.map(_tarefa, [*IDIOMAS, 'custo'], 1)
     resumo, portoes = {}, {}
     for idioma, ls in zip(IDIOMAS, linhas):
@@ -62,7 +63,7 @@ def principal():
             return intervalo([l['notas'][a][k] - l['notas'][b][k] for l in onde])
 
         def medias(onde, quem):
-            return {n: [sum(l['notas'][n][k] for l in onde) / max(1, len(onde)) for k in range(3)] for n in quem}
+            return {n: [sum(l['notas'][n][k] for l in onde) / max(1, len(onde)) for k in range(4)] for n in quem}
         r = dict(pedidos=len(ls), escreveu=len(ditas) / len(ls), montadas=len(montadas),
                  fiel=sum(l['fiel'] for l in ditas) / len(ditas),
                  com_molde=medias(comum, ('pessoa', 'v119', 'sorteio', 'mais_comum')),
@@ -74,19 +75,24 @@ def principal():
                  montada_entendida_sobre_pessoa=dif('v119', 'pessoa', 1, montadas),
                  fluencia_sobre_sorteio=dif('v119', 'sorteio', 2, comum))
         resumo[idioma] = r
+        r['inventa_menos_que_mais_comum'] = dif('mais_comum', 'v119', 3, comum)
         portoes[idioma] = {
             '1_parecida_com_gente': r['parecida_sobre_sorteio'][1] >= .03 and r['parecida_sobre_mais_comum'][1] > 0,
             '2_entendida': r['entendida_sobre_pessoa'][1] > -.02,
             '3_fiel_e_cobre': r['fiel'] == 1 and r['escreveu'] >= .97,
             '4_montadas_entendidas': r['montada_entendida_sobre_pessoa'][1] > -.10,
-            '5_fluente': r['fluencia_sobre_sorteio'][1] > 0}
+            '5_fluente': r['fluencia_sobre_sorteio'][1] > 0,
+            '7_inventa_pouco': r['com_molde']['v119'][3] <= .25 and r['inventa_menos_que_mais_comum'][1] > 0}
+    portoes = {**portoes, 'aprovada': all(all(portoes[i].values()) for i in DECIDEM)}
     portoes['6_hardware_fraco'] = (c['treino_s'] <= 300 and c['escrever_ms_p95'] <= 50
                                    and c['memoria_bytes'] <= 128 * 2 ** 20)
+    portoes['aprovada'] = portoes['aprovada'] and portoes['6_hardware_fraco']
     sha = hashlib.sha256((AQUI.parent / 'teia1190.py').read_bytes()).hexdigest()
     json.dump(dict(candidato_sha256=sha, portoes=portoes, resumo=resumo, custo=c,
-                   ordem=['parecida com a da pessoa (chrF2)', 'intenção entendida pelo juiz', 'fluência (log por palavra)'],
+                   ordem=['parecida com a da pessoa (chrF2)', 'intenção entendida pelo juiz', 'fluência (log por palavra)',
+                          'tem palavra particular que ninguém pediu'],
                    ambiente=dict(python=platform.python_version(), sistema=platform.system()),
-                   linhas=dict(zip(IDIOMAS, linhas))), sys.stdout, ensure_ascii=False, separators=(',', ':'))
+                   linhas={i: [[l['jeito'], l['fiel'], l['frases'], l['notas']] for l in ls] for i, ls in zip(IDIOMAS, linhas)}), sys.stdout, ensure_ascii=False, separators=(',', ':'))
     print()
 
 

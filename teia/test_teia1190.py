@@ -34,6 +34,17 @@ class TestEscritor(unittest.TestCase):
         self.assertIn('em faro', frase)
         self.assertIn('domingo', frase)
 
+    def test_dois_detalhes_do_mesmo_tipo_nao_se_perdem(self):
+        frase, jeito = self.e.escrever('tempo', [('date', 'domingo'), ('date', 'sábado')])
+        self.assertEqual(jeito, 'montada')
+        self.assertTrue({'domingo', 'sábado'} <= set(frase.split()))
+
+    def test_evita_palavra_particular(self):
+        comum = [(['toca', 'música', x], ['O', 'O', 'B-date'], 'musica') for x in 'abcdefghijkl']
+        rara = [(['toca', 'música', 'num', 'raio', 'já', 'a'], ['O'] * 5 + ['B-date'], 'musica')] * 5
+        e = Escritor(comum + rara)
+        self.assertEqual(e.escrever('musica', [('date', 'hoje')])[0], 'toca música hoje')
+
     def test_nao_sabe_dizer(self):
         self.assertIsNone(self.e.escrever('tempo', [('pessoa', 'ana')]))
         self.assertIsNone(self.e.escrever('nada', []))

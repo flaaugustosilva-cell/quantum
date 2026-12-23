@@ -30,6 +30,16 @@ def medir(idioma, divisao, semente=119):
     juiz = E.Modelo([(' '.join(ps), it) for ps, _, it in b], E.RECEITA)
     ouvido = E.Fluencia([' '.join(ps) for ps, _, _ in b])
     r, linhas = random.Random(semente), []
+    usos = {}  # do juiz: em quantas frases da intenção cada palavra fora de detalhe aparece
+    for ps, ms, it in b:
+        usos.setdefault(it, Counter()).update({p for p in E.molde(ps, ms)[0] if isinstance(p, str)})
+
+    def inventa(frase, it, detalhes):
+        """Alguma palavra fora dos detalhes que o juiz viu em menos de 5 frases da intenção?"""
+        resto = f' {frase} '
+        for _, texto in sorted(detalhes, key=lambda d: -len(d[1])):
+            resto = resto.replace(f' {texto.lower()} ', ' ', 1)
+        return any(usos.get(it, Counter())[p] < 5 for p in resto.split())
     for ps, ms, it in S.ler_anotados(divisao, S.ABERTOS.with_name(f'massive-{idioma}.tsv.gz')):
         _, detalhes = E.molde(ps, ms)
         humana = ' '.join(ps).lower()
@@ -42,5 +52,5 @@ def medir(idioma, divisao, semente=119):
             frases['mais_comum'] = E.preencher(max(conta, key=lambda m: (conta[m], str(m))), detalhes).lower()
         linhas.append(dict(intencao=it, detalhes=detalhes, jeito=dita[1] if dita else None, frases=frases,
                            fiel=dita is not None and all(f' {t.lower()} ' in f' {dita[0].lower()} ' for _, t in detalhes),
-                           notas={n: [chrf(f, humana), juiz.decidir(f)[0] == it, ouvido(f)] for n, f in frases.items() if f}))
+                           notas={n: [chrf(f, humana), juiz.decidir(f)[0] == it, ouvido(f), inventa(f, it, detalhes)] for n, f in frases.items() if f}))
     return linhas

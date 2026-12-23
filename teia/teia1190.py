@@ -6,6 +6,8 @@ pessoas ("que tempo faz {date} em {place_name}") e escolhe um por três medidas:
 - CENTRAL: o molde que mais se parece com os outros que as pessoas usam para dizer a mesma coisa;
 - FLUÊNCIA: a frase já preenchida corre bem? (contagem de três palavras seguidas, com recuo para duas e uma);
 - LEITURA: a própria TEIA (v116), ao ler a frase, entende a intenção pedida.
+Antes disso, descarta moldes com palavra PARTICULAR, usada em poucas frases daquela intenção ("dez milhas"):
+seria um detalhe que ninguém pediu. Só os usa se não houver outro.
 Se nunca viu aquela combinação de detalhes, parte do molde que cobre a maior parte deles e encaixa cada um
 que falta com as palavras que costumam vir antes dele ("para {date}"). Se não der, devolve None.
 """
@@ -18,6 +20,7 @@ from teia1170 import trechos
 RECEITA = dict(RECEITA_V116, inicio=5)
 PESO_FLUENCIA = 0.05
 PESO_LEITURA = 0.2
+PARTICULAR = 10  # palavra em menos frases que isto, na intenção, é particular
 MAXIMO = 150  # moldes comparados por combinação: os mais usados
 ANTES = 2  # palavras guardadas antes de um detalhe, para encaixar
 
@@ -88,9 +91,11 @@ class Escritor:
         self.leitor = Modelo([(f, it) for f, (_, _, it) in zip(frases, anotados)], RECEITA)
         self.moldes = defaultdict(Counter)
         encaixes = defaultdict(Counter)
+        self.uso = defaultdict(Counter)  # intenção -> palavra fora de detalhe -> frases
         for ps, ms, it in anotados:
             m, detalhes = molde(ps, ms)
             self.moldes[it, nomes(detalhes)][m] += 1
+            self.uso[it].update({p for p in m if isinstance(p, str)})
             for k, p in enumerate(m):
                 if isinstance(p, tuple) and k:
                     antes = m[max(0, k - ANTES):k]
@@ -104,7 +109,9 @@ class Escritor:
     def _central(self, quadro):
         """{molde: semelhança média com os outros moldes do mesmo quadro, pesada pelo uso}."""
         if quadro not in self._centrais:
-            usados = sorted(self.moldes[quadro].items(), key=lambda x: (-x[1], str(x[0])))[:MAXIMO]
+            usados = sorted(self.moldes[quadro].items(), key=lambda x: (-x[1], str(x[0])))
+            comuns = [x for x in usados if not self.particulares(quadro[0], x[0])]
+            usados = (comuns or usados)[:MAXIMO]
             pecas = [_pecas(m) for m, _ in usados]
             total = sum(n for _, n in usados)
             self._centrais[quadro] = {
@@ -112,6 +119,9 @@ class Escritor:
                        for (_, n), b in zip(usados, pecas)) / total
                 for (m, _), a in zip(usados, pecas)}
         return self._centrais[quadro]
+
+    def particulares(self, intencao, m):
+        return [p for p in m if isinstance(p, str) and self.uso[intencao][p] < PARTICULAR]
 
     def _leitura(self, frase, intencao):
         lida, certeza = self.leitor.decidir(frase)
@@ -137,7 +147,7 @@ class Escritor:
             return None
         fila, dentro, fora = Counter(melhor[2]), [], []
         for d in detalhes:
-            (dentro if fila[d[0]] else fora).append(d)
+            (dentro if fila[d[0]] > 0 else fora).append(d)
             fila[d[0]] -= 1
         frase = preencher(self._melhor((intencao, melhor[2]), dentro), dentro)
         for nome, texto in fora:

@@ -12,27 +12,29 @@
   "escopo": "treinar sozinha com português natural: textos públicos de licença livre, só em teia/, nada no QUANTUM nem no main",
   "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
  },
- "versao_concluida": 118,
- "proxima_versao": 119,
+ "versao_concluida": 119,
+ "proxima_versao": 120,
  "fase": "lote v117 a v121",
- "status": "v118 aprovada: aprende usando, de 54,6% para 77,8% (teto 79,5%), sem esquecer; igual em espanhol",
- "candidatos_usados": 1,
+ "status": "v119 negativa por um portão: no francês, 30,1% das frases com palavra particular (limite 25%); fidelidade de 100%",
+ "candidatos_usados": 2,
  "protocolo": {
-  "caminho": "auditoria118/PROTOCOLO.md",
-  "commit": "320a74f"
+  "caminho": "auditoria119/PROTOCOLO.md",
+  "commit": "33a31e3",
+  "adendo": "e2e9bfa"
  },
  "candidato": {
-  "caminho": "teia1180.py",
-  "commit": "320a74f",
-  "sha256": "6065f5ebb2d4e0fcd2368fe1792a574a6ad5d22df45e820ea6bccdd110838ed5"
+  "caminho": "teia1190.py",
+  "commit": "e2e9bfa",
+  "sha256": "385c29ed07b910097cadc88c08e900ba9bec32e055198e4012c2f08276028636",
+  "primeiro": "33a31e3"
  },
  "portao_tecnico": "aprovado",
- "portao_cientifico": "aprovado em todos os portões no primeiro candidato",
- "testes_nativos_aprovados": 420,
- "testes_python_aprovados": 414,
+ "portao_cientifico": "reprovado: candidato 1 no portão 3; candidato 2 no portão 7 em francês",
+ "testes_nativos_aprovados": 429,
+ "testes_python_aprovados": 423,
  "testes_python_ignorados": 6,
- "ultimo_relatorio": "auditoria118/RELATORIO.md",
- "proxima_acao": "v119: escrever frases naturais a partir do que entendeu",
+ "ultimo_relatorio": "auditoria119/RELATORIO.md",
+ "proxima_acao": "v120 (português do Brasil): falta texto brasileiro de pedidos com licença livre; pedir frases ao Flavio",
  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
  "versoes_anteriores": {
   "101": {
@@ -241,9 +243,23 @@
    "candidatos_usados": 1,
    "portao_cientifico": "aprovado: F1 de 72,5 nos detalhes e 59,6% dos pedidos inteiros",
    "ultimo_relatorio": "auditoria117/RELATORIO.md"
+  },
+  "118": {
+   "protocolo": {
+    "caminho": "auditoria118/PROTOCOLO.md",
+    "commit": "320a74f"
+   },
+   "candidato": {
+    "caminho": "teia1180.py",
+    "commit": "320a74f",
+    "sha256": "6065f5ebb2d4e0fcd2368fe1792a574a6ad5d22df45e820ea6bccdd110838ed5"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado em português e espanhol: 54,6% para 77,8% (teto 79,5%)",
+   "ultimo_relatorio": "auditoria118/RELATORIO.md"
   }
  },
- "resultados_negativos_seguidos": 0,
+ "resultados_negativos_seguidos": 1,
  "lotes_anteriores": [
   {
    "versoes": "v115",

@@ -1,6 +1,6 @@
 """Prova final da v119 (segundo candidato): francês e italiano decidem; português e espanhol são relatados.
 
-Em teia/: python -B auditoria119/avaliar.py > auditoria119/bruto.json
+Em teia/: python -B auditoria119/avaliar.py > bruto.json (guardado comprimido em bruto.json.gz, com notas arredondadas)
 """
 import hashlib
 import json

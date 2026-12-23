@@ -65,6 +65,8 @@ def enfeitar(frase, lugar, palavra):
         if frase[-1] in BORDA_FINAL:
             return frase[:-1] + palavra + frase[-1]
         return frase + palavra
+    if ' ' not in frase:  # frase de uma palavra só ("Olá!"): não há meio, a cortesia vai para o fim
+        return enfeitar(frase, 'fim', palavra.rstrip(','))
     primeira, resto = frase.split(' ', 1)
     return primeira + palavra + ' ' + resto
 

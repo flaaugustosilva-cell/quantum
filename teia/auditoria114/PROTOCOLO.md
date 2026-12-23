@@ -63,3 +63,8 @@ Entre 30% e 50%. No desenvolvimento, o candidato ganhou de 3 a 5 pontos de utili
 cortesias, mas teve de 0,7% a 2,9% de comandos indevidos (portão 2 é o risco), quase todos de
 "Pesquisa na Wikipédia sobre…" lida como pesquisa na internet e de palavra nova no fim de um tema
 ("… robôs domésticos mesmo"). Dois casos parecidos no histórico (v111 e v112).
+
+**Correção antes de qualquer número (declarada):** a primeira execução de `avaliar.py` parou com erro
+em "Olá!" (frase de uma palavra só, sem "meio" para a cortesia). Nenhum resultado foi visto. A cortesia
+do meio passou a ir para o fim nesse caso. Candidato, portões e teste continuam os mesmos.
+

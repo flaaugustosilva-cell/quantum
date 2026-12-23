@@ -12,28 +12,27 @@
   "escopo": "treinar sozinha com português natural: textos públicos de licença livre, só em teia/, nada no QUANTUM nem no main",
   "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
  },
- "versao_concluida": 116,
- "proxima_versao": 117,
+ "versao_concluida": 117,
+ "proxima_versao": 118,
  "fase": "lote v117 a v121",
- "status": "v116 aprovada: 82,8% no teste oficial do MASSIVE pt-PT (TEIA anterior 45,3%), 230 KB, 0,06 ms",
+ "status": "v117 aprovada: F1 de 72,5 nos detalhes e 59,6% dos pedidos inteiros certos no teste oficial",
  "candidatos_usados": 1,
  "protocolo": {
-  "caminho": "auditoria116/PROTOCOLO.md",
-  "commit": "36f7f32"
+  "caminho": "auditoria117/PROTOCOLO.md",
+  "commit": "3a57089"
  },
  "candidato": {
-  "caminho": "teia1160.py",
-  "commit": "36f7f32",
-  "sha256": "1ec9db2e9621a2ece5661731866cc2f5f33a4e50ca1b31da3aefa8d86cd5553a",
-  "nota": "depois da medição mudou só o caminho da pasta de textos; prova refeita com respostas iguais"
+  "caminho": "teia1170.py",
+  "commit": "3a57089",
+  "sha256": "207cab0dc0d2568a96975b262fa5ccb0f75ff511c2022a5dff48d4133b588653"
  },
  "portao_tecnico": "aprovado",
  "portao_cientifico": "aprovado em todos os portões no primeiro candidato",
- "testes_nativos_aprovados": 406,
- "testes_python_aprovados": 400,
+ "testes_nativos_aprovados": 414,
+ "testes_python_aprovados": 408,
  "testes_python_ignorados": 6,
- "ultimo_relatorio": "auditoria116/RELATORIO.md",
- "proxima_acao": "v117: tirar os detalhes do pedido (data, hora, nome, lugar)",
+ "ultimo_relatorio": "auditoria117/RELATORIO.md",
+ "proxima_acao": "v118: aprender com poucos exemplos e com a correção de quem usa",
  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
  "versoes_anteriores": {
   "101": {
@@ -213,6 +212,21 @@
    "candidatos_usados": 1,
    "portao_cientifico": "reprovado nos portões 1, 3 e 5: 3,8% de comandos indevidos (limite 1%); utilidade maior que a da v114 nas três condições",
    "ultimo_relatorio": "auditoria115/ENCERRAMENTO.md"
+  },
+  "116": {
+   "protocolo": {
+    "caminho": "auditoria116/PROTOCOLO.md",
+    "commit": "36f7f32"
+   },
+   "candidato": {
+    "caminho": "teia1160.py",
+    "commit": "36f7f32",
+    "sha256": "1ec9db2e9621a2ece5661731866cc2f5f33a4e50ca1b31da3aefa8d86cd5553a",
+    "nota": "depois da medição mudou só o caminho da pasta de textos; prova refeita com respostas iguais"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado: 82,8% em 60 intenções no teste oficial do MASSIVE pt-PT",
+   "ultimo_relatorio": "auditoria116/RELATORIO.md"
   }
  },
  "resultados_negativos_seguidos": 0,

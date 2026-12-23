@@ -125,7 +125,7 @@ Próximo passo: a v113 (o QUANTUM mostra a sugestão da TEIA, desligada por padr
 Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Para se duas seguidas falharem.
 
 - v116: aprovada; estrutura leve de pesos com folga e ciclo autônomo, 82,8% em pedidos de pessoas. [Relatório](auditoria116/RELATORIO.md).
-- v117: tirar os detalhes do pedido (data, hora, nome, lugar).
+- v117: aprovada; tira os detalhes do pedido (data, hora, nome, lugar), F1 de 72,5. [Relatório](auditoria117/RELATORIO.md).
 - v118: aprender com poucos exemplos e com a correção de quem usa.
 - v119: escrever frases naturais a partir do que entendeu.
 - v120: português do Brasil.

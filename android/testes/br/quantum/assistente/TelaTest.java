@@ -564,6 +564,12 @@ public class TelaTest {
         assertFalse(f.exists());
     }
 
+    @Test public void voltaAProcurarVersaoEmDezMinutos() {
+        assertTrue(TelaAssistente.horaDeProcurar(5, 0));
+        assertFalse(TelaAssistente.horaDeProcurar(1 + 9 * 60_000L, 1));
+        assertTrue(TelaAssistente.horaDeProcurar(1 + 10 * 60_000L, 1));
+    }
+
     @Test public void conversaNaoSeguraAAtualizacao() throws Exception {
         java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", RuntimeEnvironment.getApplication().getCacheDir());
         java.nio.file.Files.write(f.toPath(), new byte[] {1, 2, 3});

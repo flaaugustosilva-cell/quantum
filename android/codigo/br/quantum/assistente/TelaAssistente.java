@@ -54,7 +54,8 @@ public final class TelaAssistente extends Activity {
     private File atualizacao;
     private long versaoPronta;
     private boolean procurando;
-    private static final long INTERVALO_MS = 6 * 3600_000L;
+    /** Curto, porque o Android mantém o assistente vivo mesmo com o app fechado, e a consulta é de poucos bytes. */
+    private static final long INTERVALO_MS = 10 * 60_000L;
     private static long ultimaBusca;
     private static volatile boolean emUso;
     private Runnable aoCancelar;
@@ -691,6 +692,8 @@ public final class TelaAssistente extends Activity {
 
     // ---------------------------------------------------------------- atualização
 
+    static boolean horaDeProcurar(long agora, long ultima) { return ultima == 0 || agora - ultima >= INTERVALO_MS; }
+
     /** Ao abrir, procura em silêncio, no máximo a cada {@link #INTERVALO_MS}. Pelos Ajustes, conta o que achou. */
     private void procurarAtualizacao(boolean pedida) {
         if (atualizacao != null) {
@@ -698,7 +701,7 @@ public final class TelaAssistente extends Activity {
             return;
         }
         long agora = SystemClock.elapsedRealtime();
-        if (procurando || (!pedida && ultimaBusca != 0 && agora - ultimaBusca < INTERVALO_MS)) return;
+        if (procurando || (!pedida && !horaDeProcurar(agora, ultimaBusca))) return;
         procurando = true;
         ultimaBusca = agora;
         Atualizador.FILA.execute(() -> {

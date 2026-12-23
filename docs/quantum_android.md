@@ -67,7 +67,7 @@ grande; impacto alto.
 
 ## Atualização pelo próprio app (0.3)
 
-- Ao abrir (no máximo a cada 6 horas) ou em Ajustes, "Procurar atualização", o app lê `versao.json` em
+- Ao abrir (no máximo a cada 10 minutos) ou em Ajustes, "Procurar atualização", o app lê `versao.json` em
   `flaaugustosilva-cell.github.io/universidade-pessoal-app/android/`. Só esse endereço, por HTTPS, sem enviar dado nenhum.
 - Só aceita instalador com o SHA-256 anunciado, o mesmo pacote, a mesma assinatura e versão maior. O Android confere a
   assinatura de novo.

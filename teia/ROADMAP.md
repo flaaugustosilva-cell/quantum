@@ -109,3 +109,9 @@ Pedido do Flavio: primeiro implementar a TEIA no QUANTUM, depois na Universidade
 - v112: negativa (85,7%, meta 91,7%), sem nenhuma resposta errada; perguntas sobre o próprio QUANTUM. [Relatório](auditoria112/RELATORIO.md).
 
 **Lote encerrado em 23/12/2026** (as duas versões autorizadas foram feitas). Saldo: duas negativas, as duas sem resposta errada no segundo candidato, rápidas (0,2 ms) e leves (17 a 31 KB). A TEIA ainda diz "não sei" demais com frases novas. Para continuar: aprender as palavras de moldura (que aparecem com muitos comandos) e ignorá-las na decisão; medir a distância do teste ao treino. A ligação ao QUANTUM (v113, só sugestão, desligada por padrão) pede nova autorização; com a v111 em 87,9% e zero erro, a sugestão já seria segura, mas apareceria em só 9 de cada 10 pedidos.
+
+### v114: ignorar palavras de cortesia (autorizada em 23/12/2026)
+
+- v114: aprovada; palavras gerais aprendidas do treino e ignoradas (+12,6 pontos sobre a v111 com cortesia, 0,6% de erro). [Relatório](auditoria114/RELATORIO.md).
+
+Próximo passo: a v113 (o QUANTUM mostra a sugestão da TEIA, desligada por padrão, sem executar nada) pede autorização.

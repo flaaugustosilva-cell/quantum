@@ -7,34 +7,33 @@
   "base": "2dc9398",
   "autorizacao": {
     "por": "Flavio",
-    "data": "2026-12-23T04:05:34Z",
-    "texto": "Autorizar v111 e v112 (cartão de decisão)",
-    "escopo": "v111 (pedido em português para comando do QUANTUM) e v112 (perguntas sobre o próprio QUANTUM), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar, publicar nem a v113 (ligação)",
-    "limite": "até dois candidatos por versão; a v113 exige novo pedido"
+    "data": "2026-12-23T05:23:54Z",
+    "texto": "Melhorar antes (v114) (cartão de decisão)",
+    "escopo": "v114: ensinar a TEIA a ignorar palavras como \"por favor\" e \"preciso\", só em teia/, sem rede, nada no QUANTUM",
+    "limite": "até duas tentativas; a v113 (ligação) exige novo pedido"
   },
-  "versao_concluida": 112,
+  "versao_concluida": 114,
   "proxima_versao": 113,
-  "fase": "lote encerrado",
-  "status": "lote v111 e v112 concluído: as duas negativas, sem resposta errada nos segundos candidatos",
-  "candidatos_usados": 2,
+  "fase": "aguardando o Flavio",
+  "status": "v114 aprovada (+12,6 pontos de utilidade sobre a v111 com cortesia, 0,6% de comandos indevidos)",
+  "candidatos_usados": 1,
   "protocolo": {
-    "caminho": "auditoria112/PROTOCOLO.md",
-    "commit": "e145cf3",
-    "adendo": "6e21054"
+    "caminho": "auditoria114/PROTOCOLO.md",
+    "commit": "d14ac77",
+    "correcao": "daaa097"
   },
   "candidato": {
-    "caminho": "teia1120.py",
-    "commit": "6138822",
-    "sha256": "063029d5aeb44fe0498e25c9610031ea95bae3c29bfb6a4cb7072f3fe3560765",
-    "primeiro": "c7a272a"
+    "caminho": "teia1140.py",
+    "commit": "2a1586c",
+    "sha256": "8ca213b626d5eb7e4972444d1d399dda365db5045c1a07f9d3fbee49c8c8d8f3"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "reprovado nos dois candidatos: 2º com 85,7% de acerto (meta 91,7%), 0% de erro calado, abaixo da busca (100%) e das regras (97,7%)",
-  "testes_nativos_aprovados": 379,
-  "testes_python_aprovados": 373,
+  "portao_cientifico": "aprovado em todos os portões no primeiro candidato",
+  "testes_nativos_aprovados": 385,
+  "testes_python_aprovados": 379,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria112/RELATORIO.md",
-  "proxima_acao": "aguardar o Flavio: v113 (ligação ao QUANTUM, só sugestão) ou nova tentativa de v111/v112 exigem nova autorização",
+  "ultimo_relatorio": "auditoria114/RELATORIO.md",
+  "proxima_acao": "v113 (ligar ao QUANTUM só como sugestão, desligada por padrão) exige autorização do Flavio",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -186,8 +185,19 @@
       "ultimo_relatorio": "auditoria109/RELATORIO.md"
     }
   },
-  "resultados_negativos_seguidos": 2,
+  "resultados_negativos_seguidos": 0,
   "lotes_anteriores": [
+    {
+      "versoes": "v111 e v112",
+      "autorizacao": {
+        "por": "Flavio",
+        "data": "2026-12-23T04:05:34Z",
+        "texto": "Autorizar v111 e v112 (cartão de decisão)",
+        "escopo": "v111 (pedido em português para comando do QUANTUM) e v112 (perguntas sobre o próprio QUANTUM), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar, publicar nem a v113 (ligação)",
+        "limite": "até dois candidatos por versão; a v113 exige novo pedido"
+      },
+      "resultado": "as duas negativas, sem resposta errada nos segundos candidatos"
+    },
     {
       "versoes": "v108 a v110",
       "autorizacao": {

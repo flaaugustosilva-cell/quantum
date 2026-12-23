@@ -81,6 +81,8 @@ public final class TelaAssistente extends Activity {
     private boolean porVoz;
     // Texto da tela ou de outro app: só acompanha uma pergunta, nunca é lido como comando.
     private TextoDaTela anexo;
+    /** A última pergunta que a memória respondeu, caso ele queira mandar também para a IA. */
+    private String paraIa;
     private TextToSpeech voz;
     private boolean vozPronta;
 
@@ -214,17 +216,26 @@ public final class TelaAssistente extends Activity {
         }
     }
 
-    /** Se ele mesmo guardou a resposta, ela aparece antes, sem sair do celular. A pergunta para a IA vai sem a nota. */
+    /** Se ele mesmo guardou a resposta, ela basta. A pergunta só vai para a IA, sem a nota, se ele pedir. */
     private void perguntaLivre(String t) {
-        boolean achou = anexo == null && Interprete.semCortesia(t).matches("(?:qual|quais|quando|onde|quem|quanto|quantos|quanta|quantas)\\b.*") && mostrarNotas(Interprete.semCortesia(t));
-        if (!achou || ponte.endereco() != null) proporPergunta(t, anexo);
+        String n = Interprete.semCortesia(t);
+        if (n.matches("(?:pergunt(?:ar?|e)|mand(?:ar?|e)|envi(?:ar?|e)) (?:isso |tambem )*(?:para|pra|a) (?:a )?ia")) {
+            if (paraIa == null) quantum("O que você quer perguntar? Escreva a pergunta inteira.");
+            else proporPergunta(paraIa, null);
+            return;
+        }
+        boolean achou = anexo == null && n.matches("(?:qual|quais|quando|onde|quem|quanto|quantos|quanta|quantas)\\b.*") && mostrarNotas(n, t);
+        if (!achou) proporPergunta(t, anexo);
     }
 
-    private boolean mostrarNotas(String assunto) {
+    private boolean mostrarNotas(String assunto, String pergunta) {
         List<Memoria.Nota> l = Memoria.sobre(this, assunto);
         // Só na tela: o que ele guardou não é lido em voz alta, porque pode haver gente por perto.
-        if (!l.isEmpty()) linha("QUANTUM", "Você me mandou guardar:\n" + Memoria.lista(l));
-        return !l.isEmpty();
+        if (l.isEmpty()) return false;
+        boolean ia = ponte.endereco() != null;
+        paraIa = ia ? pergunta : null;
+        linha("QUANTUM", "Você me mandou guardar:\n" + Memoria.lista(l) + (ia ? "\n\nSe não era isso, diga \"perguntar à IA\"." : ""));
+        return true;
     }
 
     private void guardar(String t) {
@@ -246,7 +257,7 @@ public final class TelaAssistente extends Activity {
     private void verMemoria(Pedido p) {
         if (!p.texto.isEmpty()) {
             // "O que você sabe sobre buracos negros?" sem nota nenhuma é pergunta para a IA.
-            if (!mostrarNotas(p.texto) || ponte.endereco() != null) proporPergunta(p.quem, anexo);
+            if (!mostrarNotas(p.texto, p.quem)) proporPergunta(p.quem, anexo);
             return;
         }
         List<Memoria.Nota> l = Memoria.todas(this);
@@ -672,6 +683,7 @@ public final class TelaAssistente extends Activity {
         sensivel = false;
         conversa.limpar();
         anexo = null;
+        paraIa = null;
         linhas.removeAllViews();
         fecharCartao();
         quantum("Conversa apagada.");

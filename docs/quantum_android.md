@@ -94,7 +94,8 @@ o progresso pela conta ou por "Salvar cópia".
 ## Memória (0.8)
 
 - Só entra o que o Flavio manda guardar, depois do "Fazer". Até 200 anotações, na área privada do app.
-- As anotações aparecem só na tela, sem voz, e nunca vão para a IA. Se a pergunta também for para a IA, ela vai sem a anotação.
+- As anotações aparecem só na tela, sem voz, e nunca vão para a IA. Quando a memória responde, a IA
+  não é chamada (0.11); "perguntar à IA" manda a pergunta, sem a anotação.
 - Recusa o que fala de senha ou tem número com cara de CPF, cartão ou documento. É uma rede de proteção, não garantia.
 - "Esqueça…" apaga exatamente o que o cartão lista. Desinstalar o app apaga tudo: não há cópia em outro lugar.
 - A tela do QUANTUM não entrega texto a nenhum assistente, nem a ele mesmo.

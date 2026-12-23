@@ -487,6 +487,9 @@ public class TelaTest {
         pedir("qual é o número do meu sapato?");
         assertTrue(ultima(), ultima().contains("• meu sapato é 42"));
         assertFalse(ultima(), ultima().contains("prata"));
+        assertFalse("a memória já respondeu", cartaoAberto());
+        pedir("perguntar à IA");
+        assertTrue(cartao(), cartao().contains("qual é o número do meu sapato?"));
         assertTrue(cartao(), cartao().startsWith("Enviar para a IA"));
         assertFalse("a nota não vai junto", cartao().contains("42"));
         pedir("o que você sabe sobre buracos negros?");

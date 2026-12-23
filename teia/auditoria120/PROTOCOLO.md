@@ -52,3 +52,24 @@ Entre 55% e 75%. O maior risco é o portão 2: a prova é pequena.
 
 O primeiro registro (commit anterior) não tinha a parte de contagem. Ela entrou depois de um ensaio feito só
 com o treino, em que a regra à mão ficou perto demais. Portões iguais. A prova continuava fechada.
+
+# Adendo — segundo candidato (registrado antes de abrir a prova nova)
+
+O primeiro candidato reprovou no portão 2 ([RELATORIO.md](RELATORIO.md)). Em 23/12/2026 (17:38 UTC) o Flavio enviou a
+atividade dele no Gemini. Este é o último candidato da v120.
+
+- **Frases novas:** 954, de 1.667 registros (`preparar2.py`). Só o que ele escreveu: a resposta do Gemini fica fora.
+  Também saem repetidas, links, textos colados, treino de inglês, falas de outras pessoas gravadas por engano e um
+  endereço. A lista de códigos retirados foi fechada antes de treinar, sem olhar a divisão.
+- **Prova nova:** 458 mensagens ao Gemini, nenhuma com as mesmas quatro primeiras palavras de uma frase antiga.
+- **Treino:** 1.283 frases: as 787 antigas, inclusive a prova do primeiro candidato, e 496 novas.
+- **Rótulos:** meus, lidos uma a uma antes de treinar e sem saber em que parte cada frase caiu (`rotulos2.json`).
+  45% das novas são `perguntar`, por isso o acerto médio por tipo e o de responder sempre `perguntar` são relatados.
+- **Candidato:** a mesma estrutura com `RECEITA2` (começos de 5 letras e mais peso para traços raros). No treino: 74,8%
+  no total e 74,0% nas do Gemini, contra 70,0% do Bayes. Não ajudaram: intenções e palavras vizinhas aprendidas do
+  MASSIVE, pares, pedaços de letras e mais voltas.
+- **Portões:** os mesmos seis, sem mudança. Informação: treino com 300, 600 e 900 frases.
+- **Declarado:** algumas mensagens podem ser sugestões prontas do Gemini em que ele tocou; o arquivo não separa.
+
+Chance estimada: entre 40% e 60%. No ensaio, com um terço das frases novas de treino, a vantagem sobre o Bayes foi de
+3,6 pontos, e a prova enxerga diferenças a partir de uns 4.

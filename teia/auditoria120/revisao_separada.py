@@ -1,14 +1,16 @@
-"""Recontagem da v120 só com bruto.json e rotulos.json, sem usar avaliar.py nem o modelo.
+"""Recontagem da v120 só com os resultados gravados e os rótulos, sem usar avaliar.py nem o modelo.
 
-Em teia/: python -B auditoria120/revisao_separada.py
+Em teia/: python -B auditoria120/revisao_separada.py [2]
 """
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-d = json.loads((AQUI / 'bruto.json').read_text(encoding='utf-8'))
-rotulos = json.loads((AQUI / 'rotulos.json').read_text(encoding='utf-8'))
+N = sys.argv[1] if len(sys.argv) > 1 else ''
+d = json.loads((AQUI / f'bruto{N}.json').read_text(encoding='utf-8'))
+rotulos = json.loads((AQUI / f'rotulos{N}.json').read_text(encoding='utf-8'))
 linhas = d['linhas']
 print('rótulos conferem:', all(rotulos[x['codigo']] == x['certo'] for x in linhas), len(linhas))
 for n, (media, *_) in d['acerto'].items():

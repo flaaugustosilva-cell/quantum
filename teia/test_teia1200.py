@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
@@ -14,10 +15,15 @@ PARES = [('Como a chuva se forma?', 'perguntar'), ('Por que o céu é azul?', 'p
          ('Deu certo aqui', 'contar'), ('Não funcionou no celular', 'contar')] * 4
 
 
-def carregar_preparar():
-    ficha = importlib.util.spec_from_file_location('preparar120', AQUI / 'preparar.py')
+def carregar(nome='preparar'):
+    sys.path.insert(0, str(AQUI))
+    ficha = importlib.util.spec_from_file_location(nome + '120', AQUI / (nome + '.py'))
     modulo = importlib.util.module_from_spec(ficha)
-    ficha.loader.exec_module(modulo)
+    try:
+        ficha.loader.exec_module(modulo)
+    finally:
+        sys.path.remove(str(AQUI))
+        sys.modules.pop('preparar', None)
     return modulo
 
 
@@ -51,15 +57,28 @@ class TestV120(unittest.TestCase):
         self.assertIsNone(T.treinar(pares, erro=0.0).interpretar('mesma frase'))
 
     def test_preparo_tira_link_conta_anexo_e_frase_longa(self):
-        p = carregar_preparar()
+        p = carregar()
         self.assertEqual(p.limpar('veja https://exemplo.com'), '')
         self.assertEqual(p.limpar('siga @alguem'), '')
         self.assertEqual(p.limpar('a' * 301), '')
         self.assertEqual(p.limpar('[anexo: imagem]  oi   você'), 'oi você')
 
+    def test_gemini_so_o_que_a_pessoa_escreveu(self):
+        p = carregar('preparar2')
+        pagina = ('<div class="x mdl-typography--body-1">Prompted\xa0Crie um poema<br>01/02/2026, 10:00:00 -03:00 GMT<br>'
+                  '<p>Resposta do Gemini</p></div>'
+                  '<div class="x mdl-typography--body-1">Cleared previous feedback<br>01/02/2026, 10:00:00</div>')
+        self.assertEqual(list(p.mensagens(pagina)), [('i1', 'Crie um poema')])
+        self.assertEqual(p.limpar('Faça outra 1 generated image.'), 'Faça outra')
+        self.assertEqual(p.limpar('Tem outra? Audio included.'), 'Tem outra?')
+        self.assertEqual(p.limpar('Https://exemplo.com veja'), '')
+        self.assertEqual(p.limpar('a\nb\nc\nd'), '')
+
     def test_repositorio_so_tem_codigos_e_rotulos(self):
-        rotulos = json.loads((AQUI / 'rotulos.json').read_text(encoding='utf-8'))
-        self.assertTrue(all(c[0] in 'gmf' and c[1:].isdigit() for c in rotulos))
+        rotulos = {}
+        for nome in ('rotulos.json', 'rotulos2.json'):
+            rotulos.update(json.loads((AQUI / nome).read_text(encoding='utf-8')))
+        self.assertTrue(all(c[0] in 'gmfi' and c[1:].isdigit() for c in rotulos))
         self.assertLessEqual(set(rotulos.values()), set(T.TIPOS))
 
 

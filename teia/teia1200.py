@@ -21,6 +21,8 @@ TIPOS = ('perguntar', 'trabalho', 'criar', 'mudar', 'seguir', 'contar')
 RECEITA = {'palavras': True, 'inicio': 4, 'abertura': 3, 'forma': True, 'fim': 3, 'pares': False, 'igualar': True,
            'folga': 1.0, 'voltas': 6, 'aprendizes': 5,
            'raras': .3}
+# Segundo candidato: escolhida por validação cruzada nas 1.283 frases de treino.
+RECEITA2 = dict(RECEITA, inicio=5, raras=.6)
 CONVERSA = {'vc': 'voce', 'vcs': 'voces', 'ce': 'voce', 'pq': 'porque', 'q': 'que', 'oq': 'o que', 'oque': 'o que',
             'ta': 'esta', 'to': 'estou', 'tou': 'estou', 'tava': 'estava', 'tao': 'estao', 'pra': 'para',
             'pro': 'para o', 'pras': 'para as', 'pros': 'para os', 'ne': 'nao e', 'tb': 'tambem', 'tbm': 'tambem',

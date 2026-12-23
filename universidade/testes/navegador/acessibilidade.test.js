@@ -74,6 +74,10 @@ test('lição: o foco acompanha a tela, a palavra tem a língua certa e o result
   await p.click('#mode-switch [data-mode="idiomas"]');
   await p.click('[data-up-lang="en"]');
   await p.locator('.tl-no:not(.bloq)').first().click();
+  await focoEm(p, /Conheça as palavras/);
+  await conferir(p, 'conhecer as palavras');
+  await p.evaluate(() => { const s = window.__trilha.sessao, i = s.ex.findIndex(e => e.tipo === 'escolha'); s.ex.splice(1, 0, ...s.ex.splice(i, 1)); }); // ordem sorteada: garante uma de alternativas
+  await p.click('[data-tl="continuar"]');
   await focoEm(p, /Como se diz|O que significa/);
   const op = p.locator('.tl-op').first(), texto = await op.textContent();
   if (/Como se diz/.test(await foco(p))) assert.equal(await op.getAttribute('lang'), 'en');

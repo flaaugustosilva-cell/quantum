@@ -87,9 +87,10 @@ test('Lição de idiomas em modo foco: só a lição na tela, Continuar à vista
     // A ordem das questões é sorteada: se a primeira não for de alternativas, sai (sem confirmação na 1ª) e recomeça.
     let respondeu = false;
     for (let i = 0; i < 25 && !respondeu; i++) {
+      await p.click('.tl-sessao [data-tl="continuar"]'); // sai de "Conheça as palavras"
       const ops = p.locator('.tl-op:not([disabled])');
       if (await ops.count()) { await ops.last().click(); await p.click('[data-tl="verificar"]'); respondeu = true; }
-      else { await p.click('.tl-x'); await p.click('.tl-no.atual'); }
+      else { p.once('dialog', d => d.accept()); await p.click('.tl-x'); await p.click('.tl-no.atual'); }
     }
     assert.ok(respondeu, 'nenhuma lição começou com questão de alternativas');
     const cont = p.locator('[data-tl="continuar"]');

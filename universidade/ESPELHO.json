@@ -52,6 +52,7 @@
   "testes/navegador/conversa-livre.test.js",
   "testes/navegador/dado-pessoal.test.js",
   "testes/navegador/falar.test.js",
+  "testes/navegador/idiomas-conhecer.test.js",
   "testes/navegador/ids-permanentes.test.js",
   "testes/navegador/imagem.test.js",
   "testes/navegador/interface.test.js",

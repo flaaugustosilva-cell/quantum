@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## Aviso de dado pessoal na conversa (23/12/2026)
+
+- Se a pergunta ou o trecho parecer ter senha, código de confirmação, e-mail, CPF ou telefone, o App avisa e mostra o que
+  vai sair antes de enviar, mesmo com "Não perguntar de novo nesta conversa" marcado. Você decide se envia.
+- O aviso reconhece só os casos evidentes. Formato dos dados: não mudou.
+
 ## App sem internet e mais acessível (22/12/2026)
 
 - **Sem internet** o App abre inteiro, incluindo o caderno e os traços do mandarim, e tudo o que você fizer fica salvo.

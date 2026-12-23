@@ -48,8 +48,6 @@ pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2; leveza (`docs/leveza_linha_de_base.md`) | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
-| 2 | ~~**Corrigir a C2** (erro 6.1)~~ **feita em 14/11/2026 (v1.51.2, ramo `c2-corrigir-sugestao-nuvem`)** | decidir→verificar / observação | 18 | — | — |
-| 3 | ~~**Enxugar a leitura obrigatória**~~ **feita em 15/11/2026 (v1.51.2, sem mudança de código; ramo `enxugar-projeto-md`)** | nenhuma | — | — | — |
 | 4 | **Base do Project:** decidir o que fica nela (decisão E) | nenhuma | — | —; baixo | Feito no chat, sem código |
 
 ### Fase 1 — Núcleo modular (não muda o que o QUANTUM faz)

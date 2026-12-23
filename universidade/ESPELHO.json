@@ -50,6 +50,7 @@
   "testes/navegador/conta.test.js",
   "testes/navegador/contexto.test.js",
   "testes/navegador/conversa-livre.test.js",
+  "testes/navegador/dado-pessoal.test.js",
   "testes/navegador/falar.test.js",
   "testes/navegador/ids-permanentes.test.js",
   "testes/navegador/imagem.test.js",

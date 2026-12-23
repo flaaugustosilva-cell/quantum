@@ -463,7 +463,7 @@ escrito antes de medir**: ele não muda depois de ver o resultado. Medições en
   quando existir ação que peça aprovação e o fluxo do terminal já estiver provado.
 - **FASE 1 FEITA em 22/10/2026 (v1.21.0, `janela.py`).** Só resta a fase 2 (item 14).
 - **DESENHO FEITO em 22/10/2026: opção B (tkinter), perguntas todas no terminal na fase 1.**
-  O que vale é o [`docs/t30_interface.md`](docs/t30_interface.md); o texto abaixo sobre a opção A
+  O que vale é o [`docs/arquivo/t30_interface.md`](docs/arquivo/t30_interface.md); o texto abaixo sobre a opção A
   (servidor, token, `Host`/`Origin`, escape) fica só como histórico da escolha.
 - **Desenho a decidir primeiro (Opus, alto, uma rodada):** duas opções e a escolha
   fica registrada no desenho. **(A) página local** servida só em `127.0.0.1`, aberta no

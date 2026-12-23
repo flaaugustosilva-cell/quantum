@@ -66,3 +66,19 @@ Entre 35% e 55% de passar em tudo. Na validação, o candidato em desenvolviment
 acerto sem erro; as RETIDAS mudam mais palavras. Há só um caso parecido no histórico (classificar frases
 com "não sei", v106 e v109), por isso a faixa é larga. Impacto alto: é o primeiro passo útil da TEIA
 dentro do QUANTUM.
+
+## Adendo (antes do segundo candidato)
+
+O primeiro candidato (`e5ac453`, sha `0750ba19…`) foi **reprovado** nas RETIDAS
+([bruto-candidato1.json](bruto-candidato1.json)): 90,3% de acerto, 2,6% de erro calado e 7,1% de
+"não sei"; comandos indevidos em 2,6% (portões 1, 2 e 4). Quase todo o erro veio de uma frase:
+"Me mostra como anda o computador agora." virou `status`, porque "agora" só aparecia em frases de
+`status` no treino e uma única palavra própria decidia sozinha. Nenhum "criar nota" indevido.
+
+As RETIDAS foram vistas e passam a ser desenvolvimento. O segundo candidato será medido em `RETIDAS2`,
+escrito agora, antes dele, em `pedidos.py`. Os portões e as linhas de base são os mesmos.
+
+Mudança planejada no segundo candidato: cada palavra conhecida reparte o voto entre os comandos em que
+apareceu (palavra de um comando só vale mais; palavra repartida vale pouco), e a decisão pelas palavras
+é conferida pelos pedaços de quatro letras: se os dois decidem e discordam, a resposta é "não sei".
+Chance estimada de passar: entre 40% e 60% (no desenvolvimento, 94,6% a 95,8% de acerto sem erro).

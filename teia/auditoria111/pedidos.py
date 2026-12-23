@@ -131,6 +131,33 @@ RETIDAS = {
 }
 
 
+# Teste final do segundo candidato (adendo): escrito depois de ver os erros do primeiro nas RETIDAS e
+# antes do segundo candidato. Frases novas, com as palavras-chave do treino.
+RETIDAS2 = {
+    'sistema': ['Me diz como está o computador.', 'Tem espaço livre no disco do computador?'],
+    'status': ['Você está em qual serviço agora?', 'Mostra o seu status, por favor.'],
+    'versao': ['Qual versão está instalada aqui?', 'Diz a versão, por favor.'],
+    'ajuda': ['Me mostra os comandos, por favor.', 'Quais são os comandos que você entende?'],
+    'seguranca': ['O antivírus do Windows está ligado?', 'Me mostra a proteção do Windows.'],
+    'auditar codigo': ['Faz a auditoria do seu código, por favor.', 'Confere se o seu código tem problema.'],
+    'propor melhorias': ['Me propõe melhorias.', 'Sugere melhorias para o seu código.'],
+    'fatos': ['Quais fatos você guardou sobre mim?', 'O que você sabe de mim?'],
+    'provedores': ['Mostra os provedores que existem.', 'Quais serviços de modelo você pode usar?'],
+    'audio': ['O som do computador parou.', 'Mostra o diagnóstico do áudio, por favor.'],
+    'pesquisar': ['Pesquisa na internet, por favor, sobre {a}.', 'Busca na web tudo sobre {a}.'],
+    'wikipedia': ['Procura na Wikipédia, por favor, sobre {a}.', 'O que tem na Wikipédia sobre {a}?'],
+    'artigos': ['Busca artigos científicos novos sobre {a}.', 'Tem artigos sobre {a}?'],
+    'cve': ['Consulta, por favor, a falha {a}.', 'Fala da vulnerabilidade {a}.'],
+    'ler': ['Lê o link {a}', 'Lê, por favor, a página {a}'],
+    'checar link': ['Esse link é seguro mesmo? {a}', 'Checa o link {a} pra mim.'],
+    'conferir arquivo': ['Confere, por favor, o arquivo {a}.', 'O arquivo {a} é seguro?'],
+    'criar nota': ['Cria uma nota nova chamada {a}.', 'Cria, por favor, a nota {a}.'],
+    'buscar experiencia': ['Busca nas minhas experiências sobre {a}.', 'Procura experiências sobre {a}.'],
+    None: ['Qual é a capital do Japão?', 'Me conta uma piada boa.', 'Bom dia, tudo bem?', 'Quanto é seis vezes nove?',
+           'Pede um café pra mim.', 'Você gosta de futebol?', 'Explica o que é magnetismo.'],
+}
+
+
 class Instancia:
     """Treino com os modelos de DESENVOLVIMENTO; teste com os modelos dados e argumentos novos."""
 

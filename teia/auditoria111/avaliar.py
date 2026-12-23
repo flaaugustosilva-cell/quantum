@@ -1,4 +1,4 @@
-"""Avaliação final da v111 (frases RETIDAS). As sementes saem do hash do candidato.
+"""Avaliação final da v111 (segundo candidato, frases RETIDAS2; o primeiro foi medido com RETIDAS). As sementes saem do hash do candidato.
 
 Em teia/: python -B auditoria111/avaliar.py > auditoria111/bruto.json
 """
@@ -16,7 +16,7 @@ import tracemalloc
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from linha_de_base import Busca, Regras  # noqa: E402
-from pedidos import RETIDAS, Instancia  # noqa: E402
+from pedidos import RETIDAS2, Instancia  # noqa: E402
 sys.path.insert(0, str(AQUI.parent))
 import teia1110  # noqa: E402
 
@@ -58,7 +58,7 @@ def contar(modelo, teste):
 
 
 def instancia(i):
-    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS)
+    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS2)
     teste = inst.teste()
     treino = pares(inst)
     metodos = {'candidato': contar(teia1110.Interprete(treino), teste)}
@@ -71,7 +71,7 @@ def instancia(i):
 def custos():
     treino, consulta, tamanho, pico = [], [], [], []
     for i in range(N):
-        inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS)
+        inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS2)
         teste = inst.teste()
         t = perf_counter()
         m = teia1110.Interprete(pares(inst))
@@ -82,7 +82,7 @@ def custos():
             consulta.append((perf_counter() - t) * 1e6)
         tamanho.append(m.bytes_modelo())
     for i in range(N):  # memória medida à parte, para não pesar no tempo
-        inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS)
+        inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS2)
         teste = inst.teste()
         tracemalloc.start()
         m = teia1110.Interprete(pares(inst))

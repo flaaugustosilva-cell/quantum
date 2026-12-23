@@ -12,30 +12,27 @@
   "escopo": "treinar sozinha com português natural: textos públicos de licença livre, só em teia/, nada no QUANTUM nem no main",
   "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
  },
- "versao_concluida": 120,
- "proxima_versao": 121,
- "fase": "lote v117 a v121",
- "status": "v120 aprovada no segundo candidato: 76,9% em 458 mensagens novas do Flavio (Bayes 69,9%); v122 (estudante, pedido direto) reprovada: 6 de 15 na M01.U01, igual ao acaso; v123 aprovada nas questões fechadas da M01.U01 (23 de 24 inéditas; 11 de 15 atuais)",
- "candidatos_usados": 2,
+ "versao_concluida": 121,
+ "proxima_versao": null,
+ "fase": "lote v117 a v121 encerrado",
+ "status": "v121 aprovada: sugestões sem motivo de 163 para 9 em 1.716 frases reais; v123 portões cumpridos, entendimento não demonstrado; v124 e v125 (resposta escrita) reprovadas por um portão: frente parada",
+ "candidatos_usados": 1,
  "protocolo": {
-  "caminho": "auditoria120/PROTOCOLO.md",
-  "commit": "fe15c0a",
-  "mudanca_antes_da_prova": "9711ed9",
-  "adendo": "f94152e"
+  "caminho": "auditoria121/PROTOCOLO.md",
+  "commit": "cb6e032"
  },
  "candidato": {
-  "caminho": "teia1200.py",
-  "commit": "f94152e",
-  "sha256": "c565e436c43cd1c0966f4954e8e9743b02684a8536464282f9ed3891783e95d7",
-  "primeiro": "9711ed9"
+  "caminho": "teia1210.py",
+  "commit": "cb6e032",
+  "sha256": "65a1d3ebec3483194d339ae61eb0279d0dcff2bf6f263916a3781ab30756af23"
  },
  "portao_tecnico": "aprovado",
- "portao_cientifico": "aprovado no candidato 2; candidato 1 reprovado no portão 2",
- "testes_nativos_aprovados": 451,
- "testes_python_aprovados": 445,
+ "portao_cientifico": "aprovado nos seis portões",
+ "testes_nativos_aprovados": 473,
+ "testes_python_aprovados": 467,
  "testes_python_ignorados": 6,
- "ultimo_relatorio": "auditoria120/RELATORIO.md",
- "proxima_acao": "v121 (pedidos do QUANTUM com tudo junto): falta uma prova com pedidos reais do Flavio ao QUANTUM",
+ "ultimo_relatorio": "auditoria121/RELATORIO.md",
+ "proxima_acao": "levar a v121 à sugestão do QUANTUM (exige o sim do Flavio) e colher pedidos reais; a resposta escrita só volta com mais causas conhecidas e nova autorização",
  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
  "versoes_anteriores": {
   "101": {
@@ -290,7 +287,8 @@
    },
    "candidatos_usados": 2,
    "portao_cientifico": "aprovado no candidato 2; candidato 1 reprovado no portão 2",
-   "ultimo_relatorio": "auditoria120/RELATORIO.md"
+   "ultimo_relatorio": "auditoria120/RELATORIO.md",
+   "ressalva": "rótulos de treino e de prova feitos só pelo Claude; o Flavio não conferiu"
   },
   "122": {
    "autorizacao": {
@@ -326,11 +324,50 @@
     "sha256": "f7badbb6189c610ba967ac409f9ad0b7a58ebb9642b933c5413c5ddda0dfdfb1"
    },
    "candidatos_usados": 1,
-   "portao_cientifico": "aprovado nas questões fechadas da M01.U01: 23 de 24 inéditas (21 sem exercícios parecidos), 11 de 15 atuais",
+   "portao_cientifico": "portões cumpridos; entendimento não demonstrado: 23 de 24 (21 sem exercícios parecidos; 5 itens estavam na aula antiga do ramo), 11 de 15 atuais; 30 de 40 no teste que quebra a pista",
    "ultimo_relatorio": "auditoria123/RELATORIO.md"
+  },
+  "124": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-23T18:19:31Z",
+    "texto": "Faça os testes e as melhorias até a TEIA passar"
+   },
+   "protocolo": {
+    "caminho": "auditoria124/PROTOCOLO.md",
+    "commit": "f65825d"
+   },
+   "candidato": {
+    "caminho": "teia1240.py",
+    "commit": "f65825d",
+    "sha256": "8ac491097070a3339e1ec66fcadf4973291902bbaf7cf731cd6a7ef25ca965b1"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "reprovada no portão 3: 70,9% dos pontos (regra simples 58,1%), causa sem sentido em 35%",
+   "ultimo_relatorio": "auditoria124/RELATORIO.md",
+   "observacao": "teia1240.py mudou depois da prova (base da v125); o sha é o atual e a versão da prova está no commit"
+  },
+  "125": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-23T18:19:31Z",
+    "texto": "Faça os testes e as melhorias até a TEIA passar"
+   },
+   "protocolo": {
+    "caminho": "auditoria125/PROTOCOLO.md",
+    "commit": "742a683"
+   },
+   "candidato": {
+    "caminho": "teia1250.py",
+    "commit": "742a683",
+    "sha256": "9c733285a45a4846b8826f495afb5b7a2ee54df4fc351d2ab46dcf7159adf877"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "reprovada no portão 3: 74,4% dos pontos (regra simples 58,1%), boa causa em 35% (mínimo 50%)",
+   "ultimo_relatorio": "auditoria125/RELATORIO.md"
   }
  },
- "resultados_negativos_seguidos": 0,
+ "resultados_negativos_seguidos": 2,
  "lotes_anteriores": [
   {
    "versoes": "v115",

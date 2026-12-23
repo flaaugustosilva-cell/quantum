@@ -134,3 +134,9 @@ v120, segundo candidato: aprovado nos seis portões com frases novas (mensagens 
 v122 (Era II): a TEIA estudou 27 textos do Flavio (4.575 frases) e fez a M01.U01. Negativa: 6 de 15 itens (acaso 6), diagnóstico 8 de 16 antes e depois, 5 erros em 10 respostas dadas com certeza. Lição: associação de palavras aprende o assunto (55% em escolher a frase seguinte; acaso 33%), mas não o conceito, e a aula usa de propósito alternativas com as mesmas palavras. Falta aprender conceito por definição e exemplos. [Relatório](auditoria122/RELATORIO.md).
 
 v123 (Era II): gramática pelo final das palavras (textos da internet) + ideia percebido/concluído + pedido da pergunta. Aprovada nas questões fechadas da M01.U01: 23 de 24 inéditas, 11 de 15 atuais, 40 KB, 4 ms. Lição: 384 frases marcadas ensinaram mais que 4.575 frases soltas (v122) e que 50 mil avaliações da internet; e exercício escrito por quem conhece a unidade fica parecido com a prova: é preciso medir sem os parecidos (21 de 24). [Relatório](auditoria123/RELATORIO.md).
+
+v121 (Era II): cada sugestão ganha uma nota contra o português comum. Aprovada: 163 para 9 sugestões sem motivo em 1.716 frases reais. Lição: medir em conversa de verdade mostra falhas que frases escritas para o teste escondem.
+
+v124 e v125 (Era II): resposta escrita de três partes em relatos reais de loja. Negativas por um portão (70,9% e 74,4%; regra simples 58,1%). Lição: separar o percebido do concluído se aprende com poucos exemplos (95%); sugerir outra causa exige conhecimento do mundo, e 74 causas escritas à mão não bastam.
+
+Revisão externa da v123: uma regra de palavras montada depois quase empata na prova A. No teste que quebra a pista, a v123 fez 30 de 40 e a regra 8. Lição: toda prova precisa de itens em que a pista fácil dá a resposta errada.

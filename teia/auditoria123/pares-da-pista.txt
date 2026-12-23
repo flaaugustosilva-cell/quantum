@@ -1,0 +1,43 @@
+# Escrito depois da revisão externa e antes de medir. d = descreve; c = conclui.
+# Conclusões curtas, sem "porque", sem "deve" e sem "acho"
+c|O gato derrubou o vaso.
+c|O vizinho viajou.
+c|A chuva molhou o quintal.
+c|O bolo queimou por descuido.
+c|A professora está de mau humor.
+c|O cachorro está com fome.
+c|O ladrão entrou pela janela.
+c|A criança mentiu.
+c|O remédio curou a gripe.
+c|O motorista estava distraído.
+c|O frio matou a planta.
+c|Ela não gosta de mim.
+c|O carteiro esqueceu a carta.
+c|A bateria está viciada.
+c|O aluno não estudou.
+c|O vento abriu a porta.
+c|A água do poço está contaminada.
+c|O time perdeu por cansaço.
+c|O pássaro fugiu do gato.
+c|A luz acabou no bairro inteiro.
+# Descrições com "porque", "então", "logo", "por isso" ou com frase longa
+d|Anotei 22 graus no caderno porque o termômetro marcava 22 graus.
+d|Vi três marcas de pneu na areia, uma ao lado da outra, perto do portão azul.
+d|Ele disse: "faltei porque estava doente".
+d|O sino tocou e logo depois ouvi passos no corredor.
+d|A placa diz: "fechado por isso não insista".
+d|Então ouvi dois estalos e vi a luz piscar.
+d|O cartaz mostra a palavra "porque" escrita em letras vermelhas.
+d|A régua, encostada na borda da mesa, marcou doze centímetros e meio.
+d|Contei oito cadeiras, então anotei o número oito na folha.
+d|A mancha cobre a parte de baixo da parede, do rodapé até a altura do meu joelho.
+d|Ouvi minha irmã dizer que saiu cedo porque o ônibus atrasa.
+d|O ponteiro parou no sete e logo voltou para o seis.
+d|Li no bilhete: "volto tarde, por isso jante sem mim".
+d|Senti cheiro de café e vi vapor saindo da xícara branca.
+d|O vídeo mostra o copo caindo da mesa às dez e quinze.
+d|A folha tem uma borda marrom, três furos pequenos e um risco no meio.
+d|Toquei na parede e ela estava úmida e fria.
+d|O relógio da cozinha marcava nove horas quando a luz apagou.
+d|O menino falou que chorou porque caiu.
+d|Então o líquido passou de azul para rosa.

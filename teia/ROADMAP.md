@@ -131,3 +131,4 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 - v120: aprovada no 2º candidato; reconhece o tipo da mensagem do Flavio em 76,9% de 458 frases novas. [Relatório](auditoria120/RELATORIO.md).
 - v121: os pedidos do QUANTUM com tudo isso junto.
 - v122 (pedido direto do Flavio, 23/12/2026): negativa; fez a unidade 1 do módulo 1 e acertou 6 de 15, igual ao acaso. Próximo passo: aprender um conceito por vez. [Relatório](auditoria122/RELATORIO.md).
+- v123 (pedido direto do Flavio, 23/12/2026): aprovada nas questões fechadas da unidade 1 (23 de 24 inéditas; 21 sem exercícios parecidos; 11 de 15 atuais), 40 KB. Falta a resposta escrita. [Relatório](auditoria123/RELATORIO.md).

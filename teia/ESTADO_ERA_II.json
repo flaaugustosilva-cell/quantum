@@ -15,7 +15,7 @@
  "versao_concluida": 120,
  "proxima_versao": 121,
  "fase": "lote v117 a v121",
- "status": "v120 aprovada no segundo candidato: 76,9% em 458 mensagens novas do Flavio (Bayes 69,9%); v122 (estudante, pedido direto) reprovada: 6 de 15 na M01.U01, igual ao acaso",
+ "status": "v120 aprovada no segundo candidato: 76,9% em 458 mensagens novas do Flavio (Bayes 69,9%); v122 (estudante, pedido direto) reprovada: 6 de 15 na M01.U01, igual ao acaso; v123 aprovada nas questões fechadas da M01.U01 (23 de 24 inéditas; 11 de 15 atuais)",
  "candidatos_usados": 2,
  "protocolo": {
   "caminho": "auditoria120/PROTOCOLO.md",
@@ -31,8 +31,8 @@
  },
  "portao_tecnico": "aprovado",
  "portao_cientifico": "aprovado no candidato 2; candidato 1 reprovado no portão 2",
- "testes_nativos_aprovados": 444,
- "testes_python_aprovados": 438,
+ "testes_nativos_aprovados": 451,
+ "testes_python_aprovados": 445,
  "testes_python_ignorados": 6,
  "ultimo_relatorio": "auditoria120/RELATORIO.md",
  "proxima_acao": "v121 (pedidos do QUANTUM com tudo junto): falta uma prova com pedidos reais do Flavio ao QUANTUM",
@@ -309,9 +309,28 @@
    "candidatos_usados": 1,
    "portao_cientifico": "reprovado: 6 de 15 na M01.U01 (acaso 6; meta 10)",
    "ultimo_relatorio": "auditoria122/RELATORIO.md"
+  },
+  "123": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-23T18:19:31Z",
+    "texto": "Faça os testes e as melhorias até a TEIA passar"
+   },
+   "protocolo": {
+    "caminho": "auditoria123/PROTOCOLO.md",
+    "commit": "e75eb80"
+   },
+   "candidato": {
+    "caminho": "teia1230.py",
+    "commit": "e75eb80",
+    "sha256": "f7badbb6189c610ba967ac409f9ad0b7a58ebb9642b933c5413c5ddda0dfdfb1"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado nas questões fechadas da M01.U01: 23 de 24 inéditas (21 sem exercícios parecidos), 11 de 15 atuais",
+   "ultimo_relatorio": "auditoria123/RELATORIO.md"
   }
  },
- "resultados_negativos_seguidos": 1,
+ "resultados_negativos_seguidos": 0,
  "lotes_anteriores": [
   {
    "versoes": "v115",

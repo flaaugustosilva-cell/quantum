@@ -2,6 +2,7 @@
 
 Junta três partes aprendidas:
 1. a leitura da v109, com uma regra nova: cada parte da leitura precisa de apoio próprio. Uma
+   frase sem número só tem conteúdo se algum pedaço próprio aponta uma grandeza (2º candidato). Uma
    frase lida como mudança precisa de pedaços que digam qual mudança (dobra, triplica, metade);
    sem isso, é lida de novo sem esse papel (a falha da v109 foi "A fonte segue a mesma.");
 2. o raciocínio da v106 (relações aprendidas, correções, premissas e o que falta), que agora
@@ -15,7 +16,7 @@ as formas da resposta (valor, com premissa, falta com suposição, falta sem sup
 from collections import Counter
 from fractions import Fraction
 
-from teia1060 import MINIMO_PROPRIOS, _pedacos
+from teia1060 import MINIMO_PROPRIOS, _numeros, _pedacos
 from teia1080 import Aprendiz as Escritor
 from teia1090 import Aprendiz as Leitor
 
@@ -47,6 +48,30 @@ def _subarvore(texto, inicio):
 
 
 class LeitorApoiado(Leitor):
+    def __init__(self, problemas):
+        super().__init__(problemas)
+        # Pedaços de nome de grandeza: os que aparecem com a mesma grandeza em pelo menos dois
+        # papéis diferentes. Pedaços de um papel só ("Em seguida") são moldura, não nome.
+        papeis = {}
+        for p in problemas:
+            for frase, fato in zip(p['frases'], p['fatos']):
+                if len(fato) > 1:
+                    papel = fato[0] + (fato[2] if fato[0] == 'dado' else '')
+                    for g in _pedacos(frase):
+                        papeis.setdefault((g, fato[1]), set()).add(papel)
+        self.nomes = {chave for chave, ps in papeis.items() if len(ps) >= 2}
+
+    def _sem_conteudo(self, frase):
+        """Sem número e sem pedaços de nome de nenhuma grandeza (2º candidato)."""
+        if _numeros(frase):
+            return False
+        c = self.grandeza
+        def apoio(v):
+            return sum(1 for g in _pedacos(frase) if (g, v) in self.nomes
+                       and all(not c.contagem[o][g] for o in c.classes if o != v))
+        # Conteúdo pede apoio para o papel (regra da v109) e para a grandeza; faltando um, não há.
+        return super()._sem_conteudo(frase) or all(apoio(v) < MINIMO_PROPRIOS for v in c.classes)
+
     def ler(self, frase, excluir=()):
         fato = super().ler(frase, excluir)
         if fato and fato[0] == 'muda' and _apoio(self.fator, frase, fato[2]) < MINIMO_PROPRIOS:

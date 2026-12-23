@@ -32,6 +32,10 @@ class TesteCompleto(unittest.TestCase):
         fato = self.m.leitor.ler('A fonte segue a mesma.')
         self.assertTrue(fato is None or fato[0] != 'muda')
 
+    def test_frase_sem_grandeza_nao_tem_conteudo(self):
+        self.assertTrue(self.m.leitor._sem_conteudo('Leia com cuidado.'))
+        self.assertFalse(self.m.leitor._sem_conteudo('A fonte fica a mesma.'))
+
     def test_nao_sei(self):
         self.assertIsNone(self.m.responder(['Uma onda tem frequência de 5 Hz.']))
 

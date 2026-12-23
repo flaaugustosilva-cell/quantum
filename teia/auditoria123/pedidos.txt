@@ -1,0 +1,64 @@
+p|Qual frase conta só o que foi visto?
+p|Qual destas é uma observação?
+p|O que dá para registrar sem supor nada?
+p|Qual relato descreve só a aparência?
+p|Qual frase não acrescenta explicação?
+p|O que a pessoa percebeu?
+p|Qual parte é a percepção?
+p|Qual registro fica no que foi medido ou ouvido?
+p|Qual frase descreve apenas o que apareceu?
+p|Qual destas foi percebida pelos sentidos?
+p|O que se pode anotar antes de descobrir a causa?
+p|Qual frase não diz o motivo?
+p|Qual parte a pessoa viu ou ouviu?
+p|Qual registro foi feito sem interpretar?
+p|O que já dá para afirmar só olhando?
+p|Qual relato conta só o que se notou?
+p|Qual destas frases é uma descrição?
+p|Que frase fica no que os sentidos mostraram?
+p|Qual frase é um dado, e não uma interpretação?
+p|O que foi observado antes de saber a explicação?
+p|Qual parte do relato foi medida?
+p|Qual frase descreve o fato sem dizer por quê?
+c|Qual frase é uma inferência?
+c|Qual destas é uma conclusão?
+c|Qual frase já interpreta o que aconteceu?
+c|O que ainda precisa ser conferido?
+c|Qual parte é uma suposição?
+c|Qual frase diz a causa?
+c|Qual frase vai além do que foi visto?
+c|O que a pessoa imaginou a partir das pistas?
+c|Qual destas frases é uma interpretação?
+c|Qual parte foi acrescentada pela pessoa?
+c|Qual frase explica o motivo?
+c|Qual destas é a dedução?
+c|Que parte não foi vista por ninguém?
+c|Qual parte é a inferência?
+c|Qual relato já atribui uma causa?
+c|O que a pessoa concluiu?
+c|Qual frase traz uma ideia que falta testar?
+c|Qual parte é palpite sobre o motivo?
+c|Qual frase tira uma conclusão das pistas?
+c|Qual destas é uma suposição sobre alguém?
+c|O que foi concluído, e não percebido?
+c|Qual parte depende de conferir melhor?
+n|Qual comparação é mais justa?
+n|O que você espera ver se a ideia estiver certa?
+n|O que pode explicar relatos diferentes?
+n|O que pode explicar isso?
+n|Qual é o melhor próximo passo?
+n|Qual estudo ajuda mais a saber se funciona?
+n|O que se conclui só dessas duas frases?
+n|Para que serve este modelo?
+n|O que isso mostra?
+n|Qual é o problema da resposta?
+n|Qual conclusão é justa?
+n|O que deve ficar igual entre os grupos?
+n|Por que duas pessoas lembram coisas diferentes?
+n|O que vale examinar primeiro?
+n|Qual afirmação pode ser testada?
+n|Qual evidência é mais forte?
+n|O que falta saber para dizer que ela sabia?
+n|Qual explicação é possível?
+n|Como avaliar duas explicações?
+n|Qual atitude é mais razoável?

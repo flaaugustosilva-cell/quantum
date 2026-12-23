@@ -71,8 +71,23 @@ public class InterpreteTest {
         tipo(Tipo.LEMBRETES_APAGAR, "apagar o lembrete do remédio", "cancelar todos os lembretes");
         assertEquals("remedio", p("apagar o lembrete do remédio").texto);
         for (String x : new String[] {"avisa a Ana que o exame deu positivo", "manda pra Ana que estou no hospital", "responder a Ana no WhatsApp estou no hospital com a mamãe e não vou conseguir chegar hoje à noite",
-                "Quantum, diz pra Ana que eu vou", "fala com a Ana", "lembrar da consulta", "escreve para o João que atrasei"}) assertTrue(x, Interprete.pareceAcao(x));
-        for (String x : new String[] {"por que o céu é azul?", "o que é um buraco negro", "fale sobre a lua", "me explica a fotossíntese", "escreva um poema curto", "quem foi Machado de Assis"}) assertTrue(x, !Interprete.pareceAcao(x));
+                "Quantum, diz pra Ana que eu vou", "fala com a Ana", "lembrar da consulta", "escreve para o João que atrasei",
+                "informa a Ana que eu estou doente", "preciso avisar a Ana que estou no hospital", "me ajuda a responder a Ana", "você consegue avisar o João que atrasei", "vou dizer pra Ana que terminei",
+                "faz um pix de 50 reais para o João", "passa pra Ana que eu já saí", "deixa um recado pra Ana", "registra que tomei o remédio", "cancela a consulta de amanhã",
+                "pede pra Ana comprar meu remédio", "você poderia avisar a Ana que estou no hospital", "será que você pode avisar a Ana que atrasei", "gostaria que você avisasse a Ana que atrasei",
+                "faz uma transferência de 500 reais para o João", "fala que estou no hospital", "não posso esquecer de tomar o remédio", "tem que avisar a Ana", "bom dia, avisa a Ana", "e avisa a Ana",
+                "me faz um favor, avisa a Ana", "agora, por favor, avisa a Ana", "explica pra minha mãe que terminei", "notifica a Ana que terminei", "conta uma novidade pra Ana: passei", "remarca a consulta", "diz uma coisa pra Ana: passei",
+                "minha chefe quer que eu fale para a Ana que saí"}) assertTrue(x, Interprete.pareceAcao(x));
+        for (String x : new String[] {"por que o céu é azul?", "o que é um buraco negro", "fale sobre a lua", "me explica a fotossíntese", "escreva um poema curto", "quem foi Machado de Assis", "quero saber como funciona um motor", "me ajuda a entender ondas", "traduz bom dia para inglês",
+                "como eu aviso o banco que perdi o cartão", "estou com dúvida em física", "informações sobre a lua", "informática é o quê", "transferência de calor", "me explica para que serve um transistor",
+                "o que é registro de imóvel", "conta uma história", "explica a lei de Ohm", "e na Lua?", "faz um resumo da segunda guerra", "me fala sobre a fotossíntese", "explica para mim o que é inércia", "deixa mais simples",
+                "diz qual é a capital da França", "me fala uma coisa que eu não sei", "conta uma curiosidade que eu não sei", "escreve um texto para eu treinar leitura"}) assertTrue(x, !Interprete.pareceAcao(x));
+        for (String x : new String[] {"quanto tenho de bateria", "como tá a bateria", "quanto de bateria eu tenho"}) tipo(Tipo.BATERIA, x);
+        tipo(Tipo.HORA, "que horas são agora, por favor");
+        tipo(Tipo.ESPACO, "quanto espaço eu tenho no celular");
+        for (String x : new String[] {"tenho alguma notificação?", "tem mensagem nova", "quantas notificações eu tenho"}) tipo(Tipo.AVISOS_VER, x);
+        tipo(Tipo.ALARME, "acorda eu às 7");
+        tipo(Tipo.AVISOS_VER, "notificações do Quantum");
         tipo(Tipo.DIA, "Como está meu dia?", "como vai ser o meu dia hoje", "resumo do dia", "Quantum, me dê o resumo do meu dia", "meu dia", "resumir meu dia");
         tipo(Tipo.PERGUNTA, "como está o dia em Paris?", "como organizar meu dia?");
         tipo(Tipo.AGENDA_VER, "o que tenho hoje?", "agenda de amanhã", "minha agenda", "ver a agenda da semana", "o que eu tenho marcado amanhã", "meus compromissos de hoje", "o que tenho na agenda");

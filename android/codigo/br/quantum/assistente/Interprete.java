@@ -76,13 +76,13 @@ public final class Interprete {
 
     public static Pedido entender(String original) {
         String bruto = original == null ? "" : original.trim();
-        String n = normalizar(bruto).replaceFirst(CORTESIA, "");
+        String n = semCortesia(bruto);
         if (n.isEmpty()) return Pedido.de(Tipo.AJUDA);
 
         if (n.matches("ajuda|o que voce (?:faz|pode fazer|sabe fazer)|comandos")) return Pedido.de(Tipo.AJUDA);
         if (n.matches("(?:que horas sao|horas|que dia e hoje|qual (?:e )?a data(?: de hoje)?)(?: agora)?")) return Pedido.de(Tipo.HORA);
-        if (n.matches("(?:como esta |quanto (?:tem|tenho) de |qual (?:e )?(?:o nivel d)?)?a? ?bateria(?: do celular)?(?: agora)?")) return Pedido.de(Tipo.BATERIA);
-        if (n.matches("(?:quanto )?(?:tenho de )?(?:espaco|armazenamento)(?: livre)?(?: (?:tenho|tem|no celular|do celular|sobrou))*")) return Pedido.de(Tipo.ESPACO);
+        if (n.matches("(?:como (?:esta|ta) |quanto (?:tem|tenho|resta|falta) d[ea] |quanto de |qual (?:e )?(?:o nivel d)?)?a? ?bateria(?: do celular)?(?: (?:eu )?(?:tenho|tem|resta))?(?: agora)?")) return Pedido.de(Tipo.BATERIA);
+        if (n.matches("(?:quanto )?(?:tenho de )?(?:espaco|armazenamento)(?: livre)?(?: (?:eu tenho|ainda tenho|tenho|tem|no celular|do celular|sobrou))*")) return Pedido.de(Tipo.ESPACO);
 
         Matcher m = Pattern.compile("^(ligar?|ligue|acender?|acenda|desligar?|desligue|apagar?|apague) (?:a )?lanterna$").matcher(n);
         if (m.find()) return Pedido.de(Tipo.LANTERNA, m.group(1).startsWith("desl") || m.group(1).startsWith("apag") ? 0 : 1, 0);
@@ -91,7 +91,7 @@ public final class Interprete {
         if (m.find()) return Pedido.de(Tipo.VOLUME, m.group(1).matches("aument.*|sub.*") ? 1 : -1, 0);
 
         if (n.matches("^(?:cri[ae]r?|coloc(?:ar?|que)|p(?:oe|or|onha)|inici(?:ar?|e)|marc(?:ar?|que)|ativ(?:ar?|e))? ?(?:um |o )?(?:timer|temporizador|cronometro)\\b.*|^cronometr(?:ar?|e)\\b.*")) return timer(n);
-        if (n.matches("^(?:cri[ae]r?|coloc(?:ar?|que)|p(?:oe|or|onha)|marc(?:ar?|que)|ativ(?:ar?|e)|program(?:ar?|e))? ?(?:um |o )?(?:alarme|despertador)\\b.*|^me (?:acord(?:ar?|e)|despert(?:ar?|e))\\b.*")) {
+        if (n.matches("^(?:cri[ae]r?|coloc(?:ar?|que)|p(?:oe|or|onha)|marc(?:ar?|que)|ativ(?:ar?|e)|program(?:ar?|e))? ?(?:um |o )?(?:alarme|despertador)\\b.*|^(?:me (?:acord(?:ar?|e)|despert(?:ar?|e))|acord(?:ar?|e) eu)\\b.*")) {
             if (n.matches(".*\\b(?:amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|todo dia|todos os dias|dia \\d+)\\b.*")) {
                 int[] h = hora(n);
                 // O alarme do Android toca na próxima vez que der essa hora: "amanhã" só pode ser conferido na tela do Relógio.
@@ -150,7 +150,7 @@ public final class Interprete {
             String app = m.group(3) == null || m.group(3).matches("(?:hoje|agora|celular|telefone|aparelho|meu celular)") ? "" : m.group(3);
             return new Pedido(t, app, m.group(2) == null ? 0 : 1, 0, 0);
         }
-        if (n.matches("(?:o que chegou|chegou (?:alguma coisa|algo)|tem (?:alguma )?(?:novidade|notificacao)(?: nova)?)(?: (?:pra|para) mim)?")) return Pedido.de(Tipo.AVISOS_VER);
+        if (n.matches("(?:o que chegou|chegou (?:alguma coisa|algo)|(?:eu )?(?:tem|tenho) (?:alguma |algum )?(?:novidade|notificacao|notificacoes|mensagem|mensagens|aviso)(?: novas?| novo)?|quantas notificacoes (?:eu )?(?:tenho|tem))(?: (?:pra|para) mim)?")) return Pedido.de(Tipo.AVISOS_VER);
 
         m = Pattern.compile("^(?:ligar?|ligue|ativar?|ative|desligar?|desligue|desativar?|desative) (?:o |a )?(wi ?fi|bluetooth|internet)$").matcher(n);
         // O Android não deixa um app comum ligar ou desligar isso sozinho: abrimos a tela certa.
@@ -175,11 +175,11 @@ public final class Interprete {
             if (comTexto) {
                 String t = m.group(3).trim();
                 // "Ana, João e Pedro: oi": sem isto, iria só para a Ana e com os outros nomes dentro do recado.
-                if (t.matches("(?s)[^:]{0,60}\\be\\s+[^:\\s]+\\s*:\\s.*")) return falta("Respondo uma conversa por vez. Por exemplo: responder a Ana: já chego.");
+                if (t.matches("(?s)[^:]{0,60}\\be\\s+[^:\\s]+\\s*:\\s.*")) return falta("Respondo uma conversa por vez. Por exemplo: responder a Ana dizendo já chego.");
                 return t.length() > MAX_RESPOSTA ? falta("A resposta ficou longa demais para enviar por aqui (até " + MAX_RESPOSTA + " letras).")
                         : Pedido.responder(m.group(2).trim(), m.group(1) != null, t);
             }
-            if (RESPOSTA_VAZIA.matcher(bruto).find()) return falta("O que devo responder? Por exemplo: responder a Ana no WhatsApp: chego em 10 minutos.");
+            if (RESPOSTA_VAZIA.matcher(bruto).find()) return falta("O que devo responder? Por exemplo: responder a Ana no WhatsApp dizendo chego em 10 minutos.");
         }
 
         String resto = depois(bruto, "(?:como chegar|rota|caminho|naveg(?:ar?|ue)|me lev(?:ar?|e))\\s+(?:até|ate|para|pra|pro|em|ao|à|a|no|na)(?:\\s+(?:o|a|ao|à))?");
@@ -202,14 +202,25 @@ public final class Interprete {
         return Pedido.de(Tipo.PERGUNTA, bruto);
     }
 
-    /** A frase normalizada, sem "quantum", "por favor" e parecidos no começo. */
-    private static final Pattern RECADO = Pattern.compile("^(?:(?:respond|mand|envi|avis|encaminh|guard|anot|memoriz|salv|lembr|esque|nao (?:se )?esque|apag|agend|marc|pag(?:ar?|ue)\\b|compr)\\w*"
-            + "|(?:diz|diga|dizer|lig(?:ar?|ue)|procur\\w*|busc\\w*|busque)\\b|(?:fal(?:ar?|e)(?! (?:sobre|de|do|da|mais)\\b)|cont(?:ar?|e)(?! (?:sobre|uma|um|a historia)\\b)|pec\\w*|pedir?|escrev\\w*|pergunt\\w*)\\b.*\\b(?:para|pra|pro|pros|pras|ao|a|com)\\b).*");
+    /** "Preciso avisar a Ana" e "me ajuda a responder" são o mesmo pedido que "avisa" e "responde". */
+    private static final String VONTADE = "(?:(?:eu|voce|quero|queria|preciso|precisava|vou|vamos|bora|gostaria(?: de)?|tenho que|tenho de|tem que|tem como|da para|da pra|daria para|daria pra|consegue|conseguiria|podia|pode|poderia"
+            + "|que voce|sera que|nao posso|nao quero|nao deixa eu|deixa eu|me ajud(?:ar?|e) a|me ajud(?:ar?|e)|me faz|faz|um favor|por favor|por gentileza|bom dia|boa tarde|boa noite|olha|escuta|ei|oi|ola|ok|quantum|e|ai|ja|agora|entao|depois|tambem) )*";
+    private static final Pattern RECADO = Pattern.compile("^" + VONTADE + "(?:(?:respond|convid|adicion|acrescent|cancel|deposit|compartilh|encomend|mand|envi|avis|encaminh|guard|anot|memoriz|salv|lembr|esque|nao (?:se )?esque|apag|agend|marc|compr|notifi[cq]|telefon)\\w*"
+            + "|(?:inform(?:ar?|e|asse)|comuni(?:car?|que)|cham(?:ar?|e)|deix(?:ar?|e)(?! (?:mais|menos)\\b)|post(?:ar?|e)|publi(?:car?|que)|grav(?:ar?|e)|registr(?:ar?|e)|colo(?:car?|que)|inclu(?:ir?|a)|desmar(?:car?|que)|remar(?:car?|que)|reserv(?:ar?|e)|transf(?:ere|erir?|ira)|confirm(?:ar?|e)|pag(?:ar?|ue)"
+            + "|(?:diz|diga)(?! (?:(?:para|pra) mim |ai )?(?:qual|quais|o que|quem|como|quanto|quando|onde|por que|uma?)\\b(?!.*\\b(?:para|pra|pro|ao|com) (?!mim|eu)))|dizer|dissesse|avisei|lig(?:ar?|ue)|procur\\w*|busc\\w*|busque)\\b(?! (?:de|do|da) )"
+            + "|(?:faz |faca |fazer )?(?:uma? |[oa] )?(?:pix|pagamento|deposito|transferencia|pedido|post) (?:para|pra|pro|de \\d+|no|na|ao)\\b|fal(?:ar?|e) que\\b|expli(?:car?|que)\\b.*\\b(?:para|pra|pro|pros|pras|ao)\\b(?! (?:mim|eu|gente|crianca|que)\\b)"
+            + "|(?:fal(?:ar?|e)(?! (?:sobre|de|do|da|mais)\\b)|cont(?:ar?|e)(?! (?:sobre|um|a historia)\\b)|pec\\w*|ped(?:ir?|e)|pass(?:ar?|e)|escrev\\w*|pergunt\\w*)\\b.*\\b(?:para|pra|pro|pros|pras|ao|a|com)\\b(?! (?:mim|eu|gente|crianca)\\b)).*");
+    /** Recado no meio da frase: "minha mãe pediu para falar pra Ana que...". Pergunta sobre como fazer não conta. */
+    private static final Pattern RECADO_NO_MEIO = Pattern.compile("^(?!(?:como|por que|porque|o que|qual|quais|quem|quando|onde|quanto|me) ).*\\b(?:(?:(?:avis|lembr)\\w*|inform(?:ar?|e|asse)) |(?:diz|diga|fal|cont|expli|mand|ped|pec|respond)\\w* (?:para|pra|pro|ao|a) )(?!mim|eu )(?:\\w+ ){1,4}que\\b.*");
 
     /** Uma frase que não casou com nenhuma regra, mas parece recado, anotação ou ação. Na voz, ela não vai direto para a IA. */
-    static boolean pareceAcao(String t) { return RECADO.matcher(semCortesia(t)).matches(); }
+    static boolean pareceAcao(String t) { 
+        String n = semCortesia(t);
+        return RECADO.matcher(n).matches() || RECADO_NO_MEIO.matcher(n).matches();
+    }
 
-    static String semCortesia(String t) { return normalizar(t).replaceFirst(CORTESIA, ""); }
+    /** A frase normalizada, sem "quantum", "por favor" e parecidos nas pontas. */
+    static String semCortesia(String t) { return normalizar(t).replaceFirst(CORTESIA, "").replaceFirst(" (?:por favor|(?<! d[oae] )quantum|obrigad[oa])$", ""); }
 
     private static Pedido falta(String t) { return Pedido.de(Tipo.FALTA, t); }
 

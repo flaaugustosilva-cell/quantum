@@ -108,6 +108,7 @@ o progresso pela conta ou por "Salvar cópia".
 - Pausa com cartão aberto, resposta chegando ou outra janela na frente. Desliga ao sair, com 2 minutos de silêncio ou pausa e com
   15 minutos sem toque na tela.
 - Vai direto para a IA só a pergunta falada. Recado, memória, texto da tela ou de notificações e tudo o que é digitado têm cartão.
+- Recado é reconhecido por regras (`Interprete.pareceAcao`): cobre os jeitos comuns, não todos.
 - Prefere o reconhecimento no próprio aparelho; se ele não souber português ou falhar duas vezes, usa o serviço de voz do celular.
 - Formato dos pedidos, combinado com a TEIA: um JSON por linha com `v`, `origem`, `quando`, `texto` e `entendido`. Lembrete, recado, endereço,
   memória e dado pessoal evidente não entram.

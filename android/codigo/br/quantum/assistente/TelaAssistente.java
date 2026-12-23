@@ -226,8 +226,12 @@ public final class TelaAssistente extends Activity {
     private void atender(String t, boolean falado) {
         fecharCartao();
         linha("Você", t);
-        if (falado && Interprete.semCortesia(t).matches("(?:par(?:ar?|e)|encerr(?:ar?|e)|termin(?:ar?|e)|deslig(?:ar?|ue))(?: de ouvir| a conversa| a escuta| o microfone)?")) {
+        if (falado && Interprete.semCortesia(t).matches("(?:par(?:ar?|e)|encerr(?:ar?|e)|termin(?:ar?|e)|deslig(?:ar?|ue))(?: de ouvir| a conversa| a escuta| o microfone)?|chega|tchau|ate (?:logo|mais)|silencio|(?:e )?so isso")) {
             ouvido.desligar("Parei de ouvir.");
+            return;
+        }
+        if (falado && Interprete.normalizar(t).matches("(?:(?:quantum|ok|oi|ta bom|certo) )*(?:muito )?(?:obrigad[oa]|valeu)(?: quantum| por favor)?")) {
+            quantum("De nada.");
             return;
         }
         Pedido p = Interprete.entender(t);

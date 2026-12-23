@@ -29,7 +29,7 @@ import org.robolectric.annotation.GraphicsMode;
 public class TelaTest {
     private TelaAssistente tela;
 
-    @Before public void limpar() { TextoDaTela.esquecer(); Atualizador.pedirToque(null); }
+    @Before public void limpar() { TextoDaTela.esquecer(); Atualizador.pedirToque(null); org.robolectric.shadows.ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(false); }
 
     private void abrir(Intent i) { tela = Robolectric.buildActivity(TelaAssistente.class, i).setup().windowFocusChanged(true).get(); }
 
@@ -546,7 +546,7 @@ public class TelaTest {
         ligarIa();
         android.content.Context c = RuntimeEnvironment.getApplication();
         conversarPorVoz();
-        for (String x : new String[] {"avisa a Ana que o exame deu positivo", "procure na memória o diagnóstico da minha mãe"}) {
+        for (String x : new String[] {"avisa a Ana que o exame deu positivo", "preciso avisar a Ana que estou no hospital", "procure na memória o diagnóstico da minha mãe"}) {
             motor().triggerOnResults(fala(x));
             assertTrue(x, cartao().startsWith("Enviar para a IA") && cartaoAberto());
             tela.findViewById(R.id.cancelar).performClick();
@@ -601,7 +601,10 @@ public class TelaTest {
         tela.onStart();
         tela.findViewById(R.id.falar).performClick();
         assertEquals("Parar", botaoFalar());
-        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(Ouvido.SILENCIO_MS + 1000));
+        for (int i = 0; i < 13; i++) {
+            motor().triggerOnReadyForSpeech(new android.os.Bundle());
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(10));
+        }
         assertEquals("Falar", botaoFalar());
         assertTrue(ultima(), ultima().contains("2 minutos em silêncio"));
     }
@@ -611,9 +614,61 @@ public class TelaTest {
         conversarPorVoz();
         motor().triggerOnError(android.speech.SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE);
         assertEquals("tenta o serviço de voz", "Parar", botaoFalar());
-        for (int i = 0; i < 4; i++) motor().triggerOnError(android.speech.SpeechRecognizer.ERROR_NETWORK);
+        for (int i = 0; i < 4; i++) {
+            assertEquals("Parar", botaoFalar());
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(5));
+            motor().triggerOnError(android.speech.SpeechRecognizer.ERROR_NETWORK);
+        }
         assertEquals("Falar", botaoFalar());
         assertTrue(ultima(), ultima().contains("não está respondendo"));
+    }
+
+    @Test public void conversaPorVozEsperaMaisACadaFalha() {
+        conversarPorVoz();
+        for (int i = 0; i < 2; i++) {
+            motor().triggerOnError(android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY);
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
+        }
+        org.robolectric.shadows.ShadowSpeechRecognizer m = motor();
+        m.triggerOnError(android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY);
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1500));
+        assertTrue("ainda não insistiu", motor().isDestroyed());
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2));
+        assertTrue("tentou de novo", !motor().isDestroyed());
+        motor().triggerOnResults(fala("obrigado"));
+        assertEquals("De nada.", ultima());
+        assertEquals("Parar", botaoFalar());
+    }
+
+    @Test public void conversaPorVozDesisteDeServicoMudoOuQueRecusaNaHora() {
+        conversarPorVoz();
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(80));
+        assertEquals("Falar", botaoFalar());
+        assertTrue(ultima(), ultima().contains("não está respondendo"));
+        tela.findViewById(R.id.falar).performClick();
+        assertEquals("Parar", botaoFalar());
+        for (int i = 0; i < 100 && botaoFalar().equals("Parar"); i++) {
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));
+            org.robolectric.shadows.ShadowSpeechRecognizer m = org.robolectric.shadow.api.Shadow.extract(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+            if (!m.isDestroyed()) m.triggerOnError(android.speech.SpeechRecognizer.ERROR_NO_MATCH);
+        }
+        assertEquals("não fica em laço", "Falar", botaoFalar());
+    }
+
+    @Test public void conversaPorVozSoDizOuvindoQuandoEstaPronta() {
+        conversarPorVoz();
+        android.widget.EditText campo = tela.findViewById(R.id.entrada);
+        org.robolectric.shadows.ShadowSpeechRecognizer m = motor();
+        assertEquals("Um instante…", campo.getHint().toString());
+        m.triggerOnReadyForSpeech(new android.os.Bundle());
+        assertEquals("Ouvindo…", campo.getHint().toString());
+        m.triggerOnError(android.speech.SpeechRecognizer.ERROR_NETWORK);
+        assertEquals("a espera não finge que ouve", "Um instante…", campo.getHint().toString());
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2));
+        motor().triggerOnRmsChanged(1f);
+        assertEquals("som chegando já é microfone aberto", "Ouvindo…", campo.getHint().toString());
+        motor().triggerOnResults(fala("chega"));
+        assertEquals("Falar", botaoFalar());
     }
 
     private String esperar(String trecho) throws Exception {

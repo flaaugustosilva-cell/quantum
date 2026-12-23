@@ -48,6 +48,13 @@ final class Ouvido {
     /** O aparelho não reconhece português sozinho ou falhou duas vezes seguidas: fica com o serviço de voz até o app fechar. */
     private boolean semModelo;
     private int falhas;
+    /** Sem nenhum sinal do serviço por este tempo, ele travou: solta e tenta de novo. */
+    private static final long SEM_SINAL_MS = 15_000;
+    /** "Não entendi" antes disso não é silêncio, é o serviço recusando. */
+    private static final long RAPIDO_DEMAIS_MS = 300;
+    private long inicio;
+    private long sinal;
+    private long espera;
     private long ultimaFala;
     private long ultimoToque;
     private long pausa;
@@ -71,6 +78,7 @@ final class Ouvido {
         ligado = true;
         falhas = 0;
         pausa = 0;
+        espera = 0;
         ultimaFala = SystemClock.elapsedRealtime();
         tocou();
         passo();
@@ -87,8 +95,14 @@ final class Ouvido {
 
     private void soltar() {
         ouvindo = false;
-        if (motor != null) motor.destroy();
+        SpeechRecognizer m = motor;
         motor = null;
+        if (m == null) return;
+        try {
+            m.destroy();
+        } catch (RuntimeException e) {
+            // O serviço já tinha caído: não há mais nada para soltar.
+        }
     }
 
     private void passo() {
@@ -112,7 +126,10 @@ final class Ouvido {
         } else if (agora - ultimaFala > SILENCIO_MS) {
             desligar("Parei de ouvir, porque ficou 2 minutos em silêncio. Toque em Falar para continuar.");
             return;
-        } else if (!ouvindo && !comecar()) {
+        } else if (ouvindo && agora - Math.max(inicio, sinal) > SEM_SINAL_MS) {
+            soltar();
+            if (sinal == 0 && falhou("O serviço de voz do celular não está respondendo. Toque em Falar para tentar de novo.")) return;
+        } else if (!ouvindo && agora >= espera && !comecar()) {
             desligar("Este celular não tem um serviço de voz que eu possa usar. Dá para usar o microfone do teclado.");
             return;
         }
@@ -120,7 +137,33 @@ final class Ouvido {
         relogio.postDelayed(passo, PASSO_MS);
     }
 
+    /** Conta a falha e espera cada vez mais, para não insistir num serviço ocupado. Verdadeiro se desistiu. */
+    private boolean falhou(String motivo) {
+        falhas++;
+        espera = SystemClock.elapsedRealtime() + falhas * 1000L;
+        if (noAparelho && falhas >= MAX_FALHAS_NO_APARELHO) {
+            semModelo = true;
+            falhas = 0;
+        } else if (falhas >= MAX_FALHAS) {
+            desligar(motivo);
+            return true;
+        }
+        dono.estado("Um instante…");
+        return false;
+    }
+
     private boolean comecar() {
+        try {
+            return abrir();
+        } catch (RuntimeException e) {
+            // O serviço pode ter sido desinstalado, desativado ou recusar a ligação: conta como falha, sem derrubar o app.
+            soltar();
+            falhou("O serviço de voz do celular não abriu. Dá para usar o microfone do teclado.");
+            return true;
+        }
+    }
+
+    private boolean abrir() {
         if (motor == null) {
             noAparelho = !semModelo && Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(contexto);
             if (noAparelho && Build.VERSION.SDK_INT >= 31) motor = SpeechRecognizer.createOnDeviceSpeechRecognizer(contexto);
@@ -132,7 +175,10 @@ final class Ouvido {
             motor.setRecognitionListener(new Escuta(motor));
         }
         ouvindo = true;
-        dono.estado("Ouvindo…");
+        inicio = SystemClock.elapsedRealtime();
+        sinal = 0;
+        // Só diz "Ouvindo" quando o serviço avisa que está pronto: antes disso a fala se perde.
+        dono.estado("Um instante…");
         motor.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
@@ -188,6 +234,7 @@ final class Ouvido {
 
         @Override public void onPartialResults(Bundle b) {
             if (velho()) return;
+            vivo();
             String t = primeira(b);
             if (t.isEmpty()) return;
             ultimaFala = SystemClock.elapsedRealtime();
@@ -198,22 +245,34 @@ final class Ouvido {
             if (velho()) return;
             ouvindo = false;
             if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
-                falhas = 0;
-                return;
+                if (SystemClock.elapsedRealtime() - inicio >= RAPIDO_DEMAIS_MS && sinal != 0) {
+                    falhas = 0;
+                    return;
+                }
             }
             soltar();
             if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
                 desligar("O Android não deixou o QUANTUM usar o microfone. Para liberar: Configurações, Apps, QUANTUM, Permissões.");
-            } else if (noAparelho && (e == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE || ++falhas >= MAX_FALHAS_NO_APARELHO)) {
+            } else if (noAparelho && (e == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)) {
                 semModelo = true;
                 falhas = 0;
-            } else if (noAparelho) return;
-            else if (++falhas >= MAX_FALHAS) desligar("O serviço de voz do celular não está respondendo. Confira a internet e toque em Falar de novo.");
+                dono.estado("Um instante…");
+            } else falhou("O serviço de voz do celular não está respondendo. Confira a internet e toque em Falar de novo.");
         }
 
-        @Override public void onReadyForSpeech(Bundle b) {}
-        @Override public void onBeginningOfSpeech() {}
-        @Override public void onRmsChanged(float v) {}
+        /** Qualquer sinal quer dizer microfone aberto, mesmo que o serviço não avise que está pronto. */
+        private void vivo() {
+            if (motor != meu || !ouvindo) return;
+            if (sinal == 0) dono.estado("Ouvindo…");
+            sinal = SystemClock.elapsedRealtime();
+        }
+
+        @Override public void onReadyForSpeech(Bundle b) {
+            if (velho()) return;
+            vivo();
+        }
+        @Override public void onBeginningOfSpeech() { vivo(); }
+        @Override public void onRmsChanged(float v) { vivo(); }
         @Override public void onBufferReceived(byte[] b) {}
         @Override public void onEndOfSpeech() {}
         @Override public void onEvent(int t, Bundle b) {}

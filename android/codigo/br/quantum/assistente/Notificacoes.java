@@ -4,8 +4,10 @@ import android.app.ActivityOptions;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.RemoteInput;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,7 +18,7 @@ import java.util.List;
 
 /**
  * Acesso às notificações, que o Flavio libera nas configurações. O QUANTUM só olha quando ele pede: não reage à chegada
- * de nenhuma notificação, não guarda histórico e não responde mensagens.
+ * de nenhuma notificação, não guarda histórico e só responde uma conversa depois do "Fazer" no cartão com o texto exato.
  */
 public final class Notificacoes extends NotificationListenerService {
     private static Notificacoes ligado;
@@ -55,7 +57,9 @@ public final class Notificacoes extends NotificationListenerService {
                 if (texto == null || texto.length() == 0) texto = e.getCharSequence(Notification.EXTRA_TEXT);
                 CharSequence titulo = e.getCharSequence(Notification.EXTRA_TITLE);
                 r.add(new Aviso(s.getKey(), nomeDoApp(c, s.getPackageName()), titulo == null ? "" : titulo.toString(),
-                        texto == null ? "" : texto.toString(), s.isClearable(), s.getPostTime()));
+                        texto == null ? "" : texto.toString(), s.isClearable(), s.getPostTime(),
+                        String.valueOf(e.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE, "")),
+                        e.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION), acaoDeResponder(n) != null));
             } catch (RuntimeException e) {
                 // Notificação malformada de outro app: pula só ela.
             }
@@ -103,6 +107,51 @@ public final class Notificacoes extends NotificationListenerService {
             }
         }
         return limpas;
+    }
+
+    /** O botão "Responder" do próprio app, ou null. Na dúvida entre dois botões com campo de texto, nenhum. */
+    private static Notification.Action acaoDeResponder(Notification n) {
+        if (n.actions == null) return null;
+        Notification.Action unica = null;
+        int comCampo = 0;
+        for (Notification.Action a : n.actions) {
+            // Sem campo de texto livre, ou com intenção travada, o texto se perderia sem aviso.
+            if (a == null || campo(a) == null || a.actionIntent == null || (Build.VERSION.SDK_INT >= 31 && a.actionIntent.isImmutable())) continue;
+            if (a.getSemanticAction() == Notification.Action.SEMANTIC_ACTION_REPLY) return a;
+            unica = a;
+            comCampo++;
+        }
+        return comCampo == 1 ? unica : null;
+    }
+
+    private static RemoteInput campo(Notification.Action a) {
+        if (a.getRemoteInputs() != null) for (RemoteInput r : a.getRemoteInputs()) if (r.getAllowFreeFormInput()) return r;
+        return null;
+    }
+
+    enum Envio { ENTREGUE, MUDOU, RECUSADO, SEM_ACESSO }
+
+    /** Entrega o texto ao app da conversa, se a notificação ainda for a mesma do cartão. */
+    static Envio responder(Context c, Aviso a, String texto) {
+        StatusBarNotification[] todas = atuais();
+        if (todas == null) return Envio.SEM_ACESSO;
+        for (StatusBarNotification s : todas) {
+            if (!s.getKey().equals(a.chave) || s.getPostTime() != a.quando) continue;
+            Notification.Action acao = acaoDeResponder(s.getNotification());
+            if (acao == null) return Envio.MUDOU;
+            Bundle resposta = new Bundle();
+            resposta.putCharSequence(campo(acao).getResultKey(), texto);
+            Intent i = new Intent();
+            RemoteInput.addResultsToIntent(acao.getRemoteInputs(), i, resposta);
+            RemoteInput.setResultsSource(i, RemoteInput.SOURCE_FREE_FORM_INPUT);
+            try {
+                acao.actionIntent.send(c, 0, i);
+                return Envio.ENTREGUE;
+            } catch (PendingIntent.CanceledException | RuntimeException e) {
+                return Envio.RECUSADO;
+            }
+        }
+        return Envio.MUDOU;
     }
 
     /** Abre o que a notificação abriria com um toque, se ela ainda for a mesma do cartão. */

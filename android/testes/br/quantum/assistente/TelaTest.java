@@ -221,6 +221,96 @@ public class TelaTest {
         assertEquals("x.ABRIR", shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity().getAction());
     }
 
+    /** Conversa com botão "Responder", como a dos apps de mensagem. */
+    private static android.app.Notification conversa(String titulo, String texto, String grupo) {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        android.app.PendingIntent p = android.app.PendingIntent.getBroadcast(c, titulo.hashCode(), new Intent("x.RESPONDER").setPackage("com.exemplo").putExtra("para", titulo), android.app.PendingIntent.FLAG_MUTABLE);
+        android.app.Notification n = new android.app.Notification.Builder(c, "c").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(titulo).setContentText(texto)
+                .addAction(new android.app.Notification.Action.Builder(null, "Marcar como lida", p).build())
+                .addAction(new android.app.Notification.Action.Builder(null, "Responder", p).addRemoteInput(new android.app.RemoteInput.Builder("campo").build()).build()).build();
+        if (grupo != null) {
+            n.extras.putCharSequence(android.app.Notification.EXTRA_CONVERSATION_TITLE, grupo);
+            n.extras.putBoolean(android.app.Notification.EXTRA_IS_GROUP_CONVERSATION, true);
+        }
+        return n;
+    }
+
+    private static List<Intent> respostas() {
+        List<Intent> r = new java.util.ArrayList<>();
+        for (Intent i : shadowOf(RuntimeEnvironment.getApplication()).getBroadcastIntents()) if ("x.RESPONDER".equals(i.getAction())) r.add(i);
+        return r;
+    }
+
+    @Test public void responderSoDepoisDoFazerEComOTextoExato() {
+        liberarAvisos();
+        servico(conversa("Ana", "que horas?", null), conversa("Bia", "oi", null));
+        abrir(new Intent());
+        pedir("responder a Ana: Chego às 8, tá?");
+        assertTrue(cartao(), cartao().contains("Para: Ana, no ") && cartao().contains("Texto: Chego às 8, tá?") && cartao().contains("que horas?"));
+        tela.findViewById(R.id.cancelar).performClick();
+        assertEquals(0, respostas().size());
+        pedir("responder a Ana: Chego às 8, tá?");
+        assertEquals(0, respostas().size());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(1, respostas().size());
+        Intent i = respostas().get(0);
+        assertEquals("Ana", i.getStringExtra("para"));
+        assertEquals("Chego às 8, tá?", android.app.RemoteInput.getResultsFromIntent(i).getCharSequence("campo").toString());
+        assertTrue(ultima(), ultima().startsWith("Entreguei"));
+    }
+
+    @Test public void pessoaQueEscreveuNoGrupoNaoEAConversaDela() {
+        liberarAvisos();
+        servico(conversa("Trio Parada Dura (4 mensagens): Mari", "oi", "Trio Parada Dura (4 mensagens)"), conversa("Vizinhos: Mari", "oi", null));
+        abrir(new Intent());
+        pedir("responder a Mari: oi");
+        assertFalse(cartaoAberto());
+        assertTrue(ultima(), ultima().contains("Não achei"));
+        assertTrue(new Aviso("k", "Zap", "Mari", "oi", true, 1, "", true, true).conversa.isEmpty());
+        assertEquals("Mari (2 mensagens) vendas", new Aviso("k", "Zap", "x", "oi", true, 1, "Mari (2 mensagens) vendas (3 mensagens)", true, true).conversa);
+        pedir("responder ao Trio: oi");
+        assertTrue(cartao(), cartao().contains("Para: Trio Parada Dura (grupo)"));
+    }
+
+    @Test public void responderPerguntaQuandoHaDuasEExplicaQuandoNaoDa() {
+        liberarAvisos();
+        servico(conversa("Ana Lima", "a", null), conversa("Ana Souza", "b", null), aviso("Correio", "chegou", null), conversa("Banco Azul", "oi", null),
+                conversa("Loja", "Seu código é 482913", null));
+        abrir(new Intent());
+        pedir("responder ao grupo da Ana Lima: oi");
+        assertFalse(cartaoAberto());
+        assertTrue(ultima(), ultima().contains("do grupo"));
+        pedir("responder a Ana: oi");
+        assertFalse(cartaoAberto());
+        assertTrue(ultima(), ultima().contains("Ana Lima") && ultima().contains("Ana Souza"));
+        pedir("responder a Ana Souza: oi");
+        assertTrue(cartao(), cartao().contains("Para: Ana Souza"));
+        for (String x : new String[] {"Correio", "Banco Azul", "Loja"}) {
+            pedir("responder ao " + x + ": oi");
+            assertFalse(x, cartaoAberto());
+            assertTrue(ultima(), ultima().contains("Não respondo essa por aqui"));
+        }
+    }
+
+    @Test public void conversaQueMudouNaoRecebeEMostraCartaoNovo() {
+        liberarAvisos();
+        Notificacoes s = servico(conversa("Ana", "vem?", null));
+        abrir(new Intent());
+        pedir("responder a Ana: sim");
+        s.cancelNotification(s.getActiveNotifications()[0].getKey());
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2));
+        shadowOf(s).addActiveNotification("com.exemplo", 0, conversa("Ana", "empresta dinheiro?", null));
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(0, respostas().size());
+        assertTrue(cartao(), cartao().contains("Nada foi enviado") && cartao().contains("empresta dinheiro?"));
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals("toque duplo não aprova", 0, respostas().size());
+        assertTrue(cartaoAberto());
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2));
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(1, respostas().size());
+    }
+
     @Test public void resumoCanceladoNaoAcompanhaAPerguntaSeguinte() {
         ligarIa();
         liberarAvisos();

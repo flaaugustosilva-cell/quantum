@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Uma notificação aberta no celular, só com o que aparece na tela. Vive só na memória, enquanto a resposta é montada. */
@@ -13,6 +14,11 @@ final class Aviso {
     private static final Pattern FALA_DE_CODIGO = Pattern.compile("(?iu)c[oó]d(?:igo|e)|token|senha|\\bpin\\b|\\botp\\b|verifica|autentica|entrar|acess[oa]|login|compartilhe|confirma");
     private static final Pattern CODIGO = Pattern.compile("(?<![\\p{L}\\d])(?:(?:[A-Z]{1,3}-)?\\d(?:[ -]?\\d){3,7}|(?=[A-Z]*\\d)(?=\\d*[A-Z])[A-Z\\d]{5,10})(?![\\p{L}\\d])");
 
+    private static final Pattern CONTADOR = Pattern.compile("(?iu)\\s*\\(\\d+ (?:novas )?(?:mensage(?:m|ns)|messages?)(?: novas?)?\\)(?:: .*)?$");
+    private static final Pattern CONTADOR_NO_FIM = Pattern.compile("(?iu)\\s*\\(\\d+ (?:novas )?(?:mensage(?:m|ns)|messages?)(?: novas?)?\\)$");
+    // Mesma ideia da lista do "agir" no PC: nestes, quem responde é o Flavio, no próprio app.
+    private static final Pattern FORA = Pattern.compile("\\b(?:senha|token|banco|bank|bancario|itau|bradesco|santander|nubank|nu|caixa|sicoob|sicredi|btg|inter|c6|pix|boleto|cartao|credito|paypal|mercado pago|picpay|pagamento|pagbank|carteira|wallet)\\b");
+
     final String chave;
     final String app;
     final String titulo;
@@ -20,14 +26,30 @@ final class Aviso {
     final boolean limpavel;
     /** Hora da última mudança: diz se a notificação ainda é a mesma que apareceu no cartão. */
     final long quando;
+    /** Nome da conversa, sem o contador de mensagens nem quem escreveu por último. */
+    final String conversa;
+    final boolean grupo;
+    /** O app oferece responder por aqui. */
+    final boolean respondivel;
 
     Aviso(String chave, String app, String titulo, String texto, boolean limpavel, long quando) {
+        this(chave, app, titulo, texto, limpavel, quando, "", false, false);
+    }
+
+    Aviso(String chave, String app, String titulo, String texto, boolean limpavel, long quando, String conversa, boolean grupo, boolean respondivel) {
         this.chave = chave;
         this.app = limpo(app);
         this.titulo = limpo(titulo);
         this.texto = limpo(texto);
         this.limpavel = limpavel;
         this.quando = quando;
+        boolean temNome = conversa != null && !conversa.isEmpty();
+        String nome = limpo(temNome ? conversa : titulo);
+        Matcher m = (temNome ? CONTADOR_NO_FIM : CONTADOR).matcher(nome);
+        // Grupo sem nome próprio: o título é de quem escreveu, e responder achando que é a pessoa iria para o grupo todo.
+        this.conversa = grupo && !temNome && !nome.contains(": ") ? "" : m.find() && m.start() > 0 ? nome.substring(0, m.start()).trim() : nome;
+        this.grupo = grupo;
+        this.respondivel = respondivel;
     }
 
     private static String limpo(String t) {
@@ -85,6 +107,44 @@ final class Aviso {
         }
         if (mostrados == MAX_AVISOS && avisos.size() > MAX_AVISOS) s.append("\n\nHá mais. Mostrei as primeiras ").append(MAX_AVISOS).append('.');
         return s.toString();
+    }
+
+    /** Motivo para não responder por aqui, ou null. */
+    String motivoNaoResponder() {
+        if (FORA.matcher(Interprete.normalizar(app + " " + conversa)).find()) return "parece ser de banco, pagamento ou senha";
+        if (!semCodigo(texto).equals(texto)) return "parece ter um código de confirmação";
+        return respondivel ? null : "o app não oferece responder pela notificação";
+    }
+
+    /** Para o cartão de responder. */
+    String ultimaMensagem() { return linha(); }
+
+    /**
+     * As conversas com esse nome. O nome igual vence; sem igual, valem as que têm todas as palavras juntas. "Ana no Telegram"
+     * só é separado em nome e app quando nenhuma conversa tem o nome inteiro.
+     */
+    static List<Aviso> comQuem(List<Aviso> todos, String quem, boolean soGrupo) {
+        List<Aviso> avisos = new ArrayList<>();
+        // Quem disse "grupo" não quer cair numa pessoa com nome parecido.
+        for (Aviso a : todos) if (!soGrupo || a.grupo || Interprete.normalizar(a.conversa).contains("grupo")) avisos.add(a);
+        List<Aviso> r = peloNome(avisos, quem);
+        if (!r.isEmpty()) return r;
+        Matcher m = Pattern.compile("(?iu)^(.+)\\s+(?:no|na|do|da|pelo|pela|via)\\s+(.+?)$").matcher(quem);
+        return m.find() ? peloNome(doApp(avisos, m.group(2)), m.group(1)) : r;
+    }
+
+    private static List<Aviso> peloNome(List<Aviso> avisos, String quem) {
+        String q = Interprete.normalizar(quem);
+        List<Aviso> iguais = new ArrayList<>();
+        List<Aviso> parecidas = new ArrayList<>();
+        if (q.isEmpty()) return iguais;
+        for (Aviso a : avisos) {
+            // "Grupo: Ana" é o grupo, não a Ana: só conta o que vem antes dos dois-pontos.
+            String nome = Interprete.normalizar(a.conversa.split(": ", 2)[0]);
+            if (nome.equals(q)) iguais.add(a);
+            else if ((" " + nome + " ").contains(" " + q + " ")) parecidas.add(a);
+        }
+        return iguais.isEmpty() ? parecidas : iguais;
     }
 
     /** Só os avisos do app pedido; todos, se o pedido não diz um app. */

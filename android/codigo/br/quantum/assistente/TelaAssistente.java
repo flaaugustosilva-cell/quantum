@@ -58,6 +58,8 @@ public final class TelaAssistente extends Activity {
     private static long ultimaBusca;
     private static volatile boolean emUso;
     private Runnable aoCancelar;
+    /** Até esta hora, "Fazer" não responde. */
+    private long liberaEm;
     // Saiu só para falar ou escolher um contato: ele já volta, então não é hora de instalar.
     private boolean esperandoRetorno;
     private Aparelho aparelho;
@@ -120,6 +122,7 @@ public final class TelaAssistente extends Activity {
         findViewById(R.id.fazer).setOnTouchListener((v, e) ->
                 (e.getFlags() & (MotionEvent.FLAG_WINDOW_IS_OBSCURED | MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED)) != 0);
         findViewById(R.id.fazer).setOnClickListener(v -> {
+            if (SystemClock.elapsedRealtime() < liberaEm) return;
             Runnable r = confirmar;
             fecharCartao();
             if (r != null) r.run();
@@ -186,7 +189,7 @@ public final class TelaAssistente extends Activity {
         Pedido p = Interprete.entender(t);
         if (p.soLeitura()) quantum(aparelho.ler(p));
         else if (p.tipo == Pedido.Tipo.PERGUNTA) proporPergunta(p.texto, anexo);
-        else if (p.tipo.name().startsWith("AVISOS_")) avisos(p);
+        else if (p.tipo == Pedido.Tipo.RESPONDER || p.tipo.name().startsWith("AVISOS_")) avisos(p);
         else {
             Aparelho.Acao a = aparelho.preparar(p);
             if (a == null) quantum("Não achei um app com o nome \"" + p.texto + "\".");
@@ -205,6 +208,10 @@ public final class TelaAssistente extends Activity {
         if (todos == null) {
             android.service.notification.NotificationListenerService.requestRebind(Notificacoes.nome(this));
             quantum("O Android ainda está ligando o acesso às notificações. Tente de novo em alguns segundos. Se continuar assim, desligue e ligue de novo o acesso do QUANTUM em Configurações, Acesso a notificações.");
+            return;
+        }
+        if (p.tipo == Pedido.Tipo.RESPONDER) {
+            responder(p, Aviso.comQuem(todos, p.quem, p.a == 1), "");
             return;
         }
         List<Aviso> escolhidos = Aviso.doApp(todos, p.texto);
@@ -249,6 +256,49 @@ public final class TelaAssistente extends Activity {
                 // Só na tela: não é lido em voz alta, porque pode haver gente por perto.
                 linha("QUANTUM", lista);
         }
+    }
+
+    private void responder(Pedido p, List<Aviso> achadas, String antes) {
+        if (achadas.isEmpty()) {
+            quantum(antes + "Não achei uma notificação aberta " + (p.a == 1 ? "do grupo" : "de") + " \"" + p.quem + "\". Só consigo responder enquanto a notificação da conversa estiver aberta.");
+            return;
+        }
+        if (achadas.size() > 1) {
+            linha("QUANTUM", antes + "Achei mais de uma conversa com esse nome. Diga o nome inteiro e o app, ou responda no próprio app:\n\n" + Aviso.todas(achadas));
+            return;
+        }
+        Aviso a = achadas.get(0);
+        String motivo = a.motivoNaoResponder();
+        if (motivo != null) {
+            quantum(antes + "Não respondo essa por aqui: " + motivo + ". Você pode pedir para eu abrir a notificação.");
+            return;
+        }
+        proporSemFalar(antes + "Enviar esta resposta. Depois de enviada, não dá para desfazer.\n\nPara: " + a.conversa + (a.grupo ? " (grupo)" : "") + ", no " + a.app
+                + "\n\nTexto: " + p.texto + "\n\nÚltima mensagem: " + a.ultimaMensagem(), () -> {
+            switch (Notificacoes.responder(this, a, p.texto)) {
+                case ENTREGUE:
+                    quantum(Build.VERSION.SDK_INT >= 31 ? "Entreguei a resposta ao " + a.app + ". Confira na conversa se ela saiu."
+                            : "Pedi ao " + a.app + " para enviar, mas neste Android não consigo saber se ele aceitou. Confira na conversa.");
+                    break;
+                case MUDOU: {
+                    List<Aviso> agora = Notificacoes.abertas(this);
+                    List<Aviso> achou = agora == null ? List.of() : Aviso.comQuem(agora, p.quem, p.a == 1);
+                    if (achou.size() == 1 && achou.get(0).chave.equals(a.chave)) {
+                        responder(p, achou, "Nada foi enviado: a conversa mudou depois do cartão.\n\n");
+                        // Um toque duplo não pode aprovar o cartão novo sem ele ler.
+                        liberaEm = SystemClock.elapsedRealtime() + 1500;
+                    } else quantum("Nada foi enviado: a notificação dessa conversa saiu ou mudou. Peça de novo.");
+                    break;
+                }
+                case SEM_ACESSO:
+                    quantum("O acesso às notificações caiu. Nada foi enviado. Tente de novo em alguns segundos.");
+                    break;
+                default:
+                    quantum("O " + a.app + " não aceitou a resposta. Nada foi enviado por mim.");
+            }
+        });
+        // Mensagem de outra pessoa não é lida em voz alta: pode haver gente por perto.
+        dizer("Confira no cartão para quem vai e o texto.");
     }
 
     private void abrirAcessoAvisos() {
@@ -329,6 +379,7 @@ public final class TelaAssistente extends Activity {
     private void proporSemFalar(String descricao, Runnable r) {
         cartaoTexto.setText(descricao);
         confirmar = r;
+        liberaEm = 0;
         // Texto longo rola dentro do cartão, sem empurrar os botões para fora da tela.
         cartao.getLayoutParams().height = descricao.length() > 300
                 ? getResources().getDisplayMetrics().heightPixels / 3 : LinearLayout.LayoutParams.WRAP_CONTENT;

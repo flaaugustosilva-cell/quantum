@@ -87,6 +87,18 @@ public class InterpreteTest {
         tipo(Tipo.AVISOS_ABRIR, "abrir a notificação do WhatsApp", "abre a última notificação do Gmail");
         tipo(Tipo.AVISOS_LIMPAR, "limpar as notificações", "apague todas as notificações");
         assertEquals("whatsapp", p("abrir a notificação do WhatsApp").texto);
+        String[][] r = {{"responder a Mari: Chego às 8, tá?", "Mari", "Chego às 8, tá?"}, {"Responda ao João no WhatsApp dizendo que já vou", "João no WhatsApp", "já vou"},
+                {"responder para a Ana, dizendo: oi", "Ana", "oi"}, {"responder a Ana dizendo que horas você vem", "Ana", "que horas você vem"}, {"responder a Ana: falando nisso, vou sair", "Ana", "falando nisso, vou sair"}, {"responder a Ana, chego 8:30 e volto", "Ana", "chego 8:30 e volto"}, {"responda a mensagem da Bia que estou indo", "Bia", "estou indo"},
+                {"quantum, responder no grupo Trio Parada Dura: oss", "Trio Parada Dura", "oss"}};
+        for (String[] x : r) {
+            Pedido q = p(x[0]);
+            assertEquals(x[0], Tipo.RESPONDER, q.tipo);
+            assertEquals(x[0], x[0].contains("grupo") ? 1 : 0, q.a);
+            assertEquals(x[0], x[1], q.quem);
+            assertEquals(x[0], x[2], q.texto);
+        }
+        tipo(Tipo.FALTA, "responder a Mari", "responder a Ana, João e Pedro: já chego", "responder a Mari: " + "a".repeat(1001));
+        tipo(Tipo.PERGUNTA, "responda a pergunta: qual a capital da França?", "responda o que é fotossíntese", "Responda o que é um buraco negro, em uma frase", "responda a estas perguntas: 1 e 2", "responda a uma pergunta: por quê?", "responda para mim: quanto é 2 mais 2", "responda em uma frase: o que é átomo?", "como responder a uma crítica?");
         tipo(Tipo.PERGUNTA, "como desativar notificações no Android?", "o que são notificações push");
         assertEquals("Token [código escondido]", Aviso.semCodigo("Token 1234"));
         assertEquals("G-", Aviso.semCodigo("G-"));

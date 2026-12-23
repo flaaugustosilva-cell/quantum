@@ -54,7 +54,9 @@ grande; impacto alto.
 ## Notificações (0.2)
 
 - Só olha quando o Flavio pede ("ver as notificações", "resumir as notificações do WhatsApp"). Não reage à chegada de
-  nenhuma, não guarda histórico e não responde mensagens.
+  nenhuma e não guarda histórico.
+- **Responder (0.5):** só a conversa do cartão, com o texto exato que o Flavio disse, depois do "Fazer". Desenho e limites:
+  `docs/quantum_agir_android.md`.
 - Ver só mostra na tela, sem voz. Resumir mostra no cartão o texto que vai para a IA. Abrir e limpar pedem o "Fazer".
 - Limpar tira só o que o cartão mostrou: o que chegou ou mudou depois fica.
 - Códigos de confirmação aparecem como "[código escondido]" quando reconhecidos. Notificações secretas são puladas.
@@ -69,7 +71,7 @@ grande; impacto alto.
 - Instala quando o Flavio sai do app e não há conversa, texto digitado nem cartão aberto. No Android 12 ou mais novo pede
   para dispensar o toque; se o sistema exigir, aparece um cartão. Depois de 3 recusas da mesma versão, só tenta a pedido.
 - Duas permissões novas: instalar apps (o Flavio libera uma vez) e atualizar sem toque (automática).
-- Publicar cada versão no GitHub público precisa do sim do Flavio. Ele autorizou a 0.3 e a 0.4, uma de cada vez (22/12/2026).
+- Publicar cada versão no GitHub público precisa do sim do Flavio. Ele autorizou a 0.3, a 0.4 e a 0.5, uma de cada vez (22/12/2026).
 - Quem tiver a chave de assinatura e acesso ao repositório público pode atualizar o app. A chave nunca vai para o Git.
 
 ## O que sai e o que fica no celular

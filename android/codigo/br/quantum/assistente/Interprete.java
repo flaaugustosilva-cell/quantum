@@ -33,6 +33,14 @@ public final class Interprete {
             "^(?:(ver|veja|mostr(?:ar?|e)|list(?:ar?|e)|ler?|leia|quais(?: sao)?|resum(?:ir|e|a)|abr(?:ir|e|a)|limp(?:ar?|e)|apag(?:ar?|ue)|remov(?:er?|a)|tir(?:ar?|e)) )?"
             + "(?:(?:todas )?(?:as |a |minhas |minha |as minhas |a minha )?(ultimas? )?)?notificac(?:oes|ao)(?: novas?)?(?: (?:do|da|de) (.+))?$");
 
+    private static final String RESPONDA = "(?iu)^(?:(?:ei|oi|olá|ola|ok|por favor|quantum|você pode|voce pode|pode|poderia|quero que você|quero que voce)[\\s,]+)*"
+            + "respond(?:er?|a)\\s+(?:à|ao|a|o|para|pra|pro|na|no)\\s+(?:(?:a|o)\\s+)?(?:(?:mensagem|conversa|notificação|notificacao)\\s+(?:da|do|de)\\s+)?(grupo\\s+(?:da\\s+|do\\s+|de\\s+)?)?";
+    /** O nome vai até o primeiro sinal de que o recado começou; o recado fica exatamente como foi dito. */
+    private static final Pattern RESPOSTA = Pattern.compile(RESPONDA
+            + "(.+?)(?:\\s*:\\s*|\\s*,\\s*(?:(?:dizendo|falando)(?:\\s+que(?!\\s+(?:horas?|dia)))?[\\s:]+)?|\\s+(?:dizendo|falando)(?:\\s+que(?!\\s+(?:horas?|dia)))?[\\s:]+|\\s+que(?!\\s+(?:horas?|dia))\\s+)(.+)$", Pattern.DOTALL);
+    private static final Pattern RESPOSTA_VAZIA = Pattern.compile(RESPONDA + "[^?]{1,60}$");
+    private static final int MAX_RESPOSTA = 1000;
+
     /** Tira acentos e pontuação solta, passa para minúsculas. Mantém ":" (horas). */
     static String normalizar(String t) {
         String s = Normalizer.normalize(t, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
@@ -98,6 +106,20 @@ public final class Interprete {
         if (n.matches("^(?:mand(?:ar?|e)|envi(?:ar?|e)|escrev(?:er?|a)) (?:uma? )?(?:mensagem|sms|whatsapp|zap)\\b.*")) {
             Matcher t = Pattern.compile("(?iu)(?:\\bdizendo(?:\\s+que)?\\b|\\bfalando(?:\\s+que)?\\b|:)\\s*(.+)$", Pattern.DOTALL).matcher(bruto);
             return t.find() ? Pedido.de(Tipo.MENSAGEM, t.group(1).trim()) : falta("O que devo escrever? Por exemplo: mandar mensagem dizendo chego em 10 minutos.");
+        }
+
+        m = RESPOSTA.matcher(bruto);
+        boolean comTexto = m.find();
+        // "Responda a pergunta: ..." é para a IA, não para uma conversa.
+        if (!n.matches("respond(?:er?|a) (?:(?:a|o|as|os|ao|aos|para|pra|estas?|essas?|minhas?|umas?) )*(?:perguntas?|questao|questoes|duvidas?|seguintes?|exercicios?|mim|isto|isso|que)\\b.*")) {
+            if (comTexto) {
+                String t = m.group(3).trim();
+                // "Ana, João e Pedro: oi": sem isto, iria só para a Ana e com os outros nomes dentro do recado.
+                if (t.matches("(?s)[^:]{0,60}\\be\\s+[^:\\s]+\\s*:\\s.*")) return falta("Respondo uma conversa por vez. Por exemplo: responder a Ana: já chego.");
+                return t.length() > MAX_RESPOSTA ? falta("A resposta ficou longa demais para enviar por aqui (até " + MAX_RESPOSTA + " letras).")
+                        : Pedido.responder(m.group(2).trim(), m.group(1) != null, t);
+            }
+            if (RESPOSTA_VAZIA.matcher(bruto).find()) return falta("O que devo responder? Por exemplo: responder a Ana no WhatsApp: chego em 10 minutos.");
         }
 
         String resto = depois(bruto, "(?:como chegar|rota|caminho|naveg(?:ar?|ue)|me lev(?:ar?|e))\\s+(?:até|ate|para|pra|pro|em|ao|à|a|no|na)(?:\\s+(?:o|a|ao|à))?");

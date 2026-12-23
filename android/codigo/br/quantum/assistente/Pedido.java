@@ -9,6 +9,8 @@ public final class Pedido {
         ABRIR_APP, AJUSTES, ALARME, TIMER, LANTERNA, VOLUME, LIGAR, MENSAGEM, ROTA, PESQUISA, AGENDA,
         // Notificações: ver só lê; resumir vira pergunta com cartão; abrir e limpar pedem o "Fazer".
         AVISOS_VER, AVISOS_RESUMIR, AVISOS_ABRIR, AVISOS_LIMPAR,
+        // Responde uma conversa pela notificação dela: "quem" diz a conversa, "texto" vai exatamente como foi dito.
+        RESPONDER,
         // Pede o toque em "Fazer" e sai do aparelho, para a ponte.
         PERGUNTA,
         // Entendeu a intenção, mas falta um dado.
@@ -20,15 +22,20 @@ public final class Pedido {
     public final int a;
     public final int b;
     public final int dias;
+    public final String quem;
 
-    Pedido(Tipo tipo, String texto, int a, int b, int dias) {
+    Pedido(Tipo tipo, String texto, int a, int b, int dias) { this(tipo, texto, a, b, dias, ""); }
+
+    private Pedido(Tipo tipo, String texto, int a, int b, int dias, String quem) {
         this.tipo = tipo;
         this.texto = texto;
         this.a = a;
         this.b = b;
         this.dias = dias;
+        this.quem = quem;
     }
 
+    static Pedido responder(String quem, boolean grupo, String texto) { return new Pedido(Tipo.RESPONDER, texto, grupo ? 1 : 0, 0, 0, quem); }
     static Pedido de(Tipo tipo) { return new Pedido(tipo, "", 0, 0, 0); }
     static Pedido de(Tipo tipo, String texto) { return new Pedido(tipo, texto, 0, 0, 0); }
     static Pedido de(Tipo tipo, int a, int b) { return new Pedido(tipo, "", a, b, 0); }

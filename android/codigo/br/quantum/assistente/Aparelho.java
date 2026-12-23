@@ -68,7 +68,7 @@ final class Aparelho {
                 return "Eu entendo pedidos como:\n"
                         + "• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n"
                         + "• ligar para 190\n• mandar mensagem dizendo já chego\n• rota para a rodoviária\n• pesquisar previsão do tempo\n"
-                        + "• agendar dentista amanhã às 15h\n• ver as notificações, resumir as notificações\n• abrir a notificação do WhatsApp, limpar as notificações\n• bateria, que horas são, espaço livre\n\n"
+                        + "• agendar dentista amanhã às 15h\n• ver as notificações, resumir as notificações\n• abrir a notificação do WhatsApp, limpar as notificações\n• responder a Ana no WhatsApp: chego em 10 minutos\n• bateria, que horas são, espaço livre\n\n"
                         + "Qualquer outra frase vira uma pergunta para a IA. Antes de agir ou enviar, eu mostro o que vou fazer e espero seu toque.";
         }
     }

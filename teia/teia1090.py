@@ -5,7 +5,8 @@ como uma segunda pergunta e respondeu à pergunta errada sem avisar. A v109 lê 
 v106 e depois confere o problema inteiro contra regras de coerência que o treino mostra:
 - quantas perguntas um problema tem (no treino, sempre uma);
 - que nenhuma premissa se repete e que só se retira uma premissa dita (como na v106).
-Se há mais perguntas do que o treino permite, fica a frase com mais pedaços próprios de pergunta e
+Uma frase que não se consegue ler, sem número e sem apoio para nenhum papel com conteúdo, conta
+como frase sem dado (segundo candidato). Se há mais perguntas do que o treino permite, fica a frase com mais pedaços próprios de pergunta e
 as outras são lidas de novo sem esse papel; empate, nenhuma pergunta ou leitura impossível dão
 "não sei".
 
@@ -34,6 +35,8 @@ class Aprendiz(Leitor):
 
     def responder(self, frases):
         leituras = [self.ler(f) for f in frases]
+        # Frase estranha sem número e sem apoio para nenhum papel com conteúdo: frase sem dado.
+        leituras = [('nada',) if x is None and self._sem_conteudo(f) else x for f, x in zip(frases, leituras)]
         if any(x is None for x in leituras):
             return None
         perguntas = [k for k, x in enumerate(leituras) if x[0] == 'pergunta']

@@ -23,6 +23,13 @@ class TesteCoerencia(unittest.TestCase):
         r = self.m.responder(['Faça a conta com calma.'] + base)
         self.assertIn(r, (('valor', 'λ', 2, ('v',)), None))
 
+    def test_frase_estranha_sem_conteudo(self):
+        base = ['Uma onda tem frequência de 5 Hz.', 'A velocidade inicial é 20 m/s.', 'A frequência dobra.',
+                'A velocidade não muda.', 'O que acontece com o comprimento de onda?']
+        self.assertEqual(self.m.responder(['Xyzzy plugh.'] + base), ('valor', 'λ', 2, ('v',)))
+        # Um número desconhecido não é ignorado.
+        self.assertIsNone(self.m.responder(['Xyzzy 3 plugh.'] + base))
+
     def test_sem_pergunta_nao_sei(self):
         self.assertIsNone(self.m.responder(['Uma onda tem frequência de 5 Hz.', 'A frequência dobra.']))
 

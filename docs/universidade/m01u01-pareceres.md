@@ -248,7 +248,7 @@ da revisão de pedagogia. Não é avaliação externa.
   "objeção" viraram uma pergunta; no laboratório, duas perguntas repetidas saíram. De 18 para 15 respostas escritas.
 - **Explicação antes da tentativa (E3):** nas partes 3 e 4 da aula ela vem depois da resposta. Na parte 2 a definição continua
   antes, porque a pergunta precisa dela.
-- **Exemplos para comparar (E4):** em seis respostas, só depois de confirmar.
+- **Exemplos para comparar (E4):** em cinco respostas, só depois de confirmar.
 - **Caso repetido (E5):** o exercício trocou a "forma escura". O diagnóstico e a aula ainda usam casos parecidos.
 - **Revisar (E2):** cartões novos só até a unidade em estudo.
 

@@ -28,6 +28,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -41,7 +42,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Tela única: conversa, cartão de confirmação e ajustes. Nada é guardado; fechar o app apaga a conversa. */
+/** Tela única: conversa, cartão de confirmação e ajustes. Fechar o app apaga a conversa; só ficam guardados os lembretes, a memória e os pedidos falados. */
 public final class TelaAssistente extends Activity {
     static final String ACAO_CHAMADO = "br.quantum.assistente.CHAMADO";
     private static final int FALAR = 1;
@@ -86,6 +87,11 @@ public final class TelaAssistente extends Activity {
     private String paraIa;
     private TextToSpeech voz;
     private boolean vozPronta;
+    private Ouvido ouvido;
+    /** A frase que está sendo atendida foi falada e é uma pergunta comum: pode ir para a IA sem cartão. */
+    private boolean direto;
+    private Button falar;
+    private static final int SALVAR_PEDIDOS = 9;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -115,7 +121,24 @@ public final class TelaAssistente extends Activity {
             digitado();
             return true;
         });
-        findViewById(R.id.falar).setOnClickListener(v -> falar());
+        falar = findViewById(R.id.falar);
+        falar.setOnClickListener(v -> alternarConversa());
+        ouvido = new Ouvido(this, new Ouvido.Dono() {
+            @Override public boolean podeOuvir() {
+                return visivel && !ocupado && confirmar == null && permitido == null && !esperandoRetorno && hasWindowFocus() && entrada.getText().length() == 0;
+            }
+            @Override public void estado(String t) { entrada.setHint(t); }
+            @Override public void ouviu(String t) {
+                porVoz = false;
+                atender(t, true);
+            }
+            @Override public void desligou(String motivo) {
+                falar.setText("Falar");
+                entrada.setHint("Peça ou pergunte");
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                if (motivo != null) quantum(motivo);
+            }
+        });
         // O botão diz o que faz e só abre uma tela: o próprio toque já é o "Fazer".
         findViewById(R.id.estudar).setOnClickListener(v -> quantum(aparelho.estudar()));
         findViewById(R.id.ajustes).setOnClickListener(v -> ajustes());
@@ -197,9 +220,28 @@ public final class TelaAssistente extends Activity {
         String t = entrada.getText().toString().trim();
         if (t.isEmpty() || ocupado) return;
         entrada.setText("");
+        atender(t, false);
+    }
+
+    private void atender(String t, boolean falado) {
         fecharCartao();
         linha("Você", t);
+        if (falado && Interprete.semCortesia(t).matches("(?:par(?:ar?|e)|encerr(?:ar?|e)|termin(?:ar?|e)|deslig(?:ar?|ue))(?: de ouvir| a conversa| a escuta| o microfone)?")) {
+            ouvido.desligar("Parei de ouvir.");
+            return;
+        }
         Pedido p = Interprete.entender(t);
+        if (falado) Pedidos.anotar(this, p, t);
+        direto = falado && p.tipo == Pedido.Tipo.PERGUNTA && (!Interprete.pareceAcao(t) || paraIa != null && pedeIa(t));
+        cumprir(p);
+        direto = false;
+    }
+
+    private static boolean pedeIa(String t) {
+        return Interprete.semCortesia(t).matches("(?:pergunt(?:ar?|e)|mand(?:ar?|e)|envi(?:ar?|e)) (?:isso |tambem )*(?:para|pra|a) (?:a )?ia");
+    }
+
+    private void cumprir(Pedido p) {
         if (p.soLeitura()) quantum(aparelho.ler(p));
         else if (p.tipo == Pedido.Tipo.PERGUNTA) perguntaLivre(p.texto);
         else if (p.tipo == Pedido.Tipo.GUARDAR) guardar(p.texto);
@@ -221,7 +263,7 @@ public final class TelaAssistente extends Activity {
     /** Se ele mesmo guardou a resposta, ela basta. A pergunta só vai para a IA, sem a nota, se ele pedir. */
     private void perguntaLivre(String t) {
         String n = Interprete.semCortesia(t);
-        if (n.matches("(?:pergunt(?:ar?|e)|mand(?:ar?|e)|envi(?:ar?|e)) (?:isso |tambem )*(?:para|pra|a) (?:a )?ia")) {
+        if (pedeIa(t)) {
             if (paraIa == null) quantum("O que você quer perguntar? Escreva a pergunta inteira.");
             else proporPergunta(paraIa, null);
             return;
@@ -544,10 +586,16 @@ public final class TelaAssistente extends Activity {
             return;
         }
         // Com o texto da tela, a pergunta vai sozinha: assim a tela de um app não se mistura com a conversa anterior.
+        if (junto == null && direto && !sensivel) {
+            // Na conversa por voz ele escolheu mandar a pergunta direto. Texto da tela ou de notificações continua no cartão.
+            perguntar(t, null);
+            return;
+        }
         int antes = junto != null ? 0 : (conversa.para(t).size() - 1) / 2;
         String descricao = "Enviar para a IA (sua ponte → Groq):\n\n" + t
                 + (junto != null ? "\n\nVai junto este texto" + (junto.origem.isEmpty() ? "" : " " + junto.origem) + (junto.cortado ? ", só o começo, porque não coube tudo" : "") + ":\n" + junto.texto
                         + "\n\nA resposta fica nesta conversa e pode ir junto nas próximas perguntas. Para evitar, use Apagar esta conversa, no menu." : "")
+                + (direto && sensivel ? "\n\nEste cartão aparece porque a conversa tem texto da tela ou das notificações. Para voltar a mandar direto, use Apagar esta conversa, em Ajustes." : "")
                 + (antes > 0 ? "\n\nVão junto as últimas " + antes + " perguntas e respostas desta conversa." : "");
         proporSemFalar(descricao, () -> perguntar(t, junto));
         // O texto da tela e das notificações não é lido em voz alta: pode haver gente por perto.
@@ -596,6 +644,7 @@ public final class TelaAssistente extends Activity {
     private void proporSemFalar(String descricao, Runnable r) {
         cartaoTexto.setText(descricao);
         confirmar = r;
+        ouvido.conferir();
         liberaEm = 0;
         // Texto longo rola dentro do cartão, sem empurrar os botões para fora da tela.
         cartao.getLayoutParams().height = descricao.length() > 300
@@ -646,6 +695,34 @@ public final class TelaAssistente extends Activity {
         if (pedido >= 0) esperandoRetorno = true;
     }
 
+    /** Liga ou desliga a conversa por voz. Sem a permissão, o cartão explica antes de o Android perguntar. */
+    private void alternarConversa() {
+        if (voz != null) voz.stop();
+        if (ouvido.ligado()) {
+            ouvido.desligar("Parei de ouvir.");
+            return;
+        }
+        if (!Ouvido.existe(this)) {
+            falar();
+            return;
+        }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            conversar();
+            return;
+        }
+        proporSemFalar("Ligar a conversa por voz. O Android vai pedir o microfone.\n\nEu ouço só com esta tela aberta e \"Ouvindo\" aparecendo, e respondo por escrito. "
+                + "Toque em Parar ou diga \"parar\" para desligar. Depois de 2 minutos em silêncio ou em pausa, desligo sozinho.\n\n"
+                + "Suas perguntas vão direto para a IA, com as últimas trocas da conversa e sem este cartão. Isso vale para qualquer pessoa que falar por perto. Recados, ligações e outras ações continuam pedindo seu toque.\n\n"
+                + "Quem transforma a voz em texto é o celular ou o serviço de voz dele (em geral, do Google), e nesse caso o som pode sair do celular. Eu não gravo o som. Guardo só neste celular o texto de perguntas e pedidos simples, para treinar a TEIA; veja ou apague em Ajustes.",
+                () -> pedirPermissao(android.Manifest.permission.RECORD_AUDIO, this::conversar, "Sem o microfone, a conversa por voz não funciona. Para liberar depois: Configurações, Apps, QUANTUM, Permissões."));
+    }
+
+    private void conversar() {
+        falar.setText("Parar");
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        ouvido.ligar();
+    }
+
     private void falar() {
         if (voz != null) voz.stop();
         try {
@@ -669,7 +746,8 @@ public final class TelaAssistente extends Activity {
             porVoz = true;
             entrada.setText(r.get(0));
             enviar();
-        } else if (pedido == Aparelho.PEDIR_CONTATO && dados.getData() != null) {
+        } else if (pedido == SALVAR_PEDIDOS && dados.getData() != null) salvarPedidos(dados.getData());
+        else if (pedido == Aparelho.PEDIR_CONTATO && dados.getData() != null) {
             String fone = telefoneDe(dados.getData());
             if (fone == null) quantum("Esse contato não tem telefone.");
             else {
@@ -701,10 +779,40 @@ public final class TelaAssistente extends Activity {
             itens.put("Copiar a impressão deste aparelho", this::copiarImpressao);
             itens.put("Desligar a IA neste aparelho", this::desligar);
         }
+        int pedidos = Pedidos.quantos(this);
+        if (pedidos > 0) itens.put("Pedidos para a TEIA (" + pedidos + (Pedidos.cheio(this) ? ", cheio: salve e apague" : "") + ")", this::pedidosDaTeia);
         itens.put("Apagar esta conversa", this::apagarConversa);
         List<Runnable> acoes = new ArrayList<>(itens.values());
         new AlertDialog.Builder(this).setTitle("Ajustes · versão " + Atualizador.instalado(this).versionName)
                 .setItems(itens.keySet().toArray(new String[0]), (d, i) -> acoes.get(i).run()).setNegativeButton("Fechar", null).show();
+    }
+
+    private void pedidosDaTeia() {
+        String t = Pedidos.tudo(this);
+        // Mostra o fim, que é o mais recente; a cópia leva tudo.
+        new AlertDialog.Builder(this).setTitle("Pedidos para a TEIA").setMessage((t.length() > 4000 ? "Os mais recentes:\n…" : "") + t.substring(Math.max(0, t.length() - 4000)))
+                .setPositiveButton("Salvar cópia", (d, b) -> {
+                    try {
+                        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain")
+                                .putExtra(Intent.EXTRA_TITLE, "pedidos-teia-" + java.time.LocalDate.now() + ".txt"), SALVAR_PEDIDOS);
+                    } catch (ActivityNotFoundException e) {
+                        esperandoRetorno = false;
+                        quantum("Este celular não abriu a tela de salvar arquivos.");
+                    }
+                })
+                .setNeutralButton("Apagar", (d, b) -> propor("Apagar todos os pedidos guardados para a TEIA. Não dá para desfazer.",
+                        () -> quantum(Pedidos.apagar(this) ? "Apaguei os pedidos." : "Não consegui apagar agora.")))
+                .setNegativeButton("Fechar", null).show();
+    }
+
+    private void salvarPedidos(Uri onde) {
+        try (java.io.OutputStream s = getContentResolver().openOutputStream(onde, "wt")) {
+            if (s == null) throw new java.io.IOException("sem arquivo");
+            s.write(Pedidos.tudo(this).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            quantum("Salvei a cópia onde você escolheu. Os pedidos continuam aqui até você apagar.");
+        } catch (java.io.IOException | RuntimeException e) {
+            quantum("Não consegui salvar a cópia. Tente outra pasta.");
+        }
     }
 
     private void apagarConversa() {
@@ -715,7 +823,7 @@ public final class TelaAssistente extends Activity {
         paraIa = null;
         linhas.removeAllViews();
         fecharCartao();
-        quantum("Conversa apagada.");
+        quantum("Conversa apagada." + (Pedidos.quantos(this) > 0 ? " Os pedidos para a TEIA continuam guardados; para apagar, use Ajustes." : ""));
     }
 
     // ---------------------------------------------------------------- atualização
@@ -908,9 +1016,22 @@ public final class TelaAssistente extends Activity {
     }
 
     @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        ouvido.tocou();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean foco) {
+        super.onWindowFocusChanged(foco);
+        ouvido.conferir();
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
         visivel = false;
+        ouvido.desligar(null);
         emUso = false;
         if (voz != null) voz.stop();
         instalarSePronto();
@@ -918,6 +1039,7 @@ public final class TelaAssistente extends Activity {
 
     @Override
     protected void onDestroy() {
+        ouvido.desligar(null);
         fundo.shutdownNow();
         voz.shutdown();
         super.onDestroy();

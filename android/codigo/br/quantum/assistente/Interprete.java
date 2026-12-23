@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 /**
  * Transforma a frase num pedido, por regras fixas, sem internet e sem modelo de IA.
- * O que não casar com nenhuma regra vira PERGUNTA, que só sai do aparelho depois do "Fazer".
+ * O que não casar com nenhuma regra vira PERGUNTA, que só sai do aparelho depois do "Fazer" ou, se falada na conversa por voz, sem parecer recado.
  */
 public final class Interprete {
     private Interprete() {}
@@ -203,6 +203,12 @@ public final class Interprete {
     }
 
     /** A frase normalizada, sem "quantum", "por favor" e parecidos no começo. */
+    private static final Pattern RECADO = Pattern.compile("^(?:(?:respond|mand|envi|avis|encaminh|guard|anot|memoriz|salv|lembr|esque|nao (?:se )?esque|apag|agend|marc|pag(?:ar?|ue)\\b|compr)\\w*"
+            + "|(?:diz|diga|dizer|lig(?:ar?|ue)|procur\\w*|busc\\w*|busque)\\b|(?:fal(?:ar?|e)(?! (?:sobre|de|do|da|mais)\\b)|cont(?:ar?|e)(?! (?:sobre|uma|um|a historia)\\b)|pec\\w*|pedir?|escrev\\w*|pergunt\\w*)\\b.*\\b(?:para|pra|pro|pros|pras|ao|a|com)\\b).*");
+
+    /** Uma frase que não casou com nenhuma regra, mas parece recado, anotação ou ação. Na voz, ela não vai direto para a IA. */
+    static boolean pareceAcao(String t) { return RECADO.matcher(semCortesia(t)).matches(); }
+
     static String semCortesia(String t) { return normalizar(t).replaceFirst(CORTESIA, ""); }
 
     private static Pedido falta(String t) { return Pedido.de(Tipo.FALTA, t); }

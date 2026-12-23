@@ -31,7 +31,7 @@ public class TelaTest {
 
     @Before public void limpar() { TextoDaTela.esquecer(); Atualizador.pedirToque(null); }
 
-    private void abrir(Intent i) { tela = Robolectric.buildActivity(TelaAssistente.class, i).setup().get(); }
+    private void abrir(Intent i) { tela = Robolectric.buildActivity(TelaAssistente.class, i).setup().windowFocusChanged(true).get(); }
 
     private void pedir(String t) {
         ((EditText) tela.findViewById(R.id.entrada)).setText(t);
@@ -470,6 +470,150 @@ public class TelaTest {
         abrir(new Intent());
         pedir("o que tenho hoje?");
         assertTrue(cartao(), cartao().contains("não gravo nem envio"));
+    }
+
+    private org.robolectric.shadows.ShadowSpeechRecognizer motor() {
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(900));
+        return org.robolectric.shadow.api.Shadow.extract(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+    }
+
+    private static android.os.Bundle fala(String t) {
+        android.os.Bundle b = new android.os.Bundle();
+        b.putStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION, new java.util.ArrayList<>(List.of(t)));
+        return b;
+    }
+
+    private void servicoDeVoz(String pacote) {
+        android.content.pm.ResolveInfo r = new android.content.pm.ResolveInfo();
+        r.serviceInfo = new android.content.pm.ServiceInfo();
+        r.serviceInfo.packageName = pacote;
+        r.serviceInfo.name = pacote + ".Voz";
+        r.serviceInfo.exported = true;
+        shadowOf(RuntimeEnvironment.getApplication().getPackageManager()).addResolveInfoForIntent(new Intent(android.speech.RecognitionService.SERVICE_INTERFACE), r);
+    }
+
+    private String botaoFalar() { return ((TextView) tela.findViewById(R.id.falar)).getText().toString(); }
+
+    private void conversarPorVoz() {
+        servicoDeVoz(RuntimeEnvironment.getApplication().getPackageName());
+        servicoDeVoz("com.google.android.tts");
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
+        abrir(new Intent());
+        tela.findViewById(R.id.falar).performClick();
+        assertEquals("Parar", botaoFalar());
+    }
+
+    @Test public void conversaPorVozExplicaAntesDePedirOMicrofone() {
+        servicoDeVoz("com.google.android.tts");
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(android.Manifest.permission.RECORD_AUDIO);
+        abrir(new Intent());
+        tela.findViewById(R.id.falar).performClick();
+        assertTrue(cartao(), cartao().contains("direto para a IA") && cartao().contains("não gravo o som"));
+        assertEquals("Falar", botaoFalar());
+        assertNull(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer());
+    }
+
+    @Test public void conversaPorVozOuveDeNovoESoGuardaOQuePode() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        assertEquals(0, Pedidos.quantos(c));
+        conversarPorVoz();
+        motor().triggerOnResults(fala("que horas são"));
+        motor().triggerOnResults(fala("bateria"));
+        assertEquals("ouviu duas vezes sem toque", 2, Pedidos.quantos(c));
+        assertTrue(Pedidos.tudo(c), Pedidos.tudo(c).contains("\"texto\":\"bateria\"") && Pedidos.tudo(c).contains("\"entendido\":\"BATERIA\""));
+        motor().triggerOnResults(fala("meu CPF é 123.456.789-09"));
+        motor().triggerOnResults(fala("guarde que meu sapato é 42"));
+        assertTrue("memória continua pedindo o toque", cartaoAberto());
+        assertEquals(2, Pedidos.quantos(c));
+        tela.findViewById(R.id.cancelar).performClick();
+        motor().triggerOnResults(fala("parar"));
+        assertEquals("Falar", botaoFalar());
+        assertTrue(Pedidos.apagar(c));
+        assertEquals(0, Pedidos.quantos(c));
+        pedir("bateria");
+        assertEquals("digitado não entra", 0, Pedidos.quantos(c));
+    }
+
+    @Test public void conversaPorVozMandaAPerguntaDiretoMasNaoATela() {
+        ligarIa();
+        conversarPorVoz();
+        motor().triggerOnResults(fala("por que o céu é azul?"));
+        assertFalse("sem cartão", cartaoAberto());
+        assertEquals("Pensando…", ultima());
+    }
+
+    @Test public void conversaPorVozNaoMandaRecadoNemDigitadoNemMemoriaSemCartao() {
+        ligarIa();
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        conversarPorVoz();
+        for (String x : new String[] {"avisa a Ana que o exame deu positivo", "procure na memória o diagnóstico da minha mãe"}) {
+            motor().triggerOnResults(fala(x));
+            assertTrue(x, cartao().startsWith("Enviar para a IA") && cartaoAberto());
+            tela.findViewById(R.id.cancelar).performClick();
+        }
+        for (String x : new String[] {"mande mensagem para Ana que estou grávida", "me lembre de tomar o remédio do HIV às 15h"}) {
+            motor().triggerOnResults(fala(x));
+            if (cartaoAberto()) tela.findViewById(R.id.cancelar).performClick();
+        }
+        pedir("por que o mar é salgado?");
+        assertTrue("digitado continua com cartão", cartaoAberto());
+        assertEquals("", Pedidos.tudo(c));
+    }
+
+    @Test public void conversaPorVozPausaNaHoraEDesligaNaPausaLonga() {
+        conversarPorVoz();
+        org.robolectric.shadows.ShadowSpeechRecognizer m = motor();
+        pedir("ligar para 190");
+        assertTrue("o cartão solta o microfone na hora", m.isDestroyed());
+        assertEquals("Parar", botaoFalar());
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(Ouvido.SILENCIO_MS + 1000));
+        assertEquals("Falar", botaoFalar());
+        assertTrue("o cartão não se perde", cartaoAberto());
+    }
+
+    @Test public void conversaPorVozDesligaSemToque() {
+        conversarPorVoz();
+        for (int i = 0; i < 20 && botaoFalar().equals("Parar"); i++) {
+            motor().triggerOnResults(fala("bateria"));
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMinutes(1));
+        }
+        assertEquals("Falar", botaoFalar());
+        assertTrue(ultima(), ultima().contains("15 minutos sem um toque"));
+    }
+
+    @Test public void conversaPorVozComTextoDaTelaUsaCartao() {
+        ligarIa();
+        TextoDaTela.deixar(TextoDaTela.montar("da tela (com.exemplo)", List.of("Reunião às 10h")));
+        servicoDeVoz("com.google.android.tts");
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
+        abrir(new Intent(TelaAssistente.ACAO_CHAMADO));
+        tela.findViewById(R.id.falar).performClick();
+        motor().triggerOnResults(fala("resuma isto"));
+        assertTrue(cartao(), cartao().contains("Reunião às 10h"));
+    }
+
+    @Test public void conversaPorVozParaAoSairENoSilencio() {
+        conversarPorVoz();
+        org.robolectric.shadows.ShadowSpeechRecognizer m = motor();
+        tela.onStop();
+        assertTrue("soltou o microfone", m.isDestroyed());
+        assertEquals("Falar", botaoFalar());
+        tela.onStart();
+        tela.findViewById(R.id.falar).performClick();
+        assertEquals("Parar", botaoFalar());
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(Ouvido.SILENCIO_MS + 1000));
+        assertEquals("Falar", botaoFalar());
+        assertTrue(ultima(), ultima().contains("2 minutos em silêncio"));
+    }
+
+    @Test public void conversaPorVozTrocaDeMotorEDesisteDepoisDeFalhas() {
+        org.robolectric.shadows.ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true);
+        conversarPorVoz();
+        motor().triggerOnError(android.speech.SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE);
+        assertEquals("tenta o serviço de voz", "Parar", botaoFalar());
+        for (int i = 0; i < 4; i++) motor().triggerOnError(android.speech.SpeechRecognizer.ERROR_NETWORK);
+        assertEquals("Falar", botaoFalar());
+        assertTrue(ultima(), ultima().contains("não está respondendo"));
     }
 
     private String esperar(String trecho) throws Exception {

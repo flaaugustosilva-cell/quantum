@@ -1,5 +1,6 @@
 package br.quantum.assistente;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
@@ -69,6 +70,9 @@ public class InterpreteTest {
         tipo(Tipo.LEMBRETES_VER, "lembretes", "ver os lembretes", "meus lembretes");
         tipo(Tipo.LEMBRETES_APAGAR, "apagar o lembrete do remédio", "cancelar todos os lembretes");
         assertEquals("remedio", p("apagar o lembrete do remédio").texto);
+        for (String x : new String[] {"avisa a Ana que o exame deu positivo", "manda pra Ana que estou no hospital", "responder a Ana no WhatsApp estou no hospital com a mamãe e não vou conseguir chegar hoje à noite",
+                "Quantum, diz pra Ana que eu vou", "fala com a Ana", "lembrar da consulta", "escreve para o João que atrasei"}) assertTrue(x, Interprete.pareceAcao(x));
+        for (String x : new String[] {"por que o céu é azul?", "o que é um buraco negro", "fale sobre a lua", "me explica a fotossíntese", "escreva um poema curto", "quem foi Machado de Assis"}) assertTrue(x, !Interprete.pareceAcao(x));
         tipo(Tipo.DIA, "Como está meu dia?", "como vai ser o meu dia hoje", "resumo do dia", "Quantum, me dê o resumo do meu dia", "meu dia", "resumir meu dia");
         tipo(Tipo.PERGUNTA, "como está o dia em Paris?", "como organizar meu dia?");
         tipo(Tipo.AGENDA_VER, "o que tenho hoje?", "agenda de amanhã", "minha agenda", "ver a agenda da semana", "o que eu tenho marcado amanhã", "meus compromissos de hoje", "o que tenho na agenda");

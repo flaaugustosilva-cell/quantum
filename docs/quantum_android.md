@@ -38,7 +38,7 @@ grande; impacto alto.
 |---|---|---|
 | Perguntar à IA | internet (automática) | sim |
 | Alarme e timer | criar alarme (automática) | sim |
-| Voz | nenhuma: quem ouve é o serviço de voz do celular, que pode mandar o áudio ao fabricante dele | sim |
+| Conversa por voz (0.14) | microfone, só com a tela aberta e "Ouvindo" à vista; o serviço de voz do celular pode mandar o áudio ao fabricante dele | sim |
 | Ligar para um contato | nenhuma: o Android entrega só o contato tocado | sim |
 | Ser o assistente padrão | escolha do Flavio nas configurações | sim |
 | Ler a agenda | permissão comum, pedida na hora | na 0.7 |
@@ -102,14 +102,24 @@ o progresso pela conta ou por "Salvar cópia".
 - A tela do QUANTUM não entrega texto a nenhum assistente, nem a ele mesmo.
 - Ao falar em vez de digitar, o áudio passa pelo serviço de voz do celular, como em qualquer pedido.
 
+## Conversa por voz (0.14)
+
+- "Falar" liga e "Parar" desliga. O app ouve uma frase, responde por escrito e volta a ouvir. O som nunca é gravado.
+- Pausa com cartão aberto, resposta chegando ou outra janela na frente. Desliga ao sair, com 2 minutos de silêncio ou pausa e com
+  15 minutos sem toque na tela.
+- Vai direto para a IA só a pergunta falada. Recado, memória, texto da tela ou de notificações e tudo o que é digitado têm cartão.
+- Prefere o reconhecimento no próprio aparelho; se ele não souber português ou falhar duas vezes, usa o serviço de voz do celular.
+- Formato dos pedidos, combinado com a TEIA: um JSON por linha com `v`, `origem`, `quando`, `texto` e `entendido`. Lembrete, recado, endereço,
+  memória e dado pessoal evidente não entram.
+
 ## O que sai e o que fica no celular
 
-- Sai só para a ponte, depois do cartão: a pergunta e, se houver, o texto da tela ou das notificações mostrado no cartão ou as trocas anteriores
+- Sai só para a ponte, depois do cartão ou, na conversa por voz, direto quando é uma pergunta falada que não parece recado: a pergunta e, se houver, o texto da tela ou das notificações mostrado no cartão ou as trocas anteriores
   da conversa.
   E-mail, telefone, CPF, cartão e senha evidentes são barrados. É uma rede de proteção, não garantia.
 - Ação do Android leva o texto ao app escolhido (pesquisa e rota vão para o buscador e o mapa).
 - **Gravado no celular:** o endereço da ponte, a chave do aparelho (cofre do Android, não exportável), os lembretes que ainda não tocaram, as anotações
-  da memória, quantas
+  da memória, o texto de perguntas e pedidos simples falados na conversa por voz (até 1 MB, para a TEIA; Ajustes mostra, copia e apaga), quantas
   vezes uma atualização foi recusada e, até instalar, o instalador baixado. Conversa, texto da tela, notificações,
   perguntas e histórico não são gravados. O backup do Android está desligado para o app.
 - Esta é uma gravação nova feita pelo código: entra na lista de parada e só vale com o sim do Flavio ao juntar.
@@ -127,7 +137,7 @@ o progresso pela conta ou por "Salvar cópia".
 
 ## Limites conhecidos
 
-- As frases são por regras: um jeito diferente de pedir pode virar pergunta. Nada acontece sem o cartão.
+- As frases são por regras: um jeito diferente de pedir pode virar pergunta. Nenhuma ação acontece sem o cartão.
 - O alarme do Android não aceita data: "amanhã" vira a próxima vez que der a hora, e o cartão avisa.
 - A auditoria do código (`auditar codigo`) lê só Python: o Java é coberto pelos testes do app, não pelas regras R1 a R4.
 - O Android obriga o assistente a declarar um serviço de voz. O nosso só recusa. Falta ver no aparelho se isso atrapalha

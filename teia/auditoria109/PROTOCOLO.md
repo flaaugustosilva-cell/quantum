@@ -38,3 +38,13 @@ Acerto / erro calado / não sei, em %, média das três condições. [Arquivo](l
 6. Representação mediana de até 64 KiB, treino p95 de até 2 s e consulta p95 de até 20 ms.
 
 **Estimativa:** entre 40% e 60%. Julgamento calibrado; a falha da v106 foi entendida (frases sem dado lidas como segunda pergunta) e a coerência a corrige no desenvolvimento, mas frases novas já surpreenderam duas vezes nesta tarefa.
+
+## Adendo: segundo candidato (antes de escrevê-lo)
+
+O primeiro candidato (`cb75d81`) reprovou nos portões 1 e 4: 49,3% de acerto, 0% de erro calado e 50,7% de "não sei", igual à v106. [Saída](bruto-candidato1.json). Ao olhar, todos os "não sei" vieram das duas frases sem dado novas ("Veja a figura do livro.", "Anote a resposta no caderno."): a TEIA não sabia o que eram e, por segurança, não respondia o problema. A coerência de perguntas nem chegou a ser usada.
+
+O segundo candidato trata como frase sem dado uma frase que não tem número e não tem apoio (dois pedaços próprios) para nenhum papel com conteúdo. Uma premissa escrita de outro jeito continua tendo apoio ("não muda", "mesma fonte") e continua dando "não sei" se não for lida.
+
+`RETIDAS3` passa a ser desenvolvimento. O segundo candidato é medido com `RETIDAS4`, escrito agora, antes dele, em `frases.py`. Portões, comparadores, controle e número de instâncias não mudam.
+
+**Estimativa para o segundo candidato:** entre 45% e 65%.

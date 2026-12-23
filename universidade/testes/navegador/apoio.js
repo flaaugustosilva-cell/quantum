@@ -52,13 +52,13 @@ async function menu(p, item) {
 // A janela do QUANTUM sobre o estudo. O toque real no botão da aula está em so-trilha.test.js.
 const abrirQ = p => p.evaluate(() => window.UPQ.abrir());
 
-// O conteúdo do piloto v2 continua como material de teste: exercita todos os tipos de etapa. O v3, em linguagem simples, tem
-// teste próprio (m01u01-v3.test.js).
+// O conteúdo do piloto v2 continua como material de teste: exercita todos os tipos de etapa. O v3.1, em linguagem simples, tem
+// teste próprio (m01u01-v31.test.js).
 const V2 = fs.readFileSync(path.join(__dirname, '..', 'versoes', 'M01.U01.v2.js'), 'utf8');
 const ehPercurso = url => url.includes('conteudo/percursos/M01.U01.js');
 const servirV2 = r => r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: V2 });
 // Registro fictício com o diagnóstico do módulo já concluído (ele vem antes da primeira etapa).
-const DIAG_FEITO = { 'M01.U00@v1': { passos: { diagnostico: { feito: '2000-01-01' } }, respostas: {}, escolhas: {}, ajudas: [] } };
+const DIAG_FEITO = { 'M01.U00@v2': { passos: { diagnostico: { feito: '2000-01-01' } }, respostas: {}, escolhas: {}, ajudas: [] } };
 const comDiag = ini => { const c = JSON.parse(JSON.stringify(ini)); c.up_universidade_v1 = Object.assign({ esquema: 2 }, c.up_universidade_v1); c.up_universidade_v1.percursoPiloto = Object.assign({}, DIAG_FEITO, c.up_universidade_v1.percursoPiloto); return c; };
 // "Mais" (22/12/2026): plano do dia, acompanhamento, módulos e cópia ficam recolhidos no fim da trilha.
 const abrirMais = p => p.evaluate(() => { const d = document.querySelector('.up-mais'); if (d) d.open = true; });

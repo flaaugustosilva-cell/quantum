@@ -12,7 +12,7 @@ const ler = rel => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 function carregar(extras = []) {
   const g = { console }; g.window = g;
   const ctx = vm.createContext(g);
-  ['conteudo/curriculo.js', 'conteudo/complementos.js', 'conteudo/materiais-decisoes.js', 'app/materiais.js', 'app/percurso.js', ...extras].forEach(f => vm.runInContext(ler(f), ctx, { filename: f }));
+  ['conteudo/curriculo.js', 'conteudo/complementos.js', 'conteudo/materiais-decisoes.js', 'app/materiais.js', 'app/figuras.js', 'app/percurso.js', ...extras].forEach(f => vm.runInContext(ler(f), ctx, { filename: f }));
   fs.readdirSync(path.join(RAIZ, 'conteudo/percursos')).filter(f => /^M\d\d\.U\d\d\.js$/.test(f)).forEach(f => vm.runInContext(ler('conteudo/percursos/' + f), ctx));
   return g;
 }
@@ -112,28 +112,65 @@ test('percurso M01.U01 válido; dados incompletos são recusados', () => {
   assert.match(e, /campo repetido a-recupere/); assert.match(e, /a avaliação não tem pistas/);
 });
 
-test('piloto v3: válido, do mais simples ao mais exigente (toque, frase curta, explicação) e sem diagnóstico na unidade', () => {
+// Alternativas que não entregam a resposta: posição sem padrão, tamanhos parecidos e a certa nem sempre a mais longa.
+function semPista(qs, nome) {
+  const seq = qs.map(q => 'abc'.indexOf(q.certo)), tam = (q, k) => q.opcoes.find(o => o[0] === k)[1].length;
+  for (const k of [0, 1, 2]) assert.ok(seq.filter(x => x === k).length >= Math.floor(qs.length / 4), `${nome}: posição ${k} quase não usada`);
+  for (let n = 1; n <= 4; n++) { let igual = 0; for (let i = n; i < seq.length; i++) { igual = seq[i] === seq[i - n] ? igual + 1 : 0; assert.ok(igual < Math.max(3, n + 1), `${nome}: respostas repetem de ${n} em ${n}`); } }
+  const longa = qs.filter(q => q.opcoes.every(o => o[0] === q.certo || o[1].length < tam(q, q.certo))).length;
+  assert.ok(longa <= qs.length * 0.5, `${nome}: a certa é a mais longa em ${longa} de ${qs.length}`);
+  for (const q of qs) { const l = q.opcoes.map(o => o[1].length); assert.ok(Math.max(...l) / Math.min(...l) <= 1.8, `${nome} ${q.id}: tamanhos muito diferentes ${l}`); }
+}
+
+test('piloto v3.1: palpite antes da explicação, escrita que cresce, relatos sem padrão, frases curtas e referências válidas', () => {
   const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), opc = { codigos: CODIGOS, catalogo: CAT.map(m => m.id) };
   assert.deepEqual(puro(UP.validar(p, opc)), []);
-  assert.equal(p.versao, 3); assert.equal(p.estado, 'piloto'); assert.equal(p.passos.length, 7);
+  assert.equal(p.versao, 4); assert.equal(p.rotulo, 'v3.1'); assert.equal(p.estado, 'piloto'); assert.equal(p.passos.length, 7);
   assert.ok(!p.passos.some(s => /diagn/i.test(s.id + s.titulo)), 'o diagnóstico é do módulo');
-  const escrita = id => UP.camposDe(p.passos.find(s => s.id === id)).filter(c => !c.opcional).length;
-  assert.equal(escrita('u01-comeco'), 0, 'a primeira etapa é só de toque');
-  assert.equal(escrita('u01-relato-causa'), 0);
-  assert.ok(escrita('u01-aula') <= 3 && escrita('u01-sintese') >= 3, 'a escrita cresce');
-  const blocos = p.passos[1].blocos; assert.ok(blocos.slice(0, 4).every(b => b.itens.length && !b.campos) && blocos.slice(4).every(b => b.campos.length));
-  // Frases curtas no caminho principal (o que é difícil fica em "Mais a fundo").
-  for (const s of p.passos) for (const t of (s.blocos || []).flatMap(b => b.texto)) for (const f of t.split(/[.?!:]/)) assert.ok(f.trim().split(/\s+/).length <= 24, 'frase longa: ' + f);
+  const passo = id => p.passos.find(s => s.id === id), escrita = id => UP.camposDe(passo(id)).filter(c => !c.opcional).length;
+  assert.doesNotMatch(JSON.stringify(passo('u01-comeco')), /refra|caminho da luz/i, 'o palpite vem antes da explicação');
+  assert.ok(UP.itensDe(passo('u01-comeco')).some(it => it.palpite));
+  assert.deepEqual(['u01-comeco', 'u01-relato-causa', 'u01-aula', 'u01-fontes', 'u01-sintese'].map(escrita), [0, 1, 2, 3, 4], 'a escrita cresce');
+  assert.ok(UP.camposDe(passo('u01-aula'))[0].inicio, 'a primeira escrita é completar uma frase');
+  // Os seis relatos: metade de cada, sem alternância, sem "porque" que entregue e com uma previsão.
+  const seis = passo('u01-relato-causa').itens.filter(it => !it.depois), seq = seis.map(it => it.certo[0]).join('');
+  assert.equal(seis.length, 6); assert.equal(seis.filter(it => it.certo === 'registro').length, 3);
+  assert.doesNotMatch(seq, /^(ri)+$|^(ir)+$/); assert.ok(!seis.some(it => /porque/i.test(it.texto)));
+  semPista(p.passos.flatMap(s => UP.itensDe(s)).filter(it => it.opcoes && it.certo), 'M01.U01');
+  for (const s of p.passos) for (const t of (s.blocos || []).flatMap(b => b.texto.concat(b.textoDepois || []))) for (const f of t.split(/[.?!:]/)) assert.ok(f.trim().split(/\s+/).length <= 24, 'frase longa: ' + f);
+  // Toda palavra com definição na aula está no glossário do app.
+  for (const k of ['estímulo', 'sensação', 'percepção', 'inferência', 'observação', 'atenção', 'hipótese', 'refração']) assert.ok(p.termos[k], k);
   const ruim = JSON.parse(JSON.stringify(p)); ruim.passos[0].blocos[0].itens[0].certo = 'z'; ruim.passos[1].blocos[1].itens[0].id = 'i1';
+  ruim.passos[5].relembrar[0].de = 'u01-comeco:nao-existe'; ruim.passos[1].adiavel = true; ruim.passos[0].blocos[0].figura = 'nao-existe'; delete ruim.sondagem.um;
   const e = UP.validar(ruim, opc).join('\n'); assert.match(e, /pergunta de toque precisa/); assert.match(e, /pergunta de toque repetida/);
+  assert.match(e, /relembrar aponta para/); assert.match(e, /adiavel só vale/); assert.match(e, /figura inexistente/); assert.match(e, /sondagem precisa/);
 });
 
-test('diagnóstico do módulo: de alternativas, cobre as 8 unidades, resposta entre as opções e posição variada', () => {
+test('v3.1: prática pendente libera a etapa seguinte, não conta como feita e volta no fim', () => {
+  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), f = { feito: '2000-01-01' }, ids = p.passos.map(s => s.id);
+  const r = { passos: Object.fromEntries(ids.slice(0, 4).map(i => [i, f])) }; r.passos['u01-laboratorio'] = { adiado: '2000-01-02' };
+  assert.equal(UP.proximoPasso(p, r).id, 'u01-sintese'); assert.equal(UP.posicao(p, r).concluidas, 4);
+  assert.equal(UP.bloqueio(p, r, p.passos[4]), '', 'a pendente continua aberta'); assert.notEqual(UP.bloqueio(p, r, p.passos[6]), '');
+  assert.deepEqual(puro(UP.praticasPendentes(p, r)).map(s => s.id), ['u01-laboratorio']);
+  r.passos['u01-sintese'] = r.passos['u01-avaliacao'] = f;
+  assert.equal(UP.proximoPasso(p, r).id, 'u01-laboratorio');
+});
+
+test('v3.1: as contas das figuras (refração e meio da linha)', () => {
+  const F = G.UPFiguras;
+  assert.equal(F.refratar(0), 0, 'na perpendicular não há desvio'); assert.ok(Math.abs(F.refratar(30) - 41.7) < 0.1); assert.equal(F.refratar(60), null, 'reflexão interna total');
+  assert.equal(F.desvio(160), 0); assert.equal(F.desvio(174), 5); assert.equal(F.desvio(146), -5);
+  assert.equal(F.LETRAS.split(' ').filter(x => x === 'A').length, 5); assert.equal(F.LETRAS.split(' ')[F.LETRAS.split(' ').indexOf('I') + 1], 'O');
+});
+
+test('diagnóstico do módulo v2: 2 por unidade, resposta entre as opções, sem padrão nem alternativa que entregue', () => {
   const g = carregar(['app/diagnostico.js', 'conteudo/diagnosticos/M01.js']), D = g.UPDiagnostico, d = g.UP_DIAGNOSTICOS[0];
   assert.deepEqual(puro(D.validar(d, { codigos: CODIGOS })), []);
+  assert.equal(d.versao, 2);
   const us = G.UP_CURRICULO.modulos.find(m => m.codigo === 'M01').unidades.map(u => u.codigo);
   for (const u of us) assert.equal(d.perguntas.filter(q => q.unidade === u).length, 2, u);
-  for (const x of ['a', 'b', 'c']) assert.ok(d.perguntas.filter(q => q.certo === x).length > 3, x);
+  semPista(d.perguntas, 'diagnóstico');
+  for (const q of d.perguntas) assert.ok(!q.opcoes.some(o => /\b(só|sempre|nunca|nada serve)\b/i.test(o[1])), q.id + ': palavra que entrega a errada');
   const ruim = JSON.parse(JSON.stringify(d)); ruim.perguntas[0].certo = 'z'; ruim.perguntas[1].id = 'q01'; ruim.perguntas[2].unidade = 'M02.U01';
   const e = D.validar(ruim, { codigos: CODIGOS }).join('\n');
   assert.match(e, /resposta fora/); assert.match(e, /repetido/); assert.match(e, /fora do módulo/);

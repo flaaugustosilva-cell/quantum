@@ -584,6 +584,31 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
     /* O botão Verificar fica sempre à vista, mesmo quando as opções passam da tela */
     body.up-licao .tl-rod { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background:linear-gradient(to top, rgb(var(--ff6f7fc,246 247 252)) 72%, rgb(var(--ff6f7fc,246 247 252) / 0)); }
     body.up-licao .tl-fb { scroll-margin-bottom: 16px; }
+/* M01.U01 v3.1 (23/12/2026): figuras, palavras com definição, frase para completar e texto maior nas aulas */
+.pc-passo .es-text,.pc-item .es-text,.pc-campo .es-label,.pc-rot,.pc-bloco .es-text,.pc-relembrar dd{font-size:17px;line-height:1.55}
+.pc-toque .es-btn,.dg-op{font-size:1rem}
+.pc-item>[role=status]:empty{display:none}
+.pc-volta{margin:8px 0 0;border-radius:12px;padding:8px 10px;background:rgb(var(--feef2ff,238 242 255));color:rgb(var(--t312e81,49 46 129))}
+.pc-volta-ok{background:rgb(var(--ff0fdfa,240 253 250));color:rgb(var(--t115e59,17 94 89))}
+.pc-volta-nao{background:rgb(var(--ffff7ed,255 247 237));color:rgb(var(--t7c2d12,124 45 18))}
+.pc-termo{font:inherit;font-weight:700;color:rgb(var(--t3730a3,55 48 163));background:none;border:0;padding:6px 0;margin:-6px 0;text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer}
+.pc-def{background:rgb(var(--feef2ff,238 242 255));border-left:4px solid #6366f1;border-radius:8px;padding:8px 10px;color:rgb(var(--t1e293b,30 41 59))}
+.pc-inicio{font-weight:700;margin:4px 0 0}
+.pc-figura{margin:10px 0 14px;max-width:460px}
+.pc-figura svg{display:block;width:100%;height:auto}
+.pc-figura input[type=range]{width:100%;height:44px;accent-color:#4f46e5}
+.pc-figura .fig-leg{margin:6px 0;font-size:15px}
+.fig-acoes .es-label{width:100%}
+.fig-acoes [aria-pressed=true]{border-color:#6366f1;background:rgb(var(--feef2ff,238 242 255));color:rgb(var(--t3730a3,55 48 163))}
+.fig-letras{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;min-height:84px;align-items:center;margin:0;background:rgb(var(--ff8fafc,248 250 252));border-radius:12px;padding:10px;font-size:28px;font-weight:700;color:rgb(var(--t1e293b,30 41 59))}
+.pc-extra{margin-top:14px;border-top:1px solid rgb(var(--le2e8f0,226 232 240));padding-top:12px}
+.pc-relembrar{background:rgb(var(--ff8fafc,248 250 252));border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.pc-relembrar .pc-ficha div{grid-template-columns:1fr;gap:0}
+.pc-relembrar dd{white-space:pre-wrap;overflow-wrap:anywhere}
+.pc-est-adiada{background:rgb(var(--ffff7ed,255 247 237));color:rgb(var(--t7c2d12,124 45 18));border-color:rgb(var(--lfed7aa,254 215 170))}
+.tl-no.pc-adiada{background:rgb(var(--ffdba74,253 186 116));box-shadow:0 6px 0 #fb923c;color:rgb(var(--t7c2d12,124 45 18))}
+.dg-duvida{align-self:flex-start;margin:2px 0 10px}
+.up-hero .up-sub{max-width:74%;margin:-10px 0 14px;color:#fff;font-size:.95rem}
 
 /* Acessibilidade (22/12/2026): foco visível no teclado, nada escondido atrás das barras fixas e menos movimento
    para quem pede isso no aparelho. */
@@ -596,7 +621,7 @@ html {scroll-padding:16px 0 88px}
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
 }
-:root.dark{--fccfbf1:0 64 55;--fd1fae5:0 65 42;--fdbeafe:36 43 72;--fdcfce7:0 65 36;--fe0f2fe:36 43 72;--fe2e8f0:52 61 92;--feaeef6:36 43 72;--fecfdf5:36 43 72;--fecfeff:36 43 72;--feef2ff:36 43 72;--fefeeff:36 43 72;--feff6ff:36 43 72;--ff0f9ff:36 43 72;--ff0fdfa:36 43 72;--ff1f5f9:36 43 72;--ff3e8ff:36 43 72;--ff6f7fc:36 43 72;--ff8fafc:36 43 72;--ffca5a5:87 33 36;--ffee2e2:36 43 72;--ffef3c7:64 53 0;--fffe4e6:36 43 72;--ffff1f2:36 43 72;--ffff7ed:36 43 72;--ffffbeb:36 43 72;--fffffff:26 32 56;--l0f172a:147 158 184;--l4338ca:136 147 252;--l4f46a5:147 144 247;--l5eead4:20 115 102;--l86efac:43 116 73;--l93c5fd:52 102 154;--l99f6e4:21 115 101;--la7f3d0:20 117 84;--lbae6fd:35 108 139;--lc7d2fe:83 94 152;--lcbd5e1:58 68 99;--le0e7ff:58 68 99;--le2e8f0:58 68 99;--le5e7eb:58 68 99;--le5e7ef:58 68 99;--le6e9f2:58 68 99;--ledf0f7:58 68 99;--leef2f7:58 68 99;--lf1f5f9:58 68 99;--lfcd34d:120 96 6;--lfda4af:147 73 84;--lfdba74:137 86 24;--lfde68a:117 98 8;--lfecdd3:141 77 88;--lfed7aa:135 88 19;--lffe4e6:58 68 99;--lffffff:58 68 99;--t0369a1:153 210 254;--t047857:132 225 186;--t059669:130 225 182;--t064e3b:155 218 194;--t065f46:146 221 191;--t075985:152 210 253;--t0f172a:243 245 252;--t0f766e:134 221 211;--t115e59:148 218 211;--t14532d:158 220 175;--t155e75:146 214 240;--t166534:148 223 167;--t16a34a:150 223 163;--t192039:243 245 252;--t1e293b:243 245 252;--t1e3a8a:178 202 255;--t1e40af:178 202 255;--t2563eb:176 203 255;--t293350:188 202 238;--t312e81:191 198 254;--t334155:185 193 217;--t3730a3:189 198 254;--t4338ca:189 199 254;--t475569:185 193 217;--t4f46e5:189 199 254;--t5147be:193 197 254;--t5449ba:194 197 253;--t566479:185 193 217;--t56647b:185 193 217;--t596782:185 193 217;--t635ab3:197 196 253;--t6366f1:189 198 254;--t6b21a8:215 188 253;--t767e99:185 193 217;--t78350f:252 185 154;--t7c2d12:252 184 162;--t881337:253 180 189;--t92400e:254 184 151;--t94a3b8:185 193 217;--t9a3412:252 184 163;--t9ca3af:185 193 217;--t9f1239:253 180 186;--tb45309:253 185 149;--tbe123c:254 180 183;--td97706:253 186 136;--tdc2626:254 182 172;--te11d48:254 180 182;--tea580c:252 184 160;--tf43f5e:253 180 183;--tf59e0b:249 190 120}
+:root.dark{--fccfbf1:0 64 55;--fd1fae5:0 65 42;--fdbeafe:36 43 72;--fdcfce7:0 65 36;--fe0f2fe:36 43 72;--fe2e8f0:52 61 92;--feaeef6:36 43 72;--fecfdf5:36 43 72;--fecfeff:36 43 72;--feef2ff:36 43 72;--fefeeff:36 43 72;--feff6ff:36 43 72;--ff0f9ff:36 43 72;--ff0fdfa:36 43 72;--ff1f5f9:36 43 72;--ff3e8ff:36 43 72;--ff6f7fc:36 43 72;--ff8fafc:36 43 72;--ffca5a5:87 33 36;--ffdba74:78 44 0;--ffee2e2:36 43 72;--ffef3c7:64 53 0;--fffe4e6:36 43 72;--ffff1f2:36 43 72;--ffff7ed:36 43 72;--ffffbeb:36 43 72;--fffffff:26 32 56;--l0f172a:147 158 184;--l4338ca:136 147 252;--l4f46a5:147 144 247;--l5eead4:20 115 102;--l86efac:43 116 73;--l93c5fd:52 102 154;--l99f6e4:21 115 101;--la7f3d0:20 117 84;--lbae6fd:35 108 139;--lc7d2fe:83 94 152;--lcbd5e1:58 68 99;--le0e7ff:58 68 99;--le2e8f0:58 68 99;--le5e7eb:58 68 99;--le5e7ef:58 68 99;--le6e9f2:58 68 99;--ledf0f7:58 68 99;--leef2f7:58 68 99;--lf1f5f9:58 68 99;--lfcd34d:120 96 6;--lfda4af:147 73 84;--lfdba74:137 86 24;--lfde68a:117 98 8;--lfecdd3:141 77 88;--lfed7aa:135 88 19;--lffe4e6:58 68 99;--lffffff:58 68 99;--t0369a1:153 210 254;--t047857:132 225 186;--t059669:130 225 182;--t064e3b:155 218 194;--t065f46:146 221 191;--t075985:152 210 253;--t0f172a:243 245 252;--t0f766e:134 221 211;--t115e59:148 218 211;--t14532d:158 220 175;--t155e75:146 214 240;--t166534:148 223 167;--t16a34a:150 223 163;--t192039:243 245 252;--t1e293b:243 245 252;--t1e3a8a:178 202 255;--t1e40af:178 202 255;--t2563eb:176 203 255;--t293350:188 202 238;--t312e81:191 198 254;--t334155:185 193 217;--t3730a3:189 198 254;--t4338ca:189 199 254;--t475569:185 193 217;--t4f46e5:189 199 254;--t5147be:193 197 254;--t5449ba:194 197 253;--t566479:185 193 217;--t56647b:185 193 217;--t596782:185 193 217;--t635ab3:197 196 253;--t6366f1:189 198 254;--t6b21a8:215 188 253;--t767e99:185 193 217;--t78350f:252 185 154;--t7c2d12:252 184 162;--t881337:253 180 189;--t92400e:254 184 151;--t94a3b8:185 193 217;--t9a3412:252 184 163;--t9ca3af:185 193 217;--t9f1239:253 180 186;--tb45309:253 185 149;--tbe123c:254 180 183;--td97706:253 186 136;--tdc2626:254 182 172;--te11d48:254 180 182;--tea580c:252 184 160;--tf43f5e:253 180 183;--tf59e0b:249 190 120}
 
 /* ==================================================================================================
    Visual do App QUANTUM (22/12/2026, desenho aprovado pelo Flavio: propostas do GPT e do Gemini juntas).
@@ -775,8 +800,8 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="conteudo/unidades/M01.U02.js?v=1fd2b5be69"></script>
   <script src="conteudo/unidades/M01.U03.js?v=4331693a90"></script>
   <script src="conteudo/materiais-decisoes.js?v=3d7c84ece4"></script>
-  <script src="conteudo/percursos/M01.U01.js?v=031fa59863"></script>
-  <script src="conteudo/diagnosticos/M01.js?v=a4f1c389a0"></script>
+  <script src="conteudo/percursos/M01.U01.js?v=ce2f74964c"></script>
+  <script src="conteudo/diagnosticos/M01.js?v=266bc570f3"></script>
   <script>
   (function () {
     'use strict';
@@ -2323,10 +2348,11 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="app/recomendacoes.js?v=a53d75138e"></script>
   <script src="app/libras.js?v=4a4a7cd4b3"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
-  <script src="app/percurso.js?v=573af79907"></script>
-  <script src="app/diagnostico.js?v=c4468286dc"></script>
+  <script src="app/figuras.js?v=33a4893a39"></script>
+  <script src="app/percurso.js?v=e4d66a9397"></script>
+  <script src="app/diagnostico.js?v=e38a2083f4"></script>
   <script src="app/conta.js?v=8e9b04923c"></script>
-  <script src="app/universidade.js?v=ed2a1ce5b7"></script>
+  <script src="app/universidade.js?v=f531761969"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/acesso.js?v=5af1c94e89"></script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>

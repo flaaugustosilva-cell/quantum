@@ -261,7 +261,7 @@
     const doc = unidadeDoc(cod);
     if (!doc) return '';
     const st = cont ? PC.situacaoAtual() : null, pos = st && st.posicao, fim = pos && !st.proxima;
-    const botao = !cont || (pos && !fim) ? `<button data-es="${cont ? 'pc-continuar' : 'abrir-un'}" data-v="${cod}">Continuar <span aria-hidden="true">→</span></button>`
+    const botao = !cont || (pos && !fim) ? `<button data-es="${cont ? 'pc-continuar' : 'abrir-un'}" data-v="${cod}">${st && st.diag ? 'Começar diagnóstico' : cont ? 'Continuar estudo' : 'Continuar'} <span aria-hidden="true">→</span></button>`
       : fim ? `<button data-es="ver-acomp" data-v="${cod}">Ver acompanhamento</button>` : '';
     return `<section class="up-hero">
       <svg aria-hidden="true" viewBox="0 0 360 210" preserveAspectRatio="xMaxYMax slice">
@@ -284,6 +284,7 @@
       </svg>
       <span class="up-label">Em estudo · ${esc(cod)}${st && st.piloto ? ' · Piloto' : ''}</span>
       <h2>${esc(doc.titulo)}</h2>
+      ${st && st.subtitulo && st.subtitulo !== doc.titulo ? `<p class="up-sub">${esc(st.subtitulo)}</p>` : ''}
       ${st && st.diag ? '<p class="up-posicao"><b>Comece pelo diagnóstico do módulo.</b> Só toques, sem nota.</p>' : pos ? `<p class="up-posicao"><b>Etapa ${pos.etapa} de ${pos.total}</b> · ${pos.concluidas} concluída${pos.concluidas === 1 ? '' : 's'}</p>` : cont ? '<p class="up-posicao">Trilha em preparação. O conteúdo entra quando a curadoria for concluída.</p>' : ''}
       ${botao}
     </section>
@@ -1092,7 +1093,7 @@
     const codigos = C.modulos.flatMap(m => [m.codigo].concat(m.unidades.map(u => u.codigo)));
     const catalogo = () => D.materiais.map(enriquecer);
     if (window.UPDiagnostico) DG = window.UPDiagnostico.criar({ S, esc, save, render, toast, today, unidadeDoc, codigos, irTrilha: () => irPara('percurso') });
-    PC = window.UPPercurso.criar({ diagPendente: p => !!DG && DG.pendente(p), abrirDiag: mod => DG.abrir(mod), S, esc, save, render, toast, toastSalvo, fmtDate, today, validIso, NIVEIS, nivelRank, VERIF, unidadeDoc, catalogo,
+    PC = window.UPPercurso.criar({ diagUnidade: cod => DG && DG.unidade(cod), diagPendente: p => !!DG && DG.pendente(p), abrirDiag: mod => DG.abrir(mod), S, esc, save, render, toast, toastSalvo, fmtDate, today, validIso, NIVEIS, nivelRank, VERIF, unidadeDoc, catalogo,
       unidadeAtiva: () => S.trilhaAtiva, definirAtiva: c => { if (unidadeDoc(c)) { S.trilhaAtiva = c; save(); } },
       opcoesValidacao: { codigos, catalogo: D.materiais.map(m => m.id) },
       modulo: () => C.modulos.find(m => m.codigo === ((PC && PC.continuar().cod) || 'M01').slice(0, 3)) || C.modulos[0] || { codigo: 'M01', unidades: [] },

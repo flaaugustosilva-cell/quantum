@@ -51,7 +51,7 @@ const estado = p => p.evaluate(() => JSON.parse(localStorage.getItem('up_univers
 const reg = async p => ((await estado(p)).percursoPiloto || {})['M01.U01@v2'] || {};
 const regOficial = async p => ((await estado(p)).percurso || {})['M01.U01'];
 const idPasso = p => p.getAttribute('.pc-passo', 'data-passo');
-const semDiag = pp => { const { 'M01.U00@v1': _, ...r } = pp; return r; };
+const semDiag = pp => { const { 'M01.U00@v2': _, ...r } = pp; return r; };
 const abrirDetalhes = (p, sel) => p.evaluate(s => document.querySelectorAll('.up-mais, ' + s + ' details').forEach(d => { d.open = true; }), sel);
 async function guardar(p, passo, campo, texto) {
   await p.fill(`#pc-c-${passo}-${campo}`, texto);

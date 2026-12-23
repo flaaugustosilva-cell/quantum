@@ -85,11 +85,11 @@ for (const tab of ['materiais', 'exercicios', 'aulas']) {
 test('Perguntar sobre a aula, a etapa e a unidade abre o QUANTUM no lugar certo; na avaliação não há botão', () => comApp({}, async p => {
   const abriu = async re => { assert.match(await p.locator('#up-q #onde').innerText(), re); await p.locator('#up-q #fechar').click(); };
   await p.click('.up-hero button');
-  await p.getByRole('button', { name: 'Perguntar sobre esta etapa' }).click(); await abriu(/M01\.U01/);
+  await p.getByRole('button', { name: 'Preciso de ajuda' }).click(); await abriu(/M01\.U01/);
   await liberarAte(p, 'u01-avaliacao');
   const aval = await p.evaluate(() => { const U = window.__universidade; for (const b of Object.values(window.UP_PERCURSOS || {})) { const s = (b.passos || []).find(x => x.tipo === 'avaliacao'); if (s) { U.S.pcUn = b.codigo; U.S.pcPasso = s.id; U.irPara('percurso'); return s.titulo; } } return ''; });
   assert.ok(aval && (await p.textContent('.pc-passo h2')) === aval, 'etapa de avaliação aberta');
-  assert.equal(await p.getByRole('button', { name: /Perguntar/ }).count(), 0);
+  assert.equal(await p.getByRole('button', { name: /Perguntar|Preciso de/ }).count(), 0);
   await p.evaluate(() => window.__universidade.irPara('aulas'));
   await p.locator('[data-aula-un]:visible').getByRole('button', { name: 'Perguntar sobre esta aula' }).click(); await abriu(/Aulas › M01/);
   await p.locator('[data-aula-un]:visible [data-es="abrir-un"]').click();

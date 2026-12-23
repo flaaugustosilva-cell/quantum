@@ -1,56 +1,58 @@
-// Percurso interativo de M01.U01 — PILOTO v3 (22/12/2026), em linguagem simples (pedido do Flavio).
-// Mesmo conteúdo auditado do piloto v2, reescrito do básico para o avançado: primeiro só toques, depois respostas curtas;
-// o que é mais difícil ficou em "Mais a fundo". O diagnóstico saiu da unidade e virou um só, do módulo inteiro, de
-// alternativas (conteudo/diagnosticos/M01.js). A v2 inteira está em testes/versoes/M01.U01.v2.js; os registros da v1 e da v2
-// continuam guardados em percursoPiloto["M01.U01@v1"] e ["M01.U01@v2"]. Nada é copiado nem apagado.
+// Percurso interativo de M01.U01 — PILOTO v3.1 (23/12/2026). É a v3 corrigida depois da avaliação externa do GPT e dos
+// documentos v1.4: palpite antes da explicação, figuras que funcionam sem internet, alternativas plausíveis e sem padrão,
+// relatos misturados, prática que pode ficar pendente e uma argumentação que usa os registros do próprio estudante.
+// No registro do aparelho a v3.1 é "versao": 4 (o campo é sempre inteiro); "rotulo" é o nome que aparece na tela.
+// As versões anteriores estão em testes/versoes/; os registros da v1, v2 e v3 continuam em percursoPiloto["M01.U01@vN"].
+// O que foi aceito, adaptado ou recusado da avaliação: docs/universidade/m01u01-pareceres.md, seção 13.
 // O guia reservado do avaliador NÃO entra no app. Formato e regras: conteudo/percursos/LEIA-ME.md.
 // O bloco entre PERCURSO-INICIO e PERCURSO-FIM precisa ser JSON.
 (window.UP_PERCURSOS = window.UP_PERCURSOS || []).push(
 /* PERCURSO-INICIO */
 {
  "codigo": "M01.U01",
- "versao": 3,
+ "versao": 4,
+ "rotulo": "v3.1",
  "estado": "piloto",
- "atualizado": "2026-12-22",
+ "atualizado": "2026-12-23",
  "titulo": "Percepção, atenção e inferência",
- "fonte": "Mesmo conteúdo do piloto v2 (caderno do ChatGPT auditado com a pesquisa do Gemini, 21/12/2026), reescrito em linguagem simples a pedido do Flavio em 22/12/2026; Currículo, Metodologias e Guia v1.3",
- "aviso": "Piloto v3, em teste. O que você fizer aqui não conta como registro oficial.",
- "pergunta": "O que eu vi e o que eu concluí são a mesma coisa?",
+ "fonte": "Piloto v3 corrigido pela avaliação externa do GPT e pelos documentos v1.4 (Currículo, Metodologias e Guia), encaminhados pelo Flavio em 23/12/2026.",
+ "aviso": "Modo de teste • Seu progresso fica separado.",
+ "pergunta": "Como separar o que percebemos do que concluímos?",
  "metaDominio": "D3",
  "objetivos": [
   {
    "id": "o1",
-   "texto": "Separar o que chega aos sentidos, o que você percebe e o que você conclui.",
+   "texto": "Diferenciar estímulo, sensação, percepção e inferência, e separar o que foi observado do que foi concluído.",
    "meta": "D3"
   },
   {
    "id": "o2",
-   "texto": "Explicar como a atenção e a experiência mudam o que uma pessoa conta.",
+   "texto": "Explicar como a atenção e a experiência anterior influenciam o que uma pessoa percebe e conta.",
    "meta": "D3"
   },
   {
    "id": "o3",
-   "texto": "Planejar um teste com um instrumento e dizer o que ele não mostra.",
+   "texto": "Fazer uma previsão, planejar uma comparação e defender uma conclusão, dizendo os limites dela.",
    "meta": "D3"
   }
  ],
- "comoEstudar": "Leia uma parte curta. Responda com suas palavras. Confira. Se mudar de ideia, escreva a correção: a primeira resposta continua guardada.",
+ "comoEstudar": "Dê um palpite antes de ler a explicação. Responda com suas palavras. Se mudar de ideia, escreva a correção: a primeira resposta continua guardada. Você pode dividir a unidade em duas sessões.",
  "revisoesTarefas": [
   {
    "dias": 1,
-   "tarefa": "Sem olhar a aula: explique estímulo, percepção e inferência com um exemplo novo."
+   "tarefa": "Sem olhar a aula: crie um exemplo com som. Diga qual é o estímulo, o que você percebeu e o que concluiu."
   },
   {
    "dias": 7,
-   "tarefa": "Um amigo procura um livro pela cor da capa e não vê o título certo na frente dele. Como a atenção atrapalhou? E a lembrança que ele tinha da capa?"
+   "tarefa": "Compare dois relatos da mesma cena. O que os dois descrevem? Onde cada um interpreta? O que pode explicar a diferença?"
   },
   {
    "dias": 30,
-   "tarefa": "Numa foto, duas prateleiras retas parecem tortas. Como você conferiria? Que instrumento usaria? O que ele não mostraria?"
+   "tarefa": "Investigue uma imagem que parece torta. Dê duas explicações, diga o que espera ver em cada uma e como iria conferir."
   },
   {
    "dias": 90,
-   "tarefa": "Invente uma demonstração para ensinar isto a outra pessoa. Diga o que ela vai ver, o que ela pode concluir errado e como vocês dois vão conferir."
+   "tarefa": "Planeje uma demonstração para ensinar isto a outra pessoa. O que ela vai ver? O que pode concluir errado? Como vocês vão conferir?"
   }
  ],
  "passos": [
@@ -58,78 +60,107 @@
    "id": "u01-comeco",
    "camada": "principal",
    "tipo": "registro",
-   "icone": "👋",
-   "titulo": "Comece aqui: o lápis que parece dobrado",
-   "objetivo": "Ver que os olhos mostram uma coisa e a cabeça conclui outra.",
+   "icone": "👀",
+   "titulo": "Observe: o lápis no copo",
+   "objetivo": "Aprender a separar o que percebemos daquilo que concluímos a partir dessa percepção.",
    "objetivos": [
-    "o1"
+    "o1",
+    "o3"
    ],
-   "duracao": 3,
-   "instrucao": "Leia com calma e toque na resposta que achar melhor. Pode errar: aqui ninguém dá nota.",
-   "recurso": "Só este texto.",
+   "duracao": 4,
+   "instrucao": "Olhe a imagem e toque no que achar melhor. Aqui ninguém dá nota. Seu palpite fica guardado para você conferir depois.",
+   "recurso": "A imagem e este texto. Funciona sem internet.",
    "ferramenta": "Seus toques na tela.",
-   "evidencia": "A primeira resposta de cada pergunta fica guardada.",
+   "evidencia": "O que você percebeu e o seu palpite, guardados com a data.",
    "blocos": [
     {
      "id": "a",
-     "titulo": "Um lápis no copo",
+     "titulo": "O que aparece?",
      "texto": [
-      "Coloque um lápis num copo com água e olhe de lado. Ele parece dobrado.",
-      "Tire o lápis da água. Ele está reto, como sempre esteve.",
-      "Seus olhos não falharam. Mas o que você **viu** e o que **aconteceu de verdade** não são a mesma coisa. Esta unidade é sobre isso."
+      "Um lápis está dentro de um copo com água.",
+      "Dependendo de onde você olha, ele pode parecer dobrado ou deslocado."
      ],
+     "figura": "lapis",
      "itens": [
       {
        "id": "i1",
-       "texto": "O que os olhos mostraram?",
+       "texto": "Qual frase conta só o que aparece na imagem?",
        "opcoes": [
         [
          "a",
-         "Um lápis que parece dobrado"
+         "A água deformou a parte de baixo do lápis"
         ],
         [
          "b",
-         "Um lápis que quebrou"
+         "As partes do lápis parecem desencontradas"
         ],
         [
          "c",
-         "Um lápis que derreteu"
+         "O lápis foi quebrado antes de entrar no copo"
         ]
        ],
-       "certo": "a",
-       "exp": "Isso. \"Parece dobrado\" conta só o que apareceu. \"Quebrou\" já é uma explicação."
+       "certo": "b",
+       "exp": "Você ficou no que aparece. As outras frases dizem como aquilo aconteceu, e isso a imagem não mostra."
       }
      ]
     },
     {
      "id": "b",
-     "titulo": "O que você vai aprender",
+     "titulo": "Seu palpite",
      "texto": [
-      "São três coisas:",
-      "**1.** Separar o que você viu do que você concluiu.",
-      "**2.** Entender por que duas pessoas contam a mesma cena de jeitos diferentes.",
-      "**3.** Conferir uma ideia com um teste simples."
+      "Ainda sem explicação: o que você acha que aconteceu?",
+      "Você pode mudar de ideia depois. Isso faz parte de aprender."
      ],
      "itens": [
       {
-       "id": "i2",
-       "texto": "Para saber se o lápis entortou mesmo, o que ajuda mais?",
+       "id": "palpite",
+       "texto": "O que você acha que aconteceu com o lápis?",
        "opcoes": [
         [
          "a",
-         "Olhar de novo do mesmo lugar"
+         "A forma do lápis mudou"
         ],
         [
          "b",
-         "Tirar o lápis da água e encostar numa régua"
+         "Só a aparência dele mudou"
         ],
         [
          "c",
-         "Perguntar a alguém que olhou do mesmo lugar"
+         "Ainda não sei dizer"
         ]
        ],
-       "certo": "b",
-       "exp": "A régua dá uma informação nova. Olhar de novo do mesmo lugar repete a mesma imagem."
+       "palpite": true,
+       "exp": "Palpite guardado. Você volta a ele na etapa 6."
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "titulo": "O que você espera ver?",
+     "texto": [
+      "Um palpite fica mais útil quando diz o que deve acontecer.",
+      "Se a forma do lápis mudou e ficou assim, isso deixa uma pista."
+     ],
+     "itens": [
+      {
+       "id": "i3",
+       "texto": "Nesse caso, o que você espera ver ao tirar o lápis da água?",
+       "opcoes": [
+        [
+         "a",
+         "Um lápis torto também fora da água"
+        ],
+        [
+         "b",
+         "Um lápis reto enquanto a luz estiver forte"
+        ],
+        [
+         "c",
+         "Um lápis torto só enquanto está molhado"
+        ]
+       ],
+       "certo": "a",
+       "exp": "Isso é uma previsão: o que deve aparecer se a ideia estiver certa. Você vai conferir na etapa 5."
       }
      ]
     }
@@ -140,113 +171,137 @@
    "camada": "principal",
    "tipo": "registro",
    "icone": "📖",
-   "titulo": "Aula: ver, perceber e concluir",
-   "objetivo": "Aprender três palavras: estímulo, percepção e inferência.",
+   "titulo": "Aprenda: ver, perceber e concluir",
+   "objetivo": "Entender estímulo, sensação, percepção e inferência, e como a luz chega aos olhos.",
    "objetivos": [
     "o1",
     "o2",
     "o3"
    ],
-   "duracao": 12,
-   "instrucao": "São seis partes curtas. As quatro primeiras são só de toque. Nas duas últimas você escreve um pouco.",
-   "recurso": "Texto da aula. Funciona sem internet.",
-   "ferramenta": "Seus toques e respostas curtas.",
+   "duracao": 18,
+   "instrucao": "São seis partes curtas. Primeiro só toques, depois você completa uma frase e explica um exemplo seu. Se quiser, pare no meio e volte depois.",
+   "recurso": "Texto e figuras do aplicativo. Funciona sem internet.",
+   "ferramenta": "Seus toques e duas respostas curtas.",
    "evidencia": "Respostas guardadas do jeito que você escreveu.",
    "blocos": [
     {
      "id": "a",
      "titulo": "1. O celular vibrou",
      "texto": [
-      "O celular vibra na mochila. Você sente o tremor e pensa: \"chegou mensagem\".",
-      "Aconteceram três coisas, uma depois da outra:",
-      "**Estímulo** é o que chega até você. Aqui, a vibração.",
-      "**Percepção** é o que você sente. Aqui, o tremor.",
-      "**Inferência** é o que você conclui. Aqui, \"chegou mensagem\".",
-      "A conclusão pode estar errada: talvez fosse o alarme. O tremor que você sentiu continua igual."
+      "O celular vibra na mochila. Para entender melhor, vamos separar essa experiência em partes.",
+      "A vibração é um **estímulo**. Os sentidos detectam essa mudança: isso é a **sensação**.",
+      "Seu cérebro organiza os sinais e você percebe um tremor. Isso é a **percepção**.",
+      "Pensar \"chegou uma mensagem\" é uma **inferência**. Poderia ser o alarme.",
+      "Na vida real essas partes trabalham juntas. Toque numa palavra sublinhada para ver o que ela quer dizer."
      ],
      "itens": [
       {
        "id": "i1",
-       "texto": "Você sente cheiro de queimado e pensa: \"o arroz queimou\". Qual parte é a inferência?",
+       "texto": "Em casa, você pensa: \"o arroz queimou\". Qual destas partes é a inferência?",
        "opcoes": [
         [
          "a",
-         "O cheiro no ar"
+         "As substâncias que se espalham pelo ar"
         ],
         [
          "b",
-         "Sentir o cheiro"
+         "Perceber um cheiro forte de queimado"
         ],
         [
          "c",
-         "Pensar que o arroz queimou"
+         "Concluir que foi o arroz que queimou"
         ]
        ],
        "certo": "c",
-       "exp": "O arroz queimado é uma conclusão. Podia ser o pão, ou algo no vizinho."
+       "exp": "Você identificou a conclusão. O cheiro poderia ter outra origem, como o pão ou a casa ao lado."
       }
      ]
     },
     {
      "id": "b",
-     "titulo": "2. Primeiro conte o que viu",
+     "titulo": "2. O que dá para registrar?",
      "texto": [
-      "No quarto escuro você diz: \"tem alguém ali\". Acende a luz: era um casaco.",
-      "Seria mais seguro dizer: \"vejo uma forma alta e escura perto da porta\".",
-      "Essa segunda frase conta só o que apareceu. Outra pessoa pode olhar e conferir. Isso se chama **observação**."
+      "Um quarto está escuro. Olhe a figura antes de acender a luz."
+     ],
+     "figura": "forma",
+     "textoDepois": [
+      "Uma **observação** descreve o que você percebeu ou mediu, e em que condições.",
+      "\"Ouvi três batidas\" descreve um som. \"Alguém quer entrar\" já interpreta o som.",
+      "Outra pessoa pode observar nas mesmas condições e comparar com o seu relato."
      ],
      "itens": [
       {
        "id": "i2",
-       "texto": "Qual frase é uma observação?",
+       "texto": "Antes de acender a luz, qual registro era uma observação?",
        "opcoes": [
         [
          "a",
-         "O vizinho não lavou a janela"
+         "Há uma forma alta e escura ao lado da porta"
         ],
         [
          "b",
-         "O vidro tem marcas brancas no canto de baixo"
+         "Há uma pessoa bem alta parada ao lado da porta"
         ],
         [
          "c",
-         "A chuva sujou a janela"
+         "Há alguém querendo entrar pela porta"
         ]
        ],
-       "certo": "b",
-       "exp": "As marcas brancas dá para ver e conferir. As outras frases já dizem quem ou o que causou."
+       "certo": "a",
+       "exp": "A forma escura é o que dava para ver com aquela luz. Pessoa ou visita já eram interpretações."
       }
      ]
     },
     {
      "id": "c",
-     "titulo": "3. Você não vê tudo",
+     "titulo": "3. A atenção escolhe prioridades",
      "texto": [
-      "Conte quantas letras A existem nesta linha. Leia uma vez só:",
-      "**A  O  A  E  U  A  I  O  A  E  A**",
-      "São cinco. Agora, sem olhar: qual letra vinha depois do I?",
-      "Se não lembrou, é normal. Você estava procurando A. A **atenção** escolhe uma parte e deixa o resto de lado."
+      "Conte quantas letras A aparecem. Elas somem depois de alguns segundos."
+     ],
+     "figura": "letras",
+     "textoDepois": [
+      "A **atenção** dá prioridade a algumas informações. Por isso, podemos deixar de perceber ou de lembrar outras."
      ],
      "itens": [
       {
-       "id": "i3",
-       "texto": "Numa festa, Bia reparou na música e Caio reparou na comida. Os dois contam histórias diferentes. Por quê?",
+       "id": "letra",
+       "texto": "Sem olhar de novo: qual letra vinha logo depois do I?",
        "opcoes": [
         [
          "a",
-         "Cada um prestou atenção numa coisa"
+         "E"
         ],
         [
          "b",
-         "Um deles está mentindo"
+         "O"
         ],
         [
          "c",
-         "A festa foi diferente para cada um"
+         "Não lembro"
         ]
        ],
-       "certo": "a",
-       "exp": "A festa foi a mesma. O que mudou foi onde cada um pôs a atenção."
+       "palpite": true,
+       "exp": "Era o O. Procurar a letra A pode ter dificultado a lembrança das outras. A memória também participa desta tarefa: errar aqui não diz, sozinho, qual foi a causa."
+      },
+      {
+       "id": "i3",
+       "texto": "Na mesma festa, Bia ficou de reparar na música e Caio, na comida. O que pode explicar relatos tão diferentes?",
+       "opcoes": [
+        [
+         "a",
+         "A memória de um deles é mais fraca"
+        ],
+        [
+         "b",
+         "A tarefa de cada um guiou a atenção"
+        ],
+        [
+         "c",
+         "Um deles resolveu mudar a história"
+        ]
+       ],
+       "certo": "b",
+       "exp": "A tarefa é uma boa explicação para começar. Memória ou mentira também são possíveis em outros casos, mas nada aqui aponta para elas."
       }
      ]
     },
@@ -254,71 +309,69 @@
      "id": "d",
      "titulo": "4. O que você já sabe também conta",
      "texto": [
-      "Complete na cabeça: **A _ C**. E agora: **12 _ 14**.",
-      "Se no espaço houver um rabisco parecido com B e com 13, você lê \"B\" na primeira linha e \"13\" na segunda. O rabisco é o mesmo.",
-      "O que você já sabia ajudou a decidir. Isso é a **experiência**. Ela costuma ajudar, mas às vezes engana."
+      "Veja o desenho do meio entre duas letras. Depois veja entre dois números."
+     ],
+     "figura": "simbolo",
+     "textoDepois": [
+      "O desenho é o mesmo. O que estava em volta e o que você já conhece ajudaram a decidir como ler.",
+      "Isso é a **experiência anterior**. Ela ajuda a interpretar, mas não garante o acerto."
      ],
      "itens": [
       {
        "id": "i4",
-       "texto": "Um mecânico ouve um barulho no carro e já sabe o que é. Quem não entende de carro só ouve um barulho. O que faz a diferença?",
+       "texto": "Um mecânico e um iniciante ouvem a mesma gravação de um motor, no mesmo volume. Só o mecânico suspeita de uma falha. O que pode explicar isso?",
        "opcoes": [
         [
          "a",
-         "O volume do barulho"
+         "Ele já ouviu sons parecidos em carros com defeito"
         ],
         [
          "b",
-         "O tipo de carro"
+         "Ele recebeu um som mais completo e nítido que o iniciante"
         ],
         [
          "c",
-         "A experiência de cada um"
+         "Ele já tem certeza de qual peça está quebrada"
         ]
        ],
-       "certo": "c",
-       "exp": "O som é o mesmo. O mecânico já aprendeu o que ele costuma significar."
+       "certo": "a",
+       "exp": "O som era igual para os dois. A experiência ajudou o mecânico a suspeitar, e agora ele precisa conferir."
       }
      ]
     },
     {
      "id": "e",
-     "titulo": "5. Por que o lápis parece dobrado",
+     "titulo": "5. A luz muda de caminho",
      "texto": [
-      "Agora um passo a mais.",
-      "A luz bate no lápis e uma parte dela vai até os seus olhos. É assim que você o vê. Nada sai dos olhos.",
-      "A luz não anda na água com a mesma velocidade que anda no ar. Ao sair da água inclinada, ela **muda de direção**. O nome disso é **refração**.",
-      "A parte de cima do lápis manda luz só pelo ar. A parte de baixo manda luz pela água, pelo vidro e pelo ar. As duas partes parecem desencontradas.",
-      "O lápis não mudou. Mudou o caminho da luz."
+      "Para enxergar o lápis, seus olhos recebem a luz que vem dele.",
+      "A luz tem velocidades diferentes na água, no vidro e no ar. Quando cruza a superfície entre eles de modo inclinado, ela pode mudar de direção. Isso faz parte da **refração**.",
+      "Mova o controle e compare. O que acontece com a luz que sobe reta?"
+     ],
+     "figura": "luz",
+     "textoDepois": [
+      "A luz que vem da parte de baixo do lápis faz um caminho diferente da que vem de cima. O vidro curvo do copo também altera a imagem."
      ],
      "campos": [
       {
        "id": "refracao",
-       "rotulo": "Com suas palavras: por que o lápis parece dobrado?"
+       "rotulo": "Complete a frase com suas palavras.",
+       "inicio": "O lápis pode parecer dobrado porque a luz"
       }
      ]
     },
     {
      "id": "f",
-     "titulo": "6. Como conferir uma ideia",
+     "titulo": "6. Agora um exemplo seu",
      "texto": [
-      "Uma ideia que ainda vai ser testada se chama **hipótese**. Temos duas:",
-      "**Hipótese 1:** a água entortou o lápis.",
-      "**Hipótese 2:** a luz mudou de caminho.",
-      "Um bom teste dá resultados diferentes para cada uma. E muda **uma coisa por vez**, para você saber o que fez diferença."
+      "Pense em algo do seu dia: um som, um cheiro, uma mensagem, uma sombra.",
+      "Diga o que chegou aos seus sentidos, o que você percebeu e o que concluiu."
      ],
      "campos": [
       {
-       "id": "teste",
-       "rotulo": "O que você faria para descobrir qual das duas hipóteses está certa?"
+       "id": "explique",
+       "rotulo": "Conte o seu exemplo. Que outra conclusão também seria possível?"
       }
      ]
-    }
-   ],
-   "campos": [
-    {
-     "id": "explique",
-     "rotulo": "Para fechar: conte algo do seu dia. O que você percebeu? O que você concluiu?"
     }
    ],
    "consulta": [
@@ -327,7 +380,7 @@
      "sempre": true,
      "titulo": "As palavras desta unidade",
      "texto": [
-      "Volte aqui quando esquecer alguma."
+      "Volte aqui quando esquecer alguma. Na aula, você também pode tocar na palavra sublinhada."
      ],
      "tabela": {
       "cab": [
@@ -338,38 +391,48 @@
       "linhas": [
        [
         "Estímulo",
-        "O que chega até os sentidos",
+        "Mudança que os sentidos podem detectar: luz, som, vibração",
         "A vibração do celular"
        ],
        [
+        "Sensação",
+        "A detecção do estímulo pelos sentidos",
+        "A pele detecta a vibração"
+       ],
+       [
         "Percepção",
-        "O que você sente ou vê",
-        "O tremor"
+        "Organizar e interpretar essas informações",
+        "Perceber um tremor na mochila"
        ],
        [
         "Inferência",
-        "O que você conclui",
-        "\"Chegou mensagem\""
+        "Uma conclusão a partir de pistas",
+        "\"Chegou uma mensagem\""
        ],
        [
         "Observação",
-        "O que dá para ver e conferir",
-        "\"O vidro tem marcas brancas\""
+        "Perceber e registrar, pelos sentidos ou com instrumentos",
+        "\"Ouvi três batidas\""
        ],
        [
         "Atenção",
-        "Escolher uma parte e deixar o resto",
+        "Dar prioridade a algumas informações",
         "Contar só as letras A"
        ],
        [
         "Hipótese",
-        "Uma ideia que ainda vai ser testada",
-        "\"A água entortou o lápis\""
+        "Resposta provisória que podemos investigar",
+        "\"O lápis mudou de forma\""
+       ],
+       [
+        "Previsão",
+        "O que você espera observar se a hipótese estiver certa",
+        "\"Fora da água ele continua torto\""
        ],
        [
         "Refração",
-        "A luz muda de direção ao passar da água para o ar",
-        "O lápis parece dobrado"
+        "A luz passa entre materiais em que tem velocidades diferentes; a direção também pode mudar",
+        "Da água para o ar"
        ]
       ]
      }
@@ -378,20 +441,21 @@
      "id": "fundo-olho",
      "titulo": "Mais a fundo: da luz ao cérebro",
      "texto": [
-      "A luz do ambiente incide no lápis. Parte dela é espalhada em várias direções. Alguns raios chegam ao olho. A córnea e o cristalino ajudam a focalizar a luz na retina. A pupila é a abertura por onde a luz entra.",
-      "Na retina, bastonetes e cones respondem à luz. A energia luminosa desencadeia alterações químicas que modificam a atividade elétrica dessas células. Essa conversão é a **transdução**. Circuitos da retina já transformam os sinais. Os axônios das células ganglionares formam o nervo óptico.",
-      "A principal via visual passa pelo tálamo e chega ao córtex visual. Redes interligadas participam da análise de contrastes, bordas, posição e movimento. Reconhecer um lápis também mobiliza experiência anterior. Não existe um pequeno observador dentro da cabeça olhando uma fotografia."
+      "A luz do ambiente chega ao lápis e se espalha em várias direções. Alguns raios chegam ao olho. A córnea e o cristalino ajudam a focalizar a luz na **retina**. A pupila é a abertura por onde a luz entra.",
+      "Na retina, células chamadas bastonetes e cones respondem à luz. A luz provoca mudanças químicas que alteram a atividade elétrica dessas células. Essa transformação é a **transdução**. A própria retina já trabalha os sinais. Algumas células dela, chamadas ganglionares, têm prolongamentos que conduzem sinais. Esses prolongamentos, os **axônios**, formam o nervo óptico.",
+      "Grande parte dos sinais visuais passa pelo **tálamo** e chega ao **córtex visual**. Várias regiões ligadas entre si participam da análise de contrastes, bordas, posição e movimento. Reconhecer um lápis também usa a experiência anterior. Não existe um pequeno observador dentro da cabeça olhando uma fotografia."
      ]
     },
     {
      "id": "fundo-refracao",
      "titulo": "Mais a fundo: a refração e uma conta",
      "texto": [
-      "A luz se propaga com velocidades diferentes no ar e na água. Ao atravessar obliquamente uma interface entre esses meios, ela muda de direção. Chamamos esse fenômeno de **refração**.",
-      "Imagine uma linha perpendicular à superfície no ponto de passagem. Essa linha é a normal. Ao sair da água para o ar, um raio oblíquo transmitido se afasta da normal. Na incidência perpendicular, atravessa sem desvio angular. Portanto, mudar de meio não garante uma mudança de direção. Se a inclinação dentro da água for grande demais, a luz nem sai para o ar: ela é refletida de volta para a água (reflexão interna total).",
-      "Para construir a posição aparente, prolongue para trás, em linha reta, os raios que chegaram ao observador. Num modelo simples com superfície plana e observação quase perpendicular, eles parecem vir de um ponto mais próximo da superfície. Pontos fora da água têm outro percurso óptico. As partes podem parecer desalinhadas.",
-      "**Cuidado com o copo.** Olhando pela lateral, a luz pode passar por água, vidro e ar. A curvatura da parede também altera a imagem. O modelo de uma superfície plana ajuda a pensar, mas não prevê sozinho a fotografia exata do seu copo.",
-      "**Uma conta que dá sentido ao modelo.** Para um ponto visto do ar, quase na vertical, através de uma superfície plana: profundidade aparente ≈ profundidade real × índice do ar ÷ índice da água. Com 12 cm, índice do ar ≈ 1,00 e da água ≈ 1,33, obtemos 12 ÷ 1,33 ≈ 9,0 cm. A diferença aparente é de cerca de 3 cm. É um exemplo calculado, não uma medida do seu experimento."
+      "A luz se propaga com velocidades diferentes no ar e na água. A superfície que separa dois meios, como a água e o ar, recebe o nome de **interface**. Ao cruzar essa superfície de modo inclinado, a luz muda de direção.",
+      "Imagine uma linha perpendicular à superfície, no ponto de passagem. Essa linha é a normal. Ao sair da água para o ar de modo inclinado, o raio se afasta da normal. Na passagem perpendicular não há desvio. Se a inclinação dentro da água for grande demais, a luz nem sai para o ar: ela é refletida de volta (reflexão interna total).",
+      "Para achar a posição aparente, prolongue para trás, em linha reta, os raios que chegaram ao observador. Num modelo simples, com superfície plana e olhar quase perpendicular, eles parecem vir de um ponto mais perto da superfície.",
+      "**Cuidado com o copo.** Olhando pela lateral, a luz pode passar por água, vidro e ar. A curva da parede também altera a imagem. O modelo da superfície plana ajuda a pensar, mas não prevê a imagem exata do seu copo.",
+      "O **índice de refração** é um número que compara a velocidade da luz no vácuo com a velocidade dela no material. No ar ele é cerca de 1,00. Na água, cerca de 1,33.",
+      "**Uma conta que dá sentido ao modelo.** Para um ponto visto do ar, quase na vertical, através de uma superfície plana: profundidade aparente ≈ profundidade real × índice do ar ÷ índice da água. Com 12 cm, dá 12 ÷ 1,33 ≈ 9,0 cm. A diferença aparente é de cerca de 3 cm. É um exemplo calculado, não uma medida do seu experimento."
      ]
     },
     {
@@ -411,7 +475,7 @@
       "**Século XI.** Ibn al-Haytham estudou como a luz que vem dos objetos chega ao olho. Perguntar pelo caminho da luz abriu a possibilidade de variar iluminação e abertura para investigar a visão.",
       "**Século XVII.** A relação matemática associada a Snell e Descartes permitiu calcular ângulos de refração. A pergunta passou a incluir \"quanto o raio muda de direção?\".",
       "**Século XIX.** Helmholtz propôs que a experiência participa de inferências inconscientes sobre as causas dos sinais sensoriais. A ideia ajuda a formular hipóteses sobre sinais ambíguos.",
-      "**1999.** Simons e Chabris estudaram a detecção de eventos inesperados durante uma tarefa de atenção. Dos 192 participantes, 46% não notaram o evento. Omissões em tarefas específicas não autorizam concluir que toda pessoa ignorará o mesmo evento.",
+      "**1999.** Simons e Chabris estudaram a detecção de eventos inesperados durante uma tarefa de atenção. Entre os 192 participantes incluídos na análise final, 46% não notaram o evento. Omissões em tarefas específicas não autorizam concluir que toda pessoa ignorará o mesmo evento.",
       "Investigue: qual dessas abordagens ajuda a explicar a imagem registrada por uma câmera? Qual ajuda a explicar por que duas pessoas descrevem detalhes diferentes da mesma foto?"
      ]
     },
@@ -419,7 +483,8 @@
      "id": "glossario",
      "titulo": "Mais a fundo: de onde vêm as palavras",
      "texto": [
-      "As raízes ajudam a lembrar os termos; o uso científico atual pode ser diferente do sentido antigo. A separação entre sensação e percepção é didática: manuais introdutórios chamam de sensação a detecção pelos receptores e de percepção a organização e interpretação, mas no sistema nervoso o processamento é contínuo. Raízes latinas e gregas conferidas no Online Etymology Dictionary em 22/12/2026; o caminho de cada palavra até o português não foi conferido em dicionário de língua portuguesa."
+      "Estas são raízes históricas ligadas aos termos. Elas ajudam a lembrar, mas o uso científico atual pode ser diferente do sentido antigo.",
+      "A origem específica das palavras em português ainda precisa ser conferida num dicionário etimológico da língua portuguesa. As raízes abaixo vieram do Online Etymology Dictionary, que conta a história de palavras inglesas (consulta de 22/12/2026)."
      ],
      "tabela": {
       "cab": [
@@ -436,7 +501,7 @@
        [
         "Sensação",
         "Latim medieval sensatio, de sensus, sentido",
-        "Experiência sensorial elementar, distinguida aqui para fins didáticos."
+        "Detecção de estímulos pelos sentidos. Separar sensação e percepção ajuda a estudar processos que trabalham juntos."
        ],
        [
         "Percepção",
@@ -461,7 +526,7 @@
        [
         "Hipótese",
         "Grego hypóthesis, o que se põe por baixo; base, suposição",
-        "Explicação provisória que orienta previsões."
+        "Resposta provisória que pode ser investigada e orienta previsões."
        ],
        [
         "Modelo",
@@ -493,9 +558,9 @@
     }
    ],
    "pistas": [
-    "Pense em três momentos: o que chegou até você, o que você sentiu e o que você pensou.",
-    "No celular: vibração, tremor, \"chegou mensagem\". Faça igual com o seu exemplo.",
-    "Para testar uma conclusão, procure algo que seria diferente se ela estivesse errada."
+    "Pense em três momentos: a mudança que chegou aos sentidos, o que você percebeu e o que pensou depois.",
+    "No celular: vibração, tremor, \"chegou uma mensagem\". Faça igual com o seu exemplo.",
+    "Para achar outra conclusão, pergunte: o que mais poderia causar a mesma percepção?"
    ]
   },
   {
@@ -503,121 +568,163 @@
    "camada": "principal",
    "tipo": "classificar",
    "icone": "✎",
-   "titulo": "Exercício: vi ou concluí?",
-   "objetivo": "Separar o que apareceu do que foi concluído.",
+   "titulo": "Diferencie: descrição ou conclusão?",
+   "objetivo": "Separar a parte percebida da parte acrescentada para interpretar.",
    "objetivos": [
     "o1",
     "o2"
    ],
-   "duracao": 5,
-   "instrucao": "Seis frases sobre o lápis no copo. Toque em \"Vi\" se a frase só conta o que apareceu. Toque em \"Concluí\" se ela já explica o motivo.",
-   "recurso": "Seis frases curtas.",
-   "ferramenta": "Dois botões por frase.",
-   "evidencia": "A primeira escolha de cada frase fica guardada.",
+   "duracao": 8,
+   "instrucao": "Leia cada relato. Toque em \"Descreve\" se ele conta algo percebido. Toque em \"Conclui\" se ele acrescenta uma interpretação que ainda precisa ser conferida.",
+   "recurso": "Seis relatos curtos e dois relatos misturados.",
+   "ferramenta": "Seus toques e uma frase sua.",
+   "evidencia": "A primeira escolha de cada relato e a sua justificativa.",
    "opcoes": [
     [
      "registro",
-     "Vi"
+     "Descreve"
     ],
     [
      "interpretacao",
-     "Concluí"
+     "Conclui"
     ]
    ],
    "itens": [
     {
      "id": "g1",
-     "texto": "1. O lápis parece dobrado perto da água.",
+     "texto": "1. Vejo uma forma escura perto da porta.",
      "certo": "registro",
-     "exp": "A frase só conta o que aparece."
+     "exp": "O relato fica no que foi visto. Não diz o que a forma é."
     },
     {
      "id": "g2",
-     "texto": "2. A água entortou o lápis.",
+     "texto": "2. A porta está fechada, mas há uma pessoa do outro lado.",
      "certo": "interpretacao",
-     "exp": "A frase diz o motivo. Ninguém viu a água entortar nada."
+     "exp": "Com a porta fechada, ninguém viu a pessoa. Isso foi concluído a partir de alguma pista."
     },
     {
      "id": "g3",
-     "texto": "3. Na foto, a ponta do lápis está à direita da marca.",
-     "certo": "registro",
-     "exp": "Dá para olhar a foto e conferir."
+     "texto": "3. O lápis continuará torto amanhã.",
+     "certo": "interpretacao",
+     "exp": "É uma previsão. Ainda não aconteceu, então não foi observado."
     },
     {
      "id": "g4",
-     "texto": "4. A ponta mudou de lugar porque o lápis escorregou.",
-     "certo": "interpretacao",
-     "exp": "Escorregar é um motivo possível. Ainda falta conferir."
+     "texto": "4. A imagem do lápis mudou quando troquei de lugar.",
+     "certo": "registro",
+     "exp": "Conta o que apareceu antes e depois. Não explica o motivo."
     },
     {
      "id": "g5",
-     "texto": "5. Mudei de cadeira e a dobra pareceu menor.",
-     "certo": "registro",
-     "exp": "Conta o que apareceu antes e depois. Não diz o motivo."
+     "texto": "5. Minha amiga deve ter se enganado.",
+     "certo": "interpretacao",
+     "exp": "Diz o que se passou com a amiga sem mostrar o que foi visto ou ouvido."
     },
     {
      "id": "g6",
-     "texto": "6. Minha amiga não falou da ponta porque estava distraída.",
-     "certo": "interpretacao",
-     "exp": "Talvez ela tenha visto e não quis contar. \"Distraída\" é uma conclusão."
+     "texto": "6. O relógio da parede marcava dez horas quando ouvi o barulho.",
+     "certo": "registro",
+     "exp": "A hora veio da leitura de um instrumento. O barulho foi ouvido. Nada foi explicado."
+    },
+    {
+     "id": "m1",
+     "texto": "Muitos relatos misturam as duas coisas: \"Vejo uma forma escura perto da porta, deve ser o meu irmão.\" Onde termina a descrição?",
+     "opcoes": [
+      [
+       "a",
+       "Depois de \"forma escura\""
+      ],
+      [
+       "b",
+       "Depois de \"perto da porta\""
+      ],
+      [
+       "c",
+       "Depois de \"meu irmão\""
+      ]
+     ],
+     "certo": "b",
+     "exp": "Até \"perto da porta\" é o que foi visto. \"Deve ser o meu irmão\" interpreta a forma.",
+     "depois": true
+    },
+    {
+     "id": "m2",
+     "texto": "\"O lápis parece torto, então deve ter quebrado.\" Qual parte ainda precisa ser conferida?",
+     "opcoes": [
+      [
+       "a",
+       "A parte \"parece torto\""
+      ],
+      [
+       "b",
+       "A frase inteira, do começo ao fim"
+      ],
+      [
+       "c",
+       "A parte \"deve ter quebrado\""
+      ]
+     ],
+     "certo": "c",
+     "exp": "\"Parece torto\" descreve a aparência. \"Deve ter quebrado\" é uma explicação possível para ela.",
+     "depois": true
     }
    ],
-   "depois": "Dica para a vida: quando uma frase tem \"porque\", quase sempre há uma conclusão ali.",
+   "depois": "Ao ler ou ouvir um relato, pergunte: isto foi percebido, ou foi acrescentado para interpretar?",
    "camposDepois": [
     {
-     "id": "hipotese-testavel",
-     "rotulo": "Quer ir além? Escolha uma conclusão da lista e diga como você faria para conferir.",
-     "opcional": true
+     "id": "justifique",
+     "rotulo": "Escolha um dos relatos. Em uma frase, explique por que ele descreve, conclui ou faz as duas coisas."
     }
    ],
    "pistas": [
-    "Pergunte: outra pessoa, no mesmo lugar, veria isso também?",
-    "Procure palavras como \"porque\", \"entortou\" ou \"escorregou\". Elas costumam indicar um motivo."
+    "Qual parte da frase foi percebida diretamente? Qual parte foi acrescentada para explicar ou interpretar?",
+    "Procure o que ainda não foi visto, ouvido ou medido. Previsões também entram aí."
    ]
   },
   {
    "id": "u01-fontes",
    "camada": "principal",
    "tipo": "fontes",
-   "icone": "📚",
-   "titulo": "Teste seu olho",
-   "objetivo": "Medir o próprio engano e ver para que serve um instrumento.",
+   "icone": "📏",
+   "titulo": "Compare: o que você vê e o que mede",
+   "objetivo": "Comparar uma estimativa com uma medida e dizer o que a medida acrescentou.",
    "objetivos": [
     "o2",
     "o3"
    ],
-   "duracao": 10,
-   "instrucao": "Faça só o primeiro. Os outros são opcionais, para quando quiser ir mais fundo.",
-   "recurso": "Uma demonstração na internet, ou papel e régua.",
-   "ferramenta": "Seu olho e uma régua.",
-   "evidencia": "Seu palpite, o resultado e o que você aprendeu.",
+   "duracao": 12,
+   "instrucao": "Mova a seta rosa até onde parece ser o meio da linha. Escreva seu palpite. Só depois mostre a medida.",
+   "recurso": "A figura do aplicativo. Funciona sem internet e sem régua.",
+   "ferramenta": "A figura e os campos abaixo.",
+   "evidencia": "Seu palpite, a diferença com a unidade e sua comparação.",
+   "figura": "linhas",
+   "posicaoMateriais": 3,
    "campos": [
     {
      "id": "previsao",
-     "rotulo": "Antes de começar: você acha que vai acertar o tamanho só olhando?"
+     "rotulo": "Antes de mostrar a medida: você acha que a seta ficou no meio, para a esquerda ou para a direita?"
     },
     {
      "id": "ml-resultado",
-     "rotulo": "Quanto você errou? (Anote o número. Se fez no papel, as duas medidas.)"
+     "rotulo": "Qual foi a diferença entre sua estimativa e a medida? Escreva o valor e a unidade. Se acertou, escreva zero."
     },
     {
      "id": "acrescentou",
-     "rotulo": "O que a régua mostrou que o olho não mostrou?"
+     "rotulo": "O que a medida mostrou? Ela confirmou ou contrariou sua primeira impressão?"
     }
    ],
-   "posicaoMateriais": 1,
    "materiais": [
     {
      "ref": "pc-muller-lyer",
-     "funcao": "Teste com duas linhas: seu olho acerta o tamanho?",
+     "funcao": "Uma versão na internet da mesma atividade, com outros controles (em inglês).",
      "minutos": "8",
      "extensao": "Auditoria de 21/12/2026: página oficial (interação \"Show result\", atualização de 27/11/2026, citação de Amir e Firestone, 2025). Sem aviso de licença: só o link, nada é copiado para o app.",
-     "alternativaManual": "Sem internet: peça a alguém que desenhe duas linhas do mesmo tamanho. Numa, pontas de seta para dentro; na outra, para fora. Diga qual parece maior. Depois meça com a régua.",
      "roteiro": {
-      "antes": "Você acha que acerta o tamanho só olhando?",
-      "durante": "Arraste a seta até onde parece ser o meio. Toque em \"Show result\" (mostrar resultado). Anote quanto você errou.",
-      "depois": "Mesmo sabendo a resposta, a linha ainda parece diferente? Isso é normal."
-     }
+      "antes": "Na figura do app, para que lado foi a sua diferença? Será igual aqui?",
+      "durante": "Ajuste a seta do meio até as duas partes parecerem iguais. Toque em \"Show result\" (mostrar resultado) e veja a diferença em %.",
+      "depois": "Compare com o resultado do app. Mesmo sabendo a medida, a linha ainda parece igual?"
+     },
+     "opcional": true
     },
     {
      "ref": "pc-invivo-ilusoes",
@@ -651,7 +758,7 @@
      "minutos": "8 (só o começo)",
      "extensao": "Auditoria de 21/12/2026: página oficial na SciELO, títulos das seções, licença CC BY-NC 4.0 e as frases sobre Helmholtz e sobre os três tipos de ilusão. A auditoria não leu o texto inteiro.",
      "trecho": "Só o Resumo e a Introdução.",
-     "alternativaManual": "Sem internet: leia \"Mais a fundo: da luz ao cérebro\", na etapa da Aula.",
+     "alternativaManual": "Sem internet: leia \"Mais a fundo: da luz ao cérebro\", na etapa Aprenda.",
      "roteiro": {
       "antes": "Quando vemos uma ilusão, o engano está na luz, no olho ou no cérebro? Dê um palpite.",
       "durante": "Marque uma frase que você entendeu bem e uma que não entendeu.",
@@ -697,8 +804,8 @@
     }
    ],
    "pistas": [
-    "O olho compara a linha com o que está em volta dela.",
-    "A régua mede só o comprimento. Ela não explica por que a linha parece maior."
+    "Aqui a unidade é \"% do comprimento da linha\". Com uma régua, seria centímetro ou milímetro.",
+    "A medida mostra o tamanho da diferença. Ela não explica, sozinha, por que a linha parece assim."
    ]
   },
   {
@@ -706,49 +813,141 @@
    "camada": "principal",
    "tipo": "laboratorio",
    "icone": "🔬",
-   "titulo": "Experiência: o lápis no copo",
-   "objetivo": "Fazer um teste mudando uma coisa por vez.",
+   "titulo": "Investigue: o lápis no copo",
+   "objetivo": "Prever, comparar situações mudando uma coisa por vez e dizer o que o teste permite concluir.",
    "objetivos": [
     "o3",
     "o1"
    ],
-   "duracao": 15,
-   "instrucao": "Você vai olhar o lápis em quatro situações. Anote cada uma antes de passar para a próxima. Se algo não sair como esperava, anote também: isso vale.",
+   "duracao": 22,
+   "instrucao": "Você vai fazer previsões e quatro registros. Guarde cada um antes de seguir. Anote também o que não saiu como esperava.",
    "recurso": "Copo transparente, água, lápis e régua. Deixe o celular longe da água.",
    "ferramenta": "Seus olhos e a régua. Foto é opcional.",
-   "evidencia": "Seu palpite, o que viu em cada situação e sua conclusão.",
+   "evidencia": "Suas previsões, os quatro registros e sua conclusão.",
    "origem": "criar",
-   "semIA": "Funciona sem internet e sem IA. Não tem os materiais? Faça depois, sem pressa.",
-   "campos": [
+   "semIA": "Funciona sem internet e sem IA.",
+   "adiavel": true,
+   "blocos": [
     {
-     "id": "previsao",
-     "rotulo": "Palpite: o que faz o lápis parecer dobrado? O que você espera ver?"
+     "id": "a",
+     "titulo": "1. Antes de começar",
+     "texto": [
+      "Há duas explicações possíveis. Cada uma é uma **hipótese**.",
+      "**Hipótese 1:** a forma do lápis mudou. **Hipótese 2:** só a aparência mudou.",
+      "Um bom teste procura uma diferença entre elas. Às vezes, é preciso mais de um teste."
+     ],
+     "campos": [
+      {
+       "id": "previsao",
+       "rotulo": "Se a hipótese 1 estiver certa, o que você espera ver nos registros? E se a 2 estiver certa?"
+      },
+      {
+       "id": "enfraquece",
+       "rotulo": "Que resultado faria você desconfiar do seu palpite?"
+      }
+     ]
     },
     {
-     "id": "seco",
-     "rotulo": "1. Copo vazio, olhando de lado: como o lápis aparece?"
+     "id": "b",
+     "titulo": "2. Prepare a comparação",
+     "texto": [
+      "Confira na régua se o lápis está reto antes de começar.",
+      "Apoie o lápis inclinado no copo vazio. Marque onde ficam o copo e você. Não mude a luz.",
+      "Se o lápis se mexer ao colocar água, anote e repita."
+     ],
+     "campos": [
+      {
+       "id": "seco",
+       "rotulo": "Registro 1. Copo vazio: descreva os contornos do lápis."
+      }
+     ]
     },
     {
-     "id": "agua",
-     "rotulo": "2. Copo com água, do mesmo lugar: o que mudou?"
+     "id": "c",
+     "titulo": "3. Coloque a água",
+     "texto": [
+      "Coloque a água devagar. Mantenha o lápis, o copo, a luz e o seu lugar iguais."
+     ],
+     "campos": [
+      {
+       "id": "agua",
+       "rotulo": "Registro 2. Com água, do mesmo lugar: o que mudou na aparência?"
+      }
+     ]
     },
     {
-     "id": "lado",
-     "rotulo": "3. Ainda com água, olhando de outro lugar: o que mudou?"
+     "id": "d",
+     "titulo": "4. Mude só o ponto de vista",
+     "texto": [
+      "Agora mude apenas o lugar de onde você olha."
+     ],
+     "campos": [
+      {
+       "id": "lado",
+       "rotulo": "Registro 3. De outro lugar: o que mudou? Se nada mudou, escreva isso."
+      }
+     ]
     },
     {
-     "id": "regua",
-     "rotulo": "4. Fora da água, encostado na régua: o lápis está reto?"
+     "id": "e",
+     "titulo": "5. Confira fora da água",
+     "texto": [
+      "Tire o lápis e compare com a régua. Ela mostra se ficou alguma deformação.",
+      "Ela não mede a forma enquanto o lápis estava dentro da água."
+     ],
+     "campos": [
+      {
+       "id": "regua",
+       "rotulo": "Registro 4. Fora da água, na régua: como está o alinhamento?"
+      }
+     ]
     },
     {
-     "id": "conclusao",
-     "rotulo": "Conclusão: o que faz o lápis parecer dobrado? E o que a régua não conseguiu mostrar?"
+     "id": "f",
+     "titulo": "6. O que o teste permite concluir?",
+     "texto": [
+      "Compare os registros com as suas previsões.",
+      "Um objeto dobrado de verdade também pode mudar de aparência quando você troca de lugar."
+     ],
+     "itens": [
+      {
+       "id": "sem-dobra",
+       "texto": "Imagine que alguém fez tudo isso e não percebeu nenhuma dobra. Qual é o melhor próximo passo?",
+       "opcoes": [
+        [
+         "a",
+         "Descartar a explicação da luz e procurar outra"
+        ],
+        [
+         "b",
+         "Registrar a dobra mesmo assim, para bater com a aula"
+        ],
+        [
+         "c",
+         "Anotar as condições e repetir de outro ponto de vista"
+        ]
+       ],
+       "certo": "c",
+       "exp": "Um resultado diferente é informação. As condições podem não ter favorecido o efeito, e um teste só não decide."
+      }
+     ],
+     "campos": [
+      {
+       "id": "conclusao",
+       "rotulo": "Quais registros seus apoiam sua conclusão? Algum resultado foi diferente do esperado?"
+      },
+      {
+       "id": "limite",
+       "rotulo": "O que este teste não conseguiu mostrar?"
+      }
+     ]
     }
    ],
-   "modelo": "Um jeito possível de responder. Sem água, o lápis aparece inteiro. Com água, a parte de baixo parece fora do lugar. Quando você muda de posição, a dobra muda também. Fora da água, a régua mostra que ele está reto. Isso combina com a ideia de que a luz mudou de caminho. A régua tem um limite: ela não mediu o lápis enquanto ele estava dentro da água.",
+   "modelo": "Um jeito possível de responder. No copo vazio, os contornos aparecem alinhados. Com água, do mesmo lugar, a parte de baixo pode parecer deslocada. Ao mudar de lugar, o desalinhamento pode mudar; registre o que aconteceu no seu caso, mesmo que não perceba diferença. Fora da água, se a régua mostrar o lápis alinhado, não ficou deformação. Juntos, esses registros dão mais apoio à mudança de aparência. Limite: a régua não mediu a forma durante a imersão, e a mudança de ângulo sozinha não decide, porque um objeto dobrado também muda de aparência.",
    "pistas": [
-    "Entre a situação 1 e a 2, o que você mudou? Só a água.",
-    "Se a água entortasse o lápis, a dobra mudaria só porque você trocou de lugar?"
+    "Para cada hipótese, complete: \"se isso for verdade, eu devo ver…\".",
+    "Se duas coisas mudarem juntas, você não sabe qual delas fez diferença.",
+    "Separe: o que a régua mostrou fora da água e o que ela não pôde medir dentro."
    ]
   },
   {
@@ -756,34 +955,60 @@
    "camada": "principal",
    "tipo": "registro",
    "icone": "✍",
-   "titulo": "Conte o que você aprendeu",
-   "objetivo": "Explicar e defender uma ideia com suas palavras.",
+   "titulo": "Defenda sua ideia",
+   "objetivo": "Usar observações para defender uma conclusão, responder a uma objeção e reconhecer limites.",
    "objetivos": [
     "o1",
     "o2",
     "o3"
    ],
-   "duracao": 10,
-   "instrucao": "Escreva como se explicasse a um amigo. Frases curtas bastam. Só depois volte à aula para conferir.",
-   "recurso": "Sua memória.",
+   "duracao": 16,
+   "instrucao": "Compare o que você pensava com o que registrou. Escreva como se explicasse a um amigo. Se a prática ficou pendente, use a figura da luz e a comparação das linhas.",
+   "recurso": "Seus registros e sua memória.",
    "ferramenta": "Os campos abaixo.",
    "evidencia": "Seu texto, guardado do jeito que você escreveu.",
+   "relembrar": [
+    {
+     "rotulo": "O que eu pensava",
+     "de": "u01-comeco:palpite"
+    },
+    {
+     "rotulo": "O que eu previ",
+     "de": "u01-laboratorio:previsao"
+    },
+    {
+     "rotulo": "O que observei com água",
+     "de": "u01-laboratorio:agua"
+    },
+    {
+     "rotulo": "O que observei de outro lugar",
+     "de": "u01-laboratorio:lado"
+    },
+    {
+     "rotulo": "O que a régua mostrou",
+     "de": "u01-laboratorio:regua"
+    },
+    {
+     "rotulo": "O que a medida das linhas mostrou",
+     "de": "u01-fontes:acrescentou"
+    }
+   ],
    "campos": [
     {
      "id": "sintese",
-     "rotulo": "Antes eu achava que… Agora eu entendo que…"
-    },
-    {
-     "id": "atencao-experiencia",
-     "rotulo": "Por que duas pessoas podem contar a mesma cena de jeitos diferentes? Dê dois motivos."
+     "rotulo": "O que você pensava antes? O que mudou? Se manteve sua ideia, explique por quê."
     },
     {
      "id": "defesa",
-     "rotulo": "Desafio: um amigo diz \"eu vi, então é verdade\". Você concorda? Dê um motivo e um exemplo."
+     "rotulo": "Uma pessoa diz que o lápis entortou. Outra diz que só a aparência mudou. Qual ideia tem mais apoio? Use duas observações."
+    },
+    {
+     "id": "objecao",
+     "rotulo": "Um amigo diz: \"esta foto da dobra prova que o lápis entortou\". O que a foto mostra? O que ela não consegue mostrar?"
     },
     {
      "id": "duvida",
-     "rotulo": "Que dúvida ficou? (Pode escrever \"nenhuma\".)"
+     "rotulo": "O que você ainda não conseguiria explicar com segurança? Se não tiver dúvida, diga o que investigaria a seguir."
     },
     {
      "id": "idiomas",
@@ -842,8 +1067,8 @@
     }
    ],
    "pistas": [
-    "Comece pelo lápis: o que você viu e o que você concluiu?",
-    "Para os dois motivos, lembre da linha de letras A e do rabisco entre 12 e 14."
+    "Comece por uma observação sua. Depois diga qual das duas ideias ela apoia.",
+    "Uma câmera também recebe luz que já passou pela água, pelo vidro e pelo ar."
    ]
   },
   {
@@ -851,18 +1076,18 @@
    "camada": "principal",
    "tipo": "avaliacao",
    "icone": "✓",
-   "titulo": "Pronto, estudei",
-   "objetivo": "Mostrar o que você aprendeu numa situação nova.",
+   "titulo": "Avaliação: mostre o que aprendeu",
+   "objetivo": "Resolver uma situação nova sem ajuda.",
    "objetivos": [
     "o1",
     "o2",
     "o3"
    ],
-   "duracao": 5,
-   "instrucao": "1. Copie o resumo. 2. Cole na conversa com o professor (ChatGPT) e escreva \"Pronto, estudei\". 3. Responda à pergunta nova sem olhar a aula. 4. Volte aqui e anote o que o professor disse.",
+   "duracao": 12,
+   "instrucao": "1. Copie o resumo. 2. Cole na conversa com o professor (ChatGPT) e escreva \"Pronto, estudei\". 3. Resolva o caso novo sem olhar a aula. 4. Volte aqui e anote o retorno do professor.",
    "recurso": "O resumo do que você fez. Ele não leva senhas nem chaves.",
    "ferramenta": "Botão \"Copiar resumo para avaliação\".",
-   "evidencia": "O retorno do professor, com data. Terminar as etapas não dá nota: o domínio vem de resolver uma situação nova sem ajuda."
+   "evidencia": "O retorno do professor, com data. Estudar e praticar não dão nota: o domínio vem de resolver um caso novo sem ajuda."
   }
  ],
  "aprofundamento": [
@@ -922,7 +1147,7 @@
    ],
    "duracao": 10,
    "instrucao": "Escreva uma frase curta com percepção, outra com perception e copie 知觉 (zhījué). Isso não conta para o domínio da unidade; a prática de idiomas fica na área Idiomas.",
-   "recurso": "Tabela de idiomas da etapa de Síntese e a área Idiomas.",
+   "recurso": "Tabela de idiomas da etapa Defenda sua ideia e a área Idiomas.",
    "ferramenta": "Campo abaixo e a área Idiomas.",
    "evidencia": "Frases guardadas como originais.",
    "campos": [
@@ -967,10 +1192,10 @@
     "o3"
    ],
    "duracao": 20,
-   "instrucao": "Escolha uma situação e responda. É treino: não serve como prova, porque você já viu as perguntas.",
+   "instrucao": "Escolha uma das três situações e responda só a ela. É treino: não serve como prova, porque você já viu as perguntas.",
    "recurso": "As três situações abaixo.",
-   "ferramenta": "Campos abaixo.",
-   "evidencia": "Respostas guardadas como originais.",
+   "ferramenta": "Campo abaixo.",
+   "evidencia": "Resposta guardada como original.",
    "pontos": [
     "Som: você ouve um estrondo e pensa que vai chover. O que você ouviu? O que você concluiu? Dê outra explicação possível.",
     "Céu: o Sol parece andar durante a tarde. Marque a sombra de uma vareta em horários diferentes. O que as marcas mostram? **Nunca olhe direto para o Sol.**",
@@ -978,17 +1203,12 @@
    ],
    "campos": [
     {
-     "id": "som",
-     "rotulo": "Som"
+     "id": "escolhida",
+     "rotulo": "Escreva qual situação você escolheu e responda."
     },
     {
-     "id": "astronomia",
-     "rotulo": "Céu",
-     "opcional": true
-    },
-    {
-     "id": "docencia",
-     "rotulo": "Sala de aula",
+     "id": "outra",
+     "rotulo": "Quer fazer outra?",
      "opcional": true
     }
    ]
@@ -1000,15 +1220,15 @@
    "camada": "recuperacao",
    "tipo": "registro",
    "icone": "↺",
-   "titulo": "Reforço A: separar o que vi do que concluí",
-   "objetivo": "Separar o que apareceu do motivo.",
+   "titulo": "Reforço A: separar o que percebi do que concluí",
+   "objetivo": "Separar a descrição da interpretação.",
    "objetivos": [
     "o1"
    ],
    "duracao": 5,
    "aparecequando": "erros:u01-relato-causa",
-   "instrucao": "Escreva duas frases sobre o lápis. A primeira começa com \"Eu vejo…\". A segunda começa com \"Eu acho que é porque…\".",
-   "recurso": "O exercício \"Vi ou concluí?\".",
+   "instrucao": "Escreva duas frases sobre o lápis. A primeira começa com \"Do meu ponto de vista, o lápis parece…\". A segunda começa com \"Eu acho que isso acontece porque…\".",
+   "recurso": "O exercício da etapa Diferencie.",
    "ferramenta": "Campo abaixo.",
    "evidencia": "Suas duas frases.",
    "campos": [
@@ -1029,12 +1249,12 @@
    "tipo": "registro",
    "icone": "↺",
    "titulo": "Reforço B: do som até a conclusão",
-   "objetivo": "Separar o que chega, o que se sente e o que se conclui.",
+   "objetivo": "Separar estímulo, sensação, percepção e inferência.",
    "objetivos": [
     "o1"
    ],
    "duracao": 5,
-   "instrucao": "Pense numa campainha tocando. O que faz o som? O que chega ao ouvido? O que você ouve? O que você conclui?",
+   "instrucao": "Pense numa campainha tocando. Que mudança chega ao ouvido? O que o ouvido detecta? O que você percebe? O que você conclui?",
    "recurso": "Papel.",
    "ferramenta": "Campo abaixo.",
    "evidencia": "Suas quatro respostas.",
@@ -1133,7 +1353,67 @@
     }
    ]
   }
- ]
+ ],
+ "termos": {
+  "estímulo": "Estímulo é uma mudança que os sentidos podem detectar, como luz, som ou vibração.",
+  "sensação": "Sensação é a detecção de um estímulo pelos sentidos.",
+  "percepção": "Percepção é organizar e interpretar as informações dos sentidos. Sensação e percepção trabalham juntas; separamos as duas para estudar.",
+  "inferência": "Inferência é uma conclusão tirada a partir de pistas. Ela pode estar certa ou errada.",
+  "observação": "Observação é perceber e registrar informações, pelos sentidos ou com instrumentos.",
+  "atenção": "Atenção é dar prioridade a algumas informações. Outras podem passar despercebidas ou ser esquecidas.",
+  "experiência anterior": "É o que você já viveu e aprendeu. Ajuda a interpretar o que percebe, mas não garante o acerto.",
+  "hipótese": "Hipótese é uma resposta provisória que podemos investigar e comparar com evidências.",
+  "previsão": "Previsão é o que você espera observar se uma hipótese estiver certa.",
+  "evidência": "Evidência é uma informação que ajuda a avaliar uma afirmação, a favor ou contra.",
+  "refração": "Refração acontece quando a luz passa entre materiais em que sua velocidade é diferente. A direção dela também pode mudar.",
+  "interface": "Interface é a superfície que separa dois materiais, como a água e o ar.",
+  "índice de refração": "É um número que compara a velocidade da luz no vácuo com a velocidade dela naquele material.",
+  "retina": "Retina é a camada no fundo do olho que responde à luz.",
+  "transdução": "Transdução é transformar um estímulo, como a luz, em sinais do corpo.",
+  "axônios": "Axônios são prolongamentos de células nervosas que conduzem sinais.",
+  "tálamo": "Tálamo é uma região do cérebro que recebe e encaminha muitas informações dos sentidos.",
+  "córtex visual": "Córtex visual é uma região do cérebro que participa do processamento da visão."
+ },
+ "sondagem": {
+  "um": {
+   "texto": "Você ouve um miado atrás do muro e diz: \"o gato do vizinho está ali\". O que você ouviu, sem interpretar?",
+   "opcoes": [
+    [
+     "a",
+     "Um som parecido com miado"
+    ],
+    [
+     "b",
+     "O gato do vizinho"
+    ],
+    [
+     "c",
+     "Um gato preso no muro"
+    ]
+   ],
+   "certo": "a",
+   "exp": "O som veio de trás do muro. De quem é o gato, ou se ele está preso, você ainda não conferiu."
+  },
+  "dois": {
+   "texto": "O termômetro marca 39 °C. Lia diz: \"ele marca 39\". Rui diz: \"você está com gripe\". Quem interpretou?",
+   "opcoes": [
+    [
+     "a",
+     "Só Lia"
+    ],
+    [
+     "b",
+     "Os dois do mesmo jeito"
+    ],
+    [
+     "c",
+     "Só Rui"
+    ]
+   ],
+   "certo": "c",
+   "exp": "Lia leu o instrumento. Rui foi além da medida: a temperatura, sozinha, não mostra a causa. Se tudo isso já é fácil, tente explicar por quê."
+  }
+ }
 }
 /* PERCURSO-FIM */
 );

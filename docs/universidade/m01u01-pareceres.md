@@ -198,3 +198,40 @@ e Abrami e outros (2015) também conferem. As demais fontes não foram conferida
 
 Revisão da aula: a pergunta sobre a letra depois do U tinha como resposta A, a letra procurada, e não mostrava o efeito da
 atenção; agora é a letra depois do I. "A luz sai do lápis" virou "a luz bate no lápis e uma parte dela vai até os seus olhos".
+
+## 13. Avaliação externa do GPT e piloto v3.1 (23/12/2026)
+
+Veredito do GPT: "aprovar com ajustes" (média 7,7 de 10, julgamento dele, sem medir aprendizagem). Ele leu o documento e as
+telas; não executou o app. Referências em vigor: Currículo, Metodologias e Guia v1.4, enviados pelo Flavio.
+
+**Aceito**
+
+| Ponto | O que mudou |
+|---|---|
+| Palpite antes da explicação | A etapa 1 não explica nada; o palpite volta na etapa 6 ao lado dos registros |
+| Sequência Vi, Concluí, Vi... | Seis relatos sem alternância, inferências sem "porque", uma previsão e dois relatos misturados |
+| Alternativas absurdas, longas ou em ordem repetida | Reescritas; um teste confere posição, tamanho e repetição |
+| Definições imprecisas | Estímulo, sensação, percepção, observação, atenção, hipótese e refração corrigidas; termos difíceis explicados ao tocar |
+| Laboratório travava quem não tem material | "Continuar e fazer depois"; a prática fica pendente e bloqueia D3 naquele objetivo |
+| Müller-Lyer | Feita no app, com medida em % do comprimento; o link externo virou opcional |
+| Telas | Um botão principal, cadeados sem texto repetido, texto de 17 px, "Confirmar resposta", ajuda depois da atividade |
+
+**Adaptado**
+
+- "O lápis mudou de forma" e "A água deformou o lápis", propostas como alternativas diferentes, dizem quase o mesmo. Usamos
+  erros distintos.
+- "Esqueceu tudo", "sempre o primeiro resultado" e "nenhum teste consegue verificar" repetiam o defeito apontado (respostas
+  exageradas). Trocadas por erros plausíveis.
+- A terceira categoria (descrição e conclusão juntas) entrou como duas perguntas depois dos seis relatos, como pede o Guia v1.4.
+- Sondagem adaptativa: por enquanto, uma pergunta opcional ao abrir a M01.U01, conforme o diagnóstico. As outras unidades
+  recebem a sua quando forem feitas.
+- Tempo: estimativas maiores (cerca de 90 min mais o diagnóstico) e aviso de que dá para dividir em duas sessões.
+
+**Não feito**
+
+- Pesos por competência: o próprio GPT os deixou para discussão; os critérios D0 a D5 não mudaram.
+- Registro automático do "tipo de dificuldade": uma resposta errada não basta para dizer a causa.
+
+**Pendente:** sessão observada no celular (tempo, desistências, dúvidas), Android sem internet, experiência com copo de
+verdade, leitura das perguntas por iniciantes, etimologias em português e o vídeo de Simons. As figuras e a reescrita ainda
+não passaram por nova avaliação externa.

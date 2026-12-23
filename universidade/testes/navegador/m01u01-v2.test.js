@@ -300,7 +300,7 @@ test('Q: pedido de tutoria sem respostas do estudante; sem o Q a trilha funciona
     const { p, erros, externos } = await abrir(nav, srv);
     await p.click('[data-es="pc-continuar"]');
     await guardar(p, 'u01-diagnostico', 'vejo', 'FICTICIO-PRIVADO-RESPOSTA');
-    await p.locator('summary', { hasText: 'Pedir ajuda ao Q' }).click();
+    await p.locator('summary', { hasText: 'Preciso de mais ajuda' }).click();
     await p.click('[data-es="pc-pedido-q"][data-v="u01-diagnostico"]');
     const pedido = await p.evaluate(() => navigator.clipboard.readText());
     assert.match(pedido, /não dê a resposta pronta/); assert.match(pedido, /UMA pergunta orientadora por vez/); assert.match(pedido, /Etapa: Diagnóstico/);

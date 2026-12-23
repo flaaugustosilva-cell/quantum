@@ -16,6 +16,7 @@ Entrada:
   conteudo/materiais-decisoes.js       decisões aprovadas da Biblioteca por ID (Etapa 03; validadas aqui)
   conteudo/percursos/*.js      trilha interativa por unidade (Etapa 03; ver conteudo/percursos/LEIA-ME.md; validada aqui)
   app/materiais.js            organização da Biblioteca (funções puras)
+  app/figuras.js               figuras interativas das aulas (SVG feito no app, sem internet)
   app/percurso.js              trilha, Laboratório, acompanhamento e resumo para avaliação
   app/nucleo.js             gravação protegida dos dados do estudante (carregado antes de tudo)
   app/migracoes.js          migrações do registro da Universidade (IDs permanentes)
@@ -416,6 +417,7 @@ def conferir_etapa03():
             erros.append(f'biblioteca: leituraUnica {k} com um item só')
     obrig = ('id', 'titulo', 'objetivo', 'instrucao', 'recurso', 'ferramenta', 'evidencia')
     tipos = {'registro', 'classificar', 'fontes', 'laboratorio', 'avaliacao'}
+    figuras = set(re.findall(r"^    (\w+): \(\) =>", (root / 'app' / 'figuras.js').read_text(encoding='utf-8').split('const PARTES')[1].split('const LEGENDA')[0], re.M))
     vistos = set()
     for arq in sorted((root / 'conteudo' / 'percursos').glob('*.js')):
         p = json_de(arq.read_text(encoding='utf-8'), '/* PERCURSO-INICIO */', '/* PERCURSO-FIM */', arq.name)
@@ -468,6 +470,16 @@ def conferir_etapa03():
                     erros.append(f'{cod}: {s.get("id")} com campo repetido ou sem id válido')
                 if s.get('tipo') == 'avaliacao' and s.get('pistas'):
                     erros.append(f'{cod}: {s.get("id")} é avaliação e não pode ter pistas')
+                # Piloto v3.1 (23/12/2026): figura que existe, prática adiável só no laboratório e pergunta de toque com resposta.
+                for x in [s] + s.get('blocos', []):
+                    if x.get('figura') is not None and x['figura'] not in figuras:
+                        erros.append(f'{cod}: {s.get("id")} com figura inexistente {x["figura"]}')
+                if s.get('adiavel') and (s.get('tipo') != 'laboratorio' or camada != 'principal'):
+                    erros.append(f'{cod}: {s.get("id")} não pode ser adiável')
+                for it in [i for b in s.get('blocos', []) for i in b.get('itens', [])] + s.get('itens', []):
+                    ops = [o[0] for o in it.get('opcoes', s.get('opcoes', []))]
+                    if it.get('palpite') and it.get('certo') is not None or not it.get('palpite') and it.get('certo') not in ops:
+                        erros.append(f'{cod}: {s.get("id")}:{it.get("id")} com resposta fora das opções')
                 for m in s.get('materiais', []):
                     if m.get('ref') and m['ref'] not in ids:
                         erros.append(f'{cod}: material com ref inexistente {m["ref"]}')
@@ -500,7 +512,7 @@ antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('conteudo
          + ''.join(script(f'conteudo/diagnosticos/{p.name}') for p in diagnosticos))
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
-    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/diagnostico.js') + script('app/conta.js') + script('app/universidade.js')
+    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/figuras.js') + script('app/percurso.js') + script('app/diagnostico.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
 # 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,

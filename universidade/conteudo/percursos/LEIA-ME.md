@@ -76,3 +76,20 @@ Texto com `**negrito**` é aceito; nada mais de marcação. O rascunho automáti
 Um arquivo `conteudo/diagnosticos/Mxx.js` por módulo: `{ modulo, versao, titulo, minutos, instrucao, perguntas }`, com perguntas
 de alternativa (`{ id, unidade, texto, opcoes, certo, exp }`) que cobrem todas as unidades. Vem antes da primeira etapa, não dá
 nota nem domínio, e fica em `percursoPiloto["Mxx.U00@vN"]`. Módulo sem arquivo não tem diagnóstico.
+
+## Campos opcionais (piloto v3.1, 23/12/2026)
+
+| Campo | Onde | O que faz |
+|---|---|---|
+| `rotulo` | percurso | Nome da versão na tela (ex.: `v3.1`); `versao` continua inteiro e define o registro |
+| `termos` | percurso | `{ "palavra em minúsculas": "definição" }`: a palavra em `**negrito**` vira um botão que abre a definição |
+| `sondagem` | percurso | Perguntas `um` e `dois`: aparece uma, opcional, conforme o acerto no diagnóstico |
+| `palpite: true` | pergunta de toque | Sem `certo`: não conta como acerto nem erro |
+| `depois: true` | item de `classificar` | Frase com `opcoes` próprias, mostrada depois das primeiras |
+| `figura`, `textoDepois` | bloco (`figura` também na etapa) | Figura de `app/figuras.js` e parágrafos abaixo dela |
+| `inicio` | campo | Começo de frase para completar; a resposta guarda a frase inteira |
+| `relembrar` | etapa | `[{ rotulo, de: "etapa:campo" }]`: mostra respostas anteriores para comparar |
+| `adiavel: true` | `laboratorio` do percurso principal | Deixa seguir sem os materiais; a prática fica pendente, não feita |
+
+Pergunta com 3 opções ou mais dá uma segunda tentativa; a primeira escolha é a que conta. Dê o palpite antes da explicação,
+use erros plausíveis de tamanho parecido e não repita padrão na ordem das respostas (o teste `etapa03.test.js` confere).

@@ -1,5 +1,19 @@
 # Histórico de mudanças
 
+## M01.U01, piloto v3.1: pensar antes da resposta (23/12/2026)
+
+- **Correções da avaliação externa do GPT e dos documentos v1.4.** O estudante observa e dá um palpite antes da explicação.
+  No fim, o app mostra lado a lado o que ele pensava, o que observou e o que conclui.
+- **Seis figuras no próprio app, sem internet:** lápis no copo, forma no escuro, letras que somem, símbolo B ou 13, caminho
+  da luz e a linha para achar o meio e medir.
+- **Perguntas de toque refeitas:** alternativas plausíveis, de tamanho parecido e sem padrão na ordem. Quem erra tenta mais
+  uma vez; a primeira escolha continua guardada.
+- **Diagnóstico v2:** as 16 perguntas foram reescritas. Dá para marcar "Estou em dúvida". O resultado indica como começar
+  cada unidade e não fala em domínio.
+- **Sem copo ou lápis, o estudo continua:** a prática fica pendente na trilha e no resumo, e impede registrar D3 ou mais.
+- Palavras sublinhadas abrem a definição, o texto da aula ficou maior e o botão virou "Confirmar resposta".
+- O que foi feito nas versões 1, 2 e 3 continua guardado. Formato dos dados: só campos novos e opcionais.
+
 ## Universidade só com a trilha, etapas em ordem e linguagem simples (22/12/2026)
 
 - **A Universidade abre direto nas etapas.** Progresso, plano do dia, outras unidades, materiais e cópia ficam em "Mais", no fim.

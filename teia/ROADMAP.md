@@ -96,3 +96,4 @@ Autorizada pelo Flavio só para esta versão e encerrada com os portões cumprid
 ### Lote v108 a v110 (autorizado em 23/12/2026)
 
 - v108: aprovada; escrita de todas as formas de resposta. [Relatório](auditoria108/RELATORIO.md).
+- v109: negativa por pouco (94,4%, erro calado 5,6%); leitura com coerência. [Relatório](auditoria109/RELATORIO.md).

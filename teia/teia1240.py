@@ -33,7 +33,7 @@ APOIO_CAUSA = 2.5  # semelhança mínima para usar uma causa aprendida
 
 def partir(texto):
     """Pedaços do relato: na pontuação e antes das palavras que anunciam contraste ou conclusão."""
-    t = re.sub(r'\w+', lambda m: CURTAS.get(m[0].lower(), m[0]), texto)
+    t = re.sub(r'\w+', lambda m: m[0] if m[0].isupper() and len(m[0]) == 2 else CURTAS.get(m[0].lower(), m[0]), texto)
     t = re.sub(r'([.!?;…]+(?!\d)|,(?!\d)|\s[-–]\s|[()])', '|', t)
     t = re.sub(r'\s(?=(?:mas|porém|porem|pois|porque|por que|então|(?:e )?(?:me |até )?(?:%s))\b)' % MARCAS, '|', t, flags=re.I)
     saida = []
@@ -85,10 +85,12 @@ def ler_causas(texto):
 
 
 class Escritora:
+    partir = staticmethod(partir)
+
     def __init__(self, aluna, verbos, causas):
         self.aluna, self.verbos, self.causas = aluna, verbos, causas
         self.tipo = Pesos()
-        donos = Counter(r for s, _, _ in causas for r in {self._r(p) for p in s})
+        donos = Counter(r for s, *_ in causas for r in {self._r(p) for p in s if isinstance(p, str)})
         self.valor = {r: 1 + math.log(len(causas) / n) for r, n in donos.items()}
 
     @staticmethod
@@ -128,12 +130,15 @@ class Escritora:
         """Troca "eu" por "você": posse por lista, verbos pela tabela aprendida (só onde a palavra é verbo em "eu")."""
         def troca(m):
             p = m[0].lower()
-            verbo = self.verbos.get(p) if self.aluna.gramatica.de(palavras(p, igualar=False)[0]).endswith('1') else None
+            verbo = self.verbo_voce(p) if self.aluna.gramatica.de(palavras(p, igualar=False)[0]).endswith('1') else None
             return POSSE.get(p) or verbo or p
         t = re.sub(r'\bpra\b', 'para', texto.strip())
         t = re.sub(r'[^\W\d_]+', troca, re.sub(r'["“”]', '', t))
         t = re.sub(r'\bme (?=\w)', 'lhe ', t).strip(' :-"“”')
         return re.sub(SOBRA, '', t)
+
+    def verbo_voce(self, p):
+        return self.verbos.get(p)
 
     def _verbo(self, texto):
         g = self.aluna.gramatica
@@ -174,7 +179,7 @@ class Escritora:
 
     def escolher(self, relato):
         """(pedaços percebidos, pedaço concluído ou None)"""
-        ped = partir(relato)
+        ped = self.partir(relato)
         j = self.julgar(ped)
         cs = [i for i in range(len(ped)) if j[i][0] == 'c'] or [i for i, p in enumerate(ped) if re.search(r'\b(?:%s)\b' % MARCAS, p, re.I)]
         c = max(cs, key=lambda i: (j[i][2] - max(j[i][1], j[i][3]), -i)) if cs else None

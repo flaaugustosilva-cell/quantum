@@ -131,3 +131,18 @@ class Instancia(InstanciaAula):
         for p in t:
             self._completar(p)
         return t
+
+# Segundo candidato (adendo ao protocolo): RETIDAS5 virou desenvolvimento depois da 1ª medição.
+RETIDAS6 = {
+    'dado_i': ['Bem no começo, {nome} inicial chega a {q}.', 'No começo da aula prática, {nome} é {q}.'],
+    'dado_f': ['Um pouco depois, {nome} passa a {q}.', 'No fim da prática, {nome} final chega a {q}.'],
+    'meio_novo': ['A seguir, a onda entra em outro meio, onde a velocidade é {q}.'],
+    'muda': ['Nessa hora, {nome} {verbo}.', 'Acontece que {nome} {verbo}.'],
+    'constante_v': ['Considere sempre que a velocidade não muda.', 'O meio de propagação continua sendo o mesmo.'],
+    'constante_f': ['Considere sempre que a frequência não muda.', 'A fonte continua sendo a mesma.'],
+    'retira_v': ['Novidade: a velocidade pode mudar.', 'Novidade: não sabemos se o meio é o mesmo.'],
+    'retira_f': ['Novidade: a frequência pode mudar.', 'Novidade: não sabemos se a fonte é a mesma.'],
+    'correcao': ['Novidade: {nome} {estado} era {q}.'],
+    'pergunta': ['Calcule então {nome} final.', 'No fim, o que acontece com {nome}?'],
+    'nada': ['Pense antes de responder.', 'Boa sorte na tarefa.'],
+}

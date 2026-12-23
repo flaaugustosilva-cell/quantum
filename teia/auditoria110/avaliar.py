@@ -1,4 +1,4 @@
-"""Avaliação final da v110 (frases RETIDAS5). As sementes saem do hash do candidato.
+"""Avaliação final da v110 (segundo candidato, frases RETIDAS6). As sementes saem do hash do candidato.
 
 Em teia/: python -B auditoria110/avaliar.py > auditoria110/bruto.json
 """
@@ -16,7 +16,7 @@ import tracemalloc
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from linha_de_base import V109V108, Busca, Regras, contar  # põe o caminho de busca
-from completo import CONDICOES, RETIDAS5, Instancia
+from completo import CONDICOES, RETIDAS6, Instancia
 import teia1100
 
 SHA = hashlib.sha256(Path(teia1100.__file__).read_bytes()).hexdigest()
@@ -32,7 +32,7 @@ def embaralhar(treino, semente):
 
 
 def instancia(i):
-    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS5)
+    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS6)
     teste = inst.teste()
     candidato, obsoletas = contar(teia1100.Aprendiz(inst.treino, inst.pares), teste)
     metodos = {'candidato': candidato}
@@ -45,7 +45,7 @@ def instancia(i):
 def custos():
     treino, consulta, tamanho, pico = [], [], [], []
     for i in range(N):
-        inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS5)
+        inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS6)
         teste = inst.teste()
         t = perf_counter()
         m = teia1100.Aprendiz(inst.treino, inst.pares)

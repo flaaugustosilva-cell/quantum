@@ -25,7 +25,7 @@ class TesteCompleto(unittest.TestCase):
         self.assertEqual(self.m.responder(frases),
                          'Com a velocidade constante, o comprimento de onda final é 20 m/s ÷ 10 Hz = 2 m.')
         self.assertEqual(self.m.responder(frases[:3] + frases[4:]),
-                         'Falta saber a velocidade final. Supondo que não mude, o comprimento de onda final será 4 m.')
+                         'Falta saber a velocidade final. Supondo que não mude, o comprimento de onda final será 2 m.')
 
     def test_mudanca_sem_fator_nao_vale(self):
         # "segue" lembra "Em seguida", mas a frase não diz qual mudança.

@@ -42,3 +42,11 @@ Acerto / erro calado / não sei, em %, média das três condições. [Arquivo](l
 6. Representação mediana de até 128 KiB (leitura e escrita juntas), treino p95 de até 2 s, resposta p95 de até 50 ms e pico de memória de até 64 MiB (medido numa passada separada).
 
 **Estimativa:** entre 40% e 60%. Julgamento calibrado; cada parte já passou sozinha no desenvolvimento, mas frases novas pegaram a leitura nas v106 e v109, e no problema completo um erro em qualquer parte estraga a resposta. Utilidade acima da v109+v108 pode não ser possível se as frases novas não tiverem o tipo de armadilha que a regra de apoio corrige; nesse caso, o portão 4 reprova e isso fica registrado.
+
+## Adendo: segundo candidato (antes de escrevê-lo)
+
+O primeiro candidato (`b1c9d29`) reprovou nos portões 1 e 4: 74,7% de respostas certas, 0% de erro calado e 25,3% de "não sei", igual à composição v109+v108 (a armadilha que a regra de apoio corrige não apareceu em `RETIDAS5`). [Saída](bruto-candidato1.json). Ao olhar, todos os "não sei" vieram de uma frase sem dado nova, "Leia com cuidado.", que tinha dois pedaços próprios de algum papel com conteúdo e por isso não contou como frase sem dado. Um teste de unidade com valor esperado errado (4 m em vez de 2 m) foi corrigido; o candidato não mudou.
+
+O segundo candidato aplica a regra de apoio por parte também à grandeza: uma frase sem número só tem conteúdo se algum pedaço próprio aponta uma grandeza (todo papel com conteúdo sem número fala de uma grandeza). `RETIDAS5` passa a ser desenvolvimento; o segundo candidato é medido com `RETIDAS6`, escrito agora, antes dele, em `completo.py`. Portões, comparadores, controle e número de instâncias não mudam.
+
+**Estimativa para o segundo candidato:** entre 35% e 55%. O portão 4 pede ganho sobre a v109+v108, e esse ganho só aparece se as frases novas tiverem armadilhas que as regras novas corrigem.

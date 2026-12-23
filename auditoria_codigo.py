@@ -108,6 +108,7 @@ GRAVACAO_PERMITIDA = {
     "registro_casos.py": frozenset({"registrar_evento"}),  # metadados de casos em dados/ (acréscimo)
     "registro_rotas.py": frozenset({"registrar_evento"}),  # rótulos de rota C1 (acréscimo)
     "registro_medidas.py": frozenset({"registrar_medida"}),  # só números de tempo e tokens (acréscimo)
+    "registro_pedidos.py": frozenset({"_gravar"}),  # frases digitadas, para a TEIA; só se o Flavio ligar
     "web_search.py": None,         # última resposta bruta da Tavily em dados/
     "notas.py": frozenset({"_criar_exclusivo", "_apagar_se_igual"}),  # T29: criar/apagar nota em notas/
     "caminhos_dados.py": None,     # só cria a pasta dados/

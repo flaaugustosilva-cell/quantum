@@ -15,6 +15,8 @@ public final class Pedido {
         LEMBRAR, LEMBRETES_VER, LEMBRETES_APAGAR,
         // Lê a agenda do celular: a = daqui a quantos dias começa, b = quantos dias.
         AGENDA_VER,
+        // Agenda, lembretes e notificações de hoje, juntos e só na tela.
+        DIA,
         // Memória do celular. Em MEMORIA_VER, "quem" guarda a frase inteira: sem nota sobre o assunto, ela vira pergunta.
         GUARDAR, MEMORIA_VER, ESQUECER,
         // Pede o toque em "Fazer" e sai do aparelho, para a ponte.

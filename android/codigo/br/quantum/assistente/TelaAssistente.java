@@ -210,6 +210,7 @@ public final class TelaAssistente extends Activity {
         else if (p.tipo == Pedido.Tipo.LEMBRETES_VER) mostrarLembretes();
         else if (p.tipo == Pedido.Tipo.LEMBRETES_APAGAR) apagarLembretes(p);
         else if (p.tipo == Pedido.Tipo.AGENDA_VER) agenda(p);
+        else if (p.tipo == Pedido.Tipo.DIA) dia();
         else {
             Aparelho.Acao a = aparelho.preparar(p);
             if (a == null) quantum("Não achei um app com o nome \"" + p.texto + "\".");
@@ -348,6 +349,33 @@ public final class TelaAssistente extends Activity {
             propor("O Android vai perguntar se o QUANTUM pode ver a sua agenda. Eu só olho quando você pedir, mostro só na tela, e não gravo nem envio nada dela.",
                     () -> pedirPermissao(android.Manifest.permission.READ_CALENDAR, () -> mostrarAgenda(p), "Sem essa permissão não vejo a agenda. Para liberar depois: Configurações, Apps, QUANTUM, Permissões."));
         } else mostrarAgenda(p);
+    }
+
+    /** Só junta o que já dá para ver separado. Não pede permissão, não grava e não manda nada para a IA. */
+    private void dia() {
+        Context c = getApplicationContext();
+        java.time.LocalDate hoje = java.time.LocalDate.now();
+        boolean podeAgenda = checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED;
+        List<Aviso> abertas = Notificacoes.liberado(this) ? Notificacoes.abertas(this) : null;
+        String avisos = !Notificacoes.liberado(this) ? "sem acesso. Diga \"ver as notificações\" para liberar."
+                : abertas == null ? "o Android ainda está ligando o acesso. Tente de novo em alguns segundos."
+                : Aviso.contagem(abertas).isEmpty() ? "nenhuma." : Aviso.contagem(abertas) + ". Diga \"ver as notificações\" para ler.";
+        List<Lembretes.Lembrete> deHoje = new ArrayList<>();
+        long fim = hoje.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        for (Lembretes.Lembrete l : Lembretes.todos(this)) if (l.quando < fim) deHoje.add(l);
+        int minha = geracao;
+        fundo.execute(() -> {
+            String t = podeAgenda ? Agenda.ler(c, hoje, 1) : null;
+            String agenda = !podeAgenda ? " sem acesso. Diga \"o que tenho hoje?\" para liberar."
+                    // A primeira linha é a data, que aqui sobraria.
+                    : t == null ? " não consegui ler agora." : t.isEmpty() ? " nada marcado." : t.substring(t.indexOf('\n'));
+            principal.post(() -> {
+                if (isDestroyed() || minha != geracao) return;
+                // Só na tela, sem voz: pode haver gente por perto.
+                linha("QUANTUM", "Seu dia\n\nAgenda de hoje:" + agenda + "\n\nLembretes de hoje:" + (deHoje.isEmpty() ? " nenhum." : "\n" + linhasDe(deHoje))
+                        + "\n\nNotificações abertas: " + avisos);
+            });
+        });
     }
 
     private void mostrarAgenda(Pedido p) {

@@ -89,6 +89,15 @@ final class Aviso {
         return r;
     }
 
+    /** Quantas há de cada app, sem mostrar o que dizem: "WhatsApp (3), Gmail (1)". */
+    static String contagem(List<Aviso> avisos) {
+        Map<String, Integer> n = new LinkedHashMap<>();
+        for (Aviso a : avisos) if (!a.linha().isEmpty()) n.merge(a.app, 1, Integer::sum);
+        StringBuilder s = new StringBuilder();
+        for (Map.Entry<String, Integer> e : n.entrySet()) s.append(s.length() == 0 ? "" : ", ").append(e.getKey()).append(" (").append(e.getValue()).append(')');
+        return s.toString();
+    }
+
     /** Lista agrupada por app, na ordem em que o Android mostra. */
     static String lista(List<Aviso> avisos) {
         Map<String, List<String>> porApp = new LinkedHashMap<>();

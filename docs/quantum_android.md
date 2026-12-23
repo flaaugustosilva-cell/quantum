@@ -88,6 +88,7 @@ o progresso pela conta ou por "Salvar cópia".
 - Lembrete só nasce depois do "Fazer", com o dia e a hora no cartão. Toca uma vez, como aviso do QUANTUM, e volta a ser
   marcado se o celular reiniciar. Até 50 lembretes. Não repete e não aceita data como "dia 25": nesses casos ele explica.
 - Se os avisos estiverem desligados na hora, o lembrete fica guardado e aparece num cartão quando o app abrir.
+- "Como está meu dia?" (0.13): agenda e lembretes de hoje e a contagem de notificações por app, só na tela e sem a IA.
 - Agenda: lida só quando o Flavio pergunta, mostrada só na tela. Não é gravada, falada em voz alta nem enviada à IA.
 - Forçar a parada do app silencia os lembretes até ele ser aberto de novo: é regra do Android.
 

@@ -69,6 +69,8 @@ public class InterpreteTest {
         tipo(Tipo.LEMBRETES_VER, "lembretes", "ver os lembretes", "meus lembretes");
         tipo(Tipo.LEMBRETES_APAGAR, "apagar o lembrete do remédio", "cancelar todos os lembretes");
         assertEquals("remedio", p("apagar o lembrete do remédio").texto);
+        tipo(Tipo.DIA, "Como está meu dia?", "como vai ser o meu dia hoje", "resumo do dia", "Quantum, me dê o resumo do meu dia", "meu dia", "resumir meu dia");
+        tipo(Tipo.PERGUNTA, "como está o dia em Paris?", "como organizar meu dia?");
         tipo(Tipo.AGENDA_VER, "o que tenho hoje?", "agenda de amanhã", "minha agenda", "ver a agenda da semana", "o que eu tenho marcado amanhã", "meus compromissos de hoje", "o que tenho na agenda");
         assertEquals(1, p("agenda de amanhã").a);
         assertEquals(7, p("agenda da semana").b);

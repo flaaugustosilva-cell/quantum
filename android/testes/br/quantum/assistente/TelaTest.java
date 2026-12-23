@@ -472,6 +472,42 @@ public class TelaTest {
         assertTrue(cartao(), cartao().contains("não gravo nem envio"));
     }
 
+    private String esperar(String trecho) throws Exception {
+        for (int i = 0; i < 200 && !ultima().contains(trecho); i++) {
+            Thread.sleep(10);
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+        }
+        return ultima();
+    }
+
+    @Test public void meuDiaJuntaTudoSemIaESemMostrarMensagens() throws Exception {
+        ligarIa();
+        android.app.Application c = RuntimeEnvironment.getApplication();
+        shadowOf(c).denyPermissions(android.Manifest.permission.READ_CALENDAR);
+        abrir(new Intent());
+        pedir("como está meu dia?");
+        String t = esperar("Seu dia");
+        assertTrue(t, t.contains("Agenda de hoje: sem acesso") && t.contains("Lembretes de hoje: nenhum") && t.contains("Notificações abertas: sem acesso"));
+        assertFalse(cartaoAberto());
+
+        java.time.LocalDate d = java.time.LocalDate.now();
+        long j = d.toEpochDay() + 2440588;
+        AgendaFalsa.eventos = new Object[][] {{"Dentista", d.atTime(9, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), 0, j, j, "", 1, 1, 1}};
+        Robolectric.setupContentProvider(AgendaFalsa.class, "com.android.calendar");
+        shadowOf(c).grantPermissions(android.Manifest.permission.READ_CALENDAR);
+        liberarAvisos();
+        servico(aviso("Ana", "segredo da Ana", null), aviso("Bia", "oi", null));
+        long meiaNoite = d.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        assertTrue(Lembretes.criar(c, meiaNoite - 1, "remédio"));
+        assertTrue(Lembretes.criar(c, meiaNoite, "só amanhã"));
+        abrir(new Intent());
+        pedir("como está meu dia?");
+        t = esperar("Seu dia");
+        assertTrue(t, t.contains("• 09:00: Dentista") && t.contains(": remédio") && t.contains("(2). Diga"));
+        assertFalse(t, t.contains("segredo da Ana") || t.contains("só amanhã"));
+        assertFalse(cartaoAberto());
+    }
+
     @Test public void memoriaSoComOFazerENuncaVaiParaAIa() {
         ligarIa();
         android.content.Context c = RuntimeEnvironment.getApplication();

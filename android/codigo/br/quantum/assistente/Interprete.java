@@ -123,6 +123,7 @@ public final class Interprete {
         String esquecer = depois(bruto, "(?:esque[cç](?:er?|a)|(?:apag(?:ar?|ue)|tir(?:ar?|e))\\s+(?:da\\s+mem[oó]ria|(?:a\\s+)?anota[cç][aã]o))(?:\\s+(?:sobre|que|de|do|da|o|a)\\b)?");
         if (esquecer != null) return Pedido.de(Tipo.ESQUECER, esquecer);
 
+        if (n.matches("(?:como (?:esta|ta|e|vai ser|sera|fica) (?:o )?meu dia|(?:(?:ver|veja|mostr(?:ar?|e)|me (?:de|da)|faz(?:er)?|faca) )?(?:o |um )?resumo (?:do (?:meu )?|de meu )dia|(?:resum(?:ir|a|e)|(?:ver|veja|mostr(?:ar?|e))) (?:o )?meu dia|meu dia)(?: (?:de )?hoje)?")) return Pedido.de(Tipo.DIA);
         if (n.matches("(?:(?:ver|veja|mostr(?:ar?|e)|list(?:ar?|e)|quais(?: sao)?) )?(?:os |meus |os meus )?lembretes")) return Pedido.de(Tipo.LEMBRETES_VER);
         m = Pattern.compile("^(?:apag(?:ar?|ue)|cancel(?:ar?|e)|remov(?:er?|a)|tir(?:ar?|e)|exclu(?:ir?|a)) ((?:todos )?(?:os )?(?:meus )?lembretes|(?:o |meu |o meu )?lembrete(?:(?: (?:de|do|da|para|pra))? (.+))?)$").matcher(n);
         if (m.find()) return m.group(2) == null && !m.group(1).endsWith("s") ? falta("Qual lembrete? Diga uma palavra dele, por exemplo: apagar o lembrete do remédio.") : Pedido.de(Tipo.LEMBRETES_APAGAR, m.group(2) == null ? "" : m.group(2));

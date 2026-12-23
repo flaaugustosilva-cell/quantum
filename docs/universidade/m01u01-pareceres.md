@@ -283,3 +283,51 @@ consultadas em base própria.
 - Recomenda comparar argumentos bons e ruins citando van Peppen et al. (2021), que não achou diferença entre os formatos.
 
 Quase nada disso foi medido em adultos estudando sozinhos no celular, em português. Orienta o desenho; não prova que a unidade ensina.
+
+### Os 18 estudos restantes (23/12/2026)
+
+Todos os 43 estudos da lista foram localizados. Nestes 18 também só foram lidos resumos ou páginas. De três não deu para ler o
+resultado: Kornell et al. (2009), o relatório da OCDE (2021) e a revisão da EEF sobre ciência cognitiva (desta, só a notícia).
+Theobald (2021) foi lido por meio de outro artigo, que o cita.
+
+| Tema | Estudo | O que a página diz | Efeito na unidade |
+|---|---|---|---|
+| Descoberta | Alfieri et al., 2011 | sem ajuda, pior que explicar (d = −0,38); com ajuda, melhor (0,30). Em adultos a desvantagem é menor (−0,26) | mantém a investigação guiada |
+| Investigar ou explicar | De Jong et al., 2023; Sweller et al., 2024 | os grupos discordam; o primeiro defende combinar os dois | a unidade combina os dois |
+| Quem já sabe | Kalyuga et al., 2003 | ajuda que serve ao iniciante pode atrapalhar quem já domina | apoia a sondagem e o desafio opcional |
+| Estudar sozinho | Theobald, 2021; Bjork et al., 2013 | treinar planejamento ajuda universitários; a sensação de facilidade engana | mantém "o que ainda não sei" e a separação entre estudado e dominado |
+| Planos "se, então" | Gollwitzer e Sheeran, 2006 | 94 testes, d = 0,65, metas em geral | ideia para depois: escolher dia e hora da próxima etapa |
+| Transferência | Sala e Gobet, 2017 | treinar xadrez, música ou memória raramente ajuda em outra área | mantém exemplos de várias situações |
+| Celular | Sung et al., 2016 | 110 artigos, efeito médio 0,523 | não muda |
+| Jogos | Clark et al., 2016 | jogos contra aula sem jogo, g = 0,33 | não muda |
+| Tutor digital | Kulik e Fletcher, 2016 | 50 avaliações, mediana 0,66; menor em provas padronizadas | não muda |
+| Estilos de aprendizagem | Pashler et al., 2008 | não há base para separar pessoas por estilo | o app não usa estilos |
+| Relatórios | EEF, retorno (2021); UNESCO, IA (2023); Academias Nacionais (2018); Winget e Persky (2022) | retorno precisa ser usado pelo aluno; cuidado com IA; o que já se sabe ajuda e também engana | não muda |
+
+**Mais dois pontos do Gemini que as páginas não sustentam**
+
+- Diz que pontos e medalhas, sozinhos, só geram engajamento passageiro. Em Clark et al. (2016), os jogos simples assim tiveram
+  média até maior (0,53 contra 0,25), sem diferença estatística (p = 0,07).
+- Atribui a Winget e Persky (2022) o risco de procrastinação. O artigo não trata disso.
+
+## 16. Proposta para o E5: duas perguntas do diagnóstico (espera o aceite do Flavio)
+
+E1 a E4 foram tratados na v3.2. No E5 falta o diagnóstico, que ainda usa a forma escura perto da porta e as duas pessoas que
+olham coisas diferentes, casos parecidos com os da aula. Assim, acertar na aula pode ser só lembrança. **Não aplicado.** Com o
+texto abaixo, os testes de unidade passaram. Ao aplicar, subir `versao` para 3; quem já respondeu mantém o resultado guardado.
+
+**q01.** Você prova a sopa e faz careta. O que dá para registrar antes de descobrir o motivo?
+a) Alguém pôs sal duas vezes. **b) O gosto está bem salgado.** c) Quem cozinhou se distraiu.
+*Explicação:* O gosto salgado é o que você percebeu. Sal repetido ou distração são explicações que ainda precisam ser conferidas.
+
+**q02.** Dois amigos veem o mesmo jogo. Um acompanha o goleiro; o outro, a torcida. Só o primeiro nota o goleiro mancando. O que
+pode explicar isso?
+**a) O segundo amigo olhava para outro lado.** b) O segundo amigo entende pouco de futebol. c) O goleiro só mancou depois do jogo.
+*Explicação:* A atenção de cada um estava em um lugar. É uma boa explicação para começar, mas ainda dá para conferir outras.
+
+## 17. Novo teste da página de teste (23/12/2026)
+
+Navegador automático, sem internet, com o arquivo da página de teste: tela pequena (320 px), Pixel 7 em pé, deitado e no modo
+escuro, e letra base em 200%. Nas sete etapas da unidade não houve erro, corte lateral nem pedido de rede; as respostas continuaram
+guardadas ao recarregar; toda pergunta errada com segunda tentativa mostrou a pista; a checagem automática de acessibilidade
+não achou falha. Isto não substitui o aparelho do Flavio, o leitor de tela TalkBack nem a experiência com o copo.

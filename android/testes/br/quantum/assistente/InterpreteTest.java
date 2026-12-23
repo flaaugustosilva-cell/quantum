@@ -82,7 +82,7 @@ public class InterpreteTest {
     }
 
     @Test public void avisos() {
-        tipo(Tipo.AVISOS_VER, "notificações", "ver as notificações", "mostre minhas notificações", "o que chegou?", "quais são as notificações", "ler notificações do WhatsApp");
+        tipo(Tipo.AVISOS_VER, "notificações", "ver as notificações", "mostre minhas notificações", "Ver as notificações", "mostrar notificações novas", "o que chegou?", "quais são as notificações", "ler notificações do WhatsApp");
         tipo(Tipo.AVISOS_RESUMIR, "resuma as notificações", "resumir minhas notificações do Gmail");
         tipo(Tipo.AVISOS_ABRIR, "abrir a notificação do WhatsApp", "abre a última notificação do Gmail");
         tipo(Tipo.AVISOS_LIMPAR, "limpar as notificações", "apague todas as notificações");

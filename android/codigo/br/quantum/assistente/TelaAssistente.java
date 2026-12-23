@@ -14,6 +14,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
+import android.os.SystemClock;
 import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
@@ -29,9 +31,12 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.io.File;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -44,6 +49,17 @@ public final class TelaAssistente extends Activity {
     private final ExecutorService fundo = Executors.newSingleThreadExecutor();
     private final Conversa conversa = new Conversa();
     private Ponte ponte;
+    private Atualizador atualizador;
+    private File atualizacao;
+    private long versaoPronta;
+    private boolean atualizacaoPedida;
+    private boolean procurando;
+    private static final long INTERVALO_MS = 6 * 3600_000L;
+    private static long ultimaBusca;
+    private static volatile boolean emUso;
+    private Runnable aoCancelar;
+    // Saiu só para falar ou escolher um contato: ele já volta, então não é hora de instalar.
+    private boolean esperandoRetorno;
     private Aparelho aparelho;
     private LinearLayout linhas;
     private ScrollView rolagem;
@@ -71,6 +87,7 @@ public final class TelaAssistente extends Activity {
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.tela);
         ponte = new Ponte(this);
+        atualizador = new Atualizador(this);
         aparelho = new Aparelho(this);
         linhas = findViewById(R.id.conversa);
         rolagem = findViewById(R.id.rolagem);
@@ -93,7 +110,9 @@ public final class TelaAssistente extends Activity {
         findViewById(R.id.falar).setOnClickListener(v -> falar());
         findViewById(R.id.ajustes).setOnClickListener(v -> ajustes());
         findViewById(R.id.cancelar).setOnClickListener(v -> {
+            Runnable r = aoCancelar;
             fecharCartao();
+            if (r != null) r.run();
             anexo = null;
             quantum("Cancelado. Nada foi feito.");
         });
@@ -108,7 +127,7 @@ public final class TelaAssistente extends Activity {
         voz = new TextToSpeech(this, s -> {
             vozPronta = s == TextToSpeech.SUCCESS && voz.setLanguage(new Locale("pt", "BR")) >= TextToSpeech.LANG_AVAILABLE;
         });
-        quantum("Oi, Flavio. Peça algo do celular ou faça uma pergunta. Digite \"ajuda\" para ver exemplos.");
+        quantum("Oi. Peça algo do celular ou faça uma pergunta. Digite \"ajuda\" para ver exemplos.");
         receber(getIntent());
     }
 
@@ -318,6 +337,7 @@ public final class TelaAssistente extends Activity {
 
     private void fecharCartao() {
         confirmar = null;
+        aoCancelar = null;
         cartao.setVisibility(View.GONE);
     }
 
@@ -351,6 +371,12 @@ public final class TelaAssistente extends Activity {
         if (porVoz && vozPronta && visivel) voz.speak(t, TextToSpeech.QUEUE_FLUSH, null, "resposta");
     }
 
+    @Override
+    public void startActivityForResult(Intent i, int pedido, Bundle opcoes) {
+        super.startActivityForResult(i, pedido, opcoes);
+        if (pedido >= 0) esperandoRetorno = true;
+    }
+
     private void falar() {
         if (voz != null) voz.stop();
         try {
@@ -366,6 +392,7 @@ public final class TelaAssistente extends Activity {
     @Override
     protected void onActivityResult(int pedido, int resultado, Intent dados) {
         super.onActivityResult(pedido, resultado, dados);
+        esperandoRetorno = false;
         if (resultado != RESULT_OK || dados == null) return;
         if (pedido == FALAR) {
             ArrayList<String> r = dados.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
@@ -396,25 +423,117 @@ public final class TelaAssistente extends Activity {
     // ---------------------------------------------------------------- ajustes
 
     private void ajustes() {
-        boolean ligada = ponte.endereco() != null;
-        String[] itens = ligada
-                ? new String[] {"Escolher o QUANTUM como assistente do celular", "Testar a IA", "Copiar a impressão deste aparelho", "Apagar esta conversa", "Desligar a IA neste aparelho"}
-                : new String[] {"Escolher o QUANTUM como assistente do celular", "Ligar a IA"};
-        new AlertDialog.Builder(this).setTitle("Ajustes").setItems(itens, (d, i) -> {
-            if (i == 0) abrirAssistentePadrao();
-            else if (!ligada) pedirEndereco();
-            else if (i == 1) testar();
-            else if (i == 2) copiarImpressao();
-            else if (i == 3) {
-                geracao++;
-                sensivel = false;
-                conversa.limpar();
-                anexo = null;
-                linhas.removeAllViews();
-                fecharCartao();
-                quantum("Conversa apagada.");
-            } else desligar();
-        }).setNegativeButton("Fechar", null).show();
+        Map<String, Runnable> itens = new LinkedHashMap<>();
+        itens.put("Escolher o QUANTUM como assistente do celular", this::abrirAssistentePadrao);
+        itens.put("Procurar atualização", () -> procurarAtualizacao(true));
+        if (ponte.endereco() == null) itens.put("Ligar a IA", this::pedirEndereco);
+        else {
+            itens.put("Testar a IA", this::testar);
+            itens.put("Copiar a impressão deste aparelho", this::copiarImpressao);
+            itens.put("Desligar a IA neste aparelho", this::desligar);
+        }
+        itens.put("Apagar esta conversa", this::apagarConversa);
+        List<Runnable> acoes = new ArrayList<>(itens.values());
+        new AlertDialog.Builder(this).setTitle("Ajustes · versão " + Atualizador.instalado(this).versionName)
+                .setItems(itens.keySet().toArray(new String[0]), (d, i) -> acoes.get(i).run()).setNegativeButton("Fechar", null).show();
+    }
+
+    private void apagarConversa() {
+        geracao++;
+        sensivel = false;
+        conversa.limpar();
+        anexo = null;
+        linhas.removeAllViews();
+        fecharCartao();
+        quantum("Conversa apagada.");
+    }
+
+    // ---------------------------------------------------------------- atualização
+
+    /** Ao abrir, procura em silêncio, no máximo a cada {@link #INTERVALO_MS}. Pelos Ajustes, conta o que achou. */
+    private void procurarAtualizacao(boolean pedida) {
+        if (atualizacao != null) {
+            atualizacaoPedida |= pedida;
+            if (pedida) quantum("A versão nova já está pronta. Ela entra quando você sair do app.");
+            return;
+        }
+        long agora = SystemClock.elapsedRealtime();
+        if (procurando || (!pedida && ultimaBusca != 0 && agora - ultimaBusca < INTERVALO_MS)) return;
+        procurando = true;
+        ultimaBusca = agora;
+        Atualizador.FILA.execute(() -> {
+            String aviso;
+            boolean liberar = false;
+            File arquivo = null;
+            long numero = 0;
+            try {
+                Atualizador.Versao v = atualizador.procurar();
+                if (v == null) aviso = "Você já tem a versão mais nova.";
+                else if (!pedida && atualizador.falhas(v.numero) >= Atualizador.MAX_FALHAS) aviso = "";
+                else if (!atualizador.podeInstalar()) {
+                    aviso = "Saiu a versão " + v.nome + ". Para eu me atualizar sozinho, libere \"Permitir desta fonte\" para o QUANTUM na tela que vou abrir. É uma vez só.";
+                    liberar = true;
+                } else {
+                    arquivo = atualizador.preparar(v);
+                    numero = v.numero;
+                    int falhas = atualizador.falhas(v.numero);
+                    aviso = "Baixei e conferi a versão " + v.nome + ". Ela entra quando você sair do app."
+                            + (falhas > 0 ? " O Android já recusou esta versão " + falhas + " vez(es); se continuar, será preciso instalar pelo PC." : "");
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                aviso = "Não consegui atualizar agora. Confira a internet e tente de novo mais tarde.";
+            }
+            String texto = aviso;
+            boolean precisaLiberar = liberar;
+            File pronto = arquivo;
+            long versao = numero;
+            principal.post(() -> {
+                procurando = false;
+                if (isDestroyed()) return;
+                if (pronto != null) {
+                    atualizacao = pronto;
+                    versaoPronta = versao;
+                    atualizacaoPedida = pedida;
+                }
+                // Não atropela um cartão aberto nem o texto que ele trouxe da tela.
+                if (precisaLiberar && confirmar == null && anexo == null) {
+                    propor(texto, () -> {
+                        ultimaBusca = 0; // ao voltar com a permissão, procura de novo
+                        abrirOuAvisar(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", getPackageName(), null)));
+                    });
+                } else if (pedida) quantum(texto);
+            });
+        });
+    }
+
+    private void abrirOuAvisar(Intent i) {
+        try {
+            startActivity(i);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            quantum("O Android não abriu essa tela.");
+        }
+    }
+
+    /**
+     * Instala só quando ele sai do app, porque a troca fecha o QUANTUM e apaga a conversa. Espera se há algo a perder:
+     * conversa, texto digitado, cartão aberto ou tela só apagada. Se ele pediu nos Ajustes, a conversa não segura.
+     */
+    private void instalarSePronto() {
+        File f = atualizacao;
+        PowerManager energia = (PowerManager) getSystemService(POWER_SERVICE);
+        if (f == null || ocupado || esperandoRetorno || confirmar != null || anexo != null || isChangingConfigurations()
+                || !energia.isInteractive() || entrada.getText().length() > 0 || (!atualizacaoPedida && conversa.anteriores() > 0)) return;
+        long versao = versaoPronta;
+        atualizacao = null;
+        Atualizador.FILA.execute(() -> {
+            boolean entregue = true;
+            try {
+                entregue = atualizador.instalar(f, versao, () -> !emUso);
+            } catch (java.io.IOException | RuntimeException e) {
+                Atualizador.anotarFalha(getApplicationContext(), versao);
+            }
+            if (!entregue) principal.post(() -> { if (atualizacao == null) atualizacao = f; });
+        });
     }
 
     private void abrirAssistentePadrao() {
@@ -497,13 +616,26 @@ public final class TelaAssistente extends Activity {
     protected void onStart() {
         super.onStart();
         visivel = true;
+        esperandoRetorno = false;
+        emUso = true;
+        Intent toque = Atualizador.verConfirmacao();
+        if (toque == null) procurarAtualizacao(false);
+        else if (confirmar == null && anexo == null) {
+            propor("Tenho uma versão nova pronta, mas o Android pede um toque seu para instalar.", () -> {
+                Atualizador.pedirToque(null);
+                abrirOuAvisar(toque);
+            });
+            aoCancelar = () -> Atualizador.pedirToque(null);
+        }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         visivel = false;
+        emUso = false;
         if (voz != null) voz.stop();
+        instalarSePronto();
     }
 
     @Override

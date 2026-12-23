@@ -5,7 +5,8 @@ Assistente do celular do Flavio. Java puro, sem biblioteca de terceiros. Desenho
 
 - `Interprete.java`: frase vira pedido, por regras fixas e sem internet.
 - `Aparelho.java`: monta e executa a ação. Só executa depois do toque em "Fazer".
-- `Ponte.java`: único arquivo que usa a rede. Fala só com a ponte privada (`ponte/worker.js`, protocolo `qp/1`).
+- `Ponte.java`: fala só com a ponte privada (`ponte/worker.js`, protocolo `qp/1`).
+- `Atualizador.java`: busca, confere e instala a versão nova. Os dois são os únicos arquivos que usam a rede.
 - `ServicoSessao.java` e `TextoDaTela.java`: recebem o texto da tela quando o assistente é chamado; só na memória.
 - `Notificacoes.java` e `Aviso.java`: leem as notificações abertas, só quando pedido; só na memória.
 - `Protocolo.java`, `Privacidade.java`, `Conversa.java`: partes puras, cobertas pelos testes.

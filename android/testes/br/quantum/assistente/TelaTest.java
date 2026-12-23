@@ -29,7 +29,7 @@ import org.robolectric.annotation.GraphicsMode;
 public class TelaTest {
     private TelaAssistente tela;
 
-    @Before public void limpar() { TextoDaTela.esquecer(); }
+    @Before public void limpar() { TextoDaTela.esquecer(); Atualizador.pedirToque(null); }
 
     private void abrir(Intent i) { tela = Robolectric.buildActivity(TelaAssistente.class, i).setup().get(); }
 
@@ -229,6 +229,41 @@ public class TelaTest {
         pedir("resumir as notificações");
         pedir("por que o céu é azul?");
         assertFalse(cartao().contains("particular"));
+    }
+
+    @Test public void atualizacaoQuePedeToqueEsperaOFazer() {
+        Atualizador.pedirToque(new Intent("x.CONFIRMAR"));
+        abrir(new Intent());
+        assertTrue(cartao().contains("versão nova"));
+        assertNull(saiu());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals("x.CONFIRMAR", saiu().getAction());
+        assertNull(Atualizador.verConfirmacao());
+        Atualizador.pedirToque(new Intent("x.CONFIRMAR"));
+        abrir(new Intent());
+        tela.findViewById(R.id.cancelar).performClick();
+        assertNull(Atualizador.verConfirmacao());
+        assertNull(saiu());
+    }
+
+    @Test public void naoInstalaSeOAppVoltouASerUsado() throws Exception {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", c.getCacheDir());
+        java.nio.file.Files.write(f.toPath(), new byte[] {1, 2, 3});
+        assertFalse(new Atualizador(c).instalar(f, 4, () -> false));
+        assertTrue("guarda para depois", f.exists());
+        assertTrue(new Atualizador(c).instalar(f, 4, () -> true));
+        assertFalse(f.exists());
+    }
+
+    @Test public void falhasSaoContadasPorVersao() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        Atualizador.anotarFalha(c, 4);
+        Atualizador.anotarFalha(c, 4);
+        assertEquals(2, new Atualizador(c).falhas(4));
+        assertEquals(0, new Atualizador(c).falhas(5));
+        Atualizador.anotarFalha(c, 5);
+        assertEquals(1, new Atualizador(c).falhas(5));
     }
 
     @Test public void semIaEDadoPessoal() {

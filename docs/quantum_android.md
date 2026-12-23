@@ -1,7 +1,8 @@
 # QUANTUM no Android: desenho curto (22/12/2026)
 
 **Pedido do Flavio:** o próprio QUANTUM no celular, com acesso ao Android e dando assistência. Não é o botão Q do App
-da Universidade. **Estado:** a 0.1 funcionou no celular do Flavio (22/12/2026: instalação e lanterna). A 0.2 traz as notificações.
+da Universidade. **Estado:** a 0.1 funcionou no celular do Flavio (22/12/2026: instalação e lanterna). A 0.2 traz as notificações, mas o
+Play Protect barrou a instalação dela por arquivo. A 0.3 acrescenta a atualização pelo próprio app e vai pelo PC, por Wi-Fi.
 **Escolha dele (22/12/2026):** o assistente deve entender a tela, cuidar das notificações e agir nos apps, nessa
 ordem; nos apps, só com o sim dele antes de cada ação. A 0.1 trouxe a tela, a 0.2 as notificações; agir nos apps
 vem numa versão própria.
@@ -59,19 +60,36 @@ grande; impacto alto.
 - Códigos de confirmação aparecem como "[código escondido]" quando reconhecidos. Notificações secretas são puladas.
 - Quem libera o acesso dá ao app a leitura de todas as notificações; o limite acima é do código, não do Android.
 
+## Atualização pelo próprio app (0.3)
+
+- Ao abrir (no máximo a cada 6 horas) ou em Ajustes, "Procurar atualização", o app lê `versao.json` em
+  `flaaugustosilva-cell.github.io/universidade-pessoal-app/android/`. Só esse endereço, por HTTPS, sem enviar dado nenhum.
+- Só aceita instalador com o SHA-256 anunciado, o mesmo pacote, a mesma assinatura e versão maior. O Android confere a
+  assinatura de novo.
+- Instala quando o Flavio sai do app e não há conversa, texto digitado nem cartão aberto. No Android 12 ou mais novo pede
+  para dispensar o toque; se o sistema exigir, aparece um cartão. Depois de 3 recusas da mesma versão, só tenta a pedido.
+- Duas permissões novas: instalar apps (o Flavio libera uma vez) e atualizar sem toque (automática).
+- Publicar cada versão no GitHub público precisa do sim do Flavio. Ele autorizou só a 0.3 (22/12/2026).
+- Quem tiver a chave de assinatura e acesso ao repositório público pode atualizar o app. A chave nunca vai para o Git.
+
 ## O que sai e o que fica no celular
 
 - Sai só para a ponte, depois do cartão: a pergunta e, se houver, o texto da tela ou das notificações mostrado no cartão ou as trocas anteriores
   da conversa.
   E-mail, telefone, CPF, cartão e senha evidentes são barrados. É uma rede de proteção, não garantia.
 - Ação do Android leva o texto ao app escolhido (pesquisa e rota vão para o buscador e o mapa).
-- **Gravado no celular:** o endereço da ponte e a chave do aparelho (cofre do Android, não exportável). Conversa, texto da tela, notificações,
+- **Gravado no celular:** o endereço da ponte, a chave do aparelho (cofre do Android, não exportável), quantas vezes uma
+  atualização foi recusada e, até instalar, o instalador baixado. Conversa, texto da tela, notificações,
   perguntas e histórico não são gravados. O backup do Android está desligado para o app.
 - Esta é uma gravação nova feita pelo código: entra na lista de parada e só vale com o sim do Flavio ao juntar.
 
 ## Instalação e regra do Google
 
-- O app é instalado por arquivo (APK). Desde 30/09/2026 o Brasil exige desenvolvedor verificado nas lojas
+- **Play Protect (22/12/2026):** bloqueou a 0.2 no celular do Flavio. Ele barra app baixado por navegador, mensagem ou
+  gerenciador de arquivos que declara acesso a notificações, acessibilidade ou SMS. Não desligar o Play Protect nem
+  disfarçar o app. Escolha do Flavio: instalar pelo PC, por Wi-Fi, com o `adb` oficial do Google.
+- Se a atualização pelo próprio app também será aceita, só o aparelho confirma. Se não for, repete-se a instalação pelo PC.
+- A 0.1 foi instalada por arquivo (APK). Desde 30/09/2026 o Brasil exige desenvolvedor verificado nas lojas
   participantes. A página do Google diz que app não registrado ainda pode ser instalado por fora das lojas, mas que a
   experiência pode mudar conforme o caminho (fluxo avançado). Pode aparecer aviso extra; isso só se confirma no aparelho.
 - Alternativa se bloquear: conta de distribuição limitada, gratuita e sem documento.
@@ -91,4 +109,6 @@ grande; impacto alto.
 - Quem pode ser assistente: https://source.android.com/docs/core/permissions/android-roles
 - Configurações restritas: https://support.google.com/android/answer/12623953 (como liberar) e
   https://9to5google.com/2024/09/12/android-15-sideloaded-apps-restrictions/ (lista do Android 15, fonte não oficial)
+- Play Protect: https://developers.google.com/android/play-protect/warning-dev-guidance
+- Instalar por Wi-Fi: https://developer.android.com/tools/adb
 - Verificação de desenvolvedores: https://developer.android.com/developer-verification/guides

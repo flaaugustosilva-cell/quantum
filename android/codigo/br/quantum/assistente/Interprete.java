@@ -31,7 +31,7 @@ public final class Interprete {
 
     private static final Pattern AVISOS = Pattern.compile(
             "^(?:(ver|veja|mostr(?:ar?|e)|list(?:ar?|e)|ler?|leia|quais(?: sao)?|resum(?:ir|e|a)|abr(?:ir|e|a)|limp(?:ar?|e)|apag(?:ar?|ue)|remov(?:er?|a)|tir(?:ar?|e)) )?"
-            + "(?:(?:todas )?(?:as |a |minhas |minha |as minhas |a minha )?(ultimas? )?)?notificac(?:oes|ao)(?: (?:do|da|de) (.+))?$");
+            + "(?:(?:todas )?(?:as |a |minhas |minha |as minhas |a minha )?(ultimas? )?)?notificac(?:oes|ao)(?: novas?)?(?: (?:do|da|de) (.+))?$");
 
     /** Tira acentos e pontuação solta, passa para minúsculas. Mantém ":" (horas). */
     static String normalizar(String t) {

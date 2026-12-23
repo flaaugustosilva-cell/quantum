@@ -138,7 +138,7 @@ class Estudante:
         linhas = []
         for r in rs:
             proprias = [x for x in set(r) if x not in comum] or list(set(r)) or ['?']
-            total = sum(map(self.raro, proprias))
+            total = sum(map(self.raro, proprias)) or 1
             melhor = self.buscar(qc + r, 1, fora)
             novo = [x for x in proprias if x not in conjunto_q]
             so = self.buscar(proprias, 3, fora)

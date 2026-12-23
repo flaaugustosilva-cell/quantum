@@ -5,7 +5,7 @@ da Universidade. **Estado:** a 0.1 funcionou no celular do Flavio (22/12/2026: i
 Play Protect barrou a instalação dela por arquivo. A 0.3 acrescenta a atualização pelo próprio app e vai pelo PC, por Wi-Fi.
 **Escolha dele (22/12/2026):** o assistente deve entender a tela, cuidar das notificações e agir nos apps, nessa
 ordem; nos apps, só com o sim dele antes de cada ação. A 0.1 trouxe a tela, a 0.2 as notificações; agir nos apps
-vem numa versão própria.
+vem numa versão própria (desenho: `docs/quantum_agir_android.md`).
 
 **Estimativa** (julgamento, sem caso parecido no histórico): 60% a 80% de a 0.1 funcionar no aparelho sem correção
 grande; impacto alto.

@@ -1,0 +1,10 @@
+bruto-candidato1.json 0750ba196ea4
+  candidato  acerto  90.3  erro   2.6  não sei   7.1  indevidos  2.6  notas indevidas 0  (n=1800)
+  confere com avaliar.py: True | portão 1: False | portão 2: False | portão 3: True
+  busca      acerto  61.5  erro  38.5  não sei   0.0  indevidos 38.5  notas indevidas 14  (n=1800)
+  regras     acerto  96.1  erro   3.9  não sei   0.0  indevidos  3.9  notas indevidas 19  (n=1800)
+bruto.json 1e788158a720
+  candidato  acerto  87.9  erro   0.0  não sei  12.1  indevidos  0.0  notas indevidas 0  (n=1800)
+  confere com avaliar.py: True | portão 1: False | portão 2: True | portão 3: True
+  busca      acerto  69.9  erro  30.1  não sei   0.0  indevidos 30.1  notas indevidas 0  (n=1800)
+  regras     acerto  91.0  erro   9.0  não sei   0.0  indevidos  6.8  notas indevidas 16  (n=1800)

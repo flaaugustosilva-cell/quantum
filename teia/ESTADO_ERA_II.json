@@ -7,34 +7,34 @@
   "base": "2dc9398",
   "autorizacao": {
     "por": "Flavio",
-    "data": "2026-12-23T03:01:03Z",
-    "texto": "Autorizar o lote v108 a v110 (cartão de decisão)",
-    "escopo": "v108 (escrita de todas as formas), v109 (leitura coerente) e v110 (problema completo), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar nem publicar",
-    "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
+    "data": "2026-12-23T04:05:34Z",
+    "texto": "Autorizar v111 e v112 (cartão de decisão)",
+    "escopo": "v111 (pedido em português para comando do QUANTUM) e v112 (perguntas sobre o próprio QUANTUM), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar, publicar nem a v113 (ligação)",
+    "limite": "até dois candidatos por versão; a v113 exige novo pedido"
   },
-  "versao_concluida": 110,
-  "proxima_versao": 111,
-  "fase": "lote encerrado",
-  "status": "parado: duas versões negativas seguidas (v109 e v110)",
+  "versao_concluida": 111,
+  "proxima_versao": 112,
+  "fase": "lote v111 e v112 em andamento",
+  "status": "v111 negativa (87,9%, sem comando errado); v112 autorizada",
   "candidatos_usados": 2,
   "protocolo": {
-    "caminho": "auditoria110/PROTOCOLO.md",
-    "commit": "b9544dc",
-    "adendo": "8d9b9c9"
+    "caminho": "auditoria111/PROTOCOLO.md",
+    "commit": "8248249",
+    "adendo": "8b8e97e"
   },
   "candidato": {
-    "caminho": "teia1100.py",
-    "commit": "09b8ca9",
-    "sha256": "b2e53a74ee01cf26067cc72778eecb53e16f3a8b08286a322871ee7d1cb11a8c",
-    "primeiro": "b1c9d29"
+    "caminho": "teia1110.py",
+    "commit": "549a3ac",
+    "sha256": "1e788158a72025435e9ddb0827973e52fd8e6b788d95f0af9d0037bbc15da06b",
+    "primeiro": "e5ac453"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "reprovado nos dois candidatos: 2º com 92,9% de respostas certas (90,0/95,8/92,8 por condição), 0% de erro calado, empatado com v109+v108",
-  "testes_nativos_aprovados": 358,
-  "testes_python_aprovados": 352,
+  "portao_cientifico": "reprovado nos dois candidatos: 2º com 87,9% de acerto (meta 95%), 0% de comando indevido, nenhuma nota indevida, +5,9 pontos de utilidade sobre as regras",
+  "testes_nativos_aprovados": 371,
+  "testes_python_aprovados": 365,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria110/RELATORIO.md",
-  "proxima_acao": "lote encerrado; nova versão exige nova autorização do Flavio",
+  "ultimo_relatorio": "auditoria111/RELATORIO.md",
+  "proxima_acao": "v112: responder perguntas sobre o próprio QUANTUM",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -186,15 +186,28 @@
       "ultimo_relatorio": "auditoria109/RELATORIO.md"
     }
   },
-  "resultados_negativos_seguidos": 2,
-  "lote_anterior": {
-    "autorizacao": {
-      "por": "Flavio",
-      "data": "2026-12-22T21:34:21Z",
-      "texto": "Autorizar o lote v103 a v107 (cartão de decisão)",
-      "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
-      "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
+  "resultados_negativos_seguidos": 1,
+  "lotes_anteriores": [
+    {
+      "versoes": "v108 a v110",
+      "autorizacao": {
+        "por": "Flavio",
+        "data": "2026-12-23T03:01:03Z",
+        "texto": "Autorizar o lote v108 a v110 (cartão de decisão)",
+        "escopo": "v108 (escrita de todas as formas), v109 (leitura coerente) e v110 (problema completo), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar nem publicar",
+        "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
+      },
+      "resultado": "v108 aprovada; v109 e v110 negativas; encerrado por duas negativas seguidas"
     },
-    "resultado": "encerrado por duas negativas seguidas (v106 e v107); aprovadas v104 e v105"
-  }
+    {
+      "autorizacao": {
+        "por": "Flavio",
+        "data": "2026-12-22T21:34:21Z",
+        "texto": "Autorizar o lote v103 a v107 (cartão de decisão)",
+        "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
+        "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
+      },
+      "resultado": "encerrado por duas negativas seguidas (v106 e v107); aprovadas v104 e v105"
+    }
+  ]
 }

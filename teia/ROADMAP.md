@@ -100,3 +100,10 @@ Autorizada pelo Flavio só para esta versão e encerrada com os portões cumprid
 - v110: negativa sem resposta errada (92,9%); problema completo. [Relatório](auditoria110/RELATORIO.md).
 
 **Lote encerrado em 23/12/2026** por duas negativas seguidas (v109 e v110). Saldo: v108 aprovada (escrita, 100%); v109 e v110 perto da meta (94,4% e 92,9%). A TEIA já vai da pergunta à resposta em português num problema da aula de ondas, sem tokens e sem erro calado na v110. Para continuar: aplicar o apoio por parte a todas as partes da leitura (papel, grandeza e fator), tratar palavras de moldura e só então ampliar para outras aulas. Qualquer versão nova exige nova autorização.
+
+### Lote v111 e v112: a TEIA no QUANTUM (autorizado em 23/12/2026)
+
+Pedido do Flavio: primeiro implementar a TEIA no QUANTUM, depois na Universidade. Só `teia/`; a ligação (v113) pede nova autorização.
+
+- v111: negativa (87,9%, meta 95%), sem nenhum comando errado; pedido em português para comando do QUANTUM. [Relatório](auditoria111/RELATORIO.md).
+- v112: responder perguntas sobre o próprio QUANTUM (próxima).

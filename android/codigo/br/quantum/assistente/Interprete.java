@@ -29,6 +29,10 @@ public final class Interprete {
             "\\b(?:(?:as|para as|pras|a) )?(meio dia|meia noite|(?:(?:as|a|pras) )" + NUM + "|\\d{1,2}(?=(?: ?h|:| e meia| horas| da (?:manha|tarde|noite))))"
             + "(?: ?(?:h|:|horas?)(?: ?(?:e )?(\\d{2}|meia))?\\b| e (meia|" + NUM.substring(1) + ")?(?: (?:minutos )?(?:da|de) (manha|tarde|noite|madrugada))?");
 
+    private static final Pattern AVISOS = Pattern.compile(
+            "^(?:(ver|veja|mostr(?:ar?|e)|list(?:ar?|e)|ler?|leia|quais(?: sao)?|resum(?:ir|e|a)|abr(?:ir|e|a)|limp(?:ar?|e)|apag(?:ar?|ue)|remov(?:er?|a)|tir(?:ar?|e)) )?"
+            + "(?:(?:todas )?(?:as |a |minhas |minha |as minhas |a minha )?(ultimas? )?)?notificac(?:oes|ao)(?: (?:do|da|de) (.+))?$");
+
     /** Tira acentos e pontuação solta, passa para minúsculas. Mantém ":" (horas). */
     static String normalizar(String t) {
         String s = Normalizer.normalize(t, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
@@ -68,6 +72,17 @@ public final class Interprete {
             int[] h = hora(n);
             return h == null ? falta("Para que horas é o alarme? Por exemplo: alarme às 7h30.") : Pedido.de(Tipo.ALARME, h[0], h[1]);
         }
+
+        m = AVISOS.matcher(n);
+        if (m.find()) {
+            String verbo = m.group(1) == null ? "" : m.group(1);
+            Tipo t = verbo.matches("resum.*") ? Tipo.AVISOS_RESUMIR
+                    : verbo.matches("abr.*") ? Tipo.AVISOS_ABRIR
+                    : verbo.matches("(?:limp|apag|remov|tir).*") ? Tipo.AVISOS_LIMPAR : Tipo.AVISOS_VER;
+            String app = m.group(3) == null || m.group(3).matches("(?:hoje|agora|celular|telefone|aparelho|meu celular)") ? "" : m.group(3);
+            return new Pedido(t, app, m.group(2) == null ? 0 : 1, 0, 0);
+        }
+        if (n.matches("(?:o que chegou|chegou (?:alguma coisa|algo)|tem (?:alguma )?(?:novidade|notificacao)(?: nova)?)(?: (?:pra|para) mim)?")) return Pedido.de(Tipo.AVISOS_VER);
 
         m = Pattern.compile("^(?:ligar?|ligue|ativar?|ative|desligar?|desligue|desativar?|desative) (?:o |a )?(wi ?fi|bluetooth|internet)$").matcher(n);
         // O Android não deixa um app comum ligar ou desligar isso sozinho: abrimos a tela certa.

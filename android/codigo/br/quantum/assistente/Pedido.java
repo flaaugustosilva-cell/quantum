@@ -7,6 +7,8 @@ public final class Pedido {
         AJUDA, HORA, BATERIA, ESPACO,
         // Pedem o toque em "Fazer".
         ABRIR_APP, AJUSTES, ALARME, TIMER, LANTERNA, VOLUME, LIGAR, MENSAGEM, ROTA, PESQUISA, AGENDA,
+        // Notificações: ver só lê; resumir vira pergunta com cartão; abrir e limpar pedem o "Fazer".
+        AVISOS_VER, AVISOS_RESUMIR, AVISOS_ABRIR, AVISOS_LIMPAR,
         // Pede o toque em "Fazer" e sai do aparelho, para a ponte.
         PERGUNTA,
         // Entendeu a intenção, mas falta um dado.

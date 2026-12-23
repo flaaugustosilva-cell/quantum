@@ -7,20 +7,21 @@ final class TextoDaTela {
     /** Limite do trecho aceito pela ponte. */
     static final int MAX = 3000;
 
-    final String app;
+    /** De onde veio, para o cartão: "da tela (app)", "das notificações" ou vazio. */
+    final String origem;
     final String texto;
     final boolean cortado;
 
     private static TextoDaTela ultimo;
 
-    private TextoDaTela(String app, String texto, boolean cortado) {
-        this.app = app;
+    private TextoDaTela(String origem, String texto, boolean cortado) {
+        this.origem = origem;
         this.texto = texto;
         this.cortado = cortado;
     }
 
     /** Null se não sobrou nada para ler. */
-    static TextoDaTela montar(String app, List<String> partes) {
+    static TextoDaTela montar(String origem, List<String> partes) {
         StringBuilder s = new StringBuilder();
         String anterior = "";
         for (String p : partes) {
@@ -31,10 +32,10 @@ final class TextoDaTela {
             s.append(s.length() == 0 ? "" : "\n").append(t);
             anterior = t;
         }
-        return s.length() == 0 ? null : limitar(app, s.toString());
+        return s.length() == 0 ? null : limitar(origem, s.toString());
     }
 
-    static TextoDaTela limitar(String app, String t) {
+    static TextoDaTela limitar(String origem, String t) {
         boolean cortado = t.length() > 2 * MAX;
         // Corta antes de procurar dados pessoais, senão um texto gigante trava a tela. Tira também os caracteres
         // invisíveis: o cartão precisa mostrar tudo o que vai ser enviado.
@@ -43,7 +44,7 @@ final class TextoDaTela {
         if (cortado) limpo = limpo.replaceFirst("\\S{0,100}$", "");
         limpo = Privacidade.mascarar(limpo);
         cortado = cortado || limpo.length() > MAX;
-        return new TextoDaTela(app, limpo.length() > MAX ? limpo.substring(0, MAX) : limpo, cortado);
+        return new TextoDaTela(origem, limpo.length() > MAX ? limpo.substring(0, MAX) : limpo, cortado);
     }
 
     static synchronized void deixar(TextoDaTela t) { ultimo = t; }

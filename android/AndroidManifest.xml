@@ -81,5 +81,16 @@
                 <action android:name="android.speech.RecognitionService" />
             </intent-filter>
         </service>
+
+        <!-- Só funciona depois que o Flavio libera o acesso nas configurações do Android. -->
+        <service
+            android:name=".Notificacoes"
+            android:exported="true"
+            android:label="QUANTUM"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

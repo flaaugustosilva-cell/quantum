@@ -83,7 +83,7 @@ public final class ServicoSessao extends VoiceInteractionSessionService {
         TextoDaTela ler(AssistStructure e) {
             for (int i = 0; i < e.getWindowNodeCount(); i++) visitar(e.getWindowNodeAt(i).getRootViewNode(), 0);
             String app = e.getActivityComponent() == null ? "" : e.getActivityComponent().getPackageName();
-            return TextoDaTela.montar(app, partes);
+            return TextoDaTela.montar(app.isEmpty() ? "da tela" : "da tela (" + app + ")", partes);
         }
 
         private void visitar(AssistStructure.ViewNode n, int fundo) {

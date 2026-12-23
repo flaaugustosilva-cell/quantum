@@ -81,6 +81,23 @@ public class InterpreteTest {
         assertEquals("geral", p("abrir configurações").texto);
     }
 
+    @Test public void avisos() {
+        tipo(Tipo.AVISOS_VER, "notificações", "ver as notificações", "mostre minhas notificações", "o que chegou?", "quais são as notificações", "ler notificações do WhatsApp");
+        tipo(Tipo.AVISOS_RESUMIR, "resuma as notificações", "resumir minhas notificações do Gmail");
+        tipo(Tipo.AVISOS_ABRIR, "abrir a notificação do WhatsApp", "abre a última notificação do Gmail");
+        tipo(Tipo.AVISOS_LIMPAR, "limpar as notificações", "apague todas as notificações");
+        assertEquals("whatsapp", p("abrir a notificação do WhatsApp").texto);
+        tipo(Tipo.PERGUNTA, "como desativar notificações no Android?", "o que são notificações push");
+        assertEquals("Token [código escondido]", Aviso.semCodigo("Token 1234"));
+        assertEquals("G-", Aviso.semCodigo("G-"));
+        assertEquals("[código escondido] é seu código de verificação", Aviso.semCodigo("G-482 913 é seu código de verificação"));
+        assertEquals("Use [código escondido] para entrar", Aviso.semCodigo("Use 482913 para entrar"));
+        assertEquals("Seu código é [código escondido]", Aviso.semCodigo("Seu código é A7K9Q2"));
+        assertEquals("", p("ver as notificações do celular").texto);
+        assertEquals(1, p("limpar a última notificação").a);
+        assertEquals("Pedido 48291 saiu", Aviso.semCodigo("Pedido 48291 saiu"));
+    }
+
     @Test public void restoViraPergunta() {
         tipo(Tipo.PERGUNTA, "por que o céu é azul?", "como funciona um alarme de incêndio", "explique o que é bateria de lítio",
                 "o que é uma rota comercial", "ligar os pontos significa o quê", "me conte uma história");

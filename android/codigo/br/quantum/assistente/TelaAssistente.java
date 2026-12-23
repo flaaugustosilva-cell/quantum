@@ -30,6 +30,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -54,6 +55,8 @@ public final class TelaAssistente extends Activity {
     private boolean visivel;
     // Muda quando a conversa é apagada: resposta atrasada de uma conversa antiga é descartada.
     private int geracao;
+    // Depois de uma resposta sobre a tela ou as notificações, as seguintes podem repetir o conteúdo: não são faladas.
+    private boolean sensivel;
     private boolean porVoz;
     // Texto da tela ou de outro app: só acompanha uma pergunta, nunca é lido como comando.
     private TextoDaTela anexo;
@@ -162,7 +165,8 @@ public final class TelaAssistente extends Activity {
         linha("Você", t);
         Pedido p = Interprete.entender(t);
         if (p.soLeitura()) quantum(aparelho.ler(p));
-        else if (p.tipo == Pedido.Tipo.PERGUNTA) proporPergunta(p.texto);
+        else if (p.tipo == Pedido.Tipo.PERGUNTA) proporPergunta(p.texto, anexo);
+        else if (p.tipo.name().startsWith("AVISOS_")) avisos(p);
         else {
             Aparelho.Acao a = aparelho.preparar(p);
             if (a == null) quantum("Não achei um app com o nome \"" + p.texto + "\".");
@@ -170,7 +174,81 @@ public final class TelaAssistente extends Activity {
         }
     }
 
-    private void proporPergunta(String t) {
+    private void avisos(Pedido p) {
+        if (!Notificacoes.liberado(this)) {
+            propor("Abrir a configuração para você liberar as notificações ao QUANTUM.\n\nEu só vou olhar quando você pedir, sem guardar nada. "
+                    + "Se o Android disser que a configuração é restrita: abra Configurações, Apps, QUANTUM, toque em ⋮, Permitir configurações restritas, e tente de novo.",
+                    this::abrirAcessoAvisos);
+            return;
+        }
+        List<Aviso> todos = Notificacoes.abertas(this);
+        if (todos == null) {
+            android.service.notification.NotificationListenerService.requestRebind(Notificacoes.nome(this));
+            quantum("O Android ainda está ligando o acesso às notificações. Tente de novo em alguns segundos. Se continuar assim, desligue e ligue de novo o acesso do QUANTUM em Configurações, Acesso a notificações.");
+            return;
+        }
+        List<Aviso> escolhidos = Aviso.doApp(todos, p.texto);
+        if (p.a == 1 && !escolhidos.isEmpty()) escolhidos = List.of(Aviso.maisRecente(escolhidos));
+        String lista = Aviso.lista(escolhidos);
+        if (escolhidos.isEmpty() || (lista.isEmpty() && p.tipo != Pedido.Tipo.AVISOS_LIMPAR && p.tipo != Pedido.Tipo.AVISOS_ABRIR)) {
+            quantum(p.texto.isEmpty() ? "Nenhuma notificação para mostrar." : "Nenhuma notificação de \"" + p.texto + "\".");
+            return;
+        }
+        switch (p.tipo) {
+            case AVISOS_RESUMIR:
+                proporPergunta("Resuma estas notificações em português, por ordem de importância. Diga o que parece pedir resposta minha.",
+                        TextoDaTela.limitar("das notificações", lista));
+                break;
+            case AVISOS_ABRIR: {
+                if (p.texto.isEmpty() && p.a == 0) {
+                    quantum("De qual app? Por exemplo: abrir a notificação do WhatsApp.");
+                    return;
+                }
+                Aviso a = Aviso.maisRecente(escolhidos);
+                proporSemFalar("Abrir esta notificação:\n\n" + Aviso.todas(List.of(a)),
+                        () -> quantum(Notificacoes.abrir(this, a) ? "Abri para você." : "Essa notificação mudou, saiu ou não abre nada."));
+                break;
+            }
+            case AVISOS_LIMPAR: {
+                List<Aviso> saem = new ArrayList<>();
+                for (Aviso a : escolhidos) if (a.limpavel) saem.add(a);
+                if (saem.isEmpty()) {
+                    quantum("Essas o Android não deixa limpar.");
+                    return;
+                }
+                proporSemFalar("Limpar " + (saem.size() == 1 ? "esta notificação" : "estas " + saem.size() + " notificações") + ". Não dá para desfazer.\n\n"
+                                + Aviso.todas(saem),
+                        () -> {
+                            int n = Notificacoes.limpar(saem);
+                            quantum(n == saem.size() ? "Pedi ao Android para limpar."
+                                    : "Limpei " + n + " de " + saem.size() + ". As outras mudaram depois do cartão ou já tinham saído.");
+                        });
+                break;
+            }
+            default:
+                // Só na tela: não é lido em voz alta, porque pode haver gente por perto.
+                linha("QUANTUM", lista);
+        }
+    }
+
+    private void abrirAcessoAvisos() {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, Notificacoes.nome(this).flattenToString()));
+                return;
+            }
+        } catch (ActivityNotFoundException | SecurityException e) {
+            // tenta a lista geral
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        } catch (ActivityNotFoundException | SecurityException e) {
+            quantum("Abra Configurações, Apps, Acesso especial, Acesso a notificações, e escolha QUANTUM.");
+        }
+    }
+
+    private void proporPergunta(String t, TextoDaTela junto) {
         if (ponte.endereco() == null) {
             quantum("Isso é uma pergunta para a IA, que ainda não está ligada neste app. Toque em Ajustes para ligar.");
             return;
@@ -180,19 +258,21 @@ public final class TelaAssistente extends Activity {
             quantum("Não enviei: o texto tem " + motivo + ". Tire esse dado e pergunte de novo.");
             return;
         }
-        TextoDaTela junto = anexo;
         // Com o texto da tela, a pergunta vai sozinha: assim a tela de um app não se mistura com a conversa anterior.
         int antes = junto != null ? 0 : (conversa.para(t).size() - 1) / 2;
-        propor("Enviar para a IA (sua ponte → Groq):\n\n" + t
-                + (junto != null ? "\n\nVai junto este texto" + (junto.app.isEmpty() ? "" : " da tela (" + junto.app + ")") + ":\n" + junto.texto : "")
-                + (antes > 0 ? "\n\nVão junto as últimas " + antes + " perguntas e respostas desta conversa." : ""), () -> perguntar(t, junto));
+        String descricao = "Enviar para a IA (sua ponte → Groq):\n\n" + t
+                + (junto != null ? "\n\nVai junto este texto" + (junto.origem.isEmpty() ? "" : " " + junto.origem) + (junto.cortado ? ", só o começo, porque não coube tudo" : "") + ":\n" + junto.texto : "")
+                + (antes > 0 ? "\n\nVão junto as últimas " + antes + " perguntas e respostas desta conversa." : "");
+        proporSemFalar(descricao, () -> perguntar(t, junto));
+        // O texto da tela e das notificações não é lido em voz alta: pode haver gente por perto.
+        dizer(junto == null ? descricao : "Confira no cartão o que vai ser enviado.");
     }
 
     private void perguntar(String t, TextoDaTela junto) {
         ocupado = true;
         int minha = geracao;
         TextView espera = quantum("Pensando…");
-        java.util.List<Conversa.Mensagem> envio = junto == null ? conversa.para(t) : new Conversa().para(t);
+        List<Conversa.Mensagem> envio = junto == null ? conversa.para(t) : new Conversa().para(t);
         fundo.execute(() -> {
             String r;
             boolean ok = false;
@@ -214,13 +294,19 @@ public final class TelaAssistente extends Activity {
                     if (anexo == junto) anexo = null;
                 }
                 // Resposta sobre a tela não é falada: pode haver gente por perto.
-                if (junto == null) quantum(texto);
+                if (junto != null) sensivel = true;
+                if (!sensivel) quantum(texto);
                 else linha("QUANTUM", texto);
             });
         });
     }
 
     private void propor(String descricao, Runnable r) {
+        proporSemFalar(descricao, r);
+        dizer(descricao);
+    }
+
+    private void proporSemFalar(String descricao, Runnable r) {
         cartaoTexto.setText(descricao);
         confirmar = r;
         // Texto longo rola dentro do cartão, sem empurrar os botões para fora da tela.
@@ -228,8 +314,6 @@ public final class TelaAssistente extends Activity {
                 ? getResources().getDisplayMetrics().heightPixels / 3 : LinearLayout.LayoutParams.WRAP_CONTENT;
         cartao.setVisibility(View.VISIBLE);
         cartao.requestLayout();
-        // O texto da tela não é lido em voz alta: pode haver gente por perto.
-        dizer(anexo == null ? descricao : "Confira no cartão o que vai ser enviado.");
     }
 
     private void fecharCartao() {
@@ -323,6 +407,7 @@ public final class TelaAssistente extends Activity {
             else if (i == 2) copiarImpressao();
             else if (i == 3) {
                 geracao++;
+                sensivel = false;
                 conversa.limpar();
                 anexo = null;
                 linhas.removeAllViews();

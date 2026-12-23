@@ -1,9 +1,10 @@
 # QUANTUM no Android: desenho curto (22/12/2026)
 
 **Pedido do Flavio:** o próprio QUANTUM no celular, com acesso ao Android e dando assistência. Não é o botão Q do App
-da Universidade. **Estado:** versão 0.1 em `android/`, em ramo separado, não testada no aparelho.
+da Universidade. **Estado:** a 0.1 funcionou no celular do Flavio (22/12/2026: instalação e lanterna). A 0.2 traz as notificações.
 **Escolha dele (22/12/2026):** o assistente deve entender a tela, cuidar das notificações e agir nos apps, nessa
-ordem; nos apps, só com o sim dele antes de cada ação. A 0.1 traz a tela; as outras duas vêm em versões próprias.
+ordem; nos apps, só com o sim dele antes de cada ação. A 0.1 trouxe a tela, a 0.2 as notificações; agir nos apps
+vem numa versão própria.
 
 **Estimativa** (julgamento, sem caso parecido no histórico): 60% a 80% de a 0.1 funcionar no aparelho sem correção
 grande; impacto alto.
@@ -42,20 +43,29 @@ grande; impacto alto.
 | Ler a agenda, os contatos | permissão comum, pedida na hora | precisa do sim dele |
 | Lembretes do próprio QUANTUM | mostrar notificações | precisa do sim dele |
 | Ler o texto da tela, só ao chamar | ser o assistente padrão; telas protegidas não aparecem | sim |
-| Ler notificações | acesso especial **restrito** | próxima versão |
+| Ver, resumir, abrir e limpar notificações | acesso especial **restrito** | na 0.2, depois que ele libera |
 | Ler SMS | permissão **restrita** (Android 15) | precisa do sim dele |
 | Tocar e digitar em outros apps | acessibilidade, acesso especial **restrito**; equivale ao P12 no PC | depois das notificações, com desenho próprio |
 
 "Restrito": em app instalado por arquivo, o Android bloqueia até o dono abrir Configurações, Apps, QUANTUM, menu ⋮,
 "Permitir configurações restritas". Ouvir "ei, QUANTUM" o tempo todo fica fora: exigiria microfone sempre ligado.
 
+## Notificações (0.2)
+
+- Só olha quando o Flavio pede ("ver as notificações", "resumir as notificações do WhatsApp"). Não reage à chegada de
+  nenhuma, não guarda histórico e não responde mensagens.
+- Ver só mostra na tela, sem voz. Resumir mostra no cartão o texto que vai para a IA. Abrir e limpar pedem o "Fazer".
+- Limpar tira só o que o cartão mostrou: o que chegou ou mudou depois fica.
+- Códigos de confirmação aparecem como "[código escondido]" quando reconhecidos. Notificações secretas são puladas.
+- Quem libera o acesso dá ao app a leitura de todas as notificações; o limite acima é do código, não do Android.
+
 ## O que sai e o que fica no celular
 
-- Sai só para a ponte, depois do cartão: a pergunta e, se houver, o texto da tela mostrado no cartão ou as trocas anteriores
+- Sai só para a ponte, depois do cartão: a pergunta e, se houver, o texto da tela ou das notificações mostrado no cartão ou as trocas anteriores
   da conversa.
   E-mail, telefone, CPF, cartão e senha evidentes são barrados. É uma rede de proteção, não garantia.
 - Ação do Android leva o texto ao app escolhido (pesquisa e rota vão para o buscador e o mapa).
-- **Gravado no celular:** o endereço da ponte e a chave do aparelho (cofre do Android, não exportável). Conversa, texto da tela,
+- **Gravado no celular:** o endereço da ponte e a chave do aparelho (cofre do Android, não exportável). Conversa, texto da tela, notificações,
   perguntas e histórico não são gravados. O backup do Android está desligado para o app.
 - Esta é uma gravação nova feita pelo código: entra na lista de parada e só vale com o sim do Flavio ao juntar.
 

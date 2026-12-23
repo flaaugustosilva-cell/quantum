@@ -93,7 +93,7 @@ public class TelaTest {
 
     @Test public void telaLidaAcompanhaSoAPergunta() {
         ligarIa();
-        TextoDaTela.deixar(TextoDaTela.montar("com.exemplo", List.of("Reunião às 10h", "11 98765-4321")));
+        TextoDaTela.deixar(TextoDaTela.montar("da tela (com.exemplo)", List.of("Reunião às 10h", "11 98765-4321")));
         abrir(new Intent(TelaAssistente.ACAO_CHAMADO));
         assertTrue(ultima().contains("Ele ainda não saiu do celular"));
         assertFalse(cartaoAberto());
@@ -127,6 +127,110 @@ public class TelaTest {
         assertTrue((tela.getWindow().getAttributes().flags & android.view.WindowManager.LayoutParams.FLAG_SECURE) != 0);
     }
 
+    private void liberarAvisos() {
+        android.app.Application a = RuntimeEnvironment.getApplication();
+        shadowOf((android.app.NotificationManager) a.getSystemService(android.content.Context.NOTIFICATION_SERVICE))
+                .setNotificationListenerAccessGranted(Notificacoes.nome(a), true);
+    }
+
+    private Notificacoes servico(android.app.Notification... ns) {
+        Notificacoes s = Robolectric.setupService(Notificacoes.class);
+        for (int i = 0; i < ns.length; i++) shadowOf(s).addActiveNotification("com.exemplo", i, ns[i]);
+        s.onListenerConnected();
+        return s;
+    }
+
+    private static android.app.Notification aviso(String titulo, String texto, android.app.PendingIntent p) {
+        return new android.app.Notification.Builder(RuntimeEnvironment.getApplication(), "c")
+                .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(titulo).setContentText(texto).setContentIntent(p).build();
+    }
+
+    @Test public void avisosSemAcessoSoAbreAConfiguracaoDepoisDoFazer() {
+        abrir(new Intent());
+        pedir("ver as notificações");
+        assertTrue(cartao().contains("sem guardar nada"));
+        assertNull(saiu());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS, saiu().getAction());
+    }
+
+    @Test public void avisosVerNaoPrecisaDeCartaoEEscondeCodigo() {
+        liberarAvisos();
+        servico(aviso("Ana", "Chego às 8", null), aviso("Banco", "Seu código é 482913", null));
+        abrir(new Intent());
+        pedir("ver as notificações");
+        assertFalse(cartaoAberto());
+        assertTrue(ultima(), ultima().contains("• Ana: Chego às 8"));
+        assertFalse(ultima().contains("482913"));
+    }
+
+    @Test public void avisosResumirMostraTudoAntesDeEnviar() {
+        ligarIa();
+        liberarAvisos();
+        servico(aviso("Ana", "alarme às 7h30 ana@b.com", null));
+        abrir(new Intent());
+        pedir("resumir as notificações");
+        assertTrue(cartao(), cartao().contains("Vai junto este texto das notificações:"));
+        assertTrue(cartao().contains("Ana: alarme às 7h30 [removido]"));
+        assertNull(saiu());
+    }
+
+    @Test public void limparSoAsQueEstavamNoCartao() {
+        liberarAvisos();
+        Notificacoes s = servico(aviso("Ana", "um", null));
+        abrir(new Intent());
+        pedir("limpar as notificações");
+        assertEquals(1, s.getActiveNotifications().length);
+        shadowOf(s).addActiveNotification("com.exemplo", 9, aviso("Bia", "chegou depois", null));
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(1, s.getActiveNotifications().length);
+        assertEquals("Bia", s.getActiveNotifications()[0].getNotification().extras.getString("android.title"));
+    }
+
+    @Test public void cartaoDeLimparMostraTodasAsQueSaem() {
+        liberarAvisos();
+        android.app.Notification[] ns = new android.app.Notification[45];
+        for (int i = 0; i < ns.length; i++) ns[i] = i < 3 ? aviso(null, null, null) : aviso("Ana", i < 6 ? "igual" : "n" + i, null);
+        servico(ns);
+        abrir(new Intent());
+        pedir("limpar as notificações");
+        assertTrue(cartao().contains("estas 45 notificações"));
+        assertEquals(45, cartao().split("• ", -1).length - 1);
+    }
+
+    @Test public void secretaNaoAparece() {
+        liberarAvisos();
+        android.app.Notification n = aviso("Oculta", "segredo", null);
+        n.visibility = android.app.Notification.VISIBILITY_SECRET;
+        servico(n);
+        abrir(new Intent());
+        pedir("ver as notificações");
+        assertTrue(ultima().contains("Nenhuma notificação"));
+    }
+
+    @Test public void abrirSoAMesmaDoCartao() {
+        liberarAvisos();
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        android.app.PendingIntent p = android.app.PendingIntent.getActivity(c, 0, new Intent("x.ABRIR"), android.app.PendingIntent.FLAG_IMMUTABLE);
+        servico(aviso("Ana", "oi", p));
+        List<Aviso> l = Notificacoes.abertas(c);
+        Aviso a = l.get(0);
+        assertFalse(Notificacoes.abrir(c, new Aviso(a.chave, a.app, a.titulo, a.texto, true, a.quando + 1)));
+        assertEquals(0, Notificacoes.limpar(List.of(new Aviso(a.chave, a.app, a.titulo, a.texto, true, a.quando + 1))));
+        assertTrue(Notificacoes.abrir(c, a));
+        assertEquals("x.ABRIR", shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity().getAction());
+    }
+
+    @Test public void resumoCanceladoNaoAcompanhaAPerguntaSeguinte() {
+        ligarIa();
+        liberarAvisos();
+        servico(aviso("Ana", "particular", null));
+        abrir(new Intent());
+        pedir("resumir as notificações");
+        pedir("por que o céu é azul?");
+        assertFalse(cartao().contains("particular"));
+    }
+
     @Test public void semIaEDadoPessoal() {
         abrir(new Intent());
         pedir("por que o céu é azul?");
@@ -140,7 +244,7 @@ public class TelaTest {
     @Test public void captura() throws Exception {
         String destino = System.getProperty("quantum.captura");
         ligarIa();
-        TextoDaTela.deixar(TextoDaTela.montar("com.exemplo.noticias", List.of("Eclipse total do Sol será visto em agosto", "O fenômeno dura cerca de dois minutos.")));
+        TextoDaTela.deixar(TextoDaTela.montar("da tela (com.exemplo.noticias)", List.of("Eclipse total do Sol será visto em agosto", "O fenômeno dura cerca de dois minutos.")));
         abrir(new Intent(TelaAssistente.ACAO_CHAMADO));
         pedir("resuma isto");
         shadowOf(android.os.Looper.getMainLooper()).idle();

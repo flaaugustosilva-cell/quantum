@@ -25,6 +25,7 @@ public final class Interprete {
             + String.join("|", NUMEROS.keySet()) + ")\\b)";
 
     private static final String CORTESIA = "^(?:(?:ei|oi|ola|ok|por favor|quantum|voce pode|pode|poderia|quero que voce)[ ,]+)+";
+    private static final String GENTILEZA = "(?:(?:ei|oi|olá|ola|ok|por favor|quantum|você pode|voce pode|pode|poderia|quero que você|quero que voce)[\\s,]+)*";
     private static final Pattern DURACAO = Pattern.compile("\\b" + NUM + " ?(horas?|h|minutos?|min|segundos?|s)\\b( e meia)?");
     private static final Pattern HORA = Pattern.compile(
             "\\b(?:(?:as|para as|pras|a) )?(meio dia|meia noite|(?:(?:as|a|pras) )" + NUM + "|\\d{1,2}(?=(?: ?h|:| e meia| horas| da (?:manha|tarde|noite))))"
@@ -57,6 +58,7 @@ public final class Interprete {
             + "|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\\b");
     /** "Segunda via" e "quinta parcela" não são dia da semana. */
     private static final Pattern DIA = Pattern.compile("\\b(?:(sabado|domingo)|(segunda|terca|quarta|quinta|sexta)(?: feira\\b|(?=$| as | a | pras | ao | de manha| \\d|,)))");
+    private static final int MAX_MEMORIA = 300;
     private static final int MAX_LEMBRETE = 200;
 
     /** Tira acentos e pontuação solta, passa para minúsculas. Mantém ":" (horas). */
@@ -102,10 +104,29 @@ public final class Interprete {
         if (n.matches("(?:(?:quero|vou|vamos|bora) )?(?:estudar|continuar (?:os |meus |os meus )?estudos|continuar estudando)(?: agora| hoje)?"
                 + "|(?:(?:abr(?:ir|e|a)|ir (?:para|pra)|entrar na) )?(?:o |a |na |minha |meu )?(?:app (?:da )?)?(?:universidade(?: pessoal)?|meus estudos|trilha(?: de aprendizagem)?)")) return Pedido.de(Tipo.ESTUDAR);
 
+        String onde = "(?:\\s+(?:a[ií]|na\\s+(?:sua\\s+)?mem[oó]ria))?", que = "(?:\\s*:|\\s+(?:de\\s+)?que\\b)";
+        // Com "que" ou dois-pontos o pedido é claro, mesmo falado como pergunta: "você pode guardar que...?".
+        String guardar = depois(bruto, "(?:guard(?:ar?|e)|anot(?:ar?|e)|memoriz(?:ar?|e)|lembre-se|n[aã]o\\s+(?:se\\s+)?esque[cç]a|salv(?:ar?|e))" + onde + que);
+        // Sem isso, "guardar dinheiro" e "guarda-roupa barato" continuam sendo pergunta.
+        if (guardar == null && !bruto.endsWith("?")) {
+            guardar = depois(bruto, "(?:guarde|anot(?:ar?|e)|memoriz(?:ar?|e)|guard(?:ar?)(?=\\s+(?:a[ií]|na\\s+mem[oó]ria|[oa]s?|meus?|minhas?)\\s))(?!\\s+na\\s+agenda)" + onde);
+        }
+        if (guardar != null) {
+            return guardar.length() > MAX_MEMORIA ? falta("Ficou longo demais para guardar (até " + MAX_MEMORIA + " letras).") : Pedido.de(Tipo.GUARDAR, guardar);
+        }
+        if (n.matches("(?:o que (?:voce )?(?:sabe|lembra|guardou|tem guardado)(?: (?:sobre|de) mim)?|o que (?:eu )?(?:guardei|anotei|mandei guardar)|(?:(?:ver|veja|mostr(?:ar?|e)|list(?:ar?|e)) )?(?:a |sua |a sua |as |minhas |as minhas )?(?:memoria|anotacoes))")) {
+            return Pedido.lembrar("", bruto);
+        }
+        m = Pattern.compile("(?iu)^" + GENTILEZA + "(?:o que (?:voc[eê] |eu )?(?:sabe|lembra|guardou|guardei|anotei) (?:sobre|d[eoa])|(?:procur(?:ar?|e)|busc(?:ar?|que)) na (?:sua |minha )?mem[oó]ria(?: por| sobre)?)\\s+(.+?)[?.!\\s]*$").matcher(bruto);
+        if (m.find()) return Pedido.lembrar(m.group(1), bruto);
+        if (n.matches("(?:esquec(?:er?|a) tudo|(?:apag(?:ar?|ue)|limp(?:ar?|e)) (?:toda )?(?:a |sua |a sua |minha |a minha )?memoria(?: toda| inteira)?|(?:apag(?:ar?|ue)|limp(?:ar?|e)) (?:todas )?(?:as )?(?:minhas )?anotacoes)")) return Pedido.de(Tipo.ESQUECER);
+        String esquecer = depois(bruto, "(?:esque[cç](?:er?|a)|(?:apag(?:ar?|ue)|tir(?:ar?|e))\\s+(?:da\\s+mem[oó]ria|(?:a\\s+)?anota[cç][aã]o))(?:\\s+(?:sobre|que|de|do|da|o|a)\\b)?");
+        if (esquecer != null) return Pedido.de(Tipo.ESQUECER, esquecer);
+
         if (n.matches("(?:(?:ver|veja|mostr(?:ar?|e)|list(?:ar?|e)|quais(?: sao)?) )?(?:os |meus |os meus )?lembretes")) return Pedido.de(Tipo.LEMBRETES_VER);
         m = Pattern.compile("^(?:apag(?:ar?|ue)|cancel(?:ar?|e)|remov(?:er?|a)|tir(?:ar?|e)|exclu(?:ir?|a)) ((?:todos )?(?:os )?(?:meus )?lembretes|(?:o |meu |o meu )?lembrete(?:(?: (?:de|do|da|para|pra))? (.+))?)$").matcher(n);
         if (m.find()) return m.group(2) == null && !m.group(1).endsWith("s") ? falta("Qual lembrete? Diga uma palavra dele, por exemplo: apagar o lembrete do remédio.") : Pedido.de(Tipo.LEMBRETES_APAGAR, m.group(2) == null ? "" : m.group(2));
-        String lembrar = depois(bruto, "(?:me\\s+(?:lembr(?:ar?|e)|avis(?:ar?|e))|lembr(?:ar?|e)(?:-me)?|(?:cri(?:ar?|e)\\s+)?(?:um\\s+)?lembrete)(?:\\s*:|(?:\\s+(?:de|do|da|que|para|pra)\\b)?)");
+        String lembrar = depois(bruto, "(?:me\\s+(?:lembr(?:ar?|e)|avis(?:ar?|e))|lembr(?:ar?|e)(?:-me|-se)?|n[aã]o\\s+(?:se\\s+)?esque[cç]a|(?:cri(?:ar?|e)\\s+)?(?:um\\s+)?lembrete)(?:\\s*:|(?:\\s+(?:de|do|da|que|para|pra)\\b)?)");
         if (lembrar != null) {
             Pedido p = lembrete(lembrar);
             // "Lembra da nossa conversa?" é pergunta; só "me lembre de..." sem hora merece o "para quando?".
@@ -166,7 +187,7 @@ public final class Interprete {
         resto = depois(bruto, "(?:pesquis(?:ar?|e)|busc(?:ar?|que)|procur(?:ar?|e))(?:\\s+(?:na\\s+internet|no\\s+google))?(?:\\s+(?:por|sobre))?");
         if (resto != null) return Pedido.de(Tipo.PESQUISA, resto);
 
-        resto = depois(bruto, "(?:agend(?:ar?|e)|marc(?:ar?|que)|cri(?:ar?|e)\\s+(?:um\\s+)?(?:evento|compromisso)|(?:p[oô]r|coloc(?:ar?|que))\\s+na\\s+agenda)");
+        resto = depois(bruto, "(?:agend(?:ar?|e)|anot(?:ar?|e)\\s+na\\s+(?:minha\\s+)?agenda|marc(?:ar?|que)|cri(?:ar?|e)\\s+(?:um\\s+)?(?:evento|compromisso)|(?:p[oô]r|coloc(?:ar?|que))\\s+na\\s+agenda)");
         if (resto != null) return agenda(resto);
 
         resto = depois(bruto, "(?:abr(?:ir?|e|a)|inici(?:ar?|e))(?:\\s+(?:o|a|os|as))?(?:\\s+(?:app|aplicativo)(?:\\s+(?:do|da|de))?)?");
@@ -180,11 +201,14 @@ public final class Interprete {
         return Pedido.de(Tipo.PERGUNTA, bruto);
     }
 
+    /** A frase normalizada, sem "quantum", "por favor" e parecidos no começo. */
+    static String semCortesia(String t) { return normalizar(t).replaceFirst(CORTESIA, ""); }
+
     private static Pedido falta(String t) { return Pedido.de(Tipo.FALTA, t); }
 
     /** Devolve o texto original (com acentos) que vem depois do verbo, ou null se a frase não começa por ele. */
     private static String depois(String bruto, String verbo) {
-        Matcher m = Pattern.compile("(?iu)^(?:(?:ei|oi|olá|ola|ok|por favor|quantum|você pode|voce pode|pode|poderia)[\\s,]+)*" + verbo + "\\s+(.+)$", Pattern.DOTALL)
+        Matcher m = Pattern.compile("(?iu)^" + GENTILEZA + verbo + "\\s+(.+)$", Pattern.DOTALL)
                 .matcher(bruto);
         if (!m.find()) return null;
         String r = m.group(1).replaceAll("[.!?\\s]+$", "").trim();

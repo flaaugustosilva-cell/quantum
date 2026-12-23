@@ -24,6 +24,20 @@ public final class Privacidade {
         return null;
     }
 
+    private static final Pattern FALA_DE_SENHA = Pattern.compile("(?iu)\\b(?:senhas?|passwords?|cvv|cvc|pin|token|c[oó]digo d[eoa]s? (?:seguran[cç]a|acesso|cofre|alarme|port[aã]o|porta|cart[aã]o|celular))\\b");
+    /** Telefone escrito como telefone: DDD separado e um corte no meio. */
+    private static final Pattern FONE_CLARO = Pattern.compile("(?<![\\d.])(?:\\+?55 ?)?\\(?\\d{2}\\)? ?9?\\d{4}[- ]\\d{4}(?!\\d|[ .-]\\d)");
+    private static final Pattern NUMERO_LONGO = Pattern.compile("\\d(?:[\\s./-]{0,3}\\d){10,}");
+
+    /** Motivo para não gravar no celular, ou null. E-mail e telefone podem: quem manda guardar é o Flavio. */
+    static String motivoParaNaoGuardar(String t) {
+        if (FALA_DE_SENHA.matcher(t).find() || SEGREDO.matcher(t).find()) return "fala de senha ou código secreto";
+        if (NUMERO_LONGO.matcher(FONE_CLARO.matcher(t).replaceAll(" fone ")).find()) {
+            return "tem um número que parece CPF, cartão ou documento. Se for telefone, escreva assim: 11 91234-5678";
+        }
+        return null;
+    }
+
     /** Troca os mesmos dados por um aviso. Usado no texto da tela, onde e-mail e telefone aparecem a toda hora. */
     static String mascarar(String t) {
         String r = t;

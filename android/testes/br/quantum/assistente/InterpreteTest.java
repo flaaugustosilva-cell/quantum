@@ -14,6 +14,27 @@ public class InterpreteTest {
         for (String f : frases) assertEquals(f, esperado, p(f).tipo);
     }
 
+    @Test public void memoria() {
+        String[][] g = {{"guarde que meu sapato é 42", "meu sapato é 42"}, {"Anote: o wifi da Ana é Casa5", "o wifi da Ana é Casa5"}, {"lembre-se de que a Bia não come carne", "a Bia não come carne"},
+                {"anota aí que a vaga é a 12.", "a vaga é a 12"}, {"guardar na memória que o carro é prata", "o carro é prata"}, {"Você pode guardar que meu sapato é 42?", "meu sapato é 42"}, {"quero que você guarde que a vaga é a 12", "a vaga é a 12"},
+                {"não esqueça que a Bia não come carne", "a Bia não come carne"}, {"guardar o número da vaga, 12", "o número da vaga, 12"}};
+        for (String[] x : g) {
+            assertEquals(x[0], Tipo.GUARDAR, p(x[0]).tipo);
+            assertEquals(x[0], x[1], p(x[0]).texto);
+        }
+        tipo(Tipo.MEMORIA_VER, "o que você sabe sobre mim?", "ver a memória", "minhas anotações", "o que eu guardei", "o que você sabe sobre o sapato?", "procurar na memória carro");
+        assertEquals("o sapato", p("o que você sabe sobre o sapato?").texto);
+        assertEquals("", p("o que você sabe sobre mim?").texto);
+        tipo(Tipo.ESQUECER, "esqueça o sapato", "esquecer que a Bia não come carne", "apagar a memória", "esqueça tudo", "apagar a anotação do carro");
+        assertEquals("", p("esqueça tudo").texto);
+        assertEquals("sapato", p("esqueça o sapato").texto);
+        tipo(Tipo.FALTA, "guarde que " + "a".repeat(301));
+        tipo(Tipo.PERGUNTA, "como guardar dinheiro?", "guardar dinheiro vale a pena", "guarda compartilhada como funciona", "guarda roupa barato", "o que é memória RAM?");
+        tipo(Tipo.LEMBRAR, "me lembre de guardar o carro às 8h", "lembre-se de tomar o remédio às 15h", "não esqueça de tomar o remédio às 15h");
+        tipo(Tipo.AGENDA, "anote na agenda dentista amanhã às 15h");
+        assertEquals("o sapato", p("Quantum, o que você sabe sobre o sapato?").texto);
+    }
+
     @Test public void lembretesEAgenda() {
         Object[][] l = {{"me lembre de tomar o remédio às 15h", 15, 0, -1, "tomar o remédio às 15h"}, {"Me lembra que tenho reunião amanhã às 9h30", 9, 30, 1, "tenho reunião amanhã às 9h30"},
                 {"lembrar de ligar para a Ana em 20 minutos", -1, 1200, 0, "ligar para a Ana em 20 minutos"}, {"lembrete: pagar a conta sexta às 8h", 8, 0, 105, "pagar a conta sexta às 8h"},

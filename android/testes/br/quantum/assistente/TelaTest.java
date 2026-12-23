@@ -445,6 +445,60 @@ public class TelaTest {
         assertTrue(cartao(), cartao().contains("não gravo nem envio"));
     }
 
+    @Test public void memoriaSoComOFazerENuncaVaiParaAIa() {
+        ligarIa();
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        abrir(new Intent());
+        pedir("guarde que meu sapato é 42");
+        assertEquals(0, Memoria.todas(c).size());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(1, Memoria.todas(c).size());
+        pedir("guarde que meu sapato é 42");
+        assertFalse(cartaoAberto());
+        pedir("guarde que o carro é prata");
+        tela.findViewById(R.id.fazer).performClick();
+        pedir("qual é o número do meu sapato?");
+        assertTrue(ultima(), ultima().contains("• meu sapato é 42"));
+        assertFalse(ultima(), ultima().contains("prata"));
+        assertTrue(cartao(), cartao().startsWith("Enviar para a IA"));
+        assertFalse("a nota não vai junto", cartao().contains("42"));
+        pedir("o que você sabe sobre buracos negros?");
+        assertTrue(cartao(), cartao().contains("buracos negros"));
+        assertFalse(cartao(), cartao().contains("42") || cartao().contains("prata"));
+        pedir("esqueça o sapato");
+        assertTrue(cartao(), cartao().contains("42") && !cartao().contains("prata"));
+        assertEquals(2, Memoria.todas(c).size());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(1, Memoria.todas(c).size());
+        assertEquals("o carro é prata", Memoria.todas(c).get(0).texto);
+    }
+
+    @Test public void memoriaRecusaSegredo() {
+        abrir(new Intent());
+        for (String x : new String[] {"a senha do wifi é casa5", "meu CPF é 123.456.789-09", "o cartão é 4111 1111 1111 1111", "o PIN é 1234", "meu CPF é 123-456-789-09", "123.456.789.09", "123.456.789 - 09", "12345678909", "o cartão 4111.1111.1111.1111", "o cartão 4111  1111  1111  1111", "o código do cofre é 4321"}) {
+            pedir("guarde que " + x);
+            assertFalse(x, cartaoAberto());
+            assertTrue(ultima(), ultima().startsWith("Não guardo isso"));
+        }
+        for (String x : new String[] {"11 91234-5678", "+55 11 91234-5678", "(11) 3234-5678"}) {
+            pedir("guarde que o telefone da Ana é " + x);
+            assertTrue(x, cartaoAberto());
+        }
+    }
+
+    @Test public void perguntasComunsAchamANota() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        for (String x : new String[] {"a chave do carro está na gaveta", "o aniversário da Ana é 5 de maio", "a TV é da sala"}) Memoria.guardar(c, x);
+        assertEquals("a chave do carro está na gaveta", Memoria.sobre(c, "onde deixei a chave do carro?").get(0).texto);
+        assertEquals("o aniversário da Ana é 5 de maio", Memoria.sobre(c, "quando a Ana faz aniversário?").get(0).texto);
+        assertEquals("a TV é da sala", Memoria.sobre(c, "a TV").get(0).texto);
+        assertEquals(0, Memoria.sobre(c, "onde está?").size());
+        abrir(new Intent());
+        assertTrue("nenhum assistente lê esta tela", tela.findViewById(R.id.raiz) instanceof TelaReservada);
+        pedir("Quantum, onde deixei a chave do carro?");
+        assertTrue(ultima(), ultima().contains("gaveta"));
+    }
+
     @Test public void resumoCanceladoNaoAcompanhaAPerguntaSeguinte() {
         ligarIa();
         liberarAvisos();

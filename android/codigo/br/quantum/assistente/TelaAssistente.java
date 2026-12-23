@@ -194,7 +194,10 @@ public final class TelaAssistente extends Activity {
         linha("Você", t);
         Pedido p = Interprete.entender(t);
         if (p.soLeitura()) quantum(aparelho.ler(p));
-        else if (p.tipo == Pedido.Tipo.PERGUNTA) proporPergunta(p.texto, anexo);
+        else if (p.tipo == Pedido.Tipo.PERGUNTA) perguntaLivre(p.texto);
+        else if (p.tipo == Pedido.Tipo.GUARDAR) guardar(p.texto);
+        else if (p.tipo == Pedido.Tipo.MEMORIA_VER) verMemoria(p);
+        else if (p.tipo == Pedido.Tipo.ESQUECER) esquecer(p.texto);
         else if (p.tipo == Pedido.Tipo.RESPONDER || p.tipo.name().startsWith("AVISOS_")) avisos(p);
         else if (p.tipo == Pedido.Tipo.LEMBRAR) lembrar(p);
         else if (p.tipo == Pedido.Tipo.LEMBRETES_VER) mostrarLembretes();
@@ -205,6 +208,56 @@ public final class TelaAssistente extends Activity {
             if (a == null) quantum("Não achei um app com o nome \"" + p.texto + "\".");
             else propor(a.descricao, () -> quantum(aparelho.executar(p, a)));
         }
+    }
+
+    /** Se ele mesmo guardou a resposta, ela aparece antes, sem sair do celular. A pergunta para a IA vai sem a nota. */
+    private void perguntaLivre(String t) {
+        boolean achou = anexo == null && Interprete.semCortesia(t).matches("(?:qual|quais|quando|onde|quem|quanto|quantos|quanta|quantas)\\b.*") && mostrarNotas(Interprete.semCortesia(t));
+        if (!achou || ponte.endereco() != null) proporPergunta(t, anexo);
+    }
+
+    private boolean mostrarNotas(String assunto) {
+        List<Memoria.Nota> l = Memoria.sobre(this, assunto);
+        // Só na tela: o que ele guardou não é lido em voz alta, porque pode haver gente por perto.
+        if (!l.isEmpty()) linha("QUANTUM", "Você me mandou guardar:\n" + Memoria.lista(l));
+        return !l.isEmpty();
+    }
+
+    private void guardar(String t) {
+        String motivo = Privacidade.motivoParaNaoGuardar(t);
+        if (motivo != null) {
+            quantum("Não guardo isso: " + motivo + ".");
+            return;
+        }
+        for (Memoria.Nota n : Memoria.todas(this)) {
+            if (Interprete.normalizar(n.texto).equals(Interprete.normalizar(t))) {
+                quantum("Isso já está guardado.");
+                return;
+            }
+        }
+        proporSemFalar("Guardar na memória do QUANTUM:\n\n" + t + "\n\nFica só neste celular, até você mandar esquecer. Não vai para a IA.",
+                () -> quantum(Memoria.guardar(this, t) ? "Guardado." : "Não consegui guardar. O limite é de " + Memoria.MAX + " anotações: esqueça alguma e tente de novo."));
+    }
+
+    private void verMemoria(Pedido p) {
+        if (!p.texto.isEmpty()) {
+            // "O que você sabe sobre buracos negros?" sem nota nenhuma é pergunta para a IA.
+            if (!mostrarNotas(p.texto) || ponte.endereco() != null) proporPergunta(p.quem, anexo);
+            return;
+        }
+        List<Memoria.Nota> l = Memoria.todas(this);
+        if (l.isEmpty()) quantum("Ainda não guardei nada. Diga, por exemplo: guarde que meu sapato é 42.");
+        else linha("QUANTUM", "Você me mandou guardar:\n" + Memoria.lista(l));
+    }
+
+    private void esquecer(String assunto) {
+        List<Memoria.Nota> l = assunto.isEmpty() ? Memoria.todas(this) : Memoria.sobre(this, assunto);
+        if (l.isEmpty()) {
+            quantum(assunto.isEmpty() ? "Não há nada guardado." : "Não achei nada guardado sobre \"" + assunto + "\". Diga \"ver a memória\" para conferir.");
+            return;
+        }
+        proporSemFalar("Esquecer " + (l.size() == 1 ? "esta anotação" : "estas " + l.size() + " anotações") + ". Não dá para desfazer.\n\n" + Memoria.lista(l),
+                () -> quantum(Memoria.esquecer(this, l) ? "Esqueci." : "Não consegui apagar agora. Tente de novo."));
     }
 
     private void lembrar(Pedido p) {

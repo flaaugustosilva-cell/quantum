@@ -18,7 +18,7 @@ grande; impacto alto.
 | Regras: propor antes de agir, texto de fora não é comando, bloqueio de dado pessoal | Reescritas em Java, mais simples. |
 | Comandos por frase (`comandos.py`, `compreensao.py`) | Reescritos por regras fixas. |
 | Modelos locais (Ollama), guardião do Windows, `agir`, `tela`, biblioteca | Não rodam no Android. |
-| Memória, fatos e experiências | Ficam no PC. O celular não lê nem copia nada disso na 0.1. |
+| Memória, fatos e experiências | Ficam no PC. O celular não lê nem copia nada disso; a memória da 0.8 é outra, só do celular. |
 
 ## O que a 0.1 faz
 
@@ -89,13 +89,23 @@ o progresso pela conta ou por "Salvar cópia".
 - Agenda: lida só quando o Flavio pergunta, mostrada só na tela. Não é gravada, falada em voz alta nem enviada à IA.
 - Forçar a parada do app silencia os lembretes até ele ser aberto de novo: é regra do Android.
 
+## Memória (0.8)
+
+- Só entra o que o Flavio manda guardar, depois do "Fazer". Até 200 anotações, na área privada do app.
+- As anotações aparecem só na tela, sem voz, e nunca vão para a IA. Se a pergunta também for para a IA, ela vai sem a anotação.
+- Recusa o que fala de senha ou tem número com cara de CPF, cartão ou documento. É uma rede de proteção, não garantia.
+- "Esqueça…" apaga exatamente o que o cartão lista. Desinstalar o app apaga tudo: não há cópia em outro lugar.
+- A tela do QUANTUM não entrega texto a nenhum assistente, nem a ele mesmo.
+- Ao falar em vez de digitar, o áudio passa pelo serviço de voz do celular, como em qualquer pedido.
+
 ## O que sai e o que fica no celular
 
 - Sai só para a ponte, depois do cartão: a pergunta e, se houver, o texto da tela ou das notificações mostrado no cartão ou as trocas anteriores
   da conversa.
   E-mail, telefone, CPF, cartão e senha evidentes são barrados. É uma rede de proteção, não garantia.
 - Ação do Android leva o texto ao app escolhido (pesquisa e rota vão para o buscador e o mapa).
-- **Gravado no celular:** o endereço da ponte, a chave do aparelho (cofre do Android, não exportável), os lembretes que ainda não tocaram, quantas
+- **Gravado no celular:** o endereço da ponte, a chave do aparelho (cofre do Android, não exportável), os lembretes que ainda não tocaram, as anotações
+  da memória, quantas
   vezes uma atualização foi recusada e, até instalar, o instalador baixado. Conversa, texto da tela, notificações,
   perguntas e histórico não são gravados. O backup do Android está desligado para o app.
 - Esta é uma gravação nova feita pelo código: entra na lista de parada e só vale com o sim do Flavio ao juntar.

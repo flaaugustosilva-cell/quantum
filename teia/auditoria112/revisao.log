@@ -1,0 +1,10 @@
+bruto-candidato1.json 6b66e1af2e16 RETIDAS
+  candidato  acerto  84.3  erro   2.7  não sei  13.1  comando errado  2.7  (n=1080)
+  confere com avaliar.py: True | portão 1: False | portão 2: False
+  busca      acerto  84.8  erro  15.2  não sei   0.0  comando errado 13.3  (n=1080)
+  regras     acerto  92.4  erro   7.6  não sei   0.0  comando errado  7.6  (n=1080)
+bruto.json 063029d5aeb4 RETIDAS2
+  candidato  acerto  85.7  erro   0.0  não sei  14.3  comando errado  0.0  (n=1080)
+  confere com avaliar.py: True | portão 1: False | portão 2: True
+  busca      acerto 100.0  erro   0.0  não sei   0.0  comando errado  0.0  (n=1080)
+  regras     acerto  97.7  erro   2.3  não sei   0.0  comando errado  0.0  (n=1080)

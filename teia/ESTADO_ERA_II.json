@@ -12,29 +12,29 @@
     "escopo": "v111 (pedido em português para comando do QUANTUM) e v112 (perguntas sobre o próprio QUANTUM), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar, publicar nem a v113 (ligação)",
     "limite": "até dois candidatos por versão; a v113 exige novo pedido"
   },
-  "versao_concluida": 111,
-  "proxima_versao": 112,
-  "fase": "lote v111 e v112 em andamento",
-  "status": "v111 negativa (87,9%, sem comando errado); v112 autorizada",
+  "versao_concluida": 112,
+  "proxima_versao": 113,
+  "fase": "lote encerrado",
+  "status": "lote v111 e v112 concluído: as duas negativas, sem resposta errada nos segundos candidatos",
   "candidatos_usados": 2,
   "protocolo": {
-    "caminho": "auditoria111/PROTOCOLO.md",
-    "commit": "8248249",
-    "adendo": "8b8e97e"
+    "caminho": "auditoria112/PROTOCOLO.md",
+    "commit": "e145cf3",
+    "adendo": "6e21054"
   },
   "candidato": {
-    "caminho": "teia1110.py",
-    "commit": "549a3ac",
-    "sha256": "1e788158a72025435e9ddb0827973e52fd8e6b788d95f0af9d0037bbc15da06b",
-    "primeiro": "e5ac453"
+    "caminho": "teia1120.py",
+    "commit": "6138822",
+    "sha256": "063029d5aeb44fe0498e25c9610031ea95bae3c29bfb6a4cb7072f3fe3560765",
+    "primeiro": "c7a272a"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "reprovado nos dois candidatos: 2º com 87,9% de acerto (meta 95%), 0% de comando indevido, nenhuma nota indevida, +5,9 pontos de utilidade sobre as regras",
-  "testes_nativos_aprovados": 371,
-  "testes_python_aprovados": 365,
+  "portao_cientifico": "reprovado nos dois candidatos: 2º com 85,7% de acerto (meta 91,7%), 0% de erro calado, abaixo da busca (100%) e das regras (97,7%)",
+  "testes_nativos_aprovados": 379,
+  "testes_python_aprovados": 373,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria111/RELATORIO.md",
-  "proxima_acao": "v112: responder perguntas sobre o próprio QUANTUM",
+  "ultimo_relatorio": "auditoria112/RELATORIO.md",
+  "proxima_acao": "aguardar o Flavio: v113 (ligação ao QUANTUM, só sugestão) ou nova tentativa de v111/v112 exigem nova autorização",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -186,7 +186,7 @@
       "ultimo_relatorio": "auditoria109/RELATORIO.md"
     }
   },
-  "resultados_negativos_seguidos": 1,
+  "resultados_negativos_seguidos": 2,
   "lotes_anteriores": [
     {
       "versoes": "v108 a v110",

@@ -106,4 +106,6 @@ Autorizada pelo Flavio só para esta versão e encerrada com os portões cumprid
 Pedido do Flavio: primeiro implementar a TEIA no QUANTUM, depois na Universidade. Só `teia/`; a ligação (v113) pede nova autorização.
 
 - v111: negativa (87,9%, meta 95%), sem nenhum comando errado; pedido em português para comando do QUANTUM. [Relatório](auditoria111/RELATORIO.md).
-- v112: responder perguntas sobre o próprio QUANTUM (próxima).
+- v112: negativa (85,7%, meta 91,7%), sem nenhuma resposta errada; perguntas sobre o próprio QUANTUM. [Relatório](auditoria112/RELATORIO.md).
+
+**Lote encerrado em 23/12/2026** (as duas versões autorizadas foram feitas). Saldo: duas negativas, as duas sem resposta errada no segundo candidato, rápidas (0,2 ms) e leves (17 a 31 KB). A TEIA ainda diz "não sei" demais com frases novas. Para continuar: aprender as palavras de moldura (que aparecem com muitos comandos) e ignorá-las na decisão; medir a distância do teste ao treino. A ligação ao QUANTUM (v113, só sugestão, desligada por padrão) pede nova autorização; com a v111 em 87,9% e zero erro, a sugestão já seria segura, mas apareceria em só 9 de cada 10 pedidos.

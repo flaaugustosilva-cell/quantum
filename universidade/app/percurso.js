@@ -392,6 +392,7 @@
       return `<div class="pc-campo"><b class="pc-rot">${esc(c.rotulo)}</b>${opc}
         <div class="pc-orig"><small>Resposta original · ${esc(fdh(x.original.em))}</small><span>${esc(x.original.texto)}</span></div>
         ${cs.length ? `<details class="es-details"><summary>Correções (${cs.length})</summary><ul class="es-links">${cs.map(k2 => `<li><span>${esc(fdh(k2.em))} — ${esc(k2.texto)}</span></li>`).join('')}</ul></details>` : ''}
+        ${c.exemplo ? `<details class="es-details pc-exemplo"><summary>Comparar com um exemplo</summary><p class="es-text">${esc(c.exemplo)}</p><p class="es-muted">É só um jeito possível. O seu pode ser diferente e estar certo.</p></details>` : ''}
         <details class="es-details"><summary>Corrigir ou completar</summary><p class="es-muted">A resposta original continua guardada.</p>
           <textarea class="es-input" rows="3" id="${esc(idc)}">${esc(ult ? ult.texto : x.original.texto)}</textarea>
           <button class="es-btn es-ghost es-sm" data-es="pc-corrigir" data-v="${esc(k)}">Guardar correção</button></details></div>`;
@@ -447,8 +448,9 @@
           ${i < n ? `<details class="es-details"><summary>${esc(b.titulo)} · lido</summary>` : `<h3 class="es-h3">${esc(b.titulo)}</h3>`}
           ${b.texto.map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
           ${figura(b)}
-          ${(b.textoDepois || []).map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
+          ${(b.retornoDepois ? [] : b.textoDepois || []).map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
           ${(b.itens || []).length ? `<div class="pc-class pc-toque">${b.itens.map(it => viewItem(s, r, it, it.opcoes, true, false)).join('')}</div>` : ''}
+          ${(b.retornoDepois && pronto(b) ? b.textoDepois || [] : []).map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
           ${(b.campos || []).map(c => viewCampo(p, s, c)).join('')}${i < n ? '</details>' : ''}</section>`).join('')}
         ${n < bl.length - 1 ? (pronto(bl[n]) ? `<button class="es-btn es-primary es-full" data-es="pc-bloco" data-v="${esc(s.id)}">Continuar: ${esc(bl[n + 1].titulo)}</button>` : '<p class="es-muted">Responda para abrir a próxima parte.</p>') : (s.campos || []).length ? '<p class="es-muted">Última parte. Falta só a pergunta final.</p>' : ''}</div>`;
     }

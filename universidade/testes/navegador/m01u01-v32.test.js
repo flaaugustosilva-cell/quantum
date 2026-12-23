@@ -1,5 +1,5 @@
 'use strict';
-// Piloto v3.1 de M01.U01 (23/12/2026): palpite antes da explicação, figuras sem internet, segunda tentativa, prática que
+// Piloto v3.2 de M01.U01 (23/12/2026): palpite antes da explicação, figuras sem internet, segunda tentativa, prática que
 // pode ficar pendente e argumentação com os próprios registros; o diagnóstico do módulo vem antes.
 // Só dados fictícios, sem rede externa.
 const { test } = require('node:test');
@@ -76,7 +76,7 @@ test('Diagnóstico do módulo: vem antes da etapa 1, volta, retoma, mostra o pon
 test('Quem já tinha etapas feitas não fica preso no diagnóstico; os registros da v1, v2 e v3 continuam guardados', () => {
   const ini = JSON.parse(JSON.stringify(FICTICIOS));
   const v = t => ({ passos: { 'u01-diagnostico': { feito: '2000-01-02' } }, respostas: { 'u01-diagnostico:vejo': { original: { texto: t, em: '2000-01-02T10:00:00.000Z' } } }, escolhas: {}, ajudas: [] });
-  ini.up_universidade_v1.percursoPiloto = { 'M01.U01@v1': v('FICTICIO-V1'), 'M01.U01@v2': v('FICTICIO-V2'), 'M01.U01@v3': v('FICTICIO-V3'), 'M01.U01@v4': { passos: { 'u01-comeco': { feito: '2000-01-03' } }, respostas: {}, escolhas: {}, ajudas: [] } };
+  ini.up_universidade_v1.percursoPiloto = { 'M01.U01@v1': v('FICTICIO-V1'), 'M01.U01@v2': v('FICTICIO-V2'), 'M01.U01@v3': v('FICTICIO-V3'), 'M01.U01@v5': { passos: { 'u01-comeco': { feito: '2000-01-03' } }, respostas: {}, escolhas: {}, ajudas: [] } };
   return comApp(ini, async p => {
     await p.click('.up-hero button');
     assert.equal(await passo(p), 'u01-aula');
@@ -85,7 +85,7 @@ test('Quem já tinha etapas feitas não fica preso no diagnóstico; os registros
     assert.equal(s['M01.U01@v2'].respostas['u01-diagnostico:vejo'].original.texto, 'FICTICIO-V2');
     assert.equal(s['M01.U01@v3'].respostas['u01-diagnostico:vejo'].original.texto, 'FICTICIO-V3');
     await p.click('[data-es="pc-voltar"]'); await abrirMais(p);
-    assert.match(await p.textContent('.pc-acomp'), /Piloto v3\.1:/);
+    assert.match(await p.textContent('.pc-acomp'), /Piloto v3\.2:/);
     assert.match(await p.textContent('.pc-acomp'), /Registros de piloto guardados \(3\)/);
   });
 });
@@ -96,7 +96,7 @@ const seguir = p => p.click('[data-es="pc-bloco"]');
 const concluir = p => p.click('[data-es="pc-feito"]');
 const larguraOk = async (p, onde) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem corte lateral: ' + onde);
 
-test('Percurso v3.1 inteiro: palpite, segunda tentativa, figuras, escrita que cresce, prática pendente; domínio continua NA', () => comApp(FICTICIOS, async p => {
+test('Percurso v3.2 inteiro: palpite, segunda tentativa, figuras, escrita que cresce, prática pendente; domínio continua NA', () => comApp(FICTICIOS, async p => {
   await diagnostico(p);
   assert.match(await p.textContent('.up-hero button'), /Continuar estudo/);
   assert.equal(await p.locator('.tl-comecar').textContent(), 'Você está aqui');
@@ -125,13 +125,14 @@ test('Percurso v3.1 inteiro: palpite, segunda tentativa, figuras, escrita que cr
   await esc(p, 'u01-aula', 'i2', 'a'); await seguir(p);
   await p.click('[data-fig-a="letras:mostrar"]'); assert.match((await p.textContent('.fig-letras')).replace(/\s+/g, ' '), /A O A E U A I O A E A/);
   await p.waitForFunction(() => !/I/.test(document.querySelector('.fig-letras').textContent), null, { timeout: 9000 });
+  assert.doesNotMatch(await p.textContent('.pc-blocos'), /dá prioridade a algumas/, 'a explicação espera a resposta');
   await esc(p, 'u01-aula', 'letra', 'c'); await esc(p, 'u01-aula', 'i3', 'b'); await seguir(p);
   const meio = () => p.evaluate(() => document.querySelector('[data-fig="simbolo"] path').getAttribute('d'));
   const entreLetras = await meio(); await p.click('[data-fig-a="simbolo:numeros"]'); assert.equal(await meio(), entreLetras, 'o desenho do meio é o mesmo');
   await esc(p, 'u01-aula', 'i4', 'a'); await seguir(p);
   await p.locator('[data-fig-r="luz"]').fill('0'); assert.match(await p.textContent('[data-fig="luz"]'), /passou reta/);
   assert.equal(await p.locator('#main-content .pc-campo').count(), 1, 'a primeira escrita é uma frase para completar');
-  await guardar(p, 'u01-aula', 'refracao', 'FICTICIO-muda de direção'); await seguir(p);
+  await guardar(p, 'u01-aula', 'refracao', 'FICTICIO-muda de direção'); assert.match(await p.textContent('.pc-exemplo'), /É só um jeito possível/); await seguir(p);
   await guardar(p, 'u01-aula', 'explique'); await larguraOk(p, 'aula'); await concluir(p);
   // 3 Diferencie
   assert.equal(await passo(p), 'u01-relato-causa');
@@ -147,14 +148,14 @@ test('Percurso v3.1 inteiro: palpite, segunda tentativa, figuras, escrita que cr
   assert.doesNotMatch(await p.textContent('[data-fig="linhas"]'), /Diferença/);
   await p.locator('[data-fig-r="linhas"]').fill('174'); await p.click('[data-fig-a="linhas:medir"]');
   assert.match(await p.textContent('[data-fig="linhas"]'), /Diferença: 5,0% do comprimento da linha, para a direita/);
-  for (const c of ['previsao', 'ml-resultado', 'acrescentou']) await guardar(p, 'u01-fontes', c);
+  for (const c of ['ml-resultado', 'acrescentou']) await guardar(p, 'u01-fontes', c);
   assert.match(await p.textContent('.pc-opcionais summary'), /7 materiais opcionais/);
   await concluir(p);
   // 5 Investigue: sem os materiais, segue e a prática fica pendente
   assert.equal(await passo(p), 'u01-laboratorio');
   await p.click('[data-es="pc-adiar"]');
   assert.equal(await passo(p), 'u01-sintese');
-  let r = (await estado(p)).percursoPiloto['M01.U01@v4'];
+  let r = (await estado(p)).percursoPiloto['M01.U01@v5'];
   assert.ok(r.passos['u01-laboratorio'].adiado && !r.passos['u01-laboratorio'].feito, 'adiar não é fazer');
   assert.match(await p.textContent('.pc-relembrar'), /A forma do lápis mudou/, 'o palpite do começo volta aqui');
   assert.match(await p.textContent('.pc-relembrar'), /Prática pendente/);
@@ -166,18 +167,18 @@ test('Percurso v3.1 inteiro: palpite, segunda tentativa, figuras, escrita que cr
   assert.match(await p.textContent('#toast-msg'), /Prática pendente/);
   // Volta e faz a experiência: cada registro abre o seguinte
   await p.click('.tl-nos [data-p="u01-laboratorio"]');
-  for (const cs of [['previsao', 'enfraquece'], ['seco'], ['agua'], ['lado'], ['regua']]) { for (const c of cs) await guardar(p, 'u01-laboratorio', c); await seguir(p); }
-  await esc(p, 'u01-laboratorio', 'sem-dobra', 'c'); for (const c of ['conclusao', 'limite']) await guardar(p, 'u01-laboratorio', c);
+  for (const cs of [['previsao'], ['seco'], ['agua'], ['lado'], ['regua']]) { for (const c of cs) await guardar(p, 'u01-laboratorio', c); await seguir(p); }
+  await esc(p, 'u01-laboratorio', 'sem-dobra', 'c'); await guardar(p, 'u01-laboratorio', 'conclusao');
   await larguraOk(p, 'laboratório'); await concluir(p);
   // 6 Defenda sua ideia, com os registros à vista
   assert.equal(await passo(p), 'u01-sintese');
   assert.match(await p.textContent('.pc-relembrar'), /FICTICIO-u01-laboratorio-agua/);
-  for (const c of ['sintese', 'defesa', 'objecao', 'duvida']) await guardar(p, 'u01-sintese', c);
+  for (const c of ['sintese', 'defesa', 'atencao-experiencia', 'duvida']) await guardar(p, 'u01-sintese', c);
   await larguraOk(p, 'síntese'); await concluir(p);
   assert.equal(await passo(p), 'u01-avaliacao');
   const resumo = await p.inputValue('.pc-resumo');
-  for (const x of ['PILOTO v3.1', 'Palpite (sem certo nem errado)', 'Perguntas de toque: 1 de 2', '(acertei na segunda tentativa)', '5 de 8 certas', 'O lápis pode parecer dobrado porque a luz FICTICIO-muda de direção', 'FICTICIO-u01-sintese-objecao', 'NA (não avaliado)']) assert.ok(resumo.includes(x), 'resumo sem: ' + x);
-  r = (await estado(p)).percursoPiloto['M01.U01@v4'];
+  for (const x of ['PILOTO v3.2', 'Palpite (sem certo nem errado)', 'Perguntas de toque: 1 de 2', '(acertei na segunda tentativa)', '5 de 8 certas', 'O lápis pode parecer dobrado porque a luz FICTICIO-muda de direção', 'FICTICIO-u01-sintese-atencao-experiencia', 'NA (não avaliado)']) assert.ok(resumo.includes(x), 'resumo sem: ' + x);
+  r = (await estado(p)).percursoPiloto['M01.U01@v5'];
   assert.deepEqual(r.aval, {}, 'concluir etapas não dá domínio');
   assert.deepEqual([r.escolhas['u01-comeco:i1'].primeira, r.escolhas['u01-comeco:i1'].segunda], ['a', 'b'], 'a primeira escolha fica guardada');
   assert.equal(await p.evaluate(async () => (await window.UPBackup.analisar(JSON.stringify(await window.UPBackup.criar()))).ok), true, 'cópia dos estudos aceita os registros novos');
@@ -185,7 +186,7 @@ test('Percurso v3.1 inteiro: palpite, segunda tentativa, figuras, escrita que cr
 
 test('Prática pendente continua pendente ao fechar e abrir; aparece no resumo e aceita atividade equivalente do professor', () => {
   const ini = JSON.parse(JSON.stringify(FICTICIOS)), f = { feito: '2000-01-03' };
-  ini.up_universidade_v1.percursoPiloto = { 'M01.U01@v4': { passos: { 'u01-comeco': f, 'u01-aula': f, 'u01-relato-causa': f, 'u01-fontes': f, 'u01-laboratorio': { adiado: '2000-01-04' }, 'u01-sintese': f }, respostas: {}, escolhas: {}, ajudas: [] } };
+  ini.up_universidade_v1.percursoPiloto = { 'M01.U01@v5': { passos: { 'u01-comeco': f, 'u01-aula': f, 'u01-relato-causa': f, 'u01-fontes': f, 'u01-laboratorio': { adiado: '2000-01-04' }, 'u01-sintese': f }, respostas: {}, escolhas: {}, ajudas: [] } };
   return comApp(ini, async p => {
     await p.click('.up-hero button');
     assert.equal(await passo(p), 'u01-avaliacao', 'a prática pendente não trava o estudo');
@@ -193,7 +194,18 @@ test('Prática pendente continua pendente ao fechar e abrir; aparece no resumo e
     await p.reload(); await p.waitForFunction(() => window.__universidade); await p.click('.pc-acoes [data-es="pc-voltar"]');
     await p.click('.tl-nos [data-p="u01-laboratorio"]'); await p.click('.pc-adiada summary');
     await p.fill('#pc-alt-u01-laboratorio', 'FICTICIO-ATIVIDADE'); await p.click('[data-es="pc-alternativa"]');
-    const x = (await estado(p)).percursoPiloto['M01.U01@v4'].passos['u01-laboratorio'];
+    const x = (await estado(p)).percursoPiloto['M01.U01@v5'].passos['u01-laboratorio'];
     assert.ok(x.feito && x.alternativa === 'FICTICIO-ATIVIDADE' && !x.adiado);
   });
 });
+
+test('Revisar: cartão novo só até a unidade em estudo; cartão já visto e aula escolhida no filtro continuam', () => comApp(FICTICIOS, async p => {
+  const r = await p.evaluate(() => { const U = window.__universidade, S = U.S; S.filtro = 'all'; S.newByDay = { date: '', n: 0 };
+    const de = c => U.D.aulas.find(a => a.id === c.aulaId).unidade, cs = U.allCards(), futuro = cs.find(c => de(c) === 'M01.U03'), visto = cs.find(c => de(c) === 'M01.U02');
+    S.srs[visto.id] = { ivl: 1, due: 1, reps: 1 }; U.irPara('exercicios', 'revisar');
+    const n = +document.querySelector('.es-card .es-muted').textContent.match(/\d+/)[0];
+    const possiveis = cs.filter(c => de(c) === 'M01.U01' && !S.srs[c.id]).length, devidos = cs.filter(c => S.srs[c.id] && S.srs[c.id].due <= Date.now()).length;
+    S.filtro = futuro.aulaId; S.newByDay = { date: '', n: 0 }; U.irPara('exercicios', 'revisar');
+    return { n, max: possiveis + devidos, devidos, comFiltro: +document.querySelector('.es-card .es-muted').textContent.match(/\d+/)[0] }; });
+  assert.ok(r.n <= r.max && r.n >= r.devidos, JSON.stringify(r)); assert.ok(r.comFiltro > 0);
+}));

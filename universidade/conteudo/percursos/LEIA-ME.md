@@ -93,3 +93,6 @@ nota nem domínio, e fica em `percursoPiloto["Mxx.U00@vN"]`. Módulo sem arquivo
 
 Pergunta com 3 opções ou mais dá uma segunda tentativa; a primeira escolha é a que conta. Dê o palpite antes da explicação,
 use erros plausíveis de tamanho parecido e não repita padrão na ordem das respostas (o teste `etapa03.test.js` confere).
+
+Desde a v3.2: `retornoDepois: true` no bloco mostra o `textoDepois` só depois das respostas; `exemplo` no campo abre
+"Comparar com um exemplo" depois de confirmar a resposta.

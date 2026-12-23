@@ -1,5 +1,13 @@
 # Histórico de mudanças
 
+## M01.U01, piloto v3.2: menos repetição (23/12/2026)
+
+- Respostas escritas obrigatórias: de 18 para 15. Saíram as que repetiam a mesma ideia.
+- A influência da atenção e da experiência, um dos três objetivos, agora é cobrada por escrito na etapa 6.
+- Depois de confirmar uma resposta mais difícil, dá para comparar com um exemplo.
+- Nas partes 3 e 4 da aula, a explicação só aparece depois da resposta. O exercício usa casos que a aula não mostrou.
+- **Revisar** só traz cartões novos até a unidade em estudo. Os já vistos seguem a agenda; escolher uma aula no filtro libera.
+
 ## M01.U01, piloto v3.1: pensar antes da resposta (23/12/2026)
 
 - **Correções da avaliação externa do GPT e dos documentos v1.4.** O estudante observa e dá um palpite antes da explicação.

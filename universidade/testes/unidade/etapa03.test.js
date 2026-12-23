@@ -125,12 +125,15 @@ function semPista(qs, nome) {
 test('piloto v3.1: palpite antes da explicação, escrita que cresce, relatos sem padrão, frases curtas e referências válidas', () => {
   const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), opc = { codigos: CODIGOS, catalogo: CAT.map(m => m.id) };
   assert.deepEqual(puro(UP.validar(p, opc)), []);
-  assert.equal(p.versao, 4); assert.equal(p.rotulo, 'v3.1'); assert.equal(p.estado, 'piloto'); assert.equal(p.passos.length, 7);
+  assert.equal(p.versao, 5); assert.equal(p.rotulo, 'v3.2'); assert.equal(p.estado, 'piloto'); assert.equal(p.passos.length, 7);
   assert.ok(!p.passos.some(s => /diagn/i.test(s.id + s.titulo)), 'o diagnóstico é do módulo');
   const passo = id => p.passos.find(s => s.id === id), escrita = id => UP.camposDe(passo(id)).filter(c => !c.opcional).length;
   assert.doesNotMatch(JSON.stringify(passo('u01-comeco')), /refra|caminho da luz/i, 'o palpite vem antes da explicação');
   assert.ok(UP.itensDe(passo('u01-comeco')).some(it => it.palpite));
-  assert.deepEqual(['u01-comeco', 'u01-relato-causa', 'u01-aula', 'u01-fontes', 'u01-sintese'].map(escrita), [0, 1, 2, 3, 4], 'a escrita cresce');
+  assert.deepEqual(['u01-comeco', 'u01-relato-causa', 'u01-aula', 'u01-fontes', 'u01-sintese'].map(escrita), [0, 1, 2, 2, 4], 'a escrita cresce');
+  // v3.2: todo objetivo é cobrado por escrito e a unidade não passa de 15 respostas obrigatórias.
+  assert.match(passo('u01-sintese').campos.map(c => c.rotulo).join(' '), /atenção e a experiência anterior/);
+  assert.ok(p.passos.reduce((n, s) => n + escrita(s.id), 0) <= 15);
   assert.ok(UP.camposDe(passo('u01-aula'))[0].inicio, 'a primeira escrita é completar uma frase');
   // Os seis relatos: metade de cada, sem alternância, sem "porque" que entregue e com uma previsão.
   const seis = passo('u01-relato-causa').itens.filter(it => !it.depois), seq = seis.map(it => it.certo[0]).join('');

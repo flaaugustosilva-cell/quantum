@@ -52,8 +52,8 @@ async function menu(p, item) {
 // A janela do QUANTUM sobre o estudo. O toque real no botão da aula está em so-trilha.test.js.
 const abrirQ = p => p.evaluate(() => window.UPQ.abrir());
 
-// O conteúdo do piloto v2 continua como material de teste: exercita todos os tipos de etapa. O v3.1, em linguagem simples, tem
-// teste próprio (m01u01-v31.test.js).
+// O conteúdo do piloto v2 continua como material de teste: exercita todos os tipos de etapa. O v3.2, em linguagem simples, tem
+// teste próprio (m01u01-v32.test.js).
 const V2 = fs.readFileSync(path.join(__dirname, '..', 'versoes', 'M01.U01.v2.js'), 'utf8');
 const ehPercurso = url => url.includes('conteudo/percursos/M01.U01.js');
 const servirV2 = r => r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: V2 });

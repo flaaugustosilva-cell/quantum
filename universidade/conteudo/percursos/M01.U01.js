@@ -1,8 +1,9 @@
-// Percurso interativo de M01.U01 — PILOTO v3.1 (23/12/2026). É a v3 corrigida depois da avaliação externa do GPT e dos
+// Percurso interativo de M01.U01 — PILOTO v3.2 (23/12/2026). É a v3 corrigida depois da avaliação externa do GPT e dos
 // documentos v1.4: palpite antes da explicação, figuras que funcionam sem internet, alternativas plausíveis e sem padrão,
 // relatos misturados, prática que pode ficar pendente e uma argumentação que usa os registros do próprio estudante.
-// No registro do aparelho a v3.1 é "versao": 4 (o campo é sempre inteiro); "rotulo" é o nome que aparece na tela.
-// As versões anteriores estão em testes/versoes/; os registros da v1, v2 e v3 continuam em percursoPiloto["M01.U01@vN"].
+// v3.2: menos escrita repetida, objetivo 2 cobrado por escrito, exemplos para comparar e casos novos no exercício (seção 14).
+// No registro do aparelho a v3.2 é "versao": 5 (o campo é sempre inteiro); "rotulo" é o nome que aparece na tela.
+// As versões anteriores estão em testes/versoes/; os registros da anteriores continuam em percursoPiloto["M01.U01@vN"].
 // O que foi aceito, adaptado ou recusado da avaliação: docs/universidade/m01u01-pareceres.md, seção 13.
 // O guia reservado do avaliador NÃO entra no app. Formato e regras: conteudo/percursos/LEIA-ME.md.
 // O bloco entre PERCURSO-INICIO e PERCURSO-FIM precisa ser JSON.
@@ -10,12 +11,12 @@
 /* PERCURSO-INICIO */
 {
  "codigo": "M01.U01",
- "versao": 4,
- "rotulo": "v3.1",
+ "versao": 5,
+ "rotulo": "v3.2",
  "estado": "piloto",
  "atualizado": "2026-12-23",
  "titulo": "Percepção, atenção e inferência",
- "fonte": "Piloto v3 corrigido pela avaliação externa do GPT e pelos documentos v1.4 (Currículo, Metodologias e Guia), encaminhados pelo Flavio em 23/12/2026.",
+ "fonte": "Piloto v3 corrigido (v3.1) pela avaliação externa do GPT e pelos documentos v1.4 (Currículo, Metodologias e Guia), encaminhados pelo Flavio em 23/12/2026. v3.2: releitura pedida pelo Flavio e revisão de pedagogia, no mesmo dia.",
  "aviso": "Modo de teste • Seu progresso fica separado.",
  "pergunta": "Como separar o que percebemos do que concluímos?",
  "metaDominio": "D3",
@@ -303,7 +304,8 @@
        "certo": "b",
        "exp": "A tarefa é uma boa explicação para começar. Memória ou mentira também são possíveis em outros casos, mas nada aqui aponta para elas."
       }
-     ]
+     ],
+     "retornoDepois": true
     },
     {
      "id": "d",
@@ -337,7 +339,8 @@
        "certo": "a",
        "exp": "O som era igual para os dois. A experiência ajudou o mecânico a suspeitar, e agora ele precisa conferir."
       }
-     ]
+     ],
+     "retornoDepois": true
     },
     {
      "id": "e",
@@ -355,7 +358,8 @@
       {
        "id": "refracao",
        "rotulo": "Complete a frase com suas palavras.",
-       "inicio": "O lápis pode parecer dobrado porque a luz"
+       "inicio": "O lápis pode parecer dobrado porque a luz",
+       "exemplo": "O lápis pode parecer dobrado porque a luz que vem da parte de baixo muda de direção ao sair da água, e a que vem de cima não faz esse caminho."
       }
      ]
     },
@@ -369,7 +373,8 @@
      "campos": [
       {
        "id": "explique",
-       "rotulo": "Conte o seu exemplo. Que outra conclusão também seria possível?"
+       "rotulo": "Conte o seu exemplo. Que outra conclusão também seria possível?",
+       "exemplo": "Ouvi um som agudo na cozinha. O estímulo foi o som. Percebi um apito. Concluí que a água tinha fervido. Também poderia ser o alarme do forno."
       }
      ]
     }
@@ -571,11 +576,10 @@
    "titulo": "Diferencie: descrição ou conclusão?",
    "objetivo": "Separar a parte percebida da parte acrescentada para interpretar.",
    "objetivos": [
-    "o1",
-    "o2"
+    "o1"
    ],
    "duracao": 8,
-   "instrucao": "Leia cada relato. Toque em \"Descreve\" se ele conta algo percebido. Toque em \"Conclui\" se ele acrescenta uma interpretação que ainda precisa ser conferida.",
+   "instrucao": "Agora pratique com relatos novos. Toque em \"Descreve\" se ele conta algo percebido. Toque em \"Conclui\" se ele acrescenta uma interpretação que ainda precisa ser conferida.",
    "recurso": "Seis relatos curtos e dois relatos misturados.",
    "ferramenta": "Seus toques e uma frase sua.",
    "evidencia": "A primeira escolha de cada relato e a sua justificativa.",
@@ -592,9 +596,9 @@
    "itens": [
     {
      "id": "g1",
-     "texto": "1. Vejo uma forma escura perto da porta.",
+     "texto": "1. Senti cheiro de fumaça ao entrar na cozinha.",
      "certo": "registro",
-     "exp": "O relato fica no que foi visto. Não diz o que a forma é."
+     "exp": "O relato fica no que foi percebido. Não diz de onde vem a fumaça."
     },
     {
      "id": "g2",
@@ -628,15 +632,15 @@
     },
     {
      "id": "m1",
-     "texto": "Muitos relatos misturam as duas coisas: \"Vejo uma forma escura perto da porta, deve ser o meu irmão.\" Onde termina a descrição?",
+     "texto": "Muitos relatos misturam as duas coisas: \"Ouvi passos na escada, deve ser o meu irmão.\" Onde termina a descrição?",
      "opcoes": [
       [
        "a",
-       "Depois de \"forma escura\""
+       "Depois de \"passos\""
       ],
       [
        "b",
-       "Depois de \"perto da porta\""
+       "Depois de \"na escada\""
       ],
       [
        "c",
@@ -644,7 +648,7 @@
       ]
      ],
      "certo": "b",
-     "exp": "Até \"perto da porta\" é o que foi visto. \"Deve ser o meu irmão\" interpreta a forma.",
+     "exp": "Até \"na escada\" é o que foi ouvido. \"Deve ser o meu irmão\" interpreta os passos.",
      "depois": true
     },
     {
@@ -673,7 +677,8 @@
    "camposDepois": [
     {
      "id": "justifique",
-     "rotulo": "Escolha um dos relatos. Em uma frase, explique por que ele descreve, conclui ou faz as duas coisas."
+     "rotulo": "Escolha um dos relatos. Em uma frase, explique por que ele descreve, conclui ou faz as duas coisas.",
+     "exemplo": "\"Minha amiga deve ter se enganado\" conclui, porque diz o que aconteceu com ela sem contar o que foi visto ou ouvido."
     }
    ],
    "pistas": [
@@ -689,21 +694,16 @@
    "titulo": "Compare: o que você vê e o que mede",
    "objetivo": "Comparar uma estimativa com uma medida e dizer o que a medida acrescentou.",
    "objetivos": [
-    "o2",
     "o3"
    ],
-   "duracao": 12,
-   "instrucao": "Mova a seta rosa até onde parece ser o meio da linha. Escreva seu palpite. Só depois mostre a medida.",
+   "duracao": 8,
+   "instrucao": "A percepção também pode ser conferida com uma medida. Mova a seta rosa até onde parece ser o meio da linha. Só depois mostre a medida.",
    "recurso": "A figura do aplicativo. Funciona sem internet e sem régua.",
    "ferramenta": "A figura e os campos abaixo.",
-   "evidencia": "Seu palpite, a diferença com a unidade e sua comparação.",
+   "evidencia": "A diferença, com a unidade, e sua comparação.",
    "figura": "linhas",
-   "posicaoMateriais": 3,
+   "posicaoMateriais": 2,
    "campos": [
-    {
-     "id": "previsao",
-     "rotulo": "Antes de mostrar a medida: você acha que a seta ficou no meio, para a esquerda ou para a direita?"
-    },
     {
      "id": "ml-resultado",
      "rotulo": "Qual foi a diferença entre sua estimativa e a medida? Escreva o valor e a unidade. Se acertou, escreva zero."
@@ -819,11 +819,11 @@
     "o3",
     "o1"
    ],
-   "duracao": 22,
-   "instrucao": "Você vai fazer previsões e quatro registros. Guarde cada um antes de seguir. Anote também o que não saiu como esperava.",
+   "duracao": 20,
+   "instrucao": "Hora de testar o seu palpite da etapa 1. São uma previsão, quatro registros curtos e uma conclusão. Anote também o que não saiu como esperava.",
    "recurso": "Copo transparente, água, lápis e régua. Deixe o celular longe da água.",
    "ferramenta": "Seus olhos e a régua. Foto é opcional.",
-   "evidencia": "Suas previsões, os quatro registros e sua conclusão.",
+   "evidencia": "Sua previsão, os quatro registros e sua conclusão.",
    "origem": "criar",
    "semIA": "Funciona sem internet e sem IA.",
    "adiavel": true,
@@ -839,11 +839,7 @@
      "campos": [
       {
        "id": "previsao",
-       "rotulo": "Se a hipótese 1 estiver certa, o que você espera ver nos registros? E se a 2 estiver certa?"
-      },
-      {
-       "id": "enfraquece",
-       "rotulo": "Que resultado faria você desconfiar do seu palpite?"
+       "rotulo": "O que você espera ver se a hipótese 1 estiver certa? E se for a 2?"
       }
      ]
     },
@@ -934,11 +930,7 @@
      "campos": [
       {
        "id": "conclusao",
-       "rotulo": "Quais registros seus apoiam sua conclusão? Algum resultado foi diferente do esperado?"
-      },
-      {
-       "id": "limite",
-       "rotulo": "O que este teste não conseguiu mostrar?"
+       "rotulo": "Qual hipótese os seus registros apoiam? O que este teste não conseguiu mostrar?"
       }
      ]
     }
@@ -962,7 +954,7 @@
     "o2",
     "o3"
    ],
-   "duracao": 16,
+   "duracao": 14,
    "instrucao": "Compare o que você pensava com o que registrou. Escreva como se explicasse a um amigo. Se a prática ficou pendente, use a figura da luz e a comparação das linhas.",
    "recurso": "Seus registros e sua memória.",
    "ferramenta": "Os campos abaixo.",
@@ -1000,11 +992,13 @@
     },
     {
      "id": "defesa",
-     "rotulo": "Uma pessoa diz que o lápis entortou. Outra diz que só a aparência mudou. Qual ideia tem mais apoio? Use duas observações."
+     "rotulo": "Um amigo diz: \"esta foto da dobra prova que o lápis entortou\". Você concorda? Use duas observações e diga o que a foto não consegue mostrar.",
+     "exemplo": "A foto mostra a aparência daquele lugar e daquele momento. Sem água, os contornos pareciam alinhados. Fora da água, a régua mostrou o lápis reto. Isso apoia mais a mudança de aparência. A foto não mostra a forma do lápis nem o caminho da luz."
     },
     {
-     "id": "objecao",
-     "rotulo": "Um amigo diz: \"esta foto da dobra prova que o lápis entortou\". O que a foto mostra? O que ela não consegue mostrar?"
+     "id": "atencao-experiencia",
+     "rotulo": "Duas pessoas honestas contam a mesma cena de jeitos diferentes. Explique como a atenção e a experiência anterior podem causar isso, com um exemplo seu.",
+     "exemplo": "Na rua, quem procura um táxi repara nos carros e pode não ver um conhecido. Isso é a atenção. Quem já trabalhou com carros reconhece um som estranho que os outros só ouvem como barulho. Isso é a experiência anterior."
     },
     {
      "id": "duvida",
@@ -1068,7 +1062,8 @@
    ],
    "pistas": [
     "Comece por uma observação sua. Depois diga qual das duas ideias ela apoia.",
-    "Uma câmera também recebe luz que já passou pela água, pelo vidro e pelo ar."
+    "Uma câmera também recebe luz que já passou pela água, pelo vidro e pelo ar.",
+    "Para a atenção e a experiência, lembre das letras que sumiram e do desenho que parecia B ou 13."
    ]
   },
   {

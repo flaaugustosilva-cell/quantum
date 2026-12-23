@@ -411,7 +411,9 @@
     if (S.newByDay.date !== today()) S.newByDay = { date: today(), n: 0 };
     const now = Date.now(), cards = filtered();
     const due = shuffle(cards.filter(c => S.srs[c.id] && S.srs[c.id].due <= now));
-    const fresh = intercalar(cards.filter(c => !S.srs[c.id])).slice(0, Math.max(0, NEW_PER_DAY - S.newByDay.n));
+    // Cartão novo só até a unidade em estudo na trilha; os já vistos seguem a agenda deles. Escolher uma aula no filtro libera.
+    const ate = PC && PC.lista().length ? PC.ativa() : '', chegou = c => !ate || c.aulaId === S.filtro || ((etapaById(c.aulaId) || {}).unidade || '') <= ate;
+    const fresh = intercalar(cards.filter(c => !S.srs[c.id] && chegou(c))).slice(0, Math.max(0, NEW_PER_DAY - S.newByDay.n));
     queue = intercalar(due.concat(fresh)); current = queue.shift() || null; revealed = false; minhaExplicacao = '';
   }
   let praticaLivre = false;

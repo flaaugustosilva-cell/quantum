@@ -60,7 +60,7 @@
   "testes/navegador/interface.test.js",
   "testes/navegador/linha-de-base.test.js",
   "testes/navegador/m01u01-v2.test.js",
-  "testes/navegador/m01u01-v31.test.js",
+  "testes/navegador/m01u01-v32.test.js",
   "testes/navegador/ouvir.test.js",
   "testes/navegador/plano-dia.test.js",
   "testes/navegador/protecao-dados.test.js",
@@ -77,6 +77,7 @@
   "testes/unidade/sw.test.js",
   "testes/versoes/M01.U01.v2.js",
   "testes/versoes/M01.U01.v3.js",
+  "testes/versoes/M01.U01.v31.js",
   "vendor/LEIA-ME.md",
   "vendor/LICENCA-lucide-ISC-MIT.txt",
   "vendor/LICENCA-tailwindcss-MIT.txt"

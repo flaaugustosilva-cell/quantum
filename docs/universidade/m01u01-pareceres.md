@@ -235,3 +235,21 @@ telas; não executou o app. Referências em vigor: Currículo, Metodologias e Gu
 **Pendente:** sessão observada no celular (tempo, desistências, dúvidas), Android sem internet, experiência com copo de
 verdade, leitura das perguntas por iniciantes, etimologias em português e o vídeo de Simons. As figuras e a reescrita ainda
 não passaram por nova avaliação externa.
+
+## 14. Releitura da trilha e piloto v3.2 (23/12/2026)
+
+Pedido do Flavio: ver se a trilha do Módulo 1 e da unidade 1 faz sentido. Releitura do Claude, junto com os achados E1 a E5
+da revisão de pedagogia. Não é avaliação externa.
+
+- **Módulo:** a ordem U01 a U08 se sustenta (perceber, saber, argumentar, pesar evidências, investigar, modelar, história,
+  limites). Só a U01 tem trilha; a U02 a U08 ainda não foram escritas neste formato.
+- **Objetivo 2 (E1):** nenhuma tarefa principal pedia explicar atenção e experiência. Entrou na etapa 6.
+- **Repetição:** a etapa 4 perguntava se a seta estava no meio logo depois de a pessoa pô-la no meio. Saiu. "Defesa" e
+  "objeção" viraram uma pergunta; no laboratório, duas perguntas repetidas saíram. De 18 para 15 respostas escritas.
+- **Explicação antes da tentativa (E3):** nas partes 3 e 4 da aula ela vem depois da resposta. Na parte 2 a definição continua
+  antes, porque a pergunta precisa dela.
+- **Exemplos para comparar (E4):** em seis respostas, só depois de confirmar.
+- **Caso repetido (E5):** o exercício trocou a "forma escura". O diagnóstico e a aula ainda usam casos parecidos.
+- **Revisar (E2):** cartões novos só até a unidade em estudo.
+
+A etapa 2 explica a luz antes da experiência da etapa 5, como no Guia v1.4. O palpite é pedido antes das duas.

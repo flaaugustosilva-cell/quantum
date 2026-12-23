@@ -2,10 +2,11 @@
 
 Treinada só com pares (frase, comando) — por exemplo ("Busca artigos sobre grafeno.",
 "artigos grafeno") —, a TEIA aprende sozinha:
-- o comando: primeiro as palavras próprias de um comando (vistas só nele no treino, cada uma valendo
-  o número de frases diferentes em que apareceu); se elas não decidem, os pedaços próprios de quatro
-  letras do classificador da v106. Os dois são treinados com o argumento trocado por '#', para que
-  um tema do treino não vire pista de comando;
+- o comando: cada palavra conhecida reparte um voto entre os comandos em que apareceu, pelo número
+  de frases diferentes do treino (palavra de um comando só vale mais); a decisão é conferida pelos
+  pedaços próprios de quatro letras do classificador da v106, e se os dois discordam a resposta é
+  "não sei". Os dois aprendem com o argumento trocado por '#', para que um tema do treino não vire
+  pista de comando;
 - onde fica o argumento: a palavra que vem logo antes dele em cada comando ("sobre", "link",
   "arquivo"...), as palavras da moldura de cada comando e a forma dos argumentos (só letras, ou
   letras e algarismos);
@@ -24,6 +25,7 @@ CONVERSA = 'conversa'
 BORDA = '.,;:!?'
 MINIMO_PROPRIOS = 2
 MARGEM = 2
+MARGEM_PALAVRAS = 0.5
 MINIMO_CONHECIDO = 0.6
 
 
@@ -113,19 +115,22 @@ class Interprete:
                 return i
         return None
 
-    def _decidir(self, frase):
-        """O comando com mais apoio de palavras próprias (vistas só nele; cada uma vale o número de
-        frases diferentes do treino em que apareceu); se elas não decidem, o comando com mais
-        pedaços próprios de quatro letras, com pelo menos MINIMO_PROPRIOS e folga de MARGEM."""
-        palavras_proprias = Counter()
+    def _pelas_palavras(self, frase):
+        """Cada palavra conhecida reparte um voto entre os comandos em que apareceu, na proporção
+        das frases diferentes do treino; vence quem somar mais, com folga de MARGEM_PALAVRAS."""
+        votos = Counter()
         for p, _ in palavras(frase):
             donos = self.donos.get(_baixo(p), {})
-            if len(donos) == 1:
-                (comando, frases), = donos.items()
-                palavras_proprias[comando] += len(frases)
-        topo = palavras_proprias.most_common(2)
-        if topo and (len(topo) == 1 or topo[0][1] > topo[1][1]):
-            return topo[0][0]
+            total = sum(len(f) for f in donos.values())
+            for comando, frases in donos.items():
+                votos[comando] += len(frases) ** 2 / total
+        topo = votos.most_common(2)
+        segundo = topo[1][1] if len(topo) > 1 else 0
+        if not topo or topo[0][1] - segundo < MARGEM_PALAVRAS:
+            return None
+        return topo[0][0]
+
+    def _pelos_pedacos(self, frase):
         cont = self.classificador.contagem
         classes = list(self.classificador.classes)
         proprios = Counter()
@@ -138,6 +143,13 @@ class Interprete:
         if not topo or topo[0][1] < MINIMO_PROPRIOS or topo[0][1] - segundo < MARGEM:
             return None
         return topo[0][0]
+
+    def _decidir(self, frase):
+        """Decide pelas palavras e confere pelos pedaços: se os dois decidem e discordam, não sei."""
+        a, b = self._pelas_palavras(frase), self._pelos_pedacos(frase)
+        if a is not None and b is not None and a != b:
+            return None
+        return a if a is not None else b
 
     def _argumento(self, comando, ps):
         """O trecho logo depois de uma palavra aprendida, feito de palavras com forma aprendida."""

@@ -9,6 +9,7 @@ TREINO = [
     ('Busca na web sobre vulcões ativos.', 'pesquisar vulcões ativos'),
     ('Procura na Wikipédia sobre abelhas.', 'wikipedia abelhas'),
     ('Procura na Wikipédia sobre buracos negros.', 'wikipedia buracos negros'),
+    ('O que a Wikipédia diz sobre fotossíntese?', 'wikipedia fotossíntese'),
     ('Cria uma nota chamada compras.', 'criar nota compras'),
     ('Cria uma nota chamada metas do ano.', 'criar nota metas do ano'),
     ('Confere o arquivo foto3.jpg da pasta Downloads.', 'conferir arquivo foto3.jpg'),
@@ -70,6 +71,16 @@ class TestInterprete(unittest.TestCase):
 
     def test_argumento_maior_que_o_do_treino_e_nao_sei(self):
         self.assertIsNone(self.m.interpretar('Procura na Wikipédia sobre reciclagem de plástico.'))
+
+    def test_palavra_repartida_vale_menos(self):
+        # "computador" está em duas frases de sistema; "agora" numa só de status: vence sistema.
+        m = Interprete(TREINO + [('Qual modelo você usa agora?', 'status'), ('Mostra o seu status.', 'status')])
+        self.assertEqual(m._pelas_palavras('Me mostra o computador agora.'), 'sistema')
+
+    def test_palavras_e_pedacos_discordando_e_nao_sei(self):
+        self.m._pelas_palavras = lambda frase: 'versao'
+        self.m._pelos_pedacos = lambda frase: 'sistema'
+        self.assertIsNone(self.m._decidir('qualquer coisa'))
 
     def test_bytes_modelo_pequeno(self):
         self.assertLess(self.m.bytes_modelo(), 20000)

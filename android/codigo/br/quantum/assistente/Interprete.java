@@ -18,10 +18,11 @@ public final class Interprete {
     private static final Map<String, Integer> NUMEROS = Map.ofEntries(
             Map.entry("um", 1), Map.entry("uma", 1), Map.entry("dois", 2), Map.entry("duas", 2), Map.entry("tres", 3),
             Map.entry("quatro", 4), Map.entry("cinco", 5), Map.entry("seis", 6), Map.entry("sete", 7), Map.entry("oito", 8),
-            Map.entry("nove", 9), Map.entry("dez", 10), Map.entry("onze", 11), Map.entry("doze", 12), Map.entry("quinze", 15),
+            Map.entry("nove", 9), Map.entry("dez", 10), Map.entry("onze", 11), Map.entry("doze", 12), Map.entry("treze", 13), Map.entry("quatorze", 14), Map.entry("catorze", 14), Map.entry("quinze", 15),
+            Map.entry("dezesseis", 16), Map.entry("dezessete", 17), Map.entry("dezoito", 18), Map.entry("dezenove", 19),
             Map.entry("vinte", 20), Map.entry("trinta", 30), Map.entry("quarenta", 40), Map.entry("cinquenta", 50));
-    private static final String NUM = "(\\d{1,4}|(?:vinte|trinta|quarenta|cinquenta) e (?:uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)|"
-            + String.join("|", NUMEROS.keySet()) + ")";
+    private static final String NUM = "(\\d{1,4}|(?:(?:vinte|trinta|quarenta|cinquenta) e (?:uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)|"
+            + String.join("|", NUMEROS.keySet()) + ")\\b)";
 
     private static final String CORTESIA = "^(?:(?:ei|oi|ola|ok|por favor|quantum|voce pode|pode|poderia|quero que voce)[ ,]+)+";
     private static final Pattern DURACAO = Pattern.compile("\\b" + NUM + " ?(horas?|h|minutos?|min|segundos?|s)\\b( e meia)?");
@@ -40,6 +41,23 @@ public final class Interprete {
             + "(.+?)(?:\\s*:\\s*|\\s*,\\s*(?:(?:dizendo|falando)(?:\\s+que(?!\\s+(?:horas?|dia)))?[\\s:]+)?|\\s+(?:dizendo|falando)(?:\\s+que(?!\\s+(?:horas?|dia)))?[\\s:]+|\\s+que(?!\\s+(?:horas?|dia))\\s+)(.+)$", Pattern.DOTALL);
     private static final Pattern RESPOSTA_VAZIA = Pattern.compile(RESPONDA + "[^?]{1,60}$");
     private static final int MAX_RESPOSTA = 1000;
+
+    /** Somado ao dia da semana (1 = segunda) em {@link Pedido#dias}. */
+    static final int DIA_DA_SEMANA = 100;
+    private static final List<String> SEMANA = List.of("segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo");
+    private static final Pattern DAQUI = Pattern.compile("\\b(?:em|daqui a|daqui) (?:(meia hora)\\b|" + NUM + " ?(?:(horas?|h)(?: ?(?:e )?(?:(meia)|(\\d{1,2})(?: ?(?:minutos?|min))?|"
+            + NUM + " (?:minutos?|min)))?|(minutos?|min)|(dias?))\\b)");
+    /** Hora no meio de texto livre. Grupos: 1 "às", 2 número, 3 "h", 4 e 5 minutos, 6 período. */
+    private static final Pattern RELOGIO = Pattern.compile("\\b(?:(as|pras|a) )?(meio dia|meia noite|" + NUM.substring(1, NUM.length() - 1) + ")(?: ?(horas?\\b|h(?![a-z])|:))?"
+            + "(?:(?<=[h:]) ?(\\d{2})\\b| (?:e )?(meia\\b(?! noite)|\\d{2}\\b(?= minutos|$| d[ae] )|" + String.join("\\b|", NUMEROS.keySet()) + "\\b(?= minutos|$| d[ae] )))?"
+            + "(?: minutos)?(?: (?:da|de|a) (manha|tarde|noite|madrugada)\\b)?");
+    /** O que eu não sei marcar: datas, repetição e tempos longos. Não pode virar outra hora em silêncio. */
+    private static final Pattern NAO_SEI = Pattern.compile("\\b(?:dia (?:primeiro|" + NUM + ")|(?:semana|mes|ano) que vem|proxim[oa]s?|tod[oa]s? (?:o |a |os |as )?(?:dias?|semanas?|mes(?:es)?|manhas?|tardes?|noites?|segundas?|tercas?|quartas?|quintas?|sextas?|sabados?|domingos?)"
+            + "|cada|diariamente|semanalmente|mensalmente|\\d+ em \\d+|(?:em|daqui a|daqui) " + NUM + " (?:segundos?|semanas?|mes|meses|anos?)"
+            + "|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\\b");
+    /** "Segunda via" e "quinta parcela" não são dia da semana. */
+    private static final Pattern DIA = Pattern.compile("\\b(?:(sabado|domingo)|(segunda|terca|quarta|quinta|sexta)(?: feira\\b|(?=$| as | a | pras | ao | de manha| \\d|,)))");
+    private static final int MAX_LEMBRETE = 200;
 
     /** Tira acentos e pontuação solta, passa para minúsculas. Mantém ":" (horas). */
     static String normalizar(String t) {
@@ -83,6 +101,23 @@ public final class Interprete {
 
         if (n.matches("(?:(?:quero|vou|vamos|bora) )?(?:estudar|continuar (?:os |meus |os meus )?estudos|continuar estudando)(?: agora| hoje)?"
                 + "|(?:(?:abr(?:ir|e|a)|ir (?:para|pra)|entrar na) )?(?:o |a |na |minha |meu )?(?:app (?:da )?)?(?:universidade(?: pessoal)?|meus estudos|trilha(?: de aprendizagem)?)")) return Pedido.de(Tipo.ESTUDAR);
+
+        if (n.matches("(?:(?:ver|veja|mostr(?:ar?|e)|list(?:ar?|e)|quais(?: sao)?) )?(?:os |meus |os meus )?lembretes")) return Pedido.de(Tipo.LEMBRETES_VER);
+        m = Pattern.compile("^(?:apag(?:ar?|ue)|cancel(?:ar?|e)|remov(?:er?|a)|tir(?:ar?|e)|exclu(?:ir?|a)) ((?:todos )?(?:os )?(?:meus )?lembretes|(?:o |meu |o meu )?lembrete(?:(?: (?:de|do|da|para|pra))? (.+))?)$").matcher(n);
+        if (m.find()) return m.group(2) == null && !m.group(1).endsWith("s") ? falta("Qual lembrete? Diga uma palavra dele, por exemplo: apagar o lembrete do remédio.") : Pedido.de(Tipo.LEMBRETES_APAGAR, m.group(2) == null ? "" : m.group(2));
+        String lembrar = depois(bruto, "(?:me\\s+(?:lembr(?:ar?|e)|avis(?:ar?|e))|lembr(?:ar?|e)(?:-me)?|(?:cri(?:ar?|e)\\s+)?(?:um\\s+)?lembrete)(?:\\s*:|(?:\\s+(?:de|do|da|que|para|pra)\\b)?)");
+        if (lembrar != null) {
+            Pedido p = lembrete(lembrar);
+            // "Lembra da nossa conversa?" é pergunta; só "me lembre de..." sem hora merece o "para quando?".
+            if (p.tipo != Tipo.FALTA || !(bruto.endsWith("?") || n.startsWith("lembra "))) return p;
+        }
+
+        m = Pattern.compile("^(?:(?:o que|que) (?:eu )?(?:tenho|tem)(?: (?:marcado|agendado|para fazer|pra fazer))?(?: (?:na|em) (?:minha )?agenda)?|(?:(?:ver|veja|mostr(?:ar?|e)|ler?|leia|qual(?: e)?|como esta) )?(?:a |minha |a minha |os |meus |os meus )?(?:agenda|compromissos))"
+                + "(?: (?:de|da|do|para|pra|nesta|na))?(?: (hoje|amanha|depois de amanha|(?:esta |essa |minha )?semana|(?:proximos )?7 dias))?(?: na (?:minha )?agenda)?$").matcher(n);
+        if (m.find() && (m.group(1) != null || n.contains("agenda") || n.contains("compromisso") || n.contains("marcado"))) {
+            String d = m.group(1) == null ? "hoje" : m.group(1);
+            return Pedido.de(Tipo.AGENDA_VER, d.equals("amanha") ? 1 : d.startsWith("depois") ? 2 : 0, d.contains("semana") || d.contains("dias") ? 7 : 1);
+        }
 
         m = AVISOS.matcher(n);
         if (m.find()) {
@@ -154,6 +189,76 @@ public final class Interprete {
         if (!m.find()) return null;
         String r = m.group(1).replaceAll("[.!?\\s]+$", "").trim();
         return r.isEmpty() ? null : r;
+    }
+
+    private static Pedido lembrete(String texto) {
+        String n = normalizar(texto);
+        if (texto.length() > MAX_LEMBRETE) return falta("O lembrete ficou longo demais (até " + MAX_LEMBRETE + " letras).");
+        if (NAO_SEI.matcher(n).find() || texto.matches("(?s).*\\d/\\d.*")) {
+            return falta("Só sei marcar para hoje, amanhã, depois de amanhã, um dia da semana ou daqui a um tempo, e uma vez só. Para outra data, use: agendar dentista.");
+        }
+        Matcher m = DAQUI.matcher(n);
+        if (m.find()) {
+            int[] h = relogio(m.replaceFirst(" "));
+            if (m.find()) return duvida();
+            m.reset();
+            m.find();
+            if (m.group(8) != null && h != null) {
+                int dias = numero(m.group(2));
+                return h.length == 0 || dias >= DIA_DA_SEMANA ? duvida() : new Pedido(Tipo.LEMBRAR, texto, h[0], h[1], dias);
+            }
+            if (h != null) return duvida();
+            long s = 1800;
+            if (m.group(1) == null) {
+                int v = numero(m.group(2));
+                String min = m.group(5) != null ? m.group(5) : m.group(6);
+                s = m.group(3) != null ? v * 3600L + (m.group(4) != null ? 1800 : min == null ? 0 : numero(min) * 60L) : v * (m.group(7) != null ? 60L : 86400L);
+            }
+            return s < 60 || s > 366L * 86400 ? falta("Diga um tempo entre 1 minuto e 1 ano.") : new Pedido(Tipo.LEMBRAR, texto, -1, (int) s, 0);
+        }
+        int[] h = n.contains("daqui") ? null : relogio(n);
+        if (h == null) return falta("Para quando? Por exemplo: me lembre de tomar o remédio às 15h, ou: em 20 minutos.");
+        if (h.length == 0) return duvida();
+        int dias = -1;
+        m = DIA.matcher(n);
+        while (m.find()) {
+            int d = DIA_DA_SEMANA + 1 + SEMANA.indexOf(m.group(1) != null ? m.group(1) : m.group(2));
+            if (dias >= 0 && dias != d) return falta("Marco um dia por vez. Por exemplo: me lembre de sair sexta às 8h.");
+            dias = d;
+        }
+        if (n.contains("depois de amanha")) dias = 2;
+        else if (n.matches(".*\\bamanha\\b.*")) dias = 1;
+        else if (n.matches(".*\\bhoje\\b.*")) dias = 0;
+        return new Pedido(Tipo.LEMBRAR, texto, h[0], h[1], dias);
+    }
+
+    private static Pedido duvida() { return falta("Achei mais de uma hora nessa frase. Diga só a hora do lembrete, por exemplo: me lembre da reunião às 15h."); }
+
+    /** A hora dita num texto livre: {hora, minuto}, null se não há, vazio se há mais de uma. "As 3 contas" não é hora. */
+    private static int[] relogio(String n) {
+        int[] certa = null;
+        int[] fraca = null;
+        Matcher m = RELOGIO.matcher(n);
+        while (m.find()) {
+            String g = m.group(2);
+            String min = m.group(4) != null ? m.group(4) : m.group(5);
+            boolean nome = g.startsWith("mei");
+            boolean clara = nome || m.group(3) != null && (!m.group(3).equals(":") || min != null) || m.group(6) != null || m.group(1) != null && "meia".equals(min);
+            if (!clara && (m.group(1) == null || !n.substring(m.end()).matches("(?:$| (?:de|para|pra|que|hoje|amanha|depois|e meia|segunda|terca|quarta|quinta|sexta|sabado|domingo)\\b).*"))) continue;
+            int h = g.equals("meio dia") ? 12 : g.equals("meia noite") ? 0 : numero(g);
+            int mi = min == null ? 0 : min.equals("meia") ? 30 : numero(min);
+            String p = m.group(6);
+            if (p != null && (p.equals("tarde") || p.equals("noite")) && h >= 1 && h < 12) h += 12;
+            else if (p != null && (p.equals("noite") || p.equals("madrugada")) && h == 12) h = 0;
+            if (h > 23 || mi > 59) continue;
+            int[] x = {h, mi};
+            if (clara) {
+                if (certa != null && !java.util.Arrays.equals(certa, x)) return new int[0];
+                certa = x;
+            } else if (fraca != null && !java.util.Arrays.equals(fraca, x)) fraca = new int[0];
+            else fraca = x;
+        }
+        return certa != null ? certa : fraca;
     }
 
     private static Pedido timer(String n) {

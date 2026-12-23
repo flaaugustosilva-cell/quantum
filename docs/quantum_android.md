@@ -41,8 +41,9 @@ grande; impacto alto.
 | Voz | nenhuma: quem ouve é o serviço de voz do celular, que pode mandar o áudio ao fabricante dele | sim |
 | Ligar para um contato | nenhuma: o Android entrega só o contato tocado | sim |
 | Ser o assistente padrão | escolha do Flavio nas configurações | sim |
-| Ler a agenda, os contatos | permissão comum, pedida na hora | precisa do sim dele |
-| Lembretes do próprio QUANTUM | mostrar notificações | precisa do sim dele |
+| Ler a agenda | permissão comum, pedida na hora | na 0.7 |
+| Ler os contatos | permissão comum, pedida na hora | precisa do sim dele |
+| Lembretes do próprio QUANTUM | mostrar notificações (pedida na hora); alarme na hora certa e aviso de que o celular ligou (automáticas) | na 0.7 |
 | Ler o texto da tela, só ao chamar | ser o assistente padrão; telas protegidas não aparecem | sim |
 | Ver, resumir, abrir e limpar notificações | acesso especial **restrito** | na 0.2, depois que ele libera |
 | Ler SMS | permissão **restrita** (Android 15) | precisa do sim dele |
@@ -80,14 +81,22 @@ O botão "Estudar" abre a Universidade no App instalado pelo Chrome, ou no Chrom
 Uma janela dentro do app teria armazenamento separado e começaria do zero. Unir tudo numa tela só continua dependendo de levar
 o progresso pela conta ou por "Salvar cópia".
 
+## Lembretes e agenda (0.7)
+
+- Lembrete só nasce depois do "Fazer", com o dia e a hora no cartão. Toca uma vez, como aviso do QUANTUM, e volta a ser
+  marcado se o celular reiniciar. Até 50 lembretes. Não repete e não aceita data como "dia 25": nesses casos ele explica.
+- Se os avisos estiverem desligados na hora, o lembrete fica guardado e aparece num cartão quando o app abrir.
+- Agenda: lida só quando o Flavio pergunta, mostrada só na tela. Não é gravada, falada em voz alta nem enviada à IA.
+- Forçar a parada do app silencia os lembretes até ele ser aberto de novo: é regra do Android.
+
 ## O que sai e o que fica no celular
 
 - Sai só para a ponte, depois do cartão: a pergunta e, se houver, o texto da tela ou das notificações mostrado no cartão ou as trocas anteriores
   da conversa.
   E-mail, telefone, CPF, cartão e senha evidentes são barrados. É uma rede de proteção, não garantia.
 - Ação do Android leva o texto ao app escolhido (pesquisa e rota vão para o buscador e o mapa).
-- **Gravado no celular:** o endereço da ponte, a chave do aparelho (cofre do Android, não exportável), quantas vezes uma
-  atualização foi recusada e, até instalar, o instalador baixado. Conversa, texto da tela, notificações,
+- **Gravado no celular:** o endereço da ponte, a chave do aparelho (cofre do Android, não exportável), os lembretes que ainda não tocaram, quantas
+  vezes uma atualização foi recusada e, até instalar, o instalador baixado. Conversa, texto da tela, notificações,
   perguntas e histórico não são gravados. O backup do Android está desligado para o app.
 - Esta é uma gravação nova feita pelo código: entra na lista de parada e só vale com o sim do Flavio ao juntar.
 

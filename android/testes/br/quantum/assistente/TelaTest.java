@@ -340,6 +340,111 @@ public class TelaTest {
         assertEquals(Aparelho.UNIVERSIDADE, i.getDataString());
     }
 
+    private static List<org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm> alarmes() {
+        return shadowOf((android.app.AlarmManager) RuntimeEnvironment.getApplication().getSystemService(android.content.Context.ALARM_SERVICE)).getScheduledAlarms();
+    }
+
+    private static org.robolectric.shadows.ShadowNotificationManager avisador() {
+        return shadowOf((android.app.NotificationManager) RuntimeEnvironment.getApplication().getSystemService(android.content.Context.NOTIFICATION_SERVICE));
+    }
+
+    @Test public void lembreteSoNasceDoFazerETocaUmaVez() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        abrir(new Intent());
+        pedir("me lembre de tomar água em 20 minutos");
+        assertTrue(cartao(), cartao().contains("tomar água"));
+        assertEquals(0, Lembretes.todos(c).size());
+        tela.findViewById(R.id.fazer).performClick();
+        assertTrue(ultima(), ultima().startsWith("Lembrete criado"));
+        assertEquals(1, alarmes().size());
+        int id = Lembretes.todos(c).get(0).id;
+        Intent toque = new Intent(c, Lembretes.Toca.class).putExtra("id", id);
+        new Lembretes.Toca().onReceive(c, toque);
+        new Lembretes.Toca().onReceive(c, toque);
+        assertEquals(1, avisador().size());
+        assertEquals("tomar água em 20 minutos", avisador().getAllNotifications().get(0).extras.getString("android.text"));
+        assertEquals(0, Lembretes.todos(c).size());
+    }
+
+    @Test public void lembreteVoltaDepoisDeReiniciarEApaga() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        long agora = System.currentTimeMillis();
+        assertTrue(Lembretes.criar(c, agora + 600_000, "remédio"));
+        assertTrue(Lembretes.criar(c, agora - 1000, "vencido"));
+        for (Lembretes.Lembrete l : Lembretes.todos(c)) c.getSystemService(android.app.AlarmManager.class).cancel(android.app.PendingIntent.getBroadcast(c, l.id, new Intent(c, Lembretes.Toca.class), android.app.PendingIntent.FLAG_IMMUTABLE));
+        assertEquals(0, alarmes().size());
+        new Lembretes.Religa().onReceive(c, new Intent(Intent.ACTION_BOOT_COMPLETED));
+        assertEquals(1, alarmes().size());
+        assertEquals(1, avisador().size());
+        abrir(new Intent());
+        pedir("apagar o lembrete do remédio");
+        assertEquals(1, Lembretes.todos(c).size());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(0, Lembretes.todos(c).size());
+        assertEquals(0, alarmes().size());
+    }
+
+    @Test public void semAvisosOLembreteNaoSePerde() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        avisador().setNotificationsEnabled(false);
+        Lembretes.criar(c, System.currentTimeMillis() - 1000, "remédio");
+        new Lembretes.Toca().onReceive(c, new Intent().putExtra("id", Lembretes.todos(c).get(0).id));
+        assertEquals(0, avisador().size());
+        abrir(new Intent());
+        assertTrue(cartao(), cartao().contains("remédio"));
+        assertEquals("fica guardado até ele ver", 1, Lembretes.todos(c).size());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(0, Lembretes.todos(c).size());
+        abrir(new Intent());
+        pedir("me lembre de sair em 5 minutos");
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals("sem avisos não cria", 0, Lembretes.todos(c).size());
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            tela.onRequestPermissionsResult(7, new String[1], new int[] {android.content.pm.PackageManager.PERMISSION_DENIED});
+            assertTrue(ultima(), ultima().contains("Nada foi criado"));
+            tela.onRequestPermissionsResult(7, new String[1], new int[] {android.content.pm.PackageManager.PERMISSION_GRANTED});
+            assertTrue(ultima(), ultima().contains("Peça de novo"));
+            abrir(new Intent());
+            pedir("me lembre de sair em 5 minutos");
+            tela.findViewById(R.id.fazer).performClick();
+            tela.onRequestPermissionsResult(7, new String[1], new int[] {android.content.pm.PackageManager.PERMISSION_GRANTED});
+            assertEquals(1, Lembretes.todos(c).size());
+        }
+    }
+
+    /** Agenda de mentira, com as colunas que o app pede. */
+    public static final class AgendaFalsa extends android.content.ContentProvider {
+        static Object[][] eventos = {};
+        @Override public boolean onCreate() { return true; }
+        @Override public android.database.Cursor query(android.net.Uri u, String[] col, String s, String[] a, String o) {
+            assertTrue(u.toString(), u.toString().matches("content://com.android.calendar/instances/when/\\d+/\\d+"));
+            android.database.MatrixCursor m = new android.database.MatrixCursor(col);
+            for (Object[] e : eventos) m.addRow(e);
+            return m;
+        }
+        @Override public String getType(android.net.Uri u) { return null; }
+        @Override public android.net.Uri insert(android.net.Uri u, android.content.ContentValues v) { throw new AssertionError(); }
+        @Override public int delete(android.net.Uri u, String s, String[] a) { throw new AssertionError(); }
+        @Override public int update(android.net.Uri u, android.content.ContentValues v, String s, String[] a) { throw new AssertionError(); }
+    }
+
+    @Test public void agendaPedePermissaoEMostraSoODia() throws Exception {
+        java.time.LocalDate d = java.time.LocalDate.of(2026, 12, 23);
+        long j = d.toEpochDay() + 2440588;
+        long nove = d.atTime(9, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        AgendaFalsa.eventos = new Object[][] {{"Feriado", nove, 1, j, j, null, 1, null, null}, {"Ontem", nove, 1, j - 1, j - 1, null, 1, 1, 0}, {"Dentista", nove, 0, j, j, "Centro", 1, 1, 1}, {null, nove, 0, j + 1, j + 1, "", 1, 1, 0},
+                {"Escondido", nove, 0, j, j, "", 0, 1, 0}, {"Cancelado", nove, 0, j, j, "", 1, 2, 0}, {"Recusado", nove, 0, j, j, "", 1, 1, 2}};
+        Robolectric.setupContentProvider(AgendaFalsa.class, "com.android.calendar");
+        String t = Agenda.ler(RuntimeEnvironment.getApplication(), d, 1);
+        assertTrue(t, t.contains("• dia inteiro: Feriado") && t.contains("• 09:00: Dentista, em Centro"));
+        assertFalse(t, t.contains("Ontem") || t.contains("Escondido") || t.contains("Cancelado") || t.contains("Recusado") || t.contains("sem título"));
+        assertTrue(Agenda.ler(RuntimeEnvironment.getApplication(), d, 7).contains("(sem título)"));
+        abrir(new Intent());
+        pedir("o que tenho hoje?");
+        assertTrue(cartao(), cartao().contains("não gravo nem envio"));
+    }
+
     @Test public void resumoCanceladoNaoAcompanhaAPerguntaSeguinte() {
         ligarIa();
         liberarAvisos();

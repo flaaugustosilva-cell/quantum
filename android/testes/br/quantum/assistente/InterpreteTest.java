@@ -14,6 +14,57 @@ public class InterpreteTest {
         for (String f : frases) assertEquals(f, esperado, p(f).tipo);
     }
 
+    @Test public void lembretesEAgenda() {
+        Object[][] l = {{"me lembre de tomar o remédio às 15h", 15, 0, -1, "tomar o remédio às 15h"}, {"Me lembra que tenho reunião amanhã às 9h30", 9, 30, 1, "tenho reunião amanhã às 9h30"},
+                {"lembrar de ligar para a Ana em 20 minutos", -1, 1200, 0, "ligar para a Ana em 20 minutos"}, {"lembrete: pagar a conta sexta às 8h", 8, 0, 105, "pagar a conta sexta às 8h"},
+                {"me lembre daqui a meia hora de sair", -1, 1800, 0, "daqui a meia hora de sair"}, {"me avise às 7h da noite", 19, 0, -1, "às 7h da noite"}};
+        for (Object[] x : l) {
+            Pedido q = p((String) x[0]);
+            assertEquals((String) x[0], Tipo.LEMBRAR, q.tipo);
+            assertEquals((String) x[0], x[1], q.a);
+            assertEquals((String) x[0], x[2], q.b);
+            assertEquals((String) x[0], x[3], q.dias);
+            assertEquals(x[4], q.texto);
+        }
+        Object[][] h = {{"daqui a 1 hora e 20 minutos de sair", -1, 4800, 0}, {"em 1h30 de sair", -1, 5400, 0}, {"em 2 horas e meia", -1, 9000, 0}, {"em uma hora", -1, 3600, 0}, {"daqui a 2 dias às 9h", 9, 0, 2},
+                {"de ir a uma reunião às 15h", 15, 0, -1}, {"de buscar as duas crianças às 17h", 17, 0, -1}, {"de pagar as 3 contas às 15h", 15, 0, -1}, {"de sair às dezoito horas", 18, 0, -1},
+                {"de sair às dezenove", 19, 0, -1}, {"amanhã às 8 à noite", 20, 0, 1}, {"de sair à uma e meia da tarde", 13, 30, -1}, {"de sair às 8", 8, 0, -1}, {"às 8 de ligar", 8, 0, -1},
+                {"de pagar a segunda via do boleto às 15h", 15, 0, -1}, {"da reunião segunda-feira às 9:15", 9, 15, 101}, {"da feira no domingo ao meio-dia", 12, 0, 107}, {"de sair às 9 e meia", 9, 30, -1},
+                {"de sair às 10 horas e 15 minutos", 10, 15, -1}, {"de ver o jogo sábado às 21h", 21, 0, 106}};
+        for (Object[] x : h) {
+            Pedido q = p("me lembre " + x[0]);
+            assertEquals(x[0] + " " + q.texto, Tipo.LEMBRAR, q.tipo);
+            assertEquals((String) x[0], x[1], q.a);
+            assertEquals((String) x[0], x[2], q.b);
+            assertEquals((String) x[0], x[3], q.dias);
+        }
+        for (String x : new String[] {"daqui a 2 semanas de ligar", "daqui a 3 meses", "daqui a um mês", "daqui a 10 segundos", "de segunda a sexta às 8h", "dia primeiro às 8h", "dia vinte e cinco às 8h",
+                "de 8 em 8 horas do remédio", "de sair às 8h ou às 9h", "de pagar as 3 contas", "de ir a uma festa", "todas as segundas às 8h"}) tipo(Tipo.FALTA, "me lembre " + x);
+        tipo(Tipo.PERGUNTA, "lembra qual é a capital da França?", "lembra da nossa conversa?", "avise as meninas que cheguei");
+        assertEquals(18, p("alarme às dezoito horas").a);
+        tipo(Tipo.FALTA, "apagar o lembrete");
+        assertEquals("", p("apagar lembretes").texto);
+        tipo(Tipo.FALTA, "me lembre de comprar pão", "me lembre dia 25 às 8h de ligar", "me lembre todo dia às 8h do remédio", "me lembre do dentista 25/12 às 8h", "me lembre da prova semana que vem às 8h");
+        tipo(Tipo.LEMBRETES_VER, "lembretes", "ver os lembretes", "meus lembretes");
+        tipo(Tipo.LEMBRETES_APAGAR, "apagar o lembrete do remédio", "cancelar todos os lembretes");
+        assertEquals("remedio", p("apagar o lembrete do remédio").texto);
+        tipo(Tipo.AGENDA_VER, "o que tenho hoje?", "agenda de amanhã", "minha agenda", "ver a agenda da semana", "o que eu tenho marcado amanhã", "meus compromissos de hoje", "o que tenho na agenda");
+        assertEquals(1, p("agenda de amanhã").a);
+        assertEquals(7, p("agenda da semana").b);
+        tipo(Tipo.AGENDA, "agendar dentista amanhã às 15h", "agenda dentista amanhã às 15h");
+        tipo(Tipo.PERGUNTA, "o que tem na salada caesar?", "o que tem", "o que é um lembrete?");
+    }
+
+    @Test public void quandoOLembreteToca() {
+        java.time.ZonedDateTime quarta = java.time.ZonedDateTime.of(2026, 12, 23, 10, 0, 0, 0, java.time.ZoneId.of("America/Sao_Paulo"));
+        String[][] c = {{"às 15h", "2026-12-23T15:00"}, {"às 9h", "2026-12-24T09:00"}, {"amanhã às 9h", "2026-12-24T09:00"}, {"sexta às 8h", "2026-12-25T08:00"},
+                {"quarta às 8h", "2026-12-30T08:00"}, {"quarta às 11h", "2026-12-23T11:00"}, {"em 20 minutos", "2026-12-23T10:20"}, {"em 2 dias", "2026-12-25T10:00"}};
+        for (String[] x : c) {
+            assertEquals(x[0], x[1], java.time.Instant.ofEpochMilli(Lembretes.quando(p("me lembre de sair " + x[0]), quarta)).atZone(quarta.getZone()).toLocalDateTime().toString());
+        }
+        assertEquals(-1, Lembretes.quando(p("me lembre de sair hoje às 9h"), quarta));
+    }
+
     @Test public void leituras() {
         tipo(Tipo.HORA, "Que horas são?", "que dia é hoje");
         tipo(Tipo.BATERIA, "bateria", "Como está a bateria?", "quanto tenho de bateria");

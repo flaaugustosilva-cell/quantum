@@ -11,6 +11,10 @@ public final class Pedido {
         AVISOS_VER, AVISOS_RESUMIR, AVISOS_ABRIR, AVISOS_LIMPAR,
         // Responde uma conversa pela notificação dela: "quem" diz a conversa, "texto" vai exatamente como foi dito.
         RESPONDER,
+        // Lembretes do próprio QUANTUM. Em LEMBRAR, a = hora e b = minuto; a = -1 quer dizer "daqui a b segundos".
+        LEMBRAR, LEMBRETES_VER, LEMBRETES_APAGAR,
+        // Lê a agenda do celular: a = daqui a quantos dias começa, b = quantos dias.
+        AGENDA_VER,
         // Pede o toque em "Fazer" e sai do aparelho, para a ponte.
         PERGUNTA,
         // Entendeu a intenção, mas falta um dado.

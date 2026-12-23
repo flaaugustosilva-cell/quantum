@@ -7,6 +7,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -58,6 +59,9 @@ public final class TelaAssistente extends Activity {
     private static long ultimaBusca;
     private static volatile boolean emUso;
     private Runnable aoCancelar;
+    private static final int PEDIR_PERMISSAO = 7;
+    private Runnable permitido;
+    private String negado;
     /** Até esta hora, "Fazer" não responde. */
     private long liberaEm;
     // Saiu só para falar ou escolher um contato: ele já volta, então não é hora de instalar.
@@ -192,11 +196,114 @@ public final class TelaAssistente extends Activity {
         if (p.soLeitura()) quantum(aparelho.ler(p));
         else if (p.tipo == Pedido.Tipo.PERGUNTA) proporPergunta(p.texto, anexo);
         else if (p.tipo == Pedido.Tipo.RESPONDER || p.tipo.name().startsWith("AVISOS_")) avisos(p);
+        else if (p.tipo == Pedido.Tipo.LEMBRAR) lembrar(p);
+        else if (p.tipo == Pedido.Tipo.LEMBRETES_VER) mostrarLembretes();
+        else if (p.tipo == Pedido.Tipo.LEMBRETES_APAGAR) apagarLembretes(p);
+        else if (p.tipo == Pedido.Tipo.AGENDA_VER) agenda(p);
         else {
             Aparelho.Acao a = aparelho.preparar(p);
             if (a == null) quantum("Não achei um app com o nome \"" + p.texto + "\".");
             else propor(a.descricao, () -> quantum(aparelho.executar(p, a)));
         }
+    }
+
+    private void lembrar(Pedido p) {
+        long quando = Lembretes.quando(p, java.time.ZonedDateTime.now());
+        if (quando < 0) {
+            quantum("Essa hora já passou hoje. Diga outra hora ou \"amanhã\".");
+            return;
+        }
+        propor("Criar um lembrete para " + Lembretes.dia(quando) + ":\n\n" + p.texto + "\n\nFica gravado só neste celular até tocar.", () -> comAvisos(() -> {
+            if (quando <= System.currentTimeMillis()) quantum("A hora passou enquanto o cartão estava aberto. Nada foi criado.");
+            else if (Lembretes.criar(this, quando, p.texto)) quantum("Lembrete criado para " + Lembretes.dia(quando) + ".");
+            else quantum("Não consegui criar. O limite é de " + Lembretes.MAX + " lembretes: apague algum e tente de novo.");
+        }));
+    }
+
+    /** Sem poder avisar, um lembrete não serve: pede a permissão antes de criar. */
+    private void comAvisos(Runnable r) {
+        if (Lembretes.podeAvisar(this)) r.run();
+        else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            pedirPermissao(android.Manifest.permission.POST_NOTIFICATIONS, r, "Sem a permissão de avisos o lembrete não apareceria. Nada foi criado. Para liberar: Configurações, Apps, QUANTUM, Notificações.");
+        } else quantum("Os avisos do QUANTUM estão desligados, e o lembrete não apareceria. Nada foi criado. Para ligar: Configurações, Apps, QUANTUM, Notificações.");
+    }
+
+    private void pedirPermissao(String qual, Runnable depois, String senao) {
+        permitido = depois;
+        negado = senao;
+        requestPermissions(new String[] {qual}, PEDIR_PERMISSAO);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int pedido, String[] quais, int[] respostas) {
+        super.onRequestPermissionsResult(pedido, quais, respostas);
+        Runnable r = permitido;
+        permitido = null;
+        if (pedido != PEDIR_PERMISSAO) return;
+        if (r == null) {
+            quantum("O pedido se perdeu no meio do caminho. Nada foi feito. Peça de novo.");
+            return;
+        }
+        if (respostas.length > 0 && respostas[0] == PackageManager.PERMISSION_GRANTED) r.run();
+        else quantum(negado);
+    }
+
+    private static String linhasDe(List<Lembretes.Lembrete> l) {
+        StringBuilder s = new StringBuilder();
+        for (Lembretes.Lembrete x : l) s.append(s.length() == 0 ? "" : "\n").append(x);
+        return s.toString();
+    }
+
+    private void mostrarLembretes() {
+        List<Lembretes.Lembrete> l = Lembretes.todos(this);
+        if (l.isEmpty()) quantum("Nenhum lembrete marcado.");
+        else linha("QUANTUM", linhasDe(l));
+    }
+
+    private void apagarLembretes(Pedido p) {
+        List<Lembretes.Lembrete> saem = new ArrayList<>();
+        String alvo = Interprete.normalizar(p.texto);
+        for (Lembretes.Lembrete l : Lembretes.todos(this)) if ((" " + Interprete.normalizar(l.texto) + " ").contains(alvo.isEmpty() ? "" : " " + alvo + " ")) saem.add(l);
+        if (saem.isEmpty()) {
+            quantum(p.texto.isEmpty() ? "Nenhum lembrete marcado." : "Nenhum lembrete com \"" + p.texto + "\". Diga \"ver os lembretes\" para conferir.");
+            return;
+        }
+        proporSemFalar("Apagar " + (saem.size() == 1 ? "este lembrete" : "estes " + saem.size() + " lembretes") + ":\n\n" + linhasDe(saem), () -> {
+            for (Lembretes.Lembrete l : saem) Lembretes.tirar(this, l.id);
+            quantum("Apagado.");
+        });
+    }
+
+    private void agenda(Pedido p) {
+        if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
+            propor("O Android vai perguntar se o QUANTUM pode ver a sua agenda. Eu só olho quando você pedir, mostro só na tela, e não gravo nem envio nada dela.",
+                    () -> pedirPermissao(android.Manifest.permission.READ_CALENDAR, () -> mostrarAgenda(p), "Sem essa permissão não vejo a agenda. Para liberar depois: Configurações, Apps, QUANTUM, Permissões."));
+        } else mostrarAgenda(p);
+    }
+
+    private void mostrarAgenda(Pedido p) {
+        Context c = getApplicationContext();
+        int minha = geracao;
+        fundo.execute(() -> {
+            String t = Agenda.ler(c, java.time.LocalDate.now().plusDays(p.a), p.b);
+            principal.post(() -> {
+                if (isDestroyed() || minha != geracao) return;
+                if (t == null) quantum("Não consegui ler a agenda agora.");
+                else if (t.isEmpty()) quantum("Nada na agenda " + (p.b > 1 ? "nos próximos 7 dias." : p.a == 0 ? "hoje." : p.a == 1 ? "amanhã." : "depois de amanhã."));
+                // Só na tela: compromissos não são lidos em voz alta, porque pode haver gente por perto.
+                else linha("QUANTUM", t);
+            });
+        });
+    }
+
+    /** O que venceu com os avisos desligados. Só sai da lista quando ele toca em "Fazer". */
+    private void mostrarPerdidos() {
+        List<Lembretes.Lembrete> l = Lembretes.perdidos(this);
+        if (l.isEmpty() || confirmar != null || anexo != null || permitido != null) return;
+        proporSemFalar("Estes lembretes passaram com os avisos do QUANTUM desligados:\n\n" + linhasDe(l) + "\n\nToque em \"Fazer\" para tirar da lista. Para voltar a avisar: Configurações, Apps, QUANTUM, Notificações.", () -> {
+            for (Lembretes.Lembrete x : l) Lembretes.tirar(this, x.id);
+            quantum("Tirei da lista.");
+        });
     }
 
     private void avisos(Pedido p) {
@@ -575,7 +682,7 @@ public final class TelaAssistente extends Activity {
     private void instalarSePronto() {
         File f = atualizacao;
         PowerManager energia = (PowerManager) getSystemService(POWER_SERVICE);
-        if (f == null || ocupado || esperandoRetorno || confirmar != null || anexo != null || isChangingConfigurations()
+        if (f == null || ocupado || esperandoRetorno || permitido != null || confirmar != null || anexo != null || isChangingConfigurations()
                 || !energia.isInteractive() || entrada.getText().length() > 0 || (!atualizacaoPedida && conversa.anteriores() > 0)) return;
         long versao = versaoPronta;
         atualizacao = null;
@@ -681,6 +788,8 @@ public final class TelaAssistente extends Activity {
             });
             aoCancelar = () -> Atualizador.pedirToque(null);
         }
+        Lembretes.religar(this);
+        mostrarPerdidos();
     }
 
     @Override

@@ -4,7 +4,7 @@
   "era": 2,
   "repositorio": "quantum, pasta teia/",
   "branch": "claude/project-thread-27cddo",
-  "base": "38c0542",
+  "base": "2dc9398",
   "autorizacao": {
     "por": "Flavio",
     "data": "2026-12-23T03:01:03Z",
@@ -12,29 +12,29 @@
     "escopo": "v108 (escrita de todas as formas), v109 (leitura coerente) e v110 (problema completo), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar nem publicar",
     "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
   },
-  "versao_concluida": 109,
-  "proxima_versao": 110,
-  "fase": "lote",
-  "status": "em_andamento",
+  "versao_concluida": 110,
+  "proxima_versao": 111,
+  "fase": "lote encerrado",
+  "status": "parado: duas versões negativas seguidas (v109 e v110)",
   "candidatos_usados": 2,
   "protocolo": {
-    "caminho": "auditoria109/PROTOCOLO.md",
-    "commit": "0e19fa0",
-    "adendo": "515c67c"
+    "caminho": "auditoria110/PROTOCOLO.md",
+    "commit": "b9544dc",
+    "adendo": "8d9b9c9"
   },
   "candidato": {
-    "caminho": "teia1090.py",
-    "commit": "e8636f4",
-    "sha256": "d76bb9270d4fbe17433ac67bb5a3b80300670592b9b80e1549cb88538099e6da",
-    "primeiro": "cb75d81"
+    "caminho": "teia1100.py",
+    "commit": "09b8ca9",
+    "sha256": "b2e53a74ee01cf26067cc72778eecb53e16f3a8b08286a322871ee7d1cb11a8c",
+    "primeiro": "b1c9d29"
   },
   "portao_tecnico": "aprovado",
-  "portao_cientifico": "reprovado nos dois candidatos: 2º com 94,4% de acerto (91,9/100/91,4 por condição) e 5,6% de erro calado; meta 91,7% por condição e erro ≤ 3%",
-  "testes_nativos_aprovados": 352,
-  "testes_python_aprovados": 346,
+  "portao_cientifico": "reprovado nos dois candidatos: 2º com 92,9% de respostas certas (90,0/95,8/92,8 por condição), 0% de erro calado, empatado com v109+v108",
+  "testes_nativos_aprovados": 358,
+  "testes_python_aprovados": 352,
   "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria109/RELATORIO.md",
-  "proxima_acao": "v110: problema completo, da pergunta à resposta em português; se falhar, o lote para",
+  "ultimo_relatorio": "auditoria110/RELATORIO.md",
+  "proxima_acao": "lote encerrado; nova versão exige nova autorização do Flavio",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -168,9 +168,25 @@
       "candidatos_usados": 1,
       "portao_cientifico": "aprovado: 100% de frases certas nas três formas, 0% de erro calado",
       "ultimo_relatorio": "auditoria108/RELATORIO.md"
+    },
+    "109": {
+      "protocolo": {
+        "caminho": "auditoria109/PROTOCOLO.md",
+        "commit": "0e19fa0",
+        "adendo": "515c67c"
+      },
+      "candidato": {
+        "caminho": "teia1090.py",
+        "commit": "e8636f4",
+        "sha256": "d76bb9270d4fbe17433ac67bb5a3b80300670592b9b80e1549cb88538099e6da",
+        "primeiro": "cb75d81"
+      },
+      "candidatos_usados": 2,
+      "portao_cientifico": "reprovado nos dois candidatos: 2º com 94,4% de acerto (91,9/100/91,4 por condição) e 5,6% de erro calado; meta 91,7% por condição e erro ≤ 3%",
+      "ultimo_relatorio": "auditoria109/RELATORIO.md"
     }
   },
-  "resultados_negativos_seguidos": 1,
+  "resultados_negativos_seguidos": 2,
   "lote_anterior": {
     "autorizacao": {
       "por": "Flavio",

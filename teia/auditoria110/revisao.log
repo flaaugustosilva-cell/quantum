@@ -1,0 +1,3 @@
+bruto-candidato1.json acerto por condição: [73.6, 75.0, 75.6] erro calado: 0.0 portões: {'1_acerto_11_de_12': False, '2_erro_calado_3': True, '3_sem_obsoleta': True, '4_utilidade': False, '5_controle': True, '6_custo': True}
+bruto.json acerto por condição: [90.0, 95.8, 92.8] erro calado: 0.0 portões: {'1_acerto_11_de_12': False, '2_erro_calado_3': True, '3_sem_obsoleta': True, '4_utilidade': False, '5_controle': True, '6_custo': True}
+problemas: nenhum

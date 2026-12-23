@@ -97,3 +97,6 @@ Autorizada pelo Flavio só para esta versão e encerrada com os portões cumprid
 
 - v108: aprovada; escrita de todas as formas de resposta. [Relatório](auditoria108/RELATORIO.md).
 - v109: negativa por pouco (94,4%, erro calado 5,6%); leitura com coerência. [Relatório](auditoria109/RELATORIO.md).
+- v110: negativa sem resposta errada (92,9%); problema completo. [Relatório](auditoria110/RELATORIO.md).
+
+**Lote encerrado em 23/12/2026** por duas negativas seguidas (v109 e v110). Saldo: v108 aprovada (escrita, 100%); v109 e v110 perto da meta (94,4% e 92,9%). A TEIA já vai da pergunta à resposta em português num problema da aula de ondas, sem tokens e sem erro calado na v110. Para continuar: aplicar o apoio por parte a todas as partes da leitura (papel, grandeza e fator), tratar palavras de moldura e só então ampliar para outras aulas. Qualquer versão nova exige nova autorização.

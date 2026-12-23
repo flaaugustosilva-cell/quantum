@@ -15,7 +15,7 @@ pessoas bem melhor que a TEIA atual, cabendo num computador fraco?
 
 ## Dados
 
-MASSIVE 1.1, português de Portugal, CC BY 4.0 (`dados_abertos/LEIA-ME.md`): 11.514 pedidos de treino,
+MASSIVE 1.1, português de Portugal, CC BY 4.0 (`textos_publicos/LEIA-ME.md`): 11.514 pedidos de treino,
 2.033 de validação e 2.974 de teste, divisões oficiais, 60 intenções. **É a primeira prova da Era II que não
 foi escrita por quem fez o modelo.** O teste oficial só é lido por `avaliar.py`. Declarado: antes, vi uma
 frase do teste (a primeira do arquivo) e a contagem das intenções somando as três divisões; 199 frases do

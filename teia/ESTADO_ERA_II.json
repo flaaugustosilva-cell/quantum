@@ -1,223 +1,275 @@
 {
-  "schema": 1,
-  "projeto": "QUANTUM-Teia-Cognitiva",
-  "era": 2,
-  "repositorio": "quantum, pasta teia/",
-  "branch": "claude/project-thread-27cddo",
-  "base": "2dc9398",
-  "autorizacao": {
+ "schema": 1,
+ "projeto": "QUANTUM-Teia-Cognitiva",
+ "era": 2,
+ "repositorio": "quantum, pasta teia/",
+ "branch": "claude/project-thread-27cddo",
+ "base": "2dc9398",
+ "autorizacao": {
+  "por": "Flavio",
+  "data": "2026-12-23T06:28:42Z",
+  "texto": "Autorizar v117 a v121 (cartão de decisão); a v116 vem dos pedidos dele de 06:24 e 06:26 UTC",
+  "escopo": "treinar sozinha com português natural: textos públicos de licença livre, só em teia/, nada no QUANTUM nem no main",
+  "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
+ },
+ "versao_concluida": 116,
+ "proxima_versao": 117,
+ "fase": "lote v117 a v121",
+ "status": "v116 aprovada: 82,8% no teste oficial do MASSIVE pt-PT (TEIA anterior 45,3%), 230 KB, 0,06 ms",
+ "candidatos_usados": 1,
+ "protocolo": {
+  "caminho": "auditoria116/PROTOCOLO.md",
+  "commit": "36f7f32"
+ },
+ "candidato": {
+  "caminho": "teia1160.py",
+  "commit": "36f7f32",
+  "sha256": "1ec9db2e9621a2ece5661731866cc2f5f33a4e50ca1b31da3aefa8d86cd5553a",
+  "nota": "depois da medição mudou só o caminho da pasta de textos; prova refeita com respostas iguais"
+ },
+ "portao_tecnico": "aprovado",
+ "portao_cientifico": "aprovado em todos os portões no primeiro candidato",
+ "testes_nativos_aprovados": 406,
+ "testes_python_aprovados": 400,
+ "testes_python_ignorados": 6,
+ "ultimo_relatorio": "auditoria116/RELATORIO.md",
+ "proxima_acao": "v117: tirar os detalhes do pedido (data, hora, nome, lugar)",
+ "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
+ "versoes_anteriores": {
+  "101": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-22T05:37:07Z",
+    "escopo": "somente a v101, em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
+    "limite": "uma versão, no máximo dois candidatos; publicar o relatório e parar"
+   },
+   "base": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
+   "protocolo": {
+    "caminho": "auditoria101/PROTOCOLO.md",
+    "commit": "126900e2e5aa9d994424ce9a495d6631c7af793a"
+   },
+   "candidato": {
+    "caminho": "teia1010.py",
+    "commit": "fb28c0ec1d380cf69bc3d9d36ea9c52219fa2a41",
+    "sha256": "a5fee0e69006954234c96961c888b10945b656af39973efe0c28fc5e4445a4e6"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado, com ganho concentrado em Retomada e falhas em Aninhada e Espelho",
+   "ultimo_relatorio": "auditoria101/RELATORIO.md"
+  },
+  "102": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-22T17:36:52Z",
+    "texto": "Sim, autorizo a v102",
+    "escopo": "somente a v102, em teia/, para atacar os erros que a v101 comete sem avisar; não cobre main, publicação nem v103",
+    "limite": "uma versão, no máximo dois candidatos; publicar o relatório e parar"
+   },
+   "base": "52f4babc9a00223873b46a1e7c6a310769e405d4",
+   "protocolo": {
+    "caminho": "auditoria102/PROTOCOLO.md",
+    "commit": "87e86ebb07227d9988f6610c2c4ebcda4c1360c1"
+   },
+   "candidato": {
+    "caminho": "teia1020.py",
+    "commit": "dfb354c7ced3844d058592431423e3f31209b6a2",
+    "sha256": "78bbee2e73221db20290c6c12a14863389b9ce8b4d5e0be0a45c5c2cd6015791"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado: erros silenciosos de 17,0% para 2,4%; falha em Diferentes e mais respostas \"não sei\"",
+   "ultimo_relatorio": "auditoria102/RELATORIO.md"
+  },
+  "103": {
+   "protocolo": {
+    "caminho": "auditoria103/PROTOCOLO.md",
+    "commit": "76e76a6f6d52ec8e253cb178ea07e5883d3ea853"
+   },
+   "candidato": {
+    "caminho": "teia1030.py",
+    "commit": "a04e9aaeace6de253c65a6b78218bf7e4b70dabc",
+    "sha256": "7a908f97c975db5d9f57a46a593430b74a40d3be8f26f827aeab4aaecf4eb8c7"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "reprovado no portão 2: erro calado de 11,2% com 120 textos (limite 3%); os outros cinco aprovados",
+   "ultimo_relatorio": "auditoria103/RELATORIO.md"
+  },
+  "104": {
+   "protocolo": {
+    "caminho": "auditoria104/PROTOCOLO.md",
+    "commit": "3ad3c0bf7774b57d56ad50a67e1201b6fe796729"
+   },
+   "candidato": {
+    "caminho": "teia1040.py",
+    "commit": "953bb2750bb396a8fb12ccd72ff51c36e8e20a63",
+    "sha256": "d488d5bdaa72514cf6777909ab72fe9bd1db403d071f91a3d8b824778867eed7"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado: 95,7% de acerto e 1,8% de erro calado em seis gramáticas retidas",
+   "ultimo_relatorio": "auditoria104/RELATORIO.md"
+  },
+  "105": {
+   "protocolo": {
+    "caminho": "auditoria105/PROTOCOLO.md",
+    "commit": "de7b236"
+   },
+   "candidato": {
+    "caminho": "teia1050.py",
+    "commit": "bb23813",
+    "sha256": "eced09c8ac03255c7de609e46648f4b665dafa3b40c06b1b46fb0720112100d4",
+    "nota": "f768a4e parou com '²' antes de qualquer número; corrigido"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado: 97,5% de acerto e 0,0% de erro calado em dois domínios retidos; par do Plano Mestre 30/30",
+   "ultimo_relatorio": "auditoria105/RELATORIO.md"
+  },
+  "106": {
+   "protocolo": {
+    "caminho": "auditoria106/PROTOCOLO.md",
+    "commit": "d832036",
+    "adendo": "edde24c"
+   },
+   "candidato": {
+    "caminho": "teia1060.py",
+    "commit": "ba8bf11",
+    "sha256": "bc43914baca678ed7b0fe6351f8d88473fc6b64c574319e9bff5380c3f125e94",
+    "primeiro": "7d461bf"
+   },
+   "candidatos_usados": 2,
+   "portao_cientifico": "reprovado nos dois candidatos: 61,9% de acerto e 0% de erro calado (1º); 81,3% e 18,7% (2º); meta 11 em 12 por condição",
+   "ultimo_relatorio": "auditoria106/RELATORIO.md"
+  },
+  "107": {
+   "protocolo": {
+    "caminho": "auditoria107/PROTOCOLO.md",
+    "commit": "b61c4c3",
+    "adendo": "db26ba7"
+   },
+   "candidato": {
+    "caminho": "teia1070.py",
+    "commit": "db26ba7",
+    "sha256": "f918451f9e94e66eeaee6870880788e0d73b32e4b0920c0f328cc708d330f5ae",
+    "primeiro": "a96081e"
+   },
+   "candidatos_usados": 2,
+   "portao_cientifico": "reprovado nos dois candidatos: 2º com 96,1% (valor), 96,1% (premissa) e 63,3% (falta), 0% de erro calado; meta 11 em 12 por forma",
+   "ultimo_relatorio": "auditoria107/RELATORIO.md"
+  },
+  "108": {
+   "protocolo": {
+    "caminho": "auditoria108/PROTOCOLO.md",
+    "commit": "75af81f"
+   },
+   "candidato": {
+    "caminho": "teia1080.py",
+    "commit": "2d118e2",
+    "sha256": "a161843ca58e93c2c9c95f920d3b61f05c84b099052bd780910c67f657b7c4b5"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado: 100% de frases certas nas três formas, 0% de erro calado",
+   "ultimo_relatorio": "auditoria108/RELATORIO.md"
+  },
+  "109": {
+   "protocolo": {
+    "caminho": "auditoria109/PROTOCOLO.md",
+    "commit": "0e19fa0",
+    "adendo": "515c67c"
+   },
+   "candidato": {
+    "caminho": "teia1090.py",
+    "commit": "e8636f4",
+    "sha256": "d76bb9270d4fbe17433ac67bb5a3b80300670592b9b80e1549cb88538099e6da",
+    "primeiro": "cb75d81"
+   },
+   "candidatos_usados": 2,
+   "portao_cientifico": "reprovado nos dois candidatos: 2º com 94,4% de acerto (91,9/100/91,4 por condição) e 5,6% de erro calado; meta 91,7% por condição e erro ≤ 3%",
+   "ultimo_relatorio": "auditoria109/RELATORIO.md"
+  },
+  "114": {
+   "protocolo": {
+    "caminho": "auditoria114/PROTOCOLO.md",
+    "commit": "d14ac77",
+    "correcao": "daaa097"
+   },
+   "candidato": {
+    "caminho": "teia1140.py",
+    "commit": "2a1586c",
+    "sha256": "8ca213b626d5eb7e4972444d1d399dda365db5045c1a07f9d3fbee49c8c8d8f3"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovado em todos os portões no primeiro candidato",
+   "ultimo_relatorio": "auditoria114/RELATORIO.md",
+   "nota": "errata no relatório: duas frases do teste estavam no treino; conclusão mantida"
+  },
+  "115": {
+   "protocolo": {
+    "caminho": "auditoria115/PROTOCOLO.md",
+    "commit": "e43c598"
+   },
+   "candidato": {
+    "caminho": "teia1150.py",
+    "commit": "7fbb5dc",
+    "sha256": "6ea56eb414b7"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "reprovado nos portões 1, 3 e 5: 3,8% de comandos indevidos (limite 1%); utilidade maior que a da v114 nas três condições",
+   "ultimo_relatorio": "auditoria115/ENCERRAMENTO.md"
+  }
+ },
+ "resultados_negativos_seguidos": 0,
+ "lotes_anteriores": [
+  {
+   "versoes": "v115",
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-23T06:19:09Z",
+    "texto": "Autorizar a v115 (cartão de decisão)",
+    "escopo": "reduzir o \"não sei\" sem aumentar os erros, só em teia/, sem rede",
+    "limite": "até duas tentativas"
+   },
+   "resultado": "negativa"
+  },
+  {
+   "versoes": "v114",
+   "autorizacao": {
     "por": "Flavio",
     "data": "2026-12-23T05:23:54Z",
     "texto": "Melhorar antes (v114) (cartão de decisão)",
     "escopo": "v114: ensinar a TEIA a ignorar palavras como \"por favor\" e \"preciso\", só em teia/, sem rede, nada no QUANTUM",
     "limite": "até duas tentativas; a v113 (ligação) exige novo pedido"
+   },
+   "resultado": "aprovada"
   },
-  "versao_concluida": 114,
-  "proxima_versao": 113,
-  "fase": "aguardando o Flavio",
-  "status": "v114 aprovada (+12,6 pontos de utilidade sobre a v111 com cortesia, 0,6% de comandos indevidos)",
-  "candidatos_usados": 1,
-  "protocolo": {
-    "caminho": "auditoria114/PROTOCOLO.md",
-    "commit": "d14ac77",
-    "correcao": "daaa097"
+  {
+   "versoes": "v111 e v112",
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-23T04:05:34Z",
+    "texto": "Autorizar v111 e v112 (cartão de decisão)",
+    "escopo": "v111 (pedido em português para comando do QUANTUM) e v112 (perguntas sobre o próprio QUANTUM), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar, publicar nem a v113 (ligação)",
+    "limite": "até dois candidatos por versão; a v113 exige novo pedido"
+   },
+   "resultado": "as duas negativas, sem resposta errada nos segundos candidatos"
   },
-  "candidato": {
-    "caminho": "teia1140.py",
-    "commit": "2a1586c",
-    "sha256": "8ca213b626d5eb7e4972444d1d399dda365db5045c1a07f9d3fbee49c8c8d8f3"
+  {
+   "versoes": "v108 a v110",
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-23T03:01:03Z",
+    "texto": "Autorizar o lote v108 a v110 (cartão de decisão)",
+    "escopo": "v108 (escrita de todas as formas), v109 (leitura coerente) e v110 (problema completo), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar nem publicar",
+    "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
+   },
+   "resultado": "v108 aprovada; v109 e v110 negativas; encerrado por duas negativas seguidas"
   },
-  "portao_tecnico": "aprovado",
-  "portao_cientifico": "aprovado em todos os portões no primeiro candidato",
-  "testes_nativos_aprovados": 385,
-  "testes_python_aprovados": 379,
-  "testes_python_ignorados": 6,
-  "ultimo_relatorio": "auditoria114/RELATORIO.md",
-  "proxima_acao": "v113 (ligar ao QUANTUM só como sugestão, desligada por padrão) exige autorização do Flavio",
-  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
-  "versoes_anteriores": {
-    "101": {
-      "autorizacao": {
-        "por": "Flavio",
-        "data": "2026-12-22T05:37:07Z",
-        "escopo": "somente a v101, em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
-        "limite": "uma versão, no máximo dois candidatos; publicar o relatório e parar"
-      },
-      "base": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
-      "protocolo": {
-        "caminho": "auditoria101/PROTOCOLO.md",
-        "commit": "126900e2e5aa9d994424ce9a495d6631c7af793a"
-      },
-      "candidato": {
-        "caminho": "teia1010.py",
-        "commit": "fb28c0ec1d380cf69bc3d9d36ea9c52219fa2a41",
-        "sha256": "a5fee0e69006954234c96961c888b10945b656af39973efe0c28fc5e4445a4e6"
-      },
-      "candidatos_usados": 1,
-      "portao_cientifico": "aprovado, com ganho concentrado em Retomada e falhas em Aninhada e Espelho",
-      "ultimo_relatorio": "auditoria101/RELATORIO.md"
-    },
-    "102": {
-      "autorizacao": {
-        "por": "Flavio",
-        "data": "2026-12-22T17:36:52Z",
-        "texto": "Sim, autorizo a v102",
-        "escopo": "somente a v102, em teia/, para atacar os erros que a v101 comete sem avisar; não cobre main, publicação nem v103",
-        "limite": "uma versão, no máximo dois candidatos; publicar o relatório e parar"
-      },
-      "base": "52f4babc9a00223873b46a1e7c6a310769e405d4",
-      "protocolo": {
-        "caminho": "auditoria102/PROTOCOLO.md",
-        "commit": "87e86ebb07227d9988f6610c2c4ebcda4c1360c1"
-      },
-      "candidato": {
-        "caminho": "teia1020.py",
-        "commit": "dfb354c7ced3844d058592431423e3f31209b6a2",
-        "sha256": "78bbee2e73221db20290c6c12a14863389b9ce8b4d5e0be0a45c5c2cd6015791"
-      },
-      "candidatos_usados": 1,
-      "portao_cientifico": "aprovado: erros silenciosos de 17,0% para 2,4%; falha em Diferentes e mais respostas \"não sei\"",
-      "ultimo_relatorio": "auditoria102/RELATORIO.md"
-    },
-    "103": {
-      "protocolo": {
-        "caminho": "auditoria103/PROTOCOLO.md",
-        "commit": "76e76a6f6d52ec8e253cb178ea07e5883d3ea853"
-      },
-      "candidato": {
-        "caminho": "teia1030.py",
-        "commit": "a04e9aaeace6de253c65a6b78218bf7e4b70dabc",
-        "sha256": "7a908f97c975db5d9f57a46a593430b74a40d3be8f26f827aeab4aaecf4eb8c7"
-      },
-      "candidatos_usados": 1,
-      "portao_cientifico": "reprovado no portão 2: erro calado de 11,2% com 120 textos (limite 3%); os outros cinco aprovados",
-      "ultimo_relatorio": "auditoria103/RELATORIO.md"
-    },
-    "104": {
-      "protocolo": {
-        "caminho": "auditoria104/PROTOCOLO.md",
-        "commit": "3ad3c0bf7774b57d56ad50a67e1201b6fe796729"
-      },
-      "candidato": {
-        "caminho": "teia1040.py",
-        "commit": "953bb2750bb396a8fb12ccd72ff51c36e8e20a63",
-        "sha256": "d488d5bdaa72514cf6777909ab72fe9bd1db403d071f91a3d8b824778867eed7"
-      },
-      "candidatos_usados": 1,
-      "portao_cientifico": "aprovado: 95,7% de acerto e 1,8% de erro calado em seis gramáticas retidas",
-      "ultimo_relatorio": "auditoria104/RELATORIO.md"
-    },
-    "105": {
-      "protocolo": {
-        "caminho": "auditoria105/PROTOCOLO.md",
-        "commit": "de7b236"
-      },
-      "candidato": {
-        "caminho": "teia1050.py",
-        "commit": "bb23813",
-        "sha256": "eced09c8ac03255c7de609e46648f4b665dafa3b40c06b1b46fb0720112100d4",
-        "nota": "f768a4e parou com '²' antes de qualquer número; corrigido"
-      },
-      "candidatos_usados": 1,
-      "portao_cientifico": "aprovado: 97,5% de acerto e 0,0% de erro calado em dois domínios retidos; par do Plano Mestre 30/30",
-      "ultimo_relatorio": "auditoria105/RELATORIO.md"
-    },
-    "106": {
-      "protocolo": {
-        "caminho": "auditoria106/PROTOCOLO.md",
-        "commit": "d832036",
-        "adendo": "edde24c"
-      },
-      "candidato": {
-        "caminho": "teia1060.py",
-        "commit": "ba8bf11",
-        "sha256": "bc43914baca678ed7b0fe6351f8d88473fc6b64c574319e9bff5380c3f125e94",
-        "primeiro": "7d461bf"
-      },
-      "candidatos_usados": 2,
-      "portao_cientifico": "reprovado nos dois candidatos: 61,9% de acerto e 0% de erro calado (1º); 81,3% e 18,7% (2º); meta 11 em 12 por condição",
-      "ultimo_relatorio": "auditoria106/RELATORIO.md"
-    },
-    "107": {
-      "protocolo": {
-        "caminho": "auditoria107/PROTOCOLO.md",
-        "commit": "b61c4c3",
-        "adendo": "db26ba7"
-      },
-      "candidato": {
-        "caminho": "teia1070.py",
-        "commit": "db26ba7",
-        "sha256": "f918451f9e94e66eeaee6870880788e0d73b32e4b0920c0f328cc708d330f5ae",
-        "primeiro": "a96081e"
-      },
-      "candidatos_usados": 2,
-      "portao_cientifico": "reprovado nos dois candidatos: 2º com 96,1% (valor), 96,1% (premissa) e 63,3% (falta), 0% de erro calado; meta 11 em 12 por forma",
-      "ultimo_relatorio": "auditoria107/RELATORIO.md"
-    },
-    "108": {
-      "protocolo": {
-        "caminho": "auditoria108/PROTOCOLO.md",
-        "commit": "75af81f"
-      },
-      "candidato": {
-        "caminho": "teia1080.py",
-        "commit": "2d118e2",
-        "sha256": "a161843ca58e93c2c9c95f920d3b61f05c84b099052bd780910c67f657b7c4b5"
-      },
-      "candidatos_usados": 1,
-      "portao_cientifico": "aprovado: 100% de frases certas nas três formas, 0% de erro calado",
-      "ultimo_relatorio": "auditoria108/RELATORIO.md"
-    },
-    "109": {
-      "protocolo": {
-        "caminho": "auditoria109/PROTOCOLO.md",
-        "commit": "0e19fa0",
-        "adendo": "515c67c"
-      },
-      "candidato": {
-        "caminho": "teia1090.py",
-        "commit": "e8636f4",
-        "sha256": "d76bb9270d4fbe17433ac67bb5a3b80300670592b9b80e1549cb88538099e6da",
-        "primeiro": "cb75d81"
-      },
-      "candidatos_usados": 2,
-      "portao_cientifico": "reprovado nos dois candidatos: 2º com 94,4% de acerto (91,9/100/91,4 por condição) e 5,6% de erro calado; meta 91,7% por condição e erro ≤ 3%",
-      "ultimo_relatorio": "auditoria109/RELATORIO.md"
-    }
-  },
-  "resultados_negativos_seguidos": 0,
-  "lotes_anteriores": [
-    {
-      "versoes": "v111 e v112",
-      "autorizacao": {
-        "por": "Flavio",
-        "data": "2026-12-23T04:05:34Z",
-        "texto": "Autorizar v111 e v112 (cartão de decisão)",
-        "escopo": "v111 (pedido em português para comando do QUANTUM) e v112 (perguntas sobre o próprio QUANTUM), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar, publicar nem a v113 (ligação)",
-        "limite": "até dois candidatos por versão; a v113 exige novo pedido"
-      },
-      "resultado": "as duas negativas, sem resposta errada nos segundos candidatos"
-    },
-    {
-      "versoes": "v108 a v110",
-      "autorizacao": {
-        "por": "Flavio",
-        "data": "2026-12-23T03:01:03Z",
-        "texto": "Autorizar o lote v108 a v110 (cartão de decisão)",
-        "escopo": "v108 (escrita de todas as formas), v109 (leitura coerente) e v110 (problema completo), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar nem publicar",
-        "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
-      },
-      "resultado": "v108 aprovada; v109 e v110 negativas; encerrado por duas negativas seguidas"
-    },
-    {
-      "autorizacao": {
-        "por": "Flavio",
-        "data": "2026-12-22T21:34:21Z",
-        "texto": "Autorizar o lote v103 a v107 (cartão de decisão)",
-        "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
-        "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
-      },
-      "resultado": "encerrado por duas negativas seguidas (v106 e v107); aprovadas v104 e v105"
-    }
-  ]
+  {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-22T21:34:21Z",
+    "texto": "Autorizar o lote v103 a v107 (cartão de decisão)",
+    "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
+    "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
+   },
+   "resultado": "encerrado por duas negativas seguidas (v106 e v107); aprovadas v104 e v105"
+  }
+ ]
 }

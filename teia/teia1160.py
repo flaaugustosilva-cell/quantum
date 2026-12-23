@@ -21,7 +21,7 @@ from pathlib import Path
 import random
 import re
 
-ABERTOS = Path(__file__).resolve().parent / 'dados_abertos' / 'massive-pt-PT.tsv.gz'
+ABERTOS = Path(__file__).resolve().parent / 'textos_publicos' / 'massive-pt-PT.tsv.gz'
 RECEITA = {'palavras': True, 'pares': False, 'pulos': False, 'pedacos': [], 'inicio': 0,
            'folga': 1.0, 'voltas': 6, 'corte': 0.0}
 MARCA = re.compile(r'\[[^:\]]+ : ([^\]]*)\]')

@@ -115,3 +115,18 @@ Pedido do Flavio: primeiro implementar a TEIA no QUANTUM, depois na Universidade
 - v114: aprovada; palavras gerais aprendidas do treino e ignoradas (+12,6 pontos sobre a v111 com cortesia, 0,6% de erro). [Relatório](auditoria114/RELATORIO.md).
 
 Próximo passo: a v113 (o QUANTUM mostra a sugestão da TEIA, desligada por padrão, sem executar nada) pede autorização.
+
+### v115 (autorizada em 23/12/2026)
+
+- v115: negativa; entende mais, mas erra 3,8% (limite 1%). [Encerramento](auditoria115/ENCERRAMENTO.md).
+
+### v116 a v121: treinar sozinha com português natural (pedidos e cartão de 23/12/2026)
+
+Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Para se duas seguidas falharem.
+
+- v116: aprovada; estrutura leve de pesos com folga e ciclo autônomo, 82,8% em pedidos de pessoas. [Relatório](auditoria116/RELATORIO.md).
+- v117: tirar os detalhes do pedido (data, hora, nome, lugar).
+- v118: aprender com poucos exemplos e com a correção de quem usa.
+- v119: escrever frases naturais a partir do que entendeu.
+- v120: português do Brasil.
+- v121: os pedidos do QUANTUM com tudo isso junto.

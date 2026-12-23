@@ -60,8 +60,9 @@ test('sem internet: abre, estuda, guarda, treina mandarim, lê o caderno, fecha 
   r.modo = 'fora'; await ctx.setOffline(true);
   await p.reload();
   await p.click('.up-hero button');
-  await p.fill('#pc-c-u01-diagnostico-vejo', 'FICTICIO: resposta escrita sem internet');
-  await p.click('[data-es="pc-guardar"][data-v="u01-diagnostico:vejo"]');
+  for (let i = 0; i < 16; i++) await p.click('[data-es="dg-escolher"][data-v="nao-sei"]'); // diagnóstico do módulo
+  await p.click('[data-es="dg-concluir"]'); await p.click('[data-es="dg-seguir"]'); await p.click('.up-hero button');
+  await p.click('[data-es="pc-escolher"][data-v="u01-comeco:i1"][data-o="a"]');
   await p.click('#mode-switch [data-mode="idiomas"]');
   await p.click('[data-up-lang="zh"]');
   await p.locator('main button', { hasText: 'Como escrever' }).first().click();
@@ -75,7 +76,7 @@ test('sem internet: abre, estuda, guarda, treina mandarim, lê o caderno, fecha 
   await p.close();
   p = await ctx.newPage();
   await p.goto(r.url);
-  assert.match(await p.evaluate(() => localStorage.getItem('up_universidade_v1')), /resposta escrita sem internet/);
+  assert.match(await p.evaluate(() => localStorage.getItem('up_universidade_v1')), /"u01-comeco:i1":\{"primeira":"a"/);
   await preservados(p);
 }));
 

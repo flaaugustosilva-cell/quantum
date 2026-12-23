@@ -163,3 +163,13 @@ Defeitos achados, só na cópia portátil, e corrigidos: o aviso amarelo cobria 
 O Flavio abriu a página de teste no Android dele e respondeu "Está tudo funcionando". Foi pedido que percorresse a trilha
 e abrisse as 3 páginas de ilusão e o vídeo de Simons; ele não detalhou cada item. A reconferência do vídeo continua
 pendente até alguém registrar que assistiu até o fim.
+
+## 11. Piloto v3 em linguagem simples (22/12/2026)
+
+- Pedidos do Flavio: linguagem básica no início, avanço aos poucos, escrita e pensamento crítico crescentes, diagnóstico por
+  módulo inteiro e de alternativas.
+- O conteúdo científico é o da v2, já auditado. Os trechos densos foram mantidos sem mudança em "Mais a fundo". Os textos do
+  caminho principal foram simplificados pelo Claude, sem afirmação científica nova.
+- O texto de Baldo e Haddad passou de essencial a opcional na trilha (linguagem difícil para o começo). Na Biblioteca nada mudou.
+- **Pendente:** auditoria externa da reescrita e das 16 perguntas do diagnóstico; materiais simples em português (busca do
+  Flavio no Gemini). A v3 continua piloto.

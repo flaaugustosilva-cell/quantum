@@ -4,7 +4,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, abrirMais, liberarAte, FICTICIOS, MARCAS } = require('./apoio');
+const { servidor, abrirMais, liberarAte, ehPercurso, servirV2, comDiag, FICTICIOS, MARCAS } = require('./apoio');
 
 async function comApp(dados, corpo) {
   const srv = await servidor(); let nav;
@@ -12,12 +12,12 @@ async function comApp(dados, corpo) {
     nav = await chromium.launch();
     const p = await nav.newPage({ viewport: { width: 390, height: 844 } });
     const erros = []; p.on('pageerror', e => erros.push(e.message)); p.setDefaultTimeout(7000);
-    await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
+    await p.route('**/*', r => !r.request().url().startsWith(srv.url) ? r.abort() : ehPercurso(r.request().url()) ? servirV2(r) : r.continue());
     await p.addInitScript(ini => {
       if (sessionStorage.getItem('iniciado')) return;
       sessionStorage.setItem('iniciado', '1');
       for (const [k, v] of Object.entries(ini)) localStorage.setItem(k, JSON.stringify(v));
-    }, dados);
+    }, comDiag(dados));
     await p.goto(srv.url + '#estudar');
     await p.waitForFunction(() => window.__universidade && window.__trilha && window.__libras);
     await corpo(p);
@@ -37,11 +37,11 @@ test('Universidade: etapa bloqueada não abre com o toque e diz o que falta; abr
   await p.click(no('u01-diagnostico'));
   for (const c of ['vejo', 'explicacao', 'teste', 'nao-sei']) { await p.fill(`#pc-c-u01-diagnostico-${c}`, 'FICTICIO'); await p.click(`[data-es="pc-guardar"][data-v="u01-diagnostico:${c}"]`); }
   await p.click('[data-es="pc-feito"]');
-  assert.match(await p.textContent('.pc-passo > small'), /u01-aula/, 'concluir abre a seguinte');
+  assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-aula/, 'concluir abre a seguinte');
   await p.click('[data-es="pc-voltar"]');
   assert.equal(await p.locator('.tl-nos .tl-no[aria-disabled="true"]').count(), 5);
   await p.click(no('u01-diagnostico'));
-  assert.match(await p.textContent('.pc-passo > small'), /u01-diagnostico/, 'etapa concluída continua aberta');
+  assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-diagnostico/, 'etapa concluída continua aberta');
 }));
 
 test('Universidade: laboratório e aprofundamento também respeitam a ordem; recuperação fica sempre aberta', () => comApp(FICTICIOS, async p => {
@@ -52,7 +52,7 @@ test('Universidade: laboratório e aprofundamento também respeitam a ordem; rec
   const extras = p.locator('.tl-caminho details [data-es="pc-abrir"]');
   assert.equal(await extras.and(p.locator('[aria-disabled="true"]')).count(), 5, 'os cinco aprofundamentos');
   await p.click('[data-es="pc-abrir"][data-p="u01-rec-relato"]');
-  assert.match(await p.textContent('.pc-passo > small'), /u01-rec-relato/);
+  assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-rec-relato/);
   await liberarAte(p, 'u01-avaliacao');
   await p.click('[data-es="pc-voltar"]');
   assert.equal(await p.locator('#main-content [data-es="pc-abrir"][aria-disabled="true"]').count(), 0, 'com seis etapas feitas, tudo abre');

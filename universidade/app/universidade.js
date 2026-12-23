@@ -115,6 +115,7 @@
   // Unidade ativa (efetivamente em estudo): começa em M01.U01 e acompanha a trilha oficial. As outras ficam em Próximas.
   const atuais = () => UB ? UB.unidadesAtivas(BIB, S.trilhaAtiva) : ['M01.U01'];
   const enriquecer = m => UB ? UB.enriquecer(m, BIB, S.bibRestaurados) : Object.assign({ cat: '', destinos: (m.etapas || []).map(e => [e.split(':')[0], 'principal']), estado: 'ativo', pendencias: [], original: {} }, m);
+  let DG = null; // diagnóstico do módulo (app/diagnostico.js), quando existe
   let PC = null; // trilha interativa (app/percurso.js), criada depois do estado
   const etapaById = id => D.aulas.find(a => a.id === id);
   const etapaLabel = id => { const a = etapaById(id); return a ? `${a.aula} · ${a.etapa}` : ''; };
@@ -283,7 +284,7 @@
       </svg>
       <span class="up-label">Em estudo · ${esc(cod)}${st && st.piloto ? ' · Piloto' : ''}</span>
       <h2>${esc(doc.titulo)}</h2>
-      ${pos ? `<p class="up-posicao"><b>Etapa ${pos.etapa} de ${pos.total}</b> · ${pos.concluidas} concluída${pos.concluidas === 1 ? '' : 's'}</p>` : cont ? '<p class="up-posicao">Trilha em preparação. O conteúdo entra quando a curadoria for concluída.</p>' : ''}
+      ${st && st.diag ? '<p class="up-posicao"><b>Comece pelo diagnóstico do módulo.</b> Só toques, sem nota.</p>' : pos ? `<p class="up-posicao"><b>Etapa ${pos.etapa} de ${pos.total}</b> · ${pos.concluidas} concluída${pos.concluidas === 1 ? '' : 's'}</p>` : cont ? '<p class="up-posicao">Trilha em preparação. O conteúdo entra quando a curadoria for concluída.</p>' : ''}
       ${botao}
     </section>
     ${r.estado === 'divergente' ? `<div class="es-card"><b>Há uma divergência a confirmar.</b><ul><li>${esc(r.documentos)}</li><li>${esc(r.caderno)}</li></ul></div>` : ''}`;
@@ -674,6 +675,7 @@
   function viewTrilha() {
     return `${viewRetomada()}
       ${avisosTrilha()}
+      ${DG && PC ? DG.viewNo(PC.ativa().slice(0, 3)) : ''}
       ${PC ? PC.viewCaminho() : ''}
       <details class="es-card up-mais" ${maisAberto ? 'open' : ''}><summary>Mais${avisoCopia() ? ' <span class="es-badge es-b3">Cópia pendente</span>' : ''}<small>Progresso, plano do dia, outras unidades, materiais e cópia</small></summary>
         ${PC ? PC.viewAcompanhamentos() : ''}
@@ -1023,7 +1025,8 @@
     if (S.mode !== 'estudos') return;
     const main = document.getElementById('main-content');
     try {
-      main.innerHTML = S.tab === 'trilha' ? viewTrilha() : S.tab === 'percurso' ? (PC && PC.viewEtapa()) || viewTrilha()
+      if (DG && (S.tab !== 'percurso' || S.pcPasso)) DG.fechar();
+      main.innerHTML = S.tab === 'trilha' ? viewTrilha() : S.tab === 'percurso' ? (DG && DG.view()) || (PC && PC.viewEtapa()) || viewTrilha()
         : S.tab === 'exercicios' ? (S.exSub === 'revisar' ? '' : voltarTrilha()) + viewExercicios() : S.tab === 'aulas' ? voltarTrilha() + viewAulas() : S.tab === 'materiais' ? voltarTrilha() + viewMateriais() : viewCaderno();
       if (S.tab === 'aulas') mostrarAula(0);
     } catch (err) {
@@ -1089,7 +1092,8 @@
   if (window.UPPercurso) {
     const codigos = C.modulos.flatMap(m => [m.codigo].concat(m.unidades.map(u => u.codigo)));
     const catalogo = () => D.materiais.map(enriquecer);
-    PC = window.UPPercurso.criar({ S, esc, save, render, toast, toastSalvo, fmtDate, today, validIso, NIVEIS, nivelRank, VERIF, unidadeDoc, catalogo,
+    if (window.UPDiagnostico) DG = window.UPDiagnostico.criar({ S, esc, save, render, toast, today, unidadeDoc, codigos, irTrilha: () => irPara('percurso') });
+    PC = window.UPPercurso.criar({ diagPendente: p => !!DG && DG.pendente(p), abrirDiag: mod => DG.abrir(mod), S, esc, save, render, toast, toastSalvo, fmtDate, today, validIso, NIVEIS, nivelRank, VERIF, unidadeDoc, catalogo,
       unidadeAtiva: () => S.trilhaAtiva, definirAtiva: c => { if (unidadeDoc(c)) { S.trilhaAtiva = c; save(); } },
       opcoesValidacao: { codigos, catalogo: D.materiais.map(m => m.id) },
       modulo: () => C.modulos.find(m => m.codigo === ((PC && PC.continuar().cod) || 'M01').slice(0, 3)) || C.modulos[0] || { codigo: 'M01', unidades: [] },
@@ -1100,7 +1104,7 @@
   // Tela inicial do QUANTUM: onde o estudo parou (só código e título, sem respostas nem progresso) e o atalho para abrir.
   window.UPContinuar = Object.freeze({
     atual: () => { const c = PC && PC.lista().length ? PC.continuar().cod : null, d = c && unidadeDoc(c); return d ? Object.freeze({ codigo: c, titulo: d.titulo }) : null; },
-    abrir: () => { if (!PC || !PC.lista().length) return; const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('percurso'); }
+    abrir: () => { if (!PC || !PC.lista().length) return; irPara('percurso'); PC.abrirContinuar(); }
   });
 
   // ---------------------------------------------------------------- eventos
@@ -1120,6 +1124,7 @@
     if (S.mode !== 'estudos') return;
     const el = e.target.closest('[data-es]'); if (!el) return;
     const a = el.dataset.es, id = el.dataset.id, cod = S.unAberta;
+    if (a.startsWith('dg-')) { if (DG) DG.clique(el); return; }
     if (a.startsWith('pc-')) { if (PC) PC.clique(el); return; }
     if (a === 'mod') { S.modAberto = S.modAberto === el.dataset.v ? '' : el.dataset.v; save(); render(); }
     else if (a === 'abrir-un') { S.unAberta = el.dataset.v; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); }
@@ -1219,7 +1224,7 @@
     else if (a === 'hoje-ir') {
       const tipo = el.dataset.v, dev = revisoesDevidas();
       if (tipo === 'revisar') { if (dev.length && dev[0].trilha) irAcompanhamento(dev[0].cod); else if (dev.length) { S.unAberta = dev[0].cod; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); } else irPara('exercicios', 'revisar'); }
-      else if (tipo === 'aula' && PC && PC.lista().length) { const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('percurso'); }
+      else if (tipo === 'aula' && PC && PC.lista().length) { irPara('percurso'); PC.abrirContinuar(); }
       else if (tipo === 'aula') { S.unAberta = unidadeDoDia(); irPara('aulas'); mostrarAula([...main.querySelectorAll('[data-aula-un]')].findIndex(card => card.dataset.aulaUn === S.unAberta)); }
       else if (tipo === 'praticar' || tipo === 'atividades') irPara('exercicios', tipo);
       else if (tipo === 'idiomas') setMode('idiomas');

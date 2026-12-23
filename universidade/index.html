@@ -315,7 +315,7 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
     /* Piloto v2 de M01.U01 (21/12/2026): blocos da aula, consulta, pistas e rascunho automático */
     .pc-blocos { display: flex; flex-direction: column; gap: 10px; }
     .pc-bloco-aula { border-left:4px solid rgb(var(--lc7d2fe,199 210 254)); padding: 2px 0 2px 12px; }
-    .pc-bloco-aula .es-text { max-width: 68ch; line-height: 1.6; }
+    .pc-bloco-aula .es-text { max-width: 68ch; line-height: 1.6; margin: 0 0 10px; }
     .pc-bloco-lido { border-left-color:rgb(var(--l99f6e4,153 246 228)); }
     .pc-consulta details, .pc-pistas, .pc-tutor { margin-top: 4px; }
     .pc-fluxo { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
@@ -328,6 +328,13 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
       .pc-tab td { display: block; border:0; padding: 2px 0; } .pc-tab td::before { content: attr(data-rot) ': '; font-weight: 700; color:rgb(var(--t566479,86 100 121)); }
     }
     .pc-escolhida { border-color:#6366f1 !important; background:rgb(var(--feef2ff,238 242 255)) !important; color:rgb(var(--t3730a3,55 48 163)) !important; }
+    /* Diagnóstico do módulo e perguntas de toque (22/12/2026): opções uma embaixo da outra, largas para o dedo */
+    .dg-no { padding-bottom: 6px; }
+    .dg-pergunta { font-size: 1.15rem; line-height: 1.4; margin: 6px 0 10px; }
+    .dg-ops, .pc-toque .es-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 8px 0; }
+    .dg-op, .pc-toque .es-btn { min-height: 48px; text-align: left; justify-content: flex-start; white-space: normal; font-weight: 600; }
+    .pc-toque .es-btn { font-size: .95rem; }
+    .dg-resp { margin-top: 8px; }
     .pc-net { background:rgb(var(--feff6ff,239 246 255)); color:rgb(var(--t1e40af,30 64 175)); }
     .pc-rasc { align-self: center; }
     .pc-depois { background:rgb(var(--ff0fdfa,240 253 250)); border-radius:12px; padding: 8px 10px; }
@@ -768,7 +775,8 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="conteudo/unidades/M01.U02.js?v=1fd2b5be69"></script>
   <script src="conteudo/unidades/M01.U03.js?v=4331693a90"></script>
   <script src="conteudo/materiais-decisoes.js?v=07c9e94b47"></script>
-  <script src="conteudo/percursos/M01.U01.js?v=f4748b8d67"></script>
+  <script src="conteudo/percursos/M01.U01.js?v=41408c6bbf"></script>
+  <script src="conteudo/diagnosticos/M01.js?v=a4f1c389a0"></script>
   <script>
   (function () {
     'use strict';
@@ -2315,9 +2323,10 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="app/recomendacoes.js?v=a53d75138e"></script>
   <script src="app/libras.js?v=4a4a7cd4b3"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
-  <script src="app/percurso.js?v=8028042ef7"></script>
+  <script src="app/percurso.js?v=573af79907"></script>
+  <script src="app/diagnostico.js?v=c4468286dc"></script>
   <script src="app/conta.js?v=8e9b04923c"></script>
-  <script src="app/universidade.js?v=f3b3df7b9a"></script>
+  <script src="app/universidade.js?v=53c8d77dd5"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/acesso.js?v=5af1c94e89"></script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>

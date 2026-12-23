@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { servidor, abrirMais, liberarAte, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
+const { servidor, abrirMais, liberarAte, comDiag, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
 
 async function comApp(dados, corpo) {
   const srv = await servidor(); let nav;
@@ -19,7 +19,7 @@ async function comApp(dados, corpo) {
       if (sessionStorage.getItem('iniciado')) return;
       sessionStorage.setItem('iniciado', '1');
       for (const [k, v] of Object.entries(ini)) localStorage.setItem(k, JSON.stringify(v));
-    }, dados);
+    }, comDiag(dados));
     await p.goto(srv.url + '#estudar');
     await p.waitForFunction(() => window.__universidade && window.__trilha && window.UPQ);
     await corpo(p, srv);

@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { servidor, liberarAte, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
+const { servidor, liberarAte, ehPercurso, servirV2, comDiag, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
 
 const CAPT = process.env.CAPTURAS || '';
 async function abrir(nav, srv, { largura = 390, ini = FICTICIOS, hora = null, semQ = false } = {}) {
@@ -25,11 +25,12 @@ async function abrir(nav, srv, { largura = 390, ini = FICTICIOS, hora = null, se
     if (sessionStorage.getItem('iniciado')) return;
     sessionStorage.setItem('iniciado', '1');
     for (const [k, v] of Object.entries(dados)) localStorage.setItem(k, JSON.stringify(v));
-  }, ini);
+  }, comDiag(ini));
   await p.route('**/*', r => {
     const url = r.request().url();
     if (!url.startsWith(srv.url)) { externos.push(url); return r.abort(); }
     if (semQ && url.includes('app/consulta.js')) return r.abort();
+    if (ehPercurso(url)) return servirV2(r);
     return r.continue();
   });
   await p.goto(srv.url + '#estudar');
@@ -57,7 +58,7 @@ async function fazerAula(p, prefixo) {
     await guardar(p, 'u01-aula', blocos[i], `${prefixo}-${blocos[i]}`);
     if (i < 7) { assert.equal(await p.locator('[data-es="pc-bloco"]').count(), 1, 'botão do próximo bloco depois de responder'); await p.click('[data-es="pc-bloco"]'); }
   }
-  assert.match(await p.textContent('.pc-blocos'), /Bloco 8 de 8/);
+  assert.match(await p.textContent('.pc-blocos'), /Parte 8 de 8/);
   await guardar(p, 'u01-aula', 'explique', prefixo + '-EXPLIQUE');
   await feito(p);
 }
@@ -73,7 +74,7 @@ test('Perfil A (domínio esperado): percurso completo, resumo com evidências po
     for (const c of ['vejo', 'explicacao', 'teste', 'nao-sei']) await guardar(p, 'u01-diagnostico', c, 'A-DIAG-' + c);
     await feito(p);
     // Aula: blocos progressivos; o segundo bloco não aparece antes da resposta do primeiro
-    assert.match(await p.locator('.pc-passo > small').textContent(), /u01-aula/);
+    assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-aula/);
     assert.equal(await p.locator('.pc-bloco-aula').count(), 1);
     assert.equal(await p.locator('[data-es="pc-bloco"]').count(), 0);
     await foto(p, '02-aula-bloco-390');
@@ -98,7 +99,7 @@ test('Perfil A (domínio esperado): percurso completo, resumo com evidências po
     for (const c of ['sintese', 'atencao-experiencia', 'instrumento', 'mudaria', 'mudanca', 'duvida']) await guardar(p, 'u01-sintese', c, 'A-SINT-' + c);
     await feito(p);
     // Avaliação: sem pistas nem tutoria; resumo completo; tudo feito e o domínio continua NA
-    assert.match(await p.locator('.pc-passo > small').textContent(), /u01-avaliacao/);
+    assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-avaliacao/);
     assert.equal(await p.locator('[data-es="pc-pista"], [data-es="pc-pedido-q"]').count(), 0, 'avaliação independente sem pistas');
     assert.match(await p.textContent('#main-content'), /Avaliação independente: aqui não há pistas/);
     const resumo = await p.inputValue('.pc-resumo');
@@ -142,7 +143,7 @@ test('Perfil B (dificuldades): erros levam à recuperação; pistas viram ajudas
     await p.click('[data-es="pc-pista"][data-v="u01-diagnostico"]');
     let r = await reg(p);
     assert.equal(r.ajudas.length, 2); assert.equal(r.ajudas[0].origem, 'Pista do app'); assert.match(r.ajudas[1].texto, /^Pista 2 de 3/);
-    assert.match(await p.textContent('.pc-pistas'), /Mostrar pista 3 de 3/);
+    assert.match(await p.textContent('.pc-pistas'), /Ver dica 3 de 3/);
     await foto(p, '06-pistas-390');
     for (const c of ['vejo', 'explicacao', 'teste', 'nao-sei']) await guardar(p, 'u01-diagnostico', c, 'B-DIAG-' + c);
     await feito(p);
@@ -161,7 +162,7 @@ test('Perfil B (dificuldades): erros levam à recuperação; pistas viram ajudas
     await guardar(p, 'u01-rec-relato', 'duas-frases', 'B-REC-A');
     await feito(p);
     await voltar(p);
-    await p.locator('summary', { hasText: 'Outras recuperações' }).click();
+    await p.locator('summary', { hasText: 'Outros reforços' }).click();
     await p.click('[data-es="pc-abrir"][data-p="u01-rec-variaveis"]');
     await guardar(p, 'u01-rec-variaveis', 'pares', 'B-REC-D');
     await feito(p);
@@ -220,8 +221,8 @@ test('Perfil C (interrompe e retoma): rascunho salvo sozinho, bloco e etapa onde
     assert.equal(r.respostas['u01-aula:b-tente'], undefined, 'rascunho não é resposta original');
     await p.reload();
     // Volta à mesma etapa, no mesmo bloco, com o rascunho no campo
-    assert.match(await p.locator('.pc-passo > small').textContent(), /u01-aula/);
-    assert.match(await p.textContent('.pc-blocos'), /Bloco 2 de 8/);
+    assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-aula/);
+    assert.match(await p.textContent('.pc-blocos'), /Parte 2 de 8/);
     assert.equal(await p.inputValue('#pc-c-u01-aula-b-tente'), 'C-RASCUNHO-SEM-GUARDAR');
     await foto(p, '07-retomada-rascunho-390');
     // Ao guardar, o rascunho vira a original e sai da lista de rascunhos
@@ -233,7 +234,7 @@ test('Perfil C (interrompe e retoma): rascunho salvo sozinho, bloco e etapa onde
     await voltar(p);
     assert.match(await p.textContent('.up-hero'), /Etapa 2 de 7 · 1 concluída/);
     await p.click('[data-es="pc-continuar"]');
-    assert.match(await p.textContent('.pc-blocos'), /Bloco 2 de 8/);
+    assert.match(await p.textContent('.pc-blocos'), /Parte 2 de 8/);
     await preservados(p);
     assert.deepEqual(erros, []); assert.deepEqual(externos, []);
   } finally { await nav?.close(); await srv.fechar(); }
@@ -340,7 +341,7 @@ test('Backup e restauração levam rascunhos, blocos e pistas da v2; registros a
     await p.reload(); await p.evaluate(() => window.__universidade.irPara('percurso'));
     await liberarAte(p, 'u01-aula');
     await p.click('.tl-nos [data-es="pc-abrir"][data-p="u01-aula"]');
-    assert.match(await p.textContent('.pc-blocos'), /Bloco 4 de 8/);
+    assert.match(await p.textContent('.pc-blocos'), /Parte 4 de 8/);
     await p.evaluate(() => document.querySelectorAll('.pc-acomp details, details').forEach(d => { d.open = true; }));
     assert.equal(await p.inputValue('#pc-c-u01-aula-a-recupere'), 'FICTICIO-RASCUNHO');
     await voltar(p);

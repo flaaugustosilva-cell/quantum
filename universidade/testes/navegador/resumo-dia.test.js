@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, abrirMais, FICTICIOS } = require('./apoio');
+const { servidor, abrirMais, comDiag, FICTICIOS } = require('./apoio');
 
 const AGORA = new Date(2050, 2, 15, 9, 0, 0);
 const copia = o => JSON.parse(JSON.stringify(o));
@@ -22,7 +22,7 @@ async function comApp(ini, f) {
       if (sessionStorage.getItem('iniciado')) return;
       sessionStorage.setItem('iniciado', '1');
       for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v));
-    }, ini);
+    }, comDiag(ini));
     await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : (externos.push(r.request().url()), r.abort()));
     await p.goto(srv.url + '#estudar'); await abrirMais(p);
     await p.locator('.up-hoje').waitFor();

@@ -40,6 +40,8 @@ Toda etapa tem **obrigatoriamente**: `id`, `titulo`, `objetivo`, `duracao` (minu
 
 - `registro`: campos de texto (`campos: [{ id, rotulo }]`). A primeira resposta fica guardada como original; correções
   e ajudas são registradas à parte, com data. Opcional: `pontos` (texto da aula), `provisorio`, `debate` (debate com o Q).
+- `registro` com `blocos` (`{ id, titulo, texto, itens, campos }`): partes que abrem uma por vez. `itens` são perguntas de toque
+  (`{ id, texto, opcoes, certo, exp }`), com retorno na hora. Comece por toques e peça escrita aos poucos (22/12/2026).
 - `classificar`: `opcoes` e `itens` (`{ id, texto, certo, exp }`). A primeira escolha fica guardada.
 - `fontes`: `materiais`. Use `ref` (ID do catálogo, sem duplicar a obra) ou os campos de um material novo: `tipo`
   (Artigo, Livro, Texto, Vídeo, Áudio, Filme, Série, Música, Demonstração), `titulo`, `autoria`, `link` (https),
@@ -69,3 +71,8 @@ IDs de etapas, campos e itens não mudam depois de usados: as respostas salvas n
 Texto com `**negrito**` é aceito; nada mais de marcação. O rascunho automático fica em `rascunhos`, os blocos abertos em
 `blocos` e as pistas em `pistas`, dentro do mesmo registro (coberto pelo backup).
 
+## Diagnóstico do módulo
+
+Um arquivo `conteudo/diagnosticos/Mxx.js` por módulo: `{ modulo, versao, titulo, minutos, instrucao, perguntas }`, com perguntas
+de alternativa (`{ id, unidade, texto, opcoes, certo, exp }`) que cobrem todas as unidades. Vem antes da primeira etapa, não dá
+nota nem domínio, e fica em `percursoPiloto["Mxx.U00@vN"]`. Módulo sem arquivo não tem diagnóstico.

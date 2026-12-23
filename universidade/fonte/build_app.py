@@ -473,18 +473,34 @@ def conferir_etapa03():
                         erros.append(f'{cod}: material com ref inexistente {m["ref"]}')
                     if not m.get('pendente') and not all(str((m.get('roteiro') or {}).get(k, '')).strip() for k in ('antes', 'durante', 'depois')):
                         erros.append(f'{cod}: material {m.get("ref") or m.get("titulo")} sem roteiro antes/durante/depois')
+    # Diagnóstico do módulo (22/12/2026): de alternativas, um por módulo, com a resposta sempre entre as opções.
+    for arq in sorted((root / 'conteudo' / 'diagnosticos').glob('*.js')):
+        d = json_de(arq.read_text(encoding='utf-8'), '/* DIAGNOSTICO-INICIO */', '/* DIAGNOSTICO-FIM */', arq.name)
+        if arq.stem != d.get('modulo') or d.get('modulo') not in codigos or not isinstance(d.get('versao'), int):
+            erros.append(f'{arq.name}: módulo ou versão inválidos')
+        qids = [q.get('id') for q in d.get('perguntas', [])]
+        if not qids or len(qids) != len(set(qids)):
+            erros.append(f'{arq.name}: sem perguntas ou com id repetido')
+        for q in d.get('perguntas', []):
+            ops = [o[0] for o in q.get('opcoes', [])]
+            if q.get('unidade') not in codigos or str(q.get('unidade', ''))[:3] != d.get('modulo'):
+                erros.append(f'{arq.name}: {q.get("id")} com unidade fora do módulo')
+            if len(ops) < 2 or q.get('certo') not in ops or not q.get('texto') or not q.get('exp'):
+                erros.append(f'{arq.name}: {q.get("id")} com opções, resposta ou explicação faltando')
     if erros:
         raise SystemExit('Biblioteca ou percurso inválido:\n  ' + '\n  '.join(erros))
 
 
 conferir_etapa03()
 percursos = sorted((root / 'conteudo' / 'percursos').glob('*.js'))
+diagnosticos = sorted((root / 'conteudo' / 'diagnosticos').glob('*.js'))
 antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('conteudo/ids-legado.js') + script('app/backup.js') + script('conteudo/curriculo.js') + script('conteudo/documentos.js') + script('conteudo/situacao.js') + script('conteudo/complementos.js') + script('conteudo/caderno.js') + script('conteudo/unidades/_registro.js')
          + ''.join(script(f'conteudo/unidades/{p.name}') for p in unidades)
-         + script('conteudo/materiais-decisoes.js') + ''.join(script(f'conteudo/percursos/{p.name}') for p in percursos))
+         + script('conteudo/materiais-decisoes.js') + ''.join(script(f'conteudo/percursos/{p.name}') for p in percursos)
+         + ''.join(script(f'conteudo/diagnosticos/{p.name}') for p in diagnosticos))
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
-    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
+    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/diagnostico.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
 # 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,

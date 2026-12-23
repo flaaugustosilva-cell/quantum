@@ -1,5 +1,16 @@
 # Histórico de mudanças
 
+## Universidade só com a trilha, etapas em ordem e linguagem simples (22/12/2026)
+
+- **A Universidade abre direto nas etapas.** Progresso, plano do dia, outras unidades, materiais e cópia ficam em "Mais", no fim.
+- **Etapas em ordem:** a próxima só abre quando a atual é concluída, na Universidade e nos Idiomas. O que está bloqueado
+  mostra um cadeado e, ao toque, diz o que falta. Etapa concluída continua aberta. Em Libras, a unidade seguinte abre quando
+  todos os sinais da anterior tiverem um "Fiz certo".
+- **Diagnóstico do módulo inteiro:** 16 perguntas de alternativa no Módulo 01, antes da primeira etapa. Sem nota.
+- **M01.U01, piloto v3:** aula em linguagem simples, que começa só com toques e pede escrita aos poucos. O conteúdo mais
+  difícil ficou em "Mais a fundo". O que foi feito nas versões 1 e 2 continua guardado.
+- Formato dos dados: não mudou.
+
 ## M01.U01 · cinco materiais aprovados (22/12/2026)
 
 - Saem de "Em revisão" e passam a complementares: o vídeo de Simons, a máscara côncava, a ilusão de Adelson e os artigos

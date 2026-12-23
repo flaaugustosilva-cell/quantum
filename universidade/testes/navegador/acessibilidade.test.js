@@ -51,6 +51,20 @@ for (const colorScheme of ['light', 'dark']) test('Universidade: nenhuma falha a
   assert.deepEqual(await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag22aa'] })).violations.map(v => v.id)), [], 'caderno');
 }, { colorScheme }));
 
+for (const colorScheme of ['light', 'dark']) test('Diagnóstico do módulo e começo da trilha: nenhuma falha automática · ' + colorScheme, () => com(async p => {
+  await p.evaluate(AXE);
+  await p.setViewportSize({ width: 320, height: 700 });
+  await p.click('.up-hero button');
+  await conferir(p, 'pergunta do diagnóstico');
+  for (let i = 0; i < 16; i++) await p.locator('.dg-op').nth(i % 4).click();
+  await conferir(p, 'fim do diagnóstico');
+  await p.click('[data-es="dg-concluir"]'); await conferir(p, 'resultado do diagnóstico');
+  await p.click('[data-es="dg-seguir"]'); await conferir(p, 'trilha aberta');
+  await p.click('.up-hero button'); await conferir(p, 'primeira etapa');
+  await p.locator('[data-es="pc-escolher"]').nth(1).click(); await conferir(p, 'resposta com retorno');
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}, { colorScheme }));
+
 for (const colorScheme of ['light', 'dark']) test('Idiomas: nenhuma falha automática nas três línguas, na lição e na escrita · ' + colorScheme, () => com(async p => {
   await p.evaluate(AXE);
   await p.click('#mode-switch [data-mode="idiomas"]');

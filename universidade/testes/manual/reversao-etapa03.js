@@ -4,6 +4,7 @@
 // respostas, ajudas, status e as outras áreas continuam iguais.
 const { chromium } = require('playwright');
 const { servidor, FICTICIOS, MARCAS } = require('../navegador/apoio.js');
+// Vale para a v1 (19/12/2026); a trilha atual começa pelo diagnóstico do módulo e tem outras etapas.
 (async () => {
   const novo = await servidor(require('node:path').join(__dirname, '..', '..')), velho = await servidor(process.argv[2]);
   const b = await chromium.launch(); const out = {}, erros = [];

@@ -16,6 +16,8 @@ function carregar(extras = []) {
   fs.readdirSync(path.join(RAIZ, 'conteudo/percursos')).filter(f => /^M\d\d\.U\d\d\.js$/.test(f)).forEach(f => vm.runInContext(ler('conteudo/percursos/' + f), ctx));
   return g;
 }
+// O piloto v2 ficou como material de teste (testes/versoes): exercita todos os tipos de etapa. O v3 é o conteúdo do app.
+const P2 = (() => { const g = {}; g.window = g; vm.runInContext(ler('testes/versoes/M01.U01.v2.js'), vm.createContext(g)); return JSON.parse(JSON.stringify(g.UP_PERCURSOS[0])); })();
 const puro = v => JSON.parse(JSON.stringify(v));
 const G = carregar();
 const CAT = G.UP_COMPLEMENTOS.materiais, BIB = G.UP_BIBLIOTECA, UB = G.UPBiblioteca, UP = G.UPPercurso;
@@ -97,7 +99,7 @@ test('Gettier: uma só tradução essencial; Wason: enunciado separado e soluç�
 
 test('percurso M01.U01 válido; dados incompletos são recusados', () => {
   const opc = { codigos: CODIGOS, catalogo: CAT.map(m => m.id) };
-  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01');
+  const p = P2;
   assert.deepEqual(puro(UP.validar(p, opc)), []);
   for (const s of p.passos) for (const k of ['id', 'objetivo', 'duracao', 'instrucao', 'recurso', 'ferramenta', 'evidencia']) assert.ok(s[k], `${s.id} tem ${k}`);
   const ruim = JSON.parse(JSON.stringify(p));
@@ -108,6 +110,33 @@ test('percurso M01.U01 válido; dados incompletos são recusados', () => {
   assert.match(e, /campo repetido a-recupere/); assert.match(e, /a avaliação não tem pistas/);
 });
 
+test('piloto v3: válido, do mais simples ao mais exigente (toque, frase curta, explicação) e sem diagnóstico na unidade', () => {
+  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), opc = { codigos: CODIGOS, catalogo: CAT.map(m => m.id) };
+  assert.deepEqual(puro(UP.validar(p, opc)), []);
+  assert.equal(p.versao, 3); assert.equal(p.estado, 'piloto'); assert.equal(p.passos.length, 7);
+  assert.ok(!p.passos.some(s => /diagn/i.test(s.id + s.titulo)), 'o diagnóstico é do módulo');
+  const escrita = id => UP.camposDe(p.passos.find(s => s.id === id)).filter(c => !c.opcional).length;
+  assert.equal(escrita('u01-comeco'), 0, 'a primeira etapa é só de toque');
+  assert.equal(escrita('u01-relato-causa'), 0);
+  assert.ok(escrita('u01-aula') <= 3 && escrita('u01-sintese') >= 3, 'a escrita cresce');
+  const blocos = p.passos[1].blocos; assert.ok(blocos.slice(0, 4).every(b => b.itens.length && !b.campos) && blocos.slice(4).every(b => b.campos.length));
+  // Frases curtas no caminho principal (o que é difícil fica em "Mais a fundo").
+  for (const s of p.passos) for (const t of (s.blocos || []).flatMap(b => b.texto)) for (const f of t.split(/[.?!:]/)) assert.ok(f.trim().split(/\s+/).length <= 24, 'frase longa: ' + f);
+  const ruim = JSON.parse(JSON.stringify(p)); ruim.passos[0].blocos[0].itens[0].certo = 'z'; ruim.passos[1].blocos[1].itens[0].id = 'i1';
+  const e = UP.validar(ruim, opc).join('\n'); assert.match(e, /pergunta de toque precisa/); assert.match(e, /pergunta de toque repetida/);
+});
+
+test('diagnóstico do módulo: de alternativas, cobre as 8 unidades, resposta entre as opções e posição variada', () => {
+  const g = carregar(['app/diagnostico.js', 'conteudo/diagnosticos/M01.js']), D = g.UPDiagnostico, d = g.UP_DIAGNOSTICOS[0];
+  assert.deepEqual(puro(D.validar(d, { codigos: CODIGOS })), []);
+  const us = G.UP_CURRICULO.modulos.find(m => m.codigo === 'M01').unidades.map(u => u.codigo);
+  for (const u of us) assert.equal(d.perguntas.filter(q => q.unidade === u).length, 2, u);
+  for (const x of ['a', 'b', 'c']) assert.ok(d.perguntas.filter(q => q.certo === x).length > 3, x);
+  const ruim = JSON.parse(JSON.stringify(d)); ruim.perguntas[0].certo = 'z'; ruim.perguntas[1].id = 'q01'; ruim.perguntas[2].unidade = 'M02.U01';
+  const e = D.validar(ruim, { codigos: CODIGOS }).join('\n');
+  assert.match(e, /resposta fora/); assert.match(e, /repetido/); assert.match(e, /fora do módulo/);
+});
+
 test('modelo de percurso (MODELO.js.txt) é um percurso válido', () => {
   const txt = ler('conteudo/percursos/MODELO.js.txt');
   const j = JSON.parse(txt.slice(txt.indexOf('/* PERCURSO-INICIO */') + 21, txt.indexOf('/* PERCURSO-FIM */')));
@@ -115,7 +144,7 @@ test('modelo de percurso (MODELO.js.txt) é um percurso válido', () => {
 });
 
 test('material pendente não pode ser concluído; material do catálogo herda a ficha sem duplicar', () => {
-  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), f = p.passos.find(s => s.tipo === 'fontes');
+  const p = P2, f = p.passos.find(s => s.tipo === 'fontes');
   const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
   const ms = f.materiais.map(x => UP.materialDe(x, lista));
   // v2: as três lacunas da v1 foram preenchidas (atenção, conhecimento prévio, inferência) por materiais opcionais
@@ -129,7 +158,7 @@ test('material pendente não pode ser concluído; material do catálogo herda a 
 });
 
 test('resumo para avaliação: original, correção, ajuda e dúvida; nada de chaves; domínio não é inferido', () => {
-  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01');
+  const p = P2;
   const reg = { passos: { 'u01-diagnostico': { feito: '2000-01-02' } }, respostas: {
       'u01-diagnostico:vejo': { original: { texto: 'FICTICIO-ORIGINAL', em: '2000-01-02T10:00:00.000Z' }, correcoes: [{ texto: 'FICTICIO-CORRECAO', em: '2000-01-02T11:00:00.000Z' }] },
       'u01-sintese:duvida': { original: { texto: 'FICTICIO-DUVIDA', em: '2000-01-02T12:00:00.000Z' } } },
@@ -193,7 +222,7 @@ test('registros: piloto em percursoPiloto["código@vN"], oficial em percurso[có
 });
 
 test('posição ≠ concluídas e estados das etapas (concluída, disponível, pendente)', () => {
-  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01');
+  const p = P2;
   const r = { passos: { [p.passos[0].id]: { feito: '2000-01-01' }, [p.passos[2].id]: { feito: '2000-01-01' } } };
   assert.deepEqual(puro(UP.posicao(p, r)), { etapa: 2, total: 7, concluidas: 2 });
   const e = puro(UP.estadosEtapas(p, r)).map(x => x.estado);

@@ -7,7 +7,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, abrirMais, liberarAte, FICTICIOS, MARCAS } = require('./apoio');
+const { V2, servidor, abrirMais, liberarAte, ehPercurso, servirV2, comDiag, FICTICIOS, MARCAS } = require('./apoio');
 
 const EXTRA = { 'up_segredo_ficticio': { endereco: 'SEGREDO-FICTICIO-PONTE', chave: 'SEGREDO-FICTICIO-CHAVE' } };
 function iniciais() {
@@ -28,7 +28,7 @@ async function abrir(nav, srv, { largura = 390, semQ = false, semDecisoes = fals
     if (sessionStorage.getItem('iniciado')) return;
     sessionStorage.setItem('iniciado', '1');
     for (const [k, v] of Object.entries(dados)) localStorage.setItem(k, JSON.stringify(v));
-  }, ini);
+  }, comDiag(ini));
   await p.route('**/*', async r => {
     const url = r.request().url();
     if (!url.startsWith(srv.url)) { externos.push(url); return r.abort(); }
@@ -36,10 +36,11 @@ async function abrir(nav, srv, { largura = 390, semQ = false, semDecisoes = fals
     if (semDecisoes && url.includes('conteudo/materiais-decisoes.js')) return r.abort();
     // Simula a chegada do conteúdo aprovado (ou de outra versão do piloto) trocando só o estado/versão do arquivo.
     if (percurso && url.includes('conteudo/percursos/M01.U01.js')) {
-      const resp = await r.fetch(); let corpo = await resp.text();
+      let corpo = V2;
       corpo = corpo.replace('"estado": "piloto"', `"estado": "${percurso.estado}"`).replace('"versao": 2,', `"versao": ${percurso.versao},`);
-      return r.fulfill({ response: resp, body: corpo });
+      return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: corpo });
     }
+    if (ehPercurso(url)) return servirV2(r);
     return r.continue();
   });
   await p.goto(srv.url + '#estudar');
@@ -49,7 +50,8 @@ const estado = p => p.evaluate(() => JSON.parse(localStorage.getItem('up_univers
 // O piloto v2 (21/12/2026) grava em percursoPiloto['M01.U01@v2']; o percurso oficial gravaria em percurso['M01.U01'].
 const reg = async p => ((await estado(p)).percursoPiloto || {})['M01.U01@v2'] || {};
 const regOficial = async p => ((await estado(p)).percurso || {})['M01.U01'];
-const idPasso = p => p.textContent('.pc-passo > small');
+const idPasso = p => p.getAttribute('.pc-passo', 'data-passo');
+const semDiag = pp => { const { 'M01.U00@v1': _, ...r } = pp; return r; };
 const abrirDetalhes = (p, sel) => p.evaluate(s => document.querySelectorAll('.up-mais, ' + s + ' details').forEach(d => { d.open = true; }), sel);
 async function guardar(p, passo, campo, texto) {
   await p.fill(`#pc-c-${passo}-${campo}`, texto);
@@ -72,7 +74,7 @@ test('Trilha M01.U01 no celular: continuar, original + correção + ajuda, retom
     assert.equal(await p.locator('.tl-no.pc-pendente[aria-disabled="true"]').count(), 6, 'as seguintes ficam bloqueadas');
     await p.click('[data-es="pc-continuar"]');
     assert.equal(await p.textContent('.pc-passo .es-tag'), 'Etapa 1 de 7');
-    assert.match(await idPasso(p), /M01\.U01 · piloto · u01-diagnostico/);
+    assert.match(await idPasso(p), /^u01-diagnostico$/);
     assert.match(await p.textContent('.pc-passo .es-badge'), /Disponível/);
     assert.match(await p.textContent('.tl-barra'), /0 de 7 concluídas/);
     for (const k of ['Objetivo', 'Duração', 'Recurso', 'Ferramenta', 'Evidência']) assert.match(await p.textContent('.pc-ficha'), new RegExp(k));
@@ -123,7 +125,7 @@ test('Trilha M01.U01 no celular: continuar, original + correção + ajuda, retom
     assert.ok(await p.locator('[data-es="pc-escolher"][data-v="u01-relato-causa:g1"]').first().isDisabled(), 'a primeira escolha fica guardada');
     assert.match(await p.textContent('.pc-depois'), /recuperação A/);
     await p.click('[data-es="pc-feito"]');
-    assert.match(await p.textContent('.pc-rec'), /Recuperação recomendada/);
+    assert.match(await p.textContent('.pc-rec'), /Reforço recomendado/);
     assert.equal((await reg(p)).escolhas['u01-relato-causa:g1'].primeira, 'interpretacao');
 
     // Materiais: pendentes não podem ser concluídos; o essencial do catálogo pode, e o status é o mesmo da Biblioteca
@@ -383,7 +385,7 @@ test('Isolamento: registros do piloto não contam para o percurso oficial nem pa
     const s = await estado(p);
     assert.equal(s.percurso['M01.U01'], undefined);
     assert.deepEqual(s.un['M01.U01'].aval, {}); assert.equal(s.un['M01.U01'].conclusao.data, '2000-01-02');
-    assert.equal(JSON.stringify(s.percursoPiloto), antes, 'piloto preservado sem mudança');
+    assert.equal(JSON.stringify(semDiag(s.percursoPiloto)), antes, 'piloto preservado sem mudança');
     await preservados(p);
     assert.deepEqual(erros, []); assert.deepEqual(externos, []);
   } finally { await nav?.close(); await srv.fechar(); }
@@ -410,7 +412,7 @@ test('Transição: conteúdo aprovado começa do zero, piloto fica guardado à p
     await guardar(p, 'u01-diagnostico', 'vejo', 'FICTICIO-OFICIAL');
     const s = await estado(p);
     assert.equal(s.percurso['M01.U01'].respostas['u01-diagnostico:vejo'].original.texto, 'FICTICIO-OFICIAL');
-    assert.equal(JSON.stringify(s.percursoPiloto), antes);
+    assert.equal(JSON.stringify(semDiag(s.percursoPiloto)), antes);
     // Resumo do oficial não leva nada do piloto
     await p.click('[data-es="pc-voltar"]');
     await liberarAte(p, 'u01-avaliacao', true);

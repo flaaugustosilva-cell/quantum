@@ -93,7 +93,7 @@ for (const tema of ['light', 'dark']) test(`contraste e largura no modo ${tema =
 test('Continuar leva da conversa à aula em estudo, e o botão Conversa volta', () => comApp({}, '', async ({ p, q }) => {
   await q('#continuar').click();
   assert.equal(await q('#casa').isVisible(), false);
-  assert.equal(await p.locator('.pc-passo .es-tag').first().textContent(), 'Etapa 1 de 7');
+  assert.match(await p.locator('.dg-card > small').textContent(), /Pergunta 1 de 16/); // o módulo começa pelo diagnóstico
   await p.click('#ir-quantum');
   assert.equal(await q('#casa').isVisible(), true);
 }));

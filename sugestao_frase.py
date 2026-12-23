@@ -72,7 +72,7 @@ PROIBIDOS = frozenset({
     "sair", "analisar nuvem", "limpar fontes", "sintetizar nuvem", "propor melhorias",
     "criar nota", "registrar experiencia", "parar", "desfazer", "verificar ligado",
     "verificar desligado", "corrigir rota", "pensar ligado",
-    "pensar desligado", "planejar ligado", "planejar desligado", "usar local", "usar nuvem",
+    "pensar desligado", "planejar ligado", "planejar desligado", "teia ligado", "teia desligado", "usar local", "usar nuvem",
     "usar groq", "usar automatico", "usar modelo", NOME_DO_COMANDO, "sugerir frase",
     "biblioteca buscar", "biblioteca busca",  # item 18: fora do prompt medido; só leitura, digitado pelo Flavio
     "fila",  # P11: lê pedidos do celular (só digitado pelo Flavio)
@@ -91,7 +91,7 @@ def _padrao_do_nome(nome: str) -> "re.Pattern[str]":
 
 _PADROES_PROIBIDOS = tuple(_padrao_do_nome(n) for n in sorted(PROIBIDOS)) + (
     # O `main.py` aceita variações ("verificar desligada", "pensar ligadas"): barra todas.
-    re.compile(r"\b(?:verificar|pensar|planejar)\s+(?:des)?ligad\w*"),
+    re.compile(r"\b(?:verificar|pensar|planejar|teia)\s+(?:des)?ligad\w*"),
     re.compile(r"\busar\s+(?:local|nuvem|groq|automatic\w*|modelo|ollama|cloud)\b"),
 )
 _COMANDOS_POR_TAMANHO = sorted(NOMES_DE_COMANDOS | PROIBIDOS, key=len, reverse=True)

@@ -1,0 +1,7 @@
+acerto/erro calado/não sei, em % (média das três condições); 12 instâncias por grupo de frases
+frases | busca | regras | v109+v108
+DESENVOLVIMENTO | 9.5/90.5/0.0 | 100.0/0.0/0.0 | 100.0/0.0/0.0
+RETIDAS | 12.3/87.7/0.0 | 39.6/10.0/50.5 | 100.0/0.0/0.0
+RETIDAS2 | 12.5/87.5/0.0 | 39.6/10.0/50.5 | 100.0/0.0/0.0
+RETIDAS3 | 13.4/86.6/0.0 | 42.8/7.6/49.5 | 100.0/0.0/0.0
+RETIDAS4 | 13.2/86.8/0.0 | 42.8/7.6/49.5 | 94.2/5.8/0.0

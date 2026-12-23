@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from proposta_comando import PropostaComando, identificar_proposta
+from teia_sugestao import Sugestor
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
     FERRAMENTA_ANALISE_NUVEM as FERRAMENTA_ANALISE_NUVEM_PLANO,
@@ -2404,6 +2405,10 @@ class Nucleo:
             # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
+            # v113: a sugestão de comando pela TEIA começa DESLIGADA e só o comando
+            # `teia ligado` a liga (só nesta sessão). Ela só mostra; nunca executa.
+            self.teia_ligada = False
+            self.sugestor_teia = None
             self._avisou_planejador_indisponivel = False
             # Último modelo fixado por `usar modelo` sobre o qual já avisamos
             # que o planejador não roda (avisa uma vez por modelo).
@@ -3677,6 +3682,20 @@ class Nucleo:
         self._caso_da_fonte = self.ultimo_caso
         self._gravar_evento_caso("analise")
 
+    def _mostrar_sugestao_teia(self, entrada):
+        """Mostra o comando que a TEIA entende na frase (v113); nunca o executa."""
+        if getattr(self, "sugestor_teia", None) is None:
+            self.sugestor_teia = Sugestor()
+        try:
+            sugestao = self.sugestor_teia.sugerir(entrada)
+        except Exception:  # a sugestão é opcional: um defeito nela nunca derruba o QUANTUM
+            sugestao = None
+        if sugestao is not None:
+            escrever(
+                f'TEIA: acho que você pediu o comando "{sugestao}". '
+                "Nada foi executado; se for isso, digite o comando."
+            )
+
     def _tratar_proposta(self, proposta, motivo_ler=MOTIVO_LER_COMANDO):
         """Trata e executa (ou pede confirmação para) uma proposta de comando (A2).
 
@@ -4620,6 +4639,19 @@ class Nucleo:
             else:
                 escrever("\n✓ Planejador desligado.\n")
             return True
+        # v113: sugestões da TEIA, mesmo molde do `planejar`.
+        pedido_teia = re.fullmatch(r"teia\s+(des)?ligad\w*[\s.!]*", cmd)
+        if pedido_teia:
+            self.teia_ligada = not pedido_teia.group(1)
+            if self.teia_ligada:
+                escrever(
+                    "\n✓ Sugestões da TEIA ligadas (só nesta sessão). Quando eu entender "
+                    "que uma frase pede um comando, mostro qual é; nada é executado: "
+                    "para usar, digite o comando.\n"
+                )
+            else:
+                escrever("\n✓ Sugestões da TEIA desligadas.\n")
+            return True
         if cmd == "usar local":
             self._usar_local()
             return True
@@ -4784,6 +4816,11 @@ class Nucleo:
         # Tarefa C: o caso vale só até a próxima mensagem que vá ao planejador ou
         # ao modelo de conversa. Um plano que pesquisa cria um caso novo.
         self.ultimo_caso = None
+
+        # v113: com `teia ligado`, a TEIA (modelo próprio, local, sem rede) diz qual
+        # comando entendeu. Só mostra: nada roda, e a frase segue o caminho normal.
+        if getattr(self, "teia_ligada", False):
+            self._mostrar_sugestao_teia(entrada)
 
         # Planejador de pedidos (I2): só ligado pelo usuário e só para frases que
         # nenhuma regra acima resolveu. Se não montar um plano seguro, nada é

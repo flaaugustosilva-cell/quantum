@@ -50,6 +50,8 @@ COMANDOS = (
     ("pensar desligado", "Desliga o pensamento do modelo local: as respostas ficam mais rápidas."),
     ("planejar ligado", "Liga o planejador: frases sem comando viram um plano de ferramentas (só nesta sessão)."),
     ("planejar desligado", "Desliga o planejador de pedidos."),
+    ("teia ligado", "Liga as sugestões da TEIA: digo qual comando entendi numa frase, sem executar nada (só nesta sessão)."),
+    ("teia desligado", "Desliga as sugestões da TEIA."),
     ("usar local", "Passa a usar o modelo local, no seu computador."),
     ("usar nuvem", "Passa a usar o Ollama Cloud (nuvem)."),
     ("usar groq", "Passa a usar o Groq (nuvem)."),

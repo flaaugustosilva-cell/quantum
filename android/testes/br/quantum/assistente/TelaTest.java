@@ -175,6 +175,33 @@ public class TelaTest {
         assertNull(saiu());
     }
 
+    @Test public void resumoDeixaBancoDeForaEConta() {
+        ligarIa();
+        liberarAvisos();
+        Notificacoes s = servico(aviso("Ana", "chego às 8", null), aviso("Bradesco", "Compra aprovada", null), aviso("27900", "Pix recebido de Bia", null));
+        abrir(new Intent());
+        pedir("resumir as notificações");
+        assertTrue(cartao(), cartao().contains("(ficou de fora: 2 que parecem de banco, pagamento ou senha)"));
+        assertTrue(cartao().contains("chego às 8"));
+        assertTrue(cartao().contains("pode ir junto nas próximas perguntas"));
+        assertFalse(cartao().contains("Compra aprovada"));
+        assertFalse(cartao().contains("Bia"));
+        s.cancelAllNotifications();
+        shadowOf(s).addActiveNotification("com.exemplo", 9, aviso("Bradesco", "Compra aprovada", null));
+        pedir("resumir as notificações");
+        assertFalse(cartaoAberto());
+        assertTrue(ultima(), ultima().contains("não vão para a IA"));
+    }
+
+    @Test public void telaDeBancoNaoELida() {
+        ligarIa();
+        TextoDaTela.deixar(TextoDaTela.reservada());
+        abrir(new Intent(TelaAssistente.ACAO_CHAMADO));
+        assertTrue(ultima(), ultima().contains("parece ser de banco"));
+        pedir("resuma isto");
+        assertFalse(cartao().contains("Vai junto este texto"));
+    }
+
     @Test public void limparSoAsQueEstavamNoCartao() {
         liberarAvisos();
         Notificacoes s = servico(aviso("Ana", "um", null));

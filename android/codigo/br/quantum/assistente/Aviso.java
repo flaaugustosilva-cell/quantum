@@ -12,12 +12,15 @@ final class Aviso {
     private static final int MAX_LINHA = 300;
     private static final int MAX_AVISOS = 40;
     private static final Pattern FALA_DE_CODIGO = Pattern.compile("(?iu)c[oó]d(?:igo|e)|token|senha|\\bpin\\b|\\botp\\b|verifica|autentica|entrar|acess[oa]|login|compartilhe|confirma");
-    private static final Pattern CODIGO = Pattern.compile("(?<![\\p{L}\\d])(?:(?:[A-Z]{1,3}-)?\\d(?:[ -]?\\d){3,7}|(?=[A-Z]*\\d)(?=\\d*[A-Z])[A-Z\\d]{5,10})(?![\\p{L}\\d])");
+    static final Pattern CODIGO = Pattern.compile("(?<![\\p{L}\\d])(?:(?:[A-Z]{1,3}-)?\\d(?:[ -]?\\d){3,7}|(?=[A-Z]*\\d)(?=\\d*[A-Z])[A-Z\\d]{5,10})(?![\\p{L}\\d])");
 
     private static final Pattern CONTADOR = Pattern.compile("(?iu)\\s*\\(\\d+ (?:novas )?(?:mensage(?:m|ns)|messages?)(?: novas?)?\\)(?:: .*)?$");
     private static final Pattern CONTADOR_NO_FIM = Pattern.compile("(?iu)\\s*\\(\\d+ (?:novas )?(?:mensage(?:m|ns)|messages?)(?: novas?)?\\)$");
     // Mesma ideia da lista do "agir" no PC: nestes, quem responde é o Flavio, no próprio app.
     private static final Pattern FORA = Pattern.compile("\\b(?:senha|token|banco|bank|bancario|itau|bradesco|santander|nubank|nu|caixa|sicoob|sicredi|btg|inter|c6|pix|boleto|cartao|credito|paypal|mercado pago|picpay|pagamento|pagbank|carteira|wallet)\\b");
+
+    /** Só para o resumo: aqui sobra cuidado, porque o texto sairia do celular. */
+    private static final Pattern FORA_DO_RESUMO = Pattern.compile("\\b(?:senhas|tokens|bancos|bancaria|cartoes|pagamentos|boletos|faturas?|compra (?:aprovada|negada|recusada|no valor))\\b");
 
     final String chave;
     final String app;
@@ -107,6 +110,14 @@ final class Aviso {
         }
         if (mostrados == MAX_AVISOS && avisos.size() > MAX_AVISOS) s.append("\n\nHá mais. Mostrei as primeiras ").append(MAX_AVISOS).append('.');
         return s.toString();
+    }
+
+    /** Banco, pagamento ou senha, no app, na conversa ou no texto: não vai para a IA. */
+    boolean reservado() {
+        String t = Interprete.normalizar(app + " " + conversa + " " + titulo + " " + texto);
+        // A chave do Android começa com "usuário|pacote|": o pacote reconhece um app cujo nome não diz que é de banco.
+        String[] partes = chave == null ? new String[0] : chave.split("\\|", 3);
+        return FORA.matcher(t).find() || FORA_DO_RESUMO.matcher(t).find() || (partes.length == 3 && Privacidade.appReservado(partes[1]));
     }
 
     /** Motivo para não responder por aqui, ou null. */

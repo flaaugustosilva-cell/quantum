@@ -1,5 +1,6 @@
 package br.quantum.assistente;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -54,12 +55,39 @@ public class ProtocoloTest {
 
     @Test public void privacidade() {
         for (String ruim : new String[] {"meu e-mail é a.b@c.com", "CPF 123.456.789-09", "liga 11 98765-4321", "minha senha é azul123",
-                "cartão 4111 1111 1111 1111", "use gsk_abcdefgh1234"}) {
+                "cartão 4111 1111 1111 1111", "use gsk_abcdefgh1234",
+                "minha senha do banco é 4321", "a senha é gira@sol", "Seu código do WhatsApp: 123-456", "código de verificação 884213", "o PIN 4321",
+                "ligue para (11) 9 8765-4321", "ligue 98765–4321", "cpf 123 456 789 09", "cpf １２３.456.789-09", "cartão 4111.1111.1111.1111", "cpf 123.456.789.09", "ligue 11.98765.4321", "senha do cofre 4321"}) {
             assertNotNull(ruim, Privacidade.motivoBloqueio(ruim));
         }
-        for (String bom : new String[] {"quanto é 1234 vezes 5678?", "o que aconteceu em 1889?", "como criar uma senha forte?", "o PIB em 2025", "como criar senha eficiente?", "o que é um token econômico"}) {
+        for (String bom : new String[] {"quanto é 1234 vezes 5678?", "o que aconteceu em 1889?", "como criar uma senha forte?", "o PIB em 2025", "como criar senha eficiente?", "o que é um token econômico",
+                "o que faz uma senha ser segura em 2026?", "o Código Penal de 1940 ainda vale?", "o que houve entre 1914-1918 e 1939-1945?", "faça um código python que some 1000 números",
+                "a população passou de 203 080 756 pessoas?", "a luz anda a 299792458 m/s?", "quanto é 1.000.000.000.000 dividido por 12?", "o que é o IP 192.168.100.20?", "latitude -23.55052000",
+                "o que é um token ERC-20?", "a senha deve ter: 8 caracteres?", "a senha do banco em 2026"}) {
             assertNull(bom, Privacidade.motivoBloqueio(bom));
         }
+    }
+
+    @Test public void telaEscondeCodigosMesmoEmLinhasSeparadas() {
+        String t = TextoDaTela.montar("x", java.util.List.of("Seu código do WhatsApp: 123-456", "Digite o código", "884213", "senha do banco é 4321", "(11) 9 8765-4321")).texto;
+        for (String x : new String[] {"123-456", "884213", "4321", "8765"}) assertFalse(t, t.contains(x));
+        for (String x : new String[] {"Token: 123 456", "código de verificação: 123 456", "Código de verificação: não compartilhe. 884213", "Use 884213 para entrar no Google",
+                "884213 é sua confirmação", "Não compartilhe: 884213", "Senha do Wi-Fi\nazul2024", "senha do wifi azul2024", "8\n8\n4\n2\n1\n3"}) {
+            String r = TextoDaTela.limitar("", x).texto;
+            assertFalse(r, r.matches("(?s).*\\d.*"));
+        }
+        for (String bom : new String[] {"O Código Penal de 1940 e a Copa de 1958", "Código Florestal de 2012", "10² = 100, ½ de 5 × 10³, 1º lugar", "[código escondido]\n• Ana: sala 1204"}) {
+            assertEquals(bom, TextoDaTela.limitar("", bom).texto);
+        }
+        assertNull("código que não é segredo pode ser guardado", Privacidade.motivoParaNaoGuardar("o código do cliente da Vivo é 884213"));
+        assertTrue(new Aviso("0|br.com.bb.android|1|null|10", "BB", "Olá", "Novidade", true, 1).reservado());
+        assertTrue(new Aviso("0|com.x|1|null|10", "Loja", "Olá", "Sua fatura fechou", true, 1).reservado());
+        assertFalse(new Aviso("0|com.whatsapp|1|null|10", "WhatsApp", "Ana", "Chego às 8", true, 1).reservado());
+        long antes = System.nanoTime();
+        for (String x : new String[] {"a", "1", "1 ", "senha ", "código a ", "a.", "1\n"}) TextoDaTela.limitar("", x.repeat(6000 / x.length()));
+        assertTrue("texto enorme não trava a tela", System.nanoTime() - antes < 5_000_000_000L);
+        for (String p : new String[] {"com.nu.production", "com.itau", "br.com.bb.android", "com.google.android.apps.authenticator2"}) assertTrue(p, Privacidade.appReservado(p));
+        for (String p : new String[] {"com.whatsapp", "com.android.chrome", "com.google.android.gm"}) assertFalse(p, Privacidade.appReservado(p));
     }
 
     @Test public void textoDaTela() {

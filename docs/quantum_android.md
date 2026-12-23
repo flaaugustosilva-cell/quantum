@@ -58,7 +58,9 @@ grande; impacto alto.
   nenhuma e não guarda histórico.
 - **Responder (0.5):** só a conversa do cartão, com o texto exato que o Flavio disse, depois do "Fazer". Desenho e limites:
   `docs/quantum_agir_android.md`.
-- Ver só mostra na tela, sem voz. Resumir mostra no cartão o texto que vai para a IA. Abrir e limpar pedem o "Fazer".
+- Ver só mostra na tela, sem voz. Resumir mostra no cartão o texto que vai para a IA e deixa de fora o que parece banco,
+  pagamento ou senha, dizendo quantas ficaram (0.9). A tela de apps desse tipo também não é lida. Banco aberto no
+  navegador ainda é lido, só com os números escondidos. Abrir e limpar pedem o "Fazer".
 - Limpar tira só o que o cartão mostrou: o que chegou ou mudou depois fica.
 - Códigos de confirmação aparecem como "[código escondido]" quando reconhecidos. Notificações secretas são puladas.
 - Quem libera o acesso dá ao app a leitura de todas as notificações; o limite acima é do código, não do Android.

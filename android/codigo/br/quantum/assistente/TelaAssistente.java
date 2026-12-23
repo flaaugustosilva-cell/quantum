@@ -164,6 +164,11 @@ public final class TelaAssistente extends Activity {
         if (ACAO_CHAMADO.equals(acao)) {
             if (daTela == null && anexo != null) return;
             fecharCartao();
+            if (daTela != null && daTela.reservada) {
+                anexo = null;
+                quantum("Oi. Não li a tela que estava aberta, porque parece ser de banco, pagamento ou senhas.");
+                return;
+            }
             anexo = daTela;
             quantum(daTela == null ? "Oi. Não consegui ler a tela que estava aberta: ela pode estar protegida ou sem texto."
                     : "Li o texto da tela que estava aberta" + (daTela.cortado ? ", só o começo" : "")
@@ -384,10 +389,19 @@ public final class TelaAssistente extends Activity {
             return;
         }
         switch (p.tipo) {
-            case AVISOS_RESUMIR:
+            case AVISOS_RESUMIR: {
+                List<Aviso> podem = new ArrayList<>();
+                for (Aviso a : escolhidos) if (!a.reservado()) podem.add(a);
+                int fora = escolhidos.size() - podem.size();
+                lista = Aviso.lista(podem);
+                if (lista.isEmpty()) {
+                    quantum("Não há o que resumir: as notificações abertas parecem ser de banco, pagamento ou senha, e essas não vão para a IA. Diga \"ver as notificações\" para ler aqui.");
+                    return;
+                }
                 proporPergunta("Resuma estas notificações em português, por ordem de importância. Diga o que parece pedir resposta minha.",
-                        TextoDaTela.limitar("das notificações", lista));
+                        TextoDaTela.limitar("das notificações" + (fora == 0 ? "" : " (ficou de fora: " + fora + " que parece" + (fora == 1 ? "" : "m") + " de banco, pagamento ou senha)"), lista));
                 break;
+            }
             case AVISOS_ABRIR: {
                 if (p.texto.isEmpty() && p.a == 0) {
                     quantum("De qual app? Por exemplo: abrir a notificação do WhatsApp.");
@@ -493,7 +507,8 @@ public final class TelaAssistente extends Activity {
         // Com o texto da tela, a pergunta vai sozinha: assim a tela de um app não se mistura com a conversa anterior.
         int antes = junto != null ? 0 : (conversa.para(t).size() - 1) / 2;
         String descricao = "Enviar para a IA (sua ponte → Groq):\n\n" + t
-                + (junto != null ? "\n\nVai junto este texto" + (junto.origem.isEmpty() ? "" : " " + junto.origem) + (junto.cortado ? ", só o começo, porque não coube tudo" : "") + ":\n" + junto.texto : "")
+                + (junto != null ? "\n\nVai junto este texto" + (junto.origem.isEmpty() ? "" : " " + junto.origem) + (junto.cortado ? ", só o começo, porque não coube tudo" : "") + ":\n" + junto.texto
+                        + "\n\nA resposta fica nesta conversa e pode ir junto nas próximas perguntas. Para evitar, use Apagar esta conversa, no menu." : "")
                 + (antes > 0 ? "\n\nVão junto as últimas " + antes + " perguntas e respostas desta conversa." : "");
         proporSemFalar(descricao, () -> perguntar(t, junto));
         // O texto da tela e das notificações não é lido em voz alta: pode haver gente por perto.

@@ -11,6 +11,8 @@ final class TextoDaTela {
     final String origem;
     final String texto;
     final boolean cortado;
+    /** Tela de banco, pagamento ou senhas: nada foi lido. */
+    boolean reservada;
 
     private static TextoDaTela ultimo;
 
@@ -18,6 +20,12 @@ final class TextoDaTela {
         this.origem = origem;
         this.texto = texto;
         this.cortado = cortado;
+    }
+
+    static TextoDaTela reservada() {
+        TextoDaTela t = new TextoDaTela("", "", false);
+        t.reservada = true;
+        return t;
     }
 
     /** Null se não sobrou nada para ler. */

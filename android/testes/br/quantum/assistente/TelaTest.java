@@ -256,6 +256,14 @@ public class TelaTest {
         assertFalse(f.exists());
     }
 
+    @Test public void avisaUmaVezQueAtualizou() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        assertNull("instalação nova não é atualização", new Atualizador(c).acabouDeAtualizar());
+        c.getSharedPreferences("atualizacao", 0).edit().putLong("vista", -1).commit();
+        assertNotNull(new Atualizador(c).acabouDeAtualizar());
+        assertNull(new Atualizador(c).acabouDeAtualizar());
+    }
+
     @Test public void falhasSaoContadasPorVersao() {
         android.content.Context c = RuntimeEnvironment.getApplication();
         Atualizador.anotarFalha(c, 4);

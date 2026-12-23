@@ -127,7 +127,8 @@ public final class TelaAssistente extends Activity {
         voz = new TextToSpeech(this, s -> {
             vozPronta = s == TextToSpeech.SUCCESS && voz.setLanguage(new Locale("pt", "BR")) >= TextToSpeech.LANG_AVAILABLE;
         });
-        quantum("Oi. Peça algo do celular ou faça uma pergunta. Digite \"ajuda\" para ver exemplos.");
+        String nova = atualizador.acabouDeAtualizar();
+        quantum((nova == null ? "Oi. " : "Oi. Agora estou na versão " + nova + ". ") + "Peça algo do celular ou faça uma pergunta. Digite \"ajuda\" para ver exemplos.");
         receber(getIntent());
     }
 

@@ -101,6 +101,15 @@ final class Atualizador {
         }
     }
 
+    /** O nome da versão, só na primeira abertura depois de uma atualização; senão null. */
+    String acabouDeAtualizar() {
+        PackageInfo eu = instalado(contexto);
+        long vista = memoria(contexto).getLong("vista", 0);
+        if (vista == eu.getLongVersionCode()) return null;
+        memoria(contexto).edit().putLong("vista", eu.getLongVersionCode()).apply();
+        return vista != 0 || eu.lastUpdateTime > eu.firstInstallTime ? eu.versionName : null;
+    }
+
     boolean podeInstalar() { return contexto.getPackageManager().canRequestPackageInstalls(); }
 
     /** A versão publicada, se for mais nova que a instalada; senão null. */

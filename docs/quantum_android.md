@@ -69,7 +69,7 @@ grande; impacto alto.
 - Instala quando o Flavio sai do app e não há conversa, texto digitado nem cartão aberto. No Android 12 ou mais novo pede
   para dispensar o toque; se o sistema exigir, aparece um cartão. Depois de 3 recusas da mesma versão, só tenta a pedido.
 - Duas permissões novas: instalar apps (o Flavio libera uma vez) e atualizar sem toque (automática).
-- Publicar cada versão no GitHub público precisa do sim do Flavio. Ele autorizou só a 0.3 (22/12/2026).
+- Publicar cada versão no GitHub público precisa do sim do Flavio. Ele autorizou a 0.3 e a 0.4, uma de cada vez (22/12/2026).
 - Quem tiver a chave de assinatura e acesso ao repositório público pode atualizar o app. A chave nunca vai para o Git.
 
 ## O que sai e o que fica no celular

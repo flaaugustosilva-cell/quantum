@@ -7,15 +7,15 @@
   "base": "cdad9be",
   "autorizacao": {
     "por": "Flavio",
-    "data": "2026-12-22T21:34:21Z",
-    "texto": "Autorizar o lote v103 a v107 (cartão de decisão)",
-    "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
-    "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
+    "data": "2026-12-23T03:01:03Z",
+    "texto": "Autorizar o lote v108 a v110 (cartão de decisão)",
+    "escopo": "v108 (escrita de todas as formas), v109 (leitura coerente) e v110 (problema completo), só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App; não cobre juntar nem publicar",
+    "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
   },
   "versao_concluida": 107,
   "proxima_versao": 108,
-  "fase": "lote encerrado",
-  "status": "parado: duas versões negativas seguidas (v106 e v107)",
+  "fase": "lote",
+  "status": "em_andamento",
   "candidatos_usados": 2,
   "protocolo": {
     "caminho": "auditoria107/PROTOCOLO.md",
@@ -34,7 +34,7 @@
   "testes_python_aprovados": 336,
   "testes_python_ignorados": 6,
   "ultimo_relatorio": "auditoria107/RELATORIO.md",
-  "proxima_acao": "lote encerrado; v108 ou qualquer nova versão exige nova autorização do Flavio",
+  "proxima_acao": "v108: escrever todas as formas de resposta",
   "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
   "versoes_anteriores": {
     "101": {
@@ -140,5 +140,15 @@
       "ultimo_relatorio": "auditoria106/RELATORIO.md"
     }
   },
-  "resultados_negativos_seguidos": 2
+  "resultados_negativos_seguidos": 0,
+  "lote_anterior": {
+    "autorizacao": {
+      "por": "Flavio",
+      "data": "2026-12-22T21:34:21Z",
+      "texto": "Autorizar o lote v103 a v107 (cartão de decisão)",
+      "escopo": "v103 a v107 do plano de 22/12/2026, só em teia/, sem rede, sem LLM e sem ligação com o QUANTUM ou o App",
+      "limite": "até dois candidatos por versão; para se duas versões seguidas falharem, se algo sair de teia/ ou se uma regra de segurança for tocada"
+    },
+    "resultado": "encerrado por duas negativas seguidas (v106 e v107); aprovadas v104 e v105"
+  }
 }

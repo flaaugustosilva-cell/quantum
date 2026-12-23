@@ -224,7 +224,7 @@
      "texto": [
       "Conte quantas letras A existem nesta linha. Leia uma vez só:",
       "**A  O  A  E  U  A  I  O  A  E  A**",
-      "São cinco. Agora, sem olhar: qual letra vinha depois do U?",
+      "São cinco. Agora, sem olhar: qual letra vinha depois do I?",
       "Se não lembrou, é normal. Você estava procurando A. A **atenção** escolhe uma parte e deixa o resto de lado."
      ],
      "itens": [
@@ -286,7 +286,7 @@
      "titulo": "5. Por que o lápis parece dobrado",
      "texto": [
       "Agora um passo a mais.",
-      "Você vê o lápis porque a luz sai dele e chega aos seus olhos.",
+      "A luz bate no lápis e uma parte dela vai até os seus olhos. É assim que você o vê. Nada sai dos olhos.",
       "A luz não anda na água com a mesma velocidade que anda no ar. Ao sair da água inclinada, ela **muda de direção**. O nome disso é **refração**.",
       "A parte de cima do lápis manda luz só pelo ar. A parte de baixo manda luz pela água, pelo vidro e pelo ar. As duas partes parecem desencontradas.",
       "O lápis não mudou. Mudou o caminho da luz."
@@ -411,7 +411,7 @@
       "**Século XI.** Ibn al-Haytham estudou como a luz que vem dos objetos chega ao olho. Perguntar pelo caminho da luz abriu a possibilidade de variar iluminação e abertura para investigar a visão.",
       "**Século XVII.** A relação matemática associada a Snell e Descartes permitiu calcular ângulos de refração. A pergunta passou a incluir \"quanto o raio muda de direção?\".",
       "**Século XIX.** Helmholtz propôs que a experiência participa de inferências inconscientes sobre as causas dos sinais sensoriais. A ideia ajuda a formular hipóteses sobre sinais ambíguos.",
-      "**1999.** Simons e Chabris estudaram a detecção de eventos inesperados durante uma tarefa de atenção. Omissões em tarefas específicas não autorizam concluir que toda pessoa ignorará o mesmo evento.",
+      "**1999.** Simons e Chabris estudaram a detecção de eventos inesperados durante uma tarefa de atenção. Dos 192 participantes, 46% não notaram o evento. Omissões em tarefas específicas não autorizam concluir que toda pessoa ignorará o mesmo evento.",
       "Investigue: qual dessas abordagens ajuda a explicar a imagem registrada por uma câmera? Qual ajuda a explicar por que duas pessoas descrevem detalhes diferentes da mesma foto?"
      ]
     },
@@ -617,6 +617,32 @@
       "antes": "Você acha que acerta o tamanho só olhando?",
       "durante": "Arraste a seta até onde parece ser o meio. Toque em \"Show result\" (mostrar resultado). Anote quanto você errou.",
       "depois": "Mesmo sabendo a resposta, a linha ainda parece diferente? Isso é normal."
+     }
+    },
+    {
+     "ref": "pc-invivo-ilusoes",
+     "opcional": true,
+     "funcao": "Leitura fácil: cinco imagens que enganam o cérebro.",
+     "minutos": "8",
+     "extensao": "Conferência de 23/12/2026: página oficial da Fiocruz, autoria, data e as cinco ilusões. Só o link, nada é copiado para o app.",
+     "trecho": "O começo e as imagens 3 (esposa ou sogra) e 5 (linhas paralelas).",
+     "roteiro": {
+      "antes": "Na imagem 3, quem você acha que vai ver primeiro: uma moça ou uma senhora?",
+      "durante": "Na imagem 5, as linhas parecem tortas? Diga o que você vê e o que a régua mostraria.",
+      "depois": "Na imagem 3 não há resposta certa. Por que duas pessoas podem ver coisas diferentes?"
+     }
+    },
+    {
+     "ref": "pc-ufmg-lua",
+     "opcional": true,
+     "funcao": "Por que a Lua parece maior perto do horizonte? Um teste para fazer no céu.",
+     "minutos": "6",
+     "extensao": "Conferência de 23/12/2026: página oficial da UFMG, autoria, data, seções e os três testes. Só o link, nada é copiado para o app.",
+     "trecho": "\"Ilusão de Ebbinghaus\" e \"Como provar que esse fenômeno realmente é uma ilusão?\".",
+     "roteiro": {
+      "antes": "A Lua fica maior quando está perto do horizonte? Dê um palpite.",
+      "durante": "Ache os três jeitos de conferir: com o dedo, com um tubo de papel e com fotos.",
+      "depois": "Qual dos três você faria hoje? O que precisa ficar igual nas duas vezes?"
      }
     },
     {

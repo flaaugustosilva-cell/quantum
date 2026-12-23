@@ -26,11 +26,13 @@ const CODIGOS = G.UP_CURRICULO.modulos.flatMap(m => [m.codigo].concat(m.unidades
 // Piloto v2 de M01.U01: 5 materiais novos, aprovados pelo Flavio em 22/12/2026 (cat. B). Os 46 IDs aprovados em 19/12
 // continuam com a mesma decisão.
 const NOVOS_V2 = ['pc-simons-atencao', 'pc-bach-mascara', 'pc-bach-adelson', 'pc-macedo-refracao', 'pc-rossini-atencao'];
-test('46 IDs aprovados em 19/12 + 5 aprovados em 22/12: todos com decisão, nenhum ID removido ou repetido', () => {
+// Da busca do Flavio no Gemini, conferidos em 23/12/2026 (textos fáceis em português, opcionais).
+const NOVOS_V3 = ['pc-invivo-ilusoes', 'pc-ufmg-lua'];
+test('46 IDs aprovados em 19/12 + 5 aprovados em 22/12 + 2 de 23/12: todos com decisão, nenhum ID removido ou repetido', () => {
   const ids = CAT.map(m => m.id);
-  assert.equal(ids.length, 51);
-  assert.equal(new Set(ids).size, 51);
-  assert.deepEqual(puro(ids.slice(-5)), NOVOS_V2, 'os novos entram no fim do catálogo, sem mexer nos antigos');
+  assert.equal(ids.length, 53);
+  assert.equal(new Set(ids).size, 53);
+  assert.deepEqual(puro(ids.slice(-7)), NOVOS_V2.concat(NOVOS_V3), 'os novos entram no fim do catálogo, sem mexer nos antigos');
   // Aprovados pelo Flavio em 22/12/2026. O vídeo de Simons continua com a reconferência pendente: ninguém o assistiu.
   NOVOS_V2.forEach(id => { assert.equal(BIB.itens[id].cat, 'B', id); assert.match(BIB.itens[id].nota, /pelo Flavio em 22\/12\/2026/, id); });
   assert.equal(BIB.itens['pc-simons-atencao'].reconferencia.estado, 'pendente');
@@ -38,16 +40,16 @@ test('46 IDs aprovados em 19/12 + 5 aprovados em 22/12: todos com decisão, nenh
   assert.deepEqual(puro(UB.validar(CAT, BIB, CODIGOS)), []);
 });
 
-test('categorias do parecer aprovado: A 15, B 13 (+5 aprovados em 22/12), C 13, D 3, E 2, F 0', () => {
+test('categorias do parecer aprovado: A 15, B 13 (+5 em 22/12, +2 em 23/12), C 13, D 3, E 2, F 0', () => {
   const c = puro(UB.contagens(CAT, BIB).categorias);
-  assert.deepEqual(c, { A: 15, B: 18, C: 13, D: 3, E: 2, F: 0 });
+  assert.deepEqual(c, { A: 15, B: 20, C: 13, D: 3, E: 2, F: 0 });
 });
 
 test('contagens antes e depois por área: nada some; só a resenha de Hume vai para o Arquivo', () => {
   const r = puro(UB.contagens(CAT, BIB));
   // +5 da v2: 2 artigos (Biblioteca), 1 vídeo (Aulas), 2 atividades (Exercícios)
-  assert.deepEqual(r.antes, { Biblioteca: 32, Aulas: 13, 'Exercícios': 6, Arquivo: 0, total: 51 });
-  assert.deepEqual(r.depois, { Biblioteca: 31, Aulas: 13, 'Exercícios': 6, Arquivo: 1, total: 51 });
+  assert.deepEqual(r.antes, { Biblioteca: 34, Aulas: 13, 'Exercícios': 6, Arquivo: 0, total: 53 });
+  assert.deepEqual(r.depois, { Biblioteca: 33, Aulas: 13, 'Exercícios': 6, Arquivo: 1, total: 53 });
   // Ajuste de 19/12: só M01.U01 é unidade ativa; M01.U02 e M01.U03 ficam em Próximas, com vínculos preservados.
   assert.deepEqual(r.proximas, { Biblioteca: 24, Aulas: 11, 'Exercícios': 3 });
   // Com as três unidades antigas ativas, as Próximas seriam as de antes (a regra de organização não mudou)
@@ -67,7 +69,7 @@ test('vínculos múltiplos não duplicam a obra; destinos futuros vão para Pró
   const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
   const o = UB.organizar(lista, { atuais: UB.unidadesAtivas(BIB, '') });
   const ids = [...o.agora, ...o.proximas, ...o.arquivo].map(m => m.id);
-  assert.equal(ids.length, 51); assert.equal(new Set(ids).size, 51);
+  assert.equal(ids.length, 53); assert.equal(new Set(ids).size, 53);
   assert.ok(o.proximas.some(m => m.id === 'pc-seeing-theory'));
   assert.ok(o.agora.some(m => m.id === 'm-ime-metodo'), 'M01.U01 secundário mantém o método na lista atual');
   const u01 = UB.organizar(lista, { unidade: 'M01.U01', atuais: UB.unidadesAtivas(BIB, '') }).agora.map(m => m.id);

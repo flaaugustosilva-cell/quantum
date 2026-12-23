@@ -171,5 +171,30 @@ pendente até alguém registrar que assistiu até o fim.
 - O conteúdo científico é o da v2, já auditado. Os trechos densos foram mantidos sem mudança em "Mais a fundo". Os textos do
   caminho principal foram simplificados pelo Claude, sem afirmação científica nova.
 - O texto de Baldo e Haddad passou de essencial a opcional na trilha (linguagem difícil para o começo). Na Biblioteca nada mudou.
-- **Pendente:** auditoria externa da reescrita e das 16 perguntas do diagnóstico; materiais simples em português (busca do
-  Flavio no Gemini). A v3 continua piloto.
+- **Pendente:** auditoria externa da reescrita e das 16 perguntas do diagnóstico; materiais simples em português (ver
+  a seção 12). A v3 continua piloto.
+
+## 12. Busca do Flavio no Gemini (conferida em 23/12/2026)
+
+Cada página foi aberta por ferramenta de leitura; nada entrou só pela palavra do Gemini.
+
+| Material | Resultado |
+|---|---|
+| Invivo/Fiocruz, "Ilusões visuais" (2025) | **Entrou**, opcional. Autoria achada na página (o Gemini não confirmou). |
+| UFMG, "A ilusão da Lua no horizonte" (2020) | **Entrou**, opcional. Autoria achada na página. |
+| CHC, "Quebrou o lápis?!" | Recusado: o texto é só para assinantes. O Gemini o deu como gratuito. |
+| CHC, "Um método para encontrar respostas" | Recusado: a página pede assinatura por cima do texto. |
+| Jornal da USP, cegueira por desatenção | Fora: cerca de 110 palavras, com definição vaga; o áudio não foi ouvido. |
+| Jornal da USP, ilusão de ótica (2022) | Fora: não trata de como a experiência muda a percepção, que era o tema pedido. |
+| IP-USP, "o gorila invisível" | Fora: resumo de trabalho de estudantes, com 19 pessoas; conta a surpresa do vídeo de Simons. |
+| IF-USP, posições aparentes | Fora: a conta tem expressão truncada e distâncias que não batem. |
+| ComCiência, método e coronavírus | Fora: trata de ensaios clínicos, não de mudar uma coisa por vez. |
+| Jornal da USP, percepção do espaço (2018) | Fora: conferido e correto, mas trata de distância e movimento, não do tema da aula. |
+| Vídeos do MAST, da UFJF e da FOB-USP | Não conferidos: o YouTube não abriu na leitura (o da FOB-USP não foi tentado). |
+
+Fontes acadêmicas: Simons e Chabris (1999), 192 participantes e 46% sem notar o evento, conferidos em duas páginas que
+resumem o estudo (o artigo não foi aberto); o número entrou em "Mais a fundo". Drew e outros (2013, 20 de 24), Gregory (1997)
+e Abrami e outros (2015) também conferem. As demais fontes não foram conferidas e não foram usadas.
+
+Revisão da aula: a pergunta sobre a letra depois do U tinha como resposta A, a letra procurada, e não mostrava o efeito da
+atenção; agora é a letra depois do I. "A luz sai do lápis" virou "a luz bate no lápis e uma parte dela vai até os seus olhos".

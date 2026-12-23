@@ -9,6 +9,8 @@
 - **Diagnóstico do módulo inteiro:** 16 perguntas de alternativa no Módulo 01, antes da primeira etapa. Sem nota.
 - **M01.U01, piloto v3:** aula em linguagem simples, que começa só com toques e pede escrita aos poucos. O conteúdo mais
   difícil ficou em "Mais a fundo". O que foi feito nas versões 1 e 2 continua guardado.
+- **Dois textos fáceis em português, opcionais (23/12/2026):** ilusões visuais (Fiocruz) e a ilusão da Lua (UFMG), da busca
+  do Flavio no Gemini. Na aula, dois ajustes: a pergunta das letras e a explicação de como a luz chega aos olhos.
 - Formato dos dados: não mudou.
 
 ## M01.U01 · cinco materiais aprovados (22/12/2026)

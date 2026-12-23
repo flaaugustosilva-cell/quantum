@@ -1,0 +1,12 @@
+# Textos públicos usados no treino da TEIA
+
+`massive-pt-PT.tsv.gz`: a parte em português de Portugal do **MASSIVE 1.1**, da Amazon: 16.521 pedidos
+a um assistente, traduzidos e adaptados por pessoas a partir do SLURP.
+
+- Fonte: <https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz> (baixado em 23/12/2026).
+- Licença: **CC BY 4.0**, conferida no arquivo `LICENSE` do pacote. Copyright Amazon.com Inc. or its
+  affiliates. O SLURP também é CC BY 4.0. Quem redistribuir precisa manter esta atribuição.
+- Artigo: FitzGerald e outros, 2022, <https://arxiv.org/abs/2204.08582>.
+- **O que mudou:** só três campos foram mantidos (divisão, intenção e frase anotada), em TSV comprimido.
+  As divisões `train`, `dev` e `test` são as oficiais. Identificadores de quem traduziu ou avaliou ficaram de fora.
+- Nada aqui vem de `dados/` nem de conversas do Flavio.

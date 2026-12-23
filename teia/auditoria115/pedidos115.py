@@ -84,3 +84,23 @@ class Instancia(C.Instancia):
         """Os 60 pedidos da instância, puros ou com uma palavra solta em cada um."""
         r = random.Random('soltas:' + repr(self._puros[0]) + repr(sorted((soltas or {}).items())))
         return [(self._enfeitar(f, soltas, r) if soltas else f, a) for f, a in self._puros]
+
+
+# --- Segundo candidato (adendo) ---
+def juntar(*grupos):
+    return {c: [f for g in grupos for f in g[c]] for c in RETIDAS4}
+
+
+USADAS = (C.VALIDACAO, C.RETIDAS, C.RETIDAS2, C.RETIDAS3, RETIDAS4)
+
+
+class InstanciaAmpla(Instancia):
+    """Como Instancia, com um pedido de treino a mais para cada modelo de frase de `extras`.
+
+    Os testes já gastos viram treino; o teste continua com modelos e temas que o treino não viu."""
+
+    def __init__(self, semente, modelos, extras=USADAS):
+        super().__init__(semente, modelos)
+        self.r = random.Random(f'amplo:{semente}')
+        amplo = juntar(*extras)
+        self.treino = self.treino + [self._preencher(c, f, self._temas_treino) for c in amplo for f in amplo[c]]

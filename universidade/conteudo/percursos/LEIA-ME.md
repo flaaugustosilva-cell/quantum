@@ -91,7 +91,9 @@ nota nem domínio, e fica em `percursoPiloto["Mxx.U00@vN"]`. Módulo sem arquivo
 | `relembrar` | etapa | `[{ rotulo, de: "etapa:campo" }]`: mostra respostas anteriores para comparar |
 | `adiavel: true` | `laboratorio` do percurso principal | Deixa seguir sem os materiais; a prática fica pendente, não feita |
 
-Pergunta com 3 opções ou mais dá uma segunda tentativa; a primeira escolha é a que conta. Dê o palpite antes da explicação,
+Pergunta com 3 opções ou mais dá uma segunda tentativa; a primeira escolha é a que conta. Use `dica` (opcional) para
+dizer onde olhar, sem entregar a resposta; ela aparece só depois do primeiro erro. Escreva `exp` para servir a quem acertou e
+a quem errou (nada de "você identificou"). Dê o palpite antes da explicação,
 use erros plausíveis de tamanho parecido e não repita padrão na ordem das respostas (o teste `etapa03.test.js` confere).
 
 Desde a v3.2: `retornoDepois: true` no bloco mostra o `textoDepois` só depois das respostas; `exemplo` no campo abre

@@ -108,10 +108,10 @@ test('Percurso v3.2 inteiro: palpite, segunda tentativa, figuras, escrita que cr
   assert.match(await p.textContent('.pc-sondagem'), /Um desafio antes de começar/, 'acertou as duas: recebe um desafio opcional');
   assert.equal(await p.locator('[data-es="pc-feito"], [data-es="pc-bloco"]').count(), 0, 'a parte seguinte espera a resposta');
   await esc(p, 'u01-comeco', 'i1', 'a');
-  assert.match(await p.textContent('.pc-blocos'), /Ainda não é essa.*tente mais uma vez/);
+  assert.match(await p.textContent('.pc-blocos'), /Ainda não é essa\. Pista: Procure a frase que não diz o que causou.*Tente mais uma vez/);
   assert.equal(await p.locator('[data-es="pc-bloco"]').count(), 0, 'espera a segunda tentativa');
   await esc(p, 'u01-comeco', 'i1', 'b');
-  assert.match(await p.textContent('.pc-blocos'), /Você ficou no que aparece/);
+  assert.match(await p.textContent('.pc-blocos'), /conta só o que aparece/);
   await seguir(p); await esc(p, 'u01-comeco', 'palpite', 'a');
   assert.match(await p.textContent('.pc-blocos'), /Palpite guardado/);
   await seguir(p); await esc(p, 'u01-comeco', 'i3', 'a'); await concluir(p);

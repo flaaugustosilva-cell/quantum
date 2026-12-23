@@ -141,12 +141,17 @@ test('piloto v3.1: palpite antes da explicação, escrita que cresce, relatos se
   assert.doesNotMatch(seq, /^(ri)+$|^(ir)+$/); assert.ok(!seis.some(it => /porque/i.test(it.texto)));
   semPista(p.passos.flatMap(s => UP.itensDe(s)).filter(it => it.opcoes && it.certo), 'M01.U01');
   for (const s of p.passos) for (const t of (s.blocos || []).flatMap(b => b.texto.concat(b.textoDepois || []))) for (const f of t.split(/[.?!:]/)) assert.ok(f.trim().split(/\s+/).length <= 24, 'frase longa: ' + f);
+  // Toda pergunta com segunda tentativa tem pista própria, que não entrega a resposta; a explicação serve a quem errou.
+  for (const it of p.passos.flatMap(s => UP.itensDe(s)).filter(x => x.certo && x.opcoes && x.opcoes.length > 2)) {
+    assert.ok(it.dica, 'sem pista: ' + it.id); assert.ok(!it.dica.includes(it.opcoes.find(o => o[0] === it.certo)[1]), 'a pista entrega: ' + it.id);
+    assert.doesNotMatch(it.exp, /^você (ficou|identificou|acertou)/i);
+  }
   // Toda palavra com definição na aula está no glossário do app.
   for (const k of ['estímulo', 'sensação', 'percepção', 'inferência', 'observação', 'atenção', 'hipótese', 'refração']) assert.ok(p.termos[k], k);
   const ruim = JSON.parse(JSON.stringify(p)); ruim.passos[0].blocos[0].itens[0].certo = 'z'; ruim.passos[1].blocos[1].itens[0].id = 'i1';
-  ruim.passos[5].relembrar[0].de = 'u01-comeco:nao-existe'; ruim.passos[1].adiavel = true; ruim.passos[0].blocos[0].figura = 'nao-existe'; delete ruim.sondagem.um;
+  ruim.passos[5].relembrar[0].de = 'u01-comeco:nao-existe'; ruim.passos[1].adiavel = true; ruim.passos[0].blocos[0].figura = 'nao-existe'; delete ruim.sondagem.um; ruim.passos[0].blocos[1].itens[0].dica = 'x';
   const e = UP.validar(ruim, opc).join('\n'); assert.match(e, /pergunta de toque precisa/); assert.match(e, /pergunta de toque repetida/);
-  assert.match(e, /relembrar aponta para/); assert.match(e, /adiavel só vale/); assert.match(e, /figura inexistente/); assert.match(e, /sondagem precisa/);
+  assert.match(e, /relembrar aponta para/); assert.match(e, /adiavel só vale/); assert.match(e, /figura inexistente/); assert.match(e, /sondagem precisa/); assert.match(e, /palpite não tem dica/);
 });
 
 test('v3.1: prática pendente libera a etapa seguinte, não conta como feita e volta no fim', () => {

@@ -253,3 +253,33 @@ da revisão de pedagogia. Não é avaliação externa.
 - **Revisar (E2):** cartões novos só até a unidade em estudo.
 
 A etapa 2 explica a luz antes da experiência da etapa 5, como no Guia v1.4. O palpite é pedido antes das duas.
+
+## 15. Pesquisa sobre ensino feita no Gemini e conferida (23/12/2026)
+
+O Flavio trouxe uma lista de estudos do Gemini. O próprio documento avisa que nenhuma página foi aberta. O Claude procurou os
+estudos abaixo e leu resumos ou páginas (em revista, universidade ou catálogo), não os artigos inteiros. Retratações não foram
+consultadas em base própria.
+
+| Tema | Estudo | O que a página diz | Efeito na unidade |
+|---|---|---|---|
+| Testar-se | Yang et al., 2021 | 222 estudos, 48.478 estudantes, g = 0,499 | mantém perguntas e Revisar |
+| Espaçar | Latimier et al., 2021 | espaçado contra junto g = 0,74; crescente contra igual sem diferença (0,034) | mantém 1, 7, 30 e 90 dias, ajustáveis |
+| Palpite antes | Pan e Sana, 2021 | cinco experimentos, n = 1.573: pré-teste igual ou melhor que o pós-teste | mantém o palpite antes |
+| Tentar antes | Sinha e Kapur, 2021 | 53 estudos, g = 0,36; do 2º ao 5º ano foi melhor explicar primeiro | tentativa curta, com explicação logo depois |
+| Retorno | Mertens et al., 2022 | 77 estudos: só dizer certo ou errado foi o menos eficaz | **mudou:** pista própria e explicação que serve a quem errou |
+| Retorno | Kluger e DeNisi, 1996 | d = 0,41, mas mais de 1/3 piorou o desempenho | retorno sobre a tarefa, não sobre a pessoa |
+| Escrever | Kang et al., 2007 | com retorno, resposta curta reteve mais que alternativa | mantém a escrita que cresce, com exemplo para comparar |
+| Orientação | Lazonder e Harmsen, 2016 | 72 estudos, investigação orientada d = 0,50 | mantém o laboratório guiado |
+| Domínio | Kulik et al., 1990; EEF | média de 0,52, mas no ritmo próprio mais desistência (−0,14); a EEF diz que rende bem menos quando cada um segue sozinho | observar desistência; a prática já pode ficar pendente |
+| IA | Bastani et al., 2025 (PNAS) | sem a IA depois, quem usou a versão livre foi 17% pior; com proteções, o dano quase sumiu | mantém tutoria sem resposta pronta e avaliação sem ajuda |
+
+**Onde o documento do Gemini erra ou exagera**
+
+- Diz que o pós-teste costuma ser mais consistente; Pan e Sana encontraram vantagem do pré-teste.
+- Recomenda pedir autoexplicação junto dos exemplos citando Barbieri et al. (2023, g = 0,48). Essa meta-análise achou efeito
+  menor com esses pedidos. Atkinson et al. (2003) acharam ganho. O ponto está em disputa.
+- Diz que ensinar pensamento crítico de forma explícita "supera de longe" ensiná-lo dentro da matéria. No resumo da TUM sobre
+  Abrami et al. (2015), a diferença não foi significativa.
+- Recomenda comparar argumentos bons e ruins citando van Peppen et al. (2021), que não achou diferença entre os formatos.
+
+Quase nada disso foi medido em adultos estudando sozinhos no celular, em português. Orienta o desenho; não prova que a unidade ensina.

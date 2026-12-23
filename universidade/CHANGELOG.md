@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## M01.U01, piloto v3.2: pista na segunda tentativa (23/12/2026)
+
+- Quem erra uma pergunta de toque recebe uma pista daquela pergunta, no lugar do aviso igual para todas.
+- Duas explicações elogiavam ("Você identificou…") mesmo quem tinha errado. Agora servem aos dois casos.
+- Perguntas, opções e respostas não mudaram; o progresso guardado continua valendo.
+
 ## M01.U01, piloto v3.2: menos repetição (23/12/2026)
 
 - Respostas escritas obrigatórias: de 18 para 15. Saíram as que repetiam a mesma ideia.

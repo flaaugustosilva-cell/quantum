@@ -98,6 +98,7 @@
           if (!ehObj(c) || !ID.test(c.id || '') || !texto(c.rotulo)) e.push(q + `campo ${k + 1} precisa de id e rótulo`);
           else if (campos.has(c.id)) e.push(q + 'campo repetido ' + c.id); else campos.add(c.id);
         });
+        if (itensDe(s).some(it => ehObj(it) && it.dica !== undefined && (!texto(it.dica) || it.palpite))) e.push(q + 'dica da pergunta deveria ser um texto, e palpite não tem dica');
         if (s.blocos !== undefined) {
           if (!Array.isArray(s.blocos) || !s.blocos.length) e.push(q + 'blocos deveria ser uma lista não vazia');
           const bids = new Set();
@@ -418,7 +419,7 @@
       const marca = v => !e ? '' : !mostra || it.palpite ? (v === e.primeira ? ' pc-escolhida' : '') : v === it.certo && fim ? ' pc-certa' : v === e.primeira || v === e.segunda ? ' pc-errada' : '';
       const ok = e && (!errou(it, e) || e.segunda === it.certo);
       const volta = !e ? '' : !mostra ? '<p class="es-muted">Escolha guardada. O retorno aparece depois da última frase.</p>'
-        : outra ? '<p class="es-text pc-volta pc-volta-nao">Ainda não é essa. Compare as outras opções e tente mais uma vez.</p>'
+        : outra ? `<p class="es-text pc-volta pc-volta-nao">Ainda não é essa. ${it.dica ? 'Pista: ' + esc(it.dica) : 'Compare as outras opções.'} Tente mais uma vez.</p>`
           : it.palpite ? `<p class="es-text pc-volta">${esc(it.exp)}</p>`
             : `<p class="es-text pc-volta ${ok ? 'pc-volta-ok' : 'pc-volta-nao'}">${ok ? '<span aria-hidden="true">✓ </span><span class="up-so-leitor">Certo. </span>' : '<span class="up-so-leitor">Não foi dessa vez. </span>'}${esc(it.exp || '')}</p>`;
       return `<div class="pc-item"><p class="es-text">${esc(it.texto)}</p><div class="es-row">${opcoes.map(([v, l]) =>

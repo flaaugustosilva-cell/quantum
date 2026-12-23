@@ -2,6 +2,8 @@
 // documentos v1.4: palpite antes da explicação, figuras que funcionam sem internet, alternativas plausíveis e sem padrão,
 // relatos misturados, prática que pode ficar pendente e uma argumentação que usa os registros do próprio estudante.
 // v3.2: menos escrita repetida, objetivo 2 cobrado por escrito, exemplos para comparar e casos novos no exercício (seção 14).
+// 23/12/2026, depois de conferir a pesquisa: "dica" própria na segunda tentativa. Perguntas, opções e respostas não mudaram, por isso
+// a versão continua 5 e nenhum registro se perde.
 // No registro do aparelho a v3.2 é "versao": 5 (o campo é sempre inteiro); "rotulo" é o nome que aparece na tela.
 // As versões anteriores estão em testes/versoes/; os registros da anteriores continuam em percursoPiloto["M01.U01@vN"].
 // O que foi aceito, adaptado ou recusado da avaliação: docs/universidade/m01u01-pareceres.md, seção 13.
@@ -86,6 +88,7 @@
       {
        "id": "i1",
        "texto": "Qual frase conta só o que aparece na imagem?",
+       "dica": "Procure a frase que não diz o que causou aquilo.",
        "opcoes": [
         [
          "a",
@@ -101,7 +104,7 @@
         ]
        ],
        "certo": "b",
-       "exp": "Você ficou no que aparece. As outras frases dizem como aquilo aconteceu, e isso a imagem não mostra."
+       "exp": "\"Parecem desencontradas\" conta só o que aparece. As outras frases dizem como aquilo aconteceu, e isso a imagem não mostra."
       }
      ]
     },
@@ -146,6 +149,7 @@
       {
        "id": "i3",
        "texto": "Nesse caso, o que você espera ver ao tirar o lápis da água?",
+       "dica": "Releia: a ideia é que a forma mudou e ficou assim. O que sair da água mudaria?",
        "opcoes": [
         [
          "a",
@@ -199,6 +203,7 @@
       {
        "id": "i1",
        "texto": "Em casa, você pensa: \"o arroz queimou\". Qual destas partes é a inferência?",
+       "dica": "A inferência vem depois de perceber. Ela vai além do que os sentidos detectaram.",
        "opcoes": [
         [
          "a",
@@ -214,7 +219,7 @@
         ]
        ],
        "certo": "c",
-       "exp": "Você identificou a conclusão. O cheiro poderia ter outra origem, como o pão ou a casa ao lado."
+       "exp": "\"Foi o arroz\" é a conclusão. O cheiro poderia ter outra origem, como o pão ou a casa ao lado."
       }
      ]
     },
@@ -234,6 +239,7 @@
       {
        "id": "i2",
        "texto": "Antes de acender a luz, qual registro era uma observação?",
+       "dica": "Com pouca luz, o que dava mesmo para ver? Desconfie da frase que já diz quem é ou o que quer.",
        "opcoes": [
         [
          "a",
@@ -287,6 +293,7 @@
       {
        "id": "i3",
        "texto": "Na mesma festa, Bia ficou de reparar na música e Caio, na comida. O que pode explicar relatos tão diferentes?",
+       "dica": "Volte ao que a história conta sobre cada um. Qual opção usa essa informação?",
        "opcoes": [
         [
          "a",
@@ -322,6 +329,7 @@
       {
        "id": "i4",
        "texto": "Um mecânico e um iniciante ouvem a mesma gravação de um motor, no mesmo volume. Só o mecânico suspeita de uma falha. O que pode explicar isso?",
+       "dica": "A gravação e o volume são iguais. Então, o que é diferente entre os dois? E note: suspeitar não é ter certeza.",
        "opcoes": [
         [
          "a",
@@ -633,6 +641,7 @@
     {
      "id": "m1",
      "texto": "Muitos relatos misturam as duas coisas: \"Ouvi passos na escada, deve ser o meu irmão.\" Onde termina a descrição?",
+     "dica": "Qual parte a pessoa ouviu? Qual parte ela imaginou a partir disso?",
      "opcoes": [
       [
        "a",
@@ -654,6 +663,7 @@
     {
      "id": "m2",
      "texto": "\"O lápis parece torto, então deve ter quebrado.\" Qual parte ainda precisa ser conferida?",
+     "dica": "Uma parte conta a aparência. A outra tenta explicar por quê.",
      "opcoes": [
       [
        "a",
@@ -909,6 +919,7 @@
       {
        "id": "sem-dobra",
        "texto": "Imagine que alguém fez tudo isso e não percebeu nenhuma dobra. Qual é o melhor próximo passo?",
+       "dica": "Um teste só pode decidir? Pense também se o registro conta o que a pessoa viu de verdade.",
        "opcoes": [
         [
          "a",

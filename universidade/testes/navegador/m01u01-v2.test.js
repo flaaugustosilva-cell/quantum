@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
+const { servidor, liberarAte, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
 
 const CAPT = process.env.CAPTURAS || '';
 async function abrir(nav, srv, { largura = 390, ini = FICTICIOS, hora = null, semQ = false } = {}) {
@@ -67,7 +67,7 @@ test('Perfil A (domínio esperado): percurso completo, resumo com evidências po
   try {
     nav = await chromium.launch();
     const { p, erros, externos } = await abrir(nav, srv);
-    assert.match(await p.textContent('.pc-banner'), /PILOTO/);
+    assert.match(await p.textContent('.up-hero'), /Piloto/);
     await foto(p, '01-trilha-390');
     await p.click('[data-es="pc-continuar"]');
     for (const c of ['vejo', 'explicacao', 'teste', 'nao-sei']) await guardar(p, 'u01-diagnostico', c, 'A-DIAG-' + c);
@@ -112,12 +112,12 @@ test('Perfil A (domínio esperado): percurso completo, resumo com evidências po
     await p.fill('#pc-dv-t', 'A-DEVOLUTIVA: O1 D3, O2 D3, O3 D3');
     await p.click('[data-es="pc-devolutiva"]');
     await voltar(p);
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     for (const o of ['o1', 'o2', 'o3']) {
       await p.selectOption(`#pc-av-n-${o}`, 'D3'); await p.selectOption(`#pc-av-m-${o}`, 'Domínio');
       await p.fill(`#pc-av-e-${o}`, 'A-EVIDENCIA caso inédito na conversa'); await p.check(`#pc-av-i-${o}`);
       await p.click(`[data-es="pc-avaliar"][data-v="${o}"]`);
-      await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+      await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     }
     const r = await reg(p);
     assert.deepEqual(['o1', 'o2', 'o3'].map(o => r.aval[o][0].nivel), ['D3', 'D3', 'D3']);
@@ -147,6 +147,7 @@ test('Perfil B (dificuldades): erros levam à recuperação; pistas viram ajudas
     for (const c of ['vejo', 'explicacao', 'teste', 'nao-sei']) await guardar(p, 'u01-diagnostico', c, 'B-DIAG-' + c);
     await feito(p);
     await voltar(p);
+    await liberarAte(p, 'u01-relato-causa');
     await p.click('.tl-nos [data-es="pc-abrir"][data-p="u01-relato-causa"]');
     await guardar(p, 'u01-relato-causa', 'justificativas', 'B-JUST');
     // Confunde aparência e causa em três frases
@@ -178,20 +179,21 @@ test('Perfil B (dificuldades): erros levam à recuperação; pistas viram ajudas
     assert.equal(r.respostas['u01-diagnostico:vejo'].correcoes[0].texto, 'B-DIAG-vejo-CORRIGIDO');
     // Avaliação abaixo da meta com erro crítico; depois nova tentativa com tarefa inédita: o histórico guarda as duas
     await voltar(p);
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     await p.selectOption('#pc-av-n-o1', 'D1'); await p.fill('#pc-av-e-o1', 'B-EV1 confundiu aparência e causa'); await p.check('#pc-av-c-o1');
     await p.click('[data-es="pc-avaliar"][data-v="o1"]');
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     // D3 sem marcar "tarefa inédita sem ajuda" é recusado
     await p.selectOption('#pc-av-n-o1', 'D3'); await p.fill('#pc-av-e-o1', 'B-EV2 caso novo');
     await p.click('[data-es="pc-avaliar"][data-v="o1"]');
     assert.equal((await reg(p)).aval.o1.length, 1);
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     await p.selectOption('#pc-av-n-o1', 'D3'); await p.fill('#pc-av-e-o1', 'B-EV2 caso novo, sem ajuda'); await p.check('#pc-av-i-o1');
     await p.click('[data-es="pc-avaliar"][data-v="o1"]');
     r = await reg(p);
     assert.deepEqual(r.aval.o1.map(a => a.nivel), ['D1', 'D3']); assert.equal(r.aval.o1[0].erroCritico, true);
     // O resumo leva as ajudas (pistas) e os erros
+    await liberarAte(p, 'u01-avaliacao');
     await p.click('.tl-nos [data-es="pc-abrir"][data-p="u01-avaliacao"]');
     const resumo = await p.inputValue('.pc-resumo');
     for (const x of ['Pista do app', 'Errei: "1. Da esquerda', '3 de 6 certas', 'Recuperação A', 'B-DIAG-vejo-CORRIGIDO', 'último registro D3']) assert.ok(resumo.includes(x), 'resumo sem: ' + x);
@@ -229,7 +231,7 @@ test('Perfil C (interrompe e retoma): rascunho salvo sozinho, bloco e etapa onde
     assert.equal(r.rascunhos['u01-aula:b-tente'], undefined);
     // "Continuar" na trilha leva ao mesmo ponto
     await voltar(p);
-    assert.match(await p.textContent('.pc-topo'), /Etapa 2 de 7 · 1 concluída/);
+    assert.match(await p.textContent('.up-hero'), /Etapa 2 de 7 · 1 concluída/);
     await p.click('[data-es="pc-continuar"]');
     assert.match(await p.textContent('.pc-blocos'), /Bloco 2 de 8/);
     await preservados(p);
@@ -244,7 +246,7 @@ test('Revisões 1, 7, 30 e 90 dias com relógio simulado: tarefa de cada revisã
     const ini = JSON.parse(JSON.stringify(FICTICIOS));
     ini.up_universidade_v1.percursoPiloto = { 'M01.U01@v2': { passos: {}, respostas: {}, escolhas: {}, ajudas: [], devolutivas: [], transferencia: [], aval: {}, conclusao: { data: '2030-01-01' }, revisoes: [], passoRev: 0, proxima: '2030-01-02' } };
     const { p, erros } = await abrir(nav, srv, { ini, hora: '2030-01-02T12:00:00' });
-    const abrirAc = () => p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    const abrirAc = () => p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     // Primeira visita, sem etapa aberta: as ações do Acompanhamento valem para a unidade mostrada (correção de 21/12)
     assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('up_universidade_v1')).pcPasso || ''), '');
     assert.equal(await p.locator('[data-es="pc-revisao"][data-u="M01.U01"]').count(), 2, 'botões dizem a unidade');
@@ -336,12 +338,13 @@ test('Backup e restauração levam rascunhos, blocos e pistas da v2; registros a
     assert.equal(s.percursoPiloto['M01.U01@v2'].blocos['u01-aula'], 3);
     assert.equal(s.percursoPiloto['M01.U01@v1'].respostas['u01-diagnostico:vejo'].original.texto, 'FICTICIO-V1');
     await p.reload(); await p.evaluate(() => window.__universidade.irPara('percurso'));
+    await liberarAte(p, 'u01-aula');
     await p.click('.tl-nos [data-es="pc-abrir"][data-p="u01-aula"]');
     assert.match(await p.textContent('.pc-blocos'), /Bloco 4 de 8/);
     await p.evaluate(() => document.querySelectorAll('.pc-acomp details, details').forEach(d => { d.open = true; }));
     assert.equal(await p.inputValue('#pc-c-u01-aula-a-recupere'), 'FICTICIO-RASCUNHO');
     await voltar(p);
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     assert.match(await p.textContent('.pc-acomp'), /Registros de piloto guardados \(1\)[\s\S]*Piloto v1[\s\S]*1 resposta/);
     await preservados(p);
     assert.deepEqual(erros, []);
@@ -353,6 +356,7 @@ test('Telas da v2 sem corte em 320, 390 e 1280 px; campos com rótulo; botões c
   try {
     nav = await chromium.launch();
     const { p, erros } = await abrir(nav, srv);
+    await liberarAte(p, 'u01-avaliacao');
     for (const largura of [320, 390, 1280]) {
       await p.setViewportSize({ width: largura, height: 844 });
       for (const passo of ['u01-diagnostico', 'u01-aula', 'u01-relato-causa', 'u01-fontes', 'u01-laboratorio', 'u01-sintese', 'u01-avaliacao']) {

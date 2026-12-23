@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS } = require('./apoio');
+const { servidor, abrirMais, FICTICIOS } = require('./apoio');
 
 const AGORA = new Date(2050, 2, 15, 9, 0, 0);
 const copia = o => JSON.parse(JSON.stringify(o));
@@ -24,7 +24,7 @@ async function comApp(ini, f) {
       for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v));
     }, ini);
     await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : (externos.push(r.request().url()), r.abort()));
-    await p.goto(srv.url + '#estudar');
+    await p.goto(srv.url + '#estudar'); await abrirMais(p);
     await p.locator('.up-hoje').waitFor();
     await f(p);
     assert.deepEqual(erros, []); assert.deepEqual(externos, []);
@@ -86,7 +86,7 @@ test('Resumo do dia: palavras vencidas abrem a revisão do idioma certo, mesmo c
     // Vence uma palavra real de mandarim (o id vem do próprio vocabulário do app).
     await p.evaluate(() => { const T = window.__trilingua, id = T.lessonById(T.LESSONS[0].id).vocab.find(i => T.VOCAB[i].zh);
       T.state.srs[id + ':zh'] = { ef: 2.5, int: 1, reps: 1, lapses: 0, due: 1, last: 1 }; T.saveState(); });
-    await p.reload(); await p.locator('.up-hoje').waitFor();
+    await p.reload(); await abrirMais(p); await p.locator('.up-hoje').waitFor();
     assert.deepEqual(await p.locator('.up-res-idioma b').allInnerTexts(), ['Mandarim: 1 cartão']);
     // O exercício (som, fala ou escrita) é sorteado, e o de som não cita o idioma: fixa o sorteio.
     await p.evaluate(() => { Math.random = () => 0.5; });

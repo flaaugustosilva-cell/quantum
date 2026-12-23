@@ -91,7 +91,7 @@ test('lição: o foco acompanha a tela, a palavra tem a língua certa e o result
 test('janela de aviso: o foco entra, não escapa com Tab, Esc fecha e volta ao botão', () => com(async p => {
   p.on('filechooser', () => {}); // liga a escuta antes: o Enter é mais rápido que ela
   await p.evaluate(AXE);
-  await p.evaluate(() => { document.querySelector('.up-copia-conta').open = true; });
+  await p.evaluate(() => { document.querySelectorAll('.up-mais, .up-copia-conta').forEach(d => { d.open = true; }); });
   const abrir = p.locator('main [data-es="restaurar"]').first();
   const rotulo = (await abrir.textContent()).trim();
   await abrir.focus();

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
+const { servidor, abrirMais, liberarAte, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
 
 async function comApp(dados, corpo) {
   const srv = await servidor(); let nav;
@@ -26,7 +26,7 @@ async function comApp(dados, corpo) {
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }
 }
-const naTrilha = p => p.locator('.up-hoje').isVisible();
+const naTrilha = p => p.locator('.up-mais').isVisible();
 const VENCIDO = Object.assign({}, FICTICIOS, { up_universidade_v1: Object.assign({}, FICTICIOS.up_universidade_v1, { srs: { 'q:M01.U01:b1:p01': { ivl: 3, due: 1, reps: 2 } } }) });
 const visiveis = (p, sel) => p.locator(sel + ':visible').allInnerTexts().then(l => l.map(t => t.trim()));
 
@@ -49,6 +49,7 @@ test('Universidade: a aba Revisar abre o cartão vencido, e os materiais se abre
   await p.reload(); await p.waitForFunction(() => window.__universidade);
   assert.ok(await p.locator('.es-flash').isVisible(), 'recarregar mantém a aba Revisar');
   await p.click('#es-nav [data-es-tab="trilha"]'); assert.ok(await naTrilha(p));
+  await abrirMais(p);
   const un = p.locator('details.up-tu[data-un="M01.U03"]');
   await un.locator('> summary').click();
   await un.getByRole('button', { name: 'Materiais da unidade' }).click();
@@ -85,6 +86,7 @@ test('Perguntar sobre a aula, a etapa e a unidade abre o QUANTUM no lugar certo;
   const abriu = async re => { assert.match(await p.locator('#up-q #onde').innerText(), re); await p.locator('#up-q #fechar').click(); };
   await p.click('.up-hero button');
   await p.getByRole('button', { name: 'Perguntar sobre esta etapa' }).click(); await abriu(/M01\.U01/);
+  await liberarAte(p, 'u01-avaliacao');
   const aval = await p.evaluate(() => { const U = window.__universidade; for (const b of Object.values(window.UP_PERCURSOS || {})) { const s = (b.passos || []).find(x => x.tipo === 'avaliacao'); if (s) { U.S.pcUn = b.codigo; U.S.pcPasso = s.id; U.irPara('percurso'); return s.titulo; } } return ''; });
   assert.ok(aval && (await p.textContent('.pc-passo h2')) === aval, 'etapa de avaliação aberta');
   assert.equal(await p.getByRole('button', { name: /Perguntar/ }).count(), 0);

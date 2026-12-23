@@ -197,10 +197,10 @@
       <div class="tl-nos">${u.licoes.map(x => {
         const feita = P[L].feitas[x.key], lib = liberada(us, x.key), eAtual = cur && cur.key === x.key, off = ['0', '42px', '64px', '42px', '0', '-42px', '-64px', '-42px'][k++ % 8];
         const cls = feita ? 'feita' : eAtual ? 'atual' : lib ? 'livre' : 'bloq';
-        const icone = feita ? (feita.perfeita ? '★' : '✓') : x.tipo === 'revisao' ? '◆' : x.tipo === 'frases' ? '“”' : String(x.n);
+        const icone = !feita && !lib ? '🔒' : feita ? (feita.perfeita ? '★' : '✓') : x.tipo === 'revisao' ? '◆' : x.tipo === 'frases' ? '“”' : String(x.n);
         return `<div class="tl-no-w${eAtual ? ' tem-comecar' : ''}" style="transform:translateX(${off})">${eAtual ? '<span class="tl-comecar">Começar</span>' : ''}
-          <button class="tl-no ${cls} ${L}" data-tl="licao" data-v="${esc(x.key)}" ${lib ? '' : 'disabled'} aria-label="${esc(u.cod)} ${esc(x.nome)}${feita ? ', concluída' : lib ? '' : ', bloqueada'}">${icone}</button>
-          <small>${esc(x.nome)}</small></div>`;
+          <button class="tl-no ${cls} ${L}" data-tl="licao" data-v="${esc(x.key)}" ${lib ? '' : 'aria-disabled="true"'} aria-label="${esc(u.cod)} ${esc(x.nome)}${feita ? ', concluída' : lib ? '' : ', bloqueada'}">${icone}</button>
+          <small>${esc(x.nome)}</small>${lib ? '' : '<span class="pc-est pc-est-pendente">Bloqueada</span>'}</div>`;
       }).join('')}</div></div>`).join('');
     return `<div class="tl-topo">
         <div class="tl-stat"><span class="tl-fogo">${streak}</span><small>dias seguidos</small></div>
@@ -349,7 +349,7 @@
     if (T.state.activeTab !== 'trilha') return;
     const el = ev.target.closest('[data-tl]'); if (!el) return;
     const a = el.dataset.tl, us = unidades();
-    if (a === 'licao') { G = null; const x = todasLicoes(us).find(y => y.key === el.dataset.v); if (x && liberada(us, x.key)) iniciar(x.key, `${x.unidade.cod} · ${x.nome}`, montarLicao(us, x)); }
+    if (a === 'licao') { G = null; const x = todasLicoes(us).find(y => y.key === el.dataset.v); if (x && liberada(us, x.key)) iniciar(x.key, `${x.unidade.cod} · ${x.nome}`, montarLicao(us, x)); else if (x) { const c = atual(us); T.showToast && T.showToast(`Bloqueada. Conclua antes: ${c.unidade.cod} · ${c.nome}.`); } }
     else if (a === 'tela') irTela(el.dataset.v);
     else if (a === 'fracos') { const e = licaoPontosFracos(us); if (e) iniciar(null, 'Pontos fracos', e); }
     else if (a === 'escrita') { G = null; window.__escrita.abrir(el.dataset.v); }

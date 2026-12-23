@@ -200,6 +200,16 @@
     const ps = p.passos || [], prox = proximoPasso(p, r), i = prox ? ps.findIndex(s => s.id === prox.id) : ps.length - 1;
     return { etapa: i + 1, total: ps.length, concluidas: ps.filter(s => feito(r, s.id)).length };
   }
+  // 22/12/2026 (pedido do Flavio): a etapa seguinte só abre quando a atual é concluída. Etapa já feita continua aberta, e
+  // as recuperações também (são ajuda, não etapa). O aprofundamento abre quando só faltar a avaliação.
+  // Devolve o título do que falta concluir, ou '' quando está liberada. Só bloqueia a tela: nenhum registro muda.
+  function bloqueio(p, r, s) {
+    if (!s || s.camada === 'recuperacao' || feito(r, s.id)) return '';
+    const prox = proximoPasso(p, r);
+    if (!prox || prox.id === s.id) return '';
+    if (s.camada === 'principal') return prox.titulo;
+    return prox.tipo === 'avaliacao' ? '' : prox.titulo;
+  }
   const feito = (r, id) => !!(r.passos && r.passos[id] && r.passos[id].feito);
   const proximoPasso = (p, r) => (p.passos || []).find(s => !feito(r, s.id)) || null;
   function errosClassificar(p, r, id) {
@@ -302,7 +312,7 @@
     const fdh = iso => { if (!iso) return ''; const dt = new Date(iso); return isNaN(dt) ? ctx.fmtDate(String(iso).slice(0, 10)) : dt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
     const novoId = pre => pre + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const passoDe = (p, id) => todosPassos(p).find(s => s.id === id) || null;
-    const ROT_ESTADO = { concluida: ['Concluída', 'es-b4'], disponivel: ['Disponível', 'pc-disp'], pendente: ['Pendente', 'pc-pend-b'] };
+    const ROT_ESTADO = { concluida: ['Concluída', 'es-b4'], disponivel: ['Disponível', 'pc-disp'], pendente: ['Bloqueada', 'pc-pend-b'] };
     const estadoChip = e => { const x = ROT_ESTADO[e] || ROT_ESTADO.pendente; return `<span class="es-badge ${x[1]}">${x[0]}</span>`; };
     const objetivoTxt = (p, id) => ((p.objetivos || []).find(o => o.id === id) || {}).texto || id;
     if (typeof S.pcUn !== 'string') S.pcUn = '';
@@ -499,7 +509,7 @@
       const blocoPiloto = antigos.length ? `<details class="es-details pc-piloto-antigo"><summary>Registros de piloto guardados (${antigos.length})</summary>
           <p class="es-muted">Ficam separados${piloto ? ' desta versão do piloto' : ' do percurso oficial'}: não contam para conclusão, domínio, revisões nem transferência. Nada foi apagado.</p>
           <ul class="es-links">${antigos.map(x => `<li><span><b>Piloto ${esc(x.versao)}</b> · ${x.etapas} etapa(s) feita(s) · ${x.respostas} resposta(s) · ${x.avaliacoes} avaliação(ões) · ${x.devolutivas} devolutiva(s) · ${x.transferencias} transferência(s)${x.conclusao ? ' · conclusão ' + esc(ctx.fmtDate(x.conclusao)) : ''}</span></li>`).join('')}</ul></details>` : '';
-      return `<div class="es-card pc-acomp"><h2 class="es-h2">Acompanhamento · ${esc(cod)}${piloto ? ' <span class="es-badge">Piloto</span>' : ''}</h2>
+      return `<div class="es-card pc-acomp" data-cod="${esc(cod)}"><h2 class="es-h2">Acompanhamento · ${esc(cod)}${piloto ? ' <span class="es-badge">Piloto</span>' : ''}</h2>
         <p class="es-muted">Conclusão, domínio, retenção e transferência são registros separados. Etapas feitas não são domínio.</p>
         ${piloto ? `<p class="es-text pc-aviso">Piloto v${esc(String(p.versao))}: estes registros são de teste e ficam separados. Quando o conteúdo aprovado entrar, o percurso oficial começa do zero e este piloto continua guardado.</p>` : ''}
         ${blocoPiloto}
@@ -507,7 +517,7 @@
           <p class="es-muted">Concluir a unidade é um registro administrativo. Ele agenda as revisões; não declara domínio.</p>
           ${un.conclusao ? '' : `<input class="es-input" type="date" id="pc-cc-d" value="${ctx.today()}" aria-label="Data da conclusão"><button class="es-btn es-ghost es-full" data-es="pc-concluir" data-u="${esc(cod)}">Registrar conclusão da unidade</button>`}</details>
         <details class="es-details"><summary>Domínio por objetivo (NA, D0–D5)</summary><p class="es-muted">Meta ${esc(p.metaDominio || 'D3')} em cada objetivo, em tarefa inédita feita sem ajuda relevante.</p>${objs}</details>
-        <details class="es-details"><summary>Retenção (revisões em ${iv.join(', ')} dias)</summary>${rev}
+        <details class="es-details pc-retencao"><summary>Retenção (revisões em ${iv.join(', ')} dias)</summary>${rev}
           <p class="es-muted">Ajuste os intervalos (em dias) conforme a dificuldade e a retenção observada.</p>
           <div class="pc-iv">${iv.map((n, k) => `<input class="es-input" type="number" min="1" max="365" id="pc-iv-${k}" value="${n}" aria-label="Revisão ${k + 1} (dias)">`).join('')}</div>
           <button class="es-btn es-ghost es-sm" data-es="pc-intervalos" data-u="${esc(cod)}">Salvar intervalos</button></details>
@@ -526,11 +536,18 @@
       const doModulo = atividades.filter(m => (m.destinos || []).some(d => atuais.includes(d[0])));
       return `<div class="es-card pc-lab"><h2 class="es-h2">Laboratório · M01</h2>
         <p class="es-muted">Experimentos por unidade. Cada um diz se reaproveita, adapta, integra ou cria a ferramenta, e tem alternativa manual sem IA.</p>
-        <div class="es-mini">${labs.map(({ p, s }) => { const r = leRegistro(S, p); return `<button class="es-urow" data-es="pc-abrir" data-v="${esc(p.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(p.codigo)} · ${esc(s.titulo)}</b><small>${s.duracao} min · ${esc({ criar: 'ferramenta criada', reusar: 'reaproveitada', adaptar: 'adaptada', integrar: 'integrada' }[s.origem] || 'ferramenta')} · sem IA</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${feito(r, s.id) ? 'Feito' : 'A fazer'}</span></button>`; }).join('') || '<p class="es-muted">Nenhum experimento cadastrado.</p>'}
+        <div class="es-mini">${labs.map(({ p, s }) => { const r = leRegistro(S, p), bl = bloqueio(p, r, s); return `<button class="es-urow"${bl ? ' aria-disabled="true"' : ''} data-es="pc-abrir" data-v="${esc(p.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(p.codigo)} · ${esc(s.titulo)}</b><small>${s.duracao} min · ${esc({ criar: 'ferramenta criada', reusar: 'reaproveitada', adaptar: 'adaptada', integrar: 'integrada' }[s.origem] || 'ferramenta')} · sem IA</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${bl ? '🔒 Bloqueado' : feito(r, s.id) ? 'Feito' : 'A fazer'}</span></button>`; }).join('') || '<p class="es-muted">Nenhum experimento cadastrado.</p>'}
         ${doModulo.map(m => `<button class="es-urow" data-es="exsub" data-v="atividades"><div><b>${esc((m.destinos[0] || [''])[0])} · ${esc(m.titulo)}</b><small>Atividade reaproveitada da Biblioteca${m.alternativaManual ? ' · tem alternativa em papel' : ''}</small></div><span class="es-badge">${esc((S.mat[m.id] && S.mat[m.id].status) || 'Quero ver')}</span></button>`).join('')}</div></div>`;
     }
-    function viewTrilha() {
-      const mod = ctx.modulo(), cod0 = unAtual(), c = continuar();
+    // 23/12/2026 (opção A, escolhida pelo Flavio): a Universidade abre direto no caminho das etapas. O destaque, com o
+    // botão Continuar, e a parte "Mais" ficam em universidade.js; aqui saem só as peças da trilha.
+    function situacaoAtual() {
+      const c = continuar(), p = porCod(c.cod), prox = p && c.passo ? passoDe(p, c.passo) : null;
+      return { cod: c.cod, temPercurso: !!p, piloto: !!p && p.estado === 'piloto', posicao: p ? posicao(p, leRegistro(S, p)) : null, proxima: prox ? prox.titulo : '' };
+    }
+    const viewAcompanhamentos = () => ctx.modulo().unidades.map(u => porCod(u.codigo)).filter(Boolean).map(viewAcompanhamento).join('');
+    function viewCaminho() {
+      const mod = ctx.modulo(), cod0 = continuar().cod;
       const banners = mod.unidades.map(u => {
         const p = porCod(u.codigo);
         if (!p) return '';
@@ -540,40 +557,28 @@
           const f = feito(r, s.id), atual = prox && prox.id === s.id, est = ests[i].estado;
           const off = ['0', '28px', '40px', '28px', '0', '-28px', '-40px', '-28px'][i % 8];
           return `<div class="tl-no-w${atual ? ' tem-comecar' : ''}" style="transform:translateX(${off})">${atual ? '<span class="tl-comecar">Continuar</span>' : ''}
-            <button class="tl-no pc-no ${f ? 'feita' : ''} ${atual ? 'atual' : ''} pc-${est}" data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}" aria-label="Etapa ${i + 1} de ${ps.length}: ${esc(s.titulo)}, ${ROT_ESTADO[est][0].toLowerCase()}">${f ? '✓' : esc(s.icone || String(i + 1))}</button>
+            <button class="tl-no pc-no ${f ? 'feita' : ''} ${atual ? 'atual' : ''} pc-${est}"${est === 'pendente' ? ' aria-disabled="true"' : ''} data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}" aria-label="Etapa ${i + 1} de ${ps.length}: ${esc(s.titulo)}, ${ROT_ESTADO[est][0].toLowerCase()}">${f ? '✓' : est === 'pendente' ? '🔒' : esc(s.icone || String(i + 1))}</button>
             <small>${i + 1}. ${esc(s.titulo.split(':')[0])} · ${s.duracao} min</small><span class="pc-est pc-est-${est}">${ROT_ESTADO[est][0]}</span></div>`;
         }).join('');
         const recs = (p.recuperacao || []).filter(s => recuperacaoAtiva(p, r, s));
-        const extra = (lista, titulo, cls) => lista.length ? `<div class="pc-camada ${cls}"><b>${titulo}</b>${lista.map(s => `<button class="es-urow" data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(s.titulo)}</b><small>${s.duracao} min · ${esc(s.objetivo)}</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${feito(r, s.id) ? 'Feito' : s.camada === 'recuperacao' ? 'Recomendado' : 'Opcional'}</span></button>`).join('')}</div>` : '';
-        return `<div class="tl-unid"><div class="tl-banner pc-banner"><small>${esc(u.codigo)}${p.estado === 'piloto' ? ' · PILOTO' : ''}${u.codigo === ativa() ? ' · EM ESTUDO' : ' · DISPONÍVEL'}</small><b>${esc(u.titulo)}</b><span>${ps.filter(s => feito(r, s.id)).length} de ${ps.length} concluídas · ${ps.reduce((n, s) => n + s.duracao, 0)} min · ${esc(p.pergunta)}</span></div>
+        const extra = (lista, titulo, cls) => lista.length ? `<div class="pc-camada ${cls}">${titulo ? `<b>${titulo}</b>` : ''}${lista.map(s => { const bl = bloqueio(p, r, s); return `<button class="es-urow"${bl ? ' aria-disabled="true"' : ''} data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(s.titulo)}</b><small>${s.duracao} min · ${esc(s.objetivo)}</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${bl ? '🔒 Bloqueado' : feito(r, s.id) ? 'Feito' : s.camada === 'recuperacao' ? 'Recomendado' : 'Opcional'}</span></button>`; }).join('')}</div>` : '';
+        return `<div class="tl-unid">${u.codigo === cod0 ? '' : `<div class="tl-banner pc-banner"><small>${esc(u.codigo)}${p.estado === 'piloto' ? ' · PILOTO' : ''}${u.codigo === ativa() ? ' · EM ESTUDO' : ' · DISPONÍVEL'}</small><b>${esc(u.titulo)}</b><span>${ps.filter(s => feito(r, s.id)).length} de ${ps.length} concluídas · ${ps.reduce((n, s) => n + s.duracao, 0)} min · ${esc(p.pergunta)}</span></div>`}
           ${p.aviso ? `<p class="es-muted pc-aviso">${esc(p.aviso)}</p>` : ''}
           ${extra(recs, 'Recuperação recomendada', 'pc-rec')}
           <div class="tl-nos">${nos}</div>
-          ${extra(p.aprofundamento || [], 'Aprofundamento opcional', 'pc-ap')}
-          ${(p.recuperacao || []).filter(s => !recs.includes(s)).length ? `<details class="es-details"><summary>${recs.length ? 'Outras recuperações' : 'Recuperação (use quando encontrar uma dificuldade)'}</summary>${extra(p.recuperacao.filter(s => !recs.includes(s)), '', 'pc-rec')}</details>` : ''}</div>
-          ${viewAcompanhamento(p)}`;
+          ${(p.aprofundamento || []).length ? `<details class="es-details"><summary>Aprofundamento opcional (${p.aprofundamento.length})</summary>${extra(p.aprofundamento, '', 'pc-ap')}</details>` : ''}
+          ${(p.recuperacao || []).filter(s => !recs.includes(s)).length ? `<details class="es-details"><summary>${recs.length ? 'Outras recuperações' : 'Recuperação (use quando encontrar uma dificuldade)'}</summary>${extra(p.recuperacao.filter(s => !recs.includes(s)), '', 'pc-rec')}</details>` : ''}</div>`;
       }).join('');
-      const semPercurso = mod.unidades.filter(u => !porCod(u.codigo));
-      const docAtual = ctx.unidadeDoc(c.cod);
-      return `<section class="es-card pc-topo"><span class="up-label">Trilha da Universidade · ${esc(mod.codigo)}</span>
-          <h2 class="es-h2">${esc(docAtual ? `${c.cod} · ${docAtual.titulo}` : 'Trilha')}</h2>
-          ${porCod(c.cod) ? (() => { const pp = porCod(c.cod), po = posicao(pp, leRegistro(S, pp));
-            return `<p class="pc-posicao"><b>Etapa ${po.etapa} de ${po.total}</b> · ${po.concluidas} concluída${po.concluidas === 1 ? '' : 's'}</p>
-            <p class="es-muted pc-legenda"><span class="pc-est pc-est-concluida">Concluída</span> <span class="pc-est pc-est-disponivel">Disponível</span> <span class="pc-est pc-est-pendente">Pendente</span></p>
-            <button class="es-btn es-primary es-full pc-continuar" data-es="pc-continuar">${c.passo ? 'Continuar' : 'Ver acompanhamento'}</button>
-            <p class="es-muted">${c.passo ? 'Próxima etapa: ' + esc(passoDe(pp, c.passo).titulo) : 'Todas as etapas do percurso principal estão concluídas.'}</p>`; })()
-            : `<p class="es-muted">O percurso de ${esc(cod0)} ainda está em preparação. O conteúdo entra quando a curadoria for concluída.</p>`}</section>
-        <div class="tl-caminho">${banners || '<p class="es-muted">Nenhum percurso cadastrado.</p>'}</div>
-        ${semPercurso.length ? `<details class="es-card es-details"><summary>Próximas unidades (${semPercurso.length})</summary><div class="es-mini">${semPercurso.map(u => `<div class="es-mrow"><div><b>${esc(u.codigo)} ${esc(u.titulo)}</b><small>Percurso em preparação</small></div></div>`).join('')}</div></details>` : ''}
-        ${viewLaboratorio()}`;
+      return `<div class="tl-caminho">${banners || '<p class="es-muted">Nenhum percurso cadastrado.</p>'}</div>`;
     }
     function resumo(p) {
       return resumoTexto(p, { registro: leRegistro(S, p), mat: S.mat || {}, catalogo: ctx.catalogo(),
         titulo: (ctx.unidadeDoc(p.codigo) || {}).titulo || '', hoje: ctx.today() });
     }
-    function view() {
+    // Etapa aberta, ou '' quando não há: aí a Universidade mostra a trilha.
+    function viewEtapa() {
       const p = porCod(S.pcUn), s = p && S.pcPasso ? passoDe(p, S.pcPasso) : null;
-      return s ? viewPasso(p, s) : viewTrilha();
+      return s && !bloqueio(p, leRegistro(S, p), s) ? viewPasso(p, s) : '';
     }
 
     // ---- ações (devolve true quando tratou o clique)
@@ -587,7 +592,11 @@
       const p = (el.dataset.u && porCod(el.dataset.u)) || porCod(S.pcUn) || porCod(unAtual());
       const ir = (cod, passo) => { S.pcUn = cod; S.pcPasso = passo || ''; ctx.save(); ctx.render(); g.scrollTo && g.scrollTo(0, 0); };
       if (a === 'pc-continuar') { const c = continuar(); S.tab = 'percurso'; ir(c.cod, c.passo); return true; }
-      if (a === 'pc-abrir') { S.tab = 'percurso'; ir(v, el.dataset.p || ''); return true; }
+      if (a === 'pc-abrir') {
+        const pa = porCod(v), sa = pa && el.dataset.p ? passoDe(pa, el.dataset.p) : null, falta = sa ? bloqueio(pa, leRegistro(S, pa), sa) : '';
+        if (falta) { ctx.toast(`Bloqueada. Conclua antes: ${falta.split(':')[0]}.`); return true; }
+        S.tab = 'percurso'; ir(v, el.dataset.p || ''); return true;
+      }
       if (a === 'pc-voltar') { ir(S.pcUn, ''); return true; }
       if (a === 'pc-seguir') {
         // Só o percurso oficial, com devolutiva registrada, avança a unidade ativa. O piloto nunca avança.
@@ -741,9 +750,9 @@
       g.document.addEventListener('visibilitychange', () => { if (g.document.visibilityState === 'hidden') flushRascunhos(); });
       g.addEventListener('pagehide', flushRascunhos);
     }
-    return { view, clique, continuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
+    return { viewEtapa, viewCaminho, viewAcompanhamentos, viewLaboratorio, situacaoAtual, clique, continuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
   }
 
   g.UPPercurso = Object.freeze({ marcar, validar, materialDe, faltasMaterial, proximoPasso, resumoTexto, criar, intervalosValidos, errosClassificar, INTERVALOS_PADRAO, TIPOS_MATERIAL, camposDe,
-    ondeFica, leRegistro, registrosPiloto, estadosEtapas, posicao });
+    ondeFica, leRegistro, registrosPiloto, estadosEtapas, posicao, bloqueio });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -52,4 +52,15 @@ async function menu(p, item) {
 // A janela do QUANTUM sobre o estudo. O toque real no botão da aula está em so-trilha.test.js.
 const abrirQ = p => p.evaluate(() => window.UPQ.abrir());
 
-module.exports = { servidor, menu, abrirQ, FICTICIOS, MARCAS, RAIZ };
+// "Mais" (22/12/2026): plano do dia, acompanhamento, módulos e cópia ficam recolhidos no fim da trilha.
+const abrirMais = p => p.evaluate(() => { const d = document.querySelector('.up-mais'); if (d) d.open = true; });
+// Marca etapas como feitas (dado fictício) para testar uma etapa adiante: as seguintes ficam bloqueadas até lá.
+const ETAPAS = ['u01-diagnostico', 'u01-aula', 'u01-relato-causa', 'u01-fontes', 'u01-laboratorio', 'u01-sintese', 'u01-avaliacao'];
+const liberarAte = (p, id, oficial = false) => p.evaluate(([ids, of]) => {
+  const { S, irPara } = window.__universidade, g = of ? 'percurso' : 'percursoPiloto', k = of ? 'M01.U01' : 'M01.U01@v2';
+  S[g] = S[g] || {}; const r = S[g][k] = S[g][k] || {}; r.passos = r.passos || {};
+  ids.forEach(i => { r.passos[i] = r.passos[i] || { feito: '2000-01-02' }; });
+  irPara('percurso');
+}, [ETAPAS.slice(0, ETAPAS.indexOf(id)), oficial]);
+
+module.exports = { servidor, menu, abrirMais, liberarAte, abrirQ, FICTICIOS, MARCAS, RAIZ };

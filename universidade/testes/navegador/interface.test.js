@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor } = require('./apoio');
+const { servidor, abrirMais } = require('./apoio');
 
 test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa', async () => {
   const srv = await servidor();
@@ -24,6 +24,7 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     assert.equal(await p.locator('.pc-passo .es-tag').first().textContent(), 'Etapa 1 de 7');
     assert.match(await p.textContent('.pc-passo > small'), /M01\.U01 · piloto · u01-diagnostico/);
     await p.click('#mode-switch [data-mode="estudos"]');
+    await abrirMais(p);
     await p.click('details[data-un="M01.U03"] > summary'); // P2: a unidade se abre na própria Trilha
     await p.click('details[data-un="M01.U03"] [data-es="abrir-un"]');
     await p.click('[data-es="ir-aulas"]');

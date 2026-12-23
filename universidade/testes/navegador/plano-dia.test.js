@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS } = require('./apoio');
+const { servidor, abrirMais, FICTICIOS } = require('./apoio');
 
 async function abrir(nav, srv) {
   const p = await nav.newPage({ viewport: { width: 360, height: 740 }, acceptDownloads: true });
@@ -15,7 +15,7 @@ async function abrir(nav, srv) {
   }, FICTICIOS);
   const externos = [];
   await p.route('**/*', rota => rota.request().url().startsWith(srv.url) ? rota.continue() : (externos.push(rota.request().url()), rota.abort()));
-  await p.goto(srv.url + '#estudar');
+  await p.goto(srv.url + '#estudar'); await abrirMais(p);
   return { p, externos };
 }
 const estado = p => p.evaluate(() => JSON.parse(localStorage.getItem('up_universidade_v1')));
@@ -68,7 +68,7 @@ test('Plano do dia: no dia seguinte recomeça sem dívida; a cópia apaga o lemb
 
     // Simula a virada do dia: o plano guardado é de outra data.
     await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('up_universidade_v1')); s.hoje.data = '2000-01-01'; localStorage.setItem('up_universidade_v1', JSON.stringify(s)); });
-    await p.reload();
+    await p.reload(); await abrirMais(p);
     const cartao = p.locator('.up-hoje');
     await cartao.waitFor();
     assert.ok(await cartao.getByRole('button', { name: '1 hora', exact: true }).isVisible(), 'volta a escolha, sem blocos atrasados');

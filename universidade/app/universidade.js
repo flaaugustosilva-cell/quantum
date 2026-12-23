@@ -259,6 +259,9 @@
     const cod = r.unidade || 'M01.U03';
     const doc = unidadeDoc(cod);
     if (!doc) return '';
+    const st = cont ? PC.situacaoAtual() : null, pos = st && st.posicao, fim = pos && !st.proxima;
+    const botao = !cont || (pos && !fim) ? `<button data-es="${cont ? 'pc-continuar' : 'abrir-un'}" data-v="${cod}">Continuar <span aria-hidden="true">→</span></button>`
+      : fim ? `<button data-es="ver-acomp" data-v="${cod}">Ver acompanhamento</button>` : '';
     return `<section class="up-hero">
       <svg aria-hidden="true" viewBox="0 0 360 210" preserveAspectRatio="xMaxYMax slice">
         <defs>
@@ -278,9 +281,10 @@
           <use href="#pin" x="341" y="109"/><use href="#pin" x="319" y="128"/><use href="#pin" x="356" y="119"/>
           <path d="M100 210q140-7 260-60v60Z"/></g>
       </svg>
-      <span class="up-label">Em estudo · ${esc(cod)}</span>
+      <span class="up-label">Em estudo · ${esc(cod)}${st && st.piloto ? ' · Piloto' : ''}</span>
       <h2>${esc(doc.titulo)}</h2>
-      <button data-es="${cont ? 'pc-continuar' : 'abrir-un'}" data-v="${cod}">Continuar <span aria-hidden="true">→</span></button>
+      ${pos ? `<p class="up-posicao"><b>Etapa ${pos.etapa} de ${pos.total}</b> · ${pos.concluidas} concluída${pos.concluidas === 1 ? '' : 's'}</p>` : cont ? '<p class="up-posicao">Trilha em preparação. O conteúdo entra quando a curadoria for concluída.</p>' : ''}
+      ${botao}
     </section>
     ${r.estado === 'divergente' ? `<div class="es-card"><b>Há uma divergência a confirmar.</b><ul><li>${esc(r.documentos)}</li><li>${esc(r.caderno)}</li></ul></div>` : ''}`;
   }
@@ -642,7 +646,7 @@
       <summary><span class="up-num">${esc(cod.split('.U').pop())}</span><span class="up-tu-tit">${esc(u.titulo)}<small>${tem ? esc(st) : 'Aguardando conteúdo'}</small></span>${concluida(cod) ? '<span class="es-badge es-b4">✓</span>' : ''}</summary>
       <div class="up-tu-corpo">
         ${prog ? `<p class="es-muted">${esc(prog)}</p>` : ''}
-        ${PC && PC.porCod(cod) ? `<button class="es-btn es-primary es-full" data-es="pc-abrir" data-v="${esc(cod)}" data-p="">Abrir a trilha interativa</button>` : ''}
+        ${PC && PC.porCod(cod) ? `<button class="es-btn es-primary es-full" data-es="pc-abrir" data-v="${esc(cod)}" data-p="">Voltar ao caminho das etapas</button>` : ''}
         ${aulas.length ? `<h4 class="up-tu-h">Aulas, exercícios e revisões (${aulas.length})</h4><div class="es-mini">${aulas.map(linhaAula).join('')}</div>` : ''}
         <h4 class="up-tu-h">${tem ? 'Avaliações, revisões e caderno' : 'Unidade'}</h4>
         <div class="up-tu-bts"><button class="es-btn es-ghost es-sm" data-es="abrir-un" data-v="${esc(cod)}">${tem ? 'Abrir caderno e avaliações' : 'Ver a unidade'}</button>${materiaisDe(cod).length ? `<button class="es-btn es-ghost es-sm" data-es="mat-unidade" data-v="${esc(cod)}">Materiais da unidade</button>` : ''}</div>
@@ -660,12 +664,31 @@
         ${i === 0 ? `<details class="es-details up-mod-cad"><summary>Caderno do módulo (resumo, mapa, autores, glossário)</summary>${ferramentasModulo()}</details>` : ''}
       </div></details>`;
   }
+  // 22/12/2026 (opção A, escolhida pelo Flavio): a Universidade abre no caminho das etapas. O resto fica em "Mais", fechado.
+  // Revisão de unidade vencida e cópia atrasada continuam avisadas fora de "Mais", para não passarem despercebidas.
+  let maisAberto = false;
+  function avisosTrilha() {
+    const dev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima));
+    return dev.length ? `<section class="es-card up-devidas"><div class="es-mini">${linhasRevisao(dev)}</div></section>` : '';
+  }
   function viewTrilha() {
     return `${viewRetomada()}
-      ${viewPlanoHoje()}
-      ${C.modulos.map(viewModuloTrilha).join('')}
-      <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
-      ${viewBackup()}`;
+      ${avisosTrilha()}
+      ${PC ? PC.viewCaminho() : ''}
+      <details class="es-card up-mais" ${maisAberto ? 'open' : ''}><summary>Mais${avisoCopia() ? ' <span class="es-badge es-b3">Cópia pendente</span>' : ''}<small>Progresso, plano do dia, outras unidades, materiais e cópia</small></summary>
+        ${PC ? PC.viewAcompanhamentos() : ''}
+        ${viewPlanoHoje()}
+        ${C.modulos.map(viewModuloTrilha).join('')}
+        ${PC ? PC.viewLaboratorio() : ''}
+        <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
+        ${viewBackup()}</details>`;
+  }
+  // Abre "Mais" no acompanhamento da unidade da trilha (revisão vencida ou etapas concluídas).
+  function irAcompanhamento(cod) {
+    S.pcUn = cod; S.pcPasso = ''; maisAberto = true; irPara('trilha');
+    const alvo = document.querySelector(`.pc-acomp[data-cod="${cod}"]`); if (!alvo) return;
+    const ret = alvo.querySelector('.pc-retencao'); if (ret) ret.open = true;
+    alvo.scrollIntoView({ block: 'start' });
   }
   // Pergunta ao QUANTUM a partir da aula aberta (app/consulta.js). Sem ele, o botão não aparece.
   const temQ = () => !!(window.UPQ && window.UPQ.abrir);
@@ -881,16 +904,22 @@
       .concat(PC ? PC.lista().filter(p => p.estado !== 'piloto').map(p => ({ cod: p.codigo, data: window.UPPercurso.leRegistro(S, p).proxima })) : []);
     return datas.filter(x => validIso(x.data) && x.data > today()).sort((a, b) => a.data.localeCompare(b.data))[0] || null;
   }
-  function linhasResumo() {
-    const linha = (tipo, titulo, detalhe, acao) => `<div class="es-mrow up-res up-res-${tipo}"><div><b>${esc(titulo)}</b><small>${esc(detalhe)}</small></div>
+  const linhaResumo = (tipo, titulo, detalhe, acao) => `<div class="es-mrow up-res up-res-${tipo}"><div><b>${esc(titulo)}</b><small>${esc(detalhe)}</small></div>
       <button class="es-btn es-ghost es-sm" ${acao} aria-label="${esc(`Abrir: ${titulo}`)}">Abrir</button></div>`;
-    const rev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima)), nc = cartoesDevidos(), out = [];
+  function linhasRevisao(rev) {
+    const out = [];
     rev.slice(0, MAX_REVISOES).forEach(({ cod, r, trilha }) => {
       const n = diasDesde(r.proxima), doc = unidadeDoc(cod);
-      out.push(linha('rev', `Revisar ${cod}`, `${doc ? doc.titulo + ' · ' : ''}${n > 0 ? 'prevista para ' + fmtDate(r.proxima) : 'marcada para hoje'}`,
-        trilha ? `data-es="pc-abrir" data-v="${esc(cod)}" data-p=""` : `data-es="abrir-un" data-v="${esc(cod)}"`));
+      out.push(linhaResumo('rev', `Revisar ${cod}`, `${doc ? doc.titulo + ' · ' : ''}${n > 0 ? 'prevista para ' + fmtDate(r.proxima) : 'marcada para hoje'}`,
+        trilha ? `data-es="ver-acomp" data-v="${esc(cod)}"` : `data-es="abrir-un" data-v="${esc(cod)}"`));
     });
     if (rev.length > MAX_REVISOES) out.push(`<p class="es-muted">E mais ${plural(rev.length - MAX_REVISOES, 'revisão', 'revisões')}. Comece pelas de cima.</p>`);
+    return out.join('');
+  }
+  function linhasResumo() {
+    const linha = linhaResumo;
+    const rev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima)), nc = cartoesDevidos(), out = [];
+    if (rev.length) out.push(linhasRevisao(rev));
     if (nc) out.push(linha('cartoes', plural(nc, 'cartão para lembrar', 'cartões para lembrar'), 'Responda sem consultar', 'data-es="hoje-cartoes"'));
     idiomasDevidos().forEach(x => out.push(linha('idioma', `${x.nome}: ${plural(x.n, 'cartão', 'cartões')}`, 'Palavras para revisar hoje', `data-es="hoje-idioma" data-v="${x.lang}"`)));
     if (!out.length) {
@@ -994,7 +1023,7 @@
     if (S.mode !== 'estudos') return;
     const main = document.getElementById('main-content');
     try {
-      main.innerHTML = S.tab === 'trilha' ? viewTrilha() : S.tab === 'percurso' ? voltarTrilha() + (PC ? PC.view() : viewTrilha())
+      main.innerHTML = S.tab === 'trilha' ? viewTrilha() : S.tab === 'percurso' ? (PC && PC.viewEtapa()) || viewTrilha()
         : S.tab === 'exercicios' ? (S.exSub === 'revisar' ? '' : voltarTrilha()) + viewExercicios() : S.tab === 'aulas' ? voltarTrilha() + viewAulas() : S.tab === 'materiais' ? voltarTrilha() + viewMateriais() : viewCaderno();
       if (S.tab === 'aulas') mostrarAula(0);
     } catch (err) {
@@ -1080,7 +1109,7 @@
   const main = document.getElementById('main-content');
   new MutationObserver(() => injetarIdiomas()).observe(main, { childList: true });
   // O bloco Cópia e Conta fica aberto entre as renderizações (o fluxo da Conta renderiza a cada passo).
-  main.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('up-copia-conta')) copiaAberta = e.target.open; }, true);
+  main.addEventListener('toggle', e => { const c = e.target.classList; if (!c) return; if (c.contains('up-copia-conta')) copiaAberta = e.target.open; if (c.contains('up-mais')) maisAberto = e.target.open; }, true);
   main.addEventListener('click', e => {
     const ei = e.target.closest('[data-esi]');
     if (ei && ei.dataset.esi === 'add-min') {
@@ -1094,6 +1123,7 @@
     if (a.startsWith('pc-')) { if (PC) PC.clique(el); return; }
     if (a === 'mod') { S.modAberto = S.modAberto === el.dataset.v ? '' : el.dataset.v; save(); render(); }
     else if (a === 'abrir-un') { S.unAberta = el.dataset.v; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); }
+    else if (a === 'ver-acomp') irAcompanhamento(el.dataset.v);
     else if (a === 'fechar-un' || a === 'ir-trilha') { S.unAberta = ''; irPara('trilha'); }
     else if (a === 'perguntar') window.UPQ.abrir();
     else if (a === 'todas-aulas') irPara('aulas');
@@ -1188,7 +1218,7 @@
     }
     else if (a === 'hoje-ir') {
       const tipo = el.dataset.v, dev = revisoesDevidas();
-      if (tipo === 'revisar') { if (dev.length && dev[0].trilha) { S.pcUn = dev[0].cod; S.pcPasso = ''; irPara('percurso'); } else if (dev.length) { S.unAberta = dev[0].cod; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); } else irPara('exercicios', 'revisar'); }
+      if (tipo === 'revisar') { if (dev.length && dev[0].trilha) irAcompanhamento(dev[0].cod); else if (dev.length) { S.unAberta = dev[0].cod; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); } else irPara('exercicios', 'revisar'); }
       else if (tipo === 'aula' && PC && PC.lista().length) { const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('percurso'); }
       else if (tipo === 'aula') { S.unAberta = unidadeDoDia(); irPara('aulas'); mostrarAula([...main.querySelectorAll('[data-aula-un]')].findIndex(card => card.dataset.aulaUn === S.unAberta)); }
       else if (tipo === 'praticar' || tipo === 'atividades') irPara('exercicios', tipo);

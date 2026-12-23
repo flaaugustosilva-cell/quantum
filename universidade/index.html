@@ -280,7 +280,6 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
     /* ---- Etapa 03: trilha da Universidade, Laboratório e Biblioteca organizada ---- */
     .pc-banner { background:linear-gradient(135deg, #303471, #796ed1); }
     .pc-no { font-size: 24px; }
-    .pc-topo .pc-continuar { min-height: 52px; font-size: 1rem; margin-top: .5rem; }
     .pc-aviso { background:rgb(var(--ffff7ed,255 247 237)); border:1px solid rgb(var(--lfed7aa,254 215 170)); border-radius:12px; padding: 8px 10px; color:rgb(var(--t7c2d12,124 45 18)); }
     .pc-semia { background:rgb(var(--ff0fdfa,240 253 250)); border:1px solid rgb(var(--l99f6e4,153 246 228)); border-radius:12px; padding: 8px 10px; color:rgb(var(--t115e59,17 94 89)); }
     .pc-instr { font-weight: 500; }
@@ -336,15 +335,22 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
     .up-grupo { font-size: .9rem; font-weight: 800; color:rgb(var(--t334155,51 65 85)); margin: 14px 4px 4px; }
 
 /* Etapa 03 (ajustes de 19/12): posição ≠ concluídas; estados das etapas; aviso sem cobrir o conteúdo */
-.pc-posicao{margin:.4rem 0 .2rem;font-size:1rem}
-.pc-legenda{display:flex;gap:.4rem;flex-wrap:wrap}
+.up-posicao{max-width:74%;margin:-8px 0 16px;font-size:.95rem;color:#fff}
+.up-mais>summary small{display:block;font-weight:400;font-size:.8rem;color:rgb(var(--t475569,71 85 105));margin-top:2px}
+.up-mais .es-card,.up-mais .up-mod{margin-top:14px}
+.up-mais>summary{cursor:pointer;font-weight:700;min-height:44px;padding:4px 0}
+.up-mais>.es-card{border:0;border-top:1px solid rgb(var(--lcbd5e1,203 213 225));border-radius:0;box-shadow:none;background:none;padding:16px 0 0}
+.dark .up-mais>summary small{color:#cbd5e1}.dark .up-mais>.es-card{border-top-color:#334155}
+/* Etapas e lições bloqueadas (22/12/2026): cadeado, sem parecer botão ativo; o toque explica o que falta */
+.es-urow[aria-disabled=true],.lb-bloq{opacity:.72}
 .pc-est{display:inline-block;font-size:.7rem;font-weight:700;padding:.1rem .45rem;border-radius:999px;border:1px solid transparent;line-height:1.4}
 .pc-est-concluida{background:rgb(var(--fdcfce7,220 252 231));color:rgb(var(--t14532d,20 83 45));border-color:rgb(var(--l86efac,134 239 172))}
 .pc-est-disponivel{background:rgb(var(--fdbeafe,219 234 254));color:rgb(var(--t1e3a8a,30 58 138));border-color:rgb(var(--l93c5fd,147 197 253))}
 .pc-est-pendente{background:rgb(var(--ff1f5f9,241 245 249));color:rgb(var(--t475569,71 85 105));border-color:rgb(var(--lcbd5e1,203 213 225))}
 .es-badge.pc-disp{background:rgb(var(--fdbeafe,219 234 254));color:rgb(var(--t1e3a8a,30 58 138))}
 .es-badge.pc-pend-b{background:rgb(var(--ff1f5f9,241 245 249));color:rgb(var(--t475569,71 85 105))}
-.tl-no.pc-pendente:not(.feita){opacity:.75}
+.tl-no.pc-pendente:not(.feita),.tl-no.bloq{background:rgb(var(--fe2e8f0,226 232 240));box-shadow:0 6px 0 rgb(var(--lcbd5e1,203 213 225));color:rgb(var(--t475569,71 85 105))}
+.dark .tl-no.pc-pendente:not(.feita),.dark .tl-no.bloq{background:#1e293b;box-shadow:0 6px 0 #0f172a;color:#cbd5e1}
 .tl-barra .pc-conc{white-space:nowrap;font-size:.75rem;color:rgb(var(--t475569,71 85 105));margin-left:.5rem}
 .dark .pc-est-pendente,.dark .es-badge.pc-pend-b{background:#1e293b;color:#cbd5e1;border-color:#334155}
 .dark .pc-est-disponivel,.dark .es-badge.pc-disp{background:#1e3a8a;color:#dbeafe}
@@ -2304,14 +2310,14 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="conteudo/recomendacoes.js?v=ee8f685d26"></script>
   <script src="app/pronuncia.js?v=dc80e31739"></script>
   <script src="app/escrita.js?v=589f89a2c0"></script>
-  <script src="app/trilha.js?v=8c10b77665"></script>
+  <script src="app/trilha.js?v=6874222590"></script>
   <script src="app/revisar.js?v=ebc9f2c2e1"></script>
   <script src="app/recomendacoes.js?v=a53d75138e"></script>
-  <script src="app/libras.js?v=b9c8057dec"></script>
+  <script src="app/libras.js?v=4a4a7cd4b3"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
-  <script src="app/percurso.js?v=ec25bc4d03"></script>
+  <script src="app/percurso.js?v=8028042ef7"></script>
   <script src="app/conta.js?v=8e9b04923c"></script>
-  <script src="app/universidade.js?v=71a4a102b9"></script>
+  <script src="app/universidade.js?v=f3b3df7b9a"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/acesso.js?v=5af1c94e89"></script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>

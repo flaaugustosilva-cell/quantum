@@ -1,5 +1,13 @@
 # Histórico de mudanças
 
+## Módulo 1: unidades 2 a 8 em teste (24/12/2026)
+
+Textos ainda sem o aceite do Flavio.
+
+- Sete unidades novas, com sete etapas cada, revisões, extras e recuperação. A unidade 8 traz a síntese do módulo.
+- Uma unidade abre quando a anterior termina. Isso não dá domínio nem muda a unidade ativa oficial.
+- O registro e o progresso da unidade 1 não mudaram.
+
 ## M01.U01: exemplo e contraexemplo na aula (24/12/2026)
 
 Textos ainda sem o aceite do Flavio.

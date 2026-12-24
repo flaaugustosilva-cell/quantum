@@ -23,6 +23,8 @@ validados e monta tudo sozinha: **incluir a próxima unidade não exige mudar c�
 - Conteúdo aprovado: troque para `"estado": "aprovado"`. O percurso oficial (`percurso["Mxx.Uyy"]`) começa do zero;
   os registros do piloto continuam guardados, só para consulta. Nada é apagado nem copiado automaticamente.
 - O piloto nunca avança a unidade ativa.
+- Num módulo com mais de uma unidade, a seguinte fica travada até o estudo da anterior terminar. Terminar o estudo não dá
+  domínio. Etapa que pode ser adiada fica pendente e não trava.
 
 ## Formato (o bloco entre `/* PERCURSO-INICIO */` e `/* PERCURSO-FIM */` é JSON)
 

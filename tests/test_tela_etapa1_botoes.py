@@ -131,6 +131,11 @@ class TestOrganizar(BaseBotoes):
     def test_nome_com_controle_de_terminal_vira_uma_linha(self):
         self.assertIn("botão: Sal [2J var\n", self.ler(elemento(50000, "Sal\x1b[2J\nvar\u202e")))
 
+    def test_navegador_sem_a_pagina_pede_para_repetir(self):
+        self.entrada.dono = {"programa": "msedge.exe", "processo": 900, "classe": "Chrome_WidgetWin_1"}
+        self.assertIn("repita agir botoes", self.ler(elemento(50000, "Voltar")))
+        self.assertNotIn("repita agir botoes", self.ler(elemento(50000, "Voltar"), elemento(50030, "Página")))
+
     def test_lista_longa_e_cortada_na_tela(self):
         texto = self.ler(*(elemento(50000, f"b{n}") for n in range(bt.MAX_MOSTRADOS + 5)))
         self.assertIn("… e mais 5.", texto)

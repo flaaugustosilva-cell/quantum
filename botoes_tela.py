@@ -25,6 +25,7 @@ _PROFUNDIDADE = 40
 MAX_ELEMENTOS = 5000
 MAX_LETRAS = 200
 MAX_MOSTRADOS = 60
+NAVEGADORES = ("msedge.exe", "chrome.exe", "firefox.exe", "brave.exe", "opera.exe")
 
 TIPOS = {
     50000: "botão", 50002: "caixa de marcar", 50003: "caixa de escolha", 50004: "campo de texto", 50005: "link",
@@ -121,7 +122,7 @@ def _limpar(nome):
 
 
 def organizar(elementos, bloqueado):
-    """Separa o que dá para mostrar. Devolve {"itens", "sem_nome", "reservados", "escondidos", "cortado"}.
+    """Separa o que dá para mostrar. Devolve {"itens", "sem_nome", "reservados", "escondidos", "tem_pagina", "cortado"}.
 
     `itens` = [{"tipo", "nome", "ativo", "vezes"}], na ordem da janela, juntando os iguais (tipo e nome).
     `bloqueado(nome)` diz se o nome fala de senha, banco, pagamento ou compra: esses só são contados."""
@@ -144,7 +145,7 @@ def organizar(elementos, bloqueado):
         item["vezes"] += 1
         item["ativo"] = item["ativo"] or elemento.get("ativo") is True
     return {"itens": list(itens.values()), "sem_nome": sem_nome, "reservados": reservados, "escondidos": escondidos,
-            "cortado": len(elementos) >= MAX_ELEMENTOS}
+            "tem_pagina": any(e.get("tipo") == 50030 for e in elementos), "cortado": len(elementos) >= MAX_ELEMENTOS}
 
 
 def em_texto(titulo, programa, lido):
@@ -168,6 +169,9 @@ def em_texto(titulo, programa, lido):
         linhas.append(f"Reservados para você (senha, banco, pagamento ou compra): {lido['reservados']}.")
     if lido["escondidos"]:
         linhas.append(f"Fora da parte visível da janela: {lido['escondidos']}.")
+    if str(programa).casefold() in NAVEGADORES and not lido["tem_pagina"]:
+        # O navegador só passa a contar o que há na página depois da primeira consulta (medido no Edge, 24/12/2026).
+        linhas.append("Os botões da página ainda não vieram, só os do navegador: repita agir botoes em 3 segundos.")
     if lido["cortado"]:
         linhas.append("A janela é grande demais: li só uma parte.")
     linhas.append("Só li os nomes: nada foi clicado, enviado nem gravado.")

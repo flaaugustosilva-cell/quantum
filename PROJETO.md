@@ -72,6 +72,10 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   fica na auditoria. Limite: não detecta
   uma janela "sempre visível" ou notificação por cima da escolhida.
   `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (`user32` com 12 funções e `kernel32` com 3, `OpenProcess` só com o acesso 0x1000, de consulta). Nível 3.
+- Etapa 1 da tela, `agir botoes` (`botoes_tela.py`; `ler_botoes_tela`, `leitura`): lista os nomes dos botões e campos da janela escolhida em
+  `agir janela`. Não clica, não digita, não tira imagem, nada sai do PC e os nomes não vão para a auditoria. Mesmas recusas do `agir`, com programa e título lidos
+  de novo; campo de senha e nome da lista de bloqueio só são contados. `ctypes` é exceção fechada da auditoria: 3 funções da `uiautomationcore`, 5 da `oleaut32` e
+  `lstrcpynW`; as que apertam ou escrevem ficam fora (`docs/tela_etapa1_ler_botoes.md`). Nível 1.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
 - **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo nos registros 5, 6 e 8; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da

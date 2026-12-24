@@ -48,8 +48,13 @@ class EntradaFalsa:
             return True
         return self.esc
 
-    def clicar(self, x, y):
+    ao_mover = staticmethod(lambda: None)  # roda com o mouse no ponto, antes da última conferência
+
+    def clicar(self, x, y, conferir=None):
         porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA)
+        self.ao_mover()
+        if conferir is not None:
+            conferir()
         self.feito.append(("clicar", x, y))
 
     def codigo_da_letra(self, letra):

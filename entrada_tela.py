@@ -112,11 +112,14 @@ class EntradaWindows:
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         return bool(user32.GetAsyncKeyState(VK_ESC) & 0x8001)
 
-    def clicar(self, x, y):
+    def clicar(self, x, y, conferir=None):
+        """`conferir` roda com o mouse já no ponto, logo antes de apertar: se levantar erro, não há clique."""
         porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         user32.SetCursorPos(int(x), int(y))
         time.sleep(0.05)
+        if conferir is not None:
+            conferir()
         user32.mouse_event(_MOUSE_ESQ_DESCE, 0, 0, 0, 0)
         user32.mouse_event(_MOUSE_ESQ_SOBE, 0, 0, 0, 0)
 

@@ -15,7 +15,8 @@ open(pagina, "w", encoding="utf-8").write("<title>Pagina de teste</title><button
 subprocess.Popen(["notepad.exe"]); subprocess.Popen(["calc.exe"]); subprocess.Popen(["explorer.exe", "C:\\Windows"])
 edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 subprocess.Popen([edge, "--no-first-run", "--user-data-dir=" + tempfile.mkdtemp(), pagina])
-time.sleep(15)
+subprocess.Popen(["cmd","/c","start","ms-settings:"])
+time.sleep(12)
 def ler(h, titulo):
     ag = at.AgenteTela(ot.ObservadorTela(capturar=lambda c=None: None, enviar=lambda *a: ""), dormir=lambda s: None)
     porta = porta_acao.PortaLocal(ag.registro(), ler_terminal=lambda p: "n", escrever=lambda t: None, arquivo_auditoria=os.path.join(tempfile.mkdtemp(), "a.jsonl"))
@@ -27,11 +28,10 @@ achados = {}
 for h, t in janelas():
     try: achados[t] = ler(h, t)
     except Exception as e: print("ERRO", t, repr(e), flush=True)
-for h, t in janelas():
-    if "Notepad" in t: 
-        th = threading.Thread(target=ler, args=(h, t)); th.start(); th.join()
-        ini = time.time(); [ler(h, t) for _ in range(0)]
-print(list(achados))
+for v in range(3):
+    time.sleep(3)
+    for h, t in janelas():
+        if "Edge" in t or "Settings" in t: achados[t + str(v)] = ler(h, t)
 todo = "\n".join(achados.values())
 for certo in ("Salvar rascunho", "Refazer (desativado)", "campo de texto: Nome", "link: Ajuda"): print(certo, certo in todo)
 for ruim in ("VALOR-DIGITADO", "Segredo", "Pagar agora"): print("NAO DEVE", ruim, ruim in todo)

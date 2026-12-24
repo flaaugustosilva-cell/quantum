@@ -2,12 +2,14 @@
 
 import os
 import unittest
+from unittest import mock
 
 import auditoria_codigo as AC
 import botoes_tela as bt
 import entrada_tela as et
 import porta_acao
 from tests import test_p12_agir_tela as p12
+from tests.test_caso_recente import BaseNucleo
 
 
 def elemento(tipo, nome, **mudancas):
@@ -110,10 +112,39 @@ class TestLer(BaseBotoes):
                 self.assertIn("Nada foi lido", self.agente.botoes(self.p))
 
 
+    def test_titulo_cortado_e_pagina_de_banco_dentro_da_janela(self):
+        self.assertGreaterEqual(bt.MAX_LETRAS, p12.at.MAX_TITULO_LIDO)
+        self.escolher(self.p)
+        for elementos in ([elemento(50032, "x" * bt.MAX_LETRAS)], [JANELA, elemento(50030, "Itaú")]):
+            self.leitor.elementos = [*elementos, elemento(50000, "Entrar")]
+            with self.subTest(elementos=elementos):
+                texto = self.agente.botoes(self.p)
+                self.assertIn("Nada foi lido", texto)
+                self.assertNotIn("Entrar", texto)
+
+    def test_freio_durante_a_leitura_nao_mostra(self):
+        self.escolher(self.p)
+        ler = self.leitor.ler
+        self.leitor.ler = lambda janela: (self.p.acionar_freio(), ler(janela))[1]
+        self.assertNotIn("Salvar", self.agente.botoes(self.p))
+
+
+class TestComando(BaseNucleo):
+    def test_o_comando_chama_a_leitura_e_nunca_a_acao(self):
+        nucleo, _ = self.abrir()
+        for frase in ("agir botoes", "agir botões", "AGIR Botões.", "agir ler botões"):
+            with self.subTest(frase=frase), mock.patch.object(nucleo.agente_tela, "botoes", return_value="lista") as ler, \
+                    mock.patch.object(nucleo.agente_tela, "agir", return_value="") as agir:
+                nucleo.processar(frase)
+                ler.assert_called_once()
+                agir.assert_not_called()
+
+
 class TestOrganizar(BaseBotoes):
     def test_senha_e_pagamento_so_sao_contados(self):
-        texto = self.ler(elemento(50004, "Digite aqui", senha=True), elemento(50000, "Pagar agora"), elemento(50000, "Ok"))
-        self.assertIn("compra): 2", texto)
+        texto = self.ler(elemento(50004, "Digite aqui", senha=True), elemento(50000, "Pagar agora"), elemento(50000, "Ok"),
+                         elemento(50004, "Sem certeza", senha=None), elemento(50000, "p\u200bix"))
+        self.assertIn("compra): 4", texto)
         self.assertNotIn("Digite aqui", texto)
         self.assertNotIn("Pagar agora", texto)
 
@@ -163,7 +194,8 @@ class TestFronteiras(unittest.TestCase):
                             ("uiautomationcore.UiaNodeRelease(", "uiautomationcore.ValuePattern_SetValue("),
                             ("uiautomationcore.UiaNodeRelease(", "uiautomationcore.UiaSetFocus("),
                             ("kernel32.lstrcpynW(", "kernel32.WriteProcessMemory("),
-                            ("ctypes.addressof(todos)", "ctypes.string_at(todos)")):
+                            ("ctypes.addressof(todos)", "ctypes.string_at(todos)"),
+                            ("ctypes.addressof(todos)", "ctypes.c_void_p.from_address(9).value")):
             with self.subTest(ruim=ruim):
                 self.assertIn(certo, texto)
                 self.assertFalse(AC._so_ctypes_estreito(texto.replace(certo, ruim), None, "botoes_tela.py"))

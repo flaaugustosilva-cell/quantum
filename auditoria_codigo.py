@@ -687,6 +687,7 @@ _CTYPES_PERMITIDO = {
                        "kernel32": frozenset({"lstrcpynW"})},
 }
 # `addressof` só dá o endereço de um buffer nosso; ler um endereço qualquer (`string_at`, `from_address`) segue proibido.
+_CTYPES_LE_ENDERECO = frozenset({"from_address", "from_buffer", "from_buffer_copy", "from_param", "in_dll"})
 _CTYPES_ATRIBUTOS_EXTRAS = {"botoes_tela.py": frozenset({"addressof"})}
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
@@ -738,7 +739,8 @@ def _so_ctypes_estreito(texto, memoria, relativo):
         elif isinstance(no, ast.Name) and no.id in ("getattr", "setattr", "delattr", "vars", "globals", "locals",
                                                      "eval", "exec", "__import__"):
             return False
-        elif isinstance(no, ast.Attribute) and no.attr in ("__dict__", "__class__", "__getattribute__", "_bibliotecas"):
+        elif isinstance(no, ast.Attribute) and (
+                no.attr in ("__dict__", "__class__", "__getattribute__", "_bibliotecas") or no.attr in _CTYPES_LE_ENDERECO):
             return False
         elif isinstance(no, ast.Name) and no.id == "_bibliotecas":
             chamada = pais.get(id(no))

@@ -23,7 +23,8 @@ NOME_LER = "ler_botoes_tela"
 _PROPRIEDADES = (30003, 30005, 30010, 30022, 30016, 30019)  # tipo, nome, ativo, fora da tela, é controle, é senha
 _PROFUNDIDADE = 40
 MAX_ELEMENTOS = 5000
-MAX_LETRAS = 200
+MAX_LETRAS = 255  # igual ao MAX_TITULO_LIDO do `agir`: título que chega aí pode ter perdido o fim, e é recusado
+MAX_LETRAS_MOSTRADAS = 120
 MAX_MOSTRADOS = 60
 NAVEGADORES = ("msedge.exe", "chrome.exe", "firefox.exe", "brave.exe", "opera.exe")
 
@@ -135,7 +136,9 @@ def organizar(elementos, bloqueado):
             escondidos += 1
             continue
         nome = _limpar(elemento.get("nome"))
-        if elemento.get("senha") is True or (nome and bloqueado(nome)):
+        # Campo de texto: sem a certeza de que NÃO é senha, fica reservado. O nome cru pega "p\u200bix".
+        senha = elemento.get("senha") is True or (elemento["tipo"] == 50004 and elemento.get("senha") is not False)
+        if senha or bloqueado(elemento.get("nome")) or bloqueado(nome):
             reservados += 1
             continue
         if not nome:
@@ -158,7 +161,9 @@ def em_texto(titulo, programa, lido):
             extras = [] if item["ativo"] else ["desativado"]
             if item["vezes"] > 1:
                 extras.append(f"aparece {item['vezes']} vezes")
-            linhas.append(f"  • {item['tipo']}: {item['nome']}" + (f" ({', '.join(extras)})" if extras else ""))
+            nome = item["nome"]
+            nome = nome if len(nome) <= MAX_LETRAS_MOSTRADAS else nome[:MAX_LETRAS_MOSTRADAS] + "…"
+            linhas.append(f"  • {item['tipo']}: {nome}" + (f" ({', '.join(extras)})" if extras else ""))
         if len(itens) > MAX_MOSTRADOS:
             linhas.append(f"  … e mais {len(itens) - MAX_MOSTRADOS}.")
     else:

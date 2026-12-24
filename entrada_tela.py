@@ -3,7 +3,8 @@
 Este módulo é a única parte do QUANTUM que move o mouse ou aperta teclas. Ele não decide nada:
 quem decide é o Flavio, no guardião, ação por ação (`agir_tela.py`). Cada função começa com
 `porta_acao.exigir_autorizacao("acao_tela")`: fora da execução aprovada pela porta única, recusa. As três que só leem
-a janela (qual está em frente, onde está e de qual programa é) também aceitam as ferramentas de `LEITURAS_DA_JANELA`.
+a janela (qual está em frente, onde está e de qual programa é) também aceitam as ferramentas de `LEITURAS_DA_JANELA`;
+a do programa aceita ainda `ler_botoes_tela` (etapa 1 da tela, `botoes_tela.py`).
 
 `ctypes` aqui é uma exceção FECHADA da auditoria (R1, `auditoria_codigo._CTYPES_PERMITIDO`): só
 `WinDLL("user32")` e `WinDLL("kernel32")`, e só as funções da lista. Da `kernel32` (22b) só a consulta do nome do programa

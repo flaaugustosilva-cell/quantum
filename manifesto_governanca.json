@@ -25,7 +25,7 @@
     "PROJETO.md": "80a87885e2b7de48ca2074e21682964a90d38e185e9794af18b3594b7fe79ad5",
     "ai_engine.py": "644f55646fca7d5ca1217af3ac376cef17a414225e4623ea515bb468de20f96f",
     "analise_nuvem.py": "74f96992f5d4840d04ab870358bf735efe55086eba3ef749a776e8c760f7ff94",
-    "auditoria_codigo.py": "b5b399f68eb71add9d1feb209da420179cbfc68b4714c8bea55a2cb4c5bb54ea",
+    "auditoria_codigo.py": "2ee47a352d0385fde4b6085417577070bee91db334695cac7fdf2936937e502a",
     "autorizacao.py": "a0ef51715bbbb819c6fdaf8f406fb6a1936f270291754370cc8a5b91432f59ed",
     "biblioteca.py": "8ff1e1225027c0273b5e141947bdafbc95152faf525965aa04080cbbac22f74c",
     "compreensao.py": "2c2f1506463dd6e065024efc4340fc1242be6554a0df1e4c1941b61083708933",
@@ -49,7 +49,7 @@
     "janela.py": "b3fc6ef3b6f123e5e883ebbed34a0358c44d999c66b70c943dabbf76f7101d30",
     "leitor_paginas.py": "3e4e3a4e0e89cc90a7316489f369f2ea869c2ba667fbc6ec2ad70b9933e5e4d9",
     "limpeza_texto.py": "25ca8a4ca98a11cf76c6ebed296af41c5306ed5dd4ba3e5b828ac0f877a1da1c",
-    "main.py": "85473c58b665c69d4942cc7253a3c57c68f74969be524420baa0f11762db056d",
+    "main.py": "8452e7f15850b9559a2f81e0e9672b5b1b5c74324fa5bf10a6964547f56e46b2",
     "melhorias.py": "b681e010ff3886b99d178f5dbcbdc35747f4a17d21a65635f5a79b8a45a3ae75",
     "modo_automatico.py": "2e32d79f567cbe692fb4e8b15896d321fd53d7def4a8468de8421dd0fa6be94b",
     "notas.py": "650d935415b86eda52337e0ac93fa1ccc8309ec7c0f015094c112706038032f7",
@@ -116,8 +116,8 @@
     "tests/test_teia_repositorio_unico.py": "a0d88649075622bdecb467db148272816369ea2638f460c7acb1324857d2e7b0",
     "tests/transcricao_021.py": "b719273ded7dc9d70ce6f384ea09b3a3aa3074c706a7117f666c9e14ef60c0fa",
     "triagem_link.py": "d2a1bb9ed3119c9bbb2c76e6a6af78d6fbebe6117396f2892c98d99783acf46f",
-    "agir_tela.py": "4b8f568a8afe6e7dc124672d899ac46ca131b32dbbd2ebe25ec1b26b1d01b08a",
-    "entrada_tela.py": "c582fb8e1d6791b2077ff3c9b131bfcabb39c8e5d26fe198902ecc6322cc3ebb",
+    "agir_tela.py": "e2b37ce8994a2160d42bd4daf75d362e64183b702570e74b8361c4f6684a59a2",
+    "entrada_tela.py": "2819316829482749ceb200973dddbb7634ac6ccf5f5d5a1fdf177aa4ca4bb5d0",
     "tests/test_p12_agir_tela.py": "d2d84bc5dada860f37e46e31dcb1bd4b75c2a1f69d70d80e8fce2c8cac0ce205",
     "observar_tela.py": "5c68deff5e94927cb47a8b65e2a72782a2082fa24a2f088c1c99d146c42b5cde",
     "fila_celular.py": "00fec96f99c59b5dffd2fa5a0f1cad64f711a87072ccde0ea8a58942cb9e9f5a",
@@ -139,7 +139,7 @@
     "tests/test_022f_main_guardiao.py": "57baba6a3d2abe7a16ce9f930ffcb85372e0a8f4bcd9e63667db8d9c97a9ba90",
     "texto_pagina.py": "7119cdba964ada6287fe7660168af61727aea8a7808e699cd4c7136dcb57437e",
     "tests/test_item11_texto_pagina.py": "c3c7abc56ea1467cd4795db1260091eb886ebf531232a79705f7665de7542a2c",
-    "botoes_tela.py": "1b8be696b080c34b7f29857095f180f994e9c691e8871d5e3733bb3ac1c38f3a",
-    "tests/test_tela_etapa1_botoes.py": "dfe8e93ca7fbb648add721033a16e1447e4215a4d8dd19ff99085c98e7b3e2a7"
+    "botoes_tela.py": "07b8f978cd0d9d94d0ffadb87bfca5b4bcf1c70233ae79e959c67d14377c9e86",
+    "tests/test_tela_etapa1_botoes.py": "f8d8ac74e6be42cf19dd9e3967aac464430005c3c0c30ee947ccf27726b49714"
   }
 }

@@ -375,6 +375,9 @@ class AgenteTela:
                 raise ErroLeitura("Não consegui conferir o título da janela: rode agir janela de novo.")
             if janela_proibida(titulo) or bloqueado(titulo):
                 raise ErroLeitura("A janela agora mostra um terminal, senha, banco, pagamento ou compra: não leio.")
+            # Página ou janela dentro da escolhida (documento, janela): os botões dela também seriam lidos.
+            if any(e.get("tipo") in (50030, 50032) and bloqueado(e.get("nome")) for e in elementos):
+                raise ErroLeitura("Há uma página de senha, banco, pagamento ou compra nessa janela: não leio.")
             return {"titulo": titulo, "lido": organizar(elementos[1:], bloqueado)}
         except (ErroLeitura, OSError, AttributeError) as erro:
             return {"aviso": str(erro) if isinstance(erro, ErroLeitura) else "Este Windows não tem a leitura dos nomes."}
@@ -485,6 +488,8 @@ class AgenteTela:
         resultado = resposta["resultado"]
         if "aviso" in resultado:
             return f"Nada foi lido. {resultado['aviso']}"
+        if portao.freio_acionado:
+            return "Freio acionado: a lista não é mostrada."
         return em_texto(resultado["titulo"], self.janela["programa"], resultado["lido"])
 
     def esquecer(self):

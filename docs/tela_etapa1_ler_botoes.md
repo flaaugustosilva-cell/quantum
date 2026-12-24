@@ -15,7 +15,7 @@ não precisa estar em frente. Nada é clicado, digitado, capturado, enviado ou g
   pronta (`comtypes`) seria uma dependência nova que gera código ao rodar. Custo: as funções diretas são antigas e podem sair num Windows futuro;
   se saírem, o comando avisa e nada mais quebra.
 - **D2. O que mostrar?** Nome e tipo. O valor digitado num campo não é pedido ao Windows. Campo de senha e nome da lista de bloqueio são só contados.
-- **D3. Quando recusar?** Terminal, programa proibido ou trocado, e título que passou a falar de banco, senha ou compra.
+- **D3. Quando recusar?** Terminal, programa proibido ou trocado, e título, ou página dentro da janela, que fale de banco, senha ou compra.
 
 ## O que foi medido (Windows Server do GitHub, em inglês, 24/12/2026)
 
@@ -32,6 +32,10 @@ Na página, o valor digitado, o campo de senha e o botão "Pagar agora" não apa
 ## Limites
 
 - Alguns programas não dão nome aos botões. O comando conta quantos ficaram sem nome.
+- O título é conferido uma vez, junto com a leitura. Se a página mudar para a do banco nesse meio segundo, os botões novos podem aparecer.
+- Página de banco cujo título não cita nenhuma palavra da lista de bloqueio não é reconhecida, como no `agir`.
+- A lista mostra até 60 nomes e copia até 5.000, mas o Windows monta a janela inteira na memória antes disso.
+- Ler os nomes faz o navegador ligar o modo de acessibilidade dele. Não muda a página.
 - Num navegador, a primeira leitura traz só os botões do próprio navegador; a página vem na segunda. O comando avisa.
 - Itens de lista podem trazer nomes de arquivos ou de conversas. Aparecem só na tela do QUANTUM.
 - Um programa travado pode demorar a responder, e a leitura não pode ser interrompida no meio.

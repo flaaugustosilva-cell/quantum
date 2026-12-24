@@ -147,6 +147,7 @@ body {background:#eaeef6;color:#192039}
     .pc-resumo { font-family: ui-monospace, monospace; font-size: 1rem; } /* 16px: o iPhone não dá zoom ao tocar */
     .pc-acoes { margin: 8px 0 20px; } .pc-acoes .es-btn { min-height: 48px; flex: 1; }
     .pc-camada { display: flex; flex-direction: column; gap: 6px; }
+    .pc-travada { display: flex; flex-direction: column; gap: 4px; }
     .pc-camada > b { font-size: .85rem; color: #475569; }
     .pc-rec .es-urow { border-color: #fdba74; background: #fff7ed; }
     .pc-iv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }

@@ -377,15 +377,29 @@
 
     // O diagnóstico do módulo (app/diagnostico.js) vem antes da primeira etapa.
     const diagPendente = p => !!(p && ctx.diagPendente && ctx.diagPendente(p));
-    const bloq = (p, r, s) => s && s.camada !== 'recuperacao' && diagPendente(p) ? 'Diagnóstico do módulo' : bloqueio(p, r, s);
+    // 24/12/2026: com mais de uma unidade no módulo, a seguinte abre quando a anterior termina (prática pendente não trava).
+    // A unidade em estudo e as de antes dela nunca ficam travadas. Devolve o código da unidade que falta, ou ''.
+    const terminou = p => { const r = leRegistro(S, p); return (p.passos || []).every(s => feito(r, s.id) || adiado(r, s.id)); };
+    function unidadeQueFalta(p) {
+      if (!p || p.codigo <= ativa()) return '';
+      const antes = LISTA.filter(x => x.codigo.slice(0, 3) === p.codigo.slice(0, 3) && x.codigo < p.codigo && x.codigo >= ativa());
+      const falta = antes.find(x => !terminou(x));
+      return falta ? falta.codigo : '';
+    }
+    const bloq = (p, r, s) => { const u = unidadeQueFalta(p); return u ? `unidade ${u}` : s && s.camada !== 'recuperacao' && diagPendente(p) ? 'Diagnóstico do módulo' : bloqueio(p, r, s); };
     function abrirContinuar() {
       const c = continuar(); S.tab = 'percurso'; S.pcUn = c.cod; S.pcPasso = '';
       if (diagPendente(porCod(c.cod))) { ctx.abrirDiag(c.cod.slice(0, 3)); return; }
       S.pcPasso = c.passo; ctx.save(); ctx.render(); g.scrollTo && g.scrollTo(0, 0);
     }
     function continuar() {
-      const cod = ativa(), p = porCod(cod);
+      let cod = ativa(), p = porCod(cod);
       if (!p) return { cod, passo: '' };
+      // Piloto terminado: a trilha mostra a unidade seguinte, sem mudar a unidade ativa (que só avança no percurso oficial).
+      if (p.estado === 'piloto' && terminou(p)) {
+        const seg = LISTA.find(x => x.codigo > cod && x.codigo.slice(0, 3) === cod.slice(0, 3) && !terminou(x));
+        if (seg) { p = seg; cod = seg.codigo; }
+      }
       const r = leRegistro(S, p), prox = proximoPasso(p, r);
       return { cod, passo: prox ? prox.id : '' };
     }
@@ -638,7 +652,7 @@
           <button class="es-btn es-ghost es-sm" data-es="pc-transfer" data-u="${esc(cod)}">Registrar transferência</button></details></div>`;
     }
     function viewLaboratorio() {
-      const labs = LISTA.flatMap(p => todosPassos(p).filter(s => s.tipo === 'laboratorio').map(s => ({ p, s })));
+      const labs = LISTA.filter(p => !unidadeQueFalta(p)).flatMap(p => todosPassos(p).filter(s => s.tipo === 'laboratorio').map(s => ({ p, s })));
       const atividades = ctx.catalogo().filter(m => m.tipo === 'Atividade' && m.estado !== 'arquivado');
       const atuais = [ativa()];
       const doModulo = atividades.filter(m => (m.destinos || []).some(d => atuais.includes(d[0])));
@@ -653,12 +667,14 @@
       const c = continuar(), p = porCod(c.cod), prox = p && c.passo ? passoDe(p, c.passo) : null;
       return { cod: c.cod, temPercurso: !!p, subtitulo: (p && p.titulo) || '', piloto: !!p && p.estado === 'piloto', posicao: p ? posicao(p, leRegistro(S, p)) : null, proxima: prox ? prox.titulo : '', diag: diagPendente(p) };
     }
-    const viewAcompanhamentos = () => ctx.modulo().unidades.map(u => porCod(u.codigo)).filter(Boolean).map(viewAcompanhamento).join('');
+    const viewAcompanhamentos = () => ctx.modulo().unidades.map(u => porCod(u.codigo)).filter(p => p && !unidadeQueFalta(p)).map(viewAcompanhamento).join('');
     function viewCaminho() {
       const mod = ctx.modulo(), cod0 = continuar().cod;
       const banners = mod.unidades.map(u => {
         const p = porCod(u.codigo);
         if (!p) return '';
+        const falta = unidadeQueFalta(p);
+        if (falta) return `<div class="es-card pc-travada"><small class="es-muted">🔒 ${esc(u.codigo)}${p.estado === 'piloto' ? ' · Piloto' : ''}</small><b>${esc(p.titulo || u.titulo)}</b><span class="es-muted">${esc(p.pergunta)} Abre quando você terminar a ${esc(falta)}.</span></div>`;
         const r = leRegistro(S, p), ps = p.passos || [], prox = proximoPasso(p, r);
         const ests = estadosEtapas(p, r).map(x => diagPendente(p) ? { id: x.id, estado: 'pendente' } : x);
         const nos = ps.map((s, i) => {
@@ -670,12 +686,13 @@
         }).join('');
         const recs = (p.recuperacao || []).filter(s => recuperacaoAtiva(p, r, s));
         const extra = (lista, titulo, cls) => lista.length ? `<div class="pc-camada ${cls}">${titulo ? `<b>${titulo}</b>` : ''}${lista.map(s => { const bl = bloq(p, r, s); return `<button class="es-urow"${bl ? ' aria-disabled="true"' : ''} data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(s.titulo)}</b><small>${s.duracao} min · ${esc(s.objetivo)}</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${bl ? '🔒 Bloqueado' : feito(r, s.id) ? 'Feito' : s.camada === 'recuperacao' ? 'Recomendado' : 'Opcional'}</span></button>`; }).join('')}</div>` : '';
-        return `<div class="tl-unid">${u.codigo === cod0 ? '' : `<div class="tl-banner pc-banner"><small>${esc(u.codigo)}${p.estado === 'piloto' ? ' · PILOTO' : ''}${u.codigo === ativa() ? ' · EM ESTUDO' : ' · DISPONÍVEL'}</small><b>${esc(u.titulo)}</b><span>${ps.filter(s => feito(r, s.id)).length} de ${ps.length} concluídas · ${ps.reduce((n, s) => n + s.duracao, 0)} min · ${esc(p.pergunta)}</span></div>`}
+        const corpo = `<div class="tl-unid">${u.codigo === cod0 ? '' : `<div class="tl-banner pc-banner"><small>${esc(u.codigo)}${p.estado === 'piloto' ? ' · PILOTO' : ''}${u.codigo === ativa() ? ' · EM ESTUDO' : ' · DISPONÍVEL'}</small><b>${esc(u.titulo)}</b><span>${ps.filter(s => feito(r, s.id)).length} de ${ps.length} concluídas · ${ps.reduce((n, s) => n + s.duracao, 0)} min · ${esc(p.pergunta)}</span></div>`}
           ${p.aviso ? `<p class="es-muted pc-aviso">${esc(p.aviso)}</p>` : ''}
           ${extra(recs, 'Reforço recomendado', 'pc-rec')}
           <div class="tl-nos">${nos}</div>
           ${(p.aprofundamento || []).length ? `<details class="es-details"><summary>Aprofundamento opcional (${p.aprofundamento.length})</summary>${extra(p.aprofundamento, '', 'pc-ap')}</details>` : ''}
           ${(p.recuperacao || []).filter(s => !recs.includes(s)).length ? `<details class="es-details"><summary>${recs.length ? 'Outros reforços' : 'Reforço (use se algo ficou difícil)'}</summary>${extra(p.recuperacao.filter(s => !recs.includes(s)), '', 'pc-rec')}</details>` : ''}</div>`;
+        return u.codigo < cod0 ? `<details class="es-details pc-anterior"><summary>${esc(u.codigo)} · ${esc(p.titulo || u.titulo)} (rever)</summary>${corpo}</details>` : corpo;
       }).join('');
       return `<div class="tl-caminho">${banners || '<p class="es-muted">Nenhum percurso cadastrado.</p>'}</div>`;
     }

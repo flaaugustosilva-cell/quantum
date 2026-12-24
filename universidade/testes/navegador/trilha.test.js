@@ -424,7 +424,7 @@ test('Transição: conteúdo aprovado começa do zero, piloto fica guardado à p
     await p.click('[data-es="pc-devolutiva"]');
     await p.click('[data-es="pc-seguir"][data-v="M01.U02"]');
     assert.equal((await estado(p)).trilhaAtiva, 'M01.U02');
-    assert.match(await p.textContent('.up-hero'), /M01\.U02[\s\S]*em preparação/);
+    assert.match(await p.textContent('.up-hero'), /M01\.U02[\s\S]*Etapa 1 de 7/, 'a unidade 2 já tem trilha (24/12/2026)');
     await p.evaluate(() => window.__universidade.irPara('materiais'));
     assert.match(await p.textContent('#main-content'), /Unidade em estudo: M01\.U02\./);
     assert.equal(await p.locator('#up-proximas [data-id-mat="m-gettier-pt"]').count(), 0, 'Gettier sai de Próximas');

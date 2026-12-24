@@ -57,14 +57,14 @@ for (const cod of UNIDADES) test(`${cod} inteira no celular: palpite, pista, esc
     if (s.tipo === 'avaliacao') { assert.match(await p.inputValue('.pc-resumo'), /FICTICIO-RESP/); break; }
     const escolher = async it => {
       const ops = it.opcoes || s.opcoes, sel = k => `[data-es="pc-escolher"][data-v="${s.id}:${it.id}"][data-o="${k}"]`;
-      if (!errou && it.dica) { errou = true; await p.click(sel(ops.find(o => o[0] !== it.certo)[0])); assert.ok((await p.textContent('.pc-passo')).includes(it.dica), 'a pista aparece depois do erro'); }
+      if (!errou && it.dica) { errou = true; await p.click(sel(ops.find(o => o[0] !== it.certo)[0])); assert.ok((await p.textContent('#main-content')).includes(it.dica), "a pista aparece depois do erro"); }
       await p.click(sel(it.certo || ops[0][0]));
     };
     const escrever = async c => {
       if (c.opcional) return;
-      if (c.exemplo) assert.ok(!(await p.textContent('.pc-passo')).includes(c.exemplo), 'o exemplo só vem depois');
+      if (c.exemplo) assert.ok(!(await p.textContent('#main-content')).includes(c.exemplo), 'o exemplo só vem depois');
       await p.fill(`#pc-c-${s.id}-${c.id}`, 'FICTICIO-RESP ' + c.id); await p.click(`[data-es="pc-guardar"][data-v="${s.id}:${c.id}"]`);
-      if (c.exemplo) assert.ok((await p.textContent('.pc-passo')).includes(c.exemplo));
+      if (c.exemplo) assert.ok((await p.textContent('#main-content')).includes(c.exemplo));
     };
     for (const it of (s.itens || []).filter(x => !x.depois)) await escolher(it);
     for (const it of (s.itens || []).filter(x => x.depois)) await escolher(it);

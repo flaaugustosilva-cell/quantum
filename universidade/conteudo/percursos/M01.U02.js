@@ -18,7 +18,7 @@
  "objetivos": [
   {
    "id": "o1",
-   "texto": "Diferenciar proposição, crença, verdade e justificação, e saber que de saber como.",
+   "texto": "Diferenciar proposição, crença, verdade e justificação, e distinguir \"saber que\" de \"saber como\".",
    "meta": "D3",
    "criterio": "Num caso novo, diz o que a pessoa acredita, se é verdade e qual é a razão dela, sem misturar. Dá um exemplo de saber que e um de saber como.",
    "critico": "Tratar uma crença forte, ou de muita gente, como se fosse prova de verdade.",

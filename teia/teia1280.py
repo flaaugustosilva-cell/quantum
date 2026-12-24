@@ -16,8 +16,8 @@ from teia1210 import Cuidadoso
 import teia1270
 from teia1270 import marca, tipo
 
-LIMITE = -2.0      # nota mínima do leitor novo; escolhida nas frases de desenvolvimento
-VETO = -8.0        # abaixo desta nota, a resposta da v121 também é recusada
+LIMITE = -2.5      # nota mínima do leitor novo; escolhida nas frases de desenvolvimento
+VETO = -7.0        # abaixo desta nota, a resposta da v121 também é recusada
 CERTA = 0.6        # parte dos usos em que a palavra precisa ter classe solta
 SOLTAS = {'ADV', 'PRON', 'ADP', 'DET', 'INTJ', 'SCONJ', 'CCONJ', 'AUX', 'VERB'}
 SOLTAS_FIM = {'ADV', 'PRON', 'ADP', 'DET', 'INTJ', 'SCONJ', 'CCONJ'}
@@ -41,6 +41,16 @@ class Leitor(teia1270.Leitor):
     def __init__(self, pares, conversa, classes):
         self.classes_de_palavra = classes
         super().__init__(pares, conversa)
+
+    def _sinais(self, frase):
+        """Orações sem nenhuma palavra de pedido ("Olha,", "beleza?") não contam. A forma do que veio junto
+        (endereço, arquivo ou código) também é pista do comando."""
+        ps = palavras(frase)
+        uteis = [o for o in self._oracoes(ps) if any(marca(p) in self.vocab or tipo(p) for p, _ in ps[o[0]:o[1]])]
+        if uteis:
+            ps = [p for i, j in uteis for p in ps[i:j]]
+            frase = ' '.join(p for p, _ in ps)
+        return sorted({*super()._sinais(frase), *(t for p, _ in ps if (t := tipo(p)))})
 
     def _oracoes(self, ps):
         """Trechos (i, j) entre pontuações."""
@@ -68,7 +78,12 @@ class Leitor(teia1270.Leitor):
                 t = super()._argumento(comando, ps[i:j])
                 if t is None:
                     break
-                a, b = self._aparar(ps, i + t[0], i + t[1])
+                a, b = i + t[0], i + t[1]
+                if b - a > 1 and a > i and self._classe(ps, a - 1) == 'ADP' and not antes[marca(ps[a - 1][0])]:
+                    a += 1      # "pra gente redes neurais": a preposição não é a que anuncia o assunto
+                while b + 1 < j and self._classe(ps, b) == 'ADP' and self._proprio(ps, b + 1) and not mold[marca(ps[b + 1][0])]:
+                    b += 2      # "trilhas" + "na Chapada"
+                a, b = self._aparar(ps, a, b)
                 if any(self.nome(p) for p, _ in ps[a:b]) and not all(mold[marca(p)] for p, _ in ps[a:b]):
                     return a, b
                 i += t[1]   # só havia palavra solta ali: procura no resto da oração
@@ -78,13 +93,22 @@ class Leitor(teia1270.Leitor):
         """Palavra que pode ser assunto: não é de classe solta."""
         return palavra.lower() not in self.classes_de_palavra
 
+    def _proprio(self, ps, i):
+        """Maiúscula no meio da frase é nome próprio."""
+        return i > 0 and ps[i][0] != ps[i][0].lower()
+
+    def _classe(self, ps, i):
+        return None if self._proprio(ps, i) else self.classes_de_palavra.get(ps[i][0].lower())
+
     def _solta(self, ps, i, classes):
-        """Maiúscula no meio da frase é nome próprio e nunca sai."""
-        p = ps[i][0]
-        return (i == 0 or p == p.lower()) and self.classes_de_palavra.get(p.lower()) in classes
+        return self._classe(ps, i) in classes
 
     def _aparar(self, ps, i, j):
         antes = None
+        for k in range(i + 1, j):   # "quando puder", "se der": daí em diante só há palavras soltas
+            if self._classe(ps, k) in ('SCONJ', 'ADV') and all(self._solta(ps, x, SOLTAS) for x in range(k, j)):
+                j = k
+                break
         while j - i > 1:
             for n in (3, 2, 1):
                 if j - i > n and ' '.join(p.lower() for p, _ in ps[j - n:j]) in self.caudas:

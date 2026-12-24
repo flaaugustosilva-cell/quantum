@@ -1,0 +1,227 @@
+{
+ "sha256": "ccd6821ef2eb52fb3117531cd75ac284d0a7cdb9dff9ae92a1b43f7b5a6ad3c9",
+ "falsas": {
+  "flavio": {
+   "frases": 1716,
+   "v121": 9,
+   "v128": 9
+  },
+  "openassistant_teste": {
+   "frases": 483,
+   "v121": 0,
+   "v128": 0
+  },
+  "massive_teste": {
+   "frases": 2930,
+   "v121": 13,
+   "v128": 15
+  }
+ },
+ "escritos": {
+  "v121": {
+   "certas": 69,
+   "erradas": 2,
+   "nao_sei": 43
+  },
+  "v128": {
+   "certas": 80,
+   "erradas": 2,
+   "nao_sei": 32
+  }
+ },
+ "pedidos_nao_certos": [
+  [
+   "Vê aí quanta memória o PC tá gastando",
+   "sistema",
+   null
+  ],
+  [
+   "Olha a situação do computador pra mim",
+   "sistema",
+   null
+  ],
+  [
+   "Quantum, me passa seu status",
+   "status",
+   null
+  ],
+  [
+   "Tô com qual versão instalada?",
+   "versao",
+   null
+  ],
+  [
+   "Que comandos eu posso usar?",
+   "ajuda",
+   null
+  ],
+  [
+   "Quero ver todos os comandos",
+   "ajuda",
+   null
+  ],
+  [
+   "O firewall tá ativo?",
+   "seguranca",
+   null
+  ],
+  [
+   "Olha se o antivírus tá ligado",
+   "seguranca",
+   null
+  ],
+  [
+   "Passa um pente-fino no seu código",
+   "auditar codigo",
+   null
+  ],
+  [
+   "Me fala que melhorias dá pra fazer no Quantum",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Quero propostas de melhorias suas",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Tem algum fato meu guardado?",
+   "fatos",
+   null
+  ],
+  [
+   "Quero saber que provedores você tem",
+   "provedores",
+   null
+  ],
+  [
+   "O computador ficou sem som",
+   "audio",
+   null
+  ],
+  [
+   "Vê o áudio do computador pra mim",
+   "audio",
+   null
+  ],
+  [
+   "Olha, procura notebook usado na internet",
+   "pesquisar notebook usado",
+   null
+  ],
+  [
+   "Faz uma pesquisa na internet sobre trilhas na Chapada, beleza?",
+   "pesquisar trilhas na Chapada",
+   "pesquisar trilhas"
+  ],
+  [
+   "Procura Cora Coralina na Wikipédia pra mim",
+   "wikipedia Cora Coralina",
+   null
+  ],
+  [
+   "Acha artigos sobre buracos de minhoca agora",
+   "artigos buracos de minhoca",
+   null
+  ],
+  [
+   "O que é a CVE-2019-11510?",
+   "cve CVE-2019-11510",
+   null
+  ],
+  [
+   "Me explica a falha CVE-2022-41040 aí",
+   "cve CVE-2022-41040",
+   null
+  ],
+  [
+   "Vê a vulnerabilidade CVE-2020-0601",
+   "cve CVE-2020-0601",
+   null
+  ],
+  [
+   "Essa CVE-2015-1635 ainda é perigosa?",
+   "cve CVE-2015-1635",
+   null
+  ],
+  [
+   "Lê essa notícia https://noticia.exemplo.org/z1",
+   "ler https://noticia.exemplo.org/z1",
+   null
+  ],
+  [
+   "Abre esse link e lê pra mim https://poema.exemplo.org/7",
+   "ler https://poema.exemplo.org/7",
+   null
+  ],
+  [
+   "Preciso que leia o link https://manual.exemplo.org/tv",
+   "ler https://manual.exemplo.org/tv",
+   null
+  ],
+  [
+   "Você consegue ler a página https://jogo.exemplo.org/regra2?",
+   "ler https://jogo.exemplo.org/regra2",
+   null
+  ],
+  [
+   "Vê aí se o link https://banco.exemplo.net/senha é golpe",
+   "checar link https://banco.exemplo.net/senha",
+   null
+  ],
+  [
+   "É seguro clicar no link https://foto.exemplo.net/voce?",
+   "checar link https://foto.exemplo.net/voce",
+   null
+  ],
+  [
+   "Será que esse link é falso? https://loja.exemplo.net/tenis",
+   "checar link https://loja.exemplo.net/tenis",
+   null
+  ],
+  [
+   "Posso confiar no arquivo videos.zip?",
+   "conferir arquivo videos.zip",
+   null
+  ],
+  [
+   "Tem experiências sobre driver de vídeo? Vê pra mim",
+   "buscar experiencia driver de vídeo",
+   null
+  ],
+  [
+   "Já mexi com VPN? Procura nas experiências",
+   "buscar experiencia VPN",
+   "buscar experiencia mexi com VPN"
+  ],
+  [
+   "Vê nas experiências anteriores sobre cópia de segurança",
+   "buscar experiencia cópia de segurança",
+   null
+  ]
+ ],
+ "lotes": {
+  "v121": {
+   "certas": 1165,
+   "erradas": 29,
+   "nao_sei": 606
+  },
+  "v128": {
+   "certas": 1346,
+   "erradas": 42,
+   "nao_sei": 412
+  }
+ },
+ "custo": {
+  "modelo_bytes": 94387,
+  "resposta_ms_p95": 0.8180580000214377
+ },
+ "portoes": {
+  "1_pedidos_12_a_mais_ate_3_errados": false,
+  "2_conversa_do_flavio_ate_1": true,
+  "3_textos_publicos": false,
+  "4_lotes": false,
+  "5_custo": true
+ }
+}

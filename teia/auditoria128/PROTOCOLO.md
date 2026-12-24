@@ -27,3 +27,14 @@ Não pode usar: `pedidos.txt` e `modelos.py` desta pasta, as frases do Flavio, a
 6. Mesmos números com PYTHONHASHSEED 1 e 2.
 
 Chance estimada antes de começar: 50% a 65%.
+
+## Segunda tentativa (escrita antes de rodar a prova nova)
+O 1º candidato reprovou por pouco (`candidato1/`): 80 certos contra 69 da v121 (pedia 12 a mais), 15 sugestões à
+toa em 2.930 do MASSIVE (até 14) e 42 erros nos lotes (até 18), quase todos de "quando puder" e "pra gente".
+
+O que mudou: endereço, arquivo e código contam como pista do comando; oração sem palavra de pedido ("Olha,")
+não conta; "quando puder" e parecidos saem do fim; "na Chapada" (nome próprio) fica; cortes de nota ajustados.
+Os 114 pedidos e os modelos já abertos viraram desenvolvimento.
+
+Prova nova: `pedidos2.txt` (114) e lotes com `modelos2.py`. As frases do Flavio, o OpenAssistant e o MASSIVE são os
+mesmos (só os totais foram vistos). **Portões iguais.** É a última tentativa.

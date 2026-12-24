@@ -14,7 +14,7 @@ AQUI = Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI.parent), str(AQUI.parent / 'auditoria114')]
 from cortesia import Instancia  # noqa: E402
 sys.path.insert(0, str(AQUI))
-from modelos import CORTESIA4, RETIDAS5  # noqa: E402
+from modelos2 import CORTESIA5, RETIDAS6  # noqa: E402
 import teia1210  # noqa: E402
 import teia1280  # noqa: E402
 from teia1110 import CONVERSA  # noqa: E402
@@ -30,12 +30,16 @@ def ud(nome):
 
 
 def anotadas():
-    """(palavra, classe) das partes de treino dos textos anotados por pessoas."""
+    """(palavra, classe) das partes de treino dos textos anotados por pessoas. "Na" e "pra" valem pela 1ª parte."""
     for nome in ('pt_porttinari', 'pt_dantestocks', 'pt_bosque'):
+        junta = None
         with open(UD / f'{nome}-train.conllu', encoding='utf-8') as a:
             for q in (x.split('\t') for x in a):
-                if len(q) > 4 and q[0].isdigit():
-                    yield q[1], q[3]
+                if len(q) > 4 and '-' in q[0]:
+                    junta = q[1]
+                elif len(q) > 4 and q[0].isdigit():
+                    yield junta or q[1], q[3]
+                    junta = None
 
 
 CLASSES = teia1280.aprender_classes(anotadas())
@@ -61,7 +65,7 @@ def contar(m, teste):
 
 
 def lote(i):
-    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS5, cortesia=CORTESIA4)
+    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS6, cortesia=CORTESIA5)
     par, teste = treinar(inst), inst.teste()
     return [contar(m, teste) for m in par]
 
@@ -74,7 +78,7 @@ def principal():
     conversas = {'flavio': flavio, 'openassistant_teste': TEXTOS['conversa']['teste'], 'massive_teste': TEXTOS['massive']['teste']}
     falsas = {k: dict(frases=len(v), **{n: sum(m.interpretar(f) not in (None, CONVERSA) for f in v) for n, m in par.items()})
               for k, v in conversas.items()}
-    with open(AQUI / 'pedidos.txt', encoding='utf-8') as a:
+    with open(AQUI / 'pedidos2.txt', encoding='utf-8') as a:
         pedidos = [tuple(reversed(x.rstrip('\n').split('\t'))) for x in a]
     escritos = {n: contar(m, pedidos) for n, m in par.items()}
     outras = [(f, a, r) for f, a in pedidos if (r := v128.interpretar(f)) != a]

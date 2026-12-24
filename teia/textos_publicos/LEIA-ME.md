@@ -12,3 +12,11 @@ a um assistente, traduzidos e adaptados por pessoas a partir do SLURP.
 - **O que mudou:** só três campos foram mantidos (divisão, intenção e frase anotada), em TSV comprimido.
   As divisões `train`, `dev` e `test` são as oficiais. Identificadores de quem traduziu ou avaliou ficaram de fora.
 - Nada aqui vem de `dados/` nem de conversas do Flavio.
+
+`pt-BR.json.gz` (v127), refeito por `auditoria127/textos.py`, baixado em 24/12/2026:
+- **MASSIVE em português do Brasil**: <https://huggingface.co/datasets/Synth-NLP/massive-pt-br>, CC BY 4.0, a
+  partir de `Magurofg/massive-pt-br` e do MASSIVE da Amazon. Adaptado do pt-PT por IA, sem revisão humana.
+  Só o texto em pt-BR foi mantido.
+- **OpenAssistant Conversations 1**: <https://huggingface.co/datasets/OpenAssistant/oasst1>, **Apache-2.0**.
+  Só mensagens de pessoas em pt-BR, até 300 letras, sem identificador de autor e sem as que têm
+  endereço, e-mail ou número longo.

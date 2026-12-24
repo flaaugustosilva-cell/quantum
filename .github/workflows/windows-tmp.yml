@@ -1,0 +1,24 @@
+# Temporário: sai no commit seguinte. Sem chaves, sem publicar nada. Só lê janelas de uma máquina descartável.
+name: Windows (temporário)
+on:
+  push:
+    branches: [claude/project-thread-4nst0n]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -q -r requirements-lock.txt
+        shell: powershell
+      - name: Ler nomes em programas de verdade
+        shell: powershell
+        env:
+          PYTHONUTF8: "1"
+          PYTHONPATH: ${{ github.workspace }}
+        run: python tests\tmp_windows_botoes.py

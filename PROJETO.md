@@ -155,7 +155,7 @@ seus testes:
   `notas.py` + `tests/test_t29_notas.py`; `janela.py` + `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py`;
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
-  `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`;
+  `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`; `voz.py` + `tests/test_voz.py`;
 - quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
   `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
   `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os

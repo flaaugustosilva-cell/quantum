@@ -1,0 +1,491 @@
+"""Comando de voz do PC (`voz.py` e o botão Falar da `janela.py`). Sem microfone, sem modelo e sem rede: o som, o
+reconhecedor e o relógio são de mentira. O que precisa de microfone de verdade está no roteiro de `docs/voz_pc.md`."""
+
+import ast
+import hashlib
+import inspect
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+import janela
+import main
+import voz
+from tests.test_t30_janela import tela_disponivel
+
+RAIZ = Path(__file__).resolve().parent.parent
+SOM = b"\x01\x00" * 1600
+
+
+class TestPreparar(unittest.TestCase):
+    def test_comandos_falados_viram_o_comando_escrito(self):
+        for ouvido, esperado in {
+            "Áudio.": "audio", "Segurança": "seguranca", "estatus": "status", "Sistema.": "sistema",
+            "Agir botões.": "agir botoes", "Verifica ligado.": "verificar ligado",
+            "Verifica desligado": "verificar desligado", "Conferir a auditoria": "conferir auditoria",
+            "Usar automático": "usar automatico",
+        }.items():
+            self.assertEqual(voz.preparar(ouvido), esperado, ouvido)
+
+    def test_frase_comum_so_perde_o_ponto_final(self):
+        self.assertEqual(voz.preparar("Explique o efeito fotoelétrico."), "Explique o efeito fotoelétrico")
+        self.assertEqual(voz.preparar("Que horas são?"), "Que horas são?")
+        self.assertEqual(voz.preparar("Sistema?"), "Sistema?")
+        self.assertEqual(voz.preparar("Agir tarefa abrir o arquivo de texto."), "Agir tarefa abrir o arquivo de texto")
+
+    def test_ligado_e_desligado_nunca_se_trocam(self):
+        for nome in voz._COMANDOS_FIXOS:
+            self.assertEqual(voz.preparar(nome.capitalize() + "."), nome)
+
+    def test_sempre_uma_linha_so_e_sem_caractere_invisivel(self):
+        texto = voz.preparar(" um\ndois\u200b\ttrês ")
+        self.assertEqual(texto, "um dois três")
+        self.assertTrue(texto.isprintable())
+        self.assertEqual(voz.preparar(None), "")
+
+
+class TestDestino(unittest.TestCase):
+    def test_no_modo_local_a_frase_vai_direto(self):
+        for frase in ("Que horas são?", "sistema", "agir janela", "Agir tarefa abrir o arquivo", "desfazer"):
+            self.assertEqual(voz.destino(frase, True), voz.DIRETO, frase)
+
+    def test_fora_do_modo_local_toda_frase_espera_o_clique(self):
+        for modo in (False, None, "local", 1):
+            self.assertEqual(voz.destino("Que horas são?", modo), voz.CAMPO, repr(modo))
+
+    def test_o_que_muda_configuracao_ou_fecha_espera_o_clique(self):
+        for frase in ("usar nuvem", "Usar em nuvem", "usar groq", "usar automatico", "usar modelo x", "agir liberar",
+                      "verificar ligado", "Sair"):
+            self.assertEqual(voz.destino(frase, True), voz.CAMPO, frase)
+        self.assertEqual(voz.destino("Meu nome é Ana", True, muda_nome=True), voz.CAMPO)
+
+    def test_parar_desliga_o_microfone_em_qualquer_modo(self):
+        for frase in ("Parar.", "Pará", "Pare de ouvir", "Desligar o microfone"):
+            for modo in (True, False):
+                self.assertEqual(voz.destino(voz.preparar(frase), modo), voz.PARAR_DE_OUVIR, frase)
+        self.assertEqual(voz.destino("Para que serve um diodo?", True), voz.DIRETO)
+
+
+class Relogio:
+    def __init__(self):
+        self.agora = 0.0
+
+    def __call__(self):
+        return self.agora
+
+
+class ReconhecedorFalso:
+    """Cada bloco de som "diz" a próxima resposta da lista."""
+
+    def __init__(self, respostas=()):
+        self.respostas = list(respostas)
+        self.esqueceu = 0
+
+    def receber(self, _bloco):
+        return self.respostas.pop(0) if self.respostas else (False, [])
+
+    def esquecer(self):
+        self.esqueceu += 1
+
+
+class MicrofoneFalso:
+    def __init__(self, relogio, passo=0.1, bloco=SOM, ao_ler=None):
+        self.relogio, self.passo, self.bloco, self.ao_ler = relogio, passo, bloco, ao_ler
+        self.abertos = self.fechados = self.lidos = 0
+
+    def __call__(self):
+        self.abertos += 1
+        return self
+
+    def ler(self, _prazo):
+        self.lidos += 1
+        self.relogio.agora += self.passo
+        if self.ao_ler:
+            self.ao_ler(self)
+        return self.bloco
+
+    def fechar(self):
+        self.fechados += 1
+
+
+class TestOuvinte(unittest.TestCase):
+    def montar(self, respostas=(), permitir=True, **mic):
+        self.relogio = Relogio()
+        self.rec = ReconhecedorFalso(respostas)
+        self.mic = MicrofoneFalso(self.relogio, **mic)
+        ouvinte = voz.Ouvinte(lambda o, tipo, texto: self.avisar(o, tipo, texto), lambda: self.rec, self.mic, self.relogio)
+        ouvinte.permitir(permitir)
+        self.frases = []
+        self.ao_ouvir = lambda o, texto: None
+        self.fim = None
+        return ouvinte
+
+    def avisar(self, ouvinte, tipo, texto):
+        if tipo == "frase":
+            self.frases.append(texto)
+            self.ao_ouvir(ouvinte, texto)
+        elif tipo == "fim":
+            self.fim = texto
+
+    def rodar(self, ouvinte):
+        ouvinte.ligar()
+        ouvinte.aguardar_fim(10)
+        self.assertIsNotNone(self.fim, "a escuta não terminou")
+        self.assertEqual(self.mic.abertos, self.mic.fechados, "o microfone ficou aberto")
+
+    def test_entrega_uma_frase_por_vez_e_so_volta_a_ouvir_quando_liberado(self):
+        o = self.montar([(True, []), (False, ["um", "dois"]), (False, ["três"])])
+
+        def ao_ouvir(ouvinte, texto):
+            if texto == "um":
+                self.assertFalse(ouvinte._pode.is_set())
+                ouvinte.desligar()
+        self.ao_ouvir = ao_ouvir
+        self.rodar(o)
+        self.assertEqual(self.frases, ["um"])
+        self.assertEqual(self.fim, voz.MSG_DESLIGADO)
+
+    def test_em_pausa_solta_o_microfone_e_esquece_o_som(self):
+        def ao_ler(mic):
+            if mic.lidos == 3:
+                o.permitir(False)
+        o = self.montar(ao_ler=ao_ler)
+        esperar = o._parar.wait
+
+        def wait(prazo):
+            self.assertEqual(self.mic.abertos, self.mic.fechados)
+            self.relogio.agora += 30
+            return esperar(0)
+        o._parar.wait = wait
+        self.rodar(o)
+        self.assertEqual(self.rec.esqueceu, 1)
+        self.assertEqual(self.fim, voz.MSG_PAUSA)
+
+    def test_sem_permissao_o_microfone_nem_abre(self):
+        o = self.montar(permitir=False)
+        o._parar.wait = lambda prazo: setattr(self.relogio, "agora", self.relogio.agora + 30)
+        self.rodar(o)
+        self.assertEqual(self.mic.abertos, 0)
+
+    def test_frase_dita_enquanto_a_pausa_comecava_e_descartada(self):
+        def ao_ler(mic):
+            o.permitir(False)
+            o._parar.wait = lambda prazo: o.desligar()
+        o = self.montar([(False, ["sim"])], ao_ler=ao_ler)
+        self.rodar(o)
+        self.assertEqual(self.frases, [])
+
+    def test_dois_minutos_em_silencio_desligam(self):
+        o = self.montar(passo=1)
+        self.rodar(o)
+        self.assertEqual(self.fim, voz.MSG_SILENCIO)
+        self.assertLess(self.mic.lidos, 125)
+
+    def test_quinze_minutos_sem_toque_desligam_mesmo_com_fala(self):
+        o = self.montar([(True, [])] * 2000, passo=1)
+        self.rodar(o)
+        self.assertEqual(self.fim, voz.MSG_SEM_TOQUE)
+
+    def test_microfone_mudo_e_microfone_sem_sinal_tem_aviso(self):
+        self.rodar(self.montar(bloco=b"\x00" * 3200))
+        self.assertEqual(self.fim, voz.MSG_MUDO)
+        self.rodar(self.montar(bloco=None, passo=0.5))
+        self.assertEqual(self.fim, voz.MSG_SEM_MICROFONE)
+
+    def test_falha_ao_abrir_vira_aviso_sem_detalhe_interno(self):
+        def falha():
+            raise voz.ErroVoz(voz.MSG_FALTA)
+        o = voz.Ouvinte(lambda o, t, x: self.avisar(o, t, x), falha)
+        self.montar()
+        o.ligar()
+        o.aguardar_fim(5)
+        self.assertEqual(self.fim, voz.MSG_FALTA)
+
+        def quebra():
+            raise OSError("C:\\segredo")
+        o = voz.Ouvinte(lambda o, t, x: self.avisar(o, t, x), quebra)
+        o.ligar()
+        o.aguardar_fim(5)
+        self.assertNotIn("segredo", self.fim)
+
+
+class TestArquivosDoModelo(unittest.TestCase):
+    def test_arquivo_que_falta_ou_mudou_nao_abre(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            with self.assertRaisesRegex(voz.ErroVoz, "não foi instalado"):
+                voz.Reconhecedor(pasta)
+            for nome in voz.ARQUIVOS:
+                Path(pasta, nome).write_bytes(b"outro")
+            with self.assertRaisesRegex(voz.ErroVoz, "diferente do original"):
+                voz.Reconhecedor(pasta)
+
+    def test_arquivo_certo_passa_na_conferencia(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            Path(pasta, "a").write_bytes(b"x")
+            original = voz.ARQUIVOS
+            voz.ARQUIVOS = {"a": hashlib.sha256(b"x").hexdigest()}
+            try:
+                self.assertIsNone(voz._conferir_arquivos(pasta))
+            finally:
+                voz.ARQUIVOS = original
+
+    def test_o_instalador_usa_os_mesmos_arquivos_e_so_enderecos_https(self):
+        bruto = (RAIZ / "ferramentas" / "instalar-voz.ps1").read_bytes()
+        self.assertTrue(bruto.startswith(b"\xef\xbb\xbf"))  # sem isso o PowerShell 5.1 troca os acentos
+        texto = bruto.decode("utf-8-sig")
+        pares = re.findall(r"Nome = '([^']+)'; Hash = '([0-9a-f]{64})'", texto)
+        self.assertEqual(dict(pares), voz.ARQUIVOS)
+        self.assertNotIn("http://", texto)
+        self.assertIn("--require-hashes", texto)
+
+    def test_pacotes_da_voz_tem_versao_hash_e_licenca_anotada(self):
+        linhas = [l for l in (RAIZ / "requirements-voz.txt").read_text(encoding="utf-8").splitlines()
+                  if l and not l.startswith("#")]
+        doc = (RAIZ / "docs" / "dependencias.md").read_text(encoding="utf-8")
+        self.assertEqual(len(linhas), 3)
+        for linha in linhas:
+            nome, versao = re.fullmatch(r"([\w-]+)==([\d.]+) --hash=sha256:[0-9a-f]{64}", linha).groups()
+            self.assertIn(f"| {nome} | {versao} |", doc)
+
+
+class TestCodigo(unittest.TestCase):
+    def test_voz_nao_usa_rede_nao_grava_e_nao_conhece_o_portao(self):
+        fonte = inspect.getsource(voz)
+        arvore = ast.parse(fonte)
+        importados = set()
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.Import):
+                importados |= {a.name for a in no.names}
+            elif isinstance(no, ast.ImportFrom):
+                importados.add(no.module)
+        self.assertEqual(importados, {"array", "difflib", "hashlib", "os", "queue", "threading", "time", "comandos",
+                                      "sherpa_onnx", "sounddevice"})
+        abre = [no for no in ast.walk(arvore) if isinstance(no, ast.Call) and getattr(no.func, "id", "") == "open"]
+        self.assertEqual([a.args[1].value for a in abre], ["rb"])
+
+    def test_as_bibliotecas_de_voz_so_carregam_depois_do_clique(self):
+        for no in ast.parse(inspect.getsource(voz)).body:
+            if isinstance(no, ast.Import):
+                self.assertFalse({a.name for a in no.names} & {"sherpa_onnx", "sounddevice"})
+
+    def test_a_voz_nunca_responde_pergunta_nem_autorizacao(self):
+        donos = {}
+
+        def visitar(no, atual=None):
+            if isinstance(no, ast.FunctionDef):
+                atual = no.name
+            if isinstance(no, ast.Attribute) and no.attr in ("responder", "recusar_pendente", "parar", "enviar"):
+                donos.setdefault(atual, set()).add(no.attr)
+            for filho in ast.iter_child_nodes(no):
+                visitar(filho, atual)
+        visitar(ast.parse(inspect.getsource(janela)))
+        for funcao in ("falar", "calar", "ao_ouvir", "cuidar_da_voz", "pode_ouvir"):
+            self.assertNotIn(funcao, donos)
+        self.assertEqual(donos["tratar_frase"], {"enviar"})
+
+
+class TestModoLocal(unittest.TestCase):
+    def test_na_duvida_nao_e_local(self):
+        controlador = janela.Controlador(main.CanalColetor())
+        self.assertFalse(controlador.modo_local())  # ainda sem núcleo
+        for modo, esperado in (("local", True), ("nuvem", False), ("groq", False), ("automático", False)):
+            controlador.nucleo = type("N", (), {"descricao_modo": lambda s, m=modo: m})()
+            self.assertIs(controlador.modo_local(), esperado)
+
+
+class NucleoFalado:
+    modo = "local"
+    recebidos = []
+
+    def __init__(self, canal):
+        self.canal = canal
+
+    def descricao_modo(self):
+        return self.modo
+
+    def processar(self, texto):
+        self.recebidos.append(texto)
+        if texto == "perguntar":
+            try:
+                self.recebidos.append(("resposta", self.canal.perguntar("Continuar? Digite sim: ")))
+            except EOFError:
+                self.recebidos.append("recusado")
+        elif texto == "autorizar":
+            try:
+                self.recebidos.append(("aprovado", self.canal.perguntar_aprovacao("Executar? (s/n): ")))
+            except EOFError:
+                self.recebidos.append("recusado")
+        return True
+
+
+class OuvinteFalso:
+    ultimo = None
+
+    def __init__(self, avisar):
+        self.avisar, self.ligado, self.pode, self.toques = avisar, False, None, 0
+        OuvinteFalso.ultimo = self
+
+    def ligar(self):
+        self.ligado = True
+
+    def desligar(self):
+        self.ligado = False
+
+    def permitir(self, pode):
+        self.pode = pode
+
+    def tocou(self):
+        self.toques += 1
+
+    def disse(self, texto):
+        self.avisar(self, "frase", texto)
+
+
+@unittest.skipUnless(tela_disponivel(), "sem tela ou sem Tk utilizável")
+class TestBotaoFalar(unittest.TestCase):
+    def rodar(self, roteiro, modo="local", na_janela=True):
+        """`roteiro(w, falar)` é um gerador: cada `yield condição` espera a condição valer."""
+        NucleoFalado.modo, NucleoFalado.recebidos, OuvinteFalso.ultimo = modo, [], None
+        controlador = janela.Controlador(main.CanalColetor(), criar_nucleo=NucleoFalado, perguntas_na_janela=na_janela,
+                                         prazo=30)
+        self.controlador = controlador
+        falha = []
+
+        def ao_iniciar(w):
+            passos = roteiro(w)
+
+            def seguir(condicao=lambda: not controlador.ocupado, restam=500):
+                try:
+                    if not condicao():
+                        if not restam:
+                            raise AssertionError("tempo esgotado")
+                        w.raiz.after(10, seguir, condicao, restam - 1)
+                        return
+                    proxima = next(passos)
+                except StopIteration:
+                    w.raiz.destroy()
+                except BaseException as erro:  # noqa: BLE001
+                    falha.append(erro)
+                    w.raiz.destroy()
+                else:
+                    w.raiz.after(10, seguir, proxima)
+            seguir()
+
+        janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, atraso_armar_ms=20,
+                            criar_ouvinte=OuvinteFalso)
+        if falha:
+            raise falha[0]
+
+    def test_frase_no_modo_local_vai_direto_e_o_microfone_solta_ao_fechar(self):
+        def roteiro(w):
+            w.falar.invoke()
+            self.assertEqual(w.falar["text"], "Parar de ouvir")
+            o = OuvinteFalso.ultimo
+            self.assertTrue(o.ligado)
+            yield lambda: o.pode
+            o.disse("Sistema.")
+            yield lambda: NucleoFalado.recebidos == ["sistema"]
+            self.assertIn("Você (voz): sistema", w.tela.get("1.0", "end"))
+        self.rodar(roteiro)
+        self.assertFalse(OuvinteFalso.ultimo.ligado)
+
+    def test_fora_do_local_a_frase_espera_no_campo(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            o.disse("Que horas são?")
+            yield lambda: w.campo.get() == "Que horas são?"
+            o.disse("Explique a luz.")  # a frase nova troca a falada antes
+            yield lambda: w.campo.get() == "Explique a luz"
+            w.campo.insert("end", " azul")  # digitado à mão nunca é apagado
+            o.disse("no céu")
+            yield lambda: w.campo.get() == "Explique a luz azul no céu"
+            self.assertEqual(NucleoFalado.recebidos, [])
+            w.enviar.invoke()
+            yield lambda: NucleoFalado.recebidos == ["Explique a luz azul no céu"]
+        self.rodar(roteiro, modo="groq")
+
+    def test_texto_digitado_no_campo_impede_o_envio_direto(self):
+        def roteiro(w):
+            w.falar.invoke()
+            w.campo.insert(0, "rascunho")
+            OuvinteFalso.ultimo.disse("sistema")
+            yield lambda: w.campo.get() == "rascunho sistema"
+            self.assertEqual(NucleoFalado.recebidos, [])
+        self.rodar(roteiro)
+
+    def test_sim_falado_nao_responde_pergunta_nem_autorizacao(self):
+        for pedido in ("perguntar", "autorizar"):
+            def roteiro(w):
+                w.falar.invoke()
+                o = OuvinteFalso.ultimo
+                yield lambda: o.pode
+                o.disse(pedido)
+                yield lambda: self.controlador.pergunta_pendente is not None
+                yield lambda: o.pode is False
+                o.disse("sim")
+                o.disse("s")
+                for _ in range(10):
+                    yield lambda: True
+                self.assertIsNotNone(self.controlador.pergunta_pendente)
+                self.assertEqual(w.campo.get(), "")
+                self.assertEqual(NucleoFalado.recebidos, [pedido])
+            self.rodar(roteiro)
+
+    def test_minimizada_nao_ouve(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            w.raiz.state = lambda *a: "iconic"  # sem gerenciador de janelas o iconify não muda o estado
+            yield lambda: o.pode is False
+            o.disse("sistema")
+            for _ in range(5):
+                yield lambda: True
+            self.assertEqual(NucleoFalado.recebidos, [])
+            del w.raiz.state
+        self.rodar(roteiro)
+
+    def test_parar_falado_ou_clicado_desliga_e_aviso_atrasado_nao_vale(self):
+        def roteiro(w):
+            w.falar.invoke()
+            primeiro = OuvinteFalso.ultimo
+            yield lambda: primeiro.pode
+            primeiro.disse("Parar.")
+            yield lambda: not primeiro.ligado
+            self.assertEqual(w.falar["text"], "Falar")
+            self.assertEqual(NucleoFalado.recebidos, [])
+            w.falar.invoke()
+            segundo = OuvinteFalso.ultimo
+            self.assertIsNot(primeiro, segundo)
+            primeiro.disse("sistema")
+            primeiro.avisar(primeiro, "fim", "velho")
+            for _ in range(5):
+                yield lambda: True
+            self.assertTrue(segundo.ligado)
+            self.assertEqual(NucleoFalado.recebidos, [])
+            w.falar.invoke()
+            self.assertFalse(segundo.ligado)
+        self.rodar(roteiro)
+
+    def test_fim_da_escuta_mostra_o_motivo(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            o.avisar(o, "estado", "Ouvindo. Pode falar.")
+            yield lambda: "Pode falar" in w.rotulo_voz["text"]
+            o.avisar(o, "fim", voz.MSG_FALTA)
+            yield lambda: w.falar["text"] == "Falar"
+            self.assertIn("instalar-voz.ps1", w.tela.get("1.0", "end"))
+        self.rodar(roteiro)
+
+    def test_na_fase_1_nao_ha_botao(self):
+        def roteiro(w):
+            self.assertEqual(w.falar.winfo_manager(), "")
+            yield lambda: True
+        self.rodar(roteiro, na_janela=False)
+
+
+if __name__ == "__main__":
+    unittest.main()

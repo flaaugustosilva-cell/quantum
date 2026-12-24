@@ -186,6 +186,7 @@ class TestCodigo(unittest.TestCase):
         self.assertEqual(donos, {
             "Controlador.conferir_guardiao.conferir",      # o fio à parte
             "abrir_janela.ao_olhar", "abrir_janela.enviar",
+            "abrir_janela.tratar_frase",                   # frase falada, depois do clique em Falar
             "abrir_janela",                                # o clique no aviso
         })
         self.assertTrue(relogios)

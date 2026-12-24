@@ -44,6 +44,21 @@ não inclui os pacotes: cada um é baixado do PyPI. Se um dia houver um instalad
 
 As versões mais novas não corrigem falha conhecida, então não há urgência. O `pydantic` e o `pydantic_core` sobem juntos.
 
+## Comando de voz do PC (opcional)
+
+Só entram no PC com `ferramentas/instalar-voz.ps1`, e só carregam depois de um clique em Falar. Conferidos em 24/12/2026.
+
+| Componente | Versão | Uso | Licença | Observação |
+|---|---|---|---|---|
+| sherpa-onnx | 2.0.4 | transforma a fala em texto | Apache-2.0 | preso por SHA-256 em `requirements-voz.txt` |
+| sherpa-onnx-core | 2.0.4 | parte do sherpa-onnx | Apache-2.0 | inclui o ONNX Runtime (MIT) |
+| sounddevice | 0.5.6 | lê o microfone | MIT | inclui o PortAudio (MIT); usa o `cffi` da lista acima |
+| NVIDIA FastConformer pt (int8) | release `asr-models` | modelo de português | **CC BY-NC 4.0** | uso pessoal; não pode ir em produto vendido |
+| Silero VAD | arquivo de `asr-models` | separa fala de silêncio | MIT | preso por SHA-256 |
+
+O modelo de português **não permite uso comercial**. Se um dia o QUANTUM for vendido, ele precisa sair ou ser trocado
+(o Whisper, da OpenAI, é MIT). O repositório não inclui o modelo: cada PC baixa o seu.
+
 ## Universidade (App) e ponte
 
 | Componente | Versão | Uso | Licença | Conferência |

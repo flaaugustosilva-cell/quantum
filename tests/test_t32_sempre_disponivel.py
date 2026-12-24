@@ -790,7 +790,8 @@ class TestCodigoDoSempre(unittest.TestCase):
 
         visitar(arvore)
         # o botão Enviar e o Enter; P10: "Ver a tela" entrega só o texto fixo "tela"
-        self.assertEqual(donos["enviar"], {"enviar", "pedir_tela"})
+        # comando de voz: `tratar_frase` só entrega pedido novo, depois do clique em Falar (tests/test_voz.py)
+        self.assertEqual(donos["enviar"], {"enviar", "pedir_tela", "tratar_frase"})
         self.assertEqual(donos["parar"], {"parar"})
         # Fechar, X, prazo e Parar só entregam RECUSA.
         for nome in ("recusar_pendente", "encerrar"):

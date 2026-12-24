@@ -84,6 +84,16 @@ public class InterpreteTest {
                 "diz qual é a capital da França", "me fala uma coisa que eu não sei", "conta uma curiosidade que eu não sei", "escreve um texto para eu treinar leitura"}) assertTrue(x, !Interprete.pareceAcao(x));
         for (String x : new String[] {"quanto tenho de bateria", "como tá a bateria", "quanto de bateria eu tenho"}) tipo(Tipo.BATERIA, x);
         tipo(Tipo.HORA, "que horas são agora, por favor");
+        tipo(Tipo.CONTA, "quanto é 15% de 200?", "quantos dias faltam para o Natal?");
+        tipo(Tipo.MUSICA, "pausar a música", "pausa a música", "próxima música", "pula essa música", "música anterior", "continua a música", "toca uma música", "para a música");
+        tipo(Tipo.TOCAR, "toca Legião Urbana", "toque músicas do Djavan");
+        assertEquals("Legião Urbana", Interprete.entender("toca Legião Urbana").texto);
+        tipo(Tipo.PERGUNTA, "tocar violão é difícil?", "toca no assunto da prova", "o que é música", "como tirar uma foto boa", "tela", "som", "o som se propaga no vácuo?");
+        tipo(Tipo.CAMERA, "abre a câmera", "tira uma foto", "gravar um vídeo");
+        tipo(Tipo.AJUSTES, "aumenta o brilho", "ligar o modo avião", "ajustes de som", "ativar a localização", "abrir as configurações de tela", "ligar o wi-fi");
+        tipo(Tipo.VOLUME, "aumenta o som");
+        tipo(Tipo.BATERIA, "bateria");
+
         tipo(Tipo.ESPACO, "quanto espaço eu tenho no celular");
         for (String x : new String[] {"tenho alguma notificação?", "tem mensagem nova", "quantas notificações eu tenho"}) tipo(Tipo.AVISOS_VER, x);
         tipo(Tipo.ALARME, "acorda eu às 7");

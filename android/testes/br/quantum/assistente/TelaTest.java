@@ -770,6 +770,23 @@ public class TelaTest {
         assertTrue("pergunta comum continua indo para a IA", cartaoAberto());
     }
 
+    @Test public void contaNaoUsaCartaoEMusicaUsa() {
+        ligarIa();
+        abrir(new Intent());
+        pedir("quanto é 15% de 200?");
+        assertEquals("15% de 200 = 30", ultima());
+        assertFalse(cartaoAberto());
+        for (String[] x : new String[][] {{"pausar a música", "Pausar"}, {"toca Legião Urbana", "Legião Urbana"}, {"tira uma foto", "Quem tira a foto é você"}, {"aumenta o brilho", "Quem muda é você"}}) {
+            pedir(x[0]);
+            assertTrue(x[0], cartaoAberto() && cartao().contains(x[1]));
+        }
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(android.provider.Settings.ACTION_DISPLAY_SETTINGS, shadowOf(tela).getNextStartedActivity().getAction());
+        pedir("pausar a música");
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, shadowOf((android.media.AudioManager) tela.getSystemService(android.content.Context.AUDIO_SERVICE)).getDispatchedMediaKeyEvents().get(0).getKeyCode());
+    }
+
     @Test public void perguntasComunsAchamANota() {
         android.content.Context c = RuntimeEnvironment.getApplication();
         for (String x : new String[] {"a chave do carro está na gaveta", "o aniversário da Ana é 5 de maio", "a TV é da sala"}) Memoria.guardar(c, x);

@@ -45,6 +45,18 @@ final class Aparelho {
         }
     }
 
+    private static final java.util.Map<String, String> AJUSTES = java.util.Map.ofEntries(
+            java.util.Map.entry("modo aviao", Settings.ACTION_AIRPLANE_MODE_SETTINGS), java.util.Map.entry("brilho", Settings.ACTION_DISPLAY_SETTINGS),
+            java.util.Map.entry("tela", Settings.ACTION_DISPLAY_SETTINGS), java.util.Map.entry("modo escuro", Settings.ACTION_DISPLAY_SETTINGS),
+            java.util.Map.entry("localizacao", Settings.ACTION_LOCATION_SOURCE_SETTINGS), java.util.Map.entry("gps", Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+            java.util.Map.entry("economia de bateria", Settings.ACTION_BATTERY_SAVER_SETTINGS), java.util.Map.entry("bateria", Settings.ACTION_BATTERY_SAVER_SETTINGS),
+            java.util.Map.entry("modo silencioso", Settings.ACTION_SOUND_SETTINGS), java.util.Map.entry("nao perturbe", Settings.ACTION_SOUND_SETTINGS),
+            java.util.Map.entry("som", Settings.ACTION_SOUND_SETTINGS), java.util.Map.entry("toque", Settings.ACTION_SOUND_SETTINGS),
+            java.util.Map.entry("armazenamento", Settings.ACTION_INTERNAL_STORAGE_SETTINGS), java.util.Map.entry("acessibilidade", Settings.ACTION_ACCESSIBILITY_SETTINGS),
+            java.util.Map.entry("data e hora", Settings.ACTION_DATE_SETTINGS), java.util.Map.entry("idioma", Settings.ACTION_LOCALE_SETTINGS),
+            java.util.Map.entry("aplicativos", Settings.ACTION_APPLICATION_SETTINGS), java.util.Map.entry("apps", Settings.ACTION_APPLICATION_SETTINGS),
+            java.util.Map.entry("senha", Settings.ACTION_SECURITY_SETTINGS), java.util.Map.entry("seguranca", Settings.ACTION_SECURITY_SETTINGS));
+
     private final Activity tela;
 
     Aparelho(Activity tela) { this.tela = tela; }
@@ -63,11 +75,12 @@ final class Aparelho {
                 return "Livres: " + Formatter.formatShortFileSize(tela, s.getAvailableBytes()) + " de "
                         + Formatter.formatShortFileSize(tela, s.getTotalBytes()) + ".";
             }
+            case CONTA:
             case FALTA:
                 return p.texto;
             default:
                 return "Eu entendo pedidos como:\n"
-                        + "• estudar\n• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n"
+                        + "• estudar\n• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n• quanto é 15% de 200, quantos dias faltam para o Natal\n• pausar a música, próxima música, toque Legião Urbana\n• tirar uma foto, mudar o brilho\n"
                         + "• ligar para 190\n• mandar mensagem dizendo já chego\n• rota para a rodoviária\n• pesquisar previsão do tempo\n"
                         + "• agendar dentista amanhã às 15h\n• ver as notificações, resumir as notificações\n• abrir a notificação do WhatsApp, limpar as notificações\n• responder a Ana no WhatsApp dizendo chego em 10 minutos\n• me lembre de tomar o remédio às 15h, ver os lembretes\n• como está meu dia?, o que tenho hoje?, agenda de amanhã\n• guarde que meu sapato é 42, o que você sabe sobre mim, esqueça o sapato\n• bateria, que horas são, espaço livre\n\n"
                         + "Qualquer outra frase vira uma pergunta para a IA. Antes de agir, eu mostro o que vou fazer e espero seu toque. Na conversa por voz (botão Falar), só as perguntas vão direto.";
@@ -93,7 +106,17 @@ final class Aparelho {
             case AJUSTES:
                 if (p.texto.equals("internet")) return new Acao("Abrir o painel de internet", new Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY));
                 if (p.texto.equals("bluetooth")) return new Acao("Abrir os ajustes de Bluetooth", new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
+                if (AJUSTES.containsKey(p.texto)) return new Acao("Abrir os ajustes de " + p.texto + ". Quem muda é você.", new Intent(AJUSTES.get(p.texto)));
                 return new Acao("Abrir as configurações do celular", new Intent(Settings.ACTION_SETTINGS));
+            case MUSICA:
+                return new Acao(p.a == android.view.KeyEvent.KEYCODE_MEDIA_PAUSE ? "Pausar o que está tocando" : p.a == android.view.KeyEvent.KEYCODE_MEDIA_PLAY ? "Continuar a música do último app que tocou"
+                        : p.a == android.view.KeyEvent.KEYCODE_MEDIA_NEXT ? "Ir para a próxima música" : "Voltar para a música anterior", null);
+            case TOCAR:
+                return new Acao("Procurar e tocar no seu app de música: " + p.texto, new Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+                        .putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*").putExtra(SearchManager.QUERY, p.texto));
+            case CAMERA:
+                return new Acao(p.a == 1 ? "Abrir a câmera para gravar um vídeo. Quem grava é você." : "Abrir a câmera. Quem tira a foto é você.",
+                        new Intent(p.a == 1 ? android.provider.MediaStore.INTENT_ACTION_VIDEO_CAMERA : android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
             case ALARME:
                 return new Acao(String.format(Locale.ROOT, "Criar um alarme para %02d:%02d no app Relógio.", p.a, p.b)
                         + " Ele toca na próxima vez que der essa hora" + (p.texto.isEmpty() ? "." : "; confira o dia no Relógio."),
@@ -149,6 +172,13 @@ final class Aparelho {
         try {
             if (p.tipo == Pedido.Tipo.ESTUDAR) return estudar();
             if (p.tipo == Pedido.Tipo.LANTERNA) return lanterna(p.a == 1);
+            if (p.tipo == Pedido.Tipo.MUSICA) {
+                AudioManager som = (AudioManager) tela.getSystemService(Context.AUDIO_SERVICE);
+                // É a mesma tecla do fone de ouvido: não precisa de permissão nem diz ao QUANTUM o que está tocando.
+                som.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, p.a));
+                som.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, p.a));
+                return "Pedi ao app de música.";
+            }
             if (p.tipo == Pedido.Tipo.VOLUME) {
                 ((AudioManager) tela.getSystemService(Context.AUDIO_SERVICE)).adjustStreamVolume(AudioManager.STREAM_MUSIC,
                         p.a > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);

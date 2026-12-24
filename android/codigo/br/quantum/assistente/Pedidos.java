@@ -28,7 +28,7 @@ final class Pedidos {
             case PERGUNTA:
                 if (Interprete.pareceAcao(t)) return false;
                 break;
-            case AJUDA: case HORA: case BATERIA: case ESPACO: case AJUSTES: case ALARME: case TIMER: case LANTERNA: case VOLUME: case ESTUDAR:
+            case CONTA: case MUSICA: case TOCAR: case CAMERA: case AJUDA: case HORA: case BATERIA: case ESPACO: case AJUSTES: case ALARME: case TIMER: case LANTERNA: case VOLUME: case ESTUDAR:
             case DIA: case AGENDA_VER: case LEMBRETES_VER:
                 break;
             default:

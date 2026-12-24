@@ -67,6 +67,9 @@ public final class Interprete {
         return s.replaceAll("[^a-z0-9:+ ]", " ").replaceAll("\\s+", " ").trim();
     }
 
+    /** O valor de um número dito por extenso numa palavra só, ou null. */
+    static Integer numeroFalado(String p) { return NUMEROS.get(p); }
+
     private static int numero(String s) {
         int e = s.indexOf(" e ");
         if (e > 0) return NUMEROS.get(s.substring(0, e)) + NUMEROS.get(s.substring(e + 3));
@@ -83,6 +86,20 @@ public final class Interprete {
         if (n.matches("(?:que horas sao|horas|que dia e hoje|qual (?:e )?a data(?: de hoje)?)(?: agora)?")) return Pedido.de(Tipo.HORA);
         if (n.matches("(?:como (?:esta|ta) |quanto (?:tem|tenho|resta|falta) d[ea] |quanto de |qual (?:e )?(?:o nivel d)?)?a? ?bateria(?: do celular)?(?: (?:eu )?(?:tenho|tem|resta))?(?: agora)?")) return Pedido.de(Tipo.BATERIA);
         if (n.matches("(?:quanto )?(?:tenho de )?(?:espaco|armazenamento)(?: livre)?(?: (?:eu tenho|ainda tenho|tenho|tem|no celular|do celular|sobrou))*")) return Pedido.de(Tipo.ESPACO);
+
+        String conta = Contas.responder(bruto, java.time.LocalDate.now());
+        if (conta != null) return Pedido.de(Tipo.CONTA, conta);
+
+        String musica = " (?:a |o |de |minha |essa |esta )*(?:musica|som|audio|podcast|video)";
+        if (n.matches("(?:paus(?:ar?|e)|par(?:ar?|e)|interromp(?:er?|a))" + musica)) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, 0);
+        if (n.matches("(?:continu(?:ar?|e)|volt(?:ar?|e)|despaus(?:ar?|e)|toc(?:ar?|que)|toque|solt(?:ar?|e))(?: a tocar)?(?: uma)?" + musica)) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_PLAY, 0);
+        if (n.matches("(?:(?:toc(?:ar?|que)|toque|ir para|vai para|pass(?:ar?|e)(?: para)?) )?(?:a )?proxima(?: musica| faixa)|(?:pul(?:ar?|e)|troc(?:ar?|que)|mud(?:ar?|e))" + musica)) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_NEXT, 0);
+        if (n.matches("(?:(?:toc(?:ar?|que)|toque|volt(?:ar?|e)(?: para)?) )?(?:a )?(?:musica|faixa) anterior")) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, 0);
+        // "Tocar violão é difícil?" é pergunta; o pedido vem como "toca" ou "toque".
+        String tocar = bruto.endsWith("?") ? null : depois(bruto, "(?:toca|toque|coloca\\s+para\\s+tocar)(?:\\s+(?:a|as|uma|um|o)\\b)?(?:\\s+m[uú]sicas?\\b)?(?:\\s+(?:de|do|da)\\b)?(?!\\s+(?:no|na|em|nesse|neste)\\s)");
+        if (tocar != null) return Pedido.de(Tipo.TOCAR, tocar);
+        if (n.matches("(?:abr(?:ir|e|a) (?:a )?camera|(?:tir(?:ar?|e)|bat(?:er?|a)) (?:uma )?(?:foto|selfie))")) return Pedido.de(Tipo.CAMERA, 0, 0);
+        if (n.matches("(?:grav(?:ar?|e)|faz(?:er)?|faca) (?:um )?video|film(?:ar?|e)")) return Pedido.de(Tipo.CAMERA, 1, 0);
 
         Matcher m = Pattern.compile("^(ligar?|ligue|acender?|acenda|desligar?|desligue|apagar?|apague) (?:a )?lanterna$").matcher(n);
         if (m.find()) return Pedido.de(Tipo.LANTERNA, m.group(1).startsWith("desl") || m.group(1).startsWith("apag") ? 0 : 1, 0);
@@ -155,6 +172,11 @@ public final class Interprete {
         m = Pattern.compile("^(?:ligar?|ligue|ativar?|ative|desligar?|desligue|desativar?|desative) (?:o |a )?(wi ?fi|bluetooth|internet)$").matcher(n);
         // O Android não deixa um app comum ligar ou desligar isso sozinho: abrimos a tela certa.
         if (m.find()) return Pedido.de(Tipo.AJUSTES, m.group(1).equals("bluetooth") ? "bluetooth" : "internet");
+
+        m = Pattern.compile("^(?:(?:(?:ligar?|ligue|ativar?|ative|desligar?|desligue|desativar?|desative|mud(?:ar?|e)|aument(?:ar?|e)|diminu(?:ir?|a)|abr(?:ir|e|a)) )?(?:o |a |as |os )?(?:(?:ajustes?|configurac(?:ao|oes)) (?:de |do |da |dos |das )?)?)"
+                + "(modo aviao|brilho|tela|modo escuro|localizacao|gps|economia de bateria|bateria|modo silencioso|nao perturbe|som|toque|armazenamento|acessibilidade|data e hora|idioma|aplicativos|apps|senha|seguranca)(?: do celular| da tela)?$").matcher(n);
+        // Só com um verbo ou "ajustes": "tela" ou "bateria" sozinhos não pedem para abrir nada.
+        if (m.find() && !m.group(1).equals(n)) return Pedido.de(Tipo.AJUSTES, m.group(1));
 
         m = Pattern.compile("^(?:ligar?|ligue|telefonar?|telefone|fazer? uma ligacao) (?:para|pra|pro|ao)(?: (?:o|a))? (.+)$").matcher(n);
         if (m.find()) {

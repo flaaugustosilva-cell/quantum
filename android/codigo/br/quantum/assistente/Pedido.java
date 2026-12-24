@@ -5,8 +5,12 @@ public final class Pedido {
     public enum Tipo {
         // Só leem o aparelho e respondem na tela.
         AJUDA, HORA, BATERIA, ESPACO,
+        // Conta ou data já resolvida aqui: "texto" é a resposta.
+        CONTA,
         // Pedem o toque em "Fazer".
         ABRIR_APP, AJUSTES, ALARME, TIMER, LANTERNA, VOLUME, LIGAR, MENSAGEM, ROTA, PESQUISA, AGENDA, ESTUDAR,
+        // MUSICA: a = tecla de mídia. TOCAR: "texto" é o que procurar no app de música. CAMERA: a = 1 para vídeo.
+        MUSICA, TOCAR, CAMERA,
         // Notificações: ver só lê; resumir vira pergunta com cartão; abrir e limpar pedem o "Fazer".
         AVISOS_VER, AVISOS_RESUMIR, AVISOS_ABRIR, AVISOS_LIMPAR,
         // Responde uma conversa pela notificação dela: "quem" diz a conversa, "texto" vai exatamente como foi dito.
@@ -50,6 +54,6 @@ public final class Pedido {
     static Pedido de(Tipo tipo, int a, int b) { return new Pedido(tipo, "", a, b, 0); }
 
     public boolean soLeitura() {
-        return tipo == Tipo.AJUDA || tipo == Tipo.HORA || tipo == Tipo.BATERIA || tipo == Tipo.ESPACO || tipo == Tipo.FALTA;
+        return tipo == Tipo.AJUDA || tipo == Tipo.HORA || tipo == Tipo.BATERIA || tipo == Tipo.ESPACO || tipo == Tipo.CONTA || tipo == Tipo.FALTA;
     }
 }

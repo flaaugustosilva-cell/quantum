@@ -144,3 +144,5 @@ Revisão externa da v123: uma regra de palavras montada depois quase empata na p
 v127 (Era II): treinar com conversa de verdade junto dos pedidos sobe de 64 para 85 acertos em 114, quase sem sugestão à toa. Negativa: o limite do argumento ("logo", "agora", "pra mim") continua frágil. Lição: medir comando e argumento separados.
 
 v126 (Era II): contar palavras que andam juntas em 300 mil histórias dá até 58% no COPA em pt-BR. Negativa, prova guardada. Lição: coocorrência mostra assunto, não causa; faltam exemplos que digam também o que não é a causa.
+
+v128 (Era II): classe das palavras aprendida de textos anotados e leitura por oração acertam o assunto do pedido. Negativa por dois portões: uma expressão nunca vista ("assim que der") causou 35 de 46 erros. Lição: cortesias inventadas pelo Claude não acabam; é preciso ouvir pedidos reais.

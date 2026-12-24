@@ -140,3 +140,4 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 
 - v127 (24/12/2026): negativa nas 2 tentativas; entende 85 de 114 pedidos (v121: 64), mas erra onde começa e termina o assunto. [Relatório](auditoria127/RELATORIO.md).
 - v126 (24/12/2026): negativa; causas aprendidas de histórias, até 58% no desenvolvimento (mínimo 60%); prova não aberta. Duas negativas seguidas: a frente para. [Relatório](auditoria126/RELATORIO.md).
+- v128 (24/12/2026): negativa nas 2 tentativas; acerta 83 de 114 pedidos (v121: 60) com 1 erro, mas passa do limite em dois portões. Três negativas seguidas: esperar pedidos reais. [Relatório](auditoria128/RELATORIO.md).

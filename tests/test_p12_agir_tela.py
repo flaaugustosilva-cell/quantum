@@ -39,7 +39,7 @@ class EntradaFalsa:
         return self.caixa
 
     def programa_da_janela(self, janela):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, *et.LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_LER, *et.LEITURAS_DA_JANELA)
         return self.dono
 
     def esc_apertado(self):

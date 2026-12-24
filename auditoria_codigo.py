@@ -672,12 +672,22 @@ _CTYPES_FUNCOES_ENTRADA = frozenset({
     "GetWindowThreadProcessId", "GetClassNameW",
 })
 _CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
+# Etapa 1 da tela (24/12/2026): `botoes_tela.py` só LÊ os nomes dos botões. As funções da mesma biblioteca que apertam,
+# escrevem ou mudam o foco (`InvokePattern_Invoke`, `ValuePattern_SetValue`, `UiaSetFocus`...) ficam fora de propósito.
+_CTYPES_FUNCOES_NOMES = frozenset({"UiaNodeFromHandle", "UiaFind", "UiaNodeRelease"})
+_CTYPES_FUNCOES_TABELA = frozenset({
+    "SafeArrayGetDim", "SafeArrayGetUBound", "SafeArrayGetElement", "SafeArrayDestroy", "VariantClear",
+})
 _ACESSO_CONSULTA_LIMITADA = 0x1000
 # arquivo -> {biblioteca: funções permitidas}
 _CTYPES_PERMITIDO = {
     "guardiao/dacl.py": {"advapi32": _CTYPES_FUNCOES_WINDOWS, "kernel32": _CTYPES_FUNCOES_WINDOWS},
     "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA, "kernel32": _CTYPES_FUNCOES_PROCESSO},
+    "botoes_tela.py": {"uiautomationcore": _CTYPES_FUNCOES_NOMES, "oleaut32": _CTYPES_FUNCOES_TABELA,
+                       "kernel32": frozenset({"lstrcpynW"})},
 }
+# `addressof` só dá o endereço de um buffer nosso; ler um endereço qualquer (`string_at`, `from_address`) segue proibido.
+_CTYPES_ATRIBUTOS_EXTRAS = {"botoes_tela.py": frozenset({"addressof"})}
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
 _WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT"})
@@ -695,7 +705,7 @@ def _so_ctypes_estreito(texto, memoria, relativo):
     bibliotecas = _CTYPES_PERMITIDO.get(relativo)
     if not bibliotecas:
         return False
-    permitidos = {"ctypes": _CTYPES_ATRIBUTOS, "wintypes": _WINTYPES_ATRIBUTOS, **bibliotecas}
+    permitidos = {"ctypes": _CTYPES_ATRIBUTOS | _CTYPES_ATRIBUTOS_EXTRAS.get(relativo, frozenset()), "wintypes": _WINTYPES_ATRIBUTOS, **bibliotecas}
     # `_bibliotecas()` só como `<os mesmos nomes do return, na mesma ordem> = _bibliotecas()`: senão a biblioteca
     # escaparia num nome que esta regra não vigia (`k = _bibliotecas()[3]`; revisão da 22b, 22/12/2026).
     definicoes = [no for no in nos if isinstance(no, ast.FunctionDef) and no.name == "_bibliotecas"]

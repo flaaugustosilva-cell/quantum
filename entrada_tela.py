@@ -16,6 +16,7 @@ Etapa do ciclo: agir. Nível de autonomia: 3 (cada ação aprovada pelo Flavio; 
 import time
 
 import porta_acao
+from botoes_tela import NOME_LER
 
 NOME_FERRAMENTA = "acao_tela"
 # Ferramentas que só leem qual janela está em frente e onde ela está: não alcançam mouse, teclas nem o Esc.
@@ -77,7 +78,7 @@ class EntradaWindows:
         """{"programa", "processo", "classe"} do dono da janela, ou None se algo não pôde ser lido. Só leitura.
 
         Só o NOME do arquivo sai daqui: o caminho do programa pode trazer o nome da conta."""
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, *LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_LER, *LEITURAS_DA_JANELA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         classe = ctypes.create_unicode_buffer(257)
         numero = wintypes.DWORD(0)

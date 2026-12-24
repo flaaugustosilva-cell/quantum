@@ -4554,6 +4554,8 @@ class Nucleo:
             resto = entrada.strip()[len("agir"):].strip()
             if resto.casefold() == "janela":
                 escrever("\n" + self.agente_tela.escolher_janela(portao, escrever) + "\n")
+            elif sem_acentos(resto.casefold()) == "botoes":
+                escrever("\n" + self.agente_tela.botoes(portao) + "\n")  # só lê os nomes; não clica
             elif resto.casefold() in ("fim", "parar"):
                 escrever("\n" + self.agente_tela.esquecer() + "\n")
             else:

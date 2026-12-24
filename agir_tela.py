@@ -27,6 +27,7 @@ import time
 import unicodedata
 
 from autorizacao import RISCO_IRREVERSIVEL, RISCO_LEITURA, Ferramenta
+from botoes_tela import NOME_LER, ErroLeitura, em_texto, organizar
 from entrada_tela import NOME_CAPTURAR, NOME_ESCOLHER, NOME_FERRAMENTA, TECLAS, Cancelada
 from observar_tela import ErroCaptura
 
@@ -247,10 +248,14 @@ def descrever(argumentos):
 class AgenteTela:
     """Guarda a janela escolhida e faz UMA ação aprovada por vez."""
 
-    def __init__(self, observador, entrada=None, dormir=time.sleep, relogio=time.monotonic):
+    def __init__(self, observador, entrada=None, dormir=time.sleep, relogio=time.monotonic, leitor=None):
         if entrada is None:
             from entrada_tela import EntradaWindows
             entrada = EntradaWindows()
+        if leitor is None:
+            from botoes_tela import LeitorBotoesWindows
+            leitor = LeitorBotoesWindows()
+        self._leitor = leitor
         self._observador = observador
         self._entrada = entrada
         self._dormir = dormir
@@ -347,6 +352,33 @@ class AgenteTela:
                 self._observador.descartar()
         return {"dados": dados, "area": list(area), "imagem": list(imagem)}
 
+    def _ler_botoes(self, identificador):
+        """Etapa 1 (24/12/2026): os nomes dos botões da janela escolhida. Só leitura, e ela nem precisa estar em frente.
+
+        Devolve {"titulo", "lido"} ou {"aviso"}. O título é lido de novo: a mesma janela pode ter aberto a página do banco."""
+        ident = int(identificador)
+        esperado = (self.janela["programa"], self.janela["processo"])
+
+        def conferir_dono():
+            dono = self._entrada.programa_da_janela(ident)
+            motivo = programa_proibido(dono)
+            if motivo:
+                raise ErroLeitura(f"Não leio essa janela: {motivo}.")
+            if (dono["programa"], int(dono["processo"])) != esperado:
+                raise ErroLeitura("A janela agora é de outro programa: rode agir janela de novo.")
+        try:
+            conferir_dono()
+            elementos = self._leitor.ler(ident)
+            conferir_dono()
+            titulo = str(elementos[0].get("nome") or "") if elementos else ""
+            if not titulo.strip():
+                raise ErroLeitura("Não consegui conferir o título da janela: rode agir janela de novo.")
+            if janela_proibida(titulo) or bloqueado(titulo):
+                raise ErroLeitura("A janela agora mostra um terminal, senha, banco, pagamento ou compra: não leio.")
+            return {"titulo": titulo, "lido": organizar(elementos[1:], bloqueado)}
+        except (ErroLeitura, OSError, AttributeError) as erro:
+            return {"aviso": str(erro) if isinstance(erro, ErroLeitura) else "Este Windows não tem a leitura dos nomes."}
+
     def _fazer_acao(self, tipo, janela, identificador, alvo="", motivo="", x="", y="", area="", texto="", tecla="",
                     programa="", processo=""):
         ident = int(identificador)
@@ -407,6 +439,7 @@ class AgenteTela:
         return {
             NOME_ESCOLHER: Ferramenta(nome=NOME_ESCOLHER, risco=RISCO_LEITURA, executar=self._escolher),
             NOME_CAPTURAR: Ferramenta(nome=NOME_CAPTURAR, risco=RISCO_LEITURA, executar=self._capturar),
+            NOME_LER: Ferramenta(nome=NOME_LER, risco=RISCO_LEITURA, executar=self._ler_botoes),
             NOME_FERRAMENTA: Ferramenta(
                 nome=NOME_FERRAMENTA, risco=RISCO_IRREVERSIVEL, executar=self._fazer_acao,
                 simular=self._simular, verificar=self._conferir,
@@ -440,6 +473,19 @@ class AgenteTela:
         self.janela = {"id": int(janela["id"]), "titulo": titulo, "programa": str(dono["programa"]),
                        "processo": int(dono["processo"])}
         return f"Janela escolhida: «{titulo}» ({dono['programa']}). Agora use: agir <o que você quer fazer>."
+
+    def botoes(self, portao):
+        """`agir botoes`: mostra os nomes dos botões e campos da janela escolhida. Não clica em nada."""
+        if self.janela is None:
+            return "Primeiro escolha a janela: agir janela."
+        resposta = portao.propor(NOME_LER, {"identificador": str(self.janela["id"])},
+                                 motivo="Comando 'agir botoes' do Flavio: só leitura.")
+        if not resposta.get("executada"):
+            return f"Nada foi lido. ({resposta.get('erro') or 'recusada'})"
+        resultado = resposta["resultado"]
+        if "aviso" in resultado:
+            return f"Nada foi lido. {resultado['aviso']}"
+        return em_texto(resultado["titulo"], self.janela["programa"], resultado["lido"])
 
     def esquecer(self):
         self.janela = None

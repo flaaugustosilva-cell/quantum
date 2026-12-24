@@ -26,6 +26,7 @@ COMANDOS = (
     ("fila", "Mostra os pedidos que você mandou do celular (💻 no Q) e faz cada um só com o seu sim."),
     ("tela [pergunta]", "Captura a tela uma vez, pergunta s/n e só então envia ao modelo de visão pela ponte; descreve e sugere passos, nunca clica nem digita."),
     ("agir janela", "Guarda a janela em frente (5 s para clicar nela) como a ÚNICA onde o QUANTUM pode agir."),
+    ("agir botoes", "Lista os nomes dos botões e campos da janela escolhida; só lê, não clica e nada sai do computador."),
     ("agir <objetivo>", "Volte à janela escolhida em 5 s: captura só ela (s/n para enviar), o modelo propõe UMA ação (clicar, digitar ou tecla) e ela só roda com a frase no guardião; Esc cancela; nada com senha, banco ou compras."),
     ("agir fim", "Esquece a janela escolhida."),
     ("audio [explicar]", "Mostra o diagnóstico de áudio do computador; 'audio explicar' inclui explicação local."),

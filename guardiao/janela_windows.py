@@ -197,8 +197,10 @@ class JanelaWindows:
                 x, y = _com_sinal(msg.lParam), _com_sinal(msg.lParam >> 16)
                 # O clique pode ter ficado na fila enquanto a janela estava ocupada: quem decide precisa saber a idade dele.
                 kernel32 = ctypes.WinDLL("kernel32")
-                idade = ((kernel32.GetTickCount() - msg.time) & 0xFFFFFFFF) / 1000
-                return ("sobe" if tipo == _WM_SOBE else "desce"), x, y, origem, idade if idade < 86400 else 0.0
+                idade = (kernel32.GetTickCount() - msg.time) & 0xFFFFFFFF
+                if idade >= 0x80000000:                                   # o relógio leu um instante antes do clique
+                    idade = 0
+                return ("sobe" if tipo == _WM_SOBE else "desce"), x, y, origem, idade / 1000
             if tipo == _WM_PAINT:
                 pintura = ctypes.create_string_buffer(72)                       # PAINTSTRUCT
                 user32.BeginPaint(self._janela, pintura)

@@ -33,6 +33,7 @@ REDESENHO_S = 1.0          # com pedido aberto, a tela é refeita: apaga o que o
 MAX_HISTORICO = 400        # linhas
 MAX_RECUSAS_REGISTRADAS = 20
 ORIGEM_MAO = "mao"
+EM_BRANCO = "\u115f\u1160\u2800\u3164\uffa0"    # letras que não são espaço, mas aparecem em branco
 AVISO_CLIQUE = "Clique ignorado: não veio do seu mouse (origem: %s)."
 AVISO_S = 6.0              # por quanto tempo o aviso de clique ignorado fica na tela do pedido
 DELEGACOES_PRONTAS = ((1, 10), (7, 30))    # (dias, teto) oferecidos por botão
@@ -81,8 +82,8 @@ def visivel(texto):
         if c in "\ufe0e\ufe0f" and anterior and unicodedata.category(anterior) == "So":
             continue                            # só escolhe o desenho do emoji que veio antes
         estranha = (unicodedata.bidirectional(c) in ("R", "AL", "AN") or categoria[0] == "M" or categoria in ("Zl", "Zp")
-                    or (categoria == "Zs" and c != " ") or (categoria[0] == "C" and c not in "\n\t"))
-        saida.append("<U+%04X>" % ord(c) if estranha else c)
+                    or (categoria == "Zs" and c != " ") or (categoria[0] == "C" and c not in "\n\t") or c in EM_BRANCO)
+        saida.append("<U+%04X>" % ord(c) if estranha else "→   " if c == "\t" else c)
         anterior = c
     return "".join(saida)
 
@@ -166,6 +167,7 @@ class TerminalBotoes(T.Terminal):
         self._total = 1
         self._inteira = False            # o último desenho coube inteiro na janela
         self._desde = None               # desde quando a tela está parada, descoberta e desenhada
+        self._volta = 0
         self._desenhada_em = 0.0         # quando os botões que estão na tela apareceram
         self._lugar = None
         self._apertado = None            # (chave, ação) do botão autorizador apertado de verdade
@@ -239,7 +241,8 @@ class TerminalBotoes(T.Terminal):
             self._quebra = ((tela.texto, medidas), quebrar(tela.texto, colunas_de(medidas), self._janela.cabe))
         lugar = self._janela.lugar()
         self._rolagem, desenho = compor(tela, medidas, self._rolagem, self._quebra[1])
-        livre = lugar is not None and self._janela.descoberto(self._pontos(desenho, medidas))
+        self._volta = 1 - self._volta            # metade das letras em cada volta (0,1 s): a conferência não atrasa a janela
+        livre = lugar is not None and self._janela.descoberto(self._pontos(desenho, medidas, self._volta))
         if not livre or lugar != self._lugar:
             self._zerar_espera()
         self._lugar = lugar
@@ -283,13 +286,15 @@ class TerminalBotoes(T.Terminal):
         if not livre:
             return "Para autorizar, deixe esta janela inteira na tela, sem outra por cima."
         if self._vistas < desenho.total and self._rolagem + desenho.visiveis < desenho.total:
+            if self._vistas < self._rolagem + desenho.visiveis:
+                return "Leia esta parte; em um instante já dá para descer."
             return "Para autorizar, desça até o fim do texto."
         return ""
 
     @staticmethod
-    def _pontos(desenho, medidas):
-        """Pontos que precisam estar descobertos: com botão que autoriza à vista, um por letra do texto, além das beiradas da
-        linha, e uma fileira por botão. Sem ele, nada depende disto."""
+    def _pontos(desenho, medidas, volta=0):
+        """Pontos que precisam estar descobertos: com botão que autoriza à vista, as colunas pares ou ímpares (`volta`) de cada
+        linha escrita, além das beiradas, e uma fileira por botão. Sem ele, nada depende disto."""
         largura, _altura, lw, lh = medidas
         if not any(b.so_mao for b, _r in desenho.botoes):
             return []
@@ -297,7 +302,8 @@ class TerminalBotoes(T.Terminal):
         for i, linha in enumerate(desenho.linhas):
             y = 2 * lw + i * lh + lh // 2
             pontos += [(x, y) for x in (2 * lw, largura // 2, largura - 2 * lw)]
-            pontos += [(2 * lw + lw // 2 + k * lw, y) for k in range(sum(map(_largura, linha)))]
+            if linha.strip():                    # a linha toda: há letra mais larga que uma coluna
+                pontos += [(x, y) for x in range(2 * lw + lw // 2 + volta * lw, largura - 2 * lw, 2 * lw)]
         for _b, (x0, y0, x1, y1) in desenho.botoes:
             pontos += [(x, (y0 + y1) // 2) for x in range(x0 + 2, x1 - 2, lw)]
             pontos += [((x0 + x1) // 2, (y0 + y1) // 2), (x0 + 2, y0 + 2), (x1 - 3, y0 + 2), (x0 + 2, y1 - 3), (x1 - 3, y1 - 3)]
@@ -360,10 +366,13 @@ class TerminalBotoes(T.Terminal):
         """Nunca mais que uma tela por vez: nenhuma linha passa sem aparecer."""
         limite = max(1, self._desenho.visiveis - 2) if self._desenho else 1
         destino = max(0, self._rolagem + max(-limite, min(limite, linhas)))
-        if self._desenho and any(b.so_mao for b, _r in self._desenho.botoes):
-            destino = min(destino, max(self._vistas, self._rolagem if linhas < 0 else 0))    # não passa da parte ainda não vista
-        self._rolagem = destino
-        self._zerar_espera()
+        if self._desenho:
+            destino = min(destino, max(0, self._total - self._desenho.visiveis))
+            if any(b.so_mao for b, _r in self._desenho.botoes):
+                destino = min(destino, max(self._vistas, self._rolagem if linhas < 0 else 0))    # não passa da parte não vista
+        if destino != self._rolagem:             # o touchpad continua mandando rolagem depois do gesto: parada, não conta
+            self._rolagem = destino
+            self._zerar_espera()
 
     def _recusar_clique(self, origem):
         self._aviso = (AVISO_CLIQUE % origem, self._relogio() + AVISO_S)

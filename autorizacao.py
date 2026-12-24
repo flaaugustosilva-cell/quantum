@@ -245,7 +245,8 @@ def _texto_exato(texto, limite):
     """Como `_texto_seguro`, mas o que se aprova aparece como é: espaços repetidos ficam, e quebra de linha ou caractere
     invisível vira sinal à vista, em vez de um espaço igual aos outros."""
     texto = str(texto)
-    limpo = "".join("⏎ " if c == "\n" else "<U+%04X>" % ord(c) if _caractere_invisivel(c, False) else c
+    limpo = "".join("⏎ " if c == "\n" else "<U+%04X>" % ord(c)
+                    if _caractere_invisivel(c, False) or (c != " " and unicodedata.category(c) == "Zs") else c
                     for c in texto[:limite])
     return limpo + ("…" if len(texto) > limite else "")
 

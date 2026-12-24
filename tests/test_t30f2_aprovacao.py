@@ -36,7 +36,7 @@ SENTINELA = "MARCA-T30F2-7Q"
 # exige atualizar esta marca de propósito, em tarefa pedida e revisada.
 # 22d (22/12/2026, "sim" do Flavio): `recibos_iniciais`, só para o guardião isolado.
 # 22j (24/12/2026, revisão externa): argumentos mostrados sem juntar espaços. Só muda o que se vê, não o que é aceito.
-SHA256_AUTORIZACAO = "ff688323dbae47c6129b739a687e2419841ad261eaf21460c6a93ffdf330fca3"
+SHA256_AUTORIZACAO = "980a83ccccddb1ee665fcd94836f8f2fb6121b0b2a938c0b379f837f660bc557"
 
 
 def esperar_pergunta(controlador, tipo=None, tempo=20):

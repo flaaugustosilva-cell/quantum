@@ -48,7 +48,7 @@ class TestBotoes(Base):
             return original(desenho, pronto)
         self.janela.desenhar = lento
         self.perguntar(SN)
-        self.assertFalse(self.t._pronto(self.agora))
+        self.assertEqual((self.t._desde, self.t._desenhada_em), (self.agora, self.agora))
 
     def test_cada_letra_do_texto_precisa_estar_descoberta(self):
         self.montar()
@@ -84,21 +84,47 @@ class TestBotoes(Base):
     def test_parte_do_texto_so_conta_depois_de_parada_na_tela(self):
         self.montar()
         self.perguntar(LONGO)
-        for _ in range(20):                                  # desce sem parar para ler
+        parte = self.janela.desenho.visiveis
+        for volta in range(1, 21):                           # clica em Descer sem parar, a cada 0,1 s
             self.clicar("descer")
+            self.assertLessEqual(self.t._rolagem, parte * int(volta * 0.1 / B.ATRASO_PAGINA_S))
             self.agora += 0.1
-        self.assertEqual(self.t._rolagem, 0)
-        for _ in range(20):
-            self.passar(0.6)
-            self.clicar("descer")
         self.assertGreater(self.t._rolagem, 0)
 
     def test_textos_diferentes_nao_ficam_iguais(self):
-        pares = (("a\u00a0b", "a b"), ("a\u200bb", "ab"), ("e\u0301", "\u00e9"), ("a\ufe0f", "a"), ("a\u2028b", "a b"))
+        pares = (("a\u00a0b", "a b"), ("a\u200bb", "ab"), ("e\u0301", "\u00e9"), ("a\ufe0f", "a"), ("a\u2028b", "a b"), ("a\tb", "a    b"),
+                 ("a\u3164", "a"))
         for um, outro in pares:
             with self.subTest(um=ascii(um)):
                 self.assertNotEqual(B.visivel(um), B.visivel(outro))
-        self.assertEqual(B.visivel("⚠️ ação\tç\n"), "⚠ ação\tç\n")
+        self.assertEqual(B.visivel("⚠️ ação\tç\n"), "⚠ ação→   ç\n")
+
+    def test_roda_que_nao_sai_do_lugar_nao_recomeca_a_espera(self):
+        self.montar()
+        self.perguntar(LONGO)
+        for _ in range(8):                                   # gesto contínuo no touchpad, a cada 0,1 s
+            self.t._rolar(0)
+            self.t._rolar(3)
+            self.agora += 0.1
+            self.t._atualizar()
+        self.t._rolar(3)
+        self.assertGreater(self.t._rolagem, 0)
+        self.montar()
+        self.perguntar(SN)
+        self.passar(1)
+        self.t._rolar(5)                                     # texto que cabe inteiro
+        self.passar(0.3)
+        self.passar(0.1)
+        self.assertTrue(self.t._pronto(self.agora))
+
+    def test_o_laco_repassa_a_idade_do_clique(self):
+        self.montar()
+        self.perguntar(SN)
+        self.passar(2)
+        x, y = self.meio("autorizar")
+        self.janela.eventos = [("desce", x, y, "mao", 10.0), ("sobe", x, y, "mao", 10.0)]
+        self.t.laco()
+        self.assertEqual(self.resposta(), "")
 
 
 class TestTextoDoPortao(unittest.TestCase):
@@ -110,16 +136,21 @@ class TestTextoDoPortao(unittest.TestCase):
 
 class TestPrazo(unittest.TestCase):
     def test_resposta_depois_do_prazo_nao_vale(self):
-        agora = [0.0]
+        agora = [9.9]
         t = T.Terminal(ler=None, escrever=lambda texto: None, relogio=lambda: agora[0])
+        for hora, vale in ((9.9, True), (10.0, False)):
+            t._pergunta = T._Pergunta("?")
+            t._pergunta.limite = 10.0
+            agora[0] = hora
+            self.assertEqual(t._fechar_pergunta(t._pergunta, "sim"), vale)
+        self.assertTrue(t._fechar_pergunta(t._pergunta, ""))         # recusar vale sempre
+        agora[0] = 0.0
+        t._pergunta = None
         saida = {}
         fio = threading.Thread(target=lambda: saida.update(r=t.perguntar("?", threading.Event(), 10)))
         fio.start()
         self.assertTrue(esperar(lambda: t._pergunta is not None and t._pergunta.limite is not None))
-        pergunta = t._pergunta
-        with t._trava:                                       # segura o fio da pergunta no instante do prazo
-            agora[0] = 10.0
-        self.assertFalse(t._fechar_pergunta(pergunta, "sim"))
+        agora[0] = 10.0
         fio.join(5)
         self.assertEqual(saida["r"], "")
 

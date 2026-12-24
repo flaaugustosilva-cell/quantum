@@ -33,8 +33,8 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 |---|---|---|---|
 | 02.0 | Base de confiança: suíte hermética, camadas de teste, manifesto, trava AST do portão, verificador local | verificar / nenhuma | **feito** (11/12/2026, `main` `98ef06d`) |
 | 02.1 | Porta de ação: cognição, autorização e execução separadas; Plano B e verificação cruzada pelo portão | decidir, agir / nenhuma | integrada em cb38126 (15/12/2026) |
-| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | aberto |
-| 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada (a 21) | decidir, verificar / nenhuma | aberto; **Parada** |
+| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | **feito** (02.2a–f, juntado em 19/12/2026) |
+| 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada (a 21) | decidir, verificar / nenhuma | **feito no código** (P9 e P9b, 20–21/12/2026); falta o Flavio confirmar `docs/roteiro_p9_windows.md` no PC |
 
 Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 
@@ -51,7 +51,7 @@ Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 5a | **Tabela de comandos, fatia 1:** comandos simples (`status`, `ajuda`, `fatos`, `sistema`…) saem dos `if` para uma lista | todas / sem mudança | — | 70%–85%; alto, indireto | Sonnet alto; revisão Opus alto |
+| 5a | ~~**Tabela de comandos, fatia 1**~~ **feita em 24/12/2026 (ramo `5a-tabela-comandos`; governado: falta a frase do Flavio no verificador)** | todas / sem mudança | — | — | — |
 | 5b | **Fatia 2:** os comandos que passam pelo portão (adiada na 02.1 com o aceite do Flavio, 11/12/2026) | todas / sem mudança | 10 | 60%–80%; alto, indireto | Sonnet alto; revisão Opus alto |
 | 5c | **Fatia 3:** o caminho do modelo (rota, plano B, verificação) vai para módulo próprio | todas / sem mudança | — | 55%–75%; alto, indireto | Sonnet alto; revisão Opus alto |
 | 6 | **Ficha única de ferramenta:** um só lugar com nome, risco, comando, ajuda e entrada do planejador; teste de hash prova que o prompt medido não mudou | decidir / sem mudança | 3, 10 | 55%–75%; alto, indireto | Sonnet alto; revisão Opus alto |

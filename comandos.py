@@ -1,4 +1,5 @@
 import difflib
+import re
 import unicodedata
 
 
@@ -57,6 +58,40 @@ COMANDOS = (
 
 # Verbos comuns em frases normais ("corrigiu tudo"): não viram "Você quis dizer…?".
 _SEM_SUGESTAO = frozenset({"corrigir"})
+
+# Tarefa 5a (fatia 1): tabela dos comandos simples. São os comandos sem argumento que só
+# mostram algo na tela: não passam pelo portão por conta própria, não mudam estado e não
+# vão ao modelo da conversa. Cada forma aceita aponta para o nome da ação; o `main.py`
+# guarda o que cada ação faz em `ACOES_COMANDOS_SIMPLES`.
+#
+# Forma EXATA: a entrada, só em minúsculas, tem de ser igual à forma (como era o
+# `cmd == "status"` de antes; "status." ou "diagnóstico audio" não contam).
+COMANDOS_SIMPLES_EXATOS = {
+    "status": "status",
+    "provedores": "provedores",
+    "fatos": "fatos",
+    "sistema": "sistema",
+    "audio": "audio",
+    "audio status": "audio",
+    "diagnostico audio": "audio",
+    "audio explicar": "audio explicar",
+    "diagnostico audio explicar": "audio explicar",
+}
+# Forma SOLTA: aceita maiúsculas, acentos ("versão") e espaço, ponto ou "!" no fim
+# (como era o `(ajuda|versao)[\s.!]*` de antes). Pergunta ("ajuda?") não conta.
+COMANDOS_SIMPLES_SOLTOS = frozenset({"ajuda", "versao"})
+_PADRAO_PALAVRA_SOLTA = re.compile(r"(\w+)[\s.!]*")
+
+
+def comando_simples(entrada: str) -> str | None:
+    """Devolve o nome da ação do comando simples digitado, ou None."""
+    exato = COMANDOS_SIMPLES_EXATOS.get(entrada.lower())
+    if exato is not None:
+        return exato
+    solto = _PADRAO_PALAVRA_SOLTA.fullmatch(sem_acentos(entrada))
+    if solto and solto.group(1) in COMANDOS_SIMPLES_SOLTOS:
+        return solto.group(1)
+    return None
 
 
 def sem_acentos(texto: str) -> str:

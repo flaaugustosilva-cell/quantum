@@ -9,7 +9,7 @@ import contextvars
 from datetime import datetime
 from urllib.parse import urlsplit
 
-from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
+from comandos import COMANDOS, comando_simples, sem_acentos, sugerir_comando, texto_ajuda
 from proposta_comando import PropostaComando, identificar_proposta
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
@@ -2135,6 +2135,26 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
         resultado=diagnostico["status"],
     )
     return diagnostico["status"], diagnostico
+
+
+# Tarefa 5a (fatia 1): o que cada comando simples faz. As formas aceitas ficam em
+# `comandos.COMANDOS_SIMPLES_EXATOS` e `comandos.COMANDOS_SIMPLES_SOLTOS`; um teste
+# confere que as duas listas e esta tabela têm os mesmos nomes. Cada ação recebe o
+# `Nucleo` e só mostra algo na tela (as de sistema e áudio usam o portão, como antes).
+ACOES_COMANDOS_SIMPLES = {
+    "status": lambda nucleo: mostrar_status(nucleo.engine, nucleo.estado_automatico),
+    "provedores": lambda nucleo: mostrar_provedores(nucleo.engine),
+    "fatos": lambda nucleo: mostrar_fatos(nucleo.fatos),
+    "sistema": lambda nucleo: mostrar_estado_sistema(nucleo.portao),
+    "audio": lambda nucleo: mostrar_estado_audio(
+        nucleo.portao, engine=nucleo.engine, explicar=False
+    ),
+    "audio explicar": lambda nucleo: mostrar_estado_audio(
+        nucleo.portao, engine=nucleo.engine, explicar=True
+    ),
+    "ajuda": lambda nucleo: escrever(texto_ajuda()),
+    "versao": lambda nucleo: escrever(f"QUANTUM v{VERSAO}"),
+}
 
 
 class Nucleo:
@@ -4498,10 +4518,12 @@ class Nucleo:
             self._executar_leitura_pagina(pedido_leitura_pagina.group(1))
             self._guardar_frase_usuario_sessao(entrada)
             return True
-        if cmd == "status": mostrar_status(engine, self.estado_automatico); return True
-        if cmd == "provedores": mostrar_provedores(engine); return True
-        if cmd == "fatos": mostrar_fatos(fatos); return True
-        if cmd == "sistema": mostrar_estado_sistema(portao); return True
+        # Tarefa 5a: comandos simples (status, provedores, fatos, sistema, audio, ajuda,
+        # versao) saem de uma tabela única em vez de um `if` para cada um.
+        nome_simples = comando_simples(entrada)
+        if nome_simples is not None:
+            ACOES_COMANDOS_SIMPLES[nome_simples](self)
+            return True
         if cmd == "fila":
             # P11: pedidos do celular; cada um só entra com o sim do Flavio e passa pela porta como o digitado.
             self._comando_fila()
@@ -4520,9 +4542,6 @@ class Nucleo:
             else:
                 escrever("\n" + self.agente_tela.agir(portao, resto) + "\n")
             return True
-        if cmd in ("audio", "audio status", "diagnostico audio"):
-            mostrar_estado_audio(portao, engine=engine, explicar=False)
-            return True
         if cmd == "casos semelhantes" or cmd.startswith("casos semelhantes "):
             termo = entrada[len("casos semelhantes"):].strip()
             self._mostrar_casos_semelhantes(termo)
@@ -4530,9 +4549,6 @@ class Nucleo:
         if cmd == "gravidade" or cmd.startswith("gravidade "):
             sub = entrada.strip()[len("gravidade"):].strip()
             mostrar_estudo_gravidade(sub)
-            return True
-        if cmd in ("audio explicar", "diagnostico audio explicar"):
-            mostrar_estado_audio(portao, engine=engine, explicar=True)
             return True
         if _PADRAO_AUDITAR_CODIGO.fullmatch(sem_acentos(entrada)):
             try:
@@ -4649,18 +4665,6 @@ class Nucleo:
                 self.ultimo_caso = caso_antes
             self._pesquisa_web_com_confirmacao(entrada)
             self._guardar_frase_usuario_sessao(entrada)
-            return True
-
-        entrada_normalizada = sem_acentos(entrada)
-        comando_ajuda_versao = re.fullmatch(
-            r"(ajuda|versao)[\s.!]*",
-            entrada_normalizada,
-        )
-        if comando_ajuda_versao:
-            if comando_ajuda_versao.group(1) == "ajuda":
-                escrever(texto_ajuda())
-            else:
-                escrever(f"QUANTUM v{VERSAO}")
             return True
 
         comando_sugerido = sugerir_comando(entrada)

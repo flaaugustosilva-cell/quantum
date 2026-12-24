@@ -672,15 +672,28 @@ _CTYPES_FUNCOES_ENTRADA = frozenset({
     "GetWindowThreadProcessId", "GetClassNameW",
 })
 _CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
+# Botões do guardião (24/12/2026; pedido do Flavio): `guardiao/janela_windows.py` só cria, desenha e lê a PRÓPRIA janela.
+# Nada que aperte tecla ou mouse, que leia o teclado, que ponha gancho ou que mexa na janela de outro programa.
+_CTYPES_FUNCOES_JANELA = frozenset({
+    "SetProcessDPIAware", "GetSystemMetrics", "CreateWindowExW", "DestroyWindow", "IsWindow", "IsIconic", "ShowWindow",
+    "SetWindowPos", "GetWindowRect", "GetClientRect", "ClientToScreen", "WindowFromPoint", "SetTimer", "GetMessageW",
+    "DispatchMessageW", "GetCurrentInputMessageSource", "BeginPaint", "EndPaint", "GetDC", "ReleaseDC",
+    "FillRect", "DrawTextW", "MessageBeep", "FlashWindow",
+})
+_CTYPES_FUNCOES_DESENHO = frozenset({
+    "GetDeviceCaps", "CreateFontW", "CreateSolidBrush", "CreateCompatibleDC", "CreateCompatibleBitmap", "SelectObject",
+    "DeleteObject", "DeleteDC", "BitBlt", "SetTextColor", "SetBkMode", "TextOutW", "GetTextExtentPoint32W",
+})
 _ACESSO_CONSULTA_LIMITADA = 0x1000
 # arquivo -> {biblioteca: funções permitidas}
 _CTYPES_PERMITIDO = {
     "guardiao/dacl.py": {"advapi32": _CTYPES_FUNCOES_WINDOWS, "kernel32": _CTYPES_FUNCOES_WINDOWS},
     "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA, "kernel32": _CTYPES_FUNCOES_PROCESSO},
+    "guardiao/janela_windows.py": {"user32": _CTYPES_FUNCOES_JANELA, "gdi32": _CTYPES_FUNCOES_DESENHO},
 }
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
-_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT"})
+_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT", "MSG", "SIZE"})
 
 
 def _so_ctypes_estreito(texto, memoria, relativo):

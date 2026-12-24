@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="fundo_icone">#010A3C</color>
     <color name="fundo">#F6F7FB</color>
     <color name="superficie">#FFFFFF</color>
     <color name="texto">#1B1D28</color>

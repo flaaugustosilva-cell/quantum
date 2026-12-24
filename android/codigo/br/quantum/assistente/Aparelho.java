@@ -13,6 +13,7 @@ import android.hardware.camera2.CameraManager;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.BatteryManager;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.StatFs;
 import android.provider.AlarmClock;
@@ -33,6 +34,8 @@ import java.util.Locale;
  */
 final class Aparelho {
     static final int PEDIR_CONTATO = 2;
+    static final int UNIVERSIDADE_ABERTA = 3;
+    private static final String CHROME = "com.android.chrome";
     static final String UNIVERSIDADE = "https://flaaugustosilva-cell.github.io/universidade-pessoal-app/#estudar";
 
     /** Ação pronta para mostrar no cartão. */
@@ -195,32 +198,59 @@ final class Aparelho {
     }
 
     /**
-     * O progresso dos estudos mora no Chrome, onde o App foi instalado. Por isso a Universidade abre pelo App instalado ou pelo
-     * Chrome, e nunca dentro de uma janela própria, que começaria do zero.
+     * O progresso dos estudos mora no Chrome. A Universidade abre dentro do QUANTUM numa aba do próprio Chrome (Custom Tab), que
+     * usa esse mesmo armazenamento. Uma janela do app (WebView) teria outro e começaria do zero.
      */
     String estudar() {
-        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(UNIVERSIDADE)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(UNIVERSIDADE)).addCategory(Intent.CATEGORY_BROWSABLE);
+        PackageManager pm = tela.getPackageManager();
         String app = null;
-        String chrome = null;
-        for (ResolveInfo r : tela.getPackageManager().queryIntentActivities(i, PackageManager.MATCH_ALL)) {
+        boolean chrome = false;
+        for (ResolveInfo r : pm.queryIntentActivities(i, PackageManager.MATCH_ALL)) {
             String pacote = r.activityInfo.packageName;
             if (pacote.startsWith("org.chromium.webapk.")) app = pacote;
-            else if (pacote.equals("com.android.chrome")) chrome = pacote;
+            else if (pacote.equals(CHROME)) chrome = true;
         }
-        for (String pacote : new String[] {app, chrome}) {
-            if (pacote == null) continue;
+        // Instalado por outro navegador, o progresso está nele: continua abrindo pelo ícone antigo.
+        if (app != null && !doChrome(pm, app)) {
             try {
-                tela.startActivity(new Intent(i).setPackage(pacote));
+                tela.startActivity(new Intent(i).setPackage(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return "Abri a Universidade pelo app antigo. Não remova o ícone dele: seu progresso está no navegador que o instalou.";
+            } catch (android.content.ActivityNotFoundException | SecurityException e) {
+                // tenta o próximo
+            }
+        }
+        if (chrome) {
+            try {
+                Bundle sessao = new Bundle();
+                sessao.putBinder("android.support.customtabs.extra.SESSION", null);
+                // Sem tarefa nova: fica dentro do QUANTUM, e "voltar" traz de volta à conversa.
+                tela.startActivityForResult(new Intent(i).setPackage(CHROME).putExtras(sessao)
+                        .putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF1A2038)
+                        .putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1)
+                        .putExtra("android.support.customtabs.extra.ENABLE_URLBAR_HIDING", true)
+                        .putExtra("androidx.browser.customtabs.extra.SHARE_STATE", 2), UNIVERSIDADE_ABERTA);
                 return "Abri a Universidade.";
             } catch (android.content.ActivityNotFoundException | SecurityException e) {
                 // tenta o próximo
             }
         }
         try {
-            tela.startActivity(i);
+            tela.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return "Abri a Universidade no seu navegador. Se o progresso não aparecer, abra pelo ícone do App, onde você costuma estudar.";
         } catch (android.content.ActivityNotFoundException | SecurityException e) {
             return "Não achei um navegador para abrir a Universidade.";
+        }
+    }
+
+    /** O app instalado por um navegador diz qual foi. Sem essa informação, vale o Chrome. */
+    private static boolean doChrome(PackageManager pm, String app) {
+        try {
+            Bundle m = pm.getApplicationInfo(app, PackageManager.GET_META_DATA).metaData;
+            String dono = m == null ? null : m.getString("org.chromium.webapk.shell_apk.runtimeHost");
+            return dono == null || dono.equals(CHROME);
+        } catch (PackageManager.NameNotFoundException e) {
+            return true;
         }
     }
 

@@ -135,7 +135,7 @@ final class Lembretes {
         n.createNotificationChannel(new NotificationChannel(CANAL, "Lembretes", NotificationManager.IMPORTANCE_HIGH));
         PendingIntent abrir = PendingIntent.getActivity(c, 0, new Intent(c, TelaAssistente.class), PendingIntent.FLAG_IMMUTABLE);
         // Particular: com a tela bloqueada, o Android esconde o texto se o Flavio escolheu esconder conteúdo sensível.
-        n.notify(CANAL, id, new Notification.Builder(c, CANAL).setSmallIcon(R.drawable.icone).setContentTitle("Lembrete").setContentText(l.texto)
+        n.notify(CANAL, id, new Notification.Builder(c, CANAL).setSmallIcon(R.drawable.aviso).setContentTitle("Lembrete").setContentText(l.texto)
                 .setStyle(new Notification.BigTextStyle().bigText(l.texto)).setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setWhen(l.quando).setShowWhen(true).setContentIntent(abrir).setAutoCancel(true).build());
     }

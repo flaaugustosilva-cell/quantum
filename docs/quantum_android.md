@@ -77,11 +77,17 @@ grande; impacto alto.
 - Publicar cada versão no GitHub público precisa do sim do Flavio. Ele autorizou da 0.3 à 0.6, uma de cada vez (22 e 23/12/2026).
 - Quem tiver a chave de assinatura e acesso ao repositório público pode atualizar o app. A chave nunca vai para o Git.
 
-## Universidade (0.6)
+## Universidade (0.6; dentro do QUANTUM desde a 0.18)
 
-O botão "Estudar" abre a Universidade no App instalado pelo Chrome, ou no Chrome, porque é lá que o progresso está gravado.
-Uma janela dentro do app teria armazenamento separado e começaria do zero. Unir tudo numa tela só continua dependendo de levar
-o progresso pela conta ou por "Salvar cópia".
+O botão "Estudar" abre a Universidade numa aba do Chrome dentro do próprio QUANTUM (Custom Tab). Ela usa o armazenamento do Chrome,
+onde o progresso já está gravado, então nada precisa ser levado. "Voltar" retorna à conversa. Assim basta um ícone, o do livro e da
+órbita, e o app instalado pelo Chrome pode ser removido depois de o Flavio ver o progresso e salvar uma cópia.
+
+- Uma janela própria (WebView) teria armazenamento separado e começaria do zero.
+- Se o app antigo foi instalado por outro navegador, o progresso está lá: o QUANTUM continua abrindo por ele e avisa para não remover.
+- Aparece a barra do Chrome no topo. Para tirá-la (Trusted Web Activity), falta publicar `/.well-known/assetlinks.json` na raiz de
+  `flaaugustosilva-cell.github.io`, o que exige um repositório público com esse nome.
+- Limpar os dados do Chrome apaga o progresso, como antes.
 
 ## Lembretes e agenda (0.7)
 

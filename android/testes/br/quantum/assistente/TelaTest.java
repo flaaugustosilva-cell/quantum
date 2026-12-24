@@ -363,8 +363,26 @@ public class TelaTest {
         navegador("org.chromium.webapk.abc");
         tela.findViewById(R.id.estudar).performClick();
         Intent i = saiu();
-        assertEquals("org.chromium.webapk.abc", i.getPackage());
+        assertEquals("o app antigo pode ser removido: quem abre é o Chrome, com o mesmo progresso", "com.android.chrome", i.getPackage());
         assertEquals(Aparelho.UNIVERSIDADE, i.getDataString());
+        assertTrue("aba dentro do QUANTUM", i.hasExtra("android.support.customtabs.extra.SESSION"));
+        assertEquals("fica na mesma tarefa", 0, i.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK);
+    }
+
+    @Test public void estudarRespeitaAppInstaladoPorOutroNavegador() {
+        navegador("com.android.chrome");
+        navegador("org.chromium.webapk.abc");
+        android.content.pm.PackageInfo p = new android.content.pm.PackageInfo();
+        p.packageName = "org.chromium.webapk.abc";
+        p.applicationInfo = new android.content.pm.ApplicationInfo();
+        p.applicationInfo.packageName = p.packageName;
+        p.applicationInfo.metaData = new android.os.Bundle();
+        p.applicationInfo.metaData.putString("org.chromium.webapk.shell_apk.runtimeHost", "com.brave.browser");
+        shadowOf(RuntimeEnvironment.getApplication().getPackageManager()).installPackage(p);
+        abrir(new Intent());
+        tela.findViewById(R.id.estudar).performClick();
+        assertEquals("org.chromium.webapk.abc", saiu().getPackage());
+        assertTrue(ultima(), ultima().contains("Não remova o ícone"));
     }
 
     private static List<org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm> alarmes() {

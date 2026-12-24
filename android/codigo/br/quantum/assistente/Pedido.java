@@ -23,6 +23,8 @@ public final class Pedido {
         DIA,
         // Memória do celular. Em MEMORIA_VER, "quem" guarda a frase inteira: sem nota sobre o assunto, ela vira pergunta.
         GUARDAR, MEMORIA_VER, ESQUECER,
+        // Tocar e digitar em outro app: "quem" diz o app, "texto" os passos. LIBERAR: a = 1 põe o app na lista, 0 tira, -1 mostra.
+        MEXER, LIBERAR,
         // Pede o toque em "Fazer" e sai do aparelho, para a ponte.
         PERGUNTA,
         // Entendeu a intenção, mas falta um dado.
@@ -49,6 +51,8 @@ public final class Pedido {
 
     static Pedido responder(String quem, boolean grupo, String texto) { return new Pedido(Tipo.RESPONDER, texto, grupo ? 1 : 0, 0, 0, quem); }
     static Pedido lembrar(String assunto, String frase) { return new Pedido(Tipo.MEMORIA_VER, assunto, 0, 0, 0, frase); }
+    static Pedido mexer(String app, String passos) { return new Pedido(Tipo.MEXER, passos, 0, 0, 0, app); }
+    static Pedido liberar(String app, int como) { return new Pedido(Tipo.LIBERAR, "", como, 0, 0, app); }
     static Pedido de(Tipo tipo) { return new Pedido(tipo, "", 0, 0, 0); }
     static Pedido de(Tipo tipo, String texto) { return new Pedido(tipo, texto, 0, 0, 0); }
     static Pedido de(Tipo tipo, int a, int b) { return new Pedido(tipo, "", a, b, 0); }

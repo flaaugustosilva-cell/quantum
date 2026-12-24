@@ -25,7 +25,7 @@ public final class Interprete {
             + String.join("|", NUMEROS.keySet()) + ")\\b)";
 
     private static final String CORTESIA = "^(?:(?:ei|oi|ola|ok|por favor|quantum|voce pode|pode|poderia|quero que voce)[ ,]+)+";
-    private static final String GENTILEZA = "(?:(?:ei|oi|olá|ola|ok|por favor|quantum|você pode|voce pode|pode|poderia|quero que você|quero que voce)[\\s,]+)*";
+    static final String GENTILEZA = "(?:(?:ei|oi|olá|ola|ok|por favor|quantum|você pode|voce pode|pode|poderia|quero que você|quero que voce)[\\s,]+)*";
     private static final Pattern DURACAO = Pattern.compile("\\b" + NUM + " ?(horas?|h|minutos?|min|segundos?|s)\\b( e meia)?");
     private static final Pattern HORA = Pattern.compile(
             "\\b(?:(?:as|para as|pras|a) )?(meio dia|meia noite|(?:(?:as|a|pras) )" + NUM + "|\\d{1,2}(?=(?: ?h|:| e meia| horas| da (?:manha|tarde|noite))))"
@@ -83,6 +83,14 @@ public final class Interprete {
         if (n.isEmpty()) return Pedido.de(Tipo.AJUDA);
 
         if (n.matches("ajuda|o que voce (?:faz|pode fazer|sabe fazer)|comandos")) return Pedido.de(Tipo.AJUDA);
+        String[] mexer = Mexer.entender(bruto);
+        if (mexer != null) return Pedido.mexer(mexer[0], mexer[1]);
+        if (n.matches("(?:(?:ver|veja|mostr(?:ar?|e)|list(?:ar?|e)|quais(?: sao)?) )?(?:os )?(?:apps|aplicativos) (?:liberados|que voce pode mexer)|(?:em )?quais (?:apps|aplicativos) (?:voce pode mexer|estao liberados)")) return Pedido.liberar("", -1);
+        Matcher lib = Pattern.compile("^(?:(?:liber(?:ar?|e)|autoriz(?:ar?|e)) (?:(?:o |a )?(?:app|aplicativo) (?:d[oae] )?(.+?)(?: (?:para|pra) (?:voce|o quantum)?(?: ?mexer)?)?|(?:o |a )?(.+?) (?:para|pra) (?:(?:voce|o quantum) )?mexer)"
+                + "|(bloque(?:ar?|ie)|tir(?:ar?|e)|remov(?:er?|a)) (?:o |a )?(?:(?:app|aplicativo) (?:d[oae] )?(.+?)(?: da lista)?|(.+?) da lista)(?: de apps(?: liberados)?)?)$").matcher(n);
+        if (lib.find()) {
+            for (int g : new int[] {1, 2, 4, 5}) if (lib.group(g) != null) return Pedido.liberar(lib.group(g), lib.group(3) == null ? 1 : 0);
+        }
         if (n.matches("(?:que horas sao|horas|que dia e hoje|qual (?:e )?a data(?: de hoje)?)(?: agora)?")) return Pedido.de(Tipo.HORA);
         if (n.matches("(?:como (?:esta|ta) |quanto (?:tem|tenho|resta|falta) d[ea] |quanto de |qual (?:e )?(?:o nivel d)?)?a? ?bateria(?: do celular)?(?: (?:eu )?(?:tenho|tem|resta))?(?: agora)?")) return Pedido.de(Tipo.BATERIA);
         if (n.matches("(?:quanto )?(?:tenho de )?(?:espaco|armazenamento)(?: livre)?(?: (?:eu tenho|ainda tenho|tenho|tem|no celular|do celular|sobrou))*")) return Pedido.de(Tipo.ESPACO);

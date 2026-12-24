@@ -48,6 +48,30 @@ final class Aparelho {
         }
     }
 
+    static final class App {
+        final String pacote;
+        final String nome;
+        final Intent abrir;
+        App(String pacote, String nome, Intent abrir) {
+            this.pacote = pacote;
+            this.nome = nome;
+            this.abrir = abrir;
+        }
+    }
+
+    /** O app instalado cujo nome mais combina, ou null. */
+    App achar(String pedido) {
+        PackageManager pm = tela.getPackageManager();
+        List<ResolveInfo> apps = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
+        List<String> nomes = new ArrayList<>();
+        for (ResolveInfo r : apps) nomes.add(r.loadLabel(pm).toString());
+        int i = Interprete.melhorApp(pedido, nomes);
+        if (i < 0) return null;
+        ResolveInfo r = apps.get(i);
+        return new App(r.activityInfo.packageName, nomes.get(i), new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .setComponent(new ComponentName(r.activityInfo.packageName, r.activityInfo.name)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
     private static final java.util.Map<String, String> AJUSTES = java.util.Map.ofEntries(
             java.util.Map.entry("modo aviao", Settings.ACTION_AIRPLANE_MODE_SETTINGS), java.util.Map.entry("brilho", Settings.ACTION_DISPLAY_SETTINGS),
             java.util.Map.entry("tela", Settings.ACTION_DISPLAY_SETTINGS), java.util.Map.entry("modo escuro", Settings.ACTION_DISPLAY_SETTINGS),
@@ -91,7 +115,7 @@ final class Aparelho {
                 return "Eu entendo pedidos como:\n"
                         + "• estudar\n• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n• quanto é 15% de 200, quantos dias faltam para o Natal\n• pausar a música, próxima música, toque Legião Urbana\n• tirar uma foto, mudar o brilho\n"
                         + "• ligar para 190\n• mandar mensagem dizendo já chego\n• rota para a rodoviária\n• pesquisar previsão do tempo\n"
-                        + "• agendar dentista amanhã às 15h\n• ver as notificações, resumir as notificações\n• abrir a notificação do WhatsApp, limpar as notificações\n• responder a Ana no WhatsApp dizendo chego em 10 minutos\n• me lembre de tomar o remédio às 15h, ver os lembretes\n• como está meu dia?, o que tenho hoje?, agenda de amanhã\n• guarde que meu sapato é 42, o que você sabe sobre mim, esqueça o sapato\n• bateria, que horas são, espaço livre\n\n"
+                        + "• agendar dentista amanhã às 15h\n• ver as notificações, resumir as notificações\n• abrir a notificação do WhatsApp, limpar as notificações\n• responder a Ana no WhatsApp dizendo chego em 10 minutos\n• me lembre de tomar o remédio às 15h, ver os lembretes\n• como está meu dia?, o que tenho hoje?, agenda de amanhã\n• guarde que meu sapato é 42, o que você sabe sobre mim, esqueça o sapato\n• no Spotify, toque em Buscar e depois digite Legião Urbana\n• apps liberados, tirar o Spotify da lista\n• bateria, que horas são, espaço livre\n\n"
                         + "Qualquer outra frase vira uma pergunta para a IA. Antes de agir, eu mostro o que vou fazer e espero seu toque. Na conversa por voz (botão Falar), só as perguntas vão direto.";
         }
     }
@@ -100,15 +124,8 @@ final class Aparelho {
     Acao preparar(Pedido p) {
         switch (p.tipo) {
             case ABRIR_APP: {
-                PackageManager pm = tela.getPackageManager();
-                List<ResolveInfo> apps = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
-                List<String> nomes = new ArrayList<>();
-                for (ResolveInfo r : apps) nomes.add(r.loadLabel(pm).toString());
-                int i = Interprete.melhorApp(p.texto, nomes);
-                if (i < 0) return null;
-                ResolveInfo r = apps.get(i);
-                return new Acao("Abrir o app " + nomes.get(i) + "\n(" + r.activityInfo.packageName + ")", new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                        .setComponent(new ComponentName(r.activityInfo.packageName, r.activityInfo.name)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                App a = achar(p.texto);
+                return a == null ? null : new Acao("Abrir o app " + a.nome + "\n(" + a.pacote + ")", a.abrir);
             }
             case ESTUDAR:
                 return new Acao("Abrir a Universidade, com o progresso que já está neste celular.", null);

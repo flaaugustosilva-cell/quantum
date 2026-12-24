@@ -1,6 +1,7 @@
 # QUANTUM no Android: agir nos apps (desenho, 22/12/2026)
 
-**Estado:** o Flavio escolheu o caminho A (22/12/2026). Programado na 0.5; funcionou no celular dele em 23/12/2026. O B não foi programado.
+**Estado:** o A está no app desde a 0.5 e funcionou no celular dele em 23/12/2026. O B foi programado na 0.20 (24/12/2026), a pedido do
+Flavio; falta testar no aparelho.
 **O que já vale:** ele quer que o QUANTUM aja nos apps, só com o sim dele antes de cada ação.
 
 ## Dois jeitos de agir
@@ -34,6 +35,20 @@ As chances são julgamento, com poucos casos parecidos no histórico (0.1 a 0.4 
 - Limites conhecidos: com a Proteção Avançada do Android 17 ligada, o sistema corta esse acesso para apps que não são de
   acessibilidade. Alguns apps, como os de banco, podem se recusar a abrir com ele ligado; isso não foi medido aqui. O Play
   Protect também pode barrar a atualização que trouxer esse pedido.
+
+### Como ficou na 0.20
+
+- Regras em `Mexer.java`; quem age é `Mao.java`, um serviço de acessibilidade que só o Flavio liga e pode desligar em Ajustes.
+- Passos: tocar, escrever, confirmar no teclado (Android 11 ou mais novo), rolar e voltar. Até 6 por pedido, um "Fazer" para cada.
+- "Parar" fica à vista durante a tarefa. Parado, o serviço não olha a tela e não aparece.
+- Navegadores ficam fora, porque neles pode haver um banco. Pela mesma razão, para em página da internet aberta dentro de um app.
+- O cartão guarda a posição do alvo, o que há em volta e o alto da tela. Se algo mudou, pede de novo.
+- A IA não participa: os passos são só os que ele disse.
+- Limites: as listas de palavras não reconhecem toda tela de pagamento; um alvo coberto por outra parte do mesmo app ainda conta como visível;
+  no Android 14 ou mais novo, um app pode esconder partes da tela deste acesso, e o QUANTUM não fica sabendo.
+
+**Critério de pronto da B, fixado antes de medir:** no celular dele, 3 pedidos em 3 tocam o lugar certo só depois do "Fazer"; "Parar" encerra;
+um app fora da lista e um de banco são recusados. Orçamento de 3 tentativas.
 
 ## Critério de pronto da A, fixado antes de medir
 

@@ -39,6 +39,16 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:host="flaaugustosilva-cell.github.io" android:scheme="https" />
         </intent>
+        <!-- Para reconhecer os navegadores e a tela inicial, onde o QUANTUM nunca mexe. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <!-- Para o Chrome abrir a Universidade sem a barra dele. -->
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService" />
@@ -120,6 +130,20 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+        </service>
+
+        <!-- Tocar e digitar nos apps que o Flavio liberar. Só o Android pode ligar, e só depois de ele permitir nas configurações. -->
+        <service
+            android:name=".Mao"
+            android:exported="true"
+            android:label="QUANTUM"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/mao" />
         </service>
 
         <receiver

@@ -1,0 +1,475 @@
+package br.quantum.assistente;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.ResolveInfo;
+import android.graphics.Rect;
+import android.net.Uri;
+import android.os.Looper;
+import android.view.View;
+import android.view.WindowManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import br.quantum.assistente.Pedido.Tipo;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ServiceController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowAccessibilityNodeInfo;
+import org.robolectric.shadows.ShadowAccessibilityWindowInfo;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class MexerTest {
+    private static final String APP = "com.spotify.music";
+    private final Context c = RuntimeEnvironment.getApplication();
+    private ServiceController<Mao> controle;
+    private Mao mao;
+
+    @Before public void ligar() {
+        Mao.fila = Runnable::run;
+        controle = Robolectric.buildService(Mao.class).create();
+        mao = controle.get();
+        mao.onServiceConnected();
+        Mexer.liberar(c, APP, true);
+    }
+
+    @After public void desligar() { controle.destroy(); }
+
+    // ---------------------------------------------------------------- frases
+
+    private static String passos(String t) {
+        Pedido p = Interprete.entender(t);
+        assertEquals(t, Tipo.MEXER, p.tipo);
+        List<Mexer.Passo> l = Mexer.passos(p.texto);
+        return p.quem + ": " + l;
+    }
+
+    @Test public void entendeOsPassos() {
+        assertEquals("Spotify: [Tocar em «Buscar»]", passos("no Spotify, toque em Buscar"));
+        assertEquals("spotify: [Tocar em «buscar»]", passos("Quantum, no spotify toque em buscar."));
+        assertEquals("Spotify: [Tocar em «Buscar»]", passos("clique em Buscar no Spotify"));
+        assertEquals("Spotify: [Tocar em «Buscar», Escrever «Legião Urbana», Apertar a tecla de confirmar do teclado]",
+                passos("no Spotify, toque em Buscar, digite Legião Urbana e confirme"));
+        assertEquals("WhatsApp: [Tocar em «Ana», Escrever «chego às 10, e volte logo» no campo «Mensagem», Tocar em «Enviar»]",
+                passos("abra o WhatsApp e toque em Ana, depois digite \"chego às 10, e volte logo\" no campo Mensagem e aperte o botão Enviar"));
+        assertEquals("notas: [Rolar para baixo, Rolar para cima, Voltar uma tela]", passos("no app de notas role para baixo, suba e volte"));
+        assertNull("na dúvida, nenhum passo", Mexer.passos("toque em Buscar e volte logo"));
+        assertNull(Mexer.passos("role, role, role, role, role, role, role"));
+    }
+
+    @Test public void naoConfundeComOutrosPedidos() {
+        String[][] f = {{"toque Legião Urbana", "TOCAR"}, {"abrir o WhatsApp", "ABRIR_APP"}, {"o que é clique em marketing?", "PERGUNTA"}, {"no Brasil chove muito", "PERGUNTA"},
+                {"liberar espaço no celular", "PERGUNTA"}, {"responder a Ana no WhatsApp: já chego", "RESPONDER"}, {"me lembre de sair às 15h", "LEMBRAR"}, {"voltar a música", "MUSICA"},
+                {"tirar uma foto", "CAMERA"}, {"remover os lembretes", "LEMBRETES_APAGAR"}, {"como tocar em uma banda?", "PERGUNTA"}, {"guarde que no Spotify toque em Buscar", "GUARDAR"}};
+        for (String[] x : f) assertEquals(x[0], x[1], Interprete.entender(x[0]).tipo.name());
+        Object[][] l = {{"liberar o app Spotify", "spotify", 1}, {"liberar o Spotify para você mexer", "spotify", 1}, {"tirar o Spotify da lista", "spotify", 0}, {"bloquear o app Spotify", "spotify", 0}, {"apps liberados", "", -1}};
+        for (Object[] x : l) {
+            Pedido p = Interprete.entender((String) x[0]);
+            assertEquals((String) x[0], Tipo.LIBERAR, p.tipo);
+            assertEquals(x[1], p.quem);
+            assertEquals(x[2], p.a);
+        }
+        assertFalse("o que ele manda escrever não vira treino", Pedidos.serve(Interprete.entender("no Spotify, digite oi"), "no Spotify, digite oi"));
+    }
+
+    @Test public void senhaBancoECompraFicamFora() {
+        for (String t : new String[] {"toque em Pagar", "digite 1234 no campo Senha", "toque em Finalizar compra", "digite minha s3nha", "toque em Pix"}) assertNotNull(t, Mexer.motivoDosPassos(Mexer.passos(t)));
+        assertNull(Mexer.motivoDosPassos(Mexer.passos("toque em Buscar e digite Legião Urbana")));
+        String[][] apps = {{"com.nu.production", "Nubank"}, {"com.itau", "Itaú"}, {"com.mercadolibre", "Mercado Livre"}, {"com.android.vending", "Play Store"}, {"com.android.settings", "Configurações"},
+                {"br.com.brainweb.ifood", "iFood"}, {"com.x8bit.bitwarden", "Bitwarden"}, {"com.exemplo.abc", "Banco Novo"}, {"com.exemplo.abc", "Minha Loja"}, {"com.google.android.permissioncontroller", "Permissões"}, {c.getPackageName(), "QUANTUM"}};
+        for (String[] a : apps) assertNotNull(a[1], Mexer.motivoDoApp(c, a[0], a[1]));
+        for (String[] a : new String[][] {{APP, "Spotify"}, {"com.whatsapp", "WhatsApp"}, {"com.google.android.youtube", "YouTube"}, {"com.google.android.keep", "Google Keep"}}) assertNull(a[1], Mexer.motivoDoApp(c, a[0], a[1]));
+        ResolveInfo r = new ResolveInfo();
+        r.activityInfo = new ActivityInfo();
+        r.activityInfo.packageName = "org.navegador";
+        r.activityInfo.name = "x";
+        shadowOf(c.getPackageManager()).addResolveInfoForIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/")).addCategory(Intent.CATEGORY_BROWSABLE), r);
+        assertTrue(Mexer.motivoDoApp(c, "org.navegador", "Raposa").contains("navegadores"));
+    }
+
+    // ---------------------------------------------------------------- uma tela de mentira
+
+    private static AccessibilityNodeInfo no(String texto, boolean clicavel, AccessibilityNodeInfo... filhos) {
+        AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain();
+        n.setVisibleToUser(true);
+        n.setEnabled(true);
+        n.setClickable(clicavel);
+        n.setText(texto);
+        n.setPackageName(APP);
+        n.setClassName("android.view.View");
+        n.setBoundsInScreen(new Rect(0, 0, 100, 50));
+        for (AccessibilityNodeInfo f : filhos) ((ShadowAccessibilityNodeInfo) Shadow.extract(n)).addChild(f);
+        return n;
+    }
+
+    private static AccessibilityNodeInfo campo(String dica) {
+        AccessibilityNodeInfo n = no("", true);
+        n.setHintText(dica);
+        n.setEditable(true);
+        return n;
+    }
+
+    private static AccessibilityWindowInfo janela(AccessibilityNodeInfo raiz, boolean foco) {
+        AccessibilityWindowInfo w = Shadow.newInstanceOf(AccessibilityWindowInfo.class);
+        ShadowAccessibilityWindowInfo s = Shadow.extract(w);
+        s.setType(AccessibilityWindowInfo.TYPE_APPLICATION);
+        s.setFocused(foco);
+        raiz.setBoundsInScreen(new Rect(0, 0, 1000, 2000));
+        s.setRoot(raiz);
+        return w;
+    }
+
+    private void tela(AccessibilityNodeInfo raiz) { shadowOf(mao).setWindows(List.of(janela(raiz, true))); }
+
+    private static List<Integer> feito(AccessibilityNodeInfo n) { return ((ShadowAccessibilityNodeInfo) Shadow.extract(n)).getPerformedActions(); }
+
+    private static void passar(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+
+    private View cartao() {
+        for (View v : shadowOf((WindowManager) mao.getSystemService(Context.WINDOW_SERVICE)) == null ? List.<View>of() : janelas()) if (v.findViewById(R.id.maoTexto) != null) return v;
+        return null;
+    }
+
+    private List<View> janelas() {
+        List<View> r = new ArrayList<>();
+        for (View v : ((org.robolectric.shadows.ShadowWindowManagerImpl) Shadow.extract(mao.getSystemService(Context.WINDOW_SERVICE))).getViews()) r.add(v);
+        return r;
+    }
+
+    private String texto() { return ((TextView) cartao().findViewById(R.id.maoTexto)).getText().toString(); }
+
+    private boolean temFazer() { return cartao().findViewById(R.id.maoFazer).getVisibility() == View.VISIBLE; }
+
+    private void fazer() { cartao().findViewById(R.id.maoFazer).performClick(); }
+
+    private void comecar(String passos) { assertTrue(Mao.comecar(APP, "Spotify", Mexer.passos(passos))); }
+
+    // ---------------------------------------------------------------- agir
+
+    @Test public void soTocaDepoisDoFazer() {
+        AccessibilityNodeInfo texto = no("Buscar", false), botao = no(null, true, texto);
+        tela(no(null, false, no("Início", true), botao));
+        comecar("toque em Buscar");
+        assertTrue("Parar à vista desde o começo", cartao().findViewById(R.id.maoParar).isShown() || cartao().findViewById(R.id.maoParar).getVisibility() == View.VISIBLE);
+        assertFalse(temFazer());
+        passar(500);
+        assertTrue(texto(), texto().startsWith("Tocar em «Buscar»?"));
+        fazer();
+        assertTrue("toque rápido demais não vale", feito(botao).isEmpty());
+        passar(800);
+        assertTrue(feito(botao).isEmpty());
+        fazer();
+        passar(100);
+        assertEquals(List.of(AccessibilityNodeInfo.ACTION_CLICK), feito(botao));
+        assertFalse(Mao.ocupada());
+        fazer();
+        assertEquals("o mesmo sim não vale duas vezes", 1, feito(botao).size());
+        assertTrue(Mao.pegarRecado().startsWith("Feito"));
+        passar(11_000);
+        assertNull("some sozinho", cartao());
+    }
+
+    @Test public void escreveSoNoCampoECadaPassoPedeFazer() {
+        AccessibilityNodeInfo campo = campo("Mensagem"), enviar = no("Enviar", true);
+        tela(no(null, false, campo, enviar));
+        comecar("digite oi no campo Mensagem e toque em Enviar");
+        passar(1300);
+        assertTrue(texto(), texto().contains("Escrever «oi» em «Mensagem»"));
+        fazer();
+        assertEquals(List.of(AccessibilityNodeInfo.ACTION_FOCUS, AccessibilityNodeInfo.ACTION_SET_TEXT), feito(campo));
+        assertTrue("enviar espera outro Fazer", feito(enviar).isEmpty());
+        passar(2000);
+        assertTrue(feito(enviar).isEmpty());
+        assertTrue(texto(), texto().contains("passo 2 de 2"));
+        fazer();
+        assertEquals(1, feito(enviar).size());
+    }
+
+    @Test public void pararTiraTudo() {
+        AccessibilityNodeInfo botao = no("Buscar", true);
+        tela(no(null, false, botao));
+        comecar("toque em Buscar");
+        passar(1300);
+        View c = cartao();
+        c.findViewById(R.id.maoParar).performClick();
+        assertFalse(Mao.ocupada());
+        c.findViewById(R.id.maoFazer).performClick();
+        assertTrue(feito(botao).isEmpty());
+        c.findViewById(R.id.maoParar).performClick();
+        assertTrue(janelas().isEmpty());
+    }
+
+    @Test public void paraSeATelaMudou() {
+        tela(no(null, false, no("Buscar", true)));
+        comecar("toque em Buscar");
+        passar(1300);
+        AccessibilityNodeInfo outro = no("Buscar", true, no("Apagar conta", false));
+        tela(no(null, false, outro));
+        fazer();
+        passar(100);
+        assertTrue(feito(outro).isEmpty());
+        assertFalse(temFazer());
+        passar(1300);
+        assertTrue("mostra de novo, com o que mudou", texto().contains("A tela mudou") && texto().contains("Apagar conta"));
+        assertTrue(feito(outro).isEmpty());
+    }
+
+    @Test public void paraSeOutroAppVeioParaAFrente() {
+        AccessibilityNodeInfo botao = no("Buscar", true);
+        tela(no(null, false, botao));
+        comecar("toque em Buscar");
+        passar(1300);
+        AccessibilityNodeInfo banco = no("Buscar", true), raiz = no(null, false, banco);
+        raiz.setPackageName("com.nu.production");
+        tela(raiz);
+        fazer();
+        assertTrue(feito(banco).isEmpty());
+        passar(100);
+        assertTrue(texto(), texto().contains("saiu do Spotify"));
+    }
+
+    @Test public void naoAgeEmTelaDeSenhaOuPagamento() {
+        AccessibilityNodeInfo senha = campo("x");
+        senha.setPassword(true);
+        for (AccessibilityNodeInfo ruim : new AccessibilityNodeInfo[] {senha, no("Número do cartão", false), no("Confirmar pagamento", true), no("Digite sua senha", false), no("Senha", false), no("Pagar com Pix", false), comOlho(),
+                no(null, false, no("Total", false), no("R$ 50,00", false)), pagina()}) {
+            AccessibilityNodeInfo ok = no("Continuar", true);
+            tela(no(null, false, ruim, ok));
+            comecar("toque em Continuar");
+            passar(1300);
+            assertFalse(temFazer());
+            assertTrue(texto(), texto().contains("quem mexe é você"));
+            assertTrue(feito(ok).isEmpty());
+        }
+        // O nome é inocente, mas o botão, por dentro, fala de compra.
+        AccessibilityNodeInfo falso = no(null, true, no("Continuar", false), no("Comprar por 10 reais", false));
+        tela(no(null, false, falso));
+        comecar("toque em Continuar");
+        passar(3000);
+        assertFalse(temFazer());
+        assertTrue(texto(), texto().contains("comprar"));
+    }
+
+    @Test public void naDuvidaNaoEscolhe() {
+        tela(no(null, false, no("Ana", true), no("Ana", true)));
+        comecar("toque em Ana");
+        passar(3000);
+        assertTrue(texto(), texto().contains("achei 2 lugares"));
+        tela(no(null, false, no("Início", true)));
+        comecar("toque em Buscar");
+        passar(9000);
+        assertTrue(texto(), texto().contains("não achei «Buscar»") && texto().contains("Início"));
+        tela(no(null, false, campo("Um"), campo("Dois")));
+        comecar("digite oi");
+        passar(3000);
+        assertTrue(texto(), texto().contains("mais de um campo"));
+    }
+
+    /** Campo de senha com o "olho" ligado: sem bolinhas, mas do tipo senha. */
+    private static AccessibilityNodeInfo comOlho() {
+        AccessibilityNodeInfo n = campo("x");
+        n.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        return n;
+    }
+
+    private static AccessibilityNodeInfo pagina() {
+        AccessibilityNodeInfo n = no(null, false);
+        n.setClassName("android.webkit.WebView");
+        return n;
+    }
+
+    @Test public void botaoDesativadoNaoPassaOToqueParaALinha() {
+        AccessibilityNodeInfo enviar = no("Enviar", true), linha = no(null, true, enviar);
+        enviar.setEnabled(false);
+        tela(no(null, false, linha));
+        comecar("toque em Enviar");
+        passar(9500);
+        assertTrue(texto(), texto().contains("desativado"));
+        assertTrue(feito(linha).isEmpty());
+    }
+
+    @Test public void conversaTrocadaPedeDeNovo() {
+        AccessibilityNodeInfo campo = campo("Mensagem");
+        tela(no(null, false, no("Ana", false), campo));
+        comecar("digite oi");
+        passar(1300);
+        assertTrue(temFazer());
+        AccessibilityNodeInfo outro = campo("Mensagem");
+        tela(no(null, false, no("Pedro", false), outro));
+        fazer();
+        passar(100);
+        assertTrue(feito(outro).isEmpty() && feito(campo).isEmpty());
+        tela(no(null, false, no("Ana", false)));
+        comecar("volte");
+        passar(1300);
+        tela(no(null, false, no("Pedro", false)));
+        fazer();
+        assertTrue(shadowOf(mao).getGlobalActionsPerformed().isEmpty());
+    }
+
+    @Test public void telaQueNaoCabeNaConferenciaNaoETocada() {
+        AccessibilityNodeInfo botao = no("Buscar", true);
+        AccessibilityNodeInfo[] muitos = new AccessibilityNodeInfo[4100];
+        muitos[0] = botao;
+        for (int i = 1; i < muitos.length; i++) muitos[i] = no(null, false);
+        tela(no(null, false, muitos));
+        comecar("toque em Buscar");
+        passar(1300);
+        assertFalse(temFazer());
+        assertTrue(feito(botao).isEmpty());
+    }
+
+    @Test public void confirmarSoComCampoEmUso() {
+        AccessibilityNodeInfo campo = campo("Pesquisar");
+        tela(no(null, false, campo));
+        comecar("confirme");
+        passar(9500);
+        assertTrue(texto(), texto().contains("nenhum campo"));
+        campo.setFocused(true);
+        comecar("confirme");
+        passar(1300);
+        assertTrue(texto(), texto().contains("em «Pesquisar»"));
+        fazer();
+        passar(100);
+        assertEquals(1, feito(campo).size());
+    }
+
+    @Test public void telaApagadaTiraTudoDeCima() {
+        tela(no(null, false, no("Buscar", true)));
+        comecar("toque em Buscar");
+        passar(1300);
+        c.sendBroadcast(new Intent(Intent.ACTION_SCREEN_OFF));
+        passar(100);
+        assertTrue(janelas().isEmpty());
+        assertFalse(Mao.ocupada());
+        assertTrue(Mao.pegarRecado().contains("bloqueada"));
+    }
+
+    @Test public void dialogoPorCimaDePagamentoNaoETocado() {
+        AccessibilityNodeInfo sim = no("Sim", true);
+        AccessibilityWindowInfo frente = janela(no(null, false, sim), true), fundo = janela(no(null, false, no("Forma de pagamento", false)), false);
+        shadowOf(mao).setWindows(List.of(frente, fundo));
+        comecar("toque em Sim");
+        passar(1300);
+        assertFalse(temFazer());
+        assertTrue(feito(sim).isEmpty());
+    }
+
+    @Test public void resenhaNaoESenha() {
+        assertNull(Mexer.palavraProibida("resenha do filme, desenhar, a cartola"));
+        for (String t : new String[] {"s e n h a", "senha123", "s3nha", "minha senha"}) assertEquals(t, "senha", Mexer.palavraProibida(t));
+        assertNotNull("número de cartão", Mexer.motivoDosPassos(Mexer.passos("digite 4111 1111 1111 1111")));
+    }
+
+    @Test public void soComecaEmAppLiberado() {
+        assertFalse(Mao.comecar("com.whatsapp", "WhatsApp", Mexer.passos("toque em Ana")));
+        Mexer.liberar(c, "com.nu.production", true);
+        assertFalse("nem na lista", Mao.comecar("com.nu.production", "Nubank", Mexer.passos("toque em Ana")));
+        assertFalse(Mao.comecar(APP, "Spotify", Mexer.passos("toque em Pagar")));
+        AccessibilityNodeInfo botao = no("Buscar", true);
+        tela(no(null, false, botao));
+        comecar("toque em Buscar");
+        passar(1300);
+        Mexer.liberar(c, APP, false);
+        fazer();
+        assertTrue(feito(botao).isEmpty());
+    }
+
+    @Test public void telaBloqueadaEncerra() {
+        AccessibilityNodeInfo botao = no("Buscar", true);
+        tela(no(null, false, botao));
+        comecar("toque em Buscar");
+        passar(1300);
+        shadowOf((android.app.KeyguardManager) mao.getSystemService(Context.KEYGUARD_SERVICE)).setKeyguardLocked(true);
+        fazer();
+        assertTrue(feito(botao).isEmpty());
+        assertFalse(Mao.ocupada());
+    }
+
+    // ---------------------------------------------------------------- na conversa
+
+    private void instalar(String pacote, String nome) {
+        ComponentName n = new ComponentName(pacote, pacote + ".Tela");
+        ActivityInfo a = new ActivityInfo();
+        a.packageName = pacote;
+        a.name = n.getClassName();
+        a.exported = true;
+        a.nonLocalizedLabel = nome;
+        a.applicationInfo = new ApplicationInfo();
+        a.applicationInfo.packageName = pacote;
+        a.applicationInfo.nonLocalizedLabel = nome;
+        ResolveInfo r = new ResolveInfo();
+        r.activityInfo = a;
+        r.nonLocalizedLabel = nome;
+        shadowOf(c.getPackageManager()).addResolveInfoForIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), r);
+    }
+
+    private static String ultima(TelaAssistente t) {
+        LinearLayout l = t.findViewById(R.id.conversa);
+        return ((TextView) l.getChildAt(l.getChildCount() - 1)).getText().toString();
+    }
+
+    private static void pedir(TelaAssistente t, String frase) {
+        ((TextView) t.findViewById(R.id.entrada)).setText(frase);
+        t.findViewById(R.id.enviar).performClick();
+    }
+
+    private static String cartao(TelaAssistente t) { return t.findViewById(R.id.cartao).getVisibility() == View.VISIBLE ? ((TextView) t.findViewById(R.id.cartaoTexto)).getText().toString() : ""; }
+
+    @Test public void daConversaAteOApp() {
+        Mexer.liberar(c, APP, false);
+        instalar(APP, "Spotify");
+        instalar("com.nu.production", "Nubank");
+        TelaAssistente t = Robolectric.buildActivity(TelaAssistente.class).setup().get();
+        pedir(t, "no Nubank, toque em Início");
+        assertTrue(ultima(t), ultima(t).contains("eu não mexo"));
+        pedir(t, "liberar o app Nubank");
+        assertTrue(ultima(t), ultima(t).contains("não pode ser liberado"));
+        pedir(t, "apps liberados");
+        assertTrue(ultima(t), ultima(t).startsWith("Nenhum app"));
+        pedir(t, "no Spotify, toque em Buscar");
+        assertTrue(cartao(t), cartao(t).startsWith("Liberar o Spotify"));
+        assertFalse("a lista começa vazia", Mexer.liberado(c, APP));
+        t.findViewById(R.id.fazer).performClick();
+        assertTrue(Mexer.liberado(c, APP));
+        assertTrue(cartao(t), cartao(t).contains("1. Tocar em «Buscar»"));
+        t.findViewById(R.id.fazer).performClick();
+        assertFalse("toque duplo não aprova o segundo cartão", Mao.ocupada());
+        passar(1100);
+        t.findViewById(R.id.fazer).performClick();
+        assertTrue(Mao.ocupada());
+        assertEquals(APP, shadowOf(t).getNextStartedActivity().getComponent().getPackageName());
+        pedir(t, "tirar o Spotify da lista");
+        assertFalse(Mexer.liberado(c, APP));
+        Mexer.liberar(c, APP, true);
+        controle.destroy();
+        pedir(t, "no Spotify, toque em Buscar");
+        assertTrue(cartao(t), cartao(t).contains("O risco"));
+        t.findViewById(R.id.fazer).performClick();
+        assertEquals(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS, shadowOf(t).getNextStartedActivity().getAction());
+        controle = Robolectric.buildService(Mao.class).create();
+    }
+}

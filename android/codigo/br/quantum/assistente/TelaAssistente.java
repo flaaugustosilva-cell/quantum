@@ -261,6 +261,8 @@ public final class TelaAssistente extends Activity {
         else if (p.tipo == Pedido.Tipo.LEMBRETES_APAGAR) apagarLembretes(p);
         else if (p.tipo == Pedido.Tipo.AGENDA_VER) agenda(p);
         else if (p.tipo == Pedido.Tipo.DIA) dia();
+        else if (p.tipo == Pedido.Tipo.MEXER) mexer(p);
+        else if (p.tipo == Pedido.Tipo.LIBERAR) liberar(p);
         else {
             Aparelho.Acao a = aparelho.preparar(p);
             if (a == null) quantum("Não achei um app com o nome \"" + p.texto + "\".");
@@ -399,6 +401,98 @@ public final class TelaAssistente extends Activity {
             propor("O Android vai perguntar se o QUANTUM pode ver a sua agenda. Eu só olho quando você pedir, mostro só na tela, e não gravo nem envio nada dela.",
                     () -> pedirPermissao(android.Manifest.permission.READ_CALENDAR, () -> mostrarAgenda(p), "Sem essa permissão não vejo a agenda. Para liberar depois: Configurações, Apps, QUANTUM, Permissões."));
         } else mostrarAgenda(p);
+    }
+
+    // ---------------------------------------------------------------- mexer em outros apps
+
+    private void mexer(Pedido p) {
+        List<Mexer.Passo> passos = Mexer.passos(p.texto);
+        if (passos == null) {
+            quantum("Não entendi todos os passos, então não faço nenhum. Diga, por exemplo: no Spotify, toque em Buscar, digite \"Legião Urbana\" e confirme. São até " + Mexer.MAX_PASSOS + " por vez.");
+            return;
+        }
+        String palavra = Mexer.motivoDosPassos(passos);
+        if (palavra != null) {
+            quantum("Isso eu não faço: " + palavra + ".");
+            return;
+        }
+        Aparelho.App app = aparelho.achar(p.quem);
+        if (app == null) {
+            quantum("Não achei um app com o nome \"" + p.quem + "\".");
+            return;
+        }
+        String motivo = Mexer.motivoDoApp(this, app.pacote, app.nome);
+        if (motivo != null) {
+            quantum("No " + app.nome + " eu não mexo: " + motivo + ".");
+            return;
+        }
+        if (!Mexer.liberado(this, app.pacote)) {
+            proporLiberar(app, () -> mexer(p));
+            return;
+        }
+        if (!Mao.ligado()) {
+            proporSemFalar("Para tocar e digitar em outros apps, você precisa ligar o acesso do QUANTUM na Acessibilidade do Android. É uma vez só.\n\n"
+                    + "O risco: é um acesso forte, o mesmo que golpes usam, porque permite ver e tocar em qualquer tela. O QUANTUM só o usa durante uma tarefa sua, nos apps da sua lista e com seu Fazer em cada passo. Se algum app de banco reclamar, desligue em Ajustes.\n\n"
+                    + "Na próxima tela, toque em QUANTUM e ligue. Se aparecer configuração restrita: Configurações, Apps, QUANTUM, ⋮, Permitir configurações restritas. Se o Play Protect avisar, não o desligue: me conte.",
+                    () -> abrirOuAvisar(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+            dizer("Falta ligar o acesso. Leia o cartão.");
+            return;
+        }
+        StringBuilder s = new StringBuilder("Abrir o " + app.nome + " e, lá, pedir seu toque antes de cada passo:\n");
+        for (int i = 0; i < passos.size(); i++) s.append("\n").append(i + 1).append(". ").append(passos.get(i));
+        proporSemFalar(s + "\n\nO botão Parar fica à vista o tempo todo.", () -> {
+            if (!Mao.comecar(app.pacote, app.nome, passos)) {
+                quantum("O acesso caiu ou o app saiu da lista. Nada foi feito. Peça de novo.");
+                return;
+            }
+            quantum("Abrindo o " + app.nome + ". Confira cada passo no cartão que aparece lá.");
+            abrirOuAvisar(app.abrir);
+        });
+        dizer("Confira os passos no cartão.");
+    }
+
+    private void proporLiberar(Aparelho.App app, Runnable depois) {
+        propor("Liberar o " + app.nome + " para o QUANTUM tocar e digitar nele?\n(" + app.pacote + ")\n\nCada passo ainda vai pedir seu Fazer. A lista fica só neste celular. Para tirar: tirar o " + app.nome + " da lista.", () -> {
+            if (!Mexer.liberar(this, app.pacote, true)) quantum("Não consegui guardar a lista. Tente de novo.");
+            else {
+                quantum("O " + app.nome + " está liberado.");
+                if (depois != null) depois.run();
+                // Um toque duplo não pode aprovar o cartão seguinte sem ele ler.
+                liberaEm = SystemClock.elapsedRealtime() + 1000;
+            }
+        });
+    }
+
+    private void liberar(Pedido p) {
+        if (p.a < 0) {
+            StringBuilder s = new StringBuilder();
+            for (String pacote : Mexer.liberados(this)) s.append("\n• ").append(nomeDoPacote(pacote));
+            quantum(s.length() == 0 ? "Nenhum app liberado. Diga, por exemplo: liberar o app Spotify." : "Só mexo nestes, com seu Fazer em cada passo:" + s);
+            return;
+        }
+        Aparelho.App app = aparelho.achar(p.quem);
+        if (app == null) {
+            quantum("Não achei um app com o nome \"" + p.quem + "\".");
+            return;
+        }
+        if (p.a == 0) {
+            // Tirar um acesso não precisa de cartão.
+            boolean estava = Mexer.liberado(this, app.pacote);
+            quantum(!estava ? "O " + app.nome + " não estava na lista." : Mexer.liberar(this, app.pacote, false) ? "Tirei o " + app.nome + " da lista. Não mexo mais nele." : "Não consegui mudar a lista. Tente de novo.");
+            return;
+        }
+        String motivo = Mexer.motivoDoApp(this, app.pacote, app.nome);
+        if (motivo != null) quantum("O " + app.nome + " não pode ser liberado: " + motivo + ".");
+        else if (Mexer.liberado(this, app.pacote)) quantum("O " + app.nome + " já está liberado.");
+        else proporLiberar(app, null);
+    }
+
+    private String nomeDoPacote(String pacote) {
+        try {
+            return getPackageManager().getApplicationInfo(pacote, 0).loadLabel(getPackageManager()).toString();
+        } catch (PackageManager.NameNotFoundException e) {
+            return pacote;
+        }
     }
 
     /** Só junta o que já dá para ver separado. Não pede permissão, não grava e não manda nada para a IA. */
@@ -800,6 +894,10 @@ public final class TelaAssistente extends Activity {
         Map<String, Runnable> itens = new LinkedHashMap<>();
         itens.put("Escolher o QUANTUM como assistente do celular", this::abrirAssistentePadrao);
         itens.put("Procurar atualização", () -> procurarAtualizacao(true));
+        if (Mao.ligado()) itens.put("Desligar o tocar e digitar nos apps", () -> {
+            Mao.desligar();
+            quantum("Desliguei. Para voltar, ligue o QUANTUM na Acessibilidade do Android.");
+        });
         if (aparelho.iconeAntigo() != null) itens.put("Remover o ícone antigo da Universidade", this::removerIconeAntigo);
         if (ponte.endereco() == null) itens.put("Ligar a IA", this::pedirEndereco);
         else {
@@ -969,14 +1067,14 @@ public final class TelaAssistente extends Activity {
     private void instalarSePronto() {
         File f = atualizacao;
         PowerManager energia = (PowerManager) getSystemService(POWER_SERVICE);
-        if (f == null || ocupado || esperandoRetorno || permitido != null || (confirmar != null && confirmar != trocar) || anexo != null || isChangingConfigurations()
+        if (f == null || ocupado || Mao.ocupada() || esperandoRetorno || permitido != null || (confirmar != null && confirmar != trocar) || anexo != null || isChangingConfigurations()
                 || !energia.isInteractive() || entrada.getText().length() > 0) return;
         long versao = versaoPronta;
         atualizacao = null;
         Atualizador.FILA.execute(() -> {
             boolean entregue = true;
             try {
-                entregue = atualizador.instalar(f, versao, () -> !emUso);
+                entregue = atualizador.instalar(f, versao, () -> !emUso && !Mao.ocupada());
             } catch (java.io.IOException | RuntimeException e) {
                 Atualizador.anotarFalha(getApplicationContext(), versao);
             }
@@ -1076,6 +1174,8 @@ public final class TelaAssistente extends Activity {
             });
             aoCancelar = () -> Atualizador.pedirToque(null);
         }
+        String feito = Mao.pegarRecado();
+        if (feito != null) linha("QUANTUM", feito);
         Lembretes.religar(this);
         mostrarPerdidos();
     }

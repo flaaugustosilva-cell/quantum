@@ -47,7 +47,7 @@ grande; impacto alto.
 | Ler o texto da tela, só ao chamar | ser o assistente padrão; telas protegidas não aparecem | sim |
 | Ver, resumir, abrir e limpar notificações | acesso especial **restrito** | na 0.2, depois que ele libera |
 | Ler SMS | permissão **restrita** (Android 15) | precisa do sim dele |
-| Tocar e digitar em outros apps | acessibilidade, acesso especial **restrito**; equivale ao P12 no PC | depois das notificações, com desenho próprio |
+| Tocar e digitar em outros apps | acessibilidade, acesso especial **restrito**; equivale ao P12 no PC | na 0.20, com as regras de `docs/quantum_agir_android.md` |
 
 "Restrito": em app instalado por arquivo, o Android bloqueia até o dono abrir Configurações, Apps, QUANTUM, menu ⋮,
 "Permitir configurações restritas". Ouvir "ei, QUANTUM" o tempo todo fica fora: exigiria microfone sempre ligado.

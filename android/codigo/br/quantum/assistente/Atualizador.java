@@ -80,6 +80,9 @@ final class Atualizador {
     /** Avisa a tela aberta do resultado: true se o Android pede um toque, false se a troca falhou. Só na linha principal. */
     static java.util.function.Consumer<Boolean> aoResponder;
 
+    /** Entre entregar a versão nova e a resposta do Android, o app pode fechar a qualquer momento. */
+    static volatile boolean instalando;
+
     static synchronized void pedirToque(Intent i) { confirmacao = i; }
 
     /** Só olha. Quem usa ou recusa chama {@link #pedirToque} com null, para a confirmação não se perder no caminho. */
@@ -182,7 +185,9 @@ final class Atualizador {
                 for (int n; (n = e.read(b)) > 0; ) o.write(b, 0, n);
                 s.fsync(o);
             }
+            instalando = true;
             if (!livre.getAsBoolean()) {
+                instalando = false;
                 s.abandon();
                 return false;
             }
@@ -190,6 +195,7 @@ final class Atualizador {
             int tipo = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             s.commit(PendingIntent.getBroadcast(contexto, 0, new Intent(contexto, Resultado.class).putExtra(VERSAO, versao), tipo).getIntentSender());
         } catch (IOException | RuntimeException e) {
+            instalando = false;
             try {
                 pi.abandonSession(id);
             } catch (RuntimeException x) {
@@ -211,6 +217,7 @@ final class Atualizador {
         @Override
         @SuppressWarnings("deprecation")
         public void onReceive(Context c, Intent i) {
+            instalando = false;
             int estado = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (estado == PackageInstaller.STATUS_PENDING_USER_ACTION) pedirToque(i.getParcelableExtra(Intent.EXTRA_INTENT));
             // "Abortada" é ele mesmo recusando ou nós desistindo da sessão: não é defeito.

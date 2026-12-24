@@ -3,7 +3,8 @@
 Regras provadas aqui:
 - a sugestão vem DESLIGADA e só o comando `teia ligado` a liga (só nesta sessão);
 - ligada, ela só escreve qual comando entendeu: nada é executado e a frase segue o caminho normal;
-- a cópia do leitor da TEIA responde como o aprovado na v114, nas frases fixas abaixo;
+- a cópia do leitor da TEIA responde como o aprovado na v114 e na v121, nas frases fixas abaixo;
+- em conversa comum ela se cala, e a nota da v121 só recusa: nunca troca o comando;
 - conversa, frase vazia, frase enorme e "não sei" não mostram nada.
 """
 
@@ -15,6 +16,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import main
+import teia_palavras
 import teia_sugestao
 from teia_sugestao import Sugestor
 from tests import abrir_nucleo
@@ -33,7 +35,22 @@ FIXAS = {
     'O que você sabe sobre mim?': 'fatos',
     'Esse link é seguro? https://exemplo.com/a1': 'checar link https://exemplo.com/a1',
     'Busca artigos científicos sobre fotossíntese.': 'artigos fotossíntese',
+    'Mostra a lista de comandos.': 'ajuda',
+    'Propõe melhorias para você.': 'propor melhorias',
+    'O áudio do computador parou de funcionar.': 'audio',
+    'Procura na internet energia escura.': 'pesquisar energia escura',
+    'Procura na Wikipédia sobre Marie Curie.': 'wikipedia Marie Curie',
+    'Fala da falha CVE-2021-44228.': 'cve CVE-2021-44228',
+    'Lê o link https://exemplo.com/a2': 'ler https://exemplo.com/a2',
+    'Confere o arquivo boleto.pdf da pasta Downloads.': 'conferir arquivo boleto.pdf',
+    'Busca nas experiências sobre impressora.': 'buscar experiencia impressora',
 }
+
+# Conversa comum em que a v114 sugeria um comando sem motivo (frases escritas para este teste).
+CONVERSAS = (
+    'Agora em português', 'Melhore essa foto', 'E agora?', 'Quanto tempo dura o presunto?',
+    'Qual é a diferença?', 'Agora faça o passo a passo com os nossos dados', 'Quais outros textos falam sobre o mesmo tema?',
+)
 
 
 class TestSugestor(unittest.TestCase):
@@ -43,6 +60,27 @@ class TestSugestor(unittest.TestCase):
     def test_frases_fixas(self):
         for frase, esperado in FIXAS.items():
             self.assertEqual(self.s.sugerir(frase), esperado, frase)
+
+    def test_frases_fixas_cobrem_todos_os_comandos(self):
+        cobertos = {c for c in teia_sugestao.COMANDOS_SUGERIDOS for r in FIXAS.values() if r and (r + ' ').startswith(c + ' ')}
+        self.assertEqual(cobertos, set(teia_sugestao.COMANDOS_SUGERIDOS))
+
+    def test_conversa_comum_nao_sugere(self):
+        for frase in CONVERSAS:
+            self.assertIsNone(self.s.sugerir(frase), frase)
+
+    def test_a_nota_so_recusa(self):
+        self.s.sugerir('Bom dia!')
+        m = self.s._leitor
+        for frase in (*FIXAS, *CONVERSAS):
+            self.assertIn(m.interpretar(frase), (None, m.leitor.interpretar(frase)))
+        self.assertTrue(any(m.leitor.interpretar(f) not in (None, 'conversa') for f in CONVERSAS))
+
+    def test_tabela_de_palavras(self):
+        c = teia_palavras.contagens()
+        self.assertEqual(sum(len(t.split(' ')) for _, t in teia_palavras.GRUPOS), len(c))
+        self.assertTrue(all(r and len(r) <= teia_sugestao.RAIZ and n >= 2 for r, n in c.items()))
+        self.assertLessEqual(sum(c.values()), teia_palavras.TOTAL)
 
     def test_entradas_estranhas_nao_sugerem(self):
         for entrada in (None, '', '   ', 42, 'a' * (teia_sugestao.MAX_FRASE + 1),
@@ -63,7 +101,7 @@ class TestSugestor(unittest.TestCase):
             arvore = ast.parse(arquivo.read())
         importados = {a.name.split('.')[0] for n in ast.walk(arvore) if isinstance(n, ast.Import) for a in n.names}
         importados |= {n.module.split('.')[0] for n in ast.walk(arvore) if isinstance(n, ast.ImportFrom)}
-        self.assertEqual(importados, {'collections', 'fractions'})
+        self.assertEqual(importados, {'collections', 'fractions', 'math', 'unicodedata', 'teia_palavras'})
         chamadas = {n.func.id for n in ast.walk(arvore) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
         self.assertNotIn('open', chamadas)
 

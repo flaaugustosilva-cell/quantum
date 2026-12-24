@@ -533,7 +533,7 @@ MODULOS_RAIZ = (
     "limpeza_texto", "main", "melhorias", "memory", "modelos_experimentais", "modo_automatico", "notas",
     "observar_tela", "orchestrator", "percepcao", "percepcao_audio", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",
     "provedores", "reaproveitamento_casos", "registro_casos", "registro_medidas", "registro_pedidos", "registro_rotas",
-    "relevancia", "seguranca_pc", "sempre_disponivel", "sintese_nuvem", "sugestao_frase", "teia_sugestao", "texto_pagina", "trava_execucao", "triagem_link", "verifier", "web_search",
+    "relevancia", "seguranca_pc", "sempre_disponivel", "sintese_nuvem", "sugestao_frase", "teia_palavras", "teia_sugestao", "texto_pagina", "trava_execucao", "triagem_link", "verifier", "web_search",
 )
 _PADRAO_ARQUIVO_CODIGO = re.compile(r"\.(?:py|pyw|ps1)\b", re.IGNORECASE)
 _PADRAO_MODULO_CODIGO = re.compile(

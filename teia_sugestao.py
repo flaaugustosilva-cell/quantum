@@ -1,9 +1,13 @@
-"""Sugestão de comando pela TEIA (v113): o QUANTUM mostra o comando que a TEIA entende num pedido.
+"""Sugestão de comando pela TEIA (v113 e v121): o QUANTUM mostra o comando que a TEIA entende num pedido.
 
 Cópia, sem mudança de lógica, do leitor aprovado na v114 da TEIA (`teia/teia1140.py`, que usa
 `teia1110.py` e `teia1060.py`). O QUANTUM não importa a pasta `teia/` (regra da auditoria do código);
 por isso o código vem copiado aqui e passa por todas as regras do QUANTUM. O teste
 `tests/test_teia_sugestao.py` confere a cópia em frases fixas.
+
+Desde a v121 (`teia/teia1210.py`, também copiado), cada sugestão recebe uma nota contra o português comum
+(`teia_palavras.py`); nota baixa vira silêncio. Em 1.716 frases de conversa, as sugestões sem motivo caíram
+de 163 para 9. A nota só recusa: nunca troca o comando lido.
 
 Só sugere: nunca executa nada, não grava nada e não usa rede nem modelo. Fica desligado até o
 comando `teia ligado` e vale só na sessão. O treino são as 200 frases sintéticas abaixo (as mesmas
@@ -11,6 +15,10 @@ da medição da v114, semente "quantum"); nada vem dos dados do Flavio.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction
+import math
+import unicodedata
+
+import teia_palavras
 
 
 DIGITOS = '0123456789'
@@ -535,6 +543,61 @@ TREINO = (
     ('Abre e lê o link https://exemplo.com/artigo860', 'ler https://exemplo.com/artigo860'),
 )
 
+RAIZ = 5        # letras que bastam para reconhecer a mesma palavra ("propõe" e "propõem")
+BANAL = 4.0     # raridade (em dobros) que não pesa contra
+ESTRANHA = 0.3  # peso das palavras que o comando nunca usou
+LIMITE = 19.0   # nota mínima para sugerir
+
+
+def raiz(palavra):
+    p = unicodedata.normalize('NFD', _baixo(palavra))
+    return ''.join(c for c in p if not unicodedata.combining(c))[:RAIZ]
+
+
+class Cuidadoso:
+    """O leitor da v114 com a nota da v121 em cima: palavra rara que o comando já usou soma, e palavra rara
+    que ele nunca usou desconta."""
+
+    def __init__(self, pares, limite=LIMITE):
+        self.leitor, self.limite = Leitor(pares), limite
+        self.comum = teia_palavras.contagens()
+        self.nomes = self.leitor._nomes(pares)
+        self.gerais = {raiz(p) for p in self.leitor.gerais}
+        self.frases, self.usos = Counter(), defaultdict(Counter)
+        for frase, alvo in pares:
+            comando, arg = self.leitor._separar(alvo, self.nomes)
+            self.frases[comando] += 1
+            self.usos[comando].update(self._fora(frase, arg))
+
+    def raridade(self, r):
+        """Em dobros: 10 quer dizer uma vez em cada mil palavras."""
+        return -math.log2((self.comum.get(r, 0) + 0.5) / (teia_palavras.TOTAL + 1))
+
+    def _fora(self, frase, arg):
+        """As raízes das palavras que não fazem parte do argumento."""
+        ps = palavras(frase)
+        i = self.leitor._achar(ps, arg) if arg else None
+        n = len(palavras(arg)) if i is not None else 0
+        return {raiz(p) for k, (p, _) in enumerate(ps) if not (i is not None and i <= k < i + n)}
+
+    def nota(self, frase, comando, arg):
+        usos, n, soma = self.usos[comando], self.frases[comando], 0.0
+        for r in sorted(self._fora(frase, arg)):
+            raro = self.raridade(r)
+            if usos[r]:
+                soma += max(0.0, raro + math.log2(usos[r] / n))
+            elif r not in self.gerais:
+                soma -= ESTRANHA * max(0.0, raro - BANAL)
+        return soma
+
+    def interpretar(self, frase):
+        """O comando pedido, 'conversa', ou None ("não sei")."""
+        r = self.leitor.interpretar(frase)
+        if r is None or r == CONVERSA:
+            return r
+        return r if self.nota(frase, *self.leitor._separar(r, self.nomes)) >= self.limite else None
+
+
 COMANDOS_SUGERIDOS = frozenset({
     'sistema', 'status', 'versao', 'ajuda', 'seguranca', 'auditar codigo', 'propor melhorias', 'fatos',
     'provedores', 'audio', 'pesquisar', 'wikipedia', 'artigos', 'cve', 'ler', 'checar link',
@@ -544,7 +607,7 @@ MAX_FRASE = 300
 
 
 class Sugestor:
-    """Aprende com TREINO na primeira consulta (cerca de 10 ms) e sugere um comando ou nada."""
+    """Aprende com TREINO na primeira consulta (cerca de 15 ms) e sugere um comando ou nada."""
 
     def __init__(self, pares=TREINO):
         self._pares = pares
@@ -558,7 +621,7 @@ class Sugestor:
         if not isinstance(frase, str) or not frase.strip() or len(frase) > MAX_FRASE:
             return None
         if self._leitor is None:
-            self._leitor = Leitor(list(self._pares))
+            self._leitor = Cuidadoso(list(self._pares))
         try:
             resposta = self._leitor.interpretar(frase.strip())
         except (ArithmeticError, ValueError):

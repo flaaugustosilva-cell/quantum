@@ -1,5 +1,6 @@
 """Prova da v127. Em teia/: python -B auditoria127/avaliar.py PASTA_UD FRASES_PRIVADAS.txt > auditoria127/bruto.json
 
+Segunda tentativa: prova escrita e modelos de frase novos (`pedidos2.txt`, `modelos2.py`).
 As frases do Flavio só entram como contagem: nenhuma vai para o resultado.
 """
 import gzip
@@ -14,6 +15,8 @@ from time import perf_counter
 AQUI = Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI.parent), str(AQUI.parent / 'auditoria114')]
 from cortesia import Instancia  # noqa: E402
+sys.path.insert(0, str(AQUI))
+from modelos2 import CORTESIA3, RETIDAS4  # noqa: E402
 import teia1210  # noqa: E402
 import teia1270  # noqa: E402
 from teia1110 import CONVERSA  # noqa: E402
@@ -48,7 +51,7 @@ def contar(m, teste):
 
 
 def lote(i):
-    inst = Instancia(f'{SHA}:{i}')
+    inst = Instancia(f'{SHA}:{i}', modelos=RETIDAS4, cortesia=CORTESIA3)
     par, teste = treinar(inst), inst.teste()
     return [contar(m, teste) for m in par]
 
@@ -61,7 +64,7 @@ def principal():
     conversas = {'flavio': flavio, 'openassistant_teste': TEXTOS['conversa']['teste'], 'massive_teste': TEXTOS['massive']['teste']}
     falsas = {k: dict(frases=len(v), **{n: sum(m.interpretar(f) not in (None, CONVERSA) for f in v) for n, m in par.items()})
               for k, v in conversas.items()}
-    with open(AQUI / 'pedidos.txt', encoding='utf-8') as a:
+    with open(AQUI / 'pedidos2.txt', encoding='utf-8') as a:
         pedidos = [tuple(reversed(x.rstrip('\n').split('\t'))) for x in a]
     escritos = {n: contar(m, pedidos) for n, m in par.items()}
     outras = [(f, a, r) for f, a in pedidos if (r := v127.interpretar(f)) != a]
@@ -74,7 +77,7 @@ def principal():
         v127.interpretar(f)
         tempos.append((perf_counter() - t) * 1e3)
     s = v127.segundo
-    guardado = [sorted(v121.fundo.conta.items()), sorted(s.pesos.items()), sorted(s.fundo.items()),
+    guardado = [sorted(v121.fundo.conta.items()), sorted(s.pesos.items()), sorted(s.fundo.items()), sorted(s.caudas),
                 sorted((c, sorted(m.items())) for c, m in s.moldura.items()), Instancia('quantum').treino]
     custo = dict(modelo_bytes=len(gzip.compress(json.dumps(guardado, ensure_ascii=False).encode(), mtime=0)),
                  resposta_ms_p95=sorted(tempos)[int(len(tempos) * .95)])

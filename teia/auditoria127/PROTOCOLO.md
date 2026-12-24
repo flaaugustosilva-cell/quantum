@@ -33,3 +33,15 @@ treino e dev dos textos. Não pode usar: `pedidos.txt` desta pasta, as frases do
 
 **Limite conhecido:** os pedidos são do Claude, não do Flavio. Só a coleta no QUANTUM dará a prova real.
 Chance estimada antes de começar: 50% a 70%.
+
+## Segunda tentativa (escrita antes de rodar a prova nova)
+O 1º candidato reprovou (`candidato1/`): 73 pedidos certos contra 55 da v121, mas 4 errados (até 3), 100
+erros em 1.800 nos lotes (até 18) e 21 sugestões à toa em 2.930 do MASSIVE (até 14). Quase todos os erros
+eram no argumento: cortesia no fim ("de novo") ou palavra que é moldura de outro comando ("memória").
+
+O que mudou: a TEIA aprende dos textos públicos quais fins de frase servem para qualquer assunto; só a
+moldura do próprio comando pesa contra o argumento; e o leitor novo pode recusar a resposta da v121.
+Os 114 pedidos já abertos viraram desenvolvimento.
+
+Prova nova: `pedidos2.txt` (114) e lotes com `modelos2.py` (frases e cortesias novas). As frases do Flavio, o
+OpenAssistant e o MASSIVE de teste são os mesmos; só os totais tinham sido vistos. **Portões iguais.**

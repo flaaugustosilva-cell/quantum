@@ -24,6 +24,9 @@ LIMITE = -2.5     # nota mínima do segundo leitor; escolhida nas frases de dese
 ENTRE_COMANDOS = 1.5  # peso da folga sobre o segundo comando mais provável
 COMUM = 8.0       # raridade (em dobros) abaixo da qual a palavra sai do começo do argumento
 PASSADAS = 12
+GERAL = 5         # palavra de tantos comandos diferentes é moldura de todos
+CAUDA = 8         # um fim de frase é geral quando vem depois de tantas palavras diferentes
+VETO = -8.5       # abaixo desta nota, a resposta da v121 também é recusada
 VARIACOES = 6     # cópias de cada pedido com argumento, com argumentos sorteados
 PESO = 4.0        # quanto um pedido pesa mais que uma frase de conversa
 FREIO = 2e-5
@@ -78,6 +81,9 @@ class Leitor:
             if tipo(ps[i][0]) is None:
                 exemplos += [(frase.replace(arg, self.sorteio.choice(trechos), 1), comando) for _ in range(VARIACOES)]
         self.sem_argumento -= self.com_argumento
+        donos = Counter(m for c in self.moldura if c != CONVERSA for m in self.moldura[c])
+        self.gerais = Counter({m: n for m, n in donos.items() if n >= GERAL})
+        self.caudas = self._caudas(conversa)
         self.vocab = {m for c in self.moldura if c != CONVERSA for m in self.moldura[c]}
         self.classes = sorted({c for _, c in exemplos} | {CONVERSA})
         self._treinar(exemplos + [(f, CONVERSA) for f in conversa])
@@ -91,6 +97,18 @@ class Leitor:
                 i = self.sorteio.randrange(len(ps) - n + 1)
                 saida.append(' '.join(ps[i:i + n]))
         return saida
+
+    def _caudas(self, conversa):
+        """Fins de frase que servem para qualquer assunto ("de novo", "pra mim", "agora")."""
+        antes, vezes = defaultdict(set), Counter()
+        for f in conversa:
+            ps = [p.lower() for p, _ in palavras(f)]
+            for n in (1, 2, 3):
+                if len(ps) > n + 1:
+                    antes[' '.join(ps[-n:])].add(ps[-n - 1])
+                vezes.update(' '.join(ps[i:i + n]) for i in range(len(ps) - n + 1))
+        return {t for t, a in antes.items() if len(a) >= CAUDA and len(a) >= .2 * vezes[t]
+                and all(self._raro(p) < 10 for p in t.split())}
 
     def _sinais(self, frase):
         ms = [marca(p) for p, _ in palavras(frase)]
@@ -140,9 +158,9 @@ class Leitor:
             achados = [i for i, (p, _) in enumerate(ps) if tipo(p) == esperado]
             return (achados[0], achados[0] + 1) if len(achados) == 1 else None
         mold, n_mold = self.moldura[comando], sum(self.moldura[comando].values())
-        geral = self.geral
-        n_geral = sum(geral.values())
-        fora = [math.log(.6 * mold[m] / n_mold + .3 * geral[m] / n_geral + .1 * (self.fundo[m] + .1) / (self.total + 1e4))
+        n_geral = sum(self.gerais.values())
+        # Depois da palavra que anuncia o argumento ("sobre"), só a moldura deste comando pesa contra.
+        fora = [math.log(.8 * mold[m] / n_mold + .1 * self.gerais[m] / n_geral + .1 * (self.fundo[m] + .1) / (self.total + 1e4))
                 for m in ms]
         dentro = [math.log((self.fundo[m] + .5) / (self.total + 1e4)) for m in ms]
         antes, n_antes = self.antes[comando], sum(self.antes[comando].values())
@@ -159,23 +177,17 @@ class Leitor:
                     break   # o argumento não atravessa pontuação
         return melhor
 
-    @property
-    def geral(self):
-        if not hasattr(self, '_geral'):
-            self._geral = Counter()
-            for c, m in self.moldura.items():
-                if c != CONVERSA:
-                    self._geral.update(m)
-        return self._geral
-
     def _raro(self, palavra):
         """Raridade em dobros: 10 quer dizer uma vez em cada mil palavras."""
         return -math.log2((self.fundo[marca(palavra)] + .5) / (self.total + 1))
 
     def _aparar(self, ps, i, j):
-        """Tira do começo do argumento as palavras comuns demais ("com", "de")."""
+        """Tira as palavras comuns do começo ("com") e os fins de frase que servem para tudo ("de novo")."""
         while j - i > 1 and self._raro(ps[i][0]) < COMUM:
             i += 1
+        for n in (3, 2, 1):
+            if j - i > n and ' '.join(p.lower() for p, _ in ps[j - n:j]) in self.caudas:
+                j -= n
         return i, j
 
     def ler(self, frase):
@@ -205,7 +217,8 @@ class Leitor:
 
 
 class Dupla:
-    """O leitor cuidadoso da v121 responde primeiro; quando ele não sabe, este tenta."""
+    """O leitor cuidadoso da v121 responde primeiro; quando ele não sabe, este tenta. E este recusa o
+    que a v121 disser de uma frase que é conversa quase certa."""
 
     def __init__(self, pares, conversa, fundo):
         self.primeiro = Cuidadoso(pares, fundo)
@@ -213,4 +226,6 @@ class Dupla:
 
     def interpretar(self, frase):
         r = self.primeiro.interpretar(frase)
-        return r if r is not None and r != CONVERSA else self.segundo.interpretar(frase)
+        if r is None or r == CONVERSA:
+            return self.segundo.interpretar(frase)
+        return r if self.segundo.ler(frase)[2] > VETO else None

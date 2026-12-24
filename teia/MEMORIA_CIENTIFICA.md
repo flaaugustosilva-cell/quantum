@@ -140,3 +140,7 @@ v121 (Era II): cada sugestão ganha uma nota contra o português comum. Aprovada
 v124 e v125 (Era II): resposta escrita de três partes em relatos reais de loja. Negativas por um portão (70,9% e 74,4%; regra simples 58,1%). Lição: separar o percebido do concluído se aprende com poucos exemplos (95%); sugerir outra causa exige conhecimento do mundo, e 74 causas escritas à mão não bastam.
 
 Revisão externa da v123: uma regra de palavras montada depois quase empata na prova A. No teste que quebra a pista, a v123 fez 30 de 40 e a regra 8. Lição: toda prova precisa de itens em que a pista fácil dá a resposta errada.
+
+v127 (Era II): treinar com conversa de verdade junto dos pedidos sobe de 64 para 85 acertos em 114, quase sem sugestão à toa. Negativa: o limite do argumento ("logo", "agora", "pra mim") continua frágil. Lição: medir comando e argumento separados.
+
+v126 (Era II): contar palavras que andam juntas em 300 mil histórias dá até 58% no COPA em pt-BR. Negativa, prova guardada. Lição: coocorrência mostra assunto, não causa; faltam exemplos que digam também o que não é a causa.

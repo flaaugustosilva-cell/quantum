@@ -135,3 +135,8 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 - v121 (23/12/2026): aprovada; sugestões de comando sem motivo caem de 163 para 9 em 1.716 frases reais. Falta medir com pedidos reais ao QUANTUM. [Relatório](auditoria121/RELATORIO.md).
 - v124 (23/12/2026): negativa; escreve o que foi percebido, o que foi concluído e outra possibilidade: 70,9% dos pontos (regra simples 58,1%), mas causa sem sentido em 35%. [Relatório](auditoria124/RELATORIO.md).
 - v125 (23/12/2026): negativa; 74,4% (regra simples 58,1%), causa sem sentido em 12,5%, boa causa só em 35%. Duas negativas seguidas: a frente para. [Relatório](auditoria125/RELATORIO.md).
+
+### v126 e v127: textos livres novos (cartão de 24/12/2026)
+
+- v127 (24/12/2026): negativa nas 2 tentativas; entende 85 de 114 pedidos (v121: 64), mas erra onde começa e termina o assunto. [Relatório](auditoria127/RELATORIO.md).
+- v126 (24/12/2026): negativa; causas aprendidas de histórias, até 58% no desenvolvimento (mínimo 60%); prova não aberta. Duas negativas seguidas: a frente para. [Relatório](auditoria126/RELATORIO.md).

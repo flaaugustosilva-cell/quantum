@@ -1,0 +1,202 @@
+{
+ "sha256": "e939ea9bf22baeb063d31cbf14cc9682ed93fabe58f88abe5763f3307999341a",
+ "falsas": {
+  "flavio": {
+   "frases": 1716,
+   "v121": 9,
+   "v127": 10
+  },
+  "openassistant_teste": {
+   "frases": 483,
+   "v121": 0,
+   "v127": 0
+  },
+  "massive_teste": {
+   "frases": 2930,
+   "v121": 13,
+   "v127": 17
+  }
+ },
+ "escritos": {
+  "v121": {
+   "certas": 64,
+   "erradas": 0,
+   "nao_sei": 50
+  },
+  "v127": {
+   "certas": 85,
+   "erradas": 2,
+   "nao_sei": 27
+  }
+ },
+ "pedidos_nao_certos": [
+  [
+   "Ainda cabe coisa no disco do PC?",
+   "sistema",
+   null
+  ],
+  [
+   "Vê o uso do processador aí",
+   "sistema",
+   null
+  ],
+  [
+   "Preciso saber se o disco tá enchendo",
+   "sistema",
+   null
+  ],
+  [
+   "Preciso saber qual versão eu tenho",
+   "versao",
+   null
+  ],
+  [
+   "O que dá pra pedir pra você?",
+   "ajuda",
+   null
+  ],
+  [
+   "Confere se o firewall tá ligado",
+   "seguranca",
+   null
+  ],
+  [
+   "Me diz se o Windows tá seguro",
+   "seguranca",
+   null
+  ],
+  [
+   "Revisa seu próprio código e vê se tem erro",
+   "auditar codigo",
+   null
+  ],
+  [
+   "Propõe algumas melhorias pra mim ver",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Pensa em melhorias pro Quantum",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Quais são as suas sugestões de melhoria?",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Me dá propostas de melhorias do sistema Quantum",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Tem algo errado com o áudio, dá uma olhada",
+   "audio",
+   null
+  ],
+  [
+   "Quero ver Chiquinha Gonzaga na Wikipédia",
+   "wikipedia Chiquinha Gonzaga",
+   "wikipedia Quero ver Chiquinha Gonzaga"
+  ],
+  [
+   "Explica a falha CVE-2017-0144",
+   "cve CVE-2017-0144",
+   null
+  ],
+  [
+   "O que é CVE-2021-34527?",
+   "cve CVE-2021-34527",
+   null
+  ],
+  [
+   "Quero saber da vulnerabilidade CVE-2014-0160",
+   "cve CVE-2014-0160",
+   null
+  ],
+  [
+   "A CVE-2023-38831 é grave?",
+   "cve CVE-2023-38831",
+   null
+  ],
+  [
+   "Me dá os detalhes da CVE-2016-5195",
+   "cve CVE-2016-5195",
+   null
+  ],
+  [
+   "Lê a matéria https://revista.exemplo.org/luz",
+   "ler https://revista.exemplo.org/luz",
+   null
+  ],
+  [
+   "Pode ler esse site? https://ciencia.exemplo.org/b2",
+   "ler https://ciencia.exemplo.org/b2",
+   null
+  ],
+  [
+   "Me lê o que tem em https://receita.exemplo.org/pao",
+   "ler https://receita.exemplo.org/pao",
+   null
+  ],
+  [
+   "Tenho medo desse link, checa aí: https://vaga.exemplo.net/rh",
+   "checar link https://vaga.exemplo.net/rh",
+   null
+  ],
+  [
+   "Chegou por SMS, é golpe? https://entrega.exemplo.net/s",
+   "checar link https://entrega.exemplo.net/s",
+   null
+  ],
+  [
+   "Esse arquivo driver.exe tem vírus?",
+   "conferir arquivo driver.exe",
+   null
+  ],
+  [
+   "Vê se o arquivo fatura.pdf é seguro",
+   "conferir arquivo fatura.pdf",
+   null
+  ],
+  [
+   "Analisa o arquivo foto9.jpg que me mandaram",
+   "conferir arquivo foto9.jpg",
+   null
+  ],
+  [
+   "Vê as experiências sobre Python",
+   "buscar experiencia Python",
+   null
+  ],
+  [
+   "Já aconteceu tela preta antes? Busca nas experiências",
+   "buscar experiencia tela preta",
+   "buscar experiencia aconteceu tela preta antes"
+  ]
+ ],
+ "lotes": {
+  "v121": {
+   "certas": 1035,
+   "erradas": 23,
+   "nao_sei": 742
+  },
+  "v127": {
+   "certas": 1199,
+   "erradas": 47,
+   "nao_sei": 554
+  }
+ },
+ "custo": {
+  "modelo_bytes": 80546,
+  "resposta_ms_p95": 0.4709379999212615
+ },
+ "portoes": {
+  "1_pedidos_12_a_mais_ate_3_errados": true,
+  "2_conversa_do_flavio_ate_1": true,
+  "3_textos_publicos": false,
+  "4_lotes": false,
+  "5_custo": true
+ }
+}

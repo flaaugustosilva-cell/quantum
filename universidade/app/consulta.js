@@ -549,6 +549,16 @@
   window.addEventListener('storage', e => {
     if (e.key === CHAVE_PONTE || e.key === null) { reiniciar(); ajustarModo('aulas'); }
   });
+  // 23/12/2026: dado pessoal evidente no que vai sair. Não bloqueia: mostra a prévia, mesmo com "Não perguntar de novo".
+  // Expressões do PC (_REGRAS_CONSULTA_EXTERNA, em privacidade.py), mais senha curta e código de confirmação.
+  const PESSOAIS = [
+    ['uma senha ou chave', /(?<![\w-])(?:gsk_|tvly-|sk-|jina_|ghp_|github_pat_|aiza)[\w-]{8,}|(?<![\p{L}-])(?:senha|password|passwd|pin|api[ _-]?key|secret)\s*[:=]\s*\S+|(?<![\p{L}-])(?:senha|password|passwd|pin)(?:\s+[^\s\d]{1,12}){0,3}\s+(?:(?=\S*\d)\S{4,}|(?=\S*[_@#$%&*!?]\S)\S{6,})|(?<![\p{L}-])(?:chave|token)\s*[:=]\s*(?=\S*\d)\S{4,}/iu],
+    ['um código de confirmação', /(?:seu\s+c[oó]digo|c[oó]digo\s+(?:de\s+|do\s+)?(?:seguran|verifica|confirma|acesso|whatsapp))[^\d\n]{0,40}\d{3}[ -]?\d{1,5}(?!\d)/iu],
+    ['um e-mail', /(?<![\w.%+-])[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/u],
+    ['um telefone', /(?<![\d.,])(?:\+?55[\s.-]?\(?0?[1-9]{2}\)?[\s.-]?(?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|\(0?[1-9]{2}\)[\s.-]?(?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|0?[1-9]{2}[\s.-](?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|0?[1-9]{2}9\d{8}|9[\s.]?\d{4}-\d{4})(?![\d,]|\.\d)/u],
+    ['um CPF', /(?<![\d.,])\d{3}[.\s]?\d{3}[.\s]?\d{3}[-.\s]?\d{2}(?![\d,]|\.\d)/u],
+  ];
+  const dadoPessoal = t => (PESSOAIS.find(([, r]) => r.test(String(t || '').replace(/\p{Pd}|\u2212/gu, '-'))) || [''])[0];
   function prepararIA(texto, trechoEscolhido, intencao, sempreMostrar) {
     // MAPII: em "Revisar (sem consultar)" a IA fica pausada para a resposta valer como evidência independente.
     if (emAvaliacao) { mostrar(texto,'eu'); return mostrar('Durante "Revisar (sem consultar)", a IA fica pausada: responda primeiro, sem consulta. Depois de registrar, a IA pode ajudar a entender.','aviso'); }
@@ -558,15 +568,18 @@
     if (!destino) return ajustarModo(temAulas ? 'aulas' : 'ia');
     const pedido = montarPedido(texto, trechoEscolhido, intencao);
     envioPendente = { pedido, texto, ponte: destino };
-    if (semPrevia && !sempreMostrar && !trechoEscolhido && !pedido.imagem) return enviarIA();
-    mostrarPrevia(destino.url, descrever(pedido, !!trechoEscolhido));
+    // As perguntas anteriores vão junto a cada envio: um dado já enviado volta a avisar enquanto estiver na conversa.
+    const antes = pedido.mensagens.slice(0, -1).filter(m => m.papel === 'estudante').map(m => dadoPessoal(m.texto)).find(Boolean);
+    const pessoal = dadoPessoal(texto) || dadoPessoal(trechoEscolhido) || (antes && antes + ' numa pergunta anterior, que vai junto') || '';
+    if (semPrevia && !sempreMostrar && !trechoEscolhido && !pedido.imagem && !pessoal) return enviarIA();
+    mostrarPrevia(destino.url, descrever(pedido, !!trechoEscolhido), pessoal);
     get('#previaSempre').checked = false; get('#enviar').textContent = 'Autorizar uma vez';
     get('#previa').hidden = false;
     // O foco vai para a folha, não para o botão: Enter segurado não pode autorizar sozinho.
     get('#previaTexto').scrollTop = 0; get('#folha').focus();
   }
   // O texto de descrever() continua inteiro; aqui ele só é dividido em "o que sai" e "o que fica".
-  function mostrarPrevia(url, texto) {
+  function mostrarPrevia(url, texto, pessoal) {
     const corte = texto.lastIndexOf('Não vai:'), nl = texto.indexOf('\n');
     const parte = (classe, titulo, corpo, nota) => {
       const d = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p');
@@ -574,7 +587,10 @@
       if (nota) { const n = document.createElement('small'); n.textContent = nota; d.append(n); }
       return d;
     };
-    get('#previaTexto').replaceChildren(
+    const aviso = document.createElement('p');
+    aviso.id = 'previaAviso'; aviso.className = 'sai'; aviso.setAttribute('role', 'alert');
+    aviso.textContent = 'Atenção: o que vai sair parece ter ' + pessoal + '. ' + (/ que vai junto$/.test(pessoal) ? 'Para não enviar de novo, cancele e comece uma conversa nova.' : 'Se não for preciso, cancele e tire antes de enviar.');
+    get('#previaTexto').replaceChildren(...(pessoal ? [aviso] : []),
       parte('sai', 'Vai sair do aparelho', texto.slice(nl + 1, corte).trim(), 'Para: Groq, pela sua ponte (' + url + ')'),
       parte('fica', 'Fica só com você', texto.slice(corte)));
   }

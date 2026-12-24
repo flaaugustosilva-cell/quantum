@@ -41,6 +41,26 @@ for (const lingua of ['en', 'zh']) {
   }));
 }
 
+test('mandarim, primeira unidade: revisão e pontos fracos não pedem escrita; a segunda unidade e o inglês pedem', () => com(async p => {
+  const escrita = () => p.evaluate(() => {
+    const t = window.__trilha, us = t.unidades(), pede = l => l.some(e => e.tipo === 'ditado' || e.tipo === 'digitar');
+    const revisao = u => u.licoes.find(x => x.tipo === 'revisao').key;
+    const conta = f => Array.from({ length: 30 }, f).filter(pede).length;
+    const primeira = us[0].palavras, outras = [...new Set(us.slice(1).flatMap(u => u.palavras))].filter(id => !primeira.includes(id));
+    const fracos = ids => { const L = window.__trilingua.state.targetLang; t.P[L].erros = Object.fromEntries(ids.slice(0, 6).map(id => [id, 1])); const n = conta(() => t.pontosFracos()); t.P[L].erros = {}; return n; };
+    const tamanho = t.montarLicao(revisao(us[0])).length;
+    return { r1: conta(() => t.montarLicao(revisao(us[0]))), r2: conta(() => t.montarLicao(revisao(us[1]))), f1: fracos(primeira), f2: fracos(outras), palavras: [primeira.length, outras.length], tamanho };
+  });
+  await p.click('[data-up-lang="zh"]');
+  const zh = await escrita();
+  assert.ok(zh.palavras.every(n => n >= 6), 'o teste precisa de seis palavras de cada lado');
+  assert.deepEqual([zh.r1, zh.r2, zh.f1, zh.f2], [0, 30, 0, 30]);
+  assert.ok(zh.tamanho >= 8, 'a revisão não encolheu');
+  await p.click('[data-up-lang="en"]');
+  const en = await escrita();
+  assert.deepEqual([en.r1, en.r2, en.f1, en.f2], [30, 30, 30, 30]);
+}));
+
 test('fim da lição: erro só de frase não promete pontos fracos; a tela de conhecer não conta como acerto', () => com(async p => {
   await p.click('[data-up-lang="en"]');
   const fim = async item => {

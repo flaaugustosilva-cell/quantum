@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## Mandarim: a revisão da primeira unidade não pede mais escrita (24/12/2026)
+
+- Na primeira unidade, a **Revisão** e o treino de **pontos fracos** trocam escrever pinyin com tons por ouvir e reconhecer: as lições
+  dessa unidade ainda não treinam essa escrita. Das unidades seguintes em diante, e no inglês, nada muda.
+- A aba **Revisar** continua misturando som, fala e escrita. Formato dos dados: não mudou.
+
 ## Idiomas: conhecer a palavra antes de praticar (23/12/2026)
 
 - **Cada lição nova começa mostrando as palavras**, com som, escrita e significado, sem valer nota. Só depois vêm as perguntas.

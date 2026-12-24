@@ -91,8 +91,14 @@
     const L = lang();
     return { tipo: 'falar', item: 'f:' + f.id, enunciado: `Fale em ${nomeL(L)}`, grande: f.text, sub: (L === 'zh' && f.pinyin ? f.pinyin + ' · ' : '') + f.pt, audio: f.text, certa: f.text, fala: f.text, pron: pronFrase(f, L) };
   }
+  // Mandarim, primeira unidade: ainda não pede escrever pinyin com tons (nas lições, na revisão e nos pontos fracos);
+  // no lugar, ouvir e reconhecer. As lições das unidades seguintes pedem a escrita, também das palavras que se repetem.
+  const SEM_ESCRITA = { ditado: 'escuta', digitar: 'reverso' };
+  const trocarEscrita = (comeco, tipo) => (comeco && lang() === 'zh' && SEM_ESCRITA[tipo]) || tipo;
   function montarLicao(us, x) {
     const L = lang(), ex = [];
+    const comeco = us[0].licoes.some(y => y.key === x.key);
+    const exEscrita = (id, tipo) => exPalavra(id, x.ids, trocarEscrita(comeco, tipo));
     const fracos = id => (P[L].erros[id] || 0);
     if (x.tipo === 'palavras') {
       x.ids.forEach(id => ex.push(exPalavra(id, x.ids, 'escolha')));
@@ -101,10 +107,8 @@
       else pick(x.ids, 2).forEach(id => ex.push(exPalavra(id, x.ids, 'reverso')));
       ex.push(exPares(x.ids));
       ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, 'falar'));
-      // Mandarim, primeira unidade: ainda não pede escrever pinyin com tons; no lugar, ouvir e reconhecer.
-      const comeco = L === 'zh' && us[0].licoes.some(y => y.key === x.key);
-      ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, comeco ? 'escuta' : 'ditado'));
-      ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, comeco ? 'reverso' : 'digitar'));
+      ex.push(exEscrita(pick(x.ids, 1)[0], 'ditado'));
+      ex.push(exEscrita(pick(x.ids, 1)[0], 'digitar'));
     } else if (x.tipo === 'frases') {
       x.frases.forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFrase(f, us, 'montar')); });
       pick(x.frases, 2).forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFrase(f, us, 'ouvir-montar')); });
@@ -113,11 +117,11 @@
     } else { // revisão: prioriza o que você mais errou
       const ord = x.ids.slice().sort((a, b) => fracos(b) - fracos(a) || Math.random() - .5).slice(0, 6);
       const tipos = L === 'zh' ? ['escolha', 'escuta', 'tons', 'caractere', 'digitar', 'reverso'] : ['escolha', 'escuta', 'reverso', 'digitar', 'escolha', 'escuta'];
-      ord.forEach((id, i) => ex.push(exPalavra(id, x.ids, tipos[i % tipos.length])));
+      ord.forEach((id, i) => ex.push(exEscrita(id, tipos[i % tipos.length])));
       ex.push(exPares(x.ids));
       pick(x.frases || [], 2).forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFrase(f, us, 'montar')); });
       pick(x.frases || [], 1).forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFalarFrase(f)); });
-      ex.push(exPalavra(pick(ord, 1)[0], x.ids, 'ditado'));
+      ex.push(exEscrita(pick(ord, 1)[0], 'ditado'));
     }
     const lista = ex.filter(Boolean).filter(e => e.tipo !== 'falar' || !(P.semFalaAte > Date.now()));
     const fim = lista.filter(e => e.tipo === 'digitar' || e.tipo === 'ditado');
@@ -129,7 +133,7 @@
     const L = lang(), ids = Object.entries(P[L].erros).filter(([k, n]) => n > 0 && T.VOCAB[k] && T.VOCAB[k][L]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
     if (ids.length < 2) return null;
     const tipos = L === 'zh' ? ['escolha', 'tons', 'escuta', 'caractere', 'reverso', 'digitar'] : ['escolha', 'escuta', 'reverso', 'digitar', 'escolha', 'reverso'];
-    return ids.map((id, i) => exPalavra(id, ids, tipos[i % tipos.length])).filter(Boolean).concat(ids.length >= 3 ? [exPares(ids)] : []).filter(Boolean);
+    return ids.map((id, i) => exPalavra(id, ids, trocarEscrita(us[0].palavras.includes(id), tipos[i % tipos.length]))).filter(Boolean).concat(ids.length >= 3 ? [exPares(ids)] : []).filter(Boolean);
   }
 
   // ---------------------------------------------------------------- sessão
@@ -397,6 +401,6 @@
   main.addEventListener('keydown', ev => { if (T.state.activeTab === 'trilha' && S && ev.key === 'Enter' && ev.target.id === 'tl-in' && S.resposta.trim()) { ev.preventDefault(); verificar(); } });
 
   if (['listen', 'speak', 'write'].includes(T.state.activeTab)) T.state.activeTab = 'trilha';
-  window.__trilha = { VOLTAR, irTela, inicio, render: m => render(m), somarDia, testeFala: pct => resultadoFala({ pct, texto: '(teste)' }), sair: () => { S = null; G = null; }, get sessao() { return S; }, P, unidades, montarLicao: (key) => { const us = unidades(); const x = todasLicoes(us).find(y => y.key === key); return montarLicao(us, x); } };
+  window.__trilha = { VOLTAR, irTela, inicio, render: m => render(m), somarDia, testeFala: pct => resultadoFala({ pct, texto: '(teste)' }), sair: () => { S = null; G = null; }, get sessao() { return S; }, P, unidades, pontosFracos: () => licaoPontosFracos(unidades()), montarLicao: (key) => { const us = unidades(); const x = todasLicoes(us).find(y => y.key === key); return montarLicao(us, x); } };
   if (T.state.activeTab === 'trilha') T.renderMain();
 })();

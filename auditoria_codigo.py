@@ -672,8 +672,9 @@ _CTYPES_FUNCOES_ENTRADA = frozenset({
     "GetWindowThreadProcessId", "GetClassNameW",
 })
 _CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
-# Botões do guardião (24/12/2026; pedido do Flavio): `guardiao/janela_windows.py` só cria, desenha e lê a PRÓPRIA janela.
-# Nada que aperte tecla ou mouse, que leia o teclado, que ponha gancho ou que mexa na janela de outro programa.
+# Botões do guardião (24/12/2026; pedido do Flavio): `guardiao/janela_windows.py` cria, desenha e lê a própria janela.
+# A lista não tem nada que aperte tecla ou mouse, leia o teclado ou ponha gancho. Que `SetWindowPos`, `ShowWindow` e
+# `DestroyWindow` só recebam a própria janela quem confere é `tests/test_022h_botoes.py`.
 _CTYPES_FUNCOES_JANELA = frozenset({
     "SetProcessDPIAware", "GetSystemMetrics", "CreateWindowExW", "DestroyWindow", "IsWindow", "IsIconic", "ShowWindow",
     "SetWindowPos", "GetWindowRect", "GetClientRect", "ClientToScreen", "WindowFromPoint", "SetTimer", "GetMessageW",

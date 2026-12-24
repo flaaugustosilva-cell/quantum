@@ -1,6 +1,7 @@
 """Testes dos botões do guardião (guardiao/botoes.py e janela_windows.py; 24/12/2026). A janela é falsa: nenhum mouse,
 nenhuma tela. O Windows de verdade é conferido à parte (docs/item22h_botoes_guardiao.md)."""
 
+import ast
 import os
 import re
 import tempfile
@@ -30,6 +31,7 @@ class JanelaFalsa:
         self.onde = (0, 0, 800, 600)
         self.coberta = False
         self.desenha = True
+        self.inteira = True
         self.desenho = None
         self.pronto = None
         self.desenhos = 0
@@ -54,17 +56,20 @@ class JanelaFalsa:
     def lugar(self):
         return self.onde
 
-    def descoberto(self, x, y):
-        return not self.coberta
+    def descoberto(self, pontos):
+        return not (self.coberta(pontos) if callable(self.coberta) else self.coberta)
+
+    def cabe(self, linha):
+        return True
 
     def pede_desenho(self):
         return False
 
     def desenhar(self, desenho, pronto):
         if not self.desenha:
-            return False
+            return False, False
         self.desenho, self.pronto, self.desenhos = desenho, pronto, self.desenhos + 1
-        return True
+        return True, self.inteira
 
     def esperar(self):
         return self.eventos.pop(0) if self.eventos else ("fechou", 0, 0, "")
@@ -173,6 +178,7 @@ class TestAutorizar(Base):
                 self.clicar("autorizar", desce, sobe)
                 self.sem_resposta()
         self.assertIn("programa", self.recusas)
+        self.assertIn("não veio do seu mouse", self.janela.desenho.aviso)
         self.clicar("parar", "programa", "programa")
         self.assertEqual(self.resposta(), "")
         self.assertEqual(self.freios, [1])
@@ -222,7 +228,7 @@ class TestAutorizar(Base):
         self.assertEqual(self.resposta(), "s")
 
     def test_minimizada_ou_sem_desenho_nao_autoriza(self):
-        for defeito in ("onde", "desenha"):
+        for defeito in ("onde", "desenha", "inteira"):
             with self.subTest(defeito=defeito):
                 self.montar()
                 self.perguntar(SN)
@@ -232,6 +238,74 @@ class TestAutorizar(Base):
                 self.passar(5)
                 self.clicar("autorizar")
                 self.sem_resposta()
+                if defeito != "desenha":                     # recusar vale sempre que o botão está na tela
+                    self.clicar("recusar")
+                    self.assertEqual(self.resposta(), "nao")
+
+    def test_coberta_ainda_da_para_parar_e_recusar(self):
+        for acao, esperado in (("recusar", "nao"), ("parar", "")):
+            self.montar()
+            self.perguntar(SN)
+            self.janela.coberta = True
+            self.clicar(acao)
+            self.assertEqual(self.resposta(), esperado)
+
+    def test_texto_coberto_nao_autoriza(self):
+        self.montar()
+        self.perguntar(SN)
+        self.janela.coberta = lambda pontos: any(y < 60 for _x, y in pontos)      # só as primeiras linhas
+        self.passar(5)
+        self.passar(5)
+        self.clicar("autorizar")
+        self.sem_resposta()
+        self.assertIn("sem outra por cima", self.janela.desenho.aviso)
+
+    def test_sem_desenho_os_botoes_velhos_nao_valem(self):
+        self.montar()
+        lugar = self.meio("revogar tudo")
+        self.janela.desenha = False
+        self.perguntar(SN)
+        self.clicar(None, em=lugar)
+        self.assertEqual(self.comandos, [])
+        self.sem_resposta()
+
+    def test_linha_larga_demais_mostra_os_botoes_do_pedido(self):
+        self.montar()
+        self.janela.inteira = False
+        self.perguntar(SN)
+        self.clicar("recusar")
+        self.assertEqual(self.resposta(), "nao")
+        self.t._entregar(None, "nao")                        # sem pedido: não faz nada
+
+    def test_rolagem_de_programa_nao_conta(self):
+        self.montar()
+        self.perguntar("\n".join("linha %d" % i for i in range(60)) + "\nExecutar? (s/n): ")
+        antes = self.janela.desenho.linhas
+        for _ in range(10):
+            self.clicar("descer", "programa", "programa")
+        self.assertEqual(self.janela.desenho.linhas, antes)
+        self.janela.eventos = [("roda", 0, -500, "programa")]
+        self.t.laco()
+        self.assertEqual(self.t._rolagem, 0)
+
+    def test_roda_nao_pula_linhas(self):
+        self.montar()
+        self.perguntar("\n".join("linha %d" % i for i in range(60)) + "\nExecutar? (s/n): ")
+        self.t._rolar(500)
+        self.t._atualizar()
+        self.assertLess(self.t._rolagem, self.janela.desenho.visiveis)
+        self.t._rolagem = 10 ** 6                            # salto direto ao fim: as do meio não foram vistas
+        self.passar(5)
+        self.passar(5)
+        self.assertFalse(self.t._pronto(self.agora))
+
+    def test_clicar_sem_parar_nao_autoriza(self):
+        self.montar()
+        self.perguntar(SN)
+        for _ in range(10):
+            self.agora += 0.5
+            self.clicar("autorizar")
+        self.sem_resposta()
 
     def test_texto_longo_so_libera_depois_de_chegar_ao_fim(self):
         self.montar()
@@ -277,6 +351,29 @@ class TestAutorizar(Base):
 
 
 class TestLaco(Base):
+    def test_pedido_trocado_entre_o_desenho_e_o_clique(self):
+        self.montar()
+        primeiro = self.perguntar(SN)
+        self.passar(2)
+        x, y = self.meio("autorizar")
+        passos = iter(["desce", "sobe"])
+
+        def esperar():
+            tipo = next(passos, None)
+            if tipo == "sobe":                               # o pedido muda depois do último desenho
+                primeiro.set()
+                self.fio.join(5)
+                nova = B.T._Pergunta(SIM)
+                nova.mostrada_em = self.agora
+                self.t._pergunta = nova
+                self.nova = nova
+            return (tipo, x, y, "mao") if tipo else ("fechou", 0, 0, "")
+        self.janela.esperar = esperar
+        with mock.patch.object(self.t, "_clique", wraps=self.t._clique) as clique:
+            self.t.laco()
+        self.assertEqual([c.args[0] for c in clique.call_args_list], ["desce"])
+        self.assertEqual(self.nova.resposta, "")
+
     def test_clique_no_laco_e_janela_fechada(self):
         self.montar()
         self.perguntar(SN)
@@ -333,6 +430,15 @@ class TestComandos(Base):
 
 
 class TestDesenho(unittest.TestCase):
+    def test_quebrar_respeita_a_largura_da_letra_de_verdade(self):
+        linhas = B.quebrar("★" * 50, 40, cabe=lambda x: len(x) <= 13)
+        self.assertEqual("".join(linhas), "★" * 50)
+        self.assertTrue(all(len(x) <= 13 for x in linhas))
+
+    def test_letra_que_embaralha_a_linha_vira_codigo(self):
+        self.assertEqual(B.visivel("ação ⚠\ufe0f é"), "ação ⚠ é")
+        self.assertEqual(B.visivel("a\u05d0b\u0338"), "a<U+05D0>b<U+0338>")
+
     def test_quebrar_nao_perde_texto(self):
         for texto in ("a" * 95, "palavra " * 30, "https://exemplo/" + "x" * 80 + " fim", "漢字" * 40, "", "a\n\nb",
                       " " * 50 + "x"):
@@ -402,6 +508,19 @@ class TestInicio(unittest.TestCase):
         with mock.patch("builtins.print"):
             self.assertNotIsInstance(IG.criar_terminal(lambda: None, ("digitar",), JanelaFalsa()), B.TerminalBotoes)
 
+    def test_guardiao_liga_o_aviso_de_clique_a_auditoria(self):
+        terminal, guardiao = mock.Mock(), mock.Mock()
+        with mock.patch.object(IG, "montar", return_value=(guardiao, None)):
+            IG._atender(terminal, {})
+        terminal.ao_recusar_clique("programa")
+        guardiao._registrar.assert_called_with("clique_recusado", {"origem": "programa"})
+
+    def test_nenhum_terminal_sobra_na_conta_do_guardiao(self):
+        with open(os.path.join(RAIZ, "ferramentas", "guardiao-isolado.cmd"), encoding="utf-8") as f:
+            runas = [x for x in f if x.startswith("runas")]
+        self.assertEqual(len(runas), 1)
+        self.assertIn('"cmd /c ', runas[0])
+
     def test_clique_recusado_vai_para_a_auditoria(self):
         with tempfile.TemporaryDirectory() as tmp:
             aud = A.Auditoria(tmp)
@@ -426,6 +545,43 @@ class TestJanelaWindows(unittest.TestCase):
         for nome in sorted(proibidas):
             ruim = self.texto.replace("user32.MessageBeep(", "user32.%s(" % nome)
             self.assertFalse(AC._so_ctypes_estreito(ruim, None, "guardiao/janela_windows.py"), nome)
+
+    def esperar_com(self, mensagem, fonte, wparam=0):
+        """`esperar()` de verdade, com um Windows de mentira que entrega uma mensagem."""
+        import ctypes
+        from ctypes import wintypes
+        user32 = mock.Mock()
+
+        def entregar(ref, *_):
+            ref._obj.hWnd, ref._obj.message, ref._obj.wParam, ref._obj.lParam = 77, mensagem, wparam, (20 << 16) | 10
+            return 1
+
+        def origem(ref):
+            if fonte is None:
+                return 0
+            ref._obj[0], ref._obj[1] = fonte
+            return 1
+        user32.GetMessageW.side_effect = entregar
+        user32.GetCurrentInputMessageSource.side_effect = origem
+        janela = JW.JanelaWindows()
+        janela._janela = wintypes.HANDLE(77)
+        with mock.patch.object(JW, "_bibliotecas", return_value=(ctypes, wintypes, user32, mock.Mock())):
+            return janela.esperar()
+
+    def test_origem_de_cada_clique(self):
+        for fonte, esperada in (((2, 1), "mao"), ((16, 1), "mao"), ((4, 1), "toque"), ((8, 1), "toque"), ((0, 1), "toque"),
+                                ((2, 2), "programa"), ((16, 2), "programa"), ((2, 4), "sistema"), ((0, 0), "desconhecida"),
+                                (None, "desconhecida")):
+            with self.subTest(fonte=fonte):
+                self.assertEqual(self.esperar_com(0x201, fonte), ("desce", 10, 20, esperada))
+                self.assertEqual(self.esperar_com(0x202, fonte), ("sobe", 10, 20, esperada))
+                self.assertEqual(self.esperar_com(0x20A, fonte, 0xFF880000), ("roda", 0, -3, esperada))
+
+    def test_so_mexe_na_propria_janela(self):
+        for no in ast.walk(ast.parse(self.texto)):
+            if isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute) and no.func.attr in (
+                    "SetWindowPos", "ShowWindow", "DestroyWindow", "FlashWindow"):
+                self.assertEqual(ast.unparse(no.args[0]), "self._janela")
 
     def test_so_aparelho_de_verdade_e_mao(self):
         self.assertEqual([k for k, v in JW._ORIGENS.items() if v == B.ORIGEM_MAO], [1])    # IMO_HARDWARE

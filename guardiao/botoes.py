@@ -8,7 +8,8 @@ Este módulo decide; quem desenha e lê o mouse é `janela_windows.py`. O teclad
 Botão que AUTORIZA (ou delega) só vale se tudo isto for verdade:
 - o aperto e a soltura vieram de um aparelho de verdade, segundo o Windows (`origem == "mao"`). Clique simulado por
   programa (o `agir`, o Claude com controle da tela, um script) é recusado e registrado;
-- o pedido foi mostrado até o fim, e a tela está parada e descoberta há pelo menos `ATRASO_BOTAO_S`;
+- todas as linhas do pedido foram mostradas (só o mouse de verdade rola a tela), e a janela está parada e sem outra por cima
+  há pelo menos `ATRASO_BOTAO_S`;
 - o aperto e a soltura caíram no mesmo botão do mesmo pedido.
 Ação irreversível pede dois botões, em lugares trocados, no lugar da frase digitada.
 Botão que só PARA, recusa ou fecha aceita qualquer clique: recusar nunca é perigoso.
@@ -31,13 +32,14 @@ REDESENHO_S = 1.0          # com pedido aberto, a tela é refeita: apaga o que o
 MAX_HISTORICO = 400        # linhas
 MAX_RECUSAS_REGISTRADAS = 20
 ORIGEM_MAO = "mao"
-AVISO_CLIQUE = "Clique ignorado: veio de um programa, não do seu mouse (origem: %s). Nada foi autorizado."
+AVISO_CLIQUE = "Clique ignorado: não veio do seu mouse (origem: %s)."
+AVISO_S = 6.0              # por quanto tempo o aviso de clique ignorado fica na tela do pedido
 DELEGACOES_PRONTAS = ((1, 10), (7, 30))    # (dias, teto) oferecidos por botão
 
 Botao = namedtuple("Botao", "acao rotulo tipo so_mao")
 Pedido = namedtuple("Pedido", "corpo resposta rotulo passos")
 Tela = namedtuple("Tela", "chave texto fileiras")
-Desenho = namedtuple("Desenho", "linhas botoes total visiveis")
+Desenho = namedtuple("Desenho", "linhas botoes total visiveis aviso")
 
 SUBIR = Botao("subir", "▲ Subir", "comum", False)
 DESCER = Botao("descer", "▼ Descer", "comum", False)
@@ -67,8 +69,20 @@ def _largura(c):
     return 2 if unicodedata.east_asian_width(c) in "WF" or ord(c) > 0xFFFF else 1
 
 
-def quebrar(texto, colunas):
-    """Linhas de no máximo `colunas`, sem perder nenhum caractere visível: palavra comprida é partida, nunca cortada."""
+def visivel(texto):
+    """Letra que muda a ordem da linha (árabe, hebraico) ou se empilha nas vizinhas aparece como código: <U+05D0>."""
+    saida = []
+    for c in unicodedata.normalize("NFC", str(texto)):
+        if c in "\ufe0e\ufe0f":                 # só escolhe o desenho do emoji
+            continue
+        estranha = unicodedata.bidirectional(c) in ("R", "AL", "AN") or unicodedata.category(c) in ("Mn", "Me", "Mc")
+        saida.append("<U+%04X>" % ord(c) if estranha else c)
+    return "".join(saida)
+
+
+def quebrar(texto, colunas, cabe=lambda linha: True):
+    """Linhas de no máximo `colunas`, sem perder nenhum caractere visível: palavra comprida é partida, nunca cortada.
+    `cabe(linha)` confere a largura com a letra de verdade (há caractere mais largo que uma coluna)."""
     colunas = max(2, colunas)
     saida = []
     for linha in str(texto).expandtabs(4).split("\n"):
@@ -82,6 +96,8 @@ def quebrar(texto, colunas):
                 corte = i + 1
                 if c == " ":
                     espaco = i + 1
+            while corte > 1 and not cabe(linha[:corte]):
+                corte, espaco = max(1, corte * 3 // 4), None
             if corte >= len(linha):
                 saida.append(linha)
                 break
@@ -92,15 +108,20 @@ def quebrar(texto, colunas):
     return saida
 
 
-def compor(tela, medidas, rolagem):
-    """Desenho da tela: linhas à vista e retângulo de cada botão. `medidas` = (largura, altura, largura e altura da letra)."""
+def colunas_de(medidas):
+    return (medidas[0] - 4 * medidas[2]) // medidas[2] - 2
+
+
+def compor(tela, medidas, rolagem, linhas=None, aviso=""):
+    """Desenho da tela: linhas à vista, aviso logo acima dos botões e retângulo de cada botão.
+    `medidas` = (largura, altura, largura e altura da letra)."""
     largura, altura, lw, lh = medidas
     margem, vao, alto = lw * 2, lh // 2, lh * 2
-    linhas = quebrar(tela.texto, (largura - 2 * margem) // lw - 2)
+    linhas = quebrar(tela.texto, colunas_de(medidas)) if linhas is None else linhas
     fileiras = list(tela.fileiras)
 
     def cabem(n):
-        return max(1, (altura - margem - n * (alto + vao) - margem) // lh)
+        return max(1, (altura - margem - n * (alto + vao) - margem) // lh - 1)
     if len(linhas) > cabem(len(fileiras)):
         fileiras.insert(0, (SUBIR, DESCER))
     visiveis = cabem(len(fileiras))
@@ -113,7 +134,7 @@ def compor(tela, medidas, rolagem):
             x = margem + i * (w + vao)
             botoes.append((botao, (x, y, x + w, y + alto)))
         y += alto + vao
-    return rolagem, Desenho(linhas[rolagem:rolagem + visiveis], botoes, len(linhas), visiveis)
+    return rolagem, Desenho(linhas[rolagem:rolagem + visiveis], botoes, len(linhas), visiveis, aviso)
 
 
 class TerminalBotoes(T.Terminal):
@@ -134,17 +155,22 @@ class TerminalBotoes(T.Terminal):
         self._chave = None
         self._rolagem = 0
         self._desenho = None
-        self._lida = False               # a última linha já apareceu
+        self._vistas = 0                 # quantas linhas, desde a primeira e sem pular nenhuma, já apareceram
+        self._total = 1
+        self._inteira = False            # o último desenho coube inteiro na janela
         self._desde = None               # desde quando a tela está parada, descoberta e desenhada
         self._lugar = None
         self._apertado = None            # (chave, ação) do botão autorizador apertado de verdade
         self._refeita_em = None
         self._versao_na_tela = None
+        self._pintado = None             # (pronto, aviso) do último desenho
+        self._quebra = (None, None)      # texto já quebrado em linhas: (chave, linhas)
+        self._aviso = ("", 0.0)
 
     # ------------------------------------------------------------------ histórico (qualquer fio)
     def _guardar(self, texto):
         with self._trava_historico:
-            self._historico.extend(str(texto).split("\n"))
+            self._historico.extend(visivel(texto).split("\n"))
             del self._historico[:-MAX_HISTORICO]
             self._versao += 1
 
@@ -155,17 +181,17 @@ class TerminalBotoes(T.Terminal):
         if pergunta is not None and not pergunta.pronta.is_set():
             pedido = interpretar_pergunta(pergunta.texto, self._frase)
             if pedido is None:
-                texto = "Pedido que este guardião não reconhece. Só dá para recusar.\n\n" + pergunta.texto
+                texto = "Pedido que este guardião não reconhece. Só dá para recusar.\n\n" + visivel(pergunta.texto)
                 return pergunta, None, Tela((pergunta, 0), texto, ((RECUSAR,), (FREIO,)))
             passo = self._passo[1] if self._passo[0] is pergunta else 1
             if passo == 1:
                 rotulo = pedido.rotulo + (" (1 de 2)" if pedido.passos == 2 else "")
                 fileira = (RECUSAR, Botao("autorizar", rotulo, "autoriza", True))
-                texto = "PEDIDO DE AUTORIZAÇÃO\n" + pedido.corpo
+                texto = "PEDIDO DE AUTORIZAÇÃO\n" + visivel(pedido.corpo)
             else:
                 # Lugares trocados: um clique duplo no primeiro botão cai em "Recusar".
                 fileira = (Botao("autorizar", "Autorizar mesmo assim (2 de 2)", "autoriza", True), RECUSAR)
-                texto = "ATENÇÃO: esta ação não pode ser desfeita ou usa a internet.\nConfira de novo e confirme.\n" + pedido.corpo
+                texto = "ATENÇÃO: esta ação não pode ser desfeita ou usa a internet.\nConfira de novo e confirme.\n" + visivel(pedido.corpo)
             return pergunta, pedido, Tela((pergunta, passo), texto, (fileira, (FREIO,)))
         if self._delegando:
             categoria = sorted(D.CATEGORIAS)[0]
@@ -174,7 +200,7 @@ class TerminalBotoes(T.Terminal):
             opcoes = tuple(Botao("delegar %s %d %d" % (categoria, dias, teto),
                                  "%d dia%s, até %d ações" % (dias, "" if dias == 1 else "s", teto), "autoriza", True)
                            for dias, teto in DELEGACOES_PRONTAS)
-            return None, None, Tela("delegar", texto, (opcoes, (Botao("voltar", "Voltar", "comum", False),)))
+            return None, None, Tela("delegar", texto, (opcoes, (FREIO, Botao("voltar", "Voltar", "comum", False))))
         with self._trava_historico:
             texto = "\n".join(self._historico)
         return None, None, Tela("parado", "Nenhum pedido aberto. Os pedidos do QUANTUM aparecem aqui.\n\n" + texto, (
@@ -197,41 +223,72 @@ class TerminalBotoes(T.Terminal):
             elif not aberta and isinstance(self._chave, tuple):
                 self._janela.soltar()
             self._chave, self._rolagem = tela.chave, 0
-            self._lida, self._desde, self._apertado = False, None, None
+            self._vistas, self._desde, self._apertado, self._inteira = 0, None, None, False
         medidas = self._janela.medidas()
         if tela.chave == "parado" and (nova or versao != self._versao_na_tela):
             self._rolagem = MAX_HISTORICO * 100                       # mostra o fim; `compor` limita
+        if self._quebra[0] != (tela.texto, medidas):
+            self._quebra = ((tela.texto, medidas), quebrar(tela.texto, colunas_de(medidas), self._janela.cabe))
         lugar = self._janela.lugar()
-        self._rolagem, desenho = compor(tela, medidas, self._rolagem)
-        parada = lugar is not None and lugar == self._lugar and all(
-            self._janela.descoberto(*self._meio(r)) for b, r in desenho.botoes if b.so_mao)
+        self._rolagem, desenho = compor(tela, medidas, self._rolagem, self._quebra[1])
+        livre = lugar is not None and self._janela.descoberto(self._pontos(desenho, medidas))
+        if not livre or lugar != self._lugar:
+            self._zerar_espera()
         self._lugar = lugar
-        if not parada:
-            self._desde = self._apertado = None
-        antes = self._pronto(agora)
+        aviso = self._aviso_da_tela(agora, desenho, livre)
+        desenho = desenho._replace(aviso=aviso)
+        pronto = self._pronto(agora)
         vencida = self._refeita_em is None or (pergunta is not None and agora - self._refeita_em >= REDESENHO_S)
-        if nova or vencida or desenho != self._desenho or not self._pintado == antes or self._janela.pede_desenho():
-            self._pintado = antes
-            if not self._janela.desenhar(desenho, antes):
-                self._desde = None
-                self._refeita_em = None
+        if vencida or desenho != self._desenho or self._pintado != pronto or self._janela.pede_desenho():
+            copiado, self._inteira = self._janela.desenhar(desenho, pronto)
+            if not copiado:
+                # A tela ainda mostra o desenho velho: nenhum botão vale até conseguir desenhar.
+                self._desenho = self._refeita_em = None
+                self._zerar_espera()
                 return pergunta, pedido, tela
-            self._refeita_em = agora
-        self._desenho, self._versao_na_tela = desenho, versao
-        if self._rolagem + desenho.visiveis >= desenho.total:
-            self._lida = True
-        if parada and self._desde is None:
-            self._desde = agora
+            self._refeita_em, self._pintado = agora, pronto
+        self._desenho, self._versao_na_tela, self._total = desenho, versao, desenho.total
+        if not self._inteira:
+            self._zerar_espera()
+        elif livre:
+            if self._rolagem <= self._vistas:
+                self._vistas = max(self._vistas, min(desenho.total, self._rolagem + desenho.visiveis))
+            if self._desde is None:
+                self._desde = agora
         return pergunta, pedido, tela
 
-    _pintado = None
+    def _zerar_espera(self):
+        """Recomeça a espera dos botões que autorizam. Recusar e parar não dependem dela."""
+        self._desde = None
+        if self._apertado is not None and self._apertado[2]:
+            self._apertado = None
+
+    def _aviso_da_tela(self, agora, desenho, livre):
+        if self._aviso[0] and agora < self._aviso[1]:
+            return self._aviso[0]
+        if not any(b.so_mao for b, _r in desenho.botoes):
+            return ""
+        if not livre:
+            return "Para autorizar, deixe esta janela inteira na tela, sem outra por cima."
+        if self._vistas < desenho.total and self._rolagem + desenho.visiveis < desenho.total:
+            return "Para autorizar, desça até o fim do texto."
+        return ""
+
+    @staticmethod
+    def _pontos(desenho, medidas):
+        """Pontos que precisam estar descobertos: três por linha de texto e cinco por botão."""
+        largura, _altura, lw, lh = medidas
+        pontos = [(x, 2 * lw + i * lh + lh // 2) for i in range(len(desenho.linhas)) for x in (2 * lw, largura // 2, largura - 2 * lw)]
+        for _b, (x0, y0, x1, y1) in desenho.botoes:
+            pontos += [((x0 + x1) // 2, (y0 + y1) // 2), (x0 + 2, y0 + 2), (x1 - 3, y0 + 2), (x0 + 2, y1 - 3), (x1 - 3, y1 - 3)]
+        return pontos
 
     @staticmethod
     def _meio(r):
         return (r[0] + r[2]) // 2, (r[1] + r[3]) // 2
 
     def _pronto(self, agora):
-        return self._lida and self._desde is not None and agora - self._desde >= self._atraso_botao
+        return self._vistas >= self._total and self._desde is not None and agora - self._desde >= self._atraso_botao
 
     # ------------------------------------------------------------------ mouse
     def _botao_em(self, x, y):
@@ -247,20 +304,29 @@ class TerminalBotoes(T.Terminal):
         apertado, self._apertado = self._apertado, None
         if botao is None:
             return True
-        if botao.so_mao and origem != ORIGEM_MAO:
+        if (botao.so_mao or botao in (SUBIR, DESCER)) and origem != ORIGEM_MAO:
             if tipo == "sobe":
                 self._recusar_clique(origem)
             return True
-        marca = (tela.chave, botao.acao)
+        marca = (tela.chave, botao.acao, botao.so_mao)
         if tipo == "desce":
             if not botao.so_mao or self._pronto(self._relogio()):
                 self._apertado = marca
+            else:
+                self._zerar_espera()         # quem clica sem ler (ou clicava em outra coisa) espera de novo
             return True
         if apertado != marca or (botao.so_mao and not self._pronto(self._relogio())):
             return True
         return self._fazer(botao.acao, pergunta, pedido)
 
+    def _rolar(self, linhas):
+        """Nunca mais que uma tela por vez: nenhuma linha passa sem aparecer."""
+        limite = max(1, self._desenho.visiveis - 2) if self._desenho else 1
+        self._rolagem = max(0, self._rolagem + max(-limite, min(limite, linhas)))
+        self._zerar_espera()
+
     def _recusar_clique(self, origem):
+        self._aviso = (AVISO_CLIQUE % origem, self._relogio() + AVISO_S)
         self._recusas += 1
         if self._recusas <= MAX_RECUSAS_REGISTRADAS:
             self.escrever(AVISO_CLIQUE % origem)
@@ -268,9 +334,9 @@ class TerminalBotoes(T.Terminal):
 
     def _fazer(self, acao, pergunta, pedido):
         if acao == "subir":
-            self._rolagem = max(0, self._rolagem - max(1, self._desenho.visiveis - 2))
+            self._rolar(-MAX_HISTORICO * 100)
         elif acao == "descer":
-            self._rolagem += max(1, self._desenho.visiveis - 2)
+            self._rolar(MAX_HISTORICO * 100)
         elif acao == "parar":
             self._delegando = False
             self.frear()
@@ -295,11 +361,11 @@ class TerminalBotoes(T.Terminal):
     def _entregar(self, pergunta, resposta):
         """Presa à pergunta que estava na tela: nunca responde a outra que tenha chegado depois."""
         with self._trava:
-            if self._pergunta is not pergunta or pergunta.pronta.is_set():
+            if pergunta is None or self._pergunta is not pergunta or pergunta.pronta.is_set():
                 return
             pergunta.resposta = resposta
             pergunta.pronta.set()
-        self.escrever("Recusado." if resposta == "nao" else "Autorizado por botão.")
+        self.escrever("Você clicou em %s." % ("Recusar" if resposta == "nao" else "Autorizar"))
 
     # ------------------------------------------------------------------ ciclo
     def abrir(self):
@@ -331,7 +397,8 @@ class TerminalBotoes(T.Terminal):
                 if tipo == "fechou":
                     return
                 if tipo == "roda":
-                    self._rolagem = max(0, self._rolagem - y)
+                    if origem == ORIGEM_MAO:
+                        self._rolar(-y)
                 elif tipo in ("desce", "sobe"):
                     # O clique vale para o que está DESENHADO: se o pedido mudou enquanto isso, ele não conta.
                     if self._tela()[2].chave == atual[2].chave and not self._clique(tipo, x, y, origem, atual):

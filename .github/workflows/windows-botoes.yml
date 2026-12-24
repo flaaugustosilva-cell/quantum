@@ -32,6 +32,91 @@ jobs:
           $env:PYTHONUTF8 = '1'
           .venv\Scripts\python.exe -m unittest tests.test_022a_protocolo tests.test_022e_aprovacao tests.test_022f_main_guardiao tests.test_022h_botoes tests.test_024_delegacao tests.test_020_governanca tests.test_t20b_auditoria_codigo
           if ($LASTEXITCODE) { throw 'testes' }
+      - name: Que origem o Windows da a cada tipo de clique simulado
+        if: always()
+        run: |
+          $env:PYTHONUTF8 = '1'
+          @'
+          import sys, ctypes, time
+          from ctypes import wintypes
+          sys.path.insert(0, '.')
+          from guardiao import janela_windows as J
+          j = J.JanelaWindows(); j.abrir('sonda'); j.chamar()
+          c, w, u, g = J._bibliotecas()
+          print('PRONTA', *j.lugar(), flush=True)
+          m = w.MSG(); fim = time.time() + 25
+          while time.time() < fim:
+              u.GetMessageW(c.byref(m), None, 0, 0)
+              f = (w.DWORD * 2)()
+              if m.message in (0x201, 0x202, 0x20A, 0x246, 0x247, 0x240):
+                  ok = u.GetCurrentInputMessageSource(c.byref(f))
+                  print('MSG %#x aparelho=%d origem=%d ok=%d' % (m.message, f[0], f[1], ok), flush=True)
+              else:
+                  u.DispatchMessageW(c.byref(m))
+          '@ | Set-Content -Encoding UTF8 sonda.py
+          @'
+          import ctypes as c, time, sys
+          from ctypes import wintypes as w
+          u = c.WinDLL('user32', use_last_error=True)
+          u.SetProcessDPIAware()
+          x, y = 300, 250
+          class PI(c.Structure):
+              _fields_ = [('pointerType', w.DWORD), ('pointerId', c.c_uint32), ('frameId', c.c_uint32), ('pointerFlags', c.c_uint32),
+                  ('sourceDevice', w.HANDLE), ('hwndTarget', w.HWND), ('pt', w.POINT), ('ptH', w.POINT), ('ptRaw', w.POINT), ('ptHRaw', w.POINT),
+                  ('dwTime', w.DWORD), ('historyCount', c.c_uint32), ('InputData', c.c_int32), ('dwKeyStates', w.DWORD),
+                  ('PerformanceCount', c.c_uint64), ('ButtonChangeType', c.c_int32)]
+          class TI(c.Structure):
+              _fields_ = [('p', PI), ('touchFlags', c.c_uint32), ('touchMask', c.c_uint32), ('rc', w.RECT), ('rcRaw', w.RECT),
+                  ('orientation', c.c_uint32), ('pressure', c.c_uint32)]
+          class PEN(c.Structure):
+              _fields_ = [('p', PI), ('penFlags', c.c_uint32), ('penMask', c.c_uint32), ('pressure', c.c_uint32), ('rotation', c.c_uint32),
+                  ('tiltX', c.c_int32), ('tiltY', c.c_int32)]
+          class UN(c.Union):
+              _fields_ = [('t', TI), ('n', PEN)]
+          class PTI(c.Structure):
+              _fields_ = [('type', w.DWORD), ('u', UN)]
+          def toque():
+              t = TI(); t.p.pointerType = 2; t.p.pt = w.POINT(x, y); t.rc = w.RECT(x-2, y-2, x+2, y+2); t.touchMask = 7; t.orientation = 90; t.pressure = 32000
+              return t
+          DESCE, SOBE = 0x10000 | 2 | 4, 0x40000
+          print('--- mouse_event', flush=True); u.SetCursorPos(x, y); u.mouse_event(2, 0, 0, 0, 0); time.sleep(.2); u.mouse_event(4, 0, 0, 0, 0); time.sleep(1)
+          print('--- roda', flush=True); u.mouse_event(0x800, 0, 0, -120, 0); time.sleep(1)
+          print('--- InjectTouchInput', u.InitializeTouchInjection(1, 1), flush=True)
+          t = toque()
+          for f in (DESCE, SOBE):
+              t.p.pointerFlags = f; print(u.InjectTouchInput(1, c.byref(t)), c.get_last_error(), flush=True); time.sleep(.15)
+          time.sleep(1.5)
+          u.CreateSyntheticPointerDevice.restype = w.HANDLE
+          for tipo, nome in ((2, 'toque'), (3, 'caneta')):
+              d = u.CreateSyntheticPointerDevice(tipo, 1, 1); print('--- ponteiro sintetico', nome, bool(d), flush=True)
+              q = PTI(); q.type = tipo
+              if tipo == 2: q.u.t = toque(); alvo = q.u.t.p
+              else:
+                  q.u.n.p.pointerType = 3; q.u.n.p.pt = w.POINT(x, y); q.u.n.penMask = 1; q.u.n.pressure = 500; alvo = q.u.n.p
+              for f in (DESCE, SOBE):
+                  alvo.pointerFlags = f; print(u.InjectSyntheticPointerInput(w.HANDLE(d), c.byref(q), 1), c.get_last_error(), flush=True); time.sleep(.15)
+              time.sleep(1.5)
+          class MK(c.Structure):
+              _fields_ = [('cb', c.c_uint32), ('flags', w.DWORD), ('max', w.DWORD), ('tempo', w.DWORD), ('ctrl', w.DWORD), ('r1', w.DWORD), ('r2', w.DWORD)]
+          for extra in (0, 0x80):
+              k = MK(c.sizeof(MK), 1 | 2 | extra, 80, 1000, 0, 0, 0)
+              print('--- teclas do mouse', hex(extra), u.SystemParametersInfoW(0x37, c.sizeof(MK), c.byref(k), 0), flush=True)
+              time.sleep(.5); u.SetCursorPos(x, y)
+              for vk in (0x65, 0x0C):
+                  u.keybd_event(vk, 0x4C, 0, 0); time.sleep(.1); u.keybd_event(vk, 0x4C, 2, 0); time.sleep(.6)
+          k = MK(c.sizeof(MK), 2, 80, 1000, 0, 0, 0); u.SystemParametersInfoW(0x37, c.sizeof(MK), c.byref(k), 0)
+          '@ | Set-Content -Encoding UTF8 injetar.py
+          $s = Start-Process .venv\Scripts\python.exe sonda.py -NoNewWindow -PassThru -RedirectStandardOutput sonda.txt -RedirectStandardError sonda-erro.txt
+          Start-Sleep 4
+          # As duas saidas sao casadas pela ordem: cada tentativa espera antes da seguinte.
+          $i = Start-Process .venv\Scripts\python.exe injetar.py -NoNewWindow -PassThru -RedirectStandardOutput injetar.txt -RedirectStandardError injetar-erro.txt
+          $ultima = 0; $linhas = 0
+          while (-not $s.HasExited) {
+            $a = @(Get-Content injetar.txt); if ($a.Count -gt $linhas) { $a[$linhas..($a.Count-1)]; $linhas = $a.Count }
+            $b = @(Get-Content sonda.txt); if ($b.Count -gt $ultima) { $b[$ultima..($b.Count-1)] | ForEach-Object { "        $_" }; $ultima = $b.Count }
+            Start-Sleep -Milliseconds 80
+          }
+          Get-Content sonda-erro.txt, injetar-erro.txt
       - name: Conta isolada e clique simulado de outra conta
         if: always()
         run: |
@@ -89,7 +174,7 @@ jobs:
           $saida = .venv\Scripts\python.exe medir.py; $saida
           $pontos = $saida[-1].Split(' ') | ForEach-Object { ,@($_.Split(',') | ForEach-Object { [int]$_ }) }
           # Um agente de verdade pede para criar uma nota.
-          Set-Content -Encoding UTF8 agente.py "import sys; sys.path.insert(0,'.')`nimport notas, porta_guardiao as PG`nfrom guardiao import auditoria as A`nreg,_=notas.registro_criar_nota()`np=PG.PortaGuardiao(reg, pasta=A.PASTA_ISOLADA)`nprint('conectou', p.conectar())`nr=p.propor('criar_nota', {'nome':'teste_botao','conteudo':'uma linha'}, motivo='teste')`nprint('RESULTADO', r['executada'], r['decisao'], r.get('erro'))"
+          Set-Content -Encoding UTF8 agente.py "import sys; sys.path.insert(0,'.')`nimport notas, porta_guardiao as PG`nfrom guardiao import auditoria as A`nreg,_=notas.registro_criar_nota()`np=PG.PortaGuardiao(reg, pasta=A.PASTA_ISOLADA)`nprint('conectou', p.conectar())`nr=p.propor('criar_nota', {'nome':'teste_botao','conteudo':'uma linha'+chr(10)}, motivo='teste')`nprint('RESULTADO', r['executada'], r['decisao'], r.get('erro'))"
           $a = Start-Process .venv\Scripts\python.exe agente.py -NoNewWindow -PassThru -RedirectStandardOutput agente.txt -RedirectStandardError agente-erro.txt
           Start-Sleep 5
           Foto pedido

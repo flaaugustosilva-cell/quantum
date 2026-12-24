@@ -7,7 +7,8 @@ não põe gancho e não mexe na janela de outro programa.
 Por que não usar botões prontos do Windows (nem `tkinter`): um botão pronto pode ser "apertado" por uma mensagem de outro
 programa, sem mouse nenhum. Aqui os botões são só desenho, e cada clique é conferido, na hora em que sai da fila, com
 `GetCurrentInputMessageSource`, a função do Windows que diz de onde o clique veio:
-- "mao": aparelho de verdade (mouse, touchpad, tela de toque);
+- "mao": mouse ou touchpad de verdade;
+- "toque": tela de toque ou caneta; não autoriza, porque há funções do Windows que simulam toque;
 - "programa": simulado (`SendInput`, `mouse_event`), como fazem o `agir` e os programas que controlam a tela;
 - "sistema" ou "desconhecida": o resto, inclusive mensagem forjada (`PostMessage`). Não autoriza.
 """
@@ -17,9 +18,10 @@ import os
 from guardiao.botoes import ErroJanela
 
 _ORIGENS = {1: "mao", 2: "programa", 4: "sistema"}
+_APARELHOS = (2, 16)                             # mouse e touchpad
 _LARGURA, _ALTURA, _LETRA = 760, 600, 15         # em 96 dpi
 _WM_PAINT, _WM_TIMER, _WM_COMMAND, _WM_SYSCOMMAND, _WM_NCLBUTTONDOWN = 0x0F, 0x113, 0x111, 0x112, 0xA1
-_WM_DESCE, _WM_SOBE, _WM_DUPLO, _WM_RODA = 0x201, 0x202, 0x203, 0x20A
+_WM_MOVE, _WM_DESCE, _WM_SOBE, _WM_DUPLO, _WM_RODA = 0x200, 0x201, 0x202, 0x203, 0x20A
 _FUNDO, _TEXTO, _BRANCO, _APAGADO = 0xFFFFFF, 0x382018, 0xFFFFFF, 0xC8C4C0      # 0xBBGGRR
 _CORES = {"autoriza": 0x3C6E1B, "recusa": 0x5A504A, "freio": 0x1E26B3, "comum": 0x8A4A2B}
 
@@ -57,6 +59,7 @@ class JanelaWindows:
         self._fonte = self._fonte_botao = None
         self._letra = (8, 16)
         self._suja = False
+        self._roda = 0
 
     # ------------------------------------------------------------------ abrir e fechar
     def abrir(self, titulo):
@@ -109,19 +112,43 @@ class JanelaWindows:
         return max(caixa.right, 200), max(caixa.bottom, 200), self._letra[0], self._letra[1]
 
     def lugar(self):
-        """Onde a janela está; None se minimizada."""
+        """Onde a janela está; None se minimizada ou com uma parte fora da tela."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
         caixa = wintypes.RECT()
         if user32.IsIconic(self._janela) or not user32.GetWindowRect(self._janela, ctypes.byref(caixa)):
             return None
+        interna = wintypes.RECT()
+        canto = wintypes.POINT()
+        if not user32.GetClientRect(self._janela, ctypes.byref(interna)) \
+                or not user32.ClientToScreen(self._janela, ctypes.byref(canto)):
+            return None
+        x, y = user32.GetSystemMetrics(76), user32.GetSystemMetrics(77)            # todos os monitores juntos
+        if canto.x < x or canto.y < y or canto.x + interna.right > x + user32.GetSystemMetrics(78) \
+                or canto.y + interna.bottom > y + user32.GetSystemMetrics(79):
+            return None
         return caixa.left, caixa.top, caixa.right, caixa.bottom
 
-    def descoberto(self, x, y):
-        """True se, nesse ponto, a janela da frente é esta."""
+    def descoberto(self, pontos):
+        """True se, em todos os pontos, a janela da frente é esta."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
-        ponto = wintypes.POINT(x, y)
-        user32.ClientToScreen(self._janela, ctypes.byref(ponto))
-        return user32.WindowFromPoint(ponto) == self._janela.value
+        for x, y in pontos:
+            ponto = wintypes.POINT(x, y)
+            user32.ClientToScreen(self._janela, ctypes.byref(ponto))
+            if user32.WindowFromPoint(ponto) != self._janela.value:
+                return False
+        return True
+
+    def cabe(self, linha):
+        """True se a linha, com a letra de verdade, cabe na largura da janela."""
+        ctypes, wintypes, user32, gdi32 = _bibliotecas()
+        dc = wintypes.HANDLE(user32.GetDC(self._janela))
+        antiga = wintypes.HANDLE(gdi32.SelectObject(dc, self._fonte))
+        medida = wintypes.SIZE()
+        tamanho = len(linha.encode("utf-16-le")) // 2
+        feito = not tamanho or gdi32.GetTextExtentPoint32W(dc, linha, tamanho, ctypes.byref(medida))
+        gdi32.SelectObject(dc, antiga)
+        user32.ReleaseDC(self._janela, dc)
+        return bool(feito) and medida.cx + 3 * self._letra[0] <= self.medidas()[0]
 
     def pede_desenho(self):
         suja, self._suja = self._suja, False
@@ -146,19 +173,27 @@ class JanelaWindows:
         """Próximo acontecimento: (tipo, x, y, origem). Volta pelo menos a cada 0,1 s ("tique")."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
         msg = wintypes.MSG()
-        if user32.GetMessageW(ctypes.byref(msg), None, 0, 0) <= 0:
-            return "fechou", 0, 0, ""
-        tipo = msg.message
+        while True:
+            if user32.GetMessageW(ctypes.byref(msg), None, 0, 0) <= 0:
+                return "fechou", 0, 0, ""
+            tipo = msg.message
+            if msg.hWnd != self._janela.value or tipo != _WM_MOVE:       # mover o mouse não pede nada
+                break
         if msg.hWnd == self._janela.value:
-            if tipo in (_WM_DESCE, _WM_DUPLO, _WM_SOBE):
+            if tipo in (_WM_DESCE, _WM_DUPLO, _WM_SOBE, _WM_RODA):
                 fonte = (wintypes.DWORD * 2)()
                 origem = "desconhecida"
                 if user32.GetCurrentInputMessageSource(ctypes.byref(fonte)):
                     origem = _ORIGENS.get(fonte[1], "desconhecida")
+                    if origem == "mao" and fonte[0] not in _APARELHOS:
+                        origem = "toque"
+                if tipo == _WM_RODA:
+                    self._roda += _com_sinal(msg.wParam >> 16)
+                    linhas = int(self._roda / 40)                         # 3 linhas por passo da roda
+                    self._roda -= linhas * 40
+                    return "roda", 0, linhas, origem
                 x, y = _com_sinal(msg.lParam), _com_sinal(msg.lParam >> 16)
                 return ("sobe" if tipo == _WM_SOBE else "desce"), x, y, origem
-            if tipo == _WM_RODA:
-                return "roda", 0, _com_sinal(msg.wParam >> 16) // 40, ""      # 3 linhas por passo da roda
             if tipo == _WM_PAINT:
                 pintura = ctypes.create_string_buffer(72)                       # PAINTSTRUCT
                 user32.BeginPaint(self._janela, pintura)
@@ -178,7 +213,8 @@ class JanelaWindows:
 
     # ------------------------------------------------------------------ desenho
     def desenhar(self, desenho, pronto):
-        """Desenha tudo numa folha à parte e copia de uma vez (sem piscar). True se a cópia chegou à janela."""
+        """Desenha tudo numa folha à parte e copia de uma vez (sem piscar). Devolve (a cópia chegou à janela, todas as
+        linhas couberam)."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
         largura, altura, lw, lh = self.medidas()
         dc = wintypes.HANDLE(user32.GetDC(self._janela))
@@ -202,6 +238,10 @@ class JanelaWindows:
                                     and gdi32.GetTextExtentPoint32W(folha, linha, tamanho, ctypes.byref(medida))
                                     and lw * 2 + medida.cx <= largura):
                     certo = False               # linha que sairia da janela esconderia texto: não dá para autorizar
+            if desenho.aviso:
+                gdi32.SetTextColor(folha, _CORES["freio"])
+                topo = min(r[1] for _b, r in desenho.botoes) - lh - lh // 4
+                gdi32.TextOutW(folha, lw * 2, topo, desenho.aviso, len(desenho.aviso))
             gdi32.SelectObject(folha, self._fonte_botao)
             gdi32.SetTextColor(folha, _BRANCO)
             for botao, retangulo in desenho.botoes:
@@ -210,7 +250,7 @@ class JanelaWindows:
                 pintar(caixa, _CORES[botao.tipo] if ligado else _APAGADO)
                 gdi32.SetTextColor(folha, _BRANCO if ligado else _TEXTO)
                 user32.DrawTextW(folha, botao.rotulo, -1, ctypes.byref(caixa), 0x825)
-            return bool(gdi32.BitBlt(dc, 0, 0, largura, altura, folha, 0, 0, 0x00CC0020)) and certo
+            return bool(gdi32.BitBlt(dc, 0, 0, largura, altura, folha, 0, 0, 0x00CC0020)), certo
         finally:
             gdi32.SelectObject(folha, fonte_antiga)
             gdi32.SelectObject(folha, antiga)

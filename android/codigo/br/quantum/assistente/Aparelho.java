@@ -61,8 +61,14 @@ final class Aparelho {
             java.util.Map.entry("senha", Settings.ACTION_SECURITY_SETTINGS), java.util.Map.entry("seguranca", Settings.ACTION_SECURITY_SETTINGS));
 
     private final Activity tela;
+    private final SemBarra semBarra;
 
-    Aparelho(Activity tela) { this.tela = tela; }
+    Aparelho(Activity tela) {
+        this.tela = tela;
+        semBarra = new SemBarra(tela);
+    }
+
+    void soltarChrome() { semBarra.soltar(); }
 
     String ler(Pedido p) {
         switch (p.tipo) {
@@ -221,20 +227,18 @@ final class Aparelho {
             }
         }
         if (chrome) {
-            try {
-                Bundle sessao = new Bundle();
-                sessao.putBinder("android.support.customtabs.extra.SESSION", null);
-                // Sem tarefa nova: fica dentro do QUANTUM, e "voltar" traz de volta à conversa.
-                tela.startActivityForResult(new Intent(i).setPackage(CHROME).putExtras(sessao)
-                        .putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF1A2038)
-                        .putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1)
-                        .putExtra("android.support.customtabs.extra.ENABLE_URLBAR_HIDING", true)
-                        .putExtra("androidx.browser.customtabs.extra.SHARE_STATE", 2), UNIVERSIDADE_ABERTA);
-                return "Abri a Universidade.";
-            } catch (android.content.ActivityNotFoundException | SecurityException e) {
-                // tenta o próximo
-            }
+            // Sem tarefa nova: fica dentro do QUANTUM, e "voltar" traz de volta à conversa.
+            semBarra.abrir(new Intent(i).setPackage(CHROME)
+                    .putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF1A2038)
+                    .putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1)
+                    .putExtra("android.support.customtabs.extra.ENABLE_URLBAR_HIDING", true)
+                    .putExtra("androidx.browser.customtabs.extra.SHARE_STATE", 2), UNIVERSIDADE_ABERTA, () -> abrirNoNavegador(i));
+            return "Abrindo a Universidade.";
         }
+        return abrirNoNavegador(i);
+    }
+
+    private String abrirNoNavegador(Intent i) {
         try {
             tela.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return "Abri a Universidade no seu navegador. Se o progresso não aparecer, abra pelo ícone do App, onde você costuma estudar.";
@@ -243,15 +247,30 @@ final class Aparelho {
         }
     }
 
-    /** O app instalado por um navegador diz qual foi. Sem essa informação, vale o Chrome. */
+    /** Sem a informação de quem instalou, vale o Chrome. */
     private static boolean doChrome(PackageManager pm, String app) {
+        String dono = dono(pm, app);
+        return dono == null || dono.equals(CHROME);
+    }
+
+    /** O app instalado por um navegador diz qual foi. */
+    private static String dono(PackageManager pm, String app) {
         try {
             Bundle m = pm.getApplicationInfo(app, PackageManager.GET_META_DATA).metaData;
-            String dono = m == null ? null : m.getString("org.chromium.webapk.shell_apk.runtimeHost");
-            return dono == null || dono.equals(CHROME);
+            return m == null ? null : m.getString("org.chromium.webapk.shell_apk.runtimeHost");
         } catch (PackageManager.NameNotFoundException e) {
-            return true;
+            return null;
         }
+    }
+
+    /** O ícone antigo da Universidade, só se com certeza foi o Chrome que o instalou: aí o progresso não está nele. */
+    String iconeAntigo() {
+        PackageManager pm = tela.getPackageManager();
+        for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_VIEW, Uri.parse(UNIVERSIDADE)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_ALL)) {
+            String pacote = r.activityInfo.packageName;
+            if (pacote.startsWith("org.chromium.webapk.") && CHROME.equals(dono(pm, pacote))) return pacote;
+        }
+        return null;
     }
 
     private String lanterna(boolean ligar) throws CameraAccessException {

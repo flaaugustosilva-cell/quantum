@@ -85,8 +85,9 @@ onde o progresso já está gravado, então nada precisa ser levado. "Voltar" ret
 
 - Uma janela própria (WebView) teria armazenamento separado e começaria do zero.
 - Se o app antigo foi instalado por outro navegador, o progresso está lá: o QUANTUM continua abrindo por ele e avisa para não remover.
-- Aparece a barra do Chrome no topo. Para tirá-la (Trusted Web Activity), falta publicar `/.well-known/assetlinks.json` na raiz de
-  `flaaugustosilva-cell.github.io`, o que exige um repositório público com esse nome.
+- Desde a 0.19 o app pede ao Chrome a tela cheia (Trusted Web Activity). A barra só some quando
+  `/.well-known/assetlinks.json` estiver na raiz de `flaaugustosilva-cell.github.io`, o que exige um repositório público com
+  esse nome. O arquivo diz só o nome do app e a impressão pública da assinatura. Sem ele, a página abre com a barra.
 - Limpar os dados do Chrome apaga o progresso, como antes.
 
 ## Lembretes e agenda (0.7)

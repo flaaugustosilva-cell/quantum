@@ -77,6 +77,9 @@ final class Atualizador {
 
     Atualizador(Context c) { contexto = c.getApplicationContext(); }
 
+    /** Avisa a tela aberta do resultado: true se o Android pede um toque, false se a troca falhou. Só na linha principal. */
+    static java.util.function.Consumer<Boolean> aoResponder;
+
     static synchronized void pedirToque(Intent i) { confirmacao = i; }
 
     /** Só olha. Quem usa ou recusa chama {@link #pedirToque} com null, para a confirmação não se perder no caminho. */
@@ -212,6 +215,7 @@ final class Atualizador {
             if (estado == PackageInstaller.STATUS_PENDING_USER_ACTION) pedirToque(i.getParcelableExtra(Intent.EXTRA_INTENT));
             // "Abortada" é ele mesmo recusando ou nós desistindo da sessão: não é defeito.
             else if (estado != PackageInstaller.STATUS_SUCCESS && estado != PackageInstaller.STATUS_FAILURE_ABORTED) anotarFalha(c, i.getLongExtra(VERSAO, 0));
+            if (aoResponder != null && estado != PackageInstaller.STATUS_SUCCESS) aoResponder.accept(estado == PackageInstaller.STATUS_PENDING_USER_ACTION);
         }
     }
 

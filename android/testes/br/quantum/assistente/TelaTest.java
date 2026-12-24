@@ -359,26 +359,124 @@ public class TelaTest {
         assertTrue(cartao().contains("Universidade"));
         assertNull(saiu());
         tela.findViewById(R.id.fazer).performClick();
+        semRespostaDoChrome();
         assertEquals("com.android.chrome", saiu().getPackage());
+        tela.onActivityResult(Aparelho.UNIVERSIDADE_ABERTA, 0, null);
         navegador("org.chromium.webapk.abc");
         tela.findViewById(R.id.estudar).performClick();
+        semRespostaDoChrome();
         Intent i = saiu();
         assertEquals("o app antigo pode ser removido: quem abre é o Chrome, com o mesmo progresso", "com.android.chrome", i.getPackage());
         assertEquals(Aparelho.UNIVERSIDADE, i.getDataString());
         assertTrue("aba dentro do QUANTUM", i.hasExtra("android.support.customtabs.extra.SESSION"));
         assertEquals("fica na mesma tarefa", 0, i.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK);
+        assertFalse("sem sessão, abre com a barra", i.hasExtra(SemBarra.TELA_CHEIA));
+        assertNull("abre uma vez só", saiu());
+    }
+
+    /** O Chrome não respondeu: passa o tempo de espera. */
+    private static void semRespostaDoChrome() {
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(SemBarra.ESPERA_MS + 100));
+    }
+
+    /** Um Chrome de mentira, que lê o pedido como o de verdade. */
+    private static android.os.Binder chrome(boolean aceita, android.os.IBinder[] recebida) {
+        return new android.os.Binder() {
+            @Override protected boolean onTransact(int qual, android.os.Parcel d, android.os.Parcel r, int modo) {
+                assertEquals(SemBarra.NOVA_SESSAO, qual);
+                d.enforceInterface(SemBarra.PROTOCOLO);
+                recebida[0] = d.readStrongBinder();
+                r.writeNoException();
+                r.writeInt(aceita ? 1 : 0);
+                return true;
+            }
+        };
+    }
+
+    @Test public void estudarEmTelaCheiaQuandoOChromeAceita() {
+        navegador("com.android.chrome");
+        android.os.IBinder[] sessao = new android.os.IBinder[1];
+        shadowOf(RuntimeEnvironment.getApplication()).setComponentNameAndServiceForBindService(new android.content.ComponentName("com.android.chrome", "x"), chrome(true, sessao));
+        abrir(new Intent());
+        tela.findViewById(R.id.estudar).performClick();
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        Intent i = saiu();
+        assertTrue(i.getBooleanExtra(SemBarra.TELA_CHEIA, false));
+        assertNotNull(sessao[0]);
+        assertEquals("a mesma sessão que o Chrome recebeu", sessao[0], i.getExtras().getBinder(SemBarra.SESSAO));
+        semRespostaDoChrome();
+        assertNull("abre uma vez só", saiu());
+        assertNull("o Chrome recusou", SemBarra.sessao(chrome(false, sessao)));
+        assertNull(SemBarra.sessao(null));
+    }
+
+    private void instalado(String pacote, String dono) {
+        navegador(pacote);
+        android.content.pm.PackageInfo p = new android.content.pm.PackageInfo();
+        p.packageName = pacote;
+        p.applicationInfo = new android.content.pm.ApplicationInfo();
+        p.applicationInfo.packageName = pacote;
+        p.applicationInfo.metaData = new android.os.Bundle();
+        p.applicationInfo.metaData.putString("org.chromium.webapk.shell_apk.runtimeHost", dono);
+        shadowOf(RuntimeEnvironment.getApplication().getPackageManager()).installPackage(p);
+    }
+
+    @Test public void voltandoDaUniversidadeOfereceTirarOIconeAntigo() {
+        navegador("com.android.chrome");
+        abrir(new Intent());
+        tela.onActivityResult(Aparelho.UNIVERSIDADE_ABERTA, 0, null);
+        assertFalse("sem ícone antigo, nada a oferecer", cartaoAberto());
+        instalado("org.chromium.webapk.abc", "com.android.chrome");
+        tela.onActivityResult(Aparelho.UNIVERSIDADE_ABERTA, 0, null);
+        assertTrue(cartao(), cartao().contains("Salvar cópia"));
+        assertNull(saiu());
+        tela.findViewById(R.id.fazer).performClick();
+        Intent i = saiu();
+        assertEquals(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, i.getAction());
+        assertEquals("package:org.chromium.webapk.abc", i.getDataString());
+        tela.onActivityResult(Aparelho.UNIVERSIDADE_ABERTA, 0, null);
+        assertFalse("não insiste", cartaoAberto());
+    }
+
+    @Test public void naoOfereceTirarIconeDeOutroNavegador() {
+        instalado("org.chromium.webapk.abc", "com.brave.browser");
+        navegador("org.chromium.webapk.semdono");
+        abrir(new Intent());
+        assertNull(new Aparelho(tela).iconeAntigo());
+    }
+
+    @Test public void atualizaNaHoraSoComOToque() throws Exception {
+        java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", RuntimeEnvironment.getApplication().getCacheDir());
+        java.nio.file.Files.write(f.toPath(), new byte[] {1, 2, 3});
+        abrir(new Intent());
+        tela.guardarAtualizacao(f, 99);
+        tela.oferecerTroca();
+        Atualizador.FILA.submit(() -> {}).get();
+        assertTrue("espera o toque", f.exists());
+        tela.findViewById(R.id.fazer).performClick();
+        Atualizador.FILA.submit(() -> {}).get();
+        assertFalse(f.exists());
+        Intent toque = new Intent("confirmar.instalacao");
+        new Atualizador.Resultado().onReceive(tela, new Intent().putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)
+                .putExtra(Intent.EXTRA_INTENT, toque));
+        assertEquals("confirmar.instalacao", saiu().getAction());
+        assertNull(Atualizador.verConfirmacao());
+    }
+
+    @Test public void cartaoDeAtualizarNaoSeguraATroca() throws Exception {
+        java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", RuntimeEnvironment.getApplication().getCacheDir());
+        java.nio.file.Files.write(f.toPath(), new byte[] {1, 2, 3});
+        abrir(new Intent());
+        tela.guardarAtualizacao(f, 99);
+        tela.oferecerTroca();
+        tela.onStop();
+        Atualizador.FILA.submit(() -> {}).get();
+        assertFalse(f.exists());
     }
 
     @Test public void estudarRespeitaAppInstaladoPorOutroNavegador() {
         navegador("com.android.chrome");
-        navegador("org.chromium.webapk.abc");
-        android.content.pm.PackageInfo p = new android.content.pm.PackageInfo();
-        p.packageName = "org.chromium.webapk.abc";
-        p.applicationInfo = new android.content.pm.ApplicationInfo();
-        p.applicationInfo.packageName = p.packageName;
-        p.applicationInfo.metaData = new android.os.Bundle();
-        p.applicationInfo.metaData.putString("org.chromium.webapk.shell_apk.runtimeHost", "com.brave.browser");
-        shadowOf(RuntimeEnvironment.getApplication().getPackageManager()).installPackage(p);
+        instalado("org.chromium.webapk.abc", "com.brave.browser");
         abrir(new Intent());
         tela.findViewById(R.id.estudar).performClick();
         assertEquals("org.chromium.webapk.abc", saiu().getPackage());

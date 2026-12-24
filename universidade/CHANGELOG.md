@@ -1,5 +1,14 @@
 # Histórico de mudanças
 
+## M01.U01 e diagnóstico v3: textos em teste depois do parecer do GPT (24/12/2026)
+
+Textos ainda sem o aceite do Flavio.
+
+- Diagnóstico: duas perguntas novas sobre a unidade 1, com alternativas erradas mais plausíveis. O resultado da v2 fica guardado.
+- Revisão de 7 dias: traz os dois relatos prontos e pergunta sobre atenção e experiência separadamente.
+- Revisão de 30 dias: em duas telas. A pessoa escreve o que espera e só depois vê o resultado.
+- Resumo para avaliação: diz o que conta como D3 em cada objetivo, o erro crítico e como perguntar.
+
 ## Universidade: revisão com resposta e dúvida que conta (23/12/2026)
 
 - Na revisão depois de dias, é preciso responder à tarefa antes de marcar "Retive" ou "Não retive". Quem não lembra escreve

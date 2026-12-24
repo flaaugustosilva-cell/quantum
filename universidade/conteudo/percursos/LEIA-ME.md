@@ -30,7 +30,7 @@ validados e monta tudo sozinha: **incluir a próxima unidade não exige mudar c�
 |---|---|
 | `codigo`, `versao`, `estado` | Código do currículo; versão (aumenta a cada revisão); `piloto` ou `aprovado` |
 | `pergunta`, `metaDominio` | Pergunta central; meta definida antes da avaliação (D3 nas unidades introdutórias) |
-| `objetivos` | `{ id, texto, meta }`. O domínio é registrado por objetivo (NA, D0–D5) |
+| `objetivos` | `{ id, texto, meta }`. O domínio é registrado por objetivo (NA, D0–D5). Opcionais, sempre os três juntos: `criterio` (o que conta como a meta), `critico` (erro crítico) e `aplicar` (como o avaliador pergunta); vão para o resumo |
 | `passos` | Percurso principal, na ordem |
 | `aprofundamento` | Opcional (outra disciplina, idioma, obra cultural) |
 | `recuperacao` | Aparece quando o estudante erra (`"aparecequando": "erros:<etapa de classificar>"`) |
@@ -66,7 +66,7 @@ IDs de etapas, campos e itens não mudam depois de usados: as respostas salvas n
 | `retornoAoFinal`, `depois`, `camposDepois` | etapa `classificar` | Retorno só depois de todas as escolhas; `campos` da etapa vêm antes e travam as escolhas |
 | `posicaoMateriais` | etapa `fontes` | Quantos campos aparecem antes da lista de materiais (padrão 1) |
 | `opcional`, `trecho` | material | Marca complementar; trecho indicado da fonte |
-| `revisoesTarefas` | percurso | `[{ dias, tarefa }]`: tarefa sem consulta de cada revisão |
+| `revisoesTarefas` | percurso | `[{ dias, tarefa, depois }]`: tarefa sem consulta de cada revisão. Com `depois` (opcional), a revisão tem duas telas: o resultado só aparece depois da previsão guardada |
 
 Texto com `**negrito**` é aceito; nada mais de marcação. O rascunho automático fica em `rascunhos`, os blocos abertos em
 `blocos` e as pistas em `pistas`, dentro do mesmo registro (coberto pelo backup).

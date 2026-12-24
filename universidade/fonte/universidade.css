@@ -177,6 +177,7 @@ body {background:#eaeef6;color:#192039}
     .pc-net { background: #eff6ff; color: #1e40af; }
     .pc-rasc { align-self: center; }
     .pc-depois { background: #f0fdfa; border-radius: 12px; padding: 8px 10px; }
+    .pc-rev-tarefa .es-text { white-space: pre-line; }
     .pc-rev-tarefa { background: #eef2ff; border-radius: 12px; padding: 8px 10px; border-top: 0; }
     .up-grupo { font-size: .9rem; font-weight: 800; color: #334155; margin: 14px 4px 4px; }
 

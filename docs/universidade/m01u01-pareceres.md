@@ -362,3 +362,25 @@ Achados de outra conversa do projeto, conferidos aqui no código.
 
 - **A5 (baixo):** na pergunta do arroz queimado, a palavra "Concluir" entrega a resposta. Confere. Texto possível: "Pensar que foi o
   arroz que queimou". Fica para depois do teste do Flavio.
+
+## 19. Parecer do GPT sobre as propostas (24/12/2026)
+
+O Flavio trouxe o parecer; é opinião externa, não decisão dele. Os textos abaixo estão no ramo e na página de teste, **sem o aceite
+dele**. Esta seção substitui as propostas de texto das seções 16 e 18 (E5, casos de 7 e 30 dias e critérios). O aviso do piloto em
+"Hoje" e o "Concluir" do arroz continuam à espera.
+
+| Ponto do GPT | Conferência | O que foi feito |
+|---|---|---|
+| Sopa: dá para acertar por eliminação | Procede: só uma opção falava do gosto | as três falam do sal; só uma cabe numa colherada |
+| Jogo: "olhava para outro lado" não está no enunciado | Procede | a certa fala em prestar atenção; as erradas são possíveis, mas a história não as apoia |
+| Diagnóstico com resposta escrita | Contraria o pedido do Flavio (22/12): um por módulo e de alternativas | **não seguido** |
+| O diagnóstico não mede O1, O2 e O3 inteiros | Verdade, mas não é a função dele: são duas perguntas por unidade, sem nota | **não ampliado**; a medida fica na avaliação |
+| 7 dias: a última pergunta aceita palpite | Procede | três perguntas; atenção e experiência separadas |
+| 30 dias: termina antes do resultado | Procede | duas telas; a previsão fica guardada antes do resultado |
+| Critérios vagos | Procede | critério, erro crítico e modo de perguntar por objetivo, no resumo |
+| Nota 0 ou 1 por objetivo | O projeto usa NA e D0 a D5 | **não seguido**; o texto só define o que conta como D3 |
+| "Sensação é uma qualidade sentida, como cor" | Contradiz a aula, em que sensação é a detecção do estímulo | **não seguido**; vale a definição da aula, e sensação e percepção podem se sobrepor se a pessoa explicar |
+| Caso novo com os quatro elementos; O3 montado pelo estudante | Procede | orientação ao avaliador; os casos não ficam no app, para continuarem inéditos |
+
+**Limites.** Se a pessoa marca "Não retive" nos 30 dias, a repetição usa o mesmo caso, com o resultado já visto. Dois avaliadores
+ainda não aplicaram os critérios às mesmas respostas; a concordância não foi medida. As versões anteriores estão em `testes/versoes/`.

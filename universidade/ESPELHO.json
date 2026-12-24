@@ -78,6 +78,8 @@
   "testes/versoes/M01.U01.v2.js",
   "testes/versoes/M01.U01.v3.js",
   "testes/versoes/M01.U01.v31.js",
+  "testes/versoes/M01.U01.v32.js",
+  "testes/versoes/M01.diagnostico.v2.js",
   "vendor/LEIA-ME.md",
   "vendor/LICENCA-lucide-ISC-MIT.txt",
   "vendor/LICENCA-tailwindcss-MIT.txt"

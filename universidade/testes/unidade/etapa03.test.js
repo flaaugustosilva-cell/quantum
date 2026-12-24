@@ -146,6 +146,11 @@ test('piloto v3.1: palpite antes da explicação, escrita que cresce, relatos se
     assert.ok(it.dica, 'sem pista: ' + it.id); assert.ok(!it.dica.includes(it.opcoes.find(o => o[0] === it.certo)[1]), 'a pista entrega: ' + it.id);
     assert.doesNotMatch(it.exp, /^você (ficou|identificou|acertou)/i);
   }
+  // 24/12/2026: cada objetivo diz o que conta como D3, o erro crítico e como perguntar; isso vai no resumo.
+  assert.ok(p.objetivos.every(o => o.criterio && o.critico && o.aplicar));
+  const rs = UP.resumoTexto(p, { registro: {}, unidade: {}, mat: {}, catalogo: CAT, titulo: 'X', hoje: '2000-01-05' });
+  assert.match(rs, /O que conta como D3 em cada objetivo \(proposta em teste/); assert.equal((rs.match(/Erro crítico:/g) || []).length, 3); assert.match(rs, /Só mostre o resultado depois/);
+  assert.doesNotMatch(UP.resumoTexto(P2, { registro: {}, unidade: {}, mat: {}, catalogo: CAT, titulo: 'X', hoje: '2000-01-05' }), /Erro crítico:/, 'percurso sem critério continua como antes');
   // Toda palavra com definição na aula está no glossário do app.
   for (const k of ['estímulo', 'sensação', 'percepção', 'inferência', 'observação', 'atenção', 'hipótese', 'refração']) assert.ok(p.termos[k], k);
   const ruim = JSON.parse(JSON.stringify(p)); ruim.passos[0].blocos[0].itens[0].certo = 'z'; ruim.passos[1].blocos[1].itens[0].id = 'i1';
@@ -171,10 +176,10 @@ test('v3.1: as contas das figuras (refração e meio da linha)', () => {
   assert.equal(F.LETRAS.split(' ').filter(x => x === 'A').length, 5); assert.equal(F.LETRAS.split(' ')[F.LETRAS.split(' ').indexOf('I') + 1], 'O');
 });
 
-test('diagnóstico do módulo v2: 2 por unidade, resposta entre as opções, sem padrão nem alternativa que entregue', () => {
+test('diagnóstico do módulo v3: 2 por unidade, resposta entre as opções, sem padrão nem alternativa que entregue', () => {
   const g = carregar(['app/diagnostico.js', 'conteudo/diagnosticos/M01.js']), D = g.UPDiagnostico, d = g.UP_DIAGNOSTICOS[0];
   assert.deepEqual(puro(D.validar(d, { codigos: CODIGOS })), []);
-  assert.equal(d.versao, 2);
+  assert.equal(d.versao, 3);
   const us = G.UP_CURRICULO.modulos.find(m => m.codigo === 'M01').unidades.map(u => u.codigo);
   for (const u of us) assert.equal(d.perguntas.filter(q => q.unidade === u).length, 2, u);
   semPista(d.perguntas, 'diagnóstico');

@@ -1,59 +1,59 @@
 // Diagnóstico do módulo inteiro, de alternativas (22/12/2026, pedido do Flavio). Um por módulo, antes da primeira unidade.
-// Não é avaliação: não dá nota nem domínio, e as respostas ficam em percursoPiloto["M01.U00@v2"] (U00 = o módulo).
+// Não é avaliação: não dá nota nem domínio, e as respostas ficam em percursoPiloto["M01.U00@v3"] (U00 = o módulo).
 // "Ainda não sei" é incluído pelo app em toda pergunta. O bloco entre DIAGNOSTICO-INICIO e DIAGNOSTICO-FIM precisa ser JSON.
 // v2 (23/12/2026): reescrito pela matriz das Metodologias v1.4 (erros plausíveis, tamanhos parecidos, ordem sem padrão).
-// v2 (23/12/2026): reescrito pela matriz das Metodologias v1.4 (erros plausíveis, tamanhos parecidos, ordem sem padrão).
+// v3 (24/12/2026): q01 e q02 com casos que a aula não usa e erros mais plausíveis (pareceres, seção 19). Espera o aceite do Flavio.
 (window.UP_DIAGNOSTICOS = window.UP_DIAGNOSTICOS || []).push(
 /* DIAGNOSTICO-INICIO */
 {
  "modulo": "M01",
- "versao": 2,
+ "versao": 3,
  "titulo": "Diagnóstico do Módulo 01",
  "minutos": 10,
- "atualizado": "2026-12-23",
+ "atualizado": "2026-12-24",
  "instrucao": "16 perguntas • cerca de 10 minutos • sem nota. Se não souber, escolha \"Ainda não sei\".",
  "perguntas": [
   {
    "id": "q01",
    "unidade": "M01.U01",
-   "texto": "Está escuro e você nota algo perto da porta. O que dá para registrar antes de descobrir o que é?",
+   "texto": "Você prova uma colher de sopa e faz careta. O que dá para registrar só com essa colherada?",
    "opcoes": [
     [
      "a",
-     "Há alguém parado ali"
+     "O sal foi posto duas vezes"
     ],
     [
      "b",
-     "Há uma forma escura ali"
+     "O gosto está bem salgado"
     ],
     [
      "c",
-     "Há um móvel fora do lugar"
+     "A receita pede menos sal"
     ]
    ],
    "certo": "b",
-   "exp": "A forma escura é o que apareceu. Pessoa ou móvel são interpretações que ainda precisam ser conferidas."
+   "exp": "O gosto salgado é o que você percebeu. Quanto sal foi posto e o que a receita pede, uma colherada não mostra."
   },
   {
    "id": "q02",
    "unidade": "M01.U01",
-   "texto": "Duas pessoas honestas viram a mesma cena. Uma contou os carros; a outra olhou as roupas. Qual é uma explicação possível para os relatos diferentes?",
+   "texto": "Dois amigos assistem à mesma transmissão. Um acompanha o goleiro; o outro, a torcida. O primeiro nota que o goleiro manca; o segundo, não. Qual explicação usa o que a história conta?",
    "opcoes": [
     [
      "a",
-     "Cada tarefa guiou a atenção para um lado"
+     "Cada um prestou atenção em uma parte da cena"
     ],
     [
      "b",
-     "Uma das duas enxerga pior que a outra"
+     "O primeiro conhece melhor aquele goleiro"
     ],
     [
      "c",
-     "A cena mudou entre um relato e o outro"
+     "O segundo já esqueceu o que viu na jogada"
     ]
    ],
    "certo": "a",
-   "exp": "A atenção é uma explicação possível, e as tarefas eram diferentes. Para ter certeza, seria preciso conferir mais."
+   "exp": "A história diz o que cada um acompanhava. Conhecer o goleiro ou esquecer a jogada também seriam possíveis, mas nada aqui informa isso."
   },
   {
    "id": "q03",

@@ -65,7 +65,7 @@ test('Diagnóstico do módulo: vem antes da etapa 1, volta, retoma, mostra o pon
   const t = await p.textContent('.dg-resultado');
   assert.match(t, /Isto não é nota nem mostra domínio/); assert.match(t, /1 de 2Conferir com outro exemplo/); assert.match(t, /1 de 2 · 1 "ainda não sei" · 1 em dúvidaConferir/);
   assert.equal((t.match(/0 de 2 · 2 "ainda não sei"Começar pela introdução/g) || []).length, 6);
-  const s = await estado(p), r = s.percursoPiloto['M01.U00@v2'];
+  const s = await estado(p), r = s.percursoPiloto['M01.U00@v3'];
   assert.equal(Object.keys(r.escolhas).length, 16); assert.equal(r.escolhas['diagnostico:q01'].primeira, 'b'); assert.equal(r.escolhas['diagnostico:q01'].inseguro, undefined); assert.equal(r.escolhas['diagnostico:q03'].inseguro, true);
   assert.deepEqual(r.aval || {}, {}); assert.equal((s.percurso || {})['M01.U01'], undefined);
   assert.equal(await p.evaluate(async () => (await window.UPBackup.analisar(JSON.stringify(await window.UPBackup.criar()))).ok), true, 'entra na cópia dos estudos');
@@ -75,13 +75,35 @@ test('Diagnóstico do módulo: vem antes da etapa 1, volta, retoma, mostra o pon
 
 test('Duas certas, uma marcada como dúvida: o app sugere outro exemplo, não um desafio', () => {
   const ini = JSON.parse(JSON.stringify(FICTICIOS)), em = '2000-01-02T10:00:00.000Z';
-  ini.up_universidade_v1.percursoPiloto = { 'M01.U00@v2': { passos: { diagnostico: { feito: '2000-01-02' } }, respostas: {}, ajudas: [], escolhas: { 'diagnostico:q01': { primeira: 'b', em, inseguro: true }, 'diagnostico:q02': { primeira: 'a', em }, 'diagnostico:q03': { primeira: 'c', em }, 'diagnostico:q04': { primeira: 'c', em } } } };
+  ini.up_universidade_v1.percursoPiloto = { 'M01.U00@v3': { passos: { diagnostico: { feito: '2000-01-02' } }, respostas: {}, ajudas: [], escolhas: { 'diagnostico:q01': { primeira: 'b', em, inseguro: true }, 'diagnostico:q02': { primeira: 'a', em }, 'diagnostico:q03': { primeira: 'c', em }, 'diagnostico:q04': { primeira: 'c', em } } } };
   return comApp(ini, async p => {
     await p.click('[data-es="dg-abrir"]');
     const t = await p.textContent('.dg-resultado');
     assert.match(t, /2 de 2 · 1 em dúvidaConferir com outro exemplo/); assert.match(t, /2 de 2Tentar um desafio/);
     await p.click('[data-es="dg-seguir"]'); await p.click('.up-hero button');
     assert.match(await p.textContent('.pc-sondagem'), /Mais um exemplo antes de começar/);
+  });
+});
+
+test('Revisão de 30 dias em duas telas: o resultado só aparece depois da previsão guardada', () => {
+  const ini = JSON.parse(JSON.stringify(FICTICIOS)), f = { feito: '2000-01-03' };
+  ini.up_universidade_v1.percursoPiloto = { 'M01.U01@v5': { passos: { 'u01-comeco': f }, respostas: {}, escolhas: {}, ajudas: [], conclusao: { data: '2000-01-01' }, passoRev: 2, proxima: '2000-02-08', revisoes: [] } };
+  return comApp(ini, async p => {
+    const abrir = async () => { await abrirMais(p); await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; })); };
+    const reg = async () => (await estado(p)).percursoPiloto['M01.U01@v5'];
+    await abrir();
+    assert.match(await p.textContent('.pc-rev-tarefa'), /uma torre parece inclinada/); assert.doesNotMatch(await p.textContent('.pc-acomp'), /menos inclinada/, 'o resultado ainda não aparece');
+    assert.equal(await p.locator('[data-es="pc-revisao"]').count(), 0, 'não dá para marcar antes da previsão');
+    await p.click('[data-es="pc-rev-prever"]'); assert.equal((await reg()).revAberta, undefined, 'sem texto não avança');
+    await p.fill('#pc-rv-r', 'FICTICIO-PREVISAO'); await p.click('[data-es="pc-rev-prever"]');
+    await p.reload(); await p.waitForFunction(() => window.__universidade); await abrir();
+    const t = await p.textContent('.pc-rev-tarefa'); assert.match(t, /FICTICIO-PREVISAO/); assert.match(t, /menos inclinada/, 'fechou e abriu: continua na segunda tela');
+    if (process.env.FOTO) await p.locator('.pc-retencao').screenshot({ path: process.env.FOTO });
+    await larguraOk(p, 'revisão');
+    await p.fill('#pc-rv-r', 'FICTICIO-CONCLUSAO'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
+    const r = await reg(); assert.deepEqual([r.revisoes[0].previsao, r.revisoes[0].resposta, r.passoRev], ['FICTICIO-PREVISAO', 'FICTICIO-CONCLUSAO', 3]);
+    await abrir(); assert.match(await p.textContent('.pc-rev-tarefa'), /Planeje uma demonstração/); assert.equal(await p.locator('[data-es="pc-revisao"]').count(), 2, 'a revisão seguinte tem uma tela só');
+    assert.equal(await p.evaluate(async () => (await window.UPBackup.analisar(JSON.stringify(await window.UPBackup.criar()))).ok), true, 'cópia aceita');
   });
 });
 

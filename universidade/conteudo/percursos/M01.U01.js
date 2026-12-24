@@ -4,6 +4,7 @@
 // v3.2: menos escrita repetida, objetivo 2 cobrado por escrito, exemplos para comparar e casos novos no exercício (seção 14).
 // 23/12/2026, depois de conferir a pesquisa: "dica" própria na segunda tentativa. Perguntas, opções e respostas não mudaram, por isso
 // a versão continua 5 e nenhum registro se perde.
+// 24/12/2026: casos escritos nas revisões de 7 e 30 dias e critério por objetivo (pareceres, seção 19). Esperam o aceite do Flavio.
 // No registro do aparelho a v3.2 é "versao": 5 (o campo é sempre inteiro); "rotulo" é o nome que aparece na tela.
 // As versões anteriores estão em testes/versoes/; os registros da anteriores continuam em percursoPiloto["M01.U01@vN"].
 // O que foi aceito, adaptado ou recusado da avaliação: docs/universidade/m01u01-pareceres.md, seção 13.
@@ -16,7 +17,7 @@
  "versao": 5,
  "rotulo": "v3.2",
  "estado": "piloto",
- "atualizado": "2026-12-23",
+ "atualizado": "2026-12-24",
  "titulo": "Percepção, atenção e inferência",
  "fonte": "Piloto v3 corrigido (v3.1) pela avaliação externa do GPT e pelos documentos v1.4 (Currículo, Metodologias e Guia), encaminhados pelo Flavio em 23/12/2026. v3.2: releitura pedida pelo Flavio e revisão de pedagogia, no mesmo dia.",
  "aviso": "Modo de teste • Seu progresso fica separado.",
@@ -26,17 +27,26 @@
   {
    "id": "o1",
    "texto": "Diferenciar estímulo, sensação, percepção e inferência, e separar o que foi observado do que foi concluído.",
-   "meta": "D3"
+   "meta": "D3",
+   "criterio": "Numa cena nova, aponta o estímulo, a sensação, a percepção e a inferência, e explica a diferença entre eles. Vale com outras palavras. Sensação e percepção andam juntas: aceite se a pessoa explicar o que cada uma acrescenta.",
+   "critico": "Apresentar uma conclusão como se fosse algo observado.",
+   "aplicar": "Use uma cena que dê informação para os quatro."
   },
   {
    "id": "o2",
    "texto": "Explicar como a atenção e a experiência anterior influenciam o que uma pessoa percebe e conta.",
-   "meta": "D3"
+   "meta": "D3",
+   "criterio": "Explica dois efeitos separados, cada um com um exemplo da cena: a atenção ajuda a notar um detalhe; a experiência anterior influencia o sentido dado ao que foi notado.",
+   "critico": "Usar a mesma explicação para as duas, ou só repetir os nomes.",
+   "aplicar": "Faça uma pergunta para a atenção e outra para a experiência, sem alternativas."
   },
   {
    "id": "o3",
    "texto": "Fazer uma previsão, planejar uma comparação e defender uma conclusão, dizendo os limites dela.",
-   "meta": "D3"
+   "meta": "D3",
+   "criterio": "Antes do resultado, prevê algo que dá para observar, escolhe uma coisa para mudar e diz o que fica igual. Depois do resultado, diz o que a comparação apoia e o que ela ainda não mostra.",
+   "critico": "Afirmar uma causa que a comparação não permite.",
+   "aplicar": "Peça a previsão e o plano primeiro. Só mostre o resultado depois de recebê-los. Não sugira o que mudar nem o que manter."
   }
  ],
  "comoEstudar": "Dê um palpite antes de ler a explicação. Responda com suas palavras. Se mudar de ideia, escreva a correção: a primeira resposta continua guardada. Você pode dividir a unidade em duas sessões.",
@@ -47,11 +57,12 @@
   },
   {
    "dias": 7,
-   "tarefa": "Compare dois relatos da mesma cena. O que os dois descrevem? Onde cada um interpreta? O que pode explicar a diferença?"
+   "tarefa": "Ana diz: \"Um homem correu com uma sacola na mão.\" Beto diz: \"Um homem atrasado fugiu com uma sacola.\"\n1. O que os dois contam igual? Que palavras de Beto acrescentam um motivo ou uma intenção?\n2. Ana reparou na sacola e Beto, no rosto do homem. Que detalhe cada um notaria com mais facilidade?\n3. Agora os dois repararam no mesmo detalhe. Beto já viu muita gente correr ali para pegar o ônibus. Como isso pode mudar o que ele conclui? O que ainda falta saber?"
   },
   {
    "dias": 30,
-   "tarefa": "Investigue uma imagem que parece torta. Dê duas explicações, diga o que espera ver em cada uma e como iria conferir."
+   "tarefa": "Numa foto, uma torre parece inclinada para trás. Talvez a torre esteja inclinada. Talvez parte disso venha da inclinação da câmera.\nVocê vai tirar outra foto do mesmo lugar, na mesma altura e com o mesmo zoom. Só muda uma coisa: a câmera fica nivelada.\n1. Se a câmera estiver influenciando, o que você espera ver na segunda foto?\n2. Esse teste, sozinho, mostra que a torre está reta? Por quê?",
+   "depois": "O resultado: com a câmera nivelada, a torre parece menos inclinada, mas ainda um pouco inclinada.\n1. O que a diferença entre as duas fotos permite concluir?\n2. O que ainda falta medir na própria torre?"
   },
   {
    "dias": 90,

@@ -149,8 +149,9 @@
         });
       });
     });
-    if (p.revisoesTarefas !== undefined && !(Array.isArray(p.revisoesTarefas) && p.revisoesTarefas.every(x => ehObj(x) && Number.isInteger(x.dias) && x.dias > 0 && texto(x.tarefa))))
-      e.push(pre + 'revisoesTarefas deveria ser [{ dias, tarefa }]');
+    if (p.revisoesTarefas !== undefined && !(Array.isArray(p.revisoesTarefas) && p.revisoesTarefas.every(x => ehObj(x) && Number.isInteger(x.dias) && x.dias > 0 && texto(x.tarefa) && (x.depois === undefined || texto(x.depois)))))
+      e.push(pre + 'revisoesTarefas deveria ser [{ dias, tarefa, depois? }]');
+    (p.objetivos || []).forEach(o => { if (['criterio', 'critico', 'aplicar'].some(k => o[k] !== undefined) && !['criterio', 'critico', 'aplicar'].every(k => texto(o[k]))) e.push(pre + `objetivo ${o.id}: criterio, critico e aplicar vêm juntos`); });
     if (p.termos !== undefined && !(ehObj(p.termos) && Object.entries(p.termos).every(([k, v]) => k === k.toLowerCase() && !/[<>&"']/.test(k) && texto(v)))) e.push(pre + 'termos deveria ser { "palavra em minúsculas": "definição" }');
     // Sondagem ao abrir a unidade: a pergunta depende do diagnóstico ("um" = acertou 1 de 2; "dois" = acertou as 2).
     if (p.sondagem !== undefined && !(ehObj(p.sondagem) && ['um', 'dois'].every(k => { const it = p.sondagem[k]; return ehObj(it) && texto(it.texto) && texto(it.exp) && Array.isArray(it.opcoes) && it.opcoes.length > 2 && it.opcoes.some(x => x[0] === it.certo); })))
@@ -210,6 +211,9 @@
     const o = ondeFica(p), r = ehObj(S[o.grupo]) && ehObj(S[o.grupo][o.chave]) ? S[o.grupo][o.chave] : null;
     return r ? Object.assign(registroVazio(), r) : registroVazio();
   }
+  // Revisão em duas telas ("depois"): a previsão registrada para esta data. Vale só para a revisão marcada em r.proxima.
+  const tarefaDaRevisao = (p, r) => { const l = p.revisoesTarefas || []; return r.proxima && l.length ? l[Math.min(r.passoRev || 0, l.length - 1)] : null; };
+  const previsaoDe = r => ehObj(r.revAberta) && r.revAberta.proxima === r.proxima && texto(r.revAberta.resposta) ? r.revAberta : null;
   // Registros de piloto guardados para esta unidade, exceto o do próprio percurso (para consulta, nunca somados).
   function registrosPiloto(S, p) {
     const atual = ondeFica(p), l = ehObj(S.percursoPiloto) ? S.percursoPiloto : {};
@@ -335,10 +339,15 @@
     L.push('Ajudas recebidas (pistas, IA, pessoas, fontes):');
     if ((r.ajudas || []).length) r.ajudas.forEach(a => L.push(`- ${fd(a.em)} · ${a.origem}${a.passo ? ' · ' + a.passo : ''}: ${a.texto}`)); else L.push('- nenhuma registrada');
     if ((r.transferencia || []).length) { L.push('Transferência:'); r.transferencia.forEach(t => L.push(`- ${fd(t.data)} · ${t.nivel}: ${t.tarefa}${t.evidencia ? ' — ' + t.evidencia : ''}`)); }
-    if ((r.revisoes || []).length) { L.push('Revisões feitas:'); r.revisoes.forEach(v => { L.push(`- ${fd(v.data)} · ${v.resultado === 'retida' ? 'retida' : 'não retida'} (marcado pelo estudante)${v.nota ? ' — ' + v.nota : ''}`); if (v.resposta) L.push(`  Tarefa: ${v.tarefa}`, `  Resposta sem consulta: ${v.resposta}`); }); }
+    if ((r.revisoes || []).length) { L.push('Revisões feitas:'); r.revisoes.forEach(v => { L.push(`- ${fd(v.data)} · ${v.resultado === 'retida' ? 'retida' : 'não retida'} (marcado pelo estudante)${v.nota ? ' — ' + v.nota : ''}`); if (v.resposta) L.push(`  Tarefa: ${v.tarefa}`, ...(v.previsao ? [`  Previsão, antes do resultado: ${v.previsao}`] : []), `  Resposta sem consulta: ${v.resposta}`); }); }
     if ((r.devolutivas || []).length) { L.push('Devolutivas anteriores:'); r.devolutivas.forEach(v => L.push(`- ${fd(v.data)}: ${v.texto}`)); }
     L.push('');
     L.push('Critérios: NA e D0–D5 por objetivo; D3 exige explicar, justificar e aplicar em situação inédita, sem ajuda relevante; um objetivo não compensa outro. Etapas feitas, tempo e acertos não são domínio.');
+    const crit = (p.objetivos || []).filter(o => o.criterio);
+    if (crit.length) {
+      L.push(`O que conta como ${p.metaDominio || 'D3'} em cada objetivo (proposta em teste; faltou algo ou houve erro crítico, ainda não chegou lá):`);
+      crit.forEach(o => L.push(`- ${o.id.toUpperCase()}: ${o.criterio}`, `  Erro crítico: ${o.critico}`, `  Ao avaliar: ${o.aplicar}`));
+    }
     L.push('Peço avaliação de cada objetivo com uma situação inédita, sem gabarito; aguarde minha resposta antes da correção.');
     L.push(`Pronto, estudei. ${p.codigo}.`);
     return L.join('\n');
@@ -596,12 +605,12 @@
             <label class="es-check"><input type="checkbox" id="pc-av-c-${esc(o.id)}"> Houve erro crítico</label>
             <button class="es-btn es-primary es-full" data-es="pc-avaliar" data-v="${esc(o.id)}" data-u="${esc(cod)}">Registrar</button></details></div>`;
       }).join('');
-      const tarefaRev = un.proxima && (p.revisoesTarefas || [])[Math.min(un.passoRev || 0, (p.revisoesTarefas || []).length - 1)];
+      const tarefaRev = tarefaDaRevisao(p, un), prev = tarefaRev && tarefaRev.depois ? previsaoDe(un) : null, primeira = !!tarefaRev && !!tarefaRev.depois && !prev;
       const rev = un.conclusao ? `<p class="es-text">Conclusão registrada em <b>${esc(ctx.fmtDate(un.conclusao.data))}</b>.${un.proxima ? ` Próxima revisão: <b>${esc(ctx.fmtDate(un.proxima))}</b>${un.proxima <= ctx.today() ? ' (é hoje ou já passou)' : ''}.` : ' Ciclo de revisões cumprido.'}</p>
-          ${tarefaRev ? `<div class="pc-bloco pc-rev-tarefa"><b>Tarefa desta revisão (sem consulta)</b><p class="es-text">${esc(tarefaRev.tarefa)}</p><p class="es-muted">Responda antes de consultar. Depois confira na aula, registre o resultado abaixo e, se falhar, faça a recuperação indicada. Não marque como feita uma revisão só agendada.</p></div>` : ''}
-          ${(un.revisoes || []).length ? `<ul class="es-links">${un.revisoes.map(v => `<li><span>${esc(ctx.fmtDate(v.data))} · ${v.resultado === 'retida' ? 'retida' : 'não retida'}${v.nota ? ' — ' + esc(v.nota) : ''}${v.resposta ? `<br>Resposta: ${esc(v.resposta)}` : ''}</span></li>`).join('')}</ul>` : ''}
-          ${un.proxima ? `${tarefaRev ? `<textarea class="es-input" rows="3" id="pc-rv-r" placeholder="Sua resposta, sem consultar. Se não lembrar, escreva: não lembrei." aria-label="Sua resposta à tarefa da revisão"></textarea>` : ''}<input class="es-input" type="date" id="pc-rv-d" value="${ctx.today()}" aria-label="Data real da revisão"><input class="es-input" id="pc-rv-n" placeholder="Observação (opcional)" aria-label="Observação">
-            <div class="es-grade es-grade2"><button class="es-btn es-bad" data-es="pc-revisao" data-v="falha" data-u="${esc(cod)}">Não retive</button><button class="es-btn es-good" data-es="pc-revisao" data-v="retida" data-u="${esc(cod)}">Retive</button></div>` : ''}`
+          ${tarefaRev ? `<div class="pc-bloco pc-rev-tarefa"><b>Tarefa desta revisão (sem consulta)</b><p class="es-text">${esc(tarefaRev.tarefa)}</p>${prev ? `<div class="pc-orig"><small>Sua previsão · ${esc(fdh(prev.em))}</small><span>${esc(prev.resposta)}</span></div><p class="es-text pc-rev-depois">${esc(tarefaRev.depois)}</p>` : ''}<p class="es-muted">${primeira ? 'Esta revisão tem duas partes. O resultado aparece depois que você guardar esta resposta. ' : ''}Responda antes de consultar. Depois confira na aula, registre o resultado abaixo e, se falhar, faça a recuperação indicada. Não marque como feita uma revisão só agendada.</p></div>` : ''}
+          ${(un.revisoes || []).length ? `<ul class="es-links">${un.revisoes.map(v => `<li><span>${esc(ctx.fmtDate(v.data))} · ${v.resultado === 'retida' ? 'retida' : 'não retida'}${v.nota ? ' — ' + esc(v.nota) : ''}${v.previsao ? `<br>Previsão: ${esc(v.previsao)}` : ''}${v.resposta ? `<br>Resposta: ${esc(v.resposta)}` : ''}</span></li>`).join('')}</ul>` : ''}
+          ${un.proxima ? `${tarefaRev ? `<textarea class="es-input" rows="3" id="pc-rv-r" placeholder="Sua resposta, sem consultar. Se não lembrar, escreva: não lembrei." aria-label="Sua resposta à tarefa da revisão"></textarea>` : ''}${primeira ? `<button class="es-btn es-primary es-full" data-es="pc-rev-prever" data-u="${esc(cod)}">Guardar e ver o resultado</button>` : `<input class="es-input" type="date" id="pc-rv-d" value="${ctx.today()}" aria-label="Data real da revisão"><input class="es-input" id="pc-rv-n" placeholder="Observação (opcional)" aria-label="Observação">
+            <div class="es-grade es-grade2"><button class="es-btn es-bad" data-es="pc-revisao" data-v="falha" data-u="${esc(cod)}">Não retive</button><button class="es-btn es-good" data-es="pc-revisao" data-v="retida" data-u="${esc(cod)}">Retive</button></div>`}` : ''}`
         : `<p class="es-muted">Sem conclusão registrada. As revisões começam a partir da data da conclusão.</p>`;
       const blocoPiloto = antigos.length ? `<details class="es-details pc-piloto-antigo"><summary>Registros de piloto guardados (${antigos.length})</summary>
           <p class="es-muted">Ficam separados${piloto ? ' desta versão do piloto' : ' do percurso oficial'}: não contam para conclusão, domínio, revisões nem transferência. Nada foi apagado.</p>
@@ -830,13 +839,19 @@
         r.conclusao = { data: d }; r.passoRev = 0; r.proxima = addDias(d, iv[0]);
         ctx.save(); ctx.render(); ctx.toastSalvo(`Conclusão registrada. Primeira revisão em ${ctx.fmtDate(r.proxima)}.`); return true;
       }
+      if (a === 'pc-rev-prever') {
+        const r = regDe(S, p), t = tarefaDaRevisao(p, r), resposta = val('pc-rv-r').trim(); if (!t || !t.depois || previsaoDe(r)) return true;
+        if (!resposta) { ctx.toast('Escreva o que você espera antes de ver o resultado.'); return true; }
+        r.revAberta = { proxima: r.proxima, resposta, em: new Date().toISOString() }; ctx.save(); ctx.render(); ctx.toastSalvo('Previsão guardada. Agora veja o resultado.'); return true;
+      }
       if (a === 'pc-revisao') {
         const d = val('pc-rv-d'); if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da revisão (não futura).'); return true; }
         const r = regDe(S, p), iv = intervalosValidos(r.intervalos) ? r.intervalos : INTERVALOS_PADRAO, ok = v === 'retida';
         // Marcar sem responder mediria só a sensação de lembrar: com tarefa na tela, a resposta vem antes.
-        const ts = p.revisoesTarefas || [], tarefa = ts.length ? ts[Math.min(r.passoRev || 0, ts.length - 1)].tarefa : '', resposta = val('pc-rv-r').trim();
+        const t = tarefaDaRevisao(p, r), prev = t && t.depois ? previsaoDe(r) : null, tarefa = t ? t.tarefa + (t.depois ? '\n' + t.depois : '') : '', resposta = val('pc-rv-r').trim();
+        if (t && t.depois && !prev) { ctx.toast('Guarde primeiro a sua previsão.'); return true; }
         if (tarefa && !resposta) { ctx.toast('Responda à tarefa antes de marcar. Se não lembrar, escreva "não lembrei".'); return true; }
-        r.revisoes.push(Object.assign({ data: d, resultado: ok ? 'retida' : 'falha', nota: val('pc-rv-n').trim(), etapa: r.passoRev || 0 }, resposta ? { tarefa, resposta } : {}));
+        r.revisoes.push(Object.assign({ data: d, resultado: ok ? 'retida' : 'falha', nota: val('pc-rv-n').trim(), etapa: r.passoRev || 0 }, resposta ? { tarefa, resposta } : {}, prev ? { previsao: prev.resposta, previsaoEm: prev.em } : {}));
         if (ok) { r.passoRev = (r.passoRev || 0) + 1; r.proxima = r.passoRev < iv.length ? addDias(d, iv[r.passoRev]) : ''; } else r.proxima = addDias(d, 1);
         ctx.save(); ctx.render(); ctx.toastSalvo(ok ? (r.proxima ? `Retida. Próxima revisão em ${ctx.fmtDate(r.proxima)}.` : 'Retida. Ciclo de revisões cumprido.') : 'Registrado. Reveja, pratique e teste de novo amanhã.'); return true;
       }

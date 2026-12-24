@@ -27,3 +27,10 @@ LIMITE_DIARIO = "90"
 # [[kv_namespaces]]
 # binding = "COFRE"
 # id = "<id do namespace no painel>"
+
+# 22i (24/12/2026): pedido do guardião para o celular (cifrado; some em 2 min e meio). Ligação D1 chamada AVISOS, criada no
+# painel (Storage & databases → D1 → "quantum-avisos"; depois Workers → ponte-q → Bindings → D1, variável AVISOS).
+# [[d1_databases]]
+# binding = "AVISOS"
+# database_name = "quantum-avisos"
+# database_id = "<id no painel>"

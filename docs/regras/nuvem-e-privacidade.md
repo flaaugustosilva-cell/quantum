@@ -166,3 +166,6 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   mensagens anteriores da conversa; desde o Q2.1, 19/12/2026, também a etapa, o nível escolhido e os títulos das
   aulas anteriores do currículo); nunca registros `up_*`. Em "Revisar (sem consultar)" a IA fica pausada. A chave da Groq existe só como segredo da Cloudflare.
   Aparelho autorizado por impressão SHA-256 de um código gerado no celular. Detalhes e retenção: `docs/q1_ponte_ia.md`.
+- **Pedido do guardião no celular (22i, 24/12/2026; só com celular cadastrado):** o texto da pergunta do portão sai do PC cifrado para a chave do
+  celular (AES-256-GCM com RSA-OAEP), pela mesma ponte, rota `/v1/guardiao`. A ponte vê só o tamanho, a hora, o número e a decisão, e apaga pela validade.
+  Pedido acima de 48 KB não sai. No celular, a fala do Flavio passa pelo serviço de voz do aparelho; o texto do pedido não é gravado.

@@ -5,7 +5,7 @@ import re
 import unicodedata
 
 from ai_engine import ErroProvedor
-from calculator import avaliar_expressao
+from calculator import FUNCOES, avaliar_expressao, fontes_das_constantes
 from web_search import pesquisar_web
 
 
@@ -332,6 +332,11 @@ class Orchestrator:
             except ValueError:
                 # Inteiros enormes excedem o limite de conversão para texto.
                 resposta = _ERRO_RESULTADO_GRANDE
+            # T17: conta com constante física mostra a fonte, só na tela.
+            if not (isinstance(resultado, str) and resultado.startswith("Erro")):
+                fontes = fontes_das_constantes(expressao)
+                if fontes:
+                    resposta += "\nFonte das constantes: " + "; ".join(fontes)
             return {
                 "success": True,
                 "tool": "calculator",
@@ -393,6 +398,13 @@ class Orchestrator:
 
         if isinstance(expressao, ast.Constant):
             return texto.startswith("(") and texto.endswith(")")
+        # T17: uma chamada de função da lista fechada ("sqrt(16)") também é conta.
+        # Uma constante sozinha ("e", "c") continua sendo palavra, não conta.
+        if isinstance(expressao, ast.Call):
+            return (
+                isinstance(expressao.func, ast.Name)
+                and expressao.func.id in FUNCOES
+            )
         return isinstance(expressao, (ast.BinOp, ast.UnaryOp))
 
     @staticmethod

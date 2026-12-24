@@ -21,6 +21,12 @@ Possíveis retornos para o main.py distinguir:
    Retorna (True, "<Mensagem de Erro>")
    Exemplos: "10 / 0" retorna (True, "Erro: Divisão por zero").
    Ação esperada do chamador: Mostrar a mensagem de erro da calculadora ao usuário.
+
+T17 (calculadora científica): além de números e + - * / **, a lista fechada aceita
+as funções de FUNCOES (sqrt, ln, log, log2, sin, cos, tan, exp, abs, rad; ângulos em
+radianos) e as constantes de CONSTANTES, cada uma com a fonte. Nada além disso: sem
+atributos, sem outros nomes, sem eval nem exec. Uma constante sozinha ("e", "c") não é
+conta: quem decide isso é o orquestrador (ver Orchestrator._parece_expressao_matematica).
 """
 
 import ast
@@ -38,6 +44,74 @@ OPERADORES_PERMITIDOS = {
     ast.USub: operator.neg,  # Ex: -5
     ast.UAdd: operator.pos   # Ex: +5
 }
+
+
+# Constantes aceitas pelo nome, cada uma com unidade e fonte. Valores copiados do CODATA 2018
+# (https://physics.nist.gov/cuu/Constants/) e da definição do SI (2019). Esta tabela é própria:
+# o gravidade.py importa o calculator.py, então o caminho contrário seria importação circular.
+CONSTANTES = {
+    "pi": {"nome": "pi", "valor": math.pi, "unidade": "", "fonte": "definição matemática"},
+    "e": {"nome": "número de Euler", "valor": math.e, "unidade": "", "fonte": "definição matemática"},
+    "c": {"nome": "velocidade da luz no vácuo", "valor": 299792458.0, "unidade": "m/s",
+          "fonte": "CODATA 2018 / SI 2019 (exato)"},
+    "G": {"nome": "constante gravitacional", "valor": 6.67430e-11, "unidade": "m^3 kg^-1 s^-2",
+          "fonte": "CODATA 2018 (incerteza 0,00015e-11)"},
+    "h": {"nome": "constante de Planck", "valor": 6.62607015e-34, "unidade": "J s",
+          "fonte": "CODATA 2018 / SI 2019 (exato)"},
+    "hbar": {"nome": "constante de Planck reduzida", "valor": 1.054571817e-34, "unidade": "J s",
+             "fonte": "CODATA 2018 (h / 2 pi)"},
+    "k_B": {"nome": "constante de Boltzmann", "valor": 1.380649e-23, "unidade": "J/K",
+            "fonte": "CODATA 2018 / SI 2019 (exato)"},
+    "N_A": {"nome": "constante de Avogadro", "valor": 6.02214076e23, "unidade": "1/mol",
+            "fonte": "CODATA 2018 / SI 2019 (exato)"},
+    "R": {"nome": "constante dos gases", "valor": 8.314462618, "unidade": "J mol^-1 K^-1",
+          "fonte": "CODATA 2018 (exato: N_A * k_B)"},
+    "q_e": {"nome": "carga elementar", "valor": 1.602176634e-19, "unidade": "C",
+            "fonte": "CODATA 2018 / SI 2019 (exato)"},
+    "m_e": {"nome": "massa do elétron", "valor": 9.1093837015e-31, "unidade": "kg",
+            "fonte": "CODATA 2018 (incerteza 0,0000000028e-31)"},
+    "g": {"nome": "gravidade padrão", "valor": 9.80665, "unidade": "m/s^2",
+          "fonte": "CGPM 1901 (valor convencional, exato)"},
+}
+
+
+def _log_decimal(x):
+    return math.log10(x)
+
+
+# Funções de um argumento. Ângulos em radianos; rad(x) converte graus em radianos.
+FUNCOES = {
+    "sqrt": math.sqrt,
+    "ln": math.log,
+    "log": _log_decimal,
+    "log2": math.log2,
+    "sin": math.sin,
+    "cos": math.cos,
+    "tan": math.tan,
+    "exp": math.exp,
+    "abs": abs,
+    "rad": math.radians,
+}
+
+_PADRAO_NOME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
+_PADRAO_LITERAL_NAO_DECIMAL = re.compile(r"\b0[xXoObB]")
+
+
+def fontes_das_constantes(texto):
+    """Linhas "símbolo = valor unidade (fonte)" das constantes físicas usadas no texto."""
+    linhas = []
+    for nome in _PADRAO_NOME.findall(texto):
+        info = CONSTANTES.get(nome)
+        if info is None or info["fonte"] == "definição matemática":
+            continue
+        linha = f"{nome} = {info['valor']} {info['unidade']} ({info['nome']}; {info['fonte']})"
+        if linha not in linhas:
+            linhas.append(linha)
+    return linhas
+
+
+class _ErroDominioError(ValueError):
+    pass
 
 
 # Cerca de 3.000 dígitos decimais: abaixo do limite de conversão int -> str.
@@ -86,8 +160,34 @@ def _avaliar_no_ast(no):
             
         return OPERADORES_PERMITIDOS[operacao](operando)
         
+    elif isinstance(no, ast.Name):
+        # Só as constantes da tabela; qualquer outro nome (variável, builtin) é bloqueado.
+        if no.id in CONSTANTES:
+            return CONSTANTES[no.id]["valor"]
+        raise ValueError("Nó bloqueado: nome desconhecido.")
+
+    elif isinstance(no, ast.Call):
+        # Só funções da lista fechada, chamadas pelo nome, com 1 argumento posicional.
+        if (
+            not isinstance(no.func, ast.Name)
+            or no.func.id not in FUNCOES
+            or no.keywords
+            or len(no.args) != 1
+            or isinstance(no.args[0], ast.Starred)
+        ):
+            raise ValueError("Nó bloqueado: chamada não permitida.")
+        argumento = _avaliar_no_ast(no.args[0])
+        if isinstance(argumento, complex):
+            raise ValueError("Nó bloqueado: argumento complexo.")
+        try:
+            return FUNCOES[no.func.id](argumento)
+        except ValueError:
+            raise _ErroDominioError(
+                f"Erro: argumento fora do domínio da função {no.func.id}."
+            )
+
     else:
-        # Rejeita chamadas de função, variáveis, atributos, listas, imports, etc.
+        # Rejeita variáveis, atributos, listas, imports, etc.
         raise ValueError("Nó bloqueado: Tentativa de execução de código arbitrário.")
 
 def avaliar_expressao(texto: str) -> tuple:
@@ -107,8 +207,13 @@ def avaliar_expressao(texto: str) -> tuple:
         return False, None
 
     # Camada de Defesa 2: Filtro de Regex estrito
-    # Só permite números (0-9), operadores básicos (+ - * / **), ponto, parênteses e espaços.
-    if not re.match(r'^[0-9+\-*/().\s]+$', texto):
+    # Só permite números, letras e "_" (nomes de funções e constantes, checados depois pela
+    # lista fechada), operadores básicos (+ - * / **), ponto, vírgula, parênteses e espaços.
+    if not re.match(r'^[0-9A-Za-z_+\-*/().,\s]+$', texto):
+        return False, None
+
+    # Só decimais: 0x10, 0o7 e 0b1 não são contas.
+    if _PADRAO_LITERAL_NAO_DECIMAL.search(texto):
         return False, None
 
     # Camada de Defesa 3: Parsing e Avaliação de AST (Lista Branca)
@@ -136,6 +241,9 @@ def avaliar_expressao(texto: str) -> tuple:
         # A string tinha caracteres válidos pelo regex, mas a matemática é inválida (ex: "2 + * 2" ou "()()")
         return False, None
         
+    except _ErroDominioError as erro:
+        return True, str(erro)
+
     except ValueError:
         # Algum nó não autorizado tentou ser executado ou um limite foi atingido
         return False, None

@@ -85,7 +85,7 @@ Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 17 | **Calculadora científica:** raiz, log, seno, cosseno, constantes físicas com fonte, pela mesma lista fechada de hoje | agir (só cálculo) / observação | 22; base da 20 | 80%–90%; médio a alto | Sonnet médio |
+| 17 | ~~**Calculadora científica**~~ **feita em 24/12/2026 (ramo `17-calculadora-cientifica`; falta o Flavio dizer "pode juntar")** | agir (só cálculo) / observação | 22; base da 20 | — | — |
 | 18 | **Buscar na biblioteca por assunto** (índice local por palavras, sem dependência nova) | perceber→investigar / observação | 7 | 60%–75%; médio a alto | Desenho Opus alto; código Sonnet alto |
 | 19 | **Bloco I do roteiro** (discussão pluralista): escrever os casos e medir no local e na nuvem | compreender / observação | 5 → nível 2 | local 35%–55%; nuvem 65%–80%; médio | Sonnet médio; Flavio revisa os casos |
 

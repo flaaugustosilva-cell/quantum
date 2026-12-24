@@ -39,6 +39,7 @@ As chances são julgamento, com poucos casos parecidos no histórico (0.1 a 0.4 
 ### Como ficou na 0.20
 
 - Regras em `Mexer.java`; quem age é `Mao.java`, um serviço de acessibilidade que só o Flavio liga e pode desligar em Ajustes.
+- "Pesquise X" e "digite X em Pesquisar" abrem antes o botão da pesquisa, se o campo estiver escondido, com um "Fazer" a mais (0.21).
 - Passos: tocar, escrever, confirmar no teclado (Android 11 ou mais novo), rolar e voltar. Até 6 por pedido, um "Fazer" para cada.
 - "Parar" fica à vista durante a tarefa. Parado, o serviço não olha a tela e não aparece.
 - Navegadores ficam fora, porque neles pode haver um banco. Pela mesma razão, para em página da internet aberta dentro de um app.

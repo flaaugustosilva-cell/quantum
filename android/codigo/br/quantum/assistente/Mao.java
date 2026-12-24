@@ -43,6 +43,9 @@ public final class Mao extends AccessibilityService {
     private static final long VIGIA_MS = 700;
     private static final long CARTAO_MS = 90_000;
     private static final long FIM_MS = 10_000;
+    private static final long FEITO_MS = 4_000;
+    /** Antes de abrir um campo por conta do pedido, dá tempo de a tela carregar. */
+    private static final long ABRIR_MS = 1_200;
     static final long TRAVA_MS = 700;
 
     /** Uma linha própria: um app travado não pode travar o "Parar". */
@@ -67,6 +70,7 @@ public final class Mao extends AccessibilityService {
     private long liberaEm;
     private long comecouPasso;
     private Mexer.Achado achado;
+    private int teclado;
     private View cartao;
     private View moldura;
 
@@ -120,9 +124,10 @@ public final class Mao extends AccessibilityService {
         recado = null;
         m.pacote = pacote;
         m.nome = nome;
-        m.passos = passos;
+        m.passos = new ArrayList<>(passos);
         m.indice = 0;
         m.feitos = 0;
+        m.teclado = 0;
         // O cartão fica por cima até da tela de bloqueio: sai na hora em que a tela apaga.
         m.registerReceiver(m.apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF));
         m.escutando = true;
@@ -150,6 +155,10 @@ public final class Mao extends AccessibilityService {
         /** Não se age nesta tela. */
         String proibida;
         Mexer.Achado achado;
+        /** O botão que faz o campo aparecer. */
+        Mexer.Passo abrir;
+        /** Onde começa o teclado, ou 0. */
+        int teclado;
     }
 
     /** Lê fora da linha da tela, para o "Parar" responder sempre. O resultado de uma tarefa parada é jogado fora. */
@@ -171,6 +180,11 @@ public final class Mao extends AccessibilityService {
             AccessibilityNodeInfo raiz = null;
             List<AccessibilityNodeInfo> outras = new ArrayList<>();
             for (AccessibilityWindowInfo w : getWindows()) {
+                if (w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+                    Rect b = new Rect();
+                    w.getBoundsInScreen(b);
+                    if (!b.isEmpty() && b.top > altura() / 3) v.teclado = b.top;
+                }
                 if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
                 AccessibilityNodeInfo r = w.getRoot();
                 if (r == null) {
@@ -196,7 +210,10 @@ public final class Mao extends AccessibilityService {
             Mexer.Leitura l = new Mexer.Leitura(raiz);
             v.proibida = Mexer.motivoDaTela(l);
             if (!l.completa) v.espera = "não consegui conferir a tela inteira";
-            if (v.proibida == null && v.espera == null) v.achado = Mexer.achar(l, p);
+            if (v.proibida == null && v.espera == null) {
+                v.achado = Mexer.achar(l, p);
+                if (v.achado.erro != null) v.abrir = Mexer.abrir(l, p);
+            }
         } catch (RuntimeException e) {
             v.espera = "o Android não deixou ler a tela";
         }
@@ -207,8 +224,14 @@ public final class Mao extends AccessibilityService {
         if (passos == null || travado()) return;
         olhar(v -> {
             long agora = SystemClock.elapsedRealtime();
+            teclado = v.teclado;
             if (v.proibida != null) acabar("Parei: " + v.proibida + ". Aqui quem mexe é você");
-            else if (v.espera != null || v.achado.erro != null) {
+            else if (v.espera == null && v.abrir != null && agora >= comecouPasso + ABRIR_MS) {
+                Mexer.Passo p = atual();
+                passos.set(indice, new Mexer.Passo(p.verbo, p.alvo, p.texto, true));
+                passos.add(indice, v.abrir);
+                procurarDepois(0, "");
+            } else if (v.espera != null || v.achado.erro != null) {
                 // A tela pode ainda estar abrindo: só desiste depois de esperar.
                 if (agora < (v.espera == null && v.achado.certo ? comecouPasso + DUVIDA_MS : limite)) relogio.postDelayed(this::procurar, PASSO_MS);
                 else acabar("Parei: " + (v.espera != null ? v.espera : v.achado.erro));
@@ -243,6 +266,8 @@ public final class Mao extends AccessibilityService {
         olhar(v -> {
             if (achado == null) return;
             if (!continua(v, achado)) return;
+            teclado = v.teclado;
+            colocar(achado.no);
             relogio.postDelayed(this::vigiar, VIGIA_MS);
         });
     }
@@ -282,10 +307,21 @@ public final class Mao extends AccessibilityService {
                 else {
                     feitos++;
                     if (++indice < passos.size()) procurarDepois(900, "");
-                    else acabar(passos.size() == 1 ? "Feito: " + p + ". Confira na tela" : "Fiz os " + feitos + " passos. Confira na tela");
+                    else terminar();
                 }
             });
         });
+    }
+
+    /** O toque pode ter aberto o teclado: espera ele aparecer, para o aviso não ficar em cima dele. */
+    private void terminar() {
+        String fim = feitos == 1 ? "Feito. Confira na tela" : "Fiz os " + feitos + " passos. Confira na tela";
+        indice = passos.size() - 1;
+        relogio.postDelayed(() -> olhar(v -> {
+            teclado = v.teclado;
+            indice = passos.size();
+            acabar(fim);
+        }), 800);
     }
 
     private boolean agir(Mexer.Passo p, AccessibilityNodeInfo n) {
@@ -347,7 +383,7 @@ public final class Mao extends AccessibilityService {
             });
             v.findViewById(R.id.maoFazer).setOnClickListener(x -> fazer());
             WindowManager.LayoutParams l = lugar(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT, 0);
-            l.gravity = Gravity.TOP;
+            l.gravity = Gravity.BOTTOM;
             try {
                 janelas().addView(v, l);
             } catch (RuntimeException e) {
@@ -366,9 +402,43 @@ public final class Mao extends AccessibilityService {
         rolagem.requestLayout();
         cartao.findViewById(R.id.maoFazer).setVisibility(comFazer ? View.VISIBLE : View.GONE);
         ((TextView) cartao.findViewById(R.id.maoParar)).setText(passos == null ? "Fechar" : "Parar");
+        if (!comFazer) colocar(null);
     }
 
-    /** Contorna o alvo e deixa o cartão na outra metade da tela, para ele ver onde será o toque. */
+    /** A tela inteira, com as barras do sistema. */
+    int altura() {
+        int a;
+        if (Build.VERSION.SDK_INT >= 30) a = janelas().getMaximumWindowMetrics().getBounds().height();
+        else {
+            android.graphics.Point p = new android.graphics.Point();
+            janelas().getDefaultDisplay().getRealSize(p);
+            a = p.y;
+        }
+        return a > 0 ? a : getResources().getDisplayMetrics().heightPixels;
+    }
+
+    /** Embaixo, logo acima do teclado; no alto só se o alvo estiver na metade de baixo. Assim não cobre nem o campo nem as teclas. */
+    private void colocar(AccessibilityNodeInfo alvo) {
+        if (cartao == null) return;
+        int tudo = altura(), livre = teclado > 0 ? teclado : tudo;
+        Rect b = new Rect();
+        if (alvo != null) alvo.getBoundsInScreen(b);
+        boolean noAlto = !b.isEmpty() && b.centerY() > livre / 2;
+        WindowManager.LayoutParams l = (WindowManager.LayoutParams) cartao.getLayoutParams();
+        int lado = noAlto ? Gravity.TOP : Gravity.BOTTOM, y = noAlto ? 0 : tudo - livre;
+        if (l.gravity == lado && l.y == y) return;
+        l.gravity = lado;
+        l.y = y;
+        try {
+            janelas().updateViewLayout(cartao, l);
+        } catch (RuntimeException e) {
+            // continua onde estava
+        }
+        // O botão mudou de lugar: um toque que já vinha não pode cair nele.
+        liberaEm = Math.max(liberaEm, SystemClock.elapsedRealtime() + TRAVA_MS);
+    }
+
+    /** Contorna o alvo e deixa o cartão longe dele, para o Flavio ver onde será o toque. */
     private void emoldurar(AccessibilityNodeInfo n) {
         if (n == null || cartao == null) return;
         Rect b = new Rect();
@@ -387,17 +457,10 @@ public final class Mao extends AccessibilityService {
             v.setBackgroundResource(R.drawable.moldura);
             janelas().addView(v, l);
             moldura = v;
-            WindowManager.LayoutParams c = (WindowManager.LayoutParams) cartao.getLayoutParams();
-            int lado = b.centerY() < getResources().getDisplayMetrics().heightPixels / 2 ? Gravity.BOTTOM : Gravity.TOP;
-            if (c.gravity != lado) {
-                c.gravity = lado;
-                janelas().updateViewLayout(cartao, c);
-                // O botão mudou de lugar: um toque que já vinha não pode cair nele.
-                liberaEm = SystemClock.elapsedRealtime() + TRAVA_MS;
-            }
         } catch (RuntimeException e) {
             // Sem a moldura, o cartão ainda diz o nome do alvo.
         }
+        colocar(n);
     }
 
     private void tirar(View v) {
@@ -416,11 +479,12 @@ public final class Mao extends AccessibilityService {
 
     /** Fim da tarefa: nada mais é lido. O aviso some sozinho. */
     private void acabar(String t) {
+        boolean certo = passos != null && indice >= passos.size();
         String fim = t + "." + (feitos > 0 && indice < passos.size() ? " Passos feitos: " + feitos + " de " + passos.size() + "." : "");
         esquecer();
         recado = fim;
         mostrar(fim, false);
-        relogio.postDelayed(this::largar, FIM_MS);
+        relogio.postDelayed(this::largar, certo ? FEITO_MS : FIM_MS);
     }
 
     private void esquecer() {

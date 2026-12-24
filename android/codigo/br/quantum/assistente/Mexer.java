@@ -34,11 +34,16 @@ final class Mexer {
         /** Nome do botão ou do campo; vazio no DIGITAR quer dizer o campo em uso. */
         final String alvo;
         final String texto;
+        /** O passo anterior abriu o campo: vale o que ficou em uso, mesmo com outro nome. */
+        final boolean aberto;
 
-        Passo(Verbo verbo, String alvo, String texto) {
+        Passo(Verbo verbo, String alvo, String texto) { this(verbo, alvo, texto, false); }
+
+        Passo(Verbo verbo, String alvo, String texto, boolean aberto) {
             this.verbo = verbo;
             this.alvo = alvo;
             this.texto = texto;
+            this.aberto = aberto;
         }
 
         @Override public String toString() {
@@ -59,14 +64,19 @@ final class Mexer {
     private static final int MAX_TEXTO = 500;
     private static final String TOQUE = "(?:(?:toque|tocar|toca)(?=\\s+(?:em|no|na|nos|nas)\\s)|clique|clicar|clica|aperte|apertar|aperta)";
     private static final String INICIO = "(?:" + TOQUE + "|digite|digitar|digita|escreva|escrever|escreve|confirme|confirmar|confirma|d[eê]\\s+enter|dar\\s+enter|role|rolar|rola|des[cç]a|descer|suba|subir|volte|voltar|volta)(?=\\s|$)";
+    /** "No YouTube, pesquise física quântica": abre a pesquisa, escreve e confirma. Só vale no começo do pedido. */
+    private static final String PESQUISE = "(?:pesquise|pesquisar|pesquisa|procure|procurar|procura|busque|buscar|busca)(?=\\s)";
+    private static final Pattern PESQUISAR = Pattern.compile("(?iu)^" + PESQUISE + "\\s+(?:(?:por|sobre)\\s+)?(.+)$", Pattern.DOTALL);
+    /** Como os apps chamam o lugar de pesquisar. */
+    private static final List<String> BUSCAS = List.of("pesquisar", "pesquisa", "buscar", "busca", "procurar", "search");
     private static final String APP = "(?:(?:o\\s+|a\\s+)?(?:app|aplicativo)\\s+(?:d[oea]\\s+)?|o\\s+|a\\s+)?";
     private static final Pattern NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "(?:(?:no|na|dentro\\s+d[oa])\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?(\\S.{0,40}?)(?:\\s*[,:]\\s*|\\s+)"
-            + "|(?:abra|abrir|abre)\\s+" + APP + "(\\S.{0,40}?)(?:\\s*,\\s*(?:e\\s+)?|\\s+e\\s+)(?:depois\\s+|l[aá]\\s+)?)(" + INICIO + ".*)$", Pattern.DOTALL);
+            + "|(?:abra|abrir|abre)\\s+" + APP + "(\\S.{0,40}?)(?:\\s*,\\s*(?:e\\s+)?|\\s+e\\s+)(?:depois\\s+|l[aá]\\s+)?)((?:" + INICIO + "|" + PESQUISE + ").*)$", Pattern.DOTALL);
     private static final Pattern TOQUE_NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "(" + TOQUE + "\\s+.+?)\\s+(?:no|na|dentro\\s+d[oa])\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?([^\\s,]+(?:\\s[^\\s,]+){0,2})$");
     private static final Pattern ENTRE = Pattern.compile("(?iu)(?:\\s*[,;]\\s*(?:e\\s+)?(?:(?:depois|em\\s+seguida|ent[aã]o)\\s+)?|\\s+e\\s+(?:(?:depois|em\\s+seguida|ent[aã]o)\\s+)?|\\s+(?:depois|em\\s+seguida)\\s+)(?=" + INICIO + ")");
     private static final Pattern ASPAS = Pattern.compile("[\"“”]([^\"“”]+)[\"“”]");
     private static final Pattern TOCAR = Pattern.compile("(?iu)^" + TOQUE + "\\s+(?:(?:em|no|na|nos|nas|o|a)\\s+)?(?:(?:o|a)\\s+)?(?:(?:bot[aã]o|aba|op[cç][aã]o|item)\\s+(?:d[eoa]\\s+)?)?(.+)$");
-    private static final Pattern DIGITAR = Pattern.compile("(?iu)^(?:digite|digitar|digita|escreva|escrever|escreve)\\s+(.+?)(?:\\s+(?:no|na)\\s+(?:campo|caixa)\\s+(?:d[eoa]\\s+)?(.+))?$", Pattern.DOTALL);
+    private static final Pattern DIGITAR = Pattern.compile("(?iu)^(?:digite|digitar|digita|escreva|escrever|escreve)\\s+(.+?)(?:\\s+(?:no|na)\\s+(?:campo|caixa)\\s+(?:d[eoa]\\s+)?(.+)|\\s+(?:em|no|na)\\s+(?:o\\s+|a\\s+)?(pesquisar|pesquisa|buscar|busca|procurar|search|mensagem)[.!\\s]*)?$", Pattern.DOTALL);
     /** Marca, dentro da frase, o lugar de um trecho entre aspas. */
     private static final char MARCA = '\uE000';
 
@@ -91,6 +101,14 @@ final class Mexer {
         a.appendTail(s);
         List<Passo> r = new ArrayList<>();
         for (String parte : ENTRE.split(s.toString().trim())) {
+            Matcher b = PESQUISAR.matcher(parte.trim());
+            if (r.isEmpty() && b.find()) {
+                String texto = semPonto(repor(b.group(1), literais));
+                if (texto.isEmpty() || texto.length() > MAX_TEXTO || texto.indexOf('\n') >= 0) return null;
+                r.add(new Passo(Verbo.DIGITAR, "Pesquisar", texto));
+                r.add(new Passo(Verbo.CONFIRMAR, "", ""));
+                continue;
+            }
             Passo p = passo(parte.trim(), literais);
             if (p == null || r.size() == MAX_PASSOS) return null;
             r.add(p);
@@ -107,7 +125,7 @@ final class Mexer {
         Matcher m = DIGITAR.matcher(t);
         if (m.find()) {
             String texto = repor(m.group(1), literais);
-            return texto.isEmpty() || texto.length() > MAX_TEXTO || texto.indexOf('\n') >= 0 ? null : new Passo(Verbo.DIGITAR, m.group(2) == null ? "" : semPonto(repor(m.group(2), literais)), texto);
+            return texto.isEmpty() || texto.length() > MAX_TEXTO || texto.indexOf('\n') >= 0 ? null : new Passo(Verbo.DIGITAR, m.group(2) != null ? semPonto(repor(m.group(2), literais)) : m.group(3) != null ? m.group(3) : "", texto);
         }
         m = TOCAR.matcher(t);
         if (!m.find()) return null;
@@ -401,6 +419,25 @@ final class Mexer {
         } else r.erro = "não achei «" + alvo + "» nesta tela" + (botoes.isEmpty() ? "" : ". O que dá para tocar aqui: " + String.join(", ", botoes));
     }
 
+    /** O campo ainda não está na tela, mas há um botão com o nome dele, como a lupa do YouTube: o toque nele vira um passo à parte. */
+    static Passo abrir(Leitura l, Passo p) {
+        if (p.verbo != Verbo.DIGITAR || p.alvo.isEmpty() || p.aberto) return null;
+        boolean busca = BUSCAS.contains(Interprete.normalizar(p.alvo));
+        for (String nome : busca ? BUSCAS : List.of(p.alvo)) {
+            Passo t = new Passo(Verbo.TOCAR, nome, "");
+            Achado a = achar(l, t);
+            if (a.erro == null) return new Passo(Verbo.TOCAR, a.nome, "");
+        }
+        return null;
+    }
+
+    private static boolean temNome(AccessibilityNodeInfo n, String quero) {
+        String nome = " " + Interprete.normalizar(rotulo(n)) + " ";
+        if (nome.contains(" " + quero + " ")) return true;
+        if (BUSCAS.contains(quero)) for (String b : BUSCAS) if (nome.contains(" " + b + " ")) return true;
+        return false;
+    }
+
     private static void rolavel(List<AccessibilityNodeInfo> nos, boolean baixo, Achado r) {
         long maior = 0;
         android.graphics.Rect b = new android.graphics.Rect();
@@ -422,17 +459,17 @@ final class Mexer {
             if (!n.isEditable() || !n.isEnabled()) continue;
             campos.add(n);
             if (n.isFocused()) focados.add(n);
-            if (!quero.isEmpty() && (" " + Interprete.normalizar(rotulo(n)) + " ").contains(" " + quero + " ")) comNome.add(n);
+            if (!quero.isEmpty() && temNome(n, quero)) comNome.add(n);
         }
         // Sem foco, o app aceitaria a tecla sem fazer nada, e eu diria "feito".
-        List<AccessibilityNodeInfo> certos = p.verbo == Verbo.CONFIRMAR ? focados : !quero.isEmpty() ? comNome : !focados.isEmpty() ? focados : campos;
+        List<AccessibilityNodeInfo> certos = p.verbo == Verbo.CONFIRMAR || p.aberto && comNome.isEmpty() ? focados : !quero.isEmpty() ? comNome : !focados.isEmpty() ? focados : campos;
         if (certos.size() == 1) {
             r.no = certos.get(0);
             r.nome = curto(rotulo(r.no), 80);
         } else {
             r.certo = certos.size() > 1;
             r.erro = r.certo ? "há mais de um campo para escrever. Diga qual, por exemplo: digite oi no campo Mensagem"
-                    : p.verbo == Verbo.CONFIRMAR ? "nenhum campo está em uso para eu confirmar" : quero.isEmpty() ? "não achei um campo para escrever nesta tela" : "não achei o campo «" + p.alvo + "» nesta tela";
+                    : p.verbo == Verbo.CONFIRMAR ? "nenhum campo está em uso para eu confirmar" : quero.isEmpty() ? "não achei um campo para escrever nesta tela. Diga onde, por exemplo: digite oi em Pesquisar" : "não achei o campo «" + p.alvo + "» nesta tela";
         }
     }
 }

@@ -184,6 +184,7 @@ public class MexerTest {
         fazer();
         passar(100);
         assertEquals(List.of(AccessibilityNodeInfo.ACTION_CLICK), feito(botao));
+        passar(900);
         assertFalse(Mao.ocupada());
         fazer();
         assertEquals("o mesmo sim não vale duas vezes", 1, feito(botao).size());
@@ -376,6 +377,65 @@ public class MexerTest {
         passar(1300);
         assertFalse(temFazer());
         assertTrue(feito(sim).isEmpty());
+    }
+
+    @Test public void pesquisarAbreDigitaEConfirmaComUmFazerCada() {
+        String certo = "youtube: [Escrever «física quântica» no campo «Pesquisar», Apertar a tecla de confirmar do teclado]";
+        for (String f : new String[] {"no YouTube, pesquise física quântica", "abra o YouTube e pesquise por física quântica.", "Quantum, no youtube procure física quântica"}) assertEquals(f, certo, passos(f).replace("YouTube", "youtube"));
+        for (String f : new String[] {"digite física quântica em Pesquisar", "digite física quântica na busca.", "digite física quântica no campo Pesquisar"}) assertEquals(f, "física quântica", Mexer.passos(f).get(0).texto);
+        assertEquals("cheguei em casa", Mexer.passos("digite cheguei em casa").get(0).texto);
+
+        AccessibilityNodeInfo lupa = no(null, true), inicio = no("Início", true);
+        lupa.setContentDescription("Pesquisar");
+        tela(no(null, false, lupa, inicio));
+        comecar("pesquise física quântica");
+        passar(3000);
+        assertTrue(texto(), texto().startsWith("Tocar em «Pesquisar»?") && texto().contains("passo 1 de 3"));
+        assertTrue(feito(lupa).isEmpty());
+        fazer();
+        AccessibilityNodeInfo campo = campo("Vídeos e canais");
+        campo.setFocused(true);
+        tela(no(null, false, campo));
+        passar(2500);
+        assertEquals(1, feito(lupa).size());
+        assertTrue(texto(), texto().contains("Escrever «física quântica» em «Vídeos e canais»") && texto().contains("passo 2 de 3"));
+        assertTrue(feito(campo).isEmpty());
+        fazer();
+        passar(2500);
+        assertEquals(List.of(AccessibilityNodeInfo.ACTION_SET_TEXT), feito(campo));
+        assertTrue(texto(), texto().contains("passo 3 de 3"));
+        fazer();
+        passar(1500);
+        assertEquals(2, feito(campo).size());
+        assertTrue(texto(), texto().startsWith("Fiz os 3 passos"));
+        passar(4500);
+        assertNull("o aviso de feito sai logo", cartao());
+    }
+
+    @Test public void cartaoNaoCobreOCampoNemOTeclado() {
+        AccessibilityNodeInfo campo = campo("Pesquisar"), sugestao = no("Física", true);
+        campo.setBoundsInScreen(new Rect(0, 20, 300, 60));
+        AccessibilityWindowInfo teclado = Shadow.newInstanceOf(AccessibilityWindowInfo.class);
+        ShadowAccessibilityWindowInfo s = Shadow.extract(teclado);
+        int tudo = mao.altura(), topo = tudo * 6 / 10;
+        assertTrue("altura " + tudo, tudo > 300);
+        s.setType(AccessibilityWindowInfo.TYPE_INPUT_METHOD);
+        s.setBoundsInScreen(new Rect(0, topo, 320, tudo));
+        sugestao.setBoundsInScreen(new Rect(0, topo - 60, 300, topo - 10));
+        shadowOf(mao).setWindows(List.of(teclado, janela(no(null, false, campo, sugestao), true)));
+        comecar("digite oi em Pesquisar");
+        passar(1300);
+        WindowManager.LayoutParams l = (WindowManager.LayoutParams) cartao().getLayoutParams();
+        assertEquals("campo no alto: cartão embaixo ", android.view.Gravity.BOTTOM, l.gravity);
+        assertEquals("logo acima do teclado", tudo - topo, l.y);
+        comecar("toque em Física");
+        passar(1300);
+        assertEquals("alvo embaixo: cartão no alto", android.view.Gravity.TOP, ((WindowManager.LayoutParams) cartao().getLayoutParams()).gravity);
+        fazer();
+        passar(1000);
+        l = (WindowManager.LayoutParams) cartao().getLayoutParams();
+        assertTrue(texto(), texto().startsWith("Feito"));
+        assertEquals("o aviso final também", tudo - topo, l.gravity == android.view.Gravity.BOTTOM ? l.y : -1);
     }
 
     @Test public void resenhaNaoESenha() {

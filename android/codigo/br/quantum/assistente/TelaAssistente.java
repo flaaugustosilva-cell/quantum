@@ -408,7 +408,7 @@ public final class TelaAssistente extends Activity {
     private void mexer(Pedido p) {
         List<Mexer.Passo> passos = Mexer.passos(p.texto);
         if (passos == null) {
-            quantum("Não entendi todos os passos, então não faço nenhum. Diga, por exemplo: no Spotify, toque em Buscar, digite \"Legião Urbana\" e confirme. São até " + Mexer.MAX_PASSOS + " por vez.");
+            quantum("Não entendi todos os passos, então não faço nenhum. Diga, por exemplo: no YouTube, pesquise \"física quântica\". São até " + Mexer.MAX_PASSOS + " por vez.");
             return;
         }
         String palavra = Mexer.motivoDosPassos(passos);
@@ -440,6 +440,11 @@ public final class TelaAssistente extends Activity {
         }
         StringBuilder s = new StringBuilder("Abrir o " + app.nome + " e, lá, pedir seu toque antes de cada passo:\n");
         for (int i = 0; i < passos.size(); i++) s.append("\n").append(i + 1).append(". ").append(passos.get(i));
+        for (Mexer.Passo x : passos) {
+            if (x.verbo != Mexer.Verbo.DIGITAR || x.alvo.isEmpty()) continue;
+            s.append("\n\nSe esse campo estiver escondido, toco antes no botão que o abre, com mais um Fazer.");
+            break;
+        }
         proporSemFalar(s + "\n\nO botão Parar fica à vista o tempo todo.", () -> {
             if (!Mao.comecar(app.pacote, app.nome, passos)) {
                 quantum("O acesso caiu ou o app saiu da lista. Nada foi feito. Peça de novo.");

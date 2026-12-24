@@ -670,6 +670,8 @@ _CTYPES_FUNCOES_ENTRADA = frozenset({
     "GetForegroundWindow", "GetWindowTextW", "GetClientRect", "ClientToScreen", "GetAsyncKeyState", "SetCursorPos",
     "mouse_event", "VkKeyScanW", "keybd_event", "SetProcessDPIAware",
     "GetWindowThreadProcessId", "GetClassNameW",
+    # Etapa 3 da tela (24/12/2026): letras com acento e quais janelas a escolhida abriu.
+    "SendInput", "GetTopWindow", "GetWindow", "IsWindowVisible", "WindowFromPoint", "GetAncestor",
 })
 _CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
 # Etapa 1 da tela (24/12/2026): `botoes_tela.py` só LÊ os nomes dos botões. As funções da mesma biblioteca que apertam,

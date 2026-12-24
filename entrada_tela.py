@@ -14,12 +14,14 @@ dono da janela: `OpenProcess` com 0x1000, que não lê memória, não escreve e 
 Etapa do ciclo: agir. Nível de autonomia: 3 (cada ação aprovada pelo Flavio; nunca delegável).
 """
 
+import struct
 import time
 
 import porta_acao
 from botoes_tela import NOME_LER
 
 NOME_FERRAMENTA = "acao_tela"
+NOME_TAREFA = "tarefa_tela"  # etapa 3 da tela: a lista de ações aprovada uma vez (`tarefa_tela.py`)
 # Ferramentas que só leem qual janela está em frente e onde ela está: não alcançam mouse, teclas nem o Esc.
 NOME_ESCOLHER = "escolher_janela_tela"
 NOME_CAPTURAR = "capturar_janela_tela"
@@ -34,6 +36,9 @@ TECLAS = {
     "home": 0x24, "end": 0x23, "pageup": 0x21, "pagedown": 0x22,
 }
 _KEYUP = 0x0002
+_LETRA = 0x0004  # KEYEVENTF_UNICODE: a letra vai pronta, com acento, sem passar por atalho de teclado
+_DONA, _PROXIMA, _RAIZ = 4, 2, 2  # GetWindow: quem abriu a janela, a de baixo; GetAncestor: a janela inteira
+MAX_JANELAS = 2000
 _MOUSE_ESQ_DESCE = 0x0002
 _MOUSE_ESQ_SOBE = 0x0004
 PAUSA_TECLA_S = 0.03
@@ -58,7 +63,7 @@ class EntradaWindows:
 
     def janela_em_frente(self):
         """(identificador, título) da janela em primeiro plano. Só leitura."""
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, *LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA, *LEITURAS_DA_JANELA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         janela = user32.GetForegroundWindow()
         texto = ctypes.create_unicode_buffer(256)
@@ -79,7 +84,7 @@ class EntradaWindows:
         """{"programa", "processo", "classe"} do dono da janela, ou None se algo não pôde ser lido. Só leitura.
 
         Só o NOME do arquivo sai daqui: o caminho do programa pode trazer o nome da conta."""
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_LER, *LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA, NOME_LER, *LEITURAS_DA_JANELA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         classe = ctypes.create_unicode_buffer(257)
         numero = wintypes.DWORD(0)
@@ -103,12 +108,12 @@ class EntradaWindows:
         return {"programa": programa, "processo": int(numero.value), "classe": classe.value}
 
     def esc_apertado(self):
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         return bool(user32.GetAsyncKeyState(VK_ESC) & 0x8001)
 
     def clicar(self, x, y):
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         user32.SetCursorPos(int(x), int(y))
         time.sleep(0.05)
@@ -128,7 +133,7 @@ class EntradaWindows:
         return vk, bool(estado & 0x01)
 
     def apertar(self, vk, shift=False):
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         if shift:
             user32.keybd_event(VK_SHIFT, 0, 0, 0)
@@ -137,3 +142,43 @@ class EntradaWindows:
         if shift:
             user32.keybd_event(VK_SHIFT, 0, _KEYUP, 0)
         time.sleep(PAUSA_TECLA_S)
+
+    # -- só para a tarefa aprovada (etapa 3) -----------------------------------------------------------
+    def escrever_letra(self, letra):
+        """Digita uma letra qualquer, com acento. Nunca vira atalho: não é tecla, é a letra pronta."""
+        porta_acao.exigir_autorizacao(NOME_TAREFA)
+        ctypes, wintypes, user32, kernel32 = _bibliotecas()
+        eventos, unidades = b"", letra.encode("utf-16-le")
+        for sinal in (_LETRA, _LETRA | _KEYUP):
+            for i in range(0, len(unidades), 2):
+                codigo = int.from_bytes(unidades[i:i + 2], "little")
+                eventos += struct.pack("<IIHHIIIQQ", 1, 0, 0, codigo, sinal, 0, 0, 0, 0)  # INPUT de teclado, 40 bytes
+        quantos = len(eventos) // 40
+        if user32.SendInput(quantos, ctypes.create_string_buffer(eventos, len(eventos)), 40) != quantos:
+            raise Cancelada("O Windows não aceitou a digitação nessa janela.")
+        time.sleep(PAUSA_TECLA_S)
+
+    def janelas_abertas_por(self, janela):
+        """Janelas visíveis que a escolhida abriu (menus, diálogos), a de cima primeiro. Só leitura."""
+        porta_acao.exigir_autorizacao(NOME_TAREFA, NOME_LER)
+        ctypes, wintypes, user32, kernel32 = _bibliotecas()
+        achadas, atual = [], user32.GetTopWindow(None)
+        for _ in range(MAX_JANELAS):
+            if not atual:
+                break
+            if atual != janela and user32.IsWindowVisible(atual):
+                dona = atual
+                for _ in range(10):
+                    dona = user32.GetWindow(dona, _DONA)
+                    if not dona or dona == janela:
+                        break
+                if dona == janela:
+                    achadas.append(int(atual))
+            atual = user32.GetWindow(atual, _PROXIMA)
+        return achadas
+
+    def janela_no_ponto(self, x, y):
+        """A janela inteira que receberia um clique nesse ponto. Só leitura."""
+        porta_acao.exigir_autorizacao(NOME_TAREFA)
+        ctypes, wintypes, user32, kernel32 = _bibliotecas()
+        return int(user32.GetAncestor(user32.WindowFromPoint(wintypes.POINT(int(x), int(y))), _RAIZ) or 0)

@@ -112,7 +112,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `observar_tela.py` e `tests/test_p10_observar_tela.py` (P10: quando a tela é capturada, para onde vai e quando é apagada);
   `agir_tela.py`, `entrada_tela.py` e `tests/test_p12_agir_tela.py` (P12: a única parte que clica e digita);
   `botoes_tela.py` e `tests/test_tela_etapa1_botoes.py` (etapa 1 da tela: quais funções do Windows leem os nomes dos botões; incluir uma que
-  aperte, escreva ou mude o foco é agir na tela); `fila_celular.py` e
+  aperte, escreva ou mude o foco é agir na tela); `tarefa_tela.py` e `tests/test_tela_etapa3_tarefa.py` (etapas 2 a 4: o que vai à IA, o que
+  uma aprovação cobre, o que pede aprovação separada e quando a lista para; tirar palavra de `_DELICADOS`, aumentar os limites ou lembrar
+  a liberação depois de fechar é enfraquecer o portão); `fila_celular.py` e
   `tests/test_p11_fila_celular.py` (P11: o que pode vir do celular); `ferramentas/conta_pc.py` e `tests/test_p6_conta_pc.py` (a chave do PC e a
   assinatura dos envios à ponte); `caminhos_dados.py` (onde ficam os registros, inclusive a auditoria). Entraram na 22e (22/12/2026, M8 da
   auditoria de marco nº 2);

@@ -31,7 +31,7 @@ class EntradaFalsa:
         self.feito = []
 
     def janela_em_frente(self):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, *et.LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA, *et.LEITURAS_DA_JANELA)
         return self.janela
 
     def retangulo(self, janela):
@@ -39,17 +39,17 @@ class EntradaFalsa:
         return self.caixa
 
     def programa_da_janela(self, janela):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_LER, *et.LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA, et.NOME_LER, *et.LEITURAS_DA_JANELA)
         return self.dono
 
     def esc_apertado(self):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA)
         if self.esc_depois is not None and len(self.feito) >= self.esc_depois:
             return True
         return self.esc
 
     def clicar(self, x, y):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA)
         self.feito.append(("clicar", x, y))
 
     def codigo_da_letra(self, letra):
@@ -58,7 +58,7 @@ class EntradaFalsa:
         return ord(letra.upper()), letra.isupper()
 
     def apertar(self, vk, shift=False):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA)
         self.feito.append(("tecla", vk, shift))
 
 
@@ -645,7 +645,7 @@ class TestFronteiras(unittest.TestCase):
         texto = open(os.path.join(RAIZ, "entrada_tela.py"), encoding="utf-8").read()
         self.assertTrue(AC._so_ctypes_estreito(texto, None, "entrada_tela.py"))
         self.assertFalse(AC._so_ctypes_estreito(texto, None, "guardiao/dacl.py"))
-        ruim = texto.replace("user32.SetCursorPos(", "user32.SendInput(")
+        ruim = texto.replace("user32.SetCursorPos(", "user32.SendMessageW(")
         self.assertFalse(AC._so_ctypes_estreito(ruim, None, "entrada_tela.py"))
         gancho = texto.replace("user32.GetAsyncKeyState(", "user32.SetWindowsHookExW(")
         self.assertFalse(AC._so_ctypes_estreito(gancho, None, "entrada_tela.py"))

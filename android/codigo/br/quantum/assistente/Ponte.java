@@ -128,7 +128,9 @@ final class Ponte {
         }
     }
 
-    private JSONObject chamar(String metodo, String caminho, String corpo) throws Falha {
+    private JSONObject chamar(String metodo, String caminho, String corpo) throws Falha { return chamar(metodo, caminho, corpo, true); }
+
+    private JSONObject chamar(String metodo, String caminho, String corpo, boolean tentaDeNovo) throws Falha {
         String base = endereco();
         if (base == null) throw new Falha("A IA ainda não está ligada neste app. Toque em Ajustes.");
         HttpURLConnection c = null;
@@ -158,6 +160,11 @@ final class Ponte {
         } catch (JSONException e) {
             throw new Falha("A ponte respondeu num formato inesperado. Confira o endereço em Ajustes.");
         } catch (IOException e) {
+            // A rede do celular troca de caminho e derruba a ligação: uma segunda tentativa costuma bastar. Demora não se repete.
+            if (tentaDeNovo && !(e instanceof java.net.SocketTimeoutException)) {
+                android.os.SystemClock.sleep(700);
+                return chamar(metodo, caminho, corpo, false);
+            }
             throw new Falha("Não consegui falar com a ponte. Confira a internet e o endereço em Ajustes.");
         } catch (GeneralSecurityException | RuntimeException e) {
             throw new Falha("A chave deste aparelho falhou. Em Ajustes, desligue a IA e configure de novo.");

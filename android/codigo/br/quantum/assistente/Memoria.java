@@ -18,8 +18,10 @@ final class Memoria {
     static final int MAX = 200;
     private static final Set<String> VAZIAS = Set.of("qual", "quais", "quando", "onde", "quem", "quanto", "quantos", "quanta", "quantas", "como", "esta", "este", "esse", "essa", "isso", "isto", "para",
             "pra", "pelo", "pela", "meu", "minha", "meus", "minhas", "que", "uma", "dos", "das", "nos", "nas", "com", "por", "foi", "sao", "era", "tem", "tenho", "sobre", "mesmo", "agora", "hoje", "mim",
-            "voce", "sabe", "lembra", "guardei", "anotei", "fica", "ficou", "chama", "numero", "nome", "deixei", "coloquei", "botei", "guardou", "anotou", "faz", "fazem", "fez", "estao", "estava", "mora", "moro", "moram", "posso", "devo", "de", "do", "da", "em", "no", "na", "ao",
+            "voce", "sabe", "lembra", "guardei", "anotei", "fica", "ficou", "deixei", "coloquei", "botei", "guardou", "anotou", "faz", "fazem", "fez", "estao", "estava", "posso", "sou", "devo", "de", "do", "da", "em", "no", "na", "ao",
             "um", "os", "as", "eu", "me", "se", "ou", "ele", "ela", "eles", "elas", "ser", "seu", "sua");
+    /** Só decidem a busca quando não há outra palavra: "o nome da Ana" procura a Ana, mas "meu nome" procura o nome. */
+    private static final Set<String> FRACAS = Set.of("numero", "nome", "chama", "mora", "moro", "moram");
 
     static final class Nota {
         final int id;
@@ -66,7 +68,24 @@ final class Memoria {
 
     /** As notas em que aparecem todas as palavras que contam no pedido. */
     static List<Nota> sobre(Context c, String pedido) {
+        String n = " " + Interprete.normalizar(pedido) + " ";
+        boolean dele = n.matches(".* (?:meu|minha|meus|minhas|me|eu) .*");
+        if (n.matches(".* (?:(?:eu )?me chamo|quem (?:eu )?sou(?: eu)?) .*")) {
+            pedido = "meu nome";
+            dele = true;
+        }
         List<String> procura = palavras(pedido);
+        boolean soFracas = FRACAS.containsAll(procura);
+        if (!soFracas) procura.removeAll(FRACAS);
+        List<Nota> r = achar(c, procura);
+        if (!soFracas || !dele) return r;
+        // "Qual é meu nome?" quer a nota "meu nome é...", e não "o nome do cachorro é...".
+        List<Nota> suas = new ArrayList<>();
+        for (Nota x : r) if ((" " + Interprete.normalizar(x.texto) + " ").matches(".* (?:(?:meu|minha) (?:" + String.join("|", procura) + ")|moro) .*")) suas.add(x);
+        return suas.isEmpty() ? r : suas;
+    }
+
+    private static List<Nota> achar(Context c, List<String> procura) {
         List<Nota> r = new ArrayList<>();
         if (procura.isEmpty()) return r;
         for (Nota n : todas(c)) {

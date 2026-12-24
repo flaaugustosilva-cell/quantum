@@ -751,6 +751,25 @@ public class TelaTest {
         }
     }
 
+    @Test public void perguntasSobreEleAchamANota() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        ligarIa();
+        for (String x : new String[] {"meu nome é Flávio", "o nome do cachorro é Rex", "a Ana mora em Santos", "eu moro em Goiânia", "o número da casa é 12", "o aniversário da Ana é 5 de maio"}) Memoria.guardar(c, x);
+        abrir(new Intent());
+        for (String x : new String[] {"Qual é meu nome", "qual é o meu nome?", "como eu me chamo?", "como é meu nome", "você sabe meu nome?", "quem sou eu?"}) {
+            pedir(x);
+            assertTrue(x + ": " + ultima(), ultima().contains("• meu nome é Flávio") && !ultima().contains("Rex"));
+        }
+        pedir("onde eu moro?");
+        assertTrue(ultima(), ultima().contains("Goiânia") && !ultima().contains("Santos"));
+        pedir("onde a Ana mora?");
+        assertTrue(ultima(), ultima().contains("Santos"));
+        pedir("qual é o nome do cachorro?");
+        assertTrue(ultima(), ultima().contains("Rex") && !ultima().contains("Flávio"));
+        pedir("como funciona um motor?");
+        assertTrue("pergunta comum continua indo para a IA", cartaoAberto());
+    }
+
     @Test public void perguntasComunsAchamANota() {
         android.content.Context c = RuntimeEnvironment.getApplication();
         for (String x : new String[] {"a chave do carro está na gaveta", "o aniversário da Ana é 5 de maio", "a TV é da sala"}) Memoria.guardar(c, x);

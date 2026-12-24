@@ -272,7 +272,7 @@ public final class TelaAssistente extends Activity {
             else proporPergunta(paraIa, null);
             return;
         }
-        boolean achou = anexo == null && n.matches("(?:qual|quais|quando|onde|quem|quanto|quantos|quanta|quantas)\\b.*") && mostrarNotas(n, t);
+        boolean achou = anexo == null && (n.matches("(?:qual|quais|quando|onde|quem|quanto|quantos|quanta|quantas)\\b.*") || n.matches("(?:como|(?:voce )?(?:sabe|lembra))\\b.* (?:meu|minha|meus|minhas|me|eu)\\b.*")) && mostrarNotas(n, t);
         if (!achou) proporPergunta(t, anexo);
     }
 

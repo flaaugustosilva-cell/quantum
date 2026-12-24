@@ -148,7 +148,7 @@ def organizar(elementos, bloqueado):
         item["vezes"] += 1
         item["ativo"] = item["ativo"] or elemento.get("ativo") is True
     return {"itens": list(itens.values()), "sem_nome": sem_nome, "reservados": reservados, "escondidos": escondidos,
-            "tem_pagina": any(e.get("tipo") == 50030 for e in elementos), "cortado": len(elementos) >= MAX_ELEMENTOS}
+            "tem_pagina": any(e.get("tipo") == 50030 and _limpar(e.get("nome")) for e in elementos), "cortado": len(elementos) >= MAX_ELEMENTOS}
 
 
 def em_texto(titulo, programa, lido):

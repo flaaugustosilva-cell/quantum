@@ -139,7 +139,7 @@
     "tests/test_022f_main_guardiao.py": "57baba6a3d2abe7a16ce9f930ffcb85372e0a8f4bcd9e63667db8d9c97a9ba90",
     "texto_pagina.py": "7119cdba964ada6287fe7660168af61727aea8a7808e699cd4c7136dcb57437e",
     "tests/test_item11_texto_pagina.py": "c3c7abc56ea1467cd4795db1260091eb886ebf531232a79705f7665de7542a2c",
-    "botoes_tela.py": "07b8f978cd0d9d94d0ffadb87bfca5b4bcf1c70233ae79e959c67d14377c9e86",
-    "tests/test_tela_etapa1_botoes.py": "f8d8ac74e6be42cf19dd9e3967aac464430005c3c0c30ee947ccf27726b49714"
+    "botoes_tela.py": "88c431238b28cc9d0274ae93b6a4ee4ea253e254c7bdd13916e040d09d059732",
+    "tests/test_tela_etapa1_botoes.py": "ab3261172297d20dc08b0a59793d9f711c7e338aa86507ca6c26112a9ef46d10"
   }
 }

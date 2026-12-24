@@ -164,7 +164,7 @@ class TestOrganizar(BaseBotoes):
 
     def test_navegador_sem_a_pagina_pede_para_repetir(self):
         self.entrada.dono = {"programa": "msedge.exe", "processo": 900, "classe": "Chrome_WidgetWin_1"}
-        self.assertIn("repita agir botoes", self.ler(elemento(50000, "Voltar")))
+        self.assertIn("repita agir botoes", self.ler(elemento(50000, "Voltar"), elemento(50030, "")))
         self.assertNotIn("repita agir botoes", self.ler(elemento(50000, "Voltar"), elemento(50030, "Página")))
 
     def test_lista_longa_e_cortada_na_tela(self):

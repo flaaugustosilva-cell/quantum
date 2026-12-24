@@ -41,24 +41,59 @@ for (const lingua of ['en', 'zh']) {
   }));
 }
 
-test('mandarim, primeira unidade: revisão e pontos fracos não pedem escrita; a segunda unidade e o inglês pedem', () => com(async p => {
-  const escrita = () => p.evaluate(() => {
-    const t = window.__trilha, us = t.unidades(), pede = l => l.some(e => e.tipo === 'ditado' || e.tipo === 'digitar');
-    const revisao = u => u.licoes.find(x => x.tipo === 'revisao').key;
-    const conta = f => Array.from({ length: 30 }, f).filter(pede).length;
-    const primeira = us[0].palavras, outras = [...new Set(us.slice(1).flatMap(u => u.palavras))].filter(id => !primeira.includes(id));
-    const fracos = ids => { const L = window.__trilingua.state.targetLang; t.P[L].erros = Object.fromEntries(ids.slice(0, 6).map(id => [id, 1])); const n = conta(() => t.pontosFracos()); t.P[L].erros = {}; return n; };
-    const tamanho = t.montarLicao(revisao(us[0])).length;
-    return { r1: conta(() => t.montarLicao(revisao(us[0]))), r2: conta(() => t.montarLicao(revisao(us[1]))), f1: fracos(primeira), f2: fracos(outras), palavras: [primeira.length, outras.length], tamanho };
+test('mandarim: a escrita com tons só é pedida depois de ensinada; no inglês, sempre', () => com(async p => {
+  const pede = () => p.evaluate(() => {
+    const t = window.__trilha, us = t.unidades(), L = window.__trilingua.state.targetLang;
+    const conta = f => Array.from({ length: 30 }, f).filter(l => l.some(e => e.tipo === 'ditado' || e.tipo === 'digitar')).length;
+    const revisao = u => conta(() => t.montarLicao(u.licoes.find(x => x.tipo === 'revisao').key));
+    t.P[L].erros = Object.fromEntries(us[0].palavras.slice(0, 6).map(id => [id, 1]));
+    const fracos = conta(() => t.pontosFracos()); t.P[L].erros = {};
+    return [revisao(us[0]), revisao(us[1]), fracos];
   });
   await p.click('[data-up-lang="zh"]');
-  const zh = await escrita();
-  assert.ok(zh.palavras.every(n => n >= 6), 'o teste precisa de seis palavras de cada lado');
-  assert.deepEqual([zh.r1, zh.r2, zh.f1, zh.f2], [0, 30, 0, 30]);
-  assert.ok(zh.tamanho >= 8, 'a revisão não encolheu');
+  assert.deepEqual(await pede(), [0, 30, 0]);
+  const ordem = await p.evaluate(() => { const t = window.__trilha, k = t.unidades()[1].licoes[0].key; return t.montarLicao(k).map(e => e.tipo); });
+  assert.equal(ordem[0], 'conhecer');
+  assert.deepEqual(ordem.slice(-5), ['regra-tons', 'copiar', 'copiar', 'ditado', 'digitar']);
+  await p.evaluate(() => { const t = window.__trilha; t.P.zh.feitas[t.unidades()[1].licoes[0].key] = { vezes: 1 }; });
+  assert.deepEqual(await pede(), [0, 30, 30]);
+  assert.ok(!(await p.evaluate(() => { const t = window.__trilha; return t.montarLicao(t.unidades()[1].licoes[0].key).map(e => e.tipo); })).some(x => x === 'regra-tons' || x === 'copiar'));
   await p.click('[data-up-lang="en"]');
-  const en = await escrita();
-  assert.deepEqual([en.r1, en.r2, en.f1, en.f2], [30, 30, 30, 30]);
+  assert.deepEqual(await pede(), [30, 30, 30]);
+  assert.ok(!(await p.evaluate(() => { const t = window.__trilha; return t.montarLicao(t.unidades()[1].licoes[0].key).map(e => e.tipo); })).includes('regra-tons'));
+}));
+
+test('mandarim: a regra dos números, o treino copiando e a resposta certa', () => com(async p => {
+  await p.click('[data-up-lang="zh"]');
+  await p.evaluate(() => { const t = window.__trilha, us = t.unidades(); us[0].licoes.forEach(x => { t.P.zh.feitas[x.key] = { vezes: 1 }; }); t.render(); });
+  await p.click('.tl-no.atual');
+  const total = await p.evaluate(() => { const s = window.__trilha.sessao; s.i = s.ex.findIndex(e => e.tipo === 'regra-tons'); window.__trilha.render(); return s.ex.length; });
+  assert.match(await p.locator('.tl-tons').innerText(), /mǎ\s+ma3/);
+  assert.match(await p.locator('.tl-sessao').innerText(), /xìn niàn .*vira xin4 nian4/);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'cabe em 360 px');
+  await p.getByRole('button', { name: 'Praticar' }).click();
+  const certa = await p.evaluate(() => { const s = window.__trilha.sessao; return s.ex[s.i].certa; });
+  const numeros = /· (.+)\)$/.exec(certa)[1];
+  assert.match(numeros, /^[a-z]+[1-4]? [a-z]+[1-4]?$/);
+  await p.fill('#tl-in', numeros.replace(/\d/g, '')); await p.click('[data-tl="verificar"]');
+  assert.match(await p.locator('.tl-fb.errado').innerText(), new RegExp(numeros));
+  assert.deepEqual(await p.evaluate(() => [window.__trilha.P.zh.erros, window.__trilha.sessao.ex.length]), [{}, total + 1], 'treino guiado não vira ponto fraco, mas volta no fim');
+  await p.click('[data-tl="continuar"]');
+  const outra = await p.evaluate(() => { const s = window.__trilha.sessao; return /· (.+)\)$/.exec(s.ex[s.i].certa)[1]; });
+  await p.fill('#tl-in', outra); await p.click('[data-tl="verificar"]');
+  assert.equal(await p.locator('.tl-fb.certo').count(), 1);
+}));
+
+test('mandarim: a aba Revisar só pede escrita depois da lição que ensina os tons', () => com(async p => {
+  const modos = () => p.evaluate(() => {
+    const T = window.__trilingua, vistos = new Set(); T.state.activeTab = 'vocab';
+    for (let i = 0; i < 20; i++) { window.__revisar.reiniciar(); window.__revisar.render(); window.__revisar.sessao.fila.forEach(c => vistos.add(c.modo)); }
+    return [...vistos].sort();
+  });
+  await p.click('[data-up-lang="zh"]');
+  assert.deepEqual(await modos(), ['fala', 'som']);
+  await p.evaluate(() => { const t = window.__trilha; t.P.zh.feitas[t.unidades()[1].licoes[0].key] = { vezes: 1 }; });
+  assert.deepEqual(await modos(), ['escrita', 'fala', 'som']);
 }));
 
 test('fim da lição: erro só de frase não promete pontos fracos; a tela de conhecer não conta como acerto', () => com(async p => {

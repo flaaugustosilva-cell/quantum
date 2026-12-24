@@ -1,10 +1,13 @@
 # Histórico de mudanças
 
-## Mandarim: a revisão da primeira unidade não pede mais escrita (24/12/2026)
+## Mandarim: aprender a escrever os tons antes de ser cobrado (24/12/2026)
 
-- Na primeira unidade, a **Revisão** e o treino de **pontos fracos** trocam escrever pinyin com tons por ouvir e reconhecer: as lições
-  dessa unidade ainda não treinam essa escrita. Das unidades seguintes em diante, e no inglês, nada muda.
-- A aba **Revisar** continua misturando som, fala e escrita. Formato dos dados: não mudou.
+- **Primeira unidade:** a **Revisão** deixa de pedir para escrever pinyin com tons; no lugar, ouvir e reconhecer.
+- **Segunda unidade, primeira lição:** antes de pedir a escrita, uma tela mostra a regra (mā vira ma1, má vira ma2...), com um exemplo da
+  lição, e duas perguntas treinam copiando. Só depois vem a escrita de memória. Aparece até você concluir essa lição.
+- **Pontos fracos** e aba **Revisar** só pedem a escrita do mandarim depois dessa lição.
+- A resposta certa também mostra a forma com números, e o guia "Como pronunciar" guarda a regra para consulta.
+- No inglês nada muda. Formato dos dados: não mudou.
 
 ## Idiomas: conhecer a palavra antes de praticar (23/12/2026)
 

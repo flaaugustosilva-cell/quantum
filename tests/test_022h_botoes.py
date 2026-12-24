@@ -72,7 +72,8 @@ class JanelaFalsa:
         return True, self.inteira
 
     def esperar(self):
-        return self.eventos.pop(0) if self.eventos else ("fechou", 0, 0, "")
+        evento = self.eventos.pop(0) if self.eventos else ("fechou", 0, 0, "")
+        return evento if len(evento) == 5 else (*evento, 0.0)
 
 
 class Base(unittest.TestCase):
@@ -198,6 +199,7 @@ class TestAutorizar(Base):
         self.sem_resposta()
         self.assertFalse(self.janela.pronto)
         self.passar(2)
+        self.passar(0.1)
         self.assertTrue(self.janela.pronto)
 
     def test_aperto_antes_da_hora_e_soltura_depois_nao_vale(self):
@@ -316,6 +318,7 @@ class TestAutorizar(Base):
         self.sem_resposta()
         vistas = set(self.janela.desenho.linhas)
         for _ in range(10):
+            self.passar(0.6)
             self.clicar("descer")
             vistas |= set(self.janela.desenho.linhas)
         self.assertLessEqual(set(linhas), vistas)            # nenhuma linha foi pulada
@@ -367,7 +370,7 @@ class TestLaco(Base):
                 nova.mostrada_em = self.agora
                 self.t._pergunta = nova
                 self.nova = nova
-            return (tipo, x, y, "mao") if tipo else ("fechou", 0, 0, "")
+            return (tipo, x, y, "mao", 0.0) if tipo else ("fechou", 0, 0, "", 0.0)
         self.janela.esperar = esperar
         with mock.patch.object(self.t, "_clique", wraps=self.t._clique) as clique:
             self.t.laco()
@@ -549,12 +552,14 @@ class TestJanelaWindows(unittest.TestCase):
     def esperar_com(self, mensagem, fonte, wparam=0):
         """`esperar()` de verdade, com um Windows de mentira que entrega uma mensagem."""
         ctypes = mock.Mock(byref=lambda objeto: objeto)
+        ctypes.WinDLL.return_value.GetTickCount.return_value = 200        # deu a volta: o contador é de 32 bits
         wintypes = mock.Mock()
         wintypes.DWORD = mock.MagicMock()
         wintypes.DWORD.__mul__.return_value = lambda: [0, 0]
         user32 = mock.Mock()
 
         def entregar(ref, *_):
+            ref.time = (200 - 1500) & 0xFFFFFFFF
             ref.hWnd, ref.message, ref.wParam, ref.lParam = 77, mensagem, wparam, (20 << 16) | 10
             return 1
 
@@ -575,9 +580,9 @@ class TestJanelaWindows(unittest.TestCase):
                                 ((2, 2), "programa"), ((16, 2), "programa"), ((2, 4), "sistema"), ((0, 0), "desconhecida"),
                                 (None, "desconhecida")):
             with self.subTest(fonte=fonte):
-                self.assertEqual(self.esperar_com(0x201, fonte), ("desce", 10, 20, esperada))
-                self.assertEqual(self.esperar_com(0x202, fonte), ("sobe", 10, 20, esperada))
-                self.assertEqual(self.esperar_com(0x20A, fonte, 0xFF880000), ("roda", 0, -3, esperada))
+                self.assertEqual(self.esperar_com(0x201, fonte), ("desce", 10, 20, esperada, 1.5))
+                self.assertEqual(self.esperar_com(0x202, fonte), ("sobe", 10, 20, esperada, 1.5))
+                self.assertEqual(self.esperar_com(0x20A, fonte, 0xFF880000), ("roda", 0, -3, esperada, 0.0))
 
     def test_so_mexe_na_propria_janela(self):
         for no in ast.walk(ast.parse(self.texto)):

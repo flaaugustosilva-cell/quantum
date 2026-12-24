@@ -398,6 +398,10 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
             canal.fechar()
             raise
         if msg is None:
+            # Fecha o canal: o guardião trata como queda e retira a pergunta. Aberta, ela poderia ser aprovada mais tarde,
+            # depois de o QUANTUM já ter desistido.
+            canal.desistir(pedido_id)
+            canal.fechar()
             return _indeterminado()
         if msg["tipo"] == "resultado":
             dados = dict(msg["dados"])

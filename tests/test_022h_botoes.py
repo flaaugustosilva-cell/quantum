@@ -548,23 +548,25 @@ class TestJanelaWindows(unittest.TestCase):
 
     def esperar_com(self, mensagem, fonte, wparam=0):
         """`esperar()` de verdade, com um Windows de mentira que entrega uma mensagem."""
-        import ctypes
-        from ctypes import wintypes
+        ctypes = mock.Mock(byref=lambda objeto: objeto)
+        wintypes = mock.Mock()
+        wintypes.DWORD = mock.MagicMock()
+        wintypes.DWORD.__mul__.return_value = lambda: [0, 0]
         user32 = mock.Mock()
 
         def entregar(ref, *_):
-            ref._obj.hWnd, ref._obj.message, ref._obj.wParam, ref._obj.lParam = 77, mensagem, wparam, (20 << 16) | 10
+            ref.hWnd, ref.message, ref.wParam, ref.lParam = 77, mensagem, wparam, (20 << 16) | 10
             return 1
 
         def origem(ref):
             if fonte is None:
                 return 0
-            ref._obj[0], ref._obj[1] = fonte
+            ref[0], ref[1] = fonte
             return 1
         user32.GetMessageW.side_effect = entregar
         user32.GetCurrentInputMessageSource.side_effect = origem
         janela = JW.JanelaWindows()
-        janela._janela = wintypes.HANDLE(77)
+        janela._janela = mock.Mock(value=77)
         with mock.patch.object(JW, "_bibliotecas", return_value=(ctypes, wintypes, user32, mock.Mock())):
             return janela.esperar()
 

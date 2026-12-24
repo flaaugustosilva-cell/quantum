@@ -138,7 +138,7 @@
     "tests/test_022c_servidor.py": "8bfecac7142fc247661506657e724177eca33ac14bafb06fd1e9bc5360503b2c",
     "tests/test_022d_porta_guardiao.py": "ff0af4cf8a94279e93ba9148a64efc985514daea5b72a46cf02ef060d75bdc72",
     "tests/test_022e_aprovacao.py": "3bf657f9533936ab69d93203061578b5313e11594fc5900e600ec97388972697",
-    "tests/test_022h_botoes.py": "62a521a89f9999fcf1fb3ad86e76f2cf60b22f5a6cc236674da53c853899b72c",
+    "tests/test_022h_botoes.py": "2065fa619104a97729ff4e351d2004c4c0df2d713b02c21164178d61dce8e5a9",
     "tests/test_022f_main_guardiao.py": "57baba6a3d2abe7a16ce9f930ffcb85372e0a8f4bcd9e63667db8d9c97a9ba90",
     "texto_pagina.py": "7119cdba964ada6287fe7660168af61727aea8a7808e699cd4c7136dcb57437e",
     "tests/test_item11_texto_pagina.py": "c3c7abc56ea1467cd4795db1260091eb886ebf531232a79705f7665de7542a2c"

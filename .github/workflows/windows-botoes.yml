@@ -102,6 +102,10 @@ jobs:
               k = MK(c.sizeof(MK), 1 | 2 | extra, 80, 1000, 0, 0, 0)
               print('--- teclas do mouse', hex(extra), u.SystemParametersInfoW(0x37, c.sizeof(MK), c.byref(k), 0), flush=True)
               time.sleep(.5); u.SetCursorPos(x, y)
+              u.keybd_event(0x66, 0x4D, 0, 0); time.sleep(.8); u.keybd_event(0x66, 0x4D, 2, 0)
+              u.keybd_event(0, 0x4D, 8, 0); time.sleep(.8); u.keybd_event(0, 0x4D, 10, 0)
+              pt = w.POINT(); u.GetCursorPos(c.byref(pt)); print('cursor andou com a tecla 6:', pt.x != x, 'numlock', u.GetKeyState(0x90) & 1, flush=True)
+              u.keybd_event(0, 0x4C, 8, 0); time.sleep(.1); u.keybd_event(0, 0x4C, 10, 0); time.sleep(.6)
               for vk in (0x65, 0x0C):
                   u.keybd_event(vk, 0x4C, 0, 0); time.sleep(.1); u.keybd_event(vk, 0x4C, 2, 0); time.sleep(.6)
           k = MK(c.sizeof(MK), 2, 80, 1000, 0, 0, 0); u.SystemParametersInfoW(0x37, c.sizeof(MK), c.byref(k), 0)
@@ -188,7 +192,7 @@ jobs:
           [void]$a.WaitForExit(15000); Get-Content agente.txt, agente-erro.txt
           Get-Content $aud -Tail 8
           if (-not (Select-String -Path agente.txt -Pattern 'RESULTADO False')) { throw 'Resultado inesperado.' }
-          if (-not (Select-String -Path $aud -Pattern 'clique_recusado.*programa')) { throw 'O clique simulado nao foi registrado.' }
+          if (-not (Select-String -Path $aud -Pattern 'programa.*clique_recusado')) { throw 'O clique simulado nao foi registrado.' }
           "--- fechar pela janela"; [void][U]::PostMessageW($h, 0x10, 0, 0); [void]$p.WaitForExit(10000); "encerrou: $($p.HasExited)"
           if (-not $p.HasExited) { throw 'Nao fechou.' }
 

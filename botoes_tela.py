@@ -6,7 +6,7 @@ O que este módulo NÃO faz: clicar, digitar, mudar foco, mudar texto, ler o con
 usar a rede ou gravar em disco. A garantia não é só a intenção: `ctypes` aqui é uma exceção FECHADA da auditoria
 (`auditoria_codigo._CTYPES_PERMITIDO`), com as funções abaixo e nenhuma outra. A mesma biblioteca do Windows tem funções
 que apertam botões (`InvokePattern_Invoke`, `ValuePattern_SetValue`); elas estão fora da lista, e usá-las reprova a suíte.
-- `uiautomationcore`: `UiaNodeFromHandle`, `UiaFind`, `UiaNodeRelease`. São as funções diretas, que a Microsoft mantém
+- `uiautomationcore`: `UiaNodeFromHandle`, `UiaFind`, `UiaNodeFromFocus` (onde está o cursor), `UiaNodeRelease`. São as funções diretas, que a Microsoft mantém
   por compatibilidade. A alternativa (COM) chama funções por posição na memória, o que a auditoria não consegue vigiar.
 - `oleaut32`: ler e liberar a tabela que o Windows devolve. `kernel32`: `lstrcpynW`, que copia um texto com limite.
 
@@ -22,8 +22,8 @@ NOME_LER = "ler_botoes_tela"
 NOME_TAREFA = "tarefa_tela"  # etapa 3: procura o alvo pelo nome na hora de agir
 
 # Propriedades pedidas ao Windows, nesta ordem. O valor digitado num campo (ValueValue) não está na lista de propósito.
-_PROPRIEDADES = (30003, 30005, 30010, 30022, 30016, 30019, 30001, 30008)
-_CAMPOS = ("tipo", "nome", "ativo", "fora_da_tela", "controle", "senha", "caixa", "foco")  # caixa = (esquerda, topo, direita, baixo)
+_PROPRIEDADES = (30003, 30005, 30010, 30022, 30016, 30019, 30001)
+_CAMPOS = ("tipo", "nome", "ativo", "fora_da_tela", "controle", "senha", "caixa")  # caixa = (esquerda, topo, direita, baixo)
 _PROFUNDIDADE = 40
 MAX_ELEMENTOS = 5000
 MAX_LETRAS = 255  # igual ao MAX_TITULO_LIDO do `agir`: título que chega aí pode ter perdido o fim, e é recusado
@@ -60,12 +60,8 @@ class LeitorBotoesWindows:
         no = ctypes.c_void_p()
         if uiautomationcore.UiaNodeFromHandle(ctypes.c_void_p(int(janela)), ctypes.byref(no)) < 0 or not no.value:
             raise ErroLeitura("O Windows não deixou ler essa janela.")
-        # As estruturas vão como bytes, no formato do Windows (`struct` "@" alinha igual).
-        todos = ctypes.create_string_buffer(struct.pack("@i", 0))  # ConditionType_True
-        ids = ctypes.create_string_buffer(struct.pack("@%di" % len(_PROPRIEDADES), *_PROPRIEDADES))
+        todos, ids, pedido = self._pedido()
         busca = ctypes.create_string_buffer(struct.pack("@iiiP", _PROFUNDIDADE, 0, 0, ctypes.addressof(todos)))
-        pedido = ctypes.create_string_buffer(struct.pack(  # só o próprio elemento, só estas propriedades, sem guardar nós
-            "@PiPiPii", ctypes.addressof(todos), 1, ctypes.addressof(ids), len(_PROPRIEDADES), 0, 0, 0))
         tabela, deslocamentos, arvores = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
         try:
             codigo = uiautomationcore.UiaFind(no, busca, pedido, ctypes.byref(tabela), ctypes.byref(deslocamentos),
@@ -78,6 +74,34 @@ class LeitorBotoesWindows:
                 if lista.value:
                     oleaut32.SafeArrayDestroy(lista)
             uiautomationcore.UiaNodeRelease(no)
+
+    def em_foco(self):
+        """O elemento que recebe o que for digitado agora (os mesmos `_CAMPOS`), ou None se o Windows não disser. Só leitura."""
+        porta_acao.exigir_autorizacao(NOME_TAREFA)
+        ctypes, uiautomationcore, oleaut32, kernel32 = _bibliotecas()
+        todos, ids, pedido = self._pedido()
+        tabela, arvore = ctypes.c_void_p(), ctypes.c_void_p()
+        try:
+            if uiautomationcore.UiaNodeFromFocus(pedido, ctypes.byref(tabela), ctypes.byref(arvore)) < 0 or not tabela.value:
+                return None
+            linhas = self._linhas(tabela)
+            return linhas[0] if len(linhas) == 1 else None
+        finally:
+            if tabela.value:
+                oleaut32.SafeArrayDestroy(tabela)
+            if arvore.value:
+                oleaut32.SysFreeString(arvore)
+
+    @staticmethod
+    def _pedido():
+        """(todos, ids, pedido): os três precisam ficar vivos até a chamada, porque `pedido` aponta para os outros."""
+        ctypes, uiautomationcore, oleaut32, kernel32 = _bibliotecas()
+        # As estruturas vão como bytes, no formato do Windows (`struct` "@" alinha igual).
+        todos = ctypes.create_string_buffer(struct.pack("@i", 0))  # ConditionType_True
+        ids = ctypes.create_string_buffer(struct.pack("@%di" % len(_PROPRIEDADES), *_PROPRIEDADES))
+        pedido = ctypes.create_string_buffer(struct.pack(  # só o próprio elemento, só estas propriedades, sem guardar nós
+            "@PiPiPii", ctypes.addressof(todos), 1, ctypes.addressof(ids), len(_PROPRIEDADES), 0, 0, 0))
+        return todos, ids, pedido
 
     @staticmethod
     def _linhas(tabela):
@@ -176,22 +200,21 @@ def organizar(elementos, bloqueado):
             "tem_pagina": any(e.get("tipo") == 50030 and _limpar(e.get("nome")) for e in elementos), "cortado": len(elementos) >= MAX_ELEMENTOS}
 
 
-def em_texto(titulo, programa, lido, tudo=False):
-    """A lista para a tela do Flavio. `tudo`: sem cortar, porque ela vai ser enviada."""
-    limite = len(lido["itens"]) if tudo else MAX_MOSTRADOS
+def em_texto(titulo, programa, lido):
+    """A lista para a tela do Flavio."""
     itens = lido["itens"]
     linhas = []
     if itens:
         linhas.append(f"Botões e campos que consigo ler em «{_limpar(titulo)}» ({programa}): {len(itens)}")
-        for item in itens[:limite]:
+        for item in itens[:MAX_MOSTRADOS]:
             extras = [] if item["ativo"] else ["desativado"]
             if item["vezes"] > 1:
                 extras.append(f"aparece {item['vezes']} vezes")
             nome = item["nome"]
             nome = nome if len(nome) <= MAX_LETRAS_MOSTRADAS else nome[:MAX_LETRAS_MOSTRADAS] + "…"
             linhas.append(f"  • {item['tipo']}: {nome}" + (f" ({', '.join(extras)})" if extras else ""))
-        if len(itens) > limite:
-            linhas.append(f"  … e mais {len(itens) - limite}.")
+        if len(itens) > MAX_MOSTRADOS:
+            linhas.append(f"  … e mais {len(itens) - MAX_MOSTRADOS}.")
     else:
         linhas.append(f"Não achei nenhum botão ou campo com nome em «{_limpar(titulo)}» ({programa}).")
     if lido["sem_nome"]:

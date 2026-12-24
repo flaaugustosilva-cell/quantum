@@ -78,6 +78,20 @@ Textos ainda sem o aceite do Flavio.
 - Saem de "Em revisão" e passam a complementares: o vídeo de Simons, a máscara côncava, a ilusão de Adelson e os artigos
   de Macedo Junior e de Jesus (2017) e de Rossini e Galera (2006). Os três primeiros são em inglês e opcionais.
 - O vídeo de Simons continua marcado para reconferir.
+## Idiomas: conhecer a palavra antes de praticar (23/12/2026)
+
+- **Cada lição nova começa mostrando as palavras**, com som, escrita e significado, sem valer nota. Só depois vêm as perguntas.
+  Ao repetir uma lição já feita, você vai direto às perguntas.
+- **Mandarim, primeira unidade:** as lições de palavras deixam de pedir para escrever pinyin com tons; no lugar, ouvir e reconhecer. A
+  revisão da unidade continua pedindo.
+- No fim da lição, o aviso de pontos fracos só aparece quando você errou uma palavra (erro de frase não entra nesse treino).
+- Formato dos dados: não mudou.
+
+## Aviso de dado pessoal na conversa (23/12/2026)
+
+- Se a pergunta ou o trecho parecer ter senha, código de confirmação, e-mail, CPF ou telefone, o App avisa e mostra o que
+  vai sair antes de enviar, mesmo com "Não perguntar de novo nesta conversa" marcado. Você decide se envia.
+- O aviso reconhece só os casos evidentes. Formato dos dados: não mudou.
 
 ## App sem internet e mais acessível (22/12/2026)
 

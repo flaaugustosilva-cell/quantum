@@ -36,6 +36,9 @@
     .tl-enun { font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1.35; }
     .tl-grande { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px; background: #fff; border: 2px solid #e2e8f0; border-radius: 18px; }
     .tl-grande span { font-size: 34px; font-weight: 700; color: #0f172a; line-height: 1.2; text-align: center; } .tl-grande small { font-size: 15px; color: #566479; }
+    .tl-conhecer { display: grid; gap: 10px; }
+    .tl-nova { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 2px solid #e2e8f0; border-radius: 18px; }
+    .tl-nova > div { min-width: 0; overflow-wrap: anywhere; } .tl-nova b { display: block; font-size: 22px; color: #0f172a; line-height: 1.25; } .tl-nova small { display: block; font-size: 15px; color: #566479; } .tl-nova span { font-size: 16px; color: #334155; }
     .tl-sons { display: flex; gap: 10px; justify-content: center; }
     .tl-som { min-width: 48px; min-height: 48px; border-radius: 14px; background: #eef2ff; font-size: 22px; } .tl-som.grande { min-width: 88px; min-height: 72px; font-size: 32px; background: #4f46e5; } .tl-som.lento { background: #f1f5f9; }
     .tl-ops { display: flex; flex-direction: column; gap: 10px; }

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS, MARCAS } = require('./apoio');
+const { servidor, FICTICIOS, MARCAS, abrirQ } = require('./apoio');
 
 test('Q encontra aulas sem rede e preserva os cinco registros do aparelho', async () => {
   const srv = await servidor();
@@ -13,16 +13,16 @@ test('Q encontra aulas sem rede e preserva os cinco registros do aparelho', asyn
     await p.addInitScript(ini => {
       for (const [k,v] of Object.entries(ini)) localStorage.setItem(k, JSON.stringify(v));
     }, FICTICIOS);
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     await p.context().setOffline(true);
     const dados = () => p.evaluate(() => JSON.stringify(localStorage));
     const antes = await dados();
-    await p.getByRole('button',{name:'Abrir QUANTUM'}).click();
+    await abrirQ(p);
     await p.locator('#up-q #campo').fill('Popper');
     await p.locator('#up-q #buscar').click();
     assert.match(await p.locator('#up-q #log').innerText(), /cisne negro/);
     // Só a pergunta e Enviar: o resto fica atrás de "Revisar uma aula".
-    assert.equal(await p.locator('#up-q #buscar').innerText(), 'Enviar');
+    assert.equal(await p.locator('#up-q #buscar').getAttribute('aria-label'), 'Enviar');
     for (const id of ['#aula', '#resumo', '#quiz', '#pista']) assert.equal(await p.locator('#up-q ' + id).isVisible(), false, id);
     await p.locator('#up-q #campo').fill('O que é o pensamento?');
     await p.locator('#up-q #buscar').click();

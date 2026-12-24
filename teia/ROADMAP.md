@@ -1,0 +1,94 @@
+# Roteiro experimental v66–v70
+Base do lote v65: dff0e88399e70c349e7ba52975988a686d9c81a9. Lote encerrado na v70. A composição opt-in cumpriu os portões de avanço. Resultados e limites das cinco versões estão no [relatório consolidado](auditoria70/RELATORIO.md). As linhas são hipóteses de trabalho, não garantias de resultado.
+
+| Versão | Pergunta | Implementação mínima e validação |
+|---|---|---|
+| 66 | Como raciocinar com evidências incompletas, ruidosas ou contraditórias? | Proveniência, grupos de fontes correlacionadas, ponderação reversível, conflito/desconhecido explícitos, hipótese de classe aberta e abstenção. Comparar descarte rígido v65 com política tolerante a ruído; controles com verdade fora da lista, ruído, duplicação e incompatibilidade. Medir precisão/recall/F1, cobertura, risco seletivo e calibração se houver probabilidade declarada; custo de evidência e RAM. |
+| 67 | A hierarquia pode comprimir sem inventar fatos? | Representações compartilhadas de padrões/abstrações, expansão lossless quando prometida, proveniência e exceções. Controles de homônimos, conflito, viés latente; medir qualidade, bytes completos e custo de compressão/expansão. |
+| 68 | Quando a teia ganha com relações simultâneas? | Comparar caminhos esparsos/CSR e lotes concorrentes; escolha adaptativa de estratégia, isolamento de contexto e equivalência de resultados exatos. Medir execução real, overhead, grau extremo, sessão contínua, RSS e CPU/parede em 1 e 4 trabalhadores; não paralelizar por princípio se piorar custo. |
+| 69 | Aprender continuamente sem degradar o conhecimento? | Atualização incremental, proteção contra evidência repetida e esquecimento indevido, reversão/recuperação e persistência. Testar deriva/distribuição nova, perturbação, conflitos, reversão e conservação dos casos prévios; medir crescimento e custo. |
+| 70 | O conjunto é útil, eficiente e reproduzível? | Integrar APIs experimentais sem alterar os caminhos estáveis. Avaliação combinada com dados retidos, ablações, comparação v50/v60/v65 e alternativas simples, custo total, sessão longa e cenários difíceis. Consolidar relatório v66–v70 com resultados negativos, limites, reprodutibilidade e próximos passos. Não mesclar. |
+
+As cinco versões são o limite aprovado para este lote. Definir critérios quantitativos no protocolo anterior à implementação de cada versão, fundamentados nos baselines reais; não escolher metas depois de ver os resultados. Se uma hipótese não for apoiada, registrar isso sem promovê-la como melhoria.
+
+## Extensão autorizada v71
+
+A v71 foi concluída em `experimental/v71`. A triagem opt-in atingiu os limites de equivalência, p50 e RSS. O p95 local subiu e o hub ainda favoreceu CSR direto. [Relatório v71](auditoria71/RELATORIO.md).
+
+## Extensão v72–v73
+
+A v72 testou triagem por grau e registrou resultado composto negativo. A v73 atingiu o marco significativo de redução de latência de aquisição durável em lote nos dois estratos, com reversão atômica e compatibilidade com v69. A execução encerrou no checkpoint v73. [Triagem por grau](auditoria72/RELATORIO.md) e [aquisição durável](auditoria73/RELATORIO.md).
+
+## Extensão v74
+
+A composição contextual com prova revisável atingiu o marco de ganho de cobertura e qualidade sob regras explícitas. A execução encerrou na v74. [Relatório de inferência contextual](auditoria74/RELATORIO.md).
+
+## Extensão v75
+
+O aprendizado supervisionado de um marcador de exceção cumpriu o marco pré-registrado em dois domínios retidos. A execução encerrou na v75. [Relatório de exceção contextual](auditoria75/RELATORIO.md).
+
+## Extensão autorizada v76–v100
+
+Cada etapa exige protocolo próprio, comparação com alternativa simples, revisão do candidato congelado e publicação dos resultados. Um resultado negativo documentado orienta a versão seguinte quando o portão técnico foi aprovado. O portão científico rege promoção do comportamento, não a contagem de versões.
+
+| Versão | Meta verificável |
+|---|---|
+| 76 | Recuperar provas alternativas permitidas quando o primeiro caminho tem exceção. |
+| 77 | Diferenciar marcador explícito, ausente e contraditório sob uma política conservadora. |
+| 78 | Comparar vários marcadores simples com uma exceção única, controlando sobreajuste. |
+| 79 | Transferir regras entre contextos com validação de domínio e abstenção. |
+| 80 | Reproduzir os ganhos de inferência em domínios e perturbações retidos. |
+| 81 | Medir e limitar custo de consultas com fanout extremo. |
+| 82 | Comparar planos SQLite e representação compacta para lotes de inferência. |
+| 83 | Avaliar cache de provas com invalidação por revisão e por escritor concorrente. |
+| 84 | Testar amortização da construção de índices e custo total em sessão longa. |
+| 85 | Consolidar o perfil de tempo, memória e durabilidade sob orçamento comum. |
+| 86 | Medir se aquisições e revisões preservam conhecimento anterior em fluxos com deriva. |
+| 87 | Testar proteção contra fontes correlacionadas e evidências repetidas. |
+| 88 | Avaliar revisão de hipóteses contraditas com histórico reversível. |
+| 89 | Medir se a seleção de observações reduz o custo de resolver dúvidas. |
+| 90 | Integrar aprendizagem, revisão e inferência em simulação com dados retidos. |
+| 91 | Comparar generalização relacional em estruturas inéditas. |
+| 92 | Avaliar composição em múltiplos passos com orçamento explícito. |
+| 93 | Medir comportamentos sob lacunas, vieses e mudanças de distribuição. |
+| 94 | Comparar capacidades e custos com alternativas simples e versões anteriores. |
+| 95 | Consolidar evidências e resultados negativos com scripts reproduzíveis. |
+| 96 | Verificar compatibilidade de bancos, versões e APIs experimentais. |
+| 97 | Verificar recuperação sob interrupção e concorrência em fluxos completos. |
+| 98 | Testar escala e limites de degradação em sessões longas. |
+| 99 | Congelar a candidata à consolidação e repetir controles independentes. |
+| 100 | Publicar consolidação experimental, relatório comparativo e checkpoint final. |
+
+## Encerramento v100
+
+A consolidação experimental v100 foi validada e encerra o roteiro v76–v100. [Relatório final](auditoria100/RELATORIO.md).
+
+## Era II — proposta de roteiro linguístico a partir da v101 (20/12/2026)
+
+A v100 permanece congelada como referência científica. O encerramento do lote não significa conclusão do modelo de linguagem originalmente pretendido.
+
+O novo objetivo de pesquisa é aprender linguagens sem dependência de tokenização fixa de subpalavras e predição autorregressiva do próximo token, com inteligência, velocidade, leveza, aprendizagem contínua e generalização. Os marcos propostos são: (I) símbolos e padrões; (II) sintaxe aprendida; (III) semântica; (IV) matemática; (V) linguagens artificiais/formais; (VI) programação; (VII) linguagem natural; (VIII) transferência; (IX) geração semântica; (X) integração comparativa.
+
+- [Avaliação científica e tecnológica da v100](AVALIACAO_V100.md)
+- [Planejamento detalhado da Era II e proposta de v101](PLANEJAMENTO_ERA_II.md)
+- [Objetivo científico atualizado](OBJETIVO_CIENTIFICO.md)
+
+Este registro não equivale a autorização de iniciar v101 ou agendamento de novo lote. O estado encerrado em ESTADO_ATUAL.json continua válido para a Era I.
+
+### v101 concluída (22/12/2026)
+
+Autorizada pelo Flavio só para esta versão e encerrada com os portões cumpridos no primeiro candidato. [Relatório](auditoria101/RELATORIO.md) e [estado da Era II](ESTADO_ERA_II.json). A v102 depende de nova autorização.
+
+### v102 concluída (22/12/2026)
+
+Autorizada pelo Flavio só para esta versão e encerrada com os portões cumpridos no primeiro candidato. [Relatório](auditoria102/RELATORIO.md). A v103 depende de nova autorização.
+
+### Lote v103 a v107 (autorizado em 22/12/2026)
+
+- v103: resultado negativo no erro calado. [Relatório](auditoria103/RELATORIO.md).
+- v104: aprovada; gramática com recursão. [Relatório](auditoria104/RELATORIO.md).
+- v105: aprovada; a mesma conta em três escritas. [Relatório](auditoria105/RELATORIO.md).
+- v106: negativa nos dois candidatos; leitura de frases novas. [Relatório](auditoria106/RELATORIO.md).
+- v107: negativa nos dois candidatos, sem frase errada; escrita em português. [Relatório](auditoria107/RELATORIO.md).
+
+**Lote encerrado em 22/12/2026** por duas negativas seguidas (v106 e v107). Saldo: duas aprovadas (v104, gramática com recursão; v105, a mesma conta em três escritas) e três negativas, todas publicadas. Nenhum erro calado nas v105 e v107. Para continuar: repetir a generalização de moldes até o ponto fixo (v107), exigir leitura coerente com o problema inteiro (v106) e só então voltar ao português da aula de ondas. Qualquer versão nova exige nova autorização.

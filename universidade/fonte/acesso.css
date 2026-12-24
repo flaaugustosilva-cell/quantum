@@ -1,0 +1,12 @@
+
+/* Acessibilidade (22/12/2026): foco visível no teclado, nada escondido atrás das barras fixas e menos movimento
+   para quem pede isso no aparelho. */
+:where(button,a,summary,input,select,textarea,[tabindex="0"]):focus-visible {outline:3px solid #4338ca;outline-offset:2px}
+.es-input:focus-visible {outline:3px solid #4338ca;outline-offset:1px}
+[data-foco-tela]:focus {outline:none}
+html {scroll-padding:16px 0 88px}
+@media (min-width:1024px) {html {scroll-padding:150px 0 24px}}
+.up-so-leitor {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}

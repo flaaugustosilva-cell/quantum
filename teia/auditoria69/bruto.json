@@ -1,0 +1,392 @@
+{
+  "semantica": [
+    {
+      "estrato": "instalacoes",
+      "matriz": [
+        [
+          "sustentada",
+          "sustentada",
+          289
+        ],
+        [
+          "refutada",
+          "refutada",
+          223
+        ],
+        [
+          "desconhecida",
+          "desconhecida",
+          135
+        ],
+        [
+          "contraditória",
+          "contraditória",
+          32
+        ]
+      ],
+      "matriz_lww": [
+        [
+          "sustentada",
+          "sustentada",
+          280
+        ],
+        [
+          "refutada",
+          "refutada",
+          216
+        ],
+        [
+          "desconhecida",
+          "desconhecida",
+          135
+        ],
+        [
+          "contraditória",
+          "refutada",
+          18
+        ],
+        [
+          "contraditória",
+          "sustentada",
+          14
+        ],
+        [
+          "sustentada",
+          "refutada",
+          9
+        ],
+        [
+          "refutada",
+          "sustentada",
+          7
+        ]
+      ],
+      "retidos": 288,
+      "conflitos": 32,
+      "retries": 64,
+      "reaberturas": 2
+    },
+    {
+      "estrato": "roteamento",
+      "matriz": [
+        [
+          "refutada",
+          "refutada",
+          282
+        ],
+        [
+          "sustentada",
+          "sustentada",
+          230
+        ],
+        [
+          "desconhecida",
+          "desconhecida",
+          135
+        ],
+        [
+          "contraditória",
+          "contraditória",
+          32
+        ]
+      ],
+      "matriz_lww": [
+        [
+          "refutada",
+          "refutada",
+          276
+        ],
+        [
+          "sustentada",
+          "sustentada",
+          220
+        ],
+        [
+          "desconhecida",
+          "desconhecida",
+          135
+        ],
+        [
+          "contraditória",
+          "sustentada",
+          12
+        ],
+        [
+          "contraditória",
+          "refutada",
+          20
+        ],
+        [
+          "refutada",
+          "sustentada",
+          6
+        ],
+        [
+          "sustentada",
+          "refutada",
+          10
+        ]
+      ],
+      "retidos": 288,
+      "conflitos": 32,
+      "retries": 64,
+      "reaberturas": 2
+    }
+  ],
+  "escala": [
+    {
+      "politica": "incremental",
+      "quarto_p50_us": [
+        1019.037500043396,
+        1017.0250000101078,
+        1016.8389999876126,
+        1010.8110000714987
+      ],
+      "quarto_p95_us": [
+        1926.8952499714942,
+        2213.668350049147,
+        1879.9107500058199,
+        1614.5416999790996
+      ],
+      "parede_s": 4.913609656000062,
+      "cpu_s": 1.20240816,
+      "rss_kib": 17664,
+      "crescimento": [
+        {
+          "eventos": 1024,
+          "jsonl_bytes": 56262,
+          "db_bytes": 69632
+        },
+        {
+          "eventos": 2048,
+          "jsonl_bytes": 113680,
+          "db_bytes": 118784
+        },
+        {
+          "eventos": 3072,
+          "jsonl_bytes": 171146,
+          "db_bytes": 159744
+        },
+        {
+          "eventos": 4096,
+          "jsonl_bytes": 228539,
+          "db_bytes": 204800
+        }
+      ],
+      "saídas": "7fda623be8ee98cb345adc0b7be260985db647ff9582d1bd77880c81d33323a1",
+      "repeticao": 1
+    },
+    {
+      "politica": "replay",
+      "quarto_p50_us": [
+        13.960999979190092,
+        43.694999988019845,
+        74.2404999982682,
+        105.65699994913302
+      ],
+      "quarto_p95_us": [
+        26.90999997412291,
+        61.721350022025945,
+        99.50834995606783,
+        145.42385004006064
+      ],
+      "parede_s": 0.2670485890000691,
+      "cpu_s": 0.266961184,
+      "rss_kib": 17536,
+      "crescimento": [
+        {
+          "eventos": 1024,
+          "jsonl_bytes": 56262,
+          "db_bytes": null
+        },
+        {
+          "eventos": 2048,
+          "jsonl_bytes": 113680,
+          "db_bytes": null
+        },
+        {
+          "eventos": 3072,
+          "jsonl_bytes": 171146,
+          "db_bytes": null
+        },
+        {
+          "eventos": 4096,
+          "jsonl_bytes": 228539,
+          "db_bytes": null
+        }
+      ],
+      "saídas": "7fda623be8ee98cb345adc0b7be260985db647ff9582d1bd77880c81d33323a1",
+      "repeticao": 1
+    },
+    {
+      "politica": "replay",
+      "quarto_p50_us": [
+        15.77400001906426,
+        46.224000016081845,
+        77.89049999473718,
+        106.1369999888484
+      ],
+      "quarto_p95_us": [
+        31.106350041909536,
+        74.94635000853123,
+        163.57885006641482,
+        179.62820004413516
+      ],
+      "parede_s": 0.31133725300003334,
+      "cpu_s": 0.311320452,
+      "rss_kib": 17536,
+      "crescimento": [
+        {
+          "eventos": 1024,
+          "jsonl_bytes": 56262,
+          "db_bytes": null
+        },
+        {
+          "eventos": 2048,
+          "jsonl_bytes": 113680,
+          "db_bytes": null
+        },
+        {
+          "eventos": 3072,
+          "jsonl_bytes": 171146,
+          "db_bytes": null
+        },
+        {
+          "eventos": 4096,
+          "jsonl_bytes": 228539,
+          "db_bytes": null
+        }
+      ],
+      "saídas": "7fda623be8ee98cb345adc0b7be260985db647ff9582d1bd77880c81d33323a1",
+      "repeticao": 2
+    },
+    {
+      "politica": "incremental",
+      "quarto_p50_us": [
+        952.5345000156449,
+        968.9839999964533,
+        984.2869999943105,
+        1003.3639999846855
+      ],
+      "quarto_p95_us": [
+        1604.5774000303936,
+        1458.256700078664,
+        1661.4983999431843,
+        1401.5903000199614
+      ],
+      "parede_s": 4.409391894000009,
+      "cpu_s": 1.084062206,
+      "rss_kib": 17664,
+      "crescimento": [
+        {
+          "eventos": 1024,
+          "jsonl_bytes": 56262,
+          "db_bytes": 69632
+        },
+        {
+          "eventos": 2048,
+          "jsonl_bytes": 113680,
+          "db_bytes": 118784
+        },
+        {
+          "eventos": 3072,
+          "jsonl_bytes": 171146,
+          "db_bytes": 159744
+        },
+        {
+          "eventos": 4096,
+          "jsonl_bytes": 228539,
+          "db_bytes": 204800
+        }
+      ],
+      "saídas": "7fda623be8ee98cb345adc0b7be260985db647ff9582d1bd77880c81d33323a1",
+      "repeticao": 2
+    },
+    {
+      "politica": "incremental",
+      "quarto_p50_us": [
+        1037.8405000324165,
+        1121.9955000001391,
+        953.8909999946554,
+        936.7305000296255
+      ],
+      "quarto_p95_us": [
+        1621.136150009761,
+        2203.5664000156885,
+        1400.3723999792328,
+        1484.1606499373938
+      ],
+      "parede_s": 4.621186696999985,
+      "cpu_s": 1.126173218,
+      "rss_kib": 17664,
+      "crescimento": [
+        {
+          "eventos": 1024,
+          "jsonl_bytes": 56262,
+          "db_bytes": 69632
+        },
+        {
+          "eventos": 2048,
+          "jsonl_bytes": 113680,
+          "db_bytes": 118784
+        },
+        {
+          "eventos": 3072,
+          "jsonl_bytes": 171146,
+          "db_bytes": 159744
+        },
+        {
+          "eventos": 4096,
+          "jsonl_bytes": 228539,
+          "db_bytes": 204800
+        }
+      ],
+      "saídas": "7fda623be8ee98cb345adc0b7be260985db647ff9582d1bd77880c81d33323a1",
+      "repeticao": 3
+    },
+    {
+      "politica": "replay",
+      "quarto_p50_us": [
+        15.367999992577097,
+        46.08350002399675,
+        77.18500000919448,
+        106.25800001662355
+      ],
+      "quarto_p95_us": [
+        29.668849975905687,
+        60.985500061860876,
+        92.664000089826,
+        128.98799999447874
+      ],
+      "parede_s": 0.2677075330000207,
+      "cpu_s": 0.26757197099999996,
+      "rss_kib": 17536,
+      "crescimento": [
+        {
+          "eventos": 1024,
+          "jsonl_bytes": 56262,
+          "db_bytes": null
+        },
+        {
+          "eventos": 2048,
+          "jsonl_bytes": 113680,
+          "db_bytes": null
+        },
+        {
+          "eventos": 3072,
+          "jsonl_bytes": 171146,
+          "db_bytes": null
+        },
+        {
+          "eventos": 4096,
+          "jsonl_bytes": 228539,
+          "db_bytes": null
+        }
+      ],
+      "saídas": "7fda623be8ee98cb345adc0b7be260985db647ff9582d1bd77880c81d33323a1",
+      "repeticao": 3
+    }
+  ],
+  "sqlite": "3.53.1",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+}

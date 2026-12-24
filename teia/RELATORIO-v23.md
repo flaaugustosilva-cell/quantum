@@ -1,0 +1,7 @@
+# QUANTUM Teia v23 — indução relacional
+
+Base: pacote v22 preservado. Novo módulo teia230.py e oito testes. Indução de regras de uma característica sobre alegações, com alvo excluído do treino, contagem por entidade (não por fonte), bloqueio de contradições e hipóteses sem promoção automática a fatos. Composição textual determinística. Extensão conservadora da gramática para artigos e cópula. Não é um parser geral: a gramática herdada pode interpretar incorretamente frases fora dos padrões; não usar para ingestão irrestrita.
+
+Validação: 133 testes descobertos pelo unittest. Ensaio sintético de 30 alvos novos, grupos uniformes, cinco exemplos por grupo; não é avaliação independente nem demonstra generalização ampla. Resultados em resultados230.json. Não foi repetido o ensaio de um milhão de conceitos nem a comparação OpenMP nesta versão; métricas v22 são históricas. A indução pode percorrer muitos registros e materializar candidatos, portanto não há garantia de RAM ou latência em escala. A execução das consultas é sequencial, com snapshot lógico. Não houve integração ao QUANTUM principal nem validação Windows/Android.
+
+Próximos marcos: corpus natural independente anotado, precisão e cobertura da extração, indução de regras multivariadas com validação fora da amostra, limites de memória e tempo na indução, integração de paralelismo com benchmark ponta a ponta, geração composicional avaliada por fidelidade semântica. Comunicação livre e aprendizagem plenamente autônoma seguem abertas; não há prazo garantido para atingir essas metas de pesquisa.

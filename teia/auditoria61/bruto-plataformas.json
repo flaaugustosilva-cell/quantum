@@ -1,0 +1,17 @@
+{
+  "sistema": "Linux",
+  "plataforma": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "maquina": "x86_64",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "smoke": "passou",
+  "ferramentas": {
+    "wine": null,
+    "adb": null,
+    "emulator": null,
+    "x86_64-w64-mingw32-gcc": null,
+    "aarch64-linux-android-clang": null
+  },
+  "sdk_android_indicado": false,
+  "ndk_android_indicado": false
+}

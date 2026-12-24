@@ -1,0 +1,3554 @@
+{
+  "semantica": {
+    "inventario": [
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario0",
+          "amplificacao-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario1",
+          "amplificacao-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario2",
+          "amplificacao-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario0",
+          "amplificacao-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario1",
+          "amplificacao-4",
+          "relacao",
+          "objeto-4"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario2",
+          "amplificacao-5",
+          "relacao",
+          "objeto-5"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario0",
+          "amplificacao-6",
+          "relacao",
+          "objeto-6"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario1",
+          "amplificacao-7",
+          "relacao",
+          "objeto-7"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario2",
+          "amplificacao-8",
+          "relacao",
+          "objeto-8"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario0",
+          "amplificacao-9",
+          "relacao",
+          "objeto-9"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario1",
+          "amplificacao-10",
+          "relacao",
+          "objeto-10"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario2",
+          "amplificacao-11",
+          "relacao",
+          "objeto-11"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario0",
+          "amplificacao-12",
+          "relacao",
+          "objeto-12"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario1",
+          "amplificacao-13",
+          "relacao",
+          "objeto-13"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario2",
+          "amplificacao-14",
+          "relacao",
+          "objeto-14"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario0",
+          "amplificacao-15",
+          "relacao",
+          "objeto-15"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario1",
+          "amplificacao-16",
+          "relacao",
+          "objeto-16"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario2",
+          "amplificacao-17",
+          "relacao",
+          "objeto-17"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario0",
+          "amplificacao-18",
+          "relacao",
+          "objeto-18"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "inventario1",
+          "amplificacao-19",
+          "relacao",
+          "objeto-19"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario0",
+          "consenso-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario1",
+          "consenso-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario2",
+          "consenso-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario0",
+          "consenso-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario1",
+          "consenso-4",
+          "relacao",
+          "objeto-4"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario2",
+          "consenso-5",
+          "relacao",
+          "objeto-5"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario0",
+          "consenso-6",
+          "relacao",
+          "objeto-6"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario1",
+          "consenso-7",
+          "relacao",
+          "objeto-7"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario2",
+          "consenso-8",
+          "relacao",
+          "objeto-8"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario0",
+          "consenso-9",
+          "relacao",
+          "objeto-9"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario1",
+          "consenso-10",
+          "relacao",
+          "objeto-10"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "inventario2",
+          "consenso-11",
+          "relacao",
+          "objeto-11"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "inventario0",
+          "empate-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "F"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "inventario1",
+          "empate-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "F"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "inventario2",
+          "empate-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "inventario0",
+          "empate-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "F"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "inventario1",
+          "empate-4",
+          "relacao",
+          "objeto-4"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "inventario2",
+          "empate-5",
+          "relacao",
+          "objeto-5"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "inventario0",
+          "empate-6",
+          "relacao",
+          "objeto-6"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "inventario1",
+          "empate-7",
+          "relacao",
+          "objeto-7"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "inventario0",
+          "conflito-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "inventario1",
+          "conflito-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "inventario2",
+          "conflito-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "inventario0",
+          "conflito-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "inventario1",
+          "conflito-4",
+          "relacao",
+          "objeto-4"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [
+            "A"
+          ],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "inventario2",
+          "conflito-5",
+          "relacao",
+          "objeto-5"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "inventario0",
+          "conflito-6",
+          "relacao",
+          "objeto-6"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [
+            "A"
+          ],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "inventario1",
+          "conflito-7",
+          "relacao",
+          "objeto-7"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [
+            "A"
+          ],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "sem_mapa",
+        "chave": [
+          "inventario0",
+          "sem_mapa-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [],
+          [],
+          [
+            [
+              "sem1",
+              1
+            ],
+            [
+              "sem2",
+              1
+            ],
+            [
+              "sem3",
+              1
+            ]
+          ]
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "sem_mapa",
+        "chave": [
+          "inventario1",
+          "sem_mapa-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [],
+          [],
+          [
+            [
+              "sem1",
+              1
+            ],
+            [
+              "sem2",
+              1
+            ],
+            [
+              "sem3",
+              1
+            ]
+          ]
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "sem_mapa",
+        "chave": [
+          "inventario2",
+          "sem_mapa-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [],
+          [],
+          [
+            [
+              "sem1",
+              1
+            ],
+            [
+              "sem2",
+              1
+            ],
+            [
+              "sem3",
+              1
+            ]
+          ]
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "sem_mapa",
+        "chave": [
+          "inventario0",
+          "sem_mapa-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [],
+          [],
+          [
+            [
+              "sem1",
+              1
+            ],
+            [
+              "sem2",
+              1
+            ],
+            [
+              "sem3",
+              1
+            ]
+          ]
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "correlacao_oculta",
+        "chave": [
+          "inventario0",
+          "correlacao_oculta-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": -1,
+        "unidades": [
+          1,
+          [
+            "falso1",
+            "falso2"
+          ],
+          [
+            "A"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "correlacao_oculta",
+        "chave": [
+          "inventario1",
+          "correlacao_oculta-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 1,
+        "unidades": [
+          -1,
+          [
+            "A"
+          ],
+          [
+            "falso1",
+            "falso2"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "correlacao_oculta",
+        "chave": [
+          "inventario2",
+          "correlacao_oculta-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 1,
+        "unidades": [
+          -1,
+          [
+            "A"
+          ],
+          [
+            "falso1",
+            "falso2"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "correlacao_oculta",
+        "chave": [
+          "inventario0",
+          "correlacao_oculta-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 1,
+        "unidades": [
+          -1,
+          [
+            "A"
+          ],
+          [
+            "falso1",
+            "falso2"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      }
+    ],
+    "ordens": [
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens0",
+          "amplificacao-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens1",
+          "amplificacao-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens2",
+          "amplificacao-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens0",
+          "amplificacao-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens1",
+          "amplificacao-4",
+          "relacao",
+          "objeto-4"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens2",
+          "amplificacao-5",
+          "relacao",
+          "objeto-5"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens0",
+          "amplificacao-6",
+          "relacao",
+          "objeto-6"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens1",
+          "amplificacao-7",
+          "relacao",
+          "objeto-7"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens2",
+          "amplificacao-8",
+          "relacao",
+          "objeto-8"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens0",
+          "amplificacao-9",
+          "relacao",
+          "objeto-9"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens1",
+          "amplificacao-10",
+          "relacao",
+          "objeto-10"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens2",
+          "amplificacao-11",
+          "relacao",
+          "objeto-11"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens0",
+          "amplificacao-12",
+          "relacao",
+          "objeto-12"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens1",
+          "amplificacao-13",
+          "relacao",
+          "objeto-13"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens2",
+          "amplificacao-14",
+          "relacao",
+          "objeto-14"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens0",
+          "amplificacao-15",
+          "relacao",
+          "objeto-15"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens1",
+          "amplificacao-16",
+          "relacao",
+          "objeto-16"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [
+            "espelho"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens2",
+          "amplificacao-17",
+          "relacao",
+          "objeto-17"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens0",
+          "amplificacao-18",
+          "relacao",
+          "objeto-18"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "amplificacao",
+        "chave": [
+          "ordens1",
+          "amplificacao-19",
+          "relacao",
+          "objeto-19"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "espelho"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens0",
+          "consenso-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens1",
+          "consenso-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens2",
+          "consenso-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens0",
+          "consenso-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens1",
+          "consenso-4",
+          "relacao",
+          "objeto-4"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens2",
+          "consenso-5",
+          "relacao",
+          "objeto-5"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens0",
+          "consenso-6",
+          "relacao",
+          "objeto-6"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens1",
+          "consenso-7",
+          "relacao",
+          "objeto-7"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens2",
+          "consenso-8",
+          "relacao",
+          "objeto-8"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens0",
+          "consenso-9",
+          "relacao",
+          "objeto-9"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens1",
+          "consenso-10",
+          "relacao",
+          "objeto-10"
+        ],
+        "verdade": 1,
+        "unidades": [
+          1,
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          [],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "consenso",
+        "chave": [
+          "ordens2",
+          "consenso-11",
+          "relacao",
+          "objeto-11"
+        ],
+        "verdade": -1,
+        "unidades": [
+          -1,
+          [],
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "ordens0",
+          "empate-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "F"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "ordens1",
+          "empate-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "ordens2",
+          "empate-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "ordens0",
+          "empate-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "ordens1",
+          "empate-4",
+          "relacao",
+          "objeto-4"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "F"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "ordens2",
+          "empate-5",
+          "relacao",
+          "objeto-5"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "F"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "ordens0",
+          "empate-6",
+          "relacao",
+          "objeto-6"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "empate",
+        "chave": [
+          "ordens1",
+          "empate-7",
+          "relacao",
+          "objeto-7"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "C",
+            "F"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [],
+          []
+        ],
+        "observacoes": 0,
+        "fontes": 0
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "ordens0",
+          "conflito-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [
+            "A"
+          ],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "ordens1",
+          "conflito-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "ordens2",
+          "conflito-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "ordens0",
+          "conflito-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "ordens1",
+          "conflito-4",
+          "relacao",
+          "objeto-4"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "ordens2",
+          "conflito-5",
+          "relacao",
+          "objeto-5"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [
+            "A"
+          ],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "ordens0",
+          "conflito-6",
+          "relacao",
+          "objeto-6"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [
+            "A"
+          ],
+          [],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "conflito",
+        "chave": [
+          "ordens1",
+          "conflito-7",
+          "relacao",
+          "objeto-7"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [
+            "A"
+          ],
+          [
+            "F"
+          ],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "sem_mapa",
+        "chave": [
+          "ordens0",
+          "sem_mapa-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [],
+          [],
+          [
+            [
+              "sem1",
+              1
+            ],
+            [
+              "sem2",
+              1
+            ],
+            [
+              "sem3",
+              1
+            ]
+          ]
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "sem_mapa",
+        "chave": [
+          "ordens1",
+          "sem_mapa-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [],
+          [],
+          [
+            [
+              "sem1",
+              1
+            ],
+            [
+              "sem2",
+              1
+            ],
+            [
+              "sem3",
+              1
+            ]
+          ]
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "sem_mapa",
+        "chave": [
+          "ordens2",
+          "sem_mapa-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [],
+          [],
+          [
+            [
+              "sem1",
+              1
+            ],
+            [
+              "sem2",
+              1
+            ],
+            [
+              "sem3",
+              1
+            ]
+          ]
+        ],
+        "observacoes": 1,
+        "fontes": 1
+      },
+      {
+        "tipo": "sem_mapa",
+        "chave": [
+          "ordens0",
+          "sem_mapa-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 0,
+        "unidades": [
+          0,
+          [],
+          [],
+          [],
+          [
+            [
+              "sem1",
+              1
+            ],
+            [
+              "sem2",
+              1
+            ],
+            [
+              "sem3",
+              1
+            ]
+          ]
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "correlacao_oculta",
+        "chave": [
+          "ordens0",
+          "correlacao_oculta-0",
+          "relacao",
+          "objeto-0"
+        ],
+        "verdade": 1,
+        "unidades": [
+          -1,
+          [
+            "A"
+          ],
+          [
+            "falso1",
+            "falso2"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "correlacao_oculta",
+        "chave": [
+          "ordens1",
+          "correlacao_oculta-1",
+          "relacao",
+          "objeto-1"
+        ],
+        "verdade": 1,
+        "unidades": [
+          -1,
+          [
+            "A"
+          ],
+          [
+            "falso1",
+            "falso2"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "correlacao_oculta",
+        "chave": [
+          "ordens2",
+          "correlacao_oculta-2",
+          "relacao",
+          "objeto-2"
+        ],
+        "verdade": 1,
+        "unidades": [
+          -1,
+          [
+            "A"
+          ],
+          [
+            "falso1",
+            "falso2"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      },
+      {
+        "tipo": "correlacao_oculta",
+        "chave": [
+          "ordens0",
+          "correlacao_oculta-3",
+          "relacao",
+          "objeto-3"
+        ],
+        "verdade": 1,
+        "unidades": [
+          -1,
+          [
+            "A"
+          ],
+          [
+            "falso1",
+            "falso2"
+          ],
+          [],
+          []
+        ],
+        "observacoes": -1,
+        "fontes": -1
+      }
+    ]
+  },
+  "escala": [
+    {
+      "politica": "direto",
+      "tempos_s": [
+        0.00010686899986467324,
+        1.065600008587353e-05,
+        6.889999895065557e-06,
+        1.175700072053587e-05,
+        1.0214999747404363e-05,
+        7.912000000942498e-06,
+        6.509999366244301e-06,
+        5.437999789137393e-06,
+        5.679000423697289e-06,
+        5.658000191033352e-06,
+        5.869000233360566e-06,
+        5.698999302694574e-06,
+        5.397999302658718e-06,
+        5.4180000006454065e-06,
+        6.038999345037155e-06,
+        5.529000191017985e-06,
+        5.2069999583181925e-06,
+        5.658000191033352e-06,
+        5.467999471875373e-06,
+        5.357999725674745e-06,
+        5.488000169862062e-06,
+        5.126999894855544e-06,
+        5.197999598749448e-06,
+        2.236300042568473e-05,
+        5.628000508295372e-06,
+        8.783000339462887e-06,
+        9.714000043459237e-06,
+        5.978999979561195e-06,
+        5.588000021816697e-06,
+        5.357999725674745e-06,
+        5.2369996410561725e-06,
+        5.2369996410561725e-06,
+        5.218000296736136e-06,
+        5.208000402490143e-06,
+        5.357999725674745e-06,
+        5.528000656340737e-06,
+        5.157000487088226e-06,
+        5.187999704503454e-06,
+        5.348000740923453e-06,
+        5.357000190997496e-06,
+        5.307999344950076e-06,
+        5.328000042936765e-06,
+        5.318000148690771e-06,
+        5.188000613998156e-06,
+        5.237999175733421e-06,
+        5.897999471926596e-06,
+        5.3880003179074265e-06,
+        5.357999725674745e-06,
+        5.328000042936765e-06,
+        5.328000042936765e-06,
+        5.177999810257461e-06,
+        5.53800055058673e-06,
+        5.36800052941544e-06,
+        5.278000571706798e-06,
+        5.33800084667746e-06,
+        5.238000085228123e-06,
+        5.197999598749448e-06,
+        5.528000656340737e-06,
+        5.2280001909821294e-06,
+        5.2879995564580895e-06,
+        5.218000296736136e-06,
+        5.447999683383387e-06,
+        5.357999725674745e-06,
+        9.444000170333311e-06,
+        9.332999979960732e-06,
+        0.00012961199990968453,
+        8.713000170246232e-06,
+        6.690000191156287e-06,
+        5.578000127570704e-06,
+        5.458000487124082e-06,
+        5.408999641076662e-06,
+        5.357999725674745e-06,
+        5.298000360198785e-06,
+        5.5079999583540484e-06,
+        5.247999979474116e-06,
+        5.208000402490143e-06,
+        5.547999535338022e-06,
+        5.458000487124082e-06,
+        5.458000487124082e-06,
+        5.39800021215342e-06,
+        5.39800021215342e-06,
+        5.48899970453931e-06,
+        5.4180000006454065e-06,
+        5.5079999583540484e-06,
+        5.4180000006454065e-06,
+        5.328000042936765e-06,
+        5.306999810272828e-06,
+        5.568999768001959e-06,
+        5.408000106399413e-06,
+        5.267999767966103e-06,
+        5.148000127519481e-06,
+        5.4180000006454065e-06,
+        5.347999831428751e-06,
+        5.468000381370075e-06,
+        3.126600040559424e-05,
+        7.912000000942498e-06,
+        6.218999260454439e-06,
+        5.959000191069208e-06,
+        5.799000064143911e-06,
+        5.437999789137393e-06,
+        5.4279998948914e-06,
+        5.318000148690771e-06,
+        5.288000465952791e-06,
+        5.177999810257461e-06,
+        5.357999725674745e-06,
+        5.278000571706798e-06,
+        5.308000254444778e-06,
+        5.838999641127884e-06,
+        5.197999598749448e-06,
+        5.347999831428751e-06,
+        5.148000127519481e-06,
+        5.347999831428751e-06,
+        5.328000042936765e-06,
+        5.45799957762938e-06,
+        5.158000021765474e-06,
+        5.1380002332734875e-06,
+        5.136999789101537e-06,
+        5.226999746810179e-06,
+        5.267999767966103e-06,
+        5.238000085228123e-06,
+        5.467999471875373e-06,
+        5.237000550550874e-06,
+        5.3370004025055096e-06,
+        5.306999810272828e-06,
+        5.4180000006454065e-06,
+        5.157000487088226e-06,
+        5.337999937182758e-06,
+        5.216999852564186e-06,
+        5.247999979474116e-06
+      ],
+      "rss_kib": 17024,
+      "repeticao": 1
+    },
+    {
+      "politica": "v87",
+      "tempos_s": [
+        0.0009346669994556578,
+        0.0006236850003915606,
+        0.0005519989999811514,
+        0.0005262510003376519,
+        0.0005313589999786927,
+        0.0005511580002348637,
+        0.0006876500001453678,
+        0.0005593999994744081,
+        0.0005886640001335763,
+        0.0005022249997637118,
+        0.0008502320006300579,
+        0.0005385289996411302,
+        0.0005236569995759055,
+        0.0006599289999940083,
+        0.0005881729994143825,
+        0.0007727670008534915,
+        0.0007319559999814373,
+        0.0013001289999010623,
+        0.000621832000433642,
+        0.0008358610002687783,
+        0.0006118080000305781,
+        0.0005803720005133073,
+        0.0005084350004835869,
+        0.0006133699998827069,
+        0.0006305859997155494,
+        0.000767409000218322,
+        0.0005418540004029637,
+        0.0005144040005689021,
+        0.0005245180000201799,
+        0.000836731999697804,
+        0.000577417000386049,
+        0.0006372660000124597,
+        0.0005704960003640736,
+        0.0008304619996124529,
+        0.0006085629993322073,
+        0.000824613000077079,
+        0.000705657000253268,
+        0.0005992589995003073,
+        0.0005233659994701156,
+        0.0005493359994943603,
+        0.0006921670001247548,
+        0.0005041379999966011,
+        0.0008867260003171396,
+        0.0005261109999992186,
+        0.0005593000005319482,
+        0.0007563629997093813,
+        0.0005355049997888273,
+        0.0006329990001177066,
+        0.0006070909994377871,
+        0.0008846129994708463,
+        0.0006777360003979993,
+        0.0007166139994296827,
+        0.0005874819999007741,
+        0.0007321559996853466,
+        0.0005376379995141178,
+        0.0007160130007832777,
+        0.0005624949999400997,
+        0.000759147000280791,
+        0.0006471609995060135,
+        0.0005773370003225864,
+        0.0006464689995482331,
+        0.0005716380001103971,
+        0.0008628810001027887,
+        0.0005416530002548825,
+        0.0004995609997422434,
+        0.0006284830005824915,
+        0.00063266899996961,
+        0.0005187499991734512,
+        0.0006653770005868864,
+        0.0005610529997284175,
+        0.0006488829994850676,
+        0.0005367160001696902,
+        0.0005019750005885726,
+        0.0005477130007420783,
+        0.0004974379999111989,
+        0.0005179879999559489,
+        0.0004974280000169529,
+        0.0006406610000340152,
+        0.0005072230005680467,
+        0.0008055950002017198,
+        0.0008884190001481329,
+        0.0007833019999452517,
+        0.0006571849999090773,
+        0.0009115720004047034,
+        0.000991040999906545,
+        0.000903180000022985,
+        0.0005504670007212553,
+        0.0007080610002958565,
+        0.0005406919999586535,
+        0.0005095759997857385,
+        0.0005921689999013324,
+        0.0006179570000313106,
+        0.0005039779998696758,
+        0.0005168669995327946,
+        0.0006056290003471076,
+        0.000704686000062793,
+        0.0010390620000180206,
+        0.0015048029999888968,
+        0.0007130479998522787,
+        0.0009051030001501204,
+        0.0006449469992730883,
+        0.0006638550003117416,
+        0.000505670000165992,
+        0.0006500550007331185,
+        0.0006585580003957148,
+        0.0006278519995248644,
+        0.000538128999323817,
+        0.0005645279998134356,
+        0.0006386780005414039,
+        0.000506452000081481,
+        0.0005803110007036594,
+        0.0006845360003353562,
+        0.0007436529995175079,
+        0.0006175059997985954,
+        0.0010928219999186695,
+        0.0007274700001289602,
+        0.0006743309995727031,
+        0.0006699040004605195,
+        0.0005976069996904698,
+        0.0006548920000568614,
+        0.000641933000224526,
+        0.0005386299999372568,
+        0.0006242259996724897,
+        0.0006083430007493007,
+        0.0005720990002373583,
+        0.000542004000635643,
+        0.0006597399997190223,
+        0.0005075930002931273,
+        0.0007147810001697508
+      ],
+      "rss_kib": 17024,
+      "repeticao": 1
+    },
+    {
+      "politica": "v87",
+      "tempos_s": [
+        0.0006670900002063718,
+        0.0006192900000314694,
+        0.0005042790007792064,
+        0.0005186600001252373,
+        0.0004993709999325802,
+        0.0005270720002954477,
+        0.0005010630002288963,
+        0.0006190789999891422,
+        0.0005609919999187696,
+        0.0005277430000205641,
+        0.0006687230006718892,
+        0.0005077339992567431,
+        0.0005155949993422837,
+        0.0004999019993192633,
+        0.0005457300003399723,
+        0.0005174079997232184,
+        0.0005900659998587798,
+        0.0005082649995529209,
+        0.0005095959995742305,
+        0.0004989500002920977,
+        0.00051469400023052,
+        0.0005330920002961648,
+        0.0005159259999345522,
+        0.0004998209997211234,
+        0.0005141030005688663,
+        0.0028264949996810174,
+        0.0005117689997859998,
+        0.0005352640000637621,
+        0.000500633000228845,
+        0.0005225149998295819,
+        0.0005012139999962528,
+        0.0005171679995328304,
+        0.0005281339999783086,
+        0.002571826999883342,
+        0.0005075839999335585,
+        0.0005272620001051109,
+        0.000540072000148939,
+        0.0005060109997430118,
+        0.0025483519993940718,
+        0.0005158450003364123,
+        0.0005505870003617019,
+        0.0005134729999554111,
+        0.0005435470002339571,
+        0.0005045690004408243,
+        0.0005143830003362382,
+        0.0005011140001442982,
+        0.0012935200002175407,
+        0.0005148740001459373,
+        0.0006747710003764951,
+        0.0005039280003984459,
+        0.0005080540004200884,
+        0.0005880329999854439,
+        0.0005868909993296256,
+        0.0005254399993646075,
+        0.0006127390006440692,
+        0.0005966649996480555,
+        0.0005698349996237084,
+        0.000590515999647323,
+        0.0005737609999414417,
+        0.0005290349999995669,
+        0.0005239370002527721,
+        0.0005795299994133529,
+        0.0005303369998728158,
+        0.0005053400000178954,
+        0.0006069600003684172,
+        0.0005106180005896022,
+        0.0007895819999248488,
+        0.000697434999892721,
+        0.0006613919995288597,
+        0.0005757839999205316,
+        0.0005127809999976307,
+        0.000519471000188787,
+        0.0007518660004279809,
+        0.0005102770001030876,
+        0.0005828249995829538,
+        0.0005738220006605843,
+        0.000521494000167877,
+        0.0007904129997768905,
+        0.0004998320000595413,
+        0.0005271629997878335,
+        0.0005539619996852707,
+        0.0005495649993463303,
+        0.0005644780003422056,
+        0.0007570130001113284,
+        0.0008066170003075968,
+        0.0008570219997636741,
+        0.0005318289995557279,
+        0.0005851279993294156,
+        0.0005069720000392408,
+        0.0005906260003030184,
+        0.0006274010002016439,
+        0.0005022650002501905,
+        0.0006709359995511477,
+        0.0005882639998162631,
+        0.0005841669999426813,
+        0.0009141569998973864,
+        0.0006516370003737393,
+        0.0007204290004665381,
+        0.0005884229994990164,
+        0.0005217340003582649,
+        0.0006478010000137147,
+        0.000649714000246604,
+        0.000658005999866873,
+        0.0005859090006197221,
+        0.000594541999817011,
+        0.0005076540001027752,
+        0.0006492929996966268,
+        0.0005783280003015534,
+        0.0005941919998804224,
+        0.0006950120005058125,
+        0.0005228959998930804,
+        0.0006117780003478401,
+        0.0005265210002107779,
+        0.0006224440003279597,
+        0.0007040849995973986,
+        0.0005730700004278333,
+        0.0006117579996498534,
+        0.0005715279994547018,
+        0.0005385590002333629,
+        0.0007040849995973986,
+        0.0005299469994497485,
+        0.0010648410006979248,
+        0.0007125879992599948,
+        0.0006921980002516648,
+        0.0005097870007375604,
+        0.0009857029999693623,
+        0.0005975159992885892,
+        0.0012743610004690709,
+        0.000757153999984439
+      ],
+      "rss_kib": 17024,
+      "repeticao": 2
+    },
+    {
+      "politica": "direto",
+      "tempos_s": [
+        0.00010384399956819834,
+        1.026599966280628e-05,
+        7.370999810518697e-06,
+        5.918999704590533e-06,
+        5.679000423697289e-06,
+        5.799000064143911e-06,
+        5.557999429584015e-06,
+        5.509000402525999e-06,
+        5.45799957762938e-06,
+        5.659000635205302e-06,
+        5.848000000696629e-06,
+        6.10899951425381e-06,
+        5.39800021215342e-06,
+        5.328000042936765e-06,
+        6.2489998526871204e-06,
+        5.2579998737201095e-06,
+        5.238000085228123e-06,
+        5.619000148726627e-06,
+        5.6080007198033854e-06,
+        5.277999662212096e-06,
+        5.738999789173249e-06,
+        5.1380002332734875e-06,
+        5.187000169826206e-06,
+        5.297999450704083e-06,
+        6.50000038149301e-06,
+        5.367999619920738e-06,
+        5.297999450704083e-06,
+        5.619000148726627e-06,
+        5.2280001909821294e-06,
+        5.198000508244149e-06,
+        5.156999577593524e-06,
+        5.148000127519481e-06,
+        5.207999492995441e-06,
+        5.218000296736136e-06,
+        5.187999704503454e-06,
+        6.889999895065557e-06,
+        5.4279998948914e-06,
+        5.268000677460805e-06,
+        5.277999662212096e-06,
+        5.207999492995441e-06,
+        5.198000508244149e-06,
+        5.158000021765474e-06,
+        5.148000127519481e-06,
+        2.8050999389961362e-05,
+        6.399000085366424e-06,
+        5.629000042972621e-06,
+        5.267999767966103e-06,
+        5.278000571706798e-06,
+        5.226999746810179e-06,
+        5.217000762058888e-06,
+        5.148000127519481e-06,
+        5.629000042972621e-06,
+        5.578000127570704e-06,
+        5.2579998737201095e-06,
+        5.2280001909821294e-06,
+        5.238000085228123e-06,
+        5.148000127519481e-06,
+        5.216999852564186e-06,
+        5.246999535302166e-06,
+        5.2280001909821294e-06,
+        5.128000339027494e-06,
+        1.9088000044575892e-05,
+        5.527999746846035e-06,
+        5.198000508244149e-06,
+        5.408000106399413e-06,
+        5.238000085228123e-06,
+        5.237999175733421e-06,
+        5.5379996410920285e-06,
+        5.247999979474116e-06,
+        5.238000085228123e-06,
+        5.308000254444778e-06,
+        5.2280001909821294e-06,
+        5.408000106399413e-06,
+        5.337999937182758e-06,
+        5.177999810257461e-06,
+        5.488000169862062e-06,
+        5.238000085228123e-06,
+        5.267000233288854e-06,
+        5.6890003179432824e-06,
+        5.8190007621305995e-06,
+        5.227999281487428e-06,
+        5.307999344950076e-06,
+        5.408000106399413e-06,
+        5.408000106399413e-06,
+        5.208000402490143e-06,
+        5.318000148690771e-06,
+        5.297999450704083e-06,
+        5.548000444832724e-06,
+        5.296999916026834e-06,
+        5.237999175733421e-06,
+        5.088000762043521e-06,
+        5.218000296736136e-06,
+        5.158000021765474e-06,
+        5.347999831428751e-06,
+        5.2579998737201095e-06,
+        5.298000360198785e-06,
+        5.437999789137393e-06,
+        5.178000719752163e-06,
+        5.237999175733421e-06,
+        5.258000783214811e-06,
+        5.36800052941544e-06,
+        5.247999979474116e-06,
+        5.128000339027494e-06,
+        5.1679999160114676e-06,
+        5.3880003179074265e-06,
+        5.477999366121367e-06,
+        5.148000127519481e-06,
+        5.558000339078717e-06,
+        5.308000254444778e-06,
+        5.4279998948914e-06,
+        5.307999344950076e-06,
+        5.067000529379584e-06,
+        5.328000042936765e-06,
+        5.197999598749448e-06,
+        5.498000064108055e-06,
+        5.2280001909821294e-06,
+        5.1579991122707725e-06,
+        5.178000719752163e-06,
+        5.227999281487428e-06,
+        5.167000381334219e-06,
+        5.367999619920738e-06,
+        5.408000106399413e-06,
+        5.247999979474116e-06,
+        5.478000275616068e-06,
+        5.889000021852553e-06,
+        5.107000106363557e-06,
+        5.226999746810179e-06,
+        5.126999894855544e-06,
+        5.267999767966103e-06
+      ],
+      "rss_kib": 17024,
+      "repeticao": 2
+    },
+    {
+      "politica": "direto",
+      "tempos_s": [
+        7.882699992478592e-05,
+        1.0384999768575653e-05,
+        6.690000191156287e-06,
+        5.709000106435269e-06,
+        5.8689993238658644e-06,
+        5.528000656340737e-06,
+        5.578999662247952e-06,
+        5.347999831428751e-06,
+        5.437999789137393e-06,
+        5.4180000006454065e-06,
+        5.6979997680173256e-06,
+        5.978999979561195e-06,
+        5.889000021852553e-06,
+        5.5079999583540484e-06,
+        6.1589998949784786e-06,
+        5.308000254444778e-06,
+        5.318000148690771e-06,
+        5.498000064108055e-06,
+        5.378000423661433e-06,
+        5.437999789137393e-06,
+        5.56800023332471e-06,
+        5.218000296736136e-06,
+        5.2879995564580895e-06,
+        5.337999937182758e-06,
+        8.683000487508252e-06,
+        5.307999344950076e-06,
+        5.217999387241434e-06,
+        5.428000804386102e-06,
+        5.267000233288854e-06,
+        5.287000021780841e-06,
+        5.2069999583181925e-06,
+        5.268000677460805e-06,
+        5.107999641040806e-06,
+        5.2280001909821294e-06,
+        5.227999281487428e-06,
+        5.478000275616068e-06,
+        5.469000825542025e-06,
+        5.247999979474116e-06,
+        5.196999154577497e-06,
+        5.1579991122707725e-06,
+        5.178000719752163e-06,
+        5.258000783214811e-06,
+        5.197999598749448e-06,
+        5.357999725674745e-06,
+        5.197999598749448e-06,
+        5.277999662212096e-06,
+        5.238000085228123e-06,
+        5.197000064072199e-06,
+        5.156999577593524e-06,
+        5.158000021765474e-06,
+        5.2280001909821294e-06,
+        5.48799926036736e-06,
+        5.8190007621305995e-06,
+        5.208000402490143e-06,
+        5.207999492995441e-06,
+        5.2579998737201095e-06,
+        3.165699945384404e-05,
+        6.188999577716459e-06,
+        5.247999979474116e-06,
+        5.307999344950076e-06,
+        5.268000677460805e-06,
+        5.107999641040806e-06,
+        5.328000042936765e-06,
+        5.468000381370075e-06,
+        5.2280001909821294e-06,
+        5.237999175733421e-06,
+        5.218000296736136e-06,
+        5.447999683383387e-06,
+        5.2280001909821294e-06,
+        5.298000360198785e-06,
+        5.238000085228123e-06,
+        5.198000508244149e-06,
+        5.107000106363557e-06,
+        5.216999852564186e-06,
+        5.1679999160114676e-06,
+        5.2280001909821294e-06,
+        5.247999979474116e-06,
+        5.267999767966103e-06,
+        5.268000677460805e-06,
+        5.387999408412725e-06,
+        5.337999937182758e-06,
+        5.357000190997496e-06,
+        5.347999831428751e-06,
+        5.328000042936765e-06,
+        5.328000042936765e-06,
+        5.226999746810179e-06,
+        5.39800021215342e-06,
+        5.357999725674745e-06,
+        5.218000296736136e-06,
+        5.2069999583181925e-06,
+        5.167000381334219e-06,
+        5.197999598749448e-06,
+        5.148000127519481e-06,
+        5.147999218024779e-06,
+        5.408000106399413e-06,
+        5.198000508244149e-06,
+        5.2579998737201095e-06,
+        5.2280001909821294e-06,
+        5.1679999160114676e-06,
+        5.146999683347531e-06,
+        5.1679999160114676e-06,
+        5.218000296736136e-06,
+        5.177999810257461e-06,
+        5.1380002332734875e-06,
+        5.226999746810179e-06,
+        5.256999429548159e-06,
+        5.218000296736136e-06,
+        5.297999450704083e-06,
+        5.158000021765474e-06,
+        5.337999937182758e-06,
+        5.337999937182758e-06,
+        5.128000339027494e-06,
+        0.00014312300027086167,
+        1.218799934576964e-05,
+        6.240000402613077e-06,
+        5.677999979525339e-06,
+        5.4180000006454065e-06,
+        5.247999979474116e-06,
+        5.2280001909821294e-06,
+        5.277999662212096e-06,
+        5.4180000006454065e-06,
+        5.408000106399413e-06,
+        5.238000085228123e-06,
+        5.197000064072199e-06,
+        5.118000444781501e-06,
+        5.148000127519481e-06,
+        5.087999852548819e-06,
+        5.1770002755802125e-06,
+        5.127000804350246e-06
+      ],
+      "rss_kib": 17024,
+      "repeticao": 3
+    },
+    {
+      "politica": "v87",
+      "tempos_s": [
+        0.000765715999477834,
+        0.0005257100001472281,
+        0.0006203609991644043,
+        0.0005836059999637655,
+        0.0005682529999830876,
+        0.0005367960002331529,
+        0.0005201420008233981,
+        0.0005561860007219366,
+        0.0005084739996163989,
+        0.000743073000194272,
+        0.0005694050005331519,
+        0.0005686839995178161,
+        0.0005426549996627728,
+        0.000496916999509267,
+        0.0005100769994896837,
+        0.0004977479993613088,
+        0.0006009720000292873,
+        0.0005021859997214051,
+        0.0007703540004513343,
+        0.0006050479996702052,
+        0.0005049999999755528,
+        0.0005261910000626813,
+        0.0004962359998899046,
+        0.0005754140001954511,
+        0.0007029229991530883,
+        0.0005883730000277865,
+        0.0005892250001124921,
+        0.0005177079992790823,
+        0.0005825139996886719,
+        0.0005415739997260971,
+        0.0005324999992808443,
+        0.0004989710005247616,
+        0.0005833459999848856,
+        0.0005057599992142059,
+        0.0005602219998763758,
+        0.0005024350002713618,
+        0.0005290850003802916,
+        0.0005625550002150703,
+        0.0005437370000436204,
+        0.0005415739997260971,
+        0.0005023449994041584,
+        0.0005993499999021878,
+        0.0005128709999553394,
+        0.00060105200009275,
+        0.0005014049993405933,
+        0.0005282940001052339,
+        0.0005712379997930839,
+        0.0006568050002897508,
+        0.0005295660002957447,
+        0.0005001930003345478,
+        0.000597788000050059,
+        0.0005666010001732502,
+        0.0005247489998509991,
+        0.0006964230005905847,
+        0.0005386399998315028,
+        0.000615042000390531,
+        0.0005690440002581454,
+        0.0028739059998770244,
+        0.0005652990003000014,
+        0.000499642000249878,
+        0.0005395709995354991,
+        0.0004966369997418951,
+        0.002557716000410437,
+        0.000526821999301319,
+        0.0005271419995551696,
+        0.0004982600003131665,
+        0.0005211039997448097,
+        0.000495154999953229,
+        0.0027202669998587226,
+        0.0005570370003624703,
+        0.0005019649997848319,
+        0.0006275610003285692,
+        0.0005658290001520072,
+        0.0006127590004325612,
+        0.0005040180003561545,
+        0.0006820230000812444,
+        0.0005460310003400082,
+        0.0005529110003408277,
+        0.000627882000117097,
+        0.0005066920002718689,
+        0.0006818820002081338,
+        0.0006810500008214149,
+        0.0005702260004909476,
+        0.0005313179999575368,
+        0.0006104459998823586,
+        0.0005342029999155784,
+        0.0005425050003395882,
+        0.0005249689993434004,
+        0.0005007929994462756,
+        0.000508213999637519,
+        0.0005905960006202804,
+        0.0007349899997279863,
+        0.0009126340000875643,
+        0.000790833999417373,
+        0.0011022660000890028,
+        0.00064218300030916,
+        0.0006335699999908684,
+        0.0005903759993088897,
+        0.0006335300004138844,
+        0.0004922899997836794,
+        0.0005847980000908137,
+        0.0005762150003647548,
+        0.0005238269995970768,
+        0.0005720489998566336,
+        0.0005749029996877653,
+        0.0005882220002604299,
+        0.0005037669998273486,
+        0.0005820140004288987,
+        0.0005002729994885158,
+        0.0005095159995107679,
+        0.0004945640002915752,
+        0.0005254190000414383,
+        0.0005871319999641855,
+        0.000536246000592655,
+        0.0005645080000249436,
+        0.0005470620008054539,
+        0.0005626149995805463,
+        0.000534533000063675,
+        0.0005991899997752625,
+        0.0005595000002358574,
+        0.0005252999999356689,
+        0.0006323289999272674,
+        0.0005352050002329634,
+        0.0005115590001878445,
+        0.0005118700000821264,
+        0.0007371040001089568,
+        0.0006040270000085002,
+        0.0005427060004876694,
+        0.0004911490004815278
+      ],
+      "rss_kib": 17024,
+      "repeticao": 3
+    }
+  ]
+}

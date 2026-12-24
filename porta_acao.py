@@ -179,7 +179,7 @@ class PortaDeAcao(abc.ABC):
 
     `desfazer(codigo)` devolve o mesmo formato (`executada` True só quando desfez).
     `recibos_pendentes()` lista dicts {"codigo", "ferramenta"} do que ainda pode ser
-    desfeito nesta sessão.
+    desfeito.
     `acionar_freio()` faz a porta recusar tudo até o programa reiniciar;
     `freio_acionado` diz se ele está acionado.
     `preparar_envio_nuvem(...)` e `auditar_envio_nuvem(...)` registram, só com o hash da
@@ -231,7 +231,7 @@ class PortaLocal(PortaDeAcao):
     """
 
     def __init__(self, registro, ler_terminal=input, escrever=None,
-                 arquivo_auditoria=ARQUIVO_AUDITORIA, origem_resposta="terminal"):
+                 arquivo_auditoria=ARQUIVO_AUDITORIA, origem_resposta="terminal", recibos_iniciais=None):
         self._ferramentas = MappingProxyType(dict(registro))
         guardado = {}
         for nome, definicao in self._ferramentas.items():
@@ -249,6 +249,8 @@ class PortaLocal(PortaDeAcao):
             opcoes["escrever"] = escrever
         if origem_resposta != "terminal":
             opcoes["origem_resposta"] = origem_resposta
+        if recibos_iniciais:                    # 22d: só o guardião isolado passa
+            opcoes["recibos_iniciais"] = recibos_iniciais
         self._portao = PortaoAutorizacao(
             registro=guardado,
             ler_terminal=ler_terminal,

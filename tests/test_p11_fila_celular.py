@@ -1,4 +1,5 @@
 """P11: pedidos do celular para o PC. Sem rede (ponte simulada), sem disco além de pasta temporária."""
+import datetime
 import json
 import os
 import tempfile
@@ -14,9 +15,13 @@ CODIGO = "ABCD-EFGH-JKLM-NPQR-STUV-WXYZ-2345-6789"
 CHAVE = C.derivar_chave(CODIGO)
 
 
-def item(id_, pedido, chave=CHAVE):
+EM = "2026-12-21T10:00:00.000Z"      # formato do `toISOString` do App
+AGORA = datetime.datetime(2026, 12, 21, 11, 0, tzinfo=datetime.timezone.utc)
+
+
+def item(id_, pedido, chave=CHAVE, em=EM):
     iv = os.urandom(12)
-    claro = json.dumps({"pedido": pedido, "em": "2026-12-21T10:00:00Z"}).encode()
+    claro = json.dumps({"pedido": pedido, "em": em}).encode()
     return {"id": id_, "em": "x", "dados": {"f": "qc/1", "iv": C.b64url(iv), "c": C.b64url(AESGCM(chave).encrypt(iv, claro, b"qc/1")), "z": 0}}
 
 
@@ -36,7 +41,8 @@ class PonteFalsa:
 def rodar(ponte, respostas, codigo=CODIGO):
     saida, feitos = [], []
     resp = iter(respostas)
-    F.tratar(ponte, lambda _: codigo, lambda _: next(resp), saida.append, feitos.append, PROIBIDOS)
+    F.tratar(ponte, lambda _: codigo, lambda _: next(resp), saida.append, feitos.append, PROIBIDOS,
+             agora=lambda: AGORA)
     return "".join(saida), feitos
 
 
@@ -91,6 +97,47 @@ class TestTratar(unittest.TestCase):
         saida = []
         F.tratar(p, lambda _: CODIGO, resposta, saida.append, lambda t: None, PROIBIDOS)
         self.assertEqual(p.apagados, [])
+
+
+class TestData(unittest.TestCase):
+    """B3 (22f): vale a data de dentro do pedido cifrado, não a que a ponte informa."""
+
+    def test_mostra_a_data_do_celular_e_ignora_a_da_ponte(self):
+        falso = dict(item("a", "criar nota x"), em="\x1b[2J2099-01-01T00:00")
+        saida, feitos = rodar(PonteFalsa([falso]), ["sim"])
+        esperado = datetime.datetime(2026, 12, 21, 10, 0, tzinfo=datetime.timezone.utc).astimezone()
+        self.assertIn("enviado em " + esperado.strftime("%d/%m/%Y %H:%M"), saida)
+        self.assertNotIn("2099", saida)
+        self.assertNotIn("\x1b", saida)
+        self.assertNotIn("Atenção", saida)
+        self.assertEqual(feitos, ["criar nota x"])
+
+    def test_data_estranha_avisa_e_ainda_pergunta(self):
+        casos = {"2026-12-19T10:00:00.000Z": "antigo", "2026-12-21T12:00:00.000Z": "futuro",
+                 "ontem": "data válida", None: "data válida", 5: "data válida", "\x1b[2J": "data válida",
+                 "2026-12-21T10:00:00": "data válida", "0001-01-01T00:00:00+23:00": ""}
+        for em, trecho in casos.items():
+            with self.subTest(em=em):
+                p = PonteFalsa([item("a", "criar nota x", em=em)])
+                saida, feitos = rodar(p, ["nao"])
+                self.assertIn("Atenção", saida)
+                self.assertIn(trecho, saida)
+                self.assertNotIn("\x1b", saida)
+                self.assertEqual((feitos, p.apagados), ([], ["a"]))
+
+    def test_o_mesmo_pedido_duas_vezes_so_e_feito_uma(self):
+        p = PonteFalsa([item("a", "criar nota x"), item("b", "criar nota x"),
+                        item("c", "criar nota x", em="2026-12-21T10:05:00.000Z")])
+        saida, feitos = rodar(p, ["sim", "sim"])
+        self.assertEqual(feitos, ["criar nota x"] * 2)       # a e c: datas diferentes são dois pedidos
+        self.assertEqual(p.apagados, ["a", "b", "c"])
+        self.assertIn("repetição", saida)
+
+    def test_validade_e_a_mesma_da_ponte(self):
+        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(raiz, "ponte", "worker.js"), encoding="utf-8") as f:
+            self.assertIn("validadeMs: 24 * 3600 * 1000", f.read())
+        self.assertEqual(F.VALIDADE, datetime.timedelta(hours=24))
 
 
 class TestErroNoMeio(unittest.TestCase):

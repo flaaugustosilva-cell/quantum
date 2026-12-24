@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "quantum/contracts/aula-ondas.v1",
+ "title": "Consulta somente leitura da aula de ondas",
+ "$defs": {
+  "evidencia": {
+   "type": "object",
+   "required": ["id", "fonte", "grandeza"],
+   "properties": {
+    "id": {"type": "string"}, "fonte": {"type": "string"},
+    "grandeza": {"enum": ["v", "f", "l", "relacao"]},
+    "momento": {"enum": ["inicial", "final"]},
+    "valor": {"type": "string"}, "unidade": {"type": "string"},
+    "fator": {"type": "string", "description": "final dividido por inicial; 1 significa constante"}
+   }, "additionalProperties": false
+  },
+  "resposta": {
+   "type": "object",
+   "required": ["versao", "tipo", "texto", "premissas", "componentes"],
+   "properties": {
+    "versao": {"const": 1},
+    "tipo": {"enum": ["valor", "fator", "pedir", "conflito", "trecho", "nao_entendi"]},
+    "valor_si": {"type": "string"}, "unidade": {"type": "string"}, "fator": {"type": "string"},
+    "faltam": {"type": "array", "items": {"type": "string"}},
+    "condicional": {"type": ["string", "null"]},
+    "texto": {"type": "string"},
+    "premissas": {"type": "array", "items": {"type": "object", "required": ["id", "fonte"]}},
+    "componentes": {"type": "object", "required": ["interpretou", "calculou", "formulou", "guardou"]}
+   }
+  }
+ }
+}

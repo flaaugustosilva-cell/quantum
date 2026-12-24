@@ -1,5 +1,109 @@
 # Histórico de mudanças
 
+## Idiomas: conhecer a palavra antes de praticar (23/12/2026)
+
+- **Cada lição nova começa mostrando as palavras**, com som, escrita e significado, sem valer nota. Só depois vêm as perguntas.
+  Ao repetir uma lição já feita, você vai direto às perguntas.
+- **Mandarim, primeira unidade:** as lições de palavras deixam de pedir para escrever pinyin com tons; no lugar, ouvir e reconhecer. A
+  revisão da unidade continua pedindo.
+- No fim da lição, o aviso de pontos fracos só aparece quando você errou uma palavra (erro de frase não entra nesse treino).
+- Formato dos dados: não mudou.
+
+## Aviso de dado pessoal na conversa (23/12/2026)
+
+- Se a pergunta ou o trecho parecer ter senha, código de confirmação, e-mail, CPF ou telefone, o App avisa e mostra o que
+  vai sair antes de enviar, mesmo com "Não perguntar de novo nesta conversa" marcado. Você decide se envia.
+- O aviso reconhece só os casos evidentes. Formato dos dados: não mudou.
+
+## App sem internet e mais acessível (22/12/2026)
+
+- **Sem internet** o App abre inteiro, incluindo o caderno e os traços do mandarim, e tudo o que você fizer fica salvo.
+- O caderno, os ícones e os traços entram na mesma versão guardada e conferida do App: com sinal fraco, tudo abre do aparelho.
+- **Letras mais fáceis de ler:** os cinzas claros e alguns botões ganharam contraste (WCAG 2.2 AA), também no
+  modo escuro e na aba escolhida do caderno.
+- **Leitor de tela e teclado:** o foco acompanha a tela depois de cada toque, as janelas prendem e devolvem o foco, Esc
+  fecha, o resultado do exercício é falado e o inglês e o mandarim são lidos na voz da língua certa.
+- Quem pede menos movimento no aparelho deixa de ver animações.
+- Continua precisando de internet: vídeos e links externos, voz online, o Q com IA e a Conta QUANTUM.
+- Formato dos dados: não mudou.
+
+## Trilha e Revisar, bordas integradas e sem o botão Q (22/12/2026)
+
+- **Universidade e Idiomas têm duas abas: Trilha e Revisar.** Biblioteca e Aulas saíram da navegação, mas nada foi apagado:
+  as aulas e os materiais se abrem de dentro da Trilha, com "← Trilha" para voltar.
+- Tocar de novo em Universidade ou Idiomas, na barra de baixo, volta à Trilha.
+- **O botão Q flutuante saiu.** Para perguntar, use Conversa ou o botão "Perguntar sobre esta aula" (etapa ou unidade).
+- **Bordas do Android**: a faixa de baixo do sistema deixa de ser roxa e fica da cor da barra do App no modo escuro. O Android
+  aplica essa parte quando atualiza a instalação do App (em `chrome://webapks` dá para pedir na hora).
+
+## Atualização do App sem misturar versões (22/12/2026)
+
+- **Correção**: logo depois de uma publicação, o celular podia abrir a página antiga com a conversa nova, e o visual saía quebrado.
+- Agora a página e os arquivos dela vêm sempre da mesma versão, guardada inteira e conferida no aparelho. Abre mais rápido.
+- A versão nova é buscada ao abrir o app ou ao voltar para ele, e entra sozinha. Se você já tocou na tela, ela espera a
+  próxima abertura, para não apagar a conversa.
+- Seus estudos não mudam.
+
+## Novo visual do App (22/12/2026)
+
+- **Barra de baixo com as três áreas**: Conversa, Universidade e Idiomas, sempre no mesmo lugar (no computador, fica à esquerda).
+  As seções de cada área (Trilha, Revisar, Biblioteca...) subiram para o cabeçalho.
+- **Modo claro e escuro**: segue o aparelho até você escolher no botão do cabeçalho. A escolha fica só neste aparelho
+  (`quantum_tema`) e não entra na cópia dos estudos.
+- **Conversa mais limpa**: um campo só, com um botão que troca entre "Minhas aulas" e "IA online". Nova conversa, conversa
+  livre e configuração ficam no menu. A tela inicial mostra a aula para continuar.
+- **Quando as aulas não respondem**, aparece "Perguntar à IA online". O toque só abre a autorização; não envia nada.
+- **Autorização mais clara**: separa "Vai sair do aparelho" de "Fica só com você". "Não perguntar de novo nesta conversa"
+  continua valendo só para a conversa aberta.
+- O QUANTUM aparece mesmo se nenhuma aula carregar.
+- Aulas, progresso, cópias e o que é enviado para a IA não mudaram.
+
+## QUANTUM na frente (22/12/2026)
+
+- **O app abre no QUANTUM**, já pronto para conversar. **Universidade** e **Idiomas** são áreas dentro dele, nos botões de baixo.
+- Dentro do estudo, a seta ao lado do símbolo (ou o Voltar do Android) leva de volta ao QUANTUM. O botão Q continua lá.
+- A tela inicial e o botão Q das aulas guardam conversas separadas enquanto o app está aberto.
+- Com a IA ligada, a tela inicial começa na conversa livre; sem ela, na consulta às aulas, que funciona sem internet.
+- Atalho novo no ícone: **Estudar** (`./#estudar`), que abre direto na última área. `./#quantum` continua valendo.
+- Aulas, progresso, cópias e a prévia antes de enviar não mudaram.
+
+## Botão Q · conversa livre e atalho no ícone (22/12/2026)
+
+- **IA online → Conversa livre**: pergunte sobre qualquer assunto, sem escolher aula. Vai só a pergunta (até 2.000 letras),
+  a conversa em curso e a imagem, se houver. Trocar entre aula e conversa livre começa uma conversa nova.
+- **Atalho no Android**: segure o ícone do app e toque em "Conversar com o QUANTUM" (endereço `./#quantum`).
+- A prévia antes de enviar e a pausa durante "Revisar (sem consultar)" continuam iguais. A ponte não mudou.
+
+## Resumo do dia (22/12/2026)
+
+- O cartão **Hoje**, na Trilha, já abre com o que revisar e o que estudar, sem escolher nada antes: revisões vencidas
+  (as mais antigas primeiro, até 3), cartões para lembrar, palavras de inglês e mandarim e a próxima etapa da trilha.
+  Cada linha tem um botão **Abrir** que leva ao lugar certo.
+- Quando não há nada vencido, ele diz isso e mostra a data da próxima revisão.
+- O plano de **3 horas** ou **1 hora** continua ali, como opção. O resumo só lê os registros; não grava nada.
+- Com o App aberto de um dia para o outro, o resumo se atualiza quando você volta a ele.
+- Correções: "2 revisãoões" e "2 cartãoões" viraram "2 revisões" e "2 cartões"; cartões que saíram do conteúdo não entram
+  mais na contagem do dia.
+
+## Juntar celular e PC sem repetir atividade (22/12/2026)
+
+- Concluir ou revisar uma unidade num aparelho agora vale no outro: antes, ela continuava sendo pedida lá.
+- Cartão revisado num aparelho não volta a ser pedido no outro: vale a revisão mais recente.
+- Contribuição que só mudou de estado não vira duas.
+- Avaliações e correções juntadas ficam em ordem de data: a última é mesmo a mais recente.
+- Marcas do plano do dia de ontem não aparecem como feitas hoje.
+- Conta QUANTUM: dois aparelhos em dia deixam de reenviar a mesma cópia sem parar.
+- O que ficar diferente continua guardado, como antes. O formato dos dados não mudou.
+
+## M01.U01 · pendências conferidas e ajustes para celular (22/12/2026)
+
+- Glossário: as 12 raízes foram conferidas num dicionário etimológico e 9 ficaram mais precisas.
+- Leitura avançada (Abath): o trecho indicado agora está definido (seção 1 e a parte sobre Müller-Lyer na seção 2).
+- Novo aprofundamento **em revisão**: Rossini e Galera (2006), sobre atenção por lugar e por objeto (SciELO, só link).
+- No celular, os cartões de material ficaram mais curtos: acesso, verificação e pendências estão em "Sobre a fonte".
+- A instrução de cada etapa ficou menos pesada de ler, e o texto do resumo não dá mais zoom ao tocar no iPhone.
+- Rashomon: o aviso agora diz onde assistir no Brasil (legendas ainda não confirmadas). As pendências das demonstrações de Bach dizem como usar cada uma no celular.
+
 ## M01.U01 · piloto v2 com o conteúdo auditado (21/12/2026)
 
 - A trilha da M01.U01 traz o caderno novo, auditado: diagnóstico, aula em 5 blocos + fundamentos (cada bloco abre depois

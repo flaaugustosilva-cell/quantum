@@ -645,6 +645,22 @@ class TestNoNucleo(PastaTemporaria):
         self.assertNotIn("conferir arquivo", json.dumps(nucleo._frases_usuario_sessao))
         self.assertIsNone(nucleo.ultima_fonte)
 
+    def test_conferir_auditoria_so_le_e_nao_chega_ao_modelo(self):
+        """22c (M6): o comando do passo 8 do roteiro do P9."""
+        from guardiao import auditoria as A
+        pasta = os.path.join(self.pasta.name, "guardiao_teste")
+        A.Auditoria(pasta).registrar("teste")
+        leitura = A.conferir_somente_leitura
+        nucleo, canal = self.abrir()
+        antes = len(nucleo.memoria.mensagens)
+        with patch.object(A, "conferir_somente_leitura", lambda: leitura(pasta)):
+            self.assertTrue(self.rodar(nucleo, canal, "Conferir auditoria"))
+        self.assertIn("Registro do guardião: 1 linhas.\nNenhuma alteração encontrada.", canal.texto())
+        self.assertEqual((canal.perguntas, len(nucleo.memoria.mensagens)), ([], antes))
+        with patch.object(A, "conferir_somente_leitura", side_effect=A.ErroAuditoria("sem acesso")):
+            self.assertTrue(self.rodar(nucleo, canal, "conferir auditoria"))
+        self.assertIn("sem acesso", canal.texto())
+
     def test_nome_ruim_nao_chega_ao_portao_nem_a_auditoria(self):
         nucleo, canal = self.abrir()
         with patch.object(nucleo.portao, "propor") as propor:

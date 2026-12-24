@@ -1,0 +1,430 @@
+package br.quantum.assistente;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.database.Cursor;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.ContactsContract;
+import android.provider.Settings;
+import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Tela única: conversa, cartão de confirmação e ajustes. Nada é guardado; fechar o app apaga a conversa. */
+public final class TelaAssistente extends Activity {
+    static final String ACAO_CHAMADO = "br.quantum.assistente.CHAMADO";
+    private static final int FALAR = 1;
+
+    private final Handler principal = new Handler(Looper.getMainLooper());
+    private final ExecutorService fundo = Executors.newSingleThreadExecutor();
+    private final Conversa conversa = new Conversa();
+    private Ponte ponte;
+    private Aparelho aparelho;
+    private LinearLayout linhas;
+    private ScrollView rolagem;
+    private View cartao;
+    private TextView cartaoTexto;
+    private EditText entrada;
+    private Runnable confirmar;
+    private boolean ocupado;
+    private boolean visivel;
+    // Muda quando a conversa é apagada: resposta atrasada de uma conversa antiga é descartada.
+    private int geracao;
+    private boolean porVoz;
+    // Texto da tela ou de outro app: só acompanha uma pergunta, nunca é lido como comando.
+    private TextoDaTela anexo;
+    private TextToSpeech voz;
+    private boolean vozPronta;
+
+    @Override
+    protected void onCreate(Bundle estado) {
+        super.onCreate(estado);
+        // O Android guarda em disco a miniatura dos apps recentes; o texto da tela não pode ir parar lá.
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
+        else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        setContentView(R.layout.tela);
+        ponte = new Ponte(this);
+        aparelho = new Aparelho(this);
+        linhas = findViewById(R.id.conversa);
+        rolagem = findViewById(R.id.rolagem);
+        cartao = findViewById(R.id.cartao);
+        cartaoTexto = findViewById(R.id.cartaoTexto);
+        entrada = findViewById(R.id.entrada);
+        findViewById(R.id.raiz).setOnApplyWindowInsetsListener((v, i) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets b = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+            }
+            return i;
+        });
+        findViewById(R.id.enviar).setOnClickListener(v -> digitado());
+        entrada.setOnEditorActionListener((v, acao, tecla) -> {
+            if (acao != EditorInfo.IME_ACTION_SEND) return false;
+            digitado();
+            return true;
+        });
+        findViewById(R.id.falar).setOnClickListener(v -> falar());
+        findViewById(R.id.ajustes).setOnClickListener(v -> ajustes());
+        findViewById(R.id.cancelar).setOnClickListener(v -> {
+            fecharCartao();
+            anexo = null;
+            quantum("Cancelado. Nada foi feito.");
+        });
+        // Recusa o toque se outra janela estiver cobrindo o cartão, mesmo que só em parte.
+        findViewById(R.id.fazer).setOnTouchListener((v, e) ->
+                (e.getFlags() & (MotionEvent.FLAG_WINDOW_IS_OBSCURED | MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED)) != 0);
+        findViewById(R.id.fazer).setOnClickListener(v -> {
+            Runnable r = confirmar;
+            fecharCartao();
+            if (r != null) r.run();
+        });
+        voz = new TextToSpeech(this, s -> {
+            vozPronta = s == TextToSpeech.SUCCESS && voz.setLanguage(new Locale("pt", "BR")) >= TextToSpeech.LANG_AVAILABLE;
+        });
+        quantum("Oi, Flavio. Peça algo do celular ou faça uma pergunta. Digite \"ajuda\" para ver exemplos.");
+        receber(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        receber(i);
+    }
+
+    private void receber(Intent i) {
+        // Consumido: se o Android recriar a tela, o texto cancelado não volta.
+        setIntent(new Intent());
+        try {
+            lerPedidoDeFora(i);
+        } catch (RuntimeException e) {
+            quantum("O outro app mandou algo que não consegui ler.");
+        }
+    }
+
+    private void lerPedidoDeFora(Intent i) {
+        String acao = i.getAction();
+        // Só o serviço do próprio app deixa texto da tela; outro app que use esta ação não consegue pôr nada aqui.
+        TextoDaTela daTela = TextoDaTela.pegar();
+        if (ACAO_CHAMADO.equals(acao)) {
+            if (daTela == null && anexo != null) return;
+            fecharCartao();
+            anexo = daTela;
+            quantum(daTela == null ? "Oi. Não consegui ler a tela que estava aberta: ela pode estar protegida ou sem texto."
+                    : "Li o texto da tela que estava aberta" + (daTela.cortado ? ", só o começo" : "")
+                    + ". Ele ainda não saiu do celular. O que você quer saber? Por exemplo: resuma isto.");
+            return;
+        }
+        CharSequence t = null;
+        if (Intent.ACTION_SEND.equals(acao)) t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        else if (Intent.ACTION_PROCESS_TEXT.equals(acao)) t = i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+        if (t == null || t.toString().trim().isEmpty()) return;
+        fecharCartao();
+        anexo = TextoDaTela.limitar("", t.toString().trim());
+        entrada.setText("Explique este texto");
+        quantum("Recebi o texto" + (anexo.cortado ? ", só o começo" : "") + ". Ele ainda não saiu do celular. Ajuste a pergunta e toque em Enviar.");
+    }
+
+    private void digitado() {
+        porVoz = false;
+        voz.stop();
+        enviar();
+    }
+
+    private void enviar() {
+        String t = entrada.getText().toString().trim();
+        if (t.isEmpty() || ocupado) return;
+        entrada.setText("");
+        fecharCartao();
+        linha("Você", t);
+        Pedido p = Interprete.entender(t);
+        if (p.soLeitura()) quantum(aparelho.ler(p));
+        else if (p.tipo == Pedido.Tipo.PERGUNTA) proporPergunta(p.texto);
+        else {
+            Aparelho.Acao a = aparelho.preparar(p);
+            if (a == null) quantum("Não achei um app com o nome \"" + p.texto + "\".");
+            else propor(a.descricao, () -> quantum(aparelho.executar(p, a)));
+        }
+    }
+
+    private void proporPergunta(String t) {
+        if (ponte.endereco() == null) {
+            quantum("Isso é uma pergunta para a IA, que ainda não está ligada neste app. Toque em Ajustes para ligar.");
+            return;
+        }
+        String motivo = Privacidade.motivoBloqueio(t);
+        if (motivo != null) {
+            quantum("Não enviei: o texto tem " + motivo + ". Tire esse dado e pergunte de novo.");
+            return;
+        }
+        TextoDaTela junto = anexo;
+        // Com o texto da tela, a pergunta vai sozinha: assim a tela de um app não se mistura com a conversa anterior.
+        int antes = junto != null ? 0 : (conversa.para(t).size() - 1) / 2;
+        propor("Enviar para a IA (sua ponte → Groq):\n\n" + t
+                + (junto != null ? "\n\nVai junto este texto" + (junto.app.isEmpty() ? "" : " da tela (" + junto.app + ")") + ":\n" + junto.texto : "")
+                + (antes > 0 ? "\n\nVão junto as últimas " + antes + " perguntas e respostas desta conversa." : ""), () -> perguntar(t, junto));
+    }
+
+    private void perguntar(String t, TextoDaTela junto) {
+        ocupado = true;
+        int minha = geracao;
+        TextView espera = quantum("Pensando…");
+        java.util.List<Conversa.Mensagem> envio = junto == null ? conversa.para(t) : new Conversa().para(t);
+        fundo.execute(() -> {
+            String r;
+            boolean ok = false;
+            try {
+                r = ponte.perguntar(envio, junto == null ? null : junto.texto);
+                ok = true;
+            } catch (Ponte.Falha e) {
+                r = e.getMessage();
+            }
+            String texto = r;
+            boolean certo = ok;
+            principal.post(() -> {
+                if (isDestroyed()) return;
+                ocupado = false;
+                linhas.removeView(espera);
+                if (minha != geracao) return;
+                if (certo) {
+                    conversa.guardar(t, texto);
+                    if (anexo == junto) anexo = null;
+                }
+                // Resposta sobre a tela não é falada: pode haver gente por perto.
+                if (junto == null) quantum(texto);
+                else linha("QUANTUM", texto);
+            });
+        });
+    }
+
+    private void propor(String descricao, Runnable r) {
+        cartaoTexto.setText(descricao);
+        confirmar = r;
+        // Texto longo rola dentro do cartão, sem empurrar os botões para fora da tela.
+        cartao.getLayoutParams().height = descricao.length() > 300
+                ? getResources().getDisplayMetrics().heightPixels / 3 : LinearLayout.LayoutParams.WRAP_CONTENT;
+        cartao.setVisibility(View.VISIBLE);
+        cartao.requestLayout();
+        // O texto da tela não é lido em voz alta: pode haver gente por perto.
+        dizer(anexo == null ? descricao : "Confira no cartão o que vai ser enviado.");
+    }
+
+    private void fecharCartao() {
+        confirmar = null;
+        cartao.setVisibility(View.GONE);
+    }
+
+    private TextView quantum(String t) {
+        dizer(t);
+        return linha("QUANTUM", t);
+    }
+
+    private TextView linha(String quem, String t) {
+        TextView v = new TextView(this);
+        boolean minha = quem.equals("Você");
+        int dp = (int) getResources().getDisplayMetrics().density;
+        v.setText(t);
+        // Para quem usa leitor de tela, a cor do balão não diz quem falou.
+        v.setContentDescription(quem + ": " + t);
+        v.setTextSize(17);
+        v.setTextColor(getColor(R.color.texto));
+        v.setBackgroundResource(minha ? R.drawable.fala_minha : R.drawable.fala);
+        v.setTextIsSelectable(true);
+        v.setPadding(14 * dp, 10 * dp, 14 * dp, 10 * dp);
+        LinearLayout.LayoutParams lugar = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lugar.gravity = minha ? Gravity.END : Gravity.START;
+        lugar.setMargins(minha ? 40 * dp : 0, 0, minha ? 0 : 40 * dp, 10 * dp);
+        linhas.addView(v, lugar);
+        rolagem.post(() -> rolagem.fullScroll(View.FOCUS_DOWN));
+        return v;
+    }
+
+    /** Lê em voz alta só quando o pedido foi falado. */
+    private void dizer(String t) {
+        if (porVoz && vozPronta && visivel) voz.speak(t, TextToSpeech.QUEUE_FLUSH, null, "resposta");
+    }
+
+    private void falar() {
+        if (voz != null) voz.stop();
+        try {
+            // Quem ouve é o serviço de voz do celular. Por isso o QUANTUM não precisa da permissão de microfone.
+            startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR"), FALAR);
+        } catch (ActivityNotFoundException e) {
+            quantum("Este celular não tem um serviço de voz disponível. Dá para usar o microfone do teclado.");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int pedido, int resultado, Intent dados) {
+        super.onActivityResult(pedido, resultado, dados);
+        if (resultado != RESULT_OK || dados == null) return;
+        if (pedido == FALAR) {
+            ArrayList<String> r = dados.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (r == null || r.isEmpty()) return;
+            porVoz = true;
+            entrada.setText(r.get(0));
+            enviar();
+        } else if (pedido == Aparelho.PEDIR_CONTATO && dados.getData() != null) {
+            String fone = telefoneDe(dados.getData());
+            if (fone == null) quantum("Esse contato não tem telefone.");
+            else {
+                Pedido p = Pedido.de(Pedido.Tipo.LIGAR, fone);
+                Aparelho.Acao a = Aparelho.discar(fone);
+                // O toque no contato já foi a escolha; o discador ainda espera o toque em ligar.
+                quantum(aparelho.executar(p, a));
+            }
+        }
+    }
+
+    private String telefoneDe(Uri u) {
+        try (Cursor c = getContentResolver().query(u, new String[] {ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
+            return c != null && c.moveToFirst() ? c.getString(0) : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- ajustes
+
+    private void ajustes() {
+        boolean ligada = ponte.endereco() != null;
+        String[] itens = ligada
+                ? new String[] {"Escolher o QUANTUM como assistente do celular", "Testar a IA", "Copiar a impressão deste aparelho", "Apagar esta conversa", "Desligar a IA neste aparelho"}
+                : new String[] {"Escolher o QUANTUM como assistente do celular", "Ligar a IA"};
+        new AlertDialog.Builder(this).setTitle("Ajustes").setItems(itens, (d, i) -> {
+            if (i == 0) abrirAssistentePadrao();
+            else if (!ligada) pedirEndereco();
+            else if (i == 1) testar();
+            else if (i == 2) copiarImpressao();
+            else if (i == 3) {
+                geracao++;
+                conversa.limpar();
+                anexo = null;
+                linhas.removeAllViews();
+                fecharCartao();
+                quantum("Conversa apagada.");
+            } else desligar();
+        }).setNegativeButton("Fechar", null).show();
+    }
+
+    private void abrirAssistentePadrao() {
+        for (String acao : new String[] {Settings.ACTION_VOICE_INPUT_SETTINGS, Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS}) {
+            try {
+                startActivity(new Intent(acao));
+                return;
+            } catch (ActivityNotFoundException | SecurityException e) {
+                // tenta a próxima tela
+            }
+        }
+        quantum("Abra Configurações, Apps, Apps padrão, Assistente digital, e escolha QUANTUM.");
+    }
+
+    private void pedirEndereco() {
+        EditText campo = new EditText(this);
+        campo.setHint("https://….workers.dev");
+        campo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        new AlertDialog.Builder(this).setTitle("Endereço da sua ponte")
+                .setMessage("É o mesmo endereço que você colou no Q do App da Universidade.")
+                .setView(campo).setNegativeButton("Cancelar", null)
+                .setPositiveButton("Salvar", (d, b) -> {
+                    if (ponte.configurar(campo.getText().toString())) copiarImpressao();
+                    else quantum("Esse endereço não serve. Ele começa com https:// e termina em workers.dev.");
+                }).show();
+    }
+
+    private void copiarImpressao() {
+        fundo.execute(() -> {
+            String t;
+            try {
+                t = ponte.impressao();
+            } catch (java.security.GeneralSecurityException | java.io.IOException | RuntimeException e) {
+                t = null;
+            }
+            String impressao = t;
+            principal.post(() -> {
+                if (isDestroyed()) return;
+                if (impressao == null) {
+                    quantum("O cofre do Android não criou a chave deste aparelho.");
+                    return;
+                }
+                ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Impressão", impressao));
+                quantum("Impressão copiada (não é segredo):\n" + impressao
+                        + "\n\nNo painel da Cloudflare, na variável TOKENS_SHA256, ponha uma vírgula depois do que já está lá e cole. Não apague as outras. Depois volte em Ajustes, Testar a IA.");
+            });
+        });
+    }
+
+    private void testar() {
+        fundo.execute(() -> {
+            String t;
+            try {
+                t = ponte.testar();
+            } catch (Ponte.Falha e) {
+                t = e.getMessage();
+            }
+            String texto = t;
+            principal.post(() -> { if (!isDestroyed()) quantum(texto); });
+        });
+    }
+
+    private void desligar() {
+        if (ocupado) {
+            quantum("Espere a resposta chegar e tente de novo.");
+            return;
+        }
+        try {
+            ponte.desligar();
+            conversa.limpar();
+            anexo = null;
+            fecharCartao();
+            quantum("IA desligada neste aparelho. Os comandos do celular continuam. Para revogar na ponte, tire a impressão de TOKENS_SHA256.");
+        } catch (java.security.GeneralSecurityException | java.io.IOException | RuntimeException e) {
+            quantum("Apaguei o endereço, mas o Android não apagou a chave. Tire a impressão de TOKENS_SHA256 para revogar.");
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visivel = true;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        visivel = false;
+        if (voz != null) voz.stop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        fundo.shutdownNow();
+        voz.shutdown();
+        super.onDestroy();
+    }
+}

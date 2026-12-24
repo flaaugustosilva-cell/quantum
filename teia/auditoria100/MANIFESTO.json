@@ -1,0 +1,538 @@
+{
+  "versao": 100,
+  "entrada": "teia1000.py",
+  "candidata_congelada": "2c7fb9ecdcb424ba15d9d031c8376f7fbef1f64b",
+  "main": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
+  "fontes_raiz_verificadas": 177,
+  "evidencias": [
+    {
+      "versao": 76,
+      "branch": "experimental/v76",
+      "commit": "9bd9b6c95341b895ddcf5f826d41499395eae76c",
+      "relatorio": "auditoria76/RELATORIO.md",
+      "relatorio_sha256": "418bdaea21d8963c4f32cf16456670b6ef5e6b35c0e76aec05ce0701d62ba5e2",
+      "ultimo_protocolo": {
+        "versao": 76,
+        "base": "b90ebe960896558cf882ab4601aced3302e25992",
+        "caminho": "auditoria76/PROTOCOLO.md",
+        "sha256": "ca98cf718f14633a101f07dafcdbd560086b771ed590d685b94f657f931b68bd",
+        "commit": "6176ef61adbdc9fb14f2879572dc5a21b0e358ca"
+      },
+      "ultimo_candidato": {
+        "versao": 76,
+        "commit": "432aa2bd541897d5f99df828c3464155117431b4",
+        "caminho": "teia760.py",
+        "sha256": "c02e5342192e6e7234cca5c9aa4441a166211885bb1525ba0b2bcae7ccdec5dd",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 77,
+      "branch": "experimental/v77",
+      "commit": "5d8a299ab8bba521d3802524bf729aa47530f2ce",
+      "relatorio": "auditoria77/RELATORIO.md",
+      "relatorio_sha256": "cac6ab39c092091b1678cd7fda78e037ef984bfd0a447db1265886a3275a9207",
+      "ultimo_protocolo": {
+        "versao": 77,
+        "base": "9bd9b6c95341b895ddcf5f826d41499395eae76c",
+        "caminho": "auditoria77/PROTOCOLO.md",
+        "sha256": "33f2f8150f5d9e1df0cdb84e371d9feca77b2ef46c966aa6213083cee2a3888f",
+        "commit": "2d1fcf4a8eee5543fc63892f1373ec8405a44986"
+      },
+      "ultimo_candidato": {
+        "versao": 77,
+        "commit": "67657ea0c97e9caa19f90ae28517c76dd90ff3a9",
+        "caminho": "teia770.py",
+        "sha256": "99909c92cbe2ca75eef097b9f9b4ba1f08b598c35e22883dd32b289c17d5984b",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 78,
+      "branch": "experimental/v78",
+      "commit": "f80af7eb9d473a02b0b75e0e40863186208a0e86",
+      "relatorio": "auditoria78/RELATORIO.md",
+      "relatorio_sha256": "0fc08c6108ca67b10367cd7dbd7b7be8bfea4a83d72de580148e040f37fda752",
+      "ultimo_protocolo": {
+        "versao": 78,
+        "base": "5d8a299ab8bba521d3802524bf729aa47530f2ce",
+        "caminho": "auditoria78/PROTOCOLO.md",
+        "sha256": "55aec6099569739123b8546de5e4884d309a63b4cd708fcb62a557a61961af55",
+        "commit": "003139f8615b66bd47220c31e51260ebdfc7757e"
+      },
+      "ultimo_candidato": {
+        "versao": 78,
+        "commit": "e26366635925c52cd4302822a703732ef17bf0ee",
+        "caminho": "teia780.py",
+        "sha256": "9dda2e965199d61d072fa45e86a03eed8887ccc1622c9f234c0b330232274551",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 79,
+      "branch": "experimental/v79",
+      "commit": "d98e7c1ce232ac3419ccbc10cf0358d34f9744fe",
+      "relatorio": "auditoria79/RELATORIO.md",
+      "relatorio_sha256": "d2b1491fd331a44af97ffdecf612ba47b06d8d85523d9c9fbac28cc8394750fe",
+      "ultimo_protocolo": {
+        "versao": 79,
+        "base": "f80af7eb9d473a02b0b75e0e40863186208a0e86",
+        "caminho": "auditoria79/PROTOCOLO.md",
+        "sha256": "fe40b3f8d8eb4cbe7a64b90a52ae8e6c48c2d9b7d1a448ad829605fab19fb90e",
+        "commit": "42c31744a2b0bceee31934eafb291aea3dbc284a"
+      },
+      "ultimo_candidato": {
+        "versao": 79,
+        "commit": "134f5f53ed3b7519a185cf937a8946adba57776e",
+        "caminho": "teia790.py",
+        "sha256": "1f63a65cc5b1242697dc0052e2bb411f4f93b0d6293f6dac0bd4c9a8353cd799",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 80,
+      "branch": "experimental/v80",
+      "commit": "36562955ed8416756be3a5b835fa10a9e469198f",
+      "relatorio": "auditoria80/RELATORIO.md",
+      "relatorio_sha256": "550ecfb6ed078588f5050f1292bcaae626a5996a5496b6be292bbfbc0b28cd1a",
+      "ultimo_protocolo": {
+        "versao": 80,
+        "base": "d98e7c1ce232ac3419ccbc10cf0358d34f9744fe",
+        "caminho": "auditoria80/PROTOCOLO.md",
+        "sha256": "18a95927fcc60cb30a6ea0d7133374b636e07066b9f89909d5d9033b6e2fe8f5",
+        "commit": "46e1d848827918ecc6df41d4f9e950890df88d08"
+      },
+      "ultimo_candidato": {
+        "versao": 80,
+        "commit": "61d5c524eaf49c8cd6086618da9f8f994be8ef57",
+        "caminho": "teia800.py",
+        "sha256": "a3319358dabb8da016a6694ba9706b0548a2f989f87e197cfa4c76dcc51763d3",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 81,
+      "branch": "experimental/v81",
+      "commit": "42b04f4c0cadbe9b5d9a50ba95c5efbdf8e97157",
+      "relatorio": "auditoria81/RELATORIO.md",
+      "relatorio_sha256": "edcbecfe5622fdde4c33ee9435128c17ccac98970eacb8c8fb7215ed13261db5",
+      "ultimo_protocolo": {
+        "versao": 81,
+        "base": "36562955ed8416756be3a5b835fa10a9e469198f",
+        "caminho": "auditoria81/PROTOCOLO.md",
+        "sha256": "89b64a0c7674383fe770d9dcd6aa7c9f7d70c756281011ef3a4dca0975fc2763",
+        "commit": "efe3a815fb8d0481a70c9bf370977497ca02cf3f",
+        "sha_transcrito_na_v81": "efe3a815f10bb123fbbb7c9650ff7607b37ec6a6"
+      },
+      "ultimo_candidato": {
+        "versao": 81,
+        "commit": "0662df0950c4c95f9ce0258eb965e3c995a9d70f",
+        "caminho": "teia810.py",
+        "sha256": "ee1a832429e9a415ed7d80b77e86f6887e64dcd96eaebb8852a96b6da6cd76ff",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 82,
+      "branch": "experimental/v82",
+      "commit": "d8a118a49e3de7adb70c3d253080f14018a12e85",
+      "relatorio": "auditoria82/RELATORIO.md",
+      "relatorio_sha256": "766db6523a3c67ddf5352f91a626c9ba87d1ae292b0e5558c17e898626f7e9fd",
+      "ultimo_protocolo": {
+        "versao": 82,
+        "base": "42b04f4c0cadbe9b5d9a50ba95c5efbdf8e97157",
+        "caminho": "auditoria82/PROTOCOLO.md",
+        "sha256": "60b2b6d6375ff812723013698457855072bdf5687e0ad7ec3cdb7d0499f42fd4",
+        "commit": "da82da006ffb6b1aa20a37864237131ec80ea433"
+      },
+      "ultimo_candidato": {
+        "versao": 82,
+        "commit": "3b390b857018d01b460752aa9a05fdbbcc28193a",
+        "caminho": "teia820.py",
+        "sha256": "561a8318ae4e7627c22936c97734a76240050a8244df44ccc832698d8c88dee6",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 83,
+      "branch": "experimental/v83",
+      "commit": "426f39a375e6798d009f0a237af51d2a193596b3",
+      "relatorio": "auditoria83/RELATORIO.md",
+      "relatorio_sha256": "6ade30d337190dfa54d6bdf9dd3b623cb09a2616692d10ff7cc8c910810005ff",
+      "ultimo_protocolo": {
+        "versao": 83,
+        "base": "d8a118a49e3de7adb70c3d253080f14018a12e85",
+        "caminho": "auditoria83/PROTOCOLO.md",
+        "sha256": "5ffa8ee4df2fa17f32bd75e584839dc13fb25e391e4a0e22912eabe97f06e700",
+        "commit": "f8737a7ca391ab919ca7ec7ae599ad0ee60f7b9e"
+      },
+      "ultimo_candidato": {
+        "versao": 83,
+        "commit": "1ca151be0101492fa8c6b681ee810c06db409cb3",
+        "caminho": "teia830.py",
+        "sha256": "a1d28d60bcee48d934e5caf444910361bef276c4aaa8232e70cc5384e81ceaf0",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 84,
+      "branch": "experimental/v84",
+      "commit": "ac5ea2fc57a475fb856827cc068e1bbdedae54f8",
+      "relatorio": "auditoria84/RELATORIO.md",
+      "relatorio_sha256": "d7e876bff312a12f93c8abad17e078b039a40b4fd92471589ec96c302a636376",
+      "ultimo_protocolo": {
+        "versao": 84,
+        "base": "426f39a375e6798d009f0a237af51d2a193596b3",
+        "caminho": "auditoria84/PROTOCOLO.md",
+        "sha256": "f4f64481dd2eb22666caace5c2a0dfd4cae962c09df40ba017cdb06391fec332",
+        "commit": "d52ca6a0b85a1c6f184b98180505d415eff7d383"
+      },
+      "ultimo_candidato": {
+        "versao": 84,
+        "commit": "f55a097df3fc4b8e4ea881047235da823b8b526b",
+        "caminho": "teia840.py",
+        "sha256": "f7bb6dc39c0d255f1532311fc60ea1d672e9510ba2dfeec1b898cf4fcf028f40",
+        "portao_tecnico": "aprovado após corrigir contexto acima do limite da fotografia",
+        "portao_cientifico": "hipótese composta não confirmada; opt-in"
+      }
+    },
+    {
+      "versao": 85,
+      "branch": "experimental/v85",
+      "commit": "292078c46db9a6cfcf175a3f29504239a237ba83",
+      "relatorio": "auditoria85/RELATORIO.md",
+      "relatorio_sha256": "81fe1184640e44e82fbe5177ed2534480e24b1cc3a20fca419f7c416e66c03b1",
+      "ultimo_protocolo": {
+        "versao": 85,
+        "base": "ac5ea2fc57a475fb856827cc068e1bbdedae54f8",
+        "caminho": "auditoria85/PROTOCOLO.md",
+        "sha256": "68dd22e3905db300aea2b3e2094436d96b2da8aae62ee9e1d5b1ad95ddbe3217",
+        "commit": "2bb50b429e386ec6eb5ad1944a68a262f4295494"
+      },
+      "ultimo_candidato": {
+        "versao": 85,
+        "commit": "874b31a7ca3c1dfd7ac7e6d2104d638463a4a282",
+        "caminho": "auditoria85/avaliar.py",
+        "sha256": "885c62a3d8e983affd0029affb919da797148c26913755783cfe383eb37be20e",
+        "portao_tecnico": "aprovado após correção do avaliador",
+        "portao_cientifico": "perfil consolidado; ganho de escrita confirmado"
+      }
+    },
+    {
+      "versao": 86,
+      "branch": "experimental/v86",
+      "commit": "5e3d8bf4133827211714cfa9400703595fb54efc",
+      "relatorio": "auditoria86/RELATORIO.md",
+      "relatorio_sha256": "179d4dbf918d386be1aa9272a41a86941d397198fedff71421e613025b7eddd2",
+      "ultimo_protocolo": {
+        "versao": 86,
+        "base": "292078c46db9a6cfcf175a3f29504239a237ba83",
+        "caminho": "auditoria86/PROTOCOLO.md",
+        "sha256": "b7c1197d76c0e3b582c6d5e4b06e474d42e39560a088a2dfc55f9f9197fbf36d",
+        "commit": "0babf977c4cd3394a64b7a7df0990e841d01df79"
+      },
+      "ultimo_candidato": {
+        "versao": 86,
+        "commit": "32b2b9a6b4c9c22a42bcb3a7c2f6c30c37d5e367",
+        "caminho": "teia860.py",
+        "sha256": "816c5e9dd42f97b9111cfd1de853ffe814502b8b11618a88b5dca35a5955abe4",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "aprovado; opt-in"
+      }
+    },
+    {
+      "versao": 87,
+      "branch": "experimental/v87",
+      "commit": "34d2d7bfa943f9b112944ae26ca6232d400bc4dc",
+      "relatorio": "auditoria87/RELATORIO.md",
+      "relatorio_sha256": "208577ba1934ab3620b975290c00f29b1a0116566cd578837d0b45aedd72ddad",
+      "ultimo_protocolo": {
+        "versao": 87,
+        "base": "5e3d8bf4133827211714cfa9400703595fb54efc",
+        "caminho": "auditoria87/PROTOCOLO.md",
+        "sha256": "bfacb38f660f294671a176454b76d25a39a0030563fd2455b9674646dbbe771d",
+        "commit": "8d246ad2a9585ce956713f19c877c17e9343c1e8"
+      },
+      "ultimo_candidato": {
+        "versao": 87,
+        "commit": "7957c9bd0a353de2d226b422837c073e4fc09f3f",
+        "caminho": "teia870.py",
+        "sha256": "163951d5d66c37450af81258340c4c3b63504024b902d1c736a7235d30f5b45d",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 20/20 amplificações corrigidas por domínio, quatro correlações ocultas ainda erradas."
+      }
+    },
+    {
+      "versao": 88,
+      "branch": "experimental/v88",
+      "commit": "2352c1359e084e781caf6d9ef2e1a91a9be45cc0",
+      "relatorio": "auditoria88/RELATORIO.md",
+      "relatorio_sha256": "587b74931c5d91b5c29d47b8abb1b76a3271725363ae0e475d89bbe8103a1bd0",
+      "ultimo_protocolo": {
+        "versao": 88,
+        "base": "34d2d7bfa943f9b112944ae26ca6232d400bc4dc",
+        "caminho": "auditoria88/PROTOCOLO.md",
+        "sha256": "b3c3018d29175558b8ea029b27cd44b628869cb093467f3bafdf4f896bace519",
+        "commit": "0a7d2799341b7281a7e81d5f5a5a48e6ee9ff5ca"
+      },
+      "ultimo_candidato": {
+        "versao": 88,
+        "commit": "223ba3fd423d89a9c2395aacc13d986f9fdef46e",
+        "caminho": "teia880.py",
+        "sha256": "db281895a4a58ace58a2e1e528708418dd3c5f3b75603348b05ddc5184a3eb26",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 48/48 diagnósticos e 16 revisões reversíveis."
+      }
+    },
+    {
+      "versao": 89,
+      "branch": "experimental/v89",
+      "commit": "4468b67e90ebfb41c4583f77a0faafa2b93c8a84",
+      "relatorio": "auditoria89/RELATORIO.md",
+      "relatorio_sha256": "c5c2e7027e5026ca4fa20f97816aad717160a3b189d421128f8af74baebc80b3",
+      "ultimo_protocolo": {
+        "versao": 89,
+        "base": "2352c1359e084e781caf6d9ef2e1a91a9be45cc0",
+        "caminho": "auditoria89/PROTOCOLO.md",
+        "sha256": "1586fd0add814661d6dd8a5e4bbbff66da4a3b7625f253452f7a500aec86854d",
+        "commit": "b6bb06ec873d3a673f7d6d2d537b59314bff907d"
+      },
+      "ultimo_candidato": {
+        "versao": 89,
+        "commit": "16880ae0057252e1ac9cd49d8bea00256f8906f6",
+        "caminho": "teia890.py",
+        "sha256": "de80ebc5e0b4ac11052d21045a96d02d3dcbb36f0bdba981867f63e22fac21ef",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 32/32 identificações; custos medianos 27→4 e 43→4."
+      }
+    },
+    {
+      "versao": 90,
+      "branch": "experimental/v90",
+      "commit": "2b7a9cebcdc8884f0ca7eb673ad9693d858ffc86",
+      "relatorio": "auditoria90/RELATORIO.md",
+      "relatorio_sha256": "ab95cc1bb0a0d5b0617f1b8065000ed6d87f5b1fd2cdd7279fb55d12a66f4075",
+      "ultimo_protocolo": {
+        "versao": 90,
+        "base": "4468b67e90ebfb41c4583f77a0faafa2b93c8a84",
+        "caminho": "auditoria90/PROTOCOLO.md",
+        "sha256": "116387438f5abafe2ccd25b03a2cb5dc08fed0cba0a0cca69386a52628db649f",
+        "commit": "f2f0001031ce23e0cca4775fb891d6b4e3eaa174"
+      },
+      "ultimo_candidato": {
+        "versao": 90,
+        "commit": "81dbb4b5cd27b29cc405dddfe7dca17c413ed6e4",
+        "caminho": "teia900.py",
+        "sha256": "88d3b9bd1409f67d31d70eb0434806c7a40d6975c87800a41211917bd084cc1c",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 48/48 provas deliberadas, contra 12/48 da primeira regra."
+      }
+    },
+    {
+      "versao": 91,
+      "branch": "experimental/v91",
+      "commit": "5894cc46d7056f5923e40993f3f0e3f27c910467",
+      "relatorio": "auditoria91/RELATORIO.md",
+      "relatorio_sha256": "1bd30614fa7280a3aca97624da6e3990f4c61dab78a059c2c0fbda46c13bdfe6",
+      "ultimo_protocolo": {
+        "versao": 91,
+        "base": "2b7a9cebcdc8884f0ca7eb673ad9693d858ffc86",
+        "caminho": "auditoria91/PROTOCOLO.md",
+        "sha256": "db4636cfe96997cba288f1848e6fd8f4b025abaf63ffb3a8087015c83d428c92",
+        "commit": "94a685cac83aebc186e71ace6a9cf1b4383d929f"
+      },
+      "ultimo_candidato": {
+        "versao": 91,
+        "commit": "067fd914b8f31dbde8f825ecd9bcbe240363ad4d",
+        "caminho": "auditoria91/avaliar.py",
+        "sha256": "15bc880540de1df53f1fcf0ac9ff4aac37bf135e759b68da11854ca12416bfac",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 240 grafos e 240 renomeações equivalentes ao oráculo."
+      }
+    },
+    {
+      "versao": 92,
+      "branch": "experimental/v92",
+      "commit": "dc597f9a6924702be846829d38df14d76f029691",
+      "relatorio": "auditoria92/RELATORIO.md",
+      "relatorio_sha256": "64fcee92a9e973ae2cdb0b293ffca356ecb39ec3a154fc65f9be673d6125f47f",
+      "ultimo_protocolo": {
+        "versao": 92,
+        "base": "5894cc46d7056f5923e40993f3f0e3f27c910467",
+        "caminho": "auditoria92/PROTOCOLO.md",
+        "sha256": "e7e8bd671b1f2753f961d6e534b114c4e587e729150afd24a700b55c88480297",
+        "commit": "fff61954219ea98643e6e7bee0437458dd223d71"
+      },
+      "ultimo_candidato": {
+        "versao": 92,
+        "commit": "13260943c7944f0c8e9ea3c4f2b9892b6289fc5c",
+        "caminho": "teia920.py",
+        "sha256": "18c1f98cc87528521a7658c009fdddbc6896f6951a7364fdb5b857fb44747158",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 384 consultas orçamentadas sem transbordamento e provas exatas."
+      }
+    },
+    {
+      "versao": 93,
+      "branch": "experimental/v93",
+      "commit": "7fdf81287f2abb2e5070c724762e37b081145075",
+      "relatorio": "auditoria93/RELATORIO.md",
+      "relatorio_sha256": "06fcbd3a69f91becce67928c05c93fda6d00a423f1157a13da7f038488468537",
+      "ultimo_protocolo": {
+        "versao": 93,
+        "base": "dc597f9a6924702be846829d38df14d76f029691",
+        "caminho": "auditoria93/PROTOCOLO.md",
+        "sha256": "44949b0b964c6d6bbaaed222c77bebc279fd44185a7b640df8bf2e42754f2ad0",
+        "commit": "b2a3ddf6222006b577974b54e02f91a66c161239"
+      },
+      "ultimo_candidato": {
+        "versao": 93,
+        "commit": "5f4ebf9068808e091cebeac19f2d656d43153afc",
+        "caminho": "auditoria93/avaliar.py",
+        "sha256": "2c52a520192428b136889e505bbbb2fe902fb0bee1cbca54882d595cd3c5c95c",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Resultado negativo sob inversão de marcador e cadastro enviesado; 256 saídas equivalentes às políticas."
+      }
+    },
+    {
+      "versao": 94,
+      "branch": "experimental/v94",
+      "commit": "067fbfd7e5233d4c24c7449db8273ad8307d5fb9",
+      "relatorio": "auditoria94/RELATORIO.md",
+      "relatorio_sha256": "ced96e6072d3e1726d95fe65377629fdaa280970a1c8e234b5a0711beb9aa7a6",
+      "ultimo_protocolo": {
+        "versao": 94,
+        "base": "7fdf81287f2abb2e5070c724762e37b081145075",
+        "caminho": "auditoria94/PROTOCOLO.md",
+        "sha256": "a12dc78dc45b52192904673181aec54755c34e987503230d5ff42827fe581af3",
+        "commit": "3743df42b736ce1c2e6c4188058a1c7d9ec8b3b4"
+      },
+      "ultimo_candidato": {
+        "versao": 94,
+        "commit": "d8630bc30c99b892e6bf3414f2def746ca1c57ff",
+        "caminho": "auditoria94/avaliar.py",
+        "sha256": "03ae8fb3c985fdb6e8d2a2e310fe45fe1521f5b45176ac9e21ca6fed6a0a8d38",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: equivalência 128/128 por corpus e custo pareado; v81 perde no fanout baixo."
+      }
+    },
+    {
+      "versao": 95,
+      "branch": "experimental/v95",
+      "commit": "a9e21cb9467fee8aa446abe6fb9b692c4d7a35ba",
+      "relatorio": "auditoria95/RELATORIO.md",
+      "relatorio_sha256": "29a4fa03415e9f74876b1706935c72f4a5bcc85ed812b463edcdfe96c7d2da2f",
+      "ultimo_protocolo": {
+        "versao": 95,
+        "base": "067fbfd7e5233d4c24c7449db8273ad8307d5fb9",
+        "caminho": "auditoria95/PROTOCOLO.md",
+        "sha256": "f1b5587addbae971b79be5d53bb4ba3ffcb7cea3ec4bc0f547c111c6ba7227f6",
+        "commit": "4814585c00fc9aeffe0ce20a0aeab6416857be35"
+      },
+      "ultimo_candidato": {
+        "versao": 95,
+        "commit": "8e4f67fdd3306f84d416f70a069624a6d5589cd0",
+        "caminho": "auditoria95/avaliar.py",
+        "sha256": "e06fa59ee355fd963b8ad85cbc63573acad55a17a53f2b0f92dbde907d5f6e08",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado com correção auditável do SHA v81; seis avaliações reproduzidas."
+      }
+    },
+    {
+      "versao": 96,
+      "branch": "experimental/v96",
+      "commit": "c86a9f7201ab5f93bac2ed68a0f65dbd5ce42c56",
+      "relatorio": "auditoria96/RELATORIO.md",
+      "relatorio_sha256": "9769b9280fa8099dc5ad7ef3622d394b8f0e3fbee4460d418312c0513c01cabf",
+      "ultimo_protocolo": {
+        "versao": 96,
+        "base": "a9e21cb9467fee8aa446abe6fb9b692c4d7a35ba",
+        "caminho": "auditoria96/PROTOCOLO.md",
+        "sha256": "34c130b7adec2e7ec79b334b46b2ec51aff7bafaf42271a655dd26d561b6a546",
+        "commit": "d4de77be23bbbbcd169779c649f4275a6beeb12a"
+      },
+      "ultimo_candidato": {
+        "versao": 96,
+        "commit": "33bf66e9dd10d855a3241d42c5c962ede1e41077",
+        "caminho": "auditoria96/avaliar.py",
+        "sha256": "0591822ad595fdcb6c27543acac0d08ceedb734294310e66a61cfa0a17c4963b",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 12 bancos históricos e API v50 preservados."
+      }
+    },
+    {
+      "versao": 97,
+      "branch": "experimental/v97",
+      "commit": "f4732da7a11cadcd1e262e864236cece18e171a4",
+      "relatorio": "auditoria97/RELATORIO.md",
+      "relatorio_sha256": "4b6322a0c440d65d4c085c87645da1f8cc172040f2fc47704be97c517ca7a1d9",
+      "ultimo_protocolo": {
+        "versao": 97,
+        "base": "c86a9f7201ab5f93bac2ed68a0f65dbd5ce42c56",
+        "caminho": "auditoria97/PROTOCOLO.md",
+        "sha256": "09c766ad26c5df4e79385dbc1d0daf6191621e9d5a14cc60c6078b173d9abc3d",
+        "commit": "16766edeef07b55dbda098a72ff063e41a31084d"
+      },
+      "ultimo_candidato": {
+        "versao": 97,
+        "commit": "dc7c536a373d5585d6b2fa1dc38fdb536532a54f",
+        "caminho": "auditoria97/avaliar.py",
+        "sha256": "63f198005eeb0c6b3615b9ee619727bd0e3c1be264712cb1d6291e84763be0f3",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 24 recuperações e 12 leituras WAL sem divergência."
+      }
+    },
+    {
+      "versao": 98,
+      "branch": "experimental/v98",
+      "commit": "a2430b32410aef7f605164b915651bf8d2455b63",
+      "relatorio": "auditoria98/RELATORIO.md",
+      "relatorio_sha256": "99bdfac8163b0e37260c1f6de29fe9c56b6a24575b98ce7248d3f3eb4d2dcb70",
+      "ultimo_protocolo": {
+        "versao": 98,
+        "base": "f4732da7a11cadcd1e262e864236cece18e171a4",
+        "caminho": "auditoria98/PROTOCOLO.md",
+        "sha256": "a8022a6b24cd352a8c86c07477e485521d11ed609cfaae3a2a019d44b05d1297",
+        "commit": "27469cb47f58341fb21290d3a1130e040562febb"
+      },
+      "ultimo_candidato": {
+        "versao": 98,
+        "commit": "9f30f9bf515c08b97a965e1b19c3435f73a1499b",
+        "caminho": "auditoria98/avaliar.py",
+        "sha256": "2dcbbb952c91c0fd1f7ef0c7e74c7d55f202f2e4480c74546855dc035258ae36",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: 147.456 respostas exatas e fallback verificado perto do limite."
+      }
+    },
+    {
+      "versao": 99,
+      "branch": "experimental/v99",
+      "commit": "a494dde9658435afbc1435a11b97c5ffd2a2ca50",
+      "relatorio": "auditoria99/RELATORIO.md",
+      "relatorio_sha256": "f6a9b15c619a00da47e08510e12d9f468014a4f47694db2e757b266025ae5cff",
+      "ultimo_protocolo": {
+        "versao": 99,
+        "base": "a2430b32410aef7f605164b915651bf8d2455b63",
+        "caminho": "auditoria99/PROTOCOLO.md",
+        "sha256": "23c835b8ceb1ec497819a67b8614751f945c28ebeafa8e2bc70259146ecdc70f",
+        "commit": "f3e94b1161715ef3c064016a0c397ba690629358"
+      },
+      "ultimo_candidato": {
+        "versao": 99,
+        "commit": "2c7fb9ecdcb424ba15d9d031c8376f7fbef1f64b",
+        "caminho": "teia1000.py",
+        "sha256": "b3fdd0f5ee18f25608fc8fa06424df93d340b91227fc3fd97d92a9f61cf64026",
+        "portao_tecnico": "aprovado",
+        "portao_cientifico": "Aprovado: entrada v100 congelada; recuperação, compatibilidade e evidências repetidas em árvore limpa."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1442 @@
+[
+  {
+    "tipo": "diamante",
+    "caso": 0,
+    "estado": "derivada",
+    "caminhos": 6
+  },
+  {
+    "tipo": "diamante",
+    "caso": 1,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 2,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "diamante",
+    "caso": 3,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 4,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 5,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 6,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "diamante",
+    "caso": 7,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 8,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "diamante",
+    "caso": 9,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 10,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 11,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 12,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 13,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 14,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 15,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 16,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "diamante",
+    "caso": 17,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 18,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 19,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 20,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 21,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 22,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 23,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 24,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 25,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 26,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 27,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 28,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "diamante",
+    "caso": 29,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 30,
+    "estado": "derivada",
+    "caminhos": 6
+  },
+  {
+    "tipo": "diamante",
+    "caso": 31,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 32,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 33,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 34,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "diamante",
+    "caso": 35,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 36,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 37,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 38,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 39,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 40,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 41,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 42,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 43,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 44,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "diamante",
+    "caso": 45,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 46,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "diamante",
+    "caso": 47,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 48,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 49,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 50,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 51,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 52,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 53,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 54,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "diamante",
+    "caso": 55,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 56,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 57,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 58,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 59,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 60,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 61,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 62,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 63,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 64,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 65,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 66,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 67,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 68,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 69,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 70,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 71,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 72,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 73,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 74,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 75,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 76,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 77,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 78,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 79,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 80,
+    "estado": "derivada",
+    "caminhos": 6
+  },
+  {
+    "tipo": "diamante",
+    "caso": 81,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 82,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "diamante",
+    "caso": 83,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 84,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 85,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 86,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "diamante",
+    "caso": 87,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 88,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 89,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 90,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 91,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 92,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 93,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 94,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 95,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 96,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "diamante",
+    "caso": 97,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 98,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 99,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 100,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 101,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 102,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 103,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 104,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 105,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 106,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "diamante",
+    "caso": 107,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 108,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 109,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 110,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 111,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "diamante",
+    "caso": 112,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "diamante",
+    "caso": 113,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 114,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "diamante",
+    "caso": 115,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "diamante",
+    "caso": 116,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "diamante",
+    "caso": 117,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "diamante",
+    "caso": 118,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "diamante",
+    "caso": 119,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 0,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 1,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 2,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 3,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 4,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 5,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 6,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 7,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 8,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 9,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 10,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 11,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 12,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 13,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 14,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 15,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 16,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 17,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 18,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 19,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 20,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 21,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 22,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 23,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 24,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 25,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 26,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 27,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 28,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 29,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 30,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 31,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 32,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 33,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 34,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 35,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 36,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 37,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 38,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 39,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 40,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 41,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 42,
+    "estado": "derivada",
+    "caminhos": 6
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 43,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 44,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 45,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 46,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 47,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 48,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 49,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 50,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 51,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 52,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 53,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 54,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 55,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 56,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 57,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 58,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 59,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 60,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 61,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 62,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 63,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 64,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 65,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 66,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 67,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 68,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 69,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 70,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 71,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 72,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 73,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 74,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 75,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 76,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 77,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 78,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 79,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 80,
+    "estado": "derivada",
+    "caminhos": 4
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 81,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 82,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 83,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 84,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 85,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 86,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 87,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 88,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 89,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 90,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 91,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 92,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 93,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 94,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 95,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 96,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 97,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 98,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 99,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 100,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 101,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 102,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 103,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 104,
+    "estado": "derivada",
+    "caminhos": 5
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 105,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 106,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 107,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 108,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 109,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 110,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 111,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 112,
+    "estado": "derivada",
+    "caminhos": 2
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 113,
+    "estado": "desconhecida",
+    "caminhos": 0
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 114,
+    "estado": "derivada",
+    "caminhos": 3
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 115,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 116,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 117,
+    "estado": "derivada",
+    "caminhos": 1
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 118,
+    "estado": "derivada",
+    "caminhos": 6
+  },
+  {
+    "tipo": "bipartido",
+    "caso": 119,
+    "estado": "desconhecida",
+    "caminhos": 0
+  }
+]

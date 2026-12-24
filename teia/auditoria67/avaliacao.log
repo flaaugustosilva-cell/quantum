@@ -1,0 +1,131 @@
+{
+  "agregados": {
+    "aninhada": {
+      "bytes": {
+        "plano": 93961,
+        "trie": 57445,
+        "adaptativo": 57445
+      },
+      "zlib_bytes": {
+        "plano": 12450,
+        "trie": 13896,
+        "adaptativo": 13896
+      },
+      "raw_bytes": 926011,
+      "zlib_raw_bytes": 56002,
+      "economia_adaptativo": 0.38862932493268487,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    },
+    "parcial": {
+      "bytes": {
+        "plano": 92857,
+        "trie": 89481,
+        "adaptativo": 89481
+      },
+      "zlib_bytes": {
+        "plano": 13209,
+        "trie": 27458,
+        "adaptativo": 27458
+      },
+      "raw_bytes": 967393,
+      "zlib_raw_bytes": 57122,
+      "economia_adaptativo": 0.03635697901073698,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    },
+    "entropia": {
+      "bytes": {
+        "plano": 375302,
+        "trie": 415379,
+        "adaptativo": 375302
+      },
+      "zlib_bytes": {
+        "plano": 114480,
+        "trie": 129785,
+        "adaptativo": 114480
+      },
+      "raw_bytes": 408704,
+      "zlib_raw_bytes": 74427,
+      "economia_adaptativo": 0.0,
+      "selecoes": [
+        "plano",
+        "plano",
+        "plano"
+      ]
+    },
+    "homonimos": {
+      "bytes": {
+        "plano": 18738,
+        "trie": 10872,
+        "adaptativo": 10872
+      },
+      "zlib_bytes": {
+        "plano": 2415,
+        "trie": 2349,
+        "adaptativo": 2349
+      },
+      "raw_bytes": 193575,
+      "zlib_raw_bytes": 9642,
+      "economia_adaptativo": 0.4197886647454371,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    },
+    "conflitos": {
+      "bytes": {
+        "plano": 17604,
+        "trie": 10647,
+        "adaptativo": 10647
+      },
+      "zlib_bytes": {
+        "plano": 2556,
+        "trie": 2301,
+        "adaptativo": 2301
+      },
+      "raw_bytes": 183651,
+      "zlib_raw_bytes": 10497,
+      "economia_adaptativo": 0.39519427402862983,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    },
+    "vies": {
+      "bytes": {
+        "plano": 19266,
+        "trie": 11724,
+        "adaptativo": 11724
+      },
+      "zlib_bytes": {
+        "plano": 2655,
+        "trie": 2523,
+        "adaptativo": 2523
+      },
+      "raw_bytes": 191694,
+      "zlib_raw_bytes": 9927,
+      "economia_adaptativo": 0.39146683276237937,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    }
+  },
+  "portoes": {
+    "fidelidade": true,
+    "sem_aumento": true,
+    "economia_estruturada": false
+  },
+  "consultas": 169920,
+  "tuplas": 153396
+}

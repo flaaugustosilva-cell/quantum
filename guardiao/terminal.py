@@ -143,7 +143,7 @@ class Terminal:
                     continue
                 elif comando:
                     self.escrever("Nenhuma pergunta aberta. Comandos: parar (freio), sair (encerra o guardião), "
-                                  "delegar, revogar, delegacoes.")
+                                  "delegar, revogar, delegacoes, conferir auditoria.")
         finally:
             self._encerrado.set()
             self.cancelar_pergunta()

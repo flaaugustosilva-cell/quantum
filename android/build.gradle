@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+android {
+    namespace 'br.quantum.assistente'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'br.quantum.assistente'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+    }
+    buildTypes {
+        // A assinatura é feita fora do Gradle (apksigner), com uma chave que nunca vai para o Git.
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // Pastas rasas e projeto único: a auditoria do QUANTUM só desce poucos níveis e avisa quando não lê uma pasta.
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['codigo']
+            res.srcDirs = ['res']
+        }
+        test.java.srcDirs = ['testes']
+    }
+    testOptions.unitTests.includeAndroidResources = true
+    lint {
+        abortOnError true
+        // App de uma pessoa só, em português: textos direto na tela.
+        disable 'SetTextI18n', 'HardcodedText', 'ButtonStyle'
+    }
+}
+
+// O app não usa nenhuma biblioteca de terceiros. JUnit e Robolectric só entram nos testes.
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

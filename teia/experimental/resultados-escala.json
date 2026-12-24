@@ -1,0 +1,709 @@
+{
+  "ambiente": {
+    "plataforma": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "python": "3.12.14",
+    "sqlite": "3.53.1"
+  },
+  "resultados": [
+    {
+      "modo": "v60",
+      "nos": 1000,
+      "arestas_ativacao": 4000,
+      "banco_bytes": 446464,
+      "fria_ms": 1.490265,
+      "quentes_ms": [
+        0.521088,
+        3.821809,
+        0.544945,
+        0.409646,
+        0.466619,
+        0.413841,
+        0.366977,
+        0.397436,
+        0.403181,
+        0.350759,
+        0.391477
+      ],
+      "mediana_quente_ms": 0.409646,
+      "rss_inicial_mib": 14.75,
+      "pico_rss_mib": 14.75,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "selecao": {
+        "evidencias": [
+          {
+            "origem": "no2",
+            "relacao": "influencia",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no14",
+            "relacao": "influencia",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no98",
+            "relacao": "inibe",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no13",
+            "relacao": "influencia",
+            "destino": "no12",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no14",
+            "relacao": "influencia",
+            "destino": "no13",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no85",
+            "relacao": "influencia",
+            "destino": "no72",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no85",
+            "relacao": "influencia",
+            "destino": "no84",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no97",
+            "relacao": "influencia",
+            "destino": "no84",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          }
+        ],
+        "truncado": false,
+        "arestas": 72
+      }
+    },
+    {
+      "modo": "v50-C1",
+      "nos": 1000,
+      "arestas_ativacao": 4000,
+      "banco_bytes": 446464,
+      "fria_ms": 11.798645,
+      "quentes_ms": [
+        0.433898,
+        0.371631,
+        0.828286,
+        0.566943,
+        0.753721,
+        0.611946,
+        0.626484,
+        0.711612,
+        0.668748,
+        0.797071,
+        0.659368
+      ],
+      "mediana_quente_ms": 0.659368,
+      "rss_inicial_mib": 14.75,
+      "pico_rss_mib": 15.125,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "snapshot_bytes": 20254,
+      "contexto": [
+        {
+          "conceito": "no1000",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no998",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no997",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no996",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no995",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no994",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no993",
+          "ativacao": 3
+        }
+      ]
+    },
+    {
+      "modo": "v50-C4",
+      "nos": 1000,
+      "arestas_ativacao": 4000,
+      "banco_bytes": 446464,
+      "fria_ms": 9.918001,
+      "quentes_ms": [
+        0.839491,
+        0.705639,
+        1.836036,
+        0.813176,
+        1.070315,
+        1.193214,
+        2.844093,
+        1.289286,
+        1.443241,
+        1.431483,
+        2.246925
+      ],
+      "mediana_quente_ms": 1.289286,
+      "rss_inicial_mib": 14.75,
+      "pico_rss_mib": 15.12109375,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "snapshot_bytes": 20254,
+      "contexto": [
+        {
+          "conceito": "no1000",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no998",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no997",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no996",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no995",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no994",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no993",
+          "ativacao": 3
+        }
+      ]
+    },
+    {
+      "modo": "v60",
+      "nos": 100000,
+      "arestas_ativacao": 400000,
+      "banco_bytes": 36409344,
+      "fria_ms": 1.146265,
+      "quentes_ms": [
+        1.059447,
+        0.77186,
+        1.027179,
+        3.434048,
+        0.458351,
+        0.804849,
+        0.38805,
+        0.557696,
+        0.909762,
+        0.39153,
+        0.357426
+      ],
+      "mediana_quente_ms": 0.77186,
+      "rss_inicial_mib": 16.875,
+      "pico_rss_mib": 16.875,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "selecao": {
+        "evidencias": [
+          {
+            "origem": "no2",
+            "relacao": "influencia",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no14",
+            "relacao": "influencia",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no98",
+            "relacao": "inibe",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no13",
+            "relacao": "influencia",
+            "destino": "no12",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no14",
+            "relacao": "influencia",
+            "destino": "no13",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no85",
+            "relacao": "influencia",
+            "destino": "no72",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no85",
+            "relacao": "influencia",
+            "destino": "no84",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no97",
+            "relacao": "influencia",
+            "destino": "no84",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          }
+        ],
+        "truncado": false,
+        "arestas": 72
+      }
+    },
+    {
+      "modo": "v50-C1",
+      "nos": 100000,
+      "arestas_ativacao": 400000,
+      "banco_bytes": 36409344,
+      "fria_ms": 762.810247,
+      "quentes_ms": [
+        5.029966,
+        3.040524,
+        3.696207,
+        5.0179,
+        3.427405,
+        4.871694,
+        4.915693,
+        5.871071,
+        4.403577,
+        5.285933,
+        6.495426
+      ],
+      "mediana_quente_ms": 4.915693,
+      "rss_inicial_mib": 16.875,
+      "pico_rss_mib": 20.625,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "snapshot_bytes": 2025004,
+      "contexto": [
+        {
+          "conceito": "no100000",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99999",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99998",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99997",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99996",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99995",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99994",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99993",
+          "ativacao": 3
+        }
+      ]
+    },
+    {
+      "modo": "v50-C4",
+      "nos": 100000,
+      "arestas_ativacao": 400000,
+      "banco_bytes": 36409344,
+      "fria_ms": 759.60044,
+      "quentes_ms": [
+        6.165066,
+        2.556833,
+        8.189699,
+        2.935274,
+        5.56253,
+        4.792709,
+        7.529207,
+        5.537868,
+        8.838852,
+        4.066257,
+        5.332084
+      ],
+      "mediana_quente_ms": 5.537868,
+      "rss_inicial_mib": 16.875,
+      "pico_rss_mib": 20.625,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "snapshot_bytes": 2025004,
+      "contexto": [
+        {
+          "conceito": "no100000",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99999",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99998",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99997",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99996",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99995",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99994",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no99993",
+          "ativacao": 3
+        }
+      ]
+    },
+    {
+      "modo": "v60",
+      "nos": 1000000,
+      "arestas_ativacao": 4000000,
+      "banco_bytes": 376791040,
+      "fria_ms": 1.432477,
+      "quentes_ms": [
+        0.520228,
+        1.52427,
+        0.611739,
+        0.439114,
+        0.562738,
+        0.424906,
+        0.475244,
+        3.039183,
+        0.551178,
+        0.454768,
+        0.455863
+      ],
+      "mediana_quente_ms": 0.520228,
+      "rss_inicial_mib": 16.96484375,
+      "pico_rss_mib": 16.96484375,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "selecao": {
+        "evidencias": [
+          {
+            "origem": "no2",
+            "relacao": "influencia",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no14",
+            "relacao": "influencia",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no98",
+            "relacao": "inibe",
+            "destino": "no1",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no13",
+            "relacao": "influencia",
+            "destino": "no12",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no14",
+            "relacao": "influencia",
+            "destino": "no13",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no85",
+            "relacao": "influencia",
+            "destino": "no72",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no85",
+            "relacao": "influencia",
+            "destino": "no84",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          },
+          {
+            "origem": "no97",
+            "relacao": "influencia",
+            "destino": "no84",
+            "ativacao": 3,
+            "peso": 1,
+            "rodada": 2
+          }
+        ],
+        "truncado": false,
+        "arestas": 72
+      }
+    },
+    {
+      "modo": "v50-C1",
+      "nos": 1000000,
+      "arestas_ativacao": 4000000,
+      "banco_bytes": 376791040,
+      "fria_ms": 7972.098422,
+      "quentes_ms": [
+        36.015964,
+        32.285806,
+        35.462932,
+        32.896761,
+        34.998325,
+        36.094358,
+        43.472214,
+        33.407803,
+        31.749206,
+        33.557864,
+        40.023924
+      ],
+      "mediana_quente_ms": 34.998325,
+      "rss_inicial_mib": 16.96484375,
+      "pico_rss_mib": 37.75,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "snapshot_bytes": 20250004,
+      "contexto": [
+        {
+          "conceito": "no1000000",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999999",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999998",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999997",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999996",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999995",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999994",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999993",
+          "ativacao": 3
+        }
+      ]
+    },
+    {
+      "modo": "v50-C4",
+      "nos": 1000000,
+      "arestas_ativacao": 4000000,
+      "banco_bytes": 376791040,
+      "fria_ms": 9733.228877,
+      "quentes_ms": [
+        42.509458,
+        36.012923,
+        37.498804,
+        38.685865,
+        37.247731,
+        29.542541,
+        34.136823,
+        33.713401,
+        33.151696,
+        32.45503,
+        29.116899
+      ],
+      "mediana_quente_ms": 34.136823,
+      "rss_inicial_mib": 16.96484375,
+      "pico_rss_mib": 37.74609375,
+      "valores_logicos": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "snapshot_bytes": 20250004,
+      "contexto": [
+        {
+          "conceito": "no1000000",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999999",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999998",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999997",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999996",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999995",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999994",
+          "ativacao": 3
+        },
+        {
+          "conceito": "no999993",
+          "ativacao": 3
+        }
+      ]
+    }
+  ]
+}

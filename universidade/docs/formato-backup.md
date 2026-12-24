@@ -69,8 +69,16 @@ que abrir o arquivo consegue ler o conteúdo. Editar o arquivo à mão faz a ver
    não apaga nada do aparelho. *Trocar* (substituir) fica em "Detalhes e opções avançadas".
    - *Substituir*: as áreas presentes no backup trocam as do aparelho. Áreas ausentes do backup não mudam.
    - *Mesclar*: junta os dois. Listas e históricos são unidos sem repetir; itens com `id` são casados pelo `id`.
-     Onde há diferença, **fica o que está no aparelho** e a versão do backup vai para `up_conflitos_restauracao`
-     (área, caminho, valor atual, valor do backup, data). Um cartão de revisão é tratado como um todo (não se
+     Onde há diferença e não dá para saber qual é a mais recente, **fica o que está no aparelho**; a outra versão vai para `up_conflitos_restauracao`
+     (área, caminho, valor atual, valor do backup, data; `valeu: "backup"` quando valeu a do backup). Exceções, para a mesma atividade não entrar duas vezes nem ser
+     pedida de novo no outro aparelho (22/12/2026):
+     - conclusão, passo e próxima revisão de uma unidade valem em conjunto, do lado que tem a conclusão ou as revisões a
+       mais; se cada lado tem revisões próprias, todas ficam e vale a agenda da mais recente;
+     - cartão de revisão: vale o revisto por último;
+     - contribuição igual, só com o estado mudado depois, continua sendo uma só;
+     - plano do dia: vale o do dia mais recente; as marcas só se somam no mesmo dia e no mesmo plano;
+     - históricos com data voltam à ordem do tempo; intervalos de revisão próprios nunca são misturados.
+     Um cartão de revisão é tratado como um todo (não se
      misturam campos de dois históricos). Preferências de tela (aba aberta, filtro, idioma ativo, meta diária) ficam
      as do aparelho, sem gerar conflito.
    - Em ambos: cópias de segurança nunca são apagadas nem sobrescritas. Cópia do backup com nome já usado e conteúdo

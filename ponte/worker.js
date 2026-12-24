@@ -570,7 +570,7 @@ async function fila(pedido, env, permitida, origemOk, agora) {
 // - Armazenamento: D1 (env.AVISOS), plano gratuito. O KV do cofre não serve: ele pode levar cerca de 1 min para mostrar o novo.
 // - Uma linha só: o pedido novo toma o lugar do anterior. Pedido vencido, já respondido ou com outro número não aceita resposta.
 // - "cadastrar"/"cadastro": só chaves PÚBLICAS, por 10 min. O código que o Flavio compara nas duas telas é que garante de quem são.
-export const GUARDIAO = Object.freeze({ validadeMs: 150 * 1000, cadastroMs: 600 * 1000, maxBytes: 100000, porMinuto: 60,
+export const GUARDIAO = Object.freeze({ validadeMs: 120 * 1000, cadastroMs: 600 * 1000, maxBytes: 100000, porMinuto: 60,
   // O celular espera aqui dentro (uma ligação parada gasta menos bateria que perguntar toda hora). Até 20 consultas por espera.
   esperaMs: 40 * 1000, passoMs: 2000 });
 const B64 = /^[A-Za-z0-9_-]+$/;
@@ -599,6 +599,8 @@ async function guardiao(pedido, env, permitida, origemOk, agora, dormir) {
   if (['pedir', 'buscar', 'retirar', 'responder'].includes(acao) && !(typeof corpo.id === 'string' && /^[0-9a-f]{32}$/.test(corpo.id))) return formato();
   const preparar = (sql, ...v) => env.AVISOS.prepare(sql).bind(...v);
   const criarTabela = () => env.AVISOS.prepare('CREATE TABLE IF NOT EXISTS avisos (chave TEXT PRIMARY KEY, id TEXT, dados TEXT, resposta TEXT, expira INTEGER)').run();
+  // Vencido sai da tabela no pedido, no cadastro ou na espera seguinte. (O D1 guarda por alguns dias um histórico para restauração.)
+  const limpar = () => preparar('DELETE FROM avisos WHERE expira <= ?', agora).run();
   if (acao === 'pedir' || acao === 'cadastrar') {
     let dados;
     if (acao === 'pedir') {
@@ -611,6 +613,7 @@ async function guardiao(pedido, env, permitida, origemOk, agora, dormir) {
       dados = { assina: c.assina, cifra: c.cifra };
     }
     await criarTabela();
+    await limpar();
     await preparar('INSERT OR REPLACE INTO avisos (chave, id, dados, resposta, expira) VALUES (?, ?, ?, NULL, ?)',
       acao === 'pedir' ? 'pedido' : 'cadastro', acao === 'pedir' ? corpo.id : '', JSON.stringify(dados),
       agora + (acao === 'pedir' ? GUARDIAO.validadeMs : GUARDIAO.cadastroMs)).run();
@@ -619,7 +622,7 @@ async function guardiao(pedido, env, permitida, origemOk, agora, dormir) {
   try {
     if (acao === 'ver') {
       let l = null;
-      if (corpo.esperar === true) await criarTabela();     // a espera precisa funcionar antes do primeiro pedido
+      if (corpo.esperar === true) { await criarTabela(); await limpar(); }     // a espera funciona antes do primeiro pedido
       for (let passou = 0; ; passou += GUARDIAO.passoMs) {
         l = await preparar('SELECT id, dados FROM avisos WHERE chave = ? AND resposta IS NULL AND expira > ?', 'pedido', agora + passou).first();
         // `visto` = o pedido que o celular já mostrou: só um número novo acorda a espera.
@@ -651,7 +654,7 @@ async function guardiao(pedido, env, permitida, origemOk, agora, dormir) {
     }
   } catch (e) {
     // Antes do primeiro pedido a tabela ainda não existe: para quem consulta, é o mesmo que não haver nada.
-    if (/no such table/i.test(String(e && e.message))) return ok({ pedido: null, chaves: null, resposta: null });
+    if (/no such table/i.test(String(e && e.message))) return acao === 'responder' ? erro('pedido_encerrado', 'Este pedido já foi respondido ou venceu.', 409, permitida) : ok({ pedido: null, chaves: null, resposta: null });
     throw e;
   }
   return erro('formato', 'Ação desconhecida.', 400, permitida);

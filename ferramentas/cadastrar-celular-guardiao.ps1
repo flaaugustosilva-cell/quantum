@@ -1,45 +1,71 @@
 ﻿# 22i (24/12/2026): cadastra no guardião isolado a chave pública do celular que autoriza com a digital.
-# Rode como administrador, na pasta do QUANTUM, logo depois de tocar em "Autorizar pelo celular" no app:
-#   powershell -ExecutionPolicy Bypass -File ferramentas\cadastrar-celular-guardiao.ps1
-# Para descadastrar: o mesmo comando com -Remover no fim.
-# Grava só C:\QuantumExec\programa\dados_guardiao\celular.json, que a sua conta lê e não consegue trocar.
+# Rode DUAS vezes o mesmo comando, logo depois de tocar em "Ligar e cadastrar" no app:
+#   powershell -ExecutionPolicy Bypass -File C:\QuantumExec\cadastrar-celular-guardiao.ps1
+#   1ª vez: num PowerShell comum, na pasta do QUANTUM. Busca as chaves públicas na ponte, com o Python do QUANTUM.
+#   2ª vez: num PowerShell aberto como administrador. Confere e grava.
+# Para descadastrar: como administrador, o mesmo comando com -Remover no fim.
+#
+# A parte de administrador é só este arquivo, que a sua conta não consegue trocar. Não usa rede nem Python; da sua conta, lê só as
+# duas chaves públicas, como texto. Pede o código que está no CELULAR e só grava se for o destas chaves. O código certo não é mostrado aqui: assim, uma janela falsa por
+# cima não adianta, porque quem traz o código é você.
+# Grava só C:\QuantumExec\programa\dados_guardiao\celular.json.
 param([switch]$Remover)
 $ErrorActionPreference = 'Stop'
-$raiz = Split-Path -Parent $PSScriptRoot
+$instalado = 'C:\QuantumExec\cadastrar-celular-guardiao.ps1'
 $pasta = 'C:\QuantumExec\programa\dados_guardiao'
 $arquivo = Join-Path $pasta 'celular.json'
+if (-not (Test-Path -LiteralPath $pasta) -or $PSCommandPath -ne $instalado) {
+    throw 'Rode C:\QuantumExec\cadastrar-celular-guardiao.ps1, que o preparar-conta-guardiao.ps1 instala. Nada foi alterado.'
+}
+
+$recado = Join-Path ([IO.Path]::GetTempPath()) 'quantum-celular-chaves.json'
+# O texto inteiro precisa ter esta forma; só os dois campos saem daqui.
+$forma = '\A\{"v":"qa/1","assina":"([A-Za-z0-9_-]{87})","cifra":"([A-Za-z0-9_-]{300,800})"\}\z'
+
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    throw 'Abra o PowerShell com "Executar como administrador" e rode de novo. Nada foi alterado.'
-}
-if (-not (Test-Path -LiteralPath $pasta)) { throw 'O guardião isolado não está instalado (preparar-conta-guardiao.ps1). Nada foi alterado.' }
-if ($Remover) {
-    if (Test-Path -LiteralPath $arquivo) { Remove-Item -LiteralPath $arquivo -Force }
-    Write-Host 'Pronto: nenhum celular cadastrado. Feche e abra o guardião.'
+    if ($Remover) { throw 'Para descadastrar, abra o PowerShell como administrador. Nada foi alterado.' }
+    $python = Join-Path (Get-Location).Path '.venv\Scripts\python.exe'
+    if (-not (Test-Path -LiteralPath $python)) { throw 'Rode de dentro da pasta do QUANTUM. Nada foi alterado.' }
+    $env:PYTHONIOENCODING = 'utf-8'
+    [Console]::OutputEncoding = [Text.Encoding]::UTF8
+    $saida = (& $python 'ferramentas\cadastrar_celular.py' | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) { throw "Não cadastrei: $saida. Nada foi alterado." }
+    if ($saida -cnotmatch $forma) { throw 'As chaves vieram fora do formato. Nada foi alterado.' }
+    [IO.File]::WriteAllText($recado, $saida)
+    Write-Host 'Chaves recebidas. Agora rode o mesmo comando num PowerShell aberto como administrador.'
     return
 }
-$python = Join-Path $raiz '.venv\Scripts\python.exe'
-if (-not (Test-Path -LiteralPath $python)) { throw 'Não achei .venv\Scripts\python.exe.' }
-Set-Location -LiteralPath $raiz
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
-$env:PYTHONIOENCODING = 'utf-8'
-$saida = (& $python 'ferramentas\cadastrar_celular.py' | Out-String).Trim()
-if ($LASTEXITCODE -ne 0) { throw "Não cadastrei: $saida. Nada foi alterado." }
-$chaves = $saida | ConvertFrom-Json
-# O código é calculado aqui, das chaves que vão ser gravadas, e não aceito pronto de ninguém.
-$texto = "quantum-guardiao/cadastro/1`n" + $chaves.assina + "`n" + $chaves.cifra
-$sha = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($texto))
-$hex = ([BitConverter]::ToString($sha, 0, 10) -replace '-', '').ToLowerInvariant()
-$codigo = ($hex -replace '(.{4})(?=.)', '$1 ')
-Add-Type -AssemblyName System.Windows.Forms
-$pergunta = "Código do celular:`n`n$codigo`n`nO celular mostra exatamente este código?`n`nSe algum número ou letra for diferente, clique em Não."
-$r = [System.Windows.Forms.MessageBox]::Show($pergunta, 'QUANTUM: cadastrar celular', 'YesNo', 'Question', 'Button2')
-if ($r -ne 'Yes') { Write-Host 'Não cadastrei. Nada foi alterado.'; return }
-[IO.File]::WriteAllText($arquivo, $saida)
-& icacls $arquivo /reset /C /Q | Out-Null
-& icacls $arquivo /setowner '*S-1-5-32-544' /C /Q | Out-Null
-if ((Get-Acl -LiteralPath $arquivo).GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') {
-    Remove-Item -LiteralPath $arquivo -Force
-    throw 'O dono do arquivo não ficou sendo Administradores. Não cadastrei.'
+
+try {
+    if ($Remover) {
+        if (Test-Path -LiteralPath $arquivo) { Remove-Item -LiteralPath $arquivo -Force }
+        Write-Host 'Pronto: nenhum celular cadastrado. Feche e abra o guardião.'
+        return
+    }
+    if (-not (Test-Path -LiteralPath $recado) -or (Get-Item -LiteralPath $recado -Force).Length -gt 4096) {
+        throw 'Antes, rode este comando num PowerShell comum, na pasta do QUANTUM. Nada foi alterado.'
+    }
+    if ([IO.File]::ReadAllText($recado) -cnotmatch $forma) { throw 'As chaves vieram fora do formato. Nada foi alterado.' }
+    $Assina = $Matches[1]
+    $Cifra = $Matches[2]
+    $texto = "quantum-guardiao/cadastro/1`n" + $Assina + "`n" + $Cifra
+    $sha = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($texto))
+    $certo = ([BitConverter]::ToString($sha, 0, 10) -replace '-', '').ToLowerInvariant()
+    $digitado = (Read-Host 'Digite o código que está na tela do CELULAR (só desta vez)').ToLowerInvariant() -replace '[^0-9a-z]', ''
+    if ($digitado -cne $certo) { throw 'O código não é o das chaves que chegaram ao PC. Confira e tente de novo. Nada foi alterado.' }
+    # Remontado dos dois campos conferidos: nada mais entra no arquivo.
+    [IO.File]::WriteAllText($arquivo, '{"v":"qa/1","assina":"' + $Assina + '","cifra":"' + $Cifra + '"}')
+    & icacls $arquivo /reset /C /Q | Out-Null
+    & icacls $arquivo /setowner '*S-1-5-32-544' /C /Q | Out-Null
+    if ((Get-Acl -LiteralPath $arquivo).GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544') {
+        Remove-Item -LiteralPath $arquivo -Force
+        throw 'O dono do arquivo não ficou sendo Administradores. Não cadastrei.'
+    }
+    Remove-Item -LiteralPath $recado -Force -ErrorAction SilentlyContinue
+    Write-Host 'Celular cadastrado. Feche e abra o guardião para valer.'
+} catch {
+    Write-Host $_.Exception.Message
+} finally {
+    Read-Host 'Aperte Enter para fechar' | Out-Null
 }
-Write-Host 'Celular cadastrado. Feche e abra o guardião para valer.'

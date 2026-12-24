@@ -700,7 +700,8 @@ _CTYPES_PERMITIDO = {
     "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA, "kernel32": _CTYPES_FUNCOES_PROCESSO},
     "botoes_tela.py": {"uiautomationcore": _CTYPES_FUNCOES_NOMES, "oleaut32": _CTYPES_FUNCOES_TABELA,
                        "kernel32": frozenset({"lstrcpynW"})},
-    "guardiao/janela_windows.py": {"user32": _CTYPES_FUNCOES_JANELA, "gdi32": _CTYPES_FUNCOES_DESENHO},
+    "guardiao/janela_windows.py": {"user32": _CTYPES_FUNCOES_JANELA, "gdi32": _CTYPES_FUNCOES_DESENHO,
+                                   "kernel32": frozenset({"GetTickCount"})},     # a idade de um clique que ficou na fila
 }
 # `addressof` só dá o endereço de um buffer nosso; ler um endereço qualquer (`string_at`, `from_address`) segue proibido.
 _CTYPES_LE_ENDERECO = frozenset({"from_address", "from_buffer", "from_buffer_copy", "from_param", "in_dll"})

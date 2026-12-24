@@ -71,6 +71,16 @@ test('a espera acorda com pedido novo, ignora o já visto e tem fim', async () =
   assert.equal(s.corpo.pedido, null); assert.equal(voltas, GUARDIAO.esperaMs / GUARDIAO.passoMs);
 });
 
+test('vencido sai da tabela, e responder antes de haver tabela não finge que entregou', async () => {
+  _zerarContagens(); const e = env(), quantos = async () => (await e.AVISOS.prepare('SELECT COUNT(*) AS n FROM avisos').bind().first()).n;
+  assert.equal((await pedir(CEL, { acao: 'responder', id: ID, decisao: 'recusado' }, e)).status, 409);
+  await pedir(PC, { acao: 'pedir', id: ID, dados: dados(1) }, e);
+  await pedir(CEL, { acao: 'cadastrar', chaves: { assina: 'B'.repeat(87), cifra: 'M'.repeat(392) } }, e);
+  assert.equal(await quantos(), 2);
+  await pedir(CEL, { acao: 'ver', esperar: true }, e, { agora: Date.now() + GUARDIAO.cadastroMs + 1000, dormir: async () => {} });
+  assert.equal(await quantos(), 0);
+});
+
 test('cadastro guarda só chaves públicas, por 10 minutos', async () => {
   _zerarContagens(); const e = env(), chaves = { assina: 'B'.repeat(87), cifra: 'M'.repeat(392) };
   assert.equal((await pedir(CEL, { acao: 'cadastrar', chaves: { ...chaves, extra: 'x' } }, e)).status, 200);

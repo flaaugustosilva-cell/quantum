@@ -1,6 +1,6 @@
 """22i (24/12/2026): busca na ponte as chaves PÚBLICAS que o celular acabou de mandar e as escreve na saída, em JSON.
 
-Quem grava é `cadastrar-celular-guardiao.ps1`, como administrador, depois de o Flavio comparar o código nas duas telas.
+Quem grava é `cadastrar-celular-guardiao.ps1`, como administrador, depois de o Flavio digitar o código que está no celular.
 Este arquivo não grava nada, não mostra segredo (não há nenhum) e não autoriza nada.
 """
 import json

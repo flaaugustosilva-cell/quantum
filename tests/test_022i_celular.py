@@ -1,6 +1,7 @@
 """Testes da 22i: autorização do guardião pelo celular, com a digital. Sem rede: ponte e celular simulados."""
 
 import base64
+import hashlib
 import json
 import os
 import secrets
@@ -8,6 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
@@ -26,6 +28,7 @@ from guardiao import celular as C
 from guardiao import protocolo as P
 from tests.test_022e_aprovacao import FAMILIA, SEM_CANAL, TerminalRoteirizado, endereco_teste, esperar
 
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PERGUNTA = "=== Pedido ===\nLer a página exemplo\n\nDigite sim para autorizar (qualquer outra coisa recusa): "
 IRREVERSIVEL = "=== Pedido ===\nApagar\n\nPara executar, digite exatamente: %s\n> " % AZ.FRASE_CONFIRMACAO
 N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
@@ -294,8 +297,14 @@ class TestCaminhoInteiro(unittest.TestCase):
         self.assertEqual(caixa, {"r": "nao"})
 
     def test_janela_responde_primeiro_e_o_celular_e_retirado(self):
-        self.montar(lambda corpo: None, ["nao"])
-        self.assertEqual(self.perguntar(), "nao")
+        self.montar(lambda corpo: None)
+        caixa = {}
+        fio = threading.Thread(target=lambda: caixa.update(r=self.perguntar()))
+        fio.start()
+        self.assertTrue(esperar(lambda: self.ponte.pedidos))
+        self.terminal.fila.put("nao")
+        fio.join(5)
+        self.assertEqual(caixa, {"r": "nao"})
         self.assertTrue(esperar(lambda: self.ponte.acoes and self.ponte.acoes[-1] == "retirar"))
 
     def test_freio_vence_a_digital(self):
@@ -309,6 +318,37 @@ class TestCaminhoInteiro(unittest.TestCase):
         fio.join(5)
         self.assertEqual(caixa, {"r": ""})
         self.assertFalse(self.guardiao.ao_celular(json.loads(corpo)["n"], CEL.assinar(corpo)))
+
+    def test_com_o_freio_dado_a_assinatura_certa_nao_chega_a_pergunta(self):
+        self.montar(lambda corpo: None)
+        fio = threading.Thread(target=self.perguntar)
+        fio.start()
+        self.assertTrue(esperar(lambda: self.ponte.pedidos))
+        corpo = CEL.abrir(next(iter(self.ponte.pedidos.values())))
+        msg = {"id": self.guardiao._em_curso[0], "numero": json.loads(corpo)["n"], "assinatura": CEL.assinar(corpo)}
+        recebidas = []
+        original, self.guardiao.ao_celular = self.guardiao.ao_celular, lambda *a: recebidas.append(a)
+        self.guardiao.freio.set()                            # a pergunta ainda não foi retirada
+        self.guardiao._do_celular(msg)
+        self.assertEqual(recebidas, [])
+        self.guardiao.freio.clear()
+        self.guardiao._do_celular(dict(msg, id="0" * 32))    # outro pedido
+        self.assertEqual(recebidas, [])
+        self.guardiao.ao_celular = original
+        self.guardiao._do_celular(msg)
+        fio.join(5)
+        self.assertFalse(fio.is_alive())
+        self.assertIn("Autorizado pelo celular", self.terminal.texto())
+
+    def test_agente_que_nao_le_nao_prende_a_janela(self):
+        self.montar(lambda corpo: None, ["nao"])
+        preso = threading.Event()
+        self.addCleanup(preso.set)
+        original = self.guardiao._enviar
+        self.guardiao._enviar = lambda con, tipo, **c: preso.wait(10) if tipo == "celular" else original(con, tipo, **c)
+        inicio = time.monotonic()
+        self.assertEqual(self.perguntar(), "nao")
+        self.assertLess(time.monotonic() - inicio, 5)
 
     def test_sem_ponte_a_pergunta_fica_na_janela(self):
         def cai(corpo):
@@ -325,7 +365,57 @@ class TestCaminhoInteiro(unittest.TestCase):
         self.assertEqual(self.ponte.acoes, [])
 
 
+class TestMensageiro(unittest.TestCase):
+    def test_pedido_velho_e_atrasado_nao_chega_depois_do_novo(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            with open(os.path.join(pasta, C.ARQUIVO), "w", encoding="utf-8") as f:
+                json.dump(CEL.cadastro(), f)
+            ponte = PonteFalsa(lambda corpo: None)
+            m = CG.Mensageiro(None, ponte, pasta, intervalo=0.02, duracao=5)
+            m._ordem.acquire()                               # a rede está ocupada enquanto a primeira espera a vez
+            m.levar(json.dumps({"n": "1" * 32}), lambda *a: None)
+            m.levar(json.dumps({"n": "2" * 32}), lambda *a: None)
+            m._ordem.release()
+            self.assertTrue(esperar(lambda: ponte.pedidos))
+            time.sleep(0.2)
+            self.assertEqual((list(ponte.pedidos), ponte.acoes.count("pedir")), (["2" * 32], 1))
+            m.retirar()
+            self.assertTrue(esperar(lambda: not ponte.pedidos))
+
+
 class TestRegras(unittest.TestCase):
+    def test_guardiao_isolado_e_cadastrado_liga_o_celular(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            with open(os.path.join(pasta, C.ARQUIVO), "w", encoding="utf-8") as f:
+                json.dump(CEL.cadastro(), f)
+            t = TerminalRoteirizado()
+            with mock.patch.object(IG, "isolado", return_value=True):
+                guardiao, _e = IG.montar(t.terminal, pasta, endereco_teste(pasta), None if SEM_CANAL else FAMILIA,
+                                         registro={}, arquivo_auditoria=os.path.join(pasta, "a.jsonl"))
+            self.addCleanup(guardiao.parar)
+            self.assertEqual(guardiao.ao_celular, t.terminal.celular.receber)
+            self.assertIn("Celular cadastrado", t.texto())
+
+    def test_codigo_do_cadastro_e_o_mesmo_do_app(self):
+        """O app tem este mesmo exemplo em GuardiaoTest.codigoDoCadastro. O PowerShell não roda aqui: só a fonte é conferida."""
+        h = hashlib.sha256(b"quantum-guardiao/cadastro/1\nAAA\nBBB").hexdigest()[:20]
+        self.assertEqual(" ".join(h[i:i + 4] for i in range(0, 20, 4)), "a933 9da7 918f d56f ff72")
+        with open(os.path.join(RAIZ, "ferramentas", "cadastrar-celular-guardiao.ps1"), encoding="utf-8-sig") as f:
+            texto = f.read()
+        self.assertIn('"quantum-guardiao/cadastro/1`n" + $Assina + "`n" + $Cifra', texto)
+        self.assertIn("ToString($sha, 0, 10)", texto)
+        # A parte de administrador não usa Python, rede nem mostra o código certo.
+        administrador = texto.split("\ntry {", 1)[1]
+        for proibido in ("python", "Invoke-", "$raiz", "WebClient", "Write-Host $certo", "Get-Location"):
+            self.assertNotIn(proibido, administrador)
+        self.assertNotIn("$certo", administrador.split("Read-Host", 1)[0].split("$certo =", 1)[0])
+
+    def test_preparar_separa_o_que_outra_conta_pode_ter_plantado(self):
+        with open(os.path.join(RAIZ, "ferramentas", "preparar-conta-guardiao.ps1"), encoding="utf-8-sig") as f:
+            bloco = f.read().split("if (-not $donoConfiavel) {", 1)[1].split("if ($estranhos.Count", 1)[0]
+        for nome in ("$recibos", "$celular", "$delegacoes"):
+            self.assertIn(nome, bloco)
+
     def test_so_o_guardiao_isolado_le_o_cadastro(self):
         with tempfile.TemporaryDirectory() as pasta:
             with open(os.path.join(pasta, C.ARQUIVO), "w", encoding="utf-8") as f:

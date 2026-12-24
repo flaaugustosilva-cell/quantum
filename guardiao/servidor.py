@@ -41,6 +41,7 @@ NOME_GUARDIAO = "guardiao-v0"
 RESULTADOS_GUARDADOS = 200     # resultados por id lembrados (para `consultar`); os ids nunca são esquecidos
 AUTENTICACOES_PENDENTES = 4    # apertos de mão ao mesmo tempo; acima disso a conexão é fechada
 TEMPO_AUTENTICACAO_S = 5.0     # para autenticar e para mandar o `ola`
+TEMPO_AVISO_FREIO_S = 0.5      # quanto o freio e o fechamento esperam um agente que não lê o canal
 RECUSAS_AUDITADAS = 20         # linhas de autenticação recusada por início (depois, só a contagem no fim)
 
 
@@ -86,13 +87,18 @@ class _Conexao:
         self.fechada = False
 
     def fechar(self):
-        with self.envio:
+        # Um envio preso (agente que não lê) não pode impedir o fechamento: fechar é o que o solta.
+        presa = self.envio.acquire(timeout=TEMPO_AVISO_FREIO_S)
+        try:
             if not self.fechada:
                 self.fechada = True
                 try:
                     self.bruta.close()
                 except Exception:
                     pass
+        finally:
+            if presa:
+                self.envio.release()
 
 
 class _Prazo:
@@ -139,6 +145,9 @@ class Guardiao:
         self._desfazer = desfazer
         self._recibos = recibos
         self._ao_frear = ao_frear
+        self._ao_agente = None                  # 22i: (conexão, id, corpo) que espera o fio do celular
+        self._fio_celular = None
+        self._tem_envio = threading.Event()
         self.ao_celular = None                  # 22i: `celular.Celular.receber`, quando há celular cadastrado
         self._avisar = avisar or (lambda texto: None)
         self._tempo = tempo_autenticacao
@@ -190,6 +199,7 @@ class Guardiao:
 
     def parar(self):
         self._parando.set()
+        self._tem_envio.set()
         with self._trava:
             ativa = self._ativa
             if self._em_curso:
@@ -228,14 +238,19 @@ class Guardiao:
                 self._ao_frear()
             except Exception:
                 pass
-        if primeira:
-            self._registrar("freio", {"origem": origem})   # o freio vale mesmo se a auditoria falhar
+        aviso = None
         if origem != "agente":
-            # 02.2e: freio dado no guardião (terminal) vale também na porta do agente: avisa a conexão ativa.
+            # 02.2e: freio dado no guardião (terminal) vale também na porta do agente: avisa a conexão ativa. Antes da
+            # auditoria (disco lento não atrasa a parada) e num fio à parte (agente que não lê o canal não prende a janela).
             with self._trava:
                 ativa = self._ativa
             if ativa is not None:
-                self._enviar(ativa, "erro", id=None, erro="freio_acionado")
+                aviso = threading.Thread(target=self._enviar, args=(ativa, "erro"), kwargs={"id": None, "erro": "freio_acionado"},
+                                         name="guardiao-freio", daemon=True)
+                aviso.start()
+                aviso.join(TEMPO_AVISO_FREIO_S)
+        if primeira:
+            self._registrar("freio", {"origem": origem})   # o freio vale mesmo se a auditoria falhar
 
     # ------------------------------------------------------------------ conexões
     def _aceitar(self):
@@ -366,9 +381,24 @@ class Guardiao:
         """22i: entrega ao agente o pedido que ele leva ao celular (None = retirado). O guardião não tem rede."""
         with self._trava:
             ativa, em_curso = self._ativa, self._em_curso
-        if ativa is None or em_curso is None:
-            return False
-        return self._enviar(ativa, "celular", id=em_curso[0], corpo=corpo)
+            if ativa is None or em_curso is None:
+                return False
+            # Vai num fio próprio: um agente que não lê o canal não pode prender a pergunta. Só o último envio interessa.
+            self._ao_agente = (ativa, em_curso[0], corpo)
+            if self._fio_celular is None:
+                self._fio_celular = threading.Thread(target=self._levar_ao_agente, name="guardiao-celular", daemon=True)
+                self._fio_celular.start()
+        self._tem_envio.set()
+        return True
+
+    def _levar_ao_agente(self):
+        while not self._parando.is_set():
+            self._tem_envio.wait()
+            self._tem_envio.clear()
+            with self._trava:
+                item, self._ao_agente = self._ao_agente, None
+            if item is not None:
+                self._enviar(item[0], "celular", id=item[1], corpo=item[2])
 
     def _do_celular(self, msg):
         with self._trava:
@@ -516,8 +546,10 @@ class Guardiao:
                     texto = ""                       # resposta fora do formato: vale como recusa
             if cancelado.is_set() and not self.freio.is_set():
                 self._registrar("cancelada_desconexao", {"id": pedido_id})   # 3.6
-            self._registrar("resultado", {"id": pedido_id, "decisao": "aprovacao", "estado": "concluida",
-                                          "resposta": categoria_resposta(texto)})
+            if not self._registrar("resultado", {"id": pedido_id, "decisao": "aprovacao", "estado": "concluida",
+                                                 "resposta": categoria_resposta(texto)}) and texto:
+                texto = ""                           # aprovação que não ficou registrada não vale
+                self._avisar("A auditoria falhou: a aprovação não foi enviada. Nada foi feito.")
         finally:
             self._guardar(pedido_id, dados_recusa("negada", "pergunta de aprovação: não é repetida"))
         with self._trava:

@@ -100,7 +100,8 @@ class Mensageiro:
         self._duracao = duracao
         self._trava = threading.Lock()
         self._fim = None                 # Event do pedido atual
-        self._avisou = False
+        self._ordem = threading.Lock()   # um pedido velho e atrasado não pode chegar à ponte depois do novo
+        self._avisou = set()
 
     def levar(self, corpo, responder):
         """`responder(numero, assinatura ou None)` entrega ao guardião."""
@@ -111,7 +112,7 @@ class Mensageiro:
                 self._fim.set()
             self._fim = fim
             if not seguinte:
-                self._avisou = False
+                self._avisou = set()
         threading.Thread(target=self._rodar, args=(corpo, responder, fim), name="celular-guardiao", daemon=True).start()
 
     def retirar(self):
@@ -122,9 +123,9 @@ class Mensageiro:
 
     def _dizer(self, texto):
         with self._trava:
-            if self._avisou:
+            if texto in self._avisou:
                 return
-            self._avisou = True
+            self._avisou.add(texto)
         try:
             self._avisar(texto)
         except Exception:
@@ -132,13 +133,19 @@ class Mensageiro:
 
     def _rodar(self, corpo, responder, fim):
         numero = None
+        pediu = False
         try:
             chaves = C.ler_chaves(self._pasta)
             if chaves is None:
                 raise ErroCelular("celular não cadastrado")
             numero = json.loads(corpo)["n"]
             ponte = self._ponte or Ponte()
-            ponte.chamar({"acao": "pedir", "id": numero, "dados": cifrar(corpo, chaves["cifra"])})
+            dados = cifrar(corpo, chaves["cifra"])
+            with self._ordem:
+                if fim.is_set():
+                    return                             # já respondido na janela
+                pediu = True
+                ponte.chamar({"acao": "pedir", "id": numero, "dados": dados})
             self._dizer(AVISO_ENVIADO)
             self._esperar(ponte, numero, responder, fim)
         except ErroCelular as erro:
@@ -146,7 +153,7 @@ class Mensageiro:
         except Exception as erro:                      # nunca derruba o QUANTUM; a janela continua valendo
             self._dizer(AVISO_FALHOU % type(erro).__name__)
         finally:
-            if numero is not None:
+            if pediu:
                 try:
                     (self._ponte or Ponte()).chamar({"acao": "retirar", "id": numero})
                 except Exception:

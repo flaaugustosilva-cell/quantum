@@ -106,8 +106,11 @@ class Executor:
         try:
             categoria = self.delegacoes.usar(ferramenta)
             if categoria is not None:
+                # Levanta se a auditoria falhar: sem registro, a pergunta vai ao Flavio.
                 self._registrar_guardiao("delegacao_usada", {"ferramenta": ferramenta, "categoria": categoria,
                                                                "codigo": codigo})
+                if not self.delegacoes.no_prazo(categoria):
+                    return None                      # venceu ou foi retirada enquanto era gravada
             return categoria
         except Exception:
             return None                              # falha fechada: a pergunta vai ao Flavio
@@ -210,6 +213,8 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
     def comando(linha):
         if linha.casefold().split() == ["conferir", "auditoria"]:
             return A.texto_da_conferencia(guardiao.auditoria.conferir())
+        if guardiao.freio.is_set() and linha.casefold().split()[:1] == ["delegar"]:
+            return "Freio acionado: nada pode ser delegado. Feche e abra o guardião."
         return D.interpretar_comando(linha, executor.delegacoes, registrar)
     terminal.ao_comando = comando
     # 22i: só no guardião isolado, onde a conta do Flavio não consegue trocar a chave do celular.

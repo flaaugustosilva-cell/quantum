@@ -27,6 +27,7 @@ class _Pergunta:
         self.pronta = threading.Event()
         self.resposta = ""
         self.mostrada_em = None
+        self.limite = None              # depois deste instante nenhuma resposta vale
 
 
 class Terminal:
@@ -77,11 +78,12 @@ class Terminal:
                 return ""
             pergunta.mostrada_em = self._relogio()
             self.escrever(self.AVISO_RESPONDA)
-            limite = None if tempo is None else self._relogio() + tempo
+            if tempo is not None:
+                pergunta.limite = self._relogio() + tempo
             self._no_celular("abrir", texto, lambda valor: self._responder_do_celular(pergunta, valor))
             while not pergunta.pronta.wait(INTERVALO_S):
                 self._no_celular("tique")
-                if limite is not None and self._relogio() >= limite:
+                if pergunta.limite is not None and self._relogio() >= pergunta.limite:
                     self.escrever("Pergunta retirada (sem resposta a tempo): nada foi aprovado.")
                     return ""
                 if cancelado.is_set() or self._encerrado.is_set():
@@ -104,26 +106,28 @@ class Terminal:
             except Exception:
                 pass
 
-    def _fechar_pergunta(self, pergunta, valor):
-        """Primeira resposta vale; a segunda (janela e celular ao mesmo tempo) é ignorada."""
-        with self._trava:
-            if self._pergunta is not pergunta or pergunta.pronta.is_set():
-                return False
-            pergunta.resposta = valor
-            pergunta.pronta.set()
-            return True
-
     def _responder_do_celular(self, pergunta, valor):
         if not self._fechar_pergunta(pergunta, valor):
             return False
         self.escrever("Autorizado pelo celular, com a digital." if valor else "Recusado pelo celular.")
         return True
 
+    def _fechar_pergunta(self, pergunta, valor):
+        """A primeira resposta dada no prazo vale; as outras não mudam nada. Devolve se valeu."""
+        with self._trava:
+            if pergunta is None or self._pergunta is not pergunta or pergunta.pronta.is_set():
+                return False
+            if valor and pergunta.limite is not None and self._relogio() >= pergunta.limite:
+                return False
+            pergunta.resposta = valor
+            pergunta.pronta.set()
+            return True
+
     def cancelar_pergunta(self):
         """No freio: a pergunta aberta vira recusa."""
         with self._trava:
             pergunta = self._pergunta
-        if pergunta is not None and self._fechar_pergunta(pergunta, ""):
+        if self._fechar_pergunta(pergunta, ""):
             self.escrever("Pergunta retirada (freio): nada foi aprovado.")
 
     # ------------------------------------------------------------------ fio principal

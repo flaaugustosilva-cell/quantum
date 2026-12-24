@@ -91,7 +91,7 @@ class Celular:
     def tique(self):
         """Manda o pedido, e de novo com outro número quando o anterior vence."""
         with self._trava:
-            if self._pedido is None or (self._numero is not None and self._relogio() < self._fim):
+            if self._pedido is None or self._tentativas >= MAX_TENTATIVAS or (self._numero is not None and self._relogio() < self._fim):
                 return
             numero = secrets.token_hex(16)
             corpo = json.dumps({"v": VERSAO, "n": numero, "ate": int(self._hora() + VALIDADE_S),
@@ -133,4 +133,7 @@ class Celular:
         # Sem o registro na auditoria, a autorização não vale.
         if not self._registrar("celular_recusou" if valor == "" else "celular_autorizou", {"numero": numero}) and valor:
             valor = ""
-        return bool(responder(valor))
+        valeu = bool(responder(valor))
+        if not valeu:                            # a janela respondeu antes, ou o prazo da pergunta acabou
+            self._registrar("celular_ignorado", {"numero": numero})
+        return valeu

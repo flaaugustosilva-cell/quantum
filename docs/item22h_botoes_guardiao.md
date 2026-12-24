@@ -24,6 +24,16 @@ botão entrega ao portão a mesma resposta que o Flavio digitaria.
 2. Todas as linhas foram mostradas. Pedido comprido só libera depois de descer até o fim, com o mouse, sem pular nenhuma.
 3. A janela está parada, inteira na tela e sem outra por cima (texto e botões) há 1,2 segundo. Clicar antes recomeça a espera.
 
+**Mais firme desde a revisão externa (22j, 24/12/2026):**
+- O clique vale para o que estava na tela na hora em que foi dado. Se ficou na fila enquanto a janela estava ocupada, não vale para um
+  pedido que apareceu depois. A espera de 1,2 s conta do fim do desenho.
+- Cada letra do texto precisa estar descoberta, não só três pontos por linha.
+- Cada parte de um texto comprido só conta como vista depois de meio segundo parada na tela; antes disso, a janela não desce.
+- **PARAR TUDO** vale já no aperto, mesmo que um pedido chegue antes de soltar o botão.
+- Botão cuja legenda não pôde ser desenhada não autoriza.
+- Espaço especial, caractere invisível e acento solto aparecem como código, e espaços repetidos não são juntados.
+- Resposta depois do prazo, ou que não pôde ser registrada na auditoria, não vale. Delegar com o freio acionado é recusado.
+
 Recusar, parar, retirar delegações e fechar aceitam qualquer clique, porque só tiram permissão.
 Pergunta que o guardião não reconhece, janela que não abre ou falha de desenho: nada é autorizado.
 
@@ -31,7 +41,10 @@ Pergunta que o guardião não reconhece, janela que não abre ou falha de desenh
 
 - Um programa malicioso pode cobrir ou imitar a tela para enganar quem lê. A janela refaz o desenho a cada segundo e confere se está
   na frente, mas não vê uma camada transparente por cima.
-- Um programa com poder de administrador pode instalar um mouse falso ou se passar por ferramenta de acessibilidade do Windows.
+- Um programa com poder de administrador pode instalar um mouse falso ou se passar por ferramenta de acessibilidade do Windows. Uma dessas
+  ferramentas já instalada (com a permissão UIAccess, como o teclado virtual) também é vista pelo Windows como aparelho de verdade: a
+  função usada não separa os dois casos.
+- Letras parecidas de alfabetos diferentes continuam parecidas na tela.
 - Quem já roda na conta do Flavio continua podendo agir **fora** do guardião (abrir programas, clicar em outras janelas).
 - Enquanto a janela é arrastada, ela não responde: nem **PARAR TUDO**. O `Parar` do QUANTUM continua valendo.
 - "Teclas do mouse" (acessibilidade do Windows): no teste, teclas simuladas não moveram o ponteiro, então não deu para saber que origem o

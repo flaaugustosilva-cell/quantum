@@ -39,10 +39,10 @@ FIXAS = {
     'Propõe melhorias para você.': 'propor melhorias',
     'O áudio do computador parou de funcionar.': 'audio',
     'Procura na internet energia escura.': 'pesquisar energia escura',
-    'Procura na Wikipédia sobre Marie Curie.': 'wikipedia Marie Curie',
+    'O que a Wikipédia diz sobre Marie Curie?': 'wikipedia Marie Curie',
     'Fala da falha CVE-2021-44228.': 'cve CVE-2021-44228',
     'Lê o link https://exemplo.com/a2': 'ler https://exemplo.com/a2',
-    'Confere o arquivo boleto.pdf da pasta Downloads.': 'conferir arquivo boleto.pdf',
+    'Confere o arquivo boleto17.pdf da pasta Downloads.': 'conferir arquivo boleto17.pdf',
     'Busca nas experiências sobre impressora.': 'buscar experiencia impressora',
 }
 

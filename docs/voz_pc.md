@@ -15,9 +15,11 @@ o que for dito é descartado. Uma gravação dizendo "sim" não aprova nada.
 |---|---|
 | Modo local | vai direto |
 | Modo nuvem, Groq ou automático | para no campo de texto e espera o clique em Enviar |
-| `usar…`, `verificar…`, `agir liberar`, `sair`, "meu nome é…" | espera o clique, em qualquer modo |
+| `usar…`, `verificar…`, `planejar` ou `pensar ligado/desligado`, `limpar fontes`, `corrigir rota`, `agir liberar`, `sair`, "meu nome é…" | espera o clique, em qualquer modo |
 | Já há texto digitado no campo | junta ao texto e espera o clique |
 | "parar", "pare de ouvir" | desliga o microfone (o freio continua no botão Parar) |
+
+Uma pausa de 1 segundo encerra a frase. Uma frase ouvida enquanto você digita não entra no campo. O botão Parar também desliga o microfone.
 
 Desliga sozinho com 2 minutos de silêncio ou de pausa, e com 15 minutos sem clique ou tecla na janela, como no celular.
 
@@ -26,6 +28,9 @@ Desliga sozinho com 2 minutos de silêncio ou de pausa, e com 15 minutos sem cli
 O som fica só na memória, até a frase terminar. Nada é gravado e nada sai do PC. O texto segue as regras do texto digitado,
 inclusive a memória da conversa. Diferença para o celular: lá, a pergunta falada vai direto para a IA na internet; aqui, fora do modo local, espera
 o clique, porque o microfone pode ouvir a conversa de outra pessoa.
+
+**Limite:** coberta por outra janela, ou com a tela travada (Win+L), a janela continua ouvindo até um desses prazos. Só minimizada ela pausa.
+Quem estiver perto pode fazer um pedido por voz, mas não consegue aprovar nada. Clique em Parar de ouvir antes de sair de perto.
 
 ## Escolha do reconhecedor
 

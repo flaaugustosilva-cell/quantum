@@ -96,7 +96,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
 - **Comando de voz (24/12/2026):** o botão Falar da janela abre o microfone; cada frase vira texto NESTE computador e entra como pedido
   novo, igual ao digitado. O som não é gravado nem sai do PC. **A voz nunca autoriza:** com o QUANTUM trabalhando, uma pergunta ou
   autorização esperando ou a janela minimizada, o microfone fecha e o que foi dito é descartado. No modo local a frase vai direto; fora dele, e
-  para `usar`, `verificar`, `agir liberar`, `sair` e a frase que diz o nome, ela para no campo de texto e espera o clique em Enviar. Desliga com o
+  para `usar`, `verificar`, `planejar`/`pensar` ligado ou desligado, `limpar fontes`, `corrigir rota`, `agir liberar`, `sair` e a frase que diz o nome, ela para no campo de texto e espera o clique em Enviar. Desliga com o
   botão, dizendo "parar", com 2 minutos de silêncio ou pausa e com 15 minutos sem clique ou tecla na janela. O freio continua no
   botão Parar. É opcional: `ferramentas/instalar-voz.ps1`. Desenho: `docs/voz_pc.md`.
 - **Sempre disponível (T32, v1.50.0):** `pythonw.exe janela.py --sempre` abre a mesma janela da T30 fase 2 (aprovações na janela de

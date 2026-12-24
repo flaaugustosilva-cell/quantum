@@ -326,6 +326,10 @@ class Controlador:
         self._entrada.put(texto)
         return True
 
+    def enviar_pedido_novo(self, texto):
+        """Só para a voz: igual ao `enviar`, mas nunca responde a nada, nem a pergunta de conversa."""
+        return self.canal.pendente() is None and self.enviar(texto)
+
     def responder(self, identificador, texto, tipo=None):
         """Resposta a uma pergunta pelo identificador dela (descartada se não for a que espera)."""
         return self.canal.responder(identificador, texto, tipo)
@@ -452,7 +456,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         "fechar": False, "pediu_fechar": False,
         "pergunta": None, "prompt": "", "liberar_em": 0.0,
         "aprovacao": None, "temporizadores": set(), "ultima_tecla": 0.0,
-        "sempre": bool(sempre), "falhou": False, "ouvinte": None, "da_voz": "",
+        "sempre": bool(sempre), "falhou": False, "ouvinte": None, "ouvinte_antigo": None, "da_voz": "",
     }
 
     def depois(ms, funcao):
@@ -476,7 +480,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             estado["temporizadores"].clear()
             if estado["ouvinte"] is not None:
                 estado["ouvinte"].desligar()  # solta o microfone
-                estado["ouvinte"] = None
+                estado["ouvinte"], estado["ouvinte_antigo"] = None, estado["ouvinte"]
 
     def inserir(widget, texto, estrito=False):
         """Põe texto puro no widget (o Tk não interpreta HTML). Com `estrito`, o texto
@@ -522,6 +526,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if (evento.widget is raiz and estado["sempre"] and controlador.parado_ha_muito()
                 and not controlador.ocupado and estado["pergunta"] is None
                 and estado["aprovacao"] is None):
+            if campo.get() == estado["da_voz"]:
+                campo.delete(0, "end")  # frase ouvida e nunca enviada
             modo = controlador.modo_atual()
             volta = "" if modo == "local" else " Volta ao local na próxima mensagem."
             limpar_tela(
@@ -689,6 +695,10 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if ouvinte is not None:
             calar(voz.MSG_DESLIGADO)
             return
+        antigo = estado["ouvinte_antigo"]
+        if antigo is not None and antigo.vivo():  # dois modelos ao mesmo tempo pesariam na memória
+            mostrar("🎤 Ainda estou desligando a escuta anterior. Clique em Falar de novo daqui a pouco.\n")
+            return
         ouvinte = criar_ouvinte(lambda *aviso: controlador.saida.put(("voz", *aviso)))
         estado["ouvinte"] = ouvinte
         botao_falar.config(text="Parar de ouvir")
@@ -700,7 +710,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         ouvinte = estado["ouvinte"]
         if ouvinte is None:
             return
-        estado["ouvinte"] = None
+        estado["ouvinte"], estado["ouvinte_antigo"] = None, ouvinte
         ouvinte.desligar()
         botao_falar.config(text="Falar")
         rotulo_voz.pack_forget()
@@ -728,8 +738,11 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if para_onde == voz.DIRETO and not escrito:
             mostrar(f"Você (voz): {texto}\n")
             controlador.conferir_guardiao()
-            controlador.enviar(texto)
+            controlador.enviar_pedido_novo(texto)
             ajustar_botao()
+            return
+        if time.monotonic() - estado["ultima_tecla"] < atraso_armar_ms / 1000:
+            mostrar(f"🎤 Você estava digitando, então não juntei o que ouvi: {texto}\n")
             return
         # Espera o clique. Uma frase nova troca a falada antes; o que foi digitado à mão nunca é apagado.
         if escrito and escrito != estado["da_voz"]:
@@ -737,6 +750,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         campo.delete(0, "end")
         campo.insert(0, texto)
         estado["da_voz"] = texto
+        # Um Enter ou clique já a caminho era para o texto de antes: não leva a frase ouvida junto.
+        estado["liberar_em"] = time.monotonic() + atraso_armar_ms / 1000
         mostrar("🎤 A frase está no campo de texto. Confira e clique em Enviar.\n")
 
     def cuidar_da_voz():
@@ -767,6 +782,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             return
         if not texto.strip() or controlador.ocupado:
             return
+        if texto == estado["da_voz"] and time.monotonic() < estado["liberar_em"]:
+            return  # a frase ouvida acabou de entrar no campo: o texto fica lá
         if not controlador.texto_valido(texto):
             mostrar("⚠ Texto com quebra de linha ou caractere invisível não foi enviado.\n")
             return
@@ -777,6 +794,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         ajustar_botao()
 
     def parar():
+        calar(voz.MSG_DESLIGADO)
         if controlador.pergunta_pendente is not None:
             mostrar("⚠ Parar: o pedido que esperava foi recusado, e tudo será recusado até reiniciar.\n")
         elif controlador.ocupado:
@@ -917,6 +935,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             falar=botao_falar, rotulo_voz=rotulo_voz,
         ))
     raiz.mainloop()
+    if estado["ouvinte_antigo"] is not None:
+        estado["ouvinte_antigo"].aguardar_fim(2)
 
 
 USO = "Uso: python janela.py [--terminal | --sempre]"

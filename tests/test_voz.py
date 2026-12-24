@@ -6,6 +6,7 @@ import hashlib
 import inspect
 import re
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -56,8 +57,11 @@ class TestDestino(unittest.TestCase):
 
     def test_o_que_muda_configuracao_ou_fecha_espera_o_clique(self):
         for frase in ("usar nuvem", "Usar em nuvem", "usar groq", "usar automatico", "usar modelo x", "agir liberar",
-                      "verificar ligado", "Sair"):
+                      "verificar ligado", "Sair", "planejar ligado", "pensar desligado", "limpar fontes",
+                      "corrigir rota nuvem"):
             self.assertEqual(voz.destino(frase, True), voz.CAMPO, frase)
+        for frase in ("Pensar sobre física é útil?", "saída de emergência"):
+            self.assertEqual(voz.destino(frase, True), voz.DIRETO, frase)
         self.assertEqual(voz.destino("Meu nome é Ana", True, muda_nome=True), voz.CAMPO)
 
     def test_parar_desliga_o_microfone_em_qualquer_modo(self):
@@ -259,7 +263,7 @@ class TestCodigo(unittest.TestCase):
                 importados |= {a.name for a in no.names}
             elif isinstance(no, ast.ImportFrom):
                 importados.add(no.module)
-        self.assertEqual(importados, {"array", "difflib", "hashlib", "os", "queue", "threading", "time", "comandos",
+        self.assertEqual(importados, {"array", "difflib", "hashlib", "os", "queue", "re", "threading", "time", "comandos",
                                       "sherpa_onnx", "sounddevice"})
         abre = [no for no in ast.walk(arvore) if isinstance(no, ast.Call) and getattr(no.func, "id", "") == "open"]
         self.assertEqual([a.args[1].value for a in abre], ["rb"])
@@ -275,14 +279,14 @@ class TestCodigo(unittest.TestCase):
         def visitar(no, atual=None):
             if isinstance(no, ast.FunctionDef):
                 atual = no.name
-            if isinstance(no, ast.Attribute) and no.attr in ("responder", "recusar_pendente", "parar", "enviar"):
+            if isinstance(no, ast.Attribute) and no.attr in ("responder", "recusar_pendente", "parar", "enviar", "enviar_pedido_novo"):
                 donos.setdefault(atual, set()).add(no.attr)
             for filho in ast.iter_child_nodes(no):
                 visitar(filho, atual)
         visitar(ast.parse(inspect.getsource(janela)))
         for funcao in ("falar", "calar", "ao_ouvir", "cuidar_da_voz", "pode_ouvir"):
             self.assertNotIn(funcao, donos)
-        self.assertEqual(donos["tratar_frase"], {"enviar"})
+        self.assertEqual(donos["tratar_frase"], {"enviar_pedido_novo"})
 
 
 class TestModoLocal(unittest.TestCase):
@@ -321,6 +325,7 @@ class NucleoFalado:
 
 class OuvinteFalso:
     ultimo = None
+    preso = False
 
     def __init__(self, avisar):
         self.avisar, self.ligado, self.pode, self.toques = avisar, False, None, 0
@@ -334,6 +339,12 @@ class OuvinteFalso:
 
     def permitir(self, pode):
         self.pode = pode
+
+    def vivo(self):
+        return self.preso
+
+    def aguardar_fim(self, prazo):
+        self.esperou = prazo
 
     def tocou(self):
         self.toques += 1
@@ -372,7 +383,7 @@ class TestBotaoFalar(unittest.TestCase):
                     w.raiz.after(10, seguir, proxima)
             seguir()
 
-        janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, atraso_armar_ms=20,
+        janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, atraso_armar_ms=200,
                             criar_ouvinte=OuvinteFalso)
         if falha:
             raise falha[0]
@@ -401,7 +412,10 @@ class TestBotaoFalar(unittest.TestCase):
             w.campo.insert("end", " azul")  # digitado à mão nunca é apagado
             o.disse("no céu")
             yield lambda: w.campo.get() == "Explique a luz azul no céu"
+            w.enviar.invoke()  # um Enter que já vinha a caminho não leva a frase recém-ouvida
             self.assertEqual(NucleoFalado.recebidos, [])
+            self.assertEqual(w.campo.get(), "Explique a luz azul no céu")
+            yield lambda: time.monotonic() > w.estado["liberar_em"]
             w.enviar.invoke()
             yield lambda: NucleoFalado.recebidos == ["Explique a luz azul no céu"]
         self.rodar(roteiro, modo="groq")
@@ -414,6 +428,47 @@ class TestBotaoFalar(unittest.TestCase):
             yield lambda: w.campo.get() == "rascunho sistema"
             self.assertEqual(NucleoFalado.recebidos, [])
         self.rodar(roteiro)
+
+    def test_frase_ouvida_enquanto_ele_digita_nao_entra_no_campo(self):
+        def roteiro(w):
+            w.falar.invoke()
+            w.campo.insert(0, "meu texto")
+            w.estado["ultima_tecla"] = time.monotonic()
+            OuvinteFalso.ultimo.disse("conversa de outra pessoa")
+            yield lambda: "não juntei" in w.tela.get("1.0", "end")
+            self.assertEqual(w.campo.get(), "meu texto")
+        self.rodar(roteiro, modo="groq")
+
+    def test_botao_parar_tambem_solta_o_microfone(self):
+        def roteiro(w):
+            w.falar.invoke()
+            w.parar.invoke()
+            self.assertFalse(OuvinteFalso.ultimo.ligado)
+            yield lambda: NucleoFalado.recebidos == ["parar"]
+        self.rodar(roteiro)
+
+    def test_nao_abre_duas_escutas_ao_mesmo_tempo(self):
+        def roteiro(w):
+            w.falar.invoke()
+            primeiro = OuvinteFalso.ultimo
+            primeiro.preso = True
+            w.falar.invoke()
+            w.falar.invoke()
+            self.assertIs(OuvinteFalso.ultimo, primeiro)
+            self.assertEqual(w.falar["text"], "Falar")
+            primeiro.preso = False
+            w.falar.invoke()
+            self.assertIsNot(OuvinteFalso.ultimo, primeiro)
+            yield lambda: True
+        self.rodar(roteiro)
+        self.assertEqual(OuvinteFalso.ultimo.esperou, 2)
+
+    def test_pedido_novo_nunca_responde_pergunta_pendente(self):
+        controlador = janela.Controlador(main.CanalColetor(), perguntas_na_janela=True)
+        controlador._pendentes = 0
+        controlador.canal._pendente = janela._Pendente("pergunta")
+        self.assertFalse(controlador.enviar_pedido_novo("sim"))
+        self.assertIsNotNone(controlador.pergunta_pendente)
 
     def test_sim_falado_nao_responde_pergunta_nem_autorizacao(self):
         for pedido in ("perguntar", "autorizar"):

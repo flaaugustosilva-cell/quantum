@@ -19,6 +19,7 @@ import difflib
 import hashlib
 import os
 import queue
+import re
 import threading
 import time
 
@@ -32,13 +33,13 @@ MUDO_S = 6  # só zeros: o Windows bloqueou o microfone ou ele está mudo
 MAX_FALA_S = 20
 
 # Nome do arquivo -> SHA-256. O instalador usa a mesma lista (um teste confere).
-ARQUIVOS = dict((
-    ("encoder.int8.onnx", "6765b0fbe07f9912b8cc6d330c6cf6a7f98473b08df4d6054c43295da9b48d69"),
-    ("decoder.int8.onnx", "cbb4384f315043caec22a44e76739cd727a24ff61e0045f9cacf42e4f5e937f6"),
-    ("joiner.int8.onnx", "443a0a9422bf0f679d74d5b22f1f6bd7f3ffef22b9fb621eadf27a6b6c45b812"),
-    ("tokens.txt", "c79cd022b6b04e090901e1acce380ad9476bb6a3694112199b835256bb079b9b"),
-    ("silero_vad.onnx", "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"),
-))
+ARQUIVOS = {
+    "encoder.int8.onnx": "6765b0fbe07f9912b8cc6d330c6cf6a7f98473b08df4d6054c43295da9b48d69",
+    "decoder.int8.onnx": "cbb4384f315043caec22a44e76739cd727a24ff61e0045f9cacf42e4f5e937f6",
+    "joiner.int8.onnx": "443a0a9422bf0f679d74d5b22f1f6bd7f3ffef22b9fb621eadf27a6b6c45b812",
+    "simbolos.txt": "c79cd022b6b04e090901e1acce380ad9476bb6a3694112199b835256bb079b9b",
+    "silero_vad.onnx": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+}
 
 MSG_FALTA = (
     "O comando de voz ainda não foi instalado neste computador. Para instalar, rode "
@@ -49,7 +50,8 @@ MSG_ALTERADO = (
     "Rode ferramentas\\instalar-voz.ps1 de novo."
 )
 MSG_SEM_MICROFONE = (
-    "Não consegui abrir o microfone. Confira em Configurações > Sistema > Som se ele aparece como entrada."
+    "Não consegui abrir o microfone. Confira em Configurações > Sistema > Som se ele aparece como entrada. "
+    "Se você acabou de ligar o microfone, feche e abra o QUANTUM."
 )
 MSG_MUDO = (
     "O microfone está ligado, mas só chega silêncio total. Confira se ele não está mudo e se o Windows permite o uso: "
@@ -70,8 +72,10 @@ _FRASES_PARAR = frozenset({
     "parar", "para", "pare", "parar de ouvir", "pare de ouvir", "para de ouvir",
     "parar de escutar", "pare de escutar", "desligar microfone", "desligar o microfone", "desligue o microfone",
 })
-# Mudam para onde o texto vai, ampliam o que se aceita ou fecham o programa: esperam o clique em Enviar.
-_ESPERAM_CLIQUE = ("usar", "verificar", "agir liberar", "sair")
+# Mudam para onde o texto vai ou uma configuração, apagam, gravam um registro ou fecham o programa: esperam o clique.
+_ESPERAM_CLIQUE = re.compile(
+    r"(?:usar|verificar|agir liberar|corrigir rota|limpar fontes)\b.*|(?:planejar|pensar)\s+(?:des)?ligad.*|sair"
+)
 _COMO_SOA = {"estatus": "status"}
 # Os que valem sem complemento: "audio [explicar]" entra como "audio".
 _COMANDOS_FIXOS = tuple(nome.split(" [")[0] for nome, _ in COMANDOS if "<" not in nome.split(" [")[0])
@@ -114,7 +118,7 @@ def destino(texto, modo_local, muda_nome=False):
         return PARAR_DE_OUVIR
     if modo_local is not True:
         return CAMPO
-    if any(simples == p or simples.startswith(p + " ") for p in _ESPERAM_CLIQUE):
+    if _ESPERAM_CLIQUE.fullmatch(simples):
         return CAMPO
     if muda_nome:
         return CAMPO  # um nome ouvido errado ficaria guardado
@@ -150,7 +154,7 @@ class Reconhecedor:
         try:
             self._modelo = sherpa_onnx.OfflineRecognizer.from_transducer(
                 caminho["encoder.int8.onnx"], caminho["decoder.int8.onnx"], caminho["joiner.int8.onnx"],
-                caminho["tokens.txt"], num_threads=2, model_type="nemo_transducer",
+                caminho["simbolos.txt"], num_threads=2, model_type="nemo_transducer",
             )
             config = sherpa_onnx.VadModelConfig()
             config.silero_vad.model = caminho["silero_vad.onnx"]
@@ -246,6 +250,10 @@ class Ouvinte:
 
     def aguardar_fim(self, prazo=None):
         self._fio.join(prazo)
+
+    def vivo(self):
+        """O fio ainda está soltando o microfone e o modelo?"""
+        return self._fio.is_alive()
 
     def permitir(self, pode):
         """A janela diz, o tempo todo, se a fala de agora é para o QUANTUM."""

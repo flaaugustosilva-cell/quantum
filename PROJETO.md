@@ -121,6 +121,9 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - `criar nota` (T29): `alteracao_reversivel`, `sim` digitado, `O_EXCL`, só em `notas/`, `desfazer` só da mesma sessão ou, no guardião isolado, dos recibos gravados por ele (22d).
 - `checar link` (T31 L1), `seguranca` e `conferir arquivo` (T31 L2): só leitura local, sem rede nem modelo;
   só alertam, nunca dizem "seguro"; o `conferir arquivo` nunca mostra o conteúdo.
+- Guardião por botão (22h): na janela do guardião, `s`, `sim` e a frase (dois botões) são dados por botão; só autoriza clique que o Windows
+  diz vir de um aparelho de verdade, nunca clique simulado, mensagem de programa ou teclado. `ctypes` em `guardiao/janela_windows.py` é exceção
+  fechada (só a própria janela).
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa
   nunca responde ao portão. `--sempre` (T32): nada roda sozinho, só o ramo `main` inicia, uma instância por pasta.
 - Esses comandos ficam fora do planejador, da A2 e do modo automático, salvo o que o texto de cada um disser (`auditar codigo` está no catálogo do planejador).

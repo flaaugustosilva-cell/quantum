@@ -678,6 +678,19 @@ _CTYPES_FUNCOES_NOMES = frozenset({"UiaNodeFromHandle", "UiaFind", "UiaNodeRelea
 _CTYPES_FUNCOES_TABELA = frozenset({
     "SafeArrayGetDim", "SafeArrayGetUBound", "SafeArrayGetElement", "SafeArrayDestroy", "VariantClear",
 })
+# Botões do guardião (24/12/2026; pedido do Flavio): `guardiao/janela_windows.py` cria, desenha e lê a própria janela.
+# A lista não tem nada que aperte tecla ou mouse, leia o teclado ou ponha gancho. Que `SetWindowPos`, `ShowWindow` e
+# `DestroyWindow` só recebam a própria janela quem confere é `tests/test_022h_botoes.py`.
+_CTYPES_FUNCOES_JANELA = frozenset({
+    "SetProcessDPIAware", "GetSystemMetrics", "CreateWindowExW", "DestroyWindow", "IsWindow", "IsIconic", "ShowWindow",
+    "SetWindowPos", "GetWindowRect", "GetClientRect", "ClientToScreen", "WindowFromPoint", "SetTimer", "GetMessageW",
+    "DispatchMessageW", "GetCurrentInputMessageSource", "BeginPaint", "EndPaint", "GetDC", "ReleaseDC",
+    "FillRect", "DrawTextW", "MessageBeep", "FlashWindow",
+})
+_CTYPES_FUNCOES_DESENHO = frozenset({
+    "GetDeviceCaps", "CreateFontW", "CreateSolidBrush", "CreateCompatibleDC", "CreateCompatibleBitmap", "SelectObject",
+    "DeleteObject", "DeleteDC", "BitBlt", "SetTextColor", "SetBkMode", "TextOutW", "GetTextExtentPoint32W",
+})
 _ACESSO_CONSULTA_LIMITADA = 0x1000
 # arquivo -> {biblioteca: funções permitidas}
 _CTYPES_PERMITIDO = {
@@ -685,13 +698,14 @@ _CTYPES_PERMITIDO = {
     "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA, "kernel32": _CTYPES_FUNCOES_PROCESSO},
     "botoes_tela.py": {"uiautomationcore": _CTYPES_FUNCOES_NOMES, "oleaut32": _CTYPES_FUNCOES_TABELA,
                        "kernel32": frozenset({"lstrcpynW"})},
+    "guardiao/janela_windows.py": {"user32": _CTYPES_FUNCOES_JANELA, "gdi32": _CTYPES_FUNCOES_DESENHO},
 }
 # `addressof` só dá o endereço de um buffer nosso; ler um endereço qualquer (`string_at`, `from_address`) segue proibido.
 _CTYPES_LE_ENDERECO = frozenset({"from_address", "from_buffer", "from_buffer_copy", "from_param", "in_dll"})
 _CTYPES_ATRIBUTOS_EXTRAS = {"botoes_tela.py": frozenset({"addressof"})}
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
-_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT"})
+_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT", "MSG", "SIZE"})
 
 
 def _so_ctypes_estreito(texto, memoria, relativo):

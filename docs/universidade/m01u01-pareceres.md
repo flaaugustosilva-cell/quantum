@@ -384,3 +384,15 @@ dele**. Esta seção substitui as propostas de texto das seções 16 e 18 (E5, c
 
 **Limites.** Se a pessoa marca "Não retive" nos 30 dias, a repetição usa o mesmo caso, com o resultado já visto. Dois avaliadores
 ainda não aplicaram os critérios às mesmas respostas; a concordância não foi medida. As versões anteriores estão em `testes/versoes/`.
+
+## 20. A aula que também serve à TEIA (24/12/2026)
+
+Pedido do Flavio: "Ajuste o módulo 1 unidade 1 para ajudar no desenvolvimento de aprendizagem da Teia". Leitura adotada: a aula continua
+sendo dele; só entrou nela o que também o ajuda. Textos em teste, **sem o aceite dele**.
+
+- **Na aula:** quatro contraexemplos (inferência, observação, atenção, experiência anterior), mostrados depois da resposta.
+- **Extra opcional "A mesma pista, outra causa":** a mesma frase em duas situações, um detalhe que troca a causa, como conferir e uma
+  pista do próprio aluno. Não entra na conta das etapas nem dá domínio. O registro continua sendo `@v5`.
+- **Para a TEIA:** `docs/universidade/teia/` traz o treino, as regras bobas testadas e os limites. A prova fica fora do repositório.
+- **Respostas do Flavio:** continuam só no aparelho dele e não entram no treino.
+- **Não feito:** a TEIA não treinou com este material; isso precisa da autorização dele.

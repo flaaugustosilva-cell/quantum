@@ -61,6 +61,7 @@ IDs de etapas, campos e itens não mudam depois de usados: as respostas salvas n
 |---|---|---|
 | `opcional: true` | campo | Não é exigido para marcar a etapa como feita |
 | `blocos` | etapa `registro` | `[{ id, titulo, texto: [parágrafos], campos }]`: abre um bloco por vez, depois da resposta do anterior |
+| `contraste` | bloco | `{ ideia, sim, nao, porque }`: exemplo, contraexemplo e motivo; só aparece depois de responder ao bloco |
 | `consulta` | etapa | `[{ id, titulo, texto?, tabela?: { cab, linhas }, fluxo?: [[de, para]] }]`: material "Para consultar" |
 | `pistas` | etapa (nunca na `avaliacao`) | Pistas graduais; cada uma aberta vira ajuda registrada ("Pista do app") |
 | `retornoAoFinal`, `depois`, `camposDepois` | etapa `classificar` | Retorno só depois de todas as escolhas; `campos` da etapa vêm antes e travam as escolhas |

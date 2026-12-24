@@ -243,3 +243,26 @@ test('Revisar: cartão novo só até a unidade em estudo; cartão já visto e au
     return { n, max: possiveis + devidos, devidos, comFiltro: +document.querySelector('.es-card .es-muted').textContent.match(/\d+/)[0] }; });
   assert.ok(r.n <= r.max && r.n >= r.devidos, JSON.stringify(r)); assert.ok(r.comFiltro > 0);
 }));
+
+test('Aula com exemplo e contraexemplo só depois da resposta; extra "A mesma pista, outra causa" do começo ao fim', () => {
+  const ini = JSON.parse(JSON.stringify(FICTICIOS)), f = { feito: '2000-01-03' };
+  ini.up_universidade_v1.percursoPiloto = { 'M01.U01@v5': { passos: { 'u01-comeco': f, 'u01-relato-causa': f, 'u01-fontes': f, 'u01-laboratorio': f, 'u01-sintese': f }, respostas: {}, escolhas: {}, ajudas: [] } };
+  return comApp(ini, async p => {
+    const responder = async (s, it) => { const v = await p.evaluate(([s, it]) => window.UPPercurso.itensDe([].concat(window.UP_PERCURSOS[0].passos, window.UP_PERCURSOS[0].aprofundamento).find(x => x.id === s)).find(x => x.id === it).certo, [s, it]);
+      await p.click(`[data-es="pc-escolher"][data-v="${s}:${it}"][data-o="${v}"]`); };
+    await p.evaluate(() => window.__universidade.irPara('percurso')); await p.click('.tl-nos [data-p="u01-aula"]');
+    assert.equal(await p.locator('.pc-contraste').count(), 0, 'o contraexemplo não aparece antes da resposta');
+    const daAula = await p.evaluate(() => window.UP_PERCURSOS[0].passos[1].blocos[0].itens.map(x => x.id));
+    for (const it of daAula) await responder('u01-aula', it);
+    assert.match(await p.textContent('.pc-contraste'), /Não é/); await larguraOk(p, 'contraexemplo');
+    await p.evaluate(() => { const U = window.__universidade, r = U.S.percursoPiloto['M01.U01@v5']; r.passos['u01-aula'] = { feito: '2000-01-03' }; U.irPara('percurso'); });
+    if (await p.locator('.pc-passo').count()) await p.click('[data-es="pc-voltar"]');
+    await p.evaluate(() => document.querySelectorAll('.tl-caminho details').forEach(d => { d.open = true; }));
+    await p.click('.pc-ap [data-p="u01-ap-causas"]');
+    assert.equal(await passo(p), 'u01-ap-causas');
+    for (const bloco of [['i1', 'i2'], ['i3', 'i4'], ['i5']]) { for (const it of bloco) await responder('u01-ap-causas', it); await larguraOk(p, 'extra'); await p.click('[data-es="pc-bloco"]'); }
+    await guardar(p, 'u01-ap-causas', 'duas-causas'); await p.click('[data-es="pc-feito"]');
+    const r = (await estado(p)).percursoPiloto['M01.U01@v5'];
+    assert.ok(r.passos['u01-ap-causas'].feito); assert.deepEqual(r.aval, {}, 'o extra não dá domínio');
+  });
+});

@@ -5,6 +5,7 @@
 // 23/12/2026, depois de conferir a pesquisa: "dica" própria na segunda tentativa. Perguntas, opções e respostas não mudaram, por isso
 // a versão continua 5 e nenhum registro se perde.
 // 24/12/2026: casos escritos nas revisões de 7 e 30 dias e critério por objetivo (pareceres, seção 19). Esperam o aceite do Flavio.
+// 24/12/2026: contraexemplos na aula e o extra "A mesma pista, outra causa", que também servem à TEIA (pareceres, seção 20).
 // No registro do aparelho a v3.2 é "versao": 5 (o campo é sempre inteiro); "rotulo" é o nome que aparece na tela.
 // As versões anteriores estão em testes/versoes/; os registros da anteriores continuam em percursoPiloto["M01.U01@vN"].
 // O que foi aceito, adaptado ou recusado da avaliação: docs/universidade/m01u01-pareceres.md, seção 13.
@@ -232,7 +233,13 @@
        "certo": "c",
        "exp": "\"Foi o arroz\" é a conclusão. O cheiro poderia ter outra origem, como o pão ou a casa ao lado."
       }
-     ]
+     ],
+     "contraste": {
+      "ideia": "inferência",
+      "sim": "\"Chegou uma mensagem.\"",
+      "nao": "\"O celular tremeu duas vezes.\"",
+      "porque": "A primeira vai além do tremor. A segunda conta o que você sentiu."
+     }
     },
     {
      "id": "b",
@@ -268,7 +275,13 @@
        "certo": "a",
        "exp": "A forma escura é o que dava para ver com aquela luz. Pessoa ou visita já eram interpretações."
       }
-     ]
+     ],
+     "contraste": {
+      "ideia": "observação",
+      "sim": "\"O cartaz diz: fechado porque choveu.\"",
+      "nao": "\"A loja fechou por causa da chuva.\"",
+      "porque": "Não é a palavra \"porque\" que decide. A primeira conta o que está escrito. A segunda dá a causa como certa."
+     }
     },
     {
      "id": "c",
@@ -323,7 +336,13 @@
        "exp": "A tarefa é uma boa explicação para começar. Memória ou mentira também são possíveis em outros casos, mas nada aqui aponta para elas."
       }
      ],
-     "retornoDepois": true
+     "retornoDepois": true,
+     "contraste": {
+      "ideia": "efeito da atenção",
+      "sim": "\"Eu contava as letras A e não reparei no O.\"",
+      "nao": "\"A luz apagou e não vi as letras.\"",
+      "porque": "No segundo caso faltou luz. Prestar atenção não resolveria."
+     }
     },
     {
      "id": "d",
@@ -359,7 +378,13 @@
        "exp": "O som era igual para os dois. A experiência ajudou o mecânico a suspeitar, e agora ele precisa conferir."
       }
      ],
-     "retornoDepois": true
+     "retornoDepois": true,
+     "contraste": {
+      "ideia": "efeito da experiência anterior",
+      "sim": "\"Quem tem gato reconhece o miado de fome.\"",
+      "nao": "\"Quem estava mais perto ouviu o miado mais alto.\"",
+      "porque": "No segundo caso o som chegou diferente. Não foi o que a pessoa já sabia."
+     }
     },
     {
      "id": "e",
@@ -1193,6 +1218,169 @@
     {
      "id": "ideia",
      "rotulo": "Uma ideia do texto, com suas palavras, e uma dúvida"
+    }
+   ]
+  },
+  {
+   "id": "u01-ap-causas",
+   "camada": "aprofundamento",
+   "tipo": "registro",
+   "icone": "🔀",
+   "titulo": "A mesma pista, outra causa",
+   "objetivo": "Procurar mais de uma causa e ver qual detalhe ajuda a escolher.",
+   "objetivos": [
+    "o1",
+    "o3"
+   ],
+   "duracao": 10,
+   "instrucao": "São quatro partes curtas. Em cada par de casos, só um detalhe muda. Descubra o que ele muda na resposta.",
+   "recurso": "Este texto. Funciona sem internet.",
+   "ferramenta": "Seus toques e uma resposta curta.",
+   "evidencia": "Suas escolhas e o seu exemplo, guardados do jeito que você escreveu.",
+   "blocos": [
+    {
+     "id": "a",
+     "titulo": "1. A mesma frase, duas situações",
+     "texto": [
+      "Leia a situação antes da frase. A mesma frase pode contar o que você percebeu ou ir além."
+     ],
+     "itens": [
+      {
+       "id": "i1",
+       "texto": "Você sente um cheiro forte vindo da cozinha do vizinho e diz: \"O bolo queimou.\" O que a frase faz?",
+       "opcoes": [
+        [
+         "a",
+         "Conta o que você percebeu"
+        ],
+        [
+         "b",
+         "Tira uma conclusão do cheiro"
+        ]
+       ],
+       "certo": "b",
+       "exp": "Pelo cheiro, dá para suspeitar. Se era bolo, e se queimou, você ainda não viu."
+      },
+      {
+       "id": "i2",
+       "texto": "Você abre o forno, vê o bolo preto por cima e diz: \"O bolo queimou.\" E agora?",
+       "opcoes": [
+        [
+         "a",
+         "Conta o que você percebeu"
+        ],
+        [
+         "b",
+         "Tira uma conclusão do cheiro"
+        ]
+       ],
+       "certo": "a",
+       "exp": "A frase é a mesma. Agora ela conta o que você está vendo."
+      }
+     ],
+     "textoDepois": [
+      "Não adianta decorar a frase. Pergunte sempre: o que a pessoa percebeu antes de falar?"
+     ],
+     "retornoDepois": true
+    },
+    {
+     "id": "b",
+     "titulo": "2. Um detalhe muda a causa",
+     "texto": [
+      "As folhas de uma planta estão amarelas. Alguém diz: \"Puseram veneno nela.\"",
+      "Antes de aceitar, procure outra causa que combine com todas as pistas."
+     ],
+     "itens": [
+      {
+       "id": "i3",
+       "texto": "A terra está seca e rachada. Qual causa combina melhor com as duas pistas?",
+       "dica": "Uma das causas deixaria a terra diferente. Qual?",
+       "opcoes": [
+        [
+         "a",
+         "Sobrou água no vaso"
+        ],
+        [
+         "b",
+         "Faltou água no vaso"
+        ],
+        [
+         "c",
+         "As duas combinam igual"
+        ]
+       ],
+       "certo": "b",
+       "exp": "Terra seca combina com falta de água. Com água demais, ela não estaria seca."
+      },
+      {
+       "id": "i4",
+       "texto": "Agora a terra está encharcada e cheira mal. E então?",
+       "dica": "Olhe o detalhe que mudou. Com qual causa ele não combina?",
+       "opcoes": [
+        [
+         "a",
+         "Sobrou água no vaso"
+        ],
+        [
+         "b",
+         "Faltou água no vaso"
+        ],
+        [
+         "c",
+         "As duas combinam igual"
+        ]
+       ],
+       "certo": "a",
+       "exp": "Só a terra mudou, e a causa mais provável mudou junto."
+      }
+     ],
+     "textoDepois": [
+      "Combinar com as pistas não prova a causa. Ainda falta conferir."
+     ],
+     "retornoDepois": true
+    },
+    {
+     "id": "c",
+     "titulo": "3. Como conferir?",
+     "texto": [
+      "Uma foto saiu com o menino borrado e a parede nítida. Talvez o menino tenha se mexido."
+     ],
+     "itens": [
+      {
+       "id": "i5",
+       "texto": "Qual teste ajuda mais a conferir essa ideia?",
+       "dica": "Procure o teste que muda só uma coisa, a que você quer conferir.",
+       "opcoes": [
+        [
+         "a",
+         "Trocar a câmera, a luz e o lugar da foto"
+        ],
+        [
+         "b",
+         "Olhar a mesma foto numa tela bem maior"
+        ],
+        [
+         "c",
+         "Repetir a foto igual, com ele bem parado"
+        ]
+       ],
+       "certo": "c",
+       "exp": "Só uma coisa muda: o movimento do menino. Se ele sair nítido, a ideia ganha força."
+      }
+     ]
+    },
+    {
+     "id": "d",
+     "titulo": "4. Agora com uma pista sua",
+     "texto": [
+      "Pense em algo que aconteceu nesta semana e que você explicou depressa."
+     ],
+     "campos": [
+      {
+       "id": "duas-causas",
+       "rotulo": "Conte a pista. Escreva duas causas possíveis e um detalhe que faria você preferir uma delas."
+      }
+     ]
     }
    ]
   },

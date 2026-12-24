@@ -1,5 +1,13 @@
 # Histórico de mudanças
 
+## M01.U01: exemplo e contraexemplo na aula (24/12/2026)
+
+Textos ainda sem o aceite do Flavio.
+
+- Quatro partes da aula mostram, depois da resposta, um exemplo, um caso que não é, e o porquê.
+- Extra opcional novo, "A mesma pista, outra causa": pares de casos em que um só detalhe muda a resposta.
+- Etapas obrigatórias, perguntas antigas e progresso guardado não mudaram.
+
 ## M01.U01 e diagnóstico v3: textos em teste depois do parecer do GPT (24/12/2026)
 
 Textos ainda sem o aceite do Flavio.

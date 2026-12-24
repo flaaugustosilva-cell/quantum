@@ -151,6 +151,12 @@ test('piloto v3.1: palpite antes da explicação, escrita que cresce, relatos se
   const rs = UP.resumoTexto(p, { registro: {}, unidade: {}, mat: {}, catalogo: CAT, titulo: 'X', hoje: '2000-01-05' });
   assert.match(rs, /O que conta como D3 em cada objetivo \(proposta em teste/); assert.equal((rs.match(/Erro crítico:/g) || []).length, 3); assert.match(rs, /Só mostre o resultado depois/);
   assert.doesNotMatch(UP.resumoTexto(P2, { registro: {}, unidade: {}, mat: {}, catalogo: CAT, titulo: 'X', hoje: '2000-01-05' }), /Erro crítico:/, 'percurso sem critério continua como antes');
+  // 24/12/2026: exemplo e contraexemplo nas quatro ideias da aula, e o extra com pares em que só um detalhe muda.
+  assert.deepEqual(puro(passo('u01-aula').blocos.filter(b => b.contraste).map(b => b.id)), ['a', 'b', 'c', 'd']);
+  const extra = p.aprofundamento.find(s => s.id === 'u01-ap-causas'), it = k => UP.itensDe(extra).find(x => x.id === k);
+  assert.deepEqual(puro(it('i1').opcoes), puro(it('i2').opcoes)); assert.notEqual(it('i1').certo, it('i2').certo);
+  assert.deepEqual(puro(it('i3').opcoes), puro(it('i4').opcoes)); assert.notEqual(it('i3').certo, it('i4').certo);
+  const semPorque = JSON.parse(JSON.stringify(p)); delete semPorque.passos[1].blocos[0].contraste.porque; assert.match(UP.validar(semPorque, opc).join(), /contraste precisa/);
   // Toda palavra com definição na aula está no glossário do app.
   for (const k of ['estímulo', 'sensação', 'percepção', 'inferência', 'observação', 'atenção', 'hipótese', 'refração']) assert.ok(p.termos[k], k);
   const ruim = JSON.parse(JSON.stringify(p)); ruim.passos[0].blocos[0].itens[0].certo = 'z'; ruim.passos[1].blocos[1].itens[0].id = 'i1';

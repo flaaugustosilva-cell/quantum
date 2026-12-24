@@ -108,6 +108,7 @@
             if (b.itens !== undefined && !(Array.isArray(b.itens) && b.itens.every(it => ehObj(it) && ID.test(it.id || '') && texto(it.texto) && texto(it.exp) && Array.isArray(it.opcoes) && it.opcoes.length > 1 && (it.palpite ? it.certo === undefined : it.opcoes.some(x => x[0] === it.certo)))))
               e.push(q + `bloco ${b.id}: pergunta de toque precisa de id, texto, explicação, 2 opções ou mais e a resposta entre elas`);
             figuraOk(b, `bloco ${b.id}`);
+            if (b.contraste !== undefined && !(ehObj(b.contraste) && ['ideia', 'sim', 'nao', 'porque'].every(k2 => texto(b.contraste[k2])))) e.push(q + `bloco ${b.id}: contraste precisa de ideia, sim, nao e porque`);
           });
           const iids = itensBloco(s).map(it => it && it.id); if (new Set(iids).size !== iids.length) e.push(q + 'pergunta de toque repetida');
         }
@@ -461,6 +462,7 @@
           ${(b.retornoDepois ? [] : b.textoDepois || []).map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
           ${(b.itens || []).length ? `<div class="pc-class pc-toque">${b.itens.map(it => viewItem(s, r, it, it.opcoes, true, false)).join('')}</div>` : ''}
           ${(b.retornoDepois && pronto(b) ? b.textoDepois || [] : []).map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
+          ${b.contraste && pronto(b) ? `<div class="pc-contraste"><p class="es-text"><b><span aria-hidden="true">✓ </span>É ${esc(b.contraste.ideia)}:</b> ${esc(b.contraste.sim)}</p><p class="es-text"><b><span aria-hidden="true">✗ </span>Não é:</b> ${esc(b.contraste.nao)}</p><p class="es-muted">${esc(b.contraste.porque)}</p></div>` : ''}
           ${(b.campos || []).map(c => viewCampo(p, s, c)).join('')}${i < n ? '</details>' : ''}</section>`).join('')}
         ${n < bl.length - 1 ? (pronto(bl[n]) ? `<button class="es-btn es-primary es-full" data-es="pc-bloco" data-v="${esc(s.id)}">Continuar: ${esc(bl[n + 1].titulo)}</button>` : '<p class="es-muted">Responda para abrir a próxima parte.</p>') : (s.campos || []).length ? '<p class="es-muted">Última parte. Falta só a pergunta final.</p>' : ''}</div>`;
     }

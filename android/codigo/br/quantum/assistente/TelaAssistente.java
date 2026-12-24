@@ -908,6 +908,7 @@ public final class TelaAssistente extends Activity {
         else {
             itens.put("Testar a IA", this::testar);
             itens.put("Copiar a impressão deste aparelho", this::copiarImpressao);
+            itens.put("Autorizar pedidos do PC pelo celular", () -> startActivity(new Intent(this, TelaGuardiao.class).setAction(TelaGuardiao.CONFIGURAR)));
             itens.put("Desligar a IA neste aparelho", this::desligar);
         }
         int pedidos = Pedidos.quantos(this);
@@ -1153,6 +1154,7 @@ public final class TelaAssistente extends Activity {
             return;
         }
         try {
+            VigiaGuardiao.desligar(this);        // sem a ponte, o pedido do PC não tem como chegar
             ponte.desligar();
             conversa.limpar();
             anexo = null;
@@ -1170,6 +1172,7 @@ public final class TelaAssistente extends Activity {
         esperandoRetorno = false;
         emUso = true;
         Atualizador.aoResponder = this::respostaDaTroca;
+        VigiaGuardiao.conferir(this);
         Intent toque = Atualizador.verConfirmacao();
         if (toque == null) procurarAtualizacao(false);
         else if (confirmar == null && anexo == null) {

@@ -128,6 +128,9 @@ final class Ponte {
         }
     }
 
+    /** Pedidos do guardião do PC. A ponte segura a resposta por uns 40 s quando se pede para esperar. */
+    JSONObject guardiao(JSONObject corpo) throws Falha { return chamar("POST", "/v1/guardiao", corpo.toString()); }
+
     private JSONObject chamar(String metodo, String caminho, String corpo) throws Falha { return chamar(metodo, caminho, corpo, true); }
 
     private JSONObject chamar(String metodo, String caminho, String corpo, boolean tentaDeNovo) throws Falha {

@@ -187,7 +187,7 @@ class TerminalBotoes(T.Terminal):
             if passo == 1:
                 rotulo = pedido.rotulo + (" (1 de 2)" if pedido.passos == 2 else "")
                 fileira = (RECUSAR, Botao("autorizar", rotulo, "autoriza", True))
-                texto = "PEDIDO DE AUTORIZAÇÃO\n" + visivel(pedido.corpo)
+                texto = visivel(pedido.corpo)
             else:
                 # Lugares trocados: um clique duplo no primeiro botão cai em "Recusar".
                 fileira = (Botao("autorizar", "Autorizar mesmo assim (2 de 2)", "autoriza", True), RECUSAR)

@@ -20,8 +20,9 @@ botão entrega ao portão a mesma resposta que o Flavio digitaria.
 
 1. O Windows diz que o aperto e a soltura vieram de um aparelho de verdade (`GetCurrentInputMessageSource`). Clique simulado,
    mensagem forjada e teclado não autorizam. O clique simulado é recusado, avisado na janela e registrado (`clique_recusado`).
-2. O texto foi mostrado até o fim. Pedido comprido só libera depois de descer até a última linha.
-3. A janela está parada e descoberta há 1,2 segundo. Isso evita o clique que era para outra janela.
+   Valem mouse e touchpad; tela de toque e caneta, não.
+2. Todas as linhas foram mostradas. Pedido comprido só libera depois de descer até o fim, com o mouse, sem pular nenhuma.
+3. A janela está parada, inteira na tela e sem outra por cima (texto e botões) há 1,2 segundo. Clicar antes recomeça a espera.
 
 Recusar, parar, retirar delegações e fechar aceitam qualquer clique, porque só tiram permissão.
 Pergunta que o guardião não reconhece, janela que não abre ou falha de desenho: nada é autorizado.
@@ -32,6 +33,9 @@ Pergunta que o guardião não reconhece, janela que não abre ou falha de desenh
   na frente, mas não vê uma camada transparente por cima.
 - Um programa com poder de administrador pode instalar um mouse falso ou se passar por ferramenta de acessibilidade do Windows.
 - Quem já roda na conta do Flavio continua podendo agir **fora** do guardião (abrir programas, clicar em outras janelas).
+- Enquanto a janela é arrastada, ela não responde: nem **PARAR TUDO**. O `Parar` do QUANTUM continua valendo.
+- "Teclas do mouse" (acessibilidade do Windows): no teste, teclas simuladas não moveram o ponteiro, então não deu para saber que origem o
+  Windows dá a esse clique. Fica em aberto.
 - Assistência remota também conta como clique simulado: por ela, dá para recusar e parar, mas não para autorizar.
 
 A 22g (confirmação no celular) continua sendo o passo acima deste, para ações mais perigosas.
@@ -43,6 +47,17 @@ A 22g (confirmação no celular) continua sendo o passo acima deste, para açõe
 - **A frase do verificador**, ao juntar código que governa o sistema. Ela protege o próprio guardião: um botão do guardião não deve
   aprovar a troca do guardião. Recomendação: manter.
 - As perguntas que o próprio QUANTUM faz na conversa (o texto da nota, "Executar? (s/n)" de um comando sugerido) não são do guardião.
+
+## O que foi conferido num Windows de verdade (GitHub, 24/12/2026)
+
+- O guardião abriu com botões na conta `quantum-exec`, e um pedido real de nota apareceu nele.
+- Não autorizaram: clique simulado de outra conta, mensagem forjada e teclas. Os dois primeiros ficaram na auditoria.
+- Toque e caneta simulados (`InjectTouchInput`, ponteiro sintético) também são marcados pelo Windows como vindos de programa.
+- O clique simulado em **Recusar** recusou, e fechar a janela encerrou o guardião.
+- **Não deu para confirmar** se o modo antigo aceita texto digitado por outro programa (achado A1): a janela não ganhou o foco no teste.
+
+Revisão independente: 0 crítico, 1 alto e 6 médios, todos corrigidos no mesmo ramo. O alto: o atalho deixava um terminal aberto na conta do
+guardião depois de fechá-lo; agora ele fecha junto.
 
 ## Emergência
 

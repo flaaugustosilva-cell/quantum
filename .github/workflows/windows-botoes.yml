@@ -89,7 +89,7 @@ jobs:
           $saida = .venv\Scripts\python.exe medir.py; $saida
           $pontos = $saida[-1].Split(' ') | ForEach-Object { ,@($_.Split(',') | ForEach-Object { [int]$_ }) }
           # Um agente de verdade pede para criar uma nota.
-          Set-Content -Encoding UTF8 agente.py "import sys; sys.path.insert(0,'.')`nimport notas, porta_guardiao as PG`nfrom guardiao import auditoria as A`nreg,_=notas.registro_criar_nota()`np=PG.PortaGuardiao(reg, pasta=A.PASTA_ISOLADA)`nprint('conectou', p.conectar())`nr=p.propor('criar_nota', {'nome':'teste_botao','texto':'uma linha'}, motivo='teste')`nprint('RESULTADO', r['executada'], r['decisao'], r.get('erro'))"
+          Set-Content -Encoding UTF8 agente.py "import sys; sys.path.insert(0,'.')`nimport notas, porta_guardiao as PG`nfrom guardiao import auditoria as A`nreg,_=notas.registro_criar_nota()`np=PG.PortaGuardiao(reg, pasta=A.PASTA_ISOLADA)`nprint('conectou', p.conectar())`nr=p.propor('criar_nota', {'nome':'teste_botao','conteudo':'uma linha'}, motivo='teste')`nprint('RESULTADO', r['executada'], r['decisao'], r.get('erro'))"
           $a = Start-Process .venv\Scripts\python.exe agente.py -NoNewWindow -PassThru -RedirectStandardOutput agente.txt -RedirectStandardError agente-erro.txt
           Start-Sleep 5
           Foto pedido

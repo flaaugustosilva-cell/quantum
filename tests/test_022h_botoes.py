@@ -366,7 +366,7 @@ class TestPortaoDeVerdade(unittest.TestCase):
         extras = {}
         if risco == AZ.RISCO_REVERSIVEL:
             extras = {"reverter": lambda recibo: "desfeito"}
-        if risco != AZ.RISCO_REVERSIVEL:
+        elif risco == AZ.RISCO_LEITURA_EXTERNA:
             extras = {"destino": "teste"}
         ferramenta = AZ.Ferramenta(nome="teste", risco=risco, verificar=lambda args, r: (True, "ok"),
                                    executar=lambda: {"recibo": {"a": "b"}}, simular=lambda: "faria x", **extras)

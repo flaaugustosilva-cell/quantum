@@ -148,3 +148,5 @@ v126 (Era II): contar palavras que andam juntas em 300 mil histórias dá até 5
 v128 (Era II): classe das palavras aprendida de textos anotados e leitura por oração acertam o assunto do pedido. Negativa por dois portões: uma expressão nunca vista ("assim que der") causou 35 de 46 erros. Lição: cortesias inventadas pelo Claude não acabam; é preciso ouvir pedidos reais.
 
 v129 (Era II): guardar cada exercício corrigido e responder por semelhança dá memória quase perfeita e pouca transferência (57% em exercícios novos). Negativa. Lição: num par com um detalhe trocado, semelhança de palavras não vê a relação que mudou, e mais exercícios iguais não ajudam; falta ler a situação como fatos.
+
+v130 (Era II): ler a situação como fatos (de um grupo, do outro, de todos) ensina "uma coisa muda só?" com poucos exemplos: 61 de 80 contra 52 das palavras. Com quase o dobro de exemplos do mesmo autor, as palavras alcançam (62 contra 63). Negativa. Lição: treino e prova do mesmo autor medem também o estilo; a prova precisa de outro autor.

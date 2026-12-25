@@ -9,6 +9,7 @@ Textos ainda sem o aceite do Flavio.
 - O registro e o progresso da unidade 1 não mudaram.
 - 25/12/2026: textos das unidades 2 a 8 corrigidos depois da revisão. Uma correção digitada não some mais ao abrir uma dica.
 - 25/12/2026: parecer do GPT conferido (87 pontos). O palpite vem antes da primeira pergunta, e quem adiou a prática pode usar o caso da aula.
+- 25/12/2026: o extra de física quântica da unidade 4 teve um erro corrigido e ganhou as fontes.
 
 ## M01.U01: exemplo e contraexemplo na aula (24/12/2026)
 

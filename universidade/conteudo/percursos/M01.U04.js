@@ -11,7 +11,7 @@
  "estado": "piloto",
  "atualizado": "2026-12-24",
  "titulo": "Evidências e justificação",
- "fonte": "Escrita pelo Claude em 24/12/2026 a partir do Currículo, das Metodologias e do Guia v1.4, no modelo de M01.U01 v3.2. Espera o aceite do Flavio. O extra sobre física quântica resume o rascunho de 22/12/2026 (atividades/M01U04), que também espera o aceite.",
+ "fonte": "Escrita pelo Claude em 24/12/2026 a partir do Currículo, das Metodologias e do Guia v1.4, no modelo de M01.U01 v3.2. Espera o aceite do Flavio. O extra sobre física quântica resume o rascunho de 22/12/2026 (atividades/M01U04), que também espera o aceite; corrigido e com fontes em 25/12/2026.",
  "aviso": "Modo de teste • Seu progresso fica separado.",
  "pergunta": "Quanto esta evidência pesa, e até onde ela vai?",
  "metaDominio": "D3",
@@ -1115,14 +1115,52 @@
     "o3"
    ],
    "duracao": 40,
-   "instrucao": "Em física, \"observar\" costuma querer dizer medir: uma interação que deixa registro. Leia os três textos. Um relata um experimento, um conta como as teorias interpretam e um conta uma tentativa de repetição. Para cada um, responda: o que ele apoia? Que informação falta para conferir?",
-   "recurso": "Os três resumos abaixo. As referências completas ainda não estão aqui: diga também o que você pediria para conferir.",
+   "instrucao": "Em física, \"observar\" costuma querer dizer medir: uma interação que deixa registro. Leia os três textos. Um relata um experimento, um conta como as teorias interpretam e um conta uma tentativa de repetição. Para cada um, responda: o que ele apoia? O que ele não permite concluir?",
+   "recurso": "Os três resumos abaixo. Funciona sem internet. As fontes estão em \"Para consultar\".",
    "ferramenta": "Os campos abaixo.",
    "evidencia": "Sua análise dos três textos.",
    "pontos": [
     "**Moléculas aquecidas (2004).** Em Viena, moléculas de carbono formavam um padrão de faixas. Quanto mais quentes, mais fracas ficavam as faixas. Os autores explicam que a molécula quente emite luz, e essa luz leva informação sobre o caminho.",
     "**O que dizem as teorias.** Os físicos ainda discutem como entender a medição. Existe uma proposta em que a consciência participa. As abordagens principais não dão papel especial a ela.",
-    "**Um teste com participantes.** Um grupo afirmou ter medido um efeito da atenção humana. Uma repetição maior, feita por outros, não confirmou o resultado previsto. O grupo original contestou a análise."
+    "**Um teste com participantes.** Um grupo afirmou ter medido um efeito da atenção humana. Outro grupo encomendou uma repetição ao mesmo pesquisador e analisou os dados. O resultado previsto não se confirmou, e apareceu um resultado \"positivo\" até em testes sem participantes. O grupo original contestou essa análise."
+   ],
+   "consulta": [
+    {
+     "id": "fontes",
+     "titulo": "De onde vieram os três textos",
+     "tabela": {
+      "cab": [
+       "Texto",
+       "Fonte",
+       "Para achar"
+      ],
+      "linhas": [
+       [
+        "Moléculas aquecidas",
+        "Hackermüller e colegas, revista Nature, 2004 (em inglês)",
+        "doi.org/10.1038/nature02276"
+       ],
+       [
+        "O que dizem as teorias",
+        "Enciclopédia de Filosofia de Stanford, \"Philosophical Issues in Quantum Theory\" (em inglês)",
+        "plato.stanford.edu/entries/qt-issues"
+       ],
+       [
+        "Teste: a repetição",
+        "Walleczek e von Stillfried, Frontiers in Psychology, 2019 (em inglês)",
+        "doi.org/10.3389/fpsyg.2019.01891"
+       ],
+       [
+        "Teste: a contestação",
+        "Radin e colegas, Frontiers in Psychology, 2020 (em inglês)",
+        "doi.org/10.3389/fpsyg.2020.00726"
+       ]
+      ]
+     },
+     "texto": [
+      "O Claude leu partes dessas páginas, não os textos inteiros. Falta a revisão de alguém da física."
+     ]
+    }
    ],
    "campos": [
     {

@@ -676,7 +676,12 @@ _CTYPES_FUNCOES_ENTRADA = frozenset({
 _CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
 # Etapa 1 da tela (24/12/2026): `botoes_tela.py` só LÊ os nomes dos botões. As funções da mesma biblioteca que apertam,
 # escrevem ou mudam o foco (`InvokePattern_Invoke`, `ValuePattern_SetValue`, `UiaSetFocus`...) ficam fora de propósito.
-_CTYPES_FUNCOES_NOMES = frozenset({"UiaNodeFromHandle", "UiaFind", "UiaNodeFromFocus", "UiaNodeRelease"})
+# 25/12/2026: saber se HÁ texto selecionado no campo em foco (digitar por cima apagaria). `TextRange_GetText`, que leria o texto, fica fora.
+_CTYPES_FUNCOES_NOMES = frozenset({
+    "UiaNodeFromHandle", "UiaFind", "UiaNodeFromFocus", "UiaNodeRelease",
+    "UiaHUiaNodeFromVariant", "UiaGetPatternProvider", "TextPattern_GetSelection", "UiaHTextRangeFromVariant", "TextRange_CompareEndpoints",
+    "UiaTextRangeRelease", "UiaPatternRelease",
+})
 _CTYPES_FUNCOES_TABELA = frozenset({
     "SafeArrayGetDim", "SafeArrayGetUBound", "SafeArrayGetElement", "SafeArrayDestroy", "VariantClear", "SysFreeString",
 })

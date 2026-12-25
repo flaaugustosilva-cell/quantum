@@ -25,7 +25,7 @@
     "PROJETO.md": "ffb8f8374efe0c5ea22ff5d8d093b0b7b4987a1e9e1c7bc5c492f9ef4c74f1e7",
     "ai_engine.py": "644f55646fca7d5ca1217af3ac376cef17a414225e4623ea515bb468de20f96f",
     "analise_nuvem.py": "74f96992f5d4840d04ab870358bf735efe55086eba3ef749a776e8c760f7ff94",
-    "auditoria_codigo.py": "08c0a683f852ba2e6487a167bbe99bf0a10139fc1f424d499578c0a63f7134d0",
+    "auditoria_codigo.py": "4d8f4a59d733811eb48ea60d7f044bb03c4c04bd1541a6dc5ab7a7d62b4183f8",
     "autorizacao.py": "980a83ccccddb1ee665fcd94836f8f2fb6121b0b2a938c0b379f837f660bc557",
     "biblioteca.py": "8ff1e1225027c0273b5e141947bdafbc95152faf525965aa04080cbbac22f74c",
     "compreensao.py": "2c2f1506463dd6e065024efc4340fc1242be6554a0df1e4c1941b61083708933",
@@ -145,13 +145,13 @@
     "tests/test_022f_main_guardiao.py": "57baba6a3d2abe7a16ce9f930ffcb85372e0a8f4bcd9e63667db8d9c97a9ba90",
     "texto_pagina.py": "7119cdba964ada6287fe7660168af61727aea8a7808e699cd4c7136dcb57437e",
     "tests/test_item11_texto_pagina.py": "c3c7abc56ea1467cd4795db1260091eb886ebf531232a79705f7665de7542a2c",
-    "botoes_tela.py": "165f614b4b63ca61029c1fbf72ce1e162e8d13c01c923ab32fdccc7a2fadd8be",
-    "tests/test_tela_etapa1_botoes.py": "ab3261172297d20dc08b0a59793d9f711c7e338aa86507ca6c26112a9ef46d10",
+    "botoes_tela.py": "9b2944ddf631963cb04c3e2d7cceec134d69279cd0f7eff7ad8ab8a7e33298fb",
+    "tests/test_tela_etapa1_botoes.py": "485686d0823014c251de92bc5663440ca337b439b19d9445a3d99079dd3afce1",
     "guardiao/janela_windows.py": "806117c53465935d0554713f7be2fcee80cfd739bcf9144e818364444c689197",
     "guardiao/botoes.py": "7d9627c518f742996c49ecd06dc0951434051b5dda3ae92f7e1d4581202e2fbb",
     "tests/test_022h_botoes.py": "6a9703844b8ead4b1cd345a1dbf91a32a42d5460249fcf468628ac6b14a6c881",
-    "tarefa_tela.py": "1fbc48abe7710e3b085d53763ef02ca63745a8b00fcccc8e261d830009c4b87d",
-    "tests/test_tela_etapa3_tarefa.py": "a0f6761a82f59b7bf7e82449608ef31aada769b83b2a24e0bab449cb8436f982",
+    "tarefa_tela.py": "2d1397e936c9bb1970214b8a409907825a8859a8f60436b60eec38935e5d8f4e",
+    "tests/test_tela_etapa3_tarefa.py": "b5d425ecb4eda90312f4d550fe133192111bbd40e6222f01f223f0dc2c0b4764",
     "tests/test_022j_revisao.py": "3d6d9c00615ab6e964fc1516a28e7b7489c21eb8978608ed986bdc0282ac6395"
   }
 }

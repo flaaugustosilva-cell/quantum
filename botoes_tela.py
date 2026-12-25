@@ -8,6 +8,8 @@ usar a rede ou gravar em disco. A garantia não é só a intenção: `ctypes` aq
 que apertam botões (`InvokePattern_Invoke`, `ValuePattern_SetValue`); elas estão fora da lista, e usá-las reprova a suíte.
 - `uiautomationcore`: `UiaNodeFromHandle`, `UiaFind`, `UiaNodeFromFocus` (onde está o cursor), `UiaNodeRelease`. São as funções diretas, que a Microsoft mantém
   por compatibilidade. A alternativa (COM) chama funções por posição na memória, o que a auditoria não consegue vigiar.
+- `uiautomationcore`, para saber se há texto selecionado no campo em foco (só sim ou não, nunca o texto): `UiaHUiaNodeFromVariant`, `UiaGetPatternProvider`,
+  `TextPattern_GetSelection`, `UiaHTextRangeFromVariant`, `TextRange_CompareEndpoints` e as que liberam a memória delas.
 - `oleaut32`: ler e liberar a tabela que o Windows devolve. `kernel32`: `lstrcpynW`, que copia um texto com limite.
 
 Etapa do ciclo: perceber. Nível de autonomia: 1 (só observa, quando o Flavio pede).
@@ -25,6 +27,7 @@ NOME_TAREFA = "tarefa_tela"  # etapa 3: procura o alvo pelo nome na hora de agir
 _PROPRIEDADES = (30003, 30005, 30010, 30022, 30016, 30019, 30001)
 _CAMPOS = ("tipo", "nome", "ativo", "fora_da_tela", "controle", "senha", "caixa")  # caixa = (esquerda, topo, direita, baixo)
 _PROFUNDIDADE = 40
+_PADRAO_TEXTO = 10014  # TextPattern
 MAX_ELEMENTOS = 5000
 MAX_LETRAS = 255  # igual ao MAX_TITULO_LIDO do `agir`: título que chega aí pode ter perdido o fim, e é recusado
 MAX_LETRAS_MOSTRADAS = 120
@@ -92,15 +95,73 @@ class LeitorBotoesWindows:
             if arvore.value:
                 oleaut32.SysFreeString(arvore)
 
+    def selecao_em_foco(self):
+        """Há texto selecionado no campo que tem o cursor? True, False, ou None se o Windows não disser. Não lê o texto."""
+        porta_acao.exigir_autorizacao(NOME_TAREFA)
+        ctypes, uiautomationcore, oleaut32, kernel32 = _bibliotecas()
+        todos, ids, pedido = self._pedido(com_no=1)
+        tabela, arvore, no, padrao, trechos = (ctypes.c_void_p() for _ in range(5))
+        try:
+            if uiautomationcore.UiaNodeFromFocus(pedido, ctypes.byref(tabela), ctypes.byref(arvore)) < 0 or not tabela.value:
+                return None
+            variante = ctypes.create_string_buffer(24)
+            if oleaut32.SafeArrayGetDim(tabela) != 2 or oleaut32.SafeArrayGetElement(tabela, ctypes.create_string_buffer(8), variante) < 0:
+                return None  # posição (0, 0): o nó do elemento em foco
+            try:
+                if uiautomationcore.UiaHUiaNodeFromVariant(variante, ctypes.byref(no)) < 0 or not no.value:
+                    return None
+            finally:
+                oleaut32.VariantClear(variante)
+            if uiautomationcore.UiaGetPatternProvider(no, _PADRAO_TEXTO, ctypes.byref(padrao)) < 0 or not padrao.value:
+                return None
+            if uiautomationcore.TextPattern_GetSelection(padrao, ctypes.byref(trechos)) < 0 or not trechos.value:
+                return None
+            return self._algum_trecho(trechos)
+        finally:
+            for lista in (tabela, trechos):
+                if lista.value:
+                    oleaut32.SafeArrayDestroy(lista)
+            if arvore.value:
+                oleaut32.SysFreeString(arvore)
+            if padrao.value:
+                uiautomationcore.UiaPatternRelease(padrao)
+            if no.value:
+                uiautomationcore.UiaNodeRelease(no)
+
     @staticmethod
-    def _pedido():
+    def _algum_trecho(trechos):
+        """Algum trecho começa antes de onde termina? O cursor sozinho é um trecho vazio."""
+        ctypes, uiautomationcore, oleaut32, kernel32 = _bibliotecas()
+        numero = ctypes.create_string_buffer(4)
+        if oleaut32.SafeArrayGetDim(trechos) != 1 or oleaut32.SafeArrayGetUBound(trechos, 1, numero) < 0:
+            return None
+        ultimo = struct.unpack_from("@i", numero)[0]
+        for indice in range(ultimo + 1):
+            variante, trecho = ctypes.create_string_buffer(24), ctypes.c_void_p()
+            if oleaut32.SafeArrayGetElement(trechos, ctypes.create_string_buffer(struct.pack("@i", indice)), variante) < 0:
+                return None
+            try:
+                if uiautomationcore.UiaHTextRangeFromVariant(variante, ctypes.byref(trecho)) < 0 or not trecho.value:
+                    return None
+                if uiautomationcore.TextRange_CompareEndpoints(trecho, 0, trecho, 1, numero) < 0:
+                    return None
+                if struct.unpack_from("@i", numero)[0] != 0:
+                    return True
+            finally:
+                oleaut32.VariantClear(variante)
+                if trecho.value:
+                    uiautomationcore.UiaTextRangeRelease(trecho)
+        return False if ultimo >= 0 else None
+
+    @staticmethod
+    def _pedido(com_no=0):
         """(todos, ids, pedido): os três precisam ficar vivos até a chamada, porque `pedido` aponta para os outros."""
         ctypes, uiautomationcore, oleaut32, kernel32 = _bibliotecas()
         # As estruturas vão como bytes, no formato do Windows (`struct` "@" alinha igual).
         todos = ctypes.create_string_buffer(struct.pack("@i", 0))  # ConditionType_True
         ids = ctypes.create_string_buffer(struct.pack("@%di" % len(_PROPRIEDADES), *_PROPRIEDADES))
-        pedido = ctypes.create_string_buffer(struct.pack(  # só o próprio elemento, só estas propriedades, sem guardar nós
-            "@PiPiPii", ctypes.addressof(todos), 1, ctypes.addressof(ids), len(_PROPRIEDADES), 0, 0, 0))
+        pedido = ctypes.create_string_buffer(struct.pack(  # só o próprio elemento, só estas propriedades; `com_no=1` devolve também o nó
+            "@PiPiPii", ctypes.addressof(todos), 1, ctypes.addressof(ids), len(_PROPRIEDADES), 0, 0, com_no))
         return todos, ids, pedido
 
     @staticmethod

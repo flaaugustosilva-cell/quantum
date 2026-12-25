@@ -116,7 +116,7 @@
     "tests/test_teia_repositorio_unico.py": "a0d88649075622bdecb467db148272816369ea2638f460c7acb1324857d2e7b0",
     "tests/transcricao_021.py": "b719273ded7dc9d70ce6f384ea09b3a3aa3074c706a7117f666c9e14ef60c0fa",
     "triagem_link.py": "d2a1bb9ed3119c9bbb2c76e6a6af78d6fbebe6117396f2892c98d99783acf46f",
-    "agir_tela.py": "588832580d50c2b951b887512bdeace7d60d7002d0ffa5a4cbf2bc3080844022",
+    "agir_tela.py": "4c2429e7d9ba498844a8a79e2e701269624e06eb0b2d2eb44a636a95b96e1025",
     "entrada_tela.py": "3519909a25c15b37553f7cb3d9ad204a594d2467ea27fe7408ca37b94f015ecf",
     "tests/test_p12_agir_tela.py": "e2913068236b717ea9f8f9f0a22541c1a0a68674d76d3fa626e73179461f5552",
     "observar_tela.py": "f7318c40041dc68cb82b90f6749c4f5f438c573c67626ac13936dc33aadacb55",
@@ -146,8 +146,8 @@
     "guardiao/janela_windows.py": "806117c53465935d0554713f7be2fcee80cfd739bcf9144e818364444c689197",
     "guardiao/botoes.py": "7d9627c518f742996c49ecd06dc0951434051b5dda3ae92f7e1d4581202e2fbb",
     "tests/test_022h_botoes.py": "6a9703844b8ead4b1cd345a1dbf91a32a42d5460249fcf468628ac6b14a6c881",
-    "tarefa_tela.py": "2d1397e936c9bb1970214b8a409907825a8859a8f60436b60eec38935e5d8f4e",
-    "tests/test_tela_etapa3_tarefa.py": "b5d425ecb4eda90312f4d550fe133192111bbd40e6222f01f223f0dc2c0b4764",
+    "tarefa_tela.py": "f17143f13016f4ac24d2dcebf4cb0f40de08ee51cf68357e6e044542291dd68f",
+    "tests/test_tela_etapa3_tarefa.py": "c9338aea215d966de62037157fa41c98ab003f0b691c7f9aa1eb6f7e5bba0d6e",
     "tests/test_022j_revisao.py": "3d6d9c00615ab6e964fc1516a28e7b7489c21eb8978608ed986bdc0282ac6395"
   }
 }

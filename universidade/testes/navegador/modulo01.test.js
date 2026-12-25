@@ -80,3 +80,20 @@ for (const cod of UNIDADES) test(`${cod} inteira no celular: palpite, pista, esc
   const r = (await estado(p)).percursoPiloto[`${cod}@v${u.versao}`];
   assert.deepEqual(r.aval, {}, 'estudar não dá domínio'); assert.equal((await estado(p)).percurso?.[cod], undefined);
 }));
+
+test('Correção digitada e ainda não guardada continua no campo ao abrir uma dica; a guardada não volta como rascunho', () => comApp('M01.U02', async p => {
+  await p.evaluate(() => { const U = window.__universidade, u = window.UP_PERCURSOS.find(x => x.codigo === 'M01.U02'), r = U.S.percursoPiloto['M01.U02@v' + u.versao] = { passos: {}, respostas: {} };
+    const i = u.passos.findIndex(s => s.id === 'u02-sintese'); u.passos.slice(0, i).forEach(s => { r.passos[s.id] = { feito: '2000-01-01' }; });
+    for (const c of u.passos[i].campos) r.respostas[`u02-sintese:${c.id}`] = { original: { texto: 'FICTICIO original', em: '2000-01-01T12:00:00Z' } };
+    U.S.pcUn = 'M01.U02'; U.S.pcPasso = 'u02-sintese'; U.irPara('percurso'); });
+  if (!await p.locator('[data-es="pc-pista"]').count()) await p.click('[data-p="u02-sintese"]');
+  const id = await p.locator('textarea[id^="pc-c-u02-sintese-"]:not([data-es])').first().getAttribute('id'), campo = p.locator('#' + id);
+  await campo.evaluate(n => { n.closest('details').open = true; });
+  await campo.fill('FICTICIO correção em andamento');
+  await p.click('[data-es="pc-pista"]');
+  assert.equal(await campo.inputValue(), 'FICTICIO correção em andamento');
+  assert.ok(await campo.isVisible(), 'o campo continua aberto');
+  await p.locator(`[data-es="pc-corrigir"][data-v="u02-sintese:${id.slice('pc-c-u02-sintese-'.length)}"]`).click();
+  assert.ok(!await campo.isVisible(), 'depois de guardar, o campo fecha');
+  assert.match(await p.textContent('#main-content'), /Correções \(1\)/);
+}));

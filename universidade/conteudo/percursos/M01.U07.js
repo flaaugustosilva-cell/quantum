@@ -998,11 +998,11 @@
        "opcoes": [
         [
          "a",
-         "Lembrança ou estudo posterior"
+         "Lembrança escrita bem depois"
         ],
         [
          "b",
-         "Testemunho da época"
+         "Testemunho escrito na época"
         ]
        ],
        "certo": "b",
@@ -1010,19 +1010,19 @@
       },
       {
        "id": "i2",
-       "texto": "Uma carta de 1960 lembra o preço do pão em 1910.",
+       "texto": "Quem viveu em 1910 escreve, em 1960, sobre o preço do pão.",
        "opcoes": [
         [
          "a",
-         "Lembrança ou estudo posterior"
+         "Lembrança escrita bem depois"
         ],
         [
          "b",
-         "Testemunho da época"
+         "Testemunho escrito na época"
         ]
        ],
        "certo": "a",
-       "exp": "Cinquenta anos podem mudar a lembrança. Ainda assim, ela ajuda."
+       "exp": "Ainda é fonte primária, porque a pessoa viveu o fato. Mas cinquenta anos podem mudar a lembrança."
       }
      ],
      "retornoDepois": true

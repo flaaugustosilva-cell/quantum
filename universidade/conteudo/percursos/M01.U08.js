@@ -530,7 +530,7 @@
      "titulo": "Mais a fundo: do fundo do mar à aceitação",
      "texto": [
       "Wegener usou o encaixe das costas, rochas parecidas no Brasil e na África, sinais de gelo antigo e fósseis como o do Mesosaurus, um réptil achado dos dois lados do Atlântico.",
-      "Em 1945, Arthur Holmes propôs que o calor move lentamente o interior da Terra. Em 1962, Harry Hess propôs que o fundo do oceano se abre e cresce.",
+      "Por volta de 1930, Arthur Holmes propôs que o calor move lentamente o interior da Terra. Poucos aceitaram na época. Em 1962, Harry Hess propôs que o fundo do oceano se abre e cresce.",
       "Em 1963, Vine e Matthews mostraram que as faixas magnéticas do fundo do mar combinavam com essa ideia. No fim da década, a maioria já aceitava as placas.",
       "Repare: a ideia aceita não é igual à de Wegener. São placas que se movem, e não só continentes deslizando."
      ]
@@ -975,7 +975,7 @@
        [
         "incerteza",
         "uncertainty",
-        "不确定性 (bùquèdìngxìng)"
+        "不确定性 (bùquèdìngxìng; na fala, búquèdìngxìng)"
        ],
        [
         "mudar de ideia",

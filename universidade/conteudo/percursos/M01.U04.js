@@ -566,7 +566,7 @@
     "o2"
    ],
    "duracao": 10,
-   "instrucao": "Em cada caso, toque no ponto fraco que mais pesa. \"Comparação\" quer dizer que falta com o que comparar. \"Seleção\" quer dizer que muita gente ficou de fora. \"Cópia\" quer dizer que as fontes não são independentes.",
+   "instrucao": "Em cada caso, toque no ponto fraco que mais pesa. \"Comparação\" quer dizer que falta com o que comparar. \"Seleção\" quer dizer que o jeito de escolher deixou de fora um tipo de pessoa ou de caso. \"Cópia\" quer dizer que as fontes não são independentes.",
    "recurso": "Seis casos inventados e dois desafios.",
    "ferramenta": "Seus toques e uma frase sua.",
    "evidencia": "A primeira escolha de cada caso e a sua justificativa.",

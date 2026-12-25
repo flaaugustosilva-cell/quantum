@@ -391,7 +391,8 @@
      "titulo": "6. A premissa escondida",
      "texto": [
       "Muitas vezes falta uma premissa. \"Ele é jovem; logo, não entende de política.\"",
-      "A **premissa escondida** é: \"nenhum jovem entende de política\". Escrita assim, dá para examinar.",
+      "Para a conclusão sair com certeza, a **premissa escondida** seria: \"nenhum jovem entende de política\". Escrita assim, dá para examinar.",
+      "Uma versão mais justa é: \"a maioria dos jovens não entende\". Aí a conclusão fica só provável.",
       "Achar essa frase ajuda a discutir com justiça. Escolha a versão mais razoável que a pessoa aceitaria."
      ],
      "itens": [
@@ -1264,10 +1265,10 @@
   "dedução": "Na dedução, a conclusão não vai além do que as premissas garantem.",
   "indução": "Na indução, casos observados apoiam outros casos ou uma regra. Pode errar.",
   "abdução": "Na abdução, escolhemos a explicação que melhor combina com as pistas. Pode errar.",
-  "falácia": "Falácia é um raciocínio que parece bom, mas não apoia a conclusão.",
+  "falácia": "Falácia é um raciocínio que parece bom, mas falha. Às vezes falha a ligação; às vezes, uma premissa.",
   "ataque à pessoa": "É responder a quem fala, e não ao que foi dito. Também se chama ad hominem.",
   "espantalho": "É trocar a ideia do outro por uma versão mais fácil de derrubar.",
-  "falso dilema": "É apresentar só duas saídas quando existem outras.",
+  "falso dilema": "É apresentar só duas saídas quando existem outras. Falha a premissa de que não há mais nenhuma.",
   "premissa escondida": "É uma razão que a pessoa usa sem dizer.",
   "suficiente": "P é suficiente para Q quando basta P para haver Q.",
   "necessário": "Q é necessário para P quando sem Q não há P."

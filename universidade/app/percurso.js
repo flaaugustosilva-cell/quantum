@@ -911,7 +911,25 @@
       g.document.addEventListener('visibilitychange', () => { if (g.document.visibilityState === 'hidden') flushRascunhos(); });
       g.addEventListener('pagehide', flushRascunhos);
     }
-    return { viewEtapa, viewCaminho, viewAcompanhamentos, viewLaboratorio, situacaoAtual, clique, continuar, abrirContinuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
+    // Redesenhar a etapa (abrir uma dica, marcar uma opção) não pode apagar o que está digitado em campos sem rascunho:
+    // correção, ajuda, devolutiva e revisão. O campo que o próprio botão grava fica de fora.
+    const campoGravado = (a, v) => a === 'pc-corrigir' ? `pc-c-${v.replace(':', '-')}` : a === 'pc-ajuda' ? `pc-aj-t-${v}`
+      : a === 'pc-devolutiva' ? 'pc-dv-t' : a === 'pc-revisao' || a === 'pc-rev-prever' ? 'pc-rv-r' : '';
+    function cliqueSemPerder(el) {
+      const d = g.document, sai = campoGravado(el.dataset.es, el.dataset.v || '');
+      const antes = !d ? [] : [...d.querySelectorAll('#main-content textarea[id^="pc-"]')]
+        .filter(t => t.dataset.es !== 'pc-rascunho' && t.id !== sai && t.value !== t.defaultValue).map(t => ({ t, id: t.id, valor: t.value, base: t.defaultValue }));
+      const tela = `${S.pcUn}|${S.pcPasso}`, r = clique(el);
+      if (tela === `${S.pcUn}|${S.pcPasso}`) antes.forEach(x => {
+        const n = d.getElementById(x.id);
+        if (!n || n === x.t || n.defaultValue !== x.base) return; // o campo não foi redesenhado ou já mudou de conteúdo
+        n.value = x.valor;
+        for (let e = n.closest('details'); e; e = e.parentElement && e.parentElement.closest('details')) e.open = true;
+      });
+      return r;
+    }
+
+    return { viewEtapa, viewCaminho, viewAcompanhamentos, viewLaboratorio, situacaoAtual, clique: cliqueSemPerder, continuar, abrirContinuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
   }
 
   g.UPPercurso = Object.freeze({ marcar, validar, materialDe, faltasMaterial, proximoPasso, resumoTexto, criar, intervalosValidos, errosClassificar, INTERVALOS_PADRAO, TIPOS_MATERIAL, camposDe,

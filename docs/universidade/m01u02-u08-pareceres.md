@@ -46,3 +46,18 @@ Pedido antigo dele: a etapa seguinte fica bloqueada até concluir a atual. Agora
 3. Dar o sim para juntar, publicar e, em separado, treinar a TEIA com os exercícios (`docs/universidade/teia/M01.U02-U08.md`).
 
 O extra "observador quântico" (U04) resume o rascunho antigo e também espera o aceite.
+
+## 6. Rodada 3 dos especialistas (25/12/2026)
+
+Achados C1 a C14 conferidos no texto. Nenhum gabarito mudou. As correções continuam **sem o aceite do Flavio**.
+
+| Achado | O que foi feito |
+|---|---|
+| C1 (U08) | Procede. Holmes apresentou a ideia em janeiro de 1928, em Glasgow; o artigo é datado de 1929 e saiu em 1931, e houve forte oposição ([ENS Lyon](https://planet-terre.ens-lyon.fr/article/Arthur-Holmes-convection.xml)). O capítulo da USP cita o livro de 1945. A aula diz "por volta de 1930". Uma página do museu AMNH fala em 1919, contra a fonte anterior; não foi seguida |
+| C2 (U02) | Procede. A pergunta passa a ser se a razão tem ligação com o que torna a frase verdadeira; mudar um detalhe ajuda, mas não decide |
+| C3 (U05) | Procede. No escuro, o caule alonga e as folhas ficam pequenas ([Unijuí](https://publicacoeseventos.unijui.edu.br/index.php/salaoconhecimento/article/view/17102/15784)). A medida virou o número de folhas; esse estudo não mostra os números de folhas, então o resultado do teste segue em aberto |
+| C6 (U05) | Procede: teste em 1747, livro em 1753 (James Lind Library) |
+| C4, C5, C7, C8, C9, C11, C12, C13 | Texto corrigido como proposto, com pequenos ajustes |
+| C10 (U03) | Não feito: falta fonte sobre golfinhos e baleias. O argumento falha de qualquer modo |
+| C14 (diagnóstico) | Fica para a conversa da unidade 1, dona do arquivo |
+| G2 (App) | Reproduzido: a correção digitada sumia ao abrir uma dica. Corrigido em `app/percurso.js`, com teste que falha sem a correção |

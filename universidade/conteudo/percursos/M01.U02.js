@@ -28,7 +28,7 @@
    "id": "o2",
    "texto": "Avaliar se a razão de alguém sustenta a crença e reconhecer quando o acerto foi por sorte.",
    "meta": "D3",
-   "criterio": "Num caso novo, diz se a razão tem ligação com a verdade e justifica mudando um detalhe do caso.",
+   "criterio": "Num caso novo, diz se a razão tem ligação com o que torna a frase verdadeira e explica com um detalhe do caso.",
    "critico": "Dizer que a pessoa sabia só porque acertou.",
    "aplicar": "Use um acerto com razão aparente, mas sem ligação. Não use a palavra sorte na pergunta."
   },
@@ -543,7 +543,7 @@
    ],
    "pistas": [
     "Separe três perguntas: a pessoa acredita? A frase é verdadeira? Que razão ela tem?",
-    "Para achar a sorte, mude um detalhe e veja se a pessoa ainda acertaria.",
+    "Para achar a sorte, pergunte o que tornou a frase verdadeira. A razão da pessoa tem ligação com isso?",
     "Saber fazer aparece na ação. Saber que aparece numa frase."
    ]
   },
@@ -617,7 +617,7 @@
     {
      "id": "m1",
      "texto": "Em qual caso a pessoa tem as três coisas, e a razão ligada à verdade?",
-     "dica": "Procure a razão que mudaria se a verdade mudasse.",
+     "dica": "O que tornou a frase verdadeira? A razão da pessoa tem ligação com isso?",
      "depois": true,
      "opcoes": [
       [
@@ -659,7 +659,7 @@
      "exp": "Hoje ele acertou. Mas a frase dele não muda com o tempo, então não serve de pista."
     }
    ],
-   "depois": "Diante de um \"eu sei\", faça três perguntas: é verdade? Qual é a razão? Essa razão mudaria se a verdade mudasse?",
+   "depois": "Diante de um \"eu sei\", faça três perguntas: é verdade? Qual é a razão? Essa razão tem ligação com o que torna a frase verdadeira? Mudar um detalhe ajuda a ver a ligação, mas não decide todos os casos. Lia tinha uma boa razão, mesmo podendo se enganar se alguém tirasse a chave.",
    "camposDepois": [
     {
      "id": "justifique",
@@ -1191,7 +1191,7 @@
     "o2"
    ],
    "duracao": 5,
-   "instrucao": "Um aluno olha a prova do colega e copia a resposta certa. Mude um detalhe: o colega errou. O que o aluno escreveria? O que isso mostra?",
+   "instrucao": "Um colega chutou a resposta. Um aluno copiou dele, e ela estava certa. A razão do aluno tem ligação com a resposta certa? O que isso mostra?",
    "recurso": "Papel ou este campo.",
    "ferramenta": "Campo abaixo.",
    "evidencia": "Sua resposta, guardada como original.",

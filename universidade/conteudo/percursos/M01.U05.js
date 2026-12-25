@@ -193,7 +193,7 @@
      "id": "a",
      "titulo": "1. Uma pergunta que dá para investigar",
      "texto": [
-      "\"Plantas são bonitas?\" pede uma opinião. \"O feijão cresce mais com 8 ou com 4 horas de luz?\" pede uma medida.",
+      "\"Plantas são bonitas?\" pede uma opinião. \"O feijão faz mais folhas com 8 ou com 4 horas de luz?\" pede uma medida.",
       "Uma **pergunta investigável** diz o que será comparado e o que será observado.",
       "Uma **hipótese** é uma resposta provisória a ela. A **previsão** diz o que você espera ver se a hipótese estiver certa."
      ],
@@ -239,8 +239,9 @@
      "titulo": "2. O que muda, o que se mede, o que fica igual",
      "texto": [
       "Uma **variável** é algo que pode mudar. Num teste, separamos três papéis.",
-      "O que **você muda**: as horas de luz. O que **você mede**: a altura do feijão. O que **fica igual**: água, terra, semente e copo.",
-      "Manter igual o que não interessa se chama **controlar**."
+      "O que **você muda**: as horas de luz. O que **você mede**: o número de folhas. O que **fica igual**: água, terra, semente e copo.",
+      "Manter igual o que não interessa se chama **controlar**.",
+      "Cuidado com a medida. No escuro, o feijão estica à procura de luz e pode ficar mais alto, porém fino e pálido. A altura, sozinha, não mostra saúde."
      ],
      "itens": [
       {
@@ -268,8 +269,8 @@
      "contraste": {
       "ideia": "controlar uma variável",
       "sim": "\"Usei a mesma semente nos dois copos.\"",
-      "nao": "\"Medi a altura nos dois copos.\"",
-      "porque": "Usar a mesma semente evita uma diferença. Medir é ver o resultado."
+      "nao": "\"Contei as folhas nos dois copos.\"",
+      "porque": "Usar a mesma semente evita uma diferença. Contar é ver o resultado."
      }
     },
     {
@@ -277,7 +278,7 @@
      "titulo": "3. Com quem comparar",
      "texto": [
       "O **grupo de controle** passa por tudo igual, menos pelo que está sendo testado.",
-      "Em 1747, no mar, James Lind relatou um teste com 12 marinheiros com escorbuto. Fez seis pares, com a mesma comida de base, e deu a cada par um tratamento.",
+      "Num livro de 1753, James Lind contou um teste que fez no mar, em 1747. Eram 12 marinheiros com escorbuto. Fez seis pares, com a mesma comida de base, e deu a cada par um tratamento.",
       "O par que recebeu laranjas e limões melhorou mais depressa. Eram só dois homens, mas a comparação já ajudava."
      ],
      "itens": [
@@ -445,22 +446,22 @@
        [
         "Pergunta investigável",
         "Diz o que comparar e o que observar",
-        "Cresce mais com 8 ou 4 horas de luz?"
+        "Faz mais folhas com 8 ou 4 horas de luz?"
        ],
        [
         "Hipótese",
         "Resposta provisória",
-        "Mais luz faz crescer mais"
+        "Mais luz faz nascer mais folhas"
        ],
        [
         "Previsão",
         "O que se espera ver",
-        "O de 8 horas ficará mais alto"
+        "O de 8 horas terá mais folhas"
        ],
        [
         "Variável",
         "Algo que pode mudar",
-        "Luz, água, altura"
+        "Luz, água, número de folhas"
        ],
        [
         "Controlar",
@@ -923,7 +924,7 @@
     {
      "id": "tina",
      "rotulo": "Escreva para Tina o plano de um teste que responda sobre a luz. Diga por que o primeiro não bastava.",
-     "exemplo": "No primeiro, a luz e a água mudaram juntas. Plante 12 feijões iguais em copos iguais e sorteie 6 para a janela e 6 para o armário. Dê a mesma água a todos. Meça a altura e anote a cor no décimo dia."
+     "exemplo": "No primeiro, a luz e a água mudaram juntas. Plante 12 feijões iguais em copos iguais e sorteie 6 para a janela e 6 para o armário. Dê a mesma água a todos. Conte as folhas e anote a cor e a altura no décimo dia."
     },
     {
      "id": "pessoas",
@@ -1248,7 +1249,7 @@
   "pergunta investigável": "É uma pergunta que diz o que comparar e o que observar ou medir.",
   "hipótese": "Hipótese é uma resposta provisória que podemos testar.",
   "previsão": "Previsão é o que você espera observar se a hipótese estiver certa.",
-  "variável": "Variável é algo que pode mudar, como a luz, a água ou a altura.",
+  "variável": "Variável é algo que pode mudar, como a luz, a água ou o número de folhas.",
   "você muda": "É o que você varia de propósito. Também se chama variável independente.",
   "você mede": "É o resultado que você observa. Também se chama variável dependente.",
   "fica igual": "É o que poderia mexer no resultado e, por isso, não pode variar.",

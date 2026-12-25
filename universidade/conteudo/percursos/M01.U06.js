@@ -53,8 +53,8 @@
   },
   {
    "dias": 30,
-   "tarefa": "Uma regra diz: \"a cada 100 metros que subo, a temperatura cai cerca de 0,6 grau\". Na praia fazem 26 graus. Você vai a uma cidade a 1.000 metros.\n1. Que temperatura a regra prevê?\n2. O que pode fazer a previsão falhar?",
-   "depois": "No alto, faziam 23 graus, e não 20. Era meio-dia, com sol forte.\n1. A regra caiu? Dê duas explicações.\n2. O que você mediria em outro dia para escolher entre elas?"
+   "tarefa": "Uma regra diz: \"a cada 100 metros que subo, a temperatura cai cerca de 0,6 grau\". Na praia faz 26 graus. Você vai a uma cidade a 1.000 metros.\n1. Que temperatura a regra prevê?\n2. O que pode fazer a previsão falhar?",
+   "depois": "No alto, fazia 23 graus, e não 20. Era meio-dia, com sol forte.\n1. A regra caiu? Dê duas explicações.\n2. O que você mediria em outro dia para escolher entre elas?"
   },
   {
    "dias": 90,
@@ -193,7 +193,7 @@
      "texto": [
       "No dia a dia, \"tenho uma teoria\" quer dizer \"tenho um palpite\". Na ciência, é outra coisa.",
       "Uma **hipótese** é uma resposta provisória a uma pergunta. Uma **teoria** é um conjunto de ideias ligadas, que explica muitos fatos e já passou por muitos testes.",
-      "Mesmo uma teoria forte pode ser corrigida."
+      "Mesmo uma teoria forte pode ser corrigida. E ela não vira lei quando é bem testada: uma lei descreve uma regularidade, e uma teoria explica por quê."
      ],
      "itens": [
       {
@@ -576,7 +576,7 @@
     },
     {
      "id": "m1",
-     "texto": "Os pés cobertos com tela amanheceram inteiros. O que isso mostra sobre as lagartas?",
+     "texto": "Os pés cobertos com tela amanheceram inteiros. Os pés sem tela amanheceram furados. O que isso mostra sobre as lagartas?",
      "dica": "A tela impede só a lagarta?",
      "depois": true,
      "opcoes": [

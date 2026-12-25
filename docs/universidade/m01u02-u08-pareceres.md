@@ -96,3 +96,10 @@ O Flavio mandou o parecer com 87 apontamentos por unidade (U02 a U08) e 3 corre�
 | U08.11 | O gabarito das dez frases aparece na parte 4, depois das respostas. Antes, vinha na resposta-modelo, que só abre depois de tudo escrito, e o campo novo ficaria sem saída |
 
 As distâncias de Manaus (cerca de 1.700 km até Caracas e 1.900 km até Brasília) foram conferidas por cálculo com as coordenadas. As fontes que o GPT cita não foram reabertas nesta rodada.
+
+## 8. Correção no extra de física quântica da U04 (25/12/2026)
+
+- **Erro corrigido:** o texto dizia que a repetição foi "maior, feita por outros". O artigo de 2019 diz que ela foi encomendada
+  por outro grupo, conduzida pelo mesmo pesquisador do estudo original e analisada pelo grupo que encomendou.
+- **Fontes incluídas** em "Para consultar". Isso substitui a nota da U04.11 na seção 7. Consulta parcial (V2), em 22 e 25/12/2026.
+- O extra continua opcional, sem o aceite do Flavio e sem revisão de especialista em física.

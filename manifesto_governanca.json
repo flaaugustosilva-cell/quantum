@@ -144,8 +144,8 @@
     "guardiao/janela_windows.py": "806117c53465935d0554713f7be2fcee80cfd739bcf9144e818364444c689197",
     "guardiao/botoes.py": "7d9627c518f742996c49ecd06dc0951434051b5dda3ae92f7e1d4581202e2fbb",
     "tests/test_022h_botoes.py": "6a9703844b8ead4b1cd345a1dbf91a32a42d5460249fcf468628ac6b14a6c881",
-    "tarefa_tela.py": "ec88b0a7bb14cf9c999ee5c3bfad99e70dafdcc669e8984187cd4cb6d49b18ec",
-    "tests/test_tela_etapa3_tarefa.py": "e7ea9237079d3c7842036af8c009e1318f2f99abba95af5145d93a2f058a2a2d",
+    "tarefa_tela.py": "1fbc48abe7710e3b085d53763ef02ca63745a8b00fcccc8e261d830009c4b87d",
+    "tests/test_tela_etapa3_tarefa.py": "a0f6761a82f59b7bf7e82449608ef31aada769b83b2a24e0bab449cb8436f982",
     "tests/test_022j_revisao.py": "3d6d9c00615ab6e964fc1516a28e7b7489c21eb8978608ed986bdc0282ac6395"
   }
 }

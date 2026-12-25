@@ -26,7 +26,14 @@ Antes de tudo, `agir janela` escolhe a janela, como sempre.
 - **D1. O que vai para a IA?** Nomes e tipos dos botões e campos, o título da janela e o objetivo. Da segunda lista em diante, também
   os passos já feitos, com o texto aprovado para digitar; o pedido avisa. Sem imagem e sem ler o que está escrito nos campos. A lista inteira aparece na tela antes do pedido. Usa a ponte que o `tela` e o `agir` já usam; nenhum destino novo, nenhum Deploy.
 - **D2. A lista da IA é proposta não confiável.** Um passo fora do formato, com palavra bloqueada, em alvo repetido ou que não caiba inteiro no
-  pedido derruba a lista toda.
+  pedido derruba a lista toda. Alvo que não está na janela também, antes de pedir a aprovação da lista, a não ser depois de um clique em botão ou menu, que
+  pode abri-lo. O QUANTUM não troca o alvo por outro parecido. (Veio do 1º teste no PC: a IA repetiu o tipo, "área de texto", no lugar do nome.)
+- **D2a. Texto comprido.** Acima de 200 letras, ou com mais de uma linha num editor, o QUANTUM parte o texto em passos menores, todos à vista no pedido. O bloqueio
+  de senha, banco e compra olha o texto inteiro antes de partir.
+- **D2b. Menu entre duas listas.** O menu fecha quando o Flavio vai ao guardião. Se a lista seguinte começa num item que só apareceu com ele, os cliques que o abriram
+  voltam no começo dela, à vista e com aviso. Passo delicado nunca volta sozinho. Se passar do limite, o fim da lista fica para a próxima.
+- **D2c. Digitar depois de "Selecionar tudo"** troca o que estava escrito: tem aprovação separada, mesmo com outros cliques no meio. Só vale dentro da mesma lista; texto já selecionado antes não é percebido.
+- **D2d. Palavra bloqueada dividida** entre passos da mesma lista também derruba a lista.
 - **D3. Clicar pelo nome, não pela posição.** Cada passo procura o alvo na hora: precisa existir uma vez só, estar ativo, parado e sem
   outra janela por cima. Senão, para e avisa. A lista só começa com o título que o pedido mostrou.
 - **D3a. Digitar só com o cursor no campo aprovado.** Antes de cada letra, o Windows diz onde está o cursor (`UiaNodeFromFocus`, só leitura). Outro
@@ -55,8 +62,9 @@ Antes de tudo, `agir janela` escolhe a janela, como sempre.
 - Resposta da IA muito longa (perto de 15 passos com texto) pode vir cortada; aí a lista é recusada.
 - Programa sem nomes nos botões (jogos, alguns editores de imagem) continua no `agir <objetivo>`, um passo por vez.
 - Sem barra de rolagem, arrastar, atalhos com Ctrl, Alt ou Win, nem botão direito.
-- **Não foi testado em Windows de verdade.** A leitura dos nomes foi; o clique, a digitação e as conferências desta etapa só passaram por testes
-  com peças falsas, porque o Windows do GitHub parou de abrir por causa da cobrança.
+- **1º teste no PC do Flavio (24/12/2026, `9b48e70`):** passaram a Calculadora (25 vezes 4), um clique pelo nome no Edge, o Esc no meio da digitação e a parada
+  quando o cursor saiu do campo. Falharam três pedidos, sem nada fora da lista: a IA pôs o tipo no lugar do nome, passou de 200 letras num passo e desistiu
+  por causa do limite de 5 passos. As correções vieram depois e ainda não foram testadas no PC, nem a aprovação separada para apagar.
 
 ## Pronto quando
 

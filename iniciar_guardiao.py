@@ -8,6 +8,7 @@ Desenho: `docs/etapa02_2_guardiao.md`. Este processo:
   (`autorizacao.py`, via `porta_acao.PortaLocal`), com a pergunta de aprovação neste terminal;
 - RESPONDE às perguntas de aprovação do portão do agente (leituras e transmissões, que o agente executa na v0):
   a pergunta aparece aqui e a resposta volta presa ao pedido;
+- no Windows, tudo se responde por BOTÃO (`guardiao/botoes.py`), e só o clique de um mouse de verdade autoriza;
 - `parar` aqui aciona o freio (vale também para o agente); Ctrl+C durante uma pergunta vale como recusa;
 - grava os recibos (D9) e a sua auditoria em `dados_guardiao/`; a auditoria do portão continua a de sempre.
 
@@ -15,6 +16,7 @@ Sem rede, sem subprocesso. Início manual (D1); o início automático com o Wind
 """
 
 import os
+import sys
 import threading
 
 import autorizacao
@@ -24,6 +26,8 @@ import porta_acao
 from guardiao import dacl
 from guardiao import delegacao as D
 from guardiao import auditoria as A
+from guardiao import botoes as B
+from guardiao import janela_windows
 from guardiao import servidor as S
 from guardiao import terminal as T
 
@@ -100,8 +104,11 @@ class Executor:
         try:
             categoria = self.delegacoes.usar(ferramenta)
             if categoria is not None:
+                # Levanta se a auditoria falhar: sem registro, a pergunta vai ao Flavio.
                 self._registrar_guardiao("delegacao_usada", {"ferramenta": ferramenta, "categoria": categoria,
                                                                "codigo": codigo})
+                if not self.delegacoes.no_prazo(categoria):
+                    return None                      # venceu ou foi retirada enquanto era gravada
             return categoria
         except Exception:
             return None                              # falha fechada: a pergunta vai ao Flavio
@@ -204,26 +211,56 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
     def comando(linha):
         if linha.casefold().split() == ["conferir", "auditoria"]:
             return A.texto_da_conferencia(guardiao.auditoria.conferir())
+        if guardiao.freio.is_set() and linha.casefold().split()[:1] == ["delegar"]:
+            return "Freio acionado: nada pode ser delegado. Feche e abra o guardião."
         return D.interpretar_comando(linha, executor.delegacoes, registrar)
     terminal.ao_comando = comando
     return guardiao, executor
 
 
-def principal():
+def criar_terminal(ao_frear, argumentos=(), janela=None):
+    """Botões no Windows; texto digitado nos outros sistemas ou com o argumento `digitar` (a saída de emergência).
+
+    Se a janela não abre, levanta `B.ErroJanela`: o guardião NÃO volta sozinho para o texto digitado, que outro
+    programa pode digitar."""
+    if "digitar" in argumentos or (janela is None and not janela_windows.disponivel()):
+        terminal = T.Terminal(ao_frear=ao_frear)
+        terminal.escrever(TITULO)
+        return terminal
+    terminal = B.TerminalBotoes(janela or janela_windows.JanelaWindows(), autorizacao.FRASE_CONFIRMACAO,
+                                ao_frear=ao_frear)
+    terminal.abrir()
+    return terminal
+
+
+def principal(argumentos=None):
     caixa = {}
-    terminal = T.Terminal(ao_frear=lambda: caixa["guardiao"].acionar_freio("terminal"))
-    terminal.escrever(TITULO)
+    try:
+        terminal = criar_terminal(lambda: caixa["guardiao"].acionar_freio("terminal"),
+                                  sys.argv[1:] if argumentos is None else argumentos)
+    except B.ErroJanela:
+        print("Não consegui abrir a janela de botões; o guardião não atende sem ela. Nada foi alterado.\n"
+              "Para responder digitando, abra com: ferramentas\\guardiao-isolado.cmd digitar")
+        return 1
+    try:
+        return _atender(terminal, caixa)
+    finally:
+        terminal.fechar()
+
+
+def _atender(terminal, caixa):
     try:
         guardiao, _executor = montar(terminal)
     except OSError:
-        terminal.escrever("Não consegui abrir o canal: talvez outro guardião já esteja aberto. Nada foi alterado.")
+        terminal.avisar_e_sair("Não consegui abrir o canal: talvez outro guardião já esteja aberto. Nada foi alterado.")
         return 1
     except A.ErroAuditoria:
-        terminal.escrever("A auditoria do guardião falhou; ele não atende sem ela. Nada foi alterado.")
+        terminal.avisar_e_sair("A auditoria do guardião falhou; ele não atende sem ela. Nada foi alterado.")
         return 1
     caixa["guardiao"] = guardiao
+    terminal.ao_recusar_clique = lambda origem: guardiao._registrar("clique_recusado", {"origem": origem})
     guardiao.iniciar()
-    terminal.escrever("Pronto. Agora abra o QUANTUM no outro terminal.")
+    terminal.escrever("Pronto. Agora abra o QUANTUM.")
     try:
         terminal.laco()
     finally:

@@ -22,13 +22,17 @@ INTERVALO_S = 0.1
 
 
 class _Pergunta:
-    def __init__(self):
+    def __init__(self, texto=""):
+        self.texto = texto
         self.pronta = threading.Event()
         self.resposta = ""
         self.mostrada_em = None
+        self.limite = None              # depois deste instante nenhuma resposta vale
 
 
 class Terminal:
+    AVISO_RESPONDA = "(responda aqui; digite parar para o freio)"
+
     def __init__(self, ler=input, escrever=print, ao_frear=None, atraso_minimo=ATRASO_MINIMO_S, relogio=None,
                  ao_comando=None):
         self._atraso = atraso_minimo
@@ -41,6 +45,15 @@ class Terminal:
         self._pergunta = None
         self._encerrado = threading.Event()
 
+    ao_recusar_clique = staticmethod(lambda origem: None)    # só a janela de botões usa
+
+    def fechar(self):
+        """A janela de botões fecha a janela; o terminal não tem o que fechar."""
+
+    def avisar_e_sair(self, texto):
+        """Último aviso antes de encerrar sem atender."""
+        self.escrever(texto)
+
     def escrever(self, texto):
         try:
             self._escrever(texto)
@@ -52,7 +65,7 @@ class Terminal:
     def perguntar(self, texto, cancelado, tempo=None):
         """Mostra `texto` e devolve a linha digitada; "" se cancelado, freio, Ctrl+C, guardião encerrado ou se
         `tempo` (segundos) passar sem resposta: a pergunta nunca fica aberta para sempre."""
-        pergunta = _Pergunta()
+        pergunta = _Pergunta(texto)
         with self._trava:
             if self._pergunta is not None or self._encerrado.is_set():
                 return ""                     # uma pergunta por vez; nunca empilha aprovações
@@ -63,10 +76,11 @@ class Terminal:
                 self.escrever("Nao consegui mostrar o pedido nesta janela: recusado.")
                 return ""
             pergunta.mostrada_em = self._relogio()
-            self.escrever("(responda aqui; digite parar para o freio)")
-            limite = None if tempo is None else self._relogio() + tempo
+            self.escrever(self.AVISO_RESPONDA)
+            if tempo is not None:
+                pergunta.limite = self._relogio() + tempo
             while not pergunta.pronta.wait(INTERVALO_S):
-                if limite is not None and self._relogio() >= limite:
+                if pergunta.limite is not None and self._relogio() >= pergunta.limite:
                     self.escrever("Pergunta retirada (sem resposta a tempo): nada foi aprovado.")
                     return ""
                 if cancelado.is_set() or self._encerrado.is_set():
@@ -80,13 +94,22 @@ class Terminal:
                 if self._pergunta is pergunta:
                     self._pergunta = None
 
+    def _fechar_pergunta(self, pergunta, valor):
+        """A primeira resposta dada no prazo vale; as outras não mudam nada. Devolve se valeu."""
+        with self._trava:
+            if pergunta is None or self._pergunta is not pergunta or pergunta.pronta.is_set():
+                return False
+            if valor and pergunta.limite is not None and self._relogio() >= pergunta.limite:
+                return False
+            pergunta.resposta = valor
+            pergunta.pronta.set()
+            return True
+
     def cancelar_pergunta(self):
         """No freio: a pergunta aberta vira recusa."""
         with self._trava:
             pergunta = self._pergunta
-        if pergunta is not None and not pergunta.pronta.is_set():
-            pergunta.resposta = ""
-            pergunta.pronta.set()
+        if self._fechar_pergunta(pergunta, ""):
             self.escrever("Pergunta retirada (freio): nada foi aprovado.")
 
     # ------------------------------------------------------------------ fio principal
@@ -98,8 +121,7 @@ class Terminal:
         if pergunta.mostrada_em is None or self._relogio() - pergunta.mostrada_em < self._atraso:
             self.escrever("Resposta chegou antes de a pergunta aparecer: ignorada. Leia o pedido e responda de novo.")
             return True
-        pergunta.resposta = linha
-        pergunta.pronta.set()
+        self._fechar_pergunta(pergunta, linha)
         return True
 
     def frear(self):

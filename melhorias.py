@@ -527,13 +527,13 @@ _PADRAO_ROTULO_MOLDURA = re.compile(
 MODULOS_RAIZ = (
     "agir_tela", "ai_engine", "analise_nuvem", "auditoria_codigo", "autorizacao",
     "avaliar_melhorias", "avaliar_planejador", "avaliar_roteiro",
-    "avaliar_t21", "avaliar_verificador", "biblioteca", "busca_texto", "calculator",
+    "avaliar_t21", "avaliar_verificador", "biblioteca", "botoes_tela", "busca_texto", "calculator",
     "caminhos_dados", "caso_recente", "comandos", "compreensao", "conferir_arquivo", "consulta_cve",
     "entrada_tela", "envios_reserva", "experiencias", "fila_celular", "fontes_cientificas", "gravidade", "iniciar_guardiao", "janela", "leitor_paginas",
     "limpeza_texto", "main", "melhorias", "memory", "modelos_experimentais", "modo_automatico", "notas",
     "observar_tela", "orchestrator", "percepcao", "percepcao_audio", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",
     "provedores", "reaproveitamento_casos", "registro_casos", "registro_medidas", "registro_rotas",
-    "relevancia", "seguranca_pc", "sempre_disponivel", "sintese_nuvem", "sugestao_frase", "texto_pagina", "trava_execucao", "triagem_link", "verifier", "web_search",
+    "relevancia", "seguranca_pc", "sempre_disponivel", "sintese_nuvem", "sugestao_frase", "tarefa_tela", "texto_pagina", "trava_execucao", "triagem_link", "verifier", "web_search",
 )
 _PADRAO_ARQUIVO_CODIGO = re.compile(r"\.(?:py|pyw|ps1)\b", re.IGNORECASE)
 _PADRAO_MODULO_CODIGO = re.compile(

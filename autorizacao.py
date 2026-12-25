@@ -241,6 +241,16 @@ def _texto_seguro(texto, limite):
     return limpo
 
 
+def _texto_exato(texto, limite):
+    """Como `_texto_seguro`, mas o que se aprova aparece como é: espaços repetidos ficam, e quebra de linha ou caractere
+    invisível vira sinal à vista, em vez de um espaço igual aos outros."""
+    texto = str(texto)
+    limpo = "".join("⏎ " if c == "\n" else "<U+%04X>" % ord(c)
+                    if _caractere_invisivel(c, False) or (c != " " and unicodedata.category(c) == "Zs") else c
+                    for c in texto[:limite])
+    return limpo + ("…" if len(texto) > limite else "")
+
+
 def _copia(valor):
     """Cópia independente (JSON) do que vai a uma função de ferramenta: nenhuma
     delas consegue mudar o que o portão guardou como ação aprovada."""
@@ -588,8 +598,8 @@ class PortaoAutorizacao:
             self._escrever("Argumentos:")
             for nome, valor in mascarar(args).items():
                 self._escrever(
-                    f"  {_texto_seguro(nome, 80)}: "
-                    f"{_texto_seguro(json.dumps(valor, ensure_ascii=False), MAX_TAMANHO_VALOR_MOSTRADO)}"
+                    f"  {_texto_exato(nome, 80)}: "
+                    f"{_texto_exato(json.dumps(valor, ensure_ascii=False), MAX_TAMANHO_VALOR_MOSTRADO)}"
                 )
         if motivo:
             self._escrever(f"Motivo dado por quem propôs (não verificado): {motivo}")

@@ -724,9 +724,9 @@
       g.clearTimeout(x.timer); pendentesRasc.delete(k);
       const r = regDe(S, x.p); if ((r.respostas[k] || {}).original) return;
       if (String(x.texto).trim()) r.rascunhos[k] = { texto: String(x.texto).slice(0, 20000), em: new Date().toISOString() }; else delete r.rascunhos[k];
-      ctx.save();
+      const salvou = ctx.save();
       const av = g.document && g.document.querySelector(`[data-v="${k}"][data-es="pc-rascunho"]`);
-      const m = av && av.parentElement && av.parentElement.querySelector('.pc-rasc'); if (m) m.textContent = 'Rascunho salvo neste aparelho.';
+      const m = av && av.parentElement && av.parentElement.querySelector('.pc-rasc'); if (m) m.textContent = salvou ? 'Rascunho salvo neste aparelho.' : 'Não foi salvo. Copie o texto antes de recarregar.';
     }
     function flushRascunhos() { [...pendentesRasc.keys()].forEach(gravaRasc); }
     function rascunho(k, texto, imediato) {

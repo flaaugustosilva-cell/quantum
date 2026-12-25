@@ -116,7 +116,10 @@
   // O navegador avisa as outras janelas quando uma grava (key null = tudo foi apagado).
   if (g.addEventListener) g.addEventListener('storage', e => {
     if (e.storageArea && e.storageArea !== storagePadrao()) return;
-    if (e.key === null || (ESTUDO.has(e.key) && e.newValue !== vistos.get(e.key))) pararPorOutraJanela();
+    if (e.key === null) return pararPorOutraJanela();
+    if (!vistos.has(e.key)) return;
+    // Vale o que está gravado agora: um aviso atrasado não pode parar a janela que gravou por último.
+    try { if (storagePadrao().getItem(e.key) !== vistos.get(e.key)) pararPorOutraJanela(); } catch (x) {}
   });
 
   // Lista as cópias em quarentena (nome e tamanho), sem lê-las por inteiro.

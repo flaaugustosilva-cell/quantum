@@ -33,6 +33,15 @@ test('a janela atrasada para de salvar, avisa e volta ao normal ao recarregar', 
   assert.equal(await xp(a), 4321);
   assert.equal(await aviso(b).count(), 0);
 
+  // A janela atrasada também não mexe na conta nem envia nada à ponte.
+  assert.deepEqual(await a.evaluate(async () => {
+    let pedidos = 0; window.UPPonte = { configurada: () => true, cofre: async () => { pedidos++; throw new Error('sem rede'); } };
+    return [await window.UPConta.sincronizar(), pedidos];
+  }), [{ estado: 'parada' }, 0]);
+  await a.evaluate(() => { const b = document.createElement('div'); b.id = 'up-conta'; b.innerHTML = '<button data-conta="criar">x</button>'; document.body.appendChild(b); b.firstChild.click(); });
+  await a.locator('#up-conta', { hasText: 'desatualizada' }).first().waitFor({ state: 'attached' });
+  assert.equal(await a.evaluate(() => localStorage.getItem('up_conta_v1')), null);
+
   // Fechou o aviso e continuou mexendo: o aviso volta.
   await aviso(a).getByRole('button', { name: 'Fechar' }).click();
   assert.equal(await aviso(a).count(), 0);

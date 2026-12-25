@@ -59,5 +59,5 @@ Achados C1 a C14 conferidos no texto. Nenhum gabarito mudou. As correções cont
 | C6 (U05) | Procede: teste em 1747, livro em 1753 (James Lind Library) |
 | C4, C5, C7, C8, C9, C11, C12, C13 | Texto corrigido como proposto, com pequenos ajustes |
 | C10 (U03) | Não feito: falta fonte sobre golfinhos e baleias. O argumento falha de qualquer modo |
-| C14 (diagnóstico) | Fica para a conversa da unidade 1, dona do arquivo |
+| C14 (diagnóstico) | Corrigido na conversa da unidade 1 (`2a2f8c0`) e trazido para este ramo |
 | G2 (App) | Reproduzido: a correção digitada sumia ao abrir uma dica. Corrigido em `app/percurso.js`, com teste que falha sem a correção |

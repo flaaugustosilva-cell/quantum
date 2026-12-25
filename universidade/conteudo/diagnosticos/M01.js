@@ -205,11 +205,11 @@
   {
    "id": "q10",
    "unidade": "M01.U05",
-   "texto": "Qual frase é uma hipótese sobre o crescimento das plantas?",
+   "texto": "Qual frase é uma hipótese sobre as plantas?",
    "opcoes": [
     [
      "a",
-     "Mais luz pode aumentar o crescimento"
+     "Mais luz faz nascer mais folhas"
     ],
     [
      "b",
@@ -221,7 +221,7 @@
     ]
    ],
    "certo": "a",
-   "exp": "Ela propõe uma resposta que dá para investigar. As outras são uma medida já registrada e uma pergunta."
+   "exp": "Ela arrisca uma resposta que um teste pode derrubar. As outras são uma medida já registrada e uma pergunta."
   },
   {
    "id": "q11",

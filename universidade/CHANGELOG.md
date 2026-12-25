@@ -1,5 +1,17 @@
 # Histórico de mudanças
 
+## Melhorias a partir de pesquisa recente (25/12/2026)
+
+Em teste, sem o aceite do Flavio. Fontes e limites: `docs/universidade/pesquisa-ensino-2026-12-25.md`.
+
+- **Idiomas, lição nova:** começa com até 3 palavras de lições anteriores, para lembrar de memória.
+- **Idiomas, ouvir:** cada pergunta pode vir com outra voz do aparelho. A repetição lenta usa a mesma voz.
+- **Revisar:** mistura os cartões vencidos de todas as aulas, até 20 por vez.
+- **Universidade:** aquecimento opcional com duas perguntas de unidades terminadas. Não grava nem trava nada.
+- **Mais:** nova parte "Como aprender melhor", com fontes.
+- Unidade 6: a pergunta dos dez balanços agora diz que são seguidos.
+- Formato dos dados: não mudou.
+
 ## Módulo 1: unidades 2 a 8 em teste (24/12/2026)
 
 Textos ainda sem o aceite do Flavio.

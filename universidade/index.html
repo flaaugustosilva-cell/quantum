@@ -403,6 +403,10 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid rgb(var(--ledf0f7,237 240 247));margin-top:10px;padding-top:12px}
 .up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:rgb(var(--ff1f5f9,241 245 249));border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
 [data-conta-msg="erro"] {color:rgb(var(--t9f1239,159 18 57))}
+.pc-aquecer{margin-bottom:12px}
+.pc-aquecer>.es-muted,.pc-aquecer .es-ghost{margin-top:8px}
+.up-aprender section{margin-top:14px}
+.up-aprender a{display:inline-block;padding:4px 0;color:rgb(var(--t4338ca,67 56 202));text-decoration:underline}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -814,7 +818,7 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="conteudo/percursos/M01.U03.js?v=258f798468"></script>
   <script src="conteudo/percursos/M01.U04.js?v=0640a9c20b"></script>
   <script src="conteudo/percursos/M01.U05.js?v=49797da96d"></script>
-  <script src="conteudo/percursos/M01.U06.js?v=c8bb8b74d7"></script>
+  <script src="conteudo/percursos/M01.U06.js?v=0c3e624fb9"></script>
   <script src="conteudo/percursos/M01.U07.js?v=047685936e"></script>
   <script src="conteudo/percursos/M01.U08.js?v=8348f3222e"></script>
   <script src="conteudo/diagnosticos/M01.js?v=94704e7b53"></script>
@@ -1236,6 +1240,15 @@ body.up-licao #main-content {overflow-x:clip}
       return voices.find(v => norm(v) === exact) || voices.find(v => norm(v).startsWith(exact)) || voices.find(v => norm(v).startsWith(lang === 'zh' ? 'cmn' : 'en')) || (lang === 'zh' ? voices.find(v => norm(v).startsWith('zh')) : null) || null;
     }
 
+    let vozItem = null;
+    const VOZ_FORA = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe|ralph|superstar|trinoids|whisper|wobble|zarvox|eloquence|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+    function vozDoItem(lang) {
+      if (vozItem === null) return null;
+      const lista = (speechVoices.length ? speechVoices : (window.speechSynthesis.getVoices() || [])).filter(v => v.localService && !VOZ_FORA.test(v.name || '')
+        && (lang === 'zh' ? /^zh[-_]cn$/i : /^en[-_](us|gb|au|ca|ie|nz)$/i).test(v.lang || ''));
+      return lista.length > 1 ? lista[vozItem % lista.length] : null;
+    }
+
     function stopAllAudio() {
       if (ttsWatchdog) { clearTimeout(ttsWatchdog); ttsWatchdog = null; }
       if (activeAudioEl) { try { activeAudioEl.pause(); } catch (e) {} activeAudioEl = null; }
@@ -1266,7 +1279,7 @@ body.up-licao #main-content {overflow-x:clip}
         currentUtterance = utter;
         const varied = lang === 'zh' && window.__esVozVariada;
         const zhVoices = varied ? (speechVoices.length ? speechVoices : (window.speechSynthesis.getVoices() || [])).filter(x => /^(zh|cmn)/i.test(x.lang || '')) : [];
-        const v = varied && zhVoices.length ? zhVoices[Math.floor(Math.random() * zhVoices.length)] : pickVoice(lang);
+        const v = varied && zhVoices.length ? zhVoices[Math.floor(Math.random() * zhVoices.length)] : (vozDoItem(lang) || pickVoice(lang));
         if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
         if (varied) utter.pitch = 0.85 + Math.random() * 0.3;
         utter.rate = rate * (lang === 'zh' ? 0.9 : 1);
@@ -1279,9 +1292,10 @@ body.up-licao #main-content {overflow-x:clip}
       } catch (e) { if (onFail) onFail(); }
     }
 
-    function speakText(text, lang, rate) {
+    function speakText(text, lang, rate, voz) {
       if (!text) return;
       stopAllAudio();
+      vozItem = Number.isInteger(voz) ? voz : null;
       const r = (rate || 1) * (state.voiceRate || 1);
       if (lang === 'zh' && window.__esVozVariada && state.audioEngine !== 'native' && navigator.onLine && Math.random() < 0.4) return playOnlineTTS(text, lang, r, () => playNativeTTS(text, lang, r, null));
       if (state.audioEngine === 'online') return playOnlineTTS(text, lang, r, () => playNativeTTS(text, lang, r, null));
@@ -2357,18 +2371,19 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="vendor/hanzi-writer.min.js?v=17b11a1e02"></script>
   <script src="conteudo/pronuncia.js?v=5e97e5a509"></script>
   <script src="conteudo/recomendacoes.js?v=ee8f685d26"></script>
+  <script src="conteudo/como-aprender.js?v=e3473fd1ce"></script>
   <script src="app/pronuncia.js?v=dc80e31739"></script>
   <script src="app/escrita.js?v=589f89a2c0"></script>
-  <script src="app/trilha.js?v=ba16aa0c31"></script>
-  <script src="app/revisar.js?v=55a29a8063"></script>
+  <script src="app/trilha.js?v=5c3524c511"></script>
+  <script src="app/revisar.js?v=0d5c0aa3b9"></script>
   <script src="app/recomendacoes.js?v=a53d75138e"></script>
   <script src="app/libras.js?v=4a4a7cd4b3"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
   <script src="app/figuras.js?v=33a4893a39"></script>
-  <script src="app/percurso.js?v=f7118c12fd"></script>
+  <script src="app/percurso.js?v=705c1ff988"></script>
   <script src="app/diagnostico.js?v=1348a3170a"></script>
   <script src="app/conta.js?v=8e9b04923c"></script>
-  <script src="app/universidade.js?v=c2a6032515"></script>
+  <script src="app/universidade.js?v=0e556e8c65"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/acesso.js?v=5af1c94e89"></script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>

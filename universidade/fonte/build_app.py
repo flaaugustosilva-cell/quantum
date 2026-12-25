@@ -214,7 +214,7 @@ rep("""        const v = pickVoice(lang);
         if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = lang === 'zh' ? 'zh-CN' : 'en-US';""",
     """        const varied = lang === 'zh' && window.__esVozVariada;
         const zhVoices = varied ? (speechVoices.length ? speechVoices : (window.speechSynthesis.getVoices() || [])).filter(x => /^(zh|cmn)/i.test(x.lang || '')) : [];
-        const v = varied && zhVoices.length ? zhVoices[Math.floor(Math.random() * zhVoices.length)] : pickVoice(lang);
+        const v = varied && zhVoices.length ? zhVoices[Math.floor(Math.random() * zhVoices.length)] : (vozDoItem(lang) || pickVoice(lang));
         if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
         if (varied) utter.pitch = 0.85 + Math.random() * 0.3;""")
 rep("""      const r = (rate || 1) * (state.voiceRate || 1);
@@ -222,6 +222,25 @@ rep("""      const r = (rate || 1) * (state.voiceRate || 1);
     """      const r = (rate || 1) * (state.voiceRate || 1);
       if (lang === 'zh' && window.__esVozVariada && state.audioEngine !== 'native' && navigator.onLine && Math.random() < 0.4) return playOnlineTTS(text, lang, r, () => playNativeTTS(text, lang, r, null));
       if (state.audioEngine === 'online')""")
+
+# 25/12/2026: nos exercícios de ouvir, cada pergunta pode vir com outra voz do aparelho. "voz" é um número sorteado por quem
+# chama; a mesma pergunta usa sempre a mesma. Só vozes instaladas no aparelho e, no mandarim, só o padrão da China.
+rep("""    function stopAllAudio() {""", """    let vozItem = null;
+    const VOZ_FORA = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe|ralph|superstar|trinoids|whisper|wobble|zarvox|eloquence|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+    function vozDoItem(lang) {
+      if (vozItem === null) return null;
+      const lista = (speechVoices.length ? speechVoices : (window.speechSynthesis.getVoices() || [])).filter(v => v.localService && !VOZ_FORA.test(v.name || '')
+        && (lang === 'zh' ? /^zh[-_]cn$/i : /^en[-_](us|gb|au|ca|ie|nz)$/i).test(v.lang || ''));
+      return lista.length > 1 ? lista[vozItem % lista.length] : null;
+    }
+
+    function stopAllAudio() {""")
+rep("""    function speakText(text, lang, rate) {
+      if (!text) return;
+      stopAllAudio();""", """    function speakText(text, lang, rate, voz) {
+      if (!text) return;
+      stopAllAudio();
+      vozItem = Number.isInteger(voz) ? voz : null;""")
 
 rep('window.__trilingua = { checkAnswer, toneOptions, setTone, pyParse, nextSched, state };',
     'window.__trilingua = { checkAnswer, toneOptions, setTone, pyParse, nextSched, state, renderMain, hydrateIcons, '
@@ -512,7 +531,7 @@ antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('conteudo
          + ''.join(script(f'conteudo/diagnosticos/{p.name}') for p in diagnosticos))
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
-    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/figuras.js') + script('app/percurso.js') + script('app/diagnostico.js') + script('app/conta.js') + script('app/universidade.js')
+    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('conteudo/como-aprender.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/figuras.js') + script('app/percurso.js') + script('app/diagnostico.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
 # 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,

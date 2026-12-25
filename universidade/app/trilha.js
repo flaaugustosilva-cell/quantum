@@ -103,6 +103,22 @@
   const escritaEnsinada = us => lang() !== 'zh' || !!P.zh.feitas[licaoDaEscrita(us)];
   const SEM_ESCRITA = { ditado: 'escuta', digitar: 'reverso' };
   const trocarEscrita = (comeco, tipo) => (comeco && lang() === 'zh' && SEM_ESCRITA[tipo]) || tipo;
+  // Aquecimento (25/12/2026): a lição nova começa por até 3 palavras de lições já feitas, lembradas de memória. Primeiro as que
+  // venceram na agenda, depois as mais erradas, depois as de lições feitas há mais tempo.
+  const N_AQUECER = 3;
+  function aquecimento(us, x) {
+    const L = lang(), agora = new Set(x.ids);
+    const antes = todasLicoes(us).filter(y => y.tipo === 'palavras' && y.key !== x.key && P[L].feitas[y.key]);
+    const datas = new Map(); antes.forEach(y => y.ids.forEach(id => { if (!agora.has(id) && !datas.has(id)) datas.set(id, P[L].feitas[y.key].data || ''); }));
+    const ids = shuffle([...datas.keys()]), peso = id => (T.isDue(id, L) ? 1000 : 0) + Math.min(999, P[L].erros[id] || 0);
+    return ids.sort((a, b) => peso(b) - peso(a) || datas.get(a).localeCompare(datas.get(b))).slice(0, N_AQUECER)
+      .map(id => exPalavra(id, [...datas.keys()], escritaEnsinada(us) ? 'digitar' : 'reverso')).filter(Boolean).map(e => Object.assign(e, { aquecer: true }));
+  }
+  // A palavra que já está nos cartões e venceu conta como revisada; as outras não mudam a agenda.
+  function agendarAquecida(e, ok) {
+    if (!e.aquecer || e.repetida || !T.isDue(e.item, lang())) return;
+    T.rateCard(e.item, lang(), ok ? 4 : 1); T.saveState();
+  }
   function montarLicao(us, x) {
     const L = lang(), ex = [];
     const comeco = us[0].licoes.some(y => y.key === x.key);
@@ -137,7 +153,8 @@
     const conhecer = x.tipo === 'palavras' && !P[L].feitas[x.key] ? [{ tipo: 'conhecer', item: null, enunciado: x.ids.length > 1 ? 'Conheça as palavras desta lição' : 'Conheça a palavra desta lição', ids: x.ids.slice() }] : [];
     const ensino = L === 'zh' && x.key === licaoDaEscrita(us) && !escritaEnsinada(us)
       ? [{ tipo: 'regra-tons', item: null, enunciado: 'Como escrever os tons', exemplo: x.ids[0] }].concat(pick(x.ids, 2).map(id => exPalavra(id, x.ids, 'copiar'))) : [];
-    return conhecer.concat(shuffle(lista.filter(e => !fim.includes(e))), ensino, fim);
+    const antes = x.tipo !== 'revisao' && !P[L].feitas[x.key] ? aquecimento(us, x) : [];
+    return antes.concat(conhecer, shuffle(lista.filter(e => !fim.includes(e))), ensino, fim);
   }
   function licaoPontosFracos(us) {
     const L = lang(), ids = Object.entries(P[L].erros).filter(([k, n]) => n > 0 && T.VOCAB[k] && T.VOCAB[k][L]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
@@ -148,13 +165,16 @@
 
   // ---------------------------------------------------------------- sessão
   let S = null; // { key, nome, ex, i, total, erros, resposta, estado: 'respondendo'|'certo'|'errado', fim }
+  // Nos exercícios de ouvir, cada pergunta sorteia uma voz do aparelho; a repetição lenta usa a mesma.
+  const sorteio = () => Math.floor(Math.random() * 1000);
+  const vozDe = e => e && e.auto ? S.voz : null;
   function iniciar(key, nome, ex) {
     if (!ex.length) { T.showToast && T.showToast('Ainda não há exercícios aqui.'); return; }
-    S = { lang: lang(), key, nome, ex, i: 0, total: ex.length, errosSessao: 0, resposta: '', estado: 'respondendo', fim: false, erradas: new Set() };
+    S = { lang: lang(), key, nome, ex, i: 0, total: ex.length, errosSessao: 0, resposta: '', estado: 'respondendo', fim: false, erradas: new Set(), voz: sorteio() };
     render(); window.scrollTo(0, 0); autoAudio();
   }
   const ex = () => S.ex[S.i];
-  function autoAudio() { const e = S && ex(); if (e && e.auto && e.audio) setTimeout(() => T.speakText(e.audio, lang(), 1), 250); }
+  function autoAudio() { const e = S && ex(); if (e && e.auto && e.audio) setTimeout(() => S && T.speakText(e.audio, lang(), 1, vozDe(e)), 250); }
   function registrarErro(e) {
     const L = lang(), k = e.item && !String(e.item).startsWith('f:') ? e.item : null;
     if (k) { P[L].erros[k] = (P[L].erros[k] || 0) + 1; save(); if (S) S.errosPalavra = true; }
@@ -168,7 +188,7 @@
     if (['digitar', 'ditado', 'copiar'].includes(e.tipo)) { const r = T.checkAnswer(S.resposta, e.alvo, lang()); ok = r.status === 'correct' || r.status === 'almost'; S.msg = r.msg; }
     else if (e.tipo === 'montar' || e.tipo === 'ouvir-montar') { const a = e.escolhidos.map(i => e.banco[i].t), b = e.resposta; ok = a.length === b.length && a.every((t, i) => t.toLowerCase() === b[i].toLowerCase()); S.msg = ''; }
     else { ok = S.resposta === e.certa; S.msg = ''; }
-    S.estado = ok ? 'certo' : 'errado';
+    S.estado = ok ? 'certo' : 'errado'; agendarAquecida(e, ok);
     if (ok) { if (!S.erradas.has(S.i) && !e.repetida) registrarAcerto(e); }
     else {
       S.errosSessao++; registrarErro(e);
@@ -184,7 +204,7 @@
     if (b && b.scrollIntoView) b.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }
   function continuar() {
-    S.i++; S.resposta = ''; S.estado = 'respondendo'; S.msg = ''; S.fala = null; S.tentativas = 0;
+    S.i++; S.voz = sorteio(); S.resposta = ''; S.estado = 'respondendo'; S.msg = ''; S.fala = null; S.tentativas = 0;
     if (S.i >= S.ex.length) concluir(); else { render(); window.scrollTo(0, 0); autoAudio(); }
   }
   function concluir() {
@@ -341,6 +361,7 @@
       return `<div class="tl-fim"><div class="tl-fim-ic">${S.fim.perfeita ? '★' : '✓'}</div><h2>${S.fim.perfeita ? 'Lição perfeita!' : 'Lição concluída!'}</h2>
         <div class="tl-fim-st"><div><b>+${S.fim.xp}</b><small>XP</small></div><div><b>${pctAcertos()}%</b><small>acertos</small></div><div><b>${xpHoje()}/${P.meta}</b><small>meta de hoje</small></div></div>
         <p class="es-muted">${avisoErros()}</p>
+        <p class="es-muted">Volte amanhã: rever em outro dia ajuda a guardar mais do que repetir tudo agora.</p>
         <button class="tl-btn" data-tl="sair">Continuar</button></div>`;
     }
     const e = ex(), resp = S.estado !== 'respondendo', pct = Math.round(S.i / S.total * 100);
@@ -350,7 +371,7 @@
       : e.tipo === 'falar' ? `<div class="tl-rod"><button class="tl-pular" data-tl="pular-fala">Não posso falar agora</button></div>`
       : `<div class="tl-rod"><button class="tl-btn" data-tl="verificar" ${podeVerificar(e) ? '' : 'disabled'}>${e.tipo === 'pares' ? 'Forme os pares' : 'Verificar'}</button></div>`;
     return `<div class="tl-sessao"><div class="tl-barra"><button class="tl-x" data-tl="sair" aria-label="Sair da lição">✕</button><div class="tl-prog"><i style="width:${pct}%"></i></div></div>
-      ${e.repetida ? '<p class="tl-rep">Erro anterior: tente de novo</p>' : ''}<p class="tl-enun">${e.enunciado}</p>${corpo(e)}${rodape}</div>`;
+      ${e.repetida ? '<p class="tl-rep">Erro anterior: tente de novo</p>' : e.aquecer ? '<p class="tl-rep">Aquecimento: lembre de uma lição anterior</p>' : ''}<p class="tl-enun">${e.enunciado}</p>${corpo(e)}${rodape}</div>`;
   }
   function render(main) {
     main = main || document.getElementById('main-content');
@@ -400,9 +421,9 @@
     else if (a === 'sair') { if (recAtivo) { try { recAtivo.abort(); } catch (er) {} } if (S && !S.fim && S.i > 0 && !confirm('Sair da lição? O progresso desta lição não será salvo.')) return; T.stopAllAudio && T.stopAllAudio(); S = null; render(); window.scrollTo(0, 0); }
     else if (!S) return;
     else if (a === 'op') { S.resposta = el.dataset.v; const e = ex(); if (e.tipo === 'escolha' && lang() === 'zh' || e.tipo === 'caractere') T.speakText(el.dataset.v, lang(), 1); render(); }
-    else if (a === 'som') T.speakText(ex().audio, lang(), 1);
+    else if (a === 'som') T.speakText(ex().audio, lang(), 1, vozDe(ex()));
     else if (a === 'som-palavra') T.speakText(alvo(W(el.dataset.v), lang()), lang(), 1);
-    else if (a === 'som-lento') T.speakText(ex().audio, lang(), 0.6);
+    else if (a === 'som-lento') T.speakText(ex().audio, lang(), 0.6, vozDe(ex()));
     else if (a === 'por') { const e = ex(); e.escolhidos.push(+el.dataset.v); T.speakText(e.banco[+el.dataset.v].t, lang(), 1); render(); }
     else if (a === 'tirar') { ex().escolhidos.splice(+el.dataset.v, 1); render(); }
     else if (a === 'par') {

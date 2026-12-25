@@ -792,7 +792,7 @@
      "itens": [
       {
        "id": "balanco",
-       "texto": "Por que medir dez balanços em vez de um?",
+       "texto": "Por que cronometrar dez balanços seguidos em vez de um só?",
        "dica": "O atraso do dedo acontece uma vez, no começo e no fim.",
        "opcoes": [
         [

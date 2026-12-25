@@ -668,6 +668,39 @@
       return { cod: c.cod, temPercurso: !!p, subtitulo: (p && p.titulo) || '', piloto: !!p && p.estado === 'piloto', posicao: p ? posicao(p, leRegistro(S, p)) : null, proxima: prox ? prox.titulo : '', diag: diagPendente(p) };
     }
     const viewAcompanhamentos = () => ctx.modulo().unidades.map(u => porCod(u.codigo)).filter(p => p && !unidadeQueFalta(p)).map(viewAcompanhamento).join('');
+    // Aquecimento opcional (25/12/2026): duas perguntas de unidades já terminadas, para lembrar outro dia e misturar assuntos.
+    // Vive só na memória: não grava, não trava etapa e não conta como avaliação.
+    let AQ = null;
+    function bancoAquecimento() {
+      const cod0 = continuar().cod, ids = g.UP_AQUECIMENTO || {};
+      return LISTA.filter(p => p.codigo.slice(0, 3) === cod0.slice(0, 3) && p.codigo < cod0 && ids[p.codigo] && terminou(p)).flatMap(p => p.passos.filter(s => /-aula$/.test(s.id)).flatMap(itensDe)
+        .filter(it => ids[p.codigo].includes(it.id) && it.certo && opcoesDe(null, it).length > 2).map(it => Object.assign({}, it, { id: `${p.codigo}-${it.id}`, un: p.codigo })));
+    }
+    function sortearAquecimento() {
+      const vistas = new Set(AQ ? AQ.vistas : []), banco = bancoAquecimento();
+      const novas = banco.filter(it => !vistas.has(it.id)), fila = (novas.length > 1 ? novas : banco).map(it => [Math.random(), it]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      if (novas.length <= 1) vistas.clear();
+      const um = fila[0], dois = um && (fila.find(it => it.un !== um.un) || fila[1]); // de unidades diferentes, quando dá
+      const itens = [um, dois].filter(Boolean); itens.forEach(it => vistas.add(it.id));
+      AQ = { itens, vistas: [...vistas], escolhas: {}, aberto: !!AQ };
+    }
+    function viewAquecimento() {
+      const banco = bancoAquecimento(); if (banco.length < 2) { AQ = null; return ''; }
+      if (!AQ || AQ.itens.some(it => !banco.some(b => b.id === it.id))) { AQ = null; sortearAquecimento(); }
+      const s = { id: 'aquecimento' }, prontas = AQ.itens.every(it => itemPronto(AQ, s, it));
+      return `<details class="es-card es-details pc-aquecer" ${AQ.aberto ? 'open' : ''}><summary>Aquecimento opcional: duas perguntas de unidades anteriores</summary>
+        <p class="es-muted">Tente lembrar antes de seguir. Não vale nota e não fica guardado.</p>
+        <div class="pc-class">${AQ.itens.map(it => `<small class="es-muted">${esc(it.un)}</small>${viewItem(s, AQ, it, opcoesDe(null, it), true, false)}`).join('')}</div>
+        ${prontas ? '<button class="es-btn es-ghost es-sm" data-es="pc-aquecer">Outras duas</button>' : ''}</details>`;
+    }
+    function cliqueAquecimento(a, v, o) {
+      if (a === 'pc-aquecer') { sortearAquecimento(); ctx.render(); return true; }
+      if (a !== 'pc-escolher' || !v.startsWith('aquecimento:') || !AQ) return false;
+      const it = AQ.itens.find(x => `aquecimento:${x.id}` === v), e = AQ.escolhas[v];
+      if (!it || !opcoesDe(null, it).some(x => x[0] === o)) return true;
+      if (!e) AQ.escolhas[v] = { primeira: o }; else if (podeTentar(null, it, e) && o !== e.primeira) e.segunda = o;
+      AQ.aberto = true; ctx.render(); return true;
+    }
     function viewCaminho() {
       const mod = ctx.modulo(), cod0 = continuar().cod;
       const banners = mod.unidades.map(u => {
@@ -713,6 +746,7 @@
       // Correção (21/12/2026): sem etapa aberta (S.pcUn vazio, ex.: primeira visita), as ações do Acompanhamento
       // valem para a unidade mostrada na trilha. Antes elas eram ignoradas em silêncio.
       // Os botões do Acompanhamento dizem a unidade (data-u), para nunca gravar na unidade errada.
+      if (cliqueAquecimento(a, v, el.dataset.o)) return true;
       flushRascunhos();
       const p = (el.dataset.u && porCod(el.dataset.u)) || porCod(S.pcUn) || porCod(unAtual());
       const ir = (cod, passo) => { S.pcUn = cod; S.pcPasso = passo || ''; ctx.save(); ctx.render(); g.scrollTo && g.scrollTo(0, 0); };
@@ -929,7 +963,7 @@
       return r;
     }
 
-    return { viewEtapa, viewCaminho, viewAcompanhamentos, viewLaboratorio, situacaoAtual, clique: cliqueSemPerder, continuar, abrirContinuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
+    return { viewEtapa, viewCaminho, viewAquecimento, viewAcompanhamentos, viewLaboratorio, situacaoAtual, clique: cliqueSemPerder, continuar, abrirContinuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
   }
 
   g.UPPercurso = Object.freeze({ marcar, validar, materialDe, faltasMaterial, proximoPasso, resumoTexto, criar, intervalosValidos, errosClassificar, INTERVALOS_PADRAO, TIPOS_MATERIAL, camposDe,

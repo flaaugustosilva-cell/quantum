@@ -242,3 +242,7 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid #edf0f7;margin-top:10px;padding-top:12px}
 .up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:#f1f5f9;border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
 [data-conta-msg="erro"] {color:#9f1239}
+.pc-aquecer{margin-bottom:12px}
+.pc-aquecer>.es-muted,.pc-aquecer .es-ghost{margin-top:8px}
+.up-aprender section{margin-top:14px}
+.up-aprender a{display:inline-block;padding:4px 0;color:#4338ca;text-decoration:underline}

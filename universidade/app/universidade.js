@@ -674,14 +674,23 @@
     const dev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima));
     return dev.length ? `<section class="es-card up-devidas"><div class="es-mini">${linhasRevisao(dev)}</div></section>` : '';
   }
+  // O que a pesquisa sobre aprendizagem mostra, com limites e fontes (conteudo/como-aprender.js).
+  function viewComoAprender() {
+    const A = window.UP_COMO_APRENDER; if (!A) return '';
+    const fonte = id => { const f = A.fontes[id]; return `<a href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">${esc(f.nome)}</a>`; };
+    return `<details class="es-card es-details up-aprender"><summary>Como aprender melhor</summary>
+      ${A.dicas.map(d => `<section><h3 class="es-h3">${esc(d.titulo)}</h3><p class="es-text">${esc(d.texto)}</p><p class="es-muted">Fonte: ${d.fontes.map(fonte).join('; ')}</p></section>`).join('')}
+      <p class="es-muted">São resultados médios de grupos. Repare no que funciona para você.</p></details>`;
+  }
   function viewTrilha() {
     return `${viewRetomada()}
       ${avisosTrilha()}
       ${DG && PC ? DG.viewNo(PC.ativa().slice(0, 3)) : ''}
-      ${PC ? PC.viewCaminho() : ''}
+      ${PC ? PC.viewAquecimento() + PC.viewCaminho() : ''}
       <details class="es-card up-mais" ${maisAberto ? 'open' : ''}><summary>Mais${avisoCopia() ? ' <span class="es-badge es-b3">Cópia pendente</span>' : ''}<small>Progresso, plano do dia, outras unidades, materiais e cópia</small></summary>
         ${PC ? PC.viewAcompanhamentos() : ''}
         ${viewPlanoHoje()}
+        ${viewComoAprender()}
         ${C.modulos.map(viewModuloTrilha).join('')}
         ${PC ? PC.viewLaboratorio() : ''}
         <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>

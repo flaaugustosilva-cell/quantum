@@ -12,6 +12,7 @@ Textos ainda sem o aceite do Flavio.
 
 Textos ainda sem o aceite do Flavio.
 
+- Diagnóstico (25/12): a hipótese da pergunta 10 agora se arrisca ("Mais luz faz nascer mais folhas"), como a unidade 6 ensina.
 - Diagnóstico: duas perguntas novas sobre a unidade 1, com alternativas erradas mais plausíveis. O resultado da v2 fica guardado.
 - Revisão de 7 dias: traz os dois relatos prontos e pergunta sobre atenção e experiência separadamente.
 - Revisão de 30 dias: em duas telas. A pessoa escreve o que espera e só depois vê o resultado.

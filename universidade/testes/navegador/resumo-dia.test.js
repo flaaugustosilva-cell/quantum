@@ -98,3 +98,20 @@ test('Resumo do dia: palavras vencidas abrem a revisão do idioma certo, mesmo c
     assert.equal(await p.locator('#lang-row [data-up-lang="zh"]').getAttribute('aria-pressed'), 'true');
   });
 });
+
+test('Resumo do dia: revisão vencida do piloto aparece marcada, abre o acompanhamento e fica fora da conta oficial', async () => {
+  const ini = copia(FICTICIOS), u = ini.up_universidade_v1;
+  u.un = {};
+  u.percursoPiloto = { 'M01.U01@v5': { passos: {}, respostas: {}, escolhas: {}, ajudas: [], ...un('2050-03-15') } };
+  await comApp(ini, async p => {
+    assert.match(await p.locator('.up-res-piloto').innerText(), /Revisar M01\.U01 · piloto[\s\S]*não conta no registro oficial/);
+    assert.equal(await p.locator('.up-res-rev').count(), 0);
+    await p.locator('.up-res-piloto button').click();
+    assert.match(await p.locator('.pc-rev-tarefa').innerText(), /Tarefa desta revisão/);
+    await voltar(p);
+    await p.locator('.up-hoje').getByRole('button', { name: '1 hora', exact: true }).click();
+    assert.doesNotMatch(await p.locator('.up-hoje').innerText(), /revis(ão|ões) de unidade devida/);
+  });
+  u.percursoPiloto['M01.U01@v5'].proxima = '2050-03-16';
+  await comApp(ini, async p => assert.equal(await p.locator('.up-res-piloto').count(), 0, 'só avisa no dia'));
+});

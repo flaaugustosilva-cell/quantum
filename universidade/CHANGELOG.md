@@ -26,6 +26,8 @@ Textos ainda sem o aceite do Flavio.
 
 Textos ainda sem o aceite do Flavio.
 
+- "Hoje" avisa quando a revisão de uma unidade em piloto vence, com a marca "piloto". Não entra nas contas oficiais (25/12).
+- Na pergunta do arroz queimado, a alternativa certa não entrega mais a resposta pela palavra "Concluir" (25/12).
 - Quatro partes da aula mostram, depois da resposta, um exemplo, um caso que não é, e o porquê.
 - Extra opcional novo, "A mesma pista, outra causa": pares de casos em que um só detalhe muda a resposta.
 - Etapas obrigatórias, perguntas antigas e progresso guardado não mudaram.

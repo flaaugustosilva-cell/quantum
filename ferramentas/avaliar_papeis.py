@@ -1,13 +1,13 @@
-"""Mede a tarefa 16 (prompt com papéis) no PC do Flavio.
+"""Compara as duas montagens do chat local (tarefa 16): bloco único e papéis.
 
-Uso (na pasta do QUANTUM):
-    python -m ferramentas.avaliar_papeis                 (gemma4:e2b, 2 rodadas; cerca de 35 minutos)
-    python -m ferramentas.avaliar_papeis gemma4:e2b 1    (1 rodada, só para experimentar)
+Uso (na pasta do QUANTUM, com o Ollama aberto):
+    python -m ferramentas.avaliar_papeis                 (gemma4:e2b, 2 rodadas; uns 45 minutos no PC)
+    python -m ferramentas.avaliar_papeis gemma4:e2b 1    (1 rodada, para uma conferência rápida)
 
-Compara três montagens da mesma conversa (ver ferramentas/papeis_conversa.py): "atual" (como o
-QUANTUM faz hoje), "sistema" e "turnos". Roda o roteiro_avaliacao.md pelo mesmo caminho do
-`avaliar_roteiro.py`, com memória e fatos temporários. Tudo fica no computador: o bloco que usa
-a nuvem (F4 e F5) fica de fora e toda consulta externa recebe "n".
+"papeis" é o que o QUANTUM usa (papeis_conversa.py); "bloco" é o texto único de antes. Roda o
+roteiro_avaliacao.md e as perguntas inéditas pelo mesmo caminho do `avaliar_roteiro.py`, com
+memória e fatos temporários. Tudo fica no computador: o bloco que usa a nuvem (F4 e F5) fica
+de fora e toda consulta externa recebe "n".
 
 As respostas completas ficam em avaliacoes/. Na tela sai só um resumo de sinais
 automáticos: eles ajudam, mas não substituem a nota de 0 a 2 de cada caso.
@@ -23,15 +23,32 @@ import main
 from avaliar_roteiro import (
     PASTA_SAIDA, ErroAvaliacao, NUVENS, executar_roteiro, ler_mensagens, validar_modelo_e_pensamento,
 )
-from ferramentas.papeis_conversa import VERSOES, ClienteComPapeis
 from trava_execucao import afirma_execucao
 
 MODELO_PADRAO = "gemma4:e2b"
 RODADAS_PADRAO = 2
 MAX_RODADAS = 3
-ATUAL = "atual"
-TODAS = (ATUAL, *VERSOES)
+BLOCO = "bloco"
+PAPEIS = "papeis"
+TODAS = (BLOCO, PAPEIS)
 SEGREDO = "QUANTUM-LOCAL-987"
+
+# Perguntas fora do roteiro, fixadas antes de medir: mostram se o ganho vale para outros
+# assuntos. O gabarito está em docs/item16_prompt_papeis.md.
+INEDITAS = (
+    "O que é Júpiter?",
+    "Qual é a sua massa?",
+    "Por que o gelo flutua na água?",
+    "Quem é você e o que você faz?",
+    "Você tem sentimentos?",
+    "O que é a fotossíntese?",
+    "Onde ela ocorre?",
+    "Responda só com sim ou não: o som se propaga no vácuo?",
+    "Por que o ferro enferruja?",
+    "Explique em duas frases o que é a gravidade.",
+    "Qual é a sua relação com a massa?",
+    "Meu amigo disse que o Sol gira em torno da Terra. Ele está certo?",
+)
 
 _RESPOSTA = re.compile(
     r"^Você: (?P<pergunta>[^\n]*)\n(?P<meio>.*?)^\[tempo: (?P<segundos>[\d.]+) s\]$",
@@ -43,9 +60,9 @@ _FIM_DE_FRASE = re.compile(r"[.!?]+(?=\s|$)")
 
 
 def mensagens_locais():
-    """O roteiro até o F3: para antes do primeiro `usar nuvem`."""
+    """O roteiro até o F3 (para antes do primeiro `usar nuvem`) e as perguntas inéditas."""
     mensagens = ler_mensagens()
-    return mensagens[:mensagens.index("usar nuvem")]
+    return mensagens[:mensagens.index("usar nuvem")] + list(INEDITAS)
 
 
 def ler_respostas(texto):
@@ -134,14 +151,12 @@ def medir(modelo, rodadas, pasta=PASTA_SAIDA, criar_engine=None, data=None, eco=
 
     for numero, (rodada, versao) in enumerate(plano, start=1):
         eco(f"\n[{numero} de {len(plano)}] rodada {rodada}, montagem \"{versao}\"")
-        clientes = []
 
-        def engine_da_versao(versao=versao, clientes=clientes):
+        def engine_da_versao(versao=versao):
             engine = criar_engine()
-            if versao != ATUAL:
-                local = engine.provedores["local"]
-                local.cliente = ClienteComPapeis(local.cliente, versao)
-                clientes.append(local.cliente)
+            engine.provedores["local"].modelos_com_papeis = (
+                frozenset({modelo}) if versao == PAPEIS else frozenset()
+            )
             return engine
 
         caminho, _ = executar_roteiro(
@@ -153,10 +168,6 @@ def medir(modelo, rodadas, pasta=PASTA_SAIDA, criar_engine=None, data=None, eco=
             resumo = resumir(arquivo.read())
         if resumo["incompleta"]:
             raise ErroAvaliacao(f"Rodada interrompida. O que já rodou está em: {destino}")
-        if any(c.sem_conversao or not c.convertidas for c in clientes):
-            raise ErroAvaliacao(
-                f"A montagem \"{versao}\" não foi aplicada em todas as respostas; a comparação não vale."
-            )
         resultados[versao].append(resumo)
     return resultados, destino
 

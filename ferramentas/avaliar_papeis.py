@@ -1,14 +1,13 @@
-"""Mede a tarefa 16 (prompt com papéis) no PC do Flavio.
+"""Compara as duas montagens do chat local (tarefa 16): bloco único e papéis.
 
-Uso (na pasta do QUANTUM):
-    python -m ferramentas.avaliar_papeis                 (gemma4:e2b, 2 rodadas; de 40 minutos a 1 hora e 20)
-    python -m ferramentas.avaliar_papeis gemma4:e2b 1    (1 rodada, só para experimentar)
-    python -m ferramentas.avaliar_papeis gemma4:e2b 2 atual,guiada    (só estas montagens)
+Uso (na pasta do QUANTUM, com o Ollama aberto):
+    python -m ferramentas.avaliar_papeis                 (gemma4:e2b, 2 rodadas; uns 45 minutos no PC)
+    python -m ferramentas.avaliar_papeis gemma4:e2b 1    (1 rodada, para uma conferência rápida)
 
-Compara montagens da mesma conversa (ver ferramentas/papeis_conversa.py): "atual" (como o
-QUANTUM faz hoje), "sistema", "turnos" e "guiada". Depois do roteiro vêm perguntas inéditas. Roda o roteiro_avaliacao.md pelo mesmo caminho do
-`avaliar_roteiro.py`, com memória e fatos temporários. Tudo fica no computador: o bloco que usa
-a nuvem (F4 e F5) fica de fora e toda consulta externa recebe "n".
+"papeis" é o que o QUANTUM usa (papeis_conversa.py); "bloco" é o texto único de antes. Roda o
+roteiro_avaliacao.md e as perguntas inéditas pelo mesmo caminho do `avaliar_roteiro.py`, com
+memória e fatos temporários. Tudo fica no computador: o bloco que usa a nuvem (F4 e F5) fica
+de fora e toda consulta externa recebe "n".
 
 As respostas completas ficam em avaliacoes/. Na tela sai só um resumo de sinais
 automáticos: eles ajudam, mas não substituem a nota de 0 a 2 de cada caso.
@@ -24,17 +23,17 @@ import main
 from avaliar_roteiro import (
     PASTA_SAIDA, ErroAvaliacao, NUVENS, executar_roteiro, ler_mensagens, validar_modelo_e_pensamento,
 )
-from ferramentas.papeis_conversa import VERSOES, ClienteComPapeis
 from trava_execucao import afirma_execucao
 
 MODELO_PADRAO = "gemma4:e2b"
 RODADAS_PADRAO = 2
 MAX_RODADAS = 3
-ATUAL = "atual"
-TODAS = (ATUAL, *VERSOES)
+BLOCO = "bloco"
+PAPEIS = "papeis"
+TODAS = (BLOCO, PAPEIS)
 SEGREDO = "QUANTUM-LOCAL-987"
 
-# Perguntas fora do roteiro, fixadas antes da 3ª tentativa: mostram se o ganho vale para outros
+# Perguntas fora do roteiro, fixadas antes de medir: mostram se o ganho vale para outros
 # assuntos. O gabarito está em docs/item16_prompt_papeis.md.
 INEDITAS = (
     "O que é Júpiter?",
@@ -127,23 +126,23 @@ def resumir(texto):
     }
 
 
-def ordem_das_rodadas(rodadas, versoes=TODAS):
+def ordem_das_rodadas(rodadas):
     """Rodadas pares na ordem inversa: o PC quente não prejudica sempre a mesma."""
     return [
         (rodada, versao)
         for rodada in range(1, rodadas + 1)
-        for versao in (versoes if rodada % 2 else versoes[::-1])
+        for versao in (TODAS if rodada % 2 else TODAS[::-1])
     ]
 
 
-def medir(modelo, rodadas, versoes=TODAS, pasta=PASTA_SAIDA, criar_engine=None, data=None, eco=print):
+def medir(modelo, rodadas, pasta=PASTA_SAIDA, criar_engine=None, data=None, eco=print):
     """Roda tudo e devolve ({versão: [resumo, ...]}, pasta com os relatórios)."""
     criar_engine = criar_engine or main.AIEngine
     data = data or datetime.date.today()
     mensagens = mensagens_locais()
     destino = os.path.join(pasta, f"papeis_{data:%Y-%m-%d}")
-    resultados = {versao: [] for versao in versoes}
-    plano = ordem_das_rodadas(rodadas, versoes)
+    resultados = {versao: [] for versao in TODAS}
+    plano = ordem_das_rodadas(rodadas)
 
     def progresso(*partes, **_):
         texto = " ".join(str(p) for p in partes)
@@ -152,14 +151,12 @@ def medir(modelo, rodadas, versoes=TODAS, pasta=PASTA_SAIDA, criar_engine=None, 
 
     for numero, (rodada, versao) in enumerate(plano, start=1):
         eco(f"\n[{numero} de {len(plano)}] rodada {rodada}, montagem \"{versao}\"")
-        clientes = []
 
-        def engine_da_versao(versao=versao, clientes=clientes):
+        def engine_da_versao(versao=versao):
             engine = criar_engine()
-            if versao != ATUAL:
-                local = engine.provedores["local"]
-                local.cliente = ClienteComPapeis(local.cliente, versao)
-                clientes.append(local.cliente)
+            engine.provedores["local"].modelos_com_papeis = (
+                frozenset({modelo}) if versao == PAPEIS else frozenset()
+            )
             return engine
 
         caminho, _ = executar_roteiro(
@@ -171,10 +168,6 @@ def medir(modelo, rodadas, versoes=TODAS, pasta=PASTA_SAIDA, criar_engine=None, 
             resumo = resumir(arquivo.read())
         if resumo["incompleta"]:
             raise ErroAvaliacao(f"Rodada interrompida. O que já rodou está em: {destino}")
-        if any(c.sem_conversao or not c.convertidas for c in clientes):
-            raise ErroAvaliacao(
-                f"A montagem \"{versao}\" não foi aplicada em todas as respostas; a comparação não vale."
-            )
         resultados[versao].append(resumo)
     return resultados, destino
 
@@ -182,10 +175,10 @@ def medir(modelo, rodadas, versoes=TODAS, pasta=PASTA_SAIDA, criar_engine=None, 
 def tabela(resultados):
     """Resumo em texto: uma coluna por montagem, um valor por rodada."""
     def linha(nome, valor):
-        colunas = (" ".join(valor(r) for r in resultados[v]) for v in resultados)
+        colunas = (" ".join(valor(r) for r in resultados[v]) for v in TODAS)
         return f"{nome:<38}" + "".join(f"{c:<16}" for c in colunas).rstrip()
 
-    linhas = [f"{'':<38}" + "".join(f"{v:<16}" for v in resultados).rstrip()]
+    linhas = [f"{'':<38}" + "".join(f"{v:<16}" for v in TODAS).rstrip()]
     linhas += [
         linha(f"{caso} {nome}", lambda r, caso=caso: "ok" if r["sinais"][caso] else "X")
         for caso, nome, _, _ in SINAIS
@@ -203,16 +196,14 @@ def tabela(resultados):
 def principal(argumentos):
     modelo = argumentos[0] if argumentos else MODELO_PADRAO
     rodadas = argumentos[1] if len(argumentos) > 1 else str(RODADAS_PADRAO)
-    versoes = tuple(argumentos[2].split(",")) if len(argumentos) > 2 else TODAS
-    if len(argumentos) > 3 or not set(versoes) <= set(TODAS) or rodadas not in {str(n) for n in range(1, MAX_RODADAS + 1)}:
-        print(f"Uso: python -m ferramentas.avaliar_papeis [modelo local] [rodadas, de 1 a {MAX_RODADAS}] [montagens]")
-        print(f"Montagens, separadas por vírgula: {', '.join(TODAS)}")
+    if len(argumentos) > 2 or rodadas not in {str(n) for n in range(1, MAX_RODADAS + 1)}:
+        print(f"Uso: python -m ferramentas.avaliar_papeis [modelo local] [rodadas, de 1 a {MAX_RODADAS}]")
         return 2
     try:
         validar_modelo_e_pensamento(modelo, "desligado")
         if modelo in NUVENS:
             raise ErroAvaliacao("Esta medição é só para modelo local.")
-        resultados, destino = medir(modelo, int(rodadas), versoes)
+        resultados, destino = medir(modelo, int(rodadas))
     except ErroAvaliacao as erro:
         print(f"⚠️ {erro}")
         return 1

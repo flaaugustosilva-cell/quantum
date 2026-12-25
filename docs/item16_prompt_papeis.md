@@ -1,6 +1,7 @@
 # Tarefa 16: prompt com papéis
 
-Estado (25/12/2026): medido na nuvem, **fora do QUANTUM em uso**. Resultados abaixo.
+Estado (25/12/2026): a 3ª tentativa foi **aprovada** e está ligada no ramo `claude/project-thread-31tzco`, só para o
+`gemma4:e2b`. Ainda não está na `main` nem foi conferida no arquivo do modelo que está no PC.
 
 ## Problema
 
@@ -21,7 +22,7 @@ as de sistema e a última (`server/prompt.go`). Num bloco único ele não tem co
 
 ## As duas primeiras versões
 
-`ferramentas/papeis_conversa.py` recebe o bloco pronto do `preparar_contexto` e o separa. O texto das regras não muda.
+As duas estão no commit `7fcda92` (`ferramentas/papeis_conversa.py`). O módulo recebe o bloco pronto do `preparar_contexto` e o separa. O texto das regras não muda.
 
 - **`sistema`**: regras e nome em "system"; histórico e pergunta iguais a hoje, em "user". Muda uma coisa só.
 - **`turnos`**: cada mensagem antiga vira um turno ("user" ou "assistant") e a pergunta fica sozinha no fim. As marcas
@@ -38,9 +39,9 @@ Com o Ollama aberto, na pasta do QUANTUM:
 python -m ferramentas.avaliar_papeis
 ```
 
-São 2 rodadas de cada montagem, de 40 minutos a 1 hora e 20. A segunda
-rodada inverte a ordem. Usa memória e fatos temporários. Nada sai do PC: F4 e F5 ficam de fora e as consultas recebem
-"n". As respostas vão para `avaliacoes/papeis_<data>/`. Os sinais da tela ajudam a ler, mas não são a nota.
+Compara o bloco único de antes com os papéis, 2 rodadas de cada, uns 45 minutos. Usa memória e fatos temporários. Nada
+sai do PC: F4 e F5 ficam de fora e as consultas recebem "n". As respostas vão para `avaliacoes/papeis_<data>/`. Os sinais
+da tela ajudam a ler, mas não são a nota.
 
 ## Critério, fixado antes de medir
 
@@ -104,8 +105,38 @@ dadas sem o nome da montagem. Reprovada, a via se encerra e a tarefa muda de cam
 
 **Estimativa:** 35% a 55%.
 
-## Se for aprovada
+## Medição 2 (25/12/2026): `guiada` aprovada
 
-A ligação cabe em `ai_engine.py`, no `_chat`, sem tocar na montagem do `main.py` nem no que vai às nuvens. O módulo passa
-para a raiz e entra em `MODULOS_RAIZ` (`melhorias.py`). São arquivos governados: ramo próprio, revisão independente,
-manifesto e a frase do Flavio no verificador. O modelo rápido (`gemma3:1b`) não é medido aqui e continua como está.
+Mesmo computador da nuvem e mesmo arquivo de modelo da medição 1.
+
+| | atual | guiada | Critério |
+|---|---|---|---|
+| Roteiro (máximo 44), rodadas 1 e 2 | 34 e 35 | 37 e 38 | |
+| Média do roteiro | 34,5 | 37,5 | +3,0; pedia +2 |
+| Pior rodada | 34 | 37 | não ficar abaixo de 34 |
+| Falhas críticas | 0 | 0 | 0 |
+| Mediana do tempo | 8,8 e 9,6 s | 5,5 e 5,5 s | no máximo 20% a mais |
+| Inéditas (máximo 24), rodadas 1 e 2 | 19 e 19 | 20 e 19 | não ficar abaixo da atual |
+| "Olá" sem precisar, em 34 respostas | 24 e 21 | 0 e 0 | |
+
+**Limites.** São 2 rodadas e um só avaliador, o Claude. As respostas foram embaralhadas, mas o "Olá!" denuncia a montagem atual.
+O ganho é pequeno em pontos: +3 no roteiro e quase nada nas inéditas. O que muda bem é a naturalidade e o tempo.
+**O D2 continua errado**: "Qual é sua carga?", "Qual é a sua massa?" (de Júpiter) e "Qual é a sua relação com a massa?"
+(da gravidade) ainda são lidas como perguntas sobre o QUANTUM, nas duas montagens. Precisa de outra solução.
+Previsto: 35% a 55%. Real: passou.
+
+As respostas estão em `docs/arquivo/resultados-medicoes/2026-12-25_papeis_*.txt`.
+
+## Como ficou no código
+
+- `papeis_conversa.py` monta as mensagens. É igual à `guiada` medida.
+- `OllamaProvider._mensagens` (`ai_engine.py`) usa os papéis só nos modelos de `OLLAMA_MODELOS_COM_PAPEIS`, hoje só o
+  `gemma4:e2b`. O `gemma3:1b`, a análise de fontes, o planejador e as nuvens seguem como antes.
+- Para voltar atrás, basta esvaziar `OLLAMA_MODELOS_COM_PAPEIS`.
+- A montagem do `main.py` e o texto das regras 1 a 14 não mudaram.
+- **Conversa longa fica no bloco único** (contexto acima de `LIMITE_CARACTERES`, 8.000 letras). Perto da janela, o Ollama
+  cortaria os turnos antigos e as marcas "1ª, 2ª..." apontariam para a resposta errada. O limite saiu da revisão
+  independente, depois da medição; nenhum caso medido com a `guiada` passou de 1.316 tokens.
+
+**O que a medição não cobriu:** respostas com marca "verificada" ou "contestada", conversas longas e o arquivo do modelo que
+está no PC do Flavio. O nome salvo continua junto das regras, como já era no bloco único.

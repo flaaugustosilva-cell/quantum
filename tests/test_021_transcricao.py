@@ -64,6 +64,10 @@ MUDANCAS_INTENCIONAIS = {
     "criar_nota_e_desfazer": (
         "22d (autorizada pelo Flavio em 22/12/2026): só o texto da lista do 'desfazer' mudou, porque com o "
         "guardião isolado ela também traz as notas criadas antes de ele reiniciar."),
+    "automatico_subida_nao": (
+        "Tarefa 16 (medida em 25/12/2026): só o pedido ao gemma4:e2b, no próprio computador, mudou de "
+        "forma: regras em 'system' e a pergunta em 'user', no lugar de um bloco só. A tela, a auditoria "
+        "e o que vai para a nuvem são os mesmos."),
 }
 
 

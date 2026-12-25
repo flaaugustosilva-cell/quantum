@@ -52,6 +52,15 @@ async function com(f) {
 const versao = p => p.evaluate(() => [Number(document.body.dataset.versao), window.__versaoScript]);
 const chegou = (p, n) => p.waitForFunction(v => document.body?.dataset.versao === String(v) && window.__versaoScript === v, n);
 
+// Espera o App pedir um arquivo ao servidor. Com prazo: se a atualização quebrar, o teste reprova em vez de travar.
+async function pediu(p, site, antes, inicio) {
+  const fim = Date.now() + 30000;
+  while (!site.pedidos.slice(antes).some(u => u.startsWith(inicio))) {
+    assert.ok(Date.now() < fim, 'o App não pediu ' + inicio + ' em 30 s');
+    await p.waitForTimeout(50);
+  }
+}
+
 test('versão nova: abre na antiga inteira e se troca sozinha pela nova inteira, também sem internet depois', () => com(async ({ p, site }) => {
   assert.deepEqual(await versao(p), [1, 1]);
   await p.evaluate(() => { localStorage.setItem('ficticio', 'fica'); return Promise.all([caches.open('outro-site'), caches.open('universidade-antiga')]); });
@@ -73,7 +82,7 @@ test('servidor ainda entrega a página antiga com o script novo: nada se mistura
   const antes = site.pedidos.length;
   await p.reload();
   await p.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(); return !r.installing && !r.waiting; });
-  while (!site.pedidos.slice(antes).some(u => u.startsWith('/index.html?v='))) await p.waitForTimeout(50);
+  await pediu(p, site, antes, '/index.html?v=');
   await p.waitForTimeout(300);
   await p.reload();
   assert.deepEqual(await versao(p), [1, 1]);
@@ -101,7 +110,7 @@ test('um arquivo da versão nova não chega: ela não entra pela metade, e sem i
   site.arq = publicacao(2); site.falta = './vendor/tracos.json';
   const antes = site.pedidos.length;
   await p.reload();
-  while (!site.pedidos.slice(antes).some(u => u.startsWith('/vendor/tracos.json'))) await p.waitForTimeout(50);
+  await pediu(p, site, antes, '/vendor/tracos.json');
   await p.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(); return !r.installing && !r.waiting; });
   site.fora = true;
   await p.reload();

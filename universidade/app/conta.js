@@ -119,6 +119,7 @@
 
   async function sincronizar({ silencioso = false } = {}) {
     if (emCurso) return emCurso;
+    if (N && N.atrasada && N.atrasada()) return { estado: 'parada' }; // outra janela é a que vale
     emCurso = (async () => {
       const meta = lerMeta();
       if (!meta.ativa) return { estado: 'sem_conta' };

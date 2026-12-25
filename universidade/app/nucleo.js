@@ -10,6 +10,8 @@
 //    de um registro que não foi lido.
 // 4. Antes de mudar o formato de um registro, guardarCopia() faz uma cópia conferida em "up_pre_migracao:...".
 // 5. Nada aqui apaga dados. Quarentenas só saem do aparelho por decisão do estudante (ainda não há botão).
+// 6. Duas janelas do App: só a que está em dia com o aparelho grava. Se outra janela mudou os estudos, esta para de
+//    gravar e pede para recarregar; senão, o estado antigo dela apagaria o que foi feito na outra.
 // Funciona sem DOM (para os testes em Node): sem "document", só registra os problemas.
 (function (g) {
   'use strict';
@@ -19,6 +21,9 @@
   const problemas = [];
   const avisadas = new Set();
   let congelado = false; // depois de restaurar um backup: nada mais é gravado até recarregar
+
+  let outraJanela = false; // outra janela do App mudou os estudos depois que esta os leu
+  const vistos = new Map(); // chave de estudo -> texto que esta janela leu primeiro ou gravou por último
 
   const storagePadrao = () => { try { return g.localStorage; } catch (e) { return null; } };
   const agora = () => new Date().toISOString();
@@ -41,6 +46,8 @@
       registrar({ tipo: 'indisponivel', chave, erro: String(e && e.message || e) });
       return { estado: 'indisponivel', erro: e };
     }
+    // Só a primeira leitura conta: uma leitura posterior não atualiza o que a área já tem na memória.
+    if (ESTUDO.has(chave) && st === storagePadrao() && !vistos.has(chave)) vistos.set(chave, bruto ?? null);
     if (bruto === null || bruto === undefined) return { estado: 'vazio' };
     let valor, erro = null;
     try {
@@ -74,6 +81,7 @@
 
   // Grava um objeto como JSON. Retorna true se gravou; false se a chave está bloqueada ou a gravação falhou.
   function gravar(chave, valor, storage) {
+    if (outraJanela) { avisarOutraJanela(); return false; }
     if (congelado) return false;
     if (bloqueadas.has(chave)) {
       // Um aviso por chave basta: se a leitura já avisou (ilegível ou indisponível), não repete.
@@ -83,13 +91,33 @@
     const st = storage || storagePadrao();
     try {
       if (!st) throw new Error('armazenamento indisponível');
-      st.setItem(chave, JSON.stringify(valor));
+      const texto = JSON.stringify(valor), vigiar = ESTUDO.has(chave) && st === storagePadrao();
+      if (vigiar && vistos.has(chave) && st.getItem(chave) !== vistos.get(chave)) { pararPorOutraJanela(); return false; }
+      st.setItem(chave, texto);
+      if (vigiar) vistos.set(chave, texto);
       return true;
     } catch (e) {
       registrar({ tipo: 'gravacao', chave, erro: String(e && (e.name || e.message) || e) });
       return false;
     }
   }
+
+  // ---------------------------------------------------------------- duas janelas abertas
+  function pararPorOutraJanela() {
+    if (congelado) return; // esta janela já vai recarregar (restauração ou junção da conta)
+    outraJanela = congelado = true;
+    avisarOutraJanela();
+  }
+  function avisarOutraJanela() {
+    if (g.document && g.document.querySelector('.up-aviso[data-tipo="outra_janela"]')) return;
+    avisadas.delete('outra_janela:'); // quem fechou o aviso e continuou mexendo precisa vê-lo de novo
+    if (g.document || !problemas.some(p => p.tipo === 'outra_janela')) registrar({ tipo: 'outra_janela', chave: '' });
+  }
+  // O navegador avisa as outras janelas quando uma grava (key null = tudo foi apagado).
+  if (g.addEventListener) g.addEventListener('storage', e => {
+    if (e.storageArea && e.storageArea !== storagePadrao()) return;
+    if (e.key === null || (ESTUDO.has(e.key) && e.newValue !== vistos.get(e.key))) pararPorOutraJanela();
+  });
 
   // Lista as cópias em quarentena (nome e tamanho), sem lê-las por inteiro.
   function quarentenas(storage) {
@@ -108,9 +136,11 @@
     migracao: () => 'Não foi possível atualizar o formato do registro com segurança (sem espaço para a cópia prévia ou validação falhou). Nada foi alterado, mas as alterações desta área não serão salvas até resolver. Faça um backup.',
     indisponivel: () => 'Não consegui ler o que está salvo neste aparelho. Para não apagar nada, o app não vai salvar alterações desta área até ser reaberto.',
     restauracao: p => p.mensagem || '',
-    informacao: p => p.mensagem || ''
+    informacao: p => p.mensagem || '',
+    outra_janela: () => 'Seus estudos mudaram em outra janela do App. Para não apagar nada, esta janela parou de salvar. Se você escreveu algo aqui, copie antes. Depois toque em Recarregar.'
   };
   const NOMES = { up_universidade_v1: 'Universidade', up_idiomas_v2: 'Idiomas', up_trilha_v1: 'Trilha', up_libras_v1: 'Libras', up_recomendacoes_v1: 'Recomendações' };
+  const ESTUDO = new Set(Object.keys(NOMES));
 
   function avisar(p) {
     const marca = (p.tipo === 'bloqueada' ? 'bloq:' : p.tipo + ':') + p.chave;
@@ -138,6 +168,7 @@
     card.appendChild(txt);
     const linha = d.createElement('div'); linha.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
     const botao = (rotulo, fn) => { const b = d.createElement('button'); b.type = 'button'; b.textContent = rotulo; b.style.cssText = 'background:#fff;color:#7f1d1d;border:0;border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer'; b.addEventListener('click', fn); linha.appendChild(b); return b; };
+    if (p.tipo === 'outra_janela') botao('Recarregar', () => g.location.reload());
     const bruto = p.bruto !== undefined ? p.bruto : (() => { try { return g.localStorage.getItem(p.chave); } catch (e) { return null; } })();
     if (bruto) botao('Baixar cópia', () => baixar(p.chave, bruto));
     botao('Fechar', () => card.remove());
@@ -170,6 +201,7 @@
   g.UPNucleo = {
     ler, gravar, quarentenas, guardarCopia, bloquear, aviso, PREFIXO_PRE_MIGRACAO: 'up_pre_migracao:',
     congelar: () => { congelado = true; },
+    atrasada: () => outraJanela,
     bloqueada: chave => bloqueadas.has(chave),
     problemas: () => problemas.map(p => Object.assign({}, p, { bruto: undefined })),
     PREFIXO_QUARENTENA

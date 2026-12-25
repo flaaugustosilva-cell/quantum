@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## Duas janelas do App abertas (25/12/2026)
+
+- Com o App aberto em duas janelas, uma não apaga mais o que foi feito na outra: a janela desatualizada para de salvar e
+  mostra o botão Recarregar.
+- Formato dos dados: não mudou.
+
 ## Idiomas: conhecer a palavra antes de praticar (23/12/2026)
 
 - **Cada lição nova começa mostrando as palavras**, com som, escrita e significado, sem valer nota. Só depois vêm as perguntas.

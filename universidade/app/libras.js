@@ -46,6 +46,12 @@
     return { c: '', t: 'Não visto' };
   }
 
+  // 22/12/2026 (pedido do Flavio): a unidade seguinte abre quando todos os sinais da anterior tiverem um "Fiz certo".
+  // Unidade em que já existe algum registro continua aberta, para nada do que foi escrito ficar escondido
+  // (palavra repetida de uma unidade anterior não conta: o registro dela já aparece lá).
+  const concluida = u => u.ids.every(id => (L.sinais[id] || {}).acertos);
+  const liberada = (us, i) => us.slice(0, i).every(concluida) || us[i].ids.some(id => { const r = L.sinais[id]; return r && Object.keys(r).length && !us.slice(0, i).some(u => u.ids.includes(id)); });
+
   // ---------------------------------------------------------------- telas
   let S = null;      // sessão de prática
   let aberto = '';   // palavra aberta para registro
@@ -56,7 +62,7 @@
       <div class="es-card lb-aviso"><p><b>Como funciona:</b> a Libras não tem som; em vez de pronúncia, cada sinal é formado por <b>parâmetros</b> (formato da mão, lugar, movimento, orientação da palma e expressão do rosto e do corpo).</p>
         <p>O app não descreve os sinais por conta própria. Para cada palavra: <b>1.</b> abra o sinal em vídeo numa fonte de referência; <b>2.</b> registre como ele é feito, com as suas palavras; <b>3.</b> pratique e confira.</p>
         <p class="es-muted">Pode haver variação regional. Se possível, confirme com uma pessoa surda ou intérprete. A prática aqui é autoavaliação: soma XP, mas não indica domínio (D0–D5).</p></div>
-      ${us.map(u => `<div class="lb-unid"><div class="tl-banner lb"><small>${esc(u.cod)}</small><b>${esc(u.titulo)}</b><span>${u.ids.length} palavras</span>
+      ${us.map((u, i) => !liberada(us, i) ? `<div class="lb-unid lb-bloq"><div class="tl-banner lb"><small>${esc(u.cod)} · 🔒 Bloqueada</small><b>${esc(u.titulo)}</b><span>Abre quando todos os sinais da unidade anterior tiverem um “Fiz certo”.</span></div></div>` : `<div class="lb-unid"><div class="tl-banner lb"><small>${esc(u.cod)}</small><b>${esc(u.titulo)}</b><span>${u.ids.length} palavras</span>
           <button class="tl-guia-btn" data-lb="praticar" data-v="${esc(u.id)}">Praticar sinais</button></div>
         ${u.ids.map(id => { const w = T.VOCAB[id], e = estado(id), r = L.sinais[id] || {}, ab = aberto === u.id + '|' + id;
           return `<div class="es-card lb-pal ${ab ? 'aberta' : ''}"><button class="lb-pal-cab" data-lb="abrir" data-v="${esc(u.id + '|' + id)}"><b>${esc(w.pt)}</b><span class="lb-chip ${e.c}">${e.t}</span></button>
@@ -77,7 +83,7 @@
         <p class="es-muted">Referência sugerida para os parâmetros (V0, ainda não consultada): QUADROS, R. M.; KARNOPP, L. B. <i>Língua de sinais brasileira: estudos linguísticos</i>. Porto Alegre: Artmed, 2004.</p></details>`;
   }
   function iniciar(uid) {
-    const u = unidades().find(x => x.id === uid); if (!u) return;
+    const us = unidades(), u = us.find(x => x.id === uid); if (!u || !liberada(us, us.indexOf(u))) return;
     const peso = id => { const r = L.sinais[id] || {}; return (r.falhas || 0) - (r.acertos || 0); };
     const fila = shuffle(u.ids).sort((a, b) => peso(b) - peso(a)).slice(0, 8).map(id => ({ id }));
     S = { uid, cod: u.cod, fila, i: 0, total: fila.length, revelado: false, erros: 0, fim: null };

@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
+const { servidor, liberarAte, ehPercurso, servirV2, comDiag, FICTICIOS, MARCAS, RAIZ } = require('./apoio');
 
 const CAPT = process.env.CAPTURAS || '';
 async function abrir(nav, srv, { largura = 390, ini = FICTICIOS, hora = null, semQ = false } = {}) {
@@ -25,11 +25,12 @@ async function abrir(nav, srv, { largura = 390, ini = FICTICIOS, hora = null, se
     if (sessionStorage.getItem('iniciado')) return;
     sessionStorage.setItem('iniciado', '1');
     for (const [k, v] of Object.entries(dados)) localStorage.setItem(k, JSON.stringify(v));
-  }, ini);
+  }, comDiag(ini));
   await p.route('**/*', r => {
     const url = r.request().url();
     if (!url.startsWith(srv.url)) { externos.push(url); return r.abort(); }
     if (semQ && url.includes('app/consulta.js')) return r.abort();
+    if (ehPercurso(url)) return servirV2(r);
     return r.continue();
   });
   await p.goto(srv.url + '#estudar');
@@ -57,7 +58,7 @@ async function fazerAula(p, prefixo) {
     await guardar(p, 'u01-aula', blocos[i], `${prefixo}-${blocos[i]}`);
     if (i < 7) { assert.equal(await p.locator('[data-es="pc-bloco"]').count(), 1, 'botão do próximo bloco depois de responder'); await p.click('[data-es="pc-bloco"]'); }
   }
-  assert.match(await p.textContent('.pc-blocos'), /Bloco 8 de 8/);
+  assert.match(await p.textContent('.pc-blocos'), /Parte 8 de 8/);
   await guardar(p, 'u01-aula', 'explique', prefixo + '-EXPLIQUE');
   await feito(p);
 }
@@ -67,13 +68,13 @@ test('Perfil A (domínio esperado): percurso completo, resumo com evidências po
   try {
     nav = await chromium.launch();
     const { p, erros, externos } = await abrir(nav, srv);
-    assert.match(await p.textContent('.pc-banner'), /PILOTO/);
+    assert.match(await p.textContent('.up-hero'), /Piloto/);
     await foto(p, '01-trilha-390');
     await p.click('[data-es="pc-continuar"]');
     for (const c of ['vejo', 'explicacao', 'teste', 'nao-sei']) await guardar(p, 'u01-diagnostico', c, 'A-DIAG-' + c);
     await feito(p);
     // Aula: blocos progressivos; o segundo bloco não aparece antes da resposta do primeiro
-    assert.match(await p.locator('.pc-passo > small').textContent(), /u01-aula/);
+    assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-aula/);
     assert.equal(await p.locator('.pc-bloco-aula').count(), 1);
     assert.equal(await p.locator('[data-es="pc-bloco"]').count(), 0);
     await foto(p, '02-aula-bloco-390');
@@ -98,7 +99,7 @@ test('Perfil A (domínio esperado): percurso completo, resumo com evidências po
     for (const c of ['sintese', 'atencao-experiencia', 'instrumento', 'mudaria', 'mudanca', 'duvida']) await guardar(p, 'u01-sintese', c, 'A-SINT-' + c);
     await feito(p);
     // Avaliação: sem pistas nem tutoria; resumo completo; tudo feito e o domínio continua NA
-    assert.match(await p.locator('.pc-passo > small').textContent(), /u01-avaliacao/);
+    assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-avaliacao/);
     assert.equal(await p.locator('[data-es="pc-pista"], [data-es="pc-pedido-q"]').count(), 0, 'avaliação independente sem pistas');
     assert.match(await p.textContent('#main-content'), /Avaliação independente: aqui não há pistas/);
     const resumo = await p.inputValue('.pc-resumo');
@@ -112,12 +113,12 @@ test('Perfil A (domínio esperado): percurso completo, resumo com evidências po
     await p.fill('#pc-dv-t', 'A-DEVOLUTIVA: O1 D3, O2 D3, O3 D3');
     await p.click('[data-es="pc-devolutiva"]');
     await voltar(p);
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     for (const o of ['o1', 'o2', 'o3']) {
       await p.selectOption(`#pc-av-n-${o}`, 'D3'); await p.selectOption(`#pc-av-m-${o}`, 'Domínio');
       await p.fill(`#pc-av-e-${o}`, 'A-EVIDENCIA caso inédito na conversa'); await p.check(`#pc-av-i-${o}`);
       await p.click(`[data-es="pc-avaliar"][data-v="${o}"]`);
-      await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+      await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     }
     const r = await reg(p);
     assert.deepEqual(['o1', 'o2', 'o3'].map(o => r.aval[o][0].nivel), ['D3', 'D3', 'D3']);
@@ -142,11 +143,12 @@ test('Perfil B (dificuldades): erros levam à recuperação; pistas viram ajudas
     await p.click('[data-es="pc-pista"][data-v="u01-diagnostico"]');
     let r = await reg(p);
     assert.equal(r.ajudas.length, 2); assert.equal(r.ajudas[0].origem, 'Pista do app'); assert.match(r.ajudas[1].texto, /^Pista 2 de 3/);
-    assert.match(await p.textContent('.pc-pistas'), /Mostrar pista 3 de 3/);
+    assert.match(await p.textContent('.pc-pistas'), /Ver dica 3 de 3/);
     await foto(p, '06-pistas-390');
     for (const c of ['vejo', 'explicacao', 'teste', 'nao-sei']) await guardar(p, 'u01-diagnostico', c, 'B-DIAG-' + c);
     await feito(p);
     await voltar(p);
+    await liberarAte(p, 'u01-relato-causa');
     await p.click('.tl-nos [data-es="pc-abrir"][data-p="u01-relato-causa"]');
     await guardar(p, 'u01-relato-causa', 'justificativas', 'B-JUST');
     // Confunde aparência e causa em três frases
@@ -160,7 +162,7 @@ test('Perfil B (dificuldades): erros levam à recuperação; pistas viram ajudas
     await guardar(p, 'u01-rec-relato', 'duas-frases', 'B-REC-A');
     await feito(p);
     await voltar(p);
-    await p.locator('summary', { hasText: 'Outras recuperações' }).click();
+    await p.locator('summary', { hasText: 'Outros reforços' }).click();
     await p.click('[data-es="pc-abrir"][data-p="u01-rec-variaveis"]');
     await guardar(p, 'u01-rec-variaveis', 'pares', 'B-REC-D');
     await feito(p);
@@ -178,20 +180,21 @@ test('Perfil B (dificuldades): erros levam à recuperação; pistas viram ajudas
     assert.equal(r.respostas['u01-diagnostico:vejo'].correcoes[0].texto, 'B-DIAG-vejo-CORRIGIDO');
     // Avaliação abaixo da meta com erro crítico; depois nova tentativa com tarefa inédita: o histórico guarda as duas
     await voltar(p);
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     await p.selectOption('#pc-av-n-o1', 'D1'); await p.fill('#pc-av-e-o1', 'B-EV1 confundiu aparência e causa'); await p.check('#pc-av-c-o1');
     await p.click('[data-es="pc-avaliar"][data-v="o1"]');
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     // D3 sem marcar "tarefa inédita sem ajuda" é recusado
     await p.selectOption('#pc-av-n-o1', 'D3'); await p.fill('#pc-av-e-o1', 'B-EV2 caso novo');
     await p.click('[data-es="pc-avaliar"][data-v="o1"]');
     assert.equal((await reg(p)).aval.o1.length, 1);
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     await p.selectOption('#pc-av-n-o1', 'D3'); await p.fill('#pc-av-e-o1', 'B-EV2 caso novo, sem ajuda'); await p.check('#pc-av-i-o1');
     await p.click('[data-es="pc-avaliar"][data-v="o1"]');
     r = await reg(p);
     assert.deepEqual(r.aval.o1.map(a => a.nivel), ['D1', 'D3']); assert.equal(r.aval.o1[0].erroCritico, true);
     // O resumo leva as ajudas (pistas) e os erros
+    await liberarAte(p, 'u01-avaliacao');
     await p.click('.tl-nos [data-es="pc-abrir"][data-p="u01-avaliacao"]');
     const resumo = await p.inputValue('.pc-resumo');
     for (const x of ['Pista do app', 'Errei: "1. Da esquerda', '3 de 6 certas', 'Recuperação A', 'B-DIAG-vejo-CORRIGIDO', 'último registro D3']) assert.ok(resumo.includes(x), 'resumo sem: ' + x);
@@ -218,8 +221,8 @@ test('Perfil C (interrompe e retoma): rascunho salvo sozinho, bloco e etapa onde
     assert.equal(r.respostas['u01-aula:b-tente'], undefined, 'rascunho não é resposta original');
     await p.reload();
     // Volta à mesma etapa, no mesmo bloco, com o rascunho no campo
-    assert.match(await p.locator('.pc-passo > small').textContent(), /u01-aula/);
-    assert.match(await p.textContent('.pc-blocos'), /Bloco 2 de 8/);
+    assert.match(await p.getAttribute('.pc-passo', 'data-passo'), /u01-aula/);
+    assert.match(await p.textContent('.pc-blocos'), /Parte 2 de 8/);
     assert.equal(await p.inputValue('#pc-c-u01-aula-b-tente'), 'C-RASCUNHO-SEM-GUARDAR');
     await foto(p, '07-retomada-rascunho-390');
     // Ao guardar, o rascunho vira a original e sai da lista de rascunhos
@@ -229,9 +232,9 @@ test('Perfil C (interrompe e retoma): rascunho salvo sozinho, bloco e etapa onde
     assert.equal(r.rascunhos['u01-aula:b-tente'], undefined);
     // "Continuar" na trilha leva ao mesmo ponto
     await voltar(p);
-    assert.match(await p.textContent('.pc-topo'), /Etapa 2 de 7 · 1 concluída/);
+    assert.match(await p.textContent('.up-hero'), /Etapa 2 de 7 · 1 concluída/);
     await p.click('[data-es="pc-continuar"]');
-    assert.match(await p.textContent('.pc-blocos'), /Bloco 2 de 8/);
+    assert.match(await p.textContent('.pc-blocos'), /Parte 2 de 8/);
     await preservados(p);
     assert.deepEqual(erros, []); assert.deepEqual(externos, []);
   } finally { await nav?.close(); await srv.fechar(); }
@@ -244,7 +247,7 @@ test('Revisões 1, 7, 30 e 90 dias com relógio simulado: tarefa de cada revisã
     const ini = JSON.parse(JSON.stringify(FICTICIOS));
     ini.up_universidade_v1.percursoPiloto = { 'M01.U01@v2': { passos: {}, respostas: {}, escolhas: {}, ajudas: [], devolutivas: [], transferencia: [], aval: {}, conclusao: { data: '2030-01-01' }, revisoes: [], passoRev: 0, proxima: '2030-01-02' } };
     const { p, erros } = await abrir(nav, srv, { ini, hora: '2030-01-02T12:00:00' });
-    const abrirAc = () => p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    const abrirAc = () => p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     // Primeira visita, sem etapa aberta: as ações do Acompanhamento valem para a unidade mostrada (correção de 21/12)
     assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('up_universidade_v1')).pcPasso || ''), '');
     assert.equal(await p.locator('[data-es="pc-revisao"][data-u="M01.U01"]').count(), 2, 'botões dizem a unidade');
@@ -258,27 +261,30 @@ test('Revisões 1, 7, 30 e 90 dias com relógio simulado: tarefa de cada revisã
     assert.equal((await reg(p)).revisoes.length, 0);
     await abrirAc();
     await p.fill('#pc-rv-d', '2030-01-02'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
+    assert.equal((await reg(p)).revisoes.length, 0, 'sem resposta não registra');
+    await p.fill('#pc-rv-r', 'FICTICIO-RESPOSTA-1'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
     let r = await reg(p);
+    assert.equal(r.revisoes[0].resposta, 'FICTICIO-RESPOSTA-1'); assert.match(r.revisoes[0].tarefa, /percurso da luz/);
     assert.equal(r.proxima, '2030-01-09'); assert.equal(r.passoRev, 1);
     await p.clock.setFixedTime(new Date('2030-01-09T12:00:00')); await p.reload(); await p.evaluate(() => window.__universidade.irPara('percurso'));
     await abrirAc();
     assert.match(await p.textContent('.pc-acomp'), /procura um livro pela cor/, 'tarefa da revisão de 7 dias');
-    await p.fill('#pc-rv-d', '2030-01-09'); await p.click('[data-es="pc-revisao"][data-v="falha"]');
+    await p.fill('#pc-rv-d', '2030-01-09'); await p.fill('#pc-rv-r', 'FICTICIO-RESPOSTA'); await p.click('[data-es="pc-revisao"][data-v="falha"]');
     r = await reg(p);
     assert.equal(r.proxima, '2030-01-10', 'falha: testar de novo no dia seguinte'); assert.equal(r.passoRev, 1);
     await p.clock.setFixedTime(new Date('2030-01-10T12:00:00')); await p.reload(); await p.evaluate(() => window.__universidade.irPara('percurso'));
     await abrirAc();
-    await p.fill('#pc-rv-d', '2030-01-10'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
+    await p.fill('#pc-rv-d', '2030-01-10'); await p.fill('#pc-rv-r', 'FICTICIO-RESPOSTA'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
     r = await reg(p); assert.equal(r.proxima, '2030-02-09');
     await p.clock.setFixedTime(new Date('2030-02-09T12:00:00')); await p.reload(); await p.evaluate(() => window.__universidade.irPara('percurso'));
     await abrirAc();
     assert.match(await p.textContent('.pc-acomp'), /prateleiras paralelas/, 'tarefa da revisão de 30 dias');
-    await p.fill('#pc-rv-d', '2030-02-09'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
+    await p.fill('#pc-rv-d', '2030-02-09'); await p.fill('#pc-rv-r', 'FICTICIO-RESPOSTA'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
     r = await reg(p); assert.equal(r.proxima, '2030-05-10');
     await p.clock.setFixedTime(new Date('2030-05-10T12:00:00')); await p.reload(); await p.evaluate(() => window.__universidade.irPara('percurso'));
     await abrirAc();
     assert.match(await p.textContent('.pc-acomp'), /demonstração para uma turma/, 'tarefa da revisão de 90 dias');
-    await p.fill('#pc-rv-d', '2030-05-10'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
+    await p.fill('#pc-rv-d', '2030-05-10'); await p.fill('#pc-rv-r', 'FICTICIO-RESPOSTA'); await p.click('[data-es="pc-revisao"][data-v="retida"]');
     r = await reg(p);
     assert.equal(r.proxima, ''); assert.equal(r.revisoes.length, 5);
     await abrirAc();
@@ -297,7 +303,7 @@ test('Q: pedido de tutoria sem respostas do estudante; sem o Q a trilha funciona
     const { p, erros, externos } = await abrir(nav, srv);
     await p.click('[data-es="pc-continuar"]');
     await guardar(p, 'u01-diagnostico', 'vejo', 'FICTICIO-PRIVADO-RESPOSTA');
-    await p.locator('summary', { hasText: 'Pedir ajuda ao Q' }).click();
+    await p.locator('summary', { hasText: 'Preciso de mais ajuda' }).click();
     await p.click('[data-es="pc-pedido-q"][data-v="u01-diagnostico"]');
     const pedido = await p.evaluate(() => navigator.clipboard.readText());
     assert.match(pedido, /não dê a resposta pronta/); assert.match(pedido, /UMA pergunta orientadora por vez/); assert.match(pedido, /Etapa: Diagnóstico/);
@@ -336,12 +342,13 @@ test('Backup e restauração levam rascunhos, blocos e pistas da v2; registros a
     assert.equal(s.percursoPiloto['M01.U01@v2'].blocos['u01-aula'], 3);
     assert.equal(s.percursoPiloto['M01.U01@v1'].respostas['u01-diagnostico:vejo'].original.texto, 'FICTICIO-V1');
     await p.reload(); await p.evaluate(() => window.__universidade.irPara('percurso'));
+    await liberarAte(p, 'u01-aula');
     await p.click('.tl-nos [data-es="pc-abrir"][data-p="u01-aula"]');
-    assert.match(await p.textContent('.pc-blocos'), /Bloco 4 de 8/);
+    assert.match(await p.textContent('.pc-blocos'), /Parte 4 de 8/);
     await p.evaluate(() => document.querySelectorAll('.pc-acomp details, details').forEach(d => { d.open = true; }));
     assert.equal(await p.inputValue('#pc-c-u01-aula-a-recupere'), 'FICTICIO-RASCUNHO');
     await voltar(p);
-    await p.evaluate(() => document.querySelectorAll('.pc-acomp details').forEach(d => { d.open = true; }));
+    await p.evaluate(() => document.querySelectorAll('.up-mais, .pc-acomp details').forEach(d => { d.open = true; }));
     assert.match(await p.textContent('.pc-acomp'), /Registros de piloto guardados \(1\)[\s\S]*Piloto v1[\s\S]*1 resposta/);
     await preservados(p);
     assert.deepEqual(erros, []);
@@ -353,6 +360,7 @@ test('Telas da v2 sem corte em 320, 390 e 1280 px; campos com rótulo; botões c
   try {
     nav = await chromium.launch();
     const { p, erros } = await abrir(nav, srv);
+    await liberarAte(p, 'u01-avaliacao');
     for (const largura of [320, 390, 1280]) {
       await p.setViewportSize({ width: largura, height: 844 });
       for (const passo of ['u01-diagnostico', 'u01-aula', 'u01-relato-causa', 'u01-fontes', 'u01-laboratorio', 'u01-sintese', 'u01-avaliacao']) {

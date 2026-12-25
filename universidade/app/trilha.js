@@ -61,6 +61,9 @@
   }
   const pronPalavra = (w, L) => L === 'zh' ? { lang: 'zh', texto: w.zh, pinyin: w.pinyin } : { lang: 'en', texto: w.en };
   const pronFrase = (f, L) => L === 'zh' ? { lang: 'zh', texto: f.text, pinyin: f.pinyin } : { lang: 'en', texto: f.text };
+  // "zhī shi" → "zhi1 shi": o número do tom vai depois da sílaba; o tom neutro fica sem número; ü vira v.
+  const comNumeros = py => String(py || '').trim().split(/\s+/).map(s => s.normalize('NFD').replace(/u\u0308/g, 'v').replace(/[\u0300-\u036f]/g, '') + T.pyParse(s).tones).join(' ');
+  const certaZh = w => `${w.zh} (${w.pinyin} · ${comNumeros(w.pinyin)})`;
   function exPalavra(id, ids, tipo) {
     const e = exPalavra0(id, ids, tipo); if (e) e.pron = pronPalavra(W(id), lang()); return e;
   }
@@ -72,8 +75,10 @@
     if (tipo === 'tons') { const t = T.toneOptions(w.pinyin || ''); if (!t) return null; return { tipo, item: id, enunciado: 'Qual é a pronúncia com os tons certos?', grande: w.zh, sub: w.pt, certa: t.right, ops: t.opts, audio: w.zh }; }
     if (tipo === 'caractere') return { tipo, item: id, enunciado: `Qual é o caractere de <b>${esc(w.pinyin)}</b> (“${esc(w.pt)}”)?`, certa: w.zh, ops: shuffle([w.zh].concat(distratores(ids, id, 3, 'zh'))), hanzi: true, falar: w.zh };
     if (tipo === 'falar') return { tipo, item: id, enunciado: `Fale em ${nomeL(L)}`, grande: alvo(w, L), sub: (L === 'zh' ? w.pinyin + ' · ' : '') + w.pt, audio: alvo(w, L), certa: alvo(w, L), fala: alvo(w, L) };
-    if (tipo === 'ditado') return { tipo, item: id, enunciado: L === 'zh' ? 'Ouça e escreva (pinyin com tons, ex.: zhi1 shi, ou caracteres)' : 'Ouça e escreva em inglês', audio: alvo(w, L), auto: true, alvo: { text: alvo(w, L), pinyin: w.pinyin || '' }, certa: L === 'zh' ? `${w.zh} (${w.pinyin})` : w.en };
-    if (tipo === 'digitar') return { tipo, item: id, enunciado: L === 'zh' ? `Escreva “${esc(w.pt)}” em pinyin com tons (ex.: zhi1 shi) ou em caracteres` : `Escreva “${esc(w.pt)}” em inglês`, alvo: { text: alvo(w, L), pinyin: w.pinyin || '' }, certa: L === 'zh' ? `${w.zh} (${w.pinyin})` : w.en, falar: alvo(w, L) };
+    if (tipo === 'ditado') return { tipo, item: id, enunciado: L === 'zh' ? 'Ouça e escreva (pinyin com tons, ex.: zhi1 shi, ou caracteres)' : 'Ouça e escreva em inglês', audio: alvo(w, L), auto: true, alvo: { text: alvo(w, L), pinyin: w.pinyin || '' }, certa: L === 'zh' ? certaZh(w) : w.en };
+    if (tipo === 'digitar') return { tipo, item: id, enunciado: L === 'zh' ? `Escreva “${esc(w.pt)}” em pinyin com tons (ex.: zhi1 shi) ou em caracteres` : `Escreva “${esc(w.pt)}” em inglês`, alvo: { text: alvo(w, L), pinyin: w.pinyin || '' }, certa: L === 'zh' ? certaZh(w) : w.en, falar: alvo(w, L) };
+    // Treino guiado: o pinyin com acentos está à vista, então não conta como ponto fraco (item: null).
+    if (tipo === 'copiar') return { tipo, item: null, enunciado: 'Escreva este som com números', grande: w.zh, sub: `${w.pinyin} · ${w.pt}`, audio: w.zh, alvo: { text: w.zh, pinyin: w.pinyin || '' }, certa: certaZh(w), falar: w.zh };
     return null;
   }
   function exPares(ids) {
@@ -91,8 +96,33 @@
     const L = lang();
     return { tipo: 'falar', item: 'f:' + f.id, enunciado: `Fale em ${nomeL(L)}`, grande: f.text, sub: (L === 'zh' && f.pinyin ? f.pinyin + ' · ' : '') + f.pt, audio: f.text, certa: f.text, fala: f.text, pron: pronFrase(f, L) };
   }
+  // Mandarim: escrever pinyin com tons só depois de ensinar. A primeira unidade fica em ouvir e reconhecer; a primeira
+  // lição da segunda unidade mostra a regra dos números e treina copiando, e só então pergunta de memória. Os pontos
+  // fracos e a aba Revisar esperam essa lição ficar pronta.
+  const licaoDaEscrita = us => us[1] ? us[1].licoes[0].key : null;
+  const escritaEnsinada = us => lang() !== 'zh' || !!P.zh.feitas[licaoDaEscrita(us)];
+  const SEM_ESCRITA = { ditado: 'escuta', digitar: 'reverso' };
+  const trocarEscrita = (comeco, tipo) => (comeco && lang() === 'zh' && SEM_ESCRITA[tipo]) || tipo;
+  // Aquecimento (25/12/2026): a lição nova começa por até 3 palavras de lições já feitas, lembradas de memória. Primeiro as que
+  // venceram na agenda, depois as mais erradas, depois as de lições feitas há mais tempo.
+  const N_AQUECER = 3;
+  function aquecimento(us, x) {
+    const L = lang(), agora = new Set(x.ids);
+    const antes = todasLicoes(us).filter(y => y.tipo === 'palavras' && y.key !== x.key && P[L].feitas[y.key]);
+    const datas = new Map(); antes.forEach(y => y.ids.forEach(id => { if (!agora.has(id) && !datas.has(id)) datas.set(id, P[L].feitas[y.key].data || ''); }));
+    const ids = shuffle([...datas.keys()]), peso = id => (T.isDue(id, L) ? 1000 : 0) + Math.min(999, P[L].erros[id] || 0);
+    return ids.sort((a, b) => peso(b) - peso(a) || datas.get(a).localeCompare(datas.get(b))).slice(0, N_AQUECER)
+      .map(id => exPalavra(id, [...datas.keys()], escritaEnsinada(us) ? 'digitar' : 'reverso')).filter(Boolean).map(e => Object.assign(e, { aquecer: true }));
+  }
+  // A palavra que já está nos cartões e venceu conta como revisada; as outras não mudam a agenda.
+  function agendarAquecida(e, ok) {
+    if (!e.aquecer || e.repetida || !T.isDue(e.item, lang())) return;
+    T.rateCard(e.item, lang(), ok ? 4 : 1); T.saveState();
+  }
   function montarLicao(us, x) {
     const L = lang(), ex = [];
+    const comeco = us[0].licoes.some(y => y.key === x.key);
+    const exEscrita = (id, tipo) => exPalavra(id, x.ids, trocarEscrita(comeco, tipo));
     const fracos = id => (P[L].erros[id] || 0);
     if (x.tipo === 'palavras') {
       x.ids.forEach(id => ex.push(exPalavra(id, x.ids, 'escolha')));
@@ -101,10 +131,8 @@
       else pick(x.ids, 2).forEach(id => ex.push(exPalavra(id, x.ids, 'reverso')));
       ex.push(exPares(x.ids));
       ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, 'falar'));
-      // Mandarim, primeira unidade: ainda não pede escrever pinyin com tons; no lugar, ouvir e reconhecer.
-      const comeco = L === 'zh' && us[0].licoes.some(y => y.key === x.key);
-      ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, comeco ? 'escuta' : 'ditado'));
-      ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, comeco ? 'reverso' : 'digitar'));
+      ex.push(exEscrita(pick(x.ids, 1)[0], 'ditado'));
+      ex.push(exEscrita(pick(x.ids, 1)[0], 'digitar'));
     } else if (x.tipo === 'frases') {
       x.frases.forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFrase(f, us, 'montar')); });
       pick(x.frases, 2).forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFrase(f, us, 'ouvir-montar')); });
@@ -113,34 +141,40 @@
     } else { // revisão: prioriza o que você mais errou
       const ord = x.ids.slice().sort((a, b) => fracos(b) - fracos(a) || Math.random() - .5).slice(0, 6);
       const tipos = L === 'zh' ? ['escolha', 'escuta', 'tons', 'caractere', 'digitar', 'reverso'] : ['escolha', 'escuta', 'reverso', 'digitar', 'escolha', 'escuta'];
-      ord.forEach((id, i) => ex.push(exPalavra(id, x.ids, tipos[i % tipos.length])));
+      ord.forEach((id, i) => ex.push(exEscrita(id, tipos[i % tipos.length])));
       ex.push(exPares(x.ids));
       pick(x.frases || [], 2).forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFrase(f, us, 'montar')); });
       pick(x.frases || [], 1).forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFalarFrase(f)); });
-      ex.push(exPalavra(pick(ord, 1)[0], x.ids, 'ditado'));
+      ex.push(exEscrita(pick(ord, 1)[0], 'ditado'));
     }
     const lista = ex.filter(Boolean).filter(e => e.tipo !== 'falar' || !(P.semFalaAte > Date.now()));
     const fim = lista.filter(e => e.tipo === 'digitar' || e.tipo === 'ditado');
     // Primeira vez na lição: conhecer as palavras (sem nota) antes de qualquer pergunta.
     const conhecer = x.tipo === 'palavras' && !P[L].feitas[x.key] ? [{ tipo: 'conhecer', item: null, enunciado: x.ids.length > 1 ? 'Conheça as palavras desta lição' : 'Conheça a palavra desta lição', ids: x.ids.slice() }] : [];
-    return conhecer.concat(shuffle(lista.filter(e => !fim.includes(e))), fim);
+    const ensino = L === 'zh' && x.key === licaoDaEscrita(us) && !escritaEnsinada(us)
+      ? [{ tipo: 'regra-tons', item: null, enunciado: 'Como escrever os tons', exemplo: x.ids[0] }].concat(pick(x.ids, 2).map(id => exPalavra(id, x.ids, 'copiar'))) : [];
+    const antes = x.tipo !== 'revisao' && !P[L].feitas[x.key] ? aquecimento(us, x) : [];
+    return antes.concat(conhecer, shuffle(lista.filter(e => !fim.includes(e))), ensino, fim);
   }
   function licaoPontosFracos(us) {
     const L = lang(), ids = Object.entries(P[L].erros).filter(([k, n]) => n > 0 && T.VOCAB[k] && T.VOCAB[k][L]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
     if (ids.length < 2) return null;
     const tipos = L === 'zh' ? ['escolha', 'tons', 'escuta', 'caractere', 'reverso', 'digitar'] : ['escolha', 'escuta', 'reverso', 'digitar', 'escolha', 'reverso'];
-    return ids.map((id, i) => exPalavra(id, ids, tipos[i % tipos.length])).filter(Boolean).concat(ids.length >= 3 ? [exPares(ids)] : []).filter(Boolean);
+    return ids.map((id, i) => exPalavra(id, ids, trocarEscrita(!escritaEnsinada(us), tipos[i % tipos.length]))).filter(Boolean).concat(ids.length >= 3 ? [exPares(ids)] : []).filter(Boolean);
   }
 
   // ---------------------------------------------------------------- sessão
   let S = null; // { key, nome, ex, i, total, erros, resposta, estado: 'respondendo'|'certo'|'errado', fim }
+  // Nos exercícios de ouvir, cada pergunta sorteia uma voz do aparelho; a repetição lenta usa a mesma.
+  const sorteio = () => Math.floor(Math.random() * 1000);
+  const vozDe = e => e && e.auto ? S.voz : null;
   function iniciar(key, nome, ex) {
     if (!ex.length) { T.showToast && T.showToast('Ainda não há exercícios aqui.'); return; }
-    S = { lang: lang(), key, nome, ex, i: 0, total: ex.length, errosSessao: 0, resposta: '', estado: 'respondendo', fim: false, erradas: new Set() };
+    S = { lang: lang(), key, nome, ex, i: 0, total: ex.length, errosSessao: 0, resposta: '', estado: 'respondendo', fim: false, erradas: new Set(), voz: sorteio() };
     render(); window.scrollTo(0, 0); autoAudio();
   }
   const ex = () => S.ex[S.i];
-  function autoAudio() { const e = S && ex(); if (e && e.auto && e.audio) setTimeout(() => T.speakText(e.audio, lang(), 1), 250); }
+  function autoAudio() { const e = S && ex(); if (e && e.auto && e.audio) setTimeout(() => S && T.speakText(e.audio, lang(), 1, vozDe(e)), 250); }
   function registrarErro(e) {
     const L = lang(), k = e.item && !String(e.item).startsWith('f:') ? e.item : null;
     if (k) { P[L].erros[k] = (P[L].erros[k] || 0) + 1; save(); if (S) S.errosPalavra = true; }
@@ -151,10 +185,10 @@
   }
   function verificar() {
     const e = ex(); let ok;
-    if (e.tipo === 'digitar' || e.tipo === 'ditado') { const r = T.checkAnswer(S.resposta, e.alvo, lang()); ok = r.status === 'correct' || r.status === 'almost'; S.msg = r.msg; }
+    if (['digitar', 'ditado', 'copiar'].includes(e.tipo)) { const r = T.checkAnswer(S.resposta, e.alvo, lang()); ok = r.status === 'correct' || r.status === 'almost'; S.msg = r.msg; }
     else if (e.tipo === 'montar' || e.tipo === 'ouvir-montar') { const a = e.escolhidos.map(i => e.banco[i].t), b = e.resposta; ok = a.length === b.length && a.every((t, i) => t.toLowerCase() === b[i].toLowerCase()); S.msg = ''; }
     else { ok = S.resposta === e.certa; S.msg = ''; }
-    S.estado = ok ? 'certo' : 'errado';
+    S.estado = ok ? 'certo' : 'errado'; agendarAquecida(e, ok);
     if (ok) { if (!S.erradas.has(S.i) && !e.repetida) registrarAcerto(e); }
     else {
       S.errosSessao++; registrarErro(e);
@@ -170,7 +204,7 @@
     if (b && b.scrollIntoView) b.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }
   function continuar() {
-    S.i++; S.resposta = ''; S.estado = 'respondendo'; S.msg = ''; S.fala = null; S.tentativas = 0;
+    S.i++; S.voz = sorteio(); S.resposta = ''; S.estado = 'respondendo'; S.msg = ''; S.fala = null; S.tentativas = 0;
     if (S.i >= S.ex.length) concluir(); else { render(); window.scrollTo(0, 0); autoAudio(); }
   }
   function concluir() {
@@ -201,10 +235,10 @@
       <div class="tl-nos">${u.licoes.map(x => {
         const feita = P[L].feitas[x.key], lib = liberada(us, x.key), eAtual = cur && cur.key === x.key, off = ['0', '42px', '64px', '42px', '0', '-42px', '-64px', '-42px'][k++ % 8];
         const cls = feita ? 'feita' : eAtual ? 'atual' : lib ? 'livre' : 'bloq';
-        const icone = feita ? (feita.perfeita ? '★' : '✓') : x.tipo === 'revisao' ? '◆' : x.tipo === 'frases' ? '“”' : String(x.n);
+        const icone = !feita && !lib ? '🔒' : feita ? (feita.perfeita ? '★' : '✓') : x.tipo === 'revisao' ? '◆' : x.tipo === 'frases' ? '“”' : String(x.n);
         return `<div class="tl-no-w${eAtual ? ' tem-comecar' : ''}" style="transform:translateX(${off})">${eAtual ? '<span class="tl-comecar">Começar</span>' : ''}
-          <button class="tl-no ${cls} ${L}" data-tl="licao" data-v="${esc(x.key)}" ${lib ? '' : 'disabled'} aria-label="${esc(u.cod)} ${esc(x.nome)}${feita ? ', concluída' : lib ? '' : ', bloqueada'}">${icone}</button>
-          <small>${esc(x.nome)}</small></div>`;
+          <button class="tl-no ${cls} ${L}" data-tl="licao" data-v="${esc(x.key)}" ${lib ? '' : 'aria-disabled="true"'} aria-label="${esc(u.cod)} ${esc(x.nome)}${feita ? ', concluída' : lib ? '' : ', bloqueada'}">${icone}</button>
+          <small>${esc(x.nome)}</small>${lib ? '' : '<span class="pc-est pc-est-pendente">Bloqueada</span>'}</div>`;
       }).join('')}</div></div>`).join('');
     return `<div class="tl-topo">
         <div class="tl-stat"><span class="tl-fogo">${streak}</span><small>dias seguidos</small></div>
@@ -225,6 +259,7 @@
     const item = (titulo, sub, alvo) => `<details class="es-card es-details pr-item"><summary><span class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(titulo)}</span> <small>${esc(sub)}</small></summary>${window.__pron.html(alvo, { semTitulo: true })}</details>`;
     return `<div class="tl-barra"><button class="tl-x" data-tl="guia-fechar" aria-label="Voltar">←</button><b>Como pronunciar · ${esc(u.cod)}</b></div>
       <p class="es-muted">Toque numa palavra ou frase para ver como produzir os sons. A escrita em português é uma aproximação: ouça o áudio (normal e devagar) e repita em voz alta.${L === 'zh' ? ' A cor de cada sílaba mostra o tom.' : ' A parte em negrito é a sílaba forte.'}</p>
+      ${L === 'zh' ? `<details class="es-card es-details pr-item"><summary>Como escrever os tons com números</summary>${viewRegraTons(null)}</details>` : ''}
       <h3 class="pr-h">Palavras</h3>${u.palavras.map(id => { const w = W(id); return item(alvo(w, L), (L === 'zh' ? w.pinyin + ' · ' : '') + w.pt, pronPalavra(w, L)); }).join('')}
       ${u.frasesTodas.length ? `<h3 class="pr-h">Frases</h3>${u.frasesTodas.map(f => item(f.text, (L === 'zh' && f.pinyin ? f.pinyin + ' · ' : '') + f.pt, pronFrase(f, L))).join('')}` : ''}`;
   }
@@ -235,6 +270,14 @@
       return `<button class="${c} ${e.hanzi || (lang() === 'zh' && (e.tipo === 'escolha')) ? 'hanzi-font tl-hz' : ''}"${['escolha', 'caractere'].includes(e.tipo) ? langAlvo() : ''} data-tl="op" data-v="${esc(o)}" ${resp ? 'disabled' : ''}>${esc(o)}</button>`;
     }).join('')}</div>`;
   }
+  function viewRegraTons(w) {
+    const linhas = [['mā', 'ma1', 'alto e reto'], ['má', 'ma2', 'sobe'], ['mǎ', 'ma3', 'desce bem baixo e sobe um pouco'], ['mà', 'ma4', 'cai forte e rápido'], ['ma', 'ma', 'tom neutro: curto, sem número']];
+    return `<p class="tl-regra">O acento mostra o tom. No teclado, troque o acento por um número depois da sílaba.</p>
+      ${w ? `<p class="tl-regra">Exemplo: <span lang="zh-Latn">${esc(w.pinyin)}</span> (${esc(w.pt)}) vira <b>${esc(comNumeros(w.pinyin))}</b>.</p>` : ''}
+      <table class="tl-tons"><thead><tr><th scope="col">Você vê</th><th scope="col">Você escreve</th><th scope="col">Como soa</th></tr></thead>
+      <tbody>${linhas.map(([v, n, d]) => `<tr><td lang="zh-Latn">${v}</td><td><b>${n}</b></td><td>${d}</td></tr>`).join('')}</tbody></table>
+      <p class="es-muted">No lugar de ü, escreva v. Se o seu teclado tiver chinês, os caracteres também valem.</p>`;
+  }
   function corpo(e) {
     const L = lang(), resp = S.estado !== 'respondendo';
     const audioBtn = e.audio ? `<button class="tl-som ${e.auto ? 'grande' : ''}" data-tl="som" aria-label="Ouvir">🔊</button>${e.auto ? '<button class="tl-som lento" data-tl="som-lento" aria-label="Ouvir devagar">🐢</button>' : ''}` : '';
@@ -243,6 +286,8 @@
     }
     if (e.tipo === 'conhecer') return `<p class="es-muted tl-c">Toque em 🔊 para ouvir e repita em voz alta. Isto não vale nota.</p><div class="tl-conhecer">${e.ids.map(id => { const w = W(id);
       return `<div class="tl-nova"><button class="tl-som" data-tl="som-palavra" data-v="${esc(id)}" aria-label="Ouvir ${esc(w.pt)}">🔊</button><div><b class="${L === 'zh' ? 'hanzi-font' : ''}"${langAlvo()}>${esc(alvo(w, L))}</b>${L === 'zh' ? `<small>${esc(w.pinyin)}</small>` : ''}<span>${esc(w.pt)}</span></div></div>`; }).join('')}</div>`;
+    if (e.tipo === 'regra-tons') return viewRegraTons(W(e.exemplo));
+    if (e.tipo === 'copiar') return `<div class="tl-grande"><span class="hanzi-font" lang="zh-CN">${esc(e.grande)}</span><small>${esc(e.sub)}</small>${audioBtn}</div><input class="es-input tl-digitar" id="tl-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.resposta)}" ${resp ? 'disabled' : ''} aria-label="Escreva com números" placeholder="Letras e número do tom">`;
     if (e.tipo === 'falar') return viewFalar(e, audioBtn);
     if (e.tipo === 'ditado') return `${audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}<input class="es-input tl-digitar" id="tl-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.resposta)}" ${resp ? 'disabled' : ''} placeholder="Escreva o que ouviu">`;
     if (e.tipo === 'digitar') return `<input class="es-input tl-digitar" id="tl-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.resposta)}" ${resp ? 'disabled' : ''} placeholder="Digite aqui">`;
@@ -302,8 +347,9 @@
     if (e.tipo === 'montar' || e.tipo === 'ouvir-montar') return e.escolhidos.length > 0;
     return !!String(S.resposta).trim();
   }
-  // A tela "Conheça as palavras" não é pergunta: fica fora da conta de acertos.
-  function pctAcertos() { const n = S.ex.filter(e => e.tipo !== 'conhecer').length; return n ? Math.max(0, Math.round((n - S.errosSessao) / n * 100)) : 100; }
+  // As telas que só ensinam não são perguntas: ficam fora da conta de acertos.
+  const TELAS = ['conhecer', 'regra-tons'];
+  function pctAcertos() { const n = S.ex.filter(e => !TELAS.includes(e.tipo)).length; return n ? Math.max(0, Math.round((n - S.errosSessao) / n * 100)) : 100; }
   // Só palavras entram nos pontos fracos (registrarErro); frases e fala voltam só dentro da própria lição.
   function avisoErros() {
     if (!S.errosSessao) return 'Nenhum erro.';
@@ -315,16 +361,17 @@
       return `<div class="tl-fim"><div class="tl-fim-ic">${S.fim.perfeita ? '★' : '✓'}</div><h2>${S.fim.perfeita ? 'Lição perfeita!' : 'Lição concluída!'}</h2>
         <div class="tl-fim-st"><div><b>+${S.fim.xp}</b><small>XP</small></div><div><b>${pctAcertos()}%</b><small>acertos</small></div><div><b>${xpHoje()}/${P.meta}</b><small>meta de hoje</small></div></div>
         <p class="es-muted">${avisoErros()}</p>
+        <p class="es-muted">Volte amanhã: rever em outro dia ajuda a guardar mais do que repetir tudo agora.</p>
         <button class="tl-btn" data-tl="sair">Continuar</button></div>`;
     }
     const e = ex(), resp = S.estado !== 'respondendo', pct = Math.round(S.i / S.total * 100);
     const rodape = resp
       ? `<div class="tl-fb ${S.estado}"><b>${S.estado === 'certo' ? (S.msg && /Quase/.test(S.msg) ? 'Quase! Conta como certo.' : 'Muito bem!') : e.tipo === 'falar' ? 'Vamos treinar mais esta:' : 'Resposta certa:'}</b>${S.estado === 'errado' || (S.msg && /Quase/.test(S.msg)) ? `<span class="${lang() === 'zh' ? 'hanzi-font' : ''}"${['reverso', 'escuta', 'tons'].includes(e.tipo) ? '' : langAlvo()}>${esc(e.certa)}</span>` : ''}${S.estado === 'errado' && !e.repetida && e.tipo !== 'falar' ? '<small>Ela volta no fim da lição.</small>' : ''}${e.pron && window.__pron ? `<details class="pr-det"${S.estado === 'errado' ? ' open' : ''}><summary>Como pronunciar</summary>${window.__pron.html(e.pron, { semTitulo: true })}</details>` : ''}<button class="tl-btn ${S.estado}" data-tl="continuar">Continuar</button></div>`
-      : e.tipo === 'conhecer' ? '<div class="tl-rod"><button class="tl-btn" data-tl="continuar">Praticar</button></div>'
+      : TELAS.includes(e.tipo) ? '<div class="tl-rod"><button class="tl-btn" data-tl="continuar">Praticar</button></div>'
       : e.tipo === 'falar' ? `<div class="tl-rod"><button class="tl-pular" data-tl="pular-fala">Não posso falar agora</button></div>`
       : `<div class="tl-rod"><button class="tl-btn" data-tl="verificar" ${podeVerificar(e) ? '' : 'disabled'}>${e.tipo === 'pares' ? 'Forme os pares' : 'Verificar'}</button></div>`;
     return `<div class="tl-sessao"><div class="tl-barra"><button class="tl-x" data-tl="sair" aria-label="Sair da lição">✕</button><div class="tl-prog"><i style="width:${pct}%"></i></div></div>
-      ${e.repetida ? '<p class="tl-rep">Erro anterior: tente de novo</p>' : ''}<p class="tl-enun">${e.enunciado}</p>${corpo(e)}${rodape}</div>`;
+      ${e.repetida ? '<p class="tl-rep">Erro anterior: tente de novo</p>' : e.aquecer ? '<p class="tl-rep">Aquecimento: lembre de uma lição anterior</p>' : ''}<p class="tl-enun">${e.enunciado}</p>${corpo(e)}${rodape}</div>`;
   }
   function render(main) {
     main = main || document.getElementById('main-content');
@@ -364,7 +411,7 @@
     if (T.state.activeTab !== 'trilha') return;
     const el = ev.target.closest('[data-tl]'); if (!el) return;
     const a = el.dataset.tl, us = unidades();
-    if (a === 'licao') { G = null; const x = todasLicoes(us).find(y => y.key === el.dataset.v); if (x && liberada(us, x.key)) iniciar(x.key, `${x.unidade.cod} · ${x.nome}`, montarLicao(us, x)); }
+    if (a === 'licao') { G = null; const x = todasLicoes(us).find(y => y.key === el.dataset.v); if (x && liberada(us, x.key)) iniciar(x.key, `${x.unidade.cod} · ${x.nome}`, montarLicao(us, x)); else if (x) { const c = atual(us); T.showToast && T.showToast(`Bloqueada. Conclua antes: ${c.unidade.cod} · ${c.nome}.`); } }
     else if (a === 'tela') irTela(el.dataset.v);
     else if (a === 'fracos') { const e = licaoPontosFracos(us); if (e) iniciar(null, 'Pontos fracos', e); }
     else if (a === 'escrita') { G = null; window.__escrita.abrir(el.dataset.v); }
@@ -374,9 +421,9 @@
     else if (a === 'sair') { if (recAtivo) { try { recAtivo.abort(); } catch (er) {} } if (S && !S.fim && S.i > 0 && !confirm('Sair da lição? O progresso desta lição não será salvo.')) return; T.stopAllAudio && T.stopAllAudio(); S = null; render(); window.scrollTo(0, 0); }
     else if (!S) return;
     else if (a === 'op') { S.resposta = el.dataset.v; const e = ex(); if (e.tipo === 'escolha' && lang() === 'zh' || e.tipo === 'caractere') T.speakText(el.dataset.v, lang(), 1); render(); }
-    else if (a === 'som') T.speakText(ex().audio, lang(), 1);
+    else if (a === 'som') T.speakText(ex().audio, lang(), 1, vozDe(ex()));
     else if (a === 'som-palavra') T.speakText(alvo(W(el.dataset.v), lang()), lang(), 1);
-    else if (a === 'som-lento') T.speakText(ex().audio, lang(), 0.6);
+    else if (a === 'som-lento') T.speakText(ex().audio, lang(), 0.6, vozDe(ex()));
     else if (a === 'por') { const e = ex(); e.escolhidos.push(+el.dataset.v); T.speakText(e.banco[+el.dataset.v].t, lang(), 1); render(); }
     else if (a === 'tirar') { ex().escolhidos.splice(+el.dataset.v, 1); render(); }
     else if (a === 'par') {
@@ -397,6 +444,6 @@
   main.addEventListener('keydown', ev => { if (T.state.activeTab === 'trilha' && S && ev.key === 'Enter' && ev.target.id === 'tl-in' && S.resposta.trim()) { ev.preventDefault(); verificar(); } });
 
   if (['listen', 'speak', 'write'].includes(T.state.activeTab)) T.state.activeTab = 'trilha';
-  window.__trilha = { VOLTAR, irTela, inicio, render: m => render(m), somarDia, testeFala: pct => resultadoFala({ pct, texto: '(teste)' }), sair: () => { S = null; G = null; }, get sessao() { return S; }, P, unidades, montarLicao: (key) => { const us = unidades(); const x = todasLicoes(us).find(y => y.key === key); return montarLicao(us, x); } };
+  window.__trilha = { VOLTAR, irTela, inicio, render: m => render(m), somarDia, testeFala: pct => resultadoFala({ pct, texto: '(teste)' }), sair: () => { S = null; G = null; }, get sessao() { return S; }, P, unidades, escritaEnsinada: () => escritaEnsinada(unidades()), pontosFracos: () => licaoPontosFracos(unidades()), montarLicao: (key) => { const us = unidades(); const x = todasLicoes(us).find(y => y.key === key); return montarLicao(us, x); } };
   if (T.state.activeTab === 'trilha') T.renderMain();
 })();

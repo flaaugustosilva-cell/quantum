@@ -280,7 +280,6 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
     /* ---- Etapa 03: trilha da Universidade, Laboratório e Biblioteca organizada ---- */
     .pc-banner { background:linear-gradient(135deg, #303471, #796ed1); }
     .pc-no { font-size: 24px; }
-    .pc-topo .pc-continuar { min-height: 52px; font-size: 1rem; margin-top: .5rem; }
     .pc-aviso { background:rgb(var(--ffff7ed,255 247 237)); border:1px solid rgb(var(--lfed7aa,254 215 170)); border-radius:12px; padding: 8px 10px; color:rgb(var(--t7c2d12,124 45 18)); }
     .pc-semia { background:rgb(var(--ff0fdfa,240 253 250)); border:1px solid rgb(var(--l99f6e4,153 246 228)); border-radius:12px; padding: 8px 10px; color:rgb(var(--t115e59,17 94 89)); }
     .pc-instr { font-weight: 500; }
@@ -291,6 +290,7 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
     .pc-campo { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom:1px solid rgb(var(--leef2f7,238 242 247)); }
     .pc-campo:last-child { border-bottom:0; }
     .pc-rot { font-size: .92rem; color:rgb(var(--t1e293b,30 41 59)); }
+    .pc-contraste { display: grid; gap: 4px; background:rgb(var(--ff8fafc,248 250 252)); border-left:4px solid #0f766e; border-radius:8px; padding: 8px 10px; margin-top: 8px; }
     .pc-orig { display: flex; flex-direction: column; gap: 2px; background:rgb(var(--ff8fafc,248 250 252)); border-left:4px solid #6366f1; border-radius:8px; padding: 8px 10px; }
     .pc-orig small { color:rgb(var(--t566479,86 100 121)); font-size: .78rem; font-weight: 700; } .pc-orig span { white-space: pre-wrap; }
     .pc-class { display: flex; flex-direction: column; gap: 12px; }
@@ -308,6 +308,7 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
     .pc-resumo { font-family: ui-monospace, monospace; font-size: 1rem; } /* 16px: o iPhone não dá zoom ao tocar */
     .pc-acoes { margin: 8px 0 20px; } .pc-acoes .es-btn { min-height: 48px; flex: 1; }
     .pc-camada { display: flex; flex-direction: column; gap: 6px; }
+    .pc-travada { display: flex; flex-direction: column; gap: 4px; }
     .pc-camada > b { font-size: .85rem; color:rgb(var(--t475569,71 85 105)); }
     .pc-rec .es-urow { border-color:rgb(var(--lfdba74,253 186 116)); background:rgb(var(--ffff7ed,255 247 237)); }
     .pc-iv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -316,7 +317,7 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
     /* Piloto v2 de M01.U01 (21/12/2026): blocos da aula, consulta, pistas e rascunho automático */
     .pc-blocos { display: flex; flex-direction: column; gap: 10px; }
     .pc-bloco-aula { border-left:4px solid rgb(var(--lc7d2fe,199 210 254)); padding: 2px 0 2px 12px; }
-    .pc-bloco-aula .es-text { max-width: 68ch; line-height: 1.6; }
+    .pc-bloco-aula .es-text { max-width: 68ch; line-height: 1.6; margin: 0 0 10px; }
     .pc-bloco-lido { border-left-color:rgb(var(--l99f6e4,153 246 228)); }
     .pc-consulta details, .pc-pistas, .pc-tutor { margin-top: 4px; }
     .pc-fluxo { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
@@ -329,22 +330,37 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
       .pc-tab td { display: block; border:0; padding: 2px 0; } .pc-tab td::before { content: attr(data-rot) ': '; font-weight: 700; color:rgb(var(--t566479,86 100 121)); }
     }
     .pc-escolhida { border-color:#6366f1 !important; background:rgb(var(--feef2ff,238 242 255)) !important; color:rgb(var(--t3730a3,55 48 163)) !important; }
+    /* Diagnóstico do módulo e perguntas de toque (22/12/2026): opções uma embaixo da outra, largas para o dedo */
+    .dg-no { padding-bottom: 6px; }
+    .dg-pergunta { font-size: 1.15rem; line-height: 1.4; margin: 6px 0 10px; }
+    .dg-ops, .pc-toque .es-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 8px 0; }
+    .dg-op, .pc-toque .es-btn { min-height: 48px; text-align: left; justify-content: flex-start; white-space: normal; font-weight: 600; }
+    .pc-toque .es-btn { font-size: .95rem; }
+    .dg-resp { margin-top: 8px; }
     .pc-net { background:rgb(var(--feff6ff,239 246 255)); color:rgb(var(--t1e40af,30 64 175)); }
     .pc-rasc { align-self: center; }
     .pc-depois { background:rgb(var(--ff0fdfa,240 253 250)); border-radius:12px; padding: 8px 10px; }
+    .pc-rev-tarefa .es-text { white-space: pre-line; }
     .pc-rev-tarefa { background:rgb(var(--feef2ff,238 242 255)); border-radius:12px; padding: 8px 10px; border-top:0; }
     .up-grupo { font-size: .9rem; font-weight: 800; color:rgb(var(--t334155,51 65 85)); margin: 14px 4px 4px; }
 
 /* Etapa 03 (ajustes de 19/12): posição ≠ concluídas; estados das etapas; aviso sem cobrir o conteúdo */
-.pc-posicao{margin:.4rem 0 .2rem;font-size:1rem}
-.pc-legenda{display:flex;gap:.4rem;flex-wrap:wrap}
+.up-posicao{max-width:74%;margin:-8px 0 16px;font-size:.95rem;color:#fff}
+.up-mais>summary small{display:block;font-weight:400;font-size:.8rem;color:rgb(var(--t475569,71 85 105));margin-top:2px}
+.up-mais .es-card,.up-mais .up-mod{margin-top:14px}
+.up-mais>summary{cursor:pointer;font-weight:700;min-height:44px;padding:4px 0}
+.up-mais>.es-card{border:0;border-top:1px solid rgb(var(--lcbd5e1,203 213 225));border-radius:0;box-shadow:none;background:none;padding:16px 0 0}
+.dark .up-mais>summary small{color:#cbd5e1}.dark .up-mais>.es-card{border-top-color:#334155}
+/* Etapas e lições bloqueadas (22/12/2026): cadeado, sem parecer botão ativo; o toque explica o que falta */
+.es-urow[aria-disabled=true],.lb-bloq{opacity:.72}
 .pc-est{display:inline-block;font-size:.7rem;font-weight:700;padding:.1rem .45rem;border-radius:999px;border:1px solid transparent;line-height:1.4}
 .pc-est-concluida{background:rgb(var(--fdcfce7,220 252 231));color:rgb(var(--t14532d,20 83 45));border-color:rgb(var(--l86efac,134 239 172))}
 .pc-est-disponivel{background:rgb(var(--fdbeafe,219 234 254));color:rgb(var(--t1e3a8a,30 58 138));border-color:rgb(var(--l93c5fd,147 197 253))}
 .pc-est-pendente{background:rgb(var(--ff1f5f9,241 245 249));color:rgb(var(--t475569,71 85 105));border-color:rgb(var(--lcbd5e1,203 213 225))}
 .es-badge.pc-disp{background:rgb(var(--fdbeafe,219 234 254));color:rgb(var(--t1e3a8a,30 58 138))}
 .es-badge.pc-pend-b{background:rgb(var(--ff1f5f9,241 245 249));color:rgb(var(--t475569,71 85 105))}
-.tl-no.pc-pendente:not(.feita){opacity:.75}
+.tl-no.pc-pendente:not(.feita),.tl-no.bloq{background:rgb(var(--fe2e8f0,226 232 240));box-shadow:0 6px 0 rgb(var(--lcbd5e1,203 213 225));color:rgb(var(--t475569,71 85 105))}
+.dark .tl-no.pc-pendente:not(.feita),.dark .tl-no.bloq{background:#1e293b;box-shadow:0 6px 0 #0f172a;color:#cbd5e1}
 .tl-barra .pc-conc{white-space:nowrap;font-size:.75rem;color:rgb(var(--t475569,71 85 105));margin-left:.5rem}
 .dark .pc-est-pendente,.dark .es-badge.pc-pend-b{background:#1e293b;color:#cbd5e1;border-color:#334155}
 .dark .pc-est-disponivel,.dark .es-badge.pc-disp{background:#1e3a8a;color:#dbeafe}
@@ -387,6 +403,10 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid rgb(var(--ledf0f7,237 240 247));margin-top:10px;padding-top:12px}
 .up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:rgb(var(--ff1f5f9,241 245 249));border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
 [data-conta-msg="erro"] {color:rgb(var(--t9f1239,159 18 57))}
+.pc-aquecer{margin-bottom:12px}
+.pc-aquecer>.es-muted,.pc-aquecer .es-ghost{margin-top:8px}
+.up-aprender section{margin-top:14px}
+.up-aprender a{display:inline-block;padding:4px 0;color:rgb(var(--t4338ca,67 56 202));text-decoration:underline}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -426,6 +446,9 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
     .tl-grande { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px; background:rgb(var(--fffffff,255 255 255)); border:2px solid rgb(var(--le2e8f0,226 232 240)); border-radius:18px; }
     .tl-grande span { font-size: 34px; font-weight: 700; color:rgb(var(--t0f172a,15 23 42)); line-height: 1.2; text-align: center; } .tl-grande small { font-size: 15px; color:rgb(var(--t566479,86 100 121)); }
     .tl-conhecer { display: grid; gap: 10px; }
+    .tl-regra { font-size: 17px; line-height: 1.5; color:rgb(var(--t334155,51 65 85)); } .tl-regra b { color:rgb(var(--t0f172a,15 23 42)); }
+    .tl-tons { width: 100%; border-collapse:collapse; background:rgb(var(--fffffff,255 255 255)); border:2px solid rgb(var(--le2e8f0,226 232 240)); font-size: 16px; color:rgb(var(--t334155,51 65 85)); }
+    .tl-tons th { text-align: left; font-size: 14px; color:rgb(var(--t566479,86 100 121)); } .tl-tons th, .tl-tons td { padding: 8px 10px; border-bottom:1px solid rgb(var(--le2e8f0,226 232 240)); overflow-wrap: anywhere; } .tl-tons b { color:rgb(var(--t0f172a,15 23 42)); }
     .tl-nova { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background:rgb(var(--fffffff,255 255 255)); border:2px solid rgb(var(--le2e8f0,226 232 240)); border-radius:18px; }
     .tl-nova > div { min-width: 0; overflow-wrap: anywhere; } .tl-nova b { display: block; font-size: 22px; color:rgb(var(--t0f172a,15 23 42)); line-height: 1.25; } .tl-nova small { display: block; font-size: 15px; color:rgb(var(--t566479,86 100 121)); } .tl-nova span { font-size: 16px; color:rgb(var(--t334155,51 65 85)); }
     .tl-sons { display: flex; gap: 10px; justify-content: center; }
@@ -574,6 +597,31 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
     /* O botão Verificar fica sempre à vista, mesmo quando as opções passam da tela */
     body.up-licao .tl-rod { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background:linear-gradient(to top, rgb(var(--ff6f7fc,246 247 252)) 72%, rgb(var(--ff6f7fc,246 247 252) / 0)); }
     body.up-licao .tl-fb { scroll-margin-bottom: 16px; }
+/* M01.U01 v3.1 (23/12/2026): figuras, palavras com definição, frase para completar e texto maior nas aulas */
+.pc-passo .es-text,.pc-item .es-text,.pc-campo .es-label,.pc-rot,.pc-bloco .es-text,.pc-relembrar dd{font-size:17px;line-height:1.55}
+.pc-toque .es-btn,.dg-op{font-size:1rem}
+.pc-item>[role=status]:empty{display:none}
+.pc-volta{margin:8px 0 0;border-radius:12px;padding:8px 10px;background:rgb(var(--feef2ff,238 242 255));color:rgb(var(--t312e81,49 46 129))}
+.pc-volta-ok{background:rgb(var(--ff0fdfa,240 253 250));color:rgb(var(--t115e59,17 94 89))}
+.pc-volta-nao{background:rgb(var(--ffff7ed,255 247 237));color:rgb(var(--t7c2d12,124 45 18))}
+.pc-termo{font:inherit;font-weight:700;color:rgb(var(--t3730a3,55 48 163));background:none;border:0;padding:6px 0;margin:-6px 0;text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer}
+.pc-def{background:rgb(var(--feef2ff,238 242 255));border-left:4px solid #6366f1;border-radius:8px;padding:8px 10px;color:rgb(var(--t1e293b,30 41 59))}
+.pc-inicio{font-weight:700;margin:4px 0 0}
+.pc-figura{margin:10px 0 14px;max-width:460px}
+.pc-figura svg{display:block;width:100%;height:auto}
+.pc-figura input[type=range]{width:100%;height:44px;accent-color:#4f46e5}
+.pc-figura .fig-leg{margin:6px 0;font-size:15px}
+.fig-acoes .es-label{width:100%}
+.fig-acoes [aria-pressed=true]{border-color:#6366f1;background:rgb(var(--feef2ff,238 242 255));color:rgb(var(--t3730a3,55 48 163))}
+.fig-letras{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;min-height:84px;align-items:center;margin:0;background:rgb(var(--ff8fafc,248 250 252));border-radius:12px;padding:10px;font-size:28px;font-weight:700;color:rgb(var(--t1e293b,30 41 59))}
+.pc-extra{margin-top:14px;border-top:1px solid rgb(var(--le2e8f0,226 232 240));padding-top:12px}
+.pc-relembrar{background:rgb(var(--ff8fafc,248 250 252));border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.pc-relembrar .pc-ficha div{grid-template-columns:1fr;gap:0}
+.pc-relembrar dd{white-space:pre-wrap;overflow-wrap:anywhere}
+.pc-est-adiada{background:rgb(var(--ffff7ed,255 247 237));color:rgb(var(--t7c2d12,124 45 18));border-color:rgb(var(--lfed7aa,254 215 170))}
+.tl-no.pc-adiada{background:rgb(var(--ffdba74,253 186 116));box-shadow:0 6px 0 #fb923c;color:rgb(var(--t7c2d12,124 45 18))}
+.dg-duvida{align-self:flex-start;margin:2px 0 10px}
+.up-hero .up-sub{max-width:74%;margin:-10px 0 14px;color:#fff;font-size:.95rem}
 
 /* Acessibilidade (22/12/2026): foco visível no teclado, nada escondido atrás das barras fixas e menos movimento
    para quem pede isso no aparelho. */
@@ -586,7 +634,7 @@ html {scroll-padding:16px 0 88px}
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
 }
-:root.dark{--fccfbf1:0 64 55;--fd1fae5:0 65 42;--fdbeafe:36 43 72;--fdcfce7:0 65 36;--fe0f2fe:36 43 72;--fe2e8f0:52 61 92;--feaeef6:36 43 72;--fecfdf5:36 43 72;--fecfeff:36 43 72;--feef2ff:36 43 72;--fefeeff:36 43 72;--feff6ff:36 43 72;--ff0f9ff:36 43 72;--ff0fdfa:36 43 72;--ff1f5f9:36 43 72;--ff3e8ff:36 43 72;--ff6f7fc:36 43 72;--ff8fafc:36 43 72;--ffca5a5:87 33 36;--ffee2e2:36 43 72;--ffef3c7:64 53 0;--fffe4e6:36 43 72;--ffff1f2:36 43 72;--ffff7ed:36 43 72;--ffffbeb:36 43 72;--fffffff:26 32 56;--l0f172a:147 158 184;--l4338ca:136 147 252;--l4f46a5:147 144 247;--l5eead4:20 115 102;--l86efac:43 116 73;--l93c5fd:52 102 154;--l99f6e4:21 115 101;--la7f3d0:20 117 84;--lbae6fd:35 108 139;--lc7d2fe:83 94 152;--lcbd5e1:58 68 99;--le0e7ff:58 68 99;--le2e8f0:58 68 99;--le5e7eb:58 68 99;--le5e7ef:58 68 99;--le6e9f2:58 68 99;--ledf0f7:58 68 99;--leef2f7:58 68 99;--lf1f5f9:58 68 99;--lfcd34d:120 96 6;--lfda4af:147 73 84;--lfdba74:137 86 24;--lfde68a:117 98 8;--lfecdd3:141 77 88;--lfed7aa:135 88 19;--lffe4e6:58 68 99;--lffffff:58 68 99;--t0369a1:153 210 254;--t047857:132 225 186;--t059669:130 225 182;--t064e3b:155 218 194;--t065f46:146 221 191;--t075985:152 210 253;--t0f172a:243 245 252;--t0f766e:134 221 211;--t115e59:148 218 211;--t14532d:158 220 175;--t155e75:146 214 240;--t166534:148 223 167;--t16a34a:150 223 163;--t192039:243 245 252;--t1e293b:243 245 252;--t1e3a8a:178 202 255;--t1e40af:178 202 255;--t2563eb:176 203 255;--t293350:188 202 238;--t312e81:191 198 254;--t334155:185 193 217;--t3730a3:189 198 254;--t4338ca:189 199 254;--t475569:185 193 217;--t4f46e5:189 199 254;--t5147be:193 197 254;--t5449ba:194 197 253;--t566479:185 193 217;--t56647b:185 193 217;--t596782:185 193 217;--t635ab3:197 196 253;--t6366f1:189 198 254;--t6b21a8:215 188 253;--t767e99:185 193 217;--t78350f:252 185 154;--t7c2d12:252 184 162;--t881337:253 180 189;--t92400e:254 184 151;--t94a3b8:185 193 217;--t9a3412:252 184 163;--t9ca3af:185 193 217;--t9f1239:253 180 186;--tb45309:253 185 149;--tbe123c:254 180 183;--td97706:253 186 136;--tdc2626:254 182 172;--te11d48:254 180 182;--tea580c:252 184 160;--tf43f5e:253 180 183;--tf59e0b:249 190 120}
+:root.dark{--fccfbf1:0 64 55;--fd1fae5:0 65 42;--fdbeafe:36 43 72;--fdcfce7:0 65 36;--fe0f2fe:36 43 72;--fe2e8f0:52 61 92;--feaeef6:36 43 72;--fecfdf5:36 43 72;--fecfeff:36 43 72;--feef2ff:36 43 72;--fefeeff:36 43 72;--feff6ff:36 43 72;--ff0f9ff:36 43 72;--ff0fdfa:36 43 72;--ff1f5f9:36 43 72;--ff3e8ff:36 43 72;--ff6f7fc:36 43 72;--ff8fafc:36 43 72;--ffca5a5:87 33 36;--ffdba74:78 44 0;--ffee2e2:36 43 72;--ffef3c7:64 53 0;--fffe4e6:36 43 72;--ffff1f2:36 43 72;--ffff7ed:36 43 72;--ffffbeb:36 43 72;--fffffff:26 32 56;--l0f172a:147 158 184;--l4338ca:136 147 252;--l4f46a5:147 144 247;--l5eead4:20 115 102;--l86efac:43 116 73;--l93c5fd:52 102 154;--l99f6e4:21 115 101;--la7f3d0:20 117 84;--lbae6fd:35 108 139;--lc7d2fe:83 94 152;--lcbd5e1:58 68 99;--le0e7ff:58 68 99;--le2e8f0:58 68 99;--le5e7eb:58 68 99;--le5e7ef:58 68 99;--le6e9f2:58 68 99;--ledf0f7:58 68 99;--leef2f7:58 68 99;--lf1f5f9:58 68 99;--lfcd34d:120 96 6;--lfda4af:147 73 84;--lfdba74:137 86 24;--lfde68a:117 98 8;--lfecdd3:141 77 88;--lfed7aa:135 88 19;--lffe4e6:58 68 99;--lffffff:58 68 99;--t0369a1:153 210 254;--t047857:132 225 186;--t059669:130 225 182;--t064e3b:155 218 194;--t065f46:146 221 191;--t075985:152 210 253;--t0f172a:243 245 252;--t0f766e:134 221 211;--t115e59:148 218 211;--t14532d:158 220 175;--t155e75:146 214 240;--t166534:148 223 167;--t16a34a:150 223 163;--t192039:243 245 252;--t1e293b:243 245 252;--t1e3a8a:178 202 255;--t1e40af:178 202 255;--t2563eb:176 203 255;--t293350:188 202 238;--t312e81:191 198 254;--t334155:185 193 217;--t3730a3:189 198 254;--t4338ca:189 199 254;--t475569:185 193 217;--t4f46e5:189 199 254;--t5147be:193 197 254;--t5449ba:194 197 253;--t566479:185 193 217;--t56647b:185 193 217;--t596782:185 193 217;--t635ab3:197 196 253;--t6366f1:189 198 254;--t6b21a8:215 188 253;--t767e99:185 193 217;--t78350f:252 185 154;--t7c2d12:252 184 162;--t881337:253 180 189;--t92400e:254 184 151;--t94a3b8:185 193 217;--t9a3412:252 184 163;--t9ca3af:185 193 217;--t9f1239:253 180 186;--tb45309:253 185 149;--tbe123c:254 180 183;--td97706:253 186 136;--tdc2626:254 182 172;--te11d48:254 180 182;--tea580c:252 184 160;--tf43f5e:253 180 183;--tf59e0b:249 190 120}
 
 /* ==================================================================================================
    Visual do App QUANTUM (22/12/2026, desenho aprovado pelo Flavio: propostas do GPT e do Gemini juntas).
@@ -758,14 +806,22 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="conteudo/curriculo.js?v=f984b2b100"></script>
   <script src="conteudo/documentos.js?v=c89356377a"></script>
   <script src="conteudo/situacao.js?v=3ba0d2c8de"></script>
-  <script src="conteudo/complementos.js?v=cacab6488e"></script>
+  <script src="conteudo/complementos.js?v=af85bd915d"></script>
   <script src="conteudo/caderno.js?v=d2f81e4c8b"></script>
   <script src="conteudo/unidades/_registro.js?v=f961a74400"></script>
   <script src="conteudo/unidades/M01.U01.js?v=4af8719c22"></script>
   <script src="conteudo/unidades/M01.U02.js?v=1fd2b5be69"></script>
   <script src="conteudo/unidades/M01.U03.js?v=4331693a90"></script>
-  <script src="conteudo/materiais-decisoes.js?v=56d4fa92a9"></script>
-  <script src="conteudo/percursos/M01.U01.js?v=f4748b8d67"></script>
+  <script src="conteudo/materiais-decisoes.js?v=3d7c84ece4"></script>
+  <script src="conteudo/percursos/M01.U01.js?v=7b699ffdec"></script>
+  <script src="conteudo/percursos/M01.U02.js?v=c73086b93a"></script>
+  <script src="conteudo/percursos/M01.U03.js?v=258f798468"></script>
+  <script src="conteudo/percursos/M01.U04.js?v=cc3ce6dd48"></script>
+  <script src="conteudo/percursos/M01.U05.js?v=49797da96d"></script>
+  <script src="conteudo/percursos/M01.U06.js?v=0c3e624fb9"></script>
+  <script src="conteudo/percursos/M01.U07.js?v=047685936e"></script>
+  <script src="conteudo/percursos/M01.U08.js?v=8348f3222e"></script>
+  <script src="conteudo/diagnosticos/M01.js?v=94704e7b53"></script>
   <script>
   (function () {
     'use strict';
@@ -1184,6 +1240,15 @@ body.up-licao #main-content {overflow-x:clip}
       return voices.find(v => norm(v) === exact) || voices.find(v => norm(v).startsWith(exact)) || voices.find(v => norm(v).startsWith(lang === 'zh' ? 'cmn' : 'en')) || (lang === 'zh' ? voices.find(v => norm(v).startsWith('zh')) : null) || null;
     }
 
+    let vozItem = null;
+    const VOZ_FORA = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe|ralph|superstar|trinoids|whisper|wobble|zarvox|eloquence|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+    function vozDoItem(lang) {
+      if (vozItem === null) return null;
+      const lista = (speechVoices.length ? speechVoices : (window.speechSynthesis.getVoices() || [])).filter(v => v.localService && !VOZ_FORA.test(v.name || '')
+        && (lang === 'zh' ? /^zh[-_]cn$/i : /^en[-_](us|gb|au|ca|ie|nz)$/i).test(v.lang || ''));
+      return lista.length > 1 ? lista[vozItem % lista.length] : null;
+    }
+
     function stopAllAudio() {
       if (ttsWatchdog) { clearTimeout(ttsWatchdog); ttsWatchdog = null; }
       if (activeAudioEl) { try { activeAudioEl.pause(); } catch (e) {} activeAudioEl = null; }
@@ -1214,7 +1279,7 @@ body.up-licao #main-content {overflow-x:clip}
         currentUtterance = utter;
         const varied = lang === 'zh' && window.__esVozVariada;
         const zhVoices = varied ? (speechVoices.length ? speechVoices : (window.speechSynthesis.getVoices() || [])).filter(x => /^(zh|cmn)/i.test(x.lang || '')) : [];
-        const v = varied && zhVoices.length ? zhVoices[Math.floor(Math.random() * zhVoices.length)] : pickVoice(lang);
+        const v = varied && zhVoices.length ? zhVoices[Math.floor(Math.random() * zhVoices.length)] : (vozDoItem(lang) || pickVoice(lang));
         if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
         if (varied) utter.pitch = 0.85 + Math.random() * 0.3;
         utter.rate = rate * (lang === 'zh' ? 0.9 : 1);
@@ -1227,9 +1292,10 @@ body.up-licao #main-content {overflow-x:clip}
       } catch (e) { if (onFail) onFail(); }
     }
 
-    function speakText(text, lang, rate) {
+    function speakText(text, lang, rate, voz) {
       if (!text) return;
       stopAllAudio();
+      vozItem = Number.isInteger(voz) ? voz : null;
       const r = (rate || 1) * (state.voiceRate || 1);
       if (lang === 'zh' && window.__esVozVariada && state.audioEngine !== 'native' && navigator.onLine && Math.random() < 0.4) return playOnlineTTS(text, lang, r, () => playNativeTTS(text, lang, r, null));
       if (state.audioEngine === 'online') return playOnlineTTS(text, lang, r, () => playNativeTTS(text, lang, r, null));
@@ -2305,16 +2371,19 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="vendor/hanzi-writer.min.js?v=17b11a1e02"></script>
   <script src="conteudo/pronuncia.js?v=5e97e5a509"></script>
   <script src="conteudo/recomendacoes.js?v=ee8f685d26"></script>
+  <script src="conteudo/como-aprender.js?v=e3473fd1ce"></script>
   <script src="app/pronuncia.js?v=dc80e31739"></script>
   <script src="app/escrita.js?v=589f89a2c0"></script>
-  <script src="app/trilha.js?v=d241624457"></script>
-  <script src="app/revisar.js?v=ebc9f2c2e1"></script>
+  <script src="app/trilha.js?v=5c3524c511"></script>
+  <script src="app/revisar.js?v=0d5c0aa3b9"></script>
   <script src="app/recomendacoes.js?v=a53d75138e"></script>
-  <script src="app/libras.js?v=b9c8057dec"></script>
+  <script src="app/libras.js?v=4a4a7cd4b3"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
-  <script src="app/percurso.js?v=ec25bc4d03"></script>
+  <script src="app/figuras.js?v=33a4893a39"></script>
+  <script src="app/percurso.js?v=705c1ff988"></script>
+  <script src="app/diagnostico.js?v=1348a3170a"></script>
   <script src="app/conta.js?v=8e9b04923c"></script>
-  <script src="app/universidade.js?v=71a4a102b9"></script>
+  <script src="app/universidade.js?v=8cd707a803"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/acesso.js?v=5af1c94e89"></script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>

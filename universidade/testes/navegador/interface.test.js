@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor } = require('./apoio');
+const { servidor, abrirMais } = require('./apoio');
 
 test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa', async () => {
   const srv = await servidor();
@@ -20,10 +20,15 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     // Etapa 03: "Continuar" leva à próxima etapa da trilha (o estudo começa em M01.U01).
+    // 22/12/2026: antes dela vem o diagnóstico do módulo, só de alternativas.
+    await p.click('.up-hero button');
+    for (let i = 0; i < 16; i++) await p.click('[data-es="dg-escolher"][data-v="nao-sei"]');
+    await p.click('[data-es="dg-concluir"]'); await p.click('[data-es="dg-seguir"]');
     await p.click('.up-hero button');
     assert.equal(await p.locator('.pc-passo .es-tag').first().textContent(), 'Etapa 1 de 7');
-    assert.match(await p.textContent('.pc-passo > small'), /M01\.U01 · piloto · u01-diagnostico/);
+    assert.equal(await p.getAttribute('.pc-passo', 'data-passo'), 'u01-comeco');
     await p.click('#mode-switch [data-mode="estudos"]');
+    await abrirMais(p);
     await p.click('details[data-un="M01.U03"] > summary'); // P2: a unidade se abre na própria Trilha
     await p.click('details[data-un="M01.U03"] [data-es="abrir-un"]');
     await p.click('[data-es="ir-aulas"]');

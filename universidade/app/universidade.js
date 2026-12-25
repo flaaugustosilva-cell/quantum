@@ -115,6 +115,7 @@
   // Unidade ativa (efetivamente em estudo): começa em M01.U01 e acompanha a trilha oficial. As outras ficam em Próximas.
   const atuais = () => UB ? UB.unidadesAtivas(BIB, S.trilhaAtiva) : ['M01.U01'];
   const enriquecer = m => UB ? UB.enriquecer(m, BIB, S.bibRestaurados) : Object.assign({ cat: '', destinos: (m.etapas || []).map(e => [e.split(':')[0], 'principal']), estado: 'ativo', pendencias: [], original: {} }, m);
+  let DG = null; // diagnóstico do módulo (app/diagnostico.js), quando existe
   let PC = null; // trilha interativa (app/percurso.js), criada depois do estado
   const etapaById = id => D.aulas.find(a => a.id === id);
   const etapaLabel = id => { const a = etapaById(id); return a ? `${a.aula} · ${a.etapa}` : ''; };
@@ -259,6 +260,9 @@
     const cod = r.unidade || 'M01.U03';
     const doc = unidadeDoc(cod);
     if (!doc) return '';
+    const st = cont ? PC.situacaoAtual() : null, pos = st && st.posicao, fim = pos && !st.proxima;
+    const botao = !cont || (pos && !fim) ? `<button data-es="${cont ? 'pc-continuar' : 'abrir-un'}" data-v="${cod}">${st && st.diag ? 'Começar diagnóstico' : cont ? 'Continuar estudo' : 'Continuar'} <span aria-hidden="true">→</span></button>`
+      : fim ? `<button data-es="ver-acomp" data-v="${cod}">Ver acompanhamento</button>` : '';
     return `<section class="up-hero">
       <svg aria-hidden="true" viewBox="0 0 360 210" preserveAspectRatio="xMaxYMax slice">
         <defs>
@@ -278,9 +282,11 @@
           <use href="#pin" x="341" y="109"/><use href="#pin" x="319" y="128"/><use href="#pin" x="356" y="119"/>
           <path d="M100 210q140-7 260-60v60Z"/></g>
       </svg>
-      <span class="up-label">Em estudo · ${esc(cod)}</span>
+      <span class="up-label">Em estudo · ${esc(cod)}${st && st.piloto ? ' · Piloto' : ''}</span>
       <h2>${esc(doc.titulo)}</h2>
-      <button data-es="${cont ? 'pc-continuar' : 'abrir-un'}" data-v="${cod}">Continuar <span aria-hidden="true">→</span></button>
+      ${st && st.subtitulo && st.subtitulo !== doc.titulo ? `<p class="up-sub">${esc(st.subtitulo)}</p>` : ''}
+      ${st && st.diag ? '<p class="up-posicao"><b>Comece pelo diagnóstico do módulo.</b> Só toques, sem nota.</p>' : pos ? `<p class="up-posicao"><b>Etapa ${pos.etapa} de ${pos.total}</b> · ${pos.concluidas} concluída${pos.concluidas === 1 ? '' : 's'}</p>` : cont ? '<p class="up-posicao">Trilha em preparação. O conteúdo entra quando a curadoria for concluída.</p>' : ''}
+      ${botao}
     </section>
     ${r.estado === 'divergente' ? `<div class="es-card"><b>Há uma divergência a confirmar.</b><ul><li>${esc(r.documentos)}</li><li>${esc(r.caderno)}</li></ul></div>` : ''}`;
   }
@@ -312,7 +318,6 @@
     }).join('');
     const percs = C.percursos.map(p => `<div class="es-term"><b>${p.numero} ${esc(p.titulo)}</b><small>Base integrada: ${esc(p.base)}</small><span>${esc(p.conteudo)}</span><small>Aplicação avançada: ${esc(p.aplicacao)}</small></div>`).join('');
     return `${viewHoje()}
-      ${viewRetomada()}
       <div class="es-card"><h2 class="es-h2">Currículo Progressivo</h2>
         <p class="es-muted">${C.modulos.length} módulos · ${total} unidades · ${recebidas} com conteúdo recebido. O conteúdo de cada unidade entra no app quando é enviado; até lá aparecem só o título e os temas do Documento 01.</p></div>
       ${viewDominio()}
@@ -406,7 +411,9 @@
     if (S.newByDay.date !== today()) S.newByDay = { date: today(), n: 0 };
     const now = Date.now(), cards = filtered();
     const due = shuffle(cards.filter(c => S.srs[c.id] && S.srs[c.id].due <= now));
-    const fresh = intercalar(cards.filter(c => !S.srs[c.id])).slice(0, Math.max(0, NEW_PER_DAY - S.newByDay.n));
+    // Cartão novo só até a unidade em estudo na trilha; os já vistos seguem a agenda deles. Escolher uma aula no filtro libera.
+    const ate = PC && PC.lista().length ? PC.ativa() : '', chegou = c => !ate || c.aulaId === S.filtro || ((etapaById(c.aulaId) || {}).unidade || '') <= ate;
+    const fresh = intercalar(cards.filter(c => !S.srs[c.id] && chegou(c))).slice(0, Math.max(0, NEW_PER_DAY - S.newByDay.n));
     queue = intercalar(due.concat(fresh)); current = queue.shift() || null; revealed = false; minhaExplicacao = '';
   }
   let praticaLivre = false;
@@ -642,7 +649,7 @@
       <summary><span class="up-num">${esc(cod.split('.U').pop())}</span><span class="up-tu-tit">${esc(u.titulo)}<small>${tem ? esc(st) : 'Aguardando conteúdo'}</small></span>${concluida(cod) ? '<span class="es-badge es-b4">✓</span>' : ''}</summary>
       <div class="up-tu-corpo">
         ${prog ? `<p class="es-muted">${esc(prog)}</p>` : ''}
-        ${PC && PC.porCod(cod) ? `<button class="es-btn es-primary es-full" data-es="pc-abrir" data-v="${esc(cod)}" data-p="">Abrir a trilha interativa</button>` : ''}
+        ${PC && PC.porCod(cod) ? `<button class="es-btn es-primary es-full" data-es="pc-abrir" data-v="${esc(cod)}" data-p="">Voltar ao caminho das etapas</button>` : ''}
         ${aulas.length ? `<h4 class="up-tu-h">Aulas, exercícios e revisões (${aulas.length})</h4><div class="es-mini">${aulas.map(linhaAula).join('')}</div>` : ''}
         <h4 class="up-tu-h">${tem ? 'Avaliações, revisões e caderno' : 'Unidade'}</h4>
         <div class="up-tu-bts"><button class="es-btn es-ghost es-sm" data-es="abrir-un" data-v="${esc(cod)}">${tem ? 'Abrir caderno e avaliações' : 'Ver a unidade'}</button>${materiaisDe(cod).length ? `<button class="es-btn es-ghost es-sm" data-es="mat-unidade" data-v="${esc(cod)}">Materiais da unidade</button>` : ''}</div>
@@ -660,12 +667,41 @@
         ${i === 0 ? `<details class="es-details up-mod-cad"><summary>Caderno do módulo (resumo, mapa, autores, glossário)</summary>${ferramentasModulo()}</details>` : ''}
       </div></details>`;
   }
+  // 22/12/2026 (opção A, escolhida pelo Flavio): a Universidade abre no caminho das etapas. O resto fica em "Mais", fechado.
+  // Revisão de unidade vencida e cópia atrasada continuam avisadas fora de "Mais", para não passarem despercebidas.
+  let maisAberto = false;
+  function avisosTrilha() {
+    const dev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima));
+    return dev.length ? `<section class="es-card up-devidas"><div class="es-mini">${linhasRevisao(dev)}</div></section>` : '';
+  }
+  // O que a pesquisa sobre aprendizagem mostra, com limites e fontes (conteudo/como-aprender.js).
+  function viewComoAprender() {
+    const A = window.UP_COMO_APRENDER; if (!A) return '';
+    const fonte = id => { const f = A.fontes[id]; return `<a href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">${esc(f.nome)}</a>`; };
+    return `<details class="es-card es-details up-aprender"><summary>Como aprender melhor</summary>
+      ${A.dicas.map(d => `<section><h3 class="es-h3">${esc(d.titulo)}</h3><p class="es-text">${esc(d.texto)}</p><p class="es-muted">Fonte: ${d.fontes.map(fonte).join('; ')}</p></section>`).join('')}
+      <p class="es-muted">São resultados médios de grupos. Repare no que funciona para você.</p></details>`;
+  }
   function viewTrilha() {
     return `${viewRetomada()}
-      ${viewPlanoHoje()}
-      ${C.modulos.map(viewModuloTrilha).join('')}
-      <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
-      ${viewBackup()}`;
+      ${avisosTrilha()}
+      ${DG && PC ? DG.viewNo(PC.ativa().slice(0, 3)) : ''}
+      ${PC ? PC.viewAquecimento() + PC.viewCaminho() : ''}
+      <details class="es-card up-mais" ${maisAberto ? 'open' : ''}><summary>Mais${avisoCopia() ? ' <span class="es-badge es-b3">Cópia pendente</span>' : ''}<small>Progresso, plano do dia, outras unidades, materiais e cópia</small></summary>
+        ${PC ? PC.viewAcompanhamentos() : ''}
+        ${viewPlanoHoje()}
+        ${viewComoAprender()}
+        ${C.modulos.map(viewModuloTrilha).join('')}
+        ${PC ? PC.viewLaboratorio() : ''}
+        <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
+        ${viewBackup()}</details>`;
+  }
+  // Abre "Mais" no acompanhamento da unidade da trilha (revisão vencida ou etapas concluídas).
+  function irAcompanhamento(cod) {
+    S.pcUn = cod; S.pcPasso = ''; maisAberto = true; irPara('trilha');
+    const alvo = document.querySelector(`.pc-acomp[data-cod="${cod}"]`); if (!alvo) return;
+    const ret = alvo.querySelector('.pc-retencao'); if (ret) ret.open = true;
+    alvo.scrollIntoView({ block: 'start' });
   }
   // Pergunta ao QUANTUM a partir da aula aberta (app/consulta.js). Sem ele, o botão não aparece.
   const temQ = () => !!(window.UPQ && window.UPQ.abrir);
@@ -881,16 +917,26 @@
       .concat(PC ? PC.lista().filter(p => p.estado !== 'piloto').map(p => ({ cod: p.codigo, data: window.UPPercurso.leRegistro(S, p).proxima })) : []);
     return datas.filter(x => validIso(x.data) && x.data > today()).sort((a, b) => a.data.localeCompare(b.data))[0] || null;
   }
-  function linhasResumo() {
-    const linha = (tipo, titulo, detalhe, acao) => `<div class="es-mrow up-res up-res-${tipo}"><div><b>${esc(titulo)}</b><small>${esc(detalhe)}</small></div>
+  const linhaResumo = (tipo, titulo, detalhe, acao) => `<div class="es-mrow up-res up-res-${tipo}"><div><b>${esc(titulo)}</b><small>${esc(detalhe)}</small></div>
       <button class="es-btn es-ghost es-sm" ${acao} aria-label="${esc(`Abrir: ${titulo}`)}">Abrir</button></div>`;
-    const rev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima)), nc = cartoesDevidos(), out = [];
+  function linhasRevisao(rev) {
+    const out = [];
     rev.slice(0, MAX_REVISOES).forEach(({ cod, r, trilha }) => {
       const n = diasDesde(r.proxima), doc = unidadeDoc(cod);
-      out.push(linha('rev', `Revisar ${cod}`, `${doc ? doc.titulo + ' · ' : ''}${n > 0 ? 'prevista para ' + fmtDate(r.proxima) : 'marcada para hoje'}`,
-        trilha ? `data-es="pc-abrir" data-v="${esc(cod)}" data-p=""` : `data-es="abrir-un" data-v="${esc(cod)}"`));
+      out.push(linhaResumo('rev', `Revisar ${cod}`, `${doc ? doc.titulo + ' · ' : ''}${n > 0 ? 'prevista para ' + fmtDate(r.proxima) : 'marcada para hoje'}`,
+        trilha ? `data-es="ver-acomp" data-v="${esc(cod)}"` : `data-es="abrir-un" data-v="${esc(cod)}"`));
     });
     if (rev.length > MAX_REVISOES) out.push(`<p class="es-muted">E mais ${plural(rev.length - MAX_REVISOES, 'revisão', 'revisões')}. Comece pelas de cima.</p>`);
+    return out.join('');
+  }
+  // Revisão de piloto vencida (25/12/2026): só avisa. Fica fora de revisoesDevidas, que conta o registro oficial.
+  const pilotosDevidos = () => !PC ? [] : PC.lista().filter(p => p.estado === 'piloto')
+    .map(p => ({ cod: p.codigo, data: window.UPPercurso.leRegistro(S, p).proxima })).filter(x => validIso(x.data) && x.data <= today());
+  function linhasResumo() {
+    const linha = linhaResumo;
+    const rev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima)), nc = cartoesDevidos(), out = [];
+    if (rev.length) out.push(linhasRevisao(rev));
+    pilotosDevidos().forEach(x => out.push(linha('piloto', `Revisar ${x.cod} · piloto`, 'Teste: não conta no registro oficial', `data-es="ver-acomp" data-v="${esc(x.cod)}"`)));
     if (nc) out.push(linha('cartoes', plural(nc, 'cartão para lembrar', 'cartões para lembrar'), 'Responda sem consultar', 'data-es="hoje-cartoes"'));
     idiomasDevidos().forEach(x => out.push(linha('idioma', `${x.nome}: ${plural(x.n, 'cartão', 'cartões')}`, 'Palavras para revisar hoje', `data-es="hoje-idioma" data-v="${x.lang}"`)));
     if (!out.length) {
@@ -994,7 +1040,8 @@
     if (S.mode !== 'estudos') return;
     const main = document.getElementById('main-content');
     try {
-      main.innerHTML = S.tab === 'trilha' ? viewTrilha() : S.tab === 'percurso' ? voltarTrilha() + (PC ? PC.view() : viewTrilha())
+      if (DG && (S.tab !== 'percurso' || S.pcPasso)) DG.fechar();
+      main.innerHTML = S.tab === 'trilha' ? viewTrilha() : S.tab === 'percurso' ? (DG && DG.view()) || (PC && PC.viewEtapa()) || viewTrilha()
         : S.tab === 'exercicios' ? (S.exSub === 'revisar' ? '' : voltarTrilha()) + viewExercicios() : S.tab === 'aulas' ? voltarTrilha() + viewAulas() : S.tab === 'materiais' ? voltarTrilha() + viewMateriais() : viewCaderno();
       if (S.tab === 'aulas') mostrarAula(0);
     } catch (err) {
@@ -1060,7 +1107,8 @@
   if (window.UPPercurso) {
     const codigos = C.modulos.flatMap(m => [m.codigo].concat(m.unidades.map(u => u.codigo)));
     const catalogo = () => D.materiais.map(enriquecer);
-    PC = window.UPPercurso.criar({ S, esc, save, render, toast, toastSalvo, fmtDate, today, validIso, NIVEIS, nivelRank, VERIF, unidadeDoc, catalogo,
+    if (window.UPDiagnostico) DG = window.UPDiagnostico.criar({ S, esc, save, render, toast, today, unidadeDoc, codigos, irTrilha: () => irPara('percurso') });
+    PC = window.UPPercurso.criar({ diagUnidade: cod => DG && DG.unidade(cod), diagPendente: p => !!DG && DG.pendente(p), abrirDiag: mod => DG.abrir(mod), S, esc, save, render, toast, toastSalvo, fmtDate, today, validIso, NIVEIS, nivelRank, VERIF, unidadeDoc, catalogo,
       unidadeAtiva: () => S.trilhaAtiva, definirAtiva: c => { if (unidadeDoc(c)) { S.trilhaAtiva = c; save(); } },
       opcoesValidacao: { codigos, catalogo: D.materiais.map(m => m.id) },
       modulo: () => C.modulos.find(m => m.codigo === ((PC && PC.continuar().cod) || 'M01').slice(0, 3)) || C.modulos[0] || { codigo: 'M01', unidades: [] },
@@ -1071,7 +1119,7 @@
   // Tela inicial do QUANTUM: onde o estudo parou (só código e título, sem respostas nem progresso) e o atalho para abrir.
   window.UPContinuar = Object.freeze({
     atual: () => { const c = PC && PC.lista().length ? PC.continuar().cod : null, d = c && unidadeDoc(c); return d ? Object.freeze({ codigo: c, titulo: d.titulo }) : null; },
-    abrir: () => { if (!PC || !PC.lista().length) return; const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('percurso'); }
+    abrir: () => { if (!PC || !PC.lista().length) return; irPara('percurso'); PC.abrirContinuar(); }
   });
 
   // ---------------------------------------------------------------- eventos
@@ -1080,7 +1128,7 @@
   const main = document.getElementById('main-content');
   new MutationObserver(() => injetarIdiomas()).observe(main, { childList: true });
   // O bloco Cópia e Conta fica aberto entre as renderizações (o fluxo da Conta renderiza a cada passo).
-  main.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('up-copia-conta')) copiaAberta = e.target.open; }, true);
+  main.addEventListener('toggle', e => { const c = e.target.classList; if (!c) return; if (c.contains('up-copia-conta')) copiaAberta = e.target.open; if (c.contains('up-mais')) maisAberto = e.target.open; }, true);
   main.addEventListener('click', e => {
     const ei = e.target.closest('[data-esi]');
     if (ei && ei.dataset.esi === 'add-min') {
@@ -1091,9 +1139,11 @@
     if (S.mode !== 'estudos') return;
     const el = e.target.closest('[data-es]'); if (!el) return;
     const a = el.dataset.es, id = el.dataset.id, cod = S.unAberta;
+    if (a.startsWith('dg-')) { if (DG) DG.clique(el); return; }
     if (a.startsWith('pc-')) { if (PC) PC.clique(el); return; }
     if (a === 'mod') { S.modAberto = S.modAberto === el.dataset.v ? '' : el.dataset.v; save(); render(); }
     else if (a === 'abrir-un') { S.unAberta = el.dataset.v; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); }
+    else if (a === 'ver-acomp') irAcompanhamento(el.dataset.v);
     else if (a === 'fechar-un' || a === 'ir-trilha') { S.unAberta = ''; irPara('trilha'); }
     else if (a === 'perguntar') window.UPQ.abrir();
     else if (a === 'todas-aulas') irPara('aulas');
@@ -1188,8 +1238,8 @@
     }
     else if (a === 'hoje-ir') {
       const tipo = el.dataset.v, dev = revisoesDevidas();
-      if (tipo === 'revisar') { if (dev.length && dev[0].trilha) { S.pcUn = dev[0].cod; S.pcPasso = ''; irPara('percurso'); } else if (dev.length) { S.unAberta = dev[0].cod; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); } else irPara('exercicios', 'revisar'); }
-      else if (tipo === 'aula' && PC && PC.lista().length) { const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('percurso'); }
+      if (tipo === 'revisar') { if (dev.length && dev[0].trilha) irAcompanhamento(dev[0].cod); else if (dev.length) { S.unAberta = dev[0].cod; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); } else irPara('exercicios', 'revisar'); }
+      else if (tipo === 'aula' && PC && PC.lista().length) { irPara('percurso'); PC.abrirContinuar(); }
       else if (tipo === 'aula') { S.unAberta = unidadeDoDia(); irPara('aulas'); mostrarAula([...main.querySelectorAll('[data-aula-un]')].findIndex(card => card.dataset.aulaUn === S.unAberta)); }
       else if (tipo === 'praticar' || tipo === 'atividades') irPara('exercicios', tipo);
       else if (tipo === 'idiomas') setMode('idiomas');

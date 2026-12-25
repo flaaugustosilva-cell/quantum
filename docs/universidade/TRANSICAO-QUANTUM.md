@@ -237,7 +237,7 @@ usa `contextoAtual()`.
 2. PRs pequenos e reversíveis, com testes, capturas no celular e no computador, `CHANGELOG.md` e estratégia de recuperação.
 3. Nenhum merge sem autorização explícita da Direção.
 4. Só dados fictícios nos testes; nunca publicar registros pessoais, respostas ou avaliações.
-5. Fontes da Biblioteca: grátis e não em inglês (exceto 3 interativos aprovados); em Idiomas, inglês pode, pago não.
+5. Fontes da Biblioteca: grátis e não em inglês (exceto 3 interativos aprovados em 11/12 e 3 opcionais da M01.U01 aprovados em 22/12/2026); em Idiomas, inglês pode, pago não.
 6. Só a nomenclatura Mxx.Uyy; XP nunca vira domínio; SHA-256 não é criptografia.
 7. Não declarar testes não executados; separar automatizado, manual e limitação.
 

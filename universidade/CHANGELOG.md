@@ -1,5 +1,110 @@
 # Histórico de mudanças
 
+## Melhorias a partir de pesquisa recente (25/12/2026)
+
+Em teste, sem o aceite do Flavio. Fontes e limites: `docs/universidade/pesquisa-ensino-2026-12-25.md`.
+
+- **Idiomas, lição nova:** começa com até 3 palavras de lições anteriores, para lembrar de memória.
+- **Idiomas, ouvir:** cada pergunta pode vir com outra voz do aparelho. A repetição lenta usa a mesma voz.
+- **Revisar:** mistura os cartões vencidos de todas as aulas, até 20 por vez.
+- **Universidade:** aquecimento opcional com duas perguntas de unidades terminadas. Não grava nem trava nada.
+- **Mais:** nova parte "Como aprender melhor", com fontes.
+- Unidade 6: a pergunta dos dez balanços agora diz que são seguidos.
+- Formato dos dados: não mudou.
+
+## Módulo 1: unidades 2 a 8 em teste (24/12/2026)
+
+Textos ainda sem o aceite do Flavio.
+
+- Sete unidades novas, com sete etapas cada, revisões, extras e recuperação. A unidade 8 traz a síntese do módulo.
+- Uma unidade abre quando a anterior termina. Isso não dá domínio nem muda a unidade ativa oficial.
+- O registro e o progresso da unidade 1 não mudaram.
+- 25/12/2026: textos das unidades 2 a 8 corrigidos depois da revisão. Uma correção digitada não some mais ao abrir uma dica.
+- 25/12/2026: parecer do GPT conferido (87 pontos). O palpite vem antes da primeira pergunta, e quem adiou a prática pode usar o caso da aula.
+- 25/12/2026: o extra de física quântica da unidade 4 teve um erro corrigido e ganhou as fontes.
+
+## M01.U01: exemplo e contraexemplo na aula (24/12/2026)
+
+Textos ainda sem o aceite do Flavio.
+
+- "Hoje" avisa quando a revisão de uma unidade em piloto vence, com a marca "piloto". Não entra nas contas oficiais (25/12).
+- Na pergunta do arroz queimado, a alternativa certa não entrega mais a resposta pela palavra "Concluir" (25/12).
+- Quatro partes da aula mostram, depois da resposta, um exemplo, um caso que não é, e o porquê.
+- Extra opcional novo, "A mesma pista, outra causa": pares de casos em que um só detalhe muda a resposta.
+- Etapas obrigatórias, perguntas antigas e progresso guardado não mudaram.
+
+## M01.U01 e diagnóstico v3: textos em teste depois do parecer do GPT (24/12/2026)
+
+Textos ainda sem o aceite do Flavio.
+
+- Diagnóstico (25/12): a hipótese da pergunta 10 agora se arrisca ("Mais luz faz nascer mais folhas"), como a unidade 6 ensina.
+- Diagnóstico: duas perguntas novas sobre a unidade 1, com alternativas erradas mais plausíveis. O resultado da v2 fica guardado.
+- Revisão de 7 dias: traz os dois relatos prontos e pergunta sobre atenção e experiência separadamente.
+- Revisão de 30 dias: em duas telas. A pessoa escreve o que espera e só depois vê o resultado.
+- Resumo para avaliação: diz o que conta como D3 em cada objetivo, o erro crítico e como perguntar.
+
+## Universidade: revisão com resposta e dúvida que conta (23/12/2026)
+
+- Na revisão depois de dias, é preciso responder à tarefa antes de marcar "Retive" ou "Não retive". Quem não lembra escreve
+  "não lembrei". A resposta fica guardada e entra no resumo para avaliação. Revisões antigas continuam valendo.
+- O resumo mostra qual alternativa errada foi marcada.
+- Acertar as duas perguntas do diagnóstico com "Estou em dúvida" agora sugere outro exemplo, não um desafio.
+
+## M01.U01, piloto v3.2: pista na segunda tentativa (23/12/2026)
+
+- Quem erra uma pergunta de toque recebe uma pista daquela pergunta, no lugar do aviso igual para todas.
+- Duas explicações elogiavam ("Você identificou…") mesmo quem tinha errado. Agora servem aos dois casos.
+- Perguntas, opções e respostas não mudaram; o progresso guardado continua valendo.
+
+## M01.U01, piloto v3.2: menos repetição (23/12/2026)
+
+- Respostas escritas obrigatórias: de 18 para 15. Saíram as que repetiam a mesma ideia.
+- A influência da atenção e da experiência, um dos três objetivos, agora é cobrada por escrito na etapa 6.
+- Depois de confirmar uma resposta mais difícil, dá para comparar com um exemplo.
+- Nas partes 3 e 4 da aula, a explicação só aparece depois da resposta. O exercício usa casos que a aula não mostrou.
+- **Revisar** só traz cartões novos até a unidade em estudo. Os já vistos seguem a agenda; escolher uma aula no filtro libera.
+
+## M01.U01, piloto v3.1: pensar antes da resposta (23/12/2026)
+
+- **Correções da avaliação externa do GPT e dos documentos v1.4.** O estudante observa e dá um palpite antes da explicação.
+  No fim, o app mostra lado a lado o que ele pensava, o que observou e o que conclui.
+- **Seis figuras no próprio app, sem internet:** lápis no copo, forma no escuro, letras que somem, símbolo B ou 13, caminho
+  da luz e a linha para achar o meio e medir.
+- **Perguntas de toque refeitas:** alternativas plausíveis, de tamanho parecido e sem padrão na ordem. Quem erra tenta mais
+  uma vez; a primeira escolha continua guardada.
+- **Diagnóstico v2:** as 16 perguntas foram reescritas. Dá para marcar "Estou em dúvida". O resultado indica como começar
+  cada unidade e não fala em domínio.
+- **Sem copo ou lápis, o estudo continua:** a prática fica pendente na trilha e no resumo, e impede registrar D3 ou mais.
+- Palavras sublinhadas abrem a definição, o texto da aula ficou maior e o botão virou "Confirmar resposta".
+- O que foi feito nas versões 1, 2 e 3 continua guardado. Formato dos dados: só campos novos e opcionais.
+
+## Universidade só com a trilha, etapas em ordem e linguagem simples (22/12/2026)
+
+- **A Universidade abre direto nas etapas.** Progresso, plano do dia, outras unidades, materiais e cópia ficam em "Mais", no fim.
+- **Etapas em ordem:** a próxima só abre quando a atual é concluída, na Universidade e nos Idiomas. O que está bloqueado
+  mostra um cadeado e, ao toque, diz o que falta. Etapa concluída continua aberta. Em Libras, a unidade seguinte abre quando
+  todos os sinais da anterior tiverem um "Fiz certo".
+- **Diagnóstico do módulo inteiro:** 16 perguntas de alternativa no Módulo 01, antes da primeira etapa. Sem nota.
+- **M01.U01, piloto v3:** aula em linguagem simples, que começa só com toques e pede escrita aos poucos. O conteúdo mais
+  difícil ficou em "Mais a fundo". O que foi feito nas versões 1 e 2 continua guardado.
+- **Dois textos fáceis em português, opcionais (23/12/2026):** ilusões visuais (Fiocruz) e a ilusão da Lua (UFMG), da busca
+  do Flavio no Gemini. Na aula, dois ajustes: a pergunta das letras e a explicação de como a luz chega aos olhos.
+- Formato dos dados: não mudou.
+
+## M01.U01 · cinco materiais aprovados (22/12/2026)
+
+- Saem de "Em revisão" e passam a complementares: o vídeo de Simons, a máscara côncava, a ilusão de Adelson e os artigos
+  de Macedo Junior e de Jesus (2017) e de Rossini e Galera (2006). Os três primeiros são em inglês e opcionais.
+- O vídeo de Simons continua marcado para reconferir.
+## Mandarim: aprender a escrever os tons antes de ser cobrado (24/12/2026)
+
+- **Primeira unidade:** a **Revisão** deixa de pedir para escrever pinyin com tons; no lugar, ouvir e reconhecer.
+- **Segunda unidade, primeira lição:** antes de pedir a escrita, uma tela mostra a regra (mā vira ma1, má vira ma2...), com um exemplo da
+  lição, e duas perguntas treinam copiando. Só depois vem a escrita de memória. Aparece até você concluir essa lição.
+- **Pontos fracos** e aba **Revisar** só pedem a escrita do mandarim depois dessa lição.
+- A resposta certa também mostra a forma com números, e o guia "Como pronunciar" guarda a regra para consulta.
+- No inglês nada muda. Formato dos dados: não mudou.
+
 ## Idiomas: conhecer a palavra antes de praticar (23/12/2026)
 
 - **Cada lição nova começa mostrando as palavras**, com som, escrita e significado, sem valer nota. Só depois vêm as perguntas.

@@ -12,39 +12,44 @@ const ler = rel => fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 function carregar(extras = []) {
   const g = { console }; g.window = g;
   const ctx = vm.createContext(g);
-  ['conteudo/curriculo.js', 'conteudo/complementos.js', 'conteudo/materiais-decisoes.js', 'app/materiais.js', 'app/percurso.js', ...extras].forEach(f => vm.runInContext(ler(f), ctx, { filename: f }));
+  ['conteudo/curriculo.js', 'conteudo/complementos.js', 'conteudo/materiais-decisoes.js', 'app/materiais.js', 'app/figuras.js', 'app/percurso.js', ...extras].forEach(f => vm.runInContext(ler(f), ctx, { filename: f }));
   fs.readdirSync(path.join(RAIZ, 'conteudo/percursos')).filter(f => /^M\d\d\.U\d\d\.js$/.test(f)).forEach(f => vm.runInContext(ler('conteudo/percursos/' + f), ctx));
   return g;
 }
+// O piloto v2 ficou como material de teste (testes/versoes): exercita todos os tipos de etapa. O v3 é o conteúdo do app.
+const P2 = (() => { const g = {}; g.window = g; vm.runInContext(ler('testes/versoes/M01.U01.v2.js'), vm.createContext(g)); return JSON.parse(JSON.stringify(g.UP_PERCURSOS[0])); })();
 const puro = v => JSON.parse(JSON.stringify(v));
 const G = carregar();
 const CAT = G.UP_COMPLEMENTOS.materiais, BIB = G.UP_BIBLIOTECA, UB = G.UPBiblioteca, UP = G.UPPercurso;
 const CODIGOS = G.UP_CURRICULO.modulos.flatMap(m => [m.codigo].concat(m.unidades.map(u => u.codigo)));
 
-// Piloto v2 de M01.U01 (21/12/2026): 4 materiais novos entram EM REVISÃO (cat. D), com pendências, à espera da
-// aprovação do Flavio. Os 46 IDs aprovados em 19/12 continuam com a mesma decisão. Em 22/12 entra mais um em
-// revisão (Rossini e Galera, conferido no SciELO).
+// Piloto v2 de M01.U01: 5 materiais novos, aprovados pelo Flavio em 22/12/2026 (cat. B). Os 46 IDs aprovados em 19/12
+// continuam com a mesma decisão.
 const NOVOS_V2 = ['pc-simons-atencao', 'pc-bach-mascara', 'pc-bach-adelson', 'pc-macedo-refracao', 'pc-rossini-atencao'];
-test('46 IDs aprovados + 5 novos em revisão: todos com decisão, nenhum ID removido ou repetido', () => {
+// Da busca do Flavio no Gemini, conferidos em 23/12/2026 (textos fáceis em português, opcionais).
+const NOVOS_V3 = ['pc-invivo-ilusoes', 'pc-ufmg-lua'];
+test('46 IDs aprovados em 19/12 + 5 aprovados em 22/12 + 2 de 23/12: todos com decisão, nenhum ID removido ou repetido', () => {
   const ids = CAT.map(m => m.id);
-  assert.equal(ids.length, 51);
-  assert.equal(new Set(ids).size, 51);
-  assert.deepEqual(puro(ids.slice(-5)), NOVOS_V2, 'os novos entram no fim do catálogo, sem mexer nos antigos');
-  NOVOS_V2.forEach(id => { assert.equal(BIB.itens[id].cat, 'D', id); assert.ok(BIB.itens[id].pendencias.length >= 1, id); });
+  assert.equal(ids.length, 53);
+  assert.equal(new Set(ids).size, 53);
+  assert.deepEqual(puro(ids.slice(-7)), NOVOS_V2.concat(NOVOS_V3), 'os novos entram no fim do catálogo, sem mexer nos antigos');
+  // Aprovados pelo Flavio em 22/12/2026. O vídeo de Simons continua com a reconferência pendente: ninguém o assistiu.
+  NOVOS_V2.forEach(id => { assert.equal(BIB.itens[id].cat, 'B', id); assert.match(BIB.itens[id].nota, /pelo Flavio em 22\/12\/2026/, id); });
+  assert.equal(BIB.itens['pc-simons-atencao'].reconferencia.estado, 'pendente');
   assert.deepEqual(puro(Object.keys(BIB.itens).sort()), puro(ids.slice().sort()));
   assert.deepEqual(puro(UB.validar(CAT, BIB, CODIGOS)), []);
 });
 
-test('categorias do parecer aprovado: A 15, B 13, C 13, D 3 (+5 novos em revisão), E 2, F 0', () => {
+test('categorias do parecer aprovado: A 15, B 13 (+5 em 22/12, +2 em 23/12), C 13, D 3, E 2, F 0', () => {
   const c = puro(UB.contagens(CAT, BIB).categorias);
-  assert.deepEqual(c, { A: 15, B: 13, C: 13, D: 8, E: 2, F: 0 });
+  assert.deepEqual(c, { A: 15, B: 20, C: 13, D: 3, E: 2, F: 0 });
 });
 
 test('contagens antes e depois por área: nada some; só a resenha de Hume vai para o Arquivo', () => {
   const r = puro(UB.contagens(CAT, BIB));
   // +5 da v2: 2 artigos (Biblioteca), 1 vídeo (Aulas), 2 atividades (Exercícios)
-  assert.deepEqual(r.antes, { Biblioteca: 32, Aulas: 13, 'Exercícios': 6, Arquivo: 0, total: 51 });
-  assert.deepEqual(r.depois, { Biblioteca: 31, Aulas: 13, 'Exercícios': 6, Arquivo: 1, total: 51 });
+  assert.deepEqual(r.antes, { Biblioteca: 34, Aulas: 13, 'Exercícios': 6, Arquivo: 0, total: 53 });
+  assert.deepEqual(r.depois, { Biblioteca: 33, Aulas: 13, 'Exercícios': 6, Arquivo: 1, total: 53 });
   // Ajuste de 19/12: só M01.U01 é unidade ativa; M01.U02 e M01.U03 ficam em Próximas, com vínculos preservados.
   assert.deepEqual(r.proximas, { Biblioteca: 24, Aulas: 11, 'Exercícios': 3 });
   // Com as três unidades antigas ativas, as Próximas seriam as de antes (a regra de organização não mudou)
@@ -64,7 +69,7 @@ test('vínculos múltiplos não duplicam a obra; destinos futuros vão para Pró
   const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
   const o = UB.organizar(lista, { atuais: UB.unidadesAtivas(BIB, '') });
   const ids = [...o.agora, ...o.proximas, ...o.arquivo].map(m => m.id);
-  assert.equal(ids.length, 51); assert.equal(new Set(ids).size, 51);
+  assert.equal(ids.length, 53); assert.equal(new Set(ids).size, 53);
   assert.ok(o.proximas.some(m => m.id === 'pc-seeing-theory'));
   assert.ok(o.agora.some(m => m.id === 'm-ime-metodo'), 'M01.U01 secundário mantém o método na lista atual');
   const u01 = UB.organizar(lista, { unidade: 'M01.U01', atuais: UB.unidadesAtivas(BIB, '') }).agora.map(m => m.id);
@@ -96,7 +101,7 @@ test('Gettier: uma só tradução essencial; Wason: enunciado separado e soluç�
 
 test('percurso M01.U01 válido; dados incompletos são recusados', () => {
   const opc = { codigos: CODIGOS, catalogo: CAT.map(m => m.id) };
-  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01');
+  const p = P2;
   assert.deepEqual(puro(UP.validar(p, opc)), []);
   for (const s of p.passos) for (const k of ['id', 'objetivo', 'duracao', 'instrucao', 'recurso', 'ferramenta', 'evidencia']) assert.ok(s[k], `${s.id} tem ${k}`);
   const ruim = JSON.parse(JSON.stringify(p));
@@ -107,6 +112,89 @@ test('percurso M01.U01 válido; dados incompletos são recusados', () => {
   assert.match(e, /campo repetido a-recupere/); assert.match(e, /a avaliação não tem pistas/);
 });
 
+// Alternativas que não entregam a resposta: posição sem padrão, tamanhos parecidos e a certa nem sempre a mais longa.
+function semPista(qs, nome) {
+  const seq = qs.map(q => 'abc'.indexOf(q.certo)), tam = (q, k) => q.opcoes.find(o => o[0] === k)[1].length;
+  for (const k of [0, 1, 2]) assert.ok(seq.filter(x => x === k).length >= Math.floor(qs.length / 4), `${nome}: posição ${k} quase não usada`);
+  for (let n = 1; n <= 4; n++) { let igual = 0; for (let i = n; i < seq.length; i++) { igual = seq[i] === seq[i - n] ? igual + 1 : 0; assert.ok(igual < Math.max(3, n + 1), `${nome}: respostas repetem de ${n} em ${n}`); } }
+  const longa = qs.filter(q => q.opcoes.every(o => o[0] === q.certo || o[1].length < tam(q, q.certo))).length;
+  assert.ok(longa <= qs.length * 0.5, `${nome}: a certa é a mais longa em ${longa} de ${qs.length}`);
+  for (const q of qs) { const l = q.opcoes.map(o => o[1].length); assert.ok(Math.max(...l) / Math.min(...l) <= 1.8, `${nome} ${q.id}: tamanhos muito diferentes ${l}`); }
+}
+
+test('piloto v3.1: palpite antes da explicação, escrita que cresce, relatos sem padrão, frases curtas e referências válidas', () => {
+  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), opc = { codigos: CODIGOS, catalogo: CAT.map(m => m.id) };
+  assert.deepEqual(puro(UP.validar(p, opc)), []);
+  assert.equal(p.versao, 5); assert.equal(p.rotulo, 'v3.2'); assert.equal(p.estado, 'piloto'); assert.equal(p.passos.length, 7);
+  assert.ok(!p.passos.some(s => /diagn/i.test(s.id + s.titulo)), 'o diagnóstico é do módulo');
+  const passo = id => p.passos.find(s => s.id === id), escrita = id => UP.camposDe(passo(id)).filter(c => !c.opcional).length;
+  assert.doesNotMatch(JSON.stringify(passo('u01-comeco')), /refra|caminho da luz/i, 'o palpite vem antes da explicação');
+  assert.ok(UP.itensDe(passo('u01-comeco')).some(it => it.palpite));
+  assert.deepEqual(['u01-comeco', 'u01-relato-causa', 'u01-aula', 'u01-fontes', 'u01-sintese'].map(escrita), [0, 1, 2, 2, 4], 'a escrita cresce');
+  // v3.2: todo objetivo é cobrado por escrito e a unidade não passa de 15 respostas obrigatórias.
+  assert.match(passo('u01-sintese').campos.map(c => c.rotulo).join(' '), /atenção e a experiência anterior/);
+  assert.ok(p.passos.reduce((n, s) => n + escrita(s.id), 0) <= 15);
+  assert.ok(UP.camposDe(passo('u01-aula'))[0].inicio, 'a primeira escrita é completar uma frase');
+  // Os seis relatos: metade de cada, sem alternância, sem "porque" que entregue e com uma previsão.
+  const seis = passo('u01-relato-causa').itens.filter(it => !it.depois), seq = seis.map(it => it.certo[0]).join('');
+  assert.equal(seis.length, 6); assert.equal(seis.filter(it => it.certo === 'registro').length, 3);
+  assert.doesNotMatch(seq, /^(ri)+$|^(ir)+$/); assert.ok(!seis.some(it => /porque/i.test(it.texto)));
+  semPista(p.passos.flatMap(s => UP.itensDe(s)).filter(it => it.opcoes && it.certo), 'M01.U01');
+  for (const s of p.passos) for (const t of (s.blocos || []).flatMap(b => b.texto.concat(b.textoDepois || []))) for (const f of t.split(/[.?!:]/)) assert.ok(f.trim().split(/\s+/).length <= 24, 'frase longa: ' + f);
+  // Toda pergunta com segunda tentativa tem pista própria, que não entrega a resposta; a explicação serve a quem errou.
+  for (const it of p.passos.flatMap(s => UP.itensDe(s)).filter(x => x.certo && x.opcoes && x.opcoes.length > 2)) {
+    assert.ok(it.dica, 'sem pista: ' + it.id); assert.ok(!it.dica.includes(it.opcoes.find(o => o[0] === it.certo)[1]), 'a pista entrega: ' + it.id);
+    assert.doesNotMatch(it.exp, /^você (ficou|identificou|acertou)/i);
+  }
+  // 24/12/2026: cada objetivo diz o que conta como D3, o erro crítico e como perguntar; isso vai no resumo.
+  assert.ok(p.objetivos.every(o => o.criterio && o.critico && o.aplicar));
+  const rs = UP.resumoTexto(p, { registro: {}, unidade: {}, mat: {}, catalogo: CAT, titulo: 'X', hoje: '2000-01-05' });
+  assert.match(rs, /O que conta como D3 em cada objetivo \(proposta em teste/); assert.equal((rs.match(/Erro crítico:/g) || []).length, 3); assert.match(rs, /Só mostre o resultado depois/);
+  assert.doesNotMatch(UP.resumoTexto(P2, { registro: {}, unidade: {}, mat: {}, catalogo: CAT, titulo: 'X', hoje: '2000-01-05' }), /Erro crítico:/, 'percurso sem critério continua como antes');
+  // 24/12/2026: exemplo e contraexemplo nas quatro ideias da aula, e o extra com pares em que só um detalhe muda.
+  assert.deepEqual(puro(passo('u01-aula').blocos.filter(b => b.contraste).map(b => b.id)), ['a', 'b', 'c', 'd']);
+  const extra = p.aprofundamento.find(s => s.id === 'u01-ap-causas'), it = k => UP.itensDe(extra).find(x => x.id === k);
+  assert.deepEqual(puro(it('i1').opcoes), puro(it('i2').opcoes)); assert.notEqual(it('i1').certo, it('i2').certo);
+  assert.deepEqual(puro(it('i3').opcoes), puro(it('i4').opcoes)); assert.notEqual(it('i3').certo, it('i4').certo);
+  const semPorque = JSON.parse(JSON.stringify(p)); delete semPorque.passos[1].blocos[0].contraste.porque; assert.match(UP.validar(semPorque, opc).join(), /contraste precisa/);
+  // Toda palavra com definição na aula está no glossário do app.
+  for (const k of ['estímulo', 'sensação', 'percepção', 'inferência', 'observação', 'atenção', 'hipótese', 'refração']) assert.ok(p.termos[k], k);
+  const ruim = JSON.parse(JSON.stringify(p)); ruim.passos[0].blocos[0].itens[0].certo = 'z'; ruim.passos[1].blocos[1].itens[0].id = 'i1';
+  ruim.passos[5].relembrar[0].de = 'u01-comeco:nao-existe'; ruim.passos[1].adiavel = true; ruim.passos[0].blocos[0].figura = 'nao-existe'; delete ruim.sondagem.um; ruim.passos[0].blocos[1].itens[0].dica = 'x';
+  const e = UP.validar(ruim, opc).join('\n'); assert.match(e, /pergunta de toque precisa/); assert.match(e, /pergunta de toque repetida/);
+  assert.match(e, /relembrar aponta para/); assert.match(e, /adiavel só vale/); assert.match(e, /figura inexistente/); assert.match(e, /sondagem precisa/); assert.match(e, /palpite não tem dica/);
+});
+
+test('v3.1: prática pendente libera a etapa seguinte, não conta como feita e volta no fim', () => {
+  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), f = { feito: '2000-01-01' }, ids = p.passos.map(s => s.id);
+  const r = { passos: Object.fromEntries(ids.slice(0, 4).map(i => [i, f])) }; r.passos['u01-laboratorio'] = { adiado: '2000-01-02' };
+  assert.equal(UP.proximoPasso(p, r).id, 'u01-sintese'); assert.equal(UP.posicao(p, r).concluidas, 4);
+  assert.equal(UP.bloqueio(p, r, p.passos[4]), '', 'a pendente continua aberta'); assert.notEqual(UP.bloqueio(p, r, p.passos[6]), '');
+  assert.deepEqual(puro(UP.praticasPendentes(p, r)).map(s => s.id), ['u01-laboratorio']);
+  r.passos['u01-sintese'] = r.passos['u01-avaliacao'] = f;
+  assert.equal(UP.proximoPasso(p, r).id, 'u01-laboratorio');
+});
+
+test('v3.1: as contas das figuras (refração e meio da linha)', () => {
+  const F = G.UPFiguras;
+  assert.equal(F.refratar(0), 0, 'na perpendicular não há desvio'); assert.ok(Math.abs(F.refratar(30) - 41.7) < 0.1); assert.equal(F.refratar(60), null, 'reflexão interna total');
+  assert.equal(F.desvio(160), 0); assert.equal(F.desvio(174), 5); assert.equal(F.desvio(146), -5);
+  assert.equal(F.LETRAS.split(' ').filter(x => x === 'A').length, 5); assert.equal(F.LETRAS.split(' ')[F.LETRAS.split(' ').indexOf('I') + 1], 'O');
+});
+
+test('diagnóstico do módulo v3: 2 por unidade, resposta entre as opções, sem padrão nem alternativa que entregue', () => {
+  const g = carregar(['app/diagnostico.js', 'conteudo/diagnosticos/M01.js']), D = g.UPDiagnostico, d = g.UP_DIAGNOSTICOS[0];
+  assert.deepEqual(puro(D.validar(d, { codigos: CODIGOS })), []);
+  assert.equal(d.versao, 3);
+  const us = G.UP_CURRICULO.modulos.find(m => m.codigo === 'M01').unidades.map(u => u.codigo);
+  for (const u of us) assert.equal(d.perguntas.filter(q => q.unidade === u).length, 2, u);
+  semPista(d.perguntas, 'diagnóstico');
+  for (const q of d.perguntas) assert.ok(!q.opcoes.some(o => /\b(só|sempre|nunca|nada serve)\b/i.test(o[1])), q.id + ': palavra que entrega a errada');
+  const ruim = JSON.parse(JSON.stringify(d)); ruim.perguntas[0].certo = 'z'; ruim.perguntas[1].id = 'q01'; ruim.perguntas[2].unidade = 'M02.U01';
+  const e = D.validar(ruim, { codigos: CODIGOS }).join('\n');
+  assert.match(e, /resposta fora/); assert.match(e, /repetido/); assert.match(e, /fora do módulo/);
+});
+
 test('modelo de percurso (MODELO.js.txt) é um percurso válido', () => {
   const txt = ler('conteudo/percursos/MODELO.js.txt');
   const j = JSON.parse(txt.slice(txt.indexOf('/* PERCURSO-INICIO */') + 21, txt.indexOf('/* PERCURSO-FIM */')));
@@ -114,7 +202,7 @@ test('modelo de percurso (MODELO.js.txt) é um percurso válido', () => {
 });
 
 test('material pendente não pode ser concluído; material do catálogo herda a ficha sem duplicar', () => {
-  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), f = p.passos.find(s => s.tipo === 'fontes');
+  const p = P2, f = p.passos.find(s => s.tipo === 'fontes');
   const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
   const ms = f.materiais.map(x => UP.materialDe(x, lista));
   // v2: as três lacunas da v1 foram preenchidas (atenção, conhecimento prévio, inferência) por materiais opcionais
@@ -128,7 +216,7 @@ test('material pendente não pode ser concluído; material do catálogo herda a 
 });
 
 test('resumo para avaliação: original, correção, ajuda e dúvida; nada de chaves; domínio não é inferido', () => {
-  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01');
+  const p = P2;
   const reg = { passos: { 'u01-diagnostico': { feito: '2000-01-02' } }, respostas: {
       'u01-diagnostico:vejo': { original: { texto: 'FICTICIO-ORIGINAL', em: '2000-01-02T10:00:00.000Z' }, correcoes: [{ texto: 'FICTICIO-CORRECAO', em: '2000-01-02T11:00:00.000Z' }] },
       'u01-sintese:duvida': { original: { texto: 'FICTICIO-DUVIDA', em: '2000-01-02T12:00:00.000Z' } } },
@@ -140,6 +228,10 @@ test('resumo para avaliação: original, correção, ajuda e dúvida; nada de ch
     assert.ok(t.includes(x), 'falta no resumo: ' + x);
   assert.ok(!t.includes('FICTICIO-NOTA-PRIVADA'), 'anotações livres da Biblioteca não vão no resumo');
   assert.doesNotMatch(t, /\bXP\b|chave|token|\bponte\b|senha/i);
+  assert.match(t, /Errei: "1\. Da esquerda[^\n]*" — marquei: \S/, 'mostra a alternativa marcada');
+  reg.revisoes = [{ data: '2000-01-03', resultado: 'retida', nota: '', etapa: 0, tarefa: 'FICTICIO-TAREFA', resposta: 'FICTICIO-RESP-REV' }, { data: '2000-01-04', resultado: 'falha', nota: 'FICTICIO-SEM-RESPOSTA', etapa: 1 }];
+  const tr = UP.resumoTexto(p, { registro: reg, unidade: {}, mat: {}, catalogo: CAT, titulo: 'X', hoje: '2000-01-05' });
+  assert.match(tr, /retida \(marcado pelo estudante\)\n  Tarefa: FICTICIO-TAREFA\n  Resposta sem consulta: FICTICIO-RESP-REV/); assert.match(tr, /FICTICIO-SEM-RESPOSTA/, 'revisão antiga, sem resposta, continua valendo');
   assert.equal(UP.errosClassificar(p, reg, 'u01-relato-causa'), 1);
   assert.equal(UP.proximoPasso(p, reg).id, 'u01-aula');
 });
@@ -161,7 +253,7 @@ test('unidade ativa: começa em M01.U01 e acompanha a trilha; valor inválido vo
 
 test('12 vídeos com estado de reconferência registrado (pendente, com motivo); vídeo sem estado é recusado', () => {
   const vids = CAT.filter(m => m.tipo === 'Vídeo');
-  assert.equal(vids.length, 13, '12 aprovados + o vídeo de Simons (v2, em revisão)');
+  assert.equal(vids.length, 13, '12 aprovados + o vídeo de Simons (v2)');
   vids.forEach(m => { const e = UB.enriquecer(m, BIB, {}); assert.equal(e.reconferencia.estado, 'pendente', m.id); assert.match(e.reconferencia.motivo, m.id === 'pc-simons-atencao' ? /não foi assistido/ : /YouTube/); });
   const b2 = puro(BIB); delete b2.itens['pc-v-popper'].reconferencia;
   assert.ok(UB.validar(CAT, b2, CODIGOS).some(e => /pc-v-popper: vídeo sem estado de reconferência/.test(e)));
@@ -192,7 +284,7 @@ test('registros: piloto em percursoPiloto["código@vN"], oficial em percurso[có
 });
 
 test('posição ≠ concluídas e estados das etapas (concluída, disponível, pendente)', () => {
-  const p = G.UP_PERCURSOS.find(x => x.codigo === 'M01.U01');
+  const p = P2;
   const r = { passos: { [p.passos[0].id]: { feito: '2000-01-01' }, [p.passos[2].id]: { feito: '2000-01-01' } } };
   assert.deepEqual(puro(UP.posicao(p, r)), { etapa: 2, total: 7, concluidas: 2 });
   const e = puro(UP.estadosEtapas(p, r)).map(x => x.estado);

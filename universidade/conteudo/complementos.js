@@ -1,5 +1,5 @@
 // Universidade Pessoal — materiais compartilhados entre unidades, leitura extensiva de idiomas e radicais do mandarim.
-// Fontes acadêmicas: só gratuitas e não em inglês (decisão do estudante, 11/12/2026; exceção aprovada: 3 interativos visuais). "verificacao" é o nível
+// Fontes acadêmicas: só gratuitas e não em inglês (decisão do estudante, 11/12/2026; exceções aprovadas: 3 interativos visuais e, em 22/12/2026, 3 opcionais da M01.U01: Simons, máscara côncava e Adelson). "verificacao" é o nível
 // conferido pelo Claude na auditoria (V1 = identidade bibliográfica verificada). Relatório: docs/auditoria-2026-12-11.md.
 // "etapas" aponta para blocos das unidades (Mxx.Uyy:bloco). Os ids dos materiais não mudam (o status salvo depende deles).
 window.UP_COMPLEMENTOS = {
@@ -794,6 +794,38 @@ window.UP_COMPLEMENTOS = {
       "natureza": "Artigo de revisão revisado por pares (psicologia experimental)",
       "verificacao": "V1",
       "porque": "Aprofundamento · resumo e introdução. Mostra que a atenção visual não é uma coisa só: há seleção por lugar no espaço e seleção por objeto. Texto acadêmico, para quem quer ir além da unidade. Estudos de Psicologia (Natal) 11(1), 79-86, DOI 10.1590/S1413-294X2006000100010, licença CC BY-NC 4.0."
+    },
+    {
+      "id": "pc-invivo-ilusoes",
+      "tipo": "Texto",
+      "titulo": "Ilusões visuais: 5 imagens para desafiar o cérebro",
+      "autor": "Paulo Henrique Colonese, adaptação de Teresa Santos (Invivo, Museu da Vida, Fiocruz)",
+      "ano": "2025",
+      "idioma": "PT",
+      "gratis": true,
+      "etapas": [
+        "M01.U01:b1"
+      ],
+      "url": "https://invivo.fiocruz.br/experimente/ilusoes-visuais/",
+      "natureza": "Divulgação científica de museu público",
+      "verificacao": "V1",
+      "porque": "Complementar · 8 min. Linguagem fácil. A imagem 3 mostra como a experiência muda o que se vê; a imagem 5 mostra linhas retas que parecem tortas e podem ser conferidas."
+    },
+    {
+      "id": "pc-ufmg-lua",
+      "tipo": "Texto",
+      "titulo": "A ilusão da Lua no horizonte",
+      "autor": "Nathalia Fonseca (Espaço do Conhecimento UFMG)",
+      "ano": "2020",
+      "idioma": "PT",
+      "gratis": true,
+      "etapas": [
+        "M01.U01:b1"
+      ],
+      "url": "https://www.ufmg.br/espacodoconhecimento/blog-espaco/a-ilusao-da-lua-no-horizonte/",
+      "natureza": "Divulgação científica de museu universitário",
+      "verificacao": "V1",
+      "porque": "Complementar · 6 min. Mostra a diferença entre o tamanho que a Lua parece ter e o que se mede, com três testes simples."
     }
   ],
   "extensivo": {

@@ -52,4 +52,23 @@ async function menu(p, item) {
 // A janela do QUANTUM sobre o estudo. O toque real no botão da aula está em so-trilha.test.js.
 const abrirQ = p => p.evaluate(() => window.UPQ.abrir());
 
-module.exports = { servidor, menu, abrirQ, FICTICIOS, MARCAS, RAIZ };
+// O conteúdo do piloto v2 continua como material de teste: exercita todos os tipos de etapa. O v3.2, em linguagem simples, tem
+// teste próprio (m01u01-v32.test.js).
+const V2 = fs.readFileSync(path.join(__dirname, '..', 'versoes', 'M01.U01.v2.js'), 'utf8');
+const ehPercurso = url => url.includes('conteudo/percursos/M01.U01.js');
+const servirV2 = r => r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: V2 });
+// Registro fictício com o diagnóstico do módulo já concluído (ele vem antes da primeira etapa).
+const DIAG_FEITO = { 'M01.U00@v3': { passos: { diagnostico: { feito: '2000-01-01' } }, respostas: {}, escolhas: {}, ajudas: [] } };
+const comDiag = ini => { const c = JSON.parse(JSON.stringify(ini)); c.up_universidade_v1 = Object.assign({ esquema: 2 }, c.up_universidade_v1); c.up_universidade_v1.percursoPiloto = Object.assign({}, DIAG_FEITO, c.up_universidade_v1.percursoPiloto); return c; };
+// "Mais" (22/12/2026): plano do dia, acompanhamento, módulos e cópia ficam recolhidos no fim da trilha.
+const abrirMais = p => p.evaluate(() => { const d = document.querySelector('.up-mais'); if (d) d.open = true; });
+// Marca etapas como feitas (dado fictício) para testar uma etapa adiante: as seguintes ficam bloqueadas até lá.
+const ETAPAS = ['u01-comeco', 'u01-diagnostico', 'u01-aula', 'u01-relato-causa', 'u01-fontes', 'u01-laboratorio', 'u01-sintese', 'u01-avaliacao'];
+const liberarAte = (p, id, oficial = false) => p.evaluate(([ids, of]) => {
+  const { S, irPara } = window.__universidade, g = of ? 'percurso' : 'percursoPiloto', p = window.UP_PERCURSOS.find(x => x.codigo === 'M01.U01'), k = of ? 'M01.U01' : 'M01.U01@v' + p.versao;
+  S[g] = S[g] || {}; const r = S[g][k] = S[g][k] || {}; r.passos = r.passos || {};
+  ids.filter(i => p.passos.some(s => s.id === i)).forEach(i => { r.passos[i] = r.passos[i] || { feito: '2000-01-02' }; });
+  irPara('percurso');
+}, [ETAPAS.slice(0, ETAPAS.indexOf(id)), oficial]);
+
+module.exports = { V2, servidor, menu, abrirMais, liberarAte, ehPercurso, servirV2, comDiag, abrirQ, FICTICIOS, MARCAS, RAIZ };

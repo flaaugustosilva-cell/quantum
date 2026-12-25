@@ -51,6 +51,20 @@ for (const colorScheme of ['light', 'dark']) test('Universidade: nenhuma falha a
   assert.deepEqual(await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag22aa'] })).violations.map(v => v.id)), [], 'caderno');
 }, { colorScheme }));
 
+for (const colorScheme of ['light', 'dark']) test('Diagnóstico do módulo e começo da trilha: nenhuma falha automática · ' + colorScheme, () => com(async p => {
+  await p.evaluate(AXE);
+  await p.setViewportSize({ width: 320, height: 700 });
+  await p.click('.up-hero button');
+  await conferir(p, 'pergunta do diagnóstico');
+  for (let i = 0; i < 16; i++) await p.locator('.dg-op').nth(i % 4).click();
+  await conferir(p, 'fim do diagnóstico');
+  await p.click('[data-es="dg-concluir"]'); await conferir(p, 'resultado do diagnóstico');
+  await p.click('[data-es="dg-seguir"]'); await conferir(p, 'trilha aberta');
+  await p.click('.up-hero button'); await conferir(p, 'primeira etapa');
+  await p.locator('[data-es="pc-escolher"]').nth(1).click(); await conferir(p, 'resposta com retorno');
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}, { colorScheme }));
+
 for (const colorScheme of ['light', 'dark']) test('Idiomas: nenhuma falha automática nas três línguas, na lição e na escrita · ' + colorScheme, () => com(async p => {
   await p.evaluate(AXE);
   await p.click('#mode-switch [data-mode="idiomas"]');
@@ -66,6 +80,13 @@ for (const colorScheme of ['light', 'dark']) test('Idiomas: nenhuma falha autom�
   await p.waitForSelector('.ec-char svg path', { state: 'attached' });
   await conferir(p, 'escrita');
   await focoEm(p, /./); // tela desenhada em duas partes também recebe o foco
+  // A regra dos tons e o treino copiando, na segunda unidade.
+  await p.evaluate(() => { const t = window.__trilha; window.__escrita.fechar(); t.unidades()[0].licoes.forEach(x => { t.P.zh.feitas[x.key] = { vezes: 1 }; }); t.irTela('trilha'); });
+  await p.locator('.tl-no.atual').click();
+  await p.evaluate(() => { const s = window.__trilha.sessao; s.i = s.ex.findIndex(e => e.tipo === 'regra-tons'); window.__trilha.render(); });
+  await conferir(p, 'regra dos tons');
+  await p.click('[data-tl="continuar"]');
+  await conferir(p, 'copiar com números');
 }, { colorScheme }));
 
 test('lição: o foco acompanha a tela, a palavra tem a língua certa e o resultado é falado', () => com(async p => {
@@ -95,7 +116,7 @@ test('lição: o foco acompanha a tela, a palavra tem a língua certa e o result
 test('janela de aviso: o foco entra, não escapa com Tab, Esc fecha e volta ao botão', () => com(async p => {
   p.on('filechooser', () => {}); // liga a escuta antes: o Enter é mais rápido que ela
   await p.evaluate(AXE);
-  await p.evaluate(() => { document.querySelector('.up-copia-conta').open = true; });
+  await p.evaluate(() => { document.querySelectorAll('.up-mais, .up-copia-conta').forEach(d => { d.open = true; }); });
   const abrir = p.locator('main [data-es="restaurar"]').first();
   const rotulo = (await abrir.textContent()).trim();
   await abrir.focus();

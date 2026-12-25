@@ -2,7 +2,7 @@
 // Percurso principal, aprofundamento opcional e recuperação específica; Laboratório; acompanhamento pedagógico
 // (conclusão, domínio NA/D0–D5, retenção e transferência separados); "Copiar resumo para avaliação".
 //
-// Regras (Documentos v1.3):
+// Regras (Documentos v1.4, 23/12/2026):
 // - Os percursos vêm de conteudo/percursos/Mxx.Uyy.js. Uma unidade nova entra só com dados validados (o build confere);
 //   a tela não precisa mudar.
 // - A primeira resposta do estudante fica guardada como original; correções e ajudas são registradas à parte, com data.
@@ -20,6 +20,7 @@
 (function (g) {
   'use strict';
   const TIPOS_PASSO = ['registro', 'classificar', 'fontes', 'laboratorio', 'avaliacao'];
+  const SONDA = 'sondagem'; // chave das respostas da sondagem de abertura
   const SECOES = { passos: 'principal', aprofundamento: 'aprofundamento', recuperacao: 'recuperacao' };
   const TIPOS_MATERIAL = ['Artigo', 'Livro', 'Texto', 'Vídeo', 'Áudio', 'Filme', 'Série', 'Música', 'Demonstração', 'Atividade', 'Enciclopédia'];
   const VS = ['V0', 'V1', 'V2', 'V3', 'V4'];
@@ -36,9 +37,20 @@
   // Piloto v2 (21/12/2026): os campos de uma etapa podem vir da própria etapa, dos blocos progressivos da aula e dos
   // campos que aparecem depois de um exercício. Todos usam a mesma chave "etapa:campo" no registro.
   const camposDe = s => [].concat(s.campos || [], ...(s.blocos || []).map(b => b.campos || []), s.camposDepois || []);
+  // Piloto v3 (22/12/2026): um bloco pode ter perguntas de toque (itens com as próprias opções) antes de pedir escrita.
+  const itensBloco = s => [].concat(...(s.blocos || []).map(b => b.itens || []));
   const obrigatorios = s => camposDe(s).filter(c => !c.opcional);
   // Marcação mínima nos textos do percurso: **negrito**. O texto é escapado antes; nenhuma outra marcação passa.
-  const marcar = (esc, t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  // Com "termos" (v3.1), a palavra em negrito que tem definição vira um botão que abre a explicação ali mesmo.
+  const marcar = (esc, t, termos) => esc(t).replace(/\*\*(.+?)\*\*/g, (_, x) => { const k = x.toLowerCase();
+    return termos && Object.prototype.hasOwnProperty.call(termos, k) ? `<button type="button" class="pc-termo" data-es="pc-termo" data-v="${k}" aria-expanded="false">${x}</button>` : `<b>${x}</b>`; });
+  // Piloto v3.1 (23/12/2026). Pergunta com 3 opções ou mais: depois de um erro dá para tentar mais uma vez. A primeira
+  // escolha continua guardada e é ela que conta no resumo. "palpite" não tem certo nem errado.
+  const opcoesDe = (s, it) => it.opcoes || (s && s.opcoes) || [];
+  const errou = (it, e) => !!e && !it.palpite && e.primeira !== it.certo;
+  const podeTentar = (s, it, e) => errou(it, e) && !e.segunda && opcoesDe(s, it).length > 2;
+  const itensDe = s => (s.itens || []).concat(itensBloco(s));
+  const itemPronto = (r, s, it) => { const e = (r.escolhas || {})[`${s.id}:${it.id}`]; return !!e && !podeTentar(s, it, e); };
   const ehListaTexto = l => Array.isArray(l) && l.length > 0 && l.every(texto);
 
   // ---------------------------------------------------------------- validação (também no build: fonte/build_app.py)
@@ -77,18 +89,28 @@
         if (s.camada !== camada) e.push(q + `camada deveria ser "${camada}"`);
         if (!TIPOS_PASSO.includes(s.tipo)) e.push(q + 'tipo inválido ' + s.tipo);
         (s.objetivos || []).forEach(x => { if (!objs.has(x)) e.push(q + 'objetivo inexistente ' + x); });
+        const figuraOk = (x, onde) => { if (x.figura !== undefined && (!ID.test(x.figura || '') || (g.UPFiguras && !g.UPFiguras.NOMES.includes(x.figura)))) e.push(q + `${onde}: figura inexistente ${x.figura}`); };
+        figuraOk(s, 'etapa');
+        if (s.adiavel !== undefined && !(s.adiavel === true && s.tipo === 'laboratorio' && s.camada === 'principal')) e.push(q + 'adiavel só vale para laboratório do percurso principal');
+        if (s.relembrar !== undefined && !(Array.isArray(s.relembrar) && s.relembrar.every(x => ehObj(x) && texto(x.rotulo) && /^[a-z0-9-]+:[a-z0-9-]+$/.test(x.de || '')))) e.push(q + 'relembrar deveria ser [{ rotulo, de: "etapa:campo" }]');
         const campos = new Set();
         camposDe(s).forEach((c, k) => {
           if (!ehObj(c) || !ID.test(c.id || '') || !texto(c.rotulo)) e.push(q + `campo ${k + 1} precisa de id e rótulo`);
           else if (campos.has(c.id)) e.push(q + 'campo repetido ' + c.id); else campos.add(c.id);
         });
+        if (itensDe(s).some(it => ehObj(it) && it.dica !== undefined && (!texto(it.dica) || it.palpite))) e.push(q + 'dica da pergunta deveria ser um texto, e palpite não tem dica');
         if (s.blocos !== undefined) {
           if (!Array.isArray(s.blocos) || !s.blocos.length) e.push(q + 'blocos deveria ser uma lista não vazia');
           const bids = new Set();
           (Array.isArray(s.blocos) ? s.blocos : []).forEach((b, k) => {
             if (!ehObj(b) || !ID.test(b.id || '') || !texto(b.titulo) || !ehListaTexto(b.texto)) { e.push(q + `bloco ${k + 1} precisa de id, título e texto`); return; }
             if (bids.has(b.id)) e.push(q + 'bloco repetido ' + b.id); bids.add(b.id);
+            if (b.itens !== undefined && !(Array.isArray(b.itens) && b.itens.every(it => ehObj(it) && ID.test(it.id || '') && texto(it.texto) && texto(it.exp) && Array.isArray(it.opcoes) && it.opcoes.length > 1 && (it.palpite ? it.certo === undefined : it.opcoes.some(x => x[0] === it.certo)))))
+              e.push(q + `bloco ${b.id}: pergunta de toque precisa de id, texto, explicação, 2 opções ou mais e a resposta entre elas`);
+            figuraOk(b, `bloco ${b.id}`);
+            if (b.contraste !== undefined && !(ehObj(b.contraste) && ['ideia', 'sim', 'nao', 'porque'].every(k2 => texto(b.contraste[k2])))) e.push(q + `bloco ${b.id}: contraste precisa de ideia, sim, nao e porque`);
           });
+          const iids = itensBloco(s).map(it => it && it.id); if (new Set(iids).size !== iids.length) e.push(q + 'pergunta de toque repetida');
         }
         if (s.consulta !== undefined) (Array.isArray(s.consulta) ? s.consulta : [null]).forEach((c, k) => {
           if (!ehObj(c) || !ID.test(c.id || '') || !texto(c.titulo)) { e.push(q + `consulta ${k + 1} precisa de id e título`); return; }
@@ -108,7 +130,7 @@
             if (!ehObj(it) || !ID.test(it.id || '') || !texto(it.texto)) { e.push(q + `item ${k + 1} precisa de id e texto`); return; }
             if (its.has(it.id)) e.push(q + 'item repetido ' + it.id);
             its.add(it.id);
-            if (!ops.includes(it.certo)) e.push(q + `item ${it.id}: resposta fora das opções`);
+            if (!(it.opcoes ? it.opcoes.map(x => x[0]) : ops).includes(it.certo)) e.push(q + `item ${it.id}: resposta fora das opções`);
           });
           if (!its.size) e.push(q + 'classificar sem itens');
         }
@@ -128,8 +150,16 @@
         });
       });
     });
-    if (p.revisoesTarefas !== undefined && !(Array.isArray(p.revisoesTarefas) && p.revisoesTarefas.every(x => ehObj(x) && Number.isInteger(x.dias) && x.dias > 0 && texto(x.tarefa))))
-      e.push(pre + 'revisoesTarefas deveria ser [{ dias, tarefa }]');
+    if (p.revisoesTarefas !== undefined && !(Array.isArray(p.revisoesTarefas) && p.revisoesTarefas.every(x => ehObj(x) && Number.isInteger(x.dias) && x.dias > 0 && texto(x.tarefa) && (x.depois === undefined || texto(x.depois)))))
+      e.push(pre + 'revisoesTarefas deveria ser [{ dias, tarefa, depois? }]');
+    (p.objetivos || []).forEach(o => { if (['criterio', 'critico', 'aplicar'].some(k => o[k] !== undefined) && !['criterio', 'critico', 'aplicar'].every(k => texto(o[k]))) e.push(pre + `objetivo ${o.id}: criterio, critico e aplicar vêm juntos`); });
+    if (p.termos !== undefined && !(ehObj(p.termos) && Object.entries(p.termos).every(([k, v]) => k === k.toLowerCase() && !/[<>&"']/.test(k) && texto(v)))) e.push(pre + 'termos deveria ser { "palavra em minúsculas": "definição" }');
+    // Sondagem ao abrir a unidade: a pergunta depende do diagnóstico ("um" = acertou 1 de 2; "dois" = acertou as 2).
+    if (p.sondagem !== undefined && !(ehObj(p.sondagem) && ['um', 'dois'].every(k => { const it = p.sondagem[k]; return ehObj(it) && texto(it.texto) && texto(it.exp) && Array.isArray(it.opcoes) && it.opcoes.length > 2 && it.opcoes.some(x => x[0] === it.certo); })))
+      e.push(pre + 'sondagem precisa das perguntas "um" e "dois", com 3 opções ou mais e a resposta entre elas');
+    // "relembrar" aponta para uma resposta que existe.
+    const chaves = new Set(todosPassos(p).filter(ehObj).flatMap(s => camposDe(s).concat(itensDe(s)).filter(ehObj).map(c => `${s.id}:${c.id}`)));
+    todosPassos(p).filter(ehObj).forEach(s => (Array.isArray(s.relembrar) ? s.relembrar : []).forEach(x => { if (ehObj(x) && !chaves.has(x.de)) e.push(pre + `${s.id}: relembrar aponta para ${x.de}, que não existe`); }));
     todosPassos(p).forEach(s => {
       if (s && s.aparecequando !== undefined) {
         const m = /^erros:([a-z0-9-]+)$/.exec(s.aparecequando);
@@ -182,11 +212,14 @@
     const o = ondeFica(p), r = ehObj(S[o.grupo]) && ehObj(S[o.grupo][o.chave]) ? S[o.grupo][o.chave] : null;
     return r ? Object.assign(registroVazio(), r) : registroVazio();
   }
+  // Revisão em duas telas ("depois"): a previsão registrada para esta data. Vale só para a revisão marcada em r.proxima.
+  const tarefaDaRevisao = (p, r) => { const l = p.revisoesTarefas || []; return r.proxima && l.length ? l[Math.min(r.passoRev || 0, l.length - 1)] : null; };
+  const previsaoDe = r => ehObj(r.revAberta) && r.revAberta.proxima === r.proxima && texto(r.revAberta.resposta) ? r.revAberta : null;
   // Registros de piloto guardados para esta unidade, exceto o do próprio percurso (para consulta, nunca somados).
   function registrosPiloto(S, p) {
     const atual = ondeFica(p), l = ehObj(S.percursoPiloto) ? S.percursoPiloto : {};
     return Object.keys(l).filter(k => k.split('@')[0] === p.codigo && !(atual.grupo === 'percursoPiloto' && atual.chave === k)).sort()
-      .map(k => { const r = Object.assign(registroVazio(), l[k]); return { chave: k, versao: k.split('@')[1] || '', etapas: Object.keys(r.passos || {}).length,
+      .map(k => { const r = Object.assign(registroVazio(), l[k]); return { chave: k, versao: k.split('@')[1] || '', etapas: Object.values(r.passos || {}).filter(x => x && x.feito).length,
         respostas: Object.values(r.respostas || {}).filter(x => x && x.original).length, avaliacoes: Object.values(r.aval || {}).reduce((n, h) => n + (Array.isArray(h) ? h.length : 0), 0),
         devolutivas: (r.devolutivas || []).length, transferencias: (r.transferencia || []).length, conclusao: r.conclusao && r.conclusao.data || '' }; });
   }
@@ -194,14 +227,28 @@
   // Estado de cada etapa do caminho principal: concluída, disponível (a próxima a fazer) ou pendente (depois dela).
   function estadosEtapas(p, r) {
     const prox = proximoPasso(p, r);
-    return (p.passos || []).map(s => ({ id: s.id, estado: feito(r, s.id) ? 'concluida' : prox && prox.id === s.id ? 'disponivel' : 'pendente' }));
+    return (p.passos || []).map(s => ({ id: s.id, estado: feito(r, s.id) ? 'concluida' : adiado(r, s.id) ? 'adiada' : prox && prox.id === s.id ? 'disponivel' : 'pendente' }));
   }
   function posicao(p, r) {
     const ps = p.passos || [], prox = proximoPasso(p, r), i = prox ? ps.findIndex(s => s.id === prox.id) : ps.length - 1;
     return { etapa: i + 1, total: ps.length, concluidas: ps.filter(s => feito(r, s.id)).length };
   }
+  // 22/12/2026 (pedido do Flavio): a etapa seguinte só abre quando a atual é concluída. Etapa já feita continua aberta, e
+  // as recuperações também (são ajuda, não etapa). O aprofundamento abre quando só faltar a avaliação.
+  // Devolve o título do que falta concluir, ou '' quando está liberada. Só bloqueia a tela: nenhum registro muda.
+  function bloqueio(p, r, s) {
+    if (!s || s.camada === 'recuperacao' || feito(r, s.id) || adiado(r, s.id)) return '';
+    const prox = proximoPasso(p, r);
+    if (!prox || prox.id === s.id || adiado(r, prox.id)) return '';
+    if (s.camada === 'principal') return prox.titulo;
+    return prox.tipo === 'avaliacao' ? '' : prox.titulo;
+  }
   const feito = (r, id) => !!(r.passos && r.passos[id] && r.passos[id].feito);
-  const proximoPasso = (p, r) => (p.passos || []).find(s => !feito(r, s.id)) || null;
+  // Prática adiada por falta de material (v3.1): libera a etapa seguinte, mas NÃO conta como feita. Volta a ser a próxima
+  // quando o resto acabar.
+  const adiado = (r, id) => !feito(r, id) && !!(r.passos && r.passos[id] && r.passos[id].adiado);
+  const proximoPasso = (p, r) => { const f = (p.passos || []).filter(s => !feito(r, s.id)); return f.find(s => !adiado(r, s.id)) || f[0] || null; };
+  const praticasPendentes = (p, r) => (p.passos || []).filter(s => adiado(r, s.id));
   function errosClassificar(p, r, id) {
     const s = todosPassos(p).find(x => x.id === id);
     if (!s || s.tipo !== 'classificar') return 0;
@@ -218,10 +265,11 @@
     const fd = iso => { if (!iso) return ''; const s = String(iso); const [y, m, dd] = s.slice(0, 10).split('-'); return `${dd}/${m}/${y}${s.length > 10 ? ' ' + s.slice(11, 16) : ''}`; };
     const resp = (s, c) => (r.respostas || {})[`${s.id}:${c.id}`];
     const atual = x => x.correcoes && x.correcoes.length ? x.correcoes[x.correcoes.length - 1].texto : x.original.texto;
+    const erroTxt = (s, it) => { const e = r.escolhas[`${s.id}:${it.id}`]; return `  Errei: "${it.texto}" — marquei: ${rotuloEscolha(s, it, r)}${e.segunda ? (e.segunda === it.certo ? ' (acertei na segunda tentativa)' : ` (errei também na segunda: ${(opcoesDe(s, it).find(x => x[0] === e.segunda) || [])[1] || ''})`) : ''}`; };
     const L = [];
     L.push('Universidade Pessoal — resumo para avaliação');
     L.push(`Unidade: ${p.codigo}${d.titulo ? ' — ' + d.titulo : ''}${p.titulo && p.titulo !== d.titulo ? ' (título didático: ' + p.titulo + ')' : ''}`);
-    L.push(`Versão do percurso: ${p.estado === 'piloto' ? 'PILOTO ' : ''}v${p.versao}${p.atualizado ? ' de ' + fd(p.atualizado) : ''}`);
+    L.push(`Versão do percurso: ${p.estado === 'piloto' ? 'PILOTO ' : ''}${p.rotulo || 'v' + p.versao}${p.atualizado ? ' de ' + fd(p.atualizado) : ''}`);
     L.push(`Pergunta central: ${p.pergunta}`);
     L.push(`Data do resumo: ${fd(d.hoje || '')}`);
     if (p.estado === 'piloto') L.push('Atenção: registros de PILOTO, de teste. Não contam como registro acadêmico oficial nem para o percurso oficial.');
@@ -234,7 +282,7 @@
     L.push('');
     const ps = p.passos || [];
     L.push(`Atividades do percurso principal (${ps.filter(s => feito(r, s.id)).length} de ${ps.length} feitas):`);
-    ps.forEach(s => L.push(`- [${feito(r, s.id) ? 'feita ' + fd(r.passos[s.id].feito) : 'não feita'}] ${s.titulo}`));
+    ps.forEach(s => L.push(`- [${feito(r, s.id) ? 'feita ' + fd(r.passos[s.id].feito) : adiado(r, s.id) ? 'PRÁTICA PENDENTE desde ' + fd(r.passos[s.id].adiado) : 'não feita'}] ${s.titulo}${(r.passos || {})[s.id] && r.passos[s.id].alternativa ? ` — atividade equivalente aceita pelo avaliador: ${r.passos[s.id].alternativa}` : ''}`));
     const extras = [].concat(p.aprofundamento || [], p.recuperacao || []).filter(s => feito(r, s.id));
     if (extras.length) { L.push('Aprofundamento e recuperação feitos:'); extras.forEach(s => L.push(`- ${s.titulo} (${s.camada})`)); }
     L.push('');
@@ -253,7 +301,8 @@
     todosPassos(p).forEach(s => {
       const cs = camposDe(s).filter(c => resp(s, c) && resp(s, c).original);
       const temClass = s.tipo === 'classificar' && (s.itens || []).some(it => (r.escolhas || {})[`${s.id}:${it.id}`]);
-      if (!cs.length && !temClass) return;
+      const toques = itensBloco(s).filter(it => (r.escolhas || {})[`${s.id}:${it.id}`]);
+      if (!cs.length && !temClass && !toques.length) return;
       L.push(`## ${s.titulo}${s.tipo === 'laboratorio' ? ' (evidências do laboratório)' : ''}`);
       cs.forEach(c => {
         const x = resp(s, c);
@@ -263,9 +312,16 @@
       });
       if (temClass) {
         const its = s.itens || [], rs = its.filter(it => r.escolhas[`${s.id}:${it.id}`]);
-        const certas = rs.filter(it => r.escolhas[`${s.id}:${it.id}`].primeira === it.certo).length;
+        const certas = rs.filter(it => !errou(it, r.escolhas[`${s.id}:${it.id}`])).length;
         L.push(`Exercício: ${certas} de ${its.length} certas na primeira escolha${rs.length < its.length ? ` (${its.length - rs.length} sem resposta)` : ''}.`);
-        rs.filter(it => r.escolhas[`${s.id}:${it.id}`].primeira !== it.certo).forEach(it => L.push(`  Errei: "${it.texto}"`));
+        rs.filter(it => errou(it, r.escolhas[`${s.id}:${it.id}`])).forEach(it => L.push(erroTxt(s, it)));
+      }
+      const palpites = toques.filter(it => it.palpite), perguntas = toques.filter(it => !it.palpite);
+      palpites.forEach(it => L.push(`Palpite (sem certo nem errado): "${it.texto}" — ${rotuloEscolha(s, it, r)}`));
+      if (perguntas.length) {
+        const erradas = perguntas.filter(it => errou(it, r.escolhas[`${s.id}:${it.id}`]));
+        L.push(`Perguntas de toque: ${perguntas.length - erradas.length} de ${perguntas.length} certas na primeira escolha.`);
+        erradas.forEach(it => L.push(erroTxt(s, it)));
       }
     });
     L.push('');
@@ -284,14 +340,21 @@
     L.push('Ajudas recebidas (pistas, IA, pessoas, fontes):');
     if ((r.ajudas || []).length) r.ajudas.forEach(a => L.push(`- ${fd(a.em)} · ${a.origem}${a.passo ? ' · ' + a.passo : ''}: ${a.texto}`)); else L.push('- nenhuma registrada');
     if ((r.transferencia || []).length) { L.push('Transferência:'); r.transferencia.forEach(t => L.push(`- ${fd(t.data)} · ${t.nivel}: ${t.tarefa}${t.evidencia ? ' — ' + t.evidencia : ''}`)); }
-    if ((r.revisoes || []).length) { L.push('Revisões feitas:'); r.revisoes.forEach(v => L.push(`- ${fd(v.data)} · ${v.resultado === 'retida' ? 'retida' : 'não retida'}${v.nota ? ' — ' + v.nota : ''}`)); }
+    if ((r.revisoes || []).length) { L.push('Revisões feitas:'); r.revisoes.forEach(v => { L.push(`- ${fd(v.data)} · ${v.resultado === 'retida' ? 'retida' : 'não retida'} (marcado pelo estudante)${v.nota ? ' — ' + v.nota : ''}`); if (v.resposta) L.push(`  Tarefa: ${v.tarefa}`, ...(v.previsao ? [`  Previsão, antes do resultado: ${v.previsao}`] : []), `  Resposta sem consulta: ${v.resposta}`); }); }
     if ((r.devolutivas || []).length) { L.push('Devolutivas anteriores:'); r.devolutivas.forEach(v => L.push(`- ${fd(v.data)}: ${v.texto}`)); }
     L.push('');
     L.push('Critérios: NA e D0–D5 por objetivo; D3 exige explicar, justificar e aplicar em situação inédita, sem ajuda relevante; um objetivo não compensa outro. Etapas feitas, tempo e acertos não são domínio.');
+    const crit = (p.objetivos || []).filter(o => o.criterio);
+    if (crit.length) {
+      L.push(`O que conta como ${p.metaDominio || 'D3'} em cada objetivo (proposta em teste; faltou algo ou houve erro crítico, ainda não chegou lá):`);
+      crit.forEach(o => L.push(`- ${o.id.toUpperCase()}: ${o.criterio}`, `  Erro crítico: ${o.critico}`, `  Ao avaliar: ${o.aplicar}`));
+    }
     L.push('Peço avaliação de cada objetivo com uma situação inédita, sem gabarito; aguarde minha resposta antes da correção.');
     L.push(`Pronto, estudei. ${p.codigo}.`);
     return L.join('\n');
   }
+
+  const rotuloEscolha = (s, it, r) => { const e = (r.escolhas || {})[`${s.id}:${it.id}`]; return e ? (opcoesDe(s, it).find(x => x[0] === e.primeira) || [])[1] || '' : ''; };
 
   // ---------------------------------------------------------------- interface
   function criar(ctx) {
@@ -302,7 +365,7 @@
     const fdh = iso => { if (!iso) return ''; const dt = new Date(iso); return isNaN(dt) ? ctx.fmtDate(String(iso).slice(0, 10)) : dt.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
     const novoId = pre => pre + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const passoDe = (p, id) => todosPassos(p).find(s => s.id === id) || null;
-    const ROT_ESTADO = { concluida: ['Concluída', 'es-b4'], disponivel: ['Disponível', 'pc-disp'], pendente: ['Pendente', 'pc-pend-b'] };
+    const ROT_ESTADO = { concluida: ['Concluída', 'es-b4'], disponivel: ['Disponível', 'pc-disp'], pendente: ['Bloqueada', 'pc-pend-b'], adiada: ['Prática pendente', 'es-b3'] };
     const estadoChip = e => { const x = ROT_ESTADO[e] || ROT_ESTADO.pendente; return `<span class="es-badge ${x[1]}">${x[0]}</span>`; };
     const objetivoTxt = (p, id) => ((p.objetivos || []).find(o => o.id === id) || {}).texto || id;
     if (typeof S.pcUn !== 'string') S.pcUn = '';
@@ -312,9 +375,31 @@
     const ativa = () => { const a = ctx.unidadeAtiva(); return porCod(a) || ctx.unidadeDoc(a) ? a : (LISTA[0] ? LISTA[0].codigo : ''); };
     const unAtual = () => (S.pcUn && (porCod(S.pcUn) || ctx.unidadeDoc(S.pcUn))) ? S.pcUn : ativa();
 
+    // O diagnóstico do módulo (app/diagnostico.js) vem antes da primeira etapa.
+    const diagPendente = p => !!(p && ctx.diagPendente && ctx.diagPendente(p));
+    // 24/12/2026: com mais de uma unidade no módulo, a seguinte abre quando a anterior termina (prática pendente não trava).
+    // A unidade em estudo e as de antes dela nunca ficam travadas. Devolve o código da unidade que falta, ou ''.
+    const terminou = p => { const r = leRegistro(S, p); return (p.passos || []).every(s => feito(r, s.id) || adiado(r, s.id)); };
+    function unidadeQueFalta(p) {
+      if (!p || p.codigo <= ativa()) return '';
+      const antes = LISTA.filter(x => x.codigo.slice(0, 3) === p.codigo.slice(0, 3) && x.codigo < p.codigo && x.codigo >= ativa());
+      const falta = antes.find(x => !terminou(x));
+      return falta ? falta.codigo : '';
+    }
+    const bloq = (p, r, s) => { const u = unidadeQueFalta(p); return u ? `unidade ${u}` : s && s.camada !== 'recuperacao' && diagPendente(p) ? 'Diagnóstico do módulo' : bloqueio(p, r, s); };
+    function abrirContinuar() {
+      const c = continuar(); S.tab = 'percurso'; S.pcUn = c.cod; S.pcPasso = '';
+      if (diagPendente(porCod(c.cod))) { ctx.abrirDiag(c.cod.slice(0, 3)); return; }
+      S.pcPasso = c.passo; ctx.save(); ctx.render(); g.scrollTo && g.scrollTo(0, 0);
+    }
     function continuar() {
-      const cod = ativa(), p = porCod(cod);
+      let cod = ativa(), p = porCod(cod);
       if (!p) return { cod, passo: '' };
+      // Piloto terminado: a trilha mostra a unidade seguinte, sem mudar a unidade ativa (que só avança no percurso oficial).
+      if (p.estado === 'piloto' && terminou(p)) {
+        const seg = LISTA.find(x => x.codigo > cod && x.codigo.slice(0, 3) === cod.slice(0, 3) && !terminou(x));
+        if (seg) { p = seg; cod = seg.codigo; }
+      }
       const r = leRegistro(S, p), prox = proximoPasso(p, r);
       return { cod, passo: prox ? prox.id : '' };
     }
@@ -325,12 +410,14 @@
       // Rascunho salvo sozinho enquanto o estudante escreve; vira "original" só ao tocar em Guardar.
       const ras = (reg.rascunhos || {})[k];
       if (!x || !x.original) return `<div class="pc-campo"><label class="es-label" for="${esc(idc)}">${esc(c.rotulo)}${opc}</label>
-        <textarea class="es-input" rows="3" id="${esc(idc)}" data-es="pc-rascunho" data-v="${esc(k)}">${ras && ras.texto ? esc(ras.texto) : ''}</textarea>
-        <div class="es-row"><button class="es-btn es-primary es-sm" data-es="pc-guardar" data-v="${esc(k)}">Guardar resposta</button><small class="es-muted pc-rasc" aria-live="polite">${ras && ras.texto ? 'Rascunho salvo neste aparelho.' : 'O rascunho é salvo sozinho enquanto você escreve.'}</small></div></div>`;
+        ${c.inicio ? `<p class="es-text pc-inicio" id="${esc(idc)}-i">${esc(c.inicio)}…</p>` : ''}
+        <textarea class="es-input" rows="3" id="${esc(idc)}"${c.inicio ? ` aria-describedby="${esc(idc)}-i" placeholder="continue a frase"` : ''} data-es="pc-rascunho" data-v="${esc(k)}">${ras && ras.texto ? esc(ras.texto) : ''}</textarea>
+        <div class="es-row"><button class="es-btn es-primary es-sm" data-es="pc-guardar" data-v="${esc(k)}">Confirmar resposta</button><small class="es-muted pc-rasc" aria-live="polite">${ras && ras.texto ? 'Rascunho salvo automaticamente.' : 'O rascunho é salvo automaticamente.'}</small></div></div>`;
       const cs = Array.isArray(x.correcoes) ? x.correcoes : [], ult = cs[cs.length - 1];
       return `<div class="pc-campo"><b class="pc-rot">${esc(c.rotulo)}</b>${opc}
         <div class="pc-orig"><small>Resposta original · ${esc(fdh(x.original.em))}</small><span>${esc(x.original.texto)}</span></div>
         ${cs.length ? `<details class="es-details"><summary>Correções (${cs.length})</summary><ul class="es-links">${cs.map(k2 => `<li><span>${esc(fdh(k2.em))} — ${esc(k2.texto)}</span></li>`).join('')}</ul></details>` : ''}
+        ${c.exemplo ? `<details class="es-details pc-exemplo"><summary>Comparar com um exemplo</summary><p class="es-text">${esc(c.exemplo)}</p><p class="es-muted">É só um jeito possível. O seu pode ser diferente e estar certo.</p></details>` : ''}
         <details class="es-details"><summary>Corrigir ou completar</summary><p class="es-muted">A resposta original continua guardada.</p>
           <textarea class="es-input" rows="3" id="${esc(idc)}">${esc(ult ? ult.texto : x.original.texto)}</textarea>
           <button class="es-btn es-ghost es-sm" data-es="pc-corrigir" data-v="${esc(k)}">Guardar correção</button></details></div>`;
@@ -349,47 +436,66 @@
       return `<dl class="pc-ficha">${linha('Objetivo', s.objetivo)}${linha('Duração', s.duracao + ' min')}${linha('Recurso', s.recurso)}${linha('Ferramenta', s.ferramenta)}${linha('Evidência', s.evidencia)}
         ${(s.objetivos || []).length ? linha('Objetivos da unidade', s.objetivos.map(o => objetivoTxt(p, o)).join(' · ')) : ''}</dl>`;
     }
+    // Uma pergunta de toque: a primeira escolha fica guardada e o retorno aparece na hora (ou no fim, se a etapa pedir).
+    // Errou com 3 opções ou mais: tenta mais uma vez antes de ver a explicação.
+    function viewItem(s, r, it, opcoes, mostra, travado) {
+      const e = r.escolhas[`${s.id}:${it.id}`], outra = mostra && podeTentar(s, it, e), fim = e && !outra;
+      const marca = v => !e ? '' : !mostra || it.palpite ? (v === e.primeira ? ' pc-escolhida' : '') : v === it.certo && fim ? ' pc-certa' : v === e.primeira || v === e.segunda ? ' pc-errada' : '';
+      const ok = e && (!errou(it, e) || e.segunda === it.certo);
+      const volta = !e ? '' : !mostra ? '<p class="es-muted">Escolha guardada. O retorno aparece depois da última frase.</p>'
+        : outra ? `<p class="es-text pc-volta pc-volta-nao">Ainda não é essa. ${it.dica ? 'Pista: ' + esc(it.dica) : 'Compare as outras opções.'} Tente mais uma vez.</p>`
+          : it.palpite ? `<p class="es-text pc-volta">${esc(it.exp)}</p>`
+            : `<p class="es-text pc-volta ${ok ? 'pc-volta-ok' : 'pc-volta-nao'}">${ok ? '<span aria-hidden="true">✓ </span><span class="up-so-leitor">Certo. </span>' : '<span class="up-so-leitor">Não foi dessa vez. </span>'}${esc(it.exp || '')}</p>`;
+      return `<div class="pc-item"><p class="es-text">${esc(it.texto)}</p><div class="es-row">${opcoes.map(([v, l]) =>
+        `<button class="es-btn es-ghost es-sm${marca(v)}" data-es="pc-escolher" data-v="${esc(s.id + ':' + it.id)}" data-o="${esc(v)}" ${travado || fim || (e && (v === e.primeira || !mostra)) ? 'disabled' : ''} aria-pressed="${e && (v === e.primeira || v === e.segunda) ? 'true' : 'false'}">${esc(l)}</button>`).join('')}</div>
+        <div role="status">${volta}</div></div>`;
+    }
     function viewClassificar(p, s) {
-      const r = leRegistro(S, p), its = s.itens || [];
-      const todas = its.every(it => r.escolhas[`${s.id}:${it.id}`]);
+      // "depois": frase com opções próprias, que só aparece quando as primeiras já foram respondidas.
+      const r = leRegistro(S, p), its = s.itens || [], base = its.filter(it => !it.depois), extra = its.filter(it => it.depois);
+      const todas = base.every(it => r.escolhas[`${s.id}:${it.id}`]), tudo = todas && extra.every(it => itemPronto(r, s, it));
       // Com "retornoAoFinal", o retorno só aparece depois das seis respostas; com campos, as justificativas vêm antes.
       const mostra = !s.retornoAoFinal || todas;
       const travado = (s.campos || []).some(c => !c.opcional && !(r.respostas[`${s.id}:${c.id}`] || {}).original);
       return `${(s.campos || []).map(c => viewCampo(p, s, c)).join('')}
         ${travado ? '<p class="es-muted pc-aviso">Guarde suas justificativas para liberar as escolhas.</p>' : ''}
-        <div class="pc-class">${its.map(it => {
-        const e = r.escolhas[`${s.id}:${it.id}`];
-        return `<div class="pc-item"><p class="es-text">${esc(it.texto)}</p><div class="es-row">${(s.opcoes || []).map(([v, l]) => {
-          const cls = !e ? '' : !mostra ? (v === e.primeira ? ' pc-escolhida' : '') : v === it.certo ? ' pc-certa' : v === e.primeira ? ' pc-errada' : '';
-          return `<button class="es-btn es-ghost es-sm${cls}" data-es="pc-escolher" data-v="${esc(s.id + ':' + it.id)}" data-o="${esc(v)}" ${e || travado ? 'disabled' : ''} aria-pressed="${e && v === e.primeira ? 'true' : 'false'}">${esc(l)}</button>`; }).join('')}</div>
-          ${e && mostra ? `<p class="es-muted">${e.primeira === it.certo ? 'Certo.' : 'Não foi dessa vez.'} ${esc(it.exp || '')}</p>` : e ? '<p class="es-muted">Escolha guardada. O retorno aparece depois da última frase.</p>' : ''}</div>`;
-      }).join('')}</div>
-        ${todas && s.depois ? `<p class="es-text pc-depois">${esc(s.depois)}</p>${(s.camposDepois || []).map(c => viewCampo(p, s, c)).join('')}` : ''}`;
+        <div class="pc-class">${base.map(it => viewItem(s, r, it, opcoesDe(s, it), mostra, travado)).join('')}</div>
+        ${todas && extra.length ? `<div class="pc-class pc-toque pc-extra">${extra.map(it => viewItem(s, r, it, opcoesDe(s, it), true, false)).join('')}</div>` : ''}
+        ${tudo && s.depois ? `<p class="es-text pc-depois">${esc(s.depois)}</p>` : ''}${tudo ? (s.camposDepois || []).map(c => viewCampo(p, s, c)).join('') : ''}`;
     }
     // Blocos progressivos: abre um por vez; o próximo só aparece depois de responder a pergunta do bloco atual.
+    const figura = x => x.figura && g.UPFiguras ? g.UPFiguras.html(x.figura) : '';
+    const naUltimaParte = (s, r) => !(s.blocos || []).length || (+(r.blocos || {})[s.id] || 0) >= s.blocos.length - 1;
     function viewBlocos(p, s) {
       const r = leRegistro(S, p), bl = s.blocos || [], n = Math.min(Math.max(0, +(r.blocos || {})[s.id] || 0), bl.length - 1);
-      const pronto = b => (b.campos || []).filter(c => !c.opcional).every(c => (r.respostas[`${s.id}:${c.id}`] || {}).original);
-      return `<div class="pc-blocos"><p class="es-muted">Bloco ${n + 1} de ${bl.length}</p>${bl.slice(0, n + 1).map((b, i) => `<section class="pc-bloco-aula${i < n ? ' pc-bloco-lido' : ''}" aria-label="${esc(b.titulo)}">
+      const pronto = b => (b.campos || []).filter(c => !c.opcional).every(c => (r.respostas[`${s.id}:${c.id}`] || {}).original) && (b.itens || []).every(it => itemPronto(r, s, it));
+      return `<div class="pc-blocos"><p class="es-muted">Parte ${n + 1} de ${bl.length}</p>${bl.slice(0, n + 1).map((b, i) => `<section class="pc-bloco-aula${i < n ? ' pc-bloco-lido' : ''}" aria-label="${esc(b.titulo)}">
           ${i < n ? `<details class="es-details"><summary>${esc(b.titulo)} · lido</summary>` : `<h3 class="es-h3">${esc(b.titulo)}</h3>`}
-          ${b.texto.map(x => `<p class="es-text">${marcar(esc, x)}</p>`).join('')}
+          ${b.texto.map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
+          ${figura(b)}
+          ${(b.retornoDepois ? [] : b.textoDepois || []).map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
+          ${(b.itens || []).length ? `<div class="pc-class pc-toque">${b.itens.map(it => viewItem(s, r, it, it.opcoes, true, false)).join('')}</div>` : ''}
+          ${(b.retornoDepois && pronto(b) ? b.textoDepois || [] : []).map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
+          ${b.contraste && pronto(b) ? `<div class="pc-contraste"><p class="es-text"><b><span aria-hidden="true">✓ </span>É ${esc(b.contraste.ideia)}:</b> ${esc(b.contraste.sim)}</p><p class="es-text"><b><span aria-hidden="true">✗ </span>Não é:</b> ${esc(b.contraste.nao)}</p><p class="es-muted">${esc(b.contraste.porque)}</p></div>` : ''}
           ${(b.campos || []).map(c => viewCampo(p, s, c)).join('')}${i < n ? '</details>' : ''}</section>`).join('')}
-        ${n < bl.length - 1 ? (pronto(bl[n]) ? `<button class="es-btn es-primary es-full" data-es="pc-bloco" data-v="${esc(s.id)}">Próximo bloco: ${esc(bl[n + 1].titulo)}</button>` : '<p class="es-muted">Guarde a resposta deste bloco para abrir o próximo.</p>') : '<p class="es-muted">Último bloco. Agora faça o registro final da etapa.</p>'}</div>`;
+        ${n < bl.length - 1 ? (pronto(bl[n]) ? `<button class="es-btn es-primary es-full" data-es="pc-bloco" data-v="${esc(s.id)}">Continuar: ${esc(bl[n + 1].titulo)}</button>` : '<p class="es-muted">Responda para abrir a próxima parte.</p>') : (s.campos || []).length ? '<p class="es-muted">Última parte. Falta só a pergunta final.</p>' : ''}</div>`;
     }
-    function viewConsulta(s) {
-      if (!(s.consulta || []).length) return '';
-      return `<div class="pc-bloco pc-consulta"><b>Para consultar</b><p class="es-muted">Use depois da primeira tentativa. Funciona sem internet.</p>${s.consulta.map(c => `<details class="es-details"><summary>${esc(c.titulo)}</summary>
+    // Antes da última parte da aula aparece só o que é marcado "sempre" (as palavras da unidade); o resto vem no fim.
+    function viewConsulta(p, s, tudo) {
+      const lista = (s.consulta || []).filter(c => tudo || c.sempre);
+      if (!lista.length) return '';
+      return `<div class="pc-bloco pc-consulta"><b>Para consultar</b><p class="es-muted">Funciona sem internet.</p>${lista.map(c => `<details class="es-details"><summary>${esc(c.titulo)}</summary>
         ${(c.fluxo || []).length ? `<ul class="pc-fluxo">${c.fluxo.map(([a, b]) => `<li><span>${esc(a)}</span> <b aria-label="leva a">→</b> <span>${esc(b)}</span></li>`).join('')}</ul>` : ''}
-        ${(c.texto || []).map(x => `<p class="es-text">${marcar(esc, x)}</p>`).join('')}
+        ${(c.texto || []).map(x => `<p class="es-text">${marcar(esc, x, p.termos)}</p>`).join('')}
         ${c.tabela ? `<div class="pc-tab-wrap"><table class="pc-tab"><thead><tr>${c.tabela.cab.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.tabela.linhas.map(l => `<tr>${l.map((x, i) => `<td data-rot="${esc(c.tabela.cab[i])}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</details>`).join('')}</div>`;
     }
     // Pistas graduais do próprio app (texto fixo, sem IA). Cada pista aberta vira uma ajuda registrada.
     function viewPistas(p, s) {
       if (s.tipo === 'avaliacao' || !(s.pistas || []).length) return '';
       const n = Math.min(+(leRegistro(S, p).pistas || {})[s.id] || 0, s.pistas.length);
-      return `<div class="pc-bloco pc-pistas"><b>Pistas graduais</b><p class="es-muted">Tente antes. Cada pista aberta fica registrada como ajuda (isso não apaga sua resposta).</p>
+      return `<div class="pc-bloco pc-pistas"><b>Precisa de uma dica?</b><p class="es-muted">Tente primeiro. Cada dica aberta fica anotada como ajuda.</p>
         ${n ? `<ol class="es-ol">${s.pistas.slice(0, n).map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-        ${n < s.pistas.length ? `<button class="es-btn es-ghost es-sm" data-es="pc-pista" data-v="${esc(s.id)}">Mostrar pista ${n + 1} de ${s.pistas.length}</button>` : '<p class="es-muted">Sem mais pistas. Use a recuperação ou registre a dúvida.</p>'}</div>`;
+        ${n < s.pistas.length ? `<button class="es-btn es-ghost es-sm" data-es="pc-pista" data-v="${esc(s.id)}">Ver dica ${n + 1} de ${s.pistas.length}</button>` : '<p class="es-muted">Não há mais dicas. Se ainda estiver difícil, use os reforços da trilha.</p>'}</div>`;
     }
     // Pedido de tutoria para o Q (modo IA, quando o estudante o configurou). O texto vai para a área de transferência;
     // o Q mostra o que será enviado antes de enviar. Nenhuma resposta ou registro do estudante entra sozinho.
@@ -436,13 +542,37 @@
           <button class="es-btn ${r.devolutivas.length ? 'es-primary' : 'es-ghost'} es-full" data-es="pc-seguir" data-v="${esc(prox)}">Seguir para ${esc(prox)}</button>` : ''}</div>
         <p class="es-muted">${esc(doc ? doc.titulo : '')}: domínio, retenção e transferência ficam em Acompanhamento, na trilha.</p>`;
     }
+    // O que eu pensava, o que observei: respostas de etapas anteriores, para comparar com o que se conclui agora.
+    function viewRelembrar(p, s, r) {
+      if (!(s.relembrar || []).length) return '';
+      return `<div class="pc-bloco pc-relembrar"><b>Antes de escrever, compare</b><dl class="pc-ficha">${s.relembrar.map(x => {
+        const [sid, cid] = x.de.split(':'), sx = passoDe(p, sid), it = sx && itensDe(sx).find(k => k.id === cid), rr = r.respostas[x.de];
+        const t = it ? rotuloEscolha(sx, it, r) : rr && rr.original ? rr.original.texto : '';
+        return `<div><dt>${esc(x.rotulo)}</dt><dd>${esc(t || (adiado(r, sid) ? 'Prática pendente: ainda sem registro. Você pode usar o caso da aula e dizer que os dados são do exemplo.' : 'Sem registro.'))}</dd></div>`; }).join('')}</dl></div>`;
+    }
+    // Uma pergunta curta conforme o diagnóstico: com 1 acerto, outro exemplo; com 2, um desafio. Não trava nada.
+    function viewSondagem(p, r) {
+      const d = p.sondagem && ctx.diagUnidade ? ctx.diagUnidade(p.codigo) : null; if (!d || !d.certas) return '';
+      const k = d.certas >= d.total && !d.inseguro ? 'dois' : 'um', it = Object.assign({ id: k }, p.sondagem[k]);
+      return `<div class="es-card pc-sondagem"><b>${k === 'dois' ? 'Um desafio antes de começar' : 'Mais um exemplo antes de começar'}</b><p class="es-muted">Opcional. Você pode pular.</p><div class="pc-toque">${viewItem({ id: SONDA }, r, it, it.opcoes, true, false)}</div></div>`;
+    }
+    // Sem copo, lápis ou régua: segue o estudo e a prática fica pendente (nunca vira "feita" sozinha).
+    function viewAdiar(s, r) {
+      if (!s.adiavel || feito(r, s.id)) return '';
+      return adiado(r, s.id) ? `<div class="pc-bloco pc-adiada"><b>Prática pendente</b><p class="es-text">Você pode seguir estudando. Quando tiver os materiais, volte aqui e faça a experiência.</p>
+          <details class="es-details"><summary>O professor aceitou outra atividade no lugar</summary><textarea class="es-input" rows="2" id="pc-alt-${esc(s.id)}" aria-label="Que atividade foi aceita"></textarea>
+          <button class="es-btn es-ghost es-sm" data-es="pc-alternativa" data-v="${esc(s.id)}">Registrar atividade aceita</button></details></div>`
+        : `<div class="pc-bloco"><button class="es-btn es-ghost es-full" data-es="pc-adiar" data-v="${esc(s.id)}">Estou sem os materiais. Continuar e fazer depois</button></div>`;
+    }
     function viewPasso(p, s) {
       const cod = p.codigo, r = leRegistro(S, p), todos = p.passos || [], i = todos.findIndex(x => x.id === s.id);
+      const cartoes = (s.materiais || []).map(x => viewMaterial(materialDe(x, ctx.catalogo()))).join('');
+      const mats = !cartoes ? '' : (s.materiais || []).every(m => m.opcional) ? `<details class="es-details pc-opcionais"><summary>Quer ir além? ${s.materiais.length} materiais opcionais</summary><div class="pc-mats">${cartoes}</div></details>` : `<div class="pc-mats">${cartoes}</div>`;
       const pm = Number.isInteger(s.posicaoMateriais) ? s.posicaoMateriais : 1;
       const corpo = s.tipo === 'classificar' ? viewClassificar(p, s)
         : s.tipo === 'avaliacao' ? viewAvaliacao(p)
-        : (s.tipo === 'fontes' ? (s.campos || []).slice(0, pm).map(c => viewCampo(p, s, c)).join('') + `<div class="pc-mats">${(s.materiais || []).map(x => viewMaterial(materialDe(x, ctx.catalogo()))).join('')}</div>` + (s.campos || []).slice(pm).map(c => viewCampo(p, s, c)).join('')
-          : ((s.blocos || []).length ? viewBlocos(p, s) : '') + (s.campos || []).map(c => viewCampo(p, s, c)).join(''));
+        : (s.tipo === 'fontes' ? figura(s) + (s.campos || []).slice(0, pm).map(c => viewCampo(p, s, c)).join('') + mats + (s.campos || []).slice(pm).map(c => viewCampo(p, s, c)).join('')
+          : ((s.blocos || []).length ? viewBlocos(p, s) : '') + (naUltimaParte(s, r) ? (s.campos || []).map(c => viewCampo(p, s, c)).join('') : ''));
       const lab = s.tipo === 'laboratorio';
       const respondeuTudo = obrigatorios(s).every(c => (r.respostas[`${s.id}:${c.id}`] || {}).original);
       const nConc = todos.filter(x => feito(r, x.id)).length, est = s.camada === 'principal' ? (estadosEtapas(p, r).find(x => x.id === s.id) || {}).estado : (feito(r, s.id) ? 'concluida' : 'disponivel');
@@ -450,26 +580,28 @@
       return `<div class="tl-barra"><button class="tl-x" data-es="pc-voltar" aria-label="Voltar à trilha">←</button>
           <div class="tl-prog" role="progressbar" aria-label="Etapas concluídas" aria-valuemin="0" aria-valuemax="${todos.length}" aria-valuenow="${nConc}"><i style="width:${todos.length ? Math.round(nConc / todos.length * 100) : 0}%"></i></div>
           <small class="pc-conc">${nConc} de ${todos.length} concluídas</small></div>
-        <div class="es-card pc-passo"><div class="es-row es-between"><span class="es-tag pc-pos">${esc(posTxt)}</span>${estadoChip(est)}</div>
-          <small class="es-muted">${esc(cod)}${p.estado === 'piloto' ? ' · piloto' : ''} · ${esc(s.id)}</small>
+        <div class="es-card pc-passo" data-passo="${esc(s.id)}"><div class="es-row es-between"><span class="es-tag pc-pos">${esc(posTxt)}</span>${estadoChip(est)}</div>
+          <small class="es-muted">${esc(cod)}${p.estado === 'piloto' ? ' · piloto' : ''}</small>
           <h2 class="es-h3">${esc(s.titulo)}</h2>
           ${s.provisorio ? '<p class="es-muted pc-aviso">Texto provisório do piloto: será substituído depois da curadoria.</p>' : ''}
           <p class="es-text pc-instr">${esc(s.instrucao)}</p>
           ${lab && s.semIA ? `<p class="es-text pc-semia">${esc(s.semIA)}</p>` : ''}
           ${(s.pontos || []).length ? `<ol class="es-ol">${s.pontos.map(t => `<li>${marcar(esc, t)}</li>`).join('')}</ol>` : ''}
-          ${s.tipo !== 'avaliacao' && ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Perguntar sobre esta etapa</button>' : ''}
-          <details class="es-details"><summary>Objetivo, tempo, recurso e evidência</summary>${viewFicha(p, s)}</details></div>
-        <div class="es-card">${corpo}
+          <details class="es-details"><summary>Sobre esta etapa</summary>${viewFicha(p, s)}</details></div>
+        ${i === 0 && !feito(r, s.id) ? viewSondagem(p, r) : ''}
+        <div class="es-card">${viewRelembrar(p, s, r)}${corpo}
+          ${lab ? viewAdiar(s, r) : ''}
           ${lab && s.modelo ? (respondeuTudo ? `<details class="es-details"><summary>Conferir com uma resposta-modelo</summary><p class="es-text">${esc(s.modelo)}</p><p class="es-muted">Compare e registre a revisão em "Corrigir ou completar". A original fica guardada.</p></details>` : '<p class="es-muted">A resposta-modelo aparece depois que você guardar todas as partes.</p>') : ''}
           ${s.debate ? `<div class="pc-bloco"><b>Debate opcional com o QUANTUM</b><p class="es-muted">Peça ao QUANTUM uma objeção à sua síntese e registre o que mudou em "Recebi ajuda". Sem IA, escreva você mesmo a melhor objeção no campo de debate.</p>${ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Abrir o QUANTUM</button>' : '<p class="es-muted">O QUANTUM não está disponível neste aparelho agora.</p>'}</div>` : ''}
-          ${viewConsulta(s)}
+          ${viewConsulta(p, s, naUltimaParte(s, r) || !itensBloco(s).length)}
           ${viewPistas(p, s)}
-          ${s.tipo !== 'avaliacao' && (s.pistas || []).length && ctx.temQ() ? `<details class="es-details pc-tutor"><summary>Pedir ajuda ao QUANTUM (IA, se configurada)</summary>
+          ${s.tipo !== 'avaliacao' && (s.pistas || []).length && ctx.temQ() ? `<details class="es-details pc-tutor"><summary>Preciso de mais ajuda (QUANTUM)</summary>
             <p class="es-muted">Copia um pedido de tutoria (uma pergunta por vez, sem resposta pronta) e abre o QUANTUM. Você escolhe o que colar da sua tentativa; ele mostra tudo antes de enviar. Depois registre a ajuda em "Recebi ajuda".</p>
             <button class="es-btn es-ghost es-sm" data-es="pc-pedido-q" data-v="${esc(s.id)}">Copiar pedido e abrir o QUANTUM</button></details>` : ''}
           ${s.tipo === 'avaliacao' ? '<p class="es-muted pc-aviso">Avaliação independente: aqui não há pistas nem tutoria. Responda ao professor só com suas palavras; se receber ajuda, registre-a.</p>' : ''}
+          ${s.tipo !== 'avaliacao' && !(s.pistas || []).length && ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Preciso de ajuda</button>' : ''}
           ${s.tipo !== 'avaliacao' ? viewAjudas(p, s) : ''}</div>
-        <div class="es-row pc-acoes">${feito(r, s.id) ? `<button class="es-btn es-ghost" data-es="pc-desfeito" data-v="${esc(s.id)}">Desmarcar</button>` : `<button class="es-btn es-primary" data-es="pc-feito" data-v="${esc(s.id)}">Marcar etapa como feita</button>`}
+        <div class="es-row pc-acoes">${feito(r, s.id) ? `<button class="es-btn es-ghost" data-es="pc-desfeito" data-v="${esc(s.id)}">Desmarcar</button>` : !naUltimaParte(s, r) ? '' : `<button class="es-btn es-primary" data-es="pc-feito" data-v="${esc(s.id)}">Concluir etapa</button>`}
           <button class="es-btn es-ghost" data-es="pc-voltar">Voltar à trilha</button></div>`;
     }
     function viewAcompanhamento(p) {
@@ -489,25 +621,25 @@
             <label class="es-check"><input type="checkbox" id="pc-av-c-${esc(o.id)}"> Houve erro crítico</label>
             <button class="es-btn es-primary es-full" data-es="pc-avaliar" data-v="${esc(o.id)}" data-u="${esc(cod)}">Registrar</button></details></div>`;
       }).join('');
-      const tarefaRev = un.proxima && (p.revisoesTarefas || [])[Math.min(un.passoRev || 0, (p.revisoesTarefas || []).length - 1)];
+      const tarefaRev = tarefaDaRevisao(p, un), prev = tarefaRev && tarefaRev.depois ? previsaoDe(un) : null, primeira = !!tarefaRev && !!tarefaRev.depois && !prev;
       const rev = un.conclusao ? `<p class="es-text">Conclusão registrada em <b>${esc(ctx.fmtDate(un.conclusao.data))}</b>.${un.proxima ? ` Próxima revisão: <b>${esc(ctx.fmtDate(un.proxima))}</b>${un.proxima <= ctx.today() ? ' (é hoje ou já passou)' : ''}.` : ' Ciclo de revisões cumprido.'}</p>
-          ${tarefaRev ? `<div class="pc-bloco pc-rev-tarefa"><b>Tarefa desta revisão (sem consulta)</b><p class="es-text">${esc(tarefaRev.tarefa)}</p><p class="es-muted">Responda antes de consultar. Depois confira na aula, registre o resultado abaixo e, se falhar, faça a recuperação indicada. Não marque como feita uma revisão só agendada.</p></div>` : ''}
-          ${(un.revisoes || []).length ? `<ul class="es-links">${un.revisoes.map(v => `<li><span>${esc(ctx.fmtDate(v.data))} · ${v.resultado === 'retida' ? 'retida' : 'não retida'}${v.nota ? ' — ' + esc(v.nota) : ''}</span></li>`).join('')}</ul>` : ''}
-          ${un.proxima ? `<input class="es-input" type="date" id="pc-rv-d" value="${ctx.today()}" aria-label="Data real da revisão"><input class="es-input" id="pc-rv-n" placeholder="Observação (opcional)" aria-label="Observação">
-            <div class="es-grade es-grade2"><button class="es-btn es-bad" data-es="pc-revisao" data-v="falha" data-u="${esc(cod)}">Não retive</button><button class="es-btn es-good" data-es="pc-revisao" data-v="retida" data-u="${esc(cod)}">Retive</button></div>` : ''}`
+          ${tarefaRev ? `<div class="pc-bloco pc-rev-tarefa"><b>Tarefa desta revisão (sem consulta)</b><p class="es-text">${esc(tarefaRev.tarefa)}</p>${prev ? `<div class="pc-orig"><small>Sua previsão · ${esc(fdh(prev.em))}</small><span>${esc(prev.resposta)}</span></div><p class="es-text pc-rev-depois">${esc(tarefaRev.depois)}</p>` : ''}<p class="es-muted">${primeira ? 'Esta revisão tem duas partes. O resultado aparece depois que você guardar esta resposta. ' : ''}Responda antes de consultar. Depois confira na aula, registre o resultado abaixo e, se falhar, faça a recuperação indicada. Não marque como feita uma revisão só agendada.</p></div>` : ''}
+          ${(un.revisoes || []).length ? `<ul class="es-links">${un.revisoes.map(v => `<li><span>${esc(ctx.fmtDate(v.data))} · ${v.resultado === 'retida' ? 'retida' : 'não retida'}${v.nota ? ' — ' + esc(v.nota) : ''}${v.previsao ? `<br>Previsão: ${esc(v.previsao)}` : ''}${v.resposta ? `<br>Resposta: ${esc(v.resposta)}` : ''}</span></li>`).join('')}</ul>` : ''}
+          ${un.proxima ? `${tarefaRev ? `<textarea class="es-input" rows="3" id="pc-rv-r" placeholder="Sua resposta, sem consultar. Se não lembrar, escreva: não lembrei." aria-label="Sua resposta à tarefa da revisão"></textarea>` : ''}${primeira ? `<button class="es-btn es-primary es-full" data-es="pc-rev-prever" data-u="${esc(cod)}">Guardar e ver o resultado</button>` : `<input class="es-input" type="date" id="pc-rv-d" value="${ctx.today()}" aria-label="Data real da revisão"><input class="es-input" id="pc-rv-n" placeholder="Observação (opcional)" aria-label="Observação">
+            <div class="es-grade es-grade2"><button class="es-btn es-bad" data-es="pc-revisao" data-v="falha" data-u="${esc(cod)}">Não retive</button><button class="es-btn es-good" data-es="pc-revisao" data-v="retida" data-u="${esc(cod)}">Retive</button></div>`}` : ''}`
         : `<p class="es-muted">Sem conclusão registrada. As revisões começam a partir da data da conclusão.</p>`;
       const blocoPiloto = antigos.length ? `<details class="es-details pc-piloto-antigo"><summary>Registros de piloto guardados (${antigos.length})</summary>
           <p class="es-muted">Ficam separados${piloto ? ' desta versão do piloto' : ' do percurso oficial'}: não contam para conclusão, domínio, revisões nem transferência. Nada foi apagado.</p>
           <ul class="es-links">${antigos.map(x => `<li><span><b>Piloto ${esc(x.versao)}</b> · ${x.etapas} etapa(s) feita(s) · ${x.respostas} resposta(s) · ${x.avaliacoes} avaliação(ões) · ${x.devolutivas} devolutiva(s) · ${x.transferencias} transferência(s)${x.conclusao ? ' · conclusão ' + esc(ctx.fmtDate(x.conclusao)) : ''}</span></li>`).join('')}</ul></details>` : '';
-      return `<div class="es-card pc-acomp"><h2 class="es-h2">Acompanhamento · ${esc(cod)}${piloto ? ' <span class="es-badge">Piloto</span>' : ''}</h2>
+      return `<div class="es-card pc-acomp" data-cod="${esc(cod)}"><h2 class="es-h2">Acompanhamento · ${esc(cod)}${piloto ? ' <span class="es-badge">Piloto</span>' : ''}</h2>
         <p class="es-muted">Conclusão, domínio, retenção e transferência são registros separados. Etapas feitas não são domínio.</p>
-        ${piloto ? `<p class="es-text pc-aviso">Piloto v${esc(String(p.versao))}: estes registros são de teste e ficam separados. Quando o conteúdo aprovado entrar, o percurso oficial começa do zero e este piloto continua guardado.</p>` : ''}
+        ${piloto ? `<p class="es-text pc-aviso">Piloto ${esc(p.rotulo || 'v' + p.versao)}: estes registros são de teste e ficam separados. Quando o conteúdo aprovado entrar, o percurso oficial começa do zero e este piloto continua guardado.</p>` : ''}
         ${blocoPiloto}
         <details class="es-details"><summary>Conclusão · ${nf} de ${ps.length} etapas</summary>
           <p class="es-muted">Concluir a unidade é um registro administrativo. Ele agenda as revisões; não declara domínio.</p>
           ${un.conclusao ? '' : `<input class="es-input" type="date" id="pc-cc-d" value="${ctx.today()}" aria-label="Data da conclusão"><button class="es-btn es-ghost es-full" data-es="pc-concluir" data-u="${esc(cod)}">Registrar conclusão da unidade</button>`}</details>
         <details class="es-details"><summary>Domínio por objetivo (NA, D0–D5)</summary><p class="es-muted">Meta ${esc(p.metaDominio || 'D3')} em cada objetivo, em tarefa inédita feita sem ajuda relevante.</p>${objs}</details>
-        <details class="es-details"><summary>Retenção (revisões em ${iv.join(', ')} dias)</summary>${rev}
+        <details class="es-details pc-retencao"><summary>Retenção (revisões em ${iv.join(', ')} dias)</summary>${rev}
           <p class="es-muted">Ajuste os intervalos (em dias) conforme a dificuldade e a retenção observada.</p>
           <div class="pc-iv">${iv.map((n, k) => `<input class="es-input" type="number" min="1" max="365" id="pc-iv-${k}" value="${n}" aria-label="Revisão ${k + 1} (dias)">`).join('')}</div>
           <button class="es-btn es-ghost es-sm" data-es="pc-intervalos" data-u="${esc(cod)}">Salvar intervalos</button></details>
@@ -520,60 +652,91 @@
           <button class="es-btn es-ghost es-sm" data-es="pc-transfer" data-u="${esc(cod)}">Registrar transferência</button></details></div>`;
     }
     function viewLaboratorio() {
-      const labs = LISTA.flatMap(p => todosPassos(p).filter(s => s.tipo === 'laboratorio').map(s => ({ p, s })));
+      const labs = LISTA.filter(p => !unidadeQueFalta(p)).flatMap(p => todosPassos(p).filter(s => s.tipo === 'laboratorio').map(s => ({ p, s })));
       const atividades = ctx.catalogo().filter(m => m.tipo === 'Atividade' && m.estado !== 'arquivado');
       const atuais = [ativa()];
       const doModulo = atividades.filter(m => (m.destinos || []).some(d => atuais.includes(d[0])));
       return `<div class="es-card pc-lab"><h2 class="es-h2">Laboratório · M01</h2>
         <p class="es-muted">Experimentos por unidade. Cada um diz se reaproveita, adapta, integra ou cria a ferramenta, e tem alternativa manual sem IA.</p>
-        <div class="es-mini">${labs.map(({ p, s }) => { const r = leRegistro(S, p); return `<button class="es-urow" data-es="pc-abrir" data-v="${esc(p.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(p.codigo)} · ${esc(s.titulo)}</b><small>${s.duracao} min · ${esc({ criar: 'ferramenta criada', reusar: 'reaproveitada', adaptar: 'adaptada', integrar: 'integrada' }[s.origem] || 'ferramenta')} · sem IA</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${feito(r, s.id) ? 'Feito' : 'A fazer'}</span></button>`; }).join('') || '<p class="es-muted">Nenhum experimento cadastrado.</p>'}
+        <div class="es-mini">${labs.map(({ p, s }) => { const r = leRegistro(S, p), bl = bloq(p, r, s); return `<button class="es-urow"${bl ? ' aria-disabled="true"' : ''} data-es="pc-abrir" data-v="${esc(p.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(p.codigo)} · ${esc(s.titulo)}</b><small>${s.duracao} min · ${esc({ criar: 'ferramenta criada', reusar: 'reaproveitada', adaptar: 'adaptada', integrar: 'integrada' }[s.origem] || 'ferramenta')} · sem IA</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${bl ? '🔒 Bloqueado' : feito(r, s.id) ? 'Feito' : 'A fazer'}</span></button>`; }).join('') || '<p class="es-muted">Nenhum experimento cadastrado.</p>'}
         ${doModulo.map(m => `<button class="es-urow" data-es="exsub" data-v="atividades"><div><b>${esc((m.destinos[0] || [''])[0])} · ${esc(m.titulo)}</b><small>Atividade reaproveitada da Biblioteca${m.alternativaManual ? ' · tem alternativa em papel' : ''}</small></div><span class="es-badge">${esc((S.mat[m.id] && S.mat[m.id].status) || 'Quero ver')}</span></button>`).join('')}</div></div>`;
     }
-    function viewTrilha() {
-      const mod = ctx.modulo(), cod0 = unAtual(), c = continuar();
+    // 23/12/2026 (opção A, escolhida pelo Flavio): a Universidade abre direto no caminho das etapas. O destaque, com o
+    // botão Continuar, e a parte "Mais" ficam em universidade.js; aqui saem só as peças da trilha.
+    function situacaoAtual() {
+      const c = continuar(), p = porCod(c.cod), prox = p && c.passo ? passoDe(p, c.passo) : null;
+      return { cod: c.cod, temPercurso: !!p, subtitulo: (p && p.titulo) || '', piloto: !!p && p.estado === 'piloto', posicao: p ? posicao(p, leRegistro(S, p)) : null, proxima: prox ? prox.titulo : '', diag: diagPendente(p) };
+    }
+    const viewAcompanhamentos = () => ctx.modulo().unidades.map(u => porCod(u.codigo)).filter(p => p && !unidadeQueFalta(p)).map(viewAcompanhamento).join('');
+    // Aquecimento opcional (25/12/2026): duas perguntas de unidades já terminadas, para lembrar outro dia e misturar assuntos.
+    // Vive só na memória: não grava, não trava etapa e não conta como avaliação.
+    let AQ = null;
+    function bancoAquecimento() {
+      const cod0 = continuar().cod, ids = g.UP_AQUECIMENTO || {};
+      return LISTA.filter(p => p.codigo.slice(0, 3) === cod0.slice(0, 3) && p.codigo < cod0 && ids[p.codigo] && terminou(p)).flatMap(p => p.passos.filter(s => /-aula$/.test(s.id)).flatMap(itensDe)
+        .filter(it => ids[p.codigo].includes(it.id) && it.certo && opcoesDe(null, it).length > 2).map(it => Object.assign({}, it, { id: `${p.codigo}-${it.id}`, un: p.codigo })));
+    }
+    function sortearAquecimento() {
+      const vistas = new Set(AQ ? AQ.vistas : []), banco = bancoAquecimento();
+      const novas = banco.filter(it => !vistas.has(it.id)), fila = (novas.length > 1 ? novas : banco).map(it => [Math.random(), it]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      if (novas.length <= 1) vistas.clear();
+      const um = fila[0], dois = um && (fila.find(it => it.un !== um.un) || fila[1]); // de unidades diferentes, quando dá
+      const itens = [um, dois].filter(Boolean); itens.forEach(it => vistas.add(it.id));
+      AQ = { itens, vistas: [...vistas], escolhas: {}, aberto: !!AQ };
+    }
+    function viewAquecimento() {
+      const banco = bancoAquecimento(); if (banco.length < 2) { AQ = null; return ''; }
+      if (!AQ || AQ.itens.some(it => !banco.some(b => b.id === it.id))) { AQ = null; sortearAquecimento(); }
+      const s = { id: 'aquecimento' }, prontas = AQ.itens.every(it => itemPronto(AQ, s, it));
+      return `<details class="es-card es-details pc-aquecer" ${AQ.aberto ? 'open' : ''}><summary>Aquecimento opcional: duas perguntas de unidades anteriores</summary>
+        <p class="es-muted">Tente lembrar antes de seguir. Não vale nota e não fica guardado.</p>
+        <div class="pc-class">${AQ.itens.map(it => `<small class="es-muted">${esc(it.un)}</small>${viewItem(s, AQ, it, opcoesDe(null, it), true, false)}`).join('')}</div>
+        ${prontas ? '<button class="es-btn es-ghost es-sm" data-es="pc-aquecer">Outras duas</button>' : ''}</details>`;
+    }
+    function cliqueAquecimento(a, v, o) {
+      if (a === 'pc-aquecer') { sortearAquecimento(); ctx.render(); return true; }
+      if (a !== 'pc-escolher' || !v.startsWith('aquecimento:') || !AQ) return false;
+      const it = AQ.itens.find(x => `aquecimento:${x.id}` === v), e = AQ.escolhas[v];
+      if (!it || !opcoesDe(null, it).some(x => x[0] === o)) return true;
+      if (!e) AQ.escolhas[v] = { primeira: o }; else if (podeTentar(null, it, e) && o !== e.primeira) e.segunda = o;
+      AQ.aberto = true; ctx.render(); return true;
+    }
+    function viewCaminho() {
+      const mod = ctx.modulo(), cod0 = continuar().cod;
       const banners = mod.unidades.map(u => {
         const p = porCod(u.codigo);
         if (!p) return '';
+        const falta = unidadeQueFalta(p);
+        if (falta) return `<div class="es-card pc-travada"><small class="es-muted">🔒 ${esc(u.codigo)}${p.estado === 'piloto' ? ' · Piloto' : ''}</small><b>${esc(p.titulo || u.titulo)}</b><span class="es-muted">${esc(p.pergunta)} Abre quando você terminar a ${esc(falta)}.</span></div>`;
         const r = leRegistro(S, p), ps = p.passos || [], prox = proximoPasso(p, r);
-        const ests = estadosEtapas(p, r);
+        const ests = estadosEtapas(p, r).map(x => diagPendente(p) ? { id: x.id, estado: 'pendente' } : x);
         const nos = ps.map((s, i) => {
-          const f = feito(r, s.id), atual = prox && prox.id === s.id, est = ests[i].estado;
+          const f = feito(r, s.id), est = ests[i].estado, atual = est === 'disponivel';
           const off = ['0', '28px', '40px', '28px', '0', '-28px', '-40px', '-28px'][i % 8];
-          return `<div class="tl-no-w${atual ? ' tem-comecar' : ''}" style="transform:translateX(${off})">${atual ? '<span class="tl-comecar">Continuar</span>' : ''}
-            <button class="tl-no pc-no ${f ? 'feita' : ''} ${atual ? 'atual' : ''} pc-${est}" data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}" aria-label="Etapa ${i + 1} de ${ps.length}: ${esc(s.titulo)}, ${ROT_ESTADO[est][0].toLowerCase()}">${f ? '✓' : esc(s.icone || String(i + 1))}</button>
-            <small>${i + 1}. ${esc(s.titulo.split(':')[0])} · ${s.duracao} min</small><span class="pc-est pc-est-${est}">${ROT_ESTADO[est][0]}</span></div>`;
+          return `<div class="tl-no-w${atual ? ' tem-comecar' : ''}" style="transform:translateX(${off})">${atual ? '<span class="tl-comecar">Você está aqui</span>' : ''}
+            <button class="tl-no pc-no ${f ? 'feita' : ''} ${atual ? 'atual' : ''} pc-${est}"${est === 'pendente' ? ' aria-disabled="true"' : ''} data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}" aria-label="Etapa ${i + 1} de ${ps.length}: ${esc(s.titulo)}, ${ROT_ESTADO[est][0].toLowerCase()}">${f ? '✓' : est === 'pendente' ? '🔒' : est === 'adiada' ? '⏳' : esc(s.icone || String(i + 1))}</button>
+            <small>${i + 1}. ${esc(s.titulo.split(':')[0])} · cerca de ${s.duracao} min</small>${est === 'pendente' ? '' : `<span class="pc-est pc-est-${est}">${ROT_ESTADO[est][0]}</span>`}</div>`;
         }).join('');
         const recs = (p.recuperacao || []).filter(s => recuperacaoAtiva(p, r, s));
-        const extra = (lista, titulo, cls) => lista.length ? `<div class="pc-camada ${cls}"><b>${titulo}</b>${lista.map(s => `<button class="es-urow" data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(s.titulo)}</b><small>${s.duracao} min · ${esc(s.objetivo)}</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${feito(r, s.id) ? 'Feito' : s.camada === 'recuperacao' ? 'Recomendado' : 'Opcional'}</span></button>`).join('')}</div>` : '';
-        return `<div class="tl-unid"><div class="tl-banner pc-banner"><small>${esc(u.codigo)}${p.estado === 'piloto' ? ' · PILOTO' : ''}${u.codigo === ativa() ? ' · EM ESTUDO' : ' · DISPONÍVEL'}</small><b>${esc(u.titulo)}</b><span>${ps.filter(s => feito(r, s.id)).length} de ${ps.length} concluídas · ${ps.reduce((n, s) => n + s.duracao, 0)} min · ${esc(p.pergunta)}</span></div>
+        const extra = (lista, titulo, cls) => lista.length ? `<div class="pc-camada ${cls}">${titulo ? `<b>${titulo}</b>` : ''}${lista.map(s => { const bl = bloq(p, r, s); return `<button class="es-urow"${bl ? ' aria-disabled="true"' : ''} data-es="pc-abrir" data-v="${esc(u.codigo)}" data-p="${esc(s.id)}"><div><b>${esc(s.titulo)}</b><small>${s.duracao} min · ${esc(s.objetivo)}</small></div><span class="es-badge ${feito(r, s.id) ? 'es-b4' : ''}">${bl ? '🔒 Bloqueado' : feito(r, s.id) ? 'Feito' : s.camada === 'recuperacao' ? 'Recomendado' : 'Opcional'}</span></button>`; }).join('')}</div>` : '';
+        const corpo = `<div class="tl-unid">${u.codigo === cod0 ? '' : `<div class="tl-banner pc-banner"><small>${esc(u.codigo)}${p.estado === 'piloto' ? ' · PILOTO' : ''}${u.codigo === ativa() ? ' · EM ESTUDO' : ' · DISPONÍVEL'}</small><b>${esc(u.titulo)}</b><span>${ps.filter(s => feito(r, s.id)).length} de ${ps.length} concluídas · ${ps.reduce((n, s) => n + s.duracao, 0)} min · ${esc(p.pergunta)}</span></div>`}
           ${p.aviso ? `<p class="es-muted pc-aviso">${esc(p.aviso)}</p>` : ''}
-          ${extra(recs, 'Recuperação recomendada', 'pc-rec')}
+          ${extra(recs, 'Reforço recomendado', 'pc-rec')}
           <div class="tl-nos">${nos}</div>
-          ${extra(p.aprofundamento || [], 'Aprofundamento opcional', 'pc-ap')}
-          ${(p.recuperacao || []).filter(s => !recs.includes(s)).length ? `<details class="es-details"><summary>${recs.length ? 'Outras recuperações' : 'Recuperação (use quando encontrar uma dificuldade)'}</summary>${extra(p.recuperacao.filter(s => !recs.includes(s)), '', 'pc-rec')}</details>` : ''}</div>
-          ${viewAcompanhamento(p)}`;
+          ${(p.aprofundamento || []).length ? `<details class="es-details"><summary>Aprofundamento opcional (${p.aprofundamento.length})</summary>${extra(p.aprofundamento, '', 'pc-ap')}</details>` : ''}
+          ${(p.recuperacao || []).filter(s => !recs.includes(s)).length ? `<details class="es-details"><summary>${recs.length ? 'Outros reforços' : 'Reforço (use se algo ficou difícil)'}</summary>${extra(p.recuperacao.filter(s => !recs.includes(s)), '', 'pc-rec')}</details>` : ''}</div>`;
+        return u.codigo < cod0 ? `<details class="es-details pc-anterior"><summary>${esc(u.codigo)} · ${esc(p.titulo || u.titulo)} (rever)</summary>${corpo}</details>` : corpo;
       }).join('');
-      const semPercurso = mod.unidades.filter(u => !porCod(u.codigo));
-      const docAtual = ctx.unidadeDoc(c.cod);
-      return `<section class="es-card pc-topo"><span class="up-label">Trilha da Universidade · ${esc(mod.codigo)}</span>
-          <h2 class="es-h2">${esc(docAtual ? `${c.cod} · ${docAtual.titulo}` : 'Trilha')}</h2>
-          ${porCod(c.cod) ? (() => { const pp = porCod(c.cod), po = posicao(pp, leRegistro(S, pp));
-            return `<p class="pc-posicao"><b>Etapa ${po.etapa} de ${po.total}</b> · ${po.concluidas} concluída${po.concluidas === 1 ? '' : 's'}</p>
-            <p class="es-muted pc-legenda"><span class="pc-est pc-est-concluida">Concluída</span> <span class="pc-est pc-est-disponivel">Disponível</span> <span class="pc-est pc-est-pendente">Pendente</span></p>
-            <button class="es-btn es-primary es-full pc-continuar" data-es="pc-continuar">${c.passo ? 'Continuar' : 'Ver acompanhamento'}</button>
-            <p class="es-muted">${c.passo ? 'Próxima etapa: ' + esc(passoDe(pp, c.passo).titulo) : 'Todas as etapas do percurso principal estão concluídas.'}</p>`; })()
-            : `<p class="es-muted">O percurso de ${esc(cod0)} ainda está em preparação. O conteúdo entra quando a curadoria for concluída.</p>`}</section>
-        <div class="tl-caminho">${banners || '<p class="es-muted">Nenhum percurso cadastrado.</p>'}</div>
-        ${semPercurso.length ? `<details class="es-card es-details"><summary>Próximas unidades (${semPercurso.length})</summary><div class="es-mini">${semPercurso.map(u => `<div class="es-mrow"><div><b>${esc(u.codigo)} ${esc(u.titulo)}</b><small>Percurso em preparação</small></div></div>`).join('')}</div></details>` : ''}
-        ${viewLaboratorio()}`;
+      return `<div class="tl-caminho">${banners || '<p class="es-muted">Nenhum percurso cadastrado.</p>'}</div>`;
     }
     function resumo(p) {
       return resumoTexto(p, { registro: leRegistro(S, p), mat: S.mat || {}, catalogo: ctx.catalogo(),
         titulo: (ctx.unidadeDoc(p.codigo) || {}).titulo || '', hoje: ctx.today() });
     }
-    function view() {
+    // Etapa aberta, ou '' quando não há: aí a Universidade mostra a trilha.
+    function viewEtapa() {
       const p = porCod(S.pcUn), s = p && S.pcPasso ? passoDe(p, S.pcPasso) : null;
-      return s ? viewPasso(p, s) : viewTrilha();
+      return s && !bloq(p, leRegistro(S, p), s) ? viewPasso(p, s) : '';
     }
 
     // ---- ações (devolve true quando tratou o clique)
@@ -583,11 +746,16 @@
       // Correção (21/12/2026): sem etapa aberta (S.pcUn vazio, ex.: primeira visita), as ações do Acompanhamento
       // valem para a unidade mostrada na trilha. Antes elas eram ignoradas em silêncio.
       // Os botões do Acompanhamento dizem a unidade (data-u), para nunca gravar na unidade errada.
+      if (cliqueAquecimento(a, v, el.dataset.o)) return true;
       flushRascunhos();
       const p = (el.dataset.u && porCod(el.dataset.u)) || porCod(S.pcUn) || porCod(unAtual());
       const ir = (cod, passo) => { S.pcUn = cod; S.pcPasso = passo || ''; ctx.save(); ctx.render(); g.scrollTo && g.scrollTo(0, 0); };
-      if (a === 'pc-continuar') { const c = continuar(); S.tab = 'percurso'; ir(c.cod, c.passo); return true; }
-      if (a === 'pc-abrir') { S.tab = 'percurso'; ir(v, el.dataset.p || ''); return true; }
+      if (a === 'pc-continuar') { abrirContinuar(); return true; }
+      if (a === 'pc-abrir') {
+        const pa = porCod(v), sa = pa && el.dataset.p ? passoDe(pa, el.dataset.p) : null, falta = sa ? bloq(pa, leRegistro(S, pa), sa) : '';
+        if (falta) { ctx.toast(`Bloqueada. Conclua antes: ${falta.split(':')[0]}.`); return true; }
+        S.tab = 'percurso'; ir(v, el.dataset.p || ''); return true;
+      }
       if (a === 'pc-voltar') { ir(S.pcUn, ''); return true; }
       if (a === 'pc-seguir') {
         // Só o percurso oficial, com devolutiva registrada, avança a unidade ativa. O piloto nunca avança.
@@ -601,16 +769,18 @@
       if (a === 'pc-guardar' || a === 'pc-corrigir') {
         const [sid, cid] = v.split(':'), t = val(`pc-c-${sid}-${cid}`).trim();
         if (!t) { ctx.toast('Escreva a resposta antes de guardar.'); return true; }
-        const r = regDe(S, p), x = r.respostas[v] || (r.respostas[v] = {});
-        if (a === 'pc-guardar' && !x.original) { x.original = { texto: t, em: new Date().toISOString() }; if (r.rascunhos) delete r.rascunhos[v]; }
+        const r = regDe(S, p), x = r.respostas[v] || (r.respostas[v] = {}), sc = passoDe(p, sid), ini = ((sc ? camposDe(sc).find(c => c.id === cid) : null) || {}).inicio;
+        // Frase para completar: a resposta guardada é a frase inteira (se a pessoa já não a escreveu desde o começo).
+        const completo = ini && !t.toLowerCase().startsWith(ini.toLowerCase()) ? `${ini} ${t}` : t;
+        if (a === 'pc-guardar' && !x.original) { x.original = { texto: completo, em: new Date().toISOString() }; if (r.rascunhos) delete r.rascunhos[v]; }
         else { x.correcoes = Array.isArray(x.correcoes) ? x.correcoes : []; const ult = x.correcoes[x.correcoes.length - 1]; if ((ult ? ult.texto : x.original.texto) === t) { ctx.toast('Nada mudou.'); return true; } x.correcoes.push({ texto: t, em: new Date().toISOString() }); }
-        ctx.save(); ctx.render(); ctx.toastSalvo(a === 'pc-guardar' ? 'Resposta original guardada.' : 'Correção guardada. A original continua lá.'); return true;
+        ctx.save(); ctx.render(); ctx.toastSalvo(a === 'pc-guardar' ? 'Resposta confirmada. Ela fica guardada como a original.' : 'Correção guardada. A original continua lá.'); return true;
       }
       if (a === 'pc-bloco') {
         const s = passoDe(p, v), r = regDe(S, p); if (!s || !(s.blocos || []).length) return true;
         const n = Math.min(Math.max(0, +r.blocos[v] || 0), s.blocos.length - 1), b = s.blocos[n];
         if ((b.campos || []).some(c => !c.opcional && !(r.respostas[`${v}:${c.id}`] || {}).original)) { ctx.toast('Guarde a resposta deste bloco antes.'); return true; }
-        r.blocos[v] = Math.min(n + 1, s.blocos.length - 1); ctx.save(); ctx.render(); ctx.toastSalvo('Próximo bloco aberto.'); return true;
+        r.blocos[v] = Math.min(n + 1, s.blocos.length - 1); ctx.save(); ctx.render(); ctx.toastSalvo('Próxima parte aberta.'); return true;
       }
       if (a === 'pc-pista') {
         const s = passoDe(p, v), r = regDe(S, p); if (!s || s.tipo === 'avaliacao' || !(s.pistas || []).length) return true;
@@ -627,9 +797,14 @@
         return true;
       }
       if (a === 'pc-escolher') {
-        const r = regDe(S, p); if (r.escolhas[v]) return true;
-        const s0 = passoDe(p, v.split(':')[0]);
-        if (s0 && (s0.campos || []).some(c => !c.opcional && !(r.respostas[`${s0.id}:${c.id}`] || {}).original)) { ctx.toast('Guarde suas justificativas antes de escolher.'); return true; }
+        const [sid0, iid0] = v.split(':'), r = regDe(S, p), s0 = passoDe(p, sid0), ant = r.escolhas[v];
+        const it0 = sid0 === SONDA ? (p.sondagem || {})[iid0] : s0 && itensDe(s0).find(x => x.id === iid0);
+        if (!it0 || !opcoesDe(s0, it0).some(x => x[0] === el.dataset.o)) return true;
+        if (ant) { // segunda tentativa: a primeira escolha não muda
+          if ((s0 && s0.retornoAoFinal) || !podeTentar(s0, it0, ant) || el.dataset.o === ant.primeira) return true;
+          ant.segunda = el.dataset.o; ctx.save(); ctx.render(); return true;
+        }
+        if (s0 && s0.tipo === 'classificar' && (s0.campos || []).some(c => !c.opcional && !(r.respostas[`${s0.id}:${c.id}`] || {}).original)) { ctx.toast('Guarde suas justificativas antes de escolher.'); return true; }
         r.escolhas[v] = { primeira: el.dataset.o, em: new Date().toISOString() }; ctx.save(); ctx.render(); return true;
       }
       if (a === 'pc-ajuda') {
@@ -646,18 +821,36 @@
       if (a === 'pc-feito') {
         const s = passoDe(p, v), r = regDe(S, p);
         if (!s) return true;
-        if (s.tipo === 'classificar' && (s.itens || []).some(it => !r.escolhas[`${s.id}:${it.id}`])) { ctx.toast('Responda todas as frases antes.'); return true; }
+        if (s.tipo === 'classificar' && (s.itens || []).some(it => !r.escolhas[`${s.id}:${it.id}`] || (it.depois && !itemPronto(r, s, it)))) { ctx.toast('Responda todas as frases antes.'); return true; }
+        if (!naUltimaParte(s, r) || itensBloco(s).some(it => !itemPronto(r, s, it))) { ctx.toast('Ainda há partes desta etapa para fazer.'); return true; }
         // Todos os campos obrigatórios (os marcados "opcional" ficam de fora), inclusive os dos blocos da aula.
         const exig = obrigatorios(s);
         if (exig.some(c => !(r.respostas[`${s.id}:${c.id}`] || {}).original)) { ctx.toast(s.tipo === 'laboratorio' ? 'Guarde todas as partes do experimento antes.' : 'Guarde sua resposta antes de marcar como feita.'); return true; }
         if (s.tipo === 'avaliacao' && !r.devolutivas.length) { ctx.toast('Registre a devolutiva antes de marcar esta etapa.'); return true; }
         r.passos[s.id] = { feito: ctx.today() };
         const prox = s.camada === 'principal' ? proximoPasso(p, r) : null;
-        if (s.tipo === 'classificar' && errosClassificar(p, r, s.id)) { S.pcPasso = ''; ctx.toast('Feita. Há uma recuperação recomendada na trilha.'); }
+        if (s.tipo === 'classificar' && errosClassificar(p, r, s.id)) { S.pcPasso = ''; ctx.toast('Feita. Há um reforço recomendado na trilha.'); }
         else S.pcPasso = prox ? prox.id : '';
         ctx.save(); ctx.render(); g.scrollTo && g.scrollTo(0, 0);
         if (!(s.tipo === 'classificar' && errosClassificar(p, r, s.id))) ctx.toastSalvo(prox ? 'Etapa feita. Próxima etapa aberta.' : 'Etapa feita.');
         return true;
+      }
+      if (a === 'pc-termo') { // definição curta, logo abaixo do parágrafo; não redesenha a tela
+        const par = el.closest('p') || el.parentElement, ab = par.nextElementSibling, mesmo = ab && ab.classList.contains('pc-def') && ab.dataset.k === v;
+        if (ab && ab.classList.contains('pc-def')) { ab.remove(); par.querySelectorAll('.pc-termo').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+        if (mesmo || !(p.termos || {})[v]) return true;
+        const d = g.document.createElement('p'); d.className = 'es-text pc-def'; d.dataset.k = v; d.setAttribute('role', 'status'); d.textContent = p.termos[v];
+        par.after(d); el.setAttribute('aria-expanded', 'true'); return true;
+      }
+      if (a === 'pc-adiar') {
+        const s = passoDe(p, v), r = regDe(S, p); if (!s || !s.adiavel || feito(r, v)) return true;
+        r.passos[v] = { adiado: ctx.today() }; const px = proximoPasso(p, r); S.pcPasso = px && px.id !== v ? px.id : '';
+        ctx.save(); ctx.render(); g.scrollTo && g.scrollTo(0, 0); ctx.toastSalvo('Prática pendente. Ela continua na trilha para fazer depois.'); return true;
+      }
+      if (a === 'pc-alternativa') {
+        const s = passoDe(p, v), r = regDe(S, p), t = val('pc-alt-' + v).trim(); if (!s || !adiado(r, v)) return true;
+        if (!t) { ctx.toast('Diga que atividade o professor aceitou.'); return true; }
+        r.passos[v] = { feito: ctx.today(), alternativa: t }; S.pcPasso = ''; ctx.save(); ctx.render(); ctx.toastSalvo('Atividade equivalente registrada.'); return true;
       }
       if (a === 'pc-desfeito') { const r = regDe(S, p); delete r.passos[v]; ctx.save(); ctx.render(); return true; }
       if (a === 'pc-copiar') {
@@ -680,6 +873,8 @@
         const indep = !!(g.document.getElementById(`pc-av-i-${o}`) || {}).checked, crit = !!(g.document.getElementById(`pc-av-c-${o}`) || {}).checked;
         if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da avaliação (não futura).'); return true; }
         if (ctx.nivelRank(nivel) >= 3 && (!ev || !indep)) { ctx.toast('D3 ou mais exige evidência descrita de tarefa inédita feita sem ajuda relevante.'); return true; }
+        const falta = ctx.nivelRank(nivel) >= 3 && praticasPendentes(p, leRegistro(S, p)).find(s => (s.objetivos || []).includes(o));
+        if (falta) { ctx.toast(`Prática pendente: ${falta.titulo.split(':')[0]}. Faça antes de registrar D3 ou mais.`); return true; }
         if (nivel !== 'NA' && !ev) { ctx.toast('Descreva a evidência.'); return true; }
         const u = regDe(S, p), k = o;
         (u.aval[k] = Array.isArray(u.aval[k]) ? u.aval[k] : []).push({ data: d, nivel, modalidade: val(`pc-av-m-${o}`) || 'Formativa', evidencia: ev, erroCritico: crit, independente: indep, registradoEm: new Date().toISOString() });
@@ -697,10 +892,19 @@
         r.conclusao = { data: d }; r.passoRev = 0; r.proxima = addDias(d, iv[0]);
         ctx.save(); ctx.render(); ctx.toastSalvo(`Conclusão registrada. Primeira revisão em ${ctx.fmtDate(r.proxima)}.`); return true;
       }
+      if (a === 'pc-rev-prever') {
+        const r = regDe(S, p), t = tarefaDaRevisao(p, r), resposta = val('pc-rv-r').trim(); if (!t || !t.depois || previsaoDe(r)) return true;
+        if (!resposta) { ctx.toast('Escreva o que você espera antes de ver o resultado.'); return true; }
+        r.revAberta = { proxima: r.proxima, resposta, em: new Date().toISOString() }; ctx.save(); ctx.render(); ctx.toastSalvo('Previsão guardada. Agora veja o resultado.'); return true;
+      }
       if (a === 'pc-revisao') {
         const d = val('pc-rv-d'); if (!ctx.validIso(d) || d > ctx.today()) { ctx.toast('Informe a data real da revisão (não futura).'); return true; }
         const r = regDe(S, p), iv = intervalosValidos(r.intervalos) ? r.intervalos : INTERVALOS_PADRAO, ok = v === 'retida';
-        r.revisoes.push({ data: d, resultado: ok ? 'retida' : 'falha', nota: val('pc-rv-n').trim(), etapa: r.passoRev || 0 });
+        // Marcar sem responder mediria só a sensação de lembrar: com tarefa na tela, a resposta vem antes.
+        const t = tarefaDaRevisao(p, r), prev = t && t.depois ? previsaoDe(r) : null, tarefa = t ? t.tarefa + (t.depois ? '\n' + t.depois : '') : '', resposta = val('pc-rv-r').trim();
+        if (t && t.depois && !prev) { ctx.toast('Guarde primeiro a sua previsão.'); return true; }
+        if (tarefa && !resposta) { ctx.toast('Responda à tarefa antes de marcar. Se não lembrar, escreva "não lembrei".'); return true; }
+        r.revisoes.push(Object.assign({ data: d, resultado: ok ? 'retida' : 'falha', nota: val('pc-rv-n').trim(), etapa: r.passoRev || 0 }, resposta ? { tarefa, resposta } : {}, prev ? { previsao: prev.resposta, previsaoEm: prev.em } : {}));
         if (ok) { r.passoRev = (r.passoRev || 0) + 1; r.proxima = r.passoRev < iv.length ? addDias(d, iv[r.passoRev]) : ''; } else r.proxima = addDias(d, 1);
         ctx.save(); ctx.render(); ctx.toastSalvo(ok ? (r.proxima ? `Retida. Próxima revisão em ${ctx.fmtDate(r.proxima)}.` : 'Retida. Ciclo de revisões cumprido.') : 'Registrado. Reveja, pratique e teste de novo amanhã.'); return true;
       }
@@ -726,7 +930,7 @@
       if (String(x.texto).trim()) r.rascunhos[k] = { texto: String(x.texto).slice(0, 20000), em: new Date().toISOString() }; else delete r.rascunhos[k];
       ctx.save();
       const av = g.document && g.document.querySelector(`[data-v="${k}"][data-es="pc-rascunho"]`);
-      const m = av && av.parentElement && av.parentElement.querySelector('.pc-rasc'); if (m) m.textContent = 'Rascunho salvo neste aparelho.';
+      const m = av && av.parentElement && av.parentElement.querySelector('.pc-rasc'); if (m) m.textContent = 'Rascunho salvo automaticamente.';
     }
     function flushRascunhos() { [...pendentesRasc.keys()].forEach(gravaRasc); }
     function rascunho(k, texto, imediato) {
@@ -741,9 +945,27 @@
       g.document.addEventListener('visibilitychange', () => { if (g.document.visibilityState === 'hidden') flushRascunhos(); });
       g.addEventListener('pagehide', flushRascunhos);
     }
-    return { view, clique, continuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
+    // Redesenhar a etapa (abrir uma dica, marcar uma opção) não pode apagar o que está digitado em campos sem rascunho:
+    // correção, ajuda, devolutiva e revisão. O campo que o próprio botão grava fica de fora.
+    const campoGravado = (a, v) => a === 'pc-corrigir' ? `pc-c-${v.replace(':', '-')}` : a === 'pc-ajuda' ? `pc-aj-t-${v}`
+      : a === 'pc-devolutiva' ? 'pc-dv-t' : a === 'pc-revisao' || a === 'pc-rev-prever' ? 'pc-rv-r' : '';
+    function cliqueSemPerder(el) {
+      const d = g.document, sai = campoGravado(el.dataset.es, el.dataset.v || '');
+      const antes = !d ? [] : [...d.querySelectorAll('#main-content textarea[id^="pc-"]')]
+        .filter(t => t.dataset.es !== 'pc-rascunho' && t.id !== sai && t.value !== t.defaultValue).map(t => ({ t, id: t.id, valor: t.value, base: t.defaultValue }));
+      const tela = `${S.pcUn}|${S.pcPasso}`, r = clique(el);
+      if (tela === `${S.pcUn}|${S.pcPasso}`) antes.forEach(x => {
+        const n = d.getElementById(x.id);
+        if (!n || n === x.t || n.defaultValue !== x.base) return; // o campo não foi redesenhado ou já mudou de conteúdo
+        n.value = x.valor;
+        for (let e = n.closest('details'); e; e = e.parentElement && e.parentElement.closest('details')) e.open = true;
+      });
+      return r;
+    }
+
+    return { viewEtapa, viewCaminho, viewAquecimento, viewAcompanhamentos, viewLaboratorio, situacaoAtual, clique: cliqueSemPerder, continuar, abrirContinuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
   }
 
   g.UPPercurso = Object.freeze({ marcar, validar, materialDe, faltasMaterial, proximoPasso, resumoTexto, criar, intervalosValidos, errosClassificar, INTERVALOS_PADRAO, TIPOS_MATERIAL, camposDe,
-    ondeFica, leRegistro, registrosPiloto, estadosEtapas, posicao });
+    ondeFica, regDe, leRegistro, registrosPiloto, estadosEtapas, posicao, bloqueio, praticasPendentes, itensDe });
 })(typeof window !== 'undefined' ? window : globalThis);

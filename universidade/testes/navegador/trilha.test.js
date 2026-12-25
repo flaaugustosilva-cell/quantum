@@ -7,7 +7,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS, MARCAS } = require('./apoio');
+const { V2, servidor, abrirMais, liberarAte, ehPercurso, servirV2, comDiag, FICTICIOS, MARCAS } = require('./apoio');
 
 const EXTRA = { 'up_segredo_ficticio': { endereco: 'SEGREDO-FICTICIO-PONTE', chave: 'SEGREDO-FICTICIO-CHAVE' } };
 function iniciais() {
@@ -28,7 +28,7 @@ async function abrir(nav, srv, { largura = 390, semQ = false, semDecisoes = fals
     if (sessionStorage.getItem('iniciado')) return;
     sessionStorage.setItem('iniciado', '1');
     for (const [k, v] of Object.entries(dados)) localStorage.setItem(k, JSON.stringify(v));
-  }, ini);
+  }, comDiag(ini));
   await p.route('**/*', async r => {
     const url = r.request().url();
     if (!url.startsWith(srv.url)) { externos.push(url); return r.abort(); }
@@ -36,10 +36,11 @@ async function abrir(nav, srv, { largura = 390, semQ = false, semDecisoes = fals
     if (semDecisoes && url.includes('conteudo/materiais-decisoes.js')) return r.abort();
     // Simula a chegada do conteúdo aprovado (ou de outra versão do piloto) trocando só o estado/versão do arquivo.
     if (percurso && url.includes('conteudo/percursos/M01.U01.js')) {
-      const resp = await r.fetch(); let corpo = await resp.text();
+      let corpo = V2;
       corpo = corpo.replace('"estado": "piloto"', `"estado": "${percurso.estado}"`).replace('"versao": 2,', `"versao": ${percurso.versao},`);
-      return r.fulfill({ response: resp, body: corpo });
+      return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: corpo });
     }
+    if (ehPercurso(url)) return servirV2(r);
     return r.continue();
   });
   await p.goto(srv.url + '#estudar');
@@ -49,8 +50,9 @@ const estado = p => p.evaluate(() => JSON.parse(localStorage.getItem('up_univers
 // O piloto v2 (21/12/2026) grava em percursoPiloto['M01.U01@v2']; o percurso oficial gravaria em percurso['M01.U01'].
 const reg = async p => ((await estado(p)).percursoPiloto || {})['M01.U01@v2'] || {};
 const regOficial = async p => ((await estado(p)).percurso || {})['M01.U01'];
-const idPasso = p => p.textContent('.pc-passo > small');
-const abrirDetalhes = (p, sel) => p.evaluate(s => document.querySelectorAll(s + ' details').forEach(d => { d.open = true; }), sel);
+const idPasso = p => p.getAttribute('.pc-passo', 'data-passo');
+const semDiag = pp => { const { 'M01.U00@v3': _, ...r } = pp; return r; };
+const abrirDetalhes = (p, sel) => p.evaluate(s => document.querySelectorAll('.up-mais, ' + s + ' details').forEach(d => { d.open = true; }), sel);
 async function guardar(p, passo, campo, texto) {
   await p.fill(`#pc-c-${passo}-${campo}`, texto);
   await p.click(`[data-es="pc-guardar"][data-v="${passo}:${campo}"]`);
@@ -65,14 +67,14 @@ test('Trilha M01.U01 no celular: continuar, original + correção + ajuda, retom
     nav = await chromium.launch();
     const { p, erros, externos } = await abrir(nav, srv);
     await p.evaluate(() => window.__universidade.irPara('percurso'));
-    assert.match(await p.textContent('.pc-topo'), /M01\.U01/);
-    assert.doesNotMatch(await p.textContent('#main-content'), /\bXP\b/, 'a Universidade não usa XP');
-    assert.match(await p.textContent('.pc-topo'), /Etapa 1 de 7 · 0 concluídas/);
-    assert.equal(await p.locator('.pc-est-disponivel').count(), 2, 'legenda + a etapa disponível');
-    assert.equal(await p.locator('.tl-no.pc-pendente').count(), 6);
+    assert.match(await p.textContent('.up-hero'), /M01\.U01/);
+    assert.doesNotMatch(await p.textContent('.up-hero') + await p.textContent('.tl-caminho'), /\bXP\b/, 'a Universidade não usa XP');
+    assert.match(await p.textContent('.up-hero'), /Etapa 1 de 7 · 0 concluídas/);
+    assert.equal(await p.locator('.pc-est-disponivel').count(), 1, 'só a etapa atual está disponível');
+    assert.equal(await p.locator('.tl-no.pc-pendente[aria-disabled="true"]').count(), 6, 'as seguintes ficam bloqueadas');
     await p.click('[data-es="pc-continuar"]');
     assert.equal(await p.textContent('.pc-passo .es-tag'), 'Etapa 1 de 7');
-    assert.match(await idPasso(p), /M01\.U01 · piloto · u01-diagnostico/);
+    assert.match(await idPasso(p), /^u01-diagnostico$/);
     assert.match(await p.textContent('.pc-passo .es-badge'), /Disponível/);
     assert.match(await p.textContent('.tl-barra'), /0 de 7 concluídas/);
     for (const k of ['Objetivo', 'Duração', 'Recurso', 'Ferramenta', 'Evidência']) assert.match(await p.textContent('.pc-ficha'), new RegExp(k));
@@ -108,6 +110,7 @@ test('Trilha M01.U01 no celular: continuar, original + correção + ajuda, retom
 
     // Exercício relato × causa com um erro → recuperação recomendada aparece na trilha
     await p.click('[data-es="pc-voltar"]');
+    await liberarAte(p, 'u01-relato-causa');
     await p.click('[data-es="pc-abrir"][data-p="u01-relato-causa"]');
     const certo = { g1: 'registro', g2: 'interpretacao', g3: 'registro', g4: 'interpretacao', g5: 'registro', g6: 'interpretacao' };
     // v2: justificativas antes das escolhas; retorno só depois das seis
@@ -122,7 +125,7 @@ test('Trilha M01.U01 no celular: continuar, original + correção + ajuda, retom
     assert.ok(await p.locator('[data-es="pc-escolher"][data-v="u01-relato-causa:g1"]').first().isDisabled(), 'a primeira escolha fica guardada');
     assert.match(await p.textContent('.pc-depois'), /recuperação A/);
     await p.click('[data-es="pc-feito"]');
-    assert.match(await p.textContent('.pc-rec'), /Recuperação recomendada/);
+    assert.match(await p.textContent('.pc-rec'), /Reforço recomendado/);
     assert.equal((await reg(p)).escolhas['u01-relato-causa:g1'].primeira, 'interpretacao');
 
     // Materiais: pendentes não podem ser concluídos; o essencial do catálogo pode, e o status é o mesmo da Biblioteca
@@ -140,6 +143,7 @@ test('Trilha M01.U01 no celular: continuar, original + correção + ajuda, retom
 
     // Laboratório: sem IA, resposta-modelo só depois de registrar tudo
     await p.click('[data-es="pc-voltar"]');
+    await liberarAte(p, 'u01-laboratorio'); await abrirMais(p);
     await p.click('.pc-lab [data-es="pc-abrir"][data-p="u01-laboratorio"]');
     assert.match(await p.textContent('.pc-passo'), /sem IA/);
     assert.equal(await p.locator('summary', { hasText: 'Conferir com uma resposta-modelo' }).count(), 0);
@@ -190,6 +194,7 @@ test('Acompanhamento separado, resumo sem segredos, devolutiva; o piloto não av
     assert.equal(u.revisoes[0].nota, 'FICTICIO-REV', 'revisões anteriores preservadas');
 
     // Resumo para avaliação: sem segredos nem anotações livres; copiar funciona
+    await liberarAte(p, 'u01-avaliacao');
     await p.click('[data-es="pc-abrir"][data-p="u01-avaliacao"]');
     const resumo = await p.inputValue('.pc-resumo');
     for (const x of ['M01.U01', 'FICTICIO-RESUMO-VEJO', 'D3', 'FICTICIO-TAREFA-NOVA', 'Pronto, estudei.']) assert.ok(resumo.includes(x), 'resumo sem ' + x);
@@ -219,7 +224,7 @@ test('Biblioteca: grupos aprovados, Próximas, Arquivo reversível com busca pr�
     nav = await chromium.launch();
     const { p, erros, externos } = await abrir(nav, srv);
     await p.evaluate(() => window.__universidade.irPara('materiais'));
-    assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(32\)/, '29 do catálogo + 2 artigos novos em revisão (v2) + 1 material próprio fictício');
+    assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(34\)/, '29 do catálogo + 2 artigos novos (v2) + 2 textos (v3) + 1 material próprio fictício');
     assert.equal(await p.locator('#up-arquivo [data-arq]').count(), 1);
     assert.equal(await p.locator('[data-obra][data-id-mat="pc-kriterion-hume"]').count(), 0);
     // Busca principal não mostra o arquivo; busca do arquivo encontra
@@ -308,6 +313,7 @@ test('Sem IA a trilha funciona; Idiomas continua igual; telas sem corte em 320, 
     const { p, erros, externos } = await abrir(nav, srv, { semQ: true });
     assert.equal(await p.locator('#up-q').count(), 0, 'botão Q ausente (sem IA)');
     await p.evaluate(() => window.__universidade.irPara('percurso'));
+    await liberarAte(p, 'u01-sintese');
     await p.click('[data-es="pc-abrir"][data-p="u01-sintese"]');
     assert.match(await p.textContent('#main-content'), /O QUANTUM não está disponível/);
     for (const c of ['sintese', 'atencao-experiencia', 'instrumento', 'mudaria', 'mudanca', 'duvida']) await guardar(p, 'u01-sintese', c, 'FICTICIO-SINT-' + c);
@@ -342,10 +348,10 @@ test('Reversão parcial: sem o arquivo de decisões, a Biblioteca volta a ser mo
     nav = await chromium.launch();
     const { p, erros } = await abrir(nav, srv, { semDecisoes: true });
     await p.evaluate(() => window.__universidade.irPara('materiais'));
-    assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(33\)/); // 32 do catálogo (30 + 2 artigos da v2) + 1 próprio
+    assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(35\)/); // 34 do catálogo (30 + 2 artigos da v2 + 2 textos da v3) + 1 próprio
     assert.equal(await p.locator('#up-arquivo').count(), 0);
     await p.evaluate(() => window.__universidade.irPara('percurso'));
-    assert.match(await p.textContent('.pc-topo'), /M01\.U01/);
+    assert.match(await p.textContent('.up-hero'), /M01\.U01/);
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }
 });
@@ -372,14 +378,14 @@ test('Isolamento: registros do piloto não contam para o percurso oficial nem pa
     // A revisão do piloto (vencida em 2000) não entra na agenda; a do Caderno antigo continua lá
     assert.doesNotMatch(await p.textContent('#main-content'), /\(trilha\)/);
     await p.evaluate(() => window.__universidade.irPara('percurso'));
-    assert.match(await p.textContent('.pc-topo'), /Etapa 3 de 7 · 2 concluídas/);
+    assert.match(await p.textContent('.up-hero'), /Etapa 3 de 7 · 2 concluídas/);
     await abrirDetalhes(p, '.pc-acomp');
     assert.match(await p.textContent('.pc-acomp'), /registros são de teste e ficam separados/);
     // Nada foi copiado para o percurso oficial nem para o registro antigo da unidade
     const s = await estado(p);
     assert.equal(s.percurso['M01.U01'], undefined);
     assert.deepEqual(s.un['M01.U01'].aval, {}); assert.equal(s.un['M01.U01'].conclusao.data, '2000-01-02');
-    assert.equal(JSON.stringify(s.percursoPiloto), antes, 'piloto preservado sem mudança');
+    assert.equal(JSON.stringify(semDiag(s.percursoPiloto)), antes, 'piloto preservado sem mudança');
     await preservados(p);
     assert.deepEqual(erros, []); assert.deepEqual(externos, []);
   } finally { await nav?.close(); await srv.fechar(); }
@@ -392,9 +398,9 @@ test('Transição: conteúdo aprovado começa do zero, piloto fica guardado à p
     const ini = comPiloto(), antes = JSON.stringify(ini.up_universidade_v1.percursoPiloto);
     const { p, erros, externos } = await abrir(nav, srv, { ini, percurso: { estado: 'aprovado', versao: 2 } });
     await p.evaluate(() => window.__universidade.irPara('percurso'));
-    const topo = await p.textContent('.pc-topo');
+    const topo = await p.textContent('.up-hero');
     assert.match(topo, /Etapa 1 de 7 · 0 concluídas/, 'oficial começa vazio');
-    assert.doesNotMatch(await p.textContent('.pc-banner'), /PILOTO/);
+    assert.doesNotMatch(await p.textContent('.up-hero'), /Piloto/);
     await abrirDetalhes(p, '.pc-acomp');
     const ac = await p.textContent('.pc-acomp');
     assert.match(ac, /Registros de piloto guardados \(1\)/);
@@ -406,9 +412,10 @@ test('Transição: conteúdo aprovado começa do zero, piloto fica guardado à p
     await guardar(p, 'u01-diagnostico', 'vejo', 'FICTICIO-OFICIAL');
     const s = await estado(p);
     assert.equal(s.percurso['M01.U01'].respostas['u01-diagnostico:vejo'].original.texto, 'FICTICIO-OFICIAL');
-    assert.equal(JSON.stringify(s.percursoPiloto), antes);
+    assert.equal(JSON.stringify(semDiag(s.percursoPiloto)), antes);
     // Resumo do oficial não leva nada do piloto
     await p.click('[data-es="pc-voltar"]');
+    await liberarAte(p, 'u01-avaliacao', true);
     await p.click('[data-es="pc-abrir"][data-p="u01-avaliacao"]');
     const resumo = await p.inputValue('.pc-resumo');
     assert.ok(resumo.includes('FICTICIO-OFICIAL')); assert.ok(!/FICTICIO-PILOTO|PILOTO v/.test(resumo), 'resumo oficial sem piloto');
@@ -417,7 +424,7 @@ test('Transição: conteúdo aprovado começa do zero, piloto fica guardado à p
     await p.click('[data-es="pc-devolutiva"]');
     await p.click('[data-es="pc-seguir"][data-v="M01.U02"]');
     assert.equal((await estado(p)).trilhaAtiva, 'M01.U02');
-    assert.match(await p.textContent('.pc-topo'), /M01\.U02[\s\S]*em preparação/);
+    assert.match(await p.textContent('.up-hero'), /M01\.U02[\s\S]*Etapa 1 de 7/, 'a unidade 2 já tem trilha (24/12/2026)');
     await p.evaluate(() => window.__universidade.irPara('materiais'));
     assert.match(await p.textContent('#main-content'), /Unidade em estudo: M01\.U02\./);
     assert.equal(await p.locator('#up-proximas [data-id-mat="m-gettier-pt"]').count(), 0, 'Gettier sai de Próximas');
@@ -440,7 +447,7 @@ test('Nova versão do piloto (v2) começa vazia e mantém a v1 guardada', async 
     // Registro real da v1 (19/12) no aparelho; o app agora traz a v2 (21/12): ela começa vazia, a v1 fica guardada.
     const { p, erros } = await abrir(nav, srv, { ini: comPiloto('M01.U01@v1') });
     await p.evaluate(() => window.__universidade.irPara('percurso'));
-    assert.match(await p.textContent('.pc-topo'), /Etapa 1 de 7 · 0 concluídas/);
+    assert.match(await p.textContent('.up-hero'), /Etapa 1 de 7 · 0 concluídas/);
     await abrirDetalhes(p, '.pc-acomp');
     assert.match(await p.textContent('.pc-acomp'), /Registros de piloto guardados \(1\)[\s\S]*Piloto v1/);
     await p.click('[data-es="pc-continuar"]');

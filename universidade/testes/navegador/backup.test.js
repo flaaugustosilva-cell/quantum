@@ -30,7 +30,7 @@ async function abrir(inicial) {
 }
 const armazenado = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
 const arquivo = (nome, conteudo) => { const f = path.join(TMP, nome); fs.writeFileSync(f, conteudo); return f; };
-const abrirCopia = p => p.evaluate(() => { const d = document.querySelector('.up-copia-conta'); if (d && !d.open) d.open = true; });
+const abrirCopia = p => p.evaluate(() => { document.querySelectorAll('.up-mais, .up-copia-conta').forEach(d => { d.open = true; }); });
 async function escolher(p, seletor, caminho) {
   await abrirCopia(p);
   const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click(seletor)]);

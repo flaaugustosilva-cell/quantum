@@ -16,6 +16,7 @@ Entrada:
   conteudo/materiais-decisoes.js       decisões aprovadas da Biblioteca por ID (Etapa 03; validadas aqui)
   conteudo/percursos/*.js      trilha interativa por unidade (Etapa 03; ver conteudo/percursos/LEIA-ME.md; validada aqui)
   app/materiais.js            organização da Biblioteca (funções puras)
+  app/figuras.js               figuras interativas das aulas (SVG feito no app, sem internet)
   app/percurso.js              trilha, Laboratório, acompanhamento e resumo para avaliação
   app/nucleo.js             gravação protegida dos dados do estudante (carregado antes de tudo)
   app/migracoes.js          migrações do registro da Universidade (IDs permanentes)
@@ -213,7 +214,7 @@ rep("""        const v = pickVoice(lang);
         if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = lang === 'zh' ? 'zh-CN' : 'en-US';""",
     """        const varied = lang === 'zh' && window.__esVozVariada;
         const zhVoices = varied ? (speechVoices.length ? speechVoices : (window.speechSynthesis.getVoices() || [])).filter(x => /^(zh|cmn)/i.test(x.lang || '')) : [];
-        const v = varied && zhVoices.length ? zhVoices[Math.floor(Math.random() * zhVoices.length)] : pickVoice(lang);
+        const v = varied && zhVoices.length ? zhVoices[Math.floor(Math.random() * zhVoices.length)] : (vozDoItem(lang) || pickVoice(lang));
         if (v) { utter.voice = v; utter.lang = v.lang; } else utter.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
         if (varied) utter.pitch = 0.85 + Math.random() * 0.3;""")
 rep("""      const r = (rate || 1) * (state.voiceRate || 1);
@@ -221,6 +222,25 @@ rep("""      const r = (rate || 1) * (state.voiceRate || 1);
     """      const r = (rate || 1) * (state.voiceRate || 1);
       if (lang === 'zh' && window.__esVozVariada && state.audioEngine !== 'native' && navigator.onLine && Math.random() < 0.4) return playOnlineTTS(text, lang, r, () => playNativeTTS(text, lang, r, null));
       if (state.audioEngine === 'online')""")
+
+# 25/12/2026: nos exercícios de ouvir, cada pergunta pode vir com outra voz do aparelho. "voz" é um número sorteado por quem
+# chama; a mesma pergunta usa sempre a mesma. Só vozes instaladas no aparelho e, no mandarim, só o padrão da China.
+rep("""    function stopAllAudio() {""", """    let vozItem = null;
+    const VOZ_FORA = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe|ralph|superstar|trinoids|whisper|wobble|zarvox|eloquence|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+    function vozDoItem(lang) {
+      if (vozItem === null) return null;
+      const lista = (speechVoices.length ? speechVoices : (window.speechSynthesis.getVoices() || [])).filter(v => v.localService && !VOZ_FORA.test(v.name || '')
+        && (lang === 'zh' ? /^zh[-_]cn$/i : /^en[-_](us|gb|au|ca|ie|nz)$/i).test(v.lang || ''));
+      return lista.length > 1 ? lista[vozItem % lista.length] : null;
+    }
+
+    function stopAllAudio() {""")
+rep("""    function speakText(text, lang, rate) {
+      if (!text) return;
+      stopAllAudio();""", """    function speakText(text, lang, rate, voz) {
+      if (!text) return;
+      stopAllAudio();
+      vozItem = Number.isInteger(voz) ? voz : null;""")
 
 rep('window.__trilingua = { checkAnswer, toneOptions, setTone, pyParse, nextSched, state };',
     'window.__trilingua = { checkAnswer, toneOptions, setTone, pyParse, nextSched, state, renderMain, hydrateIcons, '
@@ -416,6 +436,7 @@ def conferir_etapa03():
             erros.append(f'biblioteca: leituraUnica {k} com um item só')
     obrig = ('id', 'titulo', 'objetivo', 'instrucao', 'recurso', 'ferramenta', 'evidencia')
     tipos = {'registro', 'classificar', 'fontes', 'laboratorio', 'avaliacao'}
+    figuras = set(re.findall(r"^    (\w+): \(\) =>", (root / 'app' / 'figuras.js').read_text(encoding='utf-8').split('const PARTES')[1].split('const LEGENDA')[0], re.M))
     vistos = set()
     for arq in sorted((root / 'conteudo' / 'percursos').glob('*.js')):
         p = json_de(arq.read_text(encoding='utf-8'), '/* PERCURSO-INICIO */', '/* PERCURSO-FIM */', arq.name)
@@ -468,23 +489,49 @@ def conferir_etapa03():
                     erros.append(f'{cod}: {s.get("id")} com campo repetido ou sem id válido')
                 if s.get('tipo') == 'avaliacao' and s.get('pistas'):
                     erros.append(f'{cod}: {s.get("id")} é avaliação e não pode ter pistas')
+                # Piloto v3.1 (23/12/2026): figura que existe, prática adiável só no laboratório e pergunta de toque com resposta.
+                for x in [s] + s.get('blocos', []):
+                    if x.get('figura') is not None and x['figura'] not in figuras:
+                        erros.append(f'{cod}: {s.get("id")} com figura inexistente {x["figura"]}')
+                if s.get('adiavel') and (s.get('tipo') != 'laboratorio' or camada != 'principal'):
+                    erros.append(f'{cod}: {s.get("id")} não pode ser adiável')
+                for it in [i for b in s.get('blocos', []) for i in b.get('itens', [])] + s.get('itens', []):
+                    ops = [o[0] for o in it.get('opcoes', s.get('opcoes', []))]
+                    if it.get('palpite') and it.get('certo') is not None or not it.get('palpite') and it.get('certo') not in ops:
+                        erros.append(f'{cod}: {s.get("id")}:{it.get("id")} com resposta fora das opções')
                 for m in s.get('materiais', []):
                     if m.get('ref') and m['ref'] not in ids:
                         erros.append(f'{cod}: material com ref inexistente {m["ref"]}')
                     if not m.get('pendente') and not all(str((m.get('roteiro') or {}).get(k, '')).strip() for k in ('antes', 'durante', 'depois')):
                         erros.append(f'{cod}: material {m.get("ref") or m.get("titulo")} sem roteiro antes/durante/depois')
+    # Diagnóstico do módulo (22/12/2026): de alternativas, um por módulo, com a resposta sempre entre as opções.
+    for arq in sorted((root / 'conteudo' / 'diagnosticos').glob('*.js')):
+        d = json_de(arq.read_text(encoding='utf-8'), '/* DIAGNOSTICO-INICIO */', '/* DIAGNOSTICO-FIM */', arq.name)
+        if arq.stem != d.get('modulo') or d.get('modulo') not in codigos or not isinstance(d.get('versao'), int):
+            erros.append(f'{arq.name}: módulo ou versão inválidos')
+        qids = [q.get('id') for q in d.get('perguntas', [])]
+        if not qids or len(qids) != len(set(qids)):
+            erros.append(f'{arq.name}: sem perguntas ou com id repetido')
+        for q in d.get('perguntas', []):
+            ops = [o[0] for o in q.get('opcoes', [])]
+            if q.get('unidade') not in codigos or str(q.get('unidade', ''))[:3] != d.get('modulo'):
+                erros.append(f'{arq.name}: {q.get("id")} com unidade fora do módulo')
+            if len(ops) < 2 or q.get('certo') not in ops or not q.get('texto') or not q.get('exp'):
+                erros.append(f'{arq.name}: {q.get("id")} com opções, resposta ou explicação faltando')
     if erros:
         raise SystemExit('Biblioteca ou percurso inválido:\n  ' + '\n  '.join(erros))
 
 
 conferir_etapa03()
 percursos = sorted((root / 'conteudo' / 'percursos').glob('*.js'))
+diagnosticos = sorted((root / 'conteudo' / 'diagnosticos').glob('*.js'))
 antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('conteudo/ids-legado.js') + script('app/backup.js') + script('conteudo/curriculo.js') + script('conteudo/documentos.js') + script('conteudo/situacao.js') + script('conteudo/complementos.js') + script('conteudo/caderno.js') + script('conteudo/unidades/_registro.js')
          + ''.join(script(f'conteudo/unidades/{p.name}') for p in unidades)
-         + script('conteudo/materiais-decisoes.js') + ''.join(script(f'conteudo/percursos/{p.name}') for p in percursos))
+         + script('conteudo/materiais-decisoes.js') + ''.join(script(f'conteudo/percursos/{p.name}') for p in percursos)
+         + ''.join(script(f'conteudo/diagnosticos/{p.name}') for p in diagnosticos))
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
-    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
+    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('conteudo/como-aprender.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/figuras.js') + script('app/percurso.js') + script('app/diagnostico.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
 # 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,

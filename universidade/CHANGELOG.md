@@ -8,6 +8,7 @@
 - **Pontos fracos** e aba **Revisar** só pedem a escrita do mandarim depois dessa lição.
 - A resposta certa também mostra a forma com números, e o guia "Como pronunciar" guarda a regra para consulta.
 - No inglês nada muda. Formato dos dados: não mudou.
+
 ## Duas janelas do App abertas (25/12/2026)
 
 - Com o App aberto em duas janelas, uma não apaga mais o que foi feito na outra: a janela desatualizada para de salvar e

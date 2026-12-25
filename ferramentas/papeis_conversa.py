@@ -7,7 +7,8 @@ histórico e pergunta. Este módulo recebe esse bloco pronto (o texto do
 - "sistema": as regras e o nome vão no papel "system"; o histórico e a pergunta
   seguem juntos, iguais a hoje, no papel "user";
 - "turnos": além disso, cada mensagem antiga vira um turno de verdade
-  ("user" ou "assistant") e a pergunta atual fica sozinha no último turno.
+  ("user" ou "assistant") e a pergunta atual fica sozinha no último turno;
+- "guiada": "turnos" mais uma orientação curta depois das regras (3ª tentativa, 25/12/2026).
 
 Módulo puro: sem disco, sem rede e sem modelo. O QUANTUM em uso NÃO o importa;
 só a medição (`ferramentas/avaliar_papeis.py`) usa. Desenho e critério: docs/item16_prompt_papeis.md.
@@ -15,7 +16,15 @@ só a medição (`ferramentas/avaliar_papeis.py`) usa. Desenho e critério: docs
 
 import re
 
-VERSOES = ("sistema", "turnos")
+VERSOES = ("sistema", "turnos", "guiada")
+
+# Escrita depois da 1ª medição: "turnos" respondia curto demais e lia "sua" como "do QUANTUM".
+ORIENTACAO = (
+    "\n\nCOMO RESPONDER NESTA CONVERSA: ao explicar ciência, diga o nome do fenômeno ou processo e "
+    "como ele acontece, num parágrafo curto, a não ser que o usuário peça outro tamanho. Palavras "
+    'como "ele", "sua" e "isso" costumam falar do último assunto da conversa; só fale de você '
+    "quando a pergunta for sobre o QUANTUM."
+)
 
 # Dentro de uma mensagem, toda linha depois da primeira começa com "  │ ". Por isso
 # um título destes no começo da linha é sempre o do main.py, nunca texto do usuário.
@@ -94,7 +103,10 @@ def montar_mensagens(contexto, versao):
             {"role": "system", "content": regras},
             {"role": "user", "content": titulo.lstrip("\n") + resto},
         ]
-    return _em_turnos(regras, historico, atual.removesuffix(_FIM))
+    mensagens = _em_turnos(regras, historico, atual.removesuffix(_FIM))
+    if versao == "guiada" and mensagens is not None:
+        mensagens[0]["content"] += ORIENTACAO
+    return mensagens
 
 
 class ClienteComPapeis:

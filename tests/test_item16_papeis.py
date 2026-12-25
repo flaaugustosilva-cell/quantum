@@ -65,6 +65,12 @@ class TestMontarMensagens(unittest.TestCase):
         self.assertTrue(mensagens[0]["content"].startswith(main.SYSTEM_PROMPT))
         self.assertIn("1ª não verificada; 2ª calculadora.", mensagens[0]["content"])
 
+    def test_guiada_e_turnos_mais_a_orientacao(self):
+        original = contexto("Qual é sua carga?", self.CONVERSA)
+        turnos, guiada = (montar_mensagens(original, v) for v in ("turnos", "guiada"))
+        self.assertEqual(guiada[1:], turnos[1:])
+        self.assertEqual(guiada[0]["content"], turnos[0]["content"] + papeis_conversa.ORIENTACAO)
+
     def test_sem_historico(self):
         mensagens = montar_mensagens(contexto("Oi"), "turnos")
         self.assertEqual([m["role"] for m in mensagens], ["system", "user"])
@@ -153,7 +159,8 @@ class TestMedicao(unittest.TestCase):
 
     def test_roteiro_para_antes_da_nuvem(self):
         mensagens = avaliar_papeis.mensagens_locais()
-        self.assertEqual(mensagens[-1], "O que é um próton?")
+        self.assertEqual(tuple(mensagens[-12:]), avaliar_papeis.INEDITAS)
+        self.assertEqual(mensagens[-13], "O que é um próton?")
         self.assertFalse([m for m in mensagens if m.startswith("usar ")])
 
     def test_cada_montagem_manda_os_papeis_certos_e_nada_sai_do_pc(self):
@@ -163,21 +170,21 @@ class TestMedicao(unittest.TestCase):
             resultados, destino = self.medir()
         pesquisa.assert_not_called()
         self.assertEqual({v: len(r) for v, r in resultados.items()},
-                         {"atual": 1, "sistema": 1, "turnos": 1})
+                         {"atual": 1, "sistema": 1, "turnos": 1, "guiada": 1})
         self.assertEqual(sorted(os.listdir(destino)),
-                         ["rodada1_atual", "rodada1_sistema", "rodada1_turnos"])
+                         ["rodada1_atual", "rodada1_guiada", "rodada1_sistema", "rodada1_turnos"])
         papeis_da_ultima = []
         for _, cliente, nuvem in self.engines:
             nuvem.gerar_resposta.assert_not_called()
             chamadas = cliente.chat.call_args_list
-            self.assertEqual(len(chamadas), 22)
+            self.assertEqual(len(chamadas), 34)
             papeis_da_ultima.append([m["role"] for m in chamadas[-1].kwargs["messages"]])
         self.assertEqual(papeis_da_ultima[:2], [["user"], ["system", "user"]])
         self.assertEqual(papeis_da_ultima[2][0], "system")
         self.assertEqual(papeis_da_ultima[2][-1], "user")
         self.assertIn("assistant", papeis_da_ultima[2])
         for resumos in resultados.values():
-            self.assertEqual(resumos[0]["respostas"], 22)
+            self.assertEqual(resumos[0]["respostas"], 34)
 
     def test_montagem_que_nao_se_aplica_invalida_a_comparacao(self):
         with patch.object(papeis_conversa, "montar_mensagens", return_value=None):
@@ -187,7 +194,11 @@ class TestMedicao(unittest.TestCase):
     def test_segunda_rodada_inverte_a_ordem(self):
         self.assertEqual(
             [v for _, v in avaliar_papeis.ordem_das_rodadas(2)],
-            ["atual", "sistema", "turnos", "turnos", "sistema", "atual"],
+            ["atual", "sistema", "turnos", "guiada", "guiada", "turnos", "sistema", "atual"],
+        )
+        self.assertEqual(
+            avaliar_papeis.ordem_das_rodadas(2, ("atual", "guiada")),
+            [(1, "atual"), (1, "guiada"), (2, "guiada"), (2, "atual")],
         )
 
     def test_sinais_nas_medicoes_reais_de_novembro(self):
@@ -208,7 +219,7 @@ class TestMedicao(unittest.TestCase):
     def test_uso_invalido_nao_roda_nada(self):
         with patch.object(avaliar_papeis, "medir") as medir, redirect_stdout(io.StringIO()):
             for argumentos, codigo in (
-                (["gemma4:e2b", "9"], 2), (["a", "1", "x"], 2),
+                (["gemma4:e2b", "9"], 2), (["a", "1", "x"], 2), (["a", "1", "atual", "x"], 2),
                 (["nuvem"], 1), (["groq"], 1), (["gpt-oss:20b-cloud"], 1),
             ):
                 self.assertEqual(avaliar_papeis.principal(argumentos), codigo, argumentos)

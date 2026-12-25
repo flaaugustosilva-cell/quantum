@@ -13,9 +13,12 @@ mandam algo para fora ou mexem na própria fila (os PROIBIDOS do sugestao_frase,
 a exceção é `criar nota`, que já pede o sim do guardião.
 Ciclo: Perceber → Decidir (o Flavio) → Agir (pela porta); autonomia nível 1 (propõe; quem decide é o Flavio).
 """
+import datetime
 import json
 
 MAX_PEDIDO = 400
+VALIDADE = datetime.timedelta(hours=24)      # a mesma da ponte (`FILA.validadeMs` do worker.js)
+FOLGA_RELOGIO = datetime.timedelta(minutes=10)   # diferença aceita entre o relógio do celular e o do PC
 # Dos PROIBIDOS do sugestao_frase, só estes podem vir do celular: o pedido mais útil e já passa pela porta.
 LIBERADOS_DO_CELULAR = frozenset({"criar nota"})
 CAMINHO = "/v1/fila"
@@ -124,7 +127,29 @@ def pedido_valido(texto, proibidos=None):
     return texto
 
 
-def tratar(ponte, pedir_codigo, perguntar, escrever, processar, proibidos, agora_iso=None):
+def quando_foi_enviado(em, agora):
+    """(texto, aviso ou None) da data que veio DENTRO do pedido cifrado (`em`, posta pelo celular). A data que a
+    ponte informa não é usada: quem controla a ponte poderia mudá-la (B3, 22f)."""
+    try:
+        data = datetime.datetime.fromisoformat(em)
+        if data.tzinfo is None:
+            raise ValueError
+        local = data.astimezone()
+    except (TypeError, ValueError, OverflowError, OSError):
+        return "data desconhecida", "o pedido não traz uma data válida"
+    texto = local.strftime("%d/%m/%Y %H:%M")
+    if data - agora > FOLGA_RELOGIO:
+        return texto, "a data está no futuro: confira o relógio do celular e o do PC"
+    if agora - data > VALIDADE + FOLGA_RELOGIO:
+        return texto, "é antigo; a ponte já deveria ter apagado este pedido"
+    return texto, None
+
+
+def _agora():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def tratar(ponte, pedir_codigo, perguntar, escrever, processar, proibidos, agora=_agora):
     """Roda o comando `fila`. `processar(texto)` = o QUANTUM tratando a entrada (como se fosse digitada)."""
     from ferramentas import conta_pc
     try:
@@ -146,13 +171,14 @@ def tratar(ponte, pedir_codigo, perguntar, escrever, processar, proibidos, agora
         return
     tratados = []
     try:
-        _percorrer(itens, chave, perguntar, escrever, processar, proibidos, tratados)
+        _percorrer(itens, chave, perguntar, escrever, processar, proibidos, tratados, agora())
     finally:
         _apagar(ponte, tratados, escrever)
 
 
-def _percorrer(itens, chave, perguntar, escrever, processar, proibidos, tratados):
+def _percorrer(itens, chave, perguntar, escrever, processar, proibidos, tratados, agora):
     from ferramentas import conta_pc
+    vistos = set()
     for n, item in enumerate(itens, 1):
         try:
             claro = _json(conta_pc.decifrar(item.get("dados"), chave).encode())
@@ -164,7 +190,17 @@ def _percorrer(itens, chave, perguntar, escrever, processar, proibidos, tratados
             escrever(f"\nPedido {n}: recusado (comando que não pode vir do celular, ou texto inválido). Saiu da fila.\n")
             tratados.append(item["id"])
             continue
-        escrever(f"\nPedido {n} do celular (enviado em {str(item.get('em', '?'))[:16]}): «{texto}»\n")
+        em = claro.get("em")
+        if isinstance(em, str) and (em, texto) in vistos:
+            escrever(f"\nPedido {n}: repetição de um pedido já mostrado agora. Saiu da fila.\n")
+            tratados.append(item["id"])
+            continue
+        if isinstance(em, str):
+            vistos.add((em, texto))
+        quando, aviso = quando_foi_enviado(em, agora)
+        escrever(f"\nPedido {n} do celular (enviado em {quando}): «{texto}»\n")
+        if aviso:
+            escrever(f"⚠️ Atenção: {aviso}. Se você não acabou de mandar isto, responda nao.\n")
         try:
             resposta = perguntar("Fazer agora, como se você tivesse digitado? (sim/nao) ").strip().lower()
         except (EOFError, KeyboardInterrupt):

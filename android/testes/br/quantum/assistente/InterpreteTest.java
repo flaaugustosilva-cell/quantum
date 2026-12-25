@@ -1,0 +1,100 @@
+package br.quantum.assistente;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+
+import br.quantum.assistente.Pedido.Tipo;
+import java.util.List;
+import org.junit.Test;
+
+public class InterpreteTest {
+    private static Pedido p(String t) { return Interprete.entender(t); }
+
+    private static void tipo(Tipo esperado, String... frases) {
+        for (String f : frases) assertEquals(f, esperado, p(f).tipo);
+    }
+
+    @Test public void leituras() {
+        tipo(Tipo.HORA, "Que horas são?", "que dia é hoje");
+        tipo(Tipo.BATERIA, "bateria", "Como está a bateria?", "quanto tenho de bateria");
+        tipo(Tipo.ESPACO, "espaço livre", "quanto espaço tenho", "armazenamento");
+        tipo(Tipo.AJUDA, "ajuda", "", "O que você faz?");
+    }
+
+    @Test public void alarme() {
+        Object[][] casos = {
+            {"alarme às 7h30", 7, 30}, {"me acorda às 6", 6, 0}, {"Quantum, me acorde às 7 e meia", 7, 30},
+            {"colocar alarme para as 18:45", 18, 45}, {"criar um alarme às 7 da noite", 19, 0},
+            {"alarme 10h", 10, 0}, {"alarme às vinte e duas horas", 22, 0}, {"alarme às sete e quinze", 7, 15}, {"alarme às sete e vinte e cinco", 7, 25}, {"alarme 7 horas da noite", 19, 0}, {"alarme às 6h15 da tarde", 18, 15}, {"despertador às sete da manhã", 7, 0}, {"alarme ao meio-dia", 12, 0},
+            {"alarme às 7:05 amanhã", 7, 5}, {"alarme às 12 da noite", 0, 0}, {"alarme para as 5 horas e 20", 5, 20}};
+        for (Object[] c : casos) {
+            Pedido r = p((String) c[0]);
+            assertEquals((String) c[0], Tipo.ALARME, r.tipo);
+            assertArrayEquals((String) c[0], new int[] {(int) c[1], (int) c[2]}, new int[] {r.a, r.b});
+        }
+        tipo(Tipo.FALTA, "criar alarme", "alarme às 27h", "alarme às 7:80");
+    }
+
+    @Test public void timer() {
+        assertEquals(600, p("timer de 10 minutos").a);
+        assertEquals(5400, p("temporizador de 1 hora e 30 minutos").a);
+        assertEquals(5400, p("timer de uma hora e meia").a);
+        assertEquals(1800, p("timer de meia hora").a);
+        assertEquals(1500, p("timer de vinte e cinco minutos").a);
+        assertEquals(300, p("cronometre cinco minutos").a);
+        tipo(Tipo.FALTA, "timer", "timer de 90 horas");
+    }
+
+    @Test public void lanternaNaoViraTelefonema() {
+        assertEquals(1, p("ligar a lanterna").a);
+        assertEquals(0, p("desligue a lanterna").a);
+        tipo(Tipo.LANTERNA, "liga a lanterna", "acender lanterna", "apaga a lanterna");
+        tipo(Tipo.LIGAR, "ligar para a mãe", "liga pro João");
+        assertEquals("190", p("ligue para 190").texto);
+        assertEquals("11987654321", p("ligar para 11 98765-4321").texto);
+        assertEquals("", p("ligar para Maria").texto);
+    }
+
+    @Test public void textosMantemAcentos() {
+        assertEquals("já chego aí", p("mandar mensagem dizendo já chego aí").texto);
+        assertEquals("chego já", p("envia um zap: chego já").texto);
+        assertEquals("Praça da Sé", p("rota para Praça da Sé").texto);
+        assertEquals("previsão do tempo", p("pesquisar previsão do tempo").texto);
+        tipo(Tipo.FALTA, "mandar mensagem para Ana");
+    }
+
+    @Test public void agenda() {
+        Pedido r = p("agendar dentista amanhã às 15h");
+        assertEquals(Tipo.AGENDA, r.tipo);
+        assertEquals("dentista amanhã às 15h", r.texto);
+        assertArrayEquals(new int[] {15, 0, 1}, new int[] {r.a, r.b, r.dias});
+        assertEquals(2, p("marcar reunião depois de amanhã às 9h").dias);
+        assertEquals(-1, p("marcar almoço com Ana").a);
+    }
+
+    @Test public void abrir() {
+        assertEquals("WhatsApp", p("abrir o WhatsApp").texto);
+        assertEquals("Spotify", p("Quantum, abre o app do Spotify.").texto);
+        assertEquals("internet", p("abrir Wi-Fi").texto);
+        assertEquals("bluetooth", p("ligar o bluetooth").texto);
+        assertEquals("internet", p("desligar wi-fi").texto);
+        assertEquals("geral", p("abrir configurações").texto);
+    }
+
+    @Test public void restoViraPergunta() {
+        tipo(Tipo.PERGUNTA, "por que o céu é azul?", "como funciona um alarme de incêndio", "explique o que é bateria de lítio",
+                "o que é uma rota comercial", "ligar os pontos significa o quê", "me conte uma história");
+        assertEquals("Por que o céu é azul?", p(" Por que o céu é azul? ").texto);
+    }
+
+    @Test public void escolheOApp() {
+        List<String> nomes = List.of("WhatsApp Business", "WhatsApp", "Google Maps", "Câmera", "YouTube Music", "YouTube");
+        assertEquals(1, Interprete.melhorApp("whatsapp", nomes));
+        assertEquals(1, Interprete.melhorApp("whats app", nomes));
+        assertEquals(2, Interprete.melhorApp("maps", nomes));
+        assertEquals(3, Interprete.melhorApp("camera", nomes));
+        assertEquals(5, Interprete.melhorApp("you", nomes));
+        assertEquals(-1, Interprete.melhorApp("banco", nomes));
+        assertEquals(-1, Interprete.melhorApp("!", nomes));
+    }
+}

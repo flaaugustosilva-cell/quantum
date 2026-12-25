@@ -42,4 +42,14 @@ const MARCAS = {
   up_recomendacoes_v1: o => o.marcas['FICTICIO-REC'] === 'quero'
 };
 
-module.exports = { servidor, FICTICIOS, MARCAS, RAIZ };
+// Item do menu do QUANTUM: na tela inicial o botão fica no cabeçalho do app; no estudo, no cabeçalho do Q.
+async function menu(p, item) {
+  const topo = p.locator('#abrir-menu');
+  await (await topo.isVisible() ? topo : p.locator('#up-q #menuQ')).click();
+  await p.locator('#up-q ' + item).click();
+}
+
+// A janela do QUANTUM sobre o estudo. O toque real no botão da aula está em so-trilha.test.js.
+const abrirQ = p => p.evaluate(() => window.UPQ.abrir());
+
+module.exports = { servidor, menu, abrirQ, FICTICIOS, MARCAS, RAIZ };

@@ -9,14 +9,15 @@ As regras continuam em `CLAUDE.md`, `AGENTS.md` e `PROJETO.md`; as da TEIA, em `
 | **TEIA** (modelo de linguagem) | `teia/` | em `teia/`: `python -m unittest` |
 | **App** (Universidade e Idiomas) | `universidade/` | em `universidade/`: `npm test` |
 | Plano Mestre v6 | `docs/plano/` | – |
+| **Estado atual** (comece aqui ao retomar) | `docs/estado/CONTEXTO_ATIVO.md` e `ESTADO_ATUAL.json` | `tests/test_estado_atual.py` |
 
 ## O que fica separado, e por quê
 - **Processos:** o guardião continua um processo à parte. Morar no mesmo repositório não junta privilégios.
 - **Site do App:** `universidade-pessoal-app` é público porque o GitHub Pages publica dali. Ele só recebe a exportação de
   `universidade/`; ninguém edita lá.
 - **Dados pessoais e chaves:** `dados/`, `biblioteca/`, `notas/`, `dados_guardiao/` e `.env` ficam só no PC, fora do Git e do Drive.
-- **TEIA no QUANTUM:** ainda não há ligação no código. `teia/` é o marco v100 (`5609403`) mais o planejamento da Era II
-  (`c74833b`). A v101 precisa de autorização própria do Flavio.
+- **TEIA no QUANTUM:** ainda não há ligação no código. `teia/` tem o marco v100 (`5609403`), o planejamento da Era II
+  (`c74833b`) e a v101 concluída (`teia/ESTADO_ERA_II.json`). A v102 precisa de autorização própria do Flavio.
 
 ## Origem
 `teia/` veio de `QUANTUM-Teia-Cognitiva`, `planning/era-ii-linguagem` `c74833b`, com o histórico inteiro: todas as versões

@@ -22,28 +22,29 @@ const CAT = G.UP_COMPLEMENTOS.materiais, BIB = G.UP_BIBLIOTECA, UB = G.UPBibliot
 const CODIGOS = G.UP_CURRICULO.modulos.flatMap(m => [m.codigo].concat(m.unidades.map(u => u.codigo)));
 
 // Piloto v2 de M01.U01 (21/12/2026): 4 materiais novos entram EM REVISÃO (cat. D), com pendências, à espera da
-// aprovação do Flavio. Os 46 IDs aprovados em 19/12 continuam com a mesma decisão.
-const NOVOS_V2 = ['pc-simons-atencao', 'pc-bach-mascara', 'pc-bach-adelson', 'pc-macedo-refracao'];
-test('46 IDs aprovados + 4 novos em revisão: todos com decisão, nenhum ID removido ou repetido', () => {
+// aprovação do Flavio. Os 46 IDs aprovados em 19/12 continuam com a mesma decisão. Em 22/12 entra mais um em
+// revisão (Rossini e Galera, conferido no SciELO).
+const NOVOS_V2 = ['pc-simons-atencao', 'pc-bach-mascara', 'pc-bach-adelson', 'pc-macedo-refracao', 'pc-rossini-atencao'];
+test('46 IDs aprovados + 5 novos em revisão: todos com decisão, nenhum ID removido ou repetido', () => {
   const ids = CAT.map(m => m.id);
-  assert.equal(ids.length, 50);
-  assert.equal(new Set(ids).size, 50);
-  assert.deepEqual(puro(ids.slice(-4)), NOVOS_V2, 'os novos entram no fim do catálogo, sem mexer nos antigos');
+  assert.equal(ids.length, 51);
+  assert.equal(new Set(ids).size, 51);
+  assert.deepEqual(puro(ids.slice(-5)), NOVOS_V2, 'os novos entram no fim do catálogo, sem mexer nos antigos');
   NOVOS_V2.forEach(id => { assert.equal(BIB.itens[id].cat, 'D', id); assert.ok(BIB.itens[id].pendencias.length >= 1, id); });
   assert.deepEqual(puro(Object.keys(BIB.itens).sort()), puro(ids.slice().sort()));
   assert.deepEqual(puro(UB.validar(CAT, BIB, CODIGOS)), []);
 });
 
-test('categorias do parecer aprovado: A 15, B 13, C 13, D 3 (+4 novos em revisão), E 2, F 0', () => {
+test('categorias do parecer aprovado: A 15, B 13, C 13, D 3 (+5 novos em revisão), E 2, F 0', () => {
   const c = puro(UB.contagens(CAT, BIB).categorias);
-  assert.deepEqual(c, { A: 15, B: 13, C: 13, D: 7, E: 2, F: 0 });
+  assert.deepEqual(c, { A: 15, B: 13, C: 13, D: 8, E: 2, F: 0 });
 });
 
 test('contagens antes e depois por área: nada some; só a resenha de Hume vai para o Arquivo', () => {
   const r = puro(UB.contagens(CAT, BIB));
-  // +4 da v2: 1 artigo (Biblioteca), 1 vídeo (Aulas), 2 atividades (Exercícios)
-  assert.deepEqual(r.antes, { Biblioteca: 31, Aulas: 13, 'Exercícios': 6, Arquivo: 0, total: 50 });
-  assert.deepEqual(r.depois, { Biblioteca: 30, Aulas: 13, 'Exercícios': 6, Arquivo: 1, total: 50 });
+  // +5 da v2: 2 artigos (Biblioteca), 1 vídeo (Aulas), 2 atividades (Exercícios)
+  assert.deepEqual(r.antes, { Biblioteca: 32, Aulas: 13, 'Exercícios': 6, Arquivo: 0, total: 51 });
+  assert.deepEqual(r.depois, { Biblioteca: 31, Aulas: 13, 'Exercícios': 6, Arquivo: 1, total: 51 });
   // Ajuste de 19/12: só M01.U01 é unidade ativa; M01.U02 e M01.U03 ficam em Próximas, com vínculos preservados.
   assert.deepEqual(r.proximas, { Biblioteca: 24, Aulas: 11, 'Exercícios': 3 });
   // Com as três unidades antigas ativas, as Próximas seriam as de antes (a regra de organização não mudou)
@@ -63,7 +64,7 @@ test('vínculos múltiplos não duplicam a obra; destinos futuros vão para Pró
   const lista = CAT.map(m => UB.enriquecer(m, BIB, {}));
   const o = UB.organizar(lista, { atuais: UB.unidadesAtivas(BIB, '') });
   const ids = [...o.agora, ...o.proximas, ...o.arquivo].map(m => m.id);
-  assert.equal(ids.length, 50); assert.equal(new Set(ids).size, 50);
+  assert.equal(ids.length, 51); assert.equal(new Set(ids).size, 51);
   assert.ok(o.proximas.some(m => m.id === 'pc-seeing-theory'));
   assert.ok(o.agora.some(m => m.id === 'm-ime-metodo'), 'M01.U01 secundário mantém o método na lista atual');
   const u01 = UB.organizar(lista, { unidade: 'M01.U01', atuais: UB.unidadesAtivas(BIB, '') }).agora.map(m => m.id);
@@ -80,7 +81,7 @@ test('correções da seção 6 aparecem e o original fica guardado; datas ambíg
   const e = UB.enriquecer(CAT.find(m => m.id === 'm-unesp-ebook'), BIB, {});
   assert.match(e.ano, /a confirmar/); assert.ok(e.pendencias.length >= 1);
   const r = UB.enriquecer(CAT.find(m => m.id === 'pc-f-rashomon'), BIB, {});
-  assert.match(r.porque, /87 min/); assert.doesNotMatch(r.porque, /Grátis/); assert.match(r.aviso, /não confirmados/);
+  assert.match(r.porque, /87 min/); assert.doesNotMatch(r.porque, /Grátis/); assert.match(r.aviso, /Legendas em português não confirmadas/);
   assert.match(UB.enriquecer(CAT.find(m => m.id === 'pc-seeing-theory'), BIB, {}).idioma, /sem português/);
 });
 

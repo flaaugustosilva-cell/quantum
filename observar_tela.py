@@ -136,7 +136,7 @@ class ObservadorTela:
         return (
             f"Enviaria UMA captura da tela ({largura}×{altura}, ~{kb} KB, código {str(captura)[:12]}…) "
             f"e a pergunta \"{pergunta}\" para {DESTINO}. A imagem não é gravada; "
-            "pode conter tudo o que está visível agora (feche o que for privado antes)."
+            "mostra tudo o que estava visível na hora. Ela JÁ foi tirada: se aparecia algo privado, recuse, feche e peça de novo."
         )
 
     @staticmethod
@@ -162,19 +162,20 @@ class ObservadorTela:
     # -- fluxo completo do comando `tela` --------------------------------
     def observar(self, portao, pergunta=""):
         """Captura, pede o s/n ao portão e devolve o texto para a tela (nunca a imagem)."""
-        ok, texto = self.consultar(portao, pergunta)
+        try:
+            dados = self.capturar()
+        except ErroCaptura as erro:
+            return f"⚠️ {erro}"
+        ok, texto = self.enviar_captura(portao, dados, pergunta, motivo="Comando 'tela' pedido pelo Flavio.")
         if not ok:
             return texto
         return "👁 O que vejo na tela (só sugestões; quem age é você):\n" + texto
 
-    def consultar(self, portao, pergunta="", instrucoes=None, motivo="Comando 'tela' pedido pelo Flavio.",
-                  caixa=None, desenhar=None):
-        """Captura e envia pelo portão; devolve (True, resposta do modelo) ou (False, aviso para a tela)."""
+    def enviar_captura(self, portao, dados, pergunta, motivo):
+        """Envia pelo portão a captura já tirada (`dados` vem de `capturar`) e a apaga em qualquer desfecho.
+
+        Devolve (True, resposta do modelo) ou (False, aviso para a tela)."""
         pergunta = " ".join(str(pergunta or "").split())[:MAX_PERGUNTA] or PERGUNTA_PADRAO
-        try:
-            dados = self.capturar(instrucoes, caixa=caixa, desenhar=desenhar)
-        except ErroCaptura as erro:
-            return False, f"⚠️ {erro}"
         argumentos = dict(dados, pergunta=pergunta)
         try:
             resposta = portao.propor(

@@ -26,7 +26,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   `criar nota`, com o texto que o Flavio digitou, só depois do `sim` digitado no portão (risco `alteracao_reversivel`);
   nunca sobrescreve (`O_EXCL`), nunca cria pasta (o Flavio faz `mkdir notas`), nunca grava fora de `notas/`. Só duas
   funções escrevem ou apagam (`_criar_exclusivo` e `_apagar_se_igual`); o `desfazer` apaga só a nota criada na mesma
-  sessão e ainda idêntica ao recibo (ver "Criar nota"). A pasta `notas/` está no `.gitignore` e nenhum agente de código a lê.
+  sessão (ou, no guardião isolado, com recibo gravado por ele: 22d) e ainda idêntica ao recibo (ver "Criar nota"). A pasta `notas/` está no `.gitignore` e nenhum agente de código a lê.
   (8) **medidas de tempo** (`registro_medidas.py`, `dados/quantum_casos_medidas.jsonl`, aprovada pelo Flavio em
   06/11/2026): uma linha por resposta DO CHAT dada pelo modelo LOCAL (não pelo `analisar`, planejador ou síntese; a linha não diz qual modelo local respondeu), só com a versão, o dia UTC e até seis números que o
   Ollama informa (segundos de carregar, de ler o contexto, de gerar e total; tokens lidos e gerados). Nunca

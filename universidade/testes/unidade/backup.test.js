@@ -154,7 +154,8 @@ test('mesclar: junta históricos, mantém o aparelho nas divergências e guarda 
   doBackup.srs['q:M01.U01:b1:p01'] = { ivl: 9, due: 1, reps: 7 };           // cartão divergente
   doBackup.srs['q:M01.U01:b1:p02'] = { ivl: 1, due: 2, reps: 1 };           // cartão só no backup
   doBackup.un['M01.U01'].revisoes.push({ data: '2000-01-11', resultado: 'retida', nota: 'FICTICIO-REV2', etapa: 1 });
-  doBackup.un['M01.U01'].proxima = '2000-02-09';                            // escalar divergente
+  doBackup.un['M01.U01'].proxima = '2000-02-09';                            // agenda que acompanha a revisão a mais
+  doBackup.pratica['M01.U01:b1'].best = 90;                                 // escalar divergente
   doBackup.meusMateriais.push({ id: 'meu-2', titulo: 'FICTICIO-MAT2' });
   doBackup.tab = 'aulas';                                                   // preferência de tela: sem conflito
   const st = armazenamento({ up_universidade_v1: json(atual) });
@@ -167,7 +168,8 @@ test('mesclar: junta históricos, mantém o aparelho nas divergências e guarda 
   assert.equal(u.srs['q:M01.U01:b1:p01'].reps, 2, 'o cartão do aparelho prevalece');
   assert.equal(u.srs['q:M01.U01:b1:p02'].reps, 1, 'cartão novo entra');
   assert.equal(u.un['M01.U01'].revisoes.length, 2, 'histórico unido');
-  assert.equal(u.un['M01.U01'].proxima, '2000-01-10');
+  assert.equal(u.un['M01.U01'].proxima, '2000-02-09', 'a revisão já feita não é pedida de novo');
+  assert.equal(u.pratica['M01.U01:b1'].best, 50, 'sem como saber qual é a mais recente, o aparelho prevalece');
   assert.equal(u.meusMateriais.length, 2);
   assert.equal(u.tab, 'caderno');
   const c = JSON.parse(st.getItem(B.CHAVE_CONFLITOS));

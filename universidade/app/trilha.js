@@ -51,6 +51,7 @@
 
   // ---------------------------------------------------------------- exercícios
   const W = id => Object.assign({ id }, T.VOCAB[id]);
+  const langAlvo = () => ` lang="${lang() === 'zh' ? 'zh-CN' : 'en'}"`; // o leitor de tela lê na voz da língua estudada
   const alvo = (w, L) => L === 'zh' ? w.zh : w.en;
   const fraseById = (us, id) => { for (const u of us) { const f = u.frasesTodas.find(x => x.id === id); if (f) return f; } return null; };
   function distratores(ids, certo, n, campo) {
@@ -100,8 +101,10 @@
       else pick(x.ids, 2).forEach(id => ex.push(exPalavra(id, x.ids, 'reverso')));
       ex.push(exPares(x.ids));
       ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, 'falar'));
-      ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, 'ditado'));
-      ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, 'digitar'));
+      // Mandarim, primeira unidade: ainda não pede escrever pinyin com tons; no lugar, ouvir e reconhecer.
+      const comeco = L === 'zh' && us[0].licoes.some(y => y.key === x.key);
+      ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, comeco ? 'escuta' : 'ditado'));
+      ex.push(exPalavra(pick(x.ids, 1)[0], x.ids, comeco ? 'reverso' : 'digitar'));
     } else if (x.tipo === 'frases') {
       x.frases.forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFrase(f, us, 'montar')); });
       pick(x.frases, 2).forEach(fid => { const f = fraseById(us, fid); if (f) ex.push(exFrase(f, us, 'ouvir-montar')); });
@@ -118,7 +121,9 @@
     }
     const lista = ex.filter(Boolean).filter(e => e.tipo !== 'falar' || !(P.semFalaAte > Date.now()));
     const fim = lista.filter(e => e.tipo === 'digitar' || e.tipo === 'ditado');
-    return shuffle(lista.filter(e => !fim.includes(e))).concat(fim);
+    // Primeira vez na lição: conhecer as palavras (sem nota) antes de qualquer pergunta.
+    const conhecer = x.tipo === 'palavras' && !P[L].feitas[x.key] ? [{ tipo: 'conhecer', item: null, enunciado: x.ids.length > 1 ? 'Conheça as palavras desta lição' : 'Conheça a palavra desta lição', ids: x.ids.slice() }] : [];
+    return conhecer.concat(shuffle(lista.filter(e => !fim.includes(e))), fim);
   }
   function licaoPontosFracos(us) {
     const L = lang(), ids = Object.entries(P[L].erros).filter(([k, n]) => n > 0 && T.VOCAB[k] && T.VOCAB[k][L]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
@@ -138,7 +143,7 @@
   function autoAudio() { const e = S && ex(); if (e && e.auto && e.audio) setTimeout(() => T.speakText(e.audio, lang(), 1), 250); }
   function registrarErro(e) {
     const L = lang(), k = e.item && !String(e.item).startsWith('f:') ? e.item : null;
-    if (k) { P[L].erros[k] = (P[L].erros[k] || 0) + 1; save(); }
+    if (k) { P[L].erros[k] = (P[L].erros[k] || 0) + 1; save(); if (S) S.errosPalavra = true; }
   }
   function registrarAcerto(e) {
     const L = lang(), k = e.item && !String(e.item).startsWith('f:') ? e.item : null;
@@ -207,6 +212,8 @@
         <div class="tl-stat"><b>${T.state.xp}</b><small>XP total</small></div></div>
       ${fracos >= 2 ? `<button class="tl-fracos" data-tl="fracos"><b>Treinar pontos fracos</b><span>${fracos} palavras que você errou em ${nomeL(L)}</span></button>` : ''}
       <div class="tl-caminho">${caminho || '<p class="es-muted es-center">Ainda não há aulas de idiomas.</p>'}</div>
+      <div class="es-card tl-mais"><h3 class="es-h3">Praticar fora do App</h3><div class="up-tu-bts">
+        <button class="es-btn es-ghost es-sm" data-tl="tela" data-v="lessons">Aulas, textos e filmes</button></div></div>
       <details class="es-card es-details tl-ajustes"><summary>Meta diária e como funciona</summary>
         <div class="es-chips">${METAS.map(m => `<button class="es-chip ${P.meta === m ? 'on' : ''}" data-tl="meta" data-v="${m}">${m} XP</button>`).join('')}</div>
         <p class="es-muted">Cada lição tem de 8 a 12 exercícios curtos e vale ${XP_LICAO} XP (mais ${XP_PERFEITA} se não errar). O que você erra volta no fim da lição e entra no treino de pontos fracos. A revisão de cada unidade dá prioridade às palavras mais erradas.</p>
@@ -215,7 +222,7 @@
   let G = null; // unidade aberta no guia de pronúncia
   function viewGuia() {
     const L = lang(), u = unidades().find(x => x.id === G); if (!u) { G = null; return viewTrilha(); }
-    const item = (titulo, sub, alvo) => `<details class="es-card es-details pr-item"><summary><span class="${L === 'zh' ? 'hanzi-font' : ''}">${esc(titulo)}</span> <small>${esc(sub)}</small></summary>${window.__pron.html(alvo, { semTitulo: true })}</details>`;
+    const item = (titulo, sub, alvo) => `<details class="es-card es-details pr-item"><summary><span class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(titulo)}</span> <small>${esc(sub)}</small></summary>${window.__pron.html(alvo, { semTitulo: true })}</details>`;
     return `<div class="tl-barra"><button class="tl-x" data-tl="guia-fechar" aria-label="Voltar">←</button><b>Como pronunciar · ${esc(u.cod)}</b></div>
       <p class="es-muted">Toque numa palavra ou frase para ver como produzir os sons. A escrita em português é uma aproximação: ouça o áudio (normal e devagar) e repita em voz alta.${L === 'zh' ? ' A cor de cada sílaba mostra o tom.' : ' A parte em negrito é a sílaba forte.'}</p>
       <h3 class="pr-h">Palavras</h3>${u.palavras.map(id => { const w = W(id); return item(alvo(w, L), (L === 'zh' ? w.pinyin + ' · ' : '') + w.pt, pronPalavra(w, L)); }).join('')}
@@ -225,26 +232,28 @@
     const resp = S.estado !== 'respondendo';
     return `<div class="tl-ops">${e.ops.map(o => {
       let c = 'tl-op'; if (S.resposta === o) c += ' sel'; if (resp && o === e.certa) c += ' ok'; else if (resp && S.resposta === o) c += ' erro';
-      return `<button class="${c} ${e.hanzi || (lang() === 'zh' && (e.tipo === 'escolha')) ? 'hanzi-font tl-hz' : ''}" data-tl="op" data-v="${esc(o)}" ${resp ? 'disabled' : ''}>${esc(o)}</button>`;
+      return `<button class="${c} ${e.hanzi || (lang() === 'zh' && (e.tipo === 'escolha')) ? 'hanzi-font tl-hz' : ''}"${['escolha', 'caractere'].includes(e.tipo) ? langAlvo() : ''} data-tl="op" data-v="${esc(o)}" ${resp ? 'disabled' : ''}>${esc(o)}</button>`;
     }).join('')}</div>`;
   }
   function corpo(e) {
     const L = lang(), resp = S.estado !== 'respondendo';
     const audioBtn = e.audio ? `<button class="tl-som ${e.auto ? 'grande' : ''}" data-tl="som" aria-label="Ouvir">🔊</button>${e.auto ? '<button class="tl-som lento" data-tl="som-lento" aria-label="Ouvir devagar">🐢</button>' : ''}` : '';
     if (['escolha', 'reverso', 'escuta', 'tons', 'caractere'].includes(e.tipo)) {
-      return `${e.grande ? `<div class="tl-grande"><span class="${L === 'zh' ? 'hanzi-font' : ''}">${esc(e.grande)}</span>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${audioBtn}</div>` : audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}${opcoes(e)}`;
+      return `${e.grande ? `<div class="tl-grande"><span class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(e.grande)}</span>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${audioBtn}</div>` : audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}${opcoes(e)}`;
     }
+    if (e.tipo === 'conhecer') return `<p class="es-muted tl-c">Toque em 🔊 para ouvir e repita em voz alta. Isto não vale nota.</p><div class="tl-conhecer">${e.ids.map(id => { const w = W(id);
+      return `<div class="tl-nova"><button class="tl-som" data-tl="som-palavra" data-v="${esc(id)}" aria-label="Ouvir ${esc(w.pt)}">🔊</button><div><b class="${L === 'zh' ? 'hanzi-font' : ''}"${langAlvo()}>${esc(alvo(w, L))}</b>${L === 'zh' ? `<small>${esc(w.pinyin)}</small>` : ''}<span>${esc(w.pt)}</span></div></div>`; }).join('')}</div>`;
     if (e.tipo === 'falar') return viewFalar(e, audioBtn);
     if (e.tipo === 'ditado') return `${audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}<input class="es-input tl-digitar" id="tl-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.resposta)}" ${resp ? 'disabled' : ''} placeholder="Escreva o que ouviu">`;
     if (e.tipo === 'digitar') return `<input class="es-input tl-digitar" id="tl-in" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.resposta)}" ${resp ? 'disabled' : ''} placeholder="Digite aqui">`;
     if (e.tipo === 'montar' || e.tipo === 'ouvir-montar') {
       const usados = new Set(e.escolhidos);
-      return `${audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}<div class="tl-linha">${e.escolhidos.map((bi, j) => `<button class="tl-ficha ${e.hanzi ? 'hanzi-font' : ''}" data-tl="tirar" data-v="${j}" ${resp ? 'disabled' : ''}>${esc(e.banco[bi].t)}</button>`).join('') || '<span class="tl-vazio">Toque nas palavras abaixo</span>'}</div>
-        <div class="tl-banco">${e.banco.map(b => `<button class="tl-ficha ${e.hanzi ? 'hanzi-font' : ''} ${usados.has(b.i) ? 'usada' : ''}" data-tl="por" data-v="${b.i}" ${usados.has(b.i) || resp ? 'disabled' : ''}>${esc(b.t)}</button>`).join('')}</div>`;
+      return `${audioBtn ? `<div class="tl-sons">${audioBtn}</div>` : ''}<div class="tl-linha">${e.escolhidos.map((bi, j) => `<button class="tl-ficha ${e.hanzi ? 'hanzi-font' : ''}" ${langAlvo()} data-tl="tirar" data-v="${j}" ${resp ? 'disabled' : ''}>${esc(e.banco[bi].t)}</button>`).join('') || '<span class="tl-vazio">Toque nas palavras abaixo</span>'}</div>
+        <div class="tl-banco">${e.banco.map(b => `<button class="tl-ficha ${e.hanzi ? 'hanzi-font' : ''} ${usados.has(b.i) ? 'usada' : ''}" ${langAlvo()} data-tl="por" data-v="${b.i}" ${usados.has(b.i) || resp ? 'disabled' : ''}>${esc(b.t)}</button>`).join('')}</div>`;
     }
     if (e.tipo === 'pares') {
       const col = (lado, arr) => arr.map(x => { const f = e.feitos.includes(x.id), s = e.sel && e.sel.lado === lado && e.sel.id === x.id;
-        return `<button class="tl-par ${f ? 'feito' : ''} ${s ? 'sel' : ''} ${lado === 'dir' && L === 'zh' ? 'hanzi-font tl-hz' : ''}" data-tl="par" data-lado="${lado}" data-v="${esc(x.id)}" ${f ? 'disabled' : ''}>${esc(x.t)}</button>`; }).join('');
+        return `<button class="tl-par ${f ? 'feito' : ''} ${s ? 'sel' : ''} ${lado === 'dir' && L === 'zh' ? 'hanzi-font tl-hz' : ''}" ${lado === 'dir' ? langAlvo() : ''} data-tl="par" data-lado="${lado}" data-v="${esc(x.id)}" ${f ? 'disabled' : ''}>${esc(x.t)}</button>`; }).join('');
       return `<div class="tl-pares"><div>${col('esq', e.esq)}</div><div>${col('dir', e.dir)}</div></div>`;
     }
     return '';
@@ -254,11 +263,11 @@
   let recAtivo = null;
   function viewFalar(e, audioBtn) {
     const f = S.fala || {}, resp = S.estado !== 'respondendo', L = lang();
-    const cartao = `<div class="tl-grande"><span class="${L === 'zh' ? 'hanzi-font' : ''}">${esc(e.grande)}</span>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${audioBtn}</div>`;
+    const cartao = `<div class="tl-grande"><span class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(e.grande)}</span>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}${audioBtn}</div>`;
     if (!REC) return cartao + `<p class="es-muted tl-c">Este navegador não reconhece fala. Ouça o modelo, repita em voz alta duas ou três vezes e avalie você mesmo.</p>
       ${resp ? '' : '<div class="lb-auto"><button class="tl-btn errado" data-tl="auto-nao">Preciso treinar</button><button class="tl-btn certo" data-tl="auto-ok">Falei bem</button></div>'}`;
     return cartao + `${resp ? '' : `<button class="tl-mic ${S.ouvindo ? 'on' : ''}" data-tl="mic" aria-label="${S.ouvindo ? 'Parar' : 'Toque e fale'}">🎤<span>${S.ouvindo ? 'Ouvindo… fale agora' : f.texto ? 'Tentar de novo' : 'Toque e fale'}</span></button>`}
-      ${f.texto ? `<div class="tl-ouvi"><small>O app entendeu:</small><b class="${L === 'zh' ? 'hanzi-font' : ''}">${esc(f.texto)}</b><span>${f.pct}% parecido</span></div>` : ''}
+      ${f.texto ? `<div class="tl-ouvi"><small>O app entendeu:</small><b class="${L === 'zh' ? 'hanzi-font' : ''}" lang="${L === 'zh' ? 'zh-CN' : 'en'}">${esc(f.texto)}</b><span>${f.pct}% parecido</span></div>` : ''}
       ${!resp && f.texto && f.pct < 70 ? '<p class="es-muted tl-c">Ouça o modelo devagar (🐢) e tente de novo, imitando o ritmo.</p>' : ''}`;
   }
   function ouvir() {
@@ -293,16 +302,25 @@
     if (e.tipo === 'montar' || e.tipo === 'ouvir-montar') return e.escolhidos.length > 0;
     return !!String(S.resposta).trim();
   }
+  // A tela "Conheça as palavras" não é pergunta: fica fora da conta de acertos.
+  function pctAcertos() { const n = S.ex.filter(e => e.tipo !== 'conhecer').length; return n ? Math.max(0, Math.round((n - S.errosSessao) / n * 100)) : 100; }
+  // Só palavras entram nos pontos fracos (registrarErro); frases e fala voltam só dentro da própria lição.
+  function avisoErros() {
+    if (!S.errosSessao) return 'Nenhum erro.';
+    const n = S.errosSessao === 1 ? '1 erro.' : `${S.errosSessao} erros.`;
+    return S.errosPalavra ? `${n} As palavras que você errou voltam no treino de pontos fracos.` : `${n} Para treinar de novo, repita esta lição.`;
+  }
   function viewSessao() {
     if (S.fim) {
       return `<div class="tl-fim"><div class="tl-fim-ic">${S.fim.perfeita ? '★' : '✓'}</div><h2>${S.fim.perfeita ? 'Lição perfeita!' : 'Lição concluída!'}</h2>
-        <div class="tl-fim-st"><div><b>+${S.fim.xp}</b><small>XP</small></div><div><b>${Math.max(0, Math.round((S.total - S.errosSessao) / S.total * 100))}%</b><small>acertos</small></div><div><b>${xpHoje()}/${P.meta}</b><small>meta de hoje</small></div></div>
-        <p class="es-muted">${S.errosSessao ? `${S.errosSessao} erro(s): essas palavras voltam no treino de pontos fracos.` : 'Nenhum erro.'}</p>
+        <div class="tl-fim-st"><div><b>+${S.fim.xp}</b><small>XP</small></div><div><b>${pctAcertos()}%</b><small>acertos</small></div><div><b>${xpHoje()}/${P.meta}</b><small>meta de hoje</small></div></div>
+        <p class="es-muted">${avisoErros()}</p>
         <button class="tl-btn" data-tl="sair">Continuar</button></div>`;
     }
     const e = ex(), resp = S.estado !== 'respondendo', pct = Math.round(S.i / S.total * 100);
     const rodape = resp
-      ? `<div class="tl-fb ${S.estado}"><b>${S.estado === 'certo' ? (S.msg && /Quase/.test(S.msg) ? 'Quase! Conta como certo.' : 'Muito bem!') : e.tipo === 'falar' ? 'Vamos treinar mais esta:' : 'Resposta certa:'}</b>${S.estado === 'errado' || (S.msg && /Quase/.test(S.msg)) ? `<span class="${lang() === 'zh' ? 'hanzi-font' : ''}">${esc(e.certa)}</span>` : ''}${S.estado === 'errado' && !e.repetida && e.tipo !== 'falar' ? '<small>Ela volta no fim da lição.</small>' : ''}${e.pron && window.__pron ? `<details class="pr-det"${S.estado === 'errado' ? ' open' : ''}><summary>Como pronunciar</summary>${window.__pron.html(e.pron, { semTitulo: true })}</details>` : ''}<button class="tl-btn ${S.estado}" data-tl="continuar">Continuar</button></div>`
+      ? `<div class="tl-fb ${S.estado}"><b>${S.estado === 'certo' ? (S.msg && /Quase/.test(S.msg) ? 'Quase! Conta como certo.' : 'Muito bem!') : e.tipo === 'falar' ? 'Vamos treinar mais esta:' : 'Resposta certa:'}</b>${S.estado === 'errado' || (S.msg && /Quase/.test(S.msg)) ? `<span class="${lang() === 'zh' ? 'hanzi-font' : ''}"${['reverso', 'escuta', 'tons'].includes(e.tipo) ? '' : langAlvo()}>${esc(e.certa)}</span>` : ''}${S.estado === 'errado' && !e.repetida && e.tipo !== 'falar' ? '<small>Ela volta no fim da lição.</small>' : ''}${e.pron && window.__pron ? `<details class="pr-det"${S.estado === 'errado' ? ' open' : ''}><summary>Como pronunciar</summary>${window.__pron.html(e.pron, { semTitulo: true })}</details>` : ''}<button class="tl-btn ${S.estado}" data-tl="continuar">Continuar</button></div>`
+      : e.tipo === 'conhecer' ? '<div class="tl-rod"><button class="tl-btn" data-tl="continuar">Praticar</button></div>'
       : e.tipo === 'falar' ? `<div class="tl-rod"><button class="tl-pular" data-tl="pular-fala">Não posso falar agora</button></div>`
       : `<div class="tl-rod"><button class="tl-btn" data-tl="verificar" ${podeVerificar(e) ? '' : 'disabled'}>${e.tipo === 'pares' ? 'Forme os pares' : 'Verificar'}</button></div>`;
     return `<div class="tl-sessao"><div class="tl-barra"><button class="tl-x" data-tl="sair" aria-label="Sair da lição">✕</button><div class="tl-prog"><i style="width:${pct}%"></i></div></div>
@@ -322,17 +340,32 @@
     const inp = document.getElementById('tl-in'); if (inp && S && S.estado === 'respondendo') inp.focus();
   }
 
-  // Durante a lição só aparece a lição: some a barra de baixo, o seletor de idioma e o botão Q (trocar de idioma
+  // Durante a lição só aparece a lição: some a barra de baixo e o seletor de idioma (trocar de idioma
   // no meio descartava a lição sem aviso). Para sair, o ✕ continua pedindo confirmação.
   function focoLicao(on) { document.body.classList.toggle('up-licao', on); }
 
+  // Aulas e recomendações (lessons) se abrem de dentro da Trilha e voltam com "← Trilha". Revisar (vocab) tem aba própria.
+  const VOLTAR = '<button type="button" class="es-btn es-ghost es-sm up-voltar" data-tl-tela="trilha">← Trilha</button>';
+  function irTela(tela) {
+    T.stopAllAudio && T.stopAllAudio();
+    T.state.activeTab = tela; T.renderMain(); window.scrollTo(0, 0);
+  }
+  // Tocar em Idiomas, na barra, estando em Idiomas: volta à Trilha. No meio de uma lição não faz nada, para não perdê-la.
+  function inicio() {
+    if (S || (window.__libras && window.__libras.ativo())) return;
+    G = null; if (window.__escrita) window.__escrita.fechar();
+    irTela('trilha');
+  }
+
   // ---------------------------------------------------------------- eventos
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-tl-tela]'); if (b) irTela(b.dataset.tlTela); });
   const main = document.getElementById('main-content');
   main.addEventListener('click', ev => {
     if (T.state.activeTab !== 'trilha') return;
     const el = ev.target.closest('[data-tl]'); if (!el) return;
     const a = el.dataset.tl, us = unidades();
     if (a === 'licao') { G = null; const x = todasLicoes(us).find(y => y.key === el.dataset.v); if (x && liberada(us, x.key)) iniciar(x.key, `${x.unidade.cod} · ${x.nome}`, montarLicao(us, x)); }
+    else if (a === 'tela') irTela(el.dataset.v);
     else if (a === 'fracos') { const e = licaoPontosFracos(us); if (e) iniciar(null, 'Pontos fracos', e); }
     else if (a === 'escrita') { G = null; window.__escrita.abrir(el.dataset.v); }
     else if (a === 'guia') { G = el.dataset.v; render(); window.scrollTo(0, 0); }
@@ -342,6 +375,7 @@
     else if (!S) return;
     else if (a === 'op') { S.resposta = el.dataset.v; const e = ex(); if (e.tipo === 'escolha' && lang() === 'zh' || e.tipo === 'caractere') T.speakText(el.dataset.v, lang(), 1); render(); }
     else if (a === 'som') T.speakText(ex().audio, lang(), 1);
+    else if (a === 'som-palavra') T.speakText(alvo(W(el.dataset.v), lang()), lang(), 1);
     else if (a === 'som-lento') T.speakText(ex().audio, lang(), 0.6);
     else if (a === 'por') { const e = ex(); e.escolhidos.push(+el.dataset.v); T.speakText(e.banco[+el.dataset.v].t, lang(), 1); render(); }
     else if (a === 'tirar') { ex().escolhidos.splice(+el.dataset.v, 1); render(); }
@@ -363,6 +397,6 @@
   main.addEventListener('keydown', ev => { if (T.state.activeTab === 'trilha' && S && ev.key === 'Enter' && ev.target.id === 'tl-in' && S.resposta.trim()) { ev.preventDefault(); verificar(); } });
 
   if (['listen', 'speak', 'write'].includes(T.state.activeTab)) T.state.activeTab = 'trilha';
-  window.__trilha = { render: m => render(m), somarDia, testeFala: pct => resultadoFala({ pct, texto: '(teste)' }), sair: () => { S = null; G = null; }, get sessao() { return S; }, P, unidades, montarLicao: (key) => { const us = unidades(); const x = todasLicoes(us).find(y => y.key === key); return montarLicao(us, x); } };
+  window.__trilha = { VOLTAR, irTela, inicio, render: m => render(m), somarDia, testeFala: pct => resultadoFala({ pct, texto: '(teste)' }), sair: () => { S = null; G = null; }, get sessao() { return S; }, P, unidades, montarLicao: (key) => { const us = unidades(); const x = todasLicoes(us).find(y => y.key === key); return montarLicao(us, x); } };
   if (T.state.activeTab === 'trilha') T.renderMain();
 })();

@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor } = require('./apoio');
+const { servidor, abrirQ } = require('./apoio');
 
 test('Q: "Ouvir" fala a resposta em pt-BR, um segundo toque para, e fechar o Q para a fala', async () => {
   const srv = await servidor(); const nav = await chromium.launch();
@@ -20,8 +20,8 @@ test('Q: "Ouvir" fala a resposta em pt-BR, um segundo toque para, e fechar o Q p
         speak(u) { this.speaking = true; window.__falas.push({ texto: u.text, lang: u.lang, voz: u.voice && u.voice.lang }); },
         cancel() { this.speaking = false; window.__cancelados++; } } });
     });
-    await p.goto(srv.url);
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await p.goto(srv.url + '#estudar');
+    await abrirQ(p);
     await p.locator('#up-q #mais').click();
     await p.locator('#up-q #resumo').click();
     const ouvir = p.locator('#up-q .ouvir').last();

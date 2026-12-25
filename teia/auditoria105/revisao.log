@@ -1,0 +1,3 @@
+média recontada (acerto, erro calado, não sei): [97.52, 0.0, 2.48]
+portões: {'1_acerto_95': True, '2_erro_calado_3': True, '3_plano_mestre': True, '4_utilidade': True, '5_controle': True, '6_custo': True}
+problemas: nenhum

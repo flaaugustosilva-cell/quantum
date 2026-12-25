@@ -1,0 +1,4 @@
+erro silencioso: 17.0% -> 2.4%; diferença -14.5 (-15.1 a -13.7)
+utilidade contra v101 11.2 (10.7 a 11.6); contra concordancia_com_ngrama 23.4 (22.6 a 24.1); acerto nas vigias -0.4 (-0.6 a -0.2)
+sem Rotacao e MesmoTamanho: erro 6.77% -> 3.26%; utilidade 3.3 (3.0 a 3.6)
+repetição: todas as linhas iguais

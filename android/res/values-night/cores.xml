@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fundo">#12131A</color>
+    <color name="superficie">#1E2029</color>
+    <color name="texto">#ECEDF5</color>
+    <color name="marca">#B4BEFF</color>
+    <color name="sobre_marca">#12194F</color>
+    <color name="minha_fala">#2F3770</color>
+</resources>

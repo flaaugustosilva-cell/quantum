@@ -226,7 +226,7 @@ public final class Mao extends AccessibilityService {
             long agora = SystemClock.elapsedRealtime();
             teclado = v.teclado;
             if (v.proibida != null) acabar("Parei: " + v.proibida + ". Aqui quem mexe é você");
-            else if (v.espera == null && v.abrir != null && agora >= comecouPasso + ABRIR_MS) {
+            else if (v.espera == null && v.abrir != null && podeAbrir(v) && agora >= comecouPasso + ABRIR_MS) {
                 Mexer.Passo p = atual();
                 passos.set(indice, new Mexer.Passo(p.verbo, p.alvo, p.texto, true));
                 passos.add(indice, v.abrir);
@@ -245,6 +245,9 @@ public final class Mao extends AccessibilityService {
             }
         });
     }
+
+    /** "Digite oi", sem dizer onde, só abre a pesquisa se for o começo do pedido e a tela não tiver nenhum campo. */
+    private boolean podeAbrir(Visto v) { return !atual().alvo.isEmpty() || indice == 0 && !v.achado.certo; }
 
     private String descrever(Mexer.Achado a) {
         Mexer.Passo p = atual();

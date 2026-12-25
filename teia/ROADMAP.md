@@ -141,3 +141,5 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 - v127 (24/12/2026): negativa nas 2 tentativas; entende 85 de 114 pedidos (v121: 64), mas erra onde começa e termina o assunto. [Relatório](auditoria127/RELATORIO.md).
 - v126 (24/12/2026): negativa; causas aprendidas de histórias, até 58% no desenvolvimento (mínimo 60%); prova não aberta. Duas negativas seguidas: a frente para. [Relatório](auditoria126/RELATORIO.md).
 - v128 (24/12/2026): negativa nas 2 tentativas; acerta 83 de 114 pedidos (v121: 60) com 1 erro, mas passa do limite em dois portões. Três negativas seguidas: esperar pedidos reais. [Relatório](auditoria128/RELATORIO.md).
+- Prova nas aulas (25/12/2026, sem treino): a v123 acerta 67 de 162 nas unidades 2 a 8 (acaso 60): não demonstrado. [Relatório](provas_aulas/RELATORIO.md).
+- v129 (pedido direto do Flavio, 25/12/2026): negativa; aprende fazendo as atividades e lembra 182 de 184, mas em exercícios novos acerta 82 de 144 (mínimo 87). Quatro negativas seguidas. [Relatório](auditoria129/RELATORIO.md).

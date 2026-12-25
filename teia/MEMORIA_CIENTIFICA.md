@@ -146,3 +146,5 @@ v127 (Era II): treinar com conversa de verdade junto dos pedidos sobe de 64 para
 v126 (Era II): contar palavras que andam juntas em 300 mil histórias dá até 58% no COPA em pt-BR. Negativa, prova guardada. Lição: coocorrência mostra assunto, não causa; faltam exemplos que digam também o que não é a causa.
 
 v128 (Era II): classe das palavras aprendida de textos anotados e leitura por oração acertam o assunto do pedido. Negativa por dois portões: uma expressão nunca vista ("assim que der") causou 35 de 46 erros. Lição: cortesias inventadas pelo Claude não acabam; é preciso ouvir pedidos reais.
+
+v129 (Era II): guardar cada exercício corrigido e responder por semelhança dá memória quase perfeita e pouca transferência (57% em exercícios novos). Negativa. Lição: num par com um detalhe trocado, semelhança de palavras não vê a relação que mudou, e mais exercícios iguais não ajudam; falta ler a situação como fatos.

@@ -3715,7 +3715,10 @@ class Nucleo:
 
     def _guardar_pedido_teia(self, entrada, proposta):
         """Guarda a frase digitada para o treino da TEIA, se ligado; nunca derruba o QUANTUM."""
-        if not getattr(self, "guardar_pedidos", False):
+        if not getattr(self, "guardar_pedidos", False) or getattr(self, "_pedido_do_celular", False):
+            return
+        # "agir: escreva..." não é o comando, mas o texto era para a tela ou para a fila: fica de fora.
+        if re.match(r"\W*(?:agir|agi|tela|fila)\b", entrada, re.IGNORECASE):
             return
         try:
             if proposta is not None:
@@ -3957,8 +3960,16 @@ class Nucleo:
             return
         fila_celular.tratar(
             fila_celular.Ponte(), getpass.getpass, perguntar, escrever,
-            lambda texto: self._processar(texto), PROIBIDOS,
+            self._processar_do_celular, PROIBIDOS,
         )
+
+    def _processar_do_celular(self, texto):
+        """Pedido aceito na `fila`: segue o caminho normal, mas não entra na coleta da TEIA."""
+        self._pedido_do_celular = True
+        try:
+            return self._processar(texto)
+        finally:
+            self._pedido_do_celular = False
 
     def _comando_criar_nota(self, nome_digitado):
         """`criar nota <nome>` (T29): lê o texto do terminal e propõe `criar_nota` ao portão.
@@ -4743,7 +4754,11 @@ class Nucleo:
                     "para usar, digite o comando.\n"
                 )
             else:
-                escrever("\n✓ Sugestões da TEIA desligadas.\n")
+                escrever(
+                    "\n✓ Sugestões da TEIA desligadas."
+                    + (" Continuo guardando suas frases; para parar: teia guardar desligado"
+                       if self.guardar_pedidos else "") + "\n"
+                )
             return True
         # Frases guardadas para o treino da TEIA: qualquer variação fica no comando local.
         pedido_guardar = re.fullmatch(r"teia\W+((?:guarda\w*|pedidos)\b.*)", cmd, re.DOTALL)

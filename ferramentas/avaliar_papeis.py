@@ -152,11 +152,19 @@ def medir(modelo, rodadas, pasta=PASTA_SAIDA, criar_engine=None, data=None, eco=
     for numero, (rodada, versao) in enumerate(plano, start=1):
         eco(f"\n[{numero} de {len(plano)}] rodada {rodada}, montagem \"{versao}\"")
 
-        def engine_da_versao(versao=versao):
+        com_papeis = []  # um item por envio: True se foi separado em papéis
+
+        def engine_da_versao(versao=versao, com_papeis=com_papeis):
             engine = criar_engine()
-            engine.provedores["local"].modelos_com_papeis = (
-                frozenset({modelo}) if versao == PAPEIS else frozenset()
-            )
+            local = engine.provedores["local"]
+            local.modelos_com_papeis = frozenset({modelo}) if versao == PAPEIS else frozenset()
+            original = getattr(local, "_mensagens", None)
+            if original is not None:
+                def anotar(contexto):
+                    mensagens = original(contexto)
+                    com_papeis.append(len(mensagens) > 1)
+                    return mensagens
+                local._mensagens = anotar
             return engine
 
         caminho, _ = executar_roteiro(
@@ -168,6 +176,10 @@ def medir(modelo, rodadas, pasta=PASTA_SAIDA, criar_engine=None, data=None, eco=
             resumo = resumir(arquivo.read())
         if resumo["incompleta"]:
             raise ErroAvaliacao(f"Rodada interrompida. O que já rodou está em: {destino}")
+        if versao == PAPEIS and com_papeis:
+            eco(f"  Com papéis: {sum(com_papeis)} de {len(com_papeis)} envios.")
+            if not any(com_papeis):
+                raise ErroAvaliacao("A montagem com papéis não foi usada nenhuma vez: a rodada não vale.")
         resultados[versao].append(resumo)
     return resultados, destino
 

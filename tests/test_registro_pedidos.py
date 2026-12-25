@@ -182,6 +182,28 @@ class TestNucleo(Base):
             self.assertIn(comando, PROIBIDOS)
             self.assertIsNone(fila_celular.pedido_valido(comando, PROIBIDOS))
 
+    def test_pedido_do_celular_nao_entra_e_o_digitado_depois_entra(self):
+        self.nucleo.processar("teia guardar ligado")
+        self.nucleo._processar_do_celular("me explica por que a água é molhada")
+        self.assertEqual(self.textos(), [])
+        with patch.object(self.nucleo, "_processar", side_effect=RuntimeError("x")), self.assertRaises(RuntimeError):
+            self.nucleo._processar_do_celular("oi")
+        self.nucleo.processar("me explica por que o céu é azul")
+        self.assertEqual(self.textos(), ["me explica por que o céu é azul"])
+
+    def test_agir_quase_certo_nao_entra(self):
+        self.nucleo.guardar_pedidos = True
+        for frase in ("agir: escreva oi", "Agir, tarefa escreva oi", "agi tarefa escreva oi", "tela: o que é isso", "fila?"):
+            self.nucleo._guardar_pedido_teia(frase, None)
+        self.assertEqual(self.textos(), [])
+
+    def test_desligar_sugestoes_avisa_que_a_coleta_continua(self):
+        self.nucleo.processar("teia desligado")
+        self.assertNotIn("Continuo guardando", self.canal.texto())
+        self.nucleo.processar("teia guardar ligado")
+        self.nucleo.processar("teia desligado")
+        self.assertIn("Continuo guardando", self.canal.texto())
+
     def test_falha_ao_gravar_avisa_uma_vez_e_a_conversa_segue(self):
         self.nucleo.processar("teia guardar ligado")
         with patch.object(rp, "guardar", side_effect=RuntimeError("x")):

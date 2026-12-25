@@ -22,7 +22,7 @@
     "AGENTS.md": "de77dfadc6a89bf89ecd49b689dc7d7055aacd890b88d47e854fdf97db82f492",
     "CLAUDE.md": "dbca9f6e9f39d080270fbfa1e70c323b0e15cfec766a8ce6178c116858ef4426",
     "GEMINI.md": "922b4c0c725784ee6bc948323225b57a99c6ee74c3247e1befb1a067c83d928c",
-    "PROJETO.md": "aac513240f09859092021cb9a48b51a788287d090c225251e1905fc55d1d13ac",
+    "PROJETO.md": "eb4c48e71e90738a8c50f66016d3b84dae2386f6a511b2db66e8ebcc221801a6",
     "ai_engine.py": "ed5166030c1f6ccae25106b6c4e6c68086ecd5adab26d317dc4ff3eb4ccd535b",
     "analise_nuvem.py": "74f96992f5d4840d04ab870358bf735efe55086eba3ef749a776e8c760f7ff94",
     "auditoria_codigo.py": "7308b39eae69b8d940fb4d7fc4a1ed2b31196c1a89da71d7fa0626f6de2c847a",
@@ -35,8 +35,8 @@
     "docs/regras/arquitetura-resumo.md": "572f282f93a305aaefacee71fe5519381672c148afcedec7e7133eb49e7ff04d",
     "docs/regras/comandos-e-ferramentas.md": "15aa5f4c7046c85716723451a7a7421bcc292d03559a2a43f8c341214ee98216",
     "docs/regras/fluxo-e-limpeza.md": "9934e116cf469ee831deb6c14e870372f00fb87a66f798e59af6d472dfaa095d",
-    "docs/regras/governa-o-sistema.md": "510b0e534ab06de2aaeb5ca7df1b40b977c235c64f6673e5fcc8f493ad556188",
-    "docs/regras/gravacoes-em-disco.md": "697d03c47f61aa131a5adce8085ec1a4fe85002040e7fe8eba01533a4eab08e6",
+    "docs/regras/governa-o-sistema.md": "4d8d57908b11e4a2fbb44d502ee5039afae74d8c4f23835a749c6c0f24a97dad",
+    "docs/regras/gravacoes-em-disco.md": "a0a3671fa24fc4a6020c7a88a0c661035474960aeea0050a19441e3fa6d88ee5",
     "docs/regras/nuvem-e-privacidade.md": "c8432e4fd3fb8f2dbe585affa650fc04482b2f6e160b4242d868bed58cba220f",
     "docs/regras/rede-e-fontes-externas.md": "e253cf8c1337a815d45773779ef881e3ac78c714e16c6a5afa08e1785bdf7c39",
     "docs/regua_t28.md": "7772bb4c8798021e98c69d5141657e7455214a6b3e3dfced98035a018d8a73b1",
@@ -49,7 +49,7 @@
     "janela.py": "b3fc6ef3b6f123e5e883ebbed34a0358c44d999c66b70c943dabbf76f7101d30",
     "leitor_paginas.py": "3e4e3a4e0e89cc90a7316489f369f2ea869c2ba667fbc6ec2ad70b9933e5e4d9",
     "limpeza_texto.py": "25ca8a4ca98a11cf76c6ebed296af41c5306ed5dd4ba3e5b828ac0f877a1da1c",
-    "main.py": "05a3106965e777c07c23f1dae949ece3f11753098e3acf57db09835adcf03880",
+    "main.py": "1bfe26f0d73f390132e87e7a9d0adf10a134d0bed44cba590b75bff9a3c9bd18",
     "melhorias.py": "eadbb07fbe15a83a268bed3d27df1d7043bed66ab534d59365bff98ecb2a3842",
     "modo_automatico.py": "2e32d79f567cbe692fb4e8b15896d321fd53d7def4a8468de8421dd0fa6be94b",
     "notas.py": "650d935415b86eda52337e0ac93fa1ccc8309ec7c0f015094c112706038032f7",
@@ -140,7 +140,7 @@
     "texto_pagina.py": "7119cdba964ada6287fe7660168af61727aea8a7808e699cd4c7136dcb57437e",
     "tests/test_item11_texto_pagina.py": "c3c7abc56ea1467cd4795db1260091eb886ebf531232a79705f7665de7542a2c",
     "registro_pedidos.py": "7510115ec12fb81d8de20c969f030ffebe21854b98986091af0168ac3e146c47",
-    "tests/test_registro_pedidos.py": "afadc8d9046de439fad5c974f279b1e53fdd4ebcb37e2ad45ff0f790f442f918",
+    "tests/test_registro_pedidos.py": "70da60c4f54c3b832c2373d8e905eed02ba83e79d1a899244a39630bc514986e",
     "botoes_tela.py": "9b2944ddf631963cb04c3e2d7cceec134d69279cd0f7eff7ad8ab8a7e33298fb",
     "tests/test_tela_etapa1_botoes.py": "485686d0823014c251de92bc5663440ca337b439b19d9445a3d99079dd3afce1",
     "guardiao/janela_windows.py": "806117c53465935d0554713f7be2fcee80cfd739bcf9144e818364444c689197",
@@ -148,6 +148,8 @@
     "tests/test_022h_botoes.py": "6a9703844b8ead4b1cd345a1dbf91a32a42d5460249fcf468628ac6b14a6c881",
     "tarefa_tela.py": "f17143f13016f4ac24d2dcebf4cb0f40de08ee51cf68357e6e044542291dd68f",
     "tests/test_tela_etapa3_tarefa.py": "c9338aea215d966de62037157fa41c98ab003f0b691c7f9aa1eb6f7e5bba0d6e",
-    "tests/test_022j_revisao.py": "3d6d9c00615ab6e964fc1516a28e7b7489c21eb8978608ed986bdc0282ac6395"
+    "tests/test_022j_revisao.py": "3d6d9c00615ab6e964fc1516a28e7b7489c21eb8978608ed986bdc0282ac6395",
+    "papeis_conversa.py": "af8f7ede898fd216cf9c4b67334a23b5f4d3fd5aacad0df60be2b16cbd00a39e",
+    "tests/test_item16_papeis.py": "839147a27f6e4be2e69aa020578bbfe541c8aef23ac351ee2207d633747712b4"
   }
 }

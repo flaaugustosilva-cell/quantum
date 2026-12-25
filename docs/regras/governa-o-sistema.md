@@ -59,6 +59,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   estreita da R4 em `auditoria_codigo.py` e esta seção também seguem a revisão independente;
 - `registro_pedidos.py` e `tests/test_registro_pedidos.py` (texto digitado, para o treino da TEIA: opção do Flavio, filtro e
   destino fixo); os pontos `_guardar_pedido_teia` e `_comando_pedidos_teia` no `main.py` também seguem a revisão independente;
+- `papeis_conversa.py` e `tests/test_item16_papeis.py` (tarefa 16: o que do chat local vai em "system" e o que vai nos turnos; pôr texto do
+  usuário, do histórico ou de fora em "system" é enfraquecer a proteção); `OLLAMA_MODELOS_COM_PAPEIS` e `OllamaProvider._mensagens` no
+  `ai_engine.py` seguem a mesma regra de revisão;
 - `registro_medidas.py` e `tests/test_registro_medidas.py` (medidas de tempo: esquema fechado só de números e
   gravação no destino fixo); `Nucleo._gravar_medida` e a chamada dela no `main.py`, a permissão estreita da R4
   em `auditoria_codigo.py` e esta seção também seguem a revisão independente;

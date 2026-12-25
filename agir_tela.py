@@ -21,6 +21,7 @@ Desenho aprovado pelo Flavio ("Sim, os dois nesse desenho", 21/12/2026; ecossist
 Etapa do ciclo: decidir → agir → verificar. Nível de autonomia: 3 (execução autorizada ação por ação).
 """
 
+import hashlib
 import json
 import re
 import time
@@ -46,7 +47,10 @@ BLOQUEIO = (
     "banco do brasil", "sicoob", "sicredi", "btg", "pix", "boleto", "transferencia", "ted", "doc bancario",
     "cartao", "card", "credito", "debito", "cvv", "paypal", "mercado pago", "picpay", "pagamento", "pagar", "payment",
     "checkout", "carrinho", "cart", "comprar", "compra", "buy", "purchase", "pedido de compra", "finalizar pedido",
-    "assinatura", "assinar plano", "subscribe", "transferir", "transfer", "fazer pedido", "place order", "sacola", "doar", "doacao", "donate", "carteira", "wallet", "cripto", "bitcoin",
+    "assinatura", "assinar plano", "subscribe", "transferir", "transfer", "fazer pedido", "place order", "sacola", "doar", "doacao", "donate",
+    # 24/12/2026, revisão do GPT: as outras formas dos mesmos verbos e nomes.
+    "compre", "comprando", "pague", "pagamentos", "pay", "order now", "senhas", "passwords", "bancos", "bancaria", "cartoes",
+    "boletos", "transferencias", "transfira", "invista", "investir", "emprestimo", "sacar", "depositar", "carteira", "wallet", "cripto", "bitcoin",
     # 22b: gerenciadores de senha e a conta gov.br.
     "bitwarden", "keepass", "keepassxc", "keepass2", "1password", "lastpass", "dashlane", "proton pass", "nordpass",
     "roboform", "enpass", "kwallet", "gov br",
@@ -157,10 +161,16 @@ class AcaoInvalida(Exception):
     """A proposta do modelo não passa nas regras; a mensagem vai para a tela."""
 
 
-def titulo_para_envio(titulo):
+def codigo_da_pagina(elementos):
+    """Muda quando a janela passa a mostrar outra coisa: título e nomes das páginas e documentos dentro dela. Só o código sai daqui."""
+    partes = [str(elementos[0].get("nome"))] + [str(e.get("nome")) for e in elementos[1:] if e.get("tipo") == 50030]
+    return hashlib.sha256(json.dumps(partes, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def titulo_para_envio(titulo, limite=MAX_TITULO_ENVIADO):
     """Título em uma linha, sem caracteres invisíveis (o portão os recusa) e sem as aspas que o cercam."""
     visivel = "".join(c if c.isprintable() and c not in "«»" else " " for c in str(titulo))
-    return " ".join(visivel.split())[:MAX_TITULO_ENVIADO]
+    return " ".join(visivel.split())[:limite]
 
 
 def extrair_proposta(texto):
@@ -392,7 +402,7 @@ class AgenteTela:
                 dono = self._entrada.programa_da_janela(outra)
                 if dono and (dono["programa"], int(dono["processo"])) == (self.janela["programa"], self.janela["processo"]):
                     todos = todos + self.elementos_conferidos(outra)[1:]
-            return {"titulo": titulo, "lido": organizar(todos, bloqueado)}
+            return {"titulo": titulo, "lido": organizar(todos, bloqueado), "pagina": codigo_da_pagina(elementos)}
         except ErroLeitura as erro:
             return {"aviso": str(erro)}
 
@@ -410,9 +420,7 @@ class AgenteTela:
                     raise Cancelada("A janela mudou de lugar ou de tamanho desde a captura.")
                 if not (caixa[0] <= int(x) < caixa[2] and caixa[1] <= int(y) < caixa[3]):
                     raise Cancelada("O ponto fica fora da janela escolhida.")
-                self._conferir_frente(ident, dono, janela)
-                self._conferir_parada()
-                self._entrada.clicar(int(x), int(y))
+                self._entrada.clicar(int(x), int(y), lambda: (self._conferir_frente(ident, dono, janela), self._conferir_parada()))
                 feitas = 1
             elif tipo == "tecla":
                 self._conferir_parada()

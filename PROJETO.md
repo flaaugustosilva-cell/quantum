@@ -74,12 +74,12 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (`user32` com 18 funções e `kernel32` com 3, `OpenProcess` só com o acesso 0x1000, de consulta). Nível 3.
 - Etapa 1 da tela, `agir botoes` (`botoes_tela.py`; `ler_botoes_tela`, `leitura`): lista os nomes dos botões e campos da janela escolhida em
   `agir janela`. Não clica, não digita, não tira imagem, nada sai do PC e os nomes não vão para a auditoria. Mesmas recusas do `agir`, com programa e título lidos
-  de novo; campo de senha e nome da lista de bloqueio só são contados. `ctypes` é exceção fechada da auditoria: 3 funções da `uiautomationcore`, 5 da `oleaut32` e
+  de novo; campo de senha e nome da lista de bloqueio só são contados. `ctypes` é exceção fechada da auditoria: 4 funções da `uiautomationcore`, 6 da `oleaut32` e
   `lstrcpynW`; as que apertam ou escrevem ficam fora (`docs/tela_etapa1_ler_botoes.md`). Nível 1.
 - Etapas 2 a 4 da tela, `agir ensaio`, `agir tarefa` e `agir liberar` (`tarefa_tela.py`; `enviar_nomes_tela`, `leitura_externa`; `tarefa_tela`,
   `irreversivel_ou_rede`, nunca delegável): os nomes dos botões e o objetivo vão à IA com o `s`; a lista de passos é validada, mostrada inteira e aprovada uma vez
   (até 5 passos; 15 na janela que o Flavio liberou na sessão). Passo que apaga, envia, publica, instala, salva, confirma ou fecha tem aprovação só dele; quem
-  decide é o código, pelo nome do botão. Cada alvo é achado pelo nome na hora; Esc, freio, queda do guardião, outra janela em frente, outro
+  decide é o código, pelo nome do botão. Botão de nome desconhecido também. Digita só com o cursor no campo aprovado; página que muda pede outra lista. Cada alvo é achado pelo nome na hora; Esc, freio, queda do guardião, outra janela em frente, outro
   programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por comando digitado (`docs/tela_etapa3_tarefa.md`). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)

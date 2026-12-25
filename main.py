@@ -4560,6 +4560,7 @@ class Nucleo:
             # P12: uma ação por vez, só na janela escolhida; Esc cancela; nunca delegável.
             resto = entrada.strip()[len("agir"):].strip()
             if resto.casefold() == "janela":
+                self.agente_tarefa.esquecer()  # a liberação vale só para a escolha em que foi dada
                 escrever("\n" + self.agente_tela.escolher_janela(portao, escrever) + "\n")
             elif sem_acentos(resto.casefold()).strip(" .!?") in ("botoes", "botao", "ler botoes", "ver botoes", "listar botoes"):
                 escrever("\n" + self.agente_tela.botoes(portao) + "\n")  # só lê os nomes; não clica

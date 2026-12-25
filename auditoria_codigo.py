@@ -676,9 +676,9 @@ _CTYPES_FUNCOES_ENTRADA = frozenset({
 _CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
 # Etapa 1 da tela (24/12/2026): `botoes_tela.py` só LÊ os nomes dos botões. As funções da mesma biblioteca que apertam,
 # escrevem ou mudam o foco (`InvokePattern_Invoke`, `ValuePattern_SetValue`, `UiaSetFocus`...) ficam fora de propósito.
-_CTYPES_FUNCOES_NOMES = frozenset({"UiaNodeFromHandle", "UiaFind", "UiaNodeRelease"})
+_CTYPES_FUNCOES_NOMES = frozenset({"UiaNodeFromHandle", "UiaFind", "UiaNodeFromFocus", "UiaNodeRelease"})
 _CTYPES_FUNCOES_TABELA = frozenset({
-    "SafeArrayGetDim", "SafeArrayGetUBound", "SafeArrayGetElement", "SafeArrayDestroy", "VariantClear",
+    "SafeArrayGetDim", "SafeArrayGetUBound", "SafeArrayGetElement", "SafeArrayDestroy", "VariantClear", "SysFreeString",
 })
 # Botões do guardião (24/12/2026; pedido do Flavio): `guardiao/janela_windows.py` cria, desenha e lê a própria janela.
 # A lista não tem nada que aperte tecla ou mouse, leia o teclado ou ponha gancho. Que `SetWindowPos`, `ShowWindow` e

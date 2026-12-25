@@ -548,7 +548,7 @@
       return `<div class="pc-bloco pc-relembrar"><b>Antes de escrever, compare</b><dl class="pc-ficha">${s.relembrar.map(x => {
         const [sid, cid] = x.de.split(':'), sx = passoDe(p, sid), it = sx && itensDe(sx).find(k => k.id === cid), rr = r.respostas[x.de];
         const t = it ? rotuloEscolha(sx, it, r) : rr && rr.original ? rr.original.texto : '';
-        return `<div><dt>${esc(x.rotulo)}</dt><dd>${esc(t || (adiado(r, sid) ? 'Prática pendente: ainda sem registro.' : 'Sem registro.'))}</dd></div>`; }).join('')}</dl></div>`;
+        return `<div><dt>${esc(x.rotulo)}</dt><dd>${esc(t || (adiado(r, sid) ? 'Prática pendente: ainda sem registro. Você pode usar o caso da aula e dizer que os dados são do exemplo.' : 'Sem registro.'))}</dd></div>`; }).join('')}</dl></div>`;
     }
     // Uma pergunta curta conforme o diagnóstico: com 1 acerto, outro exemplo; com 2, um desafio. Não trava nada.
     function viewSondagem(p, r) {

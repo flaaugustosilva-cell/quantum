@@ -82,36 +82,7 @@
      "id": "a",
      "titulo": "Duas razões e uma conclusão",
      "texto": [
-      "Bia diz: \"Toda baleia vive na água. O golfinho vive na água. Logo, o golfinho é uma baleia.\""
-     ],
-     "itens": [
-      {
-       "id": "i1",
-       "texto": "O que Bia usa como razão?",
-       "dica": "Procure as frases que vêm antes de \"logo\".",
-       "opcoes": [
-        [
-         "a",
-         "Que o golfinho é uma baleia"
-        ],
-        [
-         "b",
-         "Que os dois animais são mamíferos"
-        ],
-        [
-         "c",
-         "Que os dois animais vivem na água"
-        ]
-       ],
-       "certo": "c",
-       "exp": "As duas primeiras frases são as razões. A última é aonde ela quer chegar. Ser mamífero nem foi dito."
-      }
-     ]
-    },
-    {
-     "id": "b",
-     "titulo": "Seu palpite",
-     "texto": [
+      "Bia diz: \"Toda baleia vive na água. O golfinho vive na água. Logo, o golfinho é uma baleia.\"",
       "Ainda sem explicação: as duas primeiras frases obrigam a aceitar a última?"
      ],
      "itens": [
@@ -134,6 +105,36 @@
        ],
        "palpite": true,
        "exp": "Palpite guardado. Você volta a ele na etapa 6."
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "titulo": "Volte ao caso",
+     "texto": [
+      "Agora olhe os detalhes. Seu palpite já está guardado."
+     ],
+     "itens": [
+      {
+       "id": "i1",
+       "texto": "O que Bia usa como razão?",
+       "dica": "Procure as frases que vêm antes de \"logo\".",
+       "opcoes": [
+        [
+         "a",
+         "Que o golfinho é uma baleia"
+        ],
+        [
+         "b",
+         "Que os dois animais são mamíferos"
+        ],
+        [
+         "c",
+         "Que os dois animais vivem na água"
+        ]
+       ],
+       "certo": "c",
+       "exp": "As duas primeiras frases são as razões. A última é aonde ela quer chegar. Ser mamífero nem foi dito."
       }
      ]
     },
@@ -198,7 +199,7 @@
      "itens": [
       {
        "id": "i1",
-       "texto": "\"O bolo deve estar pronto, pois o palito saiu limpo.\" Qual é a premissa?",
+       "texto": "\"O bolo deve estar pronto, pois o palito saiu limpo.\" Qual razão a pessoa disse para achar que o bolo está pronto?",
        "dica": "A palavra \"pois\" apresenta uma razão. O que vem depois dela?",
        "opcoes": [
         [
@@ -279,15 +280,15 @@
        "opcoes": [
         [
          "a",
-         "Um caminhão-pipa lavou a rua hoje"
+         "Não choveu; um caminhão-pipa molhou a rua"
         ],
         [
          "b",
-         "A chuva foi fraca e a rua secou"
+         "A chuva foi fraca, e a rua já secou toda"
         ],
         [
          "c",
-         "Choveu, e a rua ficou bem molhada"
+         "Choveu muito, e a rua ainda está molhada"
         ]
        ],
        "certo": "a",
@@ -305,7 +306,7 @@
      "id": "d",
      "titulo": "4. Três jeitos de raciocinar",
      "texto": [
-      "Na **dedução**, a conclusão já está presa às premissas. Se elas são verdadeiras, não há saída.",
+      "Na **dedução**, tentamos mostrar que a conclusão é obrigatória. Se o argumento é válido e as premissas são verdadeiras, ela tem de ser verdadeira.",
       "Na **indução**, casos observados apoiam algo mais geral ou o próximo caso. \"O ônibus passou às 8h em vinte dias; amanhã deve passar às 8h.\"",
       "Na **abdução**, procuramos a explicação que melhor combina com a pista. \"O vaso caiu e há pelo no tapete; deve ter sido o gato.\"",
       "Indução e abdução podem ser boas e ainda errar."
@@ -313,20 +314,20 @@
      "itens": [
       {
        "id": "i4",
-       "texto": "O médico ouve a tosse, vê a febre e pensa: \"a melhor explicação é uma gripe\". Que raciocínio é esse?",
+       "texto": "O médico ouve a tosse, vê a febre e pensa: \"talvez seja gripe\". Que raciocínio é esse?",
        "dica": "Ele parte de pistas. Aonde ele quer chegar: a uma regra ou a uma causa?",
        "opcoes": [
         [
          "a",
-         "Dedução: a gripe é certa pelas pistas"
+         "Dedução: aplica uma regra que garante a gripe"
         ],
         [
          "b",
-         "Abdução: busca a explicação das pistas"
+         "Abdução: propõe uma causa para os sinais"
         ],
         [
          "c",
-         "Indução: conta casos e cria uma regra"
+         "Indução: junta muitos casos e tira uma regra"
         ]
        ],
        "certo": "b",
@@ -398,24 +399,24 @@
      "itens": [
       {
        "id": "i6",
-       "texto": "\"Este remédio é natural; logo, não faz mal.\" Qual é a premissa escondida?",
-       "dica": "Que frase, somada à primeira, faria a conclusão sair?",
+       "texto": "\"Este remédio é natural; logo, não faz mal.\" Que premissa escondida liga \"natural\" a \"não faz mal\"?",
+       "dica": "Que frase fala das duas coisas ao mesmo tempo e vale para todos os casos?",
        "opcoes": [
         [
          "a",
-         "O que é natural não faz mal"
+         "Tudo que é natural não faz mal"
         ],
         [
          "b",
-         "O que faz mal não é remédio"
+         "Alguns remédios naturais não fazem mal"
         ],
         [
          "c",
-         "Este remédio vem de uma planta"
+         "Este remédio natural vem de uma planta"
         ]
        ],
        "certo": "a",
-       "exp": "Escrita, ela fica fácil de testar: há plantas e cogumelos naturais que são venenosos."
+       "exp": "\"Alguns\" não basta, porque este remédio pode ficar de fora. Escrita, a regra fica fácil de testar: há plantas e cogumelos naturais que são venenosos."
       }
      ],
      "campos": [
@@ -469,7 +470,7 @@
        ],
        [
         "Dedução",
-        "A conclusão está presa às premissas",
+        "Tenta mostrar que a conclusão é obrigatória",
         "Ônibus da linha passa na praça"
        ],
        [
@@ -606,7 +607,7 @@
     },
     {
      "id": "g4",
-     "texto": "4. Se é quadrado, então tem ângulos retos. Esta figura não tem ângulos retos. Logo, não é um quadrado.",
+     "texto": "4. Se é quadrado, então tem ângulos retos. Esta figura é um triângulo com três ângulos de 60 graus, nenhum reto. Logo, não é um quadrado.",
      "certo": "sustenta",
      "exp": "Sem algo que todo quadrado tem, a figura não pode ser um quadrado."
     },
@@ -624,7 +625,7 @@
     },
     {
      "id": "m1",
-     "texto": "\"São Paulo fica no Brasil. O Brasil fica na América. Logo, a água ferve.\" A conclusão é verdadeira. O argumento é bom?",
+     "texto": "\"São Paulo fica no Brasil. O Brasil fica na América. Logo, abril tem 30 dias.\" A conclusão é verdadeira. O argumento é bom?",
      "dica": "A verdade da última frase veio das duas primeiras?",
      "depois": true,
      "opcoes": [
@@ -894,8 +895,8 @@
     },
     {
      "id": "argumento",
-     "rotulo": "Escreva um argumento sobre algo que você defende. Separe as premissas e a conclusão.",
-     "exemplo": "Premissas: a rua da escola não tem faixa de pedestres. Muitas crianças atravessam ali. Uma faixa ajuda o motorista a perceber onde parar. Conclusão: vale a pena pedir uma faixa."
+     "rotulo": "Escreva duas razões e a conclusão de algo que você defende. É dedução, indução ou abdução? As razões garantem a conclusão ou só a apoiam?",
+     "exemplo": "Premissas: a rua da escola não tem faixa de pedestres. Muitas crianças atravessam ali. Conclusão: uma faixa deve diminuir os sustos ali. Eu me baseio em outras ruas, onde a faixa ajudou. É indução: as razões apoiam, mas não garantem."
     },
     {
      "id": "objecao",
@@ -1095,7 +1096,7 @@
     "o1"
    ],
    "duracao": 25,
-   "instrucao": "Para duas frases P e Q, há quatro combinações de verdadeiro e falso. Monte a tabela de \"se P, então Q\" e procure a linha em que as premissas são verdadeiras e a conclusão é falsa.",
+   "instrucao": "Para duas frases P e Q, há quatro combinações de verdadeiro e falso. Escreva os pares VV, VF, FV e FF. Nesta tabela, \"se P, então Q\" só é falso no par VF. Procure a linha em que a regra e Q são verdadeiros, mas P é falso.",
    "recurso": "Papel. Opcional: gerador de tabelas de Stanford (pc-tabela-verdade, em inglês) ou slides da UFMG (pc-ufmg-logica).",
    "ferramenta": "Papel e campo abaixo.",
    "evidencia": "A linha que mostra a falha.",
@@ -1221,14 +1222,14 @@
     "o3"
    ],
    "duracao": 5,
-   "instrucao": "Você achou pegadas de barro na cozinha. Escreva uma explicação (abdução). Depois diga o que espera que aconteça nos dias de chuva (indução).",
+   "instrucao": "Em quatro dias de chuva apareceram pegadas na cozinha. O que você prevê para o próximo dia de chuva (indução)? O que pode explicar as marcas (abdução)? Se toda entrada deixa marcas e alguém entrou, o que se conclui (dedução)?",
    "recurso": "Papel ou este campo.",
    "ferramenta": "Campo abaixo.",
    "evidencia": "Sua resposta, guardada como original.",
    "campos": [
     {
      "id": "dois",
-     "rotulo": "Minhas duas frases"
+     "rotulo": "Minhas três frases"
     }
    ]
   },
@@ -1262,7 +1263,7 @@
   "validade": "Um argumento é válido quando, se as premissas forem verdadeiras, a conclusão tem de ser verdadeira.",
   "solidez": "Um argumento é sólido quando é válido e todas as premissas são verdadeiras.",
   "contraexemplo": "É um caso que mostra a falha: premissas verdadeiras e conclusão falsa.",
-  "dedução": "Na dedução, a conclusão não vai além do que as premissas garantem.",
+  "dedução": "Na dedução, tentamos mostrar que a conclusão é obrigatória. Quando ela é válida, premissas verdadeiras garantem a conclusão.",
   "indução": "Na indução, casos observados apoiam outros casos ou uma regra. Pode errar.",
   "abdução": "Na abdução, escolhemos a explicação que melhor combina com as pistas. Pode errar.",
   "falácia": "Falácia é um raciocínio que parece bom, mas falha. Às vezes falha a ligação; às vezes, uma premissa.",
@@ -1298,7 +1299,7 @@
    "opcoes": [
     [
      "a",
-     "Alguém estuda bastante e passa bem"
+     "Alguém estuda bastante e passa na prova"
     ],
     [
      "b",
@@ -1306,7 +1307,7 @@
     ],
     [
      "c",
-     "Alguém passa por já saber a matéria"
+     "Alguém não estuda, já sabe tudo e passa"
     ]
    ],
    "certo": "c",

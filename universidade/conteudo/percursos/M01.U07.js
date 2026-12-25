@@ -45,7 +45,7 @@
  "revisoesTarefas": [
   {
    "dias": 1,
-   "tarefa": "Sem olhar a aula: conte o caminho do zero em três ou quatro passos. Que erro comum você corrigiria?"
+   "tarefa": "Sem olhar a aula: conte como os números indianos passaram por Bagdá e chegaram à Europa. Depois dê um exemplo de zero que não faz parte desse caminho."
   },
   {
    "dias": 7,
@@ -84,36 +84,7 @@
      "titulo": "A raiz venenosa",
      "texto": [
       "A mandioca-brava tem uma substância tóxica. Comida crua, pode matar.",
-      "Muito antes dos europeus chegarem, povos indígenas já a transformavam em farinha: ralavam, espremiam e torravam."
-     ],
-     "itens": [
-      {
-       "id": "i1",
-       "texto": "O que essa farinha mostra sobre quem a criou?",
-       "dica": "O que a pessoa precisa saber para não se envenenar?",
-       "opcoes": [
-        [
-         "a",
-         "Tiveram sorte de não comer a raiz crua"
-        ],
-        [
-         "b",
-         "Conheciam o perigo e um modo de tirá-lo"
-        ],
-        [
-         "c",
-         "Aprenderam o preparo com os europeus"
-        ]
-       ],
-       "certo": "b",
-       "exp": "O preparo segue vários passos e foi repetido por gerações. Isso não combina com sorte, e ele já existia antes da chegada dos europeus."
-      }
-     ]
-    },
-    {
-     "id": "b",
-     "titulo": "Seu palpite",
-     "texto": [
+      "Muito antes dos europeus chegarem, povos indígenas já a transformavam em farinha: ralavam, espremiam e torravam.",
       "Esse saber não estava num livro. Ainda sem explicação: ele conta como conhecimento?"
      ],
      "itens": [
@@ -136,6 +107,36 @@
        ],
        "palpite": true,
        "exp": "Palpite guardado. Você volta a ele na etapa 6."
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "titulo": "Volte ao caso",
+     "texto": [
+      "Agora olhe os detalhes. Seu palpite já está guardado."
+     ],
+     "itens": [
+      {
+       "id": "i1",
+       "texto": "O que essa farinha mostra sobre quem a criou?",
+       "dica": "O que a pessoa precisa saber para não se envenenar?",
+       "opcoes": [
+        [
+         "a",
+         "Tiveram sorte de não comer a raiz crua"
+        ],
+        [
+         "b",
+         "Conheciam o perigo e um modo de reduzi-lo"
+        ],
+        [
+         "c",
+         "Aprenderam o preparo com os europeus"
+        ]
+       ],
+       "certo": "b",
+       "exp": "O preparo segue vários passos e foi repetido por gerações. Isso não combina com sorte, e ele já existia antes da chegada dos europeus."
       }
      ]
     },
@@ -165,7 +166,7 @@
         ]
        ],
        "certo": "a",
-       "exp": "O texto prova que alguém viu a farinha naquela época. Ela é mais antiga que o texto, e a voz indígena chega por meio de outro."
+       "exp": "O texto registra que alguém descreveu a farinha naquela época. Para saber se o autor viu o preparo, procure como ele diz que soube. A data do texto não é a data da invenção, e a voz indígena chega por meio de outro."
       }
      ]
     }
@@ -201,19 +202,19 @@
       {
        "id": "i1",
        "texto": "O que a viagem de 1976 ajuda a mostrar?",
-       "dica": "Separe o que ela prova do que ela só apoia.",
+       "dica": "Separe o que é possível do que aconteceu há séculos.",
        "opcoes": [
         [
          "a",
-         "Que todo navegador antigo fazia essa rota"
+         "Que essa rota era muito usada no passado"
         ],
         [
          "b",
-         "Que esse saber permite cruzar o oceano"
+         "Que a travessia é possível com esse saber"
         ],
         [
          "c",
-         "Que mapas escritos atrapalham quem navega"
+         "Que os antigos usavam os mesmos sinais ali"
         ]
        ],
        "certo": "b",
@@ -238,20 +239,20 @@
      "itens": [
       {
        "id": "i2",
-       "texto": "Uma receita escrita diz \"asse até ficar no ponto\". O que ficou de fora?",
+       "texto": "Uma receita traz nome, ingredientes e quantidades. Para assar, diz apenas \"até ficar no ponto\". O que ainda falta ensinar?",
        "dica": "O que a avó mostraria com o dedo na massa?",
        "opcoes": [
         [
          "a",
-         "O saber prático de reconhecer o ponto"
+         "Como reconhecer a hora de tirar do forno"
         ],
         [
          "b",
-         "O nome de quem escreveu a receita"
+         "Quais ingredientes entram na massa do bolo"
         ],
         [
          "c",
-         "A quantidade certa de farinha e de ovos"
+         "Que quantidade usar de cada ingrediente"
         ]
        ],
        "certo": "a",
@@ -353,12 +354,12 @@
      "itens": [
       {
        "id": "i5",
-       "texto": "Por que a frase \"Galileu mudou tudo sozinho\" é fraca?",
-       "dica": "De quantas pessoas ele precisou antes e depois?",
+       "texto": "\"Galileu mudou tudo sozinho.\" Qual fato mais enfraquece a palavra \"sozinho\"?",
+       "dica": "Qual deles mostra o trabalho de outras pessoas?",
        "opcoes": [
         [
          "a",
-         "Ele não chegou a olhar para o céu"
+         "Ele anotou o que viu com os próprios olhos"
         ],
         [
          "b",
@@ -366,7 +367,7 @@
         ],
         [
          "c",
-         "Ele estava errado sobre as luas de Júpiter"
+         "Ele publicou suas observações em 1610"
         ]
        ],
        "certo": "b",
@@ -493,8 +494,8 @@
         "Na Índia, Brahmagupta escreve regras para o zero"
        ],
        [
-        "c. 665",
-        "Os maias usam um sistema de base 20 com sinal para o zero"
+        "Até 665",
+        "Os maias já usavam um sinal para o zero, em seu sistema de base 20"
        ],
        [
         "Século IX",
@@ -584,7 +585,7 @@
      "id": "g1",
      "texto": "1. O caderno de contas da fazenda, de 1882.",
      "certo": "primaria",
-     "exp": "Foi feito na época, para controlar o dinheiro. Mostra o que o dono anotou."
+     "exp": "Foi feito na época, para controlar o dinheiro. Mostra o que alguém da fazenda decidiu anotar."
     },
     {
      "id": "g2",
@@ -619,7 +620,7 @@
     {
      "id": "m1",
      "texto": "O caderno de 1882 não cita as pessoas escravizadas que trabalhavam ali. O que concluir?",
-     "dica": "A escravidão só acabou no Brasil em 1888. Quem escreveu o caderno?",
+     "dica": "A escravidão só acabou no Brasil em 1888. Para que servia um caderno de contas?",
      "depois": true,
      "opcoes": [
       [
@@ -632,41 +633,41 @@
       ],
       [
        "c",
-       "O silêncio diz algo sobre quem escreveu"
+       "A ausência pode vir da finalidade do caderno"
       ]
      ],
      "certo": "c",
-     "exp": "A falta de registro não prova a ausência. O dono escolheu o que anotar; outras fontes podem mostrar o resto."
+     "exp": "A falta de registro não prova que não havia. Pergunte quem escrevia, o que anotava e para quê. Outras fontes podem mostrar o resto."
     },
     {
      "id": "m2",
-     "texto": "\"Os antigos eram burros, pois achavam que o Sol girava em torno da Terra.\" O que há de errado?",
-     "dica": "O que uma pessoa sem telescópio vê ao olhar o céu?",
+     "texto": "\"Quem dizia que a Terra ficava parada era incapaz. Já devia conhecer as medidas de hoje.\" Qual é o erro dessa frase?",
+     "dica": "Essas medidas existiam naquela época?",
      "depois": true,
      "opcoes": [
       [
        "a",
-       "Diz algo falso sobre o que os antigos pensavam"
+       "Diz que as medidas de hoje estão erradas"
       ],
       [
        "b",
-       "Esquece que o Sol gira mesmo em torno da Terra"
+       "Usa o céu para provar que a Terra para"
       ],
       [
        "c",
-       "Julga o passado com o que só soubemos depois"
+       "Exige do passado dados que não existiam"
       ]
      ],
      "certo": "c",
-     "exp": "Muitos pensavam assim, e o céu visto daqui combina com isso. Era preciso medir melhor e pensar diferente para mudar."
+     "exp": "O céu visto daqui parece girar, e as medidas boas vieram depois. Era preciso medir melhor e pensar diferente para mudar."
     }
    ],
    "depois": "Toda fonte mostra algo e esconde algo. Por isso, compare mais de uma.",
    "camposDepois": [
     {
      "id": "justifique",
-     "rotulo": "Escolha uma das fontes. Diga uma coisa que ela mostra bem e uma que ela não consegue mostrar.",
-     "exemplo": "A enxada mostra o tipo de ferramenta e o desgaste. Ela não mostra quem a usou nem como essa pessoa era tratada."
+     "rotulo": "Carta inventada, de 1882. O administrador escreve ao dono da fazenda: \"A colheita terminou no prazo\". Quem escreveu, quando e para quem? O que ela mostra? De quem falta ouvir a versão?",
+     "exemplo": "O administrador escreveu, em 1882, para o dono. Ela mostra o que ele quis informar sobre a colheita. Ele tinha interesse em parecer eficiente. Falta ouvir quem colheu: em que condições e com que descanso."
     }
    ],
    "pistas": [
@@ -699,7 +700,7 @@
     {
      "id": "versao",
      "rotulo": "Escreva uma versão melhor, em até três frases, dizendo de onde vem a informação.",
-     "exemplo": "Povos indígenas já faziam farinha antes de os portugueses chegarem, segundo um documento da Embrapa. Viajantes do século XVI descreveram o preparo que viram. Os portugueses passaram a usá-la também."
+     "exemplo": "Povos indígenas já faziam farinha antes de os portugueses chegarem, segundo um documento da Embrapa. Viajantes do século XVI deixaram descrições do preparo. Os portugueses passaram a usá-la também."
     }
    ],
    "consulta": [
@@ -710,7 +711,8 @@
       "Em 2025, a Embrapa Amazônia Oriental publicou um estudo sobre a história da farinha. Ele reúne relatos de viajantes do século XVI, como Hans Staden, Jean de Léry e Gandavo.",
       "Staden conta que a raiz era ralada numa pedra, espremida num tubo trançado de palmeira, o tipiti, e torrada numa vasilha de barro.",
       "Os autores concluem que a farinha já era feita pelos indígenas e não foi invenção dos portugueses.",
-      "Note: o estudo é uma fonte secundária. Os relatos de Staden e Léry são da época, escritos por europeus."
+      "Note: o estudo é uma fonte secundária. Os relatos de Staden e Léry são da época, escritos por europeus. Um relato também pode repetir outro.",
+      "Use este texto como documento de história. Não prepare mandioca-brava com estas informações."
      ]
     }
    ],
@@ -722,7 +724,7 @@
      "roteiro": {
       "antes": "Quem são as testemunhas citadas? De que lado elas estavam?",
       "durante": "Leia a parte dos relatos de viajantes. Anote as etapas do preparo.",
-      "depois": "Conte as etapas sem olhar. Qual delas tira o veneno, na sua opinião?"
+      "depois": "Que partes do preparo o relato descreve? O que ele não permite concluir sobre a segurança da farinha?"
      },
      "tipo": "Livro",
      "titulo": "Farinha de mandioca: a tecnologia que os indígenas desenvolveram para a humanidade",
@@ -849,12 +851,12 @@
      "campos": [
       {
        "id": "cem-anos",
-       "rotulo": "Que modo, ou que mistura de modos, você usaria? O que ainda poderia se perder?"
+       "rotulo": "Como uma escola ou biblioteca guardaria essa dobradura por cem anos? O que precisaria ser ensinado na prática? Se você fez sem outra pessoa, diga o que sua memória pode ter completado."
       }
      ]
     }
    ],
-   "modelo": "Um jeito possível de responder. Escrevi oito passos para um barco. Só com palavras, a pessoa parou no passo 5, porque \"abra o fundo\" não dizia para que lado. Mostrando, outra pessoa terminou em dois minutos. Limite: foram só duas pessoas, e a segunda pode ter mais jeito. Para cem anos, eu usaria desenho, texto e uma turma que ensine a cada ano. O papel guarda os passos, e a turma guarda o gesto.",
+   "modelo": "Um jeito possível de responder. Escrevi oito passos para um barco. Só com palavras, a pessoa parou no passo 5, porque \"abra o fundo\" não dizia para que lado. Mostrando, outra pessoa terminou em dois minutos. Limite: foram só duas pessoas, e a segunda pode ter mais jeito. Para cem anos, a biblioteca guardaria desenho e texto, e a escola teria uma turma que ensina a cada ano. O papel guarda os passos, e a turma guarda o gesto.",
    "pistas": [
     "Escreva como se a pessoa nunca tivesse visto uma dobradura.",
     "Anote as palavras que não funcionaram. Elas mostram onde estava o saber prático."
@@ -895,7 +897,7 @@
     {
      "id": "defesa",
      "rotulo": "Um amigo diz: \"só é conhecimento o que está escrito e publicado\". Responda com dois casos desta unidade e diga um limite do saber oral.",
-     "exemplo": "A farinha de mandioca tirava o veneno da raiz sem nenhum livro. Os navegadores cruzavam o oceano olhando estrelas e ondas. O limite é que, se os mais novos param de aprender, o saber pode sumir sem deixar registro."
+     "exemplo": "Povos indígenas aprenderam a transformar uma raiz tóxica em farinha sem nenhum livro. Os navegadores cruzavam o oceano olhando estrelas e ondas. O limite é que, se os mais novos param de aprender, o saber pode sumir sem deixar registro."
     },
     {
      "id": "silencio",
@@ -1036,7 +1038,7 @@
      "itens": [
       {
        "id": "i3",
-       "texto": "O livro consultou os registros de todas as escolas da região.",
+       "texto": "O livro comparou as datas de abertura de todas as escolas conhecidas, até as fechadas. A desta é a mais antiga.",
        "opcoes": [
         [
          "a",
@@ -1044,15 +1046,15 @@
         ],
         [
          "b",
-         "Só mostra que a escola existia"
+         "Não mostra que foi a primeira"
         ]
        ],
        "certo": "a",
-       "exp": "Para dizer \"primeira\", é preciso olhar as outras."
+       "exp": "Para dizer \"primeira\", é preciso comparar com as outras. Ainda pode haver uma sem registro."
       },
       {
        "id": "i4",
-       "texto": "O livro consultou só os registros dessa escola.",
+       "texto": "O livro traz a data de abertura dessa escola e de nenhuma outra.",
        "opcoes": [
         [
          "a",
@@ -1060,7 +1062,7 @@
         ],
         [
          "b",
-         "Só mostra que a escola existia"
+         "Não mostra que foi a primeira"
         ]
        ],
        "certo": "b",

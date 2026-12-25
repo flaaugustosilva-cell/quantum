@@ -61,3 +61,38 @@ Achados C1 a C14 conferidos no texto. Nenhum gabarito mudou. As correções cont
 | C10 (U03) | Não feito: falta fonte sobre golfinhos e baleias. O argumento falha de qualquer modo |
 | C14 (diagnóstico) | Corrigido na conversa da unidade 1 (`2a2f8c0`) e trazido para este ramo |
 | G2 (App) | Reproduzido: a correção digitada sumia ao abrir uma dica. Corrigido em `app/percurso.js`, com teste que falha sem a correção |
+
+## 7. Parecer do GPT (25/12/2026)
+
+O Flavio mandou o parecer com 87 apontamentos por unidade (U02 a U08) e 3 correções comuns. Notas do GPT: U02 8,0; U03 8,1; U04 7,8; U05 7,6; U06 7,4; U07 8,2; U08 8,0. O GPT leu o texto de 24/12, antes da seção 6. Cada ponto foi conferido no texto da aula. Continua **sem o aceite do Flavio**.
+
+| Destino | Pontos |
+|---|---|
+| Corrigidos agora | 83 |
+| Já corrigidos na seção 6 | 3: U02.07, U05.11 e U08.03 |
+| Problema do arquivo exportado, e não da aula | 1: U02.04. O app já mostrava o começo da frase; o arquivo agora mostra também |
+
+**As três correções comuns**
+
+- O palpite agora vem antes da primeira pergunta nas sete aberturas. Na U07, a explicação dessa pergunta entregava parte da resposta.
+- Quando a prática ficou para depois, o app diz que a pessoa pode usar o caso da aula e avisar que os dados são do exemplo. Vale também para a U01.
+- O arquivo diz "1 dia" e "7 dias". Ele também omitia os textos mostrados depois de uma resposta; agora aparecem.
+
+**Erros de conteúdo ou de gabarito**
+
+- U03.01: uma alternativa errada também permitia a conclusão.
+- U06.01: a explicação dizia "a primeira", mas a posição das alternativas é sorteada. Agora cita a frase.
+- U06.02: "lagartas invisíveis" ainda poderiam ser testadas. O problema passou a ser não aceitar resultado contrário.
+- U02.01, U04.01, U05.01, U05.02, U07.01, U07.02, U08.01 e U08.02: corrigidos como o GPT pediu, com frases mais curtas.
+
+**Onde a solução ficou diferente da proposta**
+
+| Ponto | O que foi feito e por quê |
+|---|---|
+| U02.12 | A frase de Dora entrou na explicação, sem mais um campo escrito: a unidade já tem 12 |
+| U04.11 | Saiu o número de testes. As referências do rascunho não estão no repositório; o extra agora diz isso e pede que o aluno aponte o que falta para conferir |
+| U05.01 | Todos os copos no mesmo lugar claro; o sorteio decide quais ficam sob uma caixa escura com ar. A medida passou a ser a cor das folhas |
+| U08.09 | O caso dos dois estudos virou a pergunta e também a resposta escrita. A escrita sobre passar de "Esperar" a "Rever" saiu; o reforço A treina algo parecido |
+| U08.11 | O gabarito das dez frases aparece na parte 4, depois das respostas. Antes, vinha na resposta-modelo, que só abre depois de tudo escrito, e o campo novo ficaria sem saída |
+
+As distâncias de Manaus (cerca de 1.700 km até Caracas e 1.900 km até Brasília) foram conferidas por cálculo com as coordenadas. As fontes que o GPT cita não foram reabertas nesta rodada.

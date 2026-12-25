@@ -83,36 +83,7 @@
      "titulo": "A úlcera",
      "texto": [
       "Por muito tempo, a explicação mais aceita para a úlcera no estômago era o estresse e o modo de vida.",
-      "Em 1982, Robin Warren e Barry Marshall ligaram muitas úlceras a uma bactéria. Vieram mais testes, e o tratamento passou a usar antibióticos."
-     ],
-     "itens": [
-      {
-       "id": "i1",
-       "texto": "O que fez a explicação mudar?",
-       "dica": "O que apareceu entre a ideia antiga e a nova?",
-       "opcoes": [
-        [
-         "a",
-         "A opinião do médico mais conhecido"
-        ],
-        [
-         "b",
-         "O cansaço com a explicação antiga"
-        ],
-        [
-         "c",
-         "Novas evidências, testadas várias vezes"
-        ]
-       ],
-       "certo": "c",
-       "exp": "No começo, muitos duvidaram. O que pesou foi o conjunto de testes, inclusive a cura com antibióticos."
-      }
-     ]
-    },
-    {
-     "id": "b",
-     "titulo": "Seu palpite",
-     "texto": [
+      "Em 1982, Robin Warren e Barry Marshall ligaram muitas úlceras a uma bactéria. Vieram mais testes, e o tratamento passou a usar antibióticos.",
       "Alguém diz: \"a medicina vive mudando de ideia, então não dá para confiar nela\"."
      ],
      "itens": [
@@ -135,6 +106,36 @@
        ],
        "palpite": true,
        "exp": "Palpite guardado. Você volta a ele na etapa 6."
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "titulo": "Volte ao caso",
+     "texto": [
+      "Agora olhe os detalhes. Seu palpite já está guardado."
+     ],
+     "itens": [
+      {
+       "id": "i1",
+       "texto": "O que fez a explicação mudar?",
+       "dica": "O que apareceu entre a ideia antiga e a nova?",
+       "opcoes": [
+        [
+         "a",
+         "A opinião do médico mais conhecido"
+        ],
+        [
+         "b",
+         "O cansaço com a explicação antiga"
+        ],
+        [
+         "c",
+         "Novas evidências, testadas várias vezes"
+        ]
+       ],
+       "certo": "c",
+       "exp": "No começo, muitos duvidaram. O que pesou foi o conjunto de testes, inclusive a cura com antibióticos."
       }
      ]
     },
@@ -199,24 +200,24 @@
      "itens": [
       {
        "id": "i1",
-       "texto": "O serviço de tempo diz: 80% de chance de chuva. O que isso quer dizer?",
-       "dica": "Pense em dez dias com essa mesma previsão.",
+       "texto": "O serviço de tempo prevê 80% de chance de chuva aqui amanhã. O que os 80% descrevem?",
+       "dica": "A previsão fala deste lugar e deste período. O que ela mede?",
        "opcoes": [
         [
          "a",
-         "Em dez dias assim, chove em cerca de oito"
+         "A chance de chover aqui nesse período"
         ],
         [
          "b",
-         "Vai chover durante oito partes do dia"
+         "A parte do dia em que vai chover aqui"
         ],
         [
          "c",
-         "Quem fez a previsão não sabe se chove"
+         "A parte da cidade que vai ter chuva"
         ]
        ],
        "certo": "a",
-       "exp": "A frase dá o tamanho da confiança. Levar guarda-chuva é razoável, mesmo sem certeza."
+       "exp": "Quando o serviço acerta bem o tamanho da confiança, chove em cerca de 80% dos muitos dias assim. Em dez dias, o número pode variar."
       }
      ],
      "contraste": {
@@ -231,7 +232,7 @@
      "titulo": "2. Revisar não é trocar por gosto",
      "texto": [
       "Em 1912, Alfred Wegener defendeu que os continentes se movem. Mostrou costas que se encaixam e fósseis iguais em lados opostos do mar.",
-      "Muitos geólogos recusaram, porque ele não explicava como eles se moveriam. Nos anos 1960, medidas do fundo do oceano mostraram um modo possível.",
+      "Muitos geólogos recusaram, porque as causas que ele propôs para o movimento não convenceram. Nos anos 1960, medidas do fundo do oceano mostraram um modo possível.",
       "Uma **revisão** tem razões que outros podem examinar."
      ],
      "itens": [
@@ -242,15 +243,15 @@
        "opcoes": [
         [
          "a",
-         "Não, havia uma lacuna real na explicação"
+         "Não, faltava uma causa convincente"
         ],
         [
          "b",
-         "Sim, pois os fósseis já provavam tudo"
+         "Sim, os fósseis já provavam tudo"
         ],
         [
          "c",
-         "Não, pois ele não tinha evidência alguma"
+         "Não, faltava qualquer evidência"
         ]
        ],
        "certo": "a",
@@ -306,7 +307,8 @@
      "id": "d",
      "titulo": "4. Fazer de novo",
      "texto": [
-      "Em 2015, um grupo publicou a repetição de 100 estudos de psicologia. Entre os originais, 97% tinham resultado considerado significativo. Nas repetições, 36%.",
+      "Em 2015, um grupo publicou a repetição de 100 estudos de psicologia. Entre os originais, 97% atingiam o critério estatístico usado. Nas repetições, 36%.",
+      "Esse critério compara os dados com o que se esperaria se não houvesse efeito. Ele não mede se o efeito é grande nem decide sozinho se o estudo está certo.",
       "Repetir um estudo com dados novos é uma **replicação**. Falhar uma vez não prova que o original era falso. Mas pede cautela.",
       "Uma das causas: revistas preferiam publicar resultados positivos, e os outros ficavam na gaveta."
      ],
@@ -565,7 +567,7 @@
     "o2"
    ],
    "duracao": 10,
-   "instrucao": "Muitos estudos bem feitos indicam que uma vacina protege. Para cada notícia nova, toque em \"Rever\" se ela dá uma razão forte para mudar algo. Toque em \"Esperar\" se é um sinal que pede mais estudo. Toque em \"Manter\" se ela não traz evidência.",
+   "instrucao": "Notícias inventadas. Muitos estudos indicam que uma vacina protege. Cada notícia fala da proteção, da duração, da dose ou de uma reação. Toque em \"Rever\" se ela dá razão forte para mudar uma conclusão. Em \"Esperar\" se é um sinal que pede mais estudo. Em \"Manter\" se não traz informação que conte.",
    "recurso": "Seis notícias inventadas e dois desafios.",
    "ferramenta": "Seus toques e uma frase sua.",
    "evidencia": "A primeira escolha de cada notícia e a sua justificativa.",
@@ -600,7 +602,7 @@
      "id": "g3",
      "texto": "3. Quatro estudos grandes, de grupos diferentes, mostram que a proteção cai depois de um ano.",
      "certo": "rever",
-     "exp": "São estudos independentes e grandes. A recomendação pode mudar para incluir um reforço."
+     "exp": "São estudos independentes e grandes. Revemos a ideia de quanto tempo a proteção dura, e não a de que ela existe."
     },
     {
      "id": "g4",
@@ -612,7 +614,7 @@
      "id": "g5",
      "texto": "5. Uma revisão de muitos estudos mostra que uma dose menor protege igual e dá menos febre.",
      "certo": "rever",
-     "exp": "Rever não quer dizer abandonar a vacina. Aqui, muda a dose."
+     "exp": "Revemos a ideia de que a dose maior é necessária. Isto é treino e não orienta a vacinação de ninguém."
     },
     {
      "id": "g6",
@@ -628,49 +630,49 @@
      "opcoes": [
       [
        "a",
-       "Eles usaram o que se sabia em cada época"
+       "A mudança, por si, não prova mentira"
       ],
       [
        "b",
-       "Eles deviam ter mantido a primeira dose"
+       "A mudança prova que a dose era falsa"
       ],
       [
        "c",
-       "Eles mudaram para agradar a quem reclamou"
+       "A mudança mostra que cederam a queixas"
       ]
      ],
      "certo": "a",
-     "exp": "Mentir é dizer algo sabendo que é falso. Corrigir com informação nova é o contrário disso."
+     "exp": "Mentir é dizer algo sabendo que é falso. Pergunte que evidência havia antes e qual surgiu depois."
     },
     {
      "id": "m2",
-     "texto": "Outro grupo repetiu um estudo e não achou o mesmo efeito. Qual pergunta vem primeiro?",
-     "dica": "Antes de culpar alguém, o que comparar?",
+     "texto": "Ler em voz alta ajuda a lembrar? Um estudo com 20 alunos mediu logo após a leitura e achou vantagem. Outro, com 100, mediu no dia seguinte e não achou. O que dá para dizer?",
+     "dica": "Compare o tamanho dos grupos e a hora da medida.",
      "depois": true,
      "opcoes": [
       [
        "a",
-       "O que foi diferente entre os dois estudos?"
+       "Os dois podem estar certos, cada um na sua hora"
       ],
       [
        "b",
-       "Qual dos dois grupos é o mais famoso?"
+       "O maior prova que o primeiro inventou os dados"
       ],
       [
        "c",
-       "Quem mentiu sobre o próprio resultado?"
+       "O menor vale mais, porque foi ele que achou efeito"
       ]
      ],
      "certo": "a",
-     "exp": "Tamanho, participantes e método podem explicar a diferença. Fraude existe, mas precisa de evidência própria."
+     "exp": "A hora da medida mudou, e o tamanho também. O efeito pode passar em um dia, ou o primeiro pode ter sido acaso. Para separar, eu igualaria a hora e o número de alunos."
     }
    ],
    "depois": "O tamanho da mudança deve combinar com o peso da evidência nova.",
    "camposDepois": [
     {
      "id": "justifique",
-     "rotulo": "Escolha uma notícia de \"Esperar\". O que precisaria aparecer para ela virar \"Rever\"?",
-     "exemplo": "A 6: uma contagem grande que mostre a reação mais comum em vacinados do que em pessoas parecidas sem a vacina."
+     "rotulo": "Volte aos dois estudos da leitura. Dê duas razões para a diferença e diga o que você igualaria. Que parte da discussão é de valor, e não de fato?",
+     "exemplo": "Pode ser a hora da medida ou o acaso, pois 20 alunos são poucos. Eu mediria os dois grupos na mesma hora e com o mesmo número de alunos. É de valor decidir o que importa mais na escola: lembrar logo ou lembrar no dia seguinte."
     }
    ],
    "pistas": [
@@ -814,7 +816,7 @@
     "o3"
    ],
    "duracao": 22,
-   "instrucao": "Você vai responder a dez frases, dizer quanta certeza tem e depois conferir. Não procure as respostas: aqui o que importa é a comparação. Elas aparecem na resposta-modelo.",
+   "instrucao": "Você vai responder a dez frases, dizer quanta certeza tem e depois conferir. Não procure as respostas: aqui o que importa é a comparação. Elas aparecem na parte 4.",
    "recurso": "As dez frases do segundo bloco. Funciona sem internet.",
    "ferramenta": "Os campos abaixo.",
    "evidencia": "Suas respostas, suas notas e a comparação.",
@@ -893,9 +895,32 @@
        "rotulo": "A resposta com mais certeza e a melhor razão contra ela. A nota mudou?"
       }
      ]
+    },
+    {
+     "id": "d",
+     "titulo": "4. Confira",
+     "texto": [
+      "Confira com as respostas abaixo. Some as suas notas e divida por dez: essa é a certeza média. Cada acerto vale 10%. Use as notas que você deu no começo.",
+      "1. Verdadeiro (a Austrália tem cerca de 4.000 km; a Lua, cerca de 3.474 km de diâmetro).",
+      "2. Falso (ela é estreita demais para ser vista dessa distância).",
+      "3. Falso (o Brasil não faz fronteira com o Chile nem com o Equador).",
+      "4. Verdadeiro (cerca de 243 dias para girar e 225 para dar a volta no Sol).",
+      "5. Falso (veio das Américas).",
+      "6. Verdadeiro (em linha reta, cerca de 1.700 km até Caracas e 1.900 km até Brasília).",
+      "7. Falso (é a distância que a luz percorre em um ano).",
+      "8. Falso (costuma ter 206).",
+      "9. Verdadeiro (cerca de 1.500 metros por segundo na água e 340 no ar).",
+      "10. Verdadeiro."
+     ],
+     "campos": [
+      {
+       "id": "resultado",
+       "rotulo": "Minha certeza média e a porcentagem de acertos. Qual resposta mais me surpreendeu e o que corrigi? Se acertei todas, que dúvida ainda resta?"
+      }
+     ]
     }
    ],
-   "modelo": "Respostas: 1 V (a Austrália tem cerca de 4.000 km; a Lua, cerca de 3.474 km de diâmetro). 2 F (ela é estreita demais para ser vista dessa distância). 3 F (o Brasil não faz fronteira com o Chile nem com o Equador). 4 V (cerca de 243 dias para girar e 225 para dar a volta no Sol). 5 F (veio das Américas). 6 V. 7 F (é a distância que a luz percorre em um ano). 8 F (costuma ter 206). 9 V. 10 V. Agora compare. Some as suas notas e divida por dez: essa é a sua certeza média. Se a média foi 85% e você acertou 6, a sua confiança estava maior que o acerto. Se foi 60% e você acertou 9, estava menor. Com dez frases, a comparação é só um primeiro sinal; repita outro dia, com outras.",
+   "modelo": "Um jeito possível de responder. Previsão: acerto 7. Somei as notas e dividi por dez: certeza média de 85%. Acertei 6, ou 60%. A minha confiança estava maior que o acerto. A que mais me surpreendeu foi a do ano-luz: eu tinha posto 95% e errei. Corrigi: é distância, não tempo. Se eu tivesse média de 60% e 9 acertos, a confiança estaria menor que o acerto. Dez frases são apenas um primeiro sinal; vou repetir outro dia, com outras.",
    "pistas": [
     "Se a frase parece óbvia, pergunte de onde você tirou isso.",
     "O objetivo não é acertar tudo. É saber quando você sabe."
@@ -914,7 +939,7 @@
     "o3"
    ],
    "duracao": 25,
-   "instrucao": "Esta é a síntese do módulo. Escolha um argumento real: uma notícia, uma propaganda ou uma opinião que circula. Use o que aprendeu nas oito unidades. Não exponha dados de pessoas.",
+   "instrucao": "Esta é a síntese do módulo. Escolha um argumento real: uma notícia, uma propaganda ou uma opinião que circula. Use a tabela das oito perguntas como guia. Não exponha dados de pessoas.",
    "recurso": "Seus registros e a tabela \"Antes de afirmar ou repassar\", na etapa Aprenda.",
    "ferramenta": "Os campos abaixo.",
    "evidencia": "Sua análise, guardada do jeito que você escreveu.",
@@ -940,13 +965,13 @@
     },
     {
      "id": "evidencia",
-     "rotulo": "Que evidência ele traz? O que ela apoia e o que não mostra? Dê outra explicação possível.",
-     "exemplo": "Mostra que as duas coisas andam juntas. Não mostra a causa: escolas com uniforme podem ter também mais funcionários e menos alunos por sala."
+     "rotulo": "Que evidência ele traz e de onde ela veio? O que ela não mostra? Dê outra explicação possível e a comparação que você faria.",
+     "exemplo": "Vem de uma pesquisa citada na notícia, sem o nome. Mostra que as duas coisas andam juntas. Não mostra a causa: escolas com uniforme podem ter também mais funcionários. Eu compararia escolas parecidas, com e sem uniforme."
     },
     {
      "id": "julgamento",
-     "rotulo": "Quanto você confia na conclusão, de 0 a 100%? Que evidência nova faria você mudar?",
-     "exemplo": "Uns 30%. Eu mudaria se escolas parecidas fossem sorteadas para usar ou não, e as brigas caíssem só nas que usam."
+     "rotulo": "Quanto você confia na conclusão, de 0 a 100%? O que faria você mudar? Separe o que os dados mostram daquilo que você acha importante.",
+     "exemplo": "Uns 30%. Eu mudaria se escolas parecidas fossem sorteadas para usar ou não, e as brigas caíssem só nas que usam. Os dados falam de brigas. Se a liberdade de escolher a roupa vale mais, isso é questão de valor."
     },
     {
      "id": "caminho",
@@ -1249,14 +1274,14 @@
     "o2"
    ],
    "duracao": 5,
-   "instrucao": "\"A escola deve ter aula no sábado?\" Escreva uma pergunta de fato e uma de valor que fazem parte dessa discussão.",
+   "instrucao": "\"A escola deve ter aula no sábado?\" Escreva três perguntas dessa discussão: uma sobre o que acontece (fato), uma sobre como medir (método) e uma sobre o que é justo (valor).",
    "recurso": "Papel ou este campo.",
    "ferramenta": "Campo abaixo.",
    "evidencia": "Sua resposta, guardada como original.",
    "campos": [
     {
      "id": "duas",
-     "rotulo": "As duas perguntas"
+     "rotulo": "As três perguntas"
     }
    ]
   },
@@ -1317,42 +1342,42 @@
  },
  "sondagem": {
   "um": {
-   "texto": "Um mapa antigo mostra uma estrada que foi fechada. O que é melhor fazer com o mapa?",
+   "texto": "Um aviso confirmado diz que uma estrada fechou por duas semanas. O que registrar no mapa?",
    "opcoes": [
     [
      "a",
-     "Jogar o mapa inteiro fora"
+     "O fechamento definitivo dessa estrada"
     ],
     [
      "b",
-     "Corrigir a parte que mudou"
+     "O trecho fechado e o prazo informado"
     ],
     [
      "c",
-     "Seguir o mapa mesmo assim"
+     "O fechamento de todas as rotas perto"
     ]
    ],
    "certo": "b",
-   "exp": "Uma informação nova pede uma correção do tamanho dela. O resto do mapa pode continuar certo."
+   "exp": "Uma informação nova pede uma correção do tamanho dela. O resto do mapa continua valendo."
   },
   "dois": {
-   "texto": "Duas previsões erraram ontem. A primeira dizia 60% de chance de chuva; a segunda, 99%. O que isso sugere?",
+   "texto": "Para o mesmo lugar e dia, uma previsão deu 60% de chance de chuva e outra, 99%. Não choveu. Para qual delas isso era mais inesperado?",
    "opcoes": [
     [
      "a",
-     "O erro pesa igual contra as duas"
+     "Para a que deu 60% de chance"
     ],
     [
      "b",
-     "O erro pesa mais contra a primeira"
+     "Para as duas, na mesma medida"
     ],
     [
      "c",
-     "O erro pesa mais contra a segunda"
+     "Para a que deu 99% de chance"
     ]
    ],
    "certo": "c",
-   "exp": "Quem diz 99% quase não admite erro. Mesmo assim, um dia só é pouco para julgar qualquer uma."
+   "exp": "As chances de não chover eram 1% e 40%. Mesmo assim, um dia não basta para dizer qual serviço prevê melhor."
   }
  }
 }

@@ -83,36 +83,7 @@
      "id": "a",
      "titulo": "O que foi contado",
      "texto": [
-      "Seu Nilo ficou resfriado, tomou um chá e, cinco dias depois, estava bem. Ele diz: \"O chá cura resfriado.\""
-     ],
-     "itens": [
-      {
-       "id": "i1",
-       "texto": "Qual frase conta só o que aconteceu?",
-       "dica": "Deixe de fora a frase que explica por que ele melhorou.",
-       "opcoes": [
-        [
-         "a",
-         "Ele tomou o chá e melhorou em cinco dias"
-        ],
-        [
-         "b",
-         "Ele melhorou porque tomou o chá cedo"
-        ],
-        [
-         "c",
-         "Ele teria piorado se não tomasse o chá"
-        ]
-       ],
-       "certo": "a",
-       "exp": "Tomar e melhorar foram os acontecimentos. As outras frases dizem a causa ou o que teria ocorrido."
-      }
-     ]
-    },
-    {
-     "id": "b",
-     "titulo": "Seu palpite",
-     "texto": [
+      "Seu Nilo ficou resfriado, tomou um chá e, cinco dias depois, estava bem. Ele diz: \"O chá cura resfriado.\"",
       "Ainda sem explicação: quanto esse caso apoia a ideia de que o chá cura?"
      ],
      "itens": [
@@ -135,6 +106,36 @@
        ],
        "palpite": true,
        "exp": "Palpite guardado. Você volta a ele na etapa 6."
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "titulo": "Volte ao caso",
+     "texto": [
+      "Agora olhe os detalhes. Seu palpite já está guardado."
+     ],
+     "itens": [
+      {
+       "id": "i1",
+       "texto": "Qual frase conta só o que aconteceu?",
+       "dica": "Deixe de fora a frase que explica por que ele melhorou.",
+       "opcoes": [
+        [
+         "a",
+         "Ele tomou o chá e melhorou em cinco dias"
+        ],
+        [
+         "b",
+         "Ele melhorou porque tomou o chá cedo"
+        ],
+        [
+         "c",
+         "Ele teria piorado se não tomasse o chá"
+        ]
+       ],
+       "certo": "a",
+       "exp": "Tomar e melhorar foram os acontecimentos. As outras frases dizem a causa ou o que teria ocorrido."
       }
      ]
     },
@@ -231,7 +232,7 @@
      "titulo": "2. Quem disse e como soube?",
      "texto": [
       "Uma **fonte** é de onde vem a informação. Boa parte do que sabemos vem do **testemunho**: alguém nos contou.",
-      "Três perguntas ajudam. A pessoa tinha como saber? Ela ganha algo com isso? Outra fonte, que não copiou dela, diz o mesmo?",
+      "Três perguntas ajudam. A pessoa tinha como saber? Ela ganha algo com isso? Outra fonte, que soube por um caminho próprio, diz o mesmo?",
       "Ganhar algo não prova que a pessoa mente. É um motivo para conferir."
      ],
      "itens": [
@@ -358,7 +359,7 @@
      "itens": [
       {
        "id": "i5",
-       "texto": "O que esses números sugerem?",
+       "texto": "O que esses números mostram?",
        "dica": "Não olhe só para o 80. Compare com o outro grupo.",
        "opcoes": [
         [
@@ -371,11 +372,11 @@
         ],
         [
          "c",
-         "O chá fez pouca ou nenhuma diferença"
+         "Os dois grupos melhoraram quase igual"
         ]
        ],
        "certo": "c",
-       "exp": "Quase o mesmo número melhorou sem o chá. Uma pessoa a mais em 100 pode ser acaso."
+       "exp": "Melhoraram 80 em 100 e 79 em 100. Uma pessoa a mais pode ser acaso. Para falar do efeito do chá, falta saber como os grupos foram formados."
       }
      ],
      "contraste": {
@@ -396,7 +397,7 @@
      "itens": [
       {
        "id": "i6",
-       "texto": "Um estudo com 12 pessoas diz que o suco melhora a memória. Outro, com 900 pessoas sorteadas, não achou diferença. O que é mais razoável?",
+       "texto": "Dois estudos usaram o mesmo teste de memória e sortearam quem tomaria suco ou outra bebida. Com 12 pessoas, o suco ajudou. Com 900, não houve diferença clara. O que é mais razoável?",
        "dica": "Qual dos dois sofre mais com o acaso?",
        "opcoes": [
         [
@@ -413,7 +414,7 @@
         ]
        ],
        "certo": "b",
-       "exp": "Com poucas pessoas, o acaso pesa mais. Mesmo assim, vale ver se os dois mediram a mesma coisa."
+       "exp": "O método foi o mesmo, então o tamanho decide mais: com poucas pessoas, o acaso pesa muito. Se os métodos fossem diferentes, o tamanho sozinho não bastaria."
       }
      ],
      "campos": [
@@ -457,7 +458,7 @@
        ],
        [
         "Fontes independentes",
-        "Uma não copiou da outra",
+        "Cada uma soube por um caminho próprio",
         "Vigia e câmera"
        ],
        [
@@ -566,7 +567,7 @@
     "o2"
    ],
    "duracao": 10,
-   "instrucao": "Em cada caso, toque no ponto fraco que mais pesa. \"Comparação\" quer dizer que falta com o que comparar. \"Seleção\" quer dizer que o jeito de escolher deixou de fora um tipo de pessoa ou de caso. \"Cópia\" quer dizer que as fontes não são independentes.",
+   "instrucao": "Em cada caso, toque no ponto fraco que mais pesa. \"Comparação\" quer dizer que falta com o que comparar. \"Seleção\" quer dizer que a escolha favoreceu um tipo de pessoa ou de situação. \"Cópia\" quer dizer que as fontes não são independentes.",
    "recurso": "Seis casos inventados e dois desafios.",
    "ferramenta": "Seus toques e uma frase sua.",
    "evidencia": "A primeira escolha de cada caso e a sua justificativa.",
@@ -607,7 +608,7 @@
      "id": "g4",
      "texto": "4. Uma escola mede a leitura dos alunos em março e em novembro, depois de usar um livro novo. A leitura melhorou.",
      "certo": "comparacao",
-     "exp": "Crianças melhoram a leitura ao longo do ano com qualquer livro. Falta uma turma parecida, sem o livro novo."
+     "exp": "Temos o antes e o depois, mas a turma pode ter melhorado com a prática do ano. Falta uma turma parecida, com o livro antigo."
     },
     {
      "id": "g5",
@@ -617,9 +618,9 @@
     },
     {
      "id": "g6",
-     "texto": "6. Ana, Rui e Davi contam que o show foi cancelado. Os três leram isso no mesmo grupo.",
+     "texto": "6. Ana, Rui e Davi contam que o show foi cancelado. Os três repetem o mesmo aviso de um grupo, sem ter procurado outra fonte.",
      "certo": "copia",
-     "exp": "Se a mensagem do grupo estiver errada, os três estarão errados."
+     "exp": "Se o aviso do grupo estiver errado, os três estarão errados."
     },
     {
      "id": "m1",
@@ -645,21 +646,21 @@
     },
     {
      "id": "m2",
-     "texto": "Bairros com mais bombeiros nos incêndios têm mais prejuízo. Alguém propõe mandar menos bombeiros. O que essa pessoa esqueceu?",
-     "dica": "O que faz chamarem mais bombeiros?",
+     "texto": "Bairros com mais bombeiros nos incêndios têm mais prejuízo. Alguém propõe mandar menos bombeiros. Qual ideia explica as duas coisas juntas?",
+     "dica": "Procure algo que aumente o número de bombeiros e também o prejuízo.",
      "depois": true,
      "opcoes": [
       [
        "a",
-       "O fogo grande causa as duas coisas"
+       "Incêndios maiores aumentam as duas"
       ],
       [
        "b",
-       "Os bombeiros causam parte dos incêndios"
+       "Casas caras aumentam cada prejuízo"
       ],
       [
        "c",
-       "O prejuízo depende do valor das casas"
+       "A distância muda a hora da chegada"
       ]
      ],
      "certo": "a",
@@ -813,7 +814,7 @@
      "campos": [
       {
        "id": "origem",
-       "rotulo": "De onde veio? As fontes são independentes ou copiam umas das outras?"
+       "rotulo": "Quem disse, como soube e o que ganha com isso? Há outra fonte com origem própria? Se ainda não pesquisou, use a loja do adubo."
       }
      ]
     },
@@ -912,8 +913,8 @@
     },
     {
      "id": "conflito",
-     "rotulo": "Sua rua está dividida. Vinte vizinhos dizem que a lombada reduziu acidentes. A prefeitura contou 6 acidentes antes e 5 depois, em um mês cada. O que você conclui e o que pediria?",
-     "exemplo": "De 6 para 5, em um mês, pode ser acaso. Os vizinhos podem notar mais os dias calmos. Eu diria que ainda não dá para saber. Pediria a contagem de vários meses e a de uma rua parecida, sem lombada."
+     "rotulo": "Sua rua está dividida. Vinte vizinhos dizem que a lombada diminuiu os acidentes. No mesmo trecho, os registros da prefeitura mostram 5 no mês antes e 7 no mês depois. O que cada fonte mediu? Qual pesa mais? O que você conclui e o que pediria?",
+     "exemplo": "Os registros contam acidentes; os vizinhos contam a impressão deles, que pode incluir sustos sem registro. Para contar, os registros pesam mais. Mas de 5 para 7, em um mês, pode ser acaso. Ainda não dá para saber se a lombada ajuda. Pediria a contagem de vários meses e a de uma rua parecida, sem lombada."
     },
     {
      "id": "minha-regra",
@@ -1114,19 +1115,19 @@
     "o3"
    ],
    "duracao": 40,
-   "instrucao": "Em física, \"observar\" costuma querer dizer medir: uma interação que deixa registro. Leia as três evidências. Para cada uma, responda: o que foi observado? O que isso apoia? O que não permite concluir?",
-   "recurso": "Os textos abaixo. As fontes estão no rascunho da atividade, conferidas em parte (V2) em 22/12/2026.",
+   "instrucao": "Em física, \"observar\" costuma querer dizer medir: uma interação que deixa registro. Leia os três textos. Um relata um experimento, um conta como as teorias interpretam e um conta uma tentativa de repetição. Para cada um, responda: o que ele apoia? Que informação falta para conferir?",
+   "recurso": "Os três resumos abaixo. As referências completas ainda não estão aqui: diga também o que você pediria para conferir.",
    "ferramenta": "Os campos abaixo.",
-   "evidencia": "Sua análise das três evidências.",
+   "evidencia": "Sua análise dos três textos.",
    "pontos": [
     "**Moléculas aquecidas (2004).** Em Viena, moléculas de carbono formavam um padrão de faixas. Quanto mais quentes, mais fracas ficavam as faixas. Os autores explicam que a molécula quente emite luz, e essa luz leva informação sobre o caminho.",
     "**O que dizem as teorias.** Os físicos ainda discutem como entender a medição. Existe uma proposta em que a consciência participa. As abordagens principais não dão papel especial a ela.",
-    "**Um teste com participantes.** Um grupo afirmou ter medido um efeito da atenção humana. Uma repetição com 10 mil testes não confirmou o resultado previsto. O grupo original contestou a análise."
+    "**Um teste com participantes.** Um grupo afirmou ter medido um efeito da atenção humana. Uma repetição maior, feita por outros, não confirmou o resultado previsto. O grupo original contestou a análise."
    ],
    "campos": [
     {
      "id": "tres",
-     "rotulo": "Analise as três evidências, uma por vez."
+     "rotulo": "Analise os três textos, um por vez. Que conclusão ainda seria apressada?"
     },
     {
      "id": "texto-c",
@@ -1139,7 +1140,7 @@
    "camada": "aprofundamento",
    "tipo": "registro",
    "icone": "🎬",
-   "titulo": "Quatro testemunhas",
+   "titulo": "Quando as testemunhas discordam",
    "objetivo": "Ver o que fazer quando os relatos não combinam.",
    "objetivos": [
     "o1"
@@ -1315,23 +1316,23 @@
    "exp": "Ter visto o aviso tem ligação com a mudança. Certeza e tempo de casa, sozinhos, não mostram isso."
   },
   "dois": {
-   "texto": "Países que comem mais chocolate ganham mais prêmios de ciência. O que pode explicar as duas coisas?",
+   "texto": "Países que comem mais chocolate ganham mais prêmios de ciência. Qual hipótese propõe uma causa comum?",
    "opcoes": [
     [
      "a",
-     "O chocolate deixa os cientistas espertos"
+     "Comer chocolate melhora a concentração"
     ],
     [
      "b",
-     "Os prêmios são pagos com chocolate"
+     "Ganhar prêmio faz vender mais chocolate"
     ],
     [
      "c",
-     "Países ricos gastam mais com as duas"
+     "A renda do país aumenta as duas coisas"
     ]
    ],
    "certo": "c",
-   "exp": "A riqueza pode aumentar o consumo e o dinheiro para pesquisa. É uma causa comum possível, que ainda pede conferência."
+   "exp": "A renda pode aumentar o consumo e o dinheiro para pesquisa. As outras duas dizem que uma coisa causa a outra. Todas ainda pedem conferência."
   }
  }
 }

@@ -34,10 +34,10 @@
   },
   {
    "id": "o3",
-   "texto": "Escolher entre afirmar, duvidar e suspender o juízo, dizendo a razão e o que faria mudar de ideia.",
+   "texto": "Escolher entre afirmar, negar e suspender o juízo, dizendo a razão e o que faria mudar de ideia.",
    "meta": "D3",
    "criterio": "Diante de uma afirmação nova, escolhe uma das três atitudes, dá a razão e diz que informação mudaria a escolha.",
-   "critico": "Afirmar ou negar sem nenhuma razão, ou usar a dúvida para não examinar nada.",
+   "critico": "Afirmar ou negar sem nenhuma razão, ou suspender o juízo para não examinar nada.",
    "aplicar": "Dê uma afirmação com poucas informações. Pergunte o que a pessoa diria e o que procuraria."
   }
  ],
@@ -85,36 +85,7 @@
      "texto": [
       "A chave sumiu. Rui e Lia dizem a mesma frase: \"Está na gaveta.\"",
       "Rui escolheu um lugar ao acaso. Lia guardou a chave ali ontem à noite.",
-      "Alguém abre a gaveta. A chave está lá."
-     ],
-     "itens": [
-      {
-       "id": "i1",
-       "texto": "O que os dois têm em comum?",
-       "dica": "Compare a frase que cada um disse com o que havia na gaveta.",
-       "opcoes": [
-        [
-         "a",
-         "Os dois disseram algo verdadeiro"
-        ],
-        [
-         "b",
-         "Os dois tinham o mesmo motivo"
-        ],
-        [
-         "c",
-         "Os dois viram a chave ontem"
-        ]
-       ],
-       "certo": "a",
-       "exp": "A frase era a mesma, e a chave estava lá. O motivo de cada um era diferente."
-      }
-     ]
-    },
-    {
-     "id": "b",
-     "titulo": "Seu palpite",
-     "texto": [
+      "Alguém abre a gaveta. A chave está lá.",
       "Ainda sem explicação: quem sabia onde estava a chave?"
      ],
      "itens": [
@@ -137,6 +108,36 @@
        ],
        "palpite": true,
        "exp": "Palpite guardado. Você volta a ele na etapa 6."
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "titulo": "Volte ao caso",
+     "texto": [
+      "Agora olhe os detalhes. Seu palpite já está guardado."
+     ],
+     "itens": [
+      {
+       "id": "i1",
+       "texto": "O que os dois têm em comum?",
+       "dica": "Compare a frase que cada um disse com o que havia na gaveta.",
+       "opcoes": [
+        [
+         "a",
+         "Os dois disseram algo verdadeiro"
+        ],
+        [
+         "b",
+         "Os dois tinham o mesmo motivo"
+        ],
+        [
+         "c",
+         "Os dois viram a chave ontem"
+        ]
+       ],
+       "certo": "a",
+       "exp": "A frase era a mesma, e a chave estava lá. O motivo de cada um era diferente."
       }
      ]
     },
@@ -286,7 +287,7 @@
         ],
         [
          "b",
-         "Um vizinho sonhou com o rio subindo"
+         "Um vizinho viu chuva rio acima ontem"
         ],
         [
          "c",
@@ -294,7 +295,7 @@
         ]
        ],
        "certo": "c",
-       "exp": "A medida depende do rio de hoje. O costume ajuda a suspeitar, mas não mostra o que houve hoje."
+       "exp": "A medida depende do rio de hoje. O costume e a chuva de ontem ajudam a suspeitar, mas não mostram que ele subiu."
       }
      ],
      "contraste": {
@@ -328,7 +329,7 @@
         ],
         [
          "b",
-         "A razão dela só acertou por coincidência"
+         "A Dora acertou, mas por coincidência"
         ],
         [
          "c",
@@ -336,7 +337,7 @@
         ]
        ],
        "certo": "b",
-       "exp": "O carro parecia uma boa pista. Desta vez, porém, ele não tinha ligação com o irmão estar ali."
+       "exp": "Dora acreditava que o irmão estava em casa, e era verdade. O carro parecia uma boa pista. Desta vez, porém, ele não tinha ligação com o irmão estar ali."
       }
      ],
      "retornoDepois": true,
@@ -559,7 +560,7 @@
     "o2"
    ],
    "duracao": 9,
-   "instrucao": "Em cada caso, a pessoa diz que sabe. Toque no que falta. Se a razão existe mas só acertou por coincidência, escolha \"Ligação\".",
+   "instrucao": "Em cada caso, a pessoa diz que sabe. Siga esta ordem. A frase é falsa? Toque em \"Verdade\". É verdadeira, mas veio de um chute, gosto ou pressentimento? \"Boa razão\". Havia uma pista razoável, e o acerto veio por outro caminho? \"Ligação\".",
    "recurso": "Seis casos curtos e dois mais difíceis.",
    "ferramenta": "Seus toques e uma frase sua.",
    "evidencia": "A primeira escolha de cada caso e a sua justificativa.",
@@ -616,21 +617,21 @@
     },
     {
      "id": "m1",
-     "texto": "Em qual caso a pessoa tem as três coisas, e a razão ligada à verdade?",
+     "texto": "A sala tem doze cadeiras, e os três acreditam que são doze. Quem tem uma razão ligada à verdade?",
      "dica": "O que tornou a frase verdadeira? A razão da pessoa tem ligação com isso?",
      "depois": true,
      "opcoes": [
       [
        "a",
-       "Eva conta as cadeiras e diz que são doze"
+       "Eva contou cada cadeira uma única vez"
       ],
       [
        "b",
-       "Gil chuta doze e acerta o número de cadeiras"
+       "Gil chutou um número e acertou por acaso"
       ],
       [
        "c",
-       "Davi leu doze num aviso feito para outra sala"
+       "Davi leu doze num aviso de outra sala"
       ]
      ],
      "certo": "a",
@@ -843,7 +844,7 @@
      ]
     }
    ],
-   "modelo": "Um jeito possível de responder. Frase: \"a mesa tem mais de um metro\", confiança 7, porque parece grande. É a razão mais fraca, pois vem só do olhar. Plano: medir com a trena; se der menos de 100 cm, a frase é falsa. Resultado: 94 cm. A crença era falsa, embora eu tivesse alguma razão. A confiança nessa frase caiu para 0. Em \"tem mais de 90 cm\", agora é alta, porque medi. Limite: medi uma vez só.",
+   "modelo": "Um jeito possível de responder. Frase: \"a mesa tem mais de um metro\", confiança 7, porque parece grande. É a razão mais fraca, pois vem só do olhar. Plano: medir com a trena; se der 100 cm ou menos, a frase é falsa. Resultado: 94 cm. A crença era falsa, embora eu tivesse alguma razão. A confiança nessa frase caiu para 0. Em \"tem mais de 90 cm\", agora é alta, porque medi. Limite: medi uma vez só.",
    "pistas": [
     "Escolha uma frase que possa dar errado. Se nada pode mostrar que ela é falsa, o teste não ajuda.",
     "Confiança é o que você sente. Justificação é o que você consegue mostrar."
@@ -888,12 +889,12 @@
     },
     {
      "id": "tres-casos",
-     "rotulo": "Escreva três frases sobre a mesma pessoa: uma em que ela sabe, uma em que acredita e se engana e uma em que acerta por sorte.",
-     "exemplo": "Rita viu o gato no telhado e diz que ele está lá: ela sabe. Rita diz que o gato dorme na cama, mas ele saiu: ela se engana. Rita vê um pano no sofá, acha que é o gato, e o gato está atrás do sofá: ela acerta por sorte."
+     "rotulo": "Use a mesma frase em três casos: a pessoa sabe, se engana e acerta por sorte. Uma linha para cada: em que ela se baseou e o que aconteceu?",
+     "exemplo": "A frase é \"o gato está na sala\". Rita acabou de ver o gato ali: ela sabe. Rita ouviu um miado e achou que vinha da sala, mas ele está no quintal: ela se engana. Rita vê um pano no sofá, pensa que é o gato e diz: \"o gato está na sala\". Ele está mesmo na sala, escondido atrás do sofá: ela acerta por sorte."
     },
     {
      "id": "duvida",
-     "rotulo": "Sobre o que você deve dizer \"ainda não sei\" hoje? Que razão faria você mudar de ideia?"
+     "rotulo": "Volte a uma das frases que você disse saber, ou escolha outra. Hoje você afirma, nega ou ainda não decide? Dê a razão e diga o que mudaria sua escolha."
     },
     {
      "id": "idiomas",
@@ -1268,19 +1269,19 @@
    "opcoes": [
     [
      "a",
-     "Ver se a vizinha falou com firmeza"
+     "Notar se a vizinha falou com firmeza"
     ],
     [
      "b",
-     "Ver se outros gostam da vizinha"
+     "Perguntar se outros confiam na vizinha"
     ],
     [
      "c",
-     "Ver no ponto a que horas ele chegou"
+     "Comparar a chegada com o horário previsto"
     ]
    ],
    "certo": "c",
-   "exp": "A hora da chegada fala do ônibus. A firmeza e a simpatia falam da vizinha."
+   "exp": "Para haver atraso, é preciso comparar duas horas: a prevista e a real. A firmeza e a fama falam da vizinha, não do ônibus."
   },
   "dois": {
    "texto": "Um rádio quebrado repete a notícia de ontem: \"trânsito parado na ponte\". Hoje a ponte também está parada. Quem ouviu e acreditou…",

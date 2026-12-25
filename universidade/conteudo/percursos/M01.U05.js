@@ -84,36 +84,7 @@
      "titulo": "Dois copos de feijão",
      "texto": [
       "Tina plantou um feijão num copo e pôs na janela. Plantou outro e pôs no armário.",
-      "O da janela recebeu água todo dia. O do armário, só quando ela lembrava. Em dez dias, o da janela estava verde. O do armário estava pálido e comprido."
-     ],
-     "itens": [
-      {
-       "id": "i1",
-       "texto": "O que foi diferente entre os dois copos?",
-       "dica": "Releia as duas primeiras partes e conte as diferenças.",
-       "opcoes": [
-        [
-         "a",
-         "A luz e a quantidade de água"
-        ],
-        [
-         "b",
-         "A luz, porque a água foi igual"
-        ],
-        [
-         "c",
-         "A água, porque a luz foi igual"
-        ]
-       ],
-       "certo": "a",
-       "exp": "Janela e armário mudam a luz. A rega também foi diferente."
-      }
-     ]
-    },
-    {
-     "id": "b",
-     "titulo": "Seu palpite",
-     "texto": [
+      "O da janela recebeu água todo dia. O do armário, só quando ela lembrava. Em dez dias, o da janela estava verde. O do armário estava pálido e comprido.",
       "Tina quer dizer: \"a falta de luz deixou o feijão pálido\". O caso dela já mostra isso?"
      ],
      "itens": [
@@ -136,6 +107,36 @@
        ],
        "palpite": true,
        "exp": "Palpite guardado. Você volta a ele na etapa 6."
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "titulo": "Volte ao caso",
+     "texto": [
+      "Agora olhe os detalhes. Seu palpite já está guardado."
+     ],
+     "itens": [
+      {
+       "id": "i1",
+       "texto": "O que foi diferente entre os dois copos?",
+       "dica": "Releia as duas primeiras partes e conte as diferenças.",
+       "opcoes": [
+        [
+         "a",
+         "A luz e a quantidade de água"
+        ],
+        [
+         "b",
+         "A luz, porque a água foi igual"
+        ],
+        [
+         "c",
+         "A água, porque a luz foi igual"
+        ]
+       ],
+       "certo": "a",
+       "exp": "Janela e armário mudam a luz. A rega também foi diferente. O calor dos dois lugares pode ter mudado também, mas o caso não conta."
       }
      ]
     },
@@ -194,7 +195,7 @@
      "titulo": "1. Uma pergunta que dá para investigar",
      "texto": [
       "\"Plantas são bonitas?\" pede uma opinião. \"O feijão faz mais folhas com 8 ou com 4 horas de luz?\" pede uma medida.",
-      "Uma **pergunta investigável** diz o que será comparado e o que será observado.",
+      "Uma **pergunta investigável** pode ser respondida com informações que conseguimos obter. Num experimento, ela diz o que comparar e o que medir. Numa entrevista, diz quem ouvir e sobre qual experiência.",
       "Uma **hipótese** é uma resposta provisória a ela. A **previsão** diz o que você espera ver se a hipótese estiver certa."
      ],
      "itens": [
@@ -268,9 +269,9 @@
      ],
      "contraste": {
       "ideia": "controlar uma variável",
-      "sim": "\"Usei a mesma semente nos dois copos.\"",
+      "sim": "\"Usei sementes do mesmo pacote nos dois copos.\"",
       "nao": "\"Contei as folhas nos dois copos.\"",
-      "porque": "Usar a mesma semente evita uma diferença. Contar é ver o resultado."
+      "porque": "Usar sementes do mesmo pacote diminui as diferenças. Contar é ver o resultado."
      }
     },
     {
@@ -284,24 +285,24 @@
      "itens": [
       {
        "id": "i3",
-       "texto": "Por que Lind não podia dar laranja a todos os doze?",
-       "dica": "Se todos melhorassem, com quem ele compararia?",
+       "texto": "Se Lind desse laranja a todos os doze, o que ele não conseguiria fazer?",
+       "dica": "Se todos melhorassem, o que ele ainda não saberia?",
        "opcoes": [
         [
          "a",
-         "Os marinheiros não gostariam da laranja"
+         "Contar quantos marinheiros melhoraram no fim"
         ],
         [
          "b",
-         "A laranja perderia o efeito em doze homens"
+         "Saber por quantos dias eles comeram a fruta"
         ],
         [
          "c",
-         "Faltaria alguém para servir de comparação"
+         "Comparar com quem recebeu outro tratamento"
         ]
        ],
        "certo": "c",
-       "exp": "Sem outros tratamentos ao lado, a melhora poderia vir do descanso ou do tempo."
+       "exp": "Contar e marcar os dias ele conseguiria. Mas, sem outros tratamentos ao lado, a melhora poderia vir do descanso ou do tempo."
       }
      ],
      "contraste": {
@@ -394,7 +395,8 @@
      "texto": [
       "Nem todo teste possível é aceitável. A **ética** pergunta se ele respeita as pessoas e os animais.",
       "De 1932 a 1972, em Tuskegee, nos Estados Unidos, um estudo do governo acompanhou 399 homens negros com sífilis. Eles não foram informados de verdade. Quando a penicilina já curava, não a ofereceram.",
-      "Hoje, a pessoa precisa dar **consentimento**: entender o estudo, aceitar por escrito e poder sair quando quiser. No Brasil, a Lei 14.874, de 2024, trata disso."
+      "Hoje, a pessoa precisa dar **consentimento**: entender o estudo e os riscos, aceitar e poder sair quando quiser.",
+      "Em pesquisas com pessoas no Brasil, a Lei 14.874, de 2024, pede em regra um termo assinado. Ela prevê algumas situações especiais."
      ],
      "itens": [
       {
@@ -445,7 +447,7 @@
       "linhas": [
        [
         "Pergunta investigável",
-        "Diz o que comparar e o que observar",
+        "Dá para responder com informações que conseguimos obter",
         "Faz mais folhas com 8 ou 4 horas de luz?"
        ],
        [
@@ -632,25 +634,25 @@
     },
     {
      "id": "m1",
-     "texto": "A turma usou água quente num copo de vidro e água fria num copo de metal. O que isso causa?",
+     "texto": "A turma usou água quente num copo de vidro e água fria num copo de metal. O que essa troca de copo impede concluir?",
      "dica": "Quantas coisas mudaram de um copo para o outro?",
      "depois": true,
      "opcoes": [
       [
        "a",
-       "Não dá para separar o efeito do copo"
+       "Se a diferença veio da temperatura"
       ],
       [
        "b",
-       "O resultado fica mais forte e seguro"
+       "Em qual copo o comprimido sumiu antes"
       ],
       [
        "c",
-       "A água quente vai esfriar no vidro"
+       "Quantos segundos cada um levou"
       ]
      ],
      "certo": "a",
-     "exp": "A água e o copo mudaram juntos. A diferença no tempo pode vir de qualquer um dos dois."
+     "exp": "A água e o copo mudaram juntos. Dá para medir os tempos, mas a diferença pode vir de qualquer um dos dois."
     },
     {
      "id": "m2",
@@ -694,7 +696,7 @@
    "tipo": "fontes",
    "icone": "🧪",
    "titulo": "Compare: dois planos para a mesma pergunta",
-   "objetivo": "Escolher o melhor plano e consertar o outro.",
+   "objetivo": "Escolher o plano mais adequado e corrigir uma limitação dele.",
    "objetivos": [
     "o2",
     "o3"
@@ -800,7 +802,7 @@
    "duracao": 30,
    "instrucao": "Escolha um teste seguro. Sugestão: o gelo derrete mais depressa enrolado num pano ou solto no prato? Não teste comida, remédio nem sono em pessoas.",
    "recurso": "Cubos de gelo iguais, dois pratos, um pano e um relógio. Outro teste simples também serve.",
-   "ferramenta": "Relógio e os campos abaixo.",
+   "ferramenta": "Relógio e os campos abaixo. São cerca de 30 minutos de trabalho, mais o tempo do gelo, que pode passar de uma hora.",
    "evidencia": "O plano, os números e a conclusão.",
    "origem": "criar",
    "semIA": "Funciona sem internet e sem IA.",
@@ -810,13 +812,13 @@
      "id": "a",
      "titulo": "1. Pergunta e previsão",
      "texto": [
-      "Escreva a pergunta. Depois diga o que espera ver e por quê.",
+      "Escreva a pergunta e a sua explicação provisória. Depois diga o que espera ver se ela estiver certa.",
       "Muita gente se surpreende com o gelo no pano. Não procure a resposta antes."
      ],
      "campos": [
       {
        "id": "previsao",
-       "rotulo": "Minha pergunta, minha hipótese e o que espero ver."
+       "rotulo": "Complete: minha pergunta é… Minha hipótese é… Se ela estiver certa, espero ver… Eu desconfiaria dela se… Vou medir porque…"
       }
      ]
     },
@@ -830,15 +832,15 @@
       {
        "id": "cubos",
        "texto": "Os cubos têm tamanhos diferentes. Qual é a melhor saída?",
-       "dica": "Que solução impede que o tamanho ajude um dos lados?",
+       "dica": "Que solução deixa os dois lados com tamanhos parecidos?",
        "opcoes": [
         [
          "a",
-         "Pôr os cubos maiores todos no prato sem pano"
+         "Pôr os cubos maiores no prato sem pano"
         ],
         [
          "b",
-         "Separar cubos iguais ou sortear os lugares"
+         "Formar pares parecidos e sortear cada par"
         ],
         [
          "c",
@@ -846,7 +848,7 @@
         ]
        ],
        "certo": "b",
-       "exp": "Cubo maior demora mais por ser maior. Tamanhos iguais ou sorteio evitam que isso favoreça um lado."
+       "exp": "Os pares aproximam os tamanhos dos dois lados. O sorteio dentro de cada par evita escolher de propósito quem vai para o pano. Sortear poucos cubos sem formar pares ainda poderia juntar os maiores."
       }
      ],
      "campos": [
@@ -860,7 +862,8 @@
      "id": "c",
      "titulo": "3. Faça e anote",
      "texto": [
-      "Anote cada número, mesmo os estranhos. Se algo der errado, escreva o que foi."
+      "A cada cinco minutos, olhe os dois cubos de cada par. Abra e feche o pano depressa.",
+      "Anote o último momento com gelo e o primeiro sem gelo. Se pular uma olhada ou algo der errado, escreva."
      ],
      "campos": [
       {
@@ -873,17 +876,18 @@
      "id": "d",
      "titulo": "4. Conclua",
      "texto": [
-      "Compare com a previsão. Diga o que o teste mostra e para que condições ele vale."
+      "Compare com a previsão. Diga o que o teste mostra e para que condições ele vale.",
+      "Sem material agora? Treine com estes dados inventados. Com pano: 95, 105 e 100 minutos. Sem pano: 65, 60 e 70. Um dos panos começou molhado por engano."
      ],
      "campos": [
       {
        "id": "conclusao",
-       "rotulo": "O que os números apoiam? O que este teste não mostra?"
+       "rotulo": "O que os números apoiam? O que saiu diferente do plano? O que este teste não mostra?"
       }
      ]
     }
    ],
-   "modelo": "Um jeito possível de responder. Pergunta: o gelo derrete antes no pano ou solto? Previsão: no pano, porque pano esquenta. Muda: ter pano ou não. Mede: minutos até sumir. Igual: cubos da mesma forma, mesmo prato, mesma mesa; três cubos em cada. Números inventados: no pano, 95, 102 e 98 minutos; soltos, 61, 58 e 66. Conclusão: o resultado contrariou a previsão. Aqui, o pano atrasou o derretimento. Uma explicação possível é que ele dificulta a passagem do calor do ar para o gelo. Limite: um só tipo de pano, um só dia.",
+   "modelo": "Um jeito possível de responder. Pergunta: o gelo derrete antes no pano ou solto? Hipótese: o pano esquenta o gelo. Previsão: o do pano some antes. Eu desconfiaria dela se o solto sumisse antes. Vou medir porque quero comparar tempos. Muda: ter pano ou não. Mede: minutos até sumir, olhando a cada cinco. Igual: três pares de cubos parecidos, pratos iguais, mesma mesa. Números inventados: no pano, entre 90 e 95, 100 e 105, 95 e 100 minutos; soltos, entre 60 e 65, 55 e 60, 65 e 70. Conclusão: o resultado contrariou a previsão. Aqui, o pano atrasou o derretimento. Uma explicação possível é que ele dificulta a passagem do calor do ar para o gelo. Desvio: esqueci uma olhada, aos 40 minutos. Limite: um só tipo de pano, um só dia.",
    "pistas": [
     "Se der para mudar duas coisas, escolha uma e guarde a outra para o próximo teste.",
     "Resultado contrário à previsão não é fracasso. Anote do mesmo jeito."
@@ -924,7 +928,7 @@
     {
      "id": "tina",
      "rotulo": "Escreva para Tina o plano de um teste que responda sobre a luz. Diga por que o primeiro não bastava.",
-     "exemplo": "No primeiro, a luz e a água mudaram juntas. Plante 12 feijões iguais em copos iguais e sorteie 6 para a janela e 6 para o armário. Dê a mesma água a todos. Conte as folhas e anote a cor e a altura no décimo dia."
+     "exemplo": "No primeiro, a luz e a água mudaram juntas. Plante 12 feijões do mesmo pacote em copos iguais, no mesmo lugar claro. Sorteie 6 para ficar sob uma caixa escura com passagem de ar. Dê a mesma água a todos. No décimo dia, compare a cor das folhas sob a mesma luz. Se dentro da caixa ficar mais quente, anote: é um limite do teste."
     },
     {
      "id": "pessoas",
@@ -1031,15 +1035,15 @@
        "opcoes": [
         [
          "a",
-         "Comparação justa"
+         "Menor risco de grupos diferentes"
         ],
         [
          "b",
-         "Os grupos já eram diferentes"
+         "Maior risco de grupos diferentes"
         ]
        ],
        "certo": "a",
-       "exp": "O sorteio não olha para as notas de antes."
+       "exp": "O sorteio não olha para o gosto nem para as notas de antes. Ele reduz o risco, mas não garante grupos iguais."
       },
       {
        "id": "i4",
@@ -1047,11 +1051,11 @@
        "opcoes": [
         [
          "a",
-         "Comparação justa"
+         "Menor risco de grupos diferentes"
         ],
         [
          "b",
-         "Os grupos já eram diferentes"
+         "Maior risco de grupos diferentes"
         ]
        ],
        "certo": "b",
@@ -1246,7 +1250,7 @@
   }
  ],
  "termos": {
-  "pergunta investigável": "É uma pergunta que diz o que comparar e o que observar ou medir.",
+  "pergunta investigável": "É uma pergunta que dá para responder com informações que conseguimos obter, por medida ou por relatos.",
   "hipótese": "Hipótese é uma resposta provisória que podemos testar.",
   "previsão": "Previsão é o que você espera observar se a hipótese estiver certa.",
   "variável": "Variável é algo que pode mudar, como a luz, a água ou o número de folhas.",

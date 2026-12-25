@@ -82,36 +82,7 @@
      "id": "a",
      "titulo": "A planta da casa",
      "texto": [
-      "Lia vai comprar um sofá. Ela desenha a sala num papel: um retângulo de 4 por 3, com a porta marcada."
-     ],
-     "itens": [
-      {
-       "id": "i1",
-       "texto": "O que o desenho deixou de fora sem atrapalhar a compra?",
-       "dica": "O que não muda se o sofá cabe ou não?",
-       "opcoes": [
-        [
-         "a",
-         "A medida da parede onde o sofá fica"
-        ],
-        [
-         "b",
-         "O lugar da porta e para onde ela abre"
-        ],
-        [
-         "c",
-         "A cor das paredes e o desenho do piso"
-        ]
-       ],
-       "certo": "c",
-       "exp": "Para saber se o sofá cabe, a cor não importa. A medida e a porta importam."
-      }
-     ]
-    },
-    {
-     "id": "b",
-     "titulo": "Seu palpite",
-     "texto": [
+      "Lia vai comprar um sofá. Ela desenha a sala num papel: um retângulo de 4 por 3, com a porta marcada.",
       "Um amigo diz: \"esse desenho é falso, porque a sala não é um retângulo de papel\"."
      ],
      "itens": [
@@ -134,6 +105,36 @@
        ],
        "palpite": true,
        "exp": "Palpite guardado. Você volta a ele na etapa 6."
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "titulo": "Volte ao caso",
+     "texto": [
+      "Agora olhe os detalhes. Seu palpite já está guardado."
+     ],
+     "itens": [
+      {
+       "id": "i1",
+       "texto": "Lia quer saber apenas se o sofá cabe. O que o desenho pôde deixar de fora?",
+       "dica": "O que não muda se o sofá cabe ou não?",
+       "opcoes": [
+        [
+         "a",
+         "A medida da parede onde o sofá fica"
+        ],
+        [
+         "b",
+         "O lugar da porta e para onde ela abre"
+        ],
+        [
+         "c",
+         "A cor das paredes e o desenho do piso"
+        ]
+       ],
+       "certo": "c",
+       "exp": "Para saber se o sofá cabe, a cor não importa. A medida e a porta importam."
       }
      ]
     },
@@ -291,7 +292,7 @@
         ]
        ],
        "certo": "c",
-       "exp": "Se der meio-dia sem chuva, a primeira caiu. As outras cabem em quase qualquer resultado."
+       "exp": "Se der meio-dia de amanhã sem chuva aqui, essa previsão falhou. \"Um dia destes\" não diz quando, e \"chuva ou sol\" aceita os dois resultados."
       }
      ],
      "contraste": {
@@ -381,7 +382,7 @@
      "id": "f",
      "titulo": "6. Até onde vale?",
      "texto": [
-      "Um modelo foi testado em certas condições. Usar fora delas é um risco. O conjunto dessas condições é o **domínio de validade**.",
+      "Um modelo funciona bem em certas condições, que os testes ajudam a descobrir. Usar fora delas é um risco. O conjunto dessas condições é o **domínio de validade**.",
       "Um bebê dobra de peso em poucos meses. Se continuasse assim, aos cinco anos pesaria mais que um caminhão.",
       "Quando dois modelos explicam igualmente bem, muitos preferem o mais simples. É um bom começo, não uma prova."
      ],
@@ -464,7 +465,7 @@
        ],
        [
         "Domínio de validade",
-        "Condições em que o modelo foi testado",
+        "Condições em que o modelo funciona bem o bastante",
         "Dias úteis"
        ]
       ]
@@ -488,7 +489,7 @@
       "Para balanços pequenos, um modelo diz: período ≈ 2 × raiz quadrada do comprimento, com o período em segundos e o comprimento em metros.",
       "Com 1 metro, dá cerca de 2 segundos. Com 25 centímetros, a raiz de 0,25 é 0,5, e dá cerca de 1 segundo.",
       "A massa não aparece na conta. O modelo ignora o ar, o peso do fio e o tamanho do objeto. São idealizações.",
-      "A fórmula completa é 2π vezes a raiz de L dividido por g. Como π é quase igual à raiz de g, em metros e segundos, sobra perto de 2 vezes a raiz de L."
+      "A fórmula para balanços pequenos é T ≈ 2π√(L/g). Primeiro divida L por g, depois tire a raiz. Perto da superfície da Terra, em metros e segundos, isso dá perto de 2√L."
      ]
     },
     {
@@ -546,7 +547,7 @@
     },
     {
      "id": "g2",
-     "texto": "2. As lagartas comem as folhas durante a noite.",
+     "texto": "2. Iara não viu o que houve à noite. Ela pensa que lagartas comeram as folhas.",
      "certo": "explicacao",
      "exp": "Diz o que causaria os furos. Ainda precisa ser testada."
     },
@@ -576,21 +577,21 @@
     },
     {
      "id": "m1",
-     "texto": "Os pés cobertos com tela amanheceram inteiros. Os pés sem tela amanheceram furados. O que isso mostra sobre as lagartas?",
+     "texto": "Eram pés parecidos. Os cobertos com tela ficaram inteiros, e vários descobertos ganharam furos novos. O que isso mostra sobre as lagartas?",
      "dica": "A tela impede só a lagarta?",
      "depois": true,
      "opcoes": [
       [
        "a",
-       "Prova que eram lagartas"
+       "A tela prova que eram mesmo lagartas"
       ],
       [
        "b",
-       "Apoia um bicho, mas não diz qual"
+       "A tela barrou algo, sem dizer o quê"
       ],
       [
        "c",
-       "Mostra que a tela matou o bicho"
+       "A tela mostra que não eram lagartas"
       ]
      ],
      "certo": "b",
@@ -598,33 +599,33 @@
     },
     {
      "id": "m2",
-     "texto": "Os pés cobertos também amanheceram furados. Um vizinho diz: \"são lagartas invisíveis que atravessam tela\". O que há de ruim nisso?",
+     "texto": "Os pés cobertos também amanheceram furados. Um vizinho diz: \"são lagartas. Com furo ou sem furo, com rastro ou sem rastro, continuo achando que são\". O que impede testar essa ideia?",
      "dica": "Que resultado poderia contrariar o vizinho agora?",
      "depois": true,
      "opcoes": [
       [
        "a",
-       "A ideia ficou simples demais para a horta"
+       "Ele não consegue ver a lagarta à noite"
       ],
       [
        "b",
-       "A ideia passou a escapar de qualquer teste"
+       "Ele não aceita resultado contrário"
       ],
       [
        "c",
-       "A ideia deixou de explicar os furos"
+       "Ele escolheu um bicho muito pequeno"
       ]
      ],
      "certo": "b",
-     "exp": "Ela explica tudo, até o que deveria derrubá-la. Seria melhor ver se havia ovos na planta ou um buraco na tela."
+     "exp": "Algo difícil de ver ainda pode deixar pistas e ser testado. O problema é não aceitar nenhum resultado contra. Seria melhor dizer: \"se não houver lagarta, ovo nem buraco na tela, eu mudo de ideia\"."
     }
    ],
    "depois": "Uma explicação fica mais forte quando faz uma previsão arriscada e acerta.",
    "camposDepois": [
     {
      "id": "justifique",
-     "rotulo": "Invente uma previsão que separe duas ideias: lagarta ou lesma. O que você espera ver em cada caso?",
-     "exemplo": "Espalho farinha em volta dos pés. Se for lesma, deve ficar um rastro na farinha. Se for lagarta que mora na planta, os furos aparecem e a farinha fica lisa."
+     "rotulo": "Ideia A: uma lagarta já vive entre as folhas. Ideia B: uma lesma chega pelo chão à noite. O que você olharia, e o que espera ver em cada caso?",
+     "exemplo": "Olho as folhas à noite com uma lanterna. Se for a lagarta, espero vê-la comendo na planta. Se for a lesma, espero vê-la chegar pelo chão. Se eu achar apenas marcas na terra, ainda não sei quem comeu a folha."
     }
    ],
    "pistas": [
@@ -770,7 +771,8 @@
      "id": "a",
      "titulo": "1. Preveja",
      "texto": [
-      "Conte dez idas e voltas e divida o tempo por dez. Assim, o erro do dedo no relógio pesa menos."
+      "Escreva a previsão antes de medir.",
+      "Depois, conte dez idas e voltas e divida o tempo por dez. Assim, o erro do dedo no relógio pesa menos."
      ],
      "campos": [
       {
@@ -783,7 +785,9 @@
      "id": "b",
      "titulo": "2. Mude só o peso",
      "texto": [
-      "Use o mesmo fio e a mesma altura de saída. Meça com os dois objetos, três vezes cada."
+      "Use objetos compactos, de tamanho parecido e pesos diferentes.",
+      "Ajuste o fio para dar 1 metro do apoio até o meio de cada objeto. Solte sem empurrar, da mesma altura pequena.",
+      "Meça dez idas e voltas, três vezes com cada um."
      ],
      "itens": [
       {
@@ -801,7 +805,7 @@
         ],
         [
          "c",
-         "O peso do objeto muda a cada balanço"
+         "Dez medidas corrigem o fio mal medido"
         ]
        ],
        "certo": "a",
@@ -833,17 +837,18 @@
      "id": "d",
      "titulo": "4. Force o modelo",
      "texto": [
-      "Procure onde ele falha. Solte de bem alto, ou troque o objeto por uma folha de papel."
+      "Procure onde ele falha. Solte de bem alto, ou troque o objeto por uma folha de papel.",
+      "Sem material agora? O modelo prevê 2 segundos para 1 metro. Use este dado inventado: dez idas e voltas levaram 24 segundos."
      ],
      "campos": [
       {
        "id": "limite",
-       "rotulo": "O que aconteceu? Para que condições você confiaria neste modelo?"
+       "rotulo": "Quanto o modelo previa e quanto deu? Se foi diferente, dê duas razões possíveis e um jeito de separá-las. Em que condições você confiaria nele?"
       }
      ]
     }
    ],
-   "modelo": "Um jeito possível de responder. Previsão: o objeto pesado balança mais depressa; o fio curto também. Números inventados: com 1 metro, chave 2,0 s e pilha 2,0 s; a diferença foi menor que a de uma medida para outra. Com 25 cm, 1,0 s. Então errei sobre o peso e acertei sobre o fio. Com a folha de papel, o balanço parou logo: o ar, que o modelo ignora, passou a contar. Eu confiaria nele para objetos pequenos e pesados, em balanços curtos.",
+   "modelo": "Um jeito possível de responder. Previsão: o objeto pesado balança mais depressa; o fio curto também. Números inventados: com 1 metro, chave 2,0 s e pilha 2,0 s; a diferença foi menor que a de uma medida para outra. Com 25 cm, 1,0 s. Então errei sobre o peso e acertei sobre o fio. Com a folha de papel, o balanço parou logo. Pode ser o ar, que o modelo ignora, ou a folha presa torta. Para separar, eu usaria a mesma folha amassada numa bolinha. Eu confiaria nele para objetos pequenos e pesados, em balanços curtos.",
    "pistas": [
     "Compare a diferença entre objetos com a diferença entre duas medidas do mesmo objeto.",
     "O modelo falhar em algum lugar não o torna inútil. Mostra até onde ele vai."
@@ -1041,7 +1046,7 @@
         ]
        ],
        "certo": "b",
-       "exp": "Quase todo dia cabe nisso."
+       "exp": "Tudo o que acontecer hoje confirma a frase. Quem acredita nela aceitaria qualquer dia como prova."
       },
       {
        "id": "i4",
@@ -1111,8 +1116,8 @@
     "o3"
    ],
    "duracao": 25,
-   "instrucao": "Desenhe 30 pontos. Pinte um: ele está doente. A cada rodada, cada doente \"encontra\" um ponto; se o dado der 1 ou 2, ele também adoece. Conte os doentes por rodada. Repita com \"só se der 1\". É um modelo, não a realidade.",
-   "recurso": "Papel, lápis e um dado.",
+   "instrucao": "1. Desenhe 30 pontos numerados. O ponto 1 está doente. 2. A cada rodada, sorteie um número de 1 a 30 para cada doente do começo da rodada. Devolva o papel depois; se sair ele mesmo, sorteie de novo. 3. Se o ponto sorteado estiver sadio, jogue o dado: com 1 ou 2, ele adoece na próxima rodada. 4. Faça cinco rodadas e conte os doentes. 5. Recomece com um doente, agora adoecendo só com 1. É um modelo, não a realidade.",
+   "recurso": "Papel, lápis, um dado e 30 papeizinhos numerados.",
    "ferramenta": "Campo abaixo.",
    "evidencia": "As duas contagens.",
    "campos": [
@@ -1255,7 +1260,7 @@
   "idealização": "É uma simplificação que sabemos não ser exata, usada para facilitar o raciocínio.",
   "para quê": "Todo modelo tem uma finalidade. É por ela que ele deve ser julgado.",
   "falseável": "Uma ideia é falseável quando algum resultado possível a contrariaria. Não quer dizer que ela seja falsa.",
-  "domínio de validade": "São as condições em que o modelo foi testado e funciona."
+  "domínio de validade": "São as condições em que o modelo funciona bem o bastante para a tarefa. Os testes ajudam a achar esses limites."
  },
  "sondagem": {
   "um": {

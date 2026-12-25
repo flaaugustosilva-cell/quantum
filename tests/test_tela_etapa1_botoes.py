@@ -1,6 +1,8 @@
 """Etapa 1 da tela: `agir botoes` lê os nomes dos botões da janela escolhida, sem clicar, enviar nem gravar."""
 
 import os
+import struct
+import types
 import unittest
 from unittest import mock
 
@@ -172,6 +174,95 @@ class TestOrganizar(BaseBotoes):
         self.assertIn("… e mais 5.", texto)
 
 
+class Alca:
+    value = None
+
+
+CTYPES_FALSO = types.SimpleNamespace(c_void_p=Alca, byref=lambda alca: types.SimpleNamespace(_obj=alca), addressof=lambda _: 0, create_string_buffer=bytearray)
+
+
+class WindowsFalso:
+    """Imita as funções usadas por `selecao_em_foco`: cada trecho é a distância entre o começo e o fim dele. Conta o que foi aberto e solto."""
+    def __init__(self, trechos, falha=""):
+        self.trechos, self.falha, self.abertos, self.chamadas = trechos, falha, [], []
+
+    def __getattr__(self, nome):
+        if nome.startswith("f_"):
+            raise AttributeError(nome)
+
+        def chamar(*args):
+            self.chamadas.append(nome)
+            return -1 if nome == self.falha else getattr(self, "f_" + nome, lambda *_: 0)(*args)
+        return chamar
+
+    def abrir(self, ponteiro, valor):
+        ponteiro._obj.value = valor
+        self.abertos.append(valor)
+        return 0
+
+    def soltar(self, alca):
+        self.abertos.remove(alca.value)
+        return 0
+
+    def f_UiaNodeFromFocus(self, pedido, tabela, arvore):
+        assert struct.unpack("@PiPiPii", bytes(pedido))[-1] == 1
+        self.abrir(arvore, 2)
+        return self.abrir(tabela, 1)
+
+    def f_SafeArrayGetDim(self, tabela):
+        return 2 if tabela.value == 1 else 1
+
+    def f_SafeArrayGetUBound(self, tabela, dimensao, numero):
+        struct.pack_into("@i", numero, 0, len(self.trechos) - 1)
+        return 0
+
+    def f_SafeArrayGetElement(self, tabela, posicao, variante):
+        struct.pack_into("@i", variante, 8, 0 if tabela.value == 1 else struct.unpack_from("@i", posicao)[0])
+        return 0
+
+    def f_UiaHUiaNodeFromVariant(self, variante, no):
+        return self.abrir(no, 3)
+
+    def f_UiaGetPatternProvider(self, no, padrao, saida):
+        assert padrao == 10014
+        return self.abrir(saida, 4)
+
+    def f_TextPattern_GetSelection(self, padrao, saida):
+        return self.abrir(saida, 5)
+
+    def f_UiaHTextRangeFromVariant(self, variante, saida):
+        return self.abrir(saida, 100 + struct.unpack_from("@i", variante, 8)[0])
+
+    def f_TextRange_CompareEndpoints(self, trecho, ponta, outro, outra_ponta, numero):
+        struct.pack_into("@i", numero, 0, self.trechos[trecho.value - 100])
+        return 0
+
+    f_SafeArrayDestroy = f_SysFreeString = f_UiaPatternRelease = f_UiaNodeRelease = f_UiaTextRangeRelease = soltar
+
+
+class TestSelecaoNoWindows(unittest.TestCase):
+    def ler(self, falso):
+        with mock.patch.object(bt, "_bibliotecas", lambda: (CTYPES_FALSO, falso, falso, falso)), \
+                mock.patch.object(bt.porta_acao, "exigir_autorizacao"):
+            return bt.LeitorBotoesWindows().selecao_em_foco()
+
+    def test_diz_se_ha_selecao_e_solta_tudo(self):
+        for trechos, esperado in (([0], False), ([-1], True), ([0, -5], True), ([], None)):
+            falso = WindowsFalso(trechos)
+            with self.subTest(trechos=trechos):
+                self.assertIs(self.ler(falso), esperado)
+                self.assertEqual(falso.abertos, [])
+
+    def test_qualquer_falha_vira_nao_sei_e_solta_tudo(self):
+        for falha in ("UiaNodeFromFocus", "UiaHUiaNodeFromVariant", "UiaGetPatternProvider", "TextPattern_GetSelection",
+                      "SafeArrayGetElement", "SafeArrayGetUBound", "UiaHTextRangeFromVariant", "TextRange_CompareEndpoints"):
+            falso = WindowsFalso([-1], falha)
+            with self.subTest(falha=falha):
+                self.assertIsNone(self.ler(falso))
+                self.assertEqual(falso.abertos, [])
+                self.assertEqual(falso.chamadas.count(falha), 1)
+
+
 class TestFronteiras(unittest.TestCase):
     def test_leitura_so_pela_porta(self):
         with self.assertRaises(porta_acao.AcaoNaoAutorizada):
@@ -193,6 +284,8 @@ class TestFronteiras(unittest.TestCase):
         for certo, ruim in (("uiautomationcore.UiaNodeRelease(", "uiautomationcore.InvokePattern_Invoke("),
                             ("uiautomationcore.UiaNodeRelease(", "uiautomationcore.ValuePattern_SetValue("),
                             ("uiautomationcore.UiaNodeRelease(", "uiautomationcore.UiaSetFocus("),
+                            ("uiautomationcore.UiaNodeRelease(", "uiautomationcore.TextRange_GetText("),
+                            ("uiautomationcore.UiaNodeRelease(", "uiautomationcore.TextRange_Select("),
                             ("kernel32.lstrcpynW(", "kernel32.WriteProcessMemory("),
                             ("ctypes.addressof(todos)", "ctypes.string_at(todos)"),
                             ("ctypes.addressof(todos)", "ctypes.c_void_p.from_address(9).value")):

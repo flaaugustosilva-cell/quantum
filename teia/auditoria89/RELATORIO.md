@@ -1,0 +1,3 @@
+# v89 — seleção ativa de sondas
+
+Portões aprovados. As duas políticas identificaram 32/32 verdades sintéticas. O custo mediano caiu de 27 para 4 unidades no perfil de oito sondas pouco informativas e de 43 para 4 no perfil de quinze. A seleção foi verificada por enumeração da eliminação garantida. O ganho depende da disponibilidade de sondas separadoras e dos custos informados. O ensaio usa verdades contidas no conjunto de hipóteses e não mede aquisição automática ou incerteza do instrumento. Candidato congelado `16880ae`, autoavaliação em fase separada. GCC/OpenMP 283, Python puro 277 mais seis skips. Reproduza com `PYTHONPATH=. python -B -S auditoria89/avaliar.py`. [Dados](bruto.json).

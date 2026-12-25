@@ -1,0 +1,147 @@
+{
+  "versao": 40,
+  "motor": "Python",
+  "nos": 100000,
+  "arestas": 400000,
+  "proposicoes": 4,
+  "frio_s": 1.3418411799999603,
+  "quente_mediana_s": 0.9411682859999928,
+  "amostras_s": [
+    0.929956403999995,
+    0.9439522069999953,
+    0.9453094449999639,
+    0.9356331209999666,
+    0.9411682859999928
+  ],
+  "pico_rss_mib": 19.99609375,
+  "contexto": [
+    {
+      "conceito": "no100000",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99999",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99998",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99997",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99996",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99995",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99994",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99993",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no100000",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99999",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99998",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99997",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99996",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99995",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99994",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99993",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no100000",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99999",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99998",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99997",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99996",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99995",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99994",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99993",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no100000",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99999",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99998",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99997",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99996",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99995",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99994",
+      "ativacao": 3
+    },
+    {
+      "conceito": "no99993",
+      "ativacao": 3
+    }
+  ]
+}

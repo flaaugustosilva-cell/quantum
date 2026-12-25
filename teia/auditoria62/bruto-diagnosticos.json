@@ -1,0 +1,286 @@
+{
+  "causas_v61": {
+    "cadeia/reinício": {},
+    "cadeia/sessão": {},
+    "anel2/reinício": {},
+    "anel2/sessão": {},
+    "anel24/reinício": {},
+    "anel24/sessão": {
+      "orçamento": 3,
+      "sessão interrompida": 36
+    },
+    "aleatorio/reinício": {},
+    "aleatorio/sessão": {
+      "orçamento": 3,
+      "sessão interrompida": 36
+    },
+    "estrela/reinício": {
+      "orçamento": 54
+    },
+    "estrela/sessão": {
+      "orçamento": 3,
+      "sessão interrompida": 51
+    }
+  },
+  "controle_v62": [
+    {
+      "orçamento": 1,
+      "aproximação_permitida": false,
+      "referencia": [
+        {
+          "conceito": "dique",
+          "ativacao": 3
+        },
+        {
+          "conceito": "canal",
+          "ativacao": 2
+        },
+        {
+          "conceito": "cais",
+          "ativacao": 2
+        }
+      ],
+      "resultado": {
+        "semantica": {
+          "valor": 0,
+          "grupos": [
+            [
+              {
+                "pergunta": "porto possui farol?",
+                "interpretacao": null,
+                "mensagem": {
+                  "proposicao": [
+                    "porto",
+                    "possui",
+                    "farol",
+                    1
+                  ],
+                  "estado": "desconhecido",
+                  "valor": 0,
+                  "origem": null,
+                  "alegacoes": {
+                    "favoraveis": 0,
+                    "contrarias": 0
+                  },
+                  "fontes": [],
+                  "total_fontes": 0
+                }
+              }
+            ]
+          ],
+          "hipotetica": false
+        },
+        "contexto": [],
+        "qualidade_contexto": "interrompido",
+        "truncado": true,
+        "motivo": "orçamento de propagação",
+        "motor": "esparso",
+        "rodadas_concluidas": 1,
+        "arestas_esparsas": 2
+      },
+      "precisao": null,
+      "revocacao": 0.0,
+      "f1": 0.0
+    },
+    {
+      "orçamento": 1,
+      "aproximação_permitida": true,
+      "referencia": [
+        {
+          "conceito": "dique",
+          "ativacao": 3
+        },
+        {
+          "conceito": "canal",
+          "ativacao": 2
+        },
+        {
+          "conceito": "cais",
+          "ativacao": 2
+        }
+      ],
+      "resultado": {
+        "semantica": {
+          "valor": 0,
+          "grupos": [
+            [
+              {
+                "pergunta": "porto possui farol?",
+                "interpretacao": null,
+                "mensagem": {
+                  "proposicao": [
+                    "porto",
+                    "possui",
+                    "farol",
+                    1
+                  ],
+                  "estado": "desconhecido",
+                  "valor": 0,
+                  "origem": null,
+                  "alegacoes": {
+                    "favoraveis": 0,
+                    "contrarias": 0
+                  },
+                  "fontes": [],
+                  "total_fontes": 0
+                }
+              }
+            ]
+          ],
+          "hipotetica": false
+        },
+        "contexto": [
+          {
+            "conceito": "cais",
+            "ativacao": 2
+          }
+        ],
+        "qualidade_contexto": "aproximado",
+        "truncado": false,
+        "motivo": "orçamento de propagação",
+        "motor": "esparso",
+        "rodadas_concluidas": 1,
+        "arestas_esparsas": 2
+      },
+      "precisao": 1.0,
+      "revocacao": 0.3333333333333333,
+      "f1": 0.5
+    },
+    {
+      "orçamento": 2,
+      "aproximação_permitida": true,
+      "referencia": [
+        {
+          "conceito": "dique",
+          "ativacao": 3
+        },
+        {
+          "conceito": "canal",
+          "ativacao": 2
+        },
+        {
+          "conceito": "cais",
+          "ativacao": 2
+        }
+      ],
+      "resultado": {
+        "semantica": {
+          "valor": 0,
+          "grupos": [
+            [
+              {
+                "pergunta": "porto possui farol?",
+                "interpretacao": null,
+                "mensagem": {
+                  "proposicao": [
+                    "porto",
+                    "possui",
+                    "farol",
+                    1
+                  ],
+                  "estado": "desconhecido",
+                  "valor": 0,
+                  "origem": null,
+                  "alegacoes": {
+                    "favoraveis": 0,
+                    "contrarias": 0
+                  },
+                  "fontes": [],
+                  "total_fontes": 0
+                }
+              }
+            ]
+          ],
+          "hipotetica": false
+        },
+        "contexto": [
+          {
+            "conceito": "cais",
+            "ativacao": 2
+          }
+        ],
+        "qualidade_contexto": "aproximado",
+        "truncado": false,
+        "motivo": "orçamento de propagação",
+        "motor": "esparso",
+        "rodadas_concluidas": 1,
+        "arestas_esparsas": 3
+      },
+      "precisao": 1.0,
+      "revocacao": 0.3333333333333333,
+      "f1": 0.5
+    },
+    {
+      "orçamento": 32,
+      "aproximação_permitida": false,
+      "referencia": [
+        {
+          "conceito": "dique",
+          "ativacao": 3
+        },
+        {
+          "conceito": "canal",
+          "ativacao": 2
+        },
+        {
+          "conceito": "cais",
+          "ativacao": 2
+        }
+      ],
+      "resultado": {
+        "semantica": {
+          "valor": 0,
+          "grupos": [
+            [
+              {
+                "pergunta": "porto possui farol?",
+                "interpretacao": null,
+                "mensagem": {
+                  "proposicao": [
+                    "porto",
+                    "possui",
+                    "farol",
+                    1
+                  ],
+                  "estado": "desconhecido",
+                  "valor": 0,
+                  "origem": null,
+                  "alegacoes": {
+                    "favoraveis": 0,
+                    "contrarias": 0
+                  },
+                  "fontes": [],
+                  "total_fontes": 0
+                }
+              }
+            ]
+          ],
+          "hipotetica": false
+        },
+        "contexto": [
+          {
+            "conceito": "dique",
+            "ativacao": 3
+          },
+          {
+            "conceito": "canal",
+            "ativacao": 2
+          },
+          {
+            "conceito": "cais",
+            "ativacao": 2
+          }
+        ],
+        "qualidade_contexto": "exato",
+        "truncado": false,
+        "motivo": null,
+        "motor": "esparso",
+        "rodadas_concluidas": 4,
+        "arestas_esparsas": 8
+      },
+      "precisao": 1.0,
+      "revocacao": 1.0,
+      "f1": 1.0
+    }
+  ]
+}

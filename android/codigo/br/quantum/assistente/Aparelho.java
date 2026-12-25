@@ -113,7 +113,7 @@ final class Aparelho {
                 return p.texto;
             default:
                 return "Eu entendo pedidos como:\n"
-                        + "• estudar\n• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n• quanto é 15% de 200, quantos dias faltam para o Natal\n• pausar a música, próxima música, toque Legião Urbana\n• tirar uma foto, mudar o brilho\n"
+                        + "• estudar\n• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n• quanto é 15% de 200, quantos dias faltam para o Natal\n• 5 milhas em km, quantos ml tem uma xícara\n• pausar a música, próxima música, toque Legião Urbana\n• tirar uma foto, mudar o brilho\n"
                         + "• ligar para 190\n• mandar mensagem dizendo já chego\n• rota para a rodoviária\n• pesquisar previsão do tempo\n"
                         + "• agendar dentista amanhã às 15h\n• ver as notificações, resumir as notificações\n• abrir a notificação do WhatsApp, limpar as notificações\n• responder a Ana no WhatsApp dizendo chego em 10 minutos\n• me lembre de tomar o remédio às 15h, ver os lembretes\n• como está meu dia?, o que tenho hoje?, agenda de amanhã\n• guarde que meu sapato é 42, o que você sabe sobre mim, esqueça o sapato\n• no YouTube, pesquise física quântica\n• no WhatsApp, toque em Ana e digite oi no campo Mensagem\n• apps liberados, tirar o Spotify da lista\n• bateria, que horas são, espaço livre\n\n"
                         + "Qualquer outra frase vira uma pergunta para a IA. Antes de agir, eu mostro o que vou fazer e espero seu toque. Na conversa por voz (botão Falar), só as perguntas vão direto.";

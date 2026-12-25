@@ -159,6 +159,8 @@ onde o progresso já está gravado, então nada precisa ser levado. "Voltar" ret
 - As frases são por regras: um jeito diferente de pedir pode virar pergunta. Nenhuma ação acontece sem o cartão.
 - O alarme do Android não aceita data: "amanhã" vira a próxima vez que der a hora, e o cartão avisa.
 - A auditoria do código (`auditar codigo`) lê só Python: o Java é coberto pelos testes do app, não pelas regras R1 a R4.
+- Para a 0.2: a resposta sobre a tela entra na conversa, e a pergunta seguinte a leva junto. O cartão diz quantas trocas
+  vão, mas não avisa que uma delas fala da tela.
 - O Android obriga o assistente a declarar um serviço de voz. O nosso só recusa. Falta ver no aparelho se isso atrapalha
   o ditado de outros apps; se atrapalhar, basta voltar ao assistente anterior nas configurações.
 - O instalador de teste usa uma chave provisória. Trocar a chave obriga a desinstalar e autorizar o aparelho de novo.

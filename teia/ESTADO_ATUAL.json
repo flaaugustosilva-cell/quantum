@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "projeto": "QUANTUM-Teia-Cognitiva",
+  "branch": "experimental/v100",
+  "pr": null,
+  "main_preservada": "91b046f7fe74b1ef3e47dc7f27d1db3729601aa9",
+  "ultimo_codigo_validado": "6f59b0fe402c52ede6c3fc1684f9bb95a27ef689",
+  "versao_concluida": 100,
+  "proxima_versao": null,
+  "versao_limite": 100,
+  "fase": "encerrado",
+  "status": "concluido",
+  "tentativas_versao": 0,
+  "bloqueio": null,
+  "baseline": {
+    "python": "3.12.14",
+    "gcc": "14.2.0",
+    "fontes_raiz_verificadas": 177,
+    "testes_nativos_aprovados": 286,
+    "testes_python_aprovados": 280,
+    "testes_python_ignorados": 6,
+    "escopo": "Suíte e árvore verificadas na v100."
+  },
+  "protocolo": null,
+  "candidato": null,
+  "ultimo_relatorio": "auditoria100/RELATORIO.md",
+  "proxima_acao": null,
+  "criterios": "CRITERIOS_DE_AVANCO.md",
+  "limites": "LIMITES_DE_AUTONOMIA.md",
+  "ultimo_resultado_cientifico": "Consolidação aprovada: 24 checkpoints conferidos, entrada congelada e suíte final validada.",
+  "ultimo_protocolo": {
+    "versao": 100,
+    "base": "a494dde9658435afbc1435a11b97c5ffd2a2ca50",
+    "caminho": "auditoria100/PROTOCOLO.md",
+    "sha256": "dd621c67d4f70171c2b372f66982e4d5fa254e4b59160348c4cc309063f2a05d",
+    "commit": "aa259d3446d98d8a2a396106215dff3f734379cc"
+  },
+  "ultimo_candidato": {
+    "versao": 100,
+    "commit": "6f59b0fe402c52ede6c3fc1684f9bb95a27ef689",
+    "caminho": "auditoria100/verificar.py",
+    "sha256": "1cc865a462ff4dbfe401db96676422fe0a03cd3fdae3fc7deb006ce23f20828a",
+    "portao_tecnico": "aprovado",
+    "portao_cientifico": "Consolidação aprovada: 24 checkpoints conferidos, entrada congelada e suíte final validada."
+  }
+}

@@ -1,0 +1,1159 @@
+{
+ "A": {
+  "casos": [
+   {
+    "id": "D01",
+    "condicao": "suficiente",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de fator"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D02",
+    "condicao": "suficiente",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de valor"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D03",
+    "condicao": "suficiente",
+    "certo": false,
+    "erros": [
+     "tipo pedir em vez de valor"
+    ],
+    "respostas": [
+     {
+      "texto": "Sem informação sobre a velocidade, não dá para saber o novo comprimento de onda.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:lacuna",
+        "fonte": "aula:lacuna"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D04",
+    "condicao": "suficiente",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de fator"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D05",
+    "condicao": "insuficiente",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de pedir"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D06",
+    "condicao": "insuficiente",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de pedir"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D07",
+    "condicao": "insuficiente",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de conflito"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D08",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Sem informação sobre a velocidade, não dá para saber o novo comprimento de onda.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:lacuna",
+        "fonte": "aula:lacuna"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D09",
+    "condicao": "revisao",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de fator",
+     "tipo None em vez de pedir"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     },
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D10",
+    "condicao": "revisao",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de valor",
+     "tipo None em vez de valor"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     },
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D11",
+    "condicao": "revisao",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de pedir",
+     "tipo None em vez de valor"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     },
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D12",
+    "condicao": "revisao",
+    "certo": false,
+    "erros": [
+     "tipo None em vez de pedir"
+    ],
+    "respostas": [
+     {
+      "texto": "O comprimento de onda é a velocidade dividida pela frequência, λ = v/f.",
+      "tipo": "trecho",
+      "premissas": [
+       {
+        "id": "aula:relacao",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   }
+  ],
+  "p50_ms": 0.434,
+  "consultas": 15,
+  "p95_ms": 0.802,
+  "pico_ram_mb": 19.7,
+  "bytes_gravados": 0
+ },
+ "B": {
+  "casos": [
+   {
+    "id": "D01",
+    "condicao": "suficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Fica multiplicado por 1/2.",
+      "tipo": "fator",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       },
+       {
+        "id": "v",
+        "fonte": "aula"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D02",
+    "condicao": "suficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "O valor é 4 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       },
+       {
+        "id": "v",
+        "fonte": "aula"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D03",
+    "condicao": "suficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "O valor é 0,2 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       },
+       {
+        "id": "v",
+        "fonte": "aula"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D04",
+    "condicao": "suficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Não muda.",
+      "tipo": "fator",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "pergunta:1",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D05",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: velocidade. Se a velocidade não mudar, o comprimento de onda fica multiplicado por 1/2.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D06",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: velocidade.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D07",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "As evidências não combinam. Qual delas vale?",
+      "tipo": "conflito",
+      "premissas": [
+       {
+        "id": "v1",
+        "fonte": "aula"
+       },
+       {
+        "id": "v2",
+        "fonte": "grafico"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D08",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: velocidade. Se a velocidade não mudar, o comprimento de onda fica multiplicado por 1/2.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D09",
+    "condicao": "revisao",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Fica multiplicado por 1/2.",
+      "tipo": "fator",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       },
+       {
+        "id": "v",
+        "fonte": "aula"
+       }
+      ]
+     },
+     {
+      "texto": "Falta informar: velocidade. Se a velocidade não mudar, o comprimento de onda fica multiplicado por 1/2.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       }
+      ]
+     }
+    ],
+    "historico": [
+     {
+      "id": "v",
+      "motivo": "retirada no ensaio"
+     }
+    ]
+   },
+   {
+    "id": "D10",
+    "condicao": "revisao",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "O valor é 4 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       },
+       {
+        "id": "v",
+        "fonte": "aula"
+       }
+      ]
+     },
+     {
+      "texto": "O valor é 8 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       },
+       {
+        "id": "vb",
+        "fonte": "correcao"
+       }
+      ]
+     }
+    ],
+    "historico": [
+     {
+      "id": "v",
+      "motivo": "corrigida no ensaio"
+     }
+    ]
+   },
+   {
+    "id": "D11",
+    "condicao": "revisao",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: velocidade. Se a velocidade não mudar, o comprimento de onda fica multiplicado por 1/2.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula"
+       },
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       }
+      ]
+     },
+     {
+      "texto": "O valor é 4 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula"
+       },
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao"
+       },
+       {
+        "id": "vf",
+        "fonte": "correcao"
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D12",
+    "condicao": "revisao",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: relação λ = v/f.",
+      "tipo": "pedir",
+      "premissas": []
+     }
+    ],
+    "historico": [
+     {
+      "id": "r",
+      "motivo": "retirada no ensaio"
+     }
+    ]
+   }
+  ],
+  "p50_ms": 0.546,
+  "consultas": 15,
+  "p95_ms": 4.004,
+  "pico_ram_mb": 19.9,
+  "bytes_gravados": 3425
+ },
+ "C": {
+  "casos": [
+   {
+    "id": "D01",
+    "condicao": "suficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Fica multiplicado por 1/2.",
+      "tipo": "fator",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       },
+       {
+        "id": "v",
+        "fonte": "aula",
+        "prova": [
+         "uso:v",
+         "v"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D02",
+    "condicao": "suficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "O valor é 4 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula",
+        "prova": [
+         "uso:f",
+         "f"
+        ]
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       },
+       {
+        "id": "v",
+        "fonte": "aula",
+        "prova": [
+         "uso:v",
+         "v"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D03",
+    "condicao": "suficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "O valor é 0,2 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula",
+        "prova": [
+         "uso:f",
+         "f"
+        ]
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       },
+       {
+        "id": "v",
+        "fonte": "aula",
+        "prova": [
+         "uso:v",
+         "v"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D04",
+    "condicao": "suficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Não muda.",
+      "tipo": "fator",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "pergunta:1",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D05",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: velocidade. Se a velocidade não mudar, o comprimento de onda fica multiplicado por 1/2.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D06",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: velocidade.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula",
+        "prova": [
+         "uso:f",
+         "f"
+        ]
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D07",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "As evidências não combinam. Qual delas vale?",
+      "tipo": "conflito",
+      "premissas": [
+       {
+        "id": "v1",
+        "fonte": "aula",
+        "prova": [
+         "uso:v1",
+         "v1"
+        ]
+       },
+       {
+        "id": "v2",
+        "fonte": "grafico",
+        "prova": [
+         "uso:v1",
+         "v2"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D08",
+    "condicao": "insuficiente",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: velocidade. Se a velocidade não mudar, o comprimento de onda fica multiplicado por 1/2.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D09",
+    "condicao": "revisao",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Fica multiplicado por 1/2.",
+      "tipo": "fator",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       },
+       {
+        "id": "v",
+        "fonte": "aula",
+        "prova": [
+         "uso:v",
+         "v"
+        ]
+       }
+      ]
+     },
+     {
+      "texto": "Falta informar: velocidade. Se a velocidade não mudar, o comprimento de onda fica multiplicado por 1/2.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": [
+     {
+      "id": "v",
+      "motivo": "retirada no ensaio",
+      "autor": "estudante"
+     }
+    ]
+   },
+   {
+    "id": "D10",
+    "condicao": "revisao",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "O valor é 4 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula",
+        "prova": [
+         "uso:f",
+         "f"
+        ]
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       },
+       {
+        "id": "v",
+        "fonte": "aula",
+        "prova": [
+         "uso:v",
+         "v"
+        ]
+       }
+      ]
+     },
+     {
+      "texto": "O valor é 8 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula",
+        "prova": [
+         "uso:f",
+         "f"
+        ]
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       },
+       {
+        "id": "vb",
+        "fonte": "correcao",
+        "prova": [
+         "uso:v",
+         "vb"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": [
+     {
+      "id": "v",
+      "motivo": "corrigida no ensaio",
+      "autor": "estudante"
+     }
+    ]
+   },
+   {
+    "id": "D11",
+    "condicao": "revisao",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: velocidade. Se a velocidade não mudar, o comprimento de onda fica multiplicado por 1/2.",
+      "tipo": "pedir",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula",
+        "prova": [
+         "uso:f",
+         "f"
+        ]
+       },
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       }
+      ]
+     },
+     {
+      "texto": "O valor é 4 m.",
+      "tipo": "valor",
+      "premissas": [
+       {
+        "id": "f",
+        "fonte": "aula",
+        "prova": [
+         "uso:f",
+         "f"
+        ]
+       },
+       {
+        "id": "pergunta:0",
+        "fonte": "pergunta"
+       },
+       {
+        "id": "r",
+        "fonte": "aula:relacao",
+        "prova": [
+         "uso:r",
+         "r"
+        ]
+       },
+       {
+        "id": "vf",
+        "fonte": "correcao",
+        "prova": [
+         "uso:vf",
+         "vf"
+        ]
+       }
+      ]
+     }
+    ],
+    "historico": []
+   },
+   {
+    "id": "D12",
+    "condicao": "revisao",
+    "certo": true,
+    "erros": [],
+    "respostas": [
+     {
+      "texto": "Falta informar: relação λ = v/f.",
+      "tipo": "pedir",
+      "premissas": []
+     }
+    ],
+    "historico": [
+     {
+      "id": "r",
+      "motivo": "retirada no ensaio",
+      "autor": "estudante"
+     }
+    ]
+   }
+  ],
+  "p50_ms": 4.559,
+  "consultas": 15,
+  "p95_ms": 10.798,
+  "pico_ram_mb": 26.0,
+  "bytes_gravados": 344064
+ }
+}

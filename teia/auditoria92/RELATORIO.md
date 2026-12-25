@@ -1,0 +1,3 @@
+# v92 — composição com orçamento
+
+Portões aprovados. Nas 128 instâncias retidas, as 63 provas com orçamento amplo coincidiram com a enumeração de caminhos. Foram 384 consultas nos três orçamentos e nenhuma excedeu o limite declarado. O 256º intermediário é elegível e o 257º pode gerar limite. A revisão alterou uma fotografia nova e preservou a anterior. Os dados incluem a ablação que usa apenas os dois primeiros passos, uma operação que omite as relações restantes e por isso mede outra condição. A sequência explícita pode incluir ciclos. O candidato `1326094` mantém provas históricas na fotografia fornecida. Autoavaliação em fase separada. GCC/OpenMP 285, Python 279 e seis skips. [Dados](bruto.json).

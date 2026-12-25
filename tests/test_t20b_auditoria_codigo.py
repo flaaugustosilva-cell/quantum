@@ -126,7 +126,7 @@ def indice_git(caminhos, versao=2, ordenar=True, estendido=False):
     return b"DIRC" + struct.pack(">II", versao, len(nomes)) + corpo + bytes(20)
 
 
-PASTAS_LIBERADAS = ("tests", "docs", "ferramentas", "referencias", "tests_externos", "universidade", "ponte", "guardiao", "android")  # 02.0: tests_externos; 02.2: guardiao
+PASTAS_LIBERADAS = ("tests", "docs", "ferramentas", "referencias", "tests_externos", "universidade", "ponte", "guardiao", "teia", "android")  # 02.0: tests_externos; 02.2: guardiao; repositório único: teia; app do celular: android
 
 
 def proibido_para_o_teste(relativo, pasta):

@@ -2,13 +2,18 @@
 
 Desenho aprovado pelo Flavio ("Sim, os dois nesse desenho", 21/12/2026; ecossistema/p11-p12-proposta.md):
 - Só na janela que o Flavio escolher (`agir janela`: 5 s para ele clicar na janela; o título fica guardado).
-- `agir <objetivo>`: o QUANTUM tira UMA captura (mesmo s/n do P10 para enviar), o modelo de visão propõe UMA ação
+- `agir <objetivo>`: 5 s para o Flavio voltar à janela escolhida; o QUANTUM tira UMA captura dela, só se ela estiver em
+  frente, com o mesmo título e parada antes e depois (22a). Com o mesmo s/n do P10 para enviar, o modelo propõe UMA ação
   (clicar num ponto, digitar um texto curto ou apertar uma tecla simples) e a ação vira um pedido à porta única,
   que vai ao guardião. A simulação diz exatamente onde vai clicar ou o que vai digitar, em qual janela.
 - Risco `irreversivel_ou_rede`: cada ação pede a frase fixa do portão. Nunca delegável (`delegacao.NUNCA_DELEGAVEIS`
   tem "tela"; a ferramenta não está no catálogo do guardião).
 - Depois do "sim": 3 s para o Flavio voltar à janela escolhida. Se a janela em frente não for ela, nada é feito.
-  Esc a qualquer momento cancela (conferido antes de cada clique e de cada tecla). O freio também.
+  Esc a qualquer momento cancela (conferido antes de cada clique e de cada tecla). O freio também, nos mesmos pontos.
+  Se o contato com o guardião cair no meio, a ação para. O clique só sai se a janela estiver exatamente onde estava
+  na captura (22a). Limite: não detecta uma janela "sempre visível" ou notificação por cima da escolhida.
+- 22b: o programa dono da janela é lido do Windows na escolha, na captura e antes do clique e de cada tecla. Terminal,
+  editor com terminal, gerenciador de senhas ou programa que não dá para ler: recusa. Mudou o programa: nada é feito.
 - Lista de bloqueio: nada em janela, alvo, motivo ou texto que fale de senha, banco, pagamento ou compras.
   Só teclas sem efeito de sistema (sem Ctrl, Alt, Win). Texto: até 200 caracteres, uma linha.
 - O texto que o modelo devolve é tratado como PROPOSTA não confiável: validado aqui, antes do portão.
@@ -22,13 +27,16 @@ import time
 import unicodedata
 
 from autorizacao import RISCO_IRREVERSIVEL, RISCO_LEITURA, Ferramenta
-from entrada_tela import NOME_FERRAMENTA, TECLAS, Cancelada
+from entrada_tela import NOME_CAPTURAR, NOME_ESCOLHER, NOME_FERRAMENTA, TECLAS, Cancelada
+from observar_tela import ErroCaptura
 
-NOME_ESCOLHER = "escolher_janela_tela"
 SEGUNDOS_ESCOLHER = 5
+SEGUNDOS_CAPTURA = 5
+PAUSA_DESENHO_S = 0.3  # a janela acabou de vir à frente: tempo para o Windows terminar de desenhá-la
 SEGUNDOS_VOLTAR = 3
 MAX_TEXTO = 200
 MAX_OBJETIVO = 300
+MAX_TITULO_ENVIADO = 120
 
 # Palavras normalizadas (sem acento, minúsculas). Basta UMA aparecer para recusar.
 BLOQUEIO = (
@@ -38,14 +46,52 @@ BLOQUEIO = (
     "cartao", "card", "credito", "debito", "cvv", "paypal", "mercado pago", "picpay", "pagamento", "pagar", "payment",
     "checkout", "carrinho", "cart", "comprar", "compra", "buy", "purchase", "pedido de compra", "finalizar pedido",
     "assinatura", "assinar plano", "subscribe", "carteira", "wallet", "cripto", "bitcoin",
+    # 22b: gerenciadores de senha e a conta gov.br.
+    "bitwarden", "keepass", "keepassxc", "keepass2", "1password", "lastpass", "dashlane", "proton pass", "nordpass",
+    "roboform", "enpass", "kwallet", "gov br",
 )
-# Janelas onde digitar + Enter executa comandos: fora da v1.
+# Janelas onde digitar + Enter executa comandos: fora da v1. O título é só a primeira barreira: um programa pode
+# usar outro. A segunda é o programa dono da janela (`programa_proibido`; docs/item22b_programa_da_janela.md).
 JANELAS_PROIBIDAS = ("prompt de comando", "cmd exe", "powershell", "terminal", "windows terminal", "console",
-                     "executar", "run", "regedit", "editor do registro", "gerenciador de tarefas", "task manager")
+                     "executar", "run", "regedit", "editor do registro", "gerenciador de tarefas", "task manager",
+                     # 22b: outros terminais, editores com terminal dentro e a janela do guardião.
+                     "git bash", "idle shell", "mingw64", "mingw32", "msys", "msys2", "cygwin", "wsl",
+                     "putty", "wezterm", "alacritty", "mobaxterm", "conemu", "cmder", "pwsh",
+                     "visual studio code", "code insiders", "vscodium", "visual studio", "windsurf",
+                     "antigravity", "pycharm", "intellij idea", "sublime text", "jupyter",
+                     "quantum exec", "quantumexec", "iniciar guardiao")
+# Palavras comuns que também são nome de terminal ou editor: só recusam se forem o título ou o fim dele ("x - Cursor").
+_NOMES_AMBIGUOS = frozenset({"bash", "ubuntu", "debian", "kitty", "cursor"})
+MAX_TITULO_LIDO = 255  # o Windows entrega o título cortado aí: o nome do programa, no fim, pode ter sumido
+# Título que é um programa de linha de comando ("C:\\...\\x.cmd", "python") ou um terminal Unix ("nome@maquina: ~").
+_TITULO_DE_CONSOLE = re.compile(
+    r"^\s*(?:administrador:\s*|administrator:\s*|selecionar\s+|select\s+){0,2}"
+    r"(?:(?:[a-z]:)?[\\/].*\.(?:exe|cmd|bat|ps1|com)\b.*|(?:python|py|node|cmd)\s?[\d.]*(?:\.exe)?(?:\s\(\d+-bit\))?|[\w.-]+@[\w.-]+:\s*[~/].*)\s*$",
+    re.IGNORECASE)
+
+# 22b, parte 2: o programa dono da janela, lido do Windows. Comparado sem o ".exe" e em minúsculas.
+CLASSES_DE_CONSOLE = frozenset({"consolewindowclass", "cascadia_hosting_window_class", "pseudoconsolewindow"})
+PROGRAMAS_PROIBIDOS = frozenset({
+    # terminais e o que executa comandos (pythonw: IDLE e a própria janela do QUANTUM)
+    "cmd", "powershell", "powershell_ise", "pwsh", "windowsterminal", "windowsterminalpreview", "wt", "openconsole",
+    "conhost", "bash", "sh", "mintty", "git-bash", "git-cmd", "wsl", "wslhost", "wslg", "msrdc", "debian", "kali", "putty", "kitty",
+    "wezterm-gui", "wezterm", "alacritty", "cmder", "hyper", "tabby", "warp", "termius", "mstsc", "vmconnect", "py", "pyw", "node",
+    # editores com terminal dentro
+    "code", "code - insiders", "code-insiders", "vscodium", "codium", "devenv", "cursor", "windsurf", "antigravity", "zed",
+    "sublime_text", "studio64", "webstorm64", "rider64", "clion64", "goland64", "phpstorm64", "rubymine64", "eclipse",
+    "datagrip64", "rustrover64", "kiro", "trae", "xshell", "securecrt", "winscp",
+    # aplicativos de agente (rodam comandos) e o menu Iniciar (abre programas)
+    "claude", "codex", "searchhost", "searchapp", "startmenuexperiencehost",
+    # sistema e senhas
+    "regedit", "regedt32", "taskmgr", "mmc", "consent", "credentialuibroker", "logonui",
+    "keepass", "keepassxc", "bitwarden", "1password", "lastpass", "dashlane", "enpass", "nordpass", "proton pass",
+    "protonpass", "roboform",
+})
+_PREFIXOS_PROIBIDOS = ("python", "ubuntu", "conemu", "mobaxterm", "pycharm", "idea64", "idea32", "powershell")
 
 INSTRUCOES = (
     "Esta imagem é uma captura da tela do meu computador (Windows), feita agora a meu pedido. "
-    "Proponha UMA única ação para avançar no meu objetivo, DENTRO da janela \"{janela}\". "
+    "Proponha UMA única ação para avançar no meu objetivo, DENTRO da janela citada na minha pergunta. "
     "Responda SÓ com um objeto JSON, sem texto fora dele, com as chaves: "
     "\"acao\" (\"clicar\", \"digitar\", \"tecla\" ou \"nenhuma\"), "
     "\"x\" e \"y\" (inteiros, pixels DESTA imagem, só para clicar), "
@@ -80,11 +126,40 @@ def bloqueado(*textos):
 
 def janela_proibida(titulo):
     junto = " " + normalizar(titulo) + " "
-    return next((nome for nome in JANELAS_PROIBIDAS if f" {nome} " in junto), None)
+    achada = next((nome for nome in JANELAS_PROIBIDAS if f" {nome} " in junto), None)
+    if achada:
+        return achada
+    titulo = str(titulo or "")
+    fim = normalizar(re.split(r"\s[-–—]\s", titulo)[-1])
+    if fim in _NOMES_AMBIGUOS or re.fullmatch(r"ubuntu [\d ]+(?:lts)?", fim):
+        return fim
+    if _TITULO_DE_CONSOLE.match(titulo):
+        return "linha de comando"
+    return "título longo demais para conferir" if len(titulo) >= MAX_TITULO_LIDO else None
+
+
+def programa_proibido(dono):
+    """Por que não agir nessa janela, pelo programa dono dela; None se pode. Sem conseguir ler, não pode."""
+    if not isinstance(dono, dict) or not dono.get("programa") or not dono.get("processo") or not dono.get("classe"):
+        return "não consegui conferir de qual programa ela é"
+    if str(dono["classe"]).casefold() in CLASSES_DE_CONSOLE:
+        return "é uma janela de terminal"
+    programa = str(dono["programa"])
+    nome = programa.casefold().strip()
+    nome = nome[:-4] if nome.endswith(".exe") else nome
+    if nome in PROGRAMAS_PROIBIDOS or nome.startswith(_PREFIXOS_PROIBIDOS) or bloqueado(nome):
+        return f"é do programa {programa}, onde o QUANTUM não age"
+    return None
 
 
 class AcaoInvalida(Exception):
     """A proposta do modelo não passa nas regras; a mensagem vai para a tela."""
+
+
+def titulo_para_envio(titulo):
+    """Título em uma linha, sem caracteres invisíveis (o portão os recusa) e sem as aspas que o cercam."""
+    visivel = "".join(c if c.isprintable() and c not in "«»" else " " for c in str(titulo))
+    return " ".join(visivel.split())[:MAX_TITULO_ENVIADO]
 
 
 def extrair_proposta(texto):
@@ -108,6 +183,11 @@ def _inteiro(valor):
     return int(round(valor))
 
 
+def _area_em_texto(retangulo):
+    """Posição da janela como texto: entra na ação aprovada, e o clique só vale nessa mesma posição."""
+    return ",".join(str(int(v)) for v in retangulo)
+
+
 def validar(proposta, janela, imagem, retangulo):
     """Proposta do modelo -> argumentos da ferramenta (só texto), ou AcaoInvalida.
 
@@ -122,6 +202,7 @@ def validar(proposta, janela, imagem, retangulo):
     if palavra:
         raise AcaoInvalida(f"Bloqueado: envolve «{palavra}» (senha, banco, pagamento ou compra). Faça você.")
     argumentos = {"tipo": tipo, "janela": janela["titulo"], "identificador": str(janela["id"]),
+                  "programa": janela["programa"], "processo": str(janela["processo"]),
                   "alvo": alvo, "motivo": motivo}
     if tipo == "clicar":
         x, y = _inteiro(proposta.get("x")), _inteiro(proposta.get("y"))
@@ -135,7 +216,7 @@ def validar(proposta, janela, imagem, retangulo):
         yr = topo + int(y * (baixo - topo) / altura)
         if not (esquerda <= xr < direita and topo <= yr < baixo):
             raise AcaoInvalida("O ponto proposto fica fora da janela escolhida: nada será feito.")
-        argumentos.update(x=str(xr), y=str(yr))
+        argumentos.update(x=str(xr), y=str(yr), area=_area_em_texto(retangulo))
     elif tipo == "digitar":
         texto = str(proposta.get("texto", ""))
         if not texto or len(texto) > MAX_TEXTO or any(ord(c) < 32 for c in texto):
@@ -160,7 +241,7 @@ def descrever(argumentos):
     else:
         acao = f"APERTAR a tecla {argumentos.get('tecla', '?')}"
     alvo = f", em: {argumentos['alvo']}" if argumentos.get("alvo") else ""
-    return f"{acao}{alvo}, na janela «{argumentos['janela']}»."
+    return f"{acao}{alvo}, na janela «{argumentos['janela']}» (programa {argumentos.get('programa') or '?'})."
 
 
 class AgenteTela:
@@ -174,73 +255,141 @@ class AgenteTela:
         self._entrada = entrada
         self._dormir = dormir
         self._relogio = relogio
-        self.janela = None  # {"id": int, "titulo": str}
+        self.janela = None  # {"id": int, "titulo": str, "programa": str, "processo": int}
+        self._porta = None  # a porta do pedido em curso: é ela que sabe do freio
+
+    # -- conferências -----------------------------------------------------
+    def _conferir_freio(self):
+        """Sem conseguir ler o freio (nenhuma porta, erro), vale como acionado."""
+        try:
+            solto = self._porta.freio_acionado is False
+        except Exception:
+            solto = False
+        if not solto:
+            raise Cancelada("Freio acionado.")
+
+    def _conferir_parada(self):
+        """Durante a ação aprovada: Esc, contato com o guardião (sem ele, um freio dado lá não chega aqui) e freio."""
+        if self._entrada.esc_apertado():
+            raise Cancelada("Esc apertado.")
+        aberto = getattr(self._porta, "guardiao_aberto", None)  # só a porta do guardião tem; lê a memória
+        if aberto is not None and not aberto():
+            raise Cancelada("Perdi o contato com o guardião.")
+        self._conferir_freio()
+
+    def _conferir_frente(self, ident, dono, titulo=None):
+        """A janela escolhida está em frente, é do mesmo programa e processo (`dono`) e, se `titulo` vier, tem o mesmo título."""
+        agora = self._entrada.programa_da_janela(ident)
+        # A janela em frente é lida por último: é o que mais muda.
+        em_frente, titulo_agora = self._entrada.janela_em_frente()
+        if em_frente != ident:
+            raise Cancelada("A janela escolhida saiu da frente.")
+        motivo = programa_proibido(agora)
+        if motivo:
+            raise Cancelada(f"Não ajo nessa janela: {motivo}.")
+        if (agora["programa"], str(agora["processo"])) != (dono[0], str(dono[1])):
+            raise Cancelada("A janela agora é de outro programa: rode agir janela de novo.")
+        if titulo is not None and titulo_agora != titulo:
+            raise Cancelada("O título da janela mudou desde que você a escolheu: rode agir janela de novo.")
+
+    def _esperar_janela(self, ident, segundos, em_acao):
+        """Até `segundos` para a janela escolhida ficar em frente; o freio cancela (`em_acao`: também o Esc e a queda do guardião)."""
+        if em_acao:
+            self._entrada.esc_apertado()  # descarta um Esc apertado antes do "sim"
+        limite = self._relogio() + segundos
+        while True:
+            if em_acao:
+                self._conferir_parada()
+            else:
+                self._conferir_freio()
+            if self._entrada.janela_em_frente()[0] == ident:
+                return
+            if self._relogio() >= limite:
+                raise Cancelada(f"A janela escolhida não voltou para a frente em {segundos} s.")
+            self._dormir(0.1)
 
     # -- ferramentas do portão -------------------------------------------
     def _escolher(self):
         self._dormir(SEGUNDOS_ESCOLHER)
         ident, titulo = self._entrada.janela_em_frente()
-        caixa = self._entrada.retangulo(ident) if ident else None
-        return {"id": int(ident), "titulo": str(titulo), "retangulo": list(caixa) if caixa else None}
+        return {"id": int(ident), "titulo": str(titulo), "dono": self._entrada.programa_da_janela(ident) if ident else None}
 
-    def _esperar_janela(self, ident):
-        """Até SEGUNDOS_VOLTAR para a janela escolhida ficar em frente; Esc cancela."""
-        self._entrada.esc_apertado()  # descarta um Esc apertado antes do "sim"
-        limite = self._relogio() + SEGUNDOS_VOLTAR
-        while True:
-            if self._entrada.esc_apertado():
-                raise Cancelada("Esc apertado: nada foi feito.")
-            if self._entrada.janela_em_frente()[0] == ident:
-                return
-            if self._relogio() >= limite:
-                raise Cancelada("A janela escolhida não voltou para a frente em 3 s: nada foi feito.")
-            self._dormir(0.1)
+    def _capturar(self, identificador):
+        """Captura a janela escolhida, só se ela estiver em frente, igual e parada antes E depois da captura.
 
-    def _fazer_acao(self, tipo, janela, identificador, alvo="", motivo="", x="", y="", texto="", tecla=""):
+        Devolve {"dados", "area", "imagem"} ou {"aviso"}; com aviso, nenhuma imagem fica na memória.
+        O título não é argumento: a auditoria grava os argumentos, e aqui o Flavio ainda não disse sim."""
+        janela = self.janela["titulo"]
+        dono = (self.janela["programa"], self.janela["processo"])
         ident = int(identificador)
+        pronta = False
+        try:
+            self._esperar_janela(ident, SEGUNDOS_CAPTURA, em_acao=False)
+            self._dormir(PAUSA_DESENHO_S)
+            self._conferir_frente(ident, dono, janela)
+            area = self._entrada.retangulo(ident)
+            if not area or area[2] <= area[0] or area[3] <= area[1]:
+                raise Cancelada("Não sei onde está a janela escolhida (minimizada?).")
+            imagem = _tamanho_reduzido((area[2] - area[0], area[3] - area[1]))
+            instrucoes = INSTRUCOES.replace("{largura}", str(imagem[0])).replace("{altura}", str(imagem[1]))
+            self._conferir_freio()
+            dados = self._observador.capturar(
+                instrucoes, caixa=tuple(area), desenhar=lambda bruta: desenhar_regua(bruta, imagem))
+            self._conferir_frente(ident, dono, janela)
+            if self._entrada.retangulo(ident) != area:
+                raise Cancelada("A janela se moveu durante a captura.")
+            self._conferir_freio()
+            pronta = True
+        except (Cancelada, ErroCaptura) as aviso:
+            return {"aviso": str(aviso)}
+        finally:
+            if not pronta:
+                self._observador.descartar()
+        return {"dados": dados, "area": list(area), "imagem": list(imagem)}
+
+    def _fazer_acao(self, tipo, janela, identificador, alvo="", motivo="", x="", y="", area="", texto="", tecla="",
+                    programa="", processo=""):
+        ident = int(identificador)
+        dono = (programa, processo)
         feitas = 0
         try:
-            self._esperar_janela(ident)
-            titulo_agora = self._entrada.janela_em_frente()[1]
-            if titulo_agora != janela:
-                raise Cancelada("O título da janela mudou desde a aprovação: nada foi feito.")
+            self._esperar_janela(ident, SEGUNDOS_VOLTAR, em_acao=True)
+            self._conferir_frente(ident, dono, janela)
             if tipo == "clicar":
-                if self._entrada.esc_apertado():
-                    raise Cancelada("Esc apertado: nada foi feito.")
                 caixa = self._entrada.retangulo(ident)
-                if not caixa or not (caixa[0] <= int(x) < caixa[2] and caixa[1] <= int(y) < caixa[3]):
-                    raise Cancelada("A janela mudou de lugar e o ponto ficou fora dela: nada foi feito.")
-                if self._entrada.janela_em_frente()[0] != ident or self._entrada.esc_apertado():
-                    raise Cancelada("A janela saiu da frente ou o Esc foi apertado: nada foi feito.")
+                if not caixa or _area_em_texto(caixa) != area:
+                    raise Cancelada("A janela mudou de lugar ou de tamanho desde a captura.")
+                if not (caixa[0] <= int(x) < caixa[2] and caixa[1] <= int(y) < caixa[3]):
+                    raise Cancelada("O ponto fica fora da janela escolhida.")
+                self._conferir_frente(ident, dono, janela)
+                self._conferir_parada()
                 self._entrada.clicar(int(x), int(y))
                 feitas = 1
             elif tipo == "tecla":
-                if self._entrada.esc_apertado():
-                    raise Cancelada("Esc apertado: nada foi feito.")
+                self._conferir_parada()
                 self._entrada.apertar(TECLAS[tecla])
                 feitas = 1
             elif tipo == "digitar":
                 codigos = [self._entrada.codigo_da_letra(letra) for letra in texto]
                 if any(c is None for c in codigos):
-                    raise Cancelada("O texto tem letra com acento ou AltGr, que a v1 não digita: nada foi feito.")
+                    raise Cancelada("O texto tem letra com acento ou AltGr, que a v1 não digita.")
                 for vk, shift in codigos:
-                    if self._entrada.esc_apertado():
-                        raise Cancelada(f"Esc apertado: parei depois de {feitas} de {len(codigos)} letras.")
-                    if self._entrada.janela_em_frente()[0] != ident:
-                        raise Cancelada(f"A janela mudou: parei depois de {feitas} de {len(codigos)} letras.")
+                    self._conferir_frente(ident, dono)  # sem o título: digitar pode mudá-lo (ex.: "*Sem título")
+                    self._conferir_parada()
                     self._entrada.apertar(vk, shift)
                     feitas += 1
             else:
-                raise Cancelada("Tipo de ação desconhecido: nada foi feito.")
+                raise Cancelada("Tipo de ação desconhecido.")
         except Cancelada as aviso:
-            if feitas:
-                raise RuntimeError(str(aviso)) from None  # começou: o portão registra como parcial
+            if feitas:  # começou: o portão registra como parcial
+                raise RuntimeError(f"{aviso} Parei depois de {feitas} de {len(texto)} letras.") from None
             return {"feito": "nada", "aviso": str(aviso), "janela_depois": False}
         return {"feito": tipo, "janela_depois": self._entrada.janela_em_frente()[0] == ident}
 
     @staticmethod
-    def _simular(tipo, janela, identificador, alvo="", motivo="", x="", y="", texto="", tecla=""):
-        argumentos = {"tipo": tipo, "janela": janela, "alvo": alvo, "x": x, "y": y, "texto": texto, "tecla": tecla}
+    def _simular(tipo, janela, identificador, alvo="", motivo="", x="", y="", area="", texto="", tecla="",
+                 programa="", processo=""):
+        argumentos = {"tipo": tipo, "janela": janela, "programa": programa, "alvo": alvo, "x": x, "y": y, "texto": texto, "tecla": tecla}
         return (descrever(argumentos) + f" (alvo e motivo foram escritos pelo modelo; confira na tela) Motivo: {motivo or '-'}. Depois do sim, volte para essa janela em "
                 f"{SEGUNDOS_VOLTAR} s; Esc cancela a qualquer momento.")
 
@@ -257,6 +406,7 @@ class AgenteTela:
     def registro(self):
         return {
             NOME_ESCOLHER: Ferramenta(nome=NOME_ESCOLHER, risco=RISCO_LEITURA, executar=self._escolher),
+            NOME_CAPTURAR: Ferramenta(nome=NOME_CAPTURAR, risco=RISCO_LEITURA, executar=self._capturar),
             NOME_FERRAMENTA: Ferramenta(
                 nome=NOME_FERRAMENTA, risco=RISCO_IRREVERSIVEL, executar=self._fazer_acao,
                 simular=self._simular, verificar=self._conferir,
@@ -277,21 +427,25 @@ class AgenteTela:
         proibida = janela_proibida(titulo)
         if proibida:
             self.janela = None
-            return f"Essa janela parece um terminal ({proibida}): o QUANTUM não digita onde comandos rodam."
+            return f"Essa janela parece um terminal, ou um programa com terminal dentro ({proibida}): o QUANTUM não digita onde comandos rodam."
         palavra = bloqueado(titulo)
         if palavra:
             self.janela = None
-            return f"Essa janela fala de «{palavra}» (senha, banco, pagamento ou compra): o QUANTUM não age nela."
-        caixa = janela.get("retangulo")
-        self.janela = {"id": int(janela["id"]), "titulo": titulo,
-                       "retangulo": tuple(int(v) for v in caixa) if caixa and len(caixa) == 4 else None}
-        return f"Janela escolhida: «{titulo}». Agora use: agir <o que você quer fazer>."
+            return f"Essa janela fala de «{palavra}» (senha, banco, pagamento, compra ou conta do governo): o QUANTUM não age nela."
+        dono = janela.get("dono")
+        motivo = programa_proibido(dono)
+        if motivo:
+            self.janela = None
+            return f"Janela recusada: {motivo}. Escolha outra com agir janela."
+        self.janela = {"id": int(janela["id"]), "titulo": titulo, "programa": str(dono["programa"]),
+                       "processo": int(dono["processo"])}
+        return f"Janela escolhida: «{titulo}» ({dono['programa']}). Agora use: agir <o que você quer fazer>."
 
     def esquecer(self):
         self.janela = None
         return "Janela esquecida: o QUANTUM não age em nenhuma janela até você escolher outra."
 
-    def agir(self, portao, objetivo):
+    def agir(self, portao, objetivo, escrever=print):
         if self.janela is None:
             return "Primeiro escolha a janela: agir janela."
         objetivo = " ".join(str(objetivo or "").split())[:MAX_OBJETIVO]
@@ -302,21 +456,32 @@ class AgenteTela:
             return f"Bloqueado: o pedido fala de «{palavra}» (senha, banco, pagamento ou compra). Faça você."
         if portao.freio_acionado:
             return "Freio acionado: nada é feito."
-        caixa = self.janela.get("retangulo")
-        if not caixa or caixa[2] <= caixa[0] or caixa[3] <= caixa[1]:
-            return "Não sei onde está a janela escolhida (minimizada?). Rode agir janela de novo."
-        imagem = _tamanho_reduzido((caixa[2] - caixa[0], caixa[3] - caixa[1]))
-        instrucoes = (INSTRUCOES.replace("{janela}", self.janela["titulo"][:120])
-                      .replace("{largura}", str(imagem[0])).replace("{altura}", str(imagem[1])))
-        # P12c: só a janela escolhida sai do PC, já no tamanho final e com uma régua de 100 em 100 px.
-        ok, texto = self._observador.consultar(
-            portao, f"Objetivo: {objetivo}", instrucoes=instrucoes, motivo="Comando 'agir' do Flavio (P12).",
-            caixa=caixa, desenhar=lambda bruta: desenhar_regua(bruta, imagem))
+        self._porta = portao
+        titulo = self.janela["titulo"]
+        escrever(f"Volte para a janela «{titulo_para_envio(titulo)}» e deixe-a parada, sem nada por cima: "
+                 f"vou capturar a área dela em até {SEGUNDOS_CAPTURA} s.")
+        try:
+            try:
+                resposta = portao.propor(NOME_CAPTURAR, {"identificador": str(self.janela["id"])},
+                                         motivo="Comando 'agir' do Flavio (P12): captura da janela escolhida.")
+            except KeyboardInterrupt:  # aqui ainda não há ação: Ctrl+C só desiste do pedido
+                return "Interrompido: nada foi enviado nem feito."
+            if not resposta.get("executada"):
+                return f"Nada foi capturado. ({resposta.get('erro') or 'recusada'})"
+            tirada = resposta["resultado"]
+            if "aviso" in tirada:
+                return f"Nada foi enviado nem feito. {tirada['aviso']}"
+            # O título vai na pergunta, e não na instrução, para o portão mostrar tudo o que sai do PC.
+            ok, texto = self._observador.enviar_captura(
+                portao, tirada["dados"], f"Objetivo: {objetivo} | Janela: «{titulo_para_envio(titulo)}»",
+                motivo="Comando 'agir' do Flavio (P12).")
+        finally:
+            self._observador.descartar()
         if not ok:
             return texto
         try:
             proposta = extrair_proposta(texto)
-            argumentos = validar(proposta, self.janela, imagem, caixa)
+            argumentos = validar(proposta, self.janela, tirada["imagem"], tirada["area"])
         except AcaoInvalida as erro:
             return f"Nada foi feito. {erro}"
         resposta = portao.propor(NOME_FERRAMENTA, argumentos, motivo=f"Comando 'agir {objetivo[:80]}' do Flavio.")
@@ -325,7 +490,7 @@ class AgenteTela:
             return f"Nada foi feito. {resultado.get('aviso', '')}".strip()
         if resposta.get("executada"):
             aviso = "" if resposta.get("verificacao") != "falhou" else " Confira a tela: a janela mudou."
-            return f"✋ Feito: {descrever(argumentos)}{aviso} Para o próximo passo, peça agir de novo."
+            return f"✋ Feito: {descrever(argumentos)}{aviso} Para o próximo passo, peça agir de novo (se o título da janela mudou, rode agir janela antes)."
         estado = resposta.get("estado_execucao")
         if estado and estado != "nao_iniciada":
             return f"⚠️ A ação começou e não terminou: {resposta.get('erro') or ''} Confira a tela."

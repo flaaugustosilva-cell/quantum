@@ -25,14 +25,14 @@ Galera (SciELO) não abriu. Nenhum texto foi lido inteiro pela auditoria: a exte
 | Debate sobre expectativa × percepção | **Aprovado** | Formulação prudente; compatível com Firestone e Scholl (2016) × Clark (2013) citados pelo Gemini. |
 | Tarefa das letras, B/13 | **Aprovado** | Exemplo criado; não extrapola percentuais (G05). |
 | História: Ibn al-Haytham, Snell e Descartes, Helmholtz, Simons e Chabris 1999 | **Corrigido** | Ibn Sahl ganhou a própria linha, com o século X (Rashed, 1990, via Gemini; só metadados). |
-| Glossário: 12 raízes | **Pendente** | Plausíveis, mas não conferidas em dicionário etimológico (Houaiss ou Cunha). Nota na tela. |
+| Glossário: 12 raízes | **Corrigido (22/12)** | As 12 raízes latinas e gregas foram conferidas no Online Etymology Dictionary. 9 ficaram mais precisas (ex.: atenção, de *attendere*, estender em direção a; ilusão, de *illudere*, brincar com). O caminho até o português não foi conferido em dicionário de língua portuguesa (Houaiss ou Cunha); a nota na tela diz isso. |
 | Idiomas: 一支, 看起来, 知觉, 注意力 | **Corrigido** | Nota do 一 → yì antes de 支; 看起来 com 来 átono (kàn qǐlai). |
 | Revisões 1/7/30/90 | **Aprovado como heurística** | Recuperação e espaçamento são consolidados (Roediger e Karpicke 2006; Cepeda et al. 2006), mas a grade é escolha local. O app já permite ajustar. |
 | Transferência: som, Sol, tamanho aparente | **Aprovado** | Aviso de não olhar para o Sol mantido. |
 | Gemini: "Amir e Firestone 2025" | **Aprovado só como contexto** | A página de Bach cita o estudo; não entrou no texto do estudante. |
 | Gemini: DIV-01 (ComCiência, "mais de 80% da percepção") | **Rejeitado** | Estimativa popular sem lastro. |
 | Gemini: filmes e documentários comerciais | **Rejeitado como obrigatório** | Dependem de assinatura; Rashomon segue opcional como já estava. |
-| Gemini: Rossini e Galera (2006), Pinheiro e Rossini (2012) | **Pendente** | Página não abriu nesta auditoria; ficam como referência do professor. |
+| Gemini: Rossini e Galera (2006), Pinheiro e Rossini (2012) | **Conferidos (22/12)** | Páginas do SciELO: Rossini e Galera, *Estud. psicol. (Natal)* 11(1):79-86, DOI 10.1590/S1413-294X2006000100010, CC BY-NC 4.0; Pinheiro e Rossini, *Psico-USF* 17(2):263-272, DOI 10.1590/S1413-82712012000200010, CC BY 4.0. Rossini e Galera entra como aprofundamento em revisão (`pc-rossini-atencao`, só link). Pinheiro e Rossini fica como referência do professor (denso para o início). |
 | Gemini: OpenStax Psychology/Physics como leitura do estudante | **Rejeitado para o estudante** | Em inglês (regra de 11/12) e a licença proíbe ingestão por IA; serve como referência do professor. |
 
 ## 2. Parecer pedagógico
@@ -75,11 +75,12 @@ Galera (SciELO) não abriu. Nenhum texto foi lido inteiro pela auditoria: a exte
 |---|---|
 | pc-ilusoes (Baldo e Haddad, 2003) | Essencial, só o trecho indicado (12–15 min); alternativa interna: Fundamentos. Licença CC BY-NC 4.0: só link. |
 | pc-muller-lyer (Bach) | Essencial, 8 min; alternativa em papel. Sem aviso de licença: só link. |
-| pc-simons-atencao (vídeo) | Novo, opcional, em revisão: vídeo não assistido; inglês fora da regra de 11/12. |
+| pc-simons-atencao (vídeo) | Novo, opcional, em revisão. Roteiro conferido em páginas que descrevem o vídeo (contar os passes da equipe de branco, resposta 15, gorila, créditos a Simons e Chabris); ninguém da auditoria assistiu. Inglês fora da regra de 11/12. |
 | pc-bach-mascara, pc-bach-adelson | Novos, opcionais, em revisão: exceção de idioma precisa do Flavio; conferir no celular. |
 | pc-macedo-refracao (RBEF 2017) | Novo, aprofundamento, em revisão (CC BY 4.0, conferido). |
 | pc-v-sensacao (vídeo) | Saiu do percurso v2 (reconferência pendente); continua na Biblioteca. |
-| pc-abath | Aprofundamento; seção a delimitar (pendente). |
+| pc-abath | Aprofundamento. Trecho delimitado no PDF em 22/12: seção 1 (Preliminares) e, na seção 2, a parte sobre a ilusão de Müller-Lyer, que persiste mesmo quando sabemos que é ilusão. Só link (© Compêndio em Linha). |
+| pc-rossini-atencao (SciELO 2006) | Novo, aprofundamento, em revisão (CC BY-NC 4.0, conferido); resumo e introdução. |
 | Cópias offline de textos externos | **Nenhuma.** O que funciona sem internet é o texto do caderno, escrito para o app. |
 
 ## 5. QUANTUM (o que existe e o que falta)
@@ -97,10 +98,42 @@ retira pistas e tutoria da etapa de avaliação e orienta o estudante).
   Firefox ou leitor de tela.
 - O modo offline real (service worker) só funciona em https; nos testes foi conferida a lista de arquivos do cache e
   a ausência de pedidos externos.
-- Raízes do glossário, vídeo de Simons e seção do Abath continuam pendentes. A curadoria final é do Flavio.
+- Em 22/12 foram conferidas as raízes, o trecho do Abath e o artigo de Rossini e Galera. O vídeo de Simons ainda não foi assistido por ninguém da auditoria, e a origem das palavras em português não foi conferida. A curadoria final é do Flavio.
+- Passada de uso em telas simuladas de 320 e 360 px (22/12): sem corte lateral e sem botão pequeno nas etapas. Mudou: dados de curadoria do material recolhidos em "Sobre a fonte" (a etapa de materiais ficou cerca de 14% mais curta no celular); instrução da etapa com peso 500 em vez de negrito; resumo da avaliação com 16 px, para o iPhone não dar zoom ao tocar.
 
 ## 7. Prontidão para aprovação oficial
 
 **Pronta para teste do estudante; não pronta para "aprovado".** Antes de trocar `estado` para `aprovado`: teste no
-celular pelo roteiro, decidir as exceções de idioma dos 3 materiais em inglês, conferir as raízes e o vídeo de Simons.
+celular pelo roteiro, decidir as exceções de idioma dos 3 materiais em inglês e assistir ao vídeo de Simons.
 A troca é uma linha; o oficial começa vazio e os pilotos ficam guardados (testado com dados fictícios).
+
+## 8. O que falta para aprovar (revisão de 22/12/2026)
+
+Conferido sem o Flavio em 22/12: as páginas de Bach dizem como se usa cada demonstração (Müller-Lyer: arrastar com o
+dedo; máscara: vídeo; Adelson: caixa "Draw cover" e botão "Animate", com teclas só como atalho). O Rashomon tem acesso
+no Brasil (JustWatch, 13/12/2026: Plex grátis com anúncios, Belas Artes à La Carte, Arte Amazon Channel); as legendas
+não foram confirmadas. Não deu para conferir: o vídeo de Simons e o vídeo `pc-v-sensacao` (o YouTube bloqueia o acesso
+automático; o `pc-v-sensacao` já saiu da trilha v2 e só fica na Biblioteca).
+
+Decisões que são só do Flavio:
+
+1. **Teste no celular** pelo roteiro (abaixo).
+2. **Exceção de idioma** para 3 materiais em inglês: vídeo de Simons, máscara côncava e Adelson (todos opcionais).
+3. **Entrada na Biblioteca** de 2 artigos em português, ambos aprofundamento: Macedo Junior e de Jesus (2017) e
+   Rossini e Galera (2006).
+4. **Juntar** o ramo `claude/m01u01-pendencias` depois da frase no verificador da unificação, e só então publicar.
+
+Roteiro no celular (cerca de 20 minutos):
+
+1. Abra `Universidade-M01U01-piloto-v2.html` no celular (pelo Drive ou pelo app de arquivos).
+2. Toque em Trilha e depois em Continuar. Faça o Diagnóstico e toque em "Marcar etapa como feita".
+3. Na Aula, responda o bloco A, toque em Guardar resposta e abra o bloco seguinte. Feche o navegador no meio de
+   uma resposta, abra de novo e confira se o texto voltou.
+4. No Exercício, erre um item de propósito. Confira se a recuperação aparece na trilha.
+5. Em Materiais, toque em Abrir em cada material. Na Müller-Lyer, arraste a seta com o dedo e toque em
+   "Show result". Na Adelson, toque em "Draw cover". Na máscara, veja se o vídeo roda. Assista ao vídeo de Simons
+   até o fim.
+6. Faça o Laboratório com um copo d'água e um lápis, e depois a Síntese.
+7. Em "Pronto, estudei", toque em Copiar resumo, cole no ChatGPT com "Pronto, estudei" e registre a devolutiva.
+8. Diga o que ficou confuso, lento, feio ou quebrado, e responda sim ou não aos itens 2 e 3 acima.
+

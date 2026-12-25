@@ -103,6 +103,25 @@ class TestManifesto(unittest.TestCase):
         obrigatorios |= {"docs/regua_t28.md", "tests/fixtures_t28/conjuntos.json"}
         self.assertEqual(sorted(obrigatorios - arquivos), [])
 
+    def test_quem_age_e_o_guardiao_estao_no_manifesto(self):
+        """22e (M8): o que age, decide ou prova a decisão pede a frase do Flavio para mudar."""
+        import auditoria_codigo
+        arquivos = set(carregar_manifesto()["arquivos"])
+        obrigatorios = {
+            "observar_tela.py", "fila_celular.py", "caminhos_dados.py", "iniciar_guardiao.py", "ferramentas/conta_pc.py",
+            "ferramentas/preparar-conta-guardiao.ps1", "ferramentas/guardiao-isolado.cmd",
+            "ferramentas/desfazer-conta-guardiao.ps1", "tests/test_024_delegacao.py", "tests/test_aviso_guardiao.py",
+            "tests/test_p10_observar_tela.py", "tests/test_p11_fila_celular.py", "tests/test_p12_agir_tela.py",
+            "tests/test_p6_conta_pc.py",
+        }
+        # Arquivo novo destes grupos entra sozinho na exigência.
+        obrigatorios |= {f"guardiao/{p.name}" for p in (RAIZ / "guardiao").glob("*.py")}
+        obrigatorios |= {f"tests/{p.name}" for p in (RAIZ / "tests").glob("test_02[1-9]*.py")}
+        obrigatorios |= {p.name for p in modulos_do_quantum()
+                         if "exigir_autorizacao(" in p.read_text(encoding="utf-8-sig")}
+        obrigatorios |= set(auditoria_codigo._CTYPES_PERMITIDO)
+        self.assertEqual(sorted(obrigatorios - arquivos), [])
+
     def test_mudar_um_byte_quebra_a_conferencia(self):
         # Prova do teste: o hash de autorizacao.py com um byte a mais não confere.
         manifesto = carregar_manifesto()

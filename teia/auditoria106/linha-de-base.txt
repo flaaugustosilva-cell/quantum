@@ -1,0 +1,5 @@
+acerto/erro calado/não sei, em %; 24 instâncias de desenvolvimento, 12 problemas por condição
+condição | busca | regras
+suficiente | 6.6/93.4/0.0 | 100.0/0.0/0.0
+insuficiente | 76.7/23.3/0.0 | 100.0/0.0/0.0
+revisao | 20.1/79.9/0.0 | 100.0/0.0/0.0

@@ -1,0 +1,3 @@
+# v94 — capacidades e custos em tarefa comum
+
+Mesmo banco sintético e mesmas 128 consultas para consulta direta, v74 SQLite, v81 indexada e v82 fotografia. Corpus de 8.192 chaves, 64 provas positivas, 32 refutações explícitas e 32 ausências. Comparar precisão, revocação e acertos por estado contra dicionário plano. Três processos por política, duas sementes 94103 e 94119, dez rodadas quentes. Medir p50, p95, primeira rodada, pré-processamento, RSS e disco. A fotografia deve coincidir com as provas da v74 e v81. Consulta direta serve de alternativa mais barata e de menor cobertura. Critério: zero divergências entre provas, sem impor um vencedor de custo, e custos medidos no mesmo escopo. Suíte base de 285. Congelar avaliador antes do ensaio.

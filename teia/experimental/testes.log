@@ -1,0 +1,55 @@
+efb4546 v51: seleciona evidências por ativação relacional esparsa
+----------------------------------------------------------------------
+Ran 206 tests in 1.773s
+
+OK
+740532b v52: induz conectores de documentos fracamente alinhados
+----------------------------------------------------------------------
+Ran 207 tests in 1.791s
+
+OK
+2535421 v53: forma conceitos candidatos a partir de recorrência
+----------------------------------------------------------------------
+Ran 208 tests in 1.747s
+
+OK
+b2e80a6 v54: executa intervenções em modelos causais booleanos
+----------------------------------------------------------------------
+Ran 209 tests in 1.728s
+
+OK
+0c83918 v55: transfere relações por papéis estruturais únicos
+----------------------------------------------------------------------
+Ran 210 tests in 1.822s
+
+OK
+472ffe0 v56: interpreta referências locais em textos portugueses
+----------------------------------------------------------------------
+Ran 211 tests in 1.786s
+
+OK
+3882ac3 v57: apresenta avaliações em três formatos semânticos
+----------------------------------------------------------------------
+Ran 212 tests in 1.698s
+
+OK
+3957587 v58: identifica lacunas e rotas mínimas de confirmação
+----------------------------------------------------------------------
+Ran 213 tests in 1.676s
+
+OK
+5aec8f2 v59: ajusta seleção com validação e reversão em sessão
+----------------------------------------------------------------------
+Ran 214 tests in 1.633s
+
+OK
+v60 com GCC/OpenMP
+----------------------------------------------------------------------
+Ran 215 tests in 1.827s
+
+OK
+v60 sem motores nativos
+----------------------------------------------------------------------
+Ran 215 tests in 1.709s
+
+OK (skipped=6)

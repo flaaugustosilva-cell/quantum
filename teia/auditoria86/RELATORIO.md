@@ -1,0 +1,7 @@
+# v86 — substituição atômica em aprendizagem contínua
+
+Portões aprovados. A substituição declarada conservou as chaves não alteradas, os votos de outras fontes e o histórico. As 2.880 contagens finais conferiram com o replay nas três políticas. Os 192 retries das substituições atômicas foram idempotentes. A revisão em duas transações finalizou com as mesmas contagens, mas teve 192 estados intermediários consultáveis. O leitor WAL do controle independente viu somente o estado anterior enquanto a substituição estava em curso, e a nova leitura após commit viu o sucessor.
+
+p50 atômico de 1,307 e 1,348 ms contra 2,743 e 2,517 ms na atualização sequencial em setores e linhas. Append-only teve tempo semelhante à versão atômica e reteve a contribuição antiga, alterando as contagens das chaves com deriva. Os controles verificaram disputa entre dois escritores, rollback integral após falha de escrita e revisão posterior na API anterior. Não se infere qual evidência deve ser sucedida, tarefa que fica com o chamador.
+
+Protocolo `0babf977c4cd3394a64b7a7df0990e841d01df79`, candidato `32b2b9a6b4c9c22a42bcb3a7c2f6c30c37d5e367`. Avaliação em fase separada e revisão por outro agente com contexto compartilhado. Preservados os 163 fontes anteriores. GCC/OpenMP 280 aprovados e Python puro 274 mais seis skips esperados. API opt-in. Reproduza com `python -B -S auditoria86/avaliar.py` e `PYTHONPATH=. python -B -S auditoria86/revisao_separada.py`. [Dados](bruto.json).

@@ -1,0 +1,77 @@
+{
+  "bancos": [
+    {
+      "origem": "v69",
+      "journal": "delete",
+      "modo": "controle",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v69",
+      "journal": "delete",
+      "modo": "alterado",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v69",
+      "journal": "wal",
+      "modo": "controle",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v69",
+      "journal": "wal",
+      "modo": "alterado",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v69",
+      "journal": "truncate",
+      "modo": "controle",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v69",
+      "journal": "truncate",
+      "modo": "alterado",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v73",
+      "journal": "delete",
+      "modo": "controle",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v73",
+      "journal": "delete",
+      "modo": "alterado",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v73",
+      "journal": "wal",
+      "modo": "controle",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v73",
+      "journal": "wal",
+      "modo": "alterado",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v73",
+      "journal": "truncate",
+      "modo": "controle",
+      "integridade": "ok"
+    },
+    {
+      "origem": "v73",
+      "journal": "truncate",
+      "modo": "alterado",
+      "integridade": "ok"
+    }
+  ],
+  "fatos_v50": "ok"
+}

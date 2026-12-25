@@ -1,0 +1,3555 @@
+{
+  "candidato_sha256": "5fd5ba078d3fda9aa6aa55427f20eaacc9bcc676ef1d2eb54408cfdb27739673",
+  "testes_sha256": "734ab9b646c72eba330eea1a9886b14a3c9adf06a4f97d4b7e32aa9c60bbbda2",
+  "ambiente": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "sqlite": "3.55.0",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "cpu_logicas": 9,
+    "zlib": "1.4",
+    "processador": "AMD EPYC 9V74 80-Core Processor"
+  },
+  "casos": [
+    {
+      "familia": "aninhada",
+      "semente": 67003,
+      "sujeitos": 128,
+      "tuplas": 5632,
+      "raw_bytes": 308668,
+      "zlib_raw_bytes": 18662,
+      "sha_input": "a86c5401d4eb34e2ea9c7df03da0c615516e581bf271c2f983b462c0364b40f4",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 31318,
+          "zlib_bytes": 4155,
+          "sha256": "87d7d668921b1bf5517ea8e95aaee6d703ad6c904d133dd36b2e59fbe5120b5d",
+          "sha256_expandido": "a86c5401d4eb34e2ea9c7df03da0c615516e581bf271c2f983b462c0364b40f4",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              119
+            ],
+            [
+              "positivo",
+              "positivo",
+              5513
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 19146,
+          "zlib_bytes": 4637,
+          "sha256": "2389e5e4264fda90406a2a3ea16f326625fe5434c7f18f89508d648a7d618c68",
+          "sha256_expandido": "a86c5401d4eb34e2ea9c7df03da0c615516e581bf271c2f983b462c0364b40f4",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              119
+            ],
+            [
+              "positivo",
+              "positivo",
+              5513
+            ]
+          ],
+          "erros": [],
+          "nos": 424
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 19146,
+          "zlib_bytes": 4637,
+          "sha256": "2389e5e4264fda90406a2a3ea16f326625fe5434c7f18f89508d648a7d618c68",
+          "sha256_expandido": "a86c5401d4eb34e2ea9c7df03da0c615516e581bf271c2f983b462c0364b40f4",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              119
+            ],
+            [
+              "positivo",
+              "positivo",
+              5513
+            ]
+          ],
+          "erros": [],
+          "nos": 424
+        }
+      ]
+    },
+    {
+      "familia": "aninhada",
+      "semente": 67019,
+      "sujeitos": 128,
+      "tuplas": 5632,
+      "raw_bytes": 308675,
+      "zlib_raw_bytes": 18667,
+      "sha_input": "2978c260854e47b982b783be9d986c6e5d90fbd089aef8cab743ae934f670420",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 31325,
+          "zlib_bytes": 4150,
+          "sha256": "05aae8d042c786b465b11bd495a1fb5ce247bf5e151fc61e7700e556e37c7c2e",
+          "sha256_expandido": "2978c260854e47b982b783be9d986c6e5d90fbd089aef8cab743ae934f670420",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              126
+            ],
+            [
+              "positivo",
+              "positivo",
+              5506
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 19153,
+          "zlib_bytes": 4631,
+          "sha256": "9099a2d4c2d45719a54748ddec02ae42fd2b4e5eeaf9f4307706b5d6e49eebec",
+          "sha256_expandido": "2978c260854e47b982b783be9d986c6e5d90fbd089aef8cab743ae934f670420",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              126
+            ],
+            [
+              "positivo",
+              "positivo",
+              5506
+            ]
+          ],
+          "erros": [],
+          "nos": 424
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 19153,
+          "zlib_bytes": 4631,
+          "sha256": "9099a2d4c2d45719a54748ddec02ae42fd2b4e5eeaf9f4307706b5d6e49eebec",
+          "sha256_expandido": "2978c260854e47b982b783be9d986c6e5d90fbd089aef8cab743ae934f670420",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              126
+            ],
+            [
+              "positivo",
+              "positivo",
+              5506
+            ]
+          ],
+          "erros": [],
+          "nos": 424
+        }
+      ]
+    },
+    {
+      "familia": "aninhada",
+      "semente": 67031,
+      "sujeitos": 128,
+      "tuplas": 5632,
+      "raw_bytes": 308668,
+      "zlib_raw_bytes": 18673,
+      "sha_input": "2a0bb65baa6a2bccc9b1fa64916861e4eaeb107090c9badb738b17c76b9230a9",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 31318,
+          "zlib_bytes": 4145,
+          "sha256": "fc313022a642639ce9a7946347dda845f52a779e65449aaad695ba80bc026166",
+          "sha256_expandido": "2a0bb65baa6a2bccc9b1fa64916861e4eaeb107090c9badb738b17c76b9230a9",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              119
+            ],
+            [
+              "positivo",
+              "positivo",
+              5513
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 19146,
+          "zlib_bytes": 4628,
+          "sha256": "02fe7cab70a86dd17513cd8aae05607da9ebadfbc7b00ef9d10d3465054cb983",
+          "sha256_expandido": "2a0bb65baa6a2bccc9b1fa64916861e4eaeb107090c9badb738b17c76b9230a9",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              119
+            ],
+            [
+              "positivo",
+              "positivo",
+              5513
+            ]
+          ],
+          "erros": [],
+          "nos": 424
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 19146,
+          "zlib_bytes": 4628,
+          "sha256": "02fe7cab70a86dd17513cd8aae05607da9ebadfbc7b00ef9d10d3465054cb983",
+          "sha256_expandido": "2a0bb65baa6a2bccc9b1fa64916861e4eaeb107090c9badb738b17c76b9230a9",
+          "tuplas": 5632,
+          "tp": 5632,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 5888,
+          "acerto_estado": 5888,
+          "acerto_proveniencia": 5888,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              119
+            ],
+            [
+              "positivo",
+              "positivo",
+              5513
+            ]
+          ],
+          "erros": [],
+          "nos": 424
+        }
+      ]
+    },
+    {
+      "familia": "parcial",
+      "semente": 67003,
+      "sujeitos": 128,
+      "tuplas": 5888,
+      "raw_bytes": 322458,
+      "zlib_raw_bytes": 19096,
+      "sha_input": "ab299c1a25d14b18c8a01ce66133ca13f4723e64bc8864919c5afe062b338c55",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 30938,
+          "zlib_bytes": 4398,
+          "sha256": "421be1b5b3c8a678d8c351928995d230093994622d1ba7dfd4d6f0427fa8653a",
+          "sha256_expandido": "ab299c1a25d14b18c8a01ce66133ca13f4723e64bc8864919c5afe062b338c55",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              117
+            ],
+            [
+              "positivo",
+              "positivo",
+              5771
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 29579,
+          "zlib_bytes": 9020,
+          "sha256": "114eb1e149862ad3e8765b3d8b371497686b913f67ce8c9f8e5dcc04c836ec0a",
+          "sha256_expandido": "ab299c1a25d14b18c8a01ce66133ca13f4723e64bc8864919c5afe062b338c55",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              117
+            ],
+            [
+              "positivo",
+              "positivo",
+              5771
+            ]
+          ],
+          "erros": [],
+          "nos": 1593
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 29579,
+          "zlib_bytes": 9020,
+          "sha256": "114eb1e149862ad3e8765b3d8b371497686b913f67ce8c9f8e5dcc04c836ec0a",
+          "sha256_expandido": "ab299c1a25d14b18c8a01ce66133ca13f4723e64bc8864919c5afe062b338c55",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              117
+            ],
+            [
+              "positivo",
+              "positivo",
+              5771
+            ]
+          ],
+          "erros": [],
+          "nos": 1593
+        }
+      ]
+    },
+    {
+      "familia": "parcial",
+      "semente": 67019,
+      "sujeitos": 128,
+      "tuplas": 5888,
+      "raw_bytes": 322470,
+      "zlib_raw_bytes": 18998,
+      "sha_input": "56ac76af5d732ea7e3fab41c0b9f9e984b181dfb3ba9a302c7718f535b19f73b",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 30968,
+          "zlib_bytes": 4411,
+          "sha256": "fefb97d06e2f837728ae0d8246d4951e7e8f60874f72fc625892685d6b8cf58a",
+          "sha256_expandido": "56ac76af5d732ea7e3fab41c0b9f9e984b181dfb3ba9a302c7718f535b19f73b",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              129
+            ],
+            [
+              "positivo",
+              "positivo",
+              5759
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 30196,
+          "zlib_bytes": 9256,
+          "sha256": "cf9b2e6ff0171f5df8464c4bcd870a6a06b5ebfd623bf01d67a5b9b1d80334c3",
+          "sha256_expandido": "56ac76af5d732ea7e3fab41c0b9f9e984b181dfb3ba9a302c7718f535b19f73b",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              129
+            ],
+            [
+              "positivo",
+              "positivo",
+              5759
+            ]
+          ],
+          "erros": [],
+          "nos": 1652
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 30196,
+          "zlib_bytes": 9256,
+          "sha256": "cf9b2e6ff0171f5df8464c4bcd870a6a06b5ebfd623bf01d67a5b9b1d80334c3",
+          "sha256_expandido": "56ac76af5d732ea7e3fab41c0b9f9e984b181dfb3ba9a302c7718f535b19f73b",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              129
+            ],
+            [
+              "positivo",
+              "positivo",
+              5759
+            ]
+          ],
+          "erros": [],
+          "nos": 1652
+        }
+      ]
+    },
+    {
+      "familia": "parcial",
+      "semente": 67031,
+      "sujeitos": 128,
+      "tuplas": 5888,
+      "raw_bytes": 322465,
+      "zlib_raw_bytes": 19028,
+      "sha_input": "6d2478cc1d93bc06162b9d2ce74daf0b9e017ac5d084b64efc9fb4f92dc16843",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 30951,
+          "zlib_bytes": 4400,
+          "sha256": "df63c3a82ab89139228ec7f15a305010f6acc6c873594ba5a990facc2cac5ed0",
+          "sha256_expandido": "6d2478cc1d93bc06162b9d2ce74daf0b9e017ac5d084b64efc9fb4f92dc16843",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              124
+            ],
+            [
+              "positivo",
+              "positivo",
+              5764
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 29706,
+          "zlib_bytes": 9182,
+          "sha256": "817fc110ae89cf5d5e2da57ed7731a6a6a1b0e3a374c4d033a30569010e1b5ef",
+          "sha256_expandido": "6d2478cc1d93bc06162b9d2ce74daf0b9e017ac5d084b64efc9fb4f92dc16843",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              124
+            ],
+            [
+              "positivo",
+              "positivo",
+              5764
+            ]
+          ],
+          "erros": [],
+          "nos": 1604
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 29706,
+          "zlib_bytes": 9182,
+          "sha256": "817fc110ae89cf5d5e2da57ed7731a6a6a1b0e3a374c4d033a30569010e1b5ef",
+          "sha256_expandido": "6d2478cc1d93bc06162b9d2ce74daf0b9e017ac5d084b64efc9fb4f92dc16843",
+          "tuplas": 5888,
+          "tp": 5888,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 6144,
+          "acerto_estado": 6144,
+          "acerto_proveniencia": 6144,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              124
+            ],
+            [
+              "positivo",
+              "positivo",
+              5764
+            ]
+          ],
+          "erros": [],
+          "nos": 1604
+        }
+      ]
+    },
+    {
+      "familia": "entropia",
+      "semente": 67003,
+      "sujeitos": 128,
+      "tuplas": 2048,
+      "raw_bytes": 136242,
+      "zlib_raw_bytes": 24809,
+      "sha_input": "f7a8f49848916d771292ebcf1026da158733fc34b34fb1c976ef1393b9828045",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 125108,
+          "zlib_bytes": 38207,
+          "sha256": "d79ee373595b3f70beeb76bc36a7b59517ae058ac83f15b83261e9b59cc271cc",
+          "sha256_expandido": "f7a8f49848916d771292ebcf1026da158733fc34b34fb1c976ef1393b9828045",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              1009
+            ],
+            [
+              "positivo",
+              "positivo",
+              1039
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 138467,
+          "zlib_bytes": 43310,
+          "sha256": "6d09bf676db1c6cf0baf8b1036e7db4ead75173d040e59de8f975cd342340c38",
+          "sha256_expandido": "f7a8f49848916d771292ebcf1026da158733fc34b34fb1c976ef1393b9828045",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              1009
+            ],
+            [
+              "positivo",
+              "positivo",
+              1039
+            ]
+          ],
+          "erros": [],
+          "nos": 2048
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "plano",
+          "bytes": 125108,
+          "zlib_bytes": 38207,
+          "sha256": "d79ee373595b3f70beeb76bc36a7b59517ae058ac83f15b83261e9b59cc271cc",
+          "sha256_expandido": "f7a8f49848916d771292ebcf1026da158733fc34b34fb1c976ef1393b9828045",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              1009
+            ],
+            [
+              "positivo",
+              "positivo",
+              1039
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        }
+      ]
+    },
+    {
+      "familia": "entropia",
+      "semente": 67019,
+      "sujeitos": 128,
+      "tuplas": 2048,
+      "raw_bytes": 136257,
+      "zlib_raw_bytes": 24829,
+      "sha_input": "05a68367f508dcaf6a204b1bd053d53205df5ab2e338e32defb0196197d14f6a",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 125123,
+          "zlib_bytes": 38132,
+          "sha256": "62c7883a0c4ae06f8a86e8a4def3c89302b974bce3dda76bce59fa9ea8735e05",
+          "sha256_expandido": "05a68367f508dcaf6a204b1bd053d53205df5ab2e338e32defb0196197d14f6a",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              1024
+            ],
+            [
+              "positivo",
+              "positivo",
+              1024
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 138482,
+          "zlib_bytes": 43235,
+          "sha256": "7bdc005373c6a827325a61fa8a9d64a3ac976d64ab308d5cd1e4bfab2e8b9c2b",
+          "sha256_expandido": "05a68367f508dcaf6a204b1bd053d53205df5ab2e338e32defb0196197d14f6a",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              1024
+            ],
+            [
+              "positivo",
+              "positivo",
+              1024
+            ]
+          ],
+          "erros": [],
+          "nos": 2048
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "plano",
+          "bytes": 125123,
+          "zlib_bytes": 38132,
+          "sha256": "62c7883a0c4ae06f8a86e8a4def3c89302b974bce3dda76bce59fa9ea8735e05",
+          "sha256_expandido": "05a68367f508dcaf6a204b1bd053d53205df5ab2e338e32defb0196197d14f6a",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              1024
+            ],
+            [
+              "positivo",
+              "positivo",
+              1024
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        }
+      ]
+    },
+    {
+      "familia": "entropia",
+      "semente": 67031,
+      "sujeitos": 128,
+      "tuplas": 2048,
+      "raw_bytes": 136205,
+      "zlib_raw_bytes": 24789,
+      "sha_input": "d8a2fa28ed62d995154ccb9cdb4636ff1e04c14594102b664b58c991c170a26c",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 125071,
+          "zlib_bytes": 38141,
+          "sha256": "082acb94ac14905a1c1f3ba5bdc382a84e89eb8645e835c8382b3ebaccf2c678",
+          "sha256_expandido": "d8a2fa28ed62d995154ccb9cdb4636ff1e04c14594102b664b58c991c170a26c",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              972
+            ],
+            [
+              "positivo",
+              "positivo",
+              1076
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 138430,
+          "zlib_bytes": 43240,
+          "sha256": "fdfaed53bca3176cd4d3002090da52e047c9d2a1bba17ea23ec215cc6b5e84f0",
+          "sha256_expandido": "d8a2fa28ed62d995154ccb9cdb4636ff1e04c14594102b664b58c991c170a26c",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              972
+            ],
+            [
+              "positivo",
+              "positivo",
+              1076
+            ]
+          ],
+          "erros": [],
+          "nos": 2048
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "plano",
+          "bytes": 125071,
+          "zlib_bytes": 38141,
+          "sha256": "082acb94ac14905a1c1f3ba5bdc382a84e89eb8645e835c8382b3ebaccf2c678",
+          "sha256_expandido": "d8a2fa28ed62d995154ccb9cdb4636ff1e04c14594102b664b58c991c170a26c",
+          "tuplas": 2048,
+          "tp": 2048,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 2304,
+          "acerto_estado": 2304,
+          "acerto_proveniencia": 2304,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              256
+            ],
+            [
+              "negativo",
+              "negativo",
+              972
+            ],
+            [
+              "positivo",
+              "positivo",
+              1076
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        }
+      ]
+    },
+    {
+      "familia": "homonimos",
+      "semente": 67003,
+      "sujeitos": 128,
+      "tuplas": 1152,
+      "raw_bytes": 64525,
+      "zlib_raw_bytes": 3214,
+      "sha_input": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 6246,
+          "zlib_bytes": 805,
+          "sha256": "0038d76152bf84a2f8caf7a4d187e5d4faf89caf736f4262f2ead4b1f7e1012e",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3624,
+          "zlib_bytes": 783,
+          "sha256": "235ff6f21ffe09961e1ee88bb10e369b3f5388a84bce0f498ab96a2361f17322",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 18
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3624,
+          "zlib_bytes": 783,
+          "sha256": "235ff6f21ffe09961e1ee88bb10e369b3f5388a84bce0f498ab96a2361f17322",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 18
+        }
+      ]
+    },
+    {
+      "familia": "homonimos",
+      "semente": 67019,
+      "sujeitos": 128,
+      "tuplas": 1152,
+      "raw_bytes": 64525,
+      "zlib_raw_bytes": 3214,
+      "sha_input": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 6246,
+          "zlib_bytes": 805,
+          "sha256": "0038d76152bf84a2f8caf7a4d187e5d4faf89caf736f4262f2ead4b1f7e1012e",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3624,
+          "zlib_bytes": 783,
+          "sha256": "235ff6f21ffe09961e1ee88bb10e369b3f5388a84bce0f498ab96a2361f17322",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 18
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3624,
+          "zlib_bytes": 783,
+          "sha256": "235ff6f21ffe09961e1ee88bb10e369b3f5388a84bce0f498ab96a2361f17322",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 18
+        }
+      ]
+    },
+    {
+      "familia": "homonimos",
+      "semente": 67031,
+      "sujeitos": 128,
+      "tuplas": 1152,
+      "raw_bytes": 64525,
+      "zlib_raw_bytes": 3214,
+      "sha_input": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 6246,
+          "zlib_bytes": 805,
+          "sha256": "0038d76152bf84a2f8caf7a4d187e5d4faf89caf736f4262f2ead4b1f7e1012e",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3624,
+          "zlib_bytes": 783,
+          "sha256": "235ff6f21ffe09961e1ee88bb10e369b3f5388a84bce0f498ab96a2361f17322",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 18
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3624,
+          "zlib_bytes": 783,
+          "sha256": "235ff6f21ffe09961e1ee88bb10e369b3f5388a84bce0f498ab96a2361f17322",
+          "sha256_expandido": "5d0301b2e7e7a117c85062bb55f91af10e1979cacd82722c514890695067509d",
+          "tuplas": 1152,
+          "tp": 1152,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1600,
+          "acerto_estado": 1600,
+          "acerto_proveniencia": 1600,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              448
+            ],
+            [
+              "negativo",
+              "negativo",
+              64
+            ],
+            [
+              "positivo",
+              "positivo",
+              1088
+            ]
+          ],
+          "erros": [],
+          "nos": 18
+        }
+      ]
+    },
+    {
+      "familia": "conflitos",
+      "semente": 67003,
+      "sujeitos": 128,
+      "tuplas": 1184,
+      "raw_bytes": 61217,
+      "zlib_raw_bytes": 3499,
+      "sha_input": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 5868,
+          "zlib_bytes": 852,
+          "sha256": "051a1df9fd702688c4b89d237e4a3581678c56d9f8ecfbc399aa6f50bfee3fc6",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3549,
+          "zlib_bytes": 767,
+          "sha256": "4fa535eab6b3da034e828a981c54171b72fefce3ee097f5a7c7911911f0670b3",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 12
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3549,
+          "zlib_bytes": 767,
+          "sha256": "4fa535eab6b3da034e828a981c54171b72fefce3ee097f5a7c7911911f0670b3",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 12
+        }
+      ]
+    },
+    {
+      "familia": "conflitos",
+      "semente": 67019,
+      "sujeitos": 128,
+      "tuplas": 1184,
+      "raw_bytes": 61217,
+      "zlib_raw_bytes": 3499,
+      "sha_input": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 5868,
+          "zlib_bytes": 852,
+          "sha256": "051a1df9fd702688c4b89d237e4a3581678c56d9f8ecfbc399aa6f50bfee3fc6",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3549,
+          "zlib_bytes": 767,
+          "sha256": "4fa535eab6b3da034e828a981c54171b72fefce3ee097f5a7c7911911f0670b3",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 12
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3549,
+          "zlib_bytes": 767,
+          "sha256": "4fa535eab6b3da034e828a981c54171b72fefce3ee097f5a7c7911911f0670b3",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 12
+        }
+      ]
+    },
+    {
+      "familia": "conflitos",
+      "semente": 67031,
+      "sujeitos": 128,
+      "tuplas": 1184,
+      "raw_bytes": 61217,
+      "zlib_raw_bytes": 3499,
+      "sha_input": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 5868,
+          "zlib_bytes": 852,
+          "sha256": "051a1df9fd702688c4b89d237e4a3581678c56d9f8ecfbc399aa6f50bfee3fc6",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3549,
+          "zlib_bytes": 767,
+          "sha256": "4fa535eab6b3da034e828a981c54171b72fefce3ee097f5a7c7911911f0670b3",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 12
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3549,
+          "zlib_bytes": 767,
+          "sha256": "4fa535eab6b3da034e828a981c54171b72fefce3ee097f5a7c7911911f0670b3",
+          "sha256_expandido": "130dacea83fe7db4e2149c5f670116cba69e96363cef012bbd4affbd442be940",
+          "tuplas": 1184,
+          "tp": 1184,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1408,
+          "acerto_estado": 1408,
+          "acerto_proveniencia": 1408,
+          "matriz": [
+            [
+              "conflito",
+              "conflito",
+              32
+            ],
+            [
+              "desconhecido",
+              "desconhecido",
+              288
+            ],
+            [
+              "negativo",
+              "negativo",
+              32
+            ],
+            [
+              "positivo",
+              "positivo",
+              1056
+            ]
+          ],
+          "erros": [],
+          "nos": 12
+        }
+      ]
+    },
+    {
+      "familia": "vies",
+      "semente": 67003,
+      "sujeitos": 128,
+      "tuplas": 1140,
+      "raw_bytes": 63898,
+      "zlib_raw_bytes": 3309,
+      "sha_input": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 6422,
+          "zlib_bytes": 885,
+          "sha256": "0bf0cce7ae8188c6add658c0aa8a5d2b7e54539b7f76d68f5c0440b71db9eedb",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3908,
+          "zlib_bytes": 841,
+          "sha256": "c51a1a9724673a0e9fa5c8a2b87c510d40943105f3b7510c5d02ac664fcb6b55",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 20
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3908,
+          "zlib_bytes": 841,
+          "sha256": "c51a1a9724673a0e9fa5c8a2b87c510d40943105f3b7510c5d02ac664fcb6b55",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 20
+        }
+      ]
+    },
+    {
+      "familia": "vies",
+      "semente": 67019,
+      "sujeitos": 128,
+      "tuplas": 1140,
+      "raw_bytes": 63898,
+      "zlib_raw_bytes": 3309,
+      "sha_input": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 6422,
+          "zlib_bytes": 885,
+          "sha256": "0bf0cce7ae8188c6add658c0aa8a5d2b7e54539b7f76d68f5c0440b71db9eedb",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3908,
+          "zlib_bytes": 841,
+          "sha256": "c51a1a9724673a0e9fa5c8a2b87c510d40943105f3b7510c5d02ac664fcb6b55",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 20
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3908,
+          "zlib_bytes": 841,
+          "sha256": "c51a1a9724673a0e9fa5c8a2b87c510d40943105f3b7510c5d02ac664fcb6b55",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 20
+        }
+      ]
+    },
+    {
+      "familia": "vies",
+      "semente": 67031,
+      "sujeitos": 128,
+      "tuplas": 1140,
+      "raw_bytes": 63898,
+      "zlib_raw_bytes": 3309,
+      "sha_input": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+      "modos": [
+        {
+          "modo": "plano",
+          "selecionado": "plano",
+          "bytes": 6422,
+          "zlib_bytes": 885,
+          "sha256": "0bf0cce7ae8188c6add658c0aa8a5d2b7e54539b7f76d68f5c0440b71db9eedb",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 0
+        },
+        {
+          "modo": "trie",
+          "selecionado": "trie",
+          "bytes": 3908,
+          "zlib_bytes": 841,
+          "sha256": "c51a1a9724673a0e9fa5c8a2b87c510d40943105f3b7510c5d02ac664fcb6b55",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 20
+        },
+        {
+          "modo": "adaptativo",
+          "selecionado": "trie",
+          "bytes": 3908,
+          "zlib_bytes": 841,
+          "sha256": "c51a1a9724673a0e9fa5c8a2b87c510d40943105f3b7510c5d02ac664fcb6b55",
+          "sha256_expandido": "6a9a7ccba035b96dabe0d573661c10a4b61dcc0bc8d56d0b6e6b9289dd16dc82",
+          "tuplas": 1140,
+          "tp": 1140,
+          "fp": 0,
+          "fn": 0,
+          "precisao": 1.0,
+          "revocacao": 1.0,
+          "f1": 1.0,
+          "igualdade_ordenada": true,
+          "consultas": 1536,
+          "acerto_estado": 1536,
+          "acerto_proveniencia": 1536,
+          "matriz": [
+            [
+              "desconhecido",
+              "desconhecido",
+              396
+            ],
+            [
+              "negativo",
+              "negativo",
+              57
+            ],
+            [
+              "positivo",
+              "positivo",
+              1083
+            ]
+          ],
+          "erros": [],
+          "nos": 20
+        }
+      ]
+    }
+  ],
+  "agregados": {
+    "aninhada": {
+      "bytes": {
+        "plano": 93961,
+        "trie": 57445,
+        "adaptativo": 57445
+      },
+      "zlib_bytes": {
+        "plano": 12450,
+        "trie": 13896,
+        "adaptativo": 13896
+      },
+      "raw_bytes": 926011,
+      "zlib_raw_bytes": 56002,
+      "economia_adaptativo": 0.38862932493268487,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    },
+    "parcial": {
+      "bytes": {
+        "plano": 92857,
+        "trie": 89481,
+        "adaptativo": 89481
+      },
+      "zlib_bytes": {
+        "plano": 13209,
+        "trie": 27458,
+        "adaptativo": 27458
+      },
+      "raw_bytes": 967393,
+      "zlib_raw_bytes": 57122,
+      "economia_adaptativo": 0.03635697901073698,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    },
+    "entropia": {
+      "bytes": {
+        "plano": 375302,
+        "trie": 415379,
+        "adaptativo": 375302
+      },
+      "zlib_bytes": {
+        "plano": 114480,
+        "trie": 129785,
+        "adaptativo": 114480
+      },
+      "raw_bytes": 408704,
+      "zlib_raw_bytes": 74427,
+      "economia_adaptativo": 0.0,
+      "selecoes": [
+        "plano",
+        "plano",
+        "plano"
+      ]
+    },
+    "homonimos": {
+      "bytes": {
+        "plano": 18738,
+        "trie": 10872,
+        "adaptativo": 10872
+      },
+      "zlib_bytes": {
+        "plano": 2415,
+        "trie": 2349,
+        "adaptativo": 2349
+      },
+      "raw_bytes": 193575,
+      "zlib_raw_bytes": 9642,
+      "economia_adaptativo": 0.4197886647454371,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    },
+    "conflitos": {
+      "bytes": {
+        "plano": 17604,
+        "trie": 10647,
+        "adaptativo": 10647
+      },
+      "zlib_bytes": {
+        "plano": 2556,
+        "trie": 2301,
+        "adaptativo": 2301
+      },
+      "raw_bytes": 183651,
+      "zlib_raw_bytes": 10497,
+      "economia_adaptativo": 0.39519427402862983,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    },
+    "vies": {
+      "bytes": {
+        "plano": 19266,
+        "trie": 11724,
+        "adaptativo": 11724
+      },
+      "zlib_bytes": {
+        "plano": 2655,
+        "trie": 2523,
+        "adaptativo": 2523
+      },
+      "raw_bytes": 191694,
+      "zlib_raw_bytes": 9927,
+      "economia_adaptativo": 0.39146683276237937,
+      "selecoes": [
+        "trie",
+        "trie",
+        "trie"
+      ]
+    }
+  },
+  "benchmarks": [
+    {
+      "familia": "aninhada",
+      "modo": "plano",
+      "rep": 0,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 0,
+      "bytes": 115346,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 13571,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 33.670751,
+        "cpu_ms": 33.656612
+      },
+      "expansao_fria": {
+        "parede_ms": 14.264338,
+        "cpu_ms": 14.268721
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 13.369972,
+          "cpu_ms": 13.374863
+        },
+        {
+          "parede_ms": 9.278628,
+          "cpu_ms": 9.281237
+        },
+        {
+          "parede_ms": 9.518808,
+          "cpu_ms": 9.520833
+        },
+        {
+          "parede_ms": 9.161382,
+          "cpu_ms": 9.163192
+        },
+        {
+          "parede_ms": 9.839331,
+          "cpu_ms": 9.8416
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.277712,
+        "cpu_ms": 1.27829
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.200111,
+        "cpu_ms": 0.200678
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 14.46507,
+        "cpu_ms": 14.467496
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 5.071029,
+        "cpu_ms": 5.0726
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29964
+    },
+    {
+      "familia": "aninhada",
+      "modo": "plano",
+      "rep": 1,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 0,
+      "bytes": 115346,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 13571,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 32.397926,
+        "cpu_ms": 32.400745
+      },
+      "expansao_fria": {
+        "parede_ms": 12.481365,
+        "cpu_ms": 12.486071
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 9.145889,
+          "cpu_ms": 9.147548
+        },
+        {
+          "parede_ms": 9.145007,
+          "cpu_ms": 9.145986
+        },
+        {
+          "parede_ms": 9.318358,
+          "cpu_ms": 9.320425
+        },
+        {
+          "parede_ms": 8.962583,
+          "cpu_ms": 8.962964
+        },
+        {
+          "parede_ms": 9.190765,
+          "cpu_ms": 9.192114
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.290171,
+        "cpu_ms": 1.289888
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.14592,
+        "cpu_ms": 0.146287
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 14.333022,
+        "cpu_ms": 14.334769
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.454128,
+        "cpu_ms": 1.455003
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29968
+    },
+    {
+      "familia": "aninhada",
+      "modo": "plano",
+      "rep": 2,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 0,
+      "bytes": 115346,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 13571,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 32.065936,
+        "cpu_ms": 32.055271
+      },
+      "expansao_fria": {
+        "parede_ms": 12.635338,
+        "cpu_ms": 12.682323
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 8.993409,
+          "cpu_ms": 8.994361
+        },
+        {
+          "parede_ms": 9.039227,
+          "cpu_ms": 9.041501
+        },
+        {
+          "parede_ms": 9.245448,
+          "cpu_ms": 9.238793
+        },
+        {
+          "parede_ms": 8.773819,
+          "cpu_ms": 8.775505
+        },
+        {
+          "parede_ms": 8.943353,
+          "cpu_ms": 8.944927
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.30353,
+        "cpu_ms": 1.304109
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.144468,
+        "cpu_ms": 0.144735
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 14.456196,
+        "cpu_ms": 14.459174
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.566296,
+        "cpu_ms": 1.568111
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 30224
+    },
+    {
+      "familia": "aninhada",
+      "modo": "trie",
+      "rep": 0,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 1192,
+      "bytes": 62494,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 15148,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 32.51369,
+        "cpu_ms": 32.516126
+      },
+      "expansao_fria": {
+        "parede_ms": 9.685991,
+        "cpu_ms": 9.689314
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 6.446207,
+          "cpu_ms": 6.447474
+        },
+        {
+          "parede_ms": 6.445767,
+          "cpu_ms": 6.446873
+        },
+        {
+          "parede_ms": 6.221288,
+          "cpu_ms": 6.2225
+        },
+        {
+          "parede_ms": 6.617074,
+          "cpu_ms": 6.620201
+        },
+        {
+          "parede_ms": 6.190142,
+          "cpu_ms": 6.191373
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.346305,
+        "cpu_ms": 1.346542
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.123325,
+        "cpu_ms": 0.123644
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 14.3328,
+        "cpu_ms": 14.334148
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.707479,
+        "cpu_ms": 1.70851
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 30224
+    },
+    {
+      "familia": "aninhada",
+      "modo": "trie",
+      "rep": 1,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 1192,
+      "bytes": 62494,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 15148,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 35.252671,
+        "cpu_ms": 35.255579
+      },
+      "expansao_fria": {
+        "parede_ms": 10.548428,
+        "cpu_ms": 10.552877
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 6.779809,
+          "cpu_ms": 6.78067
+        },
+        {
+          "parede_ms": 6.637504,
+          "cpu_ms": 6.638349
+        },
+        {
+          "parede_ms": 6.847962,
+          "cpu_ms": 6.849442
+        },
+        {
+          "parede_ms": 6.738697,
+          "cpu_ms": 6.741401
+        },
+        {
+          "parede_ms": 6.876294,
+          "cpu_ms": 6.877744
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.311873,
+        "cpu_ms": 1.31188
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.245289,
+        "cpu_ms": 0.246527
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 15.982883,
+        "cpu_ms": 15.986244
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.580197,
+        "cpu_ms": 1.582031
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 30220
+    },
+    {
+      "familia": "aninhada",
+      "modo": "trie",
+      "rep": 2,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 1192,
+      "bytes": 62494,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 15148,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 35.462957,
+        "cpu_ms": 35.466001
+      },
+      "expansao_fria": {
+        "parede_ms": 10.220916,
+        "cpu_ms": 10.20485
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 6.569032,
+          "cpu_ms": 6.570728
+        },
+        {
+          "parede_ms": 6.52454,
+          "cpu_ms": 6.526122
+        },
+        {
+          "parede_ms": 6.561836,
+          "cpu_ms": 6.564388
+        },
+        {
+          "parede_ms": 7.113556,
+          "cpu_ms": 7.114917
+        },
+        {
+          "parede_ms": 6.560605,
+          "cpu_ms": 6.562556
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.310781,
+        "cpu_ms": 1.310859
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.124297,
+        "cpu_ms": 0.124776
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 14.368825,
+        "cpu_ms": 14.369851
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.407537,
+        "cpu_ms": 1.408844
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 30136
+    },
+    {
+      "familia": "aninhada",
+      "modo": "adaptativo",
+      "rep": 0,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 1192,
+      "bytes": 62494,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 15148,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 35.615972,
+        "cpu_ms": 35.618228
+      },
+      "expansao_fria": {
+        "parede_ms": 10.365567,
+        "cpu_ms": 10.371017
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 6.473313,
+          "cpu_ms": 6.474344
+        },
+        {
+          "parede_ms": 6.339302,
+          "cpu_ms": 6.339484
+        },
+        {
+          "parede_ms": 6.287975,
+          "cpu_ms": 6.28973
+        },
+        {
+          "parede_ms": 6.428696,
+          "cpu_ms": 6.429478
+        },
+        {
+          "parede_ms": 6.605181,
+          "cpu_ms": 6.607071
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.360335,
+        "cpu_ms": 1.360743
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.142484,
+        "cpu_ms": 0.142993
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 14.895317,
+        "cpu_ms": 14.898948
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.790022,
+        "cpu_ms": 1.791283
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 30204
+    },
+    {
+      "familia": "aninhada",
+      "modo": "adaptativo",
+      "rep": 1,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 1192,
+      "bytes": 62494,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 15148,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 36.244187,
+        "cpu_ms": 36.246462
+      },
+      "expansao_fria": {
+        "parede_ms": 10.55438,
+        "cpu_ms": 10.559668
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 6.88297,
+          "cpu_ms": 6.884724
+        },
+        {
+          "parede_ms": 6.369256,
+          "cpu_ms": 6.370971
+        },
+        {
+          "parede_ms": 6.309518,
+          "cpu_ms": 6.311182
+        },
+        {
+          "parede_ms": 7.078903,
+          "cpu_ms": 7.081337
+        },
+        {
+          "parede_ms": 6.951983,
+          "cpu_ms": 6.953918
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.411873,
+        "cpu_ms": 1.41265
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.124207,
+        "cpu_ms": 0.124565
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 15.405424,
+        "cpu_ms": 15.409386
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.391122,
+        "cpu_ms": 1.392099
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 30088
+    },
+    {
+      "familia": "aninhada",
+      "modo": "adaptativo",
+      "rep": 2,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 22528,
+      "nos": 1192,
+      "bytes": 62494,
+      "raw_bytes": 1235368,
+      "sqlite_bytes": 2510848,
+      "zlib_bytes": 15148,
+      "zlib_raw_bytes": 74127,
+      "construcao": {
+        "parede_ms": 36.542095,
+        "cpu_ms": 36.544055
+      },
+      "expansao_fria": {
+        "parede_ms": 10.18931,
+        "cpu_ms": 10.193764
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 6.483188,
+          "cpu_ms": 6.484069
+        },
+        {
+          "parede_ms": 6.270128,
+          "cpu_ms": 6.273145
+        },
+        {
+          "parede_ms": 6.511921,
+          "cpu_ms": 6.514023
+        },
+        {
+          "parede_ms": 6.404701,
+          "cpu_ms": 6.405592
+        },
+        {
+          "parede_ms": 6.460574,
+          "cpu_ms": 6.462126
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 1.311792,
+        "cpu_ms": 1.31189
+      },
+      "zlib_expandir": {
+        "parede_ms": 0.123626,
+        "cpu_ms": 0.123994
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 15.530271,
+        "cpu_ms": 15.533301
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.587908,
+        "cpu_ms": 1.589252
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29956
+    },
+    {
+      "familia": "entropia",
+      "modo": "plano",
+      "rep": 0,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 0,
+      "bytes": 524473,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 150347,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 25.551219,
+        "cpu_ms": 25.554147
+      },
+      "expansao_fria": {
+        "parede_ms": 14.855998,
+        "cpu_ms": 14.859399
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 14.58469,
+          "cpu_ms": 14.587665
+        },
+        {
+          "parede_ms": 17.319983,
+          "cpu_ms": 17.322891
+        },
+        {
+          "parede_ms": 14.619262,
+          "cpu_ms": 14.612071
+        },
+        {
+          "parede_ms": 14.330708,
+          "cpu_ms": 14.332455
+        },
+        {
+          "parede_ms": 14.658531,
+          "cpu_ms": 14.661525
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 15.937894,
+        "cpu_ms": 15.940786
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.198351,
+        "cpu_ms": 1.199173
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 10.013807,
+        "cpu_ms": 10.014497
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.101777,
+        "cpu_ms": 1.102559
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29236
+    },
+    {
+      "familia": "entropia",
+      "modo": "plano",
+      "rep": 1,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 0,
+      "bytes": 524473,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 150347,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 31.358246,
+        "cpu_ms": 31.362788
+      },
+      "expansao_fria": {
+        "parede_ms": 15.25601,
+        "cpu_ms": 15.260105
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 20.919966,
+          "cpu_ms": 20.926457
+        },
+        {
+          "parede_ms": 18.410582,
+          "cpu_ms": 18.413482
+        },
+        {
+          "parede_ms": 14.93737,
+          "cpu_ms": 14.939698
+        },
+        {
+          "parede_ms": 16.716125,
+          "cpu_ms": 16.718693
+        },
+        {
+          "parede_ms": 18.753608,
+          "cpu_ms": 18.756902
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 19.977959,
+        "cpu_ms": 19.980402
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.192263,
+        "cpu_ms": 1.193424
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 11.161543,
+        "cpu_ms": 11.162884
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.179353,
+        "cpu_ms": 1.180074
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29364
+    },
+    {
+      "familia": "entropia",
+      "modo": "plano",
+      "rep": 2,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 0,
+      "bytes": 524473,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 150347,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 25.652742,
+        "cpu_ms": 25.64347
+      },
+      "expansao_fria": {
+        "parede_ms": 21.979138,
+        "cpu_ms": 21.985082
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 18.530863,
+          "cpu_ms": 18.537036
+        },
+        {
+          "parede_ms": 18.96784,
+          "cpu_ms": 18.929519
+        },
+        {
+          "parede_ms": 16.669514,
+          "cpu_ms": 16.674588
+        },
+        {
+          "parede_ms": 14.686023,
+          "cpu_ms": 14.690178
+        },
+        {
+          "parede_ms": 15.574247,
+          "cpu_ms": 15.579309
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 16.556124,
+        "cpu_ms": 16.560207
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.212714,
+        "cpu_ms": 1.213874
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 11.045368,
+        "cpu_ms": 11.049475
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.335898,
+        "cpu_ms": 1.337629
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29240
+    },
+    {
+      "familia": "entropia",
+      "modo": "trie",
+      "rep": 0,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 8192,
+      "bytes": 581224,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 170218,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 37.525239,
+        "cpu_ms": 37.528632
+      },
+      "expansao_fria": {
+        "parede_ms": 23.128626,
+        "cpu_ms": 23.135452
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 31.566233,
+          "cpu_ms": 31.568958
+        },
+        {
+          "parede_ms": 23.167678,
+          "cpu_ms": 23.160419
+        },
+        {
+          "parede_ms": 29.577482,
+          "cpu_ms": 29.580893
+        },
+        {
+          "parede_ms": 25.444325,
+          "cpu_ms": 25.44857
+        },
+        {
+          "parede_ms": 23.844197,
+          "cpu_ms": 23.848041
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 21.548003,
+        "cpu_ms": 21.549814
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.550672,
+        "cpu_ms": 1.551937
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 11.187128,
+        "cpu_ms": 11.189944
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.115298,
+        "cpu_ms": 1.116199
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29316
+    },
+    {
+      "familia": "entropia",
+      "modo": "trie",
+      "rep": 1,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 8192,
+      "bytes": 581224,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 170218,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 28.226839,
+        "cpu_ms": 28.229775
+      },
+      "expansao_fria": {
+        "parede_ms": 18.518527,
+        "cpu_ms": 18.522815
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 22.870072,
+          "cpu_ms": 22.873372
+        },
+        {
+          "parede_ms": 19.027983,
+          "cpu_ms": 19.030229
+        },
+        {
+          "parede_ms": 19.330697,
+          "cpu_ms": 19.333791
+        },
+        {
+          "parede_ms": 20.494058,
+          "cpu_ms": 20.49762
+        },
+        {
+          "parede_ms": 23.373659,
+          "cpu_ms": 23.377231
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 21.647934,
+        "cpu_ms": 21.651285
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.57545,
+        "cpu_ms": 1.577245
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 13.171854,
+        "cpu_ms": 13.153583
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.171392,
+        "cpu_ms": 1.172312
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29188
+    },
+    {
+      "familia": "entropia",
+      "modo": "trie",
+      "rep": 2,
+      "selecionado": "trie",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 8192,
+      "bytes": 581224,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 170218,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 28.909045,
+        "cpu_ms": 28.911298
+      },
+      "expansao_fria": {
+        "parede_ms": 18.901912,
+        "cpu_ms": 18.906836
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 22.946758,
+          "cpu_ms": 22.950246
+        },
+        {
+          "parede_ms": 21.566902,
+          "cpu_ms": 21.593579
+        },
+        {
+          "parede_ms": 19.980786,
+          "cpu_ms": 19.983777
+        },
+        {
+          "parede_ms": 19.351099,
+          "cpu_ms": 19.354331
+        },
+        {
+          "parede_ms": 19.922468,
+          "cpu_ms": 19.924969
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 17.952955,
+        "cpu_ms": 17.955792
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.488759,
+        "cpu_ms": 1.489644
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 9.469234,
+        "cpu_ms": 9.463688
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.378944,
+        "cpu_ms": 1.380222
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29164
+    },
+    {
+      "familia": "entropia",
+      "modo": "adaptativo",
+      "rep": 0,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 0,
+      "bytes": 524473,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 150347,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 32.05633,
+        "cpu_ms": 32.048532
+      },
+      "expansao_fria": {
+        "parede_ms": 14.788656,
+        "cpu_ms": 14.792299
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 15.329729,
+          "cpu_ms": 14.723978
+        },
+        {
+          "parede_ms": 18.45465,
+          "cpu_ms": 18.458349
+        },
+        {
+          "parede_ms": 15.578914,
+          "cpu_ms": 15.605859
+        },
+        {
+          "parede_ms": 14.941966,
+          "cpu_ms": 14.94755
+        },
+        {
+          "parede_ms": 14.192238,
+          "cpu_ms": 14.189944
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 15.99469,
+        "cpu_ms": 15.997481
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.218162,
+        "cpu_ms": 1.219253
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 9.295623,
+        "cpu_ms": 9.297121
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.146835,
+        "cpu_ms": 1.148277
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29148
+    },
+    {
+      "familia": "entropia",
+      "modo": "adaptativo",
+      "rep": 1,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 0,
+      "bytes": 524473,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 150347,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 34.368157,
+        "cpu_ms": 34.370162
+      },
+      "expansao_fria": {
+        "parede_ms": 16.469734,
+        "cpu_ms": 16.47494
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 16.552178,
+          "cpu_ms": 16.556021
+        },
+        {
+          "parede_ms": 19.973234,
+          "cpu_ms": 19.975645
+        },
+        {
+          "parede_ms": 15.724733,
+          "cpu_ms": 15.72767
+        },
+        {
+          "parede_ms": 14.59236,
+          "cpu_ms": 14.594705
+        },
+        {
+          "parede_ms": 14.395745,
+          "cpu_ms": 14.399045
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 20.847249,
+        "cpu_ms": 20.852619
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.270862,
+        "cpu_ms": 1.272532
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 9.501252,
+        "cpu_ms": 9.504128
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 1.044331,
+        "cpu_ms": 1.046135
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29148
+    },
+    {
+      "familia": "entropia",
+      "modo": "adaptativo",
+      "rep": 2,
+      "selecionado": "plano",
+      "sujeitos": 512,
+      "tuplas": 8192,
+      "nos": 0,
+      "bytes": 524473,
+      "raw_bytes": 555590,
+      "sqlite_bytes": 1204224,
+      "zlib_bytes": 150347,
+      "zlib_raw_bytes": 99204,
+      "construcao": {
+        "parede_ms": 32.278385,
+        "cpu_ms": 32.282059
+      },
+      "expansao_fria": {
+        "parede_ms": 14.907985,
+        "cpu_ms": 14.912729
+      },
+      "expansao_aquecidas": [
+        {
+          "parede_ms": 14.763829,
+          "cpu_ms": 14.768845
+        },
+        {
+          "parede_ms": 18.241389,
+          "cpu_ms": 18.246454
+        },
+        {
+          "parede_ms": 14.514323,
+          "cpu_ms": 14.517992
+        },
+        {
+          "parede_ms": 14.215894,
+          "cpu_ms": 14.218657
+        },
+        {
+          "parede_ms": 14.094331,
+          "cpu_ms": 14.096826
+        }
+      ],
+      "zlib_comprimir": {
+        "parede_ms": 17.080764,
+        "cpu_ms": 17.084026
+      },
+      "zlib_expandir": {
+        "parede_ms": 1.191182,
+        "cpu_ms": 1.191792
+      },
+      "zlib_raw_comprimir": {
+        "parede_ms": 9.291066,
+        "cpu_ms": 9.292904
+      },
+      "zlib_raw_expandir": {
+        "parede_ms": 0.960264,
+        "cpu_ms": 0.961008
+      },
+      "pico_antes_kib": 27644,
+      "pico_rss_kib": 29272
+    }
+  ],
+  "portoes": {
+    "fidelidade": true,
+    "sem_aumento": true,
+    "economia_estruturada": false
+  }
+}

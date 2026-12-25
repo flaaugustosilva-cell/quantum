@@ -32,10 +32,52 @@ if (-not (Get-LocalUser -Name $conta -ErrorAction SilentlyContinue)) {
 } else { Write-Host "Conta $conta já existe: mantida." }
 
 $programa = Join-Path $destino 'programa'
+$adminSid = 'S-1-5-32-544'
+function Get-DonoSid([string]$caminho) {
+    (Get-Acl -LiteralPath $caminho).GetOwner([Security.Principal.SecurityIdentifier]).Value
+}
+# Antes de copiar, a pasta é fechada: ninguém além da quantum-exec e dos administradores põe arquivo ali (22d).
+$donoConfiavel = $true
+if (Test-Path -LiteralPath $destino) {
+    if ((Get-Item -LiteralPath $destino -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw 'C:\QuantumExec é um atalho para outra pasta. Nada foi alterado.'
+    }
+    $donoConfiavel = @($adminSid, 'S-1-5-18') -contains (Get-DonoSid $destino)
+} else { New-Item -ItemType Directory -Path $destino | Out-Null }
+& icacls $destino /setowner "*$adminSid" /C /Q | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'icacls falhou ao definir o dono de C:\QuantumExec' }
+& icacls $destino /inheritance:r /grant:r "${conta}:(OI)(CI)F" "*${sidFlavio}:(OI)(CI)RX" '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' /C /Q | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'icacls falhou em C:\QuantumExec' }
+$atalhos = @(Get-ChildItem -LiteralPath $destino -Recurse -Force -Attributes ReparsePoint)
+if ($atalhos.Count -gt 0) { throw "Há um atalho dentro de C:\QuantumExec ($($atalhos[0].FullName)). Apague-o e rode de novo." }
+
+# O que não é do guardião sai da pasta do programa (o Python importaria um .py plantado ali). Nada é apagado: vai para `separados`.
+$arquivosPrograma = @('iniciar_guardiao.py', 'autorizacao.py', 'caminhos_dados.py', 'notas.py', 'porta_acao.py')
+$esperados = $arquivosPrograma + @('guardiao', 'dados_guardiao', 'dados', 'notas')
+$arquivosGuardiao = @(Get-ChildItem -Path (Join-Path $raiz 'guardiao\*.py') | ForEach-Object { $_.Name })
+$estranhos = @()
+if (Test-Path -LiteralPath $programa) {
+    $estranhos += @(Get-ChildItem -LiteralPath $programa -Force | Where-Object { $esperados -notcontains $_.Name })
+}
+if (Test-Path -LiteralPath (Join-Path $programa 'guardiao')) {
+    $estranhos += @(Get-ChildItem -LiteralPath (Join-Path $programa 'guardiao') -Force | Where-Object { $arquivosGuardiao -notcontains $_.Name })
+}
+$recibos = Join-Path $programa 'dados_guardiao\recibos.json'
+if (-not $donoConfiavel -and (Test-Path -LiteralPath $recibos)) {
+    # A pasta não era dos administradores: outra conta pode ter escrito estes recibos. Eles deixam de valer.
+    $estranhos += @(Get-Item -LiteralPath $recibos -Force)
+    Write-Host 'Aviso: os recibos antigos foram separados; o desfazer só vale para as notas novas.'
+}
+if ($estranhos.Count -gt 0) {
+    $separados = Join-Path $destino ('separados\' + (Get-Date -Format 'yyyyMMdd_HHmmss'))
+    New-Item -ItemType Directory -Path $separados -Force | Out-Null
+    $n = 0
+    foreach ($e in $estranhos) { $n++; Move-Item -LiteralPath $e.FullName -Destination (Join-Path $separados ("{0}_{1}" -f $n, $e.Name)) -Force }
+}
 foreach ($p in @($destino, $programa, (Join-Path $programa 'guardiao'), (Join-Path $programa 'dados_guardiao'), (Join-Path $programa 'dados'), (Join-Path $programa 'notas'))) {
     if (-not (Test-Path -LiteralPath $p)) { New-Item -ItemType Directory -Path $p | Out-Null }
 }
-foreach ($f in @('iniciar_guardiao.py', 'autorizacao.py', 'caminhos_dados.py', 'notas.py', 'porta_acao.py')) {
+foreach ($f in $arquivosPrograma) {
     Copy-Item -LiteralPath (Join-Path $raiz $f) -Destination $programa -Force
 }
 Copy-Item -Path (Join-Path $raiz 'guardiao\*.py') -Destination (Join-Path $programa 'guardiao') -Force
@@ -45,11 +87,14 @@ if ($LASTEXITCODE -ge 8) { throw 'A cópia do Python falhou.' }
 [IO.File]::WriteAllText((Join-Path $destino 'iniciar.cmd'),
     "@echo off`r`ncd /d C:\QuantumExec\programa`r`nC:\QuantumExec\python\python.exe -E -s iniciar_guardiao.py`r`n")
 
-# Permissões: herança cortada na raiz; quantum-exec total; sua conta só lê; sistema e administradores total.
-& icacls $destino /inheritance:r /grant:r "${conta}:(OI)(CI)F" "*${sidFlavio}:(OI)(CI)RX" '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' /C /Q | Out-Null
-if ($LASTEXITCODE -ne 0) { throw 'icacls falhou em C:\QuantumExec' }
+# Permissões (raiz já fechada acima): quantum-exec total; sua conta só lê; sistema e administradores total.
 # Os arquivos de dentro herdam da raiz (sem isso ficam sem permissão nenhuma).
 & icacls "$destino\*" /reset /T /C /Q | Out-Null
+# Dono = Administradores: o dono de uma pasta pode trocar as permissões dela, e não pode ser a sua conta (22d).
+& icacls $destino /setowner '*S-1-5-32-544' /T /C /Q | Out-Null
+foreach ($p in @($destino, $programa, (Join-Path $programa 'dados_guardiao'), $recibos)) {
+    if ((Test-Path -LiteralPath $p) -and (Get-DonoSid $p) -ne $adminSid) { throw "O dono de $p não ficou sendo Administradores. Não use o guardião isolado até resolver." }
+}
 
 Write-Host ''
 Write-Host 'Pronto. Abra o guardião isolado com ferramentas\guardiao-isolado.cmd (pede a senha da conta).'

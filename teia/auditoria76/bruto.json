@@ -1,0 +1,2729 @@
+{
+  "semantica": [
+    {
+      "dominio": "assemblagens",
+      "resultados": [
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-2",
+            "alterna-18",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-2/alterna-18/alterna-18-1r",
+            "assemblagens-2/alterna-18/alterna-18-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-3",
+            "bloqueadas-11",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-3/bloqueadas-11/bloqueadas-11-0r",
+            "assemblagens-3/bloqueadas-11/bloqueadas-11-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "assemblagens-0",
+            "direta-4",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-1",
+            "alterna-13",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-1/alterna-13/alterna-13-1r",
+            "assemblagens-1/alterna-13/alterna-13-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-1",
+            "bloqueadas-9",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-1/bloqueadas-9/bloqueadas-9-0r",
+            "assemblagens-1/bloqueadas-9/bloqueadas-9-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-2",
+            "alterna-10",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-2/alterna-10/alterna-10-1r",
+            "assemblagens-2/alterna-10/alterna-10-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-0",
+            "alterna-20",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-0/alterna-20/alterna-20-1r",
+            "assemblagens-0/alterna-20/alterna-20-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-1",
+            "alterna-21",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-1/alterna-21/alterna-21-1r",
+            "assemblagens-1/alterna-21/alterna-21-1s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "assemblagens-1",
+            "vizinho-5",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-1/vizinho-5/vizinho-5-0r",
+            "assemblagens-1/vizinho-5/vizinho-5-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-2",
+            "alterna-2",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-2/alterna-2/alterna-2-1r",
+            "assemblagens-2/alterna-2/alterna-2-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-2",
+            "alterna-22",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-2/alterna-22/alterna-22-1r",
+            "assemblagens-2/alterna-22/alterna-22-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-3",
+            "bloqueadas-15",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-3/bloqueadas-15/bloqueadas-15-0r",
+            "assemblagens-3/bloqueadas-15/bloqueadas-15-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-2",
+            "bloqueadas-14",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-2/bloqueadas-14/bloqueadas-14-0r",
+            "assemblagens-2/bloqueadas-14/bloqueadas-14-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-2",
+            "bloqueadas-6",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-2/bloqueadas-6/bloqueadas-6-0r",
+            "assemblagens-2/bloqueadas-6/bloqueadas-6-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "assemblagens-1",
+            "direta-5",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-3",
+            "alterna-15",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-3/alterna-15/alterna-15-1r",
+            "assemblagens-3/alterna-15/alterna-15-1s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "assemblagens-2",
+            "direta-6",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-1",
+            "alterna-5",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-1/alterna-5/alterna-5-1r",
+            "assemblagens-1/alterna-5/alterna-5-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-0",
+            "alterna-0",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-0/alterna-0/alterna-0-1r",
+            "assemblagens-0/alterna-0/alterna-0-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-2",
+            "alterna-6",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-2/alterna-6/alterna-6-1r",
+            "assemblagens-2/alterna-6/alterna-6-1s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "assemblagens-3",
+            "primeira-3",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-3/primeira-3/primeira-3-0r",
+            "assemblagens-3/primeira-3/primeira-3-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-2",
+            "bloqueadas-2",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-2/bloqueadas-2/bloqueadas-2-0r",
+            "assemblagens-2/bloqueadas-2/bloqueadas-2-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-1",
+            "bloqueadas-5",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-1/bloqueadas-5/bloqueadas-5-0r",
+            "assemblagens-1/bloqueadas-5/bloqueadas-5-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-3",
+            "alterna-3",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-3/alterna-3/alterna-3-1r",
+            "assemblagens-3/alterna-3/alterna-3-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-3",
+            "alterna-11",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-3/alterna-11/alterna-11-1r",
+            "assemblagens-3/alterna-11/alterna-11-1s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "assemblagens-3",
+            "vizinho-3",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-3/vizinho-3/vizinho-3-0r",
+            "assemblagens-3/vizinho-3/vizinho-3-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "assemblagens-1",
+            "direta-1",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-3",
+            "alterna-23",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-3/alterna-23/alterna-23-1r",
+            "assemblagens-3/alterna-23/alterna-23-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-3",
+            "alterna-7",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-3/alterna-7/alterna-7-1r",
+            "assemblagens-3/alterna-7/alterna-7-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-1",
+            "alterna-9",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-1/alterna-9/alterna-9-1r",
+            "assemblagens-1/alterna-9/alterna-9-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-2",
+            "alterna-14",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-2/alterna-14/alterna-14-1r",
+            "assemblagens-2/alterna-14/alterna-14-1s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "assemblagens-3",
+            "direta-3",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "assemblagens-0",
+            "vizinho-0",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-0/vizinho-0/vizinho-0-0r",
+            "assemblagens-0/vizinho-0/vizinho-0-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-3",
+            "alterna-19",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-3/alterna-19/alterna-19-1r",
+            "assemblagens-3/alterna-19/alterna-19-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-0",
+            "bloqueadas-4",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-0/bloqueadas-4/bloqueadas-4-0r",
+            "assemblagens-0/bloqueadas-4/bloqueadas-4-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-1",
+            "alterna-1",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-1/alterna-1/alterna-1-1r",
+            "assemblagens-1/alterna-1/alterna-1-1s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "assemblagens-0",
+            "vizinho-4",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-0/vizinho-4/vizinho-4-0r",
+            "assemblagens-0/vizinho-4/vizinho-4-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "assemblagens-2",
+            "primeira-2",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-2/primeira-2/primeira-2-0r",
+            "assemblagens-2/primeira-2/primeira-2-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "assemblagens-1",
+            "primeira-5",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-1/primeira-5/primeira-5-0r",
+            "assemblagens-1/primeira-5/primeira-5-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-1",
+            "bloqueadas-1",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-1/bloqueadas-1/bloqueadas-1-0r",
+            "assemblagens-1/bloqueadas-1/bloqueadas-1-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-0",
+            "bloqueadas-0",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-0/bloqueadas-0/bloqueadas-0-0r",
+            "assemblagens-0/bloqueadas-0/bloqueadas-0-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-0",
+            "alterna-8",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-0/alterna-8/alterna-8-1r",
+            "assemblagens-0/alterna-8/alterna-8-1s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "assemblagens-2",
+            "primeira-6",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-2/primeira-6/primeira-6-0r",
+            "assemblagens-2/primeira-6/primeira-6-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-2",
+            "bloqueadas-10",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-2/bloqueadas-10/bloqueadas-10-0r",
+            "assemblagens-2/bloqueadas-10/bloqueadas-10-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-1",
+            "bloqueadas-13",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-1/bloqueadas-13/bloqueadas-13-0r",
+            "assemblagens-1/bloqueadas-13/bloqueadas-13-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-1",
+            "alterna-17",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-1/alterna-17/alterna-17-1r",
+            "assemblagens-1/alterna-17/alterna-17-1s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "assemblagens-0",
+            "primeira-0",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-0/primeira-0/primeira-0-0r",
+            "assemblagens-0/primeira-0/primeira-0-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "assemblagens-0",
+            "direta-0",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "assemblagens-2",
+            "direta-2",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "assemblagens-2",
+            "vizinho-2",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-2/vizinho-2/vizinho-2-0r",
+            "assemblagens-2/vizinho-2/vizinho-2-0s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "assemblagens-3",
+            "vizinho-7",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-3/vizinho-7/vizinho-7-0r",
+            "assemblagens-3/vizinho-7/vizinho-7-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-0",
+            "alterna-4",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-0/alterna-4/alterna-4-1r",
+            "assemblagens-0/alterna-4/alterna-4-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-0",
+            "alterna-16",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-0/alterna-16/alterna-16-1r",
+            "assemblagens-0/alterna-16/alterna-16-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-0",
+            "bloqueadas-8",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-0/bloqueadas-8/bloqueadas-8-0r",
+            "assemblagens-0/bloqueadas-8/bloqueadas-8-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "assemblagens-0",
+            "primeira-4",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-0/primeira-4/primeira-4-0r",
+            "assemblagens-0/primeira-4/primeira-4-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-0",
+            "bloqueadas-12",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-0/bloqueadas-12/bloqueadas-12-0r",
+            "assemblagens-0/bloqueadas-12/bloqueadas-12-0s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "assemblagens-1",
+            "vizinho-1",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-1/vizinho-1/vizinho-1-0r",
+            "assemblagens-1/vizinho-1/vizinho-1-0s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "assemblagens-2",
+            "vizinho-6",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-2/vizinho-6/vizinho-6-0r",
+            "assemblagens-2/vizinho-6/vizinho-6-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "assemblagens-3",
+            "primeira-7",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-3/primeira-7/primeira-7-0r",
+            "assemblagens-3/primeira-7/primeira-7-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "assemblagens-3",
+            "direta-7",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-3",
+            "bloqueadas-7",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-3/bloqueadas-7/bloqueadas-7-0r",
+            "assemblagens-3/bloqueadas-7/bloqueadas-7-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "assemblagens-3",
+            "bloqueadas-3",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "assemblagens-3/bloqueadas-3/bloqueadas-3-0r",
+            "assemblagens-3/bloqueadas-3/bloqueadas-3-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "assemblagens-1",
+            "primeira-1",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-1/primeira-1/primeira-1-0r",
+            "assemblagens-1/primeira-1/primeira-1-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "assemblagens-0",
+            "alterna-12",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "assemblagens-0/alterna-12/alterna-12-1r",
+            "assemblagens-0/alterna-12/alterna-12-1s"
+          ]
+        }
+      ],
+      "revisao": [
+        "abstencao_excecao",
+        "derivada"
+      ]
+    },
+    {
+      "dominio": "depositos",
+      "resultados": [
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-1",
+            "bloqueadas-1",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-1/bloqueadas-1/bloqueadas-1-0r",
+            "depositos-1/bloqueadas-1/bloqueadas-1-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "depositos-2",
+            "primeira-6",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-2/primeira-6/primeira-6-0r",
+            "depositos-2/primeira-6/primeira-6-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-0",
+            "bloqueadas-8",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-0/bloqueadas-8/bloqueadas-8-0r",
+            "depositos-0/bloqueadas-8/bloqueadas-8-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-0",
+            "alterna-8",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-0/alterna-8/alterna-8-1r",
+            "depositos-0/alterna-8/alterna-8-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-2",
+            "bloqueadas-14",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-2/bloqueadas-14/bloqueadas-14-0r",
+            "depositos-2/bloqueadas-14/bloqueadas-14-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "depositos-2",
+            "direta-2",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-2",
+            "alterna-10",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-2/alterna-10/alterna-10-1r",
+            "depositos-2/alterna-10/alterna-10-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-1",
+            "alterna-21",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-1/alterna-21/alterna-21-1r",
+            "depositos-1/alterna-21/alterna-21-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-0",
+            "bloqueadas-12",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-0/bloqueadas-12/bloqueadas-12-0r",
+            "depositos-0/bloqueadas-12/bloqueadas-12-0s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "depositos-2",
+            "vizinho-2",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-2/vizinho-2/vizinho-2-0r",
+            "depositos-2/vizinho-2/vizinho-2-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "depositos-0",
+            "direta-0",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-2",
+            "alterna-14",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-2/alterna-14/alterna-14-1r",
+            "depositos-2/alterna-14/alterna-14-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-1",
+            "bloqueadas-5",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-1/bloqueadas-5/bloqueadas-5-0r",
+            "depositos-1/bloqueadas-5/bloqueadas-5-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-2",
+            "alterna-22",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-2/alterna-22/alterna-22-1r",
+            "depositos-2/alterna-22/alterna-22-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-1",
+            "alterna-5",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-1/alterna-5/alterna-5-1r",
+            "depositos-1/alterna-5/alterna-5-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-1",
+            "alterna-17",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-1/alterna-17/alterna-17-1r",
+            "depositos-1/alterna-17/alterna-17-1s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "depositos-1",
+            "direta-1",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "depositos-2",
+            "vizinho-6",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-2/vizinho-6/vizinho-6-0r",
+            "depositos-2/vizinho-6/vizinho-6-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "depositos-1",
+            "direta-5",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "depositos-3",
+            "vizinho-3",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-3/vizinho-3/vizinho-3-0r",
+            "depositos-3/vizinho-3/vizinho-3-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-0",
+            "bloqueadas-4",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-0/bloqueadas-4/bloqueadas-4-0r",
+            "depositos-0/bloqueadas-4/bloqueadas-4-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-3",
+            "alterna-11",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-3/alterna-11/alterna-11-1r",
+            "depositos-3/alterna-11/alterna-11-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-0",
+            "alterna-20",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-0/alterna-20/alterna-20-1r",
+            "depositos-0/alterna-20/alterna-20-1s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "depositos-0",
+            "vizinho-0",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-0/vizinho-0/vizinho-0-0r",
+            "depositos-0/vizinho-0/vizinho-0-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "depositos-0",
+            "direta-4",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "depositos-1",
+            "vizinho-1",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-1/vizinho-1/vizinho-1-0r",
+            "depositos-1/vizinho-1/vizinho-1-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-2",
+            "alterna-6",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-2/alterna-6/alterna-6-1r",
+            "depositos-2/alterna-6/alterna-6-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-0",
+            "alterna-12",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-0/alterna-12/alterna-12-1r",
+            "depositos-0/alterna-12/alterna-12-1s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "depositos-1",
+            "vizinho-5",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-1/vizinho-5/vizinho-5-0r",
+            "depositos-1/vizinho-5/vizinho-5-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-0",
+            "alterna-4",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-0/alterna-4/alterna-4-1r",
+            "depositos-0/alterna-4/alterna-4-1s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "depositos-3",
+            "vizinho-7",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-3/vizinho-7/vizinho-7-0r",
+            "depositos-3/vizinho-7/vizinho-7-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-1",
+            "bloqueadas-13",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-1/bloqueadas-13/bloqueadas-13-0r",
+            "depositos-1/bloqueadas-13/bloqueadas-13-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-2",
+            "bloqueadas-10",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-2/bloqueadas-10/bloqueadas-10-0r",
+            "depositos-2/bloqueadas-10/bloqueadas-10-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-1",
+            "alterna-9",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-1/alterna-9/alterna-9-1r",
+            "depositos-1/alterna-9/alterna-9-1s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "depositos-3",
+            "direta-3",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-1",
+            "alterna-13",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-1/alterna-13/alterna-13-1r",
+            "depositos-1/alterna-13/alterna-13-1s"
+          ]
+        },
+        {
+          "tipo": "vizinho",
+          "chave": [
+            "depositos-0",
+            "vizinho-4",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-0/vizinho-4/vizinho-4-0r",
+            "depositos-0/vizinho-4/vizinho-4-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "depositos-1",
+            "primeira-1",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-1/primeira-1/primeira-1-0r",
+            "depositos-1/primeira-1/primeira-1-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "depositos-3",
+            "primeira-3",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-3/primeira-3/primeira-3-0r",
+            "depositos-3/primeira-3/primeira-3-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-2",
+            "alterna-2",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-2/alterna-2/alterna-2-1r",
+            "depositos-2/alterna-2/alterna-2-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-0",
+            "alterna-0",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-0/alterna-0/alterna-0-1r",
+            "depositos-0/alterna-0/alterna-0-1s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "depositos-3",
+            "direta-7",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "depositos-3",
+            "primeira-7",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-3/primeira-7/primeira-7-0r",
+            "depositos-3/primeira-7/primeira-7-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-2",
+            "bloqueadas-6",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-2/bloqueadas-6/bloqueadas-6-0r",
+            "depositos-2/bloqueadas-6/bloqueadas-6-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-1",
+            "bloqueadas-9",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-1/bloqueadas-9/bloqueadas-9-0r",
+            "depositos-1/bloqueadas-9/bloqueadas-9-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-0",
+            "alterna-16",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-0/alterna-16/alterna-16-1r",
+            "depositos-0/alterna-16/alterna-16-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-3",
+            "bloqueadas-3",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-3/bloqueadas-3/bloqueadas-3-0r",
+            "depositos-3/bloqueadas-3/bloqueadas-3-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-1",
+            "alterna-1",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-1/alterna-1/alterna-1-1r",
+            "depositos-1/alterna-1/alterna-1-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-2",
+            "bloqueadas-2",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-2/bloqueadas-2/bloqueadas-2-0r",
+            "depositos-2/bloqueadas-2/bloqueadas-2-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "depositos-0",
+            "primeira-4",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-0/primeira-4/primeira-4-0r",
+            "depositos-0/primeira-4/primeira-4-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-3",
+            "alterna-23",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-3/alterna-23/alterna-23-1r",
+            "depositos-3/alterna-23/alterna-23-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-2",
+            "alterna-18",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-2/alterna-18/alterna-18-1r",
+            "depositos-2/alterna-18/alterna-18-1s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-3",
+            "alterna-19",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-3/alterna-19/alterna-19-1r",
+            "depositos-3/alterna-19/alterna-19-1s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-0",
+            "bloqueadas-0",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-0/bloqueadas-0/bloqueadas-0-0r",
+            "depositos-0/bloqueadas-0/bloqueadas-0-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-3",
+            "alterna-3",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-3/alterna-3/alterna-3-1r",
+            "depositos-3/alterna-3/alterna-3-1s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "depositos-2",
+            "primeira-2",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-2/primeira-2/primeira-2-0r",
+            "depositos-2/primeira-2/primeira-2-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-3",
+            "bloqueadas-11",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-3/bloqueadas-11/bloqueadas-11-0r",
+            "depositos-3/bloqueadas-11/bloqueadas-11-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-3",
+            "alterna-7",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-3/alterna-7/alterna-7-1r",
+            "depositos-3/alterna-7/alterna-7-1s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "depositos-0",
+            "primeira-0",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-0/primeira-0/primeira-0-0r",
+            "depositos-0/primeira-0/primeira-0-0s"
+          ]
+        },
+        {
+          "tipo": "primeira",
+          "chave": [
+            "depositos-1",
+            "primeira-5",
+            "T",
+            "B"
+          ],
+          "v75": "derivada",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-1/primeira-5/primeira-5-0r",
+            "depositos-1/primeira-5/primeira-5-0s"
+          ]
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-3",
+            "bloqueadas-7",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-3/bloqueadas-7/bloqueadas-7-0r",
+            "depositos-3/bloqueadas-7/bloqueadas-7-0s"
+          ]
+        },
+        {
+          "tipo": "direta",
+          "chave": [
+            "depositos-2",
+            "direta-6",
+            "T",
+            "B"
+          ],
+          "v75": "refutada",
+          "v76": "refutada",
+          "premissas": []
+        },
+        {
+          "tipo": "bloqueadas",
+          "chave": [
+            "depositos-3",
+            "bloqueadas-15",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "abstencao_excecao",
+          "premissas": [
+            "depositos-3/bloqueadas-15/bloqueadas-15-0r",
+            "depositos-3/bloqueadas-15/bloqueadas-15-0s"
+          ]
+        },
+        {
+          "tipo": "alterna",
+          "chave": [
+            "depositos-3",
+            "alterna-15",
+            "T",
+            "B"
+          ],
+          "v75": "abstencao_excecao",
+          "v76": "derivada",
+          "premissas": [
+            "depositos-3/alterna-15/alterna-15-1r",
+            "depositos-3/alterna-15/alterna-15-1s"
+          ]
+        }
+      ],
+      "revisao": [
+        "abstencao_excecao",
+        "derivada"
+      ]
+    }
+  ],
+  "fronteira": {
+    "256": "derivada",
+    "257": "limite",
+    "conflito": "marcador_contraditorio"
+  },
+  "escala": [
+    {
+      "politica": "v75",
+      "tempos_s": [
+        0.0007878899996285327,
+        0.00023601100019732257,
+        0.00019048299964197213,
+        0.00016158000016730512,
+        0.00012153999978181673,
+        0.00019268600044597406,
+        0.000240627000493987,
+        0.00013425900033325888,
+        0.00011660300060611917,
+        0.00014335300056700362,
+        0.0001165430003311485,
+        0.00025886500043270644,
+        0.00013359800050238846,
+        0.00011436000022513326,
+        0.00019087300006503938,
+        0.0002767509995464934,
+        0.00012938200052303728,
+        0.0001125170001614606,
+        0.00013139499969838653,
+        0.00011784500020439737,
+        0.00034598299953358946,
+        0.00021786299930681707,
+        0.0001287909999518888,
+        0.00011427899971749866,
+        0.00011241700030950597,
+        0.0004565680001178407,
+        0.00013751500046055298,
+        0.0001177040003312868,
+        0.000159296000674658,
+        0.00016084900016721804,
+        0.00019256599989603274,
+        0.00012014899948553648,
+        0.00014317299974209163,
+        0.00011376899965398479,
+        0.00019793400042544818,
+        0.0005670919999829493,
+        0.0003449420000833925,
+        0.00013779399978375295,
+        0.00012875100037490483,
+        0.00021136399936949601,
+        0.00023359699935099343,
+        0.00012478600001486484,
+        0.00011048399937862996,
+        0.00031344499984697904,
+        0.0001468880000174977,
+        0.002474975000041013,
+        0.00015731399980722927,
+        0.00012142000014137011,
+        0.00011410899969632737,
+        0.00023260500074684387,
+        0.00016070899982878473,
+        0.00012049899942212505,
+        0.00011108499984402442,
+        0.000110424000013154,
+        0.00010936299986497033,
+        0.00010894200022448786,
+        0.00010939200001303107,
+        0.00011063400052080397,
+        0.00010871100039366866,
+        0.0003096290001849411,
+        0.00012912199963466264,
+        0.00011412000003474532,
+        0.00020436399972822983,
+        0.00014012800056661945,
+        0.0004159879999861005,
+        0.00014196099982655142,
+        0.00011551199986570282,
+        0.00011094499950559111,
+        0.00010895200011873385,
+        0.001233240999681584,
+        0.00023630099985894049,
+        0.0001353110001218738,
+        0.00011855600041599246,
+        0.00011400900075386744,
+        0.00011417000041546999,
+        0.00011206700037291739,
+        0.00013473000035446603,
+        0.00016182999934244435,
+        0.0038684740002281615,
+        0.0002755190007519559,
+        0.000905774999409914,
+        0.00014117999944573967,
+        0.00013560200022766367,
+        0.00011735400039469823,
+        0.00011213700054213405,
+        0.0013907649999964633,
+        0.0001668780005275039,
+        0.00012108999999327352,
+        0.0009013279995997436,
+        0.00014348299919220153,
+        0.00024369200036744587,
+        0.000169362000633555,
+        0.00024706699969101464,
+        0.0001295020001634839,
+        0.00015241599976434372,
+        0.00036606400044547627,
+        0.00016902100014704047,
+        0.0002008279998335638,
+        0.0001628319996598293,
+        0.0002583739997135126,
+        0.00013464899984683143,
+        0.00011533199995028554,
+        0.00030925900045986054,
+        0.00027615999988483964,
+        0.0002332560006834683,
+        0.0001323059996138909,
+        0.00017056300021067727,
+        0.0002933960004156688,
+        0.00013053400016360683,
+        0.00011279799946350977,
+        0.00011110499963251641,
+        0.00011137599994981429,
+        0.0001105840001400793,
+        0.0003883059998770477,
+        0.0001249450006071129,
+        0.00011813499986601528,
+        0.00011203600024600746,
+        0.0001444750005248352,
+        0.00011466999967524316,
+        0.0002512829996703658,
+        0.0002671270003702375,
+        0.00012662799963436555,
+        0.00011274699954810785,
+        0.0001111250003305031,
+        0.00011000300037267152,
+        0.0005584689997704118,
+        0.000248968999585486,
+        0.00012683800014201552,
+        0.00015054300001793308
+      ],
+      "criacao_s": 0.1838021609992211,
+      "disco": 1032192,
+      "rss_kib": 21632,
+      "repeticao": 1
+    },
+    {
+      "politica": "v76",
+      "tempos_s": [
+        0.0008685599996169913,
+        0.00037220300055196276,
+        0.0004485359995669569,
+        0.0003650419994301046,
+        0.00036556299983203644,
+        0.00036024499968334567,
+        0.00032676499995432096,
+        0.0006509469994853134,
+        0.00036107699997955933,
+        0.0003588229992601555,
+        0.00034135700025217375,
+        0.0004078350002600928,
+        0.0004608939998433925,
+        0.00034727500042208703,
+        0.0003545460003806511,
+        0.00046080500032985583,
+        0.0006636460002482636,
+        0.00034118700023100246,
+        0.0003205960001650965,
+        0.0004225569991831435,
+        0.00035168199974577874,
+        0.0003230600004826556,
+        0.0005237179993855534,
+        0.00036110600012762006,
+        0.00043966300017928006,
+        0.0003503699999782839,
+        0.00041281299945694627,
+        0.00034466199940652587,
+        0.00031658999978390057,
+        0.0003626890002124128,
+        0.000340565999977116,
+        0.00031677999959356384,
+        0.00033834199984994484,
+        0.0003183919998264173,
+        0.0003105509995293687,
+        0.0003264049992139917,
+        0.0003220979997422546,
+        0.0003077969995501917,
+        0.0003664740006570355,
+        0.0003266849998908583,
+        0.00030993000018497696,
+        0.00030612499995186226,
+        0.00033563899978616973,
+        0.00030793800033279695,
+        0.0003045330004169955,
+        0.00032818700037751114,
+        0.0003055240003959625,
+        0.0003028700002687401,
+        0.0003296390004834393,
+        0.0003110719999313005,
+        0.00033326500033581397,
+        0.0003511810000418336,
+        0.0003188740001860424,
+        0.00030357000014191726,
+        0.0003232199997000862,
+        0.0003105810001216014,
+        0.0003026290005436749,
+        0.00032272899989038706,
+        0.00031210400084091816,
+        0.00030457299999397947,
+        0.0003253939994465327,
+        0.00031026000033307355,
+        0.0003047520003747195,
+        0.00034605400014697807,
+        0.00032745599946792936,
+        0.00030714599961356726,
+        0.00030643500031146687,
+        0.00033905300006153993,
+        0.00030892899940226926,
+        0.00030382099976122845,
+        0.0003284579997853143,
+        0.00030412100022658706,
+        0.0003076369994232664,
+        0.0003223690000595525,
+        0.00031718099944555433,
+        0.0003045820003535482,
+        0.00035991400000057183,
+        0.00031519799995294306,
+        0.00030438199974014424,
+        0.0003258030001234147,
+        0.0005670820000887034,
+        0.0004254220002621878,
+        0.00033983499997702893,
+        0.00032171800012292806,
+        0.0006071009993320331,
+        0.00034322900046390714,
+        0.0004584799999065581,
+        0.0003551070003595669,
+        0.0003204750000804779,
+        0.0005913780005357694,
+        0.0006031860002622125,
+        0.00034795600004144944,
+        0.0004471239999475074,
+        0.0003707899995788466,
+        0.0003511320001052809,
+        0.0003522729994074325,
+        0.00034533200050645974,
+        0.000311643000713957,
+        0.0003073560001212172,
+        0.00032921899946813937,
+        0.00030756700016354444,
+        0.0003010869995705434,
+        0.00032818700037751114,
+        0.000573511999391485,
+        0.0003901390000464744,
+        0.0007118869998521404,
+        0.0003994729995611124,
+        0.00032819700027175713,
+        0.0003155089998472249,
+        0.0005658809996020864,
+        0.00033094100035668816,
+        0.0004732830002467381,
+        0.00044333799996820744,
+        0.00036931799968442647,
+        0.00032998000006045913,
+        0.0003123440001218114,
+        0.00036862700017081806,
+        0.00032185799955186667,
+        0.0003165699999954086,
+        0.0003335150004204479,
+        0.0003183629996783566,
+        0.0003065249993596808,
+        0.00032525300048291683,
+        0.00033332500061078463,
+        0.00040725500002736226,
+        0.00036658399949374143,
+        0.00032605399974272586,
+        0.00030837800022709416,
+        0.00037355399945226964
+      ],
+      "criacao_s": 0.18533870900046168,
+      "disco": 1032192,
+      "rss_kib": 21680,
+      "repeticao": 1
+    },
+    {
+      "politica": "v76",
+      "tempos_s": [
+        0.0008483800002068165,
+        0.0003584629994293209,
+        0.00036401100078364834,
+        0.0003344959995956742,
+        0.00032524300058867084,
+        0.000349889999597508,
+        0.00032384099995397264,
+        0.0003867639998134109,
+        0.0004943040003126953,
+        0.000352844000190089,
+        0.0003601850003178697,
+        0.0003419380000195815,
+        0.0003191739997419063,
+        0.0003392729995539412,
+        0.00032313000065187225,
+        0.000312674000269908,
+        0.0003332840005896287,
+        0.00032188800014409935,
+        0.0003113020002274425,
+        0.00043967300007352605,
+        0.00034237799991387874,
+        0.0003184629995303112,
+        0.0003370809999978519,
+        0.0003191839996361523,
+        0.00030964000052335905,
+        0.000329528999827744,
+        0.0003190240004187217,
+        0.00031298500016418984,
+        0.0003312920007374487,
+        0.00031732099978398765,
+        0.00030851799965603277,
+        0.0004237989996909164,
+        0.00034042500010400545,
+        0.00031508799929724773,
+        0.0003305509999336209,
+        0.0003221990000383812,
+        0.0003118129998256336,
+        0.0003401649992156308,
+        0.00031883300016488647,
+        0.00030892900031176396,
+        0.0003251019998060656,
+        0.0003218279998691287,
+        0.00031015100012155017,
+        0.00042423000013513956,
+        0.0003374210000401945,
+        0.00031843299984757323,
+        0.0003366999999343534,
+        0.00032034600008046255,
+        0.00031780100016476354,
+        0.0003323840001030476,
+        0.0003221280003344873,
+        0.00030836800033284817,
+        0.00033700099993438926,
+        0.000320977000228595,
+        0.00031023999963508686,
+        0.00037782099934702273,
+        0.00032427099995402386,
+        0.0003099109999311622,
+        0.00032659499993314967,
+        0.00031648000003769994,
+        0.00030727600005775457,
+        0.0003261839992774185,
+        0.00031648999993194593,
+        0.0003097200005868217,
+        0.0003081579998251982,
+        0.00033470700054749614,
+        0.00030716600031155394,
+        0.00033346500003972324,
+        0.0003526840000631637,
+        0.000310700999762048,
+        0.00030733599942323053,
+        0.00033039000027201837,
+        0.0003100809999523335,
+        0.00030681600037496537,
+        0.00033174299915117444,
+        0.0003148280002278625,
+        0.0003063550002480042,
+        0.0003288279995103949,
+        0.0003179119994456414,
+        0.0003072359995712759,
+        0.0003612059999795747,
+        0.00031806299921299797,
+        0.00031122200016397983,
+        0.0003316729998914525,
+        0.00031728100020700367,
+        0.0003072969993809238,
+        0.0003263549997427617,
+        0.00031565799963573227,
+        0.0003084580002905568,
+        0.00033106200044130674,
+        0.00031939400014380226,
+        0.0003085980006289901,
+        0.0003602839997256524,
+        0.00032513199948880356,
+        0.0003117729993391549,
+        0.000307897000311641,
+        0.0003318429999126238,
+        0.00030685599995194934,
+        0.00030506300026900135,
+        0.00034441200023138663,
+        0.00030961999982537236,
+        0.00030683600016345736,
+        0.0003349369999341434,
+        0.0003113920001851511,
+        0.0003335250003146939,
+        0.00034066600073856534,
+        0.0003172510005242657,
+        0.0003112519998467178,
+        0.00034181699993496295,
+        0.00031814200065127807,
+        0.00030941900058678584,
+        0.00032889799967961153,
+        0.0003186029998687445,
+        0.00030841799980407814,
+        0.00032898799963732017,
+        0.0003179220002493821,
+        0.0003086479991907254,
+        0.0003620569996201084,
+        0.0003187830006936565,
+        0.00030878899997333065,
+        0.0003278969998063985,
+        0.00031483699967793655,
+        0.0003068149999307934,
+        0.000324781999552215,
+        0.00031592899995303014,
+        0.0003066359995500534,
+        0.00030786699971940834,
+        0.0003365399998074281,
+        0.0003118430004178663
+      ],
+      "criacao_s": 0.15530320400011988,
+      "disco": 1032192,
+      "rss_kib": 21676,
+      "repeticao": 2
+    },
+    {
+      "politica": "v75",
+      "tempos_s": [
+        0.00045055899954604683,
+        0.00013459000001603272,
+        0.00016530500033695716,
+        0.00011853599971800577,
+        0.00011006399927282473,
+        0.00010825100071087945,
+        0.00010727900007623248,
+        0.00010641799963195808,
+        0.00010576699969533365,
+        0.00010382400068920106,
+        0.00010466599997016601,
+        0.00012874099957116414,
+        0.00011099499988631578,
+        0.00010668799950508401,
+        0.00010913200003415113,
+        0.00010566699984337902,
+        0.00010443499922985211,
+        0.00010509599997021724,
+        0.00010581700007605832,
+        0.0001077799997801776,
+        0.00012249100018379977,
+        0.00021688200013159076,
+        0.00012360299933789065,
+        0.00010790000033011893,
+        0.00010580699927231763,
+        0.0002062659996227012,
+        0.0001253059999726247,
+        0.0001447949998691911,
+        0.0001108149999708985,
+        0.0001054559998010518,
+        0.00010452500009705545,
+        0.00010389400085841771,
+        0.00010295199990650872,
+        0.00010485500024515204,
+        0.0001049250004143687,
+        0.00010374400062573841,
+        0.00012374300058581866,
+        0.00010674800068954937,
+        0.00010409500009700423,
+        0.00010381399988546036,
+        0.00010975299937854288,
+        0.0015587839998261188,
+        0.00014319299953058362,
+        0.0001315749996138038,
+        0.00011210600041522412,
+        0.00010854100037249736,
+        0.00010613700032990891,
+        0.00010549600028753048,
+        0.00027069200041296426,
+        0.0002069869997285423,
+        0.00011782499950641068,
+        0.00010741899950517109,
+        0.00010362400007579708,
+        0.0001046050001605181,
+        0.00010441500035085483,
+        0.00010534599914535647,
+        0.00014793900027143536,
+        0.00011169600020366488,
+        0.0001052959996741265,
+        0.00010461599958944134,
+        0.00010451500020280946,
+        0.00010348399973736377,
+        0.00010452500009705545,
+        0.00010396500056231162,
+        0.00010336400009691715,
+        0.00012907200016343268,
+        0.00010858200039365329,
+        0.0001054659996952978,
+        0.0001035330005834112,
+        0.00010369399933551904,
+        0.00010380399999121437,
+        0.00010284299969498534,
+        0.00011980799990851665,
+        0.00010730899975897046,
+        0.00011976700079685543,
+        0.00010700899929361185,
+        0.00021410800036392175,
+        0.00012171099933766527,
+        0.00011964800069108605,
+        0.00010760999975900631,
+        0.00010464499973750208,
+        0.00014665799972135574,
+        0.00014263200046116253,
+        0.00010929299969575368,
+        0.00010497600032977061,
+        0.0001033729995469912,
+        0.00010292299975844799,
+        0.00010270200073136948,
+        0.0001023519998852862,
+        0.00010211199969489826,
+        0.00010647799990692874,
+        0.00012318299923208542,
+        0.00010594699961075094,
+        0.00010400399969512364,
+        0.00010282299990649335,
+        0.00010234199999104021,
+        0.00010233200009679422,
+        0.00010316299994883593,
+        0.00010361400018155109,
+        0.00010325299990654457,
+        0.00012238100043759914,
+        0.00010620800003380282,
+        0.00010212200049863895,
+        0.00010304300030838931,
+        0.0001022119995468529,
+        0.0001022019996526069,
+        0.00010276299963152269,
+        0.00010303300041414332,
+        0.00020262999987608055,
+        0.00016272199991362868,
+        0.00018597600046632579,
+        0.00011751500005630078,
+        0.00010635799935698742,
+        0.0001055369993991917,
+        0.00010426500011817552,
+        0.00013721400046051713,
+        0.00011022399939975003,
+        0.0001421409997419687,
+        0.00010422499963169685,
+        0.00010319299963157391,
+        0.0001042949998009135,
+        0.00010455499977979343,
+        0.00010361400018155109,
+        0.00010338399988540914,
+        0.00010557699988567038,
+        0.00010715900043578586,
+        0.00012737900033243932,
+        0.00010644799931469606,
+        0.00010382400068920106
+      ],
+      "criacao_s": 0.1365398189991538,
+      "disco": 1032192,
+      "rss_kib": 21632,
+      "repeticao": 2
+    },
+    {
+      "politica": "v75",
+      "tempos_s": [
+        0.000526771999830089,
+        0.00013310800022736657,
+        0.0001151509995906963,
+        0.00018389300021226518,
+        0.00016601599963905755,
+        0.00011924699992960086,
+        0.00010916199971688911,
+        0.00010557699988567038,
+        0.00010629799999151146,
+        0.00010573700001259567,
+        0.00010748999920906499,
+        0.0001084810000975267,
+        0.0001062480005202815,
+        0.00013008299993089167,
+        0.0001143100007539033,
+        0.00010669899984350195,
+        0.00010656799986463739,
+        0.00010441500035085483,
+        0.0001040539991663536,
+        0.00010401399958936963,
+        0.00010302300051989732,
+        0.00010354400001233444,
+        0.0001222119999511051,
+        0.0001056870005413657,
+        0.00010265299988532206,
+        0.00010301300062565133,
+        0.00010379399918747367,
+        0.00010308299988537328,
+        0.00010387400016043102,
+        0.00010269199992762879,
+        0.00010320399996999186,
+        0.00012059899927407969,
+        0.000105686999631871,
+        0.00010361400018155109,
+        0.00010420499984320486,
+        0.00010371400003350573,
+        0.00010282299990649335,
+        0.00012021800012007589,
+        0.0001100429999496555,
+        0.00017690300046524499,
+        0.00015636199987056898,
+        0.00011093400007666787,
+        0.00010617799944157014,
+        0.00010371400003350573,
+        0.00010458599990670336,
+        0.00010358399958931841,
+        0.00010300299982191063,
+        0.00010273199950461276,
+        0.00010396400011813967,
+        0.00012064899965480436,
+        0.00010466500043548876,
+        0.0001027429998430307,
+        0.00010299299992766464,
+        0.00010287299937772332,
+        0.00010340400058339583,
+        0.00010250200011796551,
+        0.00010392500007583294,
+        0.00010432500039314618,
+        0.00011919699954887619,
+        0.00010464500064699678,
+        0.00010421499973745085,
+        0.00010312299946235726,
+        0.00010318400018149987,
+        0.00010270199982187478,
+        0.00010340399967390113,
+        0.00010768999982246896,
+        0.00010383399967395235,
+        0.00011819600058515789,
+        0.00010755000039353035,
+        0.00010286300039297203,
+        0.0001020520003294223,
+        0.00010276200009684544,
+        0.00010301200018147938,
+        0.00010347399984311778,
+        0.00010330400073144119,
+        0.00016412300010415493,
+        0.0001634030004424858,
+        0.00011144600011903094,
+        0.00010443500013934681,
+        0.00010512600056244992,
+        0.00010340399967390113,
+        0.00010307299999112729,
+        0.00010532699980103644,
+        0.0001037640004142304,
+        0.00010302300051989732,
+        0.00012063900067005306,
+        0.00010533699969528243,
+        0.00010311300047760596,
+        0.00010257299982185941,
+        0.00010294299954693997,
+        0.00010543699954723706,
+        0.00010261199986416614,
+        0.00010208200001216028,
+        0.00010462499994901009,
+        0.00010187099996983306,
+        0.00011967800037382403,
+        0.00010417500016046688,
+        0.00010109000049851602,
+        0.00010203100009675836,
+        0.00010319400007574586,
+        0.00010231199939880753,
+        0.0001037439997162437,
+        0.00023635100023966515,
+        0.00016184000014618505,
+        0.00011257700043643126,
+        0.0001044450000335928,
+        0.00010456500058353413,
+        0.00010387399925093632,
+        0.0002933149999080342,
+        0.00028601499980140943,
+        0.00019031299962080084,
+        0.00012027800039504655,
+        0.00010716900033003185,
+        0.00018507500044506742,
+        0.00011781500052165939,
+        0.00010922199999185978,
+        0.00014031899991095997,
+        0.00010867199944186723,
+        0.00010366400056227576,
+        0.00010309300068911398,
+        0.00010350299999117851,
+        0.00010202099929301767,
+        0.00010605700026644627,
+        0.00010292300066794269,
+        0.00010261300030833809,
+        0.00012122999942221213,
+        0.00036864700086880475,
+        0.00012067900024703704,
+        0.000106707999293576
+      ],
+      "criacao_s": 0.2150823379997746,
+      "disco": 1032192,
+      "rss_kib": 21632,
+      "repeticao": 3
+    },
+    {
+      "politica": "v76",
+      "tempos_s": [
+        0.0008992550001494237,
+        0.0004114009998374968,
+        0.0003410259996599052,
+        0.0003561490002539358,
+        0.0003391840000404045,
+        0.00032013500003813533,
+        0.0003582619992812397,
+        0.00034659500033740187,
+        0.0003196540001226822,
+        0.0003381829992576968,
+        0.0005793000000267057,
+        0.0004839190005441196,
+        0.0003428190002523479,
+        0.00032131700027093757,
+        0.0003411860006963252,
+        0.00031241400029102806,
+        0.00030956899990997044,
+        0.0003376909999133204,
+        0.00030914999933884246,
+        0.0003053740001632832,
+        0.00032678499974281294,
+        0.0004002149998996174,
+        0.0003730139997060178,
+        0.0003728339997906005,
+        0.0003173020004396676,
+        0.0003090390000579646,
+        0.00034293899989279453,
+        0.00030892900031176396,
+        0.0003034900000784546,
+        0.0004534539993983344,
+        0.0003480970008240547,
+        0.0003581410001061158,
+        0.0003328339998915908,
+        0.0003101800002696109,
+        0.00047666800037404755,
+        0.0003337860007377458,
+        0.00034345999938523164,
+        0.0003404260005481774,
+        0.00031436700010090135,
+        0.0003075559998251265,
+        0.00033957400046347175,
+        0.0003129349997834652,
+        0.0003099109999311622,
+        0.0003319429997645784,
+        0.00031912400027067633,
+        0.00030880899976182263,
+        0.0003618770006141858,
+        0.0003157190003548749,
+        0.000305973999275011,
+        0.0003256430009059841,
+        0.00031120199946599314,
+        0.00030171800062817056,
+        0.00032954900052573066,
+        0.000319194000439893,
+        0.00030747600067115854,
+        0.0003217780003978987,
+        0.00031383600071421824,
+        0.00030434200016316026,
+        0.00032868800008145627,
+        0.0003379720001248643,
+        0.00030884799980412936,
+        0.00030317999971885,
+        0.00032916799955273746,
+        0.00030433199935941957,
+        0.0006108469997343491,
+        0.000360355000339041,
+        0.00032298000041919295,
+        0.000353644999449898,
+        0.00032612500035611447,
+        0.0003410260005693999,
+        0.00043120000009366777,
+        0.0003512920002322062,
+        0.0003544370001691277,
+        0.0003321229996799957,
+        0.00031396600024891086,
+        0.0003062450005018036,
+        0.0003305509999336209,
+        0.00031127300007938175,
+        0.0003057140002056258,
+        0.0003308710001874715,
+        0.0003051029998459853,
+        0.000361346000318008,
+        0.00034250800035806606,
+        0.00030784699993091635,
+        0.00030309999965538736,
+        0.00032763600029284135,
+        0.00030477299969788874,
+        0.0003019480000148178,
+        0.0003211370003555203,
+        0.00030993000018497696,
+        0.0003021079992322484,
+        0.0003155679996780236,
+        0.00031104199933906784,
+        0.00041170199983753264,
+        0.0005213839995121816,
+        0.0003372310002305312,
+        0.0003140459994028788,
+        0.0003681070002130582,
+        0.0003141269999105134,
+        0.0003087580007559154,
+        0.00034501200025260914,
+        0.0003130850000161445,
+        0.00030813700050202897,
+        0.000330300999848987,
+        0.0004030780000903178,
+        0.00039356399975076783,
+        0.0004797729998244904,
+        0.0003301700007796171,
+        0.0003642899991973536,
+        0.0003206270002920064,
+        0.00031227399995259475,
+        0.00033689999963826267,
+        0.0003145970003970433,
+        0.0003053340005862992,
+        0.00032896899938350543,
+        0.0003831789999821922,
+        0.00037276399962138385,
+        0.0003675959997053724,
+        0.00031710999974166043,
+        0.00030830700052320026,
+        0.0003336850004416192,
+        0.000308127000607783,
+        0.0003053840000575292,
+        0.00032880899925658014,
+        0.0005568369997490663,
+        0.0004061330000695307,
+        0.00034148699978686636,
+        0.00034555300044303294,
+        0.0003568799993445282
+      ],
+      "criacao_s": 0.15090288999999757,
+      "disco": 1032192,
+      "rss_kib": 21676,
+      "repeticao": 3
+    }
+  ]
+}

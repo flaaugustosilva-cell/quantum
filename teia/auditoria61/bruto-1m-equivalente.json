@@ -1,0 +1,4855 @@
+{
+  "nos": 1000000,
+  "arestas_ativacao": 4000000,
+  "banco_bytes": 376791040,
+  "modos": {
+    "v50-c1": {
+      "amostras": [
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 14700518647,
+          "cpu_ns": 14352359225,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 84422103,
+          "cpu_ns": 84470105,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 81480002,
+          "cpu_ns": 78176461,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 77081420,
+          "cpu_ns": 77086738,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 88994280,
+          "cpu_ns": 88998435,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 101325023,
+          "cpu_ns": 93612897,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 99385069,
+          "cpu_ns": 95207382,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 95580203,
+          "cpu_ns": 95056394,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 95083310,
+          "cpu_ns": 94713339,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 100250340,
+          "cpu_ns": 99936926,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 110349844,
+          "cpu_ns": 103631459,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 102538737,
+          "cpu_ns": 98815979,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        }
+      ],
+      "pico_rss_bytes": 39452672,
+      "vm_inicial_bytes": 14622720,
+      "ru_maxrss_bytes": 39452672,
+      "carga_snapshot_bytes": 20250004
+    },
+    "v50-c4": {
+      "amostras": [
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 15895214717,
+          "cpu_ns": 15470476822,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 50606883,
+          "cpu_ns": 61389635,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 57249725,
+          "cpu_ns": 60113578,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 43385446,
+          "cpu_ns": 49344616,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 41776881,
+          "cpu_ns": 47061171,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 59777561,
+          "cpu_ns": 70961322,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 131380441,
+          "cpu_ns": 153887828,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 61494948,
+          "cpu_ns": 72564002,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 39656204,
+          "cpu_ns": 54870107,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 57659181,
+          "cpu_ns": 54514911,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 30281462,
+          "cpu_ns": 60329410,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 44728113,
+          "cpu_ns": 60317707,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": null
+        }
+      ],
+      "pico_rss_bytes": 39452672,
+      "vm_inicial_bytes": 14626816,
+      "ru_maxrss_bytes": 39452672,
+      "carga_snapshot_bytes": 20250004
+    },
+    "v61": {
+      "amostras": [
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 1182205,
+          "cpu_ns": 1181921,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 635534,
+          "cpu_ns": 637224,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 476604,
+          "cpu_ns": 472577,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 396506,
+          "cpu_ns": 397797,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 376418,
+          "cpu_ns": 377393,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 412209,
+          "cpu_ns": 413455,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 349898,
+          "cpu_ns": 350821,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 335152,
+          "cpu_ns": 335821,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 933103,
+          "cpu_ns": 934582,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 403906,
+          "cpu_ns": 405338,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 341756,
+          "cpu_ns": 342512,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        },
+        {
+          "pergunta": "no1 possui no2 e no2 influencia no1 e no14 influencia no1 e no98 inibe no1?",
+          "parede_ns": 385259,
+          "cpu_ns": 386216,
+          "semantica": {
+            "valor": 1,
+            "grupos": [
+              [
+                {
+                  "pergunta": "no1 possui no2?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no1",
+                      "possui",
+                      "no2",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no2 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no2",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no14 influencia no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no14",
+                      "influencia",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                },
+                {
+                  "pergunta": "no98 inibe no1?",
+                  "interpretacao": null,
+                  "mensagem": {
+                    "proposicao": [
+                      "no98",
+                      "inibe",
+                      "no1",
+                      1
+                    ],
+                    "estado": "confirmado localmente",
+                    "valor": 1,
+                    "origem": "registro",
+                    "alegacoes": {
+                      "favoraveis": 0,
+                      "contrarias": 0
+                    },
+                    "fontes": [],
+                    "total_fontes": 0
+                  }
+                }
+              ]
+            ],
+            "hipotetica": false
+          },
+          "contexto": [
+            [
+              "no1000000",
+              3
+            ],
+            [
+              "no999989",
+              3
+            ],
+            [
+              "no999988",
+              3
+            ],
+            [
+              "no999987",
+              3
+            ],
+            [
+              "no999887",
+              3
+            ],
+            [
+              "no999886",
+              3
+            ],
+            [
+              "no999874",
+              3
+            ],
+            [
+              "no999803",
+              3
+            ]
+          ],
+          "truncado": false,
+          "sessao_interrompida": false,
+          "arestas_examinadas": 72
+        }
+      ],
+      "pico_rss_bytes": 15605760,
+      "vm_inicial_bytes": 14630912,
+      "ru_maxrss_bytes": 18481152,
+      "carga_snapshot_bytes": null
+    }
+  }
+}

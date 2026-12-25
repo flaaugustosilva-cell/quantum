@@ -1,0 +1,3842 @@
+{
+  "semente": 61027,
+  "transferencia": {
+    "metricas": {
+      "tp": 12,
+      "fp": 12,
+      "fn": 12,
+      "precisao": 0.5,
+      "revocacao": 0.5,
+      "f1": 0.5
+    },
+    "casos": [
+      {
+        "dominio": [
+          "elemento0v0",
+          "elemento0v1",
+          "elemento0v2",
+          "elemento0v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento0v0",
+            "inibe",
+            "elemento0v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento0v0",
+          "conduto": "elemento0v1",
+          "emissor": "elemento0v2",
+          "aferidor": "elemento0v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento1v0",
+          "elemento1v1",
+          "elemento1v2",
+          "elemento1v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento1v0",
+            "inibe",
+            "elemento1v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento2v0",
+          "elemento2v1",
+          "elemento2v2",
+          "elemento2v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento2v0",
+            "inibe",
+            "elemento2v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento3v0",
+          "elemento3v1",
+          "elemento3v2",
+          "elemento3v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento3v0",
+            "inibe",
+            "elemento3v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento3v0",
+            "inibe",
+            "elemento3v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento3v0",
+          "conduto": "elemento3v1",
+          "emissor": "elemento3v2",
+          "aferidor": "elemento3v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento4v0",
+          "elemento4v1",
+          "elemento4v2",
+          "elemento4v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento5v0",
+          "elemento5v1",
+          "elemento5v2",
+          "elemento5v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento5v0",
+            "inibe",
+            "elemento5v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento5v0",
+            "inibe",
+            "elemento5v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento5v0",
+          "conduto": "elemento5v1",
+          "emissor": "elemento5v2",
+          "aferidor": "elemento5v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento6v0",
+          "elemento6v1",
+          "elemento6v2",
+          "elemento6v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento6v0",
+            "inibe",
+            "elemento6v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento6v0",
+          "conduto": "elemento6v1",
+          "emissor": "elemento6v2",
+          "aferidor": "elemento6v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento7v0",
+          "elemento7v1",
+          "elemento7v2",
+          "elemento7v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento7v0",
+            "inibe",
+            "elemento7v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento8v0",
+          "elemento8v1",
+          "elemento8v2",
+          "elemento8v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento8v0",
+            "inibe",
+            "elemento8v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento9v0",
+          "elemento9v1",
+          "elemento9v2",
+          "elemento9v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento9v0",
+            "inibe",
+            "elemento9v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento9v0",
+          "conduto": "elemento9v1",
+          "emissor": "elemento9v2",
+          "aferidor": "elemento9v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento10v0",
+          "elemento10v1",
+          "elemento10v2",
+          "elemento10v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento11v0",
+          "elemento11v1",
+          "elemento11v2",
+          "elemento11v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento11v0",
+            "inibe",
+            "elemento11v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento11v0",
+            "inibe",
+            "elemento11v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento11v0",
+          "conduto": "elemento11v1",
+          "emissor": "elemento11v2",
+          "aferidor": "elemento11v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento12v0",
+          "elemento12v1",
+          "elemento12v2",
+          "elemento12v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento12v0",
+            "inibe",
+            "elemento12v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento13v0",
+          "elemento13v1",
+          "elemento13v2",
+          "elemento13v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento13v0",
+            "inibe",
+            "elemento13v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento13v0",
+          "conduto": "elemento13v1",
+          "emissor": "elemento13v2",
+          "aferidor": "elemento13v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento14v0",
+          "elemento14v1",
+          "elemento14v2",
+          "elemento14v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento14v0",
+            "inibe",
+            "elemento14v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento14v0",
+          "conduto": "elemento14v1",
+          "emissor": "elemento14v2",
+          "aferidor": "elemento14v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento15v0",
+          "elemento15v1",
+          "elemento15v2",
+          "elemento15v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento15v0",
+            "inibe",
+            "elemento15v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento15v0",
+          "conduto": "elemento15v1",
+          "emissor": "elemento15v2",
+          "aferidor": "elemento15v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento16v0",
+          "elemento16v1",
+          "elemento16v2",
+          "elemento16v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento16v0",
+            "inibe",
+            "elemento16v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento16v0",
+            "inibe",
+            "elemento16v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento16v0",
+          "conduto": "elemento16v1",
+          "emissor": "elemento16v2",
+          "aferidor": "elemento16v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento17v0",
+          "elemento17v1",
+          "elemento17v2",
+          "elemento17v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento17v0",
+            "inibe",
+            "elemento17v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento18v0",
+          "elemento18v1",
+          "elemento18v2",
+          "elemento18v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento19v0",
+          "elemento19v1",
+          "elemento19v2",
+          "elemento19v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento19v0",
+            "inibe",
+            "elemento19v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento19v0",
+            "inibe",
+            "elemento19v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento19v0",
+          "conduto": "elemento19v1",
+          "emissor": "elemento19v2",
+          "aferidor": "elemento19v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento20v0",
+          "elemento20v1",
+          "elemento20v2",
+          "elemento20v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento20v0",
+            "inibe",
+            "elemento20v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento20v0",
+          "conduto": "elemento20v1",
+          "emissor": "elemento20v2",
+          "aferidor": "elemento20v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento21v0",
+          "elemento21v1",
+          "elemento21v2",
+          "elemento21v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento21v0",
+            "inibe",
+            "elemento21v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento21v0",
+            "inibe",
+            "elemento21v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento21v0",
+          "conduto": "elemento21v1",
+          "emissor": "elemento21v2",
+          "aferidor": "elemento21v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento22v0",
+          "elemento22v1",
+          "elemento22v2",
+          "elemento22v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento22v0",
+            "inibe",
+            "elemento22v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento23v0",
+          "elemento23v1",
+          "elemento23v2",
+          "elemento23v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento23v0",
+            "inibe",
+            "elemento23v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento23v0",
+          "conduto": "elemento23v1",
+          "emissor": "elemento23v2",
+          "aferidor": "elemento23v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento24v0",
+          "elemento24v1",
+          "elemento24v2",
+          "elemento24v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento24v0",
+            "inibe",
+            "elemento24v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento25v0",
+          "elemento25v1",
+          "elemento25v2",
+          "elemento25v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento25v0",
+            "inibe",
+            "elemento25v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento25v0",
+          "conduto": "elemento25v1",
+          "emissor": "elemento25v2",
+          "aferidor": "elemento25v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento26v0",
+          "elemento26v1",
+          "elemento26v2",
+          "elemento26v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento27v0",
+          "elemento27v1",
+          "elemento27v2",
+          "elemento27v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento27v0",
+            "inibe",
+            "elemento27v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento27v0",
+            "inibe",
+            "elemento27v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento27v0",
+          "conduto": "elemento27v1",
+          "emissor": "elemento27v2",
+          "aferidor": "elemento27v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento28v0",
+          "elemento28v1",
+          "elemento28v2",
+          "elemento28v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento28v0",
+            "inibe",
+            "elemento28v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento29v0",
+          "elemento29v1",
+          "elemento29v2",
+          "elemento29v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento29v0",
+            "inibe",
+            "elemento29v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento29v0",
+          "conduto": "elemento29v1",
+          "emissor": "elemento29v2",
+          "aferidor": "elemento29v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento30v0",
+          "elemento30v1",
+          "elemento30v2",
+          "elemento30v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento31v0",
+          "elemento31v1",
+          "elemento31v2",
+          "elemento31v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento32v0",
+          "elemento32v1",
+          "elemento32v2",
+          "elemento32v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento32v0",
+            "inibe",
+            "elemento32v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento32v0",
+          "conduto": "elemento32v1",
+          "emissor": "elemento32v2",
+          "aferidor": "elemento32v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento33v0",
+          "elemento33v1",
+          "elemento33v2",
+          "elemento33v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento33v0",
+            "inibe",
+            "elemento33v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento33v0",
+            "inibe",
+            "elemento33v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento33v0",
+          "conduto": "elemento33v1",
+          "emissor": "elemento33v2",
+          "aferidor": "elemento33v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento34v0",
+          "elemento34v1",
+          "elemento34v2",
+          "elemento34v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento34v0",
+            "inibe",
+            "elemento34v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento34v0",
+            "inibe",
+            "elemento34v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento34v0",
+          "conduto": "elemento34v1",
+          "emissor": "elemento34v2",
+          "aferidor": "elemento34v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento35v0",
+          "elemento35v1",
+          "elemento35v2",
+          "elemento35v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento36v0",
+          "elemento36v1",
+          "elemento36v2",
+          "elemento36v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento37v0",
+          "elemento37v1",
+          "elemento37v2",
+          "elemento37v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento38v0",
+          "elemento38v1",
+          "elemento38v2",
+          "elemento38v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento38v0",
+            "inibe",
+            "elemento38v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento38v0",
+            "inibe",
+            "elemento38v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento38v0",
+          "conduto": "elemento38v1",
+          "emissor": "elemento38v2",
+          "aferidor": "elemento38v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento39v0",
+          "elemento39v1",
+          "elemento39v2",
+          "elemento39v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento39v0",
+            "inibe",
+            "elemento39v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento40v0",
+          "elemento40v1",
+          "elemento40v2",
+          "elemento40v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento40v0",
+            "inibe",
+            "elemento40v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento40v0",
+            "inibe",
+            "elemento40v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento40v0",
+          "conduto": "elemento40v1",
+          "emissor": "elemento40v2",
+          "aferidor": "elemento40v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento41v0",
+          "elemento41v1",
+          "elemento41v2",
+          "elemento41v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento42v0",
+          "elemento42v1",
+          "elemento42v2",
+          "elemento42v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [],
+        "propostas": [
+          [
+            "elemento42v0",
+            "inibe",
+            "elemento42v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento42v0",
+          "conduto": "elemento42v1",
+          "emissor": "elemento42v2",
+          "aferidor": "elemento42v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento43v0",
+          "elemento43v1",
+          "elemento43v2",
+          "elemento43v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento44v0",
+          "elemento44v1",
+          "elemento44v2",
+          "elemento44v3"
+        ],
+        "estrutura": "igual",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento44v0",
+            "inibe",
+            "elemento44v3",
+            1
+          ]
+        ],
+        "propostas": [
+          [
+            "elemento44v0",
+            "inibe",
+            "elemento44v3",
+            1
+          ]
+        ],
+        "mapa": {
+          "coletor": "elemento44v0",
+          "conduto": "elemento44v1",
+          "emissor": "elemento44v2",
+          "aferidor": "elemento44v3"
+        }
+      },
+      {
+        "dominio": [
+          "elemento45v0",
+          "elemento45v1",
+          "elemento45v2",
+          "elemento45v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento45v0",
+            "inibe",
+            "elemento45v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento46v0",
+          "elemento46v1",
+          "elemento46v2",
+          "elemento46v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "alternativo",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [],
+        "propostas": [],
+        "mapa": {}
+      },
+      {
+        "dominio": [
+          "elemento47v0",
+          "elemento47v1",
+          "elemento47v2",
+          "elemento47v3"
+        ],
+        "estrutura": "simetrica",
+        "mecanismo": "compatível",
+        "arestas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "referencia": [
+          [
+            "elemento47v0",
+            "inibe",
+            "elemento47v3",
+            1
+          ]
+        ],
+        "propostas": [],
+        "mapa": {}
+      }
+    ]
+  },
+  "conceitos": {
+    "metricas": {
+      "tp": 8,
+      "fp": 8,
+      "fn": 0,
+      "precisao": 0.5,
+      "revocacao": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "referencia": [
+      [
+        "forma0",
+        "textura0"
+      ],
+      [
+        "forma1",
+        "textura1"
+      ],
+      [
+        "forma2",
+        "textura2"
+      ],
+      [
+        "forma3",
+        "textura3"
+      ],
+      [
+        "forma4",
+        "textura4"
+      ],
+      [
+        "forma5",
+        "textura5"
+      ],
+      [
+        "forma6",
+        "textura6"
+      ],
+      [
+        "forma7",
+        "textura7"
+      ]
+    ],
+    "propostas": {
+      "conceitos": [
+        {
+          "atributos": [
+            "código3",
+            "selo3"
+          ],
+          "suporte": 31,
+          "exemplos": [
+            "amostra1",
+            "amostra13",
+            "amostra16",
+            "amostra17",
+            "amostra18",
+            "amostra21",
+            "amostra22",
+            "amostra26"
+          ]
+        },
+        {
+          "atributos": [
+            "código2",
+            "selo2"
+          ],
+          "suporte": 24,
+          "exemplos": [
+            "amostra10",
+            "amostra20",
+            "amostra24",
+            "amostra29",
+            "amostra37",
+            "amostra42",
+            "amostra48",
+            "amostra49"
+          ]
+        },
+        {
+          "atributos": [
+            "código1",
+            "selo1"
+          ],
+          "suporte": 22,
+          "exemplos": [
+            "amostra11",
+            "amostra12",
+            "amostra14",
+            "amostra2",
+            "amostra25",
+            "amostra30",
+            "amostra33",
+            "amostra38"
+          ]
+        },
+        {
+          "atributos": [
+            "código0",
+            "selo0"
+          ],
+          "suporte": 19,
+          "exemplos": [
+            "amostra0",
+            "amostra15",
+            "amostra19",
+            "amostra23",
+            "amostra27",
+            "amostra32",
+            "amostra4",
+            "amostra44"
+          ]
+        },
+        {
+          "atributos": [
+            "forma4",
+            "textura4"
+          ],
+          "suporte": 11,
+          "exemplos": [
+            "amostra12",
+            "amostra20",
+            "amostra28",
+            "amostra36",
+            "amostra4",
+            "amostra44",
+            "amostra52",
+            "amostra60"
+          ]
+        },
+        {
+          "atributos": [
+            "forma5",
+            "textura5"
+          ],
+          "suporte": 10,
+          "exemplos": [
+            "amostra13",
+            "amostra21",
+            "amostra29",
+            "amostra37",
+            "amostra45",
+            "amostra61",
+            "amostra69",
+            "amostra77"
+          ]
+        },
+        {
+          "atributos": [
+            "forma0",
+            "textura0"
+          ],
+          "suporte": 9,
+          "exemplos": [
+            "amostra16",
+            "amostra24",
+            "amostra32",
+            "amostra48",
+            "amostra56",
+            "amostra64",
+            "amostra72",
+            "amostra8"
+          ]
+        },
+        {
+          "atributos": [
+            "forma1",
+            "textura1"
+          ],
+          "suporte": 9,
+          "exemplos": [
+            "amostra1",
+            "amostra25",
+            "amostra41",
+            "amostra49",
+            "amostra57",
+            "amostra73",
+            "amostra81",
+            "amostra89"
+          ]
+        },
+        {
+          "atributos": [
+            "forma2",
+            "textura2"
+          ],
+          "suporte": 9,
+          "exemplos": [
+            "amostra10",
+            "amostra18",
+            "amostra2",
+            "amostra26",
+            "amostra34",
+            "amostra42",
+            "amostra58",
+            "amostra74"
+          ]
+        },
+        {
+          "atributos": [
+            "forma6",
+            "textura6"
+          ],
+          "suporte": 9,
+          "exemplos": [
+            "amostra14",
+            "amostra22",
+            "amostra30",
+            "amostra38",
+            "amostra6",
+            "amostra62",
+            "amostra78",
+            "amostra86"
+          ]
+        },
+        {
+          "atributos": [
+            "forma7",
+            "textura7"
+          ],
+          "suporte": 8,
+          "exemplos": [
+            "amostra31",
+            "amostra47",
+            "amostra55",
+            "amostra63",
+            "amostra7",
+            "amostra71",
+            "amostra87",
+            "amostra95"
+          ]
+        },
+        {
+          "atributos": [
+            "forma3",
+            "textura3"
+          ],
+          "suporte": 7,
+          "exemplos": [
+            "amostra27",
+            "amostra3",
+            "amostra35",
+            "amostra51",
+            "amostra75",
+            "amostra83",
+            "amostra91"
+          ]
+        },
+        {
+          "atributos": [
+            "código1",
+            "forma6"
+          ],
+          "suporte": 6,
+          "exemplos": [
+            "amostra14",
+            "amostra30",
+            "amostra38",
+            "amostra54",
+            "amostra70",
+            "amostra94"
+          ]
+        },
+        {
+          "atributos": [
+            "código2",
+            "textura0"
+          ],
+          "suporte": 6,
+          "exemplos": [
+            "amostra24",
+            "amostra48",
+            "amostra56",
+            "amostra72",
+            "amostra80",
+            "amostra88"
+          ]
+        },
+        {
+          "atributos": [
+            "código3",
+            "forma7"
+          ],
+          "suporte": 6,
+          "exemplos": [
+            "amostra31",
+            "amostra47",
+            "amostra55",
+            "amostra63",
+            "amostra71",
+            "amostra79"
+          ]
+        },
+        {
+          "atributos": [
+            "forma6",
+            "selo1"
+          ],
+          "suporte": 6,
+          "exemplos": [
+            "amostra14",
+            "amostra30",
+            "amostra38",
+            "amostra54",
+            "amostra70",
+            "amostra94"
+          ]
+        }
+      ],
+      "truncado": false
+    },
+    "perfis": [
+      {
+        "entidade": "amostra0",
+        "familia": 0,
+        "lote": 0,
+        "atributos_observados": [
+          "forma0",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra1",
+        "familia": 1,
+        "lote": 3,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra2",
+        "familia": 2,
+        "lote": 1,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra3",
+        "familia": 3,
+        "lote": 3,
+        "atributos_observados": [
+          "forma3",
+          "textura3",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra4",
+        "familia": 4,
+        "lote": 0,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra5",
+        "familia": 5,
+        "lote": 0,
+        "atributos_observados": [
+          "forma5",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra6",
+        "familia": 6,
+        "lote": 2,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra7",
+        "familia": 7,
+        "lote": 0,
+        "atributos_observados": [
+          "forma7",
+          "textura7",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra8",
+        "familia": 0,
+        "lote": 3,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra9",
+        "familia": 1,
+        "lote": 3,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra10",
+        "familia": 2,
+        "lote": 2,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra11",
+        "familia": 3,
+        "lote": 1,
+        "atributos_observados": [
+          "textura3",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra12",
+        "familia": 4,
+        "lote": 1,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra13",
+        "familia": 5,
+        "lote": 3,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra14",
+        "familia": 6,
+        "lote": 1,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra15",
+        "familia": 7,
+        "lote": 0,
+        "atributos_observados": [
+          "forma7",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra16",
+        "familia": 0,
+        "lote": 3,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra17",
+        "familia": 1,
+        "lote": 3,
+        "atributos_observados": [
+          "forma1",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra18",
+        "familia": 2,
+        "lote": 3,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra19",
+        "familia": 3,
+        "lote": 0,
+        "atributos_observados": [
+          "forma3",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra20",
+        "familia": 4,
+        "lote": 2,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra21",
+        "familia": 5,
+        "lote": 3,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra22",
+        "familia": 6,
+        "lote": 3,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra23",
+        "familia": 7,
+        "lote": 0,
+        "atributos_observados": [
+          "forma7",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra24",
+        "familia": 0,
+        "lote": 2,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra25",
+        "familia": 1,
+        "lote": 1,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra26",
+        "familia": 2,
+        "lote": 3,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra27",
+        "familia": 3,
+        "lote": 0,
+        "atributos_observados": [
+          "forma3",
+          "textura3",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra28",
+        "familia": 4,
+        "lote": 3,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra29",
+        "familia": 5,
+        "lote": 2,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra30",
+        "familia": 6,
+        "lote": 1,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra31",
+        "familia": 7,
+        "lote": 3,
+        "atributos_observados": [
+          "forma7",
+          "textura7",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra32",
+        "familia": 0,
+        "lote": 0,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra33",
+        "familia": 1,
+        "lote": 1,
+        "atributos_observados": [
+          "textura1",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra34",
+        "familia": 2,
+        "lote": 3,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra35",
+        "familia": 3,
+        "lote": 3,
+        "atributos_observados": [
+          "forma3",
+          "textura3",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra36",
+        "familia": 4,
+        "lote": 3,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra37",
+        "familia": 5,
+        "lote": 2,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra38",
+        "familia": 6,
+        "lote": 1,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra39",
+        "familia": 7,
+        "lote": 1,
+        "atributos_observados": [
+          "textura7",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra40",
+        "familia": 0,
+        "lote": 3,
+        "atributos_observados": [
+          "textura0",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra41",
+        "familia": 1,
+        "lote": 3,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra42",
+        "familia": 2,
+        "lote": 2,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra43",
+        "familia": 3,
+        "lote": 1,
+        "atributos_observados": [
+          "forma3",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra44",
+        "familia": 4,
+        "lote": 0,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra45",
+        "familia": 5,
+        "lote": 1,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra46",
+        "familia": 6,
+        "lote": 0,
+        "atributos_observados": [
+          "textura6",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra47",
+        "familia": 7,
+        "lote": 3,
+        "atributos_observados": [
+          "forma7",
+          "textura7",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra48",
+        "familia": 0,
+        "lote": 2,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra49",
+        "familia": 1,
+        "lote": 2,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra50",
+        "familia": 2,
+        "lote": 1,
+        "atributos_observados": [
+          "textura2",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra51",
+        "familia": 3,
+        "lote": 1,
+        "atributos_observados": [
+          "forma3",
+          "textura3",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra52",
+        "familia": 4,
+        "lote": 0,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra53",
+        "familia": 5,
+        "lote": 1,
+        "atributos_observados": [
+          "textura5",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra54",
+        "familia": 6,
+        "lote": 1,
+        "atributos_observados": [
+          "forma6",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra55",
+        "familia": 7,
+        "lote": 3,
+        "atributos_observados": [
+          "forma7",
+          "textura7",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra56",
+        "familia": 0,
+        "lote": 2,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra57",
+        "familia": 1,
+        "lote": 3,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra58",
+        "familia": 2,
+        "lote": 1,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra59",
+        "familia": 3,
+        "lote": 3,
+        "atributos_observados": [
+          "textura3",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra60",
+        "familia": 4,
+        "lote": 2,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra61",
+        "familia": 5,
+        "lote": 1,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra62",
+        "familia": 6,
+        "lote": 3,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra63",
+        "familia": 7,
+        "lote": 3,
+        "atributos_observados": [
+          "forma7",
+          "textura7",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra64",
+        "familia": 0,
+        "lote": 1,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra65",
+        "familia": 1,
+        "lote": 2,
+        "atributos_observados": [
+          "forma1",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra66",
+        "familia": 2,
+        "lote": 0,
+        "atributos_observados": [
+          "forma2",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra67",
+        "familia": 3,
+        "lote": 2,
+        "atributos_observados": [
+          "forma3",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra68",
+        "familia": 4,
+        "lote": 3,
+        "atributos_observados": [
+          "forma4",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra69",
+        "familia": 5,
+        "lote": 3,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra70",
+        "familia": 6,
+        "lote": 1,
+        "atributos_observados": [
+          "forma6",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra71",
+        "familia": 7,
+        "lote": 3,
+        "atributos_observados": [
+          "forma7",
+          "textura7",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra72",
+        "familia": 0,
+        "lote": 2,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra73",
+        "familia": 1,
+        "lote": 0,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra74",
+        "familia": 2,
+        "lote": 3,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra75",
+        "familia": 3,
+        "lote": 1,
+        "atributos_observados": [
+          "forma3",
+          "textura3",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra76",
+        "familia": 4,
+        "lote": 2,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra77",
+        "familia": 5,
+        "lote": 3,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra78",
+        "familia": 6,
+        "lote": 0,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra79",
+        "familia": 7,
+        "lote": 3,
+        "atributos_observados": [
+          "forma7",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra80",
+        "familia": 0,
+        "lote": 2,
+        "atributos_observados": [
+          "textura0",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra81",
+        "familia": 1,
+        "lote": 0,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra82",
+        "familia": 2,
+        "lote": 2,
+        "atributos_observados": [
+          "forma2",
+          "textura2",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra83",
+        "familia": 3,
+        "lote": 2,
+        "atributos_observados": [
+          "forma3",
+          "textura3",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra84",
+        "familia": 4,
+        "lote": 2,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra85",
+        "familia": 5,
+        "lote": 1,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra86",
+        "familia": 6,
+        "lote": 3,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código3",
+          "selo3"
+        ]
+      },
+      {
+        "entidade": "amostra87",
+        "familia": 7,
+        "lote": 2,
+        "atributos_observados": [
+          "forma7",
+          "textura7",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra88",
+        "familia": 0,
+        "lote": 2,
+        "atributos_observados": [
+          "forma0",
+          "textura0",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra89",
+        "familia": 1,
+        "lote": 0,
+        "atributos_observados": [
+          "forma1",
+          "textura1",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra90",
+        "familia": 2,
+        "lote": 2,
+        "atributos_observados": [
+          "forma2",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra91",
+        "familia": 3,
+        "lote": 2,
+        "atributos_observados": [
+          "forma3",
+          "textura3",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra92",
+        "familia": 4,
+        "lote": 0,
+        "atributos_observados": [
+          "forma4",
+          "textura4",
+          "código0",
+          "selo0"
+        ]
+      },
+      {
+        "entidade": "amostra93",
+        "familia": 5,
+        "lote": 2,
+        "atributos_observados": [
+          "forma5",
+          "textura5",
+          "código2",
+          "selo2"
+        ]
+      },
+      {
+        "entidade": "amostra94",
+        "familia": 6,
+        "lote": 1,
+        "atributos_observados": [
+          "forma6",
+          "textura6",
+          "código1",
+          "selo1"
+        ]
+      },
+      {
+        "entidade": "amostra95",
+        "familia": 7,
+        "lote": 0,
+        "atributos_observados": [
+          "forma7",
+          "textura7",
+          "código0",
+          "selo0"
+        ]
+      }
+    ],
+    "fp": [
+      [
+        "código0",
+        "selo0"
+      ],
+      [
+        "código1",
+        "forma6"
+      ],
+      [
+        "código1",
+        "selo1"
+      ],
+      [
+        "código2",
+        "selo2"
+      ],
+      [
+        "código2",
+        "textura0"
+      ],
+      [
+        "código3",
+        "forma7"
+      ],
+      [
+        "código3",
+        "selo3"
+      ],
+      [
+        "forma6",
+        "selo1"
+      ]
+    ],
+    "fn": []
+  },
+  "profundidade": [
+    {
+      "rodadas": 1,
+      "oraculo": [
+        [
+          "no1",
+          2
+        ]
+      ],
+      "v50": [
+        [
+          "no1",
+          2
+        ]
+      ],
+      "v61": [
+        [
+          "no1",
+          2
+        ]
+      ]
+    },
+    {
+      "rodadas": 2,
+      "oraculo": [
+        [
+          "no1",
+          3
+        ],
+        [
+          "no2",
+          1
+        ]
+      ],
+      "v50": [
+        [
+          "no1",
+          3
+        ],
+        [
+          "no2",
+          1
+        ]
+      ],
+      "v61": [
+        [
+          "no1",
+          3
+        ],
+        [
+          "no2",
+          1
+        ]
+      ]
+    },
+    {
+      "rodadas": 4,
+      "oraculo": [
+        [
+          "no2",
+          3
+        ],
+        [
+          "no3",
+          2
+        ],
+        [
+          "no1",
+          2
+        ]
+      ],
+      "v50": [
+        [
+          "no2",
+          3
+        ],
+        [
+          "no3",
+          2
+        ],
+        [
+          "no1",
+          2
+        ]
+      ],
+      "v61": [
+        [
+          "no2",
+          3
+        ],
+        [
+          "no3",
+          2
+        ],
+        [
+          "no1",
+          2
+        ]
+      ]
+    },
+    {
+      "rodadas": 8,
+      "oraculo": [
+        [
+          "no5",
+          3
+        ],
+        [
+          "no4",
+          3
+        ],
+        [
+          "no3",
+          3
+        ],
+        [
+          "no6",
+          1
+        ],
+        [
+          "no2",
+          1
+        ]
+      ],
+      "v50": [
+        [
+          "no5",
+          3
+        ],
+        [
+          "no4",
+          3
+        ],
+        [
+          "no3",
+          3
+        ],
+        [
+          "no6",
+          1
+        ],
+        [
+          "no2",
+          1
+        ]
+      ],
+      "v61": [
+        [
+          "no5",
+          3
+        ],
+        [
+          "no4",
+          3
+        ],
+        [
+          "no3",
+          3
+        ],
+        [
+          "no6",
+          1
+        ],
+        [
+          "no2",
+          1
+        ]
+      ]
+    }
+  ],
+  "contexto": {
+    "perguntas": [
+      "ponte possui chave?",
+      "recife possui chave?",
+      "túnel possui chave?",
+      "ponte possui chave?"
+    ],
+    "modos": {
+      "v50-sessao": [
+        [
+          {
+            "conceito": "rota",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "lago",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 3
+          },
+          {
+            "conceito": "rota",
+            "ativacao": 2
+          },
+          {
+            "conceito": "areia",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "praça",
+            "ativacao": 3
+          },
+          {
+            "conceito": "areia",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 3
+          },
+          {
+            "conceito": "lago",
+            "ativacao": 2
+          },
+          {
+            "conceito": "jardim",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "jardim",
+            "ativacao": 3
+          },
+          {
+            "conceito": "areia",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 3
+          },
+          {
+            "conceito": "rota",
+            "ativacao": 3
+          },
+          {
+            "conceito": "praça",
+            "ativacao": 2
+          }
+        ]
+      ],
+      "v50-frio": [
+        [
+          {
+            "conceito": "rota",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "lago",
+            "ativacao": 3
+          },
+          {
+            "conceito": "areia",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "praça",
+            "ativacao": 3
+          },
+          {
+            "conceito": "jardim",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "rota",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 1
+          }
+        ]
+      ],
+      "v60": [
+        {
+          "evidencias": [
+            {
+              "origem": "ponte",
+              "relacao": "influencia",
+              "destino": "rota",
+              "ativacao": 3,
+              "peso": 1,
+              "rodada": 2
+            },
+            {
+              "origem": "rota",
+              "relacao": "influencia",
+              "destino": "abrigo",
+              "ativacao": 3,
+              "peso": 1,
+              "rodada": 2
+            }
+          ],
+          "truncado": false,
+          "arestas": 3
+        },
+        {
+          "evidencias": [
+            {
+              "origem": "recife",
+              "relacao": "influencia",
+              "destino": "lago",
+              "ativacao": 3,
+              "peso": 1,
+              "rodada": 2
+            },
+            {
+              "origem": "lago",
+              "relacao": "influencia",
+              "destino": "areia",
+              "ativacao": 3,
+              "peso": 1,
+              "rodada": 2
+            }
+          ],
+          "truncado": false,
+          "arestas": 3
+        },
+        {
+          "evidencias": [
+            {
+              "origem": "túnel",
+              "relacao": "influencia",
+              "destino": "praça",
+              "ativacao": 3,
+              "peso": 1,
+              "rodada": 2
+            },
+            {
+              "origem": "praça",
+              "relacao": "influencia",
+              "destino": "jardim",
+              "ativacao": 3,
+              "peso": 1,
+              "rodada": 2
+            }
+          ],
+          "truncado": false,
+          "arestas": 3
+        },
+        {
+          "evidencias": [
+            {
+              "origem": "ponte",
+              "relacao": "influencia",
+              "destino": "rota",
+              "ativacao": 3,
+              "peso": 1,
+              "rodada": 2
+            },
+            {
+              "origem": "rota",
+              "relacao": "influencia",
+              "destino": "abrigo",
+              "ativacao": 3,
+              "peso": 1,
+              "rodada": 2
+            }
+          ],
+          "truncado": false,
+          "arestas": 3
+        }
+      ],
+      "v61-sessao": [
+        [
+          {
+            "conceito": "rota",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "lago",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 3
+          },
+          {
+            "conceito": "rota",
+            "ativacao": 2
+          },
+          {
+            "conceito": "areia",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "praça",
+            "ativacao": 3
+          },
+          {
+            "conceito": "areia",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 3
+          },
+          {
+            "conceito": "lago",
+            "ativacao": 2
+          },
+          {
+            "conceito": "jardim",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "jardim",
+            "ativacao": 3
+          },
+          {
+            "conceito": "areia",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 3
+          },
+          {
+            "conceito": "rota",
+            "ativacao": 3
+          },
+          {
+            "conceito": "praça",
+            "ativacao": 2
+          }
+        ]
+      ],
+      "v61-frio": [
+        [
+          {
+            "conceito": "rota",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "lago",
+            "ativacao": 3
+          },
+          {
+            "conceito": "areia",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "praça",
+            "ativacao": 3
+          },
+          {
+            "conceito": "jardim",
+            "ativacao": 1
+          }
+        ],
+        [
+          {
+            "conceito": "rota",
+            "ativacao": 3
+          },
+          {
+            "conceito": "abrigo",
+            "ativacao": 1
+          }
+        ]
+      ]
+    }
+  }
+}

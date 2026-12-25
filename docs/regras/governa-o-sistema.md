@@ -16,6 +16,8 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 - `analise_nuvem.py` (a ferramenta `analisar_nuvem`: o que pode ir ao Ollama Cloud na análise de
   fontes, T21 fase 1b) e `tests/test_t21n_analise_nuvem.py` (os testes que provam que só vai o
   prompt medido, só com a frase de confirmação, e que dado pessoal, Groq e plano B ficam de fora);
+- `texto_pagina.py` (arruma o texto de PDF do `ler`, sempre depois da limpeza de segurança, tarefa 11) e
+  `tests/test_item11_texto_pagina.py`;
 - `limpeza_texto.py` (a limpeza do texto externo que vai à tela e ao modelo, T23) e
   `tests/test_t23_limpeza_texto.py` (os testes que provam que o que vai ao modelo
   não mudou, as regras da limpeza, a recusa de links disfarçados e que ninguém
@@ -39,7 +41,7 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `_aviso_analise_nuvem_indisponivel` e `_sintetizar_do_plano` no `main.py` e `OllamaProvider.gerar_plano` no `ai_engine.py`) seguem a mesma
   regra de revisão;
 - `auditoria_codigo.py` (a auditoria do próprio código, T20b: a lista fechada do que pode ser
-  lido do disco e do que nunca é lido) e `tests/test_t20b_auditoria_codigo.py` (os testes que
+  lido do disco e do que nunca é lido) e `tests/test_t20b_auditoria_codigo.py`, `tests/test_teia_repositorio_unico.py` (os testes que
   provam, com um espião, que nada proibido é aberto nem listado, que o valor de uma chave nunca
   aparece e que a ferramenta só lê). A lista fechada `GRAVACAO_PERMITIDA` da R4 faz parte dele: ampliá-la
   é ampliar o que o QUANTUM pode gravar, e o teste golden dela fica em `tests/test_item11b2_ligacao.py`.
@@ -63,7 +65,8 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   (`Nucleo._guardar_pesquisa`, `_mostrar_pesquisas_sessao`, `_pesquisas_para_sintese`, `_sintetizar_nuvem`,
   os comandos `fontes`, `limpar fontes` e `sintetizar` no `_processar` e a linha `registro_sintese` do
   portão) seguem a mesma regra de revisão: a conferência "está na tela" usa o texto guardado por eles;
-- `biblioteca.py` (as nove travas da leitura de `biblioteca/`, item 10) e `tests/test_item10_biblioteca.py`
+- `biblioteca.py` (as nove travas da leitura de `biblioteca/`, item 10, e a busca do item 18, que passa pelas
+  mesmas travas e só mostra na tela), `tests/test_item10_biblioteca.py` e `tests/test_item18_busca.py`
   (decisão D5 do item 10; incluído na auditoria de marco, 24/10). Os trechos do `main.py` que ligam as
   ferramentas, guardam `parte_biblioteca`, decidem o que o `analisar` usa e qual modelo, e a recusa do
   `analisar nuvem` seguem a mesma regra de revisão;
@@ -106,6 +109,14 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   minimiza, o `<Map>`, o `trazer_a_frente` e o relógio no `_trabalhar`) seguem a mesma regra de revisão. Ampliar o que roda sem o Flavio
   (qualquer relógio, observação ou ação com a janela escondida), tirar a conferência do ramo ou deixar o `voltar_ao_local` ligar algo é
   enfraquecer o portão;
+- `observar_tela.py` e `tests/test_p10_observar_tela.py` (P10: quando a tela é capturada, para onde vai e quando é apagada);
+  `agir_tela.py`, `entrada_tela.py` e `tests/test_p12_agir_tela.py` (P12: a única parte que clica e digita); `fila_celular.py` e
+  `tests/test_p11_fila_celular.py` (P11: o que pode vir do celular); `ferramentas/conta_pc.py` e `tests/test_p6_conta_pc.py` (a chave do PC e a
+  assinatura dos envios à ponte); `caminhos_dados.py` (onde ficam os registros, inclusive a auditoria). Entraram na 22e (22/12/2026, M8 da
+  auditoria de marco nº 2);
+- o guardião: `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py`, todo `.py` de `guardiao/`, os `tests/test_022*.py`,
+  `tests/test_024_delegacao.py`, `tests/test_aviso_guardiao.py`, `tests/test_021_porta_acao.py` e os scripts que criam, abrem e desfazem a conta
+  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/desfazer-conta-guardiao.ps1`);
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
@@ -118,9 +129,12 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
   de controle, invisível, quebra de linha ou acima de 500 caracteres é recusado antes
   de perguntar. `alteracao_reversivel` mostra a simulação INTEIRA (acima de 2.000
   caracteres ou 40 linhas a ação não executa), exige "sim" digitado no terminal,
-  depois confere o resultado com `verificar` e guarda um recibo só na memória; o
-  `desfazer` é uma ação nova, com "sim", só para recibos desta sessão (comando digitado
-  `desfazer [código]`, fora da A2 e do planejador; desde a T29 a lista traz as notas criadas na sessão). Cada ferramenta
+  depois confere o resultado com `verificar` e guarda um recibo na memória; o
+  `desfazer` é uma ação nova, com "sim", só para recibos desta sessão ou, no guardião
+  isolado (`C:\QuantumExec`, que a conta do Flavio não grava), dos recibos gravados (D9),
+  lidos uma única vez ao abrir; recibo corrompido ou guardião não isolado: nenhum vale
+  (22d, "sim" do Flavio em 22/12/2026) (comando digitado
+  `desfazer [código]`, fora da A2 e do planejador; desde a T29 a lista traz as notas criadas por `criar nota`). Cada ferramenta
   declara os campos que o seu risco exige (`simular`, `destino`, `verificar`,
   `reverter`); o portão não abre com ferramenta mal declarada. `irreversivel_ou_rede`
   exige simulação (dry-run) e a frase `CONFIRMO A ACAO IRREVERSIVEL`. Ctrl+C numa

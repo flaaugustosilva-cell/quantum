@@ -1,0 +1,4 @@
+# A TEIA entra byte a byte como na origem: nada de trocar fim de linha.
+teia/** -text
+# O App confere cada arquivo pelo conteúdo (SHA-256): no Windows os textos também ficam com fim de linha LF.
+universidade/** text=auto eol=lf

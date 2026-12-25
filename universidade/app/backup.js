@@ -6,8 +6,9 @@
 // Regras:
 // 1. Nada é alterado antes de validar o arquivo inteiro (estrutura, versões, integridade e conteúdo).
 // 2. Backups antigos (só Universidade ou só Idiomas) passam pelas migrações antes de entrar no aparelho.
-// 3. O estudante vê o que será restaurado e escolhe: substituir ou mesclar. Na mescla, o que já está no
-//    aparelho prevalece e cada divergência fica guardada em "up_conflitos_restauracao" (nada some em silêncio).
+// 3. O estudante vê o que será restaurado e escolhe: substituir ou mesclar. Na mescla, vale o lado que continua o
+//    outro (revisão ou conclusão mais recente); sem como saber, o que já está no aparelho prevalece. Cada
+//    divergência fica guardada em "up_conflitos_restauracao" (nada some em silêncio).
 // 4. Antes de gravar: cópia conferida do estado atual em "up_pre_restauracao:<data>" e um diário em
 //    "up_restauracao_pendente". Se uma gravação falhar, tudo volta ao estado anterior. Se o app for fechado
 //    no meio, a próxima abertura desfaz a restauração incompleta antes de qualquer área ler seus dados.
@@ -215,27 +216,105 @@
   }
 
   // ---------------------------------------------------------------- mescla
+  // Regra geral: o que está no aparelho prevalece e a diferença fica guardada. As funções abaixo tratam os casos em que
+  // dá para saber qual lado é a continuação do outro; sem elas, a mesma atividade entraria duas vezes ou seria pedida
+  // de novo no outro aparelho (22/12/2026).
+  const DIA_MS = 864e5;
+  const lista = v => Array.isArray(v) ? v : [];
+  const contem = (x, y) => y.every(i => x.some(j => igual(i, j)));
+
+  // Contribuição não tem id: é a mesma quando tudo é igual, menos o estado e o histórico de estados.
+  const mesmaContribuicao = (x, y) => ehObj(x) && ehObj(y) &&
+    igual(Object.assign({}, x, { estado: 0, historico: 0 }), Object.assign({}, y, { estado: 0, historico: 0 }));
+  // y continua x: o histórico de y começa com o de x e a mudança seguinte parte do estado de x.
+  function continua(y, x) {
+    const hx = lista(x.historico), hy = lista(y.historico);
+    return hy.length > hx.length && igual(hy.slice(0, hx.length), hx) && ehObj(hy[hx.length]) && hy[hx.length].de === x.estado;
+  }
+
+  // Quando o cartão foi revisto pela última vez: Idiomas guarda "last"; na Universidade é a volta menos o intervalo.
+  function revistoEm(c) {
+    if (!ehObj(c)) return NaN;
+    return typeof c.last === 'number' ? c.last : typeof c.due === 'number' && typeof c.ivl === 'number' ? c.due - c.ivl * DIA_MS : NaN;
+  }
+
+  // Conclusão, passo e próxima revisão formam um conjunto só (misturar os dois lados criaria uma agenda que nunca existiu).
+  const CICLO = ['conclusao', 'passo', 'passoRev', 'proxima'];
+  const ehCiclo = cam => cam.length === 2 && ['un', 'percurso', 'percursoPiloto'].includes(cam[0]);
+  // Qual lado está mais adiantado: { lado: 'a' | 'b', certo }. certo = o outro lado é só uma versão anterior deste.
+  function cicloAdiante(a, b) {
+    const ca = ehObj(a.conclusao), cb = ehObj(b.conclusao), ra = lista(a.revisoes), rb = lista(b.revisoes);
+    if (ca !== cb) return { lado: ca ? 'a' : 'b', certo: true };
+    if (!ca) return null;
+    const ultima = (c, r) => [c.data].concat(r.map(x => x && x.data)).filter(d => typeof d === 'string').sort().pop() || '';
+    const ua = ultima(a.conclusao, ra), ub = ultima(b.conclusao, rb);
+    // Agenda vencida: a próxima revisão nunca é anterior à última feita. Se for, veio de uma junção da regra antiga, que
+    // unia as revisões e deixava a agenda para trás; o outro lado vale.
+    const vencida = (x, u) => typeof x.proxima === 'string' && x.proxima !== '' && x.proxima <= u;
+    const va = vencida(a, ua), vb = vencida(b, ub);
+    if (va !== vb) return { lado: va ? 'b' : 'a', certo: false };
+    if (igual(a.conclusao, b.conclusao)) {
+      const ab = contem(ra, rb), ba = contem(rb, ra);
+      if (ab && ba) return null;
+      if (ab || ba) return { lado: ab ? 'a' : 'b', certo: true };
+    }
+    return ua === ub ? null : { lado: ua > ub ? 'a' : 'b', certo: false };
+  }
+
+  // Históricos com data: depois de unir, volta à ordem do tempo (o app trata o último item como o atual).
+  function emOrdem(l) {
+    const dia = x => ehObj(x) ? x.data || x.em : undefined, hora = x => x.em || x.registradoEm || '';
+    if (!l.every(x => typeof dia(x) === 'string')) return l;
+    const cmp = (p, q) => p < q ? -1 : p > q ? 1 : 0;
+    return l.sort((x, y) => cmp(dia(x), dia(y)) || cmp(hora(x), hora(y)));
+  }
+
   function mesclar(a, b, cam, conf, ignorar) {
     if (igual(a, b)) return clone(a);
     if (a === undefined) return clone(b);
     if (b === undefined) return clone(a);
     if (cam.length === 1 && ignorar.includes(cam[0])) return clone(a);
     // Um cartão de revisão é uma unidade: misturar campos de dois históricos geraria um cartão que nunca existiu.
-    const atomico = cam.length === 2 && cam[0] === 'srs';
+    // Os 4 intervalos de revisão também: unir as duas listas daria uma lista inválida.
+    const atomico = cam.length === 2 && cam[0] === 'srs' || cam.length === 3 && cam[0].startsWith('percurso') && cam[2] === 'intervalos';
+    // valeu: 'backup' marca que o descartado foi o valor do aparelho (sem a marca, foi o do backup).
+    const registrar = valeu => conf.push(Object.assign({ caminho: cam.join(' › '), atual: clone(a), backup: clone(b) }, valeu ? { valeu } : {}));
+    // Cartão: vale a revisão mais recente (senão ele voltaria a ser pedido aqui); a outra versão fica guardada.
+    if (atomico && revistoEm(b) > revistoEm(a)) { registrar('backup'); return clone(b); }
+    // Plano do dia: as marcas são números de um plano e de um dia; só se somam se os dois forem os mesmos.
+    if (cam.length === 1 && cam[0] === 'hoje' && ehObj(a) && ehObj(b) && (a.data !== b.data || a.modo !== b.modo)) {
+      if (a.data === b.data) registrar();
+      return clone(b.data > a.data ? b : a);
+    }
     if (!atomico && ehObj(a) && ehObj(b)) {
-      const out = {};
-      for (const k of Object.keys(a).concat(Object.keys(b).filter(k => !(k in a)))) out[k] = mesclar(a[k], b[k], cam.concat(k), conf, ignorar);
+      const out = {}, ciclo = ehCiclo(cam) ? cicloAdiante(a, b) : null;
+      for (const k of Object.keys(a).concat(Object.keys(b).filter(k => !(k in a)))) {
+        if (ciclo && CICLO.includes(k)) {
+          const v = (ciclo.lado === 'a' ? a : b)[k];
+          if (!ciclo.certo && k in a && k in b && !igual(a[k], b[k])) conf.push(Object.assign({ caminho: cam.concat(k).join(' › '), atual: clone(a[k]), backup: clone(b[k]) }, ciclo.lado === 'b' ? { valeu: 'backup' } : {}));
+          out[k] = clone(v === undefined ? (k in a ? a : b)[k] : v);
+        } else out[k] = mesclar(a[k], b[k], cam.concat(k), conf, ignorar);
+      }
       return out;
     }
     if (!atomico && Array.isArray(a) && Array.isArray(b)) {
       const comId = l => l.every(x => ehObj(x) && typeof x.id === 'string');
-      const out = clone(a);
+      const out = clone(a), contribuicoes = cam.length === 2 && cam[0] === 'contrib';
       if (comId(a) && comId(b)) {
         for (const x of b) { const i = out.findIndex(y => y.id === x.id); if (i < 0) out.push(clone(x)); else out[i] = mesclar(out[i], x, cam.concat(x.id), conf, ignorar); }
-      } else for (const x of b) if (!out.some(y => igual(y, x))) out.push(clone(x));
-      return out;
+      } else for (const x of b) {
+        if (out.some(y => igual(y, x))) continue;
+        const iguais = contribuicoes ? out.map((y, i) => i).filter(i => mesmaContribuicao(out[i], x)) : [];
+        const i = [iguais.find(i => continua(x, out[i])), iguais.find(i => continua(out[i], x)), iguais[0], -1].find(v => v !== undefined);
+        if (i < 0) out.push(clone(x));
+        else if (continua(x, out[i])) out[i] = clone(x);
+        else if (!continua(out[i], x)) conf.push({ caminho: cam.join(' › '), atual: clone(out[i]), backup: clone(x) });
+      }
+      // Duplicatas deixadas pela regra antiga: sai a versão anterior quando a continuação dela também está na lista.
+      if (contribuicoes) return emOrdem(out.filter(y => !out.some(z => mesmaContribuicao(z, y) && continua(z, y))));
+      return out.length > a.length ? emOrdem(out) : out;
     }
-    conf.push({ caminho: cam.join(' › '), atual: clone(a), backup: clone(b) });
+    registrar();
     return clone(a);
   }
 
@@ -276,7 +355,7 @@
       const t = textoDe(CHAVE_CONFLITOS), atual = t === null ? undefined : lerJson(t);
       if (t !== null && atual === undefined) guardar('up_quarentena:' + CHAVE_CONFLITOS + ':', t);
       const itens = (atual && Array.isArray(atual.itens) ? atual.itens : []).slice();
-      const chaveItem = c => canonico([c.chave, c.caminho, c.backup]);
+      const chaveItem = c => canonico([c.chave, c.caminho, c.valeu === 'backup' ? c.atual : c.backup]); // o valor descartado
       const vistos = new Set(itens.map(chaveItem));
       const vindos = ((analise.registros[CHAVE_CONFLITOS] || {}).itens || []).concat(conflitosNovos);
       let novos = 0;
@@ -565,7 +644,7 @@
           ? 'Nada do que está neste aparelho será apagado. O que estiver na cópia e faltar aqui será acrescentado.'
           : 'Antes de trocar, o app guarda o que está neste aparelho. Você pode voltar atrás.'}</span></div>`
           : '<div class="upb-ok">✓ <span>Tudo o que está nesta cópia já está neste aparelho. Não há nada para recuperar.</span></div>'}
-        ${conflitos ? `<p data-upb="aviso-diferencas">Algumas informações estão diferentes entre a cópia e este aparelho. Mantivemos as deste aparelho e guardamos as da cópia, sem perder nada.</p>` : ''}
+        ${conflitos ? `<p data-upb="aviso-diferencas">Algumas informações estão diferentes entre a cópia e este aparelho. Ficou valendo a mais recente, quando dá para saber; senão, a deste aparelho. A outra versão fica guardada, sem perder nada.</p>` : ''}
         <details data-upb="detalhes" ${aberto ? 'open' : ''}><summary>Detalhes e opções avançadas</summary>
           ${analise.avisos.length ? `<ul class="upb-lista">${analise.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
           ${analise.migracoes.length ? `<p data-upb="migracoes">A cópia é de uma versão anterior e será atualizada automaticamente: ${analise.migracoes.map(esc).join('; ')}.</p>` : ''}

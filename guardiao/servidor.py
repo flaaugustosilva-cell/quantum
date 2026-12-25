@@ -150,6 +150,8 @@ class Guardiao:
         try:
             # 2) Só então a auditoria (que pode pôr uma linha cortada em quarentena), a recuperação e a chave.
             self.auditoria = A.Auditoria(pasta)
+            for aviso in self.auditoria.avisos:     # 22c (M6): quem abre o guardião fica sabendo
+                self._avisar("ATENÇÃO, auditoria do guardião: %s" % aviso)
             self._trava = threading.Lock()          # estado compartilhado (resultados, ids, em curso, ativa)
             self.freio = threading.Event()
             self._parando = threading.Event()

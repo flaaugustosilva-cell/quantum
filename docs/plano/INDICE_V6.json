@@ -1,0 +1,291 @@
+{
+ "documento": "QUANTUM_Plano_Mestre_v6.docx",
+ "versao": "6.0",
+ "data_no_texto": "2026-12-21",
+ "sha256": "f089058cc7ba0d633ff4360da07c49ca0976ec45814e5dea2ed0243371a21f07",
+ "bytes": 59916,
+ "texto_extraido": "docs/plano/plano-mestre-v6.txt",
+ "observacao": "O docx é a fonte; o texto é cópia de consulta, com tabelas. Se o hash do docx mudar, extrair e indexar de novo.",
+ "secoes": [
+  {
+   "secao": 1,
+   "titulo": "Missão e visão",
+   "linha_inicial": 5,
+   "linha_final": 11,
+   "sha256": "451f3afa447cc36e03aae06fadb84f247d47f4d0d4803ac43f75a8115ffb7531"
+  },
+  {
+   "secao": 2,
+   "titulo": "Princípios inegociáveis",
+   "linha_inicial": 12,
+   "linha_final": 14,
+   "sha256": "107e060e1ad28be588dccbf76362b33b57e57cdcae8704bb7943f904277408a5"
+  },
+  {
+   "secao": 3,
+   "titulo": "Arquitetura e responsabilidades",
+   "linha_inicial": 15,
+   "linha_final": 20,
+   "sha256": "c325bc5131afa843ed91675e83a2c2c7cc64352281842bff971c68d1e10cef8c"
+  },
+  {
+   "secao": 4,
+   "titulo": "Estado de partida e preservação",
+   "linha_inicial": 21,
+   "linha_final": 23,
+   "sha256": "32603315e70da46f523fa32ddc176413d1897763fb08029b232a0dc8aa400c3a"
+  },
+  {
+   "secao": 5,
+   "titulo": "Roteiro integrado e dependências",
+   "linha_inicial": 24,
+   "linha_final": 42,
+   "sha256": "2ef4b07274ceaf2e5b5fb609842d4669b95d458a217f2ec27d87cad36bfce6e5"
+  },
+  {
+   "secao": 6,
+   "titulo": "Metas e critérios de sucesso",
+   "linha_inicial": 43,
+   "linha_final": 52,
+   "sha256": "412f1f8190029d3293358ae44e395eedb51eeb0f13ed37569c8483579754c572"
+  },
+  {
+   "secao": 7,
+   "titulo": "Como demonstrar superioridade",
+   "linha_inicial": 53,
+   "linha_final": 54,
+   "sha256": "a5676cac36c4557068f35c760f347b03a660b345865c27cae677d840dbe5bc97"
+  },
+  {
+   "secao": 8,
+   "titulo": "Segurança, código e autonomia",
+   "linha_inicial": 55,
+   "linha_final": 62,
+   "sha256": "3d661beaf3296ac25138f967fe398c06fc05c46c8df963b21fed2d6fcaf213a4"
+  },
+  {
+   "secao": 9,
+   "titulo": "Organização proposta do código",
+   "linha_inicial": 63,
+   "linha_final": 65,
+   "sha256": "dd4675e4abc8f7b12b16cdc6215fe1388f361ba4122cfd1f18d7334156762b17"
+  },
+  {
+   "secao": 10,
+   "titulo": "Pesquisa científica interdisciplinar",
+   "linha_inicial": 66,
+   "linha_final": 72,
+   "sha256": "403b45a42223d2bea941f2bbf634f77fb18989429e504b5e24dde63e51f638b9"
+  },
+  {
+   "secao": 11,
+   "titulo": "Protocolo permanente de atualização",
+   "linha_inicial": 73,
+   "linha_final": 74,
+   "sha256": "3b5e95bb689835ce1d32ec56e0a759cfd37386544f6a9a80a49d9fa6773e5474"
+  },
+  {
+   "secao": 12,
+   "titulo": "Fontes e agenda de leitura",
+   "linha_inicial": 75,
+   "linha_final": 87,
+   "sha256": "268d7b357074f36d4881145a20458d31fcc276b3d5559108324aee0bbe60aa58"
+  },
+  {
+   "secao": 13,
+   "titulo": "Primeiro piloto na Universidade Pessoal",
+   "linha_inicial": 88,
+   "linha_final": 97,
+   "sha256": "d3d57a9853c3c58bc0019a7e53deff491ff56fb130ce041735b8984b18b5c747"
+  },
+  {
+   "secao": 14,
+   "titulo": "Como testar o piloto e decidir o avanço",
+   "linha_inicial": 98,
+   "linha_final": 110,
+   "sha256": "91871ab25ef8810a7f0ecf465bbf97dbb49c8472425ac4dee1fa1e14187d79cc"
+  },
+  {
+   "secao": 15,
+   "titulo": "Pesquisa linguística e execução autônoma",
+   "linha_inicial": 111,
+   "linha_final": 121,
+   "sha256": "5e191af6800ee21f9affea293cadf22aa8c4e406850f992a9f2bedd10adb5638"
+  },
+  {
+   "secao": 16,
+   "titulo": "Aquisição, aprendizagem e evolução do conhecimento",
+   "linha_inicial": 122,
+   "linha_final": 131,
+   "sha256": "31d37661369d61990d08f2580ba7e4ffbd24c96fd7b9e04284ed968be152d8c0"
+  },
+  {
+   "secao": 17,
+   "titulo": "Da fonte à memória revisável",
+   "linha_inicial": 132,
+   "linha_final": 143,
+   "sha256": "eae7932d5c6ee6c2adbe61e965f7e7d1cc38aef2363be213d129e482fc83920c"
+  },
+  {
+   "secao": 18,
+   "titulo": "Rotina de atualização e prova de aprendizagem",
+   "linha_inicial": 144,
+   "linha_final": 155,
+   "sha256": "2f19d8a6114d84feec04e96e8f16da9905ff88587117376bf9b58c4bbbc7772b"
+  },
+  {
+   "secao": 19,
+   "titulo": "Gestão de recursos durante a transição",
+   "linha_inicial": 156,
+   "linha_final": 168,
+   "sha256": "4f68f5a85f1db693675cbb319878ca95875d4bde8e814e16bb2e4f4b8562918e"
+  },
+  {
+   "secao": 20,
+   "titulo": "Catálogo local e seleção por desempenho",
+   "linha_inicial": 169,
+   "linha_final": 180,
+   "sha256": "36dd6e1d1101c17fed875eb60f1cfbbb1b753a34b92df79643c0b21f0c8b756b"
+  },
+  {
+   "secao": 21,
+   "titulo": "Economia de contexto no Claude Pro e Claude Code",
+   "linha_inicial": 181,
+   "linha_final": 191,
+   "sha256": "bd7f9acc3d03af01150b750984107ffbad06db5079a51e259367f06f4480b65e"
+  },
+  {
+   "secao": 22,
+   "titulo": "Continuidade entre sessões e dispositivos",
+   "linha_inicial": 192,
+   "linha_final": 203,
+   "sha256": "be21fc4c143ef348f8f7eb261992f40ee4b883890d2147d47b7039bb424e003f"
+  },
+  {
+   "secao": 23,
+   "titulo": "APIs gratuitas, privacidade e custo",
+   "linha_inicial": 204,
+   "linha_final": 214,
+   "sha256": "27a008ef375660e514f6dd9b2e1f908e36f61d5372498eb38260b0bb489b8558"
+  },
+  {
+   "secao": 24,
+   "titulo": "A TEIA como modelo principal do QUANTUM",
+   "linha_inicial": 215,
+   "linha_final": 227,
+   "sha256": "25c5be5630a4268a3ec2e54de4036ba550cd90b3773fe2ce6610df6a2673bd78"
+  },
+  {
+   "secao": 25,
+   "titulo": "Engenharia de contexto",
+   "linha_inicial": 228,
+   "linha_final": 233,
+   "sha256": "08ea176c84dc40f2810aa3a192931ae872e15be888718e4e3deba17fcb4a910f"
+  },
+  {
+   "secao": 26,
+   "titulo": "Recuperação seletiva de conhecimento",
+   "linha_inicial": 234,
+   "linha_final": 237,
+   "sha256": "9c70b91da3de18781684ded9da0824952dd958ffe8bc5415566fe8bbc0386b15"
+  },
+  {
+   "secao": 27,
+   "titulo": "Atenção e ativação relacional na TEIA",
+   "linha_inicial": 238,
+   "linha_final": 241,
+   "sha256": "cb35968a5756e460e9aa041fa47511fcf4a400b82ebd4520a318d288400baca5"
+  },
+  {
+   "secao": 28,
+   "titulo": "Memória contextual dinâmica",
+   "linha_inicial": 242,
+   "linha_final": 247,
+   "sha256": "590a9438fbe7c3219a9459323df80d3f95aa2e634964d3f2127852f6f6930cf0"
+  },
+  {
+   "secao": 29,
+   "titulo": "Compactação e eficiência informacional",
+   "linha_inicial": 248,
+   "linha_final": 251,
+   "sha256": "7449af03234894babec4315e963b3f330ddfc14079a3614f63122ade1a8ad389"
+  },
+  {
+   "secao": 30,
+   "titulo": "Continuidade entre sessões e dispositivos",
+   "linha_inicial": 252,
+   "linha_final": 257,
+   "sha256": "af3d41f658b5778d67c7513b354bc97aa510654cf3a4022cd1f08cb96a93f480"
+  },
+  {
+   "secao": 31,
+   "titulo": "Gestão autônoma do contexto",
+   "linha_inicial": 258,
+   "linha_final": 261,
+   "sha256": "26843eaa84d54c0d130dd3cafdd19ea9ff69bd30aa724a62e1c45eb7895f6024"
+  },
+  {
+   "secao": 32,
+   "titulo": "Avaliação experimental do contexto",
+   "linha_inicial": 262,
+   "linha_final": 268,
+   "sha256": "b4c14cea55d9a3a1d2fd6a683e3bd4e2ef8112fc6579a04ae8b12d3be54aba41"
+  },
+  {
+   "secao": 33,
+   "titulo": "Arquitetura cognitiva multimodal",
+   "linha_inicial": 269,
+   "linha_final": 271,
+   "sha256": "5946c9b71ac0e5e6c68b20232b04d15b5e3971571a5b7a5ceaf12b89bbc77e89"
+  },
+  {
+   "secao": 34,
+   "titulo": "Cinco funções e um ciclo verificável",
+   "linha_inicial": 272,
+   "linha_final": 278,
+   "sha256": "f175e5a7d831cbaeb321e0b8ca5bdbbe09aecd67460388cb98daf93868fd0511"
+  },
+  {
+   "secao": 35,
+   "titulo": "Da percepção à evidência compartilhada",
+   "linha_inicial": 279,
+   "linha_final": 283,
+   "sha256": "c6db1e4c384ef80b4627aad5e53d0b7e25bc345219915ff9211da28abde62336"
+  },
+  {
+   "secao": 36,
+   "titulo": "Quando duas representações coincidem?",
+   "linha_inicial": 284,
+   "linha_final": 287,
+   "sha256": "3227076037e1adaeea927dd9d34f7e89f37f56224d2326207f2ff2cfa71077f9"
+  },
+  {
+   "secao": 37,
+   "titulo": "Expressão, criação e ação segura",
+   "linha_inicial": 288,
+   "linha_final": 293,
+   "sha256": "7c8521bd730fc272e01c909aa5ad00d67d31d11dadaef20ccfaf164c15037aab"
+  },
+  {
+   "secao": 38,
+   "titulo": "Acesso ao ambiente e recuperação",
+   "linha_inicial": 294,
+   "linha_final": 297,
+   "sha256": "132430ff41c5c91083b6a8100ccf0244cac4793c70c5e361bdfec6f4b50ddbdd"
+  },
+  {
+   "secao": 39,
+   "titulo": "Roteiro multimodal e hipóteses de pesquisa",
+   "linha_inicial": 298,
+   "linha_final": 309,
+   "sha256": "42ab75c8446fc176ad6cc53c5a756e8f26238cdbfbd06b0fad098aef65008585"
+  },
+  {
+   "secao": 40,
+   "titulo": "Piloto multimodal de ondas",
+   "linha_inicial": 310,
+   "linha_final": 321,
+   "sha256": "5adadcabc677b56449157d3d82c76e251b0cd0b679e4b6b1ad9f96c92822f249"
+  }
+ ]
+}

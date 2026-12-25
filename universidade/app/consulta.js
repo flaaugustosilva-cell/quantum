@@ -1,4 +1,5 @@
-// Botão Q. Dois modos:
+// QUANTUM: a tela inicial do app e, dentro das áreas de estudo, a janela aberta por "Perguntar sobre a aula". É a mesma peça nos dois lugares
+// (o conteúdo muda de lugar na página), mas cada lugar guarda a própria conversa. Dois modos:
 // - "Aulas": pergunta a todo o material distribuído com a página (app/consulta-aulas.js). Sem rede e sem gravar nada.
 // - "IA" (Q1, opcional): conversa com IA generativa pela ponte privada do estudante (Cloudflare -> Groq).
 //   Só funciona depois de configurada neste aparelho. Cada envio mostra antes o que vai sair; nada do
@@ -17,7 +18,10 @@
       .map(e => ({...e, codigo:u.codigo, pontos:e.pontos.filter(p => p && !p.obsoleto),
         perguntas:e.perguntas.filter(q => q && !q.obsoleto)})))
     .filter(e => e.pontos.length && e.perguntas.length);
-  if (!aulas.length || document.getElementById('up-q')) return;
+  document.body.classList.remove('up-abrindo');
+  if (document.getElementById('up-q')) return;
+  // 22/12/2026: o QUANTUM existe mesmo sem aulas; nesse caso fica só a conversa livre.
+  const temAulas = aulas.length > 0;
 
   const CHAVE_PONTE = 'quantum_ponte_v2';
   // A versão 1 guardava um código que funcionava como senha; ela é apagada e o aparelho precisa ser configurado de novo.
@@ -27,51 +31,101 @@
 
   const host = document.createElement('div');
   host.id = 'up-q';
-  document.body.append(host);
+  (document.getElementById('app-shell') || document.body).append(host);
   const ui = host.attachShadow({mode:'open'});
+  // Ícones desenhados no próprio app (nenhum arquivo externo): iguais no Android e no Windows.
+  const ICONE = Object.fromEntries(Object.entries({
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', fechar: '<path d="M6 6l12 12M18 6 6 18"/>', mais: '<path d="M12 5v14M5 12h14"/>',
+    troca: '<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', enviar: '<path d="M12 20V4m-7 7 7-7 7 7"/>',
+    mic: '<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    pc: '<path d="M4 5h16v11H4ZM9 20h6M12 16v4"/>', parar: '<path d="M7 7h10v10H7Z"/>',
+    som: '<path d="M4 9v6h4l5 4V5L8 9ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+    escudo: '<path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5ZM9 12l2 2 4-5"/>',
+  }).map(([n, d]) => [n, '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>']));
   ui.innerHTML = `
     <style>
+      /* As cores vêm de fonte/visual.css (--q-*): atravessam o Shadow DOM e trocam sozinhas no modo escuro. */
       *{box-sizing:border-box}
-      button,input,select{font:inherit;color:inherit;border:1px solid #cfd8e9;border-radius:13px;padding:10px;background:white;min-height:44px}
+      button,input,select{font:inherit;color:inherit;border:1px solid var(--q-linha);border-radius:14px;padding:10px 14px;background:var(--q-sup);min-height:44px}
       button{cursor:pointer;font-weight:600}
-      button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0f937e}
-      #abrir{position:fixed;bottom:calc(8px + max(0px,env(safe-area-inset-bottom) - 6px));right:max(10px,calc(50% - 328px));z-index:60;width:48px;height:48px;background:#473bb7;color:white;border:2px solid #e3e0ff;border-radius:50%;font:bold 23px Georgia;box-shadow:0 4px 14px #3b369629}
-      dialog{position:fixed;inset:auto max(10px,calc(50% - 330px)) max(10px,env(safe-area-inset-bottom)) auto;margin:0;padding:0;width:min(410px,calc(100vw - 20px));max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:20px;color:#193452;background:white;font:15px/1.45 system-ui;box-shadow:0 10px 48px #1234;overflow:auto}
-      dialog::backdrop{background:#12213d50}
-      header,form,nav,.linha{display:flex;align-items:center;gap:6px;padding:12px}
-      header{background:#302d72;color:white;justify-content:space-between}
-      header b{letter-spacing:.08em}small{display:block;color:#bcf1e9}
-      #fechar{font-size:22px;width:44px;background:transparent;border-color:#ffffff60;padding:0}
-      #modos{padding:10px 12px 0}
-      #modos button{flex:1;padding:6px}
-      #modos button[aria-pressed="true"]{background:#302d72;color:white}
-      select{margin:12px;width:calc(100% - 24px);font-size:16px}
-      #onde{margin:8px 12px 0;font-size:13px;color:#4a5878}
-      #log{height:clamp(112px,30dvh,300px);overflow:auto;background:#f1f5fb;padding:12px;overscroll-behavior:contain}
-      p{padding:11px;margin:0 0 8px;border-radius:14px;background:white;overflow-wrap:anywhere;white-space:pre-line}
-      .ouvir{margin:-4px 0 8px;font-size:13px;padding:4px 10px;background:#eef2ff;border-color:#c7d2fe;color:#302d72}
-      .eu{margin-left:26px;background:#d6f6ed}
-      .ia{border-left:4px solid #0f937e}
-      .aviso{background:#fff4d6}
-      nav{flex-wrap:wrap;font-size:13px;padding-bottom:0}
-      nav button{flex:auto;padding:6px}
-      input{min-width:0;flex:1;font-size:16px}
-      form button{background:#302d72;color:white}
-      .caixa{margin:0 12px 10px;padding:10px;border:1px solid #cfd8e9;border-radius:14px;background:#fbfdff;font-size:14px}
-      .caixa p{background:transparent;padding:0;margin:0 0 6px}
-      #previaTexto{max-height:40dvh;overflow:auto}
+      button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--q-tinta);outline-offset:2px}
+      button:disabled{opacity:.55}
+      svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+      .so-icone{display:inline-grid;place-items:center;flex:none;width:44px;padding:0;border:0;background:transparent;color:var(--q-suave)}
+      .so-icone[aria-pressed="true"]{background:var(--q-sutil);color:var(--q-tinta)}
+      .principal{background:var(--q-cor);border-color:var(--q-cor);color:#fff}
+      dialog{position:fixed;inset:auto max(10px,calc(50% - 330px)) max(10px,env(safe-area-inset-bottom)) auto;margin:0;padding:0;width:min(430px,calc(100vw - 20px));max-width:none;max-height:92vh;max-height:92dvh;border:1px solid var(--q-linha);border-radius:24px;color:var(--q-ink);background:var(--q-fundo);font:16px/1.5 system-ui;box-shadow:0 10px 48px #0a0e2040;overflow:auto}
+      dialog::backdrop{background:#0a0e2080}
+      header,nav,.linha{display:flex;align-items:center;gap:8px;padding:12px}
+      header{background:var(--q-sup);border-bottom:1px solid var(--q-linha);padding:8px 8px 8px 16px}
+      header>div{flex:1}header b{letter-spacing:.05em}small{display:block;font-size:13px;color:var(--q-suave)}
+      select{margin:8px 12px;width:calc(100% - 24px);font-size:16px}
+      #corpo{position:relative}
+      #onde{margin:8px 12px 0;padding:0;background:none;border:0;font-size:13px;color:var(--q-suave)}
+      #log{height:clamp(180px,38dvh,380px);overflow:auto;padding:16px;overscroll-behavior:contain}
+      p{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+      #log>p{padding:12px 16px;margin:0 0 14px;border-radius:18px;background:var(--q-sup);border:1px solid var(--q-linha)}
+      #log>.eu{margin-left:auto;width:fit-content;max-width:86%;background:var(--q-eu);border-color:transparent;border-radius:20px 20px 6px 20px}
+      #log>.aviso{background:var(--q-aviso);border-color:var(--q-aviso-linha)}
+      .fala{margin:0 0 14px;padding:14px 8px 4px 16px;border:1px solid var(--q-linha);border-radius:6px 20px 20px 20px;background:var(--q-sup)}
+      .fala p{padding-right:8px}
+      .fala .pe{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-height:10px}
+      .ouvir{color:var(--q-tinta)}
+      .oferta{margin:10px auto 6px 0;border:0;background:var(--q-sutil);color:var(--q-tinta)}
+      #continuar{display:flex;align-items:center;gap:14px;width:100%;padding:10px;margin:0 0 14px;text-align:left;border-radius:20px;line-height:1.3}
+      #continuar svg{width:76px;height:76px;border-radius:13px;stroke:none}
+      #continuar span{display:grid;gap:3px;min-width:0}#continuar small{font-weight:500}#continuar em{font-style:normal;color:var(--q-tinta);font-size:15px}
+      #menu{position:absolute;top:8px;right:8px;z-index:3;display:grid;min-width:230px;padding:8px;border:1px solid var(--q-linha);border-radius:20px;background:var(--q-sup);box-shadow:0 10px 30px #0a0e2033}
+      #menu button{border:0;text-align:left;min-height:48px}
+      #livre[aria-pressed="true"]::after{content:' ✓';color:var(--q-tinta)}
+      #iaOpcoes{flex-wrap:wrap;padding-bottom:0}
+      #acoes{flex-wrap:wrap;padding:0 12px 8px}
+      #acoes button{font-size:14px;color:var(--q-tinta)}
+      form{margin:0 12px 12px;padding:8px;border:1px solid var(--q-suave);border-radius:24px;background:var(--q-sup)}
+      form:focus-within{border-color:var(--q-tinta);box-shadow:0 0 0 2px var(--q-tinta)}
+      #campo{display:block;width:100%;border:0;outline:none;background:none;font-size:16px;padding:10px}
+      #campo::placeholder{color:var(--q-suave);opacity:1}
+      .ferramentas{display:flex;align-items:center;gap:4px}
+      #modo{display:flex;align-items:center;gap:7px;margin-right:auto;padding:0 12px;border:0;font-size:14px;white-space:nowrap;background:var(--q-sutil);color:var(--q-tinta)}
+      #modo svg{width:18px;height:18px}
+      #buscar{width:48px;height:48px;color:#fff;background:var(--q-cor);border-radius:16px}
+      .caixa{margin:0 12px 10px;padding:14px;border:1px solid var(--q-linha);border-radius:18px;background:var(--q-sup);font-size:15px}
+      .caixa p{margin:0 0 8px}
+      .caixa input{width:100%;min-width:0}
       .caixa .linha{padding:6px 0 0;flex-wrap:wrap}
-      code{font-size:12px;overflow-wrap:anywhere;user-select:all}
-      @media(max-width:359px){#abrir{right:6px;width:44px;height:44px;bottom:calc(10px + max(0px,env(safe-area-inset-bottom) - 6px))}}
-      @media(min-width:1024px){#abrir{right:32px;bottom:32px;width:56px;height:56px;font-size:26px}}
+      #previa{position:absolute;inset:0;z-index:4;display:flex;align-items:flex-end;justify-content:center;background:#0a0e2099}
+      #folha{display:flex;flex-direction:column;gap:12px;width:100%;max-width:520px;max-height:100%;overflow:auto;padding:20px;border-radius:26px 26px 0 0;background:var(--q-sup)}
+      #folha h2{display:flex;align-items:center;gap:12px;margin:0;font-size:21px;line-height:1.2}
+      #folha h2 svg{box-sizing:content-box;padding:11px;border-radius:14px;background:var(--q-aviso);color:var(--q-aviso-tinta)}
+      #folha h3{margin:0 0 4px;font-size:15px}
+      #folha:focus{outline:0}#folha>*{flex:none}
+      /* Só o texto rola, começando pelo que sai; título e botões ficam à vista. */
+      #folha>#previaTexto{flex:0 1 auto;min-height:110px;overflow:auto;display:grid;gap:12px;align-content:start;font-size:15px}
+      .sai{padding:12px 14px;border:1px solid var(--q-aviso-linha);border-radius:18px;background:var(--q-aviso)}.sai h3{color:var(--q-aviso-tinta)}
+      .sai small{margin-top:6px}
+      .fica{padding:0 4px;color:var(--q-suave)}.fica h3{color:var(--q-ok)}
+      #folha label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+      #previaSempre{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--q-cor)}
+      #folha .linha{padding:0;flex-wrap:wrap}#folha .linha button{flex:1 1 130px;min-height:50px}
+      code{font-size:13px;overflow-wrap:anywhere;user-select:all}
+      @media(max-width:359px){#modo svg{display:none}#log{padding:12px}#folha{padding:14px;gap:8px}}
+      @media(min-width:1024px){dialog{inset:auto 32px 32px auto}}
+      #casa{display:flex;flex-direction:column;flex:1;min-height:0;color:var(--q-ink);background:var(--q-fundo);font:16px/1.5 system-ui}
+      #casa #corpo{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
+      #casa #corpo>*{flex-shrink:0}
+      #casa #log{flex:1 1 120px;min-height:120px;height:auto}
+      #casa #corpo>:not(#previa,#menu){width:calc(100% - 24px);max-width:720px;margin-left:auto;margin-right:auto}
+      #casa #corpo>#log,#casa #corpo>.linha,#casa #corpo>nav{width:100%}
+      @media(min-width:1024px){#casa form{margin-bottom:12px}#casa #previa{align-items:center}#casa #folha{border-radius:26px;padding:28px}}
       [hidden]{display:none!important}
     </style>
-    <button id="abrir" aria-label="Abrir QUANTUM" aria-haspopup="dialog">Q</button>
     <dialog aria-label="QUANTUM">
-      <header><div><b>QUANTUM</b><small id="sub">Consulta local às aulas</small></div><button id="fechar" aria-label="Fechar">×</button></header>
-      <div id="modos" class="linha" role="group" aria-label="Modo">
-        <button id="modoAulas" aria-pressed="true">Minhas aulas</button>
-        <button id="modoIA" aria-pressed="false">IA online</button>
+      <header><div><b>QUANTUM</b><small id="sub">Consulta local às aulas</small></div><button id="menuQ" class="so-icone" type="button" aria-label="Menu da conversa" aria-expanded="false">${ICONE.menu}</button><button id="fechar" class="so-icone" aria-label="Fechar">${ICONE.fechar}</button></header>
+      <div id="corpo">
+      <div id="menu" role="group" aria-label="Menu da conversa" hidden>
+        <button id="nova" type="button">Nova conversa</button>
+        <button id="livre" type="button" aria-pressed="false">Conversa livre, sem a aula</button>
+        <button id="ajustes" type="button">Configurar a IA online</button>
       </div>
       <p id="onde" role="note" hidden></p>
       <select id="aula" aria-label="Escolher aula"></select>
@@ -102,32 +156,39 @@
         </select>
         <button id="explicar">Explicar esta aula</button>
         <button id="trecho" hidden>Explicar o trecho selecionado</button>
-        <button id="foto" aria-label="Anexar imagem à próxima pergunta">📷 Imagem</button>
-        <input type="file" id="fotoArq" accept="image/*" hidden>
-        <button id="nova">Nova conversa</button>
-        <button id="ajustes" aria-label="Configurar a IA">⚙</button>
       </div>
       <p id="fotoInfo" class="linha" hidden><img id="fotoMini" alt="Imagem anexada" style="max-height:64px;max-width:96px;border-radius:6px"><span id="fotoNome"></span> <button id="fotoTirar" type="button">Tirar imagem</button></p>
       <div id="log" role="log" aria-live="polite"></div>
-      <div id="previa" class="caixa" hidden>
-        <p id="previaTexto"></p>
-        <label style="display:block"><input type="checkbox" id="previaSempre" style="min-height:auto;flex:none"> Não perguntar de novo nesta conversa</label>
-        <div class="linha"><button id="enviar">Enviar</button><button id="cancelar">Cancelar</button></div>
-      </div>
+      <div id="previa" hidden><div id="folha" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="previaTitulo">
+        <h2 id="previaTitulo">${ICONE.escudo}Enviar para a IA online?</h2>
+        <div id="previaTexto"></div>
+        <label><input type="checkbox" id="previaSempre"> Não perguntar de novo nesta conversa</label>
+        <div class="linha"><button id="cancelar" type="button">Cancelar</button><button id="enviar" class="principal" type="button">Autorizar uma vez</button></div>
+      </div></div>
       <div id="micAviso" class="caixa" hidden>
-        <p>Para virar texto, o navegador envia o áudio da sua fala ao serviço de voz dele (no Android, o Google). Só enquanto o 🎤 estiver ligado; o app não grava áudio. O texto aparece no campo para você conferir antes de enviar.</p>
-        <div class="linha"><button id="micOk" type="button">Entendi, usar o microfone</button><button id="micNao" type="button">Agora não</button></div>
+        <p>Para virar texto, o navegador envia o áudio da sua fala ao serviço de voz dele (no Android, o Google). Só enquanto o microfone estiver ligado; o app não grava áudio. O texto aparece no campo para você conferir antes de enviar.</p>
+        <div class="linha"><button id="micOk" class="principal" type="button">Entendi, usar o microfone</button><button id="micNao" type="button">Agora não</button></div>
       </div>
       <nav id="acoes"><button id="mais" type="button" aria-expanded="false">Revisar uma aula</button><button id="resumo">Resumo</button><button id="quiz">Me pergunte</button><button id="pista">Outra pista</button></nav>
-      <form><input id="campo" aria-label="Pergunta" placeholder="Ex. O que é crença?" maxlength="400" autocomplete="off" required><button id="falar" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>🎤</button><button id="paraPC" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>💻</button><button id="buscar">Enviar</button><button id="parar" type="button" hidden>Parar</button></form>
-    </dialog>`;
+      <form><input id="campo" aria-label="Pergunta" placeholder="Pergunte sobre as aulas" maxlength="400" autocomplete="off" required>
+        <div class="ferramentas"><button id="foto" class="so-icone" type="button" aria-label="Anexar imagem à próxima pergunta">${ICONE.mais}</button><input type="file" id="fotoArq" accept="image/*" hidden>
+        <button id="modo" type="button">${ICONE.troca}<span></span></button>
+        <button id="falar" class="so-icone" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>${ICONE.mic}</button><button id="paraPC" class="so-icone" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>${ICONE.pc}</button><button id="parar" type="button" hidden>Parar</button><button id="buscar" class="so-icone" aria-label="Enviar">${ICONE.enviar}</button></div></form>
+      </div>
+    </dialog>
+    <section id="casa" aria-label="QUANTUM" hidden>
+    </section>`;
   const get = s => ui.querySelector(s);
   const tela = get('dialog'), log = get('#log'), escolha = get('#aula'), campo = get('#campo');
   aulas.forEach((a,i) => escolha.add(new Option(a.codigo+' · '+a.titulo, i)));
-  escolha.selectedIndex = aulas.length - 1;
+  if (temAulas) escolha.selectedIndex = aulas.length - 1;
   const atual = () => aulas[escolha.selectedIndex];
   let pista = 0, pergunta = 0;
   let modo = 'aulas', historico = [], semPrevia = false, selecao = '', envioPendente = null, emCurso = null, emAvaliacao = false;
+  // Conversa livre (22/12/2026): pergunta sobre qualquer assunto, sem mandar aula nem trecho. Usa o pedido qp/1, que a
+  // ponte publicada já aceita sem contexto: não pede Deploy novo.
+  let livre = false;
+  let emCasa = false; // true na tela inicial; false dentro das áreas de estudo
   // P7 (20/12/2026): uma imagem para a PRÓXIMA pergunta. Reduzida aqui (lado maior até 1024 px, JPEG), vai só
   // naquele pedido e é descartada logo depois: não entra no histórico, no backup nem em nada salvo no aparelho.
   let imagemAnexada = null, atualizarParaPC = null;
@@ -176,10 +237,14 @@
   // aparelho, sem microfone). Um toque fala, outro para; fechar o Q, nova pergunta ou nova conversa param a fala.
   const voz = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null;
   let falando = null;
-  function calar() { if (voz && (voz.speaking || voz.pending)) voz.cancel(); if (falando) { falando.setAttribute('aria-pressed', 'false'); falando.textContent = '🔊 Ouvir'; } falando = null; }
+  function calar() { if (voz && (voz.speaking || voz.pending)) voz.cancel(); if (falando) { rotularOuvir(falando, false); } falando = null; }
+  function rotularOuvir(b, tocando) {
+    b.setAttribute('aria-pressed', String(tocando)); b.setAttribute('aria-label', tocando ? 'Parar de ouvir' : 'Ouvir resposta');
+    b.innerHTML = tocando ? ICONE.parar : ICONE.som; // só ícones fixos do app
+  }
   function botaoOuvir(texto) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'ouvir'; b.textContent = '🔊 Ouvir'; b.setAttribute('aria-pressed', 'false');
+    b.type = 'button'; b.className = 'ouvir so-icone'; rotularOuvir(b, false);
     b.onclick = () => {
       if (falando === b) return calar();
       calar();
@@ -188,20 +253,40 @@
       const pt = voz.getVoices().find(v => /^pt(-|_)BR/i.test(v.lang)) || voz.getVoices().find(v => /^pt/i.test(v.lang));
       if (pt) u.voice = pt;
       u.onend = u.onerror = () => { if (falando === b) calar(); };
-      falando = b; b.setAttribute('aria-pressed', 'true'); b.textContent = '⏹ Parar';
+      falando = b; rotularOuvir(b, true);
       voz.speak(u);
     };
     return b;
   }
-  function mostrar(texto, classe='') {
+  // Cartão "Continuar aula" da tela inicial. Só lê onde o estudo parou (app/universidade.js); some na primeira pergunta.
+  const cartao = document.createElement('button');
+  cartao.type = 'button'; cartao.id = 'continuar';
+  cartao.innerHTML = '<svg viewBox="0 0 84 84" aria-hidden="true"><path fill="#4a4497" d="M0 0h84v84H0z"/><circle cx="55" cy="33" r="20" fill="#7a70c4"/><circle cx="55" cy="33" r="14" fill="#ffe3c0"/><path fill="#8d80d3" d="M0 52l28-18 20 14 14-7 22 12v31H0"/><path fill="#554fa6" d="M0 62l30-12 24 12 30-10v32H0"/><path fill="#1f2455" d="M0 76q50-2 84-16v24H0M66 40l-9 26h18z"/></svg><span><small></small><b></b><em>Continuar aula</em></span>';
+  cartao.onclick = () => { irParaArea('estudos'); window.UPContinuar.abrir(); };
+  function mostrarCartao() {
+    let c = null;
+    try { c = window.UPContinuar && window.UPContinuar.atual(); } catch (e) { c = null; }
+    cartao.remove();
+    if (!emCasa || !c || log.querySelector('.eu')) return;
+    cartao.querySelector('small').textContent = 'Universidade, ' + c.codigo;
+    cartao.querySelector('b').textContent = c.titulo;
+    log.append(cartao);
+  }
+  function mostrar(texto, classe='', oferta=null) {
     if (classe === 'eu') calar(); // nova pergunta: para a fala anterior
     const p = document.createElement('p');
     if (classe === 'ia') formatarIA(p, texto);
     else p.textContent = texto;  // nunca HTML: o texto entra sempre como texto puro
     if (classe) p.className = classe;
-
-    log.append(p);
-    if (voz && classe !== 'eu' && classe !== 'aviso' && texto.length > 20) log.append(botaoOuvir(texto)); // fora do parágrafo: o texto fica igual
+    if (classe === 'eu') cartao.remove();
+    if (classe === 'eu' || classe === 'aviso') log.append(p);
+    else { // resposta: um balão com o texto e, no rodapé, os botões (fora do parágrafo: o texto fica igual)
+      const fala = document.createElement('div'), pe = document.createElement('div');
+      fala.className = 'fala'; pe.className = 'pe';
+      if (oferta) pe.append(oferta);
+      if (voz && texto.length > 20) pe.append(botaoOuvir(texto));
+      fala.append(p, pe); log.append(fala);
+    }
     while (log.children.length > 60) log.firstChild.remove();
     log.scrollTop = log.scrollHeight;
   }
@@ -228,7 +313,18 @@
     if (r.ligacoes.length) partes.push((r.principal ? 'Ligações\n' : '')+r.ligacoes.map(b => '• '+linha(b)).join('\n'));
     const i = r.principal ? aulas.findIndex(a => a.codigo === r.principal.u) : -1;
     if (i >= 0 && i !== escolha.selectedIndex) { escolha.selectedIndex = i; pista = pergunta = 0; }
-    mostrar(partes.join('\n\n'));
+    // Nada nas aulas: oferece a IA online ali mesmo. O toque só abre o pedido de autorização; nada é enviado antes.
+    let oferta = null;
+    if (!r.principal && !emAvaliacao && navigator.onLine) {
+      oferta = document.createElement('button');
+      oferta.type = 'button'; oferta.className = 'oferta'; oferta.textContent = 'Perguntar à IA online';
+      oferta.onclick = () => {
+        if (emCurso) return;
+        if (modo !== 'ia') irParaIA();
+        if (lerPonte()) prepararIA(texto, null, null, true); else campo.value = texto;
+      };
+    }
+    mostrar(partes.join('\n\n'), '', oferta);
     // Resposta comprida: a tela fica no começo dela, não no fim.
     const inicio = [...log.querySelectorAll('.eu')].pop();
     if (inicio) log.scrollTop += inicio.getBoundingClientRect().top - log.getBoundingClientRect().top - 8;
@@ -343,20 +439,37 @@
     for (const id of ['#resumo','#quiz','#pista']) get(id).hidden = !aberto;
     escolha.hidden = modo !== 'ia' && !aberto;
   }
+  // Na conversa livre somem os controles que só valem para uma aula. O campo aceita um texto maior.
+  function mostrarLivre() {
+    if (!temAulas) livre = true;
+    const ia = modo === 'ia', solta = ia && livre, configurada = !!lerPonte();
+    get('#livre').hidden = !ia || !temAulas; get('#nova').hidden = !ia;
+    get('#iaOpcoes').hidden = !ia || solta || !configurada; // nível e explicar: só valem para uma aula
+    get('#livre').setAttribute('aria-pressed', String(livre));
+    escolha.hidden = solta || (!ia && get('#mais').getAttribute('aria-expanded') !== 'true');
+    get('#nivel').hidden = solta;
+    get('#explicar').hidden = !ia || solta || !configurada;
+    get('#trecho').hidden = !ia || solta || !configurada || !selecao;
+    get('#onde').hidden = solta || !get('#onde').textContent;
+    campo.maxLength = solta ? LIM.texto : 400;
+    campo.placeholder = solta ? 'Pergunte qualquer coisa' : 'Pergunte sobre as aulas';
+  }
   function ajustarModo(novo) {
+    if (!temAulas) novo = 'ia'; // sem aulas não há o que consultar no aparelho
     if (novo !== modo) reiniciar();
     modo = novo;
     const ia = modo === 'ia';
-    get('#modoAulas').setAttribute('aria-pressed', String(!ia));
-    get('#modoIA').setAttribute('aria-pressed', String(ia));
+    get('#modo').dataset.modo = modo;
+    get('#modo span').textContent = ia ? 'IA online' : 'Minhas aulas';
+    get('#modo').setAttribute('aria-label', ia ? 'IA online. Trocar para Minhas aulas' : 'Minhas aulas. Trocar para a IA online');
+    get('#modo').hidden = !temAulas;
+    abrirMenu(false);
     get('#sub').textContent = ia ? 'IA pela sua ponte privada' : 'Consulta local às aulas';
-    get('#acoes').hidden = ia;
+    get('#acoes').hidden = ia || !temAulas;
     ajustarMais(false);
-    get('#buscar').textContent = ia ? 'Perguntar' : 'Enviar';
     const configurada = !!lerPonte();
-    get('#iaOpcoes').hidden = !(ia && configurada);
-    get('#trecho').hidden = !(ia && configurada && selecao);
-    get('#explicar').hidden = !(ia && configurada);
+    get('#foto').hidden = !(ia && configurada);
+    mostrarLivre();
     if (ia && !configurada) mostrarConfig(); else get('#cfg').hidden = true;
     get('#previa').hidden = true;
     envioPendente = null;
@@ -371,11 +484,17 @@
     return [...vistos].filter(([, t]) => t.trim()).sort((x, y) => x[0].localeCompare(y[0])).slice(-6).map(([c, t]) => ({ codigo: c, titulo: t }));
   }
   function montarPedido(texto, trechoEscolhido, intencao) {
-    const a = atual();
     const todas = historico.concat([{papel:'estudante', texto:texto.slice(0, LIM.texto)}]);
     const mensagens = todas.slice();
     while (mensagens.length > LIM.historico || mensagens.reduce((n,m) => n + m.texto.length, 0) > LIM.total) mensagens.shift();
     while (mensagens.length && mensagens[0].papel !== 'estudante') mensagens.shift();
+    if (livre) {
+      const pedido = { versao: 'qp/1', mensagens, contexto: {} };
+      if (imagemAnexada) pedido.imagem = imagemAnexada;
+      Object.defineProperty(pedido, 'cortadas', { value: todas.length - mensagens.length, enumerable: false });
+      return pedido;
+    }
+    const a = atual();
     const contexto = { aula: { codigo: a.codigo, titulo: String(a.titulo || '').slice(0, 200) },
       trecho: (trechoEscolhido || trechoDaAula(a)).slice(0, LIM.trecho), nivel: get('#nivel').value };
     if (a.nome && String(a.nome).trim()) contexto.etapa = String(a.nome).slice(0, 200);
@@ -392,19 +511,19 @@
     const ultima = pedido.mensagens.at(-1).texto;
     const anteriores = pedido.mensagens.length - 1;
     return 'Vai para a IA (Groq, pela sua ponte):\n'
-      + '• sua pergunta: “' + (ultima.length > 160 ? ultima.slice(0,160) + '…' : ultima) + '”\n'
-      + '• a aula ' + pedido.contexto.aula.codigo + ' · ' + pedido.contexto.aula.titulo + '\n'
-      + (deSelecao ? '• TODO o texto que você selecionou na tela (' + pedido.contexto.trecho.length + ' caracteres; confira se não tem anotação sua): “'
+      + '• sua pergunta: “' + ultima + '”\n'
+      + (pedido.contexto.aula ? '• a aula ' + pedido.contexto.aula.codigo + ' · ' + pedido.contexto.aula.titulo + '\n' : '')
+      + (!pedido.contexto.trecho ? '' : deSelecao ? '• TODO o texto que você selecionou na tela (' + pedido.contexto.trecho.length + ' caracteres; confira se não tem anotação sua): “'
           + pedido.contexto.trecho + '”\n'
         : '• um trecho desta aula (' + pedido.contexto.trecho.length + ' caracteres, conteúdo do curso)\n')
       + (pedido.imagem ? '• a imagem que você anexou (' + Math.round(pedido.imagem.length * 0.75 / 1024) + ' KB; confira se não mostra dados pessoais)\n' : '')
       + (anteriores ? '• as ' + anteriores + ' mensagens anteriores desta conversa\n' : '')
-      + (pedido.cortadas > 0 ? '• ' + pedido.cortadas + (pedido.cortadas === 1 ? ' mensagem antiga NÃO será enviada' : ' mensagens antigas NÃO serão enviadas') + ' (limite de tamanho; a IA não verá)\n' : '')
       + (pedido.contexto.etapa ? '• a etapa: ' + pedido.contexto.etapa + '\n' : '')
-      + '• o nível que você escolheu: ' + (NOMES_NIVEL[pedido.contexto.nivel] || pedido.contexto.nivel) + '\n'
+      + (pedido.contexto.nivel ? '• o nível que você escolheu: ' + (NOMES_NIVEL[pedido.contexto.nivel] || pedido.contexto.nivel) + '\n' : '')
       + (pedido.contexto.anteriores ? '• os títulos das aulas anteriores do currículo (conteúdo do curso): '
           + pedido.contexto.anteriores.map(x => x.codigo).join(', ') + '\n' : '')
-      + 'Não vai: seu progresso, suas respostas, anotações, cópias ou nada salvo no aparelho.';
+      + 'Não vai: seu progresso, suas respostas, anotações, cópias ou nada salvo no aparelho.'
+      + (pedido.cortadas > 0 ? '\n' + pedido.cortadas + (pedido.cortadas === 1 ? ' mensagem antiga NÃO será enviada' : ' mensagens antigas NÃO serão enviadas') + ' (limite de tamanho; a IA não verá).' : '');
   }
   let destino = lerPonte();
   function mesmaPonte(a,b) {
@@ -430,20 +549,50 @@
   window.addEventListener('storage', e => {
     if (e.key === CHAVE_PONTE || e.key === null) { reiniciar(); ajustarModo('aulas'); }
   });
-  function prepararIA(texto, trechoEscolhido, intencao) {
+  // 23/12/2026: dado pessoal evidente no que vai sair. Não bloqueia: mostra a prévia, mesmo com "Não perguntar de novo".
+  // Expressões do PC (_REGRAS_CONSULTA_EXTERNA, em privacidade.py), mais senha curta e código de confirmação.
+  const PESSOAIS = [
+    ['uma senha ou chave', /(?<![\w-])(?:gsk_|tvly-|sk-|jina_|ghp_|github_pat_|aiza)[\w-]{8,}|(?<![\p{L}-])(?:senha|password|passwd|pin|api[ _-]?key|secret)\s*[:=]\s*\S+|(?<![\p{L}-])(?:senha|password|passwd|pin)(?:\s+[^\s\d]{1,12}){0,3}\s+(?:(?=\S*\d)\S{4,}|(?=\S*[_@#$%&*!?]\S)\S{6,})|(?<![\p{L}-])(?:chave|token)\s*[:=]\s*(?=\S*\d)\S{4,}/iu],
+    ['um código de confirmação', /(?:seu\s+c[oó]digo|c[oó]digo\s+(?:de\s+|do\s+)?(?:seguran|verifica|confirma|acesso|whatsapp))[^\d\n]{0,40}\d{3}[ -]?\d{1,5}(?!\d)/iu],
+    ['um e-mail', /(?<![\w.%+-])[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/u],
+    ['um telefone', /(?<![\d.,])(?:\+?55[\s.-]?\(?0?[1-9]{2}\)?[\s.-]?(?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|\(0?[1-9]{2}\)[\s.-]?(?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|0?[1-9]{2}[\s.-](?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|0?[1-9]{2}9\d{8}|9[\s.]?\d{4}-\d{4})(?![\d,]|\.\d)/u],
+    ['um CPF', /(?<![\d.,])\d{3}[.\s]?\d{3}[.\s]?\d{3}[-.\s]?\d{2}(?![\d,]|\.\d)/u],
+  ];
+  const dadoPessoal = t => (PESSOAIS.find(([, r]) => r.test(String(t || '').replace(/\p{Pd}|\u2212/gu, '-'))) || [''])[0];
+  function prepararIA(texto, trechoEscolhido, intencao, sempreMostrar) {
     // MAPII: em "Revisar (sem consultar)" a IA fica pausada para a resposta valer como evidência independente.
     if (emAvaliacao) { mostrar(texto,'eu'); return mostrar('Durante "Revisar (sem consultar)", a IA fica pausada: responda primeiro, sem consulta. Depois de registrar, a IA pode ajudar a entender.','aviso'); }
     if (!navigator.onLine) { mostrar(texto,'eu'); mostrar('Sem internet agora: respondi pela consulta às aulas.','aviso'); return responderLocal(texto,false); }
     if (emCurso || modo !== 'ia') return;
     if (!mesmaPonte(destino, lerPonte())) reiniciar();
-    if (!destino) return ajustarModo('aulas');
+    if (!destino) return ajustarModo(temAulas ? 'aulas' : 'ia');
     const pedido = montarPedido(texto, trechoEscolhido, intencao);
     envioPendente = { pedido, texto, ponte: destino };
-    if (semPrevia && !trechoEscolhido && !pedido.imagem) return enviarIA();
-    get('#previaTexto').textContent = destino.url + '\n' + descrever(pedido, !!trechoEscolhido);
-    get('#previaSempre').checked = false;
+    // As perguntas anteriores vão junto a cada envio: um dado já enviado volta a avisar enquanto estiver na conversa.
+    const antes = pedido.mensagens.slice(0, -1).filter(m => m.papel === 'estudante').map(m => dadoPessoal(m.texto)).find(Boolean);
+    const pessoal = dadoPessoal(texto) || dadoPessoal(trechoEscolhido) || (antes && antes + ' numa pergunta anterior, que vai junto') || '';
+    if (semPrevia && !sempreMostrar && !trechoEscolhido && !pedido.imagem && !pessoal) return enviarIA();
+    mostrarPrevia(destino.url, descrever(pedido, !!trechoEscolhido), pessoal);
+    get('#previaSempre').checked = false; get('#enviar').textContent = 'Autorizar uma vez';
     get('#previa').hidden = false;
-    get('#enviar').focus();
+    // O foco vai para a folha, não para o botão: Enter segurado não pode autorizar sozinho.
+    get('#previaTexto').scrollTop = 0; get('#folha').focus();
+  }
+  // O texto de descrever() continua inteiro; aqui ele só é dividido em "o que sai" e "o que fica".
+  function mostrarPrevia(url, texto, pessoal) {
+    const corte = texto.lastIndexOf('Não vai:'), nl = texto.indexOf('\n');
+    const parte = (classe, titulo, corpo, nota) => {
+      const d = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p');
+      d.className = classe; h.textContent = titulo; p.textContent = corpo; d.append(h, p);
+      if (nota) { const n = document.createElement('small'); n.textContent = nota; d.append(n); }
+      return d;
+    };
+    const aviso = document.createElement('p');
+    aviso.id = 'previaAviso'; aviso.className = 'sai'; aviso.setAttribute('role', 'alert');
+    aviso.textContent = 'Atenção: o que vai sair parece ter ' + pessoal + '. ' + (/ que vai junto$/.test(pessoal) ? 'Para não enviar de novo, cancele e comece uma conversa nova.' : 'Se não for preciso, cancele e tire antes de enviar.');
+    get('#previaTexto').replaceChildren(...(pessoal ? [aviso] : []),
+      parte('sai', 'Vai sair do aparelho', texto.slice(nl + 1, corte).trim(), 'Para: Groq, pela sua ponte (' + url + ')'),
+      parte('fica', 'Fica só com você', texto.slice(corte)));
   }
   async function enviarIA() {
     const ponte = lerPonte();
@@ -482,7 +631,7 @@
       }
     } catch (e) {
       if (controle !== emCurso) return;
-      if (e && e.message === 'sem_chave') mostrar('A chave deste aparelho sumiu (dados do site apagados?). Configure a IA de novo em ⚙.', 'aviso');
+      if (e && e.message === 'sem_chave') mostrar('A chave deste aparelho sumiu (dados do site apagados?). Configure a IA de novo no menu da conversa.', 'aviso');
       else mostrar('Não consegui falar com a ponte. A consulta às aulas continua funcionando.', 'aviso');
     } finally {
       if (controle === emCurso) interromper();
@@ -495,6 +644,8 @@
     let c = null;
     try { c = window.UPContexto && window.UPContexto.atual(); } catch (e) { c = null; }
     const onde = get('#onde');
+    // Na tela inicial não há aula nem revisão aberta.
+    if (emCasa) c = null;
     emAvaliacao = !!(c && (c.avaliacao === true || c.atividade === 'Revisar (sem consultar)'));
     if (!c || !c.area) { onde.hidden = true; onde.textContent = ''; return; }
     const partes = [c.area];
@@ -508,20 +659,109 @@
     if (i < 0 && c.unidade) { const k = aulas.map(a => a.codigo).lastIndexOf(c.unidade); i = k; }
     if (i >= 0 && i !== escolha.selectedIndex && !historico.length) { escolha.selectedIndex = i; pista = pergunta = 0; }
   }
-  get('#abrir').onclick = () => {
+  function abrirQ() {
+    if (emCasa) return campo.focus();
     selecao = String((window.getSelection && window.getSelection()) || '').trim().slice(0, LIM.trecho);
     lerContexto();
     if (typeof atualizarParaPC === 'function') atualizarParaPC();
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
-    if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');
-    if (!log.children.length) mostrar('Pergunte algo das suas aulas. Ao recarregar, a conversa desaparece.');
+    if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche esta janela para lê-lo.','aviso');
+    if (!log.children.length) mostrar((livre || !temAulas ? 'Pergunte sobre qualquer assunto.' : 'Pergunte algo das suas aulas.') + ' Ao recarregar, a conversa desaparece.');
     ajustarModo(modo);
-  };
+  }
+  // Sem botão flutuante (22/12/2026, pedido do Flavio): as telas de aula abrem o QUANTUM por aqui.
+  window.UPQ = Object.freeze({ abrir: abrirQ });
+  // ------------------------------------------------------------------ tela inicial (22/12/2026, pedido do Flavio)
+  // O app abre no QUANTUM; Universidade e Idiomas são áreas dentro dele. O endereço diz onde o estudante está:
+  // sem nada = tela inicial; ./#estudar = última área de estudo; ./#quantum = tela inicial já pronta para escrever
+  // (atalho do ícone no Android). Assim o botão Voltar e o recarregar funcionam. Nada é enviado nem gravado ao trocar.
+  const guardada = { casa: null, area: null };
+  function trocarConversa(paraCasa) {
+    calar(); pararMic(); interromper(); tirarImagem();
+    envioPendente = null; get('#previa').hidden = true;
+    guardada[emCasa ? 'casa' : 'area'] = { modo, livre, historico, semPrevia, destino, falas: [...log.childNodes] };
+    const g = guardada[paraCasa ? 'casa' : 'area'] || { modo: 'aulas', livre: false, historico: [], semPrevia: false, destino: lerPonte(), falas: [] };
+    ({ modo, livre, historico, semPrevia, destino } = g);
+    log.replaceChildren(...g.falas);
+    emCasa = paraCasa;
+  }
+  function mostrarCasa() {
+    if (tela.open) tela.close();
+    if (window.__trilingua && window.__trilingua.stopAllAudio) window.__trilingua.stopAllAudio();
+    trocarConversa(true);
+    get('#casa').prepend(get('#corpo'));
+    get('#casa').hidden = false;
+    document.body.classList.add('up-casa');
+    selecao = '';
+    lerContexto(); atualizarParaPC();
+    // Com a IA ligada, a tela inicial começa na conversa livre; sem ela, na consulta às aulas, que funciona sem internet.
+    if (!lerPonte()) { livre = !temAulas; ajustarModo('aulas'); }
+    else if (!log.querySelector('.eu')) { livre = true; ajustarModo('ia'); }
+    else ajustarModo(modo);
+    if (!log.children.length) mostrar(lerPonte() ? 'Oi! Pergunte sobre qualquer assunto. Ao recarregar, a conversa desaparece.'
+      : !temAulas ? 'Oi! As aulas não carregaram. Para conversar, ligue a IA online abaixo. Ao recarregar, a conversa desaparece.'
+      : 'Oi! Pergunte algo das suas aulas. Para conversar sobre qualquer assunto, toque em “Minhas aulas”, embaixo, e ligue a IA online. Ao recarregar, a conversa desaparece.');
+    mostrarCartao(); marcarBarra();
+    log.scrollTop = log.scrollHeight;
+    window.scrollTo(0, 0);
+  }
+  function mostrarArea() {
+    if (emCasa) trocarConversa(false);
+    tela.append(get('#corpo'));
+    get('#casa').hidden = true;
+    document.body.classList.remove('up-casa');
+    marcarBarra();
+    window.scrollTo(0, 0);
+  }
+  function seguirEndereco() {
+    if (location.hash === '#estudar') { if (emCasa) mostrarArea(); return; }
+    const atalho = location.hash === '#quantum';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (!emCasa) mostrarCasa();
+    if (!atalho) return;
+    if (!livre) { reiniciar(); livre = true; }
+    ajustarModo('ia'); mostrarCartao();
+    if (lerPonte()) campo.focus();
+  }
+  function irParaCasa() {
+    // Se o estudo foi aberto pela tela inicial, volta por onde veio; se abriu direto em ./#estudar, troca o endereço.
+    if (history.state && history.state.daCasa) return history.back();
+    history.replaceState(null, '', location.pathname + location.search);
+    seguirEndereco();
+  }
+  // Barra das áreas (fonte/build_app.py): Conversa, Universidade e Idiomas, sempre no mesmo lugar.
+  const barra = document.getElementById('areas'), voltar = document.getElementById('ir-quantum');
+  function abrirArea() {
+    if (!emCasa) return;
+    history.pushState({ daCasa: true }, '', '#estudar');
+    seguirEndereco();
+  }
+  function irParaArea(area) { const b = document.querySelector('#mode-switch [data-mode="' + area + '"]'); if (b) b.click(); }
+  if (barra) barra.addEventListener('click', e => { if (e.target.closest('[data-mode]')) abrirArea(); });
+  function marcarBarra() {
+    if (voltar) voltar.setAttribute('aria-current', emCasa ? 'page' : 'false');
+    document.querySelectorAll('#mode-switch [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(!emCasa && b.classList.contains('on'))));
+  }
+  if (voltar) voltar.onclick = () => { if (emCasa) campo.focus(); else irParaCasa(); };
+  window.addEventListener('popstate', seguirEndereco); // também cobre a troca do endereço à mão
   tela.addEventListener('close', calar);
   get('#fechar').onclick = () => { calar(); if (emCurso) emCurso.abort(); tela.close(); };
-  get('#modoAulas').onclick = () => ajustarModo('aulas');
-  get('#modoIA').onclick = () => ajustarModo('ia');
+  function irParaIA() { if (emCasa && modo !== 'ia') { reiniciar(); livre = true; } ajustarModo('ia'); }
+  get('#modo').onclick = () => modo === 'ia' ? ajustarModo('aulas') : irParaIA();
+  // Menu da conversa: na tela inicial abre pelo cabeçalho do app; dentro das áreas, pelo cabeçalho da janela.
+  const botoesMenu = [get('#menuQ'), document.getElementById('abrir-menu')].filter(Boolean);
+  function abrirMenu(sim) { get('#menu').hidden = !sim; botoesMenu.forEach(b => b.setAttribute('aria-expanded', String(sim))); }
+  botoesMenu.forEach(b => { b.onclick = () => { const abrir = get('#menu').hidden; abrirMenu(abrir); if (abrir) get('#menu').querySelector('button:not([hidden])').focus(); }; });
+  get('#corpo').addEventListener('click', e => { if (!e.target.closest('#menu')) abrirMenu(false); });
+  get('#menu').addEventListener('click', () => abrirMenu(false));
+  get('#menu').onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); abrirMenu(false); (emCasa ? botoesMenu.at(-1) : botoesMenu[0]).focus(); } };
+  // Trocar entre aula e conversa livre começa uma conversa nova: o que foi dito numa não vai junto na outra.
+  get('#livre').onclick = () => {
+    calar(); reiniciar(); livre = !livre; mostrarLivre();
+    mostrar(livre ? 'Conversa livre: pergunte sobre qualquer assunto. A aula não vai junto. A IA pode errar e não consulta a internet.'
+      : 'De volta às aulas: a aula escolhida vai junto com a pergunta.');
+  };
   get('#ajustes').onclick = () => mostrarConfig();
   get('#cfgSalvar').onclick = async () => {
     const url = urlValida(get('#cfgUrl').value);
@@ -541,8 +781,8 @@
     localStorage.setItem(CHAVE_PONTE, JSON.stringify(jaAutorizado ? { url, publica, autorizado: true } : { url, publica }));
     reiniciar();
     await mostrarConfig();
-    get('#iaOpcoes').hidden = modo !== 'ia';
-    get('#explicar').hidden = modo !== 'ia';
+    get('#foto').hidden = modo !== 'ia';
+    mostrarLivre();
     mostrar(jaAutorizado ? 'Mesmo endereço e mesmo código deste aparelho: nada mudou. Toque em "Testar a ponte" para conferir.'
       : 'Pronto neste aparelho. Falta colar a impressão na ponte (painel da Cloudflare). Depois é só perguntar.');
   };
@@ -587,7 +827,7 @@
             + (g ? ' Cota informada pela Groq: ' + g + ' por dia.' : '');
           marcarAutorizado(p, true);
           simplificar(true);
-          setTimeout(() => { if (mesmaPonte(p, lerPonte()) && get('#cfgTecnico').hidden) { get('#cfg').hidden = true; if (modo === 'ia' && tela.open) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
+          setTimeout(() => { if (mesmaPonte(p, lerPonte()) && get('#cfgTecnico').hidden) { get('#cfg').hidden = true; if (modo === 'ia' && (tela.open || emCasa)) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
         } else if (d.groq !== 'falha') {
           saida.textContent = typeof d.mensagem === 'string' ? d.mensagem.slice(0, 240) : 'A ponte não conseguiu fazer o teste agora.';
         } else {
@@ -626,14 +866,15 @@
   atualizarParaPC();
   get('#paraPC').onclick = async () => {
     const texto = campo.value.trim().replace(/\s+/g, ' ');
-    if (!texto) return mostrar('Escreva o pedido para o PC no campo (ex.: criar nota resumo_u03) e toque em 💻.', 'aviso');
+    if (!texto) return mostrar('Escreva o pedido para o PC no campo (ex.: criar nota resumo_u03) e toque no botão do computador.', 'aviso');
+    if (texto.length > 400) return mostrar('O pedido para o PC aceita até 400 letras. Encurte e toque no botão do computador de novo.', 'aviso');
     if (!contaAtiva()) return mostrar('Para mandar pedidos ao PC, entre na Conta QUANTUM (fim da Trilha) neste aparelho.', 'aviso');
     get('#paraPC').disabled = true;
     try {
       const bloco = await window.UPConta.pedidoCifrado(texto.slice(0, 400));
       if (!bloco) return mostrar('A chave da conta sumiu deste aparelho. Entre na conta de novo.', 'aviso');
       const r = await window.UPPonte.fila(bloco);
-      if (r.status === 200) { campo.value = ''; mostrar('💻 Enviado ao PC: “' + texto.slice(0, 400) + '”. No QUANTUM do PC, digite "fila": nada é feito sem o seu sim lá.'); }
+      if (r.status === 200) { campo.value = ''; mostrar('Enviado ao PC: “' + texto.slice(0, 400) + '”. No QUANTUM do PC, digite "fila": nada é feito sem o seu sim lá.'); }
       else mostrar((r.dados && typeof r.dados.mensagem === 'string' ? r.dados.mensagem.slice(0, 200) : 'A ponte não aceitou o pedido.') + ' Se a ponte for antiga, faça o Deploy do worker novo.', 'aviso');
     } catch (e) { mostrar('Não consegui falar com a ponte. Tente de novo.', 'aviso'); }
     finally { get('#paraPC').disabled = false; }
@@ -645,7 +886,7 @@
   let ouvindo = null;
   function pararMic() {
     if (ouvindo) { const o = ouvindo; ouvindo = null; try { o.abort(); } catch (e) {} }
-    get('#falar').setAttribute('aria-pressed', 'false'); get('#falar').textContent = '🎤';
+    get('#falar').setAttribute('aria-pressed', 'false'); get('#falar').innerHTML = ICONE.mic;
   }
   function ligarMic() {
     const rec = new Reconhecer();
@@ -657,7 +898,7 @@
     rec.onerror = ev => { if (ouvindo === rec && ev && ev.error !== 'aborted') mostrar(ev.error === 'not-allowed' ? 'O microfone não foi liberado neste navegador.' : 'Não entendi a fala. Tente de novo ou digite.', 'aviso'); };
     rec.onend = () => { if (ouvindo === rec) { ouvindo = null; pararMic(); } };
     ouvindo = rec;
-    get('#falar').setAttribute('aria-pressed', 'true'); get('#falar').textContent = '⏹';
+    get('#falar').setAttribute('aria-pressed', 'true'); get('#falar').innerHTML = ICONE.parar;
     try { rec.start(); } catch (e) { pararMic(); }
   }
   if (Reconhecer) get('#falar').hidden = false;
@@ -679,11 +920,13 @@
     if (!url) { tirarImagem(); return mostrar('Não consegui usar essa imagem. Tente uma foto JPG ou PNG.', 'aviso'); }
     imagemAnexada = url;
     get('#fotoMini').src = url;  // miniatura: confira o que vai antes de enviar
-    get('#fotoNome').textContent = '📷 Imagem pronta (' + Math.round(url.length * 0.75 / 1024) + ' KB): vai junto com a próxima pergunta.';
+    get('#fotoNome').textContent = 'Imagem pronta (' + Math.round(url.length * 0.75 / 1024) + ' KB): vai junto com a próxima pergunta.';
     get('#fotoInfo').hidden = false;
     campo.focus();
   };
-  get('#cancelar').onclick = () => { envioPendente = null; tirarImagem(); get('#previa').hidden = true; mostrar('Cancelado. Nada foi enviado.'); };
+  get('#previaSempre').onchange = e => { get('#enviar').textContent = e.target.checked ? 'Autorizar nesta conversa' : 'Autorizar uma vez'; };
+  get('#previa').onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); get('#cancelar').click(); } };
+  get('#cancelar').onclick = () => { envioPendente = null; tirarImagem(); get('#previa').hidden = true; mostrar('Cancelado. Nada foi enviado.'); campo.focus(); };
   get('#parar').onclick = () => { interromper(); mostrar('Parei de esperar. A IA pode ter recebido a pergunta.', 'aviso'); };
   get('form').onsubmit = e => {
     e.preventDefault();
@@ -698,4 +941,5 @@
   escolha.onchange = () => { pista = pergunta = 0; if (modo === 'aulas') get('#resumo').click(); };
   get('#quiz').onclick = () => mostrar(atual().codigo+' · '+atual().perguntas[pergunta++ % atual().perguntas.length].q);
   get('#pista').onclick = () => mostrar(atual().codigo+' · '+atual().pontos[pista++ % atual().pontos.length]);
+  seguirEndereco();
 })();

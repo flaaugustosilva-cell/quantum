@@ -4,6 +4,8 @@ Cada situação vira uma lista de fatos: de quem se fala (um grupo, o outro ou t
 que a pergunta investiga. A regra (quantos fatos separam os grupos, quantos fogem da pergunta) é aprendida com
 exercícios corrigidos, em poucos pesos. Sem tokens, sem rede.
 """
+from collections import Counter
+import math
 import re
 
 from teia1200 import palavras
@@ -23,6 +25,8 @@ DO_GRUPO = re.compile(r'^(e |mas |porem |ja |enquanto )?(junto com |tambem )?('
                       r'(n?[ao]s?|n?os|n?as) (\w+ )?(de|do|da|dos|das|que|sem|com|em)\b|'          # "a da janela", "as cinquenta sem"
                       r'(n?[ao]s?) \w+[aio]d[ao]s?\b|quem\b|n?ess[ae]s?\b|no dia\b|na semana\b|na vez\b)')
 PARA_CADA_UM = re.compile(r'\bpara [ao]s? (de|do|da|dos|das|outr[ao]s?|que)\b|\bpara (um|uma)\b')
+COM_ISSO = re.compile(r'^(e |mas |ja )?(com|sem|n[ao]s?|em|as?|aos?) (?!mesm|dois|duas|cada)\w+')
+NAO_MUDA = re.compile(r'\bnao mud|\bpara (todos|todas|ambos|ambas)\b|\bvale(m)? para\b|\bsegue(m)? igual')
 MAIS = re.compile(r'\b(diferentes?|distint[ao]s?|tambem|junto com|passou a|passam a|passa a|ganhou|ganha|estreou|trocou|troca|enquanto|mais|menos|ficou|so de|so)\b')
 
 
@@ -43,7 +47,9 @@ class Leitor:
                 t = _liso(parte)
                 if not t:
                     continue
-                if DO_GRUPO.match(t) or PARA_CADA_UM.search(t):
+                if NAO_MUDA.search(t):
+                    quem = 'todos'
+                elif DO_GRUPO.match(t) or PARA_CADA_UM.search(t):
                     quem = 'grupo'
                 elif OUTRO.search(t):
                     quem = 'outro'
@@ -64,6 +70,11 @@ class Leitor:
         separa = [f for f in fs if f[1] in ('um', 'outro', 'grupo')]
         t = _liso(situacao)
         ps = t.split()
+        meus = [f for f in fs if f[1] != 'todos']
+        soltas = [{p[:5] for p in self.aux._conteudo(f[3])} - {p[:5] for p in self.aux._conteudo(pergunta)} for f in meus]
+        vezes = Counter(p for c in soltas for p in c)
+        sobra = [sum(vezes[p] == 1 for p in c) for c in soltas]
+        medida = [f for f in meus if any(p in NUMEROS or p.isdigit() for p in f[3].split())]
         depois = [f for f in separa if f[0] > min((g[0] for g in separa), default=0)]
         x = {
             'separa': len(separa), 'todos': sum(f[1] == 'todos' for f in fs),
@@ -72,6 +83,10 @@ class Leitor:
             'frases_que_separam': len({f[0] for f in separa}), 'depois': len(depois),
             'depois_solto': sum(f[2] == 0 for f in depois),
             'grupo_depois': sum(f[1] == 'grupo' and f[0] > 0 for f in fs),
+            'sobra': sum(sobra), 'segunda_sobra': sorted(sobra)[-2] if len(sobra) > 1 else 0,
+            'sobra_no_fim': sum(n for n, f in zip(sobra, meus) if f[0] > 0),
+            'medidas': 1.0 * (len(medida) > 1), 'com_isso': sum(bool(COM_ISSO.match(f[3])) and f[0] > 0 for f in fs),
+            'nao_muda': 1.0 * bool(NAO_MUDA.search(t)),
             'fim_separa': 1.0 * (bool(fs) and fs[-1][1] in ('outro', 'grupo')),
             'fim_grupo': 1.0 * (bool(fs) and fs[-1][1] == 'grupo'),
             'mudou': len(MAIS.findall(t)), 'iguais': len(TODOS.findall(t)),
@@ -116,7 +131,7 @@ class Aluna:
         n = self.nota(situacao, pergunta)
         return n > 0, abs(n), self.corte is not None and abs(n) > self.corte
 
-    def conferir_o_que_sabe(self, pares, meta=.9, minimo=20, partes=10):
+    def conferir_o_que_sabe(self, pares, meta=.93, minimo=40, partes=10):
         """`pares`: listas de itens que ficam juntos. Só se diz segura onde, sem ver o par, acerta `meta`."""
         tentativas = []
         for k in range(partes):

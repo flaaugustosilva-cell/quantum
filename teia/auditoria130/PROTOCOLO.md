@@ -5,7 +5,7 @@ escolhido pelo coordenador do projeto, que não é o Flavio. Se as duas reprovar
 
 **Tarefa:** "O teste muda uma coisa só, ou mais de uma coisa muda junto?"
 **Ideia:** ler cada situação como fatos (de um grupo, do outro, de todos; ligado ou não à pergunta) e aprender a regra
-em 18 números. As expressões que marcam grupo e igualdade foram escritas à mão, olhando só o treino.
+em poucos números. As expressões que marcam grupo e igualdade foram escritas à mão, olhando só o treino.
 
 **Exercícios:** 120 pares novos escritos por outro agente (Sonnet), que não viu o modelo: 40 de treino e duas provas de 40.
 Quem programa não leu as provas. O treino junta 11 pares antigos. Treino e provas têm o mesmo autor: é um limite.
@@ -22,3 +22,11 @@ Quem programa não leu as provas. O treino junta 11 pares antigos. Treino e prov
 
 **Previsão:** 50% a 70%. Cumprir significa que ela reconhece esta ideia em situações novas do mesmo estilo; não é
 domínio da unidade nem do módulo. Informa: os 5 pares da reserva da v129, de outro autor.
+
+## 2ª e última tentativa (escrito antes de abrir a PROVA-B)
+A 1ª (f0c37dd) acertou 61 de 80 (v129: 52), com 22 pares, mas reprovou no portão 4: disse saber em 56 e acertou 43 (77%).
+Mudanças:
+- A PROVA-A, já usada, entra no treino (91 pares ao todo).
+- Cinco números novos: o que sobra de informação própria em cada grupo, medidas diferentes, "não muda" e parecidos.
+- O "sei" fica mais exigente: 93% em ao menos 40 exercícios refeitos sem o par (antes, 90% em 20).
+Validação cruzada: 147 de 182. **Os portões são os mesmos.** Previsão: 50% a 65%.

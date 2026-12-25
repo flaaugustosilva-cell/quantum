@@ -36,7 +36,7 @@ def caso(d):
 def main(prova, antigos, saida):
     gramatica = teia1230.Aluna.abrir(os.path.join(AQUI, '..', 'auditoria123', 'modelo.gz')).gramatica
     vetores = teia1290.Vetores.abrir(os.path.join(AQUI, '..', 'auditoria129', 'vetores.gz'))
-    treino = ler(os.path.join(AQUI, 'treino.jsonl')) + [
+    treino = ler(os.path.join(AQUI, 'treino.jsonl')) + ler(os.path.join(AQUI, 'prova-a.jsonl')) + [
         G for G in json.load(open(antigos, encoding='utf-8')) if G[0]['tipo'] == 'justa_ou_confusa']
     a = T.Aluna(T.Leitor(gramatica, vetores))
     a.aprender([i for p in treino for i in itens(p)])

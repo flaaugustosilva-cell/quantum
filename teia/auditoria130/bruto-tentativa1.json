@@ -1,0 +1,756 @@
+{
+ "treino": 51,
+ "n": 80,
+ "certas": 61,
+ "v129": 52,
+ "regra_igual": 39,
+ "pares": 40,
+ "pares_certos": 22,
+ "pares_v129": 14,
+ "sabe": 56,
+ "certas_sabendo": 43,
+ "justas_certas": 39,
+ "corte": 0.4522187874199977,
+ "linhas": [
+  {
+   "grupo": "a001",
+   "certo": 0,
+   "sabe": 0,
+   "folga": 0.186,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a001",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.464,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a002",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.006,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a002",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.262,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a003",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.367,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a003",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.275,
+   "justa": 1,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a004",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.794,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a004",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.695,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a005",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.968,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a005",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.804,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a006",
+   "certo": 0,
+   "sabe": 0,
+   "folga": 0.202,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a006",
+   "certo": 0,
+   "sabe": 0,
+   "folga": 0.424,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a007",
+   "certo": 0,
+   "sabe": 0,
+   "folga": 0.375,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a007",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.973,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a008",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.429,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a008",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.112,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a009",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.867,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a009",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.795,
+   "justa": 1,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a010",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.045,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a010",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 1.002,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a011",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.388,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a011",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.634,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a012",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.49,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a012",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.051,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a013",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.352,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a013",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.295,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a014",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.094,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a014",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.118,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a015",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.697,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a015",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.466,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a016",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.156,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a016",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.544,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a017",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.608,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a017",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.812,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a018",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.995,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a018",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.629,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a019",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.633,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a019",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.048,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a020",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.231,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a020",
+   "certo": 0,
+   "sabe": 0,
+   "folga": 0.424,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a021",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.659,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a021",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.912,
+   "justa": 1,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a022",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.967,
+   "justa": 1,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a022",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.021,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a023",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.514,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a023",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.67,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a024",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.671,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a024",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.979,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a025",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.782,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a025",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.528,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a026",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.951,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a026",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.452,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a027",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.399,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a027",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.207,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a028",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.755,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a028",
+   "certo": 0,
+   "sabe": 0,
+   "folga": 0.342,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a029",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.706,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a029",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.865,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a030",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.63,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a030",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.623,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a031",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.769,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a031",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.695,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a032",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.401,
+   "justa": 1,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a032",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.47,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a033",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.426,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a033",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.867,
+   "justa": 1,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a034",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.094,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a034",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.745,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a035",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.004,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a035",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.752,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a036",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.768,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a036",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.879,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a037",
+   "certo": 0,
+   "sabe": 1,
+   "folga": 0.686,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a037",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.681,
+   "justa": 1,
+   "v129": 0,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a038",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.048,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a038",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.432,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a039",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.615,
+   "justa": 0,
+   "v129": 1,
+   "regra_igual": 1
+  },
+  {
+   "grupo": "a039",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 1.46,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a040",
+   "certo": 1,
+   "sabe": 0,
+   "folga": 0.012,
+   "justa": 1,
+   "v129": 1,
+   "regra_igual": 0
+  },
+  {
+   "grupo": "a040",
+   "certo": 1,
+   "sabe": 1,
+   "folga": 0.817,
+   "justa": 0,
+   "v129": 0,
+   "regra_igual": 0
+  }
+ ],
+ "pesos": {
+  "depois": 0.06604290562751082,
+  "depois_solto": -0.14243532441360465,
+  "fim_grupo": -0.05821171590258757,
+  "fim_separa": 0.03319474460165947,
+  "frases_que_separam": -0.2361305303064465,
+  "grupo": -0.12680499451185903,
+  "grupo_depois": -0.49694461936459244,
+  "iguais": 0.17127265058361538,
+  "liga_inicio": -0.24761072923723376,
+  "mas": -0.08315611580186595,
+  "mudou": -0.15147039700077577,
+  "numeros": -0.08069056987813886,
+  "outro": -0.23873937615118657,
+  "ponto_virgula": -0.012139422202049674,
+  "separa": 0.20101061909157936,
+  "solto": -0.09512303549164312,
+  "solto_grupo": 0.20514977742153434,
+  "todos": -0.13359888311432017
+ }
+}

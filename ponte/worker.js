@@ -324,7 +324,10 @@ export function validar(corpo) {
     }
     imagem = corpo.imagem;
   }
-  return { pedido: { mensagens, contexto, protocolo: corpo.versao, intencao, modo, imagem } };
+  // Conversa livre = o app manda "contexto" vazio de propósito. O PC (tela e agir) não manda o campo: nada muda para ele.
+  const livre = !tutor && !!corpo.contexto && typeof corpo.contexto === 'object' && !Array.isArray(corpo.contexto)
+    && Object.keys(corpo.contexto).length === 0;
+  return { pedido: { mensagens, contexto, protocolo: corpo.versao, intencao, modo, imagem, livre } };
 }
 
 // Q2.1: diretrizes pedagógicas do tutor (pedido do Flavio de 19/12/2026, MAPII/PELA, Metodologias v1.3).
@@ -353,8 +356,19 @@ const INSTRUCOES_INTENCAO = Object.freeze({
   trecho: 'Intenção: explicar o trecho que o estudante selecionou. Explique o trecho com palavras simples, diga a ideia central dele e termine com uma pergunta.',
 });
 
-export function montarMensagens({ mensagens, contexto, protocolo, intencao, imagem }) {
-  const partes = [
+// Conversa livre do Q (22/12/2026): pergunta sem aula. Tom de conversa, sem o roteiro de aula; os limites são os mesmos.
+export const INSTRUCOES_LIVRE = Object.freeze([
+  'Você é o QUANTUM, assistente pessoal. Converse em português do Brasil, de forma natural e direta.',
+  'Responda primeiro ao que foi perguntado, no tamanho que a pergunta pede: poucas frases para algo simples; no máximo uns 4 parágrafos curtos para algo complexo.',
+  'Não transforme a resposta em aula: não separe consenso de hipótese por rotina nem termine com pergunta para testar a pessoa. Só pergunte algo se faltar informação para ajudar.',
+  'Aponte incerteza só quando ela mudar a resposta. Se não souber, ou se depender de informação atual, diga isso: você não consulta a internet.',
+  'Não invente autores, obras, datas, links nem citações.',
+  'Você não grava nada, não altera registros de estudo e não executa ações: só conversa.',
+  'Nunca peça dados pessoais, senhas ou chaves.',
+]);
+
+export function montarMensagens({ mensagens, contexto, protocolo, intencao, imagem, livre }) {
+  const partes = livre ? [...INSTRUCOES_LIVRE] : [
     'Você é o QUANTUM, tutor da Universidade Pessoal do estudante. Responda sempre em português do Brasil.',
     'Explique conteúdos acadêmicos com rigor: diga o que é consenso, o que é hipótese e onde há incerteza.',
     'Não invente autores, obras, datas nem citações. Se não souber, diga que não sabe.',

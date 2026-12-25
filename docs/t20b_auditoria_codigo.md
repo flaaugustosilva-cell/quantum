@@ -38,6 +38,7 @@ Etapa: investigar. Autonomia: diagnóstico. Nenhum degrau novo: é uma ferrament
 | raiz (só o primeiro nível) | `*.py`, `*.pyw`, `*.md`, `*.ps1`, `requirements.txt`, `.gitignore` | R1 e R4 nos `.py`/`.pyw`; R2 em todos; R3 no `.gitignore` |
 | `tests/` e subpastas | `*.py`, `*.pyw`, `*.md`, `*.txt`, `*.json` | R1 nos `.py`/`.pyw`; R2 em todos |
 | `docs/` e subpastas | `*.md` | R2 |
+| `teia/` e subpastas | `*.py`, `*.pyw`, `*.md`, `*.ps1`, `*.c`, `*.txt`, `*.log`, `*.jsonl` | R1 contada à parte; R2 em todos; sem R4 nem R5; os `.json` de resultados (até 2 MB) não são lidos |
 | `ferramentas/` (sem subpastas) | `*.ps1`, `*.py`, `*.pyw` | R1 e R4 nos `.py`/`.pyw`; R2 em todos |
 | `.git/index` | só a lista de caminhos rastreados (arquivo binário do Git) | R3 |
 | pastas da raiz | só os **nomes**, sem entrar nelas | R3 |
@@ -93,6 +94,10 @@ de teste não é achado.
   é feito das mesmas listas, normaliza o texto (NFKC) como o Python faz com os nomes (`ｅｖａｌ`, com
   letras largas, conta como `eval`) e tem um gatilho para cada caminho que usa um texto (`getattr`,
   `builtins`, `__builtins__`, `vars`, `__dict__`, `modules`). Assim nada que a R1 acharia escapa dele.
+
+- R1d (repositório único, 21/12/2026): código fora de `teia/` que importa a TEIA (`import teia.x`, ou `import x` se `x` é
+  módulo dela). O nome só é dispensado se existir na raiz ou na pasta de quem importa. Em `teia/`, os usos da R1 saem
+  numa contagem própria: são experimentos rodados à mão ou no CI.
 
 **R2 — formato de chave de API** (todos os arquivos lidos, como texto).
 
@@ -185,6 +190,7 @@ resultado da ferramenta é JSON com `origem="auditoria_codigo"` e no máximo 200
 
 ## Limites
 
+- A R1d não vê a TEIA carregada por `pkgutil.resolve_name`, `zipimport`, `unittest` por nome ou `python teia\x.py` num `.ps1`.
 - Nome montado na hora com `+`, f-string ou variável (`getattr(os, "sys" + "tem")`) não é pego.
 - Chave sem prefixo conhecido, fora de uma das formas de nome de segredo acima, não é pega.
 - Só o `.gitignore` da raiz; uma regra equivalente escrita de outro jeito aparece como "linha

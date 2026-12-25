@@ -1,0 +1,5 @@
+acerto/erro calado/não sei, em %; 24 instâncias de desenvolvimento, 12 respostas por forma
+forma | copia | troca
+valor | 18.1/81.9/0.0 | 100.0/0.0/0.0
+com | 8.7/91.3/0.0 | 100.0/0.0/0.0
+falta | 17.0/83.0/0.0 | 100.0/0.0/0.0

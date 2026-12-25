@@ -105,8 +105,11 @@ class BaseBiblioteca(unittest.TestCase):
 
 
 class TestRegistro(unittest.TestCase):
-    def test_as_duas_ferramentas_sao_de_leitura(self):
-        self.assertEqual(set(biblioteca.REGISTRO_BIBLIOTECA), {"listar_biblioteca", "ler_biblioteca"})
+    def test_as_tres_ferramentas_sao_de_leitura(self):
+        self.assertEqual(
+            set(biblioteca.REGISTRO_BIBLIOTECA),
+            {"listar_biblioteca", "ler_biblioteca", "buscar_biblioteca"},  # a busca é do item 18
+        )
         for ferramenta in biblioteca.REGISTRO_BIBLIOTECA.values():
             self.assertEqual(ferramenta.risco, autorizacao.RISCO_LEITURA)
             self.assertIsNone(ferramenta.simular)
@@ -1053,7 +1056,10 @@ class TestModulo(unittest.TestCase):
         return achados
 
     def test_so_importa_biblioteca_padrao_portao_e_limpeza(self):
-        permitidos = {"difflib", "json", "os", "re", "stat", "unicodedata", "autorizacao", "limpeza_texto"}
+        permitidos = {
+            "difflib", "json", "os", "re", "stat", "unicodedata", "autorizacao", "limpeza_texto",
+            "busca_texto",  # item 18: módulo puro (tests/test_item18_busca.py confere)
+        }
         importados = set()
         for no in ast.walk(self.arvore):
             if isinstance(no, ast.Import):

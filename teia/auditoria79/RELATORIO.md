@@ -1,0 +1,5 @@
+# v79 — transferência com sondas
+
+Portões aprovados em expedição e sensores. Frente à transferência irrestrita v74, a política preservou 24/24 positivos por estrato e baixou os falsos positivos de 32 para 4 (−87,5%). Os quatro erros por domínio tinham sondas indistinguíveis das referências e um mecanismo diferente. Observação direta mantém precedência. A política depende das sondas escolhidas pelo operador e revalida as referências em cada chamada.
+
+Protocolo `42c31744a2b0bceee31934eafb291aea3dbc284a`, candidato `134f5f53ed3b7519a185cf937a8946adba57776e`. Avaliação em fase distinta e revisão por outro agente com contexto compartilhado, inclusive corrida WAL, referências repetidas e limites. Os 112 casos foram comparados em ambas as políticas. Em 8.192 observações, o maior p95 v79 foi 0,083 ms, com 19,13 MiB RSS mediano e mesmo tamanho de banco da base. Cada p95 agrega 384 chamadas quentes. Todos os 151 fontes anteriores foram preservados. GCC/OpenMP passou 272 testes, Python puro passou 266 e manteve seis skips. API opt-in. Reproduza com `python -B -S auditoria79/avaliar.py` e `PYTHONPATH=. python -B -S auditoria79/revisao_separada.py`. [Dados](bruto.json).

@@ -16,6 +16,7 @@ COMANDOS = (
     ("ler <link>", "Lê uma página após a autorização necessária."),
     ("biblioteca", "Lista os arquivos .txt e .md da pasta biblioteca (só leitura, só neste computador)."),
     ("biblioteca <nome> [parte N]", "Mostra uma parte do arquivo; depois, analisar usa só o modelo local gemma4:e2b."),
+    ("biblioteca buscar <palavras>", "Procura palavras nos arquivos da biblioteca (só leitura, só neste computador)."),
     ("analisar", "Analisa a última fonte mostrada (Wikipédia, pesquisa ou parte da biblioteca); só no modo local."),
     ("analisar nuvem", "Analisa a última fonte no Ollama Cloud (nuvem), só com a sua confirmação."),
     ("fontes", "Lista as pesquisas web guardadas nesta sessão para a síntese (as 3 mais novas)."),
@@ -25,7 +26,7 @@ COMANDOS = (
     ("fila", "Mostra os pedidos que você mandou do celular (💻 no Q) e faz cada um só com o seu sim."),
     ("tela [pergunta]", "Captura a tela uma vez, pergunta s/n e só então envia ao modelo de visão pela ponte; descreve e sugere passos, nunca clica nem digita."),
     ("agir janela", "Guarda a janela em frente (5 s para clicar nela) como a ÚNICA onde o QUANTUM pode agir."),
-    ("agir <objetivo>", "Captura a tela (s/n), o modelo propõe UMA ação (clicar, digitar ou tecla) e ela só roda com a frase no guardião; Esc cancela; nada com senha, banco ou compras."),
+    ("agir <objetivo>", "Volte à janela escolhida em 5 s: captura só ela (s/n para enviar), o modelo propõe UMA ação (clicar, digitar ou tecla) e ela só roda com a frase no guardião; Esc cancela; nada com senha, banco ou compras."),
     ("agir fim", "Esquece a janela escolhida."),
     ("audio [explicar]", "Mostra o diagnóstico de áudio do computador; 'audio explicar' inclui explicação local."),
     ("auditar codigo", "Audita o próprio código por regras fixas, sem modelo (só mostra na tela)."),
@@ -34,11 +35,12 @@ COMANDOS = (
     ("checar link <link>", "Triagem de um link por regras fixas (encurtador, http, programa para baixar…); só olha o texto, não abre nada."),
     ("seguranca", "Mostra se a proteção do Windows (Defender, firewall, atualizações) parece ligada; só lê configurações, não muda nada."),
     ("conferir arquivo <nome>", "Mostra o SHA-256, o tipo e alertas de disfarce de um arquivo da pasta Downloads; nunca mostra o conteúdo."),
-    ("criar nota <nome>", "Cria uma nota nova em notas/ com o texto que você digitar, só com o seu sim; desfazer apaga na mesma sessão."),
+    ("conferir auditoria", "Confere se alguém mexeu no registro do guardião; só lê."),
+    ("criar nota <nome>", "Cria uma nota nova em notas/ com o texto que você digitar, só com o seu sim; desfazer apaga na mesma sessão (com o guardião isolado, também depois)."),
     ("registrar experiencia", "Registra uma experiência local."),
     ("buscar experiencia <palavras>", "Busca experiências locais."),
     ("parar", "Aciona o freio: recuso toda ação protegida até você reiniciar o QUANTUM."),
-    ("desfazer [código]", "Lista ou desfaz as alterações feitas nesta sessão, só com a sua confirmação digitada."),
+    ("desfazer [código]", "Lista ou desfaz as alterações feitas nesta sessão (com o guardião isolado, também as de antes), só com a sua confirmação digitada."),
     ("verificar ligado", "Liga a verificação das respostas."),
     ("verificar desligado", "Desliga a verificação das respostas."),
     ("corrigir rota <rápido|inteligente|nuvem>", "Registra a rota corrigida da resposta anterior; não muda o modelo."),
@@ -99,8 +101,15 @@ def sugerir_comando(entrada: str) -> str | None:
     return opcoes[correspondencias[0]]
 
 
+# Tarefa 17: contas não são comandos; a pessoa digita a expressão direto.
+_AJUDA_CONTAS = (
+    "  Contas, sem comando: raiz(144), log(1000), log(8, base=2), ln(10), sen(30 graus), "
+    "cos(pi rad), const(m_e) * const(c)**2."
+)
+
+
 def texto_ajuda() -> str:
     return "\n".join(
         f"  {comando}: {descricao}"
         for comando, descricao in COMANDOS
-    )
+    ) + "\n\n" + _AJUDA_CONTAS

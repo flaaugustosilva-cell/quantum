@@ -8,12 +8,15 @@ seção da tarefa atual (`grep -n "^#" BACKLOG-REFERENCIA.md`). Tarefas já conc
 longos: [`docs/arquivo/backlog-concluido.md`](docs/arquivo/backlog-concluido.md). Problemas novos que
 não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa atual.
 
+**Estado do projeto** (commits, testes, pendências e próxima ação): [`docs/estado/ESTADO_ATUAL.json`](docs/estado/ESTADO_ATUAL.json);
+resumo em [`docs/estado/CONTEXTO_ATIVO.md`](docs/estado/CONTEXTO_ATIVO.md). Leia o resumo ao retomar.
+
 ## Ordem única de trabalho (nova, 14/11/2026; origem: revisão geral de 11/11/2026, seção 8)
 
 **Regras da ordem (decisão D3, 12/10, mantidas):**
 - **Dependência real, não degrau rígido.** Uma tarefa só espera outra quando depende dela de fato (código,
   medição ou decisão). Nada que altere o sistema antes da auditoria de marco (a 1ª foi feita em 24/10; a
-  tarefa 22 é a nº 2, antes de qualquer ferramenta nova que altere o sistema).
+  tarefa 22, a nº 2, em 22/12/2026: nada novo que altere o sistema antes do teste das 22a a 22f no Windows e da 22g).
 - **Orçamento de 3 tentativas.** Três reprovações seguidas na mesma meta obrigam a parar e mudar de via
   (modelo, fonte ou meta). O critério de pronto nunca muda depois de medir.
 - O que depende de algo fora do nosso controle (decisão do Flavio, medição no PC) é pulado e volta quando liberar.
@@ -33,18 +36,18 @@ Mudança real em contas, permissões ou serviços do Windows do Flavio: só com 
 |---|---|---|---|
 | 02.0 | Base de confiança: suíte hermética, camadas de teste, manifesto, trava AST do portão, verificador local | verificar / nenhuma | **feito** (11/12/2026, `main` `98ef06d`) |
 | 02.1 | Porta de ação: cognição, autorização e execução separadas; Plano B e verificação cruzada pelo portão | decidir, agir / nenhuma | integrada em cb38126 (15/12/2026) |
-| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | aberto |
-| 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada (a 21) | decidir, verificar / nenhuma | aberto; **Parada** |
+| 02.2 | Guardião v0: processo separado, pipe local autenticado, mesmas regras do portão | decidir / nenhuma | **feito** (19/12/2026, `main` `c88eafa`) |
+| 02.3 | Isolamento real: conta própria do Windows, ACLs, aprovação e freio no guardião, auditoria encadeada só no guardião | decidir, verificar / nenhuma | **feito** (21/12/2026, `main` `133ce00` e `4e45362`; o Flavio disse que passou no Windows) |
+| 02.4 | Delegação por categoria, com prazo e teto (hoje só `notas.criar`) | decidir / execução autorizada | **feito** (21/12/2026, `main` `133ce00`) |
 
-Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
+`tela` (P10) e `agir` (P12) também estão na `main`. Atuador novo só depois das correções
+pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o teste no Windows).
 
 ### Fase 0 — Arrumar a casa
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2 | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
-| 2 | ~~**Corrigir a C2** (erro 6.1)~~ **feita em 14/11/2026 (v1.51.2, ramo `c2-corrigir-sugestao-nuvem`)** | decidir→verificar / observação | 18 | — | — |
-| 3 | ~~**Enxugar a leitura obrigatória**~~ **feita em 15/11/2026 (v1.51.2, sem mudança de código; ramo `enxugar-projeto-md`)** | nenhuma | — | — | — |
+| 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2; leveza (`docs/leveza_linha_de_base.md`) | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
 | 4 | **Base do Project:** decidir o que fica nela (decisão E) | nenhuma | — | —; baixo | Feito no chat, sem código |
 
 ### Fase 1 — Núcleo modular (não muda o que o QUANTUM faz)
@@ -64,7 +67,7 @@ Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 | 8 | **Fato atual vira proposta de pesquisa:** caso novo no roteiro; meta 90% em 2 rodadas | investigar / proposta | 6 → nível 2 | 55%–75%; alto | Sonnet médio; Flavio mede |
 | 9 | **`analisar` local com saída estruturada** (T21l; desenho em `docs/t21l_desenho_saida_estruturada.md`). Se reprovar 3 vezes, a via passa a ser a 10 | compreender / observação | 4 local → nível 2 | 40%–60%; alto | Sonnet alto; revisão Opus alto |
 | 10 | **`analisar nuvem` com s/n** no lugar da frase longa, só texto público. **Parada** (decisão B) | agir / execução autorizada | 6, 8 | 70%–85%; alto | Desenho Opus alto; código Sonnet médio |
-| 11 | **`ler` e `biblioteca` como fonte do `analisar`** (T21 fase 2), com limpeza do texto de PDF | compreender / observação | 7 → nível 2 | 50%–70%; médio a alto | Desenho Opus alto; código Sonnet alto |
+| 11 | **`ler` como fonte do `analisar` local** (parte B de `docs/item11_ler_no_analisar.md`; a parte A, limpeza do PDF, está feita). Espera a medição da 9 | compreender / observação | 7 → nível 2 | 50%–70%; médio a alto | Desenho Opus alto; código Sonnet alto |
 
 ### Fase 3 — Memória que muda a resposta
 
@@ -72,21 +75,19 @@ Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 |---|---|---|---|---|---|
 | 12 | **Limite de tamanho por mensagem no contexto**, com aviso ao cortar | compreender / observação | 17 | 85%–95%; baixo a médio | Sonnet médio |
 | 13 | **Fatos e preferências além do nome:** `lembre que …`, `esqueça …`; origem e data; só no contexto local. **Parada** (decisão D) | aprender / execução autorizada | 17 | 65%–80%; alto | Desenho Opus alto; código Sonnet alto |
-| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
+| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" (`docs/item14_memoria_relevante.md`). Antes: contar no PC, 12 e 16; com menos de 20 pares, a 15 vem antes | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
 
 ### Fase 4 — Verificar o modo local
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 15 | **Verificação da resposta local.** Via A: 2ª passada no local, só se a 1 mostrar ≥ 6 de 8 erros pegos. Via B: conferência na nuvem só se a pergunta passa no porteiro R1–R12. **Parada** na via B (decisão C) | verificar / execução autorizada | 16 → nível 2 | A: 25%–45%; B: 70%–85%; alto | Desenho Opus alto; código Sonnet alto |
-| 16 | **Prompt com papéis** ("system" separado da conversa), medido no roteiro em 2 rodadas | compreender / observação | 3, 6 | 35%–55% de ganhar ≥ 2 pontos; médio | Sonnet médio; revisão Opus, 1 rodada |
+| 16 | **Prompt com papéis** ("system" separado da conversa), medido no roteiro em 2 rodadas. Código pronto; falta a medição do Flavio (`docs/item16_prompt_papeis.md`) | compreender / observação | 3, 6 | 35%–55% de ganhar ≥ 2 pontos; médio | Sonnet médio; revisão Opus, 1 rodada |
 
 ### Fase 5 — Ferramentas científicas (sem executar código)
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 17 | **Calculadora científica:** raiz, log, seno, cosseno, constantes físicas com fonte, pela mesma lista fechada de hoje | agir (só cálculo) / observação | 22; base da 20 | 80%–90%; médio a alto | Sonnet médio |
-| 18 | **Buscar na biblioteca por assunto** (índice local por palavras, sem dependência nova) | perceber→investigar / observação | 7 | 60%–75%; médio a alto | Desenho Opus alto; código Sonnet alto |
 | 19 | **Bloco I do roteiro** (discussão pluralista): escrever os casos e medir no local e na nuvem | compreender / observação | 5 → nível 2 | local 35%–55%; nuvem 65%–80%; médio | Sonnet médio; Flavio revisa os casos |
 
 ### Fase 6 — Descobrir
@@ -97,12 +98,15 @@ Atuadores novos (02.4 e 02.5) só depois da 02.3 validada.
 
 ### Fase 7 — Segurança antes da próxima autonomia
 
+As tarefas 22b a 22g vêm da auditoria de marco nº 2 (`docs/auditoria_marco_2.md`); a 22 e as 22a a 22f estão programadas; falta testá-las no Windows. Resta a 22g, com desenho pronto, à espera do sim do Flavio.
+Chances são julgamento, com poucos casos parecidos no histórico.
+
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 21 | **Auditoria encadeada:** cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada". **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
-| 22 | **Auditoria de marco nº 2**, antes de qualquer ferramenta nova que altere o sistema (ex.: reiniciar o serviço de áudio) | verificar / proposta | 10 a 15, 21 | —; alto | Opus alto |
+| 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada" (desenho em `docs/item21_auditoria_encadeada.md`; inclui a origem "delegação" nas respostas, achado B5; a fase 2 muda o guardião e pede preparar a conta isolada de novo). **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
+| 22g | **Aprovação fora do alcance do teclado** (A1, M9; desenho em `docs/item22g_aprovacao_fora_do_teclado.md`). **Parada** | decidir / execução autorizada | 10 | 40%–65%; alto | Código e revisão Opus alto |
 
-**Sequência sugerida:** `1 → 2 → 3 → 5a → 17 → 5b → 7 → 8 → 5c → 13` (uma tarefa de núcleo, depois uma de capacidade).
+**Sequência sugerida:** `1 → 2 → 3 → 5a → 5b → 7 → 8 → 5c → 13` (uma tarefa de núcleo, depois uma de capacidade).
 
 **Decisões do Flavio pendentes (recomendação entre parênteses):** A planejador ligado por padrão (sim; tarefa 7).
 B `analisar nuvem` com s/n (sim, com desenho Opus e regra nova; tarefa 10). C conferir na nuvem a resposta do modo
@@ -111,7 +115,7 @@ preferências além do nome (sim, só por comando explícito e só no modo local
 Project (só visão; tirar código e testes; tarefa 4). F experiências influenciarem propostas (depois da 13).
 
 **Não fazer agora:** comandos novos antes da 5a; execução de código, multiagente, voz, servidor remoto e ajuste
-fino; renda automática (depende das tarefas 9 a 11 e 18).
+fino; renda automática (depende das tarefas 9 a 11).
 
 **Referência para a T32/T30 (26/10):** ler `referencias/agentes-autonomos-abertos-seguranca.md` antes do desenho. Itens a conferir: serviço local só em 127.0.0.1 com autenticação; entrada de estranhos sempre como dado; origem e validade na memória; permissões dos arquivos em `dados/`; extensões do VS Code só do publicador oficial; autonomia sempre ligada = só leitura local. Desenho: Opus, esforço máximo se o limite sobrar (alto se não).
 

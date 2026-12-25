@@ -1,0 +1,42 @@
+# Testes da TEIA (teia/). Compila os motores em C e roda os testes; sem chaves e sem publicar nada.
+name: TEIA
+
+on:
+  push:
+    paths: ['teia/**', '.github/workflows/teia.yml', '.gitattributes']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teia-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  teia:
+    name: Suíte da TEIA
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: teia
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Motores nativos (GCC com OpenMP)
+        run: |
+          for v in 260 270 450; do gcc -O3 -fopenmp -shared -fPIC "paralelo$v.c" -o "$RUNNER_TEMP/paralelo$v.so"; done
+      - name: Suíte completa (286 testes, nenhum pulado)
+        run: |
+          set -o pipefail
+          export TEIA_NATIVE="$RUNNER_TEMP/paralelo260.so" TEIA_NATIVE27="$RUNNER_TEMP/paralelo270.so"
+          export TEIA29_LIB="$RUNNER_TEMP/paralelo270.so" TEIA_NATIVE45="$RUNNER_TEMP/paralelo450.so"
+          python -m unittest 2>&1 | tee "$RUNNER_TEMP/saida.txt"
+          test "$(grep -oE '^Ran [0-9]+' "$RUNNER_TEMP/saida.txt" | grep -oE '[0-9]+')" -ge 286
+          grep -qE '^OK$' "$RUNNER_TEMP/saida.txt"

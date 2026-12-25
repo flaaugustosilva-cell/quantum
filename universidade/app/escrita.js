@@ -49,7 +49,7 @@
   // ---------------------------------------------------------------- telas
   function view() {
     const u = window.__trilha ? window.__trilha.unidades().find(x => x.id === E.unidade) : null;
-    const abas = `<div class="es-mode ec-abas"><button class="${E.aba === 'mao' ? 'on' : ''}" data-ec="aba" data-v="mao">✍️ À mão</button><button class="${E.aba === 'teclado' ? 'on' : ''}" data-ec="aba" data-v="teclado">⌨️ Pelo teclado</button></div>`;
+    const abas = `<div class="es-mode ec-abas"><button class="${E.aba === 'mao' ? 'on' : ''}" aria-pressed="${E.aba === 'mao'}" data-ec="aba" data-v="mao">✍️ À mão</button><button class="${E.aba === 'teclado' ? 'on' : ''}" aria-pressed="${E.aba === 'teclado'}" data-ec="aba" data-v="teclado">⌨️ Pelo teclado</button></div>`;
     return `<div class="tl-barra"><button class="tl-x" data-ec="fechar" aria-label="Voltar">←</button><b>Como escrever os caracteres${u ? ' · ' + esc(u.cod) : ''}</b></div>${abas}
       ${E.aba === 'teclado' ? viewTeclado() : viewMao()}`;
   }
@@ -58,12 +58,12 @@
     const chars = caracteresDaUnidade(E.unidade);
     return `<div class="es-card"><h3 class="ec-h">Os 8 traços básicos</h3>
         <p class="es-muted">Todo caractere é feito destes traços. O nome de cada um está em chinês (com pinyin) e a direção vem ao lado. Um traço com dobra ou gancho é feito sem levantar a caneta.</p>
-        <div class="ec-basicos">${BASICOS.map(([h, py, n, d]) => `<div><span class="hanzi-font">${h}</span><b>${py} · ${n}</b><small>${d}</small></div>`).join('')}</div>
+        <div class="ec-basicos">${BASICOS.map(([h, py, n, d]) => `<div><span class="hanzi-font" lang="zh-CN">${h}</span><b>${py} · ${n}</b><small>${d}</small></div>`).join('')}</div>
         <p class="es-muted">O caractere 永 (yǒng, “eterno”) é usado tradicionalmente para treinar quase todos esses traços:</p>
         <div class="ec-ex">${quadro('ec-ex-永', 'peq')}<button class="es-btn es-ghost es-sm" data-ec="animar" data-v="ec-ex-永" data-c="永">▶ Ver os traços de 永</button></div></div>
       <div class="es-card"><h3 class="ec-h">Regras da ordem dos traços</h3>
         <p class="es-muted">Seguir a ordem certa deixa a escrita mais rápida e bonita e ajuda a lembrar o caractere. Toque em ▶ para ver o exemplo.</p>
-        <ol class="ec-regras">${REGRAS.map(([r, c], i) => `<li><div><b>${i + 1}. ${esc(r)}</b><small>Exemplo: <span class="hanzi-font">${c}</span></small></div>${quadro('ec-r' + i, 'mini')}<button class="ec-play" data-ec="animar" data-v="ec-r${i}" data-c="${c}" aria-label="Ver ${c}">▶</button></li>`).join('')}</ol>
+        <ol class="ec-regras">${REGRAS.map(([r, c], i) => `<li><div><b>${i + 1}. ${esc(r)}</b><small>Exemplo: <span class="hanzi-font" lang="zh-CN">${c}</span></small></div>${quadro('ec-r' + i, 'mini')}<button class="ec-play" data-ec="animar" data-v="ec-r${i}" data-c="${c}" aria-label="Ver ${c}">▶</button></li>`).join('')}</ol>
         <p class="es-muted">São regras gerais: alguns caracteres têm exceções. Na dúvida, siga a animação.</p></div>
       <div class="es-card"><h3 class="ec-h">No papel</h3><ul class="pr-dicas">
         <li>Use papel quadriculado com a cruz no meio de cada quadrado (田字格, tiánzìgé): ajuda a manter a proporção.</li>
@@ -74,17 +74,17 @@
       <h3 class="pr-h">Caracteres desta unidade (${chars.length})</h3>
       <p class="es-muted">▶ mostra a ordem e a direção dos traços. ✍️ Praticar: desenhe com o dedo no quadro; o app corrige traço a traço e mostra a dica depois de 3 erros.</p>
       ${chars.map((x, i) => { const d = DADOS && DADOS[x.c];
-        return `<div class="es-card ec-char"><div class="ec-char-info"><span class="hanzi-font ec-grande">${x.c}</span><div><b>${esc(x.py)}</b><small>em <span class="hanzi-font">${esc(x.palavra)}</span> · ${esc(x.pt)}</small>${d ? `<small>${d.strokes.length} traços${d.radStrokes && d.radStrokes.length ? ' · radical em cor' : ''}</small>` : ''}</div></div>
+        return `<div class="es-card ec-char"><div class="ec-char-info"><span class="hanzi-font ec-grande" lang="zh-CN">${x.c}</span><div><b>${esc(x.py)}</b><small>em <span class="hanzi-font" lang="zh-CN">${esc(x.palavra)}</span> · ${esc(x.pt)}</small>${d ? `<small>${d.strokes.length} traços${d.radStrokes && d.radStrokes.length ? ' · radical em cor' : ''}</small>` : ''}</div></div>
           ${quadro('ec-c' + i)}<p class="ec-status" id="ec-s${i}"></p>
           <div class="ec-bts"><button class="es-btn es-ghost es-sm" data-ec="animar" data-v="ec-c${i}" data-c="${x.c}">▶ Ver traços</button><button class="es-btn es-primary es-sm" data-ec="quiz" data-v="ec-c${i}" data-c="${x.c}" data-s="ec-s${i}">✍️ Praticar</button>
           <button class="es-btn es-ghost es-sm" data-ec="som" data-v="${esc(x.c)}">🔊</button></div></div>`; }).join('') || '<p class="es-muted">Esta unidade ainda não tem palavras em mandarim.</p>'}`;
   }
   function viewTeclado() {
     return `<div class="es-card"><h3 class="ec-h">Como funciona</h3>
-        <p class="ec-p">No teclado chinês você <b>digita o pinyin sem tons</b> e escolhe o caractere numa lista. Exemplo: digite <code>zhishi</code> e escolha <span class="hanzi-font">知识</span>. Digitar a palavra inteira dá sugestões melhores do que sílaba por sílaba.</p>
-        <ul class="pr-dicas"><li>O <b>ü</b> se digita com a letra <b>v</b>: <code>nv</code> → <span class="hanzi-font">女</span> (nǚ), <code>lve</code> → lüe.</li>
+        <p class="ec-p">No teclado chinês você <b>digita o pinyin sem tons</b> e escolhe o caractere numa lista. Exemplo: digite <code>zhishi</code> e escolha <span class="hanzi-font" lang="zh-CN">知识</span>. Digitar a palavra inteira dá sugestões melhores do que sílaba por sílaba.</p>
+        <ul class="pr-dicas"><li>O <b>ü</b> se digita com a letra <b>v</b>: <code>nv</code> → <span class="hanzi-font" lang="zh-CN">女</span> (nǚ), <code>lve</code> → lüe.</li>
           <li>Espaço confirma a primeira sugestão; toque (ou o número, no computador) para escolher outra.</li>
-          <li>Muitos teclados aceitam só as iniciais de palavras comuns: <code>zs</code> pode sugerir <span class="hanzi-font">知识</span>.</li>
+          <li>Muitos teclados aceitam só as iniciais de palavras comuns: <code>zs</code> pode sugerir <span class="hanzi-font" lang="zh-CN">知识</span>.</li>
           <li>No modo chinês, a pontuação sai no formato chinês: 。，？！</li></ul></div>
       <div class="es-card"><h3 class="ec-h">Android (Gboard)</h3><ol class="ec-passos">
         <li>Abra as configurações do Gboard (ícone de engrenagem no teclado, ou Configurações do celular → Sistema → Teclado).</li>

@@ -1,0 +1,3 @@
+# v95 — integridade e reprodução
+
+Seis avaliações foram reproduzidas em cópia isolada, com projeções semânticas idênticas aos dados publicados. O resultado negativo v93 foi reproduzido. Verificação de 19 checkpoints, dois hashes por versão e relatórios. Um erro de transcrição do SHA do protocolo v81 foi encontrado no checkpoint histórico. O pai do candidato é `efe3a815fb8d0481a70c9bf370977497ca02cf3f` e seu arquivo confere com o SHA256 pré-registrado. A correção explícita ficou auditável na v95, preservando a branch passada. A primeira revisão do avaliador abortou nessa divergência e a segunda confirmou o restante. Candidato `8e4f67f`. GCC/OpenMP 285, Python 279 e seis skips. [Dados](bruto.json).

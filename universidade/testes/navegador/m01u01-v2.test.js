@@ -32,7 +32,7 @@ async function abrir(nav, srv, { largura = 390, ini = FICTICIOS, hora = null, se
     if (semQ && url.includes('app/consulta.js')) return r.abort();
     return r.continue();
   });
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.evaluate(() => window.__universidade.irPara('percurso'));
   return { p, erros, externos };
 }
@@ -284,7 +284,7 @@ test('Revisões 1, 7, 30 e 90 dias com relógio simulado: tarefa de cada revisã
     await abrirAc();
     assert.match(await p.textContent('.pc-acomp'), /Ciclo de revisões cumprido/);
     // Revisões do piloto não entram na agenda do dia (só o percurso oficial entra)
-    await p.click('[data-es-tab="trilha"]');
+    await p.click('#mode-switch [data-mode="estudos"]');
     assert.doesNotMatch(await p.textContent('#main-content'), /M01\.U01 \(trilha\)/);
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }
@@ -313,7 +313,7 @@ test('Q: pedido de tutoria sem respostas do estudante; sem o Q a trilha funciona
     assert.deepEqual(b.externos, []); assert.deepEqual(b.erros, []);
     // Offline: todo arquivo que a trilha usa está na lista do modo offline (service worker)
     const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
-    for (const a of ['./conteudo/percursos/M01.U01.js', './app/percurso.js', './conteudo/complementos.js', './conteudo/materiais-decisoes.js', './app/consulta.js']) assert.ok(sw.includes(`'${a}'`) || sw.includes(`"${a}"`), 'offline: ' + a);
+    for (const a of ['./conteudo/percursos/M01.U01.js', './app/percurso.js', './conteudo/complementos.js', './conteudo/materiais-decisoes.js', './app/consulta.js']) assert.ok(sw.includes(`"${a}": "`), 'offline: ' + a);
   } finally { await nav?.close(); await srv.fechar(); }
 });
 
@@ -366,6 +366,14 @@ test('Telas da v2 sem corte em 320, 390 e 1280 px; campos com rótulo; botões c
         const pequenos = await p.evaluate(() => [...document.querySelectorAll('#main-content .es-btn')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.textContent.trim()));
         assert.deepEqual(pequenos, [], `botões pequenos em ${passo} (${largura}px)`);
         if (largura !== 320 && ['u01-aula', 'u01-sintese'].includes(passo)) await foto(p, `09-${passo}-consulta-${largura}`);
+        if (passo === 'u01-fontes') {
+          // Passada de uso (22/12/2026): curadoria recolhida em "Sobre a fonte"; minutos e trecho à vista.
+          assert.equal(await p.locator('.pc-mat .pc-sobre-fonte').count(), 5);
+          assert.equal(await p.locator('.pc-mat .pc-sobre-fonte[open]').count(), 0, 'começa recolhido');
+          assert.match(await p.locator('.pc-mat').first().textContent(), /Trecho indicado/);
+          assert.match(await p.locator('.pc-sobre-fonte').first().textContent(), /Extensão conferida pela auditoria/);
+        }
+        if (passo === 'u01-avaliacao') assert.ok(await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.pc-resumo')).fontSize) >= 16), 'resumo com 16 px: sem zoom ao tocar no iPhone');
         if (passo === 'u01-sintese') assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.pc-tab thead')).display), largura === 1280 ? 'table-header-group' : 'none', 'no celular a tabela vira fichas');
       }
     }

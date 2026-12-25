@@ -25,8 +25,8 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   30 linhas); o nome tem de 1 a 40 caracteres ASCII (`A-Z a-z 0-9 - _`), sem nome reservado do Windows. O portão mostra
   a simulação inteira (arquivo, tamanho, SHA-256 e o texto), exige `sim` digitado, a ferramenta cria com `O_EXCL` (nunca
   sobrescreve), `verificar` compara tamanho e SHA-256 com o texto APROVADO e o recibo (caminho, SHA-256, tamanho; nunca o
-  texto) fica só na memória. `desfazer <código>` pede outro `sim` e só apaga a nota se ela ainda for idêntica ao recibo, for
-  arquivo comum (sem atalho, junção ou hard link) e for da mesma sessão. A pasta `notas/` (criada pelo Flavio) passa a cada uso
+  texto) fica na memória e, com o guardião, também em `recibos.json` (D9). `desfazer <código>` pede outro `sim` e só apaga a nota se ela ainda for idêntica ao recibo, for
+  arquivo comum (sem atalho, junção ou hard link) e for da mesma sessão ou, só com o guardião isolado, tiver o recibo gravado por ele (22d). A pasta `notas/` (criada pelo Flavio) passa a cada uso
   pelas travas de pasta (sem atalho, junção nem ponto de reparse; caminho real esperado). No máximo 20 notas por sessão; o
   freio `parar` vale também enquanto o texto é digitado. O comando fica **fora** do planejador, da A2, do modo automático e da
   T28; o texto não vai à memória, aos fatos, ao contexto do planejador (CTX1), aos registros P5/C1, a modelo nem à nuvem. A
@@ -58,6 +58,12 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   alertas F1 a F7; **nunca o conteúdo**. Não abre por programa, não executa, não descompacta, não move nem apaga. A auditoria do portão
   guarda a ação e o nome, nunca o hash. Os dois comandos ficam fora do planejador, da A2, do modo automático e da T28; a saída só
   aparece na tela. Desenho: `docs/t31_seguranca_malware.md` (Leva 3, guia e dependências fixas, feita na v1.49.1).
+- **`conferir auditoria` (22c, 22/12/2026):** no QUANTUM e na janela do guardião. Só lê o registro do guardião e mostra sinais de edição ou corte;
+  o resultado só aparece na tela. É leitura de um arquivo do próprio programa e não passa pelo portão (como `fatos`). Limites: sem a conta
+  isolada, quem edita o arquivo pode refazer o encadeamento inteiro sem deixar sinal; linhas antigas, sem encadeamento, não são protegidas. Linhas apagadas no fim só são percebidas pelo guardião que as gravou, enquanto está aberto. O guardião
+  também avisa ao abrir se o registro foi mexido, grava toda delegação concedida (antes de valer) e revogada, e só gasta o teto da
+  delegação quando o pedido chega à pergunta. Na auditoria do portão a origem da resposta ainda aparece como `terminal`; o código da
+  ação liga essa linha ao evento `delegacao_usada` do guardião (a correção no portão é da tarefa 21).
 - **Desde a 02.2f (guardião):** as perguntas do portão (s/n, `sim`, a frase, o `desfazer`) são respondidas no terminal
   do guardião (`python iniciar_guardiao.py`), não mais na janela de autorização nem no terminal do QUANTUM; a janela e o
   terminal só mostram o pedido. O botão `Parar` da janela aciona o freio da porta na hora (o guardião retira a pergunta).
@@ -101,7 +107,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   fechada `LEITURA_PERMITIDA` de `auditoria_codigo.py`: na raiz (sem subpastas) `.py`, `.pyw`,
   `.md`, `.ps1`, `requirements.txt` e `.gitignore`; em `tests/` (com subpastas) `.py`, `.pyw`,
   `.md`, `.txt` e `.json`; em `docs/` e `referencias/` (com subpastas) `.md`; em `ferramentas/` (sem subpastas)
-  `.ps1`, `.py` e `.pyw`; em `tests_externos/` (sem subpastas, desde a Etapa 02, 02.0) `.py` e `.md`; e a lista de caminhos do `.git/index`. **Nunca** lê nem lista `dados/`
+  `.ps1`, `.py` e `.pyw`; em `tests_externos/` (sem subpastas, desde a Etapa 02, 02.0) `.py` e `.md`; em `teia/` (com subpastas, repositório único) `.py`, `.pyw`, `.md`, `.ps1`, `.c`, `.txt`, `.log` e `.jsonl` (os `.json` de resultados não), com a R1 contada à parte e o QUANTUM proibido de importar a TEIA; e a lista de caminhos do `.git/index`. **Nunca** lê nem lista `dados/`
   ou outra pasta `dados*`, `quantum_memory*`, `quantum_facts*`, `quantum_auditoria*`,
   `quantum_experiencias*`, `quantum_casos*`, `.env*`, o resto do `.git/`, `avaliacoes/`, `biblioteca/` nem atalhos;
   o que fica de fora assim aparece só pelo nome em "Não verificado" e a regra afetada sai como

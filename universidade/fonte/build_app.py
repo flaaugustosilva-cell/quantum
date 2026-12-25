@@ -6,6 +6,8 @@ Entrada:
   fonte/idiomas-base.html   motor de idiomas (antigo TriLingua, publicado até 09/12/2026), sem alterações
   fonte/estudos.css         estilos da área Universidade (herdados da área Estudos de teste)
   fonte/universidade.css    estilos novos (currículo, unidades)
+  fonte/visual.css          cores, cabeçalho e barra das áreas (por último)
+  fonte/noturno.py          gera as cores do modo escuro a partir do CSS
   conteudo/curriculo.js        estrutura oficial do Documento 01 (gerada; não editar à mão)
   conteudo/complementos.js     materiais compartilhados, leitura extensiva e radicais
   conteudo/caderno.js          caderno virtual: resumos, mapas, autores e pontos de atenção por unidade
@@ -20,17 +22,26 @@ Entrada:
   app/backup.js             backup integral e restauração segura (desfaz restauração interrompida ao abrir)
   conteudo/ids-legado.js       tabela congelada IDs antigos → permanentes
   conteudo/ids-publicados.json IDs já publicados (o build recusa ID removido ou repetido)
-  app/consulta-aulas.js     pergunta a todas as aulas, sem rede e sem gravar (usado pelo botão Q)
+  app/consulta-aulas.js     pergunta a todas as aulas, sem rede e sem gravar (usado pelo QUANTUM)
   app/universidade.js       lógica da área Universidade
+  app/acesso.js             foco, janelas e avisos falados para leitor de tela e teclado
+  fonte/sw-molde.js         regras do uso sem internet (vira sw.js com a lista e a versão)
+  fonte/acesso.css          foco visível e menos movimento
 Saída:
   index.html
+  sw.js
 """
 import hashlib
 import json
 import pathlib
 import re
 
+import sys
+
 root = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root / 'fonte'))
+sys.dont_write_bytecode = True  # a versão pública não pode levar __pycache__ (verificar_vazamento.py)
+import noturno  # noqa: E402
 s = (root / 'fonte' / 'idiomas-base.html').read_text(encoding='utf-8')
 
 
@@ -49,10 +60,39 @@ def script(rel):
 
 
 # ---------------------------------------------------------------- identidade
-# 16/12/2026: o app passa a se chamar Quantum (áreas Universidade e Idiomas e o botão Q continuam). Endereço, chaves e IDs não mudam.
+# 16/12/2026: o app passa a se chamar Quantum (áreas Universidade e Idiomas continuam). Endereço, chaves e IDs não mudam.
 rep('<meta name="apple-mobile-web-app-title" content="TriLingua" />', '<meta name="apple-mobile-web-app-title" content="Quantum" />')
 rep('<title>TriLingua — Português → Inglês → Mandarim</title>', '<title>Quantum</title>')
-rep('<div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', '<img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm">')
+rep('<div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', '<img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl">')
+# 22/12/2026: tema claro ou escuro. Vale o escolhido neste aparelho; sem escolha, segue o sistema. Roda antes de desenhar a tela.
+rep('<meta name="theme-color" content="#4f46e5" />', '''<meta name="theme-color" content="#ffffff" />
+  <script id="tema-inicial">
+    (function () {
+      var raiz = document.documentElement, guardado = null;
+      try { guardado = localStorage.getItem('quantum_tema'); } catch (e) {}
+      function aplicar(escuro) {
+        raiz.classList.toggle('dark', escuro);
+        document.querySelector('meta[name="theme-color"]').content = escuro ? '#1a2038' : '#ffffff';
+        var b = document.getElementById('tema');
+        if (b) b.setAttribute('aria-label', escuro ? 'Usar modo claro' : 'Usar modo escuro');
+      }
+      var sistema = matchMedia('(prefers-color-scheme: dark)');
+      aplicar(guardado ? guardado === 'escuro' : sistema.matches);
+      sistema.addEventListener('change', function () { if (!guardado) aplicar(sistema.matches); });
+      document.addEventListener('DOMContentLoaded', function () {
+        aplicar(raiz.classList.contains('dark'));
+        document.getElementById('tema').addEventListener('click', function () {
+          guardado = raiz.classList.contains('dark') ? 'claro' : 'escuro';
+          try { localStorage.setItem('quantum_tema', guardado); } catch (e) {}
+          aplicar(guardado === 'escuro');
+        });
+      });
+    })();
+  </script>''')
+# 22/12/2026: o app abre no QUANTUM (app/consulta.js). Até ele carregar, o estudo fica escondido para não piscar na tela;
+# se ele não carregar, o "load" mostra o estudo como antes.
+rep('<body class="min-h-screen flex flex-col items-center bg-slate-100">', '<body class="min-h-screen flex flex-col items-center bg-slate-100">\n'
+    "  <script>if (location.hash !== '#estudar') { document.body.classList.add('up-abrindo'); addEventListener('load', () => document.body.classList.remove('up-abrindo')); }</script>")
 rep('<h1 class="text-base font-bold text-slate-900 leading-tight">TriLingua</h1>', '<h1 id="app-title" class="text-base font-bold text-slate-900 leading-tight">Quantum</h1>')
 rep("a.download = 'trilingua-backup-' + today() + '.json';", "a.download = 'idiomas-backup-' + today() + '.json';")
 
@@ -136,23 +176,34 @@ rep('<p class="text-xs font-medium text-slate-500 whitespace-nowrap">PT → EN �
 rep('        <div class="flex items-center gap-1.5">\n          <div class="flex items-center gap-1 bg-amber-50',
     '        <div id="lang-controls" class="flex items-center gap-1.5">\n          <div class="flex items-center gap-1 bg-amber-50')
 rep('      <div class="mt-2.5 flex items-center justify-between gap-2">\n        <select id="lesson-select"',
-    '      <div id="mode-switch" class="es-mode" role="group" aria-label="Área do app">\n'
-    '        <button type="button" data-mode="estudos">Universidade</button>\n'
-    '        <button type="button" data-mode="idiomas">Idiomas</button>\n'
-    '      </div>\n'
     '      <div id="lesson-row" class="mt-2.5 flex items-center justify-between gap-2">\n        <select id="lesson-select"')
-rep('<nav class="fixed bottom-0', '<nav id="lang-nav" class="fixed bottom-0')
-
-ES_NAV = '''
-    <nav id="es-nav" style="display:none" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]" aria-label="Navegação da Universidade">
-      <div class="grid grid-cols-3 gap-1">
-        <button type="button" data-es-tab="trilha" class="es-nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
-        <button type="button" data-es-tab="revisar" class="es-nav-btn"><i data-lucide="layers" class="w-5 h-5 mb-0.5"></i><span>Revisar</span></button>
-        <button type="button" data-es-tab="materiais" class="es-nav-btn"><i data-lucide="library" class="w-5 h-5 mb-0.5"></i><span>Biblioteca</span></button>
+# Botões do cabeçalho: tema e, na tela inicial, o menu da conversa (app/consulta.js).
+rep('            <button id="lang-zh-btn" type="button" class="px-3 py-1.5 rounded-md">中文</button>\n          </div>\n        </div>\n',
+    '            <button id="lang-zh-btn" type="button" class="px-3 py-1.5 rounded-md">中文</button>\n          </div>\n        </div>\n'
+    '        <div class="up-topo-bts">\n'
+    '          <button type="button" id="tema" aria-label="Usar modo escuro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>\n'
+    '          <button type="button" id="abrir-menu" aria-label="Menu da conversa" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>\n'
+    '        </div>\n')
+# 22/12/2026: a barra de baixo é das áreas (Conversa, Universidade e Idiomas). Dentro de cada área há duas
+# abas, Trilha e Revisar (pedido do Flavio); aulas, exercícios e materiais se abrem de dentro da Trilha.
+s, _n = re.subn(r'\n    <nav class="fixed bottom-0[^>]*>.*?\n    </nav>\n', '\n', s, flags=re.S)
+if _n != 1:
+    raise SystemExit('build: esperava uma barra de navegação na base, encontrei %d' % _n)
+def _abas(nome, rotulo, attr, classe, abas):
+    return f'    <nav id="{nome}" class="up-abas" aria-label="{rotulo}">\n' + ''.join(
+        f'      <button type="button" {attr}="{v}" class="{classe}"><i data-lucide="{ic}"></i><span>{t}</span></button>\n' for v, ic, t in abas) + '    </nav>\n'
+rep('    </header>\n', _abas('es-nav', 'Seções da Universidade', 'data-es-tab', 'es-nav-btn', [('trilha', 'route', 'Trilha'), ('revisar', 'layers', 'Revisar')])
+    + _abas('lang-nav', 'Seções de Idiomas', 'data-tab', 'nav-btn', [('trilha', 'route', 'Trilha'), ('vocab', 'layers', 'Revisar')]) + '    </header>\n')
+AREAS = '''
+    <nav id="areas" aria-label="Áreas do QUANTUM">
+      <button type="button" id="ir-quantum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q3 0 3 3v9q0 3-3 3H9l-6 3V7q0-3 2-3ZM8 9h9M8 14h6"/></svg><span>Conversa</span></button>
+      <div id="mode-switch" role="group" aria-label="Áreas de estudo">
+        <button type="button" data-mode="estudos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Universidade</span></button>
+        <button type="button" data-mode="idiomas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2c-5 5-5 15 0 20 5-5 5-15 0-20M2 12h20"/></svg><span>Idiomas</span></button>
       </div>
     </nav>
 '''
-rep('\n    <div id="toast"', ES_NAV + '\n    <div id="toast"')
+rep('\n    <div id="toast"', AREAS + '\n    <div id="toast"')
 # Ícone do currículo (lucide "graduation-cap", licença ISC)
 rep('const ICONS = {', 'const ICONS = {"notebook-pen": "<path d=\\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\\" /> <path d=\\"M2 6h4\\" /> <path d=\\"M2 10h4\\" /> <path d=\\"M2 14h4\\" /> <path d=\\"M2 18h4\\" /> <path d=\\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\\" />", "library": "<path d=\\"m16 6 4 14\\" /> <path d=\\"M12 6v14\\" /> <path d=\\"M8 8v12\\" /> <path d=\\"M4 4v16\\" />", ')
 rep('const ICONS = {', 'const ICONS = {"graduation-cap": "<path d=\\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\\" /> <path d=\\"M22 10v6\\" /> <path d=\\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\\" />", ')
@@ -176,18 +227,7 @@ rep('window.__trilingua = { checkAnswer, toneOptions, setTone, pyParse, nextSche
     'VOCAB, LESSONS, lessonById, speakText, stopAllAudio, addXP, showToast, '
     'computeSimilarity, SpeechRecognitionAPI, getActiveLesson, rateCard, getSrs, isDue, saveState, newToday, levelOf, NEW_PER_DAY };')
 
-# ---------------------------------------------------------------- Trilha de idiomas (app/trilha.js): aba nova e padrão da área Idiomas
-rep('''      <div class="grid grid-cols-5 gap-1">
-        <button type="button" data-tab="vocab" class="nav-btn">''',
-    '''      <div class="grid gap-1 up-grid6">
-        <button type="button" data-tab="trilha" class="nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
-        <button type="button" data-tab="vocab" class="nav-btn">''')
-# Ouvir, Falar e Escrever passam para dentro da Trilha: as abas saem da navegação (o código do motor fica, sem uso)
-rep('''        <button type="button" data-tab="listen" class="nav-btn"><i data-lucide="headphones" class="w-5 h-5 mb-0.5"></i><span>Ouvir</span></button>
-        <button type="button" data-tab="speak" class="nav-btn"><i data-lucide="mic" class="w-5 h-5 mb-0.5"></i><span>Falar</span></button>
-        <button type="button" data-tab="write" class="nav-btn"><i data-lucide="pen-tool" class="w-5 h-5 mb-0.5"></i><span>Escrever</span></button>
-''', '')
-rep('<div class="grid gap-1 up-grid6">', '<div class="grid grid-cols-3 gap-1">')
+# ---------------------------------------------------------------- Trilha de idiomas (app/trilha.js): tela única da área Idiomas
 rep("      activeTab: 'vocab',", "      activeTab: 'trilha',")
 rep("        if (state.activeTab === 'vocab') renderVocabView(main);",
     "        const libras = !!(window.__libras && window.__libras.ativo());\n"
@@ -199,9 +239,21 @@ rep("        if (state.activeTab === 'vocab') renderVocabView(main);",
     "        else if (state.activeTab === 'vocab') renderVocabView(main);")
 rep('const ICONS = {', 'const ICONS = {"route": "<circle cx=\\"6\\" cy=\\"19\\" r=\\"3\\" /> <path d=\\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\\" /> <circle cx=\\"18\\" cy=\\"5\\" r=\\"3\\" />", ')
 
+# Contraste (22/12/2026): os cinzas claros do motor de idiomas usados em texto passam a ter pelo menos 4,5:1.
+s = s.replace('text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/', 'text-slate-400{--tw-text-opacity:1;color:rgb(86 100 121/')
+s = s.replace('text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/', 'text-slate-500{--tw-text-opacity:1;color:rgb(86 100 121/')
+
+rep("btn.className = btn.dataset.tab === state.activeTab ? NAV_ON : NAV_OFF; });",
+    "const on = btn.dataset.tab === state.activeTab; btn.className = on ? NAV_ON : NAV_OFF; btn.setAttribute('aria-current', on ? 'page' : 'false'); });")
+
 # ---------------------------------------------------------------- estilos e scripts
-css = (root / 'fonte' / 'estudos.css').read_text(encoding='utf-8') + (root / 'fonte' / 'universidade.css').read_text(encoding='utf-8') + (root / 'fonte' / 'trilha.css').read_text(encoding='utf-8')
+css = (root / 'fonte' / 'estudos.css').read_text(encoding='utf-8') + (root / 'fonte' / 'universidade.css').read_text(encoding='utf-8') + (root / 'fonte' / 'trilha.css').read_text(encoding='utf-8') + (root / 'fonte' / 'acesso.css').read_text(encoding='utf-8')
 rep('  </style>\n</head>', css + '  </style>\n</head>')
+_ini, _fim = s.index('<style>') + 7, s.index('  </style>\n</head>')
+# O cinza dos textos pequenos ficava em 4,45:1 sobre fundo tingido; o mínimo de leitura é 4,5:1 (WCAG AA).
+_claro = re.sub(r'(?<![-\w])color:\s*#64748b', 'color: #566479', s[_ini:_fim])
+_css, _escuro = noturno.aplicar(_claro)
+s = s[:_ini] + _css + _escuro + (root / 'fonte' / 'visual.css').read_text(encoding='utf-8') + s[_fim:]
 
 unidades = sorted(p for p in (root / 'conteudo' / 'unidades').glob('*.js') if re.fullmatch(r'M\d\d\.U\d\d\.js', p.name))
 
@@ -435,20 +487,32 @@ rep('  </script>\n</body>',
     '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
-rep('</body>', script('app/consulta-aulas.js') + script('app/consulta.js') + '</body>')
+# 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,
+# a página se recarrega só se a pessoa ainda não tocou nem digitou, para não perder uma conversa. Senão, vale na próxima abertura.
+rep("      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });\n", '''      let tocada = false;
+      ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { tocada = true; }, { capture: true, passive: true }));
+      const havia = !!navigator.serviceWorker.controller; // na primeira visita não há versão anterior para trocar
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (havia && !tocada) location.reload(); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+        // No Android o app fica dias aberto em segundo plano: ao voltar para ele, procura versão nova.
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {}); });
+''')
+
+rep('</body>', script('app/acesso.js') + script('app/consulta-aulas.js') + script('app/consulta.js') + '</body>')
 (root / 'index.html').write_text(s, encoding='utf-8', newline='\n')
 
-# Lista de arquivos para o service worker guardar (uso sem internet)
-assets = ['./app/consulta-aulas.js', './app/consulta.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './conteudo/ids-legado.js', './app/backup.js',
-          './conteudo/curriculo.js', './conteudo/documentos.js', './conteudo/situacao.js', './conteudo/complementos.js', './conteudo/caderno.js', './conteudo/unidades/_registro.js', './conteudo/pronuncia.js', './conteudo/recomendacoes.js', './app/pronuncia.js', './app/trilha.js', './app/escrita.js', './vendor/hanzi-writer.min.js', './vendor/tracos.json', './app/revisar.js', './app/recomendacoes.js', './app/libras.js', './app/universidade.js',
-          './conteudo/materiais-decisoes.js', './app/materiais.js', './app/percurso.js', './app/conta.js'] \
-         + [f'./conteudo/unidades/{p.name}' for p in unidades] + [f'./conteudo/percursos/{p.name}' for p in percursos]
-sw = (root / 'sw.js').read_text(encoding='utf-8')
-sw = re.sub(r"const ASSETS = \[.*?\];", 'const ASSETS = ' + json.dumps(assets) + ';', sw, flags=re.S)
-# P3 (20/12/2026): o nome do cache acompanha a versão do index.html (que já leva o hash de cada script). Cada
-# publicação instala um service worker novo, que guarda o conjunto inteiro da versão nova antes de apagar o antigo:
-# sem internet, o app nunca mistura arquivos de versões diferentes.
-versao = hashlib.sha256(s.encode('utf-8')).hexdigest()[:10]
-sw = re.sub(r"const CACHE = '[^']*';", f"const CACHE = 'universidade-{versao}';", sw)
+# Lista de arquivos para o service worker guardar (uso sem internet): a página, tudo o que ela carrega, os dados dos
+# traços, os ícones e o caderno. As regras ficam em fonte/sw-molde.js: o sw.js inteiro é gerado e não vai na exportação.
+carregados = re.findall(r'<script src="([^"?]+)(?:\?[^"]*)?"></script>', s)
+assets = ['./' + a for a in ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/tracos.json', 'caderno/index.html']
+          + sorted(f'caderno/{p.name}' for p in (root / 'caderno').glob('*.svg')) + carregados]
+sw = (root / 'fonte' / 'sw-molde.js').read_text(encoding='utf-8')
+# Cada arquivo leva o começo do seu SHA-256, que o sw.js confere ao instalar; o nome do cache resume a lista inteira. Assim,
+# qualquer mudança cria uma versão nova, guardada por completo antes de a antiga sair.
+lista = json.dumps({a: hashlib.sha256((root / a).read_bytes()).hexdigest()[:16] for a in assets})
+versao = hashlib.sha256(lista.encode('utf-8')).hexdigest()[:10]
+sw = re.sub(r"const ASSETS = \{\};", lambda _: 'const ASSETS = ' + lista + ';', sw, count=1)
+sw = re.sub(r"const CACHE = '';", f"const CACHE = 'universidade-{versao}';", sw, count=1)
 (root / 'sw.js').write_text(sw, encoding='utf-8', newline='\n')
 print('ok index.html', len(s), 'bytes ·', len(unidades), 'unidades')

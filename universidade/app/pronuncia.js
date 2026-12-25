@@ -126,7 +126,7 @@
     if (sils.cadeia) notas.push('Com três ou mais 3º tons seguidos, quais viram 2º depende de como as palavras se agrupam; siga o áudio');
     return `<div class="pr-box zh">${opts && opts.semTitulo ? '' : '<p class="pr-tit">Como pronunciar <small>aproximação · sílaba por sílaba</small></p>'}
       <div class="pr-sils">${sils.map(x => { const t = TOM[x.efetivo] || TOM[0];
-        return `<div class="pr-sil t${x.efetivo}">${x.hz ? `<span class="pr-hz hanzi-font">${esc(x.hz)}</span>` : ''}<span class="pr-orig">${esc(x.py)}</span><span class="pr-aprox">${esc(INI_PT[x.ini] + (FIN_PT[x.fin] || x.fin))}</span><span class="pr-tom"><i>${x.efetivo === 3 && x.nota ? '↘' : t.s}</i> ${t.n}${x.efetivo === 3 && x.nota ? ' (meio)' : ''}</span></div>`; }).join('')}</div>
+        return `<div class="pr-sil t${x.efetivo}">${x.hz ? `<span class="pr-hz hanzi-font" lang="zh-CN">${esc(x.hz)}</span>` : ''}<span class="pr-orig">${esc(x.py)}</span><span class="pr-aprox">${esc(INI_PT[x.ini] + (FIN_PT[x.fin] || x.fin))}</span><span class="pr-tom"><i>${x.efetivo === 3 && x.nota ? '↘' : t.s}</i> ${t.n}${x.efetivo === 3 && x.nota ? ' (meio)' : ''}</span></div>`; }).join('')}</div>
       <ul class="pr-dicas">${[...new Set(sils.map(x => x.efetivo))].map(n => `<li><b>${TOM[n].s} ${TOM[n].n}</b>: ${TOM[n].d}.</li>`).join('')}${notas.map(n => `<li>${n}.</li>`).join('')}${dicas.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
       ${somBtns(hanzi || pinyin, 'zh')}</div>`;
   }

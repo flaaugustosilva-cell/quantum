@@ -1,0 +1,3 @@
+# v93 — lacunas, mudança e viés
+
+Portão técnico aprovado. Nos 256 casos os estados coincidiram com o oráculo da política. Nos 64 casos sem marcador, a política permissiva aceitou os 64 com risco de 50% e a conservadora se absteve nos 64. Na inversão da distribuição, ambas aceitaram os 32 negativos e recusaram os 32 positivos. Os 64 controles de cadastro com aliases erradamente separados inverteram o voto de unidades. Não houve evidência de robustez fora do regime observado. O risco seletivo fica indefinido quando nenhuma consulta é aceita. Nenhuma ausência foi convertida em refutação. Candidato avaliador `5f4ebf9`. GCC/OpenMP 285, Python 279 e seis skips. [Dados](bruto.json).

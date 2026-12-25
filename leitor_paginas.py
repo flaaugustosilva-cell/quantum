@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlsplit
 import httpx
 
 from autorizacao import Ferramenta, RISCO_IRREVERSIVEL
+import texto_pagina
 import triagem_link
 from limpeza_texto import limpar_paragrafos
 from web_search import _url_http_segura
@@ -263,9 +264,14 @@ def ler_pagina(url):
             "error": f"A Jina Reader não devolveu texto{detalhe}.",
         }
 
-    limpo = limpar_paragrafos(conteudo, MAX_TEXTO + 1)
+    limpo = limpar_paragrafos(
+        texto_pagina.marcar_hifen_invisivel(conteudo), MAX_TEXTO + 1
+    )
     cortado = len(limpo) > MAX_TEXTO
-    if cortado:
+    # Arruma só o que vai à tela. Separar um cabeçalho pode somar quebras de linha.
+    limpo = texto_pagina.arrumar(limpo[:MAX_TEXTO])
+    if len(limpo) > MAX_TEXTO:
+        cortado = True
         limpo = limpo[:MAX_TEXTO]
     if not limpo:
         return {

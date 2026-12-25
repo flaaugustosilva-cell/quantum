@@ -5,6 +5,7 @@ import base64
 import io
 import os
 import tempfile
+import json
 import unittest
 from unittest import mock
 
@@ -81,6 +82,13 @@ class TestFluxo(unittest.TestCase):
         self.assertNotIn("base64", tela)
         with open(os.path.join(self.pasta.name, "auditoria.jsonl"), encoding="utf-8") as f:
             self.assertNotIn("base64", f.read())
+
+    def test_aviso_diz_que_a_captura_ja_foi_tirada(self):
+        """B2 (22a): "feche antes" chegava tarde, porque a pergunta vem depois da captura."""
+        self.obs.observar(self._portao("n"), "")
+        tela = "\n".join(map(str, self.saida))
+        self.assertIn("JÁ foi tirada", tela)
+        self.assertNotIn("feche o que for privado antes", tela)
 
     def test_freio_recusa_sem_envio(self):
         portao = self._portao("s")
@@ -168,6 +176,7 @@ class TestEnvioPelaPonte(unittest.TestCase):
 
             def post(self, url, content, headers):
                 enviados["autorizacao"] = headers["authorization"]
+                enviados["corpo"] = json.loads(content)
                 return Resposta()
 
         falso_httpx = types.SimpleNamespace(Client=Cliente, HTTPError=Exception)
@@ -176,6 +185,8 @@ class TestEnvioPelaPonte(unittest.TestCase):
                 mock.patch.object(conta_pc, "ler_ponte", return_value="https://ponte.exemplo.workers.dev"):
             self.assertEqual(ot._enviar_pela_ponte([{"papel": "estudante", "texto": "x"}], "data:image/jpeg;base64,AA"), "ok")
         self.assertTrue(enviados["autorizacao"].startswith("QP2 "))
+        # Sem "contexto": vazio, ele ligaria as instruções da conversa livre na ponte (ponte/worker.js).
+        self.assertEqual(set(enviados["corpo"]), {"versao", "mensagens", "imagem"})
 
 if __name__ == "__main__":
     unittest.main()

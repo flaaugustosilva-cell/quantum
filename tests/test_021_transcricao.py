@@ -26,7 +26,9 @@ REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0-r2.txt"
 # cenário -> por que o comportamento mudou de propósito (preenchido só no 02.1, com a
 # classificação do relatório; nada entra aqui para "fazer passar").
 MUDANCAS_INTENCIONAIS = {
-    "sistema": "Versão 1.51.2 -> 1.52.0 na abertura (só a linha da versão muda).",
+    "sistema": (
+        "Versão 1.51.2 -> 1.52.0 na abertura e comandos novos na lista de comandos (os últimos "
+        "são 'biblioteca buscar <palavras>', item 18, e 'conferir auditoria', 22c)."),
     "parar": (
         "Revisão do Flavio, ponto 3: o aviso do freio diz que o chat continua só no modo "
         "local e que nada mais vai para a nuvem (o freio agora também bloqueia o chat "
@@ -59,6 +61,9 @@ MUDANCAS_INTENCIONAIS = {
     "chat_groq_verificacao_aprovada": (
         "Cenário novo do 02.1: verificação aprovada com s; mesmo texto da v1.51.2 ao "
         "Ollama Cloud (2864 caracteres, mesmo SHA-256)."),
+    "criar_nota_e_desfazer": (
+        "22d (autorizada pelo Flavio em 22/12/2026): só o texto da lista do 'desfazer' mudou, porque com o "
+        "guardião isolado ela também traz as notas criadas antes de ele reiniciar."),
 }
 
 

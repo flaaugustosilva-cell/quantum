@@ -71,7 +71,16 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   apagada e nada sai. O clique só vale na posição da janela aprovada (`area`). O título enviado aparece no pedido e, como ele,
   fica na auditoria. Limite: não detecta
   uma janela "sempre visível" ou notificação por cima da escolhida.
-  `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (`user32` com 12 funções e `kernel32` com 3, `OpenProcess` só com o acesso 0x1000, de consulta). Nível 3.
+  `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (`user32` com 18 funções e `kernel32` com 3, `OpenProcess` só com o acesso 0x1000, de consulta). Nível 3.
+- Etapa 1 da tela, `agir botoes` (`botoes_tela.py`; `ler_botoes_tela`, `leitura`): lista os nomes dos botões e campos da janela escolhida em
+  `agir janela`. Não clica, não digita, não tira imagem, nada sai do PC e os nomes não vão para a auditoria. Mesmas recusas do `agir`, com programa e título lidos
+  de novo; campo de senha e nome da lista de bloqueio só são contados. `ctypes` é exceção fechada da auditoria: 4 funções da `uiautomationcore`, 6 da `oleaut32` e
+  `lstrcpynW`; as que apertam ou escrevem ficam fora (`docs/tela_etapa1_ler_botoes.md`). Nível 1.
+- Etapas 2 a 4 da tela, `agir ensaio`, `agir tarefa` e `agir liberar` (`tarefa_tela.py`; `enviar_nomes_tela`, `leitura_externa`; `tarefa_tela`,
+  `irreversivel_ou_rede`, nunca delegável): os nomes dos botões e o objetivo vão à IA com o `s`; a lista de passos é validada, mostrada inteira e aprovada uma vez
+  (até 5 passos; 15 na janela que o Flavio liberou na sessão). Passo que apaga, envia, publica, instala, salva, confirma ou fecha tem aprovação só dele; quem
+  decide é o código, pelo nome do botão. Botão de nome desconhecido também. Digita só com o cursor no campo aprovado; página que muda pede outra lista. Cada alvo é achado pelo nome na hora; Esc, freio, queda do guardião, outra janela em frente, outro
+  programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por comando digitado (`docs/tela_etapa3_tarefa.md`). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
 - **Gravações em disco aceitas:** só nestes lugares, todos fora do Git (destino fixo nos registros 5, 6, 8 e 12; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
@@ -120,6 +129,9 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - `criar nota` (T29): `alteracao_reversivel`, `sim` digitado, `O_EXCL`, só em `notas/`, `desfazer` só da mesma sessão ou, no guardião isolado, dos recibos gravados por ele (22d).
 - `checar link` (T31 L1), `seguranca` e `conferir arquivo` (T31 L2): só leitura local, sem rede nem modelo;
   só alertam, nunca dizem "seguro"; o `conferir arquivo` nunca mostra o conteúdo.
+- Guardião por botão (22h): na janela do guardião, `s`, `sim` e a frase (dois botões) são dados por botão; só autoriza clique que o Windows
+  diz vir de um aparelho de verdade, nunca clique simulado, mensagem de programa ou teclado. `ctypes` em `guardiao/janela_windows.py` é exceção
+  fechada (só a própria janela).
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa
   nunca responde ao portão. `--sempre` (T32): nada roda sozinho, só o ramo `main` inicia, uma instância por pasta.
 - Esses comandos ficam fora do planejador, da A2 e do modo automático, salvo o que o texto de cada um disser (`auditar codigo` está no catálogo do planejador).

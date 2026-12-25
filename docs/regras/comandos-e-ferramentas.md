@@ -64,6 +64,12 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   também avisa ao abrir se o registro foi mexido, grava toda delegação concedida (antes de valer) e revogada, e só gasta o teto da
   delegação quando o pedido chega à pergunta. Na auditoria do portão a origem da resposta ainda aparece como `terminal`; o código da
   ação liga essa linha ao evento `delegacao_usada` do guardião (a correção no portão é da tarefa 21).
+- **Ordens do guardião por botão (22h, 24/12/2026; pedido do Flavio):** no Windows, as perguntas do portão e os comandos do guardião são
+  respondidos por botão, na janela `QUANTUM: guardião` (`guardiao/botoes.py` decide, `guardiao/janela_windows.py` desenha). Onde estas regras
+  dizem "digitar `s`, `sim` ou a frase", no guardião com janela vale o botão; a frase vira dois botões. Só autoriza (ou delega) o clique que o
+  Windows diz vir de um aparelho de verdade, de mouse ou touchpad, com todas as linhas mostradas e a janela parada, inteira na tela e sem outra por cima há 1,2 s. Clique simulado, mensagem
+  de outro programa e teclado nunca autorizam; podem recusar e parar. Sem janela, o guardião não abre: o modo digitado só com o argumento
+  `digitar`, escolhido por quem abre. Limites e teste: `docs/item22h_botoes_guardiao.md`. A senha da conta e a frase do verificador continuam digitadas.
 - **Desde a 02.2f (guardião):** as perguntas do portão (s/n, `sim`, a frase, o `desfazer`) são respondidas no terminal
   do guardião (`python iniciar_guardiao.py`), não mais na janela de autorização nem no terminal do QUANTUM; a janela e o
   terminal só mostram o pedido. O botão `Parar` da janela aciona o freio da porta na hora (o guardião retira a pergunta).

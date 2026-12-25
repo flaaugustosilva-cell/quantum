@@ -35,7 +35,8 @@ SENTINELA = "MARCA-T30F2-7Q"
 # autorizacao.py: campo origem_resposta na auditoria (T30 fase 2 baixo b, 06/11/2026). Mexer no portão
 # exige atualizar esta marca de propósito, em tarefa pedida e revisada.
 # 22d (22/12/2026, "sim" do Flavio): `recibos_iniciais`, só para o guardião isolado.
-SHA256_AUTORIZACAO = "a0ef51715bbbb819c6fdaf8f406fb6a1936f270291754370cc8a5b91432f59ed"
+# 22j (24/12/2026, revisão externa): argumentos mostrados sem juntar espaços. Só muda o que se vê, não o que é aceito.
+SHA256_AUTORIZACAO = "980a83ccccddb1ee665fcd94836f8f2fb6121b0b2a938c0b379f837f660bc557"
 
 
 def esperar_pergunta(controlador, tipo=None, tempo=20):

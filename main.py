@@ -206,6 +206,7 @@ from porta_acao import (
 from envios_reserva import NOME_PLANO_B, NOME_VERIFICACAO, EnviosReserva
 from observar_tela import ObservadorTela
 from agir_tela import AgenteTela
+from tarefa_tela import AgenteTarefa
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from percepcao_audio import (
     NOME_FERRAMENTA as NOME_FERRAMENTA_AUDIO,
@@ -2326,6 +2327,7 @@ class Nucleo:
             observador_tela = ObservadorTela()
             # P12: UMA ação por vez na janela escolhida; cada ação passa pela porta e pelo guardião.
             agente_tela = AgenteTela(observador_tela)
+            agente_tarefa = AgenteTarefa(agente_tela)
             # 02.2f: a cognição só fala com o portão pela porta de ação, que é a do guardião (D8).
             portao = _montar_porta(
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
@@ -2379,6 +2381,8 @@ class Nucleo:
                     observador_tela.registro(),
                     # P12: `agir janela` (leitura) e `agir <objetivo>` (irreversível: frase a cada ação).
                     agente_tela.registro(),
+                    # Etapas 2 a 4 da tela: `agir tarefa` (nomes à IA com s/n; a lista inteira com a frase, uma vez).
+                    agente_tarefa.registro(),
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -2403,6 +2407,7 @@ class Nucleo:
             self.envios_reserva = envios_reserva
             self.observador_tela = observador_tela
             self.agente_tela = agente_tela
+            self.agente_tarefa = agente_tarefa
             # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
@@ -4651,8 +4656,17 @@ class Nucleo:
             # P12: uma ação por vez, só na janela escolhida; Esc cancela; nunca delegável.
             resto = entrada.strip()[len("agir"):].strip()
             if resto.casefold() == "janela":
+                self.agente_tarefa.esquecer()  # a liberação vale só para a escolha em que foi dada
                 escrever("\n" + self.agente_tela.escolher_janela(portao, escrever) + "\n")
+            elif sem_acentos(resto.casefold()).strip(" .!?") in ("botoes", "botao", "ler botoes", "ver botoes", "listar botoes"):
+                escrever("\n" + self.agente_tela.botoes(portao) + "\n")  # só lê os nomes; não clica
+            elif sem_acentos(resto.casefold()).strip(" .!?") == "liberar":
+                escrever("\n" + self.agente_tarefa.liberar() + "\n")
+            elif resto.split(" ")[0].casefold() in ("tarefa", "ensaio"):
+                escrever("\n" + self.agente_tarefa.tarefa(portao, resto[len("tarefa"):], escrever,
+                                                           ensaio=resto.casefold().startswith("ensaio")) + "\n")
             elif resto.casefold() in ("fim", "parar"):
+                self.agente_tarefa.esquecer()
                 escrever("\n" + self.agente_tela.esquecer() + "\n")
             else:
                 escrever("\n" + self.agente_tela.agir(portao, resto, escrever) + "\n")

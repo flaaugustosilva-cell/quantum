@@ -227,7 +227,7 @@
         ],
         [
          "c",
-         "Concluir que foi o arroz que queimou"
+         "Pensar que foi o arroz que queimou"
         ]
        ],
        "certo": "c",

@@ -396,3 +396,13 @@ sendo dele; só entrou nela o que também o ajuda. Textos em teste, **sem o acei
 - **Para a TEIA:** `docs/universidade/teia/` traz o treino, as regras bobas testadas e os limites. A prova fica fora do repositório.
 - **Respostas do Flavio:** continuam só no aparelho dele e não entram no treino.
 - **Não feito:** a TEIA não treinou com este material; isso precisa da autorização dele.
+
+## 21. Pendências fechadas (25/12/2026)
+
+O Flavio mandou seguir. Textos em teste, ainda sem o aceite dele.
+
+- **A5 (arroz):** "Concluir que foi o arroz" virou "Pensar que foi o arroz". O gabarito não mudou.
+- **A1 (aviso):** "Hoje" mostra a revisão vencida do piloto, marcada como piloto e fora das contas oficiais.
+- **C14:** a hipótese da pergunta 10 do diagnóstico agora se arrisca.
+- **Leituras da pesquisa do Gemini, não acrescentadas:** a de aversão não trata do que a unidade ensina; a da máscara exagera o efeito
+  McGurk; a de mondegreen traz um exemplo errado. A etapa já tem sete materiais opcionais.

@@ -920,10 +920,14 @@
     if (rev.length > MAX_REVISOES) out.push(`<p class="es-muted">E mais ${plural(rev.length - MAX_REVISOES, 'revisão', 'revisões')}. Comece pelas de cima.</p>`);
     return out.join('');
   }
+  // Revisão de piloto vencida (25/12/2026): só avisa. Fica fora de revisoesDevidas, que conta o registro oficial.
+  const pilotosDevidos = () => !PC ? [] : PC.lista().filter(p => p.estado === 'piloto')
+    .map(p => ({ cod: p.codigo, data: window.UPPercurso.leRegistro(S, p).proxima })).filter(x => validIso(x.data) && x.data <= today());
   function linhasResumo() {
     const linha = linhaResumo;
     const rev = revisoesDevidas().sort((a, b) => a.r.proxima.localeCompare(b.r.proxima)), nc = cartoesDevidos(), out = [];
     if (rev.length) out.push(linhasRevisao(rev));
+    pilotosDevidos().forEach(x => out.push(linha('piloto', `Revisar ${x.cod} · piloto`, 'Teste: não conta no registro oficial', `data-es="ver-acomp" data-v="${esc(x.cod)}"`)));
     if (nc) out.push(linha('cartoes', plural(nc, 'cartão para lembrar', 'cartões para lembrar'), 'Responda sem consultar', 'data-es="hoje-cartoes"'));
     idiomasDevidos().forEach(x => out.push(linha('idioma', `${x.nome}: ${plural(x.n, 'cartão', 'cartões')}`, 'Palavras para revisar hoje', `data-es="hoje-idioma" data-v="${x.lang}"`)));
     if (!out.length) {

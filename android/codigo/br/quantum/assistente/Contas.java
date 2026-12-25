@@ -35,7 +35,9 @@ final class Contas {
         if (frase.length() > 120) return null;
         String t = Normalizer.normalize(frase.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}+", "").replaceAll("[?!;]|[.,]+(?=\\s|$)", "").replaceAll("\\s+", " ").trim();
         String d = data(t.replace(",", ""), hoje);
-        return d != null ? d : conta(t);
+        if (d != null) return d;
+        String c = conta(t);
+        return c != null ? c : Medidas.responder(t);
     }
 
     // ---------------------------------------------------------------- contas

@@ -80,6 +80,13 @@ for (const colorScheme of ['light', 'dark']) test('Idiomas: nenhuma falha autom�
   await p.waitForSelector('.ec-char svg path', { state: 'attached' });
   await conferir(p, 'escrita');
   await focoEm(p, /./); // tela desenhada em duas partes também recebe o foco
+  // A regra dos tons e o treino copiando, na segunda unidade.
+  await p.evaluate(() => { const t = window.__trilha; window.__escrita.fechar(); t.unidades()[0].licoes.forEach(x => { t.P.zh.feitas[x.key] = { vezes: 1 }; }); t.irTela('trilha'); });
+  await p.locator('.tl-no.atual').click();
+  await p.evaluate(() => { const s = window.__trilha.sessao; s.i = s.ex.findIndex(e => e.tipo === 'regra-tons'); window.__trilha.render(); });
+  await conferir(p, 'regra dos tons');
+  await p.click('[data-tl="continuar"]');
+  await conferir(p, 'copiar com números');
 }, { colorScheme }));
 
 test('lição: o foco acompanha a tela, a palavra tem a língua certa e o resultado é falado', () => com(async p => {

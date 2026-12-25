@@ -81,6 +81,15 @@ Textos ainda sem o aceite do Flavio.
 - Saem de "Em revisão" e passam a complementares: o vídeo de Simons, a máscara côncava, a ilusão de Adelson e os artigos
   de Macedo Junior e de Jesus (2017) e de Rossini e Galera (2006). Os três primeiros são em inglês e opcionais.
 - O vídeo de Simons continua marcado para reconferir.
+## Mandarim: aprender a escrever os tons antes de ser cobrado (24/12/2026)
+
+- **Primeira unidade:** a **Revisão** deixa de pedir para escrever pinyin com tons; no lugar, ouvir e reconhecer.
+- **Segunda unidade, primeira lição:** antes de pedir a escrita, uma tela mostra a regra (mā vira ma1, má vira ma2...), com um exemplo da
+  lição, e duas perguntas treinam copiando. Só depois vem a escrita de memória. Aparece até você concluir essa lição.
+- **Pontos fracos** e aba **Revisar** só pedem a escrita do mandarim depois dessa lição.
+- A resposta certa também mostra a forma com números, e o guia "Como pronunciar" guarda a regra para consulta.
+- No inglês nada muda. Formato dos dados: não mudou.
+
 ## Idiomas: conhecer a palavra antes de praticar (23/12/2026)
 
 - **Cada lição nova começa mostrando as palavras**, com som, escrita e significado, sem valer nota. Só depois vêm as perguntas.

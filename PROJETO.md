@@ -31,7 +31,7 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 2. **Mudanças pequenas e incrementais.** Uma tarefa do `BACKLOG.md` por vez.
 3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for desfeita.
 4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM. `os.startfile` só em
-   `abrir_estudar.py`: o botão Estudar abre um endereço fixo, só no clique do Flavio (sim dele em 26/12/2026).
+   `abrir_estudar.py`: o botão Estudar abre o Chrome num endereço fixo, só no clique do Flavio (sim dele em 26/12/2026).
 5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs. Nunca imprima o valor de
    `TAVILY_API_KEY`, `OLLAMA_API_KEY` nem `GROQ_API_KEY`.
 6. **Compatível com Windows e Python 3.14.8.** Use `encoding="utf-8"` ao abrir arquivos de texto.

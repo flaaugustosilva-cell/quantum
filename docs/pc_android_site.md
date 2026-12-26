@@ -26,8 +26,8 @@ Com o celular cadastrado, o pedido vai para lá, e o cartão do guardião só ap
 a cada pedido. O painel dele, com PARAR TUDO, abre em **QUANTUM Guardião**, no menu Iniciar. Ao entrar no Windows, o sistema abre minimizado e o guardião pede a
 senha. O App abre pelo menu Iniciar, em **QUANTUM Estudar**. Os atalhos antigos vão para
 `%LOCALAPPDATA%\QUANTUM\atalhos-antigos`, e `-Desfazer` os devolve. Se o App foi instalado pelo Edge ou pelo Chrome, é
-esse que abre, porque os estudos ficam guardados naquele navegador. O botão **Estudar** da janela usa o navegador
-padrão do Windows: se for outro, os estudos parecem vazios (não sumiram); use o atalho ou troque o padrão.
+esse que abre, porque os estudos ficam guardados naquele navegador. O botão **Estudar** da janela abre sempre
+no Chrome, onde o App está instalado; sem o Chrome, avisa e não abre em outro navegador, que mostraria os estudos vazios.
 
 O guardião continua na janela e na conta dele e pede a senha: é isso que
 impede outro programa de aprovar uma ação. Pôr a conversa com o sistema do PC dentro da tela do App é a etapa seguinte.

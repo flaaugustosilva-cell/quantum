@@ -720,13 +720,14 @@ _WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "
 
 
 # Exceção FECHADA (26/12/2026; sim do Flavio ao botão "Estudar"): `os.startfile` só em `abrir_estudar.py`, que precisa
-# ser exatamente isto (fora o texto de abertura): um endereço fixo, sem argumento e sem mais nada no arquivo.
+# ser exatamente isto (fora o texto de abertura): o Chrome num endereço fixo, sem argumento e sem mais nada no arquivo.
 _ABRIR_ESTUDAR = """
 import os
 def abrir():
-    \"\"\"True se o Windows aceitou abrir o endereço.\"\"\"
+    \"\"\"True se o Windows aceitou abrir. Sem o Chrome, nada abre.\"\"\"
     try:
-        os.startfile("https://flaaugustosilva-cell.github.io/universidade-pessoal-app/")
+        os.startfile(r"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "open",
+                     "--profile-directory=Default --app=https://flaaugustosilva-cell.github.io/universidade-pessoal-app/")
         return True
     except (AttributeError, OSError):
         return False

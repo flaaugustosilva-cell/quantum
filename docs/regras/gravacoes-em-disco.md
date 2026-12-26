@@ -95,11 +95,13 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   23/12/2026): registro com TEXTO LIVRE (só este e o 13). Desligado até `teia guardar ligado`; a escolha fica no próprio arquivo e o
   QUANTUM avisa ao abrir. Ela é lida de novo a cada frase: desligar numa janela vale para todas, e apagar nunca religa. Só o comando exato
   liga (`teia guardar ligado?` não). Guarda só a frase digitada, a hora e o comando reconhecido, e, numa linha à parte, só o nome do comando
-  sem argumento que ele usou (26/12/2026); nunca resposta, fonte, histórico ou erro. Última linha cortada conta como desligado, e com os
+  sem argumento que ele usou ou que a TEIA mostrou, e um sinal vazio onde o filtro deixou uma frase de fora (26/12/2026); nunca resposta, fonte, histórico ou erro. Última linha cortada conta como desligado, e com os
   fatos ilegíveis nada é guardado na sessão. Este comando também liga, para e apaga o 13. Desenho: `docs/teia_aprende_conversas.md`.
   Pedido do celular aceito na `fila` não entra. Ficam de fora frases com o nome salvo do Flavio, nota ou biblioteca, contato, link, senha ou chave, número longo ou assunto sensível (`pode_guardar`; é um filtro
   por padrões: nome de terceiro pode passar, e a tela diz isso). Limite de 2 MiB e 500 letras por frase. `teia pedidos` mostra e
-  `teia pedidos apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado: é o Flavio quem o entrega para o treino.
+  `teia pedidos apagar tudo` apaga. Nada é enviado. Desde a escolha dele de 26/12/2026 ("Sim, e treina
+  sozinha"), a própria TEIA (`teia_treino.py`) estuda essas frases neste PC; nenhum outro modelo as lê. O resultado é uma linha no mesmo arquivo, com data, contagens e marca
+  (`marcar_treino`); não existe arquivo de pesos, e apagar as frases apaga o que ela aprendeu.
 - (13) **perguntas de aula que a TEIA errou ou não soube** (`registro_erros_teia.py`, `dados/quantum_casos_aulas.jsonl`, pedido
   do Flavio de 26/12/2026): também TEXTO LIVRE. Nada é gravado até ele responder "pode anotar" ao convite, ou usar `teia guardar ligado` ou
   `teia erros ligado`; um "sim" solto não vale, o convite só vale para a mensagem seguinte, a escolha fica no arquivo e o QUANTUM avisa ao abrir. Guarda só a pergunta digitada, a hora, o

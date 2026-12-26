@@ -3,6 +3,7 @@ import json
 import unicodedata
 import re
 import shutil
+import threading
 import time
 import contextlib
 import contextvars
@@ -13,6 +14,7 @@ from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from proposta_comando import PropostaComando, identificar_proposta
 from teia_resposta import Aulas
 from teia_sugestao import Sugestor
+import teia_treino
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
     FERRAMENTA_ANALISE_NUVEM as FERRAMENTA_ANALISE_NUVEM_PLANO,
@@ -1071,6 +1073,9 @@ COMANDOS_PARA_TEIA = frozenset(
     sem_acentos(nome) for nome, _ in COMANDOS
     if not re.search(r"[<\[]", nome) and not nome.startswith("teia") and nome not in ("sair", "parar")
 )
+# O que o treino pode ensinar a TEIA a sugerir: nunca o que liga a internet, apaga, para ou autoriza.
+COMANDOS_ENSINAVEIS = COMANDOS_PARA_TEIA - frozenset(sem_acentos(nome) for nome in sugestao_frase.PROIBIDOS)
+INTERVALO_TREINO_TEIA = 3600  # segundos entre duas conferências
 # "não é isso", "errou", "está errada": queixa sobre a resposta que a TEIA acabou de dar.
 NAO_ERA_ISSO = re.compile(
     r"\W*(?:n[aã]o,? )?(?:n[aã]o (?:é|e|era|foi) (?:bem )?isso(?: que (?:eu )?(?:perguntei|queria)(?: saber)?)?|"
@@ -2441,7 +2446,7 @@ class Nucleo:
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
             # v113: a sugestão de comando pela TEIA começa DESLIGADA e só o comando
-            # `teia ligado` a liga (só nesta sessão). Ela só mostra; nunca executa.
+            # `teia ligado` ou um treino com as frases dele a liga. Ela só mostra; nunca executa.
             self.teia_ligada = False
             self.sugestor_teia = None
             # A TEIA responde o que as aulas explicam (ver `_responder_com_as_aulas`).
@@ -2468,11 +2473,16 @@ class Nucleo:
             self._fatos_lidos = fatos_legiveis(self.fatos)
             if self.guardar_pedidos:
                 escrever(
-                    "TEIA: guardando neste PC as frases que você digita e os comandos que usa, para aprender com você. "
+                    "TEIA: guardando neste PC as frases que você digita e os comandos que usa, para aprender e treinar com você. "
                     "Para parar: teia guardar desligado"
                 )
             if self.guardar_pedidos or self.anotar_erros:
                 self._avisar_fatos_nao_lidos()
+            # Treino com as frases dele: roda ao lado, e só esta parte escreve na tela ou no arquivo.
+            self._teia_treinada = self._treino_andando = None
+            self._teia_desligada_por_ele = False
+            self._treino_conferido = float("-inf")
+            self._cuidar_treino_teia()
             self._avisou_planejador_indisponivel = False
             # Último modelo fixado por `usar modelo` sobre o qual já avisamos
             # que o planejador não roda (avisa uma vez por modelo).
@@ -2568,6 +2578,8 @@ class Nucleo:
         # Repetir a pergunta ou emendar "e o empirismo?" só vale logo depois de uma resposta da TEIA.
         self._anterior_da_teia, self._pergunta_da_teia = getattr(self, "_pergunta_da_teia", None), None
         with usar_canal(self.canal):
+            if not re.match(r"\W*teia\b", entrada, re.IGNORECASE):  # um comando da TEIA vale antes de um treino pendente
+                self._cuidar_treino_teia()
             if self._responder_convite_erros(entrada):
                 return True
             self._guardar_comando_teia(entrada)
@@ -3754,8 +3766,113 @@ class Nucleo:
         self._caso_da_fonte = self.ultimo_caso
         self._gravar_evento_caso("analise")
 
+    def _cuidar_treino_teia(self):
+        """Refaz ao abrir o que a TEIA já aprendeu e, com a coleta ligada, treina no máximo uma vez por semana.
+
+        A conta roda num fio à parte, com pausas, sem tela nem arquivo; o resultado só vale aqui."""
+        try:
+            trabalho = getattr(self, "_treino_andando", None)
+            if trabalho is not None:
+                if trabalho["fio"].is_alive():
+                    return
+                self._treino_andando = None
+                self._aplicar_treino_teia(trabalho)
+            elif time.monotonic() - getattr(self, "_treino_conferido", float("inf")) >= INTERVALO_TREINO_TEIA:
+                self._treino_conferido = time.monotonic()
+                registros = registro_pedidos.registros()
+                treinar = self.guardar_pedidos and registro_pedidos.esta_ligado()
+                if not treinar and (self._teia_treinada is not None or not teia_treino.versoes(registros)):
+                    return
+                trabalho = {"registros": registros, "treinar": treinar}
+                trabalho["fio"] = threading.Thread(target=self._treinar_teia, args=(trabalho,), name="treino-teia", daemon=True)
+                self._treino_andando = trabalho
+                trabalho["fio"].start()
+        except Exception:  # treinar é opcional: um defeito aqui nunca derruba a conversa
+            self._treino_andando = None
+
+    @staticmethod
+    def _treinar_teia(trabalho):
+        """Só conta: não lê nem grava arquivo e não escreve na tela."""
+        try:
+            registros, pausa = trabalho["registros"], teia_treino.pausa_leve
+            trabalho["atual"] = teia_treino.em_uso(registros, COMANDOS_ENSINAVEIS, pausa=pausa)
+            if trabalho["treinar"] and teia_treino.hora_de_treinar(
+                    registros, COMANDOS_ENSINAVEIS, datetime.now().astimezone()):
+                trabalho["resultado"] = teia_treino.treinar(
+                    *teia_treino.licoes(registros, COMANDOS_ENSINAVEIS), trabalho["atual"], pausa=pausa)
+        except Exception:
+            trabalho["falhou"] = True
+
+    def _aplicar_treino_teia(self, trabalho):
+        registros = trabalho["registros"]
+        agora = registro_pedidos.registros()
+        if trabalho.get("falhou"):
+            self._treino_conferido = float("inf")  # tenta de novo só quando ele reabrir
+            return
+        if agora[:len(registros)] != registros:  # ele apagou enquanto treinava
+            return
+        if teia_treino.versoes(agora) != teia_treino.versoes(registros):  # outra janela treinou ou voltou atrás
+            self._treino_conferido = float("-inf")
+            return
+        self._usar_teia_treinada(trabalho["atual"], registros)
+        r = trabalho.get("resultado")
+        if r is None or not self.guardar_pedidos:
+            return
+        dados = {"ate": len(registros), "marca": teia_treino.marca(registros), "estudadas": r["estudadas"]} if r["entra"] else {}
+        if registro_pedidos.marcar_treino("entrou" if r["entra"] else "recusada", dados) != registro_pedidos.GRAVADO:
+            self._treino_conferido = float("inf")
+            return
+        if not r["entra"]:
+            escrever("TEIA: treinei com os seus pedidos, mas a versão nova não ficou melhor. Continuo com a de antes.")
+            return
+        self._usar_teia_treinada(r["teia"], registro_pedidos.registros())
+        escrever(f"TEIA: aprendi com {r['estudadas']} pedidos seus. Em {r['prova']} pedidos recentes que eu não tinha estudado, "
+                 f"acertei {r['depois'][0][0]}; antes eu acertava {r['antes'][0][0]}. Para desfazer: teia voltar")
+
+    def _usar_teia_treinada(self, teia, registros=()):
+        """Troca a TEIA desta sessão; com algo aprendido, as sugestões abrem ligadas (só mostram, nunca executam)."""
+        antes = self._teia_treinada
+        self._teia_treinada = teia if isinstance(teia, teia_treino.Treinada) else None
+        self._versao_da_teia = teia_treino.versao_em_uso(list(registros)) if self._teia_treinada is not None else None
+        self.sugestor_teia = teia
+        if self._teia_treinada is not None and not self.teia_ligada and not self._teia_desligada_por_ele:
+            self.teia_ligada = self._ligou_pelo_treino = True
+        elif self._teia_treinada is None and antes is not None and getattr(self, "_ligou_pelo_treino", False):
+            self.teia_ligada = self._ligou_pelo_treino = False  # sem treino, volta a abrir calada
+
+    def _voltar_teia(self):
+        """`teia voltar`: desfaz o último treino que entrou."""
+        voltou = False
+        try:
+            if not teia_treino.versoes(registro_pedidos.registros()):
+                escrever("\nTEIA: ainda não há treino com as suas frases para desfazer.\n")
+                return
+            if registro_pedidos.marcar_treino("voltou") != registro_pedidos.GRAVADO:
+                raise OSError
+            voltou, self._treino_andando = True, None  # um treino no meio do caminho não pode desfazer a volta
+            registros = registro_pedidos.registros()
+            self._usar_teia_treinada(teia_treino.em_uso(registros, COMANDOS_ENSINAVEIS), registros)
+        except Exception:
+            if voltou:  # a volta já está gravada: repetir o comando voltaria mais uma versão
+                self._usar_teia_treinada(Sugestor())
+                escrever("\n✓ Voltei à versão anterior da TEIA; ela aparece quando você reabrir o QUANTUM.\n")
+                return
+            escrever("\n⚠️ TEIA: não consegui voltar à versão anterior. Tente de novo.\n")
+            return
+        escrever("\n✓ Voltei à versão anterior da TEIA. Suas frases continuam guardadas; se guardar estiver ligado, "
+                 "posso treinar de novo daqui a uma semana.\n")
+
     def _mostrar_sugestao_teia(self, entrada):
         """Mostra o comando que a TEIA entende na frase (v113); nunca o executa."""
+        if getattr(self, "_teia_treinada", None) is not None:
+            try:  # outra janela pode ter apagado as frases ou voltado atrás
+                mudou = teia_treino.versao_em_uso(registro_pedidos.registros()) != self._versao_da_teia
+            except OSError:
+                mudou = False
+            if mudou:
+                self._usar_teia_treinada(Sugestor())
+                self._treino_conferido = float("-inf")  # refaz na próxima mensagem a que estiver valendo
+                return
         if getattr(self, "sugestor_teia", None) is None:
             self.sugestor_teia = Sugestor()
         try:
@@ -3763,6 +3880,7 @@ class Nucleo:
         except Exception:  # a sugestão é opcional: um defeito nela nunca derruba o QUANTUM
             sugestao = None
         if sugestao is not None:
+            self._guardar_mostrou_teia(sugestao)
             escrever(
                 f'TEIA: acho que você pediu o comando "{sugestao}". '
                 "Nada foi executado; se for isso, digite o comando."
@@ -3802,6 +3920,7 @@ class Nucleo:
         resposta = f"{achado['texto']}\n(Fonte: {fonte})"
         escrever(f"\nTEIA: {resposta}\nSe não for isso, diga \"não é isso\" e eu passo para o modelo.\n")
         self._pergunta_da_teia = (entrada, achado["titulo"])
+        self._guardar_mostrou_teia(teia_treino.AULA)
         provedor = self.engine.provedor_atual
         self.memoria.adicionar("user", entrada, provider=provedor, producer="usuario")
         self.memoria.adicionar("quantum", resposta, provider=provedor, producer="teia")
@@ -3930,6 +4049,7 @@ class Nucleo:
 
     def _guardar_pedido_teia(self, entrada, proposta):
         """Guarda a frase digitada para o treino da TEIA, se ligado; nunca derruba o QUANTUM."""
+        self._frase_teia_guardada = False
         if not self._pode_guardar_teia():
             return
         if getattr(self, "_reenvio_da_teia", False):  # a mesma pergunta já foi guardada quando ele a digitou
@@ -3945,9 +4065,23 @@ class Nucleo:
             else:
                 entendido = "pesquisar" if self.orquestrador.is_web_search_request(entrada) else ""
             estado = registro_pedidos.guardar(entrada, entendido, self.fatos)
+            self._frase_teia_guardada = estado == registro_pedidos.GRAVADO
+            if estado == registro_pedidos.FORA:
+                registro_pedidos.guardar_pulo()
         except Exception:  # guardar é opcional: um defeito aqui nunca derruba a conversa
             estado = registro_pedidos.FALHOU
         self._avisar_guardar_teia(estado)
+
+    def _guardar_mostrou_teia(self, nome):
+        """Guarda o nome do que a TEIA mostrou para a frase que acabou de ser guardada; nunca o texto."""
+        if (nome != teia_treino.AULA and nome not in COMANDOS_ENSINAVEIS) or not getattr(self, "_frase_teia_guardada", False):
+            return
+        self._frase_teia_guardada = False
+        if self._pode_guardar_teia():
+            try:
+                registro_pedidos.guardar_mostrou(nome)
+            except Exception:  # guardar é opcional
+                pass
 
     def _guardar_comando_teia(self, entrada):
         """Guarda o nome do comando sem argumento que ele digitou ou clicou ("sistema"); nunca o que vem depois."""
@@ -3978,7 +4112,7 @@ class Nucleo:
             self._avisou_pedidos = True
             escrever(
                 "⚠️ TEIA: o arquivo de pedidos encheu e esta frase não coube. "
-                "Para esvaziar: teia pedidos apagar tudo"
+                "Para esvaziar: teia pedidos apagar tudo (apaga também o que ela aprendeu)"
                 if estado == registro_pedidos.LIMITE else
                 "⚠️ TEIA: não consegui guardar esta frase."
             )
@@ -3991,6 +4125,8 @@ class Nucleo:
         if pedido:
             ligado = not pedido.group(1)
             self._erro_da_teia = None
+            if not ligado and self._treino_andando is not None:  # o treino pendente não entra; o já aprendido volta depois
+                self._treino_andando, self._treino_conferido = None, float("-inf")
             gravou = registro_pedidos.ligar(ligado) == registro_pedidos.GRAVADO
             if gravou or not ligado:  # desligar vale sempre nesta sessão, mesmo sem conseguir gravar a escolha
                 self.guardar_pedidos = ligado
@@ -4006,10 +4142,11 @@ class Nucleo:
             escrever(
                 "\n✓ Vou guardar as frases que você digitar (as pesquisas também), os comandos que usar e as perguntas de aula que a TEIA "
                 "errar, para ela aprender com você, também nas próximas vezes. Fica só neste PC, na pasta dados. "
+                "Com umas 200 frases úteis eu treino sozinha, no máximo uma vez por semana, e só troco se ficar melhor. "
                 "Não guardo as respostas. Deixo de fora frases em que eu notar seu nome, contato, senha, número longo ou "
                 "assunto sensível; o filtro pode falhar (nome de outra pessoa passa), então confira com: teia pedidos\n"
                 if ligado else
-                "\n✓ Parei de guardar suas frases, comandos e perguntas de aula. O que já está guardado continua lá; "
+                "\n✓ Parei de guardar suas frases, comandos e perguntas de aula, e de treinar. O que já guardei e aprendi continua; "
                 "para apagar: teia pedidos apagar tudo\n"
             )
             if ligado:
@@ -4017,9 +4154,12 @@ class Nucleo:
             return
         if re.fullmatch(r"pedidos\s+apagar\s+tudo[\s.!]*", resto):
             certo = registro_pedidos.apagar_tudo(self.guardar_pedidos) == registro_pedidos.GRAVADO
+            if certo:  # o que ela aprendeu vinha dessas frases: some junto
+                self._treino_andando = None
+                self._usar_teia_treinada(Sugestor())
             certo = self._apagar_erros_teia() and certo
             escrever(
-                "\n✓ Apaguei tudo o que a TEIA guardou. Guardar continua "
+                "\n✓ Apaguei tudo o que a TEIA guardou e o que ela aprendeu com isso. Guardar continua "
                 f"{'ligado' if self.guardar_pedidos and registro_pedidos.esta_ligado() else 'desligado'}. "
                 "A memória da conversa é outra e não mudou.\n" if certo else
                 "\n⚠️ Não consegui apagar tudo o que a TEIA guardou.\n")
@@ -4027,6 +4167,7 @@ class Nucleo:
         if re.fullmatch(r"pedidos?[\s.!]*", resto):
             try:
                 lista, usados = registro_pedidos.pedidos(), registro_pedidos.comandos()
+                tudo = registro_pedidos.registros()
             except OSError:
                 escrever("\n⚠️ TEIA: não consegui ler o arquivo de frases agora. Ele pode ter frases; tente de novo.\n")
                 return
@@ -4038,6 +4179,10 @@ class Nucleo:
                 escrever("  " + texto)
             if usados:
                 escrever(f"Comandos usados: {len(usados)}. Últimos: {', '.join(usados[-10:])}")
+            uteis, versao = len(teia_treino.licoes(tudo, COMANDOS_ENSINAVEIS)[0]), teia_treino.versao_em_uso(tudo)
+            escrever(f"Frases úteis para treinar: {uteis} (começo com {teia_treino.MINIMO_LICOES}). "
+                     + (f"Em uso: o treino de {versao[2][:10]}; para desfazer: teia voltar"
+                        if versao else "Nenhum treino em uso."))
             if self.guardar_pedidos:
                 self._avisar_fatos_nao_lidos()
             escrever("Perguntas de aula que ela errou: teia erros\n")
@@ -5013,6 +5158,7 @@ class Nucleo:
         pedido_teia = re.fullmatch(r"teia\s+(des)?ligad\w*[\s.!]*", cmd)
         if pedido_teia:
             self.teia_ligada = not pedido_teia.group(1)
+            self._teia_desligada_por_ele = not self.teia_ligada
             if self.teia_ligada:
                 escrever(
                     "\n✓ Sugestões da TEIA ligadas (só nesta sessão). Quando eu entender "
@@ -5031,6 +5177,9 @@ class Nucleo:
             self._comando_erros_teia(pedido_erros.group(1))
             return True
         # Frases guardadas para o treino da TEIA: qualquer variação fica no comando local.
+        if re.fullmatch(r"teia\W+voltar[\s.!]*", cmd):
+            self._voltar_teia()
+            return True
         pedido_guardar = re.fullmatch(r"teia\W+((?:guarda\w*|pedidos?)\b.*)", cmd, re.DOTALL)
         if pedido_guardar:
             self._comando_pedidos_teia(pedido_guardar.group(1))

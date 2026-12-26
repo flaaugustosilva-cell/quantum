@@ -53,7 +53,7 @@ class TestLista(unittest.TestCase):
     def test_nuvem_apagar_guardar_e_fechar_pedem_segundo_clique(self):
         pedem = {item.comando for item in ITENS if item.confirmar}
         self.assertEqual(pedem, {
-            "usar nuvem", "usar groq", "teia pedidos apagar tudo", "teia guardar ligado",
+            "usar nuvem", "usar groq", "teia pedidos apagar tudo", "teia guardar ligado", "teia voltar",
             "limpar fontes", "agir liberar", "sair",
         })
 

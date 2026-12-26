@@ -43,7 +43,7 @@ def um(s):
 
 if __name__ == '__main__':
     with Pool(4) as p:
-        rs = p.map(um, range(100, 116))
+        rs = p.map(um, range(int(os.environ.get("INICIO", 300)), int(os.environ.get("INICIO", 300)) + 16))
     json.dump(rs, open(sys.argv[1], 'w'), indent=1)
     m = lambda l: sum(l) / len(l) if l else 0
     e = [r for r in rs if r['entra']]

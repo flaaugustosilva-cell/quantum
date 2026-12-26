@@ -113,7 +113,7 @@ def _gravar(registros, apagar=False, arquivo=None):
     try:
         garantir_pasta(destino)
         tamanho = os.path.getsize(destino) if os.path.exists(destino) else 0
-        tem_frase = any("guardar" not in r for r in registros)
+        tem_frase = any("guardar" not in r and "treino" not in r for r in registros)
         if not apagar and tem_frase and tamanho + len(dados.encode("utf-8")) > LIMITE_ARQUIVO_BYTES:
             return LIMITE
         if tamanho and not apagar:
@@ -202,6 +202,34 @@ def guardar_comando(nome):
     if not esta_ligado():
         return DESLIGADO
     return _gravar([{"v": 1, "quando": _agora(), "comando": str(nome)[:MAX_ENTENDIDO]}])
+
+
+def registros():
+    """Tudo o que está no arquivo, para o treino. Sobe o OSError se não conseguir ler."""
+    return _linhas(avisar=True)
+
+
+def marcar_treino(acao, dados=None):
+    """Anota o resultado de um treino ("entrou", "recusada") ou a volta ("voltou"): só datas, contagens e a marca.
+
+    Treinar pede a coleta ligada; voltar atrás vale sempre."""
+    if acao != "voltou" and not esta_ligado():
+        return DESLIGADO
+    return _gravar([{"v": 1, "quando": _agora(), "treino": acao, **(dados or {})}])
+
+
+def guardar_mostrou(nome):
+    """Guarda, logo depois da frase, o que a TEIA mostrou: o nome de um comando sem argumento ou "aula"."""
+    if not esta_ligado():
+        return DESLIGADO
+    return _gravar([{"v": 1, "quando": _agora(), "mostrou": str(nome)[:MAX_ENTENDIDO]}])
+
+
+def guardar_pulo():
+    """Marca que ali houve uma frase que o filtro deixou de fora, sem nada dela: o treino não liga a anterior à seguinte."""
+    if not esta_ligado():
+        return DESLIGADO
+    return _gravar([{"v": 1, "quando": _agora(), "fora": True}])
 
 
 def pedidos():

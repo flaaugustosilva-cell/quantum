@@ -5,7 +5,7 @@ treino leu, e o QUANTUM refaz a mesma TEIA ao abrir (menos de um segundo). Por i
 que ela aprendeu, e voltar à versão anterior é só acrescentar outra linha. Nenhum arquivo do código muda.
 
 - `licoes(registros)`: tira lições das frases: o pedido que virou comando sem reclamação, o que ela não
-  entendeu e ele corrigiu em seguida, e o que ele repetiu de outro jeito.
+  entendeu e ele corrigiu em seguida, o que ele repetiu de outro jeito e a frase seguida do comando que tem a ver com ela.
 - `treinar(...)`: treina com as mais antigas e compara com a versão em uso nas mais novas (nunca estudadas) e numa
   prova pública fixa. Só entra se acertar mais e não sugerir mais comandos errados em nenhuma das duas.
 - `Treinada`: a TEIA de sempre (`teia_sugestao.py`) mais o que foi aprendido. Só sugere; nunca executa.
@@ -24,15 +24,16 @@ from collections import defaultdict
 
 from privacidade import sem_acentos_minusculo
 import teia_conversa
+import teia_palavras
 from teia_sugestao import TREINO, Sugestor
 
 MINIMO_LICOES = 200     # começa a treinar com esta quantidade
 MINIMO_NOVAS = 20       # e depois só com pelo menos estas novas
 DIAS = 7                # no máximo um treino por semana
 SEM_COMANDO = "conversa"
+AULA = "aula"            # a TEIA respondeu com um trecho de aula
 COM_ARGUMENTO = "outro"  # pedidos com assunto ("pesquisa sobre..."): ficam com a TEIA de sempre
 CERTEZA_MINIMA = 0.3
-ERROS_NO_AJUSTE = 0.005
 VOLTAS = 6
 MAX_CONVERSA = 300
 _RECLAMACAO = re.compile(r"\W*(?:nao,? )?(?:nao (?:e|era|foi) (?:bem )?isso|(?:(?:isso|a resposta) )?(?:esta|ta) errad[oa]|"
@@ -97,29 +98,30 @@ class Treinada:
         conversa = teia_conversa.ESTUDO if estudo is None else estudo
         meio = len(conversa) * 2 // 3
         nomes = {c for _, c in estudadas}
+        self.comandos = nomes | COMANDOS
         sinteticas = [(f, c if c in nomes or c == SEM_COMANDO or c in COMANDOS else COM_ARGUMENTO) for f, c in treino]
-        pares = sinteticas + list(estudadas)
+        # Uma vez cada frase: repetida nos dois lados, ela deixaria o limite otimista.
+        pares = list({" ".join(tracos(f)): (f, c) for f, c in sinteticas + list(estudadas)}.values())
         frases = [(f, SEM_COMANDO) for f in conversa[:meio]]
         # O limite de certeza sai de uma conferência interna: um ajuste sem um quinto dos pedidos, medido neles e em
-        # frases de conversa que nunca são estudadas. A folga existe porque uma lição pode ter o comando trocado.
+        # frases de conversa que nunca são estudadas: acima do erro mais certo de si, ela pode falar.
         ensaio = Modelo([p for k, p in enumerate(pares) if k % 5] + frases, pausa)
         fora = pares[::5] + [(f, SEM_COMANDO) for f in conversa[meio:]]
-        erradas = sorted((c for (y, c), certo in ((ensaio.decidir(f), certo) for f, certo in fora)
-                          if y not in (None, SEM_COMANDO, COM_ARGUMENTO, certo)), reverse=True)
-        pode = int(ERROS_NO_AJUSTE * len(fora))
-        self.limite = max(CERTEZA_MINIMA, erradas[pode] if len(erradas) > pode else 0.0)
+        erradas = [c for (y, c), certo in ((ensaio.decidir(f), certo) for f, certo in fora)
+                          if y not in (None, SEM_COMANDO, COM_ARGUMENTO, certo)]
+        self.limite = max([CERTEZA_MINIMA] + erradas)
         self.modelo = Modelo(pares + frases, pausa)
 
     def sugerir(self, frase):
         if not isinstance(frase, str) or not frase.strip() or len(frase) > 300:
             return None
+        antes = self.base.sugerir(frase)
+        if antes is not None and antes not in self.comandos:
+            return antes  # pedido com assunto ("criar nota compras"): o treino não ensina isso, então não mexe
         comando, certeza = self.modelo.decidir(frase)
-        if comando is not None and certeza > self.limite:
-            if comando == SEM_COMANDO:
-                return None
-            if comando != COM_ARGUMENTO:
-                return comando
-        return self.base.sugerir(frase)
+        if comando in (None, COM_ARGUMENTO) or certeza <= self.limite:
+            return antes
+        return None if comando == SEM_COMANDO else comando
 
 
 # Comandos sem assunto que a TEIA de sempre já conhece (os outros vêm das lições).
@@ -147,10 +149,44 @@ def _parecidas(a, b):
     return bool(a and b) and 2 * len(a & b) >= min(len(a), len(b))
 
 
+def _raizes(texto):
+    return {p[:5] for p in re.findall(r"\w{4,}", sem_acentos_minusculo(texto))}
+
+
+def _proprias():
+    """{comando: começos de palavra que, no treino de sempre, aparecem quase só nele e são raros no português comum}."""
+    por, donos, comum = defaultdict(set), defaultdict(set), teia_palavras.contagens()
+    for frase, comando in TREINO:
+        for r in _raizes(frase):
+            por[comando].add(r)
+            donos[r].add(comando.split(" ")[0])
+    return {c: {r for r in rs if len(donos[r]) <= 2 and comum.get(r, 0) * 2000 < teia_palavras.TOTAL} for c, rs in por.items()}
+
+
+_PROPRIAS = _proprias()
+
+
+def _itens(registros):
+    """Junta à frase o que a TEIA mostrou depois dela; linha malformada fica de fora."""
+    itens = []
+    for r in registros:
+        chave = next((c for c in ("texto", "comando", "mostrou", "fora") if c in r), None)
+        if chave is None or (chave != "fora" and not isinstance(r[chave], str)):
+            continue
+        if chave == "mostrou":
+            if itens and "texto" in itens[-1]:
+                itens[-1]["mostrou"] = r["mostrou"]
+            continue
+        entendido = r.get("entendido")
+        itens.append({"quando": r.get("quando"), chave: r[chave], "entendido": entendido if isinstance(entendido, str) else ""})
+    return itens
+
+
 def licoes(registros, permitidos):
-    """([(frase, comando)], [frase de conversa]) na ordem do arquivo. `permitidos`: nomes de comando sem assunto."""
-    itens = [r for r in registros if isinstance(r.get("texto"), str) or isinstance(r.get("comando"), str)]
-    pares, conversa = [], []
+    """([(frase, comando)], [frase de conversa]) na ordem do arquivo. `permitidos`: nomes de comando sem assunto.
+
+    Frase repetida conta uma vez, com a última resposta."""
+    itens, pares, conversa = _itens(registros), {}, []
 
     def reclama(r):
         return "texto" in r and _RECLAMACAO.match(sem_acentos_minusculo(r["texto"])) is not None
@@ -159,25 +195,36 @@ def licoes(registros, permitidos):
         nome = r.get("entendido") if "texto" in r else r.get("comando")
         return nome if nome in permitidos else None
 
+    def ensinar(frase, comando):
+        chave = " ".join(tracos(frase))
+        pares.pop(chave, None)
+        pares[chave] = (frase, comando)
+
     for k, r in enumerate(itens):
         if "texto" not in r or reclama(r):
+            continue
+        if r.get("mostrou") == AULA:  # era pergunta de aula: o que vem depois não corrige um comando
+            conversa.append(r["texto"])
             continue
         j = k + 1
         while j < len(itens) and reclama(itens[j]) and _perto(r, itens[j], 3):
             j += 1
         reclamou, seguinte = j > k + 1, itens[j] if j < len(itens) and _perto(r, itens[j], 3) else None
         certo = alvo(seguinte) if seguinte else None
+        if certo and "texto" in seguinte and not _parecidas(r["texto"], seguinte["texto"]):
+            certo = None  # outra frase, outro assunto
         if reclamou:
-            if certo and certo != r.get("entendido"):
-                pares.append((r["texto"], certo))
+            if certo and certo != r["entendido"]:
+                ensinar(r["texto"], certo)
         elif alvo(r):
-            pares.append((r["texto"], alvo(r)))
-        elif not r.get("entendido"):
-            if certo and "texto" in seguinte and _parecidas(r["texto"], seguinte["texto"]):
-                pares.append((r["texto"], certo))  # ele pediu de novo, de outro jeito
+            ensinar(r["texto"], alvo(r))
+        elif not r["entendido"]:
+            # Sem reclamar, ele pediu de novo de outro jeito, usou o comando sugerido ou um que tem a ver com a frase.
+            if certo and ("texto" in seguinte or r.get("mostrou") == certo or _raizes(r["texto"]) & _PROPRIAS.get(certo, set())):
+                ensinar(r["texto"], certo)
             elif not certo:
                 conversa.append(r["texto"])
-    return pares, conversa
+    return list(pares.values()), conversa
 
 
 def _placar(teia, pedidos, conversa):
@@ -191,11 +238,9 @@ def _placar(teia, pedidos, conversa):
 
 
 def separar(pares):
-    """(para estudar, para a prova): as mais novas, um quinto, nunca são estudadas nesta versão. Frase repetida não conta
-    na prova, porque já teria sido estudada."""
+    """(para estudar, para a prova): as mais novas, um quinto, nunca são estudadas nesta versão."""
     corte = len(pares) - len(pares) // 5
-    vistas = {" ".join(tracos(f)) for f, _ in pares[:corte]}
-    return pares[:corte], [p for p in pares[corte:] if " ".join(tracos(p[0])) not in vistas]
+    return pares[:corte], pares[corte:]
 
 
 def treinar(pares, conversa, atual, base=None, pausa=None, publica=None, **opcoes):
@@ -219,23 +264,28 @@ def versoes(registros):
     """As versões que entraram e ainda valem, da mais velha para a mais nova; a última é a que está em uso."""
     pilha = []
     for r in registros:
-        if r.get("treino") == "entrou" and isinstance(r.get("ate"), int):
+        if r.get("treino") == "entrou" and isinstance(r.get("ate"), int) and isinstance(r.get("quando"), str):
             pilha.append(r)
         elif r.get("treino") == "voltou" and pilha:
             pilha.pop()
     return pilha
 
 
+def versao_em_uso(registros):
+    """(até onde leu, marca, quando) da versão que vale, ou None: também se ele mexeu nas frases que ela estudou."""
+    pilha = versoes(registros)
+    if not pilha or marca(registros[:pilha[-1]["ate"]]) != pilha[-1].get("marca"):
+        return None
+    return pilha[-1]["ate"], pilha[-1]["marca"], pilha[-1]["quando"]
+
+
 def em_uso(registros, permitidos, base=None, pausa=None):
     """Refaz a versão em uso, ou devolve a TEIA de sempre (também se as frases do arquivo mudaram)."""
     base = base or Sugestor()
-    pilha = versoes(registros)
-    if not pilha:
+    versao = versao_em_uso(registros)
+    if versao is None:
         return base
-    lidos = registros[:pilha[-1]["ate"]]
-    if marca(lidos) != pilha[-1].get("marca"):
-        return base
-    return Treinada(separar(licoes(lidos, permitidos)[0])[0], base, pausa=pausa)
+    return Treinada(separar(licoes(registros[:versao[0]], permitidos)[0])[0], base, pausa=pausa)
 
 
 def hora_de_treinar(registros, permitidos, agora):
@@ -248,7 +298,7 @@ def hora_de_treinar(registros, permitidos, agora):
         return True
     quando = _hora(ultimo)
     try:
-        cedo = quando is not None and (agora - quando).total_seconds() < DIAS * 86400
+        cedo = quando is not None and 0 <= (agora - quando).total_seconds() < DIAS * 86400
     except TypeError:
         cedo = False
     velhas = len(licoes(registros[:registros.index(ultimo)], permitidos)[0])

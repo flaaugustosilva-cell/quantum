@@ -99,7 +99,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   só `dados/conta/aparelho.pem` (chave do PC) e `dados/conta/ponte.json` (endereço); o conteúdo dos estudos nunca vai ao disco.
   (12) pedidos para o treino da TEIA (`registro_pedidos.py`, `quantum_casos_pedidos.jsonl`, função `_gravar`; pedido do
   Flavio de 23/12/2026): texto livre, só as frases digitadas por ele, mais o nome dos comandos sem argumento, e só depois de `teia guardar ligado`;
-  o nome salvo dele, contato, segredo, número longo e assunto sensível ficam de fora; ele vê e apaga; nenhum modelo o lê e nada é enviado.
+  o nome salvo dele, contato, segredo, número longo e assunto sensível ficam de fora; ele vê e apaga; só a TEIA o estuda, no próprio PC (`teia_treino.py`), e nada é enviado.
   (13) perguntas de aula que a TEIA errou ou não soube (`registro_erros_teia.py`, `quantum_casos_aulas.jsonl`, pela mesma função
   `_gravar`; pedido do Flavio de 26/12/2026): só a pergunta digitada, o motivo e o título do trecho mostrado, só depois de "pode
   anotar" ou de `teia guardar ligado`; mesmo filtro; ele vê, para e apaga (`teia erros`); nenhum modelo o lê e nada é enviado.
@@ -160,7 +160,7 @@ seus testes:
 - `auditoria_codigo.py` + `tests/test_t20b_auditoria_codigo.py`, `tests/test_teia_repositorio_unico.py` (inclui `GRAVACAO_PERMITIDA`);
 - `registro_casos.py` + `tests/test_registro_casos.py`; `registro_rotas.py` + `tests/test_registro_rotas.py`;
   `registro_medidas.py` + `tests/test_registro_medidas.py`; `registro_pedidos.py` + `tests/test_registro_pedidos.py`;
-  `registro_erros_teia.py` + `tests/test_registro_erros_teia.py`;
+  `registro_erros_teia.py` + `tests/test_registro_erros_teia.py`; `teia_treino.py` + `tests/test_teia_treino.py`;
   `papeis_conversa.py` + `tests/test_item16_papeis.py`;
 - `biblioteca.py` + `tests/test_item10_biblioteca.py`, `tests/test_item18_busca.py`; `melhorias.py` + `tests/test_t28_melhorias.py`;
   `notas.py` + `tests/test_t29_notas.py`; `janela.py` + `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py`;

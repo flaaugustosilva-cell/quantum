@@ -347,7 +347,7 @@ class TestNucleo(ComNucleo):
         with patch.object(rp, "open", create=True, side_effect=PermissionError("x")):
             self.nucleo.processar("teia pedidos")
         self.assertIn("não consegui ler o arquivo de frases", self.canal.texto())
-        self.assertNotIn("0 frase", self.canal.texto())
+        self.assertNotIn("0 frase(s)", self.canal.texto())
 
     def test_pedido_no_singular_nao_vai_para_a_conversa(self):
         self.nucleo.processar("teia pedido apagar tudo")

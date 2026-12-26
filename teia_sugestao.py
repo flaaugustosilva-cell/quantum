@@ -10,7 +10,7 @@ Desde a v121 (`teia/teia1210.py`, também copiado), cada sugestão recebe uma no
 de 163 para 9. A nota só recusa: nunca troca o comando lido.
 
 Só sugere: nunca executa nada, não grava nada e não usa rede nem modelo. Fica desligado até o
-comando `teia ligado` e vale só na sessão. O treino são as 200 frases sintéticas abaixo (as mesmas
+comando `teia ligado`, que vale só na sessão, ou até um treino com as frases do Flavio (`teia_treino.py`). O treino são as 200 frases sintéticas abaixo (as mesmas
 da medição da v114, semente "quantum"); nada vem dos dados do Flavio.
 """
 from collections import Counter, defaultdict

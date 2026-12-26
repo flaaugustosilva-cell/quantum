@@ -89,7 +89,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   campo de resposta só liga 1 s depois e com o fim do texto à vista. **Aprovar é digitar** a resposta; não existe botão que
   aprove (o botão Recusar entrega a resposta vazia). O portão recebe a string e a confere como sempre: `autorizacao.py` não
   mudou (teste de hash). As outras perguntas (texto da nota, `analisar`, números da síntese, registro de experiência, o s/n do `ler`
-  antes do portão) são respondidas no campo de conversa, em "modo resposta"; o campo de conversa NUNCA responde ao portão
+  antes do portão) são respondidas no campo de conversa, em "modo resposta", ou por botão (`botoes_janela.py`: Sim, Não, Salvar nota…); o campo de conversa NUNCA responde ao portão
   (`Controlador.enviar` recusa). Cada pergunta tem um identificador aleatório (`secrets.token_hex(16)`) e a resposta vale uma vez,
   só para ela; resposta atrasada, repetida ou com identificador errado é descartada. Sem resposta em 10 minutos, `Parar`
   (recusa na hora a pergunta e todas as seguintes) ou fechar a janela: recusa (o núcleo recebe `EOFError`, que o portão já trata

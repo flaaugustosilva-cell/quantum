@@ -11,6 +11,9 @@ nenhum poder novo: o portão (`autorizacao.py`, idêntico) decide tudo.
   resposta, como no terminal: não existe botão que aprova. As outras perguntas
   (texto de nota, pergunta do `analisar`...) são respondidas no campo de
   conversa, em "modo resposta". O campo de conversa nunca responde ao portão.
+- Menu e botões de resposta (`botoes_janela.py`): cada item vira o mesmo comando que o Flavio
+  digitaria, e os botões (Sim, Não, Salvar nota…) só respondem às perguntas da conversa, com o
+  mesmo atraso contra clique sem querer. Nenhum responde ao portão.
 - Cada pergunta tem um identificador aleatório; a resposta vale uma vez, só
   para ela. Sem resposta em 10 minutos, "Parar" ou fechar a janela: recusa.
 - `python janela.py --terminal` mantém a fase 1: toda pergunta é respondida
@@ -36,6 +39,7 @@ import threading
 import time
 from types import SimpleNamespace
 
+import botoes_janela
 import main
 import sempre_disponivel
 
@@ -43,12 +47,12 @@ AVISO_DA_JANELA = (
     "Confirmações (sim, s/n, CONFIRMO...) são respondidas no TERMINAL, não aqui."
 )
 AVISO_NA_JANELA = (
-    "Autorizações são digitadas na janela do guardião. "
+    "Os pedidos de autorização aparecem na janela do guardião. "
     "Nada que aparece aqui aprova uma ação."
 )
 TEXTO_GUARDIAO = {
     "aberto": "Guardião: aberto",
-    "fechado": ("Guardião: fechado ou sem conexão. Para abrir: ferramentas\\guardiao-isolado.cmd. "
+    "fechado": ("Guardião: fechado ou sem conexão. Para abrir, clique no ícone QUANTUM e digite a senha dele. "
                 "Se já está aberto, clique aqui."),
     "freio": "Freio acionado: nada que pede aprovação é executado até reiniciar o QUANTUM.",
     None: "",  # o núcleo ainda não abriu, ou a porta não é a do guardião
@@ -410,8 +414,11 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     rotulo_guardiao = tk.Label(raiz, text="", anchor="w")
     rotulo_guardiao.pack(fill="x", padx=8)
 
+    faixa = tk.Frame(raiz)  # o menu: cada item vira o comando que seria digitado
+    faixa.pack(fill="x", padx=8, pady=(6, 0))
+    menus = []
+
     quadro = tk.Frame(raiz)
-    quadro.pack(fill="both", expand=True, padx=8, pady=8)
     rolagem = tk.Scrollbar(quadro)
     rolagem.pack(side="right", fill="y")
     tela = tk.Text(quadro, wrap="word", state="disabled", yscrollcommand=rolagem.set)
@@ -419,10 +426,13 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     rolagem.config(command=tela.yview)
 
     rotulo = tk.Label(raiz, text="", anchor="w")
-    rotulo.pack(fill="x", padx=8)
+    respostas = tk.Frame(raiz)  # botões da pergunta ou do menu; só aparece quando há algum
 
     barra = tk.Frame(raiz)
-    barra.pack(fill="x", padx=8, pady=(0, 8))
+    # De baixo para cima, e a conversa por último: se faltar espaço, encolhe ela, nunca o campo nem o Parar.
+    barra.pack(side="bottom", fill="x", padx=8, pady=(0, 8))
+    rotulo.pack(side="bottom", fill="x", padx=8)
+    quadro.pack(fill="both", expand=True, padx=8, pady=8)
     campo = tk.Entry(barra)
     campo.pack(side="left", fill="x", expand=True)
     botao_enviar = tk.Button(barra, text="Enviar", state="disabled")
@@ -438,6 +448,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         "pergunta": None, "prompt": "", "liberar_em": 0.0,
         "aprovacao": None, "temporizadores": set(), "ultima_tecla": 0.0,
         "sempre": bool(sempre), "falhou": False,
+        "montando": None, "salvar_nota": False,
     }
 
     def depois(ms, funcao):
@@ -523,24 +534,126 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     def ajustar_botao():
         respondendo = estado["pergunta"] is not None
+        item = estado["montando"]
         botao_enviar.config(
-            text="Responder" if respondendo else "Enviar",
+            text="Responder" if respondendo else item.botao if item and item.pergunta else "Enviar",
             state="normal" if (respondendo or not controlador.ocupado) else "disabled",
         )
+        livre = "disabled" if respondendo or controlador.ocupado else "normal"
+        for menu in menus:
+            if str(menu["state"]) != livre:
+                menu.config(state=livre)
 
     def armar():
         # Quem estava digitando não responde sem querer a uma pergunta que acabou de chegar.
         campo.delete(0, "end")
         estado["liberar_em"] = time.monotonic() + atraso_armar_ms / 1000
 
+    # --- menu e botões de resposta --------------------------------------------
+
+    def limpar_respostas():
+        for filho in respostas.winfo_children():
+            filho.destroy()
+        respostas.pack_forget()
+
+    def mostrar_respostas(botoes, atraso):
+        """Um botão por resposta. Com `atraso`, nascem desligados: um clique que já vinha não responde."""
+        limpar_respostas()
+        if not botoes:
+            return
+        criados = []
+        for nome, comando in botoes:
+            botao = tk.Button(respostas, text=nome, command=comando,
+                              state="disabled" if atraso else "normal")
+            botao.pack(side="left", padx=(0, 8))
+            criados.append(botao)
+        respostas.pack(side="bottom", fill="x", padx=8, pady=(0, 6), after=barra)
+
+        def ligar():
+            for botao in criados:
+                try:
+                    botao.config(state="normal")
+                except tk.TclError:  # a pergunta já acabou e os botões saíram
+                    pass
+
+        if atraso:
+            depois(atraso, ligar)
+
+    def desistir_do_menu(_evento=None):
+        if estado["montando"] is not None:
+            estado["montando"] = None
+            rotulo.config(text="")
+            limpar_respostas()
+            ajustar_botao()
+
+    def pedir_ao_quantum(texto):
+        mostrar(f"Você: {texto}\n")
+        controlador.conferir_guardiao()
+        controlador.enviar(texto)
+        ajustar_botao()
+
+    def confirmar_item(item):
+        if estado["montando"] is item and not controlador.ocupado:
+            desistir_do_menu()
+            pedir_ao_quantum(item.comando)
+
+    def escolher_item(item):
+        if controlador.ocupado or estado["pergunta"] is not None:
+            return
+        desistir_do_menu()
+        if not item.pergunta and not item.confirmar:
+            pedir_ao_quantum(item.comando)
+            return
+        estado["montando"] = item
+        rotulo.config(text=item.pergunta or item.confirmar)
+        botoes = [("Cancelar", desistir_do_menu)]
+        if item.confirmar:
+            botoes.insert(0, (item.botao, lambda: confirmar_item(item)))
+        mostrar_respostas(botoes, atraso_armar_ms if item.confirmar else 0)
+        ajustar_botao()
+        campo.focus_set()
+
+    def responder_com_botao(identificador, resposta, nome):
+        """Só perguntas da conversa: o tipo "pergunta" faz o canal recusar qualquer pedido do portão."""
+        if estado["pergunta"] != identificador:
+            return
+        if resposta is botoes_janela.CANCELAR:
+            controlador.recusar_pendente()
+            return
+        escrito = campo.get()
+        if estado["prompt"] == botoes_janela.PROMPT_NOTA and escrito.strip():
+            # O que ainda está no campo é a última linha da nota: vai antes do fim.
+            if not escrito.isprintable():
+                mostrar("⚠ Texto com quebra de linha ou caractere invisível não foi enviado.\n")
+                return
+            if controlador.responder(identificador, escrito, "pergunta"):
+                estado["salvar_nota"] = True
+                mostrar(f"> {escrito}\n")
+        elif resposta == "" and escrito.strip():
+            enviar()  # "Só resumir" com uma pergunta escrita: vale o que está escrito
+        elif controlador.responder(identificador, resposta, "pergunta"):
+            mostrar(f"Você: {nome}\n")
+
     # --- modo resposta (perguntas que não são do portão) --------------------
 
     def comecar_pergunta(identificador, prompt):
+        salvar, estado["salvar_nota"] = estado["salvar_nota"], False
+        if salvar and prompt == botoes_janela.PROMPT_NOTA:
+            # O Flavio já clicou em Salvar nota com a última linha no campo: esta é a linha do fim.
+            if controlador.responder(identificador, "fim", "pergunta"):
+                mostrar("Você: Salvar nota\n")
+            return
+        desistir_do_menu()
         trazer_a_frente()
         armar()
         estado["pergunta"] = identificador
         estado["prompt"] = prompt
-        rotulo.config(text="Responda aqui: " + " ".join(prompt.split()))
+        simples, botoes = botoes_janela.respostas(prompt)
+        rotulo.config(text=simples or "Responda aqui: " + " ".join(prompt.split()))
+        mostrar_respostas([
+            (nome, lambda resposta=resposta, nome=nome: responder_com_botao(identificador, resposta, nome))
+            for nome, resposta in botoes
+        ], atraso_armar_ms)
         ajustar_botao()
         campo.focus_set()
 
@@ -549,6 +662,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             estado["pergunta"] = None
             estado["prompt"] = ""
             rotulo.config(text="")
+            limpar_respostas()
             campo.delete(0, "end")
         ap = estado["aprovacao"]
         if ap is not None and ap["id"] == identificador:
@@ -594,6 +708,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def abrir_aprovacao(identificador, linhas, prompt):
         trazer_a_frente()
         fechar_aprovacao()
+        desistir_do_menu()
+        estado["salvar_nota"] = False
         armar()
         topo = tk.Toplevel(raiz)  # sem grab: o Parar da janela principal continua ao alcance
         topo.title("Autorização do QUANTUM")
@@ -681,13 +797,21 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if not controlador.texto_valido(texto):
             mostrar("⚠ Texto com quebra de linha ou caractere invisível não foi enviado.\n")
             return
+        item = estado["montando"]
+        if item is not None and item.pergunta:
+            linha, corrigir = botoes_janela.palavra_que_vale_sempre(texto), None
+            if linha is None:
+                linha, corrigir = botoes_janela.montar(item, texto)
+            if corrigir:  # nada é enviado: o texto fica no campo para acertar
+                rotulo.config(text=f"⚠ {corrigir}")
+                return
+            texto = linha
         campo.delete(0, "end")
-        mostrar(f"Você: {texto}\n")
-        controlador.conferir_guardiao()
-        controlador.enviar(texto)
-        ajustar_botao()
+        desistir_do_menu()  # Enter nunca confirma um aviso do menu: o texto segue como conversa
+        pedir_ao_quantum(texto)
 
     def parar():
+        desistir_do_menu()
         if controlador.pergunta_pendente is not None:
             mostrar("⚠ Parar: o pedido que esperava foi recusado, e tudo será recusado até reiniciar.\n")
         elif controlador.ocupado:
@@ -704,6 +828,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if (controlador.ocupado or controlador.pergunta_pendente is not None
                 or str(botao_tela["state"]) == "disabled"):
             return
+        desistir_do_menu()
         botao_tela.config(state="disabled")  # um pedido por vez
         mostrar("Você: tela\n")
         raiz.iconify()
@@ -717,6 +842,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             botao_tela.config(state="normal")
 
         def pedir_tela():
+            if controlador.ocupado or controlador.pergunta_pendente is not None:
+                voltar()  # outro pedido começou nesse meio-tempo: "tela" não pode virar resposta dele
+                return
             controlador.enviar("tela")
             ajustar_botao()
             depois(300, voltar)
@@ -751,6 +879,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             if tipo == "texto":
                 mostrar(item[1])
             elif tipo == "fim":
+                estado["salvar_nota"] = False
                 if not item[1]:
                     if estado["sempre"] and controlador.falha_ao_iniciar:
                         # Sem terminal, o aviso de falha precisa ser visto: a janela fica.
@@ -789,6 +918,15 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             return
         depois(atraso_ms, drenar)
 
+    for titulo, itens in botoes_janela.MENU:
+        botao_menu = tk.Menubutton(faixa, text=titulo, relief="raised", padx=8, pady=4)
+        menu = tk.Menu(botao_menu, tearoff=0)
+        for item in itens:
+            menu.add_command(label=item.nome, command=lambda item=item: escolher_item(item))
+        botao_menu.config(menu=menu)
+        botao_menu.pack(side="left", padx=(0, 6))
+        menus.append(botao_menu)
+    campo.bind("<Escape>", desistir_do_menu)
     botao_enviar.config(command=enviar)
     botao_parar.config(command=parar)
     botao_tela.config(command=ver_tela)
@@ -814,6 +952,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         raiz.after(0, ao_iniciar, SimpleNamespace(
             raiz=raiz, tela=tela, campo=campo, enviar=botao_enviar,
             parar=botao_parar, pedir_fechar=pedir_fechar, mostrar=mostrar,
+            menus=menus, respostas=respostas, escolher_item=escolher_item,
             rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, ao_olhar=ao_olhar,
             aprovacao=lambda: estado["aprovacao"],
             pergunta=lambda: estado["pergunta"],

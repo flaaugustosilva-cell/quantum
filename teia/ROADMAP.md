@@ -145,8 +145,14 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 - v129 (pedido direto do Flavio, 25/12/2026): negativa; aprende fazendo as atividades e lembra 182 de 184, mas em exercícios novos acerta 82 de 144 (mínimo 87). Quatro negativas seguidas. [Relatório](auditoria129/RELATORIO.md).
 - v130 (25/12/2026): negativa nas 2 tentativas; lê os fatos da unidade 5 e acerta 61 e 63 de 80 exercícios novos (acaso 40), mas na 2ª a comparação de palavras fez 62. O treino para até haver pedidos reais. [Relatório](auditoria130/RELATORIO.md).
 
-### Próximo passo proposto: responder com o texto (26/12/2026, sem autorização ainda)
+### Próximo passo proposto: responder com o texto (26/12/2026)
 
 - Pedidos (v127, v128): parados. Os textos públicos quase não têm as expressões que faltam ("assim que", "quando puder", "pra gente": zero vez em 11.514 frases). Só a coleta no QUANTUM traz isso.
 - Prova nova, com perguntas que o Claude não escreveu, pronta e fechada: [provas_publicas](provas_publicas/LEIA-ME.md).
-- v131 (proposta): achar no texto a frase que responde a uma pergunta, ou dizer "não sei". v132 (proposta): achar também o texto certo entre muitos e mostrar de onde veio.
+
+### v131 e v132: responder com o texto (autorizadas no cartão de 26/12/2026)
+
+- v131: aprovada; acha no texto a frase que responde (77,5%, regra simples 71,0%) ou diz "não sei". [Relatório](auditoria131/RELATORIO.md).
+- v132: aprovada; acha também o texto certo entre 2 mil (62,2%, regra simples 54,1%); quando responde com segurança, acerta 85,4%. [Relatório](auditoria132/RELATORIO.md).
+
+**Lote encerrado em 26/12/2026** com as duas aprovadas na 1ª tentativa. Para continuar: perguntas "o que é...?" sobre aulas e a ligação na conversa do QUANTUM. As duas coisas pedem nova autorização.

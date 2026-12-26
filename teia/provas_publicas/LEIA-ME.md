@@ -1,4 +1,4 @@
-# Prova "achar no texto a frase que responde" (preparada em 26/12/2026, ainda não usada)
+# Prova "achar no texto a frase que responde" (preparada em 26/12/2026; usada na v131 e, em parte, na v132)
 
 As perguntas não são do Claude: foram escritas por estudantes e professores brasileiros (FaQuAD), por
 pessoas contratadas para o SQuAD e por especialistas em oceanos (Pirá). Nenhum modelo foi treinado para ela.

@@ -416,9 +416,47 @@
    "candidatos_usados": 2,
    "portao_cientifico": "reprovada nos portões 3 e 4: 83 de 114 pedidos (v121: 60), 17 sugestões à toa em 2.930 (até 14) e 46 erros em 1.800 (até 18; v121: 53)",
    "ultimo_relatorio": "auditoria128/RELATORIO.md"
+  },
+  "131": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-26T02:35:37Z",
+    "texto": "Autorizar a v131 e a v132 (cartão de decisão)"
+   },
+   "protocolo": {
+    "caminho": "auditoria131/PROTOCOLO.md",
+    "commit": "97f735c"
+   },
+   "candidato": {
+    "caminho": "teia1310.py",
+    "commit": "97f735c",
+    "sha256": "98b09d4a7bd74d56cf74c8e802adb0b8968413702360fd0be03c41b4c23dd100"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovada: 77,5% contra 71,0% da regra simples; \"não sei\" em 80,9%",
+   "ultimo_relatorio": "auditoria131/RELATORIO.md"
+  },
+  "132": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-26T02:35:37Z",
+    "texto": "Autorizar a v131 e a v132 (cartão de decisão)"
+   },
+   "protocolo": {
+    "caminho": "auditoria132/PROTOCOLO.md",
+    "commit": "0de3ed9"
+   },
+   "candidato": {
+    "caminho": "teia1320.py",
+    "commit": "0de3ed9",
+    "sha256": "31a85a1e6a46dc84d57bba0e9c03c519e6080bee412cfb49bc8d4653995c4ecf"
+   },
+   "candidatos_usados": 1,
+   "portao_cientifico": "aprovada: 62,2% contra 54,1%; 85,4% certas no modo cuidadoso",
+   "ultimo_relatorio": "auditoria132/RELATORIO.md"
   }
  },
- "resultados_negativos_seguidos": 3,
+ "resultados_negativos_seguidos": 0,
  "lotes_anteriores": [
   {
    "versoes": "v115",

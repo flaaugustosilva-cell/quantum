@@ -276,8 +276,14 @@ def _atender(terminal, caixa):
     try:
         terminal.laco()
     finally:
-        if guardiao.parar():
+        terminou = guardiao.parar()
+        if terminou:
             terminal.escrever("Guardião encerrado.")
+    if not terminou:
+        # A janela de botões já não desenha: vai para a janela preta, que o iniciar.cmd segura aberta (código 1).
+        terminal.avisar_e_sair("O guardião fechou antes de terminar tudo. Se havia uma ação em andamento, ela pode ter "
+                               "ficado pela metade: confira o resultado e o aviso ao abrir de novo.")
+        return 1
     return 0
 
 

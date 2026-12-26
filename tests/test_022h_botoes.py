@@ -518,6 +518,15 @@ class TestInicio(unittest.TestCase):
         terminal.ao_recusar_clique("programa")
         guardiao._registrar.assert_called_with("clique_recusado", {"origem": "programa"})
 
+    def test_parada_que_nao_terminou_avisa_fora_da_janela(self):
+        for terminou, codigo in ((True, 0), (False, 1)):
+            terminal, guardiao = mock.Mock(), mock.Mock()
+            guardiao.parar.return_value = terminou
+            with self.subTest(terminou=terminou), mock.patch.object(IG, "montar", return_value=(guardiao, None)):
+                self.assertEqual(IG._atender(terminal, {}), codigo)
+                self.assertEqual(terminal.avisar_e_sair.called, not terminou)
+                self.assertEqual(mock.call("Guardião encerrado.") in terminal.escrever.call_args_list, terminou)
+
     def test_nenhum_terminal_sobra_na_conta_do_guardiao(self):
         with open(os.path.join(RAIZ, "ferramentas", "guardiao-isolado.cmd"), encoding="utf-8") as f:
             runas = [x for x in f if x.startswith("runas")]

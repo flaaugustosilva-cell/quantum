@@ -238,8 +238,8 @@ class Guardiao:
     def parar(self):
         """Fecha e espera os fios terminarem de gravar. True se tudo terminou; só então `guardiao_fim` é gravado.
 
-        False: uma ação já começada passou do prazo (ela nunca é interrompida no meio, 3.6). O desfecho dela ainda
-        pode ser gravado; se o programa fechar antes, a próxima abertura a mostra como desfecho desconhecido (3.7)."""
+        False: algo passou do prazo, por exemplo uma ação já começada. `parar` não a corta, mas o fim do programa pode
+        cortar: quem chama avisa o Flavio, e a próxima abertura mostra o desfecho desconhecido (3.7)."""
         with self._trava:
             self._parando.set()
             if self._em_curso:
@@ -262,7 +262,6 @@ class Guardiao:
         except OSError:
             pass
         if vivos:
-            self._avisar("Uma ação do guardião ainda não terminou; confira o resultado dela quando abrir de novo.")
             return False
         self._registrar("guardiao_fim", {"recusas_de_autenticacao": self._recusas})
         return True

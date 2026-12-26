@@ -296,6 +296,25 @@ class TestCaminhoInteiro(unittest.TestCase):
         fio.join(5)
         self.assertEqual(caixa, {"r": "nao"})
 
+    def test_a_porta_diz_onde_o_pedido_espera_e_so_pede_o_cartao(self):
+        self.montar(lambda corpo: None)
+        self.assertIsNone(self.porta.pedido_esperando())
+        self.assertFalse(self.porta.mostrar_no_pc())                   # sem pedido, nada sai
+        caixa = {}
+        fio = threading.Thread(target=lambda: caixa.update(r=self.perguntar()))
+        fio.start()
+        self.assertTrue(esperar(lambda: (self.porta.pedido_esperando() or ("",))[0] == "celular"))
+        _onde, pedido = self.porta.pedido_esperando()
+        canal = self.porta._canal
+        with mock.patch.object(canal, "enviar") as enviar:
+            self.assertTrue(self.porta.mostrar_no_pc())
+        enviar.assert_called_once_with("mostrar", id=pedido)           # nenhum campo que pudesse levar uma resposta
+        self.assertEqual(caixa, {})                                    # e o pedido continua esperando
+        self.terminal.fila.put("nao")
+        fio.join(5)
+        self.assertEqual(caixa, {"r": "nao"})
+        self.assertIsNone(self.porta.pedido_esperando())
+
     def test_janela_responde_primeiro_e_o_celular_e_retirado(self):
         self.montar(lambda corpo: None)
         caixa = {}
@@ -344,12 +363,10 @@ class TestCaminhoInteiro(unittest.TestCase):
         self.montar(lambda corpo: None)
         mostras = []
         self.guardiao.ao_mostrar = lambda: mostras.append(1)
-        self.assertFalse(self.porta.esperando_celular())
-        self.assertFalse(self.porta.mostrar_no_pc())             # sem pedido, nada é enviado
         caixa = {}
         fio = threading.Thread(target=lambda: caixa.update(r=self.perguntar()))
         fio.start()
-        self.assertTrue(esperar(self.porta.esperando_celular))
+        self.assertTrue(esperar(lambda: self.porta.pedido_esperando()))
         self.assertTrue(self.porta.mostrar_no_pc())
         self.assertTrue(esperar(lambda: mostras == [1]))
         self.porta._canal.enviar("mostrar", id="0" * 32)         # outro pedido: ignorado, e a conexão continua
@@ -358,8 +375,6 @@ class TestCaminhoInteiro(unittest.TestCase):
         self.terminal.fila.put("nao")
         fio.join(5)
         self.assertEqual(caixa, {"r": "nao"})
-        self.assertTrue(esperar(lambda: not self.porta.esperando_celular()))
-        self.assertFalse(self.porta.mostrar_no_pc())
 
     def test_agente_que_nao_le_nao_prende_a_janela(self):
         self.montar(lambda corpo: None, ["nao"])

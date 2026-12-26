@@ -23,6 +23,7 @@ _APARELHOS = (2, 16)                             # mouse e touchpad
 _LARGURA, _ALTURA, _LETRA = 760, 600, 15         # em 96 dpi
 _WM_PAINT, _WM_TIMER, _WM_COMMAND, _WM_SYSCOMMAND, _WM_NCLBUTTONDOWN = 0x0F, 0x113, 0x111, 0x112, 0xA1
 _WM_MOVE, _WM_DESCE, _WM_SOBE, _WM_DUPLO, _WM_RODA = 0x200, 0x201, 0x202, 0x203, 0x20A
+_ESPERA_GUARDAR = 7      # voltas do relógio da janela, de 0,1 s
 _FUNDO, _TEXTO, _BRANCO, _APAGADO = 0xFFFFFF, 0x382018, 0xFFFFFF, 0xC8C4C0      # 0xBBGGRR
 _CORES = {"autoriza": 0x3C6E1B, "recusa": 0x5A504A, "freio": 0x1E26B3, "comum": 0x8A4A2B}
 
@@ -61,6 +62,8 @@ class JanelaWindows:
         self._letra = (8, 16)
         self._suja = False
         self._roda = 0
+        self._guardar_em = None          # voltas que faltam para minimizar de novo
+        self._guardar = False            # o pedido tirou a janela da barra de tarefas: depois da resposta, ela volta para lá
 
     # ------------------------------------------------------------------ abrir e fechar
     def abrir(self, titulo):
@@ -94,7 +97,8 @@ class JanelaWindows:
         self._letra = (-(-medida.cx // 20), medida.cy)
         if not user32.SetTimer(self._janela, 1, 100, None):
             raise ErroJanela("SetTimer")
-        user32.ShowWindow(self._janela, 5)
+        # Nasce minimizada, na barra de tarefas (uma janela só na tela, pedido do Flavio de 26/12/2026). `chamar` a traz.
+        user32.ShowWindow(self._janela, 7)
 
     def fechar(self):
         if self._janela is not None:
@@ -159,6 +163,9 @@ class JanelaWindows:
     def chamar(self):
         """Pedido novo: a janela aparece por cima, sem tirar o teclado do programa em uso, e avisa com som."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
+        # Outro pedido enquanto ela esperava para se minimizar: fica na tela agora e ainda volta para a barra depois.
+        self._guardar = self._guardar or self._guardar_em is not None or bool(user32.IsIconic(self._janela))
+        self._guardar_em = None
         if user32.IsIconic(self._janela):
             user32.ShowWindow(self._janela, 4)
         user32.SetWindowPos(self._janela, wintypes.HANDLE(-1), 0, 0, 0, 0, 0x13)
@@ -166,9 +173,20 @@ class JanelaWindows:
         user32.MessageBeep(0x40)
 
     def soltar(self):
-        """Pedido respondido: deixa de ficar por cima dos outros programas."""
+        """Pedido respondido: deixa de ficar por cima dos outros programas e, se estava minimizada, volta a ficar."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
         user32.SetWindowPos(self._janela, wintypes.HANDLE(-2), 0, 0, 0, 0, 0x13)
+        if self._guardar:
+            self._guardar = False
+            # Um instante depois: o segundo clique de um clique duplo ainda cai aqui, não no programa de trás.
+            self._guardar_em = _ESPERA_GUARDAR
+
+    def esconder(self):
+        """O X da janela: volta para a barra de tarefas."""
+        ctypes, wintypes, user32, gdi32 = _bibliotecas()
+        self._guardar, self._guardar_em = False, None
+        user32.SetWindowPos(self._janela, wintypes.HANDLE(-2), 0, 0, 0, 0, 0x13)
+        user32.ShowWindow(self._janela, 7)
 
     # ------------------------------------------------------------------ mouse
     def esperar(self):
@@ -208,10 +226,15 @@ class JanelaWindows:
                 self._suja = True
                 return "tique", 0, 0, "", 0.0
             if tipo == _WM_TIMER:
+                if self._guardar_em is not None:
+                    self._guardar_em -= 1
+                    if self._guardar_em <= 0:
+                        self._guardar_em = None
+                        user32.ShowWindow(self._janela, 7)
                 return "tique", 0, 0, "", 0.0
             if (tipo == _WM_NCLBUTTONDOWN and msg.wParam == 20) or (tipo == _WM_COMMAND and msg.wParam & 0xFFFF == 2) \
                     or (tipo == _WM_SYSCOMMAND and msg.wParam & 0xFFF0 == 0xF060):
-                return "fechou", 0, 0, "", 0.0
+                return "esconder", 0, 0, "", 0.0             # o X, Alt+F4 e "Fechar janela" da barra de tarefas
         user32.DispatchMessageW(ctypes.byref(msg))
         if not user32.IsWindow(self._janela):
             return "fechou", 0, 0, "", 0.0

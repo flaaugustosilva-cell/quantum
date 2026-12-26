@@ -49,7 +49,7 @@ AVISO_SEM_GUARDIAO = ("⚠️ O guardião não está aberto: tudo que pede aprov
 
 # Catálogo fechado do que o guardião EXECUTA (iniciar_guardiao.catalogo; um teste confere que são iguais).
 FERRAMENTAS_NO_GUARDIAO = frozenset({"criar_nota"})
-AVISO_APROVACAO = "⏳ Pedido enviado ao guardião. Se o celular estiver ligado, use a digital nele; senão, responda na janela do guardião."
+AVISO_APROVACAO = "⏳ Preciso da sua autorização. Quem pergunta é o guardião: no celular, ou no cartão dele neste PC."
 
 AVISO_INDETERMINADO = ("O guardião não confirmou o que aconteceu. " + porta_acao.AVISO_SEM_REPETICAO)
 _ERROS_PARA_DECISAO = {
@@ -159,7 +159,7 @@ class _Canal:
         self.vivo = True
         self._ao_frear = ao_frear        # função da porta: o freio dado no guardião vale aqui também
         self._celular = celular          # 22i: quem leva o pedido ao celular e traz a resposta (ou None)
-        self.no_celular = None           # 22l: id do pedido que está com o celular, esperando a digital
+        self.no_celular = None           # id do pedido que o guardião mandou ao celular e ainda espera a digital
         self._seq_guardiao = None
         try:
             espera = self._esperar("ola")
@@ -242,9 +242,9 @@ class _Canal:
 
     def _levar_ao_celular(self, pedido_id, corpo):
         """22i: só entrega; não espera a rede. A resposta volta com o mesmo `id`, e quem a confere é o guardião."""
-        self.no_celular = None if corpo is None else pedido_id
         if self._celular is None:
             return
+        self.no_celular = pedido_id if corpo is not None else None
         try:
             if corpo is None:
                 self._celular.retirar()
@@ -298,6 +298,7 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
         self._trava = threading.Lock()       # uma ação por vez (o guardião também só aceita uma)
         self._parada = threading.Event()     # freio: vale aqui na hora, dado aqui ou no guardião
         self._freio_avisado = False          # o guardião já sabe do freio?
+        self._esperando = None               # (canal, id) do pedido que espera o Flavio, só para mostrar na janela
         self.ultimo_pedido = None            # id do último pedido enviado (para `consultar` depois)
 
     # --- canal -----------------------------------------------------------------
@@ -330,28 +331,33 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
             except Exception:
                 return False
 
-    def esperando_celular(self):
-        """True se há um pedido no celular, esperando a digital. Só lê a memória."""
-        canal = self._canal
-        return canal is not None and canal.vivo and canal.no_celular is not None
-
-    def mostrar_no_pc(self):
-        """Botão "Autorizar neste PC": pede ao guardião que mostre, na janela dele, o pedido que está no celular. Não autoriza
-        nada: quem responde é o Flavio, na janela do guardião. Devolve se o aviso foi entregue."""
-        canal = self._canal
-        pedido_id = canal.no_celular if canal is not None and canal.vivo else None
-        if pedido_id is None:
-            return False
-        try:
-            canal.enviar("mostrar", id=pedido_id)
-            return True
-        except Exception:
-            return False
-
     def guardiao_aberto(self):
         """True se o canal autenticado com o guardião está vivo agora. Só lê a memória: não abre nada."""
         canal = self._canal
         return canal is not None and canal.vivo
+
+    def pedido_esperando(self):
+        """(onde, id) do pedido que espera o Flavio, com onde = "celular" ou "pc"; ou None. Só lê a memória e informa."""
+        esperando = self._esperando
+        if esperando is None or not esperando[0].vivo or self._parada.is_set():
+            return None
+        return ("celular" if esperando[0].no_celular == esperando[1] else "pc"), esperando[1]
+
+    def pode_mostrar_no_pc(self):
+        """O guardião desta versão conhece a mensagem `mostrar`? (desenho 22l)"""
+        return "mostrar" in P.PEDIDOS
+
+    def mostrar_no_pc(self):
+        """Pede ao guardião que mostre o cartão do pedido já aberto. Não leva resposta e não autoriza: quem autoriza
+        é o clique do Flavio no cartão do guardião. True se a mensagem saiu."""
+        esperando = self._esperando
+        if esperando is None or self._parada.is_set() or not self.pode_mostrar_no_pc():
+            return False
+        try:
+            esperando[0].enviar("mostrar", id=esperando[1])
+            return True
+        except Exception:
+            return False
 
     def conferir_guardiao(self):
         """Tenta abrir o canal se ele não está vivo e devolve `guardiao_aberto()`. Não pede, não aprova e não
@@ -428,6 +434,7 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
             return _recusa(porta_acao.DECISAO_FALHA_PORTA,
                            "O canal com o guardião caiu antes do pedido; nada foi %s." % verbo)
         self.ultimo_pedido = pedido_id
+        self._esperando = (canal, pedido_id)
         try:
             msg = canal.aguardar(pedido_id, espera, self._tempo_acao)
         except BaseException:
@@ -436,6 +443,8 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
             canal.desistir(pedido_id)
             canal.fechar()
             raise
+        finally:
+            self._esperando = None
         if msg is None:
             # Fecha o canal: o guardião trata como queda e retira a pergunta. Aberta, ela poderia ser aprovada mais tarde,
             # depois de o QUANTUM já ter desistido.
@@ -548,12 +557,15 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
                     if isinstance(erro, KeyboardInterrupt):
                         raise
                     return ""
+                self._esperando = (canal, pedido_id)
                 try:
                     msg = canal.aguardar(pedido_id, espera, self._tempo_acao)
                 except BaseException:
                     canal.desistir(pedido_id)
                     canal.fechar()
                     raise
+                finally:
+                    self._esperando = None
                 if msg is None:
                     # Sem resposta no prazo: fecha o canal; o guardião trata como queda e retira a pergunta,
                     # que não pode ficar aberta segurando a vaga nem receber um "s" pensado para outra.

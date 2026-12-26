@@ -81,7 +81,7 @@ inteira está na lista de parada: o Flavio aprova o conjunto com um "sim" (§13)
 
 **Recomendado:**
 - `pythonw.exe janela.py --sempre` abre a mesma janela da T30 fase 2 (aprovações na janela de autorização), mas
-  **minimizada** (botão na barra de tarefas). `python janela.py` e `python janela.py --terminal` não mudam.
+  **minimizada** (botão na barra de tarefas; com `--visivel`, desde 26/12/2026, na tela). `python janela.py` e `python janela.py --terminal` não mudam.
   `--sempre --terminal` é recusado (sem console não há terminal para responder).
 - **Minimizada, não invisível.** O botão na barra de tarefas mostra que o QUANTUM está ligado e é sempre um jeito de
   chamá-lo. Uma janela escondida de vez (`withdraw`) deixaria um processo invisível, que só sairia pelo Gerenciador

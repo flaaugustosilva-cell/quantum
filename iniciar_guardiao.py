@@ -37,6 +37,7 @@ from guardiao import terminal as T
 # A pergunta é retirada antes de o agente desistir (porta_guardiao.TEMPO_ACAO_S = 600 s): o guardião sempre
 # responde, a vaga se libera e um "s" atrasado nunca cai numa pergunta velha.
 TEMPO_PERGUNTA_S = 540.0
+JA_AVISADO = 2                    # código de saída: houve erro, e o Flavio já o leu na janela do guardião
 TITULO = "QUANTUM: guardião (v0). Deixe esta janela aberta. Comandos: parar (freio), sair."
 
 
@@ -218,6 +219,7 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
             return "Freio acionado: nada pode ser delegado. Feche e abra o guardião."
         return D.interpretar_comando(linha, executor.delegacoes, registrar)
     terminal.ao_comando = comando
+    guardiao.ao_mostrar = terminal.mostrar
     # 22i: só no guardião isolado, onde a conta do Flavio não consegue trocar a chave do celular.
     chaves = C.ler_chaves(pasta) if isolado(pasta) else None
     if chaves is not None:
@@ -229,7 +231,6 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
 def ligar_celular(terminal, guardiao, publica, registrar):
     terminal.celular = C.Celular(publica, autorizacao.FRASE_CONFIRMACAO, guardiao.enviar_ao_celular, registrar)
     guardiao.ao_celular = terminal.celular.receber
-    guardiao.ao_mostrar = terminal.mostrar
 
 
 def criar_terminal(ao_frear, argumentos=(), janela=None):
@@ -262,7 +263,7 @@ def principal(argumentos=None):
         # Sem terminal, um erro sumiria sem ninguém ver.
         terminal.avisar_e_sair("O guardião parou por um erro (%s). Nada mais pode ser autorizado até ele abrir de novo. Se havia "
                                "uma ação em andamento, confira o resultado." % type(erro).__name__)
-        return 1
+        return JA_AVISADO
     finally:
         terminal.fechar()
 
@@ -272,15 +273,17 @@ def _atender(terminal, caixa):
         guardiao, _executor = montar(terminal)
     except OSError:
         terminal.avisar_e_sair("Não consegui abrir o canal: talvez outro guardião já esteja aberto. Nada foi alterado.")
-        return 1
+        return JA_AVISADO
     except A.ErroAuditoria:
         terminal.avisar_e_sair("A auditoria do guardião falhou; ele não atende sem ela. Nada foi alterado.")
-        return 1
+        return JA_AVISADO
     caixa["guardiao"] = guardiao
     terminal.ao_recusar_clique = lambda origem: guardiao._registrar("clique_recusado", {"origem": origem})
     guardiao.iniciar()
     terminal.escrever("Pronto. Agora abra o QUANTUM.")
     try:
+        if guardiao.atencao:
+            terminal.chamar_atencao()
         terminal.laco()
     finally:
         terminou = guardiao.parar()
@@ -290,7 +293,7 @@ def _atender(terminal, caixa):
         # Fica na janela do guardião até o Flavio fechar: ele não tem terminal.
         terminal.avisar_e_sair("O guardião fechou antes de terminar tudo. Se havia uma ação em andamento, ela pode ter "
                                "ficado pela metade: confira o resultado e o aviso ao abrir de novo.")
-        return 1
+        return JA_AVISADO
     return 0
 
 

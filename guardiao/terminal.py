@@ -55,6 +55,9 @@ class Terminal:
     def mostrar(self):
         """22l: traz o pedido aberto para a tela. O terminal já o mostra; só a janela de botões tem o que fazer."""
 
+    def chamar_atencao(self):
+        """Há um aviso importante no histórico. No terminal ele já está à vista."""
+
     def avisar_e_sair(self, texto):
         """Último aviso antes de encerrar sem atender."""
         self.escrever(texto)

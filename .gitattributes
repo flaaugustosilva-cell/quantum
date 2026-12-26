@@ -2,3 +2,5 @@
 teia/** -text
 # O App confere cada arquivo pelo conteúdo (SHA-256): no Windows os textos também ficam com fim de linha LF.
 universidade/** text=auto eol=lf
+# O cmd.exe pode errar os rótulos (goto) de um arquivo com fim de linha LF.
+*.cmd text eol=crlf

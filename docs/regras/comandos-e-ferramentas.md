@@ -69,7 +69,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   dizem "digitar `s`, `sim` ou a frase", no guardião com janela vale o botão; a frase vira dois botões. Só autoriza (ou delega) o clique que o
   Windows diz vir de um aparelho de verdade, de mouse ou touchpad, com todas as linhas mostradas e a janela parada, inteira na tela e sem outra por cima há 1,2 s. Clique simulado, mensagem
   de outro programa e teclado nunca autorizam; podem recusar e parar. Sem janela, o guardião não abre: o modo digitado só com o argumento
-  `digitar`, escolhido por quem abre. Limites e teste: `docs/item22h_botoes_guardiao.md`. A senha da conta e a frase do verificador continuam digitadas.
+  `digitar`, escolhido por quem abre. Sem pedido, a janela fica minimizada na barra de tarefas; no pedido ela aparece, e depois da resposta volta. Limites e teste: `docs/item22h_botoes_guardiao.md`. A senha da conta e a frase do verificador continuam digitadas.
 - **Autorizar pelo celular (22i, 24/12/2026; escolha do Flavio: "ouvir e usar digital"):** com um celular cadastrado, cada pergunta do guardião
   isolado também vai, cifrada, ao app do Flavio, que lê em voz alta. "Não" falado ou o botão recusa; **só a digital autoriza**, com uma assinatura
   que cobre o texto inteiro, um número de uso único e a validade de 120 s. O guardião continua sem rede: quem leva é o QUANTUM
@@ -99,7 +99,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   já pode no terminal; a auditoria não diz se a resposta veio do terminal ou da janela. Nenhum local de gravação novo.
   `python janela.py --terminal` mantém a fase 1 (tudo no terminal). Desenho: `docs/t30f2_aprovacao_janela.md`.
 - **Sempre disponível (T32, v1.50.0):** `pythonw.exe janela.py --sempre` abre a mesma janela da T30 fase 2 (aprovações na janela de
-  autorização) **minimizada**; o Flavio cria à mão o atalho na pasta Inicializar do Windows (o QUANTUM nunca se instala, não usa
+  autorização) **minimizada** (com `--visivel`, na tela: é o clique no ícone, que mostra só esta janela; 26/12/2026); o Flavio cria à mão o atalho na pasta Inicializar do Windows (o QUANTUM nunca se instala, não usa
   Agendador, registro nem `schtasks`) e chama o QUANTUM pelo botão da barra de tarefas. O X só minimiza; `sair` encerra. **Nada roda
   sozinho:** o núcleo só reage ao que o Flavio digita (sem relógio, sem observação, sem modelo na abertura, sem porta nem IPC; um teste por AST
   confere que só o fio de trabalho chama `processar`). **Só o ramo `main` inicia** (`conferir_ramo` lê o texto de `.git/HEAD`; outro ramo

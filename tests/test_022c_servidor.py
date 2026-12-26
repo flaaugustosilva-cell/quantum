@@ -178,6 +178,8 @@ class TestParadaTerminaDeGravar(BaseServidor):
         ag.propor(P.novo_id())
         self.assertTrue(self.comecou.wait(5))
         self.assertFalse(g.parar())
+        with self.assertRaises(OSError):                     # o endereço segue ocupado: nenhum outro guardião na mesma auditoria
+            S.Guardiao(g.endereco, None, None, None, g.auditoria.pasta, familia=g.familia)
         self.assertTrue(self.cancelamentos[0].is_set())
         self.assertNotIn("guardiao_fim", [e["tipo"] for e in self.eventos()])
         self.liberar.set()

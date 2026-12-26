@@ -166,7 +166,7 @@ class Guardiao:
         self._fio_celular = None
         self._tem_envio = threading.Event()
         self.ao_celular = None                  # 22i: `celular.Celular.receber`, quando há celular cadastrado
-        self.ao_mostrar = None                  # 22l: `botoes.TerminalBotoes.mostrar`, quando há celular cadastrado
+        self.ao_mostrar = None                  # 22l: `botoes.TerminalBotoes.mostrar`
         self._avisar = avisar or (lambda texto: None)
         self._tempo = tempo_autenticacao
         # 1) O pipe primeiro: se já houver um guardião neste endereço, falha aqui sem tocar em nada dele.
@@ -194,6 +194,8 @@ class Guardiao:
             self._fios = set()                      # conexões, execuções e celular: `parar` espera todos
             self.auditoria.registrar("guardiao_inicio", {"versao": P.VERSAO, "pid": os.getpid()})
             self._recuperar()
+            # Aviso que o Flavio precisa ver ao abrir (a janela nasce minimizada).
+            self.atencao = bool(self.auditoria.avisos or self.sem_desfecho or (sid_cliente is not None and not self.protegido))
             self._chave = secrets.token_bytes(A.TAMANHO_CHAVE)
             # A chave só é gravada depois da auditoria aberta: sem auditoria, o guardião não atende.
             A.gravar_chave(pasta, self._chave)
@@ -258,12 +260,13 @@ class Guardiao:
         if vivos and ativa is not None:
             ativa.fechar()                          # solta um envio preso (agente que não lê); no Linux não solta: devolve False
             vivos = self._esperar_fios(vivos, TEMPO_AVISO_FREIO_S)
+        if vivos:
+            # O endereço fica ocupado até este processo sair: um segundo guardião escreveria na mesma auditoria ao mesmo tempo.
+            return False
         try:
             self._listener.close()
         except OSError:
             pass
-        if vivos:
-            return False
         self._registrar("guardiao_fim", {"recusas_de_autenticacao": self._recusas})
         return True
 

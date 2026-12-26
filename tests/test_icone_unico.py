@@ -28,6 +28,21 @@ class TestTexto(unittest.TestCase):
             self.assertNotIn(proibido, self.texto + ABRIR.read_text(encoding="ascii"))
         self.assertIn(r"%~dp0guardiao-isolado.cmd", ABRIR.read_text(encoding="ascii"))
 
+    def test_um_clique_mostra_uma_janela_so(self):
+        texto = ABRIR.read_text(encoding="ascii")
+        clique = texto[:texto.index("\n:app")]
+        self.assertNotIn("app.lnk", clique)                      # o App só abre pelo menu Iniciar
+        self.assertNotIn("Quantum.cmd", clique)
+        self.assertIn('/min %ESPERAR% cmd /c call "%~dp0guardiao-isolado.cmd"', clique)   # sem /c sobra uma janela preta
+        self.assertLess(clique.index("guardiao-isolado.cmd\""), clique.index("janela.py\""))    # a senha vem antes
+        self.assertIn("FindWindowW('TkTopLevel', 'QUANTUM')", self.texto)
+
+    def test_uma_pergunta_de_senha_por_vez(self):
+        trava = r"Local\quantum-senha-guardiao"                   # quem abre a caixa e quem confere usam o mesmo nome
+        self.assertIn(trava, self.texto)
+        self.assertIn(trava, (RAIZ / "ferramentas" / "abrir-guardiao.ps1").read_text(encoding="utf-8-sig"))
+        self.assertIn('if "%ESTADO%"=="20" exit /b 0', ABRIR.read_text(encoding="ascii"))
+
     def test_o_instalador_so_mexe_em_atalhos(self):
         for proibido in ("Start-Process", ".Run(", "ShellExecute", "cmd /c"):
             self.assertNotIn(proibido, self.texto)

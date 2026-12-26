@@ -28,6 +28,8 @@ from guardiao import delegacao as D
 from guardiao import terminal as T
 
 ATRASO_BOTAO_S = 1.2       # o pedido precisa estar na tela, parado e descoberto, por este tempo
+INTERVALO_MOSTRAR_S = 1.0  # um programa que peça `mostrar` sem parar não prende a janela na tela
+ATRASO_FECHAR_AVISO_S = 1.0    # um clique no X que já vinha não fecha o último aviso sem ele ser visto
 ATRASO_PAGINA_S = 0.5      # cada parte de um texto longo só conta como vista depois deste tempo parada na tela
 REDESENHO_S = 1.0          # com pedido aberto, a tela é refeita: apaga o que outro programa desenhou por cima
 MAX_HISTORICO = 400        # linhas
@@ -162,6 +164,7 @@ class TerminalBotoes(T.Terminal):
         self._fim = None                 # último aviso, depois que o guardião já parou de atender
         self._chamada = None             # pergunta para a qual a janela já apareceu
         self._no_pc = None               # pergunta que o Flavio pediu para responder no PC
+        self._mostrada_em = None         # último `mostrar` atendido
         self._passo = (None, 1)          # (pergunta, passo da confirmação)
         self._chave = None
         self._rolagem = 0
@@ -291,7 +294,9 @@ class TerminalBotoes(T.Terminal):
         """Vem do botão "Autorizar neste PC", pelo canal. Vale só para o pedido aberto agora."""
         with self._trava:
             pergunta = self._pergunta
-        if pergunta is not None:
+        agora = self._relogio()
+        if pergunta is not None and (self._mostrada_em is None or agora - self._mostrada_em >= INTERVALO_MOSTRAR_S):
+            self._mostrada_em = agora
             self._no_pc = pergunta
             self._chamada = None                 # se ele minimizou a janela, o segundo clique a traz de volta
 
@@ -454,29 +459,42 @@ class TerminalBotoes(T.Terminal):
         except Exception:
             pass
 
+    def chamar_atencao(self):
+        """Aviso importante ao abrir (auditoria, ação sem desfecho): a janela não fica minimizada."""
+        self._janela.chamar()
+
     def avisar_e_sair(self, texto):
         """Mostra o último aviso na própria janela (o guardião não tem terminal) e espera ela ser fechada. Aqui nada autoriza."""
         print(texto)                             # no modo com terminal também fica lá; sem terminal, não faz nada
         self._fim = visivel(texto)
         try:
+            self._atualizar()                    # antes de chamar: ela pode guardar a janela do pedido que acabou
             self._janela.chamar()
+            inicio = self._relogio()
             while True:
                 atual = self._atualizar()        # janela que já não existe levanta aqui, antes de esperar por ela
                 tipo, x, y, origem, idade = self._janela.esperar()
-                if tipo == "fechou" or (tipo in ("desce", "sobe") and not self._clique(tipo, x, y, origem, atual, idade)):
+                if tipo in ("fechou", "esconder") and self._relogio() - inicio < ATRASO_FECHAR_AVISO_S:
+                    continue
+                if tipo in ("fechou", "esconder") or (tipo in ("desce", "sobe") and not self._clique(tipo, x, y, origem, atual, idade)):
                     return
         except (Exception, KeyboardInterrupt):
             return
 
     def laco(self):
-        """Atende a janela até `Fechar o guardião` ou a janela ser fechada. Qualquer falha encerra: nada é aprovado."""
+        """Atende a janela até `Fechar o guardião` ou a janela deixar de existir. O X só a minimiza (e recusa o pedido que
+        estiver nela): fechar sem querer obrigaria a digitar a senha de novo. Qualquer falha encerra: nada é aprovado."""
         try:
             while True:
                 atual = self._atualizar()
                 tipo, x, y, origem, idade = self._janela.esperar()
                 if tipo == "fechou":
                     return
-                if tipo == "roda":
+                if tipo == "esconder":
+                    if atual[0] is not None:
+                        self._entregar(atual[0], "nao")
+                    self._janela.esconder()
+                elif tipo == "roda":
                     if origem == ORIGEM_MAO:
                         self._rolar(-y)
                 elif tipo in ("desce", "sobe"):

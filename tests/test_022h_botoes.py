@@ -50,6 +50,9 @@ class JanelaFalsa:
     def soltar(self):
         self.chamadas.append("soltar")
 
+    def esconder(self):
+        self.chamadas.append("esconder")
+
     def medidas(self):
         return self._medidas
 
@@ -399,6 +402,15 @@ class TestLaco(Base):
             self.t.laco()
         self.assertEqual(self.resposta(), "")
 
+    def test_o_x_recusa_e_minimiza_sem_fechar_o_guardiao(self):
+        self.montar()
+        self.perguntar(SN)
+        self.janela.eventos = [("esconder", 0, 0, ""), ("tique", 0, 0, ""), ("esconder", 0, 0, ""), ("tique", 0, 0, "")]
+        self.t.laco()
+        self.assertEqual(self.resposta(), "nao")
+        self.assertEqual(self.janela.chamadas.count("esconder"), 2)
+        self.assertEqual(self.janela.eventos, [])                # o laço seguiu até a janela deixar de existir
+
     def test_fechar_guardiao(self):
         self.montar()
         self.assertFalse(self.clicar("sair"))
@@ -429,6 +441,10 @@ class TestCelularPrimeiro(Base):
         self.t._atualizar()
         self.assertEqual(self.janela.chamadas.count("chamar"), 1)
         self.sem_resposta()
+        self.t.mostrar()                                         # repetido na hora: ignorado
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas.count("chamar"), 1)
+        self.agora += 2
         self.t.mostrar()                                         # minimizou e clicou de novo
         self.t._atualizar()
         self.assertEqual(self.janela.chamadas.count("chamar"), 2)
@@ -471,6 +487,8 @@ class TestUltimoAviso(Base):
         self.montar()
         with mock.patch("builtins.print"):
             self.janela.eventos = eventos
+            horas = iter(range(1000, 9000))
+            self.t._relogio = lambda: next(horas)
             self.t.avisar_e_sair("deu erro")
 
     def test_fica_na_janela_ate_fechar_e_nao_autoriza(self):
@@ -479,6 +497,18 @@ class TestUltimoAviso(Base):
         self.assertEqual([b.acao for b, _r in self.janela.desenho.botoes], ["sair"])
         self.assertIn("deu erro", self.janela.desenho.linhas)
         self.assertEqual(self.janela.eventos, [])
+
+    def test_aparece_por_ultimo_mesmo_com_um_pedido_que_acabou_de_sair(self):
+        self.montar()
+        cancelado = self.perguntar(SN)
+        cancelado.set()
+        self.fio.join(5)
+        with mock.patch("builtins.print"):
+            self.janela.eventos = [("fechou", 0, 0, "")]         # X que já estava na fila
+            horas = iter([100.0] * 12 + list(range(200, 9000)))
+            self.t._relogio = lambda: next(horas)
+            self.t.avisar_e_sair("deu erro")
+        self.assertEqual([c for c in self.janela.chamadas if c in ("soltar", "chamar")][-2:], ["soltar", "chamar"])
 
     def test_botao_fechar(self):
         self.montar()
@@ -615,7 +645,7 @@ class TestInicio(unittest.TestCase):
         guardiao._registrar.assert_called_with("clique_recusado", {"origem": "programa"})
 
     def test_parada_que_nao_terminou_avisa_fora_da_janela(self):
-        for terminou, codigo in ((True, 0), (False, 1)):
+        for terminou, codigo in ((True, 0), (False, IG.JA_AVISADO)):
             terminal, guardiao = mock.Mock(), mock.Mock()
             guardiao.parar.return_value = terminou
             with self.subTest(terminou=terminou), mock.patch.object(IG, "montar", return_value=(guardiao, None)):
@@ -653,7 +683,7 @@ class TestInicio(unittest.TestCase):
         terminal = mock.Mock()
         with mock.patch.object(IG, "criar_terminal", return_value=terminal), \
                 mock.patch.object(IG, "_atender", side_effect=ValueError("segredo")):
-            self.assertEqual(IG.principal([]), 1)
+            self.assertEqual(IG.principal([]), IG.JA_AVISADO)
         self.assertIn("ValueError", terminal.avisar_e_sair.call_args[0][0])
         self.assertNotIn("segredo", terminal.avisar_e_sair.call_args[0][0])
         terminal.fechar.assert_called_once_with()
@@ -723,6 +753,40 @@ class TestJanelaWindows(unittest.TestCase):
             if isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute) and no.func.attr in (
                     "SetWindowPos", "ShowWindow", "DestroyWindow", "FlashWindow"):
                 self.assertEqual(ast.unparse(no.args[0]), "self._janela")
+
+    def test_fica_minimizada_e_so_aparece_no_pedido(self):
+        user32 = mock.Mock()
+        user32.CreateWindowExW.return_value = 77
+        gdi32 = mock.Mock()
+        gdi32.GetDeviceCaps.return_value = 96
+        user32.GetSystemMetrics.return_value = 1000
+        ctypes = mock.Mock(byref=lambda objeto: objeto)
+        wintypes = mock.Mock(SIZE=lambda: mock.Mock(cx=160, cy=16))
+        wintypes.HANDLE.side_effect = lambda valor: mock.Mock(value=valor)
+
+        def tique(ref, *_):
+            ref.hWnd, ref.message = 77, 0x113
+            return 1
+        janela = JW.JanelaWindows()
+        with mock.patch.object(JW, "_bibliotecas", return_value=(ctypes, wintypes, user32, gdi32)):
+            janela.abrir("x")
+            self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], [7])
+            for minimizada, esperado in ((True, [4, 7]), (False, [])):     # aberta pelo Flavio, continua aberta
+                with self.subTest(minimizada=minimizada):
+                    user32.ShowWindow.reset_mock()
+                    user32.IsIconic.return_value = minimizada
+                    janela.chamar()
+                    user32.IsIconic.return_value = False
+                    janela.soltar()
+                    janela.chamar()                        # outro pedido em seguida: não minimiza no meio dele
+                    self.assertIsNone(janela._guardar_em)
+                    janela.soltar()
+                    self.assertNotIn(7, [c.args[1] for c in user32.ShowWindow.call_args_list])
+                    user32.GetMessageW.side_effect = tique
+                    for _ in range(JW._ESPERA_GUARDAR):
+                        self.assertNotIn(7, [c.args[1] for c in user32.ShowWindow.call_args_list])
+                        janela.esperar()
+                    self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], esperado)
 
     def test_so_aparelho_de_verdade_e_mao(self):
         self.assertEqual([k for k, v in JW._ORIGENS.items() if v == B.ORIGEM_MAO], [1])    # IMO_HARDWARE

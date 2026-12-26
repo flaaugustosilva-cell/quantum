@@ -6,6 +6,11 @@ $pasta = 'C:\QuantumExec'
 $aviso = New-Object -ComObject WScript.Shell
 function Show-Aviso([string]$texto) { $aviso.Popup($texto, 0, 'QUANTUM', 0x1040) | Out-Null }     # por cima das outras janelas
 
+# Uma caixa por vez: com duas, a segunda receberia teclas da primeira. O icone-unico.ps1 -Estado olha esta mesma trava.
+$nova = $false
+$trava = New-Object Threading.Mutex($true, 'Local\quantum-senha-guardiao', [ref]$nova)
+if (-not $nova) { exit 1 }
+
 $pedido = 'Senha do guardião do QUANTUM. Ela não fica guardada.'
 for ($vez = 1; $vez -le 3; $vez++) {
     $c = $null
@@ -33,10 +38,15 @@ for ($vez = 1; $vez -le 3; $vez++) {
         Show-Aviso "O guardião não abriu. Mostre esta mensagem ao Claude.`n`n$($erro.Message)"
         exit 1
     }
-    # Se ele fechar logo, a janela dele nem chegou a aparecer: sem este aviso, a falha ficaria escondida.
-    if ($guardiao.WaitForExit(5000) -and $guardiao.ExitCode -ne 0) {
-        Show-Aviso 'O guardião abriu e fechou com erro. Nada foi autorizado. Mostre esta mensagem ao Claude.'
-        exit 1
+    # Espera o canal do guardião aparecer. Se ele fechar antes, a janela dele pode nem ter surgido: sem este aviso, a falha
+    # ficaria escondida. Código 2: o erro já foi mostrado na janela dele.
+    for ($n = 0; $n -lt 40; $n++) {
+        if ($guardiao.WaitForExit(250)) {
+            if ($guardiao.ExitCode -eq 2) { exit 1 }
+            Show-Aviso 'O guardião abriu e fechou com erro. Nada foi autorizado. Mostre esta mensagem ao Claude. Emergência: ferramentas\guardiao-isolado.cmd digitar'
+            exit 1
+        }
+        if (@(Get-ChildItem -LiteralPath '\\.\pipe\' | ForEach-Object { $_.Name }) -contains 'quantum-guardiao-isolado') { break }
     }
     exit 0
 }

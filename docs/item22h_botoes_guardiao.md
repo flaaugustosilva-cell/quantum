@@ -81,12 +81,14 @@ guardião depois de fechá-lo; agora ele fecha junto.
 - `ferramentas\guardiao-isolado.cmd` mostra a caixa de senha do Windows (`abrir-guardiao.ps1`, copiado para `C:\QuantumExec`) e abre o guardião
   com o `pythonw.exe`. A senha não é guardada nem passa pelo QUANTUM. Três tentativas por clique.
 - Como no terminal preto de antes, um programa malicioso na conta do Flavio poderia imitar a caixa ou ler o teclado.
-- Erros e a parada incompleta aparecem na janela do guardião, que fica até ser fechada. Se ele fechar em até 5 segundos com erro, a própria
-  caixa avisa.
+- Erros e a parada incompleta aparecem na janela do guardião, que fica até ser fechada. Se ele fechar com erro antes de o canal abrir, a
+  própria caixa avisa.
 - **Celular primeiro (22l, escolha do Flavio no cartão de 26/12/2026):** com o pedido no celular, a janela não aparece. O botão "Autorizar neste
   PC", na janela do QUANTUM, manda `mostrar`, que só a faz aparecer; ela some depois da resposta. `mostrar` não leva resposta, vale só para o
-  pedido aberto, e as regras do clique são as mesmas. Pedido que não pode ir ao celular (sem cadastro, grande demais, cinco assinaturas erradas)
-  aparece logo.
+  pedido aberto, e as regras do clique são as mesmas. Pedido que o guardião não manda ao celular (sem cadastro, grande demais, cinco assinaturas
+  erradas) aparece logo. Se o envio falhar depois (sem internet), o QUANTUM avisa, e a janela espera o clique dele.
+- O X da janela recusa o pedido que estiver nela e a minimiza. Só o botão "Fechar o guardião" fecha.
+- Parada incompleta: o endereço do canal fica ocupado até a janela do aviso ser fechada, para um segundo guardião não escrever na mesma auditoria.
 - O ícone perto do relógio foi descartado: exigiria uma função chamada de volta pelo Windows, que a auditoria do código proíbe. O botão na
   barra de tarefas é o caminho para PARAR TUDO se a janela do QUANTUM travar.
 - Não testado num Windows de verdade.
@@ -105,7 +107,9 @@ resposta fica presa ao código do texto inteiro.
 O GitHub não tem mouse de verdade; só o PC mostra se o mouse e o **touchpad** do Flavio são aceitos.
 
 1. PowerShell como administrador: `powershell -ExecutionPolicy Bypass -File ferramentas\preparar-conta-guardiao.ps1`.
-2. Abrir `ferramentas\guardiao-isolado.cmd` e digitar a senha. Aparece a janela "QUANTUM: guardião".
+2. Abrir `ferramentas\guardiao-isolado.cmd` e digitar a senha. A janela "QUANTUM: guardião" fica minimizada na barra de tarefas (desde
+   26/12/2026) e aparece sozinha no pedido. Respondido, volta a ficar minimizada. Se foi o Flavio que a abriu, ela continua aberta. Com ela minimizada,
+   **PARAR TUDO** está na janela do QUANTUM (Parar tudo) ou a um clique na barra de tarefas.
 3. No QUANTUM, `criar nota teste_botao`. Clicar em **Recusar**: a nota não é criada.
 4. Repetir e clicar em **Autorizar** com o mouse; repetir com o touchpad (toque e botão). A nota é criada nas duas vezes.
 5. `agir janela` no Bloco de Notas e `agir digitar oi`: um botão para a captura, dois para a ação.

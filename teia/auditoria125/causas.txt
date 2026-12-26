@@ -1,0 +1,74 @@
+# sinais fortes (um deles precisa aparecer no que foi percebido; "não_recebi" = "não" perto de "recebi") ; sinais que ajudam | outra causa | como saber
+amassado amassada amassados amassou quebrado quebrada quebrou trincado trincada rachado rachada avaria avarias batido arranhado arranhada arranhões aranhões riscado riscos lascado estilhaços torto torta empenado machucado ; transporte entrega caixa lateral capa | já tenha saído assim da loja ou da fábrica | seria preciso ver uma foto do produto antes do envio
+amassado amassada amassados quebrado quebrada quebrou trincado trincada rachado rachada avaria avarias batido arranhado arranhada arranhões aranhões riscado lascado estilhaços empenado machucado ; loja fábrica defeito usado mostruário | tenha sofrido uma pancada no caminho | seria preciso ver se a caixa também está machucada
+rasgado rasgada rasgando costura descosturado descosturando furado furo buraco ; tecido pano forro roupa bolsa | tenha enganchado em alguma coisa | seria preciso olhar se o rasgo segue a costura ou não
+rasgado rasgada rasgando soltando descosturando fraca fraco costura ; tecido pano forro roupa bolsa | seja um defeito só desta peça | seria preciso comparar com outra igual
+aberto aberta lacre violado ; embalagem caixa plástico | alguém da loja tenha aberto para conferir | seria preciso perguntar à loja se ela confere antes de enviar
+usado usada marcas unhas sujo suja encardido manchado mancha pegajoso ; estoque caixa aberto arranhado | tenha sido devolvido por outro cliente | seria preciso perguntar à loja a história dessa unidade
+sujo suja poeira pó mofo mofado enferrujado ferrugem pegajoso encardido amarelado manchado esfarelando esfarelou brilho ; usado velho | tenha ficado muito tempo guardado em lugar úmido ou quente | seria preciso perguntar a data de fabricação
+amarelado amarelada desbotado desbotada ; ressecado cor velho estoque guardado | a luz ou o calor tenham mudado o material | seria preciso comparar com um igual e novo
+demora demorou demorada demorando atraso atrasado atrasada não_recebi não_chegou nada_chegar não_cumprio não_cumpriu ; prazo entrega correio correios transportadora | a loja tenha demorado para despachar | seria preciso ver a data de envio no rastreio
+demora demorou demorada demorando atraso atrasado atrasada não_recebi não_chegou nada_chegar não_cumprio não_cumpriu ; loja estoque fabricar vendedor | o pedido esteja parado na transportadora | seria preciso acompanhar o código de rastreio
+não_recebi não_chegou nada_chegar ; endereço pagamento paguei | haja um erro no endereço ou no pagamento | seria preciso conferir os dados do pedido
+não_respondeu não_respondem não_responde não_resposta reclamei respondeu resposta ; mensagem loja vendedor e-mail contato | a mensagem não tenha chegado a quem resolve | seria preciso tentar outro canal e anotar o dia
+faltando falta faltou faltaram não_veio não_vieram ; manual nota fiscal peça parafuso fone cabo | a loja tenha esquecido um item na hora de embalar | seria preciso conferir a lista do que devia vir na caixa
+errado errada trocado trocada erradas ; veio recebi outro modelo produto | tenham separado o produto errado no estoque | seria preciso comparar o pedido com a etiqueta da caixa
+cor cores tom estampa desbotada ; diferente foto imagem anunciado | a luz da foto ou a tela mudem a cor | seria preciso ver o produto e a foto sob a mesma luz
+tamanho sobrando apertado apertada larga largo polegadas diâmetro medida medidas curto encaixa encaixam não_cabe não_encaixa ; menor maior anunciado | a medida anunciada seja de outro modelo | seria preciso medir e comparar com o anúncio
+suporta capacidade gb tb kg memória espaço potência hp watts ; menos anunciado especificações vem | o anúncio e a peça usem jeitos diferentes de contar | seria preciso ler a etiqueta e perguntar ao fabricante
+selo selos etiqueta frasco procedência ; original falso diferente embalagem marca | seja original, só que de outra versão ou outro lote | seria preciso conferir o número de série com o fabricante
+não_liga não_ligou não_funciona não_funcionam não_funcionou parou queimou apagou desliga ; tomada defeito aparelho | o problema esteja na tomada, no cabo ou na bateria | seria preciso testar com outro cabo e em outra tomada
+não_instalar instalar instalei configurar configuração compatível driver programa aplicativo impressora ; erro funciona | falte um ajuste ou uma atualização | seria preciso repetir a instalação seguindo o manual
+não_funciona não_funcionam não_funcionou defeito parou ; usado velho queimado | seja um defeito só desta unidade | seria preciso testar outra igual
+carregar carrega carga bateria descarrega descarregar ; celular dura viciada usada horas | o cabo ou o carregador sejam fracos | seria preciso carregar com outro cabo e contar o tempo
+bateria descarrega descarregar carga ; celular dura horas | algum aplicativo esteja gastando muito | seria preciso ver nos ajustes o que mais gasta
+esquenta esquentou esquentando aquece aquecendo ; queimar queimado motor celular | seja normal nos primeiros minutos de uso | seria preciso medir se passa do que o manual permite
+cheiro cheira fedendo ; queimado plástico novo forte químico | seja cheiro de coisa nova, que some | seria preciso deixar em lugar arejado por uns dias
+cheiro perfume fixação fragrância ; dura pouco some fraca passou original | a pele ou a quantidade usada façam diferença | seria preciso passar a mesma quantidade em outra pessoa
+barulho barulhento barulhenta ruído ruido chiado chiada estalo trepidando treme vibra vibração assobio ; motor defeito forçando | ele esteja apoiado em um lugar que vibra | seria preciso mudar de lugar e ouvir de novo
+barulho barulhento barulhenta ruído ruido estalo trepidando treme vibra ; enroscado motor defeito | haja um parafuso solto | seria preciso apertar tudo e ouvir de novo
+voz som áudio microfone ; caixa fone baixo chiada chiado mudo solto | o volume ou o cabo estejam mal ajustados | seria preciso testar em outro aparelho
+sinal internet rede wifi conexão canal ; trava imagem roteador | o sinal esteja fraco naquele lugar | seria preciso testar em outro lugar da casa
+trava travando travou lento lenta lentidão devagar ; jogo celular computador tela defeito | haja muitos programas abertos ou falte uma atualização | seria preciso fechar tudo, atualizar e testar de novo
+tela toques comando botão botões controle ; falhas trava defeito | haja sujeira ou película atrapalhando | seria preciso limpar e testar de novo
+vazando vaza vazamento pingando pinga ; água furado reservatório | uma peça ou borracha esteja mal encaixada | seria preciso desmontar, encaixar de novo e testar
+jato pressão chuveiro torneira água_não ; água não_sai fraca força entupido buraquinhos | a pressão da água da casa seja baixa | seria preciso testar em outra torneira
+motor liquidificador triturar bater gira girar ; fraco fraca força copo | a tensão da tomada não seja a certa | seria preciso conferir a voltagem e testar de novo
+não_gela gela não_esfria esfria não_aquece fresco ; ambiente ar defeito | o lugar seja grande demais para o aparelho | seria preciso testar em um cômodo pequeno e fechado
+não_fixa não_gruda não_cola desgrudando descolando descolou ; cola gruda parede azulejo mesa vaso | a superfície esteja molhada ou suja | seria preciso limpar, secar e tentar de novo
+frágil frágeis mole molenga fino fina descartável leve ; plástico material inox fraco base | seja mais resistente do que parece | só o uso com cuidado, por um tempo, mostraria
+corta cortar lâmina faca tesoura ; pouco cega usada defeito | a lâmina precise de ajuste ou de limpeza | seria preciso limpar, ajustar e testar de novo
+prancha escova secador ; cabelo liso puxa esquenta | a temperatura esteja baixa ou o cabelo ainda úmido | seria preciso testar em uma mecha seca, no calor máximo
+não_efeito não_resultado não_adiantou comprimidos remédio ; cápsula capsula creme shampoo falso adulterado original | falte tempo de uso ou a dose não seja a certa | seria preciso ler a bula e perguntar a um profissional
+resultado efeito efeitos usando tomando ; semanas meses dias dando | outra coisa tenha mudado nesse tempo, como a comida ou o sono | seria preciso anotar tudo por um tempo e comparar
+descascar descascando descascou desgastando fiapos ; solta soltando tinta tecido | seja só a sobra dos primeiros usos | seria preciso ver se diminui com o tempo
+folgada folgado folga frouxo frouxa bamba solta solto soltando desbalanceado desmonta ; peças parafusos cabo | falte apertar ou encaixar uma peça | seria preciso conferir a montagem com o manual
+tortos torto torta escorregar falso_plano ; montei montagem pés assento cadeira mesa | a montagem ou o chão estejam desnivelados | seria preciso medir com um nível
+preço preços valor caro barato frete reais r$ ; promoção errado alto | haja uma promoção ou um custo que você não viu | seria preciso comparar o preço em outras lojas
+estoque esgotado não_estoque ; nunca loja voltar | volte quando a loja receber mais | seria preciso perguntar a data à loja
+validade vencido vencida raspada ; data letras | a data tenha se apagado no transporte | seria preciso perguntar o lote ao fabricante
+sabor gosto dissolução dissolve dissolver ; horrível areia ruim | a mistura tenha ficado mal feita | seria preciso preparar de novo, com a medida certa
+pintura escorreu verniz acabamento ; tinta defeito | a peça tenha encostado em outra antes de secar | seria preciso ver se outras unidades têm a mesma marca
+página páginas folha folhas_livro impressão ; livro amassadas amaçadas | tenham amassado na hora de guardar ou enviar | seria preciso ver se a capa também está marcada
+misturada misturado pureza grãos ; pó branco produto | seja um ingrediente normal da receita | seria preciso ler a lista de ingredientes
+molhado molhada poça encharcado ; chão rua piso quintal choveu chuva | alguém tenha lavado ou derramado água | seria preciso ver se em volta também está molhado
+molhado molhada poça encharcado ; chão rua quintal lavou derramou | tenha chovido | seria preciso ver se os telhados e os carros também estão molhados
+nuvem nuvens nublado ; céu escuro chover | sejam só nuvens de passagem | seria preciso olhar de novo mais tarde
+apagada apagou apagaram piscou ; luz lâmpada escura escuro casa | tenha faltado energia na rua | seria preciso ver se a casa vizinha tem luz
+lâmpada ; apagada apagou piscou queimou luz | a lâmpada esteja mal rosqueada | seria preciso apertar ou trocar a lâmpada e testar
+porta janela cortina ; aberta fechou bateu sozinha mexeu | o vento tenha empurrado | seria preciso ver se há corrente de ar
+planta folhas vaso murcha flor ; amarelas amareladas secas luz sol | falte ou sobre água | seria preciso tocar na terra e ver se está seca
+planta folhas vaso murcha flor ; amarelas amareladas secas água regar | falte luz naquele lugar | seria preciso mudar o vaso de lugar e comparar
+cachorro gato latiu latindo miando pássaro ; barulho fome | ele tenha ouvido um barulho que você não ouviu | seria preciso observar o que muda quando ele faz isso
+lápis colher canudo ; torto dobrado quebrado água copo entortou | a luz mude de direção ao sair da água | seria preciso tirar o objeto da água e olhar de novo
+estrela avião ponto ; luz céu noite movendo brilhante | seja um avião ou um satélite | seria preciso acompanhar o movimento por alguns minutos
+amigo amiga colega irmão irmã vizinho vizinha ; respondeu falou séria sério calada quieto bravo triste | a pessoa esteja cansada ou preocupada com outra coisa | seria preciso conversar com ela
+aluno aluna alunos turma prova ; nota estudou errou dormiu bocejou | a pergunta estivesse confusa ou a pessoa cansada | seria preciso conversar e perguntar de outro jeito
+telhado passos estalo ; barulho noite ladrão som | seja um galho, um gato ou a madeira estalando | seria preciso olhar o lugar quando o som voltar
+fumaça ; cheiro queimado cozinha fogo | venha da casa ao lado | seria preciso procurar de onde ela sai
+dor febre tontura ; cabeça barriga corpo cansado | seja falta de sono, de água ou de comida | seria preciso cuidar disso primeiro e procurar um médico se continuar
+gelo sal açúcar ; dissolveu sumiu derreteu água copo | tenha só se espalhado na água, sem sumir | seria preciso pesar antes e depois
+flutua afunda boiou afundou ; água pesado leve objeto | a forma conte mais que o peso | seria preciso testar outro objeto com o mesmo peso
+metal madeira ; fria frio quente mão tocar temperatura | os dois estejam na mesma temperatura e só pareçam diferentes | seria preciso medir com um termômetro
+ônibus trem metrô ; atrasado passou ponto parada fila | o horário tenha mudado naquele dia | seria preciso perguntar a quem espera
+sumiu perdi carteira ; chave celular lugar roubaram | tenha ficado em outro lugar | seria preciso refazer o caminho e procurar

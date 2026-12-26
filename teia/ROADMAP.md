@@ -115,3 +115,46 @@ Pedido do Flavio: primeiro implementar a TEIA no QUANTUM, depois na Universidade
 - v114: aprovada; palavras gerais aprendidas do treino e ignoradas (+12,6 pontos sobre a v111 com cortesia, 0,6% de erro). [Relatório](auditoria114/RELATORIO.md).
 
 Próximo passo: a v113 (o QUANTUM mostra a sugestão da TEIA, desligada por padrão, sem executar nada) pede autorização.
+
+### v115 (autorizada em 23/12/2026)
+
+- v115: negativa; entende mais, mas erra 3,8% (limite 1%). [Encerramento](auditoria115/ENCERRAMENTO.md).
+
+### v116 a v121: treinar sozinha com português natural (pedidos e cartão de 23/12/2026)
+
+Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Para se duas seguidas falharem.
+
+- v116: aprovada; estrutura leve de pesos com folga e ciclo autônomo, 82,8% em pedidos de pessoas. [Relatório](auditoria116/RELATORIO.md).
+- v117: aprovada; tira os detalhes do pedido (data, hora, nome, lugar), F1 de 72,5. [Relatório](auditoria117/RELATORIO.md).
+- v118: aprovada; aprende com a correção de quem usa, sem esquecer (54,6% para 77,8%, teto 79,5%). [Relatório](auditoria118/RELATORIO.md).
+- v119: negativa por um portão; escreve frases naturais sem perder detalhe, mas às vezes inventa um. [Relatório](auditoria119/RELATORIO.md).
+- v120: aprovada no 2º candidato; reconhece o tipo da mensagem do Flavio em 76,9% de 458 frases novas. [Relatório](auditoria120/RELATORIO.md).
+- v121: os pedidos do QUANTUM com tudo isso junto.
+- v122 (pedido direto do Flavio, 23/12/2026): negativa; fez a unidade 1 do módulo 1 e acertou 6 de 15, igual ao acaso. Próximo passo: aprender um conceito por vez. [Relatório](auditoria122/RELATORIO.md).
+- v123 (pedido direto do Flavio, 23/12/2026): portões cumpridos, entendimento não demonstrado, nas questões fechadas da unidade 1 (23 de 24 inéditas; 21 sem exercícios parecidos; 11 de 15 atuais), 40 KB. Falta a resposta escrita. [Relatório](auditoria123/RELATORIO.md).
+- v121 (23/12/2026): aprovada; sugestões de comando sem motivo caem de 163 para 9 em 1.716 frases reais. Falta medir com pedidos reais ao QUANTUM. [Relatório](auditoria121/RELATORIO.md).
+- v124 (23/12/2026): negativa; escreve o que foi percebido, o que foi concluído e outra possibilidade: 70,9% dos pontos (regra simples 58,1%), mas causa sem sentido em 35%. [Relatório](auditoria124/RELATORIO.md).
+- v125 (23/12/2026): negativa; 74,4% (regra simples 58,1%), causa sem sentido em 12,5%, boa causa só em 35%. Duas negativas seguidas: a frente para. [Relatório](auditoria125/RELATORIO.md).
+
+### v126 e v127: textos livres novos (cartão de 24/12/2026)
+
+- v127 (24/12/2026): negativa nas 2 tentativas; entende 85 de 114 pedidos (v121: 64), mas erra onde começa e termina o assunto. [Relatório](auditoria127/RELATORIO.md).
+- v126 (24/12/2026): negativa; causas aprendidas de histórias, até 58% no desenvolvimento (mínimo 60%); prova não aberta. Duas negativas seguidas: a frente para. [Relatório](auditoria126/RELATORIO.md).
+- v128 (24/12/2026): negativa nas 2 tentativas; acerta 83 de 114 pedidos (v121: 60) com 1 erro, mas passa do limite em dois portões. Três negativas seguidas: esperar pedidos reais. [Relatório](auditoria128/RELATORIO.md).
+- Prova nas aulas (25/12/2026, sem treino): a v123 acerta 67 de 162 nas unidades 2 a 8 (acaso 60): não demonstrado. [Relatório](provas_aulas/RELATORIO.md).
+- v129 (pedido direto do Flavio, 25/12/2026): negativa; aprende fazendo as atividades e lembra 182 de 184, mas em exercícios novos acerta 82 de 144 (mínimo 87). Quatro negativas seguidas. [Relatório](auditoria129/RELATORIO.md).
+- v130 (25/12/2026): negativa nas 2 tentativas; lê os fatos da unidade 5 e acerta 61 e 63 de 80 exercícios novos (acaso 40), mas na 2ª a comparação de palavras fez 62. O treino para até haver pedidos reais. [Relatório](auditoria130/RELATORIO.md).
+
+### Próximo passo proposto: responder com o texto (26/12/2026)
+
+- Pedidos (v127, v128): parados. Os textos públicos quase não têm as expressões que faltam ("assim que", "quando puder", "pra gente": zero vez em 11.514 frases). Só a coleta no QUANTUM traz isso.
+- Prova nova, com perguntas que o Claude não escreveu, pronta e fechada: [provas_publicas](provas_publicas/LEIA-ME.md).
+
+### v131 e v132: responder com o texto (autorizadas no cartão de 26/12/2026)
+
+- v131: aprovada; acha no texto a frase que responde (77,5%, regra simples 71,0%) ou diz "não sei". [Relatório](auditoria131/RELATORIO.md).
+- v132: aprovada; acha também o texto certo entre 2 mil (62,2%, regra simples 54,1%); quando responde com segurança, acerta 85,4%. [Relatório](auditoria132/RELATORIO.md).
+
+**Lote encerrado em 26/12/2026** com as duas aprovadas na 1ª tentativa. Para continuar: perguntas "o que é...?" sobre aulas e a ligação na conversa do QUANTUM. As duas coisas pedem nova autorização.
+- v133 (cartão de 26/12/2026): aprovada na 2ª tentativa; responde "o que é...?" (92,8%, v132 47,4%) e acha 67 de 79 termos das aulas, mas só com segurança em 29. [Relatório](auditoria133/RELATORIO.md).
+- v134 (cartão de 26/12/2026, "Perguntas abertas e depois os erros"): aprovada na 1ª tentativa; sabe quando falar em perguntas abertas (72,9% certas nos contos, 91,9% nas frases curtas) e mostra os dois termos em "qual a diferença entre...?". [Relatório](auditoria134/RELATORIO.md).

@@ -1,0 +1,4647 @@
+{
+ "resumo": {
+  "U01-U08": {
+   "n": 184,
+   "acaso": 68.3,
+   "teia": 73,
+   "v123": 80,
+   "longa": 68,
+   "curta": 66,
+   "repete": 66,
+   "sem_absoluta": 69
+  },
+  "U02-U08": {
+   "n": 162,
+   "acaso": 59.7,
+   "teia": 66,
+   "v123": 67,
+   "longa": 60,
+   "curta": 59,
+   "repete": 59,
+   "sem_absoluta": 60
+  },
+  "U02-U08 tres": {
+   "n": 91,
+   "acaso": 30.3,
+   "teia": 36,
+   "v123": 36,
+   "longa": 30,
+   "curta": 30,
+   "repete": 30,
+   "sem_absoluta": 30
+  },
+  "U02-U08 rotulo": {
+   "n": 43,
+   "acaso": 15.3,
+   "teia": 17,
+   "v123": 17,
+   "longa": 16,
+   "curta": 15,
+   "repete": 15,
+   "sem_absoluta": 15
+  },
+  "U02-U08 dois": {
+   "n": 28,
+   "acaso": 14.0,
+   "teia": 13,
+   "v123": 14,
+   "longa": 14,
+   "curta": 14,
+   "repete": 14,
+   "sem_absoluta": 15
+  },
+  "M01.U01": {
+   "n": 22,
+   "acaso": 8.7,
+   "teia": 7,
+   "v123": 13,
+   "longa": 8,
+   "curta": 7,
+   "repete": 7,
+   "sem_absoluta": 9,
+   "termos": "36 de 36"
+  },
+  "M01.U02": {
+   "n": 23,
+   "acaso": 8.3,
+   "teia": 10,
+   "v123": 9,
+   "longa": 10,
+   "curta": 8,
+   "repete": 7,
+   "sem_absoluta": 10,
+   "termos": "24 de 24"
+  },
+  "M01.U03": {
+   "n": 23,
+   "acaso": 8.3,
+   "teia": 7,
+   "v123": 11,
+   "longa": 7,
+   "curta": 9,
+   "repete": 9,
+   "sem_absoluta": 8,
+   "termos": "32 de 32"
+  },
+  "M01.U04": {
+   "n": 23,
+   "acaso": 8.3,
+   "teia": 12,
+   "v123": 12,
+   "longa": 9,
+   "curta": 9,
+   "repete": 11,
+   "sem_absoluta": 8,
+   "termos": "20 de 20"
+  },
+  "M01.U05": {
+   "n": 24,
+   "acaso": 8.7,
+   "teia": 10,
+   "v123": 9,
+   "longa": 10,
+   "curta": 7,
+   "repete": 8,
+   "sem_absoluta": 6,
+   "termos": "34 de 34"
+  },
+  "M01.U06": {
+   "n": 23,
+   "acaso": 8.3,
+   "teia": 8,
+   "v123": 12,
+   "longa": 6,
+   "curta": 10,
+   "repete": 8,
+   "sem_absoluta": 9,
+   "termos": "14 de 14"
+  },
+  "M01.U07": {
+   "n": 23,
+   "acaso": 9.3,
+   "teia": 10,
+   "v123": 9,
+   "longa": 9,
+   "curta": 8,
+   "repete": 8,
+   "sem_absoluta": 10,
+   "termos": "18 de 18"
+  },
+  "M01.U08": {
+   "n": 23,
+   "acaso": 8.3,
+   "teia": 9,
+   "v123": 5,
+   "longa": 9,
+   "curta": 8,
+   "repete": 8,
+   "sem_absoluta": 9,
+   "termos": "16 de 16"
+  },
+  "criterio": {
+   "p_acaso": 0.17015,
+   "melhor_regra": "longa",
+   "contra_melhor": [
+    33,
+    27,
+    0.2594790015948259
+   ]
+  },
+  "termos": {
+   "n": 194,
+   "certas": 194,
+   "erradas": 0
+  },
+  "escritas": {
+   "n": 185,
+   "falou": 3
+  }
+ },
+ "linhas": [
+  {
+   "unidade": "M01.U01",
+   "codigo": "sondagem/um",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "sondagem/dois",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-comeco/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-comeco/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-aula/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 2,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-aula/i2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-aula/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-aula/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 2,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-relato-causa/g1",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-relato-causa/g2",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-relato-causa/g3",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-relato-causa/g4",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-relato-causa/g5",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 1,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-relato-causa/g6",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-relato-causa/m1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-relato-causa/m2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-laboratorio/sem-dobra",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-ap-causas/i1",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-ap-causas/i2",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-ap-causas/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 2,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-ap-causas/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 0,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U01",
+   "codigo": "u01-ap-causas/i5",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "sondagem/um",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 2,
+   "longa": 2,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "sondagem/dois",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-comeco/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 1,
+   "longa": 0,
+   "curta": 2,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-comeco/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-aula/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 2,
+   "longa": 0,
+   "curta": 2,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-aula/i2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-aula/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-aula/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 2,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-aula/i5",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 2,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-aula/i6",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 2,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-classificar/g1",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-classificar/g2",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-classificar/g3",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-classificar/g4",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-classificar/g5",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-classificar/g6",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-classificar/m1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-classificar/m2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-laboratorio/teste",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 2,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-ap-razoes/i1",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-ap-razoes/i2",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-ap-razoes/i3",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U02",
+   "codigo": "u02-ap-razoes/i4",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "sondagem/um",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 2,
+   "longa": 1,
+   "curta": 2,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "sondagem/dois",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-comeco/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-comeco/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-aula/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-aula/i2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-aula/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-aula/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-aula/i5",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-aula/i6",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-classificar/g1",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-classificar/g2",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-classificar/g3",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-classificar/g4",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-classificar/g5",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-classificar/g6",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-classificar/m1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 1,
+   "longa": 0,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-classificar/m2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-laboratorio/cliente",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 0,
+   "longa": 2,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-ap-pares/i1",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-ap-pares/i2",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-ap-pares/i3",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 1,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U03",
+   "codigo": "u03-ap-pares/i4",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 1,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "sondagem/um",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 1,
+   "longa": 0,
+   "curta": 2,
+   "repete": 2,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "sondagem/dois",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-comeco/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-comeco/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 2,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-aula/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 2,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-aula/i2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-aula/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-aula/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 0,
+   "curta": 2,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-aula/i5",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 0,
+   "longa": 2,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-aula/i6",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-classificar/g1",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-classificar/g2",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-classificar/g3",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-classificar/g4",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-classificar/g5",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-classificar/g6",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-classificar/m1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 2,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-classificar/m2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 0,
+   "longa": 0,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-laboratorio/busca",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 1,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-ap-pares/i1",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-ap-pares/i2",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-ap-pares/i3",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U04",
+   "codigo": "u04-ap-pares/i4",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "sondagem/um",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 0,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "sondagem/dois",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 2,
+   "longa": 2,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-comeco/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-comeco/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-aula/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-aula/i2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-aula/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-aula/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-aula/i5",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-aula/i6",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/g1",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/g2",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 0,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/g3",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/g4",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/g5",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/g6",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/g7",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/m1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 2,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-classificar/m2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-laboratorio/cubos",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-ap-pares/i1",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-ap-pares/i2",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-ap-pares/i3",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U05",
+   "codigo": "u05-ap-pares/i4",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "sondagem/um",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "sondagem/dois",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-comeco/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-comeco/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-aula/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-aula/i2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 2,
+   "longa": 2,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-aula/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-aula/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 2,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-aula/i5",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-aula/i6",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 1,
+   "longa": 2,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-classificar/g1",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-classificar/g2",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-classificar/g3",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-classificar/g4",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-classificar/g5",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-classificar/g6",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-classificar/m1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 1,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-classificar/m2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 0,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-laboratorio/balanco",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 2,
+   "longa": 2,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-ap-pares/i1",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-ap-pares/i2",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-ap-pares/i3",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U06",
+   "codigo": "u06-ap-pares/i4",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "sondagem/um",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "sondagem/dois",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 2,
+   "longa": 2,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-comeco/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 1,
+   "curta": 2,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-comeco/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 2,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-aula/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 2,
+   "longa": 2,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-aula/i2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 2,
+   "longa": 1,
+   "curta": 2,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-aula/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-aula/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 0,
+   "longa": 2,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-aula/i5",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 0,
+   "curta": 2,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-aula/i6",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-classificar/g1",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-classificar/g2",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-classificar/g3",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 1,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-classificar/g4",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-classificar/g5",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-classificar/g6",
+   "tipo": "rotulo",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-classificar/m1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 2,
+   "longa": 2,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-classificar/m2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-laboratorio/mesma",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 2,
+   "longa": 0,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-ap-pares/i1",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-ap-pares/i2",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-ap-pares/i3",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U07",
+   "codigo": "u07-ap-pares/i4",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 1,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "sondagem/um",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 2,
+   "longa": 0,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "sondagem/dois",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-comeco/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 1,
+   "v123": 1,
+   "longa": 2,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-comeco/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 2,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-aula/i1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-aula/i2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 1,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-aula/i3",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 1,
+   "v123": 0,
+   "longa": 0,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-aula/i4",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 0,
+   "v123": 2,
+   "longa": 2,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-aula/i5",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 2,
+   "longa": 1,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-aula/i6",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 1,
+   "longa": 1,
+   "curta": 2,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-classificar/g1",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-classificar/g2",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-classificar/g3",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-classificar/g4",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 2,
+   "teia": 2,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-classificar/g5",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 0,
+   "teia": 2,
+   "v123": 1,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-classificar/g6",
+   "tipo": "rotulo",
+   "n": 3,
+   "certo": 1,
+   "teia": 2,
+   "v123": 0,
+   "longa": 1,
+   "curta": 0,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-classificar/m1",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 2,
+   "curta": 0,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-classificar/m2",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 2,
+   "curta": 1,
+   "repete": 0,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-laboratorio/contrario",
+   "tipo": "tres",
+   "n": 3,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 2,
+   "sem_absoluta": 1
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-ap-pares/i1",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-ap-pares/i2",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 1,
+   "v123": 1,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-ap-pares/i3",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 1,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  },
+  {
+   "unidade": "M01.U08",
+   "codigo": "u08-ap-pares/i4",
+   "tipo": "dois",
+   "n": 2,
+   "certo": 0,
+   "teia": 0,
+   "v123": 0,
+   "longa": 0,
+   "curta": 1,
+   "repete": 1,
+   "sem_absoluta": 0
+  }
+ ],
+ "termos": [
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é estímulo?",
+   "certa": true,
+   "mostrou": "Estímulo"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer estímulo",
+   "certa": true,
+   "mostrou": "Estímulo"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é sensação?",
+   "certa": true,
+   "mostrou": "Sensação"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer sensação",
+   "certa": true,
+   "mostrou": "Sensação"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é percepção?",
+   "certa": true,
+   "mostrou": "Percepção"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer percepção",
+   "certa": true,
+   "mostrou": "Percepção"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é inferência?",
+   "certa": true,
+   "mostrou": "Inferência"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer inferência",
+   "certa": true,
+   "mostrou": "Inferência"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é observação?",
+   "certa": true,
+   "mostrou": "Observação"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer observação",
+   "certa": true,
+   "mostrou": "Observação"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é atenção?",
+   "certa": true,
+   "mostrou": "Atenção"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer atenção",
+   "certa": true,
+   "mostrou": "Atenção"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é experiência anterior?",
+   "certa": true,
+   "mostrou": "Experiência anterior"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer experiência anterior",
+   "certa": true,
+   "mostrou": "Experiência anterior"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é hipótese?",
+   "certa": true,
+   "mostrou": "Hipótese"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer hipótese",
+   "certa": true,
+   "mostrou": "Hipótese"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é previsão?",
+   "certa": true,
+   "mostrou": "Previsão"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer previsão",
+   "certa": true,
+   "mostrou": "Previsão"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é evidência?",
+   "certa": true,
+   "mostrou": "Evidência"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer evidência",
+   "certa": true,
+   "mostrou": "Evidência"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é refração?",
+   "certa": true,
+   "mostrou": "Refração"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer refração",
+   "certa": true,
+   "mostrou": "Refração"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é interface?",
+   "certa": true,
+   "mostrou": "Interface"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer interface",
+   "certa": true,
+   "mostrou": "Interface"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é índice de refração?",
+   "certa": true,
+   "mostrou": "Índice de refração"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer índice de refração",
+   "certa": true,
+   "mostrou": "Índice de refração"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é retina?",
+   "certa": true,
+   "mostrou": "Retina"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer retina",
+   "certa": true,
+   "mostrou": "Retina"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é transdução?",
+   "certa": true,
+   "mostrou": "Transdução"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer transdução",
+   "certa": true,
+   "mostrou": "Transdução"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é axônios?",
+   "certa": true,
+   "mostrou": "Axônios"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer axônios",
+   "certa": true,
+   "mostrou": "Axônios"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é tálamo?",
+   "certa": true,
+   "mostrou": "Tálamo"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer tálamo",
+   "certa": true,
+   "mostrou": "Tálamo"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que é córtex visual?",
+   "certa": true,
+   "mostrou": "Córtex visual"
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Me explica o que quer dizer córtex visual",
+   "certa": true,
+   "mostrou": "Córtex visual"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é proposição?",
+   "certa": true,
+   "mostrou": "Proposição"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer proposição",
+   "certa": true,
+   "mostrou": "Proposição"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é crença?",
+   "certa": true,
+   "mostrou": "Crença"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer crença",
+   "certa": true,
+   "mostrou": "Crença"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é verdade?",
+   "certa": true,
+   "mostrou": "Verdade"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer verdade",
+   "certa": true,
+   "mostrou": "Verdade"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é justificação?",
+   "certa": true,
+   "mostrou": "Justificação"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer justificação",
+   "certa": true,
+   "mostrou": "Justificação"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é casos de gettier?",
+   "certa": true,
+   "mostrou": "Casos de gettier"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer casos de gettier",
+   "certa": true,
+   "mostrou": "Casos de gettier"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é conhecimento proposicional?",
+   "certa": true,
+   "mostrou": "Conhecimento proposicional"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer conhecimento proposicional",
+   "certa": true,
+   "mostrou": "Conhecimento proposicional"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é conhecimento prático?",
+   "certa": true,
+   "mostrou": "Conhecimento prático"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer conhecimento prático",
+   "certa": true,
+   "mostrou": "Conhecimento prático"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é ceticismo?",
+   "certa": true,
+   "mostrou": "Ceticismo"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer ceticismo",
+   "certa": true,
+   "mostrou": "Ceticismo"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é suspender o juízo?",
+   "certa": true,
+   "mostrou": "Suspender o juízo"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer suspender o juízo",
+   "certa": true,
+   "mostrou": "Suspender o juízo"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é correspondência?",
+   "certa": true,
+   "mostrou": "Correspondência"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer correspondência",
+   "certa": true,
+   "mostrou": "Correspondência"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é coerência?",
+   "certa": true,
+   "mostrou": "Coerência"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer coerência",
+   "certa": true,
+   "mostrou": "Coerência"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que é pragmatismo?",
+   "certa": true,
+   "mostrou": "Pragmatismo"
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Me explica o que quer dizer pragmatismo",
+   "certa": true,
+   "mostrou": "Pragmatismo"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é argumento?",
+   "certa": true,
+   "mostrou": "Argumento"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer argumento",
+   "certa": true,
+   "mostrou": "Argumento"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é premissa?",
+   "certa": true,
+   "mostrou": "Premissa"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer premissa",
+   "certa": true,
+   "mostrou": "Premissa"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é conclusão?",
+   "certa": true,
+   "mostrou": "Conclusão"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer conclusão",
+   "certa": true,
+   "mostrou": "Conclusão"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é validade?",
+   "certa": true,
+   "mostrou": "Validade"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer validade",
+   "certa": true,
+   "mostrou": "Validade"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é solidez?",
+   "certa": true,
+   "mostrou": "Solidez"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer solidez",
+   "certa": true,
+   "mostrou": "Solidez"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é contraexemplo?",
+   "certa": true,
+   "mostrou": "Contraexemplo"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer contraexemplo",
+   "certa": true,
+   "mostrou": "Contraexemplo"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é dedução?",
+   "certa": true,
+   "mostrou": "Dedução"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer dedução",
+   "certa": true,
+   "mostrou": "Dedução"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é indução?",
+   "certa": true,
+   "mostrou": "Indução"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer indução",
+   "certa": true,
+   "mostrou": "Indução"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é abdução?",
+   "certa": true,
+   "mostrou": "Abdução"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer abdução",
+   "certa": true,
+   "mostrou": "Abdução"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é falácia?",
+   "certa": true,
+   "mostrou": "Falácia"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer falácia",
+   "certa": true,
+   "mostrou": "Falácia"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é ataque à pessoa?",
+   "certa": true,
+   "mostrou": "Ataque à pessoa"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer ataque à pessoa",
+   "certa": true,
+   "mostrou": "Ataque à pessoa"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é espantalho?",
+   "certa": true,
+   "mostrou": "Espantalho"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer espantalho",
+   "certa": true,
+   "mostrou": "Espantalho"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é falso dilema?",
+   "certa": true,
+   "mostrou": "Falso dilema"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer falso dilema",
+   "certa": true,
+   "mostrou": "Falso dilema"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é premissa escondida?",
+   "certa": true,
+   "mostrou": "Premissa escondida"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer premissa escondida",
+   "certa": true,
+   "mostrou": "Premissa escondida"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é suficiente?",
+   "certa": true,
+   "mostrou": "Suficiente"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer suficiente",
+   "certa": true,
+   "mostrou": "Suficiente"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O que é necessário?",
+   "certa": true,
+   "mostrou": "Necessário"
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Me explica o que quer dizer necessário",
+   "certa": true,
+   "mostrou": "Necessário"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é evidência?",
+   "certa": true,
+   "mostrou": "Evidência"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer evidência",
+   "certa": true,
+   "mostrou": "Evidência"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é fonte?",
+   "certa": true,
+   "mostrou": "Fonte"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer fonte",
+   "certa": true,
+   "mostrou": "Fonte"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é testemunho?",
+   "certa": true,
+   "mostrou": "Testemunho"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer testemunho",
+   "certa": true,
+   "mostrou": "Testemunho"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é viés?",
+   "certa": true,
+   "mostrou": "Viés"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer viés",
+   "certa": true,
+   "mostrou": "Viés"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é correlação?",
+   "certa": true,
+   "mostrou": "Correlação"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer correlação",
+   "certa": true,
+   "mostrou": "Correlação"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é causa comum?",
+   "certa": true,
+   "mostrou": "Causa comum"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer causa comum",
+   "certa": true,
+   "mostrou": "Causa comum"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é grupo de comparação?",
+   "certa": true,
+   "mostrou": "Grupo de comparação"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer grupo de comparação",
+   "certa": true,
+   "mostrou": "Grupo de comparação"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é incerteza?",
+   "certa": true,
+   "mostrou": "Incerteza"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer incerteza",
+   "certa": true,
+   "mostrou": "Incerteza"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é estudo observacional?",
+   "certa": true,
+   "mostrou": "Estudo observacional"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer estudo observacional",
+   "certa": true,
+   "mostrou": "Estudo observacional"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que é ensaio com sorteio?",
+   "certa": true,
+   "mostrou": "Ensaio com sorteio"
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Me explica o que quer dizer ensaio com sorteio",
+   "certa": true,
+   "mostrou": "Ensaio com sorteio"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é pergunta investigável?",
+   "certa": true,
+   "mostrou": "Pergunta investigável"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer pergunta investigável",
+   "certa": true,
+   "mostrou": "Pergunta investigável"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é hipótese?",
+   "certa": true,
+   "mostrou": "Hipótese"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer hipótese",
+   "certa": true,
+   "mostrou": "Hipótese"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é previsão?",
+   "certa": true,
+   "mostrou": "Previsão"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer previsão",
+   "certa": true,
+   "mostrou": "Previsão"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é variável?",
+   "certa": true,
+   "mostrou": "Variável"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer variável",
+   "certa": true,
+   "mostrou": "Variável"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é você muda?",
+   "certa": true,
+   "mostrou": "Você muda"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer você muda",
+   "certa": true,
+   "mostrou": "Você muda"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é você mede?",
+   "certa": true,
+   "mostrou": "Você mede"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer você mede",
+   "certa": true,
+   "mostrou": "Você mede"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é fica igual?",
+   "certa": true,
+   "mostrou": "Fica igual"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer fica igual",
+   "certa": true,
+   "mostrou": "Fica igual"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é controlar?",
+   "certa": true,
+   "mostrou": "Controlar"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer controlar",
+   "certa": true,
+   "mostrou": "Controlar"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é grupo de controle?",
+   "certa": true,
+   "mostrou": "Grupo de controle"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer grupo de controle",
+   "certa": true,
+   "mostrou": "Grupo de controle"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é repetição?",
+   "certa": true,
+   "mostrou": "Repetição"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer repetição",
+   "certa": true,
+   "mostrou": "Repetição"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é sorteio?",
+   "certa": true,
+   "mostrou": "Sorteio"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer sorteio",
+   "certa": true,
+   "mostrou": "Sorteio"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é método quantitativo?",
+   "certa": true,
+   "mostrou": "Método quantitativo"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer método quantitativo",
+   "certa": true,
+   "mostrou": "Método quantitativo"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é método qualitativo?",
+   "certa": true,
+   "mostrou": "Método qualitativo"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer método qualitativo",
+   "certa": true,
+   "mostrou": "Método qualitativo"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é ética?",
+   "certa": true,
+   "mostrou": "Ética"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer ética",
+   "certa": true,
+   "mostrou": "Ética"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é consentimento?",
+   "certa": true,
+   "mostrou": "Consentimento"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer consentimento",
+   "certa": true,
+   "mostrou": "Consentimento"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é reproduzir?",
+   "certa": true,
+   "mostrou": "Reproduzir"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer reproduzir",
+   "certa": true,
+   "mostrou": "Reproduzir"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que é replicar?",
+   "certa": true,
+   "mostrou": "Replicar"
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Me explica o que quer dizer replicar",
+   "certa": true,
+   "mostrou": "Replicar"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que é hipótese?",
+   "certa": true,
+   "mostrou": "Hipótese"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Me explica o que quer dizer hipótese",
+   "certa": true,
+   "mostrou": "Hipótese"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que é teoria?",
+   "certa": true,
+   "mostrou": "Teoria"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Me explica o que quer dizer teoria",
+   "certa": true,
+   "mostrou": "Teoria"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que é modelo?",
+   "certa": true,
+   "mostrou": "Modelo"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Me explica o que quer dizer modelo",
+   "certa": true,
+   "mostrou": "Modelo"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que é idealização?",
+   "certa": true,
+   "mostrou": "Idealização"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Me explica o que quer dizer idealização",
+   "certa": true,
+   "mostrou": "Idealização"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que é para quê?",
+   "certa": true,
+   "mostrou": "Para quê"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Me explica o que quer dizer para quê",
+   "certa": true,
+   "mostrou": "Para quê"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que é falseável?",
+   "certa": true,
+   "mostrou": "Falseável"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Me explica o que quer dizer falseável",
+   "certa": true,
+   "mostrou": "Falseável"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que é domínio de validade?",
+   "certa": true,
+   "mostrou": "Domínio de validade"
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Me explica o que quer dizer domínio de validade",
+   "certa": true,
+   "mostrou": "Domínio de validade"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é transmissão oral?",
+   "certa": true,
+   "mostrou": "Transmissão oral"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer transmissão oral",
+   "certa": true,
+   "mostrou": "Transmissão oral"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é fonte primária?",
+   "certa": true,
+   "mostrou": "Fonte primária"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer fonte primária",
+   "certa": true,
+   "mostrou": "Fonte primária"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é fonte secundária?",
+   "certa": true,
+   "mostrou": "Fonte secundária"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer fonte secundária",
+   "certa": true,
+   "mostrou": "Fonte secundária"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é circulação?",
+   "certa": true,
+   "mostrou": "Circulação"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer circulação",
+   "certa": true,
+   "mostrou": "Circulação"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é revoluções científicas?",
+   "certa": true,
+   "mostrou": "Revoluções científicas"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer revoluções científicas",
+   "certa": true,
+   "mostrou": "Revoluções científicas"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é instituições?",
+   "certa": true,
+   "mostrou": "Instituições"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer instituições",
+   "certa": true,
+   "mostrou": "Instituições"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é saberes tradicionais?",
+   "certa": true,
+   "mostrou": "Saberes tradicionais"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer saberes tradicionais",
+   "certa": true,
+   "mostrou": "Saberes tradicionais"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é crédito?",
+   "certa": true,
+   "mostrou": "Crédito"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer crédito",
+   "certa": true,
+   "mostrou": "Crédito"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que é anacronismo?",
+   "certa": true,
+   "mostrou": "Anacronismo"
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Me explica o que quer dizer anacronismo",
+   "certa": true,
+   "mostrou": "Anacronismo"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que é incerteza?",
+   "certa": true,
+   "mostrou": "Incerteza"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Me explica o que quer dizer incerteza",
+   "certa": true,
+   "mostrou": "Incerteza"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que é revisão?",
+   "certa": true,
+   "mostrou": "Revisão"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Me explica o que quer dizer revisão",
+   "certa": true,
+   "mostrou": "Revisão"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que é paradigma?",
+   "certa": true,
+   "mostrou": "Paradigma"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Me explica o que quer dizer paradigma",
+   "certa": true,
+   "mostrou": "Paradigma"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que é replicação?",
+   "certa": true,
+   "mostrou": "Replicação"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Me explica o que quer dizer replicação",
+   "certa": true,
+   "mostrou": "Replicação"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que é ciência aberta?",
+   "certa": true,
+   "mostrou": "Ciência aberta"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Me explica o que quer dizer ciência aberta",
+   "certa": true,
+   "mostrou": "Ciência aberta"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que é controvérsia?",
+   "certa": true,
+   "mostrou": "Controvérsia"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Me explica o que quer dizer controvérsia",
+   "certa": true,
+   "mostrou": "Controvérsia"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que é metacognição?",
+   "certa": true,
+   "mostrou": "Metacognição"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Me explica o que quer dizer metacognição",
+   "certa": true,
+   "mostrou": "Metacognição"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que é calibrar?",
+   "certa": true,
+   "mostrou": "Calibrar"
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Me explica o que quer dizer calibrar",
+   "certa": true,
+   "mostrou": "Calibrar"
+  }
+ ],
+ "escritas": [
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Complete a frase com suas palavras.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Conte o seu exemplo. Que outra conclusão também seria possível?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Escolha um dos relatos. Em uma frase, explique por que ele descreve, conclui ou faz as duas coisas.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Qual foi a diferença entre sua estimativa e a medida? Escreva o valor e a unidade. Se acertou, escreva zero.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que a medida mostrou? Ela confirmou ou contrariou sua primeira impressão?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que você espera ver se a hipótese 1 estiver certa? E se for a 2?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Registro 1. Copo vazio: descreva os contornos do lápis.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Registro 2. Com água, do mesmo lugar: o que mudou na aparência?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Registro 3. De outro lugar: o que mudou? Se nada mudou, escreva isso.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Registro 4. Fora da água, na régua: como está o alinhamento?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Qual hipótese os seus registros apoiam? O que este teste não conseguiu mostrar?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que você pensava antes? O que mudou? Se manteve sua ideia, explique por quê.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Um amigo diz: \"esta foto da dobra prova que o lápis entortou\". Você concorda? Use duas observações e diga o que a foto não consegue mostrar.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Duas pessoas honestas contam a mesma cena de jeitos diferentes. Explique como a atenção e a experiência anterior podem causar isso, com um exemplo seu.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que você ainda não conseguiria explicar com segurança? Se não tiver dúvida, diga o que investigaria a seguir.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Quer treinar idiomas? Escreva \"It looks bent\" (parece torto) e diga a diferença entre looks (parece) e is (é).",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que as duas contaram igual? O que só uma contou? Por quê, na sua opinião?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que mudou na imagem? O que mais mudou além do formato?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Minhas frases",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Uma ideia do texto, com suas palavras, e uma dúvida",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Conte a pista. Escreva duas causas possíveis e um detalhe que faria você preferir uma delas.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Escreva qual situação você escolheu e responda.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Quer fazer outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Minhas duas frases",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que eu tinha confundido",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "As quatro respostas, uma por linha",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Um exemplo de atenção e um de experiência",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Comparação 1 e comparação 2",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "O que mudou? Onde é melhor colocar a câmera?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U01",
+   "pergunta": "Minha conclusão reescrita",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Escreva algo que você sabe fazer e uma frase que você sabe sobre isso.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Escreva uma dúvida que ajuda a conferir algo e diga como você conferiria.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Escolha um dos casos. Mude um detalhe para que a pessoa passe a saber e explique por que agora ela sabe.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Sem consultar: complete com suas palavras.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Depois de ler: o que você mudaria na sua definição? Se não mudaria nada, que caso difícil ela resolve?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Três frases, cada uma com a nota de confiança.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "A razão de cada frase. Qual é a mais fraca?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Qual frase você vai conferir e como? Que resultado mostraria que ela é falsa?",
+   "mostrou": ": Escolha uma frase para conferir. Antes de conferir, diga que resultado mostraria que você se enganou."
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que você encontrou? A nota de confiança mudou? Por quê?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Um amigo diz: \"se eu acertei, então eu sabia\". Responda com um caso seu, em que alguém acerta sem saber.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Use a mesma frase em três casos: a pessoa sabe, se engana e acerta por sorte. Uma linha para cada: em que ela se baseou e o que aconteceu?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Volte a uma das frases que você disse saber, ou escolha outra. Hoje você afirma, nega ou ainda não decide? Dê a razão e diga o que mudaria sua escolha.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Quer treinar idiomas? Escreva \"I think so\" (acho que sim) e \"I know\" (eu sei) e diga a diferença.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Uma sabe e a outra acerta por sorte. Escreva os dois casos mudando só um detalhe.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "O que cada uma diria sobre a data do seu nascimento, que você só sabe porque contaram? Com qual você concorda e por quê?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Minhas duas frases e qual palavra eu usaria em cada uma",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Escreva qual situação você escolheu e responda.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Quer fazer outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "As três respostas, uma por linha",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Minha resposta",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Minhas duas frases",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U02",
+   "pergunta": "Minha pergunta e o que eu procuraria",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Reescreva a resposta de Beto para que ela discuta o pedido de Ana de verdade.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Escreva um argumento curto seu, com duas premissas e uma conclusão. Há alguma premissa escondida?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Escolha um argumento com problema na ligação. Escreva um contraexemplo: premissas verdadeiras e conclusão falsa.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Antes de testar: quais cartões você viraria e por quê?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Agora pense em cada cartão: o que atrás dele quebraria a regra? Você mudou a escolha?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Qual é a conclusão do texto?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "As premissas ditas e a escondida.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "O problema está numa premissa, na ligação ou em nenhuma das duas? Mostre com um caso.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Escreva a versão mais forte do argumento. Você se convenceria?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Um amigo diz: \"o golfinho é uma baleia, porque os dois vivem na água\". Mostre que o argumento falha, sem discutir se a conclusão é verdadeira.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Escreva duas razões e a conclusão de algo que você defende. É dedução, indução ou abdução? As razões garantem a conclusão ou só a apoiam?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Qual é a melhor objeção de quem discorda? Responda a ela sem atacar a pessoa nem trocar a ideia dela.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Quer treinar idiomas? Escreva \"therefore\" (portanto) numa frase curta em inglês.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Um deve ser válido e o outro não. Mude só uma palavra ou inverta uma frase.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Em \"se P, então Q; Q; logo, P\", qual linha mostra a falha?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Por que a resposta anda em círculo? Você continua confiando no Sol de amanhã? Por quê?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Escreva qual situação você escolheu e responda.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Quer fazer outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "As duas respostas",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Meu contraexemplo completo",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "Minhas três frases",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U03",
+   "pergunta": "A ideia repetida e a minha resposta",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Pense em duas coisas que andam juntas. Dê duas explicações diferentes para isso.",
+   "mostrou": "Causa comum: É algo que influencia as duas coisas que andam juntas."
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Escreva uma frase sobre esse suco que caiba nas duas evidências, sem exagerar.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Escolha um dos casos. Que informação nova faria essa evidência pesar mais? Explique.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Só com a frase da loja: você compraria o adubo? Por quê?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Veja a tabela em \"Para consultar\". O que ela muda? O que ainda falta saber?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "A afirmação, onde você a encontrou e a sua nota.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Quem disse, como soube e o que ganha com isso? Há outra fonte com origem própria? Se ainda não pesquisou, use a loja do adubo.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que você encontrou a favor e contra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Nova nota e a razão. O que ainda falta saber?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Explique ao Seu Nilo, com respeito, o que o caso dele mostra e o que não mostra.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Sua rua está dividida. Vinte vizinhos dizem que a lombada diminuiu os acidentes. No mesmo trecho, os registros da prefeitura mostram 5 no mês antes e 7 no mês depois. O que cada fonte mediu? Qual pesa mais? O que você conclui e o que pediria?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Que pergunta você vai fazer da próxima vez antes de repassar uma notícia? Por que essa?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Quer treinar idiomas? Escreva \"compared to what?\" (comparado com quê?) numa situação sua.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Que detalhe faria a evidência apoiar bem essa conclusão? Que detalhe a derrubaria?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Analise os três textos, um por vez. Que conclusão ainda seria apressada?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Responda à pergunta do título em três a cinco frases, sem exagerar para nenhum lado.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O que combina? O que você procuraria para resolver a parte que não combina?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Escreva qual situação você escolheu e responda.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Quer fazer outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Os dois números e por que ajudam",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "As três explicações e a mais provável",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "O caminho da notícia",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U04",
+   "pergunta": "Minha frase reescrita",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Transforme em pergunta investigável: \"música ajuda a estudar?\" Diga o que comparar e o que medir.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Escreva uma pergunta que pede conversa e outra que pede contagem, sobre o mesmo assunto.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Você vai testar a memória de um amigo com uma lista de palavras. O que precisa dizer a ele antes?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "A temperatura \"muda\" num teste e \"fica igual\" no outro. Explique por quê, com suas palavras.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Qual plano responde melhor à pergunta? Aponte uma diferença que pesou.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Agora melhore o plano que você escolheu. O que ainda pode atrapalhar?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Complete: minha pergunta é… Minha hipótese é… Se ela estiver certa, espero ver… Eu desconfiaria dela se… Vou medir porque…",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que muda, o que meço, o que fica igual e quantas vezes repito.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Os tempos de cada cubo e o que aconteceu de diferente do plano.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "O que os números apoiam? O que saiu diferente do plano? O que este teste não mostra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Escreva para Tina o plano de um teste que responda sobre a luz. Diga por que o primeiro não bastava.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Um clube quer saber se um jogo de memória ajuda idosos. Proponha uma comparação justa e diga o que os participantes precisam saber.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Escreva um teste justo e depois estrague-o mudando só um detalhe.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Minhas três perguntas. Que tema apareceu e eu não esperava?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Minhas frases",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Escreva qual situação você escolheu e o plano.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Quer fazer outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Os papéis, um por linha",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Minha pergunta",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Minha explicação",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U05",
+   "pergunta": "Meu convite",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Você previu que o ônibus chegaria às 8h, e ele não veio. Dê uma explicação que mantém a sua ideia e outra que a derruba. Como conferir?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Dê um exemplo de regra que funciona numa situação e falha em outra. O que muda entre as duas?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Ideia A: uma lagarta já vive entre as folhas. Ideia B: uma lesma chega pelo chão à noite. O que você olharia, e o que espera ver em cada caso?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Antes de ler mais: em que os dois casos eram iguais quando Le Verrier fez a segunda previsão? Era razoável tentar?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que teria feito você desistir de Vulcano? Quando insistir vira desculpa?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que você espera ver se trocar só o objeto? E se encurtar o fio de 1 metro para 25 centímetros?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Os tempos com cada objeto. A diferença é maior que a de uma medida para outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Os tempos com cada comprimento. O modelo acertou?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Quanto o modelo previa e quanto deu? Se foi diferente, dê duas razões possíveis e um jeito de separá-las. Em que condições você confiaria nele?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Um amigo diz: \"todo modelo é falso, então não serve\". Responda com um exemplo seu. Diga para que ele serve e onde falha.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "A conta de luz da sua casa subiu. Escreva duas explicações e um teste em que elas preveem resultados diferentes.",
+   "mostrou": ": Quando duas ideias explicam o que já vimos, procure uma situação em que elas preveem coisas diferentes. A luz do corredor apaga sozinha. Ideia 1: há um sensor de movimento. Ideia 2: há um relógio que desliga às dez."
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Escreva algo em que você acredita sobre o mundo e que resultado faria você mudar de ideia. Se nenhum resultado serviria, o que isso diz?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Quer treinar idiomas? Escreva \"all models are simplified\" (todo modelo é simplificado) e um exemplo.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Reescreva a frase de um jeito que possa dar errado.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Qual hipótese caiu e por quê? Por que tantos médicos resistiram à ideia que funcionava?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "O que mudou entre as duas contagens? Cite duas coisas que este modelo deixou de fora.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Escreva qual situação você escolheu e responda.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Quer fazer outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "As três frases, uma por linha",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Minhas duas perguntas",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "Minha frase e o teste",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U06",
+   "pergunta": "A regra com o limite",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Pense em algo que você aprendeu vendo alguém fazer. O que se perderia se fosse só escrito?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Conte um saber da sua família ou da sua região. Quem deveria receber o crédito? Como você conferiria se ele funciona?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Carta inventada, de 1882. O administrador escreve ao dono da fazenda: \"A colheita terminou no prazo\". Quem escreveu, quando e para quem? O que ela mostra? De quem falta ouvir a versão?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Que duas perguntas você faria a quem contou a versão curta?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Escreva uma versão melhor, em até três frases, dizendo de onde vem a informação.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Minhas instruções. Em que passo acho que alguém vai errar?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que saiu? Onde a pessoa travou?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O que saiu desta vez? O que o gesto disse que as palavras não disseram?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Como uma escola ou biblioteca guardaria essa dobradura por cem anos? O que precisaria ser ensinado na prática? Se você fez sem outra pessoa, diga o que sua memória pode ter completado.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Um amigo diz: \"só é conhecimento o que está escrito e publicado\". Responda com dois casos desta unidade e diga um limite do saber oral.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Pense numa história que você aprendeu na escola. Quem não aparece nela? Que fonte você procuraria?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Quer treinar idiomas? Escreva \"Who is missing?\" (quem está faltando?) sobre uma foto antiga.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Que fontes seriam necessárias para apoiar essa frase?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "O saber, como a pessoa aprendeu e como quer ser citada",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Três pistas e o que cada uma informa",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Escreva qual situação você escolheu e responda.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Quer fazer outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "As duas fontes",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Minha comparação",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Minha frase",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U07",
+   "pergunta": "Meu exemplo",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Onde, no seu dia a dia, só os casos de sucesso aparecem? O que fica na gaveta?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Escolha uma ideia do Módulo 1 que você acha que sabe. Explique em duas frases, sem olhar.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Agora confira na aula. O que faltou ou saiu errado?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Volte aos dois estudos da leitura. Dê duas razões para a diferença e diga o que você igualaria. Que parte da discussão é de valor, e não de fato?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que as três mudanças têm em comum? O que uma delas tem de diferente?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Escreva a sua regra: quando vale a pena mudar de ideia?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Das dez frases, quantas você acha que vai acertar? Por quê?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Escreva assim: 1 V 70%, 2 F 90% e assim por diante.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "A resposta com mais certeza e a melhor razão contra ela. A nota mudou?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Minha certeza média e a porcentagem de acertos. Qual resposta mais me surpreendeu e o que corrigi? Se acertei todas, que dúvida ainda resta?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Qual é o argumento? Escreva a conclusão, as premissas ditas e a escondida.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Que evidência ele traz e de onde ela veio? O que ela não mostra? Dê outra explicação possível e a comparação que você faria.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Quanto você confia na conclusão, de 0 a 100%? O que faria você mudar? Separe o que os dados mostram daquilo que você acha importante.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Volte ao seu palpite sobre a medicina. O que mudou no seu jeito de pensar desde a unidade 1? Se nada mudou, diga por quê.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Quer treinar idiomas? Escreva \"I changed my mind because…\" (mudei de ideia porque…) e complete.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O que fez você mudar: uma evidência, uma pessoa, uma experiência? Foi uma boa razão?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Minhas previsões, a certeza de cada uma e o que aconteceu",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "O tipo de erro, com minhas palavras, e um exemplo",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Escreva qual situação você escolheu e responda.",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Quer fazer outra?",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "As três notícias, uma por linha",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "As três perguntas",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "A palavra e o que travou",
+   "mostrou": null
+  },
+  {
+   "unidade": "M01.U08",
+   "pergunta": "Minhas três razões",
+   "mostrou": null
+  }
+ ]
+}

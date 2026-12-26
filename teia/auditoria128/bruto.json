@@ -1,0 +1,212 @@
+{
+ "sha256": "4b87e1cab09ab8fce88129b963f76871f6f1657a96213bc1717ed9393fac3e6f",
+ "falsas": {
+  "flavio": {
+   "frases": 1716,
+   "v121": 9,
+   "v128": 10
+  },
+  "openassistant_teste": {
+   "frases": 483,
+   "v121": 0,
+   "v128": 1
+  },
+  "massive_teste": {
+   "frases": 2930,
+   "v121": 13,
+   "v128": 17
+  }
+ },
+ "escritos": {
+  "v121": {
+   "certas": 60,
+   "erradas": 0,
+   "nao_sei": 54
+  },
+  "v128": {
+   "certas": 83,
+   "erradas": 1,
+   "nao_sei": 30
+  }
+ },
+ "pedidos_nao_certos": [
+  [
+   "Verifica o disco e a memória do PC",
+   "sistema",
+   null
+  ],
+  [
+   "O processador tá trabalhando demais?",
+   "sistema",
+   null
+  ],
+  [
+   "Mostra em que modelo você tá",
+   "status",
+   null
+  ],
+  [
+   "Fala qual modelo de IA tá ativo",
+   "status",
+   null
+  ],
+  [
+   "Em que versão você está agora?",
+   "versao",
+   null
+  ],
+  [
+   "Vê a versão pra mim",
+   "versao",
+   null
+  ],
+  [
+   "Que comandos eu consigo usar aqui?",
+   "ajuda",
+   null
+  ],
+  [
+   "Olha a segurança do meu Windows",
+   "seguranca",
+   null
+  ],
+  [
+   "O firewall do computador tá funcionando?",
+   "seguranca",
+   null
+  ],
+  [
+   "Quero saber se o antivírus tá ativo",
+   "seguranca",
+   null
+  ],
+  [
+   "Queria uma auditoria do código do Quantum",
+   "auditar codigo",
+   null
+  ],
+  [
+   "Queria sugestões de melhorias pro Quantum",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Inventa umas melhorias pra você mesmo",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Tem algum provedor funcionando?",
+   "provedores",
+   null
+  ],
+  [
+   "Mostra a lista dos provedores",
+   "provedores",
+   null
+  ],
+  [
+   "Verifica por que tô sem áudio",
+   "audio",
+   null
+  ],
+  [
+   "Quero um diagnóstico do som",
+   "audio",
+   null
+  ],
+  [
+   "Checa o áudio pra mim, por favor",
+   "audio",
+   null
+  ],
+  [
+   "Vê Machado de Assis na Wikipédia",
+   "wikipedia Machado de Assis",
+   null
+  ],
+  [
+   "Me vê uns artigos sobre vacina da gripe",
+   "artigos vacina da gripe",
+   null
+  ],
+  [
+   "Procura a CVE-2017-5638 pra mim",
+   "cve CVE-2017-5638",
+   null
+  ],
+  [
+   "CVE-2018-13379, o que é isso?",
+   "cve CVE-2018-13379",
+   null
+  ],
+  [
+   "Dá uma olhada na vulnerabilidade CVE-2022-30190",
+   "cve CVE-2022-30190",
+   null
+  ],
+  [
+   "Quero detalhes da falha CVE-2019-19781",
+   "cve CVE-2019-19781",
+   null
+  ],
+  [
+   "Faz a leitura desse link https://lei.exemplo.org/art5",
+   "ler https://lei.exemplo.org/art5",
+   "checar link https://lei.exemplo.org/art5"
+  ],
+  [
+   "Quero ouvir o que diz https://curso.exemplo.org/m2, lê pra mim",
+   "ler https://curso.exemplo.org/m2",
+   null
+  ],
+  [
+   "Verifica esse link https://correio.exemplo.net/taxa, acho que é golpe",
+   "checar link https://correio.exemplo.net/taxa",
+   null
+  ],
+  [
+   "Vê pra mim se esse link é seguro https://imposto.exemplo.net/ir",
+   "checar link https://imposto.exemplo.net/ir",
+   null
+  ],
+  [
+   "Olha pra mim se o arquivo relatorio.docx é seguro",
+   "conferir arquivo relatorio.docx",
+   null
+  ],
+  [
+   "Será que o arquivo notas.xlsx tem vírus?",
+   "conferir arquivo notas.xlsx",
+   null
+  ],
+  [
+   "Mostra as experiências com erro de permissão",
+   "buscar experiencia erro de permissão",
+   null
+  ]
+ ],
+ "lotes": {
+  "v121": {
+   "certas": 981,
+   "erradas": 53,
+   "nao_sei": 766
+  },
+  "v128": {
+   "certas": 1344,
+   "erradas": 46,
+   "nao_sei": 410
+  }
+ },
+ "custo": {
+  "modelo_bytes": 94458,
+  "resposta_ms_p95": 0.8600879999676181
+ },
+ "portoes": {
+  "1_pedidos_12_a_mais_ate_3_errados": true,
+  "2_conversa_do_flavio_ate_1": true,
+  "3_textos_publicos": false,
+  "4_lotes": false,
+  "5_custo": true
+ }
+}

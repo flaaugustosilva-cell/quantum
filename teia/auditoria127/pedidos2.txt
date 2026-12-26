@@ -1,0 +1,114 @@
+sistema	Me diz quanta memória o computador tem livre
+sistema	O computador tá pesado hoje, como tá a memória?
+sistema	Ainda cabe coisa no disco do PC?
+sistema	Vê o uso do processador aí
+sistema	Checa como o computador está
+sistema	Preciso saber se o disco tá enchendo
+status	Quantum, qual modelo você tá usando?
+status	Passa o seu status atual
+status	Fala aí o status
+status	É qual modelo que tá respondendo agora?
+status	Você tá rodando em qual serviço?
+status	Cadê o seu status?
+versao	Qual versão tá instalada aqui?
+versao	Fala a sua versão
+versao	Sua versão é qual?
+versao	Confere a versão do Quantum
+versao	Preciso saber qual versão eu tenho
+versao	Me conta em que versão o Quantum tá
+ajuda	Quais são os comandos do Quantum?
+ajuda	Esqueci os comandos, me mostra
+ajuda	O que dá pra pedir pra você?
+ajuda	Lista tudo que você sabe fazer
+ajuda	Me ajuda com os comandos
+ajuda	Tem uma lista de comandos?
+seguranca	Meu Windows tá protegido?
+seguranca	Checa o firewall
+seguranca	O antivírus do PC tá atualizado e ligado?
+seguranca	Como tá a proteção do Windows?
+seguranca	Confere se o firewall tá ligado
+seguranca	Me diz se o Windows tá seguro
+auditar codigo	Audita o código do Quantum pra mim
+auditar codigo	Faz uma auditoria no código do programa
+auditar codigo	Revisa seu próprio código e vê se tem erro
+auditar codigo	Quero uma auditoria do código
+auditar codigo	Seu código tá ok? Audita aí
+auditar codigo	Começa uma auditoria do seu código
+propor melhorias	Que melhorias você sugere pra você?
+propor melhorias	Propõe algumas melhorias pra mim ver
+propor melhorias	O que você melhoraria em você?
+propor melhorias	Pensa em melhorias pro Quantum
+propor melhorias	Quais são as suas sugestões de melhoria?
+propor melhorias	Me dá propostas de melhorias do sistema Quantum
+fatos	O que você sabe de mim até hoje?
+fatos	Lista os fatos que você guardou de mim
+fatos	Você tem algum fato guardado sobre mim?
+fatos	Me conta o que você lembra sobre mim
+fatos	Que fatos meus você tem aí?
+fatos	Preciso ver o que você guardou de mim
+provedores	Lista os provedores aí
+provedores	Quais serviços de IA dá pra usar?
+provedores	Que provedores você tem?
+provedores	Os provedores estão disponíveis?
+provedores	Mostra quais provedores existem
+provedores	Me fala os provedores que dá pra usar
+audio	O som do PC não funciona
+audio	Não sai som nenhum do computador
+audio	Tem algo errado com o áudio, dá uma olhada
+audio	Faz o diagnóstico do áudio
+audio	Perdi o som do computador
+audio	Por que o áudio não tá funcionando?
+pesquisar passagem para Recife	Pesquisa na internet passagem para Recife
+pesquisar tênis de corrida	Faz uma busca na internet sobre tênis de corrida
+pesquisar eclipse lunar	Vê na internet sobre eclipse lunar
+pesquisar horta em casa	Preciso que você pesquise na internet sobre horta em casa
+pesquisar reforma tributária	Dá uma procurada na web sobre reforma tributária
+pesquisar conserto de geladeira	Procura na internet conserto de geladeira pra mim
+wikipedia Clarice Lispector	O que a Wikipédia fala sobre Clarice Lispector?
+wikipedia aurora boreal	Procura aurora boreal na Wikipédia
+wikipedia Pantanal	Busca na Wikipédia sobre Pantanal
+wikipedia Chiquinha Gonzaga	Quero ver Chiquinha Gonzaga na Wikipédia
+wikipedia tardígrado	Tem algo sobre tardígrado na Wikipédia?
+wikipedia Guerra de Canudos	Dá uma olhada na Wikipédia sobre Guerra de Canudos
+artigos diabetes	Procura artigos sobre diabetes
+artigos aprendizado de máquina	Preciso de artigos científicos sobre aprendizado de máquina
+artigos corais	Busca uns artigos sobre corais
+artigos ansiedade em adolescentes	Me arruma artigos sobre ansiedade em adolescentes
+artigos exoplanetas	Quero artigos recentes sobre exoplanetas
+artigos hidrogênio verde	Encontra artigos científicos de hidrogênio verde
+cve CVE-2017-0144	Explica a falha CVE-2017-0144
+cve CVE-2021-34527	O que é CVE-2021-34527?
+cve CVE-2024-38063	Consulta CVE-2024-38063 aí
+cve CVE-2014-0160	Quero saber da vulnerabilidade CVE-2014-0160
+cve CVE-2023-38831	A CVE-2023-38831 é grave?
+cve CVE-2016-5195	Me dá os detalhes da CVE-2016-5195
+ler https://revista.exemplo.org/luz	Lê a matéria https://revista.exemplo.org/luz
+ler https://www.exemplo.org/edital	Lê esse link https://www.exemplo.org/edital
+ler https://livro.exemplo.org/cap3	Preciso que você leia a página https://livro.exemplo.org/cap3
+ler https://ciencia.exemplo.org/b2	Pode ler esse site? https://ciencia.exemplo.org/b2
+ler https://aula.exemplo.org/som	Abre e lê https://aula.exemplo.org/som
+ler https://receita.exemplo.org/pao	Me lê o que tem em https://receita.exemplo.org/pao
+checar link https://banco.exemplo.net/atualize	Esse link é verdadeiro? https://banco.exemplo.net/atualize
+checar link https://brinde.exemplo.net/t5	Vê se esse link é perigoso https://brinde.exemplo.net/t5
+checar link https://vaga.exemplo.net/rh	Tenho medo desse link, checa aí: https://vaga.exemplo.net/rh
+checar link https://boleto.exemplo.net/2v	O link https://boleto.exemplo.net/2v é seguro?
+checar link https://entrega.exemplo.net/s	Chegou por SMS, é golpe? https://entrega.exemplo.net/s
+checar link https://promo.exemplo.net/tv	Posso clicar nesse link? https://promo.exemplo.net/tv
+conferir arquivo recibo.pdf	Checa o arquivo recibo.pdf
+conferir arquivo driver.exe	Esse arquivo driver.exe tem vírus?
+conferir arquivo fatura.pdf	Vê se o arquivo fatura.pdf é seguro
+conferir arquivo musicas.zip	Verifica o arquivo musicas.zip por favor
+conferir arquivo edital.docx	Dá pra abrir o arquivo edital.docx tranquilo?
+conferir arquivo foto9.jpg	Analisa o arquivo foto9.jpg que me mandaram
+criar nota mercado	Cria uma nota chamada mercado
+criar nota aniversário da Lu	Faz uma nota com o nome aniversário da Lu
+criar nota dúvidas de química	Preciso de uma nota chamada dúvidas de química
+criar nota consertos da casa	Cria pra mim uma nota chamada consertos da casa
+criar nota séries	Nova nota chamada séries
+criar nota ideias para o vídeo	Cria a nota ideias para o vídeo
+buscar experiencia webcam	Procura nas experiências sobre webcam
+buscar experiencia Python	Vê as experiências sobre Python
+buscar experiencia tela preta	Já aconteceu tela preta antes? Busca nas experiências
+buscar experiencia impressora	O que tem nas suas experiências sobre impressora?
+buscar experiencia pendrive	Busca experiências com pendrive
+buscar experiencia microfone mudo	Procura uma experiência sobre microfone mudo

@@ -1,0 +1,29 @@
+{
+ "pesos": {
+  "cob": 0.9415,
+  "cob_texto": 1.6802,
+  "dois": 2.6626,
+  "frase": 3.0236,
+  "frase_1a": 0.5824,
+  "frase_dif": 3.0236,
+  "junto": 1.2289,
+  "nomes": 1.7687,
+  "nomes_frase": -0.1215,
+  "perto": 1.336,
+  "primeiro": 0.686,
+  "so_aqui": -0.0693,
+  "texto": 2.1764,
+  "texto_dif": 2.1764,
+  "vizinha": 0.8581
+ },
+ "certeza": {
+  "cob": 0.6804,
+  "cob_texto": -0.7932,
+  "frase": 1.6937,
+  "junto": -1.1154,
+  "nomes": -0.2871,
+  "parte": 1.1517,
+  "parte2": 3.5308,
+  "um": -3.7236
+ }
+}

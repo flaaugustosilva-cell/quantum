@@ -1,0 +1,19 @@
+candidato 6ea56eb414b7
+puro          candidato  acerto  83.4  erro   3.8  não sei  12.8  indevidos  3.8  notas indevidas 0  (n=1800)
+  confere com avaliar.py: True
+puro          v114       acerto  78.6  erro   3.9  não sei  17.6  indevidos  3.9  notas indevidas 0  (n=1800)
+puro          v111       acerto  75.2  erro   6.3  não sei  18.6  indevidos  6.3  notas indevidas 0  (n=1800)
+puro          busca      acerto  61.1  erro  38.9  não sei   0.0  indevidos 38.9  notas indevidas 7  (n=1800)
+puro          regras     acerto  94.9  erro   5.1  não sei   0.0  indevidos  5.1  notas indevidas 13  (n=1800)
+ensinada      candidato  acerto  83.3  erro   3.8  não sei  12.8  indevidos  3.8  notas indevidas 0  (n=1800)
+  confere com avaliar.py: True
+ensinada      v114       acerto  71.4  erro   6.8  não sei  21.8  indevidos  6.8  notas indevidas 0  (n=1800)
+ensinada      v111       acerto  68.5  erro   8.6  não sei  22.9  indevidos  8.6  notas indevidas 0  (n=1800)
+ensinada      busca      acerto  51.3  erro  48.7  não sei   0.0  indevidos 48.7  notas indevidas 4  (n=1800)
+ensinada      regras     acerto  85.7  erro  14.3  não sei   0.0  indevidos 14.3  notas indevidas 13  (n=1800)
+nova          candidato  acerto  79.9  erro   5.3  não sei  14.8  indevidos  5.3  notas indevidas 0  (n=1800)
+  confere com avaliar.py: True
+nova          v114       acerto  75.3  erro   4.8  não sei  19.9  indevidos  4.8  notas indevidas 0  (n=1800)
+nova          v111       acerto  70.8  erro   6.1  não sei  23.1  indevidos  6.1  notas indevidas 0  (n=1800)
+nova          busca      acerto  51.9  erro  48.1  não sei   0.0  indevidos 48.1  notas indevidas 4  (n=1800)
+nova          regras     acerto  92.4  erro   7.6  não sei   0.0  indevidos  7.6  notas indevidas 13  (n=1800)

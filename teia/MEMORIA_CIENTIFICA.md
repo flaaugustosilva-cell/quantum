@@ -116,3 +116,37 @@ v111 (Era II): a TEIA lê um pedido em português e diz o comando do QUANTUM, co
 v112 (Era II): a TEIA responde perguntas sobre o próprio QUANTUM ("como faço para…", "para que serve…") com o que digitar e o que o comando faz, copiados do manual, ou dizendo que não há comando. Negativa nos dois candidatos (meta 91,7%). O 2º acertou 85,7% sem nenhuma resposta errada em 1.080, mas a busca da pergunta mais parecida acertou 100%, porque o teste ficou perto demais do treino. O 1º errou 2,7% ao achar o verbo "ler" como nome de comando. Lição: separar palavras de moldura das de conteúdo e medir a distância do teste ao treino antes de rodar. [Relatório](auditoria112/RELATORIO.md).
 
 v114 (Era II): a TEIA aprende do treino as palavras gerais (as que aparecem com 5 ou mais comandos, como "por favor") e as ignora ao ler um pedido. Aprovada: com cortesias novas, +12,6 pontos de utilidade sobre a v111 e 0,6% de comandos indevidos (v111: 2,5%); sem cortesia, igual à v111 e com menos erro. Ainda diz "não sei" em 21% dos pedidos, por palavras nunca vistas perto do argumento. 34 KB, 0,16 ms. [Relatório](auditoria114/RELATORIO.md).
+
+v115 (Era II): palavras neutras aprendidas por contraste, forma do argumento, marca do comando e argumento novo. Negativa: utilidade maior que a da v114 nas três condições (+4,9, +14,8 e +4,1 pontos), mas 3,8% de comandos indevidos (limite 1%), quase todos em conversas com armadilha. Lição: frases escritas à mão pelo autor ensinam pouco. [Encerramento](auditoria115/ENCERRAMENTO.md).
+
+v116 (Era II, fase VII): primeira prova com texto de pessoas (MASSIVE pt-PT, CC BY 4.0) e com teste que o autor não escreveu. Entre seis estruturas sem tokens, venceu a de pesos corrigidos com folga; um ciclo autônomo escolheu os traços (palavras e começos de 5 letras). Aprovada: 82,8% em 60 intenções (TEIA anterior 45,3%; XLM-R Base publicado 86,7%), 230 KB, 5 MB de memória e 0,06 ms. [Relatório](auditoria116/RELATORIO.md).
+
+v117 (Era II, fase VII): a estrutura da v116, palavra por palavra, tira os detalhes do pedido (54 tipos). Aprovada: F1 de 72,5 no teste oficial (dicionário 47,5; XLM-R Base publicado 73,3) e 59,6% dos pedidos inteiros certos; 1,4 MB, 43 MB de memória, 0,5 ms. Quando diz ter certeza ainda erra 16,1% das leituras inteiras: serve para sugerir, não para agir. [Relatório](auditoria117/RELATORIO.md).
+
+v118 (Era II): a TEIA aprende usando. Corrige os pesos na hora e, a cada 300 correções, treina de novo com o que sabia, as correções e as respostas certas de que tinha certeza, trocando só se não piorar numa conferência separada. Aprovada em português e em espanhol: de 54,6% para 77,8% (teto 79,5%), 10 intenções novas aprendidas e as antigas melhores. Lição: estudar só os erros piora os casos comuns. Pessoa simulada. [Relatório](auditoria118/RELATORIO.md).
+
+v119 (Era II): escreve um pedido a partir da intenção e dos detalhes, escolhendo entre moldes de pessoas o mais típico, fluente e bem entendido. Negativa por um portão: 100% de fidelidade em 11.896 frases e 90% a 95% entendidas por um juiz independente, mas no francês 30,1% traziam palavra particular que ninguém pediu (limite 25%). O 1º candidato perdia um de dois detalhes do mesmo tipo. Lição: ler as frases achou um defeito que nenhuma medida pegava; falta concordância ("em china"). [Relatório](auditoria119/RELATORIO.md).
+
+v120 (Era II): tipo da mensagem (perguntar, trabalho, criar, mudar, seguir, contar) em 787 frases do Flavio, que não ficam no repositório. Primeiro candidato reprovado por um portão: 75,0% (receita da v116 66,9%, regra à mão 65,3%), mas a vantagem de 4,7 pontos sobre o Bayes não ficou provada (−0,4 a 10,6). Lição: com poucas frases, a forma como a frase abre vale muito e uma prova de 236 frases só enxerga diferenças acima de uns 5 pontos. Rótulos do Claude. [Relatório](auditoria120/RELATORIO.md).
+
+v120, segundo candidato: aprovado nos seis portões com frases novas (mensagens do Flavio ao Gemini): 76,9% em 458, contra 69,9% do Bayes (+7,0; 3,1 a 10,7) e 69,7% da receita da v116; média por tipo 70,2%. Treino com 1.283 frases em 17 s, 130 KB. Lição: mais frases dele renderam mais que traços novos; o que foi aprendido do MASSIVE não ajudou aqui. Ponto fraco: pergunta sobre o projeto (20 de 43). [Relatório](auditoria120/RELATORIO.md).
+
+v122 (Era II): a TEIA estudou 27 textos do Flavio (4.575 frases) e fez a M01.U01. Negativa: 6 de 15 itens (acaso 6), diagnóstico 8 de 16 antes e depois, 5 erros em 10 respostas dadas com certeza. Lição: associação de palavras aprende o assunto (55% em escolher a frase seguinte; acaso 33%), mas não o conceito, e a aula usa de propósito alternativas com as mesmas palavras. Falta aprender conceito por definição e exemplos. [Relatório](auditoria122/RELATORIO.md).
+
+v123 (Era II): gramática pelo final das palavras (textos da internet) + ideia percebido/concluído + pedido da pergunta. Aprovada nas questões fechadas da M01.U01: 23 de 24 inéditas, 11 de 15 atuais, 40 KB, 4 ms. Lição: 384 frases marcadas ensinaram mais que 4.575 frases soltas (v122) e que 50 mil avaliações da internet; e exercício escrito por quem conhece a unidade fica parecido com a prova: é preciso medir sem os parecidos (21 de 24). [Relatório](auditoria123/RELATORIO.md).
+
+v121 (Era II): cada sugestão ganha uma nota contra o português comum. Aprovada: 163 para 9 sugestões sem motivo em 1.716 frases reais. Lição: medir em conversa de verdade mostra falhas que frases escritas para o teste escondem.
+
+v124 e v125 (Era II): resposta escrita de três partes em relatos reais de loja. Negativas por um portão (70,9% e 74,4%; regra simples 58,1%). Lição: separar o percebido do concluído se aprende com poucos exemplos (95%); sugerir outra causa exige conhecimento do mundo, e 74 causas escritas à mão não bastam.
+
+Revisão externa da v123: uma regra de palavras montada depois quase empata na prova A. No teste que quebra a pista, a v123 fez 30 de 40 e a regra 8. Lição: toda prova precisa de itens em que a pista fácil dá a resposta errada.
+
+v127 (Era II): treinar com conversa de verdade junto dos pedidos sobe de 64 para 85 acertos em 114, quase sem sugestão à toa. Negativa: o limite do argumento ("logo", "agora", "pra mim") continua frágil. Lição: medir comando e argumento separados.
+
+v126 (Era II): contar palavras que andam juntas em 300 mil histórias dá até 58% no COPA em pt-BR. Negativa, prova guardada. Lição: coocorrência mostra assunto, não causa; faltam exemplos que digam também o que não é a causa.
+
+v128 (Era II): classe das palavras aprendida de textos anotados e leitura por oração acertam o assunto do pedido. Negativa por dois portões: uma expressão nunca vista ("assim que der") causou 35 de 46 erros. Lição: cortesias inventadas pelo Claude não acabam; é preciso ouvir pedidos reais.
+
+v129 (Era II): guardar cada exercício corrigido e responder por semelhança dá memória quase perfeita e pouca transferência (57% em exercícios novos). Negativa. Lição: num par com um detalhe trocado, semelhança de palavras não vê a relação que mudou, e mais exercícios iguais não ajudam; falta ler a situação como fatos.
+
+v130 (Era II): ler a situação como fatos (de um grupo, do outro, de todos) ensina "uma coisa muda só?" com poucos exemplos: 61 de 80 contra 52 das palavras. Com quase o dobro de exemplos do mesmo autor, as palavras alcançam (62 contra 63). Negativa. Lição: treino e prova do mesmo autor medem também o estilo; a prova precisa de outro autor.

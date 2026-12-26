@@ -2,6 +2,7 @@
 
 import ast
 import re
+import time
 import unittest
 from unittest.mock import patch
 
@@ -178,6 +179,14 @@ class NucleoEco:
         return True
 
 
+class NucleoDevagar(NucleoEco):
+    """Demora um pouco: com o eco imediato, o pedido podia acabar antes de o teste olhar o menu."""
+
+    def processar(self, texto):
+        time.sleep(0.3)
+        return super().processar(texto)
+
+
 class NucleoFonte(NucleoEco):
     def processar(self, texto):
         self.caixa["resposta"] = self.canal.perguntar("Pergunta sobre a fonte (até 300 caracteres; Enter para resumo): ")
@@ -231,7 +240,8 @@ class TestNaJanela(unittest.TestCase):
                 w.enviar.invoke()
                 esperar_ate(lambda: len(registro["caixa"]["pedidos"]) == 2, w.raiz.destroy)
 
-            esperar_ate(lambda: self.botao_livre(w), iniciar)
+            # No Windows, a janela só tem medidas depois de desenhada.
+            esperar_ate(lambda: self.botao_livre(w) and w.parar.winfo_height() > 1, iniciar)
 
         registro = self.rodar(roteiro, NucleoEco)
         self.assertEqual(registro["caixa"]["pedidos"], ["pesquisar buracos negros", "parar"])
@@ -251,7 +261,7 @@ class TestNaJanela(unittest.TestCase):
 
             esperar_ate(lambda: self.botao_livre(w), iniciar)
 
-        registro = self.rodar(roteiro, NucleoEco)
+        registro = self.rodar(roteiro, NucleoDevagar)
         self.assertEqual(registro["caixa"]["pedidos"], ["sistema"])
         self.assertEqual(registro["durante"], "disabled")
         self.assertEqual(registro["titulos"], [titulo for titulo, _ in B.MENU])

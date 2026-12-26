@@ -152,6 +152,6 @@
     "papeis_conversa.py": "af8f7ede898fd216cf9c4b67334a23b5f4d3fd5aacad0df60be2b16cbd00a39e",
     "tests/test_item16_papeis.py": "839147a27f6e4be2e69aa020578bbfe541c8aef23ac351ee2207d633747712b4",
     "botoes_janela.py": "616ba0a15c17a5716eeed893a69031bed6d7156336de500a637884b132f37ff4",
-    "tests/test_botoes_janela.py": "99ad08ba16ca669eb139429e0e2d3dfe6aec5444260a1aa7713f1120be621768"
+    "tests/test_botoes_janela.py": "a832b6cb129e8c910af8cffc61ab9fc88d67dcf2647ef3423bc2a39f229ba6ce"
   }
 }

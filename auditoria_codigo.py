@@ -717,6 +717,28 @@ _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buf
 _WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT", "MSG", "SIZE"})
 
 
+# Exceção FECHADA (26/12/2026; sim do Flavio ao botão "Estudar"): `os.startfile` só em `abrir_estudar.py`, que precisa
+# ser exatamente isto (fora o texto de abertura): um endereço fixo, sem argumento e sem mais nada no arquivo.
+_ABRIR_ESTUDAR = """
+import os
+def abrir():
+    \"\"\"True se o Windows aceitou abrir o endereço.\"\"\"
+    try:
+        os.startfile("https://flaaugustosilva-cell.github.io/universidade-pessoal-app/")
+        return True
+    except (AttributeError, OSError):
+        return False
+"""
+
+
+def _so_abre_o_estudar(texto):
+    """True só se o código do arquivo é o de `_ABRIR_ESTUDAR`, sem uma vírgula a mais."""
+    arvore = _arvore(texto)
+    if ast.get_docstring(arvore) is not None:
+        arvore.body = arvore.body[1:]
+    return ast.dump(arvore) == ast.dump(_arvore(_ABRIR_ESTUDAR))
+
+
 def _so_ctypes_estreito(texto, memoria, relativo):
     """True só se o arquivo usa `ctypes` do jeito estreito permitido (ver _CTYPES_PERMITIDO).
 
@@ -1565,6 +1587,8 @@ def auditar(raiz=None):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa multiprocessing"]
                     if relativo in _CTYPES_PERMITIDO and _so_ctypes_estreito(texto, memoria_da_arvore, relativo):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa ctypes"]
+                    if relativo == "abrir_estudar.py" and _so_abre_o_estudar(texto):
+                        achados_r1 = [a for a in achados_r1 if a[1] != "usa os.startfile"]
                     if _eh_da_teia(relativo):
                         if achados_r1:
                             teia["arquivos"].append(_limpo(relativo))

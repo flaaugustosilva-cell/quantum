@@ -12,10 +12,10 @@
   "escopo": "treinar sozinha com português natural: textos públicos de licença livre, só em teia/, nada no QUANTUM nem no main",
   "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
  },
- "versao_concluida": 121,
+ "versao_concluida": 132,
  "proxima_versao": null,
- "fase": "lote v117 a v121 encerrado",
- "status": "v121 aprovada: sugestões sem motivo de 163 para 9 em 1.716 frases reais; v123 portões cumpridos, entendimento não demonstrado; v124 e v125 (resposta escrita) reprovadas por um portão: frente parada; v127 e v126 (24/12/2026) negativas: frente parada; v128 (24/12/2026) reprovada; v129 (25/12/2026, aprender fazendo as atividades) reprovada: decora, não generaliza; v130 (25/12/2026, fatos da unidade 5) reprovada nas 2 tentativas, com sinal de aprendizagem: treino parado até haver pedidos reais",
+ "fase": "lote v131 e v132 encerrado",
+ "status": "v131 e v132 (26/12/2026, responder com o texto e a fonte) aprovadas na 1ª tentativa; v121 já no QUANTUM; pedidos (v127, v128) e aulas (v129, v130) negativas",
  "candidatos_usados": 1,
  "protocolo": {
   "caminho": "auditoria121/PROTOCOLO.md",
@@ -27,12 +27,12 @@
   "sha256": "65a1d3ebec3483194d339ae61eb0279d0dcff2bf6f263916a3781ab30756af23"
  },
  "portao_tecnico": "aprovado",
- "portao_cientifico": "aprovado nos seis portões",
+ "portao_cientifico": "aprovado",
  "testes_nativos_aprovados": 473,
  "testes_python_aprovados": 467,
  "testes_python_ignorados": 6,
- "ultimo_relatorio": "auditoria121/RELATORIO.md",
- "proxima_acao": "levar a v121 ao QUANTUM (autorizado em 24/12/2026, espera o PR 22) e colher pedidos reais; versão nova só com nova autorização",
+ "ultimo_relatorio": "auditoria132/RELATORIO.md",
+ "proxima_acao": "esperar a escolha do Flavio: v133 (perguntas de aula) e ligação da resposta com fonte no QUANTUM",
  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
  "versoes_anteriores": {
   "101": {

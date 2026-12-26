@@ -73,9 +73,10 @@ final class Mexer {
     private static final Pattern NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "(?:(?:no|na|dentro\\s+d[oa])\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?(\\S.{0,40}?)(?:\\s*[,:]\\s*|\\s+)"
             + "|(?:abra|abrir|abre|entre|entrar|entra|v[aá]|vai|ir)\\s+(?:(?:em|no|na|ao|(?:para|pra)\\s+[oa]|pro)\\s+)?" + APP + "(\\S.{0,40}?)(?:\\s*,\\s*(?:e\\s+)?|\\s+e\\s+|\\s+(?=(?:pesquise|procure|busque|digite|escreva)\\s))(?:(?:depois|a[ií]|l[aá])\\s+)?)((?:" + INICIO + "|" + PESQUISE + ").*)$", Pattern.DOTALL);
     private static final Pattern TOQUE_NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "(" + TOQUE + "\\s+.+?)\\s+(?:no|na|dentro\\s+d[oa])\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?([^\\s,]+(?:\\s[^\\s,]+){0,2})$");
+    private static final String CONHECIDOS = "(?:youtube(?:\\s+music)?|spotify|deezer|netflix|prime\\s+video|disney\\+?|instagram|facebook|messenger|tik\\s?tok|pinterest|twitter|reddit|discord|linkedin|telegram|whats\\s?app(?:\\s+business)?|zap|gmail|google\\s+(?:maps|fotos|keep))";
     /** "Pesquise física quântica no YouTube". Só com apps conhecidos: "hotéis na Bahia" continua sendo pesquisa na internet. */
-    private static final Pattern PESQUISE_NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "((?:" + PESQUISE + "|(?:digite|digitar|digita)(?=\\s))\\s*.+?)\\s+(?:no|na)\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?"
-            + "(youtube(?:\\s+music)?|spotify|deezer|netflix|prime\\s+video|disney\\+?|instagram|facebook|tik\\s?tok|pinterest|twitter|reddit|telegram|whats\\s?app|google\\s+(?:maps|fotos|keep))$");
+    private static final Pattern PESQUISE_NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "((?:" + PESQUISE + "|(?:digite|digitar|digita|escreva|escrever|escreve)(?=\\s))\\s*.+?)\\s+(?:no|na)\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?"
+            + "(" + CONHECIDOS + ")$");
     private static final Pattern ENTRE = Pattern.compile("(?iu)(?:\\s*[,;]\\s*(?:e\\s+)?(?:(?:depois|em\\s+seguida|ent[aã]o)\\s+)?|\\s+e\\s+(?:(?:depois|em\\s+seguida|ent[aã]o)\\s+)?|\\s+(?:depois|em\\s+seguida)\\s+)(?=" + INICIO + ")");
     private static final Pattern ASPAS = Pattern.compile("[\"“”]([^\"“”]+)[\"“”]");
     private static final Pattern TOCAR = Pattern.compile("(?iu)^" + TOQUE + "\\s+(?:(?:em|no|na|nos|nas|o|a)\\s+)?(?:(?:o|a)\\s+)?(?:(?:bot[aã]o|aba|op[cç][aã]o|item)\\s+(?:d[eoa]\\s+)?)?(.+)$");
@@ -83,14 +84,36 @@ final class Mexer {
     /** Marca, dentro da frase, o lugar de um trecho entre aspas. */
     private static final char MARCA = '\uE000';
 
-    /** {app, passos} ou null se a frase não é um pedido para mexer num app. */
+    private static final Pattern ESCREVA = Pattern.compile("(?iu)(?:^|\\s)(?:digite|digita|escreva|escreve)\\s");
+
+    /** {app, passos} ou null se a frase não é um pedido para mexer num app. A interrogação só faz parte do pedido quando é do texto a escrever. */
     static String[] entender(String bruto) {
-        if (bruto.endsWith("?")) return null;
+        String[] r = forma(bruto);
+        return r == null || bruto.endsWith("?") && !(ESCREVA.matcher(r[1]).find() && conhecido(r[0])) ? null : r;
+    }
+
+    /** O app, se a frase tem a forma de um pedido para mexer nele mas termina em pergunta: não dá para saber qual dos dois é. */
+    static String duvida(String bruto) {
+        String[] r = bruto.endsWith("?") ? forma(bruto) : null;
+        // "Na Bahia, volta a chover amanhã?" tem a mesma forma: só com app conhecido há dúvida.
+        return r == null || !conhecido(r[0]) ? null : r[0];
+    }
+
+    private static boolean conhecido(String app) { return app.trim().matches("(?iu)" + CONHECIDOS); }
+
+    /** Manda escrever num app, conhecido ou não. Na voz, uma frase assim não vai direto para a IA nem para o treino. */
+    static boolean mandaEscrever(String bruto) {
+        String[] r = forma(bruto);
+        return r != null && ESCREVA.matcher(r[1]).find();
+    }
+
+    private static String[] forma(String bruto) {
         Matcher m = NO_APP.matcher(bruto);
         if (m.find()) return new String[] {m.group(1) != null ? m.group(1) : m.group(2), m.group(3)};
-        String semFim = bruto.replaceAll("[.!\\s]+$", "");
+        String semFim = bruto.replaceAll("[.!?\\s]+$", "");
         m = PESQUISE_NO_APP.matcher(semFim);
-        if (m.find()) return new String[] {m.group(2), m.group(1)};
+        // "Digite você já chegou no WhatsApp?": a interrogação volta para o recado.
+        if (m.find()) return new String[] {m.group(2), m.group(1) + (bruto.endsWith("?") ? "?" : "")};
         m = TOQUE_NO_APP.matcher(semFim);
         return m.find() ? new String[] {m.group(2), m.group(1)} : null;
     }
@@ -169,6 +192,13 @@ final class Mexer {
     private static final Pattern CAIXA = Pattern.compile("^(?:total|subtotal|frete|pagar|pague|comprar|compre|finalizar|assinar|assine|valor)\\b");
     private static final Pattern PACOTE_PROIBIDO = Pattern.compile("(?i)^android$|settings|securitycenter|safecenter|systemmanager|devicesecurity|packageinstaller|permissioncontroller|systemui|launcher|keychain|certinstaller|\\.gms$|vending|store|market|shop|loja|samsungapps|\\.dialer|\\.telecom|\\.incallui|\\.phone$"
             + "|mercadoli|amazon|aliexpress|shein|temu|magalu|magazineluiza|casasbahia|americanas|olx|enjoei|ifood|rappi|ubercab|\\.eats|\\.taxis$|taxis99|booking|airbnb|decolar|binance|coin|invest|corretora|rico\\.|clear\\.|serasa|govbr|\\.gov\\.|cartao|credit|\\.pay|pay(?:\\.|$)|money|transferwise|revolut|infinitepay|protonpass|nordpass|enpass|samsungpass|roboform|aegis|twofas|otp|passwordmanager|\\.vault");
+
+    /** Título de tela de pagamento: sozinho, já basta. */
+    private static final Pattern TITULO_DE_PAGAMENTO = Pattern.compile("(?:(?:o |seu |novo |fazer |tela de )?pagamentos?|payments?|check ?out|pagar(?: agora| conta| contas| boleto)?|pay now|area pix|(?:meu |seu )?carrinho(?: de compras)?|(?:finalizar|concluir|revisar) (?:compra|pedido))");
+    /** Num rótulo curto, cada uma destas é um sinal: com preço ou botão de seguir, uma basta; sem isso, valem duas diferentes, se uma for o rótulo inteiro. */
+    private static final Pattern SINAL_DE_PAGAMENTO = Pattern.compile("\\b(pagamento|payment|pix|boleto|fatura|credito|debito|cartao|cartoes|transferencia|transferir|parcela|saldo|comprar)s?\\b");
+    private static final Pattern ROTULO_DE_PAGAMENTO = Pattern.compile("pix|boletos?|faturas?|cartao|cartoes|(?:cartao |cartoes )?(?:de )?(?:credito|debito)|transferencias?|transferir|parcelas?|saldo|comprar");
+    private static final Pattern SEGUIR = Pattern.compile("(?:confirmar?|confirme|continuar|concluir|finalizar|autorizar|avancar|proximo|prosseguir|ok|sim|next|confirm|continue|submit)");
 
     /** Por que este app fica sempre fora, ou null. */
     static String motivoDoApp(Context c, String pacote, String nome) {
@@ -295,23 +325,45 @@ final class Mexer {
         String inclui = "";
         /** Tudo o que identifica o alvo e a tela: se mudar entre o cartão e o "Fazer", nada é feito. */
         String marca = "";
+        /** A mesma identificação sem o lugar na tela: abrir o teclado empurra o campo, mas não troca a conversa. */
+        String quem = "";
+        /** O que está escrito no alto da tela, para o cartão dizer onde o texto vai entrar. */
+        String onde = "";
         String erro;
         /** Esperar a tela carregar não resolve este erro. */
         boolean certo;
     }
 
     /** O motivo para não agir nesta tela, ou null. Vale para qualquer app, mesmo liberado. */
-    static String motivoDaTela(Leitura l) {
-        if (l.senha) return "há um campo de senha, código ou pagamento nesta tela";
-        if (l.pagina) return "há uma página da internet aberta dentro do app, e nela pode haver um banco ou uma loja";
-        boolean preco = false, caixa = false;
-        for (AccessibilityNodeInfo n : l.visiveis) {
+    static String motivoDaTela(Leitura l) { return motivoDaTela(List.of(l)); }
+
+    /** Todas as janelas do app juntas: o botão pode estar num diálogo e o sinal de pagamento, na tela de trás. */
+    static String motivoDaTela(List<Leitura> janelas) {
+        List<AccessibilityNodeInfo> visiveis = new ArrayList<>();
+        for (Leitura l : janelas) {
+            if (l.senha) return "há um campo de senha, código ou pagamento nesta tela";
+            if (l.pagina) return "há uma página da internet aberta dentro do app, e nela pode haver um banco ou uma loja";
+            visiveis.addAll(l.visiveis);
+        }
+        boolean preco = false, caixa = false, seguir = false, enviar = false, rotulo = false;
+        Set<String> sinais = new TreeSet<>();
+        for (AccessibilityNodeInfo n : visiveis) {
             String bruto = tudo(n), t = Interprete.normalizar(bruto);
             if (TELA_PROIBIDA.matcher(t).find() || t.length() <= 45 && RUBRICA_PROIBIDA.matcher(t).find()) return "esta tela parece ser de pagamento, compra, senha ou código";
             preco |= bruto.contains("R$");
             caixa |= CAIXA.matcher(t).find();
+            // O título, a opção e o botão costumam vir em pedaços separados: a conta é da tela inteira.
+            for (String x : new String[] {Interprete.normalizar(texto(n.getText())), Interprete.normalizar(texto(n.getContentDescription()))}) {
+                if (TITULO_DE_PAGAMENTO.matcher(x).matches()) return "esta tela parece ser de pagamento ou compra";
+                seguir |= SEGUIR.matcher(x).matches();
+                // Numa conversa sempre há "Enviar", e alguém pode ter escrito "manda o pix".
+                enviar |= x.equals("enviar");
+                rotulo |= ROTULO_DE_PAGAMENTO.matcher(x).matches();
+                Matcher m = SINAL_DE_PAGAMENTO.matcher(x);
+                if (x.length() <= 30) while (m.find()) sinais.add(m.group(1));
+            }
         }
-        return preco && caixa ? "esta tela parece ser de pagamento ou compra" : null;
+        return preco && caixa || rotulo && (sinais.size() > 1 || enviar) || !sinais.isEmpty() && (preco || seguir) ? "esta tela parece ser de pagamento ou compra" : null;
     }
 
     private static String texto(CharSequence t) { return t == null ? "" : t.toString().trim(); }
@@ -345,8 +397,34 @@ final class Mexer {
         return s.toString();
     }
 
-    /** Relógios e contadores andam sozinhos: os números não contam como mudança em volta do alvo. */
-    private static String semNumeros(String t) { return t.replaceAll("\\d+", "#"); }
+    private static final String HORARIO = "\\d{1,2}:\\d{2}(?::\\d{2})?";
+    private static final String DURACAO = "\\d+ ?(?:%|s|seg|min|h|segundos?|minutos?|horas?)(?:,? (?:e )?\\d+ ?(?:s|seg|min|segundos?|minutos?))*";
+    private static final String TEMPO = "\\d+ ?(?:s|seg|min|h|segundos?|minutos?|horas?|dias?|semanas?|meses|m[eê]s|anos?)";
+    private static final Pattern ANDA_SOZINHO = Pattern.compile("(?iu)-?" + HORARIO + "(?:\\s*(?:/|-|de)\\s*" + HORARIO + ")?|" + DURACAO + "(?:\\s+de\\s+" + DURACAO + ")?|(?:gravando|ao vivo|dura[cç][aã]o|visto por [uú]ltimo(?: [aàh]s| hoje [aàh]s)?):?\\s*" + HORARIO
+            // "100 dias" sozinho pode ser o nome de um grupo.
+            + "|h[aá] " + TEMPO + "|" + TEMPO + " atr[aá]s"
+            + "|[\\d.,]+\\s?(?:mil|mi|k|m)?\\s?(?:de )?(?:visualiza[cç](?:[aã]o|[oõ]es)|curtidas?|coment[aá]rios?|seguidores|inscritos|(?:novas )?(?:mensage(?:m|ns)|notifica[cç](?:[aã]o|[oõ]es))(?: (?:novas?|n[aã]o lidas?))?|n[aã]o lidas?|online|pessoas online|views|likes)");
+
+    /** Relógios e contadores andam sozinhos e não contam como mudança. Só vale para o texto que é inteiro um deles: o número de "Turma 1" diz qual é a conversa. */
+    private static String semContador(String t) { return ANDA_SOZINHO.matcher(t.trim()).matches() ? "#" : t; }
+
+    /** O texto em volta do alvo, menos o dele mesmo e o das listas que rolam: mensagem que chega não troca a conversa. Null se não deu para ver tudo. */
+    private static String emVoltaDoCampo(AccessibilityNodeInfo volta, AccessibilityNodeInfo campo) {
+        StringBuilder s = new StringBuilder();
+        java.util.ArrayDeque<AccessibilityNodeInfo> fila = new java.util.ArrayDeque<>(List.of(volta));
+        for (int n = 0; !fila.isEmpty(); n++) {
+            if (n >= MAX_NOS) return null;
+            AccessibilityNodeInfo no = fila.pop();
+            if (!no.isVisibleToUser() || no.isScrollable() || no.equals(campo)) continue;
+            if (!no.isEditable() && !tudo(no).isEmpty()) s.append(semContador(tudo(no))).append(" · ");
+            for (int i = no.getChildCount() - 1; i >= 0; i--) {
+                AccessibilityNodeInfo f = no.getChild(i);
+                if (f == null) return null;
+                fila.push(f);
+            }
+        }
+        return s.toString();
+    }
 
     /** O que está no alto da tela: em geral, o nome da conversa ou da página. */
     private static String topo(Leitura l) {
@@ -355,9 +433,17 @@ final class Mexer {
         StringBuilder s = new StringBuilder();
         for (AccessibilityNodeInfo n : l.visiveis) {
             n.getBoundsInScreen(b);
-            if (b.centerY() <= tela.top + tela.height() / 5) s.append(curto(tudo(n), 60)).append('|');
+            // Inteiro, sem cortar: o fim do nome pode ser a única diferença entre duas conversas.
+            if (b.centerY() <= tela.top + tela.height() / 5 && !n.isEditable()) s.append(semContador(tudo(n))).append('|');
         }
-        return semNumeros(s.toString());
+        return s.toString();
+    }
+
+    /** Os primeiros textos do alto da tela, para ele reconhecer a conversa no cartão. */
+    private static String onde(String topo) {
+        StringBuilder s = new StringBuilder();
+        for (String t : topo.split("\\|")) if (!t.isEmpty() && !t.equals("#") && s.length() < 60) s.append(s.length() == 0 ? "" : " · ").append(curto(t, 60));
+        return s.toString();
     }
 
     static Achado achar(Leitura l, Passo p) {
@@ -366,30 +452,34 @@ final class Mexer {
         else if (p.verbo == Verbo.DESCER || p.verbo == Verbo.SUBIR) rolavel(l.visiveis, p.verbo == Verbo.DESCER, r);
         else if (p.verbo != Verbo.VOLTAR) campo(l.visiveis, p, r);
         if (r.erro != null) return r;
-        String marca = l.raiz.getWindowId() + "|" + topo(l);
+        String topo = topo(l), marca = l.raiz.getWindowId() + "|" + topo;
+        boolean escreve = p.verbo == Verbo.DIGITAR || p.verbo == Verbo.CONFIRMAR;
         if (r.no != null) {
             android.graphics.Rect b = new android.graphics.Rect();
             r.no.getBoundsInScreen(b);
             String conteudo = p.verbo == Verbo.TOCAR ? dentro(r.no) : "";
             // A linha ou o cartão em volta: "Curtir" de um item não é o "Curtir" do outro.
             AccessibilityNodeInfo volta = r.no;
-            for (int i = 0; i < 3 && volta.getParent() != null && !volta.getParent().equals(l.raiz); i++) volta = volta.getParent();
-            String emVolta = p.verbo == Verbo.TOCAR ? dentro(volta) : "";
+            for (int i = 0; i < 3 && volta.getParent() != null && !volta.getParent().equals(l.raiz) && !(escreve && volta.getParent().isScrollable()); i++) volta = volta.getParent();
+            String emVolta = p.verbo == Verbo.TOCAR ? dentro(volta) : escreve ? emVoltaDoCampo(volta, r.no) : "";
             if (conteudo == null || emVolta == null) {
                 r.no = null;
                 r.erro = "a tela não parou de mudar";
                 return r;
             }
-            marca += "|" + r.no.getClassName() + "|" + r.no.getViewIdResourceName() + "|" + b.toShortString() + "|" + r.nome + "|" + conteudo + "|" + semNumeros(curto(emVolta, 2000))
-                    + (p.verbo == Verbo.DIGITAR || p.verbo == Verbo.CONFIRMAR ? "|" + texto(r.no.getText()) : "");
+            StringBuilder perto = new StringBuilder();
+            for (String t : emVolta.split(" · ")) perto.append(semContador(t)).append('·');
+            r.quem = marca + "|" + r.no.getClassName() + "|" + r.no.getViewIdResourceName() + "|" + r.nome + "|" + conteudo + "|" + perto + (escreve ? "|" + texto(r.no.getText()) : "");
+            marca = r.quem + "|" + b.toShortString();
+            if (escreve) r.onde = onde(topo);
             if (!Interprete.normalizar(conteudo).equals(Interprete.normalizar(r.nome))) r.inclui = curto(conteudo, 200);
-            String palavra = p.verbo == Verbo.TOCAR ? palavraProibida(r.nome, conteudo) : p.verbo == Verbo.DIGITAR || p.verbo == Verbo.CONFIRMAR ? palavraProibida(r.nome, p.texto, nomeDoCampo(r.no)) : null;
+            String palavra = p.verbo == Verbo.TOCAR ? palavraProibida(r.nome, conteudo) : escreve ? palavraProibida(r.nome, p.texto, nomeDoCampo(r.no)) : null;
             if (palavra != null) {
                 r.no = null;
                 r.certo = true;
                 r.erro = "esse lugar fala de «" + palavra + "». Senha, banco, pagamento e compra ficam com você";
             }
-        } else for (AccessibilityNodeInfo n : l.visiveis) marca = curto(marca + semNumeros(curto(tudo(n), 60)) + "|", 4000);
+        } else for (AccessibilityNodeInfo n : l.visiveis) marca = curto(marca + semContador(tudo(n)) + "|", 20_000);
         r.marca = marca;
         return r;
     }

@@ -85,6 +85,8 @@ public final class Interprete {
         if (n.matches("ajuda|o que voce (?:faz|pode fazer|sabe fazer)|comandos")) return Pedido.de(Tipo.AJUDA);
         String[] mexer = Mexer.entender(bruto);
         if (mexer != null) return Pedido.mexer(mexer[0], mexer[1]);
+        String duvida = Mexer.duvida(bruto);
+        if (duvida != null) return falta("Isso parece um pedido para eu mexer em \"" + duvida + "\". Se for, repita sem a interrogação. Se for uma pergunta para a IA, comece com \"o que\" ou \"como\". Nada foi enviado.");
         if (n.matches("(?:(?:ver|veja|mostr(?:ar?|e)|list(?:ar?|e)|quais(?: sao)?) )?(?:os )?(?:apps|aplicativos) (?:liberados|que voce pode mexer)|(?:em )?quais (?:apps|aplicativos) (?:voce pode mexer|estao liberados)")) return Pedido.liberar("", -1);
         Matcher lib = Pattern.compile("^(?:(?:liber(?:ar?|e)|autoriz(?:ar?|e)) (?:(?:o |a )?(?:app|aplicativo) (?:d[oae] )?(.+?)(?: (?:para|pra) (?:voce|o quantum)?(?: ?mexer)?)?|(?:o |a )?(.+?) (?:para|pra) (?:(?:voce|o quantum) )?mexer)"
                 + "|(bloque(?:ar?|ie)|tir(?:ar?|e)|remov(?:er?|a)) (?:o |a )?(?:(?:app|aplicativo) (?:d[oae] )?(.+?)(?: da lista)?|(.+?) da lista)(?: de apps(?: liberados)?)?)$").matcher(n);
@@ -235,7 +237,7 @@ public final class Interprete {
     /** "Preciso avisar a Ana" e "me ajuda a responder" são o mesmo pedido que "avisa" e "responde". */
     private static final String VONTADE = "(?:(?:eu|voce|quero|queria|preciso|precisava|vou|vamos|bora|gostaria(?: de)?|tenho que|tenho de|tem que|tem como|da para|da pra|daria para|daria pra|consegue|conseguiria|podia|pode|poderia"
             + "|que voce|sera que|nao posso|nao quero|nao deixa eu|deixa eu|me ajud(?:ar?|e) a|me ajud(?:ar?|e)|me faz|faz|um favor|por favor|por gentileza|bom dia|boa tarde|boa noite|olha|escuta|ei|oi|ola|ok|quantum|e|ai|ja|agora|entao|depois|tambem) )*";
-    private static final Pattern RECADO = Pattern.compile("^" + VONTADE + "(?:(?:respond|convid|adicion|acrescent|cancel|deposit|compartilh|encomend|mand|envi|avis|encaminh|guard|anot|memoriz|salv|lembr|esque|nao (?:se )?esque|apag|agend|marc|compr|notifi[cq]|telefon)\\w*"
+    private static final Pattern RECADO = Pattern.compile("^" + VONTADE + "(?:(?:respond|convid|adicion|acrescent|cancel|deposit|compartilh|encomend|mand|envi|avis|encaminh|guard|anot|memoriz|salv|lembr|esque|nao (?:se )?esque|apag|agend|marc|compr|notifi[cq]|telefon)\\w*|(?:digit(?:ar?|e)|clique|clica|aperte|aperta)\\b"
             + "|(?:inform(?:ar?|e|asse)|comuni(?:car?|que)|cham(?:ar?|e)|deix(?:ar?|e)(?! (?:mais|menos)\\b)|post(?:ar?|e)|publi(?:car?|que)|grav(?:ar?|e)|registr(?:ar?|e)|colo(?:car?|que)|inclu(?:ir?|a)|desmar(?:car?|que)|remar(?:car?|que)|reserv(?:ar?|e)|transf(?:ere|erir?|ira)|confirm(?:ar?|e)|pag(?:ar?|ue)"
             + "|(?:diz|diga)(?! (?:(?:para|pra) mim |ai )?(?:qual|quais|o que|quem|como|quanto|quando|onde|por que|uma?)\\b(?!.*\\b(?:para|pra|pro|ao|com) (?!mim|eu)))|dizer|dissesse|avisei|lig(?:ar?|ue)|procur\\w*|busc\\w*|busque)\\b(?! (?:de|do|da) )"
             + "|(?:faz |faca |fazer )?(?:uma? |[oa] )?(?:pix|pagamento|deposito|transferencia|pedido|post) (?:para|pra|pro|de \\d+|no|na|ao)\\b|fal(?:ar?|e) que\\b|expli(?:car?|que)\\b.*\\b(?:para|pra|pro|pros|pras|ao)\\b(?! (?:mim|eu|gente|crianca|que)\\b)"
@@ -243,10 +245,13 @@ public final class Interprete {
     /** Recado no meio da frase: "minha mãe pediu para falar pra Ana que...". Pergunta sobre como fazer não conta. */
     private static final Pattern RECADO_NO_MEIO = Pattern.compile("^(?!(?:como|por que|porque|o que|qual|quais|quem|quando|onde|quanto|me) ).*\\b(?:(?:(?:avis|lembr)\\w*|inform(?:ar?|e|asse)) |(?:diz|diga|fal|cont|expli|mand|ped|pec|respond)\\w* (?:para|pra|pro|ao|a) )(?!mim|eu )(?:\\w+ ){1,4}que\\b.*");
 
+    /** "Escreva no WhatsApp você já chegou", "no zap, manda oi": verbo de mandar e app de mensagem na mesma frase. */
+    private static final Pattern MENSAGEIRO = Pattern.compile("^(?!(?:como|por que|porque|o que|qual|quais|quem|quando|onde|quanto|da para|e possivel|posso) )(?=.*\\b(?:whats ?app|zap|telegram|messenger|instagram|sms)\\b).*\\b(?:escrev(?:a|e|er)|digit(?:ar?|e)|mand(?:ar?|e)|envi(?:ar?|e)|diga|diz|fala|fale|pergunt(?:ar?|e))\\b.*");
+
     /** Uma frase que não casou com nenhuma regra, mas parece recado, anotação ou ação. Na voz, ela não vai direto para a IA. */
     static boolean pareceAcao(String t) { 
         String n = semCortesia(t);
-        return RECADO.matcher(n).matches() || RECADO_NO_MEIO.matcher(n).matches();
+        return MENSAGEIRO.matcher(n).matches() || Mexer.mandaEscrever(t.trim()) || RECADO.matcher(n).matches() || RECADO_NO_MEIO.matcher(n).matches();
     }
 
     /** A frase normalizada, sem "quantum", "por favor" e parecidos nas pontas. */

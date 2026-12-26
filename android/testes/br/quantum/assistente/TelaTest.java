@@ -252,6 +252,7 @@ public class TelaTest {
     private static android.app.Notification conversa(String titulo, String texto, String grupo) {
         android.content.Context c = RuntimeEnvironment.getApplication();
         android.app.PendingIntent p = android.app.PendingIntent.getBroadcast(c, titulo.hashCode(), new Intent("x.RESPONDER").setPackage("com.exemplo").putExtra("para", titulo), android.app.PendingIntent.FLAG_MUTABLE);
+        shadowOf(p).setCreatorPackage("com.exemplo");
         android.app.Notification n = new android.app.Notification.Builder(c, "c").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(titulo).setContentText(texto)
                 .addAction(new android.app.Notification.Action.Builder(null, "Marcar como lida", p).build())
                 .addAction(new android.app.Notification.Action.Builder(null, "Responder", p).addRemoteInput(new android.app.RemoteInput.Builder("campo").build()).build()).build();
@@ -317,6 +318,47 @@ public class TelaTest {
             assertFalse(x, cartaoAberto());
             assertTrue(ultima(), ultima().contains("Não respondo essa por aqui"));
         }
+    }
+
+    /** Cada texto vira um botão com campo livre; "*" na frente marca o botão como resposta para o Android. */
+    private static android.app.Notification botoes(String titulo, String criador, String... nomes) {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        android.app.Notification.Builder b = new android.app.Notification.Builder(c, "c").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(titulo).setContentText("oi");
+        for (String x : nomes) {
+            android.app.PendingIntent p = android.app.PendingIntent.getBroadcast(c, (titulo + x).hashCode(), new Intent("x.RESPONDER").putExtra("para", x), android.app.PendingIntent.FLAG_MUTABLE);
+            shadowOf(p).setCreatorPackage(criador);
+            android.app.Notification.Action.Builder a = new android.app.Notification.Action.Builder(null, x.replace("*", ""), p).addRemoteInput(new android.app.RemoteInput.Builder("campo").build());
+            if (x.startsWith("*")) a.setSemanticAction(android.app.Notification.Action.SEMANTIC_ACTION_REPLY);
+            b.addAction(a.build());
+        }
+        return b.build();
+    }
+
+    @Test public void soRespondePeloBotaoDeResposta() {
+        liberarAvisos();
+        servico(botoes("Foto", "com.exemplo", "Adicionar comentário"), botoes("Dois", "com.exemplo", "*Responder", "*Responder a todos"), botoes("Alheio", "com.outro", "*Responder"),
+                botoes("Publico", "com.exemplo", "*Comentar"), botoes("Certa", "com.exemplo", "Adicionar nota", "*Enviar resposta"));
+        abrir(new Intent());
+        for (String x : new String[] {"Foto", "Dois", "Alheio", "Publico"}) {
+            pedir("responder a " + x + ": oi");
+            assertFalse(x, cartaoAberto());
+            assertTrue(ultima(), ultima().contains("não oferece responder"));
+        }
+        pedir("responder a Certa: oi");
+        assertTrue(cartao(), cartao().contains("«Enviar resposta»"));
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(1, respostas().size());
+        assertEquals("*Enviar resposta", respostas().get(0).getStringExtra("para"));
+    }
+
+    @Test public void botaoTrocadoDepoisDoCartaoNaoRecebe() {
+        liberarAvisos();
+        Notificacoes s = servico(botoes("Ana", "com.exemplo", "*Responder"));
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        Aviso a = Notificacoes.abertas(c).get(0);
+        s.getActiveNotifications()[0].getNotification().actions = botoes("Ana", "com.exemplo", "*Resposta").actions;
+        assertEquals(Notificacoes.Envio.MUDOU, Notificacoes.responder(c, a, "oi"));
+        assertEquals(0, respostas().size());
     }
 
     @Test public void conversaQueMudouNaoRecebeEMostraCartaoNovo() {

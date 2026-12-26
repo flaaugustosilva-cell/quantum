@@ -56,10 +56,13 @@ public final class Notificacoes extends NotificationListenerService {
                 CharSequence texto = e.getCharSequence(Notification.EXTRA_BIG_TEXT);
                 if (texto == null || texto.length() == 0) texto = e.getCharSequence(Notification.EXTRA_TEXT);
                 CharSequence titulo = e.getCharSequence(Notification.EXTRA_TITLE);
-                r.add(new Aviso(s.getKey(), nomeDoApp(c, s.getPackageName()), titulo == null ? "" : titulo.toString(),
+                Resposta resposta = respostaDe(s);
+                Aviso a = new Aviso(s.getKey(), nomeDoApp(c, s.getPackageName()), titulo == null ? "" : titulo.toString(),
                         texto == null ? "" : texto.toString(), s.isClearable(), s.getPostTime(),
                         String.valueOf(e.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE, "")),
-                        e.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION), acaoDeResponder(n) != null));
+                        e.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION), resposta != null);
+                a.resposta = resposta;
+                r.add(a);
             } catch (RuntimeException e) {
                 // Notificação malformada de outro app: pula só ela.
             }
@@ -109,24 +112,51 @@ public final class Notificacoes extends NotificationListenerService {
         return limpas;
     }
 
-    /** O botão "Responder" do próprio app, ou null. Na dúvida entre dois botões com campo de texto, nenhum. */
-    private static Notification.Action acaoDeResponder(Notification n) {
-        if (n.actions == null) return null;
-        Notification.Action unica = null;
-        int comCampo = 0;
-        for (Notification.Action a : n.actions) {
-            // Sem campo de texto livre, ou com intenção travada, o texto se perderia sem aviso.
-            if (a == null || campo(a) == null || a.actionIntent == null || (Build.VERSION.SDK_INT >= 31 && a.actionIntent.isImmutable())) continue;
-            if (a.getSemanticAction() == Notification.Action.SEMANTIC_ACTION_REPLY) return a;
-            unica = a;
-            comCampo++;
+    /** O botão de responder de uma notificação, com tudo o que o distingue de outro. */
+    static final class Resposta {
+        final String botao;
+        private final String campo;
+        private final PendingIntent destino;
+        private final RemoteInput[] campos;
+
+        private Resposta(String botao, String campo, PendingIntent destino, RemoteInput[] campos) {
+            this.botao = botao;
+            this.campo = campo;
+            this.destino = destino;
+            this.campos = campos;
         }
-        return comCampo == 1 ? unica : null;
+
+        private boolean igual(Resposta o) { return o != null && botao.equals(o.botao) && campo.equals(o.campo) && destino.equals(o.destino); }
     }
 
-    private static RemoteInput campo(Notification.Action a) {
-        if (a.getRemoteInputs() != null) for (RemoteInput r : a.getRemoteInputs()) if (r.getAllowFreeFormInput()) return r;
-        return null;
+    /**
+     * O botão de responder do próprio app, ou null. Só vale o que se apresenta como resposta, pelo Android ou pelo nome, com um
+     * único campo de texto livre e criado pelo app da notificação. "Adicionar comentário" não serve, nem dois botões de resposta.
+     */
+    private static Resposta respostaDe(StatusBarNotification s) {
+        Notification n = s.getNotification();
+        if (n.actions == null) return null;
+        Resposta unica = null;
+        for (Notification.Action a : n.actions) {
+            if (a == null) continue;
+            String botao = a.title == null ? "" : a.title.toString().trim();
+            boolean marcada = a.getSemanticAction() == Notification.Action.SEMANTIC_ACTION_REPLY;
+            if (!marcada && !(a.getSemanticAction() == Notification.Action.SEMANTIC_ACTION_NONE && Interprete.normalizar(botao).matches("responder|resposta|resposta rapida|reply|quick reply"))) continue;
+            if (Interprete.normalizar(botao).matches(".*\\b(?:comentar|comentarios?|comments?|publicar|post|postar)\\b.*")) continue;
+            RemoteInput livre = null;
+            int campos = 0;
+            if (a.getRemoteInputs() != null) for (RemoteInput r : a.getRemoteInputs()) {
+                if (!r.getAllowFreeFormInput()) continue;
+                livre = r;
+                campos++;
+            }
+            if (campos == 0) continue;
+            // Com intenção travada, o texto se perderia sem aviso.
+            if (campos > 1 || unica != null || a.actionIntent == null || Build.VERSION.SDK_INT >= 31 && a.actionIntent.isImmutable()
+                    || !s.getPackageName().equals(a.actionIntent.getCreatorPackage())) return null;
+            unica = new Resposta(botao, livre.getResultKey(), a.actionIntent, a.getRemoteInputs());
+        }
+        return unica;
     }
 
     enum Envio { ENTREGUE, MUDOU, RECUSADO, SEM_ACESSO }
@@ -137,15 +167,15 @@ public final class Notificacoes extends NotificationListenerService {
         if (todas == null) return Envio.SEM_ACESSO;
         for (StatusBarNotification s : todas) {
             if (!s.getKey().equals(a.chave) || s.getPostTime() != a.quando) continue;
-            Notification.Action acao = acaoDeResponder(s.getNotification());
-            if (acao == null) return Envio.MUDOU;
+            Resposta r = respostaDe(s);
+            if (r == null || !r.igual(a.resposta)) return Envio.MUDOU;
             Bundle resposta = new Bundle();
-            resposta.putCharSequence(campo(acao).getResultKey(), texto);
+            resposta.putCharSequence(r.campo, texto);
             Intent i = new Intent();
-            RemoteInput.addResultsToIntent(acao.getRemoteInputs(), i, resposta);
+            RemoteInput.addResultsToIntent(r.campos, i, resposta);
             RemoteInput.setResultsSource(i, RemoteInput.SOURCE_FREE_FORM_INPUT);
             try {
-                acao.actionIntent.send(c, 0, i);
+                r.destino.send(c, 0, i);
                 return Envio.ENTREGUE;
             } catch (PendingIntent.CanceledException | RuntimeException e) {
                 return Envio.RECUSADO;

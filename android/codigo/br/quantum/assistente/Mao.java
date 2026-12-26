@@ -201,14 +201,15 @@ public final class Mao extends AccessibilityService {
                 return v;
             }
             // Um "Confirmar?" pode estar por cima da tela de pagamento do mesmo app.
+            List<Mexer.Leitura> lidas = new ArrayList<>();
             for (AccessibilityNodeInfo r : outras) {
                 Mexer.Leitura l = new Mexer.Leitura(r);
-                v.proibida = Mexer.motivoDaTela(l);
-                if (v.proibida != null) return v;
+                lidas.add(l);
                 if (!l.completa) v.espera = "não consegui conferir a tela inteira";
             }
             Mexer.Leitura l = new Mexer.Leitura(raiz);
-            v.proibida = Mexer.motivoDaTela(l);
+            lidas.add(l);
+            v.proibida = Mexer.motivoDaTela(lidas);
             if (!l.completa) v.espera = "não consegui conferir a tela inteira";
             if (v.proibida == null && v.espera == null) {
                 v.achado = Mexer.achar(l, p);
@@ -254,7 +255,7 @@ public final class Mao extends AccessibilityService {
         String oQue = p.verbo == Mexer.Verbo.TOCAR ? "Tocar em «" + a.nome + "»?" + (a.inclui.isEmpty() ? "" : "\nTudo o que há nesse lugar: " + a.inclui)
                 : p.verbo == Mexer.Verbo.DIGITAR ? "Escrever «" + p.texto + "»" + (a.nome.isEmpty() ? "" : " em «" + a.nome + "»") + (temTexto(a.no) ? ", no lugar do que está escrito" : "") + "?"
                 : p + (p.verbo == Mexer.Verbo.CONFIRMAR && !a.nome.isEmpty() ? ", em «" + a.nome + "»" : "") + "?";
-        return oQue + "\n" + nome + (passos.size() > 1 ? " · passo " + (indice + 1) + " de " + passos.size() : "");
+        return oQue + (a.onde.isEmpty() ? "" : "\nNesta tela: " + a.onde) + "\n" + nome + (passos.size() > 1 ? " · passo " + (indice + 1) + " de " + passos.size() : "");
     }
 
     private static boolean temTexto(AccessibilityNodeInfo n) { return n.getText() != null && n.getText().length() > 0 && !n.isShowingHintText(); }
@@ -298,21 +299,49 @@ public final class Mao extends AccessibilityService {
         String app = pacote;
         Mexer.Passo p = atual();
         fila.execute(() -> {
+            if (minha != geracao) return;
             Visto v = ver(app, p);
             boolean igual = v.achado != null && v.achado.erro == null && v.achado.marca.equals(visto.marca);
-            // Última conferência antes de agir: "Parar" muda a geração.
-            boolean fez = igual && minha == geracao && agir(p, v.achado.no);
-            relogio.post(() -> {
-                if (minha != geracao || passos == null) return;
-                if (!igual) {
-                    if (continua(v, visto)) acabar("Parei: a tela mudou");
-                } else if (!fez) acabar("O " + nome + " não aceitou: " + p);
+            // Sem o foco, a tecla de confirmar do passo seguinte não teria efeito. O pedido de foco pode demorar: depois dele, tudo é conferido de novo.
+            boolean focou = true;
+            if (igual && p.verbo == Mexer.Verbo.DIGITAR && !v.achado.no.isFocused()) {
+                boolean aceitou = vale(minha) && fazerNo(v.achado.no, AccessibilityNodeInfo.ACTION_FOCUS);
+                if (!vale(minha)) focou = false;
                 else {
-                    feitos++;
-                    if (++indice < passos.size()) procurarDepois(900, "");
-                    else terminar();
+                    v = ver(app, p);
+                    igual = v.achado != null && v.achado.erro == null && v.achado.quem.equals(visto.quem);
+                    // O campo pode ter ganhado o foco sozinho, e então o Android recusa o pedido.
+                    focou = aceitou || igual && v.achado.no.isFocused();
                 }
-            });
+            }
+            // Última conferência antes de agir: "Parar" muda a geração, e a tela apagada também encerra.
+            boolean fez = igual && focou && vale(minha) && agir(p, v.achado.no);
+            concluir(minha, v, visto, igual, fez, p);
+        });
+    }
+
+    /** Pode ser chamado fora da linha principal: só olha, não mexe em nada. */
+    private boolean vale(int minha) { return minha == geracao && !bloqueada(); }
+
+    private static boolean fazerNo(AccessibilityNodeInfo n, int acao) {
+        try {
+            return n.performAction(acao);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private void concluir(int minha, Visto v, Mexer.Achado visto, boolean igual, boolean fez, Mexer.Passo p) {
+        relogio.post(() -> {
+            if (minha != geracao || passos == null || travado()) return;
+            if (!igual) {
+                if (continua(v, visto)) acabar("Parei: a tela mudou");
+            } else if (!fez) acabar("O " + nome + " não aceitou: " + p);
+            else {
+                feitos++;
+                if (++indice < passos.size()) procurarDepois(900, "");
+                else terminar();
+            }
         });
     }
 
@@ -334,8 +363,6 @@ public final class Mao extends AccessibilityService {
                 case DIGITAR: {
                     Bundle b = new Bundle();
                     b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, p.texto);
-                    // Sem o foco, a tecla de confirmar do passo seguinte não teria efeito.
-                    if (!n.isFocused()) n.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
                     return n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
                 }
                 case CONFIRMAR: return Build.VERSION.SDK_INT >= 30 && n.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId());
@@ -350,9 +377,13 @@ public final class Mao extends AccessibilityService {
 
     /** Tela apagada ou bloqueada encerra a tarefa, sem deixar nada à vista. */
     private boolean travado() {
-        if (((PowerManager) getSystemService(Context.POWER_SERVICE)).isInteractive() && !((KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked()) return false;
+        if (!bloqueada()) return false;
         bloqueou();
         return true;
+    }
+
+    private boolean bloqueada() {
+        return !((PowerManager) getSystemService(Context.POWER_SERVICE)).isInteractive() || ((KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE)).isKeyguardLocked();
     }
 
     private void bloqueou() {

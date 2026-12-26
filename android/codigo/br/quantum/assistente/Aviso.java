@@ -34,6 +34,8 @@ final class Aviso {
     final boolean grupo;
     /** O app oferece responder por aqui. */
     final boolean respondivel;
+    /** O botão de responder que estava na notificação: o "Fazer" vale só para ele. */
+    Notificacoes.Resposta resposta;
 
     Aviso(String chave, String app, String titulo, String texto, boolean limpavel, long quando) {
         this(chave, app, titulo, texto, limpavel, quando, "", false, false);

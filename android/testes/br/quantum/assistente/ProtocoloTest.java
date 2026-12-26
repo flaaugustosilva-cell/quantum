@@ -68,6 +68,46 @@ public class ProtocoloTest {
         }
     }
 
+    @Test public void codigoFaladoNaoSaiNemVaiParaOTreino() {
+        for (String ruim : new String[] {"884213 é sua confirmação", "Meu CVV é 123", "o cvv do cartão é 1 2 3", "123 é o CVV", "o código atrás do cartão é 123", "minha senha é um dois três quatro", "meu CVV é um dois três",
+                "4321 é minha senha", "1990 é a minha senha", "seu código de verificação chegou 884 213", "use 884213 para entrar", "não compartilhe 884213 com ninguém", "4821 confirmação do banco", "Meu CVV é cento e vinte e três", "2047 é sua confirmação"}) {
+            assertNotNull(ruim, Privacidade.motivoBloqueio(ruim));
+            assertFalse(ruim, Pedidos.serve(Pedido.de(Pedido.Tipo.PERGUNTA, ruim), ruim));
+        }
+        for (String bom : new String[] {"o que é CVV?", "o telefone do CVV é 188", "CVV 188 funciona 24 horas?", "o CVV atende no cento e oitenta e oito?", "o que é o código P0420 do carro?", "o que é um código de confirmação?", "quais os três tipos de senha que existem?", "por que o CVV tem 3 dígitos?", "o Código Civil de 2002 mudou o quê?", "me dê um exemplo de viés de confirmação em 2020",
+                "quanto é 12345 dividido por 5?", "quem foi confirmado como presidente em 1994?"}) assertNull(bom, Privacidade.motivoBloqueio(bom));
+    }
+
+    @Test public void recadoComInterrogacaoNaoViraPergunta() {
+        for (String f : new String[] {"No WhatsApp, digite você já chegou?", "abra o WhatsApp e escreva você já chegou?", "digite você já chegou no WhatsApp?"}) {
+            Pedido p = Interprete.entender(f);
+            assertEquals(f, Pedido.Tipo.MEXER, p.tipo);
+            assertEquals(f, "você já chegou?", Mexer.passos(p.texto).get(0).texto);
+            assertFalse(f, Pedidos.serve(p, f));
+        }
+        for (String f : new String[] {"no YouTube, toque em Inscrever-se?", "no Spotify pesquise Legião Urbana?", "clique em Buscar no Spotify?"}) {
+            Pedido p = Interprete.entender(f);
+            assertEquals(f, Pedido.Tipo.FALTA, p.tipo);
+            assertFalse(f, Pedidos.serve(p, f));
+        }
+        assertEquals(Pedido.Tipo.MEXER, Interprete.entender("Escreva você já chegou no WhatsApp?").tipo);
+        for (String f : new String[] {"Escreva no WhatsApp você já chegou", "No WhatsApp, manda você já chegou?", "no Bloco, digite oi tudo bem?", "digite você já chegou?", "agora digita oi tudo bem?"}) assertTrue(f, Interprete.pareceAcao(f));
+        for (String f : new String[] {"no Brasil chove muito?", "o que é clique em marketing?", "como digitar mais rápido no WhatsApp?", "no YouTube tem aula de física?", "Na Bahia, volta a chover amanhã?", "No português, quem escreve mexer com x?", "digital influencer ganha quanto?"}) assertEquals(f, Pedido.Tipo.PERGUNTA, Interprete.entender(f).tipo);
+    }
+
+    @Test public void cvvNaTelaSaiEFraseEnormeNaoTrava() {
+        assertFalse(TextoDaTela.limitar("", "Cartão final 10\nCVV: 123").texto.contains("123"));
+        assertTrue(TextoDaTela.limitar("", "Ligue para o CVV: 188").texto.contains("188"));
+        long antes = System.nanoTime();
+        for (String x : new String[] {"um ", "1 ", "senha ", "cvv ", "código de ", "no a, ", "digite ", "abra a e "}) {
+            String t = x.repeat(6000 / x.length());
+            Privacidade.motivoBloqueio(t);
+            Interprete.pareceAcao(t);
+            Mexer.duvida(t + "?");
+        }
+        assertTrue(System.nanoTime() - antes < 10_000_000_000L);
+    }
+
     @Test public void telaEscondeCodigosMesmoEmLinhasSeparadas() {
         String t = TextoDaTela.montar("x", java.util.List.of("Seu código do WhatsApp: 123-456", "Digite o código", "884213", "senha do banco é 4321", "(11) 9 8765-4321")).texto;
         for (String x : new String[] {"123-456", "884213", "4321", "8765"}) assertFalse(t, t.contains(x));

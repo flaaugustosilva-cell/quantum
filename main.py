@@ -3730,6 +3730,9 @@ class Nucleo:
             estado = registro_pedidos.guardar(entrada, entendido, self.fatos)
         except Exception:  # guardar é opcional: um defeito aqui nunca derruba a conversa
             estado = registro_pedidos.FALHOU
+        if estado == registro_pedidos.DESLIGADO:
+            self.guardar_pedidos = False
+            escrever("TEIA: guardar frases está desligado no arquivo (outra janela pode ter desligado). Parei aqui também.")
         if estado in (registro_pedidos.LIMITE, registro_pedidos.FALHOU) and not self._avisou_pedidos:
             self._avisou_pedidos = True
             escrever(
@@ -3742,7 +3745,8 @@ class Nucleo:
     def _comando_pedidos_teia(self, resto):
         """`teia guardar ligado|desligado` e `teia pedidos [apagar tudo]`."""
         self._avisou_pedidos = False
-        pedido = re.fullmatch(r"guarda\w*\W+(des)?liga\w*\b.*", resto, re.DOTALL)
+        # Desligar aceita variações; ligar, só o comando exato: uma pergunta ("teia guardar ligado?") não autoriza.
+        pedido = re.fullmatch(r"guardar\s+ligado[\s.!]*|guarda\w*\W+(des)liga\w*\b.*", resto, re.DOTALL)
         if pedido:
             ligado = not pedido.group(1)
             if registro_pedidos.ligar(ligado) != registro_pedidos.GRAVADO:
@@ -3774,7 +3778,7 @@ class Nucleo:
             lista = registro_pedidos.pedidos()
             escrever(
                 f"\nTEIA: {len(lista)} frase(s) guardada(s); guardar está "
-                f"{'ligado' if self.guardar_pedidos else 'desligado'}. Últimas:"
+                f"{'ligado' if self.guardar_pedidos and registro_pedidos.esta_ligado() else 'desligado'}. Últimas:"
             )
             for texto in lista[-10:]:
                 escrever("  " + texto)

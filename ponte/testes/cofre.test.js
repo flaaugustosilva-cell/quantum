@@ -1,6 +1,7 @@
 // P5: cofre da conta (cópia central cifrada) com KV simulado. Nenhuma rede, nenhuma chave real.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
 import { atender, impressaoDaChave, textoAssinado, _zerarContagens, COFRE } from '../worker.js';
 
 const ORIGEM = 'https://flaaugustosilva-cell.github.io';
@@ -12,13 +13,13 @@ async function aparelho() {
 }
 const CEL = await aparelho(), PC = await aparelho(), ESTRANHO = await aparelho();
 const sha = async t => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))).toString('hex');
-async function pedir(ap, metodo, corpo, env, { origem = ORIGEM } = {}) {
-  const segundos = Math.floor(Date.now() / 1000), nonce = b64url(crypto.getRandomValues(new Uint8Array(16)));
+async function pedir(ap, metodo, corpo, env, { origem = ORIGEM, agora = Date.now(), ...opcoes } = {}) {
+  const segundos = Math.floor(agora / 1000), nonce = b64url(crypto.getRandomValues(new Uint8Array(16)));
   const bruto = corpo === undefined ? '' : JSON.stringify(corpo);
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, ap.par.privateKey,
     new TextEncoder().encode(textoAssinado(metodo, '/v1/cofre', String(segundos), await sha(bruto), nonce))));
   const headers = { origin: origem, 'content-type': 'application/json', authorization: `QP2 ${b64url(ap.publica)}.${segundos}.${nonce}.${b64url(sig)}` };
-  const r = await atender(new Request('https://ponte.exemplo.invalid/v1/cofre', { method: metodo, headers, body: metodo === 'POST' ? bruto : undefined }), env);
+  const r = await atender(new Request('https://ponte.exemplo.invalid/v1/cofre', { method: metodo, headers, body: metodo === 'POST' ? bruto : undefined }), env, { agora, ...opcoes });
   return { status: r.status, corpo: await r.json() };
 }
 function kv() { const m = new Map(), prazos = new Map(); return { m, prazos, get: async k => m.get(k) ?? null, put: async (k, v, o) => { m.set(k, v); prazos.set(k, o && o.expirationTtl); } }; }
@@ -103,4 +104,68 @@ test('se a leitura ou a cópia do dia falhar, a cópia central não é trocada',
   e.COFRE.put = async (k, v, o) => { if (k.includes('/dia/')) throw new Error('cheio'); return put(k, v, o); };
   await pedir(CEL, 'POST', { base: v1, dados: bloco(2) }, e).catch(() => {});
   assert.equal(JSON.parse(e.COFRE.m.get(COFRE.chave)).versao, v1);
+});
+
+// ---- 26/12/2026: dois aparelhos ao mesmo tempo, com a vez guardada num D1 simulado (SQLite em memória)
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  return { db, prepare(sql) {
+    const comando = v => ({ bind: (...x) => comando(x), first: async () => db.prepare(sql).get(...v) ?? null,
+      run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...v).changes) } }) });
+    return comando([]);
+  } };
+}
+const pausa = () => new Promise(r => setImmediate(r));
+// KV que demora um pouco: sem a vez, as duas leituras terminam antes da primeira gravação.
+function kvLento() { const k = kv(), { get, put } = k; k.get = async c => { await pausa(); await pausa(); return get(c); }; k.put = async (...a) => { await pausa(); await pausa(); return put(...a); }; return k; }
+
+test('dois envios juntos: um grava, o outro recebe conflito; nenhum "gravado" falso', async () => {
+  for (let i = 0; i < 5; i++) {
+    _zerarContagens(); const e = env({ AVISOS: d1(), COFRE: kvLento() }), rapido = { dormir: pausa };
+    const v1 = (await pedir(CEL, 'POST', { base: null, dados: bloco(1) }, e, rapido)).corpo.cofre_versao;
+    const r = await Promise.all([pedir(CEL, 'POST', { base: v1, dados: bloco(2) }, e, rapido), pedir(PC, 'POST', { base: v1, dados: bloco(3) }, e, rapido)]);
+    const ok = r.filter(x => x.status === 200), nao = r.filter(x => x.status !== 200);
+    assert.equal(ok.length, 1); assert.equal(nao[0].status, 409);
+    assert.equal(JSON.parse(e.COFRE.m.get(COFRE.chave)).versao, ok[0].corpo.cofre_versao);
+    // Depois de juntar, o segundo grava em cima da versão certa.
+    assert.equal((await pedir(PC, 'POST', { base: ok[0].corpo.cofre_versao, dados: bloco(4) }, e, rapido)).status, 200);
+  }
+});
+
+test('leitura atrasada do KV é recusada; passado o prazo, vale o que está no KV (cópia restaurada à mão)', async () => {
+  _zerarContagens(); const e = env({ AVISOS: d1() }), t = Date.now();
+  const v1 = (await pedir(CEL, 'POST', { base: null, dados: bloco(1) }, e, { agora: t })).corpo.cofre_versao;
+  const antiga = e.COFRE.m.get(COFRE.chave);
+  assert.equal((await pedir(CEL, 'POST', { base: v1, dados: bloco(2) }, e, { agora: t + 1000 })).status, 200);
+  e.COFRE.m.set(COFRE.chave, antiga);
+  const r = await pedir(PC, 'POST', { base: v1, dados: bloco(3) }, e, { agora: t + 20000 });
+  assert.equal(r.status, 503); assert.equal(r.corpo.erro, 'cofre_indisponivel');
+  assert.equal(e.COFRE.m.get(COFRE.chave), antiga);
+  assert.equal((await pedir(PC, 'POST', { base: v1, dados: bloco(3) }, e, { agora: t + 130000 })).status, 200);
+});
+
+test('envio lento: a vez e a hora da troca contam do momento em que ela acontece', async () => {
+  _zerarContagens(); const e = env({ AVISOS: d1() }), t = Date.now();
+  const v1 = (await pedir(CEL, 'POST', { base: null, dados: bloco(1) }, e, { agora: t, relogio: () => t + 90000 })).corpo.cofre_versao;
+  const l = e.AVISOS.db.prepare('SELECT versao, em FROM cofre_vez').get();
+  assert.equal(l.versao, v1); assert.equal(l.em, t + 90000);
+  // A vez venceu no meio (o relógio pulou 31 s depois de pegá-la): não grava.
+  const antes = e.COFRE.m.get(COFRE.chave); let n = 0;
+  const r = await pedir(PC, 'POST', { base: v1, dados: bloco(2) }, e, { agora: t + 91000, relogio: () => t + 91000 + 31000 * n++ });
+  assert.equal(r.status, 503); assert.equal(e.COFRE.m.get(COFRE.chave), antes);
+});
+
+test('vez abandonada vence sozinha; D1 com defeito não deixa gravar; só a versão fica no D1', async () => {
+  _zerarContagens(); const e = env({ AVISOS: d1() }), t = Date.now();
+  await pedir(CEL, 'POST', { base: null, dados: bloco(1) }, e, { agora: t });
+  const v1 = JSON.parse(e.COFRE.m.get(COFRE.chave)).versao;
+  e.AVISOS.db.prepare('UPDATE cofre_vez SET dono = ?, ate = ?').run('caiu', t + 30000);
+  assert.equal((await pedir(CEL, 'POST', { base: v1, dados: bloco(2) }, e, { agora: t, dormir: pausa })).status, 503);
+  assert.equal((await pedir(CEL, 'GET', undefined, e, { agora: t })).status, 200);
+  assert.equal((await pedir(CEL, 'POST', { base: v1, dados: bloco(2) }, e, { agora: t + 31000, dormir: pausa })).status, 200);
+  assert.doesNotMatch(JSON.stringify(e.AVISOS.db.prepare('SELECT * FROM cofre_vez').all()), new RegExp(bloco(2).c));
+  const antes = e.COFRE.m.get(COFRE.chave);
+  e.AVISOS = { prepare() { throw new Error('D1 fora'); } };
+  assert.equal((await pedir(CEL, 'POST', { base: JSON.parse(antes).versao, dados: bloco(5) }, e)).status, 503);
+  assert.equal(e.COFRE.m.get(COFRE.chave), antes);
 });

@@ -34,3 +34,7 @@ LIMITE_DIARIO = "90"
 # binding = "AVISOS"
 # database_name = "quantum-avisos"
 # database_id = "<id no painel>"
+# 26/12/2026: a mesma ligação AVISOS protege a cópia central. Com ela, dois aparelhos
+# que enviam a cópia dos estudos juntos não perdem nada; SEM ela, a ponte funciona como antes e esse risco continua.
+# A tabela "cofre_vez" guarda só a versão, a hora e de quem é a vez. Painel: Storage & databases → D1 → "quantum-avisos";
+# depois Workers → ponte-q → Bindings → D1, variável AVISOS.

@@ -411,6 +411,23 @@ class TestComando(BaseNucleo):
             self.assertNotIn(SENTINELA, str(chamada))
         self.assertNotIn(SENTINELA, self.tudo_gravado())
 
+    def test_espaco_colado_nao_leva_a_busca_para_a_conversa(self):
+        for separador in ("\u00a0", "\t", "\u200b", "\u2003", " \ufeff", "\n"):
+            for entrada in (f"biblioteca{separador}buscar ensaio", f"biblioteca buscar{separador}ensaio",
+                            f"{separador}biblioteca{separador}buscar{separador}ensaio{separador}"):
+                with self.subTest(entrada=ascii(entrada)):
+                    self.assertEqual(biblioteca.interpretar_comando(entrada), ("buscar", "ensaio"))
+                    self.engine.provedor_atual_eh_local.return_value = False
+                    self.novo().processar(entrada)
+                    self.engine.gerar_resposta.assert_not_called()
+        for i in range(1, 10):   # o hífen invisível de um PDF, em cada posição da palavra
+            for sinal in ("\u00ad", "\u200b", "\u2066"):
+                entrada = "biblioteca"[:i] + sinal + "biblioteca"[i:] + " buscar ensaio"
+                with self.subTest(entrada=ascii(entrada)):
+                    self.assertEqual(biblioteca.interpretar_comando(entrada), ("buscar", "ensaio"))
+        self.assertIsNone(biblioteca.interpretar_comando("explique a foto\u00adssíntese"))
+        self.assertEqual(biblioteca.interpretar_comando("biblioteca\u00a0ok.md"), ("ler", "ok.md", 1))
+
     def test_auditoria_guarda_so_a_consulta(self):
         nucleo = self.novo()
         nucleo.processar("biblioteca buscar ensaio")

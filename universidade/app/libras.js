@@ -40,7 +40,7 @@
   }
   function estado(id) {
     const r = L.sinais[id] || {};
-    if (r.acertos) return { c: 'ok', t: `Praticado ${r.acertos}×` };
+    if (r.acertos) return { c: 'ok', t: `Praticado ${Number(r.acertos) || 0}×` };
     if (PARAM.some(p => r[p.k])) return { c: 'desc', t: 'Descrito' };
     if (r.visto) return { c: 'visto', t: 'Vídeo visto' };
     return { c: '', t: 'Não visto' };

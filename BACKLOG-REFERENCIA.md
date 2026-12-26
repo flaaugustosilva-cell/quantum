@@ -944,6 +944,6 @@ falha crítica.
   - `main.py:3340`: o banco de casos é relido do disco (memória inteira) depois de cada resposta roteada; o custo cresce com a memória.
   - `autorizacao.py:634`: aprovação devolve `(True, "negada")` (rótulo errado, sem efeito); a auditoria não tem evento "aprovada" nem encadeamento que denuncie linha apagada (a tarefa 21 trata).
   - `main.py:396`: `salvar_fatos` grava direto no arquivo; queda no meio corrompe (o `.bak` guarda a versão anterior).
-  - `ai_engine.py:345`: regras, memória, histórico e pergunta vão num só bloco com papel "user", sem o papel "system" (a tarefa 16 trata).
+  - `ai_engine.py:345`: regras, memória, histórico e pergunta vão num só bloco com papel "user", sem o papel "system" (corrigido só no chat do `gemma4:e2b`, tarefa 16).
   - `memory.py:77` e `149`: avisos saem por `print`, fora do canal.
   - `main.py:2032` e `2249`: `_frases_usuario_sessao` é criado duas vezes na abertura.

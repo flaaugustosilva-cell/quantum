@@ -476,8 +476,13 @@ async function chamarGroq(modelo, mensagens, env, buscar) {
 //   do aparelho na lista; revogar = tirar a impressão (ou PONTE_LIGADA=nao para desligar tudo).
 // - Gravação condicional: o aparelho diz sobre qual versão trabalhou ("base"). Se outra cópia chegou antes, a
 //   ponte recusa (409) e o aparelho junta antes de enviar de novo. Reenviar o mesmo bloco não cria versão nova.
+// - 23/12/2026: antes da primeira troca de cada dia (UTC), a cópia que estava lá fica guardada, também cifrada, por 30
+//   dias em "cofre/v1/dia/AAAA-MM-DD/<versão>". Limites: o que mudou depois, no mesmo dia, não entra nela; quem gravar
+//   lixo por mais de 30 dias elimina as cópias boas; restaurar é manual, no painel da Cloudflare.
+// - SO_LEITURA_SHA256 (opcional): impressões que leem o cofre mas não podem trocar a cópia (o PC, por exemplo). Uma
+//   impressão digitada errada não protege: depois de configurar, confira que o envio daquele aparelho é recusado.
 // - Armazenamento: Workers KV (env.COFRE), plano gratuito. Sem a ligação COFRE, responde "cofre_sem_configuracao".
-export const COFRE = Object.freeze({ maxBytes: 4 * 1024 * 1024, chave: 'cofre/v1', formato: 'qc/1' });
+export const COFRE = Object.freeze({ maxBytes: 4 * 1024 * 1024, chave: 'cofre/v1', formato: 'qc/1', diasGuardados: 30 });
 
 async function cofre(pedido, env, permitida, origemOk, agora) {
   if (pedido.method !== 'GET' && pedido.method !== 'POST') return erro('metodo', 'Use GET ou POST.', 405, permitida);
@@ -494,9 +499,14 @@ async function cofre(pedido, env, permitida, origemOk, agora) {
   const aut = await autorizado(pedido, env, bruto, agora);
   if (aut && aut.hora) return erro('hora_errada', 'O relógio deste aparelho está diferente da hora certa.', 401, permitida);
   if (!aut) return erro('nao_autorizado', 'Este aparelho não está autorizado.', 401, permitida);
+  if (pedido.method === 'POST' && lista(env.SO_LEITURA_SHA256).some(i => iguaisTempoConstante(aut.impressao, i.toLowerCase()))) {
+    return erro('so_leitura', 'Este aparelho só pode ler a cópia central.', 403, permitida);
+  }
   if (!(await dentroDoLimite('cofre:' + aut.impressao, env, agora))) return erro('limite', 'Muitas sincronizações seguidas. Espere um minuto.', 429, permitida);
-  let atual = null;
-  try { atual = JSON.parse((await env.COFRE.get(COFRE.chave)) || 'null'); } catch (e) { atual = null; }
+  // Falha ao ler não é "cofre vazio": gravar por cima perderia a cópia sem guardar a anterior.
+  let guardado, atual = null;
+  try { guardado = await env.COFRE.get(COFRE.chave); } catch (e) { return erro('cofre_indisponivel', 'A cópia central não respondeu. Tente daqui a pouco.', 503, permitida); }
+  try { atual = JSON.parse(guardado || 'null'); } catch (e) { atual = null; }
   if (pedido.method === 'GET') {
     if (!atual) return resposta({ versao: VERSAO, cofre: null }, 200, permitida);
     return resposta({ versao: VERSAO, cofre: { versao: atual.versao, em: atual.em, dados: atual.dados } }, 200, permitida);
@@ -512,17 +522,30 @@ async function cofre(pedido, env, permitida, origemOk, agora) {
   if (atual && atual.versao === versao) return resposta({ versao: VERSAO, gravado: false, cofre_versao: versao }, 200, permitida);
   if ((atual ? atual.versao : null) !== base) return resposta({ versao: VERSAO, erro: 'conflito', mensagem: 'Outra cópia chegou antes.', cofre_versao: atual ? atual.versao : null }, 409, permitida);
   const registro = { versao, em: new Date(agora).toISOString(), dados: { f: dados.f, iv: dados.iv, c: dados.c, z: dados.z ? 1 : 0 } };
+  if (guardado) {
+    // A versão vai na chave: se dois pedidos correrem juntos, sobra uma cópia a mais, nunca uma por cima da outra.
+    const doDia = `${COFRE.chave}/dia/${registro.em.slice(0, 10)}`, prazo = { expirationTtl: COFRE.diasGuardados * 86400 };
+    if (!(await env.COFRE.get(doDia))) {
+      const qual = atual && /^[0-9a-f]{16}$/.test(atual.versao) ? atual.versao : 'danificada';
+      await env.COFRE.put(`${doDia}/${qual}`, guardado, prazo);
+      await env.COFRE.put(doDia, qual, prazo);
+    }
+  }
   await env.COFRE.put(COFRE.chave, JSON.stringify(registro));
   return resposta({ versao: VERSAO, gravado: true, cofre_versao: versao }, 200, permitida);
 }
 
 // ---------------------------------------------------------------- fila celular → PC (P11, 21/12/2026)
 // O celular deixa um pedido curto CIFRADO com a chave da conta (mesmo formato qc/1); o PC lê, mostra ao Flavio e
-// só faz o que ele aprovar (porta única + guardião). A ponte não lê, não executa e apaga sozinha depois de 24 h.
+// só faz o que ele aprovar (porta única + guardião). A ponte não lê, não executa e não entrega
+// pedido com mais de 24 h; a fila guardada some sozinha quando o pedido mais novo dela vence.
 // Mesma ligação KV do cofre (env.COFRE), chave própria. KV não é atômico: dois pedidos no mesmo instante podem
 // perder um (o celular mostra "enviado"; se sumir, é só mandar de novo), e por até ~60 s um pedido já apagado pode
 // reaparecer no PC (o Flavio vê a data e responde nao) — riscos aceitos para pedidos de estudo.
 export const FILA = Object.freeze({ chave: 'fila/v1', max: 20, maxC: 8000, validadeMs: 24 * 3600 * 1000, maxBytes: 16000 });
+
+// O KV apaga a fila inteira quando o pedido mais novo vence (mínimo do KV: 60 s). Os vencidos antes disso nunca são entregues.
+const prazoDaFila = (itens, agora) => ({ expirationTtl: Math.max(60, Math.ceil((Math.max(...itens.map(i => Date.parse(i.em))) + FILA.validadeMs - agora) / 1000)) });
 
 async function fila(pedido, env, permitida, origemOk, agora) {
   if (pedido.method !== 'GET' && pedido.method !== 'POST') return erro('metodo', 'Use GET ou POST.', 405, permitida);
@@ -550,7 +573,8 @@ async function fila(pedido, env, permitida, origemOk, agora) {
   if (corpo && corpo.acao === 'apagar') {
     const ids = Array.isArray(corpo.ids) ? corpo.ids.filter(x => typeof x === 'string').slice(0, FILA.max) : [];
     const resto = itens.filter(i => !ids.includes(i.id));
-    await env.COFRE.put(FILA.chave, JSON.stringify(resto));
+    if (resto.length) await env.COFRE.put(FILA.chave, JSON.stringify(resto), prazoDaFila(resto, agora));
+    else await env.COFRE.put(FILA.chave, '[]', { expirationTtl: 60 });
     return resposta({ versao: VERSAO, apagados: itens.length - resto.length }, 200, permitida);
   }
   if (!corpo || corpo.acao !== 'pedir') return erro('formato', 'Ação desconhecida.', 400, permitida);
@@ -560,7 +584,7 @@ async function fila(pedido, env, permitida, origemOk, agora) {
   if (itens.length >= FILA.max) return erro('fila_cheia', 'Já há 20 pedidos esperando o PC. Abra o QUANTUM no PC e digite "fila".', 429, permitida);
   const id = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
   itens.push({ id, em: new Date(agora).toISOString(), dados: { f: dados.f, iv: dados.iv, c: dados.c, z: dados.z ? 1 : 0 } });
-  await env.COFRE.put(FILA.chave, JSON.stringify(itens));
+  await env.COFRE.put(FILA.chave, JSON.stringify(itens), prazoDaFila(itens, agora));
   return resposta({ versao: VERSAO, id, esperando: itens.length }, 200, permitida);
 }
 

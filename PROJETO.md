@@ -83,7 +83,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por comando digitado (`docs/tela_etapa3_tarefa.md`). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
-- **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo nos registros 5, 6 e 8; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
+- **Gravações em disco aceitas:** só nestes lugares, todos fora do Git (destino fixo nos registros 5, 6, 8 e 12; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
   conversa (`memory.py`, `dados/quantum_memory.jsonl`); (2) fatos (`salvar_fatos` no `main.py`,
   `dados/quantum_facts.json`, com `.bak`); (3) experiências (`experiencias.py`, depois do "sim"); (4) última
   resposta da Tavily (`web_search.py`, `dados/tavily_ultima.json`, sem a chave); (5) eventos de casos
@@ -96,6 +96,9 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   quarentena de linha cortada e recibos só com metadados; o histórico antigo em `dados/` é só lido (hash).
   A ferramenta (11) `ferramentas/conta_pc.py` (P6, 20/12/2026, rodada à mão pelo Flavio, só leitura da cópia central) grava
   só `dados/conta/aparelho.pem` (chave do PC) e `dados/conta/ponte.json` (endereço); o conteúdo dos estudos nunca vai ao disco.
+  (12) pedidos para o treino da TEIA (`registro_pedidos.py`, `quantum_casos_pedidos.jsonl`, função `_gravar`; pedido do
+  Flavio de 23/12/2026): único registro com texto livre, só as frases digitadas por ele e só depois de `teia guardar ligado`;
+  o nome salvo dele, contato, segredo, número longo e assunto sensível ficam de fora; ele vê e apaga; nenhum modelo o lê e nada é enviado.
 - Os registros de casos, rotas e medidas: esquema fechado, só acréscimo, até 2 MiB e 1 KiB por linha,
   nunca texto de pergunta, consulta, resposta, saída de modelo, texto do verificador, erro, URL, hash, motivo, modelo, provedor, domínio nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.
 - A regra **R4** da auditoria do código vigia isso (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`).
@@ -150,7 +153,8 @@ seus testes:
 - `planejador.py` + `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py`, `tests/test_i2_ollama_plano.py`;
 - `auditoria_codigo.py` + `tests/test_t20b_auditoria_codigo.py`, `tests/test_teia_repositorio_unico.py` (inclui `GRAVACAO_PERMITIDA`);
 - `registro_casos.py` + `tests/test_registro_casos.py`; `registro_rotas.py` + `tests/test_registro_rotas.py`;
-  `registro_medidas.py` + `tests/test_registro_medidas.py`;
+  `registro_medidas.py` + `tests/test_registro_medidas.py`; `registro_pedidos.py` + `tests/test_registro_pedidos.py`;
+  `papeis_conversa.py` + `tests/test_item16_papeis.py`;
 - `biblioteca.py` + `tests/test_item10_biblioteca.py`, `tests/test_item18_busca.py`; `melhorias.py` + `tests/test_t28_melhorias.py`;
   `notas.py` + `tests/test_t29_notas.py`; `janela.py` + `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py`;
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,

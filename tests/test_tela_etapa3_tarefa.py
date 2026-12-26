@@ -201,7 +201,7 @@ class TestValidar(BaseTarefa):
     def test_alvo_desativado_ou_repetido_e_recusado(self):
         self.leitor.elementos = [JANELA, com_caixa(BOTAO, "A", ativo=False), com_caixa(BOTAO, "B"), com_caixa(BOTAO, "B", 300), com_caixa(BOTAO, "C")]
         for nome in "AB":
-            self.assertIn("desativado ou aparece", self.pedir(lista(clicar(nome))))
+            self.assertRegex(self.pedir(lista(clicar(nome))), "desativado agora" if nome == "A" else "mais de uma vez na janela")
 
     def test_tipo_no_lugar_do_nome_para_antes_da_aprovacao(self):
         # Resposta exata que falhou no PC em 24/12/2026: o nome era "Editor de texto".
@@ -286,6 +286,14 @@ class TestValidar(BaseTarefa):
         texto = 'ele disse "mar" ' * 20
         passos = tt.validar_lista(lista(digitar(texto)), itens, 5, "Notepad.exe")[0]
         self.assertEqual("".join(p["texto"] for p in passos), texto)
+
+    def test_o_tamanho_prometido_a_ia_cabe_no_pedido(self):
+        itens = [{"tipo": "área de texto", "nome": "Editor de texto", "ativo": True, "vezes": 1}]
+        self.assertIn("até 6 linhas e 600 letras", tt.INSTRUCOES)
+        for linhas in (["mar " * 25] * 6, ["mar " * 120] + ["mar " * 6] * 5):
+            texto = "\n".join(linha.strip() for linha in linhas)
+            passos = tt.validar_lista(lista(clicar("Editor de texto", "área de texto"), digitar(texto, "Editor de texto", "área de texto")), itens, 5, "Notepad.exe")[0]
+            self.assertEqual(len(tt.separar(passos, "Notepad.exe")), 1)
 
     def test_as_instrucoes_dizem_os_limites(self):
         texto = tt.montar_mensagens("x", "j", [], [], 5)[0]["texto"]
@@ -827,6 +835,38 @@ class TestJanelasAbertas(BaseTarefa):
     def test_menu_da_janela_vale_sem_liberar(self):
         self.pedir(self.passos)
         self.assertEqual(self.entrada.feito, [("clicar", 120, 110), ("clicar", 320, 110)])
+
+    def test_menu_flutuante_do_windows_11(self):
+        # Bloco de Notas do PC, 25/12/2026: o item é lido na janela 42, mas quem está embaixo do mouse é a 77.
+        camada = {"programa": "Notepad.exe", "processo": 900, "classe": "Microsoft.UI.Content.PopupWindowSiteBridge"}
+        itens = [com_caixa(MENU, "Arquivo"), com_caixa(ITEM, "Nova guia", 300), com_caixa(BOTAO, "Negrito", 500)]
+        self.leitor.elementos = {42: [JANELA, *itens], 77: [elemento(50032, ""), *itens]}
+        self.entrada.ao_clicar = lambda: setattr(self.entrada, "no_ponto", 77)
+        for liberar in (False, True):
+            with self.subTest(liberar=liberar):
+                self.entrada.donos[77], self.entrada.no_ponto, self.entrada.feito = camada, None, []
+                if liberar:
+                    self.tarefa.liberar()
+                self.assertIn("Lista terminada", self.pedir(self.passos))
+                self.assertEqual(self.entrada.feito, [("clicar", 120, 110), ("clicar", 320, 110)])
+        for mudanca, abertas, segundo in (({"classe": "Outra"}, [77], clicar("Nova guia", "item de menu")), ({"processo": 901}, [77], clicar("Nova guia", "item de menu")),
+                                          ({}, [], clicar("Nova guia", "item de menu")), ({}, [77], clicar("Negrito"))):
+            with self.subTest(mudanca=mudanca, abertas=abertas, segundo=segundo["nome"]):
+                self.tarefa.esquecer()
+                self.entrada.donos[77], self.entrada.abertas, self.entrada.no_ponto, self.entrada.feito = {**camada, **mudanca}, abertas, None, []
+                self.assertIn("outra janela por cima", self.pedir(lista(clicar("Arquivo", "item de menu"), segundo)))
+                self.assertEqual(len(self.entrada.feito), 1)
+
+    def test_submenu_por_cima_do_item_impede_o_clique(self):
+        self.entrada.donos[77] = {"programa": "Notepad.exe", "processo": 900, "classe": "Microsoft.UI.Content.PopupWindowSiteBridge"}
+        itens = [JANELA, com_caixa(50030, "Editor de texto", 300), com_caixa(MENU, "Arquivo"), com_caixa(ITEM, "Nova guia", 300)]
+        self.entrada.ao_clicar = lambda: setattr(self.entrada, "no_ponto", 77)
+        for por_cima, cliques in ((None, 2), (com_caixa(ITEM, "Excluir", 310), 1), (com_caixa(ITEM, "Senha", 310), 1), (com_caixa(ITEM, "", 310), 1)):
+            with self.subTest(por_cima=por_cima and por_cima["nome"]):
+                self.leitor.elementos = {42: itens + ([por_cima] if por_cima else [])}
+                self.entrada.no_ponto, self.entrada.feito = None, []
+                self.pedir(self.passos)
+                self.assertEqual(len(self.entrada.feito), cliques)
 
     def test_dialogo_so_no_programa_liberado(self):
         self.entrada.donos[77]["classe"] = "#32770"

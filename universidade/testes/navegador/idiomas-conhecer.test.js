@@ -41,6 +41,61 @@ for (const lingua of ['en', 'zh']) {
   }));
 }
 
+test('mandarim: a escrita com tons só é pedida depois de ensinada; no inglês, sempre', () => com(async p => {
+  const pede = () => p.evaluate(() => {
+    const t = window.__trilha, us = t.unidades(), L = window.__trilingua.state.targetLang;
+    const conta = f => Array.from({ length: 30 }, f).filter(l => l.some(e => e.tipo === 'ditado' || e.tipo === 'digitar')).length;
+    const revisao = u => conta(() => t.montarLicao(u.licoes.find(x => x.tipo === 'revisao').key));
+    t.P[L].erros = Object.fromEntries(us[0].palavras.slice(0, 6).map(id => [id, 1]));
+    const fracos = conta(() => t.pontosFracos()); t.P[L].erros = {};
+    return [revisao(us[0]), revisao(us[1]), fracos];
+  });
+  await p.click('[data-up-lang="zh"]');
+  assert.deepEqual(await pede(), [0, 30, 0]);
+  const ordem = await p.evaluate(() => { const t = window.__trilha, k = t.unidades()[1].licoes[0].key; return t.montarLicao(k).map(e => e.tipo); });
+  assert.equal(ordem[0], 'conhecer');
+  assert.deepEqual(ordem.slice(-5), ['regra-tons', 'copiar', 'copiar', 'ditado', 'digitar']);
+  await p.evaluate(() => { const t = window.__trilha; t.P.zh.feitas[t.unidades()[1].licoes[0].key] = { vezes: 1 }; });
+  assert.deepEqual(await pede(), [0, 30, 30]);
+  assert.ok(!(await p.evaluate(() => { const t = window.__trilha; return t.montarLicao(t.unidades()[1].licoes[0].key).map(e => e.tipo); })).some(x => x === 'regra-tons' || x === 'copiar'));
+  await p.click('[data-up-lang="en"]');
+  assert.deepEqual(await pede(), [30, 30, 30]);
+  assert.ok(!(await p.evaluate(() => { const t = window.__trilha; return t.montarLicao(t.unidades()[1].licoes[0].key).map(e => e.tipo); })).includes('regra-tons'));
+}));
+
+test('mandarim: a regra dos números, o treino copiando e a resposta certa', () => com(async p => {
+  await p.click('[data-up-lang="zh"]');
+  await p.evaluate(() => { const t = window.__trilha, us = t.unidades(); us[0].licoes.forEach(x => { t.P.zh.feitas[x.key] = { vezes: 1 }; }); t.render(); });
+  await p.click('.tl-no.atual');
+  const total = await p.evaluate(() => { const s = window.__trilha.sessao; s.i = s.ex.findIndex(e => e.tipo === 'regra-tons'); window.__trilha.render(); return s.ex.length; });
+  assert.match(await p.locator('.tl-tons').innerText(), /mǎ\s+ma3/);
+  assert.match(await p.locator('.tl-sessao').innerText(), /xìn niàn .*vira xin4 nian4/);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'cabe em 360 px');
+  await p.getByRole('button', { name: 'Praticar' }).click();
+  const certa = await p.evaluate(() => { const s = window.__trilha.sessao; return s.ex[s.i].certa; });
+  const numeros = /· (.+)\)$/.exec(certa)[1];
+  assert.match(numeros, /^[a-z]+[1-4]? [a-z]+[1-4]?$/);
+  await p.fill('#tl-in', numeros.replace(/\d/g, '')); await p.click('[data-tl="verificar"]');
+  assert.match(await p.locator('.tl-fb.errado').innerText(), new RegExp(numeros));
+  assert.deepEqual(await p.evaluate(() => [window.__trilha.P.zh.erros, window.__trilha.sessao.ex.length]), [{}, total + 1], 'treino guiado não vira ponto fraco, mas volta no fim');
+  await p.click('[data-tl="continuar"]');
+  const outra = await p.evaluate(() => { const s = window.__trilha.sessao; return /· (.+)\)$/.exec(s.ex[s.i].certa)[1]; });
+  await p.fill('#tl-in', outra); await p.click('[data-tl="verificar"]');
+  assert.equal(await p.locator('.tl-fb.certo').count(), 1);
+}));
+
+test('mandarim: a aba Revisar só pede escrita depois da lição que ensina os tons', () => com(async p => {
+  const modos = () => p.evaluate(() => {
+    const T = window.__trilingua, vistos = new Set(); T.state.activeTab = 'vocab';
+    for (let i = 0; i < 20; i++) { window.__revisar.reiniciar(); window.__revisar.render(); window.__revisar.sessao.fila.forEach(c => vistos.add(c.modo)); }
+    return [...vistos].sort();
+  });
+  await p.click('[data-up-lang="zh"]');
+  assert.deepEqual(await modos(), ['fala', 'som']);
+  await p.evaluate(() => { const t = window.__trilha; t.P.zh.feitas[t.unidades()[1].licoes[0].key] = { vezes: 1 }; });
+  assert.deepEqual(await modos(), ['escrita', 'fala', 'som']);
+}));
+
 test('fim da lição: erro só de frase não promete pontos fracos; a tela de conhecer não conta como acerto', () => com(async p => {
   await p.click('[data-up-lang="en"]');
   const fim = async item => {

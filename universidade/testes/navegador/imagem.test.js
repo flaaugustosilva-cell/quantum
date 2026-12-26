@@ -65,8 +65,7 @@ test('P7: imagem reduzida vai só na próxima pergunta, com prévia, e é descar
     // Pergunta seguinte: sem imagem (descartada), e a imagem não ficou salva no aparelho.
     await p.locator('#up-q #campo').fill('E agora?');
     await p.locator('#up-q #buscar').click();
-    await p.waitForFunction(n => document.querySelectorAll('#up-q #log .ia').length >= 2 || false, 2).catch(() => {});
-    await p.waitForTimeout(300);
+    await p.locator('#up-q #log .ia').nth(1).waitFor();
     assert.equal(pedidos.length, 2);
     assert.equal(pedidos[1].imagem, undefined);
     const salvo = await p.evaluate(() => JSON.stringify(localStorage));

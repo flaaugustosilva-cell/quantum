@@ -92,3 +92,26 @@ Autorizada pelo Flavio só para esta versão e encerrada com os portões cumprid
 - v107: negativa nos dois candidatos, sem frase errada; escrita em português. [Relatório](auditoria107/RELATORIO.md).
 
 **Lote encerrado em 22/12/2026** por duas negativas seguidas (v106 e v107). Saldo: duas aprovadas (v104, gramática com recursão; v105, a mesma conta em três escritas) e três negativas, todas publicadas. Nenhum erro calado nas v105 e v107. Para continuar: repetir a generalização de moldes até o ponto fixo (v107), exigir leitura coerente com o problema inteiro (v106) e só então voltar ao português da aula de ondas. Qualquer versão nova exige nova autorização.
+
+### Lote v108 a v110 (autorizado em 23/12/2026)
+
+- v108: aprovada; escrita de todas as formas de resposta. [Relatório](auditoria108/RELATORIO.md).
+- v109: negativa por pouco (94,4%, erro calado 5,6%); leitura com coerência. [Relatório](auditoria109/RELATORIO.md).
+- v110: negativa sem resposta errada (92,9%); problema completo. [Relatório](auditoria110/RELATORIO.md).
+
+**Lote encerrado em 23/12/2026** por duas negativas seguidas (v109 e v110). Saldo: v108 aprovada (escrita, 100%); v109 e v110 perto da meta (94,4% e 92,9%). A TEIA já vai da pergunta à resposta em português num problema da aula de ondas, sem tokens e sem erro calado na v110. Para continuar: aplicar o apoio por parte a todas as partes da leitura (papel, grandeza e fator), tratar palavras de moldura e só então ampliar para outras aulas. Qualquer versão nova exige nova autorização.
+
+### Lote v111 e v112: a TEIA no QUANTUM (autorizado em 23/12/2026)
+
+Pedido do Flavio: primeiro implementar a TEIA no QUANTUM, depois na Universidade. Só `teia/`; a ligação (v113) pede nova autorização.
+
+- v111: negativa (87,9%, meta 95%), sem nenhum comando errado; pedido em português para comando do QUANTUM. [Relatório](auditoria111/RELATORIO.md).
+- v112: negativa (85,7%, meta 91,7%), sem nenhuma resposta errada; perguntas sobre o próprio QUANTUM. [Relatório](auditoria112/RELATORIO.md).
+
+**Lote encerrado em 23/12/2026** (as duas versões autorizadas foram feitas). Saldo: duas negativas, as duas sem resposta errada no segundo candidato, rápidas (0,2 ms) e leves (17 a 31 KB). A TEIA ainda diz "não sei" demais com frases novas. Para continuar: aprender as palavras de moldura (que aparecem com muitos comandos) e ignorá-las na decisão; medir a distância do teste ao treino. A ligação ao QUANTUM (v113, só sugestão, desligada por padrão) pede nova autorização; com a v111 em 87,9% e zero erro, a sugestão já seria segura, mas apareceria em só 9 de cada 10 pedidos.
+
+### v114: ignorar palavras de cortesia (autorizada em 23/12/2026)
+
+- v114: aprovada; palavras gerais aprendidas do treino e ignoradas (+12,6 pontos sobre a v111 com cortesia, 0,6% de erro). [Relatório](auditoria114/RELATORIO.md).
+
+Próximo passo: a v113 (o QUANTUM mostra a sugestão da TEIA, desligada por padrão, sem executar nada) pede autorização.

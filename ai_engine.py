@@ -6,6 +6,7 @@ import ollama
 
 from analise_nuvem import MODELO_ANALISE_NUVEM, TETO_SAIDA_NUVEM
 from compreensao import ANALISE_NUM_PREDICT
+from papeis_conversa import montar_mensagens
 
 
 # ============================================================
@@ -59,6 +60,10 @@ OLLAMA_PENSAR_POR_MODELO = {
     "llama3.2": False,
     "gemma3": False,
 }
+
+# Modelos cujo chat vai com papéis (regras em "system" e a conversa em turnos). Só os medidos
+# (tarefa 16, docs/item16_prompt_papeis.md); os outros recebem o bloco único de sempre.
+OLLAMA_MODELOS_COM_PAPEIS = frozenset({"gemma4:e2b"})
 
 
 def pensamento_padrao_do_modelo(modelo):
@@ -300,6 +305,8 @@ class OllamaProvider(AIProvider):
     # Modelos que o Ollama recusou 'think' por não terem pensamento (só nesta
     # sessão, só na instância). Para eles o pensamento efetivo é desligado.
     _sem_pensamento = frozenset()
+    # Só a medição troca na instância (vazio = bloco único para todos).
+    modelos_com_papeis = OLLAMA_MODELOS_COM_PAPEIS
 
     def __init__(self):
         self.cliente = ollama.Client(
@@ -336,13 +343,21 @@ class OllamaProvider(AIProvider):
         if modelo_ollama_e_de_nuvem(self.modelo):
             raise _erro_modelo_de_nuvem_no_local(self.modelo)
 
+    def _mensagens(self, contexto):
+        """O contexto do chat com papéis, ou no bloco único se não se aplicar."""
+        if self.modelo in self.modelos_com_papeis:
+            mensagens = montar_mensagens(contexto)
+            if mensagens is not None:
+                return mensagens
+        return [{"role": "user", "content": contexto}]
+
     def _chat(self, contexto):
         """Chat com o pensamento efetivo; se o modelo não pensa, tenta de novo
         uma vez sem o parâmetro 'think' (sem mostrar o aviso de atualizar)."""
         self._recusar_modelo_de_nuvem()
         argumentos = {
             "model": self.modelo,
-            "messages": [{"role": "user", "content": contexto}],
+            "messages": self._mensagens(contexto),
             "keep_alive": OLLAMA_KEEP_ALIVE,
             "options": {
                 "temperature": OLLAMA_TEMPERATURE,

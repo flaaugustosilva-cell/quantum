@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from proposta_comando import PropostaComando, identificar_proposta
+from teia_sugestao import Sugestor
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
     FERRAMENTA_ANALISE_NUVEM as FERRAMENTA_ANALISE_NUVEM_PLANO,
@@ -173,6 +174,7 @@ from registro_casos import (
 )
 import reaproveitamento_casos
 import registro_medidas
+import registro_pedidos
 import registro_rotas
 from consulta_cve import NVD_API, buscar_cve, normalizar_codigo
 from fontes_cientificas import (
@@ -2409,6 +2411,21 @@ class Nucleo:
             # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
+            # v113: a sugestão de comando pela TEIA começa DESLIGADA e só o comando
+            # `teia ligado` a liga (só nesta sessão). Ela só mostra; nunca executa.
+            self.teia_ligada = False
+            self.sugestor_teia = None
+            # Pedidos para o treino da TEIA: só guarda se o Flavio ligou (`teia guardar ligado`).
+            try:
+                self.guardar_pedidos = registro_pedidos.esta_ligado()
+            except Exception:  # um defeito no arquivo nunca impede o QUANTUM de abrir
+                self.guardar_pedidos = False
+            self._avisou_pedidos = False
+            if self.guardar_pedidos:
+                escrever(
+                    "TEIA: guardando neste PC as frases que você digita, para treino. "
+                    "Para parar: teia guardar desligado"
+                )
             self._avisou_planejador_indisponivel = False
             # Último modelo fixado por `usar modelo` sobre o qual já avisamos
             # que o planejador não roda (avisa uma vez por modelo).
@@ -3682,6 +3699,90 @@ class Nucleo:
         self._caso_da_fonte = self.ultimo_caso
         self._gravar_evento_caso("analise")
 
+    def _mostrar_sugestao_teia(self, entrada):
+        """Mostra o comando que a TEIA entende na frase (v113); nunca o executa."""
+        if getattr(self, "sugestor_teia", None) is None:
+            self.sugestor_teia = Sugestor()
+        try:
+            sugestao = self.sugestor_teia.sugerir(entrada)
+        except Exception:  # a sugestão é opcional: um defeito nela nunca derruba o QUANTUM
+            sugestao = None
+        if sugestao is not None:
+            escrever(
+                f'TEIA: acho que você pediu o comando "{sugestao}". '
+                "Nada foi executado; se for isso, digite o comando."
+            )
+
+    def _guardar_pedido_teia(self, entrada, proposta):
+        """Guarda a frase digitada para o treino da TEIA, se ligado; nunca derruba o QUANTUM."""
+        if not getattr(self, "guardar_pedidos", False) or getattr(self, "_pedido_do_celular", False):
+            return
+        # "agir: escreva..." não é o comando, mas o texto era para a tela ou para a fila: fica de fora.
+        if re.match(r"\W*(?:agir|agi|tela|fila)\b", entrada, re.IGNORECASE):
+            return
+        try:
+            if proposta is not None:
+                entendido = proposta.comando
+            else:
+                entendido = "pesquisar" if self.orquestrador.is_web_search_request(entrada) else ""
+            estado = registro_pedidos.guardar(entrada, entendido, self.fatos)
+        except Exception:  # guardar é opcional: um defeito aqui nunca derruba a conversa
+            estado = registro_pedidos.FALHOU
+        if estado in (registro_pedidos.LIMITE, registro_pedidos.FALHOU) and not self._avisou_pedidos:
+            self._avisou_pedidos = True
+            escrever(
+                "⚠️ TEIA: o arquivo de pedidos encheu e esta frase não coube. "
+                "Para esvaziar: teia pedidos apagar tudo"
+                if estado == registro_pedidos.LIMITE else
+                "⚠️ TEIA: não consegui guardar esta frase."
+            )
+
+    def _comando_pedidos_teia(self, resto):
+        """`teia guardar ligado|desligado` e `teia pedidos [apagar tudo]`."""
+        self._avisou_pedidos = False
+        pedido = re.fullmatch(r"guarda\w*\W+(des)?liga\w*\b.*", resto, re.DOTALL)
+        if pedido:
+            ligado = not pedido.group(1)
+            if registro_pedidos.ligar(ligado) != registro_pedidos.GRAVADO:
+                # Desligar vale sempre nesta sessão, mesmo sem conseguir gravar a escolha.
+                self.guardar_pedidos = self.guardar_pedidos and ligado
+                escrever(
+                    "\n⚠️ Não consegui gravar essa escolha no arquivo de pedidos."
+                    + ("\n" if ligado else
+                       " Parei só até você fechar: ao reabrir, volta ligado. Tente de novo.\n")
+                )
+                return
+            self.guardar_pedidos = ligado
+            escrever(
+                "\n✓ Vou guardar as frases que você digitar, para treinar a TEIA, também nas "
+                "próximas vezes. Fica só neste PC, em dados/quantum_casos_pedidos.jsonl. Deixo de "
+                "fora frases em que eu notar seu nome, contato, senha, número longo ou "
+                "assunto sensível; o filtro pode falhar (nome de outra pessoa passa), então confira com: teia pedidos\n"
+                if ligado else
+                "\n✓ Parei de guardar suas frases. As que já estão no arquivo continuam lá; "
+                "para apagar: teia pedidos apagar tudo\n"
+            )
+            return
+        if re.fullmatch(r"pedidos\s+apagar\s+tudo[\s.!]*", resto):
+            certo = registro_pedidos.apagar_tudo(self.guardar_pedidos) == registro_pedidos.GRAVADO
+            escrever("\n✓ Apaguei todas as frases guardadas.\n" if certo else
+                     "\n⚠️ Não consegui apagar o arquivo de pedidos.\n")
+            return
+        if re.fullmatch(r"pedidos[\s.!]*", resto):
+            lista = registro_pedidos.pedidos()
+            escrever(
+                f"\nTEIA: {len(lista)} frase(s) guardada(s); guardar está "
+                f"{'ligado' if self.guardar_pedidos else 'desligado'}. Últimas:"
+            )
+            for texto in lista[-10:]:
+                escrever("  " + texto)
+            escrever("")
+            return
+        escrever(
+            "\nUse assim: teia guardar ligado, teia guardar desligado, teia pedidos "
+            "ou teia pedidos apagar tudo.\n"
+        )
+
     def _tratar_proposta(self, proposta, motivo_ler=MOTIVO_LER_COMANDO):
         """Trata e executa (ou pede confirmação para) uma proposta de comando (A2).
 
@@ -3859,8 +3960,16 @@ class Nucleo:
             return
         fila_celular.tratar(
             fila_celular.Ponte(), getpass.getpass, perguntar, escrever,
-            lambda texto: self._processar(texto), PROIBIDOS,
+            self._processar_do_celular, PROIBIDOS,
         )
+
+    def _processar_do_celular(self, texto):
+        """Pedido aceito na `fila`: segue o caminho normal, mas não entra na coleta da TEIA."""
+        self._pedido_do_celular = True
+        try:
+            return self._processar(texto)
+        finally:
+            self._pedido_do_celular = False
 
     def _comando_criar_nota(self, nome_digitado):
         """`criar nota <nome>` (T29): lê o texto do terminal e propõe `criar_nota` ao portão.
@@ -4634,6 +4743,28 @@ class Nucleo:
             else:
                 escrever("\n✓ Planejador desligado.\n")
             return True
+        # v113: sugestões da TEIA, mesmo molde do `planejar`.
+        pedido_teia = re.fullmatch(r"teia\s+(des)?ligad\w*[\s.!]*", cmd)
+        if pedido_teia:
+            self.teia_ligada = not pedido_teia.group(1)
+            if self.teia_ligada:
+                escrever(
+                    "\n✓ Sugestões da TEIA ligadas (só nesta sessão). Quando eu entender "
+                    "que uma frase pede um comando, mostro qual é; nada é executado: "
+                    "para usar, digite o comando.\n"
+                )
+            else:
+                escrever(
+                    "\n✓ Sugestões da TEIA desligadas."
+                    + (" Continuo guardando suas frases; para parar: teia guardar desligado"
+                       if self.guardar_pedidos else "") + "\n"
+                )
+            return True
+        # Frases guardadas para o treino da TEIA: qualquer variação fica no comando local.
+        pedido_guardar = re.fullmatch(r"teia\W+((?:guarda\w*|pedidos)\b.*)", cmd, re.DOTALL)
+        if pedido_guardar:
+            self._comando_pedidos_teia(pedido_guardar.group(1))
+            return True
         if cmd == "usar local":
             self._usar_local()
             return True
@@ -4682,6 +4813,7 @@ class Nucleo:
         # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
         # de is_web_search_request (evita que experiências ou enciclopédias vão à Tavily)
         proposta = identificar_proposta(entrada)
+        self._guardar_pedido_teia(entrada, proposta)
         if proposta is not None and proposta.comando in {
             "wikipedia",
             "artigos",
@@ -4798,6 +4930,11 @@ class Nucleo:
         # Tarefa C: o caso vale só até a próxima mensagem que vá ao planejador ou
         # ao modelo de conversa. Um plano que pesquisa cria um caso novo.
         self.ultimo_caso = None
+
+        # v113: com `teia ligado`, a TEIA (modelo próprio, local, sem rede) diz qual
+        # comando entendeu. Só mostra: nada roda, e a frase segue o caminho normal.
+        if getattr(self, "teia_ligada", False):
+            self._mostrar_sugestao_teia(entrada)
 
         # Planejador de pedidos (I2): só ligado pelo usuário e só para frases que
         # nenhuma regra acima resolveu. Se não montar um plano seguro, nada é

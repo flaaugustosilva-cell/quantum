@@ -102,7 +102,10 @@ final class Ponte {
                 lista.put(new JSONObject().put("papel", m.minha ? "estudante" : "quantum").put("texto", m.texto));
             }
             JSONObject corpo = new JSONObject().put("versao", "qp/1").put("mensagens", lista);
-            if (trecho != null) corpo.put("contexto", new JSONObject().put("trecho", trecho));
+            // Contexto vazio diz à ponte que é conversa livre, sem tom de aula.
+            JSONObject contexto = new JSONObject();
+            if (trecho != null) contexto.put("trecho", trecho);
+            corpo.put("contexto", contexto);
             JSONObject r = chamar("POST", "/v1/conversa", corpo.toString());
             String t = r.optString("resposta", "").trim();
             if (t.isEmpty()) throw new Falha("A ponte respondeu sem texto.");
@@ -125,9 +128,14 @@ final class Ponte {
         }
     }
 
-    private JSONObject chamar(String metodo, String caminho, String corpo) throws Falha {
+    /** Pedidos do guardião do PC. A ponte segura a resposta por uns 40 s quando se pede para esperar. */
+    JSONObject guardiao(JSONObject corpo) throws Falha { return chamar("POST", "/v1/guardiao", corpo.toString()); }
+
+    private JSONObject chamar(String metodo, String caminho, String corpo) throws Falha { return chamar(metodo, caminho, corpo, true); }
+
+    private JSONObject chamar(String metodo, String caminho, String corpo, boolean tentaDeNovo) throws Falha {
         String base = endereco();
-        if (base == null) throw new Falha("A IA ainda não está ligada neste app. Toque em Ajustes.");
+        if (base == null) throw new Falha("A IA ainda não está ligada neste app. Toque em Mais, Ajustes.");
         HttpURLConnection c = null;
         try {
             String assinatura = assinar(metodo, caminho, corpo);
@@ -153,11 +161,16 @@ final class Ponte {
             String m = r.optString("mensagem", "");
             throw new Falha(m.isEmpty() ? "A ponte recusou o pedido (código " + status + ")." : m);
         } catch (JSONException e) {
-            throw new Falha("A ponte respondeu num formato inesperado. Confira o endereço em Ajustes.");
+            throw new Falha("A ponte respondeu num formato inesperado. Confira o endereço em Mais, Ajustes.");
         } catch (IOException e) {
-            throw new Falha("Não consegui falar com a ponte. Confira a internet e o endereço em Ajustes.");
+            // A rede do celular troca de caminho e derruba a ligação: uma segunda tentativa costuma bastar. Demora não se repete.
+            if (tentaDeNovo && !(e instanceof java.net.SocketTimeoutException)) {
+                android.os.SystemClock.sleep(700);
+                return chamar(metodo, caminho, corpo, false);
+            }
+            throw new Falha("Não consegui falar com a ponte. Confira a internet e o endereço em Mais, Ajustes.");
         } catch (GeneralSecurityException | RuntimeException e) {
-            throw new Falha("A chave deste aparelho falhou. Em Ajustes, desligue a IA e configure de novo.");
+            throw new Falha("A chave deste aparelho falhou. Em Mais, Ajustes, desligue a IA e configure de novo.");
         } finally {
             if (c != null) c.disconnect();
         }

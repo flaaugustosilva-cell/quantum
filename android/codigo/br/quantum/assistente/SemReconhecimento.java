@@ -5,7 +5,7 @@ import android.os.RemoteException;
 import android.speech.RecognitionService;
 import android.speech.SpeechRecognizer;
 
-/** O Android obriga o assistente a declarar um serviço de voz. O QUANTUM não ouve o microfone: este sempre recusa. */
+/** O Android obriga o assistente a declarar um serviço de voz. Este sempre recusa: nenhum outro app ouve por aqui. */
 public final class SemReconhecimento extends RecognitionService {
     @Override
     protected void onStartListening(Intent pedido, Callback retorno) {

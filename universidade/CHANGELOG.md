@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## Cópia adulterada e código por SMS (26/12/2026)
+
+- **Cópia dos estudos:** nível, data, notas e contagens vindos de uma cópia aparecem só como texto ou número. A restauração
+  recusa avaliação com nível ou data em formato estranho, e link de material só abre se for página da internet.
+- **Aviso de dado pessoal:** também reconhece "código de uso único do banco", "código por SMS" e "123456 é seu código".
+- Formato dos dados: não mudou.
+
 ## Mandarim: aprender a escrever os tons antes de ser cobrado (24/12/2026)
 
 - **Primeira unidade:** a **Revisão** deixa de pedir para escrever pinyin com tons; no lugar, ouvir e reconhecer.

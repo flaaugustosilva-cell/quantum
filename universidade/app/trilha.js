@@ -202,7 +202,7 @@
   }
   function viewTrilha() {
     const us = unidades(), L = lang(), cur = atual(us), xh = xpHoje();
-    const streak = T.state.lastDay === hoje() || T.state.lastDay === dstr(Date.now() - 864e5) ? (T.state.streak || 0) : 0;
+    const streak = T.state.lastDay === hoje() || T.state.lastDay === dstr(Date.now() - 864e5) ? (Number(T.state.streak) || 0) : 0;
     const fracos = Object.values(P[L].erros).filter(n => n > 0).length;
     let k = 0;
     // P2 (20/12/2026): unidades agrupadas por módulo do currículo, com o progresso de cada unidade.
@@ -222,8 +222,8 @@
       }).join('')}</div></div>`).join('');
     return `<div class="tl-topo">
         <div class="tl-stat"><span class="tl-fogo">${streak}</span><small>dias seguidos</small></div>
-        <div class="tl-stat tl-meta">${anel(xh / P.meta)}<div><b>${xh}/${P.meta} XP</b><small>meta de hoje</small></div></div>
-        <div class="tl-stat"><b>${T.state.xp}</b><small>XP total</small></div></div>
+        <div class="tl-stat tl-meta">${anel(xh / P.meta)}<div><b>${Number(xh) || 0}/${Number(P.meta) || 0} XP</b><small>meta de hoje</small></div></div>
+        <div class="tl-stat"><b>${Number(T.state.xp) || 0}</b><small>XP total</small></div></div>
       ${fracos >= 2 ? `<button class="tl-fracos" data-tl="fracos"><b>Treinar pontos fracos</b><span>${fracos} palavras que você errou em ${nomeL(L)}</span></button>` : ''}
       <div class="tl-caminho">${caminho || '<p class="es-muted es-center">Ainda não há aulas de idiomas.</p>'}</div>
       <div class="es-card tl-mais"><h3 class="es-h3">Praticar fora do App</h3><div class="up-tu-bts">
@@ -339,7 +339,7 @@
   function viewSessao() {
     if (S.fim) {
       return `<div class="tl-fim"><div class="tl-fim-ic">${S.fim.perfeita ? '★' : '✓'}</div><h2>${S.fim.perfeita ? 'Lição perfeita!' : 'Lição concluída!'}</h2>
-        <div class="tl-fim-st"><div><b>+${S.fim.xp}</b><small>XP</small></div><div><b>${pctAcertos()}%</b><small>acertos</small></div><div><b>${xpHoje()}/${P.meta}</b><small>meta de hoje</small></div></div>
+        <div class="tl-fim-st"><div><b>+${S.fim.xp}</b><small>XP</small></div><div><b>${pctAcertos()}%</b><small>acertos</small></div><div><b>${Number(xpHoje()) || 0}/${Number(P.meta) || 0}</b><small>meta de hoje</small></div></div>
         <p class="es-muted">${avisoErros()}</p>
         <button class="tl-btn" data-tl="sair">Continuar</button></div>`;
     }

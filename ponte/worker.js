@@ -482,9 +482,40 @@ async function chamarGroq(modelo, mensagens, env, buscar) {
 // - SO_LEITURA_SHA256 (opcional): impressões que leem o cofre mas não podem trocar a cópia (o PC, por exemplo). Uma
 //   impressão digitada errada não protege: depois de configurar, confira que o envio daquele aparelho é recusado.
 // - Armazenamento: Workers KV (env.COFRE), plano gratuito. Sem a ligação COFRE, responde "cofre_sem_configuracao".
+// - 26/12/2026: o KV não sabe comparar e gravar de uma vez, então dois envios juntos podiam receber "gravado" e um sumir.
+//   Com a ligação D1 env.AVISOS (a mesma da autorização pelo celular), só um aparelho troca a cópia de cada vez, e uma leitura
+//   atrasada do KV é recusada. No D1 ficam só a versão, a hora e a vez, nunca a cópia. SEM essa ligação o risco continua.
 export const COFRE = Object.freeze({ maxBytes: 4 * 1024 * 1024, chave: 'cofre/v1', formato: 'qc/1', diasGuardados: 30 });
 
-async function cofre(pedido, env, permitida, origemOk, agora) {
+const VEZ = Object.freeze({ duraMs: 30 * 1000, tentativas: 15, passoMs: 200, atrasoKvMs: 120 * 1000 });
+
+// Pega a vez de trocar a cópia. Devolve null se não deu; senão { versao, em, soltar(nova) }. A vez vence sozinha.
+async function pegarVez(d1, relogio, dormir) {
+  const dono = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  await d1.prepare('CREATE TABLE IF NOT EXISTS cofre_vez (chave TEXT PRIMARY KEY, dono TEXT, ate INTEGER, versao TEXT, em INTEGER)').run();
+  await d1.prepare('INSERT OR IGNORE INTO cofre_vez (chave, dono, ate, versao, em) VALUES (?, NULL, 0, NULL, 0)').bind(COFRE.chave).run();
+  for (let i = 0; i < VEZ.tentativas; i++) {
+    const hora = relogio();   // a hora de agora, não a do começo do pedido: um envio lento não pode nascer com a vez vencida
+    const r = await d1.prepare('UPDATE cofre_vez SET dono = ?, ate = ? WHERE chave = ? AND ate <= ?').bind(dono, hora + VEZ.duraMs, COFRE.chave, hora).run();
+    if (r.meta && r.meta.changes === 1) {
+      const l = await d1.prepare('SELECT versao, em FROM cofre_vez WHERE chave = ?').bind(COFRE.chave).first();
+      return {
+        versao: l && l.versao, em: (l && l.em) || 0, hora,
+        // A versão nova é anotada ANTES de gravar no KV: quem vier depois sabe que o KV pode ainda mostrar a antiga.
+        async anotar(nova) {
+          const h = relogio();
+          const a = await d1.prepare('UPDATE cofre_vez SET versao = ?, em = ?, ate = ? WHERE chave = ? AND dono = ? AND ate > ?').bind(nova, h, h + VEZ.duraMs, COFRE.chave, dono, h).run();
+          return !!a.meta && a.meta.changes === 1;
+        },
+        async soltar() { try { await d1.prepare('UPDATE cofre_vez SET ate = 0, dono = NULL WHERE chave = ? AND dono = ?').bind(COFRE.chave, dono).run(); } catch (e) { /* vence sozinha */ } },
+      };
+    }
+    await dormir(VEZ.passoMs);
+  }
+  return null;
+}
+
+async function cofre(pedido, env, permitida, origemOk, agora, dormir, relogio) {
   if (pedido.method !== 'GET' && pedido.method !== 'POST') return erro('metodo', 'Use GET ou POST.', 405, permitida);
   if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);
   if (env.PONTE_LIGADA !== 'sim') return erro('ponte_desligada', 'A ponte está desligada.', 503, permitida);
@@ -503,10 +534,24 @@ async function cofre(pedido, env, permitida, origemOk, agora) {
     return erro('so_leitura', 'Este aparelho só pode ler a cópia central.', 403, permitida);
   }
   if (!(await dentroDoLimite('cofre:' + aut.impressao, env, agora))) return erro('limite', 'Muitas sincronizações seguidas. Espere um minuto.', 429, permitida);
+  const indisponivel = () => erro('cofre_indisponivel', 'A cópia central não respondeu. Tente daqui a pouco.', 503, permitida);
+  if (pedido.method === 'POST' && env.AVISOS && typeof env.AVISOS.prepare === 'function') {
+    let vez;
+    try { vez = await pegarVez(env.AVISOS, relogio, dormir); } catch (e) { vez = null; }
+    if (!vez) return indisponivel();
+    try { return await trocarOuLer(pedido, env, permitida, agora, bruto, indisponivel, vez); } finally { await vez.soltar(); }
+  }
+  return trocarOuLer(pedido, env, permitida, agora, bruto, indisponivel, null);
+}
+
+async function trocarOuLer(pedido, env, permitida, agora, bruto, indisponivel, vez) {
   // Falha ao ler não é "cofre vazio": gravar por cima perderia a cópia sem guardar a anterior.
   let guardado, atual = null;
-  try { guardado = await env.COFRE.get(COFRE.chave); } catch (e) { return erro('cofre_indisponivel', 'A cópia central não respondeu. Tente daqui a pouco.', 503, permitida); }
+  try { guardado = await env.COFRE.get(COFRE.chave); } catch (e) { return indisponivel(); }
   try { atual = JSON.parse(guardado || 'null'); } catch (e) { atual = null; }
+  // O KV pode levar cerca de um minuto para mostrar a última troca. Passado o prazo, vale o que está nele (cópia restaurada
+  // à mão no painel, ou troca que caiu no meio).
+  if (vez && vez.versao && vez.versao !== (atual && atual.versao) && vez.hora - vez.em < VEZ.atrasoKvMs) return indisponivel();
   if (pedido.method === 'GET') {
     if (!atual) return resposta({ versao: VERSAO, cofre: null }, 200, permitida);
     return resposta({ versao: VERSAO, cofre: { versao: atual.versao, em: atual.em, dados: atual.dados } }, 200, permitida);
@@ -525,12 +570,14 @@ async function cofre(pedido, env, permitida, origemOk, agora) {
   if (guardado) {
     // A versão vai na chave: se dois pedidos correrem juntos, sobra uma cópia a mais, nunca uma por cima da outra.
     const doDia = `${COFRE.chave}/dia/${registro.em.slice(0, 10)}`, prazo = { expirationTtl: COFRE.diasGuardados * 86400 };
-    if (!(await env.COFRE.get(doDia))) {
-      const qual = atual && /^[0-9a-f]{16}$/.test(atual.versao) ? atual.versao : 'danificada';
+    // Uma cópia danificada é sempre guardada, mesmo se já houver a do dia: os restos podem ser o único original.
+    const qual = atual && /^[0-9a-f]{16}$/.test(atual.versao) ? atual.versao : 'danificada';
+    if (qual === 'danificada' || !(await env.COFRE.get(doDia))) {
       await env.COFRE.put(`${doDia}/${qual}`, guardado, prazo);
       await env.COFRE.put(doDia, qual, prazo);
     }
   }
+  if (vez && !(await vez.anotar(versao))) return indisponivel();   // a vez venceu: outro aparelho pode estar trocando
   await env.COFRE.put(COFRE.chave, JSON.stringify(registro));
   return resposta({ versao: VERSAO, gravado: true, cofre_versao: versao }, 200, permitida);
 }
@@ -563,9 +610,10 @@ async function fila(pedido, env, permitida, origemOk, agora) {
   if (aut && aut.hora) return erro('hora_errada', 'O relógio deste aparelho está diferente da hora certa.', 401, permitida);
   if (!aut) return erro('nao_autorizado', 'Este aparelho não está autorizado.', 401, permitida);
   if (!(await dentroDoLimite('fila:' + aut.impressao, env, agora))) return erro('limite', 'Muitos pedidos seguidos. Espere um minuto.', 429, permitida);
-  let itens = [];
-  try { itens = JSON.parse((await env.COFRE.get(FILA.chave)) || '[]'); } catch (e) { itens = []; }
-  if (!Array.isArray(itens)) itens = [];
+  // Falha ao ler não é "fila vazia": gravar por cima apagaria os pedidos que esperam o PC.
+  let itens;
+  try { itens = JSON.parse((await env.COFRE.get(FILA.chave)) || '[]'); } catch (e) { itens = null; }
+  if (!Array.isArray(itens)) return erro('fila_indisponivel', 'A fila não respondeu. Tente daqui a pouco.', 503, permitida);
   itens = itens.filter(i => i && typeof i.id === 'string' && agora - Date.parse(i.em) < FILA.validadeMs);
   if (pedido.method === 'GET') return resposta({ versao: VERSAO, fila: itens }, 200, permitida);
   let corpo;
@@ -588,6 +636,102 @@ async function fila(pedido, env, permitida, origemOk, agora) {
   return resposta({ versao: VERSAO, id, esperando: itens.length }, 200, permitida);
 }
 
+// ---------------------------------------------------------------- guardião ↔ celular (22i, 24/12/2026)
+// O PC deixa o pedido do guardião CIFRADO para a chave do celular; o celular devolve a assinatura da digital ou "recusado".
+// A ponte não lê o pedido e não decide nada: quem confere a assinatura é o guardião, no PC, contra o texto que ele montou.
+// - Armazenamento: D1 (env.AVISOS), plano gratuito. O KV do cofre não serve: ele pode levar cerca de 1 min para mostrar o novo.
+// - Uma linha só: o pedido novo toma o lugar do anterior. Pedido vencido, já respondido ou com outro número não aceita resposta.
+// - "cadastrar"/"cadastro": só chaves PÚBLICAS, por 10 min. O código que o Flavio compara nas duas telas é que garante de quem são.
+export const GUARDIAO = Object.freeze({ validadeMs: 120 * 1000, cadastroMs: 600 * 1000, maxBytes: 100000, porMinuto: 60,
+  // O celular espera aqui dentro (uma ligação parada gasta menos bateria que perguntar toda hora). Até 20 consultas por espera.
+  esperaMs: 40 * 1000, passoMs: 2000 });
+const B64 = /^[A-Za-z0-9_-]+$/;
+const doTamanho = (t, min, max) => typeof t === 'string' && t.length >= min && t.length <= max && B64.test(t);
+
+async function guardiao(pedido, env, permitida, origemOk, agora, dormir) {
+  if (pedido.method !== 'POST') return erro('metodo', 'Use POST.', 405, permitida);
+  if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);
+  if (env.PONTE_LIGADA !== 'sim') return erro('ponte_desligada', 'A ponte está desligada.', 503, permitida);
+  const declarado = Number(pedido.headers.get('content-length'));
+  if (Number.isFinite(declarado) && declarado > GUARDIAO.maxBytes) return erro('muito_grande', 'Pedido grande demais.', 413, permitida);
+  const bruto = await lerComTeto(pedido, GUARDIAO.maxBytes);
+  if (bruto === null) return erro('muito_grande', 'Pedido grande demais.', 413, permitida);
+  const aut = await autorizado(pedido, env, bruto, agora);
+  if (aut && aut.hora) return erro('hora_errada', 'O relógio deste aparelho está diferente da hora certa.', 401, permitida);
+  if (!aut) return erro('nao_autorizado', 'Este aparelho não está autorizado.', 401, permitida);
+  // Limite próprio, em memória: o celular pergunta a cada poucos segundos e não pode gastar o limite das perguntas à IA.
+  if (!(await dentroDoLimite('guardiao:' + aut.impressao, { LIMITE_POR_MINUTO: GUARDIAO.porMinuto }, agora))) return erro('limite', 'Muitas consultas seguidas. Espere um minuto.', 429, permitida);
+  if (!env.AVISOS || typeof env.AVISOS.prepare !== 'function') return erro('avisos_sem_configuracao', 'A autorização pelo celular ainda não foi ligada na ponte.', 503, permitida);
+  let corpo;
+  try { corpo = JSON.parse(bruto); } catch (e) { return erro('json', 'Pedido inválido.', 400, permitida); }
+  const ok = extra => resposta({ versao: VERSAO, ...extra }, 200, permitida);
+  const formato = () => erro('formato', 'Pedido em formato desconhecido.', 400, permitida);
+  if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) return formato();
+  const acao = corpo.acao;
+  if (['pedir', 'buscar', 'retirar', 'responder'].includes(acao) && !(typeof corpo.id === 'string' && /^[0-9a-f]{32}$/.test(corpo.id))) return formato();
+  const preparar = (sql, ...v) => env.AVISOS.prepare(sql).bind(...v);
+  const criarTabela = () => env.AVISOS.prepare('CREATE TABLE IF NOT EXISTS avisos (chave TEXT PRIMARY KEY, id TEXT, dados TEXT, resposta TEXT, expira INTEGER)').run();
+  // Vencido sai da tabela no pedido, no cadastro ou na espera seguinte. (O D1 guarda por alguns dias um histórico para restauração.)
+  const limpar = () => preparar('DELETE FROM avisos WHERE expira <= ?', agora).run();
+  if (acao === 'pedir' || acao === 'cadastrar') {
+    let dados;
+    if (acao === 'pedir') {
+      const d = corpo.dados;
+      if (!d || typeof d !== 'object' || d.f !== 'qe/1' || !doTamanho(d.k, 300, 700) || !doTamanho(d.iv, 16, 16) || !doTamanho(d.c, 22, 90000)) return formato();
+      dados = { f: d.f, k: d.k, iv: d.iv, c: d.c };
+    } else {
+      const c = corpo.chaves;
+      if (!c || typeof c !== 'object' || !doTamanho(c.assina, 87, 87) || !doTamanho(c.cifra, 300, 800)) return formato();
+      dados = { assina: c.assina, cifra: c.cifra };
+    }
+    await criarTabela();
+    await limpar();
+    await preparar('INSERT OR REPLACE INTO avisos (chave, id, dados, resposta, expira) VALUES (?, ?, ?, NULL, ?)',
+      acao === 'pedir' ? 'pedido' : 'cadastro', acao === 'pedir' ? corpo.id : '', JSON.stringify(dados),
+      agora + (acao === 'pedir' ? GUARDIAO.validadeMs : GUARDIAO.cadastroMs)).run();
+    return ok({ guardado: true });
+  }
+  try {
+    if (acao === 'ver') {
+      let l = null;
+      if (corpo.esperar === true) { await criarTabela(); await limpar(); }     // a espera funciona antes do primeiro pedido
+      for (let passou = 0; ; passou += GUARDIAO.passoMs) {
+        l = await preparar('SELECT id, dados FROM avisos WHERE chave = ? AND resposta IS NULL AND expira > ?', 'pedido', agora + passou).first();
+        // `visto` = o pedido que o celular já mostrou: só um número novo acorda a espera.
+        if (l && l.id === corpo.visto) l = null;
+        if (l || corpo.esperar !== true || passou + GUARDIAO.passoMs > GUARDIAO.esperaMs || pedido.signal?.aborted) break;
+        await dormir(GUARDIAO.passoMs);
+      }
+      return ok({ pedido: l ? { id: l.id, dados: JSON.parse(l.dados) } : null });
+    }
+    if (acao === 'cadastro') {
+      const l = await preparar('SELECT dados FROM avisos WHERE chave = ? AND expira > ?', 'cadastro', agora).first();
+      return ok({ chaves: l ? JSON.parse(l.dados) : null });
+    }
+    if (acao === 'buscar') {
+      const l = await preparar('SELECT resposta FROM avisos WHERE chave = ? AND id = ? AND expira > ?', 'pedido', corpo.id, agora).first();
+      return ok({ resposta: l && l.resposta ? JSON.parse(l.resposta) : null });
+    }
+    if (acao === 'retirar') {
+      await preparar('DELETE FROM avisos WHERE chave = ? AND id = ?', 'pedido', corpo.id).run();
+      return ok({ retirado: true });
+    }
+    if (acao === 'responder') {
+      const recusado = corpo.decisao === 'recusado';
+      if (!recusado && !(corpo.decisao === 'autorizado' && doTamanho(corpo.assinatura, 86, 86))) return formato();
+      const r = await preparar('UPDATE avisos SET resposta = ? WHERE chave = ? AND id = ? AND resposta IS NULL AND expira > ?',
+        JSON.stringify(recusado ? { decisao: 'recusado' } : { decisao: 'autorizado', assinatura: corpo.assinatura }), 'pedido', corpo.id, agora).run();
+      if (!r.meta || r.meta.changes !== 1) return erro('pedido_encerrado', 'Este pedido já foi respondido ou venceu.', 409, permitida);
+      return ok({ entregue: true });
+    }
+  } catch (e) {
+    // Antes do primeiro pedido a tabela ainda não existe: para quem consulta, é o mesmo que não haver nada.
+    if (/no such table/i.test(String(e && e.message))) return acao === 'responder' ? erro('pedido_encerrado', 'Este pedido já foi respondido ou venceu.', 409, permitida) : ok({ pedido: null, chaves: null, resposta: null });
+    throw e;
+  }
+  return erro('formato', 'Ação desconhecida.', 400, permitida);
+}
+
 export async function atender(pedido, env, opcoes = {}) {
   const buscar = opcoes.buscar || fetch;
   const agora = opcoes.agora || Date.now();
@@ -605,8 +749,10 @@ export async function atender(pedido, env, opcoes = {}) {
   }
   if (caminho === '/v1/estado') return estado(pedido, env, permitida, origemOk, agora);
   if (caminho === '/v1/diagnostico') return diagnostico(pedido, env, permitida, origemOk, agora, buscar);
-  if (caminho === '/v1/cofre') return cofre(pedido, env, permitida, origemOk, agora);
+  if (caminho === '/v1/cofre') return cofre(pedido, env, permitida, origemOk, agora, opcoes.dormir || (ms => new Promise(r => setTimeout(r, ms))), opcoes.relogio || (opcoes.agora ? () => opcoes.agora : Date.now));
   if (caminho === '/v1/fila') return fila(pedido, env, permitida, origemOk, agora);
+  if (caminho === '/v1/guardiao') return guardiao(pedido, env, permitida, origemOk, agora,
+    opcoes.dormir || (ms => new Promise(r => setTimeout(r, ms))));
   if (caminho !== '/v1/conversa') return erro('nao_encontrado', 'Caminho desconhecido.', 404, permitida);
   if (pedido.method !== 'POST') return erro('metodo', 'Use POST.', 405, permitida);
   if (!origemOk) return erro('origem_negada', 'Endereço de origem não autorizado.', 403, null);

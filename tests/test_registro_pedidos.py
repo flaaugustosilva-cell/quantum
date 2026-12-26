@@ -44,6 +44,7 @@ class TestRegistro(Base):
         self.assertRegex(primeiro["quando"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d[+-]\d\d:\d\d$")
 
     def test_frase_com_dado_pessoal_ou_segredo_fica_de_fora(self):
+        rp.ligar(True)
         for frase in (
             "o Zenóbio pediu isso", "meu nome é Ana", "liga para 11 98765-4321",
             "meu cpf é 123.456.789-00", "a senha é abacaxi", "escreve para ana@exemplo.com",
@@ -52,11 +53,28 @@ class TestRegistro(Base):
             "linha um\nlinha dois",
             "secret abc123def456", "Abacaxi2024", "abre a pasta \\\\servidor\\pasta",
             "criar nota lista do mercado: arroz e feijão para sábado",
+            "chave de acesso: tucano", "chave do wifi: nuvem", "código de uso único 1234", "Código do banco 9911",
+            "código por SMS 482913", "884213 é o código", "o código de verificação chegou", "as chaves do cofre",
+            "meu código é 48 29", "código: tucano", "código do e-mail tucano",
             "abrir biblioteca diario do casamento", "moro na rua das Flores", "estou grávida", "x" * 301, "", None,
         ):
             with self.subTest(frase=frase):
                 self.assertEqual(rp.guardar(frase, "", FATOS), rp.FORA)
+                self.assertEqual(rp.pedidos(), [])
+
+    def test_codigo_como_assunto_comum_continua_entrando(self):
+        rp.ligar(True)
+        for frase in ("o que é o código genético", "me explica o código de barras", "auditar código"):
+            self.assertEqual(rp.guardar(frase, "", FATOS), rp.GRAVADO, frase)
+
+    def test_quem_desligou_em_outra_janela_vale_para_todas(self):
+        self.assertEqual(rp.guardar("uma frase qualquer", "", FATOS), rp.DESLIGADO)
         self.assertFalse(os.path.exists(self.arquivo))
+        rp.ligar(True)
+        rp.ligar(False)
+        self.assertEqual(rp.guardar("uma frase qualquer", "", FATOS), rp.DESLIGADO)
+        self.assertEqual(rp.apagar_tudo(True), rp.GRAVADO)      # sessão antiga, que ainda se achava ligada
+        self.assertFalse(rp.esta_ligado())
 
     def test_apagar_remove_as_frases_e_mantem_a_escolha(self):
         rp.ligar(True)
@@ -67,7 +85,8 @@ class TestRegistro(Base):
         self.assertTrue(rp.esta_ligado())
 
     def test_limite_do_arquivo(self):
-        with patch.object(rp, "LIMITE_ARQUIVO_BYTES", 10):
+        rp.ligar(True)
+        with patch.object(rp, "LIMITE_ARQUIVO_BYTES", 100):
             self.assertEqual(rp.guardar("uma frase qualquer", "", FATOS), rp.LIMITE)
 
     def test_desligar_vale_com_o_arquivo_cheio(self):
@@ -154,6 +173,30 @@ class TestNucleo(Base):
             self.nucleo.processar(frase)
         self.modelo.assert_not_called()
         self.assertIn("Use assim: teia guardar ligado", self.canal.texto())
+
+    def test_so_o_comando_exato_liga(self):
+        for frase in ("teia guardar ligado?", "teia guardar ligado ou desligado?", "teia guardar ligação de amanhã",
+                      "teia guarda ligada", "teia guardar ligado amanhã"):
+            self.nucleo.processar(frase)
+            self.assertFalse(self.nucleo.guardar_pedidos, frase)
+            self.assertFalse(rp.esta_ligado(), frase)
+        self.modelo.assert_not_called()
+        self.nucleo.processar("Teia guardar ligado.")
+        self.assertTrue(rp.esta_ligado())
+
+    def test_duas_janelas_desligar_e_apagar_numa_vale_na_outra(self):
+        self.nucleo.processar("teia guardar ligado")
+        antiga = self.nucleo
+        self.abrir()
+        self.nucleo.processar("teia guardar desligado")
+        self.nucleo.processar("teia pedidos apagar tudo")
+        with patch.object(antiga.orquestrador, "executar", self.modelo):
+            antiga.processar("me explica por que o céu é azul")
+        self.assertEqual(self.textos(), [])
+        self.assertFalse(antiga.guardar_pedidos)
+        antiga.guardar_pedidos = True
+        antiga.processar("teia pedidos apagar tudo")
+        self.assertFalse(rp.esta_ligado())
 
     def test_desligar_aceita_variacoes(self):
         for frase in ("teia guarda desligado", "teia, guardar desligado", "teia guardar desligado por favor"):

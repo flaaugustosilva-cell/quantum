@@ -38,11 +38,16 @@ MAX_ENTENDIDO = 40
 
 GRAVADO = "gravado"
 LIMITE = "limite"
+DESLIGADO = "desligado"
 FORA = "fora"
 FALHOU = "falhou"
 
 _PALAVRAS_DE_SEGREDO = re.compile(
-    r"\b(?:senhas?|password|token|pin|cvv|cpf|cnpj|rg|cartao|pix|secret|(?:minha|a|de) chave|api key)\b"
+    r"\b(?:senhas?|password|token|pin|cvv|cpf|cnpj|rg|cartao|pix|secret|chaves?|api key|cvc|otp)\b"
+    # "Código" com cara de segredo, mesmo curto ou sem número: de acesso, do banco, por SMS, de uso único...
+    r"|\bcodigos?\b(?:\s+[a-z]+){0,2}\s+(?:acesso|autenticacao|banco|celular|cofre|confirmacao|e-?mail|entrada|login|"
+    r"porta|portao|alarme|seguranca|sms|uso unico|verificacao|whatsapp|wifi|wi-fi)\b"
+    r"|\bcodigos?\b\s*[:=]|\bcodigos?\b[^\d\n]{0,40}\d(?:[\s.-]?\d){2}|\d(?:[\s.-]?\d){2}[^\d\n]{0,25}\bcodigos?\b"
 )
 # Vida pessoal, e o que tem lugar próprio (notas e biblioteca nunca entram aqui).
 _ASSUNTO_PESSOAL = re.compile(
@@ -144,7 +149,11 @@ def ligar(ligado):
 
 
 def guardar(texto, entendido, fatos):
-    """Guarda uma frase digitada. `entendido` é o comando que o QUANTUM reconheceu, ou ''."""
+    """Guarda uma frase digitada. `entendido` é o comando que o QUANTUM reconheceu, ou ''.
+
+    A escolha é lida no arquivo a cada frase: outra janela do QUANTUM pode ter desligado depois que esta abriu."""
+    if not esta_ligado():
+        return DESLIGADO
     if not pode_guardar(texto, fatos):
         return FORA
     registro = {"v": 1, "quando": _agora(), "origem": "texto", "texto": texto.strip()}
@@ -159,5 +168,6 @@ def pedidos():
 
 
 def apagar_tudo(ligado):
-    """Apaga todas as frases e grava só a escolha atual de guardar ou não."""
-    return _gravar([{"v": 1, "quando": _agora(), "guardar": bool(ligado)}], apagar=True)
+    """Apaga todas as frases e grava só a escolha de guardar ou não. Nunca religa: só fica ligado se
+    esta sessão (`ligado`) e o arquivo disserem que está."""
+    return _gravar([{"v": 1, "quando": _agora(), "guardar": bool(ligado) and esta_ligado()}], apagar=True)

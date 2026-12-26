@@ -93,7 +93,8 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   roda na pasta do projeto). Quem roda da pasta do projeto não vê diferença.
 - (12) **pedidos para o treino da TEIA** (`registro_pedidos.py`, `dados/quantum_casos_pedidos.jsonl`, pedido do Flavio de
   23/12/2026): único registro com TEXTO LIVRE. Desligado até `teia guardar ligado`; a escolha fica no próprio arquivo e o
-  QUANTUM avisa ao abrir. Guarda só a frase digitada, a hora e o comando reconhecido; nunca resposta, fonte, histórico ou erro.
+  QUANTUM avisa ao abrir. Ela é lida de novo a cada frase: desligar numa janela vale para todas, e apagar nunca religa. Só o comando exato
+  liga (`teia guardar ligado?` não). Guarda só a frase digitada, a hora e o comando reconhecido; nunca resposta, fonte, histórico ou erro.
   Pedido do celular aceito na `fila` não entra. Ficam de fora frases com o nome salvo do Flavio, nota ou biblioteca, contato, link, senha ou chave, número longo ou assunto sensível (`pode_guardar`; é um filtro
   por padrões: nome de terceiro pode passar, e a tela diz isso). Limite de 2 MiB e 300 letras por frase. `teia pedidos` mostra e
   `teia pedidos apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado: é o Flavio quem o entrega para o treino.

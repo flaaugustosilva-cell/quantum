@@ -185,7 +185,7 @@ class TestCodigo(unittest.TestCase):
         visitar(ast.parse((RAIZ / "janela.py").read_text(encoding="utf-8-sig")))
         self.assertEqual(donos, {
             "Controlador.conferir_guardiao.conferir",      # o fio à parte
-            "abrir_janela.ao_olhar", "abrir_janela.enviar",
+            "abrir_janela.ao_olhar", "abrir_janela.pedir_ao_quantum",  # enviar texto ou clicar no menu
             "abrir_janela",                                # o clique no aviso
         })
         self.assertTrue(relogios)

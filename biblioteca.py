@@ -60,6 +60,12 @@ _RESERVADOS = frozenset(
     | {f"COM{n}" for n in "123456789¹²³"}
     | {f"LPT{n}" for n in "123456789¹²³"}
 )
+# Todo espaço Unicode e os caracteres invisíveis que vêm em texto colado.
+_INVISIVEL = r"\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff"
+_INVISIVEIS = re.compile(rf"[{_INVISIVEL}]+")
+_ESPACO = rf"[\s{_INVISIVEL}]+"
+_ESPACOS = re.compile(_ESPACO)
+_BORDAS = re.compile(rf"^{_ESPACO}|{_ESPACO}$")
 _PADRAO_PARTE = re.compile(r"(?P<nome>.+?)\s+parte\s+(?P<n>[0-9]{1,3})", re.IGNORECASE)
 
 MOTIVOS = {
@@ -174,6 +180,13 @@ def consulta_valida(consulta):
     )
 
 
+def _separar_palavra(texto):
+    """A primeira palavra e o resto. Texto colado traz tabulação, espaço não separável ou caractere invisível:
+    todos separam como o espaço comum, para o comando local não passar por conversa e ir à nuvem."""
+    partes = _ESPACOS.split(_BORDAS.sub("", texto), maxsplit=1)
+    return partes[0], partes[1] if len(partes) > 1 else ""
+
+
 def interpretar_comando(entrada):
     """Reconhece `biblioteca ...` (D8) e palavras parecidas.
 
@@ -184,21 +197,24 @@ def interpretar_comando(entrada):
     texto = str(entrada).strip()
     if not texto:
         return None
-    primeira, _, resto = texto.partition(" ")
-    resto = resto.strip()
+    primeira, resto = _separar_palavra(texto)
     palavra = _sem_acento(primeira).casefold().strip(".,;:!?\"'")
     if not palavra:
         return None
     if palavra != "biblioteca":
+        # O hífen invisível de página ou PDF pode vir no MEIO da palavra: sem ele, o comando continua local.
+        limpo = _INVISIVEIS.sub("", texto)
+        if limpo != texto:
+            return interpretar_comando(limpo) or interpretar_comando(_INVISIVEIS.sub(" ", texto))
         if difflib.SequenceMatcher(None, palavra, "biblioteca").ratio() >= 0.8:
             return ("parecido", primeira)
         return None
     if not resto:
         return ("listar",)
     # Item 18. Um arquivo chamado "buscar algo.md" ainda abre com o nome entre aspas.
-    segunda, _, consulta = resto.partition(" ")
+    segunda, consulta = _separar_palavra(resto)
     if _sem_acento(segunda).casefold() in _PALAVRAS_DE_BUSCA:
-        return ("buscar", consulta.strip())
+        return ("buscar", _ESPACOS.sub(" ", consulta))
     parte = 1
     achado = _PADRAO_PARTE.fullmatch(resto)
     if achado:

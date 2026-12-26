@@ -553,7 +553,13 @@
   // Expressões do PC (_REGRAS_CONSULTA_EXTERNA, em privacidade.py), mais senha curta e código de confirmação.
   const PESSOAIS = [
     ['uma senha ou chave', /(?<![\w-])(?:gsk_|tvly-|sk-|jina_|ghp_|github_pat_|aiza)[\w-]{8,}|(?<![\p{L}-])(?:senha|password|passwd|pin|api[ _-]?key|secret)\s*[:=]\s*\S+|(?<![\p{L}-])(?:senha|password|passwd|pin)(?:\s+[^\s\d]{1,12}){0,3}\s+(?:(?=\S*\d)\S{4,}|(?=\S*[_@#$%&*!?]\S)\S{6,})|(?<![\p{L}-])(?:chave|token)\s*[:=]\s*(?=\S*\d)\S{4,}/iu],
-    ['um código de confirmação', /(?:seu\s+c[oó]digo|c[oó]digo\s+(?:de\s+|do\s+)?(?:seguran|verifica|confirma|acesso|whatsapp))[^\d\n]{0,40}\d{3}[ -]?\d{1,5}(?!\d)/iu],
+    ['um código de confirmação', new RegExp([
+      String.raw`c[oó]digo\s+(?:de\s+)?(?:seguran|cvv|cvc)[^\d\n]{0,40}\d{3,4}(?!\d)`,
+      // Na dúvida, avisa: "código" perto de 4 a 8 algarismos, menos os códigos que são assunto de estudo.
+      String.raw`c[oó]digos?(?!\s+(?:penal|civil|comercial|morse|ascii|gen[eé]tico|florestal|eleitoral|tribut[aá]rio|postal|de\s+(?:barras|[eé]tica|tr[aâ]nsito|defesa|processo|hamur[aá]bi)))[^\d\n]{0,40}\d(?:[ -]?\d){3,7}(?!\d)`,
+      String.raw`(?<![\d.,])\d(?:[ -]?\d){3,7}[^\d\n]{0,20}(?<!\p{L})(?:c[oó]digo\s+(?:de\s+|do\s+|da\s+|por\s+|que\s+)?(?:uso|acesso|seguran|verifica|confirma|autentica|login|sms|whatsapp|banco|chegou|recebi))`,
+      String.raw`(?<![\d.,])\d(?:[ -]?\d){3,7}\s+(?:é|e)\s+(?:o\s+|a\s+)?(?:(?:seu|sua|teu|tua|meu|minha)\s+)?(?:c[oó]digo|confirma[cç][aã]o|verifica[cç][aã]o)`,
+    ].join('|'), 'iu')],
     ['um e-mail', /(?<![\w.%+-])[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/u],
     ['um telefone', /(?<![\d.,])(?:\+?55[\s.-]?\(?0?[1-9]{2}\)?[\s.-]?(?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|\(0?[1-9]{2}\)[\s.-]?(?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|0?[1-9]{2}[\s.-](?:9[\s.-]?\d{4}|[2-5]\d{3})[\s.-]?\d{4}|0?[1-9]{2}9\d{8}|9[\s.]?\d{4}-\d{4})(?![\d,]|\.\d)/u],
     ['um CPF', /(?<![\d.,])\d{3}[.\s]?\d{3}[.\s]?\d{3}[-.\s]?\d{2}(?![\d,]|\.\d)/u],

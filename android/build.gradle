@@ -10,8 +10,8 @@ android {
         applicationId 'br.quantum.assistente'
         minSdk 29
         targetSdk 35
-        versionCode 23
-        versionName '0.23'
+        versionCode 24
+        versionName '0.24'
     }
     buildTypes {
         // A assinatura é feita fora do Gradle (apksigner), com uma chave que nunca vai para o Git.

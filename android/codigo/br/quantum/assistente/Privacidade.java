@@ -42,6 +42,31 @@ public final class Privacidade {
     private static final Pattern APP_RESERVADO = Pattern.compile("(?i)bank|banco|bradesco|itau|santander|\\.(?:nu|bb|c6|xp)\\.|caixa|sicoob|sicredi|\\.btg|intermedium|bancointer|picpay|mercadopago|paypal"
             + "|pagseguro|\\.uol\\.ps|\\.spay|\\.neon|authy|wallet|authenticator|bitwarden|1password|onepassword|lastpass|keepass|dashlane");
 
+    private static final String ALGARISMO = "(?:zero|uma?|dois|duas|tr[eê]s|quatro|cinco|seis|meia|sete|oito|nove|\\d)";
+    private static final String SECRETO = "(?:senhas?|password|pin|token|otp|cvv2?|cvc2?|c[oó]digos?(?: (?:de (?:seguran[cç]a|verifica[cç][aã]o|confirma[cç][aã]o|acesso)|d[eo] (?:meu |seu )?cart[aã]o|(?:que fica )?atr[aá]s))?)";
+    /** O código do cartão. O 188 fica de fora: é o telefone do CVV, Centro de Valorização da Vida, e essa pergunta não pode ser barrada. */
+    private static final Pattern CVV = Pattern.compile("(?iu)\\b(?:cvv2?|cvc2?|c[oó]digo (?:de seguran[cç]a|d[eo] (?:meu |seu )?cart[aã]o|(?:que fica )?atr[aá]s))\\b.{0,40}?(?<!\\d)(?!188(?!\\d))\\d(?:[ .,-]?\\d){2,3}(?!\\d)"
+            + "|(?<!\\d)(?!188(?!\\d))\\d(?:[ .,-]?\\d){2,3}(?!\\d).{0,30}?\\b(?:cvv2?|cvc2?)\\b"
+            + "|\\b(?:cvv2?|cvc2?)\\b.{0,20}?\\b(?!cento e oitenta e oito\\b)(?:cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos)\\b");
+    /** Algarismos ditos um a um e "884213 é a minha senha", em qualquer ordem. */
+    private static final Pattern SEGREDO_FALADO = Pattern.compile("(?iu)\\b" + SECRETO + "\\b.{0,30}?(?<![\\p{L}\\d])" + ALGARISMO + "(?:[ ,.-]+" + ALGARISMO + "){2,15}(?![\\p{L}\\d])"
+            + "|(?<![\\p{L}\\d])" + ALGARISMO + "(?:[ ,.-]+" + ALGARISMO + "){2,15}\\s+(?:é|eh|foi|como)\\s.{0,20}?\\b" + SECRETO + "\\b"
+            + "|(?<!\\d)\\d(?:[ -]?\\d){3,7}\\s+(?:é|eh)\\s+(?:[ao]\\s+)?(?:(?:minha|meu|sua|seu)\\s+)?" + SECRETO + "\\b"
+            + "|(?<!\\d)\\d(?:[ -]?\\d){3,7}\\s+(?:é|eh)\\s+(?:[ao]\\s+)?(?:minha|meu|sua|seu)\\s+(?:confirma[cç][aã]o|verifica[cç][aã]o|autentica[cç][aã]o)\\b");
+    private static final Pattern PERTO_FORTE = Pattern.compile("(?iu)\\b(?:verifica[cç][aã]o|verification|autentica[cç][aã]o|confirma[cç][aã]o|otp|compartilhe)\\b");
+
+    /** Número com cara de código perto de uma palavra de código. Com quatro algarismos, só perto das palavras mais certas, e ano não conta. */
+    private static boolean codigoPerto(String t) {
+        Matcher m = Aviso.CODIGO.matcher(t);
+        while (m.find()) {
+            String perto = t.substring(Math.max(0, m.start() - 60), m.start()) + " | " + t.substring(m.end(), Math.min(t.length(), m.end() + 40));
+            boolean curto = m.group().matches("\\d{4}|(?=.*[A-Z])[A-Z\\d]+");
+            if (curto && m.group().matches("(?:1[5-9]|20)\\d\\d")) continue;
+            if ((curto ? PERTO_FORTE : PERTO_DE_CODIGO).matcher(perto).find()) return true;
+        }
+        return false;
+    }
+
     static boolean appReservado(String pacote) { return APP_RESERVADO.matcher(pacote).find(); }
 
     /** Esconde números curtos que estão perto de uma palavra como "código", inclusive na linha de cima ou de baixo. */
@@ -59,11 +84,11 @@ public final class Privacidade {
     public static String motivoBloqueio(String bruto) {
         String t = Normalizer.normalize(bruto, Normalizer.Form.NFKC);
         if (EMAIL.matcher(t).find()) return "um e-mail";
-        if (SEGREDO.matcher(t).find() || CODIGO_DITO.matcher(t).find()) return "uma senha ou código";
+        if (SEGREDO.matcher(t).find() || CODIGO_DITO.matcher(t).find() || CVV.matcher(t).find() || SEGREDO_FALADO.matcher(t).find()) return "uma senha ou código";
         if (CPF.matcher(t).find()) return "um número que parece CPF ou telefone";
         if (CARTAO.matcher(t).find()) return "um número que parece cartão ou documento";
         if (FONE.matcher(t).find()) return "um número que parece telefone";
-        return null;
+        return codigoPerto(t) ? "uma senha ou código" : null;
     }
 
     private static final Pattern FALA_DE_SENHA = Pattern.compile("(?iu)\\b(?:senhas?|passwords?|cvv|cvc|pin|token|c[oó]digo d[eoa]s? (?:seguran[cç]a|acesso|cofre|alarme|port[aã]o|porta|cart[aã]o|celular))\\b");
@@ -90,7 +115,7 @@ public final class Privacidade {
             else igual.appendCodePoint(c);
         });
         // A palavra "senha" fica no aviso: ela ajuda a esconder um código que venha logo depois.
-        String r = CODIGO_DITO.matcher(SEGREDO.matcher(igual).replaceAll("[senha removida]")).replaceAll("[código escondido]");
+        String r = CVV.matcher(CODIGO_DITO.matcher(SEGREDO.matcher(igual).replaceAll("[senha removida]")).replaceAll("[código escondido]")).replaceAll("[código escondido]");
         for (Pattern p : new Pattern[] {EMAIL, CARTAO, CPF, FONE}) r = p.matcher(r).replaceAll("[removido]");
         return semCodigoPerto(UM_POR_LINHA.matcher(r).replaceAll("[código escondido]"));
     }

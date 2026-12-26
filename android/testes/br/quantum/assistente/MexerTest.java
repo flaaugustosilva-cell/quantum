@@ -209,6 +209,110 @@ public class MexerTest {
         assertEquals(1, feito(enviar).size());
     }
 
+    /** "Parar", tela apagada ou conversa trocada no meio do pedido de foco: o texto não entra. */
+    @Test public void nadaEEscritoSeAlgoMudaEnquantoOCampoGanhaFoco() {
+        for (int caso = 0; caso < 4; caso++) {
+            int qual = caso;
+            AccessibilityNodeInfo campo = campo("Mensagem"), outro = campo("Mensagem");
+            tela(no(null, false, no("Turma 1", false), campo));
+            comecar("digite oi");
+            passar(1300);
+            assertTrue(temFazer());
+            ((ShadowAccessibilityNodeInfo) Shadow.extract(campo)).setOnPerformActionListener((acao, b) -> {
+                if (acao != AccessibilityNodeInfo.ACTION_FOCUS) return true;
+                if (qual == 0) cartao().findViewById(R.id.maoParar).performClick();
+                else if (qual == 1) shadowOf((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).turnScreenOn(false);
+                else if (qual == 2) tela(no(null, false, no("Turma 2", false), outro));
+                return qual != 3;
+            });
+            fazer();
+            passar(100);
+            assertEquals("caso " + caso, List.of(AccessibilityNodeInfo.ACTION_FOCUS), feito(campo));
+            assertTrue("caso " + caso, feito(outro).isEmpty());
+            shadowOf((android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE)).turnScreenOn(true);
+        }
+    }
+
+    @Test public void botaoNoDialogoEPagamentoAtras() {
+        AccessibilityNodeInfo sim = no("Confirmar", true);
+        shadowOf(mao).setWindows(List.of(janela(no(null, false, sim), true), janela(no(null, false, no("Pix", false), no("Para Ana", false)), false)));
+        comecar("toque em Confirmar");
+        passar(1300);
+        assertFalse(temFazer());
+        assertTrue(texto(), texto().contains("quem mexe é você"));
+    }
+
+    @Test public void campoQueSubiuComOTecladoContinuaValendo() {
+        AccessibilityNodeInfo campo = campo("Mensagem");
+        tela(no(null, false, no("Turma 1", false), campo));
+        comecar("digite oi");
+        passar(1300);
+        assertTrue(texto(), texto().contains("Nesta tela: Turma 1"));
+        ((ShadowAccessibilityNodeInfo) Shadow.extract(campo)).setOnPerformActionListener((acao, b) -> {
+            campo.setBoundsInScreen(new Rect(0, 60, 100, 90));
+            return true;
+        });
+        fazer();
+        assertEquals(List.of(AccessibilityNodeInfo.ACTION_FOCUS, AccessibilityNodeInfo.ACTION_SET_TEXT), feito(campo));
+    }
+
+    @Test public void oNumeroDoNomeSeparaAsConversas() {
+        String[][] pares = {{"Turma 1", "Turma 2"}, {"Reunião 19:30", "Reunião 20:30"}, {"Obra " + "x".repeat(70) + " 1", "Obra " + "x".repeat(70) + " 2"}};
+        for (String passo : new String[] {"digite oi", "confirme", "toque em Mensagem", "volte"}) for (String[] par : pares) {
+            AccessibilityNodeInfo um = campo("Mensagem"), dois = campo("Mensagem");
+            um.setFocused(true);
+            dois.setFocused(true);
+            tela(no(null, false, no(par[0], false), um));
+            comecar(passo);
+            passar(1300);
+            assertTrue(passo + texto(), temFazer());
+            tela(no(null, false, no(par[1], false), dois));
+            fazer();
+            passar(50);
+            assertTrue(passo + " em " + par[1], feito(um).isEmpty() && feito(dois).isEmpty() && shadowOf(mao).getGlobalActionsPerformed().isEmpty());
+        }
+        for (String[] x : new String[][] {{"0:15 de 3:20", "0:16 de 3:20"}, {"-2:10", "-2:09"}, {"1 minuto 5 segundos de 3 minutos", "1 minuto 6 segundos de 3 minutos"}, {"há 5 dias", "há 6 dias"}, {"100 dias", ""}}) {
+            AccessibilityNodeInfo b = no("Buscar", true);
+            tela(no(null, false, no(x[0], false), b));
+            comecar("toque em Buscar");
+            passar(1300);
+            tela(no(null, false, no(x[1].isEmpty() ? "200 dias" : x[1], false), b));
+            fazer();
+            assertEquals(x[0], x[1].isEmpty() ? 0 : 1, feito(b).size());
+        }
+        // O relógio e o contador não atrapalham.
+        AccessibilityNodeInfo campo = campo("Mensagem");
+        campo.setFocused(true);
+        tela(no(null, false, no("Turma 1", false), no("12:30", false), no("3 mensagens", false), campo));
+        comecar("digite oi");
+        passar(1300);
+        tela(no(null, false, no("Turma 1", false), no("12:31", false), no("4 mensagens", false), campo));
+        fazer();
+        assertEquals(List.of(AccessibilityNodeInfo.ACTION_SET_TEXT), feito(campo));
+    }
+
+    @Test public void pagamentoEmPedacosSeparadosTambemEBarrado() {
+        String[][] ruins = {{"Pagamento", "Pix", "Confirmar"}, {"Pagamento", "Confirmar"}, {"Pix", "Confirmar"}, {"Cartão de crédito", "Boleto", "Confirmar"}, {"Transferência", "R$ 10,00", "Confirmar"}, {"Checkout", "Confirmar"}, {"Dados do pagamento", "Confirmar"}, {"Pagamento da fatura", "Confirmar"}, {"Boleto", "Saldo", "Confirmar"}};
+        for (String[] x : ruins) {
+            AccessibilityNodeInfo botao = no("Confirmar", true);
+            AccessibilityNodeInfo[] nos = new AccessibilityNodeInfo[x.length];
+            for (int i = 0; i < x.length - 1; i++) nos[i] = no(x[i], false);
+            nos[x.length - 1] = botao;
+            tela(no(null, false, nos));
+            comecar("toque em Confirmar");
+            passar(1300);
+            assertFalse(x[0], temFazer());
+            assertTrue(texto(), texto().contains("quem mexe é você"));
+            assertTrue(feito(botao).isEmpty());
+        }
+        for (String[] x : new String[][] {{"Ana", "te pago amanhã, me passa o pix depois do almoço"}, {"Física quântica", "O valor da ciência"}, {"Início", "Shorts"}, {"Ana", "manda o pix"}, {"qual o valor?", "manda o pix"}}) {
+            tela(no(null, false, no(x[0], false), no(x[1], false), no("Enviar", true), no("Buscar", true)));
+            comecar("toque em Buscar");
+            passar(1300);
+            assertTrue(x[1] + ": " + texto(), temFazer());
+        }
+    }
+
     @Test public void pararTiraTudo() {
         AccessibilityNodeInfo botao = no("Buscar", true);
         tela(no(null, false, botao));
@@ -271,7 +375,7 @@ public class MexerTest {
         comecar("toque em Continuar");
         passar(3000);
         assertFalse(temFazer());
-        assertTrue(texto(), texto().contains("comprar"));
+        assertTrue(texto(), texto().contains("compra"));
     }
 
     @Test public void naDuvidaNaoEscolhe() {

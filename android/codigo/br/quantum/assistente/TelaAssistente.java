@@ -638,6 +638,7 @@ public final class TelaAssistente extends Activity {
             return;
         }
         proporSemFalar(antes + "Enviar esta resposta. Depois de enviada, não dá para desfazer.\n\nPara: " + a.conversa + (a.grupo ? " (grupo)" : "") + ", no " + a.app
+                + (a.resposta == null || a.resposta.botao.isEmpty() ? "" : ", pelo botão «" + a.resposta.botao + "»")
                 + "\n\nTexto: " + p.texto + "\n\nÚltima mensagem: " + a.ultimaMensagem(), () -> {
             switch (Notificacoes.responder(this, a, p.texto)) {
                 case ENTREGUE:

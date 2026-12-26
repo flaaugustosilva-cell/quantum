@@ -62,8 +62,8 @@ class JanelaWindows:
         self._letra = (8, 16)
         self._suja = False
         self._roda = 0
-        self._guardar_em = None          # voltas que faltam para minimizar de novo
-        self._guardar = False            # o pedido tirou a janela da barra de tarefas: depois da resposta, ela volta para lá
+        self._guardar_em = None          # voltas que faltam para esconder de novo
+        self._guardar = False            # foi o pedido que trouxe a janela: depois da resposta, ela some
 
     # ------------------------------------------------------------------ abrir e fechar
     def abrir(self, titulo):
@@ -97,8 +97,10 @@ class JanelaWindows:
         self._letra = (-(-medida.cx // 20), medida.cy)
         if not user32.SetTimer(self._janela, 1, 100, None):
             raise ErroJanela("SetTimer")
-        # Nasce minimizada, na barra de tarefas (uma janela só na tela, pedido do Flavio de 26/12/2026). `chamar` a traz.
-        user32.ShowWindow(self._janela, 7)
+        # Nasce escondida, fora até da barra de tarefas (pedido do Flavio de 26/12/2026: nenhuma janela separada). Traz a janela:
+        # um pedido (`chamar`) ou o atalho "QUANTUM Guardião" do menu Iniciar, que não depende do QUANTUM. Escondida, não autoriza:
+        # `descoberto` falha em todos os pontos.
+        user32.ShowWindow(self._janela, 0)
 
     def fechar(self):
         if self._janela is not None:
@@ -163,17 +165,17 @@ class JanelaWindows:
     def chamar(self):
         """Pedido novo: a janela aparece por cima, sem tirar o teclado do programa em uso, e avisa com som."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
-        # Outro pedido enquanto ela esperava para se minimizar: fica na tela agora e ainda volta para a barra depois.
-        self._guardar = self._guardar or self._guardar_em is not None or bool(user32.IsIconic(self._janela))
+        # Outro pedido enquanto ela esperava para se esconder: fica na tela agora e ainda some depois.
+        minimizada = bool(user32.IsIconic(self._janela))
+        estava_na_tela = bool(user32.ShowWindow(self._janela, 4))              # mostra e restaura; devolve se já era visível
+        self._guardar = self._guardar or self._guardar_em is not None or minimizada or not estava_na_tela
         self._guardar_em = None
-        if user32.IsIconic(self._janela):
-            user32.ShowWindow(self._janela, 4)
         user32.SetWindowPos(self._janela, wintypes.HANDLE(-1), 0, 0, 0, 0, 0x13)
         user32.FlashWindow(self._janela, True)
         user32.MessageBeep(0x40)
 
     def soltar(self):
-        """Pedido respondido: deixa de ficar por cima dos outros programas e, se estava minimizada, volta a ficar."""
+        """Pedido respondido: deixa de ficar por cima dos outros programas e, se estava escondida ou minimizada, some."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
         user32.SetWindowPos(self._janela, wintypes.HANDLE(-2), 0, 0, 0, 0, 0x13)
         if self._guardar:
@@ -182,11 +184,11 @@ class JanelaWindows:
             self._guardar_em = _ESPERA_GUARDAR
 
     def esconder(self):
-        """O X da janela: volta para a barra de tarefas."""
+        """O X da janela: ela some, e o guardião continua atendendo."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
         self._guardar, self._guardar_em = False, None
         user32.SetWindowPos(self._janela, wintypes.HANDLE(-2), 0, 0, 0, 0, 0x13)
-        user32.ShowWindow(self._janela, 7)
+        user32.ShowWindow(self._janela, 0)
 
     # ------------------------------------------------------------------ mouse
     def esperar(self):
@@ -230,7 +232,7 @@ class JanelaWindows:
                     self._guardar_em -= 1
                     if self._guardar_em <= 0:
                         self._guardar_em = None
-                        user32.ShowWindow(self._janela, 7)
+                        user32.ShowWindow(self._janela, 0)
                 return "tique", 0, 0, "", 0.0
             if (tipo == _WM_NCLBUTTONDOWN and msg.wParam == 20) or (tipo == _WM_COMMAND and msg.wParam & 0xFFFF == 2) \
                     or (tipo == _WM_SYSCOMMAND and msg.wParam & 0xFFF0 == 0xF060):

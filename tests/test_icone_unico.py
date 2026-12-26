@@ -2,9 +2,11 @@
 
 Aqui só o texto dos arquivos; o teste de verdade, no Windows, é `tests/icone_unico_windows.ps1`."""
 
+import re
 import unittest
 from pathlib import Path
 
+from guardiao import botoes as B
 from guardiao import servidor
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -35,7 +37,15 @@ class TestTexto(unittest.TestCase):
         self.assertNotIn("Quantum.cmd", clique)
         self.assertIn('/min %ESPERAR% cmd /c call "%~dp0guardiao-isolado.cmd"', clique)   # sem /c sobra uma janela preta
         self.assertLess(clique.index("guardiao-isolado.cmd\""), clique.index("janela.py\""))    # a senha vem antes
-        self.assertIn("FindWindowW('TkTopLevel', 'QUANTUM')", self.texto)
+        self.assertIn("Show-Janela 'TkTopLevel' 'QUANTUM' ", self.texto)
+
+    def test_painel_do_guardiao_nao_depende_do_quantum(self):
+        """O atalho só mostra a janela do guardião: não fala com o canal, não aperta nada e usa o título de verdade."""
+        self.assertIn("Show-Janela '#32770' '%s' " % B.TerminalBotoes.TITULO, self.texto)
+        self.assertEqual(sorted(set(re.findall(r"extern \w+ (\w+)", self.texto))),
+                         ["FindWindowW", "IsIconic", "IsWindowVisible", "SetForegroundWindow", "ShowWindow"])
+        texto = ABRIR.read_text(encoding="ascii")
+        self.assertIn("-Guardiao", texto[texto.index("\n:guardiao"):texto.index("\n:app")])
 
     def test_uma_pergunta_de_senha_por_vez(self):
         trava = r"Local\quantum-senha-guardiao"                   # quem abre a caixa e quem confere usam o mesmo nome

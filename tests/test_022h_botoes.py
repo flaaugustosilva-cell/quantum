@@ -754,7 +754,7 @@ class TestJanelaWindows(unittest.TestCase):
                     "SetWindowPos", "ShowWindow", "DestroyWindow", "FlashWindow"):
                 self.assertEqual(ast.unparse(no.args[0]), "self._janela")
 
-    def test_fica_minimizada_e_so_aparece_no_pedido(self):
+    def test_fica_escondida_e_so_aparece_no_pedido(self):
         user32 = mock.Mock()
         user32.CreateWindowExW.return_value = 77
         gdi32 = mock.Mock()
@@ -770,21 +770,22 @@ class TestJanelaWindows(unittest.TestCase):
         janela = JW.JanelaWindows()
         with mock.patch.object(JW, "_bibliotecas", return_value=(ctypes, wintypes, user32, gdi32)):
             janela.abrir("x")
-            self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], [7])
-            for minimizada, esperado in ((True, [4, 7]), (False, [])):     # aberta pelo Flavio, continua aberta
-                with self.subTest(minimizada=minimizada):
+            self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], [0])
+            for escondida, esperado in ((True, [4, 4, 0]), (False, [4, 4])):     # aberta pelo Flavio, continua aberta
+                with self.subTest(escondida=escondida):
                     user32.ShowWindow.reset_mock()
-                    user32.IsIconic.return_value = minimizada
-                    janela.chamar()
                     user32.IsIconic.return_value = False
+                    user32.ShowWindow.return_value = not escondida
+                    janela.chamar()
+                    user32.ShowWindow.return_value = True
                     janela.soltar()
-                    janela.chamar()                        # outro pedido em seguida: não minimiza no meio dele
+                    janela.chamar()                        # outro pedido em seguida: não some no meio dele
                     self.assertIsNone(janela._guardar_em)
                     janela.soltar()
-                    self.assertNotIn(7, [c.args[1] for c in user32.ShowWindow.call_args_list])
+                    self.assertNotIn(0, [c.args[1] for c in user32.ShowWindow.call_args_list])
                     user32.GetMessageW.side_effect = tique
                     for _ in range(JW._ESPERA_GUARDAR):
-                        self.assertNotIn(7, [c.args[1] for c in user32.ShowWindow.call_args_list])
+                        self.assertNotIn(0, [c.args[1] for c in user32.ShowWindow.call_args_list])
                         janela.esperar()
                     self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], esperado)
 

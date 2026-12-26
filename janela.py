@@ -39,6 +39,7 @@ import threading
 import time
 from types import SimpleNamespace
 
+import abrir_estudar
 import botoes_janela
 import main
 import sempre_disponivel
@@ -446,6 +447,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     topo_janela.pack(fill="x", padx=20, pady=(14, 0))
     visual.rotulo(tk, topo_janela, "QUANTUM", visual.TEXTO, visual.LETRA_TITULO).pack(side="left")
     visual.rotulo(tk, topo_janela, f"O que você precisa?   (versão {main.VERSAO})", visual.DESTAQUE).pack(side="left", padx=(14, 0), pady=(8, 0))
+    botao_estudar = visual.botao(tk, topo_janela, "Estudar")
+    botao_estudar.pack(side="right")
     rotulo_guardiao = visual.rotulo(tk, raiz, cursor="hand2")
     rotulo_guardiao.pack(fill="x", padx=20, pady=(2, 0))
     # Pedido que espera o Flavio no guardião; só aparece quando há um.
@@ -591,6 +594,15 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             rotulo_pedido.config(text="Não consegui chamar o guardião. Responda no celular.")
 
     botao_pc.config(command=mostrar_no_pc)
+
+    def estudar():
+        # Só o clique do Flavio chega aqui: nenhum comando, texto ou modelo chama este botão.
+        botao_estudar.config(state="disabled")  # um clique duplo não abre dois
+        depois(3000, lambda: botao_estudar.config(state="normal"))
+        if not abrir_estudar.abrir():
+            mostrar("⚠ Não consegui abrir. Use o atalho QUANTUM Estudar, no menu Iniciar.\n")
+
+    botao_estudar.config(command=estudar)
 
     def ao_olhar(evento):
         # A janela voltou à tela ou recebeu o foco: confere se o guardião foi aberto nesse meio-tempo.
@@ -1022,7 +1034,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             raiz=raiz, tela=tela, campo=campo, enviar=botao_enviar,
             parar=botao_parar, pedir_fechar=pedir_fechar, mostrar=mostrar,
             menus=menus, respostas=respostas, escolher_item=escolher_item,
-            rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, rotulo_pedido=rotulo_pedido, botao_pc=botao_pc, ao_olhar=ao_olhar,
+            rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, rotulo_pedido=rotulo_pedido, botao_pc=botao_pc, estudar=botao_estudar, ao_olhar=ao_olhar,
             aprovacao=lambda: estado["aprovacao"],
             pergunta=lambda: estado["pergunta"],
             responder_aprovacao=responder_aprovacao, recusar_aprovacao=recusar_aprovacao,

@@ -6,10 +6,12 @@
 #                   20 a pergunta da senha do guardião já está na tela)
 #   ... -Esperar    (usado pelo abrir-tudo.cmd: até 15 s para o guardião ficar pronto depois da senha)
 #   ... -Mostrar    (usado pelo abrir-tudo.cmd: traz para a frente a janela do QUANTUM que já está aberta)
+#   ... -Guardiao   (atalho "QUANTUM Guardião" do menu Iniciar: mostra o painel do guardião, com PARAR TUDO. Não passa pelo QUANTUM:
+#                   funciona com ele travado. Só mostra a janela; quem autoriza ou para é o clique do Flavio nela)
 # Não pede administrador. Nada é apagado: os atalhos antigos vão para %LOCALAPPDATA%\QUANTUM\atalhos-antigos.
 # O guardião continua na conta e na janela dele, com a senha digitada pelo Flavio. A senha nunca é guardada aqui.
 param(
-    [switch]$Instalar, [switch]$Desfazer, [switch]$Estado, [switch]$Mostrar, [switch]$Esperar,
+    [switch]$Instalar, [switch]$Desfazer, [switch]$Estado, [switch]$Mostrar, [switch]$Guardiao, [switch]$Esperar,
     # As pastas só mudam nos testes.
     [string]$Desktop = [Environment]::GetFolderPath('Desktop'),
     [string]$Inicializar = [Environment]::GetFolderPath('Startup'),
@@ -21,6 +23,7 @@ $raiz = Split-Path -Parent $PSScriptRoot
 $abrir = Join-Path $PSScriptRoot 'abrir-tudo.cmd'
 $appGuardado = Join-Path $Guardados 'app.lnk'     # o abrir-tudo.cmd procura este nome
 $nomeEstudar = 'QUANTUM Estudar.lnk'
+$nomeGuardiao = 'QUANTUM Guardião.lnk'
 $canal = 'quantum-guardiao-isolado'     # o mesmo nome de guardiao/servidor.py
 $shell = New-Object -ComObject WScript.Shell
 $lugares = @(@{ Nome = 'desktop'; Pasta = $Desktop }, @{ Nome = 'inicializar'; Pasta = $Inicializar })
@@ -62,10 +65,11 @@ function Test-GuardiaoAberto {
     try { @(Get-ChildItem -LiteralPath '\\.\pipe\' | ForEach-Object { $_.Name }) -contains $canal } catch { $false }
 }
 
-function Show-Janela {
-    # Só a janela principal do QUANTUM: classe do Tk e título exato. Nunca a do guardião nem a de autorização.
+function Show-Janela([string]$classe, [string]$titulo, [string]$falta) {
+    # Só uma destas duas, por classe e título exatos: a principal do QUANTUM ou o painel do guardião. Nunca a de autorização do QUANTUM.
     Add-Type -Namespace Quantum -Name Janela -MemberDefinition @'
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowW(string classe, string titulo);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr janela);
 [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr janela);
 [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr janela, int modo);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr janela);
@@ -73,13 +77,13 @@ function Show-Janela {
     $j = [IntPtr]::Zero
     for ($n = 0; $n -lt 20 -and $j -eq [IntPtr]::Zero; $n++) {     # pode ainda estar abrindo
         if ($n) { Start-Sleep -Milliseconds 250 }
-        $j = [Quantum.Janela]::FindWindowW('TkTopLevel', 'QUANTUM')
+        $j = [Quantum.Janela]::FindWindowW($classe, $titulo)
     }
     if ($j -eq [IntPtr]::Zero) {
-        [void]$shell.Popup('O QUANTUM já está aberto, mas não achei a janela dele. Veja a barra de tarefas.', 15, 'QUANTUM: aviso', 64)
+        [void]$shell.Popup($falta, 15, 'QUANTUM: aviso', 64)
         return
     }
-    if ([Quantum.Janela]::IsIconic($j)) { [void][Quantum.Janela]::ShowWindow($j, 9) }
+    if ([Quantum.Janela]::IsIconic($j) -or -not [Quantum.Janela]::IsWindowVisible($j)) { [void][Quantum.Janela]::ShowWindow($j, 9) }
     if (-not [Quantum.Janela]::SetForegroundWindow($j)) {     # o Windows negou a frente: minimizar e restaurar a traz
         [void][Quantum.Janela]::ShowWindow($j, 6)
         [void][Quantum.Janela]::ShowWindow($j, 9)
@@ -114,16 +118,20 @@ function Install-Icone {
         Where-Object { $_ -and (Test-AtalhoDoApp $_.BaseName (Get-Destino $_.FullName)) })
     if ($app.Count -gt 0) { Copy-Item -LiteralPath $app[0].FullName -Destination $appGuardado -Force }
     # O App não abre mais junto: fica a um clique no menu Iniciar.
-    $estudar = $shell.CreateShortcut((Join-Path $MenuIniciar $nomeEstudar))
-    $estudar.TargetPath = $abrir
-    $estudar.Arguments = 'estudar'
-    $estudar.WorkingDirectory = $raiz
-    $estudar.IconLocation = (Join-Path $PSScriptRoot 'quantum.ico') + ',0'
-    $estudar.WindowStyle = 7
-    $estudar.Description = 'QUANTUM: abre o App da Universidade'
-    $estudar.Save()
+    # E o painel do guardião, que fica escondido: PARAR TUDO sem depender da janela do QUANTUM.
+    foreach ($m in @(@($nomeEstudar, 'estudar', 'QUANTUM: abre o App da Universidade'), @($nomeGuardiao, 'guardiao', 'QUANTUM: painel do guardião, com PARAR TUDO'))) {
+        $a = $shell.CreateShortcut((Join-Path $MenuIniciar $m[0]))
+        $a.TargetPath = $abrir
+        $a.Arguments = $m[1]
+        $a.WorkingDirectory = $raiz
+        $a.IconLocation = (Join-Path $PSScriptRoot 'quantum.ico') + ',0'
+        $a.WindowStyle = 7
+        $a.Description = $m[2]
+        $a.Save()
+    }
     Write-Host 'Pronto: um ícone QUANTUM na área de trabalho, e o mesmo ao entrar no Windows.'
     Write-Host 'Para estudar no App: menu Iniciar, "QUANTUM Estudar".'
+    Write-Host 'Para parar tudo ou ver o guardião: menu Iniciar, "QUANTUM Guardião".'
     Write-Host 'Ícones presos na barra de tarefas não mudam sozinhos: solte os antigos com o botão direito.'
 }
 function Uninstall-Icone {
@@ -132,8 +140,10 @@ function Uninstall-Icone {
         if ((Test-Path -LiteralPath $meu) -and ((Get-Destino $meu) -match 'abrir-tudo\.cmd')) { Remove-Item -LiteralPath $meu }
         foreach ($a in @(Get-Atalhos (Join-Path $Guardados $l.Nome))) { Move-SemTrocar $a $l.Pasta; Write-Host "Devolvido: $($a.Name)" }
     }
-    $estudar = Join-Path $MenuIniciar $nomeEstudar
-    if ((Test-Path -LiteralPath $estudar) -and ((Get-Destino $estudar) -match 'abrir-tudo\.cmd')) { Remove-Item -LiteralPath $estudar }
+    foreach ($nome in $nomeEstudar, $nomeGuardiao) {
+        $a = Join-Path $MenuIniciar $nome
+        if ((Test-Path -LiteralPath $a) -and ((Get-Destino $a) -match 'abrir-tudo\.cmd')) { Remove-Item -LiteralPath $a }
+    }
     if (Test-Path -LiteralPath $appGuardado) { Remove-Item -LiteralPath $appGuardado }     # é só uma cópia
     Write-Host 'Pronto: os ícones antigos voltaram.'
 }
@@ -142,7 +152,10 @@ if ($Instalar) { Install-Icone } elseif ($Desfazer) { Uninstall-Icone } elseif (
     $trava = $null     # a mesma trava de ferramentas\abrir-guardiao.ps1
     if ([Threading.Mutex]::TryOpenExisting('Local\quantum-senha-guardiao', [ref]$trava)) { exit 20 }
     exit (10 + [int](Test-SistemaAberto) + 2 * [int](Test-GuardiaoAberto))
-} elseif ($Mostrar) { Show-Janela
+} elseif ($Mostrar) {
+    Show-Janela 'TkTopLevel' 'QUANTUM' 'O QUANTUM já está aberto, mas não achei a janela dele. Veja a barra de tarefas.'
+} elseif ($Guardiao) {
+    Show-Janela '#32770' 'QUANTUM: guardião' 'O guardião está fechado: nada pode ser autorizado. Para abri-lo, clique no ícone do QUANTUM.'
 } elseif ($Esperar) {
     for ($n = 0; $n -lt 60 -and -not (Test-GuardiaoAberto); $n++) { Start-Sleep -Milliseconds 250 }
 } else { Write-Host 'Use -Instalar ou -Desfazer.' }

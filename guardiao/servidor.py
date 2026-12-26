@@ -194,7 +194,7 @@ class Guardiao:
             self._fios = set()                      # conexões, execuções e celular: `parar` espera todos
             self.auditoria.registrar("guardiao_inicio", {"versao": P.VERSAO, "pid": os.getpid()})
             self._recuperar()
-            # Aviso que o Flavio precisa ver ao abrir (a janela nasce minimizada).
+            # Aviso que o Flavio precisa ver ao abrir (a janela nasce escondida).
             self.atencao = bool(self.auditoria.avisos or self.sem_desfecho or (sid_cliente is not None and not self.protegido))
             self._chave = secrets.token_bytes(A.TAMANHO_CHAVE)
             # A chave só é gravada depois da auditoria aberta: sem auditoria, o guardião não atende.

@@ -47,7 +47,8 @@ try {
     }
     $novo = $shell.CreateShortcut((Join-Path $pastas.Desktop 'QUANTUM.lnk'))
     if ($novo.TargetPath -ne $abrir) { throw "o ícone aponta para $($novo.TargetPath)" }
-    Assert-Nomes 'MenuIniciar' 'QUANTUM Estudar.lnk'
+    Assert-Nomes 'MenuIniciar' 'QUANTUM Estudar.lnk, QUANTUM Guardião.lnk'
+    Assert-Abre 'guardiao' @('mostrar o painel do guardiao') @('--sempre', 'guardiao-isolado.cmd', 'app.lnk')
     Assert-Abre $null @('--sempre --visivel', 'guardiao-isolado.cmd') @('app.lnk', 'Quantum.cmd')
     Assert-Abre 'estudar' @('app.lnk') @('Quantum.cmd', '--sempre', 'guardiao-isolado.cmd')
     Assert-Abre 'inicio' @('--sempre', 'guardiao-isolado.cmd') @('app.lnk', 'Quantum.cmd', '--visivel', '/wait')

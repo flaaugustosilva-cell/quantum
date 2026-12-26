@@ -87,10 +87,12 @@ guardião depois de fechá-lo; agora ele fecha junto.
   PC", na janela do QUANTUM, manda `mostrar`, que só a faz aparecer; ela some depois da resposta. `mostrar` não leva resposta, vale só para o
   pedido aberto, e as regras do clique são as mesmas. Pedido que o guardião não manda ao celular (sem cadastro, grande demais, cinco assinaturas
   erradas) aparece logo. Se o envio falhar depois (sem internet), o QUANTUM avisa, e a janela espera o clique dele.
-- O X da janela recusa o pedido que estiver nela e a minimiza. Só o botão "Fechar o guardião" fecha.
+- O X da janela recusa o pedido que estiver nela e a esconde. Só o botão "Fechar o guardião" fecha.
 - Parada incompleta: o endereço do canal fica ocupado até a janela do aviso ser fechada, para um segundo guardião não escrever na mesma auditoria.
-- O ícone perto do relógio foi descartado: exigiria uma função chamada de volta pelo Windows, que a auditoria do código proíbe. O botão na
-  barra de tarefas é o caminho para PARAR TUDO se a janela do QUANTUM travar.
+- **Escondido por completo.** Sem pedido, nada do guardião aparece, nem na barra de tarefas. PARAR TUDO está na janela do QUANTUM e no painel do
+  guardião, aberto pelo atalho "QUANTUM Guardião" do menu Iniciar (`icone-unico.ps1 -Guardiao`). O atalho não fala com o QUANTUM nem com o
+  canal, só mostra a janela: funciona com o QUANTUM travado. Mostrar não autoriza.
+- O ícone perto do relógio foi descartado: exigiria uma função chamada de volta pelo Windows, que a auditoria do código proíbe.
 - Não testado num Windows de verdade.
 
 ## Emergência
@@ -107,9 +109,8 @@ resposta fica presa ao código do texto inteiro.
 O GitHub não tem mouse de verdade; só o PC mostra se o mouse e o **touchpad** do Flavio são aceitos.
 
 1. PowerShell como administrador: `powershell -ExecutionPolicy Bypass -File ferramentas\preparar-conta-guardiao.ps1`.
-2. Abrir `ferramentas\guardiao-isolado.cmd` e digitar a senha. A janela "QUANTUM: guardião" fica minimizada na barra de tarefas (desde
-   26/12/2026) e aparece sozinha no pedido. Respondido, volta a ficar minimizada. Se foi o Flavio que a abriu, ela continua aberta. Com ela minimizada,
-   **PARAR TUDO** está na janela do QUANTUM (Parar tudo) ou a um clique na barra de tarefas.
+2. Abrir `ferramentas\guardiao-isolado.cmd` e digitar a senha. Nada aparece na tela até haver um
+   pedido. Para ver a janela: menu Iniciar, "QUANTUM Guardião".
 3. No QUANTUM, `criar nota teste_botao`. Clicar em **Recusar**: a nota não é criada.
 4. Repetir e clicar em **Autorizar** com o mouse; repetir com o touchpad (toque e botão). A nota é criada nas duas vezes.
 5. `agir janela` no Bloco de Notas e `agir digitar oi`: um botão para a captura, dois para a ação.

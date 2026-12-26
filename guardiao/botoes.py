@@ -460,7 +460,7 @@ class TerminalBotoes(T.Terminal):
             pass
 
     def chamar_atencao(self):
-        """Aviso importante ao abrir (auditoria, ação sem desfecho): a janela não fica minimizada."""
+        """Aviso importante ao abrir (auditoria, ação sem desfecho): a janela aparece sem pedido."""
         self._janela.chamar()
 
     def avisar_e_sair(self, texto):
@@ -482,7 +482,7 @@ class TerminalBotoes(T.Terminal):
             return
 
     def laco(self):
-        """Atende a janela até `Fechar o guardião` ou a janela deixar de existir. O X só a minimiza (e recusa o pedido que
+        """Atende a janela até `Fechar o guardião` ou a janela deixar de existir. O X só a esconde (e recusa o pedido que
         estiver nela): fechar sem querer obrigaria a digitar a senha de novo. Qualquer falha encerra: nada é aprovado."""
         try:
             while True:

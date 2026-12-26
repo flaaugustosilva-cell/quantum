@@ -15,8 +15,8 @@ PESOS132 = AQUI.parent / 'auditoria132' / 'pesos.json'
 MINIMO = .6
 
 
-def encher(caso, pesos=None, certeza=None):
-    b = Biblioteca(Leitor.abrir(MODELO), pesos, certeza)
+def encher(caso, pesos=None, certeza=None, moldura=()):
+    b = Biblioteca(Leitor.abrir(MODELO), pesos, certeza, moldura)
     for k, (titulo, texto) in enumerate(caso['textos']):
         b.guardar('texto %d' % k, texto, titulo)
     return b
@@ -42,8 +42,8 @@ def certa132(b, caso, q):
     return any(boa in dita or dita in boa for boa in boas)
 
 
-def medir(caso, pesos, certeza):
-    b, antiga, c = encher(caso, pesos, certeza), encher132(caso), Counter()
+def medir(caso, pesos, certeza, moldura=()):
+    b, antiga, c = encher(caso, pesos, certeza, moldura), encher132(caso), Counter()
     for q in caso['questoes']:
         lista = b.candidatos(q['pergunta'])
         onde, s = b.escolher(lista) if lista else ((-1, -1), {})

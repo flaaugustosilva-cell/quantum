@@ -7,6 +7,7 @@ Parte da v132 (`teia1320.py`). O que muda:
 - na definição, texto e frase são escolhidos juntos, com pesos próprios; nas outras perguntas vale o jeito da v132;
 - título solto, pergunta e pedaço curto perdem pontos como resposta.
 """
+from collections import Counter
 import math
 import re
 import unicodedata
@@ -14,45 +15,75 @@ import unicodedata
 from teia1310 import LISOS, Trecho, frases, liso, raiz
 from teia1320 import Biblioteca as Anterior
 
-PEDE = re.compile(
-    r"^\W*(?:(?:e|entao|mas|me|nao|entendi|sei|voce|pode|sabe|poderia|queria|quero|saber|entender|gostaria|de|teia|quantum|ei|oi|por|favor|ai)\W+)*"
-    r"(?:(?:o\W+)?q(?:ue)?\W+(?:mesmo\W+)?(?:e|eh|sao|seria|seriam|foi|era|significa|quer\W+dizer|vem\W+a\W+ser)\b(?:\W+mesmo\b)?"
-    r"|qual\W+(?:e\W+)?(?:a\W+)?(?:definicao|conceito|significado|o\W+significado|o\W+conceito|a\W+definicao)\W+d[eoa]s?\b"
-    r"|quem\W+(?:e|foi|era|sao|foram)\b"
-    r"|(?:diz|diga|dizer|fala|fale|explica|explique|explicar|define|defina|conceitue|descreva|descreve)\b(?:\W+(?:para|pra)\W+mim\b)?"
-    r"(?:\W+(?:o\W+)?que\W+(?:e|sao|foi|significa|quer\W+dizer)\b)?(?:\W+sobre\b)?)"
-    r"\W+(.+?)\W*$")
-# "falácia é o quê?" e "e falácia, o que é?"
-VIRADA = re.compile(r"^\W*(?:(?:e|mas|teia|quantum)\W+)*(.+?)\W+(?:(?:e|sao|foi|seria)\W+)?o\W+que(?:\W+(?:e|sao|foi|seria))?\W*$")
-SOBRA = re.compile(r"\W+(?:mesmo|afinal|exatamente|por\W+favor|pra\W+mim|para\W+mim|na\W+aula|nas\W+aulas|em\W+poucas\W+palavras)$")
-ARTIGO = re.compile(r'^(?:(?:um|uma|o|a|os|as|uns|umas|termo|palavra|conceito|de|do|da)\W+)+(?=\w)')
+# A pessoa quer uma definição quando usa um destes sinais. O assunto vem depois do último sinal ("encontra a definição de amor").
+FORTE = {'significa', 'significam', 'significado', 'significados', 'definicao', 'definicoes', 'defina', 'define', 'definir', 'conceito',
+         'conceitue', 'explica', 'explique', 'explicar', 'explicacao', 'explicas', 'descreva', 'descreve', 'descrever', 'descricao',
+         'entender', 'entendi', 'entendo', 'compreender', 'sentido', 'resumo', 'resume', 'resuma', 'ensina', 'ensine', 'conhece', 'conheces', 'palavra', 'termo'}
+# Estes só valem seguidos de "sobre", "de", "do", "da" ou "o que é": "fala sobre ondas", "o que você sabe de ondas".
+FRACO = {'fala', 'fale', 'falar', 'conta', 'conte', 'contar', 'sabe', 'sabes', 'saber', 'diz', 'diga', 'dizer', 'ideia', 'informacoes', 'factos',
+         'fatos', 'aprender', 'estudar'}
+ANTES_DO_SINAL = FRACO | {'quero', 'queria', 'gostaria', 'preciso', 'precisava', 'tem', 'ajuda', 'ajude', 'pode', 'poderia', 'consegue', 'como',
+                         'oi', 'ola', 'ei', 'entao', 'mas', 'sei', 'agora', 'primeiro', 'so', 'duvida', 'tenho', 'procura', 'busca'}
+LIGADURA = {'sobre', 'de', 'do', 'da', 'dos', 'das'}
+E_ = {'e', 'eh', 'sao', 'seria', 'seriam', 'foi', 'era', 'foram', 'eram'}
+# Moldura: não faz parte do assunto quando está na ponta. O resto da lista é aprendido de pedidos escritos por pessoas (MASSIVE).
+MOLDURA = FORTE | E_ | {'o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas', 'que', 'q', 'qual', 'quais', 'quem', 'de', 'do', 'da', 'dos', 'das',
+           'me', 'mim', 'pra', 'para', 'por', 'favor', 'mesmo', 'afinal', 'exatamente', 'teia', 'quantum', 'sobre', 'voce', 'quer', 'dizer',
+           'vem', 'ser', 'termo', 'palavra', 'expressao', 'aula', 'aulas', 'na', 'nas', 'no', 'nos', 'poucas', 'palavras', 'aqui', 'isso',
+           'ai', 'ta', 'ne', 'melhor', 'dicionario', 'se', 'chama', 'eu', 'ainda', 'nao'}
+PROVAS = {'d_def_titulo', 'd_def_comeco', 'd_def_fim'}
 PARENTESE = re.compile(r'\s*[(\[][^()\[\]]*[)\]]?')
 LIGA = {'e', 'sao', 'foi', 'era', 'eram', 'foram', 'significa', 'consiste', 'chama', 'designa', 'refere', 'representa'}
 ANTES = {'o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas'}
 
 
-def pedido(pergunta):
+def pedido(pergunta, moldura=frozenset()):
     """O pedaço da pergunta que a pessoa quer ver definido, como ela escreveu; '' se não pede definição."""
     igual = unicodedata.normalize('NFC', pergunta)
     simples = liso(igual)
-    m = (PEDE.match(simples) or VIRADA.match(simples)) if len(simples) == len(igual) else None
-    if not m:
+    if len(simples) != len(igual):
         return ''
-    i, j = m.span(1)
-    while True:
-        antes = i, j
-        if c := ARTIGO.match(simples[i:j]):
-            i += c.end()
-        if c := SOBRA.search(simples[i:j]):
-            j = i + c.start()
-        if antes == (i, j):
-            break
-    uteis = [p for p in re.findall(r'\w+', simples[i:j]) if p not in LISOS]
-    return igual[i:j] if 1 <= len(uteis) <= 6 else ''
+    ps = [(m.group(), m.start(), m.end()) for m in re.finditer(r'\w+', simples)]
+    p = [x for x, _, _ in ps]
+    n, solta = len(p), MOLDURA | moldura
+    virada = n > 2 and (p[-2:] == ['o', 'que'] and p[-3] in E_ or n > 3 and p[-3:-1] == ['o', 'que'] and p[-1] in E_)
+    if n > 2 and p[-1] in ('significa', 'significam', 'mesmo') and p[0] in ('o', 'que') and p[-2] not in solta:
+        i, j = 0, n - 1      # "o que hipótese significa"
+    elif virada:         # "falácia é o quê?", "e falácia, o que é?"
+        i, j = 0, n - 3
+    else:
+        i, j = 0, n
+        for k, x in enumerate(p[:12]):
+            seguinte = next((y for y in p[k + 1:] if y not in ('me', 'mim', 'pra', 'para', 'voce', 'nos')), '')
+            estranhas = sum(y not in solta and y not in ANTES_DO_SINAL for y in p[:k])
+            if estranhas > 1 or estranhas and x in E_ | {'que', 'q', 'quem'}:
+                break          # "como a maioria dos naturalistas viu o conceito de..." não pede definição
+            if (x in FORTE and seguinte != 'que' or x in ('que', 'q', 'quem', 'como') and seguinte in E_ and p[k + 2:k + 3] != ['que']
+                    or x == 'quer' and seguinte == 'dizer' or p[k:k + 3] == ['vem', 'a', 'ser']
+                    or x in FRACO and seguinte in LIGADURA):
+                if any(y not in solta for y in p[k + 1:]):
+                    i = k + 1
+        if i == 0:
+            return ''
+    while i < j and p[i] in solta:
+        i += 1
+    while j > i and p[j - 1] in solta:
+        j -= 1
+    if any(x == 'que' or x.startswith('chamad') for x in p[i:j]):
+        return ''              # "o artista que canta", "X chamado em nepalês": outra pergunta
+    return igual[ps[i][1]:ps[j - 1][2]] if 1 <= sum(x not in LISOS for x in p[i:j]) <= 6 else ''
 
 
-def alvo(pergunta):
-    return [raiz(liso(p)) for p in re.findall(r'\w+', pedido(pergunta))]
+def aprender_moldura(anotadas, minimo=2):
+    """`anotadas`: pedidos com o assunto entre colchetes ("qual a definição de [definition_word : amor]")."""
+    conta = Counter()
+    for t in anotadas:
+        conta.update(set(re.findall(r'\w+', liso(re.sub(r'\[[^\]]*\]', ' ', t)))))
+    return frozenset(p for p, n in conta.items() if n >= minimo)
+
+
+def alvo(pergunta, moldura=frozenset()):
+    return [raiz(liso(p)) for p in re.findall(r'\w+', pedido(pergunta, moldura))]
 
 
 def outro_numero(palavra):
@@ -73,15 +104,31 @@ def lugar(alvo_, raizes):
 
 
 class Biblioteca(Anterior):
-    def __init__(self, leitor, pesos=None, certeza=None):
+    def __init__(self, leitor, pesos=None, certeza=None, moldura=()):
         super().__init__(leitor, pesos, certeza)
-        self.titulos = []
+        self.moldura = frozenset(moldura)
+        self.titulos, self.chaves = [], set()
 
     def guardar(self, fonte, texto, titulo=''):
         """O título entra na procura junto com o texto."""
         super().guardar(fonte, titulo + '. ' + texto if titulo else texto)
         self.textos[-1] = (fonte, texto)
         self.titulos.append(titulo)
+        self.chaves.add(tuple(raiz(liso(p)) for p in re.findall(r'\w+', titulo)))
+
+    def assunto(self, pergunta):
+        """O assunto da definição, conferido com os títulos: "falácia" sozinha vale, e "falácia para a ciência" vira "falácia"."""
+        def chave(t):
+            return tuple(raiz(liso(p)) for p in re.findall(r'\w+', self.ajustar(t)))
+        x = pedido(pergunta, self.moldura)
+        if not x:
+            inteira = re.sub(r'^\W*|\W*$', '', pergunta)
+            return inteira if chave(inteira) in self.chaves else ''
+        if chave(x) not in self.chaves:
+            for m in list(re.finditer(r'\W+(?:para|na|no|nas|nos|em|segundo|sem|de acordo)\b', x, re.I))[::-1]:
+                if chave(x[:m.start()]) in self.chaves:
+                    return x[:m.start()]
+        return x
 
     def ajustar(self, pergunta):
         """Troca singular e plural quando só o outro existe nos textos."""
@@ -95,12 +142,19 @@ class Biblioteca(Anterior):
         return re.sub(r'\w+', troca, pergunta)
 
     def candidatos(self, pergunta):
-        """[((texto, frase), sinais)] de todas as frases dos textos mais prováveis."""
-        x = pedido(pergunta)
+        """[((texto, frase), sinais)] das respostas possíveis."""
+        x = self.assunto(pergunta)
+        if x:
+            lista = self._ler(pergunta, x)
+            if any(not PROVAS.isdisjoint(s) for _, s in lista):
+                return lista       # algum texto tem o assunto no título, no começo ou no fim de uma frase
+        return self._ler(pergunta, '')
+
+    def _ler(self, pergunta, x):
         if x:      # "me explica o que é uma falácia" e "defina falácia" viram a mesma pergunta
             pergunta = 'O que é ' + x + '?'
         pergunta = self.ajustar(pergunta)
-        a = alvo(pergunta) if x else []
+        a = Trecho(self.ajustar(x)).raizes if x else []
         q, achados = Trecho(pergunta), self.simples(pergunta)
         if not achados:
             return []

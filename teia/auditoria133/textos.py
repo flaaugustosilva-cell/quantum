@@ -109,3 +109,8 @@ def das_aulas(percursos, semente, jeitos, com_termos=True):
             if certas:
                 questoes.append({'pergunta': perguntar(termo, '', jeitos, sorteio), 'certas': certas})
     return {'textos': textos, 'questoes': questoes}
+
+
+def juntar(casos):
+    """As mesmas aulas com jeitos de perguntar diferentes."""
+    return {'textos': casos[0]['textos'], 'questoes': [q for c in casos for q in c['questoes']]}

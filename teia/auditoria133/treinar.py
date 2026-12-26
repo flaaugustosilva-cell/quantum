@@ -1,8 +1,9 @@
 """Treina a v133. Uso: PYTHONHASHSEED=1 python -B treinar.py PASTA_SQUAD WIKIPEDIA.parquet AULAS.json SAIDA (pyarrow; ~1 min).
 
-Treino: 1.400 definições da Wikipédia em português e 2.000 perguntas do `train` do SQuAD. Escolhas: outras 400
-definições, outro grupo do SQuAD e a unidade 1 do Módulo 1.
+Treino: 1.400 definições da Wikipédia em português; os jeitos de perguntar vêm também do MASSIVE. Nas outras perguntas, os
+pesos são os da v132. Escolhas: outras 400 definições, um grupo do SQuAD e a unidade 1 do Módulo 1.
 """
+import gzip
 import hashlib
 import json
 from multiprocessing import Pool
@@ -10,7 +11,8 @@ import pathlib
 import random
 import sys
 
-from comum import AQUI, encher, medir
+from comum import AQUI, PESOS132, encher, medir
+from teia1330 import aprender_moldura
 sys.path.insert(0, str(AQUI.parent / 'provas_publicas'))
 import montar
 import textos as T
@@ -46,13 +48,15 @@ def principal(pasta, wikipedia, aulas, saida):
     random.Random(5).shuffle(linhas)
     meio = len(linhas) // 2
     s = pq.read_table(pathlib.Path(pasta) / 'train.parquet').to_pylist()
-    treino = [T.da_wikipedia(linhas[:meio // 2], 700, 1, T.JEITOS_TREINO), T.da_wikipedia(linhas[meio // 2:meio], 700, 2, T.JEITOS_TREINO),
-              squad(s, 1, 1000), squad(s, 2, 1000)]
-    dev = [T.da_wikipedia(linhas[meio:], 400, 3, T.JEITOS_PROVA), squad(s, 0, 600),
-           T.das_aulas(json.loads(pathlib.Path(aulas).read_text())['UP_PERCURSOS'][:1], 1, T.JEITOS_PROVA)]
+    treino = [T.da_wikipedia(linhas[:meio // 2], 700, 1, T.JEITOS_TREINO), T.da_wikipedia(linhas[meio // 2:meio], 700, 2, T.JEITOS_TREINO)]
+    dev = [T.da_wikipedia(linhas[meio:], 400, 3, T.JEITOS_PROVA + T.JEITOS_NOVOS), squad(s, 0, 600),
+           T.juntar([T.das_aulas(json.loads(pathlib.Path(aulas).read_text())['UP_PERCURSOS'][:1], k, T.JEITOS_PROVA + T.JEITOS_NOVOS)
+                     for k in range(6)])]
     with Pool(4) as p:
         lidas = [x for parte in p.map(ler, treino, chunksize=1) for x in parte]
         b = encher({'textos': []})
+        anotadas = [x.split('\t') for x in gzip.open(AQUI.parent / 'textos_publicos' / 'massive-pt-PT.tsv.gz', 'rt', encoding='utf-8').read().splitlines()]
+        moldura = sorted(aprender_moldura([x[2] for x in anotadas if x[:2] == ['train', 'qa_definition'] and '[definition_word' in x[2]]))
         b.treinar([[(s, list(o) in q['certas']) for o, s in lista] for q, lista in lidas
                    if any(list(o) in q['certas'] for o, _ in lista)])
         casos = []
@@ -63,8 +67,12 @@ def principal(pasta, wikipedia, aulas, saida):
                     o, c = b.escolher(opcoes)
                     casos.append((c, float(list(o) in q['certas'])))
         b.aprender_certeza(casos)
-        pathlib.Path(saida).write_text(json.dumps({'pesos': b.pesos, 'certeza': b.certeza}, indent=1) + '\n')
-        for nome, r in zip(('definicoes', 'squad-pt', 'aula 1'), p.map(testar, [(d, b.pesos, b.certeza) for d in dev], chunksize=1)):
+        # fora das definições, valem os pesos da v132, sem mudança
+        velhos = json.loads(PESOS132.read_text())
+        b.pesos = {**velhos['pesos'], **{n: v for n, v in b.pesos.items() if n.startswith('d_')}}
+        b.certeza = {**velhos['certeza'], **{n: v for n, v in b.certeza.items() if n.startswith('d_')}}
+        pathlib.Path(saida).write_text(json.dumps({'pesos': b.pesos, 'certeza': b.certeza, 'moldura': moldura}, indent=1, ensure_ascii=False) + '\n')
+        for nome, r in zip(('definicoes', 'squad-pt', 'aula 1'), p.map(testar, [(d, b.pesos, b.certeza, moldura) for d in dev], chunksize=1)):
             print(nome, json.dumps(r))
 
 

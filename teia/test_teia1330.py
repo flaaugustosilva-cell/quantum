@@ -14,6 +14,11 @@ class TestPedido(unittest.TestCase):
         for p in ('', '?', 'O que a raiz busca no solo?', 'Que horas são?', 'O que é, o que é?', 'Bom dia!'):
             self.assertEqual(alvo(p), [], p)
 
+    def test_verbo_antes_do_sinal_e_frase_com_outro_assunto(self):
+        self.assertEqual(pedido('procure a definição de amor no dicionário'), 'amor')
+        self.assertEqual(pedido('Como a maioria dos naturalistas viu o conceito de espécie?'), '')
+        self.assertEqual(pedido('Quem é o artista que canta esta música?'), '')
+
     def test_singular_e_plural(self):
         self.assertEqual(outro_numero('refrações'), 'refração')
         self.assertEqual(outro_numero('falácia'), 'falácias')

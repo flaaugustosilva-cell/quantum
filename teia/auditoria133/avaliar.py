@@ -8,7 +8,7 @@ import time
 
 from comum import AQUI, MODELO, encher, medir
 
-PROVA = '1ab97791409cc417fee3bce91d06d0a8ade486a3a253a948181b1ab80dbed370'
+PROVA = 'ac03af94dedc984d7e3a119f0d27dde9cd5e2a28124230dedab00bbc72fa2583'
 
 
 def parte(x):
@@ -19,14 +19,14 @@ def principal(prova, saida):
     bruto = pathlib.Path(prova).read_bytes()
     assert hashlib.sha256(bruto).hexdigest() == PROVA, 'a prova mudou'
     prova, p, r = json.loads(bruto), json.loads((AQUI / 'pesos.json').read_text()), {}
-    casos = [(o, ({'textos': v['textos'], 'questoes': v['questoes'][i:i + 350]}, p['pesos'], p['certeza']))
+    casos = [(o, ({'textos': v['textos'], 'questoes': v['questoes'][i:i + 350]}, p['pesos'], p['certeza'], p['moldura']))
              for o, v in prova.items() for i in range(0, len(v['questoes']), 350)]
     with Pool(3) as grupo:
         for (origem, _), c in zip(casos, grupo.map(parte, [c for _, c in casos], chunksize=1)):
             for n, x in c.items():
                 r.setdefault(origem, {}).setdefault(n, 0)
                 r[origem][n] += x
-    b, tempos = encher(prova['definicoes'], p['pesos'], p['certeza']), []
+    b, tempos = encher(prova['definicoes'], p['pesos'], p['certeza'], p['moldura']), []
     for q in prova['definicoes']['questoes'][:200]:
         t = time.perf_counter()
         b.responder(q['pergunta'])

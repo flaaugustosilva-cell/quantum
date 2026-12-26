@@ -3,7 +3,7 @@
 // e o histórico de revisão já existentes continuam valendo. Cada cartão pede uma habilidade:
 //   som     → ouvir e lembrar o significado;
 //   fala    → ver em português e dizer no idioma (microfone, quando o navegador permite);
-//   escrita → ver em português e escrever no idioma.
+//   escrita → ver em português e escrever no idioma (no mandarim, depois da lição que ensina os tons).
 // XP mede prática de idioma; não é domínio acadêmico (D0–D5).
 (function () {
   'use strict';
@@ -13,7 +13,9 @@
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const lang = () => T.state.targetLang === 'zh' ? 'zh' : 'en';
   const nomeL = l => l === 'zh' ? 'mandarim' : 'inglês';
-  const MODOS = ['som', 'fala', 'escrita'];
+  // Mandarim: a escrita com tons só entra depois da lição que a ensina (app/trilha.js).
+  const temEscrita = () => !window.__trilha || window.__trilha.escritaEnsinada();
+  const modos = () => temEscrita() ? ['som', 'fala', 'escrita'] : ['som', 'fala'];
   const ROT = { som: '🔊 Som', fala: '🎤 Fala', escrita: '✍️ Escrita' };
   const NOTAS = [{ q: 1, t: 'Errei' }, { q: 3, t: 'Difícil' }, { q: 4, t: 'Bom' }, { q: 5, t: 'Fácil' }];
   const REC = T.SpeechRecognitionAPI;
@@ -33,8 +35,8 @@
       const novos = ids.filter(id => !T.getSrs(id, L)).slice(0, Math.max(0, T.NEW_PER_DAY - T.newToday(L)));
       fila = due.concat(novos);
     }
-    const off = Math.floor(Math.random() * 3);
-    R = { lang: L, lesson: T.state.activeLessonId, livre: !!livre, fila: fila.map((id, i) => ({ id, modo: MODOS[(i + off) % 3], novo: !T.getSrs(id, L) })),
+    const M = modos(), off = Math.floor(Math.random() * M.length);
+    R = { lang: L, lesson: T.state.activeLessonId, livre: !!livre, fila: fila.map((id, i) => ({ id, modo: M[(i + off) % M.length], novo: !T.getSrs(id, L) })),
       i: 0, fase: 'pergunta', resposta: '', check: null, fala: null, ouvindo: false, feitos: 0, acertos: 0 };
   }
   function atual() { return R && R.fila[R.i]; }
@@ -44,7 +46,7 @@
     const L = lang(), ids = itens();
     const amanha = ids.filter(id => { const s = T.getSrs(id, L); return s && s.due <= Date.now() + 864e5; }).length;
     const firmes = ids.filter(id => T.levelOf(T.getSrs(id, L)) >= 2).length;
-    return `<div class="rv-topo"><b>Revisar · ${nomeL(L)}</b><small>Cartões mistos: som, fala e escrita</small></div>
+    return `<div class="rv-topo"><b>Revisar · ${nomeL(L)}</b><small>${temEscrita() ? 'Cartões mistos: som, fala e escrita' : 'Cartões de som e fala. A escrita entra depois da lição que ensina os tons.'}</small></div>
       <div class="es-card rv-vazio"><div class="rv-ic">✓</div><h2>${R && R.feitos ? `Revisão feita: ${R.acertos}/${R.feitos} lembrados` : 'Nada para revisar agora'}</h2>
         <p class="es-muted">${amanha ? `${amanha} cartão(ões) voltam nas próximas 24 horas.` : 'Faça lições na Trilha para ganhar cartões novos.'} ${firmes}/${ids.length} palavras firmes nesta seleção.</p>
         <button class="tl-btn" data-rv="livre">Treino livre (não muda a agenda)</button></div>
@@ -107,12 +109,12 @@
     R.fase = 'resposta'; T.speakText(alvo(w, R.lang), R.lang, 1); render();
   }
   function nota(q) {
-    const c = atual(), L = R.lang;
+    const c = atual(), L = R.lang, M = modos();
     if (!R.livre) T.rateCard(c.id, L, q);
     T.saveState(); T.addXP(q < 3 ? 2 : 10, 'vocab');
     if (window.__trilha && window.__trilha.somarDia) window.__trilha.somarDia(q < 3 ? 2 : 10);
     R.feitos++; if (q >= 3) R.acertos++;
-    if (q < 3 && !c.repetido) R.fila.push({ id: c.id, modo: MODOS[(MODOS.indexOf(c.modo) + 1) % 3], repetido: true });
+    if (q < 3 && !c.repetido) R.fila.push({ id: c.id, modo: M[(M.indexOf(c.modo) + 1) % M.length], repetido: true });
     R.i++; R.fase = 'pergunta'; R.resposta = ''; R.check = null; R.fala = null;
     render(); window.scrollTo(0, 0); autoAudio();
   }

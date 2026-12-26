@@ -89,8 +89,8 @@ INSTRUCOES = (
     "Cada passo é um destes: {\"acao\":\"clicar\",\"tipo\":T,\"nome\":N}, {\"acao\":\"digitar\",\"tipo\":T,\"nome\":N,\"texto\":\"...\"} ou "
     "{\"acao\":\"tecla\",\"tecla\":K,\"tipo\":T,\"nome\":N}, em que K é " + ", ".join(sorted(TECLAS_TAREFA)) + ". "
     "T e N são o \"tipo\" e o \"nome\" EXATOS do alvo, copiados da mesma linha da lista de nomes; o tipo nunca serve de nome. Digitar e tecla usam o campo de texto como alvo; "
-    "o texto de cada passo tem até " + str(at.MAX_TEXTO) + " letras, sem quebra de linha nem \\n: para mudar de linha, use digitar, tecla enter e digitar. "
-    "No Bloco de Notas e em outros editores, digitar e enter seguidos no mesmo campo contam como um passo só. Um alvo que só aparece depois de um clique (item de um menu) pode ser usado se você "
+    "fora dos editores, o texto de cada passo tem até " + str(at.MAX_TEXTO) + " letras, sem quebra de linha. No Bloco de Notas e em outros editores, escreva o texto TODO num passo só, "
+    "com \\n entre as linhas (até 6 linhas e 600 letras; o resto vai na lista seguinte, com \"concluido\": false). Um alvo que só aparece depois de um clique (item de um menu) pode ser usado se você "
     "souber o nome exato dele; na dúvida, pare a lista antes dele e use \"concluido\": false, e eu leio a janela de novo. "
     "Use \"concluido\": true só se, com estes passos, o objetivo termina. No máximo {maximo} passos. "
     "Se a tarefa não couber, devolva os primeiros passos e \"concluido\": false, que eu peço o resto depois: o limite nunca é motivo para uma lista vazia. "
@@ -286,8 +286,10 @@ def validar_lista(resposta, itens, maximo, programa, objetivo=""):
         item = conhecidos.get((passo["tipo"], passo["nome"]))
         if item is None and not _pode_aparecer(passo, passos[:numero - 1]):
             raise ListaInvalida(f"Passo {numero}: a IA pediu {passo['tipo']} «{passo['nome']}», que não aparece na janela agora. Parei antes de pedir a sua aprovação; peça de novo.")
-        if item is not None and (not item["ativo"] or item["vezes"] != 1):
-            raise ListaInvalida(f"Passo {numero}: «{passo['nome']}» está desativado ou aparece mais de uma vez.")
+        if item is not None and item["vezes"] != 1:
+            raise ListaInvalida(f"Passo {numero}: «{passo['nome']}» aparece mais de uma vez na janela.")
+        if item is not None and not item["ativo"]:
+            raise ListaInvalida(f"Passo {numero}: «{passo['nome']}» está desativado agora. Se ele depende de um texto selecionado, selecione antes e peça de novo.")
     return passos, dado["concluido"], motivo
 
 
@@ -449,7 +451,7 @@ class AgenteTarefa:
         permitidas = [ident]
         for outra in self._agente._entrada.janelas_abertas_por(ident):
             dela = self._agente._entrada.programa_da_janela(outra)
-            if not dela or at.programa_proibido(dela) or (dela["programa"], str(dela["processo"])) != dono:
+            if not dela or at.programa_proibido(dela) or (dela["programa"], str(dela["processo"])) != dono or dela["classe"] == at.CAMADA_DO_MENU:
                 continue
             if com_dialogos or dela["classe"] == "#32768":
                 permitidas.append(outra)
@@ -515,6 +517,27 @@ class AgenteTarefa:
                 raise Cancelada(f"Não achei «{passo['nome']}» ativo na janela.")
             self._pausar(0.3)
 
+    def _menu_flutuante(self, passo, janela, no_ponto):
+        """O ponto está no menu que esta janela abriu, do mesmo programa e processo?"""
+        entrada = self._agente._entrada
+        if passo["tipo"] != "item de menu" or no_ponto not in entrada.janelas_abertas_por(janela):
+            return False
+        dela, dona = entrada.programa_da_janela(no_ponto), entrada.programa_da_janela(janela)
+        return bool(dela and dona) and dela["classe"] == at.CAMADA_DO_MENU and not at.programa_proibido(dela) and (
+            dela["programa"], dela["processo"]) == (dona["programa"], dona["processo"])
+
+    def _so_ele_no_ponto(self, passo, janela, x, y):
+        """Nenhum outro botão ou campo da janela cobre o ponto: um submenu por cima receberia o clique no lugar do item."""
+        for elemento in self._agente.elementos_conferidos(janela):
+            situacao, tipo, nome = classificar(elemento, at.bloqueado)
+            caixa = elemento.get("caixa")
+            if situacao in ("ignorado", "escondido") or not caixa or (tipo, nome) == (passo["tipo"], passo["nome"]):
+                continue
+            # A área de texto fica por baixo do menu: não conta.
+            if tipo not in CAMPOS_DE_TEXTO and caixa[0] <= x < caixa[2] and caixa[1] <= y < caixa[3]:
+                return False
+        return True
+
     def _clicar_em(self, passo, conferir, ident):
         entrada = self._agente._entrada
         antes = self._achar(passo, conferir)
@@ -526,7 +549,8 @@ class AgenteTarefa:
         def ultima():
             # Um menu aberto pela janela não toma a frente dela; com um diálogo na frente, só vale clicar nele.
             conferir({janela, ident})
-            if entrada.janela_no_ponto(x, y) != janela:
+            no_ponto = entrada.janela_no_ponto(x, y)
+            if no_ponto != janela and not (self._menu_flutuante(passo, janela, no_ponto) and self._so_ele_no_ponto(passo, janela, x, y)):
                 raise Cancelada(f"Há outra janela por cima de «{passo['nome']}».")
         ultima()
         entrada.clicar(x, y, ultima)

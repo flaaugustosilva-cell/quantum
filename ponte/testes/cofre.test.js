@@ -21,7 +21,7 @@ async function pedir(ap, metodo, corpo, env, { origem = ORIGEM } = {}) {
   const r = await atender(new Request('https://ponte.exemplo.invalid/v1/cofre', { method: metodo, headers, body: metodo === 'POST' ? bruto : undefined }), env);
   return { status: r.status, corpo: await r.json() };
 }
-function kv() { const m = new Map(); return { m, get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } }; }
+function kv() { const m = new Map(), prazos = new Map(); return { m, prazos, get: async k => m.get(k) ?? null, put: async (k, v, o) => { m.set(k, v); prazos.set(k, o && o.expirationTtl); } }; }
 const env = (extra = {}) => ({ PONTE_LIGADA: 'sim', ORIGENS: ORIGEM, TOKENS_SHA256: `${CEL.impressao},${PC.impressao}`, LIMITE_POR_MINUTO: '50', COFRE: kv(), ...extra });
 const bloco = n => ({ f: COFRE.formato, iv: b64url(new Uint8Array(12).fill(n)), c: b64url(new TextEncoder().encode('CIFRADO-' + n)), z: 1 });
 
@@ -70,4 +70,37 @@ test('limite por minuto separado do botão Q', async () => {
   assert.equal((await pedir(CEL, 'GET', undefined, e)).status, 200);
   assert.equal((await pedir(CEL, 'GET', undefined, e)).status, 200);
   assert.equal((await pedir(CEL, 'GET', undefined, e)).status, 429);
+});
+
+test('troca de cópia guarda a anterior do dia por 30 dias; a segunda troca do dia não a apaga', async () => {
+  _zerarContagens(); const e = env(), dia = `${COFRE.chave}/dia/${new Date().toISOString().slice(0, 10)}`;
+  const v1 = (await pedir(CEL, 'POST', { base: null, dados: bloco(1) }, e)).corpo.cofre_versao;
+  assert.deepEqual([...e.COFRE.m.keys()], [COFRE.chave], 'a primeira cópia não tem anterior');
+  const v2 = (await pedir(CEL, 'POST', { base: v1, dados: bloco(2) }, e)).corpo.cofre_versao;
+  await pedir(CEL, 'POST', { base: v2, dados: bloco(3) }, e);
+  const copias = [...e.COFRE.m.keys()].filter(k => k.startsWith(dia + '/'));
+  assert.deepEqual(copias, [`${dia}/${v1}`]);
+  assert.deepEqual(JSON.parse(e.COFRE.m.get(copias[0])).dados, bloco(1));
+  assert.equal(e.COFRE.prazos.get(copias[0]), 30 * 86400);
+  assert.equal(e.COFRE.prazos.get(COFRE.chave), undefined, 'a cópia central não vence');
+});
+
+test('aparelho só de leitura lê o cofre, mas não troca a cópia', async () => {
+  _zerarContagens(); const e = env({ SO_LEITURA_SHA256: PC.impressao.toUpperCase() });
+  const v1 = (await pedir(CEL, 'POST', { base: null, dados: bloco(1) }, e)).corpo.cofre_versao;
+  const g = await pedir(PC, 'POST', { base: v1, dados: bloco(2) }, e);
+  assert.equal(g.status, 403); assert.equal(g.corpo.erro, 'so_leitura');
+  assert.equal((await pedir(PC, 'GET', undefined, e)).corpo.cofre.versao, v1);
+});
+
+test('se a leitura ou a cópia do dia falhar, a cópia central não é trocada', async () => {
+  _zerarContagens(); const e = env();
+  const v1 = (await pedir(CEL, 'POST', { base: null, dados: bloco(1) }, e)).corpo.cofre_versao;
+  const { get, put } = e.COFRE;
+  e.COFRE.get = async () => { throw new Error('fora do ar'); };
+  assert.equal((await pedir(CEL, 'POST', { base: null, dados: bloco(2) }, e)).status, 503);
+  e.COFRE.get = get;
+  e.COFRE.put = async (k, v, o) => { if (k.includes('/dia/')) throw new Error('cheio'); return put(k, v, o); };
+  await pedir(CEL, 'POST', { base: v1, dados: bloco(2) }, e).catch(() => {});
+  assert.equal(JSON.parse(e.COFRE.m.get(COFRE.chave)).versao, v1);
 });

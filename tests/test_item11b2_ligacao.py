@@ -808,6 +808,7 @@ class TestR4(unittest.TestCase):
             "registro_casos.py": frozenset({"registrar_evento"}),
             "registro_rotas.py": frozenset({"registrar_evento"}),
             "registro_medidas.py": frozenset({"registrar_medida"}),
+            "registro_pedidos.py": frozenset({"_gravar"}),  # pedido do Flavio, 23/12/2026
             "web_search.py": None,
             "notas.py": frozenset({"_criar_exclusivo", "_apagar_se_igual"}),
             "caminhos_dados.py": None,

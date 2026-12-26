@@ -21,7 +21,7 @@ async function pedir(ap, metodo, corpo, env, agora = Date.now()) {
   const r = await atender(new Request('https://ponte.exemplo.invalid/v1/fila', { method: metodo, headers, body: metodo === 'POST' ? bruto : undefined }), env, { agora });
   return { status: r.status, corpo: await r.json() };
 }
-function kv() { const m = new Map(); return { m, get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } }; }
+function kv() { const m = new Map(), prazos = new Map(); return { m, prazos, get: async k => m.get(k) ?? null, put: async (k, v, o) => { m.set(k, v); prazos.set(k, o && o.expirationTtl); } }; }
 const env = () => ({ PONTE_LIGADA: 'sim', ORIGENS: ORIGEM, TOKENS_SHA256: `${CEL.impressao},${PC.impressao}`, LIMITE_POR_MINUTO: '100', COFRE: kv() });
 const bloco = n => ({ f: COFRE.formato, iv: b64url(new Uint8Array(12).fill(n)), c: b64url(new TextEncoder().encode('CIFRADO-' + n)), z: 0 });
 
@@ -48,4 +48,17 @@ test('expira em 24 h, teto de 20 e de tamanho, formato e aparelho estranho recus
   assert.equal((await pedir(CEL, 'POST', { acao: 'pedir', dados: { f: 'x' } }, e)).status, 400);
   assert.equal((await pedir(CEL, 'POST', { acao: 'executar' }, e)).status, 400);
   assert.equal((await pedir(ESTRANHO, 'GET', undefined, e)).status, 401);
+});
+
+test('a fila some sozinha: o prazo do KV acompanha o pedido mais novo e nunca passa de 24 h', async () => {
+  _zerarContagens(); const e = env(), t0 = Date.now(), dia = 24 * 3600;
+  const pedido = n => ({ acao: 'pedir', dados: { f: 'qc/1', iv: b64url(new Uint8Array(12).fill(n)), c: b64url(new TextEncoder().encode('CIFRADO-' + n)), z: 1 } });
+  const id1 = (await pedir(CEL, 'POST', pedido(1), e, t0)).corpo.id;
+  assert.equal(e.COFRE.prazos.get(FILA.chave), dia);
+  const id2 = (await pedir(CEL, 'POST', pedido(2), e, t0 + 3600e3)).corpo.id;
+  assert.equal(e.COFRE.prazos.get(FILA.chave), dia);
+  await pedir(PC, 'POST', { acao: 'apagar', ids: [id2] }, e, t0 + 7200e3);
+  assert.equal(e.COFRE.prazos.get(FILA.chave), dia - 7200, 'sobrou o primeiro, que vence antes');
+  await pedir(PC, 'POST', { acao: 'apagar', ids: [id1] }, e, t0 + 7300e3);
+  assert.equal(e.COFRE.prazos.get(FILA.chave), 60);
 });

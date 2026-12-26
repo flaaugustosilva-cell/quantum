@@ -34,6 +34,8 @@ Antes de tudo, `agir janela` escolhe a janela, como sempre.
   barra no pedido. Digitar e enter seguidos no mesmo campo de um editor contam como um passo do limite de 5; continuam valendo 15 linhas de pedido e 1.000 letras por aprovação.
 - **D2b. Menu entre duas listas.** O menu fecha quando o Flavio vai ao guardião. Se a lista seguinte começa num item que só apareceu com ele, os cliques que o abriram
   voltam no começo dela, à vista e com aviso. Passo delicado nunca volta sozinho. Se passar do limite, o fim da lista fica para a próxima.
+- **D2b1. Menu flutuante do Windows 11.** No Bloco de Notas novo, os itens do menu são lidos na janela do programa, mas aparecem numa janela flutuante. Só para item de menu, o clique
+  vale nessa janela se ela for desse tipo, do mesmo processo e aberta pela escolhida, e se nenhum outro item cobrir o ponto. Com `agir liberar`, essa janela não é lida em separado: num programa que só mostre os itens nela, eles não aparecem na lista.
 - **D2c. Texto selecionado.** Digitar com texto selecionado apaga esse texto. Se o Flavio já tinha uma seleção, o QUANTUM para e avisa. O Windows diz só se há seleção, nunca
   qual é o texto (`TextPattern_GetSelection`). Se ele não souber dizer, o QUANTUM clica no campo antes, e o pedido avisa: o clique costuma desfazer a seleção, mas muda o cursor de lugar e, em campos como a barra de endereço, seleciona tudo. Quando a própria lista clica em "Selecionar tudo",
   a seleção e o texto novo vão juntos numa aprovação separada, que diz "troca tudo o que está escrito". (Veio do 2º teste no PC: «fim» trocou 154 letras.)
@@ -71,7 +73,9 @@ Antes de tudo, `agir janela` escolhe a janela, como sempre.
   por causa do limite de 5 passos. As correções vieram depois.
 - **2º teste no PC (25/12/2026, `44c7c8e`):** passaram o texto com acentos, a aprovação separada (clique em «Fechar», recusado) e a parada com PARAR TUDO durante a digitação, em que
   a troca de janela agiu antes do freio. Falharam: barra e "n" escritos no lugar da mudança de linha, texto selecionado trocado sem aviso e item de menu que a IA não procurou.
-  As três correções ainda não foram testadas no PC; a pergunta "há seleção?" nunca rodou num Windows de verdade.
+- **3º teste no PC (25/12/2026, `20d97ee`):** o freio sozinho parou, e nada foi apagado. Falharam: clicar em item de menu do Bloco de Notas novo ("outra janela por cima"), uma linha perdida
+  entre duas listas e o aviso de texto selecionado. Um diagnóstico só de leitura mostrou que a pergunta "há seleção?" funciona nesse Windows. O aviso provavelmente não apareceu porque o cursor não estava no
+  campo: o clique que o põe lá desfaz a seleção. O texto antigo fica, e o novo entra no ponto do clique.
 
 ## Pronto quando
 

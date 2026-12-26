@@ -5,7 +5,9 @@ Cópia, sem mudança de lógica, do que foi aprovado nas v131, v132 e v133 da TE
 parte do treino. O teste `tests/test_teia_resposta.py` confere a cópia em respostas fixas.
 
 O que é só daqui: a classe `Aulas`, que lê os trechos de `teia_aulas.py` (copiados do App) e decide quando falar:
-- pergunta que pede uma definição de um termo que a aula explica: mostra a explicação;
+- pergunta que pede uma definição de um termo que a aula explica: mostra a explicação. Vale para muitos jeitos de perguntar e
+  para erros de uma letra; se sobrar uma palavra que não é do jeito de perguntar, não responde;
+- "quem propôs...?" sobre uma ideia que a aula liga a um autor: mostra o trecho do autor;
 - pergunta igual à de uma aula: mostra a resposta da aula;
 - outra pergunta: só fala se ela citar um termo da aula e o trecho achado tiver quase todas as palavras dela. Mostra o trecho
   inteiro, que é curto. Se não, fica calada e a conversa segue normal.
@@ -449,12 +451,76 @@ def _nome(texto):
 
 
 # Autores que o sobrenome sozinho identifica. Os outros (Castro, Nunes, Law...) são comuns: só com o nome completo.
-SOBRENOMES = frozenset(('mileto', 'galilei', 'hume', 'semmelweis', 'peirce', 'popper', 'hempel', 'kurosawa', 'kuhn', 'gettier'))
+SOBRENOMES = frozenset(('mileto', 'galilei', 'galileu', 'tales', 'hume', 'semmelweis', 'peirce', 'popper', 'hempel', 'kurosawa', 'kuhn', 'gettier'))
 
 
 # Palavras que só servem para pedir a explicação.
 PEDIR = frozenset(_chave('significa significado define definir definição explica explicar explique fala falar fale conta conte '
                          'sobre quer dizer conceito termo palavra pra para mim me favor'))
+
+# O jeito de perguntar. A pergunta só vale como "o que é X?" se, tirando o termo, sobrarem apenas estas palavras: qualquer outra
+# ("a verdade para Nietzsche", "minha hipótese") mostra que ela quer mais do que a aula diz.
+MOLDE = frozenset("""
+    que q quem qual quais como e eh era eram foi foram sao ser vem de do da dos das em no na um uma por pra pro para com sobre ao
+    me mim eu voce vc tu nos gente aula aulas teia quantum oi ola ei bom boa dia tarde noite favor obrigado obrigada agora entao ai
+    mesmo so mais bem melhor rapido resumo resumidamente resumida simples facil dar sobre como curta breve exatamente exato exata formal afinal ne
+    sim seria seriam principal
+    significa significam significado significados sentido define definem defina definir definicao definicoes definido definida
+    explica explicam explique explicar explicacao explicado descreve descreva descrever descricao conceito conceitos termo termos
+    palavra expressao ideia nocao quer dizer diz diga dizem fala fale falar conta conte contar lembra lembre lembrar lembro resume
+    resuma resumir ensina ensine ensinar mostra mostre mostrar da de dar da-me quero queria gostaria preciso precisava posso pode
+    podes podia poderia consegue saber sabe sabes entender entendi entendo compreender aprender estudar revisar rever nao esqueci
+    duvida duvidas tenho tinha ficou tudo algo alguma coisa informacao informacoes detalhes trata refere autor filosofo filosofa pensador cientista
+    historia filosofia ciencia
+""".split())
+# "a conclusão", "a previsão": palavras do dia a dia. Com elas, só vale a pergunta direta ("o que é...?", "o que significa...?")
+# ou a que cita a aula: "explica a conclusão" pode ser da conversa de antes.
+COMUNS = frozenset(('conclusao', 'opiniao', 'interpretacao', 'observacao', 'previsao', 'revisao', 'qualidade', 'relevancia', 'critica',
+                    'realidade', 'verdade', 'validade', 'evidencia', 'independencia', 'transparencia', 'confirmacao', 'ilusao',
+                    'percepcao', 'hipotese', 'crenca', 'justificacao', 'conhecimento', 'ciencia', 'rotacao'))
+DIRETA = re.compile(r'\b(?:que|q|quem) (?:mesmo )?(?:e|eh|era|foi|sao|eram|foram|seria\w*|significa\w*|quer dizer|vem a ser)(?: mesmo)?(?: um| uma)?'
+                    r'(?: (?:conceito|definicao|significado|sentido|ideia|nocao|termo|palavra)(?: de)?)? X\b'
+                    r'|\bX (?:e|eh|era|foi|sao|seria|quer dizer) (?:que|q|quem)(?: mesmo)?$|\bque X (?:e|eh|significa\w*|quer dizer)\b'
+                    r'|\b(?:signific|defin|conceito|sentido).* X\b|\bX\b.* (?:signific|defin)')
+INDIRETA = re.compile(r'\b(?:expli|descr|resum|ensin|lembra\b|lembre\b|lembrar|nao lembro|(?:nao|quero|queria|preciso|pra|para) (?:\w+ )?entend'
+                      r'|compreend|aprend|estudar|revis|rever|saber|sabe|duvida|esqueci|informac|detalhes'
+                      r'|ideia (?:de|sobre)|nocao de|(?:fal|cont|di[zg]|mostr)\w* .*sobre|(?:fal|cont)\w* (?:d[aeo]s? )?X|que se trata)')
+# "Entendi o que é paradigma", "não quero saber de empirismo": fala do termo, mas não pergunta.
+NAO_PEDE = re.compile(r'(?<!nao )\b(?:entendi|entendo)\b|\bnao (?:quero|queria|precisa|preciso|gostaria)\b')
+# Expressões feitas: aqui "verdade" e "hipótese" não são o assunto.
+FEITAS = re.compile(r'(?<!conceito )(?<!definicao )(?<!significado )(?<!sentido )(?<!ideia )\b(?:na|de|em|d) verdade\b|\b(?:em )?hipotese (?:alguma|nenhuma)\b|\b(?:em|na) (?:conclusao|opiniao|realidade)\b')
+# "na aula de ciência", "segundo o caderno": diz onde procurar, não é o termo perguntado.
+DA_AULA = re.compile(r'(?:\bque (?:ta|esta|aparece|tem|cai) )?\b(?:n[ao]s?(?: noss[ao])?|dess[ae]|dest[ae]|ness[ae]|nest[ae]|d[ao]s?|segundo|conforme|pel[ao]s?) (?:aulas?|unidade|caderno|modulo|materia)'
+                     r'(?: \d+)?(?: (?:de|da|do|sobre) (?!que\b)\w+)?')
+DE_AUTOR = frozenset('fez disse dizia pensava defendia defendeu propos estudou estudava escreveu obra obras livro livros contribuicao importancia '
+                     'famoso conhecido biografia vida ideias pensamento descobriu'.split())
+DATAS = frozenset('quando nasceu morreu viveu ano seculo epoca'.split())
+# "Quem propôs a falseabilidade?": o termo e o autor que a aula liga a ele.
+AUTOR_DE = {('falseabilidade',): 'Karl Popper', ('paradigma',): 'Thomas Kuhn',
+            ('problema', 'de', 'gettier'): 'Edmund Gettier'}
+AUTORIA = re.compile(r'\b(?:quem|foi|foram|que|autor|autora) .*\b(?:propos|defendeu|formulou|falou|autor|autora)\b')
+# Nomes curtos que costumam sair errados, e palavras de verdade a uma letra de um termo.
+APELIDOS = {'poper': 'popper', 'khun': 'kuhn', 'kunh': 'kuhn', 'getier': 'gettier', 'hempell': 'hempel'}
+OUTRAS = frozenset('''
+    casualidade videncia dualidade provisao notacao cotacao alusao conformacao nacionalismo plantao vaidade reputacao votacao lotacao dotacao precisao previsto revisto revisa revisam blusao castor marcos silvia normas critico
+    controla controlado controles aparentes epistemico necessario religioso movimenta suspensa validada validado concerto concertos
+    expresso contra contas historias estufar melhora
+'''.split())
+INTERROGA = frozenset('que q quem qual quais como quando onde quanto quantos quantas porque'.split())
+
+
+def _quase(a, b):
+    """Uma letra trocada, a mais, a menos ou fora de ordem."""
+    if a == b:
+        return True
+    if abs(len(a) - len(b)) > 1:
+        return False
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    if len(a) == len(b):
+        return a[i + 1:] == b[i + 1:] or a[i:i + 2] == b[i:i + 2][::-1] and a[i + 2:] == b[i + 2:]
+    return a[i + 1:] == b[i:] if len(a) > len(b) else a[i:] == b[i + 1:]
 
 
 class Aulas:
@@ -469,56 +535,154 @@ class Aulas:
             import teia_pesos
             leitor = Leitor(teia_pesos.raridade(), teia_pesos.TETO, teia_pesos.pares(), teia_pesos.FRASES)
             b = Biblioteca(leitor, teia_pesos.TEXTOS, teia_pesos.CERTEZA, teia_pesos.MOLDURA)
-            self._termos, self._perguntas = {}, {}
+            self._termos, self._perguntas, self._tipos = {}, {}, []
             for k, (unidade, tipo, titulo, texto) in enumerate(teia_aulas.TRECHOS):
                 b.guardar(unidade, texto, titulo)
+                self._tipos.append(tipo)
                 if tipo == 'pergunta':
                     self._perguntas[_chave(titulo)] = k
                 if tipo in ('glossario', 'autor'):
                     nomes = [re.sub(r'\s*\(.*?\)', '', titulo)]
-                    if tipo == 'autor' and liso(titulo.split()[-1]) in SOBRENOMES:
-                        nomes.append(titulo.split()[-1])      # "quem foi Popper?"
+                    if tipo == 'autor':
+                        nomes += [p for p in titulo.split() if liso(p) in SOBRENOMES]      # "quem foi Popper?"
                     for nome in nomes:
                         self._termos.setdefault(_nome(nome), k)
+            self._maior = max(map(len, self._termos))
+            self._palavras = {p for t in teia_aulas.TRECHOS for p in _nome(t[2] + ' ' + t[3])} | MOLDE
+            self._alvos = sorted({p for t in self._termos for p in t if len(p) > 5})
+            self._partes = {p for t in self._termos for p in t}
+            self._raizes = {raiz(p) for p in (*self._alvos, *MOLDE)}
             self._biblioteca = b
         return self._biblioteca
 
-    def _sobra(self, pergunta, nome, k):
-        """A pergunta fala de mais alguma coisa, que o trecho não tem?"""
-        b = self._biblioteca
-        texto = _nome(nome + ' ' + b.titulos[k] + ' ' + b.textos[k][1])
-        return any(p not in texto and raiz(p) not in LISOS and raiz(p) not in b.moldura and raiz(p) not in PEDIR
-                   for p in _nome(pergunta))
+    def _corrigir(self, p):
+        """Erro de digitação: troca pela palavra da aula quando a diferença é de uma letra e a escrita não é outra palavra."""
+        if p in APELIDOS:
+            return APELIDOS[p]
+        if len(p) < 6 or p in OUTRAS or p in self._palavras or raiz(p) in self._biblioteca.leitor.raridade and raiz(p) not in self._raizes:
+            return p
+        achadas = [t for t in self._alvos if _quase(p, t)] or [t for t in MOLDE if len(t) > 5 and _quase(p, t)]
+        return achadas[0] if len(achadas) == 1 else p
 
-    def _cobertura(self, pergunta, k):
-        """(parte das palavras de assunto da pergunta que está no trecho, quantas são)"""
+    @staticmethod
+    def _singular(p):
+        return p[:-3] + 'ao' if p.endswith(('oes', 'aes')) else outro_numero(p)
+
+    def _achar(self, palavras):
+        """(trechos dos termos citados, as palavras com X no lugar de cada termo)"""
+        achados, resto, i = [], [], 0
+        while i < len(palavras):
+            for n in range(min(self._maior, len(palavras) - i), 0, -1):
+                nome = tuple(palavras[i:i + n])
+                nome = nome if nome in self._termos else tuple(p if p in self._partes else self._singular(p) for p in nome)
+                if nome in self._termos:
+                    achados.append(nome)
+                    resto.append('X')
+                    i += n
+                    break
+            else:
+                resto.append(palavras[i])
+                i += 1
+        return achados, resto
+
+    def _dono_da_obra(self, pergunta):
+        """"Quem escreveu A República?": o autor que tem esse livro na lista de obras."""
+        m = re.fullmatch(r'(?:.* )?(?:quem escreveu|(?:de )?quem (?:e|foi) (?:autor d[aeo]|livro|obra))(?: livro| obra)?((?: \w+)+)', ' '.join(_nome(pergunta)))
+        if not m:
+            return None
+        nome = tuple(m.group(1).split())
+        donos = [k for k, tipo in enumerate(self._tipos) if tipo == 'autor' and any(      # só o título inteiro do livro
+            _nome(re.sub(r'\(.*?\)', '', obra)) == nome for obra in self._biblioteca.textos[k][1].partition('Obras:')[2].rstrip('.').split(';'))]
+        return donos[0] if len(donos) == 1 else None
+
+    def _ler_pedido(self, pergunta, seguida):
+        """(o trecho pedido ou None, os termos citados)"""
+        frase = re.sub(r'\bo ?q(?:ue)?\b', 'que', ' '.join(map(liso, re.findall(r'\w+', pergunta))))
+        palavras = [self._corrigir(p) for p in _nome(frase)]
+        frase = ' '.join(palavras)
+        if NAO_PEDE.search(frase):
+            return None, []
+        frase = FEITAS.sub(' ', frase)
+        sem_aula = DA_AULA.sub(' ', frase)
+        # "na aula, o que é...?" diz onde procurar; "a conclusão da aula" é outra coisa.
+        da_aula = bool(re.search(r'\b(?:n[ao]|segundo|conforme|pel[ao]|ness[ae]|nest[ae])s?(?: noss[ao])? (?:aula|unidade|caderno|modulo|materia)', frase))
+        comum_da_aula = sem_aula != frase and not da_aula
+        achados, resto = self._achar(sem_aula.split())
+        for conceito, autor in AUTOR_DE.items():      # "o paradigma de Kuhn" é o paradigma da aula
+            if set(achados) == {conceito, _nome(autor)} or set(achados) == {conceito, _nome(autor)[-1:]}:
+                if re.search(r'X d[eo] X', ' '.join(resto)):
+                    achados, resto = [conceito], re.sub(r'X d[eo] X', 'X', ' '.join(resto)).split()
+        if not achados:             # "o que é ciência na aula de ciência" já saiu; aqui o termo pode estar só no contexto
+            return None, []
+        if len(set(achados)) == 1:
+            nome, k = achados[0], self._termos[achados[0]]
+            autor, molde = self._tipos[k] == 'autor', ' '.join(resto)
+            sobra = {p for p in resto if p != 'X' and p not in MOLDE}
+            if 'aula' in resto or da_aula:
+                sobra -= {'isso', 'isto'}
+            if autor:
+                sobra -= {'ele', 'ela'}
+                texto = self._biblioteca.textos[k][1]
+                sobra -= DE_AUTOR | (DATAS if 'como' not in resto and re.search(r'^[^.]*\([^)]*\d{3}', texto) else set())
+            if nome == ('tales',) and not (da_aula or re.search(r'quem (?:foi|era)', molde)):
+                sobra.add(nome[0])       # nome comum: pode ser um colega
+            if comum_da_aula and nome[0] in COMUNS and not DIRETA.search(molde):
+                sobra.add(nome[0])
+            if not sobra:
+                pede = DIRETA.search(molde) or (da_aula or nome[0] not in COMUNS or len(nome) > 1) and INDIRETA.search(molde)
+                if (pede or autor and (INTERROGA | DE_AUTOR) & set(resto) or da_aula and len(resto) < 4 and nome[0] not in COMUNS
+                        or seguida and re.fullmatch(r'e (?:sobre |quanto a |de |da |do )?X', molde)):
+                    return k, achados
+        if AUTORIA.search(' '.join(resto)):
+            conceitos = {n for n in achados if self._tipos[self._termos[n]] != 'autor'}
+            extras = {p for p in resto if p != 'X' and p not in MOLDE and not AUTORIA.search('quem ' + p)}
+            if len(conceitos) == 1 and not extras and conceitos <= set(AUTOR_DE):
+                return self._termos[_nome(AUTOR_DE[conceitos.pop()])], achados
+        return None, achados
+
+    def _cobertura(self, pergunta, termos, k):
+        """Fora os termos citados, a parte das palavras de assunto da pergunta que está no trecho.
+
+        Se os termos citados são palavras do dia a dia, é preciso acertar pelo menos duas outras.
+        """
         b = self._biblioteca
         texto = Trecho(b.titulos[k] + '. ' + b.textos[k][1]).conta
-        raizes = {r for r in _chave(pergunta) if r not in LISOS and r not in b.moldura and r not in PEDIR}
-        return sum(r in texto for r in raizes) / max(1, len(raizes)), len(raizes)
+        citadas = {raiz(x) for t in termos for p in t for x in (p, p + 's')}
+        raizes = {r for r in _chave(pergunta) if r not in LISOS and r not in b.moldura and r not in PEDIR and r not in citadas}
+        achadas = sum(r in texto for r in raizes)
+        if sum(r in texto for r in raizes - {raiz(p) for p in MOLDE | INTERROGA}) < 2 and all(t[0] in COMUNS for t in termos):
+            return 0.0
+        return achadas / max(1, len(raizes))
 
-    def responder(self, pergunta):
-        """{'texto', 'titulo', 'unidade'} copiados da aula, ou None (não sei)."""
+    def responder(self, pergunta, seguida=False):
+        """{'texto', 'titulo', 'unidade'} copiados da aula, ou None (não sei).
+
+        `seguida`: a TEIA respondeu à frase anterior, então "e o empirismo?" também é pergunta.
+        """
         if not isinstance(pergunta, str) or not pergunta.strip() or len(pergunta) > MAX_PERGUNTA:
             return None
         b = self._abrir()
         chave = _chave(pergunta)
         if chave in self._perguntas:
             return self._mostrar(self._perguntas[chave])
-        assunto = b.assunto(pergunta)
-        for nome in (assunto, ' '.join(map(outro_numero, assunto.split()))):      # "hipóteses" também é "hipótese"
-            k = self._termos.get(_nome(nome or ''))
-            # "Verdade?" sozinho é conversa; "a verdade para Nietzsche" pede mais do que a aula diz.
-            if k is not None and _nome(pergunta) != _nome(nome) and not self._sobra(pergunta, assunto + ' ' + nome, k):
-                return self._mostrar(k)
-        if assunto or not any(set(termo) <= set(_nome(pergunta)) for termo in self._termos):
+        k, termos = self._dono_da_obra(pergunta), []
+        if k is None:
+            k, termos = self._ler_pedido(pergunta, seguida)
+        if k is not None:
+            return self._mostrar(k)
+        palavras = set(map(liso, re.findall(r'\w+', pergunta)))
+        # Sem palavra de pergunta ("Foi o Kuhn que...?", "Correlação prova causalidade?") ela quer um sim ou não: a aula não o diz.
+        if not termos or b.assunto(pergunta) or not INTERROGA & palavras or re.match(r'\W*(?:foi|foram|é|e|era|será|são)\b', pergunta.lower()):
             return None
         lista = b.candidatos(pergunta)
         if not lista:
             return None
         (k, _), s = b.escolher(lista)
-        parte, quantas = self._cobertura(pergunta, k)
-        if quantas < 2 or parte < COBERTURA or b.chance(s) < MINIMO:
+        if self._cobertura(pergunta, termos, k) < COBERTURA or b.chance(s) < MINIMO:
+            return None
+        # O trecho precisa falar, por inteiro, dos termos citados; e "quem...?" só vale com o trecho de um autor.
+        texto = ' '.join(_nome(b.titulos[k] + ' ' + b.textos[k][1]))
+        if any(' '.join(t) not in texto for t in termos) or 'quem' in palavras and self._tipos[k] != 'autor':
             return None
         return self._mostrar(k)
 

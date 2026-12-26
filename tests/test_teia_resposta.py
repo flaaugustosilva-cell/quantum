@@ -28,7 +28,7 @@ RESPONDE = {
     'O que é ceticismo?': 'Ceticismo',
     'o que é um paradigma?': 'Paradigma',
     'o que são hipóteses?': 'Hipótese',
-    'me explica a previsão': 'Previsão',
+    'na aula, me explica a previsão': 'Previsão',
     'o que significa doxa?': 'Doxa',
     'define epistemologia pra mim': 'Epistemologia',
     'me fala sobre empirismo': 'Empirismo',
@@ -43,8 +43,58 @@ RESPONDE = {
 PARECIDAS = (
     'paradoxo', 'realismo', 'hipoteca', 'uma revista', 'rota', 'verdura', 'verde', 'um castelo', 'platina', 'uma galinha', 'crente',
     'Haddad', 'Castro', 'Nunes', 'Silveira', 'Rodrigues', 'Law', 'evidente', 'um observatório', 'cientista', 'opinar',
+    'casualidade', 'vidência', 'dualidade', 'provisão', 'notação', 'cotação', 'alusão', 'conformação', 'nacionalismo', 'plantão',
 )
+# O teste de 100 pedidos do Flavio (26/12/2026): os dois erros, os jeitos de perguntar que ela não entendia, e outros parecidos.
+JEITOS = {
+    'Na aula de ciência o que significa confirmação?': 'Confirmação',
+    'Foi o Kuhn que propôs a falseabilidade?': 'Karl Popper',
+    'Quem propôs a falseabilidade?': 'Karl Popper',
+    'Teia, o que é empirismo?': 'Empirismo',
+    'Me lembra quem era Platão.': 'Platão',
+    'Realidade, como a aula define isso?': 'Realidade',
+    'O que é o problema de Gettier?': 'Problema de Gettier',
+    'Quem foi Galileu Galilei?': 'Galileu Galilei',
+    'não entendi o que é paradigma': 'Paradigma',
+    'tenho dúvida sobre correlação': 'Correlação',
+    'bom dia teia, me fala do empirismo por favor': 'Empirismo',
+    'na unidade 2, o que é crença?': 'Crença',
+    'paradigma é o quê?': 'Paradigma',
+    'o que são grupos de controle?': 'Grupo de controle',
+    'Quais são os livros de Platão?': 'Platão',
+    'quando nasceu Karl Popper?': 'Karl Popper',
+    'Quero a definição de idealismo que tá no caderno.': 'Idealismo',
+    'o que seria realismo filosófico': 'Realismo filosófico',
+    'Agora sim, quero saber do paradigma de Kuhn.': 'Paradigma',
+    'Qual era a ideia principal do Karl Popper na nossa aula?': 'Karl Popper',
+    'E o Gettier, quem era ele?': 'Edmund Gettier',
+    'De quem é o livro A Estrutura das Revoluções Científicas?': 'Thomas Kuhn',
+    'quem escreveu o Teeteto?': 'Platão',
+    'Qual é a obra do Popper que aparece no caderno?': 'Karl Popper',
+    'qual o conceito de verdade?': 'Verdade',
+    'O que são previsões?': 'Previsão',
+    'o que são ilusões': 'Ilusão',
+    # erros de ortografia
+    'oq é ceticismo': 'Ceticismo',
+    'o que é cetisismo?': 'Ceticismo',
+    'oque e epstemologia': 'Epistemologia',
+    'me explica o q é falsiabilidade': 'Falseabilidade',
+    'quem foi poper?': 'Karl Popper',
+}
 CALADA = (
+    'Correlação prova causalidade?', 'quem propôs o empirismo?', 'qual a diferença entre ceticismo e empirismo?', 'onde nasceu Popper?',
+    'quantos anos tem Platão?', 'explica a conclusão', 'resume a observação', 'me fala a verdade', 'quero saber a verdade',
+    'a verdade é que estou cansado', 'quem disse a verdade?', 'e o empirismo?', 'o que é vaidade?', 'o que é votação?', 'o que é precisão?',
+    'A verdade é que não entendi', 'a verdade é que eu quero aprender', 'a verdade é que esqueci', 'Quem é você de verdade?',
+    'o que é bom de verdade?', 'Entendi o empirismo, obrigado!', 'Qual foi a conclusão da aula?', 'Na verdade, queria um resumo da aula',
+    'Na verdade, o que significa?', 'Não quero saber em hipótese alguma', 'Não entendi a hipótese', 'Fala Tales, tudo bem?',
+    'Quando o Tales vem?', 'sabe quem é o Tales?', 'quem inventou a doxa?', 'quem criou o termo paradigma?', 'quem escreveu Ilusões?',
+    'quem escreveu Natureza?', 'Como morreu Semmelweis?',
+    'que verdade é essa?', 'quais são as evidências?', 'não quero saber de empirismo', 'entendi o que é paradigma',
+    'já sei o que é empirismo', 'qual a conclusão?', 'preciso revisar a unidade 2', 'quem fez a revisão?',
+    'fala com o Tales', 'quem escreveu O Senhor dos Anéis?', 'quem escreveu ciência?', 'Qual era a senha do Wi-Fi do Galileu?',
+    'Ainda não, deixa a revisão pra depois.', 'O que vai cair na prova da unidade 8 amanhã?', 'Ceticismo quer dizer que eu tenho que duvidar de tudo?',
+    'Falseável quer dizer que a teoria já é falsa?', 'Tem essa palavra no caderno?',
     'verdade', 'Verdade?', 'é verdade', 'Bom dia!', 'O que é a verdade para Nietzsche?', 'o que é realidade virtual?',
     'o que é ciência de dados?', 'o que é evidência de crime?', 'o que é fotossíntese?', 'qual a sua opinião?',
     'pode fazer a revisão do meu texto?', 'qual a previsão do tempo para amanhã em Brasília?',
@@ -60,7 +110,7 @@ class TestAulas(unittest.TestCase):
 
     def test_responde_com_o_trecho_da_aula(self):
         trechos = {(u, titulo, texto) for u, _, titulo, texto in teia_aulas.TRECHOS}
-        for pergunta, titulo in RESPONDE.items():
+        for pergunta, titulo in (RESPONDE | JEITOS).items():
             achado = self.aulas.responder(pergunta)
             self.assertIsNotNone(achado, pergunta)
             self.assertEqual(achado['titulo'], titulo, pergunta)
@@ -75,6 +125,11 @@ class TestAulas(unittest.TestCase):
             if tipo == 'glossario' and '(' not in titulo and '/' not in titulo and '×' not in titulo and ',' not in titulo:
                 achado = self.aulas.responder(f'O que é {titulo}?')
                 self.assertEqual(achado and achado['titulo'], titulo)
+
+    def test_pergunta_seguida(self):
+        for pergunta, titulo in {'e o empirismo?': 'Empirismo', 'E Platão?': 'Platão', 'e sobre a verdade?': 'Verdade', 'e agora?': None}.items():
+            achado = self.aulas.responder(pergunta, seguida=True)
+            self.assertEqual(achado and achado['titulo'], titulo, pergunta)
 
     def test_palavra_parecida_nao_e_o_termo(self):
         for palavra in PARECIDAS:
@@ -128,6 +183,15 @@ class TestNucleo(unittest.TestCase):
         for vezes, texto in ((0, 'O que é ceticismo?'), (1, 'o que é  ceticismo?'), (1, 'O que é ceticismo?')):
             self.nucleo.processar(texto)
             self.assertEqual(self.modelo.call_count, vezes)
+
+    def test_pergunta_seguida_so_vale_logo_depois_da_teia(self):
+        self.nucleo.processar('O que é ceticismo?')
+        self.nucleo.processar('e o empirismo?')
+        self.modelo.assert_not_called()
+        self.assertIn('Empirismo)', self.canal.texto())
+        self.nucleo.processar('versao')
+        self.nucleo.processar('e o racionalismo?')
+        self.assertEqual(self.modelo.call_count, 1)
 
     def test_fora_das_aulas_segue_para_o_modelo(self):
         self.nucleo.processar('O que é fotossíntese?')

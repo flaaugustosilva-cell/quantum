@@ -2522,6 +2522,8 @@ class Nucleo:
 
     def processar(self, entrada):
         """Trata uma entrada. Devolve False quando o usuário saiu."""
+        # Repetir a pergunta ou emendar "e o empirismo?" só vale logo depois de uma resposta da TEIA.
+        self._anterior_da_teia, self._pergunta_da_teia = getattr(self, "_pergunta_da_teia", None), None
         with usar_canal(self.canal):
             return self._processar(entrada)
 
@@ -3720,13 +3722,13 @@ class Nucleo:
     def _responder_com_as_aulas(self, entrada):
         """A TEIA mostra o trecho da aula que responde à pergunta. False: não sabe, a conversa segue normal."""
         pergunta = " ".join(entrada.casefold().split())
-        repetida, self._pergunta_da_teia = pergunta == getattr(self, "_pergunta_da_teia", None), None
-        if repetida:  # ele quer outra resposta: agora é a vez do modelo
+        anterior = getattr(self, "_anterior_da_teia", None)
+        if pergunta == anterior:  # ele quer outra resposta: agora é a vez do modelo
             return False
         if self.orquestrador.eh_pedido_para_revelar_memoria(entrada):  # a recusa de sempre cuida disso
             return False
         try:
-            achado = self.aulas_teia.responder(entrada)
+            achado = self.aulas_teia.responder(entrada, seguida=anterior is not None)
         except KeyboardInterrupt:
             escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
             return True

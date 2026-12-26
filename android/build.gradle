@@ -10,8 +10,8 @@ android {
         applicationId 'br.quantum.assistente'
         minSdk 29
         targetSdk 35
-        versionCode 26
-        versionName '0.26'
+        versionCode 27
+        versionName '0.27'
     }
     buildTypes {
         // A assinatura é feita fora do Gradle (apksigner), com uma chave que nunca vai para o Git.
@@ -27,9 +27,14 @@ android {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['codigo']
             res.srcDirs = ['res']
+            // O detector de voz vem de preparar-voz.sh; a palavra é nossa.
+            assets.srcDirs = ['voz/assets', 'recursos']
+            jniLibs.srcDirs = ['voz/lib']
         }
         test.java.srcDirs = ['testes']
     }
+    // Comprimido no instalador: a atualização baixa 11 MB em vez de 24.
+    packagingOptions { jniLibs { useLegacyPackaging true } }
     testOptions.unitTests.includeAndroidResources = true
     lint {
         abortOnError true
@@ -38,7 +43,7 @@ android {
     }
 }
 
-// O app não usa nenhuma biblioteca de terceiros. JUnit e Robolectric só entram nos testes.
+// A única biblioteca de terceiros é a nativa que preparar-voz.sh baixa. JUnit e Robolectric só entram nos testes.
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'

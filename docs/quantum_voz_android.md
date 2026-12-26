@@ -1,7 +1,27 @@
-# Chamar o QUANTUM pela voz no celular, com o app fechado (desenho)
+# Chamar o QUANTUM pela voz no celular, com o app fechado 
 
 Pedido do Flavio, por voz, em 26/12/2026: "introduzir a ativação do Quantum por voz. Mesmo não abrindo os aplicativos, tanto
-no PC quanto no celular." Nada disto está programado nem publicado. Entra depois da 0.25 (`a186ae2`).
+no PC quanto no celular." No cartão, ele escolheu **"Sempre, até com a tela apagada"**. Programado como 0.27, **não publicado**:
+sai só depois da 0.25 (`a186ae2`) e com o sim dele.
+
+## O que foi programado
+
+- `VigiaVoz.java` (espera a palavra), `Palavra.java` (detector), `TelaVoz.java` (tela para o celular bloqueado).
+- Vem desligado. Em Mais, "Chamar por voz": "Sempre" ou "Só com a tela ligada ou carregando" (modo econômico).
+- Só liga com o QUANTUM como assistente do celular, com o microfone e os avisos permitidos.
+- Pausa em ligação, durante a conversa por voz e com a economia de bateria do Android ligada. O corte em 20% saiu do desenho:
+  a economia de bateria já cobre, e ele pediu "sempre".
+- Bloqueado: responde hora, bateria, contas e perguntas que não tocam na memória. O resto pede desbloqueio. Nada dito com o
+  celular bloqueado entra no arquivo de pedidos, porque pode ser outra pessoa.
+- **Permissão nova:** `FOREGROUND_SERVICE_MICROPHONE`. Gravação nova: só ligado/desligado e o modo. Destino de dados novo: nenhum.
+- **A palavra ainda pode mudar.** Está "Quantum", com o modelo pronto em inglês. A conversa do PC viu esse modelo confundir
+  "Quantum" com "quanto" e testa um treinado para o português. A troca é nos arquivos de `voz/` e em `Palavra.java`.
+- **Tamanho:** o instalador passa de 0,3 MB para 11 MB, e a 0.24 e a 0.25 só aceitam atualização de até 10 MB. Por isso existe
+  uma 0.26, igual à 0.25, que só aumenta esse limite para 40 MB. Ordem: 0.25, 0.26, 0.27.
+- **Um pedido por chamado.** Depois da primeira frase, ou com 12 segundos sem fala, o microfone volta a só esperar a palavra. Um
+  engano não abre uma conversa inteira.
+- A 0.26 está no commit `0e6548d`.
+- Medido na nuvem, não no celular: 0,02 s de processador por segundo de som.
 
 ## O que o Android permite a um app comum (conferido em 26/12/2026)
 
@@ -32,7 +52,7 @@ no PC quanto no celular." Nada disto está programado nem publicado. Entra depoi
 | Porcupine | exige chave de uma empresa | Não: dependência de conta |
 | Reconhecedor do próprio Android em laço | grátis | Não: é feito para frases curtas e o som pode ir ao Google |
 
-O QUANTUM não usa hoje nenhuma biblioteca de terceiros no celular. O detector seria a primeira.
+É a primeira biblioteca de terceiros do app. Componente e modelo: Apache-2.0 (conferido no repositório e no arquivo do modelo).
 
 ## Como funcionaria
 
@@ -42,7 +62,7 @@ O QUANTUM não usa hoje nenhuma biblioteca de terceiros no celular. O detector s
    quem transforma a fala em texto é o celular ou o serviço de voz dele, e o som pode sair do celular, como já é hoje.
 4. A palavra **não autoriza nada** e não prova quem falou. Cartões e a digital continuam. Com o celular bloqueado, só hora,
    bateria e perguntas; o que é pessoal (agenda, notificações, memória) e qualquer ação pedem desbloqueio.
-5. Para em ligação, quando outro app usa o microfone, com economia de bateria ligada ou abaixo de 20%.
+5. Pausa em ligação e com a economia de bateria do Android ligada.
 
 ## Bateria: ESTIMATIVA, não medida
 
@@ -55,11 +75,7 @@ outra sem, pela tela de bateria do Android.
 - 18 de 20 chamadas atendidas a 1 metro, em sala quieta, e 14 de 20 com TV ligada.
 - No máximo 1 ativação errada em 8 horas de uso comum.
 - Volta sozinho depois de reiniciar, sem abrir o app, em 3 de 3.
-- Até 5 pontos de bateria por dia no modo recomendado.
+- Até 5 pontos de bateria por dia no modo econômico; no "Sempre", medir e contar a ele.
 
 Estimativa: 40% a 65% de cumprir tudo na 1ª tentativa; impacto alto. O histórico tem um caso parecido (a conversa por voz, que
 funcionou no aparelho). Riscos: palavra dita por voz real, fabricante que mata serviços e o reinício.
-
-## O que é do Flavio decidir
-
-Escutar sempre ou só com a tela ligada ou carregando. Recomendado: tela ligada ou carregando.

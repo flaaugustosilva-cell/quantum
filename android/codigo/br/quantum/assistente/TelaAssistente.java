@@ -47,6 +47,8 @@ import java.util.concurrent.Executors;
 /** Tela única: conversa, cartão de confirmação e ajustes. Fechar o app apaga a conversa; só ficam guardados os lembretes, a memória e os pedidos falados. */
 public final class TelaAssistente extends Activity {
     static final String ACAO_CHAMADO = "br.quantum.assistente.CHAMADO";
+    /** A palavra chamou, ou ele desbloqueou para continuar. O que vale é o que {@link VigiaVoz} guardou, não este nome. */
+    static final String ACAO_VOZ = "br.quantum.assistente.VOZ";
     private static final int FALAR = 1;
 
     private final Handler principal = new Handler(Looper.getMainLooper());
@@ -209,6 +211,10 @@ public final class TelaAssistente extends Activity {
 
     private void lerPedidoDeFora(Intent i) {
         String acao = i.getAction();
+        if (ACAO_VOZ.equals(acao)) {
+            chamadoPorVoz();
+            return;
+        }
         if (acao != null && !Intent.ACTION_MAIN.equals(acao)) fecharJanelas();
         // Só o serviço do próprio app deixa texto da tela; outro app que use esta ação não consegue pôr nada aqui.
         TextoDaTela daTela = TextoDaTela.pegar();
@@ -514,6 +520,7 @@ public final class TelaAssistente extends Activity {
                 .grupo("Autorizações")
                 .botao("Pedidos do PC", this::autorizarPc)
                 .botao("Apps que eu uso", () -> liberar(Pedido.liberar("", -1)))
+                .botao(VigiaVoz.ligada(this) ? "Chamar por voz: ligado" : "Chamar por voz", this::chamarPorVoz)
                 .principal("Ajustes", this::ajustes)
                 .abrir();
     }
@@ -538,10 +545,18 @@ public final class TelaAssistente extends Activity {
         atender(t, false);
     }
 
-    private void atender(String t, boolean falado) {
+    private void atender(String t, boolean falado) { atender(t, falado, true); }
+
+    /** Diz que a conversa acabou. */
+    static boolean encerra(String t) {
+        return Interprete.semCortesia(t).matches("(?:par(?:ar?|e)|encerr(?:ar?|e)|termin(?:ar?|e)|deslig(?:ar?|ue))(?: de ouvir| a conversa| a escuta| o microfone)?|chega|tchau|ate (?:logo|mais)|silencio|(?:e )?so isso");
+    }
+
+    /** Com anotar falso, a frase veio do celular bloqueado e pode ser de outra pessoa. */
+    private void atender(String t, boolean falado, boolean anotar) {
         fecharCartao();
         linha("Você", t);
-        if (falado && Interprete.semCortesia(t).matches("(?:par(?:ar?|e)|encerr(?:ar?|e)|termin(?:ar?|e)|deslig(?:ar?|ue))(?: de ouvir| a conversa| a escuta| o microfone)?|chega|tchau|ate (?:logo|mais)|silencio|(?:e )?so isso")) {
+        if (falado && encerra(t)) {
             ouvido.desligar("Parei de ouvir.");
             return;
         }
@@ -550,7 +565,7 @@ public final class TelaAssistente extends Activity {
             return;
         }
         Pedido p = Interprete.entender(t);
-        if (falado) Pedidos.anotar(this, p, t);
+        if (falado && anotar) Pedidos.anotar(this, p, t);
         direto = falado && p.tipo == Pedido.Tipo.PERGUNTA && (!Interprete.pareceAcao(t) || paraIa != null && pedeIa(t));
         cumprir(p);
         direto = false;
@@ -689,11 +704,13 @@ public final class TelaAssistente extends Activity {
     }
 
     /** Sem poder avisar, um lembrete não serve: pede a permissão antes de criar. */
-    private void comAvisos(Runnable r) {
-        if (Lembretes.podeAvisar(this)) r.run();
+    private void comAvisos(Runnable r) { comAvisos(Lembretes.podeAvisar(this), r); }
+
+    private void comAvisos(boolean pode, Runnable r) {
+        if (pode) r.run();
         else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            pedirPermissao(android.Manifest.permission.POST_NOTIFICATIONS, r, "Sem a permissão de avisos o lembrete não apareceria. Nada foi criado. Para liberar: Configurações, Apps, QUANTUM, Notificações.");
-        } else quantum("Os avisos do QUANTUM estão desligados, e o lembrete não apareceria. Nada foi criado. Para ligar: Configurações, Apps, QUANTUM, Notificações.");
+            pedirPermissao(android.Manifest.permission.POST_NOTIFICATIONS, r, "Sem a permissão de avisos não dá para fazer isso. Nada foi criado nem ligado. Para liberar: Configurações, Apps, QUANTUM, Notificações.");
+        } else quantum("Os avisos do QUANTUM estão desligados, e isto depende deles. Nada foi criado nem ligado. Para ligar: Configurações, Apps, QUANTUM, Notificações.");
     }
 
     private void pedirPermissao(String qual, Runnable depois, String senao) {
@@ -1202,10 +1219,70 @@ public final class TelaAssistente extends Activity {
         verbo("Ligar a conversa");
     }
 
-    private void conversar() {
+    private void chamadoPorVoz() {
+        String t = VigiaVoz.pegarPedido();
+        boolean chamado = VigiaVoz.pegarChamado();
+        if (t == null && !chamado) return;
+        // Um cartão aberto espera resposta dele: a palavra não o fecha nem responde.
+        if (ocupado || confirmar != null || permitido != null || janelaAberta()) {
+            android.widget.Toast.makeText(this, "Termine o que está aberto e me chame de novo.", android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        porVoz = false;
+        if (t != null) atender(t, true, false);
+        else if (VigiaVoz.temMicrofone(this) && !ouvido.ligado()) {
+            linha("QUANTUM", "Oi! O que você precisa?");
+            conversar(true);
+        }
+    }
+
+    // ---------------------------------------------------------------- chamar por voz
+
+    private void chamarPorVoz() {
+        boolean ligada = VigiaVoz.ligada(this);
+        boolean economica = VigiaVoz.economica(this);
+        Folha f = folha("Chamar por voz");
+        if (!Palavra.existe(this)) {
+            f.texto("Este celular não tem suporte para ouvir a palavra sozinho. O botão Falar continua funcionando.").abrir();
+            return;
+        }
+        f.texto((!ligada ? "" : VigiaVoz.problema.isEmpty() ? "Está ligado. " : "Está ligado, mas " + VigiaVoz.problema + " ") + "Diga \"" + Palavra.CHAMADO + "\" com o app fechado e eu abro ouvindo o seu pedido.\n\n"
+                + "Para isso, o microfone fica ligado, com o ponto verde e um aviso fixo com o botão Parar de ouvir. A palavra é reconhecida só neste celular, e o som não é gravado nem enviado. "
+                + "O pedido que vem depois é ouvido como na conversa por voz: em geral, pelo serviço de voz do Google. Ouço um pedido por chamado. Pergunta vai direto para a IA, de quem quer que fale, e o texto de pedidos simples fica guardado neste celular para treinar a TEIA, menos com ele bloqueado.\n\n"
+                + "A palavra não autoriza nada. Com o celular bloqueado, respondo só hora, bateria, contas e perguntas.");
+        f.grupo("Quando ouvir");
+        f.opcao((ligada && !economica ? "✓ " : "") + "Sempre, até com a tela apagada. Gasta mais bateria", () -> ligarVoz(false));
+        f.opcao((ligada && economica ? "✓ " : "") + "Só com a tela ligada ou carregando. Gasta menos", () -> ligarVoz(true));
+        if (ligada) f.principal("Desligar", () -> {
+            VigiaVoz.desligar(this);
+            quantum("Desliguei. Não estou mais esperando a palavra.");
+        });
+        f.abrir();
+    }
+
+    private void ligarVoz(boolean economica) {
+        if (!VigiaVoz.assistente(this)) {
+            propor("Falta um passo: escolher o QUANTUM como assistente do celular. É o que o Android exige para eu ouvir com o app fechado. Depois, volte em Mais, Chamar por voz.", this::abrirAssistentePadrao);
+            verbo("Abrir");
+            return;
+        }
+        if (!VigiaVoz.temMicrofone(this)) {
+            pedirPermissao(android.Manifest.permission.RECORD_AUDIO, () -> ligarVoz(economica), "Sem o microfone não consigo ouvir você chamar. Para liberar depois: Configurações, Apps, QUANTUM, Permissões.");
+            return;
+        }
+        // Sem poder mostrar o aviso fixo, não liga: a escuta nunca fica escondida.
+        comAvisos(VigiaVoz.podeMostrar(this), () -> {
+            if (VigiaVoz.ligar(this, economica)) quantum("Ligado. Quando quiser, diga \"" + Palavra.CHAMADO + "\".");
+            else quantum("O Android não deixou ligar agora. Tente de novo em Mais, Chamar por voz.");
+        });
+    }
+
+    private void conversar() { conversar(false); }
+
+    private void conversar(boolean umPedido) {
         falar.setText("Parar");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        ouvido.ligar();
+        ouvido.ligar(umPedido);
     }
 
     private void falar() {
@@ -1461,7 +1538,7 @@ public final class TelaAssistente extends Activity {
         Atualizador.FILA.execute(() -> {
             boolean entregue = true;
             try {
-                entregue = atualizador.instalar(f, versao, () -> !emUso && !Mao.ocupada());
+                entregue = atualizador.instalar(f, versao, () -> !emUso && !TelaVoz.emUso && !Mao.ocupada());
             } catch (java.io.IOException | RuntimeException e) {
                 Atualizador.anotarFalha(getApplicationContext(), versao);
             }
@@ -1554,6 +1631,7 @@ public final class TelaAssistente extends Activity {
         emUso = true;
         Atualizador.aoResponder = this::respostaDaTroca;
         VigiaGuardiao.conferir(this);
+        if (VigiaVoz.ligada(this)) VigiaVoz.conferir(this);
         if (inicio.getVisibility() == View.VISIBLE) montarInicio();
         Intent toque = Atualizador.verConfirmacao();
         if (toque == null) procurarAtualizacao(false);

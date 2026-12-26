@@ -57,7 +57,8 @@ grande; impacto alto.
 | Autorizar pedidos do PC | notificações e microfone (pedidos na hora); digital e aviso fixo (automáticas) | programado, desligado, não publicado |
 
 "Restrito": em app instalado por arquivo, o Android bloqueia até o dono abrir Configurações, Apps, QUANTUM, menu ⋮,
-"Permitir configurações restritas". Ouvir "ei, QUANTUM" o tempo todo fica fora: exigiria microfone sempre ligado.
+"Permitir configurações restritas". Ouvir "ei, QUANTUM" o tempo todo ficou fora na 0.1; em 26/12/2026 o Flavio escolheu ter, desligado de
+fábrica: ver `quantum_voz_android.md`.
 
 ## Notificações (0.2)
 

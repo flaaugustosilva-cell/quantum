@@ -13,9 +13,11 @@
     <!-- Só lê, e só quando o Flavio pergunta da agenda. O Android pede a permissão na hora. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
-    <!-- Só na conversa por voz, com a tela aberta e "Ouvindo" à vista. O Android pede a permissão na hora. -->
+    <!-- Na conversa por voz, com "Ouvindo" à vista, e à espera da palavra, se ele ligar "Chamar por voz". O Android pede a permissão na hora. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Esperar a palavra com o app fechado, sempre com aviso fixo. O Android concede sozinho, mas exige a de microfone. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <!-- Só para o QUANTUM atualizar a si mesmo. A primeira ainda depende de o Flavio liberar nas configurações. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -125,6 +127,22 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- Espera a palavra que chama o QUANTUM. Só o próprio app liga. -->
+        <service
+            android:name=".VigiaVoz"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <!-- Chamado com o celular bloqueado: aparece por cima do bloqueio e não mostra nada pessoal. -->
+        <activity
+            android:name=".TelaVoz"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:turnScreenOn="true" />
 
         <!-- Só o próprio Android pode ligar estes serviços (BIND_VOICE_INTERACTION). -->
         <service

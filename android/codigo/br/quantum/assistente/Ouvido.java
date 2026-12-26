@@ -31,7 +31,10 @@ final class Ouvido {
     static final long SILENCIO_MS = 2 * 60_000L;
     /** Uma TV ligada não pode manter o microfone aberto para sempre. */
     static final long SEM_TOQUE_MS = 15 * 60_000L;
+    /** Chamado pela palavra: um pedido só. Se foi engano, o microfone fecha logo. */
+    static final long SILENCIO_CHAMADO_MS = 12_000;
     private static final long PASSO_MS = 400;
+    private static final String NAO_OUVI = "Não ouvi um pedido. Pode me chamar de novo.";
     private static final int MAX_FALHAS = 4;
     private static final int MAX_FALHAS_NO_APARELHO = 2;
     private static final String GOOGLE_TTS = "com.google.android.tts";
@@ -43,6 +46,7 @@ final class Ouvido {
     private final Runnable passo = this::passo;
     private SpeechRecognizer motor;
     private boolean ligado;
+    private boolean umPedido;
     private boolean ouvindo;
     private boolean noAparelho;
     /** O aparelho não reconhece português sozinho ou falhou duas vezes seguidas: fica com o serviço de voz até o app fechar. */
@@ -73,9 +77,14 @@ final class Ouvido {
     /** Um cartão abriu ou outra janela veio para a frente: pausa agora, sem esperar o relógio. */
     void conferir() { if (ligado && !dono.podeOuvir()) passo(); }
 
-    void ligar() {
+    void ligar() { ligar(false); }
+
+    /** Com umPedido, desliga antes de entregar a primeira frase. */
+    void ligar(boolean umPedido) {
         if (ligado) return;
         ligado = true;
+        this.umPedido = umPedido;
+        VigiaVoz.usar(true);
         falhas = 0;
         pausa = 0;
         espera = 0;
@@ -90,6 +99,7 @@ final class Ouvido {
         ligado = false;
         relogio.removeCallbacks(passo);
         soltar();
+        VigiaVoz.usar(false);
         dono.desligou(motivo);
     }
 
@@ -115,16 +125,16 @@ final class Ouvido {
             if (ouvindo) soltar();
             ultimaFala = agora;
             if (pausa == 0) pausa = agora;
-            if (agora - pausa > SILENCIO_MS) {
-                desligar("Parei de ouvir, porque fiquei 2 minutos em pausa. Toque em Falar para continuar.");
+            if (agora - pausa > (umPedido ? SILENCIO_CHAMADO_MS : SILENCIO_MS)) {
+                desligar(umPedido ? NAO_OUVI : "Parei de ouvir, porque fiquei 2 minutos em pausa. Toque em Falar para continuar.");
                 return;
             }
             dono.estado("Em pausa");
         } else if (agora - ultimoToque > SEM_TOQUE_MS) {
             desligar("Parei de ouvir, porque já são 15 minutos sem um toque na tela. Toque em Falar para continuar.");
             return;
-        } else if (agora - ultimaFala > SILENCIO_MS) {
-            desligar("Parei de ouvir, porque ficou 2 minutos em silêncio. Toque em Falar para continuar.");
+        } else if (agora - ultimaFala > (umPedido ? SILENCIO_CHAMADO_MS : SILENCIO_MS)) {
+            desligar(umPedido ? NAO_OUVI : "Parei de ouvir, porque ficou 2 minutos em silêncio. Toque em Falar para continuar.");
             return;
         } else if (ouvindo && agora - Math.max(inicio, sinal) > SEM_SINAL_MS) {
             soltar();
@@ -229,6 +239,7 @@ final class Ouvido {
             String t = primeira(b);
             if (t.isEmpty()) return;
             ultimaFala = SystemClock.elapsedRealtime();
+            if (umPedido) desligar(null);
             dono.ouviu(t);
         }
 

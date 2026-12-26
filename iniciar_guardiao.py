@@ -9,6 +9,7 @@ Desenho: `docs/etapa02_2_guardiao.md`. Este processo:
 - RESPONDE às perguntas de aprovação do portão do agente (leituras e transmissões, que o agente executa na v0):
   a pergunta aparece aqui e a resposta volta presa ao pedido;
 - no Windows, tudo se responde por BOTÃO (`guardiao/botoes.py`), e só o clique de um mouse de verdade autoriza;
+- com o celular cadastrado (22i, `guardiao/celular.py`), a mesma pergunta vai também para ele, e a digital responde;
 - `parar` aqui aciona o freio (vale também para o agente); Ctrl+C durante uma pergunta vale como recusa;
 - grava os recibos (D9) e a sua auditoria em `dados_guardiao/`; a auditoria do portão continua a de sempre.
 
@@ -27,6 +28,7 @@ from guardiao import dacl
 from guardiao import delegacao as D
 from guardiao import auditoria as A
 from guardiao import botoes as B
+from guardiao import celular as C
 from guardiao import janela_windows
 from guardiao import servidor as S
 from guardiao import terminal as T
@@ -215,7 +217,17 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
             return "Freio acionado: nada pode ser delegado. Feche e abra o guardião."
         return D.interpretar_comando(linha, executor.delegacoes, registrar)
     terminal.ao_comando = comando
+    # 22i: só no guardião isolado, onde a conta do Flavio não consegue trocar a chave do celular.
+    chaves = C.ler_chaves(pasta) if isolado(pasta) else None
+    if chaves is not None:
+        ligar_celular(terminal, guardiao, chaves["assina"], registrar)
+        terminal.escrever("Celular cadastrado: os pedidos também chegam nele, e a digital autoriza.")
     return guardiao, executor
+
+
+def ligar_celular(terminal, guardiao, publica, registrar):
+    terminal.celular = C.Celular(publica, autorizacao.FRASE_CONFIRMACAO, guardiao.enviar_ao_celular, registrar)
+    guardiao.ao_celular = terminal.celular.receber
 
 
 def criar_terminal(ao_frear, argumentos=(), janela=None):

@@ -63,10 +63,16 @@ if (Test-Path -LiteralPath (Join-Path $programa 'guardiao')) {
     $estranhos += @(Get-ChildItem -LiteralPath (Join-Path $programa 'guardiao') -Force | Where-Object { $arquivosGuardiao -notcontains $_.Name })
 }
 $recibos = Join-Path $programa 'dados_guardiao\recibos.json'
-if (-not $donoConfiavel -and (Test-Path -LiteralPath $recibos)) {
-    # A pasta não era dos administradores: outra conta pode ter escrito estes recibos. Eles deixam de valer.
-    $estranhos += @(Get-Item -LiteralPath $recibos -Force)
-    Write-Host 'Aviso: os recibos antigos foram separados; o desfazer só vale para as notas novas.'
+$celular = Join-Path $programa 'dados_guardiao\celular.json'
+$delegacoes = Join-Path $programa 'dados_guardiao\delegacoes.json'
+if (-not $donoConfiavel) {
+    # A pasta não era dos administradores: outra conta pode ter escrito recibos, delegações ou a chave de um celular. Deixam de valer.
+    foreach ($p in @($recibos, $celular, $delegacoes)) {
+        if (Test-Path -LiteralPath $p) {
+            $estranhos += @(Get-Item -LiteralPath $p -Force)
+            Write-Host "Aviso: $(Split-Path -Leaf $p) foi separado e não vale mais (recibos: o desfazer só vale para as notas novas)."
+        }
+    }
 }
 if ($estranhos.Count -gt 0) {
     $separados = Join-Path $destino ('separados\' + (Get-Date -Format 'yyyyMMdd_HHmmss'))
@@ -81,6 +87,8 @@ foreach ($f in $arquivosPrograma) {
     Copy-Item -LiteralPath (Join-Path $raiz $f) -Destination $programa -Force
 }
 Copy-Item -Path (Join-Path $raiz 'guardiao\*.py') -Destination (Join-Path $programa 'guardiao') -Force
+# 22i: o cadastro do celular roda daqui, onde a sua conta não consegue trocar o script.
+Copy-Item -LiteralPath (Join-Path $raiz 'ferramentas\cadastrar-celular-guardiao.ps1') -Destination $destino -Force
 & robocopy $basePython (Join-Path $destino 'python') /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'A cópia do Python falhou.' }
 [IO.File]::WriteAllText((Join-Path $programa 'dados_guardiao\cliente_sid.txt'), $sidFlavio)
@@ -92,7 +100,7 @@ if ($LASTEXITCODE -ge 8) { throw 'A cópia do Python falhou.' }
 & icacls "$destino\*" /reset /T /C /Q | Out-Null
 # Dono = Administradores: o dono de uma pasta pode trocar as permissões dela, e não pode ser a sua conta (22d).
 & icacls $destino /setowner '*S-1-5-32-544' /T /C /Q | Out-Null
-foreach ($p in @($destino, $programa, (Join-Path $programa 'dados_guardiao'), $recibos)) {
+foreach ($p in @($destino, $programa, (Join-Path $programa 'dados_guardiao'), $recibos, $celular, $delegacoes)) {
     if ((Test-Path -LiteralPath $p) -and (Get-DonoSid $p) -ne $adminSid) { throw "O dono de $p não ficou sendo Administradores. Não use o guardião isolado até resolver." }
 }
 

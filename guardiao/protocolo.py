@@ -19,7 +19,7 @@ import re
 import secrets
 import unicodedata
 
-VERSAO = "qg/2"                    # qg/2 (02.2e): pedido `aprovar` e resposta `resposta`
+VERSAO = "qg/3"                    # qg/2 (02.2e): `aprovar` e `resposta`; qg/3 (22i): `celular` e `do_celular`
 MAX_MENSAGEM = 256 * 1024          # bytes; acima disso a conexão é encerrada e auditada
 MAX_TEXTO = 8000                   # caracteres de um texto livre (motivo, argumento)
 MAX_NOME = 64                      # nome de ferramenta, chave de argumento, código
@@ -34,11 +34,13 @@ _NOME = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 _HASH = re.compile(r"^[0-9a-f]{64}$")
 # Código de recibo do portão: SHA-256 em hexadecimal, inteiro (64) ou curto (12, TAMANHO_CODIGO_CURTO).
 _CODIGO = re.compile(r"^[0-9a-f]{12,64}$")
+_ASSINATURA = re.compile(r"^[A-Za-z0-9_-]{86}$")      # r + s (64 bytes) em base64url
 
 # Pedidos do agente ao guardião.
-PEDIDOS = ("ola", "propor", "desfazer", "consultar", "recibos", "freio", "aprovar")
+PEDIDOS = ("ola", "propor", "desfazer", "consultar", "recibos", "freio", "aprovar", "do_celular")
 # Respostas do guardião ao agente.
-RESPOSTAS = ("pronto", "resultado", "lista_recibos", "erro", "resposta")
+RESPOSTAS = ("pronto", "resultado", "lista_recibos", "erro", "resposta", "celular")
+MAX_CELULAR = 64 * 1024            # caracteres do pedido que vai ao celular (celular.MAX_CORPO é menor)
 MAX_RESPOSTA = 200                 # caracteres do que o Flavio digita no terminal do guardião
 
 # Estados de execução do contrato 2 da porta (porta_acao.py).
@@ -264,6 +266,8 @@ _POR_TIPO = {
     "recibos": {},
     "freio": {},
     "aprovar": {"id": str, "ferramenta": str, "pergunta": str},
+    "do_celular": {"id": str, "numero": str, "assinatura": (str, type(None))},     # None = recusado no celular
+    "celular": {"id": str, "corpo": (str, type(None))},                             # None = pedido retirado
     "pronto": {"guardiao": str},
     "resultado": {"id": str, "dados": dict},
     "lista_recibos": {"recibos": list},
@@ -303,6 +307,13 @@ def validar(mensagem):
     elif tipo == "resposta":
         _texto(mensagem["texto"], "texto", maximo=MAX_RESPOSTA, vazio=True)
         _padrao(mensagem["hash"], "hash", _HASH)
+    elif tipo == "do_celular":
+        _padrao(mensagem["numero"], "numero", _ID)
+        if mensagem["assinatura"] is not None:
+            _padrao(mensagem["assinatura"], "assinatura", _ASSINATURA)
+    elif tipo == "celular":
+        if mensagem["corpo"] is not None:
+            _texto(mensagem["corpo"], "corpo", maximo=MAX_CELULAR, quebra_e_tab=True)
     elif tipo == "pronto":
         _texto(mensagem["guardiao"], "guardiao", maximo=MAX_NOME)
     elif tipo == "resultado":

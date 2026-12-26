@@ -47,7 +47,7 @@
     ['D4', 'Domínio avançado', 'Integra conceitos, compara alternativas, explica limites e transfere a contextos variados.'],
     ['D5', 'Domínio especializado', 'Investiga e produz soluções ou análises rigorosas em problemas especializados, com evidências consistentes.']
   ];
-  const nivelRank = n => n === 'NA' || !n ? -1 : parseInt(String(n).slice(1), 10);
+  const nivelRank = n => /^D\d$/.test(n || '') ? Number(n[1]) : -1; // nível desconhecido conta como não avaliado, sem derrubar a tela
   const nivelNome = n => (NIVEIS.find(x => x[0] === n) || NIVEIS[0])[1];
   const MODALIDADES = ['Diagnóstica', 'Formativa', 'Domínio', 'Retenção', 'Transferência'];
   const INTERVALOS = [1, 7, 30, 90]; // proposta inicial de espaçamento (revisável)
@@ -81,7 +81,8 @@
   const dstr = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const today = () => dstr(Date.now());
   const addDias = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return dstr(new Date(y, m - 1, d + n).getTime()); };
-  const fmtDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+  // Só algarismos chegam à tela: uma data adulterada numa cópia recebida não pode virar pedaço da página.
+  const fmtDate = iso => { const p = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return p ? `${p[3]}/${p[2]}/${p[1]}` : ''; };
   const validIso = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
   const weekStart = () => { const d = new Date(); const wd = (d.getDay() + 6) % 7; return dstr(Date.now() - wd * DAY); };
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -242,7 +243,7 @@
   function viewDominio() {
     const linhas = UNIDADES.flatMap(u => (u.objetivos || []).map(o => ({ u, o, a: nivelAtual(u.codigo, o.id), meta: o.meta || u.metaDominio || 'D3' })));
     return `<div class="es-card"><h2 class="es-h2">Domínio por objetivo</h2>
-      ${linhas.length ? `<div class="es-mini">${linhas.map(({ u, o, a, meta }) => `<button class="es-urow" data-es="abrir-un" data-v="${u.codigo}"><div><b>${u.codigo} · ${esc(o.texto)}</b><small>${a ? `${fmtDate(a.data)} · ${esc(a.modalidade)}${a.evidencia ? ' · ' + esc(a.evidencia) : ' · sem evidência descrita'}` : 'Sem avaliação registrada'} · meta ${meta}</small><small>${esc(falta(a, meta))}</small></div><span class="es-badge ${a ? (a.erroCritico ? 'es-b1' : nivelRank(a.nivel) >= nivelRank(meta) ? 'es-b4' : 'es-b3') : ''}">${a ? a.nivel : 'NA'}</span></button>`).join('')}</div>`
+      ${linhas.length ? `<div class="es-mini">${linhas.map(({ u, o, a, meta }) => `<button class="es-urow" data-es="abrir-un" data-v="${u.codigo}"><div><b>${u.codigo} · ${esc(o.texto)}</b><small>${a ? `${fmtDate(a.data)} · ${esc(a.modalidade)}${a.evidencia ? ' · ' + esc(a.evidencia) : ' · sem evidência descrita'}` : 'Sem avaliação registrada'} · meta ${meta}</small><small>${esc(falta(a, meta))}</small></div><span class="es-badge ${a ? (a.erroCritico ? 'es-b1' : nivelRank(a.nivel) >= nivelRank(meta) ? 'es-b4' : 'es-b3') : ''}">${a ? esc(a.nivel) : 'NA'}</span></button>`).join('')}</div>`
         : '<p class="es-muted">Nenhuma unidade tem objetivos registrados ainda, então todo o domínio está em NA (não avaliado). M01.U01–U03 têm conteúdo, mas ainda sem objetivos formais.</p>'}
       <p class="es-muted">O nível vem só de avaliações registradas com evidência. Aula concluída, acertos em exercícios e XP não contam como domínio.</p></div>`;
   }
@@ -336,13 +337,13 @@
     const meta = cont.metaDominio || 'D3';
     const objs = (cont.objetivos || []).map(o => {
       const a = nivelAtual(cod, o.id), hist = (r.aval && r.aval[o.id]) || [], om = o.meta || meta;
-      return `<div class="es-vt"><div class="es-row es-between"><b>${esc(o.texto)}</b><span class="es-badge ${a ? (a.erroCritico ? 'es-b1' : nivelRank(a.nivel) >= nivelRank(om) ? 'es-b4' : 'es-b3') : ''}">${a ? `${a.nivel}${a.erroCritico ? ' · erro crítico' : ''}` : 'NA'}</span></div>
+      return `<div class="es-vt"><div class="es-row es-between"><b>${esc(o.texto)}</b><span class="es-badge ${a ? (a.erroCritico ? 'es-b1' : nivelRank(a.nivel) >= nivelRank(om) ? 'es-b4' : 'es-b3') : ''}">${a ? `${esc(a.nivel)}${a.erroCritico ? ' · erro crítico' : ''}` : 'NA'}</span></div>
         <small>${o.essencial === false ? 'Objetivo complementar' : 'Objetivo essencial'} · meta ${om}${a ? ` · último registro ${fmtDate(a.data)} (${esc(a.modalidade)})` : ''}</small>
         ${a && a.evidencia ? `<small>Evidência: ${esc(a.evidencia)}</small>` : ''}
         <p class="es-muted es-next">${esc(falta(a, om))}</p>
         ${(cont.avaliacoes || []).filter(t => t.objetivo === o.id).map(t => `<small>Tarefa de avaliação: ${esc(t.tarefa)}${t.criterio ? ` · critério: ${esc(t.criterio)}` : ''}</small>`).join('')}
         <details class="es-details"><summary>Registrar avaliação${hist.length ? ` · histórico (${hist.length})` : ''}</summary>
-          ${hist.length ? `<ul class="es-links">${hist.map(h => `<li><span>${fmtDate(h.data)} · <b>${h.nivel}</b> · ${esc(h.modalidade)}${h.erroCritico ? ' · erro crítico' : ''}${h.evidencia ? ` — ${esc(h.evidencia)}` : ''}</span></li>`).join('')}</ul>` : ''}
+          ${hist.length ? `<ul class="es-links">${hist.map(h => `<li><span>${fmtDate(h.data)} · <b>${esc(h.nivel)}</b> · ${esc(h.modalidade)}${h.erroCritico ? ' · erro crítico' : ''}${h.evidencia ? ` — ${esc(h.evidencia)}` : ''}</span></li>`).join('')}</ul>` : ''}
           <div class="es-mapform">
             <select class="es-input" id="av-n-${esc(o.id)}" aria-label="Nível">${NIVEIS.map(([c, n]) => `<option value="${c}">${c} — ${n}</option>`).join('')}</select>
             <select class="es-input" id="av-m-${esc(o.id)}" aria-label="Modalidade">${MODALIDADES.map(m => `<option>${m}</option>`).join('')}</select>
@@ -496,9 +497,9 @@
     }
     const linha = (id, titulo, sub, n) => {
       const r = S.pratica[id];
-      const badge = r ? (() => { const [nome, cls] = faixa(r.best); return `<span class="es-badge ${cls}">${nome} · melhor ${r.best}%</span>`; })() : '<span class="es-badge">Ainda não feita</span>';
+      const badge = r ? (() => { const [nome, cls] = faixa(r.best); return `<span class="es-badge ${cls}">${nome} · melhor ${Number(r.best) || 0}%</span>`; })() : '<span class="es-badge">Ainda não feita</span>';
       return `<div class="es-card"><div class="es-row es-between"><span class="es-tag">${esc(sub)}</span><span class="es-muted">${n} questões</span></div>
-        <h3 class="es-h3">${esc(titulo)}</h3><div class="es-row">${badge}${r ? `<span class="es-muted">última: ${r.last}% em ${fmtDate(r.date)}</span>` : ''}</div>
+        <h3 class="es-h3">${esc(titulo)}</h3><div class="es-row">${badge}${r ? `<span class="es-muted">última: ${Number(r.last) || 0}% em ${fmtDate(r.date)}</span>` : ''}</div>
         <button class="es-btn es-primary es-full" data-es="pratica" data-v="${esc(id)}">${r ? 'Treinar de novo' : 'Começar'}</button></div>`;
     };
     const total = Object.values(D.praticas).reduce((n, qs) => n + qs.length, 0);
@@ -722,8 +723,10 @@
 
   // ---------------------------------------------------------------- AULAS
   const materiais = () => D.materiais.map(m => Object.assign({ meu: false }, m)).concat(S.meusMateriais.map(m => Object.assign({ meu: true, etapas: [] }, m)));
+  // Um endereço vindo de uma cópia só abre se for página da internet: "javascript:" e outros viram busca.
+  const ehPagina = u => { try { return /^https?:$/.test(new URL(u, location.href).protocol); } catch (e) { return false; } };
   function matLink(m) {
-    return m.url ? `<a class="es-btn es-primary es-sm" href="${esc(m.url)}" target="_blank" rel="noopener">${m.busca ? 'Buscar' : 'Abrir'}</a>`
+    return m.url && ehPagina(m.url) ? `<a class="es-btn es-primary es-sm" href="${esc(m.url)}" target="_blank" rel="noopener">${m.busca ? 'Buscar' : 'Abrir'}</a>`
       : `<a class="es-btn es-ghost es-sm" href="https://scholar.google.com/scholar?q=${encodeURIComponent((m.autor || '') + ' ' + m.titulo)}" target="_blank" rel="noopener">Procurar</a>`;
   }
   function viewAulas() {
@@ -940,9 +943,9 @@
   }
   function viewIdiomasExtra() {
     const lang = (T.state && T.state.targetLang) || 'en', nomeL = lang === 'zh' ? 'mandarim' : 'inglês';
-    const min = minutosSemana(lang), alvo = Math.round(META_SEMANA[lang] / 4), total = Object.values(min).reduce((a, b) => a + b, 0);
+    const min = minutosSemana(lang), alvo = Math.round(META_SEMANA[lang] / 4), total = Object.values(min).reduce((a, b) => a + (Number(b) || 0), 0);
     const linhas = VERTENTES.map(([k, nome, desc]) => {
-      const v = min[k] || 0, pct = Math.min(100, Math.round(v / alvo * 100));
+      const v = Number(min[k]) || 0, pct = Math.min(100, Math.round(v / alvo * 100));
       return `<div class="es-vt"><div class="es-row es-between"><b>${nome}</b><span class="es-muted">${v} / ${alvo} min</span></div><small>${desc}</small>
         <div class="es-prog"><i style="width:${pct}%"></i></div>
         <div class="es-row">${[5, 10, 15].map(n => `<button class="es-btn es-ghost es-sm" data-esi="add-min" data-k="${k}" data-v="${n}">+${n}</button>`).join('')}${v ? `<button class="es-btn es-ghost es-sm" data-esi="add-min" data-k="${k}" data-v="-5">−5</button>` : ''}</div></div>`;

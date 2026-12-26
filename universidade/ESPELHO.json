@@ -51,6 +51,7 @@
   "testes/navegador/conta.test.js",
   "testes/navegador/contexto.test.js",
   "testes/navegador/conversa-livre.test.js",
+  "testes/navegador/copia-adulterada.test.js",
   "testes/navegador/dado-pessoal.test.js",
   "testes/navegador/duas-janelas.test.js",
   "testes/navegador/falar.test.js",

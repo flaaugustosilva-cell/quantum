@@ -27,3 +27,8 @@ LIMITE_DIARIO = "90"
 # [[kv_namespaces]]
 # binding = "COFRE"
 # id = "<id do namespace no painel>"
+
+# 26/12/2026: ligação D1 chamada AVISOS (a mesma da autorização pelo celular, quando ela entrar). Com ela, dois aparelhos
+# que enviam a cópia dos estudos juntos não perdem nada; SEM ela, a ponte funciona como antes e esse risco continua.
+# A tabela "cofre_vez" guarda só a versão, a hora e de quem é a vez. Painel: Storage & databases → D1 → "quantum-avisos";
+# depois Workers → ponte-q → Bindings → D1, variável AVISOS.

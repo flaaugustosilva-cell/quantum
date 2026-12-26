@@ -62,3 +62,19 @@ test('a fila some sozinha: o prazo do KV acompanha o pedido mais novo e nunca pa
   await pedir(PC, 'POST', { acao: 'apagar', ids: [id1] }, e, t0 + 7300e3);
   assert.equal(e.COFRE.prazos.get(FILA.chave), 60);
 });
+
+test('falha ou estrago ao ler a fila não é "fila vazia": nada é gravado por cima', async () => {
+  _zerarContagens(); const e = env(), ler = e.COFRE.get;
+  for (const i of [1, 2]) await pedir(CEL, 'POST', { acao: 'pedir', dados: bloco(i) }, e);
+  const guardada = e.COFRE.m.get(FILA.chave);
+  e.COFRE.get = async () => { throw new Error('KV fora'); };
+  for (const c of [{ acao: 'pedir', dados: bloco(3) }, { acao: 'apagar', ids: ['x'] }]) {
+    const r = await pedir(CEL, 'POST', c, e);
+    assert.equal(r.status, 503); assert.equal(r.corpo.erro, 'fila_indisponivel');
+  }
+  assert.equal((await pedir(PC, 'GET', undefined, e)).status, 503);
+  e.COFRE.get = ler;
+  assert.equal(e.COFRE.m.get(FILA.chave), guardada);
+  assert.equal((await pedir(PC, 'GET', undefined, e)).corpo.fila.length, 2);
+  for (const ruim of ['[{"id":', '{}']) { e.COFRE.m.set(FILA.chave, ruim); assert.equal((await pedir(CEL, 'POST', { acao: 'pedir', dados: bloco(3) }, e)).status, 503); }
+});

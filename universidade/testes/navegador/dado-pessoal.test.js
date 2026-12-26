@@ -10,12 +10,13 @@ const PONTE = 'https://ponte-q.exemplo.invalid';
 const COM_DADO = [
   ['minha senha do banco é 4321', 'uma senha'], ['senha: girassol', 'uma senha'], ['token: abc123', 'uma senha ou chave'], ['a senha é gira@sol', 'uma senha'], ['a chave é gsk_abcdefgh12345', 'uma senha ou chave'],
   ['Seu código do WhatsApp: 123-456', 'um código'], ['código de verificação 884213', 'um código'],
+  ['Código de uso único do banco 482913', 'um código'], ['código por SMS 482 913', 'um código'], ['meu código é 4829', 'um código'], ['884213 é o código do banco', 'um código'], ['884213 é sua confirmação', 'um código'], ['884213 é o código', 'um código'], ['123456 é seu código', 'um código'], ['482913 é o seu código Nubank', 'um código'], ['código de segurança do cartão 123', 'um código'],
   ['escreva para ana.teste@exemplo.1', 'um e-mail'], ['o CPF 123.456.789-09 está certo?', 'um CPF'], ['cpf 12345678909', 'um CPF'], ['cpf 123 456 789 09', 'um CPF'],
   ['ligue para (11) 98765-4321', 'um telefone'], ['ligue para (11) 9 8765-4321', 'um telefone'], ['meu número é 11987654321', 'um telefone'], ['ligue 98765–4321', 'um telefone'],
 ];
 const SEM_DADO = [
   'Por que o lápis parece torto na água?', 'O que faz uma senha ser segura?', 'O que é o código genético de 64 códons?',
-  'O Código Penal de 1940 ainda vale?', 'A luz anda a 299792458 m/s?', 'Quanto é 1234,5678 vezes 100000?',
+  'O Código Penal de 1940 ainda vale?', 'O Código Civil de 2002 mudou o quê?', 'O código Morse surgiu em 1837?', 'O Código Comercial de 1850 mudou?', 'O eclipse de 1919 foi a confirmação da relatividade?', 'Como funciona o código de barras 7891234?', 'O que é um código em Python?', 'A luz anda a 299792458 m/s?', 'Quanto é 1234,5678 vezes 100000?',
   'Leia o capítulo 12 1914-1918.', 'O que houve entre 1914-1918 e 1939-1945?', 'A população passou de 203 080 756 pessoas?', 'Calcule 6,022 x 10^23 dividido por 12.',
 ];
 

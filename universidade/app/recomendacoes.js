@@ -19,7 +19,7 @@
 
   function itemHTML(x) {
     const m = R.marcas[x.id] || '', st = ESTADOS.find(e => e[0] === m) || ESTADOS[0];
-    return `<div class="es-card rc-item ${m ? 'm-' + m : ''}">
+    return `<div class="es-card rc-item ${st[0] ? 'm-' + st[0] : ''}">
       <div class="rc-cab"><span class="rc-tipo t-${x.tipo}">${NOME_TIPO[x.tipo] || x.tipo}</span>${x.unidade ? `<span class="rc-un">${esc(x.unidade)}</span>` : ''}<button class="rc-marca" data-rc="marca" data-v="${esc(x.id)}">${st[1]}</button></div>
       <b class="rc-tit">${esc(x.titulo)}</b>${x.original ? `<small class="rc-orig ${/[㐀-鿿]/.test(x.original) ? 'hanzi-font' : ''}">${esc(x.original)}</small>` : ''}
       <small class="rc-meta">${[x.autor, x.ano, x.nivel].filter(Boolean).map(esc).join(' · ')}</small>

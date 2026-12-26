@@ -1,6 +1,8 @@
 """Treina os pesos da v134. DADOS=... AULAS=<pasta do quantum com teia_aulas.py>."""
 from collections import Counter, defaultdict
 from multiprocessing import Pool
+from pathlib import Path
+import ast
 import gzip
 import json
 import math
@@ -10,8 +12,6 @@ import sys
 
 import fontes
 from comum import AQUI, Abertas, biblioteca, medir, montar, sem_o_certo
-
-sys.path.append(os.environ.get('AULAS', '/tmp/qw'))
 
 
 def juntar(a, perguntas):
@@ -31,8 +31,14 @@ def ler(caso):
     return juntar(a, perguntas[:quantas])
 
 
+def trechos_das_aulas(pasta):
+    """Lê a lista de textos de teia_aulas.py como dado, sem importar código do QUANTUM."""
+    arvore = ast.parse((Path(pasta) / 'teia_aulas.py').read_text(encoding='utf-8'))
+    return next(ast.literal_eval(n.value) for n in arvore.body
+                if isinstance(n, ast.Assign) and n.targets[0].id == 'TRECHOS')
+
+
 def conversa(frases):
-    import teia_aulas
     a = Abertas(biblioteca([(t[2], t[3]) for t in teia_aulas.TRECHOS]))
     return juntar(a, [(q, -1) for q in frases])
 

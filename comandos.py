@@ -56,10 +56,14 @@ COMANDOS = (
     ("planejar desligado", "Desliga o planejador de pedidos."),
     ("teia ligado", "Liga as sugestões da TEIA: digo qual comando entendi numa frase, sem executar nada (só nesta sessão)."),
     ("teia desligado", "Desliga as sugestões da TEIA."),
-    ("teia guardar ligado", "Passo a guardar neste PC as frases que você digita, para treinar a TEIA."),
-    ("teia guardar desligado", "Paro de guardar suas frases para a TEIA."),
+    ("teia guardar ligado", "Passo a guardar neste PC suas frases, os comandos que usar e as perguntas de aula que a TEIA errar, para ela aprender."),
+    ("teia guardar desligado", "Paro de guardar para a TEIA (frases, comandos e perguntas de aula)."),
     ("teia pedidos", "Mostra quantas frases estão guardadas para a TEIA e as últimas dez."),
-    ("teia pedidos apagar tudo", "Apaga todas as frases guardadas para a TEIA."),
+    ("teia pedidos apagar tudo", "Apaga tudo o que a TEIA guardou."),
+    ("teia erros", "Mostra as perguntas de aula que a TEIA errou ou não soube."),
+    ("teia erros ligado", "Passo a anotar neste PC as perguntas de aula que a TEIA errar ou não souber."),
+    ("teia erros desligado", "Paro de anotar essas perguntas."),
+    ("teia erros apagar tudo", "Apaga as perguntas de aula anotadas."),
     ("usar local", "Passa a usar o modelo local, no seu computador."),
     ("usar nuvem", "Passa a usar o Ollama Cloud (nuvem)."),
     ("usar groq", "Passa a usar o Groq (nuvem)."),
@@ -68,7 +72,7 @@ COMANDOS = (
 )
 
 # Verbos comuns em frases normais ("corrigiu tudo"): não viram "Você quis dizer…?".
-_SEM_SUGESTAO = frozenset({"corrigir"})
+_SEM_SUGESTAO = frozenset({"corrigir", "teia"})  # "teias alimentares" e "teria exemplos" são conversa
 
 
 def sem_acentos(texto: str) -> str:

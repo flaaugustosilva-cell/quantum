@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import main
+import registro_erros_teia
 import registro_pedidos as rp
 from tests import abrir_nucleo
 
@@ -56,7 +57,9 @@ class TestRegistro(Base):
             "chave de acesso: tucano", "chave do wifi: nuvem", "código de uso único 1234", "Código do banco 9911",
             "código por SMS 482913", "884213 é o código", "o código de verificação chegou", "as chaves do cofre",
             "meu código é 48 29", "código: tucano", "código do e-mail tucano",
-            "abrir biblioteca diario do casamento", "moro na rua das Flores", "estou grávida", "x" * 301, "", None,
+            "abrir biblioteca diario do casamento", "moro na rua das Flores", "estou grávida", "x" * 501,
+            "meu telegram é @lilas", "abre exemplo.org/interno", "comecei a quimioterapia", "tenho HIV",
+            "me passe as bibliotecas pessoais", "minha mãe brigou comigo", "devo 300 reais ao João", "ganho R$ 5000", "minhas tias chegaram", "", None,
         ):
             with self.subTest(frase=frase):
                 self.assertEqual(rp.guardar(frase, "", FATOS), rp.FORA)
@@ -118,7 +121,7 @@ class TestRegistro(Base):
         self.assertEqual(rp.pedidos(), [])
 
 
-class TestNucleo(Base):
+class ComNucleo(Base):
     def setUp(self):
         super().setUp()
         os.makedirs(os.path.dirname(main.FACTS_FILE), exist_ok=True)
@@ -134,6 +137,8 @@ class TestNucleo(Base):
         ctx.start()
         self.addCleanup(ctx.stop)
 
+
+class TestNucleo(ComNucleo):
     def textos(self):
         return rp.pedidos()
 
@@ -211,7 +216,7 @@ class TestNucleo(Base):
         with patch.object(rp, "ligar", return_value=rp.FALHOU):
             self.nucleo.processar("teia guardar desligado")
         self.assertFalse(self.nucleo.guardar_pedidos)
-        self.assertIn("ao reabrir, volta ligado", self.canal.texto())
+        self.assertIn("ao reabrir, pode voltar ligado", self.canal.texto())
 
     def test_defeito_na_leitura_nao_impede_de_abrir(self):
         with patch.object(rp, "esta_ligado", side_effect=RuntimeError("x")):
@@ -254,6 +259,125 @@ class TestNucleo(Base):
             self.nucleo.processar("me explica por que a água é molhada")
         self.assertEqual(self.canal.texto().count("não consegui guardar"), 1)
         self.assertEqual(self.modelo.call_count, 2)
+
+    def test_comando_vira_pista_so_com_o_nome(self):
+        self.nucleo.processar("teia guardar ligado")
+        for frase in ("ve como ta meu computador", "Sistema.", "sistema", "teia erros", "criar nota lista secreta"):
+            with patch.object(self.nucleo, "_processar", return_value=True):
+                self.nucleo.processar(frase)
+        with open(self.arquivo, encoding="utf-8") as arquivo:
+            linhas = [json.loads(x) for x in arquivo]
+        self.assertEqual([r["comando"] for r in linhas if "comando" in r], ["sistema", "sistema"])
+        self.assertNotIn("secreta", json.dumps(linhas))
+
+    def test_comando_desligado_nao_grava(self):
+        with patch.object(self.nucleo, "_processar", return_value=True):
+            self.nucleo.processar("sistema")
+        self.assertFalse(os.path.exists(self.arquivo))
+
+    def test_um_botao_liga_e_desliga_tudo_e_apaga_tudo(self):
+        self.nucleo.processar("teia guardar ligado")
+        self.nucleo.processar("O empirismo foi importante para a medicina?")
+        self.assertEqual(len(registro_erros_teia.anotados()), 1)
+        self.nucleo.processar("teia guardar desligado")
+        self.assertIs(registro_erros_teia.escolha(), False)
+        self.nucleo.processar("teia pedidos apagar tudo")
+        self.assertEqual((rp.pedidos(), registro_erros_teia.anotados()), ([], []))
+        self.assertIn("Guardar continua desligado", self.canal.texto())
+
+    def test_outra_janela_desligou_os_erros(self):
+        self.nucleo.processar("teia guardar ligado")
+        registro_erros_teia.escolher(False)
+        self.nucleo.processar("O empirismo foi importante para a medicina?")
+        self.assertEqual(registro_erros_teia.anotados(), [])
+        registro_erros_teia.apagar_tudo(True)
+        self.assertIs(registro_erros_teia.escolha(), False)
+
+    def test_janela_antiga_desliga_o_que_a_nova_ligou(self):
+        antiga = self.nucleo
+        self.abrir()
+        self.nucleo.processar("teia guardar ligado")
+        self.assertIsNone(antiga.anotar_erros)
+        antiga.processar("teia guardar desligado")
+        self.assertIs(registro_erros_teia.escolha(), False)
+        self.assertFalse(rp.esta_ligado())
+
+    def test_desligar_com_um_arquivo_falhando(self):
+        for alvo, outro in ((rp.ARQUIVO_PEDIDOS, registro_erros_teia.escolha),
+                            (registro_erros_teia.ARQUIVO_ERROS, rp.esta_ligado)):
+            with self.subTest(arquivo=alvo):
+                self.nucleo.processar("teia guardar ligado")
+                real = rp._gravar
+
+                def falha(registros, apagar=False, arquivo=None):
+                    return rp.FALHOU if (arquivo or rp.ARQUIVO_PEDIDOS) == alvo else real(registros, apagar, arquivo)
+                antes = self.canal.texto().count("✓ Parei")
+                with patch.object(rp, "_gravar", falha):
+                    self.nucleo.processar("teia guardar desligado")
+                self.assertEqual(self.canal.texto().count("✓ Parei"), antes)
+                self.assertIs(outro(), False)
+                self.assertFalse(self.nucleo.guardar_pedidos or self.nucleo.anotar_erros)
+                self.nucleo.processar("teia guardar desligado")  # tentar de novo resolve
+                self.assertFalse(rp.esta_ligado() or registro_erros_teia.escolha())
+
+    def test_ver_mostra_os_comandos_e_nao_repete(self):
+        self.nucleo.processar("teia guardar ligado")
+        self.nucleo.processar("versao")
+        self.nucleo.processar("teia pedidos")
+        self.assertIn("Comandos usados: 1. Últimos: versao", self.canal.texto())
+        self.assertEqual(rp.pedidos(), [])
+
+    def test_fatos_carregados_vazios_por_falha_suspendem(self):
+        self.assertTrue(main.fatos_legiveis(main.carregar_fatos()))
+        self.assertFalse(main.fatos_legiveis({"usuario": {}}))
+
+    def test_sem_ler_os_fatos_nada_e_guardado(self):
+        self.nucleo.processar("teia guardar ligado")
+        with open(main.FACTS_FILE, "w", encoding="utf-8") as arquivo:
+            arquivo.write("{estragado")
+        self.abrir()
+        self.assertIn("não guardo nada nesta sessão", self.canal.texto())
+        for frase in ("o Zenóbio pediu isso", "sistema", "O empirismo foi importante para a medicina?"):
+            with patch.object(self.nucleo.orquestrador, "is_web_search_request", return_value=False):
+                self.nucleo.processar(frase)
+        self.assertEqual((rp.pedidos(), registro_erros_teia.anotados()), ([], []))
+
+    def test_falha_de_leitura_nao_aparece_como_zero(self):
+        self.nucleo.processar("teia guardar ligado")
+        with patch.object(rp, "open", create=True, side_effect=PermissionError("x")):
+            self.nucleo.processar("teia pedidos")
+        self.assertIn("não consegui ler o arquivo de frases", self.canal.texto())
+        self.assertNotIn("0 frase", self.canal.texto())
+
+    def test_pedido_no_singular_nao_vai_para_a_conversa(self):
+        self.nucleo.processar("teia pedido apagar tudo")
+        self.modelo.assert_not_called()
+        self.assertIn("Use assim", self.canal.texto())
+
+    def test_teias_e_teria_sao_conversa(self):
+        for frase in ("teias alimentares", "teria exemplos"):
+            self.nucleo.processar(frase)
+        self.assertEqual(self.modelo.call_count, 2)
+
+
+class TestLinhaCortada(Base):
+    def test_ultima_linha_cortada_desliga(self):
+        rp.ligar(True)
+        rp.ligar(False)
+        with open(self.arquivo, "rb") as arquivo:
+            inteiro = arquivo.read()
+        with open(self.arquivo, "wb") as arquivo:
+            arquivo.write(inteiro[:-3])
+        self.assertFalse(rp.esta_ligado())
+        rp.ligar(True)
+        self.assertTrue(rp.esta_ligado())
+
+    def test_linha_cortada_nas_perguntas_de_aula(self):
+        registro_erros_teia.escolher(True)
+        with open(registro_erros_teia.ARQUIVO_ERROS, "a", encoding="utf-8") as arquivo:
+            arquivo.write('{"v": 1, "guard')
+        self.assertIs(registro_erros_teia.escolha_valida(), False)
+        self.assertFalse(registro_erros_teia.pode_anotar())
 
 
 if __name__ == "__main__":

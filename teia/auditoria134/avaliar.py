@@ -1,6 +1,8 @@
 """Prova da v134. Mostra só totais. Uso: DADOS=... AULAS=... PYTHONHASHSEED=1 python avaliar.py"""
 from collections import Counter
 from multiprocessing import Pool
+from pathlib import Path
+import ast
 import gzip
 import json
 import os
@@ -50,9 +52,14 @@ def buscas():
     return c
 
 
+def trechos_das_aulas(pasta):
+    """Lê a lista de textos de teia_aulas.py como dado, sem importar código do QUANTUM."""
+    arvore = ast.parse((Path(pasta) / 'teia_aulas.py').read_text(encoding='utf-8'))
+    return next(ast.literal_eval(n.value) for n in arvore.body
+                if isinstance(n, ast.Assign) and n.targets[0].id == 'TRECHOS')
+
+
 def conversa():
-    sys.path.append(os.environ.get('AULAS', '/tmp/qw'))
-    import teia_aulas
     a = Abertas(biblioteca([(t[2], t[3]) for t in teia_aulas.TRECHOS]), P['pesos'], P['certeza'])
     frases = []
     for l in gzip.open(AQUI.parent / 'textos_publicos' / 'massive-pt-PT.tsv.gz', 'rt'):

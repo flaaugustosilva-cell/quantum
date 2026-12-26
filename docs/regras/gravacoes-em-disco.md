@@ -3,7 +3,7 @@
 Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026). As regras valem como antes; o `PROJETO.md` guarda o resumo e aponta para cá. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
 
 - **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
-  em disco só nos lugares desta lista (dados dele mesmo, a nota que o Flavio pede e as frases do item 12):
+  em disco só nos lugares desta lista (dados dele mesmo, a nota que o Flavio pede e as frases dos itens 12 e 13):
   (1) a **memória da conversa** (`memory.py`, `dados/quantum_memory.jsonl`, só acréscimo);
   (2) os **fatos** (`salvar_fatos` no `main.py`, `dados/quantum_facts.json`, sobrescreve com cópia `.bak`);
   (3) as **experiências** (`experiencias.py`, `dados/quantum_experiencias.jsonl`, acréscimo depois do "sim");
@@ -63,7 +63,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
   codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito
   nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
-  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `registro_pedidos.py`, só dentro de `_gravar`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
+  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `registro_pedidos.py`, só dentro de `_gravar`, que o `registro_erros_teia.py` também usa para o seu próprio arquivo; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
   incluí-lo na lista e nomeá-lo aqui. A R4 olha os `.py`/`.pyw` da
   raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
   `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
@@ -92,9 +92,17 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   (`caminhos_dados.pasta_raiz`; a suíte a troca pela pasta atual, ou por uma pasta temporária se o teste
   roda na pasta do projeto). Quem roda da pasta do projeto não vê diferença.
 - (12) **pedidos para o treino da TEIA** (`registro_pedidos.py`, `dados/quantum_casos_pedidos.jsonl`, pedido do Flavio de
-  23/12/2026): único registro com TEXTO LIVRE. Desligado até `teia guardar ligado`; a escolha fica no próprio arquivo e o
+  23/12/2026): registro com TEXTO LIVRE (só este e o 13). Desligado até `teia guardar ligado`; a escolha fica no próprio arquivo e o
   QUANTUM avisa ao abrir. Ela é lida de novo a cada frase: desligar numa janela vale para todas, e apagar nunca religa. Só o comando exato
-  liga (`teia guardar ligado?` não). Guarda só a frase digitada, a hora e o comando reconhecido; nunca resposta, fonte, histórico ou erro.
+  liga (`teia guardar ligado?` não). Guarda só a frase digitada, a hora e o comando reconhecido, e, numa linha à parte, só o nome do comando
+  sem argumento que ele usou (26/12/2026); nunca resposta, fonte, histórico ou erro. Última linha cortada conta como desligado, e com os
+  fatos ilegíveis nada é guardado na sessão. Este comando também liga, para e apaga o 13. Desenho: `docs/teia_aprende_conversas.md`.
   Pedido do celular aceito na `fila` não entra. Ficam de fora frases com o nome salvo do Flavio, nota ou biblioteca, contato, link, senha ou chave, número longo ou assunto sensível (`pode_guardar`; é um filtro
-  por padrões: nome de terceiro pode passar, e a tela diz isso). Limite de 2 MiB e 300 letras por frase. `teia pedidos` mostra e
+  por padrões: nome de terceiro pode passar, e a tela diz isso). Limite de 2 MiB e 500 letras por frase. `teia pedidos` mostra e
   `teia pedidos apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado: é o Flavio quem o entrega para o treino.
+- (13) **perguntas de aula que a TEIA errou ou não soube** (`registro_erros_teia.py`, `dados/quantum_casos_aulas.jsonl`, pedido
+  do Flavio de 26/12/2026): também TEXTO LIVRE. Nada é gravado até ele responder "pode anotar" ao convite, ou usar `teia guardar ligado` ou
+  `teia erros ligado`; um "sim" solto não vale, o convite só vale para a mensagem seguinte, a escolha fica no arquivo e o QUANTUM avisa ao abrir. Guarda só a pergunta digitada, a hora, o
+  motivo ("errou" ou "não soube") e o título do trecho mostrado; nunca a resposta do modelo ou outra frase. Mesmo filtro, mesmos
+  limites e mesma função de gravação do 12; pedido do celular não entra. `teia erros` mostra, `teia erros desligado` para e `teia
+  erros apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado; a TEIA só o usa para não repetir a resposta errada.

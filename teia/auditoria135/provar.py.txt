@@ -35,7 +35,7 @@ def um(s):
     r.shuffle(ped)
     lic = [(f, c if r.random() > .1 else r.choice(cs)) for f, c in ped[:200]]
     base = Base(ini)
-    x = T.treinar(lic, conv[1000:1300], base, base, publica=(ped[200:360], conv[600:1000]), treino=ini, conversa=conv[1300:1900])
+    x = T.treinar(lic, conv[1000:1300], base, base, publica=(ped[200:360], conv[600:1000]), treino=ini, estudo=conv[1300:1900])
     uso = x['teia'] if x['entra'] else base
     p = lambda t: (sum(t.sugerir(f) == c for f, c in ped[400:800]) / 4, sum(t.sugerir(f) is not None for f in conv[:600]) / 6)
     return dict(semente=s, entra=x['entra'], antes=p(base), nova=p(x['teia']), uso=p(uso))

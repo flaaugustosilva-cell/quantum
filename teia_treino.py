@@ -92,9 +92,9 @@ class Modelo:
 class Treinada:
     """A TEIA de sempre mais o que foi aprendido. Sem certeza, vale a resposta de sempre."""
 
-    def __init__(self, estudadas, base=None, treino=TREINO, conversa=None, pausa=None):
+    def __init__(self, estudadas, base=None, treino=TREINO, estudo=None, pausa=None):
         self.base = base or Sugestor()
-        conversa = teia_conversa.ESTUDO if conversa is None else conversa
+        conversa = teia_conversa.ESTUDO if estudo is None else estudo
         meio = len(conversa) * 2 // 3
         nomes = {c for _, c in estudadas}
         sinteticas = [(f, c if c in nomes or c == SEM_COMANDO or c in COMANDOS else COM_ARGUMENTO) for f, c in treino]

@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- As mesmas cores do App da Universidade. -->
 <resources>
-    <color name="fundo">#12131A</color>
-    <color name="superficie">#1E2029</color>
-    <color name="texto">#ECEDF5</color>
-    <color name="marca">#B4BEFF</color>
-    <color name="sobre_marca">#12194F</color>
-    <color name="minha_fala">#2F3770</color>
+    <bool name="claro">false</bool>
+    <color name="fundo">#10142A</color>
+    <color name="superficie">#1A2038</color>
+    <color name="texto">#F3F5FC</color>
+    <color name="suave">#B9C1D9</color>
+    <color name="linha">#3A4463</color>
+    <color name="borda_campo">#7480A3</color>
+    <color name="sutil">#2B2A5C</color>
+    <color name="tinta">#C5BFFF</color>
+    <color name="marca">#5A4FD0</color>
+    <color name="minha_fala">#302E6B</color>
+    <style name="JanelaBase" parent="@android:style/Theme.DeviceDefault.Dialog.Alert" />
 </resources>

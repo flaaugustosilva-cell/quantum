@@ -72,7 +72,7 @@ public class TelaTest {
         tela.findViewById(R.id.cancelar).performClick();
         tela.findViewById(R.id.fazer).performClick();
         assertNull(saiu());
-        assertTrue(ultima().contains("Nada foi feito"));
+        assertTrue(ultima().contains("não fiz nada"));
     }
 
     @Test public void ligarSoAbreODiscador() {
@@ -285,6 +285,139 @@ public class TelaTest {
         assertEquals("Ana", i.getStringExtra("para"));
         assertEquals("Chego às 8, tá?", android.app.RemoteInput.getResultsFromIntent(i).getCharSequence("campo").toString());
         assertTrue(ultima(), ultima().startsWith("Entreguei"));
+    }
+
+    // ---------------------------------------------------------------- botões
+
+    private static View achar(View v, String rotulo) {
+        if (v instanceof TextView && v.getVisibility() == View.VISIBLE && ((TextView) v).getText().toString().startsWith(rotulo)) return v;
+        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) {
+            View r = achar(((android.view.ViewGroup) v).getChildAt(i), rotulo);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    private static android.app.Dialog folha() {
+        android.app.Dialog d = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        return d != null && d.isShowing() ? d : null;
+    }
+
+    /** Toca no que está na frente: a folha aberta ou a tela. */
+    private void tocar(String rotulo) {
+        View v = achar((folha() == null ? tela.getWindow() : folha().getWindow()).getDecorView(), rotulo);
+        assertNotNull(rotulo, v);
+        while (!v.isClickable()) v = (View) v.getParent();
+        v.performClick();
+    }
+
+    private void escreverNaFolha(String t) { ((EditText) folha().getCurrentFocus()).setText(t); }
+
+    @Test public void inicioMostraAtalhosEVoltaParaAConversa() {
+        abrir(new Intent());
+        assertEquals("Bom dia!", TelaAssistente.saudacao(5));
+        assertEquals("Boa tarde!", TelaAssistente.saudacao(12));
+        assertEquals("Boa noite!", TelaAssistente.saudacao(18));
+        assertEquals("Boa noite!", TelaAssistente.saudacao(4));
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.inicio).getVisibility());
+        assertEquals(View.GONE, tela.findViewById(R.id.voltarInicio).getVisibility());
+        pedir("bateria");
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio).getVisibility());
+        tocar("Início");
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.inicio).getVisibility());
+        tocar("Conversa");
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.conversa).getVisibility());
+        assertTrue(ultima(), ultima().contains("Bateria"));
+    }
+
+    @Test public void umBotaoPorVezNaBarra() {
+        abrir(new Intent());
+        View enviar = tela.findViewById(R.id.enviar);
+        View falar = tela.findViewById(R.id.falar);
+        assertTrue(enviar.getVisibility() == View.GONE && falar.getVisibility() == View.VISIBLE);
+        ((EditText) tela.findViewById(R.id.entrada)).setText("oi");
+        assertTrue(enviar.getVisibility() == View.VISIBLE && falar.getVisibility() == View.GONE);
+    }
+
+    @Test public void lembretePorBotaoCriaUmaVezEDesfaz() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        shadowOf((android.app.Application) c).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        abrir(new Intent());
+        tocar("Lembrete");
+        tocar("Em 1 hora");
+        assertNotNull("sem texto, a folha continua aberta", folha());
+        assertTrue(Lembretes.todos(c).isEmpty());
+        escreverNaFolha("Tomar o remédio");
+        View b = achar(folha().getWindow().getDecorView(), "Em 1 hora");
+        b.performClick();
+        b.performClick();
+        assertEquals("toque duplo cria um só", 1, Lembretes.todos(c).size());
+        assertEquals("Tomar o remédio", Lembretes.todos(c).get(0).texto);
+        assertTrue(ultima(), ultima().startsWith("Combinado."));
+        tocar("Desfazer");
+        assertTrue(Lembretes.todos(c).isEmpty());
+        tocar("Início");
+        tocar("Lembrete");
+        escreverNaFolha("x");
+        tocar("Fechar");
+        assertNull(folha());
+        assertTrue("fechar não cria nada", Lembretes.todos(c).isEmpty());
+    }
+
+    @Test public void responderPorBotaoAindaMostraOCartaoEVaiSoParaAEscolhida() {
+        liberarAvisos();
+        servico(conversa("Ana", "que horas?", null), conversa("Bia", "oi", null));
+        abrir(new Intent());
+        tocar("Notificações");
+        tocar("Responder");
+        tocar("Ana");
+        escreverNaFolha("Chego às 8");
+        tocar("Ver antes de enviar");
+        assertTrue(cartao(), cartao().contains("Para: Ana, no ") && cartao().contains("Texto: Chego às 8"));
+        assertEquals("Enviar", ((TextView) tela.findViewById(R.id.fazer)).getText().toString());
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals("o segundo toque de um toque duplo não envia", 0, respostas().size());
+        assertTrue(cartaoAberto());
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(TelaAssistente.TOQUE_DUPLO_MS));
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(1, respostas().size());
+        assertEquals("Ana", respostas().get(0).getStringExtra("para"));
+    }
+
+    @Test public void resumirPorBotaoAindaPedeOCartaoAntesDeSairDoCelular() {
+        ligarIa();
+        liberarAvisos();
+        servico(conversa("Ana", "que horas?", null));
+        abrir(new Intent());
+        tocar("Notificações");
+        assertFalse(cartaoAberto());
+        tocar("Resumir");
+        assertTrue(cartao(), cartao().startsWith("Enviar para a IA") && cartao().contains("que horas?"));
+        assertEquals("Perguntar à IA", ((TextView) tela.findViewById(R.id.fazer)).getText().toString());
+        assertEquals("com o cartão aberto, não há outros botões", View.GONE, tela.findViewById(R.id.dicasRolagem).getVisibility());
+    }
+
+    @Test public void mensagemPorBotaoAbreAEscolhaDoAndroid() {
+        abrir(new Intent());
+        tocar("Mensagem");
+        escreverNaFolha("Já chego");
+        tocar("Escolher para quem");
+        Intent i = saiu();
+        assertEquals(Intent.ACTION_CHOOSER, i.getAction());
+        assertEquals("Já chego", ((Intent) i.getParcelableExtra(Intent.EXTRA_INTENT)).getStringExtra(Intent.EXTRA_TEXT));
+    }
+
+    @Test public void maisTemAjustesEOCaminhoDaDigital() {
+        abrir(new Intent());
+        tocar("Mais");
+        tocar("Pedidos do PC");
+        assertTrue(ultima(), ultima().contains("ligue a IA"));
+        ligarIa();
+        abrir(new Intent());
+        tocar("Mais");
+        tocar("Ajustes");
+        tocar("Autorizar pedidos do PC pelo celular");
+        assertEquals(TelaGuardiao.class.getName(), saiu().getComponent().getClassName());
     }
 
     @Test public void pessoaQueEscreveuNoGrupoNaoEAConversaDela() {
@@ -844,7 +977,7 @@ public class TelaTest {
         abrir(new Intent());
         pedir("como está meu dia?");
         String t = esperar("Seu dia");
-        assertTrue(t, t.contains("Agenda de hoje: sem acesso") && t.contains("Lembretes de hoje: nenhum") && t.contains("Notificações abertas: sem acesso"));
+        assertTrue(t, t.contains("Agenda de hoje: ainda sem acesso") && t.contains("Lembretes de hoje: nenhum") && t.contains("Notificações abertas: ainda sem acesso"));
         assertFalse(cartaoAberto());
 
         java.time.LocalDate d = java.time.LocalDate.now();
@@ -860,7 +993,7 @@ public class TelaTest {
         abrir(new Intent());
         pedir("como está meu dia?");
         t = esperar("Seu dia");
-        assertTrue(t, t.contains("• 09:00: Dentista") && t.contains(": remédio") && t.contains("(2). Diga"));
+        assertTrue(t, t.contains("• 09:00: Dentista") && t.contains(": remédio") && t.contains("(2)."));
         assertFalse(t, t.contains("segredo da Ana") || t.contains("só amanhã"));
         assertFalse(cartaoAberto());
     }

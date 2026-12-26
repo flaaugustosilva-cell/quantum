@@ -627,6 +627,37 @@ public class MexerTest {
 
     private static String cartao(TelaAssistente t) { return t.findViewById(R.id.cartao).getVisibility() == View.VISIBLE ? ((TextView) t.findViewById(R.id.cartaoTexto)).getText().toString() : ""; }
 
+    private static View naFolha(View v, String rotulo) {
+        if (v instanceof TextView && v.isClickable() && ((TextView) v).getText().toString().equals(rotulo)) return v;
+        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) {
+            View r = naFolha(((android.view.ViewGroup) v).getChildAt(i), rotulo);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    @Test public void escolherAppPorBotaoEscondeOsProibidosEPedeOCartao() {
+        Mexer.liberar(c, APP, false);
+        instalar(APP, "Spotify");
+        instalar("com.nu.production", "Nubank");
+        TelaAssistente t = Robolectric.buildActivity(TelaAssistente.class).setup().get();
+        pedir(t, "apps liberados");
+        naFolha(t.findViewById(R.id.dicas), "Liberar um app").performClick();
+        for (int i = 0; i < 50 && org.robolectric.shadows.ShadowDialog.getLatestDialog() == null; i++) {
+            android.os.SystemClock.sleep(5);
+            try { Thread.sleep(20); } catch (InterruptedException e) { throw new AssertionError(e); }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        }
+        View f = org.robolectric.shadows.ShadowDialog.getLatestDialog().getWindow().getDecorView();
+        assertNull("banco não aparece", naFolha(f, "Nubank"));
+        naFolha(f, "Spotify").performClick();
+        assertTrue(cartao(t), cartao(t).startsWith("Liberar o Spotify"));
+        assertFalse("escolher na lista ainda não libera", Mexer.liberado(c, APP));
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(TelaAssistente.TOQUE_DUPLO_MS));
+        t.findViewById(R.id.fazer).performClick();
+        assertTrue(Mexer.liberado(c, APP));
+    }
+
     @Test public void daConversaAteOApp() {
         Mexer.liberar(c, APP, false);
         instalar(APP, "Spotify");
@@ -637,7 +668,7 @@ public class MexerTest {
         pedir(t, "liberar o app Nubank");
         assertTrue(ultima(t), ultima(t).contains("não pode ser liberado"));
         pedir(t, "apps liberados");
-        assertTrue(ultima(t), ultima(t).startsWith("Nenhum app"));
+        assertTrue(ultima(t), ultima(t).startsWith("Ainda não posso mexer"));
         pedir(t, "no Spotify, toque em Buscar");
         assertTrue(cartao(t), cartao(t).startsWith("Liberar o Spotify"));
         assertFalse("a lista começa vazia", Mexer.liberado(c, APP));

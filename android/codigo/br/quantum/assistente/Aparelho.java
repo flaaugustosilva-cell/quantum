@@ -59,6 +59,17 @@ final class Aparelho {
         }
     }
 
+    /** Os apps com ícone, em ordem alfabética, para ele escolher num botão. */
+    List<App> todos() {
+        PackageManager pm = tela.getPackageManager();
+        java.util.Map<String, App> r = new java.util.TreeMap<>(java.text.Collator.getInstance(new Locale("pt", "BR")));
+        for (ResolveInfo i : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
+            String nome = i.loadLabel(pm).toString();
+            r.putIfAbsent(nome + "\0" + i.activityInfo.packageName, new App(i.activityInfo.packageName, nome, null));
+        }
+        return new ArrayList<>(r.values());
+    }
+
     /** O app instalado cujo nome mais combina, ou null. */
     App achar(String pedido) {
         PackageManager pm = tela.getPackageManager();
@@ -86,6 +97,8 @@ final class Aparelho {
 
     private final Activity tela;
     private final SemBarra semBarra;
+    /** Só o que o próprio QUANTUM ligou. */
+    boolean lanternaLigada;
 
     Aparelho(Activity tela) {
         this.tela = tela;
@@ -112,11 +125,11 @@ final class Aparelho {
             case FALTA:
                 return p.texto;
             default:
-                return "Eu entendo pedidos como:\n"
+                return "Fale ou escreva do seu jeito. Os botões do Início e de Mais fazem quase tudo; estes são exemplos do que eu entendo:\n"
                         + "• estudar\n• abrir WhatsApp\n• alarme às 7h30\n• timer de 10 minutos\n• ligar a lanterna\n• aumentar o volume\n• quanto é 15% de 200, quantos dias faltam para o Natal\n• 5 milhas em km, quantos ml tem uma xícara\n• pausar a música, próxima música, toque Legião Urbana\n• tirar uma foto, mudar o brilho\n"
                         + "• ligar para 190\n• mandar mensagem dizendo já chego\n• rota para a rodoviária\n• pesquisar previsão do tempo\n"
                         + "• agendar dentista amanhã às 15h\n• ver as notificações, resumir as notificações\n• abrir a notificação do WhatsApp, limpar as notificações\n• responder a Ana no WhatsApp dizendo chego em 10 minutos\n• me lembre de tomar o remédio às 15h, ver os lembretes\n• como está meu dia?, o que tenho hoje?, agenda de amanhã\n• guarde que meu sapato é 42, o que você sabe sobre mim, esqueça o sapato\n• no YouTube, pesquise física quântica\n• no WhatsApp, toque em Ana e digite oi no campo Mensagem\n• apps liberados, tirar o Spotify da lista\n• bateria, que horas são, espaço livre\n\n"
-                        + "Qualquer outra frase vira uma pergunta para a IA. Antes de agir, eu mostro o que vou fazer e espero seu toque. Na conversa por voz (botão Falar), só as perguntas vão direto.";
+                        + "Qualquer outra frase vira uma pergunta para a IA. Antes de agir, eu mostro o que vou fazer e espero seu toque. Nos botões, o toque já é o seu sim quando ele só abre uma tela ou dá para desfazer. Na conversa por voz (botão Falar), só as perguntas vão direto.";
         }
     }
 
@@ -295,6 +308,7 @@ final class Aparelho {
         for (String id : m.getCameraIdList()) {
             if (Boolean.TRUE.equals(m.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE))) {
                 m.setTorchMode(id, ligar);
+                lanternaLigada = ligar;
                 return ligar ? "Lanterna ligada." : "Lanterna desligada.";
             }
         }

@@ -22,6 +22,12 @@ grande; impacto alto.
 
 ## O que a 0.1 faz
 
+- **Início com botões (0.25):** Meu dia, Estudar, Notificações, Lembrete, Mensagem e Usar um app; o resto fica em "Mais".
+  Depois de cada resposta aparecem os próximos passos prováveis. O botão de confirmar diz a ação (Enviar, Lembrar, Limpar):
+  onde este documento fala em "Fazer", é esse botão. Sem cartão, só botão que abre uma tela ou se desfaz (lanterna, música,
+  câmera, mapa, pesquisa, escolher contato ou app de mensagem, lembrete com "Desfazer", apagar lembrete com "Desfazer" e tirar app da lista).
+  Enviar, perguntar à IA, limpar, esquecer, liberar e mexer em app continuam no cartão, que ignora toques nos primeiros
+  0,8 s quando nasce de um botão. As cores são as do App da Universidade.
 - Abre pelo ícone, pelo gesto de assistente do Android ou pelo menu "Compartilhar" e "Perguntar ao QUANTUM".
 - Entende por texto ou voz: abrir app, alarme, timer, lanterna, volume, ligar, mensagem, rota, pesquisa, agenda,
   bateria, hora e espaço livre.
@@ -48,6 +54,7 @@ grande; impacto alto.
 | Ver, resumir, abrir e limpar notificações | acesso especial **restrito** | na 0.2, depois que ele libera |
 | Ler SMS | permissão **restrita** (Android 15) | precisa do sim dele |
 | Tocar e digitar em outros apps | acessibilidade, acesso especial **restrito**; equivale ao P12 no PC | na 0.20, com as regras de `docs/quantum_agir_android.md` |
+| Autorizar pedidos do PC | notificações e microfone (pedidos na hora); digital e aviso fixo (automáticas) | programado, desligado, não publicado |
 
 "Restrito": em app instalado por arquivo, o Android bloqueia até o dono abrir Configurações, Apps, QUANTUM, menu ⋮,
 "Permitir configurações restritas". Ouvir "ei, QUANTUM" o tempo todo fica fora: exigiria microfone sempre ligado.
@@ -119,6 +126,16 @@ onde o progresso já está gravado, então nada precisa ser levado. "Voltar" ret
 - Prefere o reconhecimento no próprio aparelho; se ele não souber português ou falhar duas vezes, usa o serviço de voz do celular.
 - Formato dos pedidos, combinado com a TEIA: um JSON por linha com `v`, `origem`, `quando`, `texto` e `entendido`. Lembrete, recado, endereço,
   memória e dado pessoal evidente não entram.
+
+## Autorizar pedidos do PC (programado, não publicado)
+
+- Ajustes, "Autorizar pedidos do PC pelo celular". Desligado até o cadastro, que cria duas chaves no cofre do Android e mostra um código que
+  é digitado uma vez no PC. Um aviso fixo e discreto fica à vista enquanto espera.
+- O pedido aparece no alto de qualquer tela, sem o conteúdo. O toque abre uma tela curta que lê o texto, aceita "não" falado e só autoriza com a
+  digital (ou o rosto, nos celulares em que o Android o considera seguro), um pedido por vez, por 2 minutos. No silencioso, não lê sozinha.
+- O texto chega cifrado, some depois da resposta e não é gravado. A tela não sai em prints. Uma janela por cima bloqueia o toque de autorizar.
+- Volta a esperar quando o celular liga e quando o app se atualiza. Não desenha por cima de outros apps nem usa serviço do Google.
+- Sem medida: gasto de bateria e atraso com a tela apagada. Lado do PC: `docs/item22i_celular_guardiao.md`, no ramo `claude/guardiao-celular`.
 
 ## O que sai e o que fica no celular
 

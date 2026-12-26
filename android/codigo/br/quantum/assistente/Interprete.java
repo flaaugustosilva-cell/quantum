@@ -41,7 +41,7 @@ public final class Interprete {
     private static final Pattern RESPOSTA = Pattern.compile(RESPONDA
             + "(.+?)(?:\\s*:\\s*|\\s*,\\s*(?:(?:dizendo|falando)(?:\\s+que(?!\\s+(?:horas?|dia)))?[\\s:]+)?|\\s+(?:dizendo|falando)(?:\\s+que(?!\\s+(?:horas?|dia)))?[\\s:]+|\\s+que(?!\\s+(?:horas?|dia))\\s+)(.+)$", Pattern.DOTALL);
     private static final Pattern RESPOSTA_VAZIA = Pattern.compile(RESPONDA + "[^?]{1,60}$");
-    private static final int MAX_RESPOSTA = 1000;
+    static final int MAX_RESPOSTA = 1000;
 
     /** Somado ao dia da semana (1 = segunda) em {@link Pedido#dias}. */
     static final int DIA_DA_SEMANA = 100;
@@ -58,8 +58,8 @@ public final class Interprete {
             + "|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\\b");
     /** "Segunda via" e "quinta parcela" não são dia da semana. */
     private static final Pattern DIA = Pattern.compile("\\b(?:(sabado|domingo)|(segunda|terca|quarta|quinta|sexta)(?: feira\\b|(?=$| as | a | pras | ao | de manha| \\d|,)))");
-    private static final int MAX_MEMORIA = 300;
-    private static final int MAX_LEMBRETE = 200;
+    static final int MAX_MEMORIA = 300;
+    static final int MAX_LEMBRETE = 200;
 
     /** Tira acentos e pontuação solta, passa para minúsculas. Mantém ":" (horas). */
     static String normalizar(String t) {

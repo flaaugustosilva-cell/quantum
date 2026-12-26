@@ -13,7 +13,7 @@ function copiaDoRepo() {
   for (const p of ['fonte', 'conteudo', 'app', 'vendor', 'caderno', 'sw.js', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']) fs.cpSync(path.join(raiz, p), path.join(dir, p), { recursive: true });
   return dir;
 }
-const build = dir => spawnSync('python3', [path.join(dir, 'fonte', 'build_app.py')], { encoding: 'utf8' });
+const build = dir => spawnSync(process.env.PYTHON || 'python3', [path.join(dir, 'fonte', 'build_app.py')], { encoding: 'utf8' });
 const editar = (dir, f, fn) => { const p = path.join(dir, f); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); };
 
 test('build passa com os dados atuais', () => {

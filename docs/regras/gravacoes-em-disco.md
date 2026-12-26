@@ -3,7 +3,7 @@
 Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026). As regras valem como antes; o `PROJETO.md` guarda o resumo e aponta para cá. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
 
 - **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
-  em disco só nos lugares desta lista (dados dele mesmo, a nota que o Flavio pede e as frases do item 12):
+  em disco só nos lugares desta lista (dados dele mesmo, a nota que o Flavio pede e as frases dos itens 12 e 13):
   (1) a **memória da conversa** (`memory.py`, `dados/quantum_memory.jsonl`, só acréscimo);
   (2) os **fatos** (`salvar_fatos` no `main.py`, `dados/quantum_facts.json`, sobrescreve com cópia `.bak`);
   (3) as **experiências** (`experiencias.py`, `dados/quantum_experiencias.jsonl`, acréscimo depois do "sim");
@@ -92,8 +92,14 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   (`caminhos_dados.pasta_raiz`; a suíte a troca pela pasta atual, ou por uma pasta temporária se o teste
   roda na pasta do projeto). Quem roda da pasta do projeto não vê diferença.
 - (12) **pedidos para o treino da TEIA** (`registro_pedidos.py`, `dados/quantum_casos_pedidos.jsonl`, pedido do Flavio de
-  23/12/2026): único registro com TEXTO LIVRE. Desligado até `teia guardar ligado`; a escolha fica no próprio arquivo e o
+  23/12/2026): registro com TEXTO LIVRE (só este e o 13). Desligado até `teia guardar ligado`; a escolha fica no próprio arquivo e o
   QUANTUM avisa ao abrir. Guarda só a frase digitada, a hora e o comando reconhecido; nunca resposta, fonte, histórico ou erro.
   Pedido do celular aceito na `fila` não entra. Ficam de fora frases com o nome salvo do Flavio, nota ou biblioteca, contato, link, senha ou chave, número longo ou assunto sensível (`pode_guardar`; é um filtro
   por padrões: nome de terceiro pode passar, e a tela diz isso). Limite de 2 MiB e 300 letras por frase. `teia pedidos` mostra e
   `teia pedidos apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado: é o Flavio quem o entrega para o treino.
+- (13) **perguntas de aula que a TEIA errou ou não soube** (`registro_erros_teia.py`, `dados/quantum_casos_aulas.jsonl`, pedido
+  do Flavio de 26/12/2026): também TEXTO LIVRE. Nada é gravado até ele responder "pode anotar" ao convite, ou digitar `teia erros
+  ligado`; um "sim" solto não vale, o convite só vale para a mensagem seguinte, a escolha fica no arquivo e o QUANTUM avisa ao abrir. Guarda só a pergunta digitada, a hora, o
+  motivo ("errou" ou "não soube") e o título do trecho mostrado; nunca a resposta do modelo ou outra frase. Mesmo filtro, mesmos
+  limites e mesma função de gravação do 12; pedido do celular não entra. `teia erros` mostra, `teia erros desligado` para e `teia
+  erros apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado; a TEIA só o usa para não repetir a resposta errada.

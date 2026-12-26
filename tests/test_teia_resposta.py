@@ -74,6 +74,15 @@ JEITOS = {
     'qual o conceito de verdade?': 'Verdade',
     'O que são previsões?': 'Previsão',
     'o que são ilusões': 'Ilusão',
+    # perguntas abertas (v134)
+    'Qual a diferença entre observar e interpretar?': 'Observação e Interpretação',
+    'Qual a diferença entre confirmar e refutar?': 'Confirmação e Refutação',
+    'Qual a diferença entre percepção e interpretação? Dê um exemplo seu.': 'Qual a diferença entre percepção e interpretação? Dê um exemplo seu.',
+    'Como chama aquela que parte da experiência e da observação?': 'Empirismo',
+    'Quando eu mudo a explicação por causa de um dado novo, como chama isso?': 'Revisão',
+    'Qual dessas correntes dá mais importância à razão?': 'Racionalismo',
+    'Qual deles separava opinião de conhecimento?': 'Platão',
+    'Me mostra no caderno onde fala das razões que sustentam uma crença.': 'Justificação',
     # erros de ortografia
     'oq é ceticismo': 'Ceticismo',
     'o que é cetisismo?': 'Ceticismo',
@@ -82,7 +91,8 @@ JEITOS = {
     'quem foi poper?': 'Karl Popper',
 }
 CALADA = (
-    'Correlação prova causalidade?', 'quem propôs o empirismo?', 'qual a diferença entre ceticismo e empirismo?', 'onde nasceu Popper?',
+    'Correlação prova causalidade?', 'quem propôs o empirismo?', 'qual a diferença entre ceticismo e feijoada?', 'qual é a condição do tempo em lisboa', 'que dia de sol',
+    'onde nasceu Popper?',
     'quantos anos tem Platão?', 'explica a conclusão', 'resume a observação', 'me fala a verdade', 'quero saber a verdade',
     'a verdade é que estou cansado', 'quem disse a verdade?', 'e o empirismo?', 'o que é vaidade?', 'o que é votação?', 'o que é precisão?',
     'A verdade é que não entendi', 'a verdade é que eu quero aprender', 'a verdade é que esqueci', 'Quem é você de verdade?',
@@ -90,6 +100,8 @@ CALADA = (
     'Na verdade, o que significa?', 'Não quero saber em hipótese alguma', 'Não entendi a hipótese', 'Fala Tales, tudo bem?',
     'Quando o Tales vem?', 'sabe quem é o Tales?', 'quem inventou a doxa?', 'quem criou o termo paradigma?', 'quem escreveu Ilusões?',
     'quem escreveu Natureza?', 'Como morreu Semmelweis?',
+    'Meu amigo disse que o Sol gira em torno da Terra. Ele está certo?',
+    'o que a ciência diz sobre a verdade?',
     'que verdade é essa?', 'quais são as evidências?', 'não quero saber de empirismo', 'entendi o que é paradigma',
     'já sei o que é empirismo', 'qual a conclusão?', 'preciso revisar a unidade 2', 'quem fez a revisão?',
     'fala com o Tales', 'quem escreveu O Senhor dos Anéis?', 'quem escreveu ciência?', 'Qual era a senha do Wi-Fi do Galileu?',
@@ -110,11 +122,17 @@ class TestAulas(unittest.TestCase):
 
     def test_responde_com_o_trecho_da_aula(self):
         trechos = {(u, titulo, texto) for u, _, titulo, texto in teia_aulas.TRECHOS}
+        titulos = {t[1] for t in trechos}
         for pergunta, titulo in (RESPONDE | JEITOS).items():
             achado = self.aulas.responder(pergunta)
             self.assertIsNotNone(achado, pergunta)
             self.assertEqual(achado['titulo'], titulo, pergunta)
-            self.assertIn((achado['unidade'], achado['titulo'], achado['texto']), trechos)
+            if ' e ' in achado['titulo'] and achado['titulo'] not in titulos:      # diferença: um termo por linha
+                achados = [linha.split(': ', 1) for linha in achado['texto'].split('\n')]
+                self.assertEqual(len(achados), 2)
+                self.assertTrue(all(any(tuple(x) == t[1:] for t in trechos) for x in achados), pergunta)
+            else:
+                self.assertTrue((achado['unidade'], achado['titulo'], achado['texto']) in trechos, pergunta)
 
     def test_fica_calada(self):
         for pergunta in CALADA:

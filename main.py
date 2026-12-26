@@ -175,6 +175,7 @@ from registro_casos import (
 )
 import reaproveitamento_casos
 import registro_medidas
+import registro_erros_teia
 import registro_pedidos
 import registro_rotas
 from consulta_cve import NVD_API, buscar_cve, normalizar_codigo
@@ -1051,6 +1052,13 @@ MSG_PROVEDOR_DESCONHECIDO = (
     "Não conheço esse provedor. Você pode usar: 'usar local', 'usar nuvem' ou 'usar groq'."
 )
 MSG_INTERROMPIDA = "Resposta interrompida."
+# "não é isso", "errou", "está errada": queixa sobre a resposta que a TEIA acabou de dar.
+NAO_ERA_ISSO = re.compile(
+    r"\W*(?:n[aã]o,? )?(?:n[aã]o (?:é|e|era|foi) (?:bem )?isso(?: que (?:eu )?(?:perguntei|queria)(?: saber)?)?|"
+    r"(?:(?:isso|a resposta) )?(?:est[aá]|t[aá]) errad[oa]|(?:voc[eê] )?errou|(?:resposta )?errad[oa]|"
+    r"n[aã]o respondeu(?: (?:a |à )?(?:minha )?pergunta)?)(?:,? teia)?(?=[^\w?]*$|\s*[,.;:!])",
+    re.IGNORECASE,
+)
 MSG_CONSULTA_INTERROMPIDA = "Consulta interrompida."
 MSG_VERIFICACAO_INTERROMPIDA = (
     "Verificação interrompida: a resposta foi mantida, sem verificação."
@@ -2419,6 +2427,18 @@ class Nucleo:
             # A TEIA responde o que as aulas explicam (ver `_responder_com_as_aulas`).
             self.aulas_teia = Aulas()
             self._pergunta_da_teia = None
+            # Perguntas de aula que ela errou ou não soube: só anota se ele disse "pode anotar".
+            self._erradas_da_teia = set()
+            self._erro_da_teia = None
+            self._convidou_erros = self._convite_aberto = self._avisou_erros = False
+            try:
+                self.anotar_erros = registro_erros_teia.escolha()
+                self._erradas_da_teia = {registro_erros_teia.igual(p) for p, m in registro_erros_teia.anotados()
+                                         if m == registro_erros_teia.ERROU}
+            except Exception:  # um defeito no arquivo nunca impede o QUANTUM de abrir
+                self.anotar_erros = False
+            if self.anotar_erros:
+                escrever("TEIA: anotando neste PC as perguntas de aula que erro ou não sei. Para ver ou parar: teia erros")
             # Pedidos para o treino da TEIA: só guarda se o Flavio ligou (`teia guardar ligado`).
             try:
                 self.guardar_pedidos = registro_pedidos.esta_ligado()
@@ -2525,7 +2545,12 @@ class Nucleo:
         # Repetir a pergunta ou emendar "e o empirismo?" só vale logo depois de uma resposta da TEIA.
         self._anterior_da_teia, self._pergunta_da_teia = getattr(self, "_pergunta_da_teia", None), None
         with usar_canal(self.canal):
-            return self._processar(entrada)
+            if self._responder_convite_erros(entrada):
+                return True
+            continua = self._processar(entrada)
+            if continua:
+                self._convidar_erros()
+            return continua
 
     def _preparar_fontes_e_pergunta(
         self, ultima_fonte, bloqueio_fontes=None, bloqueio_pergunta=None,
@@ -3721,9 +3746,21 @@ class Nucleo:
 
     def _responder_com_as_aulas(self, entrada):
         """A TEIA mostra o trecho da aula que responde à pergunta. False: não sabe, a conversa segue normal."""
-        pergunta = " ".join(entrada.casefold().split())
-        anterior = getattr(self, "_anterior_da_teia", None)
-        if pergunta == anterior:  # ele quer outra resposta: agora é a vez do modelo
+        pergunta = registro_erros_teia.igual(entrada)
+        mostrada = getattr(self, "_anterior_da_teia", None)
+        anterior = mostrada and registro_erros_teia.igual(mostrada[0])
+        if mostrada and (queixa := NAO_ERA_ISSO.match(entrada)):
+            self._erradas_da_teia.add(anterior)
+            self._anotar_erro_teia(mostrada[0], registro_erros_teia.ERROU, mostrada[1])
+            if entrada[queixa.end():].strip(" ,.;:!?-"):  # "não é isso, eu quis dizer...": segue com o que ele escreveu
+                return False
+            escrever("\nTEIA: entendi, errei. Vou passar a sua pergunta para o modelo.")
+            self._reenvio_da_teia = True
+            try:
+                return self._processar(mostrada[0])
+            finally:
+                self._reenvio_da_teia = False
+        if pergunta in getattr(self, "_erradas_da_teia", ()) or pergunta == anterior:  # ele quer outra resposta: agora é a vez do modelo
             return False
         if self.orquestrador.eh_pedido_para_revelar_memoria(entrada):  # a recusa de sempre cuida disso
             return False
@@ -3735,20 +3772,117 @@ class Nucleo:
         except Exception:  # um defeito aqui nunca impede a conversa
             return False
         if achado is None:
+            self._anotar_se_for_da_aula(entrada)
             return False
         fonte = ", ".join(p for p in ("aula " + achado["unidade"] if achado["unidade"] else "caderno", achado["titulo"]) if p)
         resposta = f"{achado['texto']}\n(Fonte: {fonte})"
-        escrever(f"\nTEIA: {resposta}\nPara a resposta do modelo, repita a pergunta.\n")
-        self._pergunta_da_teia = pergunta
+        escrever(f"\nTEIA: {resposta}\nSe não for isso, diga \"não é isso\" e eu passo para o modelo.\n")
+        self._pergunta_da_teia = (entrada, achado["titulo"])
         provedor = self.engine.provedor_atual
         self.memoria.adicionar("user", entrada, provider=provedor, producer="usuario")
         self.memoria.adicionar("quantum", resposta, provider=provedor, producer="teia")
         self._guardar_frase_usuario_sessao(entrada)
         return True
 
+    def _anotar_se_for_da_aula(self, entrada):
+        if getattr(self, "anotar_erros", False) is False:
+            return
+        try:
+            da_aula = self.aulas_teia.da_aula(entrada)
+        except Exception:  # anotar é opcional: um defeito aqui nunca derruba a conversa
+            return
+        if da_aula:
+            self._anotar_erro_teia(entrada, registro_erros_teia.NAO_SOUBE, "")
+
+    def _anotar_erro_teia(self, pergunta, motivo, mostrou):
+        """Anota se ele deixou; sem escolha ainda, guarda só na memória até ele responder ao convite."""
+        if getattr(self, "anotar_erros", False) is False or getattr(self, "_pedido_do_celular", False):
+            return
+        if self.anotar_erros is None:
+            self._erro_da_teia = (pergunta, motivo, mostrou)
+            return
+        try:
+            estado = registro_erros_teia.anotar(pergunta, motivo, mostrou, self.fatos)
+        except Exception:  # anotar é opcional: um defeito aqui nunca derruba a conversa
+            estado = registro_pedidos.FALHOU
+        if estado in (registro_pedidos.LIMITE, registro_pedidos.FALHOU) and not self._avisou_erros:
+            self._avisou_erros = True
+            escrever("⚠️ TEIA: não consegui anotar esta pergunta." + (
+                " O arquivo encheu; para esvaziar: teia erros apagar tudo" if estado == registro_pedidos.LIMITE else ""))
+
+    def _convidar_erros(self):
+        """Pede a permissão uma vez por sessão, depois da resposta, só quando houve um erro para anotar."""
+        if getattr(self, "_erro_da_teia", None) is None or self.anotar_erros is not None or self._convidou_erros:
+            return
+        self._convidou_erros = self._convite_aberto = True
+        escrever(
+            "\nTEIA: posso anotar, só neste PC, as perguntas de aula que eu errar ou não souber, para melhorar? "
+            'Responda agora "pode anotar" ou "não anote" (depois, só com: teia erros ligado).\n'
+        )
+
+    def _responder_convite_erros(self, entrada):
+        """Trata "pode anotar" e "não anote", só na mensagem logo depois do convite."""
+        if not getattr(self, "_convite_aberto", False):
+            return False
+        self._convite_aberto = False
+        pendente, self._erro_da_teia = self._erro_da_teia, None
+        frase = " ".join(re.findall(r"\w+", sem_acentos(entrada.lower())))
+        pedido = re.fullmatch(r"(?:sim |nao )?(?:teia )?(pode anotar|nao (?:pode )?anot(?:e|a|ar))(?: teia)?", frase)
+        if not pedido or "?" in entrada:
+            return False
+        ligado = pedido.group(1) == "pode anotar" and not frase.startswith("nao")
+        self._escolher_erros(ligado)
+        if self.anotar_erros and pendente:
+            self._anotar_erro_teia(*pendente)
+        return True
+
+    def _escolher_erros(self, ligado):
+        try:
+            gravou = registro_erros_teia.escolher(ligado) == registro_pedidos.GRAVADO
+        except Exception:
+            gravou = False
+        if gravou or not ligado:
+            self.anotar_erros = ligado
+        if not gravou:
+            escrever("\n⚠️ Não consegui gravar essa escolha."
+                     + ("\n" if ligado else " Parei só até você fechar; ao reabrir, diga de novo.\n"))
+        elif ligado:
+            escrever(
+                "\n✓ Vou anotar as perguntas de aula que eu errar ou não souber, só neste PC, em "
+                "dados/quantum_casos_aulas.jsonl. Deixo de fora o que parecer pessoal, mas o filtro pode falhar. "
+                "Para ver ou parar: teia erros\n"
+            )
+        else:
+            escrever("\n✓ Não vou anotar. O que já estiver no arquivo continua lá; para apagar: teia erros apagar tudo. "
+                     "Se mudar de ideia: teia erros ligado\n")
+
+    def _comando_erros_teia(self, resto):
+        """`teia erros [ligado|desligado|apagar tudo]`."""
+        self._avisou_erros = False
+        pedido = re.fullmatch(r"erros\W+(des)?liga\w*[\s.!]*", resto)
+        if pedido:
+            self._erro_da_teia = None
+            self._escolher_erros(not pedido.group(1))
+            return
+        if re.fullmatch(r"erros\W+apagar\s+tudo[\s.!]*", resto):
+            certo = registro_erros_teia.apagar_tudo(self.anotar_erros) == registro_pedidos.GRAVADO
+            if certo:
+                self._erradas_da_teia, self._erro_da_teia = set(), None
+            escrever("\n✓ Apaguei todas as perguntas anotadas.\n" if certo else
+                     "\n⚠️ Não consegui apagar as perguntas anotadas.\n")
+            return
+        lista = registro_erros_teia.anotados()
+        escrever(f"\nTEIA: {len(lista)} pergunta(s) de aula anotada(s); anotar está "
+                 f"{'ligado' if self.anotar_erros else 'desligado'}. Últimas:")
+        for texto, motivo in lista[-10:]:
+            escrever(f"  {texto} ({motivo})")
+        escrever("Você pode usar: teia erros ligado, teia erros desligado, teia erros apagar tudo.\n")
+
     def _guardar_pedido_teia(self, entrada, proposta):
         """Guarda a frase digitada para o treino da TEIA, se ligado; nunca derruba o QUANTUM."""
         if not getattr(self, "guardar_pedidos", False) or getattr(self, "_pedido_do_celular", False):
+            return
+        if getattr(self, "_reenvio_da_teia", False):  # a mesma pergunta já foi guardada quando ele a digitou
             return
         # "agir: escreva..." não é o comando, mas o texto era para a tela ou para a fila: fica de fora.
         if re.match(r"\W*(?:agir|agi|tela|fila)\b", entrada, re.IGNORECASE):
@@ -3999,10 +4133,12 @@ class Nucleo:
     def _processar_do_celular(self, texto):
         """Pedido aceito na `fila`: segue o caminho normal, mas não entra na coleta da TEIA."""
         self._pedido_do_celular = True
+        self._anterior_da_teia = None  # queixa do celular não vale para uma resposta dada no PC
         try:
             return self._processar(texto)
         finally:
             self._pedido_do_celular = False
+            self._pergunta_da_teia = None  # nem queixa do PC para uma pergunta do celular
 
     def _comando_criar_nota(self, nome_digitado):
         """`criar nota <nome>` (T29): lê o texto do terminal e propõe `criar_nota` ao portão.
@@ -4792,6 +4928,10 @@ class Nucleo:
                     + (" Continuo guardando suas frases; para parar: teia guardar desligado"
                        if self.guardar_pedidos else "") + "\n"
                 )
+            return True
+        pedido_erros = re.fullmatch(r"teia\W+(erros\b.*)", cmd, re.DOTALL)
+        if pedido_erros:
+            self._comando_erros_teia(pedido_erros.group(1))
             return True
         # Frases guardadas para o treino da TEIA: qualquer variação fica no comando local.
         pedido_guardar = re.fullmatch(r"teia\W+((?:guarda\w*|pedidos)\b.*)", cmd, re.DOTALL)

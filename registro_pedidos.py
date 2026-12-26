@@ -1,6 +1,6 @@
 """Pedidos do Flavio guardados no PC para treinar a TEIA (só depois de `teia guardar ligado`).
 
-É o único registro do QUANTUM com texto livre, então as regras são estreitas:
+Só este registro e o `registro_erros_teia.py` guardam texto livre, então as regras são estreitas:
 - nasce DESLIGADO; a escolha fica gravada no próprio arquivo e o QUANTUM avisa ao abrir;
 - só entra o que o Flavio digitou, nunca resposta, fonte, histórico ou erro;
 - fica de fora a frase com o nome salvo do Flavio, contato, número longo, sinal de senha ou chave,
@@ -87,11 +87,12 @@ def _agora():
     return datetime.datetime.now().astimezone().isoformat(timespec="minutes")
 
 
-def _gravar(registros, apagar=False):
+def _gravar(registros, apagar=False, arquivo=None):
     """Única função que escreve: acrescenta linhas ou, com `apagar`, recomeça o arquivo.
 
-    O limite vale para frases; a escolha de ligar ou desligar sempre cabe."""
-    destino = ancorar(ARQUIVO_PEDIDOS)
+    O limite vale para frases; a escolha de ligar ou desligar sempre cabe.
+    `arquivo` é só do `registro_erros_teia.py`, que grava com as mesmas regras."""
+    destino = ancorar(arquivo or ARQUIVO_PEDIDOS)
     dados = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in registros)
     try:
         garantir_pasta(destino)
@@ -111,10 +112,10 @@ def _gravar(registros, apagar=False):
         return FALHOU
 
 
-def _linhas():
+def _linhas(arquivo=None):
     """Lê o arquivo; linha estragada é ignorada."""
     try:
-        with open(ancorar(ARQUIVO_PEDIDOS), "rb") as entrada:
+        with open(ancorar(arquivo or ARQUIVO_PEDIDOS), "rb") as entrada:
             tamanho = entrada.seek(0, os.SEEK_END)
             entrada.seek(max(0, tamanho - 2 * LIMITE_ARQUIVO_BYTES))  # sempre o fim do arquivo
             texto = entrada.read().decode("utf-8", errors="replace")

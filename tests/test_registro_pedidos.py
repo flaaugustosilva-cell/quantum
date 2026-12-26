@@ -99,7 +99,7 @@ class TestRegistro(Base):
         self.assertEqual(rp.pedidos(), [])
 
 
-class TestNucleo(Base):
+class ComNucleo(Base):
     def setUp(self):
         super().setUp()
         os.makedirs(os.path.dirname(main.FACTS_FILE), exist_ok=True)
@@ -115,6 +115,8 @@ class TestNucleo(Base):
         ctx.start()
         self.addCleanup(ctx.stop)
 
+
+class TestNucleo(ComNucleo):
     def textos(self):
         return rp.pedidos()
 

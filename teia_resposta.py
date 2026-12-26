@@ -1,16 +1,17 @@
 """A TEIA responde perguntas sobre as aulas da Universidade, mostrando o trecho e de onde ele veio.
 
-Cópia, sem mudança de lógica, do que foi aprovado nas v131, v132 e v133 da TEIA (`teia/teia1310.py`, `teia/teia1320.py` e
-`teia/teia1330.py`). O QUANTUM não importa a pasta `teia/` (regra da auditoria do código); por isso o código vem copiado, sem a
-parte do treino. O teste `tests/test_teia_resposta.py` confere a cópia em respostas fixas.
+Cópia, sem mudança de lógica, do que foi aprovado nas v131 a v134 da TEIA (`teia/teia1310.py`, `teia/teia1320.py`,
+`teia/teia1330.py` e `teia/teia1340.py`). O QUANTUM não importa a pasta `teia/` (regra da auditoria do
+código); por isso o código vem copiado, sem a parte do treino. O teste `tests/test_teia_resposta.py` confere a cópia em respostas fixas.
 
 O que é só daqui: a classe `Aulas`, que lê os trechos de `teia_aulas.py` (copiados do App) e decide quando falar:
 - pergunta que pede uma definição de um termo que a aula explica: mostra a explicação. Vale para muitos jeitos de perguntar e
   para erros de uma letra; se sobrar uma palavra que não é do jeito de perguntar, não responde;
 - "quem propôs...?" sobre uma ideia que a aula liga a um autor: mostra o trecho do autor;
 - pergunta igual à de uma aula: mostra a resposta da aula;
-- outra pergunta: só fala se ela citar um termo da aula e o trecho achado tiver quase todas as palavras dela. Mostra o trecho
-  inteiro, que é curto. Se não, fica calada e a conversa segue normal.
+- "qual a diferença entre...?": mostra a explicação dos dois termos;
+- outra pergunta: só fala se a chance de o trecho tratar dela bastar e se três palavras do assunto estiverem nele, ou um termo da
+  aula. Mostra o trecho inteiro, que é curto. Se não, fica calada e a conversa segue normal.
 
 Só lê módulos do próprio QUANTUM: não abre arquivo, não grava, não usa rede nem outro modelo. Não escreve texto novo: copia
 o que a aula diz. As frases do Flavio não entram no treino por aqui.
@@ -435,10 +436,150 @@ class Biblioteca:
         return onde, c
 
 
+CHANCE, CHANCE_NOME = .35, .15      # a chance mínima para falar; a segunda, quando ela procura só entre os termos explicados
+ENTRE = re.compile(r'\b(?:diferenca (?:que ha |que existe )?entre|o que (?:separa|distingue|diferencia)|difere|diferencia[rs]?|distingu\w+)\s+'
+                   r'(?:(?:o|a|os|as|um|uma)\s+)?(\w+(?: \w+){0,3}?)\s+(?:e|de|do|da|dum|duma)\s+(?:(?:o|a|os|as|um|uma|de um|de uma)\s+)?(\w+(?: \w+){0,2})\s*$')
+COMO_CHAMA = re.compile(r'\b(?:como|qual)(?: e que)?(?: se)? (?:chama\w*|e o nome)\b|\bqual (?:dess[ae]s|deless?|delas) \w+')
+JEITO = frozenset(raiz(liso(p)) for p in '''
+    explica explicar explique mostra mostre mostrar lembra lembrar quero queria preciso entender saber dizer diz fala falar conta aula aulas
+    caderno unidade trecho exemplo exemplos pergunta agora favor teia quantum realmente mesmo coisa chama chamam nome diferenca voce'''.split())
+QUE = ('porque', 'como', 'quem', 'qual', 'quando', 'onde', 'quanto')
+
+
+def _parente(a, b):
+    """"observar" e "observação": o mesmo começo, comprido o bastante para não ser coincidência."""
+    n = 0
+    while n < min(len(a), len(b)) and a[n] == b[n]:
+        n += 1
+    return a == b or n >= max(5, min(len(a), len(b)) - 2) and n >= .55 * max(len(a), len(b))
+
+
+def _que(q):
+    ps = q.lisas
+    if any(a == 'por' and b in ('que', 'q') for a, b in zip(ps, ps[1:])) or 'porque' in ps:
+        return 'porque'
+    return next((p for p in ps if p in QUE), 'que' if 'que' in ps else 'nada')
+
+
+class Abertas:
+    """v134: perguntas abertas e diferença entre dois termos."""
+
+    def __init__(self, biblioteca, pesos=None, certeza=None):
+        """`biblioteca`: a da v133, já com os textos."""
+        self.b, self.pesos, self.certeza = biblioteca, pesos or {}, certeza or {}
+        self.lidos = {}
+
+    def _lido(self, k):
+        if k not in self.lidos:
+            t = Trecho(self.b.titulos[k] + '. ' + self.b.textos[k][1])
+            self.lidos[k] = t, set(zip(t.raizes, t.raizes[1:]))
+        return self.lidos[k]
+
+    def sinais(self, pergunta):
+        """[(texto, sinais)] dos candidatos, do melhor para o pior pela regra simples."""
+        q, b = Trecho(pergunta), self.b
+        achados = b.simples(pergunta)
+        if not achados:
+            return []
+        qs = self._assunto(q)
+        if not qs:
+            return []
+        aqui = {r: b.raro(r) for r in qs}
+        geral = {r: b.leitor.peso(r) for r in qs}
+        ta, tg = sum(aqui.values()) or 1.0, sum(geral.values()) or 1.0
+        proprio = {r: self._proprio(r) for r in qs}
+        dois = [x for x in zip(q.raizes, q.raizes[1:]) if x[0] not in LISOS or x[1] not in LISOS]
+        que, saida, topo = _que(q), [], achados[0][1]
+        for lugar, (k, nota) in enumerate(achados):
+            t, pares = self._lido(k)
+            tem = [r for r in qs if r in t.conta]
+            falta = [r for r in qs if r not in t.conta]
+            menor = min(len(t.raizes), 400)
+            s = {'nota': nota / ta, 'dif': (nota - topo) / ta, 'primeiro': float(lugar == 0),
+                 'cob': sum(aqui[r] for r in tem) / ta, 'cob_geral': sum(geral[r] for r in tem) / tg,
+                 'tem': min(len(tem), 6) / 6, 'falta_max': max((geral[r] for r in falta), default=0.0) / b.leitor.teto,
+                 'tem_max': max((geral[r] for r in tem), default=0.0) / b.leitor.teto,
+                 'proprio': sum(proprio[r] for r in tem) / 10, 'proprio_max': max((proprio[r] for r in tem), default=0.0) / 5,
+                 'proprio_falta': sum(proprio[r] for r in falta) / 10,
+                 'dois': sum(x in pares for x in dois) / max(1, len(dois)),
+                 'curto': 1 / (1 + menor / 40), 'nomes': len(q.nomes & set(t.conta)) / len(q.nomes) if q.nomes else .5}
+            ns = b.leitor.notas(b.leitor.sinais(q, b.textos[k][1]))
+            s['frase'] = max(ns, default=0.0) / 10
+            saida.append((k, s))
+        melhor = max(s['frase'] for _, s in saida)
+        for _, s in saida:
+            s['frase_dif'] = s['frase'] - melhor
+        return saida
+
+    def _assunto(self, q):
+        """As palavras da pergunta que dizem o assunto: sem "me explica", "eu quero saber", "no caderno"."""
+        return [r for r in dict.fromkeys(q.raizes) if r not in LISOS and r not in JEITO and r not in self.b.moldura and r[0].isalnum()]
+
+    def _proprio(self, r):
+        """Quanto a palavra é destes textos: 0 se aparece neles tanto quanto em qualquer texto; 5 se é muito mais comum neles."""
+        d = len(self.b.onde.get(r, ()))
+        if not d:
+            return 0.0
+        return min(5.0, max(0.0, math.log(d / len(self.b.textos)) + self.b.leitor.peso(r)))
+
+    def _iguais(self, a, b):
+        """Parte das palavras do texto mais curto que também está no outro."""
+        x, y = ({r for r in self._lido(k)[0].conta if r not in LISOS} for k in (a, b))
+        return len(x & y) / max(1, min(len(x), len(y)))
+
+    def nota(self, s):
+        return sum(self.pesos.get(n, 0.0) * x for n, x in s.items())
+
+    def escolher(self, lista, pergunta, iguais=None):
+        """(texto, sinais da certeza) do melhor candidato."""
+        ns = [self.nota(s) for _, s in lista]
+        m = max(range(len(ns)), key=lambda i: (ns[i], -i))
+        # Duas explicações da mesma coisa não disputam: somam.
+        peso = [math.exp(n - ns[m]) for n in ns]
+        parte = sum(p * (i == m or (iguais or self._iguais)(lista[i][0], lista[m][0]) >= .5) for i, p in enumerate(peso)) / sum(peso)
+        k, s = lista[m]
+        q = Trecho(pergunta)
+        n = len(self._assunto(q))
+        c = {x: s[x] for x in ('nota', 'cob', 'cob_geral', 'tem', 'falta_max', 'tem_max', 'dois', 'curto', 'nomes', 'frase', 'proprio', 'proprio_max', 'proprio_falta')}
+        c.update({'parte': parte, 'um': 1.0, 'palavras': min(n, 10) / 10, 'poucas': float(n < 3), 'cob2': s['cob_geral'] ** 2,
+                  'que_' + _que(q): 1.0, 'pergunta': float('?' in pergunta)})
+        return k, c
+
+    def chance(self, c):
+        return 1 / (1 + math.exp(-sum(self.certeza.get(n, 0.0) * x for n, x in c.items())))
+
+    def _termo(self, nome):
+        """O texto que explica o termo, mesmo escrito de outra forma ("observar": Observação), ou None."""
+        ps = [liso(p) for p in re.findall(r'\w+', nome)]
+        achados = []
+        for k, titulo in enumerate(self.b.titulos):
+            ts = [liso(p) for p in re.findall(r'\w+', re.sub(r'\(.*?\)', '', titulo))]
+            if len(ts) == len(ps) and all(map(_parente, ps, ts)):
+                achados.append((ts != ps, k))
+        return min(achados)[1] if achados else None
+
+    def responder(self, pergunta):
+        """[posições dos textos], ou None ("não sei"). São dois textos só na pergunta de diferença."""
+        simples = ' '.join(liso(p) for p in re.findall(r'\w+', pergunta))
+        m = ENTRE.search(simples)
+        if m:
+            dois = [self._termo(x) for x in m.groups()]
+            return dois if None not in dois and dois[0] != dois[1] else None
+        lista = self.sinais(pergunta)
+        minimo = CHANCE
+        if COMO_CHAMA.search(simples):
+            lista, minimo = [x for x in lista if self.b.titulos[x[0]]], CHANCE_NOME
+        if not lista:
+            return None
+        k, c = self.escolher(lista, pergunta)
+        return [k] if self.fala(c, minimo) else None
+
+    def fala(self, c, minimo=CHANCE):
+        """Fala se a chance basta e pelo menos duas palavras do assunto estão no texto."""
+        return c['tem'] > 1.5 / 6 and self.chance(c) >= minimo
+
+
 MAX_PERGUNTA = 300
-# Pergunta que não é definição: só fala se citar um termo da aula, com estes dois mínimos.
-MINIMO = 0.4
-COBERTURA = 0.66
 
 
 def _chave(nome):
@@ -506,6 +647,8 @@ OUTRAS = frozenset('''
     controla controlado controles aparentes epistemico necessario religioso movimenta suspensa validada validado concerto concertos
     expresso contra contas historias estufar melhora
 '''.split())
+QUANTIDADE = re.compile(r'\bquant[oa]s?\b|\bque (?:horas?|idade|dia)\b')
+PESSOAL = re.compile(r'\b(?:eu|me|meus?|minhas?|noss[ao]s?|sua|seu|voces?|amanha|hoje|ontem|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b')
 INTERROGA = frozenset('que q quem qual quais como quando onde quanto quantos quantas porque'.split())
 
 
@@ -552,6 +695,7 @@ class Aulas:
             self._alvos = sorted({p for t in self._termos for p in t if len(p) > 5})
             self._partes = {p for t in self._termos for p in t}
             self._raizes = {raiz(p) for p in (*self._alvos, *MOLDE)}
+            self._abertas = Abertas(b, teia_pesos.ABERTAS, teia_pesos.CERTEZA_ABERTAS)
             self._biblioteca = b
         return self._biblioteca
 
@@ -640,20 +784,6 @@ class Aulas:
                 return self._termos[_nome(AUTOR_DE[conceitos.pop()])], achados
         return None, achados
 
-    def _cobertura(self, pergunta, termos, k):
-        """Fora os termos citados, a parte das palavras de assunto da pergunta que está no trecho.
-
-        Se os termos citados são palavras do dia a dia, é preciso acertar pelo menos duas outras.
-        """
-        b = self._biblioteca
-        texto = Trecho(b.titulos[k] + '. ' + b.textos[k][1]).conta
-        citadas = {raiz(x) for t in termos for p in t for x in (p, p + 's')}
-        raizes = {r for r in _chave(pergunta) if r not in LISOS and r not in b.moldura and r not in PEDIR and r not in citadas}
-        achadas = sum(r in texto for r in raizes)
-        if sum(r in texto for r in raizes - {raiz(p) for p in MOLDE | INTERROGA}) < 2 and all(t[0] in COMUNS for t in termos):
-            return 0.0
-        return achadas / max(1, len(raizes))
-
     def responder(self, pergunta, seguida=False):
         """{'texto', 'titulo', 'unidade'} copiados da aula, ou None (não sei).
 
@@ -670,22 +800,63 @@ class Aulas:
             k, termos = self._ler_pedido(pergunta, seguida)
         if k is not None:
             return self._mostrar(k)
-        palavras = set(map(liso, re.findall(r'\w+', pergunta)))
-        # Sem palavra de pergunta ("Foi o Kuhn que...?", "Correlação prova causalidade?") ela quer um sim ou não: a aula não o diz.
-        if not termos or b.assunto(pergunta) or not INTERROGA & palavras or re.match(r'\W*(?:foi|foram|é|e|era|será|são)\b', pergunta.lower()):
+        simples = ' '.join(map(liso, re.findall(r'\w+', pergunta)))
+        ultima = [p for p in re.split(r'(?<=[?.!])\s+', pergunta) if '?' in p][-1:] or [pergunta]      # pergunta de sim ou não fica com o modelo
+        ultima = re.split(r',\s*', ultima[0])
+        ultima = next((p for p in ultima if INTERROGA & set(_nome(p)[:3])), ultima[0])
+        if NAO_PEDE.search(simples) or not (INTERROGA & set(_nome(ultima)[:3]) or INDIRETA.search(simples)
+                                             or re.search(r'\bmostr\w* .*\b(?:caderno|aula|unidade)\b', simples)):
             return None
-        lista = b.candidatos(pergunta)
-        if not lista:
+        achados = self._abertas.responder(pergunta)
+        if not achados or len(achados) == 1 and not self._basta(pergunta, simples, termos, achados[0]):
             return None
-        (k, _), s = b.escolher(lista)
-        if self._cobertura(pergunta, termos, k) < COBERTURA or b.chance(s) < MINIMO:
-            return None
-        # O trecho precisa falar, por inteiro, dos termos citados; e "quem...?" só vale com o trecho de um autor.
-        texto = ' '.join(_nome(b.titulos[k] + ' ' + b.textos[k][1]))
-        if any(' '.join(t) not in texto for t in termos) or 'quem' in palavras and self._tipos[k] != 'autor':
-            return None
-        return self._mostrar(k)
+        return self._mostrar(*achados)
 
-    def _mostrar(self, k):
-        unidade, texto = self._biblioteca.textos[k]
-        return {'texto': texto, 'titulo': self._biblioteca.titulos[k], 'unidade': unidade}
+    def da_aula(self, pergunta):
+        """Parece pergunta de aula? Serve para anotar o que a TEIA não soube, só se o Flavio deixou.
+
+        Vale citar um termo ou autor que só as aulas usam. Frase sobre a vida dele ("minha", "que horas") não vale; sem isso,
+        bastam dois termos do dia a dia ("hipótese" e "evidência") ou a unidade, o caderno ou a aula.
+        """
+        if not isinstance(pergunta, str) or len(pergunta) > MAX_PERGUNTA:
+            return False
+        simples = ' '.join(map(liso, re.findall(r'\w+', pergunta)))
+        if NAO_PEDE.search(simples) or not ('?' in pergunta or INDIRETA.search(simples) or not INTERROGA.isdisjoint(simples.split()[:3])):
+            return False
+        self._abrir()
+        palavras = set(simples.split())
+        proprios = {t[0] for t in self._termos if len(t) == 1 and t[0] not in COMUNS}
+        if not palavras.isdisjoint(proprios):
+            return True
+        if PESSOAL.search(simples) or QUANTIDADE.search(simples):
+            return False
+        return (len({raiz(p) for p in palavras} & {raiz(p) for p in COMUNS}) > 1
+                or re.search(r'\b(?:no caderno|do caderno|unidade \d|n?a aula(?! d[aeo]s?\b))\b', simples) is not None)
+
+    def _basta(self, pergunta, simples, termos, k):
+        """Mais rigor que na v134, porque aqui quase toda frase é conversa e não pergunta de aula."""
+        a = self._abertas
+        q = Trecho(pergunta)
+        assunto, texto = a._assunto(q), a._lido(k)[0].conta
+        iguais = sum(r in texto for r in assunto)
+        if QUANTIDADE.search(simples) or 'quem' in simples.split() and self._tipos[k] != 'autor':
+            return False
+        if self._biblioteca.assunto(pergunta) and iguais < max(3, len(assunto)):       # "o que é ciência de dados?"
+            return False
+        if any(self._tipos[self._termos[t]] == 'autor' for t in termos):               # "onde nasceu Popper?"
+            citadas = {raiz(p) for t in termos for p in t}
+            outras = [r for r in assunto if r not in citadas]
+            return bool(outras) and sum(r in texto for r in outras) >= .66 * len(outras)
+        if self._tipos[k] == 'resumo' and not any(t[0] not in COMUNS for t in termos):       # resumo de artigo: longo e fácil de coincidir
+            return False
+        return iguais >= 3 or bool(COMO_CHAMA.search(simples)) or any(t[0] not in COMUNS for t in termos)
+
+    def _mostrar(self, *ks):
+        """Um trecho, ou os dois termos de uma pergunta de diferença."""
+        b = self._biblioteca
+        if len(ks) == 1:
+            unidade, texto = b.textos[ks[0]]
+            return {'texto': texto, 'titulo': b.titulos[ks[0]], 'unidade': unidade}
+        unidades = sorted({b.textos[k][0] for k in ks} - {''})
+        return {'texto': '\n'.join(f'{b.titulos[k]}: {b.textos[k][1]}' for k in ks),
+                'titulo': ' e '.join(b.titulos[k] for k in ks), 'unidade': ' e '.join(unidades)}

@@ -59,6 +59,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   estreita da R4 em `auditoria_codigo.py` e esta seção também seguem a revisão independente;
 - `registro_pedidos.py` e `tests/test_registro_pedidos.py` (texto digitado, para o treino da TEIA: opção do Flavio, filtro e
   destino fixo); os pontos `_guardar_pedido_teia` e `_comando_pedidos_teia` no `main.py` também seguem a revisão independente;
+- `registro_erros_teia.py` e `tests/test_registro_erros_teia.py` (perguntas de aula que a TEIA errou ou não soube: permissão do Flavio e
+  destino fixo); os pontos `NAO_ERA_ISSO`, `_responder_com_as_aulas`, `_anotar_se_for_da_aula`, `_anotar_erro_teia`, `_convidar_erros`, `_responder_convite_erros`, `_escolher_erros` e `_comando_erros_teia`
+  no `main.py` e `Aulas.da_aula` no `teia_resposta.py` seguem a mesma regra;
 - `papeis_conversa.py` e `tests/test_item16_papeis.py` (tarefa 16: o que do chat local vai em "system" e o que vai nos turnos; pôr texto do
   usuário, do histórico ou de fora em "system" é enfraquecer a proteção); `OLLAMA_MODELOS_COM_PAPEIS` e `OllamaProvider._mensagens` no
   `ai_engine.py` seguem a mesma regra de revisão;

@@ -790,11 +790,17 @@ class TestCodigoDoSempre(unittest.TestCase):
 
         visitar(arvore)
         # o botão Enviar e o Enter; P10: "Ver a tela" entrega só o texto fixo "tela"
-        self.assertEqual(donos["enviar"], {"enviar", "pedir_tela"})
+        # 26/12/2026: `pedir_ao_quantum` serve ao Enviar e ao clique num item do menu, e a mais ninguém.
+        self.assertEqual(donos["enviar"], {"pedir_ao_quantum", "pedir_tela"})
+        chamam = {f.name for f in ast.walk(arvore) if isinstance(f, ast.FunctionDef) and f.name != "abrir_janela"
+                  and any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                          and n.func.id == "pedir_ao_quantum" for n in ast.walk(f))}
+        self.assertEqual(chamam, {"enviar", "escolher_item", "confirmar_item"})
         self.assertEqual(donos["parar"], {"parar"})
         # Fechar, X, prazo e Parar só entregam RECUSA.
         for nome in ("recusar_pendente", "encerrar"):
-            self.assertTrue(donos.get(nome, set()) <= {"pedir_fechar", "fechar", "tratar"}, nome)
+            self.assertTrue(donos.get(nome, set()) <= {"pedir_fechar", "fechar", "tratar",
+                                                              "responder_com_botao"}, nome)  # "Desistir da nota": só recusa
 
     def test_o_x_minimiza_e_so_o_sair_encerra(self):
         fonte = ler_fonte(janela)

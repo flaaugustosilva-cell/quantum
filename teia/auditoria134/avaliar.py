@@ -10,7 +10,7 @@ import time
 
 import pyarrow.parquet as pq
 
-import dados
+import fontes
 from comum import AQUI, Abertas, biblioteca, medir, montar
 
 P = json.loads((AQUI / 'pesos.json').read_text())
@@ -24,7 +24,7 @@ def parte(x):
 def buscas():
     """Quati: perguntas de brasileiros, com cerca de 100 páginas da internet para cada uma e a nota que pessoas ou juízes deram."""
     def ler(n):
-        return pq.read_table(dados.DADOS / 'quati' / f'{n}.parquet').to_pylist()
+        return pq.read_table(fontes.DADOS / 'quati' / f'{n}.parquet').to_pylist()
     textos = {x['_id']: x['text'] for x in ler('corpus')}
     notas = {(x['query-id'], x['corpus-id']): x['score'] for x in ler('qrels')}
     perguntas = {x['_id']: x['text'] for x in ler('queries')}
@@ -68,7 +68,7 @@ def conversa():
 
 
 if __name__ == '__main__':
-    for nome, casos in (('contos', [x for x in dados.contos('test') if x[3] in ABERTAS]), ('frases', dados.squad_curto(parte='validation'))):
+    for nome, casos in (('contos', [x for x in fontes.contos('test') if x[3] in ABERTAS]), ('frases', fontes.squad_curto(parte='validation'))):
         with Pool(4) as p:
             c = sum(p.map(parte, montar(casos, 200, 134, 40)), Counter())
         print(nome, dict(sorted(c.items())), flush=True)

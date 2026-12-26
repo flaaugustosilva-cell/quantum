@@ -276,8 +276,8 @@ def _atender(terminal, caixa):
     try:
         terminal.laco()
     finally:
-        guardiao.parar()
-        terminal.escrever("Guardião encerrado.")
+        if guardiao.parar():
+            terminal.escrever("Guardião encerrado.")
     return 0
 
 

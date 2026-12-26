@@ -124,6 +124,72 @@ class BaseServidor(unittest.TestCase):
             return [json.loads(l) for l in f if l.strip()]
 
 
+class TestParadaTerminaDeGravar(BaseServidor):
+    """26/12/2026: `parar` voltava com fios ainda gravando na auditoria, depois de `guardiao_fim`."""
+
+    def conferir_fim(self):
+        self.assertEqual(self.eventos()[-1]["tipo"], "guardiao_fim")
+        self.assertEqual([f for f in self.guardiao._fios if f.is_alive()], [])
+
+    def test_espera_a_desconexao_ser_gravada(self):
+        g = self.subir()
+        original = g.auditoria.registrar
+        entrou = threading.Event()
+
+        def lento(tipo, dados=None):
+            if tipo == "desconexao":
+                entrou.set()
+                time.sleep(0.4)
+            return original(tipo, dados)
+        g.auditoria.registrar = lento
+        ag = self.agente()
+        ag.ola()
+        ag.fechar()
+        self.assertTrue(entrou.wait(5))
+        self.assertTrue(g.parar())
+        self.assertIn("desconexao", [e["tipo"] for e in self.eventos()])
+        self.conferir_fim()
+
+    def test_agente_ligado_e_parado_nao_segura_a_parada(self):
+        g = self.subir()
+        ag = self.agente()
+        self.addCleanup(ag.fechar)
+        ag.ola()
+        inicio = time.monotonic()
+        self.assertTrue(g.parar())
+        self.assertLess(time.monotonic() - inicio, S.TEMPO_PARADA_S)
+        self.conferir_fim()
+
+    def test_conexao_calada_nao_segura_a_parada_nem_conta_como_recusa(self):
+        g = self.subir()
+        muda = connection.Client(self.endereco, family=FAMILIA)
+        self.addCleanup(muda.close)
+        self.assertTrue(self.esperar(lambda: g._fios))
+        self.assertTrue(g.parar())
+        self.assertNotIn("autenticacao_recusada", [e["tipo"] for e in self.eventos()])
+        self.conferir_fim()
+
+    def test_acao_demorada_nao_e_cortada_nem_anunciada_como_fim(self):
+        self.liberar.clear()
+        g = self.subir()
+        ag = self.agente()
+        self.addCleanup(ag.fechar)
+        ag.ola()
+        ag.propor(P.novo_id())
+        self.assertTrue(self.comecou.wait(5))
+        self.assertFalse(g.parar())
+        self.assertTrue(self.cancelamentos[0].is_set())
+        self.assertNotIn("guardiao_fim", [e["tipo"] for e in self.eventos()])
+        self.assertTrue(any("ainda não terminou" in a for a in self.avisos))
+        self.liberar.set()
+        self.assertTrue(g.parar())
+        tipos = [e["tipo"] for e in self.eventos()]
+        self.assertLess(tipos.index("resultado"), tipos.index("guardiao_fim"))
+        self.conferir_fim()
+        with self.assertRaises(RuntimeError):
+            g._novo_fio("teste", lambda: None)
+
+
 class TestConexao(BaseServidor):
     def test_ola_pronto_e_execucao(self):
         self.subir()

@@ -1,26 +1,17 @@
-# Contexto ativo
+# Contexto ativo do Quantum
 
-Resumo de [`ESTADO_ATUAL.json`](ESTADO_ATUAL.json), que é a fonte. Se os dois divergirem, vale o JSON e este resumo é refeito.
+Resumo de [ESTADO_ATUAL.json](ESTADO_ATUAL.json), fonte da retomada em 2026-12-26.
 
-- **Atualizado em:** 2026-12-22.
-- **Onde estamos:** QUANTUM, TEIA e App estão num repositório só, no ramo `claude/repositorio-unico` (`ae28234`), com CI verde.
-  A `main` está em `1ad5a79` e ainda não tem a TEIA.
-- **O que trava a junção:** a frase do Flavio no verificador, no PC dele. Ninguém mexe na `main` nem nos ramos congelados até lá.
-- **Feito:** M0; M1 com ressalvas (guardião 02.0 a 02.4 na `main`); consulta às aulas publicada no App.
-- **TEIA:** empatou com regras simples no piloto de ondas (33 de 36). Da v101 à v107, só em dados sintéticos: v101, v102, v104 e v105 aprovadas; v103, v106 e v107 negativas. O QUANTUM ainda não a usa.
-- **Integração, 1ª leva:** ramo `claude/project-thread-t30e94` (PR 6), congelado em `d4aca58`, com CI verde. Contém `ae28234`: uma frase só, a de `d4aca58`, cobre tudo.
-- **Integração, 2ª leva:** ramo `claude/integracao-segunda-leva`, sobre `d4aca58`: correções 22b a 22f e a limpeza de PDF no `ler`. Muda o guardião. A lista está no JSON.
-- **Reunião:** ramo `claude/project-thread-5vzqel`, sobre a 2ª leva congelada (`c779124`): PRs 16 a 21 e a TEIA até a v107. Uma frase só libera tudo. A `c779124` fica de reserva.
-  Juntar não publica o App, não atualiza a ponte e não instala o app do Android.
-- **Auditoria de marco nº 2:** `docs/auditoria_marco_2.md`. Nenhum achado crítico, 1 alto a confirmar no Windows. Falta programar só a 22g, com desenho pronto, à espera do sim do Flavio.
-  Nenhuma ferramenta nova que altere o sistema até lá.
-- **Não fazer sem o Flavio:** v108 da TEIA, tarefas de parada, publicar no App público, tocar em dados pessoais.
-- **Próxima ação:** o Flavio testar e confirmar no PC o ramo da reunião.
+- **Base conferida** · `main` em `431d050`, Quantum 2.0.0 para PC, sem aprovação por digital. O repositório já reúne sistema, pesquisa e app. As instruções de juntar as levas de 22/12 são históricas.
+- **Organização** · [Quantum é o projeto, MLT é o modelo antes chamado Teia e Universidade Pessoal e Idiomas é o método](../plano/QUANTUM-MLT.md). O [Plano Mestre v6](../plano/INDICE_V6.json) permanece como referência.
+- **Estudo** · [Plano humano](../plano/PLANO-HUMANO.md) a partir de M01.U03. A primeira sessão usa o [piloto de ondas](evidencias/PROTOCOLO_PILOTO_ONDAS_M2.md). Regras simples e Teia v100 acertaram 33 dos 36 casos cada.
+- **MLT** · O PC tem um [leitor opcional para sugestões](../../teia_sugestao.py). A [v134](../../teia/auditoria134/RELATORIO.md) é pesquisa de respostas com fonte. A fase no registro da Era II indica v134 encerrada, embora o campo de versão ainda indique 133.
+- **Limites** · A tarefa documental não ativa coleta, treinamento, integração de aparelhos, acesso ao sistema ou autoalteração. Publicação do app, implantação da ponte e testes em aparelhos reais são verificações separadas.
 
 ## Como retomar
-1. `git fetch origin` e comparar `main` e `claude/repositorio-unico` com os commits do JSON. Se mudaram, conferir o que entrou antes de escrever.
-   Em clone raso, rodar `git fetch --unshallow` antes: sem isso, ramos já juntados parecem estar fora.
-2. Ler a linha da tarefa no `BACKLOG.md` e só as seções do plano que ela usa (`docs/plano/INDICE_V6.json`).
-3. Ao terminar, atualizar o JSON e este resumo no mesmo commit. `tests/test_estado_atual.py` confere os dois.
 
-Evidências do M0 ao M2: [`evidencias/LEIA-ME.md`](evidencias/LEIA-ME.md).
+1. Compare a base atual com `431d050`. Confira as mudanças posteriores antes de agir.
+2. Para estudar, use a primeira hora do plano. Para desenvolvimento, confira as medições da tarefa 1 do [backlog](../../BACKLOG.md). Preserve as autorizações e os limites do guardião.
+3. Mantenha o JSON e o resumo juntos. Verifique com `python -m unittest tests.test_estado_atual`.
+
+[Evidências históricas do M0 ao M2](evidencias/LEIA-ME.md) · [Histórico das entregas](../../HISTORICO.md)

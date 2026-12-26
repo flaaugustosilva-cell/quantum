@@ -11,6 +11,9 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 **Estado do projeto** (commits, testes, pendências e próxima ação): [`docs/estado/ESTADO_ATUAL.json`](docs/estado/ESTADO_ATUAL.json);
 resumo em [`docs/estado/CONTEXTO_ATIVO.md`](docs/estado/CONTEXTO_ATIVO.md). Leia o resumo ao retomar.
 
+[Visão do Quantum e do MLT (Teia)](docs/plano/QUANTUM-MLT.md) · [Plano humano de raciocínio crítico e idiomas](docs/plano/PLANO-HUMANO.md).
+Os objetivos de pesquisa não mudam a ordem nem as autorizações de execução.
+
 ## Ordem única de trabalho (nova, 14/11/2026; origem: revisão geral de 11/11/2026, seção 8)
 
 **Regras da ordem (decisão D3, 12/10, mantidas):**

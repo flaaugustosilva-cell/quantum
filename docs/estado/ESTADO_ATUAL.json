@@ -1,75 +1,21 @@
 {
  "schema": 2,
- "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
- "atualizado_em": "2026-12-22",
- "substitui": "ESTADO_ATUAL.json e CONTEXTO_ATIVO.md do ramo claude/integracao-m2 (867d27d), parados em 21/12/2026",
- "tarefa": "reuniao-dos-prs-pendentes",
+ "projeto": "Quantum · IA pessoal, MLT (Teia) e método Universidade Pessoal e Idiomas",
+ "atualizado_em": "2026-12-26",
+ "substitui": "Retomada de 22/12/2026. Os detalhes das levas e os resultados anteriores permanecem no histórico do Git em 431d050.",
+ "tarefa": "organizar a visão do Quantum e o plano humano de aprendizagem",
  "codigo_avaliado": {
-  "ramo": "claude/repositorio-unico",
-  "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
-  "contem_main": "1ad5a79897c4afa30419707ab36045ef8fc1f344",
-  "nota": "Este arquivo não traz o hash do próprio commit."
+  "ramo": "main",
+  "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
+  "nota": "Base de código da revisão documental. Sem validação em aparelhos reais."
  },
  "main": {
-  "commit": "1ad5a79897c4afa30419707ab36045ef8fc1f344",
-  "ci": "verde"
+  "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
+  "ci": "não verificado para esta base"
  },
  "unificacao": {
-  "estado": "pronta, fora da main",
-  "falta": "o Flavio rodar o verificador no PC sobre d4aca58, que contém a unificação, e digitar a frase: CONFIRMO ARQUIVOS QUE GOVERNAM d4aca58",
-  "depois": "juntar na main, atualizar a pasta C:\\Users\\flavi\\QUANTUM e a cópia no Drive, sem chaves nem dados pessoais"
- },
- "integracao": {
-  "ramo": "claude/project-thread-t30e94",
-  "pr": 6,
-  "commit": "d4aca585a0d8689268ad5182bf6bec0bbac1dc5b",
-  "estado": "congelada, com CI verde; espera o verificador do Flavio, fora da main; contém ae28234",
-  "inclui": [
-   "checkpoint único",
-   "18 busca na biblioteca (b05bccd)",
-   "17 calculadora (PR 7, 109ed4a)",
-   "16 medição do prompt com papéis (7fcda92)",
-   "22 auditoria de marco nº 2 (c16cd26)",
-   "22a agir mais firme (PR 11, ff0acbf)",
-   "TEIA v101 (52f4bab)",
-   "leveza (PR 9, 8e662fc)",
-   "dependências e licenças (PR 8, f793ee3)",
-   "App: resumo do dia (PR 5, 9540edd)",
-   "App: sincronização sem repetição (PR 10, 641f958)",
-   "App: pendências da M01.U01 (2146b55)",
-   "desenhos das tarefas 11, 14 e 21 (PR 12, e9efc85)"
-  ],
-  "testes_locais": "QUANTUM 3571 ok (24 pulados); App 181 ok; ponte 62 ok; TEIA 299, com 6 pulados sem GCC",
-  "ci": "verde nos 5 jobs de d4aca58"
- },
- "segunda_leva": {
-  "ramo": "claude/integracao-segunda-leva",
-  "base": "claude/project-thread-t30e94 em d4aca58",
-  "estado": "pronta para depois da primeira, fora da main",
-  "inclui": [
-   "22b parte 1, 22c, 22e e 22f (PR 13, d177bdc)",
-   "22b parte 2 e 22d (PR 15, 8af673b)",
-   "tarefa 11 parte A, limpeza do PDF no ler (PR 12, 4a08944)"
-  ],
-  "testes_locais": "QUANTUM 3625 ok (24 pulados); App, ponte e TEIA idênticos a d4aca58",
-  "ci": "ver o PR deste ramo",
-  "no_pc": "muda o guardião: rodar ferramentas\\preparar-conta-guardiao.ps1 depois de juntar"
- },
- "reuniao": {
-  "ramo": "claude/project-thread-5vzqel",
-  "base": "claude/integracao-segunda-leva em c779124, que contém d4aca58",
-  "estado": "pronta, fora da main; uma frase só, a do último commit deste ramo, libera tudo. c779124 continua congelada como reserva",
-  "inclui": [
-   "ícone único no PC (PR 19)",
-   "assistente do Android 0.1 (PR 18)",
-   "App: conversa livre, QUANTUM na frente e novo visual (PRs 16, 20 e 21)",
-   "App sem internet e acessível (PR 17)",
-   "M01.U01 revisada (f151bec)",
-   "TEIA v102 a v107 (69485c9)"
-  ],
-  "no_pc": "em relação a c779124, só mudam no PC a lista de pastas da auditoria do código e os dois arquivos do ícone único",
-  "nao_publica": "juntar não publica o App, não atualiza a ponte (Deploy à parte) nem instala o app do Android",
-  "testes": "QUANTUM 3630 ok (24 pulados na nuvem); App 214 ok; ponte 67 ok; TEIA 342 ok. No Windows do GitHub passaram a suíte, o verificador até a frase, a conta do guardião e o ícone único"
+  "estado": "incorporada à main",
+  "origem": "ae28234 e d4aca58 são ancestrais de 431d050. Integração do código não comprova publicação do app, instalação ou atualização da ponte."
  },
  "componentes": {
   "quantum": {
@@ -81,86 +27,60 @@
    "marco_v100": "5609403a9ad63ab00f7fb1bdf6fa462775c10402",
    "planejamento": "c74833b7e3779ea9b289b233d5fc3e7fa8a291d9",
    "checkpoint_proprio": "teia/ESTADO_ATUAL.json (marco congelado; não editar)",
-   "era_ii": "teia/ESTADO_ERA_II.json (v107)"
+   "era_ii": "teia/ESTADO_ERA_II.json",
+   "nome": "MLT",
+   "nota": "O campo versao_concluida indica 133, mas fase e relatório registram v134 encerrada. Ver teia/auditoria134/RELATORIO.md. Leitor opcional do PC em teia_sugestao.py, sem importar teia/."
   },
   "app": {
    "pasta": "universidade/",
-   "publico_main": "baaf598763a68f2ceb9a9f3c2d8b4e3f7a70791f",
-   "nota": "M01.U01 piloto v2 está na main privada e ainda não foi publicada; pendentes em universidade/ESPELHO.json"
+   "nota": "Publicação não conferida nesta tarefa. Consultar universidade/ESPELHO.json antes de exportar.",
+   "metodo": "Universidade Pessoal e Idiomas",
+   "ultimo_publico_registrado_em_22_12": "baaf598763a68f2ceb9a9f3c2d8b4e3f7a70791f"
   }
  },
  "plano": {
   "versao": "6.0",
   "sha256": "f089058cc7ba0d633ff4360da07c49ca0976ec45814e5dea2ed0243371a21f07",
   "indice": "docs/plano/INDICE_V6.json",
-  "texto": "docs/plano/plano-mestre-v6.txt"
+  "texto": "docs/plano/plano-mestre-v6.txt",
+  "visao": "docs/plano/QUANTUM-MLT.md",
+  "humano": "docs/plano/PLANO-HUMANO.md",
+  "retomada": "M01.U03"
  },
  "marcos": {
   "M0": "concluído, com lacunas registradas no relatório",
-  "M1": "concluído com ressalvas: 02.0 a 02.4 na main; roteiro do guardião isolado e primeiro teste do agir passaram segundo o Flavio; falta cópia do backup fora do PC; auditoria de marco nº 2 feita e 22a corrigida no ramo de integração; 22b a 22f na segunda leva, sem teste no Windows; 22g só com desenho",
+  "M1": "Guardião 02.0 a 02.4 integrado. Botões 22h e correções 22j no histórico. Conferir no Windows. A versão 2.0.0 do PC não inclui aprovação por digital.",
   "M2": "parcial: consulta às aulas publicada no App; faltam a aula de ondas (M03.U08) auditada pelo Flavio, o uso offline conferido em celular real e o contrato autenticado",
-  "M3": "em curso: v101 a v107 da TEIA, só em dados sintéticos; v101, v102, v104 e v105 aprovadas, v103, v106 e v107 negativas; a v108 exige autorização própria do Flavio",
+  "M3": "MLT em pesquisa. Resultados até a v134. Não há autorização implícita para novo ciclo.",
   "M4": "não iniciado como marco",
   "M5": "parcial, por pacotes feitos antes do plano: P5 a P8 e P10 a P12 estão na main",
   "M6": "não iniciado",
   "M7": "não iniciado"
  },
  "testes": {
-  "quantum": {
-   "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
-   "resultado": "3441 ok, 24 pulados",
-   "onde": "CI, Linux, Python 3.14"
-  },
-  "app": {
-   "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
-   "resultado": "162 ok, unidade e navegador",
-   "onde": "CI"
-  },
-  "ponte": {
-   "commit": "ae28234d1ec5d249da22c17a8d9ff9dd6e5e4cec",
-   "resultado": "62 ok",
-   "onde": "CI"
-  },
-  "teia": {
-   "commit": "35c73cabe975ebf8712f198a4988f0f4f00c5e9c",
-   "resultado": "286 ok, 0 pulados",
-   "onde": "CI, com GCC; a pasta teia/ é idêntica em ae28234"
-  },
   "piloto_ondas": {
    "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
    "resultado": "regras 33/36, com TEIA 33/36, busca 0/36: a TEIA não mostrou ganho",
    "onde": "PC; dados em docs/estado/evidencias/ondas/"
   },
-  "nao_testado": [
-   "agir da 22a no Windows",
-   "busca na biblioteca: tempo no PC",
-   "medição de leveza no PC",
-   "repositório único no Windows",
-   "App offline em celular real",
-   "leitor de tela",
-   "segunda leva inteira no Windows",
-   "ler num PDF real no PC"
-  ]
+  "nota": "Teste histórico da v100. Os resultados das suítes anteriores estão associados aos commits no registro de 22/12. Para a revisão documental, ver HISTORICO.md.",
+  "quantum": {
+   "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
+   "resultado": "3.830 aprovados e 33 pulados em 3.863 testes",
+   "onde": "Linux, Python 3.14.10, na revisão documental sobre esta base"
+  }
  },
  "em_andamento": {
-  "nota": "Retrato de 22/12/2026. Nada das levas nem da reunião está na main.",
+  "nota": "Planos de estudo e de produto documentados. Sem mudança de comportamento ou publicação.",
   "frentes": [
-   "nenhuma tarefa de código aberta na nuvem sem depender do Flavio; ver BACKLOG.md"
+   "Retomada humana em M01.U03, conforme universidade/conteudo/situacao.js.",
+   "Tarefas de engenharia e medições em BACKLOG.md."
   ]
  },
  "so_com_o_flavio": [
-  "testar e digitar a frase do verificador no ramo da reunião (contém as duas levas)",
-  "teste do agir no Windows (22a)",
-  "medições no PC: tarefas 1, 8, 9, 15 (via A) e 16",
-  "tarefas de parada: 7, 10, 13, 15 (via B), 20, 21 e 22g",
-  "autorização da v108 da TEIA",
-  "aula de ondas M03.U08",
-  "publicar a M01.U01 no repositório público",
-  "cópia do backup num pen drive; ele contém chaves e nunca vai para a nuvem",
-  "decidir o A1 da auditoria (aprovação do guardião fora do alcance do teclado; desenho na 22g) e fazer os testes dela no Windows",
-  "Deploy do ponte/worker.js na Cloudflare, depois de juntar (tom da conversa livre)",
-  "testar no celular o assistente do Android 0.1 e o App sem internet, com TalkBack",
-  "sim para publicar o App sem internet (PR 17)"
+  "Conferir no PC a interface, o guardião e as medições pendentes da tarefa 1.",
+  "Conferir o uso offline em aparelho real, a restauração das cópias e a aula M03.U08.",
+  "Autorizar tarefas de parada, pesquisa adicional do MLT e publicações separadamente."
  ],
  "limites": [
   "Não ler nem listar dados/, biblioteca/, notas/, dados_guardiao/ ou .env",
@@ -169,9 +89,5 @@
   "Juntar só com o CI do commit verde",
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
- "abertos_no_github": [
-  "quantum PR 2: os commits já estão na main; pode ser fechado",
-  "QUANTUM-Teia-Cognitiva PRs 1 e 2: do repositório antigo, sem mudanças novas"
- ],
- "proxima_acao": "Flavio testar e confirmar no PC o ramo da reunião, com uma frase só. Se algo do que é novo nele falhar, a reserva é c779124."
+ "proxima_acao": "Estudo: fazer a primeira sessão de M01.U03. Desenvolvimento: conferir a tarefa 1 do BACKLOG.md e as evidências disponíveis antes de retomar as medições."
 }

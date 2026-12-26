@@ -12,10 +12,10 @@
   "escopo": "treinar sozinha com português natural: textos públicos de licença livre, só em teia/, nada no QUANTUM nem no main",
   "limite": "até dois candidatos por versão; para se duas versões seguidas falharem"
  },
- "versao_concluida": 132,
+ "versao_concluida": 133,
  "proxima_versao": null,
- "fase": "lote v131 e v132 encerrado",
- "status": "v131 e v132 (26/12/2026, responder com o texto e a fonte) aprovadas na 1ª tentativa; v121 já no QUANTUM; pedidos (v127, v128) e aulas (v129, v130) negativas",
+ "fase": "v133 encerrada",
+ "status": "v131, v132 e v133 aprovadas (26/12/2026, responder com o texto e a fonte); pedidos (v127, v128) e aulas (v129, v130) negativas",
  "candidatos_usados": 1,
  "protocolo": {
   "caminho": "auditoria121/PROTOCOLO.md",
@@ -31,8 +31,8 @@
  "testes_nativos_aprovados": 473,
  "testes_python_aprovados": 467,
  "testes_python_ignorados": 6,
- "ultimo_relatorio": "auditoria132/RELATORIO.md",
- "proxima_acao": "esperar a escolha do Flavio: v133 (perguntas de aula) e ligação da resposta com fonte no QUANTUM",
+ "ultimo_relatorio": "auditoria133/RELATORIO.md",
+ "proxima_acao": "ligar a resposta com fonte no QUANTUM, em ramo próprio (autorizado no cartão de 26/12/2026; juntar pede teste no PC e a frase)",
  "marco_anterior": "ESTADO_ATUAL.json (v100, congelado)",
  "versoes_anteriores": {
   "101": {
@@ -454,6 +454,25 @@
    "candidatos_usados": 1,
    "portao_cientifico": "aprovada: 62,2% contra 54,1%; 85,4% certas no modo cuidadoso",
    "ultimo_relatorio": "auditoria132/RELATORIO.md"
+  },
+  "133": {
+   "autorizacao": {
+    "por": "Flavio",
+    "data": "2026-12-26T02:54:26Z",
+    "texto": "Melhorar e depois preparar a ligação (cartão de decisão)"
+   },
+   "protocolo": {
+    "caminho": "auditoria133/PROTOCOLO.md",
+    "commit": "1cd4095"
+   },
+   "candidato": {
+    "caminho": "teia1330.py",
+    "commit": "1cd4095",
+    "sha256": "69ffd01da2ab538077833822e2cf314bf3a6594534ebf4e53471d9a7ea61750d"
+   },
+   "candidatos_usados": 2,
+   "portao_cientifico": "aprovada na 2ª tentativa: definições 92,8% (v132 47,4%), aulas 67 de 79",
+   "ultimo_relatorio": "auditoria133/RELATORIO.md"
   }
  },
  "resultados_negativos_seguidos": 0,

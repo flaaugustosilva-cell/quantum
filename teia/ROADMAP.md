@@ -156,3 +156,4 @@ Só `teia/`, textos públicos de licença livre, nada no QUANTUM nem no main. Pa
 - v132: aprovada; acha também o texto certo entre 2 mil (62,2%, regra simples 54,1%); quando responde com segurança, acerta 85,4%. [Relatório](auditoria132/RELATORIO.md).
 
 **Lote encerrado em 26/12/2026** com as duas aprovadas na 1ª tentativa. Para continuar: perguntas "o que é...?" sobre aulas e a ligação na conversa do QUANTUM. As duas coisas pedem nova autorização.
+- v133 (cartão de 26/12/2026): aprovada na 2ª tentativa; responde "o que é...?" (92,8%, v132 47,4%) e acha 67 de 79 termos das aulas, mas só com segurança em 29. [Relatório](auditoria133/RELATORIO.md).

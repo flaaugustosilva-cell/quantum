@@ -24,8 +24,8 @@ public final class Interprete {
     private static final String NUM = "(\\d{1,4}|(?:(?:vinte|trinta|quarenta|cinquenta) e (?:uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)|"
             + String.join("|", NUMEROS.keySet()) + ")\\b)";
 
-    private static final String CORTESIA = "^(?:(?:ei|oi|ola|ok|por favor|quantum|voce pode|pode|poderia|quero que voce)[ ,]+)+";
-    static final String GENTILEZA = "(?:(?:ei|oi|olá|ola|ok|por favor|quantum|você pode|voce pode|pode|poderia|quero que você|quero que voce)[\\s,]+)*";
+    private static final String CORTESIA = "^(?:(?:agora|entao|ei|oi|ola|ok|por favor|quantum|voce pode|pode|poderia|quero que voce)[ ,]+)+";
+    static final String GENTILEZA = "(?:(?:agora|ent[aã]o|ei|oi|olá|ola|ok|por favor|quantum|você pode|voce pode|pode|poderia|quero que você|quero que voce)[\\s,]+)*";
     private static final Pattern DURACAO = Pattern.compile("\\b" + NUM + " ?(horas?|h|minutos?|min|segundos?|s)\\b( e meia)?");
     private static final Pattern HORA = Pattern.compile(
             "\\b(?:(?:as|para as|pras|a) )?(meio dia|meia noite|(?:(?:as|a|pras) )" + NUM + "|\\d{1,2}(?=(?: ?h|:| e meia| horas| da (?:manha|tarde|noite))))"

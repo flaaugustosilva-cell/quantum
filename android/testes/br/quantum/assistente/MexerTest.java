@@ -412,6 +412,30 @@ public class MexerTest {
         assertNull("o aviso de feito sai logo", cartao());
     }
 
+    @Test public void outrosJeitosDePedir() {
+        String busca = "youtube: [Escrever «física quântica» no campo «Pesquisar», Apertar a tecla de confirmar do teclado]", escreve = "youtube: [Escrever «física quântica»]";
+        for (String f : new String[] {"agora abra o YouTube e pesquise física quântica", "abra no YouTube e pesquise física quântica", "abra o YouTube pesquise física quântica", "entre no YouTube e procure física quântica",
+                "vai no YouTube e pesquisa física quântica", "pesquise física quântica no YouTube", "então pesquisar por física quântica no YouTube."}) assertEquals(f, busca, passos(f).replace("YouTube", "youtube"));
+        for (String f : new String[] {"agora abra no YouTube e digite física quântica", "Agora, abra o YouTube e digite física quântica", "digite física quântica no YouTube"}) assertEquals(f, escreve, passos(f).replace("YouTube", "youtube"));
+        String[][] outros = {{"pesquise hotéis na Bahia", "PESQUISA"}, {"pesquisar previsão do tempo", "PESQUISA"}, {"agora abra o YouTube", "ABRIR_APP"}, {"vá com calma", "PERGUNTA"}, {"agora me explica física quântica", "PERGUNTA"}, {"pesquise o que é netflix", "PESQUISA"}};
+        for (String[] x : outros) assertEquals(x[0], x[1], Interprete.entender(x[0]).tipo.name());
+    }
+
+    @Test public void digitarSemDizerOndeAbreAPesquisaSoNoComeco() {
+        AccessibilityNodeInfo lupa = no(null, true), ana = no("Ana", true);
+        lupa.setContentDescription("Pesquisar");
+        tela(no(null, false, lupa, ana));
+        comecar("digite física quântica");
+        passar(3000);
+        assertTrue(texto(), texto().startsWith("Tocar em «Pesquisar»?") && texto().contains("passo 1 de 2"));
+        assertTrue(feito(lupa).isEmpty());
+        comecar("toque em Ana e digite oi");
+        passar(1300);
+        fazer();
+        passar(9500);
+        assertTrue("a conversa não abriu: não vai para a pesquisa. " + texto(), texto().startsWith("Parei") && feito(lupa).isEmpty());
+    }
+
     @Test public void cartaoNaoCobreOCampoNemOTeclado() {
         AccessibilityNodeInfo campo = campo("Pesquisar"), sugestao = no("Física", true);
         campo.setBoundsInScreen(new Rect(0, 20, 300, 60));

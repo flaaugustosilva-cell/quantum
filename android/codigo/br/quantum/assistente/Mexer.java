@@ -71,8 +71,11 @@ final class Mexer {
     private static final List<String> BUSCAS = List.of("pesquisar", "pesquisa", "buscar", "busca", "procurar", "search");
     private static final String APP = "(?:(?:o\\s+|a\\s+)?(?:app|aplicativo)\\s+(?:d[oea]\\s+)?|o\\s+|a\\s+)?";
     private static final Pattern NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "(?:(?:no|na|dentro\\s+d[oa])\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?(\\S.{0,40}?)(?:\\s*[,:]\\s*|\\s+)"
-            + "|(?:abra|abrir|abre)\\s+" + APP + "(\\S.{0,40}?)(?:\\s*,\\s*(?:e\\s+)?|\\s+e\\s+)(?:depois\\s+|l[aá]\\s+)?)((?:" + INICIO + "|" + PESQUISE + ").*)$", Pattern.DOTALL);
+            + "|(?:abra|abrir|abre|entre|entrar|entra|v[aá]|vai|ir)\\s+(?:(?:em|no|na|ao|(?:para|pra)\\s+[oa]|pro)\\s+)?" + APP + "(\\S.{0,40}?)(?:\\s*,\\s*(?:e\\s+)?|\\s+e\\s+|\\s+(?=(?:pesquise|procure|busque|digite|escreva)\\s))(?:(?:depois|a[ií]|l[aá])\\s+)?)((?:" + INICIO + "|" + PESQUISE + ").*)$", Pattern.DOTALL);
     private static final Pattern TOQUE_NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "(" + TOQUE + "\\s+.+?)\\s+(?:no|na|dentro\\s+d[oa])\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?([^\\s,]+(?:\\s[^\\s,]+){0,2})$");
+    /** "Pesquise física quântica no YouTube". Só com apps conhecidos: "hotéis na Bahia" continua sendo pesquisa na internet. */
+    private static final Pattern PESQUISE_NO_APP = Pattern.compile("(?iu)^" + Interprete.GENTILEZA + "((?:" + PESQUISE + "|(?:digite|digitar|digita)(?=\\s))\\s*.+?)\\s+(?:no|na)\\s+(?:(?:app|aplicativo)\\s+(?:d[oea]\\s+)?)?"
+            + "(youtube(?:\\s+music)?|spotify|deezer|netflix|prime\\s+video|disney\\+?|instagram|facebook|tik\\s?tok|pinterest|twitter|reddit|telegram|whats\\s?app|google\\s+(?:maps|fotos|keep))$");
     private static final Pattern ENTRE = Pattern.compile("(?iu)(?:\\s*[,;]\\s*(?:e\\s+)?(?:(?:depois|em\\s+seguida|ent[aã]o)\\s+)?|\\s+e\\s+(?:(?:depois|em\\s+seguida|ent[aã]o)\\s+)?|\\s+(?:depois|em\\s+seguida)\\s+)(?=" + INICIO + ")");
     private static final Pattern ASPAS = Pattern.compile("[\"“”]([^\"“”]+)[\"“”]");
     private static final Pattern TOCAR = Pattern.compile("(?iu)^" + TOQUE + "\\s+(?:(?:em|no|na|nos|nas|o|a)\\s+)?(?:(?:o|a)\\s+)?(?:(?:bot[aã]o|aba|op[cç][aã]o|item)\\s+(?:d[eoa]\\s+)?)?(.+)$");
@@ -85,7 +88,10 @@ final class Mexer {
         if (bruto.endsWith("?")) return null;
         Matcher m = NO_APP.matcher(bruto);
         if (m.find()) return new String[] {m.group(1) != null ? m.group(1) : m.group(2), m.group(3)};
-        m = TOQUE_NO_APP.matcher(bruto.replaceAll("[.!\\s]+$", ""));
+        String semFim = bruto.replaceAll("[.!\\s]+$", "");
+        m = PESQUISE_NO_APP.matcher(semFim);
+        if (m.find()) return new String[] {m.group(2), m.group(1)};
+        m = TOQUE_NO_APP.matcher(semFim);
         return m.find() ? new String[] {m.group(2), m.group(1)} : null;
     }
 
@@ -421,8 +427,8 @@ final class Mexer {
 
     /** O campo ainda não está na tela, mas há um botão com o nome dele, como a lupa do YouTube: o toque nele vira um passo à parte. */
     static Passo abrir(Leitura l, Passo p) {
-        if (p.verbo != Verbo.DIGITAR || p.alvo.isEmpty() || p.aberto) return null;
-        boolean busca = BUSCAS.contains(Interprete.normalizar(p.alvo));
+        if (p.verbo != Verbo.DIGITAR || p.aberto) return null;
+        boolean busca = p.alvo.isEmpty() || BUSCAS.contains(Interprete.normalizar(p.alvo));
         for (String nome : busca ? BUSCAS : List.of(p.alvo)) {
             Passo t = new Passo(Verbo.TOCAR, nome, "");
             Achado a = achar(l, t);

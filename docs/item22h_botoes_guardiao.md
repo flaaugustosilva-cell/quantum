@@ -90,7 +90,9 @@ resposta fica presa ao código do texto inteiro.
 O GitHub não tem mouse de verdade; só o PC mostra se o mouse e o **touchpad** do Flavio são aceitos.
 
 1. PowerShell como administrador: `powershell -ExecutionPolicy Bypass -File ferramentas\preparar-conta-guardiao.ps1`.
-2. Abrir `ferramentas\guardiao-isolado.cmd` e digitar a senha. Aparece a janela "QUANTUM: guardião".
+2. Abrir `ferramentas\guardiao-isolado.cmd` e digitar a senha. A janela "QUANTUM: guardião" fica minimizada na barra de tarefas (desde
+   26/12/2026) e aparece sozinha no pedido. Respondido, volta a ficar minimizada. Se foi o Flavio que a abriu, ela continua aberta. Com ela minimizada,
+   **PARAR TUDO** está na janela do QUANTUM (Parar tudo) ou a um clique na barra de tarefas.
 3. No QUANTUM, `criar nota teste_botao`. Clicar em **Recusar**: a nota não é criada.
 4. Repetir e clicar em **Autorizar** com o mouse; repetir com o touchpad (toque e botão). A nota é criada nas duas vezes.
 5. `agir janela` no Bloco de Notas e `agir digitar oi`: um botão para a captura, dois para a ação.

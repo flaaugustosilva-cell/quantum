@@ -599,6 +599,40 @@ class TestJanelaWindows(unittest.TestCase):
                     "SetWindowPos", "ShowWindow", "DestroyWindow", "FlashWindow"):
                 self.assertEqual(ast.unparse(no.args[0]), "self._janela")
 
+    def test_fica_minimizada_e_so_aparece_no_pedido(self):
+        user32 = mock.Mock()
+        user32.CreateWindowExW.return_value = 77
+        gdi32 = mock.Mock()
+        gdi32.GetDeviceCaps.return_value = 96
+        user32.GetSystemMetrics.return_value = 1000
+        ctypes = mock.Mock(byref=lambda objeto: objeto)
+        wintypes = mock.Mock(SIZE=lambda: mock.Mock(cx=160, cy=16))
+        wintypes.HANDLE.side_effect = lambda valor: mock.Mock(value=valor)
+
+        def tique(ref, *_):
+            ref.hWnd, ref.message = 77, 0x113
+            return 1
+        janela = JW.JanelaWindows()
+        with mock.patch.object(JW, "_bibliotecas", return_value=(ctypes, wintypes, user32, gdi32)):
+            janela.abrir("x")
+            self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], [7])
+            for minimizada, esperado in ((True, [4, 7]), (False, [])):     # aberta pelo Flavio, continua aberta
+                with self.subTest(minimizada=minimizada):
+                    user32.ShowWindow.reset_mock()
+                    user32.IsIconic.return_value = minimizada
+                    janela.chamar()
+                    user32.IsIconic.return_value = False
+                    janela.soltar()
+                    janela.chamar()                        # outro pedido em seguida: não minimiza no meio dele
+                    self.assertIsNone(janela._guardar_em)
+                    janela.soltar()
+                    self.assertNotIn(7, [c.args[1] for c in user32.ShowWindow.call_args_list])
+                    user32.GetMessageW.side_effect = tique
+                    for _ in range(JW._ESPERA_GUARDAR):
+                        self.assertNotIn(7, [c.args[1] for c in user32.ShowWindow.call_args_list])
+                        janela.esperar()
+                    self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], esperado)
+
     def test_so_aparelho_de_verdade_e_mao(self):
         self.assertEqual([k for k, v in JW._ORIGENS.items() if v == B.ORIGEM_MAO], [1])    # IMO_HARDWARE
 

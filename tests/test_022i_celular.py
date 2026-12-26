@@ -296,6 +296,25 @@ class TestCaminhoInteiro(unittest.TestCase):
         fio.join(5)
         self.assertEqual(caixa, {"r": "nao"})
 
+    def test_a_porta_diz_onde_o_pedido_espera_e_so_pede_o_cartao(self):
+        self.montar(lambda corpo: None)
+        self.assertIsNone(self.porta.pedido_esperando())
+        self.assertFalse(self.porta.mostrar_no_pc())                   # sem pedido, nada sai
+        caixa = {}
+        fio = threading.Thread(target=lambda: caixa.update(r=self.perguntar()))
+        fio.start()
+        self.assertTrue(esperar(lambda: (self.porta.pedido_esperando() or ("",))[0] == "celular"))
+        _onde, pedido = self.porta.pedido_esperando()
+        canal = self.porta._canal
+        with mock.patch.object(PG.P, "PEDIDOS", PG.P.PEDIDOS + ("mostrar",)), mock.patch.object(canal, "enviar") as enviar:
+            self.assertTrue(self.porta.mostrar_no_pc())
+        enviar.assert_called_once_with("mostrar", id=pedido)           # nenhum campo que pudesse levar uma resposta
+        self.assertEqual(caixa, {})                                    # e o pedido continua esperando
+        self.terminal.fila.put("nao")
+        fio.join(5)
+        self.assertEqual(caixa, {"r": "nao"})
+        self.assertIsNone(self.porta.pedido_esperando())
+
     def test_janela_responde_primeiro_e_o_celular_e_retirado(self):
         self.montar(lambda corpo: None)
         caixa = {}

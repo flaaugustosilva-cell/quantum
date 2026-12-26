@@ -20,12 +20,14 @@ A janela do núcleo cognitivo (`python janela.py`) continua como modo avançado 
 ## Um ícone só no PC (22/12/2026)
 
 `powershell -ExecutionPolicy Bypass -File ferramentas\icone-unico.ps1 -Instalar` cria um ícone **QUANTUM** na área de
-trabalho e outro no início do Windows. Ele abre o App, o sistema (minimizado) e o guardião, só o que ainda não estiver
-aberto; ao entrar no Windows, abre o sistema e o guardião. Os atalhos antigos vão para
+trabalho e outro no início do Windows. **Desde 26/12/2026, o clique mostra uma janela só, a do QUANTUM** (pedido do Flavio).
+Se ela já está aberta, volta para a frente. Se o guardião está fechado, a senha dele é pedida antes; depois ele fica minimizado
+na barra de tarefas e aparece sozinho quando há um pedido. Ao entrar no Windows, o sistema abre minimizado e o guardião pede a
+senha. O App abre pelo menu Iniciar, em **QUANTUM Estudar**. Os atalhos antigos vão para
 `%LOCALAPPDATA%\QUANTUM\atalhos-antigos`, e `-Desfazer` os devolve. Se o App foi instalado pelo Edge ou pelo Chrome, é
 esse que abre, porque os estudos ficam guardados naquele navegador.
 
-São três janelas por trás de um ícone. O guardião fica sempre na janela e na conta dele e pede a senha: é isso que
+O guardião continua na janela e na conta dele e pede a senha: é isso que
 impede outro programa de aprovar uma ação. Pôr a conversa com o sistema do PC dentro da tela do App é a etapa seguinte.
 Ela pede desenho próprio, porque hoje o sistema não abre porta de rede nem recebe comandos de página web.
 

@@ -19,6 +19,7 @@ BRANCO = "#FFFFFF"
 
 FAMILIA = "Segoe UI"  # a letra do Windows; onde ela falta, o Tk escolhe outra
 LETRA = (FAMILIA, 11)
+LETRA_CAMPO = (FAMILIA, 12)
 LETRA_FORTE = (FAMILIA, 11, "bold")
 LETRA_PEQUENA = (FAMILIA, 9)
 LETRA_TITULO = (FAMILIA, 18, "bold")
@@ -83,7 +84,7 @@ def menu(tk, pai, texto):
 def campo(tk, pai, **opcoes):
     return tk.Entry(pai, bg=SUPERFICIE, fg=TEXTO, insertbackground=TEXTO, disabledbackground=FUNDO,
                     disabledforeground=APOIO, selectbackground=MARCA, selectforeground=BRANCO,
-                    font=(FAMILIA, 12), relief="flat", bd=8, highlightthickness=2,
+                    font=LETRA_CAMPO, relief="flat", bd=8, highlightthickness=2,
                     highlightbackground=LINHA, highlightcolor=DESTAQUE, **opcoes)
 
 

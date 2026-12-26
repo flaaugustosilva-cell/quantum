@@ -104,7 +104,8 @@ def carregar_aparelho(pasta=PASTA_PADRAO):
     pem = chave.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
     # Arquivo temporário exclusivo e troca atômica: nunca sobra um PEM pela metade nem se sobrescreve outro.
     # No Windows o 0o600 não vale: a chave herda as permissões de dados/ (PC de um usuário só; revogar = tirar
-    # a impressão de TOKENS_SHA256). A chave só assina leituras: sem o código da conta, o bloco é ilegível.
+    # a impressão de TOKENS_SHA256). Sem o código da conta, o bloco é ilegível; mas a
+    # chave também assina envios (fila, tela). Para o PC não poder trocar a cópia central: SO_LEITURA_SHA256 na ponte.
     temporario = arquivo + f".{secrets.token_hex(4)}.tmp"
     fd = os.open(temporario, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "wb") as f:

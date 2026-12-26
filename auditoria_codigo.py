@@ -108,6 +108,7 @@ GRAVACAO_PERMITIDA = {
     "registro_casos.py": frozenset({"registrar_evento"}),  # metadados de casos em dados/ (acréscimo)
     "registro_rotas.py": frozenset({"registrar_evento"}),  # rótulos de rota C1 (acréscimo)
     "registro_medidas.py": frozenset({"registrar_medida"}),  # só números de tempo e tokens (acréscimo)
+    "registro_pedidos.py": frozenset({"_gravar"}),  # frases digitadas, para a TEIA; só se o Flavio ligar
     "web_search.py": None,         # última resposta bruta da Tavily em dados/
     "notas.py": frozenset({"_criar_exclusivo", "_apagar_se_igual"}),  # T29: criar/apagar nota em notas/
     "caminhos_dados.py": None,     # só cria a pasta dados/
@@ -670,17 +671,50 @@ _CTYPES_FUNCOES_ENTRADA = frozenset({
     "GetForegroundWindow", "GetWindowTextW", "GetClientRect", "ClientToScreen", "GetAsyncKeyState", "SetCursorPos",
     "mouse_event", "VkKeyScanW", "keybd_event", "SetProcessDPIAware",
     "GetWindowThreadProcessId", "GetClassNameW",
+    # Etapa 3 da tela (24/12/2026): letras com acento e quais janelas a escolhida abriu.
+    "SendInput", "GetTopWindow", "GetWindow", "IsWindowVisible", "WindowFromPoint", "GetAncestor",
 })
 _CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
+# Etapa 1 da tela (24/12/2026): `botoes_tela.py` só LÊ os nomes dos botões. As funções da mesma biblioteca que apertam,
+# escrevem ou mudam o foco (`InvokePattern_Invoke`, `ValuePattern_SetValue`, `UiaSetFocus`...) ficam fora de propósito.
+# 25/12/2026: saber se HÁ texto selecionado no campo em foco (digitar por cima apagaria). `TextRange_GetText`, que leria o texto, fica fora.
+_CTYPES_FUNCOES_NOMES = frozenset({
+    "UiaNodeFromHandle", "UiaFind", "UiaNodeFromFocus", "UiaNodeRelease",
+    "UiaHUiaNodeFromVariant", "UiaGetPatternProvider", "TextPattern_GetSelection", "UiaHTextRangeFromVariant", "TextRange_CompareEndpoints",
+    "UiaTextRangeRelease", "UiaPatternRelease",
+})
+_CTYPES_FUNCOES_TABELA = frozenset({
+    "SafeArrayGetDim", "SafeArrayGetUBound", "SafeArrayGetElement", "SafeArrayDestroy", "VariantClear", "SysFreeString",
+})
+# Botões do guardião (24/12/2026; pedido do Flavio): `guardiao/janela_windows.py` cria, desenha e lê a própria janela.
+# A lista não tem nada que aperte tecla ou mouse, leia o teclado ou ponha gancho. Que `SetWindowPos`, `ShowWindow` e
+# `DestroyWindow` só recebam a própria janela quem confere é `tests/test_022h_botoes.py`.
+_CTYPES_FUNCOES_JANELA = frozenset({
+    "SetProcessDPIAware", "GetSystemMetrics", "CreateWindowExW", "DestroyWindow", "IsWindow", "IsIconic", "ShowWindow",
+    "SetWindowPos", "GetWindowRect", "GetClientRect", "ClientToScreen", "WindowFromPoint", "SetTimer", "GetMessageW",
+    "DispatchMessageW", "GetCurrentInputMessageSource", "BeginPaint", "EndPaint", "GetDC", "ReleaseDC",
+    "FillRect", "DrawTextW", "MessageBeep", "FlashWindow",
+})
+_CTYPES_FUNCOES_DESENHO = frozenset({
+    "GetDeviceCaps", "CreateFontW", "CreateSolidBrush", "CreateCompatibleDC", "CreateCompatibleBitmap", "SelectObject",
+    "DeleteObject", "DeleteDC", "BitBlt", "SetTextColor", "SetBkMode", "TextOutW", "GetTextExtentPoint32W",
+})
 _ACESSO_CONSULTA_LIMITADA = 0x1000
 # arquivo -> {biblioteca: funções permitidas}
 _CTYPES_PERMITIDO = {
     "guardiao/dacl.py": {"advapi32": _CTYPES_FUNCOES_WINDOWS, "kernel32": _CTYPES_FUNCOES_WINDOWS},
     "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA, "kernel32": _CTYPES_FUNCOES_PROCESSO},
+    "botoes_tela.py": {"uiautomationcore": _CTYPES_FUNCOES_NOMES, "oleaut32": _CTYPES_FUNCOES_TABELA,
+                       "kernel32": frozenset({"lstrcpynW"})},
+    "guardiao/janela_windows.py": {"user32": _CTYPES_FUNCOES_JANELA, "gdi32": _CTYPES_FUNCOES_DESENHO,
+                                   "kernel32": frozenset({"GetTickCount"})},     # a idade de um clique que ficou na fila
 }
+# `addressof` só dá o endereço de um buffer nosso; ler um endereço qualquer (`string_at`, `from_address`) segue proibido.
+_CTYPES_LE_ENDERECO = frozenset({"from_address", "from_buffer", "from_buffer_copy", "from_param", "in_dll"})
+_CTYPES_ATRIBUTOS_EXTRAS = {"botoes_tela.py": frozenset({"addressof"})}
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
-_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT"})
+_WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT", "MSG", "SIZE"})
 
 
 def _so_ctypes_estreito(texto, memoria, relativo):
@@ -695,7 +729,7 @@ def _so_ctypes_estreito(texto, memoria, relativo):
     bibliotecas = _CTYPES_PERMITIDO.get(relativo)
     if not bibliotecas:
         return False
-    permitidos = {"ctypes": _CTYPES_ATRIBUTOS, "wintypes": _WINTYPES_ATRIBUTOS, **bibliotecas}
+    permitidos = {"ctypes": _CTYPES_ATRIBUTOS | _CTYPES_ATRIBUTOS_EXTRAS.get(relativo, frozenset()), "wintypes": _WINTYPES_ATRIBUTOS, **bibliotecas}
     # `_bibliotecas()` só como `<os mesmos nomes do return, na mesma ordem> = _bibliotecas()`: senão a biblioteca
     # escaparia num nome que esta regra não vigia (`k = _bibliotecas()[3]`; revisão da 22b, 22/12/2026).
     definicoes = [no for no in nos if isinstance(no, ast.FunctionDef) and no.name == "_bibliotecas"]
@@ -728,7 +762,8 @@ def _so_ctypes_estreito(texto, memoria, relativo):
         elif isinstance(no, ast.Name) and no.id in ("getattr", "setattr", "delattr", "vars", "globals", "locals",
                                                      "eval", "exec", "__import__"):
             return False
-        elif isinstance(no, ast.Attribute) and no.attr in ("__dict__", "__class__", "__getattribute__", "_bibliotecas"):
+        elif isinstance(no, ast.Attribute) and (
+                no.attr in ("__dict__", "__class__", "__getattribute__", "_bibliotecas") or no.attr in _CTYPES_LE_ENDERECO):
             return False
         elif isinstance(no, ast.Name) and no.id == "_bibliotecas":
             chamada = pais.get(id(no))

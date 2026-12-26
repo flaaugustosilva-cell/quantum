@@ -1,0 +1,61 @@
+# o que se percebeu (palavras) | outra causa possível ("pode ser que ...") | como saber ("para saber, ...")
+amassado amassada quebrado quebrada quebra arranhado arranhões avaria avarias batido trincado rachado estilhaços riscado | já tenha saído assim da loja ou da fábrica | seria preciso ver uma foto do produto antes do envio
+amassado amassada quebrado quebrada quebra arranhado arranhões avaria avarias batido trincado rachado estilhaços riscado | tenha sofrido uma pancada no caminho | seria preciso ver se a caixa também está machucada
+amassado amassada quebrado quebrada batido rasgado aberto aberta embalagem embalado caixa | a embalagem fosse fraca para o peso | seria preciso comparar com outra entrega do mesmo produto
+aberto aberta rasgado lacre violado embalagem plástico caixa | alguém da loja tenha aberto para conferir | seria preciso perguntar à loja se ela confere antes de enviar
+usado marcas unhas sujo poeira pó pegajoso encardido manchado mancha enferrujado ferrugem | tenha ficado muito tempo guardado no estoque | seria preciso perguntar a data de fabricação
+usado marcas unhas sujo poeira pó arranhado aberto enferrujado | tenha sido devolvido por outro cliente | seria preciso perguntar à loja a história dessa unidade
+velho amarelado amarelada desbotado ressecado seco cor | a luz ou o calor tenham mudado o material | seria preciso comparar com um igual e novo
+demora demorou demorada atraso atrasado recebi chegou prazo entrega previsão | a loja tenha demorado para despachar | seria preciso ver a data de envio no rastreio
+demora demorou demorada atraso atrasado recebi chegou prazo entrega previsão | o pedido esteja parado na transportadora | seria preciso acompanhar o código de rastreio
+demora recebi chegou prazo entrega endereço pagamento paguei | haja um erro no endereço ou no pagamento | seria preciso conferir os dados do pedido
+faltando falta faltou manual nota fiscal peça | a loja tenha esquecido um item na hora de embalar | seria preciso conferir a lista do que devia vir na caixa
+errado errada diferente trocado outro modelo | tenham separado o produto errado no estoque | seria preciso comparar o pedido com a etiqueta da caixa
+cor diferente foto imagem anunciado tom | a luz da foto ou a tela mudem a cor | seria preciso ver o produto e a foto sob a mesma luz
+tamanho menor maior medida espaço sobrando largo apertado encaixa encaixar | a medida anunciada seja de outro modelo | seria preciso medir e comparar com o anúncio
+original falso falsa procedência selo selos marca réplica embalagem frasco | seja original, só que de outra versão ou outro lote | seria preciso conferir o número de série com o fabricante
+funciona funcionam funcionou liga ligar ligou parou queimado defeito | o problema esteja na tomada, no cabo ou na bateria | seria preciso testar com outro cabo e em outra tomada
+funciona funcionam funcionou instalar instalei configurar aplicativo programa driver erro compatível | falte um ajuste ou uma atualização | seria preciso repetir a instalação seguindo o manual
+funciona funcionam funcionou defeito parou queimado | seja um defeito só desta unidade | seria preciso testar outra igual
+carregar carrega bateria descarrega demora celular dura | o cabo ou o carregador sejam fracos | seria preciso carregar com outro cabo e contar o tempo
+esquenta aquece quente queimado cheira cheiro calor | seja normal nos primeiros usos | seria preciso medir se diminui depois de alguns dias
+barulho barulhento ruído som chiado estalo trepidando treme vibra vibração | ele esteja apoiado em um lugar que vibra | seria preciso mudar de lugar e ouvir de novo
+barulho barulhento ruído estalo batendo solto solta portas trepidando treme | haja um parafuso solto | seria preciso apertar tudo e ouvir de novo
+trava lento lentidão travando sinal internet rede wifi conexão imagem | a internet ou o sinal estejam fracos | seria preciso testar em outra hora ou em outra rede
+trava lento lentidão travando iniciar computador celular tela toques | haja muitos programas abertos | seria preciso fechar tudo e testar de novo
+vazando vaza vazamento água molhado reservatório pinga pingando | uma peça ou borracha esteja mal encaixada | seria preciso desmontar, encaixar de novo e testar
+fraco fraca força potência motor corta bater gela | a tomada ou a tensão não sejam as certas | seria preciso medir a tensão e testar de novo
+gela esfria fresco ambiente frio ar quente | o lugar seja grande demais para o aparelho | seria preciso testar em um cômodo pequeno e fechado
+fino fina frágil mole molenga fraco fraca leve material plástico descartável | o material seja fino, mas resistente | só um teste com o peso de verdade mostraria
+fixação perfume cheiro dura passou some | a quantidade usada ou a pele façam diferença | seria preciso passar a mesma quantidade em outra pessoa
+cabelo pele efeito resultado usando dias semanas meses remédio creme tomando ressecado | outra coisa tenha mudado nesses dias, como o clima ou a comida | seria preciso parar por um tempo e comparar
+solta soltando fios tinta descascar descascando desgrudando sai | seja só a sobra dos primeiros usos | seria preciso ver se diminui com o tempo
+torto torta tortos desalinhado desbalanceado montagem parafusos peças colocados | a montagem tenha ficado fora do lugar | seria preciso desmontar e montar de novo com o manual
+preço barato caro valor promoção frete | seja uma promoção ou um custo que você não viu | seria preciso comparar o preço em outras lojas
+validade data raspada vencido apagada letras | a data tenha se apagado no transporte | seria preciso perguntar o lote ao fabricante
+gosto sabor horrível dissolução dissolve areia ruim amargo | a mistura tenha ficado mal feita | seria preciso preparar de novo, com a medida certa
+pintura tinta escorreu verniz acabamento pintado | a peça tenha encostado em outra antes de secar | seria preciso ver se outras unidades têm a mesma marca
+veículo carro moto alarme chave encaixe encosto cai soltar solto | falte um encaixe ou uma trava | seria preciso conferir o encaixe com calma
+molhado molhada chão rua calçada poça quintal piso | alguém tenha lavado ou derramado água | seria preciso ver se em volta também está molhado
+molhado molhada chão rua calçada poça quintal telhado | tenha chovido | seria preciso ver se os telhados e os carros também estão molhados
+céu nuvem nuvens escuro nublado | sejam só nuvens de passagem | seria preciso esperar e olhar de novo mais tarde
+luz lâmpada apagada apagou escuro escura casa janela | tenha faltado energia na rua | seria preciso ver se a casa vizinha tem luz
+luz lâmpada apagada apagou piscou queimou | a lâmpada esteja queimada ou mal rosqueada | seria preciso trocar a lâmpada e testar
+porta janela aberta fechou bateu sozinha cortina mexeu | o vento tenha empurrado | seria preciso ver se há corrente de ar
+porta janela aberta fechada casa ninguém | alguém tenha passado por ali antes | seria preciso perguntar a quem estava em casa
+planta folhas amarelas amareladas murcha flor vaso | falte ou sobre água | seria preciso tocar na terra e ver se está seca
+planta folhas amarelas amareladas murcha flor vaso | falte luz naquele lugar | seria preciso mudar o vaso de lugar e comparar
+cachorro gato latiu latindo miando pássaro animal bicho | ele tenha ouvido um barulho que você não ouviu | seria preciso observar o que muda quando ele faz isso
+lápis colher canudo torto dobrado quebrado água copo entortou | a luz mude de direção ao sair da água | seria preciso tirar o objeto da água e olhar de novo
+foto imagem vídeo tela | o ângulo ou a luz enganem | seria preciso ver de outro lugar
+estrela luz céu noite brilhante movendo ponto avião | seja um avião ou um satélite | seria preciso acompanhar o movimento por alguns minutos
+amigo amiga colega respondeu mensagem falou sério calada quieto triste bravo cumprimentou | a pessoa esteja cansada ou preocupada com outra coisa | seria preciso conversar com ela
+aluno aluna turma prova nota estudou respondeu errou dormiu bocejou | a pergunta estivesse confusa ou a pessoa cansada | seria preciso conversar e perguntar de outro jeito
+cheiro fumaça queimado cozinha gás forno | venha da casa ao lado | seria preciso procurar de onde o cheiro fica mais forte
+barulho som telhado passos noite batida estalo | seja um galho, um gato ou a madeira estalando | seria preciso olhar o lugar quando o som voltar
+dor cabeça barriga tontura febre cansado corpo | seja falta de sono, de água ou de comida | seria preciso cuidar disso primeiro e procurar um médico se continuar
+gelo sal açúcar dissolveu sumiu derreteu água copo | tenha só se espalhado na água, sem sumir | seria preciso pesar antes e depois
+flutua afunda boiou afundou água objeto pesado leve | a forma conte mais que o peso | seria preciso testar outro objeto com o mesmo peso
+frio fria quente metal madeira mão tocar temperatura | os dois estejam na mesma temperatura e só pareçam diferentes | seria preciso medir com um termômetro
+ônibus trem metrô atrasado passou ponto parada fila | o horário tenha mudado naquele dia | seria preciso conferir o horário e perguntar a quem espera
+carteira chave celular sumiu perdi lugar encontrei | tenha ficado em outro lugar | seria preciso refazer o caminho e procurar

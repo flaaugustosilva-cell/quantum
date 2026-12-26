@@ -3,7 +3,7 @@
 Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026). As regras valem como antes; o `PROJETO.md` guarda o resumo e aponta para cá. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
 
 - **Gravações em disco aceitas (item 11b2, A7):** além da auditoria do portão (acréscimo), o QUANTUM grava
-  em disco em oito lugares (sete deles dados dele mesmo; o outro é a nota que o Flavio pede):
+  em disco só nos lugares desta lista (dados dele mesmo, a nota que o Flavio pede e as frases do item 12):
   (1) a **memória da conversa** (`memory.py`, `dados/quantum_memory.jsonl`, só acréscimo);
   (2) os **fatos** (`salvar_fatos` no `main.py`, `dados/quantum_facts.json`, sobrescreve com cópia `.bak`);
   (3) as **experiências** (`experiencias.py`, `dados/quantum_experiencias.jsonl`, acréscimo depois do "sim");
@@ -63,7 +63,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
   codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito
   nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
-  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
+  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `registro_pedidos.py`, só dentro de `_gravar`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
   incluí-lo na lista e nomeá-lo aqui. A R4 olha os `.py`/`.pyw` da
   raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
   `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
@@ -91,3 +91,9 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   o `main.py` de outra pasta não abre mais memória e fatos vazios nem grava a auditoria em outro lugar
   (`caminhos_dados.pasta_raiz`; a suíte a troca pela pasta atual, ou por uma pasta temporária se o teste
   roda na pasta do projeto). Quem roda da pasta do projeto não vê diferença.
+- (12) **pedidos para o treino da TEIA** (`registro_pedidos.py`, `dados/quantum_casos_pedidos.jsonl`, pedido do Flavio de
+  23/12/2026): único registro com TEXTO LIVRE. Desligado até `teia guardar ligado`; a escolha fica no próprio arquivo e o
+  QUANTUM avisa ao abrir. Guarda só a frase digitada, a hora e o comando reconhecido; nunca resposta, fonte, histórico ou erro.
+  Pedido do celular aceito na `fila` não entra. Ficam de fora frases com o nome salvo do Flavio, nota ou biblioteca, contato, link, senha ou chave, número longo ou assunto sensível (`pode_guardar`; é um filtro
+  por padrões: nome de terceiro pode passar, e a tela diz isso). Limite de 2 MiB e 300 letras por frase. `teia pedidos` mostra e
+  `teia pedidos apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado: é o Flavio quem o entrega para o treino.

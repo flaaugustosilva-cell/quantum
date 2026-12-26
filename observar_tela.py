@@ -205,8 +205,10 @@ def _enviar_pela_ponte(mensagens, imagem):
     url = conta_pc.ler_ponte()
     if not url:
         raise ErroCaptura("Este PC ainda não está ligado à ponte (falta o pareamento do P6).")
-    corpo = json.dumps({"versao": "qp/1", "mensagens": mensagens, "imagem": imagem},
-                       ensure_ascii=False, separators=(",", ":"))
+    pedido = {"versao": "qp/1", "mensagens": mensagens}
+    if imagem is not None:  # etapa 2 da tela: só texto
+        pedido["imagem"] = imagem
+    corpo = json.dumps(pedido, ensure_ascii=False, separators=(",", ":"))
     caminho = "/v1/conversa"
     cabecalhos = {
         "authorization": conta_pc.assinar(chave, "POST", caminho, corpo),

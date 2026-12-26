@@ -1,0 +1,61 @@
+{
+ "aulas": {
+  "perguntas": 79,
+  "v133": 67,
+  "v132": 46,
+  "so_v133": 24,
+  "so_v132": 3,
+  "segura": 29,
+  "segura_certa": 26,
+  "sem_texto_calou": 63
+ },
+ "aulas sem os termos": {
+  "perguntas": 75,
+  "v133": 29,
+  "v132": 34,
+  "so_v133": 10,
+  "so_v132": 15,
+  "segura": 33,
+  "segura_certa": 25,
+  "sem_texto_calou": 57
+ },
+ "definicoes": {
+  "perguntas": 1000,
+  "v133": 928,
+  "v132": 474,
+  "so_v133": 464,
+  "so_v132": 10,
+  "segura": 916,
+  "segura_certa": 889,
+  "sem_texto_calou": 988
+ },
+ "faquad": {
+  "perguntas": 359,
+  "v133": 307,
+  "v132": 303,
+  "so_v133": 6,
+  "so_v132": 2,
+  "segura": 313,
+  "segura_certa": 282,
+  "sem_texto_calou": 328
+ },
+ "squad-pt": {
+  "perguntas": 1000,
+  "v133": 625,
+  "v132": 622,
+  "so_v133": 3,
+  "so_v132": 0,
+  "sem_texto_calou": 947,
+  "segura": 537,
+  "segura_certa": 442
+ },
+ "portoes": {
+  "1 definicoes: 20 pontos acima da v132": true,
+  "2 aulas: 80% certas e acima da v132": true,
+  "3 outras perguntas: perde no maximo 1,5 ponto": true,
+  "4 com seguranca: 90% certas e responde a 70%": true,
+  "5 cala em 80% sem o assunto": true,
+  "6 ate 2 MB e 100 ms": true
+ },
+ "bytes": 235427
+}

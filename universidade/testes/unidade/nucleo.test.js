@@ -137,3 +137,25 @@ test('reabrir com o mesmo registro ilegível não duplica a quarentena', () => {
   assert.equal(a, b);
   assert.equal(nucleo(st).quarentenas().length, 1);
 });
+
+test('outra janela mudou os estudos: não grava por cima, mesmo antes de o navegador avisar', () => {
+  const k = 'up_universidade_v1', st = armazenamento({ [k]: '{"xp":1}' });
+  const a = nucleo(st), b = nucleo(st);
+  a.ler(k); b.ler(k);
+  assert.equal(b.gravar(k, { xp: 2 }), true);
+  a.ler(k); // ler de novo não autoriza a gravar o estado antigo que a área tem na memória
+  assert.equal(a.gravar(k, { xp: 1, velho: true }), false);
+  assert.equal(st.getItem(k), '{"xp":2}');
+  assert.equal(a.atrasada(), true);
+  assert.equal(a.problemas().map(p => p.tipo).join(), 'outra_janela');
+  assert.equal(b.gravar(k, { xp: 3 }), true, 'a janela em dia continua salvando');
+});
+
+test('registro que não é de estudo não entra na conferência entre janelas', () => {
+  const st = armazenamento({ up_conta_v1: '{"versao":"1"}' });
+  const N = nucleo(st);
+  N.ler('up_conta_v1');
+  st.setItem('up_conta_v1', '{"versao":"2"}');
+  assert.equal(N.gravar('up_conta_v1', { versao: '3' }), true);
+  assert.equal(N.atrasada(), false);
+});

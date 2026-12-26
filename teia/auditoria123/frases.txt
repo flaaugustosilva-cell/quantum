@@ -1,0 +1,384 @@
+d|Vi três pássaros pousados no fio.
+d|O termômetro marcava 38 graus às sete da noite.
+d|Ouvi um estalo vindo do telhado.
+d|A torneira pingou doze vezes em um minuto.
+d|Senti gosto de sal na sopa.
+d|A camisa tem uma mancha vermelha na manga.
+d|O cachorro latiu quando o carteiro passou.
+d|A balança mostrou dois quilos e trezentos gramas.
+d|Há poças de água no quintal.
+d|O ônibus chegou às oito e quinze.
+d|A luz do corredor piscou duas vezes.
+d|Encontrei a janela aberta de manhã.
+d|A planta tem folhas amareladas perto do chão.
+d|Percebi um cheiro doce no quarto.
+d|A mesa estava molhada quando sentei.
+d|O bolo ficou com a parte de cima escura.
+d|Contei quinze pessoas na fila do banco.
+d|O carro azul parou na frente da padaria.
+d|O menino segurava um guarda-chuva fechado.
+d|A sombra do poste ficou mais comprida no fim da tarde.
+d|O som ficou mais baixo quando fechei a porta.
+d|Ela falou pouco durante o jantar.
+d|O gelo virou água depois de dez minutos.
+d|Minha mão ficou fria ao tocar no metal.
+d|A parede parece mais clara deste lado.
+d|O barulho parou às dez horas.
+d|As duas linhas parecem ter tamanhos diferentes.
+d|O velocímetro indicava oitenta quilômetros por hora.
+d|A moça de casaco verde entrou na loja e saiu com uma sacola.
+d|O céu estava cinza ao meio-dia.
+d|A bola rolou até o portão.
+d|Notei um risco na tela do telefone.
+d|O professor escreveu quatro palavras no quadro.
+d|A água da panela soltava bolhas.
+d|O gato ficou parado olhando para o muro.
+d|Havia migalhas de pão no chão da sala.
+d|O leite estava com cheiro azedo.
+d|A folha mediu doze centímetros.
+d|O relógio da cozinha está parado em três horas.
+d|Quando inclinei a cabeça, o desenho pareceu mudar.
+d|O aluno fechou o caderno e olhou pela janela.
+d|A fita métrica deu um metro e vinte.
+d|Escutei uma voz fina atrás do muro.
+d|O motor fez um ruído ao ligar.
+d|A rua estava vazia quando passei.
+d|Apareceu um ponto preto na foto.
+d|A colher estava quente quando peguei nela.
+d|O papel mudou de cor depois de molhado.
+d|Anotei que a planta tinha seis folhas na segunda-feira.
+d|O homem tirou os sapatos e correu na areia.
+d|A tela ficou preta às nove e dez.
+d|Vejo uma linha torta no papel.
+d|A temperatura caiu de vinte para quinze graus entre as seis e as dez.
+d|A criança chorou por cinco minutos.
+d|O copo está na beira da pia.
+d|Li na placa que a loja abre às nove.
+d|O carro da frente freou e a luz vermelha acendeu.
+d|Desta distância, a torre parece pequena.
+d|O tecido é áspero ao toque.
+d|O vizinho carregou duas caixas para dentro de casa.
+d|A nuvem cobriu o sol por alguns minutos.
+d|Duas cadeiras estavam viradas.
+d|Quando troquei a lâmpada, a parede ficou amarelada.
+d|A porta rangeu ao abrir.
+d|O cronômetro parou em quarenta segundos.
+d|O pão tinha pontos verdes na casca.
+d|Senti o chão tremer por um instante.
+d|A medida da régua foi sete centímetros nas duas vezes.
+d|O rapaz levantou a mão e acenou.
+d|A música começou às oito.
+d|Há marcas de pneu na grama.
+d|O peixe nadou para o fundo do aquário.
+d|Ela respondeu a mensagem às onze da noite.
+d|A imagem apareceu borrada na tela.
+d|O vidro estava coberto de gotinhas.
+d|Ouvi alguém tossir duas vezes.
+d|O sinal ficou verde e os carros andaram.
+d|A caixa pesa mais na minha mão do que a outra.
+d|A chama ficou azul por alguns segundos.
+d|Na segunda foto aparece uma mancha clara.
+d|O café já estava frio quando bebi.
+d|Um homem de chapéu atravessou a praça às cinco.
+d|Percebi que a cor parecia diferente ao sol.
+d|O telefone tocou quatro vezes e parou.
+d|A lista tem nove nomes.
+d|O barco aparecia menor a cada minuto.
+d|O sensor registrou movimento às duas da manhã.
+d|Vi fumaça saindo da chaminé.
+d|O livro estava aberto na página trinta.
+d|A menina sorriu e bateu palmas.
+c|O vizinho deve estar viajando.
+c|Ela saiu cedo porque estava brava.
+c|Vai chover hoje à noite.
+c|O cachorro quer sair para passear.
+c|Alguém entrou aqui enquanto eu dormia.
+c|O carro quebrou por falta de óleo.
+c|Meu chefe não gosta de mim.
+c|A planta vai morrer amanhã.
+c|Isso só pode ser defeito da tomada.
+c|Ele está mentindo.
+c|A culpa foi do motorista.
+c|O bolo queimou porque o forno estava forte demais.
+c|Com certeza foi o gato que derrubou o vaso.
+c|O aluno não estudou para a prova.
+c|O menino está triste por causa da nota.
+c|A empresa vai falir no ano que vem.
+c|O barulho era de um ladrão.
+c|A pressa causou o acidente.
+c|Acho que o leite estragou por causa do calor.
+c|A loja fechou porque vendia pouco.
+c|Meu amigo deve ter perdido o ônibus.
+c|O computador está com vírus.
+c|Provavelmente a chave ficou no trabalho.
+c|O remédio fez a dor passar.
+c|Quem pintou este muro estava com pressa.
+c|O professor quer nos assustar.
+c|A janela aberta deixou o ladrão entrar.
+c|Essa mancha é de café.
+c|O bebê está com fome.
+c|Amanhã o preço vai subir de novo.
+c|O time perdeu porque o técnico errou.
+c|Ele chegou atrasado de propósito.
+c|A moça é médica.
+c|A água evaporou por causa do sol.
+c|O gato tem medo de estranhos.
+c|A luz piscou porque a rede está fraca.
+c|Minha irmã pegou o meu casaco.
+c|Ninguém mora nesta casa há anos.
+c|O homem fugia de alguém.
+c|O ruído indica que a peça vai quebrar.
+c|A festa foi um fracasso.
+c|Ela não respondeu porque não quer falar comigo.
+c|Essa pegada é de um cachorro grande.
+c|O senhor da fila está cansado de esperar.
+c|O peixe está doente.
+c|Se ele não veio, é porque desistiu.
+c|O vendedor tentou me enganar.
+c|Deve ser o entregador.
+c|A sopa salgada foi descuido do cozinheiro.
+c|Eles são irmãos.
+c|O próximo trem também vai atrasar.
+c|A torre foi construída por gente rica.
+c|O motor falhou por causa da gasolina ruim.
+c|Meu primo ficou com ciúme.
+c|O rio vai transbordar até sábado.
+c|O professor faltou porque está doente.
+c|Alguém mexeu nas minhas coisas.
+c|A comida fez mal a todos.
+c|Este lugar é perigoso.
+c|A criança chora porque quer atenção.
+c|O quadro foi pintado por uma pessoa triste.
+c|O copo quebrou por causa da água quente.
+c|O homem de chapéu é o dono da praça.
+c|Tem gente escondida atrás do muro.
+c|A chuva estragou a colheita.
+c|A sombra era de um animal grande.
+c|Ele não me viu porque estava distraído.
+c|A tela apagou, então a bateria acabou.
+c|A rua está vazia porque é feriado.
+c|Os passos eram da minha mãe.
+c|O carteiro se enganou de endereço.
+c|A foto prova que ele estava lá.
+c|O pássaro voltará na próxima primavera.
+c|O pão mofou porque ficou no armário úmido.
+c|A turma não gostou da aula.
+c|O relógio parou por falta de pilha.
+c|Está frio porque o inverno começou.
+c|A caixa pesada está cheia de livros.
+c|O gosto estranho vem da panela velha.
+c|O ruído do motor deve ser a correia solta.
+c|Se a porta está trancada, eles já foram embora.
+D|registro do que foi percebido
+D|observação
+D|o que foi visto ou ouvido
+D|descrição da aparência
+D|percebi
+D|ouvi
+D|relato do que apareceu
+D|medida feita com instrumento
+D|observado
+D|conta só o que foi notado
+D|sensação e percepção
+D|descrever
+C|inferência
+C|conclusão tirada de pistas
+C|explicação da causa
+C|suposição
+C|hipótese sobre o motivo
+C|interpretação
+C|deduzi
+C|imaginei
+C|previsão do que vai acontecer
+C|acrescenta um motivo
+C|atribui uma causa
+C|concluir
+d|Senti cheiro de tinta quando entrei na sala.
+d|Ouvi três toques curtos na campainha.
+d|Vi uma luz fraca debaixo da porta.
+d|A ponta do lápis está quebrada.
+d|O ponteiro parou no número sete.
+d|Escutei o portão bater às seis.
+d|Senti um vento frio no rosto.
+d|A pele do braço ficou vermelha.
+d|Vi que a água do copo estava turva.
+d|O desenho parece girar quando olho para ele.
+d|A figura parece maior quando chego perto.
+d|A água parece azul nesta foto e verde na outra.
+d|O bastão parece torto dentro do aquário.
+d|Quando me afastei, as letras ficaram embaçadas.
+d|Quando mudei de cadeira, o reflexo sumiu.
+d|A imagem no espelho mudou quando andei para o lado.
+d|O som pareceu mais grave dentro do túnel.
+d|O relógio do forno mostrava meio-dia quando o alarme tocou.
+d|O placar indicava dois a um no fim do primeiro tempo.
+d|A etiqueta diz quarenta e dois.
+d|O mercúrio subiu três graus em uma hora.
+d|Contei seis rachaduras na calçada.
+d|A corda mede quatro metros e meio.
+d|Pesei a carta: vinte gramas.
+d|A mochila vermelha está em cima do banco.
+d|Uma mulher de óculos leu o cartaz e foi embora.
+d|O homem olhou para o relógio duas vezes.
+d|O gato miou perto da tigela.
+d|Os galhos balançavam de um lado para o outro.
+d|A fumaça era escura e subia devagar.
+d|O chão da cozinha estava escorregadio.
+d|A maçã tinha um furo pequeno perto do cabo.
+d|O leite formou uma camada fina por cima.
+d|A lâmpada apagou e acendeu três vezes.
+d|O elevador parou no quinto andar.
+d|Apareceram duas mensagens na tela do celular.
+d|O telefone vibrou em cima da mesa.
+d|Ela abriu a carta, leu e guardou no bolso.
+d|O menino deixou metade do prato.
+d|Havia um cheiro de queimado na escada.
+d|Ouvi gritos e palmas vindos do ginásio.
+d|O trem passou às nove e quarenta.
+d|A calçada estava molhada de manhã.
+d|O pano ficou manchado depois da lavagem.
+d|O céu tinha poucas nuvens ao amanhecer.
+d|A sopa estava morna.
+d|O tambor soou quatro vezes.
+d|Um vulto passou diante da janela.
+d|Vi uma forma redonda no fundo do lago.
+d|Há um objeto comprido encostado na parede.
+d|Não vi ninguém na sala às três horas.
+d|A porta estava fechada quando cheguei.
+d|As duas metades da figura não se encaixam.
+d|O contorno da moeda aparece deslocado dentro da água.
+d|Na foto, a borda da mesa aparece curva.
+d|A voz dela estava rouca ao telefone.
+d|O paciente relatou dor no joelho.
+d|A plateia ficou em silêncio por um minuto.
+d|O gelo derreteu primeiro no prato de metal.
+d|Provei o chá e senti gosto amargo.
+d|O tapete estava dobrado num canto.
+d|O alarme tocou durante dois minutos.
+d|A folha caiu e ficou no chão.
+d|O pneu da frente está sem ar.
+d|A tinta escorreu até a moldura.
+c|O bastão entortou dentro do aquário.
+c|A água entortou a colher.
+c|O som mudou porque o túnel é estreito.
+c|O desenho foi feito para enganar as pessoas.
+c|O pneu murchou por causa de um prego.
+c|A mulher de óculos não gostou do cartaz.
+c|O homem estava com pressa para ir embora.
+c|O gato miou porque queria comida.
+c|Deve haver um bicho dentro da maçã.
+c|O menino deixou a comida porque estava sem fome.
+c|A mensagem é do banco.
+c|O telefone vibrou, então alguém me escreveu.
+c|Alguém está cozinhando no andar de baixo.
+c|A torcida comemorava um gol.
+c|Choveu durante a madrugada.
+c|O pano manchou por causa do sabão barato.
+c|O vulto era o zelador.
+c|O objeto comprido é um guarda-chuva.
+c|Tem uma pessoa esperando do lado de fora.
+c|Há alguém dentro da sala trancada.
+c|A sala está fechada, mas o professor está lá dentro.
+c|O gelo vai derreter antes do almoço.
+c|A moeda continuará no mesmo lugar amanhã.
+c|O lago ficará seco no próximo verão.
+c|A figura permanecerá igual para sempre.
+c|Meu irmão deve ter confundido os nomes.
+c|Ela deve ter saído mais cedo.
+c|Eles devem estar presos no trânsito.
+c|O vizinho deve ter esquecido a luz acesa.
+c|Minha colega se confundiu.
+c|A testemunha inventou essa parte.
+c|O paciente está exagerando.
+c|A plateia ficou emocionada com a história.
+c|O chá foi feito com folhas velhas.
+c|O alarme disparou por engano.
+c|A folha caiu porque a planta está doente.
+c|Alguém dobrou o tapete de propósito.
+c|O pintor era descuidado.
+c|A lâmpada pisca porque está no fim.
+c|Isso aconteceu por falta de cuidado.
+c|O elevador está com defeito.
+c|A dor no joelho veio do futebol.
+c|A rachadura na calçada é culpa das raízes.
+c|O barulho no telhado é de um gato.
+c|A criança derrubou o copo de propósito.
+c|Aquele cheiro só pode vir do lixo.
+c|Certamente a chave caiu do bolso dela.
+c|Talvez a loja tenha mudado de dono.
+c|O bolo não cresceu porque faltou fermento.
+c|A foto ficou borrada porque a mão tremeu.
+c|O motorista dormiu ao volante.
+c|A vizinha quer vender a casa.
+c|O cachorro pressentiu a chuva.
+c|Esse resultado significa que o remédio funciona.
+c|O aluno entendeu a matéria.
+c|O muro foi derrubado pela enchente.
+c|O dono da casa gosta de plantas.
+c|A letra tremida mostra que ele estava nervoso.
+c|O atraso foi culpa do trânsito.
+c|A conta veio alta por causa do chuveiro.
+c|O próximo teste dará o mesmo resultado.
+c|Semana que vem a árvore vai florir.
+c|O ruído vem de um animal preso.
+c|As marcas no chão são de uma bicicleta.
+c|Quem escreveu o bilhete é canhoto.
+c|O leite derramado foi obra do gato.
+D|aparência
+D|só o que aparece
+D|aparência ou registro
+D|relato do que os sentidos captaram
+D|o que se mediu
+D|notei
+D|senti
+D|escutei
+D|dado
+D|registro
+D|relato
+D|o que foi registrado sem explicar
+C|causa
+C|causa ou motivo
+C|interpreta o que aconteceu
+C|explicar por que aconteceu
+C|conclusão
+C|opinião sobre a causa
+C|suspeitei
+C|achei que era
+C|julgamento
+C|o que se supõe
+d|Ouvir um latido vindo da rua
+d|Sentir um cheiro de café
+d|Ver uma luz acesa no prédio
+d|Notar uma mancha na toalha
+d|Perceber um tremor no chão
+d|Escutar passos no corredor
+d|Reparar que o copo está molhado
+d|Um som agudo no quarto
+d|A mancha escura no teto
+d|Um cheiro forte na garagem
+d|A luz que aparece embaixo da porta
+d|parece torto
+d|parece maior
+d|está molhado
+d|ouvi um barulho
+d|vi uma sombra na parede
+d|As letras parecem desalinhadas
+d|O fio parece partido em dois pontos
+c|Concluir que o café está pronto
+c|Pensar que alguém deixou a luz acesa
+c|Achar que a toalha foi mal lavada
+c|Supor que passou um caminhão
+c|Deduzir que o irmão chegou
+c|Imaginar que o copo vazou
+c|Decidir que é o alarme do vizinho
+c|Acreditar que o cano estourou
+c|deve ter caído
+c|foi o vento
+c|alguém forçou
+c|choveu de noite
+c|ela não gostou
+c|deve ser o meu pai
+c|quebrou por dentro
+c|O fio foi cortado por alguém
+c|As letras foram escritas por uma criança
+c|O calor deformou a peça

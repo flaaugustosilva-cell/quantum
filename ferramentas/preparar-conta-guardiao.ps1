@@ -85,7 +85,7 @@ Copy-Item -Path (Join-Path $raiz 'guardiao\*.py') -Destination (Join-Path $progr
 if ($LASTEXITCODE -ge 8) { throw 'A cópia do Python falhou.' }
 [IO.File]::WriteAllText((Join-Path $programa 'dados_guardiao\cliente_sid.txt'), $sidFlavio)
 [IO.File]::WriteAllText((Join-Path $destino 'iniciar.cmd'),
-    "@echo off`r`ncd /d C:\QuantumExec\programa`r`nC:\QuantumExec\python\python.exe -E -s iniciar_guardiao.py`r`n")
+    "@echo off`r`ncd /d C:\QuantumExec\programa`r`nC:\QuantumExec\python\python.exe -E -s iniciar_guardiao.py %1`r`nif errorlevel 1 pause`r`nexit`r`n")
 
 # Permissões (raiz já fechada acima): quantum-exec total; sua conta só lê; sistema e administradores total.
 # Os arquivos de dentro herdam da raiz (sem isso ficam sem permissão nenhuma).

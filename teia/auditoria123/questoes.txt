@@ -1,0 +1,110 @@
+Qual frase descreve só o que foi visto?|O balão ficou menor depois de uma hora|O balão tem um furo pequeno|O balão era de má qualidade
+Qual registro é uma observação?|A panela soltava vapor|A panela foi esquecida no fogo|Alguém queria queimar a comida
+Qual destas frases é uma inferência?|O irmão dele apagou a luz|A luz do quarto apagou às nove|O quarto ficou escuro
+Qual parte é a conclusão?|Pensar que a visita chegou|Ouvir a campainha tocar|O som que sai da campainha
+O que ainda precisa ser conferido?|A ideia de que o gato derrubou o vaso|O vaso caído no chão|Os cacos perto da mesa
+Qual frase conta apenas o que se ouviu?|Um baque forte veio do andar de cima|O vizinho de cima caiu da cama|O vizinho de cima está reformando a casa
+Qual frase vai além do que foi visto?|Ele correu porque estava com medo|Ele correu até a esquina|Ele correu com uma mochila nas costas
+O que dá para anotar antes de abrir a caixa?|A caixa faz barulho quando é sacudida|A caixa tem um brinquedo quebrado|A caixa foi mandada pela minha tia
+Você sente um cheiro forte no corredor. O que é só percepção?|Notar o cheiro no corredor|Concluir que há vazamento de gás|Achar que o vizinho pintou a casa
+Qual frase não diz a causa?|O pneu está murcho|O pneu furou num prego|O pneu esvaziou porque é velho
+Qual frase já explica o motivo?|A roupa encolheu por causa da água quente|A roupa ficou mais curta depois de lavada|A manga agora mede quarenta centímetros
+Qual relato fica no que apareceu?|A mancha na parede cresceu dois centímetros|A mancha na parede é de vazamento|O pedreiro fez um serviço ruim na parede
+Qual destas é uma previsão?|A semente vai brotar em cinco dias|A semente tem casca marrom|A semente foi plantada na segunda
+Qual destas frases é uma hipótese?|A falta de luz pode ter amarelado a folha|A folha está amarela|Quantas folhas estão amarelas?
+Qual destas frases é uma medida?|A sala tem seis metros de comprimento|A sala é grande demais|A sala foi feita para festas
+Se a pilha estiver gasta, o que você espera ver ao trocar por uma nova?|O brinquedo volta a funcionar|O brinquedo continua parado|O brinquedo muda de cor
+Se a mancha for de tinta fresca, o que deve acontecer ao passar o dedo?|O dedo sai sujo de tinta|O dedo sai limpo|A mancha fica quente
+Se o cano estiver furado, o que você espera encontrar embaixo da pia?|Água no chão do armário|O chão do armário seco|Um cheiro de comida
+Se o vaso for de plástico, o que deve acontecer quando ele cair?|Ele cai e continua inteiro|Ele se parte em muitos cacos|Ele fica mais pesado
+Se a madeira encolheu de verdade, o que a régua vai mostrar?|Uma medida menor que a de antes|A mesma medida de antes|Uma medida que depende de quem olha
+Se o som vem da geladeira, o que deve acontecer ao desligar a geladeira?|O som para|O som continua igual|O som fica mais forte
+Se a tinta mudou só na foto, como estará a parede de perto?|Com a mesma cor de antes|Com a cor que aparece na foto|Com uma cor que ninguém consegue ver
+Lia foi ver os quadros e Rui foi ver as esculturas no mesmo museu. O que pode explicar relatos diferentes?|Cada um prestou atenção numa parte|Um dos dois está mentindo|O museu mudou durante a visita
+Na mesma rua, Caio contou bicicletas e Nina leu as placas. Por que lembram coisas diferentes?|A tarefa de cada um dirigiu a atenção|Nina enxerga melhor que Caio|A rua de um era outra rua
+Um passarinheiro reconhece um canto que os outros nem notam. O que pode explicar isso?|Ele já ouviu esse canto muitas vezes|Ele tem ouvidos maiores que os outros|O pássaro canta só para ele
+Uma costureira nota um defeito na roupa que o cliente não viu. O que pode explicar isso?|A experiência dela ajuda a notar esse detalhe|O cliente recebeu outra roupa|Ela tem certeza de quem fez o defeito
+Duas pessoas viram a mesma placa e leram palavras diferentes. Qual explicação é possível?|O que cada uma esperava ler influenciou a leitura|As duas viram placas diferentes com certeza|A placa trocou de palavra sozinha
+Um cozinheiro prova a sopa e suspeita que falta sal. O que ajudou nisso?|Ter provado muitas sopas antes|Ter recebido uma sopa mais quente|Já saber quem fez a sopa
+Durante o jogo, Pedro só olhou para a bola e não viu o cachorro no campo. Por quê?|A atenção dele estava na bola|Os olhos dele não funcionam bem|O cachorro era invisível
+O teste não mostrou o que você esperava. O que fazer agora?|Registrar o resultado e testar de novo em outra condição|Mudar o resultado para combinar com a ideia|Desistir da pergunta de uma vez
+Duas medidas da mesma mesa deram valores diferentes. O que fazer?|Medir de novo e anotar como cada uma foi feita|Ficar com a medida mais bonita|Dizer que a mesa mudou de tamanho
+Ninguém viu a mancha que você viu. Qual é o melhor passo?|Mostrar a condição em que você viu e conferir junto|Dizer que os outros estão errados|Fingir que não viu nada
+A planta de Ana não cresceu com o adubo. O que ela faz primeiro?|Anota as condições e repete com mais plantas|Diz que nenhum adubo funciona|Escreve que a planta cresceu
+Uma pessoa achou um resultado só uma vez. O que falta?|Repetir para ver se acontece de novo|Contar para o maior número de pessoas|Escolher um nome para o resultado
+Uma pesquisa com dez pessoas achou que música ajuda no sono. Qual conclusão é justa?|Há um sinal, mas é preciso testar com mais gente|Música faz todo mundo dormir melhor|A pesquisa não serve para nada
+Vi um cachorro bravo nesta rua. O que posso concluir?|Pelo menos um cachorro daqui ficou bravo|Todos os cachorros daqui são bravos|Nenhum cachorro é manso
+Uma foto mostra um homem perto do carro amassado. O que a foto mostra?|Que o homem estava perto do carro naquele momento|Que o homem bateu o carro|Que o homem vai pagar o conserto
+A loja vendeu mais depois da propaganda. O que se pode dizer?|A propaganda pode ter ajudado, mas outras causas são possíveis|A propaganda causou todas as vendas|A propaganda nunca muda nada
+Como saber se a janela emperrou por causa da umidade?|Comparar a janela em dias secos e em dias úmidos|Perguntar qual janela é mais bonita|Olhar a janela uma vez só
+Como conferir se a linha é mesmo torta?|Encostar uma régua na linha|Olhar de novo do mesmo lugar|Pedir a opinião do amigo mais velho
+Quer saber se o sabão novo limpa mais. Qual comparação é justa?|Lavar panos iguais, com a mesma sujeira, com cada sabão|Lavar um pano limpo e outro sujo|Usar só o sabão novo e olhar
+Quer saber se o sal faz a água ferver mais tarde. O que deve ficar igual?|A quantidade de água e o fogo|A quantidade de sal|Nada precisa ficar igual
+Qual pergunta dá para investigar com uma medida?|A sombra é maior às oito ou ao meio-dia?|A sombra é bonita?|A sombra tem um propósito secreto?
+Qual afirmação pode ser testada?|Este copo quebra se cair de um metro|Este copo tem uma sorte que ninguém vê|Este copo é o mais simpático
+O que faz uma explicação ficar mais confiável?|Provas de fontes separadas que concordam|Muita gente repetindo a mesma frase|A voz firme de quem explica
+Dois jornais copiaram a mesma notícia. Quantas fontes há?|Uma só, porque os dois repetem a mesma origem|Duas, porque são dois jornais|Nenhuma, porque jornal não é fonte
+O que mostra que alguém sabe, e não que chutou?|Ele explica as razões da resposta|Ele respondeu bem depressa|Ele falou com voz segura
+Ele acreditava que a porta estava aberta, mas ela estava fechada. O que aconteceu?|A crença dele era falsa|Ele não acreditava em nada|A porta mudou por causa da crença
+Faltam provas dos dois lados. Qual atitude é mais razoável?|Esperar mais provas antes de decidir|Escolher o lado mais popular|Acreditar no que é mais agradável
+Alguém critica a roupa de quem fala, e não a ideia. Qual é o erro?|Atacar a pessoa no lugar do argumento|Usar uma prova antiga|Fazer uma conta errada
+Todo peixe vive na água. Dourado é um peixe. O que se conclui só disso?|Dourado vive na água|Dourado é grande|Tudo que vive na água é peixe
+Nenhum pinguim voa. Tico é um pinguim. O que se conclui só disso?|Tico não voa|Tico gosta de nadar|Todo animal que não voa é pinguim
+O consumo de sopa e o de casacos sobem juntos. O que pode explicar?|O frio pode aumentar as duas coisas|A sopa faz comprar casacos|Os casacos dão fome
+Bairros com mais padarias têm mais escolas. O que pode explicar?|Bairros com mais gente têm mais das duas coisas|As padarias criam as escolas|As escolas fazem pão
+Para que serve uma maquete da cidade, se ela não mostra tudo?|Entender onde ficam os bairros|Saber quantas pessoas estão em cada casa|Sentir o cheiro das ruas
+Um desenho do corpo não mostra todas as células. Por que ele é útil?|Ele deixa de fora detalhes para mostrar o que importa|Ele é igual ao corpo em tudo|Ele está errado e deve ser jogado fora
+Uma teoria foi trocada depois de medidas novas. O que isso mostra?|Que as conclusões podem melhorar com provas melhores|Que ciência é só opinião|Que as medidas antigas foram inventadas
+Uma receita passou da avó para a neta sem ser escrita. Como isso foi possível?|A avó mostrou e a neta praticou|A neta nasceu sabendo|A receita estava no nome do prato
+Uma técnica viajou por vários países e hoje tem outra forma. O que isso mostra?|Cada povo pode ter mudado um pouco a técnica|A técnica ficou igual o tempo todo|Só o último país conta
+Onde termina o que foi visto em "vi o prato vazio, o gato comeu tudo"?|Depois de "prato vazio"|Depois de "o gato"|Depois de "comeu tudo"
+Onde começa a conclusão em "o chão está molhado, choveu de noite"?|Em "choveu de noite"|Em "o chão"|Em "está molhado"
+"O leite está azedo, a geladeira deve ter desligado." Qual parte é a suposição?|A parte "deve ter desligado"|A parte "está azedo"|A palavra "leite"
+"A porta bateu, foi o vento." Qual parte foi percebida?|A parte "a porta bateu"|A parte "foi o vento"|Nenhuma das duas partes
+Por que duas testemunhas honestas podem discordar?|Cada uma viu a cena de um lugar e reparou em coisas diferentes|Uma testemunha honesta nunca erra|Porque a cena aconteceu duas vezes
+O que uma câmera mostra quando registra a mesma curva que você viu?|Que a aparência pode ser registrada por outro aparelho|Que o objeto é mesmo curvo|Que a câmera está com defeito
+Qual frase admite uma dúvida justa?|Pode ter sido o vento, mas preciso conferir|Foi o vento e não se fala mais nisso|Ninguém nunca vai saber de nada
+Qual frase diz somente como a coisa aparece?|A moeda parece deslocada dentro da água|A água empurrou a moeda para o lado|Alguém trocou a moeda de lugar
+Qual frase conta só o que se vê na foto?|A borda da mesa aparece curva|A mesa entortou com o calor|Alguém serrou a mesa antes da foto
+Qual registro foi feito sem supor nada?|Há um vulto perto da cortina|Há um homem escondido na cortina|Há alguém esperando para assustar
+O que dá para dizer antes de acender a lanterna?|Tem uma forma baixa no canto|Tem um cachorro dormindo no canto|Tem um cachorro perdido no canto
+Você pensa: "o vizinho chegou". Qual parte é a inferência?|Concluir que o vizinho chegou|Ouvir um motor parar na rua|A vibração do ar causada pelo motor
+Você pensa: "a sopa está pronta". Qual parte é a sensação?|O nariz detectar o cheiro|Concluir que a sopa está pronta|Decidir pôr a mesa
+Qual parte é o estímulo quando toca um sino?|A vibração que chega ao ouvido|Pensar que a aula acabou|Reconhecer o som do sino
+Qual destas é a percepção?|Reconhecer um som agudo|Decidir que é o alarme do carro|Chamar o dono do carro
+Se a vara mudou de forma, o que você espera ver fora da água?|Uma vara torta também no seco|Uma vara reta quando a luz é forte|Uma vara torta só enquanto pinga
+Se só a aparência mudou, como a vara estará na mão?|Reta como antes|Torta como parecia|Partida em duas
+Se a massa cresceu de verdade, o que a fita vai mostrar?|Uma medida maior que a primeira|Uma medida igual à primeira|Uma medida que muda com a luz
+Se o cheiro vem do lixo, o que acontece quando o lixo sai?|O cheiro diminui|O cheiro fica igual|O cheiro muda de cor
+Se a porta emperra pela chuva, o que se espera num mês seco?|A porta abre sem esforço|A porta emperra ainda mais|A porta some
+Se a lâmpada está queimada, o que acontece ao ligar em outro lugar?|Ela continua apagada|Ela acende na hora|Ela muda de tamanho
+No passeio, Téo devia achar flores e Iara devia ouvir pássaros. Por que contam coisas diferentes?|O pedido feito a cada um guiou a atenção|A memória de Iara é fraca|Téo resolveu inventar
+Um filmou os sapatos e outro contou as janelas. O que explica os relatos diferentes?|Cada um olhou para o que tinha de fazer|Um deles tem a visão pior|A rua mudou no meio do caminho
+Quem procurava a chave não notou o quadro novo. O que pode explicar?|A busca pela chave ocupou a atenção|O quadro estava escondido de todos|A pessoa não gosta de quadros
+Um pescador e um turista olham o mesmo mar. Só o pescador suspeita de tempestade. Por quê?|Ele já viu o mar assim antes de outras tempestades|Ele recebeu uma imagem mais nítida do mar|Ele já tem certeza da hora da chuva
+Uma médica ouve a mesma tosse que o pai e suspeita de asma. O que explica?|Ela já ouviu muitas tosses parecidas|Ela ouviu um som mais alto|Ela já sabe com certeza qual é a doença
+Um músico nota uma nota errada que a plateia não percebe. O que explica?|O treino dele ajuda a notar a diferença|O som chegou só até ele|A plateia recebeu outra música
+Um símbolo parece letra num texto e número numa conta. O que mudou?|O que está em volta do símbolo|A forma do símbolo|O tamanho dos olhos de quem lê
+Alguém fez o teste e não viu mudança. Qual é o próximo passo?|Anotar como fez e tentar de outro lugar|Escrever que viu, para combinar com o livro|Jogar fora a explicação e esquecer o assunto
+Seu resultado foi diferente do resultado do livro. O que fazer?|Conferir as condições e repetir com cuidado|Copiar o resultado do livro|Dizer que o livro mente
+Dois grupos chegaram a números diferentes. O que comparar primeiro?|Como cada grupo mediu|Qual grupo é mais famoso|Qual número é mais redondo
+Uma foto mostra a vara torta. O que ela não consegue mostrar?|Se a vara mudou mesmo de forma|Que a vara parecia torta dali|De que lado a foto foi tirada
+Só uma pessoa fez a medida, uma vez. Qual conclusão é justa?|É um começo, mas falta repetir|Está tudo provado|A medida não vale nada
+Todos os cinco gatos que vi eram pretos. O que posso dizer?|Os gatos que vi eram pretos|Todo gato do mundo é preto|Gatos claros não existem
+Cresceu o uso de óculos escuros e a venda de água gelada. O que explica os dois?|Dias mais quentes e com sol|Os óculos dão sede|A água estraga os olhos
+Qual teste ajuda a saber se o chá acalma?|Dois grupos parecidos, um com chá e outro sem|Um grupo grande em que todos tomam chá|Os relatos de quem gosta de chá
+Qual comparação mostra se o vento seca a roupa?|Roupas iguais, com vento e sem vento|Roupas diferentes no mesmo varal|Uma roupa só, olhada no fim do dia
+Qual destas frases pode ser verdadeira ou falsa?|O mercado fecha às dez|Feche o mercado|O mercado já fechou?
+Qual destas não é uma pergunta nem uma ordem?|A chave está na gaveta|Pegue a chave na gaveta|Onde está a chave?
+Qual destas frases propõe uma resposta para investigar?|O sal pode fazer o gelo derreter antes|O gelo pesa cem gramas|Em quanto tempo o gelo derrete?
+Beto acertou o resultado do jogo. O que falta saber para dizer que ele sabia?|Em que ele se baseou|Quantos também acertaram|Se ele ficou contente
+Toda rosa é uma flor. Esta planta é uma rosa. O que se conclui só disso?|Esta planta é uma flor|Esta planta é vermelha|Toda flor é uma rosa
+Rita mostrou os dados e Leo disse: "você é muito nova". Qual é o problema?|Ele fala de Rita e não examina os dados|Ele encontrou um erro nos dados|Ele trocou os dados por outros
+Um mapa de trilhas não mostra as árvores. Para que ele serve?|Escolher o caminho até a cachoeira|Contar quantas árvores existem|Saber o peso das pedras
+Uma dança não foi filmada nem escrita e existe até hoje. Como?|As pessoas dançavam e as crianças aprendiam junto|Cada geração inventou a mesma dança do nada|O nome da dança ensinava os passos
+Uma explicação antiga foi mudada. O que examinar primeiro?|Se as provas novas apoiam a mudança|Se a nova é mais fácil de decorar|Se a antiga tinha mais fãs
+"Ouvi um miado no telhado, é o gato da vizinha." Onde termina a descrição?|Depois de "no telhado"|Depois de "ouvi"|Depois de "da vizinha"
+"Vi fumaça no morro, estão queimando o mato." Onde termina o que foi visto?|Depois de "no morro"|Depois de "vi"|Depois de "o mato"
+"A porta parece riscada, então alguém forçou." O que falta conferir?|A parte "alguém forçou"|A parte "parece riscada"|A palavra "porta"
+"O chão está frio, então vai nevar." O que é conclusão?|A parte "vai nevar"|A parte "está frio"|A frase inteira
+"A moça sorriu, ela gostou do presente." O que a pessoa viu?|A parte "a moça sorriu"|A parte "ela gostou do presente"|A frase inteira

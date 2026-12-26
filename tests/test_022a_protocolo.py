@@ -233,9 +233,11 @@ class TestSemPickleNemExecucao(unittest.TestCase):
         "auditoria.py": {"datetime", "hashlib", "json", "os", "re", "threading"},
         "servidor.py": {"guardiao", "hashlib", "json", "multiprocessing", "os", "re", "secrets", "threading", "time"},
         "delegacao.py": {"datetime", "json", "os", "re", "threading"},
-        "dacl.py": {"ctypes", "os"},       # P9/02.3: único módulo com ctypes (lista fechada na auditoria_codigo)
+        "botoes.py": {"collections", "guardiao", "threading", "unicodedata"},
+        "janela_windows.py": {"ctypes", "guardiao", "os"},    # botões (24/12/2026): só a própria janela
+        "dacl.py": {"ctypes", "os"},       # P9/02.3: ctypes com lista fechada (lista fechada na auditoria_codigo)
     }
-    CTYPES_SO_EM = {"dacl.py"}
+    CTYPES_SO_EM = {"dacl.py", "janela_windows.py"}
 
     def test_cada_modulo_do_guardiao_tem_lista_de_importacoes(self):
         for caminho in sorted((RAIZ / "guardiao").glob("*.py")):

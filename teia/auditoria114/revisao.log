@@ -1,0 +1,11 @@
+candidato 8ca213b626d5
+cortesia      candidato  acerto  78.4  erro   0.6  não sei  20.9  indevidos  0.6  notas indevidas 0  (n=1800)
+  confere com avaliar.py: True
+cortesia      v111       acerto  67.8  erro   2.5  não sei  29.7  indevidos  2.5  notas indevidas 0  (n=1800)
+cortesia      busca      acerto  58.6  erro  41.4  não sei   0.0  indevidos 41.3  notas indevidas 5  (n=1800)
+cortesia      regras     acerto  87.5  erro  11.1  não sei   1.4  indevidos 11.1  notas indevidas 16  (n=1800)
+sem_cortesia  candidato  acerto  79.3  erro   0.1  não sei  20.6  indevidos  0.1  notas indevidas 0  (n=1800)
+  confere com avaliar.py: True
+sem_cortesia  v111       acerto  79.9  erro   1.9  não sei  18.1  indevidos  1.9  notas indevidas 0  (n=1800)
+sem_cortesia  busca      acerto  65.8  erro  34.2  não sei   0.0  indevidos 34.2  notas indevidas 0  (n=1800)
+sem_cortesia  regras     acerto  91.1  erro   6.8  não sei   2.1  indevidos  6.8  notas indevidas 16  (n=1800)

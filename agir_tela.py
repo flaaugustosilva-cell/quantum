@@ -21,12 +21,14 @@ Desenho aprovado pelo Flavio ("Sim, os dois nesse desenho", 21/12/2026; ecossist
 Etapa do ciclo: decidir → agir → verificar. Nível de autonomia: 3 (execução autorizada ação por ação).
 """
 
+import hashlib
 import json
 import re
 import time
 import unicodedata
 
 from autorizacao import RISCO_IRREVERSIVEL, RISCO_LEITURA, Ferramenta
+from botoes_tela import NOME_LER, ErroLeitura, em_texto, organizar
 from entrada_tela import NOME_CAPTURAR, NOME_ESCOLHER, NOME_FERRAMENTA, TECLAS, Cancelada
 from observar_tela import ErroCaptura
 
@@ -35,6 +37,9 @@ SEGUNDOS_CAPTURA = 5
 PAUSA_DESENHO_S = 0.3  # a janela acabou de vir à frente: tempo para o Windows terminar de desenhá-la
 SEGUNDOS_VOLTAR = 3
 MAX_TEXTO = 200
+# Nos programas novos do Windows 11, o menu aberto flutua numa janela própria, mas os itens dele são lidos na janela do programa
+# (medido no Bloco de Notas, 25/12/2026). Ler as duas contaria cada item duas vezes.
+CAMADA_DO_MENU = "Microsoft.UI.Content.PopupWindowSiteBridge"
 MAX_OBJETIVO = 300
 MAX_TITULO_ENVIADO = 120
 
@@ -45,7 +50,10 @@ BLOQUEIO = (
     "banco do brasil", "sicoob", "sicredi", "btg", "pix", "boleto", "transferencia", "ted", "doc bancario",
     "cartao", "card", "credito", "debito", "cvv", "paypal", "mercado pago", "picpay", "pagamento", "pagar", "payment",
     "checkout", "carrinho", "cart", "comprar", "compra", "buy", "purchase", "pedido de compra", "finalizar pedido",
-    "assinatura", "assinar plano", "subscribe", "carteira", "wallet", "cripto", "bitcoin",
+    "assinatura", "assinar plano", "subscribe", "transferir", "transfer", "fazer pedido", "place order", "sacola", "doar", "doacao", "donate",
+    # 24/12/2026, revisão do GPT: as outras formas dos mesmos verbos e nomes.
+    "compre", "comprando", "pague", "pagamentos", "pay", "order now", "senhas", "passwords", "bancos", "bancaria", "cartoes",
+    "boletos", "transferencias", "transfira", "invista", "investir", "emprestimo", "sacar", "depositar", "carteira", "wallet", "cripto", "bitcoin",
     # 22b: gerenciadores de senha e a conta gov.br.
     "bitwarden", "keepass", "keepassxc", "keepass2", "1password", "lastpass", "dashlane", "proton pass", "nordpass",
     "roboform", "enpass", "kwallet", "gov br",
@@ -156,10 +164,16 @@ class AcaoInvalida(Exception):
     """A proposta do modelo não passa nas regras; a mensagem vai para a tela."""
 
 
-def titulo_para_envio(titulo):
+def codigo_da_pagina(elementos):
+    """Muda quando a janela passa a mostrar outra coisa: título e nomes das páginas e documentos dentro dela. Só o código sai daqui."""
+    partes = [str(elementos[0].get("nome"))] + [str(e.get("nome")) for e in elementos[1:] if e.get("tipo") == 50030]
+    return hashlib.sha256(json.dumps(partes, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def titulo_para_envio(titulo, limite=MAX_TITULO_ENVIADO):
     """Título em uma linha, sem caracteres invisíveis (o portão os recusa) e sem as aspas que o cercam."""
     visivel = "".join(c if c.isprintable() and c not in "«»" else " " for c in str(titulo))
-    return " ".join(visivel.split())[:MAX_TITULO_ENVIADO]
+    return " ".join(visivel.split())[:limite]
 
 
 def extrair_proposta(texto):
@@ -247,10 +261,14 @@ def descrever(argumentos):
 class AgenteTela:
     """Guarda a janela escolhida e faz UMA ação aprovada por vez."""
 
-    def __init__(self, observador, entrada=None, dormir=time.sleep, relogio=time.monotonic):
+    def __init__(self, observador, entrada=None, dormir=time.sleep, relogio=time.monotonic, leitor=None):
         if entrada is None:
             from entrada_tela import EntradaWindows
             entrada = EntradaWindows()
+        if leitor is None:
+            from botoes_tela import LeitorBotoesWindows
+            leitor = LeitorBotoesWindows()
+        self._leitor = leitor
         self._observador = observador
         self._entrada = entrada
         self._dormir = dormir
@@ -347,6 +365,52 @@ class AgenteTela:
                 self._observador.descartar()
         return {"dados": dados, "area": list(area), "imagem": list(imagem)}
 
+    def elementos_conferidos(self, ident):
+        """Elementos de UMA janela do programa escolhido, ou ErroLeitura. O título é lido de novo: a mesma janela pode ter
+        aberto a página do banco."""
+        esperado = (self.janela["programa"], self.janela["processo"])
+
+        def conferir_dono():
+            dono = self._entrada.programa_da_janela(ident)
+            motivo = programa_proibido(dono)
+            if motivo:
+                raise ErroLeitura(f"Não leio essa janela: {motivo}.")
+            if (dono["programa"], int(dono["processo"])) != esperado:
+                raise ErroLeitura("A janela agora é de outro programa: rode agir janela de novo.")
+        try:
+            conferir_dono()
+            elementos = self._leitor.ler(ident)
+            conferir_dono()
+        except (OSError, AttributeError):
+            raise ErroLeitura("Este Windows não tem a leitura dos nomes.") from None
+        titulo = str(elementos[0].get("nome") or "") if elementos else ""
+        if not titulo.strip() and ident == self.janela["id"]:  # menu aberto pela janela pode não ter título
+            raise ErroLeitura("Não consegui conferir o título da janela: rode agir janela de novo.")
+        if janela_proibida(titulo) or bloqueado(titulo):
+            raise ErroLeitura("A janela agora mostra um terminal, senha, banco, pagamento ou compra: não leio.")
+        # Página ou janela dentro da escolhida (documento, janela): os botões dela também seriam lidos.
+        if any(e.get("tipo") in (50030, 50032) and bloqueado(e.get("nome")) for e in elementos):
+            raise ErroLeitura("Há uma página de senha, banco, pagamento ou compra nessa janela: não leio.")
+        return elementos
+
+    def _ler_botoes(self, identificador, abertas="nao"):
+        """Etapa 1 (24/12/2026): os nomes dos botões da janela escolhida. Só leitura, e ela nem precisa estar em frente.
+
+        `abertas="sim"` (tarefa em programa liberado): também as janelas que ela abriu. Devolve {"titulo", "lido"} ou {"aviso"}."""
+        ident = int(identificador)
+        try:
+            elementos = self.elementos_conferidos(ident)
+            titulo, todos = str(elementos[0]["nome"]), elementos[1:]
+            for outra in self._entrada.janelas_abertas_por(ident) if abertas == "sim" else ():
+                if (self._entrada.programa_da_janela(outra) or {}).get("classe") == CAMADA_DO_MENU:
+                    continue
+                dono = self._entrada.programa_da_janela(outra)
+                if dono and (dono["programa"], int(dono["processo"])) == (self.janela["programa"], self.janela["processo"]):
+                    todos = todos + self.elementos_conferidos(outra)[1:]
+            return {"titulo": titulo, "lido": organizar(todos, bloqueado), "pagina": codigo_da_pagina(elementos)}
+        except ErroLeitura as erro:
+            return {"aviso": str(erro)}
+
     def _fazer_acao(self, tipo, janela, identificador, alvo="", motivo="", x="", y="", area="", texto="", tecla="",
                     programa="", processo=""):
         ident = int(identificador)
@@ -361,9 +425,7 @@ class AgenteTela:
                     raise Cancelada("A janela mudou de lugar ou de tamanho desde a captura.")
                 if not (caixa[0] <= int(x) < caixa[2] and caixa[1] <= int(y) < caixa[3]):
                     raise Cancelada("O ponto fica fora da janela escolhida.")
-                self._conferir_frente(ident, dono, janela)
-                self._conferir_parada()
-                self._entrada.clicar(int(x), int(y))
+                self._entrada.clicar(int(x), int(y), lambda: (self._conferir_frente(ident, dono, janela), self._conferir_parada()))
                 feitas = 1
             elif tipo == "tecla":
                 self._conferir_parada()
@@ -407,6 +469,7 @@ class AgenteTela:
         return {
             NOME_ESCOLHER: Ferramenta(nome=NOME_ESCOLHER, risco=RISCO_LEITURA, executar=self._escolher),
             NOME_CAPTURAR: Ferramenta(nome=NOME_CAPTURAR, risco=RISCO_LEITURA, executar=self._capturar),
+            NOME_LER: Ferramenta(nome=NOME_LER, risco=RISCO_LEITURA, executar=self._ler_botoes),
             NOME_FERRAMENTA: Ferramenta(
                 nome=NOME_FERRAMENTA, risco=RISCO_IRREVERSIVEL, executar=self._fazer_acao,
                 simular=self._simular, verificar=self._conferir,
@@ -440,6 +503,28 @@ class AgenteTela:
         self.janela = {"id": int(janela["id"]), "titulo": titulo, "programa": str(dono["programa"]),
                        "processo": int(dono["processo"])}
         return f"Janela escolhida: «{titulo}» ({dono['programa']}). Agora use: agir <o que você quer fazer>."
+
+    def ler_nomes(self, portao, abertas=False):
+        """(resultado, "") ou (None, aviso), pela porta."""
+        argumentos = {"identificador": str(self.janela["id"]), **({"abertas": "sim"} if abertas else {})}
+        resposta = portao.propor(NOME_LER, argumentos, motivo="Comando do Flavio: só leitura dos nomes.")
+        if not resposta.get("executada"):
+            return None, f"({resposta.get('erro') or 'recusada'})"
+        resultado = resposta["resultado"]
+        if "aviso" in resultado:
+            return None, resultado["aviso"]
+        if portao.freio_acionado:
+            return None, "Freio acionado."
+        return resultado, ""
+
+    def botoes(self, portao):
+        """`agir botoes`: mostra os nomes dos botões e campos da janela escolhida. Não clica em nada."""
+        if self.janela is None:
+            return "Primeiro escolha a janela: agir janela."
+        resultado, aviso = self.ler_nomes(portao)
+        if aviso:
+            return f"Nada foi lido. {aviso}"
+        return em_texto(resultado["titulo"], self.janela["programa"], resultado["lido"])
 
     def esquecer(self):
         self.janela = None

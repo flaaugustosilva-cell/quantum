@@ -157,6 +157,12 @@ class Delegacoes:
             return [dict(i, vigente=self._vigente(i, agora)) for i in self._ler()]
 
     # ------------------------------------------------------------------ uso pelo guardião
+    def no_prazo(self, categoria):
+        """True se a delegação ainda existe e não venceu (o teto já foi gasto por `usar`)."""
+        with self._trava:
+            return any(i["categoria"] == categoria and _data(i["concedida"]) <= self._agora() < _data(i["expira"])
+                       for i in self._ler())
+
     def usar(self, ferramenta):
         """Se `ferramenta` cabe numa delegação vigente, gasta uma ação e devolve a categoria; senão None.
         A ação só conta como delegada depois de gravada (falha de disco = None: a pergunta vai ao Flavio)."""

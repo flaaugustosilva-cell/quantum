@@ -71,10 +71,19 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   apagada e nada sai. O clique só vale na posição da janela aprovada (`area`). O título enviado aparece no pedido e, como ele,
   fica na auditoria. Limite: não detecta
   uma janela "sempre visível" ou notificação por cima da escolhida.
-  `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (`user32` com 12 funções e `kernel32` com 3, `OpenProcess` só com o acesso 0x1000, de consulta). Nível 3.
+  `ctypes` em `entrada_tela.py` é exceção fechada da auditoria (`user32` com 18 funções e `kernel32` com 3, `OpenProcess` só com o acesso 0x1000, de consulta). Nível 3.
+- Etapa 1 da tela, `agir botoes` (`botoes_tela.py`; `ler_botoes_tela`, `leitura`): lista os nomes dos botões e campos da janela escolhida em
+  `agir janela`. Não clica, não digita, não tira imagem, nada sai do PC e os nomes não vão para a auditoria. Mesmas recusas do `agir`, com programa e título lidos
+  de novo; campo de senha e nome da lista de bloqueio só são contados. `ctypes` é exceção fechada da auditoria: 4 funções da `uiautomationcore`, 6 da `oleaut32` e
+  `lstrcpynW`; as que apertam ou escrevem ficam fora (`docs/tela_etapa1_ler_botoes.md`). Nível 1.
+- Etapas 2 a 4 da tela, `agir ensaio`, `agir tarefa` e `agir liberar` (`tarefa_tela.py`; `enviar_nomes_tela`, `leitura_externa`; `tarefa_tela`,
+  `irreversivel_ou_rede`, nunca delegável): os nomes dos botões e o objetivo vão à IA com o `s`; a lista de passos é validada, mostrada inteira e aprovada uma vez
+  (até 5 passos; 15 na janela que o Flavio liberou na sessão). Passo que apaga, envia, publica, instala, salva, confirma ou fecha tem aprovação só dele; quem
+  decide é o código, pelo nome do botão. Botão de nome desconhecido também. Digita só com o cursor no campo aprovado; página que muda pede outra lista. Cada alvo é achado pelo nome na hora; Esc, freio, queda do guardião, outra janela em frente, outro
+  programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por comando digitado (`docs/tela_etapa3_tarefa.md`). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
-- **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo nos registros 5, 6 e 8; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
+- **Gravações em disco aceitas:** só nestes lugares, todos fora do Git (destino fixo nos registros 5, 6, 8 e 12; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
   conversa (`memory.py`, `dados/quantum_memory.jsonl`); (2) fatos (`salvar_fatos` no `main.py`,
   `dados/quantum_facts.json`, com `.bak`); (3) experiências (`experiencias.py`, depois do "sim"); (4) última
   resposta da Tavily (`web_search.py`, `dados/tavily_ultima.json`, sem a chave); (5) eventos de casos
@@ -87,6 +96,9 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   quarentena de linha cortada e recibos só com metadados; o histórico antigo em `dados/` é só lido (hash).
   A ferramenta (11) `ferramentas/conta_pc.py` (P6, 20/12/2026, rodada à mão pelo Flavio, só leitura da cópia central) grava
   só `dados/conta/aparelho.pem` (chave do PC) e `dados/conta/ponte.json` (endereço); o conteúdo dos estudos nunca vai ao disco.
+  (12) pedidos para o treino da TEIA (`registro_pedidos.py`, `quantum_casos_pedidos.jsonl`, função `_gravar`; pedido do
+  Flavio de 23/12/2026): único registro com texto livre, só as frases digitadas por ele e só depois de `teia guardar ligado`;
+  o nome salvo dele, contato, segredo, número longo e assunto sensível ficam de fora; ele vê e apaga; nenhum modelo o lê e nada é enviado.
 - Os registros de casos, rotas e medidas: esquema fechado, só acréscimo, até 2 MiB e 1 KiB por linha,
   nunca texto de pergunta, consulta, resposta, saída de modelo, texto do verificador, erro, URL, hash, motivo, modelo, provedor, domínio nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.
 - A regra **R4** da auditoria do código vigia isso (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`).
@@ -117,6 +129,9 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - `criar nota` (T29): `alteracao_reversivel`, `sim` digitado, `O_EXCL`, só em `notas/`, `desfazer` só da mesma sessão ou, no guardião isolado, dos recibos gravados por ele (22d).
 - `checar link` (T31 L1), `seguranca` e `conferir arquivo` (T31 L2): só leitura local, sem rede nem modelo;
   só alertam, nunca dizem "seguro"; o `conferir arquivo` nunca mostra o conteúdo.
+- Guardião por botão (22h): na janela do guardião, `s`, `sim` e a frase (dois botões) são dados por botão; só autoriza clique que o Windows
+  diz vir de um aparelho de verdade, nunca clique simulado, mensagem de programa ou teclado. `ctypes` em `guardiao/janela_windows.py` é exceção
+  fechada (só a própria janela).
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa
   nunca responde ao portão. `--sempre` (T32): nada roda sozinho, só o ramo `main` inicia, uma instância por pasta.
 - Esses comandos ficam fora do planejador, da A2 e do modo automático, salvo o que o texto de cada um disser (`auditar codigo` está no catálogo do planejador).
@@ -138,7 +153,8 @@ seus testes:
 - `planejador.py` + `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py`, `tests/test_i2_ollama_plano.py`;
 - `auditoria_codigo.py` + `tests/test_t20b_auditoria_codigo.py`, `tests/test_teia_repositorio_unico.py` (inclui `GRAVACAO_PERMITIDA`);
 - `registro_casos.py` + `tests/test_registro_casos.py`; `registro_rotas.py` + `tests/test_registro_rotas.py`;
-  `registro_medidas.py` + `tests/test_registro_medidas.py`;
+  `registro_medidas.py` + `tests/test_registro_medidas.py`; `registro_pedidos.py` + `tests/test_registro_pedidos.py`;
+  `papeis_conversa.py` + `tests/test_item16_papeis.py`;
 - `biblioteca.py` + `tests/test_item10_biblioteca.py`, `tests/test_item18_busca.py`; `melhorias.py` + `tests/test_t28_melhorias.py`;
   `notas.py` + `tests/test_t29_notas.py`; `janela.py` + `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py`;
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,

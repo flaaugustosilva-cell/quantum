@@ -1,0 +1,30 @@
+{
+ "faquad": {
+  "perguntas": 359,
+  "v131": 321,
+  "nao_sei": 0,
+  "simples": 301,
+  "so_v131": 25,
+  "so_simples": 5,
+  "sem_resposta": 359,
+  "calou_certo": 261
+ },
+ "squad-pt": {
+  "perguntas": 1000,
+  "v131": 775,
+  "nao_sei": 10,
+  "simples": 710,
+  "so_v131": 91,
+  "so_simples": 26,
+  "sem_resposta": 1000,
+  "calou_certo": 838,
+  "margem_erro_pontos": 2.1
+ },
+ "portoes": {
+  "1 squad: 5 pontos acima da regra simples": true,
+  "2 faquad: nao perde da regra simples": true,
+  "3 nao sei em 80% sem resposta": true,
+  "4 ate 2 MB e 20 ms": true
+ },
+ "bytes": 233246
+}

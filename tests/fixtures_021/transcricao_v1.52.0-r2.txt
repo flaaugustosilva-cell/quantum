@@ -15,7 +15,7 @@ QUANTUM v1.52.0 - Assistente científico
 ✓ AI Engine carregado.
 
 Digite 'sair' para encerrar.
-Comandos: sair, ajuda, versao, status, provedores, fatos, pesquisar <consulta>, wikipedia <termo>, artigos <termo>, cve <código>, ler <link>, biblioteca, biblioteca <nome> [parte N], biblioteca buscar <palavras>, analisar, analisar nuvem, fontes, limpar fontes, sintetizar nuvem <números>, sistema, fila, tela [pergunta], agir janela, agir <objetivo>, agir fim, audio [explicar], auditar codigo, propor melhorias, melhorar frase <texto>, checar link <link>, seguranca, conferir arquivo <nome>, conferir auditoria, criar nota <nome>, registrar experiencia, buscar experiencia <palavras>, parar, desfazer [código], verificar ligado, verificar desligado, corrigir rota <rápido|inteligente|nuvem>, casos semelhantes <pergunta>, gravidade [mapa|calcular|constantes|<abordagem>], pensar ligado, pensar desligado, planejar ligado, planejar desligado, usar local, usar nuvem, usar groq, usar automatico, usar modelo <nome>
+Comandos: sair, ajuda, versao, status, provedores, fatos, pesquisar <consulta>, wikipedia <termo>, artigos <termo>, cve <código>, ler <link>, biblioteca, biblioteca <nome> [parte N], biblioteca buscar <palavras>, analisar, analisar nuvem, fontes, limpar fontes, sintetizar nuvem <números>, sistema, fila, tela [pergunta], agir janela, agir botoes, agir tarefa <objetivo>, agir ensaio <objetivo>, agir liberar, agir <objetivo>, agir fim, audio [explicar], auditar codigo, propor melhorias, melhorar frase <texto>, checar link <link>, seguranca, conferir arquivo <nome>, conferir auditoria, criar nota <nome>, registrar experiencia, buscar experiencia <palavras>, parar, desfazer [código], verificar ligado, verificar desligado, corrigir rota <rápido|inteligente|nuvem>, casos semelhantes <pergunta>, gravidade [mapa|calcular|constantes|<abordagem>], pensar ligado, pensar desligado, planejar ligado, planejar desligado, teia ligado, teia desligado, teia guardar ligado, teia guardar desligado, teia pedidos, teia pedidos apagar tudo, usar local, usar nuvem, usar groq, usar automatico, usar modelo <nome>
 
 » sistema
 
@@ -1289,7 +1289,7 @@ Simulação (nada foi feito ainda):
 'Para executar, digite exatamente: CONFIRMO A ACAO IRREVERSIVEL\n> '
 'Executar? (s/n): '
 --- rede
-POST http://127.0.0.1/api/chat | com Authorization | modelo=gemma4:e2b | user: 1886 caracteres, sha256 0c4b21ae44cfa028
+POST http://127.0.0.1/api/chat | com Authorization | modelo=gemma4:e2b | system: 2041 caracteres, sha256 51e3cd82632800d8 | user: 41 caracteres, sha256 712f6d3b7a6df182
 --- auditoria
 {"argumentos": {}, "evento": "proposta", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "motivo": "Comando 'usar automatico' digitado pelo Flavio: liga escolha entre modelos locais e subidas pontuais à nuvem sob confirmação s/n.", "origem_resposta": "terminal", "risco": "irreversivel_ou_rede"}
 {"evento": "resultado", "ferramenta": "ligar_modo_automatico", "hash": "ebfd27e777e8c3faeb9ee55dbfee7835d8c79f6aafb4cf4ee4e957c3fd2fe0f2", "resultado": "ok"}

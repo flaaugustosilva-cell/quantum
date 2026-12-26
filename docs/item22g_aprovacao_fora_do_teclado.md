@@ -7,6 +7,9 @@ Desenho de 22/12/2026, sobre `d4aca58`. Achados A1 e M9 da auditoria de marco n�
 
 ## O problema
 
+**Atualização de 24/12/2026:** a 22h (`docs/item22h_botoes_guardiao.md`) trocou o texto digitado por botões que recusam clique simulado.
+Isso cobre a digitação por outro programa, não a tela imitada nem um programa administrador.
+
 A conta `quantum-exec` protege os arquivos e o canal do guardião. Não protege a **janela**, que fica na mesma área de
 trabalho do Flavio. Um programa malicioso na conta dele poderia, em tese, digitar `sim`, a frase ou `delegar` ali.
 **Isso é hipótese: ainda não foi confirmado no Windows.**

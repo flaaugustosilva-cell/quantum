@@ -82,7 +82,6 @@ pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 15 | **Verificação da resposta local.** Via A: 2ª passada no local, só se a 1 mostrar ≥ 6 de 8 erros pegos. Via B: conferência na nuvem só se a pergunta passa no porteiro R1–R12. **Parada** na via B (decisão C) | verificar / execução autorizada | 16 → nível 2 | A: 25%–45%; B: 70%–85%; alto | Desenho Opus alto; código Sonnet alto |
-| 16 | **Prompt com papéis** ("system" separado da conversa), medido no roteiro em 2 rodadas. Código pronto; falta a medição do Flavio (`docs/item16_prompt_papeis.md`) | compreender / observação | 3, 6 | 35%–55% de ganhar ≥ 2 pontos; médio | Sonnet médio; revisão Opus, 1 rodada |
 
 ### Fase 5 — Ferramentas científicas (sem executar código)
 

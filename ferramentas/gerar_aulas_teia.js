@@ -1,10 +1,14 @@
 // Copia os trechos das aulas para teia_aulas.py, na raiz do repositório: é o que a TEIA lê quando o Flavio pergunta no QUANTUM.
-// Usa a mesma lista do "Pergunte às aulas" do App (app/consulta-aulas.js): o percurso piloto, ainda em teste, fica fora.
+// Usa a mesma lista do "Pergunte às aulas" do App (app/consulta-aulas.js), mais os termos das oito unidades do Módulo 1
+// (ferramentas/termos-modulo1.json). Os percursos ainda não têm o aceite do Flavio: em 26/12/2026 ele liberou só esses termos,
+// só para esta consulta. Termo que já está nas aulas publicadas fica com o texto publicado.
 // Uso: node ferramentas/gerar_aulas_teia.js            grava teia_aulas.py
 //      node ferramentas/gerar_aulas_teia.js conferir   só confere se está em dia
 'use strict';
 const crypto = require('crypto'), fs = require('fs'), path = require('path'), vm = require('vm');
 const RAIZ = path.join(__dirname, '../universidade'), SAIDA = path.join(__dirname, '..', 'teia_aulas.py');
+const TERMOS = path.join(__dirname, 'termos-modulo1.json');
+const nome = t => t.replace(/\s*\(.*?\)/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const TIPOS = ['ideia', 'ponto', 'glossario', 'pergunta', 'sintese', 'autor', 'resumo'];
 
 function gerar() {
@@ -18,6 +22,8 @@ function gerar() {
     hash.update(texto);
     vm.runInContext(texto, contexto);
   }
+  const termos = fs.readFileSync(TERMOS, 'utf8').replace(/\r\n/g, '\n');
+  hash.update(termos);
   const base = require('../universidade/app/consulta-aulas.js').montar({
     unidades: janela.UP.unidades, caderno: janela.UP_CADERNO, complementos: janela.UP_COMPLEMENTOS, curriculo: janela.UP_CURRICULO,
   });
@@ -27,6 +33,14 @@ function gerar() {
     if (!texto || vistos.has(chave)) continue;
     vistos.add(chave);
     linhas.push(`    (${[b.u || '', b.tipo, titulo || '', texto].map(t => JSON.stringify(t)).join(', ')}),`);
+  }
+  const jaTem = new Set(base.filter(x => x.tipo === 'glossario').map(x => nome(x.t)));
+  for (const [u, lista] of Object.entries(JSON.parse(termos).unidades)) {
+    for (const [t, texto] of Object.entries(lista)) {
+      if (jaTem.has(nome(t))) continue;
+      jaTem.add(nome(t));
+      linhas.push(`    (${[u, 'glossario', t[0].toUpperCase() + t.slice(1), texto].map(x => JSON.stringify(x)).join(', ')}),`);
+    }
   }
   return `"""Trechos das aulas da Universidade que a TEIA lê no QUANTUM: (unidade, tipo, título, texto).
 

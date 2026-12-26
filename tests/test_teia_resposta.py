@@ -83,6 +83,10 @@ JEITOS = {
     'Qual dessas correntes dá mais importância à razão?': 'Racionalismo',
     'Qual deles separava opinião de conhecimento?': 'Platão',
     'Me mostra no caderno onde fala das razões que sustentam uma crença.': 'Justificação',
+    'o que é viés?': 'Viés',
+    'me explica o que é metacognição': 'Metacognição',
+    'na aula, o que é modelo?': 'Modelo',
+    'Qual a diferença entre dedução e indução?': 'Dedução e Indução',
     # erros de ortografia
     'oq é ceticismo': 'Ceticismo',
     'o que é cetisismo?': 'Ceticismo',
@@ -102,6 +106,10 @@ CALADA = (
     'quem escreveu Natureza?', 'Como morreu Semmelweis?',
     'Meu amigo disse que o Sol gira em torno da Terra. Ele está certo?',
     'o que a ciência diz sobre a verdade?',
+    'para quê?', 'o que é modelo de linguagem?', 'me explica esse modelo de carta', 'você muda de ideia?', 'quero saber do meu crédito',
+    'me explica a teoria da relatividade', 'o que é variável em python?', 'atenção!', 'repete a pergunta', 'o que é redução?', 'o que é rotina?',
+    'preciso controlar meus gastos', 'Qual é aproximadamente a velocidade da luz no vácuo?', 'que coisas não consegues fazer',
+    'quem ganhou o sorteio?', 'Para que serve o grupo de controle?',
     'que verdade é essa?', 'quais são as evidências?', 'não quero saber de empirismo', 'entendi o que é paradigma',
     'já sei o que é empirismo', 'qual a conclusão?', 'preciso revisar a unidade 2', 'quem fez a revisão?',
     'fala com o Tales', 'quem escreveu O Senhor dos Anéis?', 'quem escreveu ciência?', 'Qual era a senha do Wi-Fi do Galileu?',
@@ -141,8 +149,28 @@ class TestAulas(unittest.TestCase):
     def test_todo_termo_do_glossario_tem_resposta(self):
         for _, tipo, titulo, _ in teia_aulas.TRECHOS:
             if tipo == 'glossario' and '(' not in titulo and '/' not in titulo and '×' not in titulo and ',' not in titulo:
-                achado = self.aulas.responder(f'O que é {titulo}?')
+                so_na_aula = teia_resposta._nome(titulo) in teia_resposta.SO_NA_AULA
+                if so_na_aula:       # "o que é interface?" quase sempre é outra coisa
+                    self.assertIsNone(self.aulas.responder(f'O que é {titulo}?'), titulo)
+                achado = self.aulas.responder(f'{"Na aula, o" if so_na_aula else "O"} que é {titulo}?')
                 self.assertEqual(achado and achado['titulo'], titulo)
+
+    def test_termos_das_oito_unidades(self):
+        termos = json.loads((RAIZ / 'ferramentas' / 'termos-modulo1.json').read_text(encoding='utf-8'))['unidades']
+        self.assertEqual(sorted(termos), [f'M01.U0{n}' for n in range(1, 9)])
+        for unidade, lista in termos.items():
+            for termo in lista:
+                achado = self.aulas.responder(f'Na aula, o que é {termo}?')
+                self.assertEqual(achado and teia_resposta._nome(achado['titulo'].split(' (')[0]), teia_resposta._nome(termo), unidade)
+
+    def test_copia_dos_termos_em_dia_com_os_percursos(self):
+        # Os percursos das unidades 2 a 8 ainda não estão neste ramo; quando entrarem, este teste passa a valer.
+        termos = json.loads((RAIZ / 'ferramentas' / 'termos-modulo1.json').read_text(encoding='utf-8'))['unidades']
+        for unidade, lista in termos.items():
+            percurso = RAIZ / 'universidade' / 'conteudo' / 'percursos' / f'{unidade}.js'
+            if unidade != 'M01.U01' and percurso.exists():
+                texto = percurso.read_text(encoding='utf-8').replace('\\"', '"')
+                self.assertTrue(all(x in texto for x in lista.values()), f'{unidade}: atualize ferramentas/termos-modulo1.json')
 
     def test_pergunta_seguida(self):
         for pergunta, titulo in {'e o empirismo?': 'Empirismo', 'E Platão?': 'Platão', 'e sobre a verdade?': 'Verdade', 'e agora?': None}.items():
@@ -168,7 +196,8 @@ class TestAulas(unittest.TestCase):
     def test_trechos_em_dia_com_as_aulas(self):
         conteudo = RAIZ / 'universidade' / 'conteudo'
         nomes = sorted((conteudo / 'unidades').glob('M??.U??.js')) + [
-            conteudo / n for n in ('caderno.js', 'complementos.js', 'curriculo.js')]
+            conteudo / n for n in ('caderno.js', 'complementos.js', 'curriculo.js')] + [
+            RAIZ / 'ferramentas' / 'termos-modulo1.json']
         soma = hashlib.sha256(b''.join(n.read_bytes().replace(b'\r\n', b'\n') for n in nomes)).hexdigest()
         self.assertEqual(teia_aulas.ORIGEM, soma, 'uma aula mudou: rode node ferramentas/gerar_aulas_teia.js')
 

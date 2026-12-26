@@ -616,9 +616,17 @@ MOLDE = frozenset("""
 """.split())
 # "a conclusão", "a previsão": palavras do dia a dia. Com elas, só vale a pergunta direta ("o que é...?", "o que significa...?")
 # ou a que cita a aula: "explica a conclusão" pode ser da conversa de antes.
-COMUNS = frozenset(('conclusao', 'opiniao', 'interpretacao', 'observacao', 'previsao', 'revisao', 'qualidade', 'relevancia', 'critica',
+COMUNS_DA_CIENCIA = frozenset(('conclusao', 'opiniao', 'interpretacao', 'observacao', 'previsao', 'revisao', 'qualidade', 'relevancia', 'critica',
                     'realidade', 'verdade', 'validade', 'evidencia', 'independencia', 'transparencia', 'confirmacao', 'ilusao',
                     'percepcao', 'hipotese', 'crenca', 'justificacao', 'conhecimento', 'ciencia', 'rotacao'))
+# Mais os termos das oito unidades do Módulo 1 que também são palavras do dia a dia.
+COMUNS = COMUNS_DA_CIENCIA | frozenset(('atencao', 'sensacao', 'experiencia', 'estimulo', 'argumento', 'fonte', 'testemunho', 'causa', 'incerteza', 'variavel',
+                    'controlar', 'repeticao', 'sorteio', 'etica', 'consentimento', 'reproduzir', 'replicar', 'teoria', 'modelo',
+                    'circulacao', 'instituicoes', 'credito', 'calibrar', 'suficiente', 'necessario', 'correspondencia', 'coerencia',
+                    'interface', 'solidez', 'pergunta', 'controversia', 'voce', 'fica', 'para', 'premissa', 'ataque', 'grupo'))
+# Fora da aula, estas quase sempre querem dizer outra coisa: só valem se ele citar a aula ("na aula, o que é modelo?").
+SO_NA_AULA = frozenset((('voce', 'muda'), ('voce', 'mede'), ('fica', 'igual'), ('para', 'que'), ('interface',), ('modelo',), ('fonte',),
+                        ('credito',), ('circulacao',), ('sorteio',), ('espantalho',)))
 DIRETA = re.compile(r'\b(?:que|q|quem) (?:mesmo )?(?:e|eh|era|foi|sao|eram|foram|seria\w*|significa\w*|quer dizer|vem a ser)(?: mesmo)?(?: um| uma)?'
                     r'(?: (?:conceito|definicao|significado|sentido|ideia|nocao|termo|palavra)(?: de)?)? X\b'
                     r'|\bX (?:e|eh|era|foi|sao|seria|quer dizer) (?:que|q|quem)(?: mesmo)?$|\bque X (?:e|eh|significa\w*|quer dizer)\b'
@@ -627,7 +635,7 @@ INDIRETA = re.compile(r'\b(?:expli|descr|resum|ensin|lembra\b|lembre\b|lembrar|n
                       r'|compreend|aprend|estudar|revis|rever|saber|sabe|duvida|esqueci|informac|detalhes'
                       r'|ideia (?:de|sobre)|nocao de|(?:fal|cont|di[zg]|mostr)\w* .*sobre|(?:fal|cont)\w* (?:d[aeo]s? )?X|que se trata)')
 # "Entendi o que é paradigma", "não quero saber de empirismo": fala do termo, mas não pergunta.
-NAO_PEDE = re.compile(r'(?<!nao )\b(?:entendi|entendo)\b|\bnao (?:quero|queria|precisa|preciso|gostaria)\b')
+NAO_PEDE = re.compile(r'\b(?:tu |voce )?consegues? fazer\b|(?<!nao )\b(?:entendi|entendo)\b|\bnao (?:quero|queria|precisa|preciso|gostaria)\b')
 # Expressões feitas: aqui "verdade" e "hipótese" não são o assunto.
 FEITAS = re.compile(r'(?<!conceito )(?<!definicao )(?<!significado )(?<!sentido )(?<!ideia )\b(?:na|de|em|d) verdade\b|\b(?:em )?hipotese (?:alguma|nenhuma)\b|\b(?:em|na) (?:conclusao|opiniao|realidade)\b')
 # "na aula de ciência", "segundo o caderno": diz onde procurar, não é o termo perguntado.
@@ -644,10 +652,13 @@ AUTORIA = re.compile(r'\b(?:quem|foi|foram|que|autor|autora) .*\b(?:propos|defen
 APELIDOS = {'poper': 'popper', 'khun': 'kuhn', 'kunh': 'kuhn', 'getier': 'gettier', 'hempell': 'hempel'}
 OUTRAS = frozenset('''
     casualidade videncia dualidade provisao notacao cotacao alusao conformacao nacionalismo plantao vaidade reputacao votacao lotacao dotacao precisao previsto revisto revisa revisam blusao castor marcos silvia normas critico
+    domingo domino retira retida revisor interior indica pessoal serial cortar cortes escondido format formar filosofal conter control
+    models problem sorteia sandes reducao seducao rotina fracao infracao adocao intencao retencao detencao coercao correcao modela
+    argumenta teorico teorica calibre testemunha
     controla controlado controles aparentes epistemico necessario religioso movimenta suspensa validada validado concerto concertos
     expresso contra contas historias estufar melhora
 '''.split())
-QUANTIDADE = re.compile(r'\bquant[oa]s?\b|\bque (?:horas?|idade|dia)\b')
+QUANTIDADE = re.compile(r'\bquant[oa]s?\b|\bque (?:horas?|idade|dia)\b|\baproximadamente\b|\bqual (?:e |era )?a (?:velocidade|temperatura|distancia|altura)\b')
 PESSOAL = re.compile(r'\b(?:eu|me|meus?|minhas?|noss[ao]s?|sua|seu|voces?|amanha|hoje|ontem|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b')
 INTERROGA = frozenset('que q quem qual quais como quando onde quanto quantos quantas porque'.split())
 
@@ -712,14 +723,14 @@ class Aulas:
     def _singular(p):
         return p[:-3] + 'ao' if p.endswith(('oes', 'aes')) else outro_numero(p)
 
-    def _achar(self, palavras):
+    def _achar(self, palavras, da_aula=False):
         """(trechos dos termos citados, as palavras com X no lugar de cada termo)"""
         achados, resto, i = [], [], 0
         while i < len(palavras):
             for n in range(min(self._maior, len(palavras) - i), 0, -1):
                 nome = tuple(palavras[i:i + n])
                 nome = nome if nome in self._termos else tuple(p if p in self._partes else self._singular(p) for p in nome)
-                if nome in self._termos:
+                if nome in self._termos and (da_aula or nome not in SO_NA_AULA):
                     achados.append(nome)
                     resto.append('X')
                     i += n
@@ -751,7 +762,7 @@ class Aulas:
         # "na aula, o que é...?" diz onde procurar; "a conclusão da aula" é outra coisa.
         da_aula = bool(re.search(r'\b(?:n[ao]|segundo|conforme|pel[ao]|ness[ae]|nest[ae])s?(?: noss[ao])? (?:aula|unidade|caderno|modulo|materia)', frase))
         comum_da_aula = sem_aula != frase and not da_aula
-        achados, resto = self._achar(sem_aula.split())
+        achados, resto = self._achar(sem_aula.split(), da_aula)
         for conceito, autor in AUTOR_DE.items():      # "o paradigma de Kuhn" é o paradigma da aula
             if set(achados) == {conceito, _nome(autor)} or set(achados) == {conceito, _nome(autor)[-1:]}:
                 if re.search(r'X d[eo] X', ' '.join(resto)):
@@ -830,7 +841,7 @@ class Aulas:
             return True
         if PESSOAL.search(simples) or QUANTIDADE.search(simples):
             return False
-        return (len({raiz(p) for p in palavras} & {raiz(p) for p in COMUNS}) > 1
+        return (len({raiz(p) for p in palavras} & {raiz(p) for p in COMUNS_DA_CIENCIA}) > 1
                 or re.search(r'\b(?:no caderno|do caderno|unidade \d|n?a aula(?! d[aeo]s?\b))\b', simples) is not None)
 
     def _basta(self, pergunta, simples, termos, k):

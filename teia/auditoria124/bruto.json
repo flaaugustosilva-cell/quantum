@@ -1,0 +1,45 @@
+{
+ "teia": {
+  "pontos_pct": 70.9,
+  "por_parte_pct": [
+   75.0,
+   92.5,
+   50.0,
+   66.2
+  ],
+  "zeros_pct": [
+   7.5,
+   0.0,
+   35.0,
+   15.0
+  ],
+  "outra_nota2_pct": 35.0
+ },
+ "simples": {
+  "pontos_pct": 58.1,
+  "por_parte_pct": [
+   66.2,
+   70.0,
+   50.0,
+   46.2
+  ],
+  "zeros_pct": [
+   10.0,
+   0.0,
+   0.0,
+   32.5
+  ],
+  "outra_nota2_pct": 0.0
+ },
+ "diferenca": [
+  12.8,
+  5.6,
+  20.0
+ ],
+ "portoes": {
+  "1_pontos_70": true,
+  "2_dez_acima": true,
+  "3_outra": false,
+  "4_zeros": true
+ }
+}

@@ -47,3 +47,12 @@ palavra geral dentro do argumento se ela ficar no meio ("contas do mês").
   virou o tema "novo"): uma palavra nunca vista no fim do argumento ainda não é reconhecida como cortesia.
 
 O módulo é opcional e não está ligado ao QUANTUM.
+
+## Errata (23/12/2026, feita na v115)
+
+Dois modelos de frase do teste final (`RETIDAS3`) eram iguais a modelos do treino: "Abre a Wikipédia sobre
+…" e "Abre uma nota nova chamada …" (98 dos 1.800 pedidos). Outro, "Busca nas experiências sobre …", era
+da VALIDACAO, usada no ajuste. Então o teste não era todo novo, ao contrário do que este relatório dizia.
+Sem as duas frases do treino (1.702 pedidos), a conclusão se mantém: com cortesia, +15,7 pontos sobre a
+v111 (intervalo de 13,4 a 18,1) e 0,5% de comandos indevidos; sem cortesia, +4,0 (1,9 a 6,1) e 0,1%.
+A repetição prejudicava a v114, que falhava em "Abre a Wikipédia sobre …" por um defeito corrigido na v115.

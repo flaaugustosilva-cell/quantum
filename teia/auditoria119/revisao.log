@@ -1,0 +1,20 @@
+fr-FR: fiéis 2974 de 2974
+  pessoa      parecida 100.0  entendida 79.9  palavra particular 79.1  confere: True
+  v119        parecida 43.0  entendida 94.5  palavra particular 30.1  confere: True
+  sorteio     parecida 38.3  entendida 79.9  palavra particular 77.8  confere: True
+  mais_comum  parecida 39.5  entendida 81.0  palavra particular 51.1  confere: True
+it-IT: fiéis 2974 de 2974
+  pessoa      parecida 100.0  entendida 80.2  palavra particular 71.5  confere: True
+  v119        parecida 45.2  entendida 89.8  palavra particular 21.0  confere: True
+  sorteio     parecida 40.6  entendida 80.8  palavra particular 71.6  confere: True
+  mais_comum  parecida 42.3  entendida 87.5  palavra particular 42.3  confere: True
+pt-PT: fiéis 2974 de 2974
+  pessoa      parecida 100.0  entendida 80.8  palavra particular 73.6  confere: True
+  v119        parecida 44.4  entendida 94.3  palavra particular 19.5  confere: True
+  sorteio     parecida 40.0  entendida 78.7  palavra particular 73.8  confere: True
+  mais_comum  parecida 41.7  entendida 78.8  palavra particular 50.7  confere: True
+es-ES: fiéis 2974 de 2974
+  pessoa      parecida 100.0  entendida 79.4  palavra particular 74.6  confere: True
+  v119        parecida 44.1  entendida 93.9  palavra particular 21.9  confere: True
+  sorteio     parecida 39.7  entendida 80.7  palavra particular 74.1  confere: True
+  mais_comum  parecida 39.5  entendida 80.4  palavra particular 49.9  confere: True

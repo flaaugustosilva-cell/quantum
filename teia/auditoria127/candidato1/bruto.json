@@ -1,0 +1,262 @@
+{
+ "sha256": "77f7e7cdcf9a93ec1b0a5ae36fabcb125b3dbad448e82a2190fc391bc3f40816",
+ "falsas": {
+  "flavio": {
+   "frases": 1716,
+   "v121": 9,
+   "v127": 12
+  },
+  "openassistant_teste": {
+   "frases": 483,
+   "v121": 0,
+   "v127": 0
+  },
+  "massive_teste": {
+   "frases": 2930,
+   "v121": 13,
+   "v127": 21
+  }
+ },
+ "escritos": {
+  "v121": {
+   "certas": 55,
+   "erradas": 1,
+   "nao_sei": 58
+  },
+  "v127": {
+   "certas": 73,
+   "erradas": 4,
+   "nao_sei": 37
+  }
+ },
+ "pedidos_nao_certos": [
+  [
+   "Tá sobrando espaço no HD?",
+   "sistema",
+   null
+  ],
+  [
+   "Quanto de RAM tá livre agora?",
+   "sistema",
+   null
+  ],
+  [
+   "Dá uma olhada na memória e no disco pra mim",
+   "sistema",
+   null
+  ],
+  [
+   "Meu note tá travando, confere a memória dele",
+   "sistema",
+   null
+  ],
+  [
+   "Como anda o uso de memória do PC?",
+   "sistema",
+   null
+  ],
+  [
+   "Queria ver o status do Quantum",
+   "status",
+   null
+  ],
+  [
+   "Que modelo você usa hoje em dia?",
+   "status",
+   null
+  ],
+  [
+   "Você já tá na versão nova?",
+   "versao",
+   null
+  ],
+  [
+   "Queria saber a versão do programa",
+   "versao",
+   null
+  ],
+  [
+   "Que versão é essa que eu tô usando?",
+   "versao",
+   null
+  ],
+  [
+   "Que comandos existem aqui?",
+   "ajuda",
+   null
+  ],
+  [
+   "Meu antivírus tá funcionando?",
+   "seguranca",
+   null
+  ],
+  [
+   "O Defender do Windows tá ativado?",
+   "seguranca",
+   null
+  ],
+  [
+   "Me propõe umas melhorias pro Quantum",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Queria ver suas propostas de melhoria",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Tem alguma melhoria pra propor no Quantum?",
+   "propor melhorias",
+   null
+  ],
+  [
+   "Que provedores tão funcionando agora?",
+   "provedores",
+   null
+  ],
+  [
+   "Queria ver a lista de provedores",
+   "provedores",
+   null
+  ],
+  [
+   "O áudio do PC sumiu, vê o que houve",
+   "audio",
+   null
+  ],
+  [
+   "Tô sem som no notebook",
+   "audio",
+   null
+  ],
+  [
+   "Queria que você checasse o áudio do computador",
+   "audio",
+   null
+  ],
+  [
+   "Busca na internet pra mim energia eólica",
+   "pesquisar energia eólica",
+   "pesquisar mim energia eólica"
+  ],
+  [
+   "Me mostra o que tem na Wikipédia sobre Carolina de Jesus",
+   "wikipedia Carolina de Jesus",
+   null
+  ],
+  [
+   "Queria ler na Wikipédia sobre Revolta da Vacina",
+   "wikipedia Revolta da Vacina",
+   null
+  ],
+  [
+   "Acha uns artigos sobre dengue pra mim",
+   "artigos dengue",
+   null
+  ],
+  [
+   "Busca artigos de pesquisa sobre sono e memória",
+   "artigos sono e memória",
+   "artigos sono e"
+  ],
+  [
+   "Me fala da CVE-2020-1472",
+   "cve CVE-2020-1472",
+   null
+  ],
+  [
+   "Que falha é essa CVE-2019-0708?",
+   "cve CVE-2019-0708",
+   null
+  ],
+  [
+   "Vê aí se a CVE-2018-8174 é perigosa",
+   "cve CVE-2018-8174",
+   null
+  ],
+  [
+   "Queria entender a falha CVE-2023-23397",
+   "cve CVE-2023-23397",
+   null
+  ],
+  [
+   "Tem informação sobre a CVE-2022-22965?",
+   "cve CVE-2022-22965",
+   null
+  ],
+  [
+   "Dá uma lida nesse link https://jornal.exemplo.org/n3",
+   "ler https://jornal.exemplo.org/n3",
+   null
+  ],
+  [
+   "Queria que você lesse https://escola.exemplo.org/aviso",
+   "ler https://escola.exemplo.org/aviso",
+   null
+  ],
+  [
+   "Abre https://www.exemplo.org/capitulo2 e lê pra mim",
+   "ler https://www.exemplo.org/capitulo2",
+   null
+  ],
+  [
+   "Faz a leitura da página https://museu.exemplo.org/obra",
+   "ler https://museu.exemplo.org/obra",
+   null
+  ],
+  [
+   "Dá pra confiar nesse link https://conta.exemplo.net/login",
+   "checar link https://conta.exemplo.net/login",
+   null
+  ],
+  [
+   "Recebi o link https://sorteio.exemplo.net/k será que é vírus?",
+   "checar link https://sorteio.exemplo.net/k",
+   null
+  ],
+  [
+   "Vê se tem vírus no arquivo curriculo.docx",
+   "conferir arquivo curriculo.docx",
+   null
+  ],
+  [
+   "Cria uma nota com o título senha do portão",
+   "criar nota senha do portão",
+   "criar nota título senha do"
+  ],
+  [
+   "Vê nas suas experiências se já teve algo com Bluetooth",
+   "buscar experiencia Bluetooth",
+   null
+  ],
+  [
+   "A gente já resolveu algo com fone de ouvido? Procura nas experiências",
+   "buscar experiencia fone de ouvido",
+   "buscar experiencia ouvido"
+  ]
+ ],
+ "lotes": {
+  "v121": {
+   "certas": 1399,
+   "erradas": 12,
+   "nao_sei": 389
+  },
+  "v127": {
+   "certas": 1558,
+   "erradas": 100,
+   "nao_sei": 142
+  }
+ },
+ "custo": {
+  "modelo_bytes": 80333,
+  "resposta_ms_p95": 0.44693099999904007
+ },
+ "portoes": {
+  "1_pedidos_12_a_mais_ate_3_errados": false,
+  "2_conversa_do_flavio_ate_1": true,
+  "3_textos_publicos": false,
+  "4_lotes": false,
+  "5_custo": true
+ }
+}

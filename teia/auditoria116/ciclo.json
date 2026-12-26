@@ -1,0 +1,48 @@
+{
+ "receita": {
+  "palavras": true,
+  "pares": false,
+  "pulos": false,
+  "pedacos": [],
+  "inicio": 5,
+  "folga": 1.0,
+  "voltas": 6,
+  "corte": 0.0
+ },
+ "historico": [
+  {
+   "rodada": 0,
+   "receita": {
+    "palavras": true,
+    "pares": false,
+    "pulos": false,
+    "pedacos": [],
+    "inicio": 0,
+    "folga": 1.0,
+    "voltas": 6,
+    "corte": 0.0
+   },
+   "acertos": 1659,
+   "pesos": 40721
+  },
+  {
+   "rodada": 1,
+   "receita": {
+    "palavras": true,
+    "pares": false,
+    "pulos": false,
+    "pedacos": [],
+    "inicio": 5,
+    "folga": 1.0,
+    "voltas": 6,
+    "corte": 0.0
+   },
+   "acertos": 1694,
+   "pesos": 73729,
+   "ganho": 3.67,
+   "motivo": "acerta mais"
+  }
+ ],
+ "treinos": 34,
+ "segundos": 88.3
+}

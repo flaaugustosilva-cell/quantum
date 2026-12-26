@@ -3,6 +3,7 @@ from collections import Counter
 from multiprocessing import Pool
 import gzip
 import json
+import os
 import re
 import sys
 import time
@@ -50,6 +51,7 @@ def buscas():
 
 
 def conversa():
+    sys.path.append(os.environ.get('AULAS', '/tmp/qw'))
     import teia_aulas
     a = Abertas(biblioteca([(t[2], t[3]) for t in teia_aulas.TRECHOS]), P['pesos'], P['certeza'])
     frases = []

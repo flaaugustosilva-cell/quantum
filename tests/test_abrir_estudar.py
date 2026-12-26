@@ -3,6 +3,7 @@
 import ast
 import os
 import pathlib
+import re
 import unittest
 from unittest.mock import patch
 
@@ -42,8 +43,8 @@ class TestAbrir(unittest.TestCase):
     def test_so_o_botao_da_janela_usa(self):
         usam = []
         for arquivo in list(RAIZ.glob("*.py")) + list((RAIZ / "guardiao").glob("*.py")) + list((RAIZ / "ferramentas").glob("*.py")):
-            if arquivo.name not in ("abrir_estudar.py", "auditoria_codigo.py") \
-                    and "abrir_estudar" in arquivo.read_text(encoding="utf-8"):
+            # `melhorias.py` só tem o nome na lista de módulos do projeto, como texto.
+            if re.search(r"^\s*(import|from)\b.*\babrir_estudar\b", arquivo.read_text(encoding="utf-8"), re.M):
                 usam.append(arquivo.name)
         self.assertEqual(usam, ["janela.py"])
         arvore = ast.parse((RAIZ / "janela.py").read_text(encoding="utf-8"))

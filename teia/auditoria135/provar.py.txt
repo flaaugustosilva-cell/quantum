@@ -1,0 +1,52 @@
+"""Uso: QUANTUM_TEIA=<pasta do QUANTUM> python3 provar.py (copie este texto para um .py fora do repositório)."""
+import json, os, random, sys
+from collections import defaultdict
+from multiprocessing import Pool
+Q = os.environ['QUANTUM_TEIA']
+sys.path[:0] = [Q, Q + '/teia']
+import teia_sugestao as S
+import teia_treino as T
+from teia1160 import ler_abertos
+
+
+class Base:
+    def __init__(self, pares):
+        self.c = S.Cuidadoso(pares)
+
+    def sugerir(self, f):
+        try:
+            y = self.c.interpretar(f)
+        except (ArithmeticError, ValueError):
+            return None
+        return None if y == 'conversa' else y
+
+
+def um(s):
+    r, d, por = random.Random(s), ler_abertos('train'), defaultdict(list)
+    r.shuffle(d)
+    for f, y in d:
+        por[y].append(f)
+    cs = r.sample(sorted(c for c in por if len(por[c]) > 120), 12)
+    ini = [(por[c].pop(), c) for c in cs for _ in range(8)]
+    conv = [f for c in sorted(por) if c not in cs for f in por[c]]
+    r.shuffle(conv)
+    ini += [(conv.pop(), 'conversa') for _ in range(18)]
+    ped = [(f, c) for c in cs for f in por[c]]
+    r.shuffle(ped)
+    lic = [(f, c if r.random() > .1 else r.choice(cs)) for f, c in ped[:200]]
+    base = Base(ini)
+    x = T.treinar(lic, conv[1000:1300], base, base, publica=(ped[200:360], conv[600:1000]), treino=ini, conversa=conv[1300:1900])
+    uso = x['teia'] if x['entra'] else base
+    p = lambda t: (sum(t.sugerir(f) == c for f, c in ped[400:800]) / 4, sum(t.sugerir(f) is not None for f in conv[:600]) / 6)
+    return dict(semente=s, entra=x['entra'], antes=p(base), nova=p(x['teia']), uso=p(uso))
+
+
+if __name__ == '__main__':
+    with Pool(4) as p:
+        rs = p.map(um, range(100, 116))
+    json.dump(rs, open(sys.argv[1], 'w'), indent=1)
+    m = lambda l: sum(l) / len(l) if l else 0
+    e = [r for r in rs if r['entra']]
+    print('entra', len(e), 'ganho quando entra %.1f' % m([r['uso'][0] - r['antes'][0] for r in e]))
+    print('pior sorteio %.1f' % min(r['uso'][0] - r['antes'][0] for r in rs), 'erradas a mais %.2f' % m([r['uso'][1] - r['antes'][1] for r in rs]))
+    print('antes/nova/uso', *['%.1f %.1f' % tuple(m([r[k][j] for r in rs]) for j in (0, 1)) for k in ('antes', 'nova', 'uso')])

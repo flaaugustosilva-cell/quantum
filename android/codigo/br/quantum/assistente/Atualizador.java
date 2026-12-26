@@ -37,7 +37,7 @@ import org.json.JSONObject;
 final class Atualizador {
     static final String BASE = "https://flaaugustosilva-cell.github.io/universidade-pessoal-app/android/";
     static final int MAX_FALHAS = 3;
-    private static final int MAX_APK = 10 * 1024 * 1024;
+    private static final int MAX_APK = 40 * 1024 * 1024;
 
     /** O que o arquivo versao.json publicado diz. */
     static final class Versao {

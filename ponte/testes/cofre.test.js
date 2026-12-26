@@ -121,7 +121,7 @@ function kvLento() { const k = kv(), { get, put } = k; k.get = async c => { awai
 
 test('dois envios juntos: um grava, o outro recebe conflito; nenhum "gravado" falso', async () => {
   for (let i = 0; i < 5; i++) {
-    _zerarContagens(); const e = env({ AVISOS: d1(), COFRE: kvLento() }), rapido = { dormir: pausa };
+    _zerarContagens(); const e = env({ AVISOS: d1(), COFRE: kvLento() }), rapido = { dormir: () => new Promise(r => setTimeout(r, 10)) };   // espera de verdade: com zero, a vez acabava antes de o outro gravar (503)
     const v1 = (await pedir(CEL, 'POST', { base: null, dados: bloco(1) }, e, rapido)).corpo.cofre_versao;
     const r = await Promise.all([pedir(CEL, 'POST', { base: v1, dados: bloco(2) }, e, rapido), pedir(PC, 'POST', { base: v1, dados: bloco(3) }, e, rapido)]);
     const ok = r.filter(x => x.status === 200), nao = r.filter(x => x.status !== 200);

@@ -1,4 +1,5 @@
 from pathlib import Path
+import gzip
 import tempfile
 import unittest
 
@@ -46,9 +47,11 @@ class TesteEscritora(unittest.TestCase):
         self.assertIn('Não achei', self.m.escrever(''))
 
     def test_salvar_igual(self):
+        # Compara o conteúdo: os bytes do .gz mudam com o compactador (zlib no Linux, zlib-ng no Windows).
         with tempfile.TemporaryDirectory() as p:
             self.m.salvar(Path(p) / 'm.gz')
-            self.assertEqual((Path(p) / 'm.gz').read_bytes(), (AQUI / 'auditoria124' / 'modelo.gz').read_bytes())
+            self.assertEqual(gzip.decompress((Path(p) / 'm.gz').read_bytes()),
+                             gzip.decompress((AQUI / 'auditoria124' / 'modelo.gz').read_bytes()))
 
 
 if __name__ == '__main__':

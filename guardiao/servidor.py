@@ -145,10 +145,6 @@ class Guardiao:
         self._desfazer = desfazer
         self._recibos = recibos
         self._ao_frear = ao_frear
-        self._ao_agente = None                  # 22i: (conexão, id, corpo) que espera o fio do celular
-        self._fio_celular = None
-        self._tem_envio = threading.Event()
-        self.ao_celular = None                  # 22i: `celular.Celular.receber`, quando há celular cadastrado
         self._avisar = avisar or (lambda texto: None)
         self._tempo = tempo_autenticacao
         # 1) O pipe primeiro: se já houver um guardião neste endereço, falha aqui sem tocar em nada dele.
@@ -199,7 +195,6 @@ class Guardiao:
 
     def parar(self):
         self._parando.set()
-        self._tem_envio.set()
         with self._trava:
             ativa = self._ativa
             if self._em_curso:
@@ -377,38 +372,6 @@ class Guardiao:
             if not self._tratar(con, msg):
                 return
 
-    def enviar_ao_celular(self, corpo):
-        """22i: entrega ao agente o pedido que ele leva ao celular (None = retirado). O guardião não tem rede."""
-        with self._trava:
-            ativa, em_curso = self._ativa, self._em_curso
-            if ativa is None or em_curso is None:
-                return False
-            # Vai num fio próprio: um agente que não lê o canal não pode prender a pergunta. Só o último envio interessa.
-            self._ao_agente = (ativa, em_curso[0], corpo)
-            if self._fio_celular is None:
-                self._fio_celular = threading.Thread(target=self._levar_ao_agente, name="guardiao-celular", daemon=True)
-                self._fio_celular.start()
-        self._tem_envio.set()
-        return True
-
-    def _levar_ao_agente(self):
-        while not self._parando.is_set():
-            self._tem_envio.wait()
-            self._tem_envio.clear()
-            with self._trava:
-                item, self._ao_agente = self._ao_agente, None
-            if item is not None:
-                self._enviar(item[0], "celular", id=item[1], corpo=item[2])
-
-    def _do_celular(self, msg):
-        with self._trava:
-            atual = self._em_curso is not None and self._em_curso[0] == msg["id"] and not self._em_curso[1].is_set()
-        if atual and self.ao_celular is not None and not self.freio.is_set():
-            try:
-                self.ao_celular(msg["numero"], msg["assinatura"])
-            except Exception:
-                pass                                       # nada foi respondido: a pergunta segue aberta na janela
-
     def _lista_recibos(self):
         try:
             lista = [{"codigo": r["codigo"], "ferramenta": r["ferramenta"]} for r in self._recibos()]
@@ -422,9 +385,6 @@ class Guardiao:
         if tipo == "freio":
             self.acionar_freio("agente")
             return self._enviar(con, "erro", id=None, erro="freio_acionado")
-        if tipo == "do_celular":
-            self._do_celular(msg)
-            return True                                    # resposta atrasada ou errada não derruba a conexão
         if tipo == "recibos":
             return self._enviar(con, "lista_recibos", recibos=self._lista_recibos())
         if tipo == "consultar":

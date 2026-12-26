@@ -7,7 +7,7 @@ respostas combinadas: []
 falhas simuladas: []
 --- tela
 ==================================================
-QUANTUM v1.52.0 - Assistente científico
+QUANTUM v2.0.0 - Assistente científico
 ==================================================
 ✓ Histórico JSONL carregado: 0 registros
 ✓ Memória estruturada carregada: 2 fatos

@@ -74,7 +74,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.52.0"
+   "versao": "2.0.0"
   },
   "teia": {
    "pasta": "teia/",

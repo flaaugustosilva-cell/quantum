@@ -235,8 +235,6 @@ class TestSemPickleNemExecucao(unittest.TestCase):
         "delegacao.py": {"datetime", "json", "os", "re", "threading"},
         "botoes.py": {"collections", "guardiao", "threading", "unicodedata"},
         "janela_windows.py": {"ctypes", "guardiao", "os"},    # botões (24/12/2026): só a própria janela
-        "assinatura.py": {"hashlib"},       # 22i: só confere a assinatura do celular
-        "celular.py": {"base64", "binascii", "guardiao", "json", "os", "secrets", "threading", "time"},
         "dacl.py": {"ctypes", "os"},       # P9/02.3: ctypes com lista fechada (lista fechada na auditoria_codigo)
     }
     CTYPES_SO_EM = {"dacl.py", "janela_windows.py"}

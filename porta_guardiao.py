@@ -149,7 +149,7 @@ def servidor_confere(con, pid_esperado=None, ler_pid=None):
 class _Canal:
     """Uma conexão autenticada com o guardião e um fio que entrega cada resposta a quem espera por ela."""
 
-    def __init__(self, endereco, familia, chave, origem, tempo, ao_frear, celular=None):
+    def __init__(self, endereco, familia, chave, origem, tempo, ao_frear):
         self.con = _abrir_conexao(endereco, familia, chave, tempo)
         self.sessao = P.nova_sessao()
         self._contador = P.Contador()
@@ -158,7 +158,6 @@ class _Canal:
         self._trava = threading.Lock()
         self.vivo = True
         self._ao_frear = ao_frear        # função da porta: o freio dado no guardião vale aqui também
-        self._celular = celular          # 22i: quem leva o pedido ao celular e traz a resposta (ou None)
         self._seq_guardiao = None
         try:
             espera = self._esperar("ola")
@@ -217,8 +216,6 @@ class _Canal:
                     self._entregar("recibos", msg)
                 elif tipo in ("resultado", "resposta"):
                     self._entregar(msg["id"], msg)
-                elif tipo == "celular":
-                    self._levar_ao_celular(msg["id"], msg["corpo"])
                 elif msg["erro"] == "freio_acionado" and msg["id"] is None:
                     self._avisar_freio()
                     self._entregar("freio", msg)
@@ -234,23 +231,9 @@ class _Canal:
             with self._trava:
                 self.vivo = False
                 esperas = list(self._esperas.values())
-            self._levar_ao_celular(None, None)
             self._fechar_con()
             for espera in esperas:                         # quem espera acorda com "sem resposta"
                 espera.pronta.set()
-
-    def _levar_ao_celular(self, pedido_id, corpo):
-        """22i: só entrega; não espera a rede. A resposta volta com o mesmo `id`, e quem a confere é o guardião."""
-        if self._celular is None:
-            return
-        try:
-            if corpo is None:
-                self._celular.retirar()
-            else:
-                self._celular.levar(corpo, lambda numero, assinatura: self.enviar(
-                    "do_celular", id=pedido_id, numero=numero, assinatura=assinatura))
-        except Exception:
-            pass
 
     def _avisar_freio(self):
         try:
@@ -275,9 +258,7 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
 
     def __init__(self, registro, endereco=None, familia=None, pasta=A.PASTA_PADRAO, origem="quantum",
                  tempo_resposta=TEMPO_RESPOSTA_S, tempo_acao=TEMPO_ACAO_S, escrever=print,
-                 arquivo_auditoria=porta_acao.ARQUIVO_AUDITORIA, ao_interromper=None,
-                 celular=None):
-        self._celular = celular              # 22i: `celular_guardiao.Mensageiro`; None = só a janela do guardião
+                 arquivo_auditoria=porta_acao.ARQUIVO_AUDITORIA, ao_interromper=None):
         self._ao_interromper = ao_interromper
         self._ferramentas = MappingProxyType(dict(registro))
         self._saida_tela = escrever
@@ -306,7 +287,7 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
             self._canal.fechar()
         endereco = self._endereco or _servidor.endereco_padrao(self._pasta)
         self._canal = _Canal(endereco, self._familia, A.ler_chave(self._pasta), self._origem,
-                             self._tempo if tempo is None else tempo, self._freio_vindo_do_guardiao, self._celular)
+                             self._tempo if tempo is None else tempo, self._freio_vindo_do_guardiao)
         return self._canal
 
     def _freio_vindo_do_guardiao(self):

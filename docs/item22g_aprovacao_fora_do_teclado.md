@@ -76,7 +76,7 @@ A confirmação no celular **soma** ao `sim` da janela; não o substitui. Nenhum
   quem atacasse é pequeno. Regra proposta: nenhuma ferramenta nova no guardião sem a 22g.
 - **D2. O que exige o celular?** Recomendo: abrir delegação e toda ação do guardião sem desfazer. Criar e desfazer nota
   continuam só com o `sim`.
-- **D3 (24/12/2026: resolvida de outro jeito; ver `docs/item22i_celular_guardiao.md`). Como conferir a assinatura?** O guardião só usa a biblioteca padrão, que não tem ECDSA. Recomendo usar o pacote
+- **D3. Como conferir a assinatura?** O guardião só usa a biblioteca padrão, que não tem ECDSA. Recomendo usar o pacote
   `cryptography`, que a `conta_pc.py` já usa, só no módulo que confere, em vez de escrever criptografia própria. Isso amplia a
   lista de importações do guardião e precisa aparecer na revisão.
 

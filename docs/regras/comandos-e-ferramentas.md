@@ -70,11 +70,6 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   Windows diz vir de um aparelho de verdade, de mouse ou touchpad, com todas as linhas mostradas e a janela parada, inteira na tela e sem outra por cima há 1,2 s. Clique simulado, mensagem
   de outro programa e teclado nunca autorizam; podem recusar e parar. Sem janela, o guardião não abre: o modo digitado só com o argumento
   `digitar`, escolhido por quem abre. Limites e teste: `docs/item22h_botoes_guardiao.md`. A senha da conta e a frase do verificador continuam digitadas.
-- **Autorizar pelo celular (22i, 24/12/2026; escolha do Flavio: "ouvir e usar digital"):** com um celular cadastrado, cada pergunta do guardião
-  isolado também vai, cifrada, ao app do Flavio, que lê em voz alta. "Não" falado ou o botão recusa; **só a digital autoriza**, com uma assinatura
-  que cobre o texto inteiro, um número de uso único e a validade de 120 s. O guardião continua sem rede: quem leva é o QUANTUM
-  (`celular_guardiao.py`), que não consegue autorizar. Vale a primeira resposta, da janela ou do celular; o freio vence. Um pedido por digital: não
-  existe "autorizar tudo". Desligado até o cadastro, feito por administrador. Limites: `docs/item22i_celular_guardiao.md`.
 - **Desde a 02.2f (guardião):** as perguntas do portão (s/n, `sim`, a frase, o `desfazer`) são respondidas no terminal
   do guardião (`python iniciar_guardiao.py`), não mais na janela de autorização nem no terminal do QUANTUM; a janela e o
   terminal só mostram o pedido. O botão `Parar` da janela aciona o freio da porta na hora (o guardião retira a pergunta).

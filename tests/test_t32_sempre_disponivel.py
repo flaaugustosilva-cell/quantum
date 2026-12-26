@@ -902,7 +902,8 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
             def com_pedido():
                 registro["com_pedido"] = w.raiz.state()
                 w.pedir_fechar()  # X com pergunta esperando: recusa e minimiza
-                esperar_ate(lambda: NucleoDeRegistro.perguntas == ["EOF"], depois_da_recusa)
+                # A recusa chega antes de a tela se redesenhar: espera também a janela de autorização fechar.
+                esperar_ate(lambda: NucleoDeRegistro.perguntas == ["EOF"] and w.aprovacao() is None, depois_da_recusa)
 
             def depois_da_recusa():
                 w.raiz.update()

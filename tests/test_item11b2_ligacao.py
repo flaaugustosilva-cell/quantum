@@ -179,6 +179,8 @@ REGISTRO_GOLDEN = {
     "ler_botoes_tela": ("leitura", False, "", False, False),
     "enviar_nomes_tela": ("leitura_externa", True, "Ponte QUANTUM (Groq, modelo de texto)", True, False),
     "tarefa_tela": ("irreversivel_ou_rede", True, "", True, False),
+    "ler_barra_tela": ("leitura", False, "", False, False),
+    "abrir_programa_tela": ("irreversivel_ou_rede", True, "", True, False),
     "acao_tela": ("irreversivel_ou_rede", True, "", True, False),
     "plano_b_ollama_nuvem": ("leitura_externa", True, "Ollama Cloud", True, False),
     "verificacao_cruzada_groq": ("leitura_externa", True, "Groq", True, False),

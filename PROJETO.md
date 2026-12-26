@@ -63,7 +63,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   (`leitura_externa`, destino fixo: a ponte → modelo de visão da Groq) e é descartada depois do envio, da recusa ou do erro.
   O módulo não tem nenhuma ação no PC (sem clicar, digitar, mouse nem abrir programas); agir na tela é o P12, depois do 02.3/02.4.
 - P12 `agir` (`agir_tela.py` + `entrada_tela.py`): o QUANTUM age na tela UMA ação por vez, só na janela que o Flavio
-  escolheu (`agir janela`). Cada ação (clicar num ponto, digitar até 200 caracteres sem acento, ou uma tecla da lista, sem
+  escolheu (`agir janela`, ou o programa que ele autorizou abrir na etapa 5). Cada ação (clicar num ponto, digitar até 200 caracteres sem acento, ou uma tecla da lista, sem
   Ctrl/Alt/Win) é a ferramenta `acao_tela` (`irreversivel_ou_rede`: frase a cada ação, pela porta e pelo guardião), nunca
   delegável (`tela` em `NUNCA_DELEGAVEIS`). Lista de bloqueio (senha, banco, pagamento, compras) na janela, no pedido, no alvo
   e no texto; terminais, editores com terminal e a janela do guardião recusados pelo título e pelo programa dono da janela, lido do Windows na escolha, na captura e antes do clique e de cada tecla (não deu para ler ou mudou = recusa; `docs/item22b_programa_da_janela.md`); título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam, conferidos antes do clique e de cada tecla, e a queda do guardião também para a ação; janela trocada = nada é feito.
@@ -81,6 +81,10 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   (até 5 passos; 15 na janela que o Flavio liberou na sessão). Passo que apaga, envia, publica, instala, salva, confirma ou fecha tem aprovação só dele; quem
   decide é o código, pelo nome do botão. Botão de nome desconhecido também. Digita só com o cursor no campo aprovado; página que muda pede outra lista. Cada alvo é achado pelo nome na hora; Esc, freio, queda do guardião, outra janela em frente, outro
   programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por comando digitado (`docs/tela_etapa3_tarefa.md`). Nível 3.
+- Etapa 5 da tela, `agir programas` e `agir programa <nome>` (`programas_tela.py`; `ler_barra_tela`, `leitura`; `abrir_programa_tela`, `irreversivel_ou_rede`, nunca
+  delegável): abre um programa fixado na barra de tarefas, ou traz um já aberto, com UM clique no botão dele e uma aprovação por abertura. Nenhuma função que inicie programa.
+  Terminal, gerenciador de senhas, banco e guardião ficam fora. No `agir tarefa`, a IA só pode propor programa que o Flavio citou no pedido, e só esses nomes vão a ela
+  (`docs/tela_etapa5_programas.md`). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
 - **Gravações em disco aceitas:** só nestes lugares, todos fora do Git (destino fixo nos registros 5, 6, 8 e 12; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
@@ -161,7 +165,7 @@ seus testes:
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
   `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`;
 - quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
-  `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
+  `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `programas_tela.py` + `tests/test_tela_etapa5_programas.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
   `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os
   `tests/test_022*.py`, `tests/test_024_delegacao.py` e `tests/test_aviso_guardiao.py`; os três scripts da conta isolada em `ferramentas/`;
 - esta seção e **todos os arquivos de `docs/regras/`** (guardam o texto destas regras);

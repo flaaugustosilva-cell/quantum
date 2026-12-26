@@ -54,7 +54,7 @@ TEXTO_GUARDIAO = {
     "aberto": "● Guardião aberto",
     "fechado": ("○ Guardião fechado. Para abrir, clique no ícone QUANTUM e digite a senha dele. "
                 "Se ele já está aberto, clique aqui."),
-    "freio": "■ Parado por você: não faço nada que precise de autorização até abrir o QUANTUM de novo.",
+    "freio": "■ Parado por você: recuso tudo o que pede autorização. Para voltar, use Ajustes, Fechar o QUANTUM, e abra de novo.",
     None: "",  # o núcleo ainda não abriu, ou a porta não é a do guardião
 }
 AVISO_AUTORIZACAO = (
@@ -406,7 +406,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     raiz.title("QUANTUM")
     raiz.config(bg=visual.FUNDO)
     raiz.geometry("960x680")
-    raiz.minsize(700, 440)
+    raiz.minsize(760, 480)
 
     topo_janela = visual.quadro(tk, raiz)
     topo_janela.pack(fill="x", padx=20, pady=(14, 0))
@@ -542,6 +542,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             text="Responder" if respondendo else item.botao if item and item.pergunta else "Enviar",
             state="normal" if (respondendo or not controlador.ocupado) else "disabled",
         )
+        visual.acertar_cheio(botao_enviar)
         livre = "disabled" if respondendo or controlador.ocupado else "normal"
         for menu in menus:
             if str(menu["state"]) != livre:
@@ -704,7 +705,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if ap is None:
             return
         if controlador.responder(ap["id"], "", "aprovacao"):
-            mostrar("Tudo bem, não fiz nada: você recusou o pedido.\n")
+            mostrar("Você recusou este pedido: ele não foi feito.\n")
         fechar_aprovacao()
         ajustar_botao()
 
@@ -718,13 +719,14 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         topo.title("Autorização do QUANTUM")
         topo.config(bg=visual.FUNDO)
         topo.geometry("760x540")
+        topo.minsize(560, 360)
         topo.transient(raiz)
         aviso_ap = visual.rotulo(tk, topo, AVISO_AUTORIZACAO, visual.TEXTO, visual.LETRA_FORTE)
         aviso_ap.pack(fill="x", padx=20, pady=(16, 0))
         # De baixo para cima, como na conversa: se faltar espaço, o pedido rola, e Recusar nunca some.
         linha = visual.quadro(tk, topo)
         linha.pack(side="bottom", fill="x", padx=20, pady=(6, 18))
-        visual.rotulo(tk, topo, " ".join(prompt.split()), visual.TEXTO, wraplength=700).pack(
+        visual.rotulo(tk, topo, " ".join(prompt.split()), visual.TEXTO).pack(
             side="bottom", fill="x", padx=20)
         quadro_ap = visual.quadro(tk, topo, visual.SUPERFICIE)
         quadro_ap.pack(fill="both", expand=True, padx=20, pady=10)
@@ -738,6 +740,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         botao_resp = visual.botao(tk, linha, "Responder", "cheio", state="disabled",
                                   command=responder_aprovacao)
         botao_resp.pack(side="left", padx=(8, 0))
+        visual.acertar_cheio(botao_resp)
         botao_rec = visual.botao(tk, linha, "Recusar", "alerta", command=recusar_aprovacao)
         botao_rec.pack(side="left", padx=(8, 0))
         ap = {
@@ -762,6 +765,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
                     ap["liga"] = True
                     entrada.config(state="normal")
                     botao_resp.config(state="normal")
+                    visual.acertar_cheio(botao_resp)
             if ap["liga"]:
                 # O foco só vai para o campo de autorização quando o Flavio parou de digitar
                 # na conversa há 1 s; senão o resto do que ele digita cairia na resposta.
@@ -813,11 +817,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def parar():
         desistir_do_menu()
         if controlador.pergunta_pendente is not None:
-            mostrar("⚠ Parei. Recusei o pedido que esperava e vou recusar os próximos até você abrir o QUANTUM de novo.\n")
+            mostrar("⚠ Parei. Recusei o pedido que esperava e vou recusar os próximos até você fechar o QUANTUM "
+                    "(menu Ajustes) e abrir de novo.\n")
         elif controlador.ocupado:
             mostrar(
-                "⚠ Vou parar assim que terminar o que estou fazendo agora. "
-                "Se eu perguntar algo antes disso, conta como não.\n"
+                "⚠ Parei os pedidos de autorização: se havia um esperando, foi recusado, e os próximos também serão, "
+                "até você fechar o QUANTUM (menu Ajustes) e abrir de novo. O que já estava em andamento ainda pode terminar.\n"
             )
         else:
             mostrar("Você: parar\n", "voce")

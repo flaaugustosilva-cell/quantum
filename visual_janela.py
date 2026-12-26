@@ -32,7 +32,16 @@ _CORES = {
 
 
 def rotulo(tk, pai, texto="", cor=APOIO, letra=LETRA, **opcoes):
-    return tk.Label(pai, text=texto, bg=pai["bg"], fg=cor, font=letra, anchor="w", justify="left", **opcoes)
+    """Texto que quebra a linha quando falta largura, para nenhuma instrução sumir na borda da janela."""
+    novo = tk.Label(pai, text=texto, bg=pai["bg"], fg=cor, font=letra, anchor="w", justify="left", **opcoes)
+    if "wraplength" not in opcoes:
+        novo.bind("<Configure>", lambda evento: _quebrar(novo, evento.width))
+    return novo
+
+
+def _quebrar(widget, largura):
+    if largura > 1 and int(str(widget["wraplength"])) != largura:
+        widget.config(wraplength=largura)
 
 
 def quadro(tk, pai, cor=FUNDO):
@@ -40,7 +49,7 @@ def quadro(tk, pai, cor=FUNDO):
 
 
 def pintar_botao(botao, tipo="leve"):
-    """Botão liso. Desligado, fica sempre da cor da superfície: só parece pronto o que dá para clicar."""
+    """Botão liso. Quem liga e desliga um botão cheio chama `acertar_cheio` depois."""
     fundo, texto, por_cima, desligado = _CORES[tipo]
     botao.config(bg=fundo, fg=texto, activebackground=por_cima, activeforeground=texto,
                  disabledforeground=desligado, relief="flat", bd=0, padx=16, pady=8,
@@ -48,6 +57,13 @@ def pintar_botao(botao, tipo="leve"):
                  highlightthickness=2, highlightbackground=LINHA if tipo != "cheio" else fundo,
                  highlightcolor=DESTAQUE)
     return botao
+
+
+def acertar_cheio(botao):
+    """Desligado, o botão cheio perde o roxo: só parece pronto o que dá para clicar."""
+    fundo = MARCA if str(botao["state"]) == "normal" else SUPERFICIE
+    if botao["bg"] != fundo:
+        botao.config(bg=fundo, highlightbackground=fundo if fundo == MARCA else LINHA)
 
 
 def botao(tk, pai, texto, tipo="leve", **opcoes):

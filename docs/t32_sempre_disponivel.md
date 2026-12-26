@@ -215,7 +215,7 @@ escutando e "veio de localhost" era tratado como confiança. Sem serviço, não 
 ### D9 — Tela limpa depois de 60 min parada
 
 **Recomendado:** quando o Flavio chama a janela (ela volta de minimizada) e a última mensagem foi há **60 min ou mais**,
-a área de conversa é limpa e mostra a linha fixa "Conversa anterior escondida (60 min parada). Modo atual: <modo>.".
+a área de conversa é limpa e mostra a linha fixa "Escondi a conversa anterior, porque fiquei 60 min sem uso. Modo atual: <modo>.".
 Só a **tela**: memória, fatos e auditoria não mudam.
 
 *Por quê:* quem passar pelo computador destravado e apertar a tecla não vê a conversa de ontem. *Limite:* comandos como
@@ -275,7 +275,7 @@ notificações do Windows, acesso de outro computador, iniciar o Ollama. Cada um
 (login no Windows)       → nada abre; aparece o botão "QUANTUM" na barra de tarefas
 (clique no botão, ou Ctrl+Alt+U)
 ┌ QUANTUM v1.50.0 ─────────────────────────────────────────┐
-│ Conversa anterior escondida (60 min parada). Modo atual: │
+│ Escondi a conversa anterior, porque fiquei 60 min sem uso. Modo atual: │
 │ local.                                                    │
 │ ↩ Voltei ao modo local (60 min parado).                   │   ← só se o modo era outro, na 1ª mensagem
 │ Você: qual a velocidade da luz?                           │

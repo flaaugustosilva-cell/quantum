@@ -7,6 +7,7 @@ freio; nada criado em modo local vai a uma nuvem. A lógica roda sem abrir
 janela; o teste com o Tk de verdade é pulado se não houver tela.
 """
 
+import gc
 import ast
 import contextlib
 import io
@@ -515,6 +516,7 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
                 registro["erro"] = repr(erro)
                 w.raiz.destroy()
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar)
         self.assertIsNone(registro["erro"])
         return registro

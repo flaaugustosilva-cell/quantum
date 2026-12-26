@@ -8,6 +8,7 @@ pergunta traz a janela de volta (D1, D12). A lógica roda sem tela; os testes co
 Tk de verdade são pulados sem tela.
 """
 
+import gc
 import ast
 import builtins
 import contextlib
@@ -860,6 +861,7 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
                 registro["erro"] = repr(erro)
                 w.raiz.destroy()
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar,
                             atraso_armar_ms=20, sempre=True)
         self.assertIsNone(registro["erro"])
@@ -1038,6 +1040,7 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
                     w.raiz.after(10, olhar, n - 1)
             olhar()
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar,
                             atraso_armar_ms=20, sempre=True)
         self.assertTrue(registro["falhou"])

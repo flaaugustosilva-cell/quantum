@@ -4,8 +4,13 @@ import ast
 import pathlib
 import re
 import unittest
+from unittest.mock import patch
 
+import janela
 import visual_janela as V
+from tests import test_t30_janela as t30
+from tests import test_t30f2_aprovacao as f2
+from tests.test_botoes_janela import NucleoPortao
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 
@@ -40,6 +45,63 @@ class TestVisual(unittest.TestCase):
     def test_so_aparencia(self):
         arvore = ast.parse((RAIZ / "visual_janela.py").read_text(encoding="utf-8"))
         self.assertFalse([no for no in ast.walk(arvore) if isinstance(no, (ast.Import, ast.ImportFrom))])
+
+
+def _dentro(widget, topo):
+    """O widget inteiro cabe na janela e não foi espremido abaixo do que pede."""
+    x, y = widget.winfo_rootx() - topo.winfo_rootx(), widget.winfo_rooty() - topo.winfo_rooty()
+    return (x >= 0 and y >= 0 and x + widget.winfo_width() <= topo.winfo_width()
+            and y + widget.winfo_height() <= topo.winfo_height() and widget.winfo_height() >= widget.winfo_reqheight())
+
+
+@unittest.skipUnless(t30.tela_disponivel(), "sem tela ou sem Tk utilizável")
+class TestCabeNaTela(unittest.TestCase):
+    ARMAR_MS = f2.TestJanelaTkDeVerdade.ARMAR_MS
+    rodar = f2.TestJanelaTkDeVerdade.rodar
+    botao_livre = f2.TestJanelaTkDeVerdade.botao_livre
+
+    def test_na_menor_janela_nada_importante_some(self):
+        def roteiro(w, esperar_ate, registro):
+            def menor():
+                w.raiz.geometry("760x480")
+                esperar_ate(lambda: w.raiz.winfo_width() == 760 and w.raiz.winfo_height() == 480, avisar)
+
+            def avisar():
+                # A janela reescreve este rótulo sozinha; aqui o guardião não existe, e a chave é None.
+                esperar_ate(lambda: w.rotulo_guardiao["text"] == longo, lambda: w.raiz.after(150, medir))
+
+            def medir():
+                registro["quebra"] = int(str(w.rotulo_guardiao["wraplength"])) <= 760
+                registro["linhas"] = w.rotulo_guardiao.winfo_height()
+                registro["cabe"] = [_dentro(x, w.raiz) for x in (w.rotulo_guardiao, w.campo, w.enviar, w.parar)]
+                w.campo.insert(0, "x")
+                w.enviar.invoke()
+                registro["desligado"] = str(w.enviar["bg"])
+                esperar_ate(lambda: w.aprovacao() is not None, encolher)
+
+            def encolher():
+                topo = w.aprovacao()["topo"]
+                topo.geometry("560x360")
+                esperar_ate(lambda: topo.winfo_width() == 560 and topo.winfo_height() == 360, medir_pedido)
+
+            def medir_pedido():
+                ap = w.aprovacao()
+                registro["pedido"] = [_dentro(ap[n], ap["topo"]) for n in ("aviso", "entrada", "botao")]
+                registro["altura_do_texto"] = ap["texto"].winfo_height()
+                w.recusar_aprovacao()
+                w.raiz.after(100, w.raiz.destroy)
+
+            esperar_ate(lambda: self.botao_livre(w) and w.parar.winfo_height() > 1, menor)
+
+        longo = janela.TEXTO_GUARDIAO["fechado"] * 2
+        with patch.dict(janela.TEXTO_GUARDIAO, {None: longo}):
+            registro = self.rodar(roteiro, NucleoPortao)
+        self.assertTrue(registro["quebra"])
+        self.assertGreater(registro["linhas"], 25)  # quebrou em mais de uma linha
+        self.assertEqual(registro["cabe"], [True] * 4)
+        self.assertEqual(registro["pedido"], [True] * 3)
+        self.assertGreater(registro["altura_do_texto"], 60)
+        self.assertEqual(registro["desligado"], V.SUPERFICIE)
 
 
 if __name__ == "__main__":

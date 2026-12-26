@@ -207,7 +207,14 @@ class TestParadaTerminaDeGravar(BaseServidor):
             time.sleep(0.2)
             return antes and len(enviados) == antes
         self.assertTrue(self.esperar(preso, 10))
-        self.assertTrue(g.parar())
+        if os.name == "nt":                         # onde o guardião roda: fechar o pipe solta o envio
+            self.assertTrue(g.parar())
+        else:                                       # no Linux só o outro lado solta: a parada não pode mentir
+            self.assertFalse(g.parar())
+            self.assertNotIn("guardiao_fim", [e["tipo"] for e in self.eventos()])
+            ag.fechar()
+            self.assertTrue(self.esperar(lambda: not [f for f in g._fios if f.is_alive()]))
+            self.assertTrue(g.parar())
         self.conferir_fim()
 
     def test_fio_do_celular_sai_na_parada(self):

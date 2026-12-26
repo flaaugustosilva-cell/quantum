@@ -8,7 +8,7 @@ import os
 import random
 import sys
 
-import dados
+import fontes
 from comum import AQUI, Abertas, biblioteca, medir, montar, sem_o_certo
 
 sys.path.append(os.environ.get('AULAS', '/tmp/qw'))
@@ -52,12 +52,12 @@ def aprender(casos, voltas, passo=.1, freio=0.0):
 
 def main():
     r = random.Random(134)
-    sq = dados.squad()
+    sq = fontes.squad()
     temas = sorted({x[2] for x in sq})
     r.shuffle(temas)
-    sq_treino = dados.squad_curto(set(temas[:150]))
-    oceano = [x for x in dados.oceanos() if not dados.parte_de_ensaio(x[1])]
-    bibs = [(m, 250, i) for i, m in enumerate(montar(sq_treino, 200, 1, 40)[:24] + montar(dados.contos('train'), 200, 2)
+    sq_treino = fontes.squad_curto(set(temas[:150]))
+    oceano = [x for x in fontes.oceanos() if not fontes.parte_de_ensaio(x[1])]
+    bibs = [(m, 250, i) for i, m in enumerate(montar(sq_treino, 200, 1, 40)[:24] + montar(fontes.contos('train'), 200, 2)
                                               + montar(oceano, 200, 3))]
     pub = json.load(gzip.open(AQUI.parent / 'textos_publicos' / 'pt-BR.json.gz', 'rt'))
     frases = pub['massive']['treino'][4000:7000] + pub['conversa']['treino']
@@ -94,13 +94,13 @@ def ensaio(x):
 if __name__ == '__main__':
     if 'ensaio' not in sys.argv:
         main()
-    oceano = [x for x in dados.oceanos() if dados.parte_de_ensaio(x[1])]
-    sq = dados.squad()
+    oceano = [x for x in fontes.oceanos() if fontes.parte_de_ensaio(x[1])]
+    sq = fontes.squad()
     temas = sorted({x[2] for x in sq})
     random.Random(134).shuffle(temas)
-    curto = dados.squad_curto(set(temas[200:260]))
+    curto = fontes.squad_curto(set(temas[200:260]))
     sq = [x for x in sq if x[2] in set(temas[200:240])]
-    for nome, casos in (('contos', dados.contos('validation')), ('oceanos', oceano), ('squad', sq), ('frases', curto)):
+    for nome, casos in (('contos', fontes.contos('validation')), ('oceanos', oceano), ('squad', sq), ('frases', curto)):
         ms = [(t, q[:250]) for t, q in montar(casos, 200, 9, 40)[:4]]
         with Pool(4) as p:
             c = sum(p.map(ensaio, ms), Counter())

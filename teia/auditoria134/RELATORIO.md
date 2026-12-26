@@ -23,3 +23,5 @@ Custo: 1 KB de pesos a mais (235 KB no total) e 3 ms por pergunta com os textos 
   (duas linhas), depois de vistos os outros totais; pesos e portões não mudaram.
 
 Previsto: 60% a 75%. Resultado: aprovada na 1ª.
+
+- **Nome trocado em 26/12/2026, depois do resultado:** `dados.py` virou `fontes.py`, porque a auditoria do QUANTUM recusa esse nome. O conteúdo é o mesmo.

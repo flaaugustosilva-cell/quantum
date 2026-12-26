@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
 from proposta_comando import PropostaComando, identificar_proposta
+from teia_resposta import Aulas
 from teia_sugestao import Sugestor
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
@@ -2415,6 +2416,9 @@ class Nucleo:
             # `teia ligado` a liga (só nesta sessão). Ela só mostra; nunca executa.
             self.teia_ligada = False
             self.sugestor_teia = None
+            # A TEIA responde o que as aulas explicam (ver `_responder_com_as_aulas`).
+            self.aulas_teia = Aulas()
+            self._pergunta_da_teia = None
             # Pedidos para o treino da TEIA: só guarda se o Flavio ligou (`teia guardar ligado`).
             try:
                 self.guardar_pedidos = registro_pedidos.esta_ligado()
@@ -3713,6 +3717,33 @@ class Nucleo:
                 "Nada foi executado; se for isso, digite o comando."
             )
 
+    def _responder_com_as_aulas(self, entrada):
+        """A TEIA mostra o trecho da aula que responde à pergunta. False: não sabe, a conversa segue normal."""
+        pergunta = " ".join(entrada.casefold().split())
+        repetida, self._pergunta_da_teia = pergunta == getattr(self, "_pergunta_da_teia", None), None
+        if repetida:  # ele quer outra resposta: agora é a vez do modelo
+            return False
+        if self.orquestrador.eh_pedido_para_revelar_memoria(entrada):  # a recusa de sempre cuida disso
+            return False
+        try:
+            achado = self.aulas_teia.responder(entrada)
+        except KeyboardInterrupt:
+            escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
+            return True
+        except Exception:  # um defeito aqui nunca impede a conversa
+            return False
+        if achado is None:
+            return False
+        fonte = ", ".join(p for p in ("aula " + achado["unidade"] if achado["unidade"] else "caderno", achado["titulo"]) if p)
+        resposta = f"{achado['texto']}\n(Fonte: {fonte})"
+        escrever(f"\nTEIA: {resposta}\nPara a resposta do modelo, repita a pergunta.\n")
+        self._pergunta_da_teia = pergunta
+        provedor = self.engine.provedor_atual
+        self.memoria.adicionar("user", entrada, provider=provedor, producer="usuario")
+        self.memoria.adicionar("quantum", resposta, provider=provedor, producer="teia")
+        self._guardar_frase_usuario_sessao(entrada)
+        return True
+
     def _guardar_pedido_teia(self, entrada, proposta):
         """Guarda a frase digitada para o treino da TEIA, se ligado; nunca derruba o QUANTUM."""
         if not getattr(self, "guardar_pedidos", False) or getattr(self, "_pedido_do_celular", False):
@@ -4935,6 +4966,11 @@ class Nucleo:
         # comando entendeu. Só mostra: nada roda, e a frase segue o caminho normal.
         if getattr(self, "teia_ligada", False):
             self._mostrar_sugestao_teia(entrada)
+
+        # Pergunta sobre o que uma aula explica: a TEIA responde com o trecho e a fonte.
+        # Tudo no PC, sem rede e sem outro modelo. Se ela não souber, nada muda.
+        if self._responder_com_as_aulas(entrada):
+            return True
 
         # Planejador de pedidos (I2): só ligado pelo usuário e só para frases que
         # nenhuma regra acima resolveu. Se não montar um plano seguro, nada é

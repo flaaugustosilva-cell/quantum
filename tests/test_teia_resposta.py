@@ -1,0 +1,154 @@
+"""A TEIA responde, na conversa do QUANTUM, o que as aulas explicam: copia o trecho e diz a fonte.
+
+Regras provadas aqui:
+- definição, autor e pergunta de aula recebem o trecho certo; assunto fora das aulas e conversa comum, nada;
+- sem resposta, com defeito ou com a pergunta repetida, a frase segue para o modelo como sempre;
+- o módulo não grava, não usa rede e não importa nada além dos dados dele;
+- `teia_aulas.py` está em dia com as aulas do App.
+"""
+
+import ast
+import hashlib
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import main
+import teia_aulas
+import teia_resposta
+from tests import abrir_nucleo
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+# Pergunta: título do trecho esperado.
+RESPONDE = {
+    'O que é ceticismo?': 'Ceticismo',
+    'o que é um paradigma?': 'Paradigma',
+    'o que são hipóteses?': 'Hipótese',
+    'me explica a previsão': 'Previsão',
+    'o que significa doxa?': 'Doxa',
+    'define epistemologia pra mim': 'Epistemologia',
+    'me fala sobre empirismo': 'Empirismo',
+    'quem foi Popper?': 'Karl Popper',
+    'Quem foi Tales de Mileto?': 'Tales de Mileto',
+    'O que Aristóteles estudou?': 'Aristóteles',
+    'Qual obra Thomas Kuhn escreveu?': 'Thomas Kuhn',
+    'O que causa o movimento aparente do Sol?': 'Rotação',
+    'Por que vemos o Sol "se mover" no céu?': 'Por que vemos o Sol "se mover" no céu?',
+}
+# Palavras que só começam como um termo da aula, e sobrenomes comuns.
+PARECIDAS = (
+    'paradoxo', 'realismo', 'hipoteca', 'uma revista', 'rota', 'verdura', 'verde', 'um castelo', 'platina', 'uma galinha', 'crente',
+    'Haddad', 'Castro', 'Nunes', 'Silveira', 'Rodrigues', 'Law', 'evidente', 'um observatório', 'cientista', 'opinar',
+)
+CALADA = (
+    'verdade', 'Verdade?', 'é verdade', 'Bom dia!', 'O que é a verdade para Nietzsche?', 'o que é realidade virtual?',
+    'o que é ciência de dados?', 'o que é evidência de crime?', 'o que é fotossíntese?', 'qual a sua opinião?',
+    'pode fazer a revisão do meu texto?', 'qual a previsão do tempo para amanhã em Brasília?',
+    'minha hipótese é que o computador travou, o que faço?', 'crie uma variável controlada em python', 'quanto é 2+2?',
+    'Aristóteles era casado?', None, '', '   ', '?', 42, 'o que é ceticismo? ' * 40,
+)
+
+
+class TestAulas(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.aulas = teia_resposta.Aulas()
+
+    def test_responde_com_o_trecho_da_aula(self):
+        trechos = {(u, titulo, texto) for u, _, titulo, texto in teia_aulas.TRECHOS}
+        for pergunta, titulo in RESPONDE.items():
+            achado = self.aulas.responder(pergunta)
+            self.assertIsNotNone(achado, pergunta)
+            self.assertEqual(achado['titulo'], titulo, pergunta)
+            self.assertIn((achado['unidade'], achado['titulo'], achado['texto']), trechos)
+
+    def test_fica_calada(self):
+        for pergunta in CALADA:
+            self.assertIsNone(self.aulas.responder(pergunta), pergunta)
+
+    def test_todo_termo_do_glossario_tem_resposta(self):
+        for _, tipo, titulo, _ in teia_aulas.TRECHOS:
+            if tipo == 'glossario' and '(' not in titulo and '/' not in titulo and '×' not in titulo and ',' not in titulo:
+                achado = self.aulas.responder(f'O que é {titulo}?')
+                self.assertEqual(achado and achado['titulo'], titulo)
+
+    def test_palavra_parecida_nao_e_o_termo(self):
+        for palavra in PARECIDAS:
+            for pergunta in (f'O que é {palavra}?', f'Quem foi {palavra}?', f'me explica {palavra}'):
+                self.assertIsNone(self.aulas.responder(pergunta), pergunta)
+
+    def test_so_abre_os_dados_na_primeira_pergunta(self):
+        self.assertIsNone(teia_resposta.Aulas()._biblioteca)
+
+    def test_modulo_nao_grava_nem_usa_rede(self):
+        arvore = ast.parse(Path(teia_resposta.__file__).read_text(encoding='utf-8'))
+        importados = {a.name for n in ast.walk(arvore) if isinstance(n, ast.Import) for a in n.names}
+        importados |= {n.module for n in ast.walk(arvore) if isinstance(n, ast.ImportFrom)}
+        self.assertEqual(importados, {'collections', 'math', 're', 'unicodedata', 'teia_aulas', 'teia_pesos'})
+        chamadas = {n.func.id for n in ast.walk(arvore) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+        self.assertNotIn('open', chamadas)
+
+    def test_trechos_em_dia_com_as_aulas(self):
+        conteudo = RAIZ / 'universidade' / 'conteudo'
+        nomes = sorted((conteudo / 'unidades').glob('M??.U??.js')) + [
+            conteudo / n for n in ('caderno.js', 'complementos.js', 'curriculo.js')]
+        soma = hashlib.sha256(b''.join(n.read_bytes().replace(b'\r\n', b'\n') for n in nomes)).hexdigest()
+        self.assertEqual(teia_aulas.ORIGEM, soma, 'uma aula mudou: rode node ferramentas/gerar_aulas_teia.js')
+
+
+class TestNucleo(unittest.TestCase):
+    def setUp(self):
+        self.pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(self.pasta.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.pasta.name)
+        os.makedirs(os.path.dirname(main.FACTS_FILE), exist_ok=True)
+        with open(main.FACTS_FILE, 'w', encoding='utf-8') as arquivo:
+            json.dump({'usuario': {'nome': 'Zenóbio Quimera'}, 'quantum': {'nome': 'QUANTUM'}}, arquivo)
+        self.canal = main.CanalColetor()
+        self.nucleo = abrir_nucleo(self.canal)
+        self.modelo = MagicMock(return_value={'success': True, 'tool': 'model', 'answer': 'Resposta do modelo.', 'error': None})
+        troca = patch.object(self.nucleo.orquestrador, 'executar', self.modelo)
+        troca.start()
+        self.addCleanup(troca.stop)
+
+    def test_responde_sem_chamar_o_modelo_e_guarda_na_conversa(self):
+        with patch.object(self.nucleo.memoria, 'adicionar') as adicionar:
+            self.assertTrue(self.nucleo.processar('O que é ceticismo?'))
+        self.modelo.assert_not_called()
+        self.assertIn('TEIA: Corrente que questiona', self.canal.texto())
+        self.assertIn('(Fonte: aula M01.U01, Ceticismo)', self.canal.texto())
+        self.assertEqual([c.kwargs['producer'] for c in adicionar.call_args_list], ['usuario', 'teia'])
+
+    def test_repetir_a_pergunta_chama_o_modelo(self):
+        for vezes, texto in ((0, 'O que é ceticismo?'), (1, 'o que é  ceticismo?'), (1, 'O que é ceticismo?')):
+            self.nucleo.processar(texto)
+            self.assertEqual(self.modelo.call_count, vezes)
+
+    def test_fora_das_aulas_segue_para_o_modelo(self):
+        self.nucleo.processar('O que é fotossíntese?')
+        self.modelo.assert_called_once()
+        self.assertNotIn('TEIA:', self.canal.texto())
+
+    def test_ctrl_c_volta_para_a_conversa(self):
+        with patch.object(teia_resposta.Aulas, 'responder', side_effect=KeyboardInterrupt):
+            self.assertTrue(self.nucleo.processar('O que é ceticismo?'))
+        self.modelo.assert_not_called()
+
+    def test_pedido_para_revelar_a_memoria_vai_para_a_recusa(self):
+        with patch.object(self.nucleo.orquestrador, 'eh_pedido_para_revelar_memoria', return_value=True):
+            self.nucleo.processar('O que é ceticismo?')
+        self.assertNotIn('TEIA:', self.canal.texto())
+
+    def test_defeito_nao_impede_a_conversa(self):
+        with patch.object(teia_resposta.Aulas, 'responder', side_effect=RuntimeError('x')):
+            self.assertTrue(self.nucleo.processar('O que é ceticismo?'))
+        self.modelo.assert_called_once()
+
+
+if __name__ == '__main__':
+    unittest.main()

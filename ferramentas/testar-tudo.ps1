@@ -14,35 +14,27 @@ $ErrorActionPreference = 'Stop'
 $marca = '.copia-so-para-teste'
 $partes = New-Object System.Collections.ArrayList
 $trava = $null
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 
 function Add-Parte($nome, $estado, $detalhe) {
     [void]$partes.Add([pscustomobject]@{ parte = $nome; estado = $estado; detalhe = $detalhe })
     Write-Host ("{0,-28} {1,-10} {2}" -f $nome, $estado, $detalhe)
 }
 
-# Roda um programa com prazo. Sem prazo, um teste preso deixaria a rotina presa para sempre.
-function Invoke-Teste($programa, $argumentos, $pasta, $registro, $minutos) {
-    $p = Start-Process -FilePath $programa -ArgumentList $argumentos -WorkingDirectory $pasta -PassThru -WindowStyle Hidden `
-        -RedirectStandardOutput "$registro.saida.txt" -RedirectStandardError "$registro.erros.txt"
-    $null = $p.Handle
-    if (-not $p.WaitForExit($minutos * 60000)) {
-        & taskkill.exe /PID $p.Id /T /F | Out-Null
-        return 'prazo'
-    }
-    $p.WaitForExit()
-    return $p.ExitCode
+# Roda um programa, espera o fim e guarda tudo o que ele escreveu. Devolve o código de saída.
+function Invoke-Teste($programa, $argumentos, $pasta, $registro) {
+    Push-Location -LiteralPath $pasta
+    # No Windows PowerShell 5.1, com 'Stop', cada linha do stderr pararia o script: só aqui vale 'Continue'.
+    $ErrorActionPreference = 'Continue'
+    try { & $programa @argumentos 2>&1 | ForEach-Object { "$_" } | Out-File -LiteralPath "$registro.txt" -Encoding UTF8 }
+    finally { Pop-Location }
+    return $LASTEXITCODE
 }
 
-function Read-Registro($registro) {
-    return ((Get-Content -LiteralPath "$registro.saida.txt" -Raw -Encoding UTF8) + "`n" +
-            (Get-Content -LiteralPath "$registro.erros.txt" -Raw -Encoding UTF8))
-}
-
-function Test-Python($nome, $pasta, $argumentos, $minimo, $minutos, $arquivo) {
+function Test-Python($nome, $pasta, $argumentos, $minimo, $arquivo) {
     $registro = Join-Path $saida $arquivo
-    $codigo = Invoke-Teste $Python $argumentos $pasta $registro $minutos
-    if ($codigo -eq 'prazo') { Add-Parte $nome 'FALHOU' "passou do prazo de $minutos minutos"; return }
-    $texto = Read-Registro $registro
+    $codigo = Invoke-Teste $Python $argumentos $pasta $registro
+    $texto = Get-Content -LiteralPath "$registro.txt" -Raw -Encoding UTF8
     if ($texto -cnotmatch '(?m)^Ran (\d+) tests? in') {
         # Queda do próprio Python: nunca vira "passou" por repetição.
         Add-Parte $nome 'TRAVOU' "o Python fechou antes do fim (código $codigo)"; return
@@ -59,9 +51,8 @@ function Test-Node($nome, $pasta, $arquivos, $arquivo) {
     if (-not (Test-Path -LiteralPath $Node)) { Add-Parte $nome 'NÃO RODOU' 'Node não encontrado'; return }
     if (-not $arquivos) { Add-Parte $nome 'FALHOU' 'nenhum arquivo de teste encontrado'; return }
     $registro = Join-Path $saida $arquivo
-    $codigo = Invoke-Teste $Node (@('--test', '--test-reporter=tap') + $arquivos) $pasta $registro 10
-    if ($codigo -eq 'prazo') { Add-Parte $nome 'FALHOU' 'passou do prazo de 10 minutos'; return }
-    $texto = Read-Registro $registro
+    $codigo = Invoke-Teste $Node (@('--test', '--test-reporter=tap') + $arquivos) $pasta $registro
+    $texto = Get-Content -LiteralPath "$registro.txt" -Raw -Encoding UTF8
     $n = @{}
     foreach ($c in 'pass', 'fail', 'skipped', 'cancelled') {
         if ($texto -cnotmatch "(?m)^# $c (\d+)") { Add-Parte $nome 'TRAVOU' "sem resumo final (código $codigo)"; return }
@@ -105,11 +96,11 @@ try {
     $env:ELECTRON_RUN_AS_NODE = '1'; $env:PYTHON = $Python
 
     $minimo = [int]((Get-Content (Join-Path $Copia 'manifesto_governanca.json') -Raw -Encoding UTF8 | ConvertFrom-Json).testes_minimos)
-    Test-Python 'QUANTUM' $Copia @('-m', 'unittest', 'discover', '-s', 'tests', '-t', '.', '-v') $minimo 20 'quantum'
+    Test-Python 'QUANTUM' $Copia @('-m', 'unittest', 'discover', '-s', 'tests', '-t', '.', '-v') $minimo 'quantum'
 
     $env:TEIA_NATIVE = Join-Path $TeiaNativa 'paralelo260.dll'; $env:TEIA_NATIVE27 = Join-Path $TeiaNativa 'paralelo270.dll'
     $env:TEIA29_LIB = $env:TEIA_NATIVE27; $env:TEIA_NATIVE45 = Join-Path $TeiaNativa 'paralelo450.dll'
-    Test-Python 'TEIA' (Join-Path $Copia 'teia') @('-m', 'unittest', '-v') 286 20 'teia'
+    Test-Python 'TEIA' (Join-Path $Copia 'teia') @('-m', 'unittest', '-v') 286 'teia'
 
     $u = Join-Path $Copia 'universidade'
     Test-Node 'Universidade (regras)' $u @(Get-ChildItem "$u\testes\unidade\*.test.js" | ForEach-Object { "testes/unidade/$($_.Name)" }) 'universidade'

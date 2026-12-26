@@ -255,7 +255,7 @@ class Guardiao:
             self._fio.join(timeout=TEMPO_PARADA_S)
         vivos = self._esperar_fios(fios, TEMPO_PARADA_S)
         if vivos and ativa is not None:
-            ativa.fechar()                          # um envio preso (agente que não lê) só se solta fechando o canal
+            ativa.fechar()                          # solta um envio preso (agente que não lê); no Linux não solta: devolve False
             vivos = self._esperar_fios(vivos, TEMPO_AVISO_FREIO_S)
         try:
             self._listener.close()

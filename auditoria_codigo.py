@@ -612,6 +612,8 @@ def _achados_de_uso(nos, apelidos, modulo_proibido, proibido_no_modulo, nomes_so
             modulo = _modulo_de(no.value, apelidos)
             if modulo is not None and proibido_no_modulo(modulo, no.attr):
                 achados.add((no.lineno, f"usa {modulo}.{no.attr}"))
+            elif modulo is None and no.attr == "startfile" and proibido_no_modulo("os", "startfile"):
+                achados.add((no.lineno, "usa startfile por outro nome"))     # abrir_estudar.os.startfile(...)
         elif isinstance(no, ast.Subscript):
             nome, alvo = _texto_constante(no.slice), no.value
             if (

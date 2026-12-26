@@ -69,7 +69,9 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   dizem "digitar `s`, `sim` ou a frase", no guardião com janela vale o botão; a frase vira dois botões. Só autoriza (ou delega) o clique que o
   Windows diz vir de um aparelho de verdade, de mouse ou touchpad, com todas as linhas mostradas e a janela parada, inteira na tela e sem outra por cima há 1,2 s. Clique simulado, mensagem
   de outro programa e teclado nunca autorizam; podem recusar e parar. Sem janela, o guardião não abre: o modo digitado só com o argumento
-  `digitar`, escolhido por quem abre. Sem pedido, a janela fica minimizada na barra de tarefas; no pedido ela aparece, e depois da resposta volta. Limites e teste: `docs/item22h_botoes_guardiao.md`. A senha da conta e a frase do verificador continuam digitadas.
+  `digitar`, escolhido por quem abre. Sem pedido, a janela fica escondida (26/12/2026) e
+  abre pelo atalho `QUANTUM Guardião` do menu Iniciar. No pedido ela aparece; com o celular cadastrado, só se o Flavio clicar em "Autorizar neste PC".
+  Esse botão manda `mostrar`, que só leva o `id` do pedido aberto: não leva resposta e nunca autoriza. O X recusa e esconde. Limites e teste: `docs/item22h_botoes_guardiao.md`. A senha da conta e a frase do verificador continuam digitadas.
 - **Autorizar pelo celular (22i, 24/12/2026; escolha do Flavio: "ouvir e usar digital"):** com um celular cadastrado, cada pergunta do guardião
   isolado também vai, cifrada, ao app do Flavio, que lê em voz alta. "Não" falado ou o botão recusa; **só a digital autoriza**, com uma assinatura
   que cobre o texto inteiro, um número de uso único e a validade de 120 s. O guardião continua sem rede: quem leva é o QUANTUM

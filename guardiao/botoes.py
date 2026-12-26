@@ -162,6 +162,7 @@ class TerminalBotoes(T.Terminal):
         self._recusas = 0
         self._delegando = False
         self._fim = None                 # último aviso, depois que o guardião já parou de atender
+        self._alerta = False             # há um aviso importante no histórico, ainda não mostrado
         self._chamada = None             # pergunta para a qual a janela já apareceu
         self._no_pc = None               # pergunta que o Flavio pediu para responder no PC
         self._mostrada_em = None         # último `mostrar` atendido
@@ -236,7 +237,7 @@ class TerminalBotoes(T.Terminal):
         nova = tela.chave != self._chave
         if nova:
             aberta = pergunta is not None
-            if not aberta and isinstance(self._chave, tuple):
+            if isinstance(self._chave, tuple) and (not aberta or self._chave[0] is not pergunta):
                 self._janela.soltar()
             self._chave, self._rolagem = tela.chave, 0
             self._vistas, self._desde, self._apertado, self._inteira = 0, None, None, False
@@ -244,6 +245,9 @@ class TerminalBotoes(T.Terminal):
             self._chamada = self._no_pc = None
         elif self._chamada is not pergunta and self._deve_aparecer(pergunta):
             self._chamada = pergunta
+            self._janela.chamar()
+        if self._alerta and pergunta is None:
+            self._alerta = False
             self._janela.chamar()
         medidas = self._janela.medidas()
         if tela.chave == "parado" and (nova or versao != self._versao_na_tela):
@@ -460,11 +464,13 @@ class TerminalBotoes(T.Terminal):
             pass
 
     def chamar_atencao(self):
-        """Aviso importante ao abrir (auditoria, ação sem desfecho): a janela aparece sem pedido."""
-        self._janela.chamar()
+        """Aviso importante (auditoria, recibo, ação sem desfecho): a janela aparece assim que não houver pedido aberto. Só deixa
+        o sinal, porque pode vir de outro fio; quem mexe na janela é o `_atualizar`."""
+        self._alerta = True
 
     def avisar_e_sair(self, texto):
-        """Mostra o último aviso na própria janela (o guardião não tem terminal) e espera ela ser fechada. Aqui nada autoriza."""
+        """Mostra o último aviso na própria janela (o guardião não tem terminal) e espera ela ser fechada. Aqui nada autoriza.
+        Devolve False se a janela falhou e o aviso pode não ter sido visto."""
         print(texto)                             # no modo com terminal também fica lá; sem terminal, não faz nada
         self._fim = visivel(texto)
         try:
@@ -477,9 +483,9 @@ class TerminalBotoes(T.Terminal):
                 if tipo in ("fechou", "esconder") and self._relogio() - inicio < ATRASO_FECHAR_AVISO_S:
                     continue
                 if tipo in ("fechou", "esconder") or (tipo in ("desce", "sobe") and not self._clique(tipo, x, y, origem, atual, idade)):
-                    return
+                    return True
         except (Exception, KeyboardInterrupt):
-            return
+            return False
 
     def laco(self):
         """Atende a janela até `Fechar o guardião` ou a janela deixar de existir. O X só a esconde (e recusa o pedido que

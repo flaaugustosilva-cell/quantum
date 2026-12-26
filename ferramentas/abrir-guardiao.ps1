@@ -46,7 +46,7 @@ for ($vez = 1; $vez -le 3; $vez++) {
             Show-Aviso 'O guardião abriu e fechou com erro. Nada foi autorizado. Mostre esta mensagem ao Claude. Emergência: ferramentas\guardiao-isolado.cmd digitar'
             exit 1
         }
-        if (@(Get-ChildItem -LiteralPath '\\.\pipe\' | ForEach-Object { $_.Name }) -contains 'quantum-guardiao-isolado') { break }
+        try { if (@(Get-ChildItem -LiteralPath '\\.\pipe\' | ForEach-Object { $_.Name }) -contains 'quantum-guardiao-isolado') { break } } catch { }
     }
     exit 0
 }

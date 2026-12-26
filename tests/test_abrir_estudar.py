@@ -51,6 +51,10 @@ class TestAbrir(unittest.TestCase):
         donos = [f.name for f in ast.walk(arvore) if isinstance(f, ast.FunctionDef) and f.name != "abrir_janela"
                  and any(isinstance(n, ast.Name) and n.id == "abrir_estudar" for n in ast.walk(f))]
         self.assertEqual(donos, ["estudar"])
+        self.assertEqual([ast.unparse(n) for n in ast.walk(arvore) if isinstance(n, ast.Attribute)
+                          and any(isinstance(m, ast.Name) and m.id == "abrir_estudar" for m in ast.walk(n))],
+                         ["abrir_estudar.abrir"])
+        self.assertTrue(AC._achados_r1("import abrir_estudar\nabrir_estudar.os.startfile('x')\n", {}))
         # A função só é entregue ao botão: ninguém mais a chama nem a guarda.
         usos = [n for n in ast.walk(arvore) if isinstance(n, ast.Name) and n.id == "estudar"]
         self.assertEqual(len(usos), 1)

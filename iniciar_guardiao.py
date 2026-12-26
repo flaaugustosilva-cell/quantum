@@ -183,6 +183,7 @@ class Executor:
                                    "estado": "ativo"})
         except A.ErroAuditoria:
             self._terminal.escrever("Aviso: não consegui gravar o recibo desta nota no guardião.")
+            self._terminal.chamar_atencao()
 
     def _marcar_desfeito(self, codigo):
         try:
@@ -192,6 +193,7 @@ class Executor:
                     return
         except A.ErroAuditoria:
             self._terminal.escrever("Aviso: a nota foi desfeita, mas não consegui atualizar o recibo; ela pode reaparecer na lista.")
+            self._terminal.chamar_atencao()
 
 
 def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro=None, arquivo_auditoria=None,
@@ -220,6 +222,7 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
         return D.interpretar_comando(linha, executor.delegacoes, registrar)
     terminal.ao_comando = comando
     guardiao.ao_mostrar = terminal.mostrar
+    guardiao.ao_alertar = terminal.chamar_atencao
     # 22i: só no guardião isolado, onde a conta do Flavio não consegue trocar a chave do celular.
     chaves = C.ler_chaves(pasta) if isolado(pasta) else None
     if chaves is not None:
@@ -261,9 +264,9 @@ def principal(argumentos=None):
         return _atender(terminal, caixa)
     except Exception as erro:
         # Sem terminal, um erro sumiria sem ninguém ver.
-        terminal.avisar_e_sair("O guardião parou por um erro (%s). Nada mais pode ser autorizado até ele abrir de novo. Se havia "
+        visto = terminal.avisar_e_sair("O guardião parou por um erro (%s). Nada mais pode ser autorizado até ele abrir de novo. Se havia "
                                "uma ação em andamento, confira o resultado." % type(erro).__name__)
-        return JA_AVISADO
+        return 1 if visto is False else JA_AVISADO
     finally:
         terminal.fechar()
 
@@ -291,9 +294,9 @@ def _atender(terminal, caixa):
             terminal.escrever("Guardião encerrado.")
     if not terminou:
         # Fica na janela do guardião até o Flavio fechar: ele não tem terminal.
-        terminal.avisar_e_sair("O guardião fechou antes de terminar tudo. Se havia uma ação em andamento, ela pode ter "
+        visto = terminal.avisar_e_sair("O guardião fechou antes de terminar tudo. Se havia uma ação em andamento, ela pode ter "
                                "ficado pela metade: confira o resultado e o aviso ao abrir de novo.")
-        return JA_AVISADO
+        return 1 if visto is False else JA_AVISADO
     return 0
 
 

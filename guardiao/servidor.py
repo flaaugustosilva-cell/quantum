@@ -167,6 +167,7 @@ class Guardiao:
         self._tem_envio = threading.Event()
         self.ao_celular = None                  # 22i: `celular.Celular.receber`, quando há celular cadastrado
         self.ao_mostrar = None                  # 22l: `botoes.TerminalBotoes.mostrar`
+        self.ao_alertar = lambda: None          # traz a janela escondida, para um aviso importante ser visto
         self._avisar = avisar or (lambda texto: None)
         self._tempo = tempo_autenticacao
         # 1) O pipe primeiro: se já houver um guardião neste endereço, falha aqui sem tocar em nada dele.
@@ -584,6 +585,7 @@ class Guardiao:
                 if not self._registrar("resultado", {"id": pedido_id, "decisao": dados["decisao"],
                                                      "estado": dados["estado_execucao"]}):
                     self._avisar("a auditoria falhou depois da ação %s; confira" % pedido_id[:12])
+                    self.ao_alertar()
         finally:
             # Sempre libera a vaga, mesmo com SystemExit no executor; o id continua "já recebido".
             self._guardar(pedido_id, dados)
@@ -622,6 +624,7 @@ class Guardiao:
                                                  "resposta": categoria_resposta(texto)}) and texto:
                 texto = ""                           # aprovação que não ficou registrada não vale
                 self._avisar("A auditoria falhou: a aprovação não foi enviada. Nada foi feito.")
+                self.ao_alertar()
         finally:
             self._guardar(pedido_id, dados_recusa("negada", "pergunta de aprovação: não é repetida"))
         with self._trava:

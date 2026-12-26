@@ -481,6 +481,41 @@ class TestCelularPrimeiro(Base):
         self.clicar("autorizar", desce="programa", sobe="programa")
         self.sem_resposta()
 
+    def test_escondida_nao_autoriza_e_a_espera_comeca_so_ao_aparecer(self):
+        self.montar_com(True)
+        self.janela.coberta = True                               # escondida, nenhum ponto está descoberto
+        self.passar(30)
+        self.clicar("autorizar")
+        self.sem_resposta()
+        self.t.mostrar()
+        self.janela.coberta = False
+        self.clicar("autorizar")                                 # acabou de aparecer: os 30 s escondida não contam
+        self.sem_resposta()
+        self.passar(2)
+        self.clicar("autorizar")
+        self.assertEqual(self.resposta(), "s")
+
+    def test_pedido_seguinte_no_celular_esconde_a_janela_do_anterior(self):
+        self.montar_com(True)
+        self.t.mostrar()
+        self.t._atualizar()
+        self.t._entregar(self.t._pergunta, "nao")
+        self.fio.join(5)
+        self.perguntar(SN)                                       # sem a tela passar por "parado"
+        self.assertEqual(self.janela.chamadas, ["abrir", "chamar", "soltar"])
+        self.sem_resposta()
+
+    def test_aviso_importante_traz_a_janela_depois_do_pedido(self):
+        self.montar_com(True)
+        self.t.chamar_atencao()                                  # pode vir de outro fio: só deixa o sinal
+        self.t._atualizar()
+        self.assertNotIn("chamar", self.janela.chamadas)
+        self.t._entregar(self.t._pergunta, "nao")
+        self.fio.join(5)
+        self.t._atualizar()
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas[-2:], ["soltar", "chamar"])
+
 
 class TestUltimoAviso(Base):
     def avisar(self, eventos):

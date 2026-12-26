@@ -150,7 +150,10 @@ function Uninstall-Icone {
 if ($Instalar) { Install-Icone } elseif ($Desfazer) { Uninstall-Icone } elseif ($Estado) {
     # Duas perguntas de senha ao mesmo tempo fariam a segunda receber teclas da primeira.
     $trava = $null     # a mesma trava de ferramentas\abrir-guardiao.ps1
-    if ([Threading.Mutex]::TryOpenExisting('Local\quantum-senha-guardiao', [ref]$trava)) { exit 20 }
+    if ([Threading.Mutex]::TryOpenExisting('Local\quantum-senha-guardiao', [ref]$trava)) {
+        [void]$shell.Popup("A senha do guardião está sendo pedida em outra janela. Procure por ela com Alt+Tab.`n`nPara usar o QUANTUM sem o guardião, clique em Cancelar nela.", 20, 'QUANTUM: aviso', 0x1040)
+        exit 20
+    }
     exit (10 + [int](Test-SistemaAberto) + 2 * [int](Test-GuardiaoAberto))
 } elseif ($Mostrar) {
     Show-Janela 'TkTopLevel' 'QUANTUM' 'O QUANTUM já está aberto, mas não achei a janela dele. Veja a barra de tarefas.'

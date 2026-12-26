@@ -55,7 +55,8 @@ TEXTO_GUARDIAO = {
     "aberto": "● Guardião aberto",
     "fechado": ("○ Guardião fechado. Para abrir, clique no ícone QUANTUM e digite a senha dele. "
                 "Se ele já está aberto, clique aqui."),
-    "freio": "■ Parado por você: recuso tudo o que pede autorização. Para voltar, use Ajustes, Fechar o QUANTUM, e abra de novo.",
+    "freio": "■ Parado por você: recuso tudo o que pede autorização. "
+             "Para voltar: no menu Iniciar, abra QUANTUM Guardião e clique em Fechar o guardião; depois feche o QUANTUM (menu Ajustes) e clique no ícone.",
     None: "",  # o núcleo ainda não abriu, ou a porta não é a do guardião
 }
 AVISO_AUTORIZACAO = (
@@ -587,11 +588,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         faixa_pedido.pack(fill="x", padx=20, pady=(8, 0), after=rotulo_guardiao)
 
     def mostrar_no_pc():
-        botao_pc.config(state="disabled")  # vale uma vez por pedido
+        botao_pc.config(state="disabled")
+        depois(2000, lambda: botao_pc.config(state="normal"))  # se o cartão não apareceu, dá para pedir de novo
         if controlador.mostrar_no_pc():
             rotulo_pedido.config(text="O guardião vai mostrar o cartão dele. Leia e responda nele.")
         else:
-            rotulo_pedido.config(text="Não consegui chamar o guardião. Responda no celular.")
+            rotulo_pedido.config(text="Não consegui chamar o guardião. Tente de novo, ou abra QUANTUM Guardião no menu Iniciar.")
 
     botao_pc.config(command=mostrar_no_pc)
 
@@ -891,12 +893,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def parar():
         desistir_do_menu()
         if controlador.pergunta_pendente is not None:
-            mostrar("⚠ Parei. Recusei o pedido que esperava e vou recusar os próximos até você fechar o QUANTUM "
-                    "(menu Ajustes) e abrir de novo.\n")
+            mostrar("⚠ Parei. Recusei o pedido que esperava e vou recusar os próximos. O aviso do alto da janela "
+                    "diz como voltar.\n")
         elif controlador.ocupado:
             mostrar(
-                "⚠ Parei os pedidos de autorização: se havia um esperando, foi recusado, e os próximos também serão, "
-                "até você fechar o QUANTUM (menu Ajustes) e abrir de novo. O que já estava em andamento ainda pode terminar.\n"
+                "⚠ Parei os pedidos de autorização: se havia um esperando, foi recusado, e os próximos também serão. "
+                "O aviso do alto da janela diz como voltar. O que já estava em andamento ainda pode terminar.\n"
             )
         else:
             mostrar("Você: parar\n", "voce")

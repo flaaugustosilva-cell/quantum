@@ -30,6 +30,20 @@ medida.
   Recusar no celular encerra: não cai na frase.
 - A primeira entrada desta mudança ainda usa a frase, porque o guardião instalado não conhece `liberar`.
 
+## Cuidados ao programar (leitura da conversa dona da 22i, 26/12/2026)
+
+1. Esconder o botão não basta: no modo de emergência `digitar`, "sim" autorizaria. `_fechar_pergunta` precisa marcar de onde veio a resposta;
+   neste pedido, a que vem da janela ou do teclado só recusa.
+2. Pergunta não reconhecida ou acima de 48 KB hoje fica "só pela janela", em silêncio, por até 540 s. Aqui é recusada na hora, e também ao chegar
+   a 5 assinaturas erradas. `interpretar_pergunta` precisa conhecer o formato novo.
+3. `celular_autorizou` é gravado antes de a resposta valer e pode virar `celular_ignorado`. `conferir_liberacao.py` só aceita `versao_liberada`,
+   gravada depois, com o corpo e a assinatura guardados, e confere a assinatura de novo com a chave pública do celular.
+4. A chave da ponte é lida de `dados/conta` na pasta atual, e o verificador roda na pasta do ramo, onde ela não existe. O envio roda a partir da
+   pasta do QUANTUM do dia a dia.
+5. `conferir_liberacao.py` roda da `main`, nunca do ramo verificado, que poderia mudá-lo.
+6. `enviar_ao_celular` exige um pedido em curso: `liberar` segue o mesmo fluxo de `aprovar`.
+7. Versão nova do protocolo: guardião e QUANTUM são trocados juntos.
+
 ## O que muda na segurança
 
 - **Melhora:** a frase é texto; um programa da conta do Flavio poderia, em tese, digitá-la, e o registro não mostra quem foi. A assinatura exige o

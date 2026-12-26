@@ -951,7 +951,7 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
         registro = self.rodar(roteiro)
         self.assertIn("conversa antiga", registro["aos_59"])
         self.assertNotIn("conversa antiga", registro["aos_60"])
-        self.assertIn("Conversa anterior escondida (60 min parada). Modo atual: nuvem.",
+        self.assertIn("Escondi a conversa anterior, porque fiquei 60 min sem uso. Modo atual: nuvem.",
                       registro["aos_60"])
         self.assertIn("Volta ao local na próxima mensagem.", registro["aos_60"])
         self.assertIn("depois", registro["outro_widget"])
@@ -986,8 +986,8 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
         registro = self.rodar(roteiro)
         self.assertTrue(all(registro["ligados"]))
         self.assertNotIn("conversa antiga", registro["depois_do_map"])
-        self.assertIn("Conversa anterior escondida", registro["depois_do_map"])
-        self.assertIn("Conversa anterior escondida", registro["depois_do_foco"])
+        self.assertIn("Escondi a conversa anterior", registro["depois_do_map"])
+        self.assertIn("Escondi a conversa anterior", registro["depois_do_foco"])
         self.assertIn("KeyError", registro["erro_tk"])
         self.assertNotIn("segredo-digitado", registro["erro_tk"])
 

@@ -8,6 +8,7 @@ Desenho: `docs/etapa02_2_guardiao.md`. Este processo:
   (`autorizacao.py`, via `porta_acao.PortaLocal`), com a pergunta de aprovação neste terminal;
 - RESPONDE às perguntas de aprovação do portão do agente (leituras e transmissões, que o agente executa na v0):
   a pergunta aparece aqui e a resposta volta presa ao pedido;
+- não tem terminal (`ferramentas/abrir-guardiao.ps1` usa o `pythonw.exe`): avisos e erros aparecem na janela dele;
 - no Windows, tudo se responde por BOTÃO (`guardiao/botoes.py`), e só o clique de um mouse de verdade autoriza;
 - com o celular cadastrado (22i, `guardiao/celular.py`), a mesma pergunta vai também para ele, e a digital responde;
 - `parar` aqui aciona o freio (vale também para o agente); Ctrl+C durante uma pergunta vale como recusa;
@@ -228,6 +229,7 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
 def ligar_celular(terminal, guardiao, publica, registrar):
     terminal.celular = C.Celular(publica, autorizacao.FRASE_CONFIRMACAO, guardiao.enviar_ao_celular, registrar)
     guardiao.ao_celular = terminal.celular.receber
+    guardiao.ao_mostrar = terminal.mostrar
 
 
 def criar_terminal(ao_frear, argumentos=(), janela=None):
@@ -256,6 +258,11 @@ def principal(argumentos=None):
         return 1
     try:
         return _atender(terminal, caixa)
+    except Exception as erro:
+        # Sem terminal, um erro sumiria sem ninguém ver.
+        terminal.avisar_e_sair("O guardião parou por um erro (%s). Nada mais pode ser autorizado até ele abrir de novo. Se havia "
+                               "uma ação em andamento, confira o resultado." % type(erro).__name__)
+        return 1
     finally:
         terminal.fechar()
 
@@ -280,7 +287,7 @@ def _atender(terminal, caixa):
         if terminou:
             terminal.escrever("Guardião encerrado.")
     if not terminou:
-        # A janela de botões já não desenha: vai para a janela preta, que o iniciar.cmd segura aberta (código 1).
+        # Fica na janela do guardião até o Flavio fechar: ele não tem terminal.
         terminal.avisar_e_sair("O guardião fechou antes de terminar tudo. Se havia uma ação em andamento, ela pode ter "
                                "ficado pela metade: confira o resultado e o aviso ao abrir de novo.")
         return 1

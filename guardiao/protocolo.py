@@ -19,7 +19,7 @@ import re
 import secrets
 import unicodedata
 
-VERSAO = "qg/3"                    # qg/2 (02.2e): `aprovar` e `resposta`; qg/3 (22i): `celular` e `do_celular`
+VERSAO = "qg/3"                    # qg/2 (02.2e): `aprovar` e `resposta`; qg/3 (22i): `celular`, `do_celular` e `mostrar`
 MAX_MENSAGEM = 256 * 1024          # bytes; acima disso a conexão é encerrada e auditada
 MAX_TEXTO = 8000                   # caracteres de um texto livre (motivo, argumento)
 MAX_NOME = 64                      # nome de ferramenta, chave de argumento, código
@@ -37,7 +37,7 @@ _CODIGO = re.compile(r"^[0-9a-f]{12,64}$")
 _ASSINATURA = re.compile(r"^[A-Za-z0-9_-]{86}$")      # r + s (64 bytes) em base64url
 
 # Pedidos do agente ao guardião.
-PEDIDOS = ("ola", "propor", "desfazer", "consultar", "recibos", "freio", "aprovar", "do_celular")
+PEDIDOS = ("ola", "propor", "desfazer", "consultar", "recibos", "freio", "aprovar", "do_celular", "mostrar")
 # Respostas do guardião ao agente.
 RESPOSTAS = ("pronto", "resultado", "lista_recibos", "erro", "resposta", "celular")
 MAX_CELULAR = 64 * 1024            # caracteres do pedido que vai ao celular (celular.MAX_CORPO é menor)
@@ -267,6 +267,7 @@ _POR_TIPO = {
     "freio": {},
     "aprovar": {"id": str, "ferramenta": str, "pergunta": str},
     "do_celular": {"id": str, "numero": str, "assinatura": (str, type(None))},     # None = recusado no celular
+    "mostrar": {"id": str},                                                         # só faz a janela do guardião aparecer
     "celular": {"id": str, "corpo": (str, type(None))},                             # None = pedido retirado
     "pronto": {"guardiao": str},
     "resultado": {"id": str, "dados": dict},

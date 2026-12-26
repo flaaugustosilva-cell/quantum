@@ -25,8 +25,8 @@ INTERVALO_S = 2.0
 TEMPO_S = 15
 DURACAO_S = 125.0                # um pouco mais que a validade dada pelo guardião; depois ele manda outro número
 MAX_FALHAS = 5
-AVISO_ENVIADO = "📱 O pedido também foi para o celular: ouça e use a digital, ou responda na janela do guardião."
-AVISO_FALHOU = "O pedido não chegou ao celular (%s). Responda na janela do guardião."
+AVISO_ENVIADO = "📱 O pedido também foi para o celular: use a digital, ou clique em \"Autorizar neste PC\"."
+AVISO_FALHOU = "O pedido não chegou ao celular (%s). Clique em \"Autorizar neste PC\" para responder aqui."
 
 
 class ErroCelular(Exception):

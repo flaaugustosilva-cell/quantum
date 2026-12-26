@@ -49,7 +49,7 @@ AVISO_SEM_GUARDIAO = ("⚠️ O guardião não está aberto: tudo que pede aprov
 
 # Catálogo fechado do que o guardião EXECUTA (iniciar_guardiao.catalogo; um teste confere que são iguais).
 FERRAMENTAS_NO_GUARDIAO = frozenset({"criar_nota"})
-AVISO_APROVACAO = "⏳ Pedido de aprovação enviado ao terminal do guardião: responda lá."
+AVISO_APROVACAO = "⏳ Pedido enviado ao guardião. Se o celular estiver ligado, use a digital nele; senão, responda na janela do guardião."
 
 AVISO_INDETERMINADO = ("O guardião não confirmou o que aconteceu. " + porta_acao.AVISO_SEM_REPETICAO)
 _ERROS_PARA_DECISAO = {
@@ -159,6 +159,7 @@ class _Canal:
         self.vivo = True
         self._ao_frear = ao_frear        # função da porta: o freio dado no guardião vale aqui também
         self._celular = celular          # 22i: quem leva o pedido ao celular e traz a resposta (ou None)
+        self.no_celular = None           # 22l: id do pedido que está com o celular, esperando a digital
         self._seq_guardiao = None
         try:
             espera = self._esperar("ola")
@@ -241,6 +242,7 @@ class _Canal:
 
     def _levar_ao_celular(self, pedido_id, corpo):
         """22i: só entrega; não espera a rede. A resposta volta com o mesmo `id`, e quem a confere é o guardião."""
+        self.no_celular = None if corpo is None else pedido_id
         if self._celular is None:
             return
         try:
@@ -327,6 +329,24 @@ class PortaGuardiao(porta_acao.PortaDeAcao):
                 return True
             except Exception:
                 return False
+
+    def esperando_celular(self):
+        """True se há um pedido no celular, esperando a digital. Só lê a memória."""
+        canal = self._canal
+        return canal is not None and canal.vivo and canal.no_celular is not None
+
+    def mostrar_no_pc(self):
+        """Botão "Autorizar neste PC": pede ao guardião que mostre, na janela dele, o pedido que está no celular. Não autoriza
+        nada: quem responde é o Flavio, na janela do guardião. Devolve se o aviso foi entregue."""
+        canal = self._canal
+        pedido_id = canal.no_celular if canal is not None and canal.vivo else None
+        if pedido_id is None:
+            return False
+        try:
+            canal.enviar("mostrar", id=pedido_id)
+            return True
+        except Exception:
+            return False
 
     def guardiao_aberto(self):
         """True se o canal autenticado com o guardião está vivo agora. Só lê a memória: não abre nada."""

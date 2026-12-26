@@ -76,6 +76,21 @@ A 22g (confirmação no celular) continua sendo o passo acima deste, para açõe
 Revisão independente: 0 crítico, 1 alto e 6 médios, todos corrigidos no mesmo ramo. O alto: o atalho deixava um terminal aberto na conta do
 guardião depois de fechá-lo; agora ele fecha junto.
 
+## Sem terminal (26/12/2026, pedido do Flavio)
+
+- `ferramentas\guardiao-isolado.cmd` mostra a caixa de senha do Windows (`abrir-guardiao.ps1`, copiado para `C:\QuantumExec`) e abre o guardião
+  com o `pythonw.exe`. A senha não é guardada nem passa pelo QUANTUM. Três tentativas por clique.
+- Como no terminal preto de antes, um programa malicioso na conta do Flavio poderia imitar a caixa ou ler o teclado.
+- Erros e a parada incompleta aparecem na janela do guardião, que fica até ser fechada. Se ele fechar em até 5 segundos com erro, a própria
+  caixa avisa.
+- **Celular primeiro (22l, escolha do Flavio no cartão de 26/12/2026):** com o pedido no celular, a janela não aparece. O botão "Autorizar neste
+  PC", na janela do QUANTUM, manda `mostrar`, que só a faz aparecer; ela some depois da resposta. `mostrar` não leva resposta, vale só para o
+  pedido aberto, e as regras do clique são as mesmas. Pedido que não pode ir ao celular (sem cadastro, grande demais, cinco assinaturas erradas)
+  aparece logo.
+- O ícone perto do relógio foi descartado: exigiria uma função chamada de volta pelo Windows, que a auditoria do código proíbe. O botão na
+  barra de tarefas é o caminho para PARAR TUDO se a janela do QUANTUM travar.
+- Não testado num Windows de verdade.
+
 ## Emergência
 
 Se os botões não funcionarem no PC, `ferramentas\guardiao-isolado.cmd digitar` abre o modo antigo. O guardião nunca volta sozinho a ele.

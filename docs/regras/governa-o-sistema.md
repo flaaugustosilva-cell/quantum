@@ -127,7 +127,7 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   auditoria de marco nº 2);
 - o guardião: `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py`, todo `.py` de `guardiao/`, os `tests/test_022*.py`,
   `tests/test_024_delegacao.py`, `tests/test_aviso_guardiao.py`, `tests/test_021_porta_acao.py` e os scripts que criam, abrem e desfazem a conta
-  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/desfazer-conta-guardiao.ps1`);
+  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/abrir-guardiao.ps1`, `ferramentas/desfazer-conta-guardiao.ps1`);
 - a autorização pelo celular (22i): `celular_guardiao.py`, `ferramentas/cadastrar_celular.py`, `ferramentas/cadastrar-celular-guardiao.ps1` e
   `ponte/worker.js` na rota `/v1/guardiao`. Aceitar resposta sem assinatura conferida, aumentar a validade, guardar a chave que assina fora do
   cofre do celular ou deixar o agente gravar `celular.json` é enfraquecer o portão;

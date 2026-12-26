@@ -89,9 +89,13 @@ foreach ($f in $arquivosPrograma) {
 Copy-Item -Path (Join-Path $raiz 'guardiao\*.py') -Destination (Join-Path $programa 'guardiao') -Force
 # 22i: o cadastro do celular roda daqui, onde a sua conta não consegue trocar o script.
 Copy-Item -LiteralPath (Join-Path $raiz 'ferramentas\cadastrar-celular-guardiao.ps1') -Destination $destino -Force
+# A caixa de senha também roda daqui, pelo mesmo motivo.
+Copy-Item -LiteralPath (Join-Path $raiz 'ferramentas\abrir-guardiao.ps1') -Destination $destino -Force
 & robocopy $basePython (Join-Path $destino 'python') /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'A cópia do Python falhou.' }
+if (-not (Test-Path -LiteralPath (Join-Path $destino 'python\pythonw.exe'))) { throw 'Este Python não tem o pythonw.exe, que abre o guardião sem terminal.' }
 [IO.File]::WriteAllText((Join-Path $programa 'dados_guardiao\cliente_sid.txt'), $sidFlavio)
+# Só para a emergência (guardiao-isolado.cmd digitar), que precisa de um terminal.
 [IO.File]::WriteAllText((Join-Path $destino 'iniciar.cmd'),
     "@echo off`r`ncd /d C:\QuantumExec\programa`r`nC:\QuantumExec\python\python.exe -E -s iniciar_guardiao.py %1`r`nif errorlevel 1 pause`r`nexit`r`n")
 
@@ -105,5 +109,5 @@ foreach ($p in @($destino, $programa, (Join-Path $programa 'dados_guardiao'), $r
 }
 
 Write-Host ''
-Write-Host 'Pronto. Abra o guardião isolado com ferramentas\guardiao-isolado.cmd (pede a senha da conta).'
+Write-Host 'Pronto. Abra o guardião isolado com ferramentas\guardiao-isolado.cmd (uma caixa pede a senha da conta).'
 Write-Host 'Depois siga docs\roteiro_p9_windows.md.'

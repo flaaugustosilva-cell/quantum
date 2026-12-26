@@ -78,6 +78,7 @@ class Celular:
         self._numero = None
         self._fim = 0.0
         self._tentativas = 0
+        self.levado = False              # o pedido aberto está com o celular: a janela do PC só aparece se o Flavio pedir
 
     # ------------------------------------------------------------------ fio da pergunta (terminal.perguntar)
     def abrir(self, texto, responder):
@@ -86,10 +87,11 @@ class Celular:
             self._pedido, self._responder = pedido, responder
             self._corpo = self._numero = None
             self._tentativas = 0
-        self.tique()
+            self.levado = False
+        self.levado = bool(self.tique())
 
     def tique(self):
-        """Manda o pedido, e de novo com outro número quando o anterior vence."""
+        """Manda o pedido, e de novo com outro número quando o anterior vence. Devolve se um pedido foi entregue agora."""
         with self._trava:
             if self._pedido is None or self._tentativas >= MAX_TENTATIVAS or (self._numero is not None and self._relogio() < self._fim):
                 return
@@ -101,7 +103,7 @@ class Celular:
                 self._pedido = None              # grande demais: só pela janela
                 return
             self._corpo, self._numero, self._fim = corpo, numero, self._relogio() + VALIDADE_S
-        self._enviar(corpo)
+        return self._enviar(corpo)
 
     def fechar(self):
         with self._trava:
@@ -125,6 +127,8 @@ class Celular:
                 bruta = _de_b64url(texto_assinatura, 64)
                 if bruta is None or not assinatura.confere(self._publica, (PREFIXO + self._corpo).encode("utf-8"), bruta):
                     self._tentativas += 1
+                    if self._tentativas >= MAX_TENTATIVAS:
+                        self.levado = False      # o celular não vale mais para este pedido
                     self._registrar("celular_assinatura_recusada", {"tentativa": self._tentativas})
                     return False
                 valor = pedido.resposta

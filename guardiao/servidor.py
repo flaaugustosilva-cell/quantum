@@ -166,6 +166,7 @@ class Guardiao:
         self._fio_celular = None
         self._tem_envio = threading.Event()
         self.ao_celular = None                  # 22i: `celular.Celular.receber`, quando há celular cadastrado
+        self.ao_mostrar = None                  # 22l: `botoes.TerminalBotoes.mostrar`, quando há celular cadastrado
         self._avisar = avisar or (lambda texto: None)
         self._tempo = tempo_autenticacao
         # 1) O pipe primeiro: se já houver um guardião neste endereço, falha aqui sem tocar em nada dele.
@@ -456,10 +457,20 @@ class Guardiao:
             if item is not None:
                 self._enviar(item[0], "celular", id=item[1], corpo=item[2])
 
-    def _do_celular(self, msg):
+    def _pedido_aberto(self, pedido_id):
         with self._trava:
-            atual = self._em_curso is not None and self._em_curso[0] == msg["id"] and not self._em_curso[1].is_set()
-        if atual and self.ao_celular is not None and not self.freio.is_set():
+            return self._em_curso is not None and self._em_curso[0] == pedido_id and not self._em_curso[1].is_set()
+
+    def _mostrar(self, msg):
+        """22l: o Flavio pediu para responder no PC. Só faz aparecer o pedido que já está aberto; não responde nada."""
+        if self._pedido_aberto(msg["id"]) and self.ao_mostrar is not None:
+            try:
+                self.ao_mostrar()
+            except Exception:
+                pass
+
+    def _do_celular(self, msg):
+        if self._pedido_aberto(msg["id"]) and self.ao_celular is not None and not self.freio.is_set():
             try:
                 self.ao_celular(msg["numero"], msg["assinatura"])
             except Exception:
@@ -481,6 +492,9 @@ class Guardiao:
         if tipo == "do_celular":
             self._do_celular(msg)
             return True                                    # resposta atrasada ou errada não derruba a conexão
+        if tipo == "mostrar":
+            self._mostrar(msg)
+            return True
         if tipo == "recibos":
             return self._enviar(con, "lista_recibos", recibos=self._lista_recibos())
         if tipo == "consultar":

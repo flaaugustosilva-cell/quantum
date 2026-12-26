@@ -340,6 +340,27 @@ class TestCaminhoInteiro(unittest.TestCase):
         self.assertFalse(fio.is_alive())
         self.assertIn("Autorizado pelo celular", self.terminal.texto())
 
+    def test_autorizar_neste_pc_so_mostra(self):
+        self.montar(lambda corpo: None)
+        mostras = []
+        self.guardiao.ao_mostrar = lambda: mostras.append(1)
+        self.assertFalse(self.porta.esperando_celular())
+        self.assertFalse(self.porta.mostrar_no_pc())             # sem pedido, nada é enviado
+        caixa = {}
+        fio = threading.Thread(target=lambda: caixa.update(r=self.perguntar()))
+        fio.start()
+        self.assertTrue(esperar(self.porta.esperando_celular))
+        self.assertTrue(self.porta.mostrar_no_pc())
+        self.assertTrue(esperar(lambda: mostras == [1]))
+        self.porta._canal.enviar("mostrar", id="0" * 32)         # outro pedido: ignorado, e a conexão continua
+        time.sleep(0.2)
+        self.assertEqual((mostras, caixa), ([1], {}))
+        self.terminal.fila.put("nao")
+        fio.join(5)
+        self.assertEqual(caixa, {"r": "nao"})
+        self.assertTrue(esperar(lambda: not self.porta.esperando_celular()))
+        self.assertFalse(self.porta.mostrar_no_pc())
+
     def test_agente_que_nao_le_nao_prende_a_janela(self):
         self.montar(lambda corpo: None, ["nao"])
         preso = threading.Event()

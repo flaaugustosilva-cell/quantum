@@ -27,6 +27,7 @@ class _Pergunta:
         self.pronta = threading.Event()
         self.resposta = ""
         self.mostrada_em = None
+        self.oferecida = False          # já se tentou mandar ao celular
         self.limite = None              # depois deste instante nenhuma resposta vale
 
 
@@ -50,6 +51,9 @@ class Terminal:
 
     def fechar(self):
         """A janela de botões fecha a janela; o terminal não tem o que fechar."""
+
+    def mostrar(self):
+        """22l: traz o pedido aberto para a tela. O terminal já o mostra; só a janela de botões tem o que fazer."""
 
     def avisar_e_sair(self, texto):
         """Último aviso antes de encerrar sem atender."""
@@ -81,6 +85,7 @@ class Terminal:
             if tempo is not None:
                 pergunta.limite = self._relogio() + tempo
             self._no_celular("abrir", texto, lambda valor: self._responder_do_celular(pergunta, valor))
+            pergunta.oferecida = True
             while not pergunta.pronta.wait(INTERVALO_S):
                 self._no_celular("tique")
                 if pergunta.limite is not None and self._relogio() >= pergunta.limite:

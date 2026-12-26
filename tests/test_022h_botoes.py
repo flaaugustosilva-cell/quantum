@@ -404,6 +404,102 @@ class TestLaco(Base):
         self.assertFalse(self.clicar("sair"))
 
 
+class TestCelularPrimeiro(Base):
+    """22l: com o pedido no celular, a janela do PC só aparece se o Flavio pedir."""
+
+    def montar_com(self, levado):
+        self.montar()
+        self.t.celular = mock.Mock(levado=levado)
+        self.perguntar(SN)
+        self.assertTrue(self.t._pergunta.oferecida or self.esperar_oferta())
+        self.t._atualizar()
+
+    def esperar_oferta(self):
+        fim = time.monotonic() + 5
+        while not self.t._pergunta.oferecida and time.monotonic() < fim:
+            time.sleep(0.005)
+        return self.t._pergunta.oferecida
+
+    def test_so_aparece_quando_ele_pede_e_some_ao_responder(self):
+        self.montar_com(True)
+        self.assertNotIn("chamar", self.janela.chamadas)
+        self.t.mostrar()
+        self.assertEqual(self.t._pergunta.resposta, "")          # aparecer não responde
+        self.t._atualizar()
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas.count("chamar"), 1)
+        self.sem_resposta()
+        self.t.mostrar()                                         # minimizou e clicou de novo
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas.count("chamar"), 2)
+        self.passar(2)
+        self.clicar("autorizar")
+        self.assertEqual(self.resposta(), "s")
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas[-1], "soltar")
+
+    def test_pedido_que_nao_foi_ao_celular_aparece_logo(self):
+        self.montar_com(False)
+        self.assertEqual(self.janela.chamadas.count("chamar"), 1)
+
+    def test_celular_que_deixou_de_valer_traz_a_janela(self):
+        self.montar_com(True)
+        self.t.celular.levado = False
+        self.t._atualizar()
+        self.assertIn("chamar", self.janela.chamadas)
+
+    def test_mostrar_sem_pedido_nao_faz_nada(self):
+        self.montar()
+        self.t.celular = mock.Mock(levado=True)
+        self.t.mostrar()
+        self.t._atualizar()
+        self.assertNotIn("chamar", self.janela.chamadas)
+        self.perguntar(SN)                                       # nem vale para o pedido seguinte
+        self.t._atualizar()
+        self.assertNotIn("chamar", self.janela.chamadas)
+
+    def test_mostrada_continua_exigindo_o_mouse_de_verdade(self):
+        self.montar_com(True)
+        self.t.mostrar()
+        self.passar(2)
+        self.clicar("autorizar", desce="programa", sobe="programa")
+        self.sem_resposta()
+
+
+class TestUltimoAviso(Base):
+    def avisar(self, eventos):
+        self.montar()
+        with mock.patch("builtins.print"):
+            self.janela.eventos = eventos
+            self.t.avisar_e_sair("deu erro")
+
+    def test_fica_na_janela_ate_fechar_e_nao_autoriza(self):
+        self.avisar([("tique", 0, 0, ""), ("roda", 0, 1, "mao"), ("desce", 1, 1, "mao")])
+        self.assertIn("chamar", self.janela.chamadas)
+        self.assertEqual([b.acao for b, _r in self.janela.desenho.botoes], ["sair"])
+        self.assertIn("deu erro", self.janela.desenho.linhas)
+        self.assertEqual(self.janela.eventos, [])
+
+    def test_botao_fechar(self):
+        self.montar()
+        self.t._fim = "x"
+        self.t._atualizar()
+        x, y = self.meio("sair")
+        self.t._fim = None
+        self.janela.eventos = [("tique", 0, 0, ""), ("desce", x, y, "mao"), ("sobe", x, y, "mao"), ("tique", 0, 0, "")]
+        with mock.patch("builtins.print"):
+            self.t.avisar_e_sair("deu erro")
+        self.assertEqual(len(self.janela.eventos), 1)            # saiu no clique, sem esperar o resto
+
+    def test_janela_que_ja_nao_existe_nao_prende_o_programa(self):
+        self.montar()
+        self.janela.medidas = mock.Mock(side_effect=B.ErroJanela("GetClientRect"))
+        self.janela.esperar = mock.Mock(side_effect=AssertionError("esperou por uma janela que não existe"))
+        with mock.patch("builtins.print"):
+            self.t.avisar_e_sair("deu erro")
+        self.janela.esperar.assert_not_called()
+
+
 class TestComandos(Base):
     def test_ordens_do_guardiao_viram_botoes(self):
         self.montar()
@@ -532,6 +628,35 @@ class TestInicio(unittest.TestCase):
             runas = [x for x in f if x.startswith("runas")]
         self.assertEqual(len(runas), 1)
         self.assertIn('"cmd /c ', runas[0])
+
+    def test_caixa_de_senha(self):
+        """O PowerShell não roda aqui: só a fonte é conferida."""
+        def ler(nome):
+            with open(os.path.join(RAIZ, "ferramentas", nome), encoding="utf-8-sig") as f:
+                return f.read()
+        caixa = ler("abrir-guardiao.ps1")
+        codigo = "\n".join(x.split("     #")[0] for x in caixa.splitlines() if not x.startswith("#"))
+        # A senha só sai da caixa para o Windows, sempre para a mesma conta e o mesmo programa.
+        self.assertEqual(re.findall(r"\$c\b.*", codigo), [
+            "$c = $null", "$c = Get-Credential -UserName 'quantum-exec' -Message $pedido } catch { $c = $null }",
+            "$c) {", "$c.Password"])
+        self.assertIn("$inicio.UserName = 'quantum-exec'", codigo)
+        self.assertEqual(re.findall(r"FileName = (.*)", codigo), ['"$pasta\\python\\pythonw.exe"'])
+        for proibido in ("savecred", "ConvertFrom-SecureString", "GetNetworkCredential", "SecureStringTo", "Export-", "Out-File",
+                         "Set-Content", "Write-", "$PSScriptRoot", "Environment"):
+            self.assertNotIn(proibido, codigo)
+        # Roda da pasta que a conta do Flavio não altera.
+        self.assertIn("-File C:\\QuantumExec\\abrir-guardiao.ps1", ler("guardiao-isolado.cmd"))
+        self.assertIn("'ferramentas\\abrir-guardiao.ps1') -Destination $destino", ler("preparar-conta-guardiao.ps1"))
+
+    def test_erro_aparece_na_janela(self):
+        terminal = mock.Mock()
+        with mock.patch.object(IG, "criar_terminal", return_value=terminal), \
+                mock.patch.object(IG, "_atender", side_effect=ValueError("segredo")):
+            self.assertEqual(IG.principal([]), 1)
+        self.assertIn("ValueError", terminal.avisar_e_sair.call_args[0][0])
+        self.assertNotIn("segredo", terminal.avisar_e_sair.call_args[0][0])
+        terminal.fechar.assert_called_once_with()
 
     def test_clique_recusado_vai_para_a_auditoria(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -803,6 +803,7 @@ class TestR4(unittest.TestCase):
         # Ampliar a lista é ampliar o que o QUANTUM pode fazer: tem de mexer neste teste.
         self.assertEqual(GRAVACAO_PERMITIDA, {
             "autorizacao.py": None,
+            "mlt/memoria_mlt.py": frozenset({"_pasta_privada", "_conectar", "exportar"}),
             "memory.py": None,
             "experiencias.py": None,
             "registro_casos.py": frozenset({"registrar_evento"}),

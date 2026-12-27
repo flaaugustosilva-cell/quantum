@@ -1,10 +1,9 @@
 """Revisão local, seleção de exemplos e teste de uma sugestão adicional."""
 import sqlite3
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-from pathlib import Path
-from memoria_mlt import abrir, Classificador, validar
-from catalogo import APROVADAS, cabecalho
+from tkinter import ttk, messagebox
+from .memoria_mlt import abrir, exportar as salvar_copia, Classificador, validar
+from .catalogo import APROVADAS, cabecalho
 
 ERROS = (ValueError, OSError, sqlite3.Error)
 
@@ -103,7 +102,7 @@ class Laboratorio:
         if not self.conectar():
             return
         d = self.diario
-        w = tk.Toplevel(self.chat.raiz)
+        w = tk.Toplevel(self.chat.base)
         w.title('Quantum • Diário local e revisão')
         w.geometry('830x650')
         w.transient(self.chat.raiz)
@@ -209,11 +208,8 @@ class Laboratorio:
                 self.aviso.configure(text='Sugestão local ativa')
         def exportar():
             texto = d.exportar_treino()
-            nome = filedialog.asksaveasfilename(parent=w,defaultextension='.jsonl',
-                      title='Salvar só treino aprovado em pasta privada',initialfile='treino-mlt.jsonl')
-            if nome:
-                with Path(nome).open('x',encoding='utf-8') as arq:
-                    arq.write(texto)
+            if messagebox.askyesno('Exportar treino?', 'Salvar só exemplos aprovados em texto legível em ~/.quantum-mlt?', parent=w):
+                messagebox.showinfo('Cópia local', str(salvar_copia(texto, treino=True)), parent=w)
         def botao(pai,titulo,funcao):
             def executar():
                 try:

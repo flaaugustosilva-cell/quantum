@@ -29,7 +29,7 @@ def validar(texto):
         raise ValueError('Registro recusado. Use uma frase curta sem dados pessoais ou segredos.')
 
 
-def abrir():
+def _pasta_privada():
     pasta = Path.home() / '.quantum-mlt'
     if pasta.is_symlink() or getattr(pasta, 'is_junction', lambda: False)():
         raise ValueError('A pasta não pode ser um atalho.')
@@ -39,7 +39,20 @@ def abrir():
         raise ValueError('Pasta redirecionada. Escolha um perfil local.')
     if os.name=='posix' and (info.st_uid!=os.getuid() or info.st_mode & 0o077):
         raise ValueError('A pasta do diário deve ser privada e pertencer ao seu usuário.')
-    destino = pasta / 'estudo.sqlite3'
+    return pasta
+
+
+def exportar(texto, treino=False):
+    from uuid import uuid4
+    tipo, extensao = ('treino', 'jsonl') if treino else ('avaliacoes', 'json')
+    caminho = _pasta_privada() / f'{tipo}-{uuid4().hex}.{extensao}'
+    with caminho.open('x', encoding='utf-8') as arquivo:
+        arquivo.write(texto)
+    return caminho
+
+
+def abrir():
+    destino = _pasta_privada() / 'estudo.sqlite3'
     if destino.is_symlink():
         raise ValueError('O arquivo não pode ser um atalho.')
     if destino.exists():
@@ -50,9 +63,13 @@ def abrir():
     return Diario(destino)
 
 
+def _conectar(destino):
+    return sqlite3.connect(destino, timeout=2)
+
+
 class Diario:
     def __init__(self, destino):
-        self.db = sqlite3.connect(destino, timeout=2)
+        self.db = _conectar(destino)
         self.db.execute('PRAGMA trusted_schema=OFF')
         self.db.execute('PRAGMA secure_delete=ON')
         with self.db:

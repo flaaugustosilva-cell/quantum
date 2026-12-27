@@ -1,11 +1,11 @@
 import sys
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import messagebox
 from tkinter.scrolledtext import ScrolledText
-from pathlib import Path
-from laboratorio import Laboratorio
-from chat import consultar, registro, montar, UNIDADE
-from catalogo import VERSAO_MLT, APROVADAS, cabecalho
+from .memoria_mlt import exportar as salvar_copia
+from .laboratorio import Laboratorio
+from .chat import consultar, registro, montar, UNIDADE
+from .catalogo import VERSAO_MLT, APROVADAS, cabecalho
 
 FONTE = 'Segoe UI' if sys.platform == 'win32' else 'DejaVu Sans'
 AZUL = '#12344a'
@@ -21,22 +21,17 @@ def botao(pai, nome, acao, cor=BRANCO, letra=AZUL):
                      relief='flat', padx=11, pady=6, cursor='hand2')
 
 
-class Chat:
-    def __init__(self, raiz, motor):
-        self.raiz, self.motor, self.itens = raiz, motor, []
-        raiz.title(f'Quantum  •  Chat experimental MLT {VERSAO_MLT}')
-        raiz.geometry('950x760')
-        raiz.minsize(820, 560)
-        raiz.configure(bg=FUNDO)
-        raiz.option_add('*Font', (FONTE,10))
-        topo = tk.Frame(raiz, bg=AZUL, padx=22, pady=14)
+class EstudoMLT:
+    def __init__(self, raiz, base, campo):
+        self.base = base
+        self.raiz, self.motor, self.itens = raiz, montar(), []
+        self.campo = campo
+        topo = tk.Frame(base, bg=AZUL, padx=10, pady=4)
         topo.pack(fill='x')
         self.cabecalho = tk.Label(topo, text=cabecalho(max(APROVADAS)), font=(FONTE, 14, 'bold'),
                  bg=AZUL, fg=BRANCO)
         self.cabecalho.pack(side='left')
-        tk.Label(topo, text='●  Offline    •    Sem IA externa', bg=AZUL, fg='#97e9d5').pack(side='right')
-        base = tk.Frame(raiz, bg=FUNDO, padx=20, pady=12)
-        base.pack(fill='both', expand=True)
+        tk.Label(topo, text='Offline   |   Sem IA externa', bg=AZUL, fg='#97e9d5').pack(side='right')
         linha = tk.Frame(base, bg=FUNDO)
         linha.pack(fill='x')
         tk.Label(linha, text=UNIDADE+'   /   Percepção, observação e interpretação',
@@ -45,19 +40,13 @@ class Chat:
         self.lab = Laboratorio(self,base)
         rodape = tk.Frame(base, bg=FUNDO)
         rodape.pack(side='bottom', fill='x', pady=(10,0))
-        self.estado = tk.Label(rodape, text='Somente nesta sessão', bg=FUNDO, fg=TEXTO)
+        self.estado = tk.Label(rodape, text='Nesta sessão', bg=FUNDO, fg=TEXTO)
         self.estado.pack(side='left')
         botao(rodape,'Limpar',self.limpar).pack(side='right')
         botao(rodape,'Exportar avaliações',self.exportar).pack(side='right', padx=6)
         self.comparar = tk.BooleanVar()
         tk.Checkbutton(rodape,text='Comparar versões',variable=self.comparar,
                        bg=FUNDO,fg=AZUL).pack(side='right')
-        barra = tk.Frame(base, bg=BRANCO, padx=7, pady=7)
-        barra.pack(side='bottom', fill='x')
-        self.campo = tk.Entry(barra, relief='flat', fg=AZUL, font=(FONTE,12))
-        self.campo.pack(side='left',fill='x',expand=True,padx=8)
-        self.campo.bind('<Return>',self.enviar)
-        botao(barra,'Perguntar  →',self.enviar,VERDE,BRANCO).pack(side='right')
         self.painel = ScrolledText(base, wrap='word', bg=BRANCO, fg=AZUL, relief='flat',
                                    padx=18, pady=14, font=(FONTE,11), spacing2=3)
         self.painel.pack(fill='both',expand=True,pady=10)
@@ -65,7 +54,7 @@ class Chat:
             self.painel.tag_configure(tag, foreground=cor,
                 font=(FONTE, tamanho, 'normal' if tag=='info' else 'bold'),spacing1=5,spacing3=4)
         self.inicio()
-        raiz.protocol('WM_DELETE_WINDOW',self.fechar)
+
 
     def linha(self, texto, tag=''):
         self.painel.insert('end', texto+'\n',tag)
@@ -85,7 +74,6 @@ class Chat:
                   'Por que o Sol parece se mover no horizonte?', 'O que é a realidade?'):
             self.inserir(botao(p,q,lambda q=q:self.sugerir(q),'#e6f5f1',VERDE))
         p.configure(state='disabled')
-        self.campo.focus_set()
 
     def sugerir(self,q):
         self.campo.delete(0,'end')
@@ -142,7 +130,7 @@ class Chat:
         def corrigir():
             from tkinter.simpledialog import askstring
             valor=askstring('Correção pessoal','O que faltou ou deveria mudar? Evite dados pessoais.',
-                            initialvalue=r['correcao'],parent=self.raiz)
+                            initialvalue=r['correcao'],parent=self.base)
             if valor is not None:
                 r['correcao']=valor.strip()
                 editar.configure(text='Editar correção' if r['correcao'] else 'Corrigir')
@@ -165,12 +153,12 @@ class Chat:
         except ValueError as erro:
             messagebox.showwarning('Exportação recusada', str(erro))
             return
-        previa = tk.Toplevel(self.raiz)
+        previa = tk.Toplevel(self.base)
         previa.title('Avaliações em texto legível • não usar como treino')
         previa.transient(self.raiz)
         previa.grab_set()
         botao(previa,'Cancelar',previa.destroy).pack(side='bottom')
-        botao(previa,'Salvar em pasta privada',lambda:self.salvar(previa,texto),VERDE,BRANCO).pack(side='bottom')
+        botao(previa,'Salvar em ~/.quantum-mlt',lambda:self.salvar(previa,texto),VERDE,BRANCO).pack(side='bottom')
         painel = ScrolledText(previa,wrap='word')
         painel.pack(fill='both',expand=True)
         painel.insert('end',texto)
@@ -178,21 +166,15 @@ class Chat:
 
     def salvar(self,previa,texto):
         previa.destroy()
-        nome=filedialog.asksaveasfilename(defaultextension='.json',initialfile='avaliacoes-mlt.json',
-                                          filetypes=[('JSON','*.json')])
-        if nome:
-            try:
-                with Path(nome).open('x',encoding='utf-8') as arq:
-                    arq.write(texto)
-            except FileExistsError:
-                messagebox.showerror('Arquivo existente','Escolha um novo nome para preservar a cópia anterior.')
-            except OSError as erro:
-                messagebox.showerror('Falha ao salvar',str(erro))
-            else:
-                self.estado.configure(text='Cópia salva no PC')
+        try:
+            caminho = salvar_copia(texto)
+        except (OSError, ValueError) as erro:
+            messagebox.showerror('Falha ao salvar',str(erro))
+        else:
+            messagebox.showinfo('Cópia local',str(caminho))
 
     def ler(self):
-        janela=tk.Toplevel(self.raiz)
+        janela=tk.Toplevel(self.base)
         janela.title('Caderno • M01.U01')
         texto=ScrolledText(janela, wrap='word',font=(FONTE,11),padx=18,pady=18,fg=AZUL)
         texto.pack(expand=True,fill='both')
@@ -214,22 +196,17 @@ class Chat:
             self.painel.configure(state='normal')
             self.painel.delete('1.0','end')
             self.campo.delete(0,'end')
-            self.estado.configure(text='Somente nesta sessão')
+            self.estado.configure(text='Nesta sessão')
             self.inicio()
 
     def fechar(self):
-        if self.confirmar():
-            if self.lab.diario:
-                self.lab.diario.db.close()
-            self.raiz.destroy()
-
-
-def iniciar():
-    raiz=tk.Tk()
-    try:
-        Chat(raiz,montar())
-    except Exception as erro:
-        messagebox.showerror('O MLT não iniciou',str(erro))
-        raiz.destroy()
-        return
-    raiz.mainloop()
+        self.lab.gravando = False
+        self.lab.ids.clear()
+        self.lab.extra = None
+        # O Tk só pode liberar as variáveis no fio da interface.
+        self.comparar = None
+        self.lab.versao = None
+        self.lab.chat = None
+        if self.lab.diario:
+            self.lab.diario.db.close()
+            self.lab.diario = None

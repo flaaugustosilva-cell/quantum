@@ -101,6 +101,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   o nome salvo dele, contato, segredo, número longo e assunto sensível ficam de fora; ele vê e apaga; nenhum modelo o lê e nada é enviado.
 - Os registros de casos, rotas e medidas: esquema fechado, só acréscimo, até 2 MiB e 1 KiB por linha,
   nunca texto de pergunta, consulta, resposta, saída de modelo, texto do verificador, erro, URL, hash, motivo, modelo, provedor, domínio nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.
+- (13) Modo MLT da janela, em `mlt/memoria_mlt.py`. O diário SQLite e as exportações manuais ficam em `~/.quantum-mlt/`, com consentimento na interface. Os únicos pontos de criação, conexão e exportação são `_pasta_privada`, `_conectar` e `exportar`. Detalhes em `docs/regras/gravacoes-em-disco.md`.
 - A regra **R4** da auditoria do código vigia isso (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`).
   Módulo novo que grave em disco é achado da R4 até o Flavio decidir incluí-lo e nomeá-lo em
   `docs/regras/gravacoes-em-disco.md` e aqui. O código **nunca move, copia nem apaga** `dados/`.
@@ -160,6 +161,7 @@ seus testes:
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
   `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`;
+- modo MLT da janela, todos os módulos Python e a aula de `mlt/`, com `tests/test_chat_mlt.py`. Os pesos da pesquisa são recursos conferidos pelo catálogo. O modo não entrega texto ao assistente nem autoriza ações.
 - quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
   `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
   `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os

@@ -6,6 +6,7 @@ As regras continuam em `CLAUDE.md`, `AGENTS.md` e `PROJETO.md`; as da TEIA, em `
 | Parte | Pasta | Testes |
 |---|---|---|
 | **QUANTUM** (IA pessoal) | raiz, `guardiao/`, `ponte/`, `ferramentas/` | `python -m unittest discover -s tests -t .` |
+| [**MLT 1.0** no PC](mlt/LEIA-ME.md) | `mlt/` e `janela.py` | `python -m unittest tests.test_chat_mlt` |
 | **TEIA** (modelo de linguagem) | `teia/` | em `teia/`: `python -m unittest` |
 | **App** (Universidade e Idiomas) | `universidade/` | em `universidade/`: `npm test` |
 | Plano Mestre v6 | `docs/plano/` | – |
@@ -16,8 +17,7 @@ As regras continuam em `CLAUDE.md`, `AGENTS.md` e `PROJETO.md`; as da TEIA, em `
 - **Site do App:** `universidade-pessoal-app` é público porque o GitHub Pages publica dali. Ele só recebe a exportação de
   `universidade/`; ninguém edita lá.
 - **Dados pessoais e chaves:** `dados/`, `biblioteca/`, `notas/`, `dados_guardiao/` e `.env` ficam só no PC, fora do Git e do Drive.
-- **TEIA no QUANTUM:** ainda não há ligação no código. `teia/` tem o marco v100 (`5609403`), o planejamento da Era II
-  (`c74833b`) e a v101 concluída (`teia/ESTADO_ERA_II.json`). A v102 precisa de autorização própria do Flavio.
+- **MLT no Quantum.** O modo de estudo usa leitores locais v133 e v134. Não importa código da pesquisa em `teia/`. O diário de estudo fica em `~/.quantum-mlt/`, fora do repositório.
 
 ## Origem
 `teia/` veio de `QUANTUM-Teia-Cognitiva`, `planning/era-ii-linguagem` `c74833b`, com o histórico inteiro: todas as versões

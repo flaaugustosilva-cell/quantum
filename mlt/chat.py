@@ -1,14 +1,14 @@
 """Laboratório de leitura do Quantum. Não compartilha a memória do assistente."""
 from io import BytesIO
 import json
-from catalogo import recurso, VERSAO_MLT
-from memoria_mlt import validar
+from .catalogo import recurso, VERSAO_MLT
+from .memoria_mlt import validar
 from time import perf_counter
 
 
-from teia1310 import Leitor, frases
-from teia1330 import Biblioteca
-from teia1340 import Abertas
+from .leitor1310 import Leitor, frases
+from .leitor1330 import Biblioteca
+from .leitor1340 import Abertas
 
 UNIDADE = 'M01.U01'
 VERSAO = 'MLT v134'
@@ -19,7 +19,7 @@ def montar():
     p, q = (json.loads(recurso(nome)) for nome in ('auditoria133/pesos.json', 'auditoria134/pesos.json'))
     b = Biblioteca(Leitor.abrir(BytesIO(recurso('auditoria131/modelo.json.gz'))),
                    p['pesos'], p['certeza'], p['moldura'])
-    for titulo, texto, linha in json.loads(recurso('chat_mlt/aula.json')):
+    for titulo, texto, linha in json.loads(recurso('aula.json')):
         b.guardar(linha, texto, titulo)
     return Abertas(b, q['pesos'], q['certeza'])
 

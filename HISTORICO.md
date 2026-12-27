@@ -2,6 +2,11 @@
 
 **Rodada 001 · Decisão do Flavio.** QUANTUM 1.0, TEIA 1.0 e Universidade 1.0. A auditoria passa a cobrir somente as atualizações e seus impactos diretos.
 
+- **Complemento da 003 (27/12/2026).** Prioridades do Flavio no [guia de evolução](docs/evolucao.md), no backlog e no prompt da 004. Estimativa de 90% a 100% de registrar as dez frentes sem alterar o programa. Resultado documental conferido.
+
+- **Rodada 003 · Codex → Claude (27/12/2026, QUANTUM 1.1, codex/rodada-003-ficha, sobre 150c6bd, em revisão)** — Tarefa 6, fichas e conferência de nomes e riscos. Estimativa de 55% a 75%. Oito hashes e 57 sessões iguais à 002.
+  Python 3.903 passaram e 6 pulados, TEIA 505, App 226 e ponte 82 na execução isolada. Revisão independente com um médio e um baixo corrigidos. Faltam Opus, CI verde, Windows e frase do Flavio.
+  [Relatório](docs/rodadas/003-codex/RELATORIO.md) · [Prompt 004](docs/rodadas/003-codex/PROMPT-CLAUDE.md).
 - **Rodada 002 · Claude → Codex (27/12/2026, QUANTUM 1.1, ramo `claude/wonderful-franklin-7hm1d4`, sobre a 001; governado, em revisão)** — 5c: rota, plano B e verificação em `caminho_modelo.py`; o plano B respeita nome dito no histórico; o `status` mostra o que saiu do PC.
   Previsto: 55% a 75% de separar sem mudar o comportamento. Resultado: 57 sessões iguais byte a byte e 1.418 roteiros iguais no Linux; falta o Windows. Suíte: 3.902 testes, 3.896 passaram, 6 pulados. Revisão: 0 crítico, 0 alto, 3 médios corrigidos.
   Faltam CI (bloqueado por cobrança), PC e frase do Flavio. [Relatório](docs/rodadas/002-claude/RELATORIO.md) · [Prompt 003](docs/rodadas/002-claude/PROMPT-CODEX.md).

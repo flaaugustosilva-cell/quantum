@@ -15,9 +15,13 @@ resumo em [`docs/estado/CONTEXTO_ATIVO.md`](docs/estado/CONTEXTO_ATIVO.md). Leia
 
 Siga [o fluxo de rodadas](docs/regras/rodadas.md). A [rodada 001 do Codex](docs/rodadas/001-codex/RELATORIO.md)
 entregou 5a e 5b. A [rodada 002 do Claude](docs/rodadas/002-claude/RELATORIO.md) entregou a 5c e a versão 1.1, sobre o
-ramo da 001. As duas estão em revisão: a 001 entra primeiro. Veja [a passagem para o Codex](docs/rodadas/002-claude/PROMPT-CODEX.md).
-A prioridade técnica seguinte é a 6, sem mudar o prompt medido do planejador.
+ramo da 001. A [003 do Codex](docs/rodadas/003-codex/RELATORIO.md) entregou a 6 sobre a 002. Integrar na ordem 001, 002 e 003.
+Veja a [passagem para o Claude](docs/rodadas/003-codex/PROMPT-CLAUDE.md).
 As indicações antigas de modelo e esforço nas tabelas são históricas. Vale o modelo mais capaz disponível e esforço máximo.
+
+**Prioridades permanentes do Flavio.** Em cada atualização, busque ganhos cumulativos e mensuráveis em autonomia,
+velocidade, inteligência, disco e RAM, ferramentas, redução de digitação e cliques, programação, segurança, TEIA e
+Universidade. Use o [guia de evolução](docs/evolucao.md) no planejamento, relatório e passagem.
 
 ## Ordem única de trabalho (nova, 14/11/2026; origem: revisão geral de 11/11/2026, seção 8)
 
@@ -57,12 +61,6 @@ pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o 
 |---|---|---|---|---|---|
 | 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2; leveza (`docs/leveza_linha_de_base.md`) | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
 | 4 | **Base do Project:** decidir o que fica nela (decisão E) | nenhuma | — | —; baixo | Feito no chat, sem código |
-
-### Fase 1 — Núcleo modular (não muda o que o QUANTUM faz)
-
-| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
-|---|---|---|---|---|---|
-| 6 | **Ficha única de ferramenta:** um só lugar com nome, risco, comando, ajuda e entrada do planejador; teste de hash prova que o prompt medido não mudou | decidir / sem mudança | 3, 10 | 55%–75%; alto, indireto | Sonnet alto; revisão Opus alto |
 
 ### Fase 2 — Responder com fonte
 
@@ -110,7 +108,7 @@ Chances são julgamento, com poucos casos parecidos no histórico.
 | 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada" (desenho em `docs/item21_auditoria_encadeada.md`; inclui a origem "delegação" nas respostas, achado B5; a fase 2 muda o guardião e pede preparar a conta isolada de novo). **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
 | 22g | **Aprovação fora do alcance do teclado** (A1, M9; desenho em `docs/item22g_aprovacao_fora_do_teclado.md`). **Parada** | decidir / execução autorizada | 10 | 40%–65%; alto | Código e revisão Opus alto |
 
-**Sequência sugerida após a 002**. Conferir medições disponíveis da 1, priorizar a 6, depois 7 e 8 conforme as decisões e dependências. Não antecipar itens de parada.
+**Sequência sugerida após a 003**. Conferir medições da 1. A 7 espera a decisão A. Sem ela, avaliar a parte liberada da 8 com simulações. Não antecipar itens de parada.
 
 **Decisões do Flavio pendentes (recomendação entre parênteses):** A planejador ligado por padrão (sim; tarefa 7).
 B `analisar nuvem` com s/n (sim, com desenho Opus e regra nova; tarefa 10). C conferir na nuvem a resposta do modo

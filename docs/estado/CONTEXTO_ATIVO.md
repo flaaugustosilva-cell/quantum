@@ -1,25 +1,11 @@
 # Contexto ativo
 
-Em 2026-12-27, a `main` conferida era `431d050` (PR 35), com o PC na versão histórica 2.0.0. Sobre ela há duas
-propostas em revisão, uma em cima da outra: a rodada 001 (`codex/rodada-001-comandos`, `e2f5122`, PR 43) e a 002.
-Nada disso está na `main`. A 001 entra primeiro.
+## Rodada 003 · Codex → Claude · 2026-12-27
 
-## Rodada 002 · Claude → Codex
+QUANTUM 1.1, TEIA 1.0 e Universidade 1.0. A main conferida está em 431d050. A ordem de integração é 001 (PR 43, e2f5122), 002 (PR 44, 150c6bd) e 003 (codex/rodada-003-ficha). Todas em revisão. Conferir bases e repetir validações após cada integração.
 
-QUANTUM 1.1, TEIA 1.0 e Universidade 1.0. Audite somente as atualizações e seus impactos diretos.
+As fichas de botoes_janela.py reúnem a apresentação, o planejador e o risco esperado. O portão mantém seu registro e suas confirmações. A abertura recusa divergência. Nenhuma ação nova.
 
-- O ramo `claude/wonderful-franklin-7hm1d4` leva o caminho do modelo para `caminho_modelo.py` (5c), faz o plano B
-  respeitar um nome dito há pouco e mostra no `status` o que saiu do computador na última pergunta.
-- Leia o [relatório da 002](../rodadas/002-claude/RELATORIO.md) e o
-  [prompt da 003 para o Codex](../rodadas/002-claude/PROMPT-CODEX.md). A fonte é o
-  [estado em JSON](ESTADO_ATUAL.json). As regras estão nas [rodadas de atualização](../regras/rodadas.md).
-- O CI não roda: o GitHub recusa iniciar os trabalhos por pagamento ou limite de gasto da conta. Só o Flavio resolve.
-- Antes de integrar: CI verde do commit, teste no PC, verificador e a frase pessoal do Flavio, para cada PR.
-- A TEIA tem pesquisa até a v134 e sugestões opcionais no PC. A Universidade tem 71 arquivos pendentes
-  de publicação no espelho. Não publicar, ligar serviços ou iniciar pesquisa nova por conta própria.
+Leia o [relatório](../rodadas/003-codex/RELATORIO.md), o [prompt da 004](../rodadas/003-codex/PROMPT-CLAUDE.md), o [estado](ESTADO_ATUAL.json) e as [regras](../regras/rodadas.md). Claude audita só as atualizações e impactos diretos. A 7 exige decisão A. Sem ela, avaliar a 8 com simulações. Sem comando novo antes de integrar a 5a.
 
-## Retomada
-
-Compare a base e os PRs com o Git atual. Não escreva no ramo do outro agente. A próxima prioridade liberada é
-a 6 (ficha única de ferramenta), sem mudar o prompt medido do planejador. Comando novo só depois de integrar a 5a.
-Atualize este resumo junto com o JSON, o relatório e o prompt da rodada concluída.
+O CI da 002 não iniciou por cobrança ou limite de gasto. Exigir CI verde do commit, revisão Opus de governança, teste no Windows, verificador e frase do Flavio antes de integrar. Faltam guardião isolado, Android e medições. Preservar TEIA até v134 e as 71 pendências do espelho. Não publicar nem ligar a digital.

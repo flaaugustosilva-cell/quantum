@@ -111,6 +111,9 @@ class CanalJanela:
     """Escreve numa fila para a janela. Pergunta pelo terminal (fase 1) ou pela
     janela (fase 2, `na_janela=True`)."""
 
+    # Na janela o diagnóstico só é útil quando solicitado pelo usuário.
+    adiar_diagnostico = True
+
     def __init__(self, saida, canal_terminal=None, na_janela=False, prazo=PRAZO_RESPOSTA_S):
         self._saida = saida
         self._canal_terminal = canal_terminal
@@ -261,6 +264,7 @@ class Controlador:
         self._criar_nucleo = criar_nucleo or _abrir_nucleo
         self._entrada = queue.Queue()
         self._trava = threading.Lock()
+        self._parar_na_abertura = False
         self._pendentes = 1  # a abertura conta como trabalho em andamento
         self._fio = None
         self._conferindo = threading.Lock()  # uma conferência do guardião por vez
@@ -386,16 +390,24 @@ class Controlador:
 
         02.2f: a pergunta agora espera no terminal do guardião; o freio da porta é acionado já aqui (seguro
         entre fios), e o guardião retira a pergunta antes de qualquer resposta chegar."""
-        portao = getattr(self.nucleo, "portao", None)
+        self.canal.recusar_pendente(tudo=True)
+        with self._trava:
+            self._pendentes += 1
+            nucleo = self.nucleo
+            if nucleo is None:
+                self._parar_na_abertura = True
+        if nucleo is not None:
+            self._frear(nucleo)
+        self._entrada.put("parar")
+
+    @staticmethod
+    def _frear(nucleo):
+        portao = getattr(nucleo, "portao", None)
         if portao is not None:
             try:
                 portao.acionar_freio()
             except Exception:
-                pass
-        self.canal.recusar_pendente(tudo=True)
-        with self._trava:
-            self._pendentes += 1
-        self._entrada.put("parar")
+                pass  # O comando parar também segue pela fila.
 
     def encerrar(self):
         self.canal.recusar_pendente(tudo=True)
@@ -425,7 +437,11 @@ class Controlador:
             return
         finally:
             self.canal.abrindo = False
-        self.nucleo = nucleo
+        with self._trava:
+            self.nucleo = nucleo
+            parar = self._parar_na_abertura
+        if parar:
+            self._frear(nucleo)
         if self.perguntas_na_janela:
             self.saida.put(("texto", SAUDACAO))
         self._terminou_um(True)

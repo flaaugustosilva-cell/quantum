@@ -100,3 +100,12 @@ body.up-licao .tl-rod {bottom:var(--barra);padding-bottom:12px;background:var(--
 body.up-licao #lang-row {display:none!important}
 /* Sem isto o conteúdo vira a própria área de rolagem e o botão Verificar não acompanha a tela. */
 body.up-licao #main-content {overflow-x:clip}
+
+.up-retomar {margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--q-sup);color:var(--q-ink);line-height:1.4;font-size:1rem}
+.up-retomar strong {display:block;color:var(--q-tinta);font-size:.91rem;margin-bottom:4px}
+.up-ritmo {display:flex;gap:5px;margin-bottom:12px}
+.up-ritmo i {flex:1;height:6px;border-radius:4px;background:var(--q-linha)}
+.up-ritmo .feita {background:var(--q-ok)}
+.up-ritmo .atual {background:var(--q-tinta)}
+.up-retomar .up-aula {margin-top:10px;background:var(--q-sutil);color:var(--q-tinta);min-height:44px;max-width:100%;font-size:1rem}
+.up-hero:has(.up-retomar) svg {height:240px;mask-image:linear-gradient(#000 75%,transparent)}

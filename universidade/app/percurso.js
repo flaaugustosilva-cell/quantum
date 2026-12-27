@@ -319,6 +319,13 @@
       return { cod, passo: prox ? prox.id : '' };
     }
 
+    function retomada(cod) {
+      const p = porCod(cod);
+      if (!p) return null;
+      const r = leRegistro(S, p);
+      return { ...posicao(p, r), etapas: estadosEtapas(p, r), proximo: proximoPasso(p, r), piloto: p.estado === 'piloto' };
+    }
+
     // ---- campos com original + correções
     function viewCampo(p, s, c) {
       const reg = leRegistro(S, p), k = `${s.id}:${c.id}`, x = reg.respostas[k], idc = `pc-c-${s.id}-${c.id}`, opc = c.opcional ? ' <small class="es-muted">(opcional)</small>' : '';
@@ -741,7 +748,7 @@
       g.document.addEventListener('visibilitychange', () => { if (g.document.visibilityState === 'hidden') flushRascunhos(); });
       g.addEventListener('pagehide', flushRascunhos);
     }
-    return { view, clique, continuar, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
+    return { view, clique, continuar, retomada, intervalos, ativa, revisoesDevidas, rascunho, lista: () => LISTA.slice(), porCod, resumo: cod => porCod(cod) ? resumo(porCod(cod)) : '' };
   }
 
   g.UPPercurso = Object.freeze({ marcar, validar, materialDe, faltasMaterial, proximoPasso, resumoTexto, criar, intervalosValidos, errosClassificar, INTERVALOS_PADRAO, TIPOS_MATERIAL, camposDe,

@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## Universidade 1.2 · 27/12/2026
+
+A Trilha mostra a etapa, o tempo previsto e o acesso direto à aula. A aba que perdeu a vez interrompe a repetição após conflito. Nenhum novo registro de estudo.
+
 ## Universidade 1.1: situação da conta à vista e botão Guardar firme (27/12/2026)
 
 - **Situação da Conta QUANTUM no topo:** uma nuvem mostra se está sincronizado, esperando a internet, se chegaram estudos ou se a conta

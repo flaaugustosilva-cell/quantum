@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+- **005 · Codex · 27/12/2026** · QUANTUM 1.3, Universidade 1.2, TEIA 1.0. Estimativa 65–85%. Janela simulada sem clientes locais, Parar antecipado, leitor liberado, aula direta e repetição bloqueada em aba ultrapassada. [Resultados e limites](docs/rodadas/005-codex/RELATORIO.md).
+
 **Rodada 001 · Decisão do Flavio.** QUANTUM 1.0, TEIA 1.0 e Universidade 1.0. A auditoria passa a cobrir somente as atualizações e seus impactos diretos.
 
 - **Complemento da 003 (27/12/2026).** Prioridades do Flavio no [guia de evolução](docs/evolucao.md), no backlog e no prompt da 004. Estimativa de 90% a 100% de registrar as dez frentes sem alterar o programa. Resultado documental conferido.

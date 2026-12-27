@@ -19,6 +19,10 @@ ramo da 001. A [003 do Codex](docs/rodadas/003-codex/RELATORIO.md) entregou a 6 
 Veja a [passagem para o Claude](docs/rodadas/003-codex/PROMPT-CLAUDE.md).
 As indicações antigas de modelo e esforço nas tabelas são históricas. Vale o modelo mais capaz disponível e esforço máximo.
 
+**Prioridades permanentes do Flavio.** Em cada atualização, busque ganhos cumulativos e mensuráveis em autonomia,
+velocidade, inteligência, disco e RAM, ferramentas, redução de digitação e cliques, programação, segurança, TEIA e
+Universidade. Use o [guia de evolução](docs/evolucao.md) no planejamento, relatório e passagem.
+
 ## Ordem única de trabalho (nova, 14/11/2026; origem: revisão geral de 11/11/2026, seção 8)
 
 **Regras da ordem (decisão D3, 12/10, mantidas):**

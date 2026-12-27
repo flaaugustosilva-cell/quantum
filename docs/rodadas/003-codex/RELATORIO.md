@@ -89,3 +89,7 @@ O [CI do PR 44](https://github.com/flaaugustosilva-cell/quantum/actions/runs/520
 No PC, conferir `versao`, `ajuda buscar som` e o menu Meu PC. A busca deve indicar o caminho do áudio sem executar o comando. Rodar os testes acima e o verificador `ferramentas\verificar-antes-de-juntar.ps1`. O Flavio resolve a cobrança, testa o ambiente real, digita a frase e decide a integração. Ordem 001, 002, 003. A cada integração, conferir a nova base, redirecionar para main e validar novamente. Se houver recusa, reconciliar o histórico antes de continuar. Para desfazer antes da integração, voltar à base 150c6bd em uma árvore limpa. Não há migração de dados.
 
 A 004 é do Claude. Verificar medições disponíveis da 1 e a decisão A antes da 7. Sem liberação, avaliar a parte da 8 que permite simulação, sem prometer qualidade medida. A 5a precisa entrar antes de qualquer comando novo. [Prompt da 004](PROMPT-CLAUDE.md).
+
+### Complemento solicitado após a entrega técnica
+
+O commit de implementação é `ec08069`. O complemento documental registra as [dez frentes de evolução](../../evolucao.md) no backlog e na passagem para o Claude. O objetivo é acumular ganhos verificáveis e reduzir trabalho manual. Nesta rodada há evidência de compatibilidade e da nova conferência de segurança. Não foram medidos ganhos de velocidade, consumo de recursos, autonomia, programação ou inteligência. As fichas mantiveram as ferramentas e a interação existentes. TEIA e Universidade passaram nos testes de regressão e preservaram seus marcos. O complemento não altera código, permissões ou versões.

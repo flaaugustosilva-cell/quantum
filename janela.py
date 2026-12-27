@@ -73,7 +73,7 @@ TEXTO_PEDIDO = {
 }
 PRAZO_RESPOSTA_S = 600  # sem resposta em 10 minutos = recusa
 CHAMAR_DESLIGADO, CHAMAR_LIGADO = "Chamar pela voz", "Parar de esperar a chamada"
-ESPERA_DO_PEDIDO_S = 10  # depois de "Ei, Quantum", quanto tempo espero o pedido
+ESPERA_DO_PEDIDO_S = 10  # depois de "Quantum", quanto tempo espero o pedido
 CHAMADA_TOTAL_S = 40  # e o prazo de tudo, que nem música nem ruído esticam
 NAO_ESCONDER_DE_NOVO_S = 600  # a chamada pela voz já escondeu a conversa antiga
 CONFERINDO, CHAMADO = "conferindo", "chamado"  # o som pareceu a chamada; a frase confirmou que era
@@ -914,7 +914,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def falar():
         ouvinte = estado["ouvinte"]
         if ouvinte is not None:
-            calar("Parei de ouvir. A espera por “Ei, Quantum” continua ligada." if estado["vigia"] else voz.MSG_DESLIGADO)
+            calar("Parei de ouvir. A espera por “Quantum” continua ligada." if estado["vigia"] else voz.MSG_DESLIGADO)
             return
         antigo = estado["ouvinte_antigo"]
         if antigo is not None and antigo.vivo():  # dois modelos ao mesmo tempo pesariam na memória

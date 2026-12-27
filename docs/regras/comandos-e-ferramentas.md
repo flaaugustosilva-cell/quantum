@@ -106,7 +106,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   para `usar`, `verificar`, `planejar`/`pensar` ligado ou desligado, `limpar fontes`, `corrigir rota`, `agir liberar`, `sair` e a frase que diz o nome, ela para no campo de texto e espera o clique em Enviar. Desliga com o
   botão, dizendo "parar", com 2 minutos de silêncio ou pausa e com 15 minutos sem clique ou tecla na janela. O freio continua no
   botão Parar. É opcional: `ferramentas/instalar-voz.ps1`. Desenho: `docs/voz_pc.md`.
-- **Chamar pela voz (26/12/2026):** o botão "Chamar pela voz", desligado sempre que o QUANTUM abre, deixa o microfone esperando "Ei, Quantum",
+- **Chamar pela voz (26/12/2026):** o botão "Chamar pela voz", desligado sempre que o QUANTUM abre, deixa o microfone esperando "Quantum",
   mesmo com a janela fechada (o processo do `--sempre` continua). Um detector pequeno responde só "parece a chamada"; a frase então passa pelo
   reconhecedor e só vira pedido se começar por ela. Vale para UM pedido, com todas as regras do comando de voz acima; fora do modo local ele
   espera o clique. A chamada não prova quem falou e não autoriza nada. Enquanto o microfone está aberto, uma placa fica por cima de tudo, no

@@ -28,9 +28,9 @@ Desliga sozinho com 2 minutos de silêncio ou de pausa, e com 15 minutos sem cli
 Pedido do Flavio por voz: "ativação do Quantum por voz. Mesmo não abrindo os aplicativos, tanto no PC quanto no celular".
 
 1. O botão **Chamar pela voz**, no alto da janela, liga a espera. Ela vem desligada sempre que o QUANTUM abre.
-2. Com o ícone de sempre (`--sempre`), o X só minimiza. O QUANTUM continua ali e espera "**Ei, Quantum**".
+2. Com o ícone de sempre (`--sempre`), o X só minimiza. O QUANTUM continua ali e espera "**Quantum**".
 3. Uma **placa** no canto da tela, por cima de tudo, mostra que o microfone está aberto, com o botão **Desligar**.
-4. Ao ouvir a chamada, a janela aparece e faz o pedido dito na mesma frase ("Ei, Quantum, que horas são?"). Se veio só a chamada, ela espera o
+4. Ao ouvir a chamada, a janela aparece e faz o pedido dito na mesma frase ("Quantum, que horas são?"). Se veio só a chamada, ela espera o
    pedido por 10 segundos. É um pedido por chamada; depois ela volta a esperar.
 
 Regras:
@@ -46,26 +46,38 @@ conversa nem é guardado: só a placa muda por alguns segundos.
 
 ### O detector e as medidas
 
-Os critérios foram escritos antes de medir: 90% das chamadas no silêncio, 80% com ruído a 10 dB, 5% de um núcleo e 100 MB. O de enganos veio da conversa do
-celular: no máximo 1 em 8 horas.
+Em 27/12/2026 o Flavio trocou a chamada: "Não quero 'Ei Quantum', só quero falar Quantum e ele responde". O detector foi treinado de novo.
+Critérios escritos antes de medir: 90% das chamadas no silêncio, 80% com ruído a 10 dB, 5% de um núcleo, 100 MB e no máximo 1 engano aceito em 8 horas.
 
-| Via | Chamadas ouvidas no silêncio | Com vozes ao fundo (10 dB) | Situação |
-|---|---|---|---|
-| Detector pronto em inglês (sherpa-onnx gigaspeech 3.3M) | 26 a 27 de 36 | 10 a 15 de 36 | reprovado |
-| Próprio, 1ª e 2ª tentativas | perdia metade quando o pedido vinha na mesma frase | | reprovado |
-| **Próprio, 3ª tentativa** | **68 de 68** | **60 de 68** | escolhido, limiar 0,7 |
+| Medida (vozes sintéticas fora do treino) | "Ei, Quantum" (26/12) | **"Quantum" (27/12, em uso)** |
+|---|---|---|
+| Ouvidas no silêncio | 68 de 68 | **81 a 82 de 86** |
+| Ouvidas com chiado a 10 dB | 68 de 68 | **80 de 86** |
+| Ouvidas com vozes ao fundo a 10 dB | 60 de 68 | **56 de 86: reprovado** |
+| Aceitas depois da conferência, no silêncio | 62 de 68 | **77 de 86** (89,5%, um triz abaixo) |
+| O detector acorda à toa, por hora de fala lida | 3 | **14** |
+| Enganos aceitos em 3,2 horas de fala lida | 0 | **0** |
 
-- Com ruído chiado a 10 dB: 68 de 68. Com a segunda conferência, no silêncio: 62 de 68 (as perdidas viraram "E quando" ou "E quantos", que a conferência recusa de propósito). As regras de escrita dessa conferência foram ajustadas olhando essas mesmas 68 frases.
-- **Enganos** em 3,2 horas de fala lida que ficaram fora do treino: o detector se enganou 11 vezes, e a segunda conferência barrou as 11. Mais 1,3 hora
-  usada para escolher o detector: 4 enganos, todos barrados. São 4,5 horas sem nenhum engano aceito: **ainda não provam** o critério de 8 horas.
-- **Peso enquanto espera**, medido num núcleo da nuvem: 0,023 s de processador por segundo (2,3% de um núcleo) e uns 50 MB. O reconhecedor grande só carrega depois da chamada: uns 3 segundos no PC.
-- As chamadas são de vozes sintéticas que não entraram no treino. **Nunca foi testado com uma pessoa dizendo "Ei, Quantum"**, nem no PC, nem à distância.
+O detector acorda mais vezes à toa porque a palavra é curta. A segunda conferência barrou todas, mas cada uma carrega o reconhecedor grande por alguns
+segundos: com TV ou conversa perto, o PC trabalha mais. As 3,2 horas ainda não provam o critério de 8.
+
+Palavras parecidas, no silêncio, já com a segunda conferência:
+
+| O que foi dito | Vezes em que foi aceito como chamada |
+|---|---|
+| "física quântica", "O Quantum abriu", "Eu abri o Quantum agora" e outras assim | 0 de 86 |
+| "Quanto custa isso?", "Quantos anos…", "Quando…", "Enquanto…" e outras assim | 4 de 80 ("Quanto?" sozinho e "Quanto um carro desses gasta?") |
+
+As regras de escrita da conferência foram ajustadas olhando essas mesmas frases. Foram 3 tentativas de treino; a escolhida é a média das redes da
+1ª e da 3ª. Peso: uns 50 MB e 2% de um núcleo da nuvem. O reconhecedor grande leva uns 3 segundos para carregar no PC.
+**Nunca foi testado com uma pessoa dizendo "Quantum"**, nem no PC, nem à distância. "Ei, Quantum" costuma funcionar também, mas não foi medido de novo.
+O detector pronto em inglês (sherpa-onnx gigaspeech 3.3M) tinha sido reprovado: 26 a 27 de 36 "Ei, Quantum" no silêncio.
 
 Como foi treinado: o modelo de som do Google (`speech_embedding`, Apache-2.0, na versão do openWakeWord 0.5.1) resume cada 80 ms; uma rede de
-128 neurônios olha os últimos 16 resumos. Treino com 44 vozes do Kokoro (Apache-2.0; outras 10 só para medir) e as do Piper cadu e jeff (CC0) e edresson (CC BY 4.0), com
-eco, ruído e fala ao fundo, e 7,5 horas de fala comum do FLEURS pt_br (CC BY 4.0). As vozes faber, miro e dii só serviram para medir.
+256 neurônios olha os últimos 16 resumos. Treino com 44 vozes do Kokoro (Apache-2.0; outras 10 só para medir) e as do Piper cadu e jeff (CC0) e edresson
+(CC BY 4.0), com eco, ruído e fala ao fundo, e 7,5 horas de fala comum do FLEURS pt_br (CC BY 4.0). As vozes faber, miro e dii só serviram para medir.
 
-**Limites.** Uma TV ou outra pessoa pode chamar e fazer um pedido, mas não aprovar. "E quanto…" ou "Quanto…" dito perto do microfone pode ser aceito como chamada.
+**Limites.** Uma TV ou outra pessoa pode chamar e fazer um pedido, mas não aprovar. "Quanto…" dito perto do microfone às vezes é aceito como chamada.
 O atalho do Windows abre o QUANTUM com a espera desligada: é preciso um clique por dia. Lembrar a escolha seria uma gravação nova, e pede o sim do Flavio.
 Com a tela travada (Win+L) a espera continua, e a placa não aparece por cima da tela de bloqueio: desligue antes de sair de perto.
 
@@ -110,7 +122,7 @@ QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, nada disso carrega. A 
 5. Clique em Falar e minimize a janela: o ícone de microfone do Windows deve sumir.
 6. Digite `usar groq`, clique em Falar e faça uma pergunta: ela deve parar no campo, sem ser enviada.
 7. Diga "parar": o microfone desliga.
-8. Clique em **Chamar pela voz** e feche a janela. A placa aparece no canto. Diga "Ei, Quantum, que horas são?" 10 vezes, com pausa entre elas, 5 perto e 5 a uns 2 metros, e conte os acertos.
+8. Clique em **Chamar pela voz** e feche a janela. A placa aparece no canto. Diga "Quantum, que horas são?" 10 vezes, com pausa entre elas, 5 perto e 5 a uns 2 metros, e conte os acertos.
 9. Deixe ligado durante meia hora de conversa ou TV e conte quantas vezes a janela apareceu sem ser chamada.
 
 Para tirar tudo: o mesmo comando com `-Remover`.

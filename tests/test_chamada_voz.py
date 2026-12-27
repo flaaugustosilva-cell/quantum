@@ -23,19 +23,20 @@ SOM = b"\x01\x00" * 1600
 class TestTirarChamada(unittest.TestCase):
     def test_o_que_o_reconhecedor_escreve_no_lugar_de_quantum(self):
         for ouvido, pedido in {
-            "Ei, Quantum.": "", "E, quanto.": "", "E quanto um.": "",
-            "E, quanto, abra a calculadora.": "Abra a calculadora.",
-            "E quanto um abra a calculadora.": "Abra a calculadora.",
-            "E, quantum, que horas são?": "Que horas são?",
-            "Ei, Quântum! Áudio": "Áudio",
-            "Quanto um toque uma música?": "Toque uma música?", "Requantum": "", "EÉ quanto que horas são.": "Que horas são.",
+            "Quantum.": "", "Quanto.": "", "Quanto um.": "", "Quantung": "", "Quandom": "", "Quando um": "",
+            "Quantum, que horas são?": "Que horas são?", "Quanto, abra a calculadora.": "Abra a calculadora.",
+            "Quanto um toque uma música?": "Toque uma música?", "Quântum! Áudio": "Áudio",
+            "Quantum, a aula começou?": "A aula começou?",
+            "Ei, Quantum, que horas são?": "Que horas são?", "E quanto um abra a calculadora.": "Abra a calculadora.",
         }.items():
             self.assertEqual(chamada_voz.tirar_chamada(ouvido), pedido, ouvido)
 
     def test_frase_que_nao_comeca_pela_chamada_nao_vale(self):
-        for frase in ("", None, "Quantos anos você tem?", "A física quântica estuda a energia.", "Enquanto isso, espere", "Quando você vem?",
-                      "Não sei quando", "Ei, tudo bem?",
-                      "Eu vi que quanto mais cedo melhor", "O quantum é a menor quantidade"):
+        for frase in ("", None, "Quantos anos você tem?", "Quantas aulas faltam?", "Quanto custa isso?",
+                      "Quanto é doze vezes quinze?", "Quanto tempo falta?", "Quando você vem?", "Enquanto isso, espere",
+                      "A física quântica estuda a energia.", "Física quântica", "Quântica.", "Quântico", "Quantidade de movimento",
+                      "O Quantum abriu.", "Eu abri o Quantum agora", "O quantum é a menor quantidade", "Um quantum de luz",
+                      "Ei, tudo bem?", "Eu vi que quanto mais cedo melhor", "Cantando no chuveiro"):
             self.assertIsNone(chamada_voz.tirar_chamada(frase), frase)
 
 
@@ -288,7 +289,7 @@ class TestBotaoChamar(unittest.TestCase):
             self.assertTrue(v.ligado)
             v.avisar(v, "estado", chamada_voz.ESPERANDO)
             yield lambda: w.placa.state() == "normal"
-            self.assertIn("Ei, Quantum", w.rotulo_placa["text"])
+            self.assertIn("Quantum", w.rotulo_placa["text"])
             v.avisar(v, "estado", "")
             yield lambda: w.placa.state() == "withdrawn"
             v.avisar(v, "estado", chamada_voz.ESPERANDO)
@@ -339,7 +340,7 @@ class TestBotaoChamar(unittest.TestCase):
             v.chamou()
             yield lambda: OuvinteFalso.ultimo is not None and OuvinteFalso.ultimo.pode
             o = OuvinteFalso.ultimo
-            o.disse("Ei, Quantum.")
+            o.disse("Quantum.")
             yield lambda: "Pode falar" in w.tela.get("1.0", "end")
             self.assertTrue(o.ligado)
             o.disse("Sistema.")
@@ -365,7 +366,7 @@ class TestBotaoChamar(unittest.TestCase):
             yield lambda: v.pode
             v.chamou()
             yield lambda: OuvinteFalso.ultimo is not None and OuvinteFalso.ultimo.pode
-            OuvinteFalso.ultimo.disse("Ei, Quantum, que horas são?")
+            OuvinteFalso.ultimo.disse("Quantum, que horas são?")
             yield lambda: w.campo.get() == "Que horas são?"
             self.assertEqual(NucleoFalado.recebidos, [])
         self.rodar(roteiro, modo="nuvem")
@@ -427,7 +428,7 @@ class TestBotaoChamar(unittest.TestCase):
             w.mostrar("assunto particular\n")
             yield lambda: w.raiz.state() == "iconic" and v.pode
             yield self.chamar(v)
-            OuvinteFalso.ultimo.disse("Ei, Quantum, que horas são?")
+            OuvinteFalso.ultimo.disse("Quantum, que horas são?")
             yield lambda: w.raiz.state() != "iconic" and w.campo.get() == "Que horas são?"
             for _ in range(20):
                 yield lambda: True
@@ -442,7 +443,7 @@ class TestBotaoChamar(unittest.TestCase):
             v = self.ligar(w)
             yield lambda: v.pode
             yield self.chamar(v)
-            OuvinteFalso.ultimo.disse("Ei, Quantum, desligar o microfone.")
+            OuvinteFalso.ultimo.disse("Quantum, desligar o microfone.")
             yield lambda: not v.ligado
             self.assertIn("O microfone está desligado", w.tela.get("1.0", "end"))
         self.rodar(roteiro)
@@ -466,7 +467,7 @@ class TestBotaoChamar(unittest.TestCase):
             self.assertIs(w.estado["montando"], item)
             yield lambda: v.pode
             yield self.chamar(v)
-            OuvinteFalso.ultimo.disse("Ei, Quantum, que horas são?")
+            OuvinteFalso.ultimo.disse("Quantum, que horas são?")
             yield lambda: w.campo.get() == "Que horas são?"
             self.assertIsNone(w.estado["montando"])
         self.rodar(roteiro, modo="nuvem")

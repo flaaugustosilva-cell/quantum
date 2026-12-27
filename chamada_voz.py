@@ -1,10 +1,10 @@
-"""Chamar o QUANTUM pela voz com a janela fechada: espera ouvir "Ei, Quantum" e avisa a janela.
+"""Chamar o QUANTUM pela voz com a janela fechada: espera ouvir "Quantum" e avisa a janela.
 
 Regras:
 
 - Vem desligado. Só um clique em "Chamar pela voz" liga, e a placa "Ouvindo" fica à vista enquanto o microfone está aberto.
 - Enquanto espera, só um detector pequeno trabalha. Ele não entende o que é dito: responde apenas se o som parece
-  "Ei, Quantum". O som fica na memória por poucos segundos, não é gravado e não sai deste computador.
+  "Quantum". O som fica na memória por poucos segundos, não é gravado e não sai deste computador.
 - O detector erra. Por isso a frase inteira passa depois pelo reconhecedor da `voz.py`, e só vira pedido se começar
   mesmo pela chamada (`tirar_chamada`).
 - A palavra não prova quem falou e não autoriza nada: ela abre a escuta de UM pedido, com as mesmas regras do botão Falar.
@@ -23,7 +23,7 @@ import time
 import voz
 from comandos import sem_acentos
 
-PALAVRA = "Ei, Quantum"
+PALAVRA = "Quantum"
 PASSO = 1280  # 80 ms de som por conta
 QUADROS = 76  # quadros de som que viram um resumo
 RESUMOS = 16  # resumos que o detector olha de cada vez (uns 2 segundos)
@@ -41,27 +41,34 @@ ESPERANDO = f"Ouvindo só a chamada. Diga “{PALAVRA}”."
 SEM_MICROFONE = "Sem microfone agora. Tento de novo sozinho."
 MUDO = "O microfone está mudo ou bloqueado pelo Windows."
 
-# O reconhecedor escreve "Quantum" de muitos jeitos ("quanto", "quanto um", "quântico") e às vezes engole o "Ei". Por isso
-# basta "quant…" bem no começo; "o quantum", "enquanto", "quando", "quantos" e
-# "quantidade" não valem.
+# O reconhecedor escreve "Quantum" de muitos jeitos: "quanto", "quanto um", "quantung", "quandom". Por isso basta algo parecido
+# bem no começo da frase. O que é outra palavra ("quantos", "quando", "quântica", "enquanto") não vale, nem uma
+# pergunta com "quanto". Um "ei" ou "oi" antes pode vir.
 _CHAMADA = re.compile(
-    r"^(?!\W*(?:enq|(?:os?|as?|um|uns|d[aeo]|n[ao]|pelo)\W))\W*(?:\w{1,3}\W+){0,2}\w{0,2}?(?:qu?|gu|cu|kw)an(?:d(?!o\b)|t)(?:um|o|u|a|on|un|e|ico)?\b"
+    r"^\W*(?:(?:e|ei|ey|hei|hey|oi|ola|ee|que)\W+)?"
+    r"(?!quant(?:os|as|ias?|idades?|ic\w*)\b|quando\b(?!\W+um\b))"
+    r"(?P<nome>\w{0,2}?(?:qu?|gu|cu|kw)an(?:t|d)\w{0,5}|antum)\b"
     r"(?:\W+(?:um\w?|on|tum)\b)?[\s,.!?;:]*")
+_PERGUNTA_COM_QUANTO = re.compile(
+    r"(?:e|sao|foi|era|da|deu|custa\w*|custou|vale\w*|tempo|falta\w*|mais|menos|maior|menor|gasta\w*|pesa\w*|mede\w*|"
+    r"dura\w*|ganha\w*|paga\w*|pago|devo|tenho|tem|preciso|a|ao|as|aos|antes|gente|dinheiro|espaco)\b")
 
 
 def tirar_chamada(texto):
-    """O pedido que veio depois de "Ei, Quantum" ("" se foi só a chamada), ou None se a frase não começa por ela."""
+    """O pedido que veio depois de "Quantum" ("" se foi só a chamada), ou None se a frase não começa por ela."""
     texto = " ".join(str(texto or "").split())
     simples = sem_acentos(texto)
     achado = _CHAMADA.match(simples)
-    if achado is None or len(simples) != len(texto):
+    if achado is None or len(simples) != len(texto) or achado["nome"].startswith("enq"):
+        return None
+    if achado["nome"] in ("quanto", "quanta") and _PERGUNTA_COM_QUANTO.match(simples[achado.end("nome"):].lstrip(" ,")):
         return None
     resto = texto[achado.end():]
     return resto[:1].upper() + resto[1:]
 
 
 class Detector:
-    """Diz se o som que acabou de chegar parece "Ei, Quantum"."""
+    """Diz se o som que acabou de chegar parece "Quantum"."""
 
     def __init__(self, pasta=None):
         pasta = pasta or voz.pasta_dos_modelos()

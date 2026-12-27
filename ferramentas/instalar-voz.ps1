@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 $origem = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
-$origemChamada = 'https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/'  # "Ei, Quantum"
+$origemChamada = 'https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/'  # "Quantum"
 $modelo = 'sherpa-onnx-nemo-transducer-stt_pt_fastconformer_hybrid_large_pc-int8'
 $baixados = @(
     @{ Arquivo = "$modelo.tar.bz2"; Origem = $origem; Busca = "$modelo*.bz2"

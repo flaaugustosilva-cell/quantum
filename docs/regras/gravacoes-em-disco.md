@@ -105,6 +105,6 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
 - (13) **perguntas de aula que a TEIA errou ou não soube** (`registro_erros_teia.py`, `dados/quantum_casos_aulas.jsonl`, pedido
   do Flavio de 26/12/2026): também TEXTO LIVRE. Nada é gravado até ele responder "pode anotar" ao convite, ou usar `teia guardar ligado` ou
   `teia erros ligado`; um "sim" solto não vale, o convite só vale para a mensagem seguinte, a escolha fica no arquivo e o QUANTUM avisa ao abrir. Guarda só a pergunta digitada, a hora, o
-  motivo ("errou" ou "não soube") e o título do trecho mostrado; nunca a resposta do modelo ou outra frase. Mesmo filtro, mesmos
+  motivo ("errou" ou "não soube"), o título do trecho mostrado e o do trecho que ele escolheu como certo; nunca a resposta do modelo ou outra frase. Mesmo filtro, mesmos
   limites e mesma função de gravação do 12; pedido do celular não entra. `teia erros` mostra, `teia erros desligado` para e `teia
-  erros apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado; a TEIA só o usa para não repetir a resposta errada.
+  erros apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado; a TEIA só o usa para não repetir a resposta errada e para mostrar o trecho que ele escolheu.

@@ -132,7 +132,7 @@ from modo_automatico import (
     montar_prompt_nuvem,
     registro_modo_automatico,
 )
-from limpeza_texto import limpar_para_modelo, limpar_resposta_chat, tem_invisiveis
+from limpeza_texto import limpar_linha, limpar_para_modelo, limpar_resposta_chat, tem_invisiveis
 from caminhos_dados import (
     aviso_arquivos_antigos,
     caminho_dados,
@@ -1073,6 +1073,8 @@ COMANDOS_PARA_TEIA = frozenset(
     sem_acentos(nome) for nome, _ in COMANDOS
     if not re.search(r"[<\[]", nome) and not nome.startswith("teia") and nome not in ("sair", "parar")
 )
+# As perguntas da correção, por quantidade de opções (a janela reconhece o texto exato para pôr os botões).
+QUAL_ERA = ("Qual era? (1/nenhuma): ", "Qual era? (1/2/nenhuma): ", "Qual era? (1/2/3/nenhuma): ")
 # O que o treino pode ensinar a TEIA a sugerir: nunca o que liga a internet, apaga, para ou autoriza.
 COMANDOS_ENSINAVEIS = COMANDOS_PARA_TEIA - frozenset(sem_acentos(nome) for nome in sugestao_frase.PROIBIDOS)
 INTERVALO_TREINO_TEIA = 3600  # segundos entre duas conferências
@@ -2453,13 +2455,14 @@ class Nucleo:
             self.aulas_teia = Aulas()
             self._pergunta_da_teia = None
             # Perguntas de aula que ela errou ou não soube: só anota se ele disse "pode anotar".
-            self._erradas_da_teia = set()
+            self._erradas_da_teia, self._certas_da_teia, self._recusadas_da_teia = set(), {}, {}
             self._erro_da_teia = None
             self._convidou_erros = self._convite_aberto = self._avisou_erros = False
             try:
                 self.anotar_erros = registro_erros_teia.escolha_valida()
                 self._erradas_da_teia = {registro_erros_teia.igual(p) for p, m in registro_erros_teia.anotados()
                                          if m == registro_erros_teia.ERROU}
+                self._certas_da_teia = registro_erros_teia.certas()
             except Exception:  # um defeito no arquivo nunca impede o QUANTUM de abrir
                 self.anotar_erros = False
             if self.anotar_erros:
@@ -3827,7 +3830,7 @@ class Nucleo:
             return
         self._usar_teia_treinada(r["teia"], registro_pedidos.registros())
         escrever(f"TEIA: aprendi com {r['estudadas']} pedidos seus. Em {r['prova']} pedidos recentes que eu não tinha estudado, "
-                 f"acertei {r['depois'][0][0]}; antes eu acertava {r['antes'][0][0]}. Para desfazer: teia voltar")
+                 f"acertei {r['depois'][0][0]}; antes eu acertava {r['antes'][0][0]}. Para ver o que mudou: teia comparar. Para desfazer: teia voltar")
 
     def _usar_teia_treinada(self, teia, registros=()):
         """Troca a TEIA desta sessão; com algo aprendido, as sugestões abrem ligadas (só mostram, nunca executam)."""
@@ -3839,6 +3842,24 @@ class Nucleo:
             self.teia_ligada = self._ligou_pelo_treino = True
         elif self._teia_treinada is None and antes is not None and getattr(self, "_ligou_pelo_treino", False):
             self.teia_ligada = self._ligou_pelo_treino = False  # sem treino, volta a abrir calada
+
+    def _comparar_teia(self):
+        """`teia comparar`: mostra, nas frases guardadas, onde a versão em uso e a anterior respondem diferente."""
+        try:
+            registros = registro_pedidos.registros()
+            atual = self._teia_treinada if teia_treino.versao_em_uso(registros) == getattr(self, "_versao_da_teia", None) else None
+            mudou = teia_treino.comparar(registros, COMANDOS_ENSINAVEIS, atual)
+        except (Exception, KeyboardInterrupt):
+            escrever("\n⚠️ TEIA: não consegui comparar as versões agora.\n")
+            return
+        if mudou is None:
+            escrever("\nTEIA: ainda não há treino com as suas frases em uso, então não há o que comparar.\n")
+            return
+        escrever(f"\nTEIA: nas suas frases mais recentes, {len(mudou)} resposta(s) mudaram com o último treino."
+                 + (" Alguns exemplos:" if mudou else ""))
+        for frase, antes, agora in mudou[:10]:
+            escrever(f"  {limpar_linha(frase, 100)}\n    antes: {antes or 'nada'}; agora: {agora or 'nada'}")
+        escrever("Se piorou, você pode desfazer: teia voltar\n")
 
     def _voltar_teia(self):
         """`teia voltar`: desfaz o último treino que entrou."""
@@ -3893,21 +3914,31 @@ class Nucleo:
         anterior = mostrada and registro_erros_teia.igual(mostrada[0])
         if mostrada and (queixa := NAO_ERA_ISSO.match(entrada)):
             self._erradas_da_teia.add(anterior)
+            if self._certas_da_teia.pop(anterior, None) and not self.anotar_erros:
+                escrever("TEIA: anotar está desligado, então esta correção pode voltar quando você reabrir. "
+                         "Para apagar de vez: teia erros apagar tudo")
             self._anotar_erro_teia(mostrada[0], registro_erros_teia.ERROU, mostrada[1])
             if entrada[queixa.end():].strip(" ,.;:!?-"):  # "não é isso, eu quis dizer...": segue com o que ele escreveu
                 return False
+            if (resultado := self._corrigir_com_outra(*mostrada)) is not None:
+                self._saiu_na_correcao = resultado is False
+                return True
             escrever("\nTEIA: entendi, errei. Vou passar a sua pergunta para o modelo.")
             self._reenvio_da_teia = True
             try:
                 return self._processar(mostrada[0])
             finally:
                 self._reenvio_da_teia = False
-        if pergunta in getattr(self, "_erradas_da_teia", ()) or pergunta == anterior:  # ele quer outra resposta: agora é a vez do modelo
-            return False
+        certa = getattr(self, "_certas_da_teia", {}).get(pergunta)
+        if pergunta == anterior or not certa and pergunta in getattr(self, "_erradas_da_teia", ()):
+            return False  # ele quer outra resposta: agora é a vez do modelo
         if self.orquestrador.eh_pedido_para_revelar_memoria(entrada):  # a recusa de sempre cuida disso
             return False
         try:
-            achado = self.aulas_teia.responder(entrada, seguida=anterior is not None)
+            achado = self.aulas_teia.pelo_titulo(certa) if certa else None
+            if achado is None and pergunta in getattr(self, "_erradas_da_teia", ()):
+                return False  # a aula mudou e o trecho que ele indicou não existe mais
+            achado = achado or self.aulas_teia.responder(entrada, seguida=anterior is not None)
         except KeyboardInterrupt:
             escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
             return True
@@ -3916,16 +3947,62 @@ class Nucleo:
         if achado is None:
             self._anotar_se_for_da_aula(entrada)
             return False
+        self._mostrar_aula_teia(entrada, achado)
+        return True
+
+    def _corrigir_com_outra(self, pergunta, mostrou):
+        """Depois de "não é isso": oferece outros trechos. O que ele escolher vira a resposta desta pergunta.
+
+        Devolve None se a pergunta deve seguir para o modelo; senão, o mesmo que `_processar`."""
+        if getattr(self, "_pedido_do_celular", False):
+            return None
+        try:
+            recusadas = self._recusadas_da_teia.setdefault(registro_erros_teia.igual(pergunta), [])
+            recusadas.append(mostrou)
+            outras = self.aulas_teia.outras(pergunta, recusadas)
+        except Exception:  # um defeito aqui nunca impede a conversa: a pergunta segue para o modelo
+            return None
+        if not outras:
+            return None
+        escrever("\nTEIA: entendi, errei. Era uma destas?")
+        for n, a in enumerate(outras, 1):
+            escrever(f"  {n}. {a['titulo']}: {a['texto'][:120]}{'…' if len(a['texto']) > 120 else ''}")
+        numeros = [str(n) for n in range(1, len(outras) + 1)]
+        try:
+            escolha = perguntar(QUAL_ERA[len(outras) - 1]).strip()
+        except (EOFError, KeyboardInterrupt):  # cancelou, expirou, parou ou fechou: nada sai para o modelo
+            escrever("\nTEIA: correção cancelada; não perguntei a nenhuma IA.\n")
+            return True
+        numero = re.fullmatch(r"(?:(?:op[cç][aã]o|n[uú]mero|a|o)\s+)?(\d+)\W*", escolha, re.IGNORECASE)
+        if numero is None or numero[1] not in numeros:
+            queixa = NAO_ERA_ISSO.match(escolha)
+            if (not escolha or numero or re.fullmatch(r"\W*(?:n[aã]o\W*)?(?:nenhum\w*(?: (?:del|dess|dest)[ae]s)?)?\W*", escolha, re.IGNORECASE)
+                    or queixa and not escolha[queixa.end():].strip(" ,.;:!?-")):
+                return None
+            self._guardar_comando_teia(escolha)
+            return self._processar(escolha)  # ele escreveu outra coisa em vez de escolher
+        achado = outras[int(numero[1]) - 1]
+        self._certas_da_teia[registro_erros_teia.igual(pergunta)] = achado["titulo"]
+        gravou = False
+        if self.anotar_erros:
+            gravou = self._anotar_erro_teia(pergunta, registro_erros_teia.ERROU, mostrou, achado["titulo"])
+        elif self._erro_da_teia is not None:
+            self._erro_da_teia = (pergunta, registro_erros_teia.ERROU, mostrou, achado["titulo"])
+        self._mostrar_aula_teia(pergunta, achado)
+        escrever("TEIA: obrigada. Vou responder assim quando você repetir essa pergunta"
+                 + (".\n" if gravou else " nesta sessão.\n"))
+        return True
+
+    def _mostrar_aula_teia(self, entrada, achado):
         fonte = ", ".join(p for p in ("aula " + achado["unidade"] if achado["unidade"] else "caderno", achado["titulo"]) if p)
         resposta = f"{achado['texto']}\n(Fonte: {fonte})"
-        escrever(f"\nTEIA: {resposta}\nSe não for isso, diga \"não é isso\" e eu passo para o modelo.\n")
+        escrever(f"\nTEIA: {resposta}\nSe não for isso, diga \"não é isso\" e eu mostro outras ou passo para o modelo.\n")
         self._pergunta_da_teia = (entrada, achado["titulo"])
         self._guardar_mostrou_teia(teia_treino.AULA)
         provedor = self.engine.provedor_atual
         self.memoria.adicionar("user", entrada, provider=provedor, producer="usuario")
         self.memoria.adicionar("quantum", resposta, provider=provedor, producer="teia")
         self._guardar_frase_usuario_sessao(entrada)
-        return True
 
     def _anotar_se_for_da_aula(self, entrada):
         if getattr(self, "anotar_erros", False) is False:
@@ -3937,16 +4014,16 @@ class Nucleo:
         if da_aula:
             self._anotar_erro_teia(entrada, registro_erros_teia.NAO_SOUBE, "")
 
-    def _anotar_erro_teia(self, pergunta, motivo, mostrou):
+    def _anotar_erro_teia(self, pergunta, motivo, mostrou, certa=""):
         """Anota se ele deixou; sem escolha ainda, guarda só na memória até ele responder ao convite."""
         if (getattr(self, "anotar_erros", False) is False or getattr(self, "_pedido_do_celular", False)
                 or not getattr(self, "_fatos_lidos", True)):
             return
         if self.anotar_erros is None:
-            self._erro_da_teia = (pergunta, motivo, mostrou)
+            self._erro_da_teia = (pergunta, motivo, mostrou, certa)
             return
         try:
-            estado = registro_erros_teia.anotar(pergunta, motivo, mostrou, self.fatos)
+            estado = registro_erros_teia.anotar(pergunta, motivo, mostrou, self.fatos, certa)
         except Exception:  # anotar é opcional: um defeito aqui nunca derruba a conversa
             estado = registro_pedidos.FALHOU
         if estado == registro_pedidos.DESLIGADO:
@@ -3956,6 +4033,7 @@ class Nucleo:
             self._avisou_erros = True
             escrever("⚠️ TEIA: não consegui anotar esta pergunta." + (
                 " O arquivo encheu; para esvaziar: teia erros apagar tudo" if estado == registro_pedidos.LIMITE else ""))
+        return estado == registro_pedidos.GRAVADO
 
     def _convidar_erros(self):
         """Pede a permissão uma vez por sessão, depois da resposta, só quando houve um erro para anotar."""
@@ -3963,7 +4041,7 @@ class Nucleo:
             return
         self._convidou_erros = self._convite_aberto = True
         escrever(
-            "\nTEIA: posso anotar, só neste PC, as perguntas de aula que eu errar ou não souber, para melhorar? "
+            "\nTEIA: posso anotar, só neste PC, as perguntas de aula que eu errar ou não souber, e a resposta certa que você apontar, para melhorar? "
             'Responda agora "pode anotar" ou "não anote" (depois, só com: teia erros ligado).\n'
         )
 
@@ -3989,7 +4067,7 @@ class Nucleo:
         except Exception:
             certo = False
         if certo:
-            self._erradas_da_teia, self._erro_da_teia = set(), None
+            self._erradas_da_teia, self._certas_da_teia, self._erro_da_teia = set(), {}, None
         return certo
 
     def _avisar_fatos_nao_lidos(self):
@@ -4011,7 +4089,7 @@ class Nucleo:
                      + ("\n" if ligado else " Parei só até você fechar; ao reabrir, diga de novo.\n"))
         elif ligado:
             escrever(
-                "\n✓ Vou anotar as perguntas de aula que eu errar ou não souber, só neste PC, em "
+                "\n✓ Vou anotar as perguntas de aula que eu errar ou não souber, e a resposta certa que você apontar, só neste PC, em "
                 "dados/quantum_casos_aulas.jsonl. Deixo de fora o que parecer pessoal, mas o filtro pode falhar. "
                 "Para ver ou parar: teia erros\n"
             )
@@ -4035,14 +4113,15 @@ class Nucleo:
                      "\n⚠️ Não consegui apagar as perguntas anotadas.\n")
             return
         try:
-            lista = registro_erros_teia.anotados()
+            lista, certas = registro_erros_teia.anotados(), registro_erros_teia.certas()
         except OSError:
             escrever("\n⚠️ TEIA: não consegui ler as perguntas anotadas agora. Tente de novo.\n")
             return
         escrever(f"\nTEIA: {len(lista)} pergunta(s) de aula anotada(s); anotar está "
                  f"{'ligado' if self.anotar_erros and registro_erros_teia.pode_anotar() else 'desligado'}. Últimas:")
         for texto, motivo in lista[-10:]:
-            escrever(f"  {texto} ({motivo})")
+            certa = certas.get(registro_erros_teia.igual(texto))
+            escrever(f"  {texto} ({motivo}{f'; o certo era: {limpar_linha(certa, 80)}' if certa else ''})")
         if self.anotar_erros:
             self._avisar_fatos_nao_lidos()
         escrever("Você pode usar: teia erros ligado, teia erros desligado, teia erros apagar tudo.\n")
@@ -5180,6 +5259,9 @@ class Nucleo:
         if re.fullmatch(r"teia\W+voltar[\s.!]*", cmd):
             self._voltar_teia()
             return True
+        if re.fullmatch(r"teia\W+compar\w*(?:\W.*)?", cmd):
+            self._comparar_teia()
+            return True
         pedido_guardar = re.fullmatch(r"teia\W+((?:guarda\w*|pedidos?)\b.*)", cmd, re.DOTALL)
         if pedido_guardar:
             self._comando_pedidos_teia(pedido_guardar.group(1))
@@ -5358,7 +5440,8 @@ class Nucleo:
         # Pergunta sobre o que uma aula explica: a TEIA responde com o trecho e a fonte.
         # Tudo no PC, sem rede e sem outro modelo. Se ela não souber, nada muda.
         if self._responder_com_as_aulas(entrada):
-            return True
+            saiu, self._saiu_na_correcao = getattr(self, "_saiu_na_correcao", False), False
+            return not saiu
 
         # Planejador de pedidos (I2): só ligado pelo usuário e só para frases que
         # nenhuma regra acima resolveu. Se não montar um plano seguro, nada é

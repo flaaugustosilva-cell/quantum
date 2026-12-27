@@ -25,6 +25,14 @@ Uma linha JSON por frase. PC: `{"v":1,"quando","texto","entendido"}` ou `{"v":1,
 `{"v":1,"origem":"voz","quando","texto","entendido"}`; frase escrita usa `"origem":"digitado"`. Até 500 letras. O PC ainda não lê
 arquivo do celular: trazer as frases é decisão do Flavio.
 
+## 2b. Corrigir uma resposta de aula e comparar versões (27/12/2026)
+
+Duas ideias do PR 38 (GPT) aproveitadas sem o código dele e sem um segundo sistema. O nome continua TEIA.
+
+- **Corrigir:** depois de "não é isso", ela mostra até três outros trechos com botões. O escolhido passa a ser a resposta daquela pergunta;
+  com a permissão de anotar ligada, o título entra em `quantum_casos_aulas.jsonl` ("certa"). É uma lista de correções, não um treino.
+- **Comparar:** `teia comparar` mostra em quais frases guardadas a versão em uso responde diferente da anterior. Não grava nada.
+
 ## 3. Como ela aprende (`teia_treino.py`, medido em `teia/auditoria135/`)
 
 1. **Onde:** só no PC dele, num fio à parte e com pausas (uns 0,3 s de conta na nuvem; falta medir no PC). Sem rede e sem outro modelo.

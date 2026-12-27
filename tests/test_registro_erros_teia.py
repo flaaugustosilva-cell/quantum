@@ -4,6 +4,7 @@ import json
 import os
 from unittest.mock import patch
 
+import botoes_janela
 import main
 import registro_erros_teia as re_teia
 import registro_pedidos as rp
@@ -19,6 +20,10 @@ class TestErros(ComNucleo):
     def setUp(self):
         super().setUp()
         self.arquivo = os.path.join("dados", "quantum_casos_aulas.jsonl")
+
+    def abrir(self):
+        super().abrir()
+        self.canal._respostas = ["nenhuma"] * 9  # depois de "não é isso", nenhum dos outros trechos serve
 
     def dizer(self, *frases):
         for frase in frases:
@@ -177,3 +182,126 @@ class TestErros(ComNucleo):
         self.dizer("teia erros ligado", NAO_SABE)
         self.assertEqual(rp.pedidos(), [])
         self.assertFalse(rp.esta_ligado())
+
+
+class TestCorrecao(ComNucleo):
+    """Depois de "não é isso", ele aponta o trecho certo numa lista (ideia aproveitada do PR 38)."""
+
+    PERGUNTA = "Qual a diferença entre percepção e interpretação?"
+
+    def corrigir(self, *respostas):
+        self.nucleo.processar(self.PERGUNTA)
+        self.canal._respostas = list(respostas)
+        return self.nucleo.processar("não é isso")
+
+    def test_escolhida_vira_a_resposta_e_fica_ao_reabrir(self):
+        self.nucleo.processar("teia guardar ligado")
+        self.corrigir("2")
+        titulo = list(re_teia.certas().values())[0]
+        self.assertEqual(titulo, "Ilusão")
+        self.modelo.assert_not_called()
+        self.nucleo.processar("teia erros")
+        self.assertIn("o certo era: Ilusão", self.canal.texto())
+        self.abrir()
+        self.nucleo.processar(self.PERGUNTA.lower())
+        self.assertIn(", Ilusão)", self.canal.texto())
+        self.nucleo.processar("o que é percepção?")
+        self.assertIn(", Percepção)", self.canal.texto())  # só a pergunta corrigida muda
+        self.nucleo.processar("teia pedidos apagar tudo")
+        self.assertEqual((re_teia.certas(), self.nucleo._certas_da_teia), ({}, {}))
+
+    def test_jeitos_de_escolher(self):
+        for resposta in ("2.", "2!", "opção 2", "a 2", "2)"):
+            with self.subTest(resposta=resposta):
+                self.abrir()
+                self.corrigir(resposta)
+                self.assertEqual(list(self.nucleo._certas_da_teia.values()), ["Ilusão"])
+
+    def test_cancelar_nao_manda_nada_ao_modelo(self):
+        self.corrigir()  # sem resposta: a janela fechou, o prazo venceu ou ele clicou em Parar
+        self.modelo.assert_not_called()
+        self.assertIn("correção cancelada", self.canal.texto())
+
+    def test_parar_no_lugar_do_numero_aciona_o_freio(self):
+        self.corrigir("parar")
+        self.modelo.assert_not_called()
+        self.assertEqual(self.nucleo._certas_da_teia, {})
+
+    def test_filtro_nao_grava_e_a_tela_nao_promete(self):
+        self.nucleo.processar("teia guardar ligado")
+        with patch.object(rp, "pode_guardar", return_value=False):
+            self.corrigir("1")
+        self.assertEqual(re_teia.certas(), {})
+        self.assertIn("nesta sessão", self.canal.texto())
+
+    def test_queixa_com_anotar_desligado_avisa_que_volta(self):
+        self.nucleo.processar("teia guardar ligado")
+        self.corrigir("2")
+        self.nucleo.processar("teia guardar desligado")
+        self.abrir()
+        self.corrigir("nenhuma")
+        self.assertIn("pode voltar quando você reabrir", self.canal.texto())
+
+    def test_a_recusada_nao_e_oferecida_de_novo(self):
+        self.corrigir("2")
+        self.canal._respostas = ["nenhuma"]
+        self.nucleo.processar("não é isso")
+        ultima = self.canal.texto().rsplit("Era uma destas?", 1)[1]
+        self.assertNotIn(". Ilusão:", ultima)
+        self.assertNotIn(". Percepção:", ultima)
+
+    def test_a_mesma_pergunta_conta_uma_vez(self):
+        self.nucleo.processar("teia guardar ligado")
+        self.corrigir("1")
+        self.assertEqual(len(re_teia.anotados()), 1)
+
+    def test_defeito_na_lista_segue_para_o_modelo(self):
+        with patch.object(self.nucleo.aulas_teia, "outras", side_effect=RuntimeError("x")):
+            self.corrigir()
+        self.modelo.assert_called_once()
+
+    def test_nenhuma_passa_para_o_modelo(self):
+        for resposta in ("nenhuma", "", "9", "nenhuma delas", "não, nenhuma dessas", "não é isso"):
+            with self.subTest(resposta=resposta):
+                self.abrir()
+                self.corrigir(resposta)
+                self.modelo.assert_called_once()
+                self.assertEqual(self.nucleo._certas_da_teia, {})
+
+    def test_sem_permissao_vale_so_na_sessao(self):
+        self.corrigir("1")
+        self.assertIn("nesta sessão", self.canal.texto())
+        self.assertEqual(re_teia.anotados(), [])
+        self.nucleo.processar("pode anotar")
+        self.assertEqual(len(re_teia.certas()), 1)
+
+    def test_outra_frase_no_lugar_do_numero_e_atendida(self):
+        self.corrigir("versao")
+        self.modelo.assert_not_called()
+        self.assertEqual(self.nucleo._certas_da_teia, {})
+        self.abrir()
+        self.assertFalse(self.corrigir("sair"))
+
+    def test_queixa_nova_desfaz_a_correcao(self):
+        self.nucleo.processar("teia guardar ligado")
+        self.corrigir("2")
+        self.nucleo.processar("versao")
+        self.corrigir("nenhuma")
+        self.assertEqual((re_teia.certas(), self.nucleo._certas_da_teia), ({}, {}))
+
+    def test_trecho_que_saiu_da_aula_passa_para_o_modelo(self):
+        self.nucleo.processar("teia guardar ligado")
+        self.corrigir("1")
+        self.nucleo._certas_da_teia = {q: "Título que não existe" for q in self.nucleo._certas_da_teia}
+        self.nucleo.processar("versao")
+        self.nucleo.processar(self.PERGUNTA)
+        self.modelo.assert_called_once()
+
+    def test_pedido_do_celular_nao_pergunta(self):
+        self.nucleo._pedido_do_celular = True
+        self.assertIsNone(self.nucleo._corrigir_com_outra(self.PERGUNTA, "x"))
+        self.assertEqual(self.canal.perguntas, [])
+
+    def test_perguntas_tem_botoes(self):
+        for n, texto in enumerate(main.QUAL_ERA, 2):
+            self.assertEqual(len(botoes_janela.respostas(texto)[1]), n)

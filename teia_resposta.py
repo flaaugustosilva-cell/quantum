@@ -10,6 +10,7 @@ O que é só daqui: a classe `Aulas`, que lê os trechos de `teia_aulas.py` (cop
 - "quem propôs...?" sobre uma ideia que a aula liga a um autor: mostra o trecho do autor;
 - pergunta igual à de uma aula: mostra a resposta da aula;
 - "qual a diferença entre...?": mostra a explicação dos dois termos;
+- pergunta que o Flavio já corrigiu: mostra o trecho que ele escolheu (`outras` e `pelo_titulo`; quem guarda é o `main.py`);
 - outra pergunta: só fala se a chance de o trecho tratar dela bastar e se três palavras do assunto estiverem nele, ou um termo da
   aula. Mostra o trecho inteiro, que é curto. Se não, fica calada e a conversa segue normal.
 
@@ -822,6 +823,26 @@ class Aulas:
         if not achados or len(achados) == 1 and not self._basta(pergunta, simples, termos, achados[0]):
             return None
         return self._mostrar(*achados)
+
+    def outras(self, pergunta, recusadas, quantas=3):
+        """Outros trechos com título que tratam da pergunta, do melhor para o pior, quando ele diz que o mostrado não era.
+
+        Título que existe duas vezes nas aulas vale pelo primeiro."""
+        b, a = self._abrir(), self._abertas
+        lista = sorted(a.sinais(pergunta), key=lambda x: (-a.nota(x[1]), x[0]))
+        # "Percepção e Interpretação" pode ser um título ou dois termos mostrados juntos.
+        fora = {''} | {t for r in recusadas for t in ([r] if r in b.titulos else r.split(' e '))}
+        saida = []
+        for k, _ in lista:
+            if b.titulos[k] not in fora and len(saida) < quantas:
+                fora.add(b.titulos[k])
+                saida.append(self.pelo_titulo(b.titulos[k]))
+        return saida
+
+    def pelo_titulo(self, titulo):
+        """O trecho com esse título, ou None se a aula mudou e ele não existe mais."""
+        b = self._abrir()
+        return self._mostrar(b.titulos.index(titulo)) if titulo and titulo in b.titulos else None
 
     def da_aula(self, pergunta):
         """Parece pergunta de aula? Serve para anotar o que a TEIA não soube, só se o Flavio deixou.

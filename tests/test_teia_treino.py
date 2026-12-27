@@ -180,6 +180,20 @@ class TestNoQuantum(ComNucleo):
         self.assertEqual(self.nucleo.sugestor_teia.sugerir(frase), comando)
         self.assertEqual(self.treinos(), ["entrou"])  # não treinou de novo
 
+    def test_comparar_mostra_o_que_mudou_e_nao_grava(self):
+        self.esperar()
+        frase, comando = aprendida(self.nucleo.sugestor_teia)
+        antes = rp.registros()
+        mudou = T.comparar(antes, main.COMANDOS_ENSINAVEIS)
+        self.assertIn((frase, None, comando), mudou)
+        self.nucleo.processar("teia comparar")
+        self.assertIn(f"{len(mudou)} resposta(s) mudaram", self.canal.texto())
+        self.assertIn("antes: nada; agora: ", self.canal.texto())
+        self.assertEqual(rp.registros(), antes)
+        self.nucleo.processar("teia voltar")
+        self.nucleo.processar("teia comparar")
+        self.assertIn("não há o que comparar", self.canal.texto())
+
     def test_voltar_desfaz(self):
         self.esperar()
         self.nucleo.processar("teia voltar")
@@ -261,6 +275,9 @@ class TestNoQuantum(ComNucleo):
         registros = rp.registros()
         rp.marcar_treino("entrou", {"ate": len(registros), "marca": T.marca(registros), "estudadas": 80})
         self.assertNotEqual(T.versao_em_uso(rp.registros()), primeira)
+        # Com duas versões, compara com a primeira, e não com a TEIA de sempre.
+        contra_a_de_sempre = T.comparar(registros, main.COMANDOS_ENSINAVEIS)
+        self.assertLess(len(T.comparar(rp.registros(), main.COMANDOS_ENSINAVEIS)), len(contra_a_de_sempre))
         self.nucleo.processar("teia voltar")
         self.assertEqual(T.versao_em_uso(rp.registros()), primeira)
         self.assertIsNotNone(self.nucleo._teia_treinada)

@@ -101,7 +101,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   Flavio de 23/12/2026): texto livre, só as frases digitadas por ele, mais o nome dos comandos sem argumento, e só depois de `teia guardar ligado`;
   o nome salvo dele, contato, segredo, número longo e assunto sensível ficam de fora; ele vê e apaga; só a TEIA o estuda, no próprio PC (`teia_treino.py`), e nada é enviado.
   (13) perguntas de aula que a TEIA errou ou não soube (`registro_erros_teia.py`, `quantum_casos_aulas.jsonl`, pela mesma função
-  `_gravar`; pedido do Flavio de 26/12/2026): só a pergunta digitada, o motivo e o título do trecho mostrado, só depois de "pode
+  `_gravar`; pedido do Flavio de 26/12/2026): só a pergunta digitada, o motivo e os títulos do trecho mostrado e do que ele disse ser o certo, só depois de "pode
   anotar" ou de `teia guardar ligado`; mesmo filtro; ele vê, para e apaga (`teia erros`); nenhum modelo o lê e nada é enviado.
 - Os registros de casos, rotas e medidas: esquema fechado, só acréscimo, até 2 MiB e 1 KiB por linha,
   nunca texto de pergunta, consulta, resposta, saída de modelo, texto do verificador, erro, URL, hash, motivo, modelo, provedor, domínio nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.

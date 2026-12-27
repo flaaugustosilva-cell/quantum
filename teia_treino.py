@@ -288,6 +288,24 @@ def em_uso(registros, permitidos, base=None, pausa=None):
     return Treinada(separar(licoes(registros[:versao[0]], permitidos)[0])[0], base, pausa=pausa)
 
 
+def comparar(registros, permitidos, atual=None):
+    """[(frase, antes, agora)] em que a versão em uso responde diferente da anterior, nas frases guardadas mais novas.
+
+    None se não há versão em uso. Só mostra: não julga qual está certa."""
+    if versao_em_uso(registros) is None:
+        return None
+    base, pilha = Sugestor(), versoes(registros)
+    atual = atual or em_uso(registros, permitidos, base)
+    anterior = base
+    if len(pilha) > 1:
+        lidos = registros[:pilha[-2]["ate"]]
+        if marca(lidos) == pilha[-2].get("marca"):
+            anterior = Treinada(separar(licoes(lidos, permitidos)[0])[0], base)
+    frases = list(dict.fromkeys(r["texto"] for r in reversed(registros) if isinstance(r.get("texto"), str)))[:MAX_CONVERSA]
+    pares = ((f, anterior.sugerir(f), atual.sugerir(f)) for f in frases)
+    return [p for p in pares if p[1] != p[2]]
+
+
 def hora_de_treinar(registros, permitidos, agora):
     """Há lições bastantes, há novas e passou uma semana do último treino (que entrou, não entrou ou foi desfeito)?"""
     total = len(licoes(registros, permitidos)[0])

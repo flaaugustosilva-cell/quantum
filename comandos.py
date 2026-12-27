@@ -60,6 +60,7 @@ COMANDOS = (
     ("teia guardar desligado", "Paro de guardar para a TEIA (frases, comandos e perguntas de aula)."),
     ("teia pedidos", "Mostra quantas frases estão guardadas para a TEIA e as últimas dez."),
     ("teia pedidos apagar tudo", "Apaga tudo o que a TEIA guardou e o que aprendeu com isso."),
+    ("teia comparar", "Mostra o que mudou nas suas frases entre a TEIA de agora e a versão anterior."),
     ("teia voltar", "Desfaz o último treino da TEIA com as suas frases e volta à versão anterior."),
     ("teia erros", "Mostra as perguntas de aula que a TEIA errou ou não soube."),
     ("teia erros ligado", "Passo a anotar neste PC as perguntas de aula que a TEIA errar ou não souber."),

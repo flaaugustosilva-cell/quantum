@@ -71,6 +71,7 @@ MENU = (
              confirmar="Guardar, só neste PC, suas frases, os comandos que usar e as perguntas de aula que ela errar, e treinar a TEIA sozinha com isso?"),
         Item("TEIA: parar de guardar", "teia guardar desligado"),
         Item("TEIA: ver as perguntas de aula que ela errou", "teia erros"),
+        Item("TEIA: comparar com a versão anterior", "teia comparar"),
         Item("TEIA: voltar à versão anterior", "teia voltar", botao="Voltar",
              confirmar="Desfazer o último treino da TEIA com as suas frases?"),
         Item("TEIA: apagar tudo o que ela guardou", "teia pedidos apagar tudo", botao="Apagar tudo",
@@ -173,6 +174,8 @@ _SIM_NAO = (("Sim", "sim"), ("Não", "nao"))
 
 # (texto exato da pergunta, texto simples para mostrar, botões). Pergunta que não está aqui fica sem botão.
 _RESPOSTAS = (
+    *((f"Qual era? ({'/'.join(n)}/nenhuma): ", "Qual era a resposta certa?",
+       (*((x, x) for x in n), ("Nenhuma: perguntar à IA", "nenhuma"))) for n in ("1", "12", "123")),
     ("Continuar mesmo assim? Digite sim: ", "Continuar mesmo assim?", (("Continuar", "sim"), ("Não continuar", "nao"))),
     ("Executar? (s/n): ", "Posso fazer isso?", _SIM_NAO),
     (PROMPT_NOTA, "Escreva a nota. Quando terminar, clique em Salvar nota.",

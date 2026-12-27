@@ -6,7 +6,9 @@
   que barra também temas sensíveis: por causa de "crença", perguntas de aula com essa palavra ficam de fora.
 - Fica em `dados/`, fora do Git; nada é enviado e nenhum modelo lê o arquivo. Ver: `teia erros`; apagar:
   `teia erros apagar tudo`.
-- O efeito é imediato: a TEIA não repete a resposta que ele disse estar errada (a pergunta vai para o modelo).
+- Se ele escolher na lista qual trecho era o certo, entra também o título desse trecho ("certa"): a mesma pergunta passa a
+  receber esse trecho. É uma lista de correções, não um treino: não muda como ela responde às outras perguntas.
+- O efeito é imediato: a TEIA não repete a resposta que ele disse estar errada (ela oferece outras ou a pergunta vai para o modelo).
 
 Um JSON por linha: {"v": 1, "quando": "...", "texto": "...", "motivo": "errou", "mostrou": "Ceticismo"}.
 A linha com "guardar" e sem "texto" diz a escolha dele (vale a última).
@@ -52,23 +54,40 @@ def pode_anotar():
     return escolha_valida() is True
 
 
-def anotar(texto, motivo, mostrou, fatos):
+def anotar(texto, motivo, mostrou, fatos, certa=""):
     if not pode_anotar():
         return rp.DESLIGADO
     if not rp.pode_guardar(texto, fatos):
         return rp.FORA
-    if any(igual(t) == igual(texto) and m == motivo for t, m in anotados()):
+    if any(igual(t) == igual(texto) and m == motivo for t, m in anotados()) and certas().get(igual(texto), "") == certa:
         return rp.GRAVADO  # já estava anotada
     registro = {"v": 1, "quando": rp._agora(), "texto": texto.strip(), "motivo": motivo}
     if mostrou:
         registro["mostrou"] = str(mostrou)[:rp.MAX_TEXTO]
+    if certa:
+        registro["certa"] = str(certa)[:rp.MAX_TEXTO]
     return rp._gravar([registro], arquivo=ARQUIVO_ERROS)
 
 
 def anotados():
-    """[(pergunta, motivo)], limpos para a tela."""
-    return [(limpar_linha(r["texto"], rp.MAX_TEXTO), ERROU if r.get("motivo") == ERROU else NAO_SOUBE)
-            for r in rp._linhas(ARQUIVO_ERROS, avisar=True) if isinstance(r.get("texto"), str)]
+    """[(pergunta, motivo)], limpos para a tela; a mesma pergunta com o mesmo motivo aparece uma vez."""
+    saida = {}
+    for r in rp._linhas(ARQUIVO_ERROS, avisar=True):
+        if isinstance(r.get("texto"), str):
+            motivo = ERROU if r.get("motivo") == ERROU else NAO_SOUBE
+            saida.setdefault((igual(r["texto"]), motivo), (limpar_linha(r["texto"], rp.MAX_TEXTO), motivo))
+    return list(saida.values())
+
+
+def certas():
+    """{pergunta: título do trecho que ele disse ser o certo}; vale a última correção, e uma queixa nova a desfaz."""
+    saida = {}
+    for r in rp._linhas(ARQUIVO_ERROS, avisar=True):
+        if isinstance(r.get("texto"), str):
+            saida.pop(igual(r["texto"]), None)
+            if isinstance(r.get("certa"), str) and r["certa"]:
+                saida[igual(r["texto"])] = r["certa"]
+    return saida
 
 
 def apagar_tudo(ligado):

@@ -1242,7 +1242,7 @@ public final class TelaAssistente extends Activity {
         boolean ligada = VigiaVoz.ligada(this);
         boolean economica = VigiaVoz.economica(this);
         Folha f = folha("Chamar por voz");
-        if (!Palavra.existe()) {
+        if (!Palavra.existe(this)) {
             f.texto("Este celular não tem suporte para ouvir a palavra sozinho. O botão Falar continua funcionando.").abrir();
             return;
         }
@@ -1253,6 +1253,14 @@ public final class TelaAssistente extends Activity {
         f.grupo("Quando ouvir");
         f.opcao((ligada && !economica ? "✓ " : "") + "Sempre, até com a tela apagada. Gasta mais bateria", () -> ligarVoz(false));
         f.opcao((ligada && economica ? "✓ " : "") + "Só com a tela ligada ou carregando. Gasta menos", () -> ligarVoz(true));
+        if (ligada) {
+            boolean atenta = VigiaVoz.atenta(this);
+            f.grupo("Quando eu não atender");
+            f.opcao((atenta ? "✓ " : "") + "Ficar mais atento. Abro mais vezes por engano", () -> {
+                VigiaVoz.ficarAtenta(this, !atenta);
+                quantum(atenta ? "Voltei ao normal: abro menos por engano." : "Fiquei mais atento. Se eu abrir à toa, desfaça em Mais, Chamar por voz.");
+            });
+        }
         if (ligada) f.principal("Desligar", () -> {
             VigiaVoz.desligar(this);
             quantum("Desliguei. Não estou mais esperando a palavra.");

@@ -26,8 +26,8 @@ interface Palavra {
     /** Trocado nos testes do serviço. */
     interface Fabrica { Palavra abrir(Context c) throws IOException; }
 
-    /** Falso em aparelho sem o motor, que só vai no instalador para 64 bits. */
-    static boolean existe() { return Arrays.asList(android.os.Build.SUPPORTED_ABIS).contains("arm64-v8a"); }
+    /** Falso em aparelho sem o motor, que só vai no instalador para 64 bits, ou se o app foi montado sem preparar-voz.sh. */
+    static boolean existe(Context c) { return Arrays.asList(android.os.Build.SUPPORTED_ABIS).contains("arm64-v8a") && Conferencia.existe(c); }
 
     static Palavra doAparelho(Context c) throws IOException { return new Detector(c); }
 
@@ -43,10 +43,14 @@ interface Palavra {
         private static final int RESUMOS = 16;
         private static final int TAMANHO = 96;
         /**
-         * Medido no PC com vozes sintéticas: 64 de 68 chamadas no silêncio e 3 enganos em 4,5 h de fala. Com 0,95 seriam 68 e 6;
-         * com 0,998, 56 e nenhum. Falta medir com a voz do Flavio.
+         * Medido no PC com vozes sintéticas, já com a {@link Conferencia}: no silêncio, 38 de 49 chamadas e 1 engano em 7 h de fala.
+         * Mais atento: 44 de 49 e 8 enganos. Falta medir com a voz do Flavio.
          */
         private static final float LIMIAR = 0.98f;
+        private static final float LIMIAR_ATENTO = 0.5f;
+        /** A conferência ouve 1,5 s antes e 0,5 s depois do disparo. */
+        private static final int FALTA = TAXA / 2;
+        private static final int OUVE = TAXA * 2;
 
         private final OrtEnvironment motor;
         private OrtSession som;
@@ -59,9 +63,17 @@ interface Palavra {
         private final float[] resumos = new float[RESUMOS * TAMANHO];
         private int quantos;
         private boolean anterior;
+        private final java.util.function.BooleanSupplier atento;
+        private final Conferencia conferencia;
+        /** Os últimos segundos, só na memória. */
+        private final short[] recente = new short[OUVE + PASSO];
+        /** Amostras que faltam para conferir um disparo; 0 = nenhum disparo. */
+        private int falta;
 
         Detector(Context c) throws IOException {
             Arrays.fill(quadros, 1f);
+            atento = () -> VigiaVoz.atenta(c);
+            conferencia = new Conferencia(c);
             try {
                 motor = OrtEnvironment.getEnvironment();
                 som = abrir(c, "chamada_som.onnx");
@@ -98,10 +110,21 @@ interface Palavra {
                 i += k;
                 if (guardados < PASSO) break;
                 guardados = 0;
-                boolean alta = passo(resto) >= LIMIAR;
+                System.arraycopy(recente, PASSO, recente, 0, OUVE);
+                System.arraycopy(resto, 0, recente, OUVE, PASSO);
+                boolean alta = passo(resto) >= (atento.getAsBoolean() ? LIMIAR_ATENTO : LIMIAR);
+                if (falta > 0) {
+                    falta -= PASSO;
+                    if (falta > 0) continue;
+                    // O último pedaço passou do ponto: recua para terminar 0,5 s depois do disparo.
+                    int fim = recente.length + falta;
+                    falta = 0;
+                    if (conferencia.confirma(Arrays.copyOfRange(recente, fim - OUVE, fim))) achou = true;
+                    continue;
+                }
                 // Duas seguidas: um estalo sozinho não chama.
                 if (alta && anterior) {
-                    achou = true;
+                    falta = FALTA;
                     quantos = 0;
                     alta = false;
                 }

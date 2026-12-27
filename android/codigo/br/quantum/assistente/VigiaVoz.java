@@ -73,6 +73,11 @@ public final class VigiaVoz extends Service {
     /** Só com a tela ligada ou carregando. */
     static boolean economica(Context c) { return ajustes(c).getBoolean("economica", false); }
 
+    /** Atende mais chamadas e se engana mais. */
+    static boolean atenta(Context c) { return ajustes(c).getBoolean("atenta", false); }
+
+    static void ficarAtenta(Context c, boolean sim) { ajustes(c).edit().putBoolean("atenta", sim).apply(); }
+
     static boolean assistente(Context c) { return VoiceInteractionService.isActiveService(c, new ComponentName(c, ServicoAssistente.class)); }
 
     static boolean temMicrofone(Context c) { return c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED; }

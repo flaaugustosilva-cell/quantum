@@ -1,7 +1,7 @@
 # Chamar o QUANTUM pela voz no celular, com o app fechado 
 
 Pedido do Flavio, por voz, em 26/12/2026: "introduzir a ativação do Quantum por voz. Mesmo não abrindo os aplicativos, tanto
-no PC quanto no celular." No cartão, ele escolheu **"Sempre, até com a tela apagada"**. Programado como 0.26, **não publicado**:
+no PC quanto no celular." No cartão, ele escolheu **"Sempre, até com a tela apagada"**. Programado como 0.27, **não publicado**:
 sai só depois da 0.25 (`a186ae2`) e com o sim dele.
 
 ## O que foi programado
@@ -15,14 +15,20 @@ sai só depois da 0.25 (`a186ae2`) e com o sim dele.
   celular bloqueado entra no arquivo de pedidos, porque pode ser outra pessoa.
 - **Permissão nova:** `FOREGROUND_SERVICE_MICROPHONE`. Gravação nova: só ligado/desligado e o modo. Destino de dados novo: nenhum.
 - **Chamada: só "Quantum"**, decisão do Flavio em 27/12/2026, 02h04 ("Não quero 'Ei Quantum', só quero falar Quantum e ele
-  responde"). Os textos já dizem isso. **As três redes de `recursos/voz/` ainda são as de "Ei, Quantum": não publicar** antes de
-  trocá-las pelas que a conversa do PC está treinando, com os números e os exemplos novos do `VozTest`.
-- **Detector de "Ei, Quantum" (27/12/2026), a ser trocado:** treinado na conversa do PC. O do sherpa-onnx, em inglês,
-  acertou cerca de 75% no silêncio e saiu. `VozTest` prova que o app dá as mesmas notas medidas no PC.
-- **Números, só com vozes sintéticas:** no limiar 0,98, atende 64 de 68 no silêncio e 48 de 68 com vozes ao fundo, com 3 enganos
-  em 4,5 horas de fala lida. **Isso não cumpre o critério abaixo** (1 engano em 8 horas de uso comum); falta medir com a voz dele.
-  O PC confere a frase com o reconhecedor; no celular não, porque isso mandaria ao serviço de voz o som de antes da chamada.
-- **Tamanho:** cerca de 9 MB, dentro do limite de 10 MB da 0.24 e da 0.25. A versão ponte ficou desnecessária.
+  responde"). A palavra é curta, e o detector sozinho abriria por engano 2,4 vezes por hora de fala. Por isso há **duas etapas, as
+  duas no celular**: o detector treinado na conversa do PC e, só depois de um disparo, uma conferência com o Vosk pequeno em
+  português, que ouve 1,5 s antes e 0,5 s depois e conhece só umas 15 palavras.
+- **Números do par, só com vozes sintéticas e em sons que não serviram para escolher** (`resultado-da-medicao.md`, conversa do PC):
+
+  | Modo | silêncio | ruído | vozes ao fundo | enganos em 7 h de fala lida |
+  |---|---|---|---|---|
+  | Normal (limiar 0,98) | 38 de 49 | 35 de 49 | 17 de 49 | 1 |
+  | Mais atento (0,5) | 44 de 49 | 43 de 49 | 27 de 49 | 8 |
+
+  **A meta (90% no silêncio e no máximo 1 engano em 8 horas) não foi cumprida.** A via seguinte é treinar com gravações da voz do
+  Flavio, e isso pede o sim dele. Nenhuma pessoa real chamou ainda.
+- **Tamanho:** o instalador passa de 0,3 MB para 37 MB. A 0.25 só aceita atualização de até 10 MB; por isso volta a valer a versão ponte 0.26 (`0e6548d`), que é a
+  0.25 com limite de 40 MB. Ordem: 0.25, 0.26, 0.27. O modelo da conferência ocupa mais 30 MB no celular, copiado na 1ª vez.
 - **Um pedido por chamado.** Depois da primeira frase, ou com 12 segundos sem fala, o microfone volta a só esperar a palavra. Um
   engano não abre uma conversa inteira.
 - Medido na nuvem pela conversa do PC, não no celular: 0,023 s de processador por segundo de som.

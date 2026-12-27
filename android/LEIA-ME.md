@@ -1,8 +1,10 @@
 # QUANTUM no Android
 
-Assistente do celular do Flavio. Java puro. Uma só biblioteca de terceiros, para reconhecer no aparelho a chamada "Quantum": onnxruntime (MIT).
-O detector fica em `recursos/voz/`: duas redes prontas do Google (speech_embedding, pelo openWakeWord 0.5.1, Apache-2.0) e uma
-treinada pela conversa do PC com vozes Kokoro (Apache-2.0), Piper cadu e jeff (CC0) e edresson (CC BY 4.0), e fala do FLEURS (CC BY 4.0). Desenho, permissões e decisões:
+Assistente do celular do Flavio. Java puro. Bibliotecas de terceiros, só para reconhecer no aparelho a chamada "Quantum": onnxruntime (MIT), Vosk (Apache-2.0) e a
+JNA que o Vosk usa (Apache-2.0). O detector fica em `recursos/voz/`: duas redes prontas do Google (speech_embedding, pelo openWakeWord
+0.5.1, Apache-2.0) e uma treinada pela conversa do PC com vozes Kokoro (Apache-2.0), Piper cadu e jeff (CC0) e edresson (CC BY 4.0), e
+fala do FLEURS (CC BY 4.0). O modelo que confere a chamada (vosk-model-small-pt-0.3, Apache-2.0) é baixado e conferido por
+`preparar-voz.sh`: rode antes de compilar. Desenho, permissões e decisões:
 `docs/quantum_android.md`.
 
 - `Interprete.java`: frase vira pedido, por regras fixas e sem internet.

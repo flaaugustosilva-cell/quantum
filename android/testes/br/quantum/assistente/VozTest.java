@@ -169,6 +169,12 @@ public class VozTest {
         }
     }
 
+    @Test public void conferenciaAceitaSoAsPalavrasDaLista() throws Exception {
+        assertTrue(Conferencia.aceita("{\"result\":[{\"conf\":0.3,\"word\":\"[unk]\"},{\"conf\":0.4,\"word\":\"quanto\"}],\"text\":\"[unk] quanto\"}"));
+        assertFalse(Conferencia.aceita("{\"result\":[{\"conf\":1,\"word\":\"quântica\"}],\"text\":\"quântica\"}"));
+        assertFalse(Conferencia.aceita("{\"text\":\"\"}"));
+    }
+
     @Test public void chamadaDisparaUmaVezEQuaseChamadaNao() throws Exception {
         for (String nome : new String[] {"exemplo_chamada.wav", "exemplo_quase.wav"}) {
             short[] s = som(nome);

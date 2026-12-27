@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<br.quantum.assistente.TelaReservada xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,23 +9,41 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="8dp">
+        android:paddingStart="20dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="6dp">
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/canto"
+            android:clipToOutline="true"
+            android:importantForAccessibility="no"
+            android:src="@drawable/livro" />
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:accessibilityHeading="true"
+            android:letterSpacing="0.06"
             android:text="QUANTUM"
             android:textColor="@color/texto"
-            android:textSize="22sp"
+            android:textSize="19sp"
             android:textStyle="bold" />
+        <Button
+            android:id="@+id/voltarInicio"
+            style="@style/BotaoLeve"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Início"
+            android:visibility="gone" />
         <Button
             android:id="@+id/ajustes"
             style="@style/BotaoLeve"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:text="Ajustes" />
+            android:text="Mais" />
     </LinearLayout>
 
     <ScrollView
@@ -33,14 +51,41 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-        <LinearLayout
-            android:id="@+id/conversa"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:orientation="vertical"
-            android:padding="16dp" />
+            android:layout_height="wrap_content">
+            <LinearLayout
+                android:id="@+id/inicio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp" />
+            <LinearLayout
+                android:id="@+id/conversa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone" />
+        </FrameLayout>
     </ScrollView>
+
+    <HorizontalScrollView
+        android:id="@+id/dicasRolagem"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+        <LinearLayout
+            android:id="@+id/dicas"
+            android:layout_width="wrap_content"
+            android:orientation="horizontal"
+            android:layout_height="wrap_content" />
+    </HorizontalScrollView>
 
     <LinearLayout
         android:id="@+id/cartao"
@@ -51,8 +96,17 @@
         android:layout_marginEnd="12dp"
         android:background="@drawable/cartao"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="18dp"
         android:visibility="gone">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:paddingBottom="6dp"
+            android:text="Posso fazer isto?"
+            android:textColor="@color/tinta"
+            android:textSize="15sp"
+            android:textStyle="bold" />
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -67,13 +121,14 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="end">
+            android:gravity="end"
+            android:paddingTop="10dp">
             <Button
                 android:id="@+id/cancelar"
-            style="@style/BotaoLeve"
+                style="@style/BotaoLeve"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Cancelar" />
+                android:text="Agora não" />
             <Button
                 android:id="@+id/fazer" style="@style/Botao"
                 android:layout_width="wrap_content"
@@ -87,29 +142,43 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:padding="8dp">
-        <Button
-            android:id="@+id/falar" style="@style/BotaoLeve"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Falar" />
+        android:padding="12dp">
         <EditText
             android:id="@+id/entrada"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="@color/texto"
-            android:hint="Peça ou pergunte"
+            android:background="@drawable/campo"
+            android:hint="@string/escreva"
             android:imeOptions="actionSend|flagNoPersonalizedLearning"
             android:importantForAutofill="no"
             android:inputType="textCapSentences|textMultiLine"
             android:maxLength="2000"
             android:maxLines="5"
-            android:minHeight="48dp" />
+            android:minHeight="52dp"
+            android:paddingStart="18dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="10dp"
+            android:textColor="@color/texto"
+            android:textSize="17sp" />
         <Button
-            android:id="@+id/enviar" style="@style/Botao"
+            android:id="@+id/falar"
+            style="@style/Botao"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Enviar" />
+            android:layout_height="52dp"
+            android:layout_marginStart="10dp"
+            android:drawableStart="@drawable/ic_microfone"
+            android:drawablePadding="6dp"
+            android:paddingStart="16dp"
+            android:text="Falar" />
+        <Button
+            android:id="@+id/enviar"
+            style="@style/Botao"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginStart="10dp"
+            android:text="Enviar"
+            android:visibility="gone" />
     </LinearLayout>
-</LinearLayout>
+</br.quantum.assistente.TelaReservada>

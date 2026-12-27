@@ -9,6 +9,7 @@ As regras continuam em `CLAUDE.md`, `AGENTS.md` e `PROJETO.md`; as da TEIA, em `
 | **TEIA** (modelo de linguagem) | `teia/` | em `teia/`: `python -m unittest` |
 | **App** (Universidade e Idiomas) | `universidade/` | em `universidade/`: `npm test` |
 | Plano Mestre v6 | `docs/plano/` | – |
+| [Visão e nomes do projeto](docs/plano/VISAO-QUANTUM.md) · [Plano de estudo de 12 semanas](docs/plano/PLANO-12-SEMANAS.md) | `docs/plano/` | – |
 | **Estado atual** (comece aqui ao retomar) | `docs/estado/CONTEXTO_ATIVO.md` e `ESTADO_ATUAL.json` | `tests/test_estado_atual.py` |
 
 ## O que fica separado, e por quê

@@ -3,10 +3,13 @@ import json
 import unicodedata
 import re
 import shutil
+from dataclasses import replace
 from datetime import datetime
 from urllib.parse import urlsplit
 
-from comandos import COMANDOS, sem_acentos, sugerir_comando, texto_ajuda
+from comandos import (
+    COMANDOS, FICHAS, conferir_registro, riscos_das_fichas, sem_acentos, sugerir_comando, texto_ajuda,
+)
 from proposta_comando import PropostaComando, identificar_proposta
 from teia_sugestao import Sugestor
 from planejador import (
@@ -157,6 +160,7 @@ from autorizacao import (
     MAX_ARGUMENTO_EXTERNA,
     REGISTRO_FERRAMENTAS,
     RISCO_LEITURA_EXTERNA,
+    RISCO_REVERSIVEL,
     TAMANHO_CODIGO_CURTO,
     montar_registro,
 )
@@ -1400,13 +1404,26 @@ def registro_leituras_externas(nucleo):
 CANCELA_SINTESE = "\nSíntese cancelada; nada foi enviado.\n"
 
 
+# T29. Só aqui, onde o núcleo já liga a ferramenta de notas, a ficha recebe
+# o nome interno. O menu e o planejador não importam o módulo de notas.
+FICHAS_NUCLEO = tuple(
+    replace(ficha, acoes=((notas.NOME_FERRAMENTA, RISCO_REVERSIVEL),))
+    if ficha.comando == "criar nota <nome>" else ficha
+    for ficha in FICHAS
+)
+RISCOS_POR_ACAO = riscos_das_fichas(FICHAS_NUCLEO)
+
+
 def _montar_porta(registro, ler_terminal, arquivo_auditoria, escrever_portao=None, origem_resposta="terminal",
-                  ao_interromper=None):
+                  ao_interromper=None, *, riscos_esperados=None):
     """02.2f (D8): a porta de ação do QUANTUM é a do guardião, sem plano B.
 
     As aprovações acontecem no terminal do guardião (`python iniciar_guardiao.py`); sem ele, tudo que pede
     aprovação é recusado (leituras locais sem pergunta seguem). Só a suíte de testes troca a porta
     (`porta_guardiao.PORTA_DOS_TESTES`)."""
+    # A porta também aceita registros parciais. O núcleo exige a lista completa.
+    if riscos_esperados is not None:
+        conferir_registro(registro, riscos_esperados)
     fabrica = porta_guardiao.PORTA_DOS_TESTES
     if fabrica is not None:
         opcoes = {"escrever": escrever_portao} if escrever_portao else {}
@@ -1566,6 +1583,7 @@ class Nucleo:
             agente_tarefa = AgenteTarefa(agente_tela)
             # 02.2f: a cognição só fala com o portão pela porta de ação, que é a do guardião (D8).
             portao = _montar_porta(
+                riscos_esperados=RISCOS_POR_ACAO,
                 # Item 11b2 (A4): `montar_registro` recusa nome repetido (juntar
                 # dicionários com `**` trocava a ferramenta anterior em silêncio).
                 registro=montar_registro(

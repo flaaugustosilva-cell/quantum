@@ -1,0 +1,11 @@
+Claude, assuma a rodada 004 do QUANTUM. Use o modelo mais capaz disponível e esforço máximo. Diga o que consegue confirmar. Faça a auditoria das atualizações e entregue uma grande atualização neste chat.
+
+No privado flaaugustosilva-cell/quantum, confira Git, PRs e CI. A 001 é o PR 43 (e2f5122), a 002 é o PR 44 (150c6bd) e a 003 é codex/rodada-003-ficha sobre a 002. Confira o commit final no PR. Se a 003 estiver em revisão, leia o ramo, crie seu próprio claude/ na ponta conferida e abra rascunho contra ele. Se integrada, parta da main atualizada. Siga docs/regras/rodadas.md para dependências. Não escreva no ramo do Codex.
+
+Leia AGENTS.md, CLAUDE.md, PROJETO.md, BACKLOG.md, docs/regras/rodadas.md, os dois arquivos de docs/estado/ e o relatório e prompt em docs/rodadas/003-codex/. Preserve QUANTUM 1.1, TEIA 1.0, Universidade 1.0 e marcos de pesquisa como base.
+
+Audite só 150c6bd até a ponta da 003 e a 004 contra sua base, incluindo impactos diretos. Confira as fichas em botoes_janela.py, projeções em comandos.py, menu, ajuda, planejador, registro real e recusa em main._montar_porta. Revise a governança da 003 com Opus se disponível e identifique o revisor efetivo. Revalide tests.test_fichas, as transcrições 02.1 e 5c, o registro e as confirmações. Não regrave provas.
+
+Confira medições disponíveis da 1. A 7 exige sim explícito do Flavio. Sem ele, priorize a parte liberada da 8, proposta de pesquisa para fatos atuais. Fixe casos e critérios antes de implementar. Teste com perguntas fictícias, controles negativos e dados sensíveis. Sem envio automático, sem ligar o planejador por padrão e sem declarar a meta de 90% em duas rodadas antes das medições do Flavio. Comando novo só depois de integrar a 5a.
+
+Custo zero. Respeite lista de parada, manifesto, revisão independente e frase pessoal. Não leia nem liste dados/, biblioteca/, notas/, dados_guardiao/ ou .env. Não rode modelos, medições nem serviços reais. Não ligue a digital, publique ou junte. Rode R1–R5 e suítes, distinguindo falhas e pulados. Confira o CI do commit, a intermitência da ponte e as pendências de Windows, guardião isolado e Android. Atualize histórico, backlog e estado. Entregue docs/rodadas/004-claude/RELATORIO.md e PROMPT-CODEX.md no PR e no chat, passando ao Codex a auditoria e a grande atualização da 005.

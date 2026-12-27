@@ -61,7 +61,7 @@ import unicodedata
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from comandos import sem_acentos
+from comandos import ENTRADAS_PLANO, Ferramenta, sem_acentos
 from limpeza_texto import caractere_perigoso, limpar_linha
 
 MAX_PEDIDO = 600
@@ -208,111 +208,7 @@ def pedido_pede_sintese(pedido):
     return bool(_PEDE_SINTESE.search(limpo))
 
 
-@dataclass(frozen=True)
-class Ferramenta:
-    """Uma ferramenta que o plano pode pedir.
-
-    `argumentos`: pares (nome, limite de caracteres) obrigatórios.
-    `argumentos_opcionais`: pares (nome, limite de caracteres) opcionais.
-    `nivel` 1 = roda no computador, sem rede; nível 2 = sai do computador (pede s/n).
-    """
-
-    nome: str
-    descricao: str
-    argumentos: tuple = ()
-    argumentos_opcionais: tuple = ()
-    nivel: int = 1
-    destino: str = ""
-
-
-CATALOGO = MappingProxyType({
-    ferramenta.nome: ferramenta
-    for ferramenta in (
-        Ferramenta(
-            "calculadora",
-            "faz uma conta; args: expressao (só números e + - * / ** e parênteses)",
-            (("expressao", 100),),
-        ),
-        Ferramenta("sistema", "mostra CPU, RAM, disco e processos deste computador"),
-        Ferramenta("status", "mostra o provedor e o modelo de IA ativos"),
-        Ferramenta("provedores", "lista os provedores de IA disponíveis"),
-        Ferramenta("fatos", "mostra os fatos que o QUANTUM salvou sobre o usuário"),
-        Ferramenta(
-            "buscar_experiencia",
-            "busca nas experiências locais já registradas; args: termo",
-            (("termo", 120),),
-        ),
-        Ferramenta(
-            "biblioteca",
-            "mostra os arquivos da pasta biblioteca ou lê um arquivo; "
-            "args: arquivo (opcional, só se pedir para abrir um arquivo específico; sem args para listar)",
-            argumentos_opcionais=(("arquivo", 120),),
-        ),
-        Ferramenta(
-            "auditar_codigo",
-            "audita as regras de segurança do próprio código do QUANTUM",
-        ),
-        Ferramenta(
-            "fontes",
-            "mostra as pesquisas web guardadas nesta sessão",
-        ),
-        Ferramenta(
-            "pesquisar",
-            "pesquisa na web; args: consulta",
-            (("consulta", 200),),
-            nivel=2,
-            destino="web",
-        ),
-        Ferramenta(
-            "wikipedia",
-            "consulta a Wikipédia em português; args: termo",
-            (("termo", 120),),
-            nivel=2,
-            destino="Wikipédia",
-        ),
-        Ferramenta(
-            "artigos",
-            "busca artigos científicos; args: termo",
-            (("termo", 120),),
-            nivel=2,
-            destino="OpenAlex",
-        ),
-        Ferramenta(
-            "ler",
-            "lê uma página da internet; args: link (tem de estar escrito no pedido)",
-            (("link", 500),),
-            nivel=2,
-            destino="Jina Reader",
-        ),
-        Ferramenta(
-            "cve",
-            "consulta uma vulnerabilidade no NVD; args: codigo (CVE-AAAA-NNNN, "
-            "tem de estar escrito no pedido)",
-            (("codigo", 20),),
-            nivel=2,
-            destino="NVD",
-        ),
-        Ferramenta(
-            "analisar",
-            "analisa no modelo local a fonte mostrada pelo passo anterior "
-            "(só depois de pesquisar, wikipedia ou biblioteca com arquivo, e só no fim)",
-        ),
-        Ferramenta(
-            "analisar_nuvem",
-            "analisa no Ollama Cloud a fonte mostrada pelo passo anterior; sem args "
-            "(só no fim, depois de pesquisar ou wikipedia, e só se o usuário pedir a nuvem)",
-            nivel=2,
-            destino="Ollama Cloud",
-        ),
-        Ferramenta(
-            "sintetizar",
-            "síntese em cenários das pesquisas deste plano, no Ollama Cloud; "
-            "sem args (só no fim, depois de 2 ou 3 pesquisar)",
-            nivel=2,
-            destino="Ollama Cloud",
-        ),
-    )
-})
+CATALOGO = MappingProxyType({f.nome: f for f in ENTRADAS_PLANO})
 
 # Ferramenta que fica fora da conta de `MAX_PASSOS_REDE` (D3): no máximo uma,
 # sempre no fim, com a frase de confirmação do portão a cada envio.

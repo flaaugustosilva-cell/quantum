@@ -8,7 +8,8 @@ Estes arquivos decidem o que o QUANTUM pode fazer. **Nenhuma tarefa de
 auto-aprimoramento pode alterá-los.** Só mudam por tarefa pedida pelo
 Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 
-- `main.py` (inclui a seleção dos comandos digitados antes da conversa), `comandos.py` (catálogo e ajuda),
+- `main.py` (inclui a seleção dos comandos digitados antes da conversa), `comandos.py` (ajuda, catálogo do planejamento e conferência dos nomes e riscos do portão),
+  `tests/test_fichas.py` (referência da 002),
   `tests/test_comandos_diretos.py` e `tests/test_rodadas.py` (passagem e alternância);
 - o caminho do modelo (prioridade 5c, rodada 002; antes eram trechos do `main.py`): `caminho_modelo.py` (escolha da
   rota, subida automática, plano B, verificação cruzada, apresentação e gravação da resposta), `contexto_modelo.py`
@@ -104,7 +105,7 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `registro_notas` do portão e a tradução de erro no `_comando_desfazer`) seguem a mesma regra de revisão. Ampliar a pasta, o
   tamanho, a origem do texto ou o que o `desfazer` apaga é ampliar o que o QUANTUM pode alterar;
 - `janela.py` e `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py` (T30 fase 2: a janela passou a ser uma fonte de aprovação; a janela de autorização, os identificadores, o prazo, o Parar e o fechar, o roteamento e a prova de que o `autorizacao.py` não mudou). Os trechos do `main.py` que a ligam (`ler_confirmacao_portao` e o `escrever=` do portão, escolhido por `getattr(canal, "escrever_aprovacao", None)` no `Nucleo.__init__`) seguem a mesma regra de revisão. Ampliar o que o campo de conversa pode responder, tirar o prazo ou criar um botão que aprova é enfraquecer o portão;
-- `botoes_janela.py` e `tests/test_botoes_janela.py` (menu e respostas por botão da janela: que comandos um clique roda, quais pedem um segundo clique e a que perguntas da conversa um botão responde; dar botão a uma pergunta do portão é enfraquecer o portão);
+- `botoes_janela.py` e `tests/test_botoes_janela.py` (fichas de ferramenta, menu e respostas por botão da janela: que comandos um clique roda, quais pedem um segundo clique e a que perguntas da conversa um botão responde; dar botão a uma pergunta do portão é enfraquecer o portão);
 - `sugestao_frase.py` e `tests/test_c4_sugestao_frase.py` (C4: o prompt fixo, as listas `PERMITIDOS` e `PROIBIDOS` de comandos e as regras V1 a V8 que barram a sugestão do modelo; o trecho do `main.py` que liga `melhorar frase` (`pedido_sugestao`) segue a mesma regra de revisão: é ali que o texto digitado ou a sugestão poderiam ser desviados para a memória, o planejador, os registros ou a nuvem, ou que a sugestão poderia ser executada);
 - `triagem_link.py` e `tests/test_t31_triagem_link.py`, `tests/test_t31_triagem_golden.py` (T31: as regras fixas de alerta de link
   e a tabela golden de 30 links perigosos e 15 legítimos, fixada antes do código). Os trechos do `main.py` que a ligam

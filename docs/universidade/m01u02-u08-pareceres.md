@@ -103,3 +103,15 @@ As distâncias de Manaus (cerca de 1.700 km até Caracas e 1.900 km até Brasíl
   por outro grupo, conduzida pelo mesmo pesquisador do estudo original e analisada pelo grupo que encomendou.
 - **Fontes incluídas** em "Para consultar". Isso substitui a nota da U04.11 na seção 7. Consulta parcial (V2), em 22 e 25/12/2026.
 - O extra continua opcional, sem o aceite do Flavio e sem revisão de especialista em física.
+
+## 9. Fontes do Gemini para as unidades 5 a 8 (27/12/2026)
+
+Conferência completa, com licenças: `/mnt/project-files/gemini/fontes-modulo1-u05-u08-conferidas-2026-12-27.md`. Nenhum erro de fato nas aulas. Cinco ajustes, sem o aceite do Flavio:
+
+| Unidade | Mudança | Fonte |
+|---|---|---|
+| U05 | Texto opcional em português sobre grupo controle, antes do texto em inglês sobre Lind | [Pesquisa FAPESP, 2026](https://revistapesquisa.fapesp.br/as-origens-e-a-logica-do-grupo-controle/) |
+| U07 | A linha do tempo ganhou as técnicas africanas de mineração em Minas Gerais | [Silva e Dias, 2020](https://educa.fcc.org.br/scielo.php?script=sci_arttext&pid=S1981-04312020000100122), que citam Paiva (2002). O texto de Paiva não foi aberto |
+| U08 | Novo "Para consultar" sobre revisão por pares, separado do outro sentido de "revisão" | [Jornal da USP, 2017](https://jornal.usp.br/artigos/o-processo-de-validacao-do-conhecimento-cientifico/) e [Saber Ciência](https://saberciencia.tecnico.ulisboa.pt/aulas/pdfs/ciencia-em-acao-16.pdf) |
+| U08 | Texto opcional sobre repetir estudos agora em português | [Pesquisa FAPESP, 2018](https://revistapesquisa.fapesp.br/para-prevenir-novas-crises/) |
+| U08 | Holmes: palestra em 1928 e texto completo em 1931 | [Sociedade Geológica de Glasgow](https://geologyglasgow.org.uk/?p=1094) |

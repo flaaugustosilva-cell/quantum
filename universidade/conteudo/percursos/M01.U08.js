@@ -532,9 +532,20 @@
      "titulo": "Mais a fundo: do fundo do mar à aceitação",
      "texto": [
       "Wegener usou o encaixe das costas, rochas parecidas no Brasil e na África, sinais de gelo antigo e fósseis como o do Mesosaurus, um réptil achado dos dois lados do Atlântico.",
-      "Por volta de 1930, Arthur Holmes propôs que o calor move lentamente o interior da Terra. Poucos aceitaram na época. Em 1962, Harry Hess propôs que o fundo do oceano se abre e cresce.",
+      "Em 1928, numa palestra, Arthur Holmes propôs que o calor move lentamente o interior da Terra. O texto completo saiu em 1931. Poucos aceitaram na época. Em 1962, Harry Hess propôs que o fundo do oceano se abre e cresce.",
       "Em 1963, Vine e Matthews mostraram que as faixas magnéticas do fundo do mar combinavam com essa ideia. No fim da década, a maioria já aceitava as placas.",
       "Repare: a ideia aceita não é igual à de Wegener. São placas que se movem, e não só continentes deslizando."
+     ]
+    },
+    {
+     "id": "pares",
+     "titulo": "Mais a fundo: a revisão por pares",
+     "texto": [
+      "Antes de publicar um estudo, muitas revistas pedem que outros especialistas da área o leiam. Isso é a **revisão por pares**.",
+      "Eles podem achar erros, pedir mudanças ou recomendar que o estudo não saia.",
+      "Mas ela não garante que o estudo está certo. Quem revisa pode não ver um erro. Em geral, também não refaz o estudo.",
+      "Depois de publicado, outros ainda podem conferir, criticar e repetir.",
+      "Cuidado com a palavra: na parte 2, revisão era mudar de ideia com razões. Aqui, é a leitura feita por outros especialistas."
      ]
     },
     {
@@ -782,19 +793,19 @@
      "trecho": "A parte sobre a deriva continental."
     },
     {
-     "funcao": "Resumo em inglês sobre a repetição dos 100 estudos.",
+     "funcao": "Reportagem em português sobre estudos que ninguém consegue repetir e o que fazer.",
      "minutos": "6",
-     "extensao": "Conferência de 24/12/2026: números, ressalvas e causas possíveis.",
+     "extensao": "Conferência de 27/12/2026: data, números, causas e propostas.",
      "roteiro": {
       "antes": "De 100 estudos repetidos, quantos você espera que deem certo?",
       "durante": "Procure as razões para uma repetição falhar.",
       "depois": "O que você diria a quem conclui que \"psicologia é mentira\"?"
      },
      "tipo": "Artigo",
-     "titulo": "What happened when psychologists tried to replicate 100 previously published findings?",
-     "autoria": "Christian Jarrett (British Psychological Society)",
-     "ano": "2015",
-     "link": "https://bps.org.uk/research-digest/what-happened-when-psychologists-tried-replicate-100-previously-published-findings",
+     "titulo": "Para prevenir novas crises",
+     "autoria": "Pesquisa FAPESP",
+     "ano": "2018",
+     "link": "https://revistapesquisa.fapesp.br/para-prevenir-novas-crises/",
      "acesso": "Acesso livre",
      "verificacao": "V2",
      "opcional": true

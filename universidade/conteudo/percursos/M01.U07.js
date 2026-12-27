@@ -477,7 +477,7 @@
      "id": "linha",
      "titulo": "Mais a fundo: uma linha do tempo",
      "texto": [
-      "Uma linha do tempo escolhe o que mostrar. Esta deixou de fora a África, a maior parte da América e muitos nomes de mulheres. Que linha você acrescentaria?"
+      "Uma linha do tempo escolhe o que mostrar. Esta ainda mostra pouco da África, da América e das mulheres. Que linha você acrescentaria?"
      ],
      "tabela": {
       "cab": [
@@ -520,6 +520,10 @@
        [
         "1610",
         "Galileu publica observações com o telescópio"
+       ],
+       [
+        "Século XVIII",
+        "Em Minas Gerais, africanos e africanas escravizados usam técnicas próprias para achar e separar o ouro"
        ],
        [
         "1976",

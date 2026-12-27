@@ -764,6 +764,24 @@
      "trecho": "A parte sobre como obter conhecimento confiável."
     },
     {
+     "funcao": "Reportagem em português sobre por que comparar e sortear em testes de remédios.",
+     "minutos": "15",
+     "extensao": "Conferência de 27/12/2026: data, autoras, sorteio e grupo controle.",
+     "roteiro": {
+      "antes": "Se todos os doentes tomam o remédio e melhoram, o que ainda falta saber?",
+      "durante": "Procure as outras razões que podem explicar uma melhora.",
+      "depois": "O que o sorteio resolve, e o que ele não garante?"
+     },
+     "tipo": "Artigo",
+     "titulo": "As origens e a lógica do grupo controle",
+     "autoria": "Letícia Naísa e Sofia Moutinho (Pesquisa FAPESP)",
+     "ano": "2026",
+     "link": "https://revistapesquisa.fapesp.br/as-origens-e-a-logica-do-grupo-controle/",
+     "acesso": "Acesso livre",
+     "verificacao": "V2",
+     "opcional": true
+    },
+    {
      "funcao": "A história do teste de Lind, em inglês.",
      "minutos": "12",
      "extensao": "Conferência de 24/12/2026: número de marinheiros, grupos, resultado e limites do relato.",

@@ -1,12 +1,17 @@
-﻿# Um ícone só para o QUANTUM no Windows. Este script só cria e desfaz atalhos; quem abre o App, o sistema e o
-# guardião é ferramentas\abrir-tudo.cmd.
+﻿# Um ícone só para o QUANTUM no Windows. Este script cria e desfaz atalhos e confere ou mostra a janela do QUANTUM;
+# quem abre os programas é ferramentas\abrir-tudo.cmd.
 #   powershell -ExecutionPolicy Bypass -File ferramentas\icone-unico.ps1 -Instalar   (cria o ícone e guarda os antigos)
 #   ... -Desfazer   (tira o ícone único e devolve os antigos)
-#   ... -Estado     (usado pelo abrir-tudo.cmd: código 10 nada aberto, 11 sistema, 12 guardião, 13 os dois)
+#   ... -Estado     (usado pelo abrir-tudo.cmd: código 10 nada aberto, 11 sistema, 12 guardião, 13 os dois,
+#                   20 a pergunta da senha do guardião já está na tela)
+#   ... -Esperar    (usado pelo abrir-tudo.cmd: até 15 s para o guardião ficar pronto depois da senha)
+#   ... -Mostrar    (usado pelo abrir-tudo.cmd: traz para a frente a janela do QUANTUM que já está aberta)
+#   ... -Guardiao   (atalho "QUANTUM Guardião" do menu Iniciar: mostra o painel do guardião, com PARAR TUDO. Não passa pelo QUANTUM:
+#                   funciona com ele travado. Só mostra a janela; quem autoriza ou para é o clique do Flavio nela)
 # Não pede administrador. Nada é apagado: os atalhos antigos vão para %LOCALAPPDATA%\QUANTUM\atalhos-antigos.
 # O guardião continua na conta e na janela dele, com a senha digitada pelo Flavio. A senha nunca é guardada aqui.
 param(
-    [switch]$Instalar, [switch]$Desfazer, [switch]$Estado,
+    [switch]$Instalar, [switch]$Desfazer, [switch]$Estado, [switch]$Mostrar, [switch]$Guardiao, [switch]$Esperar,
     # As pastas só mudam nos testes.
     [string]$Desktop = [Environment]::GetFolderPath('Desktop'),
     [string]$Inicializar = [Environment]::GetFolderPath('Startup'),
@@ -17,6 +22,8 @@ $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 $abrir = Join-Path $PSScriptRoot 'abrir-tudo.cmd'
 $appGuardado = Join-Path $Guardados 'app.lnk'     # o abrir-tudo.cmd procura este nome
+$nomeEstudar = 'QUANTUM Estudar.lnk'
+$nomeGuardiao = 'QUANTUM Guardião.lnk'
 $canal = 'quantum-guardiao-isolado'     # o mesmo nome de guardiao/servidor.py
 $shell = New-Object -ComObject WScript.Shell
 $lugares = @(@{ Nome = 'desktop'; Pasta = $Desktop }, @{ Nome = 'inicializar'; Pasta = $Inicializar })
@@ -58,6 +65,31 @@ function Test-GuardiaoAberto {
     try { @(Get-ChildItem -LiteralPath '\\.\pipe\' | ForEach-Object { $_.Name }) -contains $canal } catch { $false }
 }
 
+function Show-Janela([string]$classe, [string]$titulo, [string]$falta) {
+    # Só uma destas duas, por classe e título exatos: a principal do QUANTUM ou o painel do guardião. Nunca a de autorização do QUANTUM.
+    Add-Type -Namespace Quantum -Name Janela -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowW(string classe, string titulo);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr janela);
+[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr janela);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr janela, int modo);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr janela);
+'@
+    $j = [IntPtr]::Zero
+    for ($n = 0; $n -lt 20 -and $j -eq [IntPtr]::Zero; $n++) {     # pode ainda estar abrindo
+        if ($n) { Start-Sleep -Milliseconds 250 }
+        $j = [Quantum.Janela]::FindWindowW($classe, $titulo)
+    }
+    if ($j -eq [IntPtr]::Zero) {
+        [void]$shell.Popup($falta, 15, 'QUANTUM: aviso', 64)
+        return
+    }
+    if ([Quantum.Janela]::IsIconic($j) -or -not [Quantum.Janela]::IsWindowVisible($j)) { [void][Quantum.Janela]::ShowWindow($j, 9) }
+    if (-not [Quantum.Janela]::SetForegroundWindow($j)) {     # o Windows negou a frente: minimizar e restaurar a traz
+        [void][Quantum.Janela]::ShowWindow($j, 6)
+        [void][Quantum.Janela]::ShowWindow($j, 9)
+    }
+}
+
 function Install-Icone {
     foreach ($l in $lugares) {
         foreach ($a in @(Get-Atalhos $l.Pasta)) {
@@ -79,13 +111,35 @@ function Install-Icone {
         $novo.WorkingDirectory = $raiz
         $novo.IconLocation = (Join-Path $PSScriptRoot 'quantum.ico') + ',0'
         $novo.WindowStyle = 7
-        $novo.Description = 'QUANTUM: App, sistema e guardião'
+        $novo.Description = 'QUANTUM: abre a janela do QUANTUM e, se preciso, o guardião'
         $novo.Save()
     }
     $app = @(@(Get-Atalhos (Join-Path $Guardados 'desktop')) + @(Get-Atalhos $MenuIniciar -Dentro) |
         Where-Object { $_ -and (Test-AtalhoDoApp $_.BaseName (Get-Destino $_.FullName)) })
     if ($app.Count -gt 0) { Copy-Item -LiteralPath $app[0].FullName -Destination $appGuardado -Force }
+    # Atalhos antigos soltos no menu Iniciar. O do App fica onde o navegador o pôs.
+    foreach ($a in @(Get-Atalhos $MenuIniciar)) {
+        $destino = Get-Destino $a.FullName
+        if ((Test-AtalhoAntigo $a.BaseName $destino) -and -not (Test-AtalhoDoApp $a.BaseName $destino)) {
+            Move-SemTrocar $a (Join-Path $Guardados 'menu-iniciar')
+            Write-Host "Guardado: $($a.Name) (menu Iniciar)"
+        }
+    }
+    # O App não abre mais junto: fica a um clique no menu Iniciar.
+    # E o painel do guardião, que fica escondido: PARAR TUDO sem depender da janela do QUANTUM.
+    foreach ($m in @(@($nomeEstudar, 'estudar', 'QUANTUM: abre o App da Universidade'), @($nomeGuardiao, 'guardiao', 'QUANTUM: painel do guardião, com PARAR TUDO'))) {
+        $a = $shell.CreateShortcut((Join-Path $MenuIniciar $m[0]))
+        $a.TargetPath = $abrir
+        $a.Arguments = $m[1]
+        $a.WorkingDirectory = $raiz
+        $a.IconLocation = (Join-Path $PSScriptRoot 'quantum.ico') + ',0'
+        $a.WindowStyle = 7
+        $a.Description = $m[2]
+        $a.Save()
+    }
     Write-Host 'Pronto: um ícone QUANTUM na área de trabalho, e o mesmo ao entrar no Windows.'
+    Write-Host 'Para estudar no App: menu Iniciar, "QUANTUM Estudar".'
+    Write-Host 'Para parar tudo ou ver o guardião: menu Iniciar, "QUANTUM Guardião".'
     Write-Host 'Ícones presos na barra de tarefas não mudam sozinhos: solte os antigos com o botão direito.'
 }
 function Uninstall-Icone {
@@ -94,9 +148,26 @@ function Uninstall-Icone {
         if ((Test-Path -LiteralPath $meu) -and ((Get-Destino $meu) -match 'abrir-tudo\.cmd')) { Remove-Item -LiteralPath $meu }
         foreach ($a in @(Get-Atalhos (Join-Path $Guardados $l.Nome))) { Move-SemTrocar $a $l.Pasta; Write-Host "Devolvido: $($a.Name)" }
     }
+    foreach ($nome in $nomeEstudar, $nomeGuardiao) {
+        $a = Join-Path $MenuIniciar $nome
+        if ((Test-Path -LiteralPath $a) -and ((Get-Destino $a) -match 'abrir-tudo\.cmd')) { Remove-Item -LiteralPath $a }
+    }
+    foreach ($a in @(Get-Atalhos (Join-Path $Guardados 'menu-iniciar'))) { Move-SemTrocar $a $MenuIniciar; Write-Host "Devolvido: $($a.Name)" }
     if (Test-Path -LiteralPath $appGuardado) { Remove-Item -LiteralPath $appGuardado }     # é só uma cópia
     Write-Host 'Pronto: os ícones antigos voltaram.'
 }
 if ($Instalar) { Install-Icone } elseif ($Desfazer) { Uninstall-Icone } elseif ($Estado) {
+    # Duas perguntas de senha ao mesmo tempo fariam a segunda receber teclas da primeira.
+    $trava = $null     # a mesma trava de ferramentas\abrir-guardiao.ps1
+    if ([Threading.Mutex]::TryOpenExisting('Local\quantum-senha-guardiao', [ref]$trava)) {
+        [void]$shell.Popup("A senha do guardião está sendo pedida em outra janela. Procure por ela com Alt+Tab.`n`nPara usar o QUANTUM sem o guardião, clique em Cancelar nela.", 20, 'QUANTUM: aviso', 0x1040)
+        exit 20
+    }
     exit (10 + [int](Test-SistemaAberto) + 2 * [int](Test-GuardiaoAberto))
+} elseif ($Mostrar) {
+    Show-Janela 'TkTopLevel' 'QUANTUM' 'O QUANTUM já está aberto, mas não achei a janela dele. Veja a barra de tarefas.'
+} elseif ($Guardiao) {
+    Show-Janela '#32770' 'QUANTUM: guardião' 'O guardião está fechado: nada pode ser autorizado. Para abri-lo, clique no ícone do QUANTUM.'
+} elseif ($Esperar) {
+    for ($n = 0; $n -lt 60 -and -not (Test-GuardiaoAberto); $n++) { Start-Sleep -Milliseconds 250 }
 } else { Write-Host 'Use -Instalar ou -Desfazer.' }

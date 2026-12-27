@@ -5,9 +5,9 @@
  "substitui": "Estado da rodada 003 preservado em 4129e39.",
  "tarefa": "rodada-004-skills-continuidade",
  "codigo_avaliado": {
-  "ramo": "claude/rodada-004-skills-continuidade",
-  "commit": "4129e393454fec90e7a5e498ba30813b5e2fc530",
-  "nota": "Base conferida da 003, PR 45. Hash final da 004 no PR."
+  "ramo": "claude/rodada-004-janela-unica",
+  "commit": "6b1ebcf654d03a10266a03a5a07df74ff9ae889f",
+  "nota": "Ponta da 004, PR 46. A junção com dc2bf25 está no PR seguinte."
  },
  "main": {
   "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -20,7 +20,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.2"
+   "versao": "1.3"
   },
   "teia": {
    "pasta": "teia/",
@@ -60,28 +60,32 @@
    "rodada_001": "3.877 no Linux com desktop, 3.871 passaram e 6 pulados. 14 testes novos. Sem falhas.",
    "rodada_002": "3.902 no Linux com desktop, 3.896 passaram e 6 pulados. 24 testes novos. Sem falhas.",
    "rodada_003": "3.909 descobertos, 3.903 passaram, 6 pulados, zero falhas e erros. R1–R5 completas sem achados.",
-   "rodada_004": "Windows, Python 3.14.8: 3.938 testes, 10 pulados, sem falhas."
+   "rodada_004": "Windows, Python 3.14.8: 3.938 testes, 10 pulados, sem falhas.",
+   "juncao_janelas": "Windows: 4.011 testes, 10 pulados, sem falhas."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
    "resultado": "505 passaram com GCC e OpenMP",
    "rodada_002": "505 passaram com GCC e OpenMP. Pasta sem mudança.",
    "rodada_003": "505 passaram com GCC e OpenMP.",
-   "rodada_004": "Windows: 505 testes, 6 pulados, 1 falha conhecida (test_salvar_igual, compressão do Python 3.14). Pasta sem mudança."
+   "rodada_004": "Windows: 505 testes, 6 pulados, 1 falha conhecida (test_salvar_igual, compressão do Python 3.14). Pasta sem mudança.",
+   "juncao_janelas": "Windows: 505 testes, 6 pulados, sem falhas."
   },
   "ponte": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
    "resultado": "82 passaram com serviços simulados",
    "rodada_002": "82 passaram com a máquina livre. Um teste (cofre.test.js, dois envios juntos) falha às vezes com a máquina ocupada. Pasta sem mudança.",
    "rodada_003": "82 passaram na execução isolada. Com carga houve falha intermitente em dois envios juntos.",
-   "rodada_004": "Windows: 82 passaram, sozinha."
+   "rodada_004": "Windows: 82 passaram, sozinha.",
+   "juncao_janelas": "Windows: 82 passaram."
   },
   "app": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
    "resultado": "226 passaram no Node e Chromium. Build idêntico, espelho coerente e exportação sem alertas.",
    "rodada_002": "226 passaram. Build idêntico e espelho coerente. Exportação não repetida. Pasta sem mudança.",
    "rodada_003": "226 passaram. Build idêntico, espelho sem problemas, 71 pendências.",
-   "rodada_004": "Windows: 228 passaram. Espelho sem problemas, 71 pendências."
+   "rodada_004": "Windows: 228 passaram. Espelho sem problemas, 71 pendências.",
+   "juncao_janelas": "Windows: 228 passaram."
   },
   "piloto_ondas": {
    "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
@@ -96,18 +100,18 @@
   ]
  },
  "em_andamento": {
-  "ramo": "claude/rodada-004-skills-continuidade",
-  "estado": "Em revisão sobre a 003. Integrar 001, 002, 003 e 004 nessa ordem.",
+  "ramo": "claude/rodada-004-janela-unica",
+  "estado": "Em revisão. Integrar 001, 002, 003, 004 e a junção das janelas, nessa ordem.",
   "frentes": [
    "8, parte simulada: fato atual vira proposta de pesquisa",
    "Janela do PC nova, com abertura antes do núcleo e sugestões",
    "Skills de desenvolvimento para Codex e Claude Code",
-   "Situação da sincronização no App e provas entre dois aparelhos fictícios"
+   "Situação da sincronização no App e provas entre dois aparelhos fictícios",
+   "Janela única instalada (dc2bf25) unida à da 004, com a digital desligada"
   ]
  },
  "so_com_o_flavio": [
   "Validar no PC, conferir o verificador e digitar a frase correspondente ao commit final para integrar.",
-  "Autorizar a junção da janela única instalada (dc2bf25, PR 36) com a da 004, sem ligar a digital.",
   "Medições pendentes no PC, teste de tela e de acessibilidade em aparelhos reais.",
   "Decisões de parada 7, 10, 13, 15 via B, 20, 21 e 22g. Nova versão de pesquisa TEIA e digital também exigem autorização.",
   "Aula de ondas M03.U08, cópia fora do PC, publicação do App, instalação do Android e implantação da ponte."

@@ -50,6 +50,9 @@ class JanelaFalsa:
     def soltar(self):
         self.chamadas.append("soltar")
 
+    def esconder(self):
+        self.chamadas.append("esconder")
+
     def medidas(self):
         return self._medidas
 
@@ -399,9 +402,167 @@ class TestLaco(Base):
             self.t.laco()
         self.assertEqual(self.resposta(), "")
 
+    def test_o_x_recusa_e_minimiza_sem_fechar_o_guardiao(self):
+        self.montar()
+        self.perguntar(SN)
+        self.janela.eventos = [("esconder", 0, 0, ""), ("tique", 0, 0, ""), ("esconder", 0, 0, ""), ("tique", 0, 0, "")]
+        self.t.laco()
+        self.assertEqual(self.resposta(), "nao")
+        self.assertEqual(self.janela.chamadas.count("esconder"), 2)
+        self.assertEqual(self.janela.eventos, [])                # o laço seguiu até a janela deixar de existir
+
     def test_fechar_guardiao(self):
         self.montar()
         self.assertFalse(self.clicar("sair"))
+
+
+class TestCelularPrimeiro(Base):
+    """22l: com o pedido no celular, a janela do PC só aparece se o Flavio pedir."""
+
+    def montar_com(self, levado):
+        self.montar()
+        self.t.celular = mock.Mock(levado=levado)
+        self.perguntar(SN)
+        self.assertTrue(self.t._pergunta.oferecida or self.esperar_oferta())
+        self.t._atualizar()
+
+    def esperar_oferta(self):
+        fim = time.monotonic() + 5
+        while not self.t._pergunta.oferecida and time.monotonic() < fim:
+            time.sleep(0.005)
+        return self.t._pergunta.oferecida
+
+    def test_so_aparece_quando_ele_pede_e_some_ao_responder(self):
+        self.montar_com(True)
+        self.assertNotIn("chamar", self.janela.chamadas)
+        self.t.mostrar()
+        self.assertEqual(self.t._pergunta.resposta, "")          # aparecer não responde
+        self.t._atualizar()
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas.count("chamar"), 1)
+        self.sem_resposta()
+        self.t.mostrar()                                         # repetido na hora: ignorado
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas.count("chamar"), 1)
+        self.agora += 2
+        self.t.mostrar()                                         # minimizou e clicou de novo
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas.count("chamar"), 2)
+        self.passar(2)
+        self.clicar("autorizar")
+        self.assertEqual(self.resposta(), "s")
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas[-1], "soltar")
+
+    def test_pedido_que_nao_foi_ao_celular_aparece_logo(self):
+        self.montar_com(False)
+        self.assertEqual(self.janela.chamadas.count("chamar"), 1)
+
+    def test_celular_que_deixou_de_valer_traz_a_janela(self):
+        self.montar_com(True)
+        self.t.celular.levado = False
+        self.t._atualizar()
+        self.assertIn("chamar", self.janela.chamadas)
+
+    def test_mostrar_sem_pedido_nao_faz_nada(self):
+        self.montar()
+        self.t.celular = mock.Mock(levado=True)
+        self.t.mostrar()
+        self.t._atualizar()
+        self.assertNotIn("chamar", self.janela.chamadas)
+        self.perguntar(SN)                                       # nem vale para o pedido seguinte
+        self.t._atualizar()
+        self.assertNotIn("chamar", self.janela.chamadas)
+
+    def test_mostrada_continua_exigindo_o_mouse_de_verdade(self):
+        self.montar_com(True)
+        self.t.mostrar()
+        self.passar(2)
+        self.clicar("autorizar", desce="programa", sobe="programa")
+        self.sem_resposta()
+
+    def test_escondida_nao_autoriza_e_a_espera_comeca_so_ao_aparecer(self):
+        self.montar_com(True)
+        self.janela.coberta = True                               # escondida, nenhum ponto está descoberto
+        self.passar(30)
+        self.clicar("autorizar")
+        self.sem_resposta()
+        self.t.mostrar()
+        self.janela.coberta = False
+        self.clicar("autorizar")                                 # acabou de aparecer: os 30 s escondida não contam
+        self.sem_resposta()
+        self.passar(2)
+        self.clicar("autorizar")
+        self.assertEqual(self.resposta(), "s")
+
+    def test_pedido_seguinte_no_celular_esconde_a_janela_do_anterior(self):
+        self.montar_com(True)
+        self.t.mostrar()
+        self.t._atualizar()
+        self.t._entregar(self.t._pergunta, "nao")
+        self.fio.join(5)
+        self.perguntar(SN)                                       # sem a tela passar por "parado"
+        self.assertEqual(self.janela.chamadas, ["abrir", "chamar", "soltar"])
+        self.sem_resposta()
+
+    def test_aviso_importante_traz_a_janela_depois_do_pedido(self):
+        self.montar_com(True)
+        self.t.chamar_atencao()                                  # pode vir de outro fio: só deixa o sinal
+        self.t._atualizar()
+        self.assertNotIn("chamar", self.janela.chamadas)
+        self.t._entregar(self.t._pergunta, "nao")
+        self.fio.join(5)
+        self.t._atualizar()
+        self.t._atualizar()
+        self.assertEqual(self.janela.chamadas[-2:], ["soltar", "chamar"])
+
+
+class TestUltimoAviso(Base):
+    def avisar(self, eventos):
+        self.montar()
+        with mock.patch("builtins.print"):
+            self.janela.eventos = eventos
+            horas = iter(range(1000, 9000))
+            self.t._relogio = lambda: next(horas)
+            self.t.avisar_e_sair("deu erro")
+
+    def test_fica_na_janela_ate_fechar_e_nao_autoriza(self):
+        self.avisar([("tique", 0, 0, ""), ("roda", 0, 1, "mao"), ("desce", 1, 1, "mao")])
+        self.assertIn("chamar", self.janela.chamadas)
+        self.assertEqual([b.acao for b, _r in self.janela.desenho.botoes], ["sair"])
+        self.assertIn("deu erro", self.janela.desenho.linhas)
+        self.assertEqual(self.janela.eventos, [])
+
+    def test_aparece_por_ultimo_mesmo_com_um_pedido_que_acabou_de_sair(self):
+        self.montar()
+        cancelado = self.perguntar(SN)
+        cancelado.set()
+        self.fio.join(5)
+        with mock.patch("builtins.print"):
+            self.janela.eventos = [("fechou", 0, 0, "")]         # X que já estava na fila
+            horas = iter([100.0] * 12 + list(range(200, 9000)))
+            self.t._relogio = lambda: next(horas)
+            self.t.avisar_e_sair("deu erro")
+        self.assertEqual([c for c in self.janela.chamadas if c in ("soltar", "chamar")][-2:], ["soltar", "chamar"])
+
+    def test_botao_fechar(self):
+        self.montar()
+        self.t._fim = "x"
+        self.t._atualizar()
+        x, y = self.meio("sair")
+        self.t._fim = None
+        self.janela.eventos = [("tique", 0, 0, ""), ("desce", x, y, "mao"), ("sobe", x, y, "mao"), ("tique", 0, 0, "")]
+        with mock.patch("builtins.print"):
+            self.t.avisar_e_sair("deu erro")
+        self.assertEqual(len(self.janela.eventos), 1)            # saiu no clique, sem esperar o resto
+
+    def test_janela_que_ja_nao_existe_nao_prende_o_programa(self):
+        self.montar()
+        self.janela.medidas = mock.Mock(side_effect=B.ErroJanela("GetClientRect"))
+        self.janela.esperar = mock.Mock(side_effect=AssertionError("esperou por uma janela que não existe"))
+        with mock.patch("builtins.print"):
+            self.t.avisar_e_sair("deu erro")
+        self.janela.esperar.assert_not_called()
 
 
 class TestComandos(Base):
@@ -518,11 +679,49 @@ class TestInicio(unittest.TestCase):
         terminal.ao_recusar_clique("programa")
         guardiao._registrar.assert_called_with("clique_recusado", {"origem": "programa"})
 
+    def test_parada_que_nao_terminou_avisa_fora_da_janela(self):
+        for terminou, codigo in ((True, 0), (False, IG.JA_AVISADO)):
+            terminal, guardiao = mock.Mock(), mock.Mock()
+            guardiao.parar.return_value = terminou
+            with self.subTest(terminou=terminou), mock.patch.object(IG, "montar", return_value=(guardiao, None)):
+                self.assertEqual(IG._atender(terminal, {}), codigo)
+                self.assertEqual(terminal.avisar_e_sair.called, not terminou)
+                self.assertEqual(mock.call("Guardião encerrado.") in terminal.escrever.call_args_list, terminou)
+
     def test_nenhum_terminal_sobra_na_conta_do_guardiao(self):
         with open(os.path.join(RAIZ, "ferramentas", "guardiao-isolado.cmd"), encoding="utf-8") as f:
             runas = [x for x in f if x.startswith("runas")]
         self.assertEqual(len(runas), 1)
         self.assertIn('"cmd /c ', runas[0])
+
+    def test_caixa_de_senha(self):
+        """O PowerShell não roda aqui: só a fonte é conferida."""
+        def ler(nome):
+            with open(os.path.join(RAIZ, "ferramentas", nome), encoding="utf-8-sig") as f:
+                return f.read()
+        caixa = ler("abrir-guardiao.ps1")
+        codigo = "\n".join(x.split("     #")[0] for x in caixa.splitlines() if not x.startswith("#"))
+        # A senha só sai da caixa para o Windows, sempre para a mesma conta e o mesmo programa.
+        self.assertEqual(re.findall(r"\$c\b.*", codigo), [
+            "$c = $null", "$c = Get-Credential -UserName 'quantum-exec' -Message $pedido } catch { $c = $null }",
+            "$c) {", "$c.Password"])
+        self.assertIn("$inicio.UserName = 'quantum-exec'", codigo)
+        self.assertEqual(re.findall(r"FileName = (.*)", codigo), ['"$pasta\\python\\pythonw.exe"'])
+        for proibido in ("savecred", "ConvertFrom-SecureString", "GetNetworkCredential", "SecureStringTo", "Export-", "Out-File",
+                         "Set-Content", "Write-", "$PSScriptRoot", "Environment"):
+            self.assertNotIn(proibido, codigo)
+        # Roda da pasta que a conta do Flavio não altera.
+        self.assertIn("-File C:\\QuantumExec\\abrir-guardiao.ps1", ler("guardiao-isolado.cmd"))
+        self.assertIn("'ferramentas\\abrir-guardiao.ps1') -Destination $destino", ler("preparar-conta-guardiao.ps1"))
+
+    def test_erro_aparece_na_janela(self):
+        terminal = mock.Mock()
+        with mock.patch.object(IG, "criar_terminal", return_value=terminal), \
+                mock.patch.object(IG, "_atender", side_effect=ValueError("segredo")):
+            self.assertEqual(IG.principal([]), IG.JA_AVISADO)
+        self.assertIn("ValueError", terminal.avisar_e_sair.call_args[0][0])
+        self.assertNotIn("segredo", terminal.avisar_e_sair.call_args[0][0])
+        terminal.fechar.assert_called_once_with()
 
     def test_clique_recusado_vai_para_a_auditoria(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -589,6 +788,41 @@ class TestJanelaWindows(unittest.TestCase):
             if isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute) and no.func.attr in (
                     "SetWindowPos", "ShowWindow", "DestroyWindow", "FlashWindow"):
                 self.assertEqual(ast.unparse(no.args[0]), "self._janela")
+
+    def test_fica_escondida_e_so_aparece_no_pedido(self):
+        user32 = mock.Mock()
+        user32.CreateWindowExW.return_value = 77
+        gdi32 = mock.Mock()
+        gdi32.GetDeviceCaps.return_value = 96
+        user32.GetSystemMetrics.return_value = 1000
+        ctypes = mock.Mock(byref=lambda objeto: objeto)
+        wintypes = mock.Mock(SIZE=lambda: mock.Mock(cx=160, cy=16))
+        wintypes.HANDLE.side_effect = lambda valor: mock.Mock(value=valor)
+
+        def tique(ref, *_):
+            ref.hWnd, ref.message = 77, 0x113
+            return 1
+        janela = JW.JanelaWindows()
+        with mock.patch.object(JW, "_bibliotecas", return_value=(ctypes, wintypes, user32, gdi32)):
+            janela.abrir("x")
+            self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], [0])
+            for escondida, esperado in ((True, [4, 4, 0]), (False, [4, 4])):     # aberta pelo Flavio, continua aberta
+                with self.subTest(escondida=escondida):
+                    user32.ShowWindow.reset_mock()
+                    user32.IsIconic.return_value = False
+                    user32.ShowWindow.return_value = not escondida
+                    janela.chamar()
+                    user32.ShowWindow.return_value = True
+                    janela.soltar()
+                    janela.chamar()                        # outro pedido em seguida: não some no meio dele
+                    self.assertIsNone(janela._guardar_em)
+                    janela.soltar()
+                    self.assertNotIn(0, [c.args[1] for c in user32.ShowWindow.call_args_list])
+                    user32.GetMessageW.side_effect = tique
+                    for _ in range(JW._ESPERA_GUARDAR):
+                        self.assertNotIn(0, [c.args[1] for c in user32.ShowWindow.call_args_list])
+                        janela.esperar()
+                    self.assertEqual([c.args[1] for c in user32.ShowWindow.call_args_list], esperado)
 
     def test_so_aparelho_de_verdade_e_mao(self):
         self.assertEqual([k for k, v in JW._ORIGENS.items() if v == B.ORIGEM_MAO], [1])    # IMO_HARDWARE

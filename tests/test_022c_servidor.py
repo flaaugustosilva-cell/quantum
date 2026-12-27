@@ -124,6 +124,138 @@ class BaseServidor(unittest.TestCase):
             return [json.loads(l) for l in f if l.strip()]
 
 
+class TestParadaTerminaDeGravar(BaseServidor):
+    """26/12/2026: `parar` voltava com fios ainda gravando na auditoria, depois de `guardiao_fim`."""
+
+    def conferir_fim(self):
+        self.assertEqual(self.eventos()[-1]["tipo"], "guardiao_fim")
+        self.assertEqual([f for f in self.guardiao._fios if f.is_alive()], [])
+
+    def test_espera_a_desconexao_ser_gravada(self):
+        g = self.subir()
+        original = g.auditoria.registrar
+        entrou = threading.Event()
+
+        def lento(tipo, dados=None):
+            if tipo == "desconexao":
+                entrou.set()
+                time.sleep(0.4)
+            return original(tipo, dados)
+        g.auditoria.registrar = lento
+        ag = self.agente()
+        ag.ola()
+        ag.fechar()
+        self.assertTrue(entrou.wait(5))
+        self.assertTrue(g.parar())
+        self.assertIn("desconexao", [e["tipo"] for e in self.eventos()])
+        self.conferir_fim()
+
+    def test_agente_ligado_e_parado_nao_segura_a_parada(self):
+        g = self.subir()
+        ag = self.agente()
+        self.addCleanup(ag.fechar)
+        ag.ola()
+        inicio = time.monotonic()
+        self.assertTrue(g.parar())
+        self.assertLess(time.monotonic() - inicio, S.TEMPO_PARADA_S)
+        self.conferir_fim()
+
+    def test_conexao_calada_nao_segura_a_parada_nem_conta_como_recusa(self):
+        g = self.subir()
+        muda = connection.Client(self.endereco, family=FAMILIA)
+        self.addCleanup(muda.close)
+        self.assertTrue(self.esperar(lambda: g._fios))
+        self.assertTrue(g.parar())
+        self.assertNotIn("autenticacao_recusada", [e["tipo"] for e in self.eventos()])
+        self.conferir_fim()
+
+    def test_acao_demorada_nao_e_cortada_nem_anunciada_como_fim(self):
+        self.liberar.clear()
+        g = self.subir()
+        ag = self.agente()
+        self.addCleanup(ag.fechar)
+        ag.ola()
+        ag.propor(P.novo_id())
+        self.assertTrue(self.comecou.wait(5))
+        self.assertFalse(g.parar())
+        with self.assertRaises(OSError):                     # o endereço segue ocupado: nenhum outro guardião na mesma auditoria
+            S.Guardiao(g.endereco, None, None, None, g.auditoria.pasta, familia=g.familia)
+        self.assertTrue(self.cancelamentos[0].is_set())
+        self.assertNotIn("guardiao_fim", [e["tipo"] for e in self.eventos()])
+        self.liberar.set()
+        self.assertTrue(g.parar())
+        tipos = [e["tipo"] for e in self.eventos()]
+        self.assertLess(tipos.index("resultado"), tipos.index("guardiao_fim"))
+        self.conferir_fim()
+        with self.assertRaises(RuntimeError):
+            g._novo_fio("teste", lambda: None)
+
+    def test_envio_preso_e_solto_fechando_o_canal(self):
+        g = self.subir()
+        ag = self.agente()                          # nunca lê o que o guardião manda
+        self.addCleanup(ag.fechar)
+        ag.enviar("ola", origem="teste")
+        self.assertTrue(self.esperar(lambda: g._ativa is not None))
+        con = g._ativa
+        enviados = []
+
+        def encher():
+            while g._enviar(con, "erro", id=None, erro="ocupado"):
+                enviados.append(1)
+        g._novo_fio("teste-envio", encher)
+
+        def preso():
+            antes = len(enviados)
+            time.sleep(0.2)
+            return antes and len(enviados) == antes
+        self.assertTrue(self.esperar(preso, 10))
+        if os.name == "nt":                         # onde o guardião roda: fechar o pipe solta o envio
+            self.assertTrue(g.parar())
+        else:                                       # no Linux só o outro lado solta: a parada não pode mentir
+            self.assertFalse(g.parar())
+            self.assertNotIn("guardiao_fim", [e["tipo"] for e in self.eventos()])
+            ag.fechar()
+            self.assertTrue(self.esperar(lambda: not [f for f in g._fios if f.is_alive()]))
+            self.assertTrue(g.parar())
+        self.conferir_fim()
+
+    def test_fio_do_celular_sai_na_parada(self):
+        self.liberar.clear()
+        g = self.subir()
+        ag = self.agente()
+        self.addCleanup(ag.fechar)
+        ag.ola()
+        ag.propor(P.novo_id())
+        self.assertTrue(self.comecou.wait(5))
+        self.assertTrue(g.enviar_ao_celular(None))
+        self.assertIn("guardiao-celular", [f.name for f in g._fios])
+        self.liberar.set()
+        self.assertTrue(g.parar())
+        self.assertFalse(g.enviar_ao_celular(None))
+        self.conferir_fim()
+
+    def test_fio_que_nao_nasce_devolve_a_vaga(self):
+        g = self.subir()
+        original, falhas = g._novo_fio, []
+
+        def falhar(nome, *resto):
+            falhas.append(nome)
+            raise RuntimeError("sem fio")
+        g._novo_fio = falhar
+        for i in range(S.AUTENTICACOES_PENDENTES + 2):
+            connection.Client(self.endereco, family=FAMILIA).close()
+            self.assertTrue(self.esperar(lambda: len(falhas) > i))
+        g._novo_fio = original
+        ag = self.agente()
+        self.addCleanup(ag.fechar)
+        self.assertEqual(ag.ola()["tipo"], "pronto")
+        g._novo_fio = falhar
+        ag.propor(P.novo_id())
+        self.assertEqual(ag.receber()["dados"]["decisao"], "recusada_falha_porta")
+        self.assertIsNone(g._em_curso)
+        self.assertEqual(self.execucoes, [])
+
+
 class TestConexao(BaseServidor):
     def test_ola_pronto_e_execucao(self):
         self.subir()

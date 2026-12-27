@@ -2,6 +2,9 @@
 
 **27/12/2026 · QUANTUM 1.2 · Universidade 1.1 · TEIA 1.0 · em revisão, sem integração**
 
+> **Atualização:** o Flavio autorizou e as duas janelas foram juntadas no ramo `claude/rodada-004-janela-unica` (QUANTUM 1.3). Veja a [junção](JUNCAO.md).
+> O restante deste relatório descreve a 004 antes dela.
+
 ## Resumo
 
 - A janela do PC foi refeita: nítida, com tema claro e escuro, sugestões de um clique e abertura cerca de três vezes mais rápida.

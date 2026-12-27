@@ -537,6 +537,9 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
             def depois_do_eco():
                 registro["tela1"] = lido()
                 registro["tags"] = w.tela.tag_names()
+                registro["tags_do_nucleo"] = w.tela.tag_names(w.tela.search("eco: <script>", "1.0"))
+                registro["voce"] = [str(p) for p in w.tela.tag_ranges("voce")]
+                registro["linha_voce"] = w.tela.get(*registro["voce"][:2])
                 esperar_ate(botao_livre, mandar_invalido)
 
             def mandar_invalido():
@@ -561,7 +564,12 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
         self.assertEqual(registro["botao_logo_depois"], "disabled")
         self.assertIn("Você: <script>alert(1)</script><b>x</b>", registro["tela1"])
         self.assertIn("eco: <script>alert(1)</script><b>x</b>", registro["tela1"])
-        self.assertEqual(registro["tags"], ("sel",))  # nada virou formatação
+        # Nada do texto virou formatação. "voce" e "aviso" são da própria janela (rodada 004) e só ela os aplica:
+        # o que o núcleo escreve chega sem marca, mesmo com HTML.
+        self.assertEqual(set(registro["tags"]), {"sel", "voce", "aviso"})
+        self.assertEqual(registro["tags_do_nucleo"], ())
+        self.assertEqual(len(registro["voce"]), 2)
+        self.assertEqual(registro["linha_voce"], "Você: <script>alert(1)</script><b>x</b>\n")
         self.assertIn("não foi enviado", registro["tela2"])
         self.assertNotIn("eco: linha1", registro["tela2"])
         self.assertEqual(registro["campo_manteve"], "linha1\nlinha2")

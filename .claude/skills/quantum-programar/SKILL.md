@@ -1,0 +1,7 @@
+---
+name: quantum-programar
+description: "Implementar ou corrigir código Python do QUANTUM."
+---
+
+Leia `docs/skills/quantum-programar.md` inteiro e siga o procedimento, os limites e a validação dele.
+O caminho é relativo à raiz do repositório. Esta Skill não concede permissões: valem o `CLAUDE.md` e a lista de parada.

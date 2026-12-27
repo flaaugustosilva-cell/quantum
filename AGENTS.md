@@ -11,6 +11,9 @@ atualização por chat, com o modelo mais capaz disponível e esforço máximo. 
 da rodada indicada em `docs/estado/ESTADO_ATUAL.json`. Entregue os dois arquivos para o outro agente
 ao terminar e atualize o estado. A rodada 001 é do Codex. Audite somente as atualizações e seus impactos diretos.
 
+As Skills do projeto ficam em `.agents/skills/` (Codex) e `.claude/skills/` (Claude Code). As duas apontam para o mesmo
+procedimento em `docs/skills/`. Para rodar todas as conferências no Windows: `ferramentas/conferir-tudo.ps1`.
+
 ## O que nunca pode acontecer (resumo do CLAUDE.md e do PROJETO.md)
 
 - Ler, listar, copiar ou apagar `dados/`, `biblioteca/`, `notas/` ou `.env` do QUANTUM. Imprimir chaves.

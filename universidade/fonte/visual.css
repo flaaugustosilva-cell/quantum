@@ -19,6 +19,18 @@ html body,html #app-shell {background:var(--q-fundo);color:var(--q-ink)}
 .up-topo-bts {display:flex}
 .up-topo-bts button {display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--q-ink)}
 body:not(.up-casa) #abrir-menu {display:none}
+/* O aviso do rascunho muda de tamanho ao sair do campo. Com lugar reservado, o botão Guardar não foge do toque. */
+.pc-rasc {flex:1 0 100%;min-height:3em}
+/* Situação da Conta QUANTUM: nuvem com um ponto colorido; o texto aparece quando há espaço (no celular, ao tocar) */
+.up-topo-bts #sinc {position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:48px;padding:0 10px;color:var(--q-suave);font-size:13px}
+.up-topo-bts #sinc[hidden] {display:none}
+#sinc i {position:absolute;left:25px;top:26px;width:10px;height:10px;border-radius:50%;border:2px solid var(--q-fundo);background:var(--q-suave)}
+#sinc[data-nivel="ok"] i {background:var(--q-ok)}
+#sinc[data-nivel="novo"] {color:var(--q-tinta);font-weight:700}
+#sinc[data-nivel="novo"] i {background:var(--q-cor)}
+#sinc[data-nivel="atencao"] i {background:#c2410c}
+#sinc span {display:none}
+@media (min-width:560px) {#sinc span {display:inline;white-space:nowrap}}
 #lesson-row {padding-right:8px}
 
 /* Abas de cada área: só Trilha e Revisar */

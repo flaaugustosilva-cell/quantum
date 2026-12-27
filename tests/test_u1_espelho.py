@@ -38,9 +38,9 @@ class TestEspelho(unittest.TestCase):
             self.assertTrue((Path(priv) / "conteudo/curriculo.js").exists())
             self.assertFalse((Path(priv) / "dados").exists())
             self.assertFalse((Path(priv) / "fonte/build.py").exists())  # só no público (subprocesso)
-            self.assertIn("root / 'conteudo' / 'unidades'", (Path(priv) / "fonte/build_app.py").read_text())
+            self.assertIn("root / 'conteudo' / 'unidades'", (Path(priv) / "fonte/build_app.py").read_text(encoding="utf-8"))
             # A chave JSON "conteudo" do currículo não é confundida com a pasta.
-            self.assertIn('"conteudo": "Física"', (Path(priv) / "conteudo/curriculo.js").read_text())
+            self.assertIn('"conteudo": "Física"', (Path(priv) / "conteudo/curriculo.js").read_text(encoding="utf-8"))
             self.assertNotIn("index.html", registro["privado"])
             destino = Path(raiz) / "saida"
             espelho.exportar(destino, pub, priv)
@@ -174,7 +174,7 @@ class TestArquivoNovo(unittest.TestCase):
             self.assertEqual(espelho.declarar_pendentes(priv), ["testes/novo.test.js"])  # portatil.py é só do privado
             destino = Path(raiz) / "saida"
             espelho.exportar(destino, pub, priv)
-            self.assertEqual((destino / "testes/novo.test.js").read_text(), "// ver dados/ do app\n")
+            self.assertEqual((destino / "testes/novo.test.js").read_text(encoding="utf-8"), "// ver dados/ do app\n")
             self.assertFalse((destino / "portatil.py").exists())
 
 
@@ -222,7 +222,7 @@ class TestRevisaoU1(unittest.TestCase):
             _escrever(priv, {"app/nucleo.js": "// mudança local\\n"})
             with self.assertRaises(espelho.ErroEspelho):
                 espelho.importar(pub, "def", priv)
-            self.assertEqual((Path(priv) / "app/nucleo.js").read_text(), "// mudança local\\n")
+            self.assertEqual((Path(priv) / "app/nucleo.js").read_text(encoding="utf-8"), "// mudança local\\n")
             espelho.importar(pub, "def", priv, forcar=True)
             self.assertEqual(espelho.conferir(priv), [])
 

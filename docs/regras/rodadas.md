@@ -57,6 +57,9 @@ Atualize os hashes dos arquivos governados no manifesto. Rode a suíte completa 
 confira o diff e o estado do Git. Mantenha os requisitos de CI, verificador no Windows, frase pessoal
 do Flavio, decisão de junção e permissões de publicação. Uma grande atualização não amplia a autonomia do QUANTUM.
 
+Cada rodada segue as doze frentes e as regras permanentes de `docs/evolucao.md`, com pelo menos uma melhoria visual
+perceptível e as versões em dia nos produtos. As Skills de `docs/skills/` dão o procedimento, sem conceder permissão.
+
 ## Encerramento obrigatório
 
 Entregue os dois arquivos a seguir **sem esperar outro pedido**, no ramo da rodada, em português simples.

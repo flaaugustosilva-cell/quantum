@@ -611,6 +611,18 @@ html body,html #app-shell {background:var(--q-fundo);color:var(--q-ink)}
 .up-topo-bts {display:flex}
 .up-topo-bts button {display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--q-ink)}
 body:not(.up-casa) #abrir-menu {display:none}
+/* O aviso do rascunho muda de tamanho ao sair do campo. Com lugar reservado, o botão Guardar não foge do toque. */
+.pc-rasc {flex:1 0 100%;min-height:3em}
+/* Situação da Conta QUANTUM: nuvem com um ponto colorido; o texto aparece quando há espaço (no celular, ao tocar) */
+.up-topo-bts #sinc {position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:48px;padding:0 10px;color:var(--q-suave);font-size:13px}
+.up-topo-bts #sinc[hidden] {display:none}
+#sinc i {position:absolute;left:25px;top:26px;width:10px;height:10px;border-radius:50%;border:2px solid var(--q-fundo);background:var(--q-suave)}
+#sinc[data-nivel="ok"] i {background:var(--q-ok)}
+#sinc[data-nivel="novo"] {color:var(--q-tinta);font-weight:700}
+#sinc[data-nivel="novo"] i {background:var(--q-cor)}
+#sinc[data-nivel="atencao"] i {background:#c2410c}
+#sinc span {display:none}
+@media (min-width:560px) {#sinc span {display:inline;white-space:nowrap}}
 #lesson-row {padding-right:8px}
 
 /* Abas de cada área: só Trilha e Revisar */
@@ -707,6 +719,7 @@ body.up-licao #main-content {overflow-x:clip}
           </div>
         </div>
         <div class="up-topo-bts">
+          <button type="button" id="sinc" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8Z"/></svg><i aria-hidden="true"></i><span></span></button>
           <button type="button" id="tema" aria-label="Usar modo escuro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>
           <button type="button" id="abrir-menu" aria-label="Menu da conversa" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         </div>
@@ -2317,8 +2330,8 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="app/libras.js?v=f88653d7b1"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
   <script src="app/percurso.js?v=a832dd28d0"></script>
-  <script src="app/conta.js?v=65cec31377"></script>
-  <script src="app/universidade.js?v=cd9ab80d9d"></script>
+  <script src="app/conta.js?v=155ed83b48"></script>
+  <script src="app/universidade.js?v=2ef717370b"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/acesso.js?v=5af1c94e89"></script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>

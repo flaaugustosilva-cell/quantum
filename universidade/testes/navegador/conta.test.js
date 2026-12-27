@@ -6,6 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url'); // no Windows, import() não aceita "C:\\..."
 const { chromium } = require('playwright');
 const { servidor, FICTICIOS, MARCAS, abrirQ } = require('./apoio');
 
@@ -53,7 +54,7 @@ async function botao(p, acao) { await abrirCopia(p); await p.click(`#up-conta [d
 async function esperarMeta(p, cond) { await p.waitForFunction(c => { const m = JSON.parse(localStorage.getItem('up_conta_v1') || '{}'); return new Function('m', 'return ' + c)(m); }, cond, { timeout: 20000 }); }
 
 test('conta: criar no celular, entrar no PC, receber os estudos cifrados e juntar; código errado não lê nada', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
-  const w = await import(WORKER);
+  const w = await import(pathToFileURL(WORKER).href);
   w._zerarContagens();
   const srv = await servidor(), nav = await chromium.launch();
   const kv = new Map();
@@ -117,7 +118,7 @@ test('conta: criar no celular, entrar no PC, receber os estudos cifrados e junta
 });
 
 test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta, só avisa', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
-  const w = await import(WORKER);
+  const w = await import(pathToFileURL(WORKER).href);
   w._zerarContagens();
   const srv = await servidor(), nav = await chromium.launch();
   const kv = new Map();
@@ -153,7 +154,7 @@ test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta,
 });
 
 test('sincronizar sem duplicar: concluir e revisar no PC sem rede, voltar a rede, receber no celular e repetir', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
-  const w = await import(WORKER);
+  const w = await import(pathToFileURL(WORKER).href);
   w._zerarContagens();
   const srv = await servidor(), nav = await chromium.launch();
   const kv = new Map();
@@ -214,6 +215,108 @@ test('sincronizar sem duplicar: concluir e revisar no PC sem rede, voltar a rede
       assert.deepEqual(u.contrib['M01.U01'].map(x => x.estado), ['Auditado']);
       assert.ok(MARCAS[U](u));
     }
+    for (const a of [cel, pc]) { assert.deepEqual(a.erros, []); assert.deepEqual(a.externos, []); await a.ctx.close(); }
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
+test('continuidade: edições ao mesmo tempo, resposta perdida, volta da internet, aparelho revogado e mesma unidade nos dois', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
+  const w = await import(pathToFileURL(WORKER).href);
+  w._zerarContagens();
+  const srv = await servidor(), nav = await chromium.launch();
+  const kv = new Map();
+  let semRede = false, antesDoEnvio = null, perderResposta = false;
+  const env = { PONTE_LIGADA: 'sim', ORIGENS: srv.url.replace(/\/$/, ''), TOKENS_SHA256: '', LIMITE_POR_MINUTO: '1000',
+    COFRE: { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } } };
+  const rede = { atender: async (p, e) => {
+    if (semRede) throw new Error('sem rede');
+    if (p.method === 'POST' && antesDoEnvio) { const f = antesDoEnvio; antesDoEnvio = null; await f(); }
+    const r = await w.atender(p, e);
+    if (p.method === 'POST' && perderResposta) { perderResposta = false; throw new Error('a resposta não chegou'); }
+    return r;
+  } };
+  const U = 'up_universidade_v1', A = 'M01.U02', B = 'M01.U03';
+  const nova = { aval: {}, conclusao: null, revisoes: [], passo: 0, proxima: '' };
+  const inicial = JSON.parse(JSON.stringify(FICTICIOS));
+  Object.assign(inicial[U].un, { [A]: { ...nova }, [B]: { ...nova } });
+  const pronto = p => p.waitForFunction(() => window.__universidade && window.UPConta);
+  const sinc = a => a.p.evaluate(async () => (await window.UPConta.sincronizar()).estado);
+  const uni = async a => JSON.parse((await armazenado(a.p))[U]);
+  const central = () => JSON.parse(kv.get('cofre/v1')).versao;
+  const sinal = a => a.p.locator('#sinc').evaluate(e => ({ nivel: e.dataset.nivel, texto: e.title, visivel: !e.hidden }));
+  const juntar = async a => { await Promise.all([a.p.waitForEvent('load'), a.p.evaluate(() => { window.UPConta.aplicarRecebida(); })]); await pronto(a.p); };
+  const concluir = async (a, cod, nota) => {
+    await a.p.evaluate(([k, c, n]) => {
+      const s = JSON.parse(localStorage.getItem(k));
+      Object.assign(s.un[c], { conclusao: { data: '2000-02-01' }, passo: 2, proxima: '2000-02-09', revisoes: [{ data: '2000-02-02', resultado: 'retida', nota: n, etapa: 0 }] });
+      window.UPNucleo.congelar(); localStorage.setItem(k, JSON.stringify(s));
+    }, [U, cod, nota]);
+    await a.p.reload(); await pronto(a.p);
+  };
+  try {
+    const cel = await aparelho(nav, srv, env, rede, inicial), pc = await aparelho(nav, srv, env, rede, inicial);
+    env.TOKENS_SHA256 = `${cel.impressao},${pc.impressao}`;
+    assert.equal((await sinal(cel)).visivel, false, 'sem conta, o cabeçalho não muda');
+    const codigo = await cel.p.evaluate(async () => { const c = window.UPConta.novoCodigo(); await window.UPConta.ativar(c); return c; });
+    await pc.p.evaluate(c => window.UPConta.ativar(c), codigo);
+    assert.equal(await sinc(cel), 'ok');
+    if (await sinc(pc) === 'recebida') { await juntar(pc); await sinc(pc); }
+    if (await sinc(cel) === 'recebida') { await juntar(cel); await sinc(cel); }
+    assert.equal((await sinal(cel)).nivel, 'ok');
+
+    // 1. Os dois estudam unidades diferentes; o celular envia no meio do envio do PC. O PC relê sozinho e avisa.
+    await concluir(cel, A, 'FICTICIO-CEL'); await concluir(pc, B, 'FICTICIO-PC');
+    let doCelular;
+    antesDoEnvio = async () => { doCelular = await sinc(cel); };
+    assert.equal(await sinc(pc), 'recebida', 'sem precisar tocar em Sincronizar de novo');
+    assert.equal(doCelular, 'ok');
+    assert.deepEqual(await sinal(pc), { nivel: 'novo', texto: 'Chegaram estudos', visivel: true });
+    assert.equal((await uni(pc)).un[A].conclusao, null, 'nada é juntado sem o toque');
+    await juntar(pc); assert.equal(await sinc(pc), 'ok');
+    assert.equal(await sinc(cel), 'recebida'); await juntar(cel); assert.equal(await sinc(cel), 'ok');
+    for (const a of [cel, pc]) {
+      const u = await uni(a);
+      assert.deepEqual([A, B].map(c => u.un[c].revisoes.map(x => x.nota)), [['FICTICIO-CEL'], ['FICTICIO-PC']]);
+      assert.ok(MARCAS[U](u));
+    }
+    // A mesma unidade aparece como próxima nos dois aparelhos.
+    const continuar = a => a.p.evaluate(() => window.UPContinuar.atual());
+    assert.deepEqual(await continuar(pc), await continuar(cel));
+    assert.ok((await continuar(pc)).codigo);
+
+    // 2. A ponte guardou, mas a resposta se perdeu: o reenvio não duplica nada.
+    await cel.p.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.un['M01.U02'].passo = 3; window.UPNucleo.congelar(); localStorage.setItem(k, JSON.stringify(s)); }, U);
+    await cel.p.reload(); await pronto(cel.p);
+    perderResposta = true;
+    assert.equal(await sinc(cel), 'rede');
+    assert.equal((await sinal(cel)).nivel, 'espera');
+    assert.equal(await sinc(cel), 'ok');
+    const depoisDoReenvio = central();
+    assert.equal(await sinc(cel), 'ok'); assert.equal(central(), depoisDoReenvio);
+    assert.deepEqual((await uni(cel)).un[A].revisoes.map(x => x.nota), ['FICTICIO-CEL']);
+
+    // 3. Sem internet o sinal espera; quando ela volta, o envio acontece sozinho.
+    if (await sinc(pc) === 'recebida') { await juntar(pc); await sinc(pc); }
+    await pc.p.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.un['M01.U03'].passo = 4; window.UPNucleo.congelar(); localStorage.setItem(k, JSON.stringify(s)); }, U);
+    semRede = true;
+    await pc.p.reload(); await pronto(pc.p);
+    assert.equal(await sinc(pc), 'rede');
+    assert.match((await sinal(pc)).texto, /envio depois/);
+    const antes = central();
+    semRede = false;
+    await pc.p.evaluate(() => window.dispatchEvent(new Event('online')));
+    await pc.p.waitForFunction(() => document.getElementById('sinc').dataset.nivel === 'ok');
+    assert.notEqual(central(), antes);
+
+    // 4. Aparelho revogado: não lê nem grava na ponte, avisa e mantém os estudos dele.
+    env.TOKENS_SHA256 = cel.impressao;
+    const estudos = (await uni(pc)).un, cofre = kv.get('cofre/v1');
+    assert.equal(await sinc(pc), 'ponte');
+    assert.equal((await sinal(pc)).nivel, 'atencao');
+    await pc.p.click('#sinc');
+    await pc.p.locator('.up-copia-conta[open] [data-conta-msg="erro"]', { hasText: 'não está autorizado' }).waitFor();
+    assert.match(await pc.p.locator('[data-versao-app]').textContent(), /^Universidade \d+\.\d+$/);
+    assert.deepEqual((await uni(pc)).un, estudos); assert.equal(kv.get('cofre/v1'), cofre);
+
     for (const a of [cel, pc]) { assert.deepEqual(a.erros, []); assert.deepEqual(a.externos, []); await a.ctx.close(); }
   } finally { await nav.close(); await srv.fechar(); }
 });

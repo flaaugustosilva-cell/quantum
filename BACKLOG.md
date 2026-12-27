@@ -15,13 +15,14 @@ resumo em [`docs/estado/CONTEXTO_ATIVO.md`](docs/estado/CONTEXTO_ATIVO.md). Leia
 
 Siga [o fluxo de rodadas](docs/regras/rodadas.md). A [rodada 001 do Codex](docs/rodadas/001-codex/RELATORIO.md)
 entregou 5a e 5b. A [rodada 002 do Claude](docs/rodadas/002-claude/RELATORIO.md) entregou a 5c e a versão 1.1, sobre o
-ramo da 001. A [003 do Codex](docs/rodadas/003-codex/RELATORIO.md) entregou a 6 sobre a 002. Integrar na ordem 001, 002 e 003.
-Veja a [passagem para o Claude](docs/rodadas/003-codex/PROMPT-CLAUDE.md).
+ramo da 001. A [003 do Codex](docs/rodadas/003-codex/RELATORIO.md) entregou a 6 sobre a 002. A [004 do Claude](docs/rodadas/004-claude/RELATORIO.md)
+entregou a janela nova, a parte simulada da 8, as Skills e a continuidade. Integrar na ordem 001, 002, 003 e 004.
+Veja a [passagem para o Codex](docs/rodadas/004-claude/PROMPT-CODEX.md).
 As indicações antigas de modelo e esforço nas tabelas são históricas. Vale o modelo mais capaz disponível e esforço máximo.
 
 **Prioridades permanentes do Flavio.** Em cada atualização, busque ganhos cumulativos e mensuráveis em autonomia,
-velocidade, inteligência, disco e RAM, ferramentas, redução de digitação e cliques, programação, segurança, TEIA e
-Universidade. Use o [guia de evolução](docs/evolucao.md) no planejamento, relatório e passagem.
+velocidade, inteligência, disco e RAM, ferramentas, redução de digitação e cliques, programação, segurança, TEIA,
+Universidade, interface e integração entre aparelhos. São doze frentes, com uma melhoria visual por rodada. Use o [guia de evolução](docs/evolucao.md) no planejamento, relatório e passagem.
 
 ## Ordem única de trabalho (nova, 14/11/2026; origem: revisão geral de 11/11/2026, seção 8)
 
@@ -67,7 +68,9 @@ pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 7 | **Planejador ligado por padrão** e medir o tempo que soma por frase. **Parada** (decisão A) | compreender→decidir / proposta | 3 | 75%–90%; alto | Sonnet médio; revisão Opus alto |
-| 8 | **Fato atual vira proposta de pesquisa:** caso novo no roteiro; meta 90% em 2 rodadas | investigar / proposta | 6 → nível 2 | 55%–75%; alto | Sonnet médio; Flavio mede |
+| 8 | **Fato atual vira proposta de pesquisa:** código e casos feitos na 004 (simulado). Falta medir o Bloco G do roteiro; meta 90% em 2 rodadas | investigar / proposta | 6 → nível 2 | 55%–75%; alto | Sonnet médio; Flavio mede |
+| 8b | **Habilidades do QUANTUM, etapa H1** (`docs/skills/habilidades-do-quantum.md`): grupos de fichas, sem comando novo. Só depois de integrar 003 e 004 | compreender / proposta | 3 | 75%–90%; médio | Modelo mais capaz |
+| 8c | **Juntar as duas janelas do PC:** a única, instalada (`dc2bf25`, PR 36), e a da 004. **Parada** até o sim do Flavio; sem ligar a digital | agir / nenhuma | 1 | 65%–80%; alto | Modelo mais capaz |
 | 9 | **`analisar` local com saída estruturada** (T21l; desenho em `docs/t21l_desenho_saida_estruturada.md`). Se reprovar 3 vezes, a via passa a ser a 10 | compreender / observação | 4 local → nível 2 | 40%–60%; alto | Sonnet alto; revisão Opus alto |
 | 10 | **`analisar nuvem` com s/n** no lugar da frase longa, só texto público. **Parada** (decisão B) | agir / execução autorizada | 6, 8 | 70%–85%; alto | Desenho Opus alto; código Sonnet médio |
 | 11 | **`ler` como fonte do `analisar` local** (parte B de `docs/item11_ler_no_analisar.md`; a parte A, limpeza do PDF, está feita). Espera a medição da 9 | compreender / observação | 7 → nível 2 | 50%–70%; médio a alto | Desenho Opus alto; código Sonnet alto |

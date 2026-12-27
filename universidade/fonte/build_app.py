@@ -181,6 +181,8 @@ rep('      <div class="mt-2.5 flex items-center justify-between gap-2">\n       
 rep('            <button id="lang-zh-btn" type="button" class="px-3 py-1.5 rounded-md">中文</button>\n          </div>\n        </div>\n',
     '            <button id="lang-zh-btn" type="button" class="px-3 py-1.5 rounded-md">中文</button>\n          </div>\n        </div>\n'
     '        <div class="up-topo-bts">\n'
+    # Rodada 004: situação da Conta QUANTUM (app/conta.js). Fica escondido para quem não usa a conta.
+    '          <button type="button" id="sinc" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8Z"/></svg><i aria-hidden="true"></i><span></span></button>\n'
     '          <button type="button" id="tema" aria-label="Usar modo escuro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>\n'
     '          <button type="button" id="abrir-menu" aria-label="Menu da conversa" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>\n'
     '        </div>\n')

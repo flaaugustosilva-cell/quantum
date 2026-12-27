@@ -2,7 +2,8 @@
 
 Este módulo é a única parte do QUANTUM que move o mouse ou aperta teclas. Ele não decide nada:
 quem decide é o Flavio, no guardião, ação por ação (`agir_tela.py`). Cada função começa com
-`porta_acao.exigir_autorizacao("acao_tela")`: fora da execução aprovada pela porta única, recusa. As três que só leem
+`porta_acao.exigir_autorizacao("acao_tela")`: fora da execução aprovada pela porta única, recusa.
+A exceção é `usar_pixels_reais`, que só acerta a nitidez da janela: não lê, não move e não aperta nada. As três que só leem
 a janela (qual está em frente, onde está e de qual programa é) também aceitam as ferramentas de `LEITURAS_DA_JANELA`;
 a do programa aceita ainda `ler_botoes_tela` (etapa 1 da tela, `botoes_tela.py`).
 
@@ -56,6 +57,14 @@ def _bibliotecas():
     user32.SetProcessDPIAware()
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     return ctypes, wintypes, user32, kernel32
+
+
+def usar_pixels_reais():
+    """Rodada 004: só declara que este programa desenha em pixels reais (o pedido já feito em `_bibliotecas`).
+
+    Não lê a tela, não move o mouse e não aperta teclas; por isso não passa pela porta. A janela chama antes de
+    abrir, porque o Windows só aceita o pedido antes da primeira janela."""
+    ctypes, wintypes, user32, kernel32 = _bibliotecas()
 
 
 class EntradaWindows:

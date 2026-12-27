@@ -1,5 +1,4 @@
 """Rodada 006. Casos fixados em docs/rodadas/006-claude/PLANO.md antes do código. Tudo fictício, sem rede nem modelo."""
-import builtins
 import copy
 import hashlib
 import os
@@ -52,21 +51,22 @@ class TestPrimeiroUsoDoOllama(unittest.TestCase):
         for nome, ambiente in AMBIENTES_RUINS.items():
             with self.subTest(nome), patch.dict(os.environ, ambiente), _sem_sdk_carregado():
                 with self.assertRaises(Exception) as pego:
-                    __import__("ollama")
+                    import ollama  # noqa: F401
                 self.assertNotEqual(getattr(pego.exception, "name", None), "ollama")  # o SDK existe; o ambiente é que quebra
 
     def test_o4_sdk_quebrado_vira_erro_claro_nos_cinco_caminhos(self):
-        original = builtins.__import__
-
         for falha in (OSError("C:/ficticio/segredo.dll"), RuntimeError("detalhe"), SyntaxError("detalhe")):
-            def importar(nome, *args, **kw):
-                if nome == "ollama":
-                    raise falha
-                return original(nome, *args, **kw)
+            class Quebrado:
+                """Entra na busca de módulos no lugar do SDK e falha ao ser achado."""
+
+                @staticmethod
+                def find_spec(nome, *_):
+                    if nome == "ollama":
+                        raise falha
 
             tipo = type(falha).__name__
             with self.subTest(tipo), patch.object(ai_engine, "ollama", ai_engine._Ollama()), \
-                    patch.object(builtins, "__import__", importar), \
+                    _sem_sdk_carregado(), patch.object(sys, "meta_path", [Quebrado, *sys.meta_path]), \
                     patch.dict(os.environ, {"OLLAMA_API_KEY": "chave-ficticia"}):
                 antes = dict(os.environ)
                 motor = ai_engine.AIEngine()

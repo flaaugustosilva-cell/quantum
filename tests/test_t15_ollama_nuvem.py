@@ -367,7 +367,7 @@ class TestPrivacidadeNoMain(ComAmbiente):
         # Sem plano B (T11), um erro não grava nada. O plano B tem os
         # próprios testes em test_t11_plano_b.py.
         self.cliente.chat.side_effect = ollama.ResponseError("x", 429)
-        with patch.object(main, "PLANO_B_LIGADO", False):
+        with patch.object(main.caminho_modelo, "PLANO_B_LIGADO", False):
             _, saida = self.sessao("ollama_nuvem", ["Pergunta que falha."])
         self.assertIn("Limite de uso do Ollama Cloud atingido (HTTP 429)", saida)
         memoria = Memory(self.caminho)

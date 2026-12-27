@@ -8,6 +8,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import avaliar_roteiro
+import caminho_modelo
+import canal
 import main
 from ai_engine import ErroProvedor
 from memory import Memory
@@ -261,7 +263,7 @@ class TestExecutarRoteiro(unittest.TestCase):
             __builtins__, dict) else __builtins__.input
         self.rodar("qwen3:1.7b", ["Oi."])
 
-        self.assertFalse(hasattr(main, "print"))
+        self.assertFalse(hasattr(canal, "print"))
         import builtins
         self.assertIs(builtins.input, original_input)
         self.assertEqual(
@@ -408,7 +410,7 @@ class TestLimiteDaNuvem(unittest.TestCase):
         groq.gerar_resposta.assert_not_called()
         self.assertNotIn("Plano B", saida)
         self.assertIn("RODADA INCOMPLETA", saida)
-        self.assertTrue(main.PLANO_B_LIGADO)  # volta ao normal depois
+        self.assertTrue(caminho_modelo.PLANO_B_LIGADO)  # volta ao normal depois
 
     def test_429_da_pesquisa_nao_para_rodada_de_modelo_local(self):
         falha = dict(

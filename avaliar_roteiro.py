@@ -26,6 +26,8 @@ import tempfile
 import time
 from unittest.mock import patch
 
+import caminho_modelo
+import canal
 import main
 from ai_engine import modelo_ollama_e_de_nuvem, nome_modelo_ollama_valido
 from memory import Memory
@@ -243,9 +245,9 @@ def executar_roteiro(modelo, mensagens, pasta_saida=PASTA_SAIDA,
             patch.object(main, "AIEngine", engine_com_modelo),
             # Sem plano B (T11) nem troca local automática (4g): a nota de um
             # modelo ou serviço nunca pode vir de respostas dadas por outro.
-            patch.object(main, "PLANO_B_LIGADO", False),
-            patch.object(main, "ESCOLHA_LOCAL_LIGADA", False),
-            patch.object(main, "print", print_falso, create=True),
+            patch.object(caminho_modelo, "PLANO_B_LIGADO", False),
+            patch.object(caminho_modelo, "ESCOLHA_LOCAL_LIGADA", False),
+            patch.object(canal, "print", print_falso, create=True),
             patch.object(builtins, "input", input_falso),
         ):
             interrompida = None

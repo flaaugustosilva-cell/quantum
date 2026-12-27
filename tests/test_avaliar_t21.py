@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 import avaliar_roteiro
 import avaliar_t21
+import caminho_modelo
+import canal
 import main
 
 
@@ -279,7 +281,7 @@ class TestExecutarAvaliacao(unittest.TestCase):
 
     def test_erro_de_avaliacao_salva_relatorio_parcial_antes_de_relancar(self):
         def abortar_com_erro():
-            main.print("transcrição parcial")
+            canal.print("transcrição parcial")
             raise avaliar_t21.ErroAvaliacao("prompt inesperado de teste")
 
         with patch.object(main, "main", side_effect=abortar_com_erro):

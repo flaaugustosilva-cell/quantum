@@ -73,7 +73,7 @@ class TestTempoNoMain(unittest.TestCase):
             patch.object(main, "AIEngine", return_value=self.engine),
             patch.object(main, "carregar_fatos", return_value=self.fatos),
             patch.object(main, "salvar_fatos"),
-            patch.object(main, "_agora", side_effect=list(relogio)),
+            patch.object(main.caminho_modelo, "_agora", side_effect=list(relogio)),
             patch("builtins.input", side_effect=entradas_aprovando_envios([*entradas, "sair"])),
             patch(
                 "builtins.print",

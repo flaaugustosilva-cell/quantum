@@ -1,25 +1,25 @@
 # Contexto ativo
 
-Em 2026-12-27, a `main` conferida era `431d050` (PR 35). Ela já reúne QUANTUM, TEIA e Universidade.
-Naquela base o PC estava na versão 2.0.0 com menus e guardião. A digital ficou fora. O estado de 22/12 ficou no Git.
-Não use os commits das integrações antigas para liberar a versão atual.
+Em 2026-12-27, a `main` conferida era `431d050` (PR 35), com o PC na versão histórica 2.0.0. Sobre ela há duas
+propostas em revisão, uma em cima da outra: a rodada 001 (`codex/rodada-001-comandos`, `e2f5122`, PR 43) e a 002.
+Nada disso está na `main`. A 001 entra primeiro.
 
-## Rodada 001 · Codex → Claude
+## Rodada 002 · Claude → Codex
 
-QUANTUM 1.0, TEIA 1.0 e Universidade 1.0. Audite somente as atualizações e seus impactos diretos.
+QUANTUM 1.1, TEIA 1.0 e Universidade 1.0. Audite somente as atualizações e seus impactos diretos.
 
-- A proposta do ramo `codex/rodada-001-comandos` reorganiza os comandos (5a/5b), inclui busca na ajuda
-  e estabelece as [rodadas de atualização](../regras/rodadas.md).
-- Leia o [relatório da 001](../rodadas/001-codex/RELATORIO.md) e o
-  [prompt da 002 para Claude](../rodadas/001-codex/PROMPT-CLAUDE.md). A fonte é o
-  [estado em JSON](ESTADO_ATUAL.json).
-- Antes de integrar, confira a revisão de governança, o CI do commit, os testes do PC e a frase pessoal
-  no verificador. O relatório distingue o que rodou na nuvem do que ainda exige o Windows.
+- O ramo `claude/wonderful-franklin-7hm1d4` leva o caminho do modelo para `caminho_modelo.py` (5c), faz o plano B
+  respeitar um nome dito há pouco e mostra no `status` o que saiu do computador na última pergunta.
+- Leia o [relatório da 002](../rodadas/002-claude/RELATORIO.md) e o
+  [prompt da 003 para o Codex](../rodadas/002-claude/PROMPT-CODEX.md). A fonte é o
+  [estado em JSON](ESTADO_ATUAL.json). As regras estão nas [rodadas de atualização](../regras/rodadas.md).
+- O CI não roda: o GitHub recusa iniciar os trabalhos por pagamento ou limite de gasto da conta. Só o Flavio resolve.
+- Antes de integrar: CI verde do commit, teste no PC, verificador e a frase pessoal do Flavio, para cada PR.
 - A TEIA tem pesquisa até a v134 e sugestões opcionais no PC. A Universidade tem 71 arquivos pendentes
   de publicação no espelho. Não publicar, ligar serviços ou iniciar pesquisa nova por conta própria.
 
 ## Retomada
 
-Compare a base e o PR com o Git atual. Não escreva no ramo do outro agente. A próxima prioridade
-liberada é a 5c, com testes que preservem a separação entre provedores e as autorizações.
+Compare a base e os PRs com o Git atual. Não escreva no ramo do outro agente. A próxima prioridade liberada é
+a 6 (ficha única de ferramenta), sem mudar o prompt medido do planejador. Comando novo só depois de integrar a 5a.
 Atualize este resumo junto com o JSON, o relatório e o prompt da rodada concluída.

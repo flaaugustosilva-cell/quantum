@@ -68,10 +68,10 @@ class TestC2NaoSugereNuvem(unittest.TestCase):
         nucleo.orquestrador.is_web_search_request.return_value = False
 
         with redirect_stdout(io.StringIO()) as saida:
-            with patch("main.decidir_rota", return_value=(PORTA_LOCAL_INTELIGENTE, "pergunta comum")), \
+            with patch("caminho_modelo.decidir_rota", return_value=(PORTA_LOCAL_INTELIGENTE, "pergunta comum")), \
                  patch("reaproveitamento_casos.sugerir_rota_por_casos",
                        return_value={"rota": "nuvem_automatica", "motivo": "ok"}), \
-                 patch("main.verificar_resposta", return_value=("nao_verificada", None)):
+                 patch("caminho_modelo.verificar_resposta", return_value=("nao_verificada", None)):
                 nucleo._processar("explique a relatividade geral em detalhes")
 
         self.assertEqual(capturado.get("porta"), PORTA_LOCAL_INTELIGENTE)

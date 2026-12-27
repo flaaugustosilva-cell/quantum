@@ -35,6 +35,8 @@ import httpx
 import ollama
 
 import ai_engine
+import caminho_modelo
+import canal
 import main
 from ai_engine import (
     ErroProvedor,
@@ -930,14 +932,14 @@ def executar_avaliacao(
                 patch.object(main, "FACTS_FILE", arquivo_fatos),
                 patch.object(main, "ARQUIVO_AUDITORIA_DADOS", arquivo_auditoria),
                 patch.object(main, "AIEngine", engine_com_modelo),
-                patch.object(main, "PLANO_B_LIGADO", False),
-                patch.object(main, "ESCOLHA_LOCAL_LIGADA", False),
+                patch.object(caminho_modelo, "PLANO_B_LIGADO", False),
+                patch.object(caminho_modelo, "ESCOLHA_LOCAL_LIGADA", False),
                 patch.object(main, "_FONTES_CIENTIFICAS", fontes_falsas),
                 patch.object(main, "pesquisar_web", lambda *a, **k: resultado_web),
                 patch.object(main, "servico_pesquisa_web", lambda: "tavily"),
                 patch.object(main, "filtrar_saida", filtrar_saida_registrada),
                 patch.object(main, "gerar_nonce", gerar_nonce_registrado),
-                patch.object(main, "print", print_falso, create=True),
+                patch.object(canal, "print", print_falso, create=True),
                 patch.object(builtins, "input", input_falso),
                 patch.object(
                     ai_engine, "OLLAMA_PENSAR_ANALISE", pensamento == "ligado"

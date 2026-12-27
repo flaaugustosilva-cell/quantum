@@ -10,6 +10,12 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 
 - `main.py` (inclui a seleção dos comandos digitados antes da conversa), `comandos.py` (catálogo e ajuda),
   `tests/test_comandos_diretos.py` e `tests/test_rodadas.py` (passagem e alternância);
+- o caminho do modelo (prioridade 5c, rodada 002; antes eram trechos do `main.py`): `caminho_modelo.py` (escolha da
+  rota, subida automática, plano B, verificação cruzada, apresentação e gravação da resposta), `contexto_modelo.py`
+  (`preparar_contexto`: o que cada provedor vê), `percurso_resposta.py`
+  (o que o `status` diz que saiu do computador) e `canal.py` (único lugar do núcleo com `print` e `input`). Provas:
+  `tests/test_caminho_modelo.py`, `tests/transcricao_caminho_modelo.py` e a gravação de antes da separação em
+  `tests/fixtures_5c/`, que nunca é regravada: mudança de comportamento entra em `MUDANCAS_INTENCIONAIS`, com o motivo;
 - `autorizacao.py` (portão de autorização e `REGISTRO_FERRAMENTAS`, o
   registro fixo de ferramentas e seus riscos);
 - `tests/test_t12_autorizacao.py` (os testes que provam as regras do portão);
@@ -32,7 +38,7 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `tests/test_t4e_privacidade.py` (os testes que provam a paridade estrita golden, invariantes e arquitetura);
   o filtro de dado sensível das consultas externas (`motivo_bloqueio_consulta_externa`, P1) e da verificação cruzada (`motivo_bloqueio_verificacao_cruzada` e `bloqueia_verificacao_cruzada`, P3), `tests/test_p1_consulta_externa.py` e `tests/test_p3_envios_nuvem_auditoria.py` também; os trechos do `main.py` que os aplicam
   (`_COMANDOS_COM_FILTRO_SENSIVEL`, `Nucleo._consulta_tem_dado_sensivel`, as duas chamadas no
-  `_tratar_proposta` e no `_propor_leitura_externa`, `_verificar_leitura_externa`, `_registrar_auditoria_nuvem`, `responder_pelo_plano_b` e `verificar_resposta`) seguem a mesma regra de revisão;
+  `_tratar_proposta` e no `_propor_leitura_externa`, `_verificar_leitura_externa`) e do `caminho_modelo.py` (`_registrar_auditoria_nuvem`, `responder_pelo_plano_b` e `verificar_resposta`) seguem a mesma regra de revisão;
 - `planejador.py` (o planejador de pedidos, I2: catálogo fixo de ferramentas que um modelo pode
   propor, validação do plano, modelo medido `MODELO_PLANEJADOR` e o texto do prompt, que foi o
   medido) e `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py` e
@@ -198,6 +204,7 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
 - Os executores que saem para a rede (`_executar_cve`, `_executar_fonte_cientifica`) e as ferramentas do
   `envios_reserva.py` só rodam dentro de uma ação autorizada pela porta (`exigir_autorizacao`); fora dela
   levantam `AcaoNaoAutorizada`. A pesquisa web do orquestrador fora da porta recebe um envio que recusa.
-- O `main.py` não chama `gerar_resposta_em` nem `verificar_com_outra_nuvem` direto (teste estrutural).
+- Só o `envios_reserva.py` chama `gerar_resposta_em` e `verificar_com_outra_nuvem` (definidos no `ai_engine.py`): o teste
+  estrutural vale para todos os módulos da raiz.
 - Limite (R1): a porta roda no mesmo processo do agente. Ela organiza e testa o caminho; quem impede de
   verdade é o guardião isolado (02.2 e 02.3). Detalhes e caminhos levantados em `docs/etapa02_porta_acao.md`.

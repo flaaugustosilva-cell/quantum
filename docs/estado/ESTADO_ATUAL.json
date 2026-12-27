@@ -2,12 +2,12 @@
  "schema": 2,
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-27",
- "substitui": "Retomada de 22/12/2026, preservada no histórico Git da base 431d050.",
- "tarefa": "rodada-001-comandos",
+ "substitui": "Estado da rodada 001, preservado no histórico Git em e2f5122.",
+ "tarefa": "rodada-002-caminho-do-modelo",
  "codigo_avaliado": {
-  "ramo": "codex/rodada-001-comandos",
-  "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
-  "nota": "Commit da base auditada. Mudanças da rodada no mesmo ramo deste arquivo. Conferir o hash final no PR e no Git."
+  "ramo": "claude/wonderful-franklin-7hm1d4",
+  "commit": "e2f5122fc508502f755b83a93dd15b7cd3b03297",
+  "nota": "Commit da base auditada (ramo da 001, PR 43). As mudanças da 002 estão neste ramo. Conferir o hash final no PR e no Git."
  },
  "main": {
   "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -20,7 +20,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.0"
+   "versao": "1.1"
   },
   "teia": {
    "pasta": "teia/",
@@ -57,19 +57,23 @@
   "quantum": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
    "resultado": "Base Linux com Python 3.14.10. 3863 descobertos, 33 pulados, sem falhas. Ver o relatório para os testes da alteração.",
-   "rodada_001": "3.877 no Linux com desktop, 3.871 passaram e 6 pulados. 14 testes novos. Sem falhas."
+   "rodada_001": "3.877 no Linux com desktop, 3.871 passaram e 6 pulados. 14 testes novos. Sem falhas.",
+   "rodada_002": "3.902 no Linux com desktop, 3.896 passaram e 6 pulados. 24 testes novos. Sem falhas."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
-   "resultado": "505 passaram com GCC e OpenMP"
+   "resultado": "505 passaram com GCC e OpenMP",
+   "rodada_002": "505 passaram com GCC e OpenMP. Pasta sem mudança."
   },
   "ponte": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
-   "resultado": "82 passaram com serviços simulados"
+   "resultado": "82 passaram com serviços simulados",
+   "rodada_002": "82 passaram com a máquina livre. Um teste (cofre.test.js, dois envios juntos) falha às vezes com a máquina ocupada. Pasta sem mudança."
   },
   "app": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
-   "resultado": "226 passaram no Node e Chromium. Build idêntico, espelho coerente e exportação sem alertas."
+   "resultado": "226 passaram no Node e Chromium. Build idêntico, espelho coerente e exportação sem alertas.",
+   "rodada_002": "226 passaram. Build idêntico e espelho coerente. Exportação não repetida. Pasta sem mudança."
   },
   "piloto_ondas": {
    "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
@@ -84,10 +88,11 @@
   ]
  },
  "em_andamento": {
-  "ramo": "codex/rodada-001-comandos",
-  "estado": "Proposta em revisão. Conferir o Git antes de usar como base.",
+  "ramo": "claude/wonderful-franklin-7hm1d4",
+  "estado": "Proposta em revisão, sobre codex/rodada-001-comandos (também em revisão). A 001 entra primeiro.",
   "frentes": [
-   "5a e 5b, ajuda por assunto e alternância de agentes"
+   "5c, caminho do modelo em módulo próprio",
+   "1.1: plano B e nome dito no histórico, resumo da última pergunta no status"
   ]
  },
  "so_com_o_flavio": [
@@ -103,12 +108,12 @@
   "Juntar só com o CI do commit verde",
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
- "proxima_acao": "Claude recebe a rodada 002. Conferir o PR da 001, fazer nova auditoria das atualizações e priorizar 5c se a base e os critérios permitirem.",
+ "proxima_acao": "Codex recebe a rodada 003. Conferir os PRs da 001 e da 002, auditar as atualizações da 002 e priorizar a 6 se a base e os critérios permitirem.",
  "rodada": {
-  "numero": 1,
-  "autor": "Codex",
-  "proximo": "Claude",
-  "relatorio": "docs/rodadas/001-codex/RELATORIO.md",
-  "prompt": "docs/rodadas/001-codex/PROMPT-CLAUDE.md"
+  "numero": 2,
+  "autor": "Claude",
+  "proximo": "Codex",
+  "relatorio": "docs/rodadas/002-claude/RELATORIO.md",
+  "prompt": "docs/rodadas/002-claude/PROMPT-CODEX.md"
  }
 }

@@ -142,12 +142,14 @@ class FreioEMotivos(unittest.TestCase):
 
 
 class TextosNoCodigo(unittest.TestCase):
-    """Conferências no texto do main.py para trechos difíceis de exercitar sozinhos."""
+    """Conferências no texto do main.py e do caminho_modelo.py (5c) para trechos difíceis de exercitar sozinhos."""
 
     @classmethod
     def setUpClass(cls):
-        with open("main.py", encoding="utf-8") as arquivo:
-            cls.codigo = arquivo.read()
+        cls.codigo = ""
+        for nome in ("main.py", "caminho_modelo.py"):
+            with open(nome, encoding="utf-8") as arquivo:
+                cls.codigo += arquivo.read()
 
     def test_simulacao_do_modo_automatico_diz_que_o_prompt_fixo_tambem_vai(self):
         # O envio real é `montar_prompt_nuvem(pergunta)`: regras fixas + a pergunta.

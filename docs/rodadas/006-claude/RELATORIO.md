@@ -67,15 +67,26 @@ Imagens do App local em 360 × 740, com dados fictícios.
 
 ## App no celular
 
-São duas coisas diferentes. O **App da Universidade** (o que abre pelo navegador) recebeu os atalhos, o cartão e a conta segura descritos acima. O **aplicativo Android** está pronto até a versão 0.27 no PR 18, mas a pilha das rodadas só tem a 0.1. @@ANDROID@@
+São duas coisas diferentes. O **App da Universidade** (o que abre pelo navegador) recebeu os atalhos, o cartão e a conta segura descritos acima. O **aplicativo Android** está pronto até a versão 0.27 no PR 18, mas a pilha das rodadas só tem a 0.1. O código da 0.27 vai num ramo separado, `claude/rodada-006-android`, sobre a 006, para o Flavio decidir à parte. Ele traz permissões novas (acessibilidade, microfone) e o código da digital, desligado. Não foi compilado nem testado aqui, porque o PC não tem o Java de desenvolvimento. Os 156 testes citados no ramo de origem não foram repetidos.
 
 ## Testes
 
 Windows 11, Python 3.14.8, Node 26.15.1, Chromium de teste 1243.
 
-@@TESTES@@
+Execução única de `ferramentas\conferir-tudo.ps1` no commit `a81ca24`, terminada sem falhas. Depois dele só mudaram documentos e estado.
 
-- **Prova contra a base.** Os 4 testes novos do App passam na 006 e falham em `4ca373b`.
+| Conferência | Resultado | Testes | Pulados |
+|---|---|---|---|
+| QUANTUM, com auditoria R1 a R5 | passou | 4.036 | 10 |
+| TEIA | passou | 505 | 6 |
+| App | passou | 235 | 0 |
+| Ponte, sozinha | passou | 82 | 0 |
+| Build igual ao guardado | passou | | |
+| Espelho | passou, 72 arquivos aguardando publicação | | |
+| Barreira de vazamento | passou | | |
+
+- **Prova contra a base.** Os 4 primeiros testes novos do App passam na 006 e falham em `4ca373b`. O quinto, de duas abas, falha no commit `a4efd1a`, anterior à correção.
+- **Regra que me barrou.** A auditoria R1 reprovou um teste meu que usava importação dinâmica. Mudei o teste, não a regra.
 - **Base.** Rodando três partes ao mesmo tempo, `4ca373b` teve 2 falhas em `test_visual_janela` (letra em 125% e 150%). Sozinhas, no mesmo código, passaram. É efeito de carga, não regressão. Não mudei tolerância.
 - **Defeito do meu teste.** A primeira versão do teste da conta ficou esperando para sempre, porque a ponte simulada não substituía a verdadeira. Corrigi a simulação, não o critério.
 - **Prova governada tocada.** `test_021_transcricao.py` passou a comparar com a transcrição 1.4, nova. Um teste exige que ela seja igual à revisada, trocando só o número. A 1.3 e as antigas continuam guardadas e conferidas.
@@ -83,7 +94,20 @@ Windows 11, Python 3.14.8, Node 26.15.1, Chromium de teste 1243.
 
 ## Revisão independente
 
-@@REVISAO@@
+Uma revisão por subagente Opus, só leitura, sobre `a4efd1a`: 0 crítico, 1 alto, 6 médios, 7 baixos. Sem segunda revisão, como manda a regra. As correções abaixo foram conferidas por testes, não por outro revisor.
+
+| Achado | Correção e prova |
+|---|---|
+| Alto. Se a cópia da árvore falhasse no meio, o conferidor testaria o código antigo e diria "passou" | Cada passo é conferido e, no fim, a cópia é comparada com a árvore pedida. Ensaiado com um arquivo travado: a suíte sai da lista |
+| Médio. `GIT_INDEX_FILE` podia ficar presa no terminal após Ctrl+C | Restaurada em `finally` |
+| Médio. Com estudos esperando "Atualizar", trocar de conta em **outra aba** fazia a conta nova herdar a versão da antiga | Reproduzido com duas abas e corrigido. O que esperava é descartado se a conta mudou |
+| Médio. "Sincronizando..." preso quando a saída era em outra aba | A tela avisa na hora que a conta mudou |
+| Médio. O aviso de conversa encurtada podia aparecer e depois a nuvem responder | Sai só quando o modelo local vai mesmo responder |
+| Médio. Pergunta enorme: a tela dizia que foi inteira, mas o modelo pode não ler tudo | Aviso próprio, sem essa promessa |
+| Médio. Partes sem prova que caísse ao desfazer | Testes do caminho completo e impressão digital do contexto tirada de `4ca373b` |
+| Baixos | Corrigidos: aviso de arquivos novos na cópia, cópia incompleta refeita, `.env` e `.dev.vars` fora das cópias, conversa aberta fechada pelo atalho e controle do teste do SDK. Este histórico só foi fechado depois dos testes. **Aceito:** durante a importação do SDK, outra parte do programa não enxerga o proxy por um instante. Não achei uso afetado |
+
+J1 e J2 confirmam comportamento que já existia: `janela.py` não mudou.
 
 ## Arquivos governados alterados
 

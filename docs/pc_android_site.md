@@ -35,3 +35,15 @@ Não há nada para fazer. Com internet, o app sempre abre a versão mais nova (r
 app guarda no aparelho o conjunto inteiro da versão nova (`sw.js`, cache `universidade-<versão>`) e só então apaga
 o antigo; sem internet, ele usa a última versão completa, nunca uma mistura. Os dados de estudo ficam fora desse
 cache e não são tocados pela atualização. Se algo parecer antigo, feche e abra o app uma vez com internet.
+
+## Publicar o App a partir do quantum (27/12/2026)
+
+1. `bash ferramentas/publicar-app.sh preparar` monta, confere e testa, sem enviar nada.
+2. `bash ferramentas/publicar-app.sh enviar` faz o mesmo e envia um ramo ao repositório público. Só vale para o que já
+   está na `main` do quantum. O ramo já fica visível a todos: mostre antes ao Flavio o que muda. Juntar o PR pede o sim dele.
+3. Logo depois de publicado, antes de mudar o App outra vez, `bash ferramentas/publicar-app.sh registrar` atualiza o `ESPELHO.json`; faça o commit no quantum.
+
+Na primeira vez, use `--aceitar-publico=5408c268f7beb3f0c14d1525eec929f439a521d3`: o público recebeu mudanças avulsas em dezembro, já conferidas em 27/12/2026.
+Se o público mudar de novo por fora depois disso, confira outra vez antes de usar a opção.
+Para voltar atrás, reverta o PR no público: o endereço e os estudos guardados no aparelho continuam os mesmos.
+Só volte para uma versão que saiba ler os registros atuais do aparelho.

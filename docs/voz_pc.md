@@ -41,7 +41,7 @@ Regras:
 - Se o microfone some (tirado da tomada, computador que dormiu), a placa avisa e ele tenta de novo a cada 15 segundos.
 
 **Duas conferências.** Enquanto espera, só trabalha um detector pequeno, que não entende palavras. Quando o som parece a chamada, os últimos 2,5
-segundos e o que vem depois passam pelo reconhecedor do botão Falar, e só valem se a frase começar por ela. Se for engano, nada aparece na
+segundos e o que vem depois (no máximo 40 segundos) passam pelo reconhecedor do botão Falar, e só valem se a frase começar por ela. Se for engano, nada aparece na
 conversa nem é guardado: só a placa muda por alguns segundos.
 
 ### O detector e as medidas
@@ -55,7 +55,7 @@ celular: no máximo 1 em 8 horas.
 | Próprio, 1ª e 2ª tentativas | perdia metade quando o pedido vinha na mesma frase | | reprovado |
 | **Próprio, 3ª tentativa** | **68 de 68** | **60 de 68** | escolhido, limiar 0,7 |
 
-- Com ruído chiado a 10 dB: 68 de 68. Com a segunda conferência, no silêncio: 65 de 68. As regras de escrita dessa conferência foram ajustadas olhando essas mesmas 68 frases.
+- Com ruído chiado a 10 dB: 68 de 68. Com a segunda conferência, no silêncio: 62 de 68 (as perdidas viraram "E quando" ou "E quantos", que a conferência recusa de propósito). As regras de escrita dessa conferência foram ajustadas olhando essas mesmas 68 frases.
 - **Enganos** em 3,2 horas de fala lida que ficaram fora do treino: o detector se enganou 11 vezes, e a segunda conferência barrou as 11. Mais 1,3 hora
   usada para escolher o detector: 4 enganos, todos barrados. São 4,5 horas sem nenhum engano aceito: **ainda não provam** o critério de 8 horas.
 - **Peso enquanto espera**, medido num núcleo da nuvem: 0,023 s de processador por segundo (2,3% de um núcleo) e uns 50 MB. O reconhecedor grande só carrega depois da chamada: uns 3 segundos no PC.
@@ -65,9 +65,9 @@ Como foi treinado: o modelo de som do Google (`speech_embedding`, Apache-2.0, na
 128 neurônios olha os últimos 16 resumos. Treino com 44 vozes do Kokoro (Apache-2.0; outras 10 só para medir) e as do Piper cadu e jeff (CC0) e edresson (CC BY 4.0), com
 eco, ruído e fala ao fundo, e 7,5 horas de fala comum do FLEURS pt_br (CC BY 4.0). As vozes faber, miro e dii só serviram para medir.
 
-**Limites.** Uma TV ou outra pessoa pode chamar e fazer um pedido, mas não aprovar. "E quanto…" dito perto do microfone pode ser aceito como chamada.
+**Limites.** Uma TV ou outra pessoa pode chamar e fazer um pedido, mas não aprovar. "E quanto…" ou "Quanto…" dito perto do microfone pode ser aceito como chamada.
 O atalho do Windows abre o QUANTUM com a espera desligada: é preciso um clique por dia. Lembrar a escolha seria uma gravação nova, e pede o sim do Flavio.
-Com a tela travada (Win+L) a espera continua.
+Com a tela travada (Win+L) a espera continua, e a placa não aparece por cima da tela de bloqueio: desligue antes de sair de perto.
 
 ## Privacidade
 
@@ -98,7 +98,7 @@ Frases inteiras saem melhor.
 ## Peso
 
 Uns 130 MB baixados uma vez (107 MB do modelo e 22 MB de pacotes); uns 190 MB no disco. No teste com o código final, a memória subiu uns 350 MB com a voz ligada, e parte dela só volta quando o
-QUANTUM fecha. Sem clicar em Falar, nada disso carrega.
+QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, nada disso carrega. A chamada pela voz acrescenta 2 arquivos (2,4 MB) e 2 pacotes (onnxruntime e numpy, uns 30 MB baixados).
 
 ## Instalar e testar no PC (só depois de o ramo entrar ou num clone de teste)
 

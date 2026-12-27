@@ -218,7 +218,7 @@ class TestOuvinte(unittest.TestCase):
 class TestArquivosDoModelo(unittest.TestCase):
     def test_arquivo_que_falta_ou_mudou_nao_abre(self):
         with tempfile.TemporaryDirectory() as pasta:
-            with self.assertRaisesRegex(voz.ErroVoz, "não foi instalado"):
+            with self.assertRaisesRegex(voz.ErroVoz, "Falta instalar"):
                 voz.Reconhecedor(pasta)
             for nome in voz.ARQUIVOS:
                 Path(pasta, nome).write_bytes(b"outro")
@@ -285,7 +285,8 @@ class TestCodigo(unittest.TestCase):
             for filho in ast.iter_child_nodes(no):
                 visitar(filho, atual)
         visitar(ast.parse(inspect.getsource(janela)))
-        for funcao in ("falar", "calar", "ao_ouvir", "cuidar_da_voz", "pode_ouvir"):
+        for funcao in ("falar", "calar", "ao_ouvir", "cuidar_da_voz", "pode_ouvir", "ligar_chamada", "desligar_chamada", "ao_vigiar",
+                       "receber_chamada", "ao_ouvir_chamada", "aparecer", "mostrar_placa", "pode_esperar", "esconder_conversa"):
             self.assertNotIn(funcao, donos)
         self.assertEqual(donos["tratar_frase"], {"enviar_pedido_novo"})
 
@@ -328,9 +329,9 @@ class OuvinteFalso:
     ultimo = None
     preso = False
 
-    def __init__(self, avisar, microfone=None, silencio_s=None):
+    def __init__(self, avisar, microfone=None, silencio_s=None, total_s=None):
         self.avisar, self.ligado, self.pode, self.toques = avisar, False, None, 0
-        self.microfone, self.silencio_s = microfone, silencio_s
+        self.microfone, self.silencio_s, self.total_s = microfone, silencio_s, total_s
         OuvinteFalso.ultimo = self
 
     def ligar(self):

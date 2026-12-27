@@ -74,6 +74,8 @@ TEXTO_PEDIDO = {
 PRAZO_RESPOSTA_S = 600  # sem resposta em 10 minutos = recusa
 CHAMAR_DESLIGADO, CHAMAR_LIGADO = "Chamar pela voz", "Parar de esperar a chamada"
 ESPERA_DO_PEDIDO_S = 10  # depois de "Ei, Quantum", quanto tempo espero o pedido
+CHAMADA_TOTAL_S = 40  # e o prazo de tudo, que nem música nem ruído esticam
+NAO_ESCONDER_DE_NOVO_S = 600  # a chamada pela voz já escondeu a conversa antiga
 CONFERINDO, CHAMADO = "conferindo", "chamado"  # o som pareceu a chamada; a frase confirmou que era
 ATRASO_ARMAR_MS = 1000  # tempo em que as teclas são descartadas quando uma pergunta chega
 # Começos das linhas com que o portão abre um pedido (conferidos contra o autorizacao.py
@@ -524,7 +526,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         "aprovacao": None, "temporizadores": set(), "ultima_tecla": 0.0,
         "sempre": bool(sempre), "falhou": False,
         "ouvinte": None, "ouvinte_antigo": None, "da_voz": "",
-        "vigia": None, "vigia_antigo": None, "chamado": None,
+        "vigia": None, "vigia_antigo": None, "chamado": None, "estado_vigia": "", "escondi_em": None,
         "montando": None, "salvar_nota": False, "pedido": None,
     }
 
@@ -592,20 +594,26 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         except tk.TclError:
             pass
 
+    def esconder_conversa():
+        if campo.get() == estado["da_voz"]:
+            campo.delete(0, "end")  # frase ouvida e nunca enviada
+        modo = controlador.modo_atual()
+        volta = "" if modo == "local" else " Volta ao local na próxima mensagem."
+        limpar_tela(
+            "Escondi a conversa anterior, porque fiquei 60 min sem uso. "
+            f"Modo atual: {modo}.{volta}\n"
+        )
+
     def ao_voltar(evento):
         # T32 (D9): depois de 60 min parado, quem chama a janela não vê a conversa antiga.
         # Não limpa no meio de um trabalho nem de uma pergunta (o texto que a precede sumiria).
         if (evento.widget is raiz and estado["sempre"] and controlador.parado_ha_muito()
                 and not controlador.ocupado and estado["pergunta"] is None
                 and estado["aprovacao"] is None):
-            if campo.get() == estado["da_voz"]:
-                campo.delete(0, "end")  # frase ouvida e nunca enviada
-            modo = controlador.modo_atual()
-            volta = "" if modo == "local" else " Volta ao local na próxima mensagem."
-            limpar_tela(
-                "Escondi a conversa anterior, porque fiquei 60 min sem uso. "
-                f"Modo atual: {modo}.{volta}\n"
-            )
+            escondi_em = estado["escondi_em"]
+            if escondi_em is not None and time.monotonic() - escondi_em < NAO_ESCONDER_DE_NOVO_S:
+                return  # a chamada pela voz acabou de esconder: apagaria o pedido de agora
+            esconder_conversa()
 
     def ajustar_guardiao():
         texto = TEXTO_GUARDIAO[controlador.situacao_guardiao()]
@@ -906,7 +914,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def falar():
         ouvinte = estado["ouvinte"]
         if ouvinte is not None:
-            calar(voz.MSG_DESLIGADO)
+            calar("Parei de ouvir. A espera por “Ei, Quantum” continua ligada." if estado["vigia"] else voz.MSG_DESLIGADO)
             return
         antigo = estado["ouvinte_antigo"]
         if antigo is not None and antigo.vivo():  # dois modelos ao mesmo tempo pesariam na memória
@@ -927,7 +935,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if ouvinte is None:
             return
         if estado["chamado"]:
-            placa.withdraw()
+            mostrar_placa(estado["estado_vigia"] if estado["vigia"] is not None else "")
         estado["ouvinte"], estado["ouvinte_antigo"], estado["chamado"] = None, ouvinte, None
         ouvinte.desligar()
         botao_falar.config(text="Falar")
@@ -941,10 +949,15 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if tipo == "estado":
             rotulo_voz.config(text=f"🎤 {texto}")
             if estado["chamado"]:
-                mostrar_placa("Ouvindo você…")
+                mostrar_placa(texto)
         elif tipo == "fim":
-            # Chamada que não se confirmou, ou ninguém falou depois dela: volta a esperar, sem encher a conversa de avisos.
-            calar("" if estado["chamado"] and texto in (voz.MSG_SILENCIO, voz.MSG_PAUSA) else texto)
+            if not estado["chamado"]:
+                calar(texto)
+            elif texto in (voz.MSG_SILENCIO, voz.MSG_PAUSA):
+                calar()  # ninguém falou depois da chamada: volta a esperar, sem encher a conversa de avisos
+            else:  # falhou de verdade: falharia a cada chamada
+                desligar_chamada(texto)
+                aparecer()
         elif tipo == "frase" and pode_ouvir():
             if estado["chamado"]:
                 ao_ouvir_chamada(texto)
@@ -973,7 +986,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         vigia = estado["vigia"]
         if vigia is None:
             return
-        estado["vigia"], estado["vigia_antigo"] = None, vigia
+        estado["vigia"], estado["vigia_antigo"], estado["estado_vigia"] = None, vigia, ""
         vigia.desligar()
         if estado["chamado"]:
             calar()
@@ -994,19 +1007,36 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         visual.por_no_canto(placa)
 
     def ao_vigiar(vigia, tipo, valor):
-        if vigia is not estado["vigia"] or tipo == "chamou" and not pode_esperar():
-            if tipo == "chamou":
-                valor.fechar()  # chamada que chegou tarde: o microfone não pode ficar aberto
+        if tipo == "chamou":
+            try:
+                if vigia is estado["vigia"] and pode_esperar():
+                    receber_chamada(valor)
+                else:
+                    valor.fechar()  # chamada que chegou tarde: o microfone não pode ficar aberto
+            finally:
+                vigia.tratada()
+            return
+        if vigia is not estado["vigia"]:
             return
         if tipo == "estado":
+            estado["estado_vigia"] = valor
             if not estado["chamado"]:  # durante o pedido, a placa é da escuta do pedido
                 mostrar_placa(valor)
         elif tipo == "fim":
             desligar_chamada(valor)
-        elif tipo == "chamou":
-            estado["chamado"] = CONFERINDO
+
+    def receber_chamada(microfone):
+        estado["chamado"] = CONFERINDO
+        try:
             mostrar_placa("Só um instante…")
-            comecar_a_ouvir(microfone=valor, silencio_s=ESPERA_DO_PEDIDO_S)
+            comecar_a_ouvir(microfone=microfone, silencio_s=ESPERA_DO_PEDIDO_S, total_s=CHAMADA_TOTAL_S)
+        except Exception:
+            microfone.fechar()
+            estado["ouvinte"], estado["chamado"] = None, None
+            botao_falar.config(text="Falar")
+            rotulo_voz.pack_forget()
+            placa.withdraw()
+            raise
 
     def ao_ouvir_chamada(texto):
         if estado["chamado"] == CONFERINDO:
@@ -1015,6 +1045,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
                 calar()
                 return
             estado["chamado"] = CHAMADO
+            if estado["sempre"] and controlador.parado_ha_muito():
+                esconder_conversa()  # antes de aparecer: quem chamou pode não ser quem conversou
+                estado["escondi_em"] = time.monotonic()
             aparecer()
             if not pedido:
                 mostrar("🎤 Pode falar.\n")
@@ -1033,8 +1066,14 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             return
         para_onde = voz.destino(texto, controlador.modo_local(), main.extrair_nome_atribuido(texto)[0])
         if para_onde == voz.PARAR_DE_OUVIR:
-            calar(voz.MSG_DESLIGADO + " Para acionar o freio, use o botão Parar tudo.")
+            motivo = voz.MSG_DESLIGADO + " Para acionar o freio, use o botão Parar tudo."
+            if estado["vigia"] is not None:
+                calar()
+                desligar_chamada(motivo)
+            else:
+                calar(motivo)
             return
+        desistir_do_menu()  # a frase é um pedido novo, não o texto que um item do menu esperava
         escrito = campo.get()
         if para_onde == voz.DIRETO and not escrito:
             mostrar(f"Você (voz): {texto}\n", "voce")

@@ -42,10 +42,10 @@ SEM_MICROFONE = "Sem microfone agora. Tento de novo sozinho."
 MUDO = "O microfone está mudo ou bloqueado pelo Windows."
 
 # O reconhecedor escreve "Quantum" de muitos jeitos ("quanto", "quanto um", "quântico") e às vezes engole o "Ei". Por isso
-# basta "quant…" bem no começo; "o quantum", "enquanto", "quantos" e "quantidade" não
-# valem.
+# basta "quant…" bem no começo; "o quantum", "enquanto", "quando", "quantos" e
+# "quantidade" não valem.
 _CHAMADA = re.compile(
-    r"^(?!\W*(?:enq|(?:os?|as?|um|uns|d[aeo]|n[ao]|pelo)\W))\W*(?:\w{1,3}\W+){0,2}\w{0,2}?(?:qu?|gu|cu|kw)an[td](?:um|o|u|a|on|un|e|ico)?\b"
+    r"^(?!\W*(?:enq|(?:os?|as?|um|uns|d[aeo]|n[ao]|pelo)\W))\W*(?:\w{1,3}\W+){0,2}\w{0,2}?(?:qu?|gu|cu|kw)an(?:d(?!o\b)|t)(?:um|o|u|a|on|un|e|ico)?\b"
     r"(?:\W+(?:um\w?|on|tum)\b)?[\s,.!?;:]*")
 
 
@@ -141,12 +141,19 @@ class MicrofoneEmCurso:
 
     def __init__(self, blocos, microfone):
         self._blocos, self._microfone = collections.deque(blocos), microfone
+        self._trava, self._fechado = threading.Lock(), False
 
     def ler(self, prazo):
+        if self._fechado:
+            return None
         return self._blocos.popleft() if self._blocos else self._microfone.ler(prazo)
 
     def fechar(self):
-        self._blocos.clear()
+        """Pode ser chamado mais de uma vez, de fios diferentes: só a primeira vale."""
+        with self._trava:
+            if self._fechado:
+                return
+            self._fechado = True
         self._microfone.fechar()
 
 
@@ -161,6 +168,7 @@ class Vigia:
         self._relogio = relogio
         self._pode = threading.Event()
         self._parar = threading.Event()
+        self._entregue = threading.Event()  # uma chamada espera a janela tratar
         self._estado = None
         self._fio = threading.Thread(target=self._rodar, name="chamada-de-voz", daemon=True)
 
@@ -184,6 +192,10 @@ class Vigia:
         else:
             self._pode.clear()
 
+    def tratada(self):
+        """A janela já cuidou da última chamada: pode esperar outra."""
+        self._entregue.clear()
+
     def _mostrar(self, estado):
         if estado != self._estado:
             self._estado = estado
@@ -194,7 +206,7 @@ class Vigia:
         try:
             detector = self._criar_detector()
             while not self._parar.is_set():
-                if not self._pode.is_set():
+                if not self._pode.is_set() or self._entregue.is_set():
                     self._mostrar("")  # microfone fechado: a placa some
                     self._parar.wait(0.1)
                     continue
@@ -204,7 +216,9 @@ class Vigia:
                     if str(erro) != voz.MSG_SEM_MICROFONE:
                         raise
                     self._mostrar(SEM_MICROFONE)
-                    self._parar.wait(TENTAR_DE_NOVO_S)
+                    ate = self._relogio() + TENTAR_DE_NOVO_S
+                    while self._pode.is_set() and self._relogio() < ate and not self._parar.wait(0.1):
+                        pass
         except voz.ErroVoz as erro:
             motivo = str(erro)
         except Exception as erro:  # noqa: BLE001
@@ -233,6 +247,7 @@ class Vigia:
                 ultimos.append(bloco)
                 if detector.receber(bloco) and self._pode.is_set() and not self._parar.is_set():
                     self._pode.clear()  # uma chamada por vez: a janela libera de novo quando o pedido acabar
+                    self._entregue.set()
                     entregue, microfone = microfone, None
                     self._avisar(self, "chamou", MicrofoneEmCurso(ultimos, entregue))
                     return

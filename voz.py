@@ -6,7 +6,7 @@ O botão Falar da `janela.py` liga e desliga. Regras:
   memória, até a frase virar texto.
 - O microfone só abre depois de um clique em Falar (ou da chamada pela voz, `chamada_voz.py`) e só enquanto a janela pode ouvir. Com o QUANTUM trabalhando,
   uma pergunta esperando ou a janela minimizada, ele fecha.
-- A voz pede, nunca autoriza: o texto só entra como pedido novo (`Controlador.enviar`). Quem responde ao portão
+- A voz pede, nunca autoriza: o texto só entra como pedido novo (`Controlador.enviar_pedido_novo`). Quem responde ao portão
   e às perguntas continua sendo o botão ou o teclado.
 - No modo local a frase vai direto. Se ela puder sair do computador ou mudar uma configuração, para no campo de
   texto e espera o clique em Enviar.
@@ -42,8 +42,8 @@ ARQUIVOS = {
 }
 
 MSG_FALTA = (
-    "O comando de voz ainda não foi instalado neste computador. Para instalar, rode "
-    "ferramentas\\instalar-voz.ps1: ele mostra o que baixar (uns 130 MB, uma vez só, sem custo)."
+    "Falta instalar alguma parte do comando de voz neste computador. Para instalar, rode "
+    "ferramentas\\instalar-voz.ps1: ele mostra o que baixar (até uns 160 MB, uma vez só, sem custo)."
 )
 MSG_ALTERADO = (
     "Um arquivo do comando de voz está diferente do original, então não liguei o microfone. "
@@ -203,6 +203,8 @@ class Microfone:
             )
             self._entrada.start()
         except (sounddevice.PortAudioError, ValueError):
+            if getattr(self, "_entrada", None) is not None:
+                self._entrada.close()
             raise ErroVoz(MSG_SEM_MICROFONE) from None
 
     def _chegou(self, dados, _quadros, _hora, _estado):
@@ -231,11 +233,13 @@ class Ouvinte:
     "estado", "frase" e "fim"."""
 
     def __init__(self, avisar, criar_reconhecedor=Reconhecedor, criar_microfone=Microfone, relogio=time.monotonic,
-                 microfone=None, silencio_s=SILENCIO_S):
-        """`microfone`: um que já está aberto (a chamada pela voz); passa a ser desta escuta, que o fecha."""
+                 microfone=None, silencio_s=SILENCIO_S, total_s=None):
+        """`microfone`: um que já está aberto (a chamada pela voz); passa a ser desta escuta, que o fecha. `total_s`: prazo
+        da escuta inteira, que nem fala nem ruído esticam."""
         self._avisar = avisar
         self._microfone = microfone
         self._silencio_s = silencio_s
+        self._total_s = total_s
         self._criar_reconhecedor = criar_reconhecedor
         self._criar_microfone = criar_microfone
         self._relogio = relogio
@@ -251,6 +255,8 @@ class Ouvinte:
     def desligar(self):
         """Solta o microfone. Nenhuma frase é entregue depois disto."""
         self._parar.set()
+        if self._microfone is not None:
+            self._microfone.fechar()  # já, sem esperar o reconhecedor carregar
 
     def aguardar_fim(self, prazo=None):
         self._fio.join(prazo)
@@ -292,9 +298,11 @@ class Ouvinte:
         try:
             reconhecedor = self._criar_reconhecedor()
             ultima_fala = aberto_em = ultimo_som = self._relogio()
-            so_zeros = True
+            comecou_em, so_zeros = ultima_fala, True
             while not self._parar.is_set():
                 agora = self._relogio()
+                if self._total_s is not None and agora - comecou_em > self._total_s:
+                    return MSG_SILENCIO
                 if not self._pode.is_set():
                     if microfone is not None:
                         aberto, microfone = microfone, None

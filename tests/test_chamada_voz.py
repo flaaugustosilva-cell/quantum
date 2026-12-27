@@ -5,6 +5,7 @@ import ast
 import inspect
 import re
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -32,7 +33,8 @@ class TestTirarChamada(unittest.TestCase):
             self.assertEqual(chamada_voz.tirar_chamada(ouvido), pedido, ouvido)
 
     def test_frase_que_nao_comeca_pela_chamada_nao_vale(self):
-        for frase in ("", None, "Quantos anos você tem?", "A física quântica estuda a energia.", "Enquanto isso, espere", "Ei, tudo bem?",
+        for frase in ("", None, "Quantos anos você tem?", "A física quântica estuda a energia.", "Enquanto isso, espere", "Quando você vem?",
+                      "Não sei quando", "Ei, tudo bem?",
                       "Eu vi que quanto mais cedo melhor", "O quantum é a menor quantidade"):
             self.assertIsNone(chamada_voz.tirar_chamada(frase), frase)
 
@@ -138,7 +140,7 @@ class TestVigia(unittest.TestCase):
         ouvinte = voz.Ouvinte(lambda o, tipo, texto: tipo == "frase" and (frases.append(texto), o.desligar()),
                               lambda: ReconhecedorFalso([(True, []), (False, ["Ei, Quantum."])]),
                               lambda: self.fail("abriu outro microfone"), relogio,
-                              microfone=mic(), silencio_s=10)
+                              microfone=chamada_voz.MicrofoneEmCurso([], mic()), silencio_s=10)
         ouvinte.permitir(True)
         ouvinte.ligar()
         ouvinte.aguardar_fim(10)
@@ -153,6 +155,33 @@ class TestVigia(unittest.TestCase):
         ouvinte.ligar()
         ouvinte.aguardar_fim(10)
         self.assertEqual(mic.fechados, 1)
+
+
+    def test_desligar_solta_o_microfone_sem_esperar_o_reconhecedor_carregar(self):
+        carregou = threading.Event()
+        self.addCleanup(carregou.set)
+        mic = MicrofoneFalso(Relogio())
+        aberto = chamada_voz.MicrofoneEmCurso([], mic())
+        ouvinte = voz.Ouvinte(lambda *_: None, lambda: carregou.wait(10) and ReconhecedorFalso(), microfone=aberto)
+        ouvinte.ligar()
+        ouvinte.desligar()
+        self.assertEqual(mic.fechados, 1)
+        carregou.set()
+        ouvinte.aguardar_fim(10)
+        self.assertEqual(mic.fechados, 1)
+
+    def test_ruido_continuo_nao_estica_a_escuta_do_pedido(self):
+        relogio = Relogio()
+        mic = MicrofoneFalso(relogio)
+        fim = []
+        ouvinte = voz.Ouvinte(lambda o, tipo, texto: tipo == "fim" and fim.append(texto),
+                              lambda: ReconhecedorFalso([(True, [])] * 5000), relogio=relogio,
+                              microfone=mic(), silencio_s=10, total_s=40)
+        ouvinte.permitir(True)
+        ouvinte.ligar()
+        ouvinte.aguardar_fim(10)
+        self.assertEqual((fim, mic.fechados), ([voz.MSG_SILENCIO], 1))
+        self.assertLess(relogio.agora, 41)
 
 
 class TestCodigoDaChamada(unittest.TestCase):
@@ -191,6 +220,9 @@ class VigiaFalso:
     def desligar(self):
         self.ligado = False
 
+    def tratada(self):
+        self.tratadas = getattr(self, "tratadas", 0) + 1
+
     def permitir(self, pode):
         self.pode = pode
 
@@ -207,7 +239,7 @@ class VigiaFalso:
 
 @unittest.skipUnless(tela_disponivel(), "sem tela ou sem Tk utilizável")
 class TestBotaoChamar(unittest.TestCase):
-    def rodar(self, roteiro, modo="local", na_janela=True):
+    def rodar(self, roteiro, modo="local", na_janela=True, criar_ouvinte=OuvinteFalso, parado=False):
         """`roteiro(w)` é um gerador: cada `yield condição` espera a condição valer."""
         import gc
 
@@ -215,6 +247,8 @@ class TestBotaoChamar(unittest.TestCase):
         NucleoFalado.modo, NucleoFalado.recebidos, OuvinteFalso.ultimo, VigiaFalso.ultimo = modo, [], None, None
         controlador = janela.Controlador(main.CanalColetor(), criar_nucleo=NucleoFalado, perguntas_na_janela=na_janela,
                                          prazo=30)
+        if parado:
+            controlador.parado_ha_muito = lambda: True
         falha = []
 
         def ao_iniciar(w):
@@ -238,7 +272,7 @@ class TestBotaoChamar(unittest.TestCase):
             seguir()
 
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, atraso_armar_ms=200,
-                            criar_ouvinte=OuvinteFalso, criar_vigia=VigiaFalso)
+                            criar_ouvinte=criar_ouvinte, criar_vigia=VigiaFalso, sempre=parado)
         if falha:
             raise falha[0]
 
@@ -379,6 +413,109 @@ class TestBotaoChamar(unittest.TestCase):
             self.v.chamou()  # na fila; a janela é destruída antes de tratar
         self.rodar(roteiro)
         self.assertEqual(self.v.microfone.fechados, 1)
+
+    def chamar(self, v):
+        v.chamou()
+        return lambda: OuvinteFalso.ultimo is not None and OuvinteFalso.ultimo.pode
+
+    def test_depois_de_60_min_a_conversa_antiga_some_e_o_pedido_fica(self):
+        def roteiro(w):
+            w.raiz.deiconify()
+            yield lambda: w.raiz.state() != "iconic"
+            w.raiz.iconify()
+            v = self.ligar(w)
+            w.mostrar("assunto particular\n")
+            yield lambda: w.raiz.state() == "iconic" and v.pode
+            yield self.chamar(v)
+            OuvinteFalso.ultimo.disse("Ei, Quantum, que horas são?")
+            yield lambda: w.raiz.state() != "iconic" and w.campo.get() == "Que horas são?"
+            for _ in range(20):
+                yield lambda: True
+            self.assertEqual(w.campo.get(), "Que horas são?")
+            texto = w.tela.get("1.0", "end")
+            self.assertNotIn("assunto particular", texto)
+            self.assertIn("A frase está no campo", texto)
+        self.rodar(roteiro, modo="nuvem", parado=True)
+
+    def test_pedir_por_voz_para_desligar_o_microfone_desliga_a_espera(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            yield lambda: v.pode
+            yield self.chamar(v)
+            OuvinteFalso.ultimo.disse("Ei, Quantum, desligar o microfone.")
+            yield lambda: not v.ligado
+            self.assertIn("O microfone está desligado", w.tela.get("1.0", "end"))
+        self.rodar(roteiro)
+
+    def test_parar_de_ouvir_avisa_que_a_espera_continua(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            w.falar.invoke()
+            w.falar.invoke()
+            self.assertTrue(v.ligado)
+            self.assertIn("continua ligada", w.tela.get("1.0", "end"))
+            yield lambda: True
+        self.rodar(roteiro)
+
+    def test_frase_falada_nao_vira_o_texto_de_um_item_do_menu(self):
+        item = next(i for _, itens in janela.botoes_janela.MENU for i in itens if i.pergunta)
+
+        def roteiro(w):
+            v = self.ligar(w)
+            w.escolher_item(item)
+            self.assertIs(w.estado["montando"], item)
+            yield lambda: v.pode
+            yield self.chamar(v)
+            OuvinteFalso.ultimo.disse("Ei, Quantum, que horas são?")
+            yield lambda: w.campo.get() == "Que horas são?"
+            self.assertIsNone(w.estado["montando"])
+        self.rodar(roteiro, modo="nuvem")
+
+    def test_se_a_escuta_nao_comeca_o_microfone_e_solto_e_a_espera_volta(self):
+        class NaoLiga(OuvinteFalso):
+            def ligar(self):
+                raise RuntimeError("sem fio novo")
+
+        def roteiro(w):
+            v = self.ligar(w)
+            yield lambda: v.pode
+            v.chamou()
+            yield lambda: v.microfone.fechados == 1
+            self.assertIsNone(w.estado["chamado"])
+            self.assertIsNone(w.estado["ouvinte"])
+            self.assertEqual(v.tratadas, 1)
+            yield lambda: v.pode
+        self.rodar(roteiro, criar_ouvinte=NaoLiga)
+
+    def test_reconhecedor_que_nao_abre_desliga_a_espera_e_mostra_a_janela(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            w.raiz.iconify()
+            yield lambda: w.raiz.state() == "iconic" and v.pode
+            yield self.chamar(v)
+            o = OuvinteFalso.ultimo
+            o.avisar(o, "fim", voz.MSG_ALTERADO)
+            yield lambda: not v.ligado and w.raiz.state() != "iconic"
+            self.assertIn(voz.MSG_ALTERADO, w.tela.get("1.0", "end"))
+        self.rodar(roteiro)
+
+    def test_sim_falado_nao_responde_autorizacao(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            yield lambda: v.pode
+            w.campo.insert(0, "autorizar")
+            w.enviar.invoke()
+            yield lambda: w.aprovacao() is not None and not v.pode
+            v.chamou()
+            yield lambda: v.microfone.fechados == 1
+            self.assertIsNone(OuvinteFalso.ultimo)
+            v.avisar(v, "frase", "sim")
+            for _ in range(10):
+                yield lambda: True
+            self.assertEqual(NucleoFalado.recebidos, ["autorizar"])
+            self.assertIsNotNone(w.aprovacao())
+            w.recusar_aprovacao()
+        self.rodar(roteiro)
 
     def test_na_fase_1_nao_ha_botao(self):
         def roteiro(w):

@@ -132,6 +132,22 @@ _PADROES_STATUS = (
     ),
 )
 
+# Qual modelo responde: o sistema informa (o modelo erra o próprio nome; em 26/12/2026 disse ser "GPT-4").
+_MODELO = r"modelo(?:\s+(?:de\s+(?:linguagem|ia|inteligencia\s+artificial)|local))?"
+_NOME_DE_IA = r"(?:o\s+|a\s+)?(?:chat\s?gpt|gpt|gemini|gemma|claude|llama|copilot|deepseek|qwen)(?:[\s-]?\d+\w*(?:[.:]\w+)*)?(?:[\s-](?:turbo|mini|pro|flash|opus|sonnet|haiku|fable))?"
+_PADROES_MODELO = (
+    re.compile(
+        rf"^(?:(?:me\s+)?(?:diga|fale|fala|diz)\s+)?(?:qual|que)\s+(?:e\s+)?(?:o\s+)?(?:nome\s+do\s+|seu\s+)?{_MODELO}\s*"
+        r"(?:(?:e\s+)?(?:que\s+)?(?:(?:me\s+)?(?:esta\s+)?(?:me\s+)?(?:responde|respondendo|responder)(?:\s+(?:aqui|agora|as\s+minhas\s+perguntas))*"
+        r"|voce\s+(?:e|usa|esta\s+usando)|(?:o\s+)?quantum\s+(?:usa|esta\s+usando)|(?:esta\s+)?(?:ativo|atual|em\s+uso|sendo\s+usado)"
+        r"|estamos\s+usando))(?:\s+(?:aqui|agora))?$"
+    ),
+    re.compile(rf"^(?:qual\s+(?:e\s+)?(?:o\s+)?)?{_MODELO}\s+(?:ativo|atual)$"),
+    re.compile(rf"^(?:(?:voce|quantum)\s+e|(?:voce|quantum|aqui)\s+(?:usa|esta\s+usando))\s+{_NOME_DE_IA}$"),
+    re.compile(rf"^qual\s+(?:e\s+)?(?:o\s+)?seu\s+{_MODELO}$"),
+    re.compile(r"^(?:qual|que)\s+(?:ia|inteligencia\s+artificial)\s+(?:e\s+)?(?:que\s+)?(?:esta\s+)?(?:responde|respondendo)(?:\s+(?:aqui|agora))?$"),
+)
+
 _PADROES_PROVEDORES = (
     # "quais provedores?", "quais os provedores?", "quais são os provedores disponíveis?"
     re.compile(
@@ -266,6 +282,15 @@ def identificar_proposta(
                 comando="audio",
                 nivel=1,
                 comando_completo="audio",
+            )
+
+    for padrao in _PADROES_MODELO:
+        if padrao.fullmatch(normalizado):
+            return PropostaComando(
+                comando="status",
+                argumento="modelo",
+                nivel=1,
+                comando_completo="status",
             )
 
     for padrao in _PADROES_STATUS:

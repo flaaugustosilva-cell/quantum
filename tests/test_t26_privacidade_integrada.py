@@ -393,8 +393,8 @@ class TestPrivacidadeIntegrada(unittest.TestCase):
         propósito (toda nuvem tratada como 'local'), as marcas aparecem."""
         original = main.preparar_contexto
 
-        def sem_filtro(texto, fatos, memoria, provedor=None):
-            return original(texto, fatos, memoria, provedor=main.PROVEDOR_LOCAL)
+        def sem_filtro(texto, fatos, memoria, provedor=None, **extra):
+            return original(texto, fatos, memoria, provedor=main.PROVEDOR_LOCAL, **extra)
 
         sessao = self.sessao()
         with patch.object(main, "preparar_contexto", sem_filtro):

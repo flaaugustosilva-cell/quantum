@@ -31,7 +31,7 @@ MUDANCAS_INTENCIONAIS = {
     "sistema": (
         "Versão 1.51.2 -> 1.52.0 -> 2.0.0 na abertura e comandos novos na lista de comandos (os últimos "
         "são 'biblioteca buscar <palavras>', item 18, e 'conferir auditoria', 22c; a v113 da TEIA "
-        "acrescentou 'teia ligado' e 'teia desligado'; o registro de pedidos, 'teia guardar' e 'teia pedidos')."),
+        "acrescentou 'teia ligado' e 'teia desligado'; o registro de pedidos, 'teia guardar' e 'teia pedidos'; o modo de ensino, 'ensinar ligado' e 'ensinar desligado')."),
     "parar": (
         "Revisão do Flavio, ponto 3: o aviso do freio diz que o chat continua só no modo "
         "local e que nada mais vai para a nuvem (o freio agora também bloqueia o chat "

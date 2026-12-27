@@ -9,7 +9,7 @@ import ast
 import hashlib
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import caminho_modelo
 import envios_reserva
@@ -65,7 +65,7 @@ class TestAntesEDepois(unittest.TestCase):
         agora = self.agora["plano_b_nome_dito_no_historico"]
         self.assertIn("proponho enviar só esta pergunta", antes)
         self.assertNotIn("proponho enviar", agora)
-        self.assertIn("a pergunta repete um nome que você disse numa mensagem recente", agora)
+        self.assertIn("a pergunta parece repetir um nome que você disse numa mensagem recente", agora)
         # Nada foi perguntado e nenhum pedido chegou à outra nuvem.
         self.assertIn("--- perguntas\n--- rede\n", agora)
         self.assertNotIn("ollama.com", agora.split("--- rede\n")[1])
@@ -129,7 +129,8 @@ class TestPercursoDaResposta(unittest.TestCase):
         self.assertGreaterEqual(len(self.vistos), len(transcricao.CENARIOS))
         for nome, entrada, percurso, servicos in self.vistos:
             with self.subTest(cenario=nome, entrada=entrada):
-                ditos = {s for s, _, como in percurso.envios if como != percurso_resposta.NAO_AUTORIZADO}
+                ditos = {e.servico for e in percurso.envios
+                         if e.situacao != percurso_resposta.NAO_AUTORIZADO}
                 self.assertEqual(ditos, servicos)
                 self.assertEqual("nada." in percurso.linhas()[-1 if not percurso.conferencia else -2],
                                  not percurso.envios)
@@ -147,16 +148,16 @@ class TestPercursoDaResposta(unittest.TestCase):
 
     def test_textos_por_situacao(self):
         casos = {
-            "local_rapido": ("neste computador", "O que saiu do computador: nada."),
+            "local_rapido": ("neste computador", "O que saiu do computador nessa pergunta: nada."),
             "nuvem_verificada": ("na nuvem, pelo Ollama Cloud", "o Groq não apontou problemas"),
             "nuvem_dois_problemas": ("o Groq apontou 2 problemas",),
-            "nuvem_verificacao_recusada": ("não saiu: você não autorizou",),
+            "nuvem_verificacao_recusada": ("não saiu: não houve autorização",),
             "nuvem_verificacao_desligada": ("desligada por você",),
             "plano_b_sim": ("(plano B)", "o Groq falhou e você autorizou o plano B"),
-            "plano_b_nao": ("ninguém; não houve resposta", "não saiu: você não autorizou"),
+            "plano_b_nao": ("ninguém; não houve resposta", "não saiu: não houve autorização"),
             "plano_b_ctrl_c_no_envio": ("o envio não terminou bem; pode ter saído",),
-            "calculadora": ("a calculadora do QUANTUM, sem modelo", "O que saiu do computador: nada."),
-            "recusa_fixa": ("uma regra fixa do QUANTUM, sem modelo", "O que saiu do computador: nada."),
+            "calculadora": ("a calculadora do QUANTUM, sem modelo", "O que saiu do computador nessa pergunta: nada."),
+            "recusa_fixa": ("uma regra fixa do QUANTUM, sem modelo", "O que saiu do computador nessa pergunta: nada."),
         }
         for nome, trechos in casos.items():
             texto = "\n".join(self.ultimo(nome).linhas())
@@ -169,14 +170,62 @@ class TestPercursoDaResposta(unittest.TestCase):
         vistos = []
         bloco = transcricao.rodar(cenario, lambda n, e, pedidos: vistos.append(len(pedidos)))
         partes = bloco.split("» ")
-        self.assertNotIn("Última resposta", partes[1])
-        self.assertIn("Última resposta da conversa", partes[3])
+        self.assertNotIn("Última pergunta", partes[1])
+        self.assertIn("Última pergunta da conversa", partes[3])
         self.assertIn("Quem respondeu:", partes[3])
         self.assertEqual((vistos[0], vistos[2]), (0, 0))
 
+    def test_ctrl_c_na_resposta_da_nuvem_diz_que_pode_ter_saido(self):
+        cenario = transcricao.Cenario("ctrl_c_na_nuvem", transcricao.NO_GROQ,
+                                      rede=((transcricao.GROQ, (transcricao.CTRL_C,)),))
+        vistos = []
+        transcricao.rodar(cenario, lambda n, e, pedidos: vistos.append((n.ultimo_percurso, pedidos)))
+        percurso, pedidos = vistos[-1]
+        self.assertEqual(len(pedidos), 1)
+        texto = "\n".join(percurso.linhas())
+        self.assertIn("ninguém; não houve resposta", texto)
+        self.assertIn("o envio não terminou bem; pode ter saído", texto)
+
     def test_envio_desconhecido_e_erro(self):
+        percurso = percurso_resposta.Percurso()
         with self.assertRaises(ValueError):
-            percurso_resposta.Percurso().anotar_envio("Groq", "conversa", "talvez")
+            percurso.abrir_envio("Groq", "outra coisa")
+        terminou = percurso.abrir_envio("Groq", "conversa")
+        with self.assertRaises(ValueError):
+            terminou("talvez")
+
+    def test_diz_que_o_nome_vai_junto_quando_ele_foi(self):
+        for cenario in transcricao.CENARIOS:
+            vistos = []
+            transcricao.rodar(cenario, lambda n, e, pedidos: vistos.append((n.ultimo_percurso, pedidos)))
+            for percurso, pedidos in vistos:
+                for host, servico in self.DESTINOS.items():
+                    if any(f"//{host}/" in p and "Flavio" in p for p in pedidos):
+                        with self.subTest(cenario=cenario.nome, servico=servico):
+                            linha = next(l for l in percurso.linhas() if f"- {servico}:" in l)
+                            self.assertIn("nome", linha)
+
+    def test_erro_inesperado_depois_do_envio_nunca_vira_nada_saiu(self):
+        # O serviço respondeu num formato que derruba a leitura: a pergunta já tinha saído.
+        cenario = transcricao.Cenario("erro", transcricao.NO_GROQ)
+        vistos = []
+        with patch("ai_engine.ProvedorCompativelOpenAI._extrair_texto", side_effect=TypeError("x")):
+            bloco = transcricao.rodar(
+                cenario, lambda n, e, pedidos: vistos.append((n.ultimo_percurso, pedidos)))
+        self.assertIn("!! EXCEÇÃO TypeError", bloco)
+        percurso, pedidos = vistos[-1]
+        self.assertEqual(len(pedidos), 1)
+        texto = "\n".join(percurso.linhas())
+        self.assertIn("Groq: sua pergunta", texto)
+        self.assertIn("pode ter saído", texto)
+        self.assertNotIn("nada", texto)
+
+    def test_pesquisa_depois_da_conversa_nao_parece_que_nada_saiu(self):
+        cenario = transcricao.Cenario(
+            "pesquisa", (transcricao.CURTA, "pesquisar buracos negros", "status"), respostas=("n",))
+        final = transcricao.rodar(cenario).split("» status")[1]
+        self.assertIn("pesquisas, análises e outros comandos não entram aqui", final)
+        self.assertIn("O que saiu do computador nessa pergunta: nada.", final)
 
 
 class TestEnviosExigemAPorta(unittest.TestCase):
@@ -188,6 +237,19 @@ class TestEnviosExigemAPorta(unittest.TestCase):
         with self.assertRaises(porta_acao.AcaoNaoAutorizada):
             caminho_modelo.SubidaAutomatica(sessao).executar("qualquer")
         sessao.engine.provedores["ollama_nuvem"].gerar_resposta.assert_not_called()
+
+    def test_com_o_freio_nada_e_proposto_nem_a_reserva_nem_a_conferencia(self):
+        # O portão também recusa com o freio; aqui nem a proposta aparece.
+        portao, envios = Mock(freio_acionado=True), Mock()
+        engine = Mock(provedor_atual="groq")
+        estado = caminho_modelo.EstadoVerificacao()
+        estado.ligada = True
+        estado.avisados.add("groq")
+        self.assertIsNone(caminho_modelo.responder_pelo_plano_b(
+            engine, "ollama_nuvem", "x", {}, [], estado, portao=portao, envios=envios))
+        self.assertEqual(caminho_modelo.verificar_resposta(
+            engine, "x", "y", estado, {}, portao=portao, envios=envios), ("nao_verificada", None))
+        envios.enviar.assert_not_called()
 
     def test_plano_b_e_verificacao_fora_da_porta_recusam(self):
         engine = Mock(provedor_atual="groq")

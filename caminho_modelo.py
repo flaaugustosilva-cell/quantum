@@ -143,7 +143,7 @@ def _do(nome):
 # governam o sistema e ficam em privacidade.py.
 
 
-def decidir_plano_b(engine, temporario, estado, fatos, entrada, historico=None):
+def decidir_plano_b(engine, temporario, estado, fatos, entrada, historico):
     """Regra fixa do plano B (T11, etapa 1). Nenhum modelo decide.
 
     Devolve (reserva, motivo): 'reserva' é o serviço de nuvem que pode
@@ -167,7 +167,7 @@ def decidir_plano_b(engine, temporario, estado, fatos, entrada, historico=None):
         # Ele se apresentou na pergunta, mesmo sem o nome estar salvo (B5).
         return None, "a pergunta parece dizer o seu nome"
     if bloqueio == BLOQUEIO_HISTORICO:
-        return None, "a pergunta repete um nome que você disse numa mensagem recente"
+        return None, "a pergunta parece repetir um nome que você disse numa mensagem recente"
     if bloqueio == BLOQUEIO_DADO:
         # A pergunta tem o nome ou um fato do Flavio: a reserva só recebe o
         # que ela já poderia receber.
@@ -231,15 +231,18 @@ def _registrar_auditoria_nuvem(portao, origem, destino, hash_pergunta, motivo, r
 
 
 def _registrador_de_envio(portao, origem, destino, hash_pergunta, motivo, percurso, finalidade):
-    """Função que grava na auditoria (e no percurso da resposta) como UM envio terminou."""
+    """Duas funções para UM envio, que nasce como "pode ter saído": `registrar` grava como ele
+    terminou (percurso e auditoria); `anotar` muda só o percurso (None: nada saiu)."""
+    anotar = percurso.abrir_envio(destino, finalidade) if percurso is not None else lambda _: None
+
     def registrar(resultado, saiu=True):
+        anotar(SAIU if saiu else PODE_TER_SAIDO)
         _registrar_auditoria_nuvem(
             portao, origem=origem, destino=destino, hash_pergunta=hash_pergunta,
             motivo=motivo, resultado=resultado,
         )
-        if percurso is not None:
-            percurso.anotar_envio(destino, finalidade, SAIU if saiu else PODE_TER_SAIDO)
-    return registrar
+
+    return registrar, anotar
 
 
 def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, portao=None,
@@ -272,8 +275,8 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, por
         f"histórico {_do_servico(engine.provedor_atual)}.\n"
     )
     contexto = preparar_contexto(entrada, fatos, memoria, provedor=reserva)
-    registrar = _registrador_de_envio(portao, "plano_b", destino_auditoria, hash_pergunta,
-                                      motivo_auditoria, percurso, "plano_b")
+    registrar, anotar = _registrador_de_envio(
+        portao, "plano_b", destino_auditoria, hash_pergunta, motivo_auditoria, percurso, "plano_b")
     try:
         resposta_porta = envios.enviar(
             portao, NOME_PLANO_B[reserva], hash_pergunta, contexto, entrada,
@@ -289,15 +292,16 @@ def responder_pelo_plano_b(engine, reserva, entrada, fatos, memoria, estado, por
             registrar("indeterminado", saiu=False)
             escrever(f"⚠️ Plano B sem resultado confirmado: {resposta_porta.get('erro')}\n")
         elif resposta_porta.get("decisao") == "negada":
-            if percurso is not None:
-                percurso.anotar_envio(destino_auditoria, "plano_b", NAO_AUTORIZADO)
+            anotar(NAO_AUTORIZADO)
             escrever(f"ℹ️ Plano B não autorizado: nada foi enviado {_do(reserva)}.\n")
         else:
+            anotar(None)
             escrever(f"⚠️ Plano B recusado pela porta de ação: {resposta_porta.get('erro')}\n")
         return None
     resultado = resposta_porta.get("resultado") or {}
     if resultado.get("nao_enviado"):
         # 02.1 (ponto 2): o texto ou o modelo mudou depois da aprovação; nada saiu.
+        anotar(None)
         escrever(f"⚠️ Plano B não enviado: {resultado.get('erro')}.\n")
         return None
     if not resultado.get("success"):
@@ -358,8 +362,9 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
         portao, "verificacao_cruzada", destino_auditoria, hash_pergunta, motivo_auditoria
     ):
         return "indisponivel", "auditoria indisponivel"
-    registrar = _registrador_de_envio(portao, "verificacao_cruzada", destino_auditoria,
-                                      hash_pergunta, motivo_auditoria, percurso, "conferencia")
+    registrar, anotar = _registrador_de_envio(
+        portao, "verificacao_cruzada", destino_auditoria, hash_pergunta, motivo_auditoria,
+        percurso, "conferencia")
 
     try:
         resposta_porta = envios.enviar(
@@ -375,14 +380,15 @@ def verificar_resposta(engine, entrada, resposta, estado=None, fatos=None,
             registrar("indeterminado", saiu=False)
             return "indisponivel", resposta_porta.get("erro")
         if resposta_porta.get("decisao") == "negada":
-            if percurso is not None:
-                percurso.anotar_envio(destino_auditoria, "conferencia", NAO_AUTORIZADO)
+            anotar(NAO_AUTORIZADO)
             escrever("ℹ️ Verificação cruzada não autorizada: nada foi enviado.")
             return "nao_verificada", None
+        anotar(None)
         return "indisponivel", resposta_porta.get("erro")
     resultado_envio = resposta_porta.get("resultado") or {}
     if resultado_envio.get("nao_enviado"):
         # Revisão 02.1, B5: nada saiu (o verificador mudou); não há envio a registrar.
+        anotar(None)
         return "indisponivel", resultado_envio.get("erro")
     if not resultado_envio.get("success"):
         registrar("indisponivel", saiu=False)
@@ -553,6 +559,10 @@ class CaminhoModelo:
     def _gerar(self, entrada, roteador):
         """Pede a resposta ao orquestrador; devolve a `Resposta` ou None (nada a mostrar)."""
         sessao, engine = self.sessao, self.sessao.engine
+        # No modo de nuvem a própria conversa sai do computador; recusa e conta, não.
+        conversa = lambda _: None
+        if eh_provedor_nuvem(engine.provedor_atual):
+            conversa = self.percurso.abrir_envio(nome_do_provedor(engine.provedor_atual), "conversa")
         inicio = _agora()
         try:
             resultado = sessao.orquestrador.executar(
@@ -568,12 +578,13 @@ class CaminhoModelo:
         except KeyboardInterrupt:
             # Ctrl+C durante a resposta: volta ao prompt sem gravar nada.
             escrever(f"\n⚠️ {MSG_INTERROMPIDA}\n")
-            self._anotar_conversa(PODE_TER_SAIDO)
             self.percurso.por_que = "você interrompeu a resposta"
             return None
         tempo = _agora() - inicio
-        if resultado.get("tool") == "model" and resultado.get("rota") != "automatico":
-            self._anotar_conversa(SAIU if resultado["success"] else PODE_TER_SAIDO)
+        if resultado.get("tool") != "model":
+            conversa(None)
+        elif resultado["success"]:
+            conversa(SAIU)
         if not resultado["success"]:
             return self._tentar_plano_b(entrada, resultado)
         return Resposta(
@@ -589,12 +600,6 @@ class CaminhoModelo:
             modelo=resultado.get("modelo"),
             motivo=resultado.get("motivo"),
         )
-
-    def _anotar_conversa(self, situacao):
-        """No modo de nuvem, a própria conversa sai do computador."""
-        atual = self.sessao.engine.provedor_atual
-        if eh_provedor_nuvem(atual):
-            self.percurso.anotar_envio(nome_do_provedor(atual), "conversa", situacao)
 
     # --- 2: rota no modo local e no automático -----------------------------------
 
@@ -705,19 +710,15 @@ class CaminhoModelo:
         )
         sessao.interrupcao_confirmacao["ocorreu"] = False
         sessao._pergunta_subida_pendente = entrada
-        destino = nome_do_provedor("ollama_nuvem")
+        subida = self.percurso.abrir_envio(nome_do_provedor("ollama_nuvem"), "subida")
         try:
             proposta = sessao.portao.propor(
                 NOME_FERRAMENTA_SUBIDA,
                 {"hash_pergunta": hash_pergunta_nuvem(entrada)},
                 motivo=f"Subida do modo automático ({motivo})",
             )
-        except KeyboardInterrupt:
-            self.percurso.anotar_envio(destino, "subida", PODE_TER_SAIDO)
-            raise
-        else:
             if sessao.interrupcao_confirmacao["ocorreu"]:
-                self.percurso.anotar_envio(destino, "subida", NAO_AUTORIZADO)
+                subida(NAO_AUTORIZADO)
                 raise KeyboardInterrupt
         finally:
             sessao._pergunta_subida_pendente = None
@@ -728,7 +729,7 @@ class CaminhoModelo:
             if not isinstance(resultado, dict):
                 resultado = {}
             if resultado.get("success") and proposta.get("verificacao") == "ok":
-                self.percurso.anotar_envio(destino, "subida", SAIU)
+                subida(SAIU)
                 return {
                     "answer": resultado["answer"],
                     "porta": PORTA_NUVEM,
@@ -744,7 +745,6 @@ class CaminhoModelo:
                     "rota_usada_c1": "nuvem_automatica",
                 }
             erro = resultado.get("erro") or proposta.get("erro") or "erro desconhecido"
-            self.percurso.anotar_envio(destino, "subida", PODE_TER_SAIDO)
             sessao.estado_automatico.subida_suspensa = True
             sessao.estado_automatico.motivo_suspensao = f"erro na nuvem ({erro})"
             escrever(
@@ -755,18 +755,19 @@ class CaminhoModelo:
                 contexto, "falha na nuvem; descida para local", "erro na nuvem", proposta_c1)
         if not _sem_efeito(proposta):
             # 02.1 (ponto 1): a subida começou; pode ter saído. Não repete.
-            self.percurso.anotar_envio(destino, "subida", PODE_TER_SAIDO)
             escrever(
                 "\n⚠️ Subida automática sem resultado confirmado "
                 f"({proposta.get('erro')}). Respondendo no modelo local.\n"
             )
         elif proposta.get("decisao") == "negada":
-            self.percurso.anotar_envio(destino, "subida", NAO_AUTORIZADO)
-        elif proposta.get("erro"):
-            escrever(
-                f"\n⚠️ Subida automática não executada ({proposta['erro']}). "
-                "Respondendo no modelo local.\n"
-            )
+            subida(NAO_AUTORIZADO)
+        else:
+            subida(None)
+            if proposta.get("erro"):
+                escrever(
+                    f"\n⚠️ Subida automática não executada ({proposta['erro']}). "
+                    "Respondendo no modelo local.\n"
+                )
         return self._ficar_no_local(
             contexto, "envio à nuvem não confirmado", "envio à nuvem não confirmado", proposta_c1)
 
@@ -864,7 +865,7 @@ class CaminhoModelo:
             "ok": f"o {nome} não apontou problemas",
             "inconclusivo": f"o {nome} não conseguiu concluir",
             "resposta_invalida": f"não entendi o que o {nome} respondeu",
-            "indisponivel": f"pedi ao {nome}, mas não deu certo",
+            "indisponivel": f"a conferência pelo {nome} não foi concluída",
         }.get(conferencia.estado)
         if fixo is not None:
             return fixo

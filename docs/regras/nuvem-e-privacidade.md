@@ -163,7 +163,8 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
 - **O que saiu do computador, no `status` (rodada 002, 1.1):** depois da primeira conversa, o `status` mostra quem
   respondeu, por quê, o que saiu e para onde, e como terminou a conferência (`percurso_resposta.py`). São só
   metadados da última pergunta, só na memória do programa: nunca o texto da pergunta ou da resposta, nada em
-  disco, a modelo ou à nuvem. Envio sem resultado confirmado aparece como "pode ter saído". Um teste compara
+  disco, a modelo ou à nuvem. Cada envio nasce como "pode ter saído", antes da chamada, e só muda quando o
+  resultado é conhecido. Pesquisas, análises e outros comandos não entram nesse resumo; o texto diz isso. Um teste compara
   esse resumo com a rede simulada em todos os cenários de `tests/transcricao_caminho_modelo.py`.
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo
   `verified` é ignorado.

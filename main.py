@@ -431,7 +431,7 @@ def mostrar_status(engine, estado_automatico=None, ultimo_percurso=None):
         escrever(f"  {linha}")
     if ultimo_percurso is not None:
         # Só metadados da última conversa, só nesta sessão (percurso_resposta.py).
-        escrever("Última resposta da conversa (cada comando mostra o próprio envio na hora):")
+        escrever("Última pergunta da conversa (pesquisas, análises e outros comandos não entram aqui):")
         for linha in ultimo_percurso.linhas():
             escrever(f"  {linha}")
     escrever("--------------\n")

@@ -329,8 +329,8 @@ def usar_canal(canal):
         _canal_ativo.reset(token)
 
 
-# Sobe a cada tarefa juntada no main (ver "Versão" no PROJETO.md).
-VERSAO = "2.0.0"
+# A integração da rodada 001 mantém 1.0 (docs/regras/rodadas.md).
+VERSAO = "1.0"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.

@@ -20,19 +20,21 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "2.0.0"
+   "versao": "1.0"
   },
   "teia": {
    "pasta": "teia/",
    "marco_v100": "5609403a9ad63ab00f7fb1bdf6fa462775c10402",
    "planejamento": "c74833b7e3779ea9b289b233d5fc3e7fa8a291d9",
    "checkpoint_proprio": "teia/ESTADO_ATUAL.json (marco congelado; não editar)",
-   "era_ii": "O histórico inclui a v134 (6e19f4d). Não iniciar nova versão de pesquisa sem autorização."
+   "era_ii": "O histórico inclui a v134 (6e19f4d). Não iniciar nova versão de pesquisa sem autorização.",
+   "versao": "1.0"
   },
   "app": {
    "pasta": "universidade/",
    "publico_main": "baaf598763a68f2ceb9a9f3c2d8b4e3f7a70791f",
-   "nota": "Base pública registrada no espelho. 71 pendências privadas em 27/12. Nada publicado nesta rodada."
+   "nota": "Base pública registrada no espelho. 71 pendências privadas em 27/12. Nada publicado nesta rodada.",
+   "versao": "1.0"
   }
  },
  "plano": {
@@ -43,7 +45,7 @@
  },
  "marcos": {
   "M0": "concluído, com lacunas registradas no relatório",
-  "M1": "Concluído com ressalvas. Guardião, correções 22a–f e botões integrados. 22g continua uma decisão explícita. A digital não faz parte do PC 2.0.0. Conferir uso real no Windows.",
+  "M1": "Concluído com ressalvas. Guardião, correções 22a–f e botões integrados. 22g continua uma decisão explícita. A digital não faz parte da versão histórica do PC 2.0.0. Conferir uso real no Windows.",
   "M2": "parcial: consulta às aulas publicada no App; faltam a aula de ondas (M03.U08) auditada pelo Flavio, o uso offline conferido em celular real e o contrato autenticado",
   "M3": "Em curso. TEIA até a v134 no repositório. Sugestões no PC são opcionais, por sessão. Gravação de frases exige comando explícito.",
   "M4": "não iniciado como marco",
@@ -101,7 +103,7 @@
   "Juntar só com o CI do commit verde",
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
- "proxima_acao": "Claude recebe a rodada 002. Conferir o PR da 001, fazer nova auditoria completa e priorizar 5c se a base e os critérios permitirem.",
+ "proxima_acao": "Claude recebe a rodada 002. Conferir o PR da 001, fazer nova auditoria das atualizações e priorizar 5c se a base e os critérios permitirem.",
  "rodada": {
   "numero": 1,
   "autor": "Codex",

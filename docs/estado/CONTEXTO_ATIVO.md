@@ -1,10 +1,12 @@
 # Contexto ativo
 
 Em 2026-12-27, a `main` conferida era `431d050` (PR 35). Ela já reúne QUANTUM, TEIA e Universidade.
-O PC está na versão 2.0.0 com menus e guardião. A digital ficou fora. O estado de 22/12 ficou no Git.
+Naquela base o PC estava na versão 2.0.0 com menus e guardião. A digital ficou fora. O estado de 22/12 ficou no Git.
 Não use os commits das integrações antigas para liberar a versão atual.
 
 ## Rodada 001 · Codex → Claude
+
+QUANTUM 1.0, TEIA 1.0 e Universidade 1.0. Audite somente as atualizações e seus impactos diretos.
 
 - A proposta do ramo `codex/rodada-001-comandos` reorganiza os comandos (5a/5b), inclui busca na ajuda
   e estabelece as [rodadas de atualização](../regras/rodadas.md).

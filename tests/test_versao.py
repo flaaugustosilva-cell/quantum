@@ -7,7 +7,7 @@ import main
 
 class TestVersao(unittest.TestCase):
     def test_formato(self):
-        self.assertRegex(main.VERSAO, r"^\d+\.\d+\.\d+$")
+        self.assertRegex(main.VERSAO, r"^\d+\.\d+(?:\.\d+)?$")
 
     def test_aparece_no_cabecalho(self):
         saidas = []

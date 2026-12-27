@@ -138,7 +138,7 @@ Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo, id
 ## Quem faz o quê
 
 O Flavio escolhe o agente da vez, mede no PC e decide o que requer autorização. Codex e Claude
-alternam auditoria completa, implementação, validação e passagem. Uma revisão de risco é independente e
+alternam auditoria das atualizações, implementação, validação e passagem. Uma revisão de risco é independente e
 só de leitura. O agente seguinte recebe o relatório completo e o prompt da próxima rodada no repositório.
 
 ## Feito

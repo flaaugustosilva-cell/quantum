@@ -35,7 +35,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 ## Regras de colaboração (obrigatórias)
 
 1. **Explique de forma simples.** O Flavio está aprendendo.
-2. **Uma grande atualização por rodada.** Codex e Claude se alternam. Audite o projeto inteiro e agrupe tarefas relacionadas do `BACKLOG.md` em passos testáveis. Siga `docs/regras/rodadas.md`.
+2. **Uma grande atualização por rodada.** Codex e Claude se alternam. Audite somente as atualizações e agrupe tarefas relacionadas do `BACKLOG.md` em passos testáveis. Siga `docs/regras/rodadas.md`.
 3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for
    desfeita.
 4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** ou qualquer

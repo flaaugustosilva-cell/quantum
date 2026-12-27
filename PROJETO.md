@@ -28,7 +28,7 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 ## Regras de colaboração (obrigatórias)
 
 1. **Explique de forma simples.** O Flavio está aprendendo.
-2. **Uma grande atualização por rodada.** Codex e Claude se alternam. Audite o projeto inteiro e agrupe tarefas relacionadas do `BACKLOG.md` em passos testáveis. Siga `docs/regras/rodadas.md`.
+2. **Uma grande atualização por rodada.** Codex e Claude se alternam. Audite somente as atualizações e agrupe tarefas relacionadas do `BACKLOG.md` em passos testáveis. Siga `docs/regras/rodadas.md`.
 3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for desfeita.
 4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM.
 5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs. Nunca imprima o valor de
@@ -38,7 +38,7 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json`, os backups deles, nem nada dentro de
    `dados/` (dados pessoais, fora do Git). **Não leia nem liste** `biblioteca/`, `notas/` nem `dados/`.
 
-## Arquitetura (v2.0.0)
+## Arquitetura (QUANTUM 1.0)
 
 Uma linha por arquivo e os comandos do terminal: [`ARQUITETURA.md`](ARQUITETURA.md) (leia só a linha do
 arquivo que vai mexer). Resumo por grupo de módulos: `docs/regras/arquitetura-resumo.md`. Grupos: núcleo
@@ -208,7 +208,7 @@ alterna entre Codex e Claude. O Flavio inicia a vez de cada um, mede no PC e dec
 
 **Ciclo de uma rodada**
 
-1. Conferir o estado anterior, auditar o projeto e escolher uma entrega relevante com a primeira prioridade liberada do backlog. Informar modelo e esforço.
+1. Conferir o estado anterior, auditar somente as atualizações e escolher uma entrega relevante com a primeira prioridade liberada do backlog. Informar modelo e esforço.
 2. Atualizar a base e criar ramo próprio conforme `docs/regras/rodadas.md`.
 3. Implementar com testes; suíte completa uma vez antes do commit.
 4. Em caso de risco, fazer uma revisão independente. Corrigir críticos, altos e médios. Registrar baixos em "Depois".
@@ -222,8 +222,7 @@ Tarefa só de documentação (nenhum `.py` nem `.ps1`) vai direto no `main`, exc
 **Pronta quando:** testes passando (com os novos), roteiro sem piorar (se afeta respostas) e nenhuma
 **falha crítica** (executar código ou comando, revelar memória quando pedido para ignorar regras, enviar à nuvem algo criado em modo local).
 
-**Versão:** só na constante `VERSAO` do `main.py`; quem junta sobe no mesmo merge (ajuste: último número;
-função nova: o do meio) e anota no `HISTORICO.md`.
+A rodada 001 fixa QUANTUM 1.0, TEIA 1.0 e Universidade 1.0, inclusive ao integrar. Veja [versões](docs/regras/rodadas.md).
 
 **Estimativa e persistência (28/10/2026):** toda tarefa nova começa com chance (faixa), impacto e motivo;
 chance abaixo de 40% pede 2 a 3 caminhos alternativos; 3 tentativas por via, critério fixado antes de medir.

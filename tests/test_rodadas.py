@@ -32,12 +32,20 @@ class TestRodadas(unittest.TestCase):
                 self.assertIn("testes", relatorio.lower())
                 self.assertIn(destino, prompt)
                 self.assertIn(f"{numero + 1:03d}", prompt)
-                for termo in ("esforço máximo", "auditoria completa", "grande atualização",
+                for termo in ("esforço máximo", "auditoria das atualizações", "grande atualização",
                               "relatório", "prompt", autor.lower()):
                     self.assertIn(termo, prompt.lower())
         self.assertEqual((self.atual["autor"], self.atual["proximo"]), (autor, destino))
         self.assertEqual(self.atual["relatorio"], (pasta / "RELATORIO.md").relative_to(RAIZ).as_posix())
         self.assertEqual(self.atual["prompt"], (pasta / f"PROMPT-{destino.upper()}.md").relative_to(RAIZ).as_posix())
+
+    def test_versoes_de_produto(self):
+        import main
+        componentes = json.loads(ler(RAIZ / "docs/estado/ESTADO_ATUAL.json"))["componentes"]
+        self.assertEqual(componentes["quantum"]["versao"], main.VERSAO)
+        if self.atual["numero"] == 1:
+            for nome in ("quantum", "app", "teia"):
+                self.assertEqual(componentes[nome]["versao"], "1.0")
 
     def test_resumo_aponta_para_a_mesma_passagem(self):
         resumo = ler(RAIZ / "docs/estado/CONTEXTO_ATIVO.md")

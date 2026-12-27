@@ -22,20 +22,26 @@ A alternância é entre responsáveis pelo desenvolvimento. O revisor independen
    pendências por outra via. Se a rodada anterior for recusada, reconcilie o histórico com o Flavio
    antes de avançar o número.
 
-## Auditoria completa
+## Versões dos produtos
 
-- Reavalie o conjunto do projeto a cada rodada. Confira os resultados da rodada anterior, o estado
-  real das versões, a fila de prioridades, a documentação, as dependências e os testes disponíveis.
-- Examine o núcleo e a janela do PC, o portão e o guardião, o uso de memória e de provedores, a TEIA,
-  a Universidade e seu espelho, a ponte e o Android. Inclua as integrações entre eles. Verifique
-  privacidade, segurança, correção, desempenho, facilidade de uso, acessibilidade e manutenção.
+A rodada 001 reinicia a contagem em **QUANTUM 1.0, TEIA 1.0 e Universidade 1.0**.
+A integração da 001 mantém esses números. Registre cada versão em `docs/estado/ESTADO_ATUAL.json`.
+Preserve as versões históricas, os marcos de pesquisa da TEIA e os identificadores técnicos do App.
+
+## Auditoria das atualizações
+
+- Audite somente as atualizações. Compare a revisão recebida com sua base e as novas mudanças com o
+  ponto de partida da rodada. Registre os commits, os arquivos alterados e o resultado da revisão.
+- Verifique as mudanças de comportamento, privacidade, segurança e compatibilidade. Consulte código
+  inalterado apenas para verificar impactos diretos. Deixe áreas sem relação com a atualização fora do escopo.
+- Aplique testes direcionados e mantenha as verificações automáticas obrigatórias de regressão e CI.
+  Uma auditoria geral requer pedido expresso do Flavio.
 - Use provas reproduzíveis e dados fictícios. Rode a auditoria local R1–R5, a suíte Python e as verificações
   aplicáveis dos demais componentes do CI. Diferencie inspeção de código, teste simulado, ensaio no aparelho
   e medição de qualidade. Para cada lacuna registre motivo, impacto e como verificar. Preserve as proibições
   sobre pastas pessoais, segredos, rede, modelos, medições e ações no PC.
 - Classifique os achados por gravidade e impacto, com evidência e localização. Separe defeitos já existentes,
-  regressões e hipóteses. A auditoria de desenvolvimento não substitui a revisão independente nem as
-  auditorias de marco. Nunca altere uma regra ou uma prova para disfarçar uma falha.
+  regressões e hipóteses. A auditoria de desenvolvimento não substitui a revisão independente. Nunca altere uma regra ou uma prova para disfarçar uma falha.
 
 ## Atualização no mesmo chat
 
@@ -57,14 +63,14 @@ Entregue os dois arquivos a seguir **sem esperar outro pedido**, no ramo da roda
 Mantenha o histórico anterior. Use o número com pelo menos três dígitos e o autor em minúsculas.
 
 1. `docs/rodadas/NNN-autor/RELATORIO.md`. Inclua objetivo e resultado, autor e configuração, data, versão,
-   base e ramo, auditoria por componente, gravidade e evidências, mudanças e arquivos, justificativas,
+   base e ramo, auditoria das mudanças e impactos diretos, gravidade e evidências, mudanças e arquivos, justificativas,
    testes com comandos, contagens e falhas, revisão, riscos, itens adiados, como testar e voltar atrás,
    decisões do Flavio, situação de integração e próxima prioridade. Identifique a base no Git e informe
    o hash final no PR e no chat após o commit.
 2. `docs/rodadas/NNN-autor/PROMPT-DESTINO.md`. Escreva o prompt pronto para copiar no outro agente.
    Nomeie o destinatário e a próxima rodada, peça modelo mais capaz e esforço máximo, inclua base, ramo,
    versão, leituras, evidências, testes, restrições, pendências, ação do Flavio e critérios para a próxima
-   grande atualização. Exija nova auditoria completa e entrega de relatório e prompt de volta.
+   grande atualização. Exija auditoria das atualizações e entrega de relatório e prompt de volta.
 
 Atualize `HISTORICO.md`, o backlog e os dois arquivos de estado. No JSON, `rodada` contém
 `numero`, `autor`, `proximo`, `relatorio` e `prompt`. Verifique com `python -m unittest tests.test_rodadas`.

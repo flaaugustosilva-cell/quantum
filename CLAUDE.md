@@ -18,7 +18,7 @@ O Codex (ChatGPT) lê o `AGENTS.md`, que aponta para este arquivo: as regras val
 A Universidade Pessoal é desenvolvida só em `universidade/` (fonte única; ver `AGENTS.md`, seção "Universidade").
 
 Desde 27/12/2026, Codex e Claude alternam a responsabilidade. Cada chat de atualização inclui auditoria
-completa, uma grande atualização, testes, relatório e prompt para o outro agente. Use o modelo mais capaz
+somente das atualizações, uma grande atualização, testes, relatório e prompt para o outro agente. Use o modelo mais capaz
 disponível e esforço máximo. Diga ao Flavio a configuração recomendada e as limitações conhecidas.
 
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):

@@ -9,7 +9,7 @@ Cada agente trabalha nas mesmas condições de segurança. Quem implementa não 
 
 ### Ciclo de uma rodada
 
-1. Conferir o Git, o estado e a última passagem. Auditar o projeto inteiro e selecionar uma grande
+1. Conferir o Git, o estado e a última passagem. Auditar somente as atualizações e selecionar uma grande
    atualização a partir das evidências e da ordem de prioridades. Definir o critério de pronto.
 2. Criar ramo próprio com a base verificada segundo `rodadas.md`.
 3. Implementar com testes. Durante o trabalho, rodar só o módulo de teste
@@ -76,10 +76,10 @@ Vale para o DESENVOLVIMENTO do QUANTUM (Codex e Claude). Para o QUANTUM em execu
 
 ### Versão
 
-A versão fica só na constante `VERSAO` do `main.py` (aparece no cabeçalho e
-no `status`). Quem junta uma tarefa no `main` sobe a versão no mesmo merge:
-ajuste ou correção sobe o último número (1.7.0 → 1.7.1); função nova sobe o
-do meio (1.6.1 → 1.7.0). Anotar a versão no item do `HISTORICO.md`.
+A rodada 001 estabelece QUANTUM 1.0, TEIA 1.0 e Universidade 1.0, sem outro incremento ao integrar.
+Confira `main.VERSAO` para o PC e as três versões no estado conforme [rodadas](rodadas.md).
+Nas próximas integrações, registre a versão do produto alterado no histórico.
+
 
 ### Limpeza (pedido do Flavio)
 
@@ -150,7 +150,7 @@ Rodar com `powershell -ExecutionPolicy Bypass -File .\ferramentas\<script>.ps1`.
 - **Documentos curtos (12/10/2026).** Cada item novo do `HISTORICO.md` tem no máximo 3 linhas; cada célula
   da tabela do `BACKLOG.md`, no máximo 2. O detalhe vai para `docs/` ou para o `BACKLOG-REFERENCIA.md`.
   Seções concluídas do `BACKLOG-REFERENCIA.md` vão, sem reescrever, para `docs/arquivo/backlog-concluido.md`.
-- Faça auditoria completa a cada rodada e mantenha também as auditorias de marco.
+- Faça auditoria das atualizações a cada rodada e limite o exame aos impactos diretos.
 
 ### Regras de agilidade (acordadas em 08/10/2026)
 

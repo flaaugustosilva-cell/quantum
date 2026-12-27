@@ -1,6 +1,24 @@
 # Rodada 001 · Ajuda por assunto e comandos do PC
 
-**27/12/2026 · Codex → Claude · QUANTUM 2.0.0 · Proposta para revisão**
+**27/12/2026 · Codex → Claude · QUANTUM 1.0, TEIA 1.0 e Universidade 1.0 · Proposta para revisão**
+
+## Adendo à revisão inicial `9e794f2`
+
+Por decisão do Flavio, a rodada 001 reinicia as três versões em 1.0. A partir desta revisão,
+a auditoria cobre somente as atualizações e seus impactos diretos. O levantamento geral abaixo
+permanece como histórico. O adendo atualiza o cabeçalho do PC, o estado, as instruções, o prompt e os testes.
+A única alteração na transcrição revisada é o número de versão. Os marcos da TEIA e o App publicado permanecem intactos.
+O CI da revisão inicial ficou bloqueado por cobrança ou limite do GitHub. Os detalhes dos dois alertas
+moderados da base ficaram indisponíveis para a integração.
+
+A revisão independente deste ajuste identificou um comentário antigo sobre a versão e uma incorreção
+gramatical no estado, ambos corrigidos. Os 42 testes de versão, rodadas, estado, governança e transcrição
+passaram. A regressão com `python -m unittest discover -s tests -t . -v` encontrou 3.878 testes,
+3.845 aprovados e 33 pulados (27 gráficos sem tela e seis de plataforma), sem falhas.
+Para conferir, digite `versao` no QUANTUM e compare com os três campos de versão no estado do projeto.
+O prompt da 002 substitui a orientação de auditoria geral da passagem inicial.
+
+## Entrega inicial
 
 Agora dá para procurar uma função pelo que ela faz. Na janela, escolha **Mais → Encontrar um comando…** e escreva **som**.
 No terminal, digite `ajuda buscar som`. O QUANTUM mostra `audio [explicar]` e indica **Meu PC → Conferir o som**.
@@ -14,7 +32,7 @@ O pacote reúne a mudança de processo, a separação dos comandos da conversa e
 
 - **Base conferida** em `origin/main`, commit `431d050fecb0a47a756185f2d3661cecf08f1923`, PR 35.
   Ramo `codex/rodada-001-comandos`. O identificador final fica no PR e na entrega do chat. A versão instalada
-  não mudou. A regra do projeto reserva a mudança de versão para a integração.
+  não mudou. A integração da 001 mantém a nova numeração.
 - **Configuração pedida** de modelo mais capaz disponível e esforço máximo. Execução pelo Codex, sem acesso
   ao seletor de esforço desta sessão. Nenhum modelo do QUANTUM foi acionado.
 - **Estimativa anterior** de 65% a 85% para a reorganização sem regressão, impacto alto na manutenção e

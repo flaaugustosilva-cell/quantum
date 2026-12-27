@@ -56,7 +56,7 @@ Rode uma revisão independente usando o subagente só de leitura (`revisor-indep
   `git ls-remote --heads origin <ramo>`. Quando valerem todas as condições da Autorização permanente abaixo, faça `git checkout main; git pull`, merge `--no-ff`, suíte e push do `main`. Antes de juntar, rode `ferramentas\verificar-antes-de-juntar.ps1` no ramo da tarefa (Etapa 02, 02.0): suíte sem chaves e sem proxy, mínimo de testes e frase do Flavio se o ramo muda arquivo do `manifesto_governanca.json` (atualize o hash no mesmo ramo). Arquivo do manifesto (inclui este `GEMINI.md`, `CLAUDE.md`, `PROJETO.md`, `.claude/` e `docs/regras/`) nunca vai direto no `main`, mesmo sendo só documentação.
 - Diga ao Flavio, em português simples e curto, o que mudou, por quê e os comandos para testar. Ele
   está aprendendo: explique sem jargão e aponte problemas diretamente.
-- Ao encerrar uma rodada, registre a auditoria completa, a grande atualização e os testes.
+- Ao encerrar uma rodada, registre a auditoria das atualizações, a grande atualização e os testes.
   Entregue relatório e prompt para o próximo agente nos arquivos, no PR e no chat conforme `docs/regras/rodadas.md`.
 
 ## Estimativa de chance e persistência (decisão do Flavio, 28/10/2026)

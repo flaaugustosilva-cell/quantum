@@ -27,7 +27,7 @@ REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0-r2.txt"
 # classificação do relatório; nada entra aqui para "fazer passar").
 MUDANCAS_INTENCIONAIS = {
     "sistema": (
-        "Versão 1.51.2 -> 2.0.0 na abertura (2.0 pedida pelo Flavio em 26/12/2026) e comandos novos na lista de comandos (os últimos "
+        "Versão 1.51.2 -> 2.0.0 -> 1.0 na abertura (reinício solicitado pelo Flavio na rodada 001) e comandos novos na lista de comandos (os últimos "
         "são 'biblioteca buscar <palavras>', item 18, e 'conferir auditoria', 22c; a v113 da TEIA "
         "acrescentou 'teia ligado' e 'teia desligado'; o registro de pedidos, 'teia guardar' e 'teia pedidos')."),
     "parar": (

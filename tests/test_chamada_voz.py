@@ -27,11 +27,12 @@ class TestTirarChamada(unittest.TestCase):
             "E quanto um abra a calculadora.": "Abra a calculadora.",
             "E, quantum, que horas são?": "Que horas são?",
             "Ei, Quântum! Áudio": "Áudio",
+            "Quanto um toque uma música?": "Toque uma música?", "Requantum": "", "EÉ quanto que horas são.": "Que horas são.",
         }.items():
             self.assertEqual(chamada_voz.tirar_chamada(ouvido), pedido, ouvido)
 
     def test_frase_que_nao_comeca_pela_chamada_nao_vale(self):
-        for frase in ("", None, "Quanto custa isso?", "A física quântica estuda a energia.", "Ei, tudo bem?",
+        for frase in ("", None, "Quantos anos você tem?", "A física quântica estuda a energia.", "Enquanto isso, espere", "Ei, tudo bem?",
                       "Eu vi que quanto mais cedo melhor", "O quantum é a menor quantidade"):
             self.assertIsNone(chamada_voz.tirar_chamada(frase), frase)
 

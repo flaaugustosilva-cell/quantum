@@ -41,8 +41,11 @@ ESPERANDO = f"Ouvindo só a chamada. Diga “{PALAVRA}”."
 SEM_MICROFONE = "Sem microfone agora. Tento de novo sozinho."
 MUDO = "O microfone está mudo ou bloqueado pelo Windows."
 
-# O reconhecedor escreve "Quantum" de muitos jeitos: "quanto", "quanto um", "quântico".
-_CHAMADA = re.compile(r"^\W*(?:e|ei|ey|hei|hey|eu|ai|oi|ola)\W+(?:quant|kwant|cuant|quand)\w*(?:\W+(?:um|on|tum)\b)?[\s,.!;:]*")
+# O reconhecedor escreve "Quantum" de muitos jeitos ("quanto", "quanto um", "quântico") e às vezes engole o "Ei". Por isso
+# basta "quant…" bem no começo; "enquanto", "quantos" e "quantidade" não valem.
+_CHAMADA = re.compile(
+    r"^(?!\W*enq)\W*(?:\w{1,3}\W+){0,2}\w{0,2}?(?:qu?|gu|cu|kw)an[td](?:um|o|u|a|on|un|e|ico)?\b"
+    r"(?:\W+(?:um\w?|on|tum)\b)?[\s,.!?;:]*")
 
 
 def tirar_chamada(texto):
@@ -84,8 +87,8 @@ class Detector:
             dados = json.load(arquivo)
 
         def numeros(item):
-            crus = self._np.frombuffer(base64.b64decode(item["base64"]), dtype="<f4")
-            return crus.reshape(item["forma"])
+            crus = self._np.frombuffer(base64.b64decode(item["base64"]), dtype="<f2")
+            return crus.astype(self._np.float32).reshape(item["forma"])
         self._media, self._escala = numeros(dados["media"]), numeros(dados["escala"])
         self._camadas = [(numeros(c["pesos"]), numeros(c["soma"])) for c in dados["camadas"]]
         self.limiar = float(dados["limiar"])
@@ -96,6 +99,7 @@ class Detector:
         self._antes = np.zeros(480, np.float32)  # o cálculo do som precisa de um pouco do passo anterior
         self._quadros = np.ones((QUADROS, 32), np.float32)
         self._resumos = collections.deque(maxlen=RESUMOS)
+        self._nota_anterior = 0.0
 
     def nota(self, resumos):
         """De 0 a 1: quanto os últimos resumos parecem a chamada."""
@@ -120,9 +124,14 @@ class Detector:
             self._quadros = np.concatenate([self._quadros, novos])[-QUADROS:]
             resumo = self._resumo.run(None, {"input_1": self._quadros[None, :, :, None].astype(np.float32)})[0]
             self._resumos.append(resumo.reshape(-1))
-            if len(self._resumos) == RESUMOS and self.nota(self._resumos) >= self.limiar:
+            if len(self._resumos) < RESUMOS:
+                continue
+            nota = self.nota(self._resumos)
+            if min(nota, self._nota_anterior) >= self.limiar:  # duas notas altas seguidas: um pico só costuma ser engano
                 ouviu = True
                 self._resumos.clear()  # a mesma chamada não vale duas vezes
+                nota = 0.0
+            self._nota_anterior = nota
         return ouviu
 
 

@@ -29,7 +29,7 @@ class TestCores(unittest.TestCase):
         pares = [("texto", "fundo"), ("texto", "sup"), ("texto", "sutil"), ("suave", "fundo"), ("suave", "sutil"),
                  ("tinta", "sup"), ("tinta", "sutil"), ("tinta", "fundo"), ("tinta", "linha"), ("sobre_cor", "cor"),
                  ("sobre_cor", "cor_viva"), ("ok", "fundo"), ("aviso", "fundo"), ("aviso", "sup"),
-                 ("perigo", "fundo"), ("perigo", "sup"), ("perigo", "sutil")]
+                 ("perigo", "fundo"), ("perigo", "sup"), ("perigo", "sutil"), ("apagado", "fundo")]
         for nome, cores in aparencia.PALETAS.items():
             for texto, fundo in pares:
                 with self.subTest(tema=nome, texto=texto, fundo=fundo):
@@ -40,10 +40,11 @@ class TestCores(unittest.TestCase):
 
     def test_as_cores_sao_as_do_app(self):
         css = (RAIZ / "universidade" / "fonte" / "visual.css").read_text(encoding="utf-8")
+        css = css.replace(":#fff;", ":#ffffff;")
         blocos = {"claro": css.split(":root {", 1)[1].split("}", 1)[0],
                   "escuro": css.split(":root.dark {", 1)[1].split("}", 1)[0]}
         nomes = {"fundo": "--q-fundo", "sutil": "--q-sutil", "texto": "--q-ink", "suave": "--q-suave",
-                 "linha": "--q-linha", "cor": "--q-cor", "tinta": "--q-tinta", "ok": "--q-ok"}
+                 "linha": "--q-linha", "sup": "--q-sup", "cor": "--q-cor", "tinta": "--q-tinta", "ok": "--q-ok"}
         for tema, bloco in blocos.items():
             for cor, variavel in nomes.items():
                 self.assertIn(f"{variavel}:{aparencia.PALETAS[tema][cor]}", bloco)
@@ -112,6 +113,18 @@ class TestAbertura(unittest.TestCase):
             controlador._trabalhar()
         self.assertTrue(controlador.falha_ao_iniciar)
         self.assertFalse(controlador.ocupado)
+
+    def test_a_janela_esconde_o_aviso_repetido_do_guardiao_pelo_texto_certo(self):
+        self.assertTrue(main.porta_guardiao.AVISO_SEM_GUARDIAO.startswith(janela._ABERTURA_ESCONDIDA[-1]))
+
+    def test_aparencia_nao_decide_nao_grava_e_nao_usa_a_rede(self):
+        arvore = ast.parse((RAIZ / "aparencia.py").read_text(encoding="utf-8"))
+        usados = {a.name for no in ast.walk(arvore) if isinstance(no, ast.Import) for a in no.names}
+        usados |= {no.module for no in ast.walk(arvore) if isinstance(no, ast.ImportFrom)}
+        self.assertEqual(usados, {"winreg", "entrada_tela", "tkinter"})
+        do_mouse = {no.attr for no in ast.walk(arvore) if isinstance(no, ast.Attribute)
+                    and isinstance(no.value, ast.Name) and no.value.id == "entrada_tela"}
+        self.assertEqual(do_mouse, {"usar_pixels_reais"})  # aquele módulo também clica e digita: aqui, só a nitidez
 
     def test_uma_versao_so(self):
         self.assertEqual(main.VERSAO, versao.VERSAO)

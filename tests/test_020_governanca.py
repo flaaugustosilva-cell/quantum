@@ -110,6 +110,7 @@ class TestManifesto(unittest.TestCase):
         obrigatorios = {
             "observar_tela.py", "fila_celular.py", "caminhos_dados.py", "iniciar_guardiao.py", "ferramentas/conta_pc.py",
             "ferramentas/preparar-conta-guardiao.ps1", "ferramentas/guardiao-isolado.cmd",
+            "ferramentas/abrir-guardiao.ps1",
             "ferramentas/desfazer-conta-guardiao.ps1", "tests/test_024_delegacao.py", "tests/test_aviso_guardiao.py",
             "tests/test_p10_observar_tela.py", "tests/test_p11_fila_celular.py", "tests/test_p12_agir_tela.py",
             "tests/test_p6_conta_pc.py",

@@ -165,6 +165,7 @@ from autorizacao import (
     montar_registro,
 )
 # Etapa 02, pacote 02.1: a cognição só fala com o portão pela porta de ação.
+import celular_guardiao  # 22i: leva o pedido do guardião ao celular (cifrado, pela ponte) e traz a resposta
 import porta_guardiao
 from porta_acao import (
     AcaoNaoAutorizada,
@@ -1430,7 +1431,8 @@ def _montar_porta(registro, ler_terminal, arquivo_auditoria, escrever_portao=Non
             opcoes["origem_resposta"] = origem_resposta
         return fabrica(registro, ler_terminal=ler_terminal, arquivo_auditoria=arquivo_auditoria, **opcoes)
     porta = porta_guardiao.PortaGuardiao(registro, escrever=escrever_portao or escrever,
-                                         arquivo_auditoria=arquivo_auditoria, ao_interromper=ao_interromper)
+                                         arquivo_auditoria=arquivo_auditoria, ao_interromper=ao_interromper,
+                                         celular=celular_guardiao.Mensageiro(avisar=escrever_portao or escrever))
     if porta.conectar():
         escrever("✓ Guardião conectado: as aprovações e o freio também ficam no terminal dele.")
     else:

@@ -8,6 +8,7 @@ pergunta traz a janela de volta (D1, D12). A lógica roda sem tela; os testes co
 Tk de verdade são pulados sem tela.
 """
 
+import gc
 import ast
 import builtins
 import contextlib
@@ -269,7 +270,7 @@ class TestIniciar(unittest.TestCase):
 
     def test_argumentos_validos_e_invalidos(self):
         for argumentos in (["--sempre", "--terminal"], ["--terminal", "--sempre"],
-                           ["--outro"], ["--sempre", "x"], ["sempre"]):
+                           ["--outro"], ["--sempre", "x"], ["sempre"], ["--visivel"], ["--visivel", "--sempre"]):
             with self.assertRaises(SystemExit, msg=argumentos):
                 janela.iniciar(argumentos)
         self.abrir.assert_not_called()
@@ -305,8 +306,16 @@ class TestIniciar(unittest.TestCase):
         self.assertIsInstance(argumentos["relogio"], sd.RelogioInatividade)
         self.saida.assert_called_once()
         self.assertIs(self.saida.call_args.args[2], self.controlador.return_value.saida)
-        self.abrir.assert_called_once_with(self.controlador.return_value, sempre=True)
+        self.abrir.assert_called_once_with(self.controlador.return_value, sempre=True, visivel=False)
         self.soltar.assert_called_once()
+
+    def test_visivel_so_muda_como_a_janela_nasce(self):
+        self.assertEqual(janela.iniciar(["--sempre", "--visivel"]), 0)
+        self.ramo.assert_called_once()
+        self.abrir.assert_called_once_with(self.controlador.return_value, sempre=True, visivel=True)
+        self.ramo.return_value = (False, "só roda no ramo main (teste)")
+        self.assertEqual(janela.iniciar(["--sempre", "--visivel"]), 1)
+        self.abrir.assert_called_once()
 
     def test_a_trava_e_solta_mesmo_se_a_janela_quebrar(self):
         self.abrir.side_effect = RuntimeError("x")
@@ -832,7 +841,7 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
         NucleoDeRegistro.registro = []
         NucleoDeRegistro.perguntas = []
 
-    def rodar(self, roteiro, caixa=None):
+    def rodar(self, roteiro, caixa=None, visivel=False):
         caixa = caixa or Caixa(0.0)
         controlador = janela.Controlador(
             main.CanalColetor(), criar_nucleo=NucleoDeRegistro, perguntas_na_janela=True,
@@ -860,10 +869,44 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
                 registro["erro"] = repr(erro)
                 w.raiz.destroy()
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar,
-                            atraso_armar_ms=20, sempre=True)
+                            atraso_armar_ms=20, sempre=True, visivel=visivel)
         self.assertIsNone(registro["erro"])
         return registro
+
+    def test_visivel_abre_na_tela_e_o_x_minimiza(self):
+        def roteiro(w, esperar_ate, registro, caixa):
+            registro["estado_inicial"] = w.raiz.state()
+
+            def fechar():
+                w.pedir_fechar()
+                esperar_ate(lambda: w.raiz.state() == "iconic", terminou)
+
+            def terminou():
+                registro["depois_do_x"] = w.raiz.state()
+                w.raiz.destroy()
+
+            esperar_ate(lambda: w.raiz.winfo_viewable() and str(w.enviar["state"]) == "normal", fechar)
+
+        registro = self.rodar(roteiro, visivel=True)
+        self.assertEqual((registro["estado_inicial"], registro["depois_do_x"]), ("normal", "iconic"))
+
+    def test_abertura_sem_textos_tecnicos_mas_com_os_avisos(self):
+        import queue
+        fila = queue.Queue()
+        canal = janela.CanalJanela(fila, canal_terminal=main.CanalColetor(), na_janela=True)
+        canal.abrindo = True
+        for linha in ("=" * 50, "QUANTUM v2.0.0 - Assistente científico", "✓ Histórico JSONL carregado: 0 registros",
+                      "✓ AI Engine carregado.", "", "\nDigite 'sair' para encerrar.", "Comandos: sair, ajuda",
+                      main.porta_guardiao.AVISO_SEM_GUARDIAO):
+            canal.escrever(linha)
+        self.assertTrue(fila.empty())
+        canal.escrever("⚠️ Não consegui criar a pasta dados/")      # aviso nunca é escondido
+        self.assertIn("pasta dados", fila.get_nowait()[1])
+        canal.abrindo = False
+        canal.escrever("✓ Feito")                                     # depois de abrir, tudo aparece
+        self.assertEqual(fila.get_nowait()[1], "✓ Feito\n")
 
     def test_abre_minimizada_x_minimiza_e_sair_encerra(self):
         def roteiro(w, esperar_ate, registro, caixa):
@@ -951,7 +994,7 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
         registro = self.rodar(roteiro)
         self.assertIn("conversa antiga", registro["aos_59"])
         self.assertNotIn("conversa antiga", registro["aos_60"])
-        self.assertIn("Conversa anterior escondida (60 min parada). Modo atual: nuvem.",
+        self.assertIn("Escondi a conversa anterior, porque fiquei 60 min sem uso. Modo atual: nuvem.",
                       registro["aos_60"])
         self.assertIn("Volta ao local na próxima mensagem.", registro["aos_60"])
         self.assertIn("depois", registro["outro_widget"])
@@ -986,8 +1029,8 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
         registro = self.rodar(roteiro)
         self.assertTrue(all(registro["ligados"]))
         self.assertNotIn("conversa antiga", registro["depois_do_map"])
-        self.assertIn("Conversa anterior escondida", registro["depois_do_map"])
-        self.assertIn("Conversa anterior escondida", registro["depois_do_foco"])
+        self.assertIn("Escondi a conversa anterior", registro["depois_do_map"])
+        self.assertIn("Escondi a conversa anterior", registro["depois_do_foco"])
         self.assertIn("KeyError", registro["erro_tk"])
         self.assertNotIn("segredo-digitado", registro["erro_tk"])
 
@@ -1038,6 +1081,7 @@ class TestJanelaSempreTkDeVerdade(unittest.TestCase):
                     w.raiz.after(10, olhar, n - 1)
             olhar()
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar,
                             atraso_armar_ms=20, sempre=True)
         self.assertTrue(registro["falhou"])

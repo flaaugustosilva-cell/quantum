@@ -9,7 +9,7 @@ PALETAS = {
     "claro": {
         "fundo": "#f6f7fc", "sup": "#ffffff", "sutil": "#ecebfb", "texto": "#192039", "suave": "#4b5672",
         "linha": "#d6daeb", "cor": "#473bb7", "cor_viva": "#3f33ad", "sobre_cor": "#ffffff", "tinta": "#3f33ad",
-        "ok": "#0b6b5d", "aviso": "#7a4a08", "perigo": "#a3262e", "apagado": "#6a7389",
+        "ok": "#0b6b5d", "aviso": "#7a4a08", "perigo": "#a3262e", "apagado": "#656e84",
     },
     "escuro": {
         "fundo": "#10142a", "sup": "#1a2038", "sutil": "#2b2a5c", "texto": "#f3f5fc", "suave": "#b9c1d9",
@@ -39,6 +39,16 @@ def nitidez():
         entrada_tela.usar_pixels_reais()
     except (ImportError, AttributeError, OSError):
         pass  # fora do Windows não há o que pedir
+
+
+def quebrar(rotulo):
+    """O texto quebra a linha quando falta largura: nenhuma instrução some na borda da janela."""
+    def acertar(evento):
+        if evento.width > 1 and int(str(rotulo["wraplength"]) or 0) != evento.width:
+            rotulo.configure(wraplength=evento.width)
+    rotulo.configure(anchor="w", justify="left")
+    rotulo.bind("<Configure>", acertar)
+    return rotulo
 
 
 class Tema:
@@ -118,6 +128,9 @@ class Tema:
         e.configure("Titulo.TLabel", font=self.titulo)
         e.configure("Suave.TLabel", foreground=c["suave"], font=self.pequena)
         e.configure("Pergunta.TLabel", foreground=c["tinta"], font=self.controle)
+        e.configure("Forte.TLabel", font=self._forte)
+        e.configure("Faixa.TFrame", background=c["sup"])
+        e.configure("Faixa.TLabel", background=c["sup"], font=self._forte)
         for nome in ("ok", "aviso", "perigo"):
             e.configure(f"{nome}.Suave.TLabel", foreground=c[nome], font=self.pequena)
 
@@ -137,7 +150,7 @@ class Tema:
         botao("Sugestao.TButton", c["sutil"], c["tinta"], c["linha"], c["sutil"], (12, 5))
         botao("Leve.TButton", c["fundo"], c["suave"], c["sutil"], c["fundo"], (8, 4))
         botao("TMenubutton", c["fundo"], c["texto"], c["sutil"], c["fundo"], (10, 6))
-        e.configure("TMenubutton", arrowsize=0, arrowcolor=c["fundo"])
+        e.configure("TMenubutton", width=0, arrowsize=0, arrowcolor=c["fundo"])
         e.layout("TMenubutton", [("Menubutton.border", {"sticky": "nswe", "children": [
             ("Menubutton.focus", {"sticky": "nswe", "children": [
                 ("Menubutton.padding", {"sticky": "we", "children": [

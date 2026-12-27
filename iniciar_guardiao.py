@@ -8,7 +8,9 @@ Desenho: `docs/etapa02_2_guardiao.md`. Este processo:
   (`autorizacao.py`, via `porta_acao.PortaLocal`), com a pergunta de aprovação neste terminal;
 - RESPONDE às perguntas de aprovação do portão do agente (leituras e transmissões, que o agente executa na v0):
   a pergunta aparece aqui e a resposta volta presa ao pedido;
+- não tem terminal (`ferramentas/abrir-guardiao.ps1` usa o `pythonw.exe`): avisos e erros aparecem na janela dele;
 - no Windows, tudo se responde por BOTÃO (`guardiao/botoes.py`), e só o clique de um mouse de verdade autoriza;
+- com o celular cadastrado (22i, `guardiao/celular.py`), a mesma pergunta vai também para ele, e a digital responde;
 - `parar` aqui aciona o freio (vale também para o agente); Ctrl+C durante uma pergunta vale como recusa;
 - grava os recibos (D9) e a sua auditoria em `dados_guardiao/`; a auditoria do portão continua a de sempre.
 
@@ -27,6 +29,7 @@ from guardiao import dacl
 from guardiao import delegacao as D
 from guardiao import auditoria as A
 from guardiao import botoes as B
+from guardiao import celular as C
 from guardiao import janela_windows
 from guardiao import servidor as S
 from guardiao import terminal as T
@@ -34,6 +37,7 @@ from guardiao import terminal as T
 # A pergunta é retirada antes de o agente desistir (porta_guardiao.TEMPO_ACAO_S = 600 s): o guardião sempre
 # responde, a vaga se libera e um "s" atrasado nunca cai numa pergunta velha.
 TEMPO_PERGUNTA_S = 540.0
+JA_AVISADO = 2                    # código de saída: houve erro, e o Flavio já o leu na janela do guardião
 TITULO = "QUANTUM: guardião (v0). Deixe esta janela aberta. Comandos: parar (freio), sair."
 
 
@@ -179,6 +183,7 @@ class Executor:
                                    "estado": "ativo"})
         except A.ErroAuditoria:
             self._terminal.escrever("Aviso: não consegui gravar o recibo desta nota no guardião.")
+            self._terminal.chamar_atencao()
 
     def _marcar_desfeito(self, codigo):
         try:
@@ -188,6 +193,7 @@ class Executor:
                     return
         except A.ErroAuditoria:
             self._terminal.escrever("Aviso: a nota foi desfeita, mas não consegui atualizar o recibo; ela pode reaparecer na lista.")
+            self._terminal.chamar_atencao()
 
 
 def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro=None, arquivo_auditoria=None,
@@ -215,7 +221,19 @@ def montar(terminal, pasta=A.PASTA_PADRAO, endereco=None, familia=None, registro
             return "Freio acionado: nada pode ser delegado. Feche e abra o guardião."
         return D.interpretar_comando(linha, executor.delegacoes, registrar)
     terminal.ao_comando = comando
+    guardiao.ao_mostrar = terminal.mostrar
+    guardiao.ao_alertar = terminal.chamar_atencao
+    # 22i: só no guardião isolado, onde a conta do Flavio não consegue trocar a chave do celular.
+    chaves = C.ler_chaves(pasta) if isolado(pasta) else None
+    if chaves is not None:
+        ligar_celular(terminal, guardiao, chaves["assina"], registrar)
+        terminal.escrever("Celular cadastrado: os pedidos também chegam nele, e a digital autoriza.")
     return guardiao, executor
+
+
+def ligar_celular(terminal, guardiao, publica, registrar):
+    terminal.celular = C.Celular(publica, autorizacao.FRASE_CONFIRMACAO, guardiao.enviar_ao_celular, registrar)
+    guardiao.ao_celular = terminal.celular.receber
 
 
 def criar_terminal(ao_frear, argumentos=(), janela=None):
@@ -244,6 +262,11 @@ def principal(argumentos=None):
         return 1
     try:
         return _atender(terminal, caixa)
+    except Exception as erro:
+        # Sem terminal, um erro sumiria sem ninguém ver.
+        visto = terminal.avisar_e_sair("O guardião parou por um erro (%s). Nada mais pode ser autorizado até ele abrir de novo. Se havia "
+                               "uma ação em andamento, confira o resultado." % type(erro).__name__)
+        return 1 if visto is False else JA_AVISADO
     finally:
         terminal.fechar()
 
@@ -253,19 +276,27 @@ def _atender(terminal, caixa):
         guardiao, _executor = montar(terminal)
     except OSError:
         terminal.avisar_e_sair("Não consegui abrir o canal: talvez outro guardião já esteja aberto. Nada foi alterado.")
-        return 1
+        return JA_AVISADO
     except A.ErroAuditoria:
         terminal.avisar_e_sair("A auditoria do guardião falhou; ele não atende sem ela. Nada foi alterado.")
-        return 1
+        return JA_AVISADO
     caixa["guardiao"] = guardiao
     terminal.ao_recusar_clique = lambda origem: guardiao._registrar("clique_recusado", {"origem": origem})
     guardiao.iniciar()
     terminal.escrever("Pronto. Agora abra o QUANTUM.")
     try:
+        if guardiao.atencao:
+            terminal.chamar_atencao()
         terminal.laco()
     finally:
-        guardiao.parar()
-        terminal.escrever("Guardião encerrado.")
+        terminou = guardiao.parar()
+        if terminou:
+            terminal.escrever("Guardião encerrado.")
+    if not terminou:
+        # Fica na janela do guardião até o Flavio fechar: ele não tem terminal.
+        visto = terminal.avisar_e_sair("O guardião fechou antes de terminar tudo. Se havia uma ação em andamento, ela pode ter "
+                               "ficado pela metade: confira o resultado e o aviso ao abrir de novo.")
+        return 1 if visto is False else JA_AVISADO
     return 0
 
 

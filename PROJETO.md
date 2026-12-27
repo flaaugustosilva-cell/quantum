@@ -30,7 +30,8 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 1. **Explique de forma simples.** O Flavio está aprendendo.
 2. **Uma grande atualização por rodada.** Codex e Claude se alternam. Audite somente as atualizações e agrupe tarefas relacionadas do `BACKLOG.md` em passos testáveis. Siga `docs/regras/rodadas.md`.
 3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for desfeita.
-4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM.
+4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM. `os.startfile` só em
+   `abrir_estudar.py`: o botão Estudar abre o Chrome num endereço fixo, só no clique do Flavio (sim dele em 26/12/2026).
 5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs. Nunca imprima o valor de
    `TAVILY_API_KEY`, `OLLAMA_API_KEY` nem `GROQ_API_KEY`.
 6. **Compatível com Windows e Python 3.14.8.** Use `encoding="utf-8"` ao abrir arquivos de texto.
@@ -133,6 +134,8 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - Guardião por botão (22h): na janela do guardião, `s`, `sim` e a frase (dois botões) são dados por botão; só autoriza clique que o Windows
   diz vir de um aparelho de verdade, nunca clique simulado, mensagem de programa ou teclado. `ctypes` em `guardiao/janela_windows.py` é exceção
   fechada (só a própria janela).
+- Celular (22i): com celular cadastrado por administrador, a pergunta do guardião também vai cifrada ao app; só a assinatura da digital autoriza,
+  um pedido por vez, por 120 s (é a exceção à regra do modo local: o texto do pedido sai cifrado). Quem leva (o QUANTUM, a ponte) não consegue autorizar; o guardião segue sem rede.
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa
   nunca responde ao portão. `--sempre` (T32): nada roda sozinho, só o ramo `main` inicia, uma instância por pasta.
 - Esses comandos ficam fora do planejador, da A2 e do modo automático, salvo o que o texto de cada um disser (`auditar codigo` está no catálogo do planejador).

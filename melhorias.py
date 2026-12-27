@@ -525,10 +525,10 @@ _PADRAO_ROTULO_MOLDURA = re.compile(
 # Nomes dos módulos .py da raiz. Um teste compara esta lista com a pasta (a ferramenta
 # nunca lista nada).
 MODULOS_RAIZ = (
-    "agir_tela", "ai_engine", "analise_nuvem", "aparencia", "auditoria_codigo", "autorizacao",
+    "abrir_estudar", "agir_tela", "ai_engine", "analise_nuvem", "aparencia", "auditoria_codigo", "autorizacao",
     "avaliar_melhorias", "avaliar_planejador", "avaliar_roteiro",
     "avaliar_t21", "avaliar_verificador", "biblioteca", "botoes_janela", "botoes_tela", "busca_texto", "calculator",
-    "caminho_modelo", "caminhos_dados", "canal", "caso_recente", "comandos", "compreensao", "conferir_arquivo", "consulta_cve", "contexto_modelo",
+    "caminho_modelo", "caminhos_dados", "canal", "caso_recente", "celular_guardiao", "comandos", "compreensao", "conferir_arquivo", "consulta_cve", "contexto_modelo",
     "entrada_tela", "envios_reserva", "experiencias", "fila_celular", "fontes_cientificas", "gravidade", "iniciar_guardiao", "janela", "leitor_paginas",
     "limpeza_texto", "main", "melhorias", "memory", "modelos_experimentais", "modo_automatico", "notas",
     "observar_tela", "orchestrator", "papeis_conversa", "percepcao", "percepcao_audio", "percurso_resposta", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",

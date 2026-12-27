@@ -106,6 +106,8 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   tamanho, a origem do texto ou o que o `desfazer` apaga é ampliar o que o QUANTUM pode alterar;
 - `janela.py` e `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py` (T30 fase 2: a janela passou a ser uma fonte de aprovação; a janela de autorização, os identificadores, o prazo, o Parar e o fechar, o roteamento e a prova de que o `autorizacao.py` não mudou). Os trechos do `main.py` que a ligam (`ler_confirmacao_portao` e o `escrever=` do portão, escolhido por `getattr(canal, "escrever_aprovacao", None)` no `Nucleo.__init__`) seguem a mesma regra de revisão. Ampliar o que o campo de conversa pode responder, tirar o prazo ou criar um botão que aprova é enfraquecer o portão;
 - `botoes_janela.py` e `tests/test_botoes_janela.py` (fichas de ferramenta, menu e respostas por botão da janela: que comandos um clique roda, quais pedem um segundo clique e a que perguntas da conversa um botão responde; dar botão a uma pergunta do portão é enfraquecer o portão);
+- `abrir_estudar.py` e `tests/test_abrir_estudar.py` (a única exceção de abrir algo fora do QUANTUM: o endereço fixo do botão Estudar).
+- `aparencia.py`, `tests/test_aparencia.py` e `tests/test_visual_janela.py` (cores e botões da janela, inclusive a de autorização: texto ilegível esconderia um pedido).
 - `sugestao_frase.py` e `tests/test_c4_sugestao_frase.py` (C4: o prompt fixo, as listas `PERMITIDOS` e `PROIBIDOS` de comandos e as regras V1 a V8 que barram a sugestão do modelo; o trecho do `main.py` que liga `melhorar frase` (`pedido_sugestao`) segue a mesma regra de revisão: é ali que o texto digitado ou a sugestão poderiam ser desviados para a memória, o planejador, os registros ou a nuvem, ou que a sugestão poderia ser executada);
 - `triagem_link.py` e `tests/test_t31_triagem_link.py`, `tests/test_t31_triagem_golden.py` (T31: as regras fixas de alerta de link
   e a tabela golden de 30 links perigosos e 15 legítimos, fixada antes do código). Os trechos do `main.py` que a ligam
@@ -135,7 +137,10 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   auditoria de marco nº 2);
 - o guardião: `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py`, todo `.py` de `guardiao/`, os `tests/test_022*.py`,
   `tests/test_024_delegacao.py`, `tests/test_aviso_guardiao.py`, `tests/test_021_porta_acao.py` e os scripts que criam, abrem e desfazem a conta
-  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/desfazer-conta-guardiao.ps1`);
+  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/abrir-guardiao.ps1`, `ferramentas/desfazer-conta-guardiao.ps1`);
+- a autorização pelo celular (22i): `celular_guardiao.py`, `ferramentas/cadastrar_celular.py`, `ferramentas/cadastrar-celular-guardiao.ps1` e
+  `ponte/worker.js` na rota `/v1/guardiao`. Aceitar resposta sem assinatura conferida, aumentar a validade, guardar a chave que assina fora do
+  cofre do celular ou deixar o agente gravar `celular.json` é enfraquecer o portão;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

@@ -9,6 +9,7 @@ A lógica roda sem abrir janela; os testes com o Tk de verdade são pulados se
 não houver tela.
 """
 
+import gc
 import ast
 import contextlib
 import hashlib
@@ -776,6 +777,7 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
                 registro["erro"] = repr(erro)
                 w.raiz.destroy()
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(
             controlador, atraso_ms=10, ao_iniciar=ao_iniciar, atraso_armar_ms=self.ARMAR_MS)
         self.assertIsNone(registro["erro"])
@@ -840,7 +842,7 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
         self.assertTrue(registro["ainda_aberta"])
         self.assertEqual(registro["caixa"]["resposta"], "sim")
         self.assertTrue(registro["fechada"])
-        self.assertIn("Resposta na janela de autorização: sim", registro["tela"])
+        self.assertIn("Sua resposta ao pedido de autorização: sim", registro["tela"])
         self.assertIn("🔐 Pedido de autorização", registro["tela"])  # também no histórico
 
     def test_o_foco_so_vai_para_a_autorizacao_quando_o_flavio_parou_de_digitar(self):
@@ -994,7 +996,7 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
         registro = self.rodar(roteiro, NucleoAutoriza)
         self.assertEqual(registro["caixa"]["resposta"], "EOF")
         self.assertTrue(registro["fechada"])
-        self.assertIn("Parar", registro["tela"])
+        self.assertIn("Parei. Recusei o pedido que esperava", registro["tela"])
 
     def test_fechar_com_autorizacao_aberta_recusa_a_pergunta(self):
         def roteiro(w, esperar_ate, registro):

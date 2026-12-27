@@ -6,7 +6,7 @@ o SHA-256 dela. O segundo roda as mesmas sessões agora e compara cenário por c
 
 Cada diferença precisa estar em MUDANCAS_INTENCIONAIS, com a justificativa, e o texto
 novo do cenário precisa ser igual ao da transcrição revisada mais recente
-(`transcricao_v1.52.0-r2.txt`, gravada depois da revisão do Flavio de 11/12/2026). A revisada
+(`transcricao_v1.3.txt`, igual à `transcricao_v1.52.0-r2.txt` de 11/12/2026, menos o número da versão). A revisada
 anterior (`transcricao_v1.52.0.txt`, commit a2f679a) fica preservada e também congelada.
 Diferença fora da lista é regressão e reprova.
 """
@@ -21,13 +21,17 @@ REFERENCIA = transcricao.PASTA_FIXTURES / "transcricao_v1.51.2.txt"
 SHA256_REFERENCIA = "f4f0d163bb90c094abbd6fbb64dfb2fa1ce1cdc7370177b57884ae4e4d1561b8"
 REVISADA_ANTERIOR = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0.txt"
 SHA256_REVISADA_ANTERIOR = "f9afb0674c5f417b48e12897a39770ad6e22c305535116dd9401d01648e4523a"
-REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0-r2.txt"
+# 26/12/2026: a v2.0.0 é a r2 com uma única diferença, o número da versão (pedido do Flavio); conferido abaixo.
+REVISADA_R2 = transcricao.PASTA_FIXTURES / "transcricao_v1.52.0-r2.txt"
+REVISADA_V2 = transcricao.PASTA_FIXTURES / "transcricao_v2.0.0.txt"
+# 27/12/2026: a 1.3 também é a r2 com outro número (a contagem recomeçou em 1.0 na rodada 001).
+REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.3.txt"
 
 # cenário -> por que o comportamento mudou de propósito (preenchido só no 02.1, com a
 # classificação do relatório; nada entra aqui para "fazer passar").
 MUDANCAS_INTENCIONAIS = {
     "sistema": (
-        "Versão 1.51.2 -> 2.0.0 -> 1.0 -> 1.1 na abertura (1.0: reinício solicitado pelo Flavio na rodada 001; 1.1: rodada 002) e comandos novos na lista de comandos (os últimos "
+        "Versão 1.51.2 -> 2.0.0 -> 1.0 -> 1.1 -> 1.2 -> 1.3 na abertura (1.0: reinício solicitado pelo Flavio na rodada 001; 1.1: rodada 002; 1.2: rodada 004; 1.3: junção com a janela única) e comandos novos na lista de comandos (os últimos "
         "são 'biblioteca buscar <palavras>', item 18, e 'conferir auditoria', 22c; a v113 da TEIA "
         "acrescentou 'teia ligado' e 'teia desligado'; o registro de pedidos, 'teia guardar' e 'teia pedidos')."),
     "parar": (
@@ -81,6 +85,11 @@ class TestTranscricaoDeReferencia(unittest.TestCase):
         texto = _ler(REVISADA_ANTERIOR)
         self.assertEqual(hashlib.sha256(texto.encode("utf-8")).hexdigest(),
                          SHA256_REVISADA_ANTERIOR)
+
+    def test_v2_e_v1_3_so_mudam_o_numero_da_versao(self):
+        for arquivo, versao in ((REVISADA_V2, "2.0.0"), (REVISADA, "1.3")):
+            with self.subTest(versao=versao):
+                self.assertEqual(_ler(arquivo), _ler(REVISADA_R2).replace("QUANTUM v1.52.0", f"QUANTUM v{versao}", 1))
 
     def test_referencia_da_v1_51_2_esta_congelada(self):
         texto = _ler(REFERENCIA)

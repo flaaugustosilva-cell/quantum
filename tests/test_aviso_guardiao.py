@@ -1,5 +1,6 @@
 """Testes do aviso "Guardião: aberto/fechado" da janela (porta_guardiao.py e janela.py). Sem rede."""
 
+import gc
 import ast
 import os
 import socket
@@ -223,6 +224,7 @@ class TestJanelaDeVerdade(unittest.TestCase):
             ate(lambda: w.rotulo_guardiao["text"] == janela.TEXTO_GUARDIAO["fechado"],
                 lambda: roteiro(w, porta, ate, chamadas))
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, sempre=sempre)
         self.assertEqual(erros, [])
 

@@ -76,6 +76,25 @@ A 22g (confirmação no celular) continua sendo o passo acima deste, para açõe
 Revisão independente: 0 crítico, 1 alto e 6 médios, todos corrigidos no mesmo ramo. O alto: o atalho deixava um terminal aberto na conta do
 guardião depois de fechá-lo; agora ele fecha junto.
 
+## Sem terminal (26/12/2026, pedido do Flavio)
+
+- `ferramentas\guardiao-isolado.cmd` mostra a caixa de senha do Windows (`abrir-guardiao.ps1`, copiado para `C:\QuantumExec`) e abre o guardião
+  com o `pythonw.exe`. A senha não é guardada nem passa pelo QUANTUM. Três tentativas por clique.
+- Como no terminal preto de antes, um programa malicioso na conta do Flavio poderia imitar a caixa ou ler o teclado.
+- Erros e a parada incompleta aparecem na janela do guardião, que fica até ser fechada. Se ele fechar com erro antes de o canal abrir, a
+  própria caixa avisa.
+- **Celular primeiro (22l, escolha do Flavio no cartão de 26/12/2026):** com o pedido no celular, a janela não aparece. O botão "Autorizar neste
+  PC", na janela do QUANTUM, manda `mostrar`, que só a faz aparecer; ela some depois da resposta. `mostrar` não leva resposta, vale só para o
+  pedido aberto, e as regras do clique são as mesmas. Pedido que o guardião não manda ao celular (sem cadastro, grande demais, cinco assinaturas
+  erradas) aparece logo. Se o envio falhar depois (sem internet), o QUANTUM avisa, e a janela espera o clique dele.
+- O X da janela recusa o pedido que estiver nela e a esconde. Só o botão "Fechar o guardião" fecha.
+- Parada incompleta: o endereço do canal fica ocupado até a janela do aviso ser fechada, para um segundo guardião não escrever na mesma auditoria.
+- **Escondido por completo.** Sem pedido, nada do guardião aparece, nem na barra de tarefas. PARAR TUDO está na janela do QUANTUM e no painel do
+  guardião, aberto pelo atalho "QUANTUM Guardião" do menu Iniciar (`icone-unico.ps1 -Guardiao`). O atalho não fala com o QUANTUM nem com o
+  canal, só mostra a janela: funciona com o QUANTUM travado. Mostrar não autoriza.
+- O ícone perto do relógio foi descartado: exigiria uma função chamada de volta pelo Windows, que a auditoria do código proíbe.
+- Não testado num Windows de verdade.
+
 ## Emergência
 
 Se os botões não funcionarem no PC, `ferramentas\guardiao-isolado.cmd digitar` abre o modo antigo. O guardião nunca volta sozinho a ele.
@@ -90,7 +109,8 @@ resposta fica presa ao código do texto inteiro.
 O GitHub não tem mouse de verdade; só o PC mostra se o mouse e o **touchpad** do Flavio são aceitos.
 
 1. PowerShell como administrador: `powershell -ExecutionPolicy Bypass -File ferramentas\preparar-conta-guardiao.ps1`.
-2. Abrir `ferramentas\guardiao-isolado.cmd` e digitar a senha. Aparece a janela "QUANTUM: guardião".
+2. Abrir `ferramentas\guardiao-isolado.cmd` e digitar a senha. Nada aparece na tela até haver um
+   pedido. Para ver a janela: menu Iniciar, "QUANTUM Guardião".
 3. No QUANTUM, `criar nota teste_botao`. Clicar em **Recusar**: a nota não é criada.
 4. Repetir e clicar em **Autorizar** com o mouse; repetir com o touchpad (toque e botão). A nota é criada nas duas vezes.
 5. `agir janela` no Bloco de Notas e `agir digitar oi`: um botão para a captura, dois para a ação.

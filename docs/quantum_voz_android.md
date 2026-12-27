@@ -1,7 +1,7 @@
 # Chamar o QUANTUM pela voz no celular, com o app fechado 
 
 Pedido do Flavio, por voz, em 26/12/2026: "introduzir a ativação do Quantum por voz. Mesmo não abrindo os aplicativos, tanto
-no PC quanto no celular." No cartão, ele escolheu **"Sempre, até com a tela apagada"**. Programado como 0.27, **não publicado**:
+no PC quanto no celular." No cartão, ele escolheu **"Sempre, até com a tela apagada"**. Programado como 0.26, **não publicado**:
 sai só depois da 0.25 (`a186ae2`) e com o sim dele.
 
 ## O que foi programado
@@ -14,14 +14,15 @@ sai só depois da 0.25 (`a186ae2`) e com o sim dele.
 - Bloqueado: responde hora, bateria, contas e perguntas que não tocam na memória. O resto pede desbloqueio. Nada dito com o
   celular bloqueado entra no arquivo de pedidos, porque pode ser outra pessoa.
 - **Permissão nova:** `FOREGROUND_SERVICE_MICROPHONE`. Gravação nova: só ligado/desligado e o modo. Destino de dados novo: nenhum.
-- **A palavra ainda pode mudar.** Está "Quantum", com o modelo pronto em inglês. A conversa do PC viu esse modelo confundir
-  "Quantum" com "quanto" e testa um treinado para o português. A troca é nos arquivos de `voz/` e em `Palavra.java`.
-- **Tamanho:** o instalador passa de 0,3 MB para 11 MB, e a 0.24 e a 0.25 só aceitam atualização de até 10 MB. Por isso existe
-  uma 0.26, igual à 0.25, que só aumenta esse limite para 40 MB. Ordem: 0.25, 0.26, 0.27.
+- **Detector (27/12/2026):** a chamada é "Ei, Quantum", a mesma do PC, com o detector treinado lá. O do sherpa-onnx, em inglês,
+  acertou cerca de 75% no silêncio e saiu. `VozTest` prova que o app dá as mesmas notas medidas no PC.
+- **Números, só com vozes sintéticas:** no limiar 0,98, atende 64 de 68 no silêncio e 48 de 68 com vozes ao fundo, com 3 enganos
+  em 4,5 horas de fala lida. **Isso não cumpre o critério abaixo** (1 engano em 8 horas de uso comum); falta medir com a voz dele.
+  O PC confere a frase com o reconhecedor; no celular não, porque isso mandaria ao serviço de voz o som de antes da chamada.
+- **Tamanho:** cerca de 9 MB, dentro do limite de 10 MB da 0.24 e da 0.25. A versão ponte ficou desnecessária.
 - **Um pedido por chamado.** Depois da primeira frase, ou com 12 segundos sem fala, o microfone volta a só esperar a palavra. Um
   engano não abre uma conversa inteira.
-- A 0.26 está no commit `0e6548d`.
-- Medido na nuvem, não no celular: 0,02 s de processador por segundo de som.
+- Medido na nuvem pela conversa do PC, não no celular: 0,023 s de processador por segundo de som.
 
 ## O que o Android permite a um app comum (conferido em 26/12/2026)
 
@@ -45,14 +46,14 @@ sai só depois da 0.25 (`a186ae2`) e com o sim dele.
 
 | Opção | Custo e licença | Decisão |
 |---|---|---|
-| sherpa-onnx KeywordSpotter | Apache-2.0, uns 5 MB (medida da conversa do PC) | **Candidato**: o mesmo no PC e no celular |
-| openWakeWord | código Apache-2.0; modelos prontos só para uso não comercial; treina com inglês | Reserva |
+| sherpa-onnx KeywordSpotter | Apache-2.0, uns 5 MB (medida da conversa do PC) | Testado e trocado: erra muito em português |
+| openWakeWord | código Apache-2.0; modelos prontos só para uso não comercial | **Base do nosso**: só as duas redes do Google, Apache-2.0; a última é nossa |
 | microWakeWord | pequeno, usado pelo Home Assistant; exige treinar a palavra | Reserva |
 | Vosk pequeno em português | Apache-2.0, 31 MB, uns 300 MB de memória | Pesado para escuta contínua |
 | Porcupine | exige chave de uma empresa | Não: dependência de conta |
 | Reconhecedor do próprio Android em laço | grátis | Não: é feito para frases curtas e o som pode ir ao Google |
 
-É a primeira biblioteca de terceiros do app. Componente e modelo: Apache-2.0 (conferido no repositório e no arquivo do modelo).
+É a primeira biblioteca de terceiros do app. Licenças no `android/LEIA-ME.md`.
 
 ## Como funcionaria
 

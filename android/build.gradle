@@ -10,8 +10,10 @@ android {
         applicationId 'br.quantum.assistente'
         minSdk 29
         targetSdk 35
-        versionCode 27
-        versionName '0.27'
+        versionCode 26
+        versionName '0.26'
+        // Celular do Flavio: 64 bits. As outras versões do motor só fariam o instalador crescer.
+        ndk { abiFilters 'arm64-v8a' }
     }
     buildTypes {
         // A assinatura é feita fora do Gradle (apksigner), com uma chave que nunca vai para o Git.
@@ -27,13 +29,11 @@ android {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['codigo']
             res.srcDirs = ['res']
-            // O detector de voz vem de preparar-voz.sh; a palavra é nossa.
-            assets.srcDirs = ['voz/assets', 'recursos']
-            jniLibs.srcDirs = ['voz/lib']
+            assets.srcDirs = ['recursos']
         }
         test.java.srcDirs = ['testes']
     }
-    // Comprimido no instalador: a atualização baixa 11 MB em vez de 24.
+    // Comprimido no instalador: a atualização baixa muito menos.
     packagingOptions { jniLibs { useLegacyPackaging true } }
     testOptions.unitTests.includeAndroidResources = true
     lint {
@@ -43,8 +43,11 @@ android {
     }
 }
 
-// A única biblioteca de terceiros é a nativa que preparar-voz.sh baixa. JUnit e Robolectric só entram nos testes.
+// A única biblioteca de terceiros no app é o onnxruntime (MIT), que roda no aparelho o detector da chamada. JUnit e Robolectric só entram nos testes.
 dependencies {
+    // 1.22, e não a mais nova: metade do tamanho e as mesmas notas (VozTest confere com as do PC, feitas na 1.32).
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.22.0'
+    testImplementation 'com.microsoft.onnxruntime:onnxruntime:1.22.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }

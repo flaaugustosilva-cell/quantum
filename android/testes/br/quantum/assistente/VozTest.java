@@ -42,7 +42,7 @@ public class VozTest {
         VigiaVoz.pegarPedido();
         VigiaVoz.usar(false);
         VigiaVoz.fabrica = x -> new Palavra() {
-            @Override public boolean ouviu(float[] som) {
+            @Override public boolean ouviu(short[] som, int n) {
                 pedacos.incrementAndGet();
                 boolean r = dita;
                 dita = false;
@@ -139,6 +139,46 @@ public class VozTest {
         assertEquals("numa ligação, não ouve", antes, pedacos.get());
         c.getSystemService(AudioManager.class).setMode(AudioManager.MODE_NORMAL);
         esperar(1);
+    }
+
+    private static short[] som(String nome) throws Exception {
+        byte[] b = java.nio.file.Files.readAllBytes(java.nio.file.Path.of("testes/voz", nome));
+        java.nio.ByteBuffer d = java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        int p = 12;
+        while (!new String(b, p, 4, java.nio.charset.StandardCharsets.US_ASCII).equals("data")) p += 8 + d.getInt(p + 4);
+        short[] s = new short[d.getInt(p + 4) / 2];
+        d.position(p + 8);
+        d.asShortBuffer().get(s);
+        return s;
+    }
+
+    /** O detector de verdade, com as redes do instalador, dá as notas que a conversa do PC mediu em Python. */
+    @Test public void detectorDaAsMesmasNotasDoPc() throws Exception {
+        org.json.JSONObject notas = new org.json.JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Path.of("testes/voz/notas_esperadas.json")), java.nio.charset.StandardCharsets.UTF_8));
+        for (String nome : new String[] {"exemplo_chamada.wav", "exemplo_quase.wav"}) {
+            short[] s = som(nome);
+            org.json.JSONArray certo = notas.getJSONObject(nome).getJSONArray("nota_por_passo_a_partir_do_passo_16");
+            Palavra.Detector d = new Palavra.Detector(c);
+            int i = 0;
+            for (int p = 0; p + Palavra.Detector.PASSO <= s.length; p += Palavra.Detector.PASSO) {
+                float n = d.passo(java.util.Arrays.copyOfRange(s, p, p + Palavra.Detector.PASSO));
+                if (n >= 0) assertEquals(nome + " " + i, certo.getDouble(i++), n, 0.002);
+            }
+            assertEquals(certo.length(), i);
+            d.soltar();
+        }
+    }
+
+    @Test public void chamadaDisparaUmaVezEQuaseChamadaNao() throws Exception {
+        for (String nome : new String[] {"exemplo_chamada.wav", "exemplo_quase.wav"}) {
+            short[] s = som(nome);
+            Palavra d = Palavra.doAparelho(c);
+            int vezes = 0;
+            // Pedaços de tamanho quebrado, como o microfone pode entregar.
+            for (int p = 0; p < s.length; p += 3_001) if (d.ouviu(java.util.Arrays.copyOfRange(s, p, p + 3_001), Math.min(3_001, s.length - p))) vezes++;
+            assertEquals(nome, nome.contains("chamada") ? 1 : 0, vezes);
+            d.soltar();
+        }
     }
 
     @Test public void pausas() {

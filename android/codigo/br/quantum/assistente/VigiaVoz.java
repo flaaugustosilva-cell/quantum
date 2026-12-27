@@ -289,9 +289,7 @@ public final class VigiaVoz extends Service {
                 }
                 falhas = 0;
                 if (!problema.isEmpty()) contar("");
-                float[] f = new float[n];
-                for (int i = 0; i < n; i++) f[i] = som[i] / 32768f;
-                if (!palavra.ouviu(f) || !livre()) continue;
+                if (!palavra.ouviu(som, n) || !livre()) continue;
                 gravador = soltar(gravador);
                 ate = SystemClock.elapsedRealtime() + DEPOIS_MS;
                 bipe();

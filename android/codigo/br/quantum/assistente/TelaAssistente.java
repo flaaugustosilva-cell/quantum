@@ -1242,7 +1242,7 @@ public final class TelaAssistente extends Activity {
         boolean ligada = VigiaVoz.ligada(this);
         boolean economica = VigiaVoz.economica(this);
         Folha f = folha("Chamar por voz");
-        if (!Palavra.existe(this)) {
+        if (!Palavra.existe()) {
             f.texto("Este celular não tem suporte para ouvir a palavra sozinho. O botão Falar continua funcionando.").abrir();
             return;
         }

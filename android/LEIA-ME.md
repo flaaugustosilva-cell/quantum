@@ -1,7 +1,8 @@
 # QUANTUM no Android
 
-Assistente do celular do Flavio. Java puro. Uma só biblioteca de terceiros, para reconhecer no aparelho a palavra que chama o QUANTUM: sherpa-onnx (Apache-2.0),
-baixada e conferida por `preparar-voz.sh` antes de compilar (não vai ao Git). Desenho, permissões e decisões:
+Assistente do celular do Flavio. Java puro. Uma só biblioteca de terceiros, para reconhecer no aparelho a chamada "Ei, Quantum": onnxruntime (MIT).
+O detector fica em `recursos/voz/`: duas redes prontas do Google (speech_embedding, pelo openWakeWord 0.5.1, Apache-2.0) e uma
+treinada pela conversa do PC com vozes Kokoro (Apache-2.0), Piper cadu e jeff (CC0) e edresson (CC BY 4.0), e fala do FLEURS (CC BY 4.0). Desenho, permissões e decisões:
 `docs/quantum_android.md`.
 
 - `Interprete.java`: frase vira pedido, por regras fixas e sem internet.

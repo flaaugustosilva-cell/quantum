@@ -1,8 +1,8 @@
 """T30 — janela de desktop (tkinter) do QUANTUM.
 
 Abra com `python janela.py`. A janela mostra o que o QUANTUM escreve e entrega
-o texto digitado ao mesmo `Nucleo.processar` do terminal. Nenhuma regra nova,
-nenhum poder novo: o portão (`autorizacao.py`, idêntico) decide tudo.
+o texto da conversa normal ao mesmo `Nucleo.processar` do terminal. O modo
+MLT usa o campo só para estudo local, sem acesso aos comandos ou ao portão.
 
 - Sem porta, sem rede, sem HTML: o campo de texto do Tk mostra texto puro.
 - Fase 2 (padrão): as perguntas do PORTÃO (s/n, sim, a frase `CONFIRMO...`)
@@ -417,6 +417,10 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     faixa = tk.Frame(raiz)  # o menu: cada item vira o comando que seria digitado
     faixa.pack(fill="x", padx=8, pady=(6, 0))
     menus = []
+    botao_mlt = tk.Button(faixa, text="MLT 1.0", padx=8, pady=4)
+    botao_mlt.pack(side="right")
+    estudo = None
+    painel_mlt = None
 
     quadro = tk.Frame(raiz)
     rolagem = tk.Scrollbar(quadro)
@@ -464,6 +468,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     def ao_destruir(evento):
         if evento.widget is raiz:
+            if estudo is not None:
+                estudo.fechar()
             for identificador in list(estado["temporizadores"]):
                 try:
                     raiz.after_cancel(identificador)
@@ -515,6 +521,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if (evento.widget is raiz and estado["sempre"] and controlador.parado_ha_muito()
                 and not controlador.ocupado and estado["pergunta"] is None
                 and estado["aprovacao"] is None):
+            if estudo is not None and time.monotonic() - estado["atividade_mlt"] >= 3600:
+                sair_mlt()
             modo = controlador.modo_atual()
             volta = "" if modo == "local" else " Volta ao local na próxima mensagem."
             limpar_tela(
@@ -532,7 +540,60 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if evento.widget is raiz:
             controlador.conferir_guardiao()
 
+    def livre_mlt():
+        return (not controlador.ocupado and controlador.pergunta_pendente is None
+                and estado["pergunta"] is None and estado["aprovacao"] is None
+                and estado["montando"] is None and not estado["fechar"]
+                and not estado["falhou"] and not estado["pediu_fechar"])
+
+    def sair_mlt():
+        nonlocal estudo, painel_mlt
+        campo.delete(0, "end")
+        anterior, antigo = estudo, painel_mlt
+        estudo = painel_mlt = None
+        anterior.fechar()
+        antigo.destroy()
+        quadro.pack(fill="both", expand=True, padx=8, pady=8)
+        botao_tela.config(state="normal")
+        botao_mlt.config(text="MLT 1.0")
+        rotulo.config(text="")
+        ajustar_botao()
+        campo.focus_set()
+
+    def alternar_mlt():
+        nonlocal estudo, painel_mlt
+        if not livre_mlt():
+            return
+        if campo.get():
+            rotulo.config(text="Envie ou apague o rascunho antes de mudar de modo.")
+            return
+        if estudo is not None:
+            if estudo.confirmar() and estudo is not None and livre_mlt():
+                sair_mlt()
+            return
+        if str(botao_tela["state"]) == "disabled":
+            return
+        painel = tk.Frame(raiz, bg="#f0f5f6")
+        try:
+            from mlt.interface import EstudoMLT
+            novo = EstudoMLT(raiz, painel, campo)
+        except Exception:
+            painel.destroy()
+            rotulo.config(text="MLT indisponível. Confira a instalação. Modo normal mantido.")
+            return
+        estado["atividade_mlt"] = time.monotonic()
+        estudo, painel_mlt = novo, painel
+        quadro.pack_forget()
+        painel.pack(fill="both", expand=True, padx=8, pady=6)
+        botao_mlt.config(text="Voltar ao assistente")
+        botao_tela.config(state="disabled")
+        rotulo.config(text="MLT local | Perguntas de estudo, sem executar comandos.")
+        ajustar_botao()
+        campo.focus_set()
+
     def ajustar_botao():
+        liberado = livre_mlt() and (estudo is not None or str(botao_tela["state"]) != "disabled")
+        botao_mlt.config(state="normal" if liberado else "disabled")
         respondendo = estado["pergunta"] is not None
         item = estado["montando"]
         botao_enviar.config(
@@ -540,6 +601,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             state="normal" if (respondendo or not controlador.ocupado) else "disabled",
         )
         livre = "disabled" if respondendo or controlador.ocupado else "normal"
+        if estudo is not None:
+            livre = "disabled"
+            botao_enviar.config(text="Perguntar ao MLT", state="normal" if liberado else "disabled")
         for menu in menus:
             if str(menu["state"]) != livre:
                 menu.config(state=livre)
@@ -598,7 +662,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             pedir_ao_quantum(item.comando)
 
     def escolher_item(item):
-        if controlador.ocupado or estado["pergunta"] is not None:
+        if estudo is not None or controlador.ocupado or estado["pergunta"] is not None:
             return
         desistir_do_menu()
         if not item.pergunta and not item.confirmar:
@@ -778,6 +842,11 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     def enviar(_evento=None):
         texto = campo.get()
+        if estudo is not None:
+            if livre_mlt() and controlador.texto_valido(texto):
+                estado["atividade_mlt"] = time.monotonic()
+                estudo.enviar()
+            return
         identificador = estado["pergunta"]
         if identificador is not None:
             if time.monotonic() < estado["liberar_em"]:
@@ -811,6 +880,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         pedir_ao_quantum(texto)
 
     def parar():
+        if estudo is not None:
+            estudo.lab.parar()
+            rotulo.config(text="Parar solicitado. Coleta interrompida.")
         desistir_do_menu()
         if controlador.pergunta_pendente is not None:
             mostrar("⚠ Parar: o pedido que esperava foi recusado, e tudo será recusado até reiniciar.\n")
@@ -825,7 +897,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         ajustar_botao()
 
     def ver_tela():
-        if (controlador.ocupado or controlador.pergunta_pendente is not None
+        if (estudo is not None or controlador.ocupado or controlador.pergunta_pendente is not None
                 or str(botao_tela["state"]) == "disabled"):
             return
         desistir_do_menu()
@@ -852,10 +924,17 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         depois(800, pedir_tela)
 
     def fechar():
+        if estudo is not None:
+            sair_mlt()
         controlador.encerrar()
         raiz.destroy()
 
     def pedir_fechar():
+        if estudo is not None and controlador.pergunta_pendente is None:
+            if not estudo.confirmar():
+                return
+            if estudo is not None:
+                sair_mlt()
         # Pergunta esperando + fechar = recusa (o portão nega e audita).
         controlador.recusar_pendente()
         if estado["sempre"] and not estado["falhou"]:
@@ -927,6 +1006,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         botao_menu.pack(side="left", padx=(0, 6))
         menus.append(botao_menu)
     campo.bind("<Escape>", desistir_do_menu)
+    botao_mlt.config(command=alternar_mlt)
     botao_enviar.config(command=enviar)
     botao_parar.config(command=parar)
     botao_tela.config(command=ver_tela)
@@ -951,6 +1031,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     if ao_iniciar is not None:
         raiz.after(0, ao_iniciar, SimpleNamespace(
             raiz=raiz, tela=tela, campo=campo, enviar=botao_enviar,
+            mlt=botao_mlt, estudo=lambda: estudo, ver_tela=botao_tela,
             parar=botao_parar, pedir_fechar=pedir_fechar, mostrar=mostrar,
             menus=menus, respostas=respostas, escolher_item=escolher_item,
             rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, ao_olhar=ao_olhar,

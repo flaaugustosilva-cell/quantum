@@ -65,7 +65,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
   `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `registro_pedidos.py`, só dentro de `_gravar`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
   incluí-lo na lista e nomeá-lo aqui. A R4 olha os `.py`/`.pyw` da
-  raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
+  raiz, de `mlt/` e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
   `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
   módulo em C nem pelo registro do Windows; a lista controla QUEM chama a gravação, não PARA ONDE ela vai (os
   módulos com caminho configurável aceitam qualquer caminho; `registro_casos.py`, `registro_rotas.py` e `registro_medidas.py` usam só o destino fixo; os
@@ -98,3 +98,6 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   Pedido do celular aceito na `fila` não entra. Ficam de fora frases com o nome salvo do Flavio, nota ou biblioteca, contato, link, senha ou chave, número longo ou assunto sensível (`pode_guardar`; é um filtro
   por padrões: nome de terceiro pode passar, e a tela diz isso). Limite de 2 MiB e 300 letras por frase. `teia pedidos` mostra e
   `teia pedidos apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado: é o Flavio quem o entrega para o treino.
+
+- (13) **Estudo MLT integrado ao PC.** Em `mlt/memoria_mlt.py`, `_pasta_privada` cria somente `~/.quantum-mlt/`, `_conectar` abre o diário `estudo.sqlite3` nesse local em produção e `exportar` cria arquivo exclusivo de avaliações JSON ou treino JSONL na mesma pasta. O SQLite usa seus arquivos auxiliares no local. Diário e cópias em texto legível, sujeitos às permissões do perfil. Sem acesso a provedores, comandos ou memória do assistente.
+  A abertura é explícita. A coleta pede confirmação própria por sessão e grava pergunta, trechos, versão, tempo, avaliação e correção. O filtro pode falhar. Parar, limpar ou sair desliga a coleta. Revisar, aprovar para treino ou prova, excluir, retirar e exportar são operações manuais pela interface. Nenhuma resposta autoriza essas operações. Arquivos anteriores continuam separados.

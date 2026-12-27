@@ -62,6 +62,7 @@ PASTA_PROJETO = os.path.dirname(os.path.abspath(__file__))
 # extensões, nomes exatos). "" é a raiz, só o primeiro nível.
 LEITURA_PERMITIDA = (
     ("", False, (".py", ".pyw", ".md", ".ps1"), ("requirements.txt", ".gitignore")),
+    ("mlt", True, (".py", ".pyw", ".md"), ()),
     ("tests", True, (".py", ".pyw", ".md", ".txt", ".json"), ()),
     # Etapa 02, 02.0: testes de integração externa (fora da suíte, só sob pedido).
     ("tests_externos", False, (".py", ".md"), ()),
@@ -103,6 +104,7 @@ _PASTAS_PROIBIDAS = frozenset({"__pycache__", "avaliacoes", "biblioteca"})
 # aceitas"). Governa o sistema: ampliar esta lista é ampliar o que o QUANTUM pode fazer.
 GRAVACAO_PERMITIDA = {
     "autorizacao.py": None,        # o portão: auditoria em dados/ (só acréscimo)
+    "mlt/memoria_mlt.py": frozenset({"_pasta_privada", "_conectar", "exportar"}),
     "memory.py": None,             # memória da conversa em dados/ (só acréscimo)
     "experiencias.py": None,       # experiências em dados/ (acréscimo, depois do "sim")
     "registro_casos.py": frozenset({"registrar_evento"}),  # metadados de casos em dados/ (acréscimo)
@@ -213,9 +215,9 @@ def _modulos_proprios(relativo, arquivos):
 
 
 def _no_escopo_r4(relativo):
-    """A R4 olha os `.py`/`.pyw` da raiz e de `ferramentas/` (não os testes)."""
+    """A R4 olha os `.py`/`.pyw` da raiz, de `mlt/` e de `ferramentas/` (não os testes)."""
     partes = relativo.replace("\\", "/").split("/")
-    return _eh_python(relativo) and (len(partes) == 1 or partes == ["ferramentas", partes[-1]])
+    return _eh_python(relativo) and (len(partes) == 1 or partes[0] == "mlt" or partes == ["ferramentas", partes[-1]])
 
 
 def _no_escopo_r5(relativo):

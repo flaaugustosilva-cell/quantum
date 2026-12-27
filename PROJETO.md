@@ -146,7 +146,7 @@ seus testes:
 
 - `main.py` (inclui as tabelas de comandos diretos), `comandos.py`, `botoes_janela.py`, `tests/test_comandos_diretos.py` e `tests/test_rodadas.py`;
 - o caminho do modelo (5c): `caminho_modelo.py` (rota, plano B, verificação, gravação), `contexto_modelo.py` (o que cada
-  provedor vê) e `canal.py` + `tests/test_caminho_modelo.py`, `tests/transcricao_caminho_modelo.py` e `tests/fixtures_5c/`;
+  provedor vê), `percurso_resposta.py` (o que saiu, no `status`) e `canal.py` + `tests/test_caminho_modelo.py`, `tests/transcricao_caminho_modelo.py` e `tests/fixtures_5c/`;
 - `autorizacao.py` (portão e `REGISTRO_FERRAMENTAS`), `tests/test_t12_autorizacao.py`, `tests/test_item11b_portao_v2.py`,
   `tests/test_item11b2_ligacao.py` (golden do registro, auditoria, `desfazer`, âncora de `dados/`, R4);
 - `compreensao.py` + `tests/test_t21_compreensao.py`; `limpeza_texto.py` + `tests/test_t23_limpeza_texto.py`;

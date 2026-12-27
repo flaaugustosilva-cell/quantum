@@ -266,7 +266,8 @@ def _ler_registros(pasta, trecho):
     return linhas
 
 
-def rodar(cenario):
+def rodar(cenario, ao_responder=None):
+    """`ao_responder(nucleo, entrada, pedidos)` olha a sessão depois de cada entrada."""
     import main
 
     rede = Rede(cenario.rede)
@@ -292,10 +293,13 @@ def rodar(cenario):
             canal.linhas.clear()  # a abertura já é conferida na transcrição da 02.1
             for entrada in cenario.entradas:
                 canal.escrever(f"» {entrada}")
+                ja_feitos = len(rede.pedidos)
                 try:
                     nucleo.processar(entrada)
                 except (Exception, KeyboardInterrupt) as erro:
                     canal.escrever(f"!! EXCEÇÃO {type(erro).__name__}: {erro}")
+                if ao_responder is not None:
+                    ao_responder(nucleo, entrada, rede.pedidos[ja_feitos:])
         partes = [
             f"=== cenário: {cenario.nome}", f"entradas: {list(cenario.entradas)}",
             f"respostas combinadas: {list(cenario.respostas)}",

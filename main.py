@@ -222,8 +222,8 @@ from leitor_paginas import (
 import experiencias
 import gravidade
 
-# A integração da rodada 001 mantém 1.0 (docs/regras/rodadas.md).
-VERSAO = "1.0"
+# 1.0 na rodada 001; 1.1 na 002 (5c e a última resposta no `status`). Ver docs/regras/rodadas.md.
+VERSAO = "1.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -416,7 +416,7 @@ def responder_com_memoria(intencao, fatos):
 def texto_pensamento(ligado):
     return "ligado" if ligado else "desligado"
 
-def mostrar_status(engine, estado_automatico=None):
+def mostrar_status(engine, estado_automatico=None, ultimo_percurso=None):
     status = engine.status()
     escrever("\n--- STATUS ---")
     escrever(f"QUANTUM v{VERSAO}")
@@ -429,6 +429,11 @@ def mostrar_status(engine, estado_automatico=None):
     escrever("Dados:")
     for linha in linhas_de_localizacao(_arquivos_de_dados()):
         escrever(f"  {linha}")
+    if ultimo_percurso is not None:
+        # Só metadados da última conversa, só nesta sessão (percurso_resposta.py).
+        escrever("Última resposta da conversa (cada comando mostra o próprio envio na hora):")
+        for linha in ultimo_percurso.linhas():
+            escrever(f"  {linha}")
     escrever("--------------\n")
 
 def mudar_pensamento_local(engine, ligado):
@@ -1459,6 +1464,8 @@ class Nucleo:
         self._caso_rota_pendente = None
         self._avisos_registro_rotas = set()
         self._avisos_registro_medidas = set()
+        # `status`: metadados da última pergunta que chegou ao modelo (só memória).
+        self.ultimo_percurso = None
         # C2: cache do banco de casos reaproveitados por similaridade.
         self._banco_casos_c2 = None
         # S1: últimas pesquisas relevantes da sessão (só memória do programa;
@@ -3032,7 +3039,7 @@ class Nucleo:
             elif proposta.comando == "audio":
                 mostrar_estado_audio(self.portao, engine=self.engine)
             elif proposta.comando == "status":
-                mostrar_status(self.engine)
+                mostrar_status(self.engine, ultimo_percurso=self.ultimo_percurso)
             elif proposta.comando == "provedores":
                 mostrar_provedores(self.engine)
             elif proposta.comando == "fatos":
@@ -3897,7 +3904,7 @@ class Nucleo:
     # Apenas texto digitado. A2 e planejador têm listas próprias e não chamam
     # esta tabela. As funções recebem a sessão atual, nunca o nome de um método.
     _EXATOS = {
-        "status": lambda n: mostrar_status(n.engine, n.estado_automatico),
+        "status": lambda n: mostrar_status(n.engine, n.estado_automatico, n.ultimo_percurso),
         "provedores": lambda n: mostrar_provedores(n.engine),
         "fatos": lambda n: mostrar_fatos(n.fatos),
         "sistema": lambda n: mostrar_estado_sistema(n.portao),

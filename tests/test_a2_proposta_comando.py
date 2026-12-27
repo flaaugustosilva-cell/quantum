@@ -330,7 +330,7 @@ class TestIntegracaoPropostaNivel1(BaseIntegracaoA2):
         ):
             resultado = nucleo.processar("qual o status atual?")
             self.assertTrue(resultado)
-            mock_status.assert_called_once_with(nucleo.engine)
+            mock_status.assert_called_once_with(nucleo.engine, ultimo_percurso=None)
             mock_modelo.assert_not_called()
 
         texto = canal.texto()

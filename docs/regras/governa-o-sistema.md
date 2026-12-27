@@ -12,7 +12,8 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `tests/test_comandos_diretos.py` e `tests/test_rodadas.py` (passagem e alternância);
 - o caminho do modelo (prioridade 5c, rodada 002; antes eram trechos do `main.py`): `caminho_modelo.py` (escolha da
   rota, subida automática, plano B, verificação cruzada, apresentação e gravação da resposta), `contexto_modelo.py`
-  (`preparar_contexto`: o que cada provedor vê) e `canal.py` (único lugar do núcleo com `print` e `input`). Provas:
+  (`preparar_contexto`: o que cada provedor vê) `percurso_resposta.py`
+  (o que o `status` diz que saiu do computador) e `canal.py` (único lugar do núcleo com `print` e `input`). Provas:
   `tests/test_caminho_modelo.py`, `tests/transcricao_caminho_modelo.py` e a gravação de antes da separação em
   `tests/fixtures_5c/`, que nunca é regravada: mudança de comportamento entra em `MUDANCAS_INTENCIONAIS`, com o motivo;
 - `autorizacao.py` (portão de autorização e `REGISTRO_FERRAMENTAS`, o

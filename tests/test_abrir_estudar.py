@@ -23,7 +23,8 @@ class TestAbrir(unittest.TestCase):
     def test_abre_so_o_endereco_do_app(self):
         with patch.object(os, "startfile", create=True) as startfile:
             self.assertTrue(abrir_estudar.abrir())
-        startfile.assert_called_once_with(ENDERECO)
+        startfile.assert_called_once_with(r"C:\Program Files\Google\Chrome\Application\chrome.exe", "open",
+                                          "--profile-directory=Default --app=" + ENDERECO)
         self.assertIn(ENDERECO, (RAIZ / "ferramentas" / "Quantum.cmd").read_text(encoding="utf-8"))
         with self.assertRaises(TypeError):
             abrir_estudar.abrir("https://outro.exemplo/")
@@ -35,7 +36,8 @@ class TestAbrir(unittest.TestCase):
     def test_a_auditoria_so_aceita_o_codigo_exato(self):
         self.assertTrue(AC._so_abre_o_estudar(CODIGO))
         for ruim in (CODIGO.replace("github.io", "exemplo.io"), CODIGO.replace("def abrir()", "def abrir(x=1)"),
-                     CODIGO.replace("https:", "file:"), CODIGO + "\nos.startfile('calc.exe')\n",
+                     CODIGO.replace("https:", "file:"), CODIGO.replace("chrome.exe", "outro.exe"),
+                     CODIGO.replace("--app=", "--gpu-launcher=x --app="), CODIGO + "\nos.startfile('calc.exe')\n",
                      CODIGO.replace("return False", "return os.startfile('x')")):
             self.assertNotEqual(ruim, CODIGO)
             self.assertFalse(AC._so_abre_o_estudar(ruim))

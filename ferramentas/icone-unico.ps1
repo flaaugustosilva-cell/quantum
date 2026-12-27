@@ -117,6 +117,14 @@ function Install-Icone {
     $app = @(@(Get-Atalhos (Join-Path $Guardados 'desktop')) + @(Get-Atalhos $MenuIniciar -Dentro) |
         Where-Object { $_ -and (Test-AtalhoDoApp $_.BaseName (Get-Destino $_.FullName)) })
     if ($app.Count -gt 0) { Copy-Item -LiteralPath $app[0].FullName -Destination $appGuardado -Force }
+    # Atalhos antigos soltos no menu Iniciar. O do App fica onde o navegador o pôs.
+    foreach ($a in @(Get-Atalhos $MenuIniciar)) {
+        $destino = Get-Destino $a.FullName
+        if ((Test-AtalhoAntigo $a.BaseName $destino) -and -not (Test-AtalhoDoApp $a.BaseName $destino)) {
+            Move-SemTrocar $a (Join-Path $Guardados 'menu-iniciar')
+            Write-Host "Guardado: $($a.Name) (menu Iniciar)"
+        }
+    }
     # O App não abre mais junto: fica a um clique no menu Iniciar.
     # E o painel do guardião, que fica escondido: PARAR TUDO sem depender da janela do QUANTUM.
     foreach ($m in @(@($nomeEstudar, 'estudar', 'QUANTUM: abre o App da Universidade'), @($nomeGuardiao, 'guardiao', 'QUANTUM: painel do guardião, com PARAR TUDO'))) {
@@ -144,6 +152,7 @@ function Uninstall-Icone {
         $a = Join-Path $MenuIniciar $nome
         if ((Test-Path -LiteralPath $a) -and ((Get-Destino $a) -match 'abrir-tudo\.cmd')) { Remove-Item -LiteralPath $a }
     }
+    foreach ($a in @(Get-Atalhos (Join-Path $Guardados 'menu-iniciar'))) { Move-SemTrocar $a $MenuIniciar; Write-Host "Devolvido: $($a.Name)" }
     if (Test-Path -LiteralPath $appGuardado) { Remove-Item -LiteralPath $appGuardado }     # é só uma cópia
     Write-Host 'Pronto: os ícones antigos voltaram.'
 }

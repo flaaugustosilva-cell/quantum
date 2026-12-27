@@ -42,9 +42,10 @@ SEM_MICROFONE = "Sem microfone agora. Tento de novo sozinho."
 MUDO = "O microfone está mudo ou bloqueado pelo Windows."
 
 # O reconhecedor escreve "Quantum" de muitos jeitos ("quanto", "quanto um", "quântico") e às vezes engole o "Ei". Por isso
-# basta "quant…" bem no começo; "enquanto", "quantos" e "quantidade" não valem.
+# basta "quant…" bem no começo; "o quantum", "enquanto", "quantos" e "quantidade" não
+# valem.
 _CHAMADA = re.compile(
-    r"^(?!\W*enq)\W*(?:\w{1,3}\W+){0,2}\w{0,2}?(?:qu?|gu|cu|kw)an[td](?:um|o|u|a|on|un|e|ico)?\b"
+    r"^(?!\W*(?:enq|(?:os?|as?|um|uns|d[aeo]|n[ao]|pelo)\W))\W*(?:\w{1,3}\W+){0,2}\w{0,2}?(?:qu?|gu|cu|kw)an[td](?:um|o|u|a|on|un|e|ico)?\b"
     r"(?:\W+(?:um\w?|on|tum)\b)?[\s,.!?;:]*")
 
 

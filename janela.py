@@ -641,7 +641,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         botao_estudar.config(state="disabled")  # um clique duplo não abre dois
         depois(3000, lambda: botao_estudar.config(state="normal"))
         if not abrir_estudar.abrir():
-            mostrar("⚠ Não consegui abrir. Use o atalho QUANTUM Estudar, no menu Iniciar.\n")
+            mostrar("⚠ Não achei o Chrome, onde ficam os seus estudos, e por isso não abri em outro navegador. Tente QUANTUM Estudar, no menu Iniciar.\n")
 
     botao_estudar.config(command=estudar)
 
@@ -964,7 +964,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         vigia = criar_vigia(lambda *aviso: controlador.saida.put(("vigia", *aviso)))
         estado["vigia"] = vigia
         botao_chamar.config(text=CHAMAR_LIGADO)
-        mostrar(f"🎤 Pronto: pode fechar esta janela e me chamar dizendo “{chamada_voz.PALAVRA}”. A placa no canto da "
+        mostrar(f"🎤 Pronto: pode {'fechar' if estado['sempre'] else 'minimizar'} esta janela e me chamar dizendo “{chamada_voz.PALAVRA}”. A placa no canto da "
                 "tela mostra quando estou ouvindo, e nela mesma você desliga.\n")
         vigia.permitir(pode_esperar())
         vigia.ligar()

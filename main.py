@@ -228,6 +228,7 @@ from leitor_paginas import (
     erro_simulacao_leitura,
     validar_link,
 )
+import ensino
 import experiencias
 import gravidade
 
@@ -573,7 +574,7 @@ def _formatar_mensagem_contexto(papel, conteudo):
     return mensagem + "".join(f"  │ {linha}\n" for linha in linhas[1:])
 
 
-def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
+def preparar_contexto(texto_usuario, fatos, memoria, provedor=None, ensino_ligado=False):
     nome_usuario = fatos.get("usuario", {}).get("nome")
     nome_quantum = fatos.get("quantum", {}).get("nome", "QUANTUM")
     origens_fatos = fatos.get(FACTS_PRIVACY_ORIGIN_KEY, {})
@@ -612,6 +613,8 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
         nome_usuario = "desconhecido"
     contexto += f"- Nome do usuário: {nome_usuario}\n"
     contexto += f"- Nome do assistente: {nome_quantum}\n\n"
+    if ensino_ligado:
+        contexto += ensino.BLOCO_ENSINO
 
     contexto += "HISTÓRICO RECENTE:\n"
     mensagens_recentes = selecionar_historico(historico)
@@ -2152,6 +2155,9 @@ class Nucleo:
     (`main`) e, depois, a interface da T30 usam este mesmo código. Uma
     conversa por vez: quem usar vários fios precisa serializar as chamadas.
     """
+
+    # Modo de ensino: começa desligado e vale só na sessão; muda só o texto que orienta a resposta.
+    ensino_ligado = False
 
     def __init__(self, canal):
         self.canal = canal
@@ -3789,6 +3795,21 @@ class Nucleo:
             "ou teia pedidos apagar tudo.\n"
         )
 
+    def _dizer_modelo(self):
+        """Diz qual modelo responde, pelo que o sistema sabe; nenhum modelo é chamado."""
+        local = self.engine.provedor_atual == PROVEDOR_LOCAL
+        automatico = self.estado_automatico.ligado
+        status = dict(self.engine.status())
+        outro = None
+        if automatico or (local and ESCOLHA_LOCAL_LIGADA and not self.modelo_local_fixo):
+            # Quem escolhe é o roteador, a cada pergunta: o modelo no motor é só o último usado.
+            if status["modelo"] != MODELO_LOCAL_INTELIGENTE:
+                status.update(modelo=MODELO_LOCAL_INTELIGENTE, ativo=True)
+            if not self.ensino_ligado and not self.planejador_ligado:
+                outro = MODELO_LOCAL_RAPIDO
+        escrever("\nQUANTUM: " + ensino.texto_modelo(
+            status, local, automatico and not self.ensino_ligado, outro) + "\n")
+
     def _tratar_proposta(self, proposta, motivo_ler=MOTIVO_LER_COMANDO):
         """Trata e executa (ou pede confirmação para) uma proposta de comando (A2).
 
@@ -3804,6 +3825,8 @@ class Nucleo:
                 mostrar_estado_sistema(self.portao)
             elif proposta.comando == "audio":
                 mostrar_estado_audio(self.portao, engine=self.engine)
+            elif proposta.comando == "status" and proposta.argumento == "modelo":
+                self._dizer_modelo()
             elif proposta.comando == "status":
                 mostrar_status(self.engine)
             elif proposta.comando == "provedores":
@@ -4749,6 +4772,11 @@ class Nucleo:
             else:
                 escrever("\n✓ Planejador desligado.\n")
             return True
+        pedido_ensino = ensino.interpretar_comando(entrada, self.ensino_ligado)
+        if pedido_ensino is not None:
+            self.ensino_ligado = pedido_ensino
+            escrever(f"\n{ensino.MSG_LIGADO if pedido_ensino else ensino.MSG_DESLIGADO}\n")
+            return True
         # v113: sugestões da TEIA, mesmo molde do `planejar`.
         pedido_teia = re.fullmatch(r"teia\s+(des)?ligad\w*[\s.!]*", cmd)
         if pedido_teia:
@@ -4937,6 +4965,11 @@ class Nucleo:
         # ao modelo de conversa. Um plano que pesquisa cria um caso novo.
         self.ultimo_caso = None
 
+        # "Me ensine X" liga o modo de ensino e a frase segue para o modelo, já como aula.
+        if not self.ensino_ligado and ensino.eh_pedido_de_aula(entrada):
+            self.ensino_ligado = True
+            escrever(f"\n{ensino.MSG_LIGADO}")
+
         # v113: com `teia ligado`, a TEIA (modelo próprio, local, sem rede) diz qual
         # comando entendeu. Só mostra: nada roda, e a frase segue o caminho normal.
         if getattr(self, "teia_ligada", False):
@@ -4945,7 +4978,8 @@ class Nucleo:
         # Planejador de pedidos (I2): só ligado pelo usuário e só para frases que
         # nenhuma regra acima resolveu. Se não montar um plano seguro, nada é
         # executado e a frase segue pelo caminho normal (calculadora ou modelo).
-        if self.planejador_ligado and self._tentar_plano(entrada):
+        # Na aula ele não entra aqui: a resposta do aluno não é um pedido de ferramenta.
+        if self.planejador_ligado and not self.ensino_ligado and self._tentar_plano(entrada):
             return True
         roteador = None
         escolha_local_ativa = (
@@ -5009,6 +5043,12 @@ class Nucleo:
                     porta = PORTA_LOCAL_INTELIGENTE
                     motivo = f"{motivo}; planejador ligado: um só modelo local"
                 rota_proposta_c1 = _rota_para_registro_c1(porta)
+                if self.ensino_ligado and porta in (PORTA_LOCAL_RAPIDO, PORTA_NUVEM):
+                    # A aula depende da conversa anterior: a subida leva só a pergunta, e o
+                    # modelo rápido não recebe a conversa separada em turnos.
+                    porta, motivo = PORTA_LOCAL_INTELIGENTE, "modo de ensino"
+                    # Fora do registro de rotas: a troca foi da aula, não da pergunta.
+                    rota_proposta_c1 = None
                 if porta == PORTA_LOCAL_RAPIDO:
                     _selecionar_modelo_local_auto(MODELO_LOCAL_RAPIDO)
                     resp = self.engine.gerar_resposta(contexto_texto)
@@ -5181,6 +5221,7 @@ class Nucleo:
                     fatos,
                     memoria,
                     provedor=engine.provedor_atual,
+                    ensino_ligado=self.ensino_ligado,
                 ),
                 roteador=roteador,
             )

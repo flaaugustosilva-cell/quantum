@@ -88,6 +88,8 @@ MENU = (
         Item("Entender pedidos sem comando: desligar", "planejar desligado"),
         Item("Sugestões da TEIA: ligar", "teia ligado"),
         Item("Sugestões da TEIA: desligar", "teia desligado"),
+        Item("Aprender com uma pergunta por vez: ligar", "ensinar ligado"),
+        Item("Aprender com uma pergunta por vez: desligar", "ensinar desligado"),
         Item("Como estou funcionando", "status"),
         Item("Fechar o QUANTUM", "sair", botao="Fechar", confirmar="Fechar o QUANTUM?"),
     )),

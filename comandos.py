@@ -54,6 +54,8 @@ COMANDOS = (
     ("pensar desligado", "Desliga o pensamento do modelo local: as respostas ficam mais rápidas."),
     ("planejar ligado", "Liga o planejador: frases sem comando viram um plano de ferramentas (só nesta sessão)."),
     ("planejar desligado", "Desliga o planejador de pedidos."),
+    ("ensinar ligado", "Liga o modo de ensino: uma ideia e uma pergunta por vez (só nesta sessão). Também vale escrever: me ensine..."),
+    ("ensinar desligado", "Desliga o modo de ensino. Também vale escrever: fim da aula."),
     ("teia ligado", "Liga as sugestões da TEIA: digo qual comando entendi numa frase, sem executar nada (só nesta sessão)."),
     ("teia desligado", "Desliga as sugestões da TEIA."),
     ("teia guardar ligado", "Passo a guardar neste PC as frases que você digita, para treinar a TEIA."),
@@ -67,8 +69,8 @@ COMANDOS = (
     ("usar modelo <nome>", "Escolhe qual modelo local eu uso."),
 )
 
-# Verbos comuns em frases normais ("corrigiu tudo"): não viram "Você quis dizer…?".
-_SEM_SUGESTAO = frozenset({"corrigir"})
+# Verbos comuns em frases normais ("corrigiu tudo", "ensina mais"): não viram "Você quis dizer…?".
+_SEM_SUGESTAO = frozenset({"corrigir", "ensinar"})
 
 
 def sem_acentos(texto: str) -> str:

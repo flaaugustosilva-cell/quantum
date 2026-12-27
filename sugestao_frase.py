@@ -72,7 +72,8 @@ PROIBIDOS = frozenset({
     "sair", "analisar nuvem", "limpar fontes", "sintetizar nuvem", "propor melhorias",
     "criar nota", "registrar experiencia", "parar", "desfazer", "verificar ligado",
     "verificar desligado", "corrigir rota", "pensar ligado",
-    "pensar desligado", "planejar ligado", "planejar desligado", "teia ligado", "teia desligado",
+    "pensar desligado", "planejar ligado", "planejar desligado", "ensinar ligado", "ensinar desligado",
+    "teia ligado", "teia desligado",
     "teia guardar ligado", "teia guardar desligado", "teia pedidos", "teia pedidos apagar tudo", "usar local", "usar nuvem",
     "usar groq", "usar automatico", "usar modelo", NOME_DO_COMANDO, "sugerir frase",
     "biblioteca buscar", "biblioteca busca",  # item 18: fora do prompt medido; só leitura, digitado pelo Flavio

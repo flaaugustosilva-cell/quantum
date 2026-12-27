@@ -14,7 +14,10 @@ sai só depois da 0.25 (`a186ae2`) e com o sim dele.
 - Bloqueado: responde hora, bateria, contas e perguntas que não tocam na memória. O resto pede desbloqueio. Nada dito com o
   celular bloqueado entra no arquivo de pedidos, porque pode ser outra pessoa.
 - **Permissão nova:** `FOREGROUND_SERVICE_MICROPHONE`. Gravação nova: só ligado/desligado e o modo. Destino de dados novo: nenhum.
-- **Detector (27/12/2026):** a chamada é "Ei, Quantum", a mesma do PC, com o detector treinado lá. O do sherpa-onnx, em inglês,
+- **Chamada: só "Quantum"**, decisão do Flavio em 27/12/2026, 02h04 ("Não quero 'Ei Quantum', só quero falar Quantum e ele
+  responde"). Os textos já dizem isso. **As três redes de `recursos/voz/` ainda são as de "Ei, Quantum": não publicar** antes de
+  trocá-las pelas que a conversa do PC está treinando, com os números e os exemplos novos do `VozTest`.
+- **Detector de "Ei, Quantum" (27/12/2026), a ser trocado:** treinado na conversa do PC. O do sherpa-onnx, em inglês,
   acertou cerca de 75% no silêncio e saiu. `VozTest` prova que o app dá as mesmas notas medidas no PC.
 - **Números, só com vozes sintéticas:** no limiar 0,98, atende 64 de 68 no silêncio e 48 de 68 com vozes ao fundo, com 3 enganos
   em 4,5 horas de fala lida. **Isso não cumpre o critério abaixo** (1 engano em 8 horas de uso comum); falta medir com a voz dele.

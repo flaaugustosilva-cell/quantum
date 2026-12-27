@@ -16,7 +16,7 @@ import java.util.Collections;
 interface Palavra {
     int TAXA = 16_000;
     /** O que ele deve dizer. A mesma no PC. */
-    String CHAMADO = "Ei, Quantum";
+    String CHAMADO = "Quantum";
 
     /** Recebe os primeiros n valores de som e diz se a chamada acabou de ser dita. */
     boolean ouviu(short[] som, int n) throws IOException;

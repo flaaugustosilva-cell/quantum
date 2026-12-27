@@ -10,8 +10,10 @@ android {
         applicationId 'br.quantum.assistente'
         minSdk 29
         targetSdk 35
-        versionCode 1
-        versionName '0.1'
+        versionCode 27
+        versionName '0.27'
+        // Celular do Flavio: 64 bits. As outras versões do motor só fariam o instalador crescer.
+        ndk { abiFilters 'arm64-v8a' }
     }
     buildTypes {
         // A assinatura é feita fora do Gradle (apksigner), com uma chave que nunca vai para o Git.
@@ -27,9 +29,13 @@ android {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['codigo']
             res.srcDirs = ['res']
+            // O modelo da conferência vem de preparar-voz.sh.
+            assets.srcDirs = ['recursos', 'voz/assets']
         }
         test.java.srcDirs = ['testes']
     }
+    // Comprimido no instalador: a atualização baixa muito menos.
+    packagingOptions { jniLibs { useLegacyPackaging true } }
     testOptions.unitTests.includeAndroidResources = true
     lint {
         abortOnError true
@@ -38,8 +44,14 @@ android {
     }
 }
 
-// O app não usa nenhuma biblioteca de terceiros. JUnit e Robolectric só entram nos testes.
+// De terceiros, só para reconhecer a chamada no aparelho: onnxruntime (MIT), Vosk (Apache-2.0) e a JNA dele (Apache-2.0).
 dependencies {
+    // 1.22, e não a mais nova: metade do tamanho e as mesmas notas (VozTest confere com as do PC, feitas na 1.32).
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.22.0'
+    implementation 'com.alphacephei:vosk-android:0.3.75'
+    testImplementation 'com.alphacephei:vosk:0.3.45'
+    testImplementation 'net.java.dev.jna:jna:5.18.1'
+    testImplementation 'com.microsoft.onnxruntime:onnxruntime:1.22.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
 }

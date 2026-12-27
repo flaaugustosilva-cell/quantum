@@ -8,11 +8,11 @@ Decisão do Flavio em 27/12/2026: os nomes continuam **QUANTUM**, **TEIA** e **U
 
 | Nome | O que é | Hoje |
 |---|---|---|
-| **QUANTUM** | O projeto principal e a inteligência que conversa, lembra, usa ferramentas e age com autorização. O App QUANTUM é a interface. | Funciona no PC e no Android. Para conversar, usa modelos de linguagem de terceiros. |
+| **QUANTUM** | O projeto principal: uma IA que conversa, lembra, usa ferramentas e age com autorização. Inteligência geral (AGI) e singularidade são horizontes de pesquisa, sem prazo nem garantia. O App QUANTUM é a interface. | Funciona no PC e no Android. Para conversar, usa modelos de linguagem de terceiros. |
 | **TEIA** | O modelo de linguagem próprio do projeto. | Em pesquisa, na pasta `teia/`. No PC, só sugere comandos, se for ligada. Ainda não substitui os modelos da conversa. |
-| **Universidade** | A parte de ensino, dentro do App QUANTUM: aulas, prática, revisões e idiomas. | Em uso no App, com o Módulo 1 em construção. |
+| **Universidade** | O método de ensino e aprendizagem, com os Idiomas. Serve ao Flavio, nas aulas do App, e à TEIA, como treino e memória. | Em uso no App, com o Módulo 1 em construção. O treino da TEIA com as aulas ainda é experimental. |
 
-**Como se ligam:** o QUANTUM é o todo. A TEIA pretende ser a linguagem dele. A Universidade é onde o Flavio aprende, e exercícios próprios dela podem treinar a TEIA, sempre com a autorização dele.
+**Como se ligam:** o QUANTUM é o todo. A TEIA pretende ser a linguagem dele. A Universidade é o método pelo qual o Flavio e a TEIA aprendem. O Flavio quer aprender com o QUANTUM e junto com ele. Dado pessoal não vira treino sem a autorização dele.
 
 ## O que queremos alcançar
 
@@ -20,6 +20,16 @@ Decisão do Flavio em 27/12/2026: os nomes continuam **QUANTUM**, **TEIA** e **U
 2. **Texto, áudio e vídeo.** Transcrever uma pergunta, responder em voz e achar o trecho de um vídeo que sustenta uma resposta. Gravar outra pessoa exige o consentimento dela.
 3. **Automação à vista.** Mostrar o alvo, o efeito e o risco antes de agir, conferir o resultado e poder parar.
 4. **Melhorar com medida.** Testar cada mudança em separado, com casos novos e antigos, e voltar atrás se piorar. O modelo não aumenta o próprio acesso.
+
+## Como o QUANTUM deve ensinar
+
+Em 26/12/2026, em um teste do Flavio, o QUANTUM deu quatro atividades de uma vez, usou uma fórmula sem explicar os termos e pulou conhecimentos anteriores. O que queremos:
+
+- descobrir primeiro o que a pessoa já sabe;
+- fazer uma pergunta por vez e esperar a resposta;
+- começar por um exemplo do dia a dia, depois o conceito e só então a fórmula;
+- procurar a origem da dificuldade e adaptar a explicação;
+- informar o modelo que respondeu a partir do sistema, e não do que o modelo diz de si.
 
 ## Compromissos e como testar
 

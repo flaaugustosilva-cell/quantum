@@ -1,0 +1,18 @@
+rótulos conferem: True 236
+v116         66.9%  confere: True
+bayes        70.3%  confere: True
+embaralhado  27.5%  confere: True
+100          58.1%  confere: True
+200          66.5%  confere: True
+400          73.3%  confere: True
+regra        65.3%  confere: True
+v120         75.0%  confere: True
+responde 145 de 236; erra 17
+  perguntar  62 de 68
+  criar      39 de 46
+  trabalho   19 de 35
+  contar     22 de 34
+  mudar      17 de 27
+  seguir     18 de 26
+trocas: [(('trabalho', 'perguntar'), 13), (('mudar', 'criar'), 9), (('seguir', 'criar'), 5), (('contar', 'criar'), 4), (('criar', 'perguntar'), 3), (('contar', 'mudar'), 3)]
+portões: {'1_acerto': True, '2_diferencas': False, '3_nao_sei': True, '4_controle': True, '5_custo': True, '6_salvo_igual': True}

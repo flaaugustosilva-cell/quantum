@@ -4,7 +4,7 @@ O botão Falar da `janela.py` liga e desliga. Regras:
 
 - A fala vira texto NESTE computador (sherpa-onnx). O som não é gravado e não sai daqui: fica só na
   memória, até a frase virar texto.
-- O microfone só abre depois de um clique em Falar e só enquanto a janela pode ouvir. Com o QUANTUM trabalhando,
+- O microfone só abre depois de um clique em Falar (ou da chamada pela voz, `chamada_voz.py`) e só enquanto a janela pode ouvir. Com o QUANTUM trabalhando,
   uma pergunta esperando ou a janela minimizada, ele fecha.
 - A voz pede, nunca autoriza: o texto só entra como pedido novo (`Controlador.enviar`). Quem responde ao portão
   e às perguntas continua sendo o botão ou o teclado.
@@ -129,8 +129,8 @@ def destino(texto, modo_local, muda_nome=False):
 # Microfone e reconhecedor de verdade
 # ------------------------------------------------------------
 
-def _conferir_arquivos(pasta):
-    for nome, esperado in ARQUIVOS.items():
+def conferir_arquivos(pasta, arquivos=None):
+    for nome, esperado in (ARQUIVOS if arquivos is None else arquivos).items():
         try:
             with open(os.path.join(pasta, nome), "rb") as arquivo:
                 achado = hashlib.file_digest(arquivo, "sha256").hexdigest()
@@ -145,7 +145,7 @@ class Reconhecedor:
 
     def __init__(self, pasta=None):
         pasta = pasta or pasta_dos_modelos()
-        _conferir_arquivos(pasta)
+        conferir_arquivos(pasta)
         try:
             import sherpa_onnx
         except (ImportError, OSError):
@@ -230,8 +230,12 @@ class Ouvinte:
     """Ouve frase por frase até ser desligado. `avisar(ouvinte, tipo, texto)` é chamado do fio da escuta, com os tipos
     "estado", "frase" e "fim"."""
 
-    def __init__(self, avisar, criar_reconhecedor=Reconhecedor, criar_microfone=Microfone, relogio=time.monotonic):
+    def __init__(self, avisar, criar_reconhecedor=Reconhecedor, criar_microfone=Microfone, relogio=time.monotonic,
+                 microfone=None, silencio_s=SILENCIO_S):
+        """`microfone`: um que já está aberto (a chamada pela voz); passa a ser desta escuta, que o fecha."""
         self._avisar = avisar
+        self._microfone = microfone
+        self._silencio_s = silencio_s
         self._criar_reconhecedor = criar_reconhecedor
         self._criar_microfone = criar_microfone
         self._relogio = relogio
@@ -283,11 +287,12 @@ class Ouvinte:
     def _ouvir(self):
         """Devolve o motivo de ter parado, ou None se foi desligado."""
         self._mostrar("Preparando a voz…")
-        reconhecedor = self._criar_reconhecedor()
-        microfone = None
-        ultima_fala = self._relogio()
+        microfone = self._microfone
         inicio_pausa = None
         try:
+            reconhecedor = self._criar_reconhecedor()
+            ultima_fala = aberto_em = ultimo_som = self._relogio()
+            so_zeros = True
             while not self._parar.is_set():
                 agora = self._relogio()
                 if not self._pode.is_set():
@@ -297,7 +302,7 @@ class Ouvinte:
                         reconhecedor.esquecer()
                     if inicio_pausa is None:
                         inicio_pausa = agora
-                    if agora - inicio_pausa > SILENCIO_S:
+                    if agora - inicio_pausa > self._silencio_s:
                         return MSG_PAUSA
                     self._mostrar("Voz em pausa")
                     self._parar.wait(0.1)
@@ -307,7 +312,7 @@ class Ouvinte:
                     ultima_fala = agora
                 if agora - self._toque > SEM_TOQUE_S:
                     return MSG_SEM_TOQUE
-                if agora - ultima_fala > SILENCIO_S:
+                if agora - ultima_fala > self._silencio_s:
                     return MSG_SILENCIO
                 if microfone is None:
                     microfone = self._criar_microfone()

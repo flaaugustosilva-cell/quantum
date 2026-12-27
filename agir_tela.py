@@ -37,6 +37,9 @@ SEGUNDOS_CAPTURA = 5
 PAUSA_DESENHO_S = 0.3  # a janela acabou de vir à frente: tempo para o Windows terminar de desenhá-la
 SEGUNDOS_VOLTAR = 3
 MAX_TEXTO = 200
+# Nos programas novos do Windows 11, o menu aberto flutua numa janela própria, mas os itens dele são lidos na janela do programa
+# (medido no Bloco de Notas, 25/12/2026). Ler as duas contaria cada item duas vezes.
+CAMADA_DO_MENU = "Microsoft.UI.Content.PopupWindowSiteBridge"
 MAX_OBJETIVO = 300
 MAX_TITULO_ENVIADO = 120
 
@@ -399,6 +402,8 @@ class AgenteTela:
             elementos = self.elementos_conferidos(ident)
             titulo, todos = str(elementos[0]["nome"]), elementos[1:]
             for outra in self._entrada.janelas_abertas_por(ident) if abertas == "sim" else ():
+                if (self._entrada.programa_da_janela(outra) or {}).get("classe") == CAMADA_DO_MENU:
+                    continue
                 dono = self._entrada.programa_da_janela(outra)
                 if dono and (dono["programa"], int(dono["processo"])) == (self.janela["programa"], self.janela["processo"]):
                     todos = todos + self.elementos_conferidos(outra)[1:]

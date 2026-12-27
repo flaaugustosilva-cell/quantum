@@ -7,7 +7,8 @@ não põe gancho e não mexe na janela de outro programa.
 Por que não usar botões prontos do Windows (nem `tkinter`): um botão pronto pode ser "apertado" por uma mensagem de outro
 programa, sem mouse nenhum. Aqui os botões são só desenho, e cada clique é conferido, na hora em que sai da fila, com
 `GetCurrentInputMessageSource`, a função do Windows que diz de onde o clique veio:
-- "mao": mouse ou touchpad de verdade;
+- "mao": mouse ou touchpad de verdade. Exceção que o Windows não distingue: programa instalado com permissão especial de
+  acessibilidade (UIAccess: assinado e dentro de Arquivos de Programas, o que exige administrador), como o teclado virtual;
 - "toque": tela de toque ou caneta; não autoriza, porque há funções do Windows que simulam toque;
 - "programa": simulado (`SendInput`, `mouse_event`), como fazem o `agir` e os programas que controlam a tela;
 - "sistema" ou "desconhecida": o resto, inclusive mensagem forjada (`PostMessage`). Não autoriza.
@@ -22,6 +23,7 @@ _APARELHOS = (2, 16)                             # mouse e touchpad
 _LARGURA, _ALTURA, _LETRA = 760, 600, 15         # em 96 dpi
 _WM_PAINT, _WM_TIMER, _WM_COMMAND, _WM_SYSCOMMAND, _WM_NCLBUTTONDOWN = 0x0F, 0x113, 0x111, 0x112, 0xA1
 _WM_MOVE, _WM_DESCE, _WM_SOBE, _WM_DUPLO, _WM_RODA = 0x200, 0x201, 0x202, 0x203, 0x20A
+_ESPERA_GUARDAR = 7      # voltas do relógio da janela, de 0,1 s
 _FUNDO, _TEXTO, _BRANCO, _APAGADO = 0xFFFFFF, 0x382018, 0xFFFFFF, 0xC8C4C0      # 0xBBGGRR
 _CORES = {"autoriza": 0x3C6E1B, "recusa": 0x5A504A, "freio": 0x1E26B3, "comum": 0x8A4A2B}
 
@@ -60,6 +62,8 @@ class JanelaWindows:
         self._letra = (8, 16)
         self._suja = False
         self._roda = 0
+        self._guardar_em = None          # voltas que faltam para esconder de novo
+        self._guardar = False            # foi o pedido que trouxe a janela: depois da resposta, ela some
 
     # ------------------------------------------------------------------ abrir e fechar
     def abrir(self, titulo):
@@ -93,7 +97,10 @@ class JanelaWindows:
         self._letra = (-(-medida.cx // 20), medida.cy)
         if not user32.SetTimer(self._janela, 1, 100, None):
             raise ErroJanela("SetTimer")
-        user32.ShowWindow(self._janela, 5)
+        # Nasce escondida, fora até da barra de tarefas (pedido do Flavio de 26/12/2026: nenhuma janela separada). Traz a janela:
+        # um pedido (`chamar`) ou o atalho "QUANTUM Guardião" do menu Iniciar, que não depende do QUANTUM. Escondida, não autoriza:
+        # `descoberto` falha em todos os pontos.
+        user32.ShowWindow(self._janela, 0)
 
     def fechar(self):
         if self._janela is not None:
@@ -131,10 +138,11 @@ class JanelaWindows:
     def descoberto(self, pontos):
         """True se, em todos os pontos, a janela da frente é esta."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
+        canto = wintypes.POINT()
+        if not user32.ClientToScreen(self._janela, ctypes.byref(canto)):
+            return False
         for x, y in pontos:
-            ponto = wintypes.POINT(x, y)
-            user32.ClientToScreen(self._janela, ctypes.byref(ponto))
-            if user32.WindowFromPoint(ponto) != self._janela.value:
+            if user32.WindowFromPoint(wintypes.POINT(canto.x + x, canto.y + y)) != self._janela.value:
                 return False
         return True
 
@@ -157,25 +165,39 @@ class JanelaWindows:
     def chamar(self):
         """Pedido novo: a janela aparece por cima, sem tirar o teclado do programa em uso, e avisa com som."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
-        if user32.IsIconic(self._janela):
-            user32.ShowWindow(self._janela, 4)
+        # Outro pedido enquanto ela esperava para se esconder: fica na tela agora e ainda some depois.
+        minimizada = bool(user32.IsIconic(self._janela))
+        estava_na_tela = bool(user32.ShowWindow(self._janela, 4))              # mostra e restaura; devolve se já era visível
+        self._guardar = self._guardar or self._guardar_em is not None or minimizada or not estava_na_tela
+        self._guardar_em = None
         user32.SetWindowPos(self._janela, wintypes.HANDLE(-1), 0, 0, 0, 0, 0x13)
         user32.FlashWindow(self._janela, True)
         user32.MessageBeep(0x40)
 
     def soltar(self):
-        """Pedido respondido: deixa de ficar por cima dos outros programas."""
+        """Pedido respondido: deixa de ficar por cima dos outros programas e, se estava escondida ou minimizada, some."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
         user32.SetWindowPos(self._janela, wintypes.HANDLE(-2), 0, 0, 0, 0, 0x13)
+        if self._guardar:
+            self._guardar = False
+            # Um instante depois: o segundo clique de um clique duplo ainda cai aqui, não no programa de trás.
+            self._guardar_em = _ESPERA_GUARDAR
+
+    def esconder(self):
+        """O X da janela: ela some, e o guardião continua atendendo."""
+        ctypes, wintypes, user32, gdi32 = _bibliotecas()
+        self._guardar, self._guardar_em = False, None
+        user32.SetWindowPos(self._janela, wintypes.HANDLE(-2), 0, 0, 0, 0, 0x13)
+        user32.ShowWindow(self._janela, 0)
 
     # ------------------------------------------------------------------ mouse
     def esperar(self):
-        """Próximo acontecimento: (tipo, x, y, origem). Volta pelo menos a cada 0,1 s ("tique")."""
+        """Próximo acontecimento: (tipo, x, y, origem, há quantos segundos aconteceu). Volta pelo menos a cada 0,1 s ("tique")."""
         ctypes, wintypes, user32, gdi32 = _bibliotecas()
         msg = wintypes.MSG()
         while True:
             if user32.GetMessageW(ctypes.byref(msg), None, 0, 0) <= 0:
-                return "fechou", 0, 0, ""
+                return "fechou", 0, 0, "", 0.0
             tipo = msg.message
             if msg.hWnd != self._janela.value or tipo != _WM_MOVE:       # mover o mouse não pede nada
                 break
@@ -191,25 +213,35 @@ class JanelaWindows:
                     self._roda += _com_sinal(msg.wParam >> 16)
                     linhas = int(self._roda / 40)                         # 3 linhas por passo da roda
                     self._roda -= linhas * 40
-                    return "roda", 0, linhas, origem
+                    return "roda", 0, linhas, origem, 0.0
                 x, y = _com_sinal(msg.lParam), _com_sinal(msg.lParam >> 16)
-                return ("sobe" if tipo == _WM_SOBE else "desce"), x, y, origem
+                # O clique pode ter ficado na fila enquanto a janela estava ocupada: quem decide precisa saber a idade dele.
+                kernel32 = ctypes.WinDLL("kernel32")
+                idade = (kernel32.GetTickCount() - msg.time) & 0xFFFFFFFF
+                if idade >= 0x80000000:                                   # o relógio leu um instante antes do clique
+                    idade = 0
+                return ("sobe" if tipo == _WM_SOBE else "desce"), x, y, origem, idade / 1000
             if tipo == _WM_PAINT:
                 pintura = ctypes.create_string_buffer(72)                       # PAINTSTRUCT
                 user32.BeginPaint(self._janela, pintura)
                 user32.EndPaint(self._janela, pintura)
                 self._suja = True
-                return "tique", 0, 0, ""
+                return "tique", 0, 0, "", 0.0
             if tipo == _WM_TIMER:
-                return "tique", 0, 0, ""
+                if self._guardar_em is not None:
+                    self._guardar_em -= 1
+                    if self._guardar_em <= 0:
+                        self._guardar_em = None
+                        user32.ShowWindow(self._janela, 0)
+                return "tique", 0, 0, "", 0.0
             if (tipo == _WM_NCLBUTTONDOWN and msg.wParam == 20) or (tipo == _WM_COMMAND and msg.wParam & 0xFFFF == 2) \
                     or (tipo == _WM_SYSCOMMAND and msg.wParam & 0xFFF0 == 0xF060):
-                return "fechou", 0, 0, ""
+                return "esconder", 0, 0, "", 0.0             # o X, Alt+F4 e "Fechar janela" da barra de tarefas
         user32.DispatchMessageW(ctypes.byref(msg))
         if not user32.IsWindow(self._janela):
-            return "fechou", 0, 0, ""
+            return "fechou", 0, 0, "", 0.0
         self._suja = True                       # arrastar a janela pode ter apagado o desenho
-        return "tique", 0, 0, ""
+        return "tique", 0, 0, "", 0.0
 
     # ------------------------------------------------------------------ desenho
     def desenhar(self, desenho, pronto):
@@ -247,9 +279,10 @@ class JanelaWindows:
             for botao, retangulo in desenho.botoes:
                 caixa = wintypes.RECT(*retangulo)
                 ligado = pronto or not botao.so_mao
-                pintar(caixa, _CORES[botao.tipo] if ligado else _APAGADO)
+                certo = bool(pintar(caixa, _CORES[botao.tipo] if ligado else _APAGADO)) and certo
                 gdi32.SetTextColor(folha, _BRANCO if ligado else _TEXTO)
-                user32.DrawTextW(folha, botao.rotulo, -1, ctypes.byref(caixa), 0x825)
+                # Botão sem a legenda à vista não autoriza (`certo` falso trava os que autorizam).
+                certo = bool(user32.DrawTextW(folha, botao.rotulo, -1, ctypes.byref(caixa), 0x825)) and certo
             return bool(gdi32.BitBlt(dc, 0, 0, largura, altura, folha, 0, 0, 0x00CC0020)), certo
         finally:
             gdi32.SelectObject(folha, fonte_antiga)

@@ -1,0 +1,114 @@
+sistema	Quanto espaço ainda tem no meu disco?
+sistema	Meu computador tá com a memória cheia?
+sistema	Dá pra ver como está o computador?
+sistema	Verifica o disco e a memória do PC
+sistema	O processador tá trabalhando demais?
+sistema	Me fala do estado do meu computador
+status	Quero o seu status, por favor
+status	Qual o modelo que você tá usando?
+status	Mostra em que modelo você tá
+status	Seu status tá normal?
+status	Fala qual modelo de IA tá ativo
+status	Status, Quantum
+versao	Em que versão você está agora?
+versao	Me diz qual é a versão instalada
+versao	A versão do Quantum é qual mesmo?
+versao	Quero conferir a versão do programa
+versao	Você foi atualizado? Qual é a versão?
+versao	Vê a versão pra mim
+ajuda	Que comandos eu consigo usar aqui?
+ajuda	Mostra todos os comandos do Quantum
+ajuda	Me ajuda, quais comandos tem?
+ajuda	O que você faz? Mostra os comandos
+ajuda	Lista de comandos, por favor
+ajuda	Não sei usar, me fala os comandos
+seguranca	Olha a segurança do meu Windows
+seguranca	Meu Windows tem alguma falha de proteção?
+seguranca	O firewall do computador tá funcionando?
+seguranca	Verifica o antivírus e o firewall
+seguranca	Tô protegido? Vê a segurança do Windows
+seguranca	Quero saber se o antivírus tá ativo
+auditar codigo	Verifica se tem erro no seu código
+auditar codigo	Faz auditoria no seu código, por favor
+auditar codigo	Dá pra você auditar seu próprio código?
+auditar codigo	Manda uma auditoria do código aí
+auditar codigo	Olha o seu código e audita
+auditar codigo	Queria uma auditoria do código do Quantum
+propor melhorias	Que melhorias dá pra fazer em você?
+propor melhorias	Propõe melhorias no seu funcionamento
+propor melhorias	Me mostra propostas de melhorias
+propor melhorias	Queria sugestões de melhorias pro Quantum
+propor melhorias	O que precisa melhorar em você?
+propor melhorias	Inventa umas melhorias pra você mesmo
+fatos	Que fatos você lembra de mim?
+fatos	O que tá guardado sobre mim aí?
+fatos	Você sabe o que sobre mim?
+fatos	Me mostra o que você sabe sobre mim
+fatos	Quero ver meus fatos guardados
+fatos	Mostra tudo que você lembra sobre mim
+provedores	Quais provedores estão ligados agora?
+provedores	Quero ver quais provedores existem
+provedores	Me diz os provedores disponíveis
+provedores	Que serviços de IA você pode usar?
+provedores	Tem algum provedor funcionando?
+provedores	Mostra a lista dos provedores
+audio	O som do notebook parou
+audio	Verifica por que tô sem áudio
+audio	Meu computador não faz som nenhum
+audio	Quero um diagnóstico do som
+audio	Checa o áudio pra mim, por favor
+audio	O áudio do computador tá com problema
+pesquisar emprego de motorista	Pesquisa na internet emprego de motorista pra mim
+pesquisar ração para gato	Vê aí na internet sobre ração para gato
+pesquisar resultado do vestibular	Procura rapidinho na internet resultado do vestibular
+pesquisar aluguel em Santos	Busca na web sobre aluguel em Santos, por favor
+pesquisar cadeira de escritório	Cara, pesquisa na internet sobre cadeira de escritório
+pesquisar show em Belo Horizonte	Quero que você procure na internet sobre show em Belo Horizonte
+wikipedia Machado de Assis	Vê Machado de Assis na Wikipédia
+wikipedia lobo-guará	Procura na Wikipédia sobre lobo-guará, por favor
+wikipedia Conceição Evaristo	O que tem na Wikipédia sobre Conceição Evaristo?
+wikipedia ciclo da água	Busca ciclo da água na Wikipédia aí
+wikipedia Guerra do Paraguai	Me mostra a Wikipédia sobre Guerra do Paraguai
+wikipedia ilusão de óptica	Quero saber o que a Wikipédia diz sobre ilusão de óptica
+artigos memória de curto prazo	Busca artigos científicos sobre memória de curto prazo
+artigos vacina da gripe	Me vê uns artigos sobre vacina da gripe
+artigos queimadas	Procura artigos sobre queimadas, tá?
+artigos jogos educativos	Tem como achar artigos sobre jogos educativos?
+artigos percepção visual	Quero ler uns artigos sobre percepção visual
+artigos lixo espacial	Acha logo artigos científicos sobre lixo espacial
+cve CVE-2021-26855	Que falha é a CVE-2021-26855?
+cve CVE-2017-5638	Procura a CVE-2017-5638 pra mim
+cve CVE-2024-21413	Me fala sobre a falha CVE-2024-21413
+cve CVE-2018-13379	CVE-2018-13379, o que é isso?
+cve CVE-2022-30190	Dá uma olhada na vulnerabilidade CVE-2022-30190
+cve CVE-2019-19781	Quero detalhes da falha CVE-2019-19781
+ler https://texto.exemplo.org/1	Lê esse texto pra mim https://texto.exemplo.org/1
+ler https://www.exemplo.org/contos	Abre a página https://www.exemplo.org/contos e lê aí
+ler https://lei.exemplo.org/art5	Faz a leitura desse link https://lei.exemplo.org/art5
+ler https://saude.exemplo.org/dor	Lê o site https://saude.exemplo.org/dor por favor
+ler https://curso.exemplo.org/m2	Quero ouvir o que diz https://curso.exemplo.org/m2, lê pra mim
+ler https://carta.exemplo.org/x	Lê logo a página https://carta.exemplo.org/x
+checar link https://banco.exemplo.net/cartao	Esse link aí é seguro? https://banco.exemplo.net/cartao
+checar link https://correio.exemplo.net/taxa	Verifica esse link https://correio.exemplo.net/taxa, acho que é golpe
+checar link https://sms.exemplo.net/a1	Posso confiar no link https://sms.exemplo.net/a1?
+checar link https://imposto.exemplo.net/ir	Vê pra mim se esse link é seguro https://imposto.exemplo.net/ir
+checar link https://oferta.exemplo.net/pc	Checa o link https://oferta.exemplo.net/pc por favor
+checar link https://grupo.exemplo.net/zap	Esse link é perigoso? https://grupo.exemplo.net/zap
+conferir arquivo comprovante.pdf	Verifica o arquivo comprovante.pdf aí
+conferir arquivo app.exe	O arquivo app.exe é confiável?
+conferir arquivo relatorio.docx	Olha pra mim se o arquivo relatorio.docx é seguro
+conferir arquivo fotos2.zip	Baixei o arquivo fotos2.zip, é seguro?
+conferir arquivo convite.pdf	Checa esse arquivo convite.pdf por favor
+conferir arquivo notas.xlsx	Será que o arquivo notas.xlsx tem vírus?
+criar nota telefone do encanador	Cria uma nota chamada telefone do encanador aí
+criar nota sonhos	Faz uma nota com o nome sonhos, tá?
+criar nota horário do ônibus	Cria rapidinho uma nota chamada horário do ônibus
+criar nota perguntas para o médico	Abre uma nota com o nome perguntas para o médico
+criar nota gastos do carro	Olha, cria uma nota chamada gastos do carro
+criar nota receitas da vó	Quero uma nota com o nome receitas da vó
+buscar experiencia memória cheia	Busca nas experiências sobre memória cheia
+buscar experiencia instalação do Windows	Vê logo nas experiências sobre instalação do Windows
+buscar experiencia rede sem fio	Procura nas minhas experiências sobre rede sem fio, por favor
+buscar experiencia mouse travando	Já tivemos mouse travando? Busca nas experiências
+buscar experiencia erro de permissão	Mostra as experiências com erro de permissão
+buscar experiencia câmera	Tem alguma experiência sobre câmera?

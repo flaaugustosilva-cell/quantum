@@ -119,6 +119,7 @@
 
   async function sincronizar({ silencioso = false } = {}) {
     if (emCurso) return emCurso;
+    if (N && N.atrasada && N.atrasada()) return { estado: 'parada' }; // outra janela é a que vale
     emCurso = (async () => {
       const meta = lerMeta();
       if (!meta.ativa) return { estado: 'sem_conta' };
@@ -234,6 +235,10 @@
   }
   async function clique(acao) {
     try {
+      if (N && N.atrasada && N.atrasada()) {
+        if (acao === 'anotei') codigoMostrar = '';
+        return avisar('Esta janela está desatualizada. Recarregue o App para mexer na conta.', true);
+      }
       if (acao === 'criar') { const c = novoCodigo(); await ativar(c); codigoMostrar = c; estadoTela.msg = ''; desenhar(); }
       else if (acao === 'anotei') { codigoMostrar = ''; desenhar(); await sincronizar(); }
       else if (acao === 'entrar') { entrando = true; estadoTela.msg = ''; desenhar(); }

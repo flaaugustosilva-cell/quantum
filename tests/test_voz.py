@@ -10,6 +10,7 @@ import time
 import unittest
 from pathlib import Path
 
+import chamada_voz
 import janela
 import main
 import voz
@@ -230,7 +231,7 @@ class TestArquivosDoModelo(unittest.TestCase):
             original = voz.ARQUIVOS
             voz.ARQUIVOS = {"a": hashlib.sha256(b"x").hexdigest()}
             try:
-                self.assertIsNone(voz._conferir_arquivos(pasta))
+                self.assertIsNone(voz.conferir_arquivos(pasta))
             finally:
                 voz.ARQUIVOS = original
 
@@ -239,7 +240,7 @@ class TestArquivosDoModelo(unittest.TestCase):
         self.assertTrue(bruto.startswith(b"\xef\xbb\xbf"))  # sem isso o PowerShell 5.1 troca os acentos
         texto = bruto.decode("utf-8-sig")
         pares = re.findall(r"Nome = '([^']+)'; Hash = '([0-9a-f]{64})'", texto)
-        self.assertEqual(dict(pares), voz.ARQUIVOS)
+        self.assertEqual(dict(pares), {**voz.ARQUIVOS, **chamada_voz.ARQUIVOS})
         self.assertNotIn("http://", texto)
         self.assertIn("--require-hashes", texto)
 
@@ -247,7 +248,7 @@ class TestArquivosDoModelo(unittest.TestCase):
         linhas = [l for l in (RAIZ / "requirements-voz.txt").read_text(encoding="utf-8").splitlines()
                   if l and not l.startswith("#")]
         doc = (RAIZ / "docs" / "dependencias.md").read_text(encoding="utf-8")
-        self.assertEqual(len(linhas), 3)
+        self.assertEqual(len(linhas), 5)
         for linha in linhas:
             nome, versao = re.fullmatch(r"([\w-]+)==([\d.]+) --hash=sha256:[0-9a-f]{64}", linha).groups()
             self.assertIn(f"| {nome} | {versao} |", doc)
@@ -327,8 +328,9 @@ class OuvinteFalso:
     ultimo = None
     preso = False
 
-    def __init__(self, avisar):
+    def __init__(self, avisar, microfone=None, silencio_s=None):
         self.avisar, self.ligado, self.pode, self.toques = avisar, False, None, 0
+        self.microfone, self.silencio_s = microfone, silencio_s
         OuvinteFalso.ultimo = self
 
     def ligar(self):

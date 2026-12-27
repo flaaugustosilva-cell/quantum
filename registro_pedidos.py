@@ -1,0 +1,173 @@
+"""Pedidos do Flavio guardados no PC para treinar a TEIA (só depois de `teia guardar ligado`).
+
+É o único registro do QUANTUM com texto livre, então as regras são estreitas:
+- nasce DESLIGADO; a escolha fica gravada no próprio arquivo e o QUANTUM avisa ao abrir;
+- só entra o que o Flavio digitou, nunca resposta, fonte, histórico ou erro;
+- fica de fora a frase com o nome salvo do Flavio, contato, número longo, sinal de senha ou chave,
+  assunto sensível, nota ou biblioteca. É um filtro por padrões: nome de outra pessoa pode passar;
+- fica em `dados/`, fora do Git; nada é enviado, e nenhum modelo lê este arquivo;
+- limites de 2 MiB por arquivo e 300 letras por frase; `teia pedidos apagar tudo` apaga.
+
+Formato (o mesmo do app do celular): um JSON por linha,
+{"v": 1, "quando": "2026-12-23T15:04-03:00", "origem": "texto", "texto": "...", "entendido": "..."}.
+A linha sem "texto" e com "guardar" diz se o registro está ligado (vale a última).
+"""
+
+import datetime
+import json
+import os
+import re
+
+from caminhos_dados import ancorar, caminho_dados, garantir_pasta
+from experiencias import mascarar_texto
+from limpeza_texto import limpar_linha
+from modo_automatico import contem_dados_sensiveis, contem_identificadores_ou_contatos
+from privacidade import (
+    contem_dado_pessoal_nuvem,
+    motivo_bloqueio_consulta_externa,
+    pergunta_se_apresenta,
+    sem_acentos_minusculo,
+)
+
+
+# O nome segue o padrão `quantum_casos*`, já coberto pelo .gitignore e pela R3 da auditoria.
+ARQUIVO_PEDIDOS = caminho_dados("quantum_casos_pedidos.jsonl")
+LIMITE_ARQUIVO_BYTES = 2 * 1024 * 1024
+MAX_TEXTO = 300
+MAX_ENTENDIDO = 40
+
+GRAVADO = "gravado"
+LIMITE = "limite"
+DESLIGADO = "desligado"
+FORA = "fora"
+FALHOU = "falhou"
+
+_PALAVRAS_DE_SEGREDO = re.compile(
+    r"\b(?:senhas?|password|token|pin|cvv|cpf|cnpj|rg|cartao|pix|secret|chaves?|api key|cvc|otp)\b"
+    # "Código" com cara de segredo, mesmo curto ou sem número: de acesso, do banco, por SMS, de uso único...
+    r"|\bcodigos?\b(?:\s+[a-z]+){0,2}\s+(?:acesso|autenticacao|banco|celular|cofre|confirmacao|e-?mail|entrada|login|"
+    r"porta|portao|alarme|seguranca|sms|uso unico|verificacao|whatsapp|wifi|wi-fi)\b"
+    r"|\bcodigos?\b\s*[:=]|\bcodigos?\b[^\d\n]{0,40}\d(?:[\s.-]?\d){2}|\d(?:[\s.-]?\d){2}[^\d\n]{0,25}\bcodigos?\b"
+)
+# Vida pessoal, e o que tem lugar próprio (notas e biblioteca nunca entram aqui).
+_ASSUNTO_PESSOAL = re.compile(
+    r"\b(?:rua|avenida|moro|endereco|gravida|medic[oa]|hospital|remedio|salario|dividas?|"
+    r"notas?|anotac\w*|anot[aeo]\w*|biblioteca)\b"
+)
+# Seis algarismos ou mais, mesmo separados por ponto, traço, barra, parêntese ou espaço.
+_NUMERO_LONGO = re.compile(r"\d(?:[\s.\-/()]*\d){5,}")
+# Letras e números misturados numa palavra comprida: cara de chave ou código.
+_CARA_DE_CHAVE = re.compile(r"(?=[\w\-]*\d)(?=[\w\-]*[A-Za-z])[\w\-]{12,}")
+
+
+def _palavra_solta_com_numero(texto):
+    """Uma palavra só, com letra e número: pode ser uma senha digitada por engano."""
+    palavra = texto.strip()
+    return (len(palavra.split()) == 1 and any(c.isdigit() for c in palavra)
+            and any(c.isalpha() for c in palavra))
+
+
+def pode_guardar(texto, fatos):
+    """True só para uma frase comum, sem sinal de dado pessoal ou segredo."""
+    if not isinstance(texto, str) or not 2 <= len(texto.strip()) <= MAX_TEXTO:
+        return False
+    if not texto.strip().isprintable():
+        return False
+    return not (
+        contem_dado_pessoal_nuvem(fatos, texto)
+        or pergunta_se_apresenta(texto)
+        or motivo_bloqueio_consulta_externa(fatos, texto) is not None
+        or contem_dados_sensiveis(texto)
+        or contem_identificadores_ou_contatos(texto)
+        or mascarar_texto(texto) != texto
+        or _PALAVRAS_DE_SEGREDO.search(sem_acentos_minusculo(texto))
+        or _ASSUNTO_PESSOAL.search(sem_acentos_minusculo(texto))
+        or _palavra_solta_com_numero(texto)
+        or _NUMERO_LONGO.search(texto)
+        or _CARA_DE_CHAVE.search(texto)
+    )
+
+
+def _agora():
+    return datetime.datetime.now().astimezone().isoformat(timespec="minutes")
+
+
+def _gravar(registros, apagar=False):
+    """Única função que escreve: acrescenta linhas ou, com `apagar`, recomeça o arquivo.
+
+    O limite vale para frases; a escolha de ligar ou desligar sempre cabe."""
+    destino = ancorar(ARQUIVO_PEDIDOS)
+    dados = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in registros)
+    try:
+        garantir_pasta(destino)
+        tamanho = os.path.getsize(destino) if os.path.exists(destino) else 0
+        tem_frase = any("texto" in r for r in registros)
+        if not apagar and tem_frase and tamanho + len(dados.encode("utf-8")) > LIMITE_ARQUIVO_BYTES:
+            return LIMITE
+        if tamanho and not apagar:
+            with open(destino, "rb") as leitura:
+                leitura.seek(-1, os.SEEK_END)
+                if leitura.read(1) != b"\n":  # linha cortada por queda de energia: não gruda nela
+                    dados = "\n" + dados
+        with open(destino, "w" if apagar else "a", encoding="utf-8", newline="\n") as saida:
+            saida.write(dados)
+        return GRAVADO
+    except (OSError, UnicodeError):
+        return FALHOU
+
+
+def _linhas():
+    """Lê o arquivo; linha estragada é ignorada."""
+    try:
+        with open(ancorar(ARQUIVO_PEDIDOS), "rb") as entrada:
+            tamanho = entrada.seek(0, os.SEEK_END)
+            entrada.seek(max(0, tamanho - 2 * LIMITE_ARQUIVO_BYTES))  # sempre o fim do arquivo
+            texto = entrada.read().decode("utf-8", errors="replace")
+    except OSError:
+        return []
+    saida = []
+    for linha in texto.split("\n"):
+        try:
+            registro = json.loads(linha)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(registro, dict):
+            saida.append(registro)
+    return saida
+
+
+def esta_ligado():
+    """A última escolha gravada; sem escolha ou sem arquivo, desligado."""
+    for registro in reversed(_linhas()):
+        if "texto" not in registro and isinstance(registro.get("guardar"), bool):
+            return registro["guardar"]
+    return False
+
+
+def ligar(ligado):
+    return _gravar([{"v": 1, "quando": _agora(), "guardar": bool(ligado)}])
+
+
+def guardar(texto, entendido, fatos):
+    """Guarda uma frase digitada. `entendido` é o comando que o QUANTUM reconheceu, ou ''.
+
+    A escolha é lida no arquivo a cada frase: outra janela do QUANTUM pode ter desligado depois que esta abriu."""
+    if not esta_ligado():
+        return DESLIGADO
+    if not pode_guardar(texto, fatos):
+        return FORA
+    registro = {"v": 1, "quando": _agora(), "origem": "texto", "texto": texto.strip()}
+    if entendido:
+        registro["entendido"] = str(entendido)[:MAX_ENTENDIDO]
+    return _gravar([registro])
+
+
+def pedidos():
+    """As frases guardadas, limpas para a tela."""
+    return [limpar_linha(r["texto"], MAX_TEXTO) for r in _linhas() if isinstance(r.get("texto"), str)]
+
+
+def apagar_tudo(ligado):
+    """Apaga todas as frases e grava só a escolha de guardar ou não. Nunca religa: só fica ligado se
+    esta sessão (`ligado`) e o arquivo disserem que está."""
+    return _gravar([{"v": 1, "quando": _agora(), "guardar": bool(ligado) and esta_ligado()}], apagar=True)

@@ -81,12 +81,15 @@
   function validarRegistro(chave, v) {
     const e = [], objDe = (o, nome, f) => { if (o === undefined) return; if (!ehObj(o)) { e.push(nome + ' deveria ser um objeto'); return; } if (f) for (const [k, x] of Object.entries(o)) f(k, x); };
     const lista = (o, nome) => { if (o !== undefined && !Array.isArray(o)) e.push(nome + ' deveria ser uma lista'); };
+    // Nível e data são curtos e fixos: com sinal de HTML, a cópia foi adulterada. (A tela também mostra os dois como texto.)
+    const semMarca = x => x === undefined || x === null || (typeof x === 'string' && x.length <= 40 && !/[<>&"'`]/.test(x));
     if (!ehObj(v)) return ['o registro não é um objeto'];
     if (chave === 'up_universidade_v1') {
       if (v.esquema !== undefined && !(Number.isInteger(v.esquema) && v.esquema >= 1)) e.push('esquema inválido');
       objDe(v.srs, 'srs', (k, x) => { if (!ehObj(x)) e.push('cartão ' + k + ' inválido'); });
       objDe(v.un, 'un', (k, u) => { if (!ehObj(u)) { e.push('unidade ' + k + ' inválida'); return; }
-        objDe(u.aval, 'avaliações de ' + k, (o, h) => { if (!Array.isArray(h)) e.push('histórico de ' + k + '/' + o + ' deveria ser uma lista'); });
+        objDe(u.aval, 'avaliações de ' + k, (o, h) => { if (!Array.isArray(h)) e.push('histórico de ' + k + '/' + o + ' deveria ser uma lista');
+          else if (h.some(x => ehObj(x) && !(semMarca(x.nivel) && semMarca(x.data)))) e.push('avaliação de ' + k + '/' + o + ' com nível ou data inválidos'); });
         lista(u.revisoes, 'revisões de ' + k); });
       objDe(v.contrib, 'contrib', (k, l) => { if (!Array.isArray(l)) e.push('contribuições de ' + k + ' deveriam ser uma lista'); });
       objDe(v.mapas, 'mapas', (k, l) => { if (!Array.isArray(l)) e.push('mapa ' + k + ' deveria ser uma lista'); });
@@ -114,7 +117,7 @@
     } else if (chave === 'up_libras_v1') {
       objDe(v.sinais, 'sinais', (k, x) => { if (!ehObj(x)) e.push('sinal ' + k + ' inválido'); });
     } else if (chave === 'up_recomendacoes_v1') {
-      objDe(v.marcas, 'marcas', (k, x) => { if (typeof x !== 'string') e.push('marca ' + k + ' inválida'); });
+      objDe(v.marcas, 'marcas', (k, x) => { if (!['', 'quero', 'vendo', 'feito'].includes(x)) e.push('marca ' + k + ' inválida'); });
     } else if (chave === CHAVE_CONFLITOS) {
       if (!Array.isArray(v.itens)) e.push('itens deveria ser uma lista');
     }

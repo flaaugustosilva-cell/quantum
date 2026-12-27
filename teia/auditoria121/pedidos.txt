@@ -1,0 +1,76 @@
+sistema	Quanta memória RAM sobrou aqui no computador?
+sistema	Meu computador tá lento, vê como está a memória e o disco
+sistema	O disco do notebook está cheio?
+sistema	Me mostra como está o computador agora
+status	Qual modelo de IA você está usando nesse momento?
+status	Me fala o seu status atual
+status	Você está usando qual modelo hoje?
+status	Status do Quantum, por favor
+versao	Em que versão o Quantum está?
+versao	Qual versão do QUANTUM eu tenho instalada?
+versao	Me diz a sua versão atual
+versao	A versão instalada é a mais nova?
+ajuda	Quais comandos eu posso digitar?
+ajuda	Me mostra a lista de comandos
+ajuda	Não lembro os comandos, me ajuda
+ajuda	O que você consegue fazer, quais são os comandos?
+seguranca	O antivírus do meu Windows está ligado?
+seguranca	Verifica se o firewall está ativo
+seguranca	Meu Windows está seguro?
+seguranca	Como está a segurança do Windows?
+auditar codigo	Faz uma auditoria no seu próprio código
+auditar codigo	Quero auditar o código do Quantum
+auditar codigo	Audita seu código e me fala se tem problema
+auditar codigo	Passa uma auditoria no código agora
+propor melhorias	Que melhorias você propõe para o Quantum?
+propor melhorias	Propõe melhorias para você mesmo
+propor melhorias	Quais melhorias dá para fazer em você?
+propor melhorias	Sugere melhorias no Quantum
+fatos	O que você já sabe sobre mim?
+fatos	Quais fatos você guardou de mim até agora?
+fatos	Me mostra os fatos que você tem guardado
+fatos	O que você lembra sobre mim?
+provedores	Quais provedores de IA estão disponíveis?
+provedores	Lista os provedores que você usa
+provedores	Quais serviços de IA você tem conectado?
+provedores	Me mostra os provedores disponíveis agora
+audio	O som do computador não funciona, faz um diagnóstico
+audio	Verifica o áudio do meu computador
+audio	Meu áudio parou de funcionar, vê o que é
+audio	Estou sem som no computador
+pesquisar energia escura	Pesquisa na internet sobre energia escura
+pesquisar concurso para professor	Procura na internet sobre concurso para professor
+pesquisar baterias de sódio	Quero que você pesquise na internet sobre baterias de sódio
+pesquisar painel solar	Faz uma pesquisa na web sobre painel solar
+wikipedia Marie Curie	Procura na Wikipédia sobre Marie Curie
+wikipedia Lise Meitner	O que a Wikipédia diz sobre Lise Meitner?
+wikipedia efeito estufa	Abre na Wikipédia o verbete sobre efeito estufa
+wikipedia tabela periódica	Busca tabela periódica na Wikipédia
+artigos ensino de ciências	Procura artigos científicos sobre ensino de ciências
+artigos matéria escura	Me acha uns artigos sobre matéria escura
+artigos aprendizagem ativa	Preciso de artigos sobre aprendizagem ativa
+artigos gravidade quântica	Quero ler artigos científicos sobre gravidade quântica
+cve CVE-2023-4863	O que é a falha CVE-2023-4863?
+cve CVE-2021-44228	Consulta a vulnerabilidade CVE-2021-44228 para mim
+cve CVE-2024-3094	Me explica a CVE-2024-3094
+cve CVE-2022-30190	Essa falha CVE-2022-30190 é grave?
+ler https://www.exemplo.org/aula1	Lê esse link pra mim https://www.exemplo.org/aula1
+ler https://www.exemplo.org/texto	Abre a página https://www.exemplo.org/texto e lê
+ler https://revista.exemplo.org/a5	Faz a leitura do link https://revista.exemplo.org/a5
+ler https://portal.exemplo.org/n9	Quero que você leia https://portal.exemplo.org/n9
+checar link https://promo.exemplo.net/ganhe	Esse link é seguro? https://promo.exemplo.net/ganhe
+checar link https://banco.exemplo.net/entrar	Verifica se o link https://banco.exemplo.net/entrar é golpe
+checar link https://loja.exemplo.net/oferta	Posso abrir esse link? https://loja.exemplo.net/oferta
+checar link https://curto.exemplo.net/x1	Checa se é confiável o link https://curto.exemplo.net/x1
+conferir arquivo boleto.pdf	Confere o arquivo boleto.pdf que eu baixei
+conferir arquivo instalador.exe	O arquivo instalador.exe é seguro?
+conferir arquivo prova.docx	Verifica se o arquivo prova.docx tem vírus
+conferir arquivo fotos.zip	Dá uma conferida no arquivo fotos.zip
+criar nota lista de compras	Cria uma nota chamada lista de compras
+criar nota ideias de aula	Faz uma nota nova com o nome ideias de aula
+criar nota remédios	Abre uma nota chamada remédios
+criar nota plano de treino	Quero criar uma nota plano de treino
+buscar experiencia tela azul	Já tive problema com tela azul antes? Procura nas experiências
+buscar experiencia impressora	Busca nas minhas experiências sobre impressora
+buscar experiencia instalação do Python	Procura nas experiências anteriores instalação do Python
+buscar experiencia backup	O que a gente já fez sobre backup? Busca nas experiências

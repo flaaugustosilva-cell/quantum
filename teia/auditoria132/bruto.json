@@ -1,0 +1,47 @@
+{
+ "faquad": {
+  "perguntas": 359,
+  "texto_simples": 325,
+  "texto_v132": 336,
+  "simples": 274,
+  "v132": 303,
+  "so_v132": 33,
+  "so_simples": 4,
+  "segura": 306,
+  "segura_certa": 277,
+  "sem_texto_calou": 330
+ },
+ "pira": {
+  "perguntas": 178,
+  "texto_simples": 150,
+  "texto_v132": 157,
+  "simples": 150,
+  "v132": 157,
+  "so_v132": 9,
+  "so_simples": 2,
+  "sem_texto_calou": 172,
+  "segura": 115,
+  "segura_certa": 114
+ },
+ "squad-pt": {
+  "perguntas": 1000,
+  "texto_simples": 731,
+  "texto_v132": 769,
+  "simples": 541,
+  "v132": 622,
+  "so_v132": 103,
+  "so_simples": 22,
+  "sem_texto_calou": 949,
+  "segura": 532,
+  "segura_certa": 439
+ },
+ "portoes": {
+  "1 squad: 5 pontos acima da regra simples": true,
+  "2 faquad: nao perde da regra simples": true,
+  "3 quando responde com seguranca, 80% certas": true,
+  "4 cala em 80% sem o texto certo": true,
+  "5 ate 2 MB e 100 ms": true
+ },
+ "margem_squad": 2.2,
+ "bytes": 233747
+}

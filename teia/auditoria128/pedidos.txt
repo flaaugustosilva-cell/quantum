@@ -1,0 +1,114 @@
+sistema	Vê aí quanta memória o PC tá gastando
+sistema	O disco do computador tá quase cheio?
+sistema	Como o meu computador tá agora?
+sistema	Mostra o uso de memória e de disco
+sistema	Quero saber se sobra memória no computador
+sistema	Olha a situação do computador pra mim
+status	Me mostra o status aí
+status	Qual modelo de linguagem você tá usando agora?
+status	Quantum, me passa seu status
+status	Você usa qual modelo?
+status	Dá o seu status completo
+status	Em qual modelo você tá rodando?
+versao	Qual é a sua versão atual?
+versao	Diz a versão do Quantum
+versao	Que versão do Quantum eu tenho?
+versao	Tô com qual versão instalada?
+versao	Vê qual é a versão aí
+versao	Me mostra o número da versão
+ajuda	Mostra os comandos aí
+ajuda	Quais são os comandos que você aceita?
+ajuda	Me explica quais comandos existem
+ajuda	Que comandos eu posso usar?
+ajuda	Quero ver todos os comandos
+ajuda	Ajuda, não sei os comandos
+seguranca	Vê a segurança do Windows aí
+seguranca	O firewall tá ativo?
+seguranca	Meu PC tem antivírus ligado?
+seguranca	O Windows está com a proteção em dia?
+seguranca	Olha se o antivírus tá ligado
+seguranca	Quero conferir a segurança do Windows
+auditar codigo	Audita seu próprio código agora
+auditar codigo	Faz uma auditoria completa do seu código
+auditar codigo	Você pode auditar o seu código?
+auditar codigo	Confere se o seu código tem problema
+auditar codigo	Quero auditar o seu código
+auditar codigo	Passa um pente-fino no seu código
+propor melhorias	Quais melhorias você propõe?
+propor melhorias	Propõe uma melhoria pra você
+propor melhorias	Me fala que melhorias dá pra fazer no Quantum
+propor melhorias	Sugere aí umas melhorias
+propor melhorias	Você tem melhorias pra sugerir?
+propor melhorias	Quero propostas de melhorias suas
+fatos	Quais fatos você sabe sobre mim?
+fatos	Mostra os fatos que você tem de mim
+fatos	O que você guardou sobre mim até agora?
+fatos	Me fala o que você sabe sobre mim
+fatos	Lista aí o que você lembra de mim
+fatos	Tem algum fato meu guardado?
+provedores	Quais são os provedores disponíveis?
+provedores	Mostra os provedores aí
+provedores	Lista os serviços de IA disponíveis
+provedores	Quais provedores dá pra usar agora?
+provedores	Quero saber que provedores você tem
+provedores	Vê quais provedores estão ligados
+audio	O computador ficou sem som
+audio	Meu som não funciona
+audio	Vê o áudio do computador pra mim
+audio	Não tô ouvindo nada no PC
+audio	Tem problema no áudio do computador?
+audio	Faz aí um diagnóstico do áudio
+pesquisar dólar hoje no Paraguai	Pesquisa na internet sobre dólar hoje no Paraguai
+pesquisar pousada em Ubatuba	Procura logo na internet pousada em Ubatuba
+pesquisar tinta para parede	Busca aí na internet tinta para parede
+pesquisar feira de ciências	Pesquisa pra mim na internet sobre feira de ciências
+pesquisar notebook usado	Olha, procura notebook usado na internet
+pesquisar trilhas na Chapada	Faz uma pesquisa na internet sobre trilhas na Chapada, beleza?
+wikipedia Cora Coralina	Procura Cora Coralina na Wikipédia pra mim
+wikipedia Aleijadinho	Vê o que a Wikipédia diz sobre Aleijadinho
+wikipedia mata atlântica	Quero ler sobre mata atlântica na Wikipédia
+wikipedia Dandara	Busca agora na Wikipédia sobre Dandara
+wikipedia eletricidade estática	Tem alguma coisa na Wikipédia sobre eletricidade estática?
+wikipedia Lima Barreto	Abre aí a Wikipédia sobre Lima Barreto
+artigos asma infantil	Procura logo uns artigos sobre asma infantil
+artigos energia das marés	Busca pra mim artigos científicos sobre energia das marés
+artigos formigas	Tem uns artigos aí sobre formigas?
+artigos leitura na infância	Quero artigos sobre leitura na infância, por favor
+artigos buracos de minhoca	Acha artigos sobre buracos de minhoca agora
+artigos poluição do ar	Escuta, procura artigos sobre poluição do ar
+cve CVE-2021-40444	Consulta a falha CVE-2021-40444 pra mim
+cve CVE-2019-11510	O que é a CVE-2019-11510?
+cve CVE-2022-41040	Me explica a falha CVE-2022-41040 aí
+cve CVE-2020-0601	Vê a vulnerabilidade CVE-2020-0601
+cve CVE-2015-1635	Essa CVE-2015-1635 ainda é perigosa?
+cve CVE-2023-34362	Fala da vulnerabilidade CVE-2023-34362
+ler https://noticia.exemplo.org/z1	Lê essa notícia https://noticia.exemplo.org/z1
+ler https://www.exemplo.org/regras	Lê a página https://www.exemplo.org/regras agora
+ler https://poema.exemplo.org/7	Abre esse link e lê pra mim https://poema.exemplo.org/7
+ler https://manual.exemplo.org/tv	Preciso que leia o link https://manual.exemplo.org/tv
+ler https://historia.exemplo.org/a	Lê aí https://historia.exemplo.org/a
+ler https://jogo.exemplo.org/regra2	Você consegue ler a página https://jogo.exemplo.org/regra2?
+checar link https://pix.exemplo.net/ganhou	Esse link é confiável? https://pix.exemplo.net/ganhou
+checar link https://cupom.exemplo.net/9	Checa logo esse link https://cupom.exemplo.net/9
+checar link https://banco.exemplo.net/senha	Vê aí se o link https://banco.exemplo.net/senha é golpe
+checar link https://foto.exemplo.net/voce	É seguro clicar no link https://foto.exemplo.net/voce?
+checar link https://curso.exemplo.net/free	Confere esse link pra mim https://curso.exemplo.net/free
+checar link https://loja.exemplo.net/tenis	Será que esse link é falso? https://loja.exemplo.net/tenis
+conferir arquivo holerite.pdf	Confere aí o arquivo holerite.pdf
+conferir arquivo instalar.exe	O arquivo instalar.exe é perigoso?
+conferir arquivo trabalho.docx	Verifica se o arquivo trabalho.docx é seguro
+conferir arquivo videos.zip	Posso confiar no arquivo videos.zip?
+conferir arquivo multa3.pdf	Olha o arquivo multa3.pdf antes de eu abrir
+conferir arquivo tabela.xlsx	Checa logo o arquivo tabela.xlsx pra mim
+criar nota farmácia	Cria logo uma nota chamada farmácia
+criar nota lista de convidados	Faz aí uma nota chamada lista de convidados
+criar nota medidas do quarto	Cria uma nota com o nome medidas do quarto, por favor
+criar nota frases do dia	Abre pra mim uma nota chamada frases do dia
+criar nota conta de luz	Escuta, cria a nota conta de luz
+criar nota planos para 2027	Quero uma nota nova chamada planos para 2027
+buscar experiencia teclado	Procura logo nas experiências sobre teclado
+buscar experiencia monitor piscando	Busca aí nas experiências sobre monitor piscando
+buscar experiencia driver de vídeo	Tem experiências sobre driver de vídeo? Vê pra mim
+buscar experiencia VPN	Já mexi com VPN? Procura nas experiências
+buscar experiencia impressora sem tinta	Busca minhas experiências sobre impressora sem tinta agora
+buscar experiencia cópia de segurança	Vê nas experiências anteriores sobre cópia de segurança

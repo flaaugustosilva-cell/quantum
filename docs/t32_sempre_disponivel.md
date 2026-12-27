@@ -81,7 +81,7 @@ inteira está na lista de parada: o Flavio aprova o conjunto com um "sim" (§13)
 
 **Recomendado:**
 - `pythonw.exe janela.py --sempre` abre a mesma janela da T30 fase 2 (aprovações na janela de autorização), mas
-  **minimizada** (botão na barra de tarefas). `python janela.py` e `python janela.py --terminal` não mudam.
+  **minimizada** (botão na barra de tarefas; com `--visivel`, desde 26/12/2026, na tela). `python janela.py` e `python janela.py --terminal` não mudam.
   `--sempre --terminal` é recusado (sem console não há terminal para responder).
 - **Minimizada, não invisível.** O botão na barra de tarefas mostra que o QUANTUM está ligado e é sempre um jeito de
   chamá-lo. Uma janela escondida de vez (`withdraw`) deixaria um processo invisível, que só sairia pelo Gerenciador
@@ -215,7 +215,7 @@ escutando e "veio de localhost" era tratado como confiança. Sem serviço, não 
 ### D9 — Tela limpa depois de 60 min parada
 
 **Recomendado:** quando o Flavio chama a janela (ela volta de minimizada) e a última mensagem foi há **60 min ou mais**,
-a área de conversa é limpa e mostra a linha fixa "Conversa anterior escondida (60 min parada). Modo atual: <modo>.".
+a área de conversa é limpa e mostra a linha fixa "Escondi a conversa anterior, porque fiquei 60 min sem uso. Modo atual: <modo>.".
 Só a **tela**: memória, fatos e auditoria não mudam.
 
 *Por quê:* quem passar pelo computador destravado e apertar a tecla não vê a conversa de ontem. *Limite:* comandos como
@@ -275,7 +275,7 @@ notificações do Windows, acesso de outro computador, iniciar o Ollama. Cada um
 (login no Windows)       → nada abre; aparece o botão "QUANTUM" na barra de tarefas
 (clique no botão, ou Ctrl+Alt+U)
 ┌ QUANTUM v1.50.0 ─────────────────────────────────────────┐
-│ Conversa anterior escondida (60 min parada). Modo atual: │
+│ Escondi a conversa anterior, porque fiquei 60 min sem uso. Modo atual: │
 │ local.                                                    │
 │ ↩ Voltei ao modo local (60 min parado).                   │   ← só se o modo era outro, na 1ª mensagem
 │ Você: qual a velocidade da luz?                           │

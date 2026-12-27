@@ -7,6 +7,7 @@ freio; nada criado em modo local vai a uma nuvem. A lógica roda sem abrir
 janela; o teste com o Tk de verdade é pulado se não houver tela.
 """
 
+import gc
 import ast
 import contextlib
 import io
@@ -515,6 +516,7 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
                 registro["erro"] = repr(erro)
                 w.raiz.destroy()
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar)
         self.assertIsNone(registro["erro"])
         return registro
@@ -561,8 +563,8 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
         self.assertEqual(registro["botao_logo_depois"], "disabled")
         self.assertIn("Você: <script>alert(1)</script><b>x</b>", registro["tela1"])
         self.assertIn("eco: <script>alert(1)</script><b>x</b>", registro["tela1"])
-        self.assertEqual(registro["tags"], ("sel",))  # nada virou formatação
-        self.assertIn("não foi enviado", registro["tela2"])
+        self.assertEqual(registro["tags"], ("sel", "voce"))  # só a cor do "Você:"; o HTML não virou formatação
+        self.assertIn("Não enviei: o texto tem mais de uma linha", registro["tela2"])
         self.assertNotIn("eco: linha1", registro["tela2"])
         self.assertEqual(registro["campo_manteve"], "linha1\nlinha2")
 
@@ -588,7 +590,7 @@ class TestJanelaTkDeVerdade(unittest.TestCase):
             esperar_ate(lambda: str(w.enviar["state"]) == "normal", comeca)
 
         registro = self.rodar(roteiro, criar_nucleo=NucleoTravado)
-        self.assertIn("Feche de novo para sair mesmo assim", registro["tela"])
+        self.assertIn("Para sair mesmo assim, feche de novo", registro["tela"])
         self.assertTrue(registro["ainda_aberta"])
 
 

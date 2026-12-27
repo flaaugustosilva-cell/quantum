@@ -57,6 +57,11 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   gravação no destino fixo); os pontos `_gravar_evento_rota`, `_corrigir_rota` e
   `_interpretar_comando_corrigir_rota` no `main.py`, o campo `caso_id` de `Memory.adicionar`, a permissão
   estreita da R4 em `auditoria_codigo.py` e esta seção também seguem a revisão independente;
+- `registro_pedidos.py` e `tests/test_registro_pedidos.py` (texto digitado, para o treino da TEIA: opção do Flavio, filtro e
+  destino fixo); os pontos `_guardar_pedido_teia` e `_comando_pedidos_teia` no `main.py` também seguem a revisão independente;
+- `papeis_conversa.py` e `tests/test_item16_papeis.py` (tarefa 16: o que do chat local vai em "system" e o que vai nos turnos; pôr texto do
+  usuário, do histórico ou de fora em "system" é enfraquecer a proteção); `OLLAMA_MODELOS_COM_PAPEIS` e `OllamaProvider._mensagens` no
+  `ai_engine.py` seguem a mesma regra de revisão;
 - `registro_medidas.py` e `tests/test_registro_medidas.py` (medidas de tempo: esquema fechado só de números e
   gravação no destino fixo); `Nucleo._gravar_medida` e a chamada dela no `main.py`, a permissão estreita da R4
   em `auditoria_codigo.py` e esta seção também seguem a revisão independente;
@@ -91,7 +96,11 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `registro_notas` do portão e a tradução de erro no `_comando_desfazer`) seguem a mesma regra de revisão. Ampliar a pasta, o
   tamanho, a origem do texto ou o que o `desfazer` apaga é ampliar o que o QUANTUM pode alterar;
 - `janela.py` e `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py` (T30 fase 2: a janela passou a ser uma fonte de aprovação; a janela de autorização, os identificadores, o prazo, o Parar e o fechar, o roteamento e a prova de que o `autorizacao.py` não mudou). Os trechos do `main.py` que a ligam (`ler_confirmacao_portao` e o `escrever=` do portão, escolhido por `getattr(canal, "escrever_aprovacao", None)` no `Nucleo.__init__`) seguem a mesma regra de revisão. Ampliar o que o campo de conversa pode responder, tirar o prazo ou criar um botão que aprova é enfraquecer o portão;
-- `voz.py` e `tests/test_voz.py`, `requirements-voz.txt` e `ferramentas/instalar-voz.ps1` (comando de voz do PC: quando o microfone abre, o que a frase falada pode fazer e de onde vêm os arquivos). Os trechos do `janela.py` que a ligam (`falar`, `calar`, `ao_ouvir`, `tratar_frase`, `cuidar_da_voz`, `pode_ouvir` e `Controlador.modo_local`) seguem a mesma regra de revisão. Deixar a voz responder a uma pergunta ou ao portão, gravar o som, mandá-lo para fora do PC ou abrir o microfone sem o clique em Falar é enfraquecer o portão ou a privacidade;
+- `voz.py` e `tests/test_voz.py`, `requirements-voz.txt` e `ferramentas/instalar-voz.ps1` (comando de voz do PC: quando o microfone abre, o que a frase falada pode fazer e de onde vêm os arquivos). Os trechos do `janela.py` que a ligam (`falar`, `calar`, `ao_ouvir`, `tratar_frase`, `cuidar_da_voz`, `pode_ouvir` e `Controlador.modo_local`) seguem a mesma regra de revisão. Deixar a voz responder a uma pergunta ou ao portão, gravar o som, mandá-lo para fora do PC ou abrir o microfone sem o clique em Falar ou em Chamar pela voz é enfraquecer o portão ou a privacidade;
+- `chamada_voz.py`, `chamada_voz.json` e `tests/test_chamada_voz.py` (chamar pela voz com a janela fechada). Os trechos do `janela.py` que a ligam (`ligar_chamada`, `desligar_chamada`, `pode_esperar`, `mostrar_placa`, `ao_vigiar`, `ao_ouvir_chamada`, `aparecer`) seguem a mesma regra de revisão. Ligar a espera sem o clique, esconder a placa com o microfone aberto, tratar a chamada como prova de quem falou ou aceitar mais de um pedido por chamada é enfraquecer o portão ou a privacidade;
+- `botoes_janela.py` e `tests/test_botoes_janela.py` (menu e respostas por botão da janela: que comandos um clique roda, quais pedem um segundo clique e a que perguntas da conversa um botão responde; dar botão a uma pergunta do portão é enfraquecer o portão);
+- `abrir_estudar.py` e `tests/test_abrir_estudar.py` (a única exceção de abrir algo fora do QUANTUM: o endereço fixo do botão Estudar).
+- `visual_janela.py` e `tests/test_visual_janela.py` (cores e botões da janela, inclusive a de autorização: texto ilegível esconderia um pedido).
 - `sugestao_frase.py` e `tests/test_c4_sugestao_frase.py` (C4: o prompt fixo, as listas `PERMITIDOS` e `PROIBIDOS` de comandos e as regras V1 a V8 que barram a sugestão do modelo; o trecho do `main.py` que liga `melhorar frase` (`pedido_sugestao`) segue a mesma regra de revisão: é ali que o texto digitado ou a sugestão poderiam ser desviados para a memória, o planejador, os registros ou a nuvem, ou que a sugestão poderia ser executada);
 - `triagem_link.py` e `tests/test_t31_triagem_link.py`, `tests/test_t31_triagem_golden.py` (T31: as regras fixas de alerta de link
   e a tabela golden de 30 links perigosos e 15 legítimos, fixada antes do código). Os trechos do `main.py` que a ligam
@@ -121,7 +130,10 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   auditoria de marco nº 2);
 - o guardião: `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py`, todo `.py` de `guardiao/`, os `tests/test_022*.py`,
   `tests/test_024_delegacao.py`, `tests/test_aviso_guardiao.py`, `tests/test_021_porta_acao.py` e os scripts que criam, abrem e desfazem a conta
-  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/desfazer-conta-guardiao.ps1`);
+  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/abrir-guardiao.ps1`, `ferramentas/desfazer-conta-guardiao.ps1`);
+- a autorização pelo celular (22i): `celular_guardiao.py`, `ferramentas/cadastrar_celular.py`, `ferramentas/cadastrar-celular-guardiao.ps1` e
+  `ponte/worker.js` na rota `/v1/guardiao`. Aceitar resposta sem assinatura conferida, aumentar a validade, guardar a chave que assina fora do
+  cofre do celular ou deixar o agente gravar `celular.json` é enfraquecer o portão;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:

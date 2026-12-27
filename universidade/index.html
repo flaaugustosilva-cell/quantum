@@ -426,6 +426,9 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
     .tl-grande { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px; background:rgb(var(--fffffff,255 255 255)); border:2px solid rgb(var(--le2e8f0,226 232 240)); border-radius:18px; }
     .tl-grande span { font-size: 34px; font-weight: 700; color:rgb(var(--t0f172a,15 23 42)); line-height: 1.2; text-align: center; } .tl-grande small { font-size: 15px; color:rgb(var(--t566479,86 100 121)); }
     .tl-conhecer { display: grid; gap: 10px; }
+    .tl-regra { font-size: 17px; line-height: 1.5; color:rgb(var(--t334155,51 65 85)); } .tl-regra b { color:rgb(var(--t0f172a,15 23 42)); }
+    .tl-tons { width: 100%; border-collapse:collapse; background:rgb(var(--fffffff,255 255 255)); border:2px solid rgb(var(--le2e8f0,226 232 240)); font-size: 16px; color:rgb(var(--t334155,51 65 85)); }
+    .tl-tons th { text-align: left; font-size: 14px; color:rgb(var(--t566479,86 100 121)); } .tl-tons th, .tl-tons td { padding: 8px 10px; border-bottom:1px solid rgb(var(--le2e8f0,226 232 240)); overflow-wrap: anywhere; } .tl-tons b { color:rgb(var(--t0f172a,15 23 42)); }
     .tl-nova { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background:rgb(var(--fffffff,255 255 255)); border:2px solid rgb(var(--le2e8f0,226 232 240)); border-radius:18px; }
     .tl-nova > div { min-width: 0; overflow-wrap: anywhere; } .tl-nova b { display: block; font-size: 22px; color:rgb(var(--t0f172a,15 23 42)); line-height: 1.25; } .tl-nova small { display: block; font-size: 15px; color:rgb(var(--t566479,86 100 121)); } .tl-nova span { font-size: 16px; color:rgb(var(--t334155,51 65 85)); }
     .tl-sons { display: flex; gap: 10px; justify-content: center; }
@@ -751,10 +754,10 @@ body.up-licao #main-content {overflow-x:clip}
 
   <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
 
-  <script src="app/nucleo.js?v=3449f0b3db"></script>
+  <script src="app/nucleo.js?v=d8caf6cf95"></script>
   <script src="app/migracoes.js?v=07a3bd7c68"></script>
   <script src="conteudo/ids-legado.js?v=afddb28fa6"></script>
-  <script src="app/backup.js?v=fc4876e7d2"></script>
+  <script src="app/backup.js?v=64c70030f5"></script>
   <script src="conteudo/curriculo.js?v=f984b2b100"></script>
   <script src="conteudo/documentos.js?v=c89356377a"></script>
   <script src="conteudo/situacao.js?v=3ba0d2c8de"></script>
@@ -995,6 +998,7 @@ body.up-licao #main-content {overflow-x:clip}
       if (!(state.voiceRate >= 0.5 && state.voiceRate <= 1.5)) state.voiceRate = 1;
       if (state.activeLessonId !== 'all' && !LESSONS.some(l => l.id === state.activeLessonId)) state.activeLessonId = 'aula-001';
       state.skillsCount = Object.assign({ vocab: 0, listen: 0, speak: 0, write: 0 }, state.skillsCount || {});
+      state.xp = Number(state.xp) || 0; for (const k in state.skillsCount) state.skillsCount[k] = Number(state.skillsCount[k]) || 0; // cópia adulterada não vira página
       state.newByDay = state.newByDay || { date: '', en: 0, zh: 0 };
     }
 
@@ -2307,17 +2311,17 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="conteudo/recomendacoes.js?v=ee8f685d26"></script>
   <script src="app/pronuncia.js?v=dc80e31739"></script>
   <script src="app/escrita.js?v=589f89a2c0"></script>
-  <script src="app/trilha.js?v=d241624457"></script>
-  <script src="app/revisar.js?v=ebc9f2c2e1"></script>
-  <script src="app/recomendacoes.js?v=a53d75138e"></script>
-  <script src="app/libras.js?v=b9c8057dec"></script>
+  <script src="app/trilha.js?v=f3b52d8f67"></script>
+  <script src="app/revisar.js?v=55a29a8063"></script>
+  <script src="app/recomendacoes.js?v=91528e9f9a"></script>
+  <script src="app/libras.js?v=f88653d7b1"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
-  <script src="app/percurso.js?v=ec25bc4d03"></script>
-  <script src="app/conta.js?v=8e9b04923c"></script>
-  <script src="app/universidade.js?v=71a4a102b9"></script>
+  <script src="app/percurso.js?v=a832dd28d0"></script>
+  <script src="app/conta.js?v=65cec31377"></script>
+  <script src="app/universidade.js?v=cd9ab80d9d"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/acesso.js?v=5af1c94e89"></script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>
-  <script src="app/consulta.js?v=84747611a8"></script>
+  <script src="app/consulta.js?v=5eb477cf1f"></script>
 </body>
 </html>

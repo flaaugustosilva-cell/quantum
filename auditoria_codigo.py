@@ -108,6 +108,7 @@ GRAVACAO_PERMITIDA = {
     "registro_casos.py": frozenset({"registrar_evento"}),  # metadados de casos em dados/ (acréscimo)
     "registro_rotas.py": frozenset({"registrar_evento"}),  # rótulos de rota C1 (acréscimo)
     "registro_medidas.py": frozenset({"registrar_medida"}),  # só números de tempo e tokens (acréscimo)
+    "registro_pedidos.py": frozenset({"_gravar"}),  # frases digitadas, para a TEIA; só se o Flavio ligar
     "web_search.py": None,         # última resposta bruta da Tavily em dados/
     "notas.py": frozenset({"_criar_exclusivo", "_apagar_se_igual"}),  # T29: criar/apagar nota em notas/
     "caminhos_dados.py": None,     # só cria a pasta dados/
@@ -611,6 +612,8 @@ def _achados_de_uso(nos, apelidos, modulo_proibido, proibido_no_modulo, nomes_so
             modulo = _modulo_de(no.value, apelidos)
             if modulo is not None and proibido_no_modulo(modulo, no.attr):
                 achados.add((no.lineno, f"usa {modulo}.{no.attr}"))
+            elif modulo is None and no.attr == "startfile" and proibido_no_modulo("os", "startfile"):
+                achados.add((no.lineno, "usa startfile por outro nome"))     # abrir_estudar.os.startfile(...)
         elif isinstance(no, ast.Subscript):
             nome, alvo = _texto_constante(no.slice), no.value
             if (
@@ -676,7 +679,12 @@ _CTYPES_FUNCOES_ENTRADA = frozenset({
 _CTYPES_FUNCOES_PROCESSO = frozenset({"OpenProcess", "QueryFullProcessImageNameW", "CloseHandle"})
 # Etapa 1 da tela (24/12/2026): `botoes_tela.py` só LÊ os nomes dos botões. As funções da mesma biblioteca que apertam,
 # escrevem ou mudam o foco (`InvokePattern_Invoke`, `ValuePattern_SetValue`, `UiaSetFocus`...) ficam fora de propósito.
-_CTYPES_FUNCOES_NOMES = frozenset({"UiaNodeFromHandle", "UiaFind", "UiaNodeFromFocus", "UiaNodeRelease"})
+# 25/12/2026: saber se HÁ texto selecionado no campo em foco (digitar por cima apagaria). `TextRange_GetText`, que leria o texto, fica fora.
+_CTYPES_FUNCOES_NOMES = frozenset({
+    "UiaNodeFromHandle", "UiaFind", "UiaNodeFromFocus", "UiaNodeRelease",
+    "UiaHUiaNodeFromVariant", "UiaGetPatternProvider", "TextPattern_GetSelection", "UiaHTextRangeFromVariant", "TextRange_CompareEndpoints",
+    "UiaTextRangeRelease", "UiaPatternRelease",
+})
 _CTYPES_FUNCOES_TABELA = frozenset({
     "SafeArrayGetDim", "SafeArrayGetUBound", "SafeArrayGetElement", "SafeArrayDestroy", "VariantClear", "SysFreeString",
 })
@@ -700,7 +708,8 @@ _CTYPES_PERMITIDO = {
     "entrada_tela.py": {"user32": _CTYPES_FUNCOES_ENTRADA, "kernel32": _CTYPES_FUNCOES_PROCESSO},
     "botoes_tela.py": {"uiautomationcore": _CTYPES_FUNCOES_NOMES, "oleaut32": _CTYPES_FUNCOES_TABELA,
                        "kernel32": frozenset({"lstrcpynW"})},
-    "guardiao/janela_windows.py": {"user32": _CTYPES_FUNCOES_JANELA, "gdi32": _CTYPES_FUNCOES_DESENHO},
+    "guardiao/janela_windows.py": {"user32": _CTYPES_FUNCOES_JANELA, "gdi32": _CTYPES_FUNCOES_DESENHO,
+                                   "kernel32": frozenset({"GetTickCount"})},     # a idade de um clique que ficou na fila
 }
 # `addressof` só dá o endereço de um buffer nosso; ler um endereço qualquer (`string_at`, `from_address`) segue proibido.
 _CTYPES_LE_ENDERECO = frozenset({"from_address", "from_buffer", "from_buffer_copy", "from_param", "in_dll"})
@@ -708,6 +717,28 @@ _CTYPES_ATRIBUTOS_EXTRAS = {"botoes_tela.py": frozenset({"addressof"})}
 _CTYPES_ATRIBUTOS = frozenset({"WinDLL", "byref", "c_void_p", "create_string_buffer", "create_unicode_buffer",
                                "sizeof"})
 _WINTYPES_ATRIBUTOS = frozenset({"DWORD", "HANDLE", "LPWSTR", "BOOL", "ULONG", "RECT", "POINT", "MSG", "SIZE"})
+
+
+# Exceção FECHADA (26/12/2026; sim do Flavio ao botão "Estudar"): `os.startfile` só em `abrir_estudar.py`, que precisa
+# ser exatamente isto (fora o texto de abertura): um endereço fixo, sem argumento e sem mais nada no arquivo.
+_ABRIR_ESTUDAR = """
+import os
+def abrir():
+    \"\"\"True se o Windows aceitou abrir o endereço.\"\"\"
+    try:
+        os.startfile("https://flaaugustosilva-cell.github.io/universidade-pessoal-app/")
+        return True
+    except (AttributeError, OSError):
+        return False
+"""
+
+
+def _so_abre_o_estudar(texto):
+    """True só se o código do arquivo é o de `_ABRIR_ESTUDAR`, sem uma vírgula a mais."""
+    arvore = _arvore(texto)
+    if ast.get_docstring(arvore) is not None:
+        arvore.body = arvore.body[1:]
+    return ast.dump(arvore) == ast.dump(_arvore(_ABRIR_ESTUDAR))
 
 
 def _so_ctypes_estreito(texto, memoria, relativo):
@@ -1558,6 +1589,8 @@ def auditar(raiz=None):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa multiprocessing"]
                     if relativo in _CTYPES_PERMITIDO and _so_ctypes_estreito(texto, memoria_da_arvore, relativo):
                         achados_r1 = [a for a in achados_r1 if a[1] != "importa ctypes"]
+                    if relativo == "abrir_estudar.py" and _so_abre_o_estudar(texto):
+                        achados_r1 = [a for a in achados_r1 if a[1] != "usa os.startfile"]
                     if _eh_da_teia(relativo):
                         if achados_r1:
                             teia["arquivos"].append(_limpo(relativo))

@@ -41,6 +41,9 @@ NOME_GUARDIAO = "guardiao-v0"
 RESULTADOS_GUARDADOS = 200     # resultados por id lembrados (para `consultar`); os ids nunca são esquecidos
 AUTENTICACOES_PENDENTES = 4    # apertos de mão ao mesmo tempo; acima disso a conexão é fechada
 TEMPO_AUTENTICACAO_S = 5.0     # para autenticar e para mandar o `ola`
+TEMPO_AVISO_FREIO_S = 0.5      # quanto o freio e o fechamento esperam um agente que não lê o canal
+TEMPO_PARADA_S = 2.0           # quanto `parar` espera os fios terminarem de gravar
+PASSO_ESPERA_S = 0.1           # de quanto em quanto tempo uma leitura parada confere se o guardião está fechando
 RECUSAS_AUDITADAS = 20         # linhas de autenticação recusada por início (depois, só a contagem no fim)
 
 
@@ -86,20 +89,40 @@ class _Conexao:
         self.fechada = False
 
     def fechar(self):
-        with self.envio:
+        # Um envio preso (agente que não lê) não pode impedir o fechamento: fechar é o que o solta.
+        presa = self.envio.acquire(timeout=TEMPO_AVISO_FREIO_S)
+        try:
             if not self.fechada:
                 self.fechada = True
                 try:
                     self.bruta.close()
                 except Exception:
                     pass
+        finally:
+            if presa:
+                self.envio.release()
+
+
+def _esperar_dados(bruta, parando, segundos=None):
+    """True quando há o que ler; False se o prazo acabou ou o guardião está fechando.
+
+    A leitura fica em passos curtos para o próprio fio dela sair na parada: ninguém fecha o canal por baixo dele."""
+    fim = None if segundos is None else time.monotonic() + segundos
+    while not parando.is_set():
+        resta = PASSO_ESPERA_S if fim is None else min(PASSO_ESPERA_S, fim - time.monotonic())
+        if resta <= 0:
+            return False
+        if bruta.poll(resta):
+            return True
+    return False
 
 
 class _Prazo:
     """Embrulho da conexão só para o aperto de mão: leitura com prazo total. Só bytes (nada de recv/send)."""
 
-    def __init__(self, bruta, segundos):
+    def __init__(self, bruta, segundos, parando):
         self._bruta = bruta
+        self._parando = parando
         self._fim = time.monotonic() + segundos
 
     def send_bytes(self, dados):
@@ -107,7 +130,7 @@ class _Prazo:
 
     def recv_bytes(self, maximo):
         resta = self._fim - time.monotonic()
-        if resta <= 0 or not self._bruta.poll(resta):
+        if resta <= 0 or not _esperar_dados(self._bruta, self._parando, resta):
             raise TimeoutError("aperto de mão demorou demais")
         return self._bruta.recv_bytes(maximo)
 
@@ -139,6 +162,12 @@ class Guardiao:
         self._desfazer = desfazer
         self._recibos = recibos
         self._ao_frear = ao_frear
+        self._ao_agente = None                  # 22i: (conexão, id, corpo) que espera o fio do celular
+        self._fio_celular = None
+        self._tem_envio = threading.Event()
+        self.ao_celular = None                  # 22i: `celular.Celular.receber`, quando há celular cadastrado
+        self.ao_mostrar = None                  # 22l: `botoes.TerminalBotoes.mostrar`
+        self.ao_alertar = lambda: None          # traz a janela escondida, para um aviso importante ser visto
         self._avisar = avisar or (lambda texto: None)
         self._tempo = tempo_autenticacao
         # 1) O pipe primeiro: se já houver um guardião neste endereço, falha aqui sem tocar em nada dele.
@@ -163,8 +192,11 @@ class Guardiao:
             self._recusas = 0
             self.sem_desfecho = []
             self._fio = None
+            self._fios = set()                      # conexões, execuções e celular: `parar` espera todos
             self.auditoria.registrar("guardiao_inicio", {"versao": P.VERSAO, "pid": os.getpid()})
             self._recuperar()
+            # Aviso que o Flavio precisa ver ao abrir (a janela nasce escondida).
+            self.atencao = bool(self.auditoria.avisos or self.sem_desfecho or (sid_cliente is not None and not self.protegido))
             self._chave = secrets.token_bytes(A.TAMANHO_CHAVE)
             # A chave só é gravada depois da auditoria aberta: sem auditoria, o guardião não atende.
             A.gravar_chave(pasta, self._chave)
@@ -187,26 +219,57 @@ class Guardiao:
         self._fio.start()
         return self
 
-    def parar(self):
-        self._parando.set()
+    def _novo_fio(self, nome, alvo, *args):
+        """Começa um fio que `parar` vai esperar. Depois que a parada começa, nenhum fio novo nasce."""
         with self._trava:
-            ativa = self._ativa
+            self._novo_fio_com_trava(nome, alvo, *args)
+
+    def _novo_fio_com_trava(self, nome, alvo, *args):
+        if self._parando.is_set():
+            raise RuntimeError("o guardião está fechando")
+        self._fios = {f for f in self._fios if f.is_alive()}
+        fio = threading.Thread(target=alvo, args=args, name=nome, daemon=True)
+        fio.start()
+        self._fios.add(fio)
+
+    @staticmethod
+    def _esperar_fios(fios, segundos):
+        fim = time.monotonic() + segundos
+        for fio in fios:
+            fio.join(max(0, fim - time.monotonic()))
+        return [f for f in fios if f.is_alive()]
+
+    def parar(self):
+        """Fecha e espera os fios terminarem de gravar. True se tudo terminou; só então `guardiao_fim` é gravado.
+
+        False: algo passou do prazo, por exemplo uma ação já começada. `parar` não a corta, mas o fim do programa pode
+        cortar: quem chama avisa o Flavio, e a próxima abertura mostra o desfecho desconhecido (3.7)."""
+        with self._trava:
+            self._parando.set()
             if self._em_curso:
                 self._em_curso[1].set()
-        if ativa is not None:
-            ativa.fechar()
+            ativa, fios = self._ativa, list(self._fios)
+        self._tem_envio.set()
         # Desbloqueia um accept() parado com uma conexão vazia (fechar o socket nem sempre o acorda).
         if self._fio is not None and self._fio.is_alive():
             try:
                 connection.Client(self.endereco, family=self.familia).close()
             except Exception:
                 pass
-            self._fio.join(timeout=2)
+            self._fio.join(timeout=TEMPO_PARADA_S)
+        vivos = self._esperar_fios(fios, TEMPO_PARADA_S)
+        if vivos and ativa is not None:
+            ativa.fechar()                          # solta um envio preso (agente que não lê); no Linux não solta: devolve False
+            vivos = self._esperar_fios(vivos, TEMPO_AVISO_FREIO_S)
+        if vivos:
+            # O endereço fica ocupado até este processo sair: um segundo guardião escreveria na mesma auditoria ao mesmo tempo.
+            return False
         try:
             self._listener.close()
         except OSError:
             pass
         self._registrar("guardiao_fim", {"recusas_de_autenticacao": self._recusas})
+        return True
 
     def _registrar(self, tipo, dados=None):
         try:
@@ -227,14 +290,19 @@ class Guardiao:
                 self._ao_frear()
             except Exception:
                 pass
-        if primeira:
-            self._registrar("freio", {"origem": origem})   # o freio vale mesmo se a auditoria falhar
+        aviso = None
         if origem != "agente":
-            # 02.2e: freio dado no guardião (terminal) vale também na porta do agente: avisa a conexão ativa.
+            # 02.2e: freio dado no guardião (terminal) vale também na porta do agente: avisa a conexão ativa. Antes da
+            # auditoria (disco lento não atrasa a parada) e num fio à parte (agente que não lê o canal não prende a janela).
             with self._trava:
                 ativa = self._ativa
             if ativa is not None:
-                self._enviar(ativa, "erro", id=None, erro="freio_acionado")
+                aviso = threading.Thread(target=self._enviar, args=(ativa, "erro"), kwargs={"id": None, "erro": "freio_acionado"},
+                                         name="guardiao-freio", daemon=True)
+                aviso.start()
+                aviso.join(TEMPO_AVISO_FREIO_S)
+        if primeira:
+            self._registrar("freio", {"origem": origem})   # o freio vale mesmo se a auditoria falhar
 
     # ------------------------------------------------------------------ conexões
     def _aceitar(self):
@@ -253,7 +321,7 @@ class Guardiao:
                 bruta.close()
                 continue
             try:
-                threading.Thread(target=self._atender, args=(bruta,), name="guardiao-conexao", daemon=True).start()
+                self._novo_fio("guardiao-conexao", self._atender, bruta)
             except Exception:
                 self._pendentes.release()
                 bruta.close()
@@ -261,12 +329,14 @@ class Guardiao:
     def _autenticar(self, bruta):
         # Quem não responde a tempo é desligado: não segura a vaga para sempre (cada leitura espera no máximo
         # o que sobra do prazo; `poll` funciona igual no pipe do Windows e no socket).
-        prazo = _Prazo(bruta, self._tempo)
+        prazo = _Prazo(bruta, self._tempo, self._parando)
         try:
             connection.deliver_challenge(prazo, self._chave)
             connection.answer_challenge(prazo, self._chave)
             return True
         except Exception:
+            if self._parando.is_set():
+                return False                        # foi o guardião que fechou, não uma recusa
             self._recusas += 1
             if self._recusas <= RECUSAS_AUDITADAS:
                 self._registrar("autenticacao_recusada")
@@ -317,8 +387,13 @@ class Guardiao:
     def _receber(self, con, tempo=None):
         """Uma mensagem validada, ou None se a conexão acabou, demorou ou a mensagem é inválida (auditado)."""
         try:
-            if tempo is not None and not con.bruta.poll(tempo):
-                self._registrar("ola_ausente")
+            try:
+                chegou = _esperar_dados(con.bruta, self._parando, tempo)
+            except (OSError, EOFError):
+                chegou = True                       # canal caído: a leitura abaixo diz como (fim normal ou erro)
+            if not chegou:
+                if not self._parando.is_set():
+                    self._registrar("ola_ausente")
                 return None
             dados = con.bruta.recv_bytes(P.MAX_MENSAGEM)
         except EOFError:
@@ -361,6 +436,50 @@ class Guardiao:
             if not self._tratar(con, msg):
                 return
 
+    def enviar_ao_celular(self, corpo):
+        """22i: entrega ao agente o pedido que ele leva ao celular (None = retirado). O guardião não tem rede."""
+        with self._trava:
+            ativa, em_curso = self._ativa, self._em_curso
+            if ativa is None or em_curso is None:
+                return False
+            # Vai num fio próprio: um agente que não lê o canal não pode prender a pergunta. Só o último envio interessa.
+            self._ao_agente = (ativa, em_curso[0], corpo)
+            if self._parando.is_set():
+                return False
+            if self._fio_celular is None:
+                self._novo_fio_com_trava("guardiao-celular", self._levar_ao_agente)
+                self._fio_celular = True
+        self._tem_envio.set()
+        return True
+
+    def _levar_ao_agente(self):
+        while not self._parando.is_set():
+            self._tem_envio.wait()
+            self._tem_envio.clear()
+            with self._trava:
+                item, self._ao_agente = self._ao_agente, None
+            if item is not None:
+                self._enviar(item[0], "celular", id=item[1], corpo=item[2])
+
+    def _pedido_aberto(self, pedido_id):
+        with self._trava:
+            return self._em_curso is not None and self._em_curso[0] == pedido_id and not self._em_curso[1].is_set()
+
+    def _mostrar(self, msg):
+        """22l: o Flavio pediu para responder no PC. Só faz aparecer o pedido que já está aberto; não responde nada."""
+        if self._pedido_aberto(msg["id"]) and self.ao_mostrar is not None:
+            try:
+                self.ao_mostrar()
+            except Exception:
+                pass
+
+    def _do_celular(self, msg):
+        if self._pedido_aberto(msg["id"]) and self.ao_celular is not None and not self.freio.is_set():
+            try:
+                self.ao_celular(msg["numero"], msg["assinatura"])
+            except Exception:
+                pass                                       # nada foi respondido: a pergunta segue aberta na janela
+
     def _lista_recibos(self):
         try:
             lista = [{"codigo": r["codigo"], "ferramenta": r["ferramenta"]} for r in self._recibos()]
@@ -374,6 +493,12 @@ class Guardiao:
         if tipo == "freio":
             self.acionar_freio("agente")
             return self._enviar(con, "erro", id=None, erro="freio_acionado")
+        if tipo == "do_celular":
+            self._do_celular(msg)
+            return True                                    # resposta atrasada ou errada não derruba a conexão
+        if tipo == "mostrar":
+            self._mostrar(msg)
+            return True
         if tipo == "recibos":
             return self._enviar(con, "lista_recibos", recibos=self._lista_recibos())
         if tipo == "consultar":
@@ -416,8 +541,7 @@ class Guardiao:
             return self._enviar(con, "erro", id=pedido_id, erro=resposta[1])
         alvo = self._aprovar_pedido if msg["tipo"] == "aprovar" else self._executar_pedido
         try:
-            threading.Thread(target=alvo, args=(con, msg, cancelado), name="guardiao-execucao",
-                             daemon=True).start()
+            self._novo_fio("guardiao-execucao", alvo, con, msg, cancelado)
         except Exception:
             dados = dados_recusa("recusada_falha_porta", "o guardião não conseguiu começar")
             self._guardar(pedido_id, dados)
@@ -461,6 +585,7 @@ class Guardiao:
                 if not self._registrar("resultado", {"id": pedido_id, "decisao": dados["decisao"],
                                                      "estado": dados["estado_execucao"]}):
                     self._avisar("a auditoria falhou depois da ação %s; confira" % pedido_id[:12])
+                    self.ao_alertar()
         finally:
             # Sempre libera a vaga, mesmo com SystemExit no executor; o id continua "já recebido".
             self._guardar(pedido_id, dados)
@@ -495,8 +620,11 @@ class Guardiao:
                     texto = ""                       # resposta fora do formato: vale como recusa
             if cancelado.is_set() and not self.freio.is_set():
                 self._registrar("cancelada_desconexao", {"id": pedido_id})   # 3.6
-            self._registrar("resultado", {"id": pedido_id, "decisao": "aprovacao", "estado": "concluida",
-                                          "resposta": categoria_resposta(texto)})
+            if not self._registrar("resultado", {"id": pedido_id, "decisao": "aprovacao", "estado": "concluida",
+                                                 "resposta": categoria_resposta(texto)}) and texto:
+                texto = ""                           # aprovação que não ficou registrada não vale
+                self._avisar("A auditoria falhou: a aprovação não foi enviada. Nada foi feito.")
+                self.ao_alertar()
         finally:
             self._guardar(pedido_id, dados_recusa("negada", "pergunta de aprovação: não é repetida"))
         with self._trava:

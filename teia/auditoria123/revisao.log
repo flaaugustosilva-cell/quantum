@@ -1,0 +1,2 @@
+bruto.json {'novas': '23 de 24', 'diagnostico_novo': '10 de 13', 'unidade': '11 de 15'} erros ['n32', 'n04', 'n08', 'n13', 'u01-aula/i4', 'u01-relato-causa/g2', 'u01-relato-causa/g3', 'u01-laboratorio/sem-dobra']
+bruto-sem-parecidos.json {'novas': '21 de 24', 'diagnostico_novo': '10 de 13', 'unidade': '11 de 15'} erros ['n19', 'n32', 'n36', 'n04', 'n08', 'n13', 'u01-aula/i3', 'u01-aula/i4', 'u01-relato-causa/g2', 'u01-laboratorio/sem-dobra']

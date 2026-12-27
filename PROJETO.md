@@ -30,7 +30,8 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 1. **Explique de forma simples.** O Flavio está aprendendo.
 2. **Mudanças pequenas e incrementais.** Uma tarefa do `BACKLOG.md` por vez.
 3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for desfeita.
-4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM.
+4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM. `os.startfile` só em
+   `abrir_estudar.py`: o botão Estudar abre um endereço fixo, só no clique do Flavio (sim dele em 26/12/2026).
 5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs. Nunca imprima o valor de
    `TAVILY_API_KEY`, `OLLAMA_API_KEY` nem `GROQ_API_KEY`.
 6. **Compatível com Windows e Python 3.14.8.** Use `encoding="utf-8"` ao abrir arquivos de texto.
@@ -83,7 +84,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por comando digitado (`docs/tela_etapa3_tarefa.md`). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
-- **Gravações em disco aceitas:** só em oito lugares, todos fora do Git (destino fixo nos registros 5, 6 e 8; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
+- **Gravações em disco aceitas:** só nestes lugares, todos fora do Git (destino fixo nos registros 5, 6, 8 e 12; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
   conversa (`memory.py`, `dados/quantum_memory.jsonl`); (2) fatos (`salvar_fatos` no `main.py`,
   `dados/quantum_facts.json`, com `.bak`); (3) experiências (`experiencias.py`, depois do "sim"); (4) última
   resposta da Tavily (`web_search.py`, `dados/tavily_ultima.json`, sem a chave); (5) eventos de casos
@@ -96,6 +97,9 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   quarentena de linha cortada e recibos só com metadados; o histórico antigo em `dados/` é só lido (hash).
   A ferramenta (11) `ferramentas/conta_pc.py` (P6, 20/12/2026, rodada à mão pelo Flavio, só leitura da cópia central) grava
   só `dados/conta/aparelho.pem` (chave do PC) e `dados/conta/ponte.json` (endereço); o conteúdo dos estudos nunca vai ao disco.
+  (12) pedidos para o treino da TEIA (`registro_pedidos.py`, `quantum_casos_pedidos.jsonl`, função `_gravar`; pedido do
+  Flavio de 23/12/2026): único registro com texto livre, só as frases digitadas por ele e só depois de `teia guardar ligado`;
+  o nome salvo dele, contato, segredo, número longo e assunto sensível ficam de fora; ele vê e apaga; nenhum modelo o lê e nada é enviado.
 - Os registros de casos, rotas e medidas: esquema fechado, só acréscimo, até 2 MiB e 1 KiB por linha,
   nunca texto de pergunta, consulta, resposta, saída de modelo, texto do verificador, erro, URL, hash, motivo, modelo, provedor, domínio nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.
 - A regra **R4** da auditoria do código vigia isso (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`).
@@ -129,6 +133,8 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - Guardião por botão (22h): na janela do guardião, `s`, `sim` e a frase (dois botões) são dados por botão; só autoriza clique que o Windows
   diz vir de um aparelho de verdade, nunca clique simulado, mensagem de programa ou teclado. `ctypes` em `guardiao/janela_windows.py` é exceção
   fechada (só a própria janela).
+- Celular (22i): com celular cadastrado por administrador, a pergunta do guardião também vai cifrada ao app; só a assinatura da digital autoriza,
+  um pedido por vez, por 120 s (é a exceção à regra do modo local: o texto do pedido sai cifrado). Quem leva (o QUANTUM, a ponte) não consegue autorizar; o guardião segue sem rede.
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa
   nunca responde ao portão. `--sempre` (T32): nada roda sozinho, só o ramo `main` inicia, uma instância por pasta.
 - Esses comandos ficam fora do planejador, da A2 e do modo automático, salvo o que o texto de cada um disser (`auditar codigo` está no catálogo do planejador).
@@ -150,12 +156,13 @@ seus testes:
 - `planejador.py` + `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py`, `tests/test_i2_ollama_plano.py`;
 - `auditoria_codigo.py` + `tests/test_t20b_auditoria_codigo.py`, `tests/test_teia_repositorio_unico.py` (inclui `GRAVACAO_PERMITIDA`);
 - `registro_casos.py` + `tests/test_registro_casos.py`; `registro_rotas.py` + `tests/test_registro_rotas.py`;
-  `registro_medidas.py` + `tests/test_registro_medidas.py`;
+  `registro_medidas.py` + `tests/test_registro_medidas.py`; `registro_pedidos.py` + `tests/test_registro_pedidos.py`;
+  `papeis_conversa.py` + `tests/test_item16_papeis.py`;
 - `biblioteca.py` + `tests/test_item10_biblioteca.py`, `tests/test_item18_busca.py`; `melhorias.py` + `tests/test_t28_melhorias.py`;
   `notas.py` + `tests/test_t29_notas.py`; `janela.py` + `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py`;
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
-  `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`; `voz.py` + `tests/test_voz.py`;
+  `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`; `voz.py` + `tests/test_voz.py`; `chamada_voz.py` + `chamada_voz.json` + `tests/test_chamada_voz.py`;
 - quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
   `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
   `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os

@@ -27,6 +27,8 @@ class _Pergunta:
         self.pronta = threading.Event()
         self.resposta = ""
         self.mostrada_em = None
+        self.oferecida = False          # já se tentou mandar ao celular
+        self.limite = None              # depois deste instante nenhuma resposta vale
 
 
 class Terminal:
@@ -39,6 +41,7 @@ class Terminal:
         self._ler = ler
         self._escrever = escrever
         self._ao_frear = ao_frear or (lambda: None)
+        self.celular = None             # 22i: `celular.Celular`, só no guardião isolado e com o celular cadastrado
         self.ao_comando = ao_comando    # 02.4: delegar/revogar/delegacoes; devolve texto ou None
         self._trava = threading.Lock()
         self._pergunta = None
@@ -48,6 +51,12 @@ class Terminal:
 
     def fechar(self):
         """A janela de botões fecha a janela; o terminal não tem o que fechar."""
+
+    def mostrar(self):
+        """22l: traz o pedido aberto para a tela. O terminal já o mostra; só a janela de botões tem o que fazer."""
+
+    def chamar_atencao(self):
+        """Há um aviso importante no histórico. No terminal ele já está à vista."""
 
     def avisar_e_sair(self, texto):
         """Último aviso antes de encerrar sem atender."""
@@ -76,9 +85,13 @@ class Terminal:
                 return ""
             pergunta.mostrada_em = self._relogio()
             self.escrever(self.AVISO_RESPONDA)
-            limite = None if tempo is None else self._relogio() + tempo
+            if tempo is not None:
+                pergunta.limite = self._relogio() + tempo
+            self._no_celular("abrir", texto, lambda valor: self._responder_do_celular(pergunta, valor))
+            pergunta.oferecida = True
             while not pergunta.pronta.wait(INTERVALO_S):
-                if limite is not None and self._relogio() >= limite:
+                self._no_celular("tique")
+                if pergunta.limite is not None and self._relogio() >= pergunta.limite:
                     self.escrever("Pergunta retirada (sem resposta a tempo): nada foi aprovado.")
                     return ""
                 if cancelado.is_set() or self._encerrado.is_set():
@@ -91,14 +104,38 @@ class Terminal:
             with self._trava:
                 if self._pergunta is pergunta:
                     self._pergunta = None
+            self._no_celular("fechar")
+
+    def _no_celular(self, metodo, *argumentos):
+        """O celular é um caminho a mais: se falhar, a pergunta continua na janela."""
+        if self.celular is not None:
+            try:
+                getattr(self.celular, metodo)(*argumentos)
+            except Exception:
+                pass
+
+    def _responder_do_celular(self, pergunta, valor):
+        if not self._fechar_pergunta(pergunta, valor):
+            return False
+        self.escrever("Autorizado pelo celular, com a digital." if valor else "Recusado pelo celular.")
+        return True
+
+    def _fechar_pergunta(self, pergunta, valor):
+        """A primeira resposta dada no prazo vale; as outras não mudam nada. Devolve se valeu."""
+        with self._trava:
+            if pergunta is None or self._pergunta is not pergunta or pergunta.pronta.is_set():
+                return False
+            if valor and pergunta.limite is not None and self._relogio() >= pergunta.limite:
+                return False
+            pergunta.resposta = valor
+            pergunta.pronta.set()
+            return True
 
     def cancelar_pergunta(self):
         """No freio: a pergunta aberta vira recusa."""
         with self._trava:
             pergunta = self._pergunta
-        if pergunta is not None and not pergunta.pronta.is_set():
-            pergunta.resposta = ""
-            pergunta.pronta.set()
+        if self._fechar_pergunta(pergunta, ""):
             self.escrever("Pergunta retirada (freio): nada foi aprovado.")
 
     # ------------------------------------------------------------------ fio principal
@@ -110,8 +147,7 @@ class Terminal:
         if pergunta.mostrada_em is None or self._relogio() - pergunta.mostrada_em < self._atraso:
             self.escrever("Resposta chegou antes de a pergunta aparecer: ignorada. Leia o pedido e responda de novo.")
             return True
-        pergunta.resposta = linha
-        pergunta.pronta.set()
+        self._fechar_pergunta(pergunta, linha)
         return True
 
     def frear(self):

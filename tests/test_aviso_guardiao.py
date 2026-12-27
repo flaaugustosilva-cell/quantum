@@ -1,5 +1,6 @@
 """Testes do aviso "Guardião: aberto/fechado" da janela (porta_guardiao.py e janela.py). Sem rede."""
 
+import gc
 import ast
 import os
 import socket
@@ -185,7 +186,7 @@ class TestCodigo(unittest.TestCase):
         visitar(ast.parse((RAIZ / "janela.py").read_text(encoding="utf-8-sig")))
         self.assertEqual(donos, {
             "Controlador.conferir_guardiao.conferir",      # o fio à parte
-            "abrir_janela.ao_olhar", "abrir_janela.enviar",
+            "abrir_janela.ao_olhar", "abrir_janela.pedir_ao_quantum",  # enviar texto ou clicar no menu
             "abrir_janela.tratar_frase",                   # frase falada, depois do clique em Falar
             "abrir_janela",                                # o clique no aviso
         })
@@ -224,6 +225,7 @@ class TestJanelaDeVerdade(unittest.TestCase):
             ate(lambda: w.rotulo_guardiao["text"] == janela.TEXTO_GUARDIAO["fechado"],
                 lambda: roteiro(w, porta, ate, chamadas))
 
+        self.addCleanup(gc.collect)  # o Tk só pode ser recolhido no fio que o criou
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, sempre=sempre)
         self.assertEqual(erros, [])
 

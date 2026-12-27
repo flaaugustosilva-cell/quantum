@@ -20,3 +20,7 @@ a um assistente, traduzidos e adaptados por pessoas a partir do SLURP.
 - **OpenAssistant Conversations 1**: <https://huggingface.co/datasets/OpenAssistant/oasst1>, **Apache-2.0**.
   Só mensagens de pessoas em pt-BR, até 300 letras, sem identificador de autor e sem as que têm
   endereço, e-mail ou número longo.
+
+`../palavras136.json.gz` (v136), refeito por `auditoria136/tabela.py.txt`, baixado em 27/12/2026:
+- **TaPaCo em português** (Yves Scherrer, 2020): <https://doi.org/10.5281/zenodo.3707949>, tirado do Tatoeba, **CC BY 2.0**.
+  Só guardamos contagens de palavras e pares de palavras parecidas, calculados por nós; as frases não estão aqui.

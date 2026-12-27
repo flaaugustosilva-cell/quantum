@@ -1,0 +1,69 @@
+"""Refaz `teia/palavras136.json.gz` a partir do TaPaCo em português (precisa de numpy e pyarrow; a TEIA não precisa).
+
+Uso: copie para um .py fora do repositório e rode: python tabela.py pt.parquet palavras136.json.gz
+Fonte: https://huggingface.co/datasets/community-datasets/tapaco, versão 1c7374c61fec4c1e94cb2d840527d31d6ef32e00, pt/train-00000-of-00001.parquet,
+sha256 96a6564f62d1b3638c07b820e8fdfe18d3589a74f751eb92c752bc7a071d562d. TaPaCo (Scherrer, 2020) e Tatoeba, CC BY 2.0.
+"""
+from collections import Counter, defaultdict
+import gzip, json, math, re, sys
+import numpy as np
+import pyarrow.parquet as pq
+
+
+def palavras(f):
+    return re.sub(r'[.,;:!?"]+(?=\s|$)', '', f.lower()).split()
+
+
+g = defaultdict(list)
+for r in pq.read_table(sys.argv[1]).to_pylist():
+    g[r['paraphrase_set_id']].append(palavras(r['paraphrase']))
+grupos = list(g.values())
+vezes = Counter(w for s in grupos for w in sorted({w for f in s for w in f}))
+
+# 1. Trocas: o que uma frase do grupo tem e a outra não (até 3 palavras de cada lado).
+c, n = defaultdict(float), defaultdict(float)
+for s in grupos:
+    s = [set(f) for f in s[:12]]
+    for i in range(len(s)):
+        for j in range(i):
+            a, b = sorted(s[i] - s[j]), sorted(s[j] - s[i])
+            if 0 < len(a) <= 3 and 0 < len(b) <= 3:
+                v = 1 / (len(a) * len(b)) / (len(s) - 1)
+                for x in a:
+                    for y in b:
+                        c[x, y] += v; c[y, x] += v; n[x] += v; n[y] += v
+troca = defaultdict(list)
+for (x, y), v in c.items():
+    troca[x].append((v / math.sqrt((n[x] + 1) * (n[y] + 1)), y))
+
+# 2. Companhia: palavras que aparecem nos mesmos grupos (PPMI e redução para 100 números por palavra).
+V = [w for w, k in vezes.items() if k >= 2]
+ix = {w: i for i, w in enumerate(V)}
+M = np.zeros((len(V), len(V)), np.float32)
+for s in grupos:
+    t = [ix[w] for w in sorted({w for f in s for w in f}) if w in ix]
+    for a in t:
+        M[a, t] += 1 / len(t)
+r = M.sum(1)
+P = np.maximum(np.log(np.maximum(M * r.sum() / (r[:, None] * (r[None] ** .75) * (r.sum() / (r ** .75).sum())) + 1e-9, 1e-9)), 0)
+Q = np.random.default_rng(0).normal(size=(len(V), 120)).astype(np.float32)
+for _ in range(5):
+    Q, _ = np.linalg.qr(P @ Q)
+U, S, _ = np.linalg.svd(Q.T @ P, full_matrices=False)
+X = (Q @ U)[:, :100] * S[:100] ** .5
+X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-9
+
+forca = defaultdict(lambda: defaultdict(float))
+for x, l in troca.items():
+    for v, y in sorted(l, reverse=True)[:8]:
+        if v >= .05:
+            forca[x][y] += v
+for i, x in enumerate(V):
+    s = X @ X[i]
+    for j in np.argsort(-s, kind='stable')[:13]:
+        if j != i and s[j] >= .7:
+            forca[x][V[j]] += .2 * float(s[j])
+dados = dict(fonte='TaPaCo pt (Tatoeba), CC BY 2.0', grupos=len(grupos), vezes={w: k for w, k in sorted(vezes.items()) if k >= 2},
+             parecidas={x: sorted(([y, round(v, 2)] for y, v in l.items()), key=lambda k: (-k[1], k[0])) for x, l in sorted(forca.items())})
+with open(sys.argv[2], 'wb') as arq, gzip.GzipFile(fileobj=arq, mode='wb', mtime=0, filename='') as z:
+    z.write(json.dumps(dados, ensure_ascii=False, separators=(',', ':')).encode())

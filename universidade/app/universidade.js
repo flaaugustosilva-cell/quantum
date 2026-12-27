@@ -252,7 +252,7 @@
       <div class="es-terms">${DOCS.map(d => `<div class="es-term"><b>${d.numero} — ${esc(d.titulo)}</b><small>${esc(d.versao)} · ${fmtDate(d.data)} · ${esc(d.estado)}</small><span>${esc(d.resumo)}</span></div>`).join('')}</div>
       <p class="es-muted">Documentos em versão proposta não são normas aprovadas. Quando houver aprovação formal, o estado muda aqui.</p></details></div>`;
   }
-  function viewRetomada() {
+  function viewRetomada(comEtapa = false) {
     // Etapa 03: com a trilha, "Continuar" leva à próxima etapa do percurso (o estudo recomeça em M01.U01).
     const cont = PC && PC.lista().length ? PC.continuar() : null;
     if (!cont && (!SIT || !SIT.retomada)) return '';
@@ -260,6 +260,14 @@
     const cod = r.unidade || 'M01.U03';
     const doc = unidadeDoc(cod);
     if (!doc) return '';
+    const info = comEtapa && cont && PC.retomada(cod), aula = aulasDe(cod)[0];
+    const faixa = info && info.total ? `<div class="up-retomar">
+      <div class="up-ritmo" aria-hidden="true">${info.etapas.map(e =>
+        `<i class="${e.estado === 'concluida' ? 'feita' : e.estado === 'disponivel' ? 'atual' : ''}"></i>`).join('')}</div>
+      <strong>${info.proximo ? `Etapa ${info.etapa} de ${info.total} · ${esc(info.proximo.duracao)} min` : 'Percurso concluído'}${info.piloto ? ' · Piloto' : ''}</strong>
+      ${info.proximo ? `<div>${esc(info.proximo.titulo)}</div>` : ''}
+      ${aula ? `<button class="up-aula" data-es="aula-abrir" data-v="${esc(aula.id)}">Ver aula</button>` : ''}
+    </div>` : '';
     return `<section class="up-hero">
       <svg aria-hidden="true" viewBox="0 0 360 210" preserveAspectRatio="xMaxYMax slice">
         <defs>
@@ -282,6 +290,7 @@
       <span class="up-label">Em estudo · ${esc(cod)}</span>
       <h2>${esc(doc.titulo)}</h2>
       <button data-es="${cont ? 'pc-continuar' : 'abrir-un'}" data-v="${cod}">Continuar <span aria-hidden="true">→</span></button>
+      ${faixa}
     </section>
     ${r.estado === 'divergente' ? `<div class="es-card"><b>Há uma divergência a confirmar.</b><ul><li>${esc(r.documentos)}</li><li>${esc(r.caderno)}</li></ul></div>` : ''}`;
   }
@@ -662,7 +671,7 @@
       </div></details>`;
   }
   function viewTrilha() {
-    return `${viewRetomada()}
+    return `${viewRetomada(true)}
       ${viewPlanoHoje()}
       ${C.modulos.map(viewModuloTrilha).join('')}
       <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
@@ -931,7 +940,7 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
-  const VERSAO = '1.1'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
+  const VERSAO = '1.2'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>

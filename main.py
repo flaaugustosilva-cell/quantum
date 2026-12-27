@@ -1645,8 +1645,14 @@ class Nucleo:
                 origem_resposta=opcoes_portao.get("origem_resposta", "terminal"),
                 ao_interromper=lambda: interrupcao_confirmacao.__setitem__("ocorreu", True),
             )
-            status = engine.status()
-            escrever(f"✓ Provedor inicial: {status['provedor']} ({status['modelo']})")
+            # A janela usa a configuração. O terminal mantém a sonda inicial (T27).
+            if getattr(canal, "adiar_diagnostico", False) is True:
+                inicial = engine.obter_provedor()
+                nome, modelo = inicial.nome, inicial.modelo
+            else:
+                status = engine.status()
+                nome, modelo = status["provedor"], status["modelo"]
+            escrever(f"✓ Provedor inicial: {nome} ({modelo})")
             escrever("✓ AI Engine carregado.\n")
 
             escrever("Digite 'sair' para encerrar.")
@@ -2956,9 +2962,9 @@ class Nucleo:
 
     def _mostrar_sugestao_teia(self, entrada):
         """Mostra o comando que a TEIA entende na frase (v113); nunca o executa."""
-        if getattr(self, "sugestor_teia", None) is None:
-            self.sugestor_teia = Sugestor()
         try:
+            if getattr(self, "sugestor_teia", None) is None:
+                self.sugestor_teia = Sugestor()
             sugestao = self.sugestor_teia.sugerir(entrada)
         except Exception:  # a sugestão é opcional: um defeito nela nunca derruba o QUANTUM
             sugestao = None
@@ -3901,6 +3907,8 @@ class Nucleo:
 
     def _ajustar_teia(self, ligada):
         self.teia_ligada = ligada
+        if not ligada:
+            self.sugestor_teia = None  # libera o leitor da sessão, sem alterar a coleta
         if self.teia_ligada:
             escrever(
                 "\n✓ Sugestões da TEIA ligadas (só nesta sessão). Quando eu entender "

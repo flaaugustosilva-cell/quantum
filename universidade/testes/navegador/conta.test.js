@@ -320,3 +320,31 @@ test('continuidade: edições ao mesmo tempo, resposta perdida, volta da interne
     for (const a of [cel, pc]) { assert.deepEqual(a.erros, []); assert.deepEqual(a.externos, []); await a.ctx.close(); }
   } finally { await nav.close(); await srv.fechar(); }
 });
+
+test('dois conflitos param o envio e uma aba ultrapassada não tenta de novo', async () => {
+  const nav = await chromium.launch(), srv = await servidor();
+  try {
+    for (const atrasar of [false, true]) {
+      const operacoes = [];
+      const ponte = { atender: async pedido => {
+        operacoes.push(pedido.method);
+        if (pedido.method === 'GET') return Response.json({ cofre: null });
+        if (atrasar) await a.p.evaluate(() => {
+          localStorage.setItem('up_universidade_v1', JSON.stringify({ alterado: true }));
+          window.dispatchEvent(new StorageEvent('storage', { key: 'up_universidade_v1' }));
+        });
+        return Response.json({ erro: 'conflito' }, { status: 409 });
+      } };
+      const a = await aparelho(nav, srv, {}, ponte, FICTICIOS);
+      const estado = await a.p.evaluate(async () => {
+        await UPConta.ativar(UPConta.novoCodigo());
+        return (await UPConta.sincronizar()).estado;
+      });
+      assert.deepEqual(operacoes, atrasar ? ['GET', 'POST'] : ['GET', 'POST', 'GET', 'POST']);
+      assert.equal(estado, atrasar ? 'parada' : 'conflito');
+      assert.deepEqual(a.externos, []);
+      assert.deepEqual(a.erros, []);
+      await a.ctx.close();
+    }
+  } finally { await nav.close(); await srv.fechar(); }
+});

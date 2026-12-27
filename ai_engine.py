@@ -2,7 +2,36 @@ import os
 import re
 
 import httpx
-import ollama
+from functools import cached_property
+
+
+class _Ollama:
+    """Adia a dependência até a primeira operação do provedor."""
+
+    @cached_property
+    def _tipos(self):
+        try:
+            import ollama
+        except ImportError:
+            # Sem SDK, nenhum erro pode ser ResponseError. A tupla vazia
+            # mantém o except válido sem repetir a importação ao tratar a falha.
+            return None, ()
+        return ollama.Client, ollama.ResponseError
+
+    @cached_property
+    def Client(self):
+        cliente, _ = self._tipos
+        if cliente is None:
+            raise ErroProvedor("Falta a dependência do Ollama. Confira o ambiente e reinicie.")
+        return cliente
+
+    @property
+    def ResponseError(self):
+        return self._tipos[1]
+
+
+ollama = _Ollama()
+
 
 from analise_nuvem import MODELO_ANALISE_NUVEM, TETO_SAIDA_NUVEM
 from compreensao import ANALISE_NUM_PREDICT
@@ -308,11 +337,15 @@ class OllamaProvider(AIProvider):
     # Só a medição troca na instância (vazio = bloco único para todos).
     modelos_com_papeis = OLLAMA_MODELOS_COM_PAPEIS
 
-    def __init__(self):
-        self.cliente = ollama.Client(
+    @cached_property
+    def cliente(self):
+        return ollama.Client(
             host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_TIMEOUT, trust_env=False
         )
-        self.cliente_status = ollama.Client(
+
+    @cached_property
+    def cliente_status(self):
+        return ollama.Client(
             host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_STATUS_TIMEOUT,
             trust_env=False,
         )

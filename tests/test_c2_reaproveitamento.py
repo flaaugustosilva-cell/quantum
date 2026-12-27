@@ -455,9 +455,9 @@ class TestIntegracaoMainC2(unittest.TestCase):
 
         buf = io.StringIO()
         with redirect_stdout(buf):
-            with patch("main.decidir_rota", return_value=(PORTA_LOCAL_INTELIGENTE, "pergunta comum")), \
+            with patch("caminho_modelo.decidir_rota", return_value=(PORTA_LOCAL_INTELIGENTE, "pergunta comum")), \
                  patch("reaproveitamento_casos.sugerir_rota_por_casos", return_value={"rota": "local_rapido", "motivo": "ok"}), \
-                 patch("main.verificar_resposta", return_value=("nao_verificada", None)):
+                 patch("caminho_modelo.verificar_resposta", return_value=("nao_verificada", None)):
                 nucleo._processar("pergunta de teste sem comando")
 
         self.assertEqual(resultado_capturado.get("porta"), PORTA_LOCAL_RAPIDO)

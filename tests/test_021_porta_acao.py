@@ -172,12 +172,12 @@ class TestEstrutura(unittest.TestCase):
                 and p.name not in ("autorizacao.py", "porta_acao.py")]
         self.assertEqual(usam, [])
 
-    def test_main_nao_envia_a_outra_nuvem_por_fora_do_portao(self):
-        arvore = ast.parse((RAIZ / "main.py").read_text(encoding="utf-8"))
-        chamadas = sorted({no.func.attr for no in ast.walk(arvore)
-                           if isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute)
-                           and no.func.attr in ("verificar_com_outra_nuvem", "gerar_resposta_em")})
-        self.assertEqual(chamadas, [])
+    def test_so_envios_reserva_fala_com_a_outra_nuvem(self):
+        # Prioridade 5c: vale para todos os módulos do QUANTUM, não só para o main.py. O
+        # ai_engine.py define os dois métodos; só o envios_reserva.py (portão) os chama.
+        envios = {"verificar_com_outra_nuvem", "gerar_resposta_em"}
+        usam = {p.name for p in self.MODULOS if self._nomes(p) & envios}
+        self.assertEqual(usam - {"ai_engine.py"}, {"envios_reserva.py"})
 
     def test_orquestrador_do_nucleo_usa_a_pesquisa_pela_porta(self):
         texto = (RAIZ / "main.py").read_text(encoding="utf-8")
@@ -257,7 +257,7 @@ class TestPlanoBEVerificacaoPeloPortao(unittest.TestCase):
         canal = main.CanalColetor()
         memoria = Mock()
         memoria.carregar.return_value = []
-        with main.usar_canal(canal), patch.object(main, "preparar_contexto", return_value="ctx"):
+        with main.usar_canal(canal), patch.object(main.caminho_modelo, "preparar_contexto", return_value="ctx"):
             return main.responder_pelo_plano_b(self.engine, "ollama_nuvem", "Pergunta?",
                                                self.fatos, memoria, self.estado, **porta), canal
 
@@ -291,7 +291,7 @@ class TestPlanoBEVerificacaoPeloPortao(unittest.TestCase):
         status, _ = self.verificar(portao=porta, envios=envios)
         self.assertEqual(status, "ok")
         self.engine.verificar_com_outra_nuvem.assert_called_once_with(
-            main.montar_prompt_verificacao("Explique o próton.", "Carga +1."))
+            main.caminho_modelo.montar_prompt_verificacao("Explique o próton.", "Carga +1."))
         resposta, _ = self.plano_b(portao=porta, envios=envios)
         self.assertEqual(resposta, "Resposta da reserva.")
         self.engine.gerar_resposta_em.assert_called_once_with("ollama_nuvem", "ctx")
@@ -478,7 +478,7 @@ class TestEstadosDeExecucao(BasePorta):
             estado=porta_acao.ESTADO_INDETERMINADA)
         canal = main.CanalColetor()
         memoria = Mock()
-        with main.usar_canal(canal), patch.object(main, "preparar_contexto", return_value="ctx"):
+        with main.usar_canal(canal), patch.object(main.caminho_modelo, "preparar_contexto", return_value="ctx"):
             resposta = main.responder_pelo_plano_b(
                 Mock(), "groq", "Pergunta?", {"usuario": {}, "quantum": {}}, memoria,
                 main.EstadoVerificacao(), portao=porta, envios=envios)

@@ -338,7 +338,7 @@ class TestPlanoBNoMain(unittest.TestCase):
 
     def test_plano_b_desligado_no_codigo(self):
         self.falha(self.nuvem)
-        with patch.object(main, "PLANO_B_LIGADO", False):
+        with patch.object(main.caminho_modelo, "PLANO_B_LIGADO", False):
             saida = self.rodar(["Pergunta?"])
         self.groq.gerar_resposta.assert_not_called()
         self.assertNotIn("Plano B", saida)

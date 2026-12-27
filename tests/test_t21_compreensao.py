@@ -1156,7 +1156,7 @@ class TestIntegracaoAnalisar(unittest.TestCase):
     def test_proibidos_permanecem_sem_chamadas_durante_analise(self):
         engine = EngineFalsa()
         with (
-            patch.object(main, "preparar_contexto", wraps=main.preparar_contexto) as preparar,
+            patch.object(main.caminho_modelo, "preparar_contexto", wraps=main.preparar_contexto) as preparar,
             patch.object(main, "salvar_fatos") as salvar,
             patch.object(main.experiencias, "registrar_experiencia") as experiencia,
             patch.object(

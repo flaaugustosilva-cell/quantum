@@ -174,6 +174,7 @@
     const e = r && r.dados && r.dados.erro;
     return e === 'cofre_sem_configuracao' ? 'A cópia central ainda não foi ligada na ponte (falta a ligação COFRE no painel da Cloudflare).'
       : e === 'nao_autorizado' ? 'Este aparelho ainda não está autorizado na ponte.'
+      : e === 'so_leitura' ? 'Este aparelho pode receber a cópia central, mas não pode enviar uma nova cópia. Seus estudos continuam salvos aqui.'
       : e === 'ponte_desligada' ? 'A ponte está desligada.' : e === 'hora_errada' ? 'Acerte a data e a hora automáticas deste aparelho.'
       : e === 'limite' ? 'Muitas sincronizações seguidas. Espere um minuto.' : 'A ponte não respondeu como esperado. Tente mais tarde.';
   }

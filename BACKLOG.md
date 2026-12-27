@@ -18,6 +18,7 @@ entregou 5a e 5b. A [rodada 002 do Claude](docs/rodadas/002-claude/RELATORIO.md)
 ramo da 001. A [003 do Codex](docs/rodadas/003-codex/RELATORIO.md) entregou a 6 sobre a 002. A [004 do Claude](docs/rodadas/004-claude/RELATORIO.md)
 entregou a janela nova, a parte simulada da 8, as Skills e a continuidade. Integrar na ordem 001, 002, 003 e 004.
 A [005](docs/rodadas/005-codex/RELATORIO.md) parte da junção (PR 47). Abertura sob demanda e retomada da aula. [Passagem para Claude](docs/rodadas/005-codex/PROMPT-CLAUDE.md).
+A [006](docs/rodadas/006-claude/RELATORIO.md) entregou a 12, a conta segura no App e os atalhos do celular. [Passagem para Codex](docs/rodadas/006-claude/PROMPT-CODEX.md).
 As indicações antigas de modelo e esforço nas tabelas são históricas. Vale o modelo mais capaz disponível e esforço máximo.
 
 **Prioridades permanentes do Flavio.** Em cada atualização, busque ganhos cumulativos e mensuráveis em autonomia,
@@ -78,9 +79,8 @@ pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o 
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 12 | **Limite de tamanho por mensagem no contexto**, com aviso ao cortar | compreender / observação | 17 | 85%–95%; baixo a médio | Sonnet médio |
 | 13 | **Fatos e preferências além do nome:** `lembre que …`, `esqueça …`; origem e data; só no contexto local. **Parada** (decisão D) | aprender / execução autorizada | 17 | 65%–80%; alto | Desenho Opus alto; código Sonnet alto |
-| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" (`docs/item14_memoria_relevante.md`). Antes: contar no PC, 12 e 16; com menos de 20 pares, a 15 vem antes | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
+| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" (`docs/item14_memoria_relevante.md`). Antes: contar no PC (12 e 16 feitas); com menos de 20 pares, a 15 vem antes | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
 
 ### Fase 4 — Verificar o modo local
 
@@ -110,7 +110,7 @@ Chances são julgamento, com poucos casos parecidos no histórico.
 | 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada" (desenho em `docs/item21_auditoria_encadeada.md`; inclui a origem "delegação" nas respostas, achado B5; a fase 2 muda o guardião e pede preparar a conta isolada de novo). **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
 | 22g | **Aprovação fora do alcance do teclado** (A1, M9; desenho em `docs/item22g_aprovacao_fora_do_teclado.md`). **Parada** | decidir / execução autorizada | 10 | 40%–65%; alto | Código e revisão Opus alto |
 
-**Após a 005**. Conferir medições da 1 e da 8. A 7 espera a decisão A. A 8b espera 003 e 004. Conferir disponibilidade do navegador antes das suítes. Não antecipar itens de parada.
+**Após a 006**. Conferir medições da 1 e da 8. A 7 espera a decisão A. A 8b espera 003 e 004. Livres: prender o cadastro da digital à pasta isolada (sem ligar) e não mandar `OLLAMA_API_KEY` ao cliente local. Não antecipar itens de parada.
 
 **Decisões do Flavio pendentes (recomendação entre parênteses):** A planejador ligado por padrão (sim; tarefa 7).
 B `analisar nuvem` com s/n (sim, com desenho Opus e regra nova; tarefa 10). C conferir na nuvem a resposta do modo

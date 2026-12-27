@@ -67,6 +67,7 @@ body {background:#eaeef6;color:#192039}
 .es-details .es-ol li {padding-left:2px;font-size:15px;line-height:1.6}
 .es-input {font-size:16px}
 .es-chip,.es-btn.es-sm,.es-link,#main-content select,.es-input {min-height:44px}
+.es-btn {min-width:44px}
 .es-h3 {font-size:18px;letter-spacing:-.35px}
 .es-h2 {font-size:18px;letter-spacing:-.35px}
 .es-muted {color:#56647b}

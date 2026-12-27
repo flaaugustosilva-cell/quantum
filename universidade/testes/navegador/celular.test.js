@@ -1,0 +1,168 @@
+'use strict';
+// Rodada 006: atalhos do ícone, cartão da tela inicial e conta que muda durante a sincronização. Dados fictícios.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const { servidor, RAIZ } = require('./apoio');
+
+const U = 'up_universidade_v1';
+async function abrir(nav, srv, hash = '', preparar = null) {
+  const ctx = await nav.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage(), erros = [];
+  p.on('pageerror', e => erros.push(e.message));
+  await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
+  if (preparar) await p.addInitScript(preparar);
+  await p.goto(srv.url + hash);
+  await p.waitForFunction(() => window.__universidade && window.UPConta && window.UPQ);
+  return { p, ctx, erros };
+}
+const guardado = p => p.evaluate(k => localStorage.getItem(k), U);
+
+test('atalhos do ícone: Continuar e Revisar com um toque; endereço desconhecido abre a tela inicial', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.webmanifest'), 'utf8'));
+    // O Android mostra os primeiros: os dois de estudo vêm antes.
+    assert.deepEqual(m.shortcuts.map(a => a.url), ['./#continuar', './#revisar', './#quantum', './#estudar']);
+
+    let a = await abrir(nav, srv, '#continuar');
+    await a.p.locator('.pc-passo, [data-es="pc-concluir"], [data-es="pc-voltar"]').first().waitFor();
+    let s = await a.p.evaluate(() => ({ aba: __universidade.S.tab, un: __universidade.S.pcUn, passo: __universidade.S.pcPasso, piloto: __universidade.S.percursoPiloto, hash: location.hash }));
+    assert.deepEqual([s.aba, s.un, s.hash], ['percurso', 'M01.U01', '#estudar']);
+    assert.ok(s.passo);
+    assert.ok(!s.piloto || Object.values(s.piloto).every(r => !Object.keys(r.passos || {}).length), 'abrir não marca etapa como feita');
+    assert.deepEqual(a.erros, []);
+    // Com o App já aberto (a janela recebe o endereço novo), o atalho também vale.
+    await a.p.evaluate(() => { location.hash = '#revisar'; });
+    await a.p.waitForFunction(() => __universidade.S.exSub === 'revisar' && __universidade.S.tab === 'exercicios');
+    await a.ctx.close();
+
+    a = await abrir(nav, srv, '#revisar');
+    s = await a.p.evaluate(() => [__universidade.S.tab, __universidade.S.exSub, document.body.classList.contains('up-casa')]);
+    assert.deepEqual(s, ['exercicios', 'revisar', false]);
+    await a.ctx.close();
+
+    for (const h of ['', '#outra', '#continuar-x']) {
+      a = await abrir(nav, srv, h);
+      assert.equal(await a.p.evaluate(() => document.body.classList.contains('up-casa')), true, h);
+      assert.deepEqual(a.erros, []);
+      await a.ctx.close();
+    }
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
+test('cartão da tela inicial mostra a etapa e o tempo; unidade sem aula não quebra a Trilha', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const a = await abrir(nav, srv, '', () => {
+      if (localStorage.getItem('ini')) return;
+      localStorage.setItem('ini', '1');
+      localStorage.setItem('up_universidade_v1', JSON.stringify({ percursoPiloto: { 'M01.U01@v2': { passos: { 'u01-aula': { feito: '2000-01-02' } }, respostas: {}, escolhas: {}, ajudas: [], devolutivas: [], transferencia: [] } } }));
+    });
+    const c = a.p.locator('#up-q #continuar, #continuar').first();
+    await c.waitFor();
+    assert.match(await c.textContent(), /Continuar: etapa 1 de 7 · \d+ min/);
+    assert.deepEqual(await c.locator('u').evaluateAll(x => x.map(e => e.className)), ['atual', 'feita', '', '', '', '', '']);
+    for (const width of [320, 360, 390, 600, 1280]) for (const fonte of [100, 150, 200]) {
+      await a.p.setViewportSize({ width, height: 740 });
+      await a.p.evaluate(n => { document.documentElement.style.fontSize = n + '%'; }, fonte);
+      assert.ok(await c.evaluate(e => e.scrollWidth <= e.clientWidth && e.getBoundingClientRect().height >= 44), `${width}/${fonte}`);
+    }
+    await a.p.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await a.p.setViewportSize({ width: 360, height: 740 });
+    await c.click();
+    await a.p.waitForFunction(() => __universidade.S.tab === 'percurso' && __universidade.S.pcPasso);
+
+    // A4: sem nenhuma aula cadastrada para a unidade, a faixa segue sem o botão.
+    await a.p.evaluate(() => { __universidade.D.aulas.splice(0); __universidade.irPara('trilha'); });
+    await a.p.locator('.up-retomar').waitFor();
+    assert.equal(await a.p.locator('.up-retomar .up-aula').count(), 0);
+    assert.match(await a.p.locator('.up-retomar').textContent(), /Etapa 1 de 7/);
+    assert.deepEqual(a.erros, []);
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
+// A ponte simulada para no ponto escolhido, para a conta mudar com o pedido no ar.
+const PONTE = () => {
+  window.__op = []; window.__soltar = null;
+  // O App define a ponte como somente leitura; aqui a simulada fica no lugar dela.
+  const definir = Object.defineProperty; let simulada = null;
+  Object.defineProperty = (alvo, nome, d) => definir(alvo, nome, alvo === window && nome === 'UPPonte' ? { get: () => simulada || d.value } : d);
+  window.__ponte = (segurar, responder) => {
+    window.__op.length = 0;
+    window.__parado = new Promise((chegou, falhou) => {
+      setTimeout(() => falhou(new Error('a ponte simulada não foi chamada')), 8000);
+      simulada = { configurada: () => true, cofre: async (metodo, corpo) => {
+        window.__op.push(metodo);
+        if (metodo === segurar) { segurar = ''; await new Promise(ok => { window.__soltar = ok; chegou(); }); }
+        return responder(metodo, corpo);
+      } };
+    });
+  };
+};
+
+test('sair ou trocar de conta durante a sincronização não envia depois da saída nem mistura contas', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const a = await abrir(nav, srv, '#estudar', PONTE), antes = await guardado(a.p);
+    const r = await a.p.evaluate(async () => {
+      const C = UPConta, saida = {}, vazio = m => m === 'GET' ? { status: 200, dados: { cofre: null } } : { status: 200, dados: { cofre_versao: 'v-antiga' } };
+      const meta = () => { const m = C.lerMeta(); return [m.ativa, m.versao, m.enviado, m.sincronizadoEm]; };
+      // C1 e C2
+      for (const onde of ['GET', 'POST']) {
+        __ponte(onde, vazio);
+        await C.ativar(C.novoCodigo());
+        const s = C.sincronizar(); await __parado;
+        await C.sair(); __soltar();
+        saida[onde] = [(await s).estado, [...__op], meta(), C.situacao()];
+      }
+      // C3: a cópia central ficou com o código antigo; a conta nova precisa descobrir isso sozinha.
+      const antigo = C.novoCodigo(); let central = null;
+      __ponte('POST', (m, corpo) => { if (m === 'POST') central = { versao: 'v-antiga', dados: corpo.dados }; return { status: 200, dados: m === 'GET' ? { cofre: central } : { cofre_versao: 'v-antiga' } }; });
+      await C.ativar(antigo);
+      const s1 = C.sincronizar(); await __parado;
+      await C.sair(); await C.ativar(C.novoCodigo());
+      const s2 = C.sincronizar(); __soltar();
+      saida.troca = [(await s1).estado, (await s2).estado, [...__op], meta(), C.situacao().nivel];
+      await C.sair();
+      // C4: outra aba sai da conta (só o registro muda).
+      __ponte('GET', vazio);
+      await C.ativar(C.novoCodigo());
+      const s3 = C.sincronizar(); await __parado;
+      localStorage.setItem(C.META, JSON.stringify(Object.assign(C.lerMeta(), { ativa: false }))); __soltar();
+      saida.outraAba = [(await s3).estado, [...__op]];
+      return saida;
+    });
+    const fora = [false, null, '', ''];
+    assert.deepEqual(r.GET, ['parada', ['GET'], fora, null]);
+    assert.deepEqual(r.POST, ['parada', ['GET', 'POST'], fora, null]);
+    assert.deepEqual(r.troca, ['parada', 'codigo', ['GET', 'POST', 'GET'], [true, null, '', ''], 'atencao']);
+    assert.deepEqual(r.outraAba, ['parada', ['GET']]);
+    assert.equal(await guardado(a.p), antes, 'os estudos não mudam');
+    assert.deepEqual(a.erros, []);
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
+test('aba ultrapassada durante "Sincronizar agora" troca o aviso em vez de ficar em "Sincronizando..."', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const a = await abrir(nav, srv, '#estudar', PONTE);
+    await a.p.evaluate(async () => {
+      __ponte('GET', () => ({ status: 200, dados: { cofre: null } }));
+      await UPConta.ativar(UPConta.novoCodigo());
+      __universidade.abrirConta();
+      document.querySelector('#up-conta [data-conta="sincronizar"]').click();
+      await __parado;
+    });
+    assert.match(await a.p.textContent('#up-conta'), /Sincronizando\.\.\./);
+    await a.p.evaluate(() => {
+      localStorage.setItem('up_universidade_v1', JSON.stringify({ alterado: true }));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'up_universidade_v1' }));
+      __soltar();
+    });
+    await a.p.locator('#up-conta', { hasText: 'Esta janela está desatualizada' }).waitFor();
+    assert.deepEqual(await a.p.evaluate(() => __op), ['GET']);
+  } finally { await nav.close(); await srv.fechar(); }
+});

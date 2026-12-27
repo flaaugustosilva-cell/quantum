@@ -46,6 +46,7 @@
   "testes/navegador/apoio.js",
   "testes/navegador/atualizacao.test.js",
   "testes/navegador/backup.test.js",
+  "testes/navegador/celular.test.js",
   "testes/navegador/consulta-ia.test.js",
   "testes/navegador/consulta.test.js",
   "testes/navegador/conta.test.js",

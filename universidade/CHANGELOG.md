@@ -1,5 +1,13 @@
 # Histórico de mudanças
 
+## Universidade 1.3 · 27/12/2026
+
+- **Conta:** sair ou trocar de conta durante a sincronização não envia nem grava mais nada da conta anterior, também quando a saída é em outra aba.
+  O aviso "Sincronizando..." não fica mais preso.
+- **Celular:** o ícone ganhou os atalhos "Continuar a aula" e "Revisar hoje". O cartão da tela inicial mostra a etapa, o tempo e o progresso.
+  Todos os botões têm pelo menos 44 px de largura.
+- Formato dos dados: não mudou.
+
 ## Universidade 1.2 · 27/12/2026
 
 A Trilha mostra a etapa, o tempo previsto e o acesso direto à aula. A aba que perdeu a vez interrompe a repetição após conflito. Nenhum novo registro de estudo.

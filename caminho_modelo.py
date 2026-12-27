@@ -473,6 +473,18 @@ class SubidaAutomatica:
         }
 
 
+def _avisar_se_encurtou(contexto):
+    """Tarefa 12: diz quando mensagens antigas foram encurtadas para o modelo local. Devolve o mesmo contexto."""
+    quantas = getattr(contexto, "mensagens", 0)
+    if quantas:
+        quais = "1 mensagem antiga" if quantas == 1 else f"{quantas} mensagens antigas"
+        escrever(
+            f"ℹ️ Conversa longa: encurtei {quais} só no que o modelo local lê agora. "
+            "Sua pergunta foi inteira e a memória não mudou.\n"
+        )
+    return contexto
+
+
 def _porteiro(sessao, pergunta):
     """Pergunta ao porteiro (`decidir_rota`) com o estado da sessão neste instante."""
     provedores = getattr(sessao.engine, "provedores", None)
@@ -567,12 +579,12 @@ class CaminhoModelo:
         try:
             resultado = sessao.orquestrador.executar(
                 entrada,
-                lambda: preparar_contexto(
+                lambda: _avisar_se_encurtou(preparar_contexto(
                     entrada,
                     sessao.fatos,
                     sessao.memoria,
                     provedor=engine.provedor_atual,
-                ),
+                )),
                 roteador=roteador,
             )
         except KeyboardInterrupt:

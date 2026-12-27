@@ -5,11 +5,18 @@
 # Não junta, não envia, não publica, não apaga e não muda o Windows. Não lê .env nem as pastas pessoais.
 # As chaves não chegam aos testes nem ao npm, e o proxy não chega aos testes. O que não rodou aparece como NÃO RODOU, nunca como certo.
 # Os testes do App rodam numa cópia em TEMP: com node_modules dentro do projeto, a auditoria acusa arquivos de terceiros.
-param([switch]$SoAmbiente, [switch]$PrepararApp)
+# Numa árvore de trabalho do Git (worktree), a suíte do QUANTUM roda numa cópia fiel em TEMP: a auditoria precisa do índice comum.
+#   ferramentas\conferir-tudo.ps1 -Publico <pasta>   usa essa cópia do App público na barreira de vazamento
+param([switch]$SoAmbiente, [switch]$PrepararApp, [string]$Publico = '')
 
 $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $raiz
 $python = Join-Path $raiz '.venv\Scripts\python.exe'
+$principal = Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir)
+if (-not (Test-Path -LiteralPath $python) -and (Test-Path -LiteralPath (Join-Path $principal '.venv\Scripts\python.exe'))) {
+    $python = Join-Path $principal '.venv\Scripts\python.exe'
+    Write-Host "Esta pasta não tem .venv. Usando o Python da cópia principal: $python"
+}
 if (-not (Test-Path -LiteralPath $python)) {
     Write-Host 'Falta o Python do projeto (.venv). Crie com: py -3.14 -m venv .venv'
     Write-Host 'Depois: .venv\Scripts\python.exe -m pip install -r requirements-lock.txt'
@@ -51,12 +58,39 @@ else {
         } | Receive-Job -Wait -AutoRemoveJob
     }
     if (-not $semApp -and -not (Test-Path (Join-Path $app 'node_modules'))) { $semApp = 'rode uma vez com -PrepararApp' }
+    if (-not $semApp) {
+        # Ter node_modules não basta: abre e fecha o navegador antes, para não descobrir isso depois de minutos.
+        Push-Location -LiteralPath $app
+        $navegador = "$(node (Join-Path $PSScriptRoot 'navegador-teste.cjs'))".Trim()
+        Pop-Location
+        if ($navegador -notin 'chromium', 'chrome', 'msedge') { $semApp = 'nenhum navegador de teste abriu; rode com -PrepararApp' }
+        elseif ($navegador -eq 'chromium') { Write-Host 'Navegador do App: Chromium de teste.' }
+        else { Write-Host "Navegador do App: $navegador do PC, em perfil temporário (o Chromium de teste não abriu)." }
+    }
+}
+
+# Numa worktree, .git é um arquivo e a auditoria não acha o índice. A cópia leva o commit e o que ainda não foi salvo no Git,
+# menos o que o .gitignore protege (pastas pessoais, .env). O índice daqui não muda.
+$raizTestes = $raiz; $semSuite = ''
+if (Test-Path -LiteralPath (Join-Path $raiz '.git') -PathType Leaf) {
+    $marca = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($raiz.ToLower())), 0, 4) -replace '-'
+    $raizTestes = Join-Path $env:TEMP "quantum-conferir-arvore-$marca"
+    $env:GIT_INDEX_FILE = Join-Path $env:TEMP "quantum-conferir-indice-$marca"
+    git read-tree HEAD
+    git -c core.safecrlf=false add -A
+    $arvore = git write-tree
+    $env:GIT_INDEX_FILE = $null
+    if (-not (Test-Path -LiteralPath $raizTestes)) { git clone --quiet --shared --no-checkout $raiz $raizTestes }
+    git -C $raizTestes update-ref --no-deref HEAD (git rev-parse HEAD)
+    git -C $raizTestes read-tree --reset -u $arvore
+    if ($LASTEXITCODE -ne 0) { $semSuite = 'a cópia da árvore falhou' } else { Write-Host "Árvore de trabalho do Git: suíte do QUANTUM em $raizTestes" }
 }
 
 $trabalho = {
-    param($pasta, $programa, $argumentos, $python, $chaves, $proxies)
+    param($pasta, $programa, $argumentos, $python, $chaves, $proxies, $navegador, $gancho)
     foreach ($n in $chaves + $proxies) { [Environment]::SetEnvironmentVariable($n, $null, 'Process') }
     $env:PYTHONUTF8 = '1'; $env:PYTHONIOENCODING = 'utf-8'; $env:PYTHON = $python
+    if ($navegador -in 'chrome', 'msedge') { $env:QUANTUM_NAVEGADOR = $navegador; $env:NODE_OPTIONS = "--require `"$gancho`"" }
     [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
     Set-Location -LiteralPath $pasta
     $ErrorActionPreference = 'Continue'
@@ -64,21 +98,52 @@ $trabalho = {
     $saida = & $programa @argumentos 2>&1 | ForEach-Object { "$_" }
     [pscustomobject]@{ Codigo = $LASTEXITCODE; Segundos = [int]$relogio.Elapsed.TotalSeconds; Saida = $saida }
 }
+$resultados = @()
+# Build igual ao guardado e barreira de vazamento, como no CI. Vem antes, porque usa a mesma cópia que os testes do App.
+function Conferir-Passos($nome, $passos) {
+    $relogio = [Diagnostics.Stopwatch]::StartNew(); $falha = ''
+    foreach ($p in $passos) { if (-not $falha) {
+        $r = Start-Job -ScriptBlock $trabalho -ArgumentList $p[0], $python, $p[1], $python, $chaves, $proxies | Receive-Job -Wait -AutoRemoveJob
+        if ($r.Codigo -ne 0) { $falha = "$($p[1][0])"; $r.Saida | Select-Object -Last 12 | ForEach-Object { Write-Host "  $_" } }
+    } }
+    [pscustomobject]@{ Conferência = $nome; Resultado = $(if ($falha) { "FALHOU: $falha" } else { 'passou' }); Testes = '-'; Pulados = '0'; Segundos = [int]$relogio.Elapsed.TotalSeconds }
+}
+New-Item -ItemType Directory -Force -Path $oficina, (Join-Path $oficina 'vazia') | Out-Null
+$copiaBuild = Join-Path $oficina 'build'; $exportado = Join-Path $oficina 'exportado'
+robocopy (Join-Path $raiz 'universidade') $copiaBuild /MIR /XD node_modules __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+$b = Conferir-Passos 'Build' @(, @($copiaBuild, @('fonte\build_app.py')))
+foreach ($f in 'index.html', 'sw.js', 'conteudo\ids-publicados.json') {
+    if ((Get-FileHash (Join-Path $copiaBuild $f)).Hash -ne (Get-FileHash (Join-Path $raiz "universidade\$f")).Hash) { $b.Resultado = "FALHOU: refaça o build ($f)" }
+}
+$resultados += $b
+if (-not $Publico) { $Publico = Join-Path (Split-Path -Parent $principal) 'universidade-pessoal-app' }
+if (Test-Path -LiteralPath (Join-Path $Publico 'index.html')) {
+    robocopy (Join-Path $oficina 'vazia') $exportado /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+    $resultados += Conferir-Passos 'Vazamento' @(
+        @($raiz, @('ferramentas\espelho_universidade.py', 'exportar', $exportado, $Publico)),
+        @($exportado, @('fonte\build_app.py')),
+        @($raiz, @('ferramentas\verificar_vazamento.py', $exportado)))
+} else { $semPublico = 'falta a cópia do App público; use -Publico <pasta>' }
+
 $suites = @(
-    @('QUANTUM', $raiz, $python, @('-m', 'unittest', 'discover', '-s', 'tests', '-t', '.')),
     @('TEIA', (Join-Path $raiz 'teia'), $python, @('-m', 'unittest', 'discover')),
     @('Espelho', $raiz, $python, @('ferramentas\espelho_universidade.py', 'conferir')))
+if (-not $semSuite) { $suites = , @('QUANTUM', $raizTestes, $python, @('-m', 'unittest', 'discover', '-s', 'tests', '-t', '.')) + $suites }
 if (-not $semPonte) { $suites += , @('Ponte', (Join-Path $oficina 'ponte'), 'npm.cmd', @('test')) }
 if (-not $semApp) { $suites += , @('App', (Join-Path $oficina 'universidade'), 'npm.cmd', @('test')) }
 
 # Com pouca memória, uma suíte por vez: em paralelo o PC travaria e testes com relógio falhariam à toa.
 $juntas = if ($livreGB -ge 3) { 2 } else { 1 }
 Write-Host "Rodando $($suites.Count) conferências, $juntas por vez. Leva alguns minutos."
-$resultados = @(); $fila = [Collections.Queue]::new(); $suites | ForEach-Object { $fila.Enqueue($_) }; $ativos = @{}
+$fila = [Collections.Queue]::new(); $suites | ForEach-Object { $fila.Enqueue($_) }; $ativos = @{}
 while ($fila.Count -or $ativos.Count) {
     while ($fila.Count -and $ativos.Count -lt $juntas) {
+        # A ponte testa envios ao mesmo tempo: com o PC ocupado ela falha à toa. Fica para o fim, sozinha.
+        if ($fila.Peek()[0] -eq 'Ponte') {
+            if ($fila.Count -gt 1) { $fila.Enqueue($fila.Dequeue()) } elseif ($ativos.Count) { break }
+        }
         $s = $fila.Dequeue()
-        $ativos[$s[0]] = Start-Job -Name $s[0] -ScriptBlock $trabalho -ArgumentList $s[1], $s[2], $s[3], $python, $chaves, $proxies
+        $ativos[$s[0]] = Start-Job -Name $s[0] -ScriptBlock $trabalho -ArgumentList $s[1], $s[2], $s[3], $python, $chaves, $proxies, $navegador, (Join-Path $PSScriptRoot 'navegador-teste.cjs').Replace('\', '/')
     }
     $pronto = Wait-Job -Job @($ativos.Values) -Any
     $r = Receive-Job $pronto; $nome = $pronto.Name
@@ -92,6 +157,9 @@ while ($fila.Count -or $ativos.Count) {
         Write-Host "--- $nome falhou. Linhas principais:"
         $r.Saida | Where-Object { $_ -match '^(FAIL|ERROR|AssertionError)|^\S+ .*\(\d+(\.\d+)?ms\)$' -and $_ -notmatch '^\u2714' } | Select-Object -Unique -First 20 | ForEach-Object { Write-Host "  $_" }
     }
+}
+foreach ($n in @(@('QUANTUM', $semSuite), @('Vazamento', $semPublico))) {
+    if ($n[1]) { $resultados += [pscustomobject]@{ Conferência = $n[0]; Resultado = "NÃO RODOU: $($n[1])"; Testes = '-'; Pulados = '-'; Segundos = 0 } }
 }
 if ($semPonte) { $resultados += [pscustomobject]@{ Conferência = 'Ponte'; Resultado = "NÃO RODOU: $semPonte"; Testes = '-'; Pulados = '-'; Segundos = 0 } }
 if ($semApp) { $resultados += [pscustomobject]@{ Conferência = 'App'; Resultado = "NÃO RODOU: $semApp"; Testes = '-'; Pulados = '-'; Segundos = 0 } }

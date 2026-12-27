@@ -799,9 +799,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             return
         item = estado["montando"]
         if item is not None and item.pergunta:
-            linha, corrigir = botoes_janela.palavra_que_vale_sempre(texto), None
-            if linha is None:
-                linha, corrigir = botoes_janela.montar(item, texto)
+            linha, corrigir = botoes_janela.montar(item, texto)
             if corrigir:  # nada é enviado: o texto fica no campo para acertar
                 rotulo.config(text=f"⚠ {corrigir}")
                 return

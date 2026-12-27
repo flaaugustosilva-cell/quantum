@@ -1,4 +1,5 @@
 import difflib
+import re
 import unicodedata
 
 
@@ -118,8 +119,66 @@ _AJUDA_CONTAS = (
 )
 
 
-def texto_ajuda() -> str:
-    return "\n".join(
-        f"  {comando}: {descricao}"
-        for comando, descricao in COMANDOS
-    ) + "\n\n" + _AJUDA_CONTAS
+def _secoes_ajuda():
+    """Liga o catálogo às legendas reais da janela. Nenhum item do menu é executado."""
+    from botoes_janela import FORA_DO_MENU, MENU
+
+    por_comando = {}
+    for secao, itens in MENU:
+        for item in itens:
+            chave = item.comando
+            if chave.startswith("corrigir rota "):
+                chave = "corrigir rota"
+            elif chave == "biblioteca" and item.pergunta:
+                chave = "biblioteca <nome>"
+            por_comando.setdefault(chave, []).append((secao, item.nome))
+
+    secoes = {secao: [] for secao, _ in MENU}
+    for nome, descricao in COMANDOS:
+        chave = re.split(r" [<\[]", nome, maxsplit=1)[0]
+        if nome.startswith("biblioteca <nome>"):
+            chave = "biblioteca <nome>"
+        destinos = por_comando.get(chave)
+        if nome in FORA_DO_MENU or not destinos:
+            secao = "Outros comandos"
+            onde = FORA_DO_MENU.get(nome, "Digite na conversa.")
+        else:
+            secao = destinos[0][0]
+            onde = " / ".join(legenda for _, legenda in destinos)
+        secoes.setdefault(secao, []).append((nome, descricao, onde))
+    return secoes
+
+
+def _palavras(texto):
+    return re.findall(r"[a-z0-9]+", sem_acentos(texto))
+
+
+def texto_ajuda(busca: str = "") -> str:
+    """Ajuda local por assunto. Só mostra textos fixos, mesmo se a busca for um comando."""
+    if len(busca) > 120:
+        return "Procure com até 120 caracteres. Exemplo: ajuda buscar som"
+    termos = set(_palavras(busca))
+    if busca and not termos:
+        return "Escreva o que procura. Exemplo: ajuda buscar nota"
+
+    def combina(texto):
+        palavras = _palavras(texto)
+        return all(any(p.startswith(t) for p in palavras) for t in termos)
+
+    blocos = []
+    for secao, itens in _secoes_ajuda().items():
+        linhas = []
+        for nome, descricao, onde in itens:
+            if not termos or combina(f"{nome} {descricao} {onde} {secao}"):
+                linhas.append(f"  {nome}: {descricao}")
+                if termos:
+                    linhas.append(f"    {onde}" if secao == "Outros comandos" else f"    Menu: {secao} → {onde}")
+        if linhas:
+            blocos.append("\n".join([secao.upper(), *linhas]))
+    if not termos or combina("calculadora matemática " + _AJUDA_CONTAS):
+        blocos.append("CALCULADORA\n" + _AJUDA_CONTAS)
+    if not blocos:
+        return "Não encontrei esse assunto. Tente uma palavra, como som ou nota, ou digite ajuda."
+    inicio = ("Só estou mostrando a ajuda. Nenhum comando foi executado." if termos else
+              "Para filtrar, digite ajuda buscar e uma palavra. Exemplo: ajuda buscar som")
+    return "\n\n".join([inicio, *blocos])

@@ -11,17 +11,19 @@ Antes de qualquer tarefa, leia:
 3. Arquivos de código grandes (`compreensao.py`, `main.py`): use `grep` e leia só o trecho.
 4. `ARQUITETURA.md` (tabela de arquivos e comandos) e `LIMPEZA.md` (scripts e classe B):
    **não leia inteiros**; use `grep -n "<arquivo>"` e leia só a linha que a tarefa toca.
+5. Leia [o fluxo de rodadas](docs/regras/rodadas.md), os dois arquivos de `docs/estado/` e
+   o relatório e o prompt indicados no campo `rodada` do JSON.
 
 O Codex (ChatGPT) lê o `AGENTS.md`, que aponta para este arquivo: as regras valem igualmente para ele (U1, 12/12/2026).
 A Universidade Pessoal é desenvolvida só em `universidade/` (fonte única; ver `AGENTS.md`, seção "Universidade").
 
-Desde 13/10/2026 o Gemini e o Claude Code programam o QUANTUM com os mesmos acessos e a mesma
-autorização permanente (ver `GEMINI.md`). Quando programar, siga o fluxo abaixo. No início de cada
-tarefa, diga ao Flavio qual modelo e esforço usar. Um chat por tarefa.
+Desde 27/12/2026, Codex e Claude alternam a responsabilidade. Cada chat de atualização inclui auditoria
+completa, uma grande atualização, testes, relatório e prompt para o outro agente. Use o modelo mais capaz
+disponível e esforço máximo. Diga ao Flavio a configuração recomendada e as limitações conhecidas.
 
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
-- Trabalhe numa tarefa por vez, num ramo próprio, nunca direto no `main` (exceto tarefa só de documentação, abaixo).
+- Trabalhe em uma rodada por vez, em ramo próprio. Agrupe tarefas relacionadas até uma entrega verificável.
 - Toda mudança vem com testes `unittest`. Rode
   `python -m unittest discover -s tests -t . -v`
   antes do commit; todos precisam passar.
@@ -33,8 +35,8 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
   quebrar" no `PROJETO.md`.
 - Explique em português simples o que mudou e por quê. O Flavio está
   aprendendo a programar.
-- Antes de começar, rode `git checkout main` e `git pull`, e crie o ramo da
-  tarefa a partir do `main` atualizado.
+- Comece pela `main` atualizada e crie um ramo próprio. Para dependência de PR pendente,
+  siga a regra de base explícita em `docs/regras/rodadas.md`.
 - Ao terminar, registre a tarefa como feita no topo do `HISTORICO.md` (e tire-a do
   `BACKLOG.md` e do `BACKLOG-REFERENCIA.md`), faça o commit e
   envie o ramo com `git push -u origin <nome-do-ramo>`. O Flavio não é
@@ -54,20 +56,16 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 - Tarefa só de documentação vai direto no `main`, com o diff mostrado antes do push, **exceto** arquivo
   do `manifesto_governanca.json` (inclui este `CLAUDE.md`, o `GEMINI.md`, `.claude/`, `PROJETO.md` e
   `docs/regras/`): esses vão em ramo, com revisão independente, hash novo no manifesto e verificador.
-- No final, diga em português simples (curto) o que mudou e quais comandos o
-  Flavio deve rodar para testar.
-- **Fim de cada tarefa:** o chat entrega ao Flavio o **prompt pronto do próximo
-  chat**, em bloco de código: manda ler o `CLAUDE.md`, diz a próxima tarefa da
-  "Ordem única de trabalho", o estado atual (ramo, commit do `main`, testes,
-  versão), o que o Flavio ainda roda no terminal e a linha
-  **"Modelo: ___; esforço: ___"**. O Flavio usa um chat por tarefa e o VS Code
-  só como terminal; ele só copia e cola num chat novo.
+- **Fim de cada rodada**. Salve o relatório completo e o prompt pronto para o agente seguinte
+  em `docs/rodadas/` e atualize o estado, conforme `docs/regras/rodadas.md`. Inclua os dois links
+  na seção Passagem do PR privado. No chat, explique o resultado, limites e como testar e entregue
+  o prompt em bloco de código, com a linha de modelo e esforço máximo.
 
 - **Nunca leia nem liste a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM), nem a pasta `notas/` (textos que o Flavio manda o QUANTUM criar com `criar nota`, T29) nem a pasta `dados/`. Se precisar de um deles, peça ao Flavio.
 
 ## Estimativa de chance e persistência (decisão do Flavio, 28/10/2026)
 
-Vale para o DESENVOLVIMENTO do QUANTUM (Claude Code e Gemini). Para o QUANTUM em execução, vale só como proposta: ele pode sugerir caminhos alternativos, mas toda ação continua passando pelo portão de autorização. Esta regra não muda nenhuma regra de segurança.
+Vale para o DESENVOLVIMENTO do QUANTUM (Codex e Claude). Para o QUANTUM em execução, vale só como proposta: ele pode sugerir caminhos alternativos, mas toda ação continua passando pelo portão de autorização. Esta regra não muda nenhuma regra de segurança.
 
 1. Estimativa antes de implementar. Toda tarefa, ideia, ajuste ou melhoria nova começa com:
    - chance de dar certo, em faixa (ex.: "entre 60% e 80%");
@@ -81,7 +79,7 @@ Vale para o DESENVOLVIMENTO do QUANTUM (Claude Code e Gemini). Para o QUANTUM em
 
 ## Autorização permanente do Flavio (25/10/2026)
 
-Vale para o **desenvolvimento** do QUANTUM pelo Claude Code e pelo Gemini (Antigravity). **NÃO vale** para o que o QUANTUM faz quando está
+Vale para o **desenvolvimento** do QUANTUM pelos agentes de código conforme o `AGENTS.md`. **NÃO vale** para o que o QUANTUM faz quando está
 rodando: o portão de autorização no código continua exigindo a autorização explícita dele. O Flavio pode
 revogar dizendo "volte a pedir autorização".
 
@@ -101,26 +99,13 @@ revogar dizendo "volte a pedir autorização".
 5. **Proibido sempre:** ler `dados/`, `biblioteca/`, `notas/` ou `.env`; imprimir chaves; rodar medição (`avaliar_*.py`) ou
    qualquer coisa com rede ou com modelo; force push; apagar ramo não juntado.
 
-## Como começar cada tarefa
+## Como começar a próxima rodada
 
-- Existe o comando **`/proxima`** (`.claude/commands/proxima.md`): faz a próxima tarefa aberta do `BACKLOG.md`.
-- Existe o subagente **`revisor-independente`** (`.claude/agents/revisor-independente.md`, Opus, só leitura, sem
-  Bash: o diff é colado na chamada); o `/proxima` o chama uma vez nas tarefas de risco.
-- Esse é o jeito padrão de começar cada tarefa: abra um chat novo, escolha o modelo com `/model` e digite `/proxima`.
-- Vale a regra de um chat por tarefa.
+No Claude Code, use o prompt da rodada anterior ou `/proxima`. No Codex, use o prompt deixado pelo
+Claude. A seleção do modelo e do esforço depende da plataforma. As colunas antigas do backlog não
+mandam trocar para um modelo inferior nem dividir o pacote em chats.
 
-## Delegar por modelo e esforço (autorizado pelo Flavio em 27/10/2026)
-
-O chat não troca o próprio modelo, mas pode delegar partes a subagentes de outro modelo.
-Quando a coluna "Modelo e esforço" do `BACKLOG.md` pedir um modelo diferente do chat atual:
-
-- **Desenho** marcado "Opus alto/máximo": chame um subagente com `model: opus` e o `effort`
-  da tabela. Passe a tarefa, os arquivos a ler e o que ele deve entregar (um documento em `docs/`).
-- **Código** marcado "Sonnet": chame um subagente com `model: sonnet` e o esforço da tabela,
-  entregando o desenho já aprovado. Se o chat já estiver nesse modelo, faça direto.
-- **Revisão independente:** continua sendo o `revisor-independente`, uma vez, nas tarefas de risco.
-- O subagente não vê a conversa: o prompt precisa trazer tudo. Ele obedece às mesmas proibições
-  (sem `dados/`, `biblioteca/`, `.env`, rede, medição, chaves) e à lista de parada. O chat confere
-  o resultado, roda a suíte e conta ao Flavio, em português simples, o que cada um fez.
-- Se a tarefa tiver pouco a delegar, não delegue: faça direto e diga qual modelo seria o ideal.
-- O Flavio pode revogar dizendo "não delegue".
+A revisão independente de risco continua obrigatória, uma vez, só para leitura. No Claude Code,
+use `revisor-independente` (`.claude/agents/revisor-independente.md`, Opus), com o diff e o escopo.
+No Codex, peça a um subagente independente a mesma revisão de leitura. Registre no relatório se a
+revisão específica por Claude Opus exigida pela governança ainda faltar. Nenhum agente aprova por Flavio.

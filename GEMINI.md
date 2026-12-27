@@ -3,6 +3,10 @@
 Este arquivo espelha o `CLAUDE.md`, adaptado para o Gemini. Se um dos dois mudar, mude o outro
 no mesmo commit. O Gemini possui os mesmos acessos e a mesma autorização permanente que o Claude Code.
 
+Desde 27/12/2026, o fluxo padrão é a alternância entre Codex e Claude. O Gemini só participa quando
+o Flavio o escolher expressamente. Preserve a vez registrada e aplique [as regras da rodada](docs/regras/rodadas.md)
+com o modelo mais capaz disponível e esforço máximo.
+
 ## Antes de tudo (trava de privacidade)
 
 - **Nunca leia nem liste a pasta `dados/`, a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM), **a pasta `notas/`** (criada pelo comando `criar nota`, T29) **nem o arquivo `.env`**. Se precisar de um deles, peça ao Flavio.
@@ -23,7 +27,7 @@ no mesmo commit. O Gemini possui os mesmos acessos e a mesma autorização perma
 
 ## Regras de código
 
-- Uma tarefa por vez, **num ramo próprio**, nunca direto no `main` (exceto tarefa só de
+- Uma rodada por vez, **num ramo próprio**, nunca direto no `main` (exceto tarefa só de
   documentação: um commit no `main`, com o diff mostrado ao Flavio antes do `git push`).
 - Toda mudança vem com testes `unittest` que **falham se a mudança for desfeita**. Rode só o módulo
   afetado durante o trabalho e a suíte completa **uma vez** antes do commit:
@@ -52,10 +56,8 @@ Rode uma revisão independente usando o subagente só de leitura (`revisor-indep
   `git ls-remote --heads origin <ramo>`. Quando valerem todas as condições da Autorização permanente abaixo, faça `git checkout main; git pull`, merge `--no-ff`, suíte e push do `main`. Antes de juntar, rode `ferramentas\verificar-antes-de-juntar.ps1` no ramo da tarefa (Etapa 02, 02.0): suíte sem chaves e sem proxy, mínimo de testes e frase do Flavio se o ramo muda arquivo do `manifesto_governanca.json` (atualize o hash no mesmo ramo). Arquivo do manifesto (inclui este `GEMINI.md`, `CLAUDE.md`, `PROJETO.md`, `.claude/` e `docs/regras/`) nunca vai direto no `main`, mesmo sendo só documentação.
 - Diga ao Flavio, em português simples e curto, o que mudou, por quê e os comandos para testar. Ele
   está aprendendo: explique sem jargão e aponte problemas diretamente.
-- **Fim de cada tarefa:** entregue o **prompt pronto do próximo chat**, em bloco de código: manda ler
-  o `GEMINI.md` (ou usar `/proxima`), diz a próxima tarefa da "Ordem única", o estado atual (ramo, commit do `main`,
-  testes, versão), o que o Flavio ainda roda no terminal e a linha **"Modelo: ___; esforço: ___"**.
-  Um chat por tarefa. No início de cada tarefa, diga qual modelo e esforço usar.
+- Ao encerrar uma rodada, registre a auditoria completa, a grande atualização e os testes.
+  Entregue relatório e prompt para o próximo agente nos arquivos, no PR e no chat conforme `docs/regras/rodadas.md`.
 
 ## Estimativa de chance e persistência (decisão do Flavio, 28/10/2026)
 
@@ -91,10 +93,7 @@ Vale para o **desenvolvimento** do QUANTUM pelo Claude Code e pelo Gemini (Antig
 5. **Proibido sempre:** ler `dados/`, `biblioteca/`, `notas/` ou `.env`; imprimir chaves; rodar medição (`avaliar_*.py`) ou
    qualquer coisa com rede ou com modelo; force push; apagar ramo não juntado.
 
-## Como começar cada tarefa
+## Retomada
 
-- Existe o comando **`/proxima`** (`.claude/commands/proxima.md`): faz a próxima tarefa aberta do `BACKLOG.md`.
-- Existe o subagente **`revisor-independente`** (`.claude/agents/revisor-independente.md`, só leitura, sem
-  Bash: o diff é colado na chamada); o `/proxima` o chama uma vez nas tarefas de risco.
-- Esse é o jeito padrão de começar cada tarefa: abra um chat novo, escolha o modelo e digite `/proxima`.
-- Vale a regra de um chat por tarefa.
+Leia os arquivos de `docs/estado/` e a passagem da rodada mais recente. O comando `/proxima` é do Claude.
+A revisão de risco continua independente, só de leitura e com o diff.

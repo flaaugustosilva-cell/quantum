@@ -1,6 +1,6 @@
 # Regras: arquivos que governam o sistema e regras do portão
 
-Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026). As regras valem como antes; o `PROJETO.md` guarda o resumo e aponta para cá. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
+Texto originário do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026). As regras valem como antes; o `PROJETO.md` guarda o resumo e aponta para cá. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
 
 ## Arquivos que governam o sistema
 
@@ -8,6 +8,8 @@ Estes arquivos decidem o que o QUANTUM pode fazer. **Nenhuma tarefa de
 auto-aprimoramento pode alterá-los.** Só mudam por tarefa pedida pelo
 Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 
+- `main.py` (inclui a seleção dos comandos digitados antes da conversa), `comandos.py` (catálogo e ajuda),
+  `tests/test_comandos_diretos.py` e `tests/test_rodadas.py` (passagem e alternância);
 - `autorizacao.py` (portão de autorização e `REGISTRO_FERRAMENTAS`, o
   registro fixo de ferramentas e seus riscos);
 - `tests/test_t12_autorizacao.py` (os testes que provam as regras do portão);

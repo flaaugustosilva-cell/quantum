@@ -92,6 +92,8 @@ MENU = (
         Item("Fechar o QUANTUM", "sair", botao="Fechar", confirmar="Fechar o QUANTUM?"),
     )),
     ("Mais", (
+        Item("Encontrar um comando…", "ajuda buscar",
+             "Qual assunto? Exemplo: som. Para buscar Parar, digite freio.", "Procurar"),
         Item("Ver tudo o que sei fazer", "ajuda"),
         Item("Ver a versão", "versao"),
         Item("Ver as IAs disponíveis", "provedores"),
@@ -112,7 +114,7 @@ FORA_DO_MENU = {
     "parar": "tem botão próprio",
     "tela [pergunta]": "tem botão próprio (Ver a tela)",
     "fila": "pede o código da conta e só funciona no terminal",
-    "agir <objetivo>": "o menu usa agir tarefa, que faz o mesmo e mostra a lista",
+    "agir <objetivo>": "Digite para uma ação por vez, com captura da janela. O menu oferece uma tarefa de vários passos com os nomes dos botões.",
 }
 
 
@@ -128,6 +130,8 @@ def _ajeitar(comando, texto):
     if comando in ("pesquisar", "wikipedia", "artigos"):
         texto = texto.rstrip("?!. ")
         return (texto, None) if texto else (None, "Escreva o assunto.")
+    if comando == "buscar experiencia" and not re.search(r"\w", texto):
+        return None, "Escreva as palavras que procura."
     if comando == "criar nota":  # o nome vira nome de arquivo: "Lista de compras" -> "Lista-de-compras"
         nome = re.sub(r"[^A-Za-z0-9_]+", "-", _sem_acento(re.sub(r"\.md$", "", texto, flags=re.I))).strip("-_")
         return (nome, None) if nome else (None, "O nome precisa ter letras ou números.")
@@ -150,6 +154,10 @@ def montar(item, texto=""):
     """(a linha que o Flavio digitaria para este item, None) ou (None, o que corrigir)."""
     if not item.pergunta:
         return item.comando, None
+    # O freio sempre tem prioridade. Na busca de ajuda, "sair" é um assunto.
+    especial = palavra_que_vale_sempre(texto)
+    if especial == "parar" or (especial == "sair" and item.comando != "ajuda buscar"):
+        return especial, None
     texto, corrigir = _ajeitar(item.comando, texto.strip())
     return (None, corrigir) if corrigir else (f"{item.comando} {texto}", None)
 

@@ -1,6 +1,6 @@
 # Ambiente e regras de colaboração (versão completa)
 
-Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026): é a versão completa de "O que é", "Ambiente" e "Regras de colaboração". O `PROJETO.md` guarda o resumo. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
+Texto originário do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026): é a versão completa de "O que é", "Ambiente" e "Regras de colaboração". O `PROJETO.md` guarda o resumo. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
 
 ## O que é
 
@@ -35,7 +35,7 @@ de conhecimento amplo". Ela orienta, mas não antecipa etapas.
 ## Regras de colaboração (obrigatórias)
 
 1. **Explique de forma simples.** O Flavio está aprendendo.
-2. **Mudanças pequenas e incrementais.** Uma tarefa do `BACKLOG.md` por vez.
+2. **Uma grande atualização por rodada.** Codex e Claude se alternam. Audite o projeto inteiro e agrupe tarefas relacionadas do `BACKLOG.md` em passos testáveis. Siga `docs/regras/rodadas.md`.
 3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for
    desfeita.
 4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** ou qualquer

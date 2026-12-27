@@ -1341,9 +1341,9 @@ def _comando_de_experiencia(entrada):
     texto = re.sub(r"[.!?,;:]+\s*$", "", texto).strip()
     if re.fullmatch(r"registrar\s+experiencia", texto):
         return "registrar", ""
-    busca = re.fullmatch(r"buscar\s+experiencia\s+(.+)", texto)
+    busca = re.fullmatch(r"buscar\s+experiencia(?:\s+(.+))?", texto, re.DOTALL)
     if busca:
-        return "buscar", busca.group(1).strip()
+        return "buscar", (busca.group(1) or "").strip()
     return None, None
 
 
@@ -3813,15 +3813,7 @@ class Nucleo:
             elif proposta.comando == "gravidade":
                 mostrar_estudo_gravidade(proposta.argumento)
             elif proposta.comando == "buscar experiencia":
-                encontrados = experiencias.buscar_experiencias(proposta.argumento)
-                if not encontrados:
-                    escrever("\nNenhuma experiência encontrada.\n")
-                else:
-                    escrever("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
-                    for registro in encontrados:
-                        escrever(experiencias.formatar_experiencia(registro))
-                        escrever()
-
+                self._buscar_experiencia(proposta.argumento)
             return True
 
         # Nível 2: Sai da máquina -> propõe o comando pronto, diz o destino e pede s/n
@@ -4458,46 +4450,289 @@ class Nucleo:
             pesquisas_do_plano.append(proxima_antes if guardou else None)
         return concluiu
 
-    def _processar(self, entrada):
-        entrada = entrada.strip()
-        if not entrada:
-            return True
-        correcao_rota = _interpretar_comando_corrigir_rota(entrada)
-        if correcao_rota is not None:
-            self._corrigir_rota(correcao_rota)
-            return True
-        # A correção vale só para a resposta imediatamente anterior. Qualquer
-        # outra entrada encerra a janela, inclusive comandos que não conversam.
-        self._caso_rota_pendente = None
-        if entrada.lower() == "sair":
-            escrever("\nQUANTUM encerrado.")
-            return False
-        # Item 10 (D8): texto que começa com `biblioteca`, ou com uma palavra parecida,
-        # é SEMPRE o comando local e nunca vai a modelo, nem à conversa.
-        pedido_biblioteca = biblioteca.interpretar_comando(entrada)
-        if pedido_biblioteca is not None:
+    # Comandos digitados. Cada reconhecedor decide só se a entrada lhe pertence.
+    # Um pedido reconhecido termina aqui, inclusive em caso de recusa ou erro.
+    # Os executores e as autorizações continuam nos mesmos caminhos do portão.
+
+    def _pedido_biblioteca(self, entrada, pedido):
+        try:
+            self._comando_biblioteca(pedido)
+            # "buscar" na biblioteca não pode virar pesquisa web no planejador.
+            if pedido[0] != "buscar":
+                self._guardar_frase_usuario_sessao(entrada)
+        except KeyboardInterrupt:
+            escrever("\nLeitura da biblioteca interrompida.\n")
+
+    def _pedido_nota(self, pedido_nota):
+        try:
+            self._comando_criar_nota(pedido_nota["nome"])
+        except KeyboardInterrupt:
+            escrever("\nCriação de nota interrompida; se você já tinha digitado sim, confira a pasta notas.\n")
+
+    def _pedido_link(self, pedido_triagem):
+        if pedido_triagem[0] == "link":
             try:
-                self._comando_biblioteca(pedido_biblioteca)
-                # Item 18: as palavras da busca local não entram no contexto do planejador
-                # (lá, "buscar" valeria como pedido de pesquisa na web).
-                if pedido_biblioteca[0] != "buscar":
-                    self._guardar_frase_usuario_sessao(entrada)
+                mostrar_triagem_link(self.portao, pedido_triagem[1], self.fatos)
             except KeyboardInterrupt:
-                escrever("\nLeitura da biblioteca interrompida.\n")
-            return True
-        # T29: `criar nota <nome>` vai ao portão (alteracao_reversivel); o texto digitado
-        # nunca vai à memória, ao contexto do planejador nem a modelo. Formas parecidas
-        # recebem um texto fixo.
-        pedido_nota = None if entrada.endswith("?") else _PADRAO_CRIAR_NOTA.fullmatch(entrada)
-        if pedido_nota is not None:
+                escrever("\nTriagem de link interrompida.\n")
+        else:
+            escrever(f"\n{triagem_link.TEXTO_USO}\n")
+
+    def _pedido_seguranca(self):
+        try:
+            mostrar_seguranca_pc(self.portao)
+        except KeyboardInterrupt:
+            escrever("\nLeitura da proteção do Windows interrompida.\n")
+
+    def _pedido_auditoria_guardiao(self):
+        # 22c (M6): só lê o registro do guardião; nada vai a modelo nem à memória.
+        try:
+            texto = auditoria_guardiao.texto_da_conferencia(auditoria_guardiao.conferir_somente_leitura())
+        except auditoria_guardiao.ErroAuditoria as erro:
+            texto = f"⚠️ {erro}."
+        except KeyboardInterrupt:
+            texto = "Conferência interrompida."
+        escrever(f"\n{texto}\n")
+
+    def _pedido_arquivo(self, pedido_arquivo):
+        if pedido_arquivo[0] == "arquivo":
             try:
-                self._comando_criar_nota(pedido_nota["nome"])
+                mostrar_conferencia_arquivo(self.portao, pedido_arquivo[1], self.fatos)
             except KeyboardInterrupt:
-                escrever("\nCriação de nota interrompida; se você já tinha digitado sim, confira a pasta notas.\n")
+                escrever("\nConferência do arquivo interrompida.\n")
+        else:
+            escrever(f"\n{conferir_arquivo.TEXTO_USO}\n")
+
+    def _registrar_experiencia(self):
+        experiencias.registrar_experiencia(
+            ler_terminal=self.canal.perguntar,
+            escrever=self.canal.escrever,
+        )
+
+    def _buscar_experiencia(self, termo_experiencia):
+        if not termo_experiencia or not re.search(r"\w", termo_experiencia):
+            escrever("\nUse buscar experiencia seguido das palavras que procura.\n")
+            return
+        encontrados = experiencias.buscar_experiencias(termo_experiencia)
+        if not encontrados:
+            escrever("\nNenhuma experiência encontrada.\n")
+            return
+        escrever("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
+        for registro in encontrados:
+            escrever(experiencias.formatar_experiencia(registro))
+            escrever()
+
+    def _pedido_analise_local(self):
+        try:
+            self._analisar_ultima_fonte()
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nAnálise interrompida.\n")
+
+    def _pedido_analise_nuvem(self, analise_servico):
+        if analise_servico.group(1) == "groq":
+            escrever(f"\n⚠️ {ERRO_GROQ_ANALISE}\n")
+            return
+        try:
+            self._analisar_ultima_fonte_nuvem()
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nAnálise interrompida.\n")
+
+    def _limpar_fontes(self):
+        quantas = len(self.pesquisas_sessao)
+        self.pesquisas_sessao.clear()
+        escrever(f"\n✓ {quantas} pesquisa(s) guardada(s) apagada(s) da sessão.\n")
+
+    def _pedido_sintese(self, pedido_sintese):
+        servico_sintese = pedido_sintese.group(1)
+        if servico_sintese == "groq":
+            escrever(f"\n⚠️ {ERRO_GROQ_SINTESE}\n")
+            return
+        if servico_sintese is None:
+            escrever(
+                "\nA síntese só existe na nuvem, com confirmação: use "
+                "sintetizar nuvem <números> (veja as pesquisas com: fontes).\n"
+            )
+            return
+        try:
+            self._sintetizar_nuvem(
+                [int(n) for n in re.findall(r"\d+", pedido_sintese.group(2) or "")]
+            )
+        except (KeyboardInterrupt, EOFError):
+            escrever("\nSíntese interrompida; nada foi enviado.\n")
+
+    def _pedido_leitura(self, entrada, pedido_leitura_pagina):
+        self._executar_leitura_pagina(pedido_leitura_pagina.group(1))
+        self._guardar_frase_usuario_sessao(entrada)
+
+    def _pedido_acao_tela(self, resto):
+        # P12: uma ação por vez, só na janela escolhida; Esc cancela; nunca delegável.
+        portao = self.portao
+        resto = resto.strip()
+        if resto.casefold() == "janela":
+            self.agente_tarefa.esquecer()  # a liberação vale só para a escolha em que foi dada
+            escrever("\n" + self.agente_tela.escolher_janela(portao, escrever) + "\n")
+        elif sem_acentos(resto.casefold()).strip(" .!?") in ("botoes", "botao", "ler botoes", "ver botoes", "listar botoes"):
+            escrever("\n" + self.agente_tela.botoes(portao) + "\n")  # só lê os nomes; não clica
+        elif sem_acentos(resto.casefold()).strip(" .!?") == "liberar":
+            escrever("\n" + self.agente_tarefa.liberar() + "\n")
+        elif resto.split(" ")[0].casefold() in ("tarefa", "ensaio"):
+            escrever("\n" + self.agente_tarefa.tarefa(portao, resto[len("tarefa"):], escrever,
+                                                       ensaio=resto.casefold().startswith("ensaio")) + "\n")
+        elif resto.casefold() in ("fim", "parar"):
+            self.agente_tarefa.esquecer()
+            escrever("\n" + self.agente_tela.esquecer() + "\n")
+        else:
+            escrever("\n" + self.agente_tela.agir(portao, resto, escrever) + "\n")
+
+    def _pedido_auditoria_codigo(self):
+        try:
+            mostrar_auditoria_codigo(self.portao)
+        except KeyboardInterrupt:  # Ctrl+C na leitura: avisa e a conversa segue
+            escrever("\nAuditoria do código interrompida.\n")
+
+    def _ajustar_verificacao(self, ligada):
+        self.estado_verificacao_sessao.ligada = ligada
+        if ligada:
+            escrever("\n✓ Verificação ligada.\n")
+            avisar_verificacao(self.engine, self.estado_verificacao_sessao)
+        else:
+            escrever("\n✓ Verificação desligada: nada será enviado a outra nuvem.\n")
+
+    def _ajustar_planejador(self, ligada):
+        self.planejador_ligado = ligada
+        if self.planejador_ligado:
+            escrever(
+                "\n✓ Planejador ligado (só nesta sessão). Frases sem comando "
+                "passam por um plano de ferramentas feito pelo modelo local "
+                f"{MODELO_PLANEJADOR}; o que sai do computador pede s/n a cada "
+                "passo. Enquanto ele estiver ligado, o modelo local rápido "
+                f"({MODELO_LOCAL_RAPIDO}) não é usado: um só modelo na memória "
+                "(salvo se você fixou outro modelo com 'usar modelo'; aí o "
+                "planejador não roda).\n"
+            )
+        else:
+            escrever("\n✓ Planejador desligado.\n")
+
+    def _ajustar_teia(self, ligada):
+        self.teia_ligada = ligada
+        if self.teia_ligada:
+            escrever(
+                "\n✓ Sugestões da TEIA ligadas (só nesta sessão). Quando eu entender "
+                "que uma frase pede um comando, mostro qual é; nada é executado: "
+                "para usar, digite o comando.\n"
+            )
+        else:
+            escrever(
+                "\n✓ Sugestões da TEIA desligadas."
+                + (" Continuo guardando suas frases; para parar: teia guardar desligado"
+                   if self.guardar_pedidos else "") + "\n"
+            )
+
+    def _usar_provedor_nuvem(self, nome):
+        self.estado_automatico.ligado = False
+        self.modelo_local_fixo = False
+        trocar_provedor(self.engine, nome, self.estado_verificacao_sessao,
+                        self._motivo_bloqueio_porta())
+
+    def _pedido_modelo(self, pedido_modelo):
+        self.estado_automatico.ligado = False
+        if trocar_modelo_local(self.engine, pedido_modelo["nome"]):
+            self.modelo_local_fixo = True
+
+    def _pedido_fonte(self, entrada, fonte_cientifica):
+        self._fonte_cientifica_com_confirmacao(
+            fonte_cientifica["fonte"],
+            fonte_cientifica["termo"],
+        )
+        self._guardar_frase_usuario_sessao(entrada)
+
+    def _pedido_cve(self, entrada, comando_cve):
+        self._cve_com_confirmacao(comando_cve["codigo"])
+        self._guardar_frase_usuario_sessao(entrada)
+
+    # Ordem de precedência das formas locais, inclusive as incompletas. Elas
+    # nunca podem cair na conversa. None é o único sinal de "não reconheci".
+    _LOCAIS = (
+        (biblioteca.interpretar_comando, _pedido_biblioteca),
+        (lambda t: None if t.endswith("?") else _PADRAO_CRIAR_NOTA.fullmatch(t),
+         lambda n, t, p: n._pedido_nota(p)),
+        (lambda t: _PADRAO_CRIAR_NOTA_QUASE.fullmatch(sem_acentos(t)) if len(t) <= 60 else None,
+         lambda n, t, p: escrever(f"\n{notas.TEXTO_USO}\n")),
+        (triagem_link.interpretar_comando, lambda n, t, p: n._pedido_link(p)),
+        (lambda t: seguranca_pc.eh_comando(t) or None, lambda n, t, p: n._pedido_seguranca()),
+        (lambda t: t.casefold().split() == ["conferir", "auditoria"] or None,
+         lambda n, t, p: n._pedido_auditoria_guardiao()),
+        (conferir_arquivo.interpretar_comando, lambda n, t, p: n._pedido_arquivo(p)),
+    )
+
+    # Apenas texto digitado. A2 e planejador têm listas próprias e não chamam
+    # esta tabela. As funções recebem a sessão atual, nunca o nome de um método.
+    _EXATOS = {
+        "status": lambda n: mostrar_status(n.engine, n.estado_automatico),
+        "provedores": lambda n: mostrar_provedores(n.engine),
+        "fatos": lambda n: mostrar_fatos(n.fatos),
+        "sistema": lambda n: mostrar_estado_sistema(n.portao),
+        "fila": _comando_fila,
+        "audio": lambda n: mostrar_estado_audio(n.portao, engine=n.engine, explicar=False),
+        "audio explicar": lambda n: mostrar_estado_audio(n.portao, engine=n.engine, explicar=True),
+        "usar local": _usar_local,
+        "usar nuvem": lambda n: n._usar_provedor_nuvem("ollama_nuvem"),
+        "usar groq": lambda n: n._usar_provedor_nuvem("groq"),
+        "usar automatico": _ligar_modo_automatico,
+    }
+    _APELIDOS = {
+        "audio status": "audio",
+        "diagnostico audio": "audio",
+        "diagnostico audio explicar": "audio explicar",
+    }
+
+    _COM_TEXTO = {
+        "tela": lambda n, resto: escrever("\n" + n.observador_tela.observar(n.portao, resto) + "\n"),
+        "agir": _pedido_acao_tela,
+        "casos semelhantes": lambda n, resto: n._mostrar_casos_semelhantes(resto.strip()),
+        "gravidade": lambda n, resto: mostrar_estudo_gravidade(resto.strip()),
+    }
+
+    _AJUSTES = {
+        "verificar": _ajustar_verificacao,
+        "pensar": lambda n, ligada: mudar_pensamento_local(n.engine, ligado=ligada),
+        "planejar": _ajustar_planejador,
+        "teia": _ajustar_teia,
+    }
+
+    # Só as formas que já aceitavam acentos e pontuação. Nunca normalizar
+    # por atacado um comando que muda de provedor ou uma ação que será aprovada.
+    _SEM_ACENTOS = (
+        (re.compile(r"ajuda\s+buscar(?:\s+(.+))?", re.DOTALL), lambda n, p: escrever(texto_ajuda(p[1] or ""))),
+        (re.compile(r"ajuda[\s.!]*"), lambda n, p: escrever(texto_ajuda())),
+        (re.compile(r"versao[\s.!]*"), lambda n, p: escrever(f"QUANTUM v{VERSAO}")),
+        (re.compile(r"analisar[\s.!]*"), lambda n, p: n._pedido_analise_local()),
+        (re.compile(r"analisar\s+(nuvem|groq)[\s.!]*"), _pedido_analise_nuvem),
+        (re.compile(r"fontes[\s.!]*"), lambda n, p: n._mostrar_pesquisas_sessao()),
+        (re.compile(r"limpar\s+fontes[\s.!]*"), lambda n, p: n._limpar_fontes()),
+        (re.compile(r"sintetizar(?:\s+(nuvem|groq))?((?:[\s,]+\d{1,4})*)[\s.!]*"), _pedido_sintese),
+        (_PADRAO_AUDITAR_CODIGO, lambda n, p: n._pedido_auditoria_codigo()),
+    )
+    _SEM_INTERROGACAO = (
+        (_PADRAO_DESFAZER, lambda n, t, p: n._comando_desfazer(p["codigo"])),
+        (_PADRAO_LEITOR_PAGINAS, _pedido_leitura),
+        (_PADRAO_FONTE_CIENTIFICA, _pedido_fonte),
+        (_PADRAO_CVE_COMANDO, _pedido_cve),
+    )
+
+    def _despachar_comando(self, entrada):
+        """True encerra a entrada, mesmo se o tratador apenas informou um erro."""
+        cmd = entrada.lower()
+        if _PADRAO_PARAR.fullmatch(cmd):
+            self._acionar_freio()
             return True
-        if _PADRAO_CRIAR_NOTA_QUASE.fullmatch(sem_acentos(entrada)) and len(entrada) <= 60:
-            escrever(f"\n{notas.TEXTO_USO}\n")
-            return True
+
+        for reconhecer, tratar in self._LOCAIS:
+            pedido = reconhecer(entrada)
+            if pedido is not None:
+                tratar(self, entrada, pedido)
+                return True
+
         # C4: `melhorar frase <texto>` (ou `sugerir frase`): o modelo LOCAL fixo sugere uma frase
         # melhor, só na tela. Não é ação (não passa pelo portão); a frase e a sugestão não vão à
         # memória, aos fatos, ao contexto do planejador, aos registros, à auditoria nem à nuvem.
@@ -4515,47 +4750,6 @@ class Nucleo:
             return True
         # T28 (D6): `propor melhorias` exato vai ao portão; formas parecidas recebem um
         # texto fixo e NUNCA chegam ao modelo da conversa nem ao planejador.
-        # T31: `checar link <link>` exato vai ao portão (leitura local, sem rede); formas
-        # incompletas recebem o texto de uso e nunca chegam ao modelo da conversa.
-        pedido_triagem = triagem_link.interpretar_comando(entrada)
-        if pedido_triagem is not None:
-            if pedido_triagem[0] == "link":
-                try:
-                    mostrar_triagem_link(self.portao, pedido_triagem[1], self.fatos)
-                except KeyboardInterrupt:
-                    escrever("\nTriagem de link interrompida.\n")
-            else:
-                escrever(f"\n{triagem_link.TEXTO_USO}\n")
-            return True
-        # T31 Leva 2: `seguranca` (leitura de configuração do Windows) e `conferir arquivo <nome>`
-        # (hash de um arquivo de Downloads). Comandos exatos; formas incompletas recebem o texto de
-        # uso e nunca chegam ao modelo da conversa, à memória nem ao planejador.
-        if seguranca_pc.eh_comando(entrada):
-            try:
-                mostrar_seguranca_pc(self.portao)
-            except KeyboardInterrupt:
-                escrever("\nLeitura da proteção do Windows interrompida.\n")
-            return True
-        if entrada.casefold().split() == ["conferir", "auditoria"]:
-            # 22c (M6): só lê o registro do guardião; nada vai a modelo nem à memória.
-            try:
-                texto = auditoria_guardiao.texto_da_conferencia(auditoria_guardiao.conferir_somente_leitura())
-            except auditoria_guardiao.ErroAuditoria as erro:
-                texto = f"⚠️ {erro}."
-            except KeyboardInterrupt:
-                texto = "Conferência interrompida."
-            escrever(f"\n{texto}\n")
-            return True
-        pedido_arquivo = conferir_arquivo.interpretar_comando(entrada)
-        if pedido_arquivo is not None:
-            if pedido_arquivo[0] == "arquivo":
-                try:
-                    mostrar_conferencia_arquivo(self.portao, pedido_arquivo[1], self.fatos)
-                except KeyboardInterrupt:
-                    escrever("\nConferência do arquivo interrompida.\n")
-            else:
-                escrever(f"\n{conferir_arquivo.TEXTO_USO}\n")
-            return True
         pedido_melhorias = melhorias.interpretar_comando(entrada)
         if pedido_melhorias == "exato":
             try:
@@ -4567,252 +4761,75 @@ class Nucleo:
             escrever(f"\n{melhorias.TEXTO_COMANDO_EXATO}\n")
             return True
 
+        exato = self._EXATOS.get(self._APELIDOS.get(cmd, cmd))
+        if exato is not None:
+            exato(self)
+            return True
+        for nome, tratar in self._COM_TEXTO.items():
+            if cmd == nome or cmd.startswith(nome + " "):
+                tratar(self, entrada[len(nome):])
+                return True
+
+        simples = sem_acentos(entrada)
+        for padrao, tratar in self._SEM_ACENTOS:
+            pedido = padrao.fullmatch(simples)
+            if pedido:
+                tratar(self, pedido)
+                return True
+        if not entrada.endswith("?"):
+            for padrao, tratar in self._SEM_INTERROGACAO:
+                pedido = padrao.fullmatch(entrada)
+                if pedido:
+                    tratar(self, entrada, pedido)
+                    return True
+
+        acao, termo = _comando_de_experiencia(entrada)
+        if acao == "registrar":
+            self._registrar_experiencia()
+            return True
+        if acao == "buscar":
+            self._buscar_experiencia(termo)
+            return True
+
+        ajuste = re.fullmatch(r"(\w+)\s+(des)?ligad\w*[\s.!]*", cmd)
+        if ajuste and ajuste[1] in self._AJUSTES:
+            self._AJUSTES[ajuste[1]](self, not ajuste[2])
+            return True
+        guardar = re.fullmatch(r"teia\W+((?:guarda\w*|pedidos)\b.*)", cmd, re.DOTALL)
+        if guardar:
+            self._comando_pedidos_teia(guardar[1])
+            return True
+        modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
+        if modelo:
+            self._pedido_modelo(modelo)
+            return True
+        if _PADRAO_USAR_PALAVRA.fullmatch(cmd):
+            escrever(f"\n⚠️ {MSG_PROVEDOR_DESCONHECIDO}\n")
+            return True
+        return False
+
+    def _processar(self, entrada):
+        entrada = entrada.strip()
+        if not entrada:
+            return True
+        correcao_rota = _interpretar_comando_corrigir_rota(entrada)
+        if correcao_rota is not None:
+            self._corrigir_rota(correcao_rota)
+            return True
+        # A correção vale só para a resposta imediatamente anterior. Qualquer
+        # outra entrada encerra a janela, inclusive comandos que não conversam.
+        self._caso_rota_pendente = None
+        if entrada.lower() == "sair":
+            escrever("\nQUANTUM encerrado.")
+            return False
+        if self._despachar_comando(entrada):
+            return True
+
         memoria = self.memoria
         fatos = self.fatos
         engine = self.engine
         estado_verificacao_sessao = self.estado_verificacao_sessao
         orquestrador = self.orquestrador
-        interrupcao_confirmacao = self.interrupcao_confirmacao
-        portao = self.portao
-
-        # Comandos do sistema
-        cmd = entrada.lower()
-        acao_experiencia, termo_experiencia = _comando_de_experiencia(entrada)
-        if acao_experiencia == "registrar":
-            experiencias.registrar_experiencia(
-                ler_terminal=self.canal.perguntar,
-                escrever=self.canal.escrever,
-            )
-            return True
-        if acao_experiencia == "buscar":
-            encontrados = experiencias.buscar_experiencias(termo_experiencia)
-            if not encontrados:
-                escrever("\nNenhuma experiência encontrada.\n")
-                return True
-            escrever("\n--- EXPERIÊNCIAS LOCAIS (não alteram respostas ou decisões) ---")
-            for registro in encontrados:
-                escrever(experiencias.formatar_experiencia(registro))
-                escrever()
-            return True
-        if _PADRAO_PARAR.fullmatch(cmd):
-            self._acionar_freio()
-            return True
-        comando_desfazer = _PADRAO_DESFAZER.fullmatch(entrada)
-        if comando_desfazer and not entrada.endswith("?"):
-            self._comando_desfazer(comando_desfazer["codigo"])
-            return True
-        if re.fullmatch(r"analisar[\s.!]*", sem_acentos(entrada)):
-            try:
-                self._analisar_ultima_fonte()
-            except (KeyboardInterrupt, EOFError):
-                escrever("\nAnálise interrompida.\n")
-            return True
-        analise_servico = re.fullmatch(
-            r"analisar\s+(nuvem|groq)[\s.!]*", sem_acentos(entrada)
-        )
-        if analise_servico:
-            if analise_servico.group(1) == "groq":
-                escrever(f"\n⚠️ {ERRO_GROQ_ANALISE}\n")
-                return True
-            try:
-                self._analisar_ultima_fonte_nuvem()
-            except (KeyboardInterrupt, EOFError):
-                escrever("\nAnálise interrompida.\n")
-            return True
-        # S1: pesquisas guardadas e síntese em cenários na nuvem.
-        if re.fullmatch(r"fontes[\s.!]*", sem_acentos(entrada)):
-            self._mostrar_pesquisas_sessao()
-            return True
-        if re.fullmatch(r"limpar\s+fontes[\s.!]*", sem_acentos(entrada)):
-            quantas = len(self.pesquisas_sessao)
-            self.pesquisas_sessao.clear()
-            escrever(f"\n✓ {quantas} pesquisa(s) guardada(s) apagada(s) da sessão.\n")
-            return True
-        pedido_sintese = re.fullmatch(
-            r"sintetizar(?:\s+(nuvem|groq))?((?:[\s,]+\d{1,4})*)[\s.!]*",
-            sem_acentos(entrada),
-        )
-        if pedido_sintese:
-            servico_sintese = pedido_sintese.group(1)
-            if servico_sintese == "groq":
-                escrever(f"\n⚠️ {ERRO_GROQ_SINTESE}\n")
-                return True
-            if servico_sintese is None:
-                escrever(
-                    "\nA síntese só existe na nuvem, com confirmação: use "
-                    "sintetizar nuvem <números> (veja as pesquisas com: fontes).\n"
-                )
-                return True
-            try:
-                self._sintetizar_nuvem(
-                    [int(n) for n in re.findall(r"\d+", pedido_sintese.group(2) or "")]
-                )
-            except (KeyboardInterrupt, EOFError):
-                escrever("\nSíntese interrompida; nada foi enviado.\n")
-            return True
-        pedido_leitura_pagina = _PADRAO_LEITOR_PAGINAS.fullmatch(entrada)
-        if pedido_leitura_pagina and not entrada.rstrip().endswith("?"):
-            self._executar_leitura_pagina(pedido_leitura_pagina.group(1))
-            self._guardar_frase_usuario_sessao(entrada)
-            return True
-        if cmd == "status": mostrar_status(engine, self.estado_automatico); return True
-        if cmd == "provedores": mostrar_provedores(engine); return True
-        if cmd == "fatos": mostrar_fatos(fatos); return True
-        if cmd == "sistema": mostrar_estado_sistema(portao); return True
-        if cmd == "fila":
-            # P11: pedidos do celular; cada um só entra com o sim do Flavio e passa pela porta como o digitado.
-            self._comando_fila()
-            return True
-        if cmd == "tela" or cmd.startswith("tela "):
-            # P10: só observa e sugere; a captura só sai do PC com o s do portão.
-            escrever("\n" + self.observador_tela.observar(portao, entrada.strip()[len("tela"):]) + "\n")
-            return True
-        if cmd == "agir" or cmd.startswith("agir "):
-            # P12: uma ação por vez, só na janela escolhida; Esc cancela; nunca delegável.
-            resto = entrada.strip()[len("agir"):].strip()
-            if resto.casefold() == "janela":
-                self.agente_tarefa.esquecer()  # a liberação vale só para a escolha em que foi dada
-                escrever("\n" + self.agente_tela.escolher_janela(portao, escrever) + "\n")
-            elif sem_acentos(resto.casefold()).strip(" .!?") in ("botoes", "botao", "ler botoes", "ver botoes", "listar botoes"):
-                escrever("\n" + self.agente_tela.botoes(portao) + "\n")  # só lê os nomes; não clica
-            elif sem_acentos(resto.casefold()).strip(" .!?") == "liberar":
-                escrever("\n" + self.agente_tarefa.liberar() + "\n")
-            elif resto.split(" ")[0].casefold() in ("tarefa", "ensaio"):
-                escrever("\n" + self.agente_tarefa.tarefa(portao, resto[len("tarefa"):], escrever,
-                                                           ensaio=resto.casefold().startswith("ensaio")) + "\n")
-            elif resto.casefold() in ("fim", "parar"):
-                self.agente_tarefa.esquecer()
-                escrever("\n" + self.agente_tela.esquecer() + "\n")
-            else:
-                escrever("\n" + self.agente_tela.agir(portao, resto, escrever) + "\n")
-            return True
-        if cmd in ("audio", "audio status", "diagnostico audio"):
-            mostrar_estado_audio(portao, engine=engine, explicar=False)
-            return True
-        if cmd == "casos semelhantes" or cmd.startswith("casos semelhantes "):
-            termo = entrada[len("casos semelhantes"):].strip()
-            self._mostrar_casos_semelhantes(termo)
-            return True
-        if cmd == "gravidade" or cmd.startswith("gravidade "):
-            sub = entrada.strip()[len("gravidade"):].strip()
-            mostrar_estudo_gravidade(sub)
-            return True
-        if cmd in ("audio explicar", "diagnostico audio explicar"):
-            mostrar_estado_audio(portao, engine=engine, explicar=True)
-            return True
-        if _PADRAO_AUDITAR_CODIGO.fullmatch(sem_acentos(entrada)):
-            try:
-                mostrar_auditoria_codigo(portao)
-            except KeyboardInterrupt:  # Ctrl+C na leitura: avisa e a conversa segue
-                escrever("\nAuditoria do código interrompida.\n")
-            return True
-        # Aceita variações ("verificar  desligado.", "verificar desligada")
-        # para que um erro de digitação nunca vire pergunta e envio.
-        pedido_verificar = re.fullmatch(
-            r"verificar\s+(des)?ligad\w*[\s.!]*", cmd
-        )
-        if pedido_verificar:
-            cmd_verificar = (
-                "verificar desligado" if pedido_verificar.group(1)
-                else "verificar ligado"
-            )
-            estado_verificacao_sessao.ligada = cmd_verificar == "verificar ligado"
-            if estado_verificacao_sessao.ligada:
-                escrever("\n✓ Verificação ligada.\n")
-                avisar_verificacao(engine, estado_verificacao_sessao)
-            else:
-                escrever("\n✓ Verificação desligada: nada será enviado a outra nuvem.\n")
-            return True
-        # Pensamento do modelo local (lentidão, ajuste b). Mesmo molde do
-        # `verificar`: variações de digitação nunca viram pergunta, e uma
-        # frase maior ("pensar sobre física é útil?") continua sendo pergunta.
-        pedido_pensar = re.fullmatch(r"pensar\s+(des)?ligad\w*[\s.!]*", cmd)
-        if pedido_pensar:
-            mudar_pensamento_local(engine, ligado=not pedido_pensar.group(1))
-            return True
-        # Planejador de pedidos (I2): mesmo molde do `pensar` e do `verificar`.
-        pedido_planejar = re.fullmatch(r"planejar\s+(des)?ligad\w*[\s.!]*", cmd)
-        if pedido_planejar:
-            self.planejador_ligado = not pedido_planejar.group(1)
-            if self.planejador_ligado:
-                escrever(
-                    "\n✓ Planejador ligado (só nesta sessão). Frases sem comando "
-                    "passam por um plano de ferramentas feito pelo modelo local "
-                    f"{MODELO_PLANEJADOR}; o que sai do computador pede s/n a cada "
-                    "passo. Enquanto ele estiver ligado, o modelo local rápido "
-                    f"({MODELO_LOCAL_RAPIDO}) não é usado: um só modelo na memória "
-                    "(salvo se você fixou outro modelo com 'usar modelo'; aí o "
-                    "planejador não roda).\n"
-                )
-            else:
-                escrever("\n✓ Planejador desligado.\n")
-            return True
-        # v113: sugestões da TEIA, mesmo molde do `planejar`.
-        pedido_teia = re.fullmatch(r"teia\s+(des)?ligad\w*[\s.!]*", cmd)
-        if pedido_teia:
-            self.teia_ligada = not pedido_teia.group(1)
-            if self.teia_ligada:
-                escrever(
-                    "\n✓ Sugestões da TEIA ligadas (só nesta sessão). Quando eu entender "
-                    "que uma frase pede um comando, mostro qual é; nada é executado: "
-                    "para usar, digite o comando.\n"
-                )
-            else:
-                escrever(
-                    "\n✓ Sugestões da TEIA desligadas."
-                    + (" Continuo guardando suas frases; para parar: teia guardar desligado"
-                       if self.guardar_pedidos else "") + "\n"
-                )
-            return True
-        # Frases guardadas para o treino da TEIA: qualquer variação fica no comando local.
-        pedido_guardar = re.fullmatch(r"teia\W+((?:guarda\w*|pedidos)\b.*)", cmd, re.DOTALL)
-        if pedido_guardar:
-            self._comando_pedidos_teia(pedido_guardar.group(1))
-            return True
-        if cmd == "usar local":
-            self._usar_local()
-            return True
-        # Ollama Cloud: mesmo programa do modo local, mas na internet.
-        if cmd == "usar nuvem":
-            self.estado_automatico.ligado = False
-            self.modelo_local_fixo = False
-            trocar_provedor(engine, "ollama_nuvem", estado_verificacao_sessao,
-                            self._motivo_bloqueio_porta())
-            return True
-        if cmd == "usar groq":
-            self.estado_automatico.ligado = False
-            self.modelo_local_fixo = False
-            trocar_provedor(engine, "groq", estado_verificacao_sessao,
-                            self._motivo_bloqueio_porta())
-            return True
-        if cmd == "usar automatico":
-            self._ligar_modo_automatico()
-            return True
-        pedido_modelo = _PADRAO_USAR_MODELO.fullmatch(entrada)
-        if pedido_modelo:
-            self.estado_automatico.ligado = False
-            if trocar_modelo_local(engine, pedido_modelo["nome"]):
-                self.modelo_local_fixo = True
-            return True
-        if _PADRAO_USAR_PALAVRA.fullmatch(cmd):
-            # "usar xyz" com uma palavra só é comando mal digitado: nunca
-            # vai ao modelo nem à memória.
-            escrever(f"\n⚠️ {MSG_PROVEDOR_DESCONHECIDO}\n")
-            return True
-        fonte_cientifica = _PADRAO_FONTE_CIENTIFICA.fullmatch(entrada.strip())
-        if fonte_cientifica and not entrada.strip().endswith("?"):
-            self._fonte_cientifica_com_confirmacao(
-                fonte_cientifica["fonte"],
-                fonte_cientifica["termo"],
-            )
-            self._guardar_frase_usuario_sessao(entrada)
-            return True
-
-        comando_cve = _PADRAO_CVE_COMANDO.fullmatch(entrada.strip())
-        if comando_cve and not entrada.strip().endswith("?"):
-            self._cve_com_confirmacao(comando_cve["codigo"])
-            self._guardar_frase_usuario_sessao(entrada)
-            return True
 
         # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
         # de is_web_search_request (evita que experiências ou enciclopédias vão à Tavily)
@@ -4838,18 +4855,6 @@ class Nucleo:
                 self.ultimo_caso = caso_antes
             self._pesquisa_web_com_confirmacao(entrada)
             self._guardar_frase_usuario_sessao(entrada)
-            return True
-
-        entrada_normalizada = sem_acentos(entrada)
-        comando_ajuda_versao = re.fullmatch(
-            r"(ajuda|versao)[\s.!]*",
-            entrada_normalizada,
-        )
-        if comando_ajuda_versao:
-            if comando_ajuda_versao.group(1) == "ajuda":
-                escrever(texto_ajuda())
-            else:
-                escrever(f"QUANTUM v{VERSAO}")
             return True
 
         comando_sugerido = sugerir_comando(entrada)

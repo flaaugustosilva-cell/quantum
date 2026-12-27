@@ -3,6 +3,13 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
 
+VERSAO_MLT = '1.0'
+
+
+def cabecalho(motor):
+    return f'QUANTUM   /   MLT {VERSAO_MLT}   •   motor v{motor}'
+
+
 APROVADAS = (133, 134)
 ARQUIVOS = {
     'teia1310.py': '98b09d4a7bd74d56cf74c8e802adb0b8968413702360fd0be03c41b4c23dd100',

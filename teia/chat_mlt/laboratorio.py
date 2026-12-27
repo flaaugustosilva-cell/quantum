@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from pathlib import Path
 from memoria_mlt import abrir, Classificador, validar
-from catalogo import APROVADAS
+from catalogo import APROVADAS, cabecalho
 
 ERROS = (ValueError, OSError, sqlite3.Error)
 
@@ -21,7 +21,7 @@ class Laboratorio:
         self.versao = tk.IntVar(value=max(APROVADAS))
         faixa = ttk.Frame(base, padding=5)
         faixa.pack(fill='x', pady=5)
-        ttk.Label(faixa,text='Versão local').pack(side='left')
+        ttk.Label(faixa,text='Motor local').pack(side='left')
         for v in reversed(APROVADAS):
             ttk.Radiobutton(faixa,text='v'+str(v),variable=self.versao,value=v,
                             command=self.trocar).pack(side='left',padx=4)
@@ -32,7 +32,7 @@ class Laboratorio:
         self.aviso.pack(side='left',padx=4)
 
     def trocar(self):
-        self.chat.cabecalho.configure(text='QUANTUM   /   MLT v'+str(self.versao.get()))
+        self.chat.cabecalho.configure(text=cabecalho(self.versao.get()))
 
     def conectar(self):
         if self.diario is None:

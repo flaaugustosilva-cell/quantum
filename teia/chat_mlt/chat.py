@@ -1,7 +1,7 @@
 """Laboratório de leitura do Quantum. Não compartilha a memória do assistente."""
 from io import BytesIO
 import json
-from catalogo import recurso
+from catalogo import recurso, VERSAO_MLT
 from memoria_mlt import validar
 from time import perf_counter
 
@@ -42,7 +42,7 @@ def consultar(motor, pergunta, comparar=False):
         if comparar:
             texto = texto[slice(*frases(texto)[resultado[1]])]
         fontes.append(dict(titulo=b.titulos[i], linha=linha, texto=texto))
-    return dict(unidade=UNIDADE, modelo=ANTERIOR if comparar else VERSAO,
+    return dict(versao_mlt=VERSAO_MLT, unidade=UNIDADE, modelo=ANTERIOR if comparar else VERSAO,
                 pergunta=pergunta, trechos=fontes, ms=tempo, avaliacao='', correcao='')
 
 

@@ -2,7 +2,7 @@
 from pathlib import Path
 from io import BytesIO
 from zipfile import ZipFile, ZIP_DEFLATED
-from catalogo import verificar, recurso, ARQUIVOS
+from catalogo import verificar, recurso, ARQUIVOS, VERSAO_MLT
 
 PASTA = Path(__file__).resolve().parent
 
@@ -19,7 +19,7 @@ def montar_pacote():
 
 
 if __name__ == '__main__':
-    with Path('Quantum-MLT-0.2.zip').open('xb') as saida:
+    with Path(f'Quantum-MLT-{VERSAO_MLT}.zip').open('xb') as saida:
         with ZipFile(saida,'w') as z:
             z.writestr('Quantum-MLT.pyz', montar_pacote())
             inicial = (PASTA/'Iniciar-MLT.cmd').read_text().replace('-B .','-B Quantum-MLT.pyz')

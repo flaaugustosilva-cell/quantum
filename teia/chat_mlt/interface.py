@@ -4,7 +4,8 @@ from tkinter import filedialog, messagebox
 from tkinter.scrolledtext import ScrolledText
 from pathlib import Path
 from laboratorio import Laboratorio
-from chat import consultar, registro, montar, VERSAO, UNIDADE
+from chat import consultar, registro, montar, UNIDADE
+from catalogo import VERSAO_MLT, APROVADAS, cabecalho
 
 FONTE = 'Segoe UI' if sys.platform == 'win32' else 'DejaVu Sans'
 AZUL = '#12344a'
@@ -23,14 +24,14 @@ def botao(pai, nome, acao, cor=BRANCO, letra=AZUL):
 class Chat:
     def __init__(self, raiz, motor):
         self.raiz, self.motor, self.itens = raiz, motor, []
-        raiz.title('Quantum  •  Chat experimental MLT 0.2')
+        raiz.title(f'Quantum  •  Chat experimental MLT {VERSAO_MLT}')
         raiz.geometry('950x760')
         raiz.minsize(820, 560)
         raiz.configure(bg=FUNDO)
         raiz.option_add('*Font', (FONTE,10))
         topo = tk.Frame(raiz, bg=AZUL, padx=22, pady=14)
         topo.pack(fill='x')
-        self.cabecalho = tk.Label(topo, text='QUANTUM   /   '+VERSAO, font=(FONTE, 14, 'bold'),
+        self.cabecalho = tk.Label(topo, text=cabecalho(max(APROVADAS)), font=(FONTE, 14, 'bold'),
                  bg=AZUL, fg=BRANCO)
         self.cabecalho.pack(side='left')
         tk.Label(topo, text='●  Offline    •    Sem IA externa', bg=AZUL, fg='#97e9d5').pack(side='right')

@@ -1,5 +1,7 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+- **MLT 1.0** — Primeira distribuição numerada do laboratório, com identificação separada dos motores v134 e v133 na janela e nos novos registros. Diário preservado.
+
 - **Quantum 2.0.0 · [Chat experimental MLT 0.2](teia/chat_mlt/LEIA-ME.md)** — Aplicativo privado separado do assistente, com catálogo v133/v134, atualização opcional, diário local por consentimento, revisão e separação entre treino e prova.
   Classificador opcional por exemplos, sem alterar pesos. Nove testes do laboratório e interface em Linux com respostas simuladas. Revisão independente parcial dos trechos de privacidade. Faltam Windows e validação real no PC.
 

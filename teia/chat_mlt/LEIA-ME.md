@@ -1,4 +1,6 @@
-# Quantum • Chat experimental MLT 0.2
+# Quantum • Chat experimental MLT 1.0
+
+MLT 1.0 inicia a numeração das distribuições. Os motores mantêm seus identificadores de pesquisa v134 e v133. O diário da edição 0.2 continua no mesmo local.
 
 Extraia o ZIP em uma pasta nova e abra Iniciar-MLT.cmd no Windows com Python 3.10+ e Tkinter. No terminal, rode python -I Quantum-MLT.pyz. Não copie arquivos para a versão 0.1. Os JSON antigos permanecem separados.
 

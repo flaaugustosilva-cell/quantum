@@ -15,7 +15,7 @@ git clone --quiet --filter=blob:none --no-checkout --single-branch --branch main
 pushd "%pasta%\fonte" || goto erro
 git cat-file -e HEAD:teia/chat_mlt/catalogo.py 2>nul || goto indisponivel
 git log -1 --format="Commit %%h - %%cs"
-git show HEAD:teia/chat_mlt/catalogo.py | findstr /B /C:"APROVADAS = "
+git show HEAD:teia/chat_mlt/catalogo.py | findstr /B /C:"VERSAO_MLT = " /C:"APROVADAS = "
 if errorlevel 1 goto erro
 choice /C SN /N /M "Extrair o laboratorio desta revisao em um novo ZIP privado? [S/N] "
 if errorlevel 2 exit /b 0

@@ -111,6 +111,14 @@ class Testes(TestCase):
         for _,texto,n in itens:
             self.assertIn(texto,linhas[n-1].replace('**','').replace(' | ','. '))
 
+    def test_versao_da_distribuicao(self):
+        from catalogo import cabecalho, VERSAO_MLT
+        r = turno()
+        r['avaliacao'] = 'Parcial'
+        self.assertIn('MLT '+VERSAO_MLT, cabecalho(133))
+        self.assertIn('motor v134', cabecalho(134))
+        self.assertEqual(json.loads(registro([r]))['registros'][0]['versao_mlt'], VERSAO_MLT)
+
     def test_dois_motores(self):
         motor=Mock()
         motor.b.textos=[(20,'Uma frase.')]

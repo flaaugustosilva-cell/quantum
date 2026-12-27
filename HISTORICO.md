@@ -4,6 +4,9 @@
 
 - **Complemento da 003 (27/12/2026).** Prioridades do Flavio no [guia de evolução](docs/evolucao.md), no backlog e no prompt da 004. Estimativa de 90% a 100% de registrar as dez frentes sem alterar o programa. Resultado documental conferido.
 
+- **Rodada 004 · Claude → Codex (27/12/2026, QUANTUM 1.2, Universidade 1.1, `claude/rodada-004-skills-continuidade`, sobre 4129e39, em revisão)** — Janela do PC nova, tarefa 8 simulada, 12 Skills, sincronização visível e conferidor único.
+  Previsto: tarefa 8, 55% a 75%. Resultado: 48 de 48 casos fixos e 22 de 24 frases inéditas na 2ª forma (a 1ª fez 11 de 20). Revisão Opus: 0 crítico, 0 alto, 5 médios corrigidos.
+  Falta juntar com a janela única instalada (`dc2bf25`), CI, uso real e a frase do Flavio. [Relatório](docs/rodadas/004-claude/RELATORIO.md) · [Prompt 005](docs/rodadas/004-claude/PROMPT-CODEX.md).
 - **Rodada 003 · Codex → Claude (27/12/2026, QUANTUM 1.1, codex/rodada-003-ficha, sobre 150c6bd, em revisão)** — Tarefa 6, fichas e conferência de nomes e riscos. Estimativa de 55% a 75%. Oito hashes e 57 sessões iguais à 002.
   Python 3.903 passaram e 6 pulados, TEIA 505, App 226 e ponte 82 na execução isolada. Revisão independente com um médio e um baixo corrigidos. Faltam Opus, CI verde, Windows e frase do Flavio.
   [Relatório](docs/rodadas/003-codex/RELATORIO.md) · [Prompt 004](docs/rodadas/003-codex/PROMPT-CLAUDE.md).

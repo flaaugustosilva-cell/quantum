@@ -931,11 +931,13 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
+  const VERSAO = '1.1'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>
     <p class="es-muted" style="font-size:.8rem;margin-top:.5rem">A cópia tem suas anotações pessoais. Guarde em lugar seguro.</p>
-    ${window.UPConta ? window.UPConta.html() : ''}</details>`;
+    ${window.UPConta ? window.UPConta.html() : ''}
+    <p class="es-muted" data-versao-app>Universidade ${VERSAO}</p></details>`;
 
   // ---------------------------------------------------------------- IDIOMAS: cartões extras nas Aulas de Idiomas
   function minutosSemana(lang) {
@@ -1258,5 +1260,7 @@
   if (S.mode === 'estudos' && S.tab === 'exercicios' && S.exSub === 'revisar') buildQueue();
   save();
   render(); injetarIdiomas();
-  window.__universidade = { S, D, C, UNIDADES, allCards, situacao, buildQueue, grade: g => grade(g), irPara: (t, s) => irPara(t, s) };
+  window.__universidade = { S, D, C, UNIDADES, allCards, situacao, buildQueue, grade: g => grade(g), irPara: (t, s) => irPara(t, s), VERSAO,
+    // Sinal do cabeçalho (app/conta.js): leva ao bloco da Conta, já aberto.
+    abrirConta: () => { copiaAberta = true; S.unAberta = ''; if (S.mode !== 'estudos') setMode('estudos'); irPara('trilha'); const d = document.querySelector('.up-copia-conta'); if (d) { d.scrollIntoView({ block: 'center' }); d.querySelector('summary').focus({ preventScroll: true }); } } };
 })();

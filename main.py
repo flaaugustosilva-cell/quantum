@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from comandos import (
     COMANDOS, FICHAS, conferir_registro, riscos_das_fichas, sem_acentos, sugerir_comando, texto_ajuda,
 )
-from proposta_comando import PropostaComando, identificar_proposta
+from proposta_comando import PropostaComando, identificar_proposta, pergunta_de_fato_atual
 from teia_sugestao import Sugestor
 from planejador import (
     CATALOGO as CATALOGO_PLANEJADOR,
@@ -225,9 +225,8 @@ from leitor_paginas import (
 )
 import experiencias
 import gravidade
+from versao import VERSAO
 
-# 1.0 na rodada 001; 1.1 na 002 (5c e a última resposta no `status`). Ver docs/regras/rodadas.md.
-VERSAO = "1.1"
 
 # T24b: os dados pessoais ficam em dados/ (ver caminhos_dados.py). Se só
 # existir o arquivo antigo na raiz, ele é usado e o QUANTUM avisa.
@@ -1415,13 +1414,13 @@ RISCOS_POR_ACAO = riscos_das_fichas(FICHAS_NUCLEO)
 
 
 def _montar_porta(registro, ler_terminal, arquivo_auditoria, escrever_portao=None, origem_resposta="terminal",
-                  ao_interromper=None, *, riscos_esperados=None):
+                  ao_interromper=None, *, riscos_esperados):
     """02.2f (D8): a porta de ação do QUANTUM é a do guardião, sem plano B.
 
     As aprovações acontecem no terminal do guardião (`python iniciar_guardiao.py`); sem ele, tudo que pede
     aprovação é recusado (leituras locais sem pergunta seguem). Só a suíte de testes troca a porta
     (`porta_guardiao.PORTA_DOS_TESTES`)."""
-    # A porta também aceita registros parciais. O núcleo exige a lista completa.
+    # O núcleo exige a lista completa. Registro parcial (testes) precisa dizer riscos_esperados=None.
     if riscos_esperados is not None:
         conferir_registro(registro, riscos_esperados)
     fabrica = porta_guardiao.PORTA_DOS_TESTES
@@ -3171,8 +3170,39 @@ class Nucleo:
             return
         if resposta["decisao"] == "negada":
             escrever("Operação cancelada.")
-        else:
-            escrever(f"\n⚠️ {resposta['erro'] or 'Consulta não autorizada; nada foi enviado.'}\n")
+            return "negada"
+        escrever(f"\n⚠️ {resposta['erro'] or 'Consulta não autorizada; nada foi enviado.'}\n")
+
+    def _propor_pesquisa_de_fato_atual(self, entrada):
+        """Tarefa 8: propõe `pesquisar` quando a pergunta é sobre algo que muda com o tempo.
+
+        True se a pergunta terminou aqui. Com dado sensível, com o freio ou com uma recusa, devolve False
+        e a pergunta segue ao modelo, como antes. Quem autoriza é sempre o portão.
+        """
+        consulta = entrada.strip()
+        if (
+            self._motivo_bloqueio_porta() is not None
+            or motivo_bloqueio_consulta_externa(self.fatos, consulta) is not None
+            or self.orquestrador.extrair_consulta_pesquisa(f"pesquisar {consulta}") != consulta
+        ):
+            return False
+        escrever("Isso muda com o tempo, e o modelo pode estar desatualizado. Posso pesquisar para você.")
+        escrever(f"→ Proposta: pesquisar {consulta}")
+        # Ctrl+C não é "não": quem interrompe quer parar tudo, então a frase também não vai ao modelo.
+        self.interrupcao_confirmacao["ocorreu"] = False
+        try:
+            decisao = self._propor_leitura_externa("pesquisar", consulta)
+            interrompida = self.interrupcao_confirmacao["ocorreu"]
+        finally:
+            self.interrupcao_confirmacao["ocorreu"] = False
+        if interrompida:
+            escrever(f"\n⚠️ {MSG_CONSULTA_INTERROMPIDA}\n")
+            return True
+        if decisao == "negada":
+            escrever("Vou responder sem pesquisar; confira a data do que eu disser.")
+            return False
+        self._guardar_frase_usuario_sessao(entrada)
+        return True
 
     def _motivo_chat_nuvem_bloqueado(self):
         """02.1, ponto 3: no modo de nuvem, o chat só envia com a porta presente e sem freio."""
@@ -4202,6 +4232,15 @@ class Nucleo:
         # nenhuma regra acima resolveu. Se não montar um plano seguro, nada é
         # executado e a frase segue pelo caminho normal (calculadora ou modelo).
         if self.planejador_ligado and self._tentar_plano(entrada):
+            return True
+        # Tarefa 8: o que muda com o tempo ganha a proposta de pesquisa pronta, com o s/n do portão.
+        # Sem chave da Tavily nada sairia, então nem pergunta.
+        if (
+            pergunta_de_fato_atual(entrada)
+            and not self.orquestrador.eh_caminho_sem_modelo(entrada)  # "quanto é 2026 / 2" é da calculadora
+            and servico_pesquisa_web() == SERVICO_PESQUISA_WEB
+            and self._propor_pesquisa_de_fato_atual(entrada)
+        ):
             return True
         # Prioridade 5c: rota, plano B, verificação, tela e gravação em caminho_modelo.py.
         CaminhoModelo(self).responder(entrada)

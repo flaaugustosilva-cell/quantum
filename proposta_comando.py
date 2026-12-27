@@ -232,6 +232,65 @@ _PADRAO_PESQUISAR = re.compile(
 )
 
 
+# ------------------------------------------------------------
+# Fato atual (tarefa 8, rodada 004): a resposta muda com o tempo
+# ------------------------------------------------------------
+
+_FATO_ATUAL_FORA = re.compile(
+    # quem pediu para não pesquisar; assunto pessoal (não é da internet); relógio; ano já passado
+    r"\b(?:sem\s+(?:pesquis\w+|internet|buscar)|offline|eu|meus?|minhas?|noss[oa]s?|voces?|seus?|suas?"
+    r"|que\s+(?:dia|horas?)|data\s+de\s+hoje|me|mim|comigo|nos|a\s+gente|mae|pai|filh[oa]s?|irma[os]?|espos[oa]|marido|namorad[oa]"
+    r"|senhas?|remedios?|dose|medic[oa]s?|exames?|consulta|valor\s+atual\s+de\s+um\w*|1\d{3}|200\d|201\d)\b"
+)
+_PERGUNTA = r"(?:e\s+)?(?:quem|qual|quais|quanto|quantos|quantas|quando|onde(?!\s+esta\b)|como\s+(?:esta|estao|anda|ficou)|o\s+que\s+(?:aconteceu|esta\s+acontecendo)|vai|houve|saiu|sai|tem|havera)\b"
+_DIA = r"(?:hoje|ontem|amanha|agora|neste\s+momento)"
+# "última" e "próxima" sozinhas não bastam: a última letra do alfabeto não muda.
+_NOVIDADE = (
+    r"(?:noticias?|vers(?:ao|oes)|jogos?|partidas?|corridas?|eleic(?:ao|oes)|eclipses?|premios?|copa|olimpiadas?|miss(?:ao|oes)"
+    r"|lancamentos?|filmes?|series?|episodios?|atualizac(?:ao|oes)|feriados?|resultados?|pesquisas?|descobertas?|enem|vestibular)"
+)
+_MOMENTO = (
+    rf"\b(?:{_DIA}|atual|atuais|atualmente|est[ea]\s+(?:semana|mes|ano)|mais\s+nov[oa]s?|(?:mais\s+)?recentes?"
+    rf"|(?:ultim|proxim)[oa]s?\s+{_NOVIDADE}|202[5-9]|203\d"
+    r"|n?[oad]e?\s+(?:domingo|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado))\b"
+)
+_CARGO = (
+    r"(?:e|sao)\s+(?:[oa]s?\s+)?(?:presidente|vice-presidente|governador\w*|prefeit[oa]|ministr[oa]|papa|(?:rei|rainha)\s+d[aoe]"
+    r"|ceo|tecnico|treinador\w*|campea|campeao|recordista|primeir[oa]-ministr[oa])\b"
+)
+_ASSUNTO = (
+    r"(?:cotacao|taxa\s+(?:selic|de\s+juros|de\s+desemprego)|salario\s+minimo|previsao\s+d(?:o\s+tempo|e\s+chuva)|placar"
+    r"|preco\s+d[aoe]s?\s+(?:gasolina|etanol|diesel|dolar|euro|ouro|petroleo|bitcoin|gas|carne|arroz|cafe))"
+)
+_PADROES_FATO_ATUAL = (
+    re.compile(rf"^{_PERGUNTA}.*{_MOMENTO}"),
+    re.compile(rf"^quem\s+{_CARGO}"),
+    re.compile(rf"^(?:qual|quais|quanto|como\s+esta|tem)\b.*\b{_ASSUNTO}"),
+    re.compile(r"^quanto\s+(?:custa|esta|vale)\s+(?:[oa]s?\s+|um[a]?\s+)?(?:dolar|euro|libra|bitcoin|ouro|gasolina|etanol)\b"),
+    re.compile(r"^vai\s+(?:chover|fazer\s+(?:frio|calor|sol)|nevar)\b"),
+    re.compile(r"^(?:ultimas\s+)?noticias\s+(?:sobre|de|do|da)\b"),
+)
+
+
+def pergunta_de_fato_atual(entrada) -> bool:
+    """True se a pergunta parece pedir algo que muda com o tempo (cargo, preço, clima, notícia, versão).
+
+    Só reconhece; não pesquisa, não envia e não decide. Na dúvida é False: a pergunta segue ao modelo.
+    """
+    if not isinstance(entrada, str):
+        return False
+    texto = _limpar_pontuacao_borda(unicodedata.normalize("NFC", entrada))
+    if not texto or len(texto) > MAX_TERMO_PROPOSTA or not texto.isprintable():
+        return False
+    normalizado = " ".join(sem_acentos(texto).split())
+    if _FATO_ATUAL_FORA.search(normalizado):
+        return False
+    # Pergunta sem palavra de pergunta ("o dólar subiu hoje?"): só com o ponto de interrogação e o dia.
+    if entrada.rstrip().endswith("?") and re.search(rf"\b{_DIA}$", normalizado):
+        return True
+    return any(padrao.search(normalizado) for padrao in _PADROES_FATO_ATUAL)
+
+
 def identificar_proposta(
     entrada: str, servico_pesquisa: str = "Tavily"
 ) -> PropostaComando | None:

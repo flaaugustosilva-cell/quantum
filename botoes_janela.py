@@ -705,3 +705,71 @@ def respostas(prompt):
         if prompt.startswith(comeco):
             return texto, botoes
     return None, ()
+
+# --- Rodada 004: menos teclado e mouse ---------------------------------------
+# Sugestões são itens do próprio menu. Escolher uma é igual a clicar no menu: o aviso de segundo clique e o
+# pedido no guardião continuam. Nada é executado enquanto se digita.
+MAX_SUGESTOES = 4
+_ITEM_POR_NOME = {item.nome: item for _, itens in MENU for item in itens}
+ATALHOS = ("Pesquisar na internet…", "Como está o meu computador", "Criar uma nota…", "Ver tudo o que sei fazer")
+# O que costuma vir depois de cada comando.
+PROXIMOS = {
+    "pesquisar": ("Analisar o que acabei de ler", "Ver as pesquisas desta conversa", "Pesquisar na internet…"),
+    "wikipedia": ("Analisar o que acabei de ler", "Procurar artigos científicos…", "Procurar na Wikipédia…"),
+    "artigos": ("Procurar artigos científicos…", "Procurar na Wikipédia…"),
+    "biblioteca": ("Abrir um arquivo da biblioteca…", "Procurar na biblioteca…", "Analisar o que acabei de ler"),
+    "sistema": ("Conferir a proteção do Windows", "Conferir o som"),
+    "seguranca": ("Como está o meu computador", "Conferir se um link é suspeito…"),
+    "criar nota": ("Ver o que dá para desfazer", "Criar uma nota…"),
+    "agir janela": ("Ver os botões que reconheço", "Só mostrar os passos, sem fazer…", "Esquecer a janela escolhida"),
+}
+_VAZIAS = frozenset("a o as os um uma de da do das dos e em no na para por que com meu minha eu quero ver".split())
+# Palavras do dia a dia que não estão no nome do item.
+_SINONIMOS = {
+    "pc": "computador", "notebook": "computador", "lento": "computador", "memoria": "computador", "ram": "computador",
+    "audio": "som", "virus": "protecao", "antivirus": "protecao", "google": "internet", "buscar": "pesquisar",
+    "busca": "pesquisar", "anotar": "nota", "anotacao": "nota", "site": "pagina", "ajuda": "tudo",
+    "tema": "", "golpe": "suspeito", "paper": "artigos", "nuvem": "internet", "sair": "fechar",
+}
+
+
+def _palavras(texto):
+    plano = "".join(c for c in unicodedata.normalize("NFD", str(texto).lower()) if not unicodedata.combining(c))
+    return re.findall(r"[a-z0-9]+", plano)
+
+
+_BUSCA = tuple((item, frozenset(_palavras(item.nome)), frozenset(_palavras(item.comando)))
+               for _, itens in MENU for item in itens)
+
+
+def sugerir(texto, limite=MAX_SUGESTOES):
+    """Itens do menu que combinam com o que está escrito, do melhor para o pior. Só compara palavras.
+
+    Todas as palavras precisam combinar (a última pode estar pela metade). Frase longa é conversa: sem sugestão."""
+    palavras = [p for p in _palavras(texto) if p not in _VAZIAS]
+    if not palavras or len(palavras) > 4 or len(palavras[-1]) < 2:
+        return ()
+    achados = []
+    for ordem, (item, nome, comando) in enumerate(_BUSCA):
+        pontos = 0
+        for palavra in palavras:
+            if palavra in nome or palavra in comando:
+                pontos += 3
+            elif _SINONIMOS.get(palavra) and _SINONIMOS[palavra] in nome:
+                pontos += 2
+            elif any(p.startswith(palavra) for p in nome | comando):
+                pontos += 1
+            else:
+                break
+        else:
+            achados.append((-pontos, ordem, item))
+    achados.sort(key=lambda a: a[:2])
+    return tuple(item for _, _, item in achados[:limite])
+
+
+def proximos(ultimo_pedido=""):
+    """Com o campo vazio: o que costuma vir depois do último pedido, ou os atalhos."""
+    pedido = " ".join(_palavras(ultimo_pedido))
+    chave = next((c for c in sorted(PROXIMOS, key=len, reverse=True)
+                  if pedido == c or pedido.startswith(c + " ")), None)
+    return tuple(_ITEM_POR_NOME[nome] for nome in (PROXIMOS[chave] if chave else ATALHOS))

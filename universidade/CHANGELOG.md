@@ -1,5 +1,14 @@
 # Histórico de mudanças
 
+## Universidade 1.1: situação da conta à vista e botão Guardar firme (27/12/2026)
+
+- **Situação da Conta QUANTUM no topo:** uma nuvem mostra se está sincronizado, esperando a internet, se chegaram estudos ou se a conta
+  precisa de atenção. Tocar nela abre a conta. Juntar continua sendo um toque em "Atualizar". Sem conta, nada aparece.
+- **Quando a internet volta**, o App envia sozinho o que ficou esperando. Se outro aparelho enviou no meio, ele confere de novo sem pedir.
+- **Botão Guardar resposta:** no fim da página, em algumas telas, o primeiro toque se perdia porque o botão mudava de lugar. Corrigido.
+- **Versão visível** no bloco "Cópia e Conta QUANTUM".
+- Formato dos dados: não mudou.
+
 ## Cópia adulterada e código por SMS (26/12/2026)
 
 - **Cópia dos estudos:** nível, data, notas e contagens vindos de uma cópia aparecem só como texto ou número. A restauração

@@ -116,6 +116,30 @@ test('conta: criar no celular, entrar no PC, receber os estudos cifrados e junta
   } finally { await nav.close(); await srv.fechar(); }
 });
 
+test('conta: aparelho só de leitura recebe um aviso próprio ao tentar enviar a cópia', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
+  const w = await import(WORKER);
+  w._zerarContagens();
+  const srv = await servidor(), nav = await chromium.launch();
+  const kv = new Map();
+  const env = { PONTE_LIGADA: 'sim', ORIGENS: srv.url.replace(/\/$/, ''),
+    COFRE: { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } } };
+  try {
+    const pc = await aparelho(nav, srv, env, w, FICTICIOS);
+    env.TOKENS_SHA256 = pc.impressao;
+    env.SO_LEITURA_SHA256 = pc.impressao;
+    await pc.p.evaluate(() => window.__universidade.irPara('trilha'));
+    await botao(pc.p, 'criar');
+    await botao(pc.p, 'anotei');
+    const aviso = pc.p.locator('#up-conta [data-conta-msg="erro"]');
+    await aviso.waitFor();
+    assert.equal(await aviso.innerText(), 'Este aparelho pode receber a cópia central, mas não pode enviar uma nova cópia. Seus estudos continuam salvos aqui.');
+    assert.equal(kv.has('cofre/v1'), false);
+    const estudos = await armazenado(pc.p);
+    for (const k of CHAVES) assert.ok(MARCAS[k](JSON.parse(estudos[k])), 'estudo preservado em ' + k);
+    assert.deepEqual(pc.erros, []); assert.deepEqual(pc.externos, []);
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
 test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta, só avisa', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
   const w = await import(WORKER);
   w._zerarContagens();

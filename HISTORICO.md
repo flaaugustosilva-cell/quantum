@@ -2,7 +2,7 @@
 
 - **006 · Claude · 27/12/2026** · QUANTUM 1.4, Universidade 1.3, TEIA 1.0. Tarefa 12 feita (conversa longa no modo local encurta só mensagens antigas, com aviso).
   Previsto 65% a 95% por frente; resultado: todos os casos fixados passaram. Conta não envia depois de sair, atalhos do celular, Ollama com proxy ruim e conferidor sem preparo manual.
-  Faltam CI (cobrança) e a frase do Flavio. [Relatório](docs/rodadas/006-claude/RELATORIO.md) · [Prompt 007](docs/rodadas/006-claude/PROMPT-CODEX.md).
+  Faltam CI (cota grátis volta por volta de 01/01/2027) e a frase do Flavio. [Relatório](docs/rodadas/006-claude/RELATORIO.md) · [Prompt 007](docs/rodadas/006-claude/PROMPT-CODEX.md).
 - **005 · Codex · 27/12/2026** · QUANTUM 1.3, Universidade 1.2, TEIA 1.0. Estimativa 65–85%. Janela simulada sem clientes locais, Parar antecipado, leitor liberado, aula direta e repetição bloqueada em aba ultrapassada. [Resultados e limites](docs/rodadas/005-codex/RELATORIO.md).
 
 **Rodada 001 · Decisão do Flavio.** QUANTUM 1.0, TEIA 1.0 e Universidade 1.0. A auditoria passa a cobrir somente as atualizações e seus impactos diretos.

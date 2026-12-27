@@ -10,7 +10,9 @@ Claude Opus 5.6 (`claude-opus-5-6`), confirmado pela sessão. Esforço máximo p
 
 Conferido no Git em 27/12/2026. main `431d050`. PRs abertos e fora da main: 43 `e2f5122`, 44 `150c6bd`, 45 `4129e39`, 46 `6b1ebcf`, 47 `10b6cf0`, 48 `4ca373b`. A pilha está em linha reta e a main é ancestral da ponta, sem conflito. Ramo `claude/rodada-006`, PR em rascunho contra `codex/rodada-005-abertura`. SHA final no PR.
 
-**CI falhou: a causa é cobrança, não o código.** Nas execuções 52184018267 e 52183995192 da 005, o GitHub registra que o trabalho não começou porque pagamentos recentes falharam ou o limite de gasto precisa aumentar. Nenhum teste chegou a rodar. Só o Flavio resolve. Outros caminhos avaliados: repositório público (exporia código privado, recusado), executor próprio no PC (muda configuração e permissão, exige o sim do Flavio) e a conferência local completa, que foi o caminho usado. Ela não substitui o CI e não o declara verde.
+**CI falhou: a cota grátis de dezembro acabou, não é o código.** Nas execuções 52184018267 e 52183995192 (005) e 52190096119 e 52190210889 (006), o GitHub não iniciou o trabalho. A mensagem dele junta "pagamento recusado" e "limite de gasto". Na página de cobrança, vista só para leitura em 27/12/2026: US$ 12 usados de US$ 12 grátis, limite extra em US$ 0, nenhum pagamento devido ou feito. A cota volta por volta de 01/01/2027. Não é preciso pagar, e o limite deve ficar em US$ 0. Nenhum teste chegou a rodar. A conferência local completa não substitui o CI e não o declara verde.
+
+**CI em dobro, corrigido com o sim do Flavio.** Num ramo com PR aberto, cada envio rodava os mesmos testes duas vezes (`push` e `pull_request`). Agora `ci.yml` roda em todo PR e na `main`. Nenhum teste saiu. Perda aceita: ramo sem PR só roda por "Run workflow".
 
 **Integração aguardando.** Por estar em linha reta, a pilha inteira pode entrar de uma vez: basta verificar e confirmar a ponta da 006, com uma frase só, em vez de seis. A frase é pessoal e o merge não foi autorizado nesta rodada.
 
@@ -111,13 +113,13 @@ J1 e J2 confirmam comportamento que já existia: `janela.py` não mudou.
 
 ## Arquivos governados alterados
 
-`ai_engine.py`, `main.py`, `contexto_modelo.py`, `caminho_modelo.py`, `versao.py`, `ferramentas/conferir-tudo.ps1`, `docs/skills/quantum-testar.md` e `tests/test_021_transcricao.py`. `ferramentas/navegador-teste.cjs` entrou no manifesto. Todos com impressão digital nova.
+`ai_engine.py`, `main.py`, `contexto_modelo.py`, `caminho_modelo.py`, `versao.py`, `ferramentas/conferir-tudo.ps1`, `.github/workflows/ci.yml`, `docs/skills/quantum-testar.md` e `tests/test_021_transcricao.py`. `ferramentas/navegador-teste.cjs` entrou no manifesto. Todos com impressão digital nova.
 
 Usei as Skills quantum-atualizar, quantum-auditar, quantum-testar, quantum-programar, quantum-seguranca, quantum-interface, quantum-sincronizar, quantum-documentar, universidade-evoluir e teia-evoluir.
 
 ## O que ainda depende exclusivamente do Flavio
 
-1. Regularizar a cobrança do GitHub em Settings, Billing & plans. Sem isso o CI não roda.
+1. Nada a pagar no GitHub. Manter o limite em US$ 0 e, quando a cota voltar, por volta de 01/01/2027, pedir para rodar o CI de novo. Ativar a verificação em duas etapas até 23/01/2027.
 2. Decidir a integração da pilha 43 a 48 e 006, com CI verde, e digitar a frase do verificador.
 3. Decisão A (planejador), tarefa 1 e Bloco G no PC.
 4. Conferir no uso real: guardião isolado, ícone e atalhos no celular, Android, TalkBack, sincronização em dois aparelhos e a aula de ondas M03.U08.

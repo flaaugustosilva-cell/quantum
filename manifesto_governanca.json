@@ -17,7 +17,7 @@
     ".claude/agents/revisor-independente.md": "336991c442f211f88c06a675ac684c9336e560a3be61658c2d5445bf24439426",
     ".claude/commands/proxima.md": "0d09e6abe5ac7b7fc8915641dafc193bf6e61f9a000bce21a53a5734a626fd67",
     ".claude/settings.json": "136dbf941b14b1c2d77adc87b90fae22fb010745be3fe042fe2f8538f105552e",
-    ".github/workflows/ci.yml": "3db53e26ff14f0adc2c0dba49d7086c661a2fc967f5ea1657bc9216502c294d2",
+    ".github/workflows/ci.yml": "dc2e04f8d4262a6486261bf16b45ebd0a39b0b9f56f548f1c1b3117068b1016e",
     ".github/workflows/teia.yml": "dd270a4da7d49cfc887ccfc377e4e136f2007b8c18df54ba2439d755ea5be4b1",
     "AGENTS.md": "6de98d6feecb79aaa7a747d4632f8013a8d0de9453741fc4f96f04195fd80abc",
     "CLAUDE.md": "656624cdd681627cc9797d4c6414fbf9a03a9f1467ddb1acf09ee7b50075fc22",

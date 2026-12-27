@@ -63,7 +63,7 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   relatório em `avaliacoes/`, rodados à mão pelo Flavio. **A regra R4 da auditoria do código (`auditar
   codigo`) vigia isso:** abrir arquivo para escrita, apagar, mover, copiar ou criar pasta só é aceito
   nesses módulos (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`; no `main.py`, só dentro de
-  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `registro_pedidos.py`, só dentro de `_gravar`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
+  `salvar_fatos`; em `registro_casos.py` e `registro_rotas.py`, só dentro de `registrar_evento`; em `registro_medidas.py`, só dentro de `registrar_medida`; em `registro_pedidos.py`, só dentro de `_gravar`; em `escuta_lembrada.py`, só dentro de `lembrar`; em `notas.py`, só dentro de `_criar_exclusivo` e `_apagar_se_igual`). Um módulo novo que grave em disco aparece como achado da R4 até o Flavio decidir
   incluí-lo na lista e nomeá-lo aqui. A R4 olha os `.py`/`.pyw` da
   raiz e de `ferramentas/`, não os testes. Limites: a regra enxerga as formas comuns (inclusive apelidos,
   `getattr` e `open` guardado em outro nome), mas não gravação por texto montado em tempo de execução, por
@@ -98,3 +98,6 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   Pedido do celular aceito na `fila` não entra. Ficam de fora frases com o nome salvo do Flavio, nota ou biblioteca, contato, link, senha ou chave, número longo ou assunto sensível (`pode_guardar`; é um filtro
   por padrões: nome de terceiro pode passar, e a tela diz isso). Limite de 2 MiB e 300 letras por frase. `teia pedidos` mostra e
   `teia pedidos apagar tudo` apaga. Nenhum modelo lê o arquivo e nada é enviado: é o Flavio quem o entrega para o treino.
+- (13) **escuta da chamada** (`escuta_lembrada.py`, `dados/quantum_escuta.txt`, decisão do Flavio de 27/12/2026): uma palavra,
+  `ligada` ou `desligada`, trocada a cada vez; nunca som, fala, hora ou contagem. Só muda quando o Flavio liga ou desliga a escuta;
+  falha do microfone e fechar o programa não mudam a escolha. Arquivo que falta, não abre ou traz outra coisa vale desligada.

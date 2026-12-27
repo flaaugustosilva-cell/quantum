@@ -46,7 +46,7 @@ As versões mais novas não corrigem falha conhecida, então não há urgência.
 
 ## Comando de voz do PC (opcional)
 
-Só entram no PC com `ferramentas/instalar-voz.ps1`, e só carregam depois de um clique em Falar ou em Chamar pela voz. Conferidos em 24/12/2026.
+Só entram no PC com `ferramentas/instalar-voz.ps1`, e só carregam depois de um clique em Falar ou em Chamar pela voz (ou ao abrir, se a escuta da chamada ficou ligada). Conferidos em 24/12/2026.
 
 | Componente | Versão | Uso | Licença | Observação |
 |---|---|---|---|---|

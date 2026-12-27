@@ -106,11 +106,12 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   para `usar`, `verificar`, `planejar`/`pensar` ligado ou desligado, `limpar fontes`, `corrigir rota`, `agir liberar`, `sair` e a frase que diz o nome, ela para no campo de texto e espera o clique em Enviar. Desliga com o
   botão, dizendo "parar", com 2 minutos de silêncio ou pausa e com 15 minutos sem clique ou tecla na janela. O freio continua no
   botão Parar. É opcional: `ferramentas/instalar-voz.ps1`. Desenho: `docs/voz_pc.md`.
-- **Chamar pela voz (26/12/2026):** o botão "Chamar pela voz", desligado sempre que o QUANTUM abre, deixa o microfone esperando "Quantum",
+- **Chamar pela voz (26/12/2026):** o botão "Chamar pela voz" deixa o microfone esperando "Quantum",
   mesmo com a janela fechada (o processo do `--sempre` continua). Um detector pequeno responde só "parece a chamada"; a frase então passa pelo
   reconhecedor e só vira pedido se começar por ela. Vale para UM pedido, com todas as regras do comando de voz acima; fora do modo local ele
   espera o clique. A chamada não prova quem falou e não autoriza nada. Enquanto o microfone está aberto, uma placa fica por cima de tudo, no
-  canto da tela, com o botão Desligar; o Parar tudo também desliga. Nada é gravado nem sai do PC.
+  canto da tela, com o botão Desligar; o Parar tudo também desliga. O som não é gravado nem sai do PC.
+  O QUANTUM guarda só se a escuta ficou ligada ou desligada (27/12/2026): se o Flavio a deixou ligada, ela volta quando ele abre, com a placa à vista.
 - **Sempre disponível (T32, v1.50.0):** `pythonw.exe janela.py --sempre` abre a mesma janela da T30 fase 2 (aprovações na janela de
   autorização) **minimizada** (com `--visivel`, na tela: é o clique no ícone, que mostra só esta janela; 26/12/2026); o Flavio cria à mão o atalho na pasta Inicializar do Windows (o QUANTUM nunca se instala, não usa
   Agendador, registro nem `schtasks`) e chama o QUANTUM pelo botão da barra de tarefas. O X só minimiza; `sair` encerra. **Nada roda

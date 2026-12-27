@@ -529,7 +529,7 @@ MODULOS_RAIZ = (
     "avaliar_melhorias", "avaliar_planejador", "avaliar_roteiro",
     "avaliar_t21", "avaliar_verificador", "biblioteca", "botoes_janela", "botoes_tela", "busca_texto", "calculator",
     "caminhos_dados", "caso_recente", "celular_guardiao", "chamada_voz", "comandos", "compreensao", "conferir_arquivo", "consulta_cve",
-    "entrada_tela", "envios_reserva", "experiencias", "fila_celular", "fontes_cientificas", "gravidade", "iniciar_guardiao", "janela", "leitor_paginas",
+    "entrada_tela", "envios_reserva", "escuta_lembrada", "experiencias", "fila_celular", "fontes_cientificas", "gravidade", "iniciar_guardiao", "janela", "leitor_paginas",
     "limpeza_texto", "main", "melhorias", "memory", "modelos_experimentais", "modo_automatico", "notas",
     "observar_tela", "orchestrator", "papeis_conversa", "percepcao", "percepcao_audio", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",
     "provedores", "reaproveitamento_casos", "registro_casos", "registro_medidas", "registro_pedidos", "registro_rotas", "relevancia", "seguranca_pc",

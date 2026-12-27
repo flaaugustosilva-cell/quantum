@@ -27,7 +27,7 @@ Desliga sozinho com 2 minutos de silêncio ou de pausa, e com 15 minutos sem cli
 
 Pedido do Flavio por voz: "ativação do Quantum por voz. Mesmo não abrindo os aplicativos, tanto no PC quanto no celular".
 
-1. O botão **Chamar pela voz**, no alto da janela, liga a espera. Ela vem desligada sempre que o QUANTUM abre.
+1. O botão **Chamar pela voz**, no alto da janela, liga a espera. Na primeira vez ela vem desligada; depois, volta como o Flavio a deixou.
 2. Com o ícone de sempre (`--sempre`), o X só minimiza. O QUANTUM continua ali e espera "**Quantum**".
 3. Uma **placa** no canto da tela, por cima de tudo, mostra que o microfone está aberto, com o botão **Desligar**.
 4. Ao ouvir a chamada, a janela aparece e faz o pedido dito na mesma frase ("Quantum, que horas são?"). Se veio só a chamada, ela espera o
@@ -38,6 +38,8 @@ Regras:
 - A chamada não prova quem falou e não autoriza nada. O pedido segue a tabela acima, e fora do modo local ainda espera o clique em Enviar.
 - O microfone da espera fecha enquanto o QUANTUM trabalha, pergunta, espera o guardião ou ouve pelo botão Falar. A placa some junto.
 - Parar tudo, o botão Desligar da placa, o próprio botão e fechar o programa desligam a espera.
+- **O que ele lembra (decisão do Flavio, 27/12/2026):** só se a escuta ficou ligada ou desligada, uma palavra em `dados/quantum_escuta.txt`.
+  Desligar por qualquer botão, ou dizendo "Quantum, parar", vale para as próximas aberturas (`parar` digitado aciona o freio e não desliga a escuta); fechar o programa ou uma falha, não. Na dúvida, abre desligada.
 - Se o microfone some (tirado da tomada, computador que dormiu), a placa avisa e ele tenta de novo a cada 15 segundos.
 
 **Duas conferências.** Enquanto espera, só trabalha um detector pequeno, que não entende palavras. Quando o som parece a chamada, os últimos 2,5
@@ -77,13 +79,13 @@ Como foi treinado: o modelo de som do Google (`speech_embedding`, Apache-2.0, na
 256 neurônios olha os últimos 16 resumos. Treino com 44 vozes do Kokoro (Apache-2.0; outras 10 só para medir) e as do Piper cadu e jeff (CC0) e edresson
 (CC BY 4.0), com eco, ruído e fala ao fundo, e 7,5 horas de fala comum do FLEURS pt_br (CC BY 4.0). As vozes faber, miro e dii só serviram para medir.
 
-**Limites.** Uma TV ou outra pessoa pode chamar e fazer um pedido, mas não aprovar. "Quanto…" dito perto do microfone às vezes é aceito como chamada.
-O atalho do Windows abre o QUANTUM com a espera desligada: é preciso um clique por dia. Lembrar a escolha seria uma gravação nova, e pede o sim do Flavio.
+**Limites.** Uma TV ou outra pessoa pode chamar e fazer um pedido, mas não aprovar. "Quanto…" ou "quando um…" dito perto do microfone às vezes é aceito como chamada.
+Ligada, ela volta sozinha quando o PC liga e o QUANTUM abre com o Windows, mesmo sem o Flavio por perto: a placa mostra, e Desligar vale também para as próximas vezes.
 Com a tela travada (Win+L) a espera continua, e a placa não aparece por cima da tela de bloqueio: desligue antes de sair de perto.
 
 ## Privacidade
 
-O som fica só na memória, até a frase terminar. Nada é gravado e nada sai do PC. O texto segue as regras do texto digitado,
+O som fica só na memória, até a frase terminar. O som não é gravado e nada sai do PC. O texto segue as regras do texto digitado,
 inclusive a memória da conversa. Diferença para o celular: lá, a pergunta falada vai direto para a IA na internet; aqui, fora do modo local, espera
 o clique, porque o microfone pode ouvir a conversa de outra pessoa.
 
@@ -110,7 +112,7 @@ Frases inteiras saem melhor.
 ## Peso
 
 Uns 130 MB baixados uma vez (107 MB do modelo e 22 MB de pacotes); uns 190 MB no disco. No teste com o código final, a memória subiu uns 350 MB com a voz ligada, e parte dela só volta quando o
-QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, nada disso carrega. A chamada pela voz acrescenta 2 arquivos (2,4 MB) e 2 pacotes (onnxruntime e numpy, uns 30 MB baixados).
+QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, e sem a escuta ter ficado ligada, nada disso carrega. A chamada pela voz acrescenta 2 arquivos (2,4 MB) e 2 pacotes (onnxruntime e numpy, uns 30 MB baixados).
 
 ## Instalar e testar no PC (só depois de o ramo entrar ou num clone de teste)
 

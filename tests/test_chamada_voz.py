@@ -3,13 +3,16 @@ som e sem rede: o detector, a escuta e o relógio são de mentira."""
 
 import ast
 import inspect
+import os
 import re
 import tempfile
 import threading
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import chamada_voz
+import escuta_lembrada
 import janela
 import main
 import voz
@@ -33,7 +36,7 @@ class TestTirarChamada(unittest.TestCase):
 
     def test_frase_que_nao_comeca_pela_chamada_nao_vale(self):
         for frase in ("", None, "Quantos anos você tem?", "Quantas aulas faltam?", "Quanto custa isso?",
-                      "Quanto é doze vezes quinze?", "Quanto tempo falta?", "Quando você vem?", "Enquanto isso, espere",
+                      "Quanto é doze vezes quinze?", "Quanto tempo falta?", "Quanto você ganha?", "Quando você vem?", "Enquanto isso, espere",
                       "A física quântica estuda a energia.", "Física quântica", "Quântica.", "Quântico", "Quantidade de movimento",
                       "O Quantum abriu.", "Eu abri o Quantum agora", "O quantum é a menor quantidade", "Um quantum de luz",
                       "Ei, tudo bem?", "Eu vi que quanto mais cedo melhor", "Cantando no chuveiro"):
@@ -199,12 +202,13 @@ class TestCodigoDaChamada(unittest.TestCase):
         abre = [no for no in ast.walk(arvore) if isinstance(no, ast.Call) and getattr(no.func, "id", "") == "open"]
         self.assertEqual([a.args[1].value for a in abre], ["rb"])
 
-    def test_so_o_clique_liga_a_chamada(self):
-        """Nenhuma função do código chama `ligar_chamada`; ela só é entregue ao botão."""
+    def test_so_o_clique_ou_a_escolha_lembrada_liga_a_chamada(self):
+        """`ligar_chamada` é entregue ao botão e usada uma vez ao abrir, se o Flavio a deixou ligada."""
         arvore = ast.parse(inspect.getsource(janela))
         usos = [no for no in ast.walk(arvore) if isinstance(no, ast.Name) and no.id == "ligar_chamada"]
-        self.assertEqual(len(usos), 1)
+        self.assertEqual(len(usos), 2)
         self.assertIn("botao_chamar.config(command=ligar_chamada)", inspect.getsource(janela))
+        self.assertIn("escuta_lembrada.ficou_ligada():\n        try:\n            ligar_chamada(voltando=True)", inspect.getsource(janela))
 
 
 class VigiaFalso:
@@ -240,6 +244,13 @@ class VigiaFalso:
 
 @unittest.skipUnless(tela_disponivel(), "sem tela ou sem Tk utilizável")
 class TestBotaoChamar(unittest.TestCase):
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        arquivo = unittest.mock.patch.object(escuta_lembrada, "ARQUIVO_ESCUTA", os.path.join(pasta.name, "escuta.txt"))
+        arquivo.start()
+        self.addCleanup(arquivo.stop)
+
     def rodar(self, roteiro, modo="local", na_janela=True, criar_ouvinte=OuvinteFalso, parado=False):
         """`roteiro(w)` é um gerador: cada `yield condição` espera a condição valer."""
         import gc
@@ -498,6 +509,7 @@ class TestBotaoChamar(unittest.TestCase):
             o.avisar(o, "fim", voz.MSG_ALTERADO)
             yield lambda: not v.ligado and w.raiz.state() != "iconic"
             self.assertIn(voz.MSG_ALTERADO, w.tela.get("1.0", "end"))
+            self.assertTrue(escuta_lembrada.ficou_ligada())
         self.rodar(roteiro)
 
     def test_sim_falado_nao_responde_autorizacao(self):
@@ -518,8 +530,112 @@ class TestBotaoChamar(unittest.TestCase):
             w.recusar_aprovacao()
         self.rodar(roteiro)
 
-    def test_na_fase_1_nao_ha_botao(self):
+    def test_volta_ligada_so_se_o_flavio_deixou_ligada(self):
+        def primeira(w):
+            self.assertIsNone(VigiaFalso.ultimo)
+            self.ligar(w)
+            yield lambda: True
+
+        def segunda(w):
+            v = VigiaFalso.ultimo
+            self.assertTrue(v.ligado)
+            self.assertEqual(w.chamar["text"], janela.CHAMAR_LIGADO)
+            self.assertIn("como você deixou", w.tela.get("1.0", "end"))
+            v.avisar(v, "estado", chamada_voz.ESPERANDO)
+            yield lambda: w.placa.state() == "normal"
+            w.botao_placa.invoke()
+
+        def terceira(w):
+            self.assertIsNone(VigiaFalso.ultimo)
+            yield lambda: True
+        self.rodar(primeira)
+        self.rodar(segunda, parado=True)
+        self.rodar(terceira)
+
+    def test_parar_tudo_vale_para_a_proxima_vez_e_falha_nao(self):
+        def falha(w):
+            v = self.ligar(w)
+            v.avisar(v, "fim", "quebrou")
+            yield lambda: not v.ligado
+            self.assertTrue(escuta_lembrada.ficou_ligada())
+            self.assertIn("tento outra vez", w.tela.get("1.0", "end"))
+
+        def parar(w):
+            self.assertTrue(VigiaFalso.ultimo.ligado)
+            w.parar.invoke()
+            yield lambda: not VigiaFalso.ultimo.ligado
+            self.assertFalse(escuta_lembrada.ficou_ligada())
+        self.rodar(falha)
+        self.rodar(parar)
+
+    def test_parar_tudo_com_a_escuta_caida_por_falha_tambem_vale(self):
         def roteiro(w):
+            v = self.ligar(w)
+            v.avisar(v, "fim", "quebrou")
+            yield lambda: not v.ligado
+            w.parar.invoke()
+            self.assertFalse(escuta_lembrada.ficou_ligada())
+        self.rodar(roteiro)
+
+    def test_botao_e_parar_falado_valem_para_a_proxima_vez(self):
+        def roteiro(w):
+            self.ligar(w)
+            w.chamar.invoke()
+            self.assertFalse(escuta_lembrada.ficou_ligada())
+            v = self.ligar(w)
+            self.assertTrue(escuta_lembrada.ficou_ligada())
+            yield lambda: v.pode
+            yield self.chamar(v)
+            o = OuvinteFalso.ultimo
+            o.avisar(o, "frase", "Quantum, parar")
+            yield lambda: not v.ligado
+            self.assertFalse(escuta_lembrada.ficou_ligada())
+            self.assertEqual(NucleoFalado.recebidos, [])
+        self.rodar(roteiro)
+
+    def test_nucleo_que_nao_abre_deixa_o_microfone_fechado(self):
+        escuta_lembrada.lembrar(True)
+
+        def roteiro(w):
+            for _ in range(10):
+                yield lambda: True
+            self.assertFalse(VigiaFalso.ultimo.pode)
+        with unittest.mock.patch.object(NucleoFalado, "__init__", side_effect=RuntimeError):
+            self.rodar(roteiro, parado=True)
+
+    def test_escuta_que_nao_volta_nao_impede_de_abrir(self):
+        escuta_lembrada.lembrar(True)
+
+        def roteiro(w):
+            self.assertIn("Não consegui voltar", w.tela.get("1.0", "end"))
+            self.assertEqual(w.chamar["text"], janela.CHAMAR_DESLIGADO)
+            yield lambda: True
+        with unittest.mock.patch.object(VigiaFalso, "ligar", side_effect=RuntimeError):
+            self.rodar(roteiro)
+
+    def test_parar_aciona_o_freio_antes_de_gravar(self):
+        codigo = inspect.getsource(janela)
+        trecho = codigo[codigo.index("    def parar():\n        calar"):codigo.index("    def ver_tela():")]
+        self.assertIn("desligar_chamada(lembrar=False)", trecho)
+        self.assertLess(trecho.index("controlador.parar()"), trecho.index("esquecer_escuta()"))
+
+    def test_avisa_quando_nao_consegue_guardar(self):
+        def roteiro(w):
+            with unittest.mock.patch.object(escuta_lembrada, "lembrar", return_value=False):
+                self.ligar(w)
+                self.assertIn("ligue outra vez", w.tela.get("1.0", "end"))
+            escuta_lembrada.lembrar(True)
+            with unittest.mock.patch.object(escuta_lembrada, "lembrar", return_value=False):
+                w.chamar.invoke()
+                self.assertIn("pode voltar ligada", w.tela.get("1.0", "end"))
+            yield lambda: True
+        self.rodar(roteiro)
+
+    def test_na_fase_1_nao_ha_botao(self):
+        escuta_lembrada.lembrar(True)
+
+        def roteiro(w):
+            self.assertIsNone(VigiaFalso.ultimo)
             self.assertFalse(w.chamar.winfo_manager())
             yield lambda: True
         self.rodar(roteiro, na_janela=False)

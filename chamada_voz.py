@@ -2,7 +2,7 @@
 
 Regras:
 
-- Vem desligado. Só um clique em "Chamar pela voz" liga, e a placa "Ouvindo" fica à vista enquanto o microfone está aberto.
+- Só um clique em "Chamar pela voz" liga (ao abrir, volta se o Flavio a deixou ligada: `escuta_lembrada.py`), e a placa "Ouvindo" fica à vista enquanto o microfone está aberto.
 - Enquanto espera, só um detector pequeno trabalha. Ele não entende o que é dito: responde apenas se o som parece
   "Quantum". O som fica na memória por poucos segundos, não é gravado e não sai deste computador.
 - O detector erra. Por isso a frase inteira passa depois pelo reconhecedor da `voz.py`, e só vira pedido se começar
@@ -51,7 +51,7 @@ _CHAMADA = re.compile(
     r"(?:\W+(?:um\w?|on|tum)\b)?[\s,.!?;:]*")
 _PERGUNTA_COM_QUANTO = re.compile(
     r"(?:e|sao|foi|era|da|deu|custa\w*|custou|vale\w*|tempo|falta\w*|mais|menos|maior|menor|gasta\w*|pesa\w*|mede\w*|"
-    r"dura\w*|ganha\w*|paga\w*|pago|devo|tenho|tem|preciso|a|ao|as|aos|antes|gente|dinheiro|espaco)\b")
+    r"dura\w*|ganha\w*|paga\w*|pago|devo|tenho|tem|preciso|a|ao|as|aos|antes|gente|dinheiro|espaco|voce|voces|eu)\b")
 
 
 def tirar_chamada(texto):

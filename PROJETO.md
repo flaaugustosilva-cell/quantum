@@ -100,6 +100,8 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   (12) pedidos para o treino da TEIA (`registro_pedidos.py`, `quantum_casos_pedidos.jsonl`, função `_gravar`; pedido do
   Flavio de 23/12/2026): único registro com texto livre, só as frases digitadas por ele e só depois de `teia guardar ligado`;
   o nome salvo dele, contato, segredo, número longo e assunto sensível ficam de fora; ele vê e apaga; nenhum modelo o lê e nada é enviado.
+  (13) escuta da chamada (`escuta_lembrada.py`, `quantum_escuta.txt`, função `lembrar`; decisão do Flavio de 27/12/2026): só a
+  palavra "ligada" ou "desligada", para a escuta do botão Chamar pela voz voltar se ele a deixou ligada.
 - Os registros de casos, rotas e medidas: esquema fechado, só acréscimo, até 2 MiB e 1 KiB por linha,
   nunca texto de pergunta, consulta, resposta, saída de modelo, texto do verificador, erro, URL, hash, motivo, modelo, provedor, domínio nem nome; medidas também sem `caso_id`; sem modelo nem rede. Nada lê as medidas sem decisão do Flavio.
 - A regra **R4** da auditoria do código vigia isso (lista fechada `GRAVACAO_PERMITIDA` em `auditoria_codigo.py`).
@@ -162,7 +164,7 @@ seus testes:
   `notas.py` + `tests/test_t29_notas.py`; `janela.py` + `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py`;
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
-  `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`; `voz.py` + `tests/test_voz.py`; `chamada_voz.py` + `chamada_voz.json` + `tests/test_chamada_voz.py`;
+  `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`; `voz.py` + `tests/test_voz.py`; `chamada_voz.py` + `chamada_voz.json` + `tests/test_chamada_voz.py`; `escuta_lembrada.py` + `tests/test_escuta_lembrada.py`;
 - quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
   `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
   `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os

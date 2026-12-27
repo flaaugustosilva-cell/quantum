@@ -45,6 +45,7 @@ from types import SimpleNamespace
 import abrir_estudar
 import botoes_janela
 import chamada_voz
+import escuta_lembrada
 import main
 import sempre_disponivel
 import visual_janela as visual
@@ -472,7 +473,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     visual.rotulo(tk, topo_janela, f"O que você precisa?   (versão {main.VERSAO})", visual.DESTAQUE).pack(side="left", padx=(14, 0), pady=(8, 0))
     botao_estudar = visual.botao(tk, topo_janela, "Estudar")
     botao_estudar.pack(side="right")
-    # Chamar pela voz: vem desligado. A placa fica por cima de tudo enquanto o microfone espera a chamada.
+    # Chamar pela voz: só volta ligado se o Flavio o deixou ligado. A placa fica por cima de tudo enquanto o microfone espera a chamada.
     botao_chamar = visual.botao(tk, topo_janela, CHAMAR_DESLIGADO)
     if controlador.perguntas_na_janela:
         botao_chamar.pack(side="right", padx=(0, 8))
@@ -904,7 +905,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     # --- comando de voz ------------------------------------------------------
 
     def sem_trabalho():
-        return (not controlador.ocupado and controlador.pergunta_pendente is None
+        return (not controlador.ocupado and not controlador.falha_ao_iniciar and controlador.pergunta_pendente is None
                 and estado["pergunta"] is None and estado["aprovacao"] is None and not estado["fechar"])
 
     def pode_ouvir():
@@ -956,7 +957,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             elif texto in (voz.MSG_SILENCIO, voz.MSG_PAUSA):
                 calar()  # ninguém falou depois da chamada: volta a esperar, sem encher a conversa de avisos
             else:  # falhou de verdade: falharia a cada chamada
-                desligar_chamada(texto)
+                escuta_caiu(texto)
                 aparecer()
         elif tipo == "frase" and pode_ouvir():
             if estado["chamado"]:
@@ -966,7 +967,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     # --- chamar pela voz, com a janela fechada ----------------------------------
 
-    def ligar_chamada():
+    def ligar_chamada(voltando=False):
+        """O clique no botão liga ou desliga. `voltando`: o QUANTUM abriu e o Flavio a tinha deixado ligada."""
         if estado["vigia"] is not None:
             desligar_chamada()
             return
@@ -977,22 +979,38 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         vigia = criar_vigia(lambda *aviso: controlador.saida.put(("vigia", *aviso)))
         estado["vigia"] = vigia
         botao_chamar.config(text=CHAMAR_LIGADO)
-        mostrar(f"🎤 Pronto: pode {'fechar' if estado['sempre'] else 'minimizar'} esta janela e me chamar dizendo “{chamada_voz.PALAVRA}”. A placa no canto da "
+        inicio = "Voltei a esperar a sua chamada, como você deixou" if voltando else "Pronto"
+        mostrar(f"🎤 {inicio}: pode {'fechar' if estado['sempre'] else 'minimizar'} esta janela e me chamar dizendo “{chamada_voz.PALAVRA}”. A placa no canto da "
                 "tela mostra quando estou ouvindo, e nela mesma você desliga.\n")
+        if not voltando and not escuta_lembrada.lembrar(True):
+            mostrar("⚠ Não consegui guardar essa escolha: quando o QUANTUM abrir de novo, ligue outra vez.\n")
         vigia.permitir(pode_esperar())
         vigia.ligar()
 
-    def desligar_chamada(motivo=""):
+    def desligar_chamada(motivo="", lembrar=True):
+        """`lembrar=False`: não foi o Flavio quem desligou (falha), ou o freio vem antes de gravar."""
         vigia = estado["vigia"]
         if vigia is None:
             return
         estado["vigia"], estado["vigia_antigo"], estado["estado_vigia"] = None, vigia, ""
         vigia.desligar()
+        if lembrar:
+            esquecer_escuta()
         if estado["chamado"]:
             calar()
         botao_chamar.config(text=CHAMAR_DESLIGADO)
         placa.withdraw()
         mostrar(f"🎤 {motivo or 'Parei de esperar a sua chamada. O microfone está desligado.'}\n")
+
+    def esquecer_escuta():
+        if escuta_lembrada.ficou_ligada() and not escuta_lembrada.lembrar(False):
+            mostrar("⚠ Não consegui guardar essa escolha: quando o QUANTUM abrir de novo, a escuta pode voltar ligada.\n")
+
+    def escuta_caiu(motivo):
+        desligar_chamada(motivo, lembrar=False)
+        if escuta_lembrada.ficou_ligada():
+            mostrar("Quando o QUANTUM abrir de novo, tento outra vez. Para não tentar, clique em Chamar pela voz e depois "
+                    "em Parar de esperar a chamada.\n")
 
     def pode_esperar():
         """Só espera a chamada quando nada mais usa o microfone nem precisa do Flavio."""
@@ -1023,7 +1041,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             if not estado["chamado"]:  # durante o pedido, a placa é da escuta do pedido
                 mostrar_placa(valor)
         elif tipo == "fim":
-            desligar_chamada(valor)
+            escuta_caiu(valor)
 
     def receber_chamada(microfone):
         estado["chamado"] = CONFERINDO
@@ -1144,7 +1162,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     def parar():
         calar(voz.MSG_DESLIGADO)
-        desligar_chamada()
+        desligar_chamada(lembrar=False)
         desistir_do_menu()
         if controlador.pergunta_pendente is not None:
             mostrar("⚠ Parei. Recusei o pedido que esperava e vou recusar os próximos. O aviso do alto da janela "
@@ -1157,6 +1175,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         else:
             mostrar("Você: parar\n", "voce")
         controlador.parar()
+        esquecer_escuta()  # depois do freio: gravar em disco não pode atrasá-lo
         ajustar_botao()
 
     def ver_tela():
@@ -1293,6 +1312,11 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     raiz.bind("<FocusIn>", ao_olhar, add="+")
     rotulo_guardiao.bind("<Button-1>", lambda _evento: controlador.conferir_guardiao())
     controlador.iniciar()
+    if controlador.perguntas_na_janela and escuta_lembrada.ficou_ligada():
+        try:
+            ligar_chamada(voltando=True)
+        except Exception as erro:  # a escuta é um extra: sem ela, o QUANTUM abre do mesmo jeito
+            escuta_caiu(f"Não consegui voltar a esperar a sua chamada ({type(erro).__name__}).")
     campo.focus_set()
     drenar()
     if ao_iniciar is not None:

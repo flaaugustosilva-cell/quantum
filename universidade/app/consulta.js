@@ -733,6 +733,7 @@
     const ir = { '#continuar': 'continuar', '#revisar': 'revisar' }[location.hash], u = window.__universidade;
     if (!ir || !u || !u.atalho) return false;
     history.replaceState(null, '', '#estudar');
+    if (tela.open) tela.close(); // a conversa aberta por cima taparia a aula
     if (emCasa) mostrarArea();
     u.atalho(ir);
     return true;

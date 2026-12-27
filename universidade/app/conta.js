@@ -117,9 +117,18 @@
   let sessao = 0;
   let emCurso = null, sessaoEmCurso = 0, recebida = null, ilegivel = null; // ilegivel = versão da ponte cifrada com outro código // recebida = { versao, analise } aguardando "Atualizar"
   const estadoTela = { msg: '', erro: false, estado: '' };
+  // De qual conta são `recebida` e `ilegivel`. Outra aba pode sair ou trocar: aí o que esta aba guardava não vale mais.
+  const contaAtual = () => { const m = lerMeta(); return m.ativa ? m.impressao : null; };
+  let contaVista = contaAtual();
+  function mesmaConta() {
+    if (contaAtual() === contaVista) return true;
+    contaVista = contaAtual(); sessao++; recebida = null; ilegivel = null;
+    return false;
+  }
   function avisar(msg, erro) { estadoTela.msg = msg; estadoTela.erro = !!erro; desenhar(); }
 
   async function sincronizar({ silencioso = false } = {}) {
+    mesmaConta();
     // Sobrou uma sincronização da conta anterior: espera ela parar e faz a da conta atual.
     while (emCurso && sessaoEmCurso !== sessao) await emCurso.catch(() => {});
     if (emCurso) return emCurso;
@@ -142,7 +151,10 @@
   }
   function parada() {
     // Sem isto, "Sincronizando..." ficaria na tela para sempre. O aviso de quem saiu ou entrou na conta não é trocado.
-    if (atrasada() && estadoTela.estado === 'andamento') fim('parada', 'Esta janela está desatualizada. Recarregue o App para sincronizar.');
+    mesmaConta();
+    if (estadoTela.estado === 'andamento') {
+      fim('parada', atrasada() ? 'Esta janela está desatualizada. Recarregue o App para sincronizar.' : 'A conta mudou em outra janela deste aparelho.');
+    }
     return { estado: 'parada' };
   }
   async function ciclo(silencioso) {
@@ -211,7 +223,7 @@
   }
   // Grava a cópia recebida (junção) e recarrega o app. Só por toque do estudante.
   function aplicarRecebida() {
-    if (!recebida) return false;
+    if (!mesmaConta() || !recebida) return false;
     const r = B.aplicar(B.planejar(recebida.analise, 'mesclar'));
     if (!r.ok) { avisar('Não deu para juntar agora; nada foi alterado. Feche e abra o app.', true); return false; }
     gravarMeta({ versao: recebida.versao, pendente: null });
@@ -229,12 +241,14 @@
     const imp = (await sha256('conta:' + normalizar(codigo))).slice(0, 8);
     sessao++; recebida = null; ilegivel = null;
     gravarMeta({ ativa: true, versao: null, enviado: '', pendente: null, impressao: imp, sincronizadoEm: '' });
+    contaVista = contaAtual(); estadoTela.estado = '';
     return imp;
   }
   async function sair() {
     // Primeiro o registro: nenhum envio que ainda não partiu sai depois do toque. O que já partiu não volta.
     sessao++; recebida = null; ilegivel = null;
     gravarMeta({ ativa: false, versao: null, enviado: '', pendente: null });
+    contaVista = null; estadoTela.estado = '';
     try { await loja('readwrite', l => l.delete('chave')); } catch (e) {}
   }
 
@@ -291,6 +305,7 @@
         if (acao === 'anotei') codigoMostrar = '';
         return avisar('Esta janela está desatualizada. Recarregue o App para mexer na conta.', true);
       }
+      if (!mesmaConta() && ['sincronizar', 'aplicar', 'substituir', 'sair'].includes(acao)) return avisar('A conta mudou em outra janela deste aparelho. Confira antes de continuar.', true);
       if (acao === 'criar') { const c = novoCodigo(); await ativar(c); codigoMostrar = c; estadoTela.msg = ''; desenhar(); }
       else if (acao === 'anotei') { codigoMostrar = ''; desenhar(); await sincronizar(); }
       else if (acao === 'entrar') { entrando = true; estadoTela.msg = ''; desenhar(); }
@@ -304,8 +319,9 @@
       else if (acao === 'aplicar') aplicarRecebida();
       else if (acao === 'substituir' && ilegivel) {
         // Só por toque explícito: a cópia central antiga (de outro código, ilegível aqui) é trocada pela deste aparelho.
-        const chave = await chaveGuardada(), base = ilegivel; ilegivel = null; estadoTela.estado = 'andamento'; avisar('Enviando...');
-        await enviar(chave, vigia(), base);
+        const mudou = vigia(), base = ilegivel; ilegivel = null; estadoTela.estado = 'andamento'; avisar('Enviando...');
+        const chave = await chaveGuardada();
+        if (mudou()) parada(); else await enviar(chave, mudou, base);
       }
       else if (acao === 'sair') { await sair(); estadoTela.msg = 'Este aparelho saiu da conta. Os estudos continuam aqui e a cópia central continua na ponte.'; desenhar(); }
     } catch (e) { avisar('Não deu para concluir agora. Seus estudos continuam salvos neste aparelho.', true); }
@@ -319,6 +335,8 @@
     // A internet voltou: envia o que ficou esperando, sem o estudante precisar lembrar.
     g.addEventListener('online', () => { desenharChip(); (emCurso || Promise.resolve()).catch(() => {}).then(auto); }); // espera a tentativa que já estava falhando
     g.addEventListener('offline', desenharChip);
+    // A conta mudou em outra aba: a tela daqui acompanha na hora.
+    g.addEventListener('storage', e => { if (e.key === META && !mesmaConta()) avisar('A conta mudou em outra janela deste aparelho.'); });
     // O sinal do cabeçalho só leva ao bloco da conta; juntar continua sendo um toque em "Atualizar".
     const chip = g.document.getElementById('sinc');
     if (chip) chip.addEventListener('click', () => { if (g.__universidade && g.__universidade.abrirConta) g.__universidade.abrirConta(); if (!recebida) auto(); });

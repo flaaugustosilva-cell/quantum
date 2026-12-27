@@ -56,6 +56,7 @@ class ContextoEncurtado(str):
     """Contexto em que `mensagens` antigas foram cortadas. Só o texto enviado muda, nunca a memória guardada."""
 
     mensagens = 0
+    pergunta_longa = False  # mesmo depois do corte passa do que o modelo local costuma ler
 
 
 def _encurtar(texto, limite):
@@ -135,12 +136,15 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
 
     partes = [(_papel_no_contexto(msg), msg["content"]) for msg in mensagens_recentes]
     antigas = "".join(_formatar_mensagem_contexto(*parte) for parte in partes)
-    if partes and provedor == PROVEDOR_LOCAL and len(contexto) + len(antigas) + len(final) > INICIO_DO_CORTE:
-        partes, quantas = _encurtar_antigas(partes, LIMITE_CARACTERES - len(contexto) - len(final))
-        antigas = "".join(_formatar_mensagem_contexto(*parte) for parte in partes)
-        if quantas:
-            encurtado = ContextoEncurtado(contexto + antigas + final)
-            encurtado.mensagens = quantas
-            return encurtado
+    antigas = antigas or "- Nenhuma mensagem anterior.\n"
+    if provedor == PROVEDOR_LOCAL and len(contexto) + len(antigas) + len(final) > INICIO_DO_CORTE:
+        quantas = 0
+        if partes:
+            partes, quantas = _encurtar_antigas(partes, LIMITE_CARACTERES - len(contexto) - len(final))
+            antigas = "".join(_formatar_mensagem_contexto(*parte) for parte in partes)
+        encurtado = ContextoEncurtado(contexto + antigas + final)
+        encurtado.mensagens = quantas
+        encurtado.pergunta_longa = len(encurtado) > INICIO_DO_CORTE
+        return encurtado
 
-    return contexto + (antigas or "- Nenhuma mensagem anterior.\n") + final
+    return contexto + antigas + final

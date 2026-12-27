@@ -1,6 +1,7 @@
 """Rodada 006. Casos fixados em docs/rodadas/006-claude/PLANO.md antes do código. Tudo fictício, sem rede nem modelo."""
 import builtins
 import copy
+import hashlib
 import os
 import queue
 import sys
@@ -20,6 +21,12 @@ AMBIENTES_RUINS = {
     "O1 socks": {"ALL_PROXY": "socks5://127.0.0.1:1"},
     "O2 esquema": {"HTTPS_PROXY": "foo://proxy.exemplo.invalid:1"},
     "O3 endereço": {"OLLAMA_HOST": "http://a:porta"},
+}
+
+FORMATO_DA_BASE = {
+    "local": "7a1ad7ae88b347bb42c16d9fb43e3d4fbceb94533dbbc0fdb1e95797fe69c2fe",
+    "groq": "7a1ad7ae88b347bb42c16d9fb43e3d4fbceb94533dbbc0fdb1e95797fe69c2fe",
+    None: "f9c2c4aad8b8b52d91e0ca8421f569a5f23800cd77c8b864f29db5c2d18bdc24",
 }
 
 
@@ -44,8 +51,9 @@ class TestPrimeiroUsoDoOllama(unittest.TestCase):
         # Controle: importar o SDK direto, com o mesmo ambiente, falha.
         for nome, ambiente in AMBIENTES_RUINS.items():
             with self.subTest(nome), patch.dict(os.environ, ambiente), _sem_sdk_carregado():
-                with self.assertRaises(Exception):
+                with self.assertRaises(Exception) as pego:
                     __import__("ollama")
+                self.assertNotEqual(getattr(pego.exception, "name", None), "ollama")  # o SDK existe; o ambiente é que quebra
 
     def test_o4_sdk_quebrado_vira_erro_claro_nos_cinco_caminhos(self):
         original = builtins.__import__
@@ -189,6 +197,7 @@ class TestConversaLonga(unittest.TestCase):
         self.assertIn("caracteres omitidos", mensagens[2]["content"])
         with patch.object(caminho_modelo, "escrever") as saida:
             self.assertIs(caminho_modelo._avisar_se_encurtou(contexto), contexto)
+            self.assertEqual(saida.call_count, 1)
             self.assertIn("2 mensagens antigas", saida.call_args.args[0])
             saida.reset_mock()
             caminho_modelo._avisar_se_encurtou("contexto comum")
@@ -199,6 +208,44 @@ class TestConversaLonga(unittest.TestCase):
         contexto = self.local(pergunta, _memoria(("user", "Oi"), ("quantum", LONGO)))
         self.assertIn(f"- Usuário: {pergunta}\nQUANTUM: ", contexto)
         self.assertEqual(contexto.mensagens, 1)
+        # Nada garante que o modelo leia uma pergunta deste tamanho: a tela diz isso, com ou sem histórico longo.
+        for memoria, avisos in ((_memoria(("quantum", LONGO)), 2), (_memoria(("user", "Oi")), 1), (_memoria(), 1)):
+            contexto = self.local(pergunta, memoria)
+            self.assertEqual(contexto, contexto_modelo.preparar_contexto(pergunta, {}, memoria, provedor=main.PROVEDOR_LOCAL))
+            with patch.object(caminho_modelo, "escrever") as saida:
+                caminho_modelo._avisar_se_encurtou(contexto)
+            self.assertEqual(saida.call_count, avisos)
+            self.assertIn("pode não ler tudo", saida.call_args.args[0])
+
+    def test_aviso_sai_so_quando_o_modelo_local_responde(self):
+        memoria = _memoria(("user", "Oi"), ("quantum", LONGO), ("quantum", LONGO))
+        for com_roteador, avisos in ((False, 1), (True, 0)):
+            with self.subTest(com_roteador=com_roteador), patch.object(caminho_modelo, "escrever") as saida:
+                caminho = caminho_modelo.CaminhoModelo.__new__(caminho_modelo.CaminhoModelo)
+                caminho.sessao, caminho.percurso = Mock(fatos={}, memoria=memoria), Mock()
+                caminho.sessao.engine.provedor_atual = main.PROVEDOR_LOCAL
+                recebidos = []
+
+                def executar(entrada, montar, roteador=None):
+                    recebidos.append(montar())
+                    return {"success": True, "tool": "model", "answer": "ok"}
+
+                caminho.sessao.orquestrador.executar = executar
+                caminho._gerar("E agora?", Mock() if com_roteador else None)
+                self.assertEqual(saida.call_count, avisos)
+                self.assertEqual(recebidos[0].mensagens, 2)
+        # No caminho com roteador, o aviso sai quando a resposta fica mesmo no computador.
+        caminho._selecionar_modelo_local = Mock()
+        with patch.object(caminho_modelo, "escrever") as saida:
+            caminho._responder_local(recebidos[0], "m", "p", "motivo", "c", None, None)
+        self.assertIn("2 mensagens antigas", saida.call_args.args[0])
+
+    def test_formato_igual_ao_da_base(self):
+        """Impressão digital tirada do código de 4ca373b com esta mesma conversa."""
+        memoria = _memoria(("user", "O que é refração?"), ("quantum", "É a mudança.\n\nCom exemplo."), provider="groq")
+        obtido = {p: hashlib.sha256(contexto_modelo.preparar_contexto("E a reflexão?", {}, memoria, provedor=p).encode()).hexdigest()
+                  for p in (main.PROVEDOR_LOCAL, "groq", None)}
+        self.assertEqual(obtido, FORMATO_DA_BASE)
 
     def test_m4_nuvem_e_desconhecido_ficam_iguais(self):
         for provedor in ("ollama_nuvem", "groq", "desconhecido", None):
@@ -237,7 +284,7 @@ class TestConferidorDoWindows(unittest.TestCase):
         raiz = Path(__file__).resolve().parents[1]
         texto = (raiz / "ferramentas" / "conferir-tudo.ps1").read_text(encoding="utf-8-sig")
         for trecho in ("--git-common-dir", "navegador-teste.cjs", "nenhum navegador de teste abriu", "verificar_vazamento.py",
-                       "GIT_INDEX_FILE", "$fila.Peek()[0] -eq 'Ponte'"):
+                       "finally { $env:GIT_INDEX_FILE = $indiceAntes }", "diff --quiet $arvore", "$fila.Peek()[0] -eq 'Ponte'"):
             self.assertIn(trecho, texto)
         gancho = (raiz / "ferramentas" / "navegador-teste.cjs").read_text(encoding="utf-8")
         for proibido in ("userDataDir", "launchPersistentContext", ".goto(", "http"):

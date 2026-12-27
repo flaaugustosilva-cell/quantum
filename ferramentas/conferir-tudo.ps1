@@ -43,7 +43,7 @@ else {
     New-Item -ItemType Directory -Force -Path $oficina | Out-Null
     foreach ($pasta in 'universidade', 'ponte') {
         # Espelha a pasta do projeto e preserva o node_modules que já estiver na cópia.
-        robocopy (Join-Path $raiz $pasta) (Join-Path $oficina $pasta) /MIR /XD node_modules __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+        robocopy (Join-Path $raiz $pasta) (Join-Path $oficina $pasta) /MIR /XD node_modules __pycache__ /XF .env* .dev.vars /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { if ($pasta -eq 'ponte') { $semPonte = 'a cópia falhou' } else { $semApp = 'a cópia falhou' } }
     }
     $app = Join-Path $oficina 'universidade'
@@ -70,20 +70,31 @@ else {
 }
 
 # Numa worktree, .git é um arquivo e a auditoria não acha o índice. A cópia leva o commit e o que ainda não foi salvo no Git,
-# menos o que o .gitignore protege (pastas pessoais, .env). O índice daqui não muda.
+# menos o que o .gitignore protege (pastas pessoais, .env). O índice daqui não muda; arquivo novo fica no banco local do Git.
 $raizTestes = $raiz; $semSuite = ''
 if (Test-Path -LiteralPath (Join-Path $raiz '.git') -PathType Leaf) {
     $marca = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($raiz.ToLower())), 0, 4) -replace '-'
     $raizTestes = Join-Path $env:TEMP "quantum-conferir-arvore-$marca"
-    $env:GIT_INDEX_FILE = Join-Path $env:TEMP "quantum-conferir-indice-$marca"
-    git read-tree HEAD
-    git -c core.safecrlf=false add -A
-    $arvore = git write-tree
-    $env:GIT_INDEX_FILE = $null
-    if (-not (Test-Path -LiteralPath $raizTestes)) { git clone --quiet --shared --no-checkout $raiz $raizTestes }
-    git -C $raizTestes update-ref --no-deref HEAD (git rev-parse HEAD)
-    git -C $raizTestes read-tree --reset -u $arvore
-    if ($LASTEXITCODE -ne 0) { $semSuite = 'a cópia da árvore falhou' } else { Write-Host "Árvore de trabalho do Git: suíte do QUANTUM em $raizTestes" }
+    $novos = @(git ls-files --others --exclude-standard)
+    if ($novos) { Write-Host "Arquivos novos que também vão para a cópia: $($novos -join ', ')" }
+    # Cada passo é conferido: uma cópia pela metade testaria o código antigo e mostraria "passou".
+    $indiceAntes = $env:GIT_INDEX_FILE; $certoAteAqui = $true; $arvore = ''
+    try {
+        $env:GIT_INDEX_FILE = Join-Path $env:TEMP "quantum-conferir-indice-$marca"
+        git read-tree HEAD; $certoAteAqui = $LASTEXITCODE -eq 0
+        if ($certoAteAqui) { git -c core.safecrlf=false add -A; $certoAteAqui = $LASTEXITCODE -eq 0 }
+        if ($certoAteAqui) { $arvore = "$(git write-tree)"; $certoAteAqui = $LASTEXITCODE -eq 0 -and $arvore -match '^[0-9a-f]{40,64}$' }
+    } finally { $env:GIT_INDEX_FILE = $indiceAntes }
+    if ($certoAteAqui -and -not (Test-Path -LiteralPath (Join-Path $raizTestes '.git'))) {
+        # A limpeza do Windows pode ter levado parte da cópia; nesse caso ela é refeita numa pasta nova.
+        if (Test-Path -LiteralPath $raizTestes) { $raizTestes += '-' + (Get-Date -Format 'yyyyMMddHHmmss') }
+        git clone --quiet --shared --no-checkout $raiz $raizTestes; $certoAteAqui = $LASTEXITCODE -eq 0
+    }
+    if ($certoAteAqui) { git -C $raizTestes update-ref --no-deref HEAD (git rev-parse HEAD); $certoAteAqui = $LASTEXITCODE -eq 0 }
+    if ($certoAteAqui) { git -C $raizTestes read-tree --reset -u $arvore; $certoAteAqui = $LASTEXITCODE -eq 0 }
+    # A prova final: o que está na pasta da cópia é a árvore que foi pedida.
+    if ($certoAteAqui) { git -C $raizTestes diff --quiet $arvore; $certoAteAqui = $LASTEXITCODE -eq 0 }
+    if ($certoAteAqui) { Write-Host "Árvore de trabalho do Git: suíte do QUANTUM em $raizTestes" } else { $semSuite = 'a cópia da árvore falhou' }
 }
 
 $trabalho = {
@@ -110,7 +121,7 @@ function Conferir-Passos($nome, $passos) {
 }
 New-Item -ItemType Directory -Force -Path $oficina, (Join-Path $oficina 'vazia') | Out-Null
 $copiaBuild = Join-Path $oficina 'build'; $exportado = Join-Path $oficina 'exportado'
-robocopy (Join-Path $raiz 'universidade') $copiaBuild /MIR /XD node_modules __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy (Join-Path $raiz 'universidade') $copiaBuild /MIR /XD node_modules __pycache__ /XF .env* .dev.vars /NFL /NDL /NJH /NJS /NP | Out-Null
 $b = Conferir-Passos 'Build' @(, @($copiaBuild, @('fonte\build_app.py')))
 foreach ($f in 'index.html', 'sw.js', 'conteudo\ids-publicados.json') {
     if ((Get-FileHash (Join-Path $copiaBuild $f)).Hash -ne (Get-FileHash (Join-Path $raiz "universidade\$f")).Hash) { $b.Resultado = "FALHOU: refaça o build ($f)" }

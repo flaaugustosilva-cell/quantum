@@ -166,3 +166,61 @@ test('aba ultrapassada durante "Sincronizar agora" troca o aviso em vez de ficar
     assert.deepEqual(await a.p.evaluate(() => __op), ['GET']);
   } finally { await nav.close(); await srv.fechar(); }
 });
+
+test('duas abas: a conta que muda em uma vale na outra, na tela e no que estava esperando', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const a = await abrir(nav, srv, '#estudar', PONTE);
+    // Outra aba do mesmo App, só com o registro da conta: não assume a vez de gravar os estudos.
+    const outra = await a.ctx.newPage(); await outra.goto(srv.url + '/manifest.webmanifest');
+    const mudarFora = m => outra.evaluate(x => localStorage.setItem('up_conta_v1', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('up_conta_v1')), x))), m);
+    const lidos = async () => JSON.parse(await guardado(a.p)).un, estudos = await lidos();
+    const r = await a.p.evaluate(async () => {
+      const C = UPConta;
+      __ponte('GET', () => ({ status: 200, dados: { cofre: null } }));
+      await C.ativar(C.novoCodigo());
+      __universidade.abrirConta();
+      document.querySelector('#up-conta [data-conta="sincronizar"]').click();
+      await __parado;
+      return document.querySelector('#up-conta').textContent;
+    });
+    assert.match(r, /Sincronizando\.\.\./);
+    await mudarFora({ ativa: false });
+    await a.p.locator('#up-conta', { hasText: 'A conta mudou em outra janela' }).waitFor();
+    await a.p.evaluate(() => __soltar());
+    await a.p.waitForTimeout(200);
+    assert.doesNotMatch(await a.p.textContent('#up-conta'), /Sincronizando/);
+    assert.deepEqual(await a.p.evaluate(() => __op), ['GET']);
+    assert.deepEqual(await lidos(), estudos);
+
+    // Estudos da conta A já esperavam "Atualizar" quando a outra aba entrou na conta B: não entram, e B não herda a versão de A.
+    const origem = await abrir(nav, srv, '#estudar', PONTE);
+    await origem.p.evaluate(k => {
+      const x = JSON.parse(localStorage.getItem(k)); x.un = { 'M01.U02': { passo: 3, revisoes: [], erros: [], fonte: 'FICTICIO' } };
+      UPNucleo.congelar(); localStorage.setItem(k, JSON.stringify(x));
+    }, U);
+    await origem.p.reload(); await origem.p.waitForFunction(() => window.__universidade && window.UPConta);
+    const [codigo, dados] = await origem.p.evaluate(async () => {
+      let enviado = null; const C = UPConta, codigo = C.novoCodigo();
+      __ponte('', (m, corpo) => { if (m === 'POST') enviado = corpo.dados; return { status: 200, dados: m === 'GET' ? { cofre: null } : { cofre_versao: 'va' } }; });
+      await C.ativar(codigo); await C.sincronizar();
+      return [codigo, enviado];
+    });
+    await origem.ctx.close();
+    const receber = () => a.p.evaluate(async ([codigo, dados]) => {
+      __ponte('', () => ({ status: 200, dados: { cofre: { versao: 'va', dados } } }));
+      await UPConta.ativar(codigo);
+      return [(await UPConta.sincronizar()).estado, UPConta.temRecebida()];
+    }, [codigo, dados]);
+    assert.deepEqual(await receber(), ['recebida', true]);
+    await mudarFora({ impressao: 'conta-b', versao: null, pendente: null });
+    const fim = await a.p.evaluate(() => [UPConta.aplicarRecebida(), UPConta.temRecebida(), UPConta.lerMeta().versao, UPConta.lerMeta().impressao]);
+    assert.deepEqual(fim, [false, false, null, 'conta-b']);
+    assert.deepEqual(await lidos(), estudos);
+    // Sem troca de conta, a junção continua valendo.
+    assert.deepEqual(await receber(), ['recebida', true]);
+    assert.equal(await a.p.evaluate(() => UPConta.aplicarRecebida()), true);
+    assert.equal((await lidos())['M01.U02'].passo, 3);
+    await a.ctx.close();
+  } finally { await nav.close(); await srv.fechar(); }
+});

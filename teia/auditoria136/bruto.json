@@ -1,0 +1,1122 @@
+[
+ {
+  "semente": 500,
+  "intencoes": [
+   "qa_maths",
+   "recommendation_movies",
+   "takeaway_query",
+   "transport_traffic",
+   "iot_hue_lightoff",
+   "qa_currency",
+   "iot_cleaning",
+   "email_query",
+   "email_sendemail",
+   "takeaway_order",
+   "news_query",
+   "play_radio"
+  ],
+  "pedidos": 474,
+  "fora": 600,
+  "v116": [
+   66.66666666666667,
+   58.438818565400844
+  ],
+  "frequencia": [
+   73.62869198312237,
+   59.49367088607595
+  ],
+  "trocada": [
+   73.83966244725738,
+   59.49367088607595
+  ],
+  "v136": [
+   76.58227848101266,
+   63.924050632911396
+  ]
+ },
+ {
+  "semente": 501,
+  "intencoes": [
+   "transport_taxi",
+   "news_query",
+   "transport_traffic",
+   "play_radio",
+   "iot_hue_lightchange",
+   "play_audiobook",
+   "takeaway_order",
+   "transport_query",
+   "cooking_recipe",
+   "qa_stock",
+   "email_sendemail",
+   "qa_currency"
+  ],
+  "pedidos": 480,
+  "fora": 598,
+  "v116": [
+   59.375,
+   41.875
+  ],
+  "frequencia": [
+   70.20833333333333,
+   45.833333333333336
+  ],
+  "trocada": [
+   69.79166666666667,
+   48.333333333333336
+  ],
+  "v136": [
+   73.33333333333333,
+   53.541666666666664
+  ]
+ },
+ {
+  "semente": 502,
+  "intencoes": [
+   "recommendation_movies",
+   "play_radio",
+   "email_sendemail",
+   "transport_ticket",
+   "transport_taxi",
+   "qa_definition",
+   "audio_volume_mute",
+   "qa_currency",
+   "iot_hue_lightoff",
+   "transport_traffic",
+   "email_query",
+   "takeaway_query"
+  ],
+  "pedidos": 478,
+  "fora": 599,
+  "v116": [
+   70.5020920502092,
+   58.36820083682009
+  ],
+  "frequencia": [
+   82.84518828451883,
+   66.73640167364017
+  ],
+  "trocada": [
+   79.7071129707113,
+   64.22594142259415
+  ],
+  "v136": [
+   81.79916317991632,
+   66.52719665271967
+  ]
+ },
+ {
+  "semente": 503,
+  "intencoes": [
+   "email_sendemail",
+   "email_querycontact",
+   "play_radio",
+   "iot_cleaning",
+   "qa_currency",
+   "news_query",
+   "transport_ticket",
+   "alarm_set",
+   "qa_stock",
+   "takeaway_query",
+   "transport_query",
+   "transport_taxi"
+  ],
+  "pedidos": 479,
+  "fora": 598,
+  "v116": [
+   65.34446764091858,
+   48.643006263048015
+  ],
+  "frequencia": [
+   76.20041753653445,
+   58.24634655532359
+  ],
+  "trocada": [
+   75.5741127348643,
+   59.707724425887264
+  ],
+  "v136": [
+   75.78288100208768,
+   60.12526096033403
+  ]
+ },
+ {
+  "semente": 504,
+  "intencoes": [
+   "qa_maths",
+   "takeaway_query",
+   "play_radio",
+   "alarm_set",
+   "iot_cleaning",
+   "audio_volume_mute",
+   "email_querycontact",
+   "email_sendemail",
+   "transport_taxi",
+   "qa_stock",
+   "transport_traffic",
+   "iot_hue_lightoff"
+  ],
+  "pedidos": 474,
+  "fora": 596,
+  "v116": [
+   69.62025316455696,
+   63.924050632911396
+  ],
+  "frequencia": [
+   78.27004219409282,
+   67.0886075949367
+  ],
+  "trocada": [
+   77.42616033755274,
+   68.77637130801688
+  ],
+  "v136": [
+   79.32489451476793,
+   70.46413502109705
+  ]
+ },
+ {
+  "semente": 505,
+  "intencoes": [
+   "email_querycontact",
+   "iot_hue_lightoff",
+   "news_query",
+   "transport_ticket",
+   "play_audiobook",
+   "qa_stock",
+   "transport_taxi",
+   "play_radio",
+   "alarm_set",
+   "iot_cleaning",
+   "recommendation_movies",
+   "qa_definition"
+  ],
+  "pedidos": 478,
+  "fora": 600,
+  "v116": [
+   67.36401673640168,
+   56.06694560669456
+  ],
+  "frequencia": [
+   77.19665271966527,
+   69.4560669456067
+  ],
+  "trocada": [
+   76.15062761506276,
+   71.75732217573221
+  ],
+  "v136": [
+   75.94142259414225,
+   62.55230125523013
+  ]
+ },
+ {
+  "semente": 506,
+  "intencoes": [
+   "qa_stock",
+   "iot_hue_lightoff",
+   "qa_currency",
+   "takeaway_query",
+   "qa_definition",
+   "transport_ticket",
+   "iot_hue_lightchange",
+   "email_sendemail",
+   "transport_taxi",
+   "play_audiobook",
+   "iot_cleaning",
+   "transport_traffic"
+  ],
+  "pedidos": 468,
+  "fora": 599,
+  "v116": [
+   71.36752136752136,
+   55.34188034188034
+  ],
+  "frequencia": [
+   78.41880341880342,
+   64.74358974358974
+  ],
+  "trocada": [
+   77.77777777777777,
+   63.034188034188034
+  ],
+  "v136": [
+   78.84615384615384,
+   67.3076923076923
+  ]
+ },
+ {
+  "semente": 507,
+  "intencoes": [
+   "qa_stock",
+   "transport_query",
+   "takeaway_query",
+   "email_querycontact",
+   "transport_traffic",
+   "iot_hue_lightchange",
+   "qa_maths",
+   "play_radio",
+   "recommendation_movies",
+   "qa_definition",
+   "play_audiobook",
+   "audio_volume_mute"
+  ],
+  "pedidos": 476,
+  "fora": 593,
+  "v116": [
+   57.773109243697476,
+   36.76470588235294
+  ],
+  "frequencia": [
+   71.42857142857143,
+   52.52100840336134
+  ],
+  "trocada": [
+   71.42857142857143,
+   52.3109243697479
+  ],
+  "v136": [
+   72.26890756302521,
+   51.890756302521005
+  ]
+ },
+ {
+  "semente": 508,
+  "intencoes": [
+   "takeaway_order",
+   "transport_ticket",
+   "qa_definition",
+   "qa_stock",
+   "cooking_recipe",
+   "email_query",
+   "iot_hue_lightoff",
+   "play_radio",
+   "play_audiobook",
+   "audio_volume_mute",
+   "transport_query",
+   "qa_maths"
+  ],
+  "pedidos": 478,
+  "fora": 596,
+  "v116": [
+   64.43514644351464,
+   51.88284518828452
+  ],
+  "frequencia": [
+   74.26778242677824,
+   53.55648535564853
+  ],
+  "trocada": [
+   73.01255230125523,
+   51.46443514644351
+  ],
+  "v136": [
+   74.68619246861925,
+   51.04602510460251
+  ]
+ },
+ {
+  "semente": 509,
+  "intencoes": [
+   "transport_traffic",
+   "qa_definition",
+   "iot_cleaning",
+   "email_sendemail",
+   "email_querycontact",
+   "email_query",
+   "iot_hue_lightoff",
+   "news_query",
+   "transport_taxi",
+   "takeaway_query",
+   "alarm_set",
+   "qa_stock"
+  ],
+  "pedidos": 475,
+  "fora": 597,
+  "v116": [
+   68.63157894736842,
+   56.0
+  ],
+  "frequencia": [
+   73.89473684210526,
+   64.63157894736842
+  ],
+  "trocada": [
+   73.6842105263158,
+   64.63157894736842
+  ],
+  "v136": [
+   73.47368421052632,
+   67.78947368421052
+  ]
+ },
+ {
+  "semente": 510,
+  "intencoes": [
+   "transport_ticket",
+   "takeaway_order",
+   "news_query",
+   "qa_definition",
+   "transport_query",
+   "email_query",
+   "cooking_recipe",
+   "email_querycontact",
+   "play_audiobook",
+   "takeaway_query",
+   "email_sendemail",
+   "qa_maths"
+  ],
+  "pedidos": 480,
+  "fora": 600,
+  "v116": [
+   58.541666666666664,
+   45.0
+  ],
+  "frequencia": [
+   62.083333333333336,
+   50.833333333333336
+  ],
+  "trocada": [
+   60.625,
+   52.083333333333336
+  ],
+  "v136": [
+   63.125,
+   50.208333333333336
+  ]
+ },
+ {
+  "semente": 511,
+  "intencoes": [
+   "email_query",
+   "qa_maths",
+   "transport_traffic",
+   "email_querycontact",
+   "iot_hue_lightchange",
+   "qa_stock",
+   "iot_cleaning",
+   "iot_hue_lightoff",
+   "news_query",
+   "qa_definition",
+   "cooking_recipe",
+   "qa_currency"
+  ],
+  "pedidos": 474,
+  "fora": 597,
+  "v116": [
+   71.09704641350211,
+   60.75949367088607
+  ],
+  "frequencia": [
+   76.79324894514768,
+   64.9789029535865
+  ],
+  "trocada": [
+   74.68354430379746,
+   65.40084388185655
+  ],
+  "v136": [
+   74.0506329113924,
+   66.87763713080169
+  ]
+ },
+ {
+  "semente": 512,
+  "intencoes": [
+   "alarm_set",
+   "qa_maths",
+   "email_querycontact",
+   "play_audiobook",
+   "qa_definition",
+   "play_radio",
+   "qa_currency",
+   "email_sendemail",
+   "email_query",
+   "transport_ticket",
+   "takeaway_query",
+   "transport_traffic"
+  ],
+  "pedidos": 478,
+  "fora": 595,
+  "v116": [
+   67.36401673640168,
+   56.69456066945607
+  ],
+  "frequencia": [
+   73.84937238493724,
+   57.94979079497908
+  ],
+  "trocada": [
+   72.38493723849372,
+   59.8326359832636
+  ],
+  "v136": [
+   73.64016736401673,
+   62.13389121338912
+  ]
+ },
+ {
+  "semente": 513,
+  "intencoes": [
+   "alarm_set",
+   "iot_cleaning",
+   "email_querycontact",
+   "transport_query",
+   "email_sendemail",
+   "qa_definition",
+   "news_query",
+   "play_audiobook",
+   "transport_ticket",
+   "transport_traffic",
+   "cooking_recipe",
+   "play_radio"
+  ],
+  "pedidos": 477,
+  "fora": 599,
+  "v116": [
+   67.9245283018868,
+   53.0398322851153
+  ],
+  "frequencia": [
+   73.16561844863732,
+   63.522012578616355
+  ],
+  "trocada": [
+   73.16561844863732,
+   61.84486373165618
+  ],
+  "v136": [
+   73.79454926624737,
+   57.65199161425576
+  ]
+ },
+ {
+  "semente": 514,
+  "intencoes": [
+   "play_radio",
+   "email_query",
+   "transport_taxi",
+   "iot_cleaning",
+   "email_querycontact",
+   "qa_definition",
+   "takeaway_order",
+   "transport_traffic",
+   "transport_query",
+   "takeaway_query",
+   "news_query",
+   "email_sendemail"
+  ],
+  "pedidos": 477,
+  "fora": 598,
+  "v116": [
+   60.79664570230608,
+   48.42767295597484
+  ],
+  "frequencia": [
+   71.48846960167715,
+   60.79664570230608
+  ],
+  "trocada": [
+   69.39203354297693,
+   63.731656184486376
+  ],
+  "v136": [
+   71.9077568134172,
+   60.16771488469602
+  ]
+ },
+ {
+  "semente": 515,
+  "intencoes": [
+   "email_sendemail",
+   "iot_hue_lightoff",
+   "news_query",
+   "email_querycontact",
+   "email_query",
+   "alarm_set",
+   "qa_maths",
+   "transport_ticket",
+   "qa_stock",
+   "qa_currency",
+   "takeaway_order",
+   "qa_definition"
+  ],
+  "pedidos": 479,
+  "fora": 597,
+  "v116": [
+   65.76200417536535,
+   51.774530271398746
+  ],
+  "frequencia": [
+   72.23382045929019,
+   59.49895615866388
+  ],
+  "trocada": [
+   74.11273486430062,
+   60.96033402922756
+  ],
+  "v136": [
+   76.82672233820459,
+   64.30062630480167
+  ]
+ },
+ {
+  "semente": 516,
+  "intencoes": [
+   "iot_hue_lightchange",
+   "takeaway_order",
+   "takeaway_query",
+   "recommendation_movies",
+   "alarm_set",
+   "email_sendemail",
+   "play_radio",
+   "audio_volume_mute",
+   "email_querycontact",
+   "transport_taxi",
+   "cooking_recipe",
+   "iot_hue_lightoff"
+  ],
+  "pedidos": 479,
+  "fora": 596,
+  "v116": [
+   68.05845511482255,
+   56.78496868475992
+  ],
+  "frequencia": [
+   72.44258872651356,
+   64.71816283924844
+  ],
+  "trocada": [
+   72.86012526096033,
+   66.1795407098121
+  ],
+  "v136": [
+   74.53027139874739,
+   68.47599164926932
+  ]
+ },
+ {
+  "semente": 517,
+  "intencoes": [
+   "qa_definition",
+   "transport_ticket",
+   "qa_currency",
+   "iot_cleaning",
+   "transport_traffic",
+   "email_sendemail",
+   "qa_stock",
+   "news_query",
+   "iot_hue_lightoff",
+   "cooking_recipe",
+   "recommendation_movies",
+   "takeaway_query"
+  ],
+  "pedidos": 469,
+  "fora": 599,
+  "v116": [
+   63.96588486140725,
+   52.02558635394456
+  ],
+  "frequencia": [
+   74.6268656716418,
+   60.76759061833689
+  ],
+  "trocada": [
+   73.13432835820896,
+   59.701492537313435
+  ],
+  "v136": [
+   76.11940298507463,
+   64.60554371002132
+  ]
+ },
+ {
+  "semente": 518,
+  "intencoes": [
+   "play_radio",
+   "recommendation_movies",
+   "transport_traffic",
+   "iot_hue_lightoff",
+   "takeaway_query",
+   "transport_query",
+   "transport_ticket",
+   "qa_stock",
+   "transport_taxi",
+   "email_query",
+   "qa_currency",
+   "news_query"
+  ],
+  "pedidos": 479,
+  "fora": 597,
+  "v116": [
+   69.10229645093946,
+   56.57620041753653
+  ],
+  "frequencia": [
+   79.12317327766179,
+   73.06889352818372
+  ],
+  "trocada": [
+   78.49686847599165,
+   72.02505219206681
+  ],
+  "v136": [
+   78.49686847599165,
+   67.64091858037578
+  ]
+ },
+ {
+  "semente": 519,
+  "intencoes": [
+   "transport_query",
+   "qa_maths",
+   "alarm_set",
+   "play_audiobook",
+   "iot_hue_lightchange",
+   "email_querycontact",
+   "news_query",
+   "takeaway_query",
+   "recommendation_movies",
+   "transport_taxi",
+   "transport_ticket",
+   "iot_cleaning"
+  ],
+  "pedidos": 480,
+  "fora": 598,
+  "v116": [
+   60.833333333333336,
+   50.208333333333336
+  ],
+  "frequencia": [
+   75.20833333333333,
+   56.875
+  ],
+  "trocada": [
+   74.79166666666667,
+   57.291666666666664
+  ],
+  "v136": [
+   75.41666666666667,
+   59.375
+  ]
+ },
+ {
+  "semente": 520,
+  "intencoes": [
+   "alarm_set",
+   "audio_volume_mute",
+   "qa_currency",
+   "transport_taxi",
+   "email_querycontact",
+   "qa_maths",
+   "qa_definition",
+   "recommendation_movies",
+   "takeaway_order",
+   "email_query",
+   "qa_stock",
+   "iot_cleaning"
+  ],
+  "pedidos": 479,
+  "fora": 599,
+  "v116": [
+   67.01461377870564,
+   51.356993736951985
+  ],
+  "frequencia": [
+   74.11273486430062,
+   57.82881002087683
+  ],
+  "trocada": [
+   75.36534446764092,
+   56.57620041753653
+  ],
+  "v136": [
+   74.53027139874739,
+   56.9937369519833
+  ]
+ },
+ {
+  "semente": 521,
+  "intencoes": [
+   "email_query",
+   "alarm_set",
+   "news_query",
+   "iot_hue_lightoff",
+   "qa_definition",
+   "email_sendemail",
+   "play_radio",
+   "recommendation_movies",
+   "audio_volume_mute",
+   "takeaway_query",
+   "play_audiobook",
+   "takeaway_order"
+  ],
+  "pedidos": 478,
+  "fora": 599,
+  "v116": [
+   58.36820083682009,
+   51.25523012552301
+  ],
+  "frequencia": [
+   64.43514644351464,
+   55.23012552301255
+  ],
+  "trocada": [
+   63.80753138075314,
+   55.23012552301255
+  ],
+  "v136": [
+   64.01673640167364,
+   57.11297071129707
+  ]
+ },
+ {
+  "semente": 522,
+  "intencoes": [
+   "cooking_recipe",
+   "iot_hue_lightchange",
+   "qa_currency",
+   "transport_query",
+   "alarm_set",
+   "email_querycontact",
+   "transport_traffic",
+   "iot_cleaning",
+   "play_audiobook",
+   "recommendation_movies",
+   "play_radio",
+   "takeaway_query"
+  ],
+  "pedidos": 475,
+  "fora": 598,
+  "v116": [
+   56.63157894736842,
+   48.63157894736842
+  ],
+  "frequencia": [
+   69.05263157894737,
+   57.26315789473684
+  ],
+  "trocada": [
+   69.26315789473684,
+   58.31578947368421
+  ],
+  "v136": [
+   70.3157894736842,
+   58.10526315789474
+  ]
+ },
+ {
+  "semente": 523,
+  "intencoes": [
+   "transport_ticket",
+   "transport_traffic",
+   "news_query",
+   "recommendation_movies",
+   "qa_currency",
+   "email_sendemail",
+   "qa_stock",
+   "takeaway_order",
+   "iot_hue_lightoff",
+   "qa_definition",
+   "transport_taxi",
+   "takeaway_query"
+  ],
+  "pedidos": 480,
+  "fora": 596,
+  "v116": [
+   67.70833333333333,
+   55.208333333333336
+  ],
+  "frequencia": [
+   71.875,
+   63.125
+  ],
+  "trocada": [
+   73.33333333333333,
+   59.791666666666664
+  ],
+  "v136": [
+   73.54166666666667,
+   60.416666666666664
+  ]
+ },
+ {
+  "semente": 524,
+  "intencoes": [
+   "iot_hue_lightchange",
+   "alarm_set",
+   "takeaway_query",
+   "iot_hue_lightoff",
+   "qa_stock",
+   "play_audiobook",
+   "cooking_recipe",
+   "news_query",
+   "email_query",
+   "recommendation_movies",
+   "audio_volume_mute",
+   "transport_taxi"
+  ],
+  "pedidos": 478,
+  "fora": 591,
+  "v116": [
+   65.89958158995816,
+   48.32635983263598
+  ],
+  "frequencia": [
+   71.75732217573221,
+   55.64853556485355
+  ],
+  "trocada": [
+   74.26778242677824,
+   56.27615062761506
+  ],
+  "v136": [
+   74.47698744769875,
+   57.53138075313807
+  ]
+ },
+ {
+  "semente": 525,
+  "intencoes": [
+   "takeaway_order",
+   "email_query",
+   "qa_stock",
+   "email_sendemail",
+   "transport_query",
+   "transport_ticket",
+   "email_querycontact",
+   "iot_hue_lightoff",
+   "qa_maths",
+   "iot_hue_lightchange",
+   "transport_taxi",
+   "alarm_set"
+  ],
+  "pedidos": 477,
+  "fora": 598,
+  "v116": [
+   64.98951781970649,
+   55.9748427672956
+  ],
+  "frequencia": [
+   73.16561844863732,
+   64.36058700209644
+  ],
+  "trocada": [
+   72.95597484276729,
+   64.98951781970649
+  ],
+  "v136": [
+   73.16561844863732,
+   67.08595387840671
+  ]
+ },
+ {
+  "semente": 526,
+  "intencoes": [
+   "email_querycontact",
+   "iot_cleaning",
+   "email_sendemail",
+   "audio_volume_mute",
+   "news_query",
+   "qa_currency",
+   "takeaway_order",
+   "qa_stock",
+   "qa_definition",
+   "iot_hue_lightoff",
+   "recommendation_movies",
+   "play_radio"
+  ],
+  "pedidos": 473,
+  "fora": 599,
+  "v116": [
+   63.424947145877375,
+   45.87737843551797
+  ],
+  "frequencia": [
+   75.47568710359408,
+   44.18604651162791
+  ],
+  "trocada": [
+   74.20718816067654,
+   48.83720930232558
+  ],
+  "v136": [
+   74.20718816067654,
+   44.397463002114165
+  ]
+ },
+ {
+  "semente": 527,
+  "intencoes": [
+   "qa_definition",
+   "play_audiobook",
+   "email_sendemail",
+   "transport_ticket",
+   "iot_hue_lightchange",
+   "news_query",
+   "audio_volume_mute",
+   "alarm_set",
+   "play_radio",
+   "cooking_recipe",
+   "qa_maths",
+   "email_querycontact"
+  ],
+  "pedidos": 477,
+  "fora": 594,
+  "v116": [
+   70.020964360587,
+   53.0398322851153
+  ],
+  "frequencia": [
+   75.47169811320755,
+   57.65199161425576
+  ],
+  "trocada": [
+   74.84276729559748,
+   57.65199161425576
+  ],
+  "v136": [
+   76.1006289308176,
+   55.9748427672956
+  ]
+ },
+ {
+  "semente": 528,
+  "intencoes": [
+   "audio_volume_mute",
+   "takeaway_query",
+   "news_query",
+   "email_query",
+   "qa_stock",
+   "transport_ticket",
+   "email_sendemail",
+   "iot_hue_lightchange",
+   "cooking_recipe",
+   "transport_taxi",
+   "iot_cleaning",
+   "transport_query"
+  ],
+  "pedidos": 479,
+  "fora": 599,
+  "v116": [
+   64.50939457202506,
+   49.89561586638831
+  ],
+  "frequencia": [
+   73.48643006263048,
+   56.15866388308977
+  ],
+  "trocada": [
+   73.90396659707724,
+   58.03757828810021
+  ],
+  "v136": [
+   75.15657620041753,
+   60.12526096033403
+  ]
+ },
+ {
+  "semente": 529,
+  "intencoes": [
+   "transport_taxi",
+   "email_querycontact",
+   "iot_hue_lightchange",
+   "qa_maths",
+   "iot_cleaning",
+   "qa_definition",
+   "transport_traffic",
+   "takeaway_order",
+   "takeaway_query",
+   "qa_currency",
+   "audio_volume_mute",
+   "cooking_recipe"
+  ],
+  "pedidos": 477,
+  "fora": 598,
+  "v116": [
+   65.40880503144655,
+   53.459119496855344
+  ],
+  "frequencia": [
+   71.27882599580713,
+   65.40880503144655
+  ],
+  "trocada": [
+   72.11740041928721,
+   63.731656184486376
+  ],
+  "v136": [
+   72.74633123689728,
+   64.77987421383648
+  ]
+ },
+ {
+  "semente": 530,
+  "intencoes": [
+   "play_audiobook",
+   "email_query",
+   "takeaway_order",
+   "iot_hue_lightchange",
+   "qa_stock",
+   "cooking_recipe",
+   "qa_currency",
+   "recommendation_movies",
+   "transport_taxi",
+   "alarm_set",
+   "qa_definition",
+   "transport_traffic"
+  ],
+  "pedidos": 479,
+  "fora": 595,
+  "v116": [
+   62.004175365344466,
+   48.225469728601254
+  ],
+  "frequencia": [
+   75.36534446764092,
+   59.08141962421712
+  ],
+  "trocada": [
+   74.32150313152401,
+   59.91649269311065
+  ],
+  "v136": [
+   75.15657620041753,
+   62.004175365344466
+  ]
+ },
+ {
+  "semente": 531,
+  "intencoes": [
+   "transport_ticket",
+   "email_querycontact",
+   "qa_maths",
+   "takeaway_query",
+   "play_radio",
+   "qa_definition",
+   "cooking_recipe",
+   "audio_volume_mute",
+   "iot_hue_lightchange",
+   "qa_stock",
+   "transport_traffic",
+   "email_query"
+  ],
+  "pedidos": 480,
+  "fora": 589,
+  "v116": [
+   60.625,
+   37.083333333333336
+  ],
+  "frequencia": [
+   71.25,
+   46.875
+  ],
+  "trocada": [
+   70.20833333333333,
+   47.916666666666664
+  ],
+  "v136": [
+   71.04166666666667,
+   50.208333333333336
+  ]
+ }
+]

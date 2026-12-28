@@ -10,7 +10,7 @@ Claude Opus 5.6 (`claude-opus-5-6`), confirmado pela sessão. Esforço máximo p
 
 Conferido no Git em 27/12/2026. main `431d050`. PRs abertos e fora da main: 43 `e2f5122`, 44 `150c6bd`, 45 `4129e39`, 46 `6b1ebcf`, 47 `10b6cf0`, 48 `4ca373b`. A pilha está em linha reta e a main é ancestral da ponta, sem conflito. Ramo `claude/rodada-006`, PR em rascunho contra `codex/rodada-005-abertura`. SHA final no PR.
 
-**CI falhou: a cota grátis de dezembro acabou, não é o código.** Nas execuções 52184018267 e 52183995192 (005) e 52190096119 e 52190210889 (006), o GitHub não iniciou o trabalho. A mensagem dele junta "pagamento recusado" e "limite de gasto". Na página de cobrança, vista só para leitura em 27/12/2026: US$ 12 usados de US$ 12 grátis, limite extra em US$ 0, nenhum pagamento devido ou feito. A cota volta por volta de 01/01/2027. Não é preciso pagar, e o limite deve ficar em US$ 0. Nenhum teste chegou a rodar. A conferência local completa não substitui o CI e não o declara verde.
+**CI verde em `318972d`** (execução 52191986296, QUANTUM e Universidade). Antes ele não iniciava porque a cota grátis de dezembro tinha acabado, sem dívida. Com o sim do Flavio, o repositório ficou **público** em 27/12/2026 para o CI rodar de graça. Foram ligadas a aprovação obrigatória para PRs de fora e a proteção de segredos com bloqueio de envio. Antes, a busca no histórico não achou chave real nem arquivo das pastas pessoais; ela usa padrões e não é garantia. O que foi copiado enquanto público não volta. Há 2 alertas moderados do Dependabot sobre o Pillow.
 
 **CI em dobro, corrigido com o sim do Flavio.** Num ramo com PR aberto, cada envio rodava os mesmos testes duas vezes (`push` e `pull_request`). Agora `ci.yml` roda em todo PR e na `main`. Nenhum teste saiu. Perda aceita: ramo sem PR, PR com conflito e PR que só trocou de base não rodam sozinhos. Resolva ou use "Run workflow". **Sem execução não é verde.** O PR testa a junção com a base, não o commit puro. Os ramos dos PRs 43 a 48 ainda têm o arquivo antigo.
 
@@ -92,7 +92,7 @@ Execução única de `ferramentas\conferir-tudo.ps1` no commit `a81ca24`, termin
 - **Base.** Rodando três partes ao mesmo tempo, `4ca373b` teve 2 falhas em `test_visual_janela` (letra em 125% e 150%). Sozinhas, no mesmo código, passaram. É efeito de carga, não regressão. Não mudei tolerância.
 - **Defeito do meu teste.** A primeira versão do teste da conta ficou esperando para sempre, porque a ponte simulada não substituía a verdadeira. Corrigi a simulação, não o critério.
 - **Prova governada tocada.** `test_021_transcricao.py` passou a comparar com a transcrição 1.4, nova. Um teste exige que ela seja igual à revisada, trocando só o número. A 1.3 e as antigas continuam guardadas e conferidas.
-- **Não feito.** Linux (sem distribuição no PC), CI remoto, Ollama real, celular real, TalkBack, dois aparelhos e guardião isolado.
+- **Não feito.** Linux (sem distribuição no PC), Ollama real, celular real, TalkBack, dois aparelhos e guardião isolado. O CI remoto, que faltava, rodou depois em `318972d`.
 
 ## Revisão independente
 
@@ -121,7 +121,7 @@ Usei as Skills quantum-atualizar, quantum-auditar, quantum-testar, quantum-progr
 
 ## O que ainda depende exclusivamente do Flavio
 
-1. Nada a pagar no GitHub. Manter o limite em US$ 0 e, quando a cota voltar, por volta de 01/01/2027, pedir para rodar o CI de novo. Ativar a verificação em duas etapas até 23/01/2027.
+1. Nada a pagar no GitHub. Manter o limite em US$ 0 e voltar o repositório a privado. Ativar a verificação em duas etapas até 23/01/2027.
 2. Decidir a integração da pilha 43 a 48 e 006, com CI verde, e digitar a frase do verificador.
 3. Decisão A (planejador), tarefa 1 e Bloco G no PC.
 4. Conferir no uso real: guardião isolado, ícone e atalhos no celular, Android, TalkBack, sincronização em dois aparelhos e a aula de ondas M03.U08.

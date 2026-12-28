@@ -109,7 +109,7 @@
  },
  "em_andamento": {
   "ramo": "claude/rodada-006",
-  "estado": "Em revisão. Ordem 43 a 48 e depois 006. CI obrigatório, parado até a cota grátis voltar, por volta de 01/01/2027.",
+  "estado": "Em revisão. Ordem 43 a 48 e depois 006. CI obrigatório, verde em 318972d.",
   "frentes": [
    "Conta do App segura ao sair ou trocar durante o envio",
    "Atalhos e progresso na tela inicial do celular",

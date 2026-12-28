@@ -2,12 +2,12 @@
  "schema": 2,
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-28",
- "substitui": "006 preservada em d69e784, PR 49.",
- "tarefa": "rodada-007",
+ "substitui": "007 preservada em d680925, PR 51.",
+ "tarefa": "rodada-008",
  "codigo_avaliado": {
-  "ramo": "claude/rodada-006",
-  "commit": "d69e78421742ffd14bd272348534be0085467e9f",
-  "nota": "Base da 007, CI verde no PR 49."
+  "ramo": "codex/rodada-007",
+  "commit": "d6809255b853bba0edf7cdbb5603d9b03257ed53",
+  "nota": "Base da 008, CI verde no PR 51."
  },
  "main": {
   "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -20,7 +20,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.5"
+   "versao": "1.6"
   },
   "teia": {
    "pasta": "teia/",
@@ -34,7 +34,7 @@
    "pasta": "universidade/",
    "publico_main": "baaf598763a68f2ceb9a9f3c2d8b4e3f7a70791f",
    "nota": "72 pendências privadas. Nada publicado.",
-   "versao": "1.4"
+   "versao": "1.5"
   }
  },
  "plano": {
@@ -112,26 +112,26 @@
   ]
  },
  "em_andamento": {
-  "ramo": "codex/rodada-007",
-  "estado": "Envio público da 007 autorizado. Confirmar CI da ponta no PR. Instalação por dispositivo separada da integração.",
+  "ramo": "claude/rodada-008",
+  "estado": "Rodada 008 em rascunho contra a 007. Conferir o CI da ponta no PR. Nada juntado nem publicado.",
   "frentes": [
-   "Cadastro isolado",
-   "Clientes locais sem autorização de nuvem",
-   "Prévia M01.U04",
-   "Auditoria no conferidor",
-   "Diretriz neuroinspirada em docs/rodadas/007-codex/TEIA.md"
+   "Resposta presa à fonte (ensaio fontes e cartão na Universidade)",
+   "Cliente local da medição sem credencial da nuvem",
+   "Revisão do Android 0.27 por leitura",
+   "Desenho do Windows Hello"
   ],
   "instalacao": {
-   "pc": "1.5 em paralelo, código 07b90fd, 39 testes passaram na instalação. Dependências compartilhadas com a cópia principal.",
-   "universidade": "1.4 local, progresso separado do site. Prévia conferida sem rede.",
-   "android": "0.27 no PR 50, instalação pendente de aparelho e APK assinado."
+   "pc": "Ver o relatório da 008.",
+   "universidade": "Ver o relatório da 008.",
+   "android": "0.27 no PR 50, sem APK; este PC não tem Java nem SDK."
   }
  },
  "so_com_o_flavio": [
   "Validar no PC, conferir o verificador e digitar a frase correspondente ao commit final para integrar.",
   "Medições pendentes no PC, teste de tela e de acessibilidade em aparelhos reais.",
   "Decisões de parada 7, 10, 13, 15 via B, 20, 21 e 22g. Nova versão de pesquisa TEIA e digital também exigem autorização.",
-  "Aula de ondas M03.U08, cópia fora do PC, publicação do App, instalação do Android e implantação da ponte."
+  "Aula de ondas M03.U08, cópia fora do PC, publicação do App, instalação do Android e implantação da ponte.",
+  "Escolher para o PC: digital ou PIN (Windows Hello) ou somente digital."
  ],
  "limites": [
   "Não ler nem listar dados/, biblioteca/, notas/, dados_guardiao/ ou .env",
@@ -140,12 +140,12 @@
   "Juntar só com o CI do commit verde",
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
- "proxima_acao": "Conferir a passagem da 007 e o CI. Na 008 avaliar docs/rodadas/007-codex/ARQUITETURA-UNIFICADA.md, implementar a demonstração e conferir instalações. H1 espera 003 e 004 na main. Tarefa 7 espera decisão A.",
+ "proxima_acao": "Na 009 implementar a confirmação no PC desligada de fábrica, conforme docs/windows_hello_desenho.md e a seção 11.1. 010 faz a revisão e os testes no aparelho.",
  "rodada": {
-  "numero": 7,
-  "autor": "Codex",
-  "proximo": "Claude",
-  "relatorio": "docs/rodadas/007-codex/RELATORIO.md",
-  "prompt": "docs/rodadas/007-codex/PROMPT-CLAUDE.md"
+  "numero": 8,
+  "autor": "Claude",
+  "proximo": "Codex",
+  "relatorio": "docs/rodadas/008-claude/RELATORIO.md",
+  "prompt": "docs/rodadas/008-claude/PROMPT-CODEX.md"
  }
 }

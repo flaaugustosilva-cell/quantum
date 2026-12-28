@@ -146,6 +146,7 @@ import reaproveitamento_casos
 import registro_medidas
 import registro_pedidos
 import registro_rotas
+import revisao_fontes
 from consulta_cve import NVD_API, buscar_cve, normalizar_codigo
 from fontes_cientificas import (
     MAX_TERMO as MAX_TERMO_FONTE,
@@ -4011,6 +4012,8 @@ class Nucleo:
         (re.compile(r"limpar\s+fontes[\s.!]*"), lambda n, p: n._limpar_fontes()),
         (re.compile(r"sintetizar(?:\s+(nuvem|groq))?((?:[\s,]+\d{1,4})*)[\s.!]*"), _pedido_sintese),
         (_PADRAO_AUDITAR_CODIGO, lambda n, p: n._pedido_auditoria_codigo()),
+        # Rodada 008: roteiro fictício, só na tela; sem memória, portão, modelo ou rede.
+        (re.compile(r"ensaio\s+fontes[\s.!]*"), lambda n, p: escrever(f"\n{revisao_fontes.demonstracao()}\n")),
     )
     _SEM_INTERROGACAO = (
         (_PADRAO_DESFAZER, lambda n, t, p: n._comando_desfazer(p["codigo"])),

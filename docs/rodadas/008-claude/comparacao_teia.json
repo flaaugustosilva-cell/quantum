@@ -1,0 +1,20 @@
+{
+ "_": "Ensaio da rodada 008: textos fictícios. A TEIA grava aqui só os índices que aponta; o QUANTUM só os lê.",
+ "textos": [
+  "O carrinho percorreu 120 metros em 20 segundos.",
+  "O ciclista percorreu 1 km em 4 min.",
+  "O automóvel de brinquedo percorreu 30 m em 5 s na rampa.",
+  "A bola de gude rolou pela calha e parou.",
+  "O gelo flutua na água porque é menos denso."
+ ],
+ "perguntas": {
+  "Qual foi a velocidade média do carrinho?": [],
+  "Qual foi a velocidade média do ciclista?": [],
+  "Qual foi a velocidade do automóvel na rampa?": [
+   2
+  ],
+  "Qual a velocidade média do carro de brinquedo?": [],
+  "Qual foi a velocidade média da bicicleta?": [],
+  "Qual foi a velocidade média do trem?": []
+ }
+}

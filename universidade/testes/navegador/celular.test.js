@@ -230,9 +230,9 @@ test('M01.U04 fica disponível como prévia sem mudar o progresso', async () => 
   try {
     const { p } = await abrir(nav, srv, '#estudar');
     const antes = await guardado(p);
-    await p.locator('.up-previa > summary').click();
+    await p.locator('.up-previa > summary').first().click();
     await p.locator('.up-previa details summary').click();
-    assert.match(await p.locator('.up-previa').innerText(), /OpenStax/);
+    assert.match(await p.locator('.up-previa').first().innerText(), /OpenStax/);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await guardado(p), antes);
   } finally { await nav.close(); await srv.fechar(); }
@@ -283,5 +283,32 @@ test('quatro esperas da conta vezes três interrupções', async () => {
       assert.equal(await guardado(p), antes);
       await ctx.close();
     }
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
+test('a resposta da fonte corrigida é superada, refeita e não grava nada', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const { p } = await abrir(nav, srv, '#estudar');
+    const antes = await guardado(p), cartao = p.locator('.up-fonte'), retorno = cartao.locator('.up-fonte-retorno');
+    const responder = async valor => {
+      await p.fill('#up-fonte-palpite', valor);
+      await cartao.getByRole('button', { name: 'Conferir' }).click();
+      return retorno.innerText();
+    };
+    await cartao.locator('summary').click();
+    assert.match(await responder('6.000'), /só o número/);
+    assert.match(await responder('5'), /Ainda não/);
+    assert.match(await responder('6'), /120\/20 = 6 m\/s \(F1, versão 1\)/);
+    await cartao.getByRole('button', { name: 'Chegou uma correção da fonte' }).click();
+    assert.match(await cartao.innerText(), /Superada[\s\S]*120\/20 = 6 m\/s/);
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'up-fonte-palpite');
+    assert.match(await responder('6'), /Ainda não/);
+    assert.match(await responder(' 5 m/s '), /100\/20 = 5 m\/s \(F1, versão 2\)/);
+    for (const width of [320, 360, 390, 768]) {
+      await p.setViewportSize({ width, height: 800 });
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `rolagem em ${width}`);
+    }
+    assert.equal(await guardado(p), antes);
   } finally { await nav.close(); await srv.fechar(); }
 });

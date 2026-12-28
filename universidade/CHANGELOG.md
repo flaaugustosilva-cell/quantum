@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 1.5 · 28/12/2026
+
+Trilha com a prévia "Quando a fonte é corrigida": o estudante calcula a velocidade média, a fonte é corrigida e a
+resposta anterior aparece como superada, com o motivo. Funciona sem internet e não grava progresso.
+
 ## 1.4 · 28/12/2026
 
 Trilha com prévia de M01.U04 para revisão, exercício comentado e referências. Sem alterar o progresso. Testes de interrupção da sincronização em doze situações.

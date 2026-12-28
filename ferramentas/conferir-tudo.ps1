@@ -115,7 +115,7 @@ function Conferir-Passos($nome, $passos) {
     $relogio = [Diagnostics.Stopwatch]::StartNew(); $falha = ''
     foreach ($p in $passos) { if (-not $falha) {
         $r = Start-Job -ScriptBlock $trabalho -ArgumentList $p[0], $python, $p[1], $python, $chaves, $proxies | Receive-Job -Wait -AutoRemoveJob
-        if ($r.Codigo -ne 0) { $falha = "$($p[1][0])"; $r.Saida | Select-Object -Last 12 | ForEach-Object { Write-Host "  $_" } }
+        if ($r.Codigo -ne 0) { $falha = $(if ($p[1][0] -eq '-c') { $nome } else { "$($p[1][0])" }); $r.Saida | Select-Object -Last 12 | ForEach-Object { Write-Host "  $_" } }
     } }
     [pscustomobject]@{ Conferência = $nome; Resultado = $(if ($falha) { "FALHOU: $falha" } else { 'passou' }); Testes = '-'; Pulados = '0'; Segundos = [int]$relogio.Elapsed.TotalSeconds }
 }

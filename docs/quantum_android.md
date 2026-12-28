@@ -66,7 +66,7 @@ fábrica: ver `quantum_voz_android.md`.
   nenhuma e não guarda histórico.
 - **Responder (0.5):** só a conversa do cartão, com o texto exato que o Flavio disse, depois do "Fazer". Desenho e limites:
   `docs/quantum_agir_android.md`.
-- Ver só mostra na tela, sem voz. Resumir mostra no cartão o texto que vai para a IA e deixa de fora o que parece banco,
+- Ver mostra na tela; em voz alta, só se ele disser "leia" ou escolher "Tudo" em Voz das respostas (0.28). Resumir mostra no cartão o texto que vai para a IA e deixa de fora o que parece banco,
   pagamento ou senha, dizendo quantas ficaram (0.9). A tela de apps desse tipo também não é lida. Banco aberto no
   navegador ainda é lido, só com os números escondidos. Abrir e limpar pedem o "Fazer".
 - Limpar tira só o que o cartão mostrou: o que chegou ou mudou depois fica.
@@ -104,13 +104,13 @@ onde o progresso já está gravado, então nada precisa ser levado. "Voltar" ret
   marcado se o celular reiniciar. Até 50 lembretes. Não repete e não aceita data como "dia 25": nesses casos ele explica.
 - Se os avisos estiverem desligados na hora, o lembrete fica guardado e aparece num cartão quando o app abrir.
 - "Como está meu dia?" (0.13): agenda e lembretes de hoje e a contagem de notificações por app, só na tela e sem a IA.
-- Agenda: lida só quando o Flavio pergunta, mostrada só na tela. Não é gravada, falada em voz alta nem enviada à IA.
+- Agenda: lida só quando o Flavio pergunta, mostrada na tela e lida em voz alta só se ele quiser (0.28). Não é gravada nem enviada à IA.
 - Forçar a parada do app silencia os lembretes até ele ser aberto de novo: é regra do Android.
 
 ## Memória (0.8)
 
 - Só entra o que o Flavio manda guardar, depois do "Fazer". Até 200 anotações, na área privada do app.
-- As anotações aparecem só na tela, sem voz, e nunca vão para a IA. Quando a memória responde, a IA
+- As anotações aparecem na tela, são lidas em voz alta só se ele quiser (0.28), e nunca vão para a IA. Quando a memória responde, a IA
   não é chamada (0.11); "perguntar à IA" manda a pergunta, sem a anotação.
 - Recusa o que fala de senha ou tem número com cara de CPF, cartão ou documento. É uma rede de proteção, não garantia.
 - "Esqueça…" apaga exatamente o que o cartão lista. Desinstalar o app apaga tudo: não há cópia em outro lugar.
@@ -119,8 +119,8 @@ onde o progresso já está gravado, então nada precisa ser levado. "Voltar" ret
 
 ## Conversa por voz (0.14)
 
-- "Falar" liga e "Parar" desliga. O app ouve uma frase, responde por escrito e volta a ouvir. O som nunca é gravado.
-- Pausa com cartão aberto, resposta chegando ou outra janela na frente. Desliga ao sair, com 2 minutos de silêncio ou pausa e com
+- "Falar" liga e "Parar" desliga. O app ouve uma frase, responde em voz alta (0.28) e volta a ouvir. O som nunca é gravado.
+- Pausa enquanto fala, com cartão aberto (menos para ouvir o "sim" das ações simples, 0.28), resposta chegando ou outra janela na frente. Desliga ao sair, com 2 minutos de silêncio ou pausa e com
   15 minutos sem toque na tela.
 - Vai direto para a IA só a pergunta falada. Recado, memória, texto da tela ou de notificações e tudo o que é digitado têm cartão.
 - Recado é reconhecido por regras (`Interprete.pareceAcao`): cobre os jeitos comuns, não todos.
@@ -181,3 +181,11 @@ onde o progresso já está gravado, então nada precisa ser levado. "Voltar" ret
 - Play Protect: https://developers.google.com/android/play-protect/warning-dev-guidance
 - Instalar por Wi-Fi: https://developer.android.com/tools/adb
 - Verificação de desenvolvedores: https://developer.android.com/developer-verification/guides
+
+## 0.28: mais voz e uma autorização só
+
+- `Fala.java`: responde em voz alta quando o pedido vem por voz, só com uma voz que funciona dentro do celular. O microfone e a escuta de "Quantum" param enquanto ele fala.
+- O que é pessoal fica na tela até o Flavio dizer "leia" ou tocar em Ouvir. Em Mais, Voz das respostas, dá para escolher Tudo, Menos o pessoal ou Nada.
+- `Varios.java`: um pedido com até 6 tarefas vira um cartão só, com tudo listado. Só uma tarefa pode abrir outra tela, e ela fica por último. Mensagem, resposta e memória vão até o fim da frase.
+- "Sim" falado (escolha dele em 28/12/2026): só para lanterna, volume, música, alarme, timer, lembrete e abrir app, com o celular desbloqueado e o cartão lido inteiro. O microfone aberto para isso fecha com o cartão. Qualquer pessoa por perto pode dizer "sim": é o risco aceito nessas ações.
+- Em outros apps, ver `quantum_agir_android.md`.

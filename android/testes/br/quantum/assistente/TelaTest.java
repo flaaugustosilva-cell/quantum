@@ -790,8 +790,235 @@ public class TelaTest {
         servicoDeVoz("com.google.android.tts");
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
         abrir(new Intent());
+        ligarFala(false);
         tela.findViewById(R.id.falar).performClick();
         assertEquals("Parar", botaoFalar());
+    }
+
+    private org.robolectric.shadows.ShadowTextToSpeech fala() { return shadowOf(org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance()); }
+
+    private void ligarFala(boolean tem) {
+        org.robolectric.shadows.ShadowTextToSpeech.addLanguageAvailability(new java.util.Locale("pt", "BR"));
+        fala().getOnInitListener().onInit(tem ? android.speech.tts.TextToSpeech.SUCCESS : android.speech.tts.TextToSpeech.ERROR);
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+    }
+
+    /** Termina de falar e dá tempo de o microfone voltar. */
+    private void passar() {
+        for (int i = 0; i < 9; i++) shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(110));
+    }
+
+    private String dito() { return fala().getLastSpokenText(); }
+
+    private void conversarFalando() {
+        servicoDeVoz("com.google.android.tts");
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
+        abrir(new Intent());
+        ligarFala(true);
+        tela.findViewById(R.id.falar).performClick();
+        passar();
+    }
+
+    private void ouvir(String t) {
+        motor().triggerOnResults(fala(t));
+        passar();
+    }
+
+    @Test public void respondeEmVozMasOPessoalEsperaOPedido() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        assertTrue(Memoria.guardar(c, "meu sapato é 42"));
+        conversarFalando();
+        ouvir("bateria");
+        assertTrue(dito(), dito().startsWith("Bateria em"));
+        ouvir("o que você sabe sobre mim");
+        assertTrue(ultima(), ultima().contains("sapato"));
+        assertTrue(dito(), dito().startsWith("Está na tela"));
+        ouvir("leia");
+        assertTrue(dito(), dito().contains("sapato é 42"));
+        assertTrue(Fala.escolher(c, Fala.NADA));
+        ouvir("bateria");
+        assertTrue("nada quer dizer nada", dito().contains("sapato"));
+        assertTrue(Fala.escolher(c, Fala.TUDO));
+        ouvir("bateria");
+        ouvir("o que você sabe sobre mim");
+        assertTrue(dito(), dito().contains("sapato é 42"));
+    }
+
+    /** Como quem disse "Quantum": o microfone fecha depois do pedido e só volta para ouvir o "sim". */
+    private void chamado(String pedido) {
+        VigiaVoz.deixarPedido(pedido);
+        tela.onNewIntent(new Intent(TelaAssistente.ACAO_VOZ));
+    }
+
+    @Test public void microfoneAbertoSoParaOSimFechaComOCartao() {
+        android.content.Context c = RuntimeEnvironment.getApplication();
+        servicoDeVoz("com.google.android.tts");
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
+        ligarIa();
+        abrir(new Intent());
+        ligarFala(true);
+        for (int botao : new int[] {R.id.fazer, R.id.cancelar}) {
+            chamado("alarme às 7h30");
+            passar();
+            assertEquals("Parar", botaoFalar());
+            org.robolectric.shadows.ShadowSpeechRecognizer m = motor();
+            tela.findViewById(botao).performClick();
+            passar();
+            assertEquals("Falar", botaoFalar());
+            m.triggerOnResults(fala("por que o mar é salgado"));
+            passar();
+            assertFalse(ultima(), ultima().contains("salgado") || ultima().contains("Pensando"));
+        }
+        assertEquals(0, Pedidos.quantos(c));
+        while (saiu() != null) { }
+        chamado("alarme às 7h30");
+        passar();
+        ouvir("sim");
+        assertEquals("sem tocar em nada", AlarmClock.ACTION_SET_ALARM, saiu().getAction());
+        // Enviar outra coisa enquanto o cartão é lido não abre o microfone.
+        chamado("alarme às 7h30");
+        pedir("bateria");
+        passar();
+        assertEquals("Falar", botaoFalar());
+        chamado("alarme às 7h30");
+        tela.findViewById(R.id.falar).performClick();
+        passar();
+        assertEquals("Parar a leitura não liga a conversa", "Falar", botaoFalar());
+        assertTrue(cartaoAberto());
+    }
+
+    @Test public void respostaDoCartaoEInteira() {
+        for (String t : new String[] {"sim", "Sim.", "pode fazer", "Quantum, sim"}) assertEquals(t, 1, TelaAssistente.simOuNao(t));
+        for (String t : new String[] {"não", "não pode", "cancela"}) assertEquals(t, -1, TelaAssistente.simOuNao(t));
+        for (String t : new String[] {"pode?", "sim?", "sim mas espera", "assim", "faz tempo"}) assertEquals(t, 0, TelaAssistente.simOuNao(t));
+    }
+
+    @Test public void soLeituraNaoPedeAutorizacao() {
+        abrir(new Intent());
+        pedir("que horas são e quanto é 15% de 200");
+        assertFalse(cartaoAberto());
+        assertTrue(ultima(), ultima().contains("30"));
+        pedir("coloque um timer de 10 minutos e mostre minha agenda");
+        assertFalse("não esconde a parte que não junta", cartaoAberto());
+        assertTrue(ultima(), ultima().contains("um por vez"));
+        pedir("leia");
+        assertTrue(ultima(), ultima().contains("nada para eu ler"));
+    }
+
+    @Test public void digitadoContinuaCalado() {
+        abrir(new Intent());
+        ligarFala(true);
+        pedir("bateria");
+        assertNull(dito());
+    }
+
+    @Test public void vozQueNaoLigaNaoTravaAConversa() {
+        servicoDeVoz("com.google.android.tts");
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.RECORD_AUDIO);
+        abrir(new Intent());
+        tela.findViewById(R.id.falar).performClick();
+        motor().triggerOnResults(fala("bateria"));
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(6));
+        assertFalse(((TextView) tela.findViewById(R.id.entrada)).getHint().toString().startsWith("Falando"));
+        motor().triggerOnResults(fala("que horas são"));
+        assertTrue(ultima(), ultima().contains(":"));
+    }
+
+    @Test public void simFaladoValeSoNasSimples() {
+        conversarFalando();
+        ouvir("alarme às 7h30");
+        assertTrue(cartaoAberto());
+        assertTrue(dito(), dito().contains("Diga sim"));
+        assertNull(saiu());
+        ouvir("sim, eu falei com ela ontem");
+        assertNull("frase comprida não é resposta", saiu());
+        ouvir("sim");
+        assertEquals(AlarmClock.ACTION_SET_ALARM, saiu().getAction());
+        assertFalse(cartaoAberto());
+        for (String t : new String[] {"ligar para 190", "mandar mensagem dizendo já chego", "guarde que meu carro é azul", "ligue a lanterna e guarde que meu carro é azul"}) {
+            org.robolectric.shadows.ShadowSpeechRecognizer m = motor();
+            motor().triggerOnResults(fala(t));
+            passar();
+            assertTrue(t + ": " + ultima(), cartaoAberto());
+            assertFalse(t + dito(), dito().contains("Diga sim"));
+            m.triggerOnResults(fala("sim"));
+            passar();
+            assertNull(t, saiu());
+            assertTrue(t, cartaoAberto());
+            tela.findViewById(R.id.cancelar).performClick();
+            passar();
+        }
+        assertTrue(Memoria.todas(tela).isEmpty());
+    }
+
+    @Test public void naoFaladoCancelaEBloqueadoNaoAceita() {
+        conversarFalando();
+        ouvir("abrir a câmera e aumente o volume");
+        tela.findViewById(R.id.cancelar).performClick();
+        passar();
+        ouvir("alarme às 7h30");
+        ouvir("não");
+        assertFalse(cartaoAberto());
+        assertNull(saiu());
+        ouvir("alarme às 7h30");
+        shadowOf(tela.getSystemService(android.app.KeyguardManager.class)).setKeyguardLocked(true);
+        ouvir("sim");
+        assertNull(saiu());
+        assertTrue(cartaoAberto());
+        shadowOf(tela.getSystemService(android.app.KeyguardManager.class)).setKeyguardLocked(false);
+    }
+
+    @Test public void variasTarefasComUmaAutorizacao() {
+        abrir(new Intent());
+        pedir("coloque um timer de 10 minutos, abra a câmera e me lembre de comprar pão amanhã às 15h");
+        assertTrue(ultima() + cartao(), cartao().contains("1. Iniciar um timer") && cartao().contains("2. Criar um lembrete") && cartao().contains("3. Abrir a câmera"));
+        assertNull(saiu());
+        shadowOf((android.app.NotificationManager) tela.getSystemService(android.content.Context.NOTIFICATION_SERVICE)).setNotificationsEnabled(true);
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        tela.findViewById(R.id.fazer).performClick();
+        assertEquals(1, Lembretes.todos(tela).size());
+        // A última que abriu aparece por cima.
+        Intent camera = saiu(), timer = saiu();
+        assertEquals(AlarmClock.ACTION_SET_TIMER, timer.getAction());
+        assertTrue(timer.getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, false));
+        assertEquals(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA, camera.getAction());
+        tela.findViewById(R.id.fazer).performClick();
+        assertNull("o mesmo sim não vale duas vezes", saiu());
+        pedir("abra a câmera e toque Legião Urbana");
+        assertFalse(cartaoAberto());
+        assertTrue(ultima(), ultima().contains("uma tela por pedido"));
+        pedir("ligue a lanterna e guarde que minha senha é 1234");
+        assertFalse(cartaoAberto());
+        assertTrue(Memoria.todas(tela).isEmpty());
+    }
+
+    @Test public void entendeColoqueEMarque() {
+        assertEquals(Pedido.Tipo.TIMER, Interprete.entender("coloque um timer de 10 minutos").tipo);
+        assertEquals(Pedido.Tipo.ALARME, Interprete.entender("coloque um alarme às 7h").tipo);
+        assertEquals(Pedido.Tipo.AGENDA, Interprete.entender("marque dentista amanhã às 15h").tipo);
+        assertEquals(Pedido.Tipo.PESQUISA, Interprete.entender("busque pão de queijo").tipo);
+    }
+
+    @Test public void separaSoQuandoCadaParteETarefa() {
+        assertNull(Varios.entender("me lembre de comprar pão e ligar para a Ana às 15h"));
+        assertNull(Varios.entender("mande mensagem dizendo já chego e ligue a lanterna"));
+        assertNull(Varios.entender("guarde que comprei pão e ligue a lanterna"));
+        assertNull(Varios.entender("por que o céu é azul e como está o tempo?"));
+        assertNull(Varios.entender("no YouTube, pesquise pão e toque em Pesquisar"));
+        assertNull(Varios.entender("ligue a lanterna"));
+        assertNull(Varios.entender("avise a Ana que cheguei e ligue a lanterna"));
+        assertEquals(3, Varios.entender("Quantum, desliga a lanterna, abaixa o volume e me diz que horas são").tarefas.size());
+        assertEquals(2, Varios.entender("pausa a música e depois coloca um alarme às 7").tarefas.size());
+        Varios.Lista l = Varios.entender("ligue a lanterna e mande mensagem dizendo já chego e abra a porta");
+        assertEquals("já chego e abra a porta", l.tarefas.get(1).texto);
+        assertNotNull(Varios.entender("ligue a lanterna e esqueça tudo").motivo);
+        assertNotNull(Varios.entender("ligue a lanterna e responda a Ana dizendo oi").motivo);
+    }
+
+    @Test public void oQueSeOuveNaoTemMarcasNemPassaDoLimite() {
+        assertEquals("Lista. um. dois veja um link", Fala.limpar("**Lista**\n• um\n• dois veja https://a.b/c"));
+        String longo = Fala.limpar("Uma frase comum. ".repeat(200));
+        assertTrue(longo.length() < Fala.MAX + 40 && longo.endsWith("comum. O resto está na tela."));
     }
 
     @Test public void conversaPorVozExplicaAntesDePedirOMicrofone() {

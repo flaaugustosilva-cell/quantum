@@ -102,9 +102,9 @@ public final class Interprete {
 
         String musica = " (?:a |o |de |minha |essa |esta )*(?:musica|som|audio|podcast|video)";
         if (n.matches("(?:paus(?:ar?|e)|par(?:ar?|e)|interromp(?:er?|a))" + musica)) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, 0);
-        if (n.matches("(?:continu(?:ar?|e)|volt(?:ar?|e)|despaus(?:ar?|e)|toc(?:ar?|que)|toque|solt(?:ar?|e))(?: a tocar)?(?: uma)?" + musica)) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_PLAY, 0);
-        if (n.matches("(?:(?:toc(?:ar?|que)|toque|ir para|vai para|pass(?:ar?|e)(?: para)?) )?(?:a )?proxima(?: musica| faixa)|(?:pul(?:ar?|e)|troc(?:ar?|que)|mud(?:ar?|e))" + musica)) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_NEXT, 0);
-        if (n.matches("(?:(?:toc(?:ar?|que)|toque|volt(?:ar?|e)(?: para)?) )?(?:a )?(?:musica|faixa) anterior")) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, 0);
+        if (n.matches("(?:continu(?:ar?|e)|volt(?:ar?|e)|despaus(?:ar?|e)|to(?:car?|que)|toque|solt(?:ar?|e))(?: a tocar)?(?: uma)?" + musica)) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_PLAY, 0);
+        if (n.matches("(?:(?:to(?:car?|que)|toque|ir para|vai para|pass(?:ar?|e)(?: para)?) )?(?:a )?proxima(?: musica| faixa)|(?:pul(?:ar?|e)|tro(?:car?|que)|mud(?:ar?|e))" + musica)) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_NEXT, 0);
+        if (n.matches("(?:(?:to(?:car?|que)|toque|volt(?:ar?|e)(?: para)?) )?(?:a )?(?:musica|faixa) anterior")) return Pedido.de(Tipo.MUSICA, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, 0);
         // "Tocar violão é difícil?" é pergunta; o pedido vem como "toca" ou "toque".
         String tocar = bruto.endsWith("?") ? null : depois(bruto, "(?:toca|toque|coloca\\s+para\\s+tocar)(?:\\s+(?:a|as|uma|um|o)\\b)?(?:\\s+m[uú]sicas?\\b)?(?:\\s+(?:de|do|da)\\b)?(?!\\s+(?:no|na|em|nesse|neste)\\s)");
         if (tocar != null) return Pedido.de(Tipo.TOCAR, tocar);
@@ -117,8 +117,8 @@ public final class Interprete {
         m = Pattern.compile("^(aumentar?|aumente|subir?|suba|abaixar?|abaixe|baixar?|baixe|diminuir?|diminua) (?:o )?(?:volume|som)$").matcher(n);
         if (m.find()) return Pedido.de(Tipo.VOLUME, m.group(1).matches("aument.*|sub.*") ? 1 : -1, 0);
 
-        if (n.matches("^(?:cri[ae]r?|coloc(?:ar?|que)|p(?:oe|or|onha)|inici(?:ar?|e)|marc(?:ar?|que)|ativ(?:ar?|e))? ?(?:um |o )?(?:timer|temporizador|cronometro)\\b.*|^cronometr(?:ar?|e)\\b.*")) return timer(n);
-        if (n.matches("^(?:cri[ae]r?|coloc(?:ar?|que)|p(?:oe|or|onha)|marc(?:ar?|que)|ativ(?:ar?|e)|program(?:ar?|e))? ?(?:um |o )?(?:alarme|despertador)\\b.*|^(?:me (?:acord(?:ar?|e)|despert(?:ar?|e))|acord(?:ar?|e) eu)\\b.*")) {
+        if (n.matches("^(?:cri[ae]r?|colo(?:car?|que)|p(?:oe|or|onha)|inici(?:ar?|e)|mar(?:car?|que)|ativ(?:ar?|e))? ?(?:um |o )?(?:timer|temporizador|cronometro)\\b.*|^cronometr(?:ar?|e)\\b.*")) return timer(n);
+        if (n.matches("^(?:cri[ae]r?|colo(?:car?|que)|p(?:oe|or|onha)|mar(?:car?|que)|ativ(?:ar?|e)|program(?:ar?|e))? ?(?:um |o )?(?:alarme|despertador)\\b.*|^(?:me (?:acord(?:ar?|e)|despert(?:ar?|e))|acord(?:ar?|e) eu)\\b.*")) {
             if (n.matches(".*\\b(?:amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo|todo dia|todos os dias|dia \\d+)\\b.*")) {
                 int[] h = hora(n);
                 // O alarme do Android toca na próxima vez que der essa hora: "amanhã" só pode ser conferido na tela do Relógio.
@@ -144,7 +144,7 @@ public final class Interprete {
         if (n.matches("(?:o que (?:voce )?(?:sabe|lembra|guardou|tem guardado)(?: (?:sobre|de) mim)?|o que (?:eu )?(?:guardei|anotei|mandei guardar)|(?:(?:ver|veja|mostr(?:ar?|e)|list(?:ar?|e)) )?(?:a |sua |a sua |as |minhas |as minhas )?(?:memoria|anotacoes))")) {
             return Pedido.lembrar("", bruto);
         }
-        m = Pattern.compile("(?iu)^" + GENTILEZA + "(?:o que (?:voc[eê] |eu )?(?:sabe|lembra|guardou|guardei|anotei) (?:sobre|d[eoa])|(?:procur(?:ar?|e)|busc(?:ar?|que)) na (?:sua |minha )?mem[oó]ria(?: por| sobre)?)\\s+(.+?)[?.!\\s]*$").matcher(bruto);
+        m = Pattern.compile("(?iu)^" + GENTILEZA + "(?:o que (?:voc[eê] |eu )?(?:sabe|lembra|guardou|guardei|anotei) (?:sobre|d[eoa])|(?:procur(?:ar?|e)|bus(?:car?|que)) na (?:sua |minha )?mem[oó]ria(?: por| sobre)?)\\s+(.+?)[?.!\\s]*$").matcher(bruto);
         if (m.find()) return Pedido.lembrar(m.group(1), bruto);
         if (n.matches("(?:esquec(?:er?|a) tudo|(?:apag(?:ar?|ue)|limp(?:ar?|e)) (?:toda )?(?:a |sua |a sua |minha |a minha )?memoria(?: toda| inteira)?|(?:apag(?:ar?|ue)|limp(?:ar?|e)) (?:todas )?(?:as )?(?:minhas )?anotacoes)")) return Pedido.de(Tipo.ESQUECER);
         String esquecer = depois(bruto, "(?:esque[cç](?:er?|a)|(?:apag(?:ar?|ue)|tir(?:ar?|e))\\s+(?:da\\s+mem[oó]ria|(?:a\\s+)?anota[cç][aã]o))(?:\\s+(?:sobre|que|de|do|da|o|a)\\b)?");
@@ -217,10 +217,10 @@ public final class Interprete {
         String resto = depois(bruto, "(?:como chegar|rota|caminho|naveg(?:ar?|ue)|me lev(?:ar?|e))\\s+(?:até|ate|para|pra|pro|em|ao|à|a|no|na)(?:\\s+(?:o|a|ao|à))?");
         if (resto != null) return Pedido.de(Tipo.ROTA, resto);
 
-        resto = depois(bruto, "(?:pesquis(?:ar?|e)|busc(?:ar?|que)|procur(?:ar?|e))(?:\\s+(?:na\\s+internet|no\\s+google))?(?:\\s+(?:por|sobre))?");
+        resto = depois(bruto, "(?:pesquis(?:ar?|e)|bus(?:car?|que)|procur(?:ar?|e))(?:\\s+(?:na\\s+internet|no\\s+google))?(?:\\s+(?:por|sobre))?");
         if (resto != null) return Pedido.de(Tipo.PESQUISA, resto);
 
-        resto = depois(bruto, "(?:agend(?:ar?|e)|anot(?:ar?|e)\\s+na\\s+(?:minha\\s+)?agenda|marc(?:ar?|que)|cri(?:ar?|e)\\s+(?:um\\s+)?(?:evento|compromisso)|(?:p[oô]r|coloc(?:ar?|que))\\s+na\\s+agenda)");
+        resto = depois(bruto, "(?:agend(?:ar?|e)|anot(?:ar?|e)\\s+na\\s+(?:minha\\s+)?agenda|mar(?:car?|que)|cri(?:ar?|e)\\s+(?:um\\s+)?(?:evento|compromisso)|(?:p[oô]r|colo(?:car?|que))\\s+na\\s+agenda)");
         if (resto != null) return agenda(resto);
 
         resto = depois(bruto, "(?:abr(?:ir?|e|a)|inici(?:ar?|e))(?:\\s+(?:o|a|os|as))?(?:\\s+(?:app|aplicativo)(?:\\s+(?:do|da|de))?)?");

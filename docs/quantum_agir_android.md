@@ -48,6 +48,15 @@ As chances são julgamento, com poucos casos parecidos no histórico (0.1 a 0.4 
 - Limites: as listas de palavras não reconhecem toda tela de pagamento; um alvo coberto por outra parte do mesmo app ainda conta como visível;
   no Android 14 ou mais novo, um app pode esconder partes da tela deste acesso, e o QUANTUM não fica sabendo.
 
+### Como ficou na 0.28
+
+- Pedido do Flavio (28/12/2026): "só uma autorização única". O cartão do começo lista os passos e vale para o pedido todo.
+- Segue sem outro toque: pesquisar (abrir, escrever em campo vazio e confirmar), abas que só mostram outra parte do app, item de lista com exatamente o mesmo nome, e rolar.
+- Pede "Fazer" na hora: todo o resto, como botões soltos, enviar, publicar, apagar, ligar, chaves, voltar, escrever numa conversa, nome só parecido e tela de escolher para quem.
+- Antes de cada passo há 1,5 segundo com o alvo contornado e "Parar" à vista. As telas proibidas continuam proibidas.
+- Limite: a lista de palavras não conhece todo app. Um item de lista com nome comum pode ter efeito que o nome não diz.
+- Em "apps liberados", "Pedir em cada passo" volta ao jeito da 0.20.
+
 **Critério de pronto da B, fixado antes de medir:** no celular dele, 3 pedidos em 3 tocam o lugar certo só depois do "Fazer"; "Parar" encerra;
 um app fora da lista e um de banco são recusados. Orçamento de 3 tentativas.
 

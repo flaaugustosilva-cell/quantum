@@ -32,8 +32,8 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
- * Toca e digita em outro app, um passo por vez, cada um depois do "Fazer" num cartão por cima desse app. O Flavio liga este
- * acesso nas configurações do Android. Parado, não lê nada: a tela só é olhada durante uma tarefa pedida, com "Parar" à vista.
+ * Toca e digita em outro app, um passo por vez. A autorização dada no começo vale para os passos que ele leu, quando a tela mostra
+ * exatamente aquilo; os sem volta e os que mudaram esperam o "Fazer" num cartão por cima desse app. O Flavio liga este acesso nas configurações do Android. Parado, não lê nada: a tela só é olhada durante uma tarefa pedida, com "Parar" à vista.
  * O que lê fica no celular, não é gravado e não vai para a IA.
  */
 public final class Mao extends AccessibilityService {
@@ -47,6 +47,10 @@ public final class Mao extends AccessibilityService {
     /** Antes de abrir um campo por conta do pedido, dá tempo de a tela carregar. */
     private static final long ABRIR_MS = 1_200;
     static final long TRAVA_MS = 700;
+    /** Antes de cada passo coberto pela autorização única: tempo de ver o contorno e tocar em Parar. */
+    static final long AVISO_MS = 1_500;
+    /** A tela que não para de mudar volta a pedir o toque. */
+    private static final int MAX_MUDANCAS = 2;
 
     /** Uma linha própria: um app travado não pode travar o "Parar". */
     static Executor fila = Executors.newSingleThreadExecutor();
@@ -60,6 +64,9 @@ public final class Mao extends AccessibilityService {
     /** Muda a cada tarefa que começa ou para. */
     private volatile int geracao;
     private String aviso = "";
+    /** Uma autorização para o pedido todo. */
+    private boolean umaVez;
+    private int mudancas;
     private boolean escutando;
     private final BroadcastReceiver apagou = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { bloqueou(); }
@@ -117,7 +124,8 @@ public final class Mao extends AccessibilityService {
         return r;
     }
 
-    static boolean comecar(String pacote, String nome, List<Mexer.Passo> passos) {
+    /** Com umaVez, ele autorizou o pedido inteiro no cartão que mostrou todos os passos. */
+    static boolean comecar(String pacote, String nome, List<Mexer.Passo> passos, boolean umaVez) {
         Mao m = ligada;
         if (m == null || Atualizador.instalando || passos.isEmpty() || !Mexer.liberado(m, pacote) || Mexer.motivoDoApp(m, pacote, nome) != null || Mexer.motivoDosPassos(passos) != null) return false;
         m.largar();
@@ -128,6 +136,8 @@ public final class Mao extends AccessibilityService {
         m.indice = 0;
         m.feitos = 0;
         m.teclado = 0;
+        m.umaVez = umaVez;
+        m.mudancas = 0;
         // O cartão fica por cima até da tela de bloqueio: sai na hora em que a tela apaga.
         m.registerReceiver(m.apagou, new IntentFilter(Intent.ACTION_SCREEN_OFF));
         m.escutando = true;
@@ -238,8 +248,18 @@ public final class Mao extends AccessibilityService {
                 else acabar("Parei: " + (v.espera != null ? v.espera : v.achado.erro));
             } else {
                 achado = v.achado;
-                liberaEm = agora + TRAVA_MS;
                 limite = agora + CARTAO_MS;
+                if (umaVez && mudancas <= MAX_MUDANCAS && Mexer.cobertoPeloSim(atual(), achado)) {
+                    liberaEm = agora + AVISO_MS;
+                    mostrar("Vou fazer: " + descrever(achado).replaceFirst("\\?(?=\n|$)", ""), false);
+                    emoldurar(achado.no);
+                    // O cartão pode ter mudado de lugar: a espera conta de novo, para o Parar ficar parado sob o dedo.
+                    liberaEm = Math.max(liberaEm, SystemClock.elapsedRealtime() + AVISO_MS);
+                    // A folga evita chegar um instante antes da hora e não fazer nada.
+                    relogio.postDelayed(this::fazer, liberaEm - SystemClock.elapsedRealtime() + 50);
+                    return;
+                }
+                liberaEm = agora + TRAVA_MS;
                 mostrar(aviso + descrever(achado), true);
                 emoldurar(achado.no);
                 relogio.postDelayed(this::vigiar, PASSO_MS);
@@ -280,8 +300,10 @@ public final class Mao extends AccessibilityService {
     private boolean continua(Visto v, Mexer.Achado visto) {
         if (v.proibida != null) acabar("Parei: " + v.proibida + ". Aqui quem mexe é você");
         else if (v.espera != null && v.espera.startsWith("o app")) acabar("Parei: você saiu do " + nome);
-        else if (v.espera != null || v.achado.erro != null || !v.achado.marca.equals(visto.marca)) procurarDepois(PASSO_MS, "A tela mudou. Confira de novo.\n\n");
-        else return true;
+        else if (v.espera != null || v.achado.erro != null || !v.achado.marca.equals(visto.marca)) {
+            mudancas++;
+            procurarDepois(PASSO_MS, "A tela mudou. Confira de novo.\n\n");
+        } else return true;
         return false;
     }
 
@@ -339,6 +361,7 @@ public final class Mao extends AccessibilityService {
             } else if (!fez) acabar("O " + nome + " não aceitou: " + p);
             else {
                 feitos++;
+                mudancas = 0;
                 if (++indice < passos.size()) procurarDepois(900, "");
                 else terminar();
             }

@@ -165,7 +165,7 @@ public class MexerTest {
 
     private void fazer() { cartao().findViewById(R.id.maoFazer).performClick(); }
 
-    private void comecar(String passos) { assertTrue(Mao.comecar(APP, "Spotify", Mexer.passos(passos))); }
+    private void comecar(String passos) { assertTrue(Mao.comecar(APP, "Spotify", Mexer.passos(passos), false)); }
 
     // ---------------------------------------------------------------- agir
 
@@ -207,6 +207,105 @@ public class MexerTest {
         assertTrue(texto(), texto().contains("passo 2 de 2"));
         fazer();
         assertEquals(1, feito(enviar).size());
+    }
+
+    private static AccessibilityNodeInfo lista(AccessibilityNodeInfo... n) {
+        AccessibilityNodeInfo l = no(null, false, n);
+        l.setScrollable(true);
+        return l;
+    }
+
+    private void umaVez(String passos) { assertTrue(Mao.comecar(APP, "Spotify", Mexer.passos(passos), true)); }
+
+    @Test public void umaAutorizacaoValeParaOsPassosLidosNoCartao() {
+        AccessibilityNodeInfo campo = campo("Pesquisar"), item = no("Legião Urbana", true);
+        campo.setFocused(true);
+        tela(no(null, false, campo, lista(item)));
+        umaVez("digite Legião em Pesquisar e toque em Legião Urbana");
+        passar(1000);
+        assertFalse(temFazer());
+        assertTrue(texto(), texto().startsWith("Vou fazer: Escrever"));
+        assertTrue("dá tempo de parar", feito(campo).isEmpty());
+        passar(6000);
+        assertEquals(List.of(AccessibilityNodeInfo.ACTION_SET_TEXT), feito(campo));
+        assertEquals(1, feito(item).size());
+        passar(3000);
+        assertFalse(Mao.ocupada());
+    }
+
+    @Test public void pararValeNaAutorizacaoUnica() {
+        AccessibilityNodeInfo b = no("Buscar", true);
+        tela(no(null, false, b));
+        umaVez("toque em Buscar");
+        passar(1000);
+        cartao().findViewById(R.id.maoParar).performClick();
+        passar(5000);
+        assertTrue(feito(b).isEmpty());
+    }
+
+    @Test public void semVoltaEDiferenteDoCartaoAindaPedemOToque() {
+        AccessibilityNodeInfo parecido = no("Buscar tudo na loja", true), com = no(null, true, no("Ana", false), no("Apagar conversa", false));
+        AccessibilityNodeInfo escrito = campo("Pesquisar");
+        escrito.setText("rascunho");
+        Object[][] casos = {{"toque em Enviar", no("Enviar", true)}, {"toque em Publicar", no("Publicar", true)}, {"toque em Excluir", no("Excluir", true)}, {"toque em Seguir", no("Seguir", true)},
+                {"toque em Ligar", no("Ligar", true)}, {"toque em OK", no("OK", true)}, {"toque em Buscar", parecido}, {"toque em Ana", com}, {"digite oi no campo Mensagem", campo("Mensagem")},
+                {"digite oi em Pesquisar", escrito}, {"volte", no("Início", true)}};
+        for (Object[] x : casos) {
+            AccessibilityNodeInfo n = (AccessibilityNodeInfo) x[1];
+            tela(no(null, false, lista(n)));
+            umaVez((String) x[0]);
+            passar(6000);
+            assertTrue(x[0] + texto(), temFazer());
+            assertTrue((String) x[0], feito(n).isEmpty() && shadowOf(mao).getGlobalActionsPerformed().isEmpty());
+        }
+        for (String t : new String[] {"Videochamada", "Ligação de voz", "Repostar", "Reenviar", "Esvaziar lixeira", "Participar", "Recusar", "Desconectar", "Ana ❌"}) {
+            AccessibilityNodeInfo n = no(t, true);
+            tela(no(null, false, lista(n)));
+            umaVez("toque em " + t.replace(" ❌", ""));
+            passar(6000);
+            assertTrue(t + texto(), temFazer() && feito(n).isEmpty());
+        }
+        // Fora de uma lista, num botão, numa chave de ligar ou numa tela de escolher para quem.
+        AccessibilityNodeInfo solto = no("Ana", true), botao = no("Ana", true), chave = no("Ana", true), destino = no("Ana", true);
+        botao.setClassName("android.widget.Button");
+        chave.setCheckable(true);
+        for (AccessibilityNodeInfo raiz : new AccessibilityNodeInfo[] {no(null, false, solto), no(null, false, lista(botao)), no(null, false, lista(chave)), no(null, false, no("Encaminhar para", false), lista(destino))}) {
+            tela(raiz);
+            umaVez("toque em Ana");
+            passar(6000);
+            assertTrue(texto(), temFazer());
+        }
+        // O botão que abre o campo só segue sozinho se for o da pesquisa.
+        AccessibilityNodeInfo evento = no("Participar do evento", true), eventos = no("Evento da turma", true);
+        for (AccessibilityNodeInfo n : new AccessibilityNodeInfo[] {evento, eventos}) {
+            tela(no(null, false, lista(n)));
+            umaVez("digite festa no campo Evento");
+            passar(8000);
+            assertTrue(texto(), temFazer() && feito(n).isEmpty());
+        }
+        AccessibilityNodeInfo lupa = no("Pesquisar", true);
+        tela(no(null, false, lupa));
+        umaVez("pesquise física");
+        passar(5000);
+        assertEquals("a lupa segue com a autorização dada", 1, feito(lupa).size());
+        // Confirmar o teclado num campo de mensagem envia: também espera.
+        AccessibilityNodeInfo m = campo("Mensagem");
+        m.setFocused(true);
+        tela(no(null, false, m));
+        umaVez("confirme");
+        passar(6000);
+        assertTrue(temFazer());
+        assertTrue(feito(m).isEmpty());
+    }
+
+    @Test public void aAutorizacaoUnicaNaoPassaPelasTelasProibidas() {
+        AccessibilityNodeInfo b = no("Buscar", true);
+        tela(no(null, false, no("Forma de pagamento", false), b));
+        umaVez("toque em Buscar");
+        passar(6000);
+        assertFalse(temFazer());
+        assertTrue(texto(), texto().contains("quem mexe é você"));
+        assertTrue(feito(b).isEmpty());
     }
 
     /** "Parar", tela apagada ou conversa trocada no meio do pedido de foco: o texto não entra. */
@@ -573,10 +672,10 @@ public class MexerTest {
     }
 
     @Test public void soComecaEmAppLiberado() {
-        assertFalse(Mao.comecar("com.whatsapp", "WhatsApp", Mexer.passos("toque em Ana")));
+        assertFalse(Mao.comecar("com.whatsapp", "WhatsApp", Mexer.passos("toque em Ana"), false));
         Mexer.liberar(c, "com.nu.production", true);
-        assertFalse("nem na lista", Mao.comecar("com.nu.production", "Nubank", Mexer.passos("toque em Ana")));
-        assertFalse(Mao.comecar(APP, "Spotify", Mexer.passos("toque em Pagar")));
+        assertFalse("nem na lista", Mao.comecar("com.nu.production", "Nubank", Mexer.passos("toque em Ana"), false));
+        assertFalse(Mao.comecar(APP, "Spotify", Mexer.passos("toque em Pagar"), false));
         AccessibilityNodeInfo botao = no("Buscar", true);
         tela(no(null, false, botao));
         comecar("toque em Buscar");

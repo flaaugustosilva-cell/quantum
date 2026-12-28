@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 
 /**
  * As regras para o QUANTUM tocar e digitar em outros apps: o que o Flavio pediu, em quais apps pode e o que nunca pode.
- * Aqui nada é tocado; quem age, depois do "Fazer" de cada passo, é {@link Mao}.
+ * Aqui nada é tocado; quem age, depois da autorização dele, é {@link Mao}.
  */
 final class Mexer {
     private Mexer() {}
@@ -36,10 +36,15 @@ final class Mexer {
         final String texto;
         /** O passo anterior abriu o campo: vale o que ficou em uso, mesmo com outro nome. */
         final boolean aberto;
+        /** Não veio do pedido: é o botão que faz o campo aparecer. */
+        final boolean inserido;
 
         Passo(Verbo verbo, String alvo, String texto) { this(verbo, alvo, texto, false); }
 
-        Passo(Verbo verbo, String alvo, String texto, boolean aberto) {
+        Passo(Verbo verbo, String alvo, String texto, boolean aberto) { this(verbo, alvo, texto, aberto, false); }
+
+        private Passo(Verbo verbo, String alvo, String texto, boolean aberto, boolean inserido) {
+            this.inserido = inserido;
             this.verbo = verbo;
             this.alvo = alvo;
             this.texto = texto;
@@ -258,6 +263,59 @@ final class Mexer {
         return memoria(c).edit().putStringSet("apps", l).commit();
     }
 
+    // ---------------------------------------------------------------- uma autorização para todos os passos
+
+    /** Ele pode voltar a tocar em Fazer em cada passo. */
+    static boolean cadaPasso(Context c) { return memoria(c).getBoolean("cada", false); }
+
+    static boolean pedirCadaPasso(Context c, boolean sim) { return memoria(c).edit().putBoolean("cada", sim).commit(); }
+
+    /** Abas e lugares que só mostram outra parte do app. */
+    private static final Set<String> SO_MOSTRAM = Set.of("inicio", "home", "biblioteca", "library", "explorar", "explore", "videos", "shorts", "playlists", "albuns", "albums", "artistas", "artists", "musicas", "fotos", "conversas", "canais", "filmes", "series", "historico", "downloads");
+    /** Num item de lista, palavras de quem manda, publica, apaga, chama, aceita ou muda algo: o toque é sempre dele. */
+    private static final Pattern SEM_VOLTA = Pattern.compile("\\b(?:re|des|dis|un|video|tele)?(?:envi|mand|send|public|publiq|post|tweet|compartilh|share|encaminh|forward|apag|exclu|delet|remov|limp|clear|esvazi|descart|discard|lig(?:ar|ue|ac)|chama|cham(?:ar|e)|call|fon|aceit|accept|recus|rejeit|reject|confirm|conclu|finaliz|salv|save|permit|allow|autoriz|sair|saia|logout|sign|entrar|bloque|block|denunci|report|instal|cancel|segui|follow|inscrev|subscrib|curt|like|favorit|coment|comment|respond|reply|reag|react"
+            + "|particip|interess|join|doar|doe|donat|assin|alug|rent|reserv|agend|marcar|convid|invit|adicion|add|cri(?:ar|e)|creat|arquiv|archiv|silenci|mute|restaur|reset|defin|format|transmit|ao vivo|live|grava|record|vot|faz|undo|troc|mud(?:ar|e)|edit|atualiz|updat|ativ|conect|connect|encerr|ok|sim|yes|pronto|done|continu|avanc|proximo|next|prosseg|concord|agree|submit|go)\\w*");
+    /** Telas em que tocar num nome já é escolher para quem algo vai. */
+    private static final Pattern ESCOLHE_DESTINO = Pattern.compile("\\b(?:envi|send|encaminh|forward|compartilh|share|convid|invit|adicion|add|cham(?:ar|e)|call|ligar|ligac|transmit|participantes)\\w*");
+    /** O que a comparação de nomes não enxerga, como um emoji, pode ser a diferença entre dois lugares. */
+    private static final Pattern NOME_COMUM = Pattern.compile("[\\p{IsLatin}\\p{M}\\p{N}\\s.,:;!?'\"()&/+\\-–—·|#@%ºª]*");
+
+    /**
+     * O passo pode seguir com a autorização dada no começo, porque o que está na tela é exatamente o que ele leu no cartão.
+     * Falso quando o toque pode ter efeito sem volta ou quando a tela mostra algo que o cartão não dizia: aí o Fazer aparece.
+     */
+    static boolean cobertoPeloSim(Passo p, Achado a) {
+        String nome = Interprete.normalizar(a.nome);
+        switch (p.verbo) {
+            case DESCER: case SUBIR: return true;
+            case TOCAR:
+                if (!nome.equals(Interprete.normalizar(p.alvo)) || !NOME_COMUM.matcher(a.nome).matches() || a.no.isCheckable()) return false;
+                if (BUSCAS.contains(nome)) return a.inclui.isEmpty();
+                if (p.inserido) return false;
+                if (SO_MOSTRAM.contains(nome) && a.inclui.isEmpty()) return true;
+                return itemDeLista(a.no) && !SEM_VOLTA.matcher(nome + " " + Interprete.normalizar(a.conteudo)).find() && !ESCOLHE_DESTINO.matcher(Interprete.normalizar(a.topo)).find();
+            // Só em campo vazio de pesquisa: num campo de mensagem, a conversa aberta pode não ser a que ele quis.
+            case DIGITAR: return dePesquisa(nome) && (a.no.getText() == null || a.no.getText().length() == 0 || a.no.isShowingHintText());
+            case CONFIRMAR: return dePesquisa(nome);
+            // Voltar pode jogar fora um rascunho.
+            default: return false;
+        }
+    }
+
+    /** Uma linha de uma lista que rola, como uma conversa, uma música ou um vídeo. Botão dentro da linha não conta. */
+    private static boolean itemDeLista(AccessibilityNodeInfo n) {
+        if (n.getClassName() != null && n.getClassName().toString().endsWith("Button")) return false;
+        AccessibilityNodeInfo p = n.getParent();
+        for (int i = 0; p != null && i < 8; i++, p = p.getParent()) if (p.isScrollable()) return true;
+        return false;
+    }
+
+    private static boolean dePesquisa(String nome) {
+        if (nome.matches(".*\\b(?:mensagem|message|comentario|comment|escreva|resposta|legenda)\\b.*")) return false;
+        for (String b : BUSCAS) if ((" " + nome + " ").contains(" " + b + " ")) return true;
+        return false;
+    }
+
     // ---------------------------------------------------------------- achar o botão na tela
 
     private static final int MAX_NOS = 4000;
@@ -323,6 +381,8 @@ final class Mexer {
         String nome = "";
         /** O resto do que está escrito dentro do que vai receber o toque. */
         String inclui = "";
+        /** O mesmo, sem cortar, e o que está escrito no alto da tela. */
+        String conteudo = "", topo = "";
         /** Tudo o que identifica o alvo e a tela: se mudar entre o cartão e o "Fazer", nada é feito. */
         String marca = "";
         /** A mesma identificação sem o lugar na tela: abrir o teclado empurra o campo, mas não troca a conversa. */
@@ -471,6 +531,8 @@ final class Mexer {
             for (String t : emVolta.split(" · ")) perto.append(semContador(t)).append('·');
             r.quem = marca + "|" + r.no.getClassName() + "|" + r.no.getViewIdResourceName() + "|" + r.nome + "|" + conteudo + "|" + perto + (escreve ? "|" + texto(r.no.getText()) : "");
             marca = r.quem + "|" + b.toShortString();
+            r.conteudo = conteudo;
+            r.topo = topo;
             if (escreve) r.onde = onde(topo);
             if (!Interprete.normalizar(conteudo).equals(Interprete.normalizar(r.nome))) r.inclui = curto(conteudo, 200);
             String palavra = p.verbo == Verbo.TOCAR ? palavraProibida(r.nome, conteudo) : escreve ? palavraProibida(r.nome, p.texto, nomeDoCampo(r.no)) : null;
@@ -522,7 +584,7 @@ final class Mexer {
         for (String nome : busca ? BUSCAS : List.of(p.alvo)) {
             Passo t = new Passo(Verbo.TOCAR, nome, "");
             Achado a = achar(l, t);
-            if (a.erro == null) return new Passo(Verbo.TOCAR, a.nome, "");
+            if (a.erro == null) return new Passo(Verbo.TOCAR, a.nome, "", false, true);
         }
         return null;
     }

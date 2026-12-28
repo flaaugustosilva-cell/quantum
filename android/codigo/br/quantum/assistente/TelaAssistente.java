@@ -20,7 +20,6 @@ import android.os.SystemClock;
 import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
-import android.speech.tts.TextToSpeech;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
@@ -39,7 +38,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -84,6 +82,14 @@ public final class TelaAssistente extends Activity {
     private Runnable confirmar;
     private boolean ocupado;
     private boolean visivel;
+    private boolean falaAteOFim;
+    /** O cartão aberto só tem ações simples, pedidas por voz: vale também o "sim" falado (escolha do Flavio em 28/12/2026). */
+    private boolean simFalado;
+    private int naoEntendi;
+    /** O microfone foi aberto só para ouvir a resposta do cartão, e fecha com ele. */
+    private boolean soResposta;
+    /** Saiu da tela. Ao abrir, a resposta falada pode ficar pronta antes de a tela aparecer, e ela vale. */
+    private boolean fora;
     // Muda quando a conversa é apagada: resposta atrasada de uma conversa antiga é descartada.
     private int geracao;
     // Depois de uma resposta sobre a tela ou as notificações, as seguintes podem repetir o conteúdo: não são faladas.
@@ -93,8 +99,9 @@ public final class TelaAssistente extends Activity {
     private TextoDaTela anexo;
     /** A última pergunta que a memória respondeu, caso ele queira mandar também para a IA. */
     private String paraIa;
-    private TextToSpeech voz;
-    private boolean vozPronta;
+    private Fala voz;
+    /** A última resposta que ficou só na tela, por ser pessoal: ele pode pedir para ouvir. */
+    private String paraLer;
     private Ouvido ouvido;
     /** A frase que está sendo atendida foi falada e é uma pergunta comum: pode ir para a IA sem cartão. */
     private boolean direto;
@@ -109,6 +116,7 @@ public final class TelaAssistente extends Activity {
     private long atalhoEm = -TOQUE_DUPLO_MS;
     static final long TOQUE_DUPLO_MS = 800;
     private static final int SALVAR_PEDIDOS = 9;
+    private static final String SEM_VOZ = "Este celular não tem uma voz em português que funcione sem internet, então respondo só na tela. Para instalar: Configurações, procure por \"conversão de texto em voz\", e baixe a voz em português do Brasil.";
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -147,21 +155,35 @@ public final class TelaAssistente extends Activity {
             return true;
         });
         falar = findViewById(R.id.falar);
+        voz = new Fala(this, () -> {
+            ouvido.conferir();
+            falar.setText(ouvido.ligado() || voz.falando() ? "Parar" : "Falar");
+            botaoCerto();
+            if (ouvido.ligado() && voz.falando()) entrada.setHint("Falando…");
+            ouvirSim();
+        });
         falar.setOnClickListener(v -> alternarConversa());
         ouvido = new Ouvido(this, new Ouvido.Dono() {
             @Override public boolean podeOuvir() {
-                return visivel && !ocupado && confirmar == null && permitido == null && !esperandoRetorno && hasWindowFocus() && entrada.getText().length() == 0;
+                return visivel && !voz.falando() && !ocupado && (confirmar == null || simFalado) && permitido == null && !esperandoRetorno && hasWindowFocus() && entrada.getText().length() == 0;
             }
-            @Override public void estado(String t) { entrada.setHint(t); }
+            @Override public void estado(String t) { entrada.setHint(simFalado && t.startsWith("Ouvindo") ? "Diga sim ou não" : t); }
             @Override public void ouviu(String t) {
-                porVoz = false;
-                atender(t, true);
+                porVoz = true;
+                if (confirmar != null && simFalado) responderCartao(t);
+                else if (confirmar == null) atender(t, true);
             }
             @Override public void desligou(String motivo) {
                 falar.setText("Falar");
+                soResposta = false;
                 entrada.setHint(R.string.escreva);
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                if (motivo != null) quantum(motivo);
+                if (motivo != null) {
+                    boolean esperava = simFalado;
+                    simFalado = false;
+                    quantum(esperava ? "Parei de ouvir. O cartão continua aberto para o seu toque." : motivo);
+                    porVoz = false;
+                }
             }
         });
         findViewById(R.id.ajustes).setOnClickListener(v -> toque(this::mais));
@@ -185,9 +207,6 @@ public final class TelaAssistente extends Activity {
             fecharCartao();
             if (r != null) r.run();
         });
-        voz = new TextToSpeech(this, s -> {
-            vozPronta = s == TextToSpeech.SUCCESS && voz.setLanguage(new Locale("pt", "BR")) >= TextToSpeech.LANG_AVAILABLE;
-        });
         nova = atualizador.acabouDeAtualizar();
         montarInicio();
         receber(getIntent());
@@ -202,6 +221,7 @@ public final class TelaAssistente extends Activity {
     private void receber(Intent i) {
         // Consumido: se o Android recriar a tela, o texto cancelado não volta.
         setIntent(new Intent());
+        fora = false;
         try {
             lerPedidoDeFora(i);
         } catch (RuntimeException e) {
@@ -303,7 +323,7 @@ public final class TelaAssistente extends Activity {
         boolean escrito = entrada.getText().length() > 0;
         findViewById(R.id.enviar).setVisibility(escrito ? View.VISIBLE : View.GONE);
         // Enquanto o microfone estiver ligado, "Parar" fica sempre à vista.
-        falar.setVisibility(escrito && !ouvido.ligado() ? View.GONE : View.VISIBLE);
+        falar.setVisibility(escrito && !ouvido.ligado() && !voz.falando() ? View.GONE : View.VISIBLE);
     }
 
     /** Botão de atalho: começa um pedido novo, como se ele tivesse escrito. */
@@ -321,15 +341,25 @@ public final class TelaAssistente extends Activity {
             android.widget.Toast.makeText(this, "Espere a resposta chegar.", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
-        porVoz = false;
-        voz.stop();
+        // No meio da conversa por voz, a resposta de um botão também é falada.
+        porVoz = ouvido.ligado() && !soResposta;
+        // Antes de calar: o fim da fala abriria o microfone para o "sim".
+        simFalado = false;
+        voz.calar();
         fecharCartao();
         r.run();
     }
 
     /** Botões curtos com o próximo passo provável: nome e ação, em pares. Sem nada, some. */
-    private void dicas(Object... pares) {
+    private void dicas(Object... passos) {
         dicas.removeAllViews();
+        Object[] pares = passos;
+        if (paraLer != null) {
+            String t = paraLer;
+            pares = java.util.Arrays.copyOf(passos, passos.length + 2);
+            pares[passos.length] = "Ouvir";
+            pares[passos.length + 1] = (Runnable) () -> ler(t);
+        }
         for (int i = 0; i + 1 < pares.length; i += 2) {
             Button b = new Button(this, null, 0, R.style.BotaoLeve);
             Runnable r = (Runnable) pares[i + 1];
@@ -343,6 +373,14 @@ public final class TelaAssistente extends Activity {
         View volta = findViewById(R.id.dicasRolagem);
         volta.setVisibility(dicas.getChildCount() == 0 ? View.GONE : View.VISIBLE);
         volta.scrollTo(0, 0);
+    }
+
+    /** Ele pediu para ouvir: vale mesmo com a voz em "Menos o pessoal" ou "Nada". */
+    private void ler(String t) {
+        paraLer = t;
+        dicas();
+        if (voz.semVoz()) quantum(SEM_VOZ);
+        else voz.dizer(t);
     }
 
     private boolean janelaAberta() { return folha != null && folha.isShowing() || relogio != null && relogio.isShowing(); }
@@ -430,9 +468,9 @@ public final class TelaAssistente extends Activity {
         });
     }
 
-    /** Só nomes: escolher aqui leva ao mesmo cartão de sempre, e cada passo no app continua pedindo o toque. */
+    /** Só nomes: escolher aqui leva ao mesmo cartão de sempre, e nada é feito sem a autorização. */
     private void usarApp() {
-        Folha f = folha("Usar um app").texto("Escolha o app. Antes de cada passo eu mostro o que vou fazer e espero seu toque.");
+        Folha f = folha("Usar um app").texto("Escolha o app. Eu mostro todos os passos e espero a sua autorização.");
         List<String> meus = new ArrayList<>();
         for (String pacote : Mexer.liberados(this)) meus.add(nomeDoPacote(pacote));
         if (meus.isEmpty() && aparelho.achar("YouTube") != null) meus.add("YouTube");
@@ -520,6 +558,8 @@ public final class TelaAssistente extends Activity {
                 .grupo("Autorizações")
                 .botao("Pedidos do PC", this::autorizarPc)
                 .botao("Apps que eu uso", () -> liberar(Pedido.liberar("", -1)))
+                .grupo("Voz")
+                .botao("Voz das respostas", this::vozDasRespostas)
                 .botao(VigiaVoz.ligada(this) ? "Chamar por voz: ligado" : "Chamar por voz", this::chamarPorVoz)
                 .principal("Ajustes", this::ajustes)
                 .abrir();
@@ -533,8 +573,10 @@ public final class TelaAssistente extends Activity {
     }
 
     private void digitado() {
-        porVoz = false;
-        voz.stop();
+        porVoz = ouvido.ligado() && !soResposta;
+        // Antes de calar: o fim da fala abriria o microfone para o "sim".
+        simFalado = false;
+        voz.calar();
         enviar();
     }
 
@@ -555,7 +597,16 @@ public final class TelaAssistente extends Activity {
     /** Com anotar falso, a frase veio do celular bloqueado e pode ser de outra pessoa. */
     private void atender(String t, boolean falado, boolean anotar) {
         fecharCartao();
+        String ler = paraLer;
         linha("Você", t);
+        if (ler != null && pedeLeitura(t)) {
+            ler(ler);
+            return;
+        }
+        if (anexo == null && pedeLeitura(t)) {
+            quantum("Não há nada para eu ler agora.");
+            return;
+        }
         if (falado && encerra(t)) {
             ouvido.desligar("Parei de ouvir.");
             return;
@@ -564,6 +615,9 @@ public final class TelaAssistente extends Activity {
             quantum("De nada.");
             return;
         }
+        // O texto da tela ou de outro app espera uma pergunta: aí a frase é uma só.
+        Varios.Lista varios = anexo == null ? Varios.entender(t) : null;
+        if (varios != null && variasTarefas(varios)) return;
         Pedido p = Interprete.entender(t);
         if (falado && anotar) Pedidos.anotar(this, p, t);
         direto = falado && p.tipo == Pedido.Tipo.PERGUNTA && (!Interprete.pareceAcao(t) || paraIa != null && pedeIa(t));
@@ -595,7 +649,135 @@ public final class TelaAssistente extends Activity {
             else {
                 propor(a.descricao, () -> quantum(aparelho.executar(p, a)));
                 verbo(verboDe(p));
+                aceitarSim(List.of(p));
             }
+        }
+    }
+
+    /** Mostra todas as tarefas num cartão só. Falso se, olhando melhor, a frase é um pedido só. */
+    private boolean variasTarefas(Varios.Lista l) {
+        if (l.motivo != null) {
+            quantum(l.motivo + " Não fiz nada. Peça de novo, separado.");
+            return true;
+        }
+        StringBuilder s = new StringBuilder("Fazer tudo isto agora, uma tarefa depois da outra, com uma autorização só:\n");
+        List<Runnable> tarefas = new ArrayList<>();
+        List<String> feito = new ArrayList<>();
+        boolean avisa = false, pessoal = false, soLer = true;
+        for (Pedido p : l.tarefas) {
+            String diz;
+            Runnable faz;
+            soLer &= Varios.leitura(p);
+            if (Varios.leitura(p)) {
+                diz = p.tipo == Pedido.Tipo.HORA ? "Dizer a hora" : p.tipo == Pedido.Tipo.CONTA ? "Dizer o resultado da conta" : p.tipo == Pedido.Tipo.BATERIA ? "Dizer a bateria" : "Dizer o espaço livre";
+                faz = () -> feito.add(aparelho.ler(p));
+            } else if (p.tipo == Pedido.Tipo.LEMBRAR) {
+                long quando = Lembretes.quando(p, java.time.ZonedDateTime.now());
+                if (quando < 0) {
+                    quantum("A hora do lembrete já passou hoje. Não fiz nada. Diga outra hora ou \"amanhã\".");
+                    return true;
+                }
+                avisa = true;
+                diz = "Criar um lembrete para " + Lembretes.dia(quando) + ": " + p.texto;
+                faz = () -> feito.add(quando <= System.currentTimeMillis() ? "A hora do lembrete passou enquanto o cartão estava aberto. Não criei."
+                        : Lembretes.criar(this, quando, p.texto) ? "Lembrete criado para " + Lembretes.dia(quando) + "." : "Não consegui criar o lembrete. O limite é de " + Lembretes.MAX + ".");
+            } else if (p.tipo == Pedido.Tipo.GUARDAR) {
+                String motivo = Privacidade.motivoParaNaoGuardar(p.texto);
+                if (motivo != null) {
+                    quantum("Não guardo isso: " + motivo + ". Não fiz nada.");
+                    return true;
+                }
+                pessoal = true;
+                diz = "Guardar na memória, só neste celular: " + p.texto;
+                faz = () -> feito.add(Memoria.guardar(this, p.texto) ? "Guardado." : "Não consegui guardar na memória. O limite é de " + Memoria.MAX + " anotações.");
+            } else {
+                Aparelho.Acao a = aparelho.preparar(p);
+                if (a == null) {
+                    if (Varios.podeSerUmSo(l.tarefas)) return false;
+                    quantum("Não achei um app com o nome \"" + p.texto + "\". Não fiz nada.");
+                    return true;
+                }
+                diz = a.descricao;
+                faz = () -> feito.add(p.tipo == Pedido.Tipo.ALARME || p.tipo == Pedido.Tipo.TIMER ? aparelho.pedirAoRelogio(p, a) : aparelho.executar(p, a));
+            }
+            s.append("\n").append(tarefas.size() + 1).append(". ").append(diz.replaceAll("\\s*\n+\\s*", " "));
+            tarefas.add(faz);
+        }
+        Runnable tudo = () -> {
+            for (Runnable r : tarefas) r.run();
+            quantum(String.join("\n", feito));
+            // A última tarefa pode ter aberto outra tela: o resultado termina de ser falado mesmo assim.
+            falaAteOFim = true;
+        };
+        // Dizer a hora e a bateria nunca pediu autorização.
+        if (soLer) {
+            for (Runnable r : tarefas) r.run();
+            quantum(String.join("\n", feito));
+            return true;
+        }
+        boolean precisaAvisar = avisa;
+        Runnable vai = () -> { if (precisaAvisar) comAvisos(tudo); else tudo.run(); };
+        if (pessoal) proporSemFalar(s.toString(), vai);
+        else propor(s.toString(), vai);
+        verbo("Fazer tudo");
+        aceitarSim(l.tarefas);
+        return true;
+    }
+
+    /** Lanterna, volume, música, alarme, timer, lembrete e abrir app: o que ele escolheu poder confirmar falando. */
+    private static boolean simples(Pedido p) {
+        switch (p.tipo) {
+            case LANTERNA: case VOLUME: case MUSICA: case TOCAR: case ALARME: case TIMER: case LEMBRAR: case ABRIR_APP: return true;
+            default: return Varios.leitura(p);
+        }
+    }
+
+    private static final String DIGA = "Diga sim, ou toque no botão.";
+
+    /** Depois do cartão pronto: se tudo nele é simples e foi pedido por voz, com o celular desbloqueado, ouve um "sim". */
+    private void aceitarSim(List<Pedido> tarefas) {
+        for (Pedido p : tarefas) if (!simples(p)) return;
+        // Só com o cartão inteiro lido e o microfone liberado: ele precisa ouvir tudo o que está confirmando.
+        if (!VigiaVoz.temMicrofone(this) || !Ouvido.existe(this) || !Fala.cabe(cartaoTexto.getText() + "\n" + DIGA)) return;
+        if (!porVoz || confirmar == null || getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()) return;
+        simFalado = true;
+        naoEntendi = 0;
+        dizer(cartaoTexto.getText() + "\n" + DIGA);
+        ouvirSim();
+    }
+
+    /** Num pedido chamado pela palavra, o microfone já fechou: abre só para a resposta, depois de terminar de falar. */
+    private void ouvirSim() {
+        if (simFalado && visivel && !voz.falando() && !ouvido.ligado() && VigiaVoz.temMicrofone(this)) {
+            conversar(true);
+            soResposta = ouvido.ligado();
+        }
+    }
+
+    /** Só uma resposta curta e inteira vale. Frase comprida com um "sim" no meio pode ser conversa com outra pessoa. */
+    static int simOuNao(String t) {
+        // "Pode?" é pergunta.
+        if (t.trim().endsWith("?")) return 0;
+        String n = Interprete.normalizar(t).replaceAll("^quantum | quantum$", "");
+        if (n.matches("(?:sim|pode|pode sim|sim pode|pode fazer|sim pode fazer|confirmo|eu confirmo|sim por favor)")) return 1;
+        return n.matches("(?:nao|agora nao|cancel[ae]r?|deixa|deixa pra la|para|pare)(?: .*)?") ? -1 : 0;
+    }
+
+    private void responderCartao(String t) {
+        int r = simOuNao(t);
+        if (r > 0 && !getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()) {
+            Runnable faz = confirmar;
+            fecharCartao();
+            linha("Você", t);
+            faz.run();
+        } else if (r < 0) findViewById(R.id.cancelar).performClick();
+        else if (++naoEntendi < 2) {
+            dizer("Não entendi. Diga sim ou não, ou toque no botão.");
+            ouvirSim();
+        } else {
+            simFalado = false;
+            dizer("Fico esperando o seu toque.");
+            ouvido.conferir();
         }
     }
 
@@ -630,11 +812,11 @@ public final class TelaAssistente extends Activity {
 
     private boolean mostrarNotas(String assunto, String pergunta) {
         List<Memoria.Nota> l = Memoria.sobre(this, assunto);
-        // Só na tela: o que ele guardou não é lido em voz alta, porque pode haver gente por perto.
+        // O que ele guardou é pessoal: só é lido em voz alta se ele quiser.
         if (l.isEmpty()) return false;
         boolean ia = ponte.endereco() != null;
         paraIa = ia ? pergunta : null;
-        linha("QUANTUM", "Você me mandou guardar:\n" + Memoria.lista(l) + (ia ? "\n\nSe não era isso, pergunte à IA." : ""));
+        pessoal("Você me mandou guardar:\n" + Memoria.lista(l) + (ia ? "\n\nSe não era isso, pergunte à IA." : ""));
         if (ia) dicas("Perguntar à IA", (Runnable) () -> proporPergunta(pergunta, null));
         return true;
     }
@@ -668,7 +850,7 @@ public final class TelaAssistente extends Activity {
             quantum("Ainda não guardei nada sobre você.");
             dicas("Guardar algo", nova);
         } else {
-            linha("QUANTUM", "Você me mandou guardar:\n" + Memoria.lista(l));
+            pessoal("Você me mandou guardar:\n" + Memoria.lista(l));
             dicas("Guardar algo", nova, "Esquecer algo", (Runnable) this::esquecerQual);
         }
     }
@@ -701,6 +883,7 @@ public final class TelaAssistente extends Activity {
             else quantum("Não consegui criar. O limite é de " + Lembretes.MAX + " lembretes: apague algum e tente de novo.");
         }));
         verbo("Lembrar");
+        aceitarSim(List.of(p));
     }
 
     /** Sem poder avisar, um lembrete não serve: pede a permissão antes de criar. */
@@ -745,7 +928,7 @@ public final class TelaAssistente extends Activity {
             quantum("Nenhum lembrete marcado.");
             dicas("Criar lembrete", (Runnable) this::novoLembrete);
         } else {
-            linha("QUANTUM", linhasDe(l));
+            pessoal(linhasDe(l));
             dicas("Criar lembrete", (Runnable) this::novoLembrete, "Apagar um", (Runnable) this::apagarQual);
         }
     }
@@ -768,7 +951,7 @@ public final class TelaAssistente extends Activity {
 
     private void agenda(Pedido p) {
         if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
-            propor("O Android vai perguntar se o QUANTUM pode ver a sua agenda. Eu só olho quando você pedir, mostro só na tela, e não gravo nem envio nada dela.",
+            propor("O Android vai perguntar se o QUANTUM pode ver a sua agenda. Eu só olho quando você pedir, só leio em voz alta se você quiser, e não gravo nem envio nada dela.",
                     () -> pedirPermissao(android.Manifest.permission.READ_CALENDAR, () -> mostrarAgenda(p), "Sem essa permissão não vejo a agenda. Para liberar depois: Configurações, Apps, QUANTUM, Permissões."));
             verbo("Continuar");
         } else mostrarAgenda(p);
@@ -803,26 +986,27 @@ public final class TelaAssistente extends Activity {
         }
         if (!Mao.ligado()) {
             proporSemFalar("Para tocar e digitar em outros apps, você precisa ligar o acesso do QUANTUM na Acessibilidade do Android. É uma vez só.\n\n"
-                    + "O risco: é um acesso forte, o mesmo que golpes usam, porque permite ver e tocar em qualquer tela. O QUANTUM só o usa durante uma tarefa sua, nos apps da sua lista e com seu Fazer em cada passo. Se algum app de banco reclamar, desligue em Mais, Ajustes.\n\n"
+                    + "O risco: é um acesso forte, o mesmo que golpes usam, porque permite ver e tocar em qualquer tela. O QUANTUM só o usa durante uma tarefa sua, nos apps da sua lista e depois da sua autorização. Se algum app de banco reclamar, desligue em Mais, Ajustes.\n\n"
                     + "Na próxima tela, toque em QUANTUM e ligue. Se aparecer configuração restrita: Configurações, Apps, QUANTUM, ⋮, Permitir configurações restritas. Se o Play Protect avisar, não o desligue: me conte.",
                     () -> abrirOuAvisar(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
             verbo("Abrir");
             dizer("Falta ligar o acesso. Leia o cartão.");
             return;
         }
-        StringBuilder s = new StringBuilder("Abrir o " + app.nome + " e, lá, pedir seu toque antes de cada passo:\n");
+        boolean umaVez = !Mexer.cadaPasso(this);
+        StringBuilder s = new StringBuilder("Abrir o " + app.nome + (umaVez ? " e, com esta autorização só, fazer lá:\n" : " e, lá, pedir seu toque antes de cada passo:\n"));
         for (int i = 0; i < passos.size(); i++) s.append("\n").append(i + 1).append(". ").append(passos.get(i));
         for (Mexer.Passo x : passos) {
             if (x.verbo != Mexer.Verbo.DIGITAR || x.alvo.isEmpty()) continue;
-            s.append("\n\nSe esse campo estiver escondido, toco antes no botão que o abre, com mais um Fazer.");
+            s.append("\n\nSe esse campo estiver escondido, toco antes no botão que o abre.");
             break;
         }
-        proporSemFalar(s + "\n\nO botão Parar fica à vista o tempo todo.", () -> {
-            if (!Mao.comecar(app.pacote, app.nome, passos)) {
+        proporSemFalar(s + (umaVez ? "\n\nSigo sozinho só na pesquisa, nas abas e nos itens de lista com o mesmo nome. O resto, como enviar, publicar, apagar, ligar e escrever numa conversa, ainda espera o seu toque lá." : "") + "\n\nO botão Parar fica à vista o tempo todo.", () -> {
+            if (!Mao.comecar(app.pacote, app.nome, passos, umaVez)) {
                 quantum("O acesso caiu ou o app saiu da lista. Nada foi feito. Peça de novo.");
                 return;
             }
-            quantum("Abrindo o " + app.nome + ". Confira cada passo no cartão que aparece lá.");
+            quantum("Abrindo o " + app.nome + ". " + (umaVez ? "Faço os passos e aviso se precisar do seu toque." : "Confira cada passo no cartão que aparece lá."));
             abrirOuAvisar(app.abrir);
         });
         verbo("Começar");
@@ -830,7 +1014,7 @@ public final class TelaAssistente extends Activity {
     }
 
     private void proporLiberar(Aparelho.App app, Runnable depois) {
-        propor("Liberar o " + app.nome + " para o QUANTUM tocar e digitar nele?\n(" + app.pacote + ")\n\nCada passo ainda vai pedir seu Fazer. A lista fica só neste celular. Para tirar depois: Mais, Apps que eu uso.", () -> {
+        propor("Liberar o " + app.nome + " para o QUANTUM tocar e digitar nele?\n(" + app.pacote + ")\n\nCada pedido ainda vai pedir a sua autorização, e o que não tem volta, também o seu toque na hora. A lista fica só neste celular. Para tirar depois: Mais, Apps que eu uso.", () -> {
             if (!Mexer.liberar(this, app.pacote, true)) quantum("Não consegui guardar a lista. Tente de novo.");
             else {
                 quantum("O " + app.nome + " está liberado.");
@@ -846,9 +1030,13 @@ public final class TelaAssistente extends Activity {
         if (p.a < 0) {
             StringBuilder s = new StringBuilder();
             for (String pacote : Mexer.liberados(this)) s.append("\n• ").append(nomeDoPacote(pacote));
-            quantum(s.length() == 0 ? "Ainda não posso mexer em nenhum app." : "Só mexo nestes, com seu toque em cada passo:" + s);
+            quantum(s.length() == 0 ? "Ainda não posso mexer em nenhum app." : "Só mexo nestes, " + (Mexer.cadaPasso(this) ? "com seu toque em cada passo:" : "com uma autorização por pedido:") + s);
             if (s.length() == 0) dicas("Liberar um app", (Runnable) this::escolherApp);
-            else dicas("Liberar um app", (Runnable) this::escolherApp, "Tirar um app", (Runnable) this::tirarApp);
+            else dicas("Liberar um app", (Runnable) this::escolherApp, "Tirar um app", (Runnable) this::tirarApp,
+                    Mexer.cadaPasso(this) ? "Autorizar uma vez só" : "Pedir em cada passo", (Runnable) () -> {
+                        boolean cada = !Mexer.cadaPasso(this);
+                        quantum(!Mexer.pedirCadaPasso(this, cada) ? "Não consegui mudar. Tente de novo." : cada ? "Certo. Peço seu toque em cada passo." : "Certo. Uma autorização vale para o pedido todo, menos para o que não tem volta.");
+                    });
             return;
         }
         Aparelho.App app = aparelho.achar(p.quem);
@@ -896,8 +1084,8 @@ public final class TelaAssistente extends Activity {
                     : t == null ? " não consegui ler agora." : t.isEmpty() ? " nada marcado." : t.substring(t.indexOf('\n'));
             principal.post(() -> {
                 if (isDestroyed() || minha != geracao) return;
-                // Só na tela, sem voz: pode haver gente por perto.
-                linha("QUANTUM", "Seu dia\n\nAgenda de hoje:" + agenda + "\n\nLembretes de hoje:" + (deHoje.isEmpty() ? " nenhum." : "\n" + linhasDe(deHoje))
+                // Pessoal: só é lido em voz alta se ele quiser.
+                pessoal("Seu dia\n\nAgenda de hoje:" + agenda + "\n\nLembretes de hoje:" + (deHoje.isEmpty() ? " nenhum." : "\n" + linhasDe(deHoje))
                         + "\n\nNotificações abertas: " + avisos);
                 Runnable ver = () -> cumprir(Pedido.de(Pedido.Tipo.AVISOS_VER));
                 Runnable semana = () -> agenda(Pedido.de(Pedido.Tipo.AGENDA_VER, 0, podeAgenda ? 7 : 1));
@@ -915,8 +1103,8 @@ public final class TelaAssistente extends Activity {
                 if (isDestroyed() || minha != geracao) return;
                 if (t == null) quantum("Não consegui ler a agenda agora.");
                 else if (t.isEmpty()) quantum("Nada na agenda " + (p.b > 1 ? "nos próximos 7 dias." : p.a == 0 ? "hoje." : p.a == 1 ? "amanhã." : "depois de amanhã."));
-                // Só na tela: compromissos não são lidos em voz alta, porque pode haver gente por perto.
-                else linha("QUANTUM", t);
+                // Pessoal: só é lido em voz alta se ele quiser.
+                else pessoal(t);
                 if (t != null) dicas("Criar lembrete", (Runnable) this::novoLembrete);
             });
         });
@@ -1001,8 +1189,8 @@ public final class TelaAssistente extends Activity {
                 break;
             }
             default:
-                // Só na tela: não é lido em voz alta, porque pode haver gente por perto.
-                linha("QUANTUM", lista);
+                // Pessoal: só é lido em voz alta se ele quiser.
+                pessoal(lista);
                 dicas("Resumir", (Runnable) () -> avisos(Pedido.de(Pedido.Tipo.AVISOS_RESUMIR, p.texto)), "Responder", (Runnable) this::responderQual,
                         "Limpar", (Runnable) () -> avisos(Pedido.de(Pedido.Tipo.AVISOS_LIMPAR, p.texto)));
         }
@@ -1014,7 +1202,7 @@ public final class TelaAssistente extends Activity {
             return;
         }
         if (achadas.size() > 1) {
-            linha("QUANTUM", antes + "Achei mais de uma conversa com esse nome. Diga o nome inteiro e o app, ou responda no próprio app:\n\n" + Aviso.todas(achadas));
+            pessoal(antes + "Achei mais de uma conversa com esse nome. Diga o nome inteiro e o app, ou responda no próprio app:\n\n" + Aviso.todas(achadas));
             return;
         }
         Aviso a = achadas.get(0);
@@ -1124,25 +1312,32 @@ public final class TelaAssistente extends Activity {
                     conversa.guardar(t, texto);
                     if (anexo == junto) anexo = null;
                 }
-                // Resposta sobre a tela não é falada: pode haver gente por perto.
+                // Resposta sobre a tela é pessoal: só é lida em voz alta se ele quiser.
                 if (junto != null) sensivel = true;
                 CharSequence mostrado = certo ? TextoRico.montar(texto) : texto;
                 if (!sensivel) quantum(mostrado);
-                else linha("QUANTUM", mostrado);
+                else pessoal(mostrado);
             });
         });
     }
 
+    /** A voz não autoriza: ele precisa saber que falta o toque. */
+    private static final String TOQUE = "Para confirmar, toque no botão.";
+
     private void propor(String descricao, Runnable r) {
         proporSemFalar(descricao, r);
-        dizer(descricao);
+        dizer(descricao + "\n" + TOQUE);
     }
 
     private void proporSemFalar(String descricao, Runnable r) {
+        paraLer = null;
         dicas();
         verbo("Pode fazer");
         cartaoTexto.setText(descricao);
         confirmar = r;
+        // O "sim" falado só vale para o cartão que o aceitou, nunca para outro que tomou o lugar.
+        simFalado = false;
+        if (soResposta) ouvido.desligar(null);
         ouvido.conferir();
         liberaEm = atalhoEm + TOQUE_DUPLO_MS;
         // Texto longo rola dentro do cartão, sem empurrar os botões para fora da tela.
@@ -1150,10 +1345,13 @@ public final class TelaAssistente extends Activity {
                 ? getResources().getDisplayMetrics().heightPixels / 3 : LinearLayout.LayoutParams.WRAP_CONTENT;
         cartao.setVisibility(View.VISIBLE);
         cartao.requestLayout();
+        dizer("Confira no cartão. " + TOQUE);
     }
 
     private void fecharCartao() {
         confirmar = null;
+        simFalado = false;
+        if (soResposta) ouvido.desligar(null);
         trocar = null;
         aoCancelar = null;
         cartao.setVisibility(View.GONE);
@@ -1165,6 +1363,7 @@ public final class TelaAssistente extends Activity {
     }
 
     private TextView linha(String quem, CharSequence t) {
+        paraLer = null;
         dicas();
         TextView v = new TextView(this);
         boolean minha = quem.equals("Você");
@@ -1187,7 +1386,20 @@ public final class TelaAssistente extends Activity {
 
     /** Lê em voz alta só quando o pedido foi falado. */
     private void dizer(String t) {
-        if (porVoz && vozPronta && visivel) voz.speak(t, TextToSpeech.QUEUE_FLUSH, null, "resposta");
+        falaAteOFim = false;
+        if (porVoz && !fora && Fala.modo(this) != Fala.NADA) voz.dizer(t);
+    }
+
+    /** Agenda, memória, notificações e parecidos: pode haver gente por perto. Só fala sozinho se ele escolheu "Tudo". */
+    private void pessoal(CharSequence t) {
+        linha("QUANTUM", t);
+        paraLer = t.toString();
+        dicas();
+        dizer(Fala.modo(this) == Fala.TUDO ? paraLer : ouvido.ligado() ? "Está na tela. Se quiser ouvir, diga: leia." : "Está na tela. Para ouvir, toque em Ouvir, ou me chame e diga: leia.");
+    }
+
+    private static boolean pedeLeitura(String t) {
+        return Interprete.semCortesia(t).matches("(?:leia|ler|le|fala|fale)(?: (?:isso|tudo|para mim|pra mim|em voz alta|a resposta))*");
     }
 
     @Override
@@ -1198,7 +1410,12 @@ public final class TelaAssistente extends Activity {
 
     /** Liga ou desliga a conversa por voz. Sem a permissão, o cartão explica antes de o Android perguntar. */
     private void alternarConversa() {
-        if (voz != null) voz.stop();
+        if (voz.falando() && !ouvido.ligado()) {
+            simFalado = false;
+            voz.calar();
+            return;
+        }
+        voz.calar();
         if (ouvido.ligado()) {
             ouvido.desligar("Parei de ouvir.");
             return;
@@ -1211,9 +1428,9 @@ public final class TelaAssistente extends Activity {
             conversar();
             return;
         }
-        proporSemFalar("Ligar a conversa por voz. O Android vai pedir o microfone.\n\nEu ouço só com esta tela aberta e \"Ouvindo\" aparecendo, e respondo por escrito. "
+        proporSemFalar("Ligar a conversa por voz. O Android vai pedir o microfone.\n\nEu ouço só com esta tela aberta e \"Ouvindo\" aparecendo, e respondo em voz alta. O que é pessoal, como agenda e notificações, fica só na tela até você pedir; mude em Mais, Voz das respostas. "
                 + "Toque em Parar ou diga \"parar\" para desligar. Depois de 2 minutos em silêncio ou em pausa, desligo sozinho.\n\n"
-                + "Suas perguntas vão direto para a IA, com as últimas trocas da conversa e sem este cartão. Isso vale para qualquer pessoa que falar por perto. Recados, ligações e outras ações continuam pedindo seu toque.\n\n"
+                + "Suas perguntas vão direto para a IA, com as últimas trocas da conversa e sem este cartão. Isso vale para qualquer pessoa que falar por perto. Lanterna, volume, música, alarme, timer, lembrete e abrir app também aceitam o seu \"sim\" falado. Recados, ligações e outras ações continuam pedindo seu toque.\n\n"
                 + "Quem transforma a voz em texto é o celular ou o serviço de voz dele (em geral, do Google), e nesse caso o som pode sair do celular. Eu não gravo o som. Guardo só neste celular o texto de perguntas e pedidos simples, para treinar a TEIA; veja ou apague em Mais, Ajustes.",
                 () -> pedirPermissao(android.Manifest.permission.RECORD_AUDIO, this::conversar, "Sem o microfone, a conversa por voz não funciona. Para liberar depois: Configurações, Apps, QUANTUM, Permissões."));
         verbo("Ligar a conversa");
@@ -1228,10 +1445,15 @@ public final class TelaAssistente extends Activity {
             android.widget.Toast.makeText(this, "Termine o que está aberto e me chame de novo.", android.widget.Toast.LENGTH_LONG).show();
             return;
         }
-        porVoz = false;
+        // Só fala depois de ouvir um pedido: um chamado por engano não faz barulho.
+        porVoz = t != null;
         if (t != null) atender(t, true, false);
         else if (VigiaVoz.temMicrofone(this) && !ouvido.ligado()) {
+            // Ele pode ter chamado para dizer "leia".
+            String ler = paraLer;
             linha("QUANTUM", "Oi! O que você precisa?");
+            paraLer = ler;
+            dicas();
             conversar(true);
         }
     }
@@ -1249,7 +1471,7 @@ public final class TelaAssistente extends Activity {
         f.texto((!ligada ? "" : VigiaVoz.problema.isEmpty() ? "Está ligado. " : "Está ligado, mas " + VigiaVoz.problema + " ") + "Diga \"" + Palavra.CHAMADO + "\" com o app fechado e eu abro ouvindo o seu pedido.\n\n"
                 + "Para isso, o microfone fica ligado, com o ponto verde e um aviso fixo com o botão Parar de ouvir. A palavra é reconhecida só neste celular, e o som não é gravado nem enviado. "
                 + "O pedido que vem depois é ouvido como na conversa por voz: em geral, pelo serviço de voz do Google. Ouço um pedido por chamado. Pergunta vai direto para a IA, de quem quer que fale, e o texto de pedidos simples fica guardado neste celular para treinar a TEIA, menos com ele bloqueado.\n\n"
-                + "A palavra não autoriza nada. Com o celular bloqueado, respondo só hora, bateria, contas e perguntas.");
+                + "A palavra não autoriza nada. Com o celular bloqueado, respondo só hora, bateria, contas e perguntas, em voz alta.");
         f.grupo("Quando ouvir");
         f.opcao((ligada && !economica ? "✓ " : "") + "Sempre, até com a tela apagada. Gasta mais bateria", () -> ligarVoz(false));
         f.opcao((ligada && economica ? "✓ " : "") + "Só com a tela ligada ou carregando. Gasta menos", () -> ligarVoz(true));
@@ -1267,6 +1489,17 @@ public final class TelaAssistente extends Activity {
         });
         f.abrir();
     }
+
+    private void vozDasRespostas() {
+        int modo = Fala.modo(this);
+        Folha f = folha("Voz das respostas").texto((voz.semVoz() ? SEM_VOZ + "\n\n" : "") + "Quando você fala comigo, eu respondo em voz alta. A voz é feita neste celular. O volume é o de mídia.");
+        f.opcao((modo == Fala.TUDO ? "✓ " : "") + "Tudo, até agenda, memória e notificações", () -> escolherVoz(Fala.TUDO, "Leio tudo em voz alta. Quem estiver por perto também ouve."));
+        f.opcao((modo == Fala.MENOS_O_PESSOAL ? "✓ " : "") + "Tudo, menos o pessoal. Diga \"leia\" se quiser ouvir", () -> escolherVoz(Fala.MENOS_O_PESSOAL, "O que é pessoal fica na tela até você dizer: leia."));
+        f.opcao((modo == Fala.NADA ? "✓ " : "") + "Nada. Só na tela", () -> escolherVoz(Fala.NADA, "Respondo só na tela."));
+        f.abrir();
+    }
+
+    private void escolherVoz(int modo, String dito) { quantum(Fala.escolher(this, modo) ? dito : "Não consegui guardar a escolha. Tente de novo."); }
 
     private void ligarVoz(boolean economica) {
         if (!VigiaVoz.assistente(this)) {
@@ -1294,7 +1527,7 @@ public final class TelaAssistente extends Activity {
     }
 
     private void falar() {
-        if (voz != null) voz.stop();
+        voz.calar();
         try {
             // Quem ouve é o serviço de voz do celular. Por isso o QUANTUM não precisa da permissão de microfone.
             startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -1635,6 +1868,7 @@ public final class TelaAssistente extends Activity {
     protected void onStart() {
         super.onStart();
         visivel = true;
+        fora = false;
         esperandoRetorno = false;
         emUso = true;
         Atualizador.aoResponder = this::respostaDaTroca;
@@ -1654,6 +1888,7 @@ public final class TelaAssistente extends Activity {
         if (feito != null) linha("QUANTUM", feito);
         Lembretes.religar(this);
         mostrarPerdidos();
+        ouvirSim();
     }
 
     @Override
@@ -1672,10 +1907,14 @@ public final class TelaAssistente extends Activity {
     protected void onStop() {
         super.onStop();
         visivel = false;
+        fora = true;
         ouvido.desligar(null);
         emUso = false;
         Atualizador.aoResponder = null;
-        if (voz != null) voz.stop();
+        if (!falaAteOFim) voz.calar();
+        falaAteOFim = false;
+        porVoz = false;
+        simFalado = false;
         instalarSePronto();
     }
 
@@ -1685,7 +1924,7 @@ public final class TelaAssistente extends Activity {
         ouvido.desligar(null);
         aparelho.soltarChrome();
         fundo.shutdownNow();
-        voz.shutdown();
+        voz.desligar();
         super.onDestroy();
     }
 }

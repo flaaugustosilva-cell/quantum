@@ -25,10 +25,12 @@ public final class TelaVoz extends Activity {
 
     private final ExecutorService fundo = Executors.newSingleThreadExecutor();
     private Ouvido ouvido;
+    private Fala voz;
     private TextView titulo;
     private TextView texto;
     private Button principal;
     private boolean visivel;
+    private boolean saiu;
     /** Uma troca de versão não pode fechar a tela no meio. */
     static volatile boolean emUso;
     /** Dito com o celular bloqueado; só sai daqui depois do desbloqueio. */
@@ -43,8 +45,13 @@ public final class TelaVoz extends Activity {
         setTurnScreenOn(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         montar();
+        voz = new Fala(this, () -> {
+            ouvido.conferir();
+            // O tempo de fechar conta depois da fala.
+            if (!voz.falando()) fecharDepois();
+        });
         ouvido = new Ouvido(this, new Ouvido.Dono() {
-            @Override public boolean podeOuvir() { return visivel && !ocupado && hasWindowFocus(); }
+            @Override public boolean podeOuvir() { return visivel && !voz.falando() && !ocupado && hasWindowFocus(); }
             @Override public void estado(String t) { titulo.setText(t); }
             @Override public void ouviu(String t) { atender(t); }
             @Override public void desligou(String motivo) { if (motivo != null) mostrar("Parei de ouvir", motivo.contains("Permissões") ? motivo : "", false); }
@@ -58,6 +65,7 @@ public final class TelaVoz extends Activity {
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         if (!VigiaVoz.pegarChamado() || ocupado) return;
+        voz.calar();
         mostrar("Um instante…", "", false);
         guardado = null;
         ouvido.ligar(true);
@@ -102,9 +110,21 @@ public final class TelaVoz extends Activity {
         titulo.setText(t);
         texto.setText(resto);
         principal.setVisibility(desbloquear ? Button.VISIBLE : Button.GONE);
+        fecharDepois();
+    }
+
+    private void fecharDepois() {
         texto.removeCallbacks(fechar);
         texto.postDelayed(fechar, FECHA_MS);
     }
+
+    private void responder(String pedido, String resposta) {
+        mostrar(pedido, resposta, false);
+        dizer(resposta);
+    }
+
+    /** Bloqueado e no silencioso, um chamado por engano não faz barulho. */
+    private void dizer(String t) { if (!saiu && Fala.modo(this) != Fala.NADA && getSystemService(android.media.AudioManager.class).getRingerMode() != android.media.AudioManager.RINGER_MODE_SILENT) voz.dizer(t); }
 
     /** Pode ser respondido a qualquer pessoa que esteja por perto. */
     static boolean aberto(android.content.Context c, Pedido p, String t) {
@@ -136,12 +156,13 @@ public final class TelaVoz extends Activity {
                 return;
             }
             mostrar("Desbloqueie para eu continuar", "Você disse: " + t, true);
+            dizer("Desbloqueie o celular para eu continuar.");
             return;
         }
         // Não entra no arquivo de pedidos do Flavio: bloqueado, pode ser outra pessoa falando.
         if (p.tipo != Pedido.Tipo.PERGUNTA) {
             ocupado = false;
-            mostrar(t, new Aparelho(this).ler(p), false);
+            responder(t, new Aparelho(this).ler(p));
             return;
         }
         mostrar(t, "Pensando…", false);
@@ -155,12 +176,12 @@ public final class TelaVoz extends Activity {
             String resposta = r;
             runOnUiThread(() -> {
                 ocupado = false;
-                if (!isDestroyed()) mostrar(t, TextoRico.montar(resposta).toString(), false);
+                if (!isDestroyed()) responder(t, TextoRico.montar(resposta).toString());
             });
         });
     }
 
-    private void fecharSozinha() { if (!ocupado && !ouvido.ligado()) finish(); }
+    private void fecharSozinha() { if (!ocupado && !ouvido.ligado() && !voz.falando()) finish(); }
 
     private boolean bloqueado() { return getSystemService(KeyguardManager.class).isKeyguardLocked(); }
 
@@ -190,6 +211,7 @@ public final class TelaVoz extends Activity {
     protected void onStart() {
         super.onStart();
         visivel = true;
+        saiu = false;
         emUso = true;
     }
 
@@ -203,6 +225,8 @@ public final class TelaVoz extends Activity {
     protected void onStop() {
         super.onStop();
         visivel = false;
+        saiu = true;
+        voz.calar();
         emUso = false;
         // Solta o microfone já, sem encerrar: o Android para e volta esta tela ao acender. Sem voltar logo, o Ouvido desliga e ela se fecha.
         ouvido.conferir();
@@ -212,6 +236,7 @@ public final class TelaVoz extends Activity {
     protected void onDestroy() {
         ouvido.desligar(null);
         fundo.shutdownNow();
+        voz.desligar();
         super.onDestroy();
     }
 }

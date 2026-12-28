@@ -292,15 +292,17 @@ class TestConferidorDoWindows(unittest.TestCase):
 
 
 class TestCiSemRepeticao(unittest.TestCase):
-    def test_todo_pr_e_a_main_rodam_uma_vez_e_nada_e_filtrado(self):
+    def test_todo_pr_e_a_main_rodam_uma_vez_com_todas_as_conferencias(self):
         raiz = Path(__file__).resolve().parents[1]
         texto = (raiz / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         gatilhos = texto[texto.index("\non:\n"):texto.index("\npermissions:")]
         # `pull_request` sem filtro: vale para PR contra qualquer ramo, também os empilhados e os rascunhos.
         self.assertEqual(gatilhos.strip(), "on:\n  push:\n    branches: [main]\n  pull_request:\n  workflow_dispatch:")
         for conferencia in ("unittest discover -s tests -t .", "testes_minimos", "espelho_universidade.py conferir",
-                            "verificar_vazamento.py", "npx playwright install", "npm test"):
+                            "verificar_vazamento.py", "npx playwright install", "git diff --exit-code"):
             self.assertIn(conferencia, texto)
+        self.assertEqual(texto.count("npm test"), 2)  # App e ponte
+        self.assertNotIn("continue-on-error", texto)
 
 
 if __name__ == "__main__":

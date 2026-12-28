@@ -12,7 +12,7 @@ Conferido no Git em 27/12/2026. main `431d050`. PRs abertos e fora da main: 43 `
 
 **CI falhou: a cota grátis de dezembro acabou, não é o código.** Nas execuções 52184018267 e 52183995192 (005) e 52190096119 e 52190210889 (006), o GitHub não iniciou o trabalho. A mensagem dele junta "pagamento recusado" e "limite de gasto". Na página de cobrança, vista só para leitura em 27/12/2026: US$ 12 usados de US$ 12 grátis, limite extra em US$ 0, nenhum pagamento devido ou feito. A cota volta por volta de 01/01/2027. Não é preciso pagar, e o limite deve ficar em US$ 0. Nenhum teste chegou a rodar. A conferência local completa não substitui o CI e não o declara verde.
 
-**CI em dobro, corrigido com o sim do Flavio.** Num ramo com PR aberto, cada envio rodava os mesmos testes duas vezes (`push` e `pull_request`). Agora `ci.yml` roda em todo PR e na `main`. Nenhum teste saiu. Perda aceita: ramo sem PR só roda por "Run workflow".
+**CI em dobro, corrigido com o sim do Flavio.** Num ramo com PR aberto, cada envio rodava os mesmos testes duas vezes (`push` e `pull_request`). Agora `ci.yml` roda em todo PR e na `main`. Nenhum teste saiu. Perda aceita: ramo sem PR, PR com conflito e PR que só trocou de base não rodam sozinhos. Resolva ou use "Run workflow". **Sem execução não é verde.** O PR testa a junção com a base, não o commit puro. Os ramos dos PRs 43 a 48 ainda têm o arquivo antigo.
 
 **Integração aguardando.** Por estar em linha reta, a pilha inteira pode entrar de uma vez: basta verificar e confirmar a ponta da 006, com uma frase só, em vez de seis. A frase é pessoal e o merge não foi autorizado nesta rodada.
 
@@ -75,7 +75,7 @@ São duas coisas diferentes. O **App da Universidade** (o que abre pelo navegado
 
 Windows 11, Python 3.14.8, Node 26.15.1, Chromium de teste 1243.
 
-Execução única de `ferramentas\conferir-tudo.ps1` no commit `a81ca24`, terminada sem falhas. Depois dele só mudaram documentos e estado.
+Execução única de `ferramentas\conferir-tudo.ps1` no commit `a81ca24`, terminada sem falhas. Depois mudaram o gatilho do `ci.yml`, o manifesto, um teste e textos: a suíte do QUANTUM foi repetida inteira em `07e80c2`, em três partes, com 4.037 testes, 10 pulados e nenhuma falha. App, ponte e TEIA não mudaram.
 
 | Conferência | Resultado | Testes | Pulados |
 |---|---|---|---|
@@ -108,6 +108,8 @@ Uma revisão por subagente Opus, só leitura, sobre `a4efd1a`: 0 crítico, 1 alt
 | Médio. Pergunta enorme: a tela dizia que foi inteira, mas o modelo pode não ler tudo | Aviso próprio, sem essa promessa |
 | Médio. Partes sem prova que caísse ao desfazer | Testes do caminho completo e impressão digital do contexto tirada de `4ca373b` |
 | Baixos | Corrigidos: aviso de arquivos novos na cópia, cópia incompleta refeita, `.env` e `.dev.vars` fora das cópias, conversa aberta fechada pelo atalho e controle do teste do SDK. Este histórico só foi fechado depois dos testes. **Aceito:** durante a importação do SDK, outra parte do programa não enxerga o proxy por um instante. Não achei uso afetado |
+
+A mudança do `ci.yml`, feita depois, teve revisão Opus própria sobre `07e80c2`: 0 crítico, 0 alto, 1 médio e 5 baixos, todos sobre textos ou alcance do teste. Corrigidos, menos uma frase antiga em `docs/unificacao_quantum_universidade.md`, mantida como histórico.
 
 J1 e J2 confirmam comportamento que já existia: `janela.py` não mudou.
 

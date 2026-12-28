@@ -63,7 +63,7 @@
    "rodada_004": "Windows, Python 3.14.8: 3.938 testes, 10 pulados, sem falhas.",
    "juncao_janelas": "Windows: 4.011 testes, 10 pulados, sem falhas.",
    "rodada_005": "Windows, Python 3.14.8 em cópia com índice comum. Sozinha, 4.020 descobertos, 4.010 passaram, 10 pulados. Com carga uma falha de tempo em busca. Conferidor agregado não ficou verde.",
-   "rodada_006": "Windows, Python 3.14.8, conferidor inteiro em a81ca24: 4.036 testes, 10 pulados, sem falhas."
+   "rodada_006": "Windows, Python 3.14.8, conferidor inteiro em a81ca24: 4.036 testes, 10 pulados, sem falhas. Suíte repetida em 07e80c2: 4.037, 10 pulados, sem falhas."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",

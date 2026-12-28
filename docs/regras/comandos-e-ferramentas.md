@@ -100,6 +100,17 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   área de transferência. Limite aceito: um programa malicioso do mesmo usuário do Windows pode simular teclas na janela, como
   já pode no terminal; a auditoria não diz se a resposta veio do terminal ou da janela. Nenhum local de gravação novo.
   `python janela.py --terminal` mantém a fase 1 (tudo no terminal). Desenho: `docs/t30f2_aprovacao_janela.md`.
+- **Comando de voz (24/12/2026):** o botão Falar da janela abre o microfone; cada frase vira texto NESTE computador e entra como pedido
+  novo, igual ao digitado. O som não é gravado nem sai do PC. **A voz nunca autoriza:** com o QUANTUM trabalhando ou falando, uma
+  autorização esperando, a janela minimizada ou a tela travada (Win+L), o microfone fecha e o que foi dito é descartado. Das perguntas da conversa, a fala só responde às de conteúdo e diz "não". No modo local a frase vai direto; fora dele, para no campo, é lida em voz alta e espera "enviar", falado ou clicado (28/12/2026). Para
+  `usar`, `verificar`, `teia` (menos `teia pedidos`), `planejar`/`pensar` ligado ou desligado, `limpar fontes`, `corrigir rota`, `agir liberar`, `sair` e a frase que diz o nome, só o clique em Enviar vale. O que foi pedido falando é respondido em voz alta (`fala.py`), no próprio PC e nunca com a tela travada. Desliga com o
+  botão, dizendo "parar", com 2 minutos de silêncio ou pausa e com 15 minutos sem clique ou tecla na janela. O freio continua no
+  botão Parar. É opcional: `ferramentas/instalar-voz.ps1`. Desenho: `docs/voz_pc.md`.
+- **Chamar pela voz (26/12/2026):** o botão "Chamar pela voz" deixa o microfone esperando "Quantum",
+  mesmo com a janela fechada (o processo do `--sempre` continua). Um detector pequeno responde só "parece a chamada"; a frase então passa pelo
+  reconhecedor e só vira pedido se começar por ela. Abre uma conversa curta (10 segundos de espera depois de cada resposta, desde 28/12/2026), com todas as regras do comando de voz acima. A chamada não prova quem falou e não autoriza nada. Enquanto o microfone está aberto, uma placa fica por cima de tudo, no
+  canto da tela, com o botão Desligar; o Parar tudo também desliga. O som não é gravado nem sai do PC.
+  O QUANTUM guarda só se a escuta ficou ligada ou desligada (27/12/2026): se o Flavio a deixou ligada, ela volta quando ele abre, com a placa à vista.
 - **Sempre disponível (T32, v1.50.0):** `pythonw.exe janela.py --sempre` abre a mesma janela da T30 fase 2 (aprovações na janela de
   autorização) **minimizada** (com `--visivel`, na tela: é o clique no ícone, que mostra só esta janela; 26/12/2026); o Flavio cria à mão o atalho na pasta Inicializar do Windows (o QUANTUM nunca se instala, não usa
   Agendador, registro nem `schtasks`) e chama o QUANTUM pelo botão da barra de tarefas. O X só minimiza; `sair` encerra. **Nada roda

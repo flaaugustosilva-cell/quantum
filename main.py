@@ -63,6 +63,7 @@ from analise_nuvem import (
     registro_analise_nuvem,
 )
 import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
+import pedido_comum  # "que horas são", "abra o Chrome": frases do dia a dia que viram comando
 import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
 import triagem_link  # T31: triagem de link por regras fixas (só alerta)
 import sugestao_frase  # C4: `melhorar frase`, sugestão do modelo local só na tela
@@ -203,6 +204,7 @@ from caminho_modelo import (
 )
 from observar_tela import ObservadorTela
 from agir_tela import AgenteTela
+from programas_tela import AbridorProgramas
 from tarefa_tela import AgenteTarefa
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from percepcao_audio import (
@@ -1581,7 +1583,8 @@ class Nucleo:
             observador_tela = ObservadorTela()
             # P12: UMA ação por vez na janela escolhida; cada ação passa pela porta e pelo guardião.
             agente_tela = AgenteTela(observador_tela)
-            agente_tarefa = AgenteTarefa(agente_tela)
+            abridor_programas = AbridorProgramas(agente_tela)
+            agente_tarefa = AgenteTarefa(agente_tela, abridor=abridor_programas)
             # 02.2f: a cognição só fala com o portão pela porta de ação, que é a do guardião (D8).
             portao = _montar_porta(
                 riscos_esperados=RISCOS_POR_ACAO,
@@ -1638,6 +1641,8 @@ class Nucleo:
                     agente_tela.registro(),
                     # Etapas 2 a 4 da tela: `agir tarefa` (nomes à IA com s/n; a lista inteira com a frase, uma vez).
                     agente_tarefa.registro(),
+                    # Etapa 5: `agir programas` (leitura) e `agir programa` (irreversível: frase a cada abertura).
+                    abridor_programas.registro(),
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -1669,6 +1674,7 @@ class Nucleo:
             self.observador_tela = observador_tela
             self.agente_tela = agente_tela
             self.agente_tarefa = agente_tarefa
+            self.abridor_programas = abridor_programas
             # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
@@ -3870,11 +3876,16 @@ class Nucleo:
             escrever("\n" + self.agente_tela.escolher_janela(portao, escrever) + "\n")
         elif sem_acentos(resto.casefold()).strip(" .!?") in ("botoes", "botao", "ler botoes", "ver botoes", "listar botoes"):
             escrever("\n" + self.agente_tela.botoes(portao) + "\n")  # só lê os nomes; não clica
+        elif sem_acentos(resto.casefold()).strip(" .!?") in ("programas", "listar programas"):
+            escrever("\n" + self.abridor_programas.comando_listar(portao) + "\n")  # só lê a barra de tarefas
+        elif resto.split(" ")[0].casefold() == "programa":
+            self.agente_tarefa.esquecer()
+            escrever("\n" + self.abridor_programas.comando_abrir(portao, resto[len("programa"):]) + "\n")
         elif sem_acentos(resto.casefold()).strip(" .!?") == "liberar":
             escrever("\n" + self.agente_tarefa.liberar() + "\n")
         elif resto.split(" ")[0].casefold() in ("tarefa", "ensaio"):
             escrever("\n" + self.agente_tarefa.tarefa(portao, resto[len("tarefa"):], escrever,
-                                                       ensaio=resto.casefold().startswith("ensaio")) + "\n")
+                                                       ensaio=resto.casefold().startswith("ensaio"), unica=True) + "\n")
         elif resto.casefold() in ("fim", "parar"):
             self.agente_tarefa.esquecer()
             escrever("\n" + self.agente_tela.esquecer() + "\n")
@@ -4128,6 +4139,16 @@ class Nucleo:
         fatos = self.fatos
         engine = self.engine
         orquestrador = self.orquestrador
+
+        # Pedido do dia a dia ("que horas são", "abra o Chrome"): vem antes da coleta da TEIA, que não guarda texto da tela.
+        comum = pedido_comum.entender(entrada, datetime.now())
+        if comum is not None and comum[0] == "dizer":
+            escrever(f"QUANTUM: {comum[1]}")
+            return True
+        if comum is not None:
+            escrever(f"→ Entendi: {comum[1]}")
+            self._pedido_acao_tela(comum[1][len("agir "):])
+            return True
 
         # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
         # de is_web_search_request (evita que experiências ou enciclopédias vão à Tavily)

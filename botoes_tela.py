@@ -22,10 +22,14 @@ import porta_acao
 
 NOME_LER = "ler_botoes_tela"
 NOME_TAREFA = "tarefa_tela"  # etapa 3: procura o alvo pelo nome na hora de agir
+NOME_BARRA = "ler_barra_tela"  # etapa 5: só lê os programas da barra de tarefas
+NOME_ABRIR = "abrir_programa_tela"  # etapa 5: clica num deles (`programas_tela.py`)
 
 # Propriedades pedidas ao Windows, nesta ordem. O valor digitado num campo (ValueValue) não está na lista de propósito.
 _PROPRIEDADES = (30003, 30005, 30010, 30022, 30016, 30019, 30001)
 _CAMPOS = ("tipo", "nome", "ativo", "fora_da_tela", "controle", "senha", "caixa")  # caixa = (esquerda, topo, direita, baixo)
+_PROPRIEDADES_DA_BARRA = _PROPRIEDADES + (30011,)  # e o código do botão (AutomationId), que não muda com o número de janelas
+_CAMPOS_DA_BARRA = _CAMPOS + ("codigo",)
 _PROFUNDIDADE = 40
 _PADRAO_TEXTO = 10014  # TextPattern
 MAX_ELEMENTOS = 5000
@@ -59,11 +63,19 @@ class LeitorBotoesWindows:
     def ler(self, janela):
         """[{os `_CAMPOS`}]; o primeiro é a própria janela."""
         porta_acao.exigir_autorizacao(NOME_LER, NOME_TAREFA)
+        return self._ler(janela, _PROPRIEDADES, _CAMPOS)
+
+    def ler_barra(self, janela):
+        """Como `ler`, para a barra de tarefas: cada elemento traz também o `codigo`. Só leitura."""
+        porta_acao.exigir_autorizacao(NOME_BARRA, NOME_ABRIR)
+        return self._ler(janela, _PROPRIEDADES_DA_BARRA, _CAMPOS_DA_BARRA)
+
+    def _ler(self, janela, propriedades, campos):
         ctypes, uiautomationcore, oleaut32, kernel32 = _bibliotecas()
         no = ctypes.c_void_p()
         if uiautomationcore.UiaNodeFromHandle(ctypes.c_void_p(int(janela)), ctypes.byref(no)) < 0 or not no.value:
             raise ErroLeitura("O Windows não deixou ler essa janela.")
-        todos, ids, pedido = self._pedido()
+        todos, ids, pedido = self._pedido(propriedades=propriedades)
         busca = ctypes.create_string_buffer(struct.pack("@iiiP", _PROFUNDIDADE, 0, 0, ctypes.addressof(todos)))
         tabela, deslocamentos, arvores = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
         try:
@@ -71,7 +83,7 @@ class LeitorBotoesWindows:
                                               ctypes.byref(arvores))
             if codigo < 0 or not tabela.value:
                 raise ErroLeitura("O Windows não respondeu com os nomes dessa janela.")
-            return self._linhas(tabela)
+            return self._linhas(tabela, campos)
         finally:
             for lista in (tabela, deslocamentos, arvores):
                 if lista.value:
@@ -154,18 +166,18 @@ class LeitorBotoesWindows:
         return False if ultimo >= 0 else None
 
     @staticmethod
-    def _pedido(com_no=0):
+    def _pedido(com_no=0, propriedades=_PROPRIEDADES):
         """(todos, ids, pedido): os três precisam ficar vivos até a chamada, porque `pedido` aponta para os outros."""
         ctypes, uiautomationcore, oleaut32, kernel32 = _bibliotecas()
         # As estruturas vão como bytes, no formato do Windows (`struct` "@" alinha igual).
         todos = ctypes.create_string_buffer(struct.pack("@i", 0))  # ConditionType_True
-        ids = ctypes.create_string_buffer(struct.pack("@%di" % len(_PROPRIEDADES), *_PROPRIEDADES))
+        ids = ctypes.create_string_buffer(struct.pack("@%di" % len(propriedades), *propriedades))
         pedido = ctypes.create_string_buffer(struct.pack(  # só o próprio elemento, só estas propriedades; `com_no=1` devolve também o nó
-            "@PiPiPii", ctypes.addressof(todos), 1, ctypes.addressof(ids), len(_PROPRIEDADES), 0, 0, com_no))
+            "@PiPiPii", ctypes.addressof(todos), 1, ctypes.addressof(ids), len(propriedades), 0, 0, com_no))
         return todos, ids, pedido
 
     @staticmethod
-    def _linhas(tabela):
+    def _linhas(tabela, campos=_CAMPOS):
         ctypes, uiautomationcore, oleaut32, kernel32 = _bibliotecas()
         limites = ctypes.create_string_buffer(8)
         if oleaut32.SafeArrayGetDim(tabela) != 2:
@@ -174,12 +186,12 @@ class LeitorBotoesWindows:
         ultima_linha = struct.unpack_from("@i", limites)[0]
         oleaut32.SafeArrayGetUBound(tabela, 2, limites)
         # Coluna 0 = o nó (vazio, porque não foi pedido); as propriedades vêm depois.
-        if struct.unpack_from("@i", limites)[0] != len(_PROPRIEDADES):
+        if struct.unpack_from("@i", limites)[0] != len(campos):
             raise ErroLeitura("O Windows respondeu num formato que não conheço.")
         linhas = []
         for linha in range(min(ultima_linha + 1, MAX_ELEMENTOS)):
             valores = []
-            for coluna in range(1, len(_PROPRIEDADES) + 1):
+            for coluna in range(1, len(campos) + 1):
                 variante = ctypes.create_string_buffer(24)
                 posicao = ctypes.create_string_buffer(struct.pack("@ii", linha, coluna))
                 if oleaut32.SafeArrayGetElement(tabela, posicao, variante) < 0:
@@ -209,11 +221,11 @@ class LeitorBotoesWindows:
                         valores.append(None)
                 finally:
                     oleaut32.VariantClear(variante)
-            linhas.append(dict(zip(_CAMPOS, valores)))
+            linhas.append(dict(zip(campos, valores)))
         return linhas
 
 
-def _limpar(nome):
+def limpar_nome(nome):
     """Uma linha, sem caracteres invisíveis nem de controle (o nome vem de outro programa)."""
     visivel = "".join(c if c.isprintable() else " " for c in str(nome or ""))
     return " ".join(visivel.split())
@@ -234,7 +246,7 @@ def classificar(elemento, bloqueado):
         return "ignorado", None, ""
     if elemento.get("fora_da_tela") is True:
         return "escondido", tipo, ""
-    nome = _limpar(elemento.get("nome"))
+    nome = limpar_nome(elemento.get("nome"))
     # Campo de texto: sem a certeza de que NÃO é senha, fica reservado. O nome cru pega "p\u200bix".
     senha = elemento.get("senha") is True or (elemento["tipo"] == 50004 and elemento.get("senha") is not False)
     if senha or bloqueado(elemento.get("nome")) or bloqueado(nome):
@@ -258,7 +270,7 @@ def organizar(elementos, bloqueado):
         item["ativo"] = item["ativo"] or elemento.get("ativo") is True
     return {"itens": list(itens.values()), "sem_nome": contagem["sem_nome"], "reservados": contagem["reservado"],
             "escondidos": contagem["escondido"],
-            "tem_pagina": any(e.get("tipo") == 50030 and _limpar(e.get("nome")) for e in elementos), "cortado": len(elementos) >= MAX_ELEMENTOS}
+            "tem_pagina": any(e.get("tipo") == 50030 and limpar_nome(e.get("nome")) for e in elementos), "cortado": len(elementos) >= MAX_ELEMENTOS}
 
 
 def em_texto(titulo, programa, lido):
@@ -266,7 +278,7 @@ def em_texto(titulo, programa, lido):
     itens = lido["itens"]
     linhas = []
     if itens:
-        linhas.append(f"Botões e campos que consigo ler em «{_limpar(titulo)}» ({programa}): {len(itens)}")
+        linhas.append(f"Botões e campos que consigo ler em «{limpar_nome(titulo)}» ({programa}): {len(itens)}")
         for item in itens[:MAX_MOSTRADOS]:
             extras = [] if item["ativo"] else ["desativado"]
             if item["vezes"] > 1:
@@ -277,7 +289,7 @@ def em_texto(titulo, programa, lido):
         if len(itens) > MAX_MOSTRADOS:
             linhas.append(f"  … e mais {len(itens) - MAX_MOSTRADOS}.")
     else:
-        linhas.append(f"Não achei nenhum botão ou campo com nome em «{_limpar(titulo)}» ({programa}).")
+        linhas.append(f"Não achei nenhum botão ou campo com nome em «{limpar_nome(titulo)}» ({programa}).")
     if lido["sem_nome"]:
         linhas.append(f"Sem nome, não daria para escolher: {lido['sem_nome']}.")
     if lido["reservados"]:

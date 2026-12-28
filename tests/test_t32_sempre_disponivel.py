@@ -799,6 +799,8 @@ class TestCodigoDoSempre(unittest.TestCase):
 
         visitar(arvore)
         # o botão Enviar e o Enter; P10: "Ver a tela" entrega só o texto fixo "tela"
+        # comando de voz: `enviar_falado` só entrega pedido novo, depois do clique em Falar ou da chamada (tests/test_voz.py)
+        self.assertEqual(donos["enviar_pedido_novo"], {"enviar_falado"})
         # 26/12/2026: `pedir_ao_quantum` serve ao Enviar e ao clique num item do menu, e a mais ninguém.
         self.assertEqual(donos["enviar"], {"pedir_ao_quantum", "pedir_tela"})
         chamam = {f.name for f in ast.walk(arvore) if isinstance(f, ast.FunctionDef) and f.name != "abrir_janela"
@@ -809,7 +811,7 @@ class TestCodigoDoSempre(unittest.TestCase):
         # Fechar, X, prazo e Parar só entregam RECUSA.
         for nome in ("recusar_pendente", "encerrar"):
             self.assertTrue(donos.get(nome, set()) <= {"pedir_fechar", "fechar", "tratar",
-                                                              "responder_com_botao"}, nome)  # "Desistir da nota": só recusa
+                                                              "responder_com_botao", "responder_falando"}, nome)  # "Desistir da nota" e o "não" falado: só recusam
 
     def test_o_x_minimiza_e_so_o_sair_encerra(self):
         fonte = ler_fonte(janela)

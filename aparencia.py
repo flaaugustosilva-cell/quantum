@@ -51,6 +51,16 @@ def quebrar(rotulo):
     return rotulo
 
 
+def por_no_canto(janela):
+    """Embaixo, à direita, acima da barra de tarefas. Não tira o foco de onde a pessoa está."""
+    janela.update_idletasks()
+    x = janela.winfo_screenwidth() - janela.winfo_reqwidth() - 16
+    y = janela.winfo_screenheight() - janela.winfo_reqheight() - 72
+    janela.geometry(f"+{x}+{y}")
+    if janela.state() == "withdrawn":
+        janela.deiconify()
+
+
 class Tema:
     """Aplica uma paleta aos estilos do ttk e aos widgets do Tk que foram registrados."""
 
@@ -85,6 +95,23 @@ class Tema:
         self._registrados.append((widget, papel))
         self._pintar(widget, papel)
         return widget
+
+    def placa(self):
+        """(janela, rótulo, botão). Aviso pequeno, sempre por cima, no canto da tela: o microfone está aberto."""
+        import tkinter
+        from tkinter import ttk
+        janela = tkinter.Toplevel(self.raiz, borderwidth=1)
+        janela.withdraw()
+        janela.overrideredirect(True)
+        janela.attributes("-topmost", True)
+        self.registrar(janela, "fundo")
+        dentro = ttk.Frame(janela, style="Faixa.TFrame")
+        dentro.pack(fill="both", expand=True)
+        texto = ttk.Label(dentro, style="Faixa.TLabel")
+        texto.pack(side="left", padx=(self.px(12), self.px(8)), pady=self.px(8))
+        desligar = ttk.Button(dentro, text="Desligar", style="Perigo.TButton")
+        desligar.pack(side="left", padx=(0, self.px(8)), pady=self.px(6))
+        return janela, texto, desligar
 
     def alternar(self):
         self.nome = "claro" if self.nome == "escuro" else "escuro"

@@ -242,7 +242,7 @@ real; casos reservados; olhar o CI reprovado do PR 50. Na 010 (Claude): revisão
 
 ## O que ainda depende exclusivamente do Flavio
 
-- **Decisão:** no PC, aceitar "digital ou PIN" (Windows Hello) ou exigir só a digital.
+- **Decisão já tomada (28/12/2026):** no PC, "digital ou PIN" pelo Windows Hello. Ainda desligado.
 - **Autorizações:** juntar as rodadas pendentes (verificador e frase), publicar o App, implantar a ponte.
 - **Testes físicos:** usar o `ensaio fontes` e o cartão na tela real; leitor de tela; leitor Goodix na 010.
 - **Celular:** gerar e instalar o APK assinado, depois de tirar a cópia da chave da conta do Windows.

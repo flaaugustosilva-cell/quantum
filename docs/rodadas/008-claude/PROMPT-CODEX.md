@@ -75,9 +75,10 @@ revisão. Confira o cartão da Universidade e a mudança em `comandos.py`.
 1. **Digital, seção 11.1 (rodada 009 = implementar).** Confirmação no PC pelo Windows Hello, **desligada de
    fábrica**, e os caminhos do PC e do Android levando ao mesmo pedido: vale só para o conteúdo exibido, dentro do
    prazo e uma vez. Teste respostas simultâneas, repetidas, atrasadas e de outro pedido. Falha mantém a aprovação
-   manual. Nunca coletar nem guardar biometria. Siga os caminhos e os critérios do desenho. **Antes de programar a
-   parte do Windows, faça ao Flavio a pergunta "digital ou PIN, ou só digital?"**; sem resposta, faça o que não
-   depende dela. Separe sempre: implementado, simulado, validado no aparelho e ativado. Na 010 (Claude): revisão
+   manual. Nunca coletar nem guardar biometria. Siga os caminhos e os critérios do desenho. **Decidido pelo Flavio em 28/12/2026: aceita "digital ou PIN"**, então
+   siga a via 3 do desenho (chave do Windows Hello conferida pelo guardião), com a janela do guardião, o código curto,
+   o cadastro por administrador e o rótulo "confirmado pelo Windows Hello (digital ou PIN)". Nunca escrever "digital"
+   sozinho nessa via. Essa escolha não liga a função. Separe sempre: implementado, simulado, validado no aparelho e ativado. Na 010 (Claude): revisão
    independente só de leitura e testes físicos com o Flavio presente, depois das autorizações; se não der para
    validar, fica desligada.
 2. **Resposta presa à fonte.** Levar a uma aula real da Universidade, com um segundo tipo de pergunta, e medir com

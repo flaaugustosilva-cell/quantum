@@ -43,8 +43,9 @@ As faixas são julgamento, sem precedente no projeto para a parte do Windows.
    Por isso a via 3 exige a janela do guardião com o texto e um código curto e o cadastro da chave por administrador, e
    continua mais fraca que o caminho do celular.
 
-Decisão que é do Flavio antes da 009 implementar: **aceita "digital ou PIN" no PC (via 3), ou só a digital (via 1,
-que pode não ser possível)?** Recomendação: aceitar a via 3, com o rótulo correto.
+**Decisão do Flavio em 28/12/2026: aceita "digital ou PIN" no PC.** A 009 segue a via 3, com o rótulo correto e as
+exigências acima. A via 1 fica como alternativa caso um dia ele queira exigir só a digital. A função continua
+desligada até a validação no aparelho.
 
 ## Regras comuns aos dois caminhos (celular e PC)
 

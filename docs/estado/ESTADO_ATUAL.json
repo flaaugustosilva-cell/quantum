@@ -134,8 +134,7 @@
   "Validar no PC, conferir o verificador e digitar a frase correspondente ao commit final para integrar.",
   "Medições pendentes no PC, teste de tela e de acessibilidade em aparelhos reais.",
   "Decisões de parada 7, 10, 13, 15 via B, 20, 21 e 22g. Nova versão de pesquisa TEIA e digital também exigem autorização.",
-  "Aula de ondas M03.U08, cópia fora do PC, publicação do App, instalação do Android e implantação da ponte.",
-  "Escolher para o PC: digital ou PIN (Windows Hello) ou somente digital."
+  "Aula de ondas M03.U08, cópia fora do PC, publicação do App, instalação do Android e implantação da ponte."
  ],
  "limites": [
   "Não ler nem listar dados/, biblioteca/, notas/, dados_guardiao/ ou .env",
@@ -144,7 +143,7 @@
   "Juntar só com o CI do commit verde",
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
- "proxima_acao": "Na 009 implementar a confirmação no PC desligada de fábrica, conforme docs/windows_hello_desenho.md e a seção 11.1. 010 faz a revisão e os testes no aparelho.",
+ "proxima_acao": "Na 009 implementar a confirmação no PC desligada de fábrica pelo Windows Hello, aceitando digital ou PIN (decisão do Flavio de 28/12/2026), conforme docs/windows_hello_desenho.md. 010 faz a revisão e os testes no aparelho.",
  "rodada": {
   "numero": 8,
   "autor": "Claude",

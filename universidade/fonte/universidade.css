@@ -227,3 +227,9 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid #edf0f7;margin-top:10px;padding-top:12px}
 .up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:#f1f5f9;border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
 [data-conta-msg="erro"] {color:#9f1239}
+
+.up-previa { border-inline-start: 4px solid #27867a; overflow-wrap: anywhere; line-height: 1.5 }
+.up-previa summary { cursor: pointer; min-height: 44px; padding: .45rem 0 }
+.up-previa summary strong { display: block; font-size: 1.12em }
+.up-previa small { font-size: .91em }
+.up-previa details { padding: .4rem .8rem; background: rgba(39,134,122,.1); border-radius: .7rem }

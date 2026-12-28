@@ -39,8 +39,9 @@ test('Q1.1 ponta a ponta: app real → ponte real → Groq simulada (roteiro de 
   const origemApp = new URL(srv.url).origin;
   const env = { PONTE_LIGADA: 'nao', GROQ_API_KEY: CHAVE_FALSA, ORIGENS: origemApp, TOKENS_SHA256: '' };
   const groq = groqFalsa();
-  const nav = await chromium.launch();
+  let nav;
   try {
+    nav = await chromium.launch();
     const ctx = await nav.newContext({ viewport: { width: 360, height: 740 } });
     const p = await ctx.newPage();
     await p.addInitScript(ini => {
@@ -149,7 +150,6 @@ test('Q1.1 ponta a ponta: app real → ponte real → Groq simulada (roteiro de 
     assert.doesNotMatch(JSON.stringify(groq.chamadas.map(c => c.corpo)), /FICTICIO|4321|up_/);
     // 10. Independência do notebook: este teste não usa nada do QUANTUM em Python; só app + ponte + provedor.
   } finally {
-    await nav.close();
-    await srv.fechar();
+    try { if (nav) await nav.close(); } finally { await srv.fechar(); }
   }
 });

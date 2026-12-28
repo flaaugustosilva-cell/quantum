@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## 1.4 · 28/12/2026
+
+Trilha com prévia de M01.U04 para revisão, exercício comentado e referências. Sem alterar o progresso. Testes de interrupção da sincronização em doze situações.
+
+
 ## Universidade 1.3 · 27/12/2026
 
 - **Conta:** sair ou trocar de conta durante a sincronização não envia nem grava mais nada da conta anterior, também quando a saída é em outra aba.

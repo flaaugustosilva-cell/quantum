@@ -136,12 +136,21 @@ if (Test-Path -LiteralPath (Join-Path $Publico 'index.html')) {
         @($raiz, @('ferramentas\verificar_vazamento.py', $exportado)))
 } else { $semPublico = 'falta a cópia do App público; use -Publico <pasta>' }
 
+if (-not $semSuite) {
+    # A mesma árvore conferida pela suíte, com seu índice Git. Falta de cobertura também reprova.
+    $auditar = 'from auditoria_codigo import auditar; r=auditar(); print(r[''contagem'']); raise SystemExit(int(any(r[''incompleto''].values()) or any(r[''contagem''].values())))'
+    $resultados += Conferir-Passos 'Auditoria R1-R5' @(, @($raizTestes, @('-c', $auditar)))
+}
 $suites = @(
     @('TEIA', (Join-Path $raiz 'teia'), $python, @('-m', 'unittest', 'discover')),
     @('Espelho', $raiz, $python, @('ferramentas\espelho_universidade.py', 'conferir')))
 if (-not $semSuite) { $suites = , @('QUANTUM', $raizTestes, $python, @('-m', 'unittest', 'discover', '-s', 'tests', '-t', '.')) + $suites }
 if (-not $semPonte) { $suites += , @('Ponte', (Join-Path $oficina 'ponte'), 'npm.cmd', @('test')) }
-if (-not $semApp) { $suites += , @('App', (Join-Path $oficina 'universidade'), 'npm.cmd', @('test')) }
+if (-not $semApp) {
+    # Pouca RAM: evitar vários navegadores ao mesmo tempo. Mesmo conjunto do package.json.
+    if ($livreGB -lt 3) { $suites += , @('App', $app, 'node', @('--test', '--test-concurrency=1', 'testes/**/*.test.js')) }
+    else { $suites += , @('App', $app, 'npm.cmd', @('test')) }
+}
 
 # Com pouca memória, uma suíte por vez: em paralelo o PC travaria e testes com relógio falhariam à toa.
 $juntas = if ($livreGB -ge 3) { 2 } else { 1 }
@@ -169,7 +178,7 @@ while ($fila.Count -or $ativos.Count) {
         $r.Saida | Where-Object { $_ -match '^(FAIL|ERROR|AssertionError)|^\S+ .*\(\d+(\.\d+)?ms\)$' -and $_ -notmatch '^\u2714' } | Select-Object -Unique -First 20 | ForEach-Object { Write-Host "  $_" }
     }
 }
-foreach ($n in @(@('QUANTUM', $semSuite), @('Vazamento', $semPublico))) {
+foreach ($n in @(@('QUANTUM', $semSuite), @('Auditoria R1-R5', $semSuite), @('Vazamento', $semPublico))) {
     if ($n[1]) { $resultados += [pscustomobject]@{ Conferência = $n[0]; Resultado = "NÃO RODOU: $($n[1])"; Testes = '-'; Pulados = '-'; Segundos = 0 } }
 }
 if ($semPonte) { $resultados += [pscustomobject]@{ Conferência = 'Ponte'; Resultado = "NÃO RODOU: $semPonte"; Testes = '-'; Pulados = '-'; Segundos = 0 } }

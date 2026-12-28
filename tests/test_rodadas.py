@@ -39,6 +39,21 @@ class TestRodadas(unittest.TestCase):
         self.assertEqual(self.atual["relatorio"], (pasta / "RELATORIO.md").relative_to(RAIZ).as_posix())
         self.assertEqual(self.atual["prompt"], (pasta / f"PROMPT-{destino.upper()}.md").relative_to(RAIZ).as_posix())
 
+    def test_passagem_preserva_pedido_de_prompt_curto_no_chat(self):
+        # Confere a instrução escrita. A entrega no chat é verificada no encerramento.
+        arquivos = [RAIZ / "docs/regras/rodadas.md", RAIZ / "docs/skills/quantum-documentar.md"]
+        for numero in range(7, self.atual["numero"] + 1):
+            autor, destino = ("codex", "CLAUDE") if numero % 2 else ("claude", "CODEX")
+            arquivos.append(RODADAS / f"{numero:03d}-{autor}" / f"PROMPT-{destino}.md")
+        for arquivo in arquivos:
+            with self.subTest(arquivo=arquivo):
+                paragrafos = ler(arquivo).lower().split("\n\n")
+                termos = ("prompt completo", "prompt curto", "no chat", "bloco de código")
+                self.assertTrue(
+                    any(all(t in " ".join(p.split()) for t in termos) for p in paragrafos),
+                    f"{arquivo.name} deve reunir os dois prompts e a entrega no chat na mesma orientação",
+                )
+
     def test_versoes_de_produto(self):
         import main
         componentes = json.loads(ler(RAIZ / "docs/estado/ESTADO_ATUAL.json"))["componentes"]

@@ -352,6 +352,14 @@ def medicao_da_resposta(resposta):
     return medicao
 
 
+def _cliente_local(timeout):
+    # O SDK lê a credencial da nuvem inclusive com trust_env=False.
+    # Remova-a antes da primeira requisição, sem alterar o ambiente do processo.
+    cliente = ollama.Client(host=OLLAMA_HOST_LOCAL, timeout=timeout, trust_env=False)
+    cliente._client.headers.pop("authorization", None)
+    return cliente
+
+
 class OllamaProvider(AIProvider):
     nome = "Ollama"
     modelo = "gemma4:e2b"
@@ -371,16 +379,11 @@ class OllamaProvider(AIProvider):
 
     @cached_property
     def cliente(self):
-        return ollama.Client(
-            host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_TIMEOUT, trust_env=False
-        )
+        return _cliente_local(OLLAMA_TIMEOUT)
 
     @cached_property
     def cliente_status(self):
-        return ollama.Client(
-            host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_STATUS_TIMEOUT,
-            trust_env=False,
-        )
+        return _cliente_local(OLLAMA_STATUS_TIMEOUT)
 
     @property
     def pensar(self):
@@ -600,10 +603,7 @@ class OllamaProvider(AIProvider):
             raise _erro_modelo_de_nuvem_no_local(modelo_plano)
         cliente = getattr(self, "_cliente_plano", None)
         if cliente is None:
-            cliente = ollama.Client(
-                host=OLLAMA_HOST_LOCAL, timeout=OLLAMA_PLANO_TIMEOUT,
-                trust_env=False,
-            )
+            cliente = _cliente_local(OLLAMA_PLANO_TIMEOUT)
             self._cliente_plano = cliente
         formatos = ([esquema] if esquema else []) + ["json", None]
         resposta = None

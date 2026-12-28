@@ -1,5 +1,8 @@
 # QUANTUM — Backlog
 
+**007 em revisão. Na 008 avaliar a [arquitetura unificada](docs/rodadas/007-codex/ARQUITETURA-UNIFICADA.md), demonstrar a revisão de uma resposta com fonte e registrar a instalação por aparelho.** Cadastro isolado, cliente local sem credencial e prévia M01.U04 em revisão. Próximo passo após CI e passagem: conferir fontes e acessibilidade da prévia, revisar os alertas Pillow. Tarefa 7 aguarda A. 8b H1 aguarda 003 e 004 na main. [Diretriz científica permanente](docs/rodadas/007-codex/TEIA.md).
+
+
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a
 cada chat, por isso fica curto (**cada célula da tabela: no máximo 2 linhas**). Os detalhes de
 cada tarefa, as ideias e as trilhas de longo prazo estão em
@@ -110,7 +113,6 @@ Chances são julgamento, com poucos casos parecidos no histórico.
 | 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada" (desenho em `docs/item21_auditoria_encadeada.md`; inclui a origem "delegação" nas respostas, achado B5; a fase 2 muda o guardião e pede preparar a conta isolada de novo). **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
 | 22g | **Aprovação fora do alcance do teclado** (A1, M9; desenho em `docs/item22g_aprovacao_fora_do_teclado.md`). **Parada** | decidir / execução autorizada | 10 | 40%–65%; alto | Código e revisão Opus alto |
 
-**Após a 006**. Conferir medições da 1 e da 8. A 7 espera a decisão A. A 8b espera 003 e 004. Livres: prender o cadastro da digital à pasta isolada (sem ligar) e não mandar `OLLAMA_API_KEY` ao cliente local. Não antecipar itens de parada.
 
 **Decisões do Flavio pendentes (recomendação entre parênteses):** A planejador ligado por padrão (sim; tarefa 7).
 B `analisar nuvem` com s/n (sim, com desenho Opus e regra nova; tarefa 10). C conferir na nuvem a resposta do modo

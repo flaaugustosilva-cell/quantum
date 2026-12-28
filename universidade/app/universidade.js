@@ -940,7 +940,7 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
-  const VERSAO = '1.2'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
+  const VERSAO = '1.3'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>
@@ -1085,6 +1085,9 @@
   // Tela inicial do QUANTUM: onde o estudo parou (só código e título, sem respostas nem progresso) e o atalho para abrir.
   window.UPContinuar = Object.freeze({
     atual: () => { const c = PC && PC.lista().length ? PC.continuar().cod : null, d = c && unidadeDoc(c); return d ? Object.freeze({ codigo: c, titulo: d.titulo }) : null; },
+    // Só para o desenho do cartão: posição na unidade, sem respostas. Não vai a nenhuma conversa.
+    etapa: () => { const c = PC && PC.lista().length ? PC.continuar().cod : null, r = c && PC.retomada(c);
+      return r && r.total ? Object.freeze({ etapa: r.etapa, total: r.total, estados: r.etapas.map(e => e.estado), minutos: r.proximo ? r.proximo.duracao : 0, titulo: r.proximo ? r.proximo.titulo : '' }) : null; },
     abrir: () => { if (!PC || !PC.lista().length) return; const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('percurso'); }
   });
 
@@ -1270,6 +1273,12 @@
   save();
   render(); injetarIdiomas();
   window.__universidade = { S, D, C, UNIDADES, allCards, situacao, buildQueue, grade: g => grade(g), irPara: (t, s) => irPara(t, s), VERSAO,
+    // Atalhos do ícone (app/consulta.js): o mesmo caminho dos botões Continuar e Revisar. Não marca nada como feito.
+    atalho: qual => {
+      if (S.mode !== 'estudos') setMode('estudos');
+      if (qual === 'revisar') { S.filtro = 'all'; irPara('exercicios', 'revisar'); return; }
+      if (PC && PC.lista().length) window.UPContinuar.abrir(); else irPara('trilha');
+    },
     // Sinal do cabeçalho (app/conta.js): leva ao bloco da Conta, já aberto.
     abrirConta: () => { copiaAberta = true; S.unAberta = ''; if (S.mode !== 'estudos') setMode('estudos'); irPara('trilha'); const d = document.querySelector('.up-copia-conta'); if (d) { d.scrollIntoView({ block: 'center' }); d.querySelector('summary').focus({ preventScroll: true }); } } };
 })();

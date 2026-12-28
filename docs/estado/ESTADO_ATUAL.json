@@ -2,12 +2,12 @@
  "schema": 2,
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-27",
- "substitui": "004 preservada em 10b6cf0.",
- "tarefa": "rodada-005-abertura",
+ "substitui": "005 preservada em 4ca373b.",
+ "tarefa": "rodada-006",
  "codigo_avaliado": {
-  "ramo": "claude/rodada-004-janela-unica",
-  "commit": "10b6cf0f78b64dc7aba6f8cd43e6d41f655a7c16",
-  "nota": "Base da 005, PR 47. SHA final da 005 no PR."
+  "ramo": "codex/rodada-005-abertura",
+  "commit": "4ca373bf9eebede0b4cba28845ae83a6b201a05b",
+  "nota": "Base da 006, PR 48. SHA final da 006 no PR."
  },
  "main": {
   "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -20,7 +20,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.3"
+   "versao": "1.4"
   },
   "teia": {
    "pasta": "teia/",
@@ -33,8 +33,8 @@
   "app": {
    "pasta": "universidade/",
    "publico_main": "baaf598763a68f2ceb9a9f3c2d8b4e3f7a70791f",
-   "nota": "71 pendências privadas. Nada publicado.",
-   "versao": "1.2"
+   "nota": "72 pendências privadas. Nada publicado.",
+   "versao": "1.3"
   }
  },
  "plano": {
@@ -62,7 +62,8 @@
    "rodada_003": "3.909 descobertos, 3.903 passaram, 6 pulados, zero falhas e erros. R1–R5 completas sem achados.",
    "rodada_004": "Windows, Python 3.14.8: 3.938 testes, 10 pulados, sem falhas.",
    "juncao_janelas": "Windows: 4.011 testes, 10 pulados, sem falhas.",
-   "rodada_005": "Windows, Python 3.14.8 em cópia com índice comum. Sozinha, 4.020 descobertos, 4.010 passaram, 10 pulados. Com carga uma falha de tempo em busca. Conferidor agregado não ficou verde."
+   "rodada_005": "Windows, Python 3.14.8 em cópia com índice comum. Sozinha, 4.020 descobertos, 4.010 passaram, 10 pulados. Com carga uma falha de tempo em busca. Conferidor agregado não ficou verde.",
+   "rodada_006": "Windows, Python 3.14.8, conferidor inteiro em a81ca24: 4.036 testes, 10 pulados, sem falhas. Suíte repetida em 07e80c2: 4.037, 10 pulados, sem falhas."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -71,7 +72,8 @@
    "rodada_003": "505 passaram com GCC e OpenMP.",
    "rodada_004": "Windows: 505 testes, 6 pulados, 1 falha conhecida (test_salvar_igual, compressão do Python 3.14). Pasta sem mudança.",
    "juncao_janelas": "Windows: 505 testes, 6 pulados, sem falhas.",
-   "rodada_005": "Windows, 505 testes, 6 pulados, sem falhas. Nenhuma alteração em teia/."
+   "rodada_005": "Windows, 505 testes, 6 pulados, sem falhas. Nenhuma alteração em teia/.",
+   "rodada_006": "Windows: 505 testes, 6 pulados, sem falhas. Pasta sem mudança."
   },
   "ponte": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -80,7 +82,8 @@
    "rodada_003": "82 passaram na execução isolada. Com carga houve falha intermitente em dois envios juntos.",
    "rodada_004": "Windows: 82 passaram, sozinha.",
    "juncao_janelas": "Windows: 82 passaram.",
-   "rodada_005": "82 passaram, serviços simulados."
+   "rodada_005": "82 passaram, serviços simulados.",
+   "rodada_006": "82 passaram, sozinha. Pasta sem mudança."
   },
   "app": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -89,7 +92,8 @@
    "rodada_003": "226 passaram. Build idêntico, espelho sem problemas, 71 pendências.",
    "rodada_004": "Windows: 228 passaram. Espelho sem problemas, 71 pendências.",
    "juncao_janelas": "Windows: 228 passaram.",
-   "rodada_005": "230 passaram em Chrome local, build repetido idêntico, espelho com 71 pendências. Sem publicação."
+   "rodada_005": "230 passaram em Chrome local, build repetido idêntico, espelho com 71 pendências. Sem publicação.",
+   "rodada_006": "235 passaram no Chromium de teste. Build idêntico, vazamento sem alertas, espelho com 72 pendências. Sem publicação."
   },
   "piloto_ondas": {
    "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
@@ -104,12 +108,14 @@
   ]
  },
  "em_andamento": {
-  "ramo": "codex/rodada-005-abertura",
-  "estado": "Em revisão. Ordem 43 a 47 e depois 005. CI obrigatório.",
+  "ramo": "claude/rodada-006",
+  "estado": "Em revisão. Ordem 43 a 48 e depois 006. CI obrigatório, verde em 318972d.",
   "frentes": [
-   "Janela sem sondagem e freio antecipado. Terminal mantém a sonda T27.",
-   "TEIA opcional e liberação do leitor",
-   "Retomada da aula e conflitos em aba desatualizada"
+   "Conta do App segura ao sair ou trocar durante o envio",
+   "Atalhos e progresso na tela inicial do celular",
+   "Primeiro uso do Ollama com ambiente ruim",
+   "Conversa longa encurtada só no modo local, com aviso",
+   "Conferência do Windows sem preparo manual"
   ]
  },
  "so_com_o_flavio": [
@@ -125,12 +131,12 @@
   "Juntar só com o CI do commit verde",
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
- "proxima_acao": "Claude 006. Conferir revisão Opus da 005, CI e bases. H1 espera 003 e 004. Tarefa 7 espera decisão A.",
+ "proxima_acao": "Codex 007. Conferir a 006, CI e bases. H1 espera 003 e 004. Tarefa 7 espera decisão A.",
  "rodada": {
-  "numero": 5,
-  "autor": "Codex",
-  "proximo": "Claude",
-  "relatorio": "docs/rodadas/005-codex/RELATORIO.md",
-  "prompt": "docs/rodadas/005-codex/PROMPT-CLAUDE.md"
+  "numero": 6,
+  "autor": "Claude",
+  "proximo": "Codex",
+  "relatorio": "docs/rodadas/006-claude/RELATORIO.md",
+  "prompt": "docs/rodadas/006-claude/PROMPT-CODEX.md"
  }
 }

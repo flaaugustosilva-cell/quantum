@@ -14,8 +14,16 @@ from memory import (
     selecionar_historico,
 )
 from modo_automatico import SYSTEM_PROMPT
+from papeis_conversa import LIMITE_CARACTERES
 
 FACTS_PRIVACY_ORIGIN_KEY = "_origem_privacidade"
+
+# Tarefa 12: conversa longa no modo local. Acima da janela do modelo (4096 tokens, cerca de 3 letras cada, menos a
+# resposta), o Ollama corta o começo sem avisar. Daqui para cima as mensagens ANTIGAS encurtam até LIMITE_CARACTERES,
+# e a conversa mantém os papéis; a pergunta atual nunca encurta. Abaixo, tudo cabe e nada muda (tarefa 16).
+INICIO_DO_CORTE = 10000
+MINIMO_POR_MENSAGEM = 240
+_CORTE = " […{n} caracteres omitidos…] "
 
 
 def _papel_no_contexto(msg):
@@ -44,7 +52,42 @@ def _formatar_mensagem_contexto(papel, conteudo):
     return mensagem + "".join(f"  │ {linha}\n" for linha in linhas[1:])
 
 
+class ContextoEncurtado(str):
+    """Contexto em que `mensagens` antigas foram cortadas. Só o texto enviado muda, nunca a memória guardada."""
+
+    mensagens = 0
+    pergunta_longa = False  # mesmo depois do corte passa do que o modelo local costuma ler
+
+
+def _encurtar(texto, limite):
+    """Começo e fim do texto, com a marca do corte no meio. Texto que cabe volta igual."""
+    if len(texto) <= limite:
+        return texto
+    util = max(limite - len(_CORTE.format(n=len(texto))), 2)
+    fim = util // 3
+    return texto[:util - fim] + _CORTE.format(n=len(texto) - util) + texto[-fim:]
+
+
+def _encurtar_antigas(partes, sobra):
+    """[(papel, texto)] cortadas para somar no máximo `sobra` caracteres já formatados; e quantas mudaram.
+
+    O limite é o mesmo para todas: as curtas ficam inteiras e só as longas cedem espaço."""
+    def cortar(limite):
+        return [(papel, _encurtar(texto, limite)) for papel, texto in partes]
+
+    menor, maior = MINIMO_POR_MENSAGEM, max(len(texto) for _, texto in partes)
+    while menor < maior:  # o maior limite que ainda cabe
+        meio = (menor + maior + 1) // 2
+        if sum(len(_formatar_mensagem_contexto(*parte)) for parte in cortar(meio)) <= sobra:
+            menor = meio
+        else:
+            maior = meio - 1
+    novas = cortar(menor)
+    return novas, sum(nova != antiga for nova, antiga in zip(novas, partes))
+
+
 def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
+    """O texto que o provedor recebe. No modo local, uma conversa longa volta como `ContextoEncurtado` (tarefa 12)."""
     nome_usuario = fatos.get("usuario", {}).get("nome")
     nome_quantum = fatos.get("quantum", {}).get("nome", "QUANTUM")
     origens_fatos = fatos.get(FACTS_PRIVACY_ORIGIN_KEY, {})
@@ -87,17 +130,21 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
     contexto += "HISTÓRICO RECENTE:\n"
     mensagens_recentes = selecionar_historico(historico)
 
-    if mensagens_recentes:
-        for msg in mensagens_recentes:
-            contexto += _formatar_mensagem_contexto(
-                _papel_no_contexto(msg),
-                msg["content"],
-            )
-    else:
-        contexto += "- Nenhuma mensagem anterior.\n"
+    final = "\nAGORA RESPONDA A MENSAGEM ATUAL DO USUÁRIO:\n"
+    final += _formatar_mensagem_contexto("Usuário", texto_usuario)
+    final += "QUANTUM: "
 
-    contexto += "\nAGORA RESPONDA A MENSAGEM ATUAL DO USUÁRIO:\n"
-    contexto += _formatar_mensagem_contexto("Usuário", texto_usuario)
-    contexto += "QUANTUM: "
+    partes = [(_papel_no_contexto(msg), msg["content"]) for msg in mensagens_recentes]
+    antigas = "".join(_formatar_mensagem_contexto(*parte) for parte in partes)
+    antigas = antigas or "- Nenhuma mensagem anterior.\n"
+    if provedor == PROVEDOR_LOCAL and len(contexto) + len(antigas) + len(final) > INICIO_DO_CORTE:
+        quantas = 0
+        if partes:
+            partes, quantas = _encurtar_antigas(partes, LIMITE_CARACTERES - len(contexto) - len(final))
+            antigas = "".join(_formatar_mensagem_contexto(*parte) for parte in partes)
+        encurtado = ContextoEncurtado(contexto + antigas + final)
+        encurtado.mensagens = quantas
+        encurtado.pergunta_longa = len(encurtado) > INICIO_DO_CORTE
+        return encurtado
 
-    return contexto
+    return contexto + antigas + final

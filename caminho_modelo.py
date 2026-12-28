@@ -473,6 +473,20 @@ class SubidaAutomatica:
         }
 
 
+def _avisar_se_encurtou(contexto):
+    """Tarefa 12: diz o que não coube no modelo local. Só quando ele vai mesmo responder. Devolve o mesmo contexto."""
+    quantas = getattr(contexto, "mensagens", 0)
+    if quantas:
+        quais = "1 mensagem antiga" if quantas == 1 else f"{quantas} mensagens antigas"
+        escrever(
+            f"ℹ️ Conversa longa: encurtei {quais} só no que o modelo local lê agora. "
+            "Não cortei a sua pergunta, e a memória não mudou.\n"
+        )
+    if getattr(contexto, "pergunta_longa", False):
+        escrever("ℹ️ Sua pergunta é muito longa: o modelo local pode não ler tudo. Se puder, divida em partes.\n")
+    return contexto
+
+
 def _porteiro(sessao, pergunta):
     """Pergunta ao porteiro (`decidir_rota`) com o estado da sessão neste instante."""
     provedores = getattr(sessao.engine, "provedores", None)
@@ -564,15 +578,16 @@ class CaminhoModelo:
         if eh_provedor_nuvem(engine.provedor_atual):
             conversa = self.percurso.abrir_envio(nome_do_provedor(engine.provedor_atual), "conversa")
         inicio = _agora()
+
+        def montar():
+            contexto = preparar_contexto(entrada, sessao.fatos, sessao.memoria, provedor=engine.provedor_atual)
+            # Com roteador a pergunta ainda pode subir à nuvem; aí quem avisa é `_responder_local`.
+            return contexto if roteador else _avisar_se_encurtou(contexto)
+
         try:
             resultado = sessao.orquestrador.executar(
                 entrada,
-                lambda: preparar_contexto(
-                    entrada,
-                    sessao.fatos,
-                    sessao.memoria,
-                    provedor=engine.provedor_atual,
-                ),
+                montar,
                 roteador=roteador,
             )
         except KeyboardInterrupt:
@@ -678,6 +693,7 @@ class CaminhoModelo:
 
     def _responder_local(self, contexto, modelo, porta, motivo, cabecalho, proposta_c1, usada_c1):
         self._selecionar_modelo_local(modelo)
+        _avisar_se_encurtou(contexto)
         return {
             "answer": self.sessao.engine.gerar_resposta(contexto),
             "porta": porta,

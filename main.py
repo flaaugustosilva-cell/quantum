@@ -2968,6 +2968,11 @@ class Nucleo:
             sugestao = self.sugestor_teia.sugerir(entrada)
         except Exception:  # a sugestão é opcional: um defeito nela nunca derruba o QUANTUM
             sugestao = None
+            self.sugestor_teia = None
+            if getattr(self, "teia_ligada", False):
+                # Antes falhava calada a cada frase. Agora avisa uma vez e desliga; a coleta não muda.
+                self.teia_ligada = False
+                escrever("ℹ️ A sugestão da TEIA falhou e foi desligada nesta sessão. Para tentar de novo: teia ligado\n")
         if sugestao is not None:
             escrever(
                 f'TEIA: acho que você pediu o comando "{sugestao}". '

@@ -2,8 +2,11 @@
 # Sem chaves, sem segredos, sem publicar nada. Governa o sistema (manifesto_governanca.json).
 name: CI
 
+# Uma vez por envio: num ramo com PR aberto, `push` e `pull_request` rodavam os mesmos testes em dobro e gastavam a cota
+# grátis duas vezes. Ramo sem PR: abra o PR em rascunho ou use "Run workflow".
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

@@ -1,18 +1,44 @@
 import os
 import re
+import threading
+from contextlib import contextmanager
 
 import httpx
 from functools import cached_property
+
+# O SDK cria um cliente global ao ser importado, que lê estas variáveis. Um proxy com esquema que o httpx não
+# conhece, ou um OLLAMA_HOST malformado, derrubava a importação. O QUANTUM não usa esse cliente nem o ambiente.
+_VARIAVEIS_DO_SDK = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "OLLAMA_HOST")
+_TRAVA_DO_SDK = threading.RLock()
+
+
+@contextmanager
+def _ambiente_neutro():
+    """Esconde proxy e endereço só enquanto o SDK é importado e devolve tudo como estava."""
+    nomes = {n for base in _VARIAVEIS_DO_SDK for n in (base, base.lower())}
+    with _TRAVA_DO_SDK:
+        guardadas = {n: os.environ.pop(n) for n in nomes if n in os.environ}
+        os.environ["NO_PROXY"] = "*"  # sem isto, o proxy do Windows entraria no lugar
+        try:
+            yield
+        finally:
+            os.environ.pop("NO_PROXY", None)
+            os.environ.update(guardadas)
 
 
 class _Ollama:
     """Adia a dependência até a primeira operação do provedor."""
 
+    falha = ""  # tipo do erro, quando o SDK existe mas não abre
+
     @cached_property
     def _tipos(self):
         try:
-            import ollama
-        except ImportError:
+            with _ambiente_neutro():
+                import ollama
+        except Exception as erro:  # noqa: BLE001  (instalação quebrada não falha só com ImportError)
+            if not isinstance(erro, ImportError):
+                self.falha = type(erro).__name__
             # Sem SDK, nenhum erro pode ser ResponseError. A tupla vazia
             # mantém o except válido sem repetir a importação ao tratar a falha.
             return None, ()
@@ -22,7 +48,9 @@ class _Ollama:
     def Client(self):
         cliente, _ = self._tipos
         if cliente is None:
-            raise ErroProvedor("Falta a dependência do Ollama. Confira o ambiente e reinicie.")
+            if self.falha:
+                raise ErroSemSDK(f"A dependência do Ollama não abriu ({self.falha}). Reinstale-a e reinicie.")
+            raise ErroSemSDK("Falta a dependência do Ollama. Confira o ambiente e reinicie.")
         return cliente
 
     @property
@@ -257,6 +285,10 @@ class ErroProvedor(Exception):
         self.temporario = bool(temporario)
 
 
+class ErroSemSDK(ErroProvedor):
+    """A biblioteca do Ollama falta ou não abre: a mensagem já está pronta para a tela."""
+
+
 class AIProvider:
     nome = "Provedor"
     modelo = "Nenhum"
@@ -423,6 +455,8 @@ class OllamaProvider(AIProvider):
             if self.modelo in nomes or (":" not in self.modelo and f"{self.modelo}:latest" in nomes):
                 return {"ativo": True, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo local disponível.", "pensamento": self.pensar}
             return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": "Modelo não encontrado no Ollama.", "pensamento": self.pensar}
+        except ErroSemSDK as erro:
+            return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": str(erro), "pensamento": self.pensar}
         except Exception as erro:
             return {"ativo": False, "provedor": self.nome, "modelo": self.modelo, "motivo": f"Ollama não respondeu: {erro}", "pensamento": self.pensar}
 
@@ -434,6 +468,9 @@ class OllamaProvider(AIProvider):
             resposta = self._chat(contexto)
             texto = resposta["message"]["content"]
             medicao = medicao_da_resposta(resposta)
+
+        except ErroSemSDK:
+            raise
 
         except httpx.TimeoutException as erro:
             raise ErroProvedor(
@@ -501,6 +538,9 @@ class OllamaProvider(AIProvider):
 
             mensagem = campo(resposta, "message")
             texto = campo(mensagem, "content")
+
+        except ErroSemSDK:
+            raise
 
         except httpx.TimeoutException as erro:
             raise ErroProvedor(
@@ -766,6 +806,8 @@ class OllamaNuvemProvider(AIProvider):
         """Um pedido de chat à nuvem; todo erro vira ErroProvedor sem a chave."""
         try:
             return self._obter_cliente().chat(**argumentos)
+        except ErroSemSDK:
+            raise
         except httpx.TimeoutException:
             raise ErroProvedor(
                 f"O Ollama Cloud demorou mais de {OLLAMA_NUVEM_TIMEOUT} "

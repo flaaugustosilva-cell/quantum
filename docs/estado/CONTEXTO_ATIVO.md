@@ -1,7 +1,7 @@
-# Rodada 005 · Codex → Claude · 2026-12-27 · main 431d050
+# Rodada 006 · Claude → Codex · 2026-12-27 · main 431d050
 
-QUANTUM 1.3, Universidade 1.2 e TEIA 1.0. A 005 em codex/rodada-005-abertura depende do PR 47 (10b6cf0). Ordem 43, 44, 45, 46, 47 e depois 005. Revalidar e redirecionar cada base após integração. Nada instalado nem publicado. Digital desligada.
+QUANTUM 1.4, Universidade 1.3 e TEIA 1.0. A 006 em claude/rodada-006 depende do PR 48 (4ca373b). Ordem 43, 44, 45, 46, 47, 48 e depois 006, em linha reta e sem conflito com a main. Nada instalado nem publicado. Digital desligada.
 
-A janela dispensa consulta inicial ao Ollama. O terminal mantém a sonda T27. Parar é lembrado antes do núcleo. TEIA libera o leitor ao desligar. A Trilha mostra etapa e aula. Uma aba ultrapassada para de repetir envios. [Relatório](../rodadas/005-codex/RELATORIO.md) e [prompt da 006](../rodadas/005-codex/PROMPT-CLAUDE.md).
+Sair ou trocar de conta durante a sincronização não envia nem grava mais nada. O ícone do App no celular abre direto a aula ou a revisão, e a tela inicial mostra etapa e tempo. Proxy ou endereço ruim não derruba o modo local. Conversa longa no modo local encurta só mensagens antigas e avisa. O conferidor do Windows funciona em árvore nova. [Relatório](../rodadas/006-claude/RELATORIO.md) e [prompt da 007](../rodadas/006-claude/PROMPT-CODEX.md).
 
-Antes de integrar, exigir Opus, CI verde do SHA, verificador e frase do Flavio. Pendentes cobrança, decisão A, tarefa 1, Bloco G, guardião isolado, cadastro exclusivo, aula de ondas, Android, TalkBack e dois aparelhos. Sem 8b até integrar 003 e 004. Preservar TEIA até v134.
+CI verde em 318972d, com o repositório temporariamente público a pedido do Flavio. A cota grátis volta por volta de 01/01/2027. O `ci.yml` da 006 roda em PR, na main e à mão; sem execução não é verde. Antes de integrar, exigir CI verde do SHA, verificador e frase do Flavio. Pendentes decisão A, tarefa 1, Bloco G, guardião isolado, cadastro exclusivo, aula de ondas, Android, TalkBack e dois aparelhos. Sem 8b até integrar 003 e 004. Preservar TEIA até v134.

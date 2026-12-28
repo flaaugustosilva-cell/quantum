@@ -1564,6 +1564,64 @@ Não contorne proteções do Android ou do Play Protect.
 Não desinstale uma versão anterior para contornar
 incompatibilidade de assinatura.
 
+11.1. CRONOGRAMA PROPOSTO PARA A DIGITAL NO CELULAR E NO PC
+
+Objetivo: permitir que o Flavio confirme uma ação específica do
+PC pelo celular ou pelo leitor do próprio computador. O Guardião
+independente continua responsável por verificar cada autorização.
+
+Este cronograma define metas por rodada. A ativação real exige
+autorização expressa do Flavio para cada etapa aplicável, revisão
+e validação nos aparelhos. Na 008, mantenha a digital desligada.
+Não cadastre biometria, não altere permissões e não implante a
+ponte por causa deste cronograma.
+
+Rodada 008 — Claude · Validar o Android e preparar o Windows
+
+- Leia docs/item22i_celular_guardiao.md. Confira a integração da
+  janela única, o cadastro isolado corrigido na 007, a versão do
+  Guardião e as dependências da ponte e do aplicativo assinado.
+- Revise o código de biometria do Android 0.27 no PR 50 em
+  separado. Teste com simulações o pedido exibido, o aceite,
+  a recusa, o cancelamento, a expiração, a falha da ponte e a
+  alteração do pedido. Uma confirmação por voz não autoriza.
+- Prepare o desenho da integração nativa com Windows Hello e
+  os critérios de teste. O Windows reconheceu o leitor Goodix
+  MOC Fingerprint. Verifique o que a interface do sistema permite
+  comprovar antes de afirmar que a confirmação usou a digital.
+- Entregue resultados, lacunas e pré-requisitos para a 009.
+  Diferencie testes simulados de validação com o sensor real.
+
+Rodada 009 — Codex · Implementar no PC e integrar os dois caminhos
+
+- Implemente e teste, no escopo autorizado e com a função
+  desligada por padrão, a confirmação nativa pelo Windows Hello.
+- Integre os caminhos do PC e do Android ao mesmo pedido.
+  Verifique que a decisão vale apenas para o conteúdo exibido,
+  dentro do prazo e uma única vez. Teste respostas simultâneas,
+  duplicadas, tardias e destinadas a outro pedido.
+- Em caso de falha ou indisponibilidade do leitor, mantenha
+  o caminho de aprovação manual existente. Nenhuma falha pode
+  produzir autorização automática ou reduzir as confirmações.
+- Preserve os dados biométricos sob controle do sistema operacional.
+  Não colete, grave ou sincronize impressões digitais.
+
+Rodada 010 — Claude · Auditar e validar nos aparelhos
+
+- Providencie revisão independente de leitura e verifique as
+  correções. Com o Flavio presente e após as autorizações
+  necessárias, teste o celular e o leitor do PC em pedidos
+  inofensivos, incluindo recusa, perda de conexão e cancelamento.
+- Confira acessibilidade, clareza da ação exibida, recuperação,
+  revogação do vínculo e retorno ao funcionamento anterior.
+- Registre separadamente o que foi implementado, simulado,
+  validado fisicamente e ativado em cada aparelho. Sem condições
+  para validação, mantenha a função desligada e relate o bloqueio.
+
+Em cada passagem, leve ao próximo prompt o progresso, as provas
+e as pendências deste cronograma até a conclusão. Não avance
+uma etapa de ativação apenas porque mudou o número da rodada.
+
 ============================================================
 12. INTERFACE UNIFICADA DO QUANTUM
 ============================================================
@@ -2539,7 +2597,9 @@ Com todos os resultados da rodada.
 
 PROMPT-CODEX.md
 
-Com o prompt completo para a rodada 009.
+Com o prompt completo para a rodada 009. Inclua o cronograma
+da seção 11.1, os resultados da 008, os critérios para o PC e
+as pendências de validação do Android e da rodada 010.
 
 Inclua também evidências visuais de antes e depois e outros
 documentos necessários.

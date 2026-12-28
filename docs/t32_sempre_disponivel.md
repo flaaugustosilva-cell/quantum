@@ -366,8 +366,8 @@ sair → o processo termina
 - **D11 vê só o nome do ramo**, não mudanças sem commit nem commits locais.
 - **Sessão de dias:** os limites por sessão só zeram ao reiniciar (lado seguro); o `desfazer` de uma nota de dias atrás
   continua possível, sempre com `sim` e só se a nota não mudou.
-- **Código atualizado no disco não entra no processo aberto** (o `janela.py` e o `main.py` não importam módulos do
-  projeto mais tarde); é preciso reiniciar depois de um merge.
+- **Código atualizado no disco não entra no processo aberto** (o `janela.py` só carrega o `main.py` uma
+  vez, logo depois de a janela aparecer); é preciso reiniciar depois de um merge.
 - **Saída de outros módulos** (o `print` de qualquer um) aparece na área de conversa, como apareceria no terminal.
 
 ## 11. Vias alternativas

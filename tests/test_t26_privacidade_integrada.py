@@ -397,7 +397,7 @@ class TestPrivacidadeIntegrada(unittest.TestCase):
             return original(texto, fatos, memoria, provedor=main.PROVEDOR_LOCAL)
 
         sessao = self.sessao()
-        with patch.object(main, "preparar_contexto", sem_filtro):
+        with patch.object(main.caminho_modelo, "preparar_contexto", sem_filtro):
             sessao.executar(self.sessao_local_e("usar nuvem", PERGUNTA_NEUTRA))
         vazou = sessao.rede.vazamentos()
         self.assertIn("NOME", vazou)

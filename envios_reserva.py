@@ -19,6 +19,7 @@ import contextvars
 import hashlib
 
 from autorizacao import RISCO_LEITURA_EXTERNA, Ferramenta
+from porta_acao import exigir_autorizacao
 from provedores import nome_do_provedor, verificador_de
 
 SERVICOS = ("groq", "ollama_nuvem")
@@ -149,6 +150,7 @@ class EnviosReserva:
             if texto is None:
                 return {"success": False, "answer": None, "nao_enviado": True,
                         "erro": "o texto ou o modelo não é o aprovado"}
+            exigir_autorizacao(ferramenta)  # fora da porta de ação, recusa
             # O ErroProvedor vira resultado (o portão registra "ok": a ação rodou).
             from ai_engine import ErroProvedor
             try:
@@ -170,6 +172,7 @@ class EnviosReserva:
                 # O verificador mudou entre a proposta e a execução: não envia.
                 return {"success": False, "answer": None, "nao_enviado": True,
                         "erro": "o verificador não é o serviço aprovado"}
+            exigir_autorizacao(ferramenta)  # fora da porta de ação, recusa
             try:
                 texto = self._engine.verificar_com_outra_nuvem(texto_aprovado)
             except ErroProvedor as erro:

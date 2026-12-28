@@ -1,5 +1,31 @@
 # Histórico de mudanças
 
+## 1.4 · 28/12/2026
+
+Trilha com prévia de M01.U04 para revisão, exercício comentado e referências. Sem alterar o progresso. Testes de interrupção da sincronização em doze situações.
+
+
+## Universidade 1.3 · 27/12/2026
+
+- **Conta:** sair ou trocar de conta durante a sincronização não envia nem grava mais nada da conta anterior, também quando a saída é em outra aba.
+  O aviso "Sincronizando..." não fica mais preso.
+- **Celular:** o ícone ganhou os atalhos "Continuar a aula" e "Revisar hoje". O cartão da tela inicial mostra a etapa, o tempo e o progresso.
+  Todos os botões têm pelo menos 44 px de largura.
+- Formato dos dados: não mudou.
+
+## Universidade 1.2 · 27/12/2026
+
+A Trilha mostra a etapa, o tempo previsto e o acesso direto à aula. A aba que perdeu a vez interrompe a repetição após conflito. Nenhum novo registro de estudo.
+
+## Universidade 1.1: situação da conta à vista e botão Guardar firme (27/12/2026)
+
+- **Situação da Conta QUANTUM no topo:** uma nuvem mostra se está sincronizado, esperando a internet, se chegaram estudos ou se a conta
+  precisa de atenção. Tocar nela abre a conta. Juntar continua sendo um toque em "Atualizar". Sem conta, nada aparece.
+- **Quando a internet volta**, o App envia sozinho o que ficou esperando. Se outro aparelho enviou no meio, ele confere de novo sem pedir.
+- **Botão Guardar resposta:** no fim da página, em algumas telas, o primeiro toque se perdia porque o botão mudava de lugar. Corrigido.
+- **Versão visível** no bloco "Cópia e Conta QUANTUM".
+- Formato dos dados: não mudou.
+
 ## Cópia adulterada e código por SMS (26/12/2026)
 
 - **Cópia dos estudos:** nível, data, notas e contagens vindos de uma cópia aparecem só como texto ou número. A restauração

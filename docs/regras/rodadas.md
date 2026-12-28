@@ -1,0 +1,94 @@
+# Rodadas de auditoria e atualização
+
+Decisão do Flavio em 27/12/2026. A unidade de trabalho passa a ser **uma grande atualização por chat**.
+A rodada 001 é do Codex, a 002 é do Claude, a 003 volta ao Codex e assim por diante.
+A alternância é entre responsáveis pelo desenvolvimento. O revisor independente não consome a vez do próximo agente.
+
+## Abertura
+
+1. Leia `AGENTS.md`, `CLAUDE.md`, `PROJETO.md` e `BACKLOG.md`. Confira
+   `docs/estado/ESTADO_ATUAL.json` e `CONTEXTO_ATIVO.md`. Siga os caminhos de `rodada` para ler
+   o relatório e o prompt anteriores. Confira no Git e no PR privado o que foi realmente incorporado.
+   Uma revisão, pergunta ou retomada da mesma rodada conserva o número e o responsável.
+2. Use o modelo mais capaz disponível para o agente da vez e **esforço máximo**. Isso vale também para
+   desenho, implementação e validação. As antigas indicações de economia por tarefa são históricas.
+   Diferencie a configuração pedida da que puder confirmar. Se o chat não puder trocá-la, avise e
+   prossiga com o melhor disponível, sem contratar serviço ou gerar gasto extra.
+3. Compare o ramo, a base, as mudanças locais e a versão. Crie ramo próprio a partir da `main` atualizada.
+   Se o pacote anterior ainda estiver em revisão, a passagem e o histórico são uma dependência.
+   Preserve o ramo do outro agente e crie o seu a partir do último commit conferido daquele ramo.
+   Abra o novo PR em rascunho contra o ramo anterior e registre a dependência. Depois da integração
+   anterior, confira a base, redirecione o PR para a `main` e repita a validação. Não integre as
+   pendências por outra via. Se a rodada anterior for recusada, reconcilie o histórico com o Flavio
+   antes de avançar o número.
+
+## Versões dos produtos
+
+A rodada 001 reinicia a contagem em **QUANTUM 1.0, TEIA 1.0 e Universidade 1.0**.
+A integração da 001 mantém esses números. Registre cada versão em `docs/estado/ESTADO_ATUAL.json`.
+Preserve as versões históricas, os marcos de pesquisa da TEIA e os identificadores técnicos do App.
+
+## Auditoria das atualizações
+
+- Audite somente as atualizações. Compare a revisão recebida com sua base e as novas mudanças com o
+  ponto de partida da rodada. Registre os commits, os arquivos alterados e o resultado da revisão.
+- Verifique as mudanças de comportamento, privacidade, segurança e compatibilidade. Consulte código
+  inalterado apenas para verificar impactos diretos. Deixe áreas sem relação com a atualização fora do escopo.
+- Aplique testes direcionados e mantenha as verificações automáticas obrigatórias de regressão e CI.
+  Uma auditoria geral requer pedido expresso do Flavio.
+- Use provas reproduzíveis e dados fictícios. Rode a auditoria local R1–R5, a suíte Python e as verificações
+  aplicáveis dos demais componentes do CI. Diferencie inspeção de código, teste simulado, ensaio no aparelho
+  e medição de qualidade. Para cada lacuna registre motivo, impacto e como verificar. Preserve as proibições
+  sobre pastas pessoais, segredos, rede, modelos, medições e ações no PC.
+- Classifique os achados por gravidade e impacto, com evidência e localização. Separe defeitos já existentes,
+  regressões e hipóteses. A auditoria de desenvolvimento não substitui a revisão independente. Nunca altere uma regra ou uma prova para disfarçar uma falha.
+
+## Atualização no mesmo chat
+
+Escolha um objetivo de alto impacto a partir da auditoria e da primeira prioridade liberada no backlog.
+Combine correções, melhorias e tarefas relacionadas numa entrega que faça diferença para o uso ou a manutenção.
+Antes de implementar, defina escopo, dependências, estimativa e critérios de aceitação. Faça as alterações
+em passos verificáveis, com testes de regressão, no mesmo ramo. Complete o que estiver liberado mesmo que
+outro item dependa do Flavio. Respeite a lista de parada, o orçamento de tentativas e o limite de custo.
+
+Faça uma revisão independente de leitura nas mudanças de risco, conforme `CLAUDE.md`. Registre os
+achados e a correção de cada um. Indique o revisor efetivo e qualquer revisão exigida ainda pendente.
+Atualize os hashes dos arquivos governados no manifesto. Rode a suíte completa no conjunto final,
+confira o diff e o estado do Git. Mantenha os requisitos de CI, verificador no Windows, frase pessoal
+do Flavio, decisão de junção e permissões de publicação. Uma grande atualização não amplia a autonomia do QUANTUM.
+
+Cada rodada segue as doze frentes e as regras permanentes de `docs/evolucao.md`, com pelo menos uma melhoria visual
+perceptível e as versões em dia nos produtos. As Skills de `docs/skills/` dão o procedimento, sem conceder permissão.
+
+## Encerramento obrigatório
+
+Entregue os dois arquivos a seguir **sem esperar outro pedido**, no ramo da rodada, em português simples.
+Mantenha o histórico anterior. Use o número com pelo menos três dígitos e o autor em minúsculas.
+
+1. `docs/rodadas/NNN-autor/RELATORIO.md`. Inclua objetivo e resultado, autor e configuração, data, versão,
+   base e ramo, auditoria das mudanças e impactos diretos, gravidade e evidências, mudanças e arquivos, justificativas,
+   testes com comandos, contagens e falhas, revisão, riscos, itens adiados, como testar e voltar atrás,
+   decisões do Flavio, situação de integração e próxima prioridade. Identifique a base no Git e informe
+   o hash final no PR e no chat após o commit.
+2. `docs/rodadas/NNN-autor/PROMPT-DESTINO.md`. Escreva o prompt pronto para copiar no outro agente.
+   Nomeie o destinatário e a próxima rodada, peça modelo mais capaz e esforço máximo, inclua base, ramo,
+   versão, leituras, evidências, testes, restrições, pendências, ação do Flavio e critérios para a próxima
+   grande atualização. Exija auditoria das atualizações e entrega de relatório e prompt de volta.
+
+Atualize `HISTORICO.md`, o backlog e os dois arquivos de estado. No JSON, `rodada` contém
+`numero`, `autor`, `proximo`, `relatorio` e `prompt`. Verifique com `python -m unittest tests.test_rodadas`.
+No PR em rascunho, mantenha a seção **Passagem** com links para os dois arquivos, estado e números.
+No chat, resuma o resultado e as limitações, forneça os links e o prompt completo em bloco de código.
+
+### Prompt curto para iniciar a próxima rodada
+
+Ao final de cada rodada, salve o prompt completo na pasta da rodada e no GitHub, no ramo autorizado.
+Além das entregas acima, inclua no chat um **prompt curto** em bloco de código separado, pronto para copiar
+e colar sem edição. Nomeie o agente e a próxima rodada, peça o modelo mais capaz disponível e esforço máximo.
+Indique repositório, ramo, caminho e link direto para o prompt completo no commit conferido. Peça ao agente
+que leia integralmente o arquivo antes de alterar o código, confira o estado atual, siga todas as diretrizes
+e inicie a rodada. Repita esta orientação no prompt completo seguinte. Se o envio estiver bloqueado, informe
+o impedimento e o caminho local, sem inventar um link ou anunciar a passagem como concluída.
+
+Se algo impedir o fechamento, documente o progresso e o bloqueio, sem anunciar conclusão ou avançar a vez.
+O Flavio inicia o próximo chat. Não há disparo automático nem envio a outro serviço.

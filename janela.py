@@ -16,6 +16,9 @@ nenhum poder novo: o portão (`autorizacao.py`, idêntico) decide tudo.
   mesmo atraso contra clique sem querer. Nenhum responde ao portão.
 - Cada pergunta tem um identificador aleatório; a resposta vale uma vez, só
   para ela. Sem resposta em 10 minutos, "Parar" ou fechar a janela: recusa.
+- Rodada 004: a janela aparece antes de carregar o núcleo (`main.py` é importado no fio de trabalho). As
+  sugestões acima do campo são itens do menu: escolher uma é igual a clicar no menu, com os mesmos avisos.
+  A seta para cima repete um pedido desta conversa; a lista fica só na memória e some com a tela limpa.
 - `python janela.py --terminal` mantém a fase 1: toda pergunta é respondida
   no terminal e a janela só avisa "Confirme no terminal".
 - O núcleo roda num fio de trabalho; só o fio da janela mexe no Tk. A saída
@@ -43,13 +46,13 @@ import time
 from types import SimpleNamespace
 
 import abrir_estudar
+import aparencia
 import botoes_janela
 import chamada_voz
 import escuta_lembrada
-import main
 import sempre_disponivel
-import visual_janela as visual
 import voz
+from versao import VERSAO
 
 AVISO_DA_JANELA = (
     "Confirmações (sim, s/n, CONFIRMO...) são respondidas no TERMINAL, não aqui."
@@ -86,12 +89,24 @@ _CABECALHOS_DO_PORTAO = (
     "🌐 Leitura externa →",
     "↩️ Pedido para desfazer",
 )
+MAX_PEDIDOS_LEMBRADOS = 30  # seta para cima: só na memória, nunca respostas a perguntas
 # O que o núcleo escreve ao abrir e a janela não repete: contas de arquivos, a lista de comandos (está nos menus) e o
 # guardião fechado (o rótulo do topo mostra, e acompanha quando ele abre). Todo o resto aparece, inclusive os avisos.
-_ABERTURA_ESCONDIDA = ("====", "QUANTUM v", "✓ ", "Digite 'sair'", "Comandos: ", main.porta_guardiao.AVISO_SEM_GUARDIAO[:40])
+_ABERTURA_ESCONDIDA = ("====", "QUANTUM v", "✓ ", "Digite 'sair'", "Comandos: ", "⚠️ O guardião não está aberto")
 SAUDACAO = "Oi! Escreva o que você precisa, do seu jeito, ou escolha num dos menus.\n"
 _ENCERRAR = object()
 _RECUSA = object()
+
+
+def _canal_do_terminal():
+    """O canal do terminal só é preciso na fase 1 ou numa falha: o núcleo não pesa na abertura da janela."""
+    import main
+    return main.CanalTerminal()
+
+
+def _abrir_nucleo(canal):
+    import main
+    return main.Nucleo(canal)
 
 
 class _Pendente:
@@ -107,9 +122,12 @@ class CanalJanela:
     """Escreve numa fila para a janela. Pergunta pelo terminal (fase 1) ou pela
     janela (fase 2, `na_janela=True`)."""
 
+    # Na janela o diagnóstico só é útil quando solicitado pelo usuário.
+    adiar_diagnostico = True
+
     def __init__(self, saida, canal_terminal=None, na_janela=False, prazo=PRAZO_RESPOSTA_S):
         self._saida = saida
-        self._terminal = canal_terminal or main.CanalTerminal()
+        self._canal_terminal = canal_terminal
         self._na_janela = na_janela
         self._prazo = prazo
         self._trava = threading.Lock()
@@ -117,6 +135,12 @@ class CanalJanela:
         self._recusar_tudo = False
         self._linhas_aprovacao = []
         self.abrindo = False  # só enquanto o núcleo abre
+
+    @property
+    def _terminal(self):
+        if self._canal_terminal is None:
+            self._canal_terminal = _canal_do_terminal()
+        return self._canal_terminal
 
     def escrever(self, *args, sep=" ", end="\n", **_):
         texto = sep.join(str(parte) for parte in args) + end
@@ -246,15 +270,19 @@ class Controlador:
         self.nucleo = None
         self.falha_ao_iniciar = False
         self._relogio = relogio  # só no modo --sempre (T32, D9 e D10)
-        self._terminal = canal_terminal or main.CanalTerminal()
         self.perguntas_na_janela = perguntas_na_janela
-        self.canal = CanalJanela(self.saida, self._terminal, perguntas_na_janela, prazo)
-        self._criar_nucleo = criar_nucleo or main.Nucleo
+        self.canal = CanalJanela(self.saida, canal_terminal, perguntas_na_janela, prazo)
+        self._criar_nucleo = criar_nucleo or _abrir_nucleo
         self._entrada = queue.Queue()
         self._trava = threading.Lock()
+        self._parar_na_abertura = False
         self._pendentes = 1  # a abertura conta como trabalho em andamento
         self._fio = None
         self._conferindo = threading.Lock()  # uma conferência do guardião por vez
+
+    @property
+    def _terminal(self):
+        return self.canal._terminal
 
     def iniciar(self):
         self._fio = threading.Thread(target=self._trabalhar, daemon=True)
@@ -384,16 +412,24 @@ class Controlador:
 
         02.2f: a pergunta agora espera no terminal do guardião; o freio da porta é acionado já aqui (seguro
         entre fios), e o guardião retira a pergunta antes de qualquer resposta chegar."""
-        portao = getattr(self.nucleo, "portao", None)
+        self.canal.recusar_pendente(tudo=True)
+        with self._trava:
+            self._pendentes += 1
+            nucleo = self.nucleo
+            if nucleo is None:
+                self._parar_na_abertura = True
+        if nucleo is not None:
+            self._frear(nucleo)
+        self._entrada.put("parar")
+
+    @staticmethod
+    def _frear(nucleo):
+        portao = getattr(nucleo, "portao", None)
         if portao is not None:
             try:
                 portao.acionar_freio()
             except Exception:
-                pass
-        self.canal.recusar_pendente(tudo=True)
-        with self._trava:
-            self._pendentes += 1
-        self._entrada.put("parar")
+                pass  # O comando parar também segue pela fila.
 
     def encerrar(self):
         self.canal.recusar_pendente(tudo=True)
@@ -413,13 +449,21 @@ class Controlador:
             aviso = f"⚠ Não foi possível iniciar: {type(erro).__name__}\n"
             self.falha_ao_iniciar = True
             self.saida.put(("texto", aviso))
-            if self._relogio is None:  # no modo --sempre não há terminal
-                self._terminal.escrever(aviso, end="")  # a janela fecha logo depois
-            self._terminou_um(False)
+            try:
+                if self._relogio is None:  # no modo --sempre não há terminal
+                    self._terminal.escrever(aviso, end="")  # a janela fecha logo depois
+            except Exception:  # noqa: BLE001  (o terminal vem do `main`, que pode ser o que falhou)
+                pass
+            finally:
+                self._terminou_um(False)
             return
         finally:
             self.canal.abrindo = False
-        self.nucleo = nucleo
+        with self._trava:
+            self.nucleo = nucleo
+            parar = self._parar_na_abertura
+        if parar:
+            self._frear(nucleo)
         if self.perguntas_na_janela:
             self.saida.put(("texto", SAUDACAO))
         self._terminou_um(True)
@@ -455,6 +499,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     `ao_iniciar(peças)` é um gancho só dos testes: recebe os widgets e as
     funções dos botões."""
     import tkinter as tk
+    from tkinter import ttk
 
     controlador = controlador or Controlador(perguntas_na_janela=True)
     raiz = tk.Tk()
@@ -463,63 +508,84 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     except tk.TclError:
         pass
     raiz.title("QUANTUM")
-    raiz.config(bg=visual.FUNDO)
-    raiz.geometry("960x680")
-    raiz.minsize(760, 480)
+    tema = aparencia.Tema(raiz)
+    px = tema.px
+    largura = min(px(940), raiz.winfo_screenwidth() - px(40))
+    altura = min(px(660), raiz.winfo_screenheight() - px(100))
+    raiz.geometry(f"{largura}x{altura}")
+    raiz.minsize(min(px(760), largura), min(px(480), altura))
+    tema.registrar(raiz, "fundo")
+    margem = px(16)
 
-    topo_janela = visual.quadro(tk, raiz)
-    topo_janela.pack(fill="x", padx=20, pady=(14, 0))
-    visual.rotulo(tk, topo_janela, "QUANTUM", visual.TEXTO, visual.LETRA_TITULO).pack(side="left")
-    visual.rotulo(tk, topo_janela, f"O que você precisa?   (versão {main.VERSAO})", visual.DESTAQUE).pack(side="left", padx=(14, 0), pady=(8, 0))
-    botao_estudar = visual.botao(tk, topo_janela, "Estudar")
-    botao_estudar.pack(side="right")
+    topo_janela = ttk.Frame(raiz)
+    topo_janela.pack(fill="x", padx=margem, pady=(px(12), 0))
+    ttk.Label(topo_janela, text="QUANTUM", style="Titulo.TLabel").pack(side="left")
+    ttk.Label(topo_janela, text=VERSAO, style="Suave.TLabel").pack(side="left", padx=(px(8), 0), pady=(px(5), 0))
+    botao_estudar = ttk.Button(topo_janela, text="Estudar")
+    botao_estudar.pack(side="right", padx=(px(8), 0))
     # Chamar pela voz: só volta ligado se o Flavio o deixou ligado. A placa fica por cima de tudo enquanto o microfone espera a chamada.
-    botao_chamar = visual.botao(tk, topo_janela, CHAMAR_DESLIGADO)
+    botao_chamar = ttk.Button(topo_janela, text=CHAMAR_DESLIGADO)
     if controlador.perguntas_na_janela:
-        botao_chamar.pack(side="right", padx=(0, 8))
-    placa, rotulo_placa, botao_placa = visual.placa(tk, raiz)
-    rotulo_guardiao = visual.rotulo(tk, raiz, cursor="hand2")
-    rotulo_guardiao.pack(fill="x", padx=20, pady=(2, 0))
-    # Pedido que espera o Flavio no guardião; só aparece quando há um.
-    faixa_pedido = visual.quadro(tk, raiz, visual.SUPERFICIE)
-    botao_pc = visual.botao(tk, faixa_pedido, "Autorizar neste PC")
-    rotulo_pedido = visual.rotulo(tk, faixa_pedido, cor=visual.TEXTO, letra=visual.LETRA_FORTE)
-    rotulo_pedido.pack(side="left", fill="x", expand=True, padx=12, pady=8)
-    aviso = visual.rotulo(
-        tk, raiz, AVISO_NA_JANELA if controlador.perguntas_na_janela else AVISO_DA_JANELA,
-        letra=visual.LETRA_PEQUENA,
-    )
-    aviso.pack(fill="x", padx=20)
+        botao_chamar.pack(side="right")
+    placa, rotulo_placa, botao_placa = tema.placa()
+    botao_tema = ttk.Button(topo_janela, style="Leve.TButton")
+    botao_tema.pack(side="right")
+    botao_maior = ttk.Button(topo_janela, text="A+", width=3, style="Leve.TButton",
+                             command=lambda: tema.mudar_letra(1))
+    botao_maior.pack(side="right")
+    botao_menor = ttk.Button(topo_janela, text="A−", width=3, style="Leve.TButton",
+                             command=lambda: tema.mudar_letra(-1))
+    botao_menor.pack(side="right")
 
-    faixa = visual.quadro(tk, raiz)  # o menu: cada item vira o comando que seria digitado
-    faixa.pack(fill="x", padx=20, pady=(10, 0))
+    rotulo_guardiao = aparencia.quebrar(ttk.Label(raiz, text="", style="Suave.TLabel", cursor="hand2"))
+    rotulo_guardiao.pack(fill="x", padx=margem, pady=(px(2), 0))
+    # Pedido que espera o Flavio no guardião; só aparece quando há um.
+    faixa_pedido = ttk.Frame(raiz, style="Faixa.TFrame")
+    botao_pc = ttk.Button(faixa_pedido, text="Autorizar neste PC", style="Sugestao.TButton")
+    rotulo_pedido = aparencia.quebrar(ttk.Label(faixa_pedido, style="Faixa.TLabel"))
+    rotulo_pedido.pack(side="left", fill="x", expand=True, padx=px(12), pady=px(8))
+    aviso = aparencia.quebrar(ttk.Label(
+        raiz, style="Suave.TLabel",
+        text=AVISO_NA_JANELA if controlador.perguntas_na_janela else AVISO_DA_JANELA,
+    ))
+    aviso.pack(fill="x", padx=margem)
+
+    faixa = ttk.Frame(raiz)  # o menu: cada item vira o comando que seria digitado
+    faixa.pack(fill="x", padx=px(8), pady=(px(8), 0))
     menus = []
 
-    quadro = visual.quadro(tk, raiz, visual.SUPERFICIE)
-    tela, _rolagem = visual.texto_rolavel(tk, quadro)
-    tela.tag_config("voce", foreground=visual.DESTAQUE, font=visual.LETRA_FORTE, spacing1=12)
+    quadro = ttk.Frame(raiz)
+    rolagem = ttk.Scrollbar(quadro)
+    rolagem.pack(side="right", fill="y")
+    tela = tk.Text(quadro, wrap="word", state="disabled", yscrollcommand=rolagem.set, width=20, height=4)
+    tela.pack(side="left", fill="both", expand=True)
+    tema.registrar(tela, "conversa")
+    rolagem.config(command=tela.yview)
 
-    rotulo = visual.rotulo(tk, raiz, cor=visual.TEXTO, letra=visual.LETRA_FORTE)
-    respostas = visual.quadro(tk, raiz)  # botões da pergunta ou do menu; só aparece quando há algum
+    rotulo = aparencia.quebrar(ttk.Label(raiz, text="", style="Pergunta.TLabel"))
+    respostas = ttk.Frame(raiz)  # botões da pergunta ou do menu; só aparece quando há algum
+    sugestoes = ttk.Frame(raiz)  # itens do menu que combinam com o que está escrito
 
-    barra = visual.quadro(tk, raiz)
+    barra = ttk.Frame(raiz)
     # De baixo para cima, e a conversa por último: se faltar espaço, encolhe ela, nunca o campo nem o Parar.
-    barra.pack(side="bottom", fill="x", padx=20, pady=(0, 18))
-    rotulo.pack(side="bottom", fill="x", padx=20, pady=(0, 6))
-    quadro.pack(fill="both", expand=True, padx=20, pady=(12, 8))
-    campo = visual.campo(tk, barra, width=10)
+    barra.pack(side="bottom", fill="x", padx=margem, pady=(0, margem))
+    sugestoes.pack(side="bottom", fill="x", padx=margem, pady=(0, px(8)))
+    rotulo.pack(side="bottom", fill="x", padx=margem)
+    quadro.pack(fill="both", expand=True, padx=margem, pady=px(8))
+    escrito_no_campo = tk.StringVar(raiz)
+    campo = ttk.Entry(barra, textvariable=escrito_no_campo, font=tema.controle, width=10)
     campo.pack(side="left", fill="x", expand=True)
-    botao_enviar = visual.botao(tk, barra, "Enviar", "cheio", state="disabled")
-    botao_enviar.pack(side="left", padx=(8, 0))
-    botao_parar = visual.botao(tk, barra, "Parar tudo", "alerta")
-    botao_parar.pack(side="left", padx=(8, 0))
+    botao_enviar = ttk.Button(barra, text="Enviar", state="disabled", style="Principal.TButton")
+    botao_enviar.pack(side="left", padx=(px(8), 0))
+    botao_parar = ttk.Button(barra, text="Parar tudo", style="Perigo.TButton")
+    botao_parar.pack(side="left", padx=(px(8), 0))
     # P10: "Ver a tela" = o comando `tela`; a janela se esconde para não sair na captura.
-    botao_tela = visual.botao(tk, barra, "Ver a tela")
-    botao_tela.pack(side="left", padx=(8, 0))
-    botao_falar = visual.botao(tk, barra, "Falar")
-    rotulo_voz = visual.rotulo(tk, raiz, cor=visual.DESTAQUE)
+    botao_tela = ttk.Button(barra, text="Ver a tela")
+    botao_tela.pack(side="left", padx=(px(8), 0))
+    botao_falar = ttk.Button(barra, text="Falar")
+    rotulo_voz = aparencia.quebrar(ttk.Label(raiz, style="Pergunta.TLabel"))
     if controlador.perguntas_na_janela:  # na fase 1 as respostas são no terminal, longe desta janela
-        botao_falar.pack(side="left", padx=(8, 0))
+        botao_falar.pack(side="left", padx=(px(8), 0))
 
     estado = {
         "fechar": False, "pediu_fechar": False,
@@ -529,6 +595,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         "ouvinte": None, "ouvinte_antigo": None, "da_voz": "",
         "vigia": None, "vigia_antigo": None, "chamado": None, "estado_vigia": "", "escondi_em": None,
         "montando": None, "salvar_nota": False, "pedido": None,
+        "pedidos": [], "volta": 0, "ultimo_pedido": "", "sugeridos": (),
     }
 
     def depois(ms, funcao):
@@ -575,8 +642,15 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def mostrar(texto, marca=()):
         inserir(tela, texto, marca=marca)
 
+    def avisar(texto):
+        mostrar(texto, "aviso")
+
     def limpar_tela(texto=""):
-        # T32 (D9): só a TELA. Memória, fatos e auditoria não mudam.
+        # T32 (D9): só a TELA. Memória, fatos e auditoria não mudam. A lista da seta para cima vai junto:
+        # quem chama a janela não pode rever por ela o que foi escondido.
+        estado["pedidos"].clear()
+        estado["volta"], estado["ultimo_pedido"] = 0, ""
+        campo.delete(0, "end")
         tela.config(state="normal")
         tela.delete("1.0", "end")
         tela.config(state="disabled")
@@ -617,9 +691,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             esconder_conversa()
 
     def ajustar_guardiao():
-        texto = TEXTO_GUARDIAO[controlador.situacao_guardiao()]
+        situacao = controlador.situacao_guardiao()
+        texto = TEXTO_GUARDIAO[situacao]
         if rotulo_guardiao["text"] != texto:
-            rotulo_guardiao.config(text=texto)
+            rotulo_guardiao.config(text=texto, style={
+                "aberto": "ok.Suave.TLabel", "fechado": "aviso.Suave.TLabel",
+                "freio": "perigo.Suave.TLabel"}.get(situacao, "Suave.TLabel"))
         pedido = controlador.pedido_esperando()
         if pedido == estado["pedido"]:
             return
@@ -632,8 +709,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         botao_pc.pack_forget()
         if tem_cartao:
             botao_pc.config(state="normal")
-            botao_pc.pack(side="right", padx=8, pady=6, before=rotulo_pedido)
-        faixa_pedido.pack(fill="x", padx=20, pady=(8, 0), after=rotulo_guardiao)
+            botao_pc.pack(side="right", padx=px(8), pady=px(6), before=rotulo_pedido)
+        faixa_pedido.pack(fill="x", padx=margem, pady=(px(8), 0), after=rotulo_guardiao)
 
     def mostrar_no_pc():
         botao_pc.config(state="disabled")
@@ -650,7 +727,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         botao_estudar.config(state="disabled")  # um clique duplo não abre dois
         depois(3000, lambda: botao_estudar.config(state="normal"))
         if not abrir_estudar.abrir():
-            mostrar("⚠ Não achei o Chrome, onde ficam os seus estudos, e por isso não abri em outro navegador. Tente QUANTUM Estudar, no menu Iniciar.\n")
+            avisar("⚠ Não achei o Chrome, onde ficam os seus estudos, e por isso não abri em outro navegador. Tente QUANTUM Estudar, no menu Iniciar.\n")
 
     botao_estudar.config(command=estudar)
 
@@ -666,11 +743,84 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             text="Responder" if respondendo else item.botao if item and item.pergunta else "Enviar",
             state="normal" if (respondendo or not controlador.ocupado) else "disabled",
         )
-        visual.acertar_cheio(botao_enviar)
         livre = "disabled" if respondendo or controlador.ocupado else "normal"
         for menu in menus:
             if str(menu["state"]) != livre:
                 menu.config(state=livre)
+        ajustar_sugestoes()
+
+    # --- sugestões e pedidos repetidos ----------------------------------------
+
+    botoes_sugestao = []
+
+    def ajustar_sugestoes():
+        """Só mostra itens do menu. Com pergunta, autorização, item escolhido ou trabalho em curso, some."""
+        if (controlador.ocupado or estado["pergunta"] is not None or estado["aprovacao"] is not None
+                or estado["montando"] is not None):
+            itens = ()
+        else:
+            escrito = escrito_no_campo.get()
+            itens = (botoes_janela.sugerir(escrito) if escrito.strip()
+                     else botoes_janela.proximos(estado["ultimo_pedido"]))
+        if itens == estado["sugeridos"]:
+            return
+        estado["sugeridos"] = itens
+        for n, botao in enumerate(botoes_sugestao):
+            if n < len(itens):
+                botao.config(text=itens[n].nome)
+                botao.pack(side="left", padx=(0, px(6)))
+            else:
+                botao.pack_forget()
+
+    def escolher_sugestao(n):
+        if n < len(estado["sugeridos"]):
+            item = estado["sugeridos"][n]
+            campo.delete(0, "end")  # o que estava escrito era a busca
+            campo.focus_set()  # senão um Enter repetido cairia no botão, que logo mostra outra sugestão
+            escolher_item(item)
+
+    def descer_para_sugestoes(_evento=None):
+        if estado["volta"]:
+            return andar_nos_pedidos(-1)
+        if estado["sugeridos"]:
+            botoes_sugestao[0].focus_set()
+        return "break"
+
+    def andar_nas_sugestoes(n):
+        if 0 <= n < len(estado["sugeridos"]):
+            botoes_sugestao[n].focus_set()
+        return "break"
+
+    def andar_nos_pedidos(passo):
+        """Seta para cima e para baixo: pedidos já feitos nesta conversa. Só escreve no campo; não envia."""
+        if estado["pergunta"] is not None or estado["montando"] is not None:
+            return "break"
+        volta = min(len(estado["pedidos"]), max(0, estado["volta"] + passo))
+        if volta != estado["volta"]:
+            campo.delete(0, "end")
+            if volta:
+                campo.insert(0, estado["pedidos"][-volta])
+            estado["volta"] = volta
+        return "break"
+
+    def procurar_comando(_evento=None):
+        campo.focus_set()
+        campo.selection_range(0, "end")
+        return "break"
+
+    def trocar_tema():
+        tema.alternar()
+        botao_tema.config(text="Tema claro" if tema.nome == "escuro" else "Tema escuro")
+
+    for n in range(botoes_janela.MAX_SUGESTOES):
+        botao = ttk.Button(sugestoes, style="Sugestao.TButton", command=lambda n=n: escolher_sugestao(n))
+        botao.bind("<Return>", lambda _evento, n=n: escolher_sugestao(n))
+        botao.bind("<Right>", lambda _evento, n=n: andar_nas_sugestoes(n + 1))
+        botao.bind("<Left>", lambda _evento, n=n: andar_nas_sugestoes(n - 1))
+        botao.bind("<Up>", procurar_comando)
+        botao.bind("<Down>", procurar_comando)
+        botao.bind("<Escape>", procurar_comando)
+        botoes_sugestao.append(botao)
 
     def armar():
         # Quem estava digitando não responde sem querer a uma pergunta que acabou de chegar.
@@ -691,11 +841,11 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             return
         criados = []
         for nome, comando in botoes:
-            botao = visual.botao(tk, respostas, nome, command=comando,
-                                 state="disabled" if atraso else "normal")
-            botao.pack(side="left", padx=(0, 8))
+            botao = ttk.Button(respostas, text=nome, command=comando,
+                              state="disabled" if atraso else "normal")
+            botao.pack(side="left", padx=(0, px(8)))
             criados.append(botao)
-        respostas.pack(side="bottom", fill="x", padx=20, pady=(0, 8), after=barra)
+        respostas.pack(side="bottom", fill="x", padx=margem, pady=(px(4), px(8)), after=barra)
 
         def ligar():
             for botao in criados:
@@ -716,6 +866,10 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     def pedir_ao_quantum(texto):
         mostrar(f"Você: {texto}\n", "voce")
+        if not estado["pedidos"] or estado["pedidos"][-1] != texto:
+            estado["pedidos"].append(texto)
+            del estado["pedidos"][:-MAX_PEDIDOS_LEMBRADOS]
+        estado["volta"], estado["ultimo_pedido"] = 0, texto
         controlador.conferir_guardiao()
         controlador.enviar(texto)
         ajustar_botao()
@@ -752,7 +906,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if estado["prompt"] == botoes_janela.PROMPT_NOTA and escrito.strip():
             # O que ainda está no campo é a última linha da nota: vai antes do fim.
             if not escrito.isprintable():
-                mostrar("⚠ Não enviei: o texto tem mais de uma linha ou um sinal escondido. Escreva numa linha só.\n")
+                avisar("⚠ Não enviei: o texto tem mais de uma linha ou um sinal escondido. Escreva numa linha só.\n")
                 return
             if controlador.responder(identificador, escrito, "pergunta"):
                 estado["salvar_nota"] = True
@@ -820,7 +974,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if controlador.responder(ap["id"], texto, "aprovacao"):
             mostrar(f"Sua resposta ao pedido de autorização: {texto or '(vazia: recusado)'}\n")
         else:
-            mostrar("⚠ Esse pedido já tinha acabado. Sua resposta não foi usada.\n")
+            avisar("⚠ Esse pedido já tinha acabado. Sua resposta não foi usada.\n")
         fechar_aprovacao()
         ajustar_botao()
 
@@ -841,32 +995,37 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         armar()
         topo = tk.Toplevel(raiz)  # sem grab: o Parar da janela principal continua ao alcance
         topo.title("Autorização do QUANTUM")
-        topo.config(bg=visual.FUNDO)
-        topo.geometry("760x540")
-        topo.minsize(600, 420)
+        topo.geometry(f"{min(px(760), raiz.winfo_screenwidth() - px(40))}x{min(px(520), raiz.winfo_screenheight() - px(100))}")
+        topo.minsize(min(px(480), raiz.winfo_screenwidth() - px(40)), min(px(330), raiz.winfo_screenheight() - px(100)))
         topo.transient(raiz)
-        aviso_ap = visual.rotulo(tk, topo, AVISO_AUTORIZACAO, visual.TEXTO, visual.LETRA_FORTE)
-        aviso_ap.pack(fill="x", padx=20, pady=(16, 0))
-        # De baixo para cima, como na conversa: se faltar espaço, o pedido rola, e Recusar nunca some.
-        linha = visual.quadro(tk, topo)
-        linha.pack(side="bottom", fill="x", padx=20, pady=(6, 18))
-        visual.rotulo(tk, topo, " ".join(prompt.split()), visual.TEXTO).pack(
-            side="bottom", fill="x", padx=20)
-        quadro_ap = visual.quadro(tk, topo, visual.SUPERFICIE)
-        quadro_ap.pack(fill="both", expand=True, padx=20, pady=10)
-        texto_ap, _rolagem_ap = visual.texto_rolavel(tk, quadro_ap)
+        tema.registrar(topo, "fundo")
+        aviso_ap = aparencia.quebrar(ttk.Label(topo, text=AVISO_AUTORIZACAO, style="Forte.TLabel"))
+        aviso_ap.pack(fill="x", padx=margem, pady=(px(12), 0))
+        quadro_ap = ttk.Frame(topo)
+        rolagem_ap = ttk.Scrollbar(quadro_ap)
+        rolagem_ap.pack(side="right", fill="y")
+        texto_ap = tk.Text(quadro_ap, wrap="word", state="disabled",
+                           yscrollcommand=rolagem_ap.set)
+        texto_ap.pack(side="left", fill="both", expand=True)
+        tema.registrar(texto_ap, "conversa")
+        rolagem_ap.config(command=texto_ap.yview)
         texto_ok = inserir(texto_ap, "\n".join(linhas) + "\n", estrito=True)
         if not texto_ok:
             inserir(texto_ap, "⚠ Não foi possível mostrar o pedido inteiro. RECUSE (botão Recusar).\n")
         texto_ap.yview_moveto(0.0)
-        entrada = visual.campo(tk, linha, width=10, state="disabled")
+        pergunta_ap = aparencia.quebrar(ttk.Label(topo, text=" ".join(prompt.split()), style="Pergunta.TLabel"))
+        linha = ttk.Frame(topo)
+        # De baixo para cima: se faltar altura, o pedido rola, e Recusar nunca some.
+        linha.pack(side="bottom", fill="x", padx=margem, pady=(px(8), margem))
+        pergunta_ap.pack(side="bottom", fill="x", padx=margem)
+        quadro_ap.pack(fill="both", expand=True, padx=margem, pady=px(8))
+        entrada = ttk.Entry(linha, state="disabled", font=tema.controle, width=10)
         entrada.pack(side="left", fill="x", expand=True)
-        botao_resp = visual.botao(tk, linha, "Responder", "cheio", state="disabled",
-                                  command=responder_aprovacao)
-        botao_resp.pack(side="left", padx=(8, 0))
-        visual.acertar_cheio(botao_resp)
-        botao_rec = visual.botao(tk, linha, "Recusar", "alerta", command=recusar_aprovacao)
-        botao_rec.pack(side="left", padx=(8, 0))
+        botao_resp = ttk.Button(linha, text="Responder", state="disabled", style="Principal.TButton",
+                                command=responder_aprovacao)
+        botao_resp.pack(side="left", padx=(px(8), 0))
+        botao_rec = ttk.Button(linha, text="Recusar", style="Perigo.TButton", command=recusar_aprovacao)
+        botao_rec.pack(side="left", padx=(px(8), 0))
         ap = {
             "id": identificador, "topo": topo, "entrada": entrada, "texto": texto_ap,
             "botao": botao_resp, "recusar": botao_rec, "aviso": aviso_ap, "liga": False, "focada": False,
@@ -889,7 +1048,6 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
                     ap["liga"] = True
                     entrada.config(state="normal")
                     botao_resp.config(state="normal")
-                    visual.acertar_cheio(botao_resp)
             if ap["liga"]:
                 # O foco só vai para o campo de autorização quando o Flavio parou de digitar
                 # na conversa há 1 s; senão o resto do que ele digita cairia na resposta.
@@ -927,7 +1085,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         ouvinte = criar_ouvinte(lambda *aviso: controlador.saida.put(("voz", *aviso)), **opcoes)
         estado["ouvinte"] = ouvinte
         botao_falar.config(text="Parar de ouvir")
-        rotulo_voz.pack(side="bottom", fill="x", padx=20, pady=(0, 6), before=quadro)
+        rotulo_voz.pack(side="bottom", fill="x", padx=margem, pady=(0, px(6)), before=quadro)
         ouvinte.permitir(pode_ouvir())
         ouvinte.ligar()
 
@@ -1022,7 +1180,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             placa.withdraw()
             return
         rotulo_placa.config(text=f"🎤 {texto}")
-        visual.por_no_canto(placa)
+        aparencia.por_no_canto(placa)
 
     def ao_vigiar(vigia, tipo, valor):
         if tipo == "chamou":
@@ -1082,6 +1240,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def tratar_frase(texto):
         if not controlador.texto_valido(texto):
             return
+        import main  # já carregado: só há frase com o núcleo pronto
         para_onde = voz.destino(texto, controlador.modo_local(), main.extrair_nome_atribuido(texto)[0])
         if para_onde == voz.PARAR_DE_OUVIR:
             motivo = voz.MSG_DESLIGADO + " Para acionar o freio, use o botão Parar tudo."
@@ -1132,7 +1291,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
                 campo.delete(0, "end")
                 return
             if not texto.isprintable():
-                mostrar("⚠ Não enviei: o texto tem mais de uma linha ou um sinal escondido. Escreva numa linha só.\n")
+                avisar("⚠ Não enviei: o texto tem mais de uma linha ou um sinal escondido. Escreva numa linha só.\n")
                 return
             campo.delete(0, "end")
             prompt = estado["prompt"]
@@ -1145,13 +1304,11 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if texto == estado["da_voz"] and time.monotonic() < estado["liberar_em"]:
             return  # a frase ouvida acabou de entrar no campo: o texto fica lá
         if not controlador.texto_valido(texto):
-            mostrar("⚠ Não enviei: o texto tem mais de uma linha ou um sinal escondido. Escreva numa linha só.\n")
+            avisar("⚠ Não enviei: o texto tem mais de uma linha ou um sinal escondido. Escreva numa linha só.\n")
             return
         item = estado["montando"]
         if item is not None and item.pergunta:
-            linha, corrigir = botoes_janela.palavra_que_vale_sempre(texto), None
-            if linha is None:
-                linha, corrigir = botoes_janela.montar(item, texto)
+            linha, corrigir = botoes_janela.montar(item, texto)
             if corrigir:  # nada é enviado: o texto fica no campo para acertar
                 rotulo.config(text=f"⚠ {corrigir}")
                 return
@@ -1165,10 +1322,10 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         desligar_chamada(lembrar=False)
         desistir_do_menu()
         if controlador.pergunta_pendente is not None:
-            mostrar("⚠ Parei. Recusei o pedido que esperava e vou recusar os próximos. O aviso do alto da janela "
-                    "diz como voltar.\n")
+            avisar("⚠ Parei. Recusei o pedido que esperava e vou recusar os próximos. O aviso do alto da janela "
+                   "diz como voltar.\n")
         elif controlador.ocupado:
-            mostrar(
+            avisar(
                 "⚠ Parei os pedidos de autorização: se havia um esperando, foi recusado, e os próximos também serão. "
                 "O aviso do alto da janela diz como voltar. O que já estava em andamento ainda pode terminar.\n"
             )
@@ -1223,7 +1380,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         # o primeiro pedido, com o QUANTUM ocupado, só avisa; o segundo fecha.
         if controlador.ocupado and not estado["pediu_fechar"]:
             estado["pediu_fechar"] = True
-            mostrar("⚠ Ainda estou trabalhando. Para sair mesmo assim, feche de novo.\n")
+            avisar("⚠ Ainda estou trabalhando. Para sair mesmo assim, feche de novo.\n")
             return
         fechar()
 
@@ -1258,7 +1415,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             if tipo in ("pergunta", "aprovacao"):
                 controlador.recusar_pendente()
             try:
-                mostrar(f"⚠ Não consegui mostrar uma parte ({type(erro).__name__}).\n")
+                avisar(f"⚠ Não consegui mostrar uma parte ({type(erro).__name__}).\n")
             except Exception:  # noqa: BLE001
                 pass
 
@@ -1278,12 +1435,22 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         depois(atraso_ms, drenar)
 
     for titulo, itens in botoes_janela.MENU:
-        botao_menu, menu = visual.menu(tk, faixa, titulo)
+        botao_menu = ttk.Menubutton(faixa, text=titulo)
+        menu = tema.registrar(tk.Menu(botao_menu, tearoff=0), "menu")
         for item in itens:
             menu.add_command(label=item.nome, command=lambda item=item: escolher_item(item))
-        botao_menu.pack(side="left", padx=(0, 6))
+        botao_menu.config(menu=menu)
+        botao_menu.pack(side="left")
         menus.append(botao_menu)
+    botao_tema.config(text="Tema claro" if tema.nome == "escuro" else "Tema escuro", command=trocar_tema)
+    escrito_no_campo.trace_add("write", lambda *_: ajustar_sugestoes())
     campo.bind("<Escape>", desistir_do_menu)
+    campo.bind("<Up>", lambda _evento: andar_nos_pedidos(1))
+    campo.bind("<Down>", descer_para_sugestoes)
+    raiz.bind("<Control-k>", procurar_comando)
+    raiz.bind("<Control-plus>", lambda _evento: tema.mudar_letra(1))
+    raiz.bind("<Control-equal>", lambda _evento: tema.mudar_letra(1))
+    raiz.bind("<Control-minus>", lambda _evento: tema.mudar_letra(-1))
     botao_enviar.config(command=enviar)
     botao_parar.config(command=parar)
     botao_tela.config(command=ver_tela)
@@ -1324,13 +1491,14 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             raiz=raiz, tela=tela, campo=campo, enviar=botao_enviar,
             parar=botao_parar, pedir_fechar=pedir_fechar, mostrar=mostrar,
             menus=menus, respostas=respostas, escolher_item=escolher_item,
-            rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, rotulo_pedido=rotulo_pedido, botao_pc=botao_pc, estudar=botao_estudar, ao_olhar=ao_olhar,
+            rotulo=rotulo, rotulo_guardiao=rotulo_guardiao, rotulo_pedido=rotulo_pedido, botao_pc=botao_pc, faixa_pedido=faixa_pedido, estudar=botao_estudar, ao_olhar=ao_olhar,
             aprovacao=lambda: estado["aprovacao"],
             pergunta=lambda: estado["pergunta"],
             responder_aprovacao=responder_aprovacao, recusar_aprovacao=recusar_aprovacao,
             estado=estado, limpar_tela=limpar_tela, ao_voltar=ao_voltar,
             falar=botao_falar, rotulo_voz=rotulo_voz, chamar=botao_chamar, placa=placa, rotulo_placa=rotulo_placa,
             botao_placa=botao_placa,
+            tema=tema, botao_tema=botao_tema, sugestoes=botoes_sugestao, andar_nos_pedidos=andar_nos_pedidos,
         ))
     raiz.mainloop()
     if estado["ouvinte_antigo"] is not None:
@@ -1352,6 +1520,7 @@ USO = "Uso: python janela.py [--terminal | --sempre [--visivel]]"
 def _janela_de_aviso(texto):
     """Janela simples de aviso (T32): sem núcleo, sem rede; só texto e o botão Fechar."""
     import tkinter as tk
+    from tkinter import ttk
 
     raiz = tk.Tk()
     try:
@@ -1359,9 +1528,10 @@ def _janela_de_aviso(texto):
     except tk.TclError:
         pass
     raiz.title("QUANTUM: aviso")  # outro título: o ícone procura a janela principal por "QUANTUM"
-    raiz.config(bg=visual.FUNDO)
-    visual.rotulo(tk, raiz, texto, visual.TEXTO, wraplength=420).pack(padx=24, pady=(24, 16))
-    visual.botao(tk, raiz, "Fechar", command=raiz.destroy).pack(pady=(0, 24))
+    tema = aparencia.Tema(raiz)
+    tema.registrar(raiz, "fundo")
+    ttk.Label(raiz, text=texto, wraplength=tema.px(420), justify="left").pack(padx=tema.px(24), pady=(tema.px(24), tema.px(16)))
+    ttk.Button(raiz, text="Fechar", command=raiz.destroy).pack(pady=(0, tema.px(24)))
     try:  # o atalho do Windows pode abrir a primeira janela minimizada: o aviso precisa ser visto
         raiz.deiconify()
         raiz.lift()
@@ -1389,7 +1559,7 @@ def iniciar(argumentos):
     _, motivo = sempre_disponivel.pegar_trava()
     if motivo == sempre_disponivel.TRAVA_OCUPADA:
         if terminal:
-            main.CanalTerminal().escrever(sempre_disponivel.MSG_JA_ABERTO_TERMINAL)
+            _canal_do_terminal().escrever(sempre_disponivel.MSG_JA_ABERTO_TERMINAL)
         else:
             _janela_de_aviso(
                 sempre_disponivel.MSG_JA_ABERTO_JANELA if sempre
@@ -1417,4 +1587,5 @@ def iniciar(argumentos):
 
 
 if __name__ == "__main__":
+    aparencia.nitidez()  # antes da primeira janela: o Windows deixa de ampliar (e borrar) o desenho
     iniciar(sys.argv[1:])

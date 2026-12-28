@@ -4,6 +4,16 @@ Este arquivo existe para o Codex (ChatGPT), que lê `AGENTS.md`. **As regras sã
 leia o `CLAUDE.md` inteiro e siga-o como se ele falasse com você. Onde ele diz "Claude Code" ou "Gemini",
 entenda "qualquer agente de código". Este arquivo governa o sistema (está no `manifesto_governanca.json`).
 
+## Rodadas de atualização
+
+Siga [o ciclo de auditoria e atualização](docs/regras/rodadas.md). Codex e Claude alternam uma grande
+atualização por chat, com o modelo mais capaz disponível e esforço máximo. Leia o relatório e o prompt
+da rodada indicada em `docs/estado/ESTADO_ATUAL.json`. Entregue os dois arquivos para o outro agente
+ao terminar e atualize o estado. A rodada 001 é do Codex. Audite somente as atualizações e seus impactos diretos.
+
+As Skills do projeto ficam em `.agents/skills/` (Codex) e `.claude/skills/` (Claude Code). As duas apontam para o mesmo
+procedimento em `docs/skills/`. Para rodar todas as conferências no Windows: `ferramentas/conferir-tudo.ps1`.
+
 ## O que nunca pode acontecer (resumo do CLAUDE.md e do PROJETO.md)
 
 - Ler, listar, copiar ou apagar `dados/`, `biblioteca/`, `notas/` ou `.env` do QUANTUM. Imprimir chaves.
@@ -15,13 +25,13 @@ entenda "qualquer agente de código". Este arquivo governa o sistema (está no `
   escapar dela: registre o achado e pergunte ao Flavio.
 - Pôr código privado, chave, token, e-mail ou dado pessoal no repositório público `universidade-pessoal-app`.
 
-## Como trabalhar junto com o Claude (sem o Flavio copiar mensagens)
+## Passagem entre Codex e Claude
 
 1. **Um agente por ramo.** Ramos do Codex começam com `codex/`; os do Claude, com `claude/` ou com o nome da
    tarefa. Nunca faça commit no ramo do outro agente; para sugerir, abra outro ramo ou comente no PR.
 2. **O GitHub é o ponto central.** Cada ramo tem um PR em rascunho no repositório privado. A descrição do PR tem
    a seção **"Passagem"**: o que foi feito, testes rodados (números), o que falta e decisões pendentes do Flavio.
-   O próximo agente lê o PR, não uma mensagem copiada.
+   Inclua os links do relatório e do prompt. O próximo agente confere o PR e o estado no repositório.
 3. **O CI decide se passou** (`.github/workflows/ci.yml`): suíte Python, testes do app, build reproduzível,
    espelho e barreira contra vazamento. Não declare teste que não rodou.
 4. Merge no `main` só com o "pode juntar" do Flavio, ou pela autorização permanente do `CLAUDE.md` quando ela se aplica.

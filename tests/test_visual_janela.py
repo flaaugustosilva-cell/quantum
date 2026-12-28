@@ -1,51 +1,14 @@
-"""Visual da janela (2.0): cores legíveis, iguais às do App, e módulo que só cuida da aparência."""
+"""A janela cabe na tela e mostra o pedido do guardião. As cores são provadas em `test_aparencia.py`."""
 
-import ast
-import pathlib
-import re
+import time
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import janela
-import visual_janela as V
 from tests import test_t30_janela as t30
 from tests import test_t30f2_aprovacao as f2
 from tests.test_botoes_janela import NucleoPortao
-
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
-
-
-def _luz(cor):
-    partes = [int(cor[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    partes = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in partes]
-    return 0.2126 * partes[0] + 0.7152 * partes[1] + 0.0722 * partes[2]
-
-
-def contraste(a, b):
-    maior, menor = sorted((_luz(a), _luz(b)), reverse=True)
-    return (maior + 0.05) / (menor + 0.05)
-
-
-class TestVisual(unittest.TestCase):
-    def test_todo_texto_tem_contraste_de_leitura(self):
-        pares = [(V.TEXTO, V.FUNDO), (V.APOIO, V.FUNDO), (V.DESTAQUE, V.FUNDO), (V.TEXTO, V.SUPERFICIE),
-                 (V.DESTAQUE, V.SUPERFICIE), (V.BRANCO, V.MARCA)]
-        for fundo, texto, por_cima, desligado in V._CORES.values():
-            pares += [(texto, fundo), (texto, por_cima), (desligado, fundo)]
-        for texto, fundo in pares:
-            with self.subTest(texto=texto, fundo=fundo):
-                self.assertGreaterEqual(contraste(texto, fundo), 4.5 if (texto, fundo) != (V.APOIO, V.MARCA) else 3)
-
-    def test_cores_iguais_as_do_app_no_modo_escuro(self):
-        pagina = (RAIZ / "universidade" / "index.html").read_text(encoding="utf-8").lower()
-        for cor in (V.FUNDO, V.SUPERFICIE, V.TEXTO, V.APOIO, V.LINHA, V.DESTAQUE, V.MARCA):
-            with self.subTest(cor=cor):
-                self.assertRegex(pagina, r"--q-[\w-]+:\s*" + re.escape(cor.lower()))
-
-    def test_so_aparencia(self):
-        arvore = ast.parse((RAIZ / "visual_janela.py").read_text(encoding="utf-8"))
-        self.assertFalse([no for no in ast.walk(arvore) if isinstance(no, (ast.Import, ast.ImportFrom))])
 
 
 def _dentro(widget, topo):
@@ -67,9 +30,8 @@ class TestCabeNaTela(unittest.TestCase):
     def test_cabe_tambem_com_a_escala_do_windows_em_125_e_150(self):
         """Só a letra cresce e a janela não: é mais apertado que a escala de verdade."""
         for escala in (1.25, 1.5):
-            letras = {n: (f[0], round(f[1] * escala), *f[2:]) for n, f in vars(V).items() if n.startswith("LETRA")}
-            with self.subTest(escala=escala), patch.multiple(V, **letras):
-                self.conferir()
+            with self.subTest(escala=escala):
+                self.conferir(escala)
 
     def test_pedido_no_guardiao_mostra_o_estado_e_o_botao_so_chama_o_cartao(self):
         portao = SimpleNamespace()
@@ -102,23 +64,40 @@ class TestCabeNaTela(unittest.TestCase):
         self.assertEqual(registro["texto"], janela.TEXTO_PEDIDO["celular"])
         self.assertEqual(registro["chamadas"], [1])
 
-    def conferir(self):
+    def conferir(self, escala=1):
         def roteiro(w, esperar_ate, registro):
+            for letra in (w.tema.controle, w.tema.pequena, w.tema.titulo, w.tema._corpo, w.tema._forte):
+                letra.configure(size=round(letra.cget("size") * escala))
+
             def menor():
-                w.raiz.geometry("760x480")
-                esperar_ate(lambda: w.raiz.winfo_width() == 760 and w.raiz.winfo_height() == 480, avisar)
+                minimo = w.raiz.minsize()  # o menor tamanho que a janela aceita, com um pedido aberto
+                registro["minimo"] = minimo
+                w.faixa_pedido.pack(fill="x", after=w.rotulo_guardiao)
+                w.botao_pc.pack(side="right", before=w.rotulo_pedido)
+                w.raiz.geometry("%dx%d" % minimo)
+                esperar_ate(lambda: (w.raiz.winfo_width(), w.raiz.winfo_height()) == minimo, avisar)
 
             def avisar():
                 # A janela reescreve este rótulo sozinha; aqui o guardião não existe, e a chave é None.
-                esperar_ate(lambda: w.rotulo_guardiao["text"] == longo, lambda: w.raiz.after(150, medir))
+                esperar_ate(lambda: w.rotulo_guardiao["text"] == longo, lambda: w.raiz.after(150, arrumar))
+
+            def partes():
+                return [_dentro(x, w.raiz) for x in (w.rotulo_guardiao, w.campo, w.enviar, w.parar, w.estudar,
+                                                     w.botao_pc, *w.menus)]
+
+            def arrumar():
+                # Com o PC ocupado, o Tk demora a dar ao texto quebrado a altura nova. Depois de 3 s, mede como estiver.
+                limite = time.monotonic() + 3
+                esperar_ate(lambda: all(partes()) or time.monotonic() > limite, medir)
 
             def medir():
-                registro["quebra"] = int(str(w.rotulo_guardiao["wraplength"])) <= 760
+                registro["quebra"] = int(str(w.rotulo_guardiao["wraplength"])) <= registro["minimo"][0]
                 registro["linhas"] = w.rotulo_guardiao.winfo_height()
-                registro["cabe"] = [_dentro(x, w.raiz) for x in (w.rotulo_guardiao, w.campo, w.enviar, w.parar)]
+                registro["cabe"] = partes()
                 w.campo.insert(0, "x")
                 w.enviar.invoke()
-                registro["desligado"] = str(w.enviar["bg"])
+                registro["desligado"] = str(w.enviar["state"]), w.tema.estilo.lookup("Principal.TButton", "background", ("disabled",))
+                registro["fundo"] = w.tema.cores["fundo"]
                 esperar_ate(lambda: w.aprovacao() is not None, encolher)
 
             def encolher():
@@ -142,10 +121,11 @@ class TestCabeNaTela(unittest.TestCase):
             registro = self.rodar(roteiro, NucleoPortao)
         self.assertTrue(registro["quebra"])
         self.assertGreater(registro["linhas"], 25)  # quebrou em mais de uma linha
-        self.assertEqual(registro["cabe"], [True] * 4)
+        self.assertEqual(registro["cabe"], [True] * len(registro["cabe"]))
+        self.assertGreater(len(registro["cabe"]), 10)
         self.assertEqual(registro["pedido"], [True] * 4)
         self.assertGreater(registro["altura_do_texto"], 60)
-        self.assertEqual(registro["desligado"], V.SUPERFICIE)
+        self.assertEqual(registro["desligado"], ("disabled", registro["fundo"]))  # só parece pronto o que dá para clicar
 
 
 if __name__ == "__main__":

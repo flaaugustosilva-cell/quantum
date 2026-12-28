@@ -92,10 +92,16 @@ class Ponte:
 class Mensageiro:
     """Um pedido por vez, num fio à parte. `levar` e `retirar` nunca esperam a rede."""
 
-    def __init__(self, avisar=None, ponte=None, pasta=A.PASTA_PADRAO, intervalo=INTERVALO_S, duracao=DURACAO_S):
+    def __init__(self, avisar=None, ponte=None, pasta=None, intervalo=INTERVALO_S, duracao=DURACAO_S):
         self._avisar = avisar or (lambda texto: None)
         self._ponte = ponte
-        self._pasta = pasta
+        # A pasta comum pode ser gravada pelo usuário. Nunca a use como cadastro.
+        # Só a ponte injetada de testes admite uma pasta de ensaio.
+        ensaio = (ponte is not None and not isinstance(ponte, Ponte) and pasta is not None
+                  and os.environ.get("QUANTUM_SUITE_DE_TESTES") == "1")
+        self._pasta = pasta if ensaio else (
+            A.PASTA_ISOLADA if os.name == "nt" and A.PASTA_PADRAO == A.PASTA_ISOLADA else None
+        )
         self._intervalo = intervalo
         self._duracao = duracao
         self._trava = threading.Lock()
@@ -135,11 +141,13 @@ class Mensageiro:
         numero = None
         pediu = False
         try:
+            if self._pasta is None:
+                raise ErroCelular("cadastro isolado indisponível")
             chaves = C.ler_chaves(self._pasta)
             if chaves is None:
                 raise ErroCelular("celular não cadastrado")
             numero = json.loads(corpo)["n"]
-            ponte = self._ponte or Ponte()
+            ponte = self._ponte if self._ponte is not None else Ponte()
             dados = cifrar(corpo, chaves["cifra"])
             with self._ordem:
                 if fim.is_set():
@@ -155,7 +163,7 @@ class Mensageiro:
         finally:
             if pediu:
                 try:
-                    (self._ponte or Ponte()).chamar({"acao": "retirar", "id": numero})
+                    ponte.chamar({"acao": "retirar", "id": numero})
                 except Exception:
                     pass                               # vence sozinho na ponte
 

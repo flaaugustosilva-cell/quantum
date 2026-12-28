@@ -525,16 +525,16 @@ _PADRAO_ROTULO_MOLDURA = re.compile(
 # Nomes dos módulos .py da raiz. Um teste compara esta lista com a pasta (a ferramenta
 # nunca lista nada).
 MODULOS_RAIZ = (
-    "abrir_estudar", "agir_tela", "ai_engine", "analise_nuvem", "auditoria_codigo", "autorizacao",
+    "abrir_estudar", "agir_tela", "ai_engine", "analise_nuvem", "aparencia", "auditoria_codigo", "autorizacao",
     "avaliar_melhorias", "avaliar_planejador", "avaliar_roteiro",
     "avaliar_t21", "avaliar_verificador", "biblioteca", "botoes_janela", "botoes_tela", "busca_texto", "calculator",
-    "caminhos_dados", "caso_recente", "celular_guardiao", "chamada_voz", "comandos", "compreensao", "conferir_arquivo", "consulta_cve",
+    "caminho_modelo", "caminhos_dados", "canal", "caso_recente", "celular_guardiao", "chamada_voz", "comandos", "compreensao", "conferir_arquivo", "consulta_cve", "contexto_modelo",
     "entrada_tela", "envios_reserva", "escuta_lembrada", "experiencias", "fila_celular", "fontes_cientificas", "gravidade", "iniciar_guardiao", "janela", "leitor_paginas",
     "limpeza_texto", "main", "melhorias", "memory", "modelos_experimentais", "modo_automatico", "notas",
-    "observar_tela", "orchestrator", "papeis_conversa", "percepcao", "percepcao_audio", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",
+    "observar_tela", "orchestrator", "papeis_conversa", "percepcao", "percepcao_audio", "percurso_resposta", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",
     "provedores", "reaproveitamento_casos", "registro_casos", "registro_medidas", "registro_pedidos", "registro_rotas", "relevancia", "seguranca_pc",
-    "sempre_disponivel", "sintese_nuvem", "sugestao_frase", "tarefa_tela", "teia_palavras", "teia_sugestao", "texto_pagina", "trava_execucao", "triagem_link",
-    "verifier", "visual_janela", "voz", "web_search",
+    "sempre_disponivel", "sintese_nuvem", "sugestao_frase", "tarefa_tela", "teia_palavras", "teia_sugestao", "tempo_resposta", "texto_pagina", "trava_execucao", "triagem_link",
+    "verifier", "versao", "voz", "web_search",
 )
 _PADRAO_ARQUIVO_CODIGO = re.compile(r"\.(?:py|pyw|ps1)\b", re.IGNORECASE)
 _PADRAO_MODULO_CODIGO = re.compile(

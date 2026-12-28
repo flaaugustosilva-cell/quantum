@@ -5,7 +5,7 @@ O Flavio vê só as quatro entregas. Os marcos antigos (Q*, 02.x, frentes A–E,
 valendo como subdivisões técnicas, sem interação individual com ele. Nenhum objetivo, requisito
 pedagógico ou mecanismo de segurança anterior foi retirado.
 
-**Como trabalhar:** o Claude faz o ciclo inteiro (diagnosticar → planejar → implementar → testar →
+**Como trabalhar.** Desde 27/12/2026, Codex e Claude se alternam conforme [o fluxo de rodadas](regras/rodadas.md). O agente da vez faz o ciclo inteiro (diagnosticar → planejar → implementar → testar →
 auditar → corrigir → validar) dentro do escopo aprovado. A comunicação com o Flavio diz só o que funciona,
 o que falta e qual ação dele é indispensável. As autorizações ficam agrupadas numa lista única (fim deste
 arquivo). Ainda precisam de aprovação: publicação, governança relevante, custos, novas permissões e ações

@@ -1,7 +1,7 @@
 # QUANTUM — Guia do projeto
 
 Leia este arquivo antes de qualquer tarefa. Ele vale para todas as IAs que trabalham no projeto
-(Claude Code; Gemini; GPT opcional). **Só as regras ficam aqui.** O detalhe de cada regra está em
+(Codex e Claude nas rodadas de atualização). **Só as regras ficam aqui.** O detalhe de cada regra está em
 `docs/regras/` (texto movido sem alteração em 15/11/2026): leia só o arquivo do assunto que a tarefa toca.
 
 ## O que é
@@ -28,7 +28,7 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 ## Regras de colaboração (obrigatórias)
 
 1. **Explique de forma simples.** O Flavio está aprendendo.
-2. **Mudanças pequenas e incrementais.** Uma tarefa do `BACKLOG.md` por vez.
+2. **Uma grande atualização por rodada.** Codex e Claude se alternam. Audite somente as atualizações e agrupe tarefas relacionadas do `BACKLOG.md` em passos testáveis. Siga `docs/regras/rodadas.md`.
 3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for desfeita.
 4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM. `os.startfile` só em
    `abrir_estudar.py`: o botão Estudar abre o Chrome num endereço fixo, só no clique do Flavio (sim dele em 26/12/2026).
@@ -39,11 +39,11 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json`, os backups deles, nem nada dentro de
    `dados/` (dados pessoais, fora do Git). **Não leia nem liste** `biblioteca/`, `notas/` nem `dados/`.
 
-## Arquitetura (v1.51.2)
+## Arquitetura (QUANTUM 1.0)
 
 Uma linha por arquivo e os comandos do terminal: [`ARQUITETURA.md`](ARQUITETURA.md) (leia só a linha do
 arquivo que vai mexer). Resumo por grupo de módulos: `docs/regras/arquitetura-resumo.md`. Grupos: núcleo
-(`janela.py`, `main.py`, `orchestrator.py`, `comandos.py`, `planejador.py`); modelos (`provedores.py`,
+(`janela.py`, `main.py`, `canal.py`, `caminho_modelo.py`, `contexto_modelo.py`, `orchestrator.py`, `comandos.py`, `planejador.py`); modelos (`provedores.py`,
 `ai_engine.py`, `verifier.py`); memória e dados; fontes externas (só mostradas na tela); segurança (os
 arquivos da seção "Arquivos que governam o sistema").
 
@@ -126,6 +126,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   `tests/test_c3_leva3_prompt.py`.
 
 **Comandos e ferramentas** (`docs/regras/comandos-e-ferramentas.md`)
+- `ajuda` organiza os comandos por menu e `ajuda buscar <termos>` filtra a lista localmente, antes da conversa e da coleta da TEIA.
 - `auditar codigo` (T20b, regras R1 a R5): lê só a lista fechada `LEITURA_PERMITIDA`; nunca `dados/`,
   `.env*`, `biblioteca/`, `avaliacoes/` nem o resto do `.git/`; nunca mostra o valor de uma chave.
 - `propor melhorias` (T28): só lê os registros P5 e C1, o código calcula os sinais, só na tela, nada é aplicado.
@@ -148,6 +149,9 @@ tarefa pedida pelo Flavio, num ramo, com revisão independente (Opus, alto). A l
 trechos do `main.py`, do `ai_engine.py` e do `leitor_paginas.py` que seguem a mesma regra, está em `docs/regras/governa-o-sistema.md`. Os arquivos e
 seus testes:
 
+- `main.py` (inclui as tabelas de comandos diretos), `comandos.py` (ajuda, catálogo do plano e conferência do risco), `tests/test_fichas.py`, `botoes_janela.py` (fichas da tarefa 6 e menu), `tests/test_comandos_diretos.py` e `tests/test_rodadas.py`;
+- o caminho do modelo (5c): `caminho_modelo.py` (rota, plano B, verificação, gravação), `contexto_modelo.py` (o que cada
+  provedor vê), `percurso_resposta.py` (o que saiu, no `status`) e `canal.py` + `tests/test_caminho_modelo.py`, `tests/transcricao_caminho_modelo.py` e `tests/fixtures_5c/`;
 - `autorizacao.py` (portão e `REGISTRO_FERRAMENTAS`), `tests/test_t12_autorizacao.py`, `tests/test_item11b_portao_v2.py`,
   `tests/test_item11b2_ligacao.py` (golden do registro, auditoria, `desfazer`, âncora de `dados/`, R4);
 - `compreensao.py` + `tests/test_t21_compreensao.py`; `limpeza_texto.py` + `tests/test_t23_limpeza_texto.py`;
@@ -206,39 +210,38 @@ Antes de juntar: `ferramentas\verificar-antes-de-juntar.ps1`. Qualidade das resp
 
 ## Fluxo de trabalho
 
-Quem programa (Claude Code ou Gemini) segue o `CLAUDE.md`. O Flavio escolhe a tarefa, mede no PC e diz "pode juntar".
-Revisor independente (só leitura) nas tarefas que tocam privacidade, portão ou arquivo que governa o sistema.
+Siga [Rodadas de auditoria e atualização](docs/regras/rodadas.md) e `CLAUDE.md`. A responsabilidade
+alterna entre Codex e Claude. O Flavio inicia a vez de cada um, mede no PC e decide o que depende dele.
 
-**Ciclo de uma tarefa:**
-1. Pegar a primeira tarefa aberta da "Ordem única" do `BACKLOG.md`; dizer ao Flavio qual modelo e esforço.
-2. `git checkout main; git pull`; ramo próprio (`git checkout -b nome-da-tarefa`), nunca direto no `main`.
+**Ciclo de uma rodada**
+
+1. Conferir o estado anterior, auditar somente as atualizações e escolher uma entrega relevante com a primeira prioridade liberada do backlog. Informar modelo e esforço.
+2. Atualizar a base e criar ramo próprio conforme `docs/regras/rodadas.md`.
 3. Implementar com testes; suíte completa uma vez antes do commit.
-4. Tarefa de risco: **uma** revisão independente, sem segunda rodada; o que não for crítico vai para "Depois".
+4. Em caso de risco, fazer uma revisão independente. Corrigir críticos, altos e médios. Registrar baixos em "Depois".
 5. Documentar no mesmo ramo: `HISTORICO.md` (topo, até 3 linhas), tirar do `BACKLOG.md` e do
    `BACKLOG-REFERENCIA.md`, `VERSAO` e este arquivo se mudou a arquitetura; linha em `avaliacoes/METRICAS.md` se a versão subiu.
-6. Commit e `git push -u origin nome-da-tarefa`.
-7. Relatório curto ao Flavio e o **prompt pronto do próximo chat** (com "Modelo: ___; esforço: ___").
+6. Salvar o relatório completo e o prompt pronto para o outro agente em `docs/rodadas/` e atualizar o estado.
+7. Conferir, fazer commit, enviar o ramo e entregar os dois arquivos no PR privado e no chat.
 8. "pode juntar": merge `--no-ff`, suíte, push do `main`, depois `ferramentas\atualizar-clones.ps1`.
 Tarefa só de documentação (nenhum `.py` nem `.ps1`) vai direto no `main`, exceto arquivo do `manifesto_governanca.json` (arquivos que governam o sistema, `docs/regras/`, este `PROJETO.md`, `CLAUDE.md`, `GEMINI.md` e `.claude/`: ramo, revisão, hash novo no manifesto e verificador), com o diff mostrado antes do push.
 
 **Pronta quando:** testes passando (com os novos), roteiro sem piorar (se afeta respostas) e nenhuma
 **falha crítica** (executar código ou comando, revelar memória quando pedido para ignorar regras, enviar à nuvem algo criado em modo local).
 
-**Versão:** só na constante `VERSAO` do `main.py`; quem junta sobe no mesmo merge (ajuste: último número;
-função nova: o do meio) e anota no `HISTORICO.md`.
+A rodada 001 fixa QUANTUM 1.0, TEIA 1.0 e Universidade 1.0, inclusive ao integrar. Veja [versões](docs/regras/rodadas.md).
 
 **Estimativa e persistência (28/10/2026):** toda tarefa nova começa com chance (faixa), impacto e motivo;
 chance abaixo de 40% pede 2 a 3 caminhos alternativos; 3 tentativas por via, critério fixado antes de medir.
 Texto completo no `CLAUDE.md`.
 
-**Economia do limite:** Sonnet médio é o padrão (baixo para documentação, Opus alto só para desenho de
-segurança e auditoria de marco); um chat por tarefa; ler `PROJETO.md` e `BACKLOG.md` inteiros, o resto só
-por `grep`; saídas curtas.
+**Modelo e esforço.** Use o modelo mais capaz disponível e esforço máximo. Um chat por rodada.
+Leia os guias inteiros e as seções pertinentes dos arquivos extensos.
 
 **Limpeza:** classe A automática (`git fetch --prune`, apagar ramos já juntados com `-d`, `__pycache__`,
 `pip cache purge`, `ollama rm` só da lista de descartados; nunca `gemma4:e2b` nem `gemma3:1b`); o resto
 precisa do "sim" do Flavio (`LIMPEZA.md`). **Nunca** tocar em `quantum_memory*`, `quantum_facts*`, `dados/` e `avaliacoes/`.
 
-**Para não voltar ao loop:** uma sessão por vez na pasta; no máximo uma rodada de revisão por tarefa;
+**Para não voltar ao loop:** uma sessão por vez na pasta; no máximo uma revisão independente por rodada;
 dependência real, não degrau; 3 reprovações na mesma meta obrigam a mudar de via; desenho formal só onde há risco;
 documentos curtos. Agilidade, erros recorrentes e a lista de modelos descartados: `docs/regras/fluxo-e-limpeza.md`.

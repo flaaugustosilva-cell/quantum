@@ -58,7 +58,8 @@ Pedido do Flavio (24/12/2026, por voz): ouvir o pedido no celular, autorizar sem
 
 ## Para ligar (cada parte pede o sim do Flavio)
 
-1. Entrarem o PR 26 e este ramo; rodar `ferramentas\preparar-conta-guardiao.ps1` como administrador.
+1. Entrar na `main` a junção `claude/rodada-004-janela-unica` (o código está lá, **desligado**); o `celular_guardiao.py` passar a aceitar só o
+   cadastro da pasta isolada (achado B4 da revisão de 27/12/2026); rodar `ferramentas\preparar-conta-guardiao.ps1` como administrador.
 2. Na Cloudflare: criar o banco D1 `quantum-avisos`, ligar com o nome `AVISOS` e fazer o Deploy de `ponte/worker.js`.
 3. Publicar a versão nova do app. No app: Ajustes, "Autorizar pedidos do PC pelo celular", Ligar e cadastrar; bateria sem restrição.
 4. No PC, em até 10 minutos, `C:\QuantumExec\cadastrar-celular-guardiao.ps1` duas vezes: num PowerShell comum, na pasta do QUANTUM (busca as chaves

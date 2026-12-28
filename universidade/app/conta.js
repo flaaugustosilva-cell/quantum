@@ -113,52 +113,96 @@
   }
 
   // ---------------------------------------------------------------- sincronizar
-  let emCurso = null, recebida = null, ilegivel = null; // ilegivel = versão da ponte cifrada com outro código // recebida = { versao, analise } aguardando "Atualizar"
-  const estadoTela = { msg: '', erro: false };
+  // Cada entrada ou saída da conta começa outra sessão; o que ainda corre da anterior não envia nem grava mais nada.
+  let sessao = 0;
+  let emCurso = null, sessaoEmCurso = 0, recebida = null, ilegivel = null; // ilegivel = versão da ponte cifrada com outro código // recebida = { versao, analise } aguardando "Atualizar"
+  const estadoTela = { msg: '', erro: false, estado: '' };
+  // De qual conta são `recebida` e `ilegivel`. Outra aba pode sair ou trocar: aí o que esta aba guardava não vale mais.
+  const contaAtual = () => { const m = lerMeta(); return m.ativa ? m.impressao : null; };
+  let contaVista = contaAtual();
+  function mesmaConta() {
+    if (contaAtual() === contaVista) return true;
+    contaVista = contaAtual(); sessao++; recebida = null; ilegivel = null;
+    return false;
+  }
   function avisar(msg, erro) { estadoTela.msg = msg; estadoTela.erro = !!erro; desenhar(); }
 
   async function sincronizar({ silencioso = false } = {}) {
+    mesmaConta();
+    // Sobrou uma sincronização da conta anterior: espera ela parar e faz a da conta atual.
+    while (emCurso && sessaoEmCurso !== sessao) await emCurso.catch(() => {});
     if (emCurso) return emCurso;
-    if (N && N.atrasada && N.atrasada()) return { estado: 'parada' }; // outra janela é a que vale
+    sessaoEmCurso = sessao;
     emCurso = (async () => {
-      const meta = lerMeta();
-      if (!meta.ativa) return { estado: 'sem_conta' };
-      const P = g.UPPonte, chave = await chaveGuardada();
-      if (!P || !P.configurada()) return fim('sem_ponte', 'Ligue a IA online na Conversa deste aparelho: a cópia central usa a mesma ponte.');
-      if (!chave) return fim('sem_chave', 'Digite o código da conta de novo neste aparelho.');
-      let r;
-      try { r = await P.cofre('GET'); } catch (e) { return fim('rede', 'Sem conexão com a ponte agora. Seus estudos continuam salvos neste aparelho.'); }
-      if (r.status !== 200 || !r.dados) return fim('ponte', mensagemPonte(r));
-      const remoto = r.dados.cofre;
-      if (remoto && recebida && recebida.versao === remoto.versao) return fim('recebida', 'Chegaram estudos de outro aparelho.');
-      if (remoto && remoto.versao !== meta.versao) {
-        let texto;
-        try { texto = await decifrar(remoto.dados, chave); }
-        catch (e) { ilegivel = remoto.versao; return fim('codigo', e.message === 'codigo_errado' ? 'A cópia central foi criada com outro código. Confira o código da conta.' : 'Não deu para ler a cópia central.'); }
-        const analise = await B.analisar(texto);
-        if (!analise.ok) return fim('copia', 'A cópia central está danificada; nada foi alterado aqui.');
-        const plano = B.planejar(analise, 'mesclar');
-        if (plano.mudancas) { recebida = { versao: remoto.versao, analise }; gravarMeta({ pendente: remoto.versao }); return fim('recebida', 'Chegaram estudos de outro aparelho.'); }
-        // Nada a juntar: este aparelho já tem tudo. Se falta algo daqui na cópia central (por exemplo, ela foi
-        // sobrescrita por outro aparelho numa corrida na ponte), "enviado" zera e ela volta a subir agora (revisão
-        // independente do P5, achado 1). Se nada mudou aqui desde o
-        // último envio e não falta nada lá, não reenvia: senão dois aparelhos em dia ficariam
-        // trocando cópias iguais sem parar.
-        const { b, h } = await impressaoLocal();
-        gravarMeta({ versao: remoto.versao, enviado: h !== meta.enviado || faltaNaCopia(analise, b) ? '' : h, pendente: null });
-      }
-      return enviar(chave, silencioso);
-    })().finally(() => { emCurso = null; });
+      const r = await ciclo(silencioso);
+      // Outro aparelho enviou no meio do caminho: lê de novo uma vez. Se veio algo novo, o botão "Atualizar" aparece;
+      // se não falta nada aqui, o envio é refeito sobre a versão atual. Uma vez só, para não insistir numa disputa.
+      return r.estado === 'conflito' ? ciclo(silencioso) : r;
+    })().finally(() => { emCurso = null; desenharChip(); });
+    desenharChip();
     return emCurso;
   }
-  async function enviar(chave, silencioso, baseForcada) {
+  // Uma segunda aba pode assumir enquanto a primeira aguarda a ponte.
+  const atrasada = () => N && N.atrasada && N.atrasada();
+  // A conta pode mudar durante a espera: "Sair" nesta aba (sessao) ou em outra (registro da conta).
+  function vigia() {
+    const minha = sessao, m = lerMeta();
+    return () => { const a = lerMeta(); return atrasada() || minha !== sessao || !a.ativa || a.impressao !== m.impressao; };
+  }
+  function parada() {
+    // Sem isto, "Sincronizando..." ficaria na tela para sempre. O aviso de quem saiu ou entrou na conta não é trocado.
+    mesmaConta();
+    if (estadoTela.estado === 'andamento') {
+      fim('parada', atrasada() ? 'Esta janela está desatualizada. Recarregue o App para sincronizar.' : 'A conta mudou em outra janela deste aparelho.');
+    }
+    return { estado: 'parada' };
+  }
+  async function ciclo(silencioso) {
+    if (atrasada()) return parada();
+    const meta = lerMeta();
+    if (!meta.ativa) return { estado: 'sem_conta' };
+    const mudou = vigia();
+    const P = g.UPPonte, chave = await chaveGuardada();
+    if (mudou()) return parada();
+    if (!P || !P.configurada()) return fim('sem_ponte', 'Ligue a IA online na Conversa deste aparelho: a cópia central usa a mesma ponte.');
+    if (!chave) return fim('sem_chave', 'Digite o código da conta de novo neste aparelho.');
+    let r;
+    try { r = await P.cofre('GET'); } catch (e) { return mudou() ? parada() : fim('rede', 'Sem conexão com a ponte agora. Seus estudos continuam salvos neste aparelho.'); }
+    if (mudou()) return parada();
+    if (r.status !== 200 || !r.dados) return fim('ponte', mensagemPonte(r));
+    const remoto = r.dados.cofre;
+    if (remoto && recebida && recebida.versao === remoto.versao) return fim('recebida', 'Chegaram estudos de outro aparelho.');
+    if (remoto && remoto.versao !== meta.versao) {
+      let texto;
+      try { texto = await decifrar(remoto.dados, chave); }
+      catch (e) { if (mudou()) return parada(); ilegivel = remoto.versao; return fim('codigo', e.message === 'codigo_errado' ? 'A cópia central foi criada com outro código. Confira o código da conta.' : 'Não deu para ler a cópia central.'); }
+      const analise = await B.analisar(texto);
+      if (mudou()) return parada();
+      if (!analise.ok) return fim('copia', 'A cópia central está danificada; nada foi alterado aqui.');
+      const plano = B.planejar(analise, 'mesclar');
+      if (plano.mudancas) { recebida = { versao: remoto.versao, analise }; gravarMeta({ pendente: remoto.versao }); return fim('recebida', 'Chegaram estudos de outro aparelho.'); }
+      // Nada a juntar: este aparelho já tem tudo. Se falta algo daqui na cópia central (por exemplo, ela foi
+      // sobrescrita por outro aparelho numa corrida na ponte), "enviado" zera e ela volta a subir agora (revisão
+      // independente do P5, achado 1). Se nada mudou aqui desde o
+      // último envio e não falta nada lá, não reenvia: senão dois aparelhos em dia ficariam
+      // trocando cópias iguais sem parar.
+      const { b, h } = await impressaoLocal();
+      if (mudou()) return parada();
+      gravarMeta({ versao: remoto.versao, enviado: h !== meta.enviado || faltaNaCopia(analise, b) ? '' : h, pendente: null });
+    }
+    return enviar(chave, mudou);
+  }
+  async function enviar(chave, mudou, baseForcada) {
     const meta = lerMeta();
     if (baseForcada !== undefined) meta.versao = baseForcada;
     const { b, h } = await impressaoLocal();
+    if (mudou()) return parada();
     if (h === meta.enviado && meta.versao) return fim('ok', '', true);
     const dados = await cifrar(JSON.stringify(b), chave);
     let r;
-    try { r = await g.UPPonte.cofre('POST', { base: meta.versao, dados }); } catch (e) { return fim('rede', 'Sem conexão com a ponte agora. Seus estudos continuam salvos neste aparelho.'); }
+    if (mudou()) return parada();
+    try { r = await g.UPPonte.cofre('POST', { base: meta.versao, dados }); } catch (e) { return mudou() ? parada() : fim('rede', 'Sem conexão com a ponte agora. Seus estudos continuam salvos neste aparelho.'); }
+    if (mudou()) return parada();
     if (r.status === 409) { gravarMeta({ enviado: '' }); return fim('conflito', 'Outro aparelho enviou antes. Toque em "Sincronizar agora" para juntar.'); }
     if (r.status !== 200 || !r.dados || typeof r.dados.cofre_versao !== 'string') return fim('ponte', mensagemPonte(r));
     gravarMeta({ versao: r.dados.cofre_versao, enviado: h, pendente: null });
@@ -166,7 +210,7 @@
   }
   function fim(estado, msg, ok) {
     if (ok) gravarMeta({ sincronizadoEm: new Date().toISOString() });
-    estadoTela.msg = msg; estadoTela.erro = !ok && estado !== 'recebida';
+    estadoTela.msg = msg; estadoTela.erro = !ok && estado !== 'recebida'; estadoTela.estado = estado;
     desenhar();
     return { estado };
   }
@@ -179,7 +223,7 @@
   }
   // Grava a cópia recebida (junção) e recarrega o app. Só por toque do estudante.
   function aplicarRecebida() {
-    if (!recebida) return false;
+    if (!mesmaConta() || !recebida) return false;
     const r = B.aplicar(B.planejar(recebida.analise, 'mesclar'));
     if (!r.ok) { avisar('Não deu para juntar agora; nada foi alterado. Feche e abra o app.', true); return false; }
     gravarMeta({ versao: recebida.versao, pendente: null });
@@ -195,13 +239,17 @@
     const chave = await derivarChave(codigo);
     await loja('readwrite', l => l.put(chave, 'chave'));
     const imp = (await sha256('conta:' + normalizar(codigo))).slice(0, 8);
-    gravarMeta({ ativa: true, versao: null, enviado: '', pendente: null, impressao: imp });
+    sessao++; recebida = null; ilegivel = null;
+    gravarMeta({ ativa: true, versao: null, enviado: '', pendente: null, impressao: imp, sincronizadoEm: '' });
+    contaVista = contaAtual(); estadoTela.estado = '';
     return imp;
   }
   async function sair() {
-    try { await loja('readwrite', l => l.delete('chave')); } catch (e) {}
-    recebida = null;
+    // Primeiro o registro: nenhum envio que ainda não partiu sai depois do toque. O que já partiu não volta.
+    sessao++; recebida = null; ilegivel = null;
     gravarMeta({ ativa: false, versao: null, enviado: '', pendente: null });
+    contaVista = null; estadoTela.estado = '';
+    try { await loja('readwrite', l => l.delete('chave')); } catch (e) {}
   }
 
   // ---------------------------------------------------------------- interface (dentro de "Cópia dos estudos")
@@ -229,7 +277,25 @@
       <div class="es-row"><button class="es-btn es-ghost es-sm" data-conta="sincronizar">Sincronizar agora</button><button class="es-btn es-ghost es-sm" data-conta="sair">Sair da conta neste aparelho</button></div>`;
     return `<div class="up-conta" id="up-conta"><b>Conta QUANTUM</b>${aviso}${corpo}</div>`;
   }
+  // Situação para o sinal do cabeçalho: null sem conta. "ok" vale para a última sincronização, com a hora dela.
+  function situacao() {
+    const m = lerMeta();
+    if (!m.ativa) return null;
+    if (emCurso) return { nivel: 'espera', texto: 'Sincronizando' };
+    if (recebida) return { nivel: 'novo', texto: 'Chegaram estudos' };
+    if (estadoTela.estado === 'rede' || (g.navigator && g.navigator.onLine === false)) return { nivel: 'espera', texto: 'Sem conexão: envio depois' };
+    if (estadoTela.erro) return { nivel: 'atencao', texto: 'Ver a conta' };
+    return m.sincronizadoEm ? { nivel: 'ok', texto: 'Sincronizado ' + quando(m.sincronizadoEm) } : { nivel: 'espera', texto: 'Ainda não sincronizado' };
+  }
+  function desenharChip() {
+    const el = g.document && g.document.getElementById('sinc'); if (!el) return;
+    const s = situacao();
+    el.hidden = !s; if (!s) return;
+    el.dataset.nivel = s.nivel; el.title = s.texto; el.setAttribute('aria-label', 'Conta QUANTUM: ' + s.texto);
+    el.querySelector('span').textContent = s.texto;
+  }
   function desenhar() {
+    desenharChip();
     const el = g.document && g.document.getElementById('up-conta');
     if (el) el.outerHTML = html();
   }
@@ -239,6 +305,7 @@
         if (acao === 'anotei') codigoMostrar = '';
         return avisar('Esta janela está desatualizada. Recarregue o App para mexer na conta.', true);
       }
+      if (!mesmaConta() && ['sincronizar', 'aplicar', 'substituir', 'sair'].includes(acao)) return avisar('A conta mudou em outra janela deste aparelho. Confira antes de continuar.', true);
       if (acao === 'criar') { const c = novoCodigo(); await ativar(c); codigoMostrar = c; estadoTela.msg = ''; desenhar(); }
       else if (acao === 'anotei') { codigoMostrar = ''; desenhar(); await sincronizar(); }
       else if (acao === 'entrar') { entrando = true; estadoTela.msg = ''; desenhar(); }
@@ -248,12 +315,13 @@
         if (!codigoValido(campo && campo.value)) { avisar('O código tem 32 letras e números (8 grupos de 4). Confira e tente de novo.', true); entrando = true; return; }
         await ativar(campo.value); entrando = false; estadoTela.msg = ''; desenhar(); await sincronizar();
       }
-      else if (acao === 'sincronizar') { avisar('Sincronizando...'); await sincronizar(); }
+      else if (acao === 'sincronizar') { estadoTela.estado = 'andamento'; avisar('Sincronizando...'); await sincronizar(); }
       else if (acao === 'aplicar') aplicarRecebida();
       else if (acao === 'substituir' && ilegivel) {
         // Só por toque explícito: a cópia central antiga (de outro código, ilegível aqui) é trocada pela deste aparelho.
-        const chave = await chaveGuardada(), base = ilegivel; ilegivel = null; avisar('Enviando...');
-        await enviar(chave, false, base);
+        const mudou = vigia(), base = ilegivel; ilegivel = null; estadoTela.estado = 'andamento'; avisar('Enviando...');
+        const chave = await chaveGuardada();
+        if (mudou()) parada(); else await enviar(chave, mudou, base);
       }
       else if (acao === 'sair') { await sair(); estadoTela.msg = 'Este aparelho saiu da conta. Os estudos continuam aqui e a cópia central continua na ponte.'; desenhar(); }
     } catch (e) { avisar('Não deu para concluir agora. Seus estudos continuam salvos neste aparelho.', true); }
@@ -263,7 +331,16 @@
     // Sincroniza ao abrir (depois de as áreas carregarem), a cada 5 minutos com o app à vista e ao sair do app.
     const auto = () => { if (lerMeta().ativa && !g.document.hidden) sincronizar({ silencioso: true }).catch(() => {}); };
     g.setTimeout(auto, 3000);
-    g.setInterval(auto, INTERVALO_MS);
+    g.setInterval(() => { desenharChip(); auto(); }, INTERVALO_MS);
+    // A internet voltou: envia o que ficou esperando, sem o estudante precisar lembrar.
+    g.addEventListener('online', () => { desenharChip(); (emCurso || Promise.resolve()).catch(() => {}).then(auto); }); // espera a tentativa que já estava falhando
+    g.addEventListener('offline', desenharChip);
+    // A conta mudou em outra aba: a tela daqui acompanha na hora.
+    g.addEventListener('storage', e => { if (e.key === META && !mesmaConta()) avisar('A conta mudou em outra janela deste aparelho.'); });
+    // O sinal do cabeçalho só leva ao bloco da conta; juntar continua sendo um toque em "Atualizar".
+    const chip = g.document.getElementById('sinc');
+    if (chip) chip.addEventListener('click', () => { if (g.__universidade && g.__universidade.abrirConta) g.__universidade.abrirConta(); if (!recebida) auto(); });
+    desenharChip();
     g.document.addEventListener('visibilitychange', () => { if (g.document.hidden && lerMeta().ativa && !recebida) sincronizar({ silencioso: true }).catch(() => {}); });
   }
 
@@ -275,5 +352,5 @@
     return cifrar(JSON.stringify({ pedido: String(texto).slice(0, 400), em: new Date().toISOString() }), chave);
   }
   g.UPConta = Object.freeze({ FORMATO, META, html, sincronizar, ativar, sair, novoCodigo, codigoValido, normalizar, derivarChave, cifrar, decifrar, pedidoCifrado,
-    aplicarRecebida, temRecebida: () => !!recebida, lerMeta });
+    situacao, aplicarRecebida, temRecebida: () => !!recebida, lerMeta });
 })(typeof window !== 'undefined' ? window : globalThis);

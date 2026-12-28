@@ -13,7 +13,9 @@ function copiaDoRepo() {
   for (const p of ['fonte', 'conteudo', 'app', 'vendor', 'caderno', 'sw.js', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']) fs.cpSync(path.join(raiz, p), path.join(dir, p), { recursive: true });
   return dir;
 }
-const build = dir => spawnSync(process.env.PYTHON || 'python3', [path.join(dir, 'fonte', 'build_app.py')], { encoding: 'utf8' });
+// No Windows, "python3" costuma ser só o atalho da Microsoft Store. PYTHON permite apontar o do projeto.
+const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'py' : 'python3');
+const build = dir => spawnSync(PYTHON, [path.join(dir, 'fonte', 'build_app.py')], { encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } });
 const editar = (dir, f, fn) => { const p = path.join(dir, f); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); };
 
 test('build passa com os dados atuais', () => {

@@ -383,3 +383,26 @@ test('Telas da v2 sem corte em 320, 390 e 1280 px; campos com rótulo; botões c
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }
 });
+
+test('Guardar resposta: um toque basta em qualquer largura, mesmo no fim da página (o aviso do rascunho muda de tamanho)', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    for (const width of [320, 390, 600, 1280]) {
+      const { p } = await abrir(nav, srv);
+      await p.setViewportSize({ width, height: 640 });
+      await p.click('[data-es="pc-continuar"]');
+      const campo = p.locator('[data-es="pc-rascunho"]').last(), botao = p.locator('[data-es="pc-guardar"]').last();
+      const chave = await botao.getAttribute('data-v');
+      await campo.fill('FICTICIO');
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await botao.scrollIntoViewIfNeeded();
+      const antes = (await botao.boundingBox()).y;
+      await campo.evaluate(e => e.blur());
+      assert.equal((await botao.boundingBox()).y, antes, `o botão não pode se mover (${width}px)`);
+      await campo.focus(); await botao.click();
+      assert.equal((await reg(p)).respostas[chave].original.texto, 'FICTICIO');
+      await p.context().close();
+    }
+  } finally { if (nav) await nav.close(); await srv.fechar(); }
+});

@@ -150,12 +150,22 @@ Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/20
   um fato do usuário, se apresentar ou tiver dado sensível (a mesma regra única da
   verificação cruzada, B5 + P1, desde 07/11/2026; a tela diz "a pergunta tem seu
   nome ou um fato seu", "a pergunta parece dizer o seu nome" ou "a pergunta
-  parece ter <tipo do dado: CPF, e-mail, telefone, chave ou caminho>"). Um aviso aparece uma vez por sessão, antes da
+  parece ter <tipo do dado: CPF, e-mail, telefone, chave ou caminho>"). Desde a rodada 002 (1.1) também
+  não há plano B se a pergunta repetir um nome dito nas mensagens recentes que o serviço atual já recebeu
+  (`historico_enviado_ao_provedor`), como na verificação cruzada. Um aviso aparece uma vez por sessão, antes da
   primeira troca, e a linha "↪ Plano B" a cada envio. Desde a **P3 (v1.33.3)**, cada envio efetivo do Plano B grava uma linha `evento="envio_nuvem"` (`origem="plano_b"`, `destino`, `hash_pergunta` SHA-256 validado, `motivo` e `resultado`) em `dados/quantum_auditoria.jsonl` via `autorizacao.auditar_envio_nuvem` (nunca texto claro). Pergunta e resposta
   são gravadas com o `provider` de quem respondeu e ficam `nao_verificada`
   (o verificador seria o serviço que acabou de falhar). Se a reserva também
   falhar, nada é gravado na memória de conversa e não há nova tentativa. O `avaliar_roteiro.py`
-  desliga o plano B (`PLANO_B_LIGADO`).
+  desliga o plano B (`caminho_modelo.PLANO_B_LIGADO`).
+- **Execução só dentro da porta (rodada 002, 1.1):** `SubidaAutomatica.executar` e o `executar` do plano B e da
+  verificação cruzada chamam `porta_acao.exigir_autorizacao` antes do envio: fora da ação aprovada, recusam.
+- **O que saiu do computador, no `status` (rodada 002, 1.1):** depois da primeira conversa, o `status` mostra quem
+  respondeu, por quê, o que saiu e para onde, e como terminou a conferência (`percurso_resposta.py`). São só
+  metadados da última pergunta, só na memória do programa: nunca o texto da pergunta ou da resposta, nada em
+  disco, a modelo ou à nuvem. Cada envio nasce como "pode ter saído", antes da chamada, e só muda quando o
+  resultado é conhecido. Pesquisas, análises e outros comandos não entram nesse resumo; o texto diz isso. Um teste compara
+  esse resumo com a rede simulada em todos os cenários de `tests/transcricao_caminho_modelo.py`.
 - **Confiança:** só `verificacao == "ok"` conta como verificada. O campo antigo
   `verified` é ignorado.
 - **Contexto:** conteúdo com várias linhas é delimitado com `  │` para não

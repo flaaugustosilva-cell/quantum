@@ -25,7 +25,11 @@ import threading
 import unittest
 from unittest.mock import patch
 
+import caminho_modelo
+import canal as modulo_canal
+import contexto_modelo
 import main
+import tempo_resposta
 from tests import abrir_nucleo
 from ai_engine import AIEngine
 from autorizacao import FRASE_CONFIRMACAO
@@ -39,6 +43,7 @@ CHAVES_DE_SERVICO = (
     "GROQ_MODELO",
 )
 MARCA_FATO = "azul-t30a"
+MODULOS_DO_NUCLEO = (main, modulo_canal, caminho_modelo, contexto_modelo, tempo_resposta)
 
 
 class ClienteOllamaLocalFalho:
@@ -131,9 +136,7 @@ class BaseT30a(unittest.TestCase):
 
 class TestPrintEInputSoNoCanalDoTerminal(unittest.TestCase):
     def test_print_e_input_so_existem_dentro_do_canal_do_terminal(self):
-        with open(main.__file__, encoding="utf-8") as arquivo:
-            arvore = ast.parse(arquivo.read())
-
+        # Prioridade 5c: o canal mora em canal.py; os outros módulos do núcleo não têm nenhum.
         achados = []
 
         class Visitante(ast.NodeVisitor):
@@ -154,7 +157,9 @@ class TestPrintEInputSoNoCanalDoTerminal(unittest.TestCase):
                 if no.id in ("print", "input"):
                     achados.append((no.id, no.lineno, tuple(self.pilha)))
 
-        Visitante().visit(arvore)
+        for modulo in MODULOS_DO_NUCLEO:
+            with open(modulo.__file__, encoding="utf-8") as arquivo:
+                Visitante().visit(ast.parse(arquivo.read()))
         fora = [a for a in achados if a[2][:1] != ("CanalTerminal",)]
         self.assertEqual(fora, [], f"print/input fora do CanalTerminal: {fora}")
         # E eles realmente estão lá (o teste não pode passar à toa).
@@ -164,10 +169,12 @@ class TestPrintEInputSoNoCanalDoTerminal(unittest.TestCase):
 
     def test_o_nucleo_nao_importa_nada_de_interface(self):
         # O núcleo é só Python puro: nenhuma biblioteca de tela ou de servidor.
-        with open(main.__file__, encoding="utf-8") as arquivo:
-            arvore = ast.parse(arquivo.read())
         importados = set()
-        for no in ast.walk(arvore):
+        nos = []
+        for modulo in MODULOS_DO_NUCLEO:
+            with open(modulo.__file__, encoding="utf-8") as arquivo:
+                nos.extend(ast.walk(ast.parse(arquivo.read())))
+        for no in nos:
             if isinstance(no, ast.Import):
                 importados.update(a.name.split(".")[0] for a in no.names)
             elif isinstance(no, ast.ImportFrom) and no.module:

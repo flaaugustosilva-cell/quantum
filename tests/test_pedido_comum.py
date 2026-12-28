@@ -34,24 +34,41 @@ class TestEntender(unittest.TestCase):
 
 
 class TestNoNucleo(BaseNucleo):
+    def falsos(self, nucleo):
+        """As três portas da tela trocadas por falsos: nada de janela, IA ou captura nos testes."""
+        return (mock.patch.object(nucleo.agente_tarefa, "tarefa", return_value="tarefa falsa"),
+                mock.patch.object(nucleo.abridor_programas, "comando_abrir", return_value="aberto falso"),
+                mock.patch.object(nucleo.observador_tela, "observar", return_value="tela falsa"))
+
     def test_pedido_do_celular_nao_mexe_na_tela(self):
         nucleo, _ = self.abrir()
-        with mock.patch.object(nucleo, "_pedido_acao_tela") as agir:
-            nucleo._processar_do_celular("clique em Arquivo")
-            agir.assert_not_called()
+        a, b, c = self.falsos(nucleo)
+        with a as tarefa, b as abrir, c as tela:
+            for frase in ("clique em Arquivo", "Abra o Google Chrome.", "o que tem na tela?",
+                          "abra a calculadora e some 2 mais 2"):
+                nucleo._processar_do_celular(frase)
+            tarefa.assert_not_called()
+            abrir.assert_not_called()
+            tela.assert_not_called()
             nucleo._processar_do_celular("que horas são?")
 
     def test_vira_o_mesmo_comando_e_nao_vai_ao_modelo(self):
         nucleo, _ = self.abrir()
-        with mock.patch.object(nucleo, "_pedido_acao_tela") as agir, mock.patch.object(nucleo, "_guardar_pedido_teia") as coleta:
+        a, b, c = self.falsos(nucleo)
+        with a as tarefa, b as abrir, c as tela, mock.patch.object(nucleo, "_guardar_pedido_teia") as coleta, \
+                mock.patch.object(nucleo.orquestrador, "executar") as modelo:
             nucleo.processar("Abra o Google Chrome.")
+            abrir.assert_called_once_with(nucleo.portao, " Google Chrome")
             nucleo.processar("Abra o Bloco de Notas e escreva Lista de Compras")
-            nucleo.processar("abre o Chrome, depois pesquise gatos")
-            agir.assert_not_called()
-            nucleo.processar("clique em Arquivo")
-            agir.assert_called_once_with("tarefa clique em Arquivo")
+            tarefa.assert_called_once_with(nucleo.portao, "Abra o Bloco de Notas e escreva Lista de Compras",
+                                           mock.ANY, escolher=True)
+            nucleo.processar("o que tem na tela?")
+            tela.assert_called_once_with(nucleo.portao, "")
+            nucleo.processar("aumente o volume")  # o que ele não faz é dito, sem ir ao modelo
             nucleo.processar("que horas são?")
+            nucleo.processar("como está o meu computador?")
             coleta.assert_not_called()
+            modelo.assert_not_called()
 
 
 if __name__ == "__main__":

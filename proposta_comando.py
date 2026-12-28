@@ -197,6 +197,10 @@ _PADRAO_BUSCAR_EXP = re.compile(
 # Padrões de Nível 2 (Sai da máquina - rede)
 # ------------------------------------------------------------
 
+_PADRAO_WIKIPEDIA_NO_FIM = re.compile(
+    r"^(?:pesquis(?:ar|e|a)|procur(?:ar|e|a)|busc(?:ar|a)|busque|vej(?:ar|a)|consult(?:ar|e))\s+(?P<termo>.+?)\s+na\s+wikip[eê]dia$"
+)
+
 _PADROES_WIKIPEDIA = (
     # "o que a wikipédia diz sobre X?", "o que diz a wikipedia sobre X?"
     re.compile(
@@ -227,9 +231,14 @@ _PADRAO_LER = re.compile(
     r"^(?:leia|ler|acesse|acessar)\s+(?:a\s+p[aá]gina|o\s+link|o\s+artigo|o\s+site)?\s*(?:em\s+)?(?P<link>https?://\S+)$"
 )
 
+# "pesquise na internet X" e "procure X no google": as duas ordens, com o verbo do jeito que se fala.
+_VERBO_PESQUISAR = r"(?:pesquis(?:ar|e|a)|procur(?:ar|e|a)|busc(?:ar|a)|busque)"
+# "no Google Drive/Agenda/Chrome..." é um programa ou serviço, não uma busca na web.
+_ONDE_PESQUISAR = r"(?:na\s+internet|na\s+web|na\s+rede|no\s+google(?!\s+(?:drive|agenda|docs|fotos|maps|chrome|keep|meet|planilhas)\b))"
 _PADRAO_PESQUISAR = re.compile(
-    r"^(?:pesquis(?:ar|e)|procur(?:ar|e)|busc(?:ar|a))\s+(?:na\s+internet|na\s+web|na\s+rede)\s*(?:sobre|de|por)?\s+(?P<consulta>.+)$"
+    rf"^{_VERBO_PESQUISAR}\s+{_ONDE_PESQUISAR}\s*(?:sobre|de|por)?\s+(?P<consulta>.+)$"
 )
+_PADRAO_PESQUISAR_NO_FIM = re.compile(rf"^{_VERBO_PESQUISAR}\s+(?P<consulta>.+?)\s+{_ONDE_PESQUISAR}$")
 
 
 # ------------------------------------------------------------
@@ -390,11 +399,11 @@ def identificar_proposta(
             )
 
     # 2. Sai da máquina (Nível 2)
-    for padrao in _PADROES_WIKIPEDIA:
+    for padrao in (*_PADROES_WIKIPEDIA, _PADRAO_WIKIPEDIA_NO_FIM):
         m = padrao.fullmatch(normalizado)
         if m:
-            inicio = m.start("termo")
-            termo = _limpar_pontuacao_borda(limpo[inicio:])
+            inicio, final = m.span("termo")
+            termo = _limpar_pontuacao_borda(limpo[inicio:final])
             if termo and len(termo) > MAX_TERMO_PROPOSTA:
                 return None  # longo demais: não pergunta s/n para depois recusar
             if termo:
@@ -435,10 +444,10 @@ def identificar_proposta(
                 comando_completo=f"ler {link}",
             )
 
-    m_pesq = _PADRAO_PESQUISAR.fullmatch(normalizado)
+    m_pesq = _PADRAO_PESQUISAR.fullmatch(normalizado) or _PADRAO_PESQUISAR_NO_FIM.fullmatch(normalizado)
     if m_pesq:
-        inicio = m_pesq.start("consulta")
-        consulta = _limpar_pontuacao_borda(limpo[inicio:])
+        inicio, final = m_pesq.span("consulta")
+        consulta = _limpar_pontuacao_borda(limpo[inicio:final])
         if consulta:
             return PropostaComando(
                 comando="pesquisar",

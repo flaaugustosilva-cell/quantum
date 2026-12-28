@@ -38,6 +38,7 @@ nenhum poder novo: o portão (`autorizacao.py`, idêntico) decide tudo.
   campo de texto pelo clique em "Enviar". O botão só existe na fase 2.
 """
 
+import datetime
 import queue
 import secrets
 import sys
@@ -50,9 +51,11 @@ import aparencia
 import botoes_janela
 import chamada_voz
 import fala
+import pedido_comum
 import sempre_disponivel
 import tela_travada
 import voz
+from proposta_comando import identificar_proposta
 from versao import VERSAO
 
 AVISO_DA_JANELA = (
@@ -96,7 +99,8 @@ MAX_PEDIDOS_LEMBRADOS = 30  # seta para cima: só na memória, nunca respostas a
 # O que o núcleo escreve ao abrir e a janela não repete: contas de arquivos, a lista de comandos (está nos menus) e o
 # guardião fechado (o rótulo do topo mostra, e acompanha quando ele abre). Todo o resto aparece, inclusive os avisos.
 _ABERTURA_ESCONDIDA = ("====", "QUANTUM v", "✓ ", "Digite 'sair'", "Comandos: ", "⚠️ O guardião não está aberto")
-SAUDACAO = "Oi! Escreva o que você precisa, do seu jeito, ou escolha num dos menus.\n"
+SAUDACAO = ("Oi! Escreva o que você precisa, do seu jeito, ou escolha num dos menus. Por exemplo: "
+            "“abra o Chrome”, “como está o meu computador?” ou “o que tem na tela?”.\n")
 _ENCERRAR = object()
 _RECUSA = object()
 PRAZO_ENVIO_FALADO_S = 60  # depois disso, o "enviar" falado não leva mais a frase: é preciso conferir e clicar
@@ -577,6 +581,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     rolagem.config(command=tela.yview)
 
     rotulo = aparencia.quebrar(ttk.Label(raiz, text="", style="Pergunta.TLabel"))
+    como_entendi = aparencia.quebrar(ttk.Label(raiz, text="", style="Suave.TLabel"))  # só aparece com texto
     respostas = ttk.Frame(raiz)  # botões da pergunta ou do menu; só aparece quando há algum
     sugestoes = ttk.Frame(raiz)  # itens do menu que combinam com o que está escrito
 
@@ -889,16 +894,21 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             rotulo.config(text="")
             limpar_respostas()
             ajustar_botao()
+            mostrar_como_entendi()
 
-    def pedir_ao_quantum(texto, falado=False):
-        novo_pedido(por_voz=False)
-        mostrar(f"Você: {texto}\n", "voce")
+    def lembrar_pedido(texto, falado):
+        """Para a seta para cima; o que veio do microfone continua marcado como falado."""
         if not estado["pedidos"] or estado["pedidos"][-1] != texto:
             estado["pedidos"].append(texto)
             del estado["pedidos"][:-MAX_PEDIDOS_LEMBRADOS]
         estado["volta"], estado["ultimo_pedido"] = 0, texto
         if falado:
             estado["falados"].add(texto)
+
+    def pedir_ao_quantum(texto, falado=False):
+        novo_pedido(por_voz=False)
+        mostrar(f"Você: {texto}\n", "voce")
+        lembrar_pedido(texto, falado)
         controlador.conferir_guardiao()
         controlador.enviar(texto, falado=falado)
         ajustar_botao()
@@ -916,6 +926,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             pedir_ao_quantum(item.comando)
             return
         estado["montando"] = item
+        como_entendi.pack_forget()  # o que está escrito passa a ser a resposta do menu
         rotulo.config(text=item.pergunta or item.confirmar)
         botoes = [("Cancelar", desistir_do_menu)]
         if item.confirmar:
@@ -1513,8 +1524,15 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             texto = linha
         # Ditado (mesmo corrigido à mão ou trazido de volta pela seta) não é frase digitada.
         falado = estado["ditado"] or campo.get() in estado["falados"]
+        so_olhar = pedido_comum.entender(texto, None) == ("comando", "tela")
+        if so_olhar and str(botao_tela["state"]) == "disabled":
+            return  # ainda olhando a tela do pedido anterior: o texto fica no campo
         campo.delete(0, "end")
         desistir_do_menu()  # Enter nunca confirma um aviso do menu: o texto segue como conversa
+        if so_olhar:
+            lembrar_pedido(texto, falado)
+            ver_tela(texto, por_voz=falado)  # a janela precisa sair da frente da captura
+            return
         pedir_ao_quantum(texto, falado=falado)
 
     def parar():
@@ -1538,14 +1556,14 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
         ajustar_botao()
 
-    def ver_tela():
+    def ver_tela(frase="tela", por_voz=False):
         if (controlador.ocupado or controlador.pergunta_pendente is not None
                 or str(botao_tela["state"]) == "disabled"):
             return
         desistir_do_menu()
         botao_tela.config(state="disabled")  # um pedido por vez
-        novo_pedido(por_voz=False)
-        mostrar("Você: tela\n", "voce")
+        novo_pedido(por_voz=por_voz)
+        mostrar(f"Você: {frase}\n", "voce")
         raiz.iconify()
 
         def voltar():
@@ -1655,10 +1673,22 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         botao_menu.pack(side="left")
         menus.append(botao_menu)
     botao_tema.config(text="Tema claro" if tema.nome == "escuro" else "Tema escuro", command=trocar_tema)
+    def mostrar_como_entendi():
+        texto = escrito_no_campo.get()
+        frase = ""
+        if texto.strip() and estado["pergunta"] is None and estado["montando"] is None:
+            frase = pedido_comum.dica(texto, datetime.datetime.now(), identificar_proposta(texto))
+        como_entendi.config(text=frase)
+        if frase:
+            como_entendi.pack(side="bottom", fill="x", padx=margem, before=sugestoes)
+        else:
+            como_entendi.pack_forget()
+
     def campo_mudou(*_):
         if not escrito_no_campo.get():
             estado["ditado"] = False  # campo vazio: o que vier depois é digitado
         ajustar_sugestoes()
+        mostrar_como_entendi()
 
     escrito_no_campo.trace_add("write", campo_mudou)
     campo.bind("<Escape>", desistir_do_menu)
@@ -1711,6 +1741,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             falar=botao_falar, rotulo_voz=rotulo_voz, chamar=botao_chamar, placa=placa, rotulo_placa=rotulo_placa,
             botao_placa=botao_placa,
             tema=tema, botao_tema=botao_tema, sugestoes=botoes_sugestao, andar_nos_pedidos=andar_nos_pedidos,
+            como_entendi=como_entendi,
         ))
     raiz.mainloop()
     if estado["falante"] is not None:

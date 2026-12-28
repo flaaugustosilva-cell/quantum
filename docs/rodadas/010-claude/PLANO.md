@@ -23,6 +23,9 @@ O portão não muda: abrir programa, clicar, digitar e sair do PC continuam pedi
 
 As frases são de quem escreveu as regras: medem o combinado, **não** a fala do Flavio.
 
+Um ajuste no teste durante a implementação: na pesquisa falada, o valor esperado passou a ser "o preço do arroz" (a consulta
+mantém o artigo, como o padrão antigo de pesquisa já fazia). Nenhuma frase de ACEITAS, AVISOS ou RECUSADAS mudou.
+
 ## Estimativa
 
 Julgamento, não medição. Casos parecidos no histórico: 1 (o `pedido_comum` da 009, em que a auditoria achou 2 enganos de

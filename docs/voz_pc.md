@@ -49,8 +49,9 @@ Pedido do Flavio, por voz: "a usabilidade seja o mais por voz possível (…) ta
 
 Perguntas do QUANTUM: as de conteúdo ("O que você quer saber sobre o texto?", "Resolveu o problema?") podem ser respondidas falando. Nas que fazem algo, só o "não" vale falado.
 
-**Pedidos do dia a dia:** "que horas são", "que dia é hoje", "abra o Chrome", "abra o Bloco de Notas e escreva lista de compras". Os dois últimos pedem um sim no guardião
-(`docs/tela_etapa6_autorizacao_unica.md`).
+**Pedidos do dia a dia** (falados ou digitados): "que horas são", "abra o Chrome", "abra o Bloco de Notas e escreva lista de compras", "como está o meu
+computador?", "o que tem na tela?". O que mexe na tela mostra o que vai fazer e pede o sim antes de cada passo; sem janela escolhida, ele pede o clique
+nela. O que ele não faz (volume, desligar o PC, mandar mensagem) é dito na hora. Lista completa: `docs/linguagem_comum.md`.
 
 A voz é a Supertonic 2, que roda no PC. Na nuvem: abre em 0,5 s, uns 340 MB de memória, e faz 8,8 segundos de fala em 0,75 s. O reconhecedor de fala entendeu uns 93% do texto lido por ela; é a melhor das 10 vozes, empatada com outras duas.
 Lê mal algarismos e siglas, e por isso eles são escritos por extenso antes. **Nunca foi ouvida no PC do Flavio.** Com o reconhecedor junto, a memória sobe uns 700 MB: num PC de 8 GB, é o ponto a medir.
@@ -162,7 +163,7 @@ QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, nada disso carrega. A 
 10. Diga "que horas são?": ele responde falando. Peça algo comprido e diga "continue".
 11. Durante uma resposta, confira que o ícone de microfone do Windows sumiu.
 12. Com "Chamar pela voz" ligado, trave com Win+L e diga "Quantum, leia a resposta": nada pode acontecer. Destrave: a espera volta em poucos segundos.
-13. Diga "abra o Bloco de Notas e escreva bom dia": um sim só no guardião.
+13. Diga "abra o Bloco de Notas e escreva bom dia", confira e clique em Enviar: ele pede o sim para abrir e outro antes de digitar.
 
 Para tirar tudo: o mesmo comando com `-Remover`.
 

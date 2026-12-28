@@ -96,7 +96,7 @@ a consulta exata e o destino e só envia depois do `s`/`sim`). Desde a v1.20.2 `
 `artigos <termo>` também mostram o termo exato e pedem `s`/`sim`, e o freio `parar` recusa todos antes da pergunta. Desde a v1.33.0 esse `s`/`sim` e o registro na auditoria são do portão (nível `leitura_externa`).
 
 ## 009 · Pedidos e evidências
-- pedido_comum.py traduz hora, data e propostas de tela. voz.py, fala.py, tela_travada.py e chamada_voz.py servem a janela. A sessão começa sem escuta.
+- pedido_comum.py traduz o dia a dia (hora, data, abrir programa, mexer na tela, leituras simples e o que ele não faz) com regras fixas; a janela mostra antes como entendeu (`docs/linguagem_comum.md`). voz.py, fala.py, tela_travada.py e chamada_voz.py servem a janela. A sessão começa sem escuta.
 - tarefa_tela.py contém o plano conservador opcional, desligado. Continua a usar a porta e o Guardião.
 - guardiao/hello.py verifica a assinatura. ferramentas/confirmacao-hello.ps1 contém o adaptador opcional. Sem transporte instalado.
 - revisao_fontes.py responde duração e velocidade. M01.U03 apresenta o exemplo de revisão no caderno. Ver docs/rodadas/009-codex/MODELOS.md.

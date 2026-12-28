@@ -4134,6 +4134,20 @@ class Nucleo:
             return True
         return False
 
+    def _atender_comum(self, tipo, texto):
+        """Pedido em linguagem comum (`pedido_comum`): responde, avisa ou vira o comando de sempre, com o mesmo portão."""
+        if tipo in ("dizer", "orientar"):
+            escrever(f"QUANTUM: {texto}")
+        elif texto.startswith(("agir ", "tela")) and getattr(self, "_pedido_do_celular", False):
+            escrever("Pelo celular eu não mexo na tela do PC. Peça aqui no computador.")
+        else:
+            escrever(f"→ Entendi: {texto}")
+            if texto.startswith("agir tarefa "):
+                escrever("\n" + self.agente_tarefa.tarefa(
+                    self.portao, texto[len("agir tarefa "):], escrever, escolher=True) + "\n")
+            else:
+                self._despachar_comando(texto)
+
     def _processar(self, entrada):
         entrada = entrada.strip()
         if not entrada:
@@ -4156,22 +4170,15 @@ class Nucleo:
         engine = self.engine
         orquestrador = self.orquestrador
 
-        comum = pedido_comum.entender(entrada, datetime.now())
+        # As propostas A2 têm prioridade (mesmo comportamento e coleta de sempre); o resto do dia a dia é do pedido_comum.
+        proposta = identificar_proposta(entrada)
+        comum = None if proposta is not None else pedido_comum.entender(entrada, datetime.now())
         if comum is not None:
-            if comum[0] == "dizer":
-                escrever(f"QUANTUM: {comum[1]}")
-            elif getattr(self, "_pedido_do_celular", False):
-                escrever("Pelo celular eu não mexo na tela do PC. Peça aqui no computador.")
-            elif comum[1].startswith("agir tarefa "):
-                escrever(f"→ Entendi: {comum[1]}")
-                self._pedido_acao_tela(comum[1][len("agir "):])
-            else:
-                escrever("Abra o programa e escolha a janela com ‘agir janela’. Ainda não abro programas nesta versão.")
+            self._atender_comum(*comum)
             return True
 
         # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
         # de is_web_search_request (evita que experiências ou enciclopédias vão à Tavily)
-        proposta = identificar_proposta(entrada)
         self._guardar_pedido_teia(entrada, proposta)
         if proposta is not None and proposta.comando in {
             "wikipedia",

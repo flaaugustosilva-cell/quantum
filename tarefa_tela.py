@@ -82,6 +82,7 @@ _COMUNS = re.compile(
 _DE_MENU = frozenset({"item de menu", "botão com menu"})
 _DE_APERTAR = _DE_MENU | {"botão"}
 _CAMINHO = re.compile(r"(?<![^\W\d_])[A-Za-z]:\\|(?:^|\s)\\\\\w")
+_PEDE_ABRIR = re.compile(r"(?:abra|abre|abrir)\b", re.IGNORECASE)
 _SELECIONA_TUDO = re.compile(r"^(?:selecionar|selecione|marcar|select|mark) (?:tudo|todos|todas|all)\b")
 _SO_SELECIONA = re.compile(_SELECIONA_TUDO.pattern + r"(?: ctrl [a-z])?$")
 
@@ -883,8 +884,11 @@ class AgenteTarefa:
             pagina = resultado["pagina"]
         return ""
 
-    def tarefa(self, portao, objetivo, escrever=print, ensaio=False):
-        """`agir tarefa <objetivo>` (ou `agir ensaio`, que só mostra a lista)."""
+    def tarefa(self, portao, objetivo, escrever=print, ensaio=False, escolher=False):
+        """`agir tarefa <objetivo>` (ou `agir ensaio`, que só mostra a lista).
+
+        `escolher` (pedido em linguagem comum): sem janela escolhida, pede o clique na janela e segue, sem o Flavio
+        digitar `agir janela` e repetir o pedido. O clique é dele, e cada ação continua pedindo o sim."""
         objetivo = " ".join(str(objetivo or "").split())[:at.MAX_OBJETIVO]
         if not objetivo or not objetivo.isprintable():
             return "Diga a tarefa: agir tarefa <o que você quer fazer>."
@@ -896,7 +900,15 @@ class AgenteTarefa:
         try:
             programas = self._programas_citados(portao, objetivo, escrever)
             if self._agente.janela is None and not programas:
-                return "Primeiro escolha a janela com agir janela, ou cite no pedido um programa da sua barra de tarefas (veja os nomes com agir programas)."
+                if not escolher:
+                    return "Primeiro escolha a janela com agir janela, ou cite no pedido um programa da sua barra de tarefas (veja os nomes com agir programas)."
+                if _PEDE_ABRIR.match(objetivo):
+                    return ("Não achei esse programa na sua barra de tarefas. Fixe-o na barra, ou abra-o você e use "
+                            "«agir janela» antes de pedir.")
+                resposta = self._agente.escolher_janela(portao, escrever)
+                if self._agente.janela is None:
+                    return resposta
+                escrever(f"Janela escolhida: «{self._agente.janela['titulo']}». Sigo com o pedido.")
             while rodadas < MAX_RODADAS:
                 rodadas += 1
                 if portao.freio_acionado:

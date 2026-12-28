@@ -176,7 +176,15 @@ dela. É um ganho dentro do ensaio, ainda não no uso diário.
 
 ## 20. Instalação por aparelho
 
-{{INSTALACAO}}
+| Item | Desenvolvido | Testado | Aprovado | Instalado | Aberto ou validado |
+|---|---|---|---|---|---|
+| QUANTUM 1.6 no PC | sim | suíte e 90 testes na pasta instalada | **não** (rascunho) | sim, na pasta `QUANTUM-1.5` | importado e conferido pelos testes; **não aberto em uso real** |
+| Universidade 1.5 local | sim | 238 testes | **não** | sim, mesma pasta | aberta num navegador de teste, sem rede |
+| Android | sem mudança | não compilado | não | não | não |
+
+A pasta instalada manteve o nome `QUANTUM-1.5`, para a memória não sair do lugar, e está no ramo `claude/rodada-008`.
+Os atalhos passaram a se chamar "QUANTUM 1.6" e "Universidade 1.5 - local", com os mesmos destinos. Usam o mesmo
+ambiente Python de antes. O guardião não mudou. Nada em `dados/` foi lido, movido ou apagado. "QUANTUM teste" não mudou.
 
 ## 21. Riscos
 
@@ -213,8 +221,9 @@ git -C "$env:USERPROFILE\Downloads\Documentos QUANTUM reunidos\QUANTUM-1.5" chec
 
 ## 24. GitHub e CI
 
-Ramo `claude/rodada-008`, PR em rascunho contra `codex/rodada-007`. O hash final e o resultado do CI são informados no
-PR e no chat.
+Ramo `claude/rodada-008`, [PR 52](https://github.com/flaaugustosilva-cell/quantum/pull/52) em rascunho contra
+`codex/rodada-007`. No commit do código, `d2845f9`, o CI passou nas três conferências (QUANTUM, TEIA e Universidade),
+o que inclui o teste de tempo que falhou neste PC. O commit seguinte só muda documentos.
 
 ## 25. Próximas prioridades
 

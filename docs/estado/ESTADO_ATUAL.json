@@ -64,7 +64,8 @@
    "juncao_janelas": "Windows: 4.011 testes, 10 pulados, sem falhas.",
    "rodada_005": "Windows, Python 3.14.8 em cópia com índice comum. Sozinha, 4.020 descobertos, 4.010 passaram, 10 pulados. Com carga uma falha de tempo em busca. Conferidor agregado não ficou verde.",
    "rodada_006": "Windows, Python 3.14.8, conferidor inteiro em a81ca24: 4.036 testes, 10 pulados, sem falhas. Suíte repetida em 07e80c2: 4.037, 10 pulados, sem falhas.",
-   "rodada_007": "4.046 testes, 10 pulados, zero falhas. R1–R5 completas sem achados."
+   "rodada_007": "4.046 testes, 10 pulados, zero falhas. R1–R5 completas sem achados.",
+   "rodada_008": "4.064 testes, 10 pulados; no PC uma falha de tempo sob carga, CI verde em d2845f9."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -75,7 +76,8 @@
    "juncao_janelas": "Windows: 505 testes, 6 pulados, sem falhas.",
    "rodada_005": "Windows, 505 testes, 6 pulados, sem falhas. Nenhuma alteração em teia/.",
    "rodada_006": "Windows: 505 testes, 6 pulados, sem falhas. Pasta sem mudança.",
-   "rodada_007": "505 testes, 6 pulados, zero falhas. Sem mudança em teia/."
+   "rodada_007": "505 testes, 6 pulados, zero falhas. Sem mudança em teia/.",
+   "rodada_008": "506 testes, 6 pulados, zero falhas; um arquivo de ensaio novo."
   },
   "ponte": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -86,7 +88,8 @@
    "juncao_janelas": "Windows: 82 passaram.",
    "rodada_005": "82 passaram, serviços simulados.",
    "rodada_006": "82 passaram, sozinha. Pasta sem mudança.",
-   "rodada_007": "82 passaram em execução isolada, sem serviços reais."
+   "rodada_007": "82 passaram em execução isolada, sem serviços reais.",
+   "rodada_008": "82 passaram."
   },
   "app": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -97,7 +100,8 @@
    "juncao_janelas": "Windows: 228 passaram.",
    "rodada_005": "230 passaram em Chrome local, build repetido idêntico, espelho com 71 pendências. Sem publicação.",
    "rodada_006": "235 passaram no Chromium de teste. Build idêntico, vazamento sem alertas, espelho com 72 pendências. Sem publicação.",
-   "rodada_007": "237 passaram em Chrome temporário. Build, espelho e barreira de vazamento passaram."
+   "rodada_007": "237 passaram em Chrome temporário. Build, espelho e barreira de vazamento passaram.",
+   "rodada_008": "238 passaram no Node e Chromium."
   },
   "piloto_ondas": {
    "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
@@ -113,7 +117,7 @@
  },
  "em_andamento": {
   "ramo": "claude/rodada-008",
-  "estado": "Rodada 008 em rascunho contra a 007. Conferir o CI da ponta no PR. Nada juntado nem publicado.",
+  "estado": "Rodada 008 em rascunho, PR 52 contra a 007. CI verde em d2845f9. Nada juntado nem publicado.",
   "frentes": [
    "Resposta presa à fonte (ensaio fontes e cartão na Universidade)",
    "Cliente local da medição sem credencial da nuvem",
@@ -121,9 +125,9 @@
    "Desenho do Windows Hello"
   ],
   "instalacao": {
-   "pc": "Ver o relatório da 008.",
-   "universidade": "Ver o relatório da 008.",
-   "android": "0.27 no PR 50, sem APK; este PC não tem Java nem SDK."
+   "pc": "1.6 na pasta QUANTUM-1.5, atalho 'QUANTUM 1.6'. Não aberta em uso real.",
+   "universidade": "1.5 local, atalho 'Universidade 1.5 - local'.",
+   "android": "0.27 no PR 50; 0.28 em outro ramo, não publicada."
   }
  },
  "so_com_o_flavio": [

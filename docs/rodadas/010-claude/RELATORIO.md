@@ -23,6 +23,13 @@ pronto no campo e você manda com Enter. Se quiser que a frase já execute, é u
 
 Imagens com dados fictícios: [antes](imagens/janela-antes.png) · [depois](imagens/janela-depois.png).
 
+## Depois da rodada (28/12/2026, a pedido do Flavio)
+
+As frases deste relatório sobre "nada instalado" valem até o fim da rodada. Depois, o QUANTUM 1.8 foi instalado na pasta
+`QUANTUM-1.5` (voltar: `git switch claude/rodada-008` nela), o ícone passou a se chamar "QUANTUM" e a voz foi instalada com
+`ferramentas\instalar-voz.ps1`, conferida sem ligar o microfone. O guardião instalado continua o da 008. Pedidos novos para a
+012: tirar a faixa branca do topo da janela e corrigir o aviso "Pronto: pode me chamar" sem a voz instalada.
+
 ## Diretrizes registradas
 
 As seis diretrizes de 28/12/2026 (um agente por vez, frentes fixas, ordem das rodadas) estão em `docs/regras/rodadas.md`.

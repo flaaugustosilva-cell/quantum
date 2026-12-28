@@ -19,6 +19,18 @@ tiver esses nomes, escolha o equivalente mais barato. Diga qual configuração c
   `docs/rodadas/010-claude/RELATORIO.md`. O texto longo e histórico das diretrizes está em `docs/rodadas/009-codex/PROMPT-CLAUDE.md`
   (seção "Diretrizes permanentes"): é história; onde conflitar com as regras abaixo, valem as de baixo.
 
+## O que mudou depois da rodada (28/12/2026, à noite)
+
+- A pedido do Flavio, o QUANTUM 1.8 foi instalado no PC (ícone "QUANTUM", sem número) e a voz foi instalada e conferida sem
+  ligar o microfone. Nada foi juntado na `main` nem publicado.
+- **Pedido dele:** um app só, e as atualizações entram nesse mesmo app, sem instalar um app novo a cada vez. Na sua frente, leve
+  isso em conta no celular (achado A1: a confirmação da atualização continua até ele decidir) e na Universidade.
+- **Universidade:** o botão Estudar do PC abre a versão publicada na internet, que é uma montagem diferente da 1.6 local; no PC
+  ainda há o ícone "Universidade 1.5 - local", que abre a pasta instalada. O progresso pode estar separado nas duas. Proponha
+  como ficar uma Universidade só sem perder progresso. Publicar ou mudar o botão (que é do Claude) depende do Flavio.
+- São do Claude (rodada 012), não mexa: tirar a faixa branca do topo da janela do PC e o aviso "Pronto: pode me chamar", que
+  aparece mesmo sem a voz instalada.
+
 ## Diretrizes do Flavio (28/12/2026), valem acima dos prompts antigos
 
 1. Um agente por vez. Codex e Claude Code nunca trabalham ao mesmo tempo.

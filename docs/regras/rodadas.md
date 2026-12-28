@@ -4,6 +4,31 @@ Decisão do Flavio em 27/12/2026. A unidade de trabalho passa a ser **uma grande
 A rodada 001 é do Codex, a 002 é do Claude, a 003 volta ao Codex e assim por diante.
 A alternância é entre responsáveis pelo desenvolvimento. O revisor independente não consome a vez do próximo agente.
 
+## Diretrizes do Flavio de 28/12/2026: um agente por vez, cada um na sua frente
+
+Valem a partir da rodada 010. Onde outro texto deste arquivo ou um prompt antigo disser o contrário sobre
+divisão de tarefas ou ordem, valem estas. As regras de segurança e as proibições não mudam.
+
+1. **Um agente por vez.** Codex e Claude Code nunca trabalham ao mesmo tempo.
+2. **Frente fixa de cada um:**
+   - **Claude Code:** só o QUANTUM no PC (núcleo, guardião, voz no PC e entendimento dos pedidos em linguagem comum).
+   - **Codex:** só a Universidade e os apps (celular e web).
+   - **Gemini:** a TEIA. Claude Code e Codex não desenvolvem nem treinam a TEIA; só mantêm funcionando a ligação
+     que já existe. O que um prompt pedir sobre a TEIA ou sobre comparação de modelos de IA fica anotado para a
+     frente do Gemini, sem execução.
+3. **Rodadas alternadas:** 010 Claude Code, 011 Codex, 012 Claude Code, e assim por diante.
+4. **Ordem de cada rodada, a partir da 011:** (a) corrigir na própria frente o que o outro apontou; (b) auditar o
+   que o outro fez; (c) fazer a próxima atualização da própria frente; (d) encaminhar as tarefas ao outro.
+5. **Auditoria só das atualizações:** o que mudou entre o commit de partida e o final da rodada anterior, e o
+   impacto direto. Quem audita só aponta o problema; o dono da frente corrige na vez dele. Cada achado traz
+   gravidade, arquivo, como reproduzir, impacto e correção sugerida. **Achado crítico ou alto:** avisar o Flavio
+   no chat e não instalar nem recomendar juntar essa parte até a correção.
+6. **Frente do outro ou parte usada pelos dois** (como a ponte): não mexer. Anotar no relatório e, nas partes
+   comuns, perguntar ao Flavio antes.
+
+As doze frentes, a melhoria visual e as versões em dia continuam, cada agente dentro da sua frente; o que for da
+frente do outro aparece no relatório como encaminhamento, sem mudança.
+
 ## Abertura
 
 1. Leia `AGENTS.md`, `CLAUDE.md`, `PROJETO.md` e `BACKLOG.md`. Confira

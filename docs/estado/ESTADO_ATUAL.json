@@ -2,12 +2,12 @@
  "schema": 2,
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-28",
- "substitui": "006 preservada em d69e784, PR 49.",
- "tarefa": "rodada-007",
+ "substitui": "007 preservada em d680925, PR 51.",
+ "tarefa": "rodada-008",
  "codigo_avaliado": {
-  "ramo": "claude/rodada-006",
-  "commit": "d69e78421742ffd14bd272348534be0085467e9f",
-  "nota": "Base da 007, CI verde no PR 49."
+  "ramo": "codex/rodada-007",
+  "commit": "d6809255b853bba0edf7cdbb5603d9b03257ed53",
+  "nota": "Base da 008, CI verde no PR 51."
  },
  "main": {
   "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -20,7 +20,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.5"
+   "versao": "1.6"
   },
   "teia": {
    "pasta": "teia/",
@@ -34,7 +34,7 @@
    "pasta": "universidade/",
    "publico_main": "baaf598763a68f2ceb9a9f3c2d8b4e3f7a70791f",
    "nota": "72 pendências privadas. Nada publicado.",
-   "versao": "1.4"
+   "versao": "1.5"
   }
  },
  "plano": {
@@ -64,7 +64,8 @@
    "juncao_janelas": "Windows: 4.011 testes, 10 pulados, sem falhas.",
    "rodada_005": "Windows, Python 3.14.8 em cópia com índice comum. Sozinha, 4.020 descobertos, 4.010 passaram, 10 pulados. Com carga uma falha de tempo em busca. Conferidor agregado não ficou verde.",
    "rodada_006": "Windows, Python 3.14.8, conferidor inteiro em a81ca24: 4.036 testes, 10 pulados, sem falhas. Suíte repetida em 07e80c2: 4.037, 10 pulados, sem falhas.",
-   "rodada_007": "4.046 testes, 10 pulados, zero falhas. R1–R5 completas sem achados."
+   "rodada_007": "4.046 testes, 10 pulados, zero falhas. R1–R5 completas sem achados.",
+   "rodada_008": "4.064 testes, 10 pulados; no PC uma falha de tempo sob carga, CI verde em d2845f9."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -75,7 +76,8 @@
    "juncao_janelas": "Windows: 505 testes, 6 pulados, sem falhas.",
    "rodada_005": "Windows, 505 testes, 6 pulados, sem falhas. Nenhuma alteração em teia/.",
    "rodada_006": "Windows: 505 testes, 6 pulados, sem falhas. Pasta sem mudança.",
-   "rodada_007": "505 testes, 6 pulados, zero falhas. Sem mudança em teia/."
+   "rodada_007": "505 testes, 6 pulados, zero falhas. Sem mudança em teia/.",
+   "rodada_008": "506 testes, 6 pulados, zero falhas; um arquivo de ensaio novo."
   },
   "ponte": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -86,7 +88,8 @@
    "juncao_janelas": "Windows: 82 passaram.",
    "rodada_005": "82 passaram, serviços simulados.",
    "rodada_006": "82 passaram, sozinha. Pasta sem mudança.",
-   "rodada_007": "82 passaram em execução isolada, sem serviços reais."
+   "rodada_007": "82 passaram em execução isolada, sem serviços reais.",
+   "rodada_008": "82 passaram."
   },
   "app": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -97,7 +100,8 @@
    "juncao_janelas": "Windows: 228 passaram.",
    "rodada_005": "230 passaram em Chrome local, build repetido idêntico, espelho com 71 pendências. Sem publicação.",
    "rodada_006": "235 passaram no Chromium de teste. Build idêntico, vazamento sem alertas, espelho com 72 pendências. Sem publicação.",
-   "rodada_007": "237 passaram em Chrome temporário. Build, espelho e barreira de vazamento passaram."
+   "rodada_007": "237 passaram em Chrome temporário. Build, espelho e barreira de vazamento passaram.",
+   "rodada_008": "238 passaram no Node e Chromium."
   },
   "piloto_ondas": {
    "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
@@ -112,19 +116,18 @@
   ]
  },
  "em_andamento": {
-  "ramo": "codex/rodada-007",
-  "estado": "Envio público da 007 autorizado. Confirmar CI da ponta no PR. Instalação por dispositivo separada da integração.",
+  "ramo": "claude/rodada-008",
+  "estado": "Rodada 008 em rascunho, PR 52 contra a 007. CI verde em d2845f9. Nada juntado nem publicado.",
   "frentes": [
-   "Cadastro isolado",
-   "Clientes locais sem autorização de nuvem",
-   "Prévia M01.U04",
-   "Auditoria no conferidor",
-   "Diretriz neuroinspirada em docs/rodadas/007-codex/TEIA.md"
+   "Resposta presa à fonte (ensaio fontes e cartão na Universidade)",
+   "Cliente local da medição sem credencial da nuvem",
+   "Revisão do Android 0.27 por leitura",
+   "Desenho do Windows Hello"
   ],
   "instalacao": {
-   "pc": "1.5 em paralelo, código 07b90fd, 39 testes passaram na instalação. Dependências compartilhadas com a cópia principal.",
-   "universidade": "1.4 local, progresso separado do site. Prévia conferida sem rede.",
-   "android": "0.27 no PR 50, instalação pendente de aparelho e APK assinado."
+   "pc": "1.6 na pasta QUANTUM-1.5, atalho 'QUANTUM 1.6'. Não aberta em uso real.",
+   "universidade": "1.5 local, atalho 'Universidade 1.5 - local'.",
+   "android": "0.27 no PR 50; 0.28 em outro ramo, não publicada."
   }
  },
  "so_com_o_flavio": [
@@ -140,12 +143,12 @@
   "Juntar só com o CI do commit verde",
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
- "proxima_acao": "Conferir a passagem da 007 e o CI. Na 008 avaliar docs/rodadas/007-codex/ARQUITETURA-UNIFICADA.md, implementar a demonstração e conferir instalações. H1 espera 003 e 004 na main. Tarefa 7 espera decisão A.",
+ "proxima_acao": "Na 009 implementar a confirmação no PC desligada de fábrica pelo Windows Hello, aceitando digital ou PIN (decisão do Flavio de 28/12/2026), conforme docs/windows_hello_desenho.md. 010 faz a revisão e os testes no aparelho.",
  "rodada": {
-  "numero": 7,
-  "autor": "Codex",
-  "proximo": "Claude",
-  "relatorio": "docs/rodadas/007-codex/RELATORIO.md",
-  "prompt": "docs/rodadas/007-codex/PROMPT-CLAUDE.md"
+  "numero": 8,
+  "autor": "Claude",
+  "proximo": "Codex",
+  "relatorio": "docs/rodadas/008-claude/RELATORIO.md",
+  "prompt": "docs/rodadas/008-claude/PROMPT-CODEX.md"
  }
 }

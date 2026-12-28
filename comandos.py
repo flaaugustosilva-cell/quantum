@@ -34,7 +34,7 @@ def conferir_registro(registro, riscos):
             raise ValueError(f"Nome ou risco diferente da ficha de {nome}.")
 
 
-_SEM_SUGESTAO = frozenset({"corrigir"})
+_SEM_SUGESTAO = frozenset({"corrigir", "ensaio"})
 
 
 def sem_acentos(texto: str) -> str:

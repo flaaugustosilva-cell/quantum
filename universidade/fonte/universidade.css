@@ -233,3 +233,8 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-previa summary strong { display: block; font-size: 1.12em }
 .up-previa small { font-size: .91em }
 .up-previa details { padding: .4rem .8rem; background: rgba(39,134,122,.1); border-radius: .7rem }
+.up-fonte-texto { padding: .6rem .8rem; background: rgba(39,134,122,.1); border-radius: .7rem }
+.up-fonte-velha { padding: .6rem .8rem; border: 1px dashed currentColor; border-radius: .7rem; margin-bottom: .8rem }
+.up-fonte-linha { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 }
+.up-fonte-linha input { flex: 1 1 8rem; min-width: 0 }
+.up-fonte-retorno:empty { margin: 0; min-height: 1px }

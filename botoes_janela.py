@@ -416,6 +416,13 @@ FICHAS = (
         ),
     ),
     Ficha(
+        'ensaio fontes',
+        'Mostra, com dados fictícios, uma resposta presa à fonte sendo refeita depois de uma correção.',
+        secao='Mais', posicao=11, itens=(
+            Item('Ver uma resposta se corrigir', 'ensaio fontes'),
+        ),
+    ),
+    Ficha(
         'criar nota <nome>',
         'Cria uma nota nova em notas/ com o texto que você digitar, só com o seu sim; desfazer apaga na mesma sessão (com o guardião isolado, também depois).',
         # T29. Só o núcleo liga esta ficha à ação, fora do planejador.

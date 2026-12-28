@@ -1,5 +1,9 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+## 28/12/2026 · 008 · QUANTUM 1.6, Universidade 1.5, TEIA 1.0
+
+Comando `ensaio fontes`, `revisao_fontes.py`, cartão "Quando a fonte é corrigida", cliente local da medição sem credencial da nuvem e desenho do Windows Hello. No ensaio, a TEIA só ajudou a localizar um trecho em 1 de 6 perguntas. Digital desligada; nada publicado nem juntado. [Relatório](docs/rodadas/008-claude/RELATORIO.md) · [Prompt para Codex na 009](docs/rodadas/008-claude/PROMPT-CODEX.md) · [Windows Hello](docs/windows_hello_desenho.md).
+
 ## 28/12/2026 · 007 · QUANTUM 1.5, Universidade 1.4, TEIA 1.0
 
 Cadastro restrito à pasta isolada, três clientes locais sem credencial da nuvem, auditoria no conferidor e prévia M01.U04. Estimativas G 70–90%, O 75–95%, C/W 65–90% e 65–85%, L 80–95%, U 70–90%, documentação 85–95%. Resultado local de 4.854 testes aprovados, 16 pulados e zero falhas. [Resultados e limites](docs/rodadas/007-codex/RELATORIO.md). Instalação paralela no PC e [proposta da 008](docs/rodadas/007-codex/ARQUITETURA-UNIFICADA.md). Sem integração.

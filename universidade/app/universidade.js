@@ -670,6 +670,28 @@
         ${i === 0 ? `<details class="es-details up-mod-cad"><summary>Caderno do módulo (resumo, mapa, autores, glossário)</summary>${ferramentasModulo()}</details>` : ''}
       </div></details>`;
   }
+  // Prévia da rodada 008: uma resposta vale para a fonte e a versão de onde saiu. Fica só na memória da tela:
+  // não grava progresso, nota nem estado de estudo.
+  const FONTE_ENSAIO = [null, { d: 120, t: 20 }, { d: 100, t: 20 }];
+  let fonteVersao = 1;
+  const fonteFrase = v => `Fonte F1, versão ${v}: “O carrinho percorreu ${FONTE_ENSAIO[v].d} metros em ${FONTE_ENSAIO[v].t} segundos.”`;
+  const fonteConta = v => `v = Δs/Δt = ${FONTE_ENSAIO[v].d}/${FONTE_ENSAIO[v].t} = ${FONTE_ENSAIO[v].d / FONTE_ENSAIO[v].t} m/s`;
+  const viewFonteCorpo = () => `<p class="up-fonte-texto" id="up-fonte-atual">${fonteFrase(fonteVersao)}</p>
+    ${fonteVersao === 2 ? `<div class="up-fonte-velha"><b>Superada</b> <s>${fonteConta(1)}</s><br>Saiu da versão 1. A fonte foi corrigida de 120 para 100 metros, então a conta mudou. A conta com 120 metros estava certa para a versão 1.</div>` : ''}
+    <label for="up-fonte-palpite">Qual foi a velocidade média, em m/s?</label>
+    <div class="up-fonte-linha"><input id="up-fonte-palpite" aria-describedby="up-fonte-atual" class="es-input" inputmode="decimal" autocomplete="off">
+      <button type="button" class="es-btn es-primary" data-es="fonte-conferir">Conferir</button></div>
+    <p class="up-fonte-retorno" role="status"></p>
+    <button type="button" class="es-btn es-ghost es-full" data-es="fonte-trocar">${fonteVersao === 1 ? 'Chegou uma correção da fonte' : 'Voltar à versão 1'}</button>`;
+  function conferirFonte(main) {
+    const campo = main.querySelector('#up-fonte-palpite'), saida = main.querySelector('.up-fonte-retorno');
+    const lido = /^\s*(\d{1,9}(?:,\d{1,6}|\.\d{1,2})?)\s*(?:m\s*\/\s*s)?\s*$/.exec(campo.value);
+    const certo = FONTE_ENSAIO[fonteVersao].d / FONTE_ENSAIO[fonteVersao].t;
+    saida.textContent = !lido ? 'Escreva só o número, em m/s, como 6 ou 5,5.'
+      : Number(lido[1].replace(',', '.')) === certo
+        ? `Confere: ${fonteConta(fonteVersao)} (F1, versão ${fonteVersao}). É a média do trecho, não a velocidade em cada instante.`
+        : 'Ainda não. Divida a distância percorrida pelo tempo gasto, conforme a versão atual da fonte.';
+  }
   function viewTrilha() {
     return `${viewRetomada(true)}
       <details class="es-card up-previa">
@@ -685,6 +707,12 @@
         <small>Fontes para estudo<br>OpenStax, Introductory Statistics 2e, §1.4, Experimental Design and Ethics.<br>Hernán e Robins, Causal Inference: What If (2020), cap. 3, Observational Studies.</small>
       </details>
       ${viewPlanoHoje()}
+      <details class="es-card up-previa up-fonte">
+        <summary><small>Laboratório · Prévia para revisão</small>
+          <strong>Quando a fonte é corrigida</strong></summary>
+        <div class="up-fonte-corpo">${viewFonteCorpo()}</div>
+        <p><small>Dados fictícios, sem nota nem registro de progresso. Velocidade média: OpenStax, University Physics, vol. 1, §3.1 e §3.2.</small></p>
+      </details>
       ${C.modulos.map(viewModuloTrilha).join('')}
       <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
       ${viewBackup()}`;
@@ -952,7 +980,7 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
-  const VERSAO = '1.4'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
+  const VERSAO = '1.5'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>
@@ -1125,6 +1153,12 @@
     else if (a === 'abrir-un') { S.unAberta = el.dataset.v; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); }
     else if (a === 'fechar-un' || a === 'ir-trilha') { S.unAberta = ''; irPara('trilha'); }
     else if (a === 'perguntar') window.UPQ.abrir();
+    else if (a === 'fonte-conferir') conferirFonte(main);
+    else if (a === 'fonte-trocar') { // troca só o miolo: o cartão continua aberto e o foco não se perde
+      fonteVersao = fonteVersao === 1 ? 2 : 1;
+      main.querySelector('.up-fonte-corpo').innerHTML = viewFonteCorpo();
+      main.querySelector('#up-fonte-palpite').focus();
+    }
     else if (a === 'todas-aulas') irPara('aulas');
     else if (a === 'aula-abrir') { const i = D.aulas.slice().reverse().findIndex(x => x.id === el.dataset.v); irPara('aulas'); mostrarAula(Math.max(0, i)); }
     else if (a === 'mat-unidade') { S.matUn = el.dataset.v; irPara('materiais'); }
@@ -1233,6 +1267,7 @@
     if (campo && campo.value.trim() !== (S.diario[diaNaTela] || '')) return;
     diaNaTela = today(); render();
   });
+  main.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'up-fonte-palpite') conferirFonte(main); });
   main.addEventListener('change', e => {
     const ei = e.target.closest('[data-esi="voz"]');
     if (ei) { S.vozVariada = ei.checked; window.__esVozVariada = S.vozVariada; save(); toastSalvo(S.vozVariada ? 'Vozes variadas ligadas.' : 'Vozes variadas desligadas.'); return; }

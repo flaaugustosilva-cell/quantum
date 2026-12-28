@@ -32,13 +32,15 @@ class TestReferencia(unittest.TestCase):
         self.assertEqual(referencias(), ANTES)
 
 
-ANTES = {'secoes': '7a8dd2fcda53e8581bee285a480da6009518a0fa70c71c60e4c21c259c155aec',
-         'ajuda': '9e3e4c21a4b20f7f4e6982707089ae8afa095be3c73e0fe1b007dec9ea4e12b5',
+# Rodada 008: o comando `ensaio fontes` entrou em comandos, menu, ajuda e seções. Prompts, catálogo do
+# planejador e comandos fora do menu continuam com os resumos da 002.
+ANTES = {'secoes': '3335386fa94dd3bdf45bf7047037e8f5f2ba51dd0f459348b5174008c154c3f4',
+         'ajuda': '8400f39f4a3e7fa4af4f348da4a5bb9a04ad96de8cb505598761af852e736c33',
  'catalogo': '6ab8e86a3804b75778af11fe59f3cd0bd12d0d72eee56617086fd6953b9dcd88',
- 'comandos': 'bc8e16b67d7bcd82687b19b7d9a8a6ac9f73814f36d06e93bb4ca06c509bea60',
+ 'comandos': '2ffb50796672a74b2f23b815d28e1f7ff64710d8804e727ab5882861a2bb09d8',
  'fora': '33c7a2b72fda9600eda7e667343b55d527c41859a04509201e85442cf67a44b0',
  'melhorar': 'f50b803b7ec1505e8e2a2c24bc580e0f74a27adc84d10b13bba4761562713514',
- 'menu': 'd973440e57c842088be51069a6f5c3aadaf883e7117f8cc6c7e12a2f90bf0a1f',
+ 'menu': '1fe3614f89ed46fdf689c7345cb40d54ea621cfc517889965ad7a024dc8691a9',
  'planejador': '96d40af212c1b261c164e2a130db625326637e7e7307fb8bffb5ddd411af612b'}
 
 

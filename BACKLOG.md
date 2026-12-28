@@ -1,6 +1,6 @@
 # QUANTUM — Backlog
 
-**007 em revisão. Na 008 avaliar a [arquitetura unificada](docs/rodadas/007-codex/ARQUITETURA-UNIFICADA.md), demonstrar a revisão de uma resposta com fonte e registrar a instalação por aparelho.** Cadastro isolado, cliente local sem credencial e prévia M01.U04 em revisão. Próximo passo após CI e passagem: conferir fontes e acessibilidade da prévia, revisar os alertas Pillow. Tarefa 7 aguarda A. 8b H1 aguarda 003 e 004 na main. [Diretriz científica permanente](docs/rodadas/007-codex/TEIA.md).
+**008 em revisão.** Na 009 (Codex): confirmação no PC pelo Windows Hello, desligada de fábrica ([desenho](docs/windows_hello_desenho.md); falta o Flavio escolher "digital ou PIN" ou só digital), e evoluir a resposta presa à fonte. Na 010 (Claude): revisão e teste no aparelho. **Decisão do Flavio de 28/12/2026:** a partir da 009 todo o trabalho fica nestes ciclos; levantar o trabalho de voz e o Android 0.28 feitos à parte. **Prioridade da 009:** entender pedidos em linguagem comum e reduzir o trabalho manual. Tarefa 7 aguarda A. 8b H1 aguarda 003 e 004 na main. [Diretriz científica permanente](docs/rodadas/007-codex/TEIA.md).
 
 
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a

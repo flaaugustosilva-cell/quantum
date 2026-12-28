@@ -350,7 +350,11 @@ class EngineLocalOllama:
     def __init__(self, modelo, cliente=None, pensar=False):
         self.modelo = modelo
         self.pensar = pensar
-        self.cliente = cliente or ollama.Client(host=ai_engine.OLLAMA_HOST_LOCAL, trust_env=False)
+        if cliente is None:
+            cliente = ollama.Client(host=ai_engine.OLLAMA_HOST_LOCAL, trust_env=False)
+            # Como no ai_engine (007): o SDK leva a credencial da nuvem até ao endereço local.
+            cliente._client.headers.pop("authorization", None)
+        self.cliente = cliente
 
     def verificar(self, prompt):
         try:

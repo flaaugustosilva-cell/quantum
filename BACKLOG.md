@@ -1,6 +1,6 @@
 # QUANTUM — Backlog
 
-**007 local, pendente de fechamento privado.** Cadastro isolado, cliente local sem credencial e prévia M01.U04 em revisão. Próximo passo após CI e passagem: conferir fontes e acessibilidade da prévia, revisar os alertas Pillow. Tarefa 7 aguarda A. 8b H1 aguarda 003 e 004 na main. [Diretriz científica permanente](docs/rodadas/007-codex/TEIA.md).
+**007 em revisão. Na 008 avaliar a [arquitetura unificada](docs/rodadas/007-codex/ARQUITETURA-UNIFICADA.md), demonstrar a revisão de uma resposta com fonte e registrar a instalação por aparelho.** Cadastro isolado, cliente local sem credencial e prévia M01.U04 em revisão. Próximo passo após CI e passagem: conferir fontes e acessibilidade da prévia, revisar os alertas Pillow. Tarefa 7 aguarda A. 8b H1 aguarda 003 e 004 na main. [Diretriz científica permanente](docs/rodadas/007-codex/TEIA.md).
 
 
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a

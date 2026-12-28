@@ -1,10 +1,10 @@
 # Rodada 007 · Codex · 28/12/2026
 
-QUANTUM 1.5 · Universidade 1.4 · TEIA 1.0. Configuração pedida de maior capacidade e esforço máximo, sem seletor verificável nesta sessão. Trabalho local em codex/rodada-007. O envio ao GitHub está bloqueado pela visibilidade pública. Sem merge, instalação, conta real, serviço real ou alteração de permissão.
+QUANTUM 1.5 · Universidade 1.4 · TEIA 1.0. Configuração pedida de maior capacidade e esforço máximo, sem seletor verificável nesta sessão. Código 07b90fd em codex/rodada-007. Após os testes, o criador autorizou o envio desta rodada ao repositório público e pediu instalação a cada atualização. O pedido não inclui merge, mudança de contas ou permissões.
 
 ## Auditoria das atualizações
 
-* PRs 43–49 abertos em rascunho, em sequência a partir de 431d050. Pontas e2f5122, 150c6bd, 4129e39, 6b1ebcf, 10b6cf0, 4ca373b e d69e784. CI de PR concluído com sucesso em 318972d e d69e784. Sem CI da 007. PR 50 Android 0.27 em 3da71e1 diverge em 70dd357. Ficou fora.
+* PRs 43–49 abertos em rascunho, em sequência a partir de 431d050. Pontas e2f5122, 150c6bd, 4129e39, 6b1ebcf, 10b6cf0, 4ca373b e d69e784. CI de PR concluído com sucesso em 318972d e d69e784. Conferir o CI da ponta da 007 no PR. PR 50 Android 0.27 em 3da71e1 diverge em 70dd357. Ficou fora.
 * 006, 4ca373b..d69e784, 33 arquivos. Inspeção dirigida do SDK, contexto, conta, atalhos, conferidor, testes e efeitos diretos. 007, d69e784..HEAD, incluindo manifesto e provas. Listagem reproduzível com git diff --stat para cada intervalo.
 * Alto, preexistente. Em celular_guardiao.py a pasta padrão podia cair na cópia comum. Agora, fora do ensaio com ponte injetada, ausência do isolamento interrompe antes da leitura e da cifra. O guardião preserva a decisão. A digital não foi ativada.
 * Alto, preexistente. Em ai_engine.py o SDK lia a variável de nuvem até com trust_env=False. A transcrição 1.4 confirma seis pedidos fictícios locais com Authorization. A 1.5 remove esse cabeçalho na criação dos clientes de conversa, status e plano, antes do primeiro pedido. Depende da estrutura interna do SDK travado. A comparação exata com a 1.4 só tolera essa retirada e a versão. Nuvem inalterada.
@@ -58,17 +58,23 @@ Windows, Python 3.14.8, Node 26.15.1, Chrome temporário. Após as correções, 
 | Ponte | 82 | 82 | 0 | 0 |
 | Total | 4.870 | 4.854 | 16 | 0 |
 
-Build, espelho, barreira de vazamento e auditoria R1–R5 completos, sem achado. A falha visual da base não se repetiu. A acessibilidade automática passou com a execução em série. Isso não comprova a causa das falhas anteriores. Sem CI da 007. Nenhuma medição de qualidade.
+Build, espelho, barreira de vazamento e auditoria R1–R5 completos, sem achado. A falha visual da base não se repetiu. A acessibilidade automática passou com a execução em série. Isso não comprova a causa das falhas anteriores. O CI remoto deve ser conferido no SHA da ponta. Nenhuma medição de qualidade.
+
+## Instalação e atualização da passagem
+
+Após a validação do código 07b90fd, instalação paralela no Windows com atalho próprio e ambiente Python que reaproveita as dependências da cópia principal. A instalação anterior permanece disponível. Sem migração de memória ou contas. Na cópia instalada, 36 testes de versão, rodada e governança e 3 de janela passaram. A Universidade 1.4 local abriu a prévia em perfil temporário sem acesso externo. O progresso local fica separado do site. Sem ensaio do Guardião real ou publicação no Pages.
+
+Android 0.27 continua no PR 50. Não foram identificados aparelho conectado e instalador assinado para atualização. Verificar a versão no aparelho quando disponível. As versões futuras devem registrar instalação e reversão por destino. Esta passagem não cria um atualizador em segundo plano.
 
 ## O que ainda depende exclusivamente do Flavio
 
-* Restaurar a privacidade do QUANTUM antes de qualquer envio e manter o limite de gasto em US$ 0. Cota e cobrança não foram verificadas nesta rodada.
+* Decidir a visibilidade futura do QUANTUM e manter o limite de gasto em US$ 0. Cota e cobrança não foram verificadas nesta rodada.
 * Decidir a integração em ordem e digitar pessoalmente a frase do verificador para o commit aplicável, após CI e revisão exigida.
 * Decisão A da tarefa 7, tarefa 1, Bloco G, validação do guardião isolado e revisão de M03.U08 e da prévia M01.U04.
-* Android, atalhos, TalkBack, uso offline e dois aparelhos reais. Pesquisa nova da TEIA, digital, publicação e instalação continuam separadas e sem autorização nesta rodada.
+* Android, atalhos, TalkBack, uso offline e dois aparelhos reais. A instalação foi solicitada. Pesquisa nova, ativação da digital e publicação do App continuam separadas.
 
-## Passagem preparada para PR privado
+## Passagem para o PR da 007
 
-Base claude/rodada-006, origem codex/rodada-007. Consultar [relatório](RELATORIO.md), [prompt](PROMPT-CLAUDE.md) e [estado](../../estado/ESTADO_ATUAL.json). Confirmar visibilidade, SHA, CI e números finais antes de passar a vez. Prioridade seguinte é conferir a prévia com fontes e acessibilidade e identificar a correção aplicável aos avisos Pillow. A 8b H1 espera 003 e 004 na main.
+Base claude/rodada-006, origem codex/rodada-007. Consultar [relatório](RELATORIO.md), [prompt](PROMPT-CLAUDE.md) e [estado](../../estado/ESTADO_ATUAL.json). Confirmar visibilidade, SHA, CI e números finais antes de passar a vez. Prioridade seguinte é avaliar a [arquitetura unificada](ARQUITETURA-UNIFICADA.md), implementar a revisão de respostas a partir de fontes corrigidas, avançar TEIA e Android e verificar instalações. Conferir a prévia e os avisos Pillow. A 8b H1 espera 003 e 004 na main.
 
 Para voltar atrás, usar a árvore original da 006 sem tocar na 007. Depois de eventual integração, reverter o commit em ramo próprio, refazer as conferências e respeitar o portão. Sem migração de dados.

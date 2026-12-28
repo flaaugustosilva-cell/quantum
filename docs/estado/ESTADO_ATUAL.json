@@ -113,14 +113,19 @@
  },
  "em_andamento": {
   "ramo": "codex/rodada-007",
-  "estado": "Local. Publicação bloqueada enquanto o repositório for público. Sem CI da 007.",
+  "estado": "Envio público da 007 autorizado. Confirmar CI da ponta no PR. Instalação por dispositivo separada da integração.",
   "frentes": [
    "Cadastro isolado",
    "Clientes locais sem autorização de nuvem",
    "Prévia M01.U04",
    "Auditoria no conferidor",
    "Diretriz neuroinspirada em docs/rodadas/007-codex/TEIA.md"
-  ]
+  ],
+  "instalacao": {
+   "pc": "1.5 em paralelo, código 07b90fd, 39 testes passaram na instalação. Dependências compartilhadas com a cópia principal.",
+   "universidade": "1.4 local, progresso separado do site. Prévia conferida sem rede.",
+   "android": "0.27 no PR 50, instalação pendente de aparelho e APK assinado."
+  }
  },
  "so_com_o_flavio": [
   "Validar no PC, conferir o verificador e digitar a frase correspondente ao commit final para integrar.",
@@ -135,7 +140,7 @@
   "Juntar só com o CI do commit verde",
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
  ],
- "proxima_acao": "Fechar a 007 em privado antes da 008. H1 espera 003 e 004 na main. Tarefa 7 espera decisão A.",
+ "proxima_acao": "Conferir a passagem da 007 e o CI. Na 008 avaliar docs/rodadas/007-codex/ARQUITETURA-UNIFICADA.md, implementar a demonstração e conferir instalações. H1 espera 003 e 004 na main. Tarefa 7 espera decisão A.",
  "rodada": {
   "numero": 7,
   "autor": "Codex",

@@ -1,7 +1,6 @@
 # QUANTUM — Backlog
 
-**008 em revisão.** Na 009 (Codex): confirmação no PC pelo Windows Hello, desligada de fábrica ([desenho](docs/windows_hello_desenho.md); falta o Flavio escolher "digital ou PIN" ou só digital), e evoluir a resposta presa à fonte. Na 010 (Claude): revisão e teste no aparelho. **Decisão do Flavio de 28/12/2026:** a partir da 009 todo o trabalho fica nestes ciclos; levantar o trabalho de voz e o Android 0.28 feitos à parte. **Prioridade da 009:** entender pedidos em linguagem comum e reduzir o trabalho manual. Tarefa 7 aguarda A. 8b H1 aguarda 003 e 004 na main. [Diretriz científica permanente](docs/rodadas/007-codex/TEIA.md).
-
+**009 em revisão.** Na 010, auditar voz, plano reversível e Windows Hello (digital ou PIN), desligados de fábrica quanto às novas vias de aprovação. Validar transporte isolado, Android e sensores apenas após liberação. A tarefa 7 aguarda A e 8b H1 aguarda 003 e 004 na main. [Comparação de IA](docs/rodadas/009-codex/MODELOS.md) · [Passagem](docs/rodadas/009-codex/PROMPT-CLAUDE.md) · [Diretriz científica](docs/rodadas/007-codex/TEIA.md).
 
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a
 cada chat, por isso fica curto (**cada célula da tabela: no máximo 2 linhas**). Os detalhes de

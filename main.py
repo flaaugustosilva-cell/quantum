@@ -62,6 +62,7 @@ from analise_nuvem import (
     motivo_dado_pessoal,
     registro_analise_nuvem,
 )
+import pedido_comum
 import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
 import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
 import triagem_link  # T31: triagem de link por regras fixas (só alerta)
@@ -4131,6 +4132,17 @@ class Nucleo:
         fatos = self.fatos
         engine = self.engine
         orquestrador = self.orquestrador
+
+        comum = pedido_comum.entender(entrada, datetime.now())
+        if comum is not None:
+            if comum[0] == "dizer":
+                escrever(f"QUANTUM: {comum[1]}")
+            elif comum[1].startswith("agir tarefa "):
+                escrever(f"→ Entendi: {comum[1]}")
+                self._pedido_acao_tela(comum[1][len("agir "):])
+            else:
+                escrever("Abra o programa e escolha a janela com ‘agir janela’. Ainda não abro programas nesta versão.")
+            return True
 
         # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
         # de is_web_search_request (evita que experiências ou enciclopédias vão à Tavily)

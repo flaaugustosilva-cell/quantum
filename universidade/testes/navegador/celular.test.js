@@ -312,3 +312,25 @@ test('a resposta da fonte corrigida é superada, refeita e não grava nada', asy
     assert.equal(await guardado(p), antes);
   } finally { await nav.close(); await srv.fechar(); }
 });
+
+test('M01.U03: evidência da aula, duração e correção sem gravar progresso', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const { p, erros } = await abrir(nav, srv, '#estudar');
+    await p.locator('[data-es="abrir-un"][data-v="M01.U03"]').first().evaluate(b => b.click());
+    const aula = p.locator('.up-evidencia'), antes = await guardado(p);
+    assert.match(await aula.innerText(), /Confirmação favorece/);
+    await aula.locator('[data-es="fonte-trocar"]').click();
+    await aula.locator('summary').click();
+    assert.match(await aula.innerText(), /20 s nas duas versões/);
+    await p.fill('#up-fonte-palpite', '5');
+    await p.press('#up-fonte-palpite', 'Enter');
+    assert.match(await aula.innerText(), /100\/20 = 5 m\/s/);
+    for (const width of [320, 360, 390, 768, 1280]) {
+      await p.setViewportSize({ width, height: 800 });
+      assert.ok(await aula.evaluate(a => a.scrollWidth <= a.clientWidth + 1));
+    }
+    assert.deepEqual(erros, []);
+    assert.equal(await guardado(p), antes);
+  } finally { await nav.close(); await srv.fechar(); }
+});

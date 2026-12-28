@@ -692,6 +692,22 @@
         ? `Confere: ${fonteConta(fonteVersao)} (F1, versão ${fonteVersao}). É a média do trecho, não a velocidade em cada instante.`
         : 'Ainda não. Divida a distância percorrida pelo tempo gasto, conforme a versão atual da fonte.';
   }
+  function praticaEvidencia(cont) {
+    const v = fonteVersao, f = FONTE_ENSAIO[v];
+    return `<section class="es-card up-evidencia">
+      <small>M01.U03 · Bloco 1 · Aula v${esc(String(cont.versao))}</small>
+      <h2 class="es-h2">O que mudou com a correção?</h2>
+      <p>${esc(cont.etapas[0].pontos[3])}</p>
+      <div class="up-fonte-corpo">
+        <div class="up-medidas"><span>Distância<b>${f.d} m</b></span><span>Tempo<b>${f.t} s</b></span></div>
+        ${viewFonteCorpo()}
+        <details class="es-details"><summary>A duração também mudou?</summary>
+          <p>Não. F1 informa ${f.t} s nas duas versões. A correção muda a distância e a velocidade média. Ela não mostra se a velocidade foi constante.</p>
+        </details>
+      </div>
+      <small>Exemplo fictício em linha reta, sem retorno. Sem nota ou mudança no progresso.</small>
+    </section>`;
+  }
   function viewTrilha() {
     return `${viewRetomada(true)}
       <details class="es-card up-previa">
@@ -728,6 +744,7 @@
     return `<div class="es-card"><div class="es-row es-between"><span class="es-tag">${cod}</span><span class="es-badge ${cls}">${st}</span></div>
         <h2 class="es-h3">${esc(doc.titulo)}</h2><p class="es-muted">${esc(doc.modulo.codigo)} · ${esc(doc.modulo.titulo)}${aulas[0] ? ' · ' + esc(aulas[0].area) : ''}</p>
         <div class="es-row"><button class="es-btn es-ghost es-sm" data-es="fechar-un">← Trilha</button>${aulas[0] ? `<button class="es-btn es-primary es-sm" data-es="ir-aulas">Ver a aula</button>` : ''}${(unidadeConteudo(cod) || {}).idiomasAula ? `<button class="es-btn es-ghost es-sm" data-es="ir-idiomas" data-v="${esc(unidadeConteudo(cod).idiomasAula)}">Idiomas</button>` : ''}${botaoPerguntar('Perguntar sobre a unidade')}</div></div>
+      ${cod === 'M01.U03' ? praticaEvidencia(unidadeConteudo(cod)) : ''}
       <div class="es-card"><h2 class="es-h2">O mais importante</h2><ol class="es-ol">${(cu.essencial || []).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
       ${(cu.conceitos || []).length ? `<div class="es-card"><h2 class="es-h2">Conceitos</h2><div class="es-terms">${cu.conceitos.map(([t, d]) => `<div class="es-term"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></div>` : ''}
       ${cu.mapa ? `<div class="es-card"><h2 class="es-h2">Mapa conceitual e relacional</h2><p class="es-muted">Proposto pelo Claude a partir da aula e das obras. Inclui autores e a ligação com outras unidades.</p>${svgMapa(cu.mapa, 'Mapa de ' + cod)}${viewMeuMapa(cod)}</div>` : ''}
@@ -980,7 +997,7 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
-  const VERSAO = '1.5'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
+  const VERSAO = '1.6'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>
@@ -1156,7 +1173,9 @@
     else if (a === 'fonte-conferir') conferirFonte(main);
     else if (a === 'fonte-trocar') { // troca só o miolo: o cartão continua aberto e o foco não se perde
       fonteVersao = fonteVersao === 1 ? 2 : 1;
-      main.querySelector('.up-fonte-corpo').innerHTML = viewFonteCorpo();
+      const aula = el.closest('.up-evidencia');
+      if (aula) aula.outerHTML = praticaEvidencia(unidadeConteudo('M01.U03'));
+      else main.querySelector('.up-fonte-corpo').innerHTML = viewFonteCorpo();
       main.querySelector('#up-fonte-palpite').focus();
     }
     else if (a === 'todas-aulas') irPara('aulas');

@@ -153,6 +153,7 @@ class TerminalBotoes(T.Terminal):
     def __init__(self, janela, frase, ao_frear=None, ao_comando=None, relogio=None, atraso=ATRASO_BOTAO_S):
         super().__init__(ler=None, escrever=self._guardar, ao_frear=ao_frear, atraso_minimo=0, relogio=relogio,
                          ao_comando=ao_comando)
+        self.hello = None  # desligado, sem cadastro automático
         self._janela = janela
         self._frase = frase
         self._atraso_botao = atraso
@@ -211,6 +212,15 @@ class TerminalBotoes(T.Terminal):
                 # Lugares trocados: um clique duplo no primeiro botão cai em "Recusar".
                 fileira = (Botao("autorizar", "Autorizar mesmo assim (2 de 2)", "autoriza", True), RECUSAR)
                 texto = "ATENÇÃO: esta ação não pode ser desfeita ou usa a internet.\nConfira de novo e confirme.\n" + visivel(pedido.corpo)
+            if self.hello is not None and passo == pedido.passos:
+                try:
+                    codigo = self.hello.preparar(pergunta, texto, pedido, self._relogio())
+                except Exception:
+                    codigo = None  # a via opcional nunca tira os botões manuais
+                if codigo:
+                    texto += "\nWindows Hello (digital ou PIN) · confira o código " + codigo
+                    opcao = Botao("hello", "Windows Hello (digital ou PIN)", "autoriza", True)
+                    return pergunta, pedido, Tela((pergunta, passo, codigo), texto, (fileira, (opcao,), (FREIO,)))
             return pergunta, pedido, Tela((pergunta, passo), texto, (fileira, (FREIO,)))
         if self._delegando:
             categoria = sorted(D.CATEGORIAS)[0]
@@ -425,6 +435,9 @@ class TerminalBotoes(T.Terminal):
             return False
         elif acao == "recusar":
             self._entregar(pergunta, "nao")
+        elif acao == "hello":
+            if self.hello is not None and (pedido.passos == 1 or self._passo == (pergunta, 2)):
+                self.hello.solicitar(self, pergunta, pedido)
         elif acao == "autorizar":
             passo = self._passo[1] if self._passo[0] is pergunta else 1
             if passo < pedido.passos:

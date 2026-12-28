@@ -118,7 +118,7 @@ class Celular:
         with self._trava:
             if self._numero is None or numero != self._numero or self._relogio() >= self._fim:
                 return False
-            pedido, responder = self._pedido, self._responder
+            pedido, responder, fim = self._pedido, self._responder, self._fim
             if texto_assinatura is None:
                 valor = ""
             else:
@@ -137,6 +137,8 @@ class Celular:
         # Sem o registro na auditoria, a autorização não vale.
         if not self._registrar("celular_recusou" if valor == "" else "celular_autorizou", {"numero": numero}) and valor:
             valor = ""
+        if valor and self._relogio() >= fim:
+            return False
         valeu = bool(responder(valor))
         if not valeu:                            # a janela respondeu antes, ou o prazo da pergunta acabou
             self._registrar("celular_ignorado", {"numero": numero})

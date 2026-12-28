@@ -117,10 +117,10 @@ class TestCodigo(unittest.TestCase):
         self.assertLessEqual(
             set(respondem),
             {"enviar", "responder", "responder_aprovacao", "recusar_aprovacao",
-             "responder_com_botao", "comecar_pergunta"},
+             "responder_com_botao", "comecar_pergunta", "responder_falando"},
         )
-        # Os botões da conversa entregam sempre como "pergunta": o canal descarta se for do portão.
-        for nome in ("responder_com_botao", "comecar_pergunta"):
+        # Os botões da conversa e a fala (28/12/2026; só conteúdo ou "não", `botoes_janela.resposta_falada`) entregam sempre como "pergunta": o canal descarta se for do portão.
+        for nome in ("responder_com_botao", "comecar_pergunta", "responder_falando"):
             for chamada in respondem[nome]:
                 self.assertEqual(ast.literal_eval(chamada.args[2]), "pergunta")
         # O botão Recusar entrega SEMPRE a resposta vazia (o portão nega).
@@ -129,7 +129,7 @@ class TestCodigo(unittest.TestCase):
         recusam = chamadas_por_funcao(arvore, "recusar_pendente")
         self.assertLessEqual(
             set(recusam), {"parar", "encerrar", "pedir_fechar", "recusar_pendente", "tratar",
-                            "responder_com_botao"})
+                            "responder_com_botao", "responder_falando"})
         # Prazo, Parar e fechar não entregam texto: nenhuma outra função põe resposta na fila.
         puxam = chamadas_por_funcao(arvore, "put")
         for nome, chamadas in puxam.items():

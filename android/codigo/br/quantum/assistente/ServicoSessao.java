@@ -49,7 +49,7 @@ public final class ServicoSessao extends VoiceInteractionSessionService {
             // Em tela dividida, vale só a janela em foco.
             if (aberta || !estado.isFocused()) return;
             AssistStructure e = estado.getAssistStructure();
-            abrir(e == null ? null : new LeitorDeTela().ler(e));
+            abrir(e == null ? null : new LeitorDeTela(getContext().getPackageName()).ler(e));
         }
 
         @Override
@@ -78,12 +78,18 @@ public final class ServicoSessao extends VoiceInteractionSessionService {
 
     private static final class LeitorDeTela {
         private final List<String> partes = new ArrayList<>();
+        private final String proprio;
         private int nos;
 
+        LeitorDeTela(String proprio) { this.proprio = proprio; }
+
         TextoDaTela ler(AssistStructure e) {
+            // A tela do próprio QUANTUM mostra memória, agenda e lembretes, que não vão para a IA.
+            if (e.getActivityComponent() != null && proprio.equals(e.getActivityComponent().getPackageName())) return null;
+            if (e.getActivityComponent() != null && Privacidade.appReservado(e.getActivityComponent().getPackageName())) return TextoDaTela.reservada();
             for (int i = 0; i < e.getWindowNodeCount(); i++) visitar(e.getWindowNodeAt(i).getRootViewNode(), 0);
             String app = e.getActivityComponent() == null ? "" : e.getActivityComponent().getPackageName();
-            return TextoDaTela.montar(app, partes);
+            return TextoDaTela.montar(app.isEmpty() ? "da tela" : "da tela (" + app + ")", partes);
         }
 
         private void visitar(AssistStructure.ViewNode n, int fundo) {

@@ -238,3 +238,10 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-fonte-linha { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 }
 .up-fonte-linha input { flex: 1 1 8rem; min-width: 0 }
 .up-fonte-retorno:empty { margin: 0; min-height: 1px }
+
+.up-evidencia { border-inline-start: .28rem solid #25877a }
+.up-evidencia h2 { margin-block: .45rem }
+.up-medidas { display: flex; gap: .55rem; flex-wrap: wrap }
+.up-medidas span { flex: 1 1 6rem; border-radius: .8rem; padding: .65rem .85rem; background: rgba(39,134,122,.13) }
+.up-medidas b { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums }
+.up-evidencia details { margin-block: .9rem }

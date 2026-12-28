@@ -1,5 +1,9 @@
 # Histórico de mudanças
 
+## 1.6 · 28/12/2026
+
+M01.U03 liga uma afirmação da aula a um exercício de revisão da fonte.
+
 ## 1.5 · 28/12/2026
 
 Trilha com a prévia "Quando a fonte é corrigida": o estudante calcula a velocidade média, a fonte é corrigida e a

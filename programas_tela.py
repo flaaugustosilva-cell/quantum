@@ -237,6 +237,8 @@ class AbridorProgramas:
         except (Cancelada, ErroLeitura, NaoAbre) as aviso:
             return {"feito": "clique" if clicou else "nada", "aviso": str(aviso) + (" O clique já tinha saído: confira a tela." if clicou else "")}
 
+    executar_abertura = _abrir  # para o pedido com autorização única (`pedido_unico.py`)
+
     @staticmethod
     def _simular(nome, codigo, situacao):
         acao = f"TRAZER PARA A FRENTE o programa «{nome}», já aberto" if situacao == "aberto" else f"ABRIR o programa «{nome}», fixado na barra de tarefas"

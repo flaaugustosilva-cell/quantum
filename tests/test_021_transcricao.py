@@ -6,7 +6,7 @@ o SHA-256 dela. O segundo roda as mesmas sessões agora e compara cenário por c
 
 Cada diferença precisa estar em MUDANCAS_INTENCIONAIS, com a justificativa, e o texto
 novo do cenário precisa ser igual ao da transcrição revisada mais recente
-(`transcricao_v1.5.txt`, igual à `transcricao_v1.52.0-r2.txt` de 11/12/2026, menos a versão e o cabeçalho de autorização local). A revisada
+(`transcricao_v1.5-r2.txt`: a 1.5 com os comandos do abrir programas; a `transcricao_v1.5.txt` é igual à `transcricao_v1.52.0-r2.txt` de 11/12/2026, menos a versão e o cabeçalho de autorização local). A revisada
 anterior (`transcricao_v1.52.0.txt`, commit a2f679a) fica preservada e também congelada.
 Diferença fora da lista é regressão e reprova.
 """
@@ -27,7 +27,9 @@ REVISADA_V2 = transcricao.PASTA_FIXTURES / "transcricao_v2.0.0.txt"
 # 27/12/2026: a 1.3 e a 1.4 também são a r2 com outro número (a contagem recomeçou em 1.0 na rodada 001).
 REVISADA_V1_3 = transcricao.PASTA_FIXTURES / "transcricao_v1.3.txt"
 REVISADA_V1_4 = transcricao.PASTA_FIXTURES / "transcricao_v1.4.txt"
-REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.5.txt"
+REVISADA_V1_5 = transcricao.PASTA_FIXTURES / "transcricao_v1.5.txt"
+# 28/12/2026: a 1.5 com os comandos do abrir programas na lista do `ajuda`; conferido abaixo.
+REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.5-r2.txt"
 
 # cenário -> por que o comportamento mudou de propósito (preenchido só no 02.1, com a
 # classificação do relatório; nada entra aqui para "fazer passar").
@@ -40,7 +42,7 @@ MUDANCAS_INTENCIONAIS = {
     "sistema": (
         "Versão 1.51.2 -> 2.0.0 -> 1.0 -> 1.1 -> 1.2 -> 1.3 -> 1.4 -> 1.5 na abertura (1.0: reinício solicitado pelo Flavio na rodada 001; 1.1: rodada 002; 1.2: rodada 004; 1.3: junção com a janela única; 1.4: rodada 006) e comandos novos na lista de comandos (os últimos "
         "são 'biblioteca buscar <palavras>', item 18, e 'conferir auditoria', 22c; a v113 da TEIA "
-        "acrescentou 'teia ligado' e 'teia desligado'; o registro de pedidos, 'teia guardar' e 'teia pedidos')."),
+        "acrescentou 'teia ligado' e 'teia desligado'; o registro de pedidos, 'teia guardar' e 'teia pedidos'; em 28/12/2026, 'agir programas' e 'agir programa <nome>')."),
     "parar": (
         "Revisão do Flavio, ponto 3: o aviso do freio diz que o chat continua só no modo "
         "local e que nada mais vai para a nuvem (o freio agora também bloqueia o chat "
@@ -103,7 +105,12 @@ class TestTranscricaoDeReferencia(unittest.TestCase):
         local = "POST http://127.0.0.1/api/chat"
         self.assertEqual(anterior.count(local + " | com Authorization"), 6)
         esperado = anterior.replace("QUANTUM v1.4", "QUANTUM v1.5", 1)
-        self.assertEqual(_ler(REVISADA), esperado.replace(local + " | com Authorization", local))
+        self.assertEqual(_ler(REVISADA_V1_5), esperado.replace(local + " | com Authorization", local))
+
+    def test_v1_5_r2_so_acrescenta_os_dois_comandos(self):
+        novos = "agir programas, agir programa <nome>, "
+        self.assertEqual(_ler(REVISADA).count(novos), 1)
+        self.assertEqual(_ler(REVISADA).replace(novos, ""), _ler(REVISADA_V1_5))
 
     def test_referencia_da_v1_51_2_esta_congelada(self):
         texto = _ler(REFERENCIA)

@@ -17,7 +17,7 @@ import janela
 import main
 import voz
 from tests.test_t30_janela import tela_disponivel
-from tests.test_voz import MicrofoneFalso, NucleoFalado, OuvinteFalso, ReconhecedorFalso, Relogio
+from tests.test_voz import FalanteFalso, MicrofoneFalso, NucleoFalado, OuvinteFalso, ReconhecedorFalso, Relogio
 
 RAIZ = Path(__file__).resolve().parent.parent
 SOM = b"\x01\x00" * 1600
@@ -256,6 +256,7 @@ class TestBotaoChamar(unittest.TestCase):
         import gc
 
         self.addCleanup(gc.collect)
+        FalanteFalso.ditos, FalanteFalso.na_hora, FalanteFalso.ultimo = [], True, None
         NucleoFalado.modo, NucleoFalado.recebidos, OuvinteFalso.ultimo, VigiaFalso.ultimo = modo, [], None, None
         controlador = janela.Controlador(main.CanalColetor(), criar_nucleo=NucleoFalado, perguntas_na_janela=na_janela,
                                          prazo=30)
@@ -284,7 +285,7 @@ class TestBotaoChamar(unittest.TestCase):
             seguir()
 
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, atraso_armar_ms=200,
-                            criar_ouvinte=criar_ouvinte, criar_vigia=VigiaFalso, sempre=parado)
+                            criar_ouvinte=criar_ouvinte, criar_vigia=VigiaFalso, criar_falante=FalanteFalso, sempre=parado)
         if falha:
             raise falha[0]
 
@@ -325,8 +326,13 @@ class TestBotaoChamar(unittest.TestCase):
             o.disse("E quanto um, que horas são?")
             yield lambda: NucleoFalado.recebidos == ["Que horas são?"]
             self.assertNotEqual(w.raiz.state(), "iconic")
+            yield lambda: FalanteFalso.ditos and o.pode  # respondeu e volta a ouvir, sem repetir a chamada
+            self.assertFalse(v.pode)
+            o.disse("Quantum, sistema.")
+            yield lambda: NucleoFalado.recebidos == ["Que horas são?", "sistema"] and o.pode
+            o.avisar(o, "fim", voz.MSG_SILENCIO)
+            yield lambda: v.pode  # ninguém continuou: volta a esperar a chamada
             self.assertFalse(o.ligado)
-            yield lambda: v.pode  # um pedido por chamada: volta a esperar
         self.rodar(roteiro)
 
     def test_engano_do_detector_nao_mostra_nem_envia_nada(self):
@@ -353,9 +359,13 @@ class TestBotaoChamar(unittest.TestCase):
             o = OuvinteFalso.ultimo
             o.disse("Quantum.")
             yield lambda: "Pode falar" in w.tela.get("1.0", "end")
+            self.assertEqual(FalanteFalso.ditos, ["Pode falar."])
             self.assertTrue(o.ligado)
+            yield lambda: o.pode
             o.disse("Sistema.")
-            yield lambda: NucleoFalado.recebidos == ["sistema"]
+            yield lambda: NucleoFalado.recebidos == ["sistema"] and o.pode
+            o.disse("Obrigado.")
+            yield lambda: v.pode
             self.assertFalse(o.ligado)
         self.rodar(roteiro)
 
@@ -615,7 +625,7 @@ class TestBotaoChamar(unittest.TestCase):
 
     def test_parar_aciona_o_freio_antes_de_gravar(self):
         codigo = inspect.getsource(janela)
-        trecho = codigo[codigo.index("    def parar():\n        calar"):codigo.index("    def ver_tela():")]
+        trecho = codigo[codigo.index("    def parar():\n        silenciar"):codigo.index("    def ver_tela():")]
         self.assertIn("desligar_chamada(lembrar=False)", trecho)
         self.assertLess(trecho.index("controlador.parar()"), trecho.index("esquecer_escuta()"))
 

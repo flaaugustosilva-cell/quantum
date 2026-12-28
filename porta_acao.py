@@ -91,6 +91,25 @@ def exigir_autorizacao(*ferramentas):
         )
 
 
+# Autorização única (28/12/2026, "Tudo, menos o que não tem volta", do Flavio, no cartão): um pedido aprovado pode fazer estas ações, e só estas,
+# enquanto ele mesmo está em execução. Lista fechada, no código: nem o modelo nem quem chama a aumenta. O que cada uma recusa continua valendo,
+# e quem separa o que não tem volta é `pedido_unico.py`.
+ACOES_DO_PEDIDO = MappingProxyType({
+    "pedido_tela": frozenset({"enviar_nomes_tela", "tarefa_tela", "abrir_programa_tela"}),
+})
+
+
+def executar_no_pedido(nome, funcao, argumentos):
+    """Roda uma ação que faz parte do pedido já aprovado e em execução. Fora dele, ou fora da lista, recusa."""
+    if nome not in ACOES_DO_PEDIDO.get(_acao_em_curso.get(), ()):
+        raise AcaoNaoAutorizada("Ação protegida fora do pedido aprovado: nada foi executado.")
+    marca = _acao_em_curso.set(nome)
+    try:
+        return funcao(**argumentos)
+    finally:
+        _acao_em_curso.reset(marca)
+
+
 def _dentro_da_autorizacao(nome, funcao):
     """Embrulha `executar`/`reverter`: só o portão chama, e só depois de aprovar."""
 

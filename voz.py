@@ -6,10 +6,10 @@ O botão Falar da `janela.py` liga e desliga. Regras:
   memória, até a frase virar texto.
 - O microfone só abre depois de um clique em Falar (ou da chamada pela voz, `chamada_voz.py`) e só enquanto a janela pode ouvir. Com o QUANTUM trabalhando,
   uma pergunta esperando ou a janela minimizada, ele fecha.
-- A voz pede, nunca autoriza: o texto só entra como pedido novo (`Controlador.enviar_pedido_novo`). Quem responde ao portão
-  e às perguntas continua sendo o botão ou o teclado.
-- No modo local a frase vai direto. Se ela puder sair do computador ou mudar uma configuração, para no campo de
-  texto e espera o clique em Enviar.
+- A voz pede, nunca autoriza: nada falado chega ao portão. Das perguntas da conversa, a fala só responde às de conteúdo
+  ("o que você quer saber sobre o texto?") e diz não; o sim que faz alguma coisa é do botão (`botoes_janela.resposta_falada`).
+- No modo local a frase vai direto. Se ela puder sair do computador, para no campo de texto e espera "enviar", falado ou
+  clicado. Se mudar uma configuração, só o clique.
 - As bibliotecas e os modelos são opcionais (`ferramentas/instalar-voz.ps1`). Este arquivo não usa a rede
   e não grava nada.
 """
@@ -43,7 +43,7 @@ ARQUIVOS = {
 
 MSG_FALTA = (
     "Falta instalar alguma parte do comando de voz neste computador. Para instalar, rode "
-    "ferramentas\\instalar-voz.ps1: ele mostra o que baixar (até uns 160 MB, uma vez só, sem custo)."
+    "ferramentas\\instalar-voz.ps1: ele mostra o que baixar (até uns 240 MB, uma vez só, sem custo)."
 )
 MSG_ALTERADO = (
     "Um arquivo do comando de voz está diferente do original, então não liguei o microfone. "
@@ -67,6 +67,19 @@ MSG_DESLIGADO = "Parei de ouvir. O microfone está desligado."
 DIRETO = "direto"
 CAMPO = "campo"
 PARAR_DE_OUVIR = "parar de ouvir"
+# O que se diz à janela, não ao núcleo.
+ENVIAR, APAGAR, CONTINUAR, REPETIR = "enviar", "apagar", "continuar", "repetir"
+SO_NA_TELA, EM_VOZ_ALTA, ENCERRAR = "so na tela", "em voz alta", "encerrar"
+_FRASES_DA_JANELA = {
+    ENVIAR: ("enviar", "pode enviar", "envie", "envia", "pode mandar", "manda", "mande"),
+    APAGAR: ("apagar", "apague", "apaga", "cancelar", "cancele", "cancela", "deixa pra la", "deixa para la"),
+    CONTINUAR: ("continue", "continua", "continuar", "pode continuar", "continue lendo", "leia o resto", "ler o resto"),
+    REPETIR: ("repita", "repete", "repetir", "leia de novo", "leia a resposta", "ler a resposta", "fale de novo", "leia"),
+    SO_NA_TELA: ("responda so na tela", "responde so na tela", "nao fale", "nao precisa falar", "silencio", "fique em silencio"),
+    EM_VOZ_ALTA: ("responda em voz alta", "responde em voz alta", "volte a falar", "pode voltar a falar"),
+    ENCERRAR: ("obrigado", "obrigada", "so isso", "e so isso", "era so isso", "tchau", "ate logo", "muito obrigado", "muito obrigada"),
+}
+_DA_JANELA = {frase: acao for acao, frases in _FRASES_DA_JANELA.items() for frase in frases}
 
 _FRASES_PARAR = frozenset({
     "parar", "para", "pare", "parar de ouvir", "pare de ouvir", "para de ouvir",
@@ -79,6 +92,10 @@ _ESPERAM_CLIQUE = re.compile(
 _COMO_SOA = {"estatus": "status"}
 # Os que valem sem complemento: "audio [explicar]" entra como "audio".
 _COMANDOS_FIXOS = tuple(nome.split(" [")[0] for nome, _ in COMANDOS if "<" not in nome.split(" [")[0])
+
+
+# O PortAudio não aceita abrir e fechar aparelhos de som em dois fios ao mesmo tempo (microfone e resposta falada).
+APARELHO_DE_SOM = threading.RLock()
 
 
 class ErroVoz(Exception):
@@ -123,6 +140,17 @@ def destino(texto, modo_local, muda_nome=False):
     if muda_nome:
         return CAMPO  # um nome ouvido errado ficaria guardado
     return DIRETO
+
+
+def para_a_janela(texto):
+    """O que a frase pede à própria janela (ENVIAR, REPETIR…), ou None. Só a frase inteira vale."""
+    return _DA_JANELA.get(sem_acentos(" ".join(str(texto).split())).strip(" .,!;:?"))
+
+
+def aceita_enviar_falado(texto, muda_nome=False):
+    """A frase que esperou no campo pode seguir com um "enviar" falado? Só conversa e consulta: o que muda configuração,
+    guarda um nome ou fecha o programa continua no clique."""
+    return not muda_nome and _ESPERAM_CLIQUE.fullmatch(sem_acentos(texto).strip(" .,!;:?")) is None
 
 
 # ------------------------------------------------------------
@@ -198,10 +226,11 @@ class Microfone:
             raise ErroVoz(MSG_FALTA) from None
         self._fila = queue.Queue(maxsize=300)
         try:
-            self._entrada = sounddevice.RawInputStream(
-                samplerate=TAXA, channels=1, dtype="int16", blocksize=TAXA // 10, callback=self._chegou,
-            )
-            self._entrada.start()
+            with APARELHO_DE_SOM:
+                self._entrada = sounddevice.RawInputStream(
+                    samplerate=TAXA, channels=1, dtype="int16", blocksize=TAXA // 10, callback=self._chegou,
+                )
+                self._entrada.start()
         except (sounddevice.PortAudioError, ValueError):
             if getattr(self, "_entrada", None) is not None:
                 self._entrada.close()
@@ -221,7 +250,8 @@ class Microfone:
             return None
 
     def fechar(self):
-        self._entrada.close()
+        with APARELHO_DE_SOM:
+            self._entrada.close()
 
 
 # ------------------------------------------------------------
@@ -310,14 +340,14 @@ class Ouvinte:
                         reconhecedor.esquecer()
                     if inicio_pausa is None:
                         inicio_pausa = agora
-                    if agora - inicio_pausa > self._silencio_s:
+                    if agora - inicio_pausa > SILENCIO_S:
                         return MSG_PAUSA
                     self._mostrar("Voz em pausa")
                     self._parar.wait(0.1)
                     continue
                 if inicio_pausa is not None:
                     inicio_pausa = None
-                    ultima_fala = agora
+                    ultima_fala = comecou_em = agora  # a vez de falar recomeça a cada resposta
                 if agora - self._toque > SEM_TOQUE_S:
                     return MSG_SEM_TOQUE
                 if agora - ultima_fala > self._silencio_s:

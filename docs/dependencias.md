@@ -52,11 +52,12 @@ Só entram no PC com `ferramentas/instalar-voz.ps1`, e só carregam depois de um
 |---|---|---|---|---|
 | sherpa-onnx | 2.0.4 | transforma a fala em texto | Apache-2.0 | preso por SHA-256 em `requirements-voz.txt` |
 | sherpa-onnx-core | 2.0.4 | parte do sherpa-onnx | Apache-2.0 | inclui o ONNX Runtime (MIT) |
-| sounddevice | 0.5.6 | lê o microfone | MIT | inclui o PortAudio (MIT); usa o `cffi` da lista acima |
+| sounddevice | 0.5.6 | lê o microfone e toca a resposta | MIT | inclui o PortAudio (MIT); usa o `cffi` da lista acima |
 | onnxruntime | 1.32.0 | roda o detector da chamada "Quantum" | MIT | preso por SHA-256; conferido em 26/12/2026 |
 | numpy | 2.5.5 | contas do detector | BSD-3-Clause | preso por SHA-256; conferido em 26/12/2026 |
 | speech_embedding do Google (versão do openWakeWord 0.5.1) | 2 arquivos, 2,4 MB | transforma o som em números para o detector | Apache-2.0 | preso por SHA-256 |
 | NVIDIA FastConformer pt (int8) | release `asr-models` | modelo de português | **CC BY-NC 4.0** | uso pessoal; não pode ir em produto vendido |
+| Supertonic 2 (int8), da Supertone | release `tts-models`, 85 MB | a voz que responde | MIT no pacote; pesos OpenRAIL-M, segundo a página do modelo | permite uso comercial, com usos proibidos (enganar, imitar alguém); preso por SHA-256; conferido em 28/12/2026 |
 | Silero VAD | arquivo de `asr-models` | separa fala de silêncio | MIT | preso por SHA-256 |
 
 O modelo de português **não permite uso comercial**. Se um dia o QUANTUM for vendido, ele precisa sair ou ser trocado

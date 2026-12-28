@@ -330,9 +330,10 @@ FICHAS = (
     ),
     Ficha(
         'agir tarefa <objetivo>',
-        'Faz uma tarefa inteira na janela escolhida, ou nos programas da barra de tarefas que você citar no pedido: envia os nomes dos botões à IA (s/n), mostra a lista de passos e executa só o que você aprovar; apagar, enviar, salvar e parecidos pedem aprovação separada; Esc para.',
+        'Faz uma tarefa inteira na janela escolhida, ou nos programas da barra de tarefas que você citar no pedido: um sim seu vale para o pedido inteiro (enviar os nomes dos botões à IA, abrir, clicar e digitar); apagar, enviar, publicar, instalar, salvar e parecidos pedem outro sim; Esc para.',
         compartilhadas=('ler_botoes_tela', 'ler_barra_tela', 'abrir_programa_tela'),
-        acoes=(('enviar_nomes_tela', 'leitura_externa'), ('tarefa_tela', 'irreversivel_ou_rede')),
+        acoes=(('enviar_nomes_tela', 'leitura_externa'), ('tarefa_tela', 'irreversivel_ou_rede'),
+               ('pedido_tela', 'irreversivel_ou_rede'), ('anotar_pedido_tela', 'leitura')),
         secao='Mexer na tela', posicao=2, itens=(
             Item('2. Pedir uma tarefa…', 'agir tarefa', 'O que devo fazer na janela escolhida?', 'Pedir'),
         ),
@@ -722,6 +723,47 @@ def respostas(prompt):
         if prompt.startswith(comeco):
             return texto, botoes
     return None, ()
+
+
+# --- Respostas faladas -------------------------------------------------------
+# A voz não autoriza: destas perguntas, só o "não" vale falado. O sim continua no botão.
+_SIM_SO_NO_BOTAO = frozenset({"Continuar mesmo assim? Digite sim: ", "Executar? (s/n): ", "Verificada? (sim/não): ",
+                              "Gravar? (sim/não): "})
+_RECUSAS = frozenset({"nao", "nao quero", "nao precisa", "agora nao", "cancelar", "cancela", "cancele", "nao faca"})
+
+
+def aceita_fala(prompt):
+    """A pergunta da conversa pode ser respondida (ou pelo menos recusada) falando? A nota, não: cada linha vira arquivo."""
+    return prompt != PROMPT_NOTA and respostas(prompt)[0] is not None
+
+
+def resposta_falada(prompt, texto, modo_local):
+    """O que mandar ao núcleo pela frase ouvida, `CANCELAR`, ou None se ela não responde a esta pergunta."""
+    if not aceita_fala(prompt):
+        return None
+    simples = _sem_acento(" ".join(texto.split())).casefold().strip(" .,!;:?")
+    if simples in _RECUSAS:
+        return "nao" if prompt in _SIM_SO_NO_BOTAO else CANCELAR
+    if prompt in _SIM_SO_NO_BOTAO:
+        return None
+    for nome, valor in respostas(prompt)[1]:
+        if _sem_acento(nome).casefold() == simples:
+            return valor
+    if prompt.startswith(tuple(comeco for comeco, _, _ in _COMECOS)) and modo_local is True:
+        return texto  # a pergunta dele sobre o texto, que fica neste computador
+    return None
+
+
+def pergunta_falada(prompt):
+    """A pergunta e as opções, do jeito de dizer em voz alta."""
+    texto, botoes = respostas(prompt)
+    if texto is None or prompt == PROMPT_NOTA:
+        return "Tenho uma pergunta para você na tela."
+    if prompt in _SIM_SO_NO_BOTAO:
+        return f"{texto} Para dizer sim, use o botão na tela. Para não, pode falar."
+    nomes = [nome for nome, _ in botoes]
+    return texto + (f" Pode dizer: {', '.join(nomes)}." if nomes else "")
+
 
 # --- Rodada 004: menos teclado e mouse ---------------------------------------
 # Sugestões são itens do próprio menu. Escolher uma é igual a clicar no menu: o aviso de segundo clique e o

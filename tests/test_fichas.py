@@ -28,17 +28,17 @@ def referencias():
 
 
 class TestReferencia(unittest.TestCase):
-    def test_mesmos_prompts_e_tabelas_da_002(self):
+    def test_mesmos_prompts_e_tabelas(self):
         self.assertEqual(referencias(), ANTES)
 
 
-ANTES = {'secoes': '7a8dd2fcda53e8581bee285a480da6009518a0fa70c71c60e4c21c259c155aec',
-         'ajuda': '9e3e4c21a4b20f7f4e6982707089ae8afa095be3c73e0fe1b007dec9ea4e12b5',
+ANTES = {'secoes': 'b24384eb5be45970296d0d9c735c9c30e6689f11bde797facf9b990e06c5c797',
+         'ajuda': 'bb79bb6ec0d6364f5907598fa7b2f91c0b6190a537186dd3aa9ae67901e7974b',
  'catalogo': '6ab8e86a3804b75778af11fe59f3cd0bd12d0d72eee56617086fd6953b9dcd88',
- 'comandos': 'bc8e16b67d7bcd82687b19b7d9a8a6ac9f73814f36d06e93bb4ca06c509bea60',
+ 'comandos': '13bb38a00abd2977570466541424f329f3f682f8e6bf8d2e3731172ac8ebd4bb',
  'fora': '33c7a2b72fda9600eda7e667343b55d527c41859a04509201e85442cf67a44b0',
  'melhorar': 'f50b803b7ec1505e8e2a2c24bc580e0f74a27adc84d10b13bba4761562713514',
- 'menu': 'd973440e57c842088be51069a6f5c3aadaf883e7117f8cc6c7e12a2f90bf0a1f',
+ 'menu': '59218c8a4314b305e26ed712119cda0182b59462be12fbd2d159a2964b14f39c',
  'planejador': '96d40af212c1b261c164e2a130db625326637e7e7307fb8bffb5ddd411af612b'}
 
 

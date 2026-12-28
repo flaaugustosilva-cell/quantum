@@ -50,6 +50,7 @@ import aparencia
 import botoes_janela
 import chamada_voz
 import escuta_lembrada
+import fala
 import sempre_disponivel
 import voz
 from versao import VERSAO
@@ -81,6 +82,7 @@ ESPERA_DO_PEDIDO_S = 10  # depois de "Quantum", quanto tempo espero o pedido
 CHAMADA_TOTAL_S = 40  # e o prazo de tudo, que nem música nem ruído esticam
 NAO_ESCONDER_DE_NOVO_S = 600  # a chamada pela voz já escondeu a conversa antiga
 CONFERINDO, CHAMADO = "conferindo", "chamado"  # o som pareceu a chamada; a frase confirmou que era
+ECO_MS = 250  # depois de falar, o som ainda ecoa: o microfone espera
 ATRASO_ARMAR_MS = 1000  # tempo em que as teclas são descartadas quando uma pergunta chega
 # Começos das linhas com que o portão abre um pedido (conferidos contra o autorizacao.py
 # por um teste): a memória do texto de autorização recomeça aqui.
@@ -491,7 +493,7 @@ class Controlador:
 
 def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
                  atraso_armar_ms=ATRASO_ARMAR_MS, sempre=False, visivel=False,
-                 criar_ouvinte=voz.Ouvinte, criar_vigia=chamada_voz.Vigia):
+                 criar_ouvinte=voz.Ouvinte, criar_vigia=chamada_voz.Vigia, criar_falante=fala.Falante):
     """Cria a janela e roda até ela ser fechada (ou o usuário digitar `sair`).
 
     `sempre` (T32): abre minimizada, o X minimiza e só `sair` encerra. Com `visivel`, abre na tela:
@@ -594,6 +596,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         "sempre": bool(sempre), "falhou": False,
         "ouvinte": None, "ouvinte_antigo": None, "da_voz": "",
         "vigia": None, "vigia_antigo": None, "chamado": None, "estado_vigia": "", "escondi_em": None,
+        # `por_voz`: o último pedido foi falado. `resposta`: o que o núcleo escreveu desde ele. `fala`: número do que está sendo dito.
+        "falante": None, "fala": None, "fala_ligada": True, "por_voz": False, "resposta": [], "resto": "", "envio_falado": False,
         "montando": None, "salvar_nota": False, "pedido": None,
         "pedidos": [], "volta": 0, "ultimo_pedido": "", "sugeridos": (),
     }
@@ -623,6 +627,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             if estado["vigia"] is not None:
                 estado["vigia"].desligar()
                 estado["vigia"], estado["vigia_antigo"] = None, estado["vigia"]
+            if estado["falante"] is not None:
+                estado["falante"].desligar()
 
     def inserir(widget, texto, estrito=False, marca=()):
         """Põe texto puro no widget (o Tk não interpreta HTML). Com `estrito`, o texto
@@ -650,6 +656,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         # quem chama a janela não pode rever por ela o que foi escondido.
         estado["pedidos"].clear()
         estado["volta"], estado["ultimo_pedido"] = 0, ""
+        silenciar()
+        estado["resposta"], estado["resto"] = [], ""  # nem pela voz o que foi escondido volta
         campo.delete(0, "end")
         tela.config(state="normal")
         tela.delete("1.0", "end")
@@ -701,6 +709,10 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if pedido == estado["pedido"]:
             return
         estado["pedido"] = pedido
+        if estado["por_voz"]:
+            estado["resposta"] = []  # o texto técnico do pedido fica na tela
+            if pedido is not None:
+                dizer(TEXTO_PEDIDO[pedido[0]])
         if pedido is None:
             faixa_pedido.pack_forget()
             return
@@ -865,6 +877,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             ajustar_botao()
 
     def pedir_ao_quantum(texto):
+        novo_pedido(por_voz=False)
         mostrar(f"Você: {texto}\n", "voce")
         if not estado["pedidos"] or estado["pedidos"][-1] != texto:
             estado["pedidos"].append(texto)
@@ -938,6 +951,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         ], atraso_armar_ms)
         ajustar_botao()
         campo.focus_set()
+        if estado["por_voz"]:
+            contexto, estado["resposta"] = "".join(estado["resposta"]), []
+            dizer(fala.cortar(fala.para_falar(contexto))[0] + " " + botoes_janela.pergunta_falada(prompt))
 
     def terminar_pergunta(identificador):
         if estado["pergunta"] == identificador:
@@ -1038,6 +1054,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         topo.protocol("WM_DELETE_WINDOW", recusar_aprovacao)
         topo.update_idletasks()
         topo.lift()
+        if estado["por_voz"]:
+            estado["resposta"] = []
+            dizer("Preciso da sua autorização, na janela que abriu.")
 
         def conferir():
             if estado["aprovacao"] is not ap:
@@ -1063,14 +1082,117 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     # --- comando de voz ------------------------------------------------------
 
     def sem_trabalho():
-        return (not controlador.ocupado and not controlador.falha_ao_iniciar and controlador.pergunta_pendente is None
+        return (estado["fala"] is None and not controlador.ocupado and not controlador.falha_ao_iniciar and controlador.pergunta_pendente is None
                 and estado["pergunta"] is None and estado["aprovacao"] is None and not estado["fechar"])
 
     def pode_ouvir():
-        """A fala de agora é um pedido novo? Nunca com trabalho, pergunta ou autorização em andamento."""
-        return sem_trabalho() and (raiz.state() != "iconic" or estado["chamado"] == CONFERINDO)
+        """A fala de agora é para o QUANTUM? Nunca com trabalho ou autorização em andamento, nem enquanto ele mesmo fala."""
+        return (sem_trabalho() or espera_resposta_falada()) and (raiz.state() != "iconic" or estado["chamado"] == CONFERINDO)
+
+    def espera_resposta_falada():
+        return (estado["pergunta"] is not None and estado["por_voz"] and estado["fala"] is None and estado["aprovacao"] is None
+                and not estado["fechar"] and time.monotonic() >= estado["liberar_em"] and botoes_janela.aceita_fala(estado["prompt"]))
+
+    # --- resposta em voz alta --------------------------------------------------
+
+    def novo_pedido(por_voz):
+        silenciar()
+        estado["por_voz"], estado["resposta"], estado["resto"], estado["envio_falado"] = por_voz, [], "", False
+
+    def dizer(texto):
+        """Fala um texto já arrumado. O microfone fica fechado até o fim, para o QUANTUM não ouvir a si mesmo."""
+        if not estado["fala_ligada"] or not controlador.perguntas_na_janela or not texto.strip():
+            return
+        if estado["falante"] is None:
+            estado["falante"] = criar_falante(lambda *aviso: controlador.saida.put(("fala", *aviso)))
+        estado["fala"] = estado["falante"].dizer(texto)
+        cuidar_da_voz()
+        botao_falar.config(text="Parar a fala")
+        if estado["chamado"]:
+            mostrar_placa("Respondendo…")
+
+    def dizer_resposta(texto):
+        agora, estado["resto"] = fala.cortar(texto)
+        dizer(f"{agora} {fala.MAIS}" if estado["resto"] else agora)
+
+    def silenciar():
+        if estado["fala"] is not None:
+            estado["falante"].calar()
+            fim_da_fala(estado["fala"])
+
+    def fim_da_fala(numero):
+        if estado["fala"] == numero:
+            estado["fala"] = None
+            botao_falar.config(text="Falar" if estado["ouvinte"] is None else "Parar de ouvir")
+
+    def ao_falar(falante, tipo, numero, texto):
+        if falante is not estado["falante"] or numero != estado["fala"]:
+            return  # aviso atrasado de uma fala já trocada
+        if tipo == "erro":  # falharia em toda resposta: avisa uma vez
+            estado["fala_ligada"] = False
+            mostrar(f"🔈 {texto} Enquanto isso, respondo só na tela.\n")
+        depois(ECO_MS, lambda: fim_da_fala(numero))
+
+    def pedido_a_janela(acao):
+        """Frases que são para a janela. Devolve False se, agora, a frase não significa isso."""
+        if acao == voz.CONTINUAR:
+            if not estado["resto"]:
+                return False
+            dizer_resposta(estado["resto"])
+        elif acao == voz.REPETIR:
+            texto = fala.resposta_para_falar(estado["resposta"])
+            if texto:
+                dizer_resposta(texto)
+            else:
+                dizer("Ainda não há resposta para ler.")
+        elif acao in (voz.SO_NA_TELA, voz.EM_VOZ_ALTA):
+            estado["fala_ligada"] = acao == voz.EM_VOZ_ALTA
+            mostrar("🔈 " + ("Vou responder em voz alta ao que você pedir falando.\n" if estado["fala_ligada"] else
+                            "Vou responder só na tela. Para mudar, diga “responda em voz alta”.\n"))
+            dizer("Certo, volto a responder em voz alta.")
+        elif acao == voz.ENCERRAR:
+            calar("" if estado["chamado"] else voz.MSG_DESLIGADO)
+        else:
+            frase = estado["da_voz"]
+            if not frase or campo.get() != frase:
+                return False
+            if acao == voz.APAGAR:
+                campo.delete(0, "end")
+                estado["da_voz"], estado["envio_falado"] = "", False
+                mostrar("🎤 Apaguei a frase. Nada foi enviado.\n")
+                dizer("Apaguei. Nada foi enviado.")
+            elif estado["envio_falado"]:
+                campo.delete(0, "end")
+                estado["da_voz"] = ""
+                enviar_falado(frase)
+            else:
+                dizer("Esse pedido precisa do clique em Enviar, na tela.")
+        return True
+
+    def enviar_falado(texto):
+        novo_pedido(por_voz=True)
+        mostrar(f"Você (voz): {texto}\n", "voce")
+        controlador.conferir_guardiao()
+        controlador.enviar_pedido_novo(texto)
+        ajustar_botao()
+
+    def responder_falando(texto):
+        prompt = estado["prompt"]
+        resposta = botoes_janela.resposta_falada(prompt, texto, controlador.modo_local())
+        if resposta is None:
+            mostrar(f"🎤 Ouvi “{texto}”, mas não usei como resposta.\n")
+            dizer(botoes_janela.pergunta_falada(prompt))
+        elif resposta is botoes_janela.CANCELAR:
+            controlador.recusar_pendente()
+        elif controlador.responder(estado["pergunta"], resposta, "pergunta"):
+            mostrar(f"Você (voz): {texto}\n", "voce")
+
+    # --- o botão Falar e a escuta ------------------------------------------------
 
     def falar():
+        if estado["fala"] is not None:
+            silenciar()
+            return
         ouvinte = estado["ouvinte"]
         if ouvinte is not None:
             calar("Parei de ouvir. A espera por “Quantum” continua ligada." if estado["vigia"] else voz.MSG_DESLIGADO)
@@ -1084,7 +1206,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def comecar_a_ouvir(**opcoes):
         ouvinte = criar_ouvinte(lambda *aviso: controlador.saida.put(("voz", *aviso)), **opcoes)
         estado["ouvinte"] = ouvinte
-        botao_falar.config(text="Parar de ouvir")
+        if estado["fala"] is None:
+            botao_falar.config(text="Parar de ouvir")
         rotulo_voz.pack(side="bottom", fill="x", padx=margem, pady=(0, px(6)), before=quadro)
         ouvinte.permitir(pode_ouvir())
         ouvinte.ligar()
@@ -1097,7 +1220,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             mostrar_placa(estado["estado_vigia"] if estado["vigia"] is not None else "")
         estado["ouvinte"], estado["ouvinte_antigo"], estado["chamado"] = None, ouvinte, None
         ouvinte.desligar()
-        botao_falar.config(text="Falar")
+        if estado["fala"] is None:
+            botao_falar.config(text="Falar")
         rotulo_voz.pack_forget()
         if motivo:
             mostrar(f"🎤 {motivo}\n")
@@ -1112,13 +1236,15 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         elif tipo == "fim":
             if not estado["chamado"]:
                 calar(texto)
-            elif texto in (voz.MSG_SILENCIO, voz.MSG_PAUSA):
+            elif texto in (voz.MSG_SILENCIO, voz.MSG_PAUSA, voz.MSG_SEM_TOQUE):
                 calar()  # ninguém falou depois da chamada: volta a esperar, sem encher a conversa de avisos
             else:  # falhou de verdade: falharia a cada chamada
                 escuta_caiu(texto)
                 aparecer()
         elif tipo == "frase" and pode_ouvir():
-            if estado["chamado"]:
+            if estado["pergunta"] is not None:
+                responder_falando(voz.preparar(texto))
+            elif estado["chamado"]:
                 ao_ouvir_chamada(texto)
             else:
                 tratar_frase(voz.preparar(texto))
@@ -1227,9 +1353,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             aparecer()
             if not pedido:
                 mostrar("🎤 Pode falar.\n")
+                dizer("Pode falar.")
                 return
             texto = pedido
-        calar()  # um pedido por chamada; antes de tratar, para o "parar" falado não repetir o aviso
+        else:  # a conversa segue sem repetir a chamada; se ele a repetir, ela não faz parte do pedido
+            texto = chamada_voz.tirar_chamada(texto) or texto
+        # A escuta fica: pausa enquanto trabalho e falo, e volta por ESPERA_DO_PEDIDO_S depois da resposta.
         tratar_frase(voz.preparar(texto))
 
     def aparecer():
@@ -1241,7 +1370,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if not controlador.texto_valido(texto):
             return
         import main  # já carregado: só há frase com o núcleo pronto
-        para_onde = voz.destino(texto, controlador.modo_local(), main.extrair_nome_atribuido(texto)[0])
+        muda_nome = main.extrair_nome_atribuido(texto)[0]
+        para_onde = voz.destino(texto, controlador.modo_local(), muda_nome)
         if para_onde == voz.PARAR_DE_OUVIR:
             motivo = voz.MSG_DESLIGADO + " Para acionar o freio, use o botão Parar tudo."
             if estado["vigia"] is not None:
@@ -1250,26 +1380,33 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             else:
                 calar(motivo)
             return
+        acao = voz.para_a_janela(texto)
+        if acao is not None and pedido_a_janela(acao):
+            return
         desistir_do_menu()  # a frase é um pedido novo, não o texto que um item do menu esperava
         escrito = campo.get()
         if para_onde == voz.DIRETO and not escrito:
-            mostrar(f"Você (voz): {texto}\n", "voce")
-            controlador.conferir_guardiao()
-            controlador.enviar_pedido_novo(texto)
-            ajustar_botao()
+            enviar_falado(texto)
             return
         if time.monotonic() - estado["ultima_tecla"] < atraso_armar_ms / 1000:
             mostrar(f"🎤 Você estava digitando, então não juntei o que ouvi: {texto}\n")
             return
         # Espera o clique. Uma frase nova troca a falada antes; o que foi digitado à mão nunca é apagado.
-        if escrito and escrito != estado["da_voz"]:
+        so_falado = not escrito or escrito == estado["da_voz"]
+        if not so_falado:
             texto = f"{escrito.rstrip()} {texto}"
         campo.delete(0, "end")
         campo.insert(0, texto)
         estado["da_voz"] = texto
         # Um Enter ou clique já a caminho era para o texto de antes: não leva a frase ouvida junto.
         estado["liberar_em"] = time.monotonic() + atraso_armar_ms / 1000
-        mostrar("🎤 A frase está no campo de texto. Confira e clique em Enviar.\n")
+        estado["envio_falado"] = so_falado and voz.aceita_enviar_falado(texto, muda_nome)
+        if estado["envio_falado"]:
+            mostrar("🎤 A frase está no campo de texto. Confira e diga “enviar”, ou clique em Enviar.\n")
+            dizer(f"Entendi: {fala.para_falar(texto)} Diga enviar, ou fale de novo.")
+        else:
+            mostrar("🎤 A frase está no campo de texto. Confira e clique em Enviar.\n")
+            dizer("Esse pedido precisa do clique em Enviar, na tela.")
 
     def cuidar_da_voz():
         if estado["ouvinte"] is not None:
@@ -1318,6 +1455,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         pedir_ao_quantum(texto)
 
     def parar():
+        silenciar()
+        estado["por_voz"] = False
         calar(voz.MSG_DESLIGADO)
         desligar_chamada(lembrar=False)
         desistir_do_menu()
@@ -1389,12 +1528,17 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         try:
             if tipo == "texto":
                 mostrar(item[1])
+                estado["resposta"].append(item[1])
+            elif tipo == "fala":
+                ao_falar(*item[1:])
             elif tipo == "voz":
                 ao_ouvir(*item[1:])
             elif tipo == "vigia":
                 ao_vigiar(*item[1:])
             elif tipo == "fim":
                 estado["salvar_nota"] = False
+                if item[1] and item[2] and estado["por_voz"]:
+                    dizer_resposta(fala.resposta_para_falar(estado["resposta"]) or "Pronto.")
                 if not item[1]:
                     if estado["sempre"] and controlador.falha_ao_iniciar:
                         # Sem terminal, o aviso de falha precisa ser visto: a janela fica.
@@ -1501,6 +1645,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             tema=tema, botao_tema=botao_tema, sugestoes=botoes_sugestao, andar_nos_pedidos=andar_nos_pedidos,
         ))
     raiz.mainloop()
+    if estado["falante"] is not None:
+        estado["falante"].aguardar_fim(2)
     if estado["ouvinte_antigo"] is not None:
         estado["ouvinte_antigo"].aguardar_fim(2)
     if estado["vigia_antigo"] is not None:

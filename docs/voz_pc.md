@@ -5,16 +5,16 @@ Pedido do Flavio em 24/12/2026: levar para o PC o comando de voz que já funcion
 ## Como funciona
 
 1. O botão **Falar** da janela do QUANTUM abre o microfone. Ele vira **Parar de ouvir**.
-2. Cada frase vira texto no próprio PC e entra como um pedido digitado. A resposta sai por escrito.
+2. Cada frase vira texto no próprio PC e entra como um pedido digitado. A resposta sai por escrito **e em voz alta**.
 3. Depois da resposta, ele volta a ouvir sozinho.
 
-A voz pede, mas não autoriza. Enquanto o QUANTUM trabalha, pergunta algo ou espera o guardião, o microfone fica fechado, e
+A voz pede, mas não autoriza. Enquanto o QUANTUM trabalha, fala ou espera o guardião, o microfone fica fechado, e
 o que for dito é descartado. Uma gravação dizendo "sim" não aprova nada.
 
 | Situação | O que acontece com a frase |
 |---|---|
 | Modo local | vai direto |
-| Modo nuvem, Groq ou automático | para no campo de texto e espera o clique em Enviar |
+| Modo nuvem, Groq ou automático | para no campo de texto, é lida em voz alta e espera **"enviar"**, falado ou clicado |
 | `usar…`, `verificar…`, `planejar` ou `pensar ligado/desligado`, `limpar fontes`, `corrigir rota`, `agir liberar`, `sair`, "meu nome é…" | espera o clique, em qualquer modo |
 | Já há texto digitado no campo | junta ao texto e espera o clique |
 | "parar", "pare de ouvir" | desliga o microfone (o freio continua no botão Parar tudo) |
@@ -22,6 +22,33 @@ o que for dito é descartado. Uma gravação dizendo "sim" não aprova nada.
 Uma pausa de 1 segundo encerra a frase. Uma frase ouvida enquanto você digita não entra no campo. O botão Parar tudo também desliga o microfone.
 
 Desliga sozinho com 2 minutos de silêncio ou de pausa, e com 15 minutos sem clique ou tecla na janela, como no celular.
+
+## Resposta em voz alta e conversa sem clique (28/12/2026)
+
+Pedido do Flavio, por voz: "a usabilidade seja o mais por voz possível (…) tanto da minha fala quanto da resposta".
+
+- **Quando fala:** o que foi pedido falando é respondido falando. O que foi digitado fica só na tela, mas "leia a resposta" funciona.
+- **O que fala:** só o que já está na tela, com números, horas, datas e medidas por extenso. Links, código e linhas técnicas são pulados. Depois de 600 letras, para; "continue" lê o resto.
+- **O microfone fica fechado enquanto ele fala**, para não ouvir a si mesmo. Por isso não dá para interromper falando: use **Parar a fala** (o botão Falar) ou Parar tudo.
+- **Depois da chamada "Quantum"**, a conversa segue sem repetir a palavra. São 10 segundos de espera depois de cada resposta; "obrigado" ou o silêncio encerram.
+- **Autorização:** ele avisa em voz alta que precisa dela e onde ela está. O sim continua no guardião ou na digital.
+
+| Diga | O que acontece |
+|---|---|
+| "enviar" / "apagar" | manda ou descarta a frase que ele leu; não vale para o que muda configuração nem para texto digitado |
+| "continue" / "repita" | lê o resto / lê de novo |
+| "responda só na tela" / "responda em voz alta" | muda até o QUANTUM fechar |
+| "obrigado", "é só isso" | encerra a conversa |
+
+Perguntas do QUANTUM: as de conteúdo ("O que você quer saber sobre o texto?", "Resolveu o problema?") podem ser respondidas falando. Nas que fazem algo, só o "não" vale falado.
+
+**Pedidos do dia a dia:** "que horas são", "que dia é hoje", "abra o Chrome", "abra o Bloco de Notas e escreva lista de compras". Os dois últimos pedem um sim no guardião
+(`docs/tela_etapa6_autorizacao_unica.md`).
+
+A voz é a Supertonic 2, que roda no PC. Na nuvem: abre em 0,5 s, uns 340 MB de memória, e faz 8,8 segundos de fala em 0,75 s. O reconhecedor de fala entendeu uns 93% do texto lido por ela; é a melhor das 10 vozes, empatada com outras duas.
+Lê mal algarismos e siglas, e por isso eles são escritos por extenso antes. **Nunca foi ouvida no PC do Flavio.** Com o reconhecedor junto, a memória sobe uns 700 MB: num PC de 8 GB, é o ponto a medir.
+
+Estimativa: 60% a 80% de falar certo no PC sem mudança no código; o risco maior é a saída de som. Sem casos parecidos no histórico.
 
 ## Chamar pela voz, com a janela fechada (26/12/2026)
 
@@ -31,11 +58,11 @@ Pedido do Flavio por voz: "ativação do Quantum por voz. Mesmo não abrindo os 
 2. Com o ícone de sempre (`--sempre`), o X só minimiza. O QUANTUM continua ali e espera "**Quantum**".
 3. Uma **placa** no canto da tela, por cima de tudo, mostra que o microfone está aberto, com o botão **Desligar**.
 4. Ao ouvir a chamada, a janela aparece e faz o pedido dito na mesma frase ("Quantum, que horas são?"). Se veio só a chamada, ela espera o
-   pedido por 10 segundos. É um pedido por chamada; depois ela volta a esperar.
+   pedido por 10 segundos. Depois de cada resposta, ouve por mais 10 segundos; sem fala, volta a esperar a chamada.
 
 Regras:
 
-- A chamada não prova quem falou e não autoriza nada. O pedido segue a tabela acima, e fora do modo local ainda espera o clique em Enviar.
+- A chamada não prova quem falou e não autoriza nada. O pedido segue a tabela acima, e fora do modo local ainda espera "enviar" ou o clique.
 - O microfone da espera fecha enquanto o QUANTUM trabalha, pergunta, espera o guardião ou ouve pelo botão Falar. A placa some junto.
 - Parar tudo, o botão Desligar da placa, o próprio botão e fechar o programa desligam a espera.
 - **O que ele lembra (decisão do Flavio, 27/12/2026):** só se a escuta ficou ligada ou desligada, uma palavra em `dados/quantum_escuta.txt`.
@@ -87,7 +114,7 @@ Com a tela travada (Win+L) a espera continua, e a placa não aparece por cima da
 
 O som fica só na memória, até a frase terminar. O som não é gravado e nada sai do PC. O texto segue as regras do texto digitado,
 inclusive a memória da conversa. Diferença para o celular: lá, a pergunta falada vai direto para a IA na internet; aqui, fora do modo local, espera
-o clique, porque o microfone pode ouvir a conversa de outra pessoa.
+"enviar" ou o clique, porque o microfone pode ouvir a conversa de outra pessoa.
 
 **Limite do botão Falar:** coberta por outra janela, ou com a tela travada (Win+L), a janela continua ouvindo até um desses prazos. Só minimizada ela pausa.
 Quem estiver perto pode fazer um pedido por voz, mas não consegue aprovar nada. Clique em Parar de ouvir antes de sair de perto.
@@ -112,12 +139,12 @@ Frases inteiras saem melhor.
 ## Peso
 
 Uns 130 MB baixados uma vez (107 MB do modelo e 22 MB de pacotes); uns 190 MB no disco. No teste com o código final, a memória subiu uns 350 MB com a voz ligada, e parte dela só volta quando o
-QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, e sem a escuta ter ficado ligada, nada disso carrega. A chamada pela voz acrescenta 2 arquivos (2,4 MB) e 2 pacotes (onnxruntime e numpy, uns 30 MB baixados).
+QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, e sem a escuta ter ficado ligada, nada disso carrega. A resposta falada acrescenta 85 MB baixados. A chamada pela voz acrescenta 2 arquivos (2,4 MB) e 2 pacotes (onnxruntime e numpy, uns 30 MB baixados).
 
 ## Instalar e testar no PC (só depois de o ramo entrar ou num clone de teste)
 
-1. Feche o QUANTUM. Na pasta dele: `powershell -ExecutionPolicy Bypass -File ferramentas\instalar-voz.ps1`. Ele mostra 4 links:
-   baixe os quatro pelo navegador e rode o mesmo comando de novo. (Por regra do projeto, nenhum script baixa arquivo da internet.)
+1. Feche o QUANTUM. Na pasta dele: `powershell -ExecutionPolicy Bypass -File ferramentas\instalar-voz.ps1`. Ele mostra os links do que falta (5 no total):
+   baixe-os pelo navegador e rode o mesmo comando de novo. (Por regra do projeto, nenhum script baixa arquivo da internet.)
 2. Abra o QUANTUM, clique em **Falar** e espere "Ouvindo. Pode falar.".
 3. Diga "como está o meu computador". Deve aparecer "Você (voz): …" e a resposta.
 4. Diga "criar nota teste". Quando ele perguntar o texto, diga "sim": nada pode acontecer. Digite o texto e recuse no guardião.
@@ -127,11 +154,15 @@ QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, e sem a escuta ter fic
 8. Clique em **Chamar pela voz** e feche a janela. A placa aparece no canto. Diga "Quantum, que horas são?" 10 vezes, com pausa entre elas, 5 perto e 5 a uns 2 metros, e conte os acertos.
 9. Deixe ligado durante meia hora de conversa ou TV e conte quantas vezes a janela apareceu sem ser chamada.
 
+10. Diga "que horas são?": ele responde falando. Peça algo comprido e diga "continue".
+11. Durante uma resposta, confira que o ícone de microfone do Windows sumiu.
+12. Diga "abra o Bloco de Notas e escreva bom dia": um sim só no guardião.
+
 Para tirar tudo: o mesmo comando com `-Remover`.
 
 ## O que ainda não foi testado
 
-Microfone de verdade, Windows de verdade, a voz do Flavio e o tempo no PC dele. A captura do som usa a biblioteca `sounddevice`, que só foi
+Microfone e alto-falante de verdade, Windows de verdade, a voz do Flavio e o tempo no PC dele. A captura do som usa a biblioteca `sounddevice`, que só foi
 testada com som de mentira.
 
 ## Estimativa

@@ -81,7 +81,12 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   `irreversivel_ou_rede`, nunca delegável): os nomes dos botões e o objetivo vão à IA com o `s`; a lista de passos é validada, mostrada inteira e aprovada uma vez
   (até 5 passos; 15 na janela que o Flavio liberou na sessão). Passo que apaga, envia, publica, instala, salva, confirma ou fecha tem aprovação só dele; quem
   decide é o código, pelo nome do botão. Botão de nome desconhecido também. Digita só com o cursor no campo aprovado; página que muda pede outra lista. Cada alvo é achado pelo nome na hora; Esc, freio, queda do guardião, outra janela em frente, outro
-  programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por comando digitado (`docs/tela_etapa3_tarefa.md`). Nível 3.
+  programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por pedido do Flavio, digitado ou falado (`docs/tela_etapa3_tarefa.md`). Nível 3.
+- Etapa 6 da tela, um sim para o pedido inteiro (`pedido_unico.py`; `pedido_tela`, `irreversivel_ou_rede`, nunca delegável; `anotar_pedido_tela`, `leitura`, só grava na auditoria): escolha do
+  Flavio em 28/12/2026, "Tudo, menos o que não tem volta". No `agir tarefa`, uma aprovação cobre os envios de nomes, as listas e as aberturas daquele pedido; o que tinha aprovação separada
+  por não ter volta continua com ela (`docs/tela_etapa6_autorizacao_unica.md`). Nível 3.
+- Frases do dia a dia (`pedido_comum.py`): "que horas são", "que dia é hoje", "abra o Chrome", "abra X e escreva Y" viram a resposta ou o comando equivalente, por regra fixa. Não autorizam nada.
+- Resposta em voz alta no PC (`fala.py`): só o que já está na tela, feita no próprio PC, para pedidos falados; o microfone fica fechado enquanto fala (`docs/voz_pc.md`).
 - Etapa 5 da tela, `agir programas` e `agir programa <nome>` (`programas_tela.py`; `ler_barra_tela`, `leitura`; `abrir_programa_tela`, `irreversivel_ou_rede`, nunca
   delegável): abre um programa fixado na barra de tarefas, ou traz um já aberto, com UM clique no botão dele e uma aprovação por abertura. Nenhuma função que inicie programa.
   Terminal, gerenciador de senhas, banco e guardião ficam fora. No `agir tarefa`, a IA só pode propor programa que o Flavio citou no pedido, e só esses nomes vão a ela
@@ -172,9 +177,9 @@ seus testes:
   `notas.py` + `tests/test_t29_notas.py`; `janela.py` + `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py`;
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
-  `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`; `voz.py` + `tests/test_voz.py`; `chamada_voz.py` + `chamada_voz.json` + `tests/test_chamada_voz.py`; `escuta_lembrada.py` + `tests/test_escuta_lembrada.py`;
+  `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`; `voz.py` + `tests/test_voz.py`; `chamada_voz.py` + `chamada_voz.json` + `tests/test_chamada_voz.py`; `escuta_lembrada.py` + `tests/test_escuta_lembrada.py`; `fala.py` + `tests/test_fala.py`; `pedido_comum.py` + `tests/test_pedido_comum.py`;
 - quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
-  `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `programas_tela.py` + `tests/test_tela_etapa5_programas.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
+  `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `programas_tela.py` + `tests/test_tela_etapa5_programas.py`; `pedido_unico.py` + `tests/test_tela_etapa6_autorizacao_unica.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
   `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os
   `tests/test_022*.py`, `tests/test_024_delegacao.py` e `tests/test_aviso_guardiao.py`; os três scripts da conta isolada em `ferramentas/`;
 - esta seção e **todos os arquivos de `docs/regras/`** (guardam o texto destas regras);

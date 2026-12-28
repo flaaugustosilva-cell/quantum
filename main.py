@@ -63,6 +63,7 @@ from analise_nuvem import (
     registro_analise_nuvem,
 )
 import biblioteca  # item 10: ler arquivos da pasta biblioteca/ (só leitura, só local)
+import pedido_comum  # "que horas são", "abra o Chrome": frases do dia a dia que viram comando
 import melhorias  # T28: propostas de melhoria a partir dos registros (só tela)
 import triagem_link  # T31: triagem de link por regras fixas (só alerta)
 import sugestao_frase  # C4: `melhorar frase`, sugestão do modelo local só na tela
@@ -3884,7 +3885,7 @@ class Nucleo:
             escrever("\n" + self.agente_tarefa.liberar() + "\n")
         elif resto.split(" ")[0].casefold() in ("tarefa", "ensaio"):
             escrever("\n" + self.agente_tarefa.tarefa(portao, resto[len("tarefa"):], escrever,
-                                                       ensaio=resto.casefold().startswith("ensaio")) + "\n")
+                                                       ensaio=resto.casefold().startswith("ensaio"), unica=True) + "\n")
         elif resto.casefold() in ("fim", "parar"):
             self.agente_tarefa.esquecer()
             escrever("\n" + self.agente_tela.esquecer() + "\n")
@@ -4138,6 +4139,16 @@ class Nucleo:
         fatos = self.fatos
         engine = self.engine
         orquestrador = self.orquestrador
+
+        # Pedido do dia a dia ("que horas são", "abra o Chrome"): vem antes da coleta da TEIA, que não guarda texto da tela.
+        comum = pedido_comum.entender(entrada, datetime.now())
+        if comum is not None and comum[0] == "dizer":
+            escrever(f"QUANTUM: {comum[1]}")
+            return True
+        if comum is not None:
+            escrever(f"→ Entendi: {comum[1]}")
+            self._pedido_acao_tela(comum[1][len("agir "):])
+            return True
 
         # Propostas A2 que sobrepõem pesquisa web precisam ser tratadas antes
         # de is_web_search_request (evita que experiências ou enciclopédias vão à Tavily)
